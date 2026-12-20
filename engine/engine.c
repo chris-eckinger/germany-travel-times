@@ -532,8 +532,19 @@ static inline __attribute__((always_inline)) void every_second_means(const int32
             // arrives first among the stations' present pairs, for as long as it can be reached: every other station's
             // present and later pairs arrive no earlier, so where their turns end in between does not matter.
             int32_t arrival = NEVER, last = hour_end - 1, through = EXHAUSTED;
-            for (int32_t index = 0; index < cursor_count; index++)
-                if (cursors[index].arrival < arrival || (cursors[index].arrival == arrival && cursors[index].through > through)) { arrival = cursors[index].arrival; through = cursors[index].through; }
+            for (int32_t index = 0; index < cursor_count; index++) {
+                StationCursor *cursor = &cursors[index];
+                if (cursor->through < second) {                    // its pair's turn is over: on to the first pair that can still be reached
+                    for (;;) {
+                        cursor->pair += step;
+                        if (cursor->pair == cursor->end) break;
+                        CURSOR_READ(cursor);
+                        if (cursor->through >= second) break;
+                    }
+                    if (cursor->pair == cursor->end) { cursors[index--] = cursors[--cursor_count]; continue; }
+                }
+                if (cursor->arrival < arrival || (cursor->arrival == arrival && cursor->through > through)) { arrival = cursor->arrival; through = cursor->through; }
+            }
             if (cursor_count && through < last) last = through;
             // starting seconds before "arrival - limit" count as the limit; from there on as arrival - second
             const long long seconds_here = (long long)last - second + 1, first_on_the_line = (long long)arrival - limit;
@@ -543,16 +554,6 @@ static inline __attribute__((always_inline)) void every_second_means(const int32
                 sum += (from - second) * limit + on_the_line * arrival - (from + last) * on_the_line / 2;
             }
             second = last + 1;
-            for (int32_t index = 0; index < cursor_count; index++) {
-                StationCursor *cursor = &cursors[index];
-                if (cursor->through >= second) continue;
-                for (;;) {
-                    cursor->pair += step;
-                    if (cursor->pair == cursor->end) { cursors[index--] = cursors[--cursor_count]; break; }
-                    CURSOR_READ(cursor);
-                    if (cursor->through >= second) break;
-                }
-            }
         }
         minutes[hour] = (uint16_t)((sum / 3600 + 30) / 60);
     }
