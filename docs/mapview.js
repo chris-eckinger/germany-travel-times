@@ -1,6 +1,6 @@
 // The map: a street map in the background (if its service answers), the hexagons underneath its labels, the outline of
 // the selected tile and the markers of the places.
-import { settings } from "./settings.js?v=39e0a1e206";
+import { settings } from "./settings.js?v=e4273aadaf";
 
 const maplibregl = globalThis.maplibregl;
 const EMPTY = { type: "FeatureCollection", features: [] };
@@ -32,6 +32,10 @@ export function createMapView(container, handlers) {
   function addOwnLayers() {
     if (map.getSource("hexagons")) return;
     const firstLabelLayer = (map.getStyle().layers || []).find((layer) => layer.type === "symbol");
+    // The dots that the background map puts at towns and cities are taken away: they look like place markers. The names stay.
+    for (const layer of map.getStyle().layers || []) if (layer.type === "symbol" && layer["source-layer"] === "place" && layer.layout && layer.layout["icon-image"] !== undefined) {
+      map.setLayoutProperty(layer.id, "icon-image", ""); map.setLayoutProperty(layer.id, "text-offset", [0, 0]); map.setLayoutProperty(layer.id, "text-anchor", "center");
+    }
     const below = firstLabelLayer ? firstLabelLayer.id : undefined;
     map.addSource("hexagons", { type: "canvas", canvas: hexagonCanvas, coordinates: hexagonCorners, animate: false });
     // The traced borders of the places' tiles. The line lies half inside a tile; a line of width w leaves the share

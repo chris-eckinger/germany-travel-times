@@ -1,12 +1,12 @@
 // The page: places, switches, dayparts, search, and the wiring between the map, the calculations and the colours.
-import { settings, KINDS_OF_DAY, DIRECTIONS, TICKET_MODES, POINTING_TRIALS, FILTER_STEP_TRIALS } from "./settings.js?v=39e0a1e206";
-import { loadManifest, removeOutdatedDataFiles } from "./data.js?v=39e0a1e206";
-import { loadTiles, tileAt, hexagonAt, outlineOf, cornersOf, tilesInBox, tileHeights, tileIdentifierText, tileOfIdentifierText } from "./tiles.js?v=39e0a1e206";
-import { hourShares, minutesOfTile, createAccumulator, colourOf, colourNumbersOf, COLOUR_LIST as ALL_COLOURS, FIELD_ENDS, COLOUR_RANGES, minutesText, NO_CONNECTION_COLOUR } from "./combine.js?v=39e0a1e206";
-import { createCalculations } from "./calculations.js?v=39e0a1e206";
-import { openResultStore, dataVersionOf, shortHash } from "./storage.js?v=39e0a1e206";
-import { createMapView, CREDITS } from "./mapview.js?v=39e0a1e206";
-import { search, loadStations } from "./search.js?v=39e0a1e206";
+import { settings, KINDS_OF_DAY, DIRECTIONS, TICKET_MODES, POINTING_TRIALS, FILTER_STEP_TRIALS } from "./settings.js?v=e4273aadaf";
+import { loadManifest, removeOutdatedDataFiles } from "./data.js?v=e4273aadaf";
+import { loadTiles, tileAt, hexagonAt, outlineOf, cornersOf, tilesInBox, tileHeights, tileIdentifierText, tileOfIdentifierText } from "./tiles.js?v=e4273aadaf";
+import { hourShares, minutesOfTile, createAccumulator, colourOf, colourNumbersOf, COLOUR_LIST as ALL_COLOURS, FIELD_ENDS, COLOUR_RANGES, minutesText, NO_CONNECTION_COLOUR } from "./combine.js?v=e4273aadaf";
+import { createCalculations } from "./calculations.js?v=e4273aadaf";
+import { openResultStore, dataVersionOf, shortHash } from "./storage.js?v=e4273aadaf";
+import { createMapView, CREDITS } from "./mapview.js?v=e4273aadaf";
+import { search, loadStations } from "./search.js?v=e4273aadaf";
 
 const element = (identifier) => document.getElementById(identifier);
 const DEFAULT_DAYPARTS = [
