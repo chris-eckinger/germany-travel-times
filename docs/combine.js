@@ -3,7 +3,7 @@
 //   the travel minutes)), as in the Frankfurt map.
 //   An hour without a usable connection counts as 24 hours, as the Frankfurt map counted its cut-off. A tile that has no
 //   usable connection to one of the places in any counted hour gets no value at all ("no connection").
-import { settings } from "./settings.js?v=d611da846d";
+import { settings } from "./settings.js?v=f8ef31700b";
 
 const HOURS = 24;
 export const NO_CONNECTION_COLOUR = settings.noConnectionColour;
@@ -50,23 +50,15 @@ export function combineTiles(calculations, shares, tileCount) {
   return values;
 }
 
-// Values of a coarser level, one per hexagon, from the tiles inside it.
-//   "mean": the mean of the tiles, weighted by residents; the plain mean where nobody lives. A tile without a connection
-//   counts as 24 hours, as an hour without a connection does inside a tile, so that a hexagon is not better than its tiles.
-//   "shortest": the shortest time among the tiles that have a connection.
+// Values of a coarser level, one per hexagon: the shortest time among the tiles inside it that have a connection.
 // A hexagon in which no tile has a connection has none itself.
-export function summariseLevel(level, tileValues, tilePopulation, method) {
+export function summariseLevel(level, tileValues) {
   if (!level.firstTile) return tileValues;
   const values = new Float32Array(level.count);
   for (let index = 0; index < level.count; index++) {
-    let weighted = 0, residents = 0, plain = 0, usable = 0, shortest = Infinity;
-    for (let tile = level.firstTile[index]; tile < level.firstTile[index + 1]; tile++) {
-      let value = tileValues[tile];
-      if (value !== value) value = settings.noConnectionMinutes;  // NaN
-      else { usable++; if (value < shortest) shortest = value; }
-      weighted += tilePopulation[tile] * value; residents += tilePopulation[tile]; plain += value;
-    }
-    values[index] = usable === 0 ? NaN : method === "shortest" ? shortest : residents > 0 ? weighted / residents : plain / (level.firstTile[index + 1] - level.firstTile[index]);
+    let shortest = Infinity;
+    for (let tile = level.firstTile[index]; tile < level.firstTile[index + 1]; tile++) if (tileValues[tile] < shortest) shortest = tileValues[tile];  // NaN is never smaller
+    values[index] = shortest === Infinity ? NaN : shortest;
   }
   return values;
 }

@@ -70,16 +70,33 @@ export function createMapView(container, handlers) {
       return { west: bounds.getWest() - marginShare * width, east: bounds.getEast() + marginShare * width, south: bounds.getSouth() - marginShare * height, north: bounds.getNorth() + marginShare * height };
     },
     // Paints the hexagons into the box. groups: colour -> list of corner lists (longitude and Mercator height in turn).
-    paintHexagons(box, groups, drawOutlines) {
-      const mercator = (latitude) => Math.log(Math.tan(Math.PI / 4 + Math.max(-85, Math.min(85, latitude)) * Math.PI / 360));
-      const top = mercator(box.north), bottom = mercator(box.south), container = map.getContainer();
-      const sharpness = Math.min(window.devicePixelRatio || 1, 2), marginFactor = (box.east - box.west) / Math.max(1e-9, map.getBounds().getEast() - map.getBounds().getWest());
+    // The size of the picture for a box, and its pixels per degree of longitude.
+    pictureOf(box) {
+      const container = map.getContainer(), sharpness = Math.min(window.devicePixelRatio || 1, 2), marginFactor = (box.east - box.west) / Math.max(1e-9, map.getBounds().getEast() - map.getBounds().getWest());
       let width = container.clientWidth * marginFactor * sharpness, height = container.clientHeight * marginFactor * sharpness;
       const shrink = Math.min(1, settings.largestCanvasSide / Math.max(width, height));
       width = Math.max(2, Math.round(width * shrink)); height = Math.max(2, Math.round(height * shrink));
+      return { width, height, acrossFactor: width / (box.east - box.west) };
+    },
+    // How many pixels of the picture a hexagon of this resolution is wide (0.0132 degrees of longitude at resolution 8 in
+    // the middle of Germany; each coarser resolution is the square root of 7 times as wide).
+    hexagonPixels(box, resolution) { return 0.0132 * Math.pow(7, (8 - resolution) / 2) * this.pictureOf(box).acrossFactor; },
+    // squaresOfResolution: null, or the resolution of hexagons that are painted as squares; the lists then hold longitude
+    // and latitude of the centres in turn.
+    paintHexagons(box, groups, drawOutlines, squaresOfResolution) {
+      const mercator = (latitude) => Math.log(Math.tan(Math.PI / 4 + Math.max(-85, Math.min(85, latitude)) * Math.PI / 360));
+      const top = mercator(box.north), bottom = mercator(box.south), { width, height, acrossFactor } = this.pictureOf(box);
       hexagonCanvas.width = width; hexagonCanvas.height = height;                     // also clears it
-      const context = hexagonCanvas.getContext("2d"), acrossFactor = width / (box.east - box.west), downFactor = height / (top - bottom);
+      const context = hexagonCanvas.getContext("2d"), downFactor = height / (top - bottom);
       context.lineJoin = "round";
+      if (squaresOfResolution != null) {
+        const side = Math.max(1, this.hexagonPixels(box, squaresOfResolution)) + 0.6, half = side / 2;
+        for (const [colour, list] of groups) {
+          context.fillStyle = colour;
+          for (let number = 0; number < list.length; number += 2) context.fillRect((list[number] - box.west) * acrossFactor - half, (top - mercator(list[number + 1])) * downFactor - half, side, side);
+        }
+        groups = new Map();
+      }
       // Painted in batches: one path with tens of thousands of hexagons takes seconds, many short ones do not.
       const batch = 300;
       for (const [colour, list] of groups) {

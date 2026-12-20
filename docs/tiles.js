@@ -1,8 +1,8 @@
 // The tiles of Germany (H3 resolution 8) with their access lists and residents, and the coarser hexagons that summarise
 // them when the map is zoomed out. Tiles are sorted by their H3 id, so the tiles inside one coarser hexagon lie next to
 // each other, and a tile is found by its id with a binary search.
-import { fetchDataFile, readContainerDirectory, unpackStream } from "./data.js?v=d611da846d";
-import { settings } from "./settings.js?v=d611da846d";
+import { fetchDataFile, readContainerDirectory, unpackStream } from "./data.js?v=f8ef31700b";
+import { settings } from "./settings.js?v=f8ef31700b";
 
 const h3 = globalThis.h3;
 export const TILE_RESOLUTION = 8;
@@ -111,7 +111,7 @@ export function cornersOf(level, index) {
     const ring = h3.cellToBoundary([level.low[index], level.high[index]]);     // [latitude, longitude], not closed
     corners = new Float64Array(2 * ring.length);
     for (let corner = 0; corner < ring.length; corner++) { corners[2 * corner] = ring[corner][1]; corners[2 * corner + 1] = mercatorHeight(ring[corner][0]); }
-    if (level.boundaries.size > 200000) level.boundaries.clear();
+    if (level.boundaries.size > 300000) level.boundaries.clear();
     level.boundaries.set(index, corners);
   }
   return corners;

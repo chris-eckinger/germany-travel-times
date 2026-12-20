@@ -111,7 +111,7 @@ export function cornersOf(level, index) {
     const ring = h3.cellToBoundary([level.low[index], level.high[index]]);     // [latitude, longitude], not closed
     corners = new Float64Array(2 * ring.length);
     for (let corner = 0; corner < ring.length; corner++) { corners[2 * corner] = ring[corner][1]; corners[2 * corner + 1] = mercatorHeight(ring[corner][0]); }
-    if (level.boundaries.size > 200000) level.boundaries.clear();
+    if (level.boundaries.size > 300000) level.boundaries.clear();
     level.boundaries.set(index, corners);
   }
   return corners;

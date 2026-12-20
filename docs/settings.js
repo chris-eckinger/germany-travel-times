@@ -14,8 +14,11 @@ export const settings = {
   searchResultCount: 7,
   // Map drawing.
   // Zoomed out, the finest level is drawn that puts at most this many hexagons into the view. The page offers the three
-  // choices of DETAIL_CHOICES below; over the whole of Germany they give hexagons of resolution 5, 6 and 7.
-  largestHexagonCountByDetail: { coarse: 4000, normal: 20000, fine: 100000 },
+  // first three choices of DETAIL_CHOICES below; over the whole of Germany they give hexagons of resolution 5, 6 and 7.
+  // "tiles" always draws the single tiles (resolution 8), 537,215 over the whole country.
+  largestHexagonCountByDetail: { coarse: 4000, normal: 20000, fine: 100000, tiles: Infinity },
+  // Tiles narrower than this many pixels of the picture are painted as small squares instead of hexagons.
+  narrowestHexagonPixels: 4,
   coarsestResolution: 5,
   hexagonOpacity: 0.68,
   // Colours: five ranges of travel minutes, the same everywhere and at every zoom. Each range has one hue and is cut at
@@ -54,7 +57,4 @@ export const KINDS_OF_DAY = [
 export const TICKET_MODES = [{ key: "all", label: "All connections" }, { key: "deutschlandticket", label: "D-Ticket only" }];
 export const DIRECTIONS = [{ key: "to", label: "→ to the places" }, { key: "from", label: "← from the places" }];
 // How fine the hexagons are when zoomed out (see largestHexagonCountByDetail).
-export const DETAIL_CHOICES = [{ key: "coarse", label: "Detail: coarse" }, { key: "normal", label: "normal" }, { key: "fine", label: "fine" }];
-// Trial: what a hexagon that stands for several tiles shows: the mean of its tiles, or the shortest time among them.
-// Remove the switch and the loser once the owner has chosen.
-export const SUMMARY_TRIALS = [{ key: "mean", label: "Zoomed out: average" }, { key: "shortest", label: "shortest" }];
+export const DETAIL_CHOICES = [{ key: "coarse", label: "coarse" }, { key: "normal", label: "normal" }, { key: "fine", label: "fine" }, { key: "tiles", label: "tiles" }];
