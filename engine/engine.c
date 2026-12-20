@@ -457,20 +457,21 @@ static void hourly_means(const int32_t *travel_seconds, uint16_t *minutes) {
 // The sum over such a stretch is an arithmetic series. The work grows with the pairs of the tile's stations.
 // A grid of sampling moments lands up to half its step beside this mean, depending on where the departures lie
 // relative to the grid; this mean has no grid.
-typedef struct { const Pair *pair, *end; int32_t through, arrival, walk_seconds; } StationCursor;   // through: the last starting second the pair serves
+// One cursor per station of the tile: its present pair, the last starting second that pair serves ("through") and the
+// arrival it gives. The numbers the loops compare lie in arrays of their own, next to each other.
 #define CURSOR_LIMIT 1024                                          // a tile has at most 40 stations in the data of December 2026; more than this are left out
 static inline __attribute__((always_inline)) void every_second_means(const int32_t to_place, int32_t entry_count, const int32_t *entry_stations, const int32_t *entry_seconds, int32_t direct_walk_seconds, uint16_t *minutes) {
-    StationCursor cursors[CURSOR_LIMIT]; int32_t cursor_count = 0;
+    const Pair *cursor_pair[CURSOR_LIMIT], *cursor_end[CURSOR_LIMIT]; int32_t cursor_through[CURSOR_LIMIT], cursor_arrival[CURSOR_LIMIT], cursor_walk[CURSOR_LIMIT];
+    int32_t cursor_count = 0;
     const int32_t step = to_place ? -1 : 1;                        // "to": the pairs that leave later are nearer the start of the list
-#define CURSOR_READ(cursor) do { if (to_place) { (cursor)->through = (cursor)->pair->leave - (cursor)->walk_seconds + CHANGE_SLACK_SECONDS; (cursor)->arrival = (cursor)->pair->arrive; } \
-                                 else { (cursor)->through = -(cursor)->pair->arrive; (cursor)->arrival = -(cursor)->pair->leave - CHANGE_SLACK_SECONDS + (cursor)->walk_seconds; } } while (0)
+#define CURSOR_READ(index) do { if (to_place) { cursor_through[index] = cursor_pair[index]->leave - cursor_walk[index] + CHANGE_SLACK_SECONDS; cursor_arrival[index] = cursor_pair[index]->arrive; } \
+                                else { cursor_through[index] = -cursor_pair[index]->arrive; cursor_arrival[index] = -cursor_pair[index]->leave - CHANGE_SLACK_SECONDS + cursor_walk[index]; } } while (0)
     for (int32_t entry = 0; entry < entry_count && cursor_count < CURSOR_LIMIT; entry++) {
         const StationState *profile = &station_states[entry_stations[entry]]; const Pair *pairs = pairs_of(profile); const int32_t count = (int32_t)profile->count;
         if (count == 0) continue;
-        StationCursor *cursor = &cursors[cursor_count];
-        cursor->walk_seconds = entry_seconds[entry];
-        if (to_place) { cursor->pair = pairs + count - 1; cursor->end = pairs - 1; } else { cursor->pair = pairs; cursor->end = pairs + count; }
-        for (;;) { CURSOR_READ(cursor); if (cursor->through >= 0) { cursor_count++; break; } cursor->pair += step; if (cursor->pair == cursor->end) break; }
+        cursor_walk[cursor_count] = entry_seconds[entry];
+        if (to_place) { cursor_pair[cursor_count] = pairs + count - 1; cursor_end[cursor_count] = pairs - 1; } else { cursor_pair[cursor_count] = pairs; cursor_end[cursor_count] = pairs + count; }
+        for (;;) { CURSOR_READ(cursor_count); if (cursor_through[cursor_count] >= 0) { cursor_count++; break; } cursor_pair[cursor_count] += step; if (cursor_pair[cursor_count] == cursor_end[cursor_count]) break; }
     }
     const long long limit = direct_walk_seconds < CEILING_SECONDS ? direct_walk_seconds : CEILING_SECONDS;    // what a travel time counts as at most
     int32_t second = 0;
@@ -481,19 +482,8 @@ static inline __attribute__((always_inline)) void every_second_means(const int32
             // arrives first among the stations' present pairs, for as long as it can be reached: every other station's
             // present and later pairs arrive no earlier, so where their turns end in between does not matter.
             int32_t arrival = NEVER, last = hour_end - 1, through = EXHAUSTED;
-            for (int32_t index = 0; index < cursor_count; index++) {
-                StationCursor *cursor = &cursors[index];
-                if (cursor->through < second) {                    // its pair's turn is over: on to the first pair that can still be reached
-                    for (;;) {
-                        cursor->pair += step;
-                        if (cursor->pair == cursor->end) break;
-                        CURSOR_READ(cursor);
-                        if (cursor->through >= second) break;
-                    }
-                    if (cursor->pair == cursor->end) { cursors[index--] = cursors[--cursor_count]; continue; }
-                }
-                if (cursor->arrival < arrival || (cursor->arrival == arrival && cursor->through > through)) { arrival = cursor->arrival; through = cursor->through; }
-            }
+            for (int32_t index = 0; index < cursor_count; index++)
+                if (cursor_arrival[index] < arrival || (cursor_arrival[index] == arrival && cursor_through[index] > through)) { arrival = cursor_arrival[index]; through = cursor_through[index]; }
             if (cursor_count && through < last) last = through;
             // starting seconds before "arrival - limit" count as the limit; from there on as arrival - second
             const long long seconds_here = (long long)last - second + 1, first_on_the_line = (long long)arrival - limit;
@@ -503,6 +493,20 @@ static inline __attribute__((always_inline)) void every_second_means(const int32
                 sum += (from - second) * limit + on_the_line * arrival - (from + last) * on_the_line / 2;
             }
             second = last + 1;
+            for (int32_t index = 0; index < cursor_count; index++) {
+                if (cursor_through[index] >= second) continue;
+                for (;;) {                                         // its pair's turn is over: on to the first pair that can still be reached
+                    cursor_pair[index] += step;
+                    if (cursor_pair[index] == cursor_end[index]) {
+                        cursor_count--;
+                        cursor_pair[index] = cursor_pair[cursor_count]; cursor_end[index] = cursor_end[cursor_count]; cursor_walk[index] = cursor_walk[cursor_count];
+                        cursor_through[index] = cursor_through[cursor_count]; cursor_arrival[index] = cursor_arrival[cursor_count];
+                        index--; break;
+                    }
+                    CURSOR_READ(index);
+                    if (cursor_through[index] >= second) break;
+                }
+            }
         }
         minutes[hour] = (uint16_t)((sum / 3600 + 30) / 60);
     }
