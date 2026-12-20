@@ -1,0 +1,131 @@
+# Checks for the new engine
+
+Every check is one command, run from the project folder. Each ends with a line that starts with `PASSED` or `FAILED` and exits with an error code when it fails. They need Node 18 or newer; the Python scripts need `numpy`. The checks on real data read `data/built/native/` (`prep/README.md`) and `data/walking/` (`walking/README.md`).
+
+Build the engine first (clang with the WebAssembly target and wasm-ld):
+
+```
+sh engine/build.sh
+```
+
+## The checks
+
+| Command | What it confirms | Time here |
+|---|---|---|
+| `node checks/starter_regression.mjs` | The new engine, used in the starter's simplified setup, gives the results recorded in `starter/fixtures/expected.json`: the five check trips and both whole-day results. | 10 s |
+| `node checks/small_cases.mjs` | On 3,000 small made-up timetables the engine agrees with the plain search for every station and many moments, for door-to-door tile values, and the two directions mirror each other. This is the only check with three different service days as yesterday, today and tomorrow, and with zero-second rides, forbidden boarding or alighting, and long rides. Arguments: number of timetables, seed. | 20 s |
+| `node checks/symmetry.mjs 1 weekday` | Symmetry (`TECHNICAL-NOTES.md`, section 8, step 1, check 2) on the real data: 1,000 station pairs × 24 hours. Arguments: seed; `weekday`, `friday`, `saturday` or `sunday` (each with its own tables for yesterday, today and tomorrow, footpaths on real paths), or `starter`. | 3 min |
+| `node --max-old-space-size=6000 checks/independent.mjs 1 weekday` | Independent check (check 3) on the real data: 200 samples of (station, minute) per direction against the plain search, plus one sample per ride of 65,535 s or more. Same arguments as the symmetry check. Needs up to 4 GB of memory. | 3 min |
+| `sh checks/frankfurt_matrix.sh` | Not a check by itself: door to door for the 948 Frankfurt tiles on the real data, every tile as the place, direction "to the place", Monday–Thursday, three processes. Writes `checks/build/frankfurt/full-part-*`. | 17 min |
+| `python3 -I checks/frankfurt_compare.py` | Frankfurt map (check 4): that matrix against the hourly matrix inside the old map, the four targets. | 1 min |
+| `python3 -I checks/tile_shortcut.py` | Tile shortcut (check 5): the shortcut against the exact rule on that matrix. | 20 s |
+| `node checks/three_tables.mjs` | Three separately loaded, cut tables give the same result as one shared table; reports the engine memory of both cases. | 30 s |
+| `node --max-old-space-size=6000 checks/place_coverage.mjs data/walking/germany 50.1990 8.5871 checks/build/coverage/after`, then `python3 -I checks/place_coverage_count.py checks/build/coverage/after` | Not a check by itself: one place, direction "to", all four kinds of day, every tile of Germany; counts tiles and residents without a connection in any hour and with a mean above 12 hours. Figures in `walking/README.md`. | 2 min |
+| `node checks/native_matches_wasm.mjs` | The native program and the WebAssembly engine give the same hourly values. Run `node checks/unpack_starter_data.mjs` once before it. | 1 min |
+
+The starter's own regression check stays as it is: `cd starter && node checks/engine_regression.mjs`.
+
+## What exactly is compared
+
+**Symmetry.** Both sides are the same quantity: the hourly mean, by the time of leaving station A, of the earliest arrival at station B, capped at 24 hours and rounded to minutes. The "from A" calculation reads it at B, the "to B" calculation reads it at A. They must be equal, not just close. The 1,000 pairs are all combinations of 40 random origins and 25 random destinations, so 65 calculations cover them. A station used as a place means the station and its footpath neighbours (see "footpath extension" below).
+
+**Independent check.** `plain_search.mjs` is a forward earliest-arrival search for one start moment, written separately from the engine: it reads the data streams itself and shares no code with `engine.c`. For each sample the arrival second must be the same as the engine's. Ten random places; per place and direction 20 samples; half of the sample stations come from the whole timetable and half from within 30 km of the place.
+
+**Footpath extension.** With the engine's option `extend_by_footpaths`, every footpath neighbour of a station in the place's access list joins the list, with the walking seconds through that station. Without it the two directions are not mirror images: a trip to the place could start with a footpath to a neighbouring station, but a trip from the place could not. The symmetry and independent checks switch it on. The regression check switches it off, because the starter did not have it.
+
+## Results on the real data (20 December 2026, cloud machine with 4 cores)
+
+Timetable: Monday–Thursday = Wed 13 Jan 2027, Friday = 15 Jan 2027, Saturday = 19 Dec 2026, Sunday = 20 Dec 2026 (`DECISIONS.md`). Footpaths on real paths, footpath extension on.
+
+| Command | Result |
+|---|---|
+| `node checks/symmetry.mjs 1 weekday` | PASSED: 24,000 values the same in both directions, 22,889 with a usable connection. Engine memory 365 MB. |
+| `node checks/symmetry.mjs 1 friday` (tables: Mon–Thu, Friday, Saturday) | PASSED: 24,000 values, 18,812 usable. Engine memory 445 MB. |
+| `node --max-old-space-size=6000 checks/independent.mjs 1 weekday` | PASSED: 200 + 200 samples, 197 and 199 with a connection within 24 hours. |
+| `node --max-old-space-size=6000 checks/independent.mjs 1 friday` | PASSED: 200 + 200 samples, 160 and 158 with a connection. Engine memory 429 MB. |
+| `node --max-old-space-size=6000 checks/independent.mjs 1 sunday` (tables: Saturday, Sunday, Mon–Thu) | PASSED: 200 + 200 samples, 168 and 179 with a connection. Engine memory 453 MB. |
+| `node checks/small_cases.mjs` | PASSED: 3,000 timetables, 10,140,808 comparisons. |
+
+**Memory.** "Engine memory" is the size of the WebAssembly memory after the run: Monday–Thursday 365 MB, Friday 429–445 MB, Sunday 453 MB. Natively (`engine/build/tile_matrix`) the peak is 335 MB, 426–437 MB, 307–314 MB (Saturday) and 387–391 MB.
+
+**The ride of 20 hours.** The Sunday table has one hop of 72,000 s, from Harthaus (S) Süd to Harthaus (S) Nord, two stops 118 s apart on foot: an error in the feed. The hop table keeps 16 bits per ride, so the engine now stores such a ride as a mark and keeps the true seconds in a short list per service day (at most 64; `finish_table` takes the lists `long_ride_*` and `long_dwell_*` of the data files). Nothing is cut or dropped. On the real data the hop is never the best choice, so the proof that long rides and long stops are handled correctly is `small_cases.mjs`, which makes rides of 65,000 to 95,000 s and stops of 65,000 to 67,000 s.
+
+**Native seconds per calculation** (scan only, one process, 3 places; `engine/build/tile_matrix ... --first 100 --step 300`): Monday–Thursday 2.30 s to the place and 2.33 s from it; Friday 2.35 and 2.63; Saturday 1.74 and 2.07; Sunday 2.12 and 2.79. With three processes side by side: 2.97–3.15 s. The exact rule for 948 tiles takes 0.004 s per place, the shortcut 0.0003 s.
+
+### Frankfurt map (check 4)
+
+`sh checks/frankfurt_matrix.sh && python3 -I checks/frankfurt_compare.py` — 948 places × 947 other tiles × 24 hours, 6,344,997 pair-hours under 90 minutes in both. The old matrix is read as [origin, destination, hour]; its value is the mean of the hour's four 15-minute windows of the median travel time, more than 90 minutes counting as 90.
+
+| Figure | Target | Result |
+|---|---|---|
+| Mean difference (new minus old) | within ±1.5 min | −5.00 min |
+| Median absolute difference | ≤ 3 min | 4.0 min |
+| Within 5 minutes | ≥ 80% | 60.7% |
+| Rank agreement per place, median | ≥ 0.9 | 0.902 |
+
+FAILED on three of four: the new values are lower. By the old value: 0–20 min −0.9, 20–40 min −1.4, 40–60 min −2.4, 60–90 min −6.7. 22.1% of all pair-hours are under 90 minutes only in the new matrix, 1.4% only in the old one.
+
+**Explanation runs** on 53 places (every 18th tile), the deliberate differences switched back:
+
+```
+python3 -I checks/frankfurt_variant_inputs.py
+I=checks/build/frankfurt/inputs
+TILES=$I/tiles-old-rule.raw.bin FOOTPATHS=$I/footpaths-old-rule.raw.bin sh checks/frankfurt_matrix.sh old-access-rule 18
+TILES=$I/tiles-old-rule.raw.bin FOOTPATHS=$I/footpaths-old-rule.raw.bin sh checks/frankfurt_matrix.sh old-access-rule-real-walk-extension 18 --direct-walk $I/direct-walk-real-paths.bin
+TILES=$I/tiles-old-rule.raw.bin FOOTPATHS=$I/footpaths-old-rule.raw.bin sh checks/frankfurt_matrix.sh old-access-rule-real-walk 18 --direct-walk $I/direct-walk-real-paths.bin --no-footpath-extension
+sh checks/frankfurt_matrix.sh real-walk-between-tiles 18 --direct-walk $I/direct-walk-real-paths.bin
+sh checks/frankfurt_matrix.sh no-footpath-extension 18 --no-footpath-extension
+TILES=$I/tiles-straight-line.raw.bin FOOTPATHS=data/built/native/footpaths.raw.bin sh checks/frankfurt_matrix.sh straight-line-walking 18
+python3 -I checks/frankfurt_compare.py full:exact full:every_minute full:cut_at_90 full:old_statistic real-walk-between-tiles no-footpath-extension straight-line-walking \
+    old-access-rule old-access-rule:old_statistic old-access-rule-real-walk-extension old-access-rule-real-walk old-access-rule-real-walk:old_statistic
+```
+
+| Run (53 places) | Mean | Median abs | Within 5 min | Rank |
+|---|---|---|---|---|
+| As built | −4.81 | 4.0 | 62.5% | 0.904 |
+| One switch: every minute, each capped at 90 minutes | −4.85 | 4.0 | 63.5% | 0.912 |
+| One switch: the old statistic (median of 15-minute windows, 90-minute cut-off) | −4.76 | 4.0 | 64.0% | 0.912 |
+| One switch: walk between tiles on real paths instead of straight line × 1.33 | −4.50 | 3.0 | 67.0% | 0.910 |
+| One switch: no footpath extension | −4.70 | 4.0 | 62.7% | 0.904 |
+| One switch: old access rule (only stations within 800 m, counted the old way) | −1.27 | 3.0 | 76.4% | 0.952 |
+| Old access rule + old statistic | −1.34 | 2.0 | 78.3% | 0.958 |
+| Old access rule + walk between tiles on real paths | −0.95 | 2.0 | 84.7% | 0.970 |
+| The same + no footpath extension | −0.49 | 2.0 | 83.3% | 0.970 |
+| The same + old statistic | −0.52 | 1.0 | 84.4% | 0.973 |
+| For comparison: the new access rule on straight lines × 1.33 instead of real paths | −6.30 | 5.0 | 54.8% | 0.890 |
+
+With the old access rule and the walk between tiles on real paths, all four targets are met. So the miss is accounted for by deliberate differences: almost all of it by the wider access rule (the 3 nearest stations beyond 800 m and the nearest train station; 402 of 948 tiles have no station within 800 m and were walk-only in the old map), a smaller part by the straight-line walk between tiles. The 90-minute cut-off and the median of windows change next to nothing among pairs under 90 minutes. Sampling every 5 minutes instead of every minute changes the mean by 0.03 min (all 948 places). Not switched back: the limit of 4 changes, platforms merged into stations, and the timetable (11 Aug 2026 against Jan 2027; the August feed is gone).
+
+**Signs of a defect** (`python3 -I checks/frankfurt_differences.py full` and `... old-access-rule-real-walk:old_statistic`): none found. Reading the old matrix the other way round fits worse (57.2% within 5 minutes against 60.7%). The offset is the same in every daytime hour (−5.0 to −5.2 from 5h to 19h). In the run closest to the old method the per-tile mean differences sit within ±2 minutes for 86% of places and 84% of origin tiles; 0.2% of pair-hours are more than 20 minutes slower and 0.3% more than 20 minutes faster. The largest per-place difference there is one tile (Hattersheim-Eddersheim, +9.4 min), which looks like a timetable change on its line. A new value can never be above the direct walk.
+
+### Tile shortcut (check 5)
+
+`python3 -I checks/tile_shortcut.py` — 21,546,144 tile-hours (948 places × 947 tiles × 24 hours).
+
+| Figure | Target | Result |
+|---|---|---|
+| Within 2 minutes of the exact rule | ≥ 95% | 65.7% |
+| Mean difference (shortcut minus exact) | under 0.5 min | +0.32 min |
+
+FAILED on the first target. Within 2 minutes: 96.2% where the exact value is under 30 minutes, 82.9% for 30–60, 74.1% for 60–90, 53.4% from 90 minutes up; by hour 75.9% from 9h to 19h, 37.7% from 0h to 4h. Largest differences +113 and −328 minutes. The shortcut reads the station's value for the hour in which the tile is left, not the hour in which the station is reached, and it adds the change slack before the first boarding; both matter most when service is thin. Against the old map the shortcut gives the same four figures as the exact rule (mean −4.95, 60.6% within 5 minutes). The exact rule costs 0.004 s per place for 948 tiles natively, so about 2 s for all 537,215 tiles of Germany (estimated from that, not measured).
+
+## Speed and memory
+
+```
+node checks/timing.mjs 5                      # starter data, WebAssembly under Node: seconds per calculation, engine memory, tile evaluation
+node checks/unpack_starter_data.mjs           # once: plain data files for the native program
+D=checks/build/starter
+engine/build/engine_native $D/stations $D/weekday $D/weekday $D/weekday to 154053 38526 218586 187596 96377
+engine/build/engine_native $D/stations $D/weekday $D/weekday $D/weekday from 154053 38526 218586 187596 96377
+```
+
+The station numbers are Frankfurt Hbf, Berlin Hbf, München Hbf, Flensburg and Garmisch-Partenkirchen in the starter's data.
+
+## Other files
+
+- `real_data.mjs`: reads the real data files and loads the tables of yesterday, today and tomorrow for a kind of day.
+- `frankfurt_variant_inputs.py`: access lists, footpaths and tile-to-tile walks for the explanation runs.
+- `frankfurt_differences.py`: where the differences to the old map sit (direction, hours, tiles).
+- `engine_host.mjs`: reads the starter's data files, starts the WebAssembly engine and hands the data to it. Shared by the checks.
+- `plain_search.mjs`: the plain search.
+- `build/`: unpacked data and outputs. Not committed.

@@ -1,0 +1,153 @@
+// The background worker: holds the WebAssembly engine with the timetable of one kind of day and runs one calculation at a time.
+// The engine's memory can only grow, so the page starts a fresh worker when another kind of day is needed; that is how
+// the tables of the earlier kind of day are released.
+//
+// Messages in:   { type: "start", kindOfDay, engineFile, footpathsFile, tableFiles: [yesterday, today, tomorrow], tiles }
+//                { type: "calculate", identifier, tile, direction }           direction: "to" or "from"
+// Messages out:  { type: "loading", text }
+//                { type: "ready", loadSeconds, memoryBytes }
+//                { type: "progress", identifier, step, fraction }             step: "search" or "tiles"
+//                { type: "result", identifier, minutes, searchSeconds, tilesSeconds, memoryBytes }
+//                { type: "failed", identifier, text }
+import { settings } from "./settings.js";
+import { fetchDataFile, readContainerDirectory, unpackStream, unpackStreamInto } from "./data.js";
+
+const NEVER = 0x3fffffff, DAY_SECONDS = 86400, CLOCK_LIMIT = 262144, HOURS = 24;
+const TO_PLACE = 0, FROM_PLACE = 1, EXACT_RULE = 0, LONGEST_ACCESS_LIST = 4096;
+const EARTH_RADIUS_METRES = 6371008.8;
+
+let engine = null, tiles = null, room = null;
+
+const report = (message, transfer) => self.postMessage(message, transfer || []);
+
+function allocate(bytes) {
+  const pointer = engine.allocate(Math.max(bytes, 1));
+  if (!pointer) throw new Error("The device has too little memory for this calculation");
+  return pointer;
+}
+
+// Unpacks a stream of a data file straight into the engine's memory and returns where it lies.
+async function streamIntoEngine(container, name, widenToFourBytes) {
+  const stream = container.streams[name];
+  if (!stream) return allocate(4);                                   // an optional list that this file does not have
+  if (widenToFourBytes && stream.type.BYTES_PER_ELEMENT !== 4) {
+    const values = await unpackStream(container, name), pointer = allocate(4 * values.length);
+    new Int32Array(engine.memory.buffer, pointer, values.length).set(values);
+    return pointer;
+  }
+  const pointer = allocate(stream.count * stream.type.BYTES_PER_ELEMENT);
+  await unpackStreamInto(container, name, (piece, position) => new Uint8Array(engine.memory.buffer, pointer + position, piece.length).set(piece));
+  return pointer;
+}
+const countOf = (container, name) => (container.streams[name] ? container.streams[name].count : 0);
+
+// Loads one service day. Only hops leaving from earliestDeparture on and before departureLimit are kept.
+async function loadTable(file, earliestDeparture, departureLimit) {
+  const container = readContainerDirectory(await fetchDataFile(file));
+  const table = engine.begin_table(container.header.tripCount, container.header.hopCount);
+  if (table < 0) throw new Error(table === -1 ? "The device has too little memory for this timetable" : "The timetable could not be loaded (" + table + ")");
+  const pointers = [];
+  for (const name of ["trip_first_station", "trip_start_time", "trip_hops", "hop_arrival_station", "hop_ride", "hop_dwell", "hop_flags"]) pointers.push(await streamIntoEngine(container, name));
+  const lists = {};
+  for (const name of ["mismatch_hop", "mismatch_station", "long_ride_hop", "long_ride_seconds", "long_dwell_hop", "long_dwell_seconds"]) lists[name] = await streamIntoEngine(container, name);
+  const kept = engine.finish_table(table, ...pointers, countOf(container, "mismatch_hop"), lists.mismatch_hop, lists.mismatch_station,
+    countOf(container, "long_ride_hop"), lists.long_ride_hop, lists.long_ride_seconds,
+    countOf(container, "long_dwell_hop"), lists.long_dwell_hop, lists.long_dwell_seconds, earliestDeparture, departureLimit);
+  if (kept < 0) throw new Error(kept === -1 ? "The device has too little memory for this timetable" : "The timetable could not be loaded (" + kept + ")");
+  return table;
+}
+
+async function start(message) {
+  const started = performance.now();
+  tiles = message.tiles;
+  report({ type: "loading", text: "Loading the engine" });
+  engine = (await WebAssembly.instantiate(await fetchDataFile(message.engineFile), {})).instance.exports;
+
+  report({ type: "loading", text: "Loading the footpaths between stations" });
+  const footpaths = readContainerDirectory(await fetchDataFile(message.footpathsFile));
+  const stationCount = footpaths.streams.footpath_offsets.count - 1;
+  const footpathPointers = [];
+  for (const name of ["footpath_offsets", "footpath_targets", "footpath_seconds"]) footpathPointers.push(await streamIntoEngine(footpaths, name, true));
+  if (engine.set_stations(stationCount, ...footpathPointers) !== 0) throw new Error("The stations could not be set up");
+
+  // Room for the place's access list and for one step of tiles. Taken before the first calculation, as the engine asks.
+  const step = settings.tilesPerEvaluationStep;
+  let mostEntries = 0;
+  for (let first = 0; first < tiles.count; first += step) {
+    const end = Math.min(first + step, tiles.count);
+    mostEntries = Math.max(mostEntries, tiles.accessOffsets[end] - tiles.accessOffsets[first]);
+  }
+  room = { placeStations: allocate(4 * LONGEST_ACCESS_LIST), placeSeconds: allocate(4 * LONGEST_ACCESS_LIST),
+    offsets: allocate(4 * (step + 1)), directWalk: allocate(4 * step), minutes: allocate(2 * HOURS * step),
+    stations: allocate(4 * mostEntries), seconds: allocate(4 * mostEntries) };
+
+  // The three tables (TECHNICAL-NOTES 3.4). A table used for one day only is cut to the part that day reads.
+  const [yesterdayFile, todayFile, tomorrowFile] = message.tableFiles, tableOfFile = new Map(), chosen = [];
+  const partRead = [[DAY_SECONDS, CLOCK_LIMIT], [0, 2 * DAY_SECONDS], [0, DAY_SECONDS]];
+  for (const [day, file] of [yesterdayFile, todayFile, tomorrowFile].entries()) {
+    if (!tableOfFile.has(file)) {
+      report({ type: "loading", text: "Loading the timetable (" + (tableOfFile.size + 1) + " of " + new Set(message.tableFiles).size + ")" });
+      const usedOnce = message.tableFiles.filter((other) => other === file).length === 1;
+      tableOfFile.set(file, await loadTable(file, usedOnce ? partRead[day][0] : 0, usedOnce ? partRead[day][1] : CLOCK_LIMIT));
+    }
+    chosen.push(tableOfFile.get(file));
+  }
+  const result = engine.choose_days(...chosen);
+  if (result !== 0) throw new Error(result === -1 ? "The device has too little memory for this timetable" : "The days could not be set up");
+  report({ type: "ready", loadSeconds: (performance.now() - started) / 1000, memoryBytes: engine.memory_bytes() });
+}
+
+// Walking seconds straight from the place to every tile of one step: straight line times the detour factor at walking
+// speed. A walk of 24 hours or more can never win against the cap, so it is passed as "none".
+function fillDirectWalk(placeTile, first, count) {
+  const toRadians = Math.PI / 180e7, metresPerSecond = settings.walkingKilometresPerHour / 3.6;
+  const placeLatitude = tiles.latitudeE7[placeTile] * toRadians, placeLongitude = tiles.longitudeE7[placeTile] * toRadians, placeCosine = Math.cos(placeLatitude);
+  const directWalk = new Int32Array(engine.memory.buffer, room.directWalk, count);
+  for (let index = 0; index < count; index++) {
+    const latitude = tiles.latitudeE7[first + index] * toRadians, longitude = tiles.longitudeE7[first + index] * toRadians;
+    const sineLatitude = Math.sin((latitude - placeLatitude) / 2), sineLongitude = Math.sin((longitude - placeLongitude) / 2);
+    const metres = 2 * EARTH_RADIUS_METRES * Math.asin(Math.sqrt(sineLatitude * sineLatitude + placeCosine * Math.cos(latitude) * sineLongitude * sineLongitude));
+    const seconds = Math.ceil(metres * settings.directWalkDetourFactor / metresPerSecond);
+    directWalk[index] = seconds < DAY_SECONDS ? seconds : NEVER;
+  }
+}
+
+function calculate(message) {
+  const { identifier, tile, direction } = message;
+  report({ type: "progress", identifier, step: "search", fraction: 0 });
+  // 1. The search over the whole timetable, from or to the place's stations.
+  const searchStarted = performance.now();
+  const firstEntry = tiles.accessOffsets[tile], entryCount = tiles.accessOffsets[tile + 1] - firstEntry;
+  if (entryCount > LONGEST_ACCESS_LIST) throw new Error("The place has more stations nearby than the page expects");
+  new Int32Array(engine.memory.buffer, room.placeStations, entryCount).set(tiles.accessStations.subarray(firstEntry, firstEntry + entryCount));
+  new Int32Array(engine.memory.buffer, room.placeSeconds, entryCount).set(tiles.accessSeconds.subarray(firstEntry, firstEntry + entryCount));
+  const scanned = engine.scan(direction === "from" ? FROM_PLACE : TO_PLACE, entryCount, room.placeStations, room.placeSeconds, 1);
+  if (scanned < 0) throw new Error(scanned === -1 ? "The device has too little memory for this calculation" : "The calculation could not be started (" + scanned + ")");
+  const searchSeconds = (performance.now() - searchStarted) / 1000;
+
+  // 2. Door to door for every tile, by the exact rule, in steps so that the engine needs little extra room.
+  const tilesStarted = performance.now(), minutes = new Uint16Array(tiles.count * HOURS), step = settings.tilesPerEvaluationStep;
+  for (let first = 0; first < tiles.count; first += step) {
+    const count = Math.min(step, tiles.count - first), firstAccess = tiles.accessOffsets[first], accessCount = tiles.accessOffsets[first + count] - firstAccess;
+    const offsets = new Int32Array(engine.memory.buffer, room.offsets, count + 1);
+    for (let index = 0; index <= count; index++) offsets[index] = tiles.accessOffsets[first + index] - firstAccess;
+    new Int32Array(engine.memory.buffer, room.stations, accessCount).set(tiles.accessStations.subarray(firstAccess, firstAccess + accessCount));
+    new Int32Array(engine.memory.buffer, room.seconds, accessCount).set(tiles.accessSeconds.subarray(firstAccess, firstAccess + accessCount));
+    fillDirectWalk(tile, first, count);
+    engine.evaluate_tiles(count, room.offsets, room.stations, room.seconds, room.directWalk, EXACT_RULE, room.minutes);
+    minutes.set(new Uint16Array(engine.memory.buffer, room.minutes, count * HOURS), first * HOURS);
+    report({ type: "progress", identifier, step: "tiles", fraction: (first + count) / tiles.count });
+  }
+  const tilesSeconds = (performance.now() - tilesStarted) / 1000;
+  report({ type: "result", identifier, minutes, searchSeconds, tilesSeconds, memoryBytes: engine.memory_bytes() }, [minutes.buffer]);
+}
+
+self.onmessage = async (event) => {
+  const message = event.data;
+  try {
+    if (message.type === "start") await start(message);
+    else if (message.type === "calculate") calculate(message);
+  } catch (error) {
+    report({ type: "failed", identifier: message.identifier, text: String((error && error.message) || error) });
+  }
+};

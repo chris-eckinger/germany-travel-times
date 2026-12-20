@@ -1,0 +1,165 @@
+{
+ "format": "containers GTTDATA1, see prep/README.md and walking/README.md",
+ "packaged": "2026-12-20",
+ "feed": {
+  "source": "https://download.gtfs.de/germany/free/latest.zip",
+  "version": "latest-free-20261219",
+  "publisher": "gtfs.de - GTFS f\u00fcr Deutschland, Daten bereitgestellt von DELFI e.V.",
+  "calendar_first_date": "20261219",
+  "calendar_last_date": "20270118"
+ },
+ "school_holidays_covered": false,
+ "days": {
+  "weekday": {
+   "stands_for": "Monday to Thursday",
+   "date": "20270113",
+   "fill_date": "20261222",
+   "trips": 831323,
+   "hops": 15908266,
+   "trips_from_fill_date": 37973,
+   "tables": {
+    "yesterday": "weekday",
+    "today": "weekday",
+    "tomorrow": "weekday"
+   },
+   "file": {
+    "file": "data/service-day-weekday.e962a2d76e.bin",
+    "bytes": 5920432
+   }
+  },
+  "friday": {
+   "stands_for": "Friday",
+   "date": "20270115",
+   "fill_date": "20261222",
+   "trips": 835715,
+   "hops": 16061555,
+   "trips_from_fill_date": 38103,
+   "tables": {
+    "yesterday": "weekday",
+    "today": "friday",
+    "tomorrow": "saturday"
+   },
+   "file": {
+    "file": "data/service-day-friday.837cac087a.bin",
+    "bytes": 5945624
+   }
+  },
+  "saturday": {
+   "stands_for": "Saturday",
+   "date": "20261219",
+   "fill_date": "20270116",
+   "trips": 505888,
+   "hops": 10294704,
+   "trips_from_fill_date": 5352,
+   "tables": {
+    "yesterday": "friday",
+    "today": "saturday",
+    "tomorrow": "sunday"
+   },
+   "file": {
+    "file": "data/service-day-saturday.858c7314a2.bin",
+    "bytes": 2849960
+   }
+  },
+  "sunday": {
+   "stands_for": "Sunday",
+   "date": "20261220",
+   "fill_date": "20270117",
+   "trips": 365545,
+   "hops": 7321366,
+   "trips_from_fill_date": 3850,
+   "tables": {
+    "yesterday": "saturday",
+    "today": "sunday",
+    "tomorrow": "weekday"
+   },
+   "file": {
+    "file": "data/service-day-sunday.200759e718.bin",
+    "bytes": 2138920
+   }
+  }
+ },
+ "engine": {
+  "file": "data/engine.49535768a1.wasm",
+  "bytes": 13189
+ },
+ "stations": {
+  "count": 246940,
+  "identifier": "c979115f92d110861b0a97cb4b7cae8420d386f25809e83b6615f37fd8b9914c",
+  "file": {
+   "file": "data/stations.e0cbf98c69.bin",
+   "bytes": 3744719
+  }
+ },
+ "footpaths": {
+  "stations_identifier": "c979115f92d110861b0a97cb4b7cae8420d386f25809e83b6615f37fd8b9914c",
+  "method": "real paths (OpenStreetMap), within 500 m",
+  "directed_pairs": 379230,
+  "file": {
+   "file": "data/footpaths.9e5488d067.bin",
+   "bytes": 1416527
+  }
+ },
+ "tiles": {
+  "count": 537215,
+  "stations_identifier": "c979115f92d110861b0a97cb4b7cae8420d386f25809e83b6615f37fd8b9914c",
+  "resolution": 8,
+  "access_entries": 3174549,
+  "on_straight_line_stand_in": 392,
+  "outline": "OpenStreetMap boundary relation 51477 (Deutschland) from the same extract, minus the sea as drawn by the OpenStreetMap coastline; ODbL, \u00a9 OpenStreetMap contributors",
+  "parts": [
+   {
+    "first_tile": 0,
+    "tiles": 200000,
+    "access_entries": 1218111,
+    "file": {
+     "file": "data/tiles-000.1e70cd72ef.bin",
+     "bytes": 5358731
+    }
+   },
+   {
+    "first_tile": 200000,
+    "tiles": 200000,
+    "access_entries": 1159259,
+    "file": {
+     "file": "data/tiles-001.3dedeea59a.bin",
+     "bytes": 5187100
+    }
+   },
+   {
+    "first_tile": 400000,
+    "tiles": 137215,
+    "access_entries": 797179,
+    "file": {
+     "file": "data/tiles-002.82d171fb63.bin",
+     "bytes": 3593179
+    }
+   }
+  ],
+  "population": {
+   "source": "https://www.destatis.de/static/DE/zensus/gitterdaten/Zensus2022_Bevoelkerungszahl.zip",
+   "table": "Zensus2022_Bevoelkerungszahl_100m-Gitter.csv",
+   "census_cells": 3088037,
+   "census_residents": 82570995,
+   "populated_resolution_8_cells": 270233,
+   "populated_tiles": 269430,
+   "residents_in_tiles": 82507582,
+   "residents_outside_all_tiles": 63413,
+   "cells_outside_all_tiles": 803,
+   "largest_tile_residents": 18146,
+   "file": {
+    "file": "data/tile-population.0bde1f97bc.bin",
+    "bytes": 534725
+   }
+  }
+ },
+ "walking": {
+  "source": "OpenStreetMap, Germany extract of Geofabrik, downloaded from the GWDG mirror",
+  "kilometres_per_hour": 4.8,
+  "direct_walk_detour_factor": 1.33
+ },
+ "libraries": {
+  "maplibre-gl 5.24.2": "BSD 3-Clause, https://github.com/maplibre/maplibre-gl-js/blob/v5.24.2/LICENSE.txt",
+  "h3-js 4.5.0": "Apache 2.0, https://github.com/uber/h3-js/blob/master/LICENSE"
+ }
+}

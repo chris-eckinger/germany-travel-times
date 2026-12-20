@@ -1,0 +1,29 @@
+# Progress
+
+**Step:** 2 of 4 (the Germany places view goes online). Step 1 finished and reviewed 20 Dec 2026.
+
+**Done**
+- Starter unpacked, committed, pushed. Regression check passes here (`cd starter && node checks/engine_regression.mjs`).
+- Reachable from this machine: timetable feed (new version of 19 Dec), census, OpenStreetMap via the GWDG mirror, map background, the old Frankfurt repository (private; a local copy next to this one).
+- Not reachable from this machine: Geofabrik directly, Photon address search (the visitor's browser reaches Photon itself; only the automated search check is affected).
+
+- Timetable data built and verified for all four kinds of day (`prep/README.md` has commands and layouts; dates and their weak spots are in `DECISIONS.md`). 246,940 stations; site files total 22 MB.
+
+- Walking tables on real paths built and checked for the 948 Frankfurt tiles and for all of Germany (537,215 tiles); commands and layouts in `walking/README.md`, files in `data/walking/`.
+
+- New engine built and checked on the starter data: both directions, three day tables, access lists, exact door-to-door and shortcut for tiles, native and WebAssembly byte-identical (`checks/README.md`).
+
+- Engine runs on the real data, all four kinds of day; symmetry and independent checks pass on real data; Frankfurt comparison done and accounted for (see `DECISIONS.md`). Friday needs 429–445 MB, Sunday 453 MB, weekday 365 MB. Native: 2.3–2.8 s per calculation.
+
+- Site built (`web/`, `python3 -I package_site.py`, `node checks/site/site_check.js`: 60 of 60 pass locally). 35.8 MB in 30 files. Photon search tested only against a mock; "my location" untested; phone memory is the main open risk (page process 1.1–1.4 GB in headless Chromium).
+
+- Site reviewed (see `DECISIONS.md`).
+
+- Access lists chosen per kind of day (Saturday holes fixed); site checks 66 of 66.
+
+**Next**
+- Publish on GitHub Pages from `docs/` (`python3 -I package_site.py`, then copy `site/` to `docs/`), send the address.
+- Only the owner can do: fill in the legal notice and privacy pages before passing the address on; try phone and laptop.
+- Ranking (steps 3 and 4): nice-to-have, after the site is live.
+
+**Where things are:** decisions in `DECISIONS.md`; data in `data/` (not committed; rebuilt by the scripts in `prep/` and `walking/`).

@@ -1,0 +1,621 @@
+{
+ "date": "2026-12-20T15:38:19.882Z",
+ "sizes": {
+  "laptop": {
+   "calculations": [
+    {
+     "name": "Oberursel Bahnhof",
+     "direction": "to",
+     "kindOfDay": "weekday",
+     "searchSeconds": 3.4680999999996276,
+     "tilesSeconds": 1.527199999999255,
+     "seconds": 5.060400000000373,
+     "loadSeconds": 0.6321999999992549,
+     "memoryMegabytes": 366
+    },
+    {
+     "name": "Frankfurt (Main) Hauptbahnhof",
+     "direction": "to",
+     "kindOfDay": "weekday",
+     "searchSeconds": 2.7929000000003725,
+     "tilesSeconds": 1.4482999999988824,
+     "seconds": 4.329199999999255,
+     "loadSeconds": 0,
+     "memoryMegabytes": 366
+    },
+    {
+     "name": "Frankfurt (Main) Freßgass/Hauptwache",
+     "direction": "to",
+     "kindOfDay": "weekday",
+     "searchSeconds": 4.081599999999628,
+     "tilesSeconds": 1.5388000000007451,
+     "seconds": 5.620799999998883,
+     "loadSeconds": 0,
+     "memoryMegabytes": 366
+    },
+    {
+     "name": "Oberursel Bahnhof",
+     "direction": "from",
+     "kindOfDay": "weekday",
+     "searchSeconds": 3.3362000000011176,
+     "tilesSeconds": 1.7162999999988824,
+     "seconds": 5.053700000001117,
+     "loadSeconds": 0,
+     "memoryMegabytes": 366
+    },
+    {
+     "name": "Frankfurt (Main) Hauptbahnhof",
+     "direction": "from",
+     "kindOfDay": "weekday",
+     "searchSeconds": 3.3745999999996275,
+     "tilesSeconds": 1.7042000000011175,
+     "seconds": 5.0835999999996275,
+     "loadSeconds": 0,
+     "memoryMegabytes": 366
+    },
+    {
+     "name": "Frankfurt (Main) Freßgass/Hauptwache",
+     "direction": "from",
+     "kindOfDay": "weekday",
+     "searchSeconds": 3.2434000000003724,
+     "tilesSeconds": 1.6904000000003725,
+     "seconds": 4.938700000001117,
+     "loadSeconds": 0,
+     "memoryMegabytes": 366
+    },
+    {
+     "name": "Oberursel Bahnhof",
+     "direction": "from",
+     "kindOfDay": "friday",
+     "searchSeconds": 2.9773000000007452,
+     "tilesSeconds": 1.5670999999996276,
+     "seconds": 4.545200000001118,
+     "loadSeconds": 1.3849000000003726,
+     "memoryMegabytes": 446
+    },
+    {
+     "name": "Oberursel Bahnhof",
+     "direction": "from",
+     "kindOfDay": "sunday",
+     "searchSeconds": 2.659199999999255,
+     "tilesSeconds": 1.6169000000003726,
+     "seconds": 4.2815,
+     "loadSeconds": 0.9797999999988825,
+     "memoryMegabytes": 454
+    }
+   ],
+   "firstLoadSeconds": 3.479,
+   "firstLoadDataFiles": 4,
+   "backgroundMapAvailable": true,
+   "oberurselToFrankfurtHauptbahnhofAt8": 31,
+   "oberurselToHauptwacheAt8": 32,
+   "oberurselToHauptwacheDaytimeMean": 33,
+   "zoomLevels": [
+    {
+     "zoom": 5.2,
+     "resolution": 6,
+     "hexagons": 11464
+    },
+    {
+     "zoom": 7,
+     "resolution": 6,
+     "hexagons": 6282
+    },
+    {
+     "zoom": 8.5,
+     "resolution": 7,
+     "hexagons": 6414
+    },
+    {
+     "zoom": 10,
+     "resolution": 8,
+     "hexagons": 5609
+    }
+   ],
+   "weekday": {
+    "engineMemoryMegabytes": 366,
+    "largestPageProcessMegabytes": 1448,
+    "allBrowserProcessesMegabytes": 2045
+   },
+   "frankfurtHauptbahnhofToOberurselAt17": 33,
+   "friday": {
+    "engineMemoryMegabytes": 446,
+    "largestPageProcessMegabytes": 1167,
+    "allBrowserProcessesMegabytes": 1808
+   },
+   "sunday": {
+    "engineMemoryMegabytes": 454,
+    "largestPageProcessMegabytes": 1294,
+    "allBrowserProcessesMegabytes": 1937
+   },
+   "sundayTilesWithoutConnection": 126,
+   "secondVisitDataFilesDownloaded": 0,
+   "secondVisitMegabytesTransferred": 4.5
+  },
+  "phone": {
+   "calculations": [
+    {
+     "name": "Oberursel Bahnhof",
+     "direction": "to",
+     "kindOfDay": "weekday",
+     "searchSeconds": 3.988,
+     "tilesSeconds": 1.574300000000745,
+     "seconds": 5.562900000000372,
+     "loadSeconds": 0.6727000000011176,
+     "memoryMegabytes": 366
+    },
+    {
+     "name": "Frankfurt (Main) Hauptbahnhof",
+     "direction": "to",
+     "kindOfDay": "weekday",
+     "searchSeconds": 4.056,
+     "tilesSeconds": 1.5225,
+     "seconds": 5.5795,
+     "loadSeconds": 0,
+     "memoryMegabytes": 366
+    },
+    {
+     "name": "Frankfurt (Main) Freßgass/Hauptwache",
+     "direction": "to",
+     "kindOfDay": "weekday",
+     "searchSeconds": 4.014800000000745,
+     "tilesSeconds": 1.51289999999851,
+     "seconds": 5.528299999998882,
+     "loadSeconds": 0,
+     "memoryMegabytes": 366
+    },
+    {
+     "name": "Oberursel Bahnhof",
+     "direction": "from",
+     "kindOfDay": "weekday",
+     "searchSeconds": 3.7520999999996274,
+     "tilesSeconds": 1.7543000000007452,
+     "seconds": 5.5068999999985095,
+     "loadSeconds": 0,
+     "memoryMegabytes": 366
+    },
+    {
+     "name": "Frankfurt (Main) Hauptbahnhof",
+     "direction": "from",
+     "kindOfDay": "weekday",
+     "searchSeconds": 3.8529000000003726,
+     "tilesSeconds": 1.7384000000003725,
+     "seconds": 5.5922999999988825,
+     "loadSeconds": 0,
+     "memoryMegabytes": 366
+    },
+    {
+     "name": "Frankfurt (Main) Freßgass/Hauptwache",
+     "direction": "from",
+     "kindOfDay": "weekday",
+     "searchSeconds": 3.76960000000149,
+     "tilesSeconds": 1.730699999999255,
+     "seconds": 5.502800000000745,
+     "loadSeconds": 0,
+     "memoryMegabytes": 366
+    },
+    {
+     "name": "Oberursel Bahnhof",
+     "direction": "from",
+     "kindOfDay": "friday",
+     "searchSeconds": 3.9270999999996277,
+     "tilesSeconds": 1.6299000000003725,
+     "seconds": 5.5578000000007455,
+     "loadSeconds": 1.199300000000745,
+     "memoryMegabytes": 446
+    },
+    {
+     "name": "Oberursel Bahnhof",
+     "direction": "from",
+     "kindOfDay": "sunday",
+     "searchSeconds": 2.6235,
+     "tilesSeconds": 1.607,
+     "seconds": 4.2315,
+     "loadSeconds": 0.997,
+     "memoryMegabytes": 454
+    }
+   ],
+   "firstLoadSeconds": 2.08,
+   "firstLoadDataFiles": 4,
+   "backgroundMapAvailable": true,
+   "oberurselToFrankfurtHauptbahnhofAt8": 31,
+   "oberurselToHauptwacheAt8": 32,
+   "oberurselToHauptwacheDaytimeMean": 33,
+   "zoomLevels": [
+    {
+     "zoom": 5.2,
+     "resolution": 6,
+     "hexagons": 11434
+    },
+    {
+     "zoom": 7,
+     "resolution": 7,
+     "hexagons": 19596
+    },
+    {
+     "zoom": 8.5,
+     "resolution": 8,
+     "hexagons": 17150
+    },
+    {
+     "zoom": 10,
+     "resolution": 8,
+     "hexagons": 2144
+    }
+   ],
+   "weekday": {
+    "engineMemoryMegabytes": 366,
+    "largestPageProcessMegabytes": 1418,
+    "allBrowserProcessesMegabytes": 1950
+   },
+   "frankfurtHauptbahnhofToOberurselAt17": 33,
+   "friday": {
+    "engineMemoryMegabytes": 446,
+    "largestPageProcessMegabytes": 1219,
+    "allBrowserProcessesMegabytes": 1794
+   },
+   "sunday": {
+    "engineMemoryMegabytes": 454,
+    "largestPageProcessMegabytes": 1138,
+    "allBrowserProcessesMegabytes": 1716
+   },
+   "sundayTilesWithoutConnection": 126,
+   "secondVisitDataFilesDownloaded": 0,
+   "secondVisitMegabytesTransferred": 3.81
+  }
+ },
+ "files": {
+  "count": 33,
+  "totalMegabytes": 38.2,
+  "largestFile": "data/service-day-friday.837cac087a.bin",
+  "largestFileMegabytes": 5.9
+ },
+ "population": {
+  "source": "https://www.destatis.de/static/DE/zensus/gitterdaten/Zensus2022_Bevoelkerungszahl.zip",
+  "table": "Zensus2022_Bevoelkerungszahl_100m-Gitter.csv",
+  "census_cells": 3088037,
+  "census_residents": 82570995,
+  "populated_resolution_8_cells": 270233,
+  "populated_tiles": 269430,
+  "residents_in_tiles": 82507582,
+  "residents_outside_all_tiles": 63413,
+  "cells_outside_all_tiles": 803,
+  "largest_tile_residents": 18146,
+  "file": {
+   "file": "data/tile-population.0bde1f97bc.bin",
+   "bytes": 534725
+  }
+ },
+ "checks": [
+  {
+   "name": "no file above 25 MB",
+   "passed": true,
+   "detail": "data/service-day-friday.837cac087a.bin 5.9 MB; site 38.2 MB in 33 files"
+  },
+  {
+   "name": "manifest.json names feed version, dates with fill dates, and data files that exist under names with a content hash",
+   "passed": true,
+   "detail": "11 files, feed latest-free-20261219"
+  },
+  {
+   "name": "footpaths and tiles were built for the stations file of this timetable",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "name": "legal notice page exists and is marked as a placeholder",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "name": "privacy page exists, is marked as a placeholder and names GitHub Pages, the map service and the search service",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "name": "no code is loaded from other servers at run time",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "name": "page starts and loads the tiles",
+   "passed": true,
+   "detail": "3.5 s, 4 data files downloaded"
+  },
+  {
+   "name": "background map (OpenFreeMap) answered",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "name": "search \"Oberursel Bahnhof\" through the Photon code path (answer supplied by the check)",
+   "passed": true,
+   "detail": "photon: Oberursel Bahnhof"
+  },
+  {
+   "name": "the search marks the tile that contains 50.1990 N, 8.5871 E",
+   "passed": true,
+   "detail": "tile 532709"
+  },
+  {
+   "name": "the selected tile is outlined on the map",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "name": "an earlier search answer is reused",
+   "passed": true,
+   "detail": "1 requests"
+  },
+  {
+   "name": "fallback search over the station names when Photon does not answer",
+   "passed": true,
+   "detail": "stations: Frankfurt (Main) Hauptbahnhof | Frankfurt (Main) Hauptbahnhof tief | Frankfurt (Main) Hauptbahnhof Südseite"
+  },
+  {
+   "name": "fallback search finds \"Oberursel Bahnhof\" and marks the same tile",
+   "passed": true,
+   "detail": "Oberursel (Taunus) Bahnhof"
+  },
+  {
+   "name": "a tap on the map selects the tile under the finger",
+   "passed": true,
+   "detail": "Near Frankfurt (Main) Freßgass/Hauptwache"
+  },
+  {
+   "name": "three places are in the list",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "name": "Oberursel tile to Frankfurt Hbf tile, leaving 8-9 h, is plausible (22-45 min)",
+   "passed": true,
+   "detail": "31 min"
+  },
+  {
+   "name": "Oberursel tile to Hauptwache tile, daytime, is near the reviewer's 43 min (25-51)",
+   "passed": true,
+   "detail": "33 min; 8-9 h: 32"
+  },
+  {
+   "name": "the map shows values (hexagons drawn at tile level when zoomed in)",
+   "passed": true,
+   "detail": "{\"drawn\":{\"box\":{\"west\":8.589914528563122,\"east\":8.762909471436933,\"south\":50.070663681445346,\"north\":50.15784207322114},\"zoom\":12.5,\"levelNumber\":0,\"count\":179},\"painted\":0.9663840810078889,\"layer\":true,\"value\":24.538888931274414}"
+  },
+  {
+   "name": "hovering a tile shows its value",
+   "passed": true,
+   "detail": "Near Frankfurt (Main) Hynspergstraße26 min · better than 100% of tiles→ Oberursel Bahnhof:"
+  },
+  {
+   "name": "zoom levels: at most 20,000 hexagons at once, coarser when zoomed out",
+   "passed": true,
+   "detail": "[{\"zoom\":5.2,\"resolution\":6,\"hexagons\":11464},{\"zoom\":7,\"resolution\":6,\"hexagons\":6282},{\"zoom\":8.5,\"resolution\":7,\"hexagons\":6414},{\"zoom\":10,\"resolution\":8,\"hexagons\":5609}]"
+  },
+  {
+   "name": "both directions calculated for three places (6 calculations)",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "name": "Frankfurt Hbf tile to Oberursel tile, leaving 17-18 h, is plausible (22-45 min)",
+   "passed": true,
+   "detail": "33 min"
+  },
+  {
+   "name": "choosing a daypart changes the values without a new calculation",
+   "passed": true,
+   "detail": "25.9 -> 22.3 min"
+  },
+  {
+   "name": "one Friday calculation runs with the Friday tables",
+   "passed": true,
+   "detail": "4.5 s, engine memory 446 MB, largest page process 1167 MB"
+  },
+  {
+   "name": "the status line says how many places count when some have weight 0",
+   "passed": true,
+   "detail": "1 of 3 places count (the others have weight 0) · from · Friday"
+  },
+  {
+   "name": "one Sunday calculation runs with the Sunday tables (the most engine memory of the four kinds of day)",
+   "passed": true,
+   "detail": "4.3 s, engine memory 454 MB, largest page process 1294 MB"
+  },
+  {
+   "name": "Sunday: fewer than 1,000 tiles have no connection from the Oberursel place",
+   "passed": true,
+   "detail": "126 tiles"
+  },
+  {
+   "name": "credits are on the map (timetable, OpenStreetMap, census, search, background map)",
+   "passed": true,
+   "detail": "OpenFreeMap © OpenMapTiles Data from OpenStreetMap | Timetable: DELFI e.V., prov…"
+  },
+  {
+   "name": "the page names the timetable dates and says that school holidays are not covered",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "name": "no cookies are set",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "name": "the page contacts only its own address, the map service and the search service",
+   "passed": true,
+   "detail": "tiles.openfreemap.org, photon.komoot.io"
+  },
+  {
+   "name": "places are kept in the browser's own storage",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "name": "second visit: no data file is downloaded again",
+   "passed": true,
+   "detail": "0 data requests, 4.5 MB transferred in total (page, libraries, map)"
+  },
+  {
+   "name": "second visit: the places are back",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "name": "no script errors on the page",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "name": "page starts and loads the tiles",
+   "passed": true,
+   "detail": "2.1 s, 4 data files downloaded"
+  },
+  {
+   "name": "background map (OpenFreeMap) answered",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "name": "search \"Oberursel Bahnhof\" through the Photon code path (answer supplied by the check)",
+   "passed": true,
+   "detail": "photon: Oberursel Bahnhof"
+  },
+  {
+   "name": "the search marks the tile that contains 50.1990 N, 8.5871 E",
+   "passed": true,
+   "detail": "tile 532709"
+  },
+  {
+   "name": "the selected tile is outlined on the map",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "name": "an earlier search answer is reused",
+   "passed": true,
+   "detail": "1 requests"
+  },
+  {
+   "name": "fallback search over the station names when Photon does not answer",
+   "passed": true,
+   "detail": "stations: Frankfurt (Main) Hauptbahnhof | Frankfurt (Main) Hauptbahnhof tief | Frankfurt (Main) Hauptbahnhof Südseite"
+  },
+  {
+   "name": "fallback search finds \"Oberursel Bahnhof\" and marks the same tile",
+   "passed": true,
+   "detail": "Oberursel (Taunus) Bahnhof"
+  },
+  {
+   "name": "a tap on the map selects the tile under the finger",
+   "passed": true,
+   "detail": "Near Frankfurt (Main) Freßgass/Hauptwache"
+  },
+  {
+   "name": "three places are in the list",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "name": "Oberursel tile to Frankfurt Hbf tile, leaving 8-9 h, is plausible (22-45 min)",
+   "passed": true,
+   "detail": "31 min"
+  },
+  {
+   "name": "Oberursel tile to Hauptwache tile, daytime, is near the reviewer's 43 min (25-51)",
+   "passed": true,
+   "detail": "33 min; 8-9 h: 32"
+  },
+  {
+   "name": "the map shows values (hexagons drawn at tile level when zoomed in)",
+   "passed": true,
+   "detail": "{\"drawn\":{\"box\":{\"west\":8.643274461826058,\"east\":8.709549538173002,\"south\":50.0707727049894,\"north\":50.157733150776515},\"zoom\":12.5,\"levelNumber\":0,\"count\":67},\"painted\":0.9347054648687012,\"layer\":true,\"value\":24.538888931274414}"
+  },
+  {
+   "name": "zoom levels: at most 20,000 hexagons at once, coarser when zoomed out",
+   "passed": true,
+   "detail": "[{\"zoom\":5.2,\"resolution\":6,\"hexagons\":11434},{\"zoom\":7,\"resolution\":7,\"hexagons\":19596},{\"zoom\":8.5,\"resolution\":8,\"hexagons\":17150},{\"zoom\":10,\"resolution\":8,\"hexagons\":2144}]"
+  },
+  {
+   "name": "both directions calculated for three places (6 calculations)",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "name": "Frankfurt Hbf tile to Oberursel tile, leaving 17-18 h, is plausible (22-45 min)",
+   "passed": true,
+   "detail": "33 min"
+  },
+  {
+   "name": "choosing a daypart changes the values without a new calculation",
+   "passed": true,
+   "detail": "25.9 -> 22.3 min"
+  },
+  {
+   "name": "one Friday calculation runs with the Friday tables",
+   "passed": true,
+   "detail": "5.6 s, engine memory 446 MB, largest page process 1219 MB"
+  },
+  {
+   "name": "the status line says how many places count when some have weight 0",
+   "passed": true,
+   "detail": "1 of 3 places count (the others have weight 0) · from · Friday"
+  },
+  {
+   "name": "one Sunday calculation runs with the Sunday tables (the most engine memory of the four kinds of day)",
+   "passed": true,
+   "detail": "4.2 s, engine memory 454 MB, largest page process 1138 MB"
+  },
+  {
+   "name": "Sunday: fewer than 1,000 tiles have no connection from the Oberursel place",
+   "passed": true,
+   "detail": "126 tiles"
+  },
+  {
+   "name": "credits are on the map (timetable, OpenStreetMap, census, search, background map)",
+   "passed": true,
+   "detail": "OpenFreeMap © OpenMapTiles Data from OpenStreetMap | Timetable: DELFI e.V., prov…"
+  },
+  {
+   "name": "the page names the timetable dates and says that school holidays are not covered",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "name": "no cookies are set",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "name": "the page contacts only its own address, the map service and the search service",
+   "passed": true,
+   "detail": "tiles.openfreemap.org, photon.komoot.io"
+  },
+  {
+   "name": "places are kept in the browser's own storage",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "name": "second visit: no data file is downloaded again",
+   "passed": true,
+   "detail": "0 data requests, 3.81 MB transferred in total (page, libraries, map)"
+  },
+  {
+   "name": "second visit: the places are back",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "name": "no script errors on the page",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "name": "without map and search services: search by station name, calculation and coloured map still work",
+   "passed": true,
+   "detail": "{\"background\":false,\"painted\":0.9946061036195883,\"hexagons\":4836}"
+  }
+ ]
+}

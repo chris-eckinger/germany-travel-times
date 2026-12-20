@@ -1,0 +1,375 @@
+# Technical notes for Claude Code
+
+Reference for the build that `SPEC.md` describes and `PLAN.md` lays out. These are Claude's own working notes: their strength is "your call", except where a line repeats `SPEC.md`. The owner does not need to review this file. If anything here conflicts with `SPEC.md`, `SPEC.md` wins. "Measured" means measured in the tests of 19 December 2026.
+
+## 1. Words used here
+
+- **Tile:** one H3 resolution-8 hexagon. Its position is the centre of the cell.
+- **Stop:** a boarding point in the timetable.
+- **Station:** a stop's parent station, or the stop itself if it has none. The engine works with stations.
+- **Hop:** one ride of one trip from a station to the next station it serves.
+- **Trip:** one vehicle run, a chain of hops.
+- **Service day:** all trips that start on one calendar date. Their clock times can run past 24:00.
+- **Kind of day:** Monday–Thursday, Friday, Saturday or Sunday.
+- **Place:** a tile the visitor has picked, with a weight.
+- **Calculation:** one pass of the engine for one place, one direction and one kind of day. It gives the travel time between the place and every station for every hour.
+- **Profile:** for one station, the list of useful pairs (leave at, arrive at) over the day.
+- **Daypart:** a named group of hours with a weight, edited by the visitor.
+- **Places view:** the map for priorities 1 and 2. **Ranking view:** the map for priority 3.
+
+## 2. The three parts
+
+1. **Preparation, on the laptop.** Downloads the sources and builds the files the site needs. Python with DuckDB and NumPy did this in the tests.
+2. **The site, on GitHub Pages.** Static files only: the page, the engine as WebAssembly, the data files.
+3. **The visitor's browser.** Draws the map, runs calculations in a background worker, and combines results by weights and dayparts.
+
+The engine is one C source compiled twice: to WebAssembly for the browser, and natively for the checks and the ranking run.
+
+## 3. The engine
+
+### 3.1 What one calculation answers
+
+- **To the place:** for every station and every hour, the average travel time to the place when leaving within that hour.
+- **From the place:** the same from the place to every station, by the hour of leaving the place.
+
+### 3.2 Travel time at one moment
+
+Travel time at a moment = earliest possible arrival minus that moment. It therefore includes the wait for the first departure.
+
+### 3.3 The scan, direction "to the place"
+
+The method is a profile connection scan, run backwards in time.
+
+- The place has an access list: stations with walking seconds.
+- Hops are processed from the latest departure to the earliest, over 48 hours: the day itself and the day after.
+- For each trip the engine keeps the best arrival at the place "if you stay seated".
+
+For one hop from station A (departure time) to station B (arrival time):
+
+1. Start with the trip's stay-seated value.
+2. If alighting at B is allowed, take the smallest of three: that value, the arrival time plus the walk from B to the place (if B is in the place's access list), and B's profile evaluated at the arrival time.
+3. If there is a result, store it as the trip's stay-seated value.
+4. If boarding at A is allowed, add the pair (departure minus change slack, result) to A's profile. Add (departure minus change slack minus footpath seconds, result) to the profile of each footpath neighbour of A.
+
+Two definitions:
+
+- **Useful pairs only:** a pair is dropped when another pair leaves no earlier and arrives no later.
+- **Profile evaluated at a time:** the arrival of the pair whose "leave at" is the earliest one not before that time.
+
+### 3.4 Three shifted copies of a service day
+
+A service-day table holds clock times from 0:00 to 72:00. The 48-hour window is assembled from three tables:
+
+- **Yesterday's table:** only hops leaving at 24:00 or later, shifted by minus 24 hours.
+- **Today's table:** hops leaving before 48:00.
+- **Tomorrow's table:** only hops leaving before 24:00, shifted by plus 24 hours.
+
+Each pair of (table copy, trip) has its own stay-seated value.
+
+| Kind of day | Yesterday | Today | Tomorrow |
+|---|---|---|---|
+| Monday–Thursday | Mon–Thu | Mon–Thu | Mon–Thu |
+| Friday | Mon–Thu | Friday | Saturday |
+| Saturday | Friday | Saturday | Sunday |
+| Sunday | Saturday | Sunday | Mon–Thu |
+
+The starter engine uses one table for all three copies. That is correct only for Monday–Thursday.
+
+### 3.5 Direction "from the place"
+
+Run the same scan on the time-reversed timetable: swap the two stations of every hop, swap "may board" and "may alight", and negate the times. The result per station is again a list of pairs (leave the place at, arrive at the station at). Hourly values go by the time of leaving the place.
+
+### 3.6 Hourly values
+
+For each hour: the mean of the travel time at 12 moments (minutes 0, 5, …, 55), each capped at 24 hours, rounded to whole minutes. The value 1440 means "no usable connection".
+
+### 3.7 From stations to tiles (door to door)
+
+**Exact rule** for an origin tile at one moment: the smallest of
+
+- the direct walk between the two tiles, and
+- for each station in the tile's access list: the arrival when ready at that station after the walk, minus the starting moment.
+
+The first boarding needs no change slack.
+
+**Shortcut to test for the browser:** tile value for an hour = the smallest of (walking minutes to a station + that station's hourly value) over the access list. It is far cheaper. Adopt it only if step 1 shows it within 2 minutes of the exact rule for at least 95% of tile-hours, with a mean difference under half a minute. Record the outcome in `DECISIONS.md`.
+
+### 3.8 Parameters
+
+| Parameter | Value | Where it comes from |
+|---|---|---|
+| Walking speed | 4.8 km/h | Frankfurt map |
+| Change slack, at every boarding after the first | 120 s | Frankfurt map |
+| Footpaths between stations | within 500 m on real paths | Frankfurt map |
+| Access list of a tile | all stops within 800 m on real paths, the 3 nearest beyond, the nearest train station | rule approved 19 Dec 2026; the number 3 is a working value |
+| Search limit for the nearest train station | 10 km on real paths | working value |
+| Number of changes | unlimited | new |
+| Cap | 24 hours | approved 19 Dec 2026 |
+| Direct walk between tiles | always allowed: straight line × detour factor ÷ walking speed | Frankfurt map had a walk-only fallback |
+| Detour factor | measure against real paths in step 1; the tests used 1.25 | working value |
+| Hours | 24 per kind of day | Frankfurt map |
+
+"Train station" means a station served by at least one rail route (route type 2 in this feed). Working values may change; record changes in `DECISIONS.md`.
+
+### 3.9 Differences to the old Frankfurt pipeline
+
+- Unlimited changes instead of at most 4.
+- A 24-hour cap instead of the 90-minute cut-off.
+- The hourly mean of 5-minute samples instead of the median of 15-minute windows.
+- Platforms merged into stations; the old pipeline kept platforms.
+- A wider access rule.
+
+These will move results slightly. The old code is a reference, not the authority.
+
+## 4. Data
+
+### 4.1 Sources
+
+| What | Source | Licence | Credit line (draft) |
+|---|---|---|---|
+| Timetable | gtfs.de, free Germany feed, `https://download.gtfs.de/germany/free/latest.zip` | CC BY 4.0 | Timetable data: DELFI e.V., provided by gtfs.de, CC BY 4.0 |
+| Population | Zensus 2022, 100 m grid, `https://www.destatis.de/static/DE/zensus/gitterdaten/Zensus2022_Bevoelkerungszahl.zip` | Data licence Germany, attribution, version 2.0 | Population: Statistische Ämter des Bundes und der Länder, Zensus 2022, dl-de/by-2-0 |
+| Walking paths | OpenStreetMap, Germany extract from Geofabrik | ODbL | © OpenStreetMap contributors |
+| Map background | OpenFreeMap, style `https://tiles.openfreemap.org/styles/liberty` | free, no key | as shown by the style itself |
+| Address search | Photon by komoot, `https://photon.komoot.io/api/` | free for moderate use | Search: Photon by komoot, data © OpenStreetMap contributors |
+| Outline of Germany | to choose: official boundary data or OpenStreetMap | check before use | to add |
+
+Confirm the exact credit wording of every source before publishing.
+
+### 4.2 Timetable facts and traps (measured)
+
+- **Version:** `latest-free-20261214`, valid 14 Dec 2026 to 13 Jan 2027.
+- **Size:** zip 305 MB; `stop_times.txt` 1.56 GB with 47,385,390 rows; 2,199,859 trips; 698,463 stops, of which 247,597 are parent stations.
+- **Files in the zip:** agency, attributions, calendar, calendar_dates, feed_info, routes, stop_times, stops, trips. There is no transfers file, so footpaths between stations must be built.
+- **Stop ids** are short codes such as `8km4`. Do not rely on them staying the same between feed versions.
+- **Foreign stops** are included. Some trips run for days: clock times up to 90.8 hours occur. Hops leaving at 72:00 or later are dropped (14 hops on the test day).
+- **Boarding rules:** `pickup_type` 1 forbids boarding and `drop_off_type` 1 forbids alighting. Both are used.
+- **Long-distance trains** are in the feed.
+- **The feed thins out towards its end:** 18 operators with more than 50 trips on 15 Dec have none on 12 Jan. Always take the days from the first full week.
+- **Unchecked:** whether on-demand buses appear as regular trips.
+
+### 4.3 Dates for the kinds of day
+
+Take the first full Monday-to-Sunday week of the feed that has no public holiday and no school holidays. For the December 2026 feed: Tuesday 15, Friday 18, Saturday 19 and Sunday 20 December. Tuesday stands for Monday–Thursday.
+
+**Why one table for Monday–Thursday (measured):** 99% of Monday's, Wednesday's and Thursday's trips are the same trips as Tuesday's. For Friday it is 96%, for Saturday 16%, for Sunday 15%.
+
+School holidays are not covered by any kind of day. Say so on the site.
+
+### 4.4 One service day (measured, Tuesday 15 Dec 2026)
+
+- 15,844,140 hops in 831,635 trips, between 249,234 stations (parent stations plus stops without a parent).
+- The longest single hop takes 15.9 hours. No trip has more than 227 hops.
+- Packed for download it is 9.4 MB: trips with the same stop sequence sit next to each other, values are stored as small differences, then deflate. See `starter/prep/build_service_day.py`.
+- Saturday has about 10.2 million hops, Sunday about 7.4 million.
+
+### 4.5 Tiles and population (measured)
+
+- **Census:** 82,570,995 residents in 3,088,037 populated 100 m cells. Columns `GITTER_ID_100m;x_mp_100m;y_mp_100m;Einwohner`, coordinates in EPSG:3035.
+- **Populated tiles:** 270,233. Germany has roughly 485,000 tiles by area.
+- **Tiles of Germany:** all resolution-8 cells whose centre lies inside Germany. Every one of them can be a place.
+- **Straight-line reach:** 95.2% of residents live in a tile whose centre is within 640 m of a stop. Counted by 100 m cell it is 97.0%, and the median resident is 178 m from a stop. Real paths will give lower shares.
+
+### 4.6 Walking tables (not built yet)
+
+Needed:
+
+1. For every tile: its access list (station, walking seconds) by the rule in 3.8.
+2. For every station: its footpath neighbours within 500 m on real paths.
+
+Notes:
+
+- The old Frankfurt pipeline has a step for walking on OpenStreetMap paths. Start from it.
+- The Geofabrik download could not be reached from the cloud machine used for the tests. Nothing about this step is measured.
+- the owner's laptop has 40 GB of memory. Work region by region, with an overlap, if the whole country does not fit.
+- A sanity check from the Frankfurt area: 641 of 948 tiles have a stop within 640 m in a straight line. The old pipeline found 575 with a stop within 800 m on real paths.
+- **Stand-in from `SPEC.md`, section 5:** where real paths for a region are not ready, use the straight-line distance times the detour factor. Keep the same file layout, mark those regions in `manifest.json` and name them in the report. Replace them as the real tables arrive.
+
+## 5. Files the site serves
+
+- **`manifest.json`:** feed version, dates used, file names and sizes.
+- **Timetables:** one file per kind of day, with the streams used in the starter.
+- **Stations:** coordinates, names, a flag for train stations, days served.
+- **Footpaths:** between stations within 500 m on real paths, built in `walking/`. The straight-line footpaths file of `prep/` is a stand-in for checks and is not served.
+- **Tiles:** H3 ids, population, access lists. Split by region if large.
+- **Engine:** `engine.wasm`.
+- **Later:** ranking scores, split by region.
+
+Rules:
+
+- Use plain binary files. The starter wraps its data as base64 text in JSON only because its first home was a Claude artifact.
+- No file above 25 MB. The whole site stays far below GitHub's 1 GB limit.
+- File names carry a content hash, and `manifest.json` points to the current ones.
+
+## 6. The website
+
+### 6.1 Map
+
+- **Library and source:** MapLibre GL JS with the OpenFreeMap style from 4.1. Its tiles go down to zoom 14.
+- **Spare sources** that also answered on 19 Dec 2026: VersaTiles (`tiles.versatiles.org`) and OpenStreetMap's own vector tiles (`vector.openstreetmap.org`, which has a usage policy). Keep the source a single setting.
+- **Layer order:** hexagons are semi-transparent and sit underneath the map's labels, so street names stay readable.
+- **Level of detail:** never draw more than about 20,000 hexagons at once. Zoomed in, show resolution 8. Zoomed out, show resolutions 7, 6 and 5, each with the population-weighted mean of its children (plain mean where nobody lives).
+
+### 6.2 Finding and selecting a tile
+
+This was the main complaint about the Frankfurt map: it was very hard to tell which tile to pick.
+
+- **Search box:** addresses, streets, places and stops through Photon, in German, results limited to Germany. Wait for a pause in typing, send at most one request per second, and reuse earlier answers. Picking a result moves the map there and marks its tile.
+- **Fallback:** search over the site's own station names when Photon does not answer.
+- **Tap or click** on the street map selects the tile under the finger.
+- **"My location"** button.
+
+Measured: Photon answered "Oberursel Bahnhof" with the station at 50.1990 N, 8.5871 E.
+
+### 6.3 Places view
+
+- **Places list:** name, weight and a remove button for each place, kept in the browser's own storage.
+- **Switches:** direction (to the places, from the places) and kind of day.
+- **Dayparts editor:** as in the Frankfurt map (`artifacts/map.html` in the old repository).
+- **Combining places:** the weighted mean of the travel times, as in the Frankfurt map.
+- **Progress:** while calculations run, show which one is running and how many are left. Results stay in memory, so changing weights or dayparts is instant.
+- **Several at once:** on laptops, calculations may run side by side in separate workers. On phones, one at a time.
+
+### 6.4 Phone limits (measured on the owner's phone in Chrome)
+
+- One Monday–Thursday calculation takes 19–22 s and 373 MB.
+- Friday needs the Friday table plus the daytime part of Saturday's. The estimate is about 500 MB. Test it early.
+- Turn each result into tile values and free the rest.
+
+### 6.5 Notices
+
+- Credits are visible on the map.
+- A legal notice page and a privacy notice page exist as placeholders for the owner to fill in. The privacy notice names GitHub Pages, the map service and the search service, because the visitor's browser contacts all three. This is not legal advice.
+- Both pages must be filled in before the address is passed on to other people. List this in the final report under what only the owner can do.
+- No cookies, no analytics, no accounts.
+
+## 7. Publishing and refreshing
+
+- **Hosting:** GitHub Pages, from the repository named in `SPEC.md`, section 5. On the free plan GitHub Pages needs a public repository. Limits: 1 GB per site and about 100 GB of traffic a month.
+- **Going public:** the repository is private while the site is being built. Make it public and switch on GitHub Pages only once the checks of step 2 pass locally. From then on everyone can read everything in it, including its history, so look through both first.
+- **Large files:** keep the built data files out of the main history. One way is to publish the built site on its own branch and replace that branch on every publish.
+- **Refresh rhythm:** the feed covers about a month. Plan a refresh every one to three months and after the mid-December timetable change. Show the timetable week on the site.
+- **What a refresh does:** it rebuilds the four timetable files and the station file. It matches the walking tables to the new stations by position and name, not by stop id, and computes walking only for stations that are new or have moved. Then it runs the checks and publishes.
+
+## 8. Acceptance checks
+
+A step is finished when its checks pass and a reviewer who did not do the work has gone through them (`PLAN.md`, section 4). No check waits for the owner.
+
+### Step 1
+
+1. **Regression:** `node checks/engine_regression.mjs` in `starter/` keeps passing for as long as the starter's simplified setup is kept.
+2. **Symmetry:** for 1,000 random pairs of stations and all 24 hours, the "from" calculation of the first station and the "to" calculation of the second give the same value.
+3. **Independent check:** for 200 random samples of (station, minute), a plain earliest-arrival search gives the same arrival as the profile.
+4. **Frankfurt map:** compare with the hourly matrix inside the existing map. `starter/checks/decode_frankfurt_map.py` extracts it: 948 tiles, 24 hours, capped at 90 minutes, timetable of 11 Aug 2026. For pairs under 90 minutes in both:
+   - mean difference within ±1.5 minutes,
+   - median absolute difference at most 3 minutes,
+   - at least 80% within 5 minutes,
+   - rank agreement per place at least 0.9 in the median.
+
+   If a target is missed, explain the miss before moving on. Switch the deliberate differences from 3.9 back one at a time, as far as that is possible, and see how much of the difference each one accounts for. The old map used the timetable of August, so part of the difference can come from the timetable change in December. If the August feed is still on the laptop, run the new engine on it as well. If the difference is accounted for, record that in `DECISIONS.md`, carry it into the final report and go on. If part of it stays unexplained, the engine is not trusted yet: keep working on it and do not publish results from it. For orientation, the test of 19 Dec with straight-line walking and the December timetable gave a mean difference of −5.1 minutes, a median absolute difference of 4.0 minutes, 62% within 5 minutes and a rank agreement of 0.84.
+5. **Tile shortcut:** the comparison from 3.7.
+6. **Speed:** one calculation on the owner's laptop, measured with the test page in an automated browser. It must not be slower than on 19 Dec: about 9 s after the first run. The phone cannot be measured without the owner. The site shows its own timing, as the test page does, so his first visit gives the number. For orientation, the phone needed about twice as long as the laptop on 19 Dec.
+
+### Step 2
+
+- In an automated browser on the laptop, once at laptop size and once at phone size: add three places, both directions, Monday–Thursday. Then one Friday calculation, noting the memory it needs, because a phone has less.
+- The search finds "Oberursel Bahnhof" and marks the right tile.
+- The file rules from section 5 hold. Credits and notice pages exist.
+- After publishing: the public address works in a private browser window. Then send the owner the address. His own try on phone and laptop is welcome at any time, and no step waits for it.
+
+### Step 3
+
+- Time the complete per-tile work for 500 tiles spread over city, suburb and countryside, on the laptop, including writing what section 9 says to keep.
+- Write down the hours for all ranked tiles on the weekday, the size of what is kept, the extra hours for Friday, Saturday and Sunday, and the faster ways from section 9 with their price on that day. This goes into the final report. Then start step 4.
+
+### Step 4
+
+- The run can be paused and resumed, and the laptop stays usable while it runs.
+- It does not depend on the Claude Code conversation staying open: one command picks it up where it stopped, and one command checks and publishes the result.
+- Spot-check 50 tiles against values computed one at a time.
+
+## 9. Ranking (steps 3 and 4)
+
+- **Ranked tiles:** those with residents or with a stop within 800 m. On 19 Dec the count was about 292,000 using straight-line distances, which is slightly too high.
+- **Work per tile:** one "from the tile" calculation, turned straight into the results below. The travel times themselves are not kept.
+- **What is kept, per tile and hour:** the reach curve. It is the number of residents reachable within each travel-time step: 5-minute steps up to 3 hours, 15-minute steps up to 8 hours, hourly steps up to 24 hours, and the residents who cannot be reached within 24 hours. Next to it, keep the exact sums that the Frankfurt measures need (the gravity sum with a 20-minute half-life, and the sum of residents times travel time), so those measures do not depend on the step width. The step widths are working values.
+- **Why the curve:** the measures can then be chosen, added and changed after the run without repeating it. That is why the run does not have to wait for the owner to choose them. Whatever depends only on how many residents are within which travel time can be computed from the curve, for example the residents within any number of minutes, gravity with another half-life, the mean or median travel time, or the time needed to reach a given number of people.
+- **Where the curve lives:** on the laptop. It is about 1,800 numbers per tile, so roughly 2 GB before compression for 292,000 tiles. That is an estimate, and step 3 measures it. The site gets only the scores of the measures it shows.
+- **Measures shown first,** as in the Frankfurt map: gravity with a 20-minute half-life, population within 30 and within 45 minutes, population-weighted mean travel time. Across all of Germany the mean travel time behaves differently than inside one city. Put a few examples from the 500 tiles into the final report, so the owner can ask for other measures.
+- **Where it runs:** on the laptop (`SPEC.md`, section 5). Work in blocks of tiles, so the run can be paused, resumed and, if the owner later decides so, finished somewhere else. Run it at low priority and leave some processor cores free. Start with the tiles where most people live.
+- **Rough cost:** one calculation took 3 to 5 seconds natively on the cloud test machine. the owner's laptop needed up to 1.6 times as long as that machine for the same work in the browser. For 292,000 tiles that makes very roughly 400 to 650 hours of one processor core, so several days of background computing on the laptop. None of this is measured, and step 3 replaces it. A Saturday calculation takes about half as long as a weekday one, a Sunday calculation about two-thirds.
+- **Faster ways,** to put into the report with their price, and not to start without the owner:
+  - **GitHub's hosted build machines.** GitHub's documentation, read on 19 Dec 2026, says they are free for public repositories (`https://docs.github.com/en/billing/concepts/product-billing/github-actions`), with 6 hours per job, 20 jobs at once on the free plan and 256 jobs per workflow run (`https://docs.github.com/en/actions/reference/limits`). Read GitHub's current rules for Actions before proposing this, because a run of this size has to fit them.
+  - **A rented machine.** It costs money, so it needs the owner's OK.
+
+## 10. Measurements from 19 December 2026
+
+### One whole-day calculation in the browser (Monday–Thursday, to one station)
+
+| Device | First run | Later runs | Memory |
+|---|---|---|---|
+| Cloud test machine, Chrome, 2 cores | 6.6–9.8 s | 5.5–7.9 s | 373 MB |
+| the owner's laptop, Chrome | 12.1–14.5 s | 8.7–10.2 s | 373 MB |
+| the owner's phone, Chrome | 21.5–23.5 s | 18.9–20.7 s | 373 MB |
+
+The download is 17.5 MB (one timetable plus stations). Unpacking takes about 1 second.
+
+### The same calculation natively, on the cloud test machine
+
+| Kind of day | Seconds per calculation |
+|---|---|
+| Weekday | 3.1–4.7 (mean 3.8) |
+| Friday | 2.9 |
+| Saturday | 1.8 |
+| Sunday | 2.7 |
+
+The browser engine gave the same value as the native one for 98.6% of station-hours. The rest differ because the browser test used the same weekday for yesterday, today and tomorrow.
+
+### How the kinds of day differ from Tuesday
+
+Share of journeys whose travel time changes by more than 10 minutes. Counted: journeys of up to 2 hours from within 30 km of 16 test places, weighted by residents.
+
+| Day | Daytime (6–20 h) | Evening (20–24 h) |
+|---|---|---|
+| Wednesday | 0.1% | 4% |
+| Friday | 0.2% | 8% |
+| Saturday | 22% | 14% |
+| Sunday | 41% | 16% |
+
+### Check trips
+
+Station to station, straight-line walking, timetable of Tuesday 15 Dec 2026, leaving between 8:00 and 9:00, average wait included.
+
+| From | To | Minutes |
+|---|---|---|
+| Berlin Hbf | Frankfurt Hbf | 256 |
+| Köln Hbf | Frankfurt Hbf | 81 |
+| Oberursel Bahnhof | Frankfurt Hbf | 27 |
+| München Hbf | Berlin Hbf | 260 |
+| Leipzig Hbf | Berlin Hbf | 90 |
+
+### The public test page
+
+The test page of 19 December ran the starter engine on any device and showed the times. `starter/site/` is the same page.
+
+## 11. Speed: what was tried, what to try
+
+- **Tried, no gain:** reading ahead, which means touching the memory of later hops early. Laptop: 8.7 s plain against 9.0 to 9.6 s. Phone: 18.9 s plain against 18.9 to 19.6 s. WebAssembly has no way to fetch memory without waiting for it. The code is still in `engine.c` behind `set_read_ahead` and can be removed.
+- **To try:** number trips by their starting time; keep each station's newest profile entries next to its header; run several workers on laptops; natively, use real prefetch instructions.
+- **Caution:** the cloud test machine has a very large processor cache and flatters this engine. Judge speed on the laptop and the phone.
+
+## 12. The old Frankfurt map
+
+- **Where:** the owner's private repository with the old Frankfurt pipeline, file `artifacts/map.html`.
+- **State:** the last commit asked for travel times without the 90-minute cap, but that recompute never finished. The committed map still has the cap.
+- **Use it for:** the walking step, the dayparts editor, the measures of the ranking.
+
+## 13. Starter code
+
+See `starter/README.md` for the files and commands. Its shortcuts, all to be replaced in step 1:
+
+- straight-line walking instead of real paths;
+- station to station instead of tile to tile;
+- the "to the place" direction only;
+- one weekday table used for yesterday, today and tomorrow;
+- data wrapped as base64 text in JSON.

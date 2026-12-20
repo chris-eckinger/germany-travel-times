@@ -1,0 +1,43 @@
+{
+  "timetable": "Service day Tuesday 15 December 2026, gtfs.de free Germany feed, version latest-free-20261214",
+  "note": "Stop to stop, straight-line walking, the same weekday used for yesterday, today and tomorrow.",
+  "hops": 15844140,
+  "trips": 831635,
+  "stations": 249234,
+  "checkTrips": [
+    {
+      "from": "Berlin Hbf",
+      "to": "Frankfurt Hbf",
+      "leavingBetween": "08:00-09:00",
+      "minutes": 256
+    },
+    {
+      "from": "Köln Hbf",
+      "to": "Frankfurt Hbf",
+      "leavingBetween": "08:00-09:00",
+      "minutes": 81
+    },
+    {
+      "from": "Oberursel Bahnhof",
+      "to": "Frankfurt Hbf",
+      "leavingBetween": "08:00-09:00",
+      "minutes": 27
+    },
+    {
+      "from": "München Hbf",
+      "to": "Berlin Hbf",
+      "leavingBetween": "08:00-09:00",
+      "minutes": 260
+    },
+    {
+      "from": "Leipzig Hbf",
+      "to": "Berlin Hbf",
+      "leavingBetween": "08:00-09:00",
+      "minutes": 90
+    }
+  ],
+  "resultSha256": {
+    "Frankfurt Hbf": "7db891519105a1087a36ee34081fc842a145818be31670985605a1e140719266",
+    "Berlin Hbf": "55ed43aeed926efdc4d1d72ff685856647578821c5b0d7b7057c79e47d8557c5"
+  }
+}

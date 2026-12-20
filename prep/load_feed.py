@@ -1,0 +1,77 @@
+"""Load the unzipped timetable feed into a DuckDB file.
+
+Usage: python3 -I prep/load_feed.py <feed_folder> <database_file> <temporary_folder>
+
+Creates the tables agency, routes, trips, stops, calendar, calendar_dates, feed_info,
+stop_times (clock times as seconds) and active (which service runs on which date,
+for every date the feed covers).
+"""
+import sys
+import time
+
+import duckdb
+
+feed_folder, database_file, temporary_folder = sys.argv[1:4]
+started = time.time()
+connection = duckdb.connect(database_file)
+connection.execute("PRAGMA memory_limit='5GB'")
+connection.execute("PRAGMA threads=2")
+connection.execute(f"PRAGMA temp_directory='{temporary_folder}'")
+connection.execute("PRAGMA preserve_insertion_order=false")
+
+for name in ["agency", "routes", "trips", "stops", "calendar", "calendar_dates", "feed_info"]:
+    connection.execute(
+        f"CREATE OR REPLACE TABLE {name} AS "
+        f"SELECT * FROM read_csv('{feed_folder}/{name}.txt', header=true, all_varchar=true)"
+    )
+    print(name, connection.execute(f"SELECT count(*) FROM {name}").fetchone()[0], "rows", flush=True)
+
+
+def seconds(column):
+    return (
+        f"(split_part({column},':',1)::INTEGER*3600 + split_part({column},':',2)::INTEGER*60"
+        f" + split_part({column},':',3)::INTEGER)"
+    )
+
+
+connection.execute(
+    f"""
+CREATE OR REPLACE TABLE stop_times AS
+SELECT trip_id, stop_id, stop_sequence::INTEGER AS stop_sequence,
+       {seconds('arrival_time')} AS arrival_seconds, {seconds('departure_time')} AS departure_seconds,
+       coalesce(pickup_type,'0') <> '1' AS can_board, coalesce(drop_off_type,'0') <> '1' AS can_alight
+FROM read_csv('{feed_folder}/stop_times.txt', header=true, all_varchar=true)
+"""
+)
+print("stop_times", connection.execute("SELECT count(*) FROM stop_times").fetchone()[0], "rows",
+      round(time.time() - started), "s", flush=True)
+
+first_date, last_date = connection.execute(
+    """SELECT min(d), max(d) FROM (SELECT start_date AS d FROM calendar UNION ALL SELECT end_date FROM calendar
+       UNION ALL SELECT date FROM calendar_dates WHERE exception_type = '1')"""
+).fetchone()
+connection.execute(
+    f"""
+CREATE OR REPLACE TABLE dates AS
+SELECT strftime(d, '%Y%m%d') AS date, dayofweek(d) AS day_of_week
+FROM generate_series(strptime('{first_date}', '%Y%m%d'), strptime('{last_date}', '%Y%m%d'), INTERVAL 1 DAY) t(d)
+"""
+)
+connection.execute(
+    """
+CREATE OR REPLACE TABLE active AS
+WITH regular AS (
+  SELECT d.date, c.service_id FROM dates d JOIN calendar c
+    ON d.date BETWEEN c.start_date AND c.end_date
+   AND ((d.day_of_week=1 AND c.monday='1') OR (d.day_of_week=2 AND c.tuesday='1') OR (d.day_of_week=3 AND c.wednesday='1')
+     OR (d.day_of_week=4 AND c.thursday='1') OR (d.day_of_week=5 AND c.friday='1') OR (d.day_of_week=6 AND c.saturday='1')
+     OR (d.day_of_week=0 AND c.sunday='1'))
+), removed AS (SELECT date, service_id FROM calendar_dates WHERE exception_type='2'),
+added AS (SELECT date, service_id FROM calendar_dates WHERE exception_type='1')
+SELECT * FROM regular WHERE (date, service_id) NOT IN (SELECT date, service_id FROM removed)
+UNION SELECT * FROM added WHERE date IN (SELECT date FROM dates)
+"""
+)
+print("feed version:", connection.execute("SELECT feed_version FROM feed_info").fetchone()[0])
+print("calendar covers:", first_date, "to", last_date)
+print("done in", round(time.time() - started), "s")

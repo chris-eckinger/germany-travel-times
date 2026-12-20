@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Germany timetable speed test</title>
+<meta name="claude:search" content="A test page that downloads one weekday of Germany's public-transport timetable and calculates, inside the browser, a whole day of travel times from every stop in the country to one station. Press the button to run it; a table then shows how long the download, unpacking and four calculations took on this device beside a reference machine, how much memory was used, and whether five check journeys came out right. Also known as a browser benchmark for a transit routing engine.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@600&display=swap">
+<style>
+:root { /* layout: one narrow column; every measurement sits in a table row, this device beside the reference machine */
+  --paper:#f1f4f7; --panel:#ffffff; --ink:#14202c; --muted:#556474; --line:#d2d9e1; --accent:#0a5aa8; --good:#17764a; --bad:#b3261e;
+  --font-display:"IBM Plex Sans Condensed","Arial Narrow",sans-serif; --font-body:"IBM Plex Sans",system-ui,sans-serif; --font-data:"IBM Plex Mono",ui-monospace,monospace; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --paper:#0f151c; --panel:#17202a; --ink:#e5ebf1; --muted:#94a2b1; --line:#2a3644; --accent:#74b4ff; --good:#62d39c; --bad:#ff8f85; color-scheme:dark; } }
+:root[data-theme="dark"] { --paper:#0f151c; --panel:#17202a; --ink:#e5ebf1; --muted:#94a2b1; --line:#2a3644; --accent:#74b4ff; --good:#62d39c; --bad:#ff8f85; color-scheme:dark; }
+body { margin:0; background:var(--paper); color:var(--ink); font:16px/1.5 var(--font-body); }
+main { max-width:42rem; margin:0 auto; padding:28px 16px 40px; display:grid; gap:24px; }
+main > * { min-width:0; }
+h1, h2 { font-family:var(--font-display); text-wrap:balance; margin:0; }
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+
+<style>
+header { display:grid; gap:10px; }
+h1 { font-size:1.9rem; line-height:1.15; }
+header p { margin:0; max-width:65ch; }
+</style>
+<header>
+  <h1>Germany timetable speed test</h1>
+  <p>This page checks whether a phone or laptop can do the travel-time calculation by itself, with no server. It downloads one weekday of Germany's public-transport timetable (15.8 million hops between stops) and works out, for every hour of the day, how long the trip takes from each of 249,234 stops to one station.</p>
+</header>
+
+<style>
+.action { display:grid; gap:10px; justify-items:start; }
+button { font:600 1rem var(--font-body); color:var(--panel); background:var(--accent); border:0; border-radius:6px; padding:12px 18px; cursor:pointer; }
+button:disabled { opacity:.55; cursor:default; }
+button:focus-visible { outline:3px solid var(--ink); outline-offset:2px; }
+button.quiet { color:var(--accent); background:transparent; border:1px solid var(--accent); padding:8px 14px; }
+.note { margin:0; color:var(--muted); font-size:.92rem; }
+#status { margin:0; font-weight:500; min-height:1.5em; }
+#status.failed { color:var(--bad); }
+</style>
+<section class="action" aria-label="Run the test">
+  <button id="runButton" type="button">Run the test</button>
+  <p class="note">Downloads about 18 MB and needs roughly 400 MB of free memory. On a phone it takes about a minute and a half.</p>
+  <p id="status" role="status" aria-live="polite">Not run yet on this device.</p>
+</section>
+
+<style>
+section h2 { font-size:1.15rem; margin-bottom:8px; }
+.tableWrap { overflow-x:auto; background:var(--panel); border:1px solid var(--line); border-radius:8px; }
+table { border-collapse:collapse; width:100%; font-size:.95rem; }
+th, td { text-align:left; padding:9px 10px; border-bottom:1px solid var(--line); vertical-align:top; }
+tr:last-child td { border-bottom:0; }
+thead th { font-weight:600; color:var(--muted); font-size:.8rem; text-transform:uppercase; letter-spacing:.04em; white-space:normal; }
+td.value, th.value { text-align:right; width:1%; }
+td.value { font-family:var(--font-data); font-size:.9rem; font-variant-numeric:tabular-nums; white-space:nowrap; }
+td.value.pending { color:var(--muted); }
+td.value.good { color:var(--good); } td.value.bad { color:var(--bad); }
+</style>
+<section>
+  <h2>How long each step takes</h2>
+  <div class="tableWrap"><table>
+    <thead><tr><th>Step</th><th class="value">This device</th><th class="value">Reference</th></tr></thead>
+    <tbody id="stepRows">
+      <tr><td>Download the timetable <span id="downloadSize"></span></td><td class="value pending" id="downloadValue">not run</td><td class="value">varies</td></tr>
+      <tr><td>Unpack it</td><td class="value pending" id="unpackValue">not run</td><td class="value" id="unpackReference"></td></tr>
+      <tr id="memoryRow"><td>Memory used by the calculation</td><td class="value pending" id="memoryValue">not run</td><td class="value" id="memoryReference"></td></tr>
+    </tbody>
+  </table></div>
+  <p class="note" style="margin-top:8px">Reading ahead: while the engine works on one hop, it already asks for the memory that later hops will need. The results stay the same. Reference: Chrome on a rented cloud computer with two processor cores.</p>
+</section>
+
+<section>
+  <h2>Does it calculate correctly?</h2>
+  <div class="tableWrap"><table>
+    <thead><tr><th>Trip leaving between 8:00 and 9:00</th><th class="value">This device</th><th class="value">Expected</th></tr></thead>
+    <tbody id="checkRows"></tbody>
+  </table></div>
+  <p class="note" style="margin-top:8px">Minutes from station to station, including the average wait for the next departure. Timetable of Tuesday 15 December 2026.</p>
+</section>
+
+<style>
+#summary { margin:0; padding:12px; background:var(--panel); border:1px solid var(--line); border-radius:8px; font:.85rem/1.5 var(--font-data); white-space:pre-wrap; overflow-wrap:anywhere; }
+.copyRow { display:flex; gap:12px; align-items:center; flex-wrap:wrap; margin-top:8px; }
+footer { color:var(--muted); font-size:.85rem; border-top:1px solid var(--line); padding-top:14px; }
+footer p { margin:0; }
+</style>
+<section>
+  <h2>Result to send back</h2>
+  <p id="summary">Run the test, then copy this text.</p>
+  <div class="copyRow"><button id="copyButton" class="quiet" type="button" disabled>Copy the result</button><span class="note" id="copyNote"></span></div>
+</section>
+
+<footer><p>Timetable data: DELFI e.V., provided by gtfs.de, licence CC BY 4.0. Walking between stops is simplified to straight lines in this test.</p></footer>
+
+</main>
+<script src="bench.js"></script>
+<script>
+"use strict";
+const RUNS = [
+  { name: "Frankfurt Hbf", label: "Calculation 1, to Frankfurt Hbf" },
+  { name: "Berlin Hbf", label: "Calculation 2, to Berlin Hbf" },
+  { name: "Berlin Hbf", readAhead: 4, label: "Calculation 3, to Berlin Hbf, reading 4 hops ahead" },
+  { name: "Berlin Hbf", readAhead: 16, label: "Calculation 4, to Berlin Hbf, reading 16 hops ahead" },
+];
+const REFERENCE = { unpackSeconds: 0.9, runSeconds: [6.8, 5.7, 6.1, 6.4], memoryMegabytes: 373 };
+const ORIGINS = ["Berlin Hbf", "Köln Hbf", "Oberursel Bahnhof", "München Hbf", "Leipzig Hbf"];
+const CHECKS = [
+  { from: "Berlin Hbf", to: "Frankfurt Hbf", expected: 256 }, { from: "Köln Hbf", to: "Frankfurt Hbf", expected: 81 },
+  { from: "Oberursel Bahnhof", to: "Frankfurt Hbf", expected: 27 }, { from: "München Hbf", to: "Berlin Hbf", expected: 260 },
+  { from: "Leipzig Hbf", to: "Berlin Hbf", expected: 90 },
+];
+const element = (id) => document.getElementById(id);
+const seconds = (value) => value.toFixed(1) + " s";
+const measured = { checks: [], runs: [], repeatsAgree: true };
+
+function addRow(body, before, labelText, valueId, referenceText) {
+  const row = document.createElement("tr");
+  const label = document.createElement("td"); label.textContent = labelText;
+  const value = document.createElement("td"); value.className = "value pending"; value.id = valueId; value.textContent = "not run";
+  const reference = document.createElement("td"); reference.className = "value"; reference.textContent = referenceText;
+  row.append(label, value, reference); body.insertBefore(row, before);
+}
+element("unpackReference").textContent = seconds(REFERENCE.unpackSeconds);
+element("memoryReference").textContent = REFERENCE.memoryMegabytes + " MB";
+RUNS.forEach((run, index) => addRow(element("stepRows"), element("memoryRow"), run.label, "run" + index, seconds(REFERENCE.runSeconds[index])));
+CHECKS.forEach((check, index) => addRow(element("checkRows"), null, check.from + " to " + check.to, "check" + index, check.expected + " min"));
+
+function show(id, text, state) { const cell = element(id); cell.textContent = text; cell.className = "value" + (state ? " " + state : ""); }
+function setStatus(text, failed) { const status = element("status"); status.textContent = text; status.className = failed ? "failed" : ""; }
+
+function handle(message) {
+  if (message.kind === "step") setStatus(message.payload + " …");
+  if (message.kind === "done" && message.payload.step === "download") {
+    measured.downloadSeconds = message.payload.seconds; measured.downloadMegabytes = message.payload.megabytes;
+    show("downloadValue", seconds(message.payload.seconds)); element("downloadSize").textContent = "(" + message.payload.megabytes.toFixed(1) + " MB)";
+  }
+  if (message.kind === "done" && message.payload.step === "unpack") { measured.unpackSeconds = message.payload.seconds; show("unpackValue", seconds(message.payload.seconds)); }
+  if (message.kind === "done" && message.payload.step === "calculation") {
+    const result = message.payload.result;
+    measured.runs[result.index] = result.seconds; measured.memoryMegabytes = result.memoryMegabytes;
+    show("run" + result.index, seconds(result.seconds));
+    show("memoryValue", Math.round(result.memoryMegabytes) + " MB");
+    CHECKS.forEach((check, index) => {
+      if (check.to !== result.place) return;
+      const minutes = result.examples.find((item) => item.from === check.from).minutes[0];
+      if (measured.checks[index] === undefined) { measured.checks[index] = minutes; show("check" + index, minutes + " min", minutes === check.expected ? "good" : "bad"); }
+      else if (measured.checks[index] !== minutes) measured.repeatsAgree = false;
+    });
+  }
+  if (message.kind === "finished") finish(null);
+  if (message.kind === "failed") finish(message.payload);
+}
+
+function finish(problem) {
+  const correct = CHECKS.every((check, index) => measured.checks[index] === check.expected) && measured.repeatsAgree;
+  const part = (label, value, unit) => label + " " + (value === undefined ? "not reached" : value.toFixed(1) + unit);
+  const lines = [
+    problem ? "Timetable speed test 2 STOPPED: " + problem : "Timetable speed test 2 finished.",
+    part("Download", measured.downloadSeconds, " s") + (measured.downloadMegabytes ? " (" + measured.downloadMegabytes.toFixed(1) + " MB)" : "") + ", " + part("unpack", measured.unpackSeconds, " s") + ", " + part("memory", measured.memoryMegabytes, " MB") + ".",
+    "Calculations: " + RUNS.map((run, index) => (index + 1) + ") " + (measured.runs[index] === undefined ? "not reached" : measured.runs[index].toFixed(1) + " s") + (run.readAhead ? " reading " + run.readAhead + " ahead" : " plain")).join(", ") + ".",
+    "Check trips: " + (measured.checks.length ? measured.checks.join(", ") + " min" + (correct ? " (all as expected)" : " (expected " + CHECKS.map((check) => check.expected).join(", ") + (measured.repeatsAgree ? "" : "; repeated calculations disagree") + ")") : "not reached") + ".",
+    "Device: " + (navigator.hardwareConcurrency || "?") + " cores, " + (navigator.deviceMemory ? navigator.deviceMemory + " GB or more" : "memory not reported") + ". " + navigator.userAgent,
+  ];
+  element("summary").textContent = lines.join("\n");
+  element("copyButton").disabled = false;
+  element("runButton").disabled = false; element("runButton").textContent = "Run the test again";
+  if (problem) setStatus("The test stopped: " + problem + " The steps above show how far it got.", true);
+  else setStatus(correct ? "Finished. All five check trips came out as expected." : "Finished, but at least one check trip differs from the expected value.", !correct);
+}
+
+async function runOnPage(options) {                      // fallback when the page may not start a background worker
+  const fetchJson = async (name) => {
+    const response = await fetch(name);
+    if (!response.ok) throw new Error("Could not download " + name + " (status " + response.status + ")");
+    const text = await response.text(); return { value: JSON.parse(text), bytes: text.length };
+  };
+  try { await TimetableBench.run(Object.assign({}, options, { fetchJson, report: (kind, payload) => handle({ kind, payload }) })); handle({ kind: "finished" }); }
+  catch (error) { handle({ kind: "failed", payload: String((error && error.message) || error) }); }
+}
+
+element("runButton").addEventListener("click", () => {
+  element("runButton").disabled = true; element("copyButton").disabled = true; element("copyNote").textContent = "";
+  Object.keys(measured).forEach((key) => delete measured[key]); measured.checks = []; measured.runs = []; measured.repeatsAgree = true;
+  ["downloadValue", "unpackValue", "memoryValue"].concat(RUNS.map((run, index) => "run" + index), CHECKS.map((check, index) => "check" + index)).forEach((id) => show(id, "waiting", "pending"));
+  setStatus("Starting …");
+  const options = { places: RUNS.map((run) => ({ name: run.name, readAhead: run.readAhead || 0 })), origins: ORIGINS, hours: [8] };
+  let heardFromWorker = false, worker = null;
+  try {
+    worker = new Worker("worker.js");
+    worker.onmessage = (event) => { heardFromWorker = true; handle(event.data); if (event.data.kind === "finished" || event.data.kind === "failed") worker.terminate(); };
+    worker.onerror = (event) => { event.preventDefault(); worker.terminate(); if (heardFromWorker) handle({ kind: "failed", payload: event.message || "The background worker stopped." }); else runOnPage(options); };
+    worker.postMessage(options);
+  } catch (error) { runOnPage(options); }
+});
+
+element("copyButton").addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText(element("summary").textContent); element("copyNote").textContent = "Copied."; }
+  catch (error) { element("copyNote").textContent = "Copying is blocked here. Select the text above and copy it by hand."; }
+});
+</script>
+</body>
+</html>

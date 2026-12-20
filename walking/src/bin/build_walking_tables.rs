@@ -1,0 +1,565 @@
+//! Builds the walking tables on real paths (TECHNICAL-NOTES.md, section 4.6):
+//!   1. for every tile its access list: all stations within 800 m and, for each kind of day among the stations served on it,
+//!      the 3 nearest beyond and the nearest train station (walking/README.md);
+//!   2. for every station its footpath neighbours within 500 m.
+//!
+//! Usage: build_walking_tables <graph folder> <tiles.bin> <stations.bin> <output folder> [--option value ...]
+//!
+//! tiles.bin:    one record per tile:    u64 H3 id, f64 latitude, f64 longitude.
+//! stations.bin: one record per station: f64 latitude, f64 longitude, u64 flags (bit 0 = train station; bits 1 to 4 = served on Monday–Thursday, Friday, Saturday, Sunday).
+//! The output layout is documented in walking/README.md.
+
+use rayon::prelude::*;
+use std::cmp::Reverse;
+use std::collections::{BinaryHeap, HashMap};
+use std::io::Write;
+use std::path::Path;
+use std::time::Instant;
+use walking::{distance_centimetres, read_array, write_array, PointGrid, WalkGraph, MISSING_COORDINATE};
+
+const KIND_WITHIN: u8 = 1; // within the access distance (800 m)
+const KIND_NEAREST_BEYOND: u8 = 2; // one of the nearest few beyond it
+const KIND_NEAREST_TRAIN: u8 = 4; // the nearest train station
+const KIND_STRAIGHT_LINE: u8 = 8; // straight line times detour factor, not a real path
+const NOT_SNAPPED: u16 = u16::MAX;
+const UNREACHED: u32 = u32::MAX;
+const KINDS_OF_DAY: usize = 4; // Monday–Thursday, Friday, Saturday, Sunday: the bits of `served_days` (prep/README.md)
+
+struct Settings {
+    access_centimetres: u32,
+    nearest_beyond_count: usize,
+    train_limit_centimetres: u32,
+    footpath_centimetres: u32,
+    walking_centimetres_per_second: f64,
+    detour_factor: f64,
+    minimum_component_nodes: u32,
+    tile_snap_limit_centimetres: f64,
+    station_snap_limit_centimetres: f64,
+    old_limit_rule: bool,
+    one_list_for_all_days: bool,
+    tiles_per_part: usize,
+    tile_pair_limit_centimetres: f64,
+}
+
+fn read_settings(arguments: &[String]) -> Settings {
+    let mut options: HashMap<String, String> = HashMap::new();
+    let mut position = 0;
+    while position < arguments.len() {
+        let name = arguments[position].strip_prefix("--").expect("options start with --").to_string();
+        if name == "old-limit-rule" || name == "one-list-for-all-days" {
+            options.insert(name, "1".to_string());
+            position += 1;
+        } else {
+            options.insert(name, arguments[position + 1].clone());
+            position += 2;
+        }
+    }
+    let mut number = |name: &str, default: f64| -> f64 { options.remove(name).map(|text| text.parse().expect("a number")).unwrap_or(default) };
+    let settings = Settings {
+        access_centimetres: (number("access-metres", 800.0) * 100.0) as u32,
+        nearest_beyond_count: number("nearest-beyond-count", 3.0) as usize,
+        train_limit_centimetres: (number("train-station-limit-metres", 10_000.0) * 100.0) as u32,
+        footpath_centimetres: (number("footpath-metres", 500.0) * 100.0) as u32,
+        walking_centimetres_per_second: number("walking-kilometres-per-hour", 4.8) * 100_000.0 / 3600.0,
+        detour_factor: number("detour-factor", 1.25),
+        minimum_component_nodes: number("minimum-component-nodes", 1000.0) as u32,
+        tile_snap_limit_centimetres: number("tile-snap-limit-metres", 20_000.0) * 100.0,
+        station_snap_limit_centimetres: number("station-snap-limit-metres", 500.0) * 100.0,
+        old_limit_rule: number("old-limit-rule", 0.0) != 0.0,
+        one_list_for_all_days: number("one-list-for-all-days", 0.0) != 0.0,
+        tiles_per_part: number("tiles-per-part", 60_000.0) as usize,
+        tile_pair_limit_centimetres: number("tile-pair-metres", 0.0) * 100.0,
+    };
+    assert!(options.is_empty(), "unknown options: {:?}", options.keys());
+    settings
+}
+
+fn to_fixed_degrees(degrees: f64) -> i32 {
+    (degrees * 1e7).round() as i32
+}
+
+/// Number of nodes in the connected component of every node.
+fn component_sizes(graph: &WalkGraph) -> Vec<u32> {
+    let node_count = graph.node_count();
+    let mut parent: Vec<u32> = (0..node_count as u32).collect();
+    fn root(parent: &mut [u32], mut node: u32) -> u32 {
+        while parent[node as usize] != node {
+            parent[node as usize] = parent[parent[node as usize] as usize];
+            node = parent[node as usize];
+        }
+        node
+    }
+    for node in 0..node_count {
+        for slot in graph.edge_offsets[node]..graph.edge_offsets[node + 1] {
+            let target = graph.edge_targets[slot as usize];
+            if (target as usize) > node {
+                let (first, second) = (root(&mut parent, node as u32), root(&mut parent, target));
+                if first != second {
+                    parent[first.max(second) as usize] = first.min(second);
+                }
+            }
+        }
+    }
+    let mut root_size = vec![0u32; node_count];
+    for node in 0..node_count as u32 {
+        let node_root = root(&mut parent, node);
+        root_size[node_root as usize] += 1;
+    }
+    (0..node_count).map(|node| root_size[parent[node] as usize]).collect()
+}
+
+/// Which stations (or tiles) sit on which graph node.
+struct NodeOccupants {
+    occupied: Vec<u64>,
+    node_and_occupant: Vec<(u32, u32)>,
+}
+
+impl NodeOccupants {
+    fn build(node_count: usize, snap_node: &[u32]) -> NodeOccupants {
+        let mut occupied = vec![0u64; node_count / 64 + 1];
+        let mut node_and_occupant = Vec::new();
+        for (occupant, &node) in snap_node.iter().enumerate() {
+            if node != UNREACHED {
+                occupied[node as usize / 64] |= 1 << (node % 64);
+                node_and_occupant.push((node, occupant as u32));
+            }
+        }
+        node_and_occupant.sort_unstable();
+        NodeOccupants { occupied, node_and_occupant }
+    }
+
+    fn at(&self, node: u32) -> &[(u32, u32)] {
+        if self.occupied[node as usize / 64] & (1 << (node % 64)) == 0 {
+            return &[];
+        }
+        let first = self.node_and_occupant.partition_point(|&(other, _)| other < node);
+        let end = first + self.node_and_occupant[first..].iter().take_while(|&&(other, _)| other == node).count();
+        &self.node_and_occupant[first..end]
+    }
+}
+
+/// Working memory of one shortest-path search (Dijkstra), reused between searches.
+struct Search {
+    distance: Vec<u32>,
+    touched: Vec<u32>,
+    queue: BinaryHeap<Reverse<(u32, u32)>>,
+}
+
+impl Search {
+    fn new(node_count: usize) -> Search {
+        Search { distance: vec![UNREACHED; node_count], touched: Vec::new(), queue: BinaryHeap::new() }
+    }
+
+    /// Visits nodes in order of distance from the start. `visit` returns false to stop the search.
+    fn run(&mut self, graph: &WalkGraph, start_node: u32, start_centimetres: u32, limit_centimetres: u32, mut visit: impl FnMut(u32, u32) -> bool) {
+        for &node in &self.touched {
+            self.distance[node as usize] = UNREACHED;
+        }
+        self.touched.clear();
+        self.queue.clear();
+        self.distance[start_node as usize] = start_centimetres;
+        self.touched.push(start_node);
+        self.queue.push(Reverse((start_centimetres, start_node)));
+        while let Some(Reverse((centimetres, node))) = self.queue.pop() {
+            if centimetres > self.distance[node as usize] {
+                continue;
+            }
+            if centimetres > limit_centimetres || !visit(node, centimetres) {
+                break;
+            }
+            for slot in graph.edge_offsets[node as usize]..graph.edge_offsets[node as usize + 1] {
+                let target = graph.edge_targets[slot as usize];
+                let reached = centimetres + graph.edge_centimetres[slot as usize];
+                if reached < self.distance[target as usize] {
+                    if self.distance[target as usize] == UNREACHED {
+                        self.touched.push(target);
+                    }
+                    self.distance[target as usize] = reached;
+                    self.queue.push(Reverse((reached, target)));
+                }
+            }
+        }
+    }
+}
+
+/// One search from all train stations at once: for every node the nearest train station and the distance to it.
+fn nearest_train_station(graph: &WalkGraph, station_node: &[u32], station_snap: &[u32], station_is_train: &[bool], limit_centimetres: u32) -> (Vec<u32>, Vec<u32>) {
+    let mut distance = vec![UNREACHED; graph.node_count()];
+    let mut nearest = vec![UNREACHED; graph.node_count()];
+    let mut queue = BinaryHeap::new();
+    for station in 0..station_node.len() {
+        let node = station_node[station];
+        if station_is_train[station] && node != UNREACHED && station_snap[station] < distance[node as usize] {
+            distance[node as usize] = station_snap[station];
+            nearest[node as usize] = station as u32;
+            queue.push(Reverse((station_snap[station], node)));
+        }
+    }
+    while let Some(Reverse((centimetres, node))) = queue.pop() {
+        if centimetres > distance[node as usize] {
+            continue;
+        }
+        for slot in graph.edge_offsets[node as usize]..graph.edge_offsets[node as usize + 1] {
+            let target = graph.edge_targets[slot as usize];
+            let reached = centimetres + graph.edge_centimetres[slot as usize];
+            if reached < distance[target as usize] && reached <= limit_centimetres {
+                distance[target as usize] = reached;
+                nearest[target as usize] = nearest[node as usize];
+                queue.push(Reverse((reached, target)));
+            }
+        }
+    }
+    (distance, nearest)
+}
+
+/// Keeps what the access rule asks for from (centimetres, station) candidates: all within, and for each kind of day
+/// in `days` (bits) the nearest few beyond among the stations served on that kind of day.
+fn apply_access_rule(mut candidates: Vec<(u32, u32)>, station_served: &[u8], days: u8, settings: &Settings) -> Vec<(u32, u32, u8)> {
+    candidates.sort_unstable();
+    candidates.dedup();
+    let mut entries = Vec::new();
+    let mut beyond = [0usize; KINDS_OF_DAY];
+    for (centimetres, station) in candidates {
+        if centimetres <= settings.access_centimetres {
+            entries.push((centimetres, station, KIND_WITHIN));
+            continue;
+        }
+        let mut wanted = false;
+        for day in 0..KINDS_OF_DAY {
+            if (station_served[station as usize] & days) >> day & 1 == 1 {
+                wanted |= beyond[day] < settings.nearest_beyond_count;
+                beyond[day] += 1;
+            }
+        }
+        if wanted {
+            entries.push((centimetres, station, KIND_NEAREST_BEYOND));
+        }
+    }
+    entries
+}
+
+fn add_train_station(entries: &mut Vec<(u32, u32, u8)>, train: Option<(u32, u32)>) {
+    if let Some((centimetres, station)) = train {
+        match entries.iter_mut().find(|entry| entry.1 == station) {
+            Some(entry) => entry.2 |= KIND_NEAREST_TRAIN,
+            None => entries.push((centimetres, station, KIND_NEAREST_TRAIN)),
+        }
+        entries.sort_unstable();
+    }
+}
+
+fn write_part(path: &Path, magic: &[u8; 4], counts: [u32; 2], arrays: &[&[u8]]) {
+    let mut file = std::fs::File::create(path).unwrap();
+    file.write_all(magic).unwrap();
+    file.write_all(&1u32.to_le_bytes()).unwrap();
+    file.write_all(&counts[0].to_le_bytes()).unwrap();
+    file.write_all(&counts[1].to_le_bytes()).unwrap();
+    for array in arrays {
+        file.write_all(array).unwrap();
+    }
+}
+
+fn as_bytes<T: Copy>(values: &[T]) -> &[u8] {
+    unsafe { std::slice::from_raw_parts(values.as_ptr() as *const u8, std::mem::size_of_val(values)) }
+}
+
+fn main() {
+    let arguments: Vec<String> = std::env::args().collect();
+    let graph_folder = Path::new(&arguments[1]);
+    let output_folder = Path::new(&arguments[4]);
+    let settings = read_settings(&arguments[5..]);
+    std::fs::create_dir_all(output_folder).unwrap();
+    let start = Instant::now();
+    let seconds_of = |centimetres: u32| -> u16 { (centimetres as f64 / settings.walking_centimetres_per_second).ceil().min(65_535.0) as u16 };
+    let metres_of = |centimetres: u32| -> u16 { ((centimetres as f64 / 100.0).round() as u32).min(65_534) as u16 };
+
+    let tile_records: Vec<[u64; 3]> = read_array(Path::new(&arguments[2]));
+    let station_records: Vec<[u64; 3]> = read_array(Path::new(&arguments[3]));
+    let tile_count = tile_records.len();
+    let station_count = station_records.len();
+    let tile_latitude: Vec<i32> = tile_records.iter().map(|record| to_fixed_degrees(f64::from_bits(record[1]))).collect();
+    let tile_longitude: Vec<i32> = tile_records.iter().map(|record| to_fixed_degrees(f64::from_bits(record[2]))).collect();
+    let station_latitude: Vec<i32> = station_records.iter().map(|record| to_fixed_degrees(f64::from_bits(record[0]))).collect();
+    let station_longitude: Vec<i32> = station_records.iter().map(|record| to_fixed_degrees(f64::from_bits(record[1]))).collect();
+    let station_is_train: Vec<bool> = station_records.iter().map(|record| record[2] & 1 == 1).collect();
+    // Bit d: the station has a hop on kind of day d. With --one-list-for-all-days every station counts as served on every day.
+    let station_served: Vec<u8> = station_records.iter().map(|record| if settings.one_list_for_all_days { 15 } else { (record[2] >> 1 & 15) as u8 }).collect();
+
+    let graph = WalkGraph::read(graph_folder);
+    let node_count = graph.node_count();
+    eprintln!("{:.0} s: graph read, {} nodes, {} directed edges", start.elapsed().as_secs_f64(), node_count, graph.edge_targets.len());
+
+    // Snap rule: the nearest node, in a straight line, that belongs to a connected piece of the network with enough nodes.
+    let component_size = component_sizes(&graph);
+    let usable_node = |node: usize| graph.node_latitude[node] != MISSING_COORDINATE && component_size[node] >= settings.minimum_component_nodes;
+    let unusable_node_count = (0..node_count).filter(|&node| !usable_node(node)).count();
+    let node_grid = PointGrid::build(&graph.node_latitude, &graph.node_longitude, usable_node);
+    drop(component_size);
+    let snap = |latitude: &[i32], longitude: &[i32], limit: f64| -> (Vec<u32>, Vec<u32>) {
+        let found: Vec<(u32, u32)> = (0..latitude.len())
+            .into_par_iter()
+            .map(|point| match node_grid.nearest(latitude[point], longitude[point], &graph.node_latitude, &graph.node_longitude, 1, limit).first() {
+                Some(&(centimetres, node)) => (node, centimetres.round() as u32),
+                None => (UNREACHED, UNREACHED),
+            })
+            .collect();
+        (found.iter().map(|pair| pair.0).collect(), found.iter().map(|pair| pair.1).collect())
+    };
+    let (station_node, station_snap) = snap(&station_latitude, &station_longitude, settings.station_snap_limit_centimetres);
+    let (tile_node, tile_snap) = snap(&tile_latitude, &tile_longitude, settings.tile_snap_limit_centimetres);
+    drop(node_grid);
+    let snapped_station_count = station_node.iter().filter(|&&node| node != UNREACHED).count();
+    let snapped_tile_count = tile_node.iter().filter(|&&node| node != UNREACHED).count();
+    eprintln!(
+        "{:.0} s: snapped {} of {} stations and {} of {} tiles; {} nodes not used for snapping",
+        start.elapsed().as_secs_f64(), snapped_station_count, station_count, snapped_tile_count, tile_count, unusable_node_count
+    );
+    let stations_at_node = NodeOccupants::build(node_count, &station_node);
+    let day_grids: Vec<PointGrid> = (0..KINDS_OF_DAY).map(|day| PointGrid::build(&station_latitude, &station_longitude, |station| station_served[station] >> day & 1 == 1)).collect();
+    let day_train_grids: Vec<PointGrid> = (0..KINDS_OF_DAY).map(|day| PointGrid::build(&station_latitude, &station_longitude, |station| station_is_train[station] && station_served[station] >> day & 1 == 1)).collect();
+
+    // Old Frankfurt pipeline: the limits apply to the distance inside the network only; the snap distances are added afterwards.
+    let counted_snap = |centimetres: u32| if settings.old_limit_rule { 0 } else { centimetres };
+    let added_snap = |centimetres: u32| if settings.old_limit_rule { centimetres } else { 0 };
+
+    // Footpaths between stations.
+    let footpaths: Vec<Vec<(u32, u32)>> = (0..station_count)
+        .into_par_iter()
+        .map_init(
+            || Search::new(node_count),
+            |search, station| {
+                let mut neighbours = Vec::new();
+                if station_node[station] == UNREACHED {
+                    return neighbours;
+                }
+                search.run(&graph, station_node[station], counted_snap(station_snap[station]), settings.footpath_centimetres, |node, centimetres| {
+                    for &(_, other) in stations_at_node.at(node) {
+                        let total = centimetres + counted_snap(station_snap[other as usize]);
+                        if other as usize != station && total <= settings.footpath_centimetres {
+                            neighbours.push((total + added_snap(station_snap[station]) + added_snap(station_snap[other as usize]), other));
+                        }
+                    }
+                    true
+                });
+                neighbours.sort_unstable();
+                neighbours
+            },
+        )
+        .collect();
+    let mut footpath_offsets = vec![0u32];
+    let mut footpath_station = Vec::new();
+    let mut footpath_seconds = Vec::new();
+    for neighbours in &footpaths {
+        for &(centimetres, other) in neighbours {
+            footpath_station.push(other);
+            footpath_seconds.push(seconds_of(centimetres));
+        }
+        footpath_offsets.push(footpath_station.len() as u32);
+    }
+    let station_snap_metres: Vec<u16> = (0..station_count).map(|station| if station_node[station] == UNREACHED { NOT_SNAPPED } else { metres_of(station_snap[station]) }).collect();
+    write_part(
+        &output_folder.join("station_footpaths.bin"),
+        b"WFOT",
+        [station_count as u32, footpath_station.len() as u32],
+        &[as_bytes(&footpath_offsets), as_bytes(&footpath_station), as_bytes(&footpath_seconds), as_bytes(&station_snap_metres)],
+    );
+    let stations_with_footpath = footpaths.iter().filter(|neighbours| !neighbours.is_empty()).count();
+    eprintln!("{:.0} s: footpaths done, {} directed pairs, {} stations have at least one", start.elapsed().as_secs_f64(), footpath_station.len(), stations_with_footpath);
+    drop(footpaths);
+
+    // Nearest train station for every node, for each kind of day among the train stations served on it.
+    let station_counted_snap: Vec<u32> = station_snap.iter().map(|&centimetres| counted_snap(centimetres)).collect();
+    let mut train_tables: Vec<(Vec<u32>, Vec<u32>)> = Vec::new();
+    let mut train_table_of_day = [0usize; KINDS_OF_DAY];
+    for day in 0..KINDS_OF_DAY {
+        let chosen: Vec<bool> = (0..station_count).map(|station| station_is_train[station] && station_served[station] >> day & 1 == 1).collect();
+        if settings.one_list_for_all_days && day > 0 {
+            continue; // the same stations as on day 0
+        }
+        train_table_of_day[day] = train_tables.len();
+        train_tables.push(nearest_train_station(&graph, &station_node, &station_counted_snap, &chosen, settings.train_limit_centimetres));
+    }
+    eprintln!("{:.0} s: nearest train station per node done", start.elapsed().as_secs_f64());
+
+    // Access lists. Each entry: (centimetres, station, kind).
+    // The stand-in for the kinds of day in `days` (bits): straight line times the detour factor, among the stations served on that day.
+    let straight_line_entries = |tile: usize, days: u8, entries: &mut Vec<(u32, u32, u8)>| {
+        let detoured = |found: &(f64, u32)| ((found.0 * settings.detour_factor).round() as u32, found.1);
+        let wanted_limit = settings.access_centimetres as f64 / settings.detour_factor;
+        let train_limit = settings.train_limit_centimetres as f64 / settings.detour_factor;
+        let mut candidates: Vec<(u32, u32)> = Vec::new();
+        let mut trains: Vec<(u32, u32)> = Vec::new();
+        for day in (0..KINDS_OF_DAY).filter(|day| days >> day & 1 == 1) {
+            let within = day_grids[day].nearest(tile_latitude[tile], tile_longitude[tile], &station_latitude, &station_longitude, usize::MAX, wanted_limit);
+            let nearest = day_grids[day].nearest(tile_latitude[tile], tile_longitude[tile], &station_latitude, &station_longitude, within.len() + settings.nearest_beyond_count, 1e9);
+            candidates.extend(within.iter().map(detoured));
+            candidates.extend(nearest.iter().map(detoured));
+            trains.extend(day_train_grids[day].nearest(tile_latitude[tile], tile_longitude[tile], &station_latitude, &station_longitude, 1, train_limit).first().map(detoured));
+        }
+        let mut added = apply_access_rule(candidates, &station_served, days, &settings);
+        for train in trains {
+            add_train_station(&mut added, Some(train));
+        }
+        for (centimetres, station, kind) in added {
+            match entries.iter_mut().find(|entry| entry.1 == station) {
+                Some(entry) => entry.2 |= kind & KIND_NEAREST_TRAIN,
+                None => entries.push((centimetres, station, kind | KIND_STRAIGHT_LINE)),
+            }
+        }
+        entries.sort_unstable();
+    };
+    let access_lists: Vec<Vec<(u32, u32, u8)>> = (0..tile_count)
+        .into_par_iter()
+        .map_init(
+            || Search::new(node_count),
+            |search, tile| {
+                let mut entries: Vec<(u32, u32, u8)> = Vec::new();
+                if tile_node[tile] == UNREACHED {
+                    straight_line_entries(tile, 15, &mut entries);
+                    return entries;
+                }
+                let own_snap = tile_snap[tile];
+                let mut candidates: Vec<(u32, u32)> = Vec::new();
+                let mut nearest_beyond: [Vec<u32>; KINDS_OF_DAY] = Default::default();
+                // No distance limit: the search ends when, for every kind of day, the nearest few beyond the access distance are found, or the network ends.
+                search.run(&graph, tile_node[tile], counted_snap(own_snap), UNREACHED - 1, |node, centimetres| {
+                    // Every station still to come is at least `centimetres` away, so the nearest few beyond are final once they are closer than that.
+                    if centimetres > settings.access_centimetres && nearest_beyond.iter().all(|found| found.len() >= settings.nearest_beyond_count && found[settings.nearest_beyond_count - 1] <= centimetres) {
+                        return false;
+                    }
+                    for &(_, station) in stations_at_node.at(node) {
+                        let total = centimetres + counted_snap(station_snap[station as usize]);
+                        candidates.push((total, station));
+                        if total > settings.access_centimetres {
+                            for day in (0..KINDS_OF_DAY).filter(|day| station_served[station as usize] >> day & 1 == 1) {
+                                nearest_beyond[day].push(total);
+                                nearest_beyond[day].sort_unstable();
+                                nearest_beyond[day].truncate(settings.nearest_beyond_count);
+                            }
+                        }
+                    }
+                    true
+                });
+                entries = apply_access_rule(candidates, &station_served, 15, &settings);
+                for entry in entries.iter_mut() {
+                    entry.0 += added_snap(own_snap) + added_snap(station_snap[entry.1 as usize]);
+                }
+                for day in 0..KINDS_OF_DAY {
+                    let (train_distance, train_station) = &train_tables[train_table_of_day[day]];
+                    let train_node_distance = train_distance[tile_node[tile] as usize];
+                    if train_node_distance != UNREACHED && train_node_distance + counted_snap(own_snap) <= settings.train_limit_centimetres {
+                        let station = train_station[tile_node[tile] as usize];
+                        add_train_station(&mut entries, Some((train_node_distance + own_snap + added_snap(station_snap[station as usize]), station)));
+                    }
+                }
+                // A kind of day on which no station of the list is served (no served station on this piece of the network) gets the stand-in.
+                let served_days = entries.iter().fold(0u8, |days, entry| days | station_served[entry.1 as usize]);
+                if served_days != 15 {
+                    straight_line_entries(tile, 15 & !served_days, &mut entries);
+                }
+                entries
+            },
+        )
+        .collect();
+    eprintln!("{:.0} s: access lists done", start.elapsed().as_secs_f64());
+
+    // Tile files, in parts.
+    let mut part_summaries = Vec::new();
+    for (part, part_start) in (0..tile_count).step_by(settings.tiles_per_part).enumerate() {
+        let tiles = part_start..(part_start + settings.tiles_per_part).min(tile_count);
+        let h3: Vec<u64> = tiles.clone().map(|tile| tile_records[tile][0]).collect();
+        let latitude = &tile_latitude[tiles.clone()];
+        let longitude = &tile_longitude[tiles.clone()];
+        let mut offsets = vec![0u32];
+        let (mut entry_station, mut entry_seconds, mut entry_kind) = (Vec::new(), Vec::new(), Vec::new());
+        let mut snap_metres = Vec::new();
+        let mut flags: Vec<u8> = Vec::new();
+        for tile in tiles.clone() {
+            for &(centimetres, station, kind) in &access_lists[tile] {
+                entry_station.push(station);
+                entry_seconds.push(seconds_of(centimetres));
+                entry_kind.push(kind);
+            }
+            offsets.push(entry_station.len() as u32);
+            snap_metres.push(if tile_node[tile] == UNREACHED { NOT_SNAPPED } else { metres_of(tile_snap[tile]) });
+            flags.push(access_lists[tile].iter().any(|entry| entry.2 & KIND_STRAIGHT_LINE != 0) as u8);
+        }
+        let name = format!("tiles-{:03}.bin", part);
+        write_part(
+            &output_folder.join(&name),
+            b"WTIL",
+            [tiles.len() as u32, entry_station.len() as u32],
+            &[as_bytes(&h3), as_bytes(latitude), as_bytes(longitude), as_bytes(&offsets), as_bytes(&entry_station), as_bytes(&entry_seconds), as_bytes(&snap_metres), as_bytes(&entry_kind), as_bytes(&flags)],
+        );
+        part_summaries.push(format!(
+            "{{\"file\": \"{}\", \"first_tile\": {}, \"tiles\": {}, \"entries\": {}, \"straight_line_tiles\": {}}}",
+            name, part_start, tiles.len(), entry_station.len(), flags.iter().filter(|&&flag| flag != 0).count()
+        ));
+    }
+
+    // Measurements: real path distance against straight-line distance, tile to station.
+    let mut detour_rows: Vec<f32> = Vec::new();
+    for tile in 0..tile_count {
+        for &(centimetres, station, kind) in &access_lists[tile] {
+            if kind & KIND_STRAIGHT_LINE == 0 {
+                let straight = distance_centimetres(tile_latitude[tile], tile_longitude[tile], station_latitude[station as usize], station_longitude[station as usize]);
+                detour_rows.extend_from_slice(&[straight as f32 / 100.0, centimetres as f32 / 100.0, kind as f32]);
+            }
+        }
+    }
+    write_array(&output_folder.join("measure_tile_station.bin"), &detour_rows);
+
+    // Optional measurement: real path distance against straight-line distance, tile to tile.
+    if settings.tile_pair_limit_centimetres > 0.0 {
+        let tiles_at_node = NodeOccupants::build(node_count, &tile_node);
+        let search_limit = (settings.tile_pair_limit_centimetres * 4.0) as u32;
+        let pair_rows: Vec<f32> = (0..tile_count)
+            .into_par_iter()
+            .map_init(
+                || Search::new(node_count),
+                |search, tile| {
+                    let mut rows = Vec::new();
+                    if tile_node[tile] == UNREACHED {
+                        return rows;
+                    }
+                    let mut reached: HashMap<u32, u32> = HashMap::new();
+                    search.run(&graph, tile_node[tile], tile_snap[tile], search_limit, |node, centimetres| {
+                        for &(_, other) in tiles_at_node.at(node) {
+                            reached.insert(other, centimetres + tile_snap[other as usize]);
+                        }
+                        true
+                    });
+                    for other in tile + 1..tile_count {
+                        let straight = distance_centimetres(tile_latitude[tile], tile_longitude[tile], tile_latitude[other], tile_longitude[other]);
+                        if straight <= settings.tile_pair_limit_centimetres {
+                            let path = reached.get(&(other as u32)).map(|&centimetres| centimetres as f32 / 100.0).unwrap_or(-1.0);
+                            rows.extend_from_slice(&[straight as f32 / 100.0, path]);
+                        }
+                    }
+                    rows
+                },
+            )
+            .flatten()
+            .collect();
+        write_array(&output_folder.join("measure_tile_tile.bin"), &pair_rows);
+        eprintln!("{:.0} s: tile-to-tile measurement done, {} pairs", start.elapsed().as_secs_f64(), pair_rows.len() / 2);
+    }
+
+    let entry_count: usize = access_lists.iter().map(|entries| entries.len()).sum();
+    let count_tiles = |test: &dyn Fn(&Vec<(u32, u32, u8)>) -> bool| access_lists.iter().filter(|entries| test(entries)).count();
+    let summary = format!(
+        "{{\n  \"settings\": {{\"access_metres\": {}, \"nearest_beyond_count\": {}, \"train_station_limit_metres\": {}, \"footpath_metres\": {}, \"walking_kilometres_per_hour\": {}, \"detour_factor_for_straight_line\": {}, \"minimum_component_nodes\": {}, \"tile_snap_limit_metres\": {}, \"station_snap_limit_metres\": {}, \"old_limit_rule\": {}, \"one_list_for_all_days\": {}}},\n  \"graph_nodes\": {},\n  \"graph_nodes_not_used_for_snapping\": {},\n  \"stations\": {},\n  \"stations_snapped\": {},\n  \"train_stations\": {},\n  \"footpath_directed_pairs\": {},\n  \"stations_with_footpath\": {},\n  \"tiles\": {},\n  \"tiles_snapped\": {},\n  \"access_entries\": {},\n  \"tiles_with_station_within_access_distance\": {},\n  \"tiles_with_train_station\": {},\n  \"tiles_straight_line\": {},\n  \"tiles_without_entries\": {},\n  \"seconds\": {:.0},\n  \"tile_parts\": [\n    {}\n  ]\n}}\n",
+        settings.access_centimetres / 100, settings.nearest_beyond_count, settings.train_limit_centimetres / 100, settings.footpath_centimetres / 100,
+        settings.walking_centimetres_per_second * 3600.0 / 100_000.0, settings.detour_factor, settings.minimum_component_nodes,
+        settings.tile_snap_limit_centimetres / 100.0, settings.station_snap_limit_centimetres / 100.0, settings.old_limit_rule, settings.one_list_for_all_days,
+        node_count, unusable_node_count, station_count, snapped_station_count, station_is_train.iter().filter(|&&train| train).count(),
+        footpath_station.len(), stations_with_footpath, tile_count, snapped_tile_count, entry_count,
+        count_tiles(&|entries| entries.iter().any(|entry| entry.2 & KIND_WITHIN != 0)),
+        count_tiles(&|entries| entries.iter().any(|entry| entry.2 & KIND_NEAREST_TRAIN != 0)),
+        count_tiles(&|entries| entries.iter().any(|entry| entry.2 & KIND_STRAIGHT_LINE != 0)),
+        count_tiles(&|entries| entries.is_empty()),
+        start.elapsed().as_secs_f64(), part_summaries.join(",\n    ")
+    );
+    std::fs::write(output_folder.join("summary.json"), &summary).unwrap();
+    print!("{}", summary);
+}
