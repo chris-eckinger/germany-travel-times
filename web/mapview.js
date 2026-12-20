@@ -26,6 +26,7 @@ export function createMapView(container, handlers) {
   hexagonCanvas.width = hexagonCanvas.height = 2;
   let hexagonCorners = [[0, 1], [1, 1], [1, 0], [0, 0]];
   const markers = [];
+  let markerPlaces = [], badgesOnPointing = false, pictureOpacity = settings.hexagonOpacity;
 
   // Our layers have to be put back whenever the style changes.
   function addOwnLayers() {
@@ -197,18 +198,27 @@ export function createMapView(container, handlers) {
     setPlaceMarkers(places, style, spot) {
       const withRing = spot !== "outline";
       while (markers.length) markers.pop().remove();
-      if (style !== "pin" && !withRing) return;                                        // the outline alone marks the places
+      markerPlaces = places; badgesOnPointing = style !== "pin";
       for (const place of places) {
         const element = document.createElement("div");
-        element.className = "placeMarkerOpen";
-        if (style === "pin") {
-          const badge = document.createElement("div"), stem = document.createElement("div");
-          badge.className = "placeMarkerBadge"; stem.className = "placeMarkerStem"; badge.textContent = place.label; badge.title = place.title;
-          element.append(badge, stem);
-        }
+        element.className = "placeMarkerOpen" + (badgesOnPointing ? " placeMarkerWaiting" : "");   // waiting: badge and name appear when the pointer comes near
+        const badge = document.createElement("div"), stem = document.createElement("div");
+        badge.className = "placeMarkerBadge"; stem.className = "placeMarkerStem"; badge.textContent = badgesOnPointing ? place.label + " · " + place.title : place.label; badge.title = place.title;
+        element.append(badge, stem);
         if (withRing) { const ring = document.createElement("div"); ring.className = "placeMarkerRing"; element.append(ring); }
         markers.push(new maplibregl.Marker({ element, anchor: "bottom", offset: [0, withRing ? 4.5 : 0] }).setLngLat([place.longitude, place.latitude]).addTo(map));
       }
+    },
+    // Without badges: show the badge and name of the place whose tile the pointer is on, or whose spot is within a few pixels.
+    // With a filter the tiles cover the land of the background map completely; roads and names stay on top.
+    setPictureOpacity(opacity) { if (opacity !== pictureOpacity && map.getLayer("hexagon-fill")) { pictureOpacity = opacity; map.setPaintProperty("hexagon-fill", "raster-opacity", opacity); } },
+    revealMarkers(x, y, placeNumber, none) {
+      if (!badgesOnPointing) return;
+      markers.forEach((marker, number) => {
+        let near = false;
+        if (!none) { const spot = map.project([markerPlaces[number].longitude, markerPlaces[number].latitude]); near = number === placeNumber || Math.hypot(spot.x - x, spot.y - y) <= settings.markerPointingPixels; }
+        marker.getElement().classList.toggle("placeMarkerWaiting", !near);
+      });
     },
     showPoint(latitude, longitude) { map.easeTo({ center: [longitude, latitude], zoom: Math.max(map.getZoom(), settings.selectionZoom), duration: 600 }); },
     centre() { const centre = map.getCenter(); return { latitude: centre.lat, longitude: centre.lng }; },

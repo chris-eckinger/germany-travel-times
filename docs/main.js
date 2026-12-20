@@ -1,19 +1,19 @@
 // The page: places, switches, dayparts, search, and the wiring between the map, the calculations and the colours.
-import { settings, KINDS_OF_DAY, DIRECTIONS, TICKET_MODES, MARKER_TRIALS, RING_TRIALS, MARKER_COLOUR_TRIALS, FILTER_STYLE_TRIALS } from "./settings.js?v=00d6e5e5dc";
-import { loadManifest, removeOutdatedDataFiles } from "./data.js?v=00d6e5e5dc";
-import { loadTiles, tileAt, hexagonAt, outlineOf, cornersOf, tilesInBox, tileHeights, tileIdentifierText, tileOfIdentifierText } from "./tiles.js?v=00d6e5e5dc";
-import { hourShares, minutesOfTile, createAccumulator, colourOf, colourNumbersOf, COLOUR_LIST as ALL_COLOURS, FIELD_ENDS, COLOUR_RANGES, minutesText, NO_CONNECTION_COLOUR } from "./combine.js?v=00d6e5e5dc";
-import { createCalculations } from "./calculations.js?v=00d6e5e5dc";
-import { openResultStore, dataVersionOf, shortHash } from "./storage.js?v=00d6e5e5dc";
-import { createMapView, CREDITS } from "./mapview.js?v=00d6e5e5dc";
-import { search, loadStations } from "./search.js?v=00d6e5e5dc";
+import { settings, KINDS_OF_DAY, DIRECTIONS, TICKET_MODES, MARKER_TRIALS, RING_TRIALS, MARKER_COLOUR_TRIALS, FILTER_STYLE_TRIALS, FILTER_REST_TRIALS } from "./settings.js?v=aa32729e4c";
+import { loadManifest, removeOutdatedDataFiles } from "./data.js?v=aa32729e4c";
+import { loadTiles, tileAt, hexagonAt, outlineOf, cornersOf, tilesInBox, tileHeights, tileIdentifierText, tileOfIdentifierText } from "./tiles.js?v=aa32729e4c";
+import { hourShares, minutesOfTile, createAccumulator, colourOf, colourNumbersOf, COLOUR_LIST as ALL_COLOURS, FIELD_ENDS, COLOUR_RANGES, minutesText, NO_CONNECTION_COLOUR } from "./combine.js?v=aa32729e4c";
+import { createCalculations } from "./calculations.js?v=aa32729e4c";
+import { openResultStore, dataVersionOf, shortHash } from "./storage.js?v=aa32729e4c";
+import { createMapView, CREDITS } from "./mapview.js?v=aa32729e4c";
+import { search, loadStations } from "./search.js?v=aa32729e4c";
 
 const element = (identifier) => document.getElementById(identifier);
 const DEFAULT_DAYPARTS = [
   { name: "Morning", hours: [6, 7, 8, 9], weight: 2 }, { name: "Day", hours: [10, 11, 12, 13, 14, 15], weight: 1 },
   { name: "Evening", hours: [16, 17, 18, 19], weight: 2 }, { name: "Night", hours: [20, 21, 22, 23, 0, 1, 2, 3, 4, 5], weight: 1 },
 ];
-const state = { places: [], direction: "from", kindOfDay: "weekday", ticketMode: "all", markerStyle: "pin", ringStyle: "thin", markerColour: "dark", filterMinutes: 0, filterStyle: "one", dayparts: structuredClone(DEFAULT_DAYPARTS), activeDaypart: -1, selection: null, ownLists: [] };
+const state = { places: [], direction: "from", kindOfDay: "weekday", ticketMode: "all", markerStyle: "pin", ringStyle: "thin", markerColour: "dark", filterMinutes: 0, filterStyle: "one", filterRest: "grey", dayparts: structuredClone(DEFAULT_DAYPARTS), activeDaypart: -1, selection: null, ownLists: [] };
 let manifest = null, tiles = null, stations = null, calculations = null, mapView = null;
 let tileValues = null, tilesWithoutConnection = 0, colouredTiles = null, countedJobs = [], shares = null, drawn = null;
 let loadingText = "Loading…", backgroundAvailable = true, finderNoteTimer = null;
@@ -27,7 +27,7 @@ const LONG_RUN_MARK = settings.storageKey + "-long-run";
 function persist() {
   try {
     localStorage.setItem(settings.storageKey, JSON.stringify({ places: state.places.map(({ identifierText, name, weight }) => ({ identifierText, name, weight })),
-      direction: state.direction, kindOfDay: state.kindOfDay, ticketMode: state.ticketMode, markerStyle: state.markerStyle, ringStyle: state.ringStyle, markerColour: state.markerColour, filterMinutes: state.filterMinutes, filterStyle: state.filterStyle, dayparts: state.dayparts, activeDaypart: state.activeDaypart, lists: state.ownLists }));
+      direction: state.direction, kindOfDay: state.kindOfDay, ticketMode: state.ticketMode, markerStyle: state.markerStyle, ringStyle: state.ringStyle, markerColour: state.markerColour, filterMinutes: state.filterMinutes, filterStyle: state.filterStyle, filterRest: state.filterRest, dayparts: state.dayparts, activeDaypart: state.activeDaypart, lists: state.ownLists }));
   } catch (error) { /* storage is switched off: the page works, it only forgets */ }
 }
 function restore() {
@@ -50,6 +50,7 @@ function restore() {
   if (RING_TRIALS.some((trial) => trial.key === kept.ringStyle)) state.ringStyle = kept.ringStyle;
   if (FIELD_ENDS.includes(kept.filterMinutes)) state.filterMinutes = kept.filterMinutes;
   if (FILTER_STYLE_TRIALS.some((trial) => trial.key === kept.filterStyle)) state.filterStyle = kept.filterStyle;
+  if (FILTER_REST_TRIALS.some((trial) => trial.key === kept.filterRest)) state.filterRest = kept.filterRest;
   if (MARKER_COLOUR_TRIALS.some((trial) => trial.key === kept.markerColour)) state.markerColour = kept.markerColour;
   if (Array.isArray(kept.dayparts) && kept.dayparts.length) {
     const dayparts = kept.dayparts.map((daypart) => ({ name: String(daypart.name || "?").slice(0, 40), weight: Number(daypart.weight) >= 0 ? Number(daypart.weight) : 0,
@@ -151,6 +152,7 @@ function refreshValuesSoon() { if (!refreshScheduled) { refreshScheduled = true;
 let waitingColours = null, lastPaintEnd = 0, lastPaintMilliseconds = 0;
 function drawHexagons(evenIfUnmoved, whileMoving) {
   if (!mapView || !tiles) return;
+  mapView.setPictureOpacity(state.filterMinutes ? settings.filterOpacity : settings.hexagonOpacity);
   const visible = mapView.box(0), zoom = mapView.map.getZoom();
   const zoomFits = drawn && (whileMoving ? Math.abs(drawn.zoom - zoom) < settings.zoomChangeThatRepaintsWhileMoving : drawn.zoom === zoom);
   if (!evenIfUnmoved && zoomFits && visible.west >= drawn.box.west && visible.east <= drawn.box.east && visible.south >= drawn.box.south && visible.north <= drawn.box.north) return;
@@ -177,7 +179,7 @@ function drawHexagons(evenIfUnmoved, whileMoving) {
 // none (null): those tiles are not painted at all.
 function shownColours() {
   if (!state.filterMinutes) return ALL_COLOURS;
-  return ALL_COLOURS.map((colour, number) => (number < FIELD_ENDS.length && FIELD_ENDS[number] <= state.filterMinutes ? (state.filterStyle === "one" ? settings.filterColour : colour) : null));
+  return ALL_COLOURS.map((colour, number) => (number < FIELD_ENDS.length && FIELD_ENDS[number] <= state.filterMinutes ? (state.filterStyle === "one" ? settings.filterColour : colour) : settings.filterRestColours[state.filterRest]));
 }
 // While the map moves: at most once per frame, and with a pause twice as long as the last painting took.
 let movingPaintScheduled = false;
@@ -215,7 +217,7 @@ function renderLegend() {
     return;
   }
   const parts = ["Weighted mean travel time, door to door, waiting included. A colour means the same minutes everywhere."];
-  if (state.filterMinutes) parts.unshift((state.filterStyle === "one" ? "<span class=\"swatch\" style=\"background:" + settings.filterColour + "\"></span> " : "") + "<b>Only tiles within " + (state.filterMinutes < 60 ? state.filterMinutes + " min" : state.filterMinutes / 60 + " h") + " are shown.</b>");
+  if (state.filterMinutes) parts.unshift((state.filterStyle === "one" ? "<span class=\"swatch\" style=\"background:" + settings.filterColour + "\"></span> " : "") + "<b>Within " + (state.filterMinutes < 60 ? state.filterMinutes + " min" : state.filterMinutes / 60 + " h") + ".</b> <span class=\"swatch\" style=\"background:" + settings.filterRestColours[state.filterRest] + "\"></span> everything beyond.");
   if (countedJobs.length < wanted) parts.push("So far " + countedJobs.length + " of " + wanted + " places are in.");
   if (tilesWithoutConnection) parts.push("<span class=\"swatch\" style=\"background:" + NO_CONNECTION_COLOUR + "\"></span> no connection within 24 hours.");
   note.innerHTML = parts.join(" ");
@@ -448,10 +450,12 @@ function addSelectionAsPlace() {
 
 function showTooltip(latitude, longitude, x, y) {
   const tooltip = element("tooltip");
-  if (!tileValues || !drawn) { tooltip.hidden = true; return; }
+  if (!drawn) { tooltip.hidden = true; mapView.revealMarkers(x, y, -1); return; }
   const level = tiles.levels[drawn.levelNumber], index = hexagonAt(level, latitude, longitude);
+  mapView.revealMarkers(x, y, index < 0 ? -1 : state.places.findIndex((place) => place.tile === index));
   if (index < 0) { tooltip.hidden = true; return; }
   const lines = ["<span class=\"quietText\">" + escapeText(nameOfTile(index)) + "</span>", ...valueLines(index)];
+  if (!tileValues) lines.push(wantedJobs().length ? "calculating…" : "no travel times yet: add a place");
   tooltip.innerHTML = lines.join("<br>"); tooltip.hidden = false;
   const mapBox = element("map").getBoundingClientRect();
   tooltip.style.left = Math.min(mapBox.left + x + 14, window.innerWidth - tooltip.offsetWidth - 8) + "px";
@@ -523,6 +527,8 @@ function renderSwitches() {
   renderSwitch(element("ticketSwitch"), TICKET_MODES, state.ticketMode, (key) => { state.ticketMode = key; switchesChanged(); });
   renderSwitch(element("filterStyleSwitch"), FILTER_STYLE_TRIALS, state.filterStyle, (key) => { state.filterStyle = key; persist(); renderSwitches(); drawHexagons(true); });
   element("filterStyleSwitch").hidden = !state.filterMinutes;
+  renderSwitch(element("filterRestSwitch"), FILTER_REST_TRIALS, state.filterRest, (key) => { state.filterRest = key; persist(); renderSwitches(); renderLegend(); drawHexagons(true); });
+  element("filterRestSwitch").hidden = !state.filterMinutes;
   const filterSelect = element("filterSelect");
   if (!filterSelect.childElementCount) {
     for (const minutes of [0, ...FIELD_ENDS]) { const choice = document.createElement("option"); choice.value = String(minutes); choice.textContent = !minutes ? "any time (no filter)" : minutes < 60 ? minutes + " min" : minutes / 60 + " h"; filterSelect.append(choice); }
@@ -605,7 +611,7 @@ async function start() {
   mapView = createMapView("map", {
     onSelect: (latitude, longitude) => { if (tiles) selectPoint(latitude, longitude, "", false); },
     onPoint: (latitude, longitude, x, y) => { if (tiles) showTooltip(latitude, longitude, x, y); },
-    onPointLeft: () => { element("tooltip").hidden = true; },
+    onPointLeft: () => { element("tooltip").hidden = true; mapView.revealMarkers(0, 0, -1, true); },
     onMoved: () => drawHexagons(false),
     onMoving: drawWhileMoving,
     onBackground: (isAvailable) => { backgroundAvailable = isAvailable; if (!isAvailable) showFinderNote("The background map is not answering. Everything else works; search for a place to find your way.", true); },

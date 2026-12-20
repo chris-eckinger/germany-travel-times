@@ -59,6 +59,9 @@ h2 { margin: 0; font-size: 13px; font-weight: 600; }
 .placeBadge { display: grid; place-items: center; width: 22px; height: 22px; flex: none; border-radius: 50%; background: var(--ink); color: #fff; font-size: 12px; font-weight: 700; }
 .placeMarkerOpen { display: flex; flex-direction: column; align-items: center; pointer-events: none; }
 .placeMarkerBadge { display: grid; place-items: center; min-width: 17px; height: 17px; padding: 0 3px; border-radius: 9px; background: var(--marker, var(--ink)); color: #fff; font-size: 10.5px; font-weight: 700; border: 1.5px solid #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35); pointer-events: auto; cursor: default; opacity: 0.92; }
+.placeMarkerWaiting .placeMarkerBadge, .placeMarkerWaiting .placeMarkerStem { visibility: hidden; }
+.placeMarkerOpen:not(.placeMarkerWaiting) { z-index: 5; }
+.placeMarkerBadge { white-space: nowrap; }
 .placeMarkerStem { width: 1.5px; height: 12px; background: var(--marker, var(--ink)); box-shadow: 0 0 0 0.75px rgba(255, 255, 255, 0.8); }
 .placeMarkerRing { width: 9px; height: 9px; box-sizing: border-box; border-radius: 50%; border: 1.25px solid var(--marker, var(--ink)); box-shadow: 0 0 0 0.75px rgba(255, 255, 255, 0.9), inset 0 0 0 0.75px rgba(255, 255, 255, 0.9); }
 .placeRow input, .daypartRow input { height: 36px; padding: 0 8px; background: var(--page); border: 1px solid var(--border); border-radius: 7px; min-width: 0; }
