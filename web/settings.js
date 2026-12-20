@@ -35,8 +35,8 @@ export const settings = {
   markerOutlineVisibleShare: 0.6,
   markerOutlineLargestPixels: 3,
   // A place shows its badge and name when the pointer is this near to its spot: the larger of a number of pixels and
-  // a number of tile radii (1 is the tile itself). Trial with three reaches, see POINTING_TRIALS.
-  markerPointing: { near: { pixels: 10, tileRadii: 1 }, medium: { pixels: 20, tileRadii: 2.5 }, wide: { pixels: 36, tileRadii: 4.5 } },
+  // a number of tile radii (1 is the tile itself).
+  markerPointing: { pixels: 36, tileRadii: 4.5 },
   tileOuterRadiusMetres: 461,                        // centre to a corner, resolution 8
   markerColour: "#0b0b0b",
   tileInnerRadiusMetres: 400,                        // centre to the middle of an edge, resolution 8 (edge about 461 m)
@@ -44,7 +44,7 @@ export const settings = {
   // the picture is fully opaque so that the land of the background map does not show through.
   filterRestColour: "#d9d8d3",
   filterOpacity: 1,
-  // The finer stops of the filter slider: every "every" minutes up to "upTo" minutes.
+  // The stops of the filter slider: every "every" minutes up to "upTo" minutes.
   filterFineSteps: [{ upTo: 60, every: 1 }, { upTo: 180, every: 5 }, { upTo: 360, every: 15 }, { upTo: 1440, every: 60 }],
   notCalculatedYetColour: "#d3d2cc",                 // the tiles while the first result is still being calculated
   largestCanvasSide: 2048,                           // pixels of the picture the hexagons are painted on
@@ -77,11 +77,6 @@ export const KINDS_OF_DAY = [
   { key: "saturday", label: "Saturday" }, { key: "sunday", label: "Sunday" },
 ];
 // "deutschlandticket": only trips the Deutschlandticket covers (the marker of prep/ticket_coverage.py) may be used.
-// Trial: how near the pointer must come to a place for its badge to appear; remove the switch once the owner has chosen.
-export const POINTING_TRIALS = [{ key: "near", label: "Badge when: on the tile" }, { key: "medium", label: "near" }, { key: "wide", label: "wider" }];
-// Trial: what the filter slider can be set to: the borders of the colour steps only, or finer times in between
-// (filterFineSteps). Remove the switch and the loser once the owner has chosen.
-export const FILTER_STEP_TRIALS = [{ key: "borders", label: "Filter stops: colour borders" }, { key: "fine", label: "finer" }];
 export const TICKET_MODES = [{ key: "all", label: "All connections" }, { key: "deutschlandticket", label: "D-Ticket only" }];
 // "from" comes first and is where the page starts: people looking for a place to meet travel from their places.
 export const DIRECTIONS = [{ key: "from", label: "← from the places" }, { key: "to", label: "→ to the places" }];

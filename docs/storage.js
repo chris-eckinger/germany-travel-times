@@ -1,8 +1,8 @@
 // Results kept in this browser between visits, so that a reload does not calculate again: compressed files in the
 // browser's Cache storage, under a name that carries the version of the site's data. Nothing here leaves the device.
 // Everything fails softly: without storage, or when the browser has cleared it, the page calculates as before.
-import { settings } from "./settings.js?v=e4273aadaf";
-import { dataFilesOf } from "./data.js?v=e4273aadaf";
+import { settings } from "./settings.js?v=cf670369eb";
+import { dataFilesOf } from "./data.js?v=cf670369eb";
 
 // A short text for a long one (cyrb53, public domain); used for names only, never to tell two contents apart.
 export function shortHash(text) {
