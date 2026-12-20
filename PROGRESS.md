@@ -1,6 +1,6 @@
 # Progress
 
-**Step:** 2 of 4 (the Germany places view goes online). Step 1 finished and reviewed 20 Dec 2026.
+**Step:** 2 of 4 finished: the places view is live at https://chris-eckinger.github.io/germany-travel-times/ since 20 Dec 2026 (GitHub Pages, this branch, folder `docs/`). Step 1 finished and reviewed 20 Dec 2026.
 
 **Done**
 - Starter unpacked, committed, pushed. Regression check passes here (`cd starter && node checks/engine_regression.mjs`).
@@ -22,7 +22,8 @@
 - Access lists chosen per kind of day (Saturday holes fixed); site checks 66 of 66.
 
 **Next**
-- Publish on GitHub Pages from `docs/` (`python3 -I package_site.py`, then copy `site/` to `docs/`), send the address.
+- To publish again: `python3 -I package_site.py`, copy `site/` to `docs/` (keep `docs/.nojekyll`), commit, push; then check the public address, not only the local copy (the first publish missed `docs/data` because of an ignore rule).
+- Untested on the live site: the Photon address search (unreachable from the build machine), "my location", a real phone.
 - Only the owner can do: fill in the legal notice and privacy pages before passing the address on; try phone and laptop.
 - Ranking (steps 3 and 4): nice-to-have, after the site is live.
 
