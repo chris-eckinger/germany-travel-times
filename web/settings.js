@@ -30,6 +30,7 @@ export const settings = {
     { name: "veryFar", label: "6\u201324 h", upTo: 1440, borders: [480, 720, 1080], palest: "#dcc6f7", strongest: "#2c0a58" },
   ],
   noConnectionColour: "#a3a29c",
+  notCalculatedYetColour: "#d3d2cc",                 // the tiles while the first result is still being calculated
   largestCanvasSide: 2048,                           // pixels of the picture the hexagons are painted on
   firstView: { centre: [10.4, 51.2], zoom: 5.3 },
   germanyBounds: [[5.5, 47.0], [15.5, 55.3]],

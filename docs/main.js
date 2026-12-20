@@ -1,12 +1,12 @@
 // The page: places, switches, dayparts, search, and the wiring between the map, the calculations and the colours.
-import { settings, KINDS_OF_DAY, DIRECTIONS, TICKET_MODES, MARKER_TRIALS } from "./settings.js?v=f3dfd9205c";
-import { loadManifest, removeOutdatedDataFiles } from "./data.js?v=f3dfd9205c";
-import { loadTiles, tileAt, hexagonAt, outlineOf, cornersOf, tilesInBox, tileHeights, tileIdentifierText, tileOfIdentifierText } from "./tiles.js?v=f3dfd9205c";
-import { hourShares, minutesOfTile, createAccumulator, colourOf, colourNumbersOf, COLOUR_LIST, COLOUR_RANGES, minutesText, NO_CONNECTION_COLOUR } from "./combine.js?v=f3dfd9205c";
-import { createCalculations } from "./calculations.js?v=f3dfd9205c";
-import { openResultStore, dataVersionOf, shortHash } from "./storage.js?v=f3dfd9205c";
-import { createMapView, CREDITS } from "./mapview.js?v=f3dfd9205c";
-import { search, loadStations } from "./search.js?v=f3dfd9205c";
+import { settings, KINDS_OF_DAY, DIRECTIONS, TICKET_MODES, MARKER_TRIALS } from "./settings.js?v=a191b9a84c";
+import { loadManifest, removeOutdatedDataFiles } from "./data.js?v=a191b9a84c";
+import { loadTiles, tileAt, hexagonAt, outlineOf, cornersOf, tilesInBox, tileHeights, tileIdentifierText, tileOfIdentifierText } from "./tiles.js?v=a191b9a84c";
+import { hourShares, minutesOfTile, createAccumulator, colourOf, colourNumbersOf, COLOUR_LIST as ALL_COLOURS, COLOUR_RANGES, minutesText, NO_CONNECTION_COLOUR } from "./combine.js?v=a191b9a84c";
+import { createCalculations } from "./calculations.js?v=a191b9a84c";
+import { openResultStore, dataVersionOf, shortHash } from "./storage.js?v=a191b9a84c";
+import { createMapView, CREDITS } from "./mapview.js?v=a191b9a84c";
+import { search, loadStations } from "./search.js?v=a191b9a84c";
 
 const element = (identifier) => document.getElementById(identifier);
 const DEFAULT_DAYPARTS = [
@@ -15,7 +15,7 @@ const DEFAULT_DAYPARTS = [
 ];
 const state = { places: [], direction: "to", kindOfDay: "weekday", ticketMode: "all", markerStyle: "pin", dayparts: structuredClone(DEFAULT_DAYPARTS), activeDaypart: -1, selection: null, ownLists: [] };
 let manifest = null, tiles = null, stations = null, calculations = null, mapView = null;
-let tileValues = null, tilesWithoutConnection = 0, tileColours = null, countedJobs = [], shares = null, drawn = null;
+let tileValues = null, tilesWithoutConnection = 0, colouredTiles = null, countedJobs = [], shares = null, drawn = null;
 let loadingText = "Loading…", backgroundAvailable = true, finderNoteTimer = null;
 let store = null, sumKept = "", sumTimer = null, batchTotal = 0;
 let accumulator = null, combining = false, changedWhileCombining = false, combiningText = "", prestoredLists = [], heldBack = false;
@@ -70,7 +70,7 @@ function showValues() {
   countedJobs = calculations ? wantedJobs().filter((job) => accumulator.weightOf(calculations.keyOf(job)) > 0) : [];
   if (shares && countedJobs.length) { tileValues = accumulator.values(shares); tilesWithoutConnection = 0; for (const value of tileValues) if (value !== value) tilesWithoutConnection++; }
   else tileValues = null;
-  tileColours = tileValues ? colourNumbersOf(tileValues) : null;
+  colouredTiles = tileValues ? colourNumbersOf(tileValues) : null;
   drawHexagons(true); renderSelection();
 }
 // The places that count, per calculation: key -> { weight, job }. Places on the same tile share a calculation; their weights add up.
@@ -144,14 +144,18 @@ function refreshValuesSoon() { if (!refreshScheduled) { refreshScheduled = true;
 
 // Paints the tiles of the visible part of the map and a margin around it. whileMoving: the map is still being dragged or
 // zoomed; then a small change of zoom alone is no reason to paint again, as the picture is stretched with the map.
-let lastPaintEnd = 0, lastPaintMilliseconds = 0;
+let waitingColours = null, lastPaintEnd = 0, lastPaintMilliseconds = 0;
 function drawHexagons(evenIfUnmoved, whileMoving) {
   if (!mapView || !tiles) return;
   const visible = mapView.box(0), zoom = mapView.map.getZoom();
   const zoomFits = drawn && (whileMoving ? Math.abs(drawn.zoom - zoom) < settings.zoomChangeThatRepaintsWhileMoving : drawn.zoom === zoom);
   if (!evenIfUnmoved && zoomFits && visible.west >= drawn.box.west && visible.east <= drawn.box.east && visible.south >= drawn.box.south && visible.north <= drawn.box.north) return;
   const box = mapView.box(settings.paintedMarginShare), start = performance.now();
-  if (!tileValues) { drawn = null; mapView.paintHexagons(box, new Map(), false); renderLegend(); return; }
+  // Without values: nothing when nothing is being calculated; otherwise every tile in a pale grey, to say "not yet".
+  const waiting = !tileValues && wantedJobs().length > 0 && Boolean(hourShares(state.dayparts, state.activeDaypart));
+  if (!tileValues && !waiting) { drawn = null; mapView.paintHexagons(box, new Map(), false); renderLegend(); return; }
+  if (waiting && !waitingColours) waitingColours = new Uint8Array(tiles.count);
+  const tileColours = waiting ? waitingColours : colouredTiles, COLOUR_LIST = waiting ? [settings.notCalculatedYetColour] : ALL_COLOURS;
   let count;
   // Small tiles are stamped into the picture; larger ones are drawn as hexagons, with outlines when zoomed in far.
   if (mapView.hexagonPixels(box, tiles.resolution) < settings.narrowestHexagonPixels) count = mapView.paintStamps(box, tiles.longitudeE7, tileHeights(tiles), tileColours, COLOUR_LIST, (tile) => cornersOf(tiles.levels[0], tile));
@@ -197,6 +201,7 @@ function renderLegend() {
   const wanted = wantedJobs().length;
   if (!tileValues) {
     note.textContent = !state.places.length ? "Choose a place to colour the map." : !wanted ? (heldBack ? "Not calculated: see the note under Places." : "Every place has weight 0.") : !shares ? "No hour counts: give a daypart hours and a weight." : "Calculating…";
+    if (note.textContent === "Calculating…") note.innerHTML = "Calculating… <span class=\"swatch\" style=\"background:" + settings.notCalculatedYetColour + "\"></span> not calculated yet.";
     return;
   }
   const parts = ["Weighted mean travel time, door to door, waiting included. A colour means the same minutes everywhere."];

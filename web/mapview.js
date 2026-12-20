@@ -189,7 +189,7 @@ export function createMapView(container, handlers) {
           element.append(badge, stem);
         }
         element.append(ring);
-        markers.push(new maplibregl.Marker({ element, anchor: "bottom", offset: [0, 5] }).setLngLat([place.longitude, place.latitude]).addTo(map));
+        markers.push(new maplibregl.Marker({ element, anchor: "bottom", offset: [0, 4.5] }).setLngLat([place.longitude, place.latitude]).addTo(map));
       }
     },
     showPoint(latitude, longitude) { map.easeTo({ center: [longitude, latitude], zoom: Math.max(map.getZoom(), settings.selectionZoom), duration: 600 }); },
