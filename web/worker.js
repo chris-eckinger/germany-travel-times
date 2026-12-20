@@ -1,8 +1,10 @@
 // The background worker: holds the WebAssembly engine with the timetable of one kind of day and runs one calculation at a time.
-// The engine's memory can only grow, so the page starts a fresh worker when another kind of day is needed; that is how
-// the tables of the earlier kind of day are released.
+// The engine's memory can only grow, so the page starts a fresh worker when another kind of day or another ticket mode is
+// needed; that is how the tables of the earlier one are released.
+// Ticket mode "deutschlandticket": while a table is loaded, the hops of every trip the Deutschlandticket does not cover
+// lose their "may board" and "may alight" marks, so that no one can get on or off such a trip and the search never uses it.
 //
-// Messages in:   { type: "start", kindOfDay, engineFile, footpathsFile, tableFiles: [yesterday, today, tomorrow], tiles }
+// Messages in:   { type: "start", kindOfDay, ticketMode, engineFile, footpathsFile, tableFiles: [yesterday, today, tomorrow], tiles }
 //                { type: "calculate", identifier, tile, direction }           direction: "to" or "from"
 // Messages out:  { type: "loading", text }
 //                { type: "ready", loadSeconds, memoryBytes }
@@ -42,7 +44,7 @@ async function streamIntoEngine(container, name, widenToFourBytes) {
 const countOf = (container, name) => (container.streams[name] ? container.streams[name].count : 0);
 
 // Loads one service day. Only hops leaving from earliestDeparture on and before departureLimit are kept.
-async function loadTable(file, earliestDeparture, departureLimit) {
+async function loadTable(file, earliestDeparture, departureLimit, ticketMode) {
   const container = readContainerDirectory(await fetchDataFile(file));
   const table = engine.begin_table(container.header.tripCount, container.header.hopCount);
   if (table < 0) throw new Error(table === -1 ? "The device has too little memory for this timetable" : "The timetable could not be loaded (" + table + ")");
@@ -50,6 +52,12 @@ async function loadTable(file, earliestDeparture, departureLimit) {
   for (const name of ["trip_first_station", "trip_start_time", "trip_hops", "hop_arrival_station", "hop_ride", "hop_dwell", "hop_flags"]) pointers.push(await streamIntoEngine(container, name));
   const lists = {};
   for (const name of ["mismatch_hop", "mismatch_station", "long_ride_hop", "long_ride_seconds", "long_dwell_hop", "long_dwell_seconds"]) lists[name] = await streamIntoEngine(container, name);
+  if (ticketMode === "deutschlandticket") {
+    const covered = await unpackStream(container, "trip_deutschlandticket");          // per trip: 1 = covered
+    const tripHops = new Uint16Array(engine.memory.buffer, pointers[2], container.header.tripCount);
+    const hopFlags = new Uint8Array(engine.memory.buffer, pointers[6], container.header.hopCount);
+    for (let trip = 0, hop = 0; trip < tripHops.length; hop += tripHops[trip++]) if (!covered[trip]) hopFlags.fill(0, hop, hop + tripHops[trip]);
+  }
   const kept = engine.finish_table(table, ...pointers, countOf(container, "mismatch_hop"), lists.mismatch_hop, lists.mismatch_station,
     countOf(container, "long_ride_hop"), lists.long_ride_hop, lists.long_ride_seconds,
     countOf(container, "long_dwell_hop"), lists.long_dwell_hop, lists.long_dwell_seconds, earliestDeparture, departureLimit);
@@ -88,7 +96,7 @@ async function start(message) {
     if (!tableOfFile.has(file)) {
       report({ type: "loading", text: "Loading the timetable (" + (tableOfFile.size + 1) + " of " + new Set(message.tableFiles).size + ")" });
       const usedOnce = message.tableFiles.filter((other) => other === file).length === 1;
-      tableOfFile.set(file, await loadTable(file, usedOnce ? partRead[day][0] : 0, usedOnce ? partRead[day][1] : CLOCK_LIMIT));
+      tableOfFile.set(file, await loadTable(file, usedOnce ? partRead[day][0] : 0, usedOnce ? partRead[day][1] : CLOCK_LIMIT, message.ticketMode));
     }
     chosen.push(tableOfFile.get(file));
   }

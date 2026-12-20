@@ -17,6 +17,7 @@ import duckdb
 import numpy as np
 
 from container import read_container
+from ticket_coverage import TRIP_COVERAGE
 
 database_file, native_folder = sys.argv[1:3]
 connection = duckdb.connect(database_file, read_only=True)
@@ -73,10 +74,22 @@ for kind in ["weekday", "friday", "saturday", "sunday"]:
             FROM service_day_hops WHERE kind = '{kind}'""").fetchone()
     assert (database_hops, database_trips) == (hop_count, trip_count)
     assert database_sum == int(records[:, 2].sum(dtype=np.int64) + records[:, 3].sum(dtype=np.int64) + records[:, 5].sum(dtype=np.int64))
+    # the Deutschlandticket marker: one value per trip, the same trips as the rule gives in the database
+    covered = streams["trip_deutschlandticket"]
+    assert len(covered) == trip_count and set(np.unique(covered)) <= {0, 1}
+    trips_not_covered = int((covered == 0).sum())
+    hops_not_covered = int(streams["trip_hops"].astype(np.int64)[covered == 0].sum())
+    assert (trips_not_covered, hops_not_covered) == connection.execute(
+        f"""SELECT count(DISTINCT h.trip_id), count(*) FROM service_day_hops h JOIN ({TRIP_COVERAGE}) c USING(trip_id)
+            WHERE h.kind = '{kind}' AND NOT c.covered""").fetchone()
+    with open(f"{native_folder}/trip-ids-{kind}.txt", encoding="utf-8") as handle:
+        listed = np.array([int(line.rsplit(",", 1)[1]) for line in handle.read().splitlines()[1:]])
+    assert np.array_equal(listed, covered), f"{kind}: trip-ids file and marker stream differ"
     checksum = int(records[:, :4].sum(dtype=np.int64) % (1 << 32))
     departures_on_the_day = int((records[:, 2] < 86400).sum())
     print(f"{kind}: date {service_date} fill {fill_date} | {hop_count:,} hops, {trip_count:,} trips | "
-          f"leaving before 24:00 {departures_on_the_day:,} | packed and full tables agree | checksum {checksum}")
+          f"leaving before 24:00 {departures_on_the_day:,} | "
+          f"not covered by the Deutschlandticket {trips_not_covered:,} trips, {hops_not_covered:,} hops | packed and full tables agree | checksum {checksum}")
 
 header, stations = read_container(f"{native_folder}/stations.bin")
 assert header["station_count"] == station_count == len(stations["latitude_e7"]) == len(stations["name_offsets"]) - 1

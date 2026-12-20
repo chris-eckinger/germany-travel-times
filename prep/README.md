@@ -19,6 +19,7 @@ python3 -I prep/select_service_days.py data/work/feed.duckdb data/work/tmp \
     weekday=20270113+20261222 friday=20270115+20261222 saturday=20261219+20270116 sunday=20261220+20270117
 python3 -I prep/build_stations.py data/work/feed.duckdb data/work/tmp data/built/native
 python3 -I prep/build_footpaths.py data/work/feed.duckdb data/work/tmp data/built/native
+python3 -I prep/ticket_coverage.py data/work/feed.duckdb
 for kind in weekday friday saturday sunday; do
     python3 -I prep/build_service_day.py data/work/feed.duckdb data/work/tmp $kind data/built/native
 done
@@ -35,6 +36,7 @@ After changing the dates in `select_service_days.py`, run every later command ag
 | `select_service_days.py` | Chooses the trips of the four kinds of day and cuts them into hops. |
 | `build_stations.py` | Numbers the stations and writes the stations file. |
 | `build_footpaths.py` | Writes stand-in footpaths from straight-line distances. |
+| `ticket_coverage.py` | The rule for the Deutschlandticket marker; run by itself it prints the tables of the section below. |
 | `build_service_day.py` | Packs one kind of day, for the website and for native programs. |
 | `verify_outputs.py` | Unpacks every file again and compares it with the full tables and the database. |
 | `write_manifest.py` | Copies the website files under names with a content hash and writes the manifest. |
@@ -59,7 +61,7 @@ In `data/built/native/`, under fixed names:
 | `service-day-<kind>.bin`, `stations.bin`, `footpaths.bin` | The website files before they get their hash. |
 | `service-day-<kind>.raw.bin`, `stations.raw.bin`, `footpaths.raw.bin` | The same streams without compression, so a C program needs no inflate. |
 | `hops-<kind>.bin` | Every hop written out in full as six 32-bit numbers. |
-| `trip-ids-<kind>.txt` | Per trip, in trip order: the feed's trip id, its route type, and 1 if it came from the fill date. For debugging. |
+| `trip-ids-<kind>.txt` | Per trip, in trip order: the feed's trip id, its route type, 1 if it came from the fill date, and 1 if the Deutschlandticket covers it. For debugging. |
 | `station-ids.txt` | Per station, in station order: the feed's stop id. For debugging; stop ids change between feed versions. |
 
 `data/manifest.json` is the site manifest plus the native files.
@@ -73,6 +75,133 @@ In `data/built/native/`, under fixed names:
 - **Train station:** a station touched by at least one hop of a route with `route_type` 2 on any of the four days. The feed uses only the basic route types 0, 1, 2, 3, 4, 6 and 7, no extended types.
 - **Fill date:** a kind of day written `<date>+<fill_date>` takes all trips of `<date>`, plus the trips of `<fill_date>` on every route that has no trip at all on `<date>`. A filled trip that repeats a trip of `<date>` hop for hop is left out.
 - **Footpaths (stand-in):** two stations are joined when straight-line distance × 1.25 is at most 500 m. Walking seconds = straight-line metres × 1.25 ÷ (4.8 km/h), rounded up. Every footpath is stored in both directions.
+
+## Deutschlandticket marker
+
+Every trip carries a marker that says whether the Deutschlandticket (D-Ticket) covers it. The website's switch "D-Ticket only" leaves out the trips that are not covered. The rule is in `ticket_coverage.py`; the tables below are its output:
+
+```
+python3 -I prep/ticket_coverage.py data/work/feed.duckdb
+```
+
+The feed has no fares and only the basic route types, no trip names. So the rule goes by operator (`agency_name`) and train category (the letters `route_short_name` starts with). A trip is **not covered** when one of these holds; everything else is covered:
+
+1. Its operator runs long-distance services only: DB Fernverkehr AG, Flixtrain, Flixbus, WESTbahn, EUROSTAR, European Sleeper, BahnTouristikExpress, AUTOZUG Sylt, LEO Express, PKP Intercity, Trenitalia, HZZP, ZSSK, MAV, Dänische Staatsbahnen, Nederlandse Spoorwegen.
+2. It is a rail trip of a long-distance category (ICE, IC, EC, ECE, RJ, RJX, NJ, EN, TGD, TGV, THA, FLX, ES, WS, D), whoever runs it. Two operators are exempt, because the feed lists under them the Intercity sections that carry local tickets: "DB Fernverkehr (Codesharing)" (Stuttgart/Böblingen–Singen–Konstanz, Bremen–Emden–Norddeich, Leer–Emden–Norddeich, Dresden–Chemnitz) and SÜWEX ("IC RE1" Koblenz–Düsseldorf).
+3. It is a rail trip of SBB that is not an S-Bahn, or of SNCF that is not a TER or RS: these two name long-distance lines by number only (SBB 75 Konstanz–Zürich, SNCF 82 to 84 to Paris).
+
+Per kind of day (output of `verify_outputs.py`): Monday–Thursday 1,959 trips with 15,679 hops are not covered, Friday 2,127 with 17,092, Saturday 2,117 with 17,694, Sunday 2,114 with 17,627. That is 0.24% to 0.58% of the trips.
+
+**Known limits.** The rule cannot see these, and does not try:
+- Covered by the rule, but the ticket is not valid or only partly: some tourist and heritage railways (for example the Brocken section of the Harzer Schmalspurbahnen, Wendelsteinbahn, the upper Zugspitzbahn, steam trains with a surcharge), some ferries (island ferries), cable cars and on-demand services with a surcharge, and the sections abroad of regional lines and of foreign regional operators (ÖBB, Ceske Drahy, SNCB, CFL, THURBO, TER).
+- Not covered by the rule, but the ticket is valid: Intercity sections released for local tickets that the feed does not list under an operator of their own.
+- Look-alikes that are covered and stay covered: RE, RB, RS, MEX, FEX, HBX, the Czech categories Os, Sp, R and RR, the rail-replacement buses of "Nahreisezug".
+- Flixbus is the only long-distance coach operator found in the feed.
+
+Rail, by train category (trips of the four service days together):
+
+| Category | Covered | Trips | Operators | Operators (up to four) |
+|---|---|---|---|---|
+| ICE | no | 2,814 | 5 | DB Fernverkehr AG, Nederlandse Spoorwegen, SBB, SNCF |
+| IC | no | 756 | 5 | Ceske Drahy, DB Fernverkehr AG, PKP Intercity, SBB |
+| EC | no | 424 | 7 | Ceske Drahy, DB Fernverkehr AG, HZZP, PKP Intercity |
+| RJ | no | 384 | 6 | Ceske Drahy, DB Fernverkehr AG, Dänische Staatsbahnen, MAV |
+| (a number only) | no | 294 | 3 | DB Fernverkehr AG, SBB, SNCF |
+| ECE | no | 158 | 2 | DB Fernverkehr AG, Dänische Staatsbahnen |
+| LEO | no | 112 | 1 | LEO Express |
+| NJ | no | 112 | 2 | SBB, ÖBB |
+| Sylt | no | 106 | 1 | DB Fernverkehr AG |
+| RJX | no | 88 | 2 | MAV, ÖBB |
+| FLX | no | 85 | 1 | Flixtrain |
+| EN | no | 83 | 5 | Ceske Drahy, HZZP, MAV, PKP Intercity |
+| AUTOZUG | no | 81 | 1 | AUTOZUG Sylt |
+| WS | no | 48 | 1 | WESTbahn |
+| THA | no | 34 | 1 | EUROSTAR |
+| ES | no | 9 | 1 | European Sleeper |
+| BTE | no | 3 | 1 | BahnTouristikExpress |
+| TGD | no | 3 | 1 | SNCF |
+| S | yes | 57,273 | 25 | Albtal-Verkehrs-Gesellschaft, Bayerische Regionalbahn, DB Regio AG Baden-Württemberg, DB Regio AG Bayern |
+| RB | yes | 57,134 | 73 | ABELLIO Rail Mitteldeutschland GmbH, Bayerische Regiobahn, Bayerische Regionalbahn, Bayerische Zugspitzbahn |
+| RE | yes | 26,588 | 49 | ABELLIO Rail Mitteldeutschland GmbH, Arverio Baden-Württemberg GmbH, Bayerische Regionalbahn, CFL |
+| CD | yes | 4,785 | 1 | ZVON Oberlausitz-Niederschlesien |
+| RS | yes | 3,130 | 5 | DB Regio AG Baden-Württemberg, DB Regio AG Bayern, NordWestBahn, SNCF |
+| MEX | yes | 1,412 | 3 | Arverio Baden-Württemberg GmbH, DB Regio AG Baden-Württemberg, Südwestdeutsche Verkehrs-AG |
+| A | yes | 1,164 | 1 | AKN Eisenbahn GmbH |
+| C | yes | 677 | 1 | MittelSachsen |
+| FEX | yes | 668 | 2 | Albtal-Verkehrs-Gesellschaft, DB Regio AG Nordost |
+| (a number only) | yes | 593 | 4 | Gesellschaft zur Förderung des ÖPNV Regensburg, Kurt Geis GmbH, Rombs Touristik GmbH & Co, ÖBB |
+| R | yes | 280 | 2 | SNCB, ÖBB |
+| HSB | yes | 260 | 2 | Harzer Schmalspurbahn, Harzer Schmalspurbahnen |
+| U | yes | 232 | 2 | Ceske Drahy, DB Regio AG Südost |
+| IC | yes | 227 | 2 | DB Fernverkehr (Codesharing), SÜWEX |
+| DRB | yes | 170 | 4 | NBRB27 NEB Niederbarnimer Eisenbahn, Pressnitztalbahn, SDG Sächsische Dampfeisenbahngesellschaft mbH, Sächsisch-Oberlausitzer Eisenbahngesellschaft |
+| L | yes | 131 | 1 | trilex - Die Länderbahn GmbH DLB |
+| Os | yes | 108 | 1 | Ceske Drahy |
+| TER | yes | 95 | 1 | SNCF |
+| Zugspitzbahn | yes | 88 | 1 | Nichtbundeseigene Eisenbahnen |
+| SAB | yes | 57 | 1 | Schwäbische Alb-Bahn |
+| Wendelsteinbahn | yes | 52 | 1 | Nichtbundeseigene Eisenbahnen |
+| RT | yes | 44 | 1 | KVG M |
+| P | yes | 36 | 1 | Kasbachtalbahn |
+| MBB | yes | 36 | 1 | Mecklenburgische Bäderbahn Molli |
+| E | yes | 24 | 2 | Albtal-Verkehrs-Gesellschaft, kvv22E KVV |
+| Wei | yes | 18 | 1 | Verkehrsverbund Oberelbe |
+| RR | yes | 16 | 1 | Ceske Drahy |
+| N | yes | 16 | 1 | THURBO |
+| HBX | yes | 12 | 1 | DB Regio AG Südost |
+| Sp | yes | 8 | 1 | Ceske Drahy |
+| M | yes | 2 | 1 | GYRE Arverio Bayern GmbH |
+| DLr | yes | 2 | 1 | Ostdeutsche Eisenbahn GmbH |
+| BE | yes | 2 | 1 | Brohltalbahn |
+
+Every group that is not covered, and every rail operator with a long-distance category that is covered:
+
+| Operator | Vehicle | Categories | Covered | Trips |
+|---|---|---|---|---|
+| DB Fernverkehr AG | rail | 82, 83, 84, 90, EC, ECE, IC, ICE, RJ, Sylt | no | 3,653 |
+| Flixbus | bus | 001, 006, 007, 008, 011, 020, 023, 024, 025, 027, 031, 032 … | no | 2,723 |
+| ÖBB | rail | EC, EN, IC, ICE, NJ, RJ, RJX | no | 534 |
+| SBB | rail | 75, EC, IC, ICE, NJ | no | 442 |
+| PKP Intercity | rail | EC, EN, IC | no | 140 |
+| LEO Express | rail | LEO | no | 112 |
+| Nederlandse Spoorwegen | rail | ICE | no | 104 |
+| Ceske Drahy | rail | EC, EN, IC, RJ | no | 102 |
+| SNCF | rail | 82, 83, 84, ICE, TGD | no | 99 |
+| Flixtrain | rail | FLX | no | 85 |
+| AUTOZUG Sylt | rail | AUTOZUG | no | 81 |
+| MAV | rail | EN, RJ, RJX | no | 73 |
+| Dänische Staatsbahnen | rail | ECE, RJ | no | 52 |
+| WESTbahn | rail | WS | no | 48 |
+| EUROSTAR | rail | THA | no | 34 |
+| HZZP | rail | EC, EN | no | 11 |
+| European Sleeper | rail | ES | no | 9 |
+| ZSSK | rail | RJ | no | 8 |
+| Trenitalia | rail | EC | no | 4 |
+| BahnTouristikExpress | rail | BTE | no | 3 |
+| SBB | rail | S | yes | 1,141 |
+| 800640 SÜWEX | rail | IC, RE | yes | 539 |
+| DB Fernverkehr (Codesharing) | rail | IC | yes | 219 |
+| SNCF | rail | RS, TER | yes | 216 |
+| SNCF | bus | Bus | yes | 32 |
+
+By kind of vehicle:
+
+| Vehicle | Operators | Trips covered | Trips not covered |
+|---|---|---|---|
+| tram | 47 | 202,794 | 0 |
+| underground | 13 | 77,612 | 0 |
+| rail | 212 | 155,340 | 5,594 |
+| bus | 334 | 2,074,446 | 2,723 |
+| ferry | 23 | 11,372 | 0 |
+| cable car | 3 | 2,312 | 0 |
+| funicular | 4 | 6,286 | 0 |
+
+<details><summary>All rail operators, with their covered and not covered trips</summary>
+
+DB Regio AG Bayern (13,852, 0); S Bahn Berlin GmbH (12,229, 0); DB Regio AG NRW (10,576, 0); DB Regio AG Südost (6,905, 0); DB Regio AG Mitte Region Hessen (6,175, 0); DB Regio AG Baden-Württemberg (5,961, 0); DB Regio AG Nordost (5,749, 0); DB Regio AG Mitte Region Südwest (5,498, 0); S-Bahn Hamburg (5,416, 0); ZVON Oberlausitz-Niederschlesien (4,785, 0); Albtal-Verkehrs-Gesellschaft (4,527, 0); DB Regio AG Nord (4,247, 0); Hessische Landesbahn (3,755, 0); DB Fernverkehr AG (0, 3,653); DB Regio AG S-Bahn Stuttgart (3,389, 0); Südwestdeutsche Verkehrs-AG (3,075, 0); NordWestBahn (2,301, 0); Ostdeutsche Eisenbahn GmbH (2,185, 0); VIAS Rail GmbH (2,127, 0); eurobahn (2,095, 0); ÖBB (1,536, 534); agilis (2,069, 0); Bayerische Regiobahn (1,841, 0); vlexx (1,743, 0); DB RegioNetz Verkehrs GmbH Südostbayernbahn (1,723, 0); Nordbahn Eisenbahngesellschaft (1,713, 0); S-Bahn Hannover (1,699, 0); Bayerische Regionalbahn (1,662, 0); SBB (1,141, 442); RheinRuhrBahn (1,558, 0); National Express (1,387, 0); erixx (1,299, 0); Erfurter Bahn (1,295, 0); DB Regio AG Mitte (1,277, 0); ODEG HAFAS (1,182, 0); AKN Eisenbahn GmbH (1,164, 0); Verkehrsverbund Stuttgart (1,080, 0); THURBO (996, 0); Arverio Baden-Württemberg GmbH (949, 0); ABELLIO Rail Mitteldeutschland GmbH (922, 0); cantus Verkehrsgesellschaft (848, 0); DB RegioNetz Verkehrs GmbH Westfrankenbahn (804, 0); Die Länderbahn GmbH (791, 0); Süd-Thüringen-Bahn (785, 0); metronom (739, 0); Gesamtnetz der deutschen Bahn (700, 0); MittelSachsen (677, 0); vogtlandbahn - Die Länderbahn GmbH DLB (648, 0); Mitteldeutsche Regiobahn (622, 0); GYRE Arverio Bayern GmbH (613, 0); SBB GmbH (602, 0); Go-Ahead (585, 0); DB RegioNetz Verkehrs GmbH Kurhessenbahn (582, 0); DB RegioNetz Verkehrs GmbH Oberweisbacher Berg+Schwa (576, 0); waldbahn - Die Länderbahn GmbH DLB (554, 0); Rurtalbahn (546, 0); SÜWEX (539, 0); REGIOBAHN (512, 0); oberpfalzbahn - Die Länderbahn GmbH DLB (477, 0); GYRB Arverio Bayern GmbH (459, 0); WestfalenBahn (458, 0); MittelrheinBahn (Trans Regio) (456, 0); SNCB (404, 0); Ceske Drahy (288, 102); Hanseatische Eisenbahn GmbH (384, 0); R4WEST VIAS Rail GmbH (368, 0); agilis-Schnellzug (352, 0); trilex - Die Länderbahn GmbH DLB (352, 0); DB RegioNetz Verkehrs GmbH Erzgebirgsbahn (344, 0); enno (330, 0); NBRB27 NEB Niederbarnimer Eisenbahn (318, 0); SNCF (216, 99); EVB ELBE-WESER GmbH (311, 0); VIAS GmbH (268, 0); CFL (243, 0); Rhenus Veniro (242, 0); DB Fernverkehr (Codesharing) (219, 0); NBRB25 NEB Niederbarnimer Eisenbahn (218, 0); NBRB26 NEB Niederbarnimer Eisenbahn (216, 0); Rombs Touristik GmbH & Co (210, 0); trilex-express - Die Länderbahn GmbH DLB (198, 0); Harzer Schmalspurbahn (176, 0); NBRB36 NEB Niederbarnimer Eisenbahn (168, 0); Bodensee-Oberschwaben-Bahn (164, 0); NBRB60 NEB Niederbarnimer Eisenbahn (162, 0); Pressnitztalbahn (162, 0); NBRB61 NEB Niederbarnimer Eisenbahn (158, 0); Norddeutsche Eisenbahn Gesellschaft (158, 0); NBRB63 NEB Niederbarnimer Eisenbahn (156, 0); NBRB12 NEB Niederbarnimer Eisenbahn (155, 0); NBRB35 NEB Niederbarnimer Eisenbahn (152, 0); Montafoner Bahn (144, 0); Nichtbundeseigene Eisenbahnen (140, 0); PKP Intercity (0, 140); Bentheimer Eisenbahn (136, 0); LEO Express (0, 112); Nederlandse Spoorwegen (0, 104); Daadetalbahn (100, 0); Freiberger Eisenbahngesellschaft (96, 0); City-Bahn Chemnitz (92, 0); SDG Sächsische Dampfeisenbahngesellschaft mbH (92, 0); Bayerische Zugspitzbahn (88, 0); alex - Die Länderbahn GmbH DLB (88, 0); Flixtrain (0, 85); Harzer Schmalspurbahnen (84, 0); AUTOZUG Sylt (0, 81); MAV (0, 73); Sächsisch-Oberlausitzer Eisenbahngesellschaft (72, 0); Erfurter Bahn Express (63, 0); NBRB54 NEB Niederbarnimer Eisenbahn (60, 0); TRI Train Rental GmbH (60, 0); Schwäbische Alb-Bahn (57, 0); Dänische Staatsbahnen (0, 52); WESTbahn (0, 48); Süd-Thüringen-Bahn Express (46, 0); KVG M (44, 0); Kasbachtalbahn (36, 0); Mecklenburgische Bäderbahn Molli (36, 0); EUROSTAR (0, 34); Verkehrsverbund Oberelbe (18, 0); Karlsruher Verkehrsverbund (16, 0); kvv22E KVV (16, 0); HZZP (0, 11); European Sleeper (0, 9); ZSSK (0, 8); Kurt Geis GmbH (4, 0); Trenitalia (0, 4); BahnTouristikExpress (0, 3); Brohltalbahn (2, 0); Gesellschaft zur Förderung des ÖPNV Regensburg (2, 0)
+
+</details>
+
 
 ## Byte layouts
 
@@ -125,6 +254,7 @@ Trips are numbered 0 … `trip_count` − 1 in the order of the file. Hops are n
 | `hop_ride` | u16 | hops | Seconds from the hop's departure to its arrival. 65535 means: look in `long_ride_hop`. |
 | `hop_dwell` | u16 | hops | Seconds from the arrival of the trip's previous hop to this hop's departure. 0 for the first hop of a trip. 65535 means: look in `long_dwell_hop`. |
 | `hop_flags` | u8 | hops | Bit 0 (value 1): boarding allowed at the departure. Bit 1 (value 2): alighting allowed at the arrival. |
+| `trip_deutschlandticket` | u8 | trips | 1 if the Deutschlandticket covers the trip, 0 if not (section "Deutschlandticket marker"). A reader that wants covered trips only sets `hop_flags` to 0 for every hop of the other trips. |
 | `mismatch_hop`, `mismatch_station` | i32, i32 | few | Hops (ascending hop numbers) that do not leave from the station where the trip's previous hop arrived, and the station they leave from instead. Empty in the current files. |
 | `long_ride_hop`, `long_ride_seconds` | i32, i32 | few | Hops (ascending) whose ride is 65,535 s or longer, and the true ride in seconds. One hop in the current Sunday file. |
 | `long_dwell_hop`, `long_dwell_seconds` | i32, i32 | few | The same for dwells. Empty in the current files. |

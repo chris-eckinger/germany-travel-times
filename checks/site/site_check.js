@@ -158,6 +158,23 @@ async function runSize(sizeName, browser, memory) {
     if (zoom === 5.2) await page.screenshot({ path: path.join(screenshotFolder, sizeName + "-4-germany.jpg"), type: "jpeg", quality: 80 });
     if (zoom === 8.5) await page.screenshot({ path: path.join(screenshotFolder, sizeName + "-5-region.jpg"), type: "jpeg", quality: 80 });
   }
+  // --- fixed colours: four ranges with a hard break at 30 min, 2 h and 6 h, the same at every zoom ---
+  await page.evaluate(() => germanyTravelTimes.map.jumpTo({ center: [8.64, 50.14], zoom: 11.3 }));
+  await page.waitForTimeout(1200);
+  await page.screenshot({ path: path.join(screenshotFolder, sizeName + "-11-city.jpg"), type: "jpeg", quality: 80 });
+  await page.evaluate(() => germanyTravelTimes.map.jumpTo({ center: [9.6, 50.6], zoom: 10 }));
+  await page.waitForTimeout(800);
+  const SAMPLES = [0, 15, 29.9, 30, 60, 119.9, 120, 200, 359.9, 360, 700, 1439];
+  const colours = await page.evaluate((samples) => samples.concat([NaN]).map((minutes) => germanyTravelTimes.colourOf(minutes)), SAMPLES);
+  const hueOf = (text) => { const [red, green, blue] = text.match(/\d+/g).map(Number); return blue > red && blue > green ? (red > green ? "purple" : "blue") : red > green * 1.9 ? "red" : "amber"; };
+  const brightness = (text) => text.match(/\d+/g).map(Number).reduce((sum, part) => sum + part, 0);
+  const hues = colours.slice(0, 12).map(hueOf);
+  check("colours: up to 30 min blue, 30 min to 2 h amber, 2 to 6 h red, 6 to 24 h purple; inside each range strong to pale without a flat part",
+    hues.join() === "blue,blue,blue,amber,amber,amber,red,red,red,purple,purple,purple" && [0, 3, 6, 9].every((first) => brightness(colours[first]) < brightness(colours[first + 1]) && brightness(colours[first + 1]) < brightness(colours[first + 2])) && colours[12] === "#a3a29c",
+    SAMPLES.map((minutes, index) => minutes + ": " + colours[index]).join(" | "));
+  const legend = await page.evaluate(() => [...document.querySelectorAll("#legendScale .legendRange")].map((part) => part.querySelector(".legendRangeLabel").textContent + ": " + [...part.querySelectorAll(".legendEnds span")].map((end) => end.textContent).join(" to ")));
+  check("legend: four labelled bars with their end values; no switch for a percentile view", legend.join(" | ") === "≤ 30 min: 0 to 30 | 30 min–2 h: 30 to 2 h | 2–6 h: 2 h to 6 h | 6–24 h: 6 h to 24 h" &&
+    (await page.evaluate(() => !document.getElementById("colourSwitch") && !/percentile|better than/.test(document.getElementById("side").textContent + document.getElementById("legend").textContent))), legend.join(" | "));
   check("zoom levels: at most 20,000 hexagons at once, coarser when zoomed out", record.zoomLevels.every((level) => level.hexagons <= 20000 && level.hexagons > 0) && record.zoomLevels[0].resolution < 8, JSON.stringify(record.zoomLevels));
 
   // --- from the places ---
@@ -210,6 +227,42 @@ async function runSize(sizeName, browser, memory) {
   const sundayGrey = await page.evaluate(() => { let none = 0; const tiles = germanyTravelTimes.tiles; for (let tile = 0; tile < tiles.count; tile++) { const value = germanyTravelTimes.valueOfTile(tile); if (value !== value) none++; } return none; });
   record.sundayTilesWithoutConnection = sundayGrey;
   check("Sunday: fewer than 1,000 tiles have no connection from the Oberursel place", sundayGrey < 1000, sundayGrey + " tiles");
+
+  // --- the switch "All connections / D-Ticket only" (still Sunday, the Oberursel place alone) ---
+  const allTileValues = () => page.evaluate(() => { const tiles = germanyTravelTimes.tiles, values = new Array(tiles.count); for (let tile = 0; tile < tiles.count; tile++) { const value = germanyTravelTimes.valueOfTile(tile); values[tile] = value === value ? value : 1e9; } return values; });
+  const berlinTile = await page.evaluate(() => germanyTravelTimes.tileAt(52.5251, 13.3694));
+  const withAll = await allTileValues();
+  check("the switch starts at \"All connections\"", (await page.textContent("#ticketSwitch button.on")) === "All connections" && !/Ticket/.test(await page.textContent("#legendTitle")));
+  memory.reset();
+  await page.evaluate(() => { const button = document.querySelector("#ticketSwitch button[data-value=deutschlandticket]"); button.scrollIntoView(); button.click(); });
+  await waitForCalculations(page, 9);
+  const ticketRun = await page.evaluate(() => Object.assign({}, germanyTravelTimes.calculations.state.finished[0]));
+  record.calculations.push(ticketRun);
+  const withTicket = await allTileValues();
+  let ticketSmaller = 0, ticketLarger = 0;
+  for (let tile = 0; tile < withAll.length; tile++) { if (withTicket[tile] < withAll[tile] - 1e-9) ticketSmaller++; else if (withTicket[tile] > withAll[tile] + 1e-9) ticketLarger++; }
+  record.deutschlandticket = { seconds: ticketRun.seconds, loadSeconds: ticketRun.loadSeconds, engineMemoryMegabytes: ticketRun.memoryMegabytes, largestPageProcessMegabytes: memory.peak.largestPageProcessMegabytes,
+    berlinTileMinutesAll: Math.round(withAll[berlinTile]), berlinTileMinutesTicket: Math.round(withTicket[berlinTile]), tilesLarger: ticketLarger, tilesSmaller: ticketSmaller };
+  check("D-Ticket only: one new calculation with the timetable loaded again", ticketRun.ticketMode === "deutschlandticket" && ticketRun.kindOfDay === "sunday" && (await finishedCount(page)) === 9,
+    ticketRun.seconds.toFixed(1) + " s from the switch to the result, of which loading the timetable " + ticketRun.loadSeconds.toFixed(1) + " s; engine memory " + ticketRun.memoryMegabytes + " MB (all connections: " + sunday.memoryMegabytes + " MB)");
+  check("D-Ticket only: no tile is faster than with all connections", ticketSmaller === 0 && ticketLarger > 1000, ticketLarger + " of " + withAll.length + " tiles slower, " + ticketSmaller + " faster");
+  check("D-Ticket only: the Berlin Hbf tile is at least an hour further from the Oberursel place and still connected", withTicket[berlinTile] >= withAll[berlinTile] + 60 && withTicket[berlinTile] < 1440,
+    Math.round(withAll[berlinTile]) + " min with all connections, " + Math.round(withTicket[berlinTile]) + " min with D-Ticket only");
+  const ticketTexts = await page.evaluate(() => ({ legend: document.getElementById("legendTitle").textContent, status: document.getElementById("statusLine").textContent, about: document.getElementById("aboutText").textContent }));
+  check("legend and status line say \"D-Ticket only\"", /D\u2011Ticket only$/.test(ticketTexts.legend) && /D\u2011Ticket only$/.test(ticketTexts.status), ticketTexts.legend + " | " + ticketTexts.status);
+  check("the About text explains the switch and that single exceptions are possible", /D-Ticket only leaves out/.test(ticketTexts.about) && /by operator and train category; single exceptions are possible/.test(ticketTexts.about));
+  check("the switch is kept in the browser's own storage", await page.evaluate(() => Object.keys(localStorage).some((key) => JSON.parse(localStorage.getItem(key)).ticketMode === "deutschlandticket")));
+  await openPanel(page, isPhone, true);
+  await page.evaluate(() => document.getElementById("ticketSwitch").scrollIntoView({ block: "center" }));
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: path.join(screenshotFolder, sizeName + "-9-deutschlandticket-switch.jpg"), type: "jpeg", quality: 80 });
+  await openPanel(page, isPhone, false);
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: path.join(screenshotFolder, sizeName + "-10-deutschlandticket-map.jpg"), type: "jpeg", quality: 80 });
+  await page.evaluate(() => document.querySelector("#ticketSwitch button[data-value=all]").click());
+  await page.waitForTimeout(1500);
+  const backToAll = await allTileValues();
+  check("back to \"All connections\": the earlier result is shown again without a new calculation", (await finishedCount(page)) === 9 && backToAll.every((value, tile) => value === withAll[tile]) && !(await page.evaluate(() => Boolean(germanyTravelTimes.calculations.state.running))));
 
   // --- credits, privacy by design ---
   const credits = await page.evaluate(() => document.querySelector(".maplibregl-ctrl-attrib").textContent);

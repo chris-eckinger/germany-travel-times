@@ -7,7 +7,7 @@ and build_stations.py. Writes into <output_folder>:
   service-day-<kind>.bin      for the website: streams of small differences, deflated
   service-day-<kind>.raw.bin  the same streams, not compressed
   hops-<kind>.bin             every hop written out in full, for native programs
-  trip-ids-<kind>.txt         the feed's trip id and route type of every trip, in trip order, for debugging
+  trip-ids-<kind>.txt         the feed's trip id, route type and D-Ticket marker of every trip, in trip order, for debugging
 The byte layouts are documented in prep/README.md.
 
 Trips with the same sequence of stations sit next to each other, which is what makes the streams
@@ -24,6 +24,7 @@ import duckdb
 import numpy as np
 
 from container import write_container
+from ticket_coverage import TRIP_COVERAGE
 
 database_file, temporary_folder, kind, output_folder = sys.argv[1:5]
 started = time.time()
@@ -86,6 +87,14 @@ long_ride = np.flatnonzero(ride >= 65535)
 long_dwell = np.flatnonzero(dwell >= 65535)
 assert trip_hops.max() < 65536 and departure_seconds.min() >= 0 and departure_seconds.max() < 72 * 3600
 
+# per trip: 1 if the Deutschlandticket covers it (the rule is in ticket_coverage.py)
+trip_rows = connection.execute(
+    f"""SELECT n.trip_id, n.route_type, n.filled, c.covered FROM numbered_trips n JOIN ({TRIP_COVERAGE}) c USING(trip_id)
+        ORDER BY n.feed_order""").fetchall()
+assert len(trip_rows) == trip_count
+feed_order_of_trip = feed_order[starts][trip_order]
+trip_covered = np.array([row[3] for row in trip_rows], dtype=bool)[feed_order_of_trip]
+
 streams = {
     "trip_first_station": departure_station[first].astype("<i4"),
     "trip_start_time": departure_seconds[first].astype("<i4"),
@@ -94,6 +103,7 @@ streams = {
     "hop_ride": np.minimum(ride, 65535).astype("<u2"),
     "hop_dwell": np.minimum(dwell, 65535).astype("<u2"),
     "hop_flags": flags.astype("<u1"),
+    "trip_deutschlandticket": trip_covered.astype("<u1"),
     "mismatch_hop": mismatch.astype("<i4"),
     "mismatch_station": departure_station[mismatch].astype("<i4"),
     "long_ride_hop": long_ride.astype("<i4"),
@@ -115,13 +125,11 @@ with open(f"{output_folder}/hops-{kind}.bin", "wb") as handle:
                              int(fill_date or 0)))
     records.tofile(handle)
 
-trip_rows = connection.execute("SELECT trip_id, route_type, filled FROM numbered_trips ORDER BY feed_order").fetchall()
-feed_order_of_trip = feed_order[starts][trip_order]
 with open(f"{output_folder}/trip-ids-{kind}.txt", "w", encoding="utf-8") as handle:
-    handle.write("trip_id,route_type,filled\n")
+    handle.write("trip_id,route_type,filled,deutschlandticket\n")
     for row_number in feed_order_of_trip:
-        trip_id, route_type, filled = trip_rows[row_number]
-        handle.write(f"{trip_id},{route_type},{1 if filled else 0}\n")
+        trip_id, route_type, filled, covered = trip_rows[row_number]
+        handle.write(f"{trip_id},{route_type},{1 if filled else 0},{1 if covered else 0}\n")
 
 print(f"{kind} {service_date}{'+' + fill_date if fill_date else ''}: {hop_count:,} hops in {trip_count:,} trips | "
       f"stations {station_count:,} | latest departure {departure_seconds.max() / 3600:.1f} h | "
@@ -129,5 +137,8 @@ print(f"{kind} {service_date}{'+' + fill_date if fill_date else ''}: {hop_count:
       f"most hops in a trip {trip_hops.max()} | hops whose departure station is not the previous arrival {len(mismatch):,} | "
       f"rides of 65,535 s or more {len(long_ride)} | dwells of 65,535 s or more {len(long_dwell)} | "
       f"hops no one may board {(flags & 1 == 0).sum():,} | hops no one may alight from {(flags & 2 == 0).sum():,}")
+hops_not_covered = int(trip_hops[~trip_covered].sum())
+print(f"  not covered by the Deutschlandticket: {int((~trip_covered).sum()):,} trips ({(~trip_covered).mean():.2%}), "
+      f"{hops_not_covered:,} hops ({hops_not_covered / hop_count:.2%})")
 print(f"  service-day-{kind}.bin {packed_bytes:,} bytes | service-day-{kind}.raw.bin {raw_bytes:,} bytes | "
       f"hops-{kind}.bin {32 + records.nbytes:,} bytes | {time.time() - started:.0f} s")

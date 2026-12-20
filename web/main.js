@@ -1,8 +1,8 @@
 // The page: places, switches, dayparts, search, and the wiring between the map, the calculations and the colours.
-import { settings, KINDS_OF_DAY, DIRECTIONS } from "./settings.js";
+import { settings, KINDS_OF_DAY, DIRECTIONS, TICKET_MODES } from "./settings.js";
 import { loadManifest, removeOutdatedDataFiles } from "./data.js";
 import { loadTiles, tileAt, hexagonAt, outlineOf, cornersOf, hexagonsInBox, tileIdentifierText, tileOfIdentifierText } from "./tiles.js";
-import { hourShares, minutesOfTile, combineTiles, summariseLevel, describeValues, fitScaleTo, rankOf, colourOf, scaleValue, sequentialColour, divergingColour, minutesText, NO_CONNECTION_COLOUR } from "./combine.js";
+import { hourShares, minutesOfTile, combineTiles, summariseLevel, colourOf, COLOUR_RANGES, minutesText, NO_CONNECTION_COLOUR } from "./combine.js";
 import { createCalculations } from "./calculations.js";
 import { createMapView, CREDITS } from "./mapview.js";
 import { search, loadStations } from "./search.js";
@@ -12,9 +12,9 @@ const DEFAULT_DAYPARTS = [
   { name: "Morning", hours: [6, 7, 8, 9], weight: 2 }, { name: "Day", hours: [10, 11, 12, 13, 14, 15], weight: 1 },
   { name: "Evening", hours: [16, 17, 18, 19], weight: 2 }, { name: "Night", hours: [20, 21, 22, 23, 0, 1, 2, 3, 4, 5], weight: 1 },
 ];
-const state = { places: [], direction: "to", kindOfDay: "weekday", dayparts: structuredClone(DEFAULT_DAYPARTS), activeDaypart: -1, colourMode: "minutes", selection: null };
+const state = { places: [], direction: "to", kindOfDay: "weekday", ticketMode: "all", dayparts: structuredClone(DEFAULT_DAYPARTS), activeDaypart: -1, selection: null };
 let manifest = null, tiles = null, stations = null, calculations = null, mapView = null;
-let tileValues = null, valueDescription = null, levelValues = new Map(), countedJobs = [], shares = null, drawn = null;
+let tileValues = null, tilesWithoutConnection = 0, levelValues = new Map(), countedJobs = [], shares = null, drawn = null;
 let loadingText = "Loading…", backgroundAvailable = true, finderNoteTimer = null;
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -23,7 +23,7 @@ let loadingText = "Loading…", backgroundAvailable = true, finderNoteTimer = nu
 function persist() {
   try {
     localStorage.setItem(settings.storageKey, JSON.stringify({ places: state.places.map(({ identifierText, name, weight }) => ({ identifierText, name, weight })),
-      direction: state.direction, kindOfDay: state.kindOfDay, dayparts: state.dayparts, activeDaypart: state.activeDaypart, colourMode: state.colourMode }));
+      direction: state.direction, kindOfDay: state.kindOfDay, ticketMode: state.ticketMode, dayparts: state.dayparts, activeDaypart: state.activeDaypart }));
   } catch (error) { /* storage is switched off: the page works, it only forgets */ }
 }
 function restore() {
@@ -36,7 +36,7 @@ function restore() {
   }
   if (DIRECTIONS.some((direction) => direction.key === kept.direction)) state.direction = kept.direction;
   if (KINDS_OF_DAY.some((kind) => kind.key === kept.kindOfDay)) state.kindOfDay = kept.kindOfDay;
-  if (kept.colourMode === "rank") state.colourMode = "rank";
+  if (TICKET_MODES.some((mode) => mode.key === kept.ticketMode)) state.ticketMode = kept.ticketMode;
   if (Array.isArray(kept.dayparts) && kept.dayparts.length) {
     const dayparts = kept.dayparts.map((daypart) => ({ name: String(daypart.name || "?").slice(0, 40), weight: Number(daypart.weight) >= 0 ? Number(daypart.weight) : 0,
       hours: [...new Set((Array.isArray(daypart.hours) ? daypart.hours : []).filter((hour) => Number.isInteger(hour) && hour >= 0 && hour < 24))] }));
@@ -50,7 +50,8 @@ function restore() {
 
 const kindLabel = (key) => KINDS_OF_DAY.find((kind) => kind.key === key).label;
 const arrow = (direction) => (direction === "to" ? "→" : "←");
-const jobOfPlace = (place) => ({ identifierText: place.identifierText, tile: place.tile, name: place.name, weight: place.weight, direction: state.direction, kindOfDay: state.kindOfDay });
+const ticketText = (ticketMode) => (ticketMode === "deutschlandticket" ? " · D\u2011Ticket only" : "")   // the hyphen that does not break the line;
+const jobOfPlace = (place) => ({ identifierText: place.identifierText, tile: place.tile, name: place.name, weight: place.weight, direction: state.direction, kindOfDay: state.kindOfDay, ticketMode: state.ticketMode });
 const wantedJobs = () => state.places.filter((place) => place.weight > 0).map(jobOfPlace);
 
 function askForCalculations() { if (calculations) calculations.want(wantedJobs()); }
@@ -60,8 +61,8 @@ function refreshValues() {
   shares = hourShares(state.dayparts, state.activeDaypart);
   countedJobs = [];
   if (calculations) for (const job of wantedJobs()) { const minutes = calculations.resultOf(job); if (minutes) countedJobs.push(Object.assign(job, { minutes })); }
-  if (shares && countedJobs.length) { tileValues = combineTiles(countedJobs, shares, tiles.count); valueDescription = describeValues(tileValues); }
-  else { tileValues = null; valueDescription = null; }
+  if (shares && countedJobs.length) { tileValues = combineTiles(countedJobs, shares, tiles.count); tilesWithoutConnection = 0; for (const value of tileValues) if (value !== value) tilesWithoutConnection++; }
+  else tileValues = null;
   levelValues = new Map();
   drawHexagons(true); renderSelection();
 }
@@ -80,9 +81,8 @@ function drawHexagons(evenIfUnmoved) {
   const box = mapView.box(0.2);
   if (!tileValues) { drawn = null; mapView.paintHexagons(box, new Map(), false); renderLegend(); return; }
   const chosen = hexagonsInBox(tiles, box.west, box.south, box.east, box.north), values = valuesOfLevel(chosen.levelNumber), groups = new Map();
-  fitScaleTo(valueDescription, chosen.indices.map((index) => values[index]));
   for (const index of chosen.indices) {
-    const colour = colourOf(valueDescription, values[index], state.colourMode);
+    const colour = colourOf(values[index]);
     let list = groups.get(colour);
     if (!list) groups.set(colour, (list = []));
     list.push(cornersOf(chosen.level, index));
@@ -95,28 +95,31 @@ function drawHexagons(evenIfUnmoved) {
 // ---------------------------------------------------------------------------------------------------------------------
 // Legend, status, calculation list
 
+const legendEnd = (minutes) => (minutes < 60 ? String(minutes) : minutes / 60 + " h");
 function renderLegend() {
-  const title = element("legendTitle"), scale = element("legendScale"), labels = element("legendLabels"), note = element("legendNote");
+  const title = element("legendTitle"), scale = element("legendScale"), note = element("legendNote");
   const daypartText = state.activeDaypart < 0 ? "Overall" : state.dayparts[state.activeDaypart].name;
-  title.textContent = (state.direction === "to" ? "To your places" : "From your places") + " · " + kindLabel(state.kindOfDay) + " · " + daypartText;
+  title.textContent = (state.direction === "to" ? "To your places" : "From your places") + " · " + kindLabel(state.kindOfDay) + " · " + daypartText + ticketText(state.ticketMode);
+  // The scale is fixed, so it is drawn once: one bar per range with its shades, the end values underneath.
+  if (!scale.childElementCount) {
+    for (const range of COLOUR_RANGES) {
+      const part = document.createElement("div"); part.className = "legendRange"; part.dataset.range = range.name;
+      const bar = document.createElement("div"); bar.className = "legendBar";
+      for (const colour of range.colours) { const field = document.createElement("span"); field.style.background = colour; bar.append(field); }
+      const ends = document.createElement("div"); ends.className = "legendEnds";
+      ends.innerHTML = "<span>" + legendEnd(range.from) + "</span><span>" + legendEnd(range.upTo) + "</span>";
+      const label = document.createElement("div"); label.className = "legendRangeLabel"; label.textContent = range.label;
+      part.append(label, bar, ends); scale.append(part);
+    }
+  }
   const wanted = wantedJobs().length;
   if (!tileValues) {
-    scale.style.background = "#e1e0d9"; labels.textContent = "";
     note.textContent = !state.places.length ? "Choose a place to colour the map." : !wanted ? "Every place has weight 0." : !shares ? "No hour counts: give a daypart hours and a weight." : "Calculating…";
     return;
   }
-  const stops = [];
-  if (state.colourMode === "rank") {
-    for (let step = 0; step <= 10; step++) stops.push(divergingColour(step * 10) + " " + step * 10 + "%");
-    labels.innerHTML = "<span>0% (worst)</span><span>better than this share of all tiles</span><span>100% (best)</span>";
-  } else {
-    for (let step = 0; step <= 12; step++) stops.push(sequentialColour(step / 12) + " " + (step / 12 * 100).toFixed(1) + "%");
-    labels.innerHTML = [0, 0.25, 0.5, 0.75, 1].map((position) => "<span>" + (position === 0 ? "≤ " : position === 1 ? "≥ " : "") + minutesText(scaleValue(valueDescription, position)) + "</span>").join("");
-  }
-  scale.style.background = "linear-gradient(90deg," + stops.join(",") + ")";
-  const parts = [state.colourMode === "rank" ? "How the weighted mean travel time compares with all tiles of Germany." : "Weighted mean travel time, door to door, waiting included. The colours fit the area shown."];
+  const parts = ["Weighted mean travel time, door to door, waiting included. A colour means the same minutes everywhere."];
   if (countedJobs.length < wanted) parts.push("So far " + countedJobs.length + " of " + wanted + " places are in.");
-  if (valueDescription.sorted.length < tiles.count) parts.push("<span class=\"swatch\" style=\"background:" + NO_CONNECTION_COLOUR + "\"></span> no connection within 24 hours.");
+  if (tilesWithoutConnection) parts.push("<span class=\"swatch\" style=\"background:" + NO_CONNECTION_COLOUR + "\"></span> no connection within 24 hours.");
   if (drawn && drawn.levelNumber > 0) parts.push("Zoomed out: each hexagon is the average of the tiles inside it, weighted by residents; a tile without a connection counts as 24 hours.");
   note.innerHTML = parts.join(" ");
 }
@@ -132,9 +135,9 @@ function renderStatus() {
       const number = wanted - calculationState.waiting;
       text = "Calculating " + number + " of " + wanted + ": " + arrow(running.direction) + " " + running.name + (running.step === "tiles" ? " · tiles " + Math.round(running.fraction * 100) + "%" : " · searching the timetable");
       fraction = (number - 1 + (running.step === "tiles" ? 0.7 + 0.3 * running.fraction : 0.35)) / wanted; busy = true;
-    } else if (calculationState.loadingText) { text = calculationState.loadingText + " (" + kindLabel(state.kindOfDay) + ")…"; busy = true; }
+    } else if (calculationState.loadingText) { text = calculationState.loadingText + " (" + kindLabel(state.kindOfDay) + ticketText(state.ticketMode) + ")…"; busy = true; }
     else if (!state.places.length) text = "Search or tap the map to choose a place";
-    else text = (wanted < state.places.length ? wanted + " of " + state.places.length + " places count (the others have weight 0) · " : state.places.length + (state.places.length === 1 ? " place · " : " places · ")) + (state.direction === "to" ? "to" : "from") + " · " + kindLabel(state.kindOfDay);
+    else text = (wanted < state.places.length ? wanted + " of " + state.places.length + " places count (the others have weight 0) · " : state.places.length + (state.places.length === 1 ? " place · " : " places · ")) + (state.direction === "to" ? "to" : "from") + " · " + kindLabel(state.kindOfDay) + ticketText(state.ticketMode);
   }
   line.textContent = text;
   bar.classList.toggle("busy", busy); bar.classList.toggle("unknown", busy && fraction === null);
@@ -146,12 +149,12 @@ function renderCalculations() {
   const calculationState = calculations.state, now = element("calculationNow"), list = element("calculationList"), failure = element("failureNote");
   failure.hidden = !calculationState.failure; failure.textContent = calculationState.failure ? calculationState.failure + " Changing a place or a switch tries again." : "";
   const running = calculationState.running;
-  now.textContent = running ? "Running: " + arrow(running.direction) + " " + running.name + ", " + kindLabel(running.kindOfDay) + " · " + calculationState.waiting + " waiting"
-    : calculationState.loadingText ? calculationState.loadingText + "…" : calculationState.finished.length ? "" : "Nothing calculated yet. One calculation covers one place, one direction and one kind of day.";
+  now.textContent = running ? "Running: " + arrow(running.direction) + " " + running.name + ", " + kindLabel(running.kindOfDay) + ticketText(running.ticketMode) + " · " + calculationState.waiting + " waiting"
+    : calculationState.loadingText ? calculationState.loadingText + "…" : calculationState.finished.length ? "" : "Nothing calculated yet. One calculation covers one place, one direction, one kind of day and one of \"all connections\" or \"D-Ticket only\".";
   list.textContent = "";
   for (const done of calculationState.finished) {
     const row = document.createElement("div"); row.className = "calculationRow";
-    const name = document.createElement("span"); name.textContent = arrow(done.direction) + " " + done.name + " · " + kindLabel(done.kindOfDay);
+    const name = document.createElement("span"); name.textContent = arrow(done.direction) + " " + done.name + " · " + kindLabel(done.kindOfDay) + ticketText(done.ticketMode);
     const time = document.createElement("span"); time.className = "seconds";
     time.textContent = done.seconds.toFixed(1) + " s";
     time.title = "search " + done.searchSeconds.toFixed(1) + " s, tiles " + done.tilesSeconds.toFixed(1) + " s" + (done.loadSeconds ? ", loading the timetable before it " + done.loadSeconds.toFixed(1) + " s" : "") + ", engine memory " + done.memoryMegabytes + " MB";
@@ -159,7 +162,7 @@ function renderCalculations() {
     detail.textContent = "search " + done.searchSeconds.toFixed(1) + " s + tiles " + done.tilesSeconds.toFixed(1) + " s" + (done.loadSeconds ? " · loading before it " + done.loadSeconds.toFixed(1) + " s" : "") + " · " + done.memoryMegabytes + " MB";
     row.append(name, time, detail); list.append(row);
   }
-  element("engineNote").textContent = calculationState.engine ? "Timetable in memory: " + kindLabel(calculationState.engine.kindOfDay) + ", " + calculationState.engine.memoryMegabytes + " MB. It is released when another kind of day is needed or after a pause."
+  element("engineNote").textContent = calculationState.engine ? "Timetable in memory: " + kindLabel(calculationState.engine.kindOfDay) + ticketText(calculationState.engine.ticketMode) + ", " + calculationState.engine.memoryMegabytes + " MB. It is released when another kind of day or the other ticket setting is needed, or after a pause."
     : calculationState.finished.length ? "The timetable has been released from memory; the results stay." : "";
 }
 
@@ -206,12 +209,11 @@ function selectPoint(latitude, longitude, name, moveMap) {
   renderSelection();
   return true;
 }
-const betterThanText = (value) => " · better than " + Math.round(rankOf(valueDescription, value)) + "% of tiles";
 function valueLines(tile) {
   const lines = [];
   if (tileValues) {
     const value = tileValues[tile];
-    lines.push("<b>" + minutesText(value) + "</b>" + (value === value ? betterThanText(value) : " within 24 hours"));
+    lines.push("<b>" + minutesText(value) + "</b>" + (value === value ? "" : " within 24 hours"));
     for (const job of countedJobs) lines.push(arrow(job.direction) + " " + escapeText(job.name) + ": " + minutesText(minutesOfTile(job.minutes, tile, shares)) + (countedJobs.length > 1 ? " · weight " + job.weight : ""));
   }
   return lines;
@@ -318,7 +320,7 @@ function renderSwitch(container, options, current, choose) {
 function renderSwitches() {
   renderSwitch(element("directionSwitch"), DIRECTIONS, state.direction, (key) => { state.direction = key; switchesChanged(); });
   renderSwitch(element("kindOfDaySwitch"), KINDS_OF_DAY, state.kindOfDay, (key) => { state.kindOfDay = key; switchesChanged(); });
-  renderSwitch(element("colourSwitch"), [{ key: "minutes", label: "minutes" }, { key: "rank", label: "percentile" }], state.colourMode, (key) => { state.colourMode = key; persist(); renderSwitches(); drawHexagons(true); });
+  renderSwitch(element("ticketSwitch"), TICKET_MODES, state.ticketMode, (key) => { state.ticketMode = key; switchesChanged(); });
 }
 function switchesChanged() { persist(); renderSwitches(); askForCalculations(); refreshValues(); }
 
@@ -368,6 +370,9 @@ function renderAbout() {
   element("aboutText").innerHTML = "Travel times by public transport and on foot, door to door, between your places and every tile of Germany (" + manifest.tiles.count.toLocaleString("en") + " hexagons of about 0.7 km²). " +
     "Each value is the average over the departures within an hour, waiting included; walking is at " + manifest.walking.kilometres_per_hour + " km/h on real paths.<br><br>" +
     "<b>Timetable days used</b> (feed " + escapeText(manifest.feed.version) + "):<br>" + days.join("<br>") + "<br><b>School holidays are not covered</b> by any kind of day. Delays, disruptions and on-demand booking rules are not either.<br><br>" +
+    "<b>D-Ticket only</b> leaves out every trip the Deutschlandticket does not cover: long-distance trains (such as ICE, IC, EC, RJ, night trains, TGV, FlixTrain) and long-distance coaches (" +
+    manifest.days.weekday.trips_not_covered_by_deutschlandticket.toLocaleString("en") + " of " + manifest.days.weekday.trips.toLocaleString("en") + " trips on Mon–Thu). The feed has no fares, so trips are sorted by operator and train category; single exceptions are possible, " +
+    "for example a tourist railway, a ferry or a stretch abroad that the ticket does not cover.<br><br>" +
     "Everything is calculated on this device. Your places are kept in this browser only and are never sent anywhere. The address search sends what you type to the search service; the background map is loaded from the map service.";
   element("creditsText").innerHTML = "<b>Credits.</b> " + CREDITS + " · Background map: OpenFreeMap © OpenMapTiles, data from OpenStreetMap · Libraries: MapLibre GL JS (BSD 3-Clause), h3-js (Apache 2.0).";
 }
@@ -407,7 +412,7 @@ async function start() {
   setUpSearch(); renderSwitches(); renderDayparts(); renderPlaces(); renderMarkers(); renderCalculations(); renderStatus();
   askForCalculations(); refreshValues();
   if (state.places.length) mapView.map.fitBounds(placesBounds(), { padding: 80, maxZoom: 9, duration: 0 });
-  globalThis.germanyTravelTimes = { state, tiles, manifest, calculations, tileAt: (latitude, longitude) => tileAt(tiles, latitude, longitude),
+  globalThis.germanyTravelTimes = { state, tiles, manifest, calculations, colourOf, tileAt: (latitude, longitude) => tileAt(tiles, latitude, longitude),
     valueOfTile: (tile) => (tileValues ? tileValues[tile] : null), hourlyMinutes: (placeNumber, tile) => { const job = countedJobs[placeNumber]; return job ? Array.from(job.minutes.subarray(tile * 24, tile * 24 + 24)) : null; },
     drawn: () => drawn, map: mapView.map,
     // share of the hexagon picture that is painted (for the checks)

@@ -1,5 +1,5 @@
 {
- "date": "2026-12-20T15:38:19.882Z",
+ "date": "2026-12-20T17:14:51.608Z",
  "sizes": {
   "laptop": {
    "calculations": [
@@ -7,19 +7,21 @@
      "name": "Oberursel Bahnhof",
      "direction": "to",
      "kindOfDay": "weekday",
-     "searchSeconds": 3.4680999999996276,
-     "tilesSeconds": 1.527199999999255,
-     "seconds": 5.060400000000373,
-     "loadSeconds": 0.6321999999992549,
+     "ticketMode": "all",
+     "searchSeconds": 4.381800000000046,
+     "tilesSeconds": 1.5411999999999535,
+     "seconds": 5.924199999999954,
+     "loadSeconds": 0.7463000000000466,
      "memoryMegabytes": 366
     },
     {
      "name": "Frankfurt (Main) Hauptbahnhof",
      "direction": "to",
      "kindOfDay": "weekday",
-     "searchSeconds": 2.7929000000003725,
-     "tilesSeconds": 1.4482999999988824,
-     "seconds": 4.329199999999255,
+     "ticketMode": "all",
+     "searchSeconds": 2.7688999999999067,
+     "tilesSeconds": 1.487,
+     "seconds": 4.498100000000093,
      "loadSeconds": 0,
      "memoryMegabytes": 366
     },
@@ -27,9 +29,10 @@
      "name": "Frankfurt (Main) Freßgass/Hauptwache",
      "direction": "to",
      "kindOfDay": "weekday",
-     "searchSeconds": 4.081599999999628,
-     "tilesSeconds": 1.5388000000007451,
-     "seconds": 5.620799999998883,
+     "ticketMode": "all",
+     "searchSeconds": 2.763,
+     "tilesSeconds": 1.4841000000000932,
+     "seconds": 4.2475,
      "loadSeconds": 0,
      "memoryMegabytes": 366
     },
@@ -37,9 +40,10 @@
      "name": "Oberursel Bahnhof",
      "direction": "from",
      "kindOfDay": "weekday",
-     "searchSeconds": 3.3362000000011176,
-     "tilesSeconds": 1.7162999999988824,
-     "seconds": 5.053700000001117,
+     "ticketMode": "all",
+     "searchSeconds": 3.6154000000001396,
+     "tilesSeconds": 1.7451999999999535,
+     "seconds": 5.362399999999907,
      "loadSeconds": 0,
      "memoryMegabytes": 366
     },
@@ -47,9 +51,10 @@
      "name": "Frankfurt (Main) Hauptbahnhof",
      "direction": "from",
      "kindOfDay": "weekday",
-     "searchSeconds": 3.3745999999996275,
-     "tilesSeconds": 1.7042000000011175,
-     "seconds": 5.0835999999996275,
+     "ticketMode": "all",
+     "searchSeconds": 4.022299999999814,
+     "tilesSeconds": 1.7595,
+     "seconds": 5.7835,
      "loadSeconds": 0,
      "memoryMegabytes": 366
     },
@@ -57,9 +62,10 @@
      "name": "Frankfurt (Main) Freßgass/Hauptwache",
      "direction": "from",
      "kindOfDay": "weekday",
-     "searchSeconds": 3.2434000000003724,
-     "tilesSeconds": 1.6904000000003725,
-     "seconds": 4.938700000001117,
+     "ticketMode": "all",
+     "searchSeconds": 4.151699999999954,
+     "tilesSeconds": 1.7751000000000932,
+     "seconds": 5.928600000000094,
      "loadSeconds": 0,
      "memoryMegabytes": 366
     },
@@ -67,24 +73,37 @@
      "name": "Oberursel Bahnhof",
      "direction": "from",
      "kindOfDay": "friday",
-     "searchSeconds": 2.9773000000007452,
-     "tilesSeconds": 1.5670999999996276,
-     "seconds": 4.545200000001118,
-     "loadSeconds": 1.3849000000003726,
+     "ticketMode": "all",
+     "searchSeconds": 4.057099999999861,
+     "tilesSeconds": 1.6343000000000465,
+     "seconds": 5.692600000000093,
+     "loadSeconds": 1.292,
      "memoryMegabytes": 446
     },
     {
      "name": "Oberursel Bahnhof",
      "direction": "from",
      "kindOfDay": "sunday",
-     "searchSeconds": 2.659199999999255,
-     "tilesSeconds": 1.6169000000003726,
-     "seconds": 4.2815,
-     "loadSeconds": 0.9797999999988825,
+     "ticketMode": "all",
+     "searchSeconds": 2.8721999999999532,
+     "tilesSeconds": 1.6348000000000467,
+     "seconds": 4.508600000000093,
+     "loadSeconds": 1.0463000000000466,
+     "memoryMegabytes": 454
+    },
+    {
+     "name": "Oberursel Bahnhof",
+     "direction": "from",
+     "kindOfDay": "sunday",
+     "ticketMode": "deutschlandticket",
+     "searchSeconds": 3.0009000000001396,
+     "tilesSeconds": 1.6955,
+     "seconds": 4.697199999999953,
+     "loadSeconds": 1.0630999999998603,
      "memoryMegabytes": 454
     }
    ],
-   "firstLoadSeconds": 3.479,
+   "firstLoadSeconds": 3.971,
    "firstLoadDataFiles": 4,
    "backgroundMapAvailable": true,
    "oberurselToFrankfurtHauptbahnhofAt8": 31,
@@ -114,21 +133,31 @@
    ],
    "weekday": {
     "engineMemoryMegabytes": 366,
-    "largestPageProcessMegabytes": 1448,
-    "allBrowserProcessesMegabytes": 2045
+    "largestPageProcessMegabytes": 1583,
+    "allBrowserProcessesMegabytes": 2204
    },
    "frankfurtHauptbahnhofToOberurselAt17": 33,
    "friday": {
     "engineMemoryMegabytes": 446,
-    "largestPageProcessMegabytes": 1167,
-    "allBrowserProcessesMegabytes": 1808
+    "largestPageProcessMegabytes": 1181,
+    "allBrowserProcessesMegabytes": 1821
    },
    "sunday": {
     "engineMemoryMegabytes": 454,
-    "largestPageProcessMegabytes": 1294,
-    "allBrowserProcessesMegabytes": 1937
+    "largestPageProcessMegabytes": 1289,
+    "allBrowserProcessesMegabytes": 1935
    },
    "sundayTilesWithoutConnection": 126,
+   "deutschlandticket": {
+    "seconds": 4.697199999999953,
+    "loadSeconds": 1.0630999999998603,
+    "engineMemoryMegabytes": 454,
+    "largestPageProcessMegabytes": 1156,
+    "berlinTileMinutesAll": 333,
+    "berlinTileMinutesTicket": 699,
+    "tilesLarger": 519014,
+    "tilesSmaller": 0
+   },
    "secondVisitDataFilesDownloaded": 0,
    "secondVisitMegabytesTransferred": 4.5
   },
@@ -138,19 +167,21 @@
      "name": "Oberursel Bahnhof",
      "direction": "to",
      "kindOfDay": "weekday",
-     "searchSeconds": 3.988,
-     "tilesSeconds": 1.574300000000745,
-     "seconds": 5.562900000000372,
-     "loadSeconds": 0.6727000000011176,
+     "ticketMode": "all",
+     "searchSeconds": 3.37390000000014,
+     "tilesSeconds": 1.5393000000000465,
+     "seconds": 4.969600000000093,
+     "loadSeconds": 0.6407999999998137,
      "memoryMegabytes": 366
     },
     {
      "name": "Frankfurt (Main) Hauptbahnhof",
      "direction": "to",
      "kindOfDay": "weekday",
-     "searchSeconds": 4.056,
-     "tilesSeconds": 1.5225,
-     "seconds": 5.5795,
+     "ticketMode": "all",
+     "searchSeconds": 2.711,
+     "tilesSeconds": 1.5035,
+     "seconds": 4.214899999999907,
      "loadSeconds": 0,
      "memoryMegabytes": 366
     },
@@ -158,9 +189,10 @@
      "name": "Frankfurt (Main) Freßgass/Hauptwache",
      "direction": "to",
      "kindOfDay": "weekday",
-     "searchSeconds": 4.014800000000745,
-     "tilesSeconds": 1.51289999999851,
-     "seconds": 5.528299999998882,
+     "ticketMode": "all",
+     "searchSeconds": 2.6658000000000466,
+     "tilesSeconds": 1.5021999999999534,
+     "seconds": 4.168399999999907,
      "loadSeconds": 0,
      "memoryMegabytes": 366
     },
@@ -168,9 +200,10 @@
      "name": "Oberursel Bahnhof",
      "direction": "from",
      "kindOfDay": "weekday",
-     "searchSeconds": 3.7520999999996274,
-     "tilesSeconds": 1.7543000000007452,
-     "seconds": 5.5068999999985095,
+     "ticketMode": "all",
+     "searchSeconds": 3.4876000000000933,
+     "tilesSeconds": 1.7238000000000466,
+     "seconds": 5.2125,
      "loadSeconds": 0,
      "memoryMegabytes": 366
     },
@@ -178,9 +211,10 @@
      "name": "Frankfurt (Main) Hauptbahnhof",
      "direction": "from",
      "kindOfDay": "weekday",
-     "searchSeconds": 3.8529000000003726,
-     "tilesSeconds": 1.7384000000003725,
-     "seconds": 5.5922999999988825,
+     "ticketMode": "all",
+     "searchSeconds": 3.2046999999999533,
+     "tilesSeconds": 1.6876999999999533,
+     "seconds": 4.8955,
      "loadSeconds": 0,
      "memoryMegabytes": 366
     },
@@ -188,9 +222,10 @@
      "name": "Frankfurt (Main) Freßgass/Hauptwache",
      "direction": "from",
      "kindOfDay": "weekday",
-     "searchSeconds": 3.76960000000149,
-     "tilesSeconds": 1.730699999999255,
-     "seconds": 5.502800000000745,
+     "ticketMode": "all",
+     "searchSeconds": 3.3457999999998136,
+     "tilesSeconds": 1.725600000000093,
+     "seconds": 5.0750999999998605,
      "loadSeconds": 0,
      "memoryMegabytes": 366
     },
@@ -198,24 +233,37 @@
      "name": "Oberursel Bahnhof",
      "direction": "from",
      "kindOfDay": "friday",
-     "searchSeconds": 3.9270999999996277,
-     "tilesSeconds": 1.6299000000003725,
-     "seconds": 5.5578000000007455,
-     "loadSeconds": 1.199300000000745,
+     "ticketMode": "all",
+     "searchSeconds": 2.7636999999999534,
+     "tilesSeconds": 1.5941999999999534,
+     "seconds": 4.358700000000186,
+     "loadSeconds": 1.1429000000001397,
      "memoryMegabytes": 446
     },
     {
      "name": "Oberursel Bahnhof",
      "direction": "from",
      "kindOfDay": "sunday",
-     "searchSeconds": 2.6235,
-     "tilesSeconds": 1.607,
-     "seconds": 4.2315,
-     "loadSeconds": 0.997,
+     "ticketMode": "all",
+     "searchSeconds": 2.6436999999999533,
+     "tilesSeconds": 1.6387000000001863,
+     "seconds": 4.2854000000001395,
+     "loadSeconds": 0.9613000000000466,
+     "memoryMegabytes": 454
+    },
+    {
+     "name": "Oberursel Bahnhof",
+     "direction": "from",
+     "kindOfDay": "sunday",
+     "ticketMode": "deutschlandticket",
+     "searchSeconds": 3.1816999999999536,
+     "tilesSeconds": 1.6562000000001862,
+     "seconds": 4.848,
+     "loadSeconds": 1.0074000000001397,
      "memoryMegabytes": 454
     }
    ],
-   "firstLoadSeconds": 2.08,
+   "firstLoadSeconds": 2.054,
    "firstLoadDataFiles": 4,
    "backgroundMapAvailable": true,
    "oberurselToFrankfurtHauptbahnhofAt8": 31,
@@ -245,21 +293,31 @@
    ],
    "weekday": {
     "engineMemoryMegabytes": 366,
-    "largestPageProcessMegabytes": 1418,
-    "allBrowserProcessesMegabytes": 1950
+    "largestPageProcessMegabytes": 1395,
+    "allBrowserProcessesMegabytes": 1949
    },
    "frankfurtHauptbahnhofToOberurselAt17": 33,
    "friday": {
     "engineMemoryMegabytes": 446,
-    "largestPageProcessMegabytes": 1219,
-    "allBrowserProcessesMegabytes": 1794
+    "largestPageProcessMegabytes": 1110,
+    "allBrowserProcessesMegabytes": 1683
    },
    "sunday": {
     "engineMemoryMegabytes": 454,
-    "largestPageProcessMegabytes": 1138,
-    "allBrowserProcessesMegabytes": 1716
+    "largestPageProcessMegabytes": 1166,
+    "allBrowserProcessesMegabytes": 1764
    },
    "sundayTilesWithoutConnection": 126,
+   "deutschlandticket": {
+    "seconds": 4.848,
+    "loadSeconds": 1.0074000000001397,
+    "engineMemoryMegabytes": 454,
+    "largestPageProcessMegabytes": 1081,
+    "berlinTileMinutesAll": 333,
+    "berlinTileMinutesTicket": 699,
+    "tilesLarger": 519014,
+    "tilesSmaller": 0
+   },
    "secondVisitDataFilesDownloaded": 0,
    "secondVisitMegabytesTransferred": 3.81
   }
@@ -267,7 +325,7 @@
  "files": {
   "count": 33,
   "totalMegabytes": 38.2,
-  "largestFile": "data/service-day-friday.837cac087a.bin",
+  "largestFile": "data/service-day-friday.fa433a0b46.bin",
   "largestFileMegabytes": 5.9
  },
  "population": {
@@ -290,7 +348,7 @@
   {
    "name": "no file above 25 MB",
    "passed": true,
-   "detail": "data/service-day-friday.837cac087a.bin 5.9 MB; site 38.2 MB in 33 files"
+   "detail": "data/service-day-friday.fa433a0b46.bin 5.9 MB; site 38.2 MB in 33 files"
   },
   {
    "name": "manifest.json names feed version, dates with fill dates, and data files that exist under names with a content hash",
@@ -320,7 +378,7 @@
   {
    "name": "page starts and loads the tiles",
    "passed": true,
-   "detail": "3.5 s, 4 data files downloaded"
+   "detail": "4.0 s, 4 data files downloaded"
   },
   {
    "name": "background map (OpenFreeMap) answered",
@@ -385,7 +443,17 @@
   {
    "name": "hovering a tile shows its value",
    "passed": true,
-   "detail": "Near Frankfurt (Main) Hynspergstraße26 min · better than 100% of tiles→ Oberursel Bahnhof:"
+   "detail": "Near Frankfurt (Main) Hynspergstraße26 min→ Oberursel Bahnhof: 42 min · weight 1→ Frankfur"
+  },
+  {
+   "name": "colours: up to 30 min blue, 30 min to 2 h amber, 2 to 6 h red, 6 to 24 h purple; inside each range strong to pale without a flat part",
+   "passed": true,
+   "detail": "0: rgb(8,48,107) | 15: rgb(59,113,172) | 29.9: rgb(107,174,232) | 30: rgb(224,138,0) | 60: rgb(240,191,95) | 119.9: rgb(255,241,184) | 120: rgb(92,0,17) | 200: rgb(148,38,45) | 359.9: rgb(217,84,79) | 360: rgb(59,15,107) | 700: rgb(128,89,168) | 1439: rgb(201,168,234)"
+  },
+  {
+   "name": "legend: four labelled bars with their end values; no switch for a percentile view",
+   "passed": true,
+   "detail": "≤ 30 min: 0 to 30 | 30 min–2 h: 30 to 2 h | 2–6 h: 2 h to 6 h | 6–24 h: 6 h to 24 h"
   },
   {
    "name": "zoom levels: at most 20,000 hexagons at once, coarser when zoomed out",
@@ -410,7 +478,7 @@
   {
    "name": "one Friday calculation runs with the Friday tables",
    "passed": true,
-   "detail": "4.5 s, engine memory 446 MB, largest page process 1167 MB"
+   "detail": "5.7 s, engine memory 446 MB, largest page process 1181 MB"
   },
   {
    "name": "the status line says how many places count when some have weight 0",
@@ -420,12 +488,52 @@
   {
    "name": "one Sunday calculation runs with the Sunday tables (the most engine memory of the four kinds of day)",
    "passed": true,
-   "detail": "4.3 s, engine memory 454 MB, largest page process 1294 MB"
+   "detail": "4.5 s, engine memory 454 MB, largest page process 1289 MB"
   },
   {
    "name": "Sunday: fewer than 1,000 tiles have no connection from the Oberursel place",
    "passed": true,
    "detail": "126 tiles"
+  },
+  {
+   "name": "the switch starts at \"All connections\"",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "name": "D-Ticket only: one new calculation with the timetable loaded again",
+   "passed": true,
+   "detail": "4.7 s from the switch to the result, of which loading the timetable 1.1 s; engine memory 454 MB (all connections: 454 MB)"
+  },
+  {
+   "name": "D-Ticket only: no tile is faster than with all connections",
+   "passed": true,
+   "detail": "519014 of 537215 tiles slower, 0 faster"
+  },
+  {
+   "name": "D-Ticket only: the Berlin Hbf tile is at least an hour further from the Oberursel place and still connected",
+   "passed": true,
+   "detail": "333 min with all connections, 699 min with D-Ticket only"
+  },
+  {
+   "name": "legend and status line say \"D-Ticket only\"",
+   "passed": true,
+   "detail": "From your places · Sunday · Overall · D‑Ticket only | 1 of 3 places count (the others have weight 0) · from · Sunday · D‑Ticket only"
+  },
+  {
+   "name": "the About text explains the switch and that single exceptions are possible",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "name": "the switch is kept in the browser's own storage",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "name": "back to \"All connections\": the earlier result is shown again without a new calculation",
+   "passed": true,
+   "detail": ""
   },
   {
    "name": "credits are on the map (timetable, OpenStreetMap, census, search, background map)",
@@ -533,6 +641,16 @@
    "detail": "{\"drawn\":{\"box\":{\"west\":8.643274461826058,\"east\":8.709549538173002,\"south\":50.0707727049894,\"north\":50.157733150776515},\"zoom\":12.5,\"levelNumber\":0,\"count\":67},\"painted\":0.9347054648687012,\"layer\":true,\"value\":24.538888931274414}"
   },
   {
+   "name": "colours: up to 30 min blue, 30 min to 2 h amber, 2 to 6 h red, 6 to 24 h purple; inside each range strong to pale without a flat part",
+   "passed": true,
+   "detail": "0: rgb(8,48,107) | 15: rgb(59,113,172) | 29.9: rgb(107,174,232) | 30: rgb(224,138,0) | 60: rgb(240,191,95) | 119.9: rgb(255,241,184) | 120: rgb(92,0,17) | 200: rgb(148,38,45) | 359.9: rgb(217,84,79) | 360: rgb(59,15,107) | 700: rgb(128,89,168) | 1439: rgb(201,168,234)"
+  },
+  {
+   "name": "legend: four labelled bars with their end values; no switch for a percentile view",
+   "passed": true,
+   "detail": "≤ 30 min: 0 to 30 | 30 min–2 h: 30 to 2 h | 2–6 h: 2 h to 6 h | 6–24 h: 6 h to 24 h"
+  },
+  {
    "name": "zoom levels: at most 20,000 hexagons at once, coarser when zoomed out",
    "passed": true,
    "detail": "[{\"zoom\":5.2,\"resolution\":6,\"hexagons\":11434},{\"zoom\":7,\"resolution\":7,\"hexagons\":19596},{\"zoom\":8.5,\"resolution\":8,\"hexagons\":17150},{\"zoom\":10,\"resolution\":8,\"hexagons\":2144}]"
@@ -555,7 +673,7 @@
   {
    "name": "one Friday calculation runs with the Friday tables",
    "passed": true,
-   "detail": "5.6 s, engine memory 446 MB, largest page process 1219 MB"
+   "detail": "4.4 s, engine memory 446 MB, largest page process 1110 MB"
   },
   {
    "name": "the status line says how many places count when some have weight 0",
@@ -565,12 +683,52 @@
   {
    "name": "one Sunday calculation runs with the Sunday tables (the most engine memory of the four kinds of day)",
    "passed": true,
-   "detail": "4.2 s, engine memory 454 MB, largest page process 1138 MB"
+   "detail": "4.3 s, engine memory 454 MB, largest page process 1166 MB"
   },
   {
    "name": "Sunday: fewer than 1,000 tiles have no connection from the Oberursel place",
    "passed": true,
    "detail": "126 tiles"
+  },
+  {
+   "name": "the switch starts at \"All connections\"",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "name": "D-Ticket only: one new calculation with the timetable loaded again",
+   "passed": true,
+   "detail": "4.8 s from the switch to the result, of which loading the timetable 1.0 s; engine memory 454 MB (all connections: 454 MB)"
+  },
+  {
+   "name": "D-Ticket only: no tile is faster than with all connections",
+   "passed": true,
+   "detail": "519014 of 537215 tiles slower, 0 faster"
+  },
+  {
+   "name": "D-Ticket only: the Berlin Hbf tile is at least an hour further from the Oberursel place and still connected",
+   "passed": true,
+   "detail": "333 min with all connections, 699 min with D-Ticket only"
+  },
+  {
+   "name": "legend and status line say \"D-Ticket only\"",
+   "passed": true,
+   "detail": "From your places · Sunday · Overall · D‑Ticket only | 1 of 3 places count (the others have weight 0) · from · Sunday · D‑Ticket only"
+  },
+  {
+   "name": "the About text explains the switch and that single exceptions are possible",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "name": "the switch is kept in the browser's own storage",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "name": "back to \"All connections\": the earlier result is shown again without a new calculation",
+   "passed": true,
+   "detail": ""
   },
   {
    "name": "credits are on the map (timetable, OpenStreetMap, census, search, background map)",

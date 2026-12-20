@@ -6,9 +6,7 @@
 import { settings } from "./settings.js";
 
 const HOURS = 24;
-export const SEQUENTIAL_COLOURS = ["#cde2fb", "#b7d3f6", "#9ec5f4", "#86b6ef", "#6da7ec", "#5598e7", "#3987e5", "#2a78d6", "#256abf", "#1c5cab", "#184f95", "#104281", "#0d366b"];
-export const DIVERGING_COLOURS = { worst: "#e34948", middle: "#f0efec", best: "#184f95" };
-export const NO_CONNECTION_COLOUR = "#8a8984";
+export const NO_CONNECTION_COLOUR = settings.noConnectionColour;
 
 // The share of each hour in the value: all dayparts by their weights (activeDaypart -1), or one daypart alone.
 // Returns null when no hour counts.
@@ -71,54 +69,28 @@ export function summariseLevel(level, tileValues, tilePopulation) {
   return values;
 }
 
-// What the colour scales need. tileValues: all tiles, for the rank. shownValues: the hexagons on the screen; the minutes
-// scale runs from their 2nd to their 98th percentile, so that it shows differences inside a town as well as across the country.
-export function describeValues(tileValues) {
-  return { sorted: tileValues.filter((value) => value === value).sort(), lowest: 1, highest: 2 };
-}
-export function fitScaleTo(description, shownValues) {
-  const sorted = Float32Array.from(shownValues).filter((value) => value === value).sort();
-  if (!sorted.length) return;
-  const quantile = (share) => sorted[Math.min(sorted.length - 1, Math.floor(share * sorted.length))];
-  // Never above 24 hours: no value is longer than that.
-  description.highest = Math.min(settings.noConnectionMinutes, Math.max(quantile(0.98), 1.25));
-  description.lowest = Math.max(1, Math.min(quantile(0.02), description.highest / 1.25));
-}
-// The share of all tiles, in percent, that have a longer travel time: 100 = the best tile, 0 = the worst.
-export function rankOf(description, value) {
-  const sorted = description.sorted;
-  if (sorted.length < 2) return 100;
-  let first = 0, last = sorted.length;
-  while (first < last) { const middle = (first + last) >> 1; if (sorted[middle] < value) first = middle + 1; else last = middle; }
-  return 100 * (1 - Math.min(first, sorted.length - 1) / (sorted.length - 1));
-}
-
+// Colours: the fixed ranges of settings.colourRanges. A value on a border belongs to the range above it (30 min is "medium").
 const parseColour = (text) => [parseInt(text.slice(1, 3), 16), parseInt(text.slice(3, 5), 16), parseInt(text.slice(5, 7), 16)];
-const SEQUENTIAL = SEQUENTIAL_COLOURS.map(parseColour);
-const DIVERGING = { worst: parseColour(DIVERGING_COLOURS.worst), middle: parseColour(DIVERGING_COLOURS.middle), best: parseColour(DIVERGING_COLOURS.best) };
 const blend = (from, to, share) => "rgb(" + from.map((part, index) => Math.round(part + (to[index] - part) * share)).join(",") + ")";
-
-// position 0 = shortest travel time (darkest), 1 = longest (lightest).
-export function sequentialColour(position) {
-  const reversed = 1 - Math.min(1, Math.max(0, position)), steps = SEQUENTIAL.length - 1, step = Math.min(steps - 1, Math.floor(reversed * steps));
-  return blend(SEQUENTIAL[step], SEQUENTIAL[step + 1], reversed * steps - step);
+// Per range: { name, label, from, upTo, spread, colours: the shades, the shortest times first }.
+export const COLOUR_RANGES = settings.colourRanges.map((range, index) => {
+  const from = index ? settings.colourRanges[index - 1].upTo : 0, shades = settings.shadesPerColourRange, colours = [];
+  for (let shade = 0; shade < shades; shade++) colours.push(blend(parseColour(range.strongest), parseColour(range.palest), shade / (shades - 1)));
+  return { name: range.name, label: range.label, from, upTo: range.upTo, spread: range.spread, colours };
+});
+export function rangeOf(value) {
+  for (const range of COLOUR_RANGES) if (value < range.upTo) return range;
+  return COLOUR_RANGES[COLOUR_RANGES.length - 1];
 }
-export function divergingColour(rank) {
-  const position = Math.min(1, Math.max(0, rank / 100));
-  return position < 0.5 ? blend(DIVERGING.worst, DIVERGING.middle, position * 2) : blend(DIVERGING.middle, DIVERGING.best, (position - 0.5) * 2);
+// Where a value lies inside its range: 0 = at the start (strongest), 1 = at the end (palest).
+export function positionInRange(range, value) {
+  const position = range.spread === "ratio" && range.from > 0 ? Math.log(value / range.from) / Math.log(range.upTo / range.from) : (value - range.from) / (range.upTo - range.from);
+  return Math.min(1, Math.max(0, position));
 }
-// Minutes are placed on the scale by their ratio: each doubling of the travel time takes the same share of the scale,
-// so that differences show next to the places and far away from them.
-export const scalePosition = (description, value) => Math.log(Math.max(value, description.lowest) / description.lowest) / Math.log(description.highest / description.lowest);
-export const scaleValue = (description, position) => description.lowest * Math.pow(description.highest / description.lowest, position);
-// Colours are drawn in 64 steps per scale, so that hexagons of the same step can be painted together.
-const COLOUR_STEPS = 64;
-const PALETTES = { minutes: [], rank: [] };
-for (let step = 0; step < COLOUR_STEPS; step++) { PALETTES.minutes.push(sequentialColour(step / (COLOUR_STEPS - 1))); PALETTES.rank.push(divergingColour(100 * step / (COLOUR_STEPS - 1))); }
-export function colourOf(description, value, colourMode) {
+export function colourOf(value) {
   if (value !== value) return NO_CONNECTION_COLOUR;
-  const position = colourMode === "rank" ? rankOf(description, value) / 100 : scalePosition(description, value);
-  return PALETTES[colourMode === "rank" ? "rank" : "minutes"][Math.round(Math.min(1, Math.max(0, position)) * (COLOUR_STEPS - 1))];
+  const range = rangeOf(value);
+  return range.colours[Math.min(range.colours.length - 1, Math.floor(positionInRange(range, value) * range.colours.length))];
 }
 export function minutesText(value) {
   if (value !== value) return "no connection";

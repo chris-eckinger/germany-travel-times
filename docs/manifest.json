@@ -17,14 +17,16 @@
    "trips": 831323,
    "hops": 15908266,
    "trips_from_fill_date": 37973,
+   "trips_not_covered_by_deutschlandticket": 1959,
+   "hops_not_covered_by_deutschlandticket": 15679,
    "tables": {
     "yesterday": "weekday",
     "today": "weekday",
     "tomorrow": "weekday"
    },
    "file": {
-    "file": "data/service-day-weekday.e962a2d76e.bin",
-    "bytes": 5920432
+    "file": "data/service-day-weekday.68d86fdeb7.bin",
+    "bytes": 5922360
    }
   },
   "friday": {
@@ -34,14 +36,16 @@
    "trips": 835715,
    "hops": 16061555,
    "trips_from_fill_date": 38103,
+   "trips_not_covered_by_deutschlandticket": 2127,
+   "hops_not_covered_by_deutschlandticket": 17092,
    "tables": {
     "yesterday": "weekday",
     "today": "friday",
     "tomorrow": "saturday"
    },
    "file": {
-    "file": "data/service-day-friday.837cac087a.bin",
-    "bytes": 5945624
+    "file": "data/service-day-friday.fa433a0b46.bin",
+    "bytes": 5947576
    }
   },
   "saturday": {
@@ -51,14 +55,16 @@
    "trips": 505888,
    "hops": 10294704,
    "trips_from_fill_date": 5352,
+   "trips_not_covered_by_deutschlandticket": 2117,
+   "hops_not_covered_by_deutschlandticket": 17694,
    "tables": {
     "yesterday": "friday",
     "today": "saturday",
     "tomorrow": "sunday"
    },
    "file": {
-    "file": "data/service-day-saturday.858c7314a2.bin",
-    "bytes": 2849960
+    "file": "data/service-day-saturday.2a09ceac41.bin",
+    "bytes": 2851488
    }
   },
   "sunday": {
@@ -68,14 +74,16 @@
    "trips": 365545,
    "hops": 7321366,
    "trips_from_fill_date": 3850,
+   "trips_not_covered_by_deutschlandticket": 2114,
+   "hops_not_covered_by_deutschlandticket": 17627,
    "tables": {
     "yesterday": "saturday",
     "today": "sunday",
     "tomorrow": "weekday"
    },
    "file": {
-    "file": "data/service-day-sunday.200759e718.bin",
-    "bytes": 2138920
+    "file": "data/service-day-sunday.c51b9de02f.bin",
+    "bytes": 2140296
    }
   }
  },

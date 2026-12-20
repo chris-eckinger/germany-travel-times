@@ -16,6 +16,18 @@ export const settings = {
   largestHexagonCount: 20000,
   coarsestResolution: 5,
   hexagonOpacity: 0.68,
+  // Colours: four ranges of travel minutes, the same everywhere and at every zoom. Each range has one hue that runs
+  // without a pause from strong (the shortest time of the range) to pale (the longest); there is no blending across a
+  // border. The last range ends at the cap of 24 hours. "even": equal minutes take equal shares of the range;
+  // "ratio": each doubling of the minutes takes the same share, so that 7 h and 9 h differ as clearly as 14 h and 18 h.
+  colourRanges: [
+    { name: "short", label: "≤ 30 min", upTo: 30, spread: "even", strongest: "#08306b", palest: "#6baee8" },
+    { name: "medium", label: "30 min–2 h", upTo: 120, spread: "ratio", strongest: "#e08a00", palest: "#fff1b8" },
+    { name: "far", label: "2–6 h", upTo: 360, spread: "ratio", strongest: "#5c0011", palest: "#d9544f" },
+    { name: "veryFar", label: "6–24 h", upTo: 1440, spread: "ratio", strongest: "#3b0f6b", palest: "#c9a8ea" },
+  ],
+  shadesPerColourRange: 32,                          // hexagons of one shade are painted together
+  noConnectionColour: "#a3a29c",
   largestCanvasSide: 2048,                           // pixels of the picture the hexagons are painted on
   firstView: { centre: [10.4, 51.2], zoom: 5.3 },
   germanyBounds: [[5.5, 47.0], [15.5, 55.3]],
@@ -37,4 +49,6 @@ export const KINDS_OF_DAY = [
   { key: "weekday", label: "Mon–Thu" }, { key: "friday", label: "Friday" },
   { key: "saturday", label: "Saturday" }, { key: "sunday", label: "Sunday" },
 ];
+// "deutschlandticket": only trips the Deutschlandticket covers (the marker of prep/ticket_coverage.py) may be used.
+export const TICKET_MODES = [{ key: "all", label: "All connections" }, { key: "deutschlandticket", label: "D-Ticket only" }];
 export const DIRECTIONS = [{ key: "to", label: "→ to the places" }, { key: "from", label: "← from the places" }];

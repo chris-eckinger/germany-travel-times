@@ -54,7 +54,8 @@ station_count, train_stations = connection.execute("SELECT count(*), count(*) FI
 
 days = {}
 for kind in KINDS:
-    header, _ = read_container(f"{native_folder}/service-day-{kind}.bin")
+    header, day_streams = read_container(f"{native_folder}/service-day-{kind}.bin")
+    not_covered = day_streams["trip_deutschlandticket"] == 0
     trips, filled_trips = connection.execute(
         f"""SELECT count(DISTINCT h.trip_id), count(DISTINCT h.trip_id) FILTER (WHERE d.filled)
             FROM service_day_hops h JOIN service_day_trips d USING(kind, trip_id) WHERE h.kind = '{kind}'""").fetchone()
@@ -66,6 +67,8 @@ for kind in KINDS:
     days[kind] = {
         "stands_for": STANDS_FOR[kind], "date": service_date, "fill_date": fill_date,
         "trips": trips, "hops": hops, "trips_from_fill_date": filled_trips, "hops_from_fill_date": filled_hops,
+        "trips_not_covered_by_deutschlandticket": int(not_covered.sum()),
+        "hops_not_covered_by_deutschlandticket": int(day_streams["trip_hops"][not_covered].sum(dtype="int64")),
         "stations_served": connection.execute(f"SELECT count(*) FROM stations WHERE served_days & {KIND_BITS[kind]} > 0").fetchone()[0],
         "site": publish(f"service-day-{kind}"),
         "native": {"streams": native(f"service-day-{kind}.raw.bin"), "hops": native(f"hops-{kind}.bin"),

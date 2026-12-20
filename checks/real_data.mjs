@@ -40,9 +40,19 @@ export function readRealStations() {
 }
 export const readRealDay = (kind) => readContainer(path.join(projectFolder, `data/built/native/service-day-${kind}.raw.bin`)).streams;
 
+// The day's streams as the website's "D-Ticket only" setting uses them: the hops of every trip the Deutschlandticket does
+// not cover lose their "may board" and "may alight" marks (the same lines as in web/worker.js).
+export function onlyDeutschlandticket(day) {
+  if (!day.trip_deutschlandticket) throw new Error("the service day has no Deutschlandticket marker");
+  const hopFlags = day.hop_flags.slice();
+  for (let trip = 0, hop = 0; trip < day.trip_hops.length; hop += day.trip_hops[trip++]) if (!day.trip_deutschlandticket[trip]) hopFlags.fill(0, hop, hop + day.trip_hops[trip]);
+  return Object.assign({}, day, { hop_flags: hopFlags });
+}
+
 // Everything a check needs for one kind of day. dataName: "weekday", "friday", "saturday", "sunday" (real data) or "starter".
+// ticketMode: "all" (default) or "deutschlandticket" (real data only).
 // Returns { stations, days: [yesterday, today, tomorrow], host (engine with the days loaded and chosen), servedStations, description }.
-export async function prepare(dataName) {
+export async function prepare(dataName, ticketMode = "all") {
   let stations, days, description;
   if (dataName === "starter") {
     const data = readStarterData(); stations = data.stations; days = [data.day, data.day, data.day];
@@ -50,8 +60,8 @@ export async function prepare(dataName) {
   } else {
     const kinds = DAYS_OF_KIND[dataName]; if (!kinds) throw new Error("unknown data: " + dataName + " (use weekday, friday, saturday, sunday or starter)");
     stations = readRealStations(); const loaded = {};
-    days = kinds.map((kind) => loaded[kind] || (loaded[kind] = readRealDay(kind)));
-    description = `real data, ${dataName}: yesterday = ${kinds[0]}, today = ${kinds[1]}, tomorrow = ${kinds[2]} table; footpaths on real paths`;
+    days = kinds.map((kind) => loaded[kind] || (loaded[kind] = ticketMode === "deutschlandticket" ? onlyDeutschlandticket(readRealDay(kind)) : readRealDay(kind)));
+    description = `real data, ${dataName}${ticketMode === "deutschlandticket" ? ", D-Ticket only" : ""}: yesterday = ${kinds[0]}, today = ${kinds[1]}, tomorrow = ${kinds[2]} table; footpaths on real paths`;
   }
   const host = await startEngine(stations);
   if (days[0] === days[1] && days[1] === days[2]) { const table = host.loadTable(days[0]); host.chooseDays(table, table, table); }
