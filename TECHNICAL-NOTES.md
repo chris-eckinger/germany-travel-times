@@ -133,6 +133,11 @@ These are ways of doing the same work with fewer visits to memory. `node checks/
 
 One setting trades exactness for speed, off by default: `set_sample_stride(n)` gives the tile step 12/n sampling moments per hour instead of 12, moved later by (n − 1) × 2.5 minutes so that they lie around the same middle of the hour. Without the move every wait would come out longer by that much.
 
+Two more settings, both off by default:
+
+- `set_hourly_mean_of_every_second(1)`: the tile step forms each hourly value as the mean over all 3,600 starting seconds of the hour instead of 12 sampling moments. Through one station the arrival is a step function of the starting second, so the tile's earliest arrival over its stations is one too; between two steps the travel time falls by one second per second, and the sum over such a stretch is an arithmetic series. The best pair among the stations' present pairs stays the best until it can no longer be reached, so the work is one look at the tile's stations per step of the result. The cap at 24 hours and the direct walk are applied per second, as with the sampling moments. A grid of sampling moments lands up to half its step beside this mean (2.5 minutes at 12 per hour), depending on where the departures lie relative to the grid. `node checks/every_second_mean.mjs` recounts second by second for a sample of tiles.
+- `set_footpath_changes_until(second)`, for "to the place" only: boardings from that second on are no longer spread to footpath neighbours. Journeys still under way then come out longer or lose their connection, never shorter.
+
 ## 4. Data
 
 ### 4.1 Sources
