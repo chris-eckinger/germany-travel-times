@@ -2,11 +2,11 @@
 // spread over Germany, both directions and all four kinds of day, the hourly minutes of every tile of Germany, worked out
 // the way the website does it; and the same with "D-Ticket only" for two of the places.
 // With no options (all approximations off) every value must be the same: PASSED or FAILED.
-// With --options N the engine's approximations are switched on (engine/engine.c, set_options) and the differences are
-// reported: how many values are equal or within 1, 2, 5, 10 minutes, the mean difference (new minus before; negative
+// With --sample-stride N (2, 3, 4, 6 or 12) the tile step uses only every N-th sampling moment of each hour (engine/engine.c,
+// set_sample_stride), which is an approximation, and the differences are reported: how many values are equal or within 1, 2, 5, 10 minutes, the mean difference (new minus before; negative
 // means the new values are too short), the largest differences, the tile-hours whose colour field changes, and the
 // tile-hours that gain or lose their connection. It then passes when at least 95% of all values are within 2 minutes.
-// Usage: node --max-old-space-size=8000 checks/compare_with_before.mjs [--options N] [--kinds weekday,friday,saturday,sunday]
+// Usage: node --max-old-space-size=8000 checks/compare_with_before.mjs [--sample-stride N] [--kinds weekday,friday,saturday,sunday]
 //          [--places 6] [--before FILE]
 //   --before: a WebAssembly build to compare with; by default the engine of commit b41310f, taken from git.
 // About 10 minutes for everything; --kinds weekday --places 2 is a quick look.
@@ -19,7 +19,7 @@ import { readTiles, tileNearest, reserveRoom, calculate, HOURS } from "./tiles_h
 import { PLACES } from "./search_timing.mjs";
 
 const argument = (name, fallback) => { const at = process.argv.indexOf("--" + name); return at >= 0 ? process.argv[at + 1] : fallback; };
-const options = Number(argument("options", 0)), kinds = argument("kinds", "weekday,friday,saturday,sunday").split(","), placeCount = Number(argument("places", PLACES.length));
+const options = Number(argument("sample-stride", 0)), kinds = argument("kinds", "weekday,friday,saturday,sunday").split(","), placeCount = Number(argument("places", PLACES.length));
 const COMMIT_BEFORE = "b41310f", NO_CONNECTION = 1440;
 const COLOUR_BORDERS = [15, 30, 40, 50, 60, 90, 120, 180, 240, 300, 360, 480, 720, 1080];       // web/settings.js, colourRanges
 const TICKET_PLACES = [0, 4];                                                                    // which of the places also run with D-Ticket only
@@ -39,7 +39,7 @@ let calculations = 0;
 for (const kind of kinds) for (const ticketMode of ["all", "deutschlandticket"]) {
   const before = (await prepare(kind, ticketMode, beforeFile)).host.engine, now = (await prepare(kind, ticketMode)).host.engine;
   const roomBefore = reserveRoom(before, tiles), roomNow = reserveRoom(now, tiles);
-  if (options) { if (!now.set_options) throw new Error("this build has no set_options"); now.set_options(options); }
+  if (options) { if (!now.set_sample_stride) throw new Error("this build has no set_sample_stride"); now.set_sample_stride(options); }
   const placesHere = PLACES.slice(0, placeCount).filter((_, index) => ticketMode === "all" || TICKET_PLACES.includes(index));
   for (const [name, latitude, longitude] of placesHere) for (const direction of ["to", "from"]) {
     const placeTile = tileNearest(tiles, latitude, longitude);
@@ -67,7 +67,7 @@ for (const kind of kinds) for (const ticketMode of ["all", "deutschlandticket"])
   }
 }
 const percent = (count) => (count / total.values * 100).toFixed(3) + "%";
-console.log(`\n${calculations} calculations, ${total.values} values (tiles x hours)${options ? ", options " + options : ", all approximations off"}`);
+console.log(`\n${calculations} calculations, ${total.values} values (tiles x hours)${options ? ", every " + options + ". sampling moment" : ", all approximations off"}`);
 console.log(`the same: ${percent(total.equal)}; ` + WITHIN.map((minutes, level) => `within ${minutes} min: ${percent(total.equal + total.within[level])}`).join("; "));
 if (total.equal !== total.values) {
   console.log(`mean difference (new minus before) ${(total.sum / total.values).toFixed(4)} min; ${percent(total.shorter)} shorter than before, ${percent(total.longer)} longer`);

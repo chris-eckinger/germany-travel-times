@@ -121,6 +121,18 @@ The first boarding needs no change slack.
 
 These will move results slightly. The old code is a reference, not the authority.
 
+### 3.10 What makes the scan fast without changing a result
+
+These are ways of doing the same work with fewer visits to memory. `node checks/compare_with_before.mjs` compares full results with the engine before them.
+
+- **One comparison per boarding.** Each station remembers the last pair that a boarding at this very station added and spread along its footpaths. A later boarding there that this pair beats can add nothing, neither at the station nor at any footpath neighbour: every neighbour holds the spread copy of that pair, or something that beats the copy. About three boardings in four end at this comparison.
+- **The newest two pairs sit next to each other.** What a hop needs of a station (the two pairs that leave earliest, and the pair above) lies in one 32-byte record. The full list of pairs is written to, but almost never read, during the scan: a pair that belongs at the end, or between the newest pair and the second, is placed from the record alone.
+- **From the place, leaving after today counts as leaving at 24:00.** Every question to the result asks for the earliest arrival when leaving at some moment of today or later. All ways of leaving the place after today's last second answer the same questions, so a station keeps only the one of them that arrives first. This nearly halves the pairs of a "from" calculation. There is no mirror image for "to the place": there the results go by the time of leaving the far end, and tomorrow's departures at every station are needed as the continuation of trips that started today.
+- **The tile step goes pair by pair.** Each pair is applied to the run of sampling moments it serves, one comparison per moment.
+- **Hourly values per station** are worked out when `hourly` is first called. The website reads tiles and never calls it.
+
+One setting trades exactness for speed, off by default: `set_sample_stride(n)` gives the tile step 12/n sampling moments per hour instead of 12, moved later by (n − 1) × 2.5 minutes so that they lie around the same middle of the hour. Without the move every wait would come out longer by that much.
+
 ## 4. Data
 
 ### 4.1 Sources
