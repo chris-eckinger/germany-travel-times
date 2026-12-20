@@ -1,12 +1,12 @@
 // The page: places, switches, dayparts, search, and the wiring between the map, the calculations and the colours.
-import { settings, KINDS_OF_DAY, DIRECTIONS, TICKET_MODES, MARKER_TRIALS, RING_TRIALS } from "./settings.js?v=27cde621b4";
-import { loadManifest, removeOutdatedDataFiles } from "./data.js?v=27cde621b4";
-import { loadTiles, tileAt, hexagonAt, outlineOf, cornersOf, tilesInBox, tileHeights, tileIdentifierText, tileOfIdentifierText } from "./tiles.js?v=27cde621b4";
-import { hourShares, minutesOfTile, createAccumulator, colourOf, colourNumbersOf, COLOUR_LIST as ALL_COLOURS, COLOUR_RANGES, minutesText, NO_CONNECTION_COLOUR } from "./combine.js?v=27cde621b4";
-import { createCalculations } from "./calculations.js?v=27cde621b4";
-import { openResultStore, dataVersionOf, shortHash } from "./storage.js?v=27cde621b4";
-import { createMapView, CREDITS } from "./mapview.js?v=27cde621b4";
-import { search, loadStations } from "./search.js?v=27cde621b4";
+import { settings, KINDS_OF_DAY, DIRECTIONS, TICKET_MODES, MARKER_TRIALS, RING_TRIALS } from "./settings.js?v=bd45b43a04";
+import { loadManifest, removeOutdatedDataFiles } from "./data.js?v=bd45b43a04";
+import { loadTiles, tileAt, hexagonAt, outlineOf, cornersOf, tilesInBox, tileHeights, tileIdentifierText, tileOfIdentifierText } from "./tiles.js?v=bd45b43a04";
+import { hourShares, minutesOfTile, createAccumulator, colourOf, colourNumbersOf, COLOUR_LIST as ALL_COLOURS, COLOUR_RANGES, minutesText, NO_CONNECTION_COLOUR } from "./combine.js?v=bd45b43a04";
+import { createCalculations } from "./calculations.js?v=bd45b43a04";
+import { openResultStore, dataVersionOf, shortHash } from "./storage.js?v=bd45b43a04";
+import { createMapView, CREDITS } from "./mapview.js?v=bd45b43a04";
+import { search, loadStations } from "./search.js?v=bd45b43a04";
 
 const element = (identifier) => document.getElementById(identifier);
 const DEFAULT_DAYPARTS = [
@@ -370,7 +370,8 @@ async function loadPrestoredLists() {
   renderLists();
 }
 function renderMarkers() {
-  mapView.setPlaceMarkers(state.places.map((place, index) => ({ latitude: tiles.latitudeE7[place.tile] / 1e7, longitude: tiles.longitudeE7[place.tile] / 1e7, label: String(index + 1), title: place.name })), state.markerStyle, state.ringStyle === "thin");
+  mapView.setPlaceMarkers(state.places.map((place, index) => ({ latitude: tiles.latitudeE7[place.tile] / 1e7, longitude: tiles.longitudeE7[place.tile] / 1e7, label: String(index + 1), title: place.name })), state.markerStyle, state.ringStyle);
+  mapView.setPlaceOutlines(state.markerStyle !== "disc" && state.ringStyle === "outline" ? state.places.map((place) => outlineOf(tiles.levels[0], place.tile)) : []);
 }
 function placesChanged() { heldBack = false; persist(); renderPlaces(); renderLists(); renderMarkers(); refreshValues(); }
 

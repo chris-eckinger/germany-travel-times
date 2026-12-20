@@ -19,7 +19,7 @@ export function createMapView(container, handlers) {
   map.addControl(new maplibregl.AttributionControl({ compact: window.innerWidth < 700, customAttribution: CREDITS }), "bottom-right");
   map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
   map.addControl(new maplibregl.ScaleControl({ unit: "metric" }), "bottom-right");
-  let selectionData = EMPTY;
+  let selectionData = EMPTY, placeOutlineData = EMPTY;
   // The hexagons are painted on a canvas of our own, which the map shows as a picture stretched over a box of the map.
   // (Handing some 20,000 hexagons to the map library as shapes cost several hundred megabytes of memory.)
   const hexagonCanvas = document.createElement("canvas");
@@ -33,6 +33,15 @@ export function createMapView(container, handlers) {
     const firstLabelLayer = (map.getStyle().layers || []).find((layer) => layer.type === "symbol");
     const below = firstLabelLayer ? firstLabelLayer.id : undefined;
     map.addSource("hexagons", { type: "canvas", canvas: hexagonCanvas, coordinates: hexagonCorners, animate: false });
+    // The traced borders of the places' tiles. The line lies half inside a tile; a line of width w leaves the share
+    // (1 - w / (2 r))^2 of a hexagon with inner radius r free, so w = 2 r (1 - sqrt(share)) keeps exactly the wanted share.
+    // r in pixels doubles with every zoom, hence the exponential rise up to the largest width.
+    const pixelsPerMetreAtZoom0 = 1 / (78271.5 * Math.cos(51 * Math.PI / 180));                       // in the middle of Germany
+    const widthAtZoom0 = 2 * settings.tileInnerRadiusMetres * pixelsPerMetreAtZoom0 * (1 - Math.sqrt(settings.markerOutlineVisibleShare));
+    const zoomOfLargest = Math.log2(settings.markerOutlineLargestPixels / widthAtZoom0);
+    map.addSource("place-outlines", { type: "geojson", data: placeOutlineData });
+    map.addLayer({ id: "place-outlines", type: "line", source: "place-outlines", paint: { "line-color": "#0b0b0b",
+      "line-width": ["interpolate", ["exponential", 2], ["zoom"], 0, widthAtZoom0, zoomOfLargest, settings.markerOutlineLargestPixels, 24, settings.markerOutlineLargestPixels] } });
     map.addSource("selection", { type: "geojson", data: selectionData });
     map.addLayer({ id: "hexagon-fill", type: "raster", source: "hexagons", paint: { "raster-opacity": settings.hexagonOpacity, "raster-fade-duration": 0 } }, below);
     map.addLayer({ id: "selection-halo", type: "line", source: "selection", paint: { "line-color": "#ffffff", "line-width": 5.5 } });
@@ -172,7 +181,14 @@ export function createMapView(container, handlers) {
     // style: "disc" = a filled disc on the spot; "pin" = a small badge on a stem above the spot and an open ring on it;
     // "ring" = the open ring alone. Pin and ring leave the tiles at the place visible, and only the badge takes the
     // pointer, so the tiles underneath can still be pointed at.
-    setPlaceMarkers(places, style, thinRing) {
+    // rings: the closed outlines of the places' tiles, or none.
+    setPlaceOutlines(rings) {
+      placeOutlineData = { type: "FeatureCollection", features: rings.map((ring) => ({ type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: ring } })) };
+      const source = map.getSource("place-outlines"); if (source) source.setData(placeOutlineData);
+    },
+    // ring: "thick", "thin", or "outline" (no ring; the tile's border is traced by setPlaceOutlines instead).
+    setPlaceMarkers(places, style, ring) {
+      const thinRing = ring === "thin", withRing = ring !== "outline";
       while (markers.length) markers.pop().remove();
       for (const place of places) {
         const element = document.createElement("div");
@@ -181,15 +197,16 @@ export function createMapView(container, handlers) {
           markers.push(new maplibregl.Marker({ element }).setLngLat([place.longitude, place.latitude]).addTo(map));
           continue;
         }
-        const ring = document.createElement("div");
-        element.className = "placeMarkerOpen"; ring.className = thinRing ? "placeMarkerRing thin" : "placeMarkerRing";
+        if (style === "ring" && !withRing) continue;                                  // the outline alone marks the place
+        const ringElement = document.createElement("div");
+        element.className = "placeMarkerOpen"; ringElement.className = thinRing ? "placeMarkerRing thin" : "placeMarkerRing";
         if (style === "pin") {
           const badge = document.createElement("div"), stem = document.createElement("div");
           badge.className = "placeMarkerBadge"; stem.className = "placeMarkerStem"; badge.textContent = place.label; badge.title = place.title;
           element.append(badge, stem);
         }
-        element.append(ring);
-        markers.push(new maplibregl.Marker({ element, anchor: "bottom", offset: [0, thinRing ? 4.5 : 5] }).setLngLat([place.longitude, place.latitude]).addTo(map));
+        if (withRing) element.append(ringElement);
+        markers.push(new maplibregl.Marker({ element, anchor: "bottom", offset: [0, !withRing ? 0 : thinRing ? 4.5 : 5] }).setLngLat([place.longitude, place.latitude]).addTo(map));
       }
     },
     showPoint(latitude, longitude) { map.easeTo({ center: [longitude, latitude], zoom: Math.max(map.getZoom(), settings.selectionZoom), duration: 600 }); },

@@ -30,6 +30,11 @@ export const settings = {
     { name: "veryFar", label: "6\u201324 h", upTo: 1440, borders: [480, 720, 1080], palest: "#dcc6f7", strongest: "#2c0a58" },
   ],
   noConnectionColour: "#a3a29c",
+  // The traced border of a place's tile: the line is at most this wide, and thinner when zoomed out, so that at every
+  // zoom at least this share of the tile's area stays free of it.
+  markerOutlineVisibleShare: 0.8,
+  markerOutlineLargestPixels: 3,
+  tileInnerRadiusMetres: 400,                        // centre to the middle of an edge, resolution 8 (edge about 461 m)
   notCalculatedYetColour: "#d3d2cc",                 // the tiles while the first result is still being calculated
   largestCanvasSide: 2048,                           // pixels of the picture the hexagons are painted on
   firstView: { centre: [10.4, 51.2], zoom: 5.3 },
@@ -65,7 +70,8 @@ export const KINDS_OF_DAY = [
 // with an open ring on the spot; "ring": the open ring alone. Remove the switch and the losers once the owner has chosen.
 export const MARKER_TRIALS = [{ key: "disc", label: "Markers: disc" }, { key: "pin", label: "pin" }, { key: "ring", label: "ring" }];
 // Trial: how heavy the open ring of the "pin" and "ring" markers is.
-export const RING_TRIALS = [{ key: "thick", label: "Ring: thick" }, { key: "thin", label: "thin" }];
+// "outline": no ring; the border of the place's tile is traced instead (see markerOutlineVisibleShare).
+export const RING_TRIALS = [{ key: "thick", label: "Ring: thick" }, { key: "thin", label: "thin" }, { key: "outline", label: "tile outline" }];
 export const TICKET_MODES = [{ key: "all", label: "All connections" }, { key: "deutschlandticket", label: "D-Ticket only" }];
 export const DIRECTIONS = [{ key: "to", label: "→ to the places" }, { key: "from", label: "← from the places" }];
 

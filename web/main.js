@@ -370,7 +370,8 @@ async function loadPrestoredLists() {
   renderLists();
 }
 function renderMarkers() {
-  mapView.setPlaceMarkers(state.places.map((place, index) => ({ latitude: tiles.latitudeE7[place.tile] / 1e7, longitude: tiles.longitudeE7[place.tile] / 1e7, label: String(index + 1), title: place.name })), state.markerStyle, state.ringStyle === "thin");
+  mapView.setPlaceMarkers(state.places.map((place, index) => ({ latitude: tiles.latitudeE7[place.tile] / 1e7, longitude: tiles.longitudeE7[place.tile] / 1e7, label: String(index + 1), title: place.name })), state.markerStyle, state.ringStyle);
+  mapView.setPlaceOutlines(state.markerStyle !== "disc" && state.ringStyle === "outline" ? state.places.map((place) => outlineOf(tiles.levels[0], place.tile)) : []);
 }
 function placesChanged() { heldBack = false; persist(); renderPlaces(); renderLists(); renderMarkers(); refreshValues(); }
 
