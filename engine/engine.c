@@ -451,11 +451,11 @@ static int32_t last_access_stations = 0, last_profile_pairs = 0;
 // keeps the smaller of what is already in travel_seconds and the trip through this station.
 //   To the place:   the starting point is walk_seconds away from the station; the first boarding needs no change slack.
 //   From the place: the end is walk_seconds behind the station; the moment is the time of leaving the place.
-static void sample_through_station(int32_t station, int32_t walk_seconds, int32_t *travel_seconds) {
+static inline __attribute__((always_inline)) void sample_through_station_with(const int32_t stride, const int32_t offset, int32_t station, int32_t walk_seconds, int32_t *travel_seconds) {
     const StationState *profile = &station_states[station]; const Pair *pairs = pairs_of(profile); const int32_t count = (int32_t)profile->count;
     // Pair after pair, each for the run of moments it serves, so that the work per moment is one comparison.
     // Only the moments at multiples of the stride are worked out; the others are never read.
-    const int32_t stride = sample_stride, offset = sample_offset; int32_t sample = 0;
+    int32_t sample = 0;
     if (scan_direction == DIRECTION_TO_PLACE) {                   // a pair serves the moments up to "leave" minus the walk, without the slack
         for (int32_t index = count - 1; index >= 0 && sample < SAMPLES_PER_DAY; index--) {
             const int32_t last_moment = pairs[index].leave - walk_seconds + CHANGE_SLACK_SECONDS;      // sample numbers stand for moments "offset" later
@@ -474,16 +474,30 @@ static void sample_through_station(int32_t station, int32_t walk_seconds, int32_
         }
     }
 }
+// The usual case, all sampling moments, has its own copy with the stride and the offset as fixed numbers: with them as
+// variables the tile step took a fifth longer.
+static void sample_through_station(int32_t station, int32_t walk_seconds, int32_t *travel_seconds) {
+    if (sample_stride == 1) sample_through_station_with(1, 0, station, walk_seconds, travel_seconds);
+    else sample_through_station_with(sample_stride, sample_offset, station, walk_seconds, travel_seconds);
+}
 // Hourly values (TECHNICAL-NOTES 3.6): the mean of the 12 samples of each hour, each capped at 24 hours, in whole minutes.
-static void hourly_means(const int32_t *travel_seconds, uint16_t *minutes) {
+static inline __attribute__((always_inline)) void hourly_means_with(const int32_t stride, const int32_t *travel_seconds, uint16_t *minutes) {
     for (int32_t hour = 0; hour < 24; hour++) {
         int32_t sum = 0;
-        for (int32_t sample = 0; sample < SAMPLES_PER_HOUR; sample += sample_stride) {
+        for (int32_t sample = 0; sample < SAMPLES_PER_HOUR; sample += stride) {
             int32_t travel = travel_seconds[hour * SAMPLES_PER_HOUR + sample];
             sum += travel > CEILING_SECONDS ? CEILING_SECONDS : travel;
         }
-        minutes[hour] = (uint16_t)((sum / (SAMPLES_PER_HOUR / sample_stride) + 30) / 60);
+        minutes[hour] = (uint16_t)((sum / (SAMPLES_PER_HOUR / stride) + 30) / 60);
     }
+}
+static void hourly_means(const int32_t *travel_seconds, uint16_t *minutes) {
+    if (sample_stride == 1) hourly_means_with(1, travel_seconds, minutes); else hourly_means_with(sample_stride, travel_seconds, minutes);
+}
+// Fills the sampling moments in use with one value.
+static void fill_samples(int32_t *travel_seconds, int32_t value) {
+    if (sample_stride == 1) for (int32_t sample = 0; sample < SAMPLES_PER_DAY; sample++) travel_seconds[sample] = value;
+    else for (int32_t sample = 0; sample < SAMPLES_PER_DAY; sample += sample_stride) travel_seconds[sample] = value;
 }
 
 // The hourly values of one tile without sampling (set_hourly_mean_of_every_second): the mean of the travel time over all
@@ -697,7 +711,7 @@ static void prepare_hourly_minutes(void) {
     if (hourly_minutes_ready) return;
     int32_t travel_seconds[SAMPLES_PER_DAY];
     for (int32_t station = 0; station < station_count; station++) {
-        for (int32_t sample = 0; sample < SAMPLES_PER_DAY; sample += sample_stride) travel_seconds[sample] = walk_to_place[station];   // a station of the place's list: walk
+        fill_samples(travel_seconds, walk_to_place[station]);   // a station of the place's list: walk
         sample_through_station(station, 0, travel_seconds);
         hourly_means(travel_seconds, hourly_minutes + (size_t)station * 24);
     }
@@ -747,7 +761,7 @@ EXPORT(evaluate_tiles) void evaluate_tiles(int32_t tile_count, const int32_t *ac
             if (scan_direction == DIRECTION_TO_PLACE) every_second_means_to_place(count, access_stations + first, access_seconds + first, direct, minutes);
             else every_second_means_from_place(count, access_stations + first, access_seconds + first, direct, minutes);
         } else if (method == 0) {
-            for (int32_t sample = 0; sample < SAMPLES_PER_DAY; sample += sample_stride) travel_seconds[sample] = direct;
+            fill_samples(travel_seconds, direct);
             for (int32_t index = access_offsets[tile]; index < access_offsets[tile + 1]; index++)
                 sample_through_station(access_stations[index], access_seconds[index], travel_seconds);
             hourly_means(travel_seconds, minutes);

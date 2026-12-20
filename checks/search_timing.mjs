@@ -1,6 +1,6 @@
 // Times the search (scan) and the tile step (evaluate_tiles) of a WebAssembly build of the engine under Node on the real
 // data, the way web/worker.js runs a calculation. Per figure: median and range over the runs.
-// Usage: node --max-old-space-size=6000 checks/search_timing.mjs [--engine FILE] [--kind weekday] [--ticket all|deutschlandticket] [--runs 5] [--sample-stride N]
+// Usage: node --max-old-space-size=6000 checks/search_timing.mjs [--engine FILE] [--kind weekday] [--ticket all|deutschlandticket] [--runs 5] [--sample-stride N] [--every-second] [--places N]
 //   --sample-stride: 2, 3, 4, 6 or 12: the tile step uses only every N-th sampling moment of each hour (an approximation; engine/engine.c).
 import path from "node:path";
 import { projectFolder } from "./engine_host.mjs";
@@ -16,11 +16,12 @@ if (isMain) {
   const tiles = readTiles(), started = performance.now();
   const { host, description } = await prepare(kind, ticketMode, engineFile && path.resolve(engineFile));
   const loadSeconds = (performance.now() - started) / 1000, engine = host.engine, room = reserveRoom(engine, tiles);
+  if (process.argv.includes("--every-second")) { engine.set_hourly_mean_of_every_second(1); console.log("tile step: mean over every second of the hour"); }
   if (options !== null) { if (!engine.set_sample_stride) throw new Error("this build has no set_sample_stride"); engine.set_sample_stride(Number(options)); }
   console.log(`${description}; engine ${engineFile || "engine/engine.wasm"}${options !== null ? ", sample stride " + options : ""}; read and loaded in ${loadSeconds.toFixed(1)} s (includes reading the files)`);
   const summary = (values) => { const sorted = [...values].sort((a, b) => a - b); return `${sorted[Math.floor(sorted.length / 2)].toFixed(2)} (${sorted[0].toFixed(2)}-${sorted[sorted.length - 1].toFixed(2)})`; };
   const all = { search: [], evaluate: [] };
-  for (const [name, latitude, longitude] of PLACES) for (const direction of ["to", "from"]) {
+  for (const [name, latitude, longitude] of PLACES.slice(0, Number(argument("places", PLACES.length)))) for (const direction of ["to", "from"]) {
     const placeTile = tileNearest(tiles, latitude, longitude), search = [], evaluate = [], whole = [];
     for (let run = 0; run < runs; run++) { const result = calculate(engine, room, tiles, placeTile, direction); search.push(result.searchSeconds); evaluate.push(result.evaluateSeconds); whole.push(result.tilesSeconds); }
     all.search.push(...search); all.evaluate.push(...evaluate);
