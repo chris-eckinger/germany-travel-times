@@ -1,8 +1,8 @@
 // The page: places, switches, dayparts, search, and the wiring between the map, the calculations and the colours.
-import { settings, KINDS_OF_DAY, DIRECTIONS, TICKET_MODES, SHORT_RANGE_ENDS } from "./settings.js";
+import { settings, KINDS_OF_DAY, DIRECTIONS, TICKET_MODES, COLOUR_SCALE_TRIALS } from "./settings.js";
 import { loadManifest, removeOutdatedDataFiles } from "./data.js";
 import { loadTiles, tileAt, hexagonAt, outlineOf, cornersOf, hexagonsInBox, tileIdentifierText, tileOfIdentifierText } from "./tiles.js";
-import { hourShares, minutesOfTile, combineTiles, summariseLevel, colourOf, COLOUR_RANGES, setShortRangeEnd, minutesText, NO_CONNECTION_COLOUR } from "./combine.js";
+import { hourShares, minutesOfTile, combineTiles, summariseLevel, colourOf, COLOUR_RANGES, setColourScale, minutesText, NO_CONNECTION_COLOUR } from "./combine.js";
 import { createCalculations } from "./calculations.js";
 import { createMapView, CREDITS } from "./mapview.js";
 import { search, loadStations } from "./search.js";
@@ -12,7 +12,7 @@ const DEFAULT_DAYPARTS = [
   { name: "Morning", hours: [6, 7, 8, 9], weight: 2 }, { name: "Day", hours: [10, 11, 12, 13, 14, 15], weight: 1 },
   { name: "Evening", hours: [16, 17, 18, 19], weight: 2 }, { name: "Night", hours: [20, 21, 22, 23, 0, 1, 2, 3, 4, 5], weight: 1 },
 ];
-const state = { places: [], direction: "to", kindOfDay: "weekday", ticketMode: "all", shortRangeEnd: "30", dayparts: structuredClone(DEFAULT_DAYPARTS), activeDaypart: -1, selection: null };
+const state = { places: [], direction: "to", kindOfDay: "weekday", ticketMode: "all", colourScale: "30", dayparts: structuredClone(DEFAULT_DAYPARTS), activeDaypart: -1, selection: null };
 let manifest = null, tiles = null, stations = null, calculations = null, mapView = null;
 let tileValues = null, tilesWithoutConnection = 0, levelValues = new Map(), countedJobs = [], shares = null, drawn = null;
 let loadingText = "Loading…", backgroundAvailable = true, finderNoteTimer = null;
@@ -23,7 +23,7 @@ let loadingText = "Loading…", backgroundAvailable = true, finderNoteTimer = nu
 function persist() {
   try {
     localStorage.setItem(settings.storageKey, JSON.stringify({ places: state.places.map(({ identifierText, name, weight }) => ({ identifierText, name, weight })),
-      direction: state.direction, kindOfDay: state.kindOfDay, ticketMode: state.ticketMode, shortRangeEnd: state.shortRangeEnd, dayparts: state.dayparts, activeDaypart: state.activeDaypart }));
+      direction: state.direction, kindOfDay: state.kindOfDay, ticketMode: state.ticketMode, colourScale: state.colourScale, dayparts: state.dayparts, activeDaypart: state.activeDaypart }));
   } catch (error) { /* storage is switched off: the page works, it only forgets */ }
 }
 function restore() {
@@ -37,8 +37,8 @@ function restore() {
   if (DIRECTIONS.some((direction) => direction.key === kept.direction)) state.direction = kept.direction;
   if (KINDS_OF_DAY.some((kind) => kind.key === kept.kindOfDay)) state.kindOfDay = kept.kindOfDay;
   if (TICKET_MODES.some((mode) => mode.key === kept.ticketMode)) state.ticketMode = kept.ticketMode;
-  if (SHORT_RANGE_ENDS.some((end) => end.key === kept.shortRangeEnd)) state.shortRangeEnd = kept.shortRangeEnd;
-  setShortRangeEnd(Number(state.shortRangeEnd));
+  if (COLOUR_SCALE_TRIALS.some((trial) => trial.key === kept.colourScale)) state.colourScale = kept.colourScale;
+  setColourScale(state.colourScale);
   if (Array.isArray(kept.dayparts) && kept.dayparts.length) {
     const dayparts = kept.dayparts.map((daypart) => ({ name: String(daypart.name || "?").slice(0, 40), weight: Number(daypart.weight) >= 0 ? Number(daypart.weight) : 0,
       hours: [...new Set((Array.isArray(daypart.hours) ? daypart.hours : []).filter((hour) => Number.isInteger(hour) && hour >= 0 && hour < 24))] }));
@@ -323,7 +323,7 @@ function renderSwitches() {
   renderSwitch(element("directionSwitch"), DIRECTIONS, state.direction, (key) => { state.direction = key; switchesChanged(); });
   renderSwitch(element("kindOfDaySwitch"), KINDS_OF_DAY, state.kindOfDay, (key) => { state.kindOfDay = key; switchesChanged(); });
   renderSwitch(element("ticketSwitch"), TICKET_MODES, state.ticketMode, (key) => { state.ticketMode = key; switchesChanged(); });
-  renderSwitch(element("shortRangeSwitch"), SHORT_RANGE_ENDS, state.shortRangeEnd, (key) => { state.shortRangeEnd = key; setShortRangeEnd(Number(key)); element("legendScale").replaceChildren(); switchesChanged(); });
+  renderSwitch(element("shortRangeSwitch"), COLOUR_SCALE_TRIALS, state.colourScale, (key) => { state.colourScale = key; setColourScale(key); element("legendScale").replaceChildren(); switchesChanged(); });
 }
 function switchesChanged() { persist(); renderSwitches(); askForCalculations(); refreshValues(); }
 

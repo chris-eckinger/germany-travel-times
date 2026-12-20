@@ -3,7 +3,7 @@
 //   the travel minutes)), as in the Frankfurt map.
 //   An hour without a usable connection counts as 24 hours, as the Frankfurt map counted its cut-off. A tile that has no
 //   usable connection to one of the places in any counted hour gets no value at all ("no connection").
-import { settings } from "./settings.js";
+import { settings , FIVE_COLOUR_RANGES } from "./settings.js";
 
 const HOURS = 24;
 export const NO_CONNECTION_COLOUR = settings.noConnectionColour;
@@ -73,15 +73,18 @@ export function summariseLevel(level, tileValues, tilePopulation) {
 const parseColour = (text) => [parseInt(text.slice(1, 3), 16), parseInt(text.slice(3, 5), 16), parseInt(text.slice(5, 7), 16)];
 const blend = (from, to, share) => "rgb(" + from.map((part, index) => Math.round(part + (to[index] - part) * share)).join(",") + ")";
 // Per range: { name, label, from, upTo, spread, colours: the shades, the shortest times first }.
-export const COLOUR_RANGES = settings.colourRanges.map((range, index) => {
-  const from = index ? settings.colourRanges[index - 1].upTo : 0, shades = settings.shadesPerColourRange, colours = [];
+const builtRanges = (definitions) => definitions.map((range, index) => {
+  const from = index ? definitions[index - 1].upTo : 0, shades = settings.shadesPerColourRange, colours = [];
   for (let shade = 0; shade < shades; shade++) colours.push(blend(parseColour(range.strongest), parseColour(range.palest), shade / (shades - 1)));
   return { name: range.name, label: range.label, from, upTo: range.upTo, spread: range.spread, colours };
 });
-// Trial switch: moves the border between the first two ranges (30 or 45 minutes) so the owner can compare.
-export function setShortRangeEnd(minutes) {
-  COLOUR_RANGES[0].upTo = minutes; COLOUR_RANGES[0].label = "\u2264 " + minutes + " min";
-  COLOUR_RANGES[1].from = minutes; COLOUR_RANGES[1].label = minutes + " min\u20132 h";
+export const COLOUR_RANGES = builtRanges(settings.colourRanges);
+// Trial switch: "30" is the scale of settings.colourRanges, "45" moves its first border, "five" is FIVE_COLOUR_RANGES.
+export function setColourScale(key) {
+  let definitions = settings.colourRanges;
+  if (key === "five") definitions = FIVE_COLOUR_RANGES;
+  if (key === "45") definitions = settings.colourRanges.map((range, index) => (index === 0 ? { ...range, upTo: 45, label: "\u2264 45 min" } : index === 1 ? { ...range, label: "45 min\u20132 h" } : range));
+  COLOUR_RANGES.splice(0, COLOUR_RANGES.length, ...builtRanges(definitions));
 }
 export function rangeOf(value) {
   for (const range of COLOUR_RANGES) if (value < range.upTo) return range;
