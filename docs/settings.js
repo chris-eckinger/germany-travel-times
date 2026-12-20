@@ -50,5 +50,7 @@ export const KINDS_OF_DAY = [
   { key: "saturday", label: "Saturday" }, { key: "sunday", label: "Sunday" },
 ];
 // "deutschlandticket": only trips the Deutschlandticket covers (the marker of prep/ticket_coverage.py) may be used.
+// Trial: where the first colour range ends. Remove this switch once the owner has chosen.
+export const SHORT_RANGE_ENDS = [{ key: "30", label: "Blue up to 30 min" }, { key: "45", label: "Blue up to 45 min" }];
 export const TICKET_MODES = [{ key: "all", label: "All connections" }, { key: "deutschlandticket", label: "D-Ticket only" }];
 export const DIRECTIONS = [{ key: "to", label: "→ to the places" }, { key: "from", label: "← from the places" }];

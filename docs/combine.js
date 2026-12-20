@@ -78,6 +78,11 @@ export const COLOUR_RANGES = settings.colourRanges.map((range, index) => {
   for (let shade = 0; shade < shades; shade++) colours.push(blend(parseColour(range.strongest), parseColour(range.palest), shade / (shades - 1)));
   return { name: range.name, label: range.label, from, upTo: range.upTo, spread: range.spread, colours };
 });
+// Trial switch: moves the border between the first two ranges (30 or 45 minutes) so the owner can compare.
+export function setShortRangeEnd(minutes) {
+  COLOUR_RANGES[0].upTo = minutes; COLOUR_RANGES[0].label = "\u2264 " + minutes + " min";
+  COLOUR_RANGES[1].from = minutes; COLOUR_RANGES[1].label = minutes + " min\u20132 h";
+}
 export function rangeOf(value) {
   for (const range of COLOUR_RANGES) if (value < range.upTo) return range;
   return COLOUR_RANGES[COLOUR_RANGES.length - 1];
