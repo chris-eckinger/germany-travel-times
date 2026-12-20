@@ -7,7 +7,7 @@
 //   - after alighting, 120 s before boarding again at the same station, footpath seconds + 120 s at a footpath neighbour;
 //   - after the last ride walk from the station (optionally over one footpath first) to the destination;
 //   - or walk all the way (the direct walk). Travel time is capped at 24 hours.
-// Hourly value = mean over the moments :00, :05 ... :55 in whole seconds, then rounded to minutes (TECHNICAL-NOTES 3.6).
+// Hourly value = mean over all 3,600 starting seconds of the hour in whole seconds, then rounded to minutes (TECHNICAL-NOTES 3.6).
 // All hops of yesterday's service day (24 hours earlier), today's and tomorrow's (24 hours later) are used, without the cuts
 // of TECHNICAL-NOTES 3.4, which must not matter within the 24-hour cap.
 //
