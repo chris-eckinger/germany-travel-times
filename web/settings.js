@@ -13,19 +13,17 @@ export const settings = {
   searchRetryAfterFailureMilliseconds: 60000,
   searchResultCount: 7,
   // Map drawing.
-  // Zoomed out, the finest level is drawn that puts at most this many hexagons into the view. The page offers the three
-  // first three choices of DETAIL_CHOICES below; over the whole of Germany they give hexagons of resolution 5, 6 and 7.
-  // "tiles" always draws the single tiles (resolution 8), 537,215 over the whole country.
-  largestHexagonCountByDetail: { coarse: 4000, normal: 20000, fine: 100000, tiles: Infinity },
-  // Tiles narrower than this many pixels of the picture are painted as small squares instead of hexagons.
-  narrowestHexagonPixels: 4,
-  coarsestResolution: 5,
+  // Tiles narrower than this many pixels of the picture are stamped into it instead of drawn as hexagons one by one.
+  narrowestHexagonPixels: 9,
+  // While the map is being moved it is repainted when the view leaves the painted part, or the zoom has changed by this much.
+  zoomChangeThatRepaintsWhileMoving: 0.4,
+  paintedMarginShare: 0.2,
   hexagonOpacity: 0.68,
   // Colours: five ranges of travel minutes, the same everywhere and at every zoom. Each range has one hue and is cut at
   // its borders into fields of one colour each, from pale (the shortest times of the range) to strong (the longest).
   // There is no blending, neither inside a range nor across a border. The last range ends at the cap of 24 hours.
   colourRanges: [
-    { name: "short", label: "\u2264 30 min", upTo: 30, borders: [15], palest: "#7fdcc8", strongest: "#00524a" },
+    { name: "short", label: "\u2264 30 min", upTo: 30, borders: [15], palest: "#a5e68c", strongest: "#1f7a2c" },
     { name: "easy", label: "\u00bd\u20131 h", upTo: 60, borders: [40, 50], palest: "#9ccdf7", strongest: "#0a2f6e" },
     { name: "medium", label: "1\u20132 h", upTo: 120, borders: [90], palest: "#ffe58f", strongest: "#d47800" },
     { name: "far", label: "2\u20136 h", upTo: 360, borders: [180, 240, 300], palest: "#ffbdb3", strongest: "#42000b" },
@@ -56,5 +54,4 @@ export const KINDS_OF_DAY = [
 // "deutschlandticket": only trips the Deutschlandticket covers (the marker of prep/ticket_coverage.py) may be used.
 export const TICKET_MODES = [{ key: "all", label: "All connections" }, { key: "deutschlandticket", label: "D-Ticket only" }];
 export const DIRECTIONS = [{ key: "to", label: "→ to the places" }, { key: "from", label: "← from the places" }];
-// How fine the hexagons are when zoomed out (see largestHexagonCountByDetail).
-export const DETAIL_CHOICES = [{ key: "coarse", label: "coarse" }, { key: "normal", label: "normal" }, { key: "fine", label: "fine" }, { key: "tiles", label: "tiles" }];
+

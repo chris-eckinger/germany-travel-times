@@ -1,6 +1,6 @@
 // The map: a street map in the background (if its service answers), the hexagons underneath its labels, the outline of
 // the selected tile and the markers of the places.
-import { settings } from "./settings.js?v=f8ef31700b";
+import { settings } from "./settings.js?v=8cfc195172";
 
 const maplibregl = globalThis.maplibregl;
 const EMPTY = { type: "FeatureCollection", features: [] };
@@ -61,6 +61,7 @@ export function createMapView(container, handlers) {
   map.on("mouseout", () => handlers.onPointLeft());
   map.on("movestart", () => handlers.onPointLeft());
   map.on("moveend", () => handlers.onMoved());
+  map.on("move", () => handlers.onMoving());
 
   return {
     map,
@@ -81,22 +82,64 @@ export function createMapView(container, handlers) {
     // How many pixels of the picture a hexagon of this resolution is wide (0.0132 degrees of longitude at resolution 8 in
     // the middle of Germany; each coarser resolution is the square root of 7 times as wide).
     hexagonPixels(box, resolution) { return 0.0132 * Math.pow(7, (8 - resolution) / 2) * this.pictureOf(box).acrossFactor; },
-    // squaresOfResolution: null, or the resolution of hexagons that are painted as squares; the lists then hold longitude
-    // and latitude of the centres in turn.
-    paintHexagons(box, groups, drawOutlines, squaresOfResolution) {
+    // Paints the tiles whose centres lie in the box straight into the pixels of the picture, each as a stamp of the shape
+    // of the tile nearest to the middle of the box (the tiles of one view are near enough alike). About twenty times as
+    // fast as drawing every hexagon as a path. Returns the number of tiles.
+    // heights: Mercator height per tile; colourNumbers: per tile, a number in colourList; cornersOfTile(tile): longitude
+    // and Mercator height of its corners in turn.
+    paintStamps(box, longitudesE7, heights, colourNumbers, colourList, cornersOfTile) {
+      const mercator = (latitude) => Math.log(Math.tan(Math.PI / 4 + Math.max(-85, Math.min(85, latitude)) * Math.PI / 360));
+      const top = mercator(box.north), bottom = mercator(box.south), { width, height, acrossFactor } = this.pictureOf(box), downFactor = height / (top - bottom);
+      hexagonCanvas.width = width; hexagonCanvas.height = height;
+      const context = hexagonCanvas.getContext("2d"), image = context.createImageData(width, height), pixels = new Uint32Array(image.data.buffer);
+      const inks = colourList.map((colour) => { const parts = colour.startsWith("#") ? [1, 3, 5].map((at) => parseInt(colour.slice(at, at + 2), 16)) : colour.match(/\d+/g).map(Number); return (0xFF000000 | (parts[2] << 16) | (parts[1] << 8) | parts[0]) >>> 0; });
+      const westE7 = box.west * 1e7, eastE7 = box.east * 1e7, acrossE7 = acrossFactor / 1e7, middleE7 = (westE7 + eastE7) / 2, middleHeight = (top + bottom) / 2;
+      const found = [];
+      let nearest = -1, nearestDistance = Infinity;
+      for (let tile = 0; tile < heights.length; tile++) {
+        const longitude = longitudesE7[tile], tileHeight = heights[tile];
+        if (longitude < westE7 || longitude > eastE7 || tileHeight < bottom || tileHeight > top) continue;
+        found.push(tile);
+        const distance = Math.abs(longitude - middleE7) * acrossE7 + Math.abs(tileHeight - middleHeight) * downFactor;
+        if (distance < nearestDistance) { nearestDistance = distance; nearest = tile; }
+      }
+      if (nearest >= 0) {
+        // The stamp: per row of pixels, from where to where the model tile reaches, a little widened so that no gaps stay.
+        const corners = cornersOfTile(nearest), across = [], down = [], widened = 0.75;
+        for (let corner = 0; corner < corners.length; corner += 2) { across.push((corners[corner] * 1e7 - longitudesE7[nearest]) * acrossE7); down.push((heights[nearest] - corners[corner + 1]) * downFactor); }
+        const highest = Math.min(...down), lowest = Math.max(...down), rows = [];
+        for (let row = Math.ceil(highest - widened); row <= Math.floor(lowest + widened); row++) {
+          const at = Math.min(lowest - 1e-6, Math.max(highest + 1e-6, row));
+          let from = Infinity, to = -Infinity;
+          for (let corner = 0, count = across.length; corner < count; corner++) {
+            const next = (corner + 1) % count;
+            if ((down[corner] - at) * (down[next] - at) > 0 || down[corner] === down[next]) continue;
+            const crossing = across[corner] + (across[next] - across[corner]) * (at - down[corner]) / (down[next] - down[corner]);
+            if (crossing < from) from = crossing; if (crossing > to) to = crossing;
+          }
+          if (to >= from) rows.push(row, Math.round(from - widened), Math.max(Math.round(from - widened) + 1, Math.round(to + widened)));
+        }
+        if (!rows.length) rows.push(0, 0, 1);
+        for (const tile of found) {
+          const middleAcross = Math.round((longitudesE7[tile] - westE7) * acrossE7), middleDown = Math.round((top - heights[tile]) * downFactor), ink = inks[colourNumbers[tile]];
+          for (let part = 0; part < rows.length; part += 3) {
+            const row = middleDown + rows[part];
+            if (row < 0 || row >= height) continue;
+            const end = row * width + Math.min(width, middleAcross + rows[part + 2]);
+            for (let at = row * width + Math.max(0, middleAcross + rows[part + 1]); at < end; at++) pixels[at] = ink;
+          }
+        }
+      }
+      context.putImageData(image, 0, 0);
+      this.showPicture(box);
+      return found.length;
+    },
+    paintHexagons(box, groups, drawOutlines) {
       const mercator = (latitude) => Math.log(Math.tan(Math.PI / 4 + Math.max(-85, Math.min(85, latitude)) * Math.PI / 360));
       const top = mercator(box.north), bottom = mercator(box.south), { width, height, acrossFactor } = this.pictureOf(box);
       hexagonCanvas.width = width; hexagonCanvas.height = height;                     // also clears it
       const context = hexagonCanvas.getContext("2d"), downFactor = height / (top - bottom);
       context.lineJoin = "round";
-      if (squaresOfResolution != null) {
-        const side = Math.max(1, this.hexagonPixels(box, squaresOfResolution)) + 0.6, half = side / 2;
-        for (const [colour, list] of groups) {
-          context.fillStyle = colour;
-          for (let number = 0; number < list.length; number += 2) context.fillRect((list[number] - box.west) * acrossFactor - half, (top - mercator(list[number + 1])) * downFactor - half, side, side);
-        }
-        groups = new Map();
-      }
       // Painted in batches: one path with tens of thousands of hexagons takes seconds, many short ones do not.
       const batch = 300;
       for (const [colour, list] of groups) {
@@ -112,6 +155,10 @@ export function createMapView(container, handlers) {
           context.fill(); context.stroke();   // the stroke closes the hairline gaps between neighbours
         }
       }
+      this.showPicture(box);
+    },
+    // Puts the painted picture on the map at the place of the box.
+    showPicture(box) {
       hexagonCorners = [[box.west, box.north], [box.east, box.north], [box.east, box.south], [box.west, box.south]];
       const source = map.getSource("hexagons");
       if (source) { source.setCoordinates(hexagonCorners); source.play(); map.triggerRepaint(); map.once("render", () => source.pause()); }

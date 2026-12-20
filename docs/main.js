@@ -1,20 +1,20 @@
 // The page: places, switches, dayparts, search, and the wiring between the map, the calculations and the colours.
-import { settings, KINDS_OF_DAY, DIRECTIONS, TICKET_MODES, DETAIL_CHOICES } from "./settings.js?v=f8ef31700b";
-import { loadManifest, removeOutdatedDataFiles } from "./data.js?v=f8ef31700b";
-import { loadTiles, tileAt, hexagonAt, outlineOf, cornersOf, hexagonsInBox, tileIdentifierText, tileOfIdentifierText } from "./tiles.js?v=f8ef31700b";
-import { hourShares, minutesOfTile, combineTiles, summariseLevel, colourOf, COLOUR_RANGES, minutesText, NO_CONNECTION_COLOUR } from "./combine.js?v=f8ef31700b";
-import { createCalculations } from "./calculations.js?v=f8ef31700b";
-import { createMapView, CREDITS } from "./mapview.js?v=f8ef31700b";
-import { search, loadStations } from "./search.js?v=f8ef31700b";
+import { settings, KINDS_OF_DAY, DIRECTIONS, TICKET_MODES } from "./settings.js?v=8cfc195172";
+import { loadManifest, removeOutdatedDataFiles } from "./data.js?v=8cfc195172";
+import { loadTiles, tileAt, hexagonAt, outlineOf, cornersOf, tilesInBox, tileHeights, tileIdentifierText, tileOfIdentifierText } from "./tiles.js?v=8cfc195172";
+import { hourShares, minutesOfTile, combineTiles, colourOf, colourNumbersOf, COLOUR_LIST, COLOUR_RANGES, minutesText, NO_CONNECTION_COLOUR } from "./combine.js?v=8cfc195172";
+import { createCalculations } from "./calculations.js?v=8cfc195172";
+import { createMapView, CREDITS } from "./mapview.js?v=8cfc195172";
+import { search, loadStations } from "./search.js?v=8cfc195172";
 
 const element = (identifier) => document.getElementById(identifier);
 const DEFAULT_DAYPARTS = [
   { name: "Morning", hours: [6, 7, 8, 9], weight: 2 }, { name: "Day", hours: [10, 11, 12, 13, 14, 15], weight: 1 },
   { name: "Evening", hours: [16, 17, 18, 19], weight: 2 }, { name: "Night", hours: [20, 21, 22, 23, 0, 1, 2, 3, 4, 5], weight: 1 },
 ];
-const state = { places: [], direction: "to", kindOfDay: "weekday", ticketMode: "all", detail: "normal", dayparts: structuredClone(DEFAULT_DAYPARTS), activeDaypart: -1, selection: null };
+const state = { places: [], direction: "to", kindOfDay: "weekday", ticketMode: "all", dayparts: structuredClone(DEFAULT_DAYPARTS), activeDaypart: -1, selection: null };
 let manifest = null, tiles = null, stations = null, calculations = null, mapView = null;
-let tileValues = null, tilesWithoutConnection = 0, levelValues = new Map(), countedJobs = [], shares = null, drawn = null;
+let tileValues = null, tilesWithoutConnection = 0, tileColours = null, countedJobs = [], shares = null, drawn = null;
 let loadingText = "Loading…", backgroundAvailable = true, finderNoteTimer = null;
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -23,7 +23,7 @@ let loadingText = "Loading…", backgroundAvailable = true, finderNoteTimer = nu
 function persist() {
   try {
     localStorage.setItem(settings.storageKey, JSON.stringify({ places: state.places.map(({ identifierText, name, weight }) => ({ identifierText, name, weight })),
-      direction: state.direction, kindOfDay: state.kindOfDay, ticketMode: state.ticketMode, detail: state.detail, dayparts: state.dayparts, activeDaypart: state.activeDaypart }));
+      direction: state.direction, kindOfDay: state.kindOfDay, ticketMode: state.ticketMode, dayparts: state.dayparts, activeDaypart: state.activeDaypart }));
   } catch (error) { /* storage is switched off: the page works, it only forgets */ }
 }
 function restore() {
@@ -37,7 +37,6 @@ function restore() {
   if (DIRECTIONS.some((direction) => direction.key === kept.direction)) state.direction = kept.direction;
   if (KINDS_OF_DAY.some((kind) => kind.key === kept.kindOfDay)) state.kindOfDay = kept.kindOfDay;
   if (TICKET_MODES.some((mode) => mode.key === kept.ticketMode)) state.ticketMode = kept.ticketMode;
-  if (DETAIL_CHOICES.some((choice) => choice.key === kept.detail)) state.detail = kept.detail;
   if (Array.isArray(kept.dayparts) && kept.dayparts.length) {
     const dayparts = kept.dayparts.map((daypart) => ({ name: String(daypart.name || "?").slice(0, 40), weight: Number(daypart.weight) >= 0 ? Number(daypart.weight) : 0,
       hours: [...new Set((Array.isArray(daypart.hours) ? daypart.hours : []).filter((hour) => Number.isInteger(hour) && hour >= 0 && hour < 24))] }));
@@ -64,35 +63,42 @@ function refreshValues() {
   if (calculations) for (const job of wantedJobs()) { const minutes = calculations.resultOf(job); if (minutes) countedJobs.push(Object.assign(job, { minutes })); }
   if (shares && countedJobs.length) { tileValues = combineTiles(countedJobs, shares, tiles.count); tilesWithoutConnection = 0; for (const value of tileValues) if (value !== value) tilesWithoutConnection++; }
   else tileValues = null;
-  levelValues = new Map();
+  tileColours = tileValues ? colourNumbersOf(tileValues) : null;
   drawHexagons(true); renderSelection();
 }
 let refreshScheduled = false;
 function refreshValuesSoon() { if (!refreshScheduled) { refreshScheduled = true; requestAnimationFrame(() => { refreshScheduled = false; refreshValues(); }); } }
 
-function valuesOfLevel(levelNumber) {
-  if (!levelValues.has(levelNumber)) levelValues.set(levelNumber, summariseLevel(tiles.levels[levelNumber], tileValues));
-  return levelValues.get(levelNumber);
-}
-
-function drawHexagons(evenIfUnmoved) {
+// Paints the tiles of the visible part of the map and a margin around it. whileMoving: the map is still being dragged or
+// zoomed; then a small change of zoom alone is no reason to paint again, as the picture is stretched with the map.
+let lastPaintEnd = 0, lastPaintMilliseconds = 0;
+function drawHexagons(evenIfUnmoved, whileMoving) {
   if (!mapView || !tiles) return;
   const visible = mapView.box(0), zoom = mapView.map.getZoom();
-  if (!evenIfUnmoved && drawn && drawn.zoom === zoom && visible.west >= drawn.box.west && visible.east <= drawn.box.east && visible.south >= drawn.box.south && visible.north <= drawn.box.north) return;
-  const box = mapView.box(0.2);
+  const zoomFits = drawn && (whileMoving ? Math.abs(drawn.zoom - zoom) < settings.zoomChangeThatRepaintsWhileMoving : drawn.zoom === zoom);
+  if (!evenIfUnmoved && zoomFits && visible.west >= drawn.box.west && visible.east <= drawn.box.east && visible.south >= drawn.box.south && visible.north <= drawn.box.north) return;
+  const box = mapView.box(settings.paintedMarginShare), start = performance.now();
   if (!tileValues) { drawn = null; mapView.paintHexagons(box, new Map(), false); renderLegend(); return; }
-  const chosen = hexagonsInBox(tiles, box.west, box.south, box.east, box.north, settings.largestHexagonCountByDetail[state.detail]), values = valuesOfLevel(chosen.levelNumber), groups = new Map();
-  // Hexagons too narrow to be seen as such are painted as squares around their centres, which needs no outlines.
-  const asSquares = mapView.hexagonPixels(box, chosen.level.resolution) < settings.narrowestHexagonPixels;
-  for (const index of chosen.indices) {
-    const colour = colourOf(values[index]);
-    let list = groups.get(colour);
-    if (!list) groups.set(colour, (list = []));
-    if (asSquares) list.push(chosen.level.longitudeE7[index] / 1e7, chosen.level.latitudeE7[index] / 1e7); else list.push(cornersOf(chosen.level, index));
+  let count;
+  // Small tiles are stamped into the picture; larger ones are drawn as hexagons, with outlines when zoomed in far.
+  if (mapView.hexagonPixels(box, tiles.resolution) < settings.narrowestHexagonPixels) count = mapView.paintStamps(box, tiles.longitudeE7, tileHeights(tiles), tileColours, COLOUR_LIST, (tile) => cornersOf(tiles.levels[0], tile));
+  else {
+    const found = tilesInBox(tiles, box.west, box.south, box.east, box.north), lists = COLOUR_LIST.map(() => []), groups = new Map();
+    for (const tile of found) lists[tileColours[tile]].push(cornersOf(tiles.levels[0], tile));
+    lists.forEach((list, number) => { if (list.length) groups.set(COLOUR_LIST[number], list); });
+    mapView.paintHexagons(box, groups, zoom >= 11.5);
+    count = found.length;
   }
-  drawn = { box, zoom, levelNumber: chosen.levelNumber, count: chosen.indices.length };
-  mapView.paintHexagons(box, groups, chosen.levelNumber === 0 && zoom >= 11.5, asSquares ? chosen.level.resolution : null);
+  drawn = { box, zoom, levelNumber: 0, count };
+  lastPaintEnd = performance.now(); lastPaintMilliseconds = lastPaintEnd - start;
   renderLegend();
+}
+// While the map moves: at most once per frame, and with a pause twice as long as the last painting took.
+let movingPaintScheduled = false;
+function drawWhileMoving() {
+  if (movingPaintScheduled) return;
+  movingPaintScheduled = true;
+  requestAnimationFrame(() => { movingPaintScheduled = false; if (performance.now() - lastPaintEnd >= 2 * lastPaintMilliseconds) drawHexagons(false, true); });
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -123,7 +129,6 @@ function renderLegend() {
   const parts = ["Weighted mean travel time, door to door, waiting included. A colour means the same minutes everywhere."];
   if (countedJobs.length < wanted) parts.push("So far " + countedJobs.length + " of " + wanted + " places are in.");
   if (tilesWithoutConnection) parts.push("<span class=\"swatch\" style=\"background:" + NO_CONNECTION_COLOUR + "\"></span> no connection within 24 hours.");
-  if (drawn && drawn.levelNumber > 0) parts.push("Zoomed out: each hexagon shows the shortest time among the tiles inside it.");
   note.innerHTML = parts.join(" ");
 }
 
@@ -248,13 +253,7 @@ function showTooltip(latitude, longitude, x, y) {
   if (!tileValues || !drawn) { tooltip.hidden = true; return; }
   const level = tiles.levels[drawn.levelNumber], index = hexagonAt(level, latitude, longitude);
   if (index < 0) { tooltip.hidden = true; return; }
-  let lines;
-  if (drawn.levelNumber === 0) lines = ["<span class=\"quietText\">" + escapeText(nameOfTile(index)) + "</span>", ...valueLines(index)];
-  else {
-    const value = valuesOfLevel(drawn.levelNumber)[index], tileCount = level.firstTile[index + 1] - level.firstTile[index];
-    lines = ["<b>" + minutesText(value) + "</b>" + (value === value ? betterThanText(value) : ""),
-      "<span class=\"quietText\">shortest of " + tileCount + " tiles, " + Math.round(level.population[index]).toLocaleString("en") + " residents · zoom in for single tiles</span>"];
-  }
+  const lines = ["<span class=\"quietText\">" + escapeText(nameOfTile(index)) + "</span>", ...valueLines(index)];
   tooltip.innerHTML = lines.join("<br>"); tooltip.hidden = false;
   const mapBox = element("map").getBoundingClientRect();
   tooltip.style.left = Math.min(mapBox.left + x + 14, window.innerWidth - tooltip.offsetWidth - 8) + "px";
@@ -324,7 +323,6 @@ function renderSwitches() {
   renderSwitch(element("directionSwitch"), DIRECTIONS, state.direction, (key) => { state.direction = key; switchesChanged(); });
   renderSwitch(element("kindOfDaySwitch"), KINDS_OF_DAY, state.kindOfDay, (key) => { state.kindOfDay = key; switchesChanged(); });
   renderSwitch(element("ticketSwitch"), TICKET_MODES, state.ticketMode, (key) => { state.ticketMode = key; switchesChanged(); });
-  renderSwitch(element("detailSwitch"), DETAIL_CHOICES, state.detail, (key) => { state.detail = key; persist(); renderSwitches(); drawHexagons(true); });
 }
 function switchesChanged() { persist(); renderSwitches(); askForCalculations(); refreshValues(); }
 
@@ -400,6 +398,7 @@ async function start() {
     onPoint: (latitude, longitude, x, y) => { if (tiles) showTooltip(latitude, longitude, x, y); },
     onPointLeft: () => { element("tooltip").hidden = true; },
     onMoved: () => drawHexagons(false),
+    onMoving: drawWhileMoving,
     onBackground: (isAvailable) => { backgroundAvailable = isAvailable; if (!isAvailable) showFinderNote("The background map is not answering. Everything else works; search for a place to find your way.", true); },
   });
 

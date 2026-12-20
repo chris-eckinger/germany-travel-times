@@ -22,7 +22,7 @@
 - Access lists chosen per kind of day (Saturday holes fixed); site checks 66 of 66.
 
 - Live since 20 Dec: D-Ticket switch, fixed colours in four ranges, rank switch removed; site checks 86 of 86. A monthly workflow keeps each timetable download as a release.
-- Live since 20 Dec (later): five colours in steps, lighter = shorter; selector for zoomed-out detail (coarse, normal, fine); a zoomed-out hexagon shows the shortest time of its tiles; fourth detail choice "tiles". Site checks not re-run since 86 of 86.
+- Live since 20 Dec (later): five colours in steps, lighter = shorter, green first; single tiles at every zoom, painted also while the map is dragged. Site checks not re-run since 86 of 86 and need updating (they still expect coarser hexagons when zoomed out).
 
 **Next**
 - To publish again: `python3 -I package_site.py`, copy `site/` to `docs/` (keep `docs/.nojekyll`), commit, push; then check the public address, not only the local copy (the first publish missed `docs/data` because of an ignore rule).

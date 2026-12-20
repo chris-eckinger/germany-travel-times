@@ -1,8 +1,8 @@
 // The tiles of Germany (H3 resolution 8) with their access lists and residents, and the coarser hexagons that summarise
 // them when the map is zoomed out. Tiles are sorted by their H3 id, so the tiles inside one coarser hexagon lie next to
 // each other, and a tile is found by its id with a binary search.
-import { fetchDataFile, readContainerDirectory, unpackStream } from "./data.js?v=f8ef31700b";
-import { settings } from "./settings.js?v=f8ef31700b";
+import { fetchDataFile, readContainerDirectory, unpackStream } from "./data.js?v=8cfc195172";
+import { settings } from "./settings.js?v=8cfc195172";
 
 const h3 = globalThis.h3;
 export const TILE_RESOLUTION = 8;
@@ -63,7 +63,7 @@ export async function loadTiles(manifest, reportProgress) {
 function buildLevels(tiles) {
   const levels = [{ resolution: TILE_RESOLUTION, count: tiles.count, high: tiles.high, low: tiles.low, latitudeE7: tiles.latitudeE7, longitudeE7: tiles.longitudeE7,
     population: tiles.population, firstTile: null, boundaries: new Map() }];
-  for (let resolution = TILE_RESOLUTION - 1; resolution >= settings.coarsestResolution; resolution--) {
+  for (let resolution = TILE_RESOLUTION - 1; resolution >= TILE_RESOLUTION; resolution--) {
     const highs = [], lows = [], firstTiles = [];
     let lastHigh = -1, lastLow = -1;
     for (let tile = 0; tile < tiles.count; tile++) {
@@ -117,18 +117,14 @@ export function cornersOf(level, index) {
   return corners;
 }
 
-// Chooses the finest level that puts at most the allowed number of hexagons into the box, and lists them.
-export function hexagonsInBox(tiles, west, south, east, north, largestCount) {
-  const westE7 = west * 1e7, eastE7 = east * 1e7, southE7 = south * 1e7, northE7 = north * 1e7;
-  for (const [number, level] of tiles.levels.entries()) {
-    const found = [], latitudes = level.latitudeE7, longitudes = level.longitudeE7, isLast = number === tiles.levels.length - 1;
-    for (let index = 0; index < level.count; index++) {
-      if (latitudes[index] >= southE7 && latitudes[index] <= northE7 && longitudes[index] >= westE7 && longitudes[index] <= eastE7) {
-        found.push(index);
-        if (found.length > largestCount && !isLast) break;
-      }
-    }
-    if (found.length <= largestCount || isLast) return { levelNumber: number, level, indices: found };
-  }
-  return null;
+// The tiles whose centres lie in the box.
+export function tilesInBox(tiles, west, south, east, north) {
+  const westE7 = west * 1e7, eastE7 = east * 1e7, southE7 = south * 1e7, northE7 = north * 1e7, latitudes = tiles.latitudeE7, longitudes = tiles.longitudeE7, found = [];
+  for (let tile = 0; tile < tiles.count; tile++) if (latitudes[tile] >= southE7 && latitudes[tile] <= northE7 && longitudes[tile] >= westE7 && longitudes[tile] <= eastE7) found.push(tile);
+  return found;
+}
+// The Mercator height of every tile's centre, for painting the tiles as squares.
+export function tileHeights(tiles) {
+  if (!tiles.heights) { tiles.heights = new Float32Array(tiles.count); for (let tile = 0; tile < tiles.count; tile++) tiles.heights[tile] = mercatorHeight(tiles.latitudeE7[tile] / 1e7); }
+  return tiles.heights;
 }

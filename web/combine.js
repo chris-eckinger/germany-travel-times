@@ -50,19 +50,6 @@ export function combineTiles(calculations, shares, tileCount) {
   return values;
 }
 
-// Values of a coarser level, one per hexagon: the shortest time among the tiles inside it that have a connection.
-// A hexagon in which no tile has a connection has none itself.
-export function summariseLevel(level, tileValues) {
-  if (!level.firstTile) return tileValues;
-  const values = new Float32Array(level.count);
-  for (let index = 0; index < level.count; index++) {
-    let shortest = Infinity;
-    for (let tile = level.firstTile[index]; tile < level.firstTile[index + 1]; tile++) if (tileValues[tile] < shortest) shortest = tileValues[tile];  // NaN is never smaller
-    values[index] = shortest === Infinity ? NaN : shortest;
-  }
-  return values;
-}
-
 // Colours: the fixed ranges of settings.colourRanges. A value on a border belongs to the range above it (30 min is "medium").
 const parseColour = (text) => [parseInt(text.slice(1, 3), 16), parseInt(text.slice(3, 5), 16), parseInt(text.slice(5, 7), 16)];
 const blend = (from, to, share) => "rgb(" + from.map((part, index) => Math.round(part + (to[index] - part) * share)).join(",") + ")";
@@ -80,6 +67,20 @@ export function colourOf(value) {
   if (value !== value) return NO_CONNECTION_COLOUR;
   const range = rangeOf(value);
   return range.colours[range.borders.filter((border) => value >= border).length];
+}
+// All colours as one list (the last is "no connection"), and the number of a value's colour in it; for painting many tiles.
+export const COLOUR_LIST = [...COLOUR_RANGES.flatMap((range) => range.colours), NO_CONNECTION_COLOUR];
+const borderList = COLOUR_RANGES.flatMap((range) => [...range.borders, range.upTo]).slice(0, -1);
+export function colourNumbersOf(values) {
+  const numbers = new Uint8Array(values.length);
+  for (let index = 0; index < values.length; index++) {
+    const value = values[index];
+    let number = 0;
+    if (value !== value) number = COLOUR_LIST.length - 1;
+    else while (number < borderList.length && value >= borderList[number]) number++;
+    numbers[index] = number;
+  }
+  return numbers;
 }
 export function minutesText(value) {
   if (value !== value) return "no connection";
