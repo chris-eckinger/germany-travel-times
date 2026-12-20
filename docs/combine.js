@@ -3,7 +3,7 @@
 //   the travel minutes)), as in the Frankfurt map.
 //   An hour without a usable connection counts as 24 hours, as the Frankfurt map counted its cut-off. A tile that has no
 //   usable connection to one of the places in any counted hour gets no value at all ("no connection").
-import { settings , FIVE_COLOUR_RANGES } from "./settings.js?v=f2b6122791";
+import { settings } from "./settings.js?v=338956378d";
 
 const HOURS = 24;
 export const NO_CONNECTION_COLOUR = settings.noConnectionColour;
@@ -73,19 +73,16 @@ export function summariseLevel(level, tileValues, tilePopulation) {
 const parseColour = (text) => [parseInt(text.slice(1, 3), 16), parseInt(text.slice(3, 5), 16), parseInt(text.slice(5, 7), 16)];
 const blend = (from, to, share) => "rgb(" + from.map((part, index) => Math.round(part + (to[index] - part) * share)).join(",") + ")";
 // Per range: { name, label, from, upTo, spread, colours: the shades, the shortest times first }.
-const builtRanges = (definitions) => definitions.map((range, index) => {
-  const from = index ? definitions[index - 1].upTo : 0, shades = settings.shadesPerColourRange, colours = [];
-  for (let shade = 0; shade < shades; shade++) colours.push(blend(parseColour(range.strongest), parseColour(range.palest), shade / (shades - 1)));
-  return { name: range.name, label: range.label, from, upTo: range.upTo, spread: range.spread, colours };
+// stepped: each range is cut at its stepBorders into fields of one colour each, from stepStrongest to stepPalest.
+const builtRanges = (definitions, stepped) => definitions.map((range, index) => {
+  const from = index ? definitions[index - 1].upTo : 0, colours = [];
+  const shades = stepped ? range.stepBorders.length + 1 : settings.shadesPerColourRange;
+  const strongest = parseColour(stepped ? range.stepStrongest : range.strongest), palest = parseColour(stepped ? range.stepPalest : range.palest);
+  for (let shade = 0; shade < shades; shade++) colours.push(blend(strongest, palest, shade / (shades - 1)));
+  return { name: range.name, label: range.label, from, upTo: range.upTo, spread: range.spread, colours, borders: stepped ? range.stepBorders : null };
 });
-export const COLOUR_RANGES = builtRanges(settings.colourRanges);
-// Trial switch: "30" is the scale of settings.colourRanges, "45" moves its first border, "five" is FIVE_COLOUR_RANGES.
-export function setColourScale(key) {
-  let definitions = settings.colourRanges;
-  if (key === "five") definitions = FIVE_COLOUR_RANGES;
-  if (key === "45") definitions = settings.colourRanges.map((range, index) => (index === 0 ? { ...range, upTo: 45, label: "\u2264 45 min" } : index === 1 ? { ...range, label: "45 min\u20132 h" } : range));
-  COLOUR_RANGES.splice(0, COLOUR_RANGES.length, ...builtRanges(definitions));
-}
+export const COLOUR_RANGES = builtRanges(settings.colourRanges, false);
+export function setColourScale(key) { COLOUR_RANGES.splice(0, COLOUR_RANGES.length, ...builtRanges(settings.colourRanges, key === "steps")); }
 export function rangeOf(value) {
   for (const range of COLOUR_RANGES) if (value < range.upTo) return range;
   return COLOUR_RANGES[COLOUR_RANGES.length - 1];
@@ -98,6 +95,7 @@ export function positionInRange(range, value) {
 export function colourOf(value) {
   if (value !== value) return NO_CONNECTION_COLOUR;
   const range = rangeOf(value);
+  if (range.borders) return range.colours[range.borders.filter((border) => value >= border).length];
   return range.colours[Math.min(range.colours.length - 1, Math.floor(positionInRange(range, value) * range.colours.length))];
 }
 export function minutesText(value) {

@@ -12,7 +12,7 @@ const DEFAULT_DAYPARTS = [
   { name: "Morning", hours: [6, 7, 8, 9], weight: 2 }, { name: "Day", hours: [10, 11, 12, 13, 14, 15], weight: 1 },
   { name: "Evening", hours: [16, 17, 18, 19], weight: 2 }, { name: "Night", hours: [20, 21, 22, 23, 0, 1, 2, 3, 4, 5], weight: 1 },
 ];
-const state = { places: [], direction: "to", kindOfDay: "weekday", ticketMode: "all", colourScale: "30", dayparts: structuredClone(DEFAULT_DAYPARTS), activeDaypart: -1, selection: null };
+const state = { places: [], direction: "to", kindOfDay: "weekday", ticketMode: "all", colourScale: "gradient", dayparts: structuredClone(DEFAULT_DAYPARTS), activeDaypart: -1, selection: null };
 let manifest = null, tiles = null, stations = null, calculations = null, mapView = null;
 let tileValues = null, tilesWithoutConnection = 0, levelValues = new Map(), countedJobs = [], shares = null, drawn = null;
 let loadingText = "Loading…", backgroundAvailable = true, finderNoteTimer = null;
@@ -109,7 +109,9 @@ function renderLegend() {
       const bar = document.createElement("div"); bar.className = "legendBar";
       for (const colour of range.colours) { const field = document.createElement("span"); field.style.background = colour; bar.append(field); }
       const ends = document.createElement("div"); ends.className = "legendEnds";
-      ends.innerHTML = "<span>" + legendEnd(range.from) + "</span><span>" + legendEnd(range.upTo) + "</span>";
+      // Gradient: the two ends. Steps: only the borders between the fields; the label above already names the ends.
+      if (range.borders) { ends.style.justifyContent = "space-evenly"; ends.innerHTML = range.borders.map((border) => "<span>" + (border < 60 ? border : border / 60) + "</span>").join(""); }
+      else ends.innerHTML = "<span>" + legendEnd(range.from) + "</span><span>" + legendEnd(range.upTo) + "</span>";
       const label = document.createElement("div"); label.className = "legendRangeLabel"; label.textContent = range.label;
       part.append(label, bar, ends); scale.append(part);
     }

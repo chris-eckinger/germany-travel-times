@@ -16,15 +16,16 @@ export const settings = {
   largestHexagonCount: 20000,
   coarsestResolution: 5,
   hexagonOpacity: 0.68,
-  // Colours: four ranges of travel minutes, the same everywhere and at every zoom. Each range has one hue that runs
+  // Colours: five ranges of travel minutes, the same everywhere and at every zoom. Each range has one hue that runs
   // without a pause from strong (the shortest time of the range) to pale (the longest); there is no blending across a
   // border. The last range ends at the cap of 24 hours. "even": equal minutes take equal shares of the range;
   // "ratio": each doubling of the minutes takes the same share, so that 7 h and 9 h differ as clearly as 14 h and 18 h.
   colourRanges: [
-    { name: "short", label: "≤ 30 min", upTo: 30, spread: "even", strongest: "#08306b", palest: "#6baee8" },
-    { name: "medium", label: "30 min–2 h", upTo: 120, spread: "ratio", strongest: "#e08a00", palest: "#fff1b8" },
-    { name: "far", label: "2–6 h", upTo: 360, spread: "ratio", strongest: "#5c0011", palest: "#d9544f" },
-    { name: "veryFar", label: "6–24 h", upTo: 1440, spread: "ratio", strongest: "#3b0f6b", palest: "#c9a8ea" },
+    { name: "short", label: "\u2264 30 min", upTo: 30, spread: "even", strongest: "#00594c", palest: "#8fdcc9", stepBorders: [15], stepStrongest: "#00524a", stepPalest: "#7fdcc8" },
+    { name: "easy", label: "\u00bd\u20131 h", upTo: 60, spread: "ratio", strongest: "#08306b", palest: "#6baee8", stepBorders: [40, 50], stepStrongest: "#0a2f6e", stepPalest: "#9ccdf7" },
+    { name: "medium", label: "1\u20132 h", upTo: 120, spread: "ratio", strongest: "#e08a00", palest: "#fff1b8", stepBorders: [90], stepStrongest: "#d47800", stepPalest: "#ffe58f" },
+    { name: "far", label: "2\u20136 h", upTo: 360, spread: "ratio", strongest: "#5c0011", palest: "#d9544f", stepBorders: [180, 240, 300], stepStrongest: "#42000b", stepPalest: "#ffbdb3" },
+    { name: "veryFar", label: "6\u201324 h", upTo: 1440, spread: "ratio", strongest: "#3b0f6b", palest: "#c9a8ea", stepBorders: [480, 720, 1080], stepStrongest: "#2c0a58", stepPalest: "#dcc6f7" },
   ],
   shadesPerColourRange: 32,                          // hexagons of one shade are painted together
   noConnectionColour: "#a3a29c",
@@ -50,14 +51,8 @@ export const KINDS_OF_DAY = [
   { key: "saturday", label: "Saturday" }, { key: "sunday", label: "Sunday" },
 ];
 // "deutschlandticket": only trips the Deutschlandticket covers (the marker of prep/ticket_coverage.py) may be used.
-// Trial: three colour scales for the owner to compare. Remove the switch and the losers once he has chosen.
-export const COLOUR_SCALE_TRIALS = [{ key: "30", label: "Blue to 30" }, { key: "45", label: "Blue to 45" }, { key: "five", label: "5 colours" }];
-export const FIVE_COLOUR_RANGES = [
-  { name: "short", label: "\u2264 30 min", upTo: 30, spread: "even", strongest: "#00594c", palest: "#8fdcc9" },
-  { name: "easy", label: "\u00bd\u20131 h", upTo: 60, spread: "ratio", strongest: "#08306b", palest: "#6baee8" },
-  { name: "medium", label: "1\u20132 h", upTo: 120, spread: "ratio", strongest: "#e08a00", palest: "#fff1b8" },
-  { name: "far", label: "2\u20136 h", upTo: 360, spread: "ratio", strongest: "#5c0011", palest: "#d9544f" },
-  { name: "veryFar", label: "6\u201324 h", upTo: 1440, spread: "ratio", strongest: "#3b0f6b", palest: "#c9a8ea" },
-];
+// Trial: the same five ranges, either as gradients or in clear steps (stepBorders above), for the owner to compare.
+// Remove the switch and the loser once he has chosen.
+export const COLOUR_SCALE_TRIALS = [{ key: "gradient", label: "Colours: gradient" }, { key: "steps", label: "Colours: steps" }];
 export const TICKET_MODES = [{ key: "all", label: "All connections" }, { key: "deutschlandticket", label: "D-Ticket only" }];
 export const DIRECTIONS = [{ key: "to", label: "→ to the places" }, { key: "from", label: "← from the places" }];
