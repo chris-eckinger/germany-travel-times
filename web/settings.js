@@ -34,16 +34,15 @@ export const settings = {
   // zoom at least this share of the tile's area stays free of it.
   markerOutlineVisibleShare: 0.6,
   markerOutlineLargestPixels: 3,
-  // Without badges, a place shows its badge and name when the pointer is on its tile or this near to its spot.
-  markerPointingPixels: 10,
-  markerColours: { dark: "#0b0b0b", bright: "#ff00c8" },
+  // A place shows its badge and name when the pointer is this near to its spot: the larger of a number of pixels and
+  // a number of tile radii (1 is the tile itself). Trial with three reaches, see POINTING_TRIALS.
+  markerPointing: { near: { pixels: 10, tileRadii: 1 }, medium: { pixels: 20, tileRadii: 2.5 }, wide: { pixels: 36, tileRadii: 4.5 } },
+  tileOuterRadiusMetres: 461,                        // centre to a corner, resolution 8
+  markerColour: "#0b0b0b",
   tileInnerRadiusMetres: 400,                        // centre to the middle of an edge, resolution 8 (edge about 461 m)
-  // The filter "only up to ...": tiles within the chosen time are painted, all others are left out entirely, so that
-  // they do not draw the eye. "one colour": every tile within is painted in filterColour.
-  filterColour: "#12a150",
-  // What the tiles beyond the chosen time get, so that the background map does not show through: a pale grey, or a dark
-  // tone that sets the tiles within the time off as strongly as possible.
-  filterRestColours: { grey: "#d9d8d3", dark: "#23262d" },
+  // The filter "within ...": tiles within the chosen time keep the colours of the scale, all others get this grey, and
+  // the picture is fully opaque so that the land of the background map does not show through.
+  filterRestColour: "#d9d8d3",
   filterOpacity: 1,
   notCalculatedYetColour: "#d3d2cc",                 // the tiles while the first result is still being calculated
   largestCanvasSide: 2048,                           // pixels of the picture the hexagons are painted on
@@ -76,17 +75,8 @@ export const KINDS_OF_DAY = [
   { key: "saturday", label: "Saturday" }, { key: "sunday", label: "Sunday" },
 ];
 // "deutschlandticket": only trips the Deutschlandticket covers (the marker of prep/ticket_coverage.py) may be used.
-// Trials on how a place is marked on the map; remove the switches and the losers once the owner has chosen.
-// "pin": a small badge on a stem above the spot; "ring": no badge.
-export const MARKER_TRIALS = [{ key: "pin", label: "Markers: pin" }, { key: "ring", label: "no badge" }];
-// What marks the spot itself: a thin open ring, or the traced border of the place's tile (see markerOutlineVisibleShare).
-export const RING_TRIALS = [{ key: "thin", label: "Spot: ring" }, { key: "outline", label: "tile outline" }];
-// The colour of ring, outline and badge: the dark ink, or a colour that none of the travel-time ranges uses.
-export const MARKER_COLOUR_TRIALS = [{ key: "dark", label: "Marker colour: dark" }, { key: "bright", label: "bright" }];
-// Trial: how the tiles that pass the filter are painted: all in one colour, or in the colours of the scale.
-export const FILTER_STYLE_TRIALS = [{ key: "one", label: "Filter: one colour" }, { key: "scale", label: "scale colours" }];
-// Trial: the colour of the tiles beyond the chosen time.
-export const FILTER_REST_TRIALS = [{ key: "grey", label: "Beyond: grey" }, { key: "dark", label: "dark" }];
+// Trial: how near the pointer must come to a place for its badge to appear; remove the switch once the owner has chosen.
+export const POINTING_TRIALS = [{ key: "near", label: "Badge when: on the tile" }, { key: "medium", label: "near" }, { key: "wide", label: "wider" }];
 export const TICKET_MODES = [{ key: "all", label: "All connections" }, { key: "deutschlandticket", label: "D-Ticket only" }];
 // "from" comes first and is where the page starts: people looking for a place to meet travel from their places.
 export const DIRECTIONS = [{ key: "from", label: "← from the places" }, { key: "to", label: "→ to the places" }];

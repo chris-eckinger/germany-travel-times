@@ -1,6 +1,6 @@
 // The map: a street map in the background (if its service answers), the hexagons underneath its labels, the outline of
 // the selected tile and the markers of the places.
-import { settings } from "./settings.js?v=aa32729e4c";
+import { settings } from "./settings.js?v=2332033690";
 
 const maplibregl = globalThis.maplibregl;
 const EMPTY = { type: "FeatureCollection", features: [] };
@@ -19,7 +19,7 @@ export function createMapView(container, handlers) {
   map.addControl(new maplibregl.AttributionControl({ compact: window.innerWidth < 700, customAttribution: CREDITS }), "bottom-right");
   map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
   map.addControl(new maplibregl.ScaleControl({ unit: "metric" }), "bottom-right");
-  let selectionData = EMPTY, placeOutlineData = EMPTY, markerColour = settings.markerColours.dark;
+  let selectionData = EMPTY, placeOutlineData = EMPTY, markerColour = settings.markerColour;
   // The hexagons are painted on a canvas of our own, which the map shows as a picture stretched over a box of the map.
   // (Handing some 20,000 hexagons to the map library as shapes cost several hundred megabytes of memory.)
   const hexagonCanvas = document.createElement("canvas");
@@ -212,11 +212,11 @@ export function createMapView(container, handlers) {
     // Without badges: show the badge and name of the place whose tile the pointer is on, or whose spot is within a few pixels.
     // With a filter the tiles cover the land of the background map completely; roads and names stay on top.
     setPictureOpacity(opacity) { if (opacity !== pictureOpacity && map.getLayer("hexagon-fill")) { pictureOpacity = opacity; map.setPaintProperty("hexagon-fill", "raster-opacity", opacity); } },
-    revealMarkers(x, y, placeNumber, none) {
+    revealMarkers(x, y, placeNumber, none, reach) {
       if (!badgesOnPointing) return;
       markers.forEach((marker, number) => {
         let near = false;
-        if (!none) { const spot = map.project([markerPlaces[number].longitude, markerPlaces[number].latitude]); near = number === placeNumber || Math.hypot(spot.x - x, spot.y - y) <= settings.markerPointingPixels; }
+        if (!none) { const spot = map.project([markerPlaces[number].longitude, markerPlaces[number].latitude]); const edge = map.project([markerPlaces[number].longitude + settings.tileOuterRadiusMetres / (111320 * Math.cos(markerPlaces[number].latitude * Math.PI / 180)), markerPlaces[number].latitude]); near = number === placeNumber || Math.hypot(spot.x - x, spot.y - y) <= Math.max(reach.pixels, reach.tileRadii * (edge.x - spot.x)); }
         marker.getElement().classList.toggle("placeMarkerWaiting", !near);
       });
     },

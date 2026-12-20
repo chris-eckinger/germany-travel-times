@@ -1,21 +1,21 @@
 // The page: places, switches, dayparts, search, and the wiring between the map, the calculations and the colours.
-import { settings, KINDS_OF_DAY, DIRECTIONS, TICKET_MODES, MARKER_TRIALS, RING_TRIALS, MARKER_COLOUR_TRIALS, FILTER_STYLE_TRIALS, FILTER_REST_TRIALS } from "./settings.js?v=aa32729e4c";
-import { loadManifest, removeOutdatedDataFiles } from "./data.js?v=aa32729e4c";
-import { loadTiles, tileAt, hexagonAt, outlineOf, cornersOf, tilesInBox, tileHeights, tileIdentifierText, tileOfIdentifierText } from "./tiles.js?v=aa32729e4c";
-import { hourShares, minutesOfTile, createAccumulator, colourOf, colourNumbersOf, COLOUR_LIST as ALL_COLOURS, FIELD_ENDS, COLOUR_RANGES, minutesText, NO_CONNECTION_COLOUR } from "./combine.js?v=aa32729e4c";
-import { createCalculations } from "./calculations.js?v=aa32729e4c";
-import { openResultStore, dataVersionOf, shortHash } from "./storage.js?v=aa32729e4c";
-import { createMapView, CREDITS } from "./mapview.js?v=aa32729e4c";
-import { search, loadStations } from "./search.js?v=aa32729e4c";
+import { settings, KINDS_OF_DAY, DIRECTIONS, TICKET_MODES, POINTING_TRIALS } from "./settings.js?v=2332033690";
+import { loadManifest, removeOutdatedDataFiles } from "./data.js?v=2332033690";
+import { loadTiles, tileAt, hexagonAt, outlineOf, cornersOf, tilesInBox, tileHeights, tileIdentifierText, tileOfIdentifierText } from "./tiles.js?v=2332033690";
+import { hourShares, minutesOfTile, createAccumulator, colourOf, colourNumbersOf, COLOUR_LIST as ALL_COLOURS, FIELD_ENDS, COLOUR_RANGES, minutesText, NO_CONNECTION_COLOUR } from "./combine.js?v=2332033690";
+import { createCalculations } from "./calculations.js?v=2332033690";
+import { openResultStore, dataVersionOf, shortHash } from "./storage.js?v=2332033690";
+import { createMapView, CREDITS } from "./mapview.js?v=2332033690";
+import { search, loadStations } from "./search.js?v=2332033690";
 
 const element = (identifier) => document.getElementById(identifier);
 const DEFAULT_DAYPARTS = [
   { name: "Morning", hours: [6, 7, 8, 9], weight: 2 }, { name: "Day", hours: [10, 11, 12, 13, 14, 15], weight: 1 },
   { name: "Evening", hours: [16, 17, 18, 19], weight: 2 }, { name: "Night", hours: [20, 21, 22, 23, 0, 1, 2, 3, 4, 5], weight: 1 },
 ];
-const state = { places: [], direction: "from", kindOfDay: "weekday", ticketMode: "all", markerStyle: "pin", ringStyle: "thin", markerColour: "dark", filterMinutes: 0, filterStyle: "one", filterRest: "grey", dayparts: structuredClone(DEFAULT_DAYPARTS), activeDaypart: -1, selection: null, ownLists: [] };
+const state = { places: [], direction: "from", kindOfDay: "weekday", ticketMode: "all", pointing: "medium", filterMinutes: 0, dayparts: structuredClone(DEFAULT_DAYPARTS), activeDaypart: -1, selection: null, ownLists: [] };
 let manifest = null, tiles = null, stations = null, calculations = null, mapView = null;
-let tileValues = null, tilesWithoutConnection = 0, colouredTiles = null, countedJobs = [], shares = null, drawn = null;
+let tileValues = null, tilesWithoutConnection = 0, smallestValue = Infinity, largestValue = -Infinity, colouredTiles = null, countedJobs = [], shares = null, drawn = null;
 let loadingText = "Loading…", backgroundAvailable = true, finderNoteTimer = null;
 let store = null, sumKept = "", sumTimer = null, batchTotal = 0;
 let accumulator = null, combining = false, changedWhileCombining = false, combiningText = "", prestoredLists = [], heldBack = false;
@@ -27,7 +27,7 @@ const LONG_RUN_MARK = settings.storageKey + "-long-run";
 function persist() {
   try {
     localStorage.setItem(settings.storageKey, JSON.stringify({ places: state.places.map(({ identifierText, name, weight }) => ({ identifierText, name, weight })),
-      direction: state.direction, kindOfDay: state.kindOfDay, ticketMode: state.ticketMode, markerStyle: state.markerStyle, ringStyle: state.ringStyle, markerColour: state.markerColour, filterMinutes: state.filterMinutes, filterStyle: state.filterStyle, filterRest: state.filterRest, dayparts: state.dayparts, activeDaypart: state.activeDaypart, lists: state.ownLists }));
+      direction: state.direction, kindOfDay: state.kindOfDay, ticketMode: state.ticketMode, pointing: state.pointing, filterMinutes: state.filterMinutes, dayparts: state.dayparts, activeDaypart: state.activeDaypart, lists: state.ownLists }));
   } catch (error) { /* storage is switched off: the page works, it only forgets */ }
 }
 function restore() {
@@ -46,12 +46,8 @@ function restore() {
   if (DIRECTIONS.some((direction) => direction.key === kept.direction)) state.direction = kept.direction;
   if (KINDS_OF_DAY.some((kind) => kind.key === kept.kindOfDay)) state.kindOfDay = kept.kindOfDay;
   if (TICKET_MODES.some((mode) => mode.key === kept.ticketMode)) state.ticketMode = kept.ticketMode;
-  if (MARKER_TRIALS.some((trial) => trial.key === kept.markerStyle)) state.markerStyle = kept.markerStyle;
-  if (RING_TRIALS.some((trial) => trial.key === kept.ringStyle)) state.ringStyle = kept.ringStyle;
+  if (POINTING_TRIALS.some((trial) => trial.key === kept.pointing)) state.pointing = kept.pointing;
   if (FIELD_ENDS.includes(kept.filterMinutes)) state.filterMinutes = kept.filterMinutes;
-  if (FILTER_STYLE_TRIALS.some((trial) => trial.key === kept.filterStyle)) state.filterStyle = kept.filterStyle;
-  if (FILTER_REST_TRIALS.some((trial) => trial.key === kept.filterRest)) state.filterRest = kept.filterRest;
-  if (MARKER_COLOUR_TRIALS.some((trial) => trial.key === kept.markerColour)) state.markerColour = kept.markerColour;
   if (Array.isArray(kept.dayparts) && kept.dayparts.length) {
     const dayparts = kept.dayparts.map((daypart) => ({ name: String(daypart.name || "?").slice(0, 40), weight: Number(daypart.weight) >= 0 ? Number(daypart.weight) : 0,
       hours: [...new Set((Array.isArray(daypart.hours) ? daypart.hours : []).filter((hour) => Number.isInteger(hour) && hour >= 0 && hour < 24))] }));
@@ -73,7 +69,7 @@ const wantedJobs = () => (heldBack ? [] : state.places.filter((place) => place.w
 function showValues() {
   shares = hourShares(state.dayparts, state.activeDaypart);
   countedJobs = calculations ? wantedJobs().filter((job) => accumulator.weightOf(calculations.keyOf(job)) > 0) : [];
-  if (shares && countedJobs.length) { tileValues = accumulator.values(shares); tilesWithoutConnection = 0; for (const value of tileValues) if (value !== value) tilesWithoutConnection++; }
+  if (shares && countedJobs.length) { tileValues = accumulator.values(shares); tilesWithoutConnection = 0; smallestValue = Infinity; largestValue = -Infinity; for (const value of tileValues) { if (value !== value) tilesWithoutConnection++; else { if (value < smallestValue) smallestValue = value; if (value > largestValue) largestValue = value; } } }
   else tileValues = null;
   colouredTiles = tileValues ? colourNumbersOf(tileValues) : null;
   drawHexagons(true); renderSelection();
@@ -152,7 +148,7 @@ function refreshValuesSoon() { if (!refreshScheduled) { refreshScheduled = true;
 let waitingColours = null, lastPaintEnd = 0, lastPaintMilliseconds = 0;
 function drawHexagons(evenIfUnmoved, whileMoving) {
   if (!mapView || !tiles) return;
-  mapView.setPictureOpacity(state.filterMinutes ? settings.filterOpacity : settings.hexagonOpacity);
+  mapView.setPictureOpacity(filterInForce() ? settings.filterOpacity : settings.hexagonOpacity);
   const visible = mapView.box(0), zoom = mapView.map.getZoom();
   const zoomFits = drawn && (whileMoving ? Math.abs(drawn.zoom - zoom) < settings.zoomChangeThatRepaintsWhileMoving : drawn.zoom === zoom);
   if (!evenIfUnmoved && zoomFits && visible.west >= drawn.box.west && visible.east <= drawn.box.east && visible.south >= drawn.box.south && visible.north <= drawn.box.north) return;
@@ -167,7 +163,8 @@ function drawHexagons(evenIfUnmoved, whileMoving) {
   else {
     const found = tilesInBox(tiles, box.west, box.south, box.east, box.north), lists = COLOUR_LIST.map(() => []), groups = new Map();
     for (const tile of found) if (COLOUR_LIST[tileColours[tile]]) lists[tileColours[tile]].push(cornersOf(tiles.levels[0], tile));
-    lists.forEach((list, number) => { if (list.length && COLOUR_LIST[number]) groups.set(COLOUR_LIST[number], list); });
+    // Several fields can share one colour (the grey beyond the filter): their tiles go into one group.
+    lists.forEach((list, number) => { if (!list.length || !COLOUR_LIST[number]) return; const group = groups.get(COLOUR_LIST[number]); if (group) for (const corners of list) group.push(corners); else groups.set(COLOUR_LIST[number], list); });
     mapView.paintHexagons(box, groups, zoom >= 11.5);
     count = found.length;
   }
@@ -175,12 +172,26 @@ function drawHexagons(evenIfUnmoved, whileMoving) {
   lastPaintEnd = performance.now(); lastPaintMilliseconds = lastPaintEnd - start;
   renderLegend();
 }
-// The colour of every field of the scale as it is shown now. With the filter on, the fields beyond the chosen time have
-// none (null): those tiles are not painted at all.
-function shownColours() {
-  if (!state.filterMinutes) return ALL_COLOURS;
-  return ALL_COLOURS.map((colour, number) => (number < FIELD_ENDS.length && FIELD_ENDS[number] <= state.filterMinutes ? (state.filterStyle === "one" ? settings.filterColour : colour) : settings.filterRestColours[state.filterRest]));
+// The filter can only be set to times that change something: from the end of the step that holds the shortest value
+// shown (so that at least those tiles pass) to the end of the step that holds the longest (everything passes: no filter).
+function filterChoices() {
+  if (!tileValues || smallestValue > largestValue) return [];
+  const stepOf = (value) => { const step = FIELD_ENDS.findIndex((end) => end > value); return step < 0 ? FIELD_ENDS.length - 1 : step; };
+  return FIELD_ENDS.slice(stepOf(smallestValue), stepOf(largestValue) + 1);
 }
+// The filter time that applies now: the chosen one brought into the range of the choices; 0 when everything passes.
+function filterInForce() {
+  const choices = filterChoices();
+  if (!state.filterMinutes || choices.length < 2 || state.filterMinutes >= choices[choices.length - 1]) return 0;
+  return Math.max(state.filterMinutes, choices[0]);
+}
+// The colour of every field of the scale as it is shown now. With the filter on, the fields beyond the chosen time are grey.
+function shownColours() {
+  const within = filterInForce();
+  if (!within) return ALL_COLOURS;
+  return ALL_COLOURS.map((colour, number) => (number < FIELD_ENDS.length && FIELD_ENDS[number] <= within ? colour : settings.filterRestColour));
+}
+const timeText = (minutes) => (minutes < 60 ? minutes + " min" : minutes / 60 + " h");
 // While the map moves: at most once per frame, and with a pause twice as long as the last painting took.
 let movingPaintScheduled = false;
 function drawWhileMoving() {
@@ -193,6 +204,7 @@ function drawWhileMoving() {
 // Legend, status, calculation list
 
 function renderLegend() {
+  renderFilter();
   const title = element("legendTitle"), scale = element("legendScale"), note = element("legendNote");
   const daypartText = state.activeDaypart < 0 ? "Overall" : state.dayparts[state.activeDaypart].name;
   title.textContent = (state.direction === "to" ? "To your places" : "From your places") + " · " + kindLabel(state.kindOfDay) + " · " + daypartText + ticketText(state.ticketMode);
@@ -217,7 +229,7 @@ function renderLegend() {
     return;
   }
   const parts = ["Weighted mean travel time, door to door, waiting included. A colour means the same minutes everywhere."];
-  if (state.filterMinutes) parts.unshift((state.filterStyle === "one" ? "<span class=\"swatch\" style=\"background:" + settings.filterColour + "\"></span> " : "") + "<b>Within " + (state.filterMinutes < 60 ? state.filterMinutes + " min" : state.filterMinutes / 60 + " h") + ".</b> <span class=\"swatch\" style=\"background:" + settings.filterRestColours[state.filterRest] + "\"></span> everything beyond.");
+  if (filterInForce()) parts.unshift("<b>Within " + timeText(filterInForce()) + ".</b> <span class=\"swatch\" style=\"background:" + settings.filterRestColour + "\"></span> everything beyond.");
   if (countedJobs.length < wanted) parts.push("So far " + countedJobs.length + " of " + wanted + " places are in.");
   if (tilesWithoutConnection) parts.push("<span class=\"swatch\" style=\"background:" + NO_CONNECTION_COLOUR + "\"></span> no connection within 24 hours.");
   note.innerHTML = parts.join(" ");
@@ -388,9 +400,9 @@ async function loadPrestoredLists() {
   renderLists();
 }
 function renderMarkers() {
-  mapView.setPlaceMarkers(state.places.map((place, index) => ({ latitude: tiles.latitudeE7[place.tile] / 1e7, longitude: tiles.longitudeE7[place.tile] / 1e7, label: String(index + 1), title: place.name })), state.markerStyle, state.ringStyle);
-  mapView.setMarkerColour(settings.markerColours[state.markerColour]);
-  mapView.setPlaceOutlines(state.ringStyle === "outline" ? state.places.map((place) => outlineOf(tiles.levels[0], place.tile)) : []);
+  mapView.setPlaceMarkers(state.places.map((place, index) => ({ latitude: tiles.latitudeE7[place.tile] / 1e7, longitude: tiles.longitudeE7[place.tile] / 1e7, label: String(index + 1), title: place.name })), "ring", "outline");
+  mapView.setMarkerColour(settings.markerColour);
+  mapView.setPlaceOutlines(state.places.map((place) => outlineOf(tiles.levels[0], place.tile)));
 }
 function placesChanged() { heldBack = false; persist(); renderPlaces(); renderLists(); renderMarkers(); refreshValues(); }
 
@@ -450,9 +462,9 @@ function addSelectionAsPlace() {
 
 function showTooltip(latitude, longitude, x, y) {
   const tooltip = element("tooltip");
-  if (!drawn) { tooltip.hidden = true; mapView.revealMarkers(x, y, -1); return; }
+  if (!drawn) { tooltip.hidden = true; mapView.revealMarkers(x, y, -1, false, settings.markerPointing[state.pointing]); return; }
   const level = tiles.levels[drawn.levelNumber], index = hexagonAt(level, latitude, longitude);
-  mapView.revealMarkers(x, y, index < 0 ? -1 : state.places.findIndex((place) => place.tile === index));
+  mapView.revealMarkers(x, y, index < 0 ? -1 : state.places.findIndex((place) => place.tile === index), false, settings.markerPointing[state.pointing]);
   if (index < 0) { tooltip.hidden = true; return; }
   const lines = ["<span class=\"quietText\">" + escapeText(nameOfTile(index)) + "</span>", ...valueLines(index)];
   if (!tileValues) lines.push(wantedJobs().length ? "calculating…" : "no travel times yet: add a place");
@@ -525,19 +537,20 @@ function renderSwitches() {
   renderSwitch(element("directionSwitch"), DIRECTIONS, state.direction, (key) => { state.direction = key; switchesChanged(); });
   renderSwitch(element("kindOfDaySwitch"), KINDS_OF_DAY, state.kindOfDay, (key) => { state.kindOfDay = key; switchesChanged(); });
   renderSwitch(element("ticketSwitch"), TICKET_MODES, state.ticketMode, (key) => { state.ticketMode = key; switchesChanged(); });
-  renderSwitch(element("filterStyleSwitch"), FILTER_STYLE_TRIALS, state.filterStyle, (key) => { state.filterStyle = key; persist(); renderSwitches(); drawHexagons(true); });
-  element("filterStyleSwitch").hidden = !state.filterMinutes;
-  renderSwitch(element("filterRestSwitch"), FILTER_REST_TRIALS, state.filterRest, (key) => { state.filterRest = key; persist(); renderSwitches(); renderLegend(); drawHexagons(true); });
-  element("filterRestSwitch").hidden = !state.filterMinutes;
-  const filterSelect = element("filterSelect");
-  if (!filterSelect.childElementCount) {
-    for (const minutes of [0, ...FIELD_ENDS]) { const choice = document.createElement("option"); choice.value = String(minutes); choice.textContent = !minutes ? "any time (no filter)" : minutes < 60 ? minutes + " min" : minutes / 60 + " h"; filterSelect.append(choice); }
-    filterSelect.onchange = () => { state.filterMinutes = Number(filterSelect.value); persist(); renderSwitches(); drawHexagons(true); };
-  }
-  filterSelect.value = String(state.filterMinutes);
-  renderSwitch(element("markerSwitch"), MARKER_TRIALS, state.markerStyle, (key) => { state.markerStyle = key; persist(); renderSwitches(); renderMarkers(); });
-  renderSwitch(element("markerColourSwitch"), MARKER_COLOUR_TRIALS, state.markerColour, (key) => { state.markerColour = key; persist(); renderSwitches(); renderMarkers(); });
-  renderSwitch(element("ringSwitch"), RING_TRIALS, state.ringStyle, (key) => { state.ringStyle = key; persist(); renderSwitches(); renderMarkers(); });
+  renderFilter();
+  renderSwitch(element("pointingSwitch"), POINTING_TRIALS, state.pointing, (key) => { state.pointing = key; persist(); renderSwitches(); });
+}
+// The filter slider: one position per time that changes something, the last one lets everything pass. Its track shows
+// the colours of the steps that pass at each position.
+function renderFilter() {
+  const slider = element("filterSlider"), choices = filterChoices(), within = filterInForce();
+  slider.disabled = choices.length < 2;
+  slider.min = "0"; slider.max = String(Math.max(1, choices.length - 1)); slider.step = "1";
+  slider.value = String(choices.length < 2 || !within ? slider.max : choices.indexOf(within));
+  const colourOfEnd = (end) => ALL_COLOURS[FIELD_ENDS.indexOf(end)];
+  slider.style.setProperty("--track", choices.length < 2 ? settings.notCalculatedYetColour : "linear-gradient(to right, " + choices.map((end, number) => colourOfEnd(end) + " " + (100 * number / choices.length) + "% " + (100 * (number + 1) / choices.length) + "%").join(", ") + ")");
+  element("filterValue").textContent = choices.length < 2 ? "" : within ? "within " + timeText(within) : "all (up to " + timeText(choices[choices.length - 1]) + ")";
+  slider.oninput = () => { const chosen = filterChoices()[Number(slider.value)]; state.filterMinutes = Number(slider.value) >= Number(slider.max) ? 0 : chosen; persist(); renderFilter(); drawHexagons(true); };
 }
 function switchesChanged() { persist(); renderSwitches(); renderLists(); refreshValues(); }
 
