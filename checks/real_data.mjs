@@ -52,7 +52,7 @@ export function onlyDeutschlandticket(day) {
 // Everything a check needs for one kind of day. dataName: "weekday", "friday", "saturday", "sunday" (real data) or "starter".
 // ticketMode: "all" (default) or "deutschlandticket" (real data only).
 // Returns { stations, days: [yesterday, today, tomorrow], host (engine with the days loaded and chosen), servedStations, description }.
-export async function prepare(dataName, ticketMode = "all") {
+export async function prepare(dataName, ticketMode = "all", engineFile = undefined) {
   let stations, days, description;
   if (dataName === "starter") {
     const data = readStarterData(); stations = data.stations; days = [data.day, data.day, data.day];
@@ -63,7 +63,7 @@ export async function prepare(dataName, ticketMode = "all") {
     days = kinds.map((kind) => loaded[kind] || (loaded[kind] = ticketMode === "deutschlandticket" ? onlyDeutschlandticket(readRealDay(kind)) : readRealDay(kind)));
     description = `real data, ${dataName}${ticketMode === "deutschlandticket" ? ", D-Ticket only" : ""}: yesterday = ${kinds[0]}, today = ${kinds[1]}, tomorrow = ${kinds[2]} table; footpaths on real paths`;
   }
-  const host = await startEngine(stations);
+  const host = await startEngine(stations, 65536, engineFile);
   if (days[0] === days[1] && days[1] === days[2]) { const table = host.loadTable(days[0]); host.chooseDays(table, table, table); }
   else host.chooseDays(host.loadTable(days[0], DAY_SECONDS), host.loadTable(days[1], 0, 2 * DAY_SECONDS), host.loadTable(days[2], 0, DAY_SECONDS));
   const served = new Uint8Array(stations.count);

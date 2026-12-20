@@ -119,9 +119,24 @@ EXPORT(memory_bytes) uint32_t memory_bytes(void) {
 // Kept in this order: going up the list, "leave" falls strictly and "arrive" falls strictly. No pair is beaten by another.
 
 typedef struct { int32_t leave, arrive; } Pair;
-// "newest" repeats the last pair of the list (the one leaving earliest) next to the counts, because most questions to a
-// profile are settled by that pair alone and then need no second visit to memory.
-typedef struct { Pair *pairs; int32_t count, capacity; Pair newest; } Profile;
+// What the scan needs of a station at every hop, in one piece of 32 bytes, so that a hop costs one visit to memory for the
+// station where it sets down and one for the station where it picks up. The full list of pairs lies elsewhere and is
+// visited only when a pair is really added.
+//   newest, second: the last two pairs of the list (the two leaving earliest). Nearly every question to a profile during
+//                   the scan is settled by one of them. An unused one holds NO_PAIR.
+//   boarding:       the last pair that a boarding at this very station put into its profile and spread along its footpaths.
+//                   A later boarding here that this pair beats can add nothing, neither here nor at any footpath
+//                   neighbour: every neighbour holds the spread copy of the pair (or something that beats that copy), and
+//                   the copy beats the new pair by the same margin. Two boardings in three end at this one comparison.
+//   count, room:    the length of the list, and the room of its block as a power of two (0: no block yet).
+//   block:          where the list lies, in steps of 16 bytes from block_base (a pointer would not fit natively).
+typedef struct { Pair newest, second, boarding; uint32_t count : 26, room : 6; uint32_t block; } StationState;
+#define PAIR_LIMIT ((1 << 26) - 1)       /* pairs in one profile; far more than a timetable can produce */
+static const Pair NO_PAIR = { EXHAUSTED, NEVER };
+static StationState *station_states;
+static size_t block_base = 0;
+
+static inline Pair *pairs_of(const StationState *state) { return (Pair *)(block_base + ((size_t)state->block << 4)); }
 
 // blocks of pairs, in sizes that are powers of two, reused when a profile outgrows its block
 static Pair *free_blocks[32];
@@ -135,34 +150,55 @@ static Pair *take_block(int32_t capacity) {
 static void give_block(Pair *block, int32_t capacity) { int size_class = 31 - __builtin_clz((uint32_t)capacity); *(Pair **)block = free_blocks[size_class]; free_blocks[size_class] = block; }
 
 // The arrival of the pair that leaves earliest among those leaving at this time or later.
-static inline int32_t profile_evaluate(const Profile *profile, int32_t time) {
-    if (profile->count == 0) return NEVER;
-    if (profile->newest.leave >= time) return profile->newest.arrive;
-    int32_t index = profile->count - 2; const Pair *pairs = profile->pairs;
+static inline int32_t profile_evaluate(const StationState *state, int32_t time) {
+    if (state->newest.leave >= time) return state->newest.arrive;
+    if (state->second.leave >= time) return state->second.arrive;
+    if (state->count <= 2) return NEVER;
+    int32_t index = (int32_t)state->count - 3; const Pair *pairs = pairs_of(state);
     while (index >= 0 && pairs[index].leave < time) index--;
     return index >= 0 ? pairs[index].arrive : NEVER;
 }
 // Adds a pair unless an existing one beats it, and removes the pairs it beats. The new pair may belong anywhere in the list.
-static inline void profile_insert(Profile *profile, int32_t leave, int32_t arrive) {
-    if (profile->count > 0 && profile->newest.leave >= leave && profile->newest.arrive <= arrive) return;   // beaten by the newest pair
-    Pair *pairs = profile->pairs; int32_t position = profile->count;
+// The loops here run over a handful of pairs; they are kept plain, because the compiler's wide copies cost more than they save.
+static __attribute__((noinline)) void profile_insert_anywhere(StationState *state, int32_t leave, int32_t arrive) {
+    Pair *pairs = pairs_of(state); const int32_t count = (int32_t)state->count, capacity = state->room ? 1 << state->room : 0;
+    int32_t position = count;
     while (position > 0 && pairs[position - 1].leave < leave) position--;
     if (position > 0 && pairs[position - 1].arrive <= arrive) return;                 // beaten: that pair leaves no earlier and arrives no later
     while (position > 0 && pairs[position - 1].leave == leave) position--;            // same leaving time, worse arrival: replaced
     int32_t end = position;
-    while (end < profile->count && pairs[end].arrive >= arrive) end++;                // pairs that leave earlier and arrive no sooner
-    int32_t tail = profile->count - end, new_count = position + 1 + tail;
-    if (new_count > profile->capacity) {
-        int32_t capacity = profile->capacity ? profile->capacity * 2 : 4; while (capacity < new_count) capacity *= 2;
-        Pair *bigger = take_block(capacity); if (!bigger) { out_of_memory = 1; return; }
-        for (int32_t index = 0; index < profile->count; index++) bigger[index] = pairs[index];
-        if (pairs) give_block(pairs, profile->capacity);
-        profile->pairs = pairs = bigger; profile->capacity = capacity;
+    while (end < count && pairs[end].arrive >= arrive) end++;                         // pairs that leave earlier and arrive no sooner
+    const int32_t tail = count - end, new_count = position + 1 + tail;
+    if (new_count > capacity) {                                                       // only ever by one pair
+        const int32_t room = state->room ? state->room + 1 : 2;
+        Pair *bigger = new_count <= PAIR_LIMIT ? take_block(1 << room) : 0; if (!bigger) { out_of_memory = 1; return; }
+        #pragma clang loop vectorize(disable) unroll(disable)
+        for (int32_t index = 0; index < position; index++) bigger[index] = pairs[index];
+        #pragma clang loop vectorize(disable) unroll(disable)
+        for (int32_t index = 0; index < tail; index++) bigger[position + 1 + index] = pairs[end + index];
+        if (capacity) give_block(pairs, capacity);
+        pairs = bigger; state->room = (uint32_t)room; state->block = (uint32_t)(((size_t)bigger - block_base) >> 4);
+    } else if (tail > 0 && end > position + 1) {
+        #pragma clang loop vectorize(disable) unroll(disable)
+        for (int32_t index = 0; index < tail; index++) pairs[position + 1 + index] = pairs[end + index];
+    } else if (tail > 0 && end < position + 1) {
+        #pragma clang loop vectorize(disable) unroll(disable)
+        for (int32_t index = tail - 1; index >= 0; index--) pairs[position + 1 + index] = pairs[end + index];
     }
-    if (tail > 0 && end > position + 1) for (int32_t index = 0; index < tail; index++) pairs[position + 1 + index] = pairs[end + index];
-    else if (tail > 0 && end < position + 1) for (int32_t index = tail - 1; index >= 0; index--) pairs[position + 1 + index] = pairs[end + index];
     pairs[position].leave = leave; pairs[position].arrive = arrive;
-    profile->count = new_count; profile->newest = pairs[new_count - 1];
+    state->count = (uint32_t)new_count; state->newest = pairs[new_count - 1]; state->second = new_count > 1 ? pairs[new_count - 2] : NO_PAIR;
+}
+static inline void profile_insert(int32_t station, int32_t leave, int32_t arrive) {
+    StationState *state = &station_states[station];
+    if (state->newest.leave >= leave && state->newest.arrive <= arrive) return;       // beaten by the newest pair: the usual case
+    // The other usual case: the pair leaves earlier and arrives sooner than all others and the block has room for it.
+    const uint32_t count = state->count;
+    if (leave < state->newest.leave && count >> state->room == 0) {
+        Pair *pairs = pairs_of(state); pairs[count].leave = leave; pairs[count].arrive = arrive;
+        state->second = state->newest; state->newest.leave = leave; state->newest.arrive = arrive; state->count = count + 1;
+        return;
+    }
+    profile_insert_anywhere(state, leave, arrive);
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -170,18 +206,31 @@ static inline void profile_insert(Profile *profile, int32_t leave, int32_t arriv
 
 static int32_t station_count = 0;
 static const int32_t *footpath_offsets, *footpath_targets, *footpath_seconds;
-static Profile *profiles; static int32_t *walk_to_place; static uint16_t *hourly_minutes;
+static int32_t *walk_to_place; static uint16_t *hourly_minutes;
+static uint32_t *walk_marks;              // one bit per station: set when the station is in the place's list (walk_to_place is not NEVER)
+static int32_t hourly_minutes_ready = 0;  // the hourly values per station are worked out when they are first asked for
+
+static void empty_station_states(void) {
+    for (int32_t station = 0; station < station_count; station++) {
+        StationState *state = &station_states[station];
+        state->newest = NO_PAIR; state->second = NO_PAIR; state->boarding = NO_PAIR; state->count = 0; state->room = 0; state->block = 0;
+    }
+}
 
 // Footpaths: for station s, the neighbours are targets[offsets[s] .. offsets[s+1]) with their walking seconds.
 // They must be the same in both directions. The three arrays stay in use; do not release them.
 EXPORT(set_stations) int32_t set_stations(int32_t stations, const int32_t *offsets, const int32_t *targets, const int32_t *seconds) {
     if (stations <= 0 || stations > STATION_LIMIT) return -2;
     station_count = stations; footpath_offsets = offsets; footpath_targets = targets; footpath_seconds = seconds;
-    profiles = (Profile *)allocate_for_engine(sizeof(Profile) * (size_t)stations);
+    station_states = (StationState *)allocate_for_engine(sizeof(StationState) * (size_t)stations);
     walk_to_place = (int32_t *)allocate_for_engine(sizeof(int32_t) * (size_t)stations);
+    walk_marks = (uint32_t *)allocate_for_engine(sizeof(uint32_t) * (((size_t)stations + 31) / 32));
     hourly_minutes = (uint16_t *)allocate_for_engine(sizeof(uint16_t) * 24 * (size_t)stations);
-    if (!profiles || !walk_to_place || !hourly_minutes) return -1;
-    for (int32_t station = 0; station < stations; station++) { profiles[station].pairs = 0; profiles[station].count = 0; profiles[station].capacity = 0; }
+    if (!station_states || !walk_to_place || !walk_marks || !hourly_minutes) return -1;
+#ifndef __wasm__
+    block_base = arena_start;
+#endif
+    empty_station_states();
     return 0;
 }
 
@@ -190,7 +239,7 @@ static void discard_profiles(void) {
     if (!profile_memory_start) return;
     heap_top = release_floor = profile_memory_start;
     for (int32_t size_class = 0; size_class < 32; size_class++) free_blocks[size_class] = 0;
-    for (int32_t station = 0; station < station_count; station++) { profiles[station].pairs = 0; profiles[station].count = 0; profiles[station].capacity = 0; }
+    empty_station_states();
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -367,23 +416,24 @@ static int32_t last_access_stations = 0, last_profile_pairs = 0;
 //   To the place:   the starting point is walk_seconds away from the station; the first boarding needs no change slack.
 //   From the place: the end is walk_seconds behind the station; the moment is the time of leaving the place.
 static void sample_through_station(int32_t station, int32_t walk_seconds, int32_t *travel_seconds) {
-    const Profile *profile = &profiles[station]; const Pair *pairs = profile->pairs;
-    if (scan_direction == DIRECTION_TO_PLACE) {
-        int32_t index = profile->count - 1;
-        for (int32_t sample = 0; sample < SAMPLES_PER_DAY && index >= 0; sample++) {
-            int32_t moment = sample * SAMPLE_STEP_SECONDS;
-            while (index >= 0 && pairs[index].leave < moment + walk_seconds - CHANGE_SLACK_SECONDS) index--;
-            if (index >= 0 && pairs[index].arrive - moment < travel_seconds[sample]) travel_seconds[sample] = pairs[index].arrive - moment;
+    const StationState *profile = &station_states[station]; const Pair *pairs = pairs_of(profile); const int32_t count = (int32_t)profile->count;
+    // Pair after pair, each for the run of moments it serves, so that the work per moment is one comparison.
+    int32_t sample = 0;
+    if (scan_direction == DIRECTION_TO_PLACE) {                   // a pair serves the moments up to "leave" minus the walk, without the slack
+        for (int32_t index = count - 1; index >= 0 && sample < SAMPLES_PER_DAY; index--) {
+            const int32_t last_moment = pairs[index].leave - walk_seconds + CHANGE_SLACK_SECONDS;
+            if (last_moment < sample * SAMPLE_STEP_SECONDS) continue;
+            int32_t last = last_moment / SAMPLE_STEP_SECONDS; if (last > SAMPLES_PER_DAY - 1) last = SAMPLES_PER_DAY - 1;
+            for (int32_t travel = pairs[index].arrive - sample * SAMPLE_STEP_SECONDS; sample <= last; sample++, travel -= SAMPLE_STEP_SECONDS)
+                if (travel < travel_seconds[sample]) travel_seconds[sample] = travel;
         }
     } else {                                                      // pairs hold (-(arrival at the station) - slack, -(leaving the place))
-        int32_t index = 0;
-        for (int32_t sample = 0; sample < SAMPLES_PER_DAY && index < profile->count; sample++) {
-            int32_t moment = sample * SAMPLE_STEP_SECONDS;
-            while (index < profile->count && -pairs[index].arrive < moment) index++;
-            if (index < profile->count) {
-                int32_t travel = -pairs[index].leave - CHANGE_SLACK_SECONDS + walk_seconds - moment;
+        for (int32_t index = 0; index < count && sample < SAMPLES_PER_DAY; index++) {
+            const int32_t last_moment = -pairs[index].arrive;     // the pair serves the moments up to its leaving of the place
+            if (last_moment < sample * SAMPLE_STEP_SECONDS) continue;
+            int32_t last = last_moment / SAMPLE_STEP_SECONDS; if (last > SAMPLES_PER_DAY - 1) last = SAMPLES_PER_DAY - 1;
+            for (int32_t travel = -pairs[index].leave - CHANGE_SLACK_SECONDS + walk_seconds - sample * SAMPLE_STEP_SECONDS; sample <= last; sample++, travel -= SAMPLE_STEP_SECONDS)
                 if (travel < travel_seconds[sample]) travel_seconds[sample] = travel;
-            }
         }
     }
 }
@@ -399,6 +449,86 @@ static void hourly_means(const int32_t *travel_seconds, uint16_t *minutes) {
     }
 }
 
+// The scan proper, once for each direction so that the compiler can leave out the other direction's branches.
+// "To the place" reads every copy from its latest hop to its earliest and always takes the latest of the three.
+// "From the place" is the same scan on the time-reversed timetable (TECHNICAL-NOTES 3.5): every copy is read from its
+// earliest hop to its latest, the two ends of a hop swap roles, and all times are negated. The reversed hops then come
+// in the order of their arrival, not of their departure; the scan stays correct, because a hop only ever needs hops
+// that end at least the change slack earlier, and those have been read.
+static inline __attribute__((always_inline)) void scan_hops(const int32_t reversed) {
+    const int32_t step = reversed ? -1 : 1, sign = reversed ? -1 : 1;
+    int32_t cursor[3], stop[3], key[3];
+    for (int32_t day = 0; day < 3; day++) {
+        const DayCopy *copy = &day_copies[day];
+        cursor[day] = reversed ? copy->end - 1 : copy->first; stop[day] = reversed ? copy->first - 1 : copy->end;
+        key[day] = cursor[day] != stop[day] ? sign * (hop_departure_second(copy->hops, cursor[day]) + copy->shift) : EXHAUSTED;
+    }
+    for (;;) {
+        // The copy whose next hop is the latest; among equals tomorrow goes before today and today before yesterday.
+        // The copy is then read on for as long as it would be chosen again: while its hops are not below "threshold".
+        int32_t day, threshold;
+        if (key[TOMORROW] >= key[TODAY]) { day = TOMORROW; threshold = key[TODAY]; } else { day = TODAY; threshold = key[TOMORROW] + 1; }
+        if (key[YESTERDAY] > key[day]) { threshold = key[day] + 1; day = YESTERDAY; } else if (key[YESTERDAY] > threshold) threshold = key[YESTERDAY];
+        if (key[day] == EXHAUSTED) break;
+        const DayCopy *copy = &day_copies[day];
+        const uint32_t *hops = copy->hops; int32_t *seats = copy->seats; const int32_t shift = copy->shift, stop_at = stop[day];
+        int32_t position = cursor[day];
+        for (;;) {
+            const uint32_t *hop = hops + 3 * (size_t)position;
+            const uint32_t word0 = hop[0], word1 = hop[1], word2 = hop[2];
+            const int32_t departure_seconds = (int32_t)(word2 & EIGHTEEN_BITS) + shift;
+            if (sign * departure_seconds < threshold) break;                                             // another copy comes first
+            int32_t ride = (int32_t)((word0 >> 20) | ((word2 >> 28) << 12));
+            if (ride == LONG_RIDE_MARK) ride = long_ride_of(copy->table, position);
+            const int32_t trip = (int32_t)((word1 >> 22) | (((word2 >> 18) & 0x3FF) << 10));
+            const int32_t arrival_seconds = departure_seconds + ride;
+            int32_t board_station, alight_station, board_time, alight_time, may_board, may_alight;       // in the time of the scan
+            if (!reversed) {
+                board_station = (int32_t)(word0 & TWENTY_BITS); alight_station = (int32_t)(word1 & TWENTY_BITS);
+                board_time = departure_seconds; alight_time = arrival_seconds;
+                may_board = (int32_t)((word1 >> 20) & 1); may_alight = (int32_t)((word1 >> 21) & 1);
+            } else {
+                board_station = (int32_t)(word1 & TWENTY_BITS); alight_station = (int32_t)(word0 & TWENTY_BITS);
+                board_time = -arrival_seconds; alight_time = -departure_seconds;
+                may_board = (int32_t)((word1 >> 21) & 1); may_alight = (int32_t)((word1 >> 20) & 1);
+            }
+            int32_t best = seats[trip];                                                                  // stay seated
+            if (may_alight) {
+                if (walk_marks[alight_station >> 5] >> (alight_station & 31) & 1) {                      // get off and walk to the place
+                    int32_t walked = alight_time + walk_to_place[alight_station];
+                    // From the place: "walked" is minus the second of leaving the place. Every question to the result
+                    // asks for the earliest arrival when leaving at some moment of today or later, so all ways of leaving
+                    // after today's last second answer the same questions; they count as leaving at 24:00. Of these, a
+                    // station then keeps only the one that arrives first, instead of one pair per departure of tomorrow.
+                    if (reversed && walked < -DAY_SECONDS) walked = -DAY_SECONDS;
+                    if (walked < best) best = walked;
+                }
+                const int32_t change = profile_evaluate(&station_states[alight_station], alight_time);   // get off and change
+                if (change < best) best = change;
+            }
+            if (best != NEVER) {
+                seats[trip] = best;
+                if (may_board) {
+                    const int32_t ready = board_time - CHANGE_SLACK_SECONDS;
+                    Pair *earlier = &station_states[board_station].boarding;
+                    if (!(earlier->leave >= ready && earlier->arrive <= best)) {
+                        earlier->leave = ready; earlier->arrive = best;
+                        profile_insert(board_station, ready, best);
+                        for (int32_t footpath = footpath_offsets[board_station]; footpath < footpath_offsets[board_station + 1]; footpath++)
+                            profile_insert(footpath_targets[footpath], ready - footpath_seconds[footpath], best);
+                    }
+                }
+            }
+            position += step;
+            if (position == stop_at) break;
+        }
+        cursor[day] = position;
+        key[day] = position != stop_at ? sign * (hop_departure_second(hops, position) + shift) : EXHAUSTED;
+    }
+}
+static __attribute__((noinline)) void scan_hops_to_place(void) { scan_hops(0); }
+static __attribute__((noinline)) void scan_hops_from_place(void) { scan_hops(1); }
+
 // One calculation. direction: 0 = to the place, 1 = from the place.
 // The place is its access list: stations with walking seconds. With extend_by_footpaths, each footpath neighbour of an access
 // station joins the list with the walking seconds through that station; this makes the two directions mirror images of each other.
@@ -406,11 +536,12 @@ static void hourly_means(const int32_t *travel_seconds, uint16_t *minutes) {
 // Afterwards and until the next scan: hourly(), earliest_arrival(), evaluate_tiles(), profile_length(), profile_data().
 EXPORT(scan) int32_t scan(int32_t direction, int32_t access_count, const int32_t *access_stations, const int32_t *access_seconds, int32_t extend_by_footpaths) {
     if (!days_chosen || station_count == 0 || (direction != DIRECTION_TO_PLACE && direction != DIRECTION_FROM_PLACE)) return -2;
-    out_of_memory = 0; scan_direction = direction;
+    out_of_memory = 0; scan_direction = direction; hourly_minutes_ready = 0;
     // every scan starts with empty profile memory, so that memory use does not creep up from place to place
     if (!profile_memory_start) profile_memory_start = heap_top;
     discard_profiles();
     for (int32_t station = 0; station < station_count; station++) walk_to_place[station] = NEVER;
+    for (int32_t word = 0; word < (station_count + 31) / 32; word++) walk_marks[word] = 0;
     for (int32_t day = 0; day < 3; day++) for (int32_t trip = 0; trip < day_copies[day].trip_count; trip++) day_copies[day].seats[trip] = NEVER;
     for (int32_t index = 0; index < access_count; index++) {
         int32_t station = access_stations[index], seconds = access_seconds[index];
@@ -421,67 +552,13 @@ EXPORT(scan) int32_t scan(int32_t direction, int32_t access_count, const int32_t
             if (seconds + footpath_seconds[footpath] < walk_to_place[neighbour]) walk_to_place[neighbour] = seconds + footpath_seconds[footpath];
         }
     }
+    int32_t access_total = 0;
+    for (int32_t station = 0; station < station_count; station++) if (walk_to_place[station] != NEVER) { walk_marks[station >> 5] |= (uint32_t)1 << (station & 31); access_total++; }
 
-    // "To the place" reads every copy from its latest hop to its earliest and always takes the latest of the three.
-    // "From the place" is the same scan on the time-reversed timetable (TECHNICAL-NOTES 3.5): every copy is read from its
-    // earliest hop to its latest, the two ends of a hop swap roles, and all times are negated. The reversed hops then come
-    // in the order of their arrival, not of their departure; the scan stays correct, because a hop only ever needs hops
-    // that end at least the change slack earlier, and those have been read.
-    const int32_t reversed = direction == DIRECTION_FROM_PLACE, step = reversed ? -1 : 1, sign = reversed ? -1 : 1;
-    int32_t cursor[3], stop[3], key[3];
-    for (int32_t day = 0; day < 3; day++) {
-        const DayCopy *copy = &day_copies[day];
-        cursor[day] = reversed ? copy->end - 1 : copy->first; stop[day] = reversed ? copy->first - 1 : copy->end;
-        key[day] = cursor[day] != stop[day] ? sign * (hop_departure_second(copy->hops, cursor[day]) + copy->shift) : EXHAUSTED;
-    }
-    for (;;) {
-        int32_t day = key[TOMORROW] >= key[TODAY] ? TOMORROW : TODAY;
-        if (key[YESTERDAY] > key[day]) day = YESTERDAY;
-        if (key[day] == EXHAUSTED) break;
-        const DayCopy *copy = &day_copies[day];
-        const int32_t position = cursor[day]; const uint32_t *hop = copy->hops + 3 * (size_t)position;
-        cursor[day] += step;
-        key[day] = cursor[day] != stop[day] ? sign * (hop_departure_second(copy->hops, cursor[day]) + copy->shift) : EXHAUSTED;
+    if (direction == DIRECTION_TO_PLACE) scan_hops_to_place(); else scan_hops_from_place();
 
-        uint32_t word0 = hop[0], word1 = hop[1], word2 = hop[2];
-        int32_t ride = (int32_t)((word0 >> 20) | ((word2 >> 28) << 12));
-        if (ride == LONG_RIDE_MARK) ride = long_ride_of(copy->table, position);
-        int32_t trip = (int32_t)((word1 >> 22) | (((word2 >> 18) & 0x3FF) << 10));
-        int32_t departure_seconds = (int32_t)(word2 & EIGHTEEN_BITS) + copy->shift, arrival_seconds = departure_seconds + ride;
-        int32_t board_station, alight_station, board_time, alight_time, may_board, may_alight;       // in the time of the scan
-        if (!reversed) {
-            board_station = (int32_t)(word0 & TWENTY_BITS); alight_station = (int32_t)(word1 & TWENTY_BITS);
-            board_time = departure_seconds; alight_time = arrival_seconds;
-            may_board = (int32_t)((word1 >> 20) & 1); may_alight = (int32_t)((word1 >> 21) & 1);
-        } else {
-            board_station = (int32_t)(word1 & TWENTY_BITS); alight_station = (int32_t)(word0 & TWENTY_BITS);
-            board_time = -arrival_seconds; alight_time = -departure_seconds;
-            may_board = (int32_t)((word1 >> 21) & 1); may_alight = (int32_t)((word1 >> 20) & 1);
-        }
-        int32_t *seat = &copy->seats[trip]; int32_t best = *seat;                                       // stay seated
-        if (may_alight) {
-            int32_t walk = walk_to_place[alight_station];
-            if (walk != NEVER && alight_time + walk < best) best = alight_time + walk;                  // get off and walk to the place
-            int32_t change = profile_evaluate(&profiles[alight_station], alight_time);                  // get off and change
-            if (change < best) best = change;
-        }
-        if (best == NEVER) continue;
-        *seat = best;
-        if (!may_board) continue;
-        int32_t ready = board_time - CHANGE_SLACK_SECONDS;
-        profile_insert(&profiles[board_station], ready, best);
-        for (int32_t footpath = footpath_offsets[board_station]; footpath < footpath_offsets[board_station + 1]; footpath++)
-            profile_insert(&profiles[footpath_targets[footpath]], ready - footpath_seconds[footpath], best);
-    }
-
-    int32_t total_pairs = 0, access_total = 0, travel_seconds[SAMPLES_PER_DAY];
-    for (int32_t station = 0; station < station_count; station++) {
-        total_pairs += profiles[station].count;
-        if (walk_to_place[station] != NEVER) access_total++;
-        for (int32_t sample = 0; sample < SAMPLES_PER_DAY; sample++) travel_seconds[sample] = walk_to_place[station];   // a station of the place's list: walk
-        sample_through_station(station, 0, travel_seconds);
-        hourly_means(travel_seconds, hourly_minutes + (size_t)station * 24);
-    }
+    int32_t total_pairs = 0;
+    for (int32_t station = 0; station < station_count; station++) total_pairs += station_states[station].count;
     last_access_stations = access_total; last_profile_pairs = total_pairs;
     return out_of_memory ? -1 : access_total;
 }
@@ -490,21 +567,32 @@ EXPORT(scan) int32_t scan(int32_t direction, int32_t access_count, const int32_t
 // Results of the last scan
 
 // Per station 24 values: mean travel minutes by the hour of leaving (the station for "to the place", the place for "from the place").
-EXPORT(hourly) const uint16_t *hourly(void) { return hourly_minutes; }
+// The values are worked out at the first call after a scan (the website never asks for them: it reads tiles).
+static void prepare_hourly_minutes(void) {
+    if (hourly_minutes_ready) return;
+    int32_t travel_seconds[SAMPLES_PER_DAY];
+    for (int32_t station = 0; station < station_count; station++) {
+        for (int32_t sample = 0; sample < SAMPLES_PER_DAY; sample++) travel_seconds[sample] = walk_to_place[station];   // a station of the place's list: walk
+        sample_through_station(station, 0, travel_seconds);
+        hourly_means(travel_seconds, hourly_minutes + (size_t)station * 24);
+    }
+    hourly_minutes_ready = 1;
+}
+EXPORT(hourly) const uint16_t *hourly(void) { prepare_hourly_minutes(); return hourly_minutes; }
 EXPORT(profile_pairs) int32_t profile_pairs(void) { return last_profile_pairs; }
 
 // The profile of one station as the scan keeps it: profile_length pairs of two 32-bit numbers each.
 //   To the place:   (ready at the station at the latest, arrival at the place); "ready" already has the change slack taken off.
 //   From the place: (-(arrival at the station) - change slack, -(leaving the place at the latest)).
-EXPORT(profile_length) int32_t profile_length(int32_t station) { return station >= 0 && station < station_count ? profiles[station].count : 0; }
-EXPORT(profile_data) const int32_t *profile_data(int32_t station) { return station >= 0 && station < station_count ? (const int32_t *)profiles[station].pairs : 0; }
+EXPORT(profile_length) int32_t profile_length(int32_t station) { return station >= 0 && station < station_count ? station_states[station].count : 0; }
+EXPORT(profile_data) const int32_t *profile_data(int32_t station) { return station >= 0 && station < station_count && station_states[station].count ? (const int32_t *)pairs_of(&station_states[station]) : 0; }
 
 // The exact arrival second for one station and one moment (seconds of today, 0 to 86399), or NEVER (0x3fffffff). Not capped.
 //   To the place:   arrival at the place when standing at the station at that moment.
 //   From the place: arrival at the station when leaving the place at that moment.
 EXPORT(earliest_arrival) int32_t earliest_arrival(int32_t station, int32_t moment) {
     if (station < 0 || station >= station_count) return NEVER;
-    const Profile *profile = &profiles[station]; const Pair *pairs = profile->pairs; int32_t best = NEVER;
+    const StationState *profile = &station_states[station]; const Pair *pairs = pairs_of(profile); int32_t best = NEVER;
     if (walk_to_place[station] != NEVER) best = moment + walk_to_place[station];
     if (scan_direction == DIRECTION_TO_PLACE) {
         int32_t arrival = profile_evaluate(profile, moment - CHANGE_SLACK_SECONDS);
@@ -534,6 +622,7 @@ EXPORT(evaluate_tiles) void evaluate_tiles(int32_t tile_count, const int32_t *ac
                 sample_through_station(access_stations[index], access_seconds[index], travel_seconds);
             hourly_means(travel_seconds, minutes);
         } else {
+            prepare_hourly_minutes();
             int32_t direct_minutes = direct >= CEILING_SECONDS ? 1440 : (direct + 30) / 60;
             for (int32_t hour = 0; hour < 24; hour++) {
                 int32_t best = direct_minutes;

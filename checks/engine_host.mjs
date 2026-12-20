@@ -38,8 +38,9 @@ function copyIn(engine, array) {
 }
 
 // Starts an engine and gives it the footpaths. Returns an object with the engine's functions and helpers around them.
-export async function startEngine(stations, accessCapacity = 65536) {
-  const wasmBytes = fs.readFileSync(path.join(projectFolder, "engine", "engine.wasm"));
+// engineFile: another build of the engine than engine/engine.wasm (checks/same_as_before.mjs compares two builds).
+export async function startEngine(stations, accessCapacity = 65536, engineFile = path.join(projectFolder, "engine", "engine.wasm")) {
+  const wasmBytes = fs.readFileSync(engineFile);
   const engine = (await WebAssembly.instantiate(wasmBytes, {})).instance.exports;
   const pointers = [stations.footpath_offsets, stations.footpath_targets, stations.footpath_seconds].map((array) => copyIn(engine, array));
   const accessStationsPointer = engine.allocate(4 * accessCapacity), accessSecondsPointer = engine.allocate(4 * accessCapacity);
