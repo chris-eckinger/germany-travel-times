@@ -794,9 +794,12 @@ async function runReadyMade(sizeName, browser, memory) {
   const longestWait = Math.max(...gaveWay.map((entry) => entry.secondsUntilTheVisitorsCalculationStarted));
   check("a view the visitor switches to goes first: the background calculation is dropped and the visitor's own starts within 5 s", gaveWay.every((entry) => entry.calculations === 2) && longestWait < 5,
     gaveWay.map((entry) => entry.label + ": own calculation started after " + entry.secondsUntilTheVisitorsCalculationStarted.toFixed(2) + " s, shown after " + entry.secondsUntilShown.toFixed(1) + " s").join("; "));
-  await page.waitForFunction(() => { const running = germanyTravelTimes.calculations.state.running; return running && running.background; }, null, { timeout: 60000, polling: 50 });
+  // the background takes its timetable up again: the status line must not speak of it
+  const quietWhileLoading = await page.evaluate(() => new Promise((resolve) => { let quiet = true; const timer = setInterval(() => { const running = germanyTravelTimes.calculations.state.running;
+    if (!/^2 places · /.test(document.getElementById("statusLine").textContent) || document.body.dataset.busy === "yes") quiet = false;
+    if (running && running.background) { clearInterval(timer); resolve(quiet); } }, 20); setTimeout(() => { clearInterval(timer); resolve(false); }, 60000); }));
   const resumedAfter = await pageState();
-  check("afterwards the background work goes on by itself", resumedAfter.running === "background" && /^Preparing/.test(resumedAfter.note), resumedAfter.note);
+  check("afterwards the background work goes on by itself, and the status line stays quiet while it does", resumedAfter.running === "background" && /^Preparing/.test(resumedAfter.note) && /^2 places · /.test(resumedAfter.status) && quietWhileLoading, resumedAfter.note + " | " + resumedAfter.status);
   // --- an edit of the list ends it; the edit itself is served at once ---
   await page.waitForFunction(() => { const running = germanyTravelTimes.calculations.state.running; return running && running.background && running.step === "search"; }, null, { timeout: 120000, polling: 20 });
   await page.waitForTimeout(400);

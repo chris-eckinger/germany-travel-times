@@ -312,7 +312,7 @@ function renderStatus() {
       fraction = (number - 1 + share) / total; busy = true;
     } else if (combiningText) { text = combiningText + "…"; busy = true; }
     else if (heldBack) text = state.places.length + " places · not calculated (see the note under Places)";
-    else if (calculationState.loadingText) { text = calculationState.loadingText + " (" + kindLabel(state.kindOfDay) + ticketText(state.ticketMode) + ")…"; busy = true; }
+    else if (calculationState.loadingText && calculations.openCount() > 0) { text = calculationState.loadingText + " (" + kindLabel(state.kindOfDay) + ticketText(state.ticketMode) + ")…"; busy = true; }
     else if (!state.places.length) text = "Search or tap the map to choose a place";
     else text = (wanted < state.places.length ? wanted + " of " + state.places.length + " places count (the others have weight 0) · " : state.places.length + (state.places.length === 1 ? " place · " : " places · ")) + (state.direction === "to" ? "to" : "from") + " · " + kindLabel(state.kindOfDay) + ticketText(state.ticketMode);
   }

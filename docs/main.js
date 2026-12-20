@@ -1,13 +1,13 @@
 // The page: places, switches, dayparts, search, and the wiring between the map, the calculations and the colours.
-import { settings, KINDS_OF_DAY, DIRECTIONS, TICKET_MODES } from "./settings.js?v=7d2fb3afd5";
-import { loadManifest, removeOutdatedDataFiles } from "./data.js?v=7d2fb3afd5";
-import { loadTiles, tileAt, hexagonAt, outlineOf, cornersOf, tilesInBox, tileHeights, tileIdentifierText, tileOfIdentifierText } from "./tiles.js?v=7d2fb3afd5";
-import { hourShares, minutesOfTile, createAccumulator, colourOf, colourNumbersOf, COLOUR_LIST as ALL_COLOURS, FIELD_ENDS, COLOUR_RANGES, minutesText, NO_CONNECTION_COLOUR } from "./combine.js?v=7d2fb3afd5";
-import { createCalculations } from "./calculations.js?v=7d2fb3afd5";
-import { openResultStore, dataVersionOf, shortHash, listKeyOf } from "./storage.js?v=7d2fb3afd5";
-import { encodeSums, decodeSums } from "./compact.js?v=7d2fb3afd5";
-import { createMapView, CREDITS } from "./mapview.js?v=7d2fb3afd5";
-import { search, loadStations } from "./search.js?v=7d2fb3afd5";
+import { settings, KINDS_OF_DAY, DIRECTIONS, TICKET_MODES } from "./settings.js?v=cf0dede4e4";
+import { loadManifest, removeOutdatedDataFiles } from "./data.js?v=cf0dede4e4";
+import { loadTiles, tileAt, hexagonAt, outlineOf, cornersOf, tilesInBox, tileHeights, tileIdentifierText, tileOfIdentifierText } from "./tiles.js?v=cf0dede4e4";
+import { hourShares, minutesOfTile, createAccumulator, colourOf, colourNumbersOf, COLOUR_LIST as ALL_COLOURS, FIELD_ENDS, COLOUR_RANGES, minutesText, NO_CONNECTION_COLOUR } from "./combine.js?v=cf0dede4e4";
+import { createCalculations } from "./calculations.js?v=cf0dede4e4";
+import { openResultStore, dataVersionOf, shortHash, listKeyOf } from "./storage.js?v=cf0dede4e4";
+import { encodeSums, decodeSums } from "./compact.js?v=cf0dede4e4";
+import { createMapView, CREDITS } from "./mapview.js?v=cf0dede4e4";
+import { search, loadStations } from "./search.js?v=cf0dede4e4";
 
 const element = (identifier) => document.getElementById(identifier);
 const DEFAULT_DAYPARTS = [
@@ -312,7 +312,7 @@ function renderStatus() {
       fraction = (number - 1 + share) / total; busy = true;
     } else if (combiningText) { text = combiningText + "…"; busy = true; }
     else if (heldBack) text = state.places.length + " places · not calculated (see the note under Places)";
-    else if (calculationState.loadingText) { text = calculationState.loadingText + " (" + kindLabel(state.kindOfDay) + ticketText(state.ticketMode) + ")…"; busy = true; }
+    else if (calculationState.loadingText && calculations.openCount() > 0) { text = calculationState.loadingText + " (" + kindLabel(state.kindOfDay) + ticketText(state.ticketMode) + ")…"; busy = true; }
     else if (!state.places.length) text = "Search or tap the map to choose a place";
     else text = (wanted < state.places.length ? wanted + " of " + state.places.length + " places count (the others have weight 0) · " : state.places.length + (state.places.length === 1 ? " place · " : " places · ")) + (state.direction === "to" ? "to" : "from") + " · " + kindLabel(state.kindOfDay) + ticketText(state.ticketMode);
   }
