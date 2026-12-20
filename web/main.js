@@ -1,5 +1,5 @@
 // The page: places, switches, dayparts, search, and the wiring between the map, the calculations and the colours.
-import { settings, KINDS_OF_DAY, DIRECTIONS, TICKET_MODES, POINTING_TRIALS, FILTER_STEP_TRIALS } from "./settings.js";
+import { settings, KINDS_OF_DAY, DIRECTIONS, TICKET_MODES } from "./settings.js";
 import { loadManifest, removeOutdatedDataFiles } from "./data.js";
 import { loadTiles, tileAt, hexagonAt, outlineOf, cornersOf, tilesInBox, tileHeights, tileIdentifierText, tileOfIdentifierText } from "./tiles.js";
 import { hourShares, minutesOfTile, createAccumulator, colourOf, colourNumbersOf, COLOUR_LIST as ALL_COLOURS, FIELD_ENDS, COLOUR_RANGES, minutesText, NO_CONNECTION_COLOUR } from "./combine.js";
@@ -14,7 +14,7 @@ const DEFAULT_DAYPARTS = [
   { name: "Morning", hours: [6, 7, 8, 9], weight: 2 }, { name: "Day", hours: [10, 11, 12, 13, 14, 15], weight: 1 },
   { name: "Evening", hours: [16, 17, 18, 19], weight: 2 }, { name: "Night", hours: [20, 21, 22, 23, 0, 1, 2, 3, 4, 5], weight: 1 },
 ];
-const state = { places: [], direction: "from", kindOfDay: "weekday", ticketMode: "all", pointing: "medium", filterMinutes: 0, filterSteps: "borders", prepareViews: null, dayparts: structuredClone(DEFAULT_DAYPARTS), activeDaypart: -1, selection: null, ownLists: [] };
+const state = { places: [], direction: "from", kindOfDay: "weekday", ticketMode: "all", filterMinutes: 0, prepareViews: null, dayparts: structuredClone(DEFAULT_DAYPARTS), activeDaypart: -1, selection: null, ownLists: [] };
 let manifest = null, tiles = null, stations = null, calculations = null, mapView = null;
 let tileValues = null, tilesWithoutConnection = 0, smallestValue = Infinity, largestValue = -Infinity, colouredTiles = null, countedJobs = [], shares = null, drawn = null;
 let loadingText = "Loading…", backgroundAvailable = true, finderNoteTimer = null;
@@ -29,7 +29,7 @@ const LONG_RUN_MARK = settings.storageKey + "-long-run";
 function persist() {
   try {
     localStorage.setItem(settings.storageKey, JSON.stringify({ places: state.places.map(({ identifierText, name, weight }) => ({ identifierText, name, weight })),
-      direction: state.direction, kindOfDay: state.kindOfDay, ticketMode: state.ticketMode, pointing: state.pointing, filterMinutes: state.filterMinutes, filterSteps: state.filterSteps, prepareViews: state.prepareViews, dayparts: state.dayparts, activeDaypart: state.activeDaypart, lists: state.ownLists }));
+      direction: state.direction, kindOfDay: state.kindOfDay, ticketMode: state.ticketMode, filterMinutes: state.filterMinutes, prepareViews: state.prepareViews, dayparts: state.dayparts, activeDaypart: state.activeDaypart, lists: state.ownLists }));
   } catch (error) { /* storage is switched off: the page works, it only forgets */ }
 }
 function restore() {
@@ -48,9 +48,7 @@ function restore() {
   if (DIRECTIONS.some((direction) => direction.key === kept.direction)) state.direction = kept.direction;
   if (KINDS_OF_DAY.some((kind) => kind.key === kept.kindOfDay)) state.kindOfDay = kept.kindOfDay;
   if (TICKET_MODES.some((mode) => mode.key === kept.ticketMode)) state.ticketMode = kept.ticketMode;
-  if (POINTING_TRIALS.some((trial) => trial.key === kept.pointing)) state.pointing = kept.pointing;
   if (kept.filterMinutes > 0 && kept.filterMinutes <= 1440) state.filterMinutes = Math.round(kept.filterMinutes);
-  if (FILTER_STEP_TRIALS.some((trial) => trial.key === kept.filterSteps)) state.filterSteps = kept.filterSteps;
   if (typeof kept.prepareViews === "boolean") state.prepareViews = kept.prepareViews;
   if (Array.isArray(kept.dayparts) && kept.dayparts.length) {
     const dayparts = kept.dayparts.map((daypart) => ({ name: String(daypart.name || "?").slice(0, 40), weight: Number(daypart.weight) >= 0 ? Number(daypart.weight) : 0,
@@ -221,9 +219,8 @@ function drawHexagons(evenIfUnmoved, whileMoving) {
   lastPaintEnd = performance.now(); lastPaintMilliseconds = lastPaintEnd - start;
   renderLegend();
 }
-// All times the filter slider could stop at: the borders of the colour steps, or the finer times of the trial.
+// All times the filter slider could stop at (finer than the borders of the colour steps).
 function filterStops() {
-  if (state.filterSteps !== "fine") return [...FIELD_ENDS, 1440];
   const stops = []; let minutes = 0;
   for (const part of settings.filterFineSteps) while (minutes < part.upTo) { minutes += part.every; stops.push(minutes); }
   return stops;
@@ -619,9 +616,9 @@ function addSelectionAsPlace() {
 
 function showTooltip(latitude, longitude, x, y) {
   const tooltip = element("tooltip");
-  if (!drawn) { tooltip.hidden = true; mapView.revealMarkers(x, y, -1, false, settings.markerPointing[state.pointing]); return; }
+  if (!drawn) { tooltip.hidden = true; mapView.revealMarkers(x, y, -1, false, settings.markerPointing); return; }
   const level = tiles.levels[drawn.levelNumber], index = hexagonAt(level, latitude, longitude);
-  mapView.revealMarkers(x, y, index < 0 ? -1 : state.places.findIndex((place) => place.tile === index), false, settings.markerPointing[state.pointing]);
+  mapView.revealMarkers(x, y, index < 0 ? -1 : state.places.findIndex((place) => place.tile === index), false, settings.markerPointing);
   if (index < 0) { tooltip.hidden = true; return; }
   const lines = ["<span class=\"quietText\">" + escapeText(nameOfTile(index)) + "</span>", ...valueLines(index)];
   if (!tileValues) lines.push(wantedJobs().length ? "calculating…" : "no travel times yet: add a place");
@@ -695,8 +692,6 @@ function renderSwitches() {
   renderSwitch(element("kindOfDaySwitch"), KINDS_OF_DAY, state.kindOfDay, (key) => { state.kindOfDay = key; switchesChanged(); });
   renderSwitch(element("ticketSwitch"), TICKET_MODES, state.ticketMode, (key) => { state.ticketMode = key; switchesChanged(); });
   renderFilter();
-  renderSwitch(element("filterStepsSwitch"), FILTER_STEP_TRIALS, state.filterSteps, (key) => { state.filterSteps = key; persist(); renderSwitches(); drawHexagons(true); });
-  renderSwitch(element("pointingSwitch"), POINTING_TRIALS, state.pointing, (key) => { state.pointing = key; persist(); renderSwitches(); });
 }
 // The filter slider: one position per time that changes something, the last one lets everything pass. Its track shows
 // the colours of the steps that pass at each position.
