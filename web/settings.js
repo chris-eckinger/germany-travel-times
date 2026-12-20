@@ -40,8 +40,16 @@ export const settings = {
   noConnectionMinutes: 1440,
   // Memory.
   tilesPerEvaluationStep: 16384,
-  resultsKeptBeyondTheNeededOnes: 6,                 // results of other directions and kinds of day, 26 MB each
-  resultsKeptBeyondTheNeededOnesOnPhones: 3,         // phones have less memory to spare while the timetable is loaded
+  resultsKeptInMemory: 12,                           // single results held in memory, 26 MB each; with more places the page keeps only their sums
+  resultsKeptInMemoryOnPhones: 4,                    // phones have less memory to spare while the timetable is loaded
+  // Results kept in the browser between visits (storage.js), compressed: a single result takes about 8 MB, the sums of a
+  // long list about 14 MB. 400 MB holds about 50 single results, or a dozen long lists in both directions with room to spare.
+  resultStorageName: "germany-travel-times-results-v1",
+  resultStorageMegabytes: 400,
+  resultFormat: 1,                                   // raise when the stored files change their layout
+  millisecondsBeforeSumsAreKept: 1500,
+  placesNamedPerTile: 6,                             // with more places, a tile names only the nearest and the farthest three
+  prestoredListsFile: "lists.json",
   engineIdleMillisecondsBeforeRelease: 90000,
   storageKey: "germany-travel-times-v1",
   dataCacheName: "germany-travel-times-data-v1",

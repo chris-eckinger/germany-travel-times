@@ -48,6 +48,13 @@ section { padding: 10px 0 12px; border-bottom: 1px solid var(--grid); display: f
 section:last-child { border-bottom: 0; }
 h2 { margin: 0; font-size: 13px; font-weight: 600; }
 
+#listsRow { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+#listSelect { flex: 1 1 150px; min-width: 0; height: 36px; padding: 0 6px; font: inherit; color: inherit; background: var(--page); border: 1px solid var(--border); border-radius: 7px; }
+#listsRow button.quiet { align-self: auto; height: 36px; padding: 0 10px; font-size: 13px; }
+#listsRow button:disabled { color: var(--muted); cursor: default; }
+#heldBackNote button, #meetingHint button, #storedNote button { display: inline; }
+#placesList { max-height: 300px; overflow-y: auto; }             /* a long list scrolls inside the panel */
+#placesList:empty { display: none; }
 .placeRow { display: flex; gap: 6px; align-items: center; }
 .placeBadge, .placeMarker { display: grid; place-items: center; width: 22px; height: 22px; flex: none; border-radius: 50%; background: var(--ink); color: #fff; font-size: 12px; font-weight: 700; }
 .placeMarker { width: 26px; height: 26px; border: 2px solid #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4); cursor: default; }

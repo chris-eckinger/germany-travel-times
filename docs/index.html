@@ -6,7 +6,7 @@
 <meta name="referrer" content="no-referrer">
 <title>Germany travel times by public transport</title>
 <link rel="stylesheet" href="vendor/maplibre-gl.css">
-<link rel="stylesheet" href="style.css?v=8cfc195172">
+<link rel="stylesheet" href="style.css?v=3c59b522e2">
 </head>
 <body>
 <div id="map" aria-label="Map of Germany"></div>
@@ -36,6 +36,14 @@
     <div id="panelBody">
       <section>
         <h2>Places</h2>
+        <div id="listsRow">
+          <select id="listSelect" title="Lists of places" aria-label="Load a list of places"><option value="">Load a list…</option></select>
+          <button id="listSave" type="button" class="quiet" title="Save the current places as a list in this browser">Save as…</button>
+          <button id="listRename" type="button" class="quiet" hidden>Rename</button>
+          <button id="listDelete" type="button" class="quiet" hidden>Delete</button>
+        </div>
+        <div id="meetingHint" class="note" hidden>Looking for a place to meet? Then the trip from the places to each tile counts: <button id="meetingButton" type="button" class="quiet">← from the places</button></div>
+        <div id="heldBackNote" class="failure" hidden>The device closed this page while it was calculating these places, probably because its memory ran out. They are not calculated again by themselves. Load a shorter list, or <button id="heldBackButton" type="button" class="quiet">calculate anyway</button></div>
         <div id="placesList"></div>
         <div id="placesHint" class="note"></div>
       </section>
@@ -64,6 +72,7 @@
         <div id="calculationNow" class="note"></div>
         <div id="calculationList"></div>
         <div id="engineNote" class="note"></div>
+        <div id="storedNote" class="note"><span id="storedText"></span> <button id="storedDelete" type="button" class="quiet" hidden>Delete them</button></div>
       </section>
       <section>
         <h2>About</h2>
@@ -86,6 +95,6 @@
 
 <script src="vendor/maplibre-gl.js"></script>
 <script src="vendor/h3-js.umd.js"></script>
-<script type="module" src="main.js?v=8cfc195172"></script>
+<script type="module" src="main.js?v=3c59b522e2"></script>
 </body>
 </html>

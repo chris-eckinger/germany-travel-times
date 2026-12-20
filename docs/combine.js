@@ -3,7 +3,8 @@
 //   the travel minutes)), as in the Frankfurt map.
 //   An hour without a usable connection counts as 24 hours, as the Frankfurt map counted its cut-off. A tile that has no
 //   usable connection to one of the places in any counted hour gets no value at all ("no connection").
-import { settings } from "./settings.js?v=8cfc195172";
+//   Two places on the same tile share one calculation; their weights add up.
+import { settings } from "./settings.js?v=3c59b522e2";
 
 const HOURS = 24;
 export const NO_CONNECTION_COLOUR = settings.noConnectionColour;
@@ -29,25 +30,80 @@ export function minutesOfTile(minutes, tile, shares) {
   return sum;
 }
 
-// calculations: [{ minutes: Uint16Array of 24 values per tile, weight }]. Returns one value per tile; NaN = no connection.
-export function combineTiles(calculations, shares, tileCount) {
-  const values = new Float32Array(tileCount), unusable = new Uint8Array(tileCount);
-  let weightSum = 0;
-  for (const calculation of calculations) weightSum += calculation.weight;
-  const hours = [];
-  for (let hour = 0; hour < HOURS; hour++) if (shares[hour] > 0) hours.push(hour);
-  const limit = settings.noConnectionMinutes - 0.5;
-  for (const calculation of calculations) {
-    const minutes = calculation.minutes, placeShare = calculation.weight / weightSum;
-    for (let tile = 0, base = 0; tile < tileCount; tile++, base += HOURS) {
-      let sum = 0;
-      for (let index = 0; index < hours.length; index++) sum += shares[hours[index]] * minutes[base + hours[index]];
-      if (sum >= limit) unusable[tile] = 1;
-      values[tile] += placeShare * sum;
-    }
-  }
-  for (let tile = 0; tile < tileCount; tile++) if (unusable[tile]) values[tile] = NaN;
-  return values;
+// Combining many places without holding all their results in memory at once.
+// It keeps, for every tile and hour, the sum over the places of weight times minutes (24 numbers per tile, 52 MB, however
+// many places there are), and per place the few tiles that have hours without a connection. A place is added, removed or
+// reweighted by one pass over its result; dayparts need no result at all. The whole of it can be written to a file and
+// taken over again, which is how a long list survives a reload without its single results.
+export function createAccumulator(tileCount) {
+  const noConnection = settings.noConnectionMinutes, places = new Map();   // key -> { weight, gapTiles, gapHours: bit h set = hour h has no connection }
+  let sums = null, weightSum = 0;
+  return {
+    weightOf: (key) => (places.has(key) ? places.get(key).weight : 0),
+    jobOf: (key) => (places.has(key) ? places.get(key).job : null),
+    keys: () => [...places.keys()],
+    get placeCount() { return places.size; },
+    reset() { if (sums) sums.fill(0); places.clear(); weightSum = 0; },
+    // minutes: Uint16Array of 24 values per tile. weight 0 takes the place out.
+    // job: what the page needs to calculate the place again, kept with it.
+    setWeight(key, minutes, weight, job) {
+      if (!sums) sums = new Float32Array(tileCount * HOURS);
+      let place = places.get(key);
+      const change = weight - (place ? place.weight : 0);
+      if (!place && weight > 0) {
+        const gapTiles = [], gapHours = [];
+        for (let tile = 0, at = 0; tile < tileCount; tile++) {
+          let gaps = 0;
+          for (let hour = 0; hour < HOURS; hour++, at++) { const value = minutes[at]; sums[at] += change * value; if (value >= noConnection) gaps |= 1 << hour; }
+          if (gaps) { gapTiles.push(tile); gapHours.push(gaps); }
+        }
+        places.set(key, (place = { weight: 0, job, gapTiles: Uint32Array.from(gapTiles), gapHours: Uint32Array.from(gapHours) }));
+      } else if (place && change !== 0) for (let at = 0; at < sums.length; at++) sums[at] += change * minutes[at];
+      if (!place) return;
+      place.weight = weight; weightSum += change;
+      if (!(weight > 0)) places.delete(key);
+      if (!places.size) this.reset();              // also clears what rounding left behind
+    },
+    // Everything above as one file for the browser's storage: a length, a description, the sums, then each place's gaps.
+    toParts() {
+      const description = new TextEncoder().encode(JSON.stringify({ tileCount, weightSum, places: [...places].map(([key, place]) => ({ key, weight: place.weight, job: place.job, gaps: place.gapTiles.length })) }));
+      const padded = new Uint8Array(Math.ceil(description.length / 4) * 4).fill(32); padded.set(description);
+      const parts = [new Uint32Array([padded.length]), padded, sums];
+      for (const place of places.values()) parts.push(place.gapTiles, place.gapHours);
+      return parts;
+    },
+    // Takes over what toParts wrote. Returns false, and stays empty, when the file does not fit together.
+    fromBuffer(buffer) {
+      this.reset();
+      try {
+        const descriptionBytes = new Uint32Array(buffer, 0, 1)[0], description = JSON.parse(new TextDecoder().decode(new Uint8Array(buffer, 4, descriptionBytes)));
+        let at = 4 + descriptionBytes;
+        const gapCount = description.places.reduce((sum, place) => sum + place.gaps, 0);
+        if (description.tileCount !== tileCount || buffer.byteLength !== at + 4 * tileCount * HOURS + 8 * gapCount) return false;
+        sums = new Float32Array(buffer.slice(at, at + 4 * tileCount * HOURS)); at += 4 * tileCount * HOURS;
+        for (const place of description.places) {
+          places.set(place.key, { weight: place.weight, job: place.job, gapTiles: new Uint32Array(buffer.slice(at, at + 4 * place.gaps)), gapHours: new Uint32Array(buffer.slice(at + 4 * place.gaps, at + 8 * place.gaps)) });
+          at += 8 * place.gaps;
+        }
+        weightSum = description.weightSum;
+        return true;
+      } catch (error) { this.reset(); return false; }
+    },
+    // One value per tile for the given hour shares; NaN = no connection: one of the places has none in any counted hour.
+    values(shares) {
+      const values = new Float32Array(tileCount), hours = [];
+      let counted = 0;
+      for (let hour = 0; hour < HOURS; hour++) if (shares[hour] > 0) { hours.push(hour); counted |= 1 << hour; }
+      const factors = hours.map((hour) => shares[hour] / weightSum);
+      for (let tile = 0, base = 0; tile < tileCount; tile++, base += HOURS) {
+        let sum = 0;
+        for (let index = 0; index < hours.length; index++) sum += factors[index] * sums[base + hours[index]];
+        values[tile] = sum;
+      }
+      for (const place of places.values()) for (let index = 0; index < place.gapTiles.length; index++) if ((place.gapHours[index] & counted) === counted) values[place.gapTiles[index]] = NaN;
+      return values;
+    },
+  };
 }
 
 // Colours: the fixed ranges of settings.colourRanges. A value on a border belongs to the range above it (30 min is "medium").
