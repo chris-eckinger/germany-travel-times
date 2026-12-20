@@ -11,8 +11,8 @@
 //                { type: "progress", identifier, step, fraction }             step: "search" or "tiles"
 //                { type: "result", identifier, minutes, searchSeconds, tilesSeconds, memoryBytes }
 //                { type: "failed", identifier, text }
-import { settings } from "./settings.js?v=a191b9a84c";
-import { fetchDataFile, readContainerDirectory, unpackStream, unpackStreamInto } from "./data.js?v=a191b9a84c";
+import { settings } from "./settings.js?v=27cde621b4";
+import { fetchDataFile, readContainerDirectory, unpackStream, unpackStreamInto } from "./data.js?v=27cde621b4";
 
 const NEVER = 0x3fffffff, DAY_SECONDS = 86400, CLOCK_LIMIT = 262144, HOURS = 24;
 const TO_PLACE = 0, FROM_PLACE = 1, EXACT_RULE = 0, LONGEST_ACCESS_LIST = 4096;

@@ -1,6 +1,6 @@
 // The map: a street map in the background (if its service answers), the hexagons underneath its labels, the outline of
 // the selected tile and the markers of the places.
-import { settings } from "./settings.js?v=a191b9a84c";
+import { settings } from "./settings.js?v=27cde621b4";
 
 const maplibregl = globalThis.maplibregl;
 const EMPTY = { type: "FeatureCollection", features: [] };
@@ -172,7 +172,7 @@ export function createMapView(container, handlers) {
     // style: "disc" = a filled disc on the spot; "pin" = a small badge on a stem above the spot and an open ring on it;
     // "ring" = the open ring alone. Pin and ring leave the tiles at the place visible, and only the badge takes the
     // pointer, so the tiles underneath can still be pointed at.
-    setPlaceMarkers(places, style) {
+    setPlaceMarkers(places, style, thinRing) {
       while (markers.length) markers.pop().remove();
       for (const place of places) {
         const element = document.createElement("div");
@@ -182,14 +182,14 @@ export function createMapView(container, handlers) {
           continue;
         }
         const ring = document.createElement("div");
-        element.className = "placeMarkerOpen"; ring.className = "placeMarkerRing";
+        element.className = "placeMarkerOpen"; ring.className = thinRing ? "placeMarkerRing thin" : "placeMarkerRing";
         if (style === "pin") {
           const badge = document.createElement("div"), stem = document.createElement("div");
           badge.className = "placeMarkerBadge"; stem.className = "placeMarkerStem"; badge.textContent = place.label; badge.title = place.title;
           element.append(badge, stem);
         }
         element.append(ring);
-        markers.push(new maplibregl.Marker({ element, anchor: "bottom", offset: [0, 4.5] }).setLngLat([place.longitude, place.latitude]).addTo(map));
+        markers.push(new maplibregl.Marker({ element, anchor: "bottom", offset: [0, thinRing ? 4.5 : 5] }).setLngLat([place.longitude, place.latitude]).addTo(map));
       }
     },
     showPoint(latitude, longitude) { map.easeTo({ center: [longitude, latitude], zoom: Math.max(map.getZoom(), settings.selectionZoom), duration: 600 }); },
