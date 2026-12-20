@@ -50,21 +50,23 @@ export function combineTiles(calculations, shares, tileCount) {
   return values;
 }
 
-// Values of a coarser level: the mean of the tiles inside each hexagon, weighted by residents; the plain mean where nobody lives.
-// A tile without a connection counts as 24 hours, as an hour without a connection does inside a tile, so that a hexagon is
-// not better than the tiles in it. A hexagon in which no tile has a connection has none itself.
-export function summariseLevel(level, tileValues, tilePopulation) {
+// Values of a coarser level, one per hexagon, from the tiles inside it.
+//   "mean": the mean of the tiles, weighted by residents; the plain mean where nobody lives. A tile without a connection
+//   counts as 24 hours, as an hour without a connection does inside a tile, so that a hexagon is not better than its tiles.
+//   "shortest": the shortest time among the tiles that have a connection.
+// A hexagon in which no tile has a connection has none itself.
+export function summariseLevel(level, tileValues, tilePopulation, method) {
   if (!level.firstTile) return tileValues;
   const values = new Float32Array(level.count);
   for (let index = 0; index < level.count; index++) {
-    let weighted = 0, residents = 0, plain = 0, usable = 0;
+    let weighted = 0, residents = 0, plain = 0, usable = 0, shortest = Infinity;
     for (let tile = level.firstTile[index]; tile < level.firstTile[index + 1]; tile++) {
       let value = tileValues[tile];
       if (value !== value) value = settings.noConnectionMinutes;  // NaN
-      else usable++;
+      else { usable++; if (value < shortest) shortest = value; }
       weighted += tilePopulation[tile] * value; residents += tilePopulation[tile]; plain += value;
     }
-    values[index] = usable === 0 ? NaN : residents > 0 ? weighted / residents : plain / (level.firstTile[index + 1] - level.firstTile[index]);
+    values[index] = usable === 0 ? NaN : method === "shortest" ? shortest : residents > 0 ? weighted / residents : plain / (level.firstTile[index + 1] - level.firstTile[index]);
   }
   return values;
 }
@@ -72,35 +74,20 @@ export function summariseLevel(level, tileValues, tilePopulation) {
 // Colours: the fixed ranges of settings.colourRanges. A value on a border belongs to the range above it (30 min is "medium").
 const parseColour = (text) => [parseInt(text.slice(1, 3), 16), parseInt(text.slice(3, 5), 16), parseInt(text.slice(5, 7), 16)];
 const blend = (from, to, share) => "rgb(" + from.map((part, index) => Math.round(part + (to[index] - part) * share)).join(",") + ")";
-// Per range: { name, label, from, upTo, spread, colours: the shades, the shortest times first }.
-// stepped: each range is cut at its stepBorders into fields of one colour each, from stepStrongest to stepPalest.
-const builtRanges = (definitions, stepped) => definitions.map((range, index) => {
-  const from = index ? definitions[index - 1].upTo : 0, colours = [];
-  const shades = stepped ? range.stepBorders.length + 1 : settings.shadesPerColourRange;
-  const strongest = parseColour(stepped ? range.stepStrongest : range.strongest), palest = parseColour(stepped ? range.stepPalest : range.palest);
-  for (let shade = 0; shade < shades; shade++) colours.push(blend(strongest, palest, shade / (shades - 1)));
-  return { name: range.name, label: range.label, from, upTo: range.upTo, spread: range.spread, colours, borders: stepped ? range.stepBorders : null };
+// Per range: { name, label, from, upTo, borders, colours: one per field, the shortest times first }.
+export const COLOUR_RANGES = settings.colourRanges.map((range, index) => {
+  const fields = range.borders.length + 1, palest = parseColour(range.palest), strongest = parseColour(range.strongest), colours = [];
+  for (let field = 0; field < fields; field++) colours.push(blend(palest, strongest, field / (fields - 1)));
+  return { name: range.name, label: range.label, from: index ? settings.colourRanges[index - 1].upTo : 0, upTo: range.upTo, borders: range.borders, colours };
 });
-export const COLOUR_RANGES = builtRanges(settings.colourRanges, false);
-export function setColourScale(key, order) {
-  const ranges = builtRanges(settings.colourRanges, key === "steps");
-  if (order === "lightShort") for (const range of ranges) range.colours.reverse();
-  COLOUR_RANGES.splice(0, COLOUR_RANGES.length, ...ranges);
-}
 export function rangeOf(value) {
   for (const range of COLOUR_RANGES) if (value < range.upTo) return range;
   return COLOUR_RANGES[COLOUR_RANGES.length - 1];
 }
-// Where a value lies inside its range: 0 = at the start (strongest), 1 = at the end (palest).
-export function positionInRange(range, value) {
-  const position = range.spread === "ratio" && range.from > 0 ? Math.log(value / range.from) / Math.log(range.upTo / range.from) : (value - range.from) / (range.upTo - range.from);
-  return Math.min(1, Math.max(0, position));
-}
 export function colourOf(value) {
   if (value !== value) return NO_CONNECTION_COLOUR;
   const range = rangeOf(value);
-  if (range.borders) return range.colours[range.borders.filter((border) => value >= border).length];
-  return range.colours[Math.min(range.colours.length - 1, Math.floor(positionInRange(range, value) * range.colours.length))];
+  return range.colours[range.borders.filter((border) => value >= border).length];
 }
 export function minutesText(value) {
   if (value !== value) return "no connection";

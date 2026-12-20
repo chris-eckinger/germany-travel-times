@@ -80,15 +80,20 @@ export function createMapView(container, handlers) {
       hexagonCanvas.width = width; hexagonCanvas.height = height;                     // also clears it
       const context = hexagonCanvas.getContext("2d"), acrossFactor = width / (box.east - box.west), downFactor = height / (top - bottom);
       context.lineJoin = "round";
+      // Painted in batches: one path with tens of thousands of hexagons takes seconds, many short ones do not.
+      const batch = 300;
       for (const [colour, list] of groups) {
-        context.beginPath();
-        for (const corners of list) {
-          context.moveTo((corners[0] - box.west) * acrossFactor, (top - corners[1]) * downFactor);
-          for (let corner = 2; corner < corners.length; corner += 2) context.lineTo((corners[corner] - box.west) * acrossFactor, (top - corners[corner + 1]) * downFactor);
-          context.closePath();
+        context.fillStyle = colour; context.strokeStyle = drawOutlines ? "rgba(255,255,255,0.3)" : colour; context.lineWidth = drawOutlines ? 1 : 0.8;
+        for (let first = 0; first < list.length; first += batch) {
+          context.beginPath();
+          for (let number = first, end = Math.min(list.length, first + batch); number < end; number++) {
+            const corners = list[number];
+            context.moveTo((corners[0] - box.west) * acrossFactor, (top - corners[1]) * downFactor);
+            for (let corner = 2; corner < corners.length; corner += 2) context.lineTo((corners[corner] - box.west) * acrossFactor, (top - corners[corner + 1]) * downFactor);
+            context.closePath();
+          }
+          context.fill(); context.stroke();   // the stroke closes the hairline gaps between neighbours
         }
-        context.fillStyle = colour; context.fill();
-        context.strokeStyle = drawOutlines ? "rgba(255,255,255,0.3)" : colour; context.lineWidth = drawOutlines ? 1 : 0.8; context.stroke();   // closes the hairline gaps between neighbours
       }
       hexagonCorners = [[box.west, box.north], [box.east, box.north], [box.east, box.south], [box.west, box.south]];
       const source = map.getSource("hexagons");

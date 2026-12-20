@@ -1,8 +1,8 @@
 // The tiles of Germany (H3 resolution 8) with their access lists and residents, and the coarser hexagons that summarise
 // them when the map is zoomed out. Tiles are sorted by their H3 id, so the tiles inside one coarser hexagon lie next to
 // each other, and a tile is found by its id with a binary search.
-import { fetchDataFile, readContainerDirectory, unpackStream } from "./data.js?v=7915cb8ec0";
-import { settings } from "./settings.js?v=7915cb8ec0";
+import { fetchDataFile, readContainerDirectory, unpackStream } from "./data.js?v=d611da846d";
+import { settings } from "./settings.js?v=d611da846d";
 
 const h3 = globalThis.h3;
 export const TILE_RESOLUTION = 8;
@@ -111,24 +111,24 @@ export function cornersOf(level, index) {
     const ring = h3.cellToBoundary([level.low[index], level.high[index]]);     // [latitude, longitude], not closed
     corners = new Float64Array(2 * ring.length);
     for (let corner = 0; corner < ring.length; corner++) { corners[2 * corner] = ring[corner][1]; corners[2 * corner + 1] = mercatorHeight(ring[corner][0]); }
-    if (level.boundaries.size > 60000) level.boundaries.clear();
+    if (level.boundaries.size > 200000) level.boundaries.clear();
     level.boundaries.set(index, corners);
   }
   return corners;
 }
 
 // Chooses the finest level that puts at most the allowed number of hexagons into the box, and lists them.
-export function hexagonsInBox(tiles, west, south, east, north) {
+export function hexagonsInBox(tiles, west, south, east, north, largestCount) {
   const westE7 = west * 1e7, eastE7 = east * 1e7, southE7 = south * 1e7, northE7 = north * 1e7;
   for (const [number, level] of tiles.levels.entries()) {
     const found = [], latitudes = level.latitudeE7, longitudes = level.longitudeE7, isLast = number === tiles.levels.length - 1;
     for (let index = 0; index < level.count; index++) {
       if (latitudes[index] >= southE7 && latitudes[index] <= northE7 && longitudes[index] >= westE7 && longitudes[index] <= eastE7) {
         found.push(index);
-        if (found.length > settings.largestHexagonCount && !isLast) break;
+        if (found.length > largestCount && !isLast) break;
       }
     }
-    if (found.length <= settings.largestHexagonCount || isLast) return { levelNumber: number, level, indices: found };
+    if (found.length <= largestCount || isLast) return { levelNumber: number, level, indices: found };
   }
   return null;
 }

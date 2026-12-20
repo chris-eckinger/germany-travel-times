@@ -1,8 +1,8 @@
 // The page: places, switches, dayparts, search, and the wiring between the map, the calculations and the colours.
-import { settings, KINDS_OF_DAY, DIRECTIONS, TICKET_MODES, COLOUR_SCALE_TRIALS, COLOUR_ORDER_TRIALS } from "./settings.js";
+import { settings, KINDS_OF_DAY, DIRECTIONS, TICKET_MODES, DETAIL_CHOICES, SUMMARY_TRIALS } from "./settings.js";
 import { loadManifest, removeOutdatedDataFiles } from "./data.js";
 import { loadTiles, tileAt, hexagonAt, outlineOf, cornersOf, hexagonsInBox, tileIdentifierText, tileOfIdentifierText } from "./tiles.js";
-import { hourShares, minutesOfTile, combineTiles, summariseLevel, colourOf, COLOUR_RANGES, setColourScale, minutesText, NO_CONNECTION_COLOUR } from "./combine.js";
+import { hourShares, minutesOfTile, combineTiles, summariseLevel, colourOf, COLOUR_RANGES, minutesText, NO_CONNECTION_COLOUR } from "./combine.js";
 import { createCalculations } from "./calculations.js";
 import { createMapView, CREDITS } from "./mapview.js";
 import { search, loadStations } from "./search.js";
@@ -12,7 +12,7 @@ const DEFAULT_DAYPARTS = [
   { name: "Morning", hours: [6, 7, 8, 9], weight: 2 }, { name: "Day", hours: [10, 11, 12, 13, 14, 15], weight: 1 },
   { name: "Evening", hours: [16, 17, 18, 19], weight: 2 }, { name: "Night", hours: [20, 21, 22, 23, 0, 1, 2, 3, 4, 5], weight: 1 },
 ];
-const state = { places: [], direction: "to", kindOfDay: "weekday", ticketMode: "all", colourScale: "gradient", colourOrder: "darkShort", dayparts: structuredClone(DEFAULT_DAYPARTS), activeDaypart: -1, selection: null };
+const state = { places: [], direction: "to", kindOfDay: "weekday", ticketMode: "all", detail: "normal", summary: "mean", dayparts: structuredClone(DEFAULT_DAYPARTS), activeDaypart: -1, selection: null };
 let manifest = null, tiles = null, stations = null, calculations = null, mapView = null;
 let tileValues = null, tilesWithoutConnection = 0, levelValues = new Map(), countedJobs = [], shares = null, drawn = null;
 let loadingText = "Loading…", backgroundAvailable = true, finderNoteTimer = null;
@@ -23,7 +23,7 @@ let loadingText = "Loading…", backgroundAvailable = true, finderNoteTimer = nu
 function persist() {
   try {
     localStorage.setItem(settings.storageKey, JSON.stringify({ places: state.places.map(({ identifierText, name, weight }) => ({ identifierText, name, weight })),
-      direction: state.direction, kindOfDay: state.kindOfDay, ticketMode: state.ticketMode, colourScale: state.colourScale, colourOrder: state.colourOrder, dayparts: state.dayparts, activeDaypart: state.activeDaypart }));
+      direction: state.direction, kindOfDay: state.kindOfDay, ticketMode: state.ticketMode, detail: state.detail, summary: state.summary, dayparts: state.dayparts, activeDaypart: state.activeDaypart }));
   } catch (error) { /* storage is switched off: the page works, it only forgets */ }
 }
 function restore() {
@@ -37,9 +37,8 @@ function restore() {
   if (DIRECTIONS.some((direction) => direction.key === kept.direction)) state.direction = kept.direction;
   if (KINDS_OF_DAY.some((kind) => kind.key === kept.kindOfDay)) state.kindOfDay = kept.kindOfDay;
   if (TICKET_MODES.some((mode) => mode.key === kept.ticketMode)) state.ticketMode = kept.ticketMode;
-  if (COLOUR_SCALE_TRIALS.some((trial) => trial.key === kept.colourScale)) state.colourScale = kept.colourScale;
-  if (COLOUR_ORDER_TRIALS.some((trial) => trial.key === kept.colourOrder)) state.colourOrder = kept.colourOrder;
-  setColourScale(state.colourScale, state.colourOrder);
+  if (DETAIL_CHOICES.some((choice) => choice.key === kept.detail)) state.detail = kept.detail;
+  if (SUMMARY_TRIALS.some((trial) => trial.key === kept.summary)) state.summary = kept.summary;
   if (Array.isArray(kept.dayparts) && kept.dayparts.length) {
     const dayparts = kept.dayparts.map((daypart) => ({ name: String(daypart.name || "?").slice(0, 40), weight: Number(daypart.weight) >= 0 ? Number(daypart.weight) : 0,
       hours: [...new Set((Array.isArray(daypart.hours) ? daypart.hours : []).filter((hour) => Number.isInteger(hour) && hour >= 0 && hour < 24))] }));
@@ -73,7 +72,7 @@ let refreshScheduled = false;
 function refreshValuesSoon() { if (!refreshScheduled) { refreshScheduled = true; requestAnimationFrame(() => { refreshScheduled = false; refreshValues(); }); } }
 
 function valuesOfLevel(levelNumber) {
-  if (!levelValues.has(levelNumber)) levelValues.set(levelNumber, summariseLevel(tiles.levels[levelNumber], tileValues, tiles.population));
+  if (!levelValues.has(levelNumber)) levelValues.set(levelNumber, summariseLevel(tiles.levels[levelNumber], tileValues, tiles.population, state.summary));
   return levelValues.get(levelNumber);
 }
 
@@ -83,7 +82,7 @@ function drawHexagons(evenIfUnmoved) {
   if (!evenIfUnmoved && drawn && drawn.zoom === zoom && visible.west >= drawn.box.west && visible.east <= drawn.box.east && visible.south >= drawn.box.south && visible.north <= drawn.box.north) return;
   const box = mapView.box(0.2);
   if (!tileValues) { drawn = null; mapView.paintHexagons(box, new Map(), false); renderLegend(); return; }
-  const chosen = hexagonsInBox(tiles, box.west, box.south, box.east, box.north), values = valuesOfLevel(chosen.levelNumber), groups = new Map();
+  const chosen = hexagonsInBox(tiles, box.west, box.south, box.east, box.north, settings.largestHexagonCountByDetail[state.detail]), values = valuesOfLevel(chosen.levelNumber), groups = new Map();
   for (const index of chosen.indices) {
     const colour = colourOf(values[index]);
     let list = groups.get(colour);
@@ -98,7 +97,6 @@ function drawHexagons(evenIfUnmoved) {
 // ---------------------------------------------------------------------------------------------------------------------
 // Legend, status, calculation list
 
-const legendEnd = (minutes) => (minutes < 60 ? String(minutes) : minutes / 60 + " h");
 function renderLegend() {
   const title = element("legendTitle"), scale = element("legendScale"), note = element("legendNote");
   const daypartText = state.activeDaypart < 0 ? "Overall" : state.dayparts[state.activeDaypart].name;
@@ -110,9 +108,8 @@ function renderLegend() {
       const bar = document.createElement("div"); bar.className = "legendBar";
       for (const colour of range.colours) { const field = document.createElement("span"); field.style.background = colour; bar.append(field); }
       const ends = document.createElement("div"); ends.className = "legendEnds";
-      // Gradient: the two ends. Steps: only the borders between the fields; the label above already names the ends.
-      if (range.borders) { ends.style.justifyContent = "space-evenly"; ends.innerHTML = range.borders.map((border) => "<span>" + (border < 60 ? border : border / 60) + "</span>").join(""); }
-      else ends.innerHTML = "<span>" + legendEnd(range.from) + "</span><span>" + legendEnd(range.upTo) + "</span>";
+      // Only the borders between the fields; the label above already names the ends.
+      ends.style.justifyContent = "space-evenly"; ends.innerHTML = range.borders.map((border) => "<span>" + (border < 60 ? border : border / 60) + "</span>").join("");
       const label = document.createElement("div"); label.className = "legendRangeLabel"; label.textContent = range.label;
       part.append(label, bar, ends); scale.append(part);
     }
@@ -125,7 +122,7 @@ function renderLegend() {
   const parts = ["Weighted mean travel time, door to door, waiting included. A colour means the same minutes everywhere."];
   if (countedJobs.length < wanted) parts.push("So far " + countedJobs.length + " of " + wanted + " places are in.");
   if (tilesWithoutConnection) parts.push("<span class=\"swatch\" style=\"background:" + NO_CONNECTION_COLOUR + "\"></span> no connection within 24 hours.");
-  if (drawn && drawn.levelNumber > 0) parts.push("Zoomed out: each hexagon is the average of the tiles inside it, weighted by residents; a tile without a connection counts as 24 hours.");
+  if (drawn && drawn.levelNumber > 0) parts.push(state.summary === "shortest" ? "Zoomed out: each hexagon shows the shortest time among the tiles inside it." : "Zoomed out: each hexagon is the average of the tiles inside it, weighted by residents; a tile without a connection counts as 24 hours.");
   note.innerHTML = parts.join(" ");
 }
 
@@ -255,7 +252,7 @@ function showTooltip(latitude, longitude, x, y) {
   else {
     const value = valuesOfLevel(drawn.levelNumber)[index], tileCount = level.firstTile[index + 1] - level.firstTile[index];
     lines = ["<b>" + minutesText(value) + "</b>" + (value === value ? betterThanText(value) : ""),
-      "<span class=\"quietText\">average of " + tileCount + " tiles, " + Math.round(level.population[index]).toLocaleString("en") + " residents · zoom in for single tiles</span>"];
+      "<span class=\"quietText\">" + (state.summary === "shortest" ? "shortest" : "average") + " of " + tileCount + " tiles, " + Math.round(level.population[index]).toLocaleString("en") + " residents · zoom in for single tiles</span>"];
   }
   tooltip.innerHTML = lines.join("<br>"); tooltip.hidden = false;
   const mapBox = element("map").getBoundingClientRect();
@@ -326,8 +323,8 @@ function renderSwitches() {
   renderSwitch(element("directionSwitch"), DIRECTIONS, state.direction, (key) => { state.direction = key; switchesChanged(); });
   renderSwitch(element("kindOfDaySwitch"), KINDS_OF_DAY, state.kindOfDay, (key) => { state.kindOfDay = key; switchesChanged(); });
   renderSwitch(element("ticketSwitch"), TICKET_MODES, state.ticketMode, (key) => { state.ticketMode = key; switchesChanged(); });
-  renderSwitch(element("shortRangeSwitch"), COLOUR_SCALE_TRIALS, state.colourScale, (key) => { state.colourScale = key; setColourScale(key, state.colourOrder); element("legendScale").replaceChildren(); switchesChanged(); });
-  renderSwitch(element("colourOrderSwitch"), COLOUR_ORDER_TRIALS, state.colourOrder, (key) => { state.colourOrder = key; setColourScale(state.colourScale, key); element("legendScale").replaceChildren(); switchesChanged(); });
+  renderSwitch(element("detailSwitch"), DETAIL_CHOICES, state.detail, (key) => { state.detail = key; persist(); renderSwitches(); drawHexagons(true); });
+  renderSwitch(element("summarySwitch"), SUMMARY_TRIALS, state.summary, (key) => { state.summary = key; persist(); renderSwitches(); levelValues = new Map(); drawHexagons(true); renderSelection(); });
 }
 function switchesChanged() { persist(); renderSwitches(); askForCalculations(); refreshValues(); }
 
