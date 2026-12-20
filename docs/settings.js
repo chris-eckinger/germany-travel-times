@@ -60,6 +60,9 @@ export const KINDS_OF_DAY = [
   { key: "saturday", label: "Saturday" }, { key: "sunday", label: "Sunday" },
 ];
 // "deutschlandticket": only trips the Deutschlandticket covers (the marker of prep/ticket_coverage.py) may be used.
+// Trial: how a place is marked on the map. "disc": a filled disc on the spot (as before); "pin": a small badge on a stem
+// with an open ring on the spot; "ring": the open ring alone. Remove the switch and the losers once the owner has chosen.
+export const MARKER_TRIALS = [{ key: "disc", label: "Markers: disc" }, { key: "pin", label: "pin" }, { key: "ring", label: "ring" }];
 export const TICKET_MODES = [{ key: "all", label: "All connections" }, { key: "deutschlandticket", label: "D-Ticket only" }];
 export const DIRECTIONS = [{ key: "to", label: "→ to the places" }, { key: "from", label: "← from the places" }];
 

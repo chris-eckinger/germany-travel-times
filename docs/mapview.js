@@ -1,6 +1,6 @@
 // The map: a street map in the background (if its service answers), the hexagons underneath its labels, the outline of
 // the selected tile and the markers of the places.
-import { settings } from "./settings.js?v=3c59b522e2";
+import { settings } from "./settings.js?v=f3dfd9205c";
 
 const maplibregl = globalThis.maplibregl;
 const EMPTY = { type: "FeatureCollection", features: [] };
@@ -169,12 +169,27 @@ export function createMapView(container, handlers) {
       const source = map.getSource("selection"); if (source) source.setData(selectionData);
     },
     // places: [{ latitude, longitude, label }]
-    setPlaceMarkers(places) {
+    // style: "disc" = a filled disc on the spot; "pin" = a small badge on a stem above the spot and an open ring on it;
+    // "ring" = the open ring alone. Pin and ring leave the tiles at the place visible, and only the badge takes the
+    // pointer, so the tiles underneath can still be pointed at.
+    setPlaceMarkers(places, style) {
       while (markers.length) markers.pop().remove();
       for (const place of places) {
         const element = document.createElement("div");
-        element.className = "placeMarker"; element.textContent = place.label; element.title = place.title;
-        markers.push(new maplibregl.Marker({ element }).setLngLat([place.longitude, place.latitude]).addTo(map));
+        if (style === "disc") {
+          element.className = "placeMarker"; element.textContent = place.label; element.title = place.title;
+          markers.push(new maplibregl.Marker({ element }).setLngLat([place.longitude, place.latitude]).addTo(map));
+          continue;
+        }
+        const ring = document.createElement("div");
+        element.className = "placeMarkerOpen"; ring.className = "placeMarkerRing";
+        if (style === "pin") {
+          const badge = document.createElement("div"), stem = document.createElement("div");
+          badge.className = "placeMarkerBadge"; stem.className = "placeMarkerStem"; badge.textContent = place.label; badge.title = place.title;
+          element.append(badge, stem);
+        }
+        element.append(ring);
+        markers.push(new maplibregl.Marker({ element, anchor: "bottom", offset: [0, 5] }).setLngLat([place.longitude, place.latitude]).addTo(map));
       }
     },
     showPoint(latitude, longitude) { map.easeTo({ center: [longitude, latitude], zoom: Math.max(map.getZoom(), settings.selectionZoom), duration: 600 }); },
