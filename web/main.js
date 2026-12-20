@@ -1,8 +1,8 @@
 // The page: places, switches, dayparts, search, and the wiring between the map, the calculations and the colours.
-import { settings, KINDS_OF_DAY, DIRECTIONS, TICKET_MODES, MARKER_TRIALS, RING_TRIALS, MARKER_COLOUR_TRIALS } from "./settings.js";
+import { settings, KINDS_OF_DAY, DIRECTIONS, TICKET_MODES, MARKER_TRIALS, RING_TRIALS, MARKER_COLOUR_TRIALS, FILTER_STYLE_TRIALS } from "./settings.js";
 import { loadManifest, removeOutdatedDataFiles } from "./data.js";
 import { loadTiles, tileAt, hexagonAt, outlineOf, cornersOf, tilesInBox, tileHeights, tileIdentifierText, tileOfIdentifierText } from "./tiles.js";
-import { hourShares, minutesOfTile, createAccumulator, colourOf, colourNumbersOf, COLOUR_LIST as ALL_COLOURS, COLOUR_RANGES, minutesText, NO_CONNECTION_COLOUR } from "./combine.js";
+import { hourShares, minutesOfTile, createAccumulator, colourOf, colourNumbersOf, COLOUR_LIST as ALL_COLOURS, FIELD_ENDS, COLOUR_RANGES, minutesText, NO_CONNECTION_COLOUR } from "./combine.js";
 import { createCalculations } from "./calculations.js";
 import { openResultStore, dataVersionOf, shortHash } from "./storage.js";
 import { createMapView, CREDITS } from "./mapview.js";
@@ -13,7 +13,7 @@ const DEFAULT_DAYPARTS = [
   { name: "Morning", hours: [6, 7, 8, 9], weight: 2 }, { name: "Day", hours: [10, 11, 12, 13, 14, 15], weight: 1 },
   { name: "Evening", hours: [16, 17, 18, 19], weight: 2 }, { name: "Night", hours: [20, 21, 22, 23, 0, 1, 2, 3, 4, 5], weight: 1 },
 ];
-const state = { places: [], direction: "from", kindOfDay: "weekday", ticketMode: "all", markerStyle: "pin", ringStyle: "thin", markerColour: "dark", dayparts: structuredClone(DEFAULT_DAYPARTS), activeDaypart: -1, selection: null, ownLists: [] };
+const state = { places: [], direction: "from", kindOfDay: "weekday", ticketMode: "all", markerStyle: "pin", ringStyle: "thin", markerColour: "dark", filterMinutes: 0, filterStyle: "one", dayparts: structuredClone(DEFAULT_DAYPARTS), activeDaypart: -1, selection: null, ownLists: [] };
 let manifest = null, tiles = null, stations = null, calculations = null, mapView = null;
 let tileValues = null, tilesWithoutConnection = 0, colouredTiles = null, countedJobs = [], shares = null, drawn = null;
 let loadingText = "Loading…", backgroundAvailable = true, finderNoteTimer = null;
@@ -27,7 +27,7 @@ const LONG_RUN_MARK = settings.storageKey + "-long-run";
 function persist() {
   try {
     localStorage.setItem(settings.storageKey, JSON.stringify({ places: state.places.map(({ identifierText, name, weight }) => ({ identifierText, name, weight })),
-      direction: state.direction, kindOfDay: state.kindOfDay, ticketMode: state.ticketMode, markerStyle: state.markerStyle, ringStyle: state.ringStyle, markerColour: state.markerColour, dayparts: state.dayparts, activeDaypart: state.activeDaypart, lists: state.ownLists }));
+      direction: state.direction, kindOfDay: state.kindOfDay, ticketMode: state.ticketMode, markerStyle: state.markerStyle, ringStyle: state.ringStyle, markerColour: state.markerColour, filterMinutes: state.filterMinutes, filterStyle: state.filterStyle, dayparts: state.dayparts, activeDaypart: state.activeDaypart, lists: state.ownLists }));
   } catch (error) { /* storage is switched off: the page works, it only forgets */ }
 }
 function restore() {
@@ -48,6 +48,8 @@ function restore() {
   if (TICKET_MODES.some((mode) => mode.key === kept.ticketMode)) state.ticketMode = kept.ticketMode;
   if (MARKER_TRIALS.some((trial) => trial.key === kept.markerStyle)) state.markerStyle = kept.markerStyle;
   if (RING_TRIALS.some((trial) => trial.key === kept.ringStyle)) state.ringStyle = kept.ringStyle;
+  if (FIELD_ENDS.includes(kept.filterMinutes)) state.filterMinutes = kept.filterMinutes;
+  if (FILTER_STYLE_TRIALS.some((trial) => trial.key === kept.filterStyle)) state.filterStyle = kept.filterStyle;
   if (MARKER_COLOUR_TRIALS.some((trial) => trial.key === kept.markerColour)) state.markerColour = kept.markerColour;
   if (Array.isArray(kept.dayparts) && kept.dayparts.length) {
     const dayparts = kept.dayparts.map((daypart) => ({ name: String(daypart.name || "?").slice(0, 40), weight: Number(daypart.weight) >= 0 ? Number(daypart.weight) : 0,
@@ -153,24 +155,29 @@ function drawHexagons(evenIfUnmoved, whileMoving) {
   const zoomFits = drawn && (whileMoving ? Math.abs(drawn.zoom - zoom) < settings.zoomChangeThatRepaintsWhileMoving : drawn.zoom === zoom);
   if (!evenIfUnmoved && zoomFits && visible.west >= drawn.box.west && visible.east <= drawn.box.east && visible.south >= drawn.box.south && visible.north <= drawn.box.north) return;
   const box = mapView.box(settings.paintedMarginShare), start = performance.now();
-  // Without values: nothing when nothing is being calculated; otherwise every tile in a pale grey, to say "not yet".
-  const waiting = !tileValues && wantedJobs().length > 0 && Boolean(hourShares(state.dayparts, state.activeDaypart));
-  if (!tileValues && !waiting) { drawn = null; mapView.paintHexagons(box, new Map(), false); renderLegend(); return; }
+  // Without values (no place chosen yet, or the first result still being calculated): every tile in a pale grey.
+  const waiting = !tileValues;
   if (waiting && !waitingColours) waitingColours = new Uint8Array(tiles.count);
-  const tileColours = waiting ? waitingColours : colouredTiles, COLOUR_LIST = waiting ? [settings.notCalculatedYetColour] : ALL_COLOURS;
+  const tileColours = waiting ? waitingColours : colouredTiles, COLOUR_LIST = waiting ? [settings.notCalculatedYetColour] : shownColours();
   let count;
   // Small tiles are stamped into the picture; larger ones are drawn as hexagons, with outlines when zoomed in far.
   if (mapView.hexagonPixels(box, tiles.resolution) < settings.narrowestHexagonPixels) count = mapView.paintStamps(box, tiles.longitudeE7, tileHeights(tiles), tileColours, COLOUR_LIST, (tile) => cornersOf(tiles.levels[0], tile));
   else {
     const found = tilesInBox(tiles, box.west, box.south, box.east, box.north), lists = COLOUR_LIST.map(() => []), groups = new Map();
-    for (const tile of found) lists[tileColours[tile]].push(cornersOf(tiles.levels[0], tile));
-    lists.forEach((list, number) => { if (list.length) groups.set(COLOUR_LIST[number], list); });
+    for (const tile of found) if (COLOUR_LIST[tileColours[tile]]) lists[tileColours[tile]].push(cornersOf(tiles.levels[0], tile));
+    lists.forEach((list, number) => { if (list.length && COLOUR_LIST[number]) groups.set(COLOUR_LIST[number], list); });
     mapView.paintHexagons(box, groups, zoom >= 11.5);
     count = found.length;
   }
   drawn = { box, zoom, levelNumber: 0, count };
   lastPaintEnd = performance.now(); lastPaintMilliseconds = lastPaintEnd - start;
   renderLegend();
+}
+// The colour of every field of the scale as it is shown now. With the filter on, the fields beyond the chosen time have
+// none (null): those tiles are not painted at all.
+function shownColours() {
+  if (!state.filterMinutes) return ALL_COLOURS;
+  return ALL_COLOURS.map((colour, number) => (number < FIELD_ENDS.length && FIELD_ENDS[number] <= state.filterMinutes ? (state.filterStyle === "one" ? settings.filterColour : colour) : null));
 }
 // While the map moves: at most once per frame, and with a pause twice as long as the last painting took.
 let movingPaintScheduled = false;
@@ -202,11 +209,13 @@ function renderLegend() {
   }
   const wanted = wantedJobs().length;
   if (!tileValues) {
-    note.textContent = !state.places.length ? "Choose a place to colour the map." : !wanted ? (heldBack ? "Not calculated: see the note under Places." : "Every place has weight 0.") : !shares ? "No hour counts: give a daypart hours and a weight." : "Calculating…";
+    note.textContent = !state.places.length ? "Choose a place to colour the map. " : !wanted ? (heldBack ? "Not calculated: see the note under Places." : "Every place has weight 0.") : !shares ? "No hour counts: give a daypart hours and a weight." : "Calculating…";
+    if (!state.places.length) note.innerHTML = "Choose a place to colour the map. <span class=\"swatch\" style=\"background:" + settings.notCalculatedYetColour + "\"></span> the tiles, without travel times yet.";
     if (note.textContent === "Calculating…") note.innerHTML = "Calculating… <span class=\"swatch\" style=\"background:" + settings.notCalculatedYetColour + "\"></span> not calculated yet.";
     return;
   }
   const parts = ["Weighted mean travel time, door to door, waiting included. A colour means the same minutes everywhere."];
+  if (state.filterMinutes) parts.unshift((state.filterStyle === "one" ? "<span class=\"swatch\" style=\"background:" + settings.filterColour + "\"></span> " : "") + "<b>Only tiles within " + (state.filterMinutes < 60 ? state.filterMinutes + " min" : state.filterMinutes / 60 + " h") + " are shown.</b>");
   if (countedJobs.length < wanted) parts.push("So far " + countedJobs.length + " of " + wanted + " places are in.");
   if (tilesWithoutConnection) parts.push("<span class=\"swatch\" style=\"background:" + NO_CONNECTION_COLOUR + "\"></span> no connection within 24 hours.");
   note.innerHTML = parts.join(" ");
@@ -512,6 +521,14 @@ function renderSwitches() {
   renderSwitch(element("directionSwitch"), DIRECTIONS, state.direction, (key) => { state.direction = key; switchesChanged(); });
   renderSwitch(element("kindOfDaySwitch"), KINDS_OF_DAY, state.kindOfDay, (key) => { state.kindOfDay = key; switchesChanged(); });
   renderSwitch(element("ticketSwitch"), TICKET_MODES, state.ticketMode, (key) => { state.ticketMode = key; switchesChanged(); });
+  renderSwitch(element("filterStyleSwitch"), FILTER_STYLE_TRIALS, state.filterStyle, (key) => { state.filterStyle = key; persist(); renderSwitches(); drawHexagons(true); });
+  element("filterStyleSwitch").hidden = !state.filterMinutes;
+  const filterSelect = element("filterSelect");
+  if (!filterSelect.childElementCount) {
+    for (const minutes of [0, ...FIELD_ENDS]) { const choice = document.createElement("option"); choice.value = String(minutes); choice.textContent = !minutes ? "any time (no filter)" : minutes < 60 ? minutes + " min" : minutes / 60 + " h"; filterSelect.append(choice); }
+    filterSelect.onchange = () => { state.filterMinutes = Number(filterSelect.value); persist(); renderSwitches(); drawHexagons(true); };
+  }
+  filterSelect.value = String(state.filterMinutes);
   renderSwitch(element("markerSwitch"), MARKER_TRIALS, state.markerStyle, (key) => { state.markerStyle = key; persist(); renderSwitches(); renderMarkers(); });
   renderSwitch(element("markerColourSwitch"), MARKER_COLOUR_TRIALS, state.markerColour, (key) => { state.markerColour = key; persist(); renderSwitches(); renderMarkers(); });
   renderSwitch(element("ringSwitch"), RING_TRIALS, state.ringStyle, (key) => { state.ringStyle = key; persist(); renderSwitches(); renderMarkers(); });

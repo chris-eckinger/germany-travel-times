@@ -1,8 +1,8 @@
 // The tiles of Germany (H3 resolution 8) with their access lists and residents, and the coarser hexagons that summarise
 // them when the map is zoomed out. Tiles are sorted by their H3 id, so the tiles inside one coarser hexagon lie next to
 // each other, and a tile is found by its id with a binary search.
-import { fetchDataFile, readContainerDirectory, unpackStream } from "./data.js?v=a4216cea35";
-import { settings } from "./settings.js?v=a4216cea35";
+import { fetchDataFile, readContainerDirectory, unpackStream } from "./data.js?v=00d6e5e5dc";
+import { settings } from "./settings.js?v=00d6e5e5dc";
 
 const h3 = globalThis.h3;
 export const TILE_RESOLUTION = 8;

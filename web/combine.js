@@ -126,6 +126,8 @@ export function colourOf(value) {
 }
 // All colours as one list (the last is "no connection"), and the number of a value's colour in it; for painting many tiles.
 export const COLOUR_LIST = [...COLOUR_RANGES.flatMap((range) => range.colours), NO_CONNECTION_COLOUR];
+// The upper ends of the fields of COLOUR_LIST, in minutes (the last field of the scale and "no connection" have none).
+export const FIELD_ENDS = COLOUR_RANGES.flatMap((range) => [...range.borders, range.upTo]).slice(0, -1);
 const borderList = COLOUR_RANGES.flatMap((range) => [...range.borders, range.upTo]).slice(0, -1);
 export function colourNumbersOf(values) {
   const numbers = new Uint8Array(values.length);

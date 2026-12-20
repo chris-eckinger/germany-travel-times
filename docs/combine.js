@@ -4,7 +4,7 @@
 //   An hour without a usable connection counts as 24 hours, as the Frankfurt map counted its cut-off. A tile that has no
 //   usable connection to one of the places in any counted hour gets no value at all ("no connection").
 //   Two places on the same tile share one calculation; their weights add up.
-import { settings } from "./settings.js?v=a4216cea35";
+import { settings } from "./settings.js?v=00d6e5e5dc";
 
 const HOURS = 24;
 export const NO_CONNECTION_COLOUR = settings.noConnectionColour;
@@ -126,6 +126,8 @@ export function colourOf(value) {
 }
 // All colours as one list (the last is "no connection"), and the number of a value's colour in it; for painting many tiles.
 export const COLOUR_LIST = [...COLOUR_RANGES.flatMap((range) => range.colours), NO_CONNECTION_COLOUR];
+// The upper ends of the fields of COLOUR_LIST, in minutes (the last field of the scale and "no connection" have none).
+export const FIELD_ENDS = COLOUR_RANGES.flatMap((range) => [...range.borders, range.upTo]).slice(0, -1);
 const borderList = COLOUR_RANGES.flatMap((range) => [...range.borders, range.upTo]).slice(0, -1);
 export function colourNumbersOf(values) {
   const numbers = new Uint8Array(values.length);

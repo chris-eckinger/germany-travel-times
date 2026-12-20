@@ -6,7 +6,7 @@
 <meta name="referrer" content="no-referrer">
 <title>Germany travel times by public transport</title>
 <link rel="stylesheet" href="vendor/maplibre-gl.css">
-<link rel="stylesheet" href="style.css?v=a4216cea35">
+<link rel="stylesheet" href="style.css?v=00d6e5e5dc">
 </head>
 <body>
 <div id="map" aria-label="Map of Germany"></div>
@@ -53,6 +53,8 @@
         <div class="segments" id="directionSwitch"></div>
         <div class="segments" id="kindOfDaySwitch"></div>
         <div class="segments" id="ticketSwitch"></div>
+        <label class="filterRow">Show only tiles within <select id="filterSelect" aria-label="Show only tiles within a travel time"></select></label>
+        <div class="segments" id="filterStyleSwitch" title="Trial: how the tiles within the time are painted"></div>
         <div class="segments" id="markerSwitch" title="Trial: how places are marked on the map"></div>
         <div class="segments" id="ringSwitch" title="Trial: what marks the spot of a place"></div>
         <div class="segments" id="markerColourSwitch" title="Trial: the colour of the markers"></div>
@@ -99,6 +101,6 @@
 
 <script src="vendor/maplibre-gl.js"></script>
 <script src="vendor/h3-js.umd.js"></script>
-<script type="module" src="main.js?v=a4216cea35"></script>
+<script type="module" src="main.js?v=00d6e5e5dc"></script>
 </body>
 </html>

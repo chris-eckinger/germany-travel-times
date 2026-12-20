@@ -36,6 +36,9 @@ export const settings = {
   markerOutlineLargestPixels: 3,
   markerColours: { dark: "#0b0b0b", bright: "#ff00c8" },
   tileInnerRadiusMetres: 400,                        // centre to the middle of an edge, resolution 8 (edge about 461 m)
+  // The filter "only up to ...": tiles within the chosen time are painted, all others are left out entirely, so that
+  // they do not draw the eye. "one colour": every tile within is painted in filterColour.
+  filterColour: "#12a150",
   notCalculatedYetColour: "#d3d2cc",                 // the tiles while the first result is still being calculated
   largestCanvasSide: 2048,                           // pixels of the picture the hexagons are painted on
   firstView: { centre: [10.4, 51.2], zoom: 5.3 },
@@ -74,6 +77,8 @@ export const MARKER_TRIALS = [{ key: "pin", label: "Markers: pin" }, { key: "rin
 export const RING_TRIALS = [{ key: "thin", label: "Spot: ring" }, { key: "outline", label: "tile outline" }];
 // The colour of ring, outline and badge: the dark ink, or a colour that none of the travel-time ranges uses.
 export const MARKER_COLOUR_TRIALS = [{ key: "dark", label: "Marker colour: dark" }, { key: "bright", label: "bright" }];
+// Trial: how the tiles that pass the filter are painted: all in one colour, or in the colours of the scale.
+export const FILTER_STYLE_TRIALS = [{ key: "one", label: "Filter: one colour" }, { key: "scale", label: "scale colours" }];
 export const TICKET_MODES = [{ key: "all", label: "All connections" }, { key: "deutschlandticket", label: "D-Ticket only" }];
 // "from" comes first and is where the page starts: people looking for a place to meet travel from their places.
 export const DIRECTIONS = [{ key: "from", label: "← from the places" }, { key: "to", label: "→ to the places" }];
