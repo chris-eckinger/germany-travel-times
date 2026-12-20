@@ -349,7 +349,7 @@ async function runLists(sizeName, browser, memory) {
   await waitUntilCombined(page, 300000);
   record.eastSeconds = (Date.now() - started) / 1000;
   const east = await page.evaluate(() => ({ rows: document.querySelectorAll(".placeRow").length, finished: germanyTravelTimes.calculations.state.finishedCount, counted: germanyTravelTimes.countedPlaces(),
-    names: germanyTravelTimes.state.places.map((place) => place.name).join(", "), status: document.getElementById("statusLine").textContent, markers: document.querySelectorAll(".placeMarker").length,
+    names: germanyTravelTimes.state.places.map((place) => place.name).join(", "), status: document.getElementById("statusLine").textContent, markers: document.querySelectorAll(".placeMarker, .placeMarkerOpen").length,
     inMemory: germanyTravelTimes.calculations.resultsInMemory(), hint: !document.getElementById("meetingHint").hidden, failure: germanyTravelTimes.calculations.state.failure }));
   record.east = Object.assign({ largestPageProcessMegabytes: memory.peak.largestPageProcessMegabytes }, east);
   check("the list \"ESN East\" replaces the places: 8 places, 7 calculations (the two Dresden sections share one tile and one calculation)", east.rows === 8 && east.finished === 7 && east.counted === 8 && east.markers === 8 && !east.failure && /^8 places/.test(east.status),
