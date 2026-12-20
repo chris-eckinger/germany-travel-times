@@ -1,0 +1,52 @@
+# Keeps a copy of the national timetable download, because the source only
+# offers the latest version. Each copy becomes a release named after the
+# feed version; a version that is already kept is skipped.
+# Timetable data: DELFI e.V., provided by gtfs.de, CC BY 4.0.
+name: Keep timetable download
+
+on:
+  schedule:
+    - cron: "17 3 15 * *"   # the 15th of every month, 03:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  keep:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download the feed
+        run: |
+          curl --fail --location --retry 5 --retry-delay 30 \
+            --output latest.zip https://download.gtfs.de/germany/free/latest.zip
+          ls -l latest.zip
+          sha256sum latest.zip | tee latest.zip.sha256
+      - name: Read the feed version
+        id: version
+        run: |
+          unzip -p latest.zip feed_info.txt > feed_info.txt
+          cat feed_info.txt
+          python3 - <<'PYTHON' >> "$GITHUB_OUTPUT"
+          import csv, re
+          row = next(csv.DictReader(open("feed_info.txt", encoding="utf-8-sig")))
+          version = re.sub(r"[^A-Za-z0-9._-]", "-", row.get("feed_version", "").strip()) or "unknown"
+          print(f"version={version}")
+          PYTHON
+      - name: Keep it as a release, unless this version is already kept
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          tag="timetable-$VERSION"
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            echo "Already kept: $tag"
+            exit 0
+          fi
+          mv latest.zip "gtfs-germany-$VERSION.zip"
+          mv latest.zip.sha256 "gtfs-germany-$VERSION.zip.sha256"
+          sed -i "s/latest.zip/gtfs-germany-$VERSION.zip/" "gtfs-germany-$VERSION.zip.sha256"
+          gh release create "$tag" --repo "$GITHUB_REPOSITORY" \
+            --title "Timetable download $VERSION" \
+            --notes "Unchanged copy of https://download.gtfs.de/germany/free/latest.zip, kept for later timetable periods. Timetable data: DELFI e.V., provided by gtfs.de, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)." \
+            "gtfs-germany-$VERSION.zip" "gtfs-germany-$VERSION.zip.sha256" feed_info.txt
