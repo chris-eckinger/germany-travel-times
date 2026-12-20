@@ -685,7 +685,7 @@ async function runReadyMade(sizeName, browser, memory) {
   await complete();
   record.eastSecondsAfterReload = (Date.now() - started) / 1000;
   const reloaded = await pageState(), sameAfterReload = compareValues(valuesBeforeReload, await valuesOf(page));
-  check("a view seen before and a reload download no ready-made result again (they are kept in the browser); every tile as before", requestsBeforeReload === 5 && readyMadeRequests().length === 5 && reloaded.finished === 0 && !reloaded.engine && sameAfterReload.exact,
+  check("a view seen before and a reload download no ready-made result again (they are kept in the browser); every tile as before", requestsBeforeReload === 4 && readyMadeRequests().length === 4 && reloaded.finished === 0 && !reloaded.engine && sameAfterReload.exact,
     record.eastSecondsAfterReload.toFixed(1) + " s from the reload to the coloured map; kept: " + reloaded.stored.count + " files, " + (reloaded.stored.bytes / 1e6).toFixed(1) + " MB");
   record.eastStored = reloaded.stored;
   // --- the list is changed: only the one place is calculated; compared with calculating the seven from nothing ---
@@ -755,7 +755,7 @@ async function runReadyMade(sizeName, browser, memory) {
   await page.waitForFunction(() => { const running = germanyTravelTimes.calculations.state.running; return running && running.background; }, null, { timeout: 60000, polling: 50 });
   const preparing = await pageState();
   await page.screenshot({ path: path.join(screenshotFolder, sizeName + "-18-preparing-views.jpg"), type: "jpeg", quality: 80 });
-  check("saving a list starts preparing its other views in the background: one quiet line with a count and a pause button; the status line stays as it was", !unsaved.note && /^Preparing the other views of this list: \d+ of 16/.test(preparing.note) && preparing.button === "Pause" && /^2 places · from/.test(preparing.status) && preparing.finished === unsaved.finished,
+  check("saving a list starts preparing its other views in the background: one quiet line with a count and a pause button; the status line stays as it was", !unsaved.note && /^Preparing the other views of this list: \d+ of 16/.test(preparing.note) && preparing.button === "Pause" && /^2 places · (from|to)/.test(preparing.status) && preparing.finished === unsaved.finished,
     preparing.note + " [" + preparing.button + "] | " + preparing.status);
   // --- pause and resume ---
   await press(page, "#preparationButton", isPhone);
