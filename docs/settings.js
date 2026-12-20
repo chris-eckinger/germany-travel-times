@@ -53,8 +53,8 @@ export const KINDS_OF_DAY = [
 // Trial: three colour scales for the owner to compare. Remove the switch and the losers once he has chosen.
 export const COLOUR_SCALE_TRIALS = [{ key: "30", label: "Blue to 30" }, { key: "45", label: "Blue to 45" }, { key: "five", label: "5 colours" }];
 export const FIVE_COLOUR_RANGES = [
-  { name: "short", label: "\u2264 30 min", upTo: 30, spread: "even", strongest: "#08306b", palest: "#6baee8" },
-  { name: "easy", label: "\u00bd\u20131 h", upTo: 60, spread: "ratio", strongest: "#00594c", palest: "#8fdcc9" },
+  { name: "short", label: "\u2264 30 min", upTo: 30, spread: "even", strongest: "#00594c", palest: "#8fdcc9" },
+  { name: "easy", label: "\u00bd\u20131 h", upTo: 60, spread: "ratio", strongest: "#08306b", palest: "#6baee8" },
   { name: "medium", label: "1\u20132 h", upTo: 120, spread: "ratio", strongest: "#e08a00", palest: "#fff1b8" },
   { name: "far", label: "2\u20136 h", upTo: 360, spread: "ratio", strongest: "#5c0011", palest: "#d9544f" },
   { name: "veryFar", label: "6\u201324 h", upTo: 1440, spread: "ratio", strongest: "#3b0f6b", palest: "#c9a8ea" },

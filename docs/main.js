@@ -1,11 +1,11 @@
 // The page: places, switches, dayparts, search, and the wiring between the map, the calculations and the colours.
-import { settings, KINDS_OF_DAY, DIRECTIONS, TICKET_MODES, COLOUR_SCALE_TRIALS } from "./settings.js";
-import { loadManifest, removeOutdatedDataFiles } from "./data.js";
-import { loadTiles, tileAt, hexagonAt, outlineOf, cornersOf, hexagonsInBox, tileIdentifierText, tileOfIdentifierText } from "./tiles.js";
-import { hourShares, minutesOfTile, combineTiles, summariseLevel, colourOf, COLOUR_RANGES, setColourScale, minutesText, NO_CONNECTION_COLOUR } from "./combine.js";
-import { createCalculations } from "./calculations.js";
-import { createMapView, CREDITS } from "./mapview.js";
-import { search, loadStations } from "./search.js";
+import { settings, KINDS_OF_DAY, DIRECTIONS, TICKET_MODES, COLOUR_SCALE_TRIALS } from "./settings.js?v=f2b6122791";
+import { loadManifest, removeOutdatedDataFiles } from "./data.js?v=f2b6122791";
+import { loadTiles, tileAt, hexagonAt, outlineOf, cornersOf, hexagonsInBox, tileIdentifierText, tileOfIdentifierText } from "./tiles.js?v=f2b6122791";
+import { hourShares, minutesOfTile, combineTiles, summariseLevel, colourOf, COLOUR_RANGES, setColourScale, minutesText, NO_CONNECTION_COLOUR } from "./combine.js?v=f2b6122791";
+import { createCalculations } from "./calculations.js?v=f2b6122791";
+import { createMapView, CREDITS } from "./mapview.js?v=f2b6122791";
+import { search, loadStations } from "./search.js?v=f2b6122791";
 
 const element = (identifier) => document.getElementById(identifier);
 const DEFAULT_DAYPARTS = [

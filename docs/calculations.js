@@ -1,5 +1,5 @@
 // Runs the calculations the page asks for, one at a time, in the background worker, and keeps their results.
-import { settings } from "./settings.js";
+import { settings } from "./settings.js?v=f2b6122791";
 
 const megabytes = (bytes) => Math.round(bytes / 1048576);
 
@@ -23,7 +23,7 @@ export function createCalculations(manifest, tiles, onChange) {
   function startWorker(kindOfDay, ticketMode) {
     releaseEngine();
     workerKind = kindOfDay; workerTicketMode = ticketMode; state.loadingText = "Starting"; state.failure = "";
-    worker = new Worker(new URL("worker.js", import.meta.url), { type: "module" });
+    worker = new Worker(new URL("worker.js?v=f2b6122791", import.meta.url), { type: "module" });
     worker.onmessage = (event) => receive(event.data);
     worker.onerror = (event) => fail("The calculation stopped: " + (event.message || "the background worker could not run") + ". The device may have too little free memory.");
     const day = manifest.days[kindOfDay];
