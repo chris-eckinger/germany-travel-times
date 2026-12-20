@@ -43,6 +43,7 @@
           <button id="listRename" type="button" class="quiet" hidden>Rename</button>
           <button id="listDelete" type="button" class="quiet" hidden>Delete</button>
         </div>
+        <div id="preparationNote" class="note" hidden><span id="preparationText"></span> <button id="preparationButton" type="button" class="quiet" hidden></button></div>
         <div id="meetingHint" class="note" hidden>Looking for a place to meet? Then the trip from the places to each tile counts: <button id="meetingButton" type="button" class="quiet">← from the places</button></div>
         <div id="heldBackNote" class="failure" hidden>The device closed this page while it was calculating these places, probably because its memory ran out. They are not calculated again by themselves. Load a shorter list, or <button id="heldBackButton" type="button" class="quiet">calculate anyway</button></div>
         <div id="placesList"></div>
@@ -74,6 +75,7 @@
         <div id="calculationNow" class="note"></div>
         <div id="calculationList"></div>
         <div id="engineNote" class="note"></div>
+        <label id="prepareLabel" class="note"><input type="checkbox" id="prepareSwitch"> Prepare the other views of a saved list in the background (every direction, kind of day and ticket setting), so that switching is instant. It pauses whenever you need a calculation.</label>
         <div id="storedNote" class="note"><span id="storedText"></span> <button id="storedDelete" type="button" class="quiet" hidden>Delete them</button></div>
       </section>
       <section>

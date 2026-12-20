@@ -1,23 +1,25 @@
 // The page: places, switches, dayparts, search, and the wiring between the map, the calculations and the colours.
-import { settings, KINDS_OF_DAY, DIRECTIONS, TICKET_MODES } from "./settings.js?v=cf670369eb";
-import { loadManifest, removeOutdatedDataFiles } from "./data.js?v=cf670369eb";
-import { loadTiles, tileAt, hexagonAt, outlineOf, cornersOf, tilesInBox, tileHeights, tileIdentifierText, tileOfIdentifierText } from "./tiles.js?v=cf670369eb";
-import { hourShares, minutesOfTile, createAccumulator, colourOf, colourNumbersOf, COLOUR_LIST as ALL_COLOURS, FIELD_ENDS, COLOUR_RANGES, minutesText, NO_CONNECTION_COLOUR } from "./combine.js?v=cf670369eb";
-import { createCalculations } from "./calculations.js?v=cf670369eb";
-import { openResultStore, dataVersionOf, shortHash } from "./storage.js?v=cf670369eb";
-import { createMapView, CREDITS } from "./mapview.js?v=cf670369eb";
-import { search, loadStations } from "./search.js?v=cf670369eb";
+import { settings, KINDS_OF_DAY, DIRECTIONS, TICKET_MODES } from "./settings.js?v=7d2fb3afd5";
+import { loadManifest, removeOutdatedDataFiles } from "./data.js?v=7d2fb3afd5";
+import { loadTiles, tileAt, hexagonAt, outlineOf, cornersOf, tilesInBox, tileHeights, tileIdentifierText, tileOfIdentifierText } from "./tiles.js?v=7d2fb3afd5";
+import { hourShares, minutesOfTile, createAccumulator, colourOf, colourNumbersOf, COLOUR_LIST as ALL_COLOURS, FIELD_ENDS, COLOUR_RANGES, minutesText, NO_CONNECTION_COLOUR } from "./combine.js?v=7d2fb3afd5";
+import { createCalculations } from "./calculations.js?v=7d2fb3afd5";
+import { openResultStore, dataVersionOf, shortHash, listKeyOf } from "./storage.js?v=7d2fb3afd5";
+import { encodeSums, decodeSums } from "./compact.js?v=7d2fb3afd5";
+import { createMapView, CREDITS } from "./mapview.js?v=7d2fb3afd5";
+import { search, loadStations } from "./search.js?v=7d2fb3afd5";
 
 const element = (identifier) => document.getElementById(identifier);
 const DEFAULT_DAYPARTS = [
   { name: "Morning", hours: [6, 7, 8, 9], weight: 2 }, { name: "Day", hours: [10, 11, 12, 13, 14, 15], weight: 1 },
   { name: "Evening", hours: [16, 17, 18, 19], weight: 2 }, { name: "Night", hours: [20, 21, 22, 23, 0, 1, 2, 3, 4, 5], weight: 1 },
 ];
-const state = { places: [], direction: "from", kindOfDay: "weekday", ticketMode: "all", filterMinutes: 0, dayparts: structuredClone(DEFAULT_DAYPARTS), activeDaypart: -1, selection: null, ownLists: [] };
+const state = { places: [], direction: "from", kindOfDay: "weekday", ticketMode: "all", filterMinutes: 0, prepareViews: null, dayparts: structuredClone(DEFAULT_DAYPARTS), activeDaypart: -1, selection: null, ownLists: [] };
 let manifest = null, tiles = null, stations = null, calculations = null, mapView = null;
 let tileValues = null, tilesWithoutConnection = 0, smallestValue = Infinity, largestValue = -Infinity, colouredTiles = null, countedJobs = [], shares = null, drawn = null;
 let loadingText = "Loading…", backgroundAvailable = true, finderNoteTimer = null;
 let store = null, sumKept = "", sumTimer = null, batchTotal = 0;
+let sumsChanges = 0, foregroundComplete = false;
 let accumulator = null, combining = false, changedWhileCombining = false, combiningText = "", prestoredLists = [], heldBack = false;
 const LONG_RUN_MARK = settings.storageKey + "-long-run";
 
@@ -27,7 +29,7 @@ const LONG_RUN_MARK = settings.storageKey + "-long-run";
 function persist() {
   try {
     localStorage.setItem(settings.storageKey, JSON.stringify({ places: state.places.map(({ identifierText, name, weight }) => ({ identifierText, name, weight })),
-      direction: state.direction, kindOfDay: state.kindOfDay, ticketMode: state.ticketMode, filterMinutes: state.filterMinutes, dayparts: state.dayparts, activeDaypart: state.activeDaypart, lists: state.ownLists }));
+      direction: state.direction, kindOfDay: state.kindOfDay, ticketMode: state.ticketMode, filterMinutes: state.filterMinutes, prepareViews: state.prepareViews, dayparts: state.dayparts, activeDaypart: state.activeDaypart, lists: state.ownLists }));
   } catch (error) { /* storage is switched off: the page works, it only forgets */ }
 }
 function restore() {
@@ -47,6 +49,7 @@ function restore() {
   if (KINDS_OF_DAY.some((kind) => kind.key === kept.kindOfDay)) state.kindOfDay = kept.kindOfDay;
   if (TICKET_MODES.some((mode) => mode.key === kept.ticketMode)) state.ticketMode = kept.ticketMode;
   if (kept.filterMinutes > 0 && kept.filterMinutes <= 1440) state.filterMinutes = Math.round(kept.filterMinutes);
+  if (typeof kept.prepareViews === "boolean") state.prepareViews = kept.prepareViews;
   if (Array.isArray(kept.dayparts) && kept.dayparts.length) {
     const dayparts = kept.dayparts.map((daypart) => ({ name: String(daypart.name || "?").slice(0, 40), weight: Number(daypart.weight) >= 0 ? Number(daypart.weight) : 0,
       hours: [...new Set((Array.isArray(daypart.hours) ? daypart.hours : []).filter((hour) => Number.isInteger(hour) && hour >= 0 && hour < 24))] }));
@@ -61,8 +64,10 @@ function restore() {
 const kindLabel = (key) => KINDS_OF_DAY.find((kind) => kind.key === key).label;
 const arrow = (direction) => (direction === "to" ? "→" : "←");
 const ticketText = (ticketMode) => (ticketMode === "deutschlandticket" ? " · D\u2011Ticket only" : "")   // the hyphen that does not break the line;
-const jobOfPlace = (place) => ({ identifierText: place.identifierText, tile: place.tile, name: place.name, weight: place.weight, direction: state.direction, kindOfDay: state.kindOfDay, ticketMode: state.ticketMode });
-const wantedJobs = () => (heldBack ? [] : state.places.filter((place) => place.weight > 0).map(jobOfPlace));
+// A view: one direction, one kind of day and one ticket setting. The one on screen is in state.
+const jobOfPlace = (place, view = state) => ({ identifierText: place.identifierText, tile: place.tile, name: place.name, weight: place.weight, direction: view.direction, kindOfDay: view.kindOfDay, ticketMode: view.ticketMode });
+const wantedJobs = (view) => (heldBack ? [] : state.places.filter((place) => place.weight > 0).map((place) => jobOfPlace(place, view)));
+const viewNameOf = (view) => view.direction + "|" + view.kindOfDay + "|" + view.ticketMode;
 
 // Shows the values of the places that are in the sums: one pass over the hourly sums, no result needed.
 function showValues() {
@@ -74,15 +79,43 @@ function showValues() {
   drawHexagons(true); renderSelection();
 }
 // The places that count, per calculation: key -> { weight, job }. Places on the same tile share a calculation; their weights add up.
-function targetOfPlaces() {
+function targetOfPlaces(view) {
   const target = new Map();
-  for (const job of wantedJobs()) { const key = calculations.keyOf(job), entry = target.get(key); if (entry) entry.weight += job.weight; else target.set(key, { weight: job.weight, job }); }
+  for (const job of wantedJobs(view)) { const key = calculations.keyOf(job), entry = target.get(key); if (entry) entry.weight += job.weight; else target.set(key, { weight: job.weight, job }); }
   return target;
 }
 // Names exactly one set of places with their weights, direction, kind of day and ticket setting (all part of the keys).
 const signatureOf = (keysAndWeights) => keysAndWeights.map(([key, weight]) => key + "*" + weight).sort().join("\n");
 const sumsSignature = () => signatureOf(accumulator.keys().map((key) => [key, accumulator.weightOf(key)]));
 const sumNameOf = (signature) => "sum-" + shortHash(signature);
+// The site's ready-made result for exactly these places and weights in their view (prestore_lists.mjs), or null.
+function readyMadeOf(target) {
+  const entries = [...target.values()], prestored = manifest.prestored;
+  if (!prestored || !entries.length) return null;
+  const list = prestored.lists[listKeyOf(entries.map((entry) => ({ identifierText: entry.job.identifierText, weight: entry.weight })))];
+  const file = list ? list.files[viewNameOf(entries[0].job)] : null;
+  return file && !readyMadeThatFailed.has(file.file) ? file : null;
+}
+const readyMadeThatFailed = new Set();
+// Puts sums in the compact layout into the accumulator given, if they are the sums of exactly the target's places.
+async function takeOverCompact(bytes, target, into) {
+  const decoded = bytes ? await decodeSums(bytes, true) : null, description = decoded && decoded.description;
+  if (!decoded || decoded.tileCount !== tiles.count || !description || !Array.isArray(description.places) || description.places.length !== target.size || decoded.gaps.length !== target.size) return false;
+  const placesOfFile = [];
+  for (const place of description.places) {
+    const key = calculations.keyOf({ identifierText: place.identifierText, direction: description.direction, kindOfDay: description.kindOfDay, ticketMode: description.ticketMode }), entry = target.get(key);
+    if (!entry || entry.weight !== place.weight) return false;
+    placesOfFile.push({ key, weight: entry.weight, job: entry.job });
+  }
+  into.fromCompact(decoded, placesOfFile);
+  return true;
+}
+// The sums of an accumulator in the compact layout, as kept in the browser's storage. Pauses now and then to keep the page smooth.
+function compactOf(from) {
+  const content = from.toCompact(), job = from.jobOf(from.keys()[0]);
+  return encodeSums({ tileCount: content.tileCount, sums: content.sums, weightSum: content.weightSum, gaps: content.gaps, tolerance: settings.keptSumToleranceMinutes, toleranceShare: settings.keptSumToleranceShare, referenceCount: settings.keptSumReferenceCount,
+    description: { direction: job.direction, kindOfDay: job.kindOfDay, ticketMode: job.ticketMode, places: content.places } }, true);
+}
 // A list too long for its single results to be kept is kept as its sums, once they are complete and have stopped changing.
 function keepSumsSoon() {
   clearTimeout(sumTimer);
@@ -91,7 +124,10 @@ function keepSumsSoon() {
   sumTimer = setTimeout(async () => {
     if (combining || sumsSignature() !== signature) return;
     sumKept = signature;
-    if (!(await store.write(sumNameOf(signature), accumulator.toParts())) && sumKept === signature) sumKept = "";
+    const changesBefore = sumsChanges, bytes = await compactOf(accumulator);
+    if (sumsChanges !== changesBefore) { if (sumKept === signature) sumKept = ""; keepSumsSoon(); return; }      // the sums changed while they were packed
+    if (!(await store.write(sumNameOf(signature), [bytes])) && sumKept === signature) sumKept = "";
+    updatePreparation();
   }, settings.millisecondsBeforeSumsAreKept);
 }
 // Brings the hourly sums in line with the places, their weights and the results at hand, asks for the calculations
@@ -101,26 +137,36 @@ async function refreshValues() {
   if (combining) { changedWhileCombining = true; return; }
   combining = true;
   let complete = false;
+  foregroundComplete = false;
   try {
     for (;;) {
       changedWhileCombining = false;
       const target = targetOfPlaces(), signature = signatureOf([...target].map(([key, entry]) => [key, entry.weight])), isLong = target.size > calculations.resultsKeptInMemory;
-      // The sums of exactly these places from an earlier visit or an earlier view: taken over as they are.
-      if (isLong && store && signature !== sumsSignature() && store.has(sumNameOf(signature))) {
-        combiningText = "Loading the stored result for " + target.size + " places"; renderStatus();
-        const buffer = await store.read(sumNameOf(signature));
-        if (buffer && accumulator.fromBuffer(buffer) && sumsSignature() === signature) sumKept = signature;
-        else { accumulator.reset(); await store.remove(sumNameOf(signature)); }           // damaged, or another list under the same name
-        continue;
+      // The sums of exactly these places are at hand: kept in this browser from an earlier visit, an earlier view or the
+      // background, or ready-made on the site (the prestored lists). They are taken over as they are, unless every single
+      // result of a short list is at hand too: those are exact and name the places.
+      const lackingAfresh = [...target.keys()].filter((key) => !calculations.has(key)).length;
+      if (target.size && signature !== sumsSignature() && (isLong || lackingAfresh > 0)) {
+        const name = sumNameOf(signature), isKept = Boolean(store && store.has(name)), readyMade = isKept ? null : readyMadeOf(target);
+        if (isKept || readyMade) {
+          combiningText = isKept ? "Loading the stored result for " + target.size + " places" : "Loading the ready-made result for " + target.size + " places (" + (readyMade.bytes / 1e6).toFixed(1) + " MB)"; renderStatus();
+          let bytes = null;
+          if (isKept) bytes = await store.read(name, true);
+          else try { const response = await fetch(new URL(readyMade.file, import.meta.url)); if (response.ok) bytes = await response.arrayBuffer(); } catch (error) { /* not reachable: calculated instead */ }
+          sumsChanges++;
+          if (await takeOverCompact(bytes, target, accumulator)) { sumKept = signature; if (!isKept && store) store.write(name, [bytes]); }
+          else { accumulator.reset(); if (isKept) await store.remove(name); else readyMadeThatFailed.add(readyMade.file); }           // damaged, or another list under the same name
+          continue;
+        }
       }
       const changes = [];
       for (const key of accumulator.keys()) if (!target.has(key)) changes.push({ key, weight: 0, job: accumulator.jobOf(key) });
       for (const [key, entry] of target) if (accumulator.weightOf(key) !== entry.weight) changes.push({ key, weight: entry.weight, job: entry.job });
       // A change needs the place's own result. Where that is not at hand it is calculated, also for a place that only has
       // to be taken out of the sums. Starting afresh is better when it needs fewer calculations or when no place stays as it is.
-      const lacking = changes.filter((change) => !calculations.has(change.key)), lackingAfresh = [...target.keys()].filter((key) => !calculations.has(key)).length;
+      const lacking = changes.filter((change) => !calculations.has(change.key));
       const unchanged = accumulator.placeCount - changes.filter((change) => accumulator.weightOf(change.key) > 0).length;
-      if (accumulator.placeCount && (lacking.length > lackingAfresh || unchanged === 0)) { accumulator.reset(); continue; }
+      if (accumulator.placeCount && (lacking.length > lackingAfresh || unchanged === 0)) { accumulator.reset(); sumsChanges++; continue; }
       calculations.want(lacking.map((change) => change.job), !isLong);
       const ready = changes.filter((change) => calculations.has(change.key));
       if (!ready.length) { complete = !changes.length && target.size > 0; break; }
@@ -131,13 +177,15 @@ async function refreshValues() {
           minutes = await calculations.minutes(change.key);
         }
         if (!minutes) break;                                    // gone or damaged: the next round asks for its calculation
-        accumulator.setWeight(change.key, minutes, change.weight, change.job);
+        accumulator.setWeight(change.key, minutes, change.weight, change.job); sumsChanges++;
         if (changedWhileCombining) break;
       }
     }
   } finally { combining = false; combiningText = ""; }
   showValues(); renderStatus();
+  foregroundComplete = complete;
   if (complete) keepSumsSoon();
+  updatePreparation();
 }
 let refreshScheduled = false;
 function refreshValuesSoon() { if (!refreshScheduled) { refreshScheduled = true; requestAnimationFrame(() => { refreshScheduled = false; refreshValues(); }); } }
@@ -252,7 +300,7 @@ function renderStatus() {
   const calculationState = calculations ? calculations.state : null;
   let text = loadingText, fraction = null, busy = Boolean(loadingText);
   if (!loadingText && calculationState) {
-    const wanted = wantedJobs().length, running = calculationState.running;
+    const wanted = wantedJobs().length, running = calculationState.running && !calculationState.running.background ? calculationState.running : null;      // the background is told about under Places, quietly
     if (calculationState.failure) text = "Stopped: " + calculationState.failure;
     else if (running) {
       // Two places on one tile share a calculation, so there can be fewer calculations than places.
@@ -278,7 +326,7 @@ function renderCalculations() {
   const calculationState = calculations.state, now = element("calculationNow"), list = element("calculationList"), failure = element("failureNote");
   failure.hidden = !calculationState.failure; failure.textContent = calculationState.failure ? calculationState.failure + " Changing a place or a switch tries again." : "";
   const running = calculationState.running;
-  now.textContent = running ? "Running: " + arrow(running.direction) + " " + running.name + ", " + kindLabel(running.kindOfDay) + ticketText(running.ticketMode) + " · " + calculationState.waiting + " waiting"
+  now.textContent = running ? (running.background ? "In the background: " : "Running: ") + arrow(running.direction) + " " + running.name + ", " + kindLabel(running.kindOfDay) + ticketText(running.ticketMode) + " · " + calculationState.waiting + " waiting"
     : calculationState.loadingText ? calculationState.loadingText + "…" : calculationState.finished.length ? "" : "Nothing calculated yet. One calculation covers one place, one direction, one kind of day and one of \"all connections\" or \"D-Ticket only\".";
   list.textContent = "";
   for (const done of calculationState.finished) {
@@ -304,10 +352,10 @@ function renderPlaces() {
     const row = document.createElement("div"); row.className = "placeRow";
     const badge = document.createElement("span"); badge.className = "placeBadge"; badge.textContent = String(index + 1);
     const name = document.createElement("input"); name.type = "text"; name.value = place.name; name.title = "Name"; name.setAttribute("aria-label", "Name of place " + (index + 1));
-    name.oninput = () => { place.name = name.value.slice(0, 80) || "Place"; persist(); renderMarkers(); renderLists(); };
+    name.oninput = () => { place.name = name.value.slice(0, 80) || "Place"; persist(); renderMarkers(); renderLists(); updatePreparation(); };
     name.onchange = () => { renderSelection(); };
     const weight = document.createElement("input"); weight.type = "number"; weight.min = "0"; weight.step = "0.5"; weight.value = String(place.weight); weight.title = "Weight"; weight.setAttribute("aria-label", "Weight of place " + (index + 1));
-    weight.oninput = () => { place.weight = Math.max(0, Number(weight.value) || 0); persist(); refreshValuesSoon(); renderLists(); };
+    weight.oninput = () => { place.weight = Math.max(0, Number(weight.value) || 0); persist(); foregroundComplete = false; updatePreparation(); refreshValuesSoon(); renderLists(); };
     const show = document.createElement("button"); show.type = "button"; show.textContent = "⌖"; show.title = "Show on the map"; show.setAttribute("aria-label", "Show place " + (index + 1) + " on the map");
     show.onclick = () => mapView.showPoint(tiles.latitudeE7[place.tile] / 1e7, tiles.longitudeE7[place.tile] / 1e7);
     const remove = document.createElement("button"); remove.type = "button"; remove.textContent = "✕"; remove.title = "Remove"; remove.setAttribute("aria-label", "Remove place " + (index + 1));
@@ -383,7 +431,7 @@ function setUpLists() {
     const places = state.places.map(({ identifierText, name: placeName, weight }) => ({ identifierText, name: placeName, weight })), existing = state.ownLists.findIndex((list) => list.name === name);
     if (existing >= 0 && !confirm("Replace your list \u201c" + name + "\u201d?")) return;
     if (existing >= 0) state.ownLists[existing].places = places; else state.ownLists.push({ name, places });
-    persist(); renderLists();
+    persist(); renderLists(); updatePreparation();
   };
   element("listRename").onclick = () => {
     const current = currentList();
@@ -395,11 +443,19 @@ function setUpLists() {
   element("listDelete").onclick = () => {
     const current = currentList();
     if (!current || !current.own || !confirm("Delete your list \u201c" + state.ownLists[current.index].name + "\u201d? The places on the map stay.")) return;
-    state.ownLists.splice(current.index, 1); persist(); renderLists();
+    state.ownLists.splice(current.index, 1); persist(); renderLists(); updatePreparation();
   };
   element("heldBackButton").onclick = () => { heldBack = false; placesChanged(); };
   element("meetingButton").onclick = () => { state.direction = "from"; switchesChanged(); };
-  element("storedDelete").onclick = () => { sumKept = ""; if (store) store.clear(); };
+  element("storedDelete").onclick = async () => { sumKept = ""; stopPreparation(); if (store) await store.clear(); updatePreparation(); };
+  element("preparationButton").onclick = () => {
+    if (preparationView().offer) preparationAsked = true; else { preparationPaused = !preparationPaused; calculations.setBackgroundPaused(preparationPaused); }
+    updatePreparation();
+  };
+  const prepareSwitch = element("prepareSwitch");
+  prepareSwitch.checked = preparesByItself();
+  prepareSwitch.onchange = () => { state.prepareViews = prepareSwitch.checked; preparationAsked = false; persist(); updatePreparation(); };
+  document.addEventListener("visibilitychange", () => calculations.visibilityChanged());
 }
 // The prestored lists give each place as a point; the place is the tile that contains it.
 async function loadPrestoredLists() {
@@ -416,7 +472,93 @@ function renderMarkers() {
   mapView.setMarkerColour(settings.markerColour);
   mapView.setPlaceOutlines(state.places.map((place) => outlineOf(tiles.levels[0], place.tile)));
 }
-function placesChanged() { heldBack = false; persist(); renderPlaces(); renderLists(); renderMarkers(); refreshValues(); }
+function placesChanged() { heldBack = false; foregroundComplete = false; persist(); renderPlaces(); renderLists(); renderMarkers(); updatePreparation(); refreshValues(); }
+
+// ---------------------------------------------------------------------------------------------------------------------
+// The other views of a saved list, prepared in the background: every direction, kind of day and ticket setting that the
+// browser does not hold yet is calculated while nothing else is needed, and kept as sums in the compact layout, so that
+// switching later is instant. Whatever the visitor needs now goes first (calculations.js); an edit of the list ends it.
+
+const ALL_VIEWS = DIRECTIONS.flatMap((direction) => KINDS_OF_DAY.flatMap((kind) => TICKET_MODES.map((mode) => ({ direction: direction.key, kindOfDay: kind.key, ticketMode: mode.key }))));
+const PREPARATION_MARK = settings.storageKey + "-preparing";
+let preparation = null;            // { listSignature, listKey, working: { view, target, accumulator, open } or null, spare, readyCount, stopped }
+let preparationPaused = false, preparationAsked = false, preparationClosedPage = false;
+// Phones prepare only on request: the engine takes most of the memory a phone browser gives a page, and a long list is
+// many minutes of work on battery. Not measured on a real phone.
+const preparesByItself = () => (state.prepareViews === null ? !calculations.isPhone : state.prepareViews);
+const savedListOnScreen = () => { const current = currentList(); return current && current.own && !heldBack && wantedJobs().length ? state.ownLists[current.index] : null; };
+function viewIsReady(view) {
+  if (viewNameOf(view) === viewNameOf(state)) return foregroundComplete;
+  const target = targetOfPlaces(view);
+  return Boolean(store && store.has(sumNameOf(signatureOf([...target].map(([key, entry]) => [key, entry.weight]))))) || [...target.keys()].every((key) => calculations.has(key)) || Boolean(readyMadeOf(target));
+}
+function stopPreparation() {
+  if (!preparation) return;
+  calculations.wantBackground([]);
+  preparation = null;
+  try { sessionStorage.removeItem(PREPARATION_MARK); } catch (error) { /* no session storage */ }
+}
+// Looks at what is on screen and starts, carries on or ends the background work accordingly.
+function updatePreparation() {
+  if (!calculations) return;
+  const list = store && savedListOnScreen(), wanted = list && (preparesByItself() || preparationAsked) && !preparationClosedPage;
+  const listSignature = list ? listSignatureOf(state.places) : "";
+  if (preparation && (!wanted || preparation.listSignature !== listSignature)) stopPreparation();
+  if (wanted && !preparation) preparation = { listSignature, listKey: shortHash(listSignature), working: null, spare: null, readyCount: 0, stopped: "" };
+  if (preparation) {
+    // The visitor has switched to the view that was being prepared: it is calculated in front now.
+    if (preparation.working && viewNameOf(preparation.working.view) === viewNameOf(state)) { calculations.wantBackground([]); preparation.spare = preparation.working.accumulator; preparation.spare.reset(); preparation.working = null; }
+    preparation.readyCount = ALL_VIEWS.filter(viewIsReady).length;
+    if (foregroundComplete && !preparation.working && !preparation.stopped) {
+      // First the views that need the timetable already in memory, then those nearest to the one on screen.
+      const distance = (view) => (view.ticketMode !== state.ticketMode ? 4 : 0) + (view.kindOfDay !== state.kindOfDay ? 2 : 0) + (view.direction !== state.direction ? 1 : 0);
+      const next = ALL_VIEWS.filter((view) => !viewIsReady(view)).sort((first, second) => distance(first) - distance(second))[0];
+      if (next) {
+        const target = targetOfPlaces(next), work = preparation.working = { view: next, target, accumulator: preparation.spare || createAccumulator(tiles.count), open: new Set(target.keys()) };
+        preparation.spare = null;
+        calculations.wantBackground([...target.values()].map((entry) => entry.job), (job, minutes) => takePrepared(work, job, minutes));
+      }
+    }
+    try { if (preparation.working) sessionStorage.setItem(PREPARATION_MARK, "yes"); else sessionStorage.removeItem(PREPARATION_MARK); } catch (error) { /* no session storage */ }
+  }
+  renderPreparation();
+}
+// A background result: into the sums of the view being prepared; when the view is complete it is kept.
+async function takePrepared(work, job, minutes) {
+  if (!preparation || preparation.working !== work) return;
+  const key = calculations.keyOf(job);
+  work.accumulator.setWeight(key, minutes, work.target.get(key).weight, job); work.open.delete(key);
+  renderPreparation();
+  if (work.open.size) return;
+  const owner = preparation, bytes = await compactOf(work.accumulator);
+  if (preparation !== owner || owner.working !== work) return;                     // the list was edited meanwhile
+  const kept = await store.write(sumNameOf(signatureOf([...work.target].map(([targetKey, entry]) => [targetKey, entry.weight]))), [bytes], owner.listKey);
+  if (preparation !== owner || owner.working !== work) return;
+  if (!kept) owner.stopped = "the browser's storage for results is full";
+  work.accumulator.reset(); owner.spare = work.accumulator; owner.working = null;
+  updatePreparation();
+}
+// What the line under the list says: { text, button, offer }.
+function preparationView() {
+  const list = calculations && store && savedListOnScreen();
+  if (!list) return { text: "" };
+  const total = ALL_VIEWS.length;
+  if (!preparation) {
+    if (ALL_VIEWS.every(viewIsReady)) return { text: "All " + total + " views of this list are ready: direction, kind of day and ticket setting switch at once." };
+    return { text: preparationClosedPage ? "The device closed this page while it was preparing the other views of this list. They are calculated when you switch to them." : "The other views of this list (direction, kind of day, ticket setting) are calculated when you switch to them.", button: "Prepare them now", offer: true };
+  }
+  const ready = preparation.readyCount, failure = calculations.state.backgroundFailure;
+  if (ready >= total) return { text: "All " + total + " views of this list are ready: direction, kind of day and ticket setting switch at once." };
+  if (preparation.stopped || failure) return { text: "Preparing the other views of this list stopped at " + ready + " of " + total + ": " + (preparation.stopped || failure) + "." };
+  if (preparationPaused) return { text: "Preparing the other views of this list is paused: " + ready + " of " + total + " ready.", button: "Resume" };
+  const work = preparation.working, places = work ? " (place " + Math.min(work.target.size, work.target.size - work.open.size + 1) + " of " + work.target.size + ")" : "";
+  return { text: "Preparing the other views of this list: " + Math.min(total, ready + 1) + " of " + total + (work && work.target.size > 1 ? places : ""), button: "Pause" };
+}
+function renderPreparation() {
+  const view = preparationView(), note = element("preparationNote");
+  note.hidden = !view.text; element("preparationText").textContent = view.text;
+  element("preparationButton").hidden = !view.button; element("preparationButton").textContent = view.button || "";
+}
 
 // ---------------------------------------------------------------------------------------------------------------------
 // Selecting a tile
@@ -565,7 +707,7 @@ function renderFilter() {
   element("filterValue").textContent = choices.length < 2 ? "" : within ? "within " + timeText(within) : "all (up to " + timeText(choices[choices.length - 1]) + ")";
   slider.oninput = () => { const chosen = filterChoices()[Number(slider.value)]; state.filterMinutes = Number(slider.value) >= Number(slider.max) ? 0 : chosen; persist(); renderFilter(); drawHexagons(true); };
 }
-function switchesChanged() { persist(); renderSwitches(); renderLists(); refreshValues(); }
+function switchesChanged() { foregroundComplete = false; persist(); renderSwitches(); renderLists(); refreshValues(); }
 
 function renderDayparts() {
   const bar = element("daypartBar"); bar.textContent = "";
@@ -616,7 +758,8 @@ function renderAbout() {
     "<b>D-Ticket only</b> leaves out every trip the Deutschlandticket does not cover: long-distance trains (such as ICE, IC, EC, RJ, night trains, TGV, FlixTrain) and long-distance coaches (" +
     manifest.days.weekday.trips_not_covered_by_deutschlandticket.toLocaleString("en") + " of " + manifest.days.weekday.trips.toLocaleString("en") + " trips on Mon–Thu). The feed has no fares, so trips are sorted by operator and train category; single exceptions are possible, " +
     "for example a tourist railway, a ferry or a stretch abroad that the ticket does not cover.<br><br>" +
-    "Everything is calculated on this device. Your places and lists are kept in this browser only and are never sent anywhere; so are the results of the calculations, which are kept in this browser's storage so that the next visit starts faster (the Calculations section says how much and can delete them). The address search sends what you type to the search service; the background map is loaded from the map service.";
+    "Everything is calculated on this device, except the prestored lists: their results were calculated the same way when the site was built and are downloaded ready-made. " +
+    "These, and the kept sums of a long list of your own, are packed with a tolerance of about " + (0.5 + settings.keptSumToleranceMinutes).toLocaleString("en") + " minutes (" + Math.round(settings.keptSumToleranceShare * 100) + "% for long times). Your places and lists are kept in this browser only and are never sent anywhere; so are the results of the calculations, which are kept in this browser's storage so that the next visit starts faster (the Calculations section says how much and can delete them). The address search sends what you type to the search service; the background map is loaded from the map service.";
   element("creditsText").innerHTML = "<b>Credits.</b> " + CREDITS + " · Background map: OpenFreeMap © OpenMapTiles, data from OpenStreetMap · Libraries: MapLibre GL JS (BSD 3-Clause), h3-js (Apache 2.0).";
 }
 
@@ -657,12 +800,15 @@ async function start() {
   try { markKept = sessionStorage.getItem(LONG_RUN_MARK) === "yes"; sessionStorage.removeItem(LONG_RUN_MARK); } catch (error) { /* no session storage */ }
   heldBack = markKept && state.places.length > settings.placesNamedPerTile;
   const markLongRun = (isRunning) => { try { if (isRunning) sessionStorage.setItem(LONG_RUN_MARK, "yes"); else sessionStorage.removeItem(LONG_RUN_MARK); } catch (error) { /* no session storage */ } };
-  addEventListener("pagehide", () => markLongRun(false));
+  addEventListener("pagehide", () => { markLongRun(false); try { sessionStorage.removeItem(PREPARATION_MARK); } catch (error) { /* no session storage */ } });
+  // The same for the background work: if the page was closed under it, it does not start by itself again in this tab.
+  try { preparationClosedPage = sessionStorage.getItem(PREPARATION_MARK) === "yes"; sessionStorage.removeItem(PREPARATION_MARK); } catch (error) { /* no session storage */ }
   store = await openResultStore(dataVersionOf(manifest), () => renderStoredNote());
   calculations = createCalculations(manifest, tiles, store, () => {
     renderStatus(); renderCalculations(); showStartNote(calculations.state.failure ? "The calculation stopped: " + calculations.state.failure : "", true);
     if (!calculations.state.running && !calculations.openCount()) batchTotal = 0;
-    markLongRun(Boolean(calculations.state.running) && batchTotal > settings.placesNamedPerTile);
+    markLongRun(Boolean(calculations.state.running) && !calculations.state.running.background && batchTotal > settings.placesNamedPerTile);
+    if (preparation) renderPreparation();
     const finishedCount = calculations.state.finishedCount; if (finishedCount !== start.finishedSeen) { start.finishedSeen = finishedCount; refreshValues(); }
   });
   loadingText = ""; showStartNote("");
@@ -670,7 +816,7 @@ async function start() {
   loadPrestoredLists().catch(() => { /* the page works without them */ });
   refreshValues();
   if (state.places.length) mapView.map.fitBounds(placesBounds(), { padding: 80, maxZoom: 9, duration: 0 });
-  globalThis.germanyTravelTimes = { state, tiles, manifest, calculations, colourOf, tileAt: (latitude, longitude) => tileAt(tiles, latitude, longitude),
+  globalThis.germanyTravelTimes = { state, tiles, manifest, calculations, colourOf, preparation: () => preparation, sumsAreKept: () => Boolean(store && accumulator.placeCount && sumKept === sumsSignature() && store.has(sumNameOf(sumKept))), viewsReady: () => ALL_VIEWS.filter(viewIsReady).length, isComplete: () => foregroundComplete, tileAt: (latitude, longitude) => tileAt(tiles, latitude, longitude),
     valueOfTile: (tile) => (tileValues ? tileValues[tile] : null), hourlyMinutes: (placeNumber, tile) => { const job = countedJobs[placeNumber], hours = job && (calculations.hoursInMemory(job, tile) || (calculations.watched.tile === tile && calculations.watched.hours.get(calculations.keyOf(job)))); return hours ? Array.from(hours) : null; },
     store, allValues: () => tileValues,
     countedPlaces: () => countedJobs.length, shares: () => Array.from(shares || []), isCombining: () => combining,

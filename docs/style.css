@@ -143,3 +143,6 @@ h2 { margin: 0; font-size: 13px; font-weight: 600; }
 #filterValue { min-width: 92px; text-align: right; }
 .filterRow { flex-wrap: wrap; justify-content: space-between; row-gap: 2px; }
 .filterRow input { order: 3; flex: 1 0 100%; }
+
+#prepareLabel { display: block; margin: 6px 0; }
+#prepareLabel input { vertical-align: -2px; }

@@ -59,11 +59,18 @@ export const settings = {
   tilesPerEvaluationStep: 16384,
   resultsKeptInMemory: 12,                           // single results held in memory, 26 MB each; with more places the page keeps only their sums
   resultsKeptInMemoryOnPhones: 4,                    // phones have less memory to spare while the timetable is loaded
-  // Results kept in the browser between visits (storage.js), compressed: a single result takes about 8 MB, the sums of a
-  // long list about 14 MB. 400 MB holds about 50 single results, or a dozen long lists in both directions with room to spare.
+  // Results kept in the browser between visits (storage.js). A single result takes about 8 MB (compressed without loss).
+  // The sums of a list are kept in the compact layout (compact.js): hourly means in whole minutes, off by at most
+  // keptSumToleranceMinutes more (keptSumToleranceShare of the value for long times): 2 to 4 MB for a list of 8 or 49 places,
+  // 6 to 7 MB for one of 2 places (their sums are less smooth). All 16 views of a saved list are prepared in the background
+  // and kept: about 105 MB for a list of 2 places, 30 to 60 MB for a long one. The ceiling leaves room for five such lists
+  // next to the single results; views prepared in the background never push out what the visitor has looked at.
   resultStorageName: "germany-travel-times-results-v1",
-  resultStorageMegabytes: 400,
-  resultFormat: 1,                                   // raise when the stored files change their layout
+  resultStorageMegabytes: 600,
+  resultFormat: 2,                                   // raise when the stored files change their layout
+  keptSumToleranceMinutes: 1,
+  keptSumToleranceShare: 0.01,                       // for long times: this share of the value, when that is more
+  keptSumReferenceCount: 12,                         // how many tiles back the packing looks for a similar one; more is smaller and slower
   millisecondsBeforeSumsAreKept: 1500,
   placesNamedPerTile: 6,                             // with more places, a tile names only the nearest and the farthest three
   prestoredListsFile: "lists.json",

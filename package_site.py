@@ -1,6 +1,6 @@
 """Assemble the website in site/ from the page sources in web/ and the built data in data/.
 
-Usage, from the repository folder:   python3 -I package_site.py [--site-folder site]
+Usage, from the repository folder:   python3 -I package_site.py [--site-folder site] [--without-prestored]
 
 What it does:
   1. Copies the page sources from web/.
@@ -9,7 +9,10 @@ What it does:
   3. Sums the residents of the census grid (Zensus 2022, 100 m cells) per tile and writes them as one more data file.
   4. Copies the engine, the four service days, the stations, the footpaths on real paths and the tile parts into
      site/data/ under names that carry a content hash, and writes site/manifest.json, which points to them.
-Stops if any file of the site is above 25 MB.
+  5. Copies the ready-made results of the prestored lists (data/prestored/, written by `node prestore_lists.mjs`) into
+     site/data/ and names them in the manifest. Stops if they were built for other data than is being packaged, so that a
+     new timetable never goes out with old results; --without-prestored leaves them out (the page then calculates).
+Stops if any file of the site is above 25 MB, or if the ready-made results together are above 300 MB.
 
 Needs Python 3 with numpy and h3, the outputs of prep/ (data/built/) and walking/ (data/walking/germany/), and
 engine/engine.wasm. Downloads are kept in data/raw/ and reused.
@@ -34,6 +37,7 @@ import numpy as np
 from container import content_hash, read_container, write_container
 
 LARGEST_SITE_FILE_BYTES = 25 * 1000 * 1000
+LARGEST_PRESTORED_BYTES = 300 * 1000 * 1000      # all ready-made results together: the site is committed, and GitHub Pages holds about 1 GB
 CENSUS_ADDRESS = "https://www.destatis.de/static/DE/zensus/gitterdaten/Zensus2022_Bevoelkerungszahl.zip"
 CENSUS_TABLE = "Zensus2022_Bevoelkerungszahl_100m-Gitter.csv"
 VENDOR_FILES = {   # name in site/vendor/ -> address
@@ -243,10 +247,33 @@ def main():
                     "direct_walk_detour_factor": 1.33},
         "libraries": VENDOR_LICENCES,
     }
+    # 5. ready-made results of the prestored lists
+    if "--without-prestored" not in sys.argv:
+        prestored_folder = os.path.join(REPOSITORY, "data", "prestored")
+        if not os.path.exists(os.path.join(prestored_folder, "manifest.json")):
+            sys.exit("STOPPED: data/prestored is missing. Run `node prestore_lists.mjs`, or pass --without-prestored.")
+        prestored = json.load(open(os.path.join(prestored_folder, "manifest.json")))
+        built_for = {"engine_source_sha256": sha256_of(os.path.join(REPOSITORY, "engine", "engine.c")), "lists_sha256": sha256_of(os.path.join(REPOSITORY, "web", "lists.json")),
+                     "stations_sha256": walking_stations_identifier, "footpaths_sha256": walking_manifest["footpaths"]["native"]["sha256"],
+                     "tile_parts_sha256": [part["native"]["sha256"] for part in walking_manifest["tile_parts"]],
+                     "service_days": {kind: timetable_manifest["days"][kind]["site"]["file"] for kind in KINDS_OF_DAY}}
+        if prestored["built_for"] != built_for or not prestored.get("complete"):
+            sys.exit("STOPPED: data/prestored was built for another timetable, engine, walking tables or lists.json than the ones being "
+                     "packaged, or is incomplete. Run `node prestore_lists.mjs` again, or pass --without-prestored.")
+        prestored_lists, prestored_bytes = {}, 0
+        for described in prestored["lists"]:
+            files = {}
+            for view, file in described["files"].items():
+                files[view] = publish(os.path.join(prestored_folder, file["file"]), "prestored-" + described["key"] + "-" + view.replace("|", "-"), "bin")
+                prestored_bytes += files[view]["bytes"]
+            prestored_lists[described["key"]] = {"name": described["name"], "files": files}
+        assert prestored_bytes <= LARGEST_PRESTORED_BYTES, f"the ready-made results take {prestored_bytes / 1e6:.0f} MB, above 300 MB"
+        manifest["prestored"] = {"tolerance_minutes": prestored["tolerance_minutes"], "tolerance_share": prestored["tolerance_share"], "bytes": prestored_bytes, "lists": prestored_lists}
+        print(f"ready-made results: {sum(len(entry['files']) for entry in prestored_lists.values())} files, {prestored_bytes / 1e6:.1f} MB")
     with open(os.path.join(site_folder, "manifest.json"), "w") as handle:
         json.dump(manifest, handle, indent=1)
 
-    # 5. file rules
+    # 6. file rules
     total, largest = 0, (0, "")
     for path in glob.glob(os.path.join(site_folder, "**"), recursive=True):
         if os.path.isfile(path):

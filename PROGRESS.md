@@ -23,6 +23,7 @@
 
 - Live since 20 Dec: D-Ticket switch, fixed colours in four ranges, rank switch removed; site checks 86 of 86. A monthly workflow keeps each timetable download as a release.
 - Live since 20 Dec (later): five colours in steps, lighter = shorter, green first; single tiles at every zoom, painted also while the map is dragged. Site checks not re-run since 86 of 86 and need updating (they still expect coarser hexagons when zoomed out).
+- **Ready-made results for the prestored lists, and background preparation of a saved list's other views (20 Dec 2026).** `node prestore_lists.mjs` (27 min, 2 processes) writes all 16 views of the six prestored lists into `data/prestored/` (96 files, 239.1 MB, 1.7–3.8 MB each) and `package_site.py` puts them into the site; it must be run again whenever the timetable, `engine/engine.c`, the walking tables or `web/lists.json` change (packaging stops otherwise). Details in `web/README.md`, accuracy in `checks/README.md`.
 
 **Next**
 - To publish again: `python3 -I package_site.py`, copy `site/` to `docs/` (keep `docs/.nojekyll`), commit, push; then check the public address, not only the local copy (the first publish missed `docs/data` because of an ignore rule).

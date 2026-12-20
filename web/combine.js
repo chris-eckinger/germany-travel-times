@@ -33,8 +33,9 @@ export function minutesOfTile(minutes, tile, shares) {
 // Combining many places without holding all their results in memory at once.
 // It keeps, for every tile and hour, the sum over the places of weight times minutes (24 numbers per tile, 52 MB, however
 // many places there are), and per place the few tiles that have hours without a connection. A place is added, removed or
-// reweighted by one pass over its result; dayparts need no result at all. The whole of it can be written to a file and
-// taken over again, which is how a long list survives a reload without its single results.
+// reweighted by one pass over its result; dayparts need no result at all. The whole of it can be written to a file in the
+// compact layout and taken over again, which is how a long list survives a reload without its single results, and how
+// the site's ready-made results for the prestored lists come in.
 export function createAccumulator(tileCount) {
   const noConnection = settings.noConnectionMinutes, places = new Map();   // key -> { weight, gapTiles, gapHours: bit h set = hour h has no connection }
   let sums = null, weightSum = 0;
@@ -64,30 +65,14 @@ export function createAccumulator(tileCount) {
       if (!(weight > 0)) places.delete(key);
       if (!places.size) this.reset();              // also clears what rounding left behind
     },
-    // Everything above as one file for the browser's storage: a length, a description, the sums, then each place's gaps.
-    toParts() {
-      const description = new TextEncoder().encode(JSON.stringify({ tileCount, weightSum, places: [...places].map(([key, place]) => ({ key, weight: place.weight, job: place.job, gaps: place.gapTiles.length })) }));
-      const padded = new Uint8Array(Math.ceil(description.length / 4) * 4).fill(32); padded.set(description);
-      const parts = [new Uint32Array([padded.length]), padded, sums];
-      for (const place of places.values()) parts.push(place.gapTiles, place.gapHours);
-      return parts;
-    },
-    // Takes over what toParts wrote. Returns false, and stays empty, when the file does not fit together.
-    fromBuffer(buffer) {
+    // Everything above for the compact layout (compact.js): the sums, and per place what names it and its gaps.
+    toCompact: () => ({ tileCount, sums, weightSum, places: [...places.values()].map((place) => ({ identifierText: place.job.identifierText, weight: place.weight })),
+      gaps: [...places.values()].map((place) => ({ tiles: place.gapTiles, hours: place.gapHours })) }),
+    // Takes over what compact.js read: decoded.sums, decoded.weightSum, decoded.gaps, and per place its key, weight and job.
+    fromCompact(decoded, placesOfFile) {
       this.reset();
-      try {
-        const descriptionBytes = new Uint32Array(buffer, 0, 1)[0], description = JSON.parse(new TextDecoder().decode(new Uint8Array(buffer, 4, descriptionBytes)));
-        let at = 4 + descriptionBytes;
-        const gapCount = description.places.reduce((sum, place) => sum + place.gaps, 0);
-        if (description.tileCount !== tileCount || buffer.byteLength !== at + 4 * tileCount * HOURS + 8 * gapCount) return false;
-        sums = new Float32Array(buffer.slice(at, at + 4 * tileCount * HOURS)); at += 4 * tileCount * HOURS;
-        for (const place of description.places) {
-          places.set(place.key, { weight: place.weight, job: place.job, gapTiles: new Uint32Array(buffer.slice(at, at + 4 * place.gaps)), gapHours: new Uint32Array(buffer.slice(at + 4 * place.gaps, at + 8 * place.gaps)) });
-          at += 8 * place.gaps;
-        }
-        weightSum = description.weightSum;
-        return true;
-      } catch (error) { this.reset(); return false; }
+      sums = decoded.sums; weightSum = decoded.weightSum;
+      placesOfFile.forEach((place, index) => places.set(place.key, { weight: place.weight, job: place.job, gapTiles: decoded.gaps[index].tiles, gapHours: decoded.gaps[index].hours }));
     },
     // One value per tile for the given hour shares; NaN = no connection: one of the places has none in any counted hour.
     values(shares) {
