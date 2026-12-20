@@ -54,5 +54,7 @@ export const KINDS_OF_DAY = [
 // Trial: the same five ranges, either as gradients or in clear steps (stepBorders above), for the owner to compare.
 // Remove the switch and the loser once he has chosen.
 export const COLOUR_SCALE_TRIALS = [{ key: "gradient", label: "Colours: gradient" }, { key: "steps", label: "Colours: steps" }];
+// Trial: which end of a colour is the short one.
+export const COLOUR_ORDER_TRIALS = [{ key: "darkShort", label: "Darker = shorter" }, { key: "lightShort", label: "Lighter = shorter" }];
 export const TICKET_MODES = [{ key: "all", label: "All connections" }, { key: "deutschlandticket", label: "D-Ticket only" }];
 export const DIRECTIONS = [{ key: "to", label: "→ to the places" }, { key: "from", label: "← from the places" }];

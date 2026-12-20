@@ -3,7 +3,7 @@
 //   the travel minutes)), as in the Frankfurt map.
 //   An hour without a usable connection counts as 24 hours, as the Frankfurt map counted its cut-off. A tile that has no
 //   usable connection to one of the places in any counted hour gets no value at all ("no connection").
-import { settings } from "./settings.js?v=338956378d";
+import { settings } from "./settings.js?v=7915cb8ec0";
 
 const HOURS = 24;
 export const NO_CONNECTION_COLOUR = settings.noConnectionColour;
@@ -82,7 +82,11 @@ const builtRanges = (definitions, stepped) => definitions.map((range, index) => 
   return { name: range.name, label: range.label, from, upTo: range.upTo, spread: range.spread, colours, borders: stepped ? range.stepBorders : null };
 });
 export const COLOUR_RANGES = builtRanges(settings.colourRanges, false);
-export function setColourScale(key) { COLOUR_RANGES.splice(0, COLOUR_RANGES.length, ...builtRanges(settings.colourRanges, key === "steps")); }
+export function setColourScale(key, order) {
+  const ranges = builtRanges(settings.colourRanges, key === "steps");
+  if (order === "lightShort") for (const range of ranges) range.colours.reverse();
+  COLOUR_RANGES.splice(0, COLOUR_RANGES.length, ...ranges);
+}
 export function rangeOf(value) {
   for (const range of COLOUR_RANGES) if (value < range.upTo) return range;
   return COLOUR_RANGES[COLOUR_RANGES.length - 1];
