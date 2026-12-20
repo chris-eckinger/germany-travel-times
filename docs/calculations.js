@@ -4,7 +4,7 @@
 // a later visit. With many places the single results are not kept; the page keeps their sum instead (combine.js).
 // Besides what the page needs now there is a second, background list of calculations (the other views of a saved list).
 // It only runs when nothing is needed now and the page is visible, and its results are handed over, not held here.
-import { settings } from "./settings.js?v=7d2fb3afd5";
+import { settings } from "./settings.js?v=cf0dede4e4";
 
 const megabytes = (bytes) => Math.round(bytes / 1048576);
 
@@ -44,7 +44,7 @@ export function createCalculations(manifest, tiles, store, onChange) {
   function startWorker(kindOfDay, ticketMode) {
     releaseEngine();
     workerKind = kindOfDay; workerTicketMode = ticketMode; state.loadingText = "Starting"; state.failure = "";
-    worker = new Worker(new URL("worker.js?v=7d2fb3afd5", import.meta.url), { type: "module" });
+    worker = new Worker(new URL("worker.js?v=cf0dede4e4", import.meta.url), { type: "module" });
     worker.onmessage = (event) => receive(event.data);
     worker.onerror = (event) => fail("The calculation stopped: " + (event.message || "the background worker could not run") + ". The device may have too little free memory.");
     const day = manifest.days[kindOfDay];
