@@ -21,6 +21,8 @@
 
 - Access lists chosen per kind of day (Saturday holes fixed); site checks 66 of 66.
 
+- Live since 20 Dec: D-Ticket switch, fixed colours in four ranges, rank switch removed; site checks 86 of 86. A monthly workflow keeps each timetable download as a release.
+
 **Next**
 - To publish again: `python3 -I package_site.py`, copy `site/` to `docs/` (keep `docs/.nojekyll`), commit, push; then check the public address, not only the local copy (the first publish missed `docs/data` because of an ignore rule).
 - Untested on the live site: the Photon address search (unreachable from the build machine), "my location", a real phone.
