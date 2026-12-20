@@ -47,6 +47,9 @@ static Hop *hops; static size_t hop_count; static int32_t trip_total, station_co
 static int32_t *footpath_offsets, *footpath_targets, *footpath_seconds;
 static int32_t *ready_at, *walk_to_end, *came_by; static uint8_t *on_trip; static int32_t *boarded_at;
 
+// without_limit: no cap at 24 hours, for the recount of the hourly mean, which needs an arrival that never gets earlier
+// when one leaves later.
+static int without_limit = 0;
 // came_by[station]: the hop by which the station's ready time was set (-1: walked from the origin).
 static int32_t search(int32_t moment, int32_t n_origin, const int32_t *origin, int32_t direct, int32_t *last_hop) {
     for (int32_t s = 0; s < station_count; s++) { ready_at[s] = NEVER; came_by[s] = -1; }
@@ -61,7 +64,7 @@ static int32_t search(int32_t moment, int32_t n_origin, const int32_t *origin, i
     while (low < high) { size_t mid = (low + high) / 2; if (hops[mid].leaves < moment) low = mid + 1; else high = mid; }
     for (size_t h = low; h < hop_count; h++) {
         const Hop *hop = &hops[h];
-        if (hop->leaves >= best || hop->leaves > moment + DAY) break;
+        if (hop->leaves >= best || (!without_limit && hop->leaves > moment + DAY)) break;
         if (!on_trip[hop->trip]) {
             if (!(hop->flags & 1) || ready_at[hop->from] > hop->leaves) continue;
             on_trip[hop->trip] = 1; boarded_at[hop->trip] = (int32_t)h;
@@ -75,7 +78,26 @@ static int32_t search(int32_t moment, int32_t n_origin, const int32_t *origin, i
             if (ready < ready_at[n]) { ready_at[n] = ready; came_by[n] = (int32_t)h; }
         }
     }
-    return best - moment > DAY ? moment + DAY : best;
+    return !without_limit && best - moment > DAY ? moment + DAY : best;
+}
+
+// The hourly value since 20 Dec 2026: the mean of the travel time over all 3,600 starting seconds of the hour, each limited
+// by the direct walk and by 24 hours. The arrival by public transport never gets earlier when one leaves later, so where
+// it is the same at both ends of a stretch of seconds it is the same in between, and those seconds need no search.
+static int32_t n_origin_now; static const int32_t *origin_now;
+static int32_t arrival_by_transport(int32_t moment) { int32_t last_hop; without_limit = 1; int32_t arrival = search(moment, n_origin_now, origin_now, NEVER, &last_hop); without_limit = 0; return arrival; }
+static int64_t sum_of_travel_seconds(int32_t direct, int32_t first, int32_t last, int32_t arrival_first, int32_t arrival_last) {
+    if (arrival_first == arrival_last || last == first + 1) {
+        int64_t sum = 0;
+        for (int32_t second = first; second <= last; second++) {
+            int64_t travel = (int64_t)(second == last ? arrival_last : arrival_first) - second;
+            if (direct != NEVER && direct < travel) travel = direct;
+            sum += travel > DAY ? DAY : travel;
+        }
+        return sum;
+    }
+    int32_t middle = first + (last - first) / 2, arrival_middle = arrival_by_transport(middle), arrival_next = arrival_by_transport(middle + 1);
+    return sum_of_travel_seconds(direct, first, middle, arrival_first, arrival_middle) + sum_of_travel_seconds(direct, middle + 1, last, arrival_next, arrival_last);
 }
 static void print_time(int32_t t) { printf("%s%02d:%02d:%02d", t >= DAY ? "+1d " : "", t % DAY / 3600, t % 3600 / 60, t % 60); }
 static void print_legs(int32_t last_hop) {                    // backwards from the last ride; printed last ride first
@@ -130,9 +152,9 @@ int main(int argc, char **argv) {
             if (line[0] == 'T') continue;
             printf("\n%s   (direct walk %d s)\n   hour: reference / engine to / engine from\n", name, direct);
             for (int hour = 0; hour < 24; hour++) {
-                int64_t sum = 0; int32_t last_hop;
-                for (int sample = 0; sample < 12; sample++) { int32_t moment = hour * 3600 + sample * 300; sum += search(moment, n_origin, origin, direct, &last_hop) - moment; }
-                int32_t mine = (int32_t)((sum / 12 + 30) / 60); compared += 2;
+                n_origin_now = n_origin; origin_now = origin;
+                int64_t sum = sum_of_travel_seconds(direct, hour * 3600, hour * 3600 + 3599, arrival_by_transport(hour * 3600), arrival_by_transport(hour * 3600 + 3599));
+                int32_t mine = (int32_t)((sum / 3600 + 30) / 60); compared += 2;
                 int wrong = (mine != engine[0][hour]) + (mine != engine[1][hour]); different += wrong;
                 printf("   %02d: %4d / %4d / %4d%s\n", hour, mine, engine[0][hour], engine[1][hour], wrong ? "   <-- DIFFERENT" : "");
             }

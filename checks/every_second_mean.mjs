@@ -1,4 +1,5 @@
-// Checks the hourly mean over every second (engine/engine.c, set_hourly_mean_of_every_second) against a plain recount.
+// Checks the hourly mean over every second, which the engine's tile step forms (engine/engine.c, every_second_means),
+// against a plain recount.
 // For every 499th tile of Germany the recount takes the stations' lists of pairs from the engine (profile_data), works
 // out the travel time for each of the 86,400 starting seconds of the day on its own (the best over the tile's stations,
 // the direct walk, the 24-hour cap), adds them up per hour and rounds as the engine does. The engine's value must be
@@ -26,7 +27,6 @@ let calculations = 0, values = 0, different = 0, largest = 0, connected = 0; con
 const arrival = new Int32Array(DAY);
 for (const kind of kinds) for (const ticketMode of ["all", "deutschlandticket"]) {
   const engine = (await prepare(kind, ticketMode)).host.engine, room = reserveRoom(engine, tiles);
-  engine.set_hourly_mean_of_every_second(1);
   const placesHere = PLACES.slice(0, placeCount).filter((_, index) => ticketMode === "all" || TICKET_PLACES.includes(index));
   for (const [name, latitude, longitude] of placesHere) for (const direction of ["to", "from"]) {
     const placeTile = tileNearest(tiles, latitude, longitude), minutes = calculate(engine, room, tiles, placeTile, direction).minutes;

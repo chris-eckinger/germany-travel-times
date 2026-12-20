@@ -8,9 +8,6 @@
 //   3. choose_days           which table is yesterday, today and tomorrow
 //   4. scan                  one calculation: direction and the place's access list
 //   5. hourly, evaluate_tiles, earliest_arrival, profile_length/profile_data      read the result, until the next scan
-//   set_sample_stride      optional, at any time: a faster and coarser tile step (the default is exact)
-//   set_hourly_mean_of_every_second   optional, at any time: the tile step without sampling moments (the default is 12 per hour)
-//   set_footpath_changes_until   optional: a faster and coarser search "to the place" (the default is exact)
 // All numbers handed over are 32-bit little-endian integers unless a function says otherwise. Pointers come from allocate.
 // Negative results: -1 no memory left, -2 wrong call or wrong order of calls, -3 the streams of a day do not fit together,
 // -4 a station number or a time in the streams is out of range.
@@ -32,18 +29,9 @@ typedef unsigned char uint8_t; typedef unsigned short uint16_t; typedef int int3
 #define CHANGE_SLACK_SECONDS 120
 #define DAY_SECONDS 86400
 #define CEILING_SECONDS (24 * 3600)
-#ifndef SAMPLES_PER_HOUR                    // can be set when compiling, for reference runs with a denser grid (a divisor of 3600)
 #define SAMPLES_PER_HOUR 12
-#endif
-#define SAMPLE_STEP_SECONDS (3600 / SAMPLES_PER_HOUR)
+#define SAMPLE_STEP_SECONDS 300
 #define SAMPLES_PER_DAY (24 * SAMPLES_PER_HOUR)
-// A setting that trades exactness for speed in the tile step; the default is exact (TECHNICAL-NOTES 3.6).
-// With a stride of 2, 3, 4, 6 or 12 an hour has 6, 4, 3, 2 or 1 sampling moments instead of 12, and the hourly value is the
-// mean over those. The moments are moved later by sample_offset seconds, so that they lie around the same middle of the
-// hour (minute 27.5) as the twelve: minutes 2.5, 12.5, ... for a stride of 2. Without that, the fewer moments would lie
-// earlier on average and every wait for a departure would come out longer. The travel time at each moment stays exact;
-// the mean gets coarser, in no particular direction.
-static int32_t sample_stride = 1, sample_offset = 0;
 #define EIGHTEEN_BITS 0x3FFFFu
 #define TWENTY_BITS 0xFFFFFu
 #define CLOCK_LIMIT 262144               /* departure seconds are stored in 18 bits */
@@ -209,23 +197,6 @@ static inline void profile_insert(int32_t station, int32_t leave, int32_t arrive
         Pair *pairs = pairs_of(state); pairs[count].leave = leave; pairs[count].arrive = arrive;
         state->second = state->newest; state->newest.leave = leave; state->newest.arrive = arrive; state->count = count + 1;
         return;
-    }
-    // Third: the pair belongs between the newest pair and the second. This is what spreading along footpaths produces all
-    // the time, because the walk shifts the leaving time by a little. The record says everything about the two pairs
-    // involved, so the list is written to without being read (reading it would mean waiting for far-away memory).
-    if (leave >= state->newest.leave && (count == 1 || (count > 1 && leave < state->second.leave))) {
-        if (count > 1 && state->second.arrive <= arrive) return;                      // beaten by the second pair
-        Pair *pairs = pairs_of(state);
-        if (state->newest.arrive >= arrive) {                                         // takes the place of the newest pair, which it beats
-            pairs[count - 1].leave = leave; pairs[count - 1].arrive = arrive;
-            state->newest.leave = leave; state->newest.arrive = arrive;
-            return;
-        }
-        if (count >> state->room == 0) {                                              // goes in front of the newest pair
-            pairs[count] = state->newest; pairs[count - 1].leave = leave; pairs[count - 1].arrive = arrive;
-            state->second.leave = leave; state->second.arrive = arrive; state->count = count + 1;
-            return;
-        }
     }
     profile_insert_anywhere(state, leave, arrive);
 }
@@ -438,71 +409,49 @@ static int32_t long_ride_of(const Table *table, int32_t position) {
 // The scan
 
 static int32_t scan_direction = DIRECTION_TO_PLACE;
-// An approximation that is off by default (set_footpath_changes_until), for "to the place" only: from this second on,
-// counted from today's midnight, a boarding is no longer spread to the footpath neighbours of its station, so a change
-// after that second works only within one station. Meant for a second well inside tomorrow: whoever is still under way
-// then left the day before and has been travelling or waiting for many hours. Such journeys come out longer or lose
-// their connection, never shorter. "From the place" keeps all footpaths: there the spreading also carries the last walk
-// to the tiles, and that direction is the faster one anyway.
-static int32_t footpath_changes_until = NEVER;
 static int32_t last_access_stations = 0, last_profile_pairs = 0;
 
 // The travel seconds from a starting point to its end for each of the day's 288 sampling moments, through one station:
 // keeps the smaller of what is already in travel_seconds and the trip through this station.
 //   To the place:   the starting point is walk_seconds away from the station; the first boarding needs no change slack.
 //   From the place: the end is walk_seconds behind the station; the moment is the time of leaving the place.
-static inline __attribute__((always_inline)) void sample_through_station_with(const int32_t stride, const int32_t offset, int32_t station, int32_t walk_seconds, int32_t *travel_seconds) {
+static void sample_through_station(int32_t station, int32_t walk_seconds, int32_t *travel_seconds) {
     const StationState *profile = &station_states[station]; const Pair *pairs = pairs_of(profile); const int32_t count = (int32_t)profile->count;
     // Pair after pair, each for the run of moments it serves, so that the work per moment is one comparison.
-    // Only the moments at multiples of the stride are worked out; the others are never read.
     int32_t sample = 0;
     if (scan_direction == DIRECTION_TO_PLACE) {                   // a pair serves the moments up to "leave" minus the walk, without the slack
         for (int32_t index = count - 1; index >= 0 && sample < SAMPLES_PER_DAY; index--) {
-            const int32_t last_moment = pairs[index].leave - walk_seconds + CHANGE_SLACK_SECONDS;      // sample numbers stand for moments "offset" later
-            if (last_moment < sample * SAMPLE_STEP_SECONDS + offset) continue;
-            int32_t last = (last_moment - offset) / SAMPLE_STEP_SECONDS; if (last > SAMPLES_PER_DAY - 1) last = SAMPLES_PER_DAY - 1;
-            for (int32_t travel = pairs[index].arrive - sample * SAMPLE_STEP_SECONDS - offset; sample <= last; sample += stride, travel -= stride * SAMPLE_STEP_SECONDS)
+            const int32_t last_moment = pairs[index].leave - walk_seconds + CHANGE_SLACK_SECONDS;
+            if (last_moment < sample * SAMPLE_STEP_SECONDS) continue;
+            int32_t last = last_moment / SAMPLE_STEP_SECONDS; if (last > SAMPLES_PER_DAY - 1) last = SAMPLES_PER_DAY - 1;
+            for (int32_t travel = pairs[index].arrive - sample * SAMPLE_STEP_SECONDS; sample <= last; sample++, travel -= SAMPLE_STEP_SECONDS)
                 if (travel < travel_seconds[sample]) travel_seconds[sample] = travel;
         }
     } else {                                                      // pairs hold (-(arrival at the station) - slack, -(leaving the place))
         for (int32_t index = 0; index < count && sample < SAMPLES_PER_DAY; index++) {
             const int32_t last_moment = -pairs[index].arrive;     // the pair serves the moments up to its leaving of the place
-            if (last_moment < sample * SAMPLE_STEP_SECONDS + offset) continue;
-            int32_t last = (last_moment - offset) / SAMPLE_STEP_SECONDS; if (last > SAMPLES_PER_DAY - 1) last = SAMPLES_PER_DAY - 1;
-            for (int32_t travel = -pairs[index].leave - CHANGE_SLACK_SECONDS + walk_seconds - sample * SAMPLE_STEP_SECONDS - offset; sample <= last; sample += stride, travel -= stride * SAMPLE_STEP_SECONDS)
+            if (last_moment < sample * SAMPLE_STEP_SECONDS) continue;
+            int32_t last = last_moment / SAMPLE_STEP_SECONDS; if (last > SAMPLES_PER_DAY - 1) last = SAMPLES_PER_DAY - 1;
+            for (int32_t travel = -pairs[index].leave - CHANGE_SLACK_SECONDS + walk_seconds - sample * SAMPLE_STEP_SECONDS; sample <= last; sample++, travel -= SAMPLE_STEP_SECONDS)
                 if (travel < travel_seconds[sample]) travel_seconds[sample] = travel;
         }
     }
 }
-// The usual case, all sampling moments, has its own copy with the stride and the offset as fixed numbers: with them as
-// variables the tile step took a fifth longer.
-static void sample_through_station(int32_t station, int32_t walk_seconds, int32_t *travel_seconds) {
-    if (sample_stride == 1) sample_through_station_with(1, 0, station, walk_seconds, travel_seconds);
-    else sample_through_station_with(sample_stride, sample_offset, station, walk_seconds, travel_seconds);
-}
 // Hourly values (TECHNICAL-NOTES 3.6): the mean of the 12 samples of each hour, each capped at 24 hours, in whole minutes.
-static inline __attribute__((always_inline)) void hourly_means_with(const int32_t stride, const int32_t *travel_seconds, uint16_t *minutes) {
+static void hourly_means(const int32_t *travel_seconds, uint16_t *minutes) {
     for (int32_t hour = 0; hour < 24; hour++) {
         int32_t sum = 0;
-        for (int32_t sample = 0; sample < SAMPLES_PER_HOUR; sample += stride) {
+        for (int32_t sample = 0; sample < SAMPLES_PER_HOUR; sample++) {
             int32_t travel = travel_seconds[hour * SAMPLES_PER_HOUR + sample];
             sum += travel > CEILING_SECONDS ? CEILING_SECONDS : travel;
         }
-        minutes[hour] = (uint16_t)((sum / (SAMPLES_PER_HOUR / stride) + 30) / 60);
+        minutes[hour] = (uint16_t)((sum / SAMPLES_PER_HOUR + 30) / 60);
     }
 }
-static void hourly_means(const int32_t *travel_seconds, uint16_t *minutes) {
-    if (sample_stride == 1) hourly_means_with(1, travel_seconds, minutes); else hourly_means_with(sample_stride, travel_seconds, minutes);
-}
-// Fills the sampling moments in use with one value.
-static void fill_samples(int32_t *travel_seconds, int32_t value) {
-    if (sample_stride == 1) for (int32_t sample = 0; sample < SAMPLES_PER_DAY; sample++) travel_seconds[sample] = value;
-    else for (int32_t sample = 0; sample < SAMPLES_PER_DAY; sample += sample_stride) travel_seconds[sample] = value;
-}
 
-// The hourly values of one tile without sampling (set_hourly_mean_of_every_second): the mean of the travel time over all
-// 3,600 starting seconds of each hour, each capped at 24 hours and at the direct walk, in whole minutes. This is what
-// hourly_means would give with 3,600 sampling moments per hour, worked out without visiting the seconds:
+// The hourly values of one tile (TECHNICAL-NOTES 3.6): the mean of the travel time over all
+// 3,600 starting seconds of each hour, each capped at 24 hours and at the direct walk, in whole minutes, worked out
+// without visiting the seconds:
 // through one station the arrival is a step function of the starting second (the pair that serves it), so the tile's
 // earliest arrival over its stations is one too, and between two steps the travel time falls by one second per second.
 // The sum over such a stretch is an arithmetic series. The work grows with the pairs of the tile's stations.
@@ -631,7 +580,7 @@ static inline __attribute__((always_inline)) void scan_hops(const int32_t revers
                     if (!(earlier->leave >= ready && earlier->arrive <= best)) {
                         earlier->leave = ready; earlier->arrive = best;
                         profile_insert(board_station, ready, best);
-                        if (reversed || board_time < footpath_changes_until) for (int32_t footpath = footpath_offsets[board_station]; footpath < footpath_offsets[board_station + 1]; footpath++)
+                        for (int32_t footpath = footpath_offsets[board_station]; footpath < footpath_offsets[board_station + 1]; footpath++)
                             profile_insert(footpath_targets[footpath], ready - footpath_seconds[footpath], best);
                     }
                 }
@@ -683,36 +632,13 @@ EXPORT(scan) int32_t scan(int32_t direction, int32_t access_count, const int32_t
 // ---------------------------------------------------------------------------------------------------------------------
 // Results of the last scan
 
-// Sets how many sampling moments an hour has for the hourly values: stride 1 = 12 (exact, the default); 2, 3, 4, 6, 12 =
-// 6, 4, 3, 2, 1 moments, moved to lie around the same middle of the hour. Applies to evaluate_tiles and hourly from the next call on. Returns 0, or -2 for
-// another number.
-// Approximation for "to the place", see footpath_changes_until. second: for example 129600 = tomorrow 12:00; 0 = off (the
-// default). Applies from the next scan on. Returns 0.
-EXPORT(set_footpath_changes_until) int32_t set_footpath_changes_until(int32_t second) {
-    footpath_changes_until = second <= 0 ? NEVER : second;
-    return 0;
-}
-// Chooses how evaluate_tiles (the exact rule, method 0) forms the hourly values: 0 = from the sampling moments (the
-// default), 1 = the mean over every second of the hour, without sampling (every_second_means). hourly() and method 1 keep
-// the sampling moments. Returns 0.
-#ifndef MEAN_OF_EVERY_SECOND_AT_START       // can be set to 1 when compiling, to time that method on the unchanged website
-#define MEAN_OF_EVERY_SECOND_AT_START 0
-#endif
-static int32_t mean_of_every_second = MEAN_OF_EVERY_SECOND_AT_START;
-EXPORT(set_hourly_mean_of_every_second) int32_t set_hourly_mean_of_every_second(int32_t on) { mean_of_every_second = on != 0; return 0; }
-EXPORT(set_sample_stride) int32_t set_sample_stride(int32_t stride) {
-    if (stride < 1 || stride > SAMPLES_PER_HOUR || SAMPLES_PER_HOUR % stride != 0) return -2;
-    sample_stride = stride; sample_offset = (stride - 1) * SAMPLE_STEP_SECONDS / 2; hourly_minutes_ready = 0;
-    return 0;
-}
-
 // Per station 24 values: mean travel minutes by the hour of leaving (the station for "to the place", the place for "from the place").
 // The values are worked out at the first call after a scan (the website never asks for them: it reads tiles).
 static void prepare_hourly_minutes(void) {
     if (hourly_minutes_ready) return;
     int32_t travel_seconds[SAMPLES_PER_DAY];
     for (int32_t station = 0; station < station_count; station++) {
-        fill_samples(travel_seconds, walk_to_place[station]);   // a station of the place's list: walk
+        for (int32_t sample = 0; sample < SAMPLES_PER_DAY; sample++) travel_seconds[sample] = walk_to_place[station];   // a station of the place's list: walk
         sample_through_station(station, 0, travel_seconds);
         hourly_means(travel_seconds, hourly_minutes + (size_t)station * 24);
     }
@@ -723,8 +649,7 @@ EXPORT(profile_pairs) int32_t profile_pairs(void) { return last_profile_pairs; }
 
 // The profile of one station as the scan keeps it: profile_length pairs of two 32-bit numbers each.
 //   To the place:   (ready at the station at the latest, arrival at the place); "ready" already has the change slack taken off.
-//   From the place: (-(arrival at the station) - change slack, -(leaving the place at the latest)); leaving the place
-//                   after today counts as leaving at 24:00, so the second number is never below -86400.
+//   From the place: (-(arrival at the station) - change slack, -(leaving the place at the latest)).
 EXPORT(profile_length) int32_t profile_length(int32_t station) { return station >= 0 && station < station_count ? station_states[station].count : 0; }
 EXPORT(profile_data) const int32_t *profile_data(int32_t station) { return station >= 0 && station < station_count && station_states[station].count ? (const int32_t *)pairs_of(&station_states[station]) : 0; }
 
@@ -749,28 +674,19 @@ EXPORT(earliest_arrival) int32_t earliest_arrival(int32_t station, int32_t momen
 // Door-to-door hourly values for many tiles after one scan (TECHNICAL-NOTES 3.7).
 // Tile number t has the access list access_stations/access_seconds[access_offsets[t] .. access_offsets[t+1]) and
 // direct_walk_seconds[t] for walking all the way between the tile and the place (NEVER = 0x3fffffff if not wanted).
-// method 0, exact: at each sampling moment the smallest of the direct walk and, per access station, the trip through it.
-// method 1, shortcut: per hour the smallest of the direct walk and (walking minutes + the station's hourly value).
+// method 0, exact: at each starting second the smallest of the direct walk and, per access station, the trip through it;
+//   per hour the mean over its 3,600 seconds (every_second_means).
+// method 1, shortcut: per hour the smallest of the direct walk and (walking minutes + the station's hourly value, which
+//   is the mean of 12 sampling moments, see hourly).
 // Writes 24 minutes values per tile to minutes_out. 1440 means no usable connection.
 EXPORT(evaluate_tiles) void evaluate_tiles(int32_t tile_count, const int32_t *access_offsets, const int32_t *access_stations, const int32_t *access_seconds,
                                             const int32_t *direct_walk_seconds, int32_t method, uint16_t *minutes_out) {
-    int32_t travel_seconds[SAMPLES_PER_DAY];
     for (int32_t tile = 0; tile < tile_count; tile++) {
         uint16_t *minutes = minutes_out + (size_t)tile * 24; int32_t direct = direct_walk_seconds[tile];
-        if (method == 0 && mean_of_every_second) {
+        if (method == 0) {
             const int32_t first = access_offsets[tile], count = access_offsets[tile + 1] - first;
             if (scan_direction == DIRECTION_TO_PLACE) every_second_means_to_place(count, access_stations + first, access_seconds + first, direct, minutes);
             else every_second_means_from_place(count, access_stations + first, access_seconds + first, direct, minutes);
-        } else if (method == 0 && sample_stride == 1) {           // the usual case, written out so that the compiler builds it with fixed numbers
-            for (int32_t sample = 0; sample < SAMPLES_PER_DAY; sample++) travel_seconds[sample] = direct;
-            for (int32_t index = access_offsets[tile]; index < access_offsets[tile + 1]; index++)
-                sample_through_station_with(1, 0, access_stations[index], access_seconds[index], travel_seconds);
-            hourly_means_with(1, travel_seconds, minutes);
-        } else if (method == 0) {
-            fill_samples(travel_seconds, direct);
-            for (int32_t index = access_offsets[tile]; index < access_offsets[tile + 1]; index++)
-                sample_through_station(access_stations[index], access_seconds[index], travel_seconds);
-            hourly_means(travel_seconds, minutes);
         } else {
             prepare_hourly_minutes();
             int32_t direct_minutes = direct >= CEILING_SECONDS ? 1440 : (direct + 30) / 60;
