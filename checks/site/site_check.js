@@ -7,6 +7,7 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const { spawn, execSync } = require("node:child_process");
+const { AsyncLocalStorage } = require("node:async_hooks");
 const { chromium } = require("playwright");
 
 const repository = path.resolve(__dirname, "..", "..");
@@ -25,8 +26,13 @@ const PHOTON_ANSWER = { type: "FeatureCollection", features: [
   { type: "Feature", geometry: { type: "Point", coordinates: [8.4, 47.4] }, properties: { osm_key: "place", osm_value: "village", type: "city", name: "Oberursel (not in Germany)", country: "Schweiz", countrycode: "CH" } },
 ] };
 
+const isThorough = process.argv.includes("thorough");            // also the list of all 49 sections calculated in the page (47 calculations)
 const outcomes = [], results = { date: new Date().toISOString(), sizes: {} }, exactValues = {};
-function check(name, passed, detail) { outcomes.push({ name, passed: Boolean(passed), detail: detail === undefined ? "" : String(detail) }); console.log((passed ? "  ok      " : "  FAILED  ") + name + (detail === undefined ? "" : "  (" + detail + ")")); }
+// Minutes and seconds since the start, in front of every line: shows where a run spends its time.
+const startedAt = Date.now(), clock = () => { const seconds = Math.round((Date.now() - startedAt) / 1000); return String(Math.floor(seconds / 60)).padStart(2, " ") + ":" + String(seconds % 60).padStart(2, "0"); };
+// The two sizes run side by side; every line says which one it belongs to.
+const runningSize = new AsyncLocalStorage(), label = () => (runningSize.getStore() ? " " + runningSize.getStore().padEnd(6) : "");
+function check(name, passed, detail) { outcomes.push({ size: runningSize.getStore() || "", name, passed: Boolean(passed), detail: detail === undefined ? "" : String(detail) }); console.log(clock() + label() + (passed ? "  ok      " : "  FAILED  ") + name + (detail === undefined ? "" : "  (" + detail + ")")); }
 
 // Memory of the browser's processes, read from the system: the largest "resident set" any single page process reached.
 function processTree(rootProcess) {
@@ -92,7 +98,8 @@ function compareValues(reference, values) {
   return result;
 }
 // The sums of a long list are packed and written a few seconds after they are complete.
-const waitUntilSumsKept = async (page) => { try { await page.waitForFunction(() => germanyTravelTimes.sumsAreKept(), null, { timeout: 60000, polling: 250 }); } catch (error) { /* a short list keeps single results instead */ } await page.waitForTimeout(500); };
+// A list short enough for its single results to be held in memory keeps those and no sums: nothing to wait for then.
+const waitUntilSumsKept = async (page) => { if (await page.evaluate(() => germanyTravelTimes.countedPlaces() > germanyTravelTimes.calculations.resultsKeptInMemory)) await page.waitForFunction(() => germanyTravelTimes.sumsAreKept(), null, { timeout: 60000, polling: 250 }); await page.waitForTimeout(500); };
 const blockReadyMade = (context) => context.route("**/data/prestored-*", (route) => route.abort("connectionreset"));
 const selectedTile = (page) => page.evaluate(() => germanyTravelTimes.state.selection && germanyTravelTimes.state.selection.tile);
 
@@ -519,7 +526,8 @@ async function runLists(sizeName, browser, memory) {
   await waitUntilCombined(page, 300000);
 
   // --- all 49 sections: more places than results are held in memory, so the page keeps only their sums ---
-  if (!isPhone) {
+  // Only in the thorough run (47 calculations): the same path is walked at phone size by the 8 places of "ESN East", where 4 results are held.
+  if (!isPhone && isThorough) {
     // from nothing: no kept results, a fresh page; the hourly minutes of one tile are noted from every result as it comes in
     await page.evaluate(() => document.getElementById("storedDelete").click());
     await page.waitForFunction(() => germanyTravelTimes.store.usage().count === 0, null, { timeout: 30000 });
@@ -718,11 +726,11 @@ async function runReadyMade(sizeName, browser, memory) {
     await choose("directionSwitch", "to");
     await complete();
     record.allSectionsOtherViewSeconds = (Date.now() - started) / 1000;
-    const allTo = await pageState(), allAgainstOwn = exactValues["laptop all to"] ? compareValues(exactValues["laptop all to"], await valuesOf(page)) : null;
+    const allTo = await pageState(), allAgainstOwn = exactValues["laptop all to"] ? compareValues(exactValues["laptop all to"], await valuesOf(page)) : null, ownIsFine = isThorough ? allAgainstOwn && allAgainstOwn.sameGrey && allAgainstOwn.sameStep >= 0.95 : true;
     record.allSectionsAgainstOwnCalculation = allAgainstOwn; record.allSectionsLargestPageProcessMegabytes = memory.peak.largestPageProcessMegabytes;
-    check("all 49 sections are coloured from the ready-made result without a calculation, in both directions; against the page's own 47 calculations: the same tiles without a connection, at least 95% of the tiles in the same colour step",
-      all.counted === 49 && allTo.finished === finishedBefore && allAgainstOwn && allAgainstOwn.sameGrey && allAgainstOwn.sameStep >= 0.95,
-      record.allSectionsSeconds.toFixed(1) + " s from choosing the list to the coloured map (" + record.allSectionsOtherViewSeconds.toFixed(1) + " s for the other direction); " + (allAgainstOwn ? allAgainstOwn.text : "the lists run did not leave its values") + "; largest page process " + memory.peak.largestPageProcessMegabytes + " MB");
+    check("all 49 sections are coloured from the ready-made result without a calculation, in both directions" + (isThorough ? "; against the page's own 47 calculations: the same tiles without a connection, at least 95% of the tiles in the same colour step" : ""),
+      all.counted === 49 && allTo.finished === finishedBefore && ownIsFine && allTo.status && /^49 places · to/.test(allTo.status),
+      record.allSectionsSeconds.toFixed(1) + " s from choosing the list to the coloured map (" + record.allSectionsOtherViewSeconds.toFixed(1) + " s for the other direction); " + (allAgainstOwn ? allAgainstOwn.text : "not compared with the page's own calculation (thorough run only)") + "; largest page process " + memory.peak.largestPageProcessMegabytes + " MB");
     await choose("directionSwitch", "from"); await complete();
   }
 
@@ -859,6 +867,92 @@ async function runReadyMade(sizeName, browser, memory) {
   await context.close();
 }
 
+// The quick check, for every publish: does the page start, calculate, colour the map, and answer each control once?
+// It proves that things are wired together, not that the values are right in every case; that is the full check's work.
+async function runQuick(sizeName, browser) {
+  const isPhone = sizeName === "phone";
+  const context = await browser.newContext(SIZES[sizeName]), page = await context.newPage();
+  const pageErrors = [], readyMadeRequests = [];
+  page.on("pageerror", (error) => pageErrors.push(error.message));
+  page.on("dialog", (dialog) => dialog.accept());
+  page.on("request", (request) => { if (new URL(request.url()).pathname.includes("/data/prestored-")) readyMadeRequests.push(request.url()); });
+  await context.route("https://photon.komoot.io/**", (route) => route.abort("connectionreset"));       // unreachable from the build machine anyway
+  const complete = () => page.waitForFunction(() => germanyTravelTimes.isComplete() && !germanyTravelTimes.isCombining() && germanyTravelTimes.allValues(), null, { timeout: 120000, polling: 50 });
+  const look = () => page.evaluate(() => ({ finished: germanyTravelTimes.calculations.state.finishedCount, status: document.getElementById("statusLine").textContent, legend: document.getElementById("legendTitle").textContent + " " + document.getElementById("legendNote").textContent,
+    painted: germanyTravelTimes.paintedShare(), counted: germanyTravelTimes.countedPlaces(), withValue: germanyTravelTimes.allValues() ? germanyTravelTimes.allValues().reduce((count, value) => count + (value === value ? 1 : 0), 0) : 0, failure: germanyTravelTimes.calculations.state.failure }));
+  const choose = async (switchName, value) => { await page.evaluate(([name, key]) => document.querySelector("#" + name + " button[data-value=" + key + "]").click(), [switchName, value]); await page.waitForTimeout(100); await complete(); };
+
+  const loadStarted = Date.now();
+  await page.goto(address);
+  await page.waitForFunction(() => globalThis.germanyTravelTimes && document.querySelectorAll("#listSelect option").length > 1, null, { timeout: 120000 });
+  await page.waitForTimeout(1500);
+  const start = await page.evaluate(() => ({ painted: germanyTravelTimes.paintedShare(), direction: germanyTravelTimes.state.direction, legend: document.getElementById("legendNote").textContent }));
+  check("the page starts: tiles loaded and painted pale grey, \"from the places\" chosen", start.painted > 0.08 && start.direction === "from" && /Choose a place/.test(start.legend), ((Date.now() - loadStarted) / 1000).toFixed(1) + " s");
+  // --- one place: search, selection, calculation, coloured map, a known value ---
+  const found = await searchAndPick(page, "Frankfurt Hauptbahnhof", isPhone);
+  const frankfurtTile = await selectedTile(page), selectionName = await page.textContent("#selectionName");
+  check("the search finds Frankfurt Hbf and the selection card names the tile", /Frankfurt \(Main\) Hauptbahnhof/.test(found.labels[0]) && frankfurtTile >= 0 && selectionName.length > 3, found.source + ": " + found.labels[0] + " | " + selectionName);
+  await press(page, "#addPlaceButton", isPhone);
+  await complete();
+  const one = await look(), oberurselTile = await page.evaluate((point) => germanyTravelTimes.tileAt(point.latitude, point.longitude), OBERURSEL);
+  const toOberursel = await page.evaluate((tile) => germanyTravelTimes.valueOfTile(tile), oberurselTile);
+  check("one place is calculated and the map is coloured; from Frankfurt Hbf to the Oberursel tile is plausible (22-50 min)", one.finished === 1 && one.counted === 1 && one.painted > 0.5 && one.withValue > 400000 && !one.failure && /^1 place · from · Mon–Thu/.test(one.status) && toOberursel >= 22 && toOberursel <= 50,
+    one.status + "; " + one.withValue + " tiles with a value; Oberursel " + toOberursel.toFixed(0) + " min");
+  // --- every switch once ---
+  const fromDigest = await valuesDigest(page);
+  await openPanel(page, isPhone, true);
+  await choose("directionSwitch", "to");
+  const to = await look(), toDigest = await valuesDigest(page);
+  check("the direction switch: \"to the place\" is one new calculation with other values", to.finished === 2 && toDigest !== fromDigest && /^1 place · to/.test(to.status), to.status);
+  await choose("kindOfDaySwitch", "friday");
+  const friday = await look(), fridayDigest = await valuesDigest(page);
+  check("the kind-of-day switch: Friday is one new calculation with other values", friday.finished === 3 && fridayDigest !== toDigest && /Friday/.test(friday.status), friday.status);
+  await choose("ticketSwitch", "deutschlandticket");
+  const ticket = await look(), ticketValue = await page.evaluate((tile) => germanyTravelTimes.valueOfTile(tile), oberurselTile);
+  check("the ticket switch: \"D-Ticket only\" is one new calculation; legend and status line say so", ticket.finished === 4 && /D\u2011Ticket only/.test(ticket.status) && /D\u2011Ticket only/.test(ticket.legend) && (await valuesDigest(page)) !== fridayDigest, ticket.status);
+  await page.evaluate(() => { const chip = [...document.querySelectorAll("#daypartBar .chip")].find((button) => button.textContent === "Night"); chip.scrollIntoView(); chip.click(); });
+  await page.waitForTimeout(500);
+  const nightValue = await page.evaluate((tile) => germanyTravelTimes.valueOfTile(tile), oberurselTile);
+  await page.evaluate(() => [...document.querySelectorAll("#daypartBar .chip")].find((button) => button.textContent === "Overall").click());
+  check("a daypart changes the values without a calculation", nightValue !== ticketValue && (await look()).finished === 4, ticketValue.toFixed(1) + " -> " + nightValue.toFixed(1) + " min");
+  const filtered = await page.evaluate(async () => {
+    const slider = document.getElementById("filterSlider"), last = Number(slider.max);
+    const set = async (position) => { slider.value = String(position); slider.dispatchEvent(new Event("input", { bubbles: true })); slider.dispatchEvent(new Event("change", { bubbles: true })); await new Promise((resolve) => setTimeout(resolve, 500)); };
+    await set(Number(slider.min));
+    const result = { disabled: slider.disabled, legend: document.getElementById("legendNote").textContent, filterMinutes: germanyTravelTimes.state.filterMinutes, valueText: document.getElementById("filterValue").textContent };
+    await set(last);
+    result.backLegend = document.getElementById("legendNote").textContent;
+    return result;
+  });
+  check("the filter slider: at its first stop the legend names the time, at its last everything passes again", !filtered.disabled && filtered.filterMinutes > 0 && /Within/.test(filtered.legend) && !/Within/.test(filtered.backLegend), filtered.valueText);
+  await openPanel(page, isPhone, false);
+  // --- a tile on the map: tooltip on a laptop, a tap on a phone ---
+  await page.evaluate(() => { const close = document.getElementById("selectionClose"); if (close && !document.getElementById("selectionCard").hidden) close.click(); });
+  await page.evaluate(({ latitude, longitude }) => germanyTravelTimes.map.jumpTo({ center: [longitude, latitude], zoom: 11 }), OBERURSEL);
+  await page.waitForTimeout(1200);
+  const spot = await page.evaluate(({ latitude, longitude }) => { const point = germanyTravelTimes.map.project([longitude, latitude]), box = document.getElementById("map").getBoundingClientRect(); return { x: box.left + point.x, y: box.top + point.y }; }, OBERURSEL);
+  if (isPhone) await page.touchscreen.tap(spot.x, spot.y);
+  else {
+    await page.mouse.move(spot.x - 3, spot.y - 3); await page.mouse.move(spot.x, spot.y); await page.waitForTimeout(300);
+    check("pointing at a tile shows its travel time", await page.evaluate(() => !document.getElementById("tooltip").hidden && /min|h /.test(document.getElementById("tooltip").textContent)), (await page.textContent("#tooltip")).slice(0, 80));
+    await page.mouse.click(spot.x, spot.y);
+  }
+  await page.waitForSelector("#selectionCard:not([hidden])", { timeout: 10000 });
+  const card = await page.evaluate(() => document.getElementById("selectionCard").textContent.replace(/\s+/g, " ").trim());
+  check("a tap on the map selects the tile under it and the card shows its travel time", (await selectedTile(page)) === oberurselTile && /min|h /.test(card), card.slice(0, 110));
+  await page.evaluate(() => document.getElementById("selectionClose").click());
+  // --- a ready-made list ---
+  await openPanel(page, isPhone, true);
+  const before = await look(), listStarted = Date.now();
+  await chooseList(page, "ESN East");
+  await page.waitForFunction(() => germanyTravelTimes.countedPlaces() === 8 && germanyTravelTimes.isComplete() && !germanyTravelTimes.isCombining(), null, { timeout: 120000, polling: 50 });
+  const list = await look();
+  check("a prestored list is coloured from its ready-made result: one download and no calculation", list.finished === before.finished && list.counted === 8 && readyMadeRequests.length === 1 && list.painted > 0.08 && list.withValue > 400000 && /^8 places · /.test(list.status),
+    ((Date.now() - listStarted) / 1000).toFixed(1) + " s; " + list.status);
+  check("no script errors on the page", pageErrors.length === 0, pageErrors.slice(0, 3).join(" | "));
+  await context.close();
+}
+
 // The page must keep working when the map service and the search service fail.
 async function runWithoutServices(browser) {
   console.log("\nwithout the map service and the search service");
@@ -908,23 +1002,31 @@ function checkFiles() {
   check("no code is loaded from other servers at run time", !/<script[^>]+src="https?:/.test(pageSources) && !/cdn\.jsdelivr|unpkg|googleapis/.test(pageSources));
 }
 
+// node site_check.js [quick | thorough] [laptop | phone]
 (async () => {
+  const words = process.argv.slice(2), isQuick = words.includes("quick"), sizeNames = ["laptop", "phone"].filter((name) => !words.some((word) => word in SIZES) || words.includes(name));
   fs.mkdirSync(screenshotFolder, { recursive: true });
   checkFiles();
   const server = spawn("python3", ["-m", "http.server", String(port), "--bind", "127.0.0.1"], { cwd: siteFolder, stdio: "ignore" });
   await new Promise((resolve) => setTimeout(resolve, 1200));
   let failure = null;
+  // Each size has a browser of its own, so that the memory figures stay apart, and both run at the same time.
+  const runOneSize = (sizeName) => runningSize.run(sizeName, async () => {
+    const browserServer = await chromium.launchServer(), browser = await chromium.connect(browserServer.wsEndpoint()), memory = watchMemory(browserServer.process().pid);
+    try {
+      if (isQuick) await runQuick(sizeName, browser);
+      else { await runSize(sizeName, browser, memory); await runLists(sizeName, browser, memory); await runReadyMade(sizeName, browser, memory); }
+    } catch (error) { failure = failure || error; console.log("\nThe check stopped at " + sizeName + " size: " + (error && error.stack || error)); }
+    finally { memory.stop(); await browser.close(); await browserServer.close(); }
+  });
   try {
-    for (const sizeName of process.argv[2] ? [process.argv[2]] : ["laptop", "phone"]) {
-      const browserServer = await chromium.launchServer(), browser = await chromium.connect(browserServer.wsEndpoint()), memory = watchMemory(browserServer.process().pid);
-      try { await runSize(sizeName, browser, memory); await runLists(sizeName, browser, memory); await runReadyMade(sizeName, browser, memory); } finally { memory.stop(); await browser.close(); await browserServer.close(); }
-    }
-    const browser = await chromium.launch();
-    try { await runWithoutServices(browser); } finally { await browser.close(); }
-  } catch (error) { failure = error; console.log("\nThe check stopped: " + (error && error.stack || error)); } finally { server.kill(); }
-  results.checks = outcomes;
-  fs.writeFileSync(path.join(__dirname, "results.json"), JSON.stringify(results, null, 1));
+    await Promise.all(sizeNames.map(runOneSize));
+    if (!isQuick) { const browser = await chromium.launch(); try { await runWithoutServices(browser); } finally { await browser.close(); } }
+  } catch (error) { failure = failure || error; console.log("\nThe check stopped: " + (error && error.stack || error)); } finally { server.kill(); }
+  results.checks = outcomes; results.minutes = Number(((Date.now() - startedAt) / 60000).toFixed(1));
+  if (!isQuick) fs.writeFileSync(path.join(__dirname, "results.json"), JSON.stringify(results, null, 1));      // the quick check leaves the full check's record alone
   const failed = outcomes.filter((outcome) => !outcome.passed);
-  console.log("\n" + (failure || failed.length ? "FAILED" : "PASSED") + ": " + (outcomes.length - failed.length) + " of " + outcomes.length + " checks passed" + (failure ? ", and the run stopped early" : ""));
+  for (const outcome of failed) console.log("FAILED" + (outcome.size ? " (" + outcome.size + ")" : "") + ": " + outcome.name + (outcome.detail ? "  (" + outcome.detail + ")" : ""));
+  console.log("\n" + (failure || failed.length ? "FAILED" : "PASSED") + ": " + (outcomes.length - failed.length) + " of " + outcomes.length + " checks passed" + (failure ? ", and the run stopped early" : "") + "; " + clock().trim() + " min");
   process.exit(failure || failed.length ? 1 : 0);
 })();

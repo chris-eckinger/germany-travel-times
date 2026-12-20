@@ -7,7 +7,8 @@ Plain HTML, CSS and JavaScript modules; no framework and no build chain. `SPEC.m
 ```
 python3 -I package_site.py                      # builds site/ from web/ and data/ (10 s; first run downloads census and libraries)
 (cd site && python3 -m http.server 8000)        # then open http://localhost:8000/
-node checks/site/site_check.js                  # the browser checks (about 70 minutes); see checks/site/README.md
+node checks/site/site_check.js quick            # before every publish: the quick browser check (under 1 minute)
+node checks/site/site_check.js                  # the full browser check (8 to 9 minutes); see checks/site/README.md
 sh engine/build.sh && node prestore_lists.mjs   # the ready-made results of the prestored lists into data/prestored/ (27 minutes, 2 processes)
 ```
 

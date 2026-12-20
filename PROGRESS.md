@@ -26,7 +26,7 @@
 - **Ready-made results for the prestored lists, and background preparation of a saved list's other views (20 Dec 2026).** `node prestore_lists.mjs` (27 min, 2 processes) writes all 16 views of the six prestored lists into `data/prestored/` (96 files, 239.1 MB, 1.7–3.8 MB each) and `package_site.py` puts them into the site; it must be run again whenever the timetable, `engine/engine.c`, the walking tables or `web/lists.json` change (packaging stops otherwise). Details in `web/README.md`, accuracy in `checks/README.md`.
 
 **Next**
-- To publish again: `python3 -I package_site.py`, copy `site/` to `docs/` (keep `docs/.nojekyll`), commit, push; then check the public address, not only the local copy (the first publish missed `docs/data` because of an ignore rule).
+- To publish again: `python3 -I package_site.py`, `node checks/site/site_check.js quick` (under a minute; the full check takes 8 to 9 minutes), copy `site/` to `docs/` (keep `docs/.nojekyll`), commit, push; then check the public address, not only the local copy (the first publish missed `docs/data` because of an ignore rule).
 - Untested on the live site: the Photon address search (unreachable from the build machine), "my location", a real phone.
 - Only the owner can do: fill in the legal notice and privacy pages before passing the address on; try phone and laptop.
 - Ranking (steps 3 and 4): nice-to-have, after the site is live.
