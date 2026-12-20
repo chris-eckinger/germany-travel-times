@@ -24,6 +24,8 @@ sh engine/build.sh
 | `node --max-old-space-size=6000 checks/place_coverage.mjs data/walking/germany 50.1990 8.5871 checks/build/coverage/after`, then `python3 -I checks/place_coverage_count.py checks/build/coverage/after` | Not a check by itself: one place, direction "to", all four kinds of day, every tile of Germany; counts tiles and residents without a connection in any hour and with a mean above 12 hours. Figures in `walking/README.md`. | 2 min |
 | `node prestore_lists.mjs --exact-folder FOLDER`, then `node checks/prestored_accuracy.mjs FOLDER` | The ready-made results of the prestored lists (`data/prestored/`) against the exact sums the same run wrote into FOLDER: per file the share of hourly values, and of the tiles as the page first shows them, that land in the same colour step; also the share within 2 minutes and the largest difference. Passes when every file keeps at least 95% of its values in their colour step (the owner's rule in `DECISIONS.md`). `PART PARTS` splits the work, e.g. `0 2` and `1 2`. | 27 min + 12 min |
 | `node checks/native_matches_wasm.mjs` | The native program and the WebAssembly engine give the same hourly values. Run `node checks/unpack_starter_data.mjs` once before it. | 1 min |
+| `node --max-old-space-size=8000 checks/compare_with_before.mjs` | The search gives the same list of pairs at every station as the engine of the checkpoint ef12151, for 64 calculations (six places, both directions, four kinds of day; "D-Ticket only" for two places). Also reports how far the checkpoint's tile values (12 sampling moments) are from the values now (mean over every second). | 10 min |
+| `node --max-old-space-size=8000 checks/every_second_mean.mjs` | The hourly mean over every second, as the tile step forms it, equals a plain second-by-second recount for every 499th tile, in the same 64 calculations. | 8 min |
 
 The starter's own regression check stays as it is: `cd starter && node checks/engine_regression.mjs`.
 
@@ -125,6 +127,34 @@ engine/build/engine_native $D/stations $D/weekday $D/weekday $D/weekday from 154
 
 The station numbers are Frankfurt Hbf, Berlin Hbf, München Hbf, Flensburg and Garmisch-Partenkirchen in the starter's data.
 
+### The search and the tile step on the real data (20 December 2026)
+
+```
+node --max-old-space-size=6000 checks/search_timing.mjs --kind weekday --runs 5      # WebAssembly under Node: search and tile step per place and direction
+node checks/search_timing_browser.mjs --kind weekday --runs 5 --places 3             # the same inside headless Chromium, through the page in docs/
+```
+
+Both take `--engine FILE` to time another build; the browser one then serves a copy of `docs/` with that engine.
+
+Results of 20 December 2026, all 64 calculations:
+
+- `compare_with_before.mjs`: 256,402,220 pairs compared, no station with other pairs. Tile values, 825,162,240: the 12 sampling moments of the checkpoint are in the same colour step as the mean over every second for 98.51% (per calculation: median 98.61%, worst 96.83%), within 2 minutes for 59.7%, 0.10 minutes longer on average; largest difference 103 minutes, in hours in which the last connection of the day leaves.
+- `every_second_mean.mjs`: 1,654,272 values, all the same whole minute as the recount.
+- Against a tile step with 240 sampling moments per hour (the engine of commit be8800f compiled with `-DSAMPLES_PER_HOUR=240`, Monday–Thursday and Sunday, 32 calculations, 412,581,120 values): the mean over every second is the same minute for 89.28%, within 1 minute for 99.56%, within 2 for 99.96%, at most 5 minutes apart; same colour step 99.935% (median calculation 99.93%, worst 99.88%).
+
+Seconds on 20 December 2026, cloud machine with 4 cores and other work running on it, WebAssembly, median of 5 (search / tile step). "Before" is the engine of commit b41310f, "checkpoint" ef12151 (the faster search, 12 sampling moments), "now" the mean over every second:
+
+| Monday–Thursday | Node, before | Node, checkpoint | Node, now | Chromium, before | Chromium, checkpoint | Chromium, now |
+|---|---|---|---|---|---|---|
+| to Berlin Alexanderplatz | 3.19 / 1.34 | 1.20 / 0.86 | 1.20 / 0.90 | 3.16 / 1.47 | 1.18–1.41 / 0.88 | 1.60–1.84 / 0.95–0.99 |
+| from Berlin Alexanderplatz | 2.72 / 1.53 | 1.12 / 0.61 | 1.08 / 0.67 | 2.75 / 1.77 | 0.89–0.97 / 0.63–0.69 | 1.17–1.31 / 0.74–0.76 |
+| to Oberursel Bahnhof | 3.22 / 1.35 | 1.48 / 0.85 | 1.50 / 0.89 | 2.90 / 1.50 | 1.27–1.52 / 0.90–1.01 | 1.32–1.54 / 0.95–0.97 |
+| from Oberursel Bahnhof | 3.43 / 1.59 | 1.40 / 0.62 | 1.01 / 0.67 | 3.39 / 1.78 | 0.90–1.00 / 0.66–0.69 | 0.89–1.01 / 0.71–0.76 |
+| to Dobbertin (village) | 2.13 / 1.23 | 1.02 / 0.73 | 1.01 / 0.65 | 2.73 / 1.48 | 0.80–1.05 / 0.75–0.89 | 0.87–1.04 / 0.75–0.77 |
+| from Dobbertin (village) | 2.38 / 1.44 | 0.73 / 0.54 | 0.65 / 0.48 | 2.61 / 1.76 | 0.80–1.04 / 0.57–0.67 | 0.78–0.91 / 0.63 |
+
+Node: the three engines in turn within one process. Chromium: one page per engine with 5 calculations each, the checkpoint and "now" twice (both medians given). The search is the same code in the checkpoint and now; where its times differ, the machine was busy. Sunday, Berlin, Node: search 0.86 / 0.58 s (to / from) at the checkpoint and 0.88 / 0.58 now, tile step 0.64 / 0.54 and 0.58 / 0.53. Engine memory after the runs: 365 MB before, 368 MB at the checkpoint and now (Sunday 453 and 456).
+
 ## Other files
 
 - `real_data.mjs`: reads the real data files and loads the tables of yesterday, today and tomorrow for a kind of day.
@@ -132,4 +162,5 @@ The station numbers are Frankfurt Hbf, Berlin Hbf, München Hbf, Flensburg and G
 - `frankfurt_differences.py`: where the differences to the old map sit (direction, hours, tiles).
 - `engine_host.mjs`: reads the starter's data files, starts the WebAssembly engine and hands the data to it. Shared by the checks.
 - `plain_search.mjs`: the plain search.
+- `tiles_host.mjs`: the tiles of Germany and one calculation done the way the website does it. Shared by the three scripts above.
 - `build/`: unpacked data and outputs. Not committed.

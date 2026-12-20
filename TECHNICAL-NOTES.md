@@ -81,7 +81,13 @@ Run the same scan on the time-reversed timetable: swap the two stations of every
 
 ### 3.6 Hourly values
 
-For each hour: the mean of the travel time at 12 moments (minutes 0, 5, …, 55), each capped at 24 hours, rounded to whole minutes. The value 1440 means "no usable connection".
+For each hour and tile: the mean of the travel time over all 3,600 starting seconds of the hour, each capped at 24 hours, rounded to whole minutes. The value 1440 means "no usable connection".
+
+The mean is worked out without visiting the seconds. Through one station the arrival is a step function of the starting second, so the tile's earliest arrival over its stations is one too. Between two steps the travel time falls by one second per second, and the sum over such a stretch is an arithmetic series. The pair that arrives first among the stations' present pairs stays the best until it can no longer be reached, so the work is one look at the tile's stations per step of the result (`every_second_means` in `engine/engine.c`). `node checks/every_second_mean.mjs` recounts second by second.
+
+Until 20 December 2026 the value was the mean at 12 moments (minutes 0, 5, …, 55). A grid of moments lands up to half its step beside the true mean, depending on where the departures lie relative to the grid: up to 2.5 minutes at 12 per hour. It is far off in an hour in which the last connection of the day leaves: a connection that leaves at 10:00:04 served one of the 12 moments, a twelfth of the hour, but only 5 of the 3,600 seconds (Saturday, from Leipzig Hbf, tile 514459, hour 10: 1,335 minutes with 12 moments, 1,438 over every second).
+
+The engine's `hourly` (values per station, used by checks and by the tile shortcut, never by the website) still takes the 12 moments: the starter's recorded results are defined on them.
 
 ### 3.7 From stations to tiles (door to door)
 
@@ -115,11 +121,22 @@ The first boarding needs no change slack.
 
 - Unlimited changes instead of at most 4.
 - A 24-hour cap instead of the 90-minute cut-off.
-- The hourly mean of 5-minute samples instead of the median of 15-minute windows.
+- The hourly mean (of 5-minute samples when the comparison with the old map was made; over every second since 20 December 2026) instead of the median of 15-minute windows.
 - Platforms merged into stations; the old pipeline kept platforms.
 - A wider access rule.
 
 These will move results slightly. The old code is a reference, not the authority.
+
+### 3.10 What makes the scan fast without changing a result
+
+These are ways of doing the same work with fewer visits to memory. `node checks/compare_with_before.mjs` compares full results with the engine before them.
+
+- **One comparison per boarding.** Each station remembers the last pair that a boarding at this very station added and spread along its footpaths. A later boarding there that this pair beats can add nothing, neither at the station nor at any footpath neighbour: every neighbour holds the spread copy of that pair, or something that beats the copy. About three boardings in four end at this comparison.
+- **The newest two pairs sit next to each other.** What a hop needs of a station (the two pairs that leave earliest, and the pair above) lies in one 32-byte record. The full list of pairs is written to, but rarely read, during the scan: a pair that belongs at the end is placed from the record alone.
+- **From the place, leaving after today counts as leaving at 24:00.** Every question to the result asks for the earliest arrival when leaving at some moment of today or later. All ways of leaving the place after today's last second answer the same questions, so a station keeps only the one of them that arrives first. This nearly halves the pairs of a "from" calculation. There is no mirror image for "to the place": there the results go by the time of leaving the far end, and tomorrow's departures at every station are needed as the continuation of trips that started today.
+- **Hourly values per station** are worked out when `hourly` is first called. The website reads tiles and never calls it.
+
+Tried and taken out again, because the gain was small or the results changed (all in the history of the branch `engine-speed`): placing a pair between the newest and the second from the record alone (about 4% of the search); fewer sampling moments in the tile step; no changes by footpath late on the next day (7 to 15% of the search "to the place", and journeys of many hours lose their connection).
 
 ## 4. Data
 

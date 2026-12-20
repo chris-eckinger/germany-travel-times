@@ -57,6 +57,24 @@ function plainAnswer(plainTable, stations, direction, placeAccess, tileAccess, d
   return Math.min(arrival, directWalkSeconds === NEVER ? NEVER : moment + directWalkSeconds);
 }
 const capped = (arrival, moment) => Math.min(arrival - moment, DAY_SECONDS);
+// The earliest arrival by public transport alone, without the limit of 24 hours: it never gets earlier when one leaves later,
+// which is what the recount of the hourly mean below relies on.
+function plainArrivalUnlimited(plainTable, stations, direction, placeAccess, tileAccess, moment) {
+  const tileSide = [...withFootpathNeighbours(stations, tileAccess)], placeSide = [...placeAccess];
+  const starts = (direction === TO_PLACE ? tileSide : placeSide).map(([station, seconds]) => [station, moment + seconds]);
+  return plainEarliestArrival(plainTable, starts, new Map(direction === TO_PLACE ? placeSide : tileSide), 5 * DAY_SECONDS);
+}
+// The sum of the travel seconds over the starting seconds first..last, each limited by the direct walk and by 24 hours.
+// Where the arrival is the same at both ends it is the same in between, so those seconds need no search of their own.
+function sumOfTravelSeconds(arrivalAt, directWalkSeconds, first, last, arrivalFirst, arrivalLast) {
+  if (arrivalFirst === arrivalLast || last === first + 1) {
+    let sum = 0;
+    for (let second = first; second <= last; second++) sum += Math.min((second === last ? arrivalLast : arrivalFirst) - second, directWalkSeconds, DAY_SECONDS);
+    return sum;
+  }
+  const middle = (first + last) >> 1, arrivalMiddle = arrivalAt(middle), arrivalNext = arrivalAt(middle + 1);
+  return sumOfTravelSeconds(arrivalAt, directWalkSeconds, first, middle, arrivalFirst, arrivalMiddle) + sumOfTravelSeconds(arrivalAt, directWalkSeconds, middle + 1, last, arrivalNext, arrivalLast);
+}
 
 let comparisons = 0, reachable = 0, problems = 0;
 const report = (text) => { if (problems++ < 20) console.log("  " + text); };
@@ -85,9 +103,10 @@ for (let round = 0; round < rounds; round++) {
     const exact = host.evaluateTiles(tiles, 0);
     tiles.forEach((tile, tileIndex) => {
       for (let hour = 0; hour < 24; hour++) {
-        let sum = 0;
-        for (let sample = 0; sample < 12; sample++) { const moment = hour * 3600 + sample * 300; sum += capped(plainAnswer(plainTable, stations, direction, placeAccess, tile.access, tile.directWalkSeconds, moment), moment); }
-        const minutes = Math.floor((Math.floor(sum / 12) + 30) / 60);
+        // the mean over all 3,600 starting seconds of the hour, as the engine's tile step forms it
+        const arrivalAt = (moment) => plainArrivalUnlimited(plainTable, stations, direction, placeAccess, tile.access, moment), first = hour * 3600, last = first + 3599;
+        const sum = sumOfTravelSeconds(arrivalAt, tile.directWalkSeconds, first, last, arrivalAt(first), arrivalAt(last));
+        const minutes = Math.floor((Math.floor(sum / 3600) + 30) / 60);
         comparisons++; if (minutes < 1440) reachable++;
         if (exact[tileIndex * 24 + hour] !== minutes) report(`round ${round}, direction ${direction}, tile ${tileIndex}, hour ${hour}: engine ${exact[tileIndex * 24 + hour]} min, plain search ${minutes} min`);
       }
