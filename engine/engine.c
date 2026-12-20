@@ -760,6 +760,11 @@ EXPORT(evaluate_tiles) void evaluate_tiles(int32_t tile_count, const int32_t *ac
             const int32_t first = access_offsets[tile], count = access_offsets[tile + 1] - first;
             if (scan_direction == DIRECTION_TO_PLACE) every_second_means_to_place(count, access_stations + first, access_seconds + first, direct, minutes);
             else every_second_means_from_place(count, access_stations + first, access_seconds + first, direct, minutes);
+        } else if (method == 0 && sample_stride == 1) {           // the usual case, written out so that the compiler builds it with fixed numbers
+            for (int32_t sample = 0; sample < SAMPLES_PER_DAY; sample++) travel_seconds[sample] = direct;
+            for (int32_t index = access_offsets[tile]; index < access_offsets[tile + 1]; index++)
+                sample_through_station_with(1, 0, access_stations[index], access_seconds[index], travel_seconds);
+            hourly_means_with(1, travel_seconds, minutes);
         } else if (method == 0) {
             fill_samples(travel_seconds, direct);
             for (int32_t index = access_offsets[tile]; index < access_offsets[tile + 1]; index++)
