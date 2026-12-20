@@ -32,8 +32,9 @@ export const settings = {
   noConnectionColour: "#a3a29c",
   // The traced border of a place's tile: the line is at most this wide, and thinner when zoomed out, so that at every
   // zoom at least this share of the tile's area stays free of it.
-  markerOutlineVisibleShare: 0.8,
+  markerOutlineVisibleShare: 0.6,
   markerOutlineLargestPixels: 3,
+  markerColours: { dark: "#0b0b0b", bright: "#ff00c8" },
   tileInnerRadiusMetres: 400,                        // centre to the middle of an edge, resolution 8 (edge about 461 m)
   notCalculatedYetColour: "#d3d2cc",                 // the tiles while the first result is still being calculated
   largestCanvasSide: 2048,                           // pixels of the picture the hexagons are painted on
@@ -66,12 +67,14 @@ export const KINDS_OF_DAY = [
   { key: "saturday", label: "Saturday" }, { key: "sunday", label: "Sunday" },
 ];
 // "deutschlandticket": only trips the Deutschlandticket covers (the marker of prep/ticket_coverage.py) may be used.
-// Trial: how a place is marked on the map. "disc": a filled disc on the spot (as before); "pin": a small badge on a stem
-// with an open ring on the spot; "ring": the open ring alone. Remove the switch and the losers once the owner has chosen.
-export const MARKER_TRIALS = [{ key: "disc", label: "Markers: disc" }, { key: "pin", label: "pin" }, { key: "ring", label: "ring" }];
-// Trial: how heavy the open ring of the "pin" and "ring" markers is.
-// "outline": no ring; the border of the place's tile is traced instead (see markerOutlineVisibleShare).
-export const RING_TRIALS = [{ key: "thick", label: "Ring: thick" }, { key: "thin", label: "thin" }, { key: "outline", label: "tile outline" }];
+// Trials on how a place is marked on the map; remove the switches and the losers once the owner has chosen.
+// "pin": a small badge on a stem above the spot; "ring": no badge.
+export const MARKER_TRIALS = [{ key: "pin", label: "Markers: pin" }, { key: "ring", label: "no badge" }];
+// What marks the spot itself: a thin open ring, or the traced border of the place's tile (see markerOutlineVisibleShare).
+export const RING_TRIALS = [{ key: "thin", label: "Spot: ring" }, { key: "outline", label: "tile outline" }];
+// The colour of ring, outline and badge: the dark ink, or a colour that none of the travel-time ranges uses.
+export const MARKER_COLOUR_TRIALS = [{ key: "dark", label: "Marker colour: dark" }, { key: "bright", label: "bright" }];
 export const TICKET_MODES = [{ key: "all", label: "All connections" }, { key: "deutschlandticket", label: "D-Ticket only" }];
-export const DIRECTIONS = [{ key: "to", label: "→ to the places" }, { key: "from", label: "← from the places" }];
+// "from" comes first and is where the page starts: people looking for a place to meet travel from their places.
+export const DIRECTIONS = [{ key: "from", label: "← from the places" }, { key: "to", label: "→ to the places" }];
 

@@ -1,19 +1,19 @@
 // The page: places, switches, dayparts, search, and the wiring between the map, the calculations and the colours.
-import { settings, KINDS_OF_DAY, DIRECTIONS, TICKET_MODES, MARKER_TRIALS, RING_TRIALS } from "./settings.js?v=bd45b43a04";
-import { loadManifest, removeOutdatedDataFiles } from "./data.js?v=bd45b43a04";
-import { loadTiles, tileAt, hexagonAt, outlineOf, cornersOf, tilesInBox, tileHeights, tileIdentifierText, tileOfIdentifierText } from "./tiles.js?v=bd45b43a04";
-import { hourShares, minutesOfTile, createAccumulator, colourOf, colourNumbersOf, COLOUR_LIST as ALL_COLOURS, COLOUR_RANGES, minutesText, NO_CONNECTION_COLOUR } from "./combine.js?v=bd45b43a04";
-import { createCalculations } from "./calculations.js?v=bd45b43a04";
-import { openResultStore, dataVersionOf, shortHash } from "./storage.js?v=bd45b43a04";
-import { createMapView, CREDITS } from "./mapview.js?v=bd45b43a04";
-import { search, loadStations } from "./search.js?v=bd45b43a04";
+import { settings, KINDS_OF_DAY, DIRECTIONS, TICKET_MODES, MARKER_TRIALS, RING_TRIALS, MARKER_COLOUR_TRIALS } from "./settings.js?v=a4216cea35";
+import { loadManifest, removeOutdatedDataFiles } from "./data.js?v=a4216cea35";
+import { loadTiles, tileAt, hexagonAt, outlineOf, cornersOf, tilesInBox, tileHeights, tileIdentifierText, tileOfIdentifierText } from "./tiles.js?v=a4216cea35";
+import { hourShares, minutesOfTile, createAccumulator, colourOf, colourNumbersOf, COLOUR_LIST as ALL_COLOURS, COLOUR_RANGES, minutesText, NO_CONNECTION_COLOUR } from "./combine.js?v=a4216cea35";
+import { createCalculations } from "./calculations.js?v=a4216cea35";
+import { openResultStore, dataVersionOf, shortHash } from "./storage.js?v=a4216cea35";
+import { createMapView, CREDITS } from "./mapview.js?v=a4216cea35";
+import { search, loadStations } from "./search.js?v=a4216cea35";
 
 const element = (identifier) => document.getElementById(identifier);
 const DEFAULT_DAYPARTS = [
   { name: "Morning", hours: [6, 7, 8, 9], weight: 2 }, { name: "Day", hours: [10, 11, 12, 13, 14, 15], weight: 1 },
   { name: "Evening", hours: [16, 17, 18, 19], weight: 2 }, { name: "Night", hours: [20, 21, 22, 23, 0, 1, 2, 3, 4, 5], weight: 1 },
 ];
-const state = { places: [], direction: "to", kindOfDay: "weekday", ticketMode: "all", markerStyle: "pin", ringStyle: "thin", dayparts: structuredClone(DEFAULT_DAYPARTS), activeDaypart: -1, selection: null, ownLists: [] };
+const state = { places: [], direction: "from", kindOfDay: "weekday", ticketMode: "all", markerStyle: "pin", ringStyle: "thin", markerColour: "dark", dayparts: structuredClone(DEFAULT_DAYPARTS), activeDaypart: -1, selection: null, ownLists: [] };
 let manifest = null, tiles = null, stations = null, calculations = null, mapView = null;
 let tileValues = null, tilesWithoutConnection = 0, colouredTiles = null, countedJobs = [], shares = null, drawn = null;
 let loadingText = "Loading…", backgroundAvailable = true, finderNoteTimer = null;
@@ -27,7 +27,7 @@ const LONG_RUN_MARK = settings.storageKey + "-long-run";
 function persist() {
   try {
     localStorage.setItem(settings.storageKey, JSON.stringify({ places: state.places.map(({ identifierText, name, weight }) => ({ identifierText, name, weight })),
-      direction: state.direction, kindOfDay: state.kindOfDay, ticketMode: state.ticketMode, markerStyle: state.markerStyle, ringStyle: state.ringStyle, dayparts: state.dayparts, activeDaypart: state.activeDaypart, lists: state.ownLists }));
+      direction: state.direction, kindOfDay: state.kindOfDay, ticketMode: state.ticketMode, markerStyle: state.markerStyle, ringStyle: state.ringStyle, markerColour: state.markerColour, dayparts: state.dayparts, activeDaypart: state.activeDaypart, lists: state.ownLists }));
   } catch (error) { /* storage is switched off: the page works, it only forgets */ }
 }
 function restore() {
@@ -48,6 +48,7 @@ function restore() {
   if (TICKET_MODES.some((mode) => mode.key === kept.ticketMode)) state.ticketMode = kept.ticketMode;
   if (MARKER_TRIALS.some((trial) => trial.key === kept.markerStyle)) state.markerStyle = kept.markerStyle;
   if (RING_TRIALS.some((trial) => trial.key === kept.ringStyle)) state.ringStyle = kept.ringStyle;
+  if (MARKER_COLOUR_TRIALS.some((trial) => trial.key === kept.markerColour)) state.markerColour = kept.markerColour;
   if (Array.isArray(kept.dayparts) && kept.dayparts.length) {
     const dayparts = kept.dayparts.map((daypart) => ({ name: String(daypart.name || "?").slice(0, 40), weight: Number(daypart.weight) >= 0 ? Number(daypart.weight) : 0,
       hours: [...new Set((Array.isArray(daypart.hours) ? daypart.hours : []).filter((hour) => Number.isInteger(hour) && hour >= 0 && hour < 24))] }));
@@ -309,7 +310,7 @@ function renderLists() {
     select.append(group);
   }
   select.value = current ? (current.own ? "own-" : "prestored-") + current.index : "";
-  element("listSave").disabled = !state.places.length;
+  element("listSave").disabled = element("placesClear").disabled = !state.places.length;
   element("listRename").hidden = element("listDelete").hidden = !(current && current.own);
   // A loaded list is most often a group of people looking for a place to meet: they travel from their places to the tile.
   element("meetingHint").hidden = !(current && state.places.length > 1 && state.direction === "to");
@@ -335,6 +336,12 @@ function setUpLists() {
     loadList(list);
   };
   const askName = (question, suggestion) => { const name = (prompt(question, suggestion) || "").trim().slice(0, 60); return name; };
+  // Clearing asks first only when the places would be lost: several of them that are in no list.
+  element("placesClear").onclick = () => {
+    if (state.places.length > 1 && !currentList() && !confirm("Remove all " + state.places.length + " places?")) return;
+    state.places = [];
+    placesChanged();
+  };
   element("listSave").onclick = () => {
     const current = currentList(), name = askName("Save the current " + state.places.length + " places as a list. It is kept in this browser only.\nName of the list:", current && current.own ? state.ownLists[current.index].name : "");
     if (!name) return;
@@ -371,7 +378,8 @@ async function loadPrestoredLists() {
 }
 function renderMarkers() {
   mapView.setPlaceMarkers(state.places.map((place, index) => ({ latitude: tiles.latitudeE7[place.tile] / 1e7, longitude: tiles.longitudeE7[place.tile] / 1e7, label: String(index + 1), title: place.name })), state.markerStyle, state.ringStyle);
-  mapView.setPlaceOutlines(state.markerStyle !== "disc" && state.ringStyle === "outline" ? state.places.map((place) => outlineOf(tiles.levels[0], place.tile)) : []);
+  mapView.setMarkerColour(settings.markerColours[state.markerColour]);
+  mapView.setPlaceOutlines(state.ringStyle === "outline" ? state.places.map((place) => outlineOf(tiles.levels[0], place.tile)) : []);
 }
 function placesChanged() { heldBack = false; persist(); renderPlaces(); renderLists(); renderMarkers(); refreshValues(); }
 
@@ -505,6 +513,7 @@ function renderSwitches() {
   renderSwitch(element("kindOfDaySwitch"), KINDS_OF_DAY, state.kindOfDay, (key) => { state.kindOfDay = key; switchesChanged(); });
   renderSwitch(element("ticketSwitch"), TICKET_MODES, state.ticketMode, (key) => { state.ticketMode = key; switchesChanged(); });
   renderSwitch(element("markerSwitch"), MARKER_TRIALS, state.markerStyle, (key) => { state.markerStyle = key; persist(); renderSwitches(); renderMarkers(); });
+  renderSwitch(element("markerColourSwitch"), MARKER_COLOUR_TRIALS, state.markerColour, (key) => { state.markerColour = key; persist(); renderSwitches(); renderMarkers(); });
   renderSwitch(element("ringSwitch"), RING_TRIALS, state.ringStyle, (key) => { state.ringStyle = key; persist(); renderSwitches(); renderMarkers(); });
 }
 function switchesChanged() { persist(); renderSwitches(); renderLists(); refreshValues(); }

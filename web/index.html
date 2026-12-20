@@ -38,6 +38,7 @@
         <h2>Places</h2>
         <div id="listsRow">
           <select id="listSelect" title="Lists of places" aria-label="Load a list of places"><option value="">Load a list…</option></select>
+          <button id="placesClear" type="button" class="quiet" title="Remove all places">Clear</button>
           <button id="listSave" type="button" class="quiet" title="Save the current places as a list in this browser">Save as…</button>
           <button id="listRename" type="button" class="quiet" hidden>Rename</button>
           <button id="listDelete" type="button" class="quiet" hidden>Delete</button>
@@ -53,7 +54,8 @@
         <div class="segments" id="kindOfDaySwitch"></div>
         <div class="segments" id="ticketSwitch"></div>
         <div class="segments" id="markerSwitch" title="Trial: how places are marked on the map"></div>
-        <div class="segments" id="ringSwitch" title="Trial: how heavy the ring of a marker is"></div>
+        <div class="segments" id="ringSwitch" title="Trial: what marks the spot of a place"></div>
+        <div class="segments" id="markerColourSwitch" title="Trial: the colour of the markers"></div>
       </section>
       <section>
         <h2>Hours that count</h2>
