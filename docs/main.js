@@ -1,19 +1,19 @@
 // The page: places, switches, dayparts, search, and the wiring between the map, the calculations and the colours.
-import { settings, KINDS_OF_DAY, DIRECTIONS, TICKET_MODES, POINTING_TRIALS } from "./settings.js?v=2332033690";
-import { loadManifest, removeOutdatedDataFiles } from "./data.js?v=2332033690";
-import { loadTiles, tileAt, hexagonAt, outlineOf, cornersOf, tilesInBox, tileHeights, tileIdentifierText, tileOfIdentifierText } from "./tiles.js?v=2332033690";
-import { hourShares, minutesOfTile, createAccumulator, colourOf, colourNumbersOf, COLOUR_LIST as ALL_COLOURS, FIELD_ENDS, COLOUR_RANGES, minutesText, NO_CONNECTION_COLOUR } from "./combine.js?v=2332033690";
-import { createCalculations } from "./calculations.js?v=2332033690";
-import { openResultStore, dataVersionOf, shortHash } from "./storage.js?v=2332033690";
-import { createMapView, CREDITS } from "./mapview.js?v=2332033690";
-import { search, loadStations } from "./search.js?v=2332033690";
+import { settings, KINDS_OF_DAY, DIRECTIONS, TICKET_MODES, POINTING_TRIALS, FILTER_STEP_TRIALS } from "./settings.js?v=39e0a1e206";
+import { loadManifest, removeOutdatedDataFiles } from "./data.js?v=39e0a1e206";
+import { loadTiles, tileAt, hexagonAt, outlineOf, cornersOf, tilesInBox, tileHeights, tileIdentifierText, tileOfIdentifierText } from "./tiles.js?v=39e0a1e206";
+import { hourShares, minutesOfTile, createAccumulator, colourOf, colourNumbersOf, COLOUR_LIST as ALL_COLOURS, FIELD_ENDS, COLOUR_RANGES, minutesText, NO_CONNECTION_COLOUR } from "./combine.js?v=39e0a1e206";
+import { createCalculations } from "./calculations.js?v=39e0a1e206";
+import { openResultStore, dataVersionOf, shortHash } from "./storage.js?v=39e0a1e206";
+import { createMapView, CREDITS } from "./mapview.js?v=39e0a1e206";
+import { search, loadStations } from "./search.js?v=39e0a1e206";
 
 const element = (identifier) => document.getElementById(identifier);
 const DEFAULT_DAYPARTS = [
   { name: "Morning", hours: [6, 7, 8, 9], weight: 2 }, { name: "Day", hours: [10, 11, 12, 13, 14, 15], weight: 1 },
   { name: "Evening", hours: [16, 17, 18, 19], weight: 2 }, { name: "Night", hours: [20, 21, 22, 23, 0, 1, 2, 3, 4, 5], weight: 1 },
 ];
-const state = { places: [], direction: "from", kindOfDay: "weekday", ticketMode: "all", pointing: "medium", filterMinutes: 0, dayparts: structuredClone(DEFAULT_DAYPARTS), activeDaypart: -1, selection: null, ownLists: [] };
+const state = { places: [], direction: "from", kindOfDay: "weekday", ticketMode: "all", pointing: "medium", filterMinutes: 0, filterSteps: "borders", dayparts: structuredClone(DEFAULT_DAYPARTS), activeDaypart: -1, selection: null, ownLists: [] };
 let manifest = null, tiles = null, stations = null, calculations = null, mapView = null;
 let tileValues = null, tilesWithoutConnection = 0, smallestValue = Infinity, largestValue = -Infinity, colouredTiles = null, countedJobs = [], shares = null, drawn = null;
 let loadingText = "Loading…", backgroundAvailable = true, finderNoteTimer = null;
@@ -27,7 +27,7 @@ const LONG_RUN_MARK = settings.storageKey + "-long-run";
 function persist() {
   try {
     localStorage.setItem(settings.storageKey, JSON.stringify({ places: state.places.map(({ identifierText, name, weight }) => ({ identifierText, name, weight })),
-      direction: state.direction, kindOfDay: state.kindOfDay, ticketMode: state.ticketMode, pointing: state.pointing, filterMinutes: state.filterMinutes, dayparts: state.dayparts, activeDaypart: state.activeDaypart, lists: state.ownLists }));
+      direction: state.direction, kindOfDay: state.kindOfDay, ticketMode: state.ticketMode, pointing: state.pointing, filterMinutes: state.filterMinutes, filterSteps: state.filterSteps, dayparts: state.dayparts, activeDaypart: state.activeDaypart, lists: state.ownLists }));
   } catch (error) { /* storage is switched off: the page works, it only forgets */ }
 }
 function restore() {
@@ -47,7 +47,8 @@ function restore() {
   if (KINDS_OF_DAY.some((kind) => kind.key === kept.kindOfDay)) state.kindOfDay = kept.kindOfDay;
   if (TICKET_MODES.some((mode) => mode.key === kept.ticketMode)) state.ticketMode = kept.ticketMode;
   if (POINTING_TRIALS.some((trial) => trial.key === kept.pointing)) state.pointing = kept.pointing;
-  if (FIELD_ENDS.includes(kept.filterMinutes)) state.filterMinutes = kept.filterMinutes;
+  if (kept.filterMinutes > 0 && kept.filterMinutes <= 1440) state.filterMinutes = Math.round(kept.filterMinutes);
+  if (FILTER_STEP_TRIALS.some((trial) => trial.key === kept.filterSteps)) state.filterSteps = kept.filterSteps;
   if (Array.isArray(kept.dayparts) && kept.dayparts.length) {
     const dayparts = kept.dayparts.map((daypart) => ({ name: String(daypart.name || "?").slice(0, 40), weight: Number(daypart.weight) >= 0 ? Number(daypart.weight) : 0,
       hours: [...new Set((Array.isArray(daypart.hours) ? daypart.hours : []).filter((hour) => Number.isInteger(hour) && hour >= 0 && hour < 24))] }));
@@ -156,7 +157,7 @@ function drawHexagons(evenIfUnmoved, whileMoving) {
   // Without values (no place chosen yet, or the first result still being calculated): every tile in a pale grey.
   const waiting = !tileValues;
   if (waiting && !waitingColours) waitingColours = new Uint8Array(tiles.count);
-  const tileColours = waiting ? waitingColours : colouredTiles, COLOUR_LIST = waiting ? [settings.notCalculatedYetColour] : shownColours();
+  const tileColours = waiting ? waitingColours : filteredTiles(), COLOUR_LIST = waiting ? [settings.notCalculatedYetColour] : shownColours();
   let count;
   // Small tiles are stamped into the picture; larger ones are drawn as hexagons, with outlines when zoomed in far.
   if (mapView.hexagonPixels(box, tiles.resolution) < settings.narrowestHexagonPixels) count = mapView.paintStamps(box, tiles.longitudeE7, tileHeights(tiles), tileColours, COLOUR_LIST, (tile) => cornersOf(tiles.levels[0], tile));
@@ -172,26 +173,40 @@ function drawHexagons(evenIfUnmoved, whileMoving) {
   lastPaintEnd = performance.now(); lastPaintMilliseconds = lastPaintEnd - start;
   renderLegend();
 }
-// The filter can only be set to times that change something: from the end of the step that holds the shortest value
-// shown (so that at least those tiles pass) to the end of the step that holds the longest (everything passes: no filter).
+// All times the filter slider could stop at: the borders of the colour steps, or the finer times of the trial.
+function filterStops() {
+  if (state.filterSteps !== "fine") return [...FIELD_ENDS, 1440];
+  const stops = []; let minutes = 0;
+  for (const part of settings.filterFineSteps) while (minutes < part.upTo) { minutes += part.every; stops.push(minutes); }
+  return stops;
+}
+// The filter can only be set to times that change something: from the first stop above the shortest value shown (so
+// that at least those tiles pass) to the first stop above the longest (everything passes: no filter).
 function filterChoices() {
   if (!tileValues || smallestValue > largestValue) return [];
-  const stepOf = (value) => { const step = FIELD_ENDS.findIndex((end) => end > value); return step < 0 ? FIELD_ENDS.length - 1 : step; };
-  return FIELD_ENDS.slice(stepOf(smallestValue), stepOf(largestValue) + 1);
+  const stops = filterStops(), stopAbove = (value) => { const number = stops.findIndex((stop) => stop > value); return number < 0 ? stops.length - 1 : number; };
+  return stops.slice(stopAbove(smallestValue), stopAbove(largestValue) + 1);
 }
-// The filter time that applies now: the chosen one brought into the range of the choices; 0 when everything passes.
+// The filter time that applies now: the chosen one brought onto one of the choices; 0 when everything passes.
 function filterInForce() {
   const choices = filterChoices();
   if (!state.filterMinutes || choices.length < 2 || state.filterMinutes >= choices[choices.length - 1]) return 0;
-  return Math.max(state.filterMinutes, choices[0]);
+  return choices.find((choice) => choice >= state.filterMinutes);
 }
-// The colour of every field of the scale as it is shown now. With the filter on, the fields beyond the chosen time are grey.
-function shownColours() {
+// The colour number of every tile as it is shown now. With the filter on, the tiles whose value is not below the chosen
+// time (and those without a connection) get one more number, the grey at the end of shownColours.
+let filteredFor = null;
+function filteredTiles() {
   const within = filterInForce();
-  if (!within) return ALL_COLOURS;
-  return ALL_COLOURS.map((colour, number) => (number < FIELD_ENDS.length && FIELD_ENDS[number] <= within ? colour : settings.filterRestColour));
+  if (!within) return colouredTiles;
+  if (filteredFor && filteredFor.values === tileValues && filteredFor.within === within) return filteredFor.numbers;
+  const numbers = new Uint8Array(colouredTiles.length), beyond = ALL_COLOURS.length;
+  for (let tile = 0; tile < numbers.length; tile++) numbers[tile] = tileValues[tile] < within ? colouredTiles[tile] : beyond;
+  filteredFor = { values: tileValues, within, numbers };
+  return numbers;
 }
-const timeText = (minutes) => (minutes < 60 ? minutes + " min" : minutes / 60 + " h");
+function shownColours() { return filterInForce() ? [...ALL_COLOURS, settings.filterRestColour] : ALL_COLOURS; }
+const timeText = (minutes) => (minutes < 60 ? minutes + " min" : minutes % 60 ? Math.floor(minutes / 60) + " h " + (minutes % 60) + " min" : minutes / 60 + " h");
 // While the map moves: at most once per frame, and with a pause twice as long as the last painting took.
 let movingPaintScheduled = false;
 function drawWhileMoving() {
@@ -538,6 +553,7 @@ function renderSwitches() {
   renderSwitch(element("kindOfDaySwitch"), KINDS_OF_DAY, state.kindOfDay, (key) => { state.kindOfDay = key; switchesChanged(); });
   renderSwitch(element("ticketSwitch"), TICKET_MODES, state.ticketMode, (key) => { state.ticketMode = key; switchesChanged(); });
   renderFilter();
+  renderSwitch(element("filterStepsSwitch"), FILTER_STEP_TRIALS, state.filterSteps, (key) => { state.filterSteps = key; persist(); renderSwitches(); drawHexagons(true); });
   renderSwitch(element("pointingSwitch"), POINTING_TRIALS, state.pointing, (key) => { state.pointing = key; persist(); renderSwitches(); });
 }
 // The filter slider: one position per time that changes something, the last one lets everything pass. Its track shows
@@ -547,8 +563,10 @@ function renderFilter() {
   slider.disabled = choices.length < 2;
   slider.min = "0"; slider.max = String(Math.max(1, choices.length - 1)); slider.step = "1";
   slider.value = String(choices.length < 2 || !within ? slider.max : choices.indexOf(within));
-  const colourOfEnd = (end) => ALL_COLOURS[FIELD_ENDS.indexOf(end)];
-  slider.style.setProperty("--track", choices.length < 2 ? settings.notCalculatedYetColour : "linear-gradient(to right, " + choices.map((end, number) => colourOfEnd(end) + " " + (100 * number / choices.length) + "% " + (100 * (number + 1) / choices.length) + "%").join(", ") + ")");
+  const colourOfEnd = (end) => { const step = FIELD_ENDS.findIndex((fieldEnd) => fieldEnd >= end); return ALL_COLOURS[step < 0 ? FIELD_ENDS.length : step]; };   // beyond the last border: the last step
+  const runs = [];                                                                   // neighbouring stops of one colour form one stretch of the track
+  choices.forEach((end, number) => { const colour = colourOfEnd(end), last = runs[runs.length - 1]; if (last && last.colour === colour) last.to = number + 1; else runs.push({ colour, from: number, to: number + 1 }); });
+  slider.style.setProperty("--track", choices.length < 2 ? settings.notCalculatedYetColour : "linear-gradient(to right, " + runs.map((run) => run.colour + " " + (100 * run.from / choices.length).toFixed(2) + "% " + (100 * run.to / choices.length).toFixed(2) + "%").join(", ") + ")");
   element("filterValue").textContent = choices.length < 2 ? "" : within ? "within " + timeText(within) : "all (up to " + timeText(choices[choices.length - 1]) + ")";
   slider.oninput = () => { const chosen = filterChoices()[Number(slider.value)]; state.filterMinutes = Number(slider.value) >= Number(slider.max) ? 0 : chosen; persist(); renderFilter(); drawHexagons(true); };
 }

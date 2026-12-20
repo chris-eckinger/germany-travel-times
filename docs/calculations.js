@@ -2,7 +2,7 @@
 // A result is 24 hourly minutes for every tile (26 MB). The most recently used ones stay in memory. While the page works
 // with few places, each result is also kept, compressed, in the browser's storage (storage.js) and read back from there on
 // a later visit. With many places the single results are not kept; the page keeps their sum instead (combine.js).
-import { settings } from "./settings.js?v=2332033690";
+import { settings } from "./settings.js?v=39e0a1e206";
 
 const megabytes = (bytes) => Math.round(bytes / 1048576);
 
@@ -39,7 +39,7 @@ export function createCalculations(manifest, tiles, store, onChange) {
   function startWorker(kindOfDay, ticketMode) {
     releaseEngine();
     workerKind = kindOfDay; workerTicketMode = ticketMode; state.loadingText = "Starting"; state.failure = "";
-    worker = new Worker(new URL("worker.js?v=2332033690", import.meta.url), { type: "module" });
+    worker = new Worker(new URL("worker.js?v=39e0a1e206", import.meta.url), { type: "module" });
     worker.onmessage = (event) => receive(event.data);
     worker.onerror = (event) => fail("The calculation stopped: " + (event.message || "the background worker could not run") + ". The device may have too little free memory.");
     const day = manifest.days[kindOfDay];
