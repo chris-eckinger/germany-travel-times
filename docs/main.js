@@ -1,13 +1,13 @@
 // The page: places, switches, dayparts, search, and the wiring between the map, the calculations and the colours.
-import { settings, KINDS_OF_DAY, DIRECTIONS, TICKET_MODES } from "./settings.js?v=751fd40e4c";
-import { loadManifest, removeOutdatedDataFiles } from "./data.js?v=751fd40e4c";
-import { loadTiles, parentIdentifier, tileAt, hexagonAt, outlineOf, cornersOf, tilesInBox, tileHeights, tileIdentifierText, tileOfIdentifierText } from "./tiles.js?v=751fd40e4c";
-import { hourShares, minutesOfTile, createAccumulator, colourOf, colourNumbersOf, COLOUR_LIST as ALL_COLOURS, FIELD_ENDS, COLOUR_RANGES, minutesText, NO_CONNECTION_COLOUR } from "./combine.js?v=751fd40e4c";
-import { createCalculations } from "./calculations.js?v=751fd40e4c";
-import { openResultStore, dataVersionOf, shortHash, listKeyOf } from "./storage.js?v=751fd40e4c";
-import { decodeSums } from "./compact.js?v=751fd40e4c";
-import { createMapView, CREDITS } from "./mapview.js?v=751fd40e4c";
-import { search, loadStations } from "./search.js?v=751fd40e4c";
+import { settings, KINDS_OF_DAY, DIRECTIONS, TICKET_MODES } from "./settings.js?v=ba98ff74c3";
+import { loadManifest, removeOutdatedDataFiles } from "./data.js?v=ba98ff74c3";
+import { loadTiles, parentIdentifier, tileAt, hexagonAt, outlineOf, cornersOf, tilesInBox, tileHeights, tileIdentifierText, tileOfIdentifierText } from "./tiles.js?v=ba98ff74c3";
+import { hourShares, minutesOfTile, createAccumulator, colourOf, colourNumbersOf, COLOUR_LIST as ALL_COLOURS, FIELD_ENDS, COLOUR_RANGES, minutesText, NO_CONNECTION_COLOUR } from "./combine.js?v=ba98ff74c3";
+import { createCalculations } from "./calculations.js?v=ba98ff74c3";
+import { openResultStore, dataVersionOf, shortHash, listKeyOf } from "./storage.js?v=ba98ff74c3";
+import { decodeSums } from "./compact.js?v=ba98ff74c3";
+import { createMapView, CREDITS } from "./mapview.js?v=ba98ff74c3";
+import { search, loadStations } from "./search.js?v=ba98ff74c3";
 
 const element = (identifier) => document.getElementById(identifier);
 const DEFAULT_DAYPARTS = [
@@ -313,7 +313,6 @@ function refreshValuesSoon() { if (!refreshScheduled) { refreshScheduled = true;
 let waitingColours = null, lastPaintEnd = 0, lastPaintMilliseconds = 0;
 function drawHexagons(evenIfUnmoved, whileMoving) {
   if (!mapView || !tiles) return;
-  mapView.setPictureOpacity(filterInForce() ? settings.filterOpacity : settings.hexagonOpacity);
   const visible = mapView.box(0), zoom = mapView.map.getZoom();
   const zoomFits = drawn && (whileMoving ? Math.abs(drawn.zoom - zoom) < settings.zoomChangeThatRepaintsWhileMoving : drawn.zoom === zoom);
   if (!evenIfUnmoved && zoomFits && visible.west >= drawn.box.west && visible.east <= drawn.box.east && visible.south >= drawn.box.south && visible.north <= drawn.box.north) return;
@@ -560,9 +559,11 @@ function linkFragment() {
 const linkToShownList = () => location.origin + location.pathname + linkFragment();
 // The address bar shows the link while a ready-made list is loaded unchanged, and loses it with the first edit.
 let addressFollows = false;
+const PAGE_TITLE = document.title;
 function followAddress() {
   if (!addressFollows) return;
-  const fragment = linkFragment();
+  const fragment = linkFragment(), current = fragment ? currentList() : null;
+  document.title = (current ? prestoredLists[current.index].name + " \u00b7 " : "") + PAGE_TITLE;      // the tab names the ready-made list that is shown
   try { if (location.hash !== fragment) history.replaceState(null, "", location.pathname + location.search + fragment); } catch (error) { /* the address stays as it is */ }
 }
 const linkInAddress = () => { const linked = new URLSearchParams(location.hash.slice(1)); return linked.get("list") === null ? null : linked; };

@@ -313,7 +313,6 @@ function refreshValuesSoon() { if (!refreshScheduled) { refreshScheduled = true;
 let waitingColours = null, lastPaintEnd = 0, lastPaintMilliseconds = 0;
 function drawHexagons(evenIfUnmoved, whileMoving) {
   if (!mapView || !tiles) return;
-  mapView.setPictureOpacity(filterInForce() ? settings.filterOpacity : settings.hexagonOpacity);
   const visible = mapView.box(0), zoom = mapView.map.getZoom();
   const zoomFits = drawn && (whileMoving ? Math.abs(drawn.zoom - zoom) < settings.zoomChangeThatRepaintsWhileMoving : drawn.zoom === zoom);
   if (!evenIfUnmoved && zoomFits && visible.west >= drawn.box.west && visible.east <= drawn.box.east && visible.south >= drawn.box.south && visible.north <= drawn.box.north) return;
@@ -560,9 +559,11 @@ function linkFragment() {
 const linkToShownList = () => location.origin + location.pathname + linkFragment();
 // The address bar shows the link while a ready-made list is loaded unchanged, and loses it with the first edit.
 let addressFollows = false;
+const PAGE_TITLE = document.title;
 function followAddress() {
   if (!addressFollows) return;
-  const fragment = linkFragment();
+  const fragment = linkFragment(), current = fragment ? currentList() : null;
+  document.title = (current ? prestoredLists[current.index].name + " \u00b7 " : "") + PAGE_TITLE;      // the tab names the ready-made list that is shown
   try { if (location.hash !== fragment) history.replaceState(null, "", location.pathname + location.search + fragment); } catch (error) { /* the address stays as it is */ }
 }
 const linkInAddress = () => { const linked = new URLSearchParams(location.hash.slice(1)); return linked.get("list") === null ? null : linked; };

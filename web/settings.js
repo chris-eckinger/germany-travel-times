@@ -18,7 +18,8 @@ export const settings = {
   // While the map is being moved it is repainted when the view leaves the painted part, or the zoom has changed by this much.
   zoomChangeThatRepaintsWhileMoving: 0.4,
   paintedMarginShare: 0.2,
-  hexagonOpacity: 0.68,
+  // How solid the tiles are over the background map: one strength for every picture, filtered or not, and for the grey start.
+  hexagonOpacity: 0.8,
   // Colours: five ranges of travel minutes, the same everywhere and at every zoom. Each range has one hue and is cut at
   // its borders into fields of one colour each, from pale (the shortest times of the range) to strong (the longest).
   // There is no blending, neither inside a range nor across a border. The last range ends at the cap of 24 hours.
@@ -40,10 +41,8 @@ export const settings = {
   tileOuterRadiusMetres: 461,                        // centre to a corner, resolution 8
   markerColour: "#0b0b0b",
   tileInnerRadiusMetres: 400,                        // centre to the middle of an edge, resolution 8 (edge about 461 m)
-  // The filter "within ...": tiles within the chosen time keep the colours of the scale, all others get this grey, and
-  // the picture is fully opaque so that the land of the background map does not show through.
+  // The filter "within ...": tiles within the chosen time keep the colours of the scale, all others get this grey.
   filterRestColour: "#d9d8d3",
-  filterOpacity: 1,
   // The stops of the filter slider: every "every" minutes up to "upTo" minutes.
   filterFineSteps: [{ upTo: 60, every: 1 }, { upTo: 180, every: 5 }, { upTo: 360, every: 15 }, { upTo: 1440, every: 60 }],
   notCalculatedYetColour: "#d3d2cc",                 // the tiles while the first result is still being calculated

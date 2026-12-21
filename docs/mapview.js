@@ -1,6 +1,6 @@
 // The map: a street map in the background (if its service answers), the hexagons underneath its labels, the outline of
 // the selected tile and the markers of the places.
-import { settings } from "./settings.js?v=751fd40e4c";
+import { settings } from "./settings.js?v=ba98ff74c3";
 
 const maplibregl = globalThis.maplibregl;
 const EMPTY = { type: "FeatureCollection", features: [] };
@@ -26,7 +26,7 @@ export function createMapView(container, handlers) {
   hexagonCanvas.width = hexagonCanvas.height = 2;
   let hexagonCorners = [[0, 1], [1, 1], [1, 0], [0, 0]];
   const markers = [];
-  let markerPlaces = [], badgesOnPointing = false, pictureOpacity = settings.hexagonOpacity;
+  let markerPlaces = [], badgesOnPointing = false;
 
   // Our layers have to be put back whenever the style changes.
   function addOwnLayers() {
@@ -214,8 +214,6 @@ export function createMapView(container, handlers) {
       }
     },
     // Without badges: show the badge and name of the place whose tile the pointer is on, or whose spot is within a few pixels.
-    // With a filter the tiles cover the land of the background map completely; roads and names stay on top.
-    setPictureOpacity(opacity) { if (opacity !== pictureOpacity && map.getLayer("hexagon-fill")) { pictureOpacity = opacity; map.setPaintProperty("hexagon-fill", "raster-opacity", opacity); } },
     revealMarkers(x, y, placeNumber, none, reach) {
       if (!badgesOnPointing) return;
       markers.forEach((marker, number) => {
