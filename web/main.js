@@ -71,25 +71,81 @@ const viewNameOf = (view) => view.direction + "|" + view.kindOfDay + "|" + view.
 
 // Shows the values of the places that are in the sums: one pass over the hourly sums, no result needed. When neither
 // the sums nor the hours that count have changed since the last time, the picture is left as it is.
-let shownAs = null;
+//
+// View first: a calculation under way may have sent the tiles in view ahead (calculations.partials). Those tiles then
+// already count the place, with its weight, although it is not in the sums yet; all other tiles show the places that
+// are in the sums, or the pale grey of "not calculated yet" when there is none. tilesNotYet marks the latter.
+let shownAs = null, tilesNotYet = null, tilesAheadCount = 0;
+const NOT_YET_NUMBER = ALL_COLOURS.length + 1;       // the colour number of a tile without a value yet (see shownColours)
+function placesAhead() {
+  if (!calculations || !calculations.partials.size || !shares) return null;
+  const target = targetOfPlaces(), used = [];
+  // Kept: what belongs to a place that counts and is not in the sums yet (or not with a weight).
+  calculations.forgetPartials((key) => target.has(key) && !(accumulator.weightOf(key) > 0));
+  for (const [key, partial] of calculations.partials) used.push({ key, weight: target.get(key).weight, partial });
+  if (!used.length) return null;
+  const ahead = { keys: used.map((entry) => entry.key + "*" + entry.weight).join("\n"), sums: new Float32Array(tiles.count), weights: new Float32Array(tiles.count) };
+  const noConnection = settings.noConnectionMinutes, hours = [];
+  for (let hour = 0; hour < 24; hour++) if (shares[hour] > 0) hours.push(hour);
+  for (const { weight, partial } of used) {
+    for (let index = 0, base = 0; index < partial.tiles.length; index++, base += 24) {
+      let sum = 0, connected = false;
+      for (const hour of hours) { const minutes = partial.minutes[base + hour]; sum += shares[hour] * minutes; if (minutes < noConnection) connected = true; }
+      const tile = partial.tiles[index];
+      ahead.sums[tile] += connected ? weight * sum : NaN; ahead.weights[tile] += weight;
+    }
+  }
+  return ahead;
+}
 function showValues() {
   shares = hourShares(state.dayparts, state.activeDaypart);
   countedJobs = calculations ? wantedJobs().filter((job) => accumulator.weightOf(calculations.keyOf(job)) > 0) : [];
-  const showAs = shares && countedJobs.length ? accumulator.version + "|" + shares.join(",") : "";
+  const ahead = heldBack ? null : placesAhead();
+  const showAs = shares && (countedJobs.length || ahead) ? accumulator.version + "|" + shares.join(",") + (ahead ? "|" + ahead.keys : "") : "";
   if (showAs === shownAs && Boolean(tileValues) === Boolean(showAs)) { renderSelection(); return; }
   shownAs = showAs;
+  tilesNotYet = null; tilesAheadCount = 0;
   if (showAs) {
-    tileValues = accumulator.values(shares); tilesWithoutConnection = 0; smallestValue = Infinity; largestValue = -Infinity;
-    for (let tile = 0; tile < tileValues.length; tile++) { const value = tileValues[tile]; if (value !== value) tilesWithoutConnection++; else { if (value < smallestValue) smallestValue = value; if (value > largestValue) largestValue = value; } }
+    tileValues = accumulator.values(shares, ahead); tilesWithoutConnection = 0; smallestValue = Infinity; largestValue = -Infinity;
+    if (ahead) {
+      if (!countedJobs.length) tilesNotYet = new Uint8Array(tiles.count);
+      for (let tile = 0; tile < tiles.count; tile++) if (ahead.weights[tile] > 0) tilesAheadCount++; else if (tilesNotYet) tilesNotYet[tile] = 1;
+    }
+    for (let tile = 0; tile < tileValues.length; tile++) { const value = tileValues[tile]; if (value !== value) { if (!tilesNotYet || !tilesNotYet[tile]) tilesWithoutConnection++; } else { if (value < smallestValue) smallestValue = value; if (value > largestValue) largestValue = value; } }
   } else tileValues = null;
   colouredTiles = tileValues ? colourNumbersOf(tileValues) : null;
+  if (tilesNotYet) for (let tile = 0; tile < tiles.count; tile++) if (tilesNotYet[tile]) colouredTiles[tile] = NOT_YET_NUMBER;
   drawHexagons(true); renderSelection();
+}
+// The tiles a calculation starting now should do first: those in view and a margin around it, when the visitor has
+// zoomed in far enough for that to be a small part of all tiles. Otherwise null: everything in one go.
+function tilesInViewFirst() {
+  if (!mapView || !tiles) return null;
+  const box = mapView.box(settings.viewFirstMarginShare), most = settings.viewFirstLargestShareOfTiles * tiles.count;
+  const found = tilesInBox(tiles, box.west, box.south, box.east, box.north);
+  return found.length && found.length < most ? Int32Array.from(found) : null;
 }
 // The places that count, per calculation: key -> { weight, job }. Places on the same tile share a calculation; their weights add up.
 function targetOfPlaces(view) {
   const target = new Map();
   for (const job of wantedJobs(view)) { const key = calculations.keyOf(job), entry = target.get(key); if (entry) entry.weight += job.weight; else target.set(key, { weight: job.weight, job }); }
   return target;
+}
+// The order in which a list is calculated: the place nearest the weighted middle of all its places first, the others
+// as they stand in the list. That place alone gives the best first picture of the whole list; the end result does not
+// depend on the order.
+function middleFirst(jobs, target) {
+  if (!settings.centralPlaceFirst || jobs.length < 2) return jobs;
+  let weightSum = 0, latitude = 0, longitude = 0, nearest = null, nearestDistance = Infinity;
+  for (const entry of target.values()) { weightSum += entry.weight; latitude += entry.weight * tiles.latitudeE7[entry.job.tile]; longitude += entry.weight * tiles.longitudeE7[entry.job.tile]; }
+  latitude /= weightSum; longitude /= weightSum;
+  const narrowing = Math.cos(latitude / 1e7 * Math.PI / 180);                    // a degree of longitude is shorter than one of latitude
+  for (const [key, entry] of target) {
+    const distance = Math.hypot(tiles.latitudeE7[entry.job.tile] - latitude, (tiles.longitudeE7[entry.job.tile] - longitude) * narrowing);
+    if (distance < nearestDistance) { nearestDistance = distance; nearest = key; }
+  }
+  const position = jobs.findIndex((job) => calculations.keyOf(job) === nearest);
+  return position > 0 ? [jobs[position], ...jobs.slice(0, position), ...jobs.slice(position + 1)] : jobs;
 }
 // Names exactly one set of places with their weights, direction, kind of day and ticket setting (all part of the keys).
 const signatureOf = (keysAndWeights) => keysAndWeights.map(([key, weight]) => key + "*" + weight).sort().join("\n");
@@ -177,7 +233,7 @@ async function refreshValues() {
       const lacking = changes.filter((change) => !calculations.has(change.key));
       const unchanged = accumulator.placeCount - changes.filter((change) => accumulator.weightOf(change.key) > 0).length;
       if (accumulator.placeCount && (lacking.length > lackingAfresh || unchanged === 0)) { accumulator.reset(); continue; }
-      calculations.want(lacking.map((change) => change.job), !isLong);
+      calculations.want(middleFirst(lacking.map((change) => change.job), target), !isLong);
       const ready = changes.filter((change) => calculations.has(change.key));
       if (!ready.length) { complete = !changes.length && target.size > 0; break; }
       for (const [index, change] of ready.entries()) {
@@ -256,11 +312,13 @@ function filteredTiles() {
   if (!within) return colouredTiles;
   if (filteredFor && filteredFor.values === tileValues && filteredFor.within === within) return filteredFor.numbers;
   const numbers = new Uint8Array(colouredTiles.length), beyond = ALL_COLOURS.length;
-  for (let tile = 0; tile < numbers.length; tile++) numbers[tile] = tileValues[tile] < within ? colouredTiles[tile] : beyond;
+  for (let tile = 0; tile < numbers.length; tile++) numbers[tile] = tileValues[tile] < within || colouredTiles[tile] === NOT_YET_NUMBER ? colouredTiles[tile] : beyond;
   filteredFor = { values: tileValues, within, numbers };
   return numbers;
 }
-function shownColours() { return filterInForce() ? [...ALL_COLOURS, settings.filterRestColour] : ALL_COLOURS; }
+// The colours behind the numbers: the scale, "no connection", the grey beyond the filter, and "not calculated yet".
+const SHOWN_COLOURS = [...ALL_COLOURS, settings.filterRestColour, settings.notCalculatedYetColour];
+function shownColours() { return SHOWN_COLOURS; }
 const timeText = (minutes) => (minutes < 60 ? minutes + " min" : minutes % 60 ? Math.floor(minutes / 60) + " h " + (minutes % 60) + " min" : minutes / 60 + " h");
 // While the map moves: at most once per frame, and with a pause twice as long as the last painting took.
 let movingPaintScheduled = false;
@@ -598,6 +656,7 @@ function selectPoint(latitude, longitude, name, moveMap) {
 function valueLines(tile, detailed) {
   const lines = [];
   if (!tileValues) return lines;
+  if (tilesNotYet && tilesNotYet[tile]) return ["calculating…"];
   const value = tileValues[tile], many = countedJobs.length > settings.placesNamedPerTile;
   lines.push("<b>" + minutesText(value) + "</b>" + (value === value ? "" : " within 24 hours"));
   const hours = many && !detailed ? null : countedJobs.map((job) => calculations.hoursInMemory(job, tile));
@@ -827,15 +886,23 @@ async function start() {
     markLongRun(Boolean(calculations.state.running) && !calculations.state.running.background && batchTotal > settings.placesNamedPerTile);
     if (preparation) renderPreparation();
     const finishedCount = calculations.state.finishedCount; if (finishedCount !== start.finishedSeen) { start.finishedSeen = finishedCount; refreshValues(); }
+    // Tiles in view sent ahead by a calculation (view first) are shown at once.
+    const partialCount = calculations.state.partialCount; if (partialCount !== start.partialsSeen) {
+      start.partialsSeen = partialCount;
+      // Painted at once when it is the first picture or the only calculation open (one place added). In the middle of a
+      // list the picture changes with every place anyway; there the tiles sent ahead join the next painting.
+      if (!combining && (!tileValues || calculations.openCount() <= 1)) showValues();
+    }
   });
+  calculations.setFirstTilesSource(tilesInViewFirst);
   loadingText = ""; showStartNote("");
   setUpSearch(); setUpLists(); renderSwitches(); renderDayparts(); renderPlaces(); renderLists(); renderMarkers(); renderCalculations(); renderStoredNote(); renderStatus();
   loadPrestoredLists().catch(() => { /* the page works without them */ });
   refreshValues();
   if (state.places.length) mapView.map.fitBounds(placesBounds(), { padding: 80, maxZoom: 9, duration: 0 });
-  globalThis.germanyTravelTimes = { state, tiles, manifest, calculations, colourOf, preparation: () => preparation, sumsAreKept: () => Boolean(store && accumulator.placeCount && sumKept === sumsSignature() && store.has(sumNameOf(sumKept))), viewsReady: () => ALL_VIEWS.filter(viewIsReady).length, isComplete: () => foregroundComplete, tileAt: (latitude, longitude) => tileAt(tiles, latitude, longitude),
+  globalThis.germanyTravelTimes = { state, settings, tiles, manifest, calculations, colourOf, preparation: () => preparation, sumsAreKept: () => Boolean(store && accumulator.placeCount && sumKept === sumsSignature() && store.has(sumNameOf(sumKept))), viewsReady: () => ALL_VIEWS.filter(viewIsReady).length, isComplete: () => foregroundComplete, tileAt: (latitude, longitude) => tileAt(tiles, latitude, longitude),
     valueOfTile: (tile) => (tileValues ? tileValues[tile] : null), hourlyMinutes: (placeNumber, tile) => { const job = countedJobs[placeNumber], hours = job && (calculations.hoursInMemory(job, tile) || (calculations.watched.tile === tile && calculations.watched.hours.get(calculations.keyOf(job)))); return hours ? Array.from(hours) : null; },
-    store, allValues: () => tileValues,
+    store, allValues: () => tileValues, tilesAhead: () => tilesAheadCount, tilesNotYet: () => (tilesNotYet ? tilesNotYet.reduce((sum, mark) => sum + mark, 0) : 0), tilesInViewFirst,
     countedPlaces: () => countedJobs.length, shares: () => Array.from(shares || []), isCombining: () => combining,
     drawn: () => drawn, map: mapView.map,
     // share of the hexagon picture that is painted (for the checks)

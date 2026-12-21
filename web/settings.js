@@ -55,6 +55,13 @@ export const settings = {
   walkingKilometresPerHour: 4.8,
   directWalkDetourFactor: 1.33,
   noConnectionMinutes: 1440,
+  // View first: when the visitor has zoomed in, a calculation works out the tiles in view (and viewFirstMarginShare of
+  // the view's width and height around it on every side) before all the others, and the page paints them at once. Only
+  // when those are fewer than this share of all tiles; otherwise it would save nothing.
+  viewFirstLargestShareOfTiles: 0.2,
+  viewFirstMarginShare: 0.2,                         // 0.2 on every side: the view times 1.4
+  // A list is calculated starting with the place nearest the weighted middle of its places (false: in list order).
+  centralPlaceFirst: true,
   // Memory.
   tilesPerEvaluationStep: 16384,
   resultsKeptInMemory: 12,                           // single results held in memory, 26 MB each; with more places the page keeps only their sums

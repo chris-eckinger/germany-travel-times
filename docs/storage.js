@@ -1,9 +1,9 @@
 // Results kept in this browser between visits, so that a reload does not calculate again: compressed files in the
 // browser's Cache storage, under a name that carries the version of the site's data. Nothing here leaves the device.
 // Everything fails softly: without storage, or when the browser has cleared it, the page calculates as before.
-import { settings } from "./settings.js?v=3a6b9304c1";
-import { dataFilesOf } from "./data.js?v=3a6b9304c1";
-import { encodeSums } from "./compact.js?v=3a6b9304c1";
+import { settings } from "./settings.js?v=7aa048a52b";
+import { dataFilesOf } from "./data.js?v=7aa048a52b";
+import { encodeSums } from "./compact.js?v=7aa048a52b";
 
 // A short text for a long one (cyrb53, public domain); used for names only, never to tell two contents apart.
 export function shortHash(text) {
@@ -33,7 +33,7 @@ function createHelper() {
   const waiting = new Map();
   const giveUp = () => { if (worker) worker.terminate(); worker = null; for (const answer of waiting.values()) answer({ failed: true, withoutHelper: true }); waiting.clear(); };
   try {
-    worker = new Worker(new URL("storageworker.js?v=3a6b9304c1", import.meta.url), { type: "module" });
+    worker = new Worker(new URL("storageworker.js?v=7aa048a52b", import.meta.url), { type: "module" });
     worker.onmessage = (event) => { const answer = waiting.get(event.data.call); waiting.delete(event.data.call); if (answer) answer(event.data); };
     worker.onerror = giveUp;
   } catch (error) { worker = null; }

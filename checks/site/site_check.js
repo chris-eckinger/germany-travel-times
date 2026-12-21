@@ -1007,9 +1007,117 @@ function checkFiles() {
   check("no code is loaded from other servers at run time", !/<script[^>]+src="https?:/.test(pageSources) && !/cdn\.jsdelivr|unpkg|googleapis/.test(pageSources));
 }
 
-// node site_check.js [quick | thorough] [laptop | phone]
+// View first: with the map zoomed in, a calculation sends the tiles in view ahead and the page paints them before the
+// rest of the map is worked out. The check makes the worker wait between the two, so that the state in between can be
+// looked at and used: moving the map, a daypart, the filter.
+async function runViewFirst(sizeName, browser) {
+  const isPhone = sizeName === "phone";
+  const context = await browser.newContext(SIZES[sizeName]), page = await context.newPage();
+  const pageErrors = [];
+  page.on("pageerror", (error) => pageErrors.push(error.message));
+  page.on("dialog", (dialog) => dialog.accept());
+  await context.route("https://photon.komoot.io/**", (route) => route.abort("connectionreset"));
+  await page.goto(address);
+  await page.waitForFunction(() => globalThis.germanyTravelTimes && document.querySelectorAll("#listSelect option").length > 1, null, { timeout: 120000 });
+  await page.evaluate(() => germanyTravelTimes.calculations.setPauseBeforeTheRest(180000));
+  await searchAndPick(page, "Frankfurt Hauptbahnhof", isPhone);
+  await page.evaluate(() => germanyTravelTimes.map.jumpTo({ zoom: 11 }));
+  await page.waitForTimeout(800);
+  const placeTile = await selectedTile(page), added = Date.now();
+  await press(page, "#addPlaceButton", isPhone);
+  await page.waitForFunction(() => germanyTravelTimes.tilesAhead() > 0, null, { timeout: 120000, polling: 20 });
+  const aheadSeconds = (Date.now() - added) / 1000;
+  await page.waitForTimeout(700);
+  const state = () => page.evaluate((tile) => { const values = germanyTravelTimes.allValues(); return { ahead: germanyTravelTimes.tilesAhead(), notYet: germanyTravelTimes.tilesNotYet(), all: germanyTravelTimes.tiles.count, finished: germanyTravelTimes.calculations.state.finishedCount,
+    running: Boolean(germanyTravelTimes.calculations.state.running), painted: germanyTravelTimes.paintedShare(), value: values ? values[tile] : null, drawn: germanyTravelTimes.drawn().count, legend: document.getElementById("legendNote").textContent, status: document.getElementById("statusLine").textContent,
+    largestShare: germanyTravelTimes.settings.viewFirstLargestShareOfTiles }; }, placeTile);
+  const partial = await state();
+  const aheadValues = await page.evaluate(() => { const values = germanyTravelTimes.allValues(), found = {}; for (const tile of germanyTravelTimes.tilesInViewFirst()) found[tile] = values[tile] === values[tile] ? values[tile] : -1; return found; });
+  check("view first: zoomed in, the tiles in view have their values before the calculation has ended; they are a small share of all tiles, and every other tile is still marked as not calculated", partial.ahead > 100 && partial.ahead < partial.largestShare * partial.all && partial.notYet === partial.all - partial.ahead && partial.finished === 0 && partial.running && partial.value >= 0 && partial.value < 30 && partial.painted > 0.3,
+    partial.ahead + " of " + partial.all + " tiles after " + aheadSeconds.toFixed(1) + " s; the place's own tile " + (partial.value === null ? "none" : partial.value.toFixed(1)) + " min; status: " + partial.status);
+  // The map is moved away, zoomed out and brought back while only the first tiles are in.
+  await page.evaluate(() => germanyTravelTimes.map.jumpTo({ center: [13.4, 52.52], zoom: 11 }));
+  await page.waitForTimeout(700);
+  const away = await state(), berlinValue = await page.evaluate(() => germanyTravelTimes.allValues()[germanyTravelTimes.tileAt(52.52, 13.4)]);
+  await page.evaluate(() => germanyTravelTimes.map.jumpTo({ center: [8.66, 50.11], zoom: 7 }));
+  await page.waitForTimeout(700);
+  const out = await state();
+  await page.evaluate(() => germanyTravelTimes.map.jumpTo({ center: [8.66, 50.11], zoom: 11 }));
+  await page.waitForTimeout(700);
+  const back = await state();
+  check("view first: moving the map away, zooming out and coming back while the rest is still being calculated paints the map each time (pale grey where nothing is known yet) and keeps the values", away.drawn > 100 && away.painted > 0.3 && berlinValue !== berlinValue && out.drawn > 10000 && out.painted > 0.3 && back.value === partial.value && back.ahead === partial.ahead && back.finished === 0 && back.running,
+    "away: " + away.drawn + " tiles drawn; zoomed out: " + out.drawn + "; back: " + back.ahead + " tiles with values");
+  // A daypart and the filter while only the first tiles are in.
+  await openPanel(page, isPhone, true);
+  await page.evaluate(() => { const chip = [...document.querySelectorAll("#daypartBar .chip")].find((button) => button.textContent === "Night"); chip.scrollIntoView(); chip.click(); });
+  await page.waitForTimeout(500);
+  const night = await state(), nightNear = await page.evaluate((tile) => germanyTravelTimes.allValues()[tile], Number(Object.keys(aheadValues).find((tile) => aheadValues[tile] > 20)));
+  await page.evaluate(() => [...document.querySelectorAll("#daypartBar .chip")].find((button) => button.textContent === "Overall").click());
+  await page.waitForTimeout(500);
+  const filtered = await page.evaluate(async () => {
+    const slider = document.getElementById("filterSlider"), last = Number(slider.max);
+    const set = async (position) => { slider.value = String(position); slider.dispatchEvent(new Event("input", { bubbles: true })); await new Promise((resolve) => setTimeout(resolve, 400)); };
+    await set(Number(slider.min));
+    const result = { disabled: slider.disabled, legend: document.getElementById("legendNote").textContent, painted: germanyTravelTimes.paintedShare() };
+    await set(last);
+    return result;
+  });
+  const afterControls = await state(), nearTile = Number(Object.keys(aheadValues).find((tile) => aheadValues[tile] > 20));
+  check("view first: a daypart and the filter work on the tiles that are in, without a calculation ending in between", night.ahead === partial.ahead && nightNear !== aheadValues[nearTile] && !filtered.disabled && /Within/.test(filtered.legend) && filtered.painted > 0.3 && afterControls.finished === 0 && afterControls.value === partial.value,
+    "a tile in view: " + aheadValues[nearTile].toFixed(1) + " min overall, " + nightNear.toFixed(1) + " min at night; filter: " + filtered.legend.slice(0, 40));
+  await openPanel(page, isPhone, false);
+  await page.evaluate(() => germanyTravelTimes.calculations.setPauseBeforeTheRest(0));
+  await page.waitForFunction(() => germanyTravelTimes.isComplete() && !germanyTravelTimes.isCombining(), null, { timeout: 120000, polling: 50 });
+  const whole = await state();
+  const largestDifference = await page.evaluate((known) => { const values = germanyTravelTimes.allValues(); let largest = 0; for (const [tile, value] of Object.entries(known)) { const now = values[tile] === values[tile] ? values[tile] : -1; largest = Math.max(largest, Math.abs(now - value)); } return largest; }, aheadValues);
+  const done = await page.evaluate(() => germanyTravelTimes.calculations.state.finished[0]);
+  check("view first: when the calculation has ended every tile has its value, and the tiles shown ahead have exactly the values they were shown with", whole.finished === 1 && whole.ahead === 0 && whole.notYet === 0 && largestDifference === 0 && done.firstTileCount === partial.ahead,
+    "largest difference " + largestDifference + " min over " + Object.keys(aheadValues).length + " tiles; the tiles in view were ready " + done.firstSeconds.toFixed(2) + " s into the calculation (search " + done.searchSeconds.toFixed(2) + " s)");
+  // Zoomed out to the whole country the tiles in view are most of the map: everything is then done in one go.
+  await page.evaluate(() => germanyTravelTimes.map.jumpTo({ center: [10.4, 51.2], zoom: 5.3 }));
+  await page.waitForTimeout(600);
+  await openPanel(page, isPhone, true);
+  await page.evaluate(() => document.querySelector("#directionSwitch button[data-value=to]").click());
+  await page.waitForFunction(() => germanyTravelTimes.calculations.state.finishedCount === 2 && germanyTravelTimes.isComplete() && !germanyTravelTimes.isCombining(), null, { timeout: 120000, polling: 50 });
+  const wholeCountry = await page.evaluate(() => germanyTravelTimes.calculations.state.finished[0]);
+  check("view first: with the whole country in view nothing is sent ahead", wholeCountry.firstTileCount === 0 && wholeCountry.direction === "to");
+  check("view first: no script errors on the page", pageErrors.length === 0, pageErrors.slice(0, 3).join(" | "));
+  await context.close();
+}
+
+// The order of calculating a list: the place nearest the weighted middle first, then list order. The same three places
+// in two orders, one engine: both start with the middle place and end with exactly the same values.
+async function runOrder(sizeName, browser) {
+  const context = await browser.newContext(SIZES[sizeName]), page = await context.newPage();
+  const pageErrors = [];
+  page.on("pageerror", (error) => pageErrors.push(error.message));
+  page.on("dialog", (dialog) => dialog.accept());
+  await blockReadyMade(context);
+  const ready = () => page.waitForFunction(() => globalThis.germanyTravelTimes && germanyTravelTimes.calculations && document.querySelectorAll("#listSelect option").length > 1, null, { timeout: 120000 });
+  await page.goto(address); await ready();
+  const places = await page.evaluate((points) => points.map((point) => { const tiles = germanyTravelTimes.tiles, tile = germanyTravelTimes.tileAt(point.latitude, point.longitude); return { name: point.name, weight: 1, identifierText: tiles.high[tile].toString(16) + tiles.low[tile].toString(16).padStart(8, "0") }; }),
+    [{ name: "Frankfurt", latitude: 50.107, longitude: 8.663 }, { name: "Hamburg", latitude: 53.553, longitude: 10.006 }, { name: "Leipzig", latitude: 51.345, longitude: 12.381 }]);
+  const runs = [];
+  for (const [name, order] of [["Order one", [0, 1, 2]], ["Order two", [1, 2, 0]]]) {
+    await page.evaluate(async ([key, list]) => { if (germanyTravelTimes.store) await germanyTravelTimes.store.clear(); await new Promise((resolve) => setTimeout(resolve, 1500)); if (germanyTravelTimes.store) await germanyTravelTimes.store.clear(); localStorage.setItem(key, JSON.stringify({ places: [], lists: [list], prepareViews: false })); },
+      [await page.evaluate(() => germanyTravelTimes.settings.storageKey), { name, places: order.map((index) => places[index]) }]);
+    await page.reload(); await ready();
+    await page.evaluate(() => germanyTravelTimes.calculations.setEngineLimit(1));
+    await openPanel(page, sizeName === "phone", true);
+    await chooseList(page, name);
+    await page.waitForFunction(() => germanyTravelTimes.countedPlaces() === 3 && germanyTravelTimes.isComplete() && !germanyTravelTimes.isCombining(), null, { timeout: 300000, polling: 50 });
+    runs.push({ digest: await valuesDigest(page), calculated: await page.evaluate(() => germanyTravelTimes.calculations.state.finished.map((done) => done.name).reverse()), listed: order.map((index) => places[index].name) });
+  }
+  check("a list is calculated starting with the place nearest its weighted middle, then in list order; the end result does not depend on the order: every tile has exactly the same value",
+    runs.every((run) => run.calculated[0] === "Leipzig" && run.calculated.slice(1).join() === run.listed.filter((name) => name !== "Leipzig").join()) && runs[0].digest === runs[1].digest && runs[0].calculated.join() !== runs[1].calculated.join(),
+    runs.map((run) => "listed " + run.listed.join(", ") + " → calculated " + run.calculated.join(", ") + " (" + run.digest + ")").join("; "));
+  check("order of calculating: no script errors on the page", pageErrors.length === 0, pageErrors.slice(0, 3).join(" | "));
+  await context.close();
+}
+
+// node site_check.js [quick | thorough | order] [laptop | phone]      order: only the check of the order of calculating a list
 (async () => {
-  const words = process.argv.slice(2), isQuick = words.includes("quick"), sizeNames = ["laptop", "phone"].filter((name) => !words.some((word) => word in SIZES) || words.includes(name));
+  const words = process.argv.slice(2), isQuick = words.includes("quick") || words.includes("order"), sizeNames = ["laptop", "phone"].filter((name) => !words.some((word) => word in SIZES) || words.includes(name));
   fs.mkdirSync(screenshotFolder, { recursive: true });
   checkFiles();
   const server = spawn("python3", ["-m", "http.server", String(port), "--bind", "127.0.0.1"], { cwd: siteFolder, stdio: "ignore" });
@@ -1019,8 +1127,9 @@ function checkFiles() {
   const runOneSize = (sizeName) => runningSize.run(sizeName, async () => {
     const browserServer = await chromium.launchServer(), browser = await chromium.connect(browserServer.wsEndpoint()), memory = watchMemory(browserServer.process().pid);
     try {
-      if (isQuick) await runQuick(sizeName, browser);
-      else { await runSize(sizeName, browser, memory); await runLists(sizeName, browser, memory); await runReadyMade(sizeName, browser, memory); }
+      if (words.includes("order")) await runOrder(sizeName, browser);
+      else if (isQuick) { await runQuick(sizeName, browser); await runViewFirst(sizeName, browser); }
+      else { await runSize(sizeName, browser, memory); await runLists(sizeName, browser, memory); await runReadyMade(sizeName, browser, memory); await runViewFirst(sizeName, browser); await runOrder(sizeName, browser); }
     } catch (error) { failure = failure || error; console.log("\nThe check stopped at " + sizeName + " size: " + (error && error.stack || error)); }
     finally { memory.stop(); await browser.close(); await browserServer.close(); }
   });

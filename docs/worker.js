@@ -5,20 +5,25 @@
 // lose their "may board" and "may alight" marks, so that no one can get on or off such a trip and the search never uses it.
 //
 // Messages in:   { type: "start", kindOfDay, ticketMode, engineFile, footpathsFile, tableFiles: [yesterday, today, tomorrow], tiles }
-//                { type: "calculate", identifier, tile, direction }           direction: "to" or "from"
+//                { type: "calculate", identifier, tile, direction, firstTiles, pauseBeforeTheRest }
+//                    direction: "to" or "from". firstTiles (optional): the numbers of the tiles the visitor is looking at;
+//                    they are worked out first and sent ahead as "partial", the rest follows. pauseBeforeTheRest
+//                    (optional, for the checks): milliseconds to wait between the two.
+//                { type: "continue" }                                         for the checks: ends that wait
 // Messages out:  { type: "loading", text }
 //                { type: "ready", loadSeconds, memoryBytes }
 //                { type: "progress", identifier, step, fraction }             step: "search" or "tiles"
+//                { type: "partial", identifier, tiles, minutes, seconds }     minutes: 24 per tile of tiles, in their order; seconds: since the calculation began
 //                { type: "result", identifier, minutes, searchSeconds, tilesSeconds, memoryBytes }
 //                { type: "failed", identifier, text }
-import { settings } from "./settings.js?v=3a6b9304c1";
-import { fetchDataFile, readContainerDirectory, unpackStream, unpackStreamInto } from "./data.js?v=3a6b9304c1";
+import { settings } from "./settings.js?v=7aa048a52b";
+import { fetchDataFile, readContainerDirectory, unpackStream, unpackStreamInto } from "./data.js?v=7aa048a52b";
 
 const NEVER = 0x3fffffff, DAY_SECONDS = 86400, CLOCK_LIMIT = 262144, HOURS = 24;
 const TO_PLACE = 0, FROM_PLACE = 1, EXACT_RULE = 0, LONGEST_ACCESS_LIST = 4096;
 const EARTH_RADIUS_METRES = 6371008.8;
 
-let engine = null, tiles = null, room = null;
+let engine = null, tiles = null, room = null, endPause = null;
 
 const report = (message, transfer) => self.postMessage(message, transfer || []);
 
@@ -86,7 +91,7 @@ async function start(message) {
     mostEntries = Math.max(mostEntries, tiles.accessOffsets[end] - tiles.accessOffsets[first]);
   }
   room = { placeStations: allocate(4 * LONGEST_ACCESS_LIST), placeSeconds: allocate(4 * LONGEST_ACCESS_LIST),
-    offsets: allocate(4 * (step + 1)), directWalk: allocate(4 * step), minutes: allocate(2 * HOURS * step),
+    mostEntries, offsets: allocate(4 * (step + 1)), directWalk: allocate(4 * step), minutes: allocate(2 * HOURS * step),
     stations: allocate(4 * mostEntries), seconds: allocate(4 * mostEntries) };
 
   // The three tables (TECHNICAL-NOTES 3.4). A table used for one day only is cut to the part that day reads.
@@ -107,12 +112,14 @@ async function start(message) {
 
 // Walking seconds straight from the place to every tile of one step: straight line times the detour factor at walking
 // speed. A walk of 24 hours or more can never win against the cap, so it is passed as "none".
-function fillDirectWalk(placeTile, first, count) {
+// chosen: a list of tile numbers, of which those from position first on are meant; without it the tiles first, first + 1, ...
+function fillDirectWalk(placeTile, first, count, chosen) {
   const toRadians = Math.PI / 180e7, metresPerSecond = settings.walkingKilometresPerHour / 3.6;
   const placeLatitude = tiles.latitudeE7[placeTile] * toRadians, placeLongitude = tiles.longitudeE7[placeTile] * toRadians, placeCosine = Math.cos(placeLatitude);
   const directWalk = new Int32Array(engine.memory.buffer, room.directWalk, count);
   for (let index = 0; index < count; index++) {
-    const latitude = tiles.latitudeE7[first + index] * toRadians, longitude = tiles.longitudeE7[first + index] * toRadians;
+    const tile = chosen ? chosen[first + index] : first + index;
+    const latitude = tiles.latitudeE7[tile] * toRadians, longitude = tiles.longitudeE7[tile] * toRadians;
     const sineLatitude = Math.sin((latitude - placeLatitude) / 2), sineLongitude = Math.sin((longitude - placeLongitude) / 2);
     const metres = 2 * EARTH_RADIUS_METRES * Math.asin(Math.sqrt(sineLatitude * sineLatitude + placeCosine * Math.cos(latitude) * sineLongitude * sineLongitude));
     const seconds = Math.ceil(metres * settings.directWalkDetourFactor / metresPerSecond);
@@ -120,8 +127,29 @@ function fillDirectWalk(placeTile, first, count) {
   }
 }
 
-function calculate(message) {
-  const { identifier, tile, direction } = message;
+// Door to door for the tiles of a list, in any order, by the exact rule; minutesOfList gets 24 minutes per tile, in the list's order.
+// The steps are cut so that neither the tiles nor their access lists outgrow the room taken at the start.
+function evaluateChosen(placeTile, chosen, minutesOfList) {
+  const step = settings.tilesPerEvaluationStep, accessOffsets = tiles.accessOffsets;
+  for (let first = 0; first < chosen.length;) {
+    let count = 0, entries = 0;
+    const stationsRoom = new Int32Array(engine.memory.buffer, room.stations, room.mostEntries), secondsRoom = new Int32Array(engine.memory.buffer, room.seconds, room.mostEntries), offsetsRoom = new Int32Array(engine.memory.buffer, room.offsets, step + 1);
+    while (count < step && first + count < chosen.length) {
+      const tile = chosen[first + count], from = accessOffsets[tile], length = accessOffsets[tile + 1] - from;
+      if (count && entries + length > room.mostEntries) break;
+      stationsRoom.set(tiles.accessStations.subarray(from, from + length), entries); secondsRoom.set(tiles.accessSeconds.subarray(from, from + length), entries);
+      offsetsRoom[count] = entries; entries += length; count++;
+    }
+    offsetsRoom[count] = entries;
+    fillDirectWalk(placeTile, first, count, chosen);
+    engine.evaluate_tiles(count, room.offsets, room.stations, room.seconds, room.directWalk, EXACT_RULE, room.minutes);
+    minutesOfList.set(new Uint16Array(engine.memory.buffer, room.minutes, count * HOURS), first * HOURS);
+    first += count;
+  }
+}
+
+async function calculate(message) {
+  const { identifier, tile, direction } = message, calculationStarted = performance.now();
   report({ type: "progress", identifier, step: "search", fraction: 0 });
   // 1. The search over the whole timetable, from or to the place's stations.
   const searchStarted = performance.now();
@@ -135,6 +163,16 @@ function calculate(message) {
 
   // 2. Door to door for every tile, by the exact rule, in steps so that the engine needs little extra room.
   const tilesStarted = performance.now(), minutes = new Uint16Array(tiles.count * HOURS), step = settings.tilesPerEvaluationStep;
+  // The tiles the visitor is looking at come first and are sent ahead. They are few (the page sees to that), so the
+  // pass over all tiles below simply does them once more: that costs their share of a second and keeps one single path
+  // to the result.
+  const firstTiles = message.firstTiles && message.firstTiles.length ? message.firstTiles : null;
+  if (firstTiles) {
+    const ahead = new Uint16Array(firstTiles.length * HOURS);
+    evaluateChosen(tile, firstTiles, ahead);
+    report({ type: "partial", identifier, tiles: firstTiles, minutes: ahead, seconds: (performance.now() - calculationStarted) / 1000 }, [ahead.buffer]);
+    if (message.pauseBeforeTheRest > 0) await new Promise((resolve) => { endPause = resolve; setTimeout(resolve, message.pauseBeforeTheRest); });
+  }
   for (let first = 0; first < tiles.count; first += step) {
     const count = Math.min(step, tiles.count - first), firstAccess = tiles.accessOffsets[first], accessCount = tiles.accessOffsets[first + count] - firstAccess;
     const offsets = new Int32Array(engine.memory.buffer, room.offsets, count + 1);
@@ -154,7 +192,8 @@ self.onmessage = async (event) => {
   const message = event.data;
   try {
     if (message.type === "start") await start(message);
-    else if (message.type === "calculate") calculate(message);
+    else if (message.type === "calculate") await calculate(message);
+    else if (message.type === "continue" && endPause) endPause();
   } catch (error) {
     report({ type: "failed", identifier: message.identifier, text: String((error && error.message) || error) });
   }

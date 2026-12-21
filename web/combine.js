@@ -78,15 +78,28 @@ export function createAccumulator(tileCount) {
       placesOfFile.forEach((place, index) => places.set(place.key, { weight: place.weight, job: place.job, gapTiles: decoded.gaps[index].tiles, gapHours: decoded.gaps[index].hours }));
     },
     // One value per tile for the given hour shares; NaN = no connection: one of the places has none in any counted hour.
-    values(shares) {
+    // ahead (optional, view first): places that are not in the sums yet but whose minutes are known for some tiles:
+    // { sums: per tile, weight x minutes already averaged over the hours (NaN = no connection), weights: per tile, the
+    // weights of those places }. Such a tile gets the mean over the places in the sums and those ahead. Without any
+    // place in the sums the other tiles get NaN; the caller knows them by weights being 0.
+    values(shares, ahead) {
       const values = new Float32Array(tileCount), hours = [];
       let counted = 0;
       for (let hour = 0; hour < HOURS; hour++) if (shares[hour] > 0) { hours.push(hour); counted |= 1 << hour; }
       const factors = hours.map((hour) => shares[hour] / weightSum);
-      for (let tile = 0, base = 0; tile < tileCount; tile++, base += HOURS) {
+      for (let tile = 0, base = 0; places.size && tile < tileCount; tile++, base += HOURS) {
         let sum = 0;
         for (let index = 0; index < hours.length; index++) sum += factors[index] * sums[base + hours[index]];
         values[tile] = sum;
+      }
+      if (ahead) {
+        for (let tile = 0, base = 0; tile < tileCount; tile++, base += HOURS) {
+          const weight = ahead.weights[tile];
+          if (!(weight > 0)) { if (!places.size) values[tile] = NaN; continue; }
+          let sum = ahead.sums[tile];
+          if (places.size) for (let index = 0; index < hours.length; index++) sum += shares[hours[index]] * sums[base + hours[index]];
+          values[tile] = sum / (weightSum + weight);
+        }
       }
       for (const place of places.values()) for (let index = 0; index < place.gapTiles.length; index++) if ((place.gapHours[index] & counted) === counted) values[place.gapTiles[index]] = NaN;
       return values;

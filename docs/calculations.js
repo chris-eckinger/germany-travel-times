@@ -9,7 +9,7 @@
 // cannot share the timetable: that needs memory shared between threads, which the site's host does not allow). How many
 // is decided from what the device reports (engineLimitOf below); one is always possible. A second engine is only
 // started when there is enough to do for it, and the extra engines are released soon after the work is done.
-import { settings } from "./settings.js?v=3a6b9304c1";
+import { settings } from "./settings.js?v=7aa048a52b";
 
 const megabytes = (bytes) => Math.round(bytes / 1048576);
 
@@ -30,8 +30,12 @@ export function createCalculations(manifest, tiles, store, onChange) {
   const results = new Map();          // key -> { minutes, usedAt }: the results in memory
   const watched = { tile: -1, hours: new Map() };   // for the checks: the hourly minutes of one tile from every result that comes in
   let keepSingleResults = false;
+  // View first: the tiles in view of a calculation under way or just finished, sent ahead by the worker.
+  // key -> { tiles, minutes: 24 per tile of tiles }. The page shows them until the whole result is in its sums, then forgets them.
+  const partials = new Map();
+  let firstTilesSource = null, pauseBeforeTheRest = 0;
   // running: the calculation the status line tells about (the visitor's own before a background one); runningCount: all of them.
-  const state = { running: null, runningCount: 0, waiting: 0, finished: [], finishedCount: 0, engine: null, loadingText: "", failure: "", backgroundFinishedCount: 0, backgroundSeconds: [], backgroundFailure: "", gaveWay: [], engineLimit: 1 };
+  const state = { partialCount: 0, running: null, runningCount: 0, waiting: 0, finished: [], finishedCount: 0, engine: null, loadingText: "", failure: "", backgroundFinishedCount: 0, backgroundSeconds: [], backgroundFailure: "", gaveWay: [], engineLimit: 1 };
   // The background list: jobs still to do, and who gets each result. paused: the visitor has stopped it.
   const background = { jobs: [], onResult: null, paused: false };
   const pageIsHidden = () => Boolean(globalThis.document && document.hidden);
@@ -78,7 +82,7 @@ export function createCalculations(manifest, tiles, store, onChange) {
   function startEngine(kindOfDay, ticketMode) {
     const engine = { worker: null, kindOfDay, ticketMode, ready: false, running: null, loadingText: "Starting", loadSeconds: 0, loadSecondsNotYetShown: 0, memoryMegabytes: 0, idleTimer: null };
     state.failure = "";
-    engine.worker = new Worker(new URL("worker.js?v=3a6b9304c1", import.meta.url), { type: "module" });
+    engine.worker = new Worker(new URL("worker.js?v=7aa048a52b", import.meta.url), { type: "module" });
     engine.worker.onmessage = (event) => receive(engine, event.data);
     engine.worker.onerror = (event) => fail(engine, "The calculation stopped: " + (event.message || "the background worker could not run") + ". The device may have too little free memory.");
     const day = manifest.days[kindOfDay];
@@ -106,6 +110,10 @@ export function createCalculations(manifest, tiles, store, onChange) {
     if (message.type === "loading") engine.loadingText = message.text;
     else if (message.type === "ready") { engine.ready = true; engine.loadingText = ""; engine.loadSeconds = engine.loadSecondsNotYetShown = message.loadSeconds; engine.memoryMegabytes = megabytes(message.memoryBytes); advance(); return; }
     else if (message.type === "progress" && engine.running && engine.running.identifier === message.identifier) { engine.running.step = message.step; engine.running.fraction = message.fraction; }
+    else if (message.type === "partial" && engine.running && engine.running.identifier === message.identifier) {
+      engine.running.firstSeconds = message.seconds;
+      if (!engine.running.background) { partials.set(keyOf(engine.running), { tiles: message.tiles, minutes: message.minutes }); state.partialCount++; }
+    }
     else if (message.type === "result" && engine.running && engine.running.identifier === message.identifier) {
       const job = engine.running;
       engine.running = null; engine.memoryMegabytes = megabytes(message.memoryBytes);
@@ -122,7 +130,7 @@ export function createCalculations(manifest, tiles, store, onChange) {
       if (watched.tile >= 0) watched.hours.set(keyOf(job), Array.from(message.minutes.subarray(watched.tile * 24, watched.tile * 24 + 24)));
       state.finishedCount++;
       state.finished.unshift({ name: job.name, direction: job.direction, kindOfDay: job.kindOfDay, ticketMode: job.ticketMode, searchSeconds: message.searchSeconds, tilesSeconds: message.tilesSeconds,
-        seconds: message.searchSeconds + message.tilesSeconds, loadSeconds: engine.loadSecondsNotYetShown, memoryMegabytes: engine.memoryMegabytes });
+        seconds: message.searchSeconds + message.tilesSeconds, firstSeconds: job.firstSeconds || 0, firstTileCount: job.firstTileCount || 0, loadSeconds: engine.loadSecondsNotYetShown, memoryMegabytes: engine.memoryMegabytes });
       engine.loadSecondsNotYetShown = 0;
       state.finished.length = Math.min(state.finished.length, 30);
       trimMemory();
@@ -154,8 +162,10 @@ export function createCalculations(manifest, tiles, store, onChange) {
         if (!queue.length) break;
         if (engine.running) continue;
         const next = queue.shift();
-        engine.running = Object.assign({}, next, { identifier: nextIdentifier++, step: "search", fraction: 0, startedAt: performance.now(), background: isBackground });
-        engine.worker.postMessage({ type: "calculate", identifier: engine.running.identifier, tile: next.tile, direction: next.direction });
+        // What the visitor needs now starts with the tiles in view, when the page names some (view first).
+        const firstTiles = !isBackground && firstTilesSource ? firstTilesSource() : null;
+        engine.running = Object.assign({}, next, { identifier: nextIdentifier++, step: "search", fraction: 0, startedAt: performance.now(), background: isBackground, firstTileCount: firstTiles ? firstTiles.length : 0 });
+        engine.worker.postMessage({ type: "calculate", identifier: engine.running.identifier, tile: next.tile, direction: next.direction, firstTiles, pauseBeforeTheRest: firstTiles ? pauseBeforeTheRest : 0 });
         // For the checks: how long a calculation the visitor needs had to wait for the background to give way.
         if (!isBackground && waitingSince) { state.gaveWay.unshift({ seconds: (performance.now() - waitingSince) / 1000, waitedFor }); state.gaveWay.length = Math.min(state.gaveWay.length, 20); }
         if (!isBackground) waitingSince = 0;
@@ -220,6 +230,14 @@ export function createCalculations(manifest, tiles, store, onChange) {
     // The 24 hourly minutes of one tile, when the result is in memory.
     hoursInMemory(job, tile) { const entry = results.get(keyFrom(job)); return entry ? entry.minutes.subarray(tile * 24, tile * 24 + 24) : null; },
     watched,
+    // View first. source(): the numbers of the tiles in view as an Int32Array, or null when the whole map is to be done in one go.
+    setFirstTilesSource(source) { firstTilesSource = source; },
+    partials,
+    // Forgets the tiles sent ahead for which keep(key) does not hold.
+    forgetPartials(keep) { for (const key of [...partials.keys()]) if (!keep(key)) partials.delete(key); },
+    // For the checks: the worker waits this long between the tiles in view and the rest.
+    // Setting it to 0 also ends a wait that is under way.
+    setPauseBeforeTheRest(milliseconds) { pauseBeforeTheRest = Math.max(0, Number(milliseconds) || 0); if (!pauseBeforeTheRest) for (const engine of engines) engine.worker.postMessage({ type: "continue" }); },
     // The background list. jobs: as for want(); onResult(job, minutes) gets each result. An empty list ends the background
     // work; background calculations under way are then dropped.
     wantBackground(jobs, onResult) {

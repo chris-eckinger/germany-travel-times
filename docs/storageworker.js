@@ -8,7 +8,7 @@
 // Messages out:  { call, bytes }                                          written: the size of the stored file
 //                { call, buffer }                                         read: the unpacked bytes, or null when the file is gone
 //                { call, failed: true }
-import { encodeSums } from "./compact.js?v=3a6b9304c1";
+import { encodeSums } from "./compact.js?v=7aa048a52b";
 
 const throughStream = async (parts, stream) => new Response(new Blob(parts).stream().pipeThrough(stream)).arrayBuffer();
 
