@@ -75,6 +75,12 @@ export const settings = {
   placesNamedPerTile: 6,                             // with more places, a tile names only the nearest and the farthest three
   prestoredListsFile: "lists.json",
   engineIdleMillisecondsBeforeRelease: 90000,
+  // Calculations side by side, each in an engine of its own with its own timetable (about 0.4 GB each). The device
+  // decides how many (engineLimitOf in calculations.js); these are the ceilings.
+  enginesSideBySide: 3,                              // at most, on a device that reports 8 GB of memory or more; a fourth gained nothing on 4 cores and was not tried on more
+  enginesSideBySideWithoutMemoryFigure: 2,           // browsers that do not report the device's memory
+  enginesSideBySideInBackground: 2,                  // the other views of a saved list are prepared with at most this many
+  extraEngineIdleMillisecondsBeforeRelease: 15000,   // the engines beyond the first give their memory back soon
   storageKey: "germany-travel-times-v1",
   dataCacheName: "germany-travel-times-data-v1",
 };

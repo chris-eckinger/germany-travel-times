@@ -1,6 +1,6 @@
-// The background worker: holds the WebAssembly engine with the timetable of one kind of day and runs one calculation at a time.
-// The engine's memory can only grow, so the page starts a fresh worker when another kind of day or another ticket mode is
-// needed; that is how the tables of the earlier one are released.
+// A background worker: holds the WebAssembly engine with the timetable of one kind of day and runs one calculation at a time.
+// The page may run several of these side by side (calculations.js). The engine's memory can only grow, so the page starts a
+// fresh worker when another kind of day or another ticket mode is needed; that is how the tables of the earlier one are released.
 // Ticket mode "deutschlandticket": while a table is loaded, the hops of every trip the Deutschlandticket does not cover
 // lose their "may board" and "may alight" marks, so that no one can get on or off such a trip and the search never uses it.
 //
