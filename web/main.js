@@ -31,6 +31,7 @@ function persist() {
     localStorage.setItem(settings.storageKey, JSON.stringify({ places: state.places.map(({ identifierText, name, weight }) => ({ identifierText, name, weight })),
       direction: state.direction, kindOfDay: state.kindOfDay, ticketMode: state.ticketMode, filterMinutes: state.filterMinutes, prepareViews: state.prepareViews, dayparts: state.dayparts, activeDaypart: state.activeDaypart, lists: state.ownLists }));
   } catch (error) { /* storage is switched off: the page works, it only forgets */ }
+  followAddress();
 }
 function restore() {
   let kept = null;
@@ -513,6 +514,8 @@ function renderLists() {
     lists.forEach((list, index) => option(group, (own ? "own-" : "prestored-") + index, list.name + " (" + list.places.length + ")"));
     select.append(group);
   }
+  element("listLink").hidden = !(current && !current.own);
+  followAddress();
   select.value = current ? (current.own ? "own-" : "prestored-") + current.index : "";
   element("listSave").disabled = element("placesClear").disabled = !state.places.length;
   element("listRename").hidden = element("listDelete").hidden = !(current && current.own);
@@ -524,6 +527,66 @@ function renderStoredNote() {
   element("storedText").textContent = !store ? "This browser keeps no results between visits (its storage is switched off or not available)."
     : usage.count ? "Kept in this browser for your next visit: " + usage.count + (usage.count === 1 ? " result, " : " results, ") + Math.max(1, Math.round(usage.bytes / 1e6)) + " MB. They never leave this device." : "Results are kept in this browser for your next visit; none is kept yet.";
   element("storedDelete").hidden = !(usage && usage.count);
+}
+// ---------------------------------------------------------------------------------------------------------------------
+// Direct links to the ready-made lists. The list and the view travel in the part of the address after "#", which the
+// browser never sends to a server: #list=esn-east&direction=to&day=saturday&ticket=deutschlandticket&daypart=morning.
+// Only "list" is needed; a part left out means the page's standard (from the places, weekday, all connections, whole day).
+
+const linkNameFromListName = (name) => name.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+// The name a list has in links: the short one from settings.js if there is one, else its own name in small letters with hyphens.
+function linkNameOf(list) {
+  const short = Object.keys(settings.listLinkNames).find((linkName) => settings.listLinkNames[linkName] === list.name);
+  return short || linkNameFromListName(list.name);
+}
+const listOfLinkName = (linkName) => prestoredLists.find((list) => linkNameOf(list) === linkName || linkNameFromListName(list.name) === linkName) || null;
+// A daypart travels only when it is one of the page's standard ones, unchanged: its name then means the same hours to everyone.
+function standardDaypartName(daypart) {
+  const standard = daypart && DEFAULT_DAYPARTS.find((candidate) => candidate.name === daypart.name);
+  return standard && standard.weight === daypart.weight && standard.hours.join() === daypart.hours.join() ? standard.name.toLowerCase() : "";
+}
+// The address part for what is shown now: "#list=…" while a ready-made list is loaded unchanged, else "".
+function linkFragment() {
+  const current = tiles && prestoredLists.length ? currentList() : null;
+  if (!current || current.own) return "";
+  const parts = ["list=" + linkNameOf(prestoredLists[current.index])];
+  if (state.direction !== DIRECTIONS[0].key) parts.push("direction=" + state.direction);
+  if (state.kindOfDay !== KINDS_OF_DAY[0].key) parts.push("day=" + state.kindOfDay);
+  if (state.ticketMode !== TICKET_MODES[0].key) parts.push("ticket=" + state.ticketMode);
+  const daypart = standardDaypartName(state.dayparts[state.activeDaypart]);
+  if (daypart) parts.push("daypart=" + daypart);
+  return "#" + parts.join("&");
+}
+const linkToShownList = () => location.origin + location.pathname + linkFragment();
+// The address bar shows the link while a ready-made list is loaded unchanged, and loses it with the first edit.
+let addressFollows = false;
+function followAddress() {
+  if (!addressFollows) return;
+  const fragment = linkFragment();
+  try { if (location.hash !== fragment) history.replaceState(null, "", location.pathname + location.search + fragment); } catch (error) { /* the address stays as it is */ }
+}
+const linkInAddress = () => { const linked = new URLSearchParams(location.hash.slice(1)); return linked.get("list") === null ? null : linked; };
+// Opens the list an address names, with the view it names. An unknown name leaves everything as it is and says so.
+function openLinkedList(linked) {
+  const list = listOfLinkName(String(linked.get("list")).toLowerCase());
+  if (!list) { showFinderNote("This link names a list this page does not have (“" + String(linked.get("list")).slice(0, 40) + "”). Choose one under “Load a list…”.", true); return false; }
+  const isLoaded = listSignatureOf(list.places) === listSignatureOf(state.places);
+  if (!isLoaded && state.places.length && !currentList() && !confirm("This link opens “" + list.name + "” (" + list.places.length + " places). Replace your " + state.places.length + " current place" + (state.places.length === 1 ? "" : "s") + "? They are not saved as a list.")) {
+    showFinderNote("The link was not opened; your places are as they were."); return false;
+  }
+  const chosen = (options, value) => (options.some((option) => option.key === value) ? value : options[0].key);
+  state.direction = chosen(DIRECTIONS, linked.get("direction")); state.kindOfDay = chosen(KINDS_OF_DAY, linked.get("day")); state.ticketMode = chosen(TICKET_MODES, linked.get("ticket"));
+  const daypartName = String(linked.get("daypart") || "").toLowerCase();
+  state.activeDaypart = daypartName ? state.dayparts.findIndex((daypart) => standardDaypartName(daypart) === daypartName) : -1;
+  if (!isLoaded) { state.places = list.places.map((place) => ({ identifierText: place.identifierText, tile: tileOfIdentifierText(tiles, place.identifierText), name: place.name, weight: place.weight })); state.selection = null; }
+  return true;
+}
+async function copyLink() {
+  const link = linkToShownList(), button = element("listLink");
+  let isCopied = false;
+  try { await navigator.clipboard.writeText(link); isCopied = true; } catch (error) { /* no clipboard: the link is shown to copy by hand */ }
+  if (!isCopied) { prompt("Copy this link:", link); return; }
+  button.textContent = "Link copied"; clearTimeout(copyLink.timer); copyLink.timer = setTimeout(() => { button.textContent = "Copy link"; }, 2500);
 }
 function loadList(list) {
   state.places = list.places.map((place) => ({ identifierText: place.identifierText, tile: tileOfIdentifierText(tiles, place.identifierText), name: place.name, weight: place.weight }));
@@ -539,6 +602,9 @@ function setUpLists() {
     if (state.places.length && !currentList() && !confirm("Replace the " + state.places.length + " current place" + (state.places.length === 1 ? "" : "s") + " with \u201c" + list.name + "\u201d (" + list.places.length + " places)? The current ones are not saved as a list.")) { renderLists(); return; }
     loadList(list);
   };
+  element("listLink").onclick = copyLink;
+  // An address typed or pasted into the open page.
+  addEventListener("hashchange", () => { const linked = linkInAddress(); if (linked && openLinkedList(linked)) { switchesChanged(); renderDayparts(); placesChanged(); mapView.map.fitBounds(placesBounds(), { padding: 40, maxZoom: 9, duration: 0 }); } followAddress(); });
   const askName = (question, suggestion) => { const name = (prompt(question, suggestion) || "").trim().slice(0, 60); return name; };
   // Clearing asks first only when the places would be lost: several of them that are in no list.
   element("placesClear").onclick = () => {
@@ -950,14 +1016,18 @@ async function start() {
   calculations.setFirstTilesSource(tilesToDoFirst);
   loadingText = ""; showStartNote("");
   setUpSearch(); setUpLists(); renderSwitches(); renderDayparts(); renderPlaces(); renderLists(); renderMarkers(); renderCalculations(); renderStoredNote(); renderStatus();
-  loadPrestoredLists().catch(() => { /* the page works without them */ });
+  // A link to a ready-made list is opened before anything is calculated; otherwise the lists are fetched on the side.
+  const linked = linkInAddress(), listsLoaded = loadPrestoredLists().catch(() => { /* the page works without them */ });
+  if (linked) { await listsLoaded; if (openLinkedList(linked)) { persist(); renderSwitches(); renderDayparts(); renderPlaces(); renderMarkers(); } }
+  addressFollows = true; renderLists();
+  listsLoaded.then(() => renderLists());
   refreshValues();
   if (state.places.length) mapView.map.fitBounds(placesBounds(), { padding: 80, maxZoom: 9, duration: 0 });
   globalThis.germanyTravelTimes = { state, settings, tiles, manifest, calculations, colourOf, preparation: () => preparation, allKept: () => !store || (store.singlesOpen() === 0 && !sumWaiting && (accumulator.placeCount < 2 || accumulator.isFromFile || (sumKept === sumsSignature() && store.has(sumNameOf(sumKept))))), sumsAreKept: () => Boolean(store && accumulator.placeCount && sumKept === sumsSignature() && store.has(sumNameOf(sumKept))), viewsReady: () => ALL_VIEWS.filter(viewIsReady).length, isComplete: () => foregroundComplete, tileAt: (latitude, longitude) => tileAt(tiles, latitude, longitude),
     valueOfTile: (tile) => (tileValues ? tileValues[tile] : null), hourlyMinutes: (placeNumber, tile) => { const job = countedJobs[placeNumber], hours = job && (calculations.hoursInMemory(job, tile) || (calculations.watched.tile === tile && calculations.watched.hours.get(calculations.keyOf(job)))); return hours ? Array.from(hours) : null; },
     store, allValues: () => tileValues, tilesAhead: () => tilesAheadCount, tilesNotYet: () => (tilesNotYet ? tilesNotYet.reduce((sum, mark) => sum + mark, 0) : 0), tilesInViewFirst,
     countedPlaces: () => countedJobs.length, shares: () => Array.from(shares || []), isCombining: () => combining,
-    drawn: () => drawn, map: mapView.map,
+    drawn: () => drawn, map: mapView.map, linkToShownList,
     // share of the hexagon picture that is painted (for the checks)
     paintedShare: () => { const canvas = mapView.hexagonCanvas, pixels = canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height).data; let painted = 0, looked = 0; for (let at = 3; at < pixels.length; at += 4 * 97) { looked++; if (pixels[at] > 0) painted++; } return painted / looked; }, backgroundAvailable: () => backgroundAvailable };
   removeOutdatedDataFiles(manifest);

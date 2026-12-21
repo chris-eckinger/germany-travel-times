@@ -1104,6 +1104,71 @@ async function runViewFirst(sizeName, browser) {
   await context.close();
 }
 
+// Direct links to the ready-made lists: the address names the list and the view; opening it shows that list from its
+// ready-made file with no calculation, also on a first visit.
+async function runLinks(sizeName, browser) {
+  const isPhone = sizeName === "phone";
+  const context = await browser.newContext(Object.assign({}, SIZES[sizeName], { permissions: ["clipboard-read", "clipboard-write"] })), page = await context.newPage();
+  const pageErrors = [], dialogs = [];
+  let answer = true;
+  page.on("pageerror", (error) => pageErrors.push(error.message));
+  page.on("dialog", (dialog) => { dialogs.push(dialog.message()); return answer ? dialog.accept() : dialog.dismiss(); });
+  await context.route("https://photon.komoot.io/**", (route) => route.abort("connectionreset"));
+  const loaded = () => page.waitForFunction(() => globalThis.germanyTravelTimes && germanyTravelTimes.calculations && document.querySelectorAll("#listSelect option").length > 1, null, { timeout: 120000 });
+  const settled = async () => { await loaded(); await page.waitForFunction(() => !germanyTravelTimes.state.places.length || (germanyTravelTimes.isComplete() && !germanyTravelTimes.isCombining()), null, { timeout: 120000, polling: 50 }); };
+  const openFresh = async (fragment) => { await page.goto("about:blank"); await page.goto(address + fragment); };
+  const look = () => page.evaluate(() => ({ places: germanyTravelTimes.state.places.length, direction: germanyTravelTimes.state.direction, kindOfDay: germanyTravelTimes.state.kindOfDay, ticketMode: germanyTravelTimes.state.ticketMode,
+    daypart: germanyTravelTimes.state.activeDaypart, calculations: germanyTravelTimes.calculations.state.finishedCount, values: Boolean(germanyTravelTimes.allValues()), hash: location.hash, chosen: document.querySelector("#listSelect").selectedOptions[0].textContent,
+    linkHidden: document.querySelector("#listLink").hidden, note: document.querySelector("#finderNote").hidden ? "" : document.querySelector("#finderNote").textContent }));
+
+  // A first visit with a link that names the list and a view.
+  const started = Date.now(), fragment = "#list=esn-east&direction=to&day=saturday&daypart=evening";
+  await openFresh(fragment); await settled();
+  const opened = await look();
+  check("link: an address that names a ready-made list opens it on a first visit, with the view it names and without a calculation",
+    opened.places === 8 && opened.direction === "to" && opened.kindOfDay === "saturday" && opened.ticketMode === "all" && opened.daypart === 2 && opened.calculations === 0 && opened.values && opened.chosen.startsWith("ESN East") && opened.hash === fragment,
+    JSON.stringify(opened) + "; " + ((Date.now() - started) / 1000).toFixed(1) + " s from opening the address to the picture");
+  await page.reload(); await settled();
+  const reloaded = await look();
+  check("link: after a reload the list, the view and the address are the same", reloaded.places === 8 && reloaded.hash === fragment && reloaded.direction === "to" && reloaded.daypart === 2 && reloaded.calculations === 0, JSON.stringify(reloaded));
+
+  // The copy control, and the address following the view.
+  await openPanel(page, isPhone, true);
+  await press(page, "#listLink", isPhone);
+  await page.waitForTimeout(300);
+  const copied = await page.evaluate(async () => ({ text: await navigator.clipboard.readText(), button: document.querySelector("#listLink").textContent, own: germanyTravelTimes.linkToShownList() }));
+  check("link: \"Copy link\" puts the link to the shown list and view on the clipboard and says so", copied.text === address + fragment && copied.text === copied.own && copied.button === "Link copied", JSON.stringify(copied));
+  await page.evaluate(() => document.querySelector("#directionSwitch button[data-value=from]").click());
+  await settled();
+  const switched = await look();
+  check("link: the address follows the view while the list is loaded unchanged", switched.hash === "#list=esn-east&day=saturday&daypart=evening" && !switched.linkHidden, switched.hash);
+
+  // An edit: the address no longer claims to be that list, and the copy control goes.
+  await page.evaluate(() => document.querySelector("#placesList button[title=Remove]").click());
+  await page.waitForFunction(() => germanyTravelTimes.state.places.length === 7, null, { timeout: 20000 });
+  const edited = await look();
+  check("link: once the list is edited the address drops the list's name and \"Copy link\" is gone", edited.places === 7 && edited.hash === "" && edited.linkHidden, JSON.stringify({ places: edited.places, hash: edited.hash, linkHidden: edited.linkHidden }));
+
+  // Own places in no list: the link asks before it replaces them, and a "no" keeps them.
+  answer = false; dialogs.length = 0;
+  await openFresh("#list=esn-north"); await loaded();
+  const refused = await look();
+  check("link: a visitor with own places that are in no list is asked before a link replaces them; after \"Cancel\" the places stay and the address drops the name", dialogs.length === 1 && refused.places === 7 && refused.hash === "", dialogs.join(" | ") + " -> " + refused.places + " places, address part \"" + refused.hash + "\"");
+  answer = true;
+  await page.evaluate(() => { location.hash = "#list=esn-germany"; });
+  await page.waitForFunction(() => germanyTravelTimes.state.places.length === 49, null, { timeout: 20000 });
+  await settled();
+  const pasted = await look();
+  check("link: a link put into the open page's address opens that list (short name esn-germany), in the standard view where the link names none", pasted.places === 49 && pasted.direction === "from" && pasted.kindOfDay === "weekday" && pasted.daypart === -1 && pasted.hash === "#list=esn-germany", JSON.stringify({ places: pasted.places, hash: pasted.hash, chosen: pasted.chosen, dialogs: dialogs.length }));
+
+  // An unknown name: the page as it was, with a note.
+  await openFresh("#list=no-such-list"); await settled();
+  const unknown = await look();
+  check("link: an unknown list name leaves the page as it was and says so in a note", unknown.places === 49 && /does not have/.test(unknown.note) && unknown.hash === "#list=esn-germany", unknown.note + " (address part now \"" + unknown.hash + "\")");
+  check("link: no script errors on the page", pageErrors.length === 0, pageErrors.join(" | "));
+  await context.close();
+}
+
 // The order of calculating a list: the place nearest the weighted middle first, then list order. The same three places
 // in two orders, one engine: both start with the middle place and end with exactly the same values.
 async function runOrder(sizeName, browser) {
@@ -1136,7 +1201,7 @@ async function runOrder(sizeName, browser) {
 
 // node site_check.js [quick | thorough | order] [laptop | phone]      order: only the check of the order of calculating a list
 (async () => {
-  const words = process.argv.slice(2), isQuick = words.includes("quick") || words.includes("order"), sizeNames = ["laptop", "phone"].filter((name) => !words.some((word) => word in SIZES) || words.includes(name));
+  const words = process.argv.slice(2), isQuick = words.includes("quick") || words.includes("order") || words.includes("links"), sizeNames = ["laptop", "phone"].filter((name) => !words.some((word) => word in SIZES) || words.includes(name));
   fs.mkdirSync(screenshotFolder, { recursive: true });
   checkFiles();
   const server = spawn("python3", ["-m", "http.server", String(port), "--bind", "127.0.0.1"], { cwd: siteFolder, stdio: "ignore" });
@@ -1147,8 +1212,9 @@ async function runOrder(sizeName, browser) {
     const browserServer = await chromium.launchServer(), browser = await chromium.connect(browserServer.wsEndpoint()), memory = watchMemory(browserServer.process().pid);
     try {
       if (words.includes("order")) await runOrder(sizeName, browser);
-      else if (isQuick) { await runQuick(sizeName, browser); await runViewFirst(sizeName, browser); }
-      else { await runSize(sizeName, browser, memory); await runLists(sizeName, browser, memory); await runReadyMade(sizeName, browser, memory); await runViewFirst(sizeName, browser); await runOrder(sizeName, browser); }
+      else if (words.includes("links")) await runLinks(sizeName, browser);
+      else if (isQuick) { await runQuick(sizeName, browser); await runViewFirst(sizeName, browser); await runLinks(sizeName, browser); }
+      else { await runSize(sizeName, browser, memory); await runLists(sizeName, browser, memory); await runReadyMade(sizeName, browser, memory); await runViewFirst(sizeName, browser); await runLinks(sizeName, browser); await runOrder(sizeName, browser); }
     } catch (error) { failure = failure || error; console.log("\nThe check stopped at " + sizeName + " size: " + (error && error.stack || error)); }
     finally { memory.stop(); await browser.close(); await browserServer.close(); }
   });

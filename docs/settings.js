@@ -89,6 +89,9 @@ export const settings = {
   singleResultsWaitingAtMost: 12,                    // single results wait to be packed while calculations run; beyond this many, one is packed at a time all the same
   placesNamedPerTile: 6,                             // with more places, a tile names only the nearest and the farthest three
   prestoredListsFile: "lists.json",
+  // Short names of ready-made lists in links (#list=esn-germany): link name -> the list's name in lists.json. A list
+  // without an entry is reached by its own name in small letters with hyphens (esn-east). Keep old names: links are passed on.
+  listLinkNames: { "esn-germany": "ESN Germany: all sections", "esn-south-west": "ESN South-West (SWAG)" },
   engineIdleMillisecondsBeforeRelease: 90000,
   // Calculations side by side, each in an engine of its own with its own timetable (about 0.4 GB each). The device
   // decides how many (engineLimitOf in calculations.js); these are the ceilings.
