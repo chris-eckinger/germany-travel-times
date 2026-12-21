@@ -2,9 +2,9 @@
 
 ```
 python3 -I package_site.py              # build site/ first
-node checks/site/site_check.js quick    # before every publish: 43 checks, about 2 minutes
-node checks/site/site_check.js          # the full check, laptop and phone size side by side: 186 checks, about 12 minutes
-node checks/site/site_check.js thorough # the full check plus the list of all 49 sections calculated in the page: 194 checks, about 13 minutes
+node checks/site/site_check.js quick    # before every publish: 45 checks, about 2 minutes
+node checks/site/site_check.js          # the full check, laptop and phone size side by side: 188 checks, about 12 minutes
+node checks/site/site_check.js thorough # the full check plus the list of all 49 sections calculated in the page: 196 checks, about 13 minutes
 node checks/site/site_check.js order    # only: a list starts with its central place and the result does not depend on the order (under 1 minute)
 node checks/site/site_check.js phone    # one size only (works with every mode)
 ```
@@ -13,7 +13,9 @@ Times are from runs on the build machine (4 cores) with nothing else running; wi
 
 **Changed on 21 Dec 2026 with the kept results in the compact layout.** What comes back from the browser's store is no longer exact, at either size. Three checks that compared every tile exactly after a reload ("second visit", "after a reload the eight places", "Delete them") now ask what the phone size already asked: the same tiles without a connection, every tile within the tolerance of the compact layout and at least 95% in the same colour step. Before each reload the check waits until everything is kept (`allKept`), which takes up to half a minute after a list is complete. Exact comparisons within one visit are unchanged.
 
-**Added on 21 Dec 2026 with "view first".** Six checks per size, in the quick and the full check: with the map zoomed in, the tiles in view have values before the calculation ends (the check makes the worker wait between the tiles in view and the rest, through `setPauseBeforeTheRest`); the map is moved away, zoomed out and brought back in that state; a daypart and the filter are used in it; at the end the tiles shown ahead have exactly the values they were shown with; with the whole country in view nothing is sent ahead. Two more per size in the full check: the same three places in two list orders are both calculated starting with the central place and end with exactly the same values.
+**Added on 21 Dec 2026 with "view first".** Six checks per size, in the quick and the full check: with the map zoomed in, the tiles in view have values before the calculation ends (the check makes the worker wait between the tiles in view and the rest, through `setPauseBeforeTheRest`); the map is moved away, zoomed out and brought back in that state; a daypart and the filter are used in it; at the end the tiles shown ahead have exactly the values they were shown with.
+
+**Added on 21 Dec 2026 with "coarse first".** Two checks per size, in the quick and the full check, in place of "with the whole country in view nothing is sent ahead": with the whole country in view the whole map is painted from one tile in seven before the calculation has ended (worker held as above) and at least three quarters of the tiles are then already in their final colour step; the finished values are exactly those of the same calculation with `coarseFirstResolution` set to 0. Two more per size in the full check: the same three places in two list orders are both calculated starting with the central place and end with exactly the same values.
 
 **Changed on 21 Dec 2026 with the calculations side by side.** At laptop size the page now runs up to three engines at once (the check's Chromium reports 4 cores), at phone size one. The comparison of the Leipzig tile with the weighted mean worked out in the check is now made before the glance at the other direction, not after it: since the sums of a long list are kept when the view is left, coming back shows them from the compact layout (within its tolerance) instead of calculating all places again, and a new check says so (no calculation "to" on the way back; laptop exactly as before, phone within the tolerance and at least 95% of the tiles in the same colour step).
 

@@ -1074,16 +1074,32 @@ async function runViewFirst(sizeName, browser) {
   const whole = await state();
   const largestDifference = await page.evaluate((known) => { const values = germanyTravelTimes.allValues(); let largest = 0; for (const [tile, value] of Object.entries(known)) { const now = values[tile] === values[tile] ? values[tile] : -1; largest = Math.max(largest, Math.abs(now - value)); } return largest; }, aheadValues);
   const done = await page.evaluate(() => germanyTravelTimes.calculations.state.finished[0]);
-  check("view first: when the calculation has ended every tile has its value, and the tiles shown ahead have exactly the values they were shown with", whole.finished === 1 && whole.ahead === 0 && whole.notYet === 0 && largestDifference === 0 && done.firstTileCount === partial.ahead,
+  check("view first: when the calculation has ended every tile has its value, and the tiles shown ahead have exactly the values they were shown with", whole.finished === 1 && whole.ahead === 0 && whole.notYet === 0 && largestDifference === 0 && done.firstTileCount === partial.ahead && done.stageCount === 2,
     "largest difference " + largestDifference + " min over " + Object.keys(aheadValues).length + " tiles; the tiles in view were ready " + done.firstSeconds.toFixed(2) + " s into the calculation (search " + done.searchSeconds.toFixed(2) + " s)");
-  // Zoomed out to the whole country the tiles in view are most of the map: everything is then done in one go.
-  await page.evaluate(() => germanyTravelTimes.map.jumpTo({ center: [10.4, 51.2], zoom: 5.3 }));
+  // Zoomed out to the whole country: a coarse preview of the whole map comes first (one tile in seven, each standing for
+  // its hexagon), then every tile's own value. First the same calculation without the preview, for the comparison.
+  await page.evaluate(() => { germanyTravelTimes.settings.coarseFirstResolution = 0; germanyTravelTimes.map.jumpTo({ center: [10.4, 51.2], zoom: 5.3 }); });
   await page.waitForTimeout(600);
   await openPanel(page, isPhone, true);
   await page.evaluate(() => document.querySelector("#directionSwitch button[data-value=to]").click());
   await page.waitForFunction(() => germanyTravelTimes.calculations.state.finishedCount === 2 && germanyTravelTimes.isComplete() && !germanyTravelTimes.isCombining(), null, { timeout: 120000, polling: 50 });
-  const wholeCountry = await page.evaluate(() => germanyTravelTimes.calculations.state.finished[0]);
-  check("view first: with the whole country in view nothing is sent ahead", wholeCountry.firstTileCount === 0 && wholeCountry.direction === "to");
+  const withoutPreview = await page.evaluate(() => germanyTravelTimes.calculations.state.finished[0]), digestWithout = await valuesDigest(page), valuesWithout = await valuesOf(page);
+  await page.evaluate(async () => { await germanyTravelTimes.store.clear(); await new Promise((resolve) => setTimeout(resolve, 300)); await germanyTravelTimes.store.clear(); });
+  await page.reload();
+  await page.waitForFunction(() => globalThis.germanyTravelTimes && germanyTravelTimes.calculations, null, { timeout: 120000 });
+  await page.evaluate(() => { germanyTravelTimes.calculations.setPauseBeforeTheRest(180000); germanyTravelTimes.map.jumpTo({ center: [10.4, 51.2], zoom: 5.3 }); });
+  await page.waitForFunction(() => germanyTravelTimes.tilesAhead() > 0, null, { timeout: 120000, polling: 20 });
+  await page.waitForTimeout(700);
+  const preview = await state(), previewValues = await valuesOf(page);
+  const previewAgainstFinal = compareValues(valuesWithout, previewValues);
+  await page.evaluate(() => germanyTravelTimes.calculations.setPauseBeforeTheRest(0));
+  await page.waitForFunction(() => germanyTravelTimes.isComplete() && !germanyTravelTimes.isCombining(), null, { timeout: 120000, polling: 50 });
+  const withPreview = await page.evaluate(() => germanyTravelTimes.calculations.state.finished[0]), digestWith = await valuesDigest(page);
+  check("coarse first: with the whole country in view, the whole map is painted from one tile in seven before the calculation has ended, and most tiles already have their final colour step",
+    preview.ahead === preview.all && preview.notYet === 0 && preview.finished === 0 && preview.running && preview.painted > 0.08 && withPreview.firstTileCount > preview.all / 9 && withPreview.firstTileCount < preview.all / 5 && previewAgainstFinal.sameStep > 0.75,
+    withPreview.firstTileCount + " of " + preview.all + " tiles ready " + withPreview.firstSeconds.toFixed(2) + " s into the calculation (search " + withPreview.searchSeconds.toFixed(2) + " s, whole tile step " + withPreview.tilesSeconds.toFixed(2) + " s); preview against final: " + (100 * previewAgainstFinal.sameStep).toFixed(1) + "% of the tiles in the same colour step");
+  check("coarse first: the finished result is exactly the one calculated without a preview, tile by tile", digestWith === digestWithout && withoutPreview.stageCount === 0 && withPreview.stageCount === 1 && withPreview.direction === "to",
+    digestWith + " and " + digestWithout + "; tile step without the preview " + withoutPreview.tilesSeconds.toFixed(2) + " s");
   check("view first: no script errors on the page", pageErrors.length === 0, pageErrors.slice(0, 3).join(" | "));
   await context.close();
 }

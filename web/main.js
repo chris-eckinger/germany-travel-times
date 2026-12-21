@@ -1,7 +1,7 @@
 // The page: places, switches, dayparts, search, and the wiring between the map, the calculations and the colours.
 import { settings, KINDS_OF_DAY, DIRECTIONS, TICKET_MODES } from "./settings.js";
 import { loadManifest, removeOutdatedDataFiles } from "./data.js";
-import { loadTiles, tileAt, hexagonAt, outlineOf, cornersOf, tilesInBox, tileHeights, tileIdentifierText, tileOfIdentifierText } from "./tiles.js";
+import { loadTiles, parentIdentifier, tileAt, hexagonAt, outlineOf, cornersOf, tilesInBox, tileHeights, tileIdentifierText, tileOfIdentifierText } from "./tiles.js";
 import { hourShares, minutesOfTile, createAccumulator, colourOf, colourNumbersOf, COLOUR_LIST as ALL_COLOURS, FIELD_ENDS, COLOUR_RANGES, minutesText, NO_CONNECTION_COLOUR } from "./combine.js";
 import { createCalculations } from "./calculations.js";
 import { openResultStore, dataVersionOf, shortHash, listKeyOf } from "./storage.js";
@@ -82,22 +82,32 @@ function placesAhead() {
   const target = targetOfPlaces(), used = [];
   // Kept: what belongs to a place that counts and is not in the sums yet (or not with a weight).
   calculations.forgetPartials((key) => target.has(key) && !(accumulator.weightOf(key) > 0));
-  for (const [key, partial] of calculations.partials) used.push({ key, weight: target.get(key).weight, partial });
+  for (const [key, parts] of calculations.partials) used.push({ key, weight: target.get(key).weight, parts });
   if (!used.length) return null;
-  const ahead = { keys: used.map((entry) => entry.key + "*" + entry.weight).join("\n"), sums: new Float32Array(tiles.count), weights: new Float32Array(tiles.count) };
+  const ahead = { keys: used.map((entry) => entry.key + "*" + entry.weight + "/" + entry.parts.length).join("\n"), sums: new Float32Array(tiles.count), weights: new Float32Array(tiles.count) };
   const noConnection = settings.noConnectionMinutes, hours = [];
   for (let hour = 0; hour < 24; hour++) if (shares[hour] > 0) hours.push(hour);
-  for (const { weight, partial } of used) {
-    for (let index = 0, base = 0; index < partial.tiles.length; index++, base += 24) {
-      let sum = 0, connected = false;
-      for (const hour of hours) { const minutes = partial.minutes[base + hour]; sum += shares[hour] * minutes; if (minutes < noConnection) connected = true; }
-      const tile = partial.tiles[index];
-      ahead.sums[tile] += connected ? weight * sum : NaN; ahead.weights[tile] += weight;
+  const own = new Float32Array(tiles.count), isKnown = new Uint8Array(tiles.count);
+  for (const { weight, parts } of used) {
+    isKnown.fill(0);
+    // The coarse preview first, then the tiles that are known exactly, which replace it where they lie.
+    for (const partial of [...parts].sort((first, second) => Boolean(second.standsFor) - Boolean(first.standsFor))) {
+      // A coarse preview: each of its tiles stands for all tiles of its hexagon (the tiles from it to the next one's).
+      const groupEnds = partial.standsFor && partial.standsFor.groupEnds;
+      for (let index = 0, base = 0; index < partial.tiles.length; index++, base += 24) {
+        let sum = 0, connected = false;
+        for (const hour of hours) { const minutes = partial.minutes[base + hour]; sum += shares[hour] * minutes; if (minutes < noConnection) connected = true; }
+        const tile = partial.tiles[index], value = connected ? sum : NaN;
+        if (groupEnds) for (let member = tile; member < groupEnds[index]; member++) { own[member] = value; isKnown[member] = 1; }
+        else { own[tile] = value; isKnown[tile] = 1; }
+      }
     }
+    for (let tile = 0; tile < tiles.count; tile++) if (isKnown[tile]) { ahead.sums[tile] += weight * own[tile]; ahead.weights[tile] += weight; }
   }
   return ahead;
 }
-function showValues() {
+// quietly: nothing in view has changed (a preview of the rest of the map has come in), so the map is not painted again now.
+function showValues(quietly) {
   shares = hourShares(state.dayparts, state.activeDaypart);
   countedJobs = calculations ? wantedJobs().filter((job) => accumulator.weightOf(calculations.keyOf(job)) > 0) : [];
   const ahead = heldBack ? null : placesAhead();
@@ -115,7 +125,7 @@ function showValues() {
   } else tileValues = null;
   colouredTiles = tileValues ? colourNumbersOf(tileValues) : null;
   if (tilesNotYet) for (let tile = 0; tile < tiles.count; tile++) if (tilesNotYet[tile]) colouredTiles[tile] = NOT_YET_NUMBER;
-  drawHexagons(true); renderSelection();
+  drawHexagons(!quietly); renderSelection();
 }
 // The tiles a calculation starting now should do first: those in view and a margin around it, when the visitor has
 // zoomed in far enough for that to be a small part of all tiles. Otherwise null: everything in one go.
@@ -124,6 +134,35 @@ function tilesInViewFirst() {
   const box = mapView.box(settings.viewFirstMarginShare), most = settings.viewFirstLargestShareOfTiles * tiles.count;
   const found = tilesInBox(tiles, box.west, box.south, box.east, box.north);
   return found.length && found.length < most ? Int32Array.from(found) : null;
+}
+// Coarse first: one tile of every hexagon of the coarser resolution settings.coarseFirstResolution, evenly over the
+// whole map: { tiles: the first tile of each hexagon, groupEnds: per hexagon, the number of the tile after its last }.
+// The tiles are sorted by their id, so the tiles of one hexagon follow each other, and the first is its middle tile
+// wherever that one exists.
+let coarseSample = null;
+function coarseTilesFirst() {
+  const resolution = settings.coarseFirstResolution;
+  if (!tiles || !(resolution > 0 && resolution < tiles.resolution)) return null;
+  if (coarseSample && coarseSample.resolution === resolution) return coarseSample;
+  const first = [], ends = [];
+  let lastHigh = -1, lastLow = -1;
+  for (let tile = 0; tile < tiles.count; tile++) {
+    const [high, low] = parentIdentifier(tiles.high[tile], tiles.low[tile], resolution);
+    if (high !== lastHigh || low !== lastLow) { if (first.length) ends.push(tile); first.push(tile); lastHigh = high; lastLow = low; }
+  }
+  ends.push(tiles.count);
+  coarseSample = { resolution, tiles: Int32Array.from(first), groupEnds: Int32Array.from(ends) };
+  return coarseSample;
+}
+// What a calculation starting now does first, in stages: the tiles in view when the visitor has zoomed in, then a
+// coarse sample of the whole map (which is what is seen at once when the map is moved or zoomed out meanwhile).
+// The coarse preview is asked of one calculation at a time, and only where it is painted: for the first picture of a
+// list and for a single place added. For every place of a list it would cost time and show nothing new.
+function tilesToDoFirst(runningAlongside) {
+  const inView = tilesInViewFirst(), coarse = !runningAlongside && (!tileValues || calculations.openCount() <= 1) ? coarseTilesFirst() : null, stages = [];
+  if (inView) stages.push({ tiles: inView, standsFor: null });
+  if (coarse) stages.push({ tiles: coarse.tiles, standsFor: { groupEnds: coarse.groupEnds } });
+  return stages.length ? stages : null;
 }
 // The places that count, per calculation: key -> { weight, job }. Places on the same tile share a calculation; their weights add up.
 function targetOfPlaces(view) {
@@ -904,10 +943,11 @@ async function start() {
       start.partialsSeen = partialCount;
       // Painted at once when it is the first picture or the only calculation open (one place added). In the middle of a
       // list the picture changes with every place anyway; there the tiles sent ahead join the next painting.
-      if (!combining && (!tileValues || calculations.openCount() <= 1)) showValues();
+      // The coarse preview that follows the tiles in view changes nothing in view: it is taken in without painting.
+      if (!combining && (!tileValues || calculations.openCount() <= 1)) showValues(Boolean(tileValues) && calculations.state.partialStage > 0);
     }
   });
-  calculations.setFirstTilesSource(tilesInViewFirst);
+  calculations.setFirstTilesSource(tilesToDoFirst);
   loadingText = ""; showStartNote("");
   setUpSearch(); setUpLists(); renderSwitches(); renderDayparts(); renderPlaces(); renderLists(); renderMarkers(); renderCalculations(); renderStoredNote(); renderStatus();
   loadPrestoredLists().catch(() => { /* the page works without them */ });

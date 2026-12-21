@@ -5,15 +5,16 @@
 // lose their "may board" and "may alight" marks, so that no one can get on or off such a trip and the search never uses it.
 //
 // Messages in:   { type: "start", kindOfDay, ticketMode, engineFile, footpathsFile, tableFiles: [yesterday, today, tomorrow], tiles }
-//                { type: "calculate", identifier, tile, direction, firstTiles, pauseBeforeTheRest }
-//                    direction: "to" or "from". firstTiles (optional): the numbers of the tiles the visitor is looking at;
-//                    they are worked out first and sent ahead as "partial", the rest follows. pauseBeforeTheRest
-//                    (optional, for the checks): milliseconds to wait between the two.
+//                { type: "calculate", identifier, tile, direction, stages, pauseBeforeTheRest }
+//                    direction: "to" or "from". stages (optional): [{ tiles: numbers of tiles }, ...], worked out first, in
+//                    this order (the tiles the visitor is looking at; a sample of the whole map); each is sent ahead as a
+//                    "partial", then the rest follows. pauseBeforeTheRest (optional, for the checks): milliseconds to
+//                    wait after the first stage.
 //                { type: "continue" }                                         for the checks: ends that wait
 // Messages out:  { type: "loading", text }
 //                { type: "ready", loadSeconds, memoryBytes }
 //                { type: "progress", identifier, step, fraction }             step: "search" or "tiles"
-//                { type: "partial", identifier, tiles, minutes, seconds }     minutes: 24 per tile of tiles, in their order; seconds: since the calculation began
+//                { type: "partial", identifier, stage, tiles, minutes, seconds }     minutes: 24 per tile of tiles, in their order; seconds: since the calculation began
 //                { type: "result", identifier, minutes, searchSeconds, tilesSeconds, memoryBytes }
 //                { type: "failed", identifier, text }
 import { settings } from "./settings.js";
@@ -129,22 +130,28 @@ function fillDirectWalk(placeTile, first, count, chosen) {
 
 // Door to door for the tiles of a list, in any order, by the exact rule; minutesOfList gets 24 minutes per tile, in the list's order.
 // The steps are cut so that neither the tiles nor their access lists outgrow the room taken at the start.
-function evaluateChosen(placeTile, chosen, minutesOfList) {
+function evaluateChosen(placeTile, chosen, minutesOfList, reportProgress) {
   const step = settings.tilesPerEvaluationStep, accessOffsets = tiles.accessOffsets;
   for (let first = 0; first < chosen.length;) {
     let count = 0, entries = 0;
     const stationsRoom = new Int32Array(engine.memory.buffer, room.stations, room.mostEntries), secondsRoom = new Int32Array(engine.memory.buffer, room.seconds, room.mostEntries), offsetsRoom = new Int32Array(engine.memory.buffer, room.offsets, step + 1);
     while (count < step && first + count < chosen.length) {
-      const tile = chosen[first + count], from = accessOffsets[tile], length = accessOffsets[tile + 1] - from;
+      // A run of tiles that follow each other in the tile list: their access lists do too, and are copied in one piece.
+      const runStart = chosen[first + count], from = accessOffsets[runStart];
+      let runLength = 1;
+      while (count + runLength < step && first + count + runLength < chosen.length && chosen[first + count + runLength] === runStart + runLength && accessOffsets[runStart + runLength + 1] - from <= room.mostEntries - entries) runLength++;
+      const length = accessOffsets[runStart + runLength] - from;
       if (count && entries + length > room.mostEntries) break;
       stationsRoom.set(tiles.accessStations.subarray(from, from + length), entries); secondsRoom.set(tiles.accessSeconds.subarray(from, from + length), entries);
-      offsetsRoom[count] = entries; entries += length; count++;
+      for (let index = 0; index < runLength; index++) offsetsRoom[count + index] = entries + accessOffsets[runStart + index] - from;
+      entries += length; count += runLength;
     }
     offsetsRoom[count] = entries;
     fillDirectWalk(placeTile, first, count, chosen);
     engine.evaluate_tiles(count, room.offsets, room.stations, room.seconds, room.directWalk, EXACT_RULE, room.minutes);
     minutesOfList.set(new Uint16Array(engine.memory.buffer, room.minutes, count * HOURS), first * HOURS);
     first += count;
+    if (reportProgress) reportProgress(first);
   }
 }
 
@@ -163,17 +170,34 @@ async function calculate(message) {
 
   // 2. Door to door for every tile, by the exact rule, in steps so that the engine needs little extra room.
   const tilesStarted = performance.now(), minutes = new Uint16Array(tiles.count * HOURS), step = settings.tilesPerEvaluationStep;
-  // The tiles the visitor is looking at come first and are sent ahead. They are few (the page sees to that), so the
-  // pass over all tiles below simply does them once more: that costs their share of a second and keeps one single path
-  // to the result.
-  const firstTiles = message.firstTiles && message.firstTiles.length ? message.firstTiles : null;
-  if (firstTiles) {
-    const ahead = new Uint16Array(firstTiles.length * HOURS);
-    evaluateChosen(tile, firstTiles, ahead);
-    report({ type: "partial", identifier, tiles: firstTiles, minutes: ahead, seconds: (performance.now() - calculationStarted) / 1000 }, [ahead.buffer]);
-    if (message.pauseBeforeTheRest > 0) await new Promise((resolve) => { endPause = resolve; setTimeout(resolve, message.pauseBeforeTheRest); });
+  // What the page asks for first, in stages (the tiles in view; one tile of every coarser hexagon as a preview of the
+  // whole map), is worked out and sent ahead stage by stage. The tiles of a small stage are simply done once more in
+  // the pass over all tiles below: that costs their share of a second. After a large stage only the other tiles are
+  // done, each tile once.
+  const stages = (message.stages || []).filter((stage) => stage.tiles && stage.tiles.length);
+  let isDone = null, allDone = false;
+  for (const [number, stage] of stages.entries()) {
+    const ahead = new Uint16Array(stage.tiles.length * HOURS);
+    evaluateChosen(tile, stage.tiles, ahead);
+    if (stage.tiles.length * 50 > tiles.count) {
+      isDone = isDone || new Uint8Array(tiles.count);
+      for (let index = 0; index < stage.tiles.length; index++) { isDone[stage.tiles[index]] = 1; minutes.set(ahead.subarray(index * HOURS, index * HOURS + HOURS), stage.tiles[index] * HOURS); }
+    }
+    report({ type: "partial", identifier, stage: number, tiles: stage.tiles, minutes: ahead, seconds: (performance.now() - calculationStarted) / 1000 }, [ahead.buffer]);
+    if (number === 0 && message.pauseBeforeTheRest > 0) await new Promise((resolve) => { endPause = resolve; setTimeout(resolve, message.pauseBeforeTheRest); });
   }
-  for (let first = 0; first < tiles.count; first += step) {
+  if (isDone) {
+    let restCount = 0, doneCount = 0;
+    for (let other = 0; other < tiles.count; other++) if (!isDone[other]) restCount++;
+    doneCount = tiles.count - restCount;
+    const rest = new Int32Array(restCount), restMinutes = new Uint16Array(restCount * HOURS);
+    for (let other = 0, position = 0; other < tiles.count; other++) if (!isDone[other]) rest[position++] = other;
+    evaluateChosen(tile, rest, restMinutes, (done) => report({ type: "progress", identifier, step: "tiles", fraction: (doneCount + done) / tiles.count }));
+    // back into the order of the tile list: runs of neighbouring tiles in one piece
+    for (let index = 0; index < restCount;) { let runLength = 1; while (index + runLength < restCount && rest[index + runLength] === rest[index] + runLength) runLength++; minutes.set(restMinutes.subarray(index * HOURS, (index + runLength) * HOURS), rest[index] * HOURS); index += runLength; }
+    allDone = true;
+  }
+  for (let first = allDone ? tiles.count : 0; first < tiles.count; first += step) {
     const count = Math.min(step, tiles.count - first), firstAccess = tiles.accessOffsets[first], accessCount = tiles.accessOffsets[first + count] - firstAccess;
     const offsets = new Int32Array(engine.memory.buffer, room.offsets, count + 1);
     for (let index = 0; index <= count; index++) offsets[index] = tiles.accessOffsets[first + index] - firstAccess;

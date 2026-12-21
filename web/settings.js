@@ -60,6 +60,12 @@ export const settings = {
   // when those are fewer than this share of all tiles; otherwise it would save nothing.
   viewFirstLargestShareOfTiles: 0.2,
   viewFirstMarginShare: 0.2,                         // 0.2 on every side: the view times 1.4
+  // Coarse first: a sharpening preview. Right after its search a calculation works out one tile of every hexagon of
+  // this coarser resolution (7: one tile in seven), and the page paints the map from those: every tile takes the value
+  // of its hexagon's one tile until its own is in. Zoomed in, the tiles in view come first and exact (view first) and
+  // the preview covers the rest of the map. Asked of the first place of a list and of a single place added, not of
+  // every place of a list. The finished values are the same with or without it. 0 switches this off.
+  coarseFirstResolution: 7,
   // A list is calculated starting with the place nearest the weighted middle of its places (false: in list order).
   centralPlaceFirst: true,
   // Memory.
