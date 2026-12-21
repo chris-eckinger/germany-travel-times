@@ -2,9 +2,10 @@
 
 ```
 python3 -I package_site.py              # build site/ first
-node checks/site/site_check.js quick    # before every publish: 45 checks, about 2 minutes
-node checks/site/site_check.js          # the full check, laptop and phone size side by side: 188 checks, about 12 minutes
-node checks/site/site_check.js thorough # the full check plus the list of all 49 sections calculated in the page: 196 checks, about 13 minutes
+node checks/site/site_check.js quick    # before every publish: 63 checks, about 3 minutes
+node checks/site/site_check.js          # the full check, laptop and phone size side by side: 206 checks, about 12 minutes
+node checks/site/site_check.js thorough # the full check plus the list of all 49 sections calculated in the page: 214 checks, about 13 minutes
+node checks/site/site_check.js links    # only: direct links to the ready-made lists (about 1 minute)
 node checks/site/site_check.js order    # only: a list starts with its central place and the result does not depend on the order (under 1 minute)
 node checks/site/site_check.js phone    # one size only (works with every mode)
 ```
@@ -48,3 +49,5 @@ Then, in a third page, the ready-made results and the background: "ESN East" mus
 **Tested against a supplied answer only:** the Photon address search. Photon cannot be reached from the build machine, so the script answers the page's request itself with a reply in Photon's GeoJSON format. The fallback over the station names, the background map (OpenFreeMap) and everything else are tested for real.
 
 **Memory figures:** "engine memory" is the size of the WebAssembly memory. "Largest page process" is the peak resident memory of the browser process that holds the page and its worker, read from the system; in this headless Chromium the map is drawn by software, so the figure is higher than on a device with a graphics chip.
+
+**Added on 21 Dec 2026 with the direct links.** Nine checks per size, in the quick and the full check: an address that names a ready-made list and a view opens them on a first visit without a calculation; the same after a reload; "Copy link" puts the link on the clipboard and says so; the address follows the view; an edit of the list takes the name out of the address and hides "Copy link"; a visitor with own places in no list is asked first, and "Cancel" keeps them; a link put into the open page's address opens that list; an unknown name leaves the page as it was, with a note; no script errors.
