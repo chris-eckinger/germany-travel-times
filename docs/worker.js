@@ -1,6 +1,6 @@
-// The background worker: holds the WebAssembly engine with the timetable of one kind of day and runs one calculation at a time.
-// The engine's memory can only grow, so the page starts a fresh worker when another kind of day or another ticket mode is
-// needed; that is how the tables of the earlier one are released.
+// A background worker: holds the WebAssembly engine with the timetable of one kind of day and runs one calculation at a time.
+// The page may run several of these side by side (calculations.js). The engine's memory can only grow, so the page starts a
+// fresh worker when another kind of day or another ticket mode is needed; that is how the tables of the earlier one are released.
 // Ticket mode "deutschlandticket": while a table is loaded, the hops of every trip the Deutschlandticket does not cover
 // lose their "may board" and "may alight" marks, so that no one can get on or off such a trip and the search never uses it.
 //
@@ -11,8 +11,8 @@
 //                { type: "progress", identifier, step, fraction }             step: "search" or "tiles"
 //                { type: "result", identifier, minutes, searchSeconds, tilesSeconds, memoryBytes }
 //                { type: "failed", identifier, text }
-import { settings } from "./settings.js?v=cf0dede4e4";
-import { fetchDataFile, readContainerDirectory, unpackStream, unpackStreamInto } from "./data.js?v=cf0dede4e4";
+import { settings } from "./settings.js?v=3a6b9304c1";
+import { fetchDataFile, readContainerDirectory, unpackStream, unpackStreamInto } from "./data.js?v=3a6b9304c1";
 
 const NEVER = 0x3fffffff, DAY_SECONDS = 86400, CLOCK_LIMIT = 262144, HOURS = 24;
 const TO_PLACE = 0, FROM_PLACE = 1, EXACT_RULE = 0, LONGEST_ACCESS_LIST = 4096;

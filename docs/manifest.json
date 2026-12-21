@@ -1,6 +1,6 @@
 {
  "format": "containers GTTDATA1, see prep/README.md and walking/README.md",
- "packaged": "2026-12-20",
+ "packaged": "2026-12-21",
  "feed": {
   "source": "https://download.gtfs.de/germany/free/latest.zip",
   "version": "latest-free-20261219",

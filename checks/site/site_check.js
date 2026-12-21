@@ -429,6 +429,11 @@ async function runLists(sizeName, browser, memory) {
   record.east = Object.assign({ largestPageProcessMegabytes: memory.peak.largestPageProcessMegabytes }, east);
   check("the list \"ESN East\" replaces the places: 8 places, 7 calculations (the two Dresden sections share one tile and one calculation)", east.rows === 8 && east.finished === 7 && east.counted === 8 && east.markers === 8 && !east.failure && /^8 places/.test(east.status),
     record.eastSeconds.toFixed(0) + " s; " + east.names + "; results in memory " + east.inMemory);
+  const leipzig = await ownValueOfTile(page, leipzigTile);
+  record.eastLeipzig = leipzig;
+  check("East list: the value of the Leipzig Hbf tile equals the weighted mean worked out from the eight places' hourly minutes", Math.abs(leipzig.own - leipzig.shown) < 0.01 && leipzig.shown > 60 && leipzig.shown < 240 && leipzig.perPlace.length === 8,
+    "shown " + leipzig.shown.toFixed(2) + ", own " + leipzig.own.toFixed(2) + " min; " + leipzig.perPlace.map((place) => place.name + " " + Math.round(place.minutes)).join(", "));
+  exactValues[sizeName + " east to"] = await valuesOf(page);
   // --- the hint for a meeting place ---
   await page.waitForTimeout(3000);
   await press(page, "#meetingButton", isPhone);
@@ -438,12 +443,12 @@ async function runLists(sizeName, browser, memory) {
   await page.waitForTimeout(400);
   check("a loaded list shown \"to the places\" hints at \"from the places\" for a meeting place; one tap switches, and the hint is gone", east.hint && hinted.direction === "from" && !hinted.hint && (await page.evaluate(() => !document.getElementById("meetingHint").hidden)), await page.textContent("#meetingHint"));
   await waitUntilCombined(page, 300000);
+  // Coming back to a view costs no calculation: the single results are still at hand (laptop), or the sums were kept when
+  // the view was left (phone; those are in the compact layout, so the values are within its tolerance, no longer exact).
+  const cameBack = { toCalculations: await page.evaluate(() => germanyTravelTimes.calculations.state.finished.filter((done) => done.direction === "to").length), against: compareValues(exactValues[sizeName + " east to"], await valuesOf(page)) };
+  check("a glance at the other direction and back costs no calculation; the values are as before (laptop: exactly; phone: from the sums kept when the view was left, within the tolerance of the compact layout)",
+    cameBack.toCalculations === 7 && (isPhone ? cameBack.against.withinTolerance && cameBack.against.sameStep >= 0.95 : cameBack.against.exact), cameBack.toCalculations + " calculations \"to\"; " + cameBack.against.text);
   check("the list control names the loaded list", (await currentListText(page)) === "ESN East (8)" && (await page.evaluate(() => document.getElementById("listRename").hidden && document.getElementById("listDelete").hidden)), await currentListText(page));
-  const leipzig = await ownValueOfTile(page, leipzigTile);
-  record.eastLeipzig = leipzig;
-  check("East list: the value of the Leipzig Hbf tile equals the weighted mean worked out from the eight places' hourly minutes", Math.abs(leipzig.own - leipzig.shown) < 0.01 && leipzig.shown > 60 && leipzig.shown < 240 && leipzig.perPlace.length === 8,
-    "shown " + leipzig.shown.toFixed(2) + ", own " + leipzig.own.toFixed(2) + " min; " + leipzig.perPlace.map((place) => place.name + " " + Math.round(place.minutes)).join(", "));
-  exactValues[sizeName + " east to"] = await valuesOf(page);
   const eastMap = await page.evaluate(() => ({ painted: germanyTravelTimes.paintedShare(), hexagons: germanyTravelTimes.drawn().count }));
   check("East list: the combined map is drawn", eastMap.painted > 0.3 && eastMap.hexagons > 100, JSON.stringify(eastMap));
   await openPanel(page, isPhone, false);

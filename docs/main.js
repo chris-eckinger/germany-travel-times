@@ -1,13 +1,13 @@
 // The page: places, switches, dayparts, search, and the wiring between the map, the calculations and the colours.
-import { settings, KINDS_OF_DAY, DIRECTIONS, TICKET_MODES } from "./settings.js?v=cf0dede4e4";
-import { loadManifest, removeOutdatedDataFiles } from "./data.js?v=cf0dede4e4";
-import { loadTiles, tileAt, hexagonAt, outlineOf, cornersOf, tilesInBox, tileHeights, tileIdentifierText, tileOfIdentifierText } from "./tiles.js?v=cf0dede4e4";
-import { hourShares, minutesOfTile, createAccumulator, colourOf, colourNumbersOf, COLOUR_LIST as ALL_COLOURS, FIELD_ENDS, COLOUR_RANGES, minutesText, NO_CONNECTION_COLOUR } from "./combine.js?v=cf0dede4e4";
-import { createCalculations } from "./calculations.js?v=cf0dede4e4";
-import { openResultStore, dataVersionOf, shortHash, listKeyOf } from "./storage.js?v=cf0dede4e4";
-import { encodeSums, decodeSums } from "./compact.js?v=cf0dede4e4";
-import { createMapView, CREDITS } from "./mapview.js?v=cf0dede4e4";
-import { search, loadStations } from "./search.js?v=cf0dede4e4";
+import { settings, KINDS_OF_DAY, DIRECTIONS, TICKET_MODES } from "./settings.js?v=3a6b9304c1";
+import { loadManifest, removeOutdatedDataFiles } from "./data.js?v=3a6b9304c1";
+import { loadTiles, tileAt, hexagonAt, outlineOf, cornersOf, tilesInBox, tileHeights, tileIdentifierText, tileOfIdentifierText } from "./tiles.js?v=3a6b9304c1";
+import { hourShares, minutesOfTile, createAccumulator, colourOf, colourNumbersOf, COLOUR_LIST as ALL_COLOURS, FIELD_ENDS, COLOUR_RANGES, minutesText, NO_CONNECTION_COLOUR } from "./combine.js?v=3a6b9304c1";
+import { createCalculations } from "./calculations.js?v=3a6b9304c1";
+import { openResultStore, dataVersionOf, shortHash, listKeyOf } from "./storage.js?v=3a6b9304c1";
+import { decodeSums } from "./compact.js?v=3a6b9304c1";
+import { createMapView, CREDITS } from "./mapview.js?v=3a6b9304c1";
+import { search, loadStations } from "./search.js?v=3a6b9304c1";
 
 const element = (identifier) => document.getElementById(identifier);
 const DEFAULT_DAYPARTS = [
@@ -19,7 +19,7 @@ let manifest = null, tiles = null, stations = null, calculations = null, mapView
 let tileValues = null, tilesWithoutConnection = 0, smallestValue = Infinity, largestValue = -Infinity, colouredTiles = null, countedJobs = [], shares = null, drawn = null;
 let loadingText = "Loading…", backgroundAvailable = true, finderNoteTimer = null;
 let store = null, sumKept = "", sumTimer = null, batchTotal = 0;
-let sumsChanges = 0, foregroundComplete = false;
+let foregroundComplete = false;
 let accumulator = null, combining = false, changedWhileCombining = false, combiningText = "", prestoredLists = [], heldBack = false;
 const LONG_RUN_MARK = settings.storageKey + "-long-run";
 
@@ -69,12 +69,19 @@ const jobOfPlace = (place, view = state) => ({ identifierText: place.identifierT
 const wantedJobs = (view) => (heldBack ? [] : state.places.filter((place) => place.weight > 0).map((place) => jobOfPlace(place, view)));
 const viewNameOf = (view) => view.direction + "|" + view.kindOfDay + "|" + view.ticketMode;
 
-// Shows the values of the places that are in the sums: one pass over the hourly sums, no result needed.
+// Shows the values of the places that are in the sums: one pass over the hourly sums, no result needed. When neither
+// the sums nor the hours that count have changed since the last time, the picture is left as it is.
+let shownAs = null;
 function showValues() {
   shares = hourShares(state.dayparts, state.activeDaypart);
   countedJobs = calculations ? wantedJobs().filter((job) => accumulator.weightOf(calculations.keyOf(job)) > 0) : [];
-  if (shares && countedJobs.length) { tileValues = accumulator.values(shares); tilesWithoutConnection = 0; smallestValue = Infinity; largestValue = -Infinity; for (const value of tileValues) { if (value !== value) tilesWithoutConnection++; else { if (value < smallestValue) smallestValue = value; if (value > largestValue) largestValue = value; } } }
-  else tileValues = null;
+  const showAs = shares && countedJobs.length ? accumulator.version + "|" + shares.join(",") : "";
+  if (showAs === shownAs && Boolean(tileValues) === Boolean(showAs)) { renderSelection(); return; }
+  shownAs = showAs;
+  if (showAs) {
+    tileValues = accumulator.values(shares); tilesWithoutConnection = 0; smallestValue = Infinity; largestValue = -Infinity;
+    for (let tile = 0; tile < tileValues.length; tile++) { const value = tileValues[tile]; if (value !== value) tilesWithoutConnection++; else { if (value < smallestValue) smallestValue = value; if (value > largestValue) largestValue = value; } }
+  } else tileValues = null;
   colouredTiles = tileValues ? colourNumbersOf(tileValues) : null;
   drawHexagons(true); renderSelection();
 }
@@ -110,25 +117,29 @@ async function takeOverCompact(bytes, target, into) {
   into.fromCompact(decoded, placesOfFile);
   return true;
 }
-// The sums of an accumulator in the compact layout, as kept in the browser's storage. Pauses now and then to keep the page smooth.
-function compactOf(from) {
+// The sums of an accumulator with what the compact layout needs besides, as the result store takes them (store.writeSums).
+function sumsToKeep(from) {
   const content = from.toCompact(), job = from.jobOf(from.keys()[0]);
-  return encodeSums({ tileCount: content.tileCount, sums: content.sums, weightSum: content.weightSum, gaps: content.gaps, tolerance: settings.keptSumToleranceMinutes, toleranceShare: settings.keptSumToleranceShare, referenceCount: settings.keptSumReferenceCount,
-    description: { direction: job.direction, kindOfDay: job.kindOfDay, ticketMode: job.ticketMode, places: content.places } }, true);
+  return { tileCount: content.tileCount, sums: content.sums, weightSum: content.weightSum, gaps: content.gaps, tolerance: settings.keptSumToleranceMinutes, toleranceShare: settings.keptSumToleranceShare, referenceCount: settings.keptSumReferenceCount,
+    description: { direction: job.direction, kindOfDay: job.kindOfDay, ticketMode: job.ticketMode, places: content.places } };
 }
 // A list too long for its single results to be kept is kept as its sums, once they are complete and have stopped changing.
-function keepSumsSoon() {
+// The sums are copied when they are handed over, and packed and written by the store's worker.
+let sumWaiting = "";               // the signature of complete sums that are still to be kept, or ""
+async function keepSumsNow() {
   clearTimeout(sumTimer);
+  const signature = sumWaiting; sumWaiting = "";
+  if (!signature || combining || sumsSignature() !== signature) return;
+  sumKept = signature;
+  if (!(await store.writeSums(sumNameOf(signature), sumsToKeep(accumulator))) && sumKept === signature) sumKept = "";
+  updatePreparation();
+}
+function keepSumsSoon() {
+  clearTimeout(sumTimer); sumWaiting = "";
   const signature = sumsSignature();
   if (!store || accumulator.placeCount <= calculations.resultsKeptInMemory || signature === sumKept) return;
-  sumTimer = setTimeout(async () => {
-    if (combining || sumsSignature() !== signature) return;
-    sumKept = signature;
-    const changesBefore = sumsChanges, bytes = await compactOf(accumulator);
-    if (sumsChanges !== changesBefore) { if (sumKept === signature) sumKept = ""; keepSumsSoon(); return; }      // the sums changed while they were packed
-    if (!(await store.write(sumNameOf(signature), [bytes])) && sumKept === signature) sumKept = "";
-    updatePreparation();
-  }, settings.millisecondsBeforeSumsAreKept);
+  sumWaiting = signature;
+  sumTimer = setTimeout(keepSumsNow, settings.millisecondsBeforeSumsAreKept);
 }
 // Brings the hourly sums in line with the places, their weights and the results at hand, asks for the calculations
 // that are still needed, then shows the values. Only the places that changed are read or calculated.
@@ -153,7 +164,6 @@ async function refreshValues() {
           let bytes = null;
           if (isKept) bytes = await store.read(name, true);
           else try { const response = await fetch(new URL(readyMade.file, import.meta.url)); if (response.ok) bytes = await response.arrayBuffer(); } catch (error) { /* not reachable: calculated instead */ }
-          sumsChanges++;
           if (await takeOverCompact(bytes, target, accumulator)) { sumKept = signature; if (!isKept && store) store.write(name, [bytes]); }
           else { accumulator.reset(); if (isKept) await store.remove(name); else readyMadeThatFailed.add(readyMade.file); }           // damaged, or another list under the same name
           continue;
@@ -166,7 +176,7 @@ async function refreshValues() {
       // to be taken out of the sums. Starting afresh is better when it needs fewer calculations or when no place stays as it is.
       const lacking = changes.filter((change) => !calculations.has(change.key));
       const unchanged = accumulator.placeCount - changes.filter((change) => accumulator.weightOf(change.key) > 0).length;
-      if (accumulator.placeCount && (lacking.length > lackingAfresh || unchanged === 0)) { accumulator.reset(); sumsChanges++; continue; }
+      if (accumulator.placeCount && (lacking.length > lackingAfresh || unchanged === 0)) { accumulator.reset(); continue; }
       calculations.want(lacking.map((change) => change.job), !isLong);
       const ready = changes.filter((change) => calculations.has(change.key));
       if (!ready.length) { complete = !changes.length && target.size > 0; break; }
@@ -177,7 +187,7 @@ async function refreshValues() {
           minutes = await calculations.minutes(change.key);
         }
         if (!minutes) break;                                    // gone or damaged: the next round asks for its calculation
-        accumulator.setWeight(change.key, minutes, change.weight, change.job); sumsChanges++;
+        accumulator.setWeight(change.key, minutes, change.weight, change.job);
         if (changedWhileCombining) break;
       }
     }
@@ -306,9 +316,11 @@ function renderStatus() {
       // Two places on one tile share a calculation, so there can be fewer calculations than places.
       const open = calculations.openCount(); batchTotal = Math.max(batchTotal, open);
       const total = batchTotal, number = total - open + 1, share = running.step === "tiles" ? 0.7 + 0.3 * running.fraction : 0.35;
-      const recent = calculationState.finished.slice(0, 5), secondsLeft = recent.length ? (total - number + 1 - share) * recent.reduce((sum, done) => sum + done.seconds, 0) / recent.length : 0;
+      // Several calculations can run side by side: the rest is then done that many times sooner, and the line says how many run.
+      const sideBySide = Math.max(1, calculationState.runningCount);
+      const recent = calculationState.finished.slice(0, 5), secondsLeft = recent.length ? (total - number + 1 - share) * recent.reduce((sum, done) => sum + done.seconds, 0) / recent.length / sideBySide : 0;
       text = "Calculating " + number + " of " + total + (total > settings.placesNamedPerTile && recent.length ? " · " + (secondsLeft < 50 ? "under a minute" : "about " + Math.round(secondsLeft / 60) + " min") + " left · " : ": ") +
-        arrow(running.direction) + " " + running.name + (running.step === "tiles" ? " · tiles " + Math.round(running.fraction * 100) + "%" : " · searching the timetable");
+        (sideBySide > 1 ? sideBySide + " at a time" : arrow(running.direction) + " " + running.name + (running.step === "tiles" ? " · tiles " + Math.round(running.fraction * 100) + "%" : " · searching the timetable"));
       fraction = (number - 1 + share) / total; busy = true;
     } else if (combiningText) { text = combiningText + "…"; busy = true; }
     else if (heldBack) text = state.places.length + " places · not calculated (see the note under Places)";
@@ -326,7 +338,7 @@ function renderCalculations() {
   const calculationState = calculations.state, now = element("calculationNow"), list = element("calculationList"), failure = element("failureNote");
   failure.hidden = !calculationState.failure; failure.textContent = calculationState.failure ? calculationState.failure + " Changing a place or a switch tries again." : "";
   const running = calculationState.running;
-  now.textContent = running ? (running.background ? "In the background: " : "Running: ") + arrow(running.direction) + " " + running.name + ", " + kindLabel(running.kindOfDay) + ticketText(running.ticketMode) + " · " + calculationState.waiting + " waiting"
+  now.textContent = running ? (running.background ? "In the background: " : "Running: ") + arrow(running.direction) + " " + running.name + (calculationState.runningCount > 1 ? " and " + (calculationState.runningCount - 1) + " more side by side" : "") + ", " + kindLabel(running.kindOfDay) + ticketText(running.ticketMode) + " · " + calculationState.waiting + " waiting"
     : calculationState.loadingText ? calculationState.loadingText + "…" : calculationState.finished.length ? "" : "Nothing calculated yet. One calculation covers one place, one direction, one kind of day and one of \"all connections\" or \"D-Ticket only\".";
   list.textContent = "";
   for (const done of calculationState.finished) {
@@ -339,7 +351,7 @@ function renderCalculations() {
     detail.textContent = "search " + done.searchSeconds.toFixed(1) + " s + tiles " + done.tilesSeconds.toFixed(1) + " s" + (done.loadSeconds ? " · loading before it " + done.loadSeconds.toFixed(1) + " s" : "") + " · " + done.memoryMegabytes + " MB";
     row.append(name, time, detail); list.append(row);
   }
-  element("engineNote").textContent = calculationState.engine ? "Timetable in memory: " + kindLabel(calculationState.engine.kindOfDay) + ticketText(calculationState.engine.ticketMode) + ", " + calculationState.engine.memoryMegabytes + " MB. It is released when another kind of day or the other ticket setting is needed, or after a pause."
+  element("engineNote").textContent = calculationState.engine ? "Timetable in memory: " + kindLabel(calculationState.engine.kindOfDay) + ticketText(calculationState.engine.ticketMode) + ", " + (calculationState.engine.count > 1 ? calculationState.engine.count + " times " : "") + calculationState.engine.memoryMegabytes + " MB. It is released when another kind of day or the other ticket setting is needed, or after a pause."
     : calculationState.finished.length ? "The timetable has been released from memory; the results stay." : "";
 }
 
@@ -481,7 +493,7 @@ function placesChanged() { heldBack = false; foregroundComplete = false; persist
 
 const ALL_VIEWS = DIRECTIONS.flatMap((direction) => KINDS_OF_DAY.flatMap((kind) => TICKET_MODES.map((mode) => ({ direction: direction.key, kindOfDay: kind.key, ticketMode: mode.key }))));
 const PREPARATION_MARK = settings.storageKey + "-preparing";
-let preparation = null;            // { listSignature, listKey, working: { view, target, accumulator, open } or null, spare, readyCount, stopped }
+let preparation = null;            // { listSignature, listKey, working: { view, target, accumulator, open } or null, spare, beingKept: names of views on their way into the store, readyCount, stopped }
 let preparationPaused = false, preparationAsked = false, preparationClosedPage = false;
 // Phones prepare only on request: the engine takes most of the memory a phone browser gives a page, and a long list is
 // many minutes of work on battery. Not measured on a real phone.
@@ -504,7 +516,7 @@ function updatePreparation() {
   const list = store && savedListOnScreen(), wanted = list && (preparesByItself() || preparationAsked) && !preparationClosedPage;
   const listSignature = list ? listSignatureOf(state.places) : "";
   if (preparation && (!wanted || preparation.listSignature !== listSignature)) stopPreparation();
-  if (wanted && !preparation) preparation = { listSignature, listKey: shortHash(listSignature), working: null, spare: null, readyCount: 0, stopped: "" };
+  if (wanted && !preparation) preparation = { listSignature, listKey: shortHash(listSignature), working: null, spare: null, beingKept: new Set(), readyCount: 0, stopped: "" };
   if (preparation) {
     // The visitor has switched to the view that was being prepared: it is calculated in front now.
     if (preparation.working && viewNameOf(preparation.working.view) === viewNameOf(state)) { calculations.wantBackground([]); preparation.spare = preparation.working.accumulator; preparation.spare.reset(); preparation.working = null; }
@@ -512,7 +524,7 @@ function updatePreparation() {
     if (foregroundComplete && !preparation.working && !preparation.stopped) {
       // First the views that need the timetable already in memory, then those nearest to the one on screen.
       const distance = (view) => (view.ticketMode !== state.ticketMode ? 4 : 0) + (view.kindOfDay !== state.kindOfDay ? 2 : 0) + (view.direction !== state.direction ? 1 : 0);
-      const next = ALL_VIEWS.filter((view) => !viewIsReady(view)).sort((first, second) => distance(first) - distance(second))[0];
+      const next = ALL_VIEWS.filter((view) => !viewIsReady(view) && !preparation.beingKept.has(viewNameOf(view))).sort((first, second) => distance(first) - distance(second))[0];
       if (next) {
         const target = targetOfPlaces(next), work = preparation.working = { view: next, target, accumulator: preparation.spare || createAccumulator(tiles.count), open: new Set(target.keys()) };
         preparation.spare = null;
@@ -523,19 +535,23 @@ function updatePreparation() {
   }
   renderPreparation();
 }
-// A background result: into the sums of the view being prepared; when the view is complete it is kept.
+// A background result: into the sums of the view being prepared; when the view is complete it is kept. The store's
+// worker packs and writes it while the next view is already being calculated.
 async function takePrepared(work, job, minutes) {
   if (!preparation || preparation.working !== work) return;
   const key = calculations.keyOf(job);
   work.accumulator.setWeight(key, minutes, work.target.get(key).weight, job); work.open.delete(key);
   renderPreparation();
   if (work.open.size) return;
-  const owner = preparation, bytes = await compactOf(work.accumulator);
-  if (preparation !== owner || owner.working !== work) return;                     // the list was edited meanwhile
-  const kept = await store.write(sumNameOf(signatureOf([...work.target].map(([targetKey, entry]) => [targetKey, entry.weight]))), [bytes], owner.listKey);
-  if (preparation !== owner || owner.working !== work) return;
-  if (!kept) owner.stopped = "the browser's storage for results is full";
+  const owner = preparation, viewName = viewNameOf(work.view);
+  const writing = store.writeSums(sumNameOf(signatureOf([...work.target].map(([targetKey, entry]) => [targetKey, entry.weight]))), sumsToKeep(work.accumulator), owner.listKey);
+  owner.beingKept.add(viewName);
   work.accumulator.reset(); owner.spare = work.accumulator; owner.working = null;
+  updatePreparation();
+  const kept = await writing;
+  owner.beingKept.delete(viewName);
+  if (preparation !== owner) return;                                               // the list was edited meanwhile
+  if (!kept) owner.stopped = "the browser's storage for results is full";
   updatePreparation();
 }
 // What the line under the list says: { text, button, offer }.
@@ -707,7 +723,8 @@ function renderFilter() {
   element("filterValue").textContent = choices.length < 2 ? "" : within ? "within " + timeText(within) : "all (up to " + timeText(choices[choices.length - 1]) + ")";
   slider.oninput = () => { const chosen = filterChoices()[Number(slider.value)]; state.filterMinutes = Number(slider.value) >= Number(slider.max) ? 0 : chosen; persist(); renderFilter(); drawHexagons(true); };
 }
-function switchesChanged() { foregroundComplete = false; persist(); renderSwitches(); renderLists(); refreshValues(); }
+// Complete sums that are still waiting to be kept are kept before the view changes: the visitor may well come back to them.
+function switchesChanged() { keepSumsNow(); foregroundComplete = false; persist(); renderSwitches(); renderLists(); refreshValues(); }
 
 function renderDayparts() {
   const bar = element("daypartBar"); bar.textContent = "";

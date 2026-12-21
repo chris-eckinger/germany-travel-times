@@ -3,12 +3,14 @@
 ```
 python3 -I package_site.py              # build site/ first
 node checks/site/site_check.js quick    # before every publish: 31 checks, under 1 minute
-node checks/site/site_check.js          # the full check, laptop and phone size side by side: 168 checks, 8 to 9 minutes
-node checks/site/site_check.js thorough # the full check plus the list of all 49 sections calculated in the page: 176 checks, about 11 minutes
+node checks/site/site_check.js          # the full check, laptop and phone size side by side: 170 checks, 8 to 11 minutes
+node checks/site/site_check.js thorough # the full check plus the list of all 49 sections calculated in the page: 178 checks, about 11 minutes
 node checks/site/site_check.js phone    # one size only (works with every mode)
 ```
 
 Times are from runs on the build machine (4 cores) with nothing else running; with other heavy work on the machine the same full check took 75 minutes. Every line starts with the minutes and seconds since the start, so a slow step shows.
+
+**Changed on 21 Dec 2026 with the calculations side by side.** At laptop size the page now runs up to three engines at once (the check's Chromium reports 4 cores), at phone size one. The comparison of the Leipzig tile with the weighted mean worked out in the check is now made before the glance at the other direction, not after it: since the sums of a long list are kept when the view is left, coming back shows them from the compact layout (within its tolerance) instead of calculating all places again, and a new check says so (no calculation "to" on the way back; laptop exactly as before, phone within the tolerance and at least 95% of the tiles in the same colour step).
 
 **Quick check.** At both sizes: the page starts and paints the grey tiles; the search finds Frankfurt Hbf and the selection card opens; one place is calculated, the map is coloured and one known travel time is plausible; direction, kind of day and ticket switch each cause one calculation with other values; a daypart and the filter slider change the picture without a calculation; pointing at a tile (laptop) and tapping it show its travel time; the prestored list "ESN East" is coloured from its ready-made result with one download and no calculation; no script errors. It also runs the checks of the files in `site/`. It does not write `results.json` or screenshots. It proves that things are wired together, nothing more.
 

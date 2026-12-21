@@ -1,5 +1,5 @@
 {
- "date": "2026-12-20T23:40:59.142Z",
+ "date": "2026-12-21T15:57:20.544Z",
  "sizes": {
   "laptop": {
    "calculations": [
@@ -8,10 +8,10 @@
      "direction": "to",
      "kindOfDay": "weekday",
      "ticketMode": "all",
-     "searchSeconds": 1.8105,
-     "tilesSeconds": 0.9891000000014901,
-     "seconds": 2.986800000000745,
-     "loadSeconds": 0.6225999999977648,
+     "searchSeconds": 2.694100000000559,
+     "tilesSeconds": 1.6173999999994413,
+     "seconds": 4.3115000000000006,
+     "loadSeconds": 1.0648999999994413,
      "memoryMegabytes": 369
     },
     {
@@ -19,9 +19,9 @@
      "direction": "to",
      "kindOfDay": "weekday",
      "ticketMode": "all",
-     "searchSeconds": 1.6408999999985099,
-     "tilesSeconds": 0.8916000000014901,
-     "seconds": 2.70560000000149,
+     "searchSeconds": 1.6734000000003726,
+     "tilesSeconds": 1.4379000000003725,
+     "seconds": 3.111300000000745,
      "loadSeconds": 0,
      "memoryMegabytes": 369
     },
@@ -30,9 +30,9 @@
      "direction": "to",
      "kindOfDay": "weekday",
      "ticketMode": "all",
-     "searchSeconds": 1.5035,
-     "tilesSeconds": 0.9233000000007451,
-     "seconds": 2.4421000000014903,
+     "searchSeconds": 1.67,
+     "tilesSeconds": 1.5676000000005588,
+     "seconds": 3.2376000000005587,
      "loadSeconds": 0,
      "memoryMegabytes": 369
     },
@@ -41,9 +41,9 @@
      "direction": "from",
      "kindOfDay": "weekday",
      "ticketMode": "all",
-     "searchSeconds": 1.652,
-     "tilesSeconds": 0.7087000000029803,
-     "seconds": 2.374599999997765,
+     "searchSeconds": 1.7269000000003725,
+     "tilesSeconds": 1.2185,
+     "seconds": 2.9454000000003724,
      "loadSeconds": 0,
      "memoryMegabytes": 369
     },
@@ -52,10 +52,10 @@
      "direction": "from",
      "kindOfDay": "weekday",
      "ticketMode": "all",
-     "searchSeconds": 1.4218000000007451,
-     "tilesSeconds": 0.733,
-     "seconds": 2.168300000000745,
-     "loadSeconds": 0,
+     "searchSeconds": 1.2138999999994413,
+     "tilesSeconds": 1.4269000000003724,
+     "seconds": 2.640799999999814,
+     "loadSeconds": 0.8225,
      "memoryMegabytes": 369
     },
     {
@@ -63,9 +63,9 @@
      "direction": "from",
      "kindOfDay": "weekday",
      "ticketMode": "all",
-     "searchSeconds": 1.436,
-     "tilesSeconds": 0.7619000000022351,
-     "seconds": 2.21189999999851,
+     "searchSeconds": 1.5465,
+     "tilesSeconds": 1.2348999999994412,
+     "seconds": 2.781399999999441,
      "loadSeconds": 0,
      "memoryMegabytes": 369
     },
@@ -74,10 +74,10 @@
      "direction": "from",
      "kindOfDay": "friday",
      "ticketMode": "all",
-     "searchSeconds": 1.3992000000029803,
-     "tilesSeconds": 0.665,
-     "seconds": 2.07739999999851,
-     "loadSeconds": 1.3090999999977648,
+     "searchSeconds": 1.4009000000003726,
+     "tilesSeconds": 1.0660999999996275,
+     "seconds": 2.467,
+     "loadSeconds": 2.7121000000005586,
      "memoryMegabytes": 433
     },
     {
@@ -85,10 +85,10 @@
      "direction": "from",
      "kindOfDay": "sunday",
      "ticketMode": "all",
-     "searchSeconds": 1.08910000000149,
-     "tilesSeconds": 0.655800000000745,
-     "seconds": 1.7785,
-     "loadSeconds": 1.902300000000745,
+     "searchSeconds": 1.1274000000003725,
+     "tilesSeconds": 1.0832999999998136,
+     "seconds": 2.210700000000186,
+     "loadSeconds": 1.563,
      "memoryMegabytes": 457
     },
     {
@@ -96,14 +96,14 @@
      "direction": "from",
      "kindOfDay": "sunday",
      "ticketMode": "deutschlandticket",
-     "searchSeconds": 1.0285999999977649,
-     "tilesSeconds": 0.538699999999255,
-     "seconds": 1.5810999999977648,
-     "loadSeconds": 1.1133000000007451,
+     "searchSeconds": 1.05,
+     "tilesSeconds": 0.8671000000005588,
+     "seconds": 1.9171000000005587,
+     "loadSeconds": 1.7240999999996274,
      "memoryMegabytes": 457
     }
    ],
-   "firstLoadSeconds": 3.205,
+   "firstLoadSeconds": 5.204,
    "firstLoadDataFiles": 4,
    "backgroundMapAvailable": true,
    "oberurselToFrankfurtHauptbahnhofAt8": 33,
@@ -133,38 +133,38 @@
    ],
    "weekday": {
     "engineMemoryMegabytes": 369,
-    "largestPageProcessMegabytes": 1611,
-    "allBrowserProcessesMegabytes": 2263
+    "largestPageProcessMegabytes": 1772,
+    "allBrowserProcessesMegabytes": 2471
    },
    "frankfurtHauptbahnhofToOberurselAt17": 32,
    "friday": {
     "engineMemoryMegabytes": 433,
-    "largestPageProcessMegabytes": 1336,
-    "allBrowserProcessesMegabytes": 2068
+    "largestPageProcessMegabytes": 1771,
+    "allBrowserProcessesMegabytes": 2500
    },
    "sunday": {
     "engineMemoryMegabytes": 457,
-    "largestPageProcessMegabytes": 1440,
-    "allBrowserProcessesMegabytes": 2173
+    "largestPageProcessMegabytes": 1446,
+    "allBrowserProcessesMegabytes": 2178
    },
    "sundayTilesWithoutConnection": 126,
    "deutschlandticket": {
-    "seconds": 1.5810999999977648,
-    "loadSeconds": 1.1133000000007451,
+    "seconds": 1.9171000000005587,
+    "loadSeconds": 1.7240999999996274,
     "engineMemoryMegabytes": 457,
-    "largestPageProcessMegabytes": 1372,
+    "largestPageProcessMegabytes": 1349,
     "berlinTileMinutesAll": 335,
     "berlinTileMinutesTicket": 700,
     "tilesLarger": 519000,
     "tilesSmaller": 0
    },
-   "secondVisitSecondsUntilColoured": 4.632,
+   "secondVisitSecondsUntilColoured": 6.709,
    "secondVisitDataFilesDownloaded": 0,
-   "secondVisitMegabytesTransferred": 4.61,
+   "secondVisitMegabytesTransferred": 4.62,
    "lists": {
-    "eastSeconds": 21.511,
+    "eastSeconds": 19.866,
     "east": {
-     "largestPageProcessMegabytes": 1193,
+     "largestPageProcessMegabytes": 2277,
      "rows": 8,
      "finished": 7,
      "counted": 8,
@@ -213,7 +213,7 @@
       }
      ]
     },
-    "eastSecondsUntilColouredAfterReload": 7.353,
+    "eastSecondsUntilColouredAfterReload": 9.995,
     "eastStored": {
      "count": 7,
      "bytes": 79279675
@@ -240,9 +240,9 @@
     }
    },
    "readyMade": {
-    "eastSeconds": 2.902,
+    "eastSeconds": 4.847,
     "eastFile": "prestored-fe4616593f50b071-from-weekday-all.b5d61ffbb1.bin",
-    "eastOtherViewSeconds": 1.998,
+    "eastOtherViewSeconds": 2.881,
     "eastAgainstOwnCalculation": {
      "sameGrey": true,
      "exact": false,
@@ -253,7 +253,7 @@
      "sameStep": 0.9955829829389923,
      "text": "99.56% of the tiles in the same colour step, 98.5% within 2 min, largest difference 5.88 min, mean difference 0.069 min, the same tiles without a connection"
     },
-    "eastSecondsAfterReload": 6.179,
+    "eastSecondsAfterReload": 10.416,
     "eastStored": {
      "count": 4,
      "bytes": 10997699
@@ -268,50 +268,50 @@
      "sameStep": 0.9947319809166987,
      "text": "99.47% of the tiles in the same colour step, 97.1% within 2 min, largest difference 6.72 min, mean difference 0.079 min, the same tiles without a connection"
     },
-    "allSectionsSeconds": 3.473,
-    "allSectionsOtherViewSeconds": 2.235,
+    "allSectionsSeconds": 8.208,
+    "allSectionsOtherViewSeconds": 3.409,
     "allSectionsAgainstOwnCalculation": null,
-    "allSectionsLargestPageProcessMegabytes": 1302,
+    "allSectionsLargestPageProcessMegabytes": 2340,
     "gaveWay": [
      {
       "label": "another kind of day (Sunday), its timetable not in memory",
-      "secondsUntilTheVisitorsCalculationStarted": 1.979,
-      "secondsUntilShown": 6.255,
+      "secondsUntilTheVisitorsCalculationStarted": 2.942,
+      "secondsUntilShown": 8.292,
       "waitedFor": "the timetable to load again (the background calculation was dropped)",
       "calculations": 2
      },
      {
       "label": "D-Ticket only",
-      "secondsUntilTheVisitorsCalculationStarted": 1.982,
-      "secondsUntilShown": 6.145,
+      "secondsUntilTheVisitorsCalculationStarted": 2.763,
+      "secondsUntilShown": 8.249,
       "waitedFor": "the timetable to load again (the background calculation was dropped)",
       "calculations": 2
      }
     ],
-    "secondsUntilAnEditStoppedTheBackground": 0.579,
-    "secondsForTheRemainingViews": 108.954,
+    "secondsUntilAnEditStoppedTheBackground": 0.492,
+    "secondsForTheRemainingViews": 108.78,
     "twoPlacesStored": {
      "count": 19,
      "bytes": 110970631
     },
     "backgroundCalculations": 26,
     "secondsToSwitchToAPreparedView": [
-     1.035,
-     1.574,
-     1.627,
-     1.605
+     2.234,
+     2.912,
+     3.187,
+     2.903
     ],
     "packing": {
      "file": "prestored-fe4616593f50b071-from-weekday-all.b5d61ffbb1.bin",
      "readyMadeMegabytes": 2.031169,
-     "decodeSeconds": 0.52,
-     "decodeSecondsSmooth": 0.73,
-     "encodeSeconds": 2.95,
-     "encodeSecondsSmooth": 3.65,
+     "decodeSeconds": 1.05,
+     "decodeSecondsSmooth": 1.58,
+     "encodeSeconds": 5.63,
+     "encodeSecondsSmooth": 6.48,
      "packedInThePageMegabytes": 2.318071,
      "losslessMegabytes": 12.025267,
-     "losslessSeconds": 1.55,
-     "largestPageProcessMegabytes": 762
+     "losslessSeconds": 2.61,
+     "largestPageProcessMegabytes": 763
     }
    }
   },
@@ -322,10 +322,10 @@
      "direction": "to",
      "kindOfDay": "weekday",
      "ticketMode": "all",
-     "searchSeconds": 1.990199999999255,
-     "tilesSeconds": 0.8981999999992549,
-     "seconds": 2.905300000000745,
-     "loadSeconds": 0.6703999999985099,
+     "searchSeconds": 2.2617999999998135,
+     "tilesSeconds": 1.5536000000005588,
+     "seconds": 3.8154000000003725,
+     "loadSeconds": 1.1342000000001862,
      "memoryMegabytes": 369
     },
     {
@@ -333,9 +333,9 @@
      "direction": "to",
      "kindOfDay": "weekday",
      "ticketMode": "all",
-     "searchSeconds": 1.5022000000029803,
-     "tilesSeconds": 0.952,
-     "seconds": 2.467699999999255,
+     "searchSeconds": 2.2827000000001862,
+     "tilesSeconds": 1.6447000000001863,
+     "seconds": 3.9274000000003726,
      "loadSeconds": 0,
      "memoryMegabytes": 369
     },
@@ -344,9 +344,9 @@
      "direction": "to",
      "kindOfDay": "weekday",
      "ticketMode": "all",
-     "searchSeconds": 1.430199999999255,
-     "tilesSeconds": 0.8879000000022351,
-     "seconds": 2.3303999999985097,
+     "searchSeconds": 1.6406000000005587,
+     "tilesSeconds": 1.4025,
+     "seconds": 3.0431000000005586,
      "loadSeconds": 0,
      "memoryMegabytes": 369
     },
@@ -355,9 +355,9 @@
      "direction": "from",
      "kindOfDay": "weekday",
      "ticketMode": "all",
-     "searchSeconds": 1.42810000000149,
-     "tilesSeconds": 0.6983000000007451,
-     "seconds": 2.139199999999255,
+     "searchSeconds": 1.57,
+     "tilesSeconds": 1.1743999999994412,
+     "seconds": 2.744399999999441,
      "loadSeconds": 0,
      "memoryMegabytes": 369
     },
@@ -366,9 +366,9 @@
      "direction": "from",
      "kindOfDay": "weekday",
      "ticketMode": "all",
-     "searchSeconds": 1.2881000000014902,
-     "tilesSeconds": 0.7216999999992549,
-     "seconds": 2.022300000000745,
+     "searchSeconds": 1.5817000000001862,
+     "tilesSeconds": 1.1522999999998138,
+     "seconds": 2.734,
      "loadSeconds": 0,
      "memoryMegabytes": 369
     },
@@ -377,9 +377,9 @@
      "direction": "from",
      "kindOfDay": "weekday",
      "ticketMode": "all",
-     "searchSeconds": 1.4417000000029803,
-     "tilesSeconds": 0.727,
-     "seconds": 2.199,
+     "searchSeconds": 1.837699999999255,
+     "tilesSeconds": 1.2952000000001862,
+     "seconds": 3.132899999999441,
      "loadSeconds": 0,
      "memoryMegabytes": 369
     },
@@ -388,10 +388,10 @@
      "direction": "from",
      "kindOfDay": "friday",
      "ticketMode": "all",
-     "searchSeconds": 1.418,
-     "tilesSeconds": 0.707,
-     "seconds": 2.15060000000149,
-     "loadSeconds": 1.322300000000745,
+     "searchSeconds": 1.419,
+     "tilesSeconds": 1.1009000000003726,
+     "seconds": 2.519900000000373,
+     "loadSeconds": 1.758800000000745,
      "memoryMegabytes": 433
     },
     {
@@ -399,10 +399,10 @@
      "direction": "from",
      "kindOfDay": "sunday",
      "ticketMode": "all",
-     "searchSeconds": 0.9233999999985099,
-     "tilesSeconds": 0.6075,
-     "seconds": 1.562,
-     "loadSeconds": 1.1230999999977649,
+     "searchSeconds": 1.047,
+     "tilesSeconds": 0.9267999999998138,
+     "seconds": 1.9737999999998137,
+     "loadSeconds": 1.2998999999994412,
      "memoryMegabytes": 457
     },
     {
@@ -410,14 +410,14 @@
      "direction": "from",
      "kindOfDay": "sunday",
      "ticketMode": "deutschlandticket",
-     "searchSeconds": 0.9931000000014901,
-     "tilesSeconds": 0.533699999999255,
-     "seconds": 1.548300000000745,
-     "loadSeconds": 1.100800000000745,
+     "searchSeconds": 1.0960999999996275,
+     "tilesSeconds": 0.845,
+     "seconds": 1.9410999999996275,
+     "loadSeconds": 1.5427999999998137,
      "memoryMegabytes": 457
     }
    ],
-   "firstLoadSeconds": 2.682,
+   "firstLoadSeconds": 3.139,
    "firstLoadDataFiles": 4,
    "backgroundMapAvailable": true,
    "oberurselToFrankfurtHauptbahnhofAt8": 33,
@@ -447,38 +447,38 @@
    ],
    "weekday": {
     "engineMemoryMegabytes": 369,
-    "largestPageProcessMegabytes": 1396,
-    "allBrowserProcessesMegabytes": 1990
+    "largestPageProcessMegabytes": 1479,
+    "allBrowserProcessesMegabytes": 2074
    },
    "frankfurtHauptbahnhofToOberurselAt17": 32,
    "friday": {
     "engineMemoryMegabytes": 433,
-    "largestPageProcessMegabytes": 1135,
-    "allBrowserProcessesMegabytes": 1824
+    "largestPageProcessMegabytes": 1261,
+    "allBrowserProcessesMegabytes": 1914
    },
    "sunday": {
     "engineMemoryMegabytes": 457,
-    "largestPageProcessMegabytes": 1231,
-    "allBrowserProcessesMegabytes": 1923
+    "largestPageProcessMegabytes": 1294,
+    "allBrowserProcessesMegabytes": 1983
    },
    "sundayTilesWithoutConnection": 126,
    "deutschlandticket": {
-    "seconds": 1.548300000000745,
-    "loadSeconds": 1.100800000000745,
+    "seconds": 1.9410999999996275,
+    "loadSeconds": 1.5427999999998137,
     "engineMemoryMegabytes": 457,
-    "largestPageProcessMegabytes": 1145,
+    "largestPageProcessMegabytes": 1232,
     "berlinTileMinutesAll": 335,
     "berlinTileMinutesTicket": 700,
     "tilesLarger": 519000,
     "tilesSmaller": 0
    },
-   "secondVisitSecondsUntilColoured": 4.387,
+   "secondVisitSecondsUntilColoured": 5.253,
    "secondVisitDataFilesDownloaded": 0,
-   "secondVisitMegabytesTransferred": 3.92,
+   "secondVisitMegabytesTransferred": 3.93,
    "lists": {
-    "eastSeconds": 18.035,
+    "eastSeconds": 26.073,
     "east": {
-     "largestPageProcessMegabytes": 978,
+     "largestPageProcessMegabytes": 1126,
      "rows": 8,
      "finished": 7,
      "counted": 8,
@@ -527,36 +527,36 @@
       }
      ]
     },
-    "eastSecondsUntilColouredAfterReload": 5.208,
+    "eastSecondsUntilColouredAfterReload": 8.166,
     "eastStored": {
-     "count": 1,
-     "bytes": 3490396
+     "count": 2,
+     "bytes": 7032618
     },
     "eastAfterReload": {
      "sameGrey": true,
      "exact": false,
      "withinTolerance": true,
-     "largest": 5.0697021484375,
-     "mean": 0.011550803132067437,
-     "within2": 0.9864137620248261,
-     "sameStep": 0.9954973240921093,
-     "text": "99.55% of the tiles in the same colour step, 98.6% within 2 min, largest difference 5.07 min, mean difference 0.012 min, the same tiles without a connection"
+     "largest": 5.82464599609375,
+     "mean": 0.07850593156281846,
+     "within2": 0.9858849117527663,
+     "sameStep": 0.995461943264049,
+     "text": "99.55% of the tiles in the same colour step, 98.6% within 2 min, largest difference 5.82 min, mean difference 0.079 min, the same tiles without a connection"
     },
     "eastRemovalAgainstScratch": {
      "sameGrey": true,
      "exact": false,
      "withinTolerance": true,
-     "largest": 5.7034912109375,
-     "mean": 0.012994553264295463,
-     "within2": 0.975021135389394,
-     "sameStep": 0.994886539270857,
-     "text": "99.49% of the tiles in the same colour step, 97.5% within 2 min, largest difference 5.70 min, mean difference 0.013 min, the same tiles without a connection"
+     "largest": 11.0736083984375,
+     "mean": 0.15141670715972827,
+     "within2": 0.9146893749511186,
+     "sameStep": 0.9928549348806549,
+     "text": "99.29% of the tiles in the same colour step, 91.5% within 2 min, largest difference 11.07 min, mean difference 0.151 min, the same tiles without a connection"
     }
    },
    "readyMade": {
-    "eastSeconds": 1.592,
+    "eastSeconds": 4.026,
     "eastFile": "prestored-fe4616593f50b071-from-weekday-all.b5d61ffbb1.bin",
-    "eastOtherViewSeconds": 1.462,
+    "eastOtherViewSeconds": 2.038,
     "eastAgainstOwnCalculation": {
      "sameGrey": true,
      "exact": false,
@@ -567,7 +567,7 @@
      "sameStep": 0.9955829829389923,
      "text": "99.56% of the tiles in the same colour step, 98.5% within 2 min, largest difference 5.88 min, mean difference 0.069 min, the same tiles without a connection"
     },
-    "eastSecondsAfterReload": 5.49,
+    "eastSecondsAfterReload": 7.91,
     "eastStored": {
      "count": 4,
      "bytes": 10997699
@@ -585,37 +585,37 @@
     "gaveWay": [
      {
       "label": "another kind of day (Sunday), its timetable not in memory",
-      "secondsUntilTheVisitorsCalculationStarted": 1.61,
-      "secondsUntilShown": 6.274,
+      "secondsUntilTheVisitorsCalculationStarted": 2.668,
+      "secondsUntilShown": 9.168,
       "waitedFor": "the timetable to load again (the background calculation was dropped)",
       "calculations": 2
      },
      {
       "label": "D-Ticket only",
-      "secondsUntilTheVisitorsCalculationStarted": 1.403,
-      "secondsUntilShown": 5.688,
+      "secondsUntilTheVisitorsCalculationStarted": 2.25,
+      "secondsUntilShown": 7.839,
       "waitedFor": "the timetable to load again (the background calculation was dropped)",
       "calculations": 2
      }
     ],
-    "secondsUntilAnEditStoppedTheBackground": 0.207,
+    "secondsUntilAnEditStoppedTheBackground": 0.399,
     "packing": {
      "file": "prestored-fe4616593f50b071-from-weekday-all.b5d61ffbb1.bin",
      "readyMadeMegabytes": 2.031169,
-     "decodeSeconds": 0.53,
-     "decodeSecondsSmooth": 1.5,
-     "encodeSeconds": 2.98,
-     "encodeSecondsSmooth": 5.63,
+     "decodeSeconds": 1.34,
+     "decodeSecondsSmooth": 2.1,
+     "encodeSeconds": 4.99,
+     "encodeSecondsSmooth": 9.07,
      "packedInThePageMegabytes": 2.318071,
      "losslessMegabytes": 12.025267,
-     "losslessSeconds": 1.59,
-     "largestPageProcessMegabytes": 1278
+     "losslessSeconds": 2.97,
+     "largestPageProcessMegabytes": 1396
     }
    }
   }
  },
  "files": {
-  "count": 132,
+  "count": 133,
   "totalMegabytes": 280.7,
   "largestFile": "data/service-day-friday.fa433a0b46.bin",
   "largestFileMegabytes": 5.9
@@ -649,7 +649,7 @@
    "size": "",
    "name": "no file above 25 MB",
    "passed": true,
-   "detail": "data/service-day-friday.fa433a0b46.bin 5.9 MB; site 280.7 MB in 132 files"
+   "detail": "data/service-day-friday.fa433a0b46.bin 5.9 MB; site 280.7 MB in 133 files"
   },
   {
    "size": "",
@@ -697,13 +697,13 @@
    "size": "phone",
    "name": "page starts and loads the tiles",
    "passed": true,
-   "detail": "2.7 s, 4 data files downloaded"
+   "detail": "3.1 s, 4 data files downloaded"
   },
   {
    "size": "laptop",
    "name": "page starts and loads the tiles",
    "passed": true,
-   "detail": "3.2 s, 4 data files downloaded"
+   "detail": "5.2 s, 4 data files downloaded"
   },
   {
    "size": "phone",
@@ -720,6 +720,12 @@
   {
    "size": "phone",
    "name": "on a phone the other views of a saved list are not prepared by themselves (the switch is off)",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "size": "phone",
+   "name": "background map (OpenFreeMap) answered",
    "passed": true,
    "detail": ""
   },
@@ -742,12 +748,6 @@
    "detail": ""
   },
   {
-   "size": "phone",
-   "name": "background map (OpenFreeMap) answered",
-   "passed": true,
-   "detail": ""
-  },
-  {
    "size": "laptop",
    "name": "background map (OpenFreeMap) answered",
    "passed": true,
@@ -772,6 +772,12 @@
    "detail": ""
   },
   {
+   "size": "phone",
+   "name": "an earlier search answer is reused",
+   "passed": true,
+   "detail": "1 requests"
+  },
+  {
    "size": "laptop",
    "name": "search \"Oberursel Bahnhof\" through the Photon code path (answer supplied by the check)",
    "passed": true,
@@ -791,21 +797,15 @@
   },
   {
    "size": "phone",
-   "name": "an earlier search answer is reused",
+   "name": "fallback search over the station names when Photon does not answer",
    "passed": true,
-   "detail": "1 requests"
+   "detail": "stations: Frankfurt (Main) Hauptbahnhof | Frankfurt (Main) Hauptbahnhof tief | Frankfurt (Main) Hauptbahnhof Südseite"
   },
   {
    "size": "laptop",
    "name": "an earlier search answer is reused",
    "passed": true,
    "detail": "1 requests"
-  },
-  {
-   "size": "phone",
-   "name": "fallback search over the station names when Photon does not answer",
-   "passed": true,
-   "detail": "stations: Frankfurt (Main) Hauptbahnhof | Frankfurt (Main) Hauptbahnhof tief | Frankfurt (Main) Hauptbahnhof Südseite"
   },
   {
    "size": "laptop",
@@ -815,12 +815,6 @@
   },
   {
    "size": "phone",
-   "name": "fallback search finds \"Oberursel Bahnhof\" and marks the same tile",
-   "passed": true,
-   "detail": "Oberursel (Taunus) Bahnhof"
-  },
-  {
-   "size": "laptop",
    "name": "fallback search finds \"Oberursel Bahnhof\" and marks the same tile",
    "passed": true,
    "detail": "Oberursel (Taunus) Bahnhof"
@@ -839,9 +833,9 @@
   },
   {
    "size": "laptop",
-   "name": "a tap on the map selects the tile under the finger",
+   "name": "fallback search finds \"Oberursel Bahnhof\" and marks the same tile",
    "passed": true,
-   "detail": "Near Frankfurt (Main) Freßgass/Hauptwache"
+   "detail": "Oberursel (Taunus) Bahnhof"
   },
   {
    "size": "phone",
@@ -860,6 +854,12 @@
    "name": "the map shows values (hexagons drawn at tile level when zoomed in)",
    "passed": true,
    "detail": "{\"drawn\":{\"box\":{\"west\":8.643274461826058,\"east\":8.709549538173002,\"south\":50.0707727049894,\"north\":50.157733150776515},\"zoom\":12.5,\"levelNumber\":0,\"count\":67},\"painted\":0.9347054648687012,\"layer\":true,\"value\":25.30555534362793}"
+  },
+  {
+   "size": "laptop",
+   "name": "a tap on the map selects the tile under the finger",
+   "passed": true,
+   "detail": "Near Frankfurt (Main) Freßgass/Hauptwache"
   },
   {
    "size": "laptop",
@@ -922,6 +922,24 @@
    "detail": "98 positions; first: within 17 min; Within 17 min.  everything beyond. Weighted mean travel time"
   },
   {
+   "size": "phone",
+   "name": "both directions calculated for three places (6 calculations)",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "size": "phone",
+   "name": "Frankfurt Hbf tile to Oberursel tile, leaving 17-18 h, is plausible (22-45 min)",
+   "passed": true,
+   "detail": "32 min"
+  },
+  {
+   "size": "phone",
+   "name": "choosing a daypart changes the values without a new calculation",
+   "passed": true,
+   "detail": "25.6 -> 22.1 min"
+  },
+  {
    "size": "laptop",
    "name": "colours: every step of every range has one colour of its own, a value on a border belongs to the step above it, and inside a range lighter means shorter; no connection is grey",
    "passed": true,
@@ -947,21 +965,15 @@
   },
   {
    "size": "phone",
-   "name": "both directions calculated for three places (6 calculations)",
+   "name": "one Friday calculation runs with the Friday tables",
    "passed": true,
-   "detail": ""
+   "detail": "2.5 s, engine memory 433 MB, largest page process 1261 MB"
   },
   {
    "size": "phone",
-   "name": "Frankfurt Hbf tile to Oberursel tile, leaving 17-18 h, is plausible (22-45 min)",
+   "name": "the status line says how many places count when some have weight 0",
    "passed": true,
-   "detail": "32 min"
-  },
-  {
-   "size": "phone",
-   "name": "choosing a daypart changes the values without a new calculation",
-   "passed": true,
-   "detail": "25.6 -> 22.1 min"
+   "detail": "1 of 3 places count (the others have weight 0) · from · Friday"
   },
   {
    "size": "laptop",
@@ -977,27 +989,21 @@
   },
   {
    "size": "phone",
-   "name": "one Friday calculation runs with the Friday tables",
-   "passed": true,
-   "detail": "2.2 s, engine memory 433 MB, largest page process 1135 MB"
-  },
-  {
-   "size": "phone",
-   "name": "the status line says how many places count when some have weight 0",
-   "passed": true,
-   "detail": "1 of 3 places count (the others have weight 0) · from · Friday"
-  },
-  {
-   "size": "phone",
    "name": "one Sunday calculation runs with the Sunday tables (the most engine memory of the four kinds of day)",
    "passed": true,
-   "detail": "1.6 s, engine memory 457 MB, largest page process 1231 MB"
+   "detail": "2.0 s, engine memory 457 MB, largest page process 1294 MB"
   },
   {
    "size": "phone",
    "name": "Sunday: fewer than 1,000 tiles have no connection from the Oberursel place",
    "passed": true,
    "detail": "126 tiles"
+  },
+  {
+   "size": "phone",
+   "name": "the switch starts at \"All connections\"",
+   "passed": true,
+   "detail": ""
   },
   {
    "size": "laptop",
@@ -1012,12 +1018,6 @@
    "detail": "32 min"
   },
   {
-   "size": "phone",
-   "name": "the switch starts at \"All connections\"",
-   "passed": true,
-   "detail": ""
-  },
-  {
    "size": "laptop",
    "name": "choosing a daypart changes the values without a new calculation",
    "passed": true,
@@ -1027,7 +1027,7 @@
    "size": "phone",
    "name": "D-Ticket only: one new calculation with the timetable loaded again",
    "passed": true,
-   "detail": "1.5 s from the switch to the result, of which loading the timetable 1.1 s; engine memory 457 MB (all connections: 457 MB)"
+   "detail": "1.9 s from the switch to the result, of which loading the timetable 1.5 s; engine memory 457 MB (all connections: 457 MB)"
   },
   {
    "size": "phone",
@@ -1060,28 +1060,28 @@
    "detail": ""
   },
   {
-   "size": "laptop",
-   "name": "one Friday calculation runs with the Friday tables",
-   "passed": true,
-   "detail": "2.1 s, engine memory 433 MB, largest page process 1336 MB"
-  },
-  {
-   "size": "laptop",
-   "name": "the status line says how many places count when some have weight 0",
-   "passed": true,
-   "detail": "1 of 3 places count (the others have weight 0) · from · Friday"
-  },
-  {
    "size": "phone",
    "name": "back to \"All connections\": the earlier result is shown again without a new calculation",
    "passed": true,
    "detail": ""
   },
   {
+   "size": "laptop",
+   "name": "one Friday calculation runs with the Friday tables",
+   "passed": true,
+   "detail": "2.5 s, engine memory 433 MB, largest page process 1771 MB"
+  },
+  {
    "size": "phone",
    "name": "credits are on the map (timetable, OpenStreetMap, census, search, background map)",
    "passed": true,
    "detail": "OpenFreeMap © OpenMapTiles Data from OpenStreetMap | Timetable: DELFI e.V., prov…"
+  },
+  {
+   "size": "laptop",
+   "name": "the status line says how many places count when some have weight 0",
+   "passed": true,
+   "detail": "1 of 3 places count (the others have weight 0) · from · Friday"
   },
   {
    "size": "phone",
@@ -1108,10 +1108,34 @@
    "detail": ""
   },
   {
+   "size": "phone",
+   "name": "second visit: the map is coloured from the results kept in the browser, without a calculation and without loading the timetable; every tile has the value it had",
+   "passed": true,
+   "detail": "5.3 s from the reload to the coloured map; the first calculation of the first visit took 4.9 s after the page had loaded; Kept in this browser for your next visit: 9 results, 108 MB. They never leave this device."
+  },
+  {
+   "size": "phone",
+   "name": "second visit: no data file is downloaded again",
+   "passed": true,
+   "detail": "0 data requests, 3.93 MB transferred in total (page, libraries, map)"
+  },
+  {
+   "size": "phone",
+   "name": "second visit: the places are back",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "size": "phone",
+   "name": "no script errors on the page",
+   "passed": true,
+   "detail": ""
+  },
+  {
    "size": "laptop",
    "name": "one Sunday calculation runs with the Sunday tables (the most engine memory of the four kinds of day)",
    "passed": true,
-   "detail": "1.8 s, engine memory 457 MB, largest page process 1440 MB"
+   "detail": "2.2 s, engine memory 457 MB, largest page process 1446 MB"
   },
   {
    "size": "laptop",
@@ -1127,30 +1151,6 @@
   },
   {
    "size": "phone",
-   "name": "second visit: the map is coloured from the results kept in the browser, without a calculation and without loading the timetable; every tile has the value it had",
-   "passed": true,
-   "detail": "4.4 s from the reload to the coloured map; the first calculation of the first visit took 3.6 s after the page had loaded; Kept in this browser for your next visit: 9 results, 108 MB. They never leave this device."
-  },
-  {
-   "size": "phone",
-   "name": "second visit: no data file is downloaded again",
-   "passed": true,
-   "detail": "0 data requests, 3.92 MB transferred in total (page, libraries, map)"
-  },
-  {
-   "size": "phone",
-   "name": "second visit: the places are back",
-   "passed": true,
-   "detail": ""
-  },
-  {
-   "size": "phone",
-   "name": "no script errors on the page",
-   "passed": true,
-   "detail": ""
-  },
-  {
-   "size": "phone",
    "name": "the prestored lists are offered: all sections (49) and five regions (14, 10, 10, 8, 8)",
    "passed": true,
    "detail": "Prestored: ESN Germany: all sections (49), ESN South-West (SWAG) (14), ESN West (10), ESN North (10), ESN South-East (8), ESN East (8)"
@@ -1159,7 +1159,7 @@
    "size": "laptop",
    "name": "D-Ticket only: one new calculation with the timetable loaded again",
    "passed": true,
-   "detail": "1.6 s from the switch to the result, of which loading the timetable 1.1 s; engine memory 457 MB (all connections: 457 MB)"
+   "detail": "1.9 s from the switch to the result, of which loading the timetable 1.7 s; engine memory 457 MB (all connections: 457 MB)"
   },
   {
    "size": "laptop",
@@ -1231,13 +1231,13 @@
    "size": "laptop",
    "name": "second visit: the map is coloured from the results kept in the browser, without a calculation and without loading the timetable; every tile has the value it had",
    "passed": true,
-   "detail": "4.6 s from the reload to the coloured map; the first calculation of the first visit took 3.6 s after the page had loaded; Kept in this browser for your next visit: 9 results, 108 MB. They never leave this device."
+   "detail": "6.7 s from the reload to the coloured map; the first calculation of the first visit took 5.4 s after the page had loaded; Kept in this browser for your next visit: 9 results, 108 MB. They never leave this device."
   },
   {
    "size": "laptop",
    "name": "second visit: no data file is downloaded again",
    "passed": true,
-   "detail": "0 data requests, 4.61 MB transferred in total (page, libraries, map)"
+   "detail": "0 data requests, 4.62 MB transferred in total (page, libraries, map)"
   },
   {
    "size": "laptop",
@@ -1255,7 +1255,13 @@
    "size": "phone",
    "name": "the list \"ESN East\" replaces the places: 8 places, 7 calculations (the two Dresden sections share one tile and one calculation)",
    "passed": true,
-   "detail": "18 s; Berlin, Frankfurt (Oder), Greifswald, Halle, HTW Dresden, Jena, Potsdam, TU Dresden; results in memory 4"
+   "detail": "26 s; Berlin, Frankfurt (Oder), Greifswald, Halle, HTW Dresden, Jena, Potsdam, TU Dresden; results in memory 4"
+  },
+  {
+   "size": "phone",
+   "name": "East list: the value of the Leipzig Hbf tile equals the weighted mean worked out from the eight places' hourly minutes",
+   "passed": true,
+   "detail": "shown 153.44, own 153.44 min; Berlin 122, Frankfurt (Oder) 210, Greifswald 345, Halle 49, HTW Dresden 117, Jena 112, Potsdam 155, TU Dresden 117"
   },
   {
    "size": "laptop",
@@ -1271,15 +1277,15 @@
   },
   {
    "size": "phone",
-   "name": "the list control names the loaded list",
+   "name": "a glance at the other direction and back costs no calculation; the values are as before (laptop: exactly; phone: from the sums kept when the view was left, within the tolerance of the compact layout)",
    "passed": true,
-   "detail": "ESN East (8)"
+   "detail": "7 calculations \"to\"; 99.56% of the tiles in the same colour step, 98.6% within 2 min, largest difference 5.52 min, mean difference 0.063 min, the same tiles without a connection"
   },
   {
    "size": "phone",
-   "name": "East list: the value of the Leipzig Hbf tile equals the weighted mean worked out from the eight places' hourly minutes",
+   "name": "the list control names the loaded list",
    "passed": true,
-   "detail": "shown 153.44, own 153.44 min; Berlin 122, Frankfurt (Oder) 210, Greifswald 345, Halle 49, HTW Dresden 117, Jena 112, Potsdam 155, TU Dresden 117"
+   "detail": "ESN East (8)"
   },
   {
    "size": "phone",
@@ -1303,7 +1309,13 @@
    "size": "laptop",
    "name": "the list \"ESN East\" replaces the places: 8 places, 7 calculations (the two Dresden sections share one tile and one calculation)",
    "passed": true,
-   "detail": "22 s; Berlin, Frankfurt (Oder), Greifswald, Halle, HTW Dresden, Jena, Potsdam, TU Dresden; results in memory 7"
+   "detail": "20 s; Berlin, Frankfurt (Oder), Greifswald, Halle, HTW Dresden, Jena, Potsdam, TU Dresden; results in memory 7"
+  },
+  {
+   "size": "laptop",
+   "name": "East list: the value of the Leipzig Hbf tile equals the weighted mean worked out from the eight places' hourly minutes",
+   "passed": true,
+   "detail": "shown 153.44, own 153.44 min; Berlin 122, Frankfurt (Oder) 210, Greifswald 345, Halle 49, HTW Dresden 117, Jena 112, Potsdam 155, TU Dresden 117"
   },
   {
    "size": "laptop",
@@ -1313,15 +1325,15 @@
   },
   {
    "size": "laptop",
-   "name": "the list control names the loaded list",
+   "name": "a glance at the other direction and back costs no calculation; the values are as before (laptop: exactly; phone: from the sums kept when the view was left, within the tolerance of the compact layout)",
    "passed": true,
-   "detail": "ESN East (8)"
+   "detail": "7 calculations \"to\"; every tile exactly the same, the same tiles without a connection"
   },
   {
    "size": "laptop",
-   "name": "East list: the value of the Leipzig Hbf tile equals the weighted mean worked out from the eight places' hourly minutes",
+   "name": "the list control names the loaded list",
    "passed": true,
-   "detail": "shown 153.44, own 153.44 min; Berlin 122, Frankfurt (Oder) 210, Greifswald 345, Halle 49, HTW Dresden 117, Jena 112, Potsdam 155, TU Dresden 117"
+   "detail": "ESN East (8)"
   },
   {
    "size": "laptop",
@@ -1351,7 +1363,7 @@
    "size": "phone",
    "name": "after a reload the eight places are coloured from their stored sums (more places than results held in memory): no calculation, no timetable loaded, the same tiles without a connection, every tile within the tolerance of the compact layout and at least 95% in the same colour step",
    "passed": true,
-   "detail": "99.55% of the tiles in the same colour step, 98.6% within 2 min, largest difference 5.07 min, mean difference 0.012 min, the same tiles without a connection; 5.2 s from the reload to the coloured map (first time: 18 s); kept: 1 files, 3.5 MB"
+   "detail": "99.55% of the tiles in the same colour step, 98.6% within 2 min, largest difference 5.82 min, mean difference 0.079 min, the same tiles without a connection; 8.2 s from the reload to the coloured map (first time: 26 s); kept: 2 files, 7.0 MB"
   },
   {
    "size": "phone",
@@ -1363,7 +1375,7 @@
    "size": "phone",
    "name": "the own list loads again with its weight; the Leipzig tile follows the weights (from the stored sums: within their tolerance)",
    "passed": true,
-   "detail": "shown 149.81, own 149.97 min (all weights 1: 153.44)"
+   "detail": "shown 149.99, own 149.97 min (all weights 1: 153.44)"
   },
   {
    "size": "laptop",
@@ -1375,7 +1387,7 @@
    "size": "laptop",
    "name": "after a reload the eight places are coloured from their stored single results: no calculation, no timetable loaded, every tile as before",
    "passed": true,
-   "detail": "every tile exactly the same, the same tiles without a connection; 7.4 s from the reload to the coloured map (first time: 22 s); kept: 7 files, 79.3 MB"
+   "detail": "every tile exactly the same, the same tiles without a connection; 10.0 s from the reload to the coloured map (first time: 20 s); kept: 7 files, 79.3 MB"
   },
   {
    "size": "laptop",
@@ -1393,19 +1405,13 @@
    "size": "phone",
    "name": "\"Delete them\" empties the kept results; the seven places are then calculated from scratch; taking the eighth out of the stored sums had given the same tiles without a connection, every tile within the tolerance and at least 95% in the same colour step",
    "passed": true,
-   "detail": "99.49% of the tiles in the same colour step, 97.5% within 2 min, largest difference 5.70 min, mean difference 0.013 min, the same tiles without a connection; taking the place out of the stored sums needed 1 calculation; from scratch 7 calculations"
+   "detail": "99.29% of the tiles in the same colour step, 91.5% within 2 min, largest difference 11.07 min, mean difference 0.151 min, the same tiles without a connection; taking the place out of the stored sums needed 1 calculation; from scratch 7 calculations"
   },
   {
    "size": "phone",
    "name": "unsaved places: loading a list asks first; \"Cancel\" keeps them, \"OK\" replaces them",
    "passed": true,
    "detail": "confirm: Replace the 7 current places with “Check list” (8 places)? The current ones are not saved as a list."
-  },
-  {
-   "size": "phone",
-   "name": "an own list can be renamed and deleted; the places stay",
-   "passed": true,
-   "detail": ""
   },
   {
    "size": "laptop",
@@ -1414,6 +1420,12 @@
    "detail": "every tile exactly the same, the same tiles without a connection; taken out with the results in memory, 0 calculations; from scratch 7 calculations"
   },
   {
+   "size": "phone",
+   "name": "an own list can be renamed and deleted; the places stay",
+   "passed": true,
+   "detail": ""
+  },
+  {
    "size": "laptop",
    "name": "unsaved places: loading a list asks first; \"Cancel\" keeps them, \"OK\" replaces them",
    "passed": true,
@@ -1441,19 +1453,19 @@
    "size": "laptop",
    "name": "the prestored list \"ESN East\" is coloured from the site's ready-made result: one download, no calculation, no timetable and no engine loaded",
    "passed": true,
-   "detail": "2.9 s from choosing the list to the coloured map; prestored-fe4616593f50b071-from-weekday-all.b5d61ffbb1.bin"
-  },
-  {
-   "size": "phone",
-   "name": "a changed timetable version discards the kept results; the places are calculated again",
-   "passed": true,
-   "detail": "1 files kept before, 0 at the start with another version, 7 calculations"
+   "detail": "4.8 s from choosing the list to the coloured map; prestored-fe4616593f50b071-from-weekday-all.b5d61ffbb1.bin"
   },
   {
    "size": "laptop",
    "name": "\"to the places\": one more download and no calculation; against the page's own calculation of the same list: the same tiles without a connection, and at least 95% of the tiles in the same colour step",
    "passed": true,
-   "detail": "99.56% of the tiles in the same colour step, 98.5% within 2 min, largest difference 5.88 min, mean difference 0.069 min, the same tiles without a connection; 2.0 s"
+   "detail": "99.56% of the tiles in the same colour step, 98.5% within 2 min, largest difference 5.88 min, mean difference 0.069 min, the same tiles without a connection; 2.9 s"
+  },
+  {
+   "size": "phone",
+   "name": "a changed timetable version discards the kept results; the places are calculated again",
+   "passed": true,
+   "detail": "2 files kept before, 0 at the start with another version, 7 calculations"
   },
   {
    "size": "laptop",
@@ -1462,16 +1474,16 @@
    "detail": "8 places · to · Sunday · D‑Ticket only"
   },
   {
-   "size": "laptop",
-   "name": "a view seen before and a reload download no ready-made result again (they are kept in the browser); every tile as before",
-   "passed": true,
-   "detail": "6.2 s from the reload to the coloured map; kept: 4 files, 11.0 MB"
-  },
-  {
    "size": "phone",
    "name": "without storage for results the page calculates and colours the map as before, without an error, and says that nothing is kept",
    "passed": true,
    "detail": "This browser keeps no results between visits (its storage is switched off or not available)."
+  },
+  {
+   "size": "laptop",
+   "name": "a view seen before and a reload download no ready-made result again (they are kept in the browser); every tile as before",
+   "passed": true,
+   "detail": "10.4 s from the reload to the coloured map; kept: 4 files, 11.0 MB"
   },
   {
    "size": "phone",
@@ -1489,13 +1501,7 @@
    "size": "phone",
    "name": "the prestored list \"ESN East\" is coloured from the site's ready-made result: one download, no calculation, no timetable and no engine loaded",
    "passed": true,
-   "detail": "1.6 s from choosing the list to the coloured map; prestored-fe4616593f50b071-from-weekday-all.b5d61ffbb1.bin"
-  },
-  {
-   "size": "phone",
-   "name": "\"to the places\": one more download and no calculation; against the page's own calculation of the same list: the same tiles without a connection, and at least 95% of the tiles in the same colour step",
-   "passed": true,
-   "detail": "99.56% of the tiles in the same colour step, 98.5% within 2 min, largest difference 5.88 min, mean difference 0.069 min, the same tiles without a connection; 1.5 s"
+   "detail": "4.0 s from choosing the list to the coloured map; prestored-fe4616593f50b071-from-weekday-all.b5d61ffbb1.bin"
   },
   {
    "size": "laptop",
@@ -1505,15 +1511,21 @@
   },
   {
    "size": "phone",
-   "name": "Sunday and \"D-Ticket only\" each come with one more download and no calculation; a daypart still changes the values at once",
+   "name": "\"to the places\": one more download and no calculation; against the page's own calculation of the same list: the same tiles without a connection, and at least 95% of the tiles in the same colour step",
    "passed": true,
-   "detail": "8 places · to · Sunday · D‑Ticket only"
+   "detail": "99.56% of the tiles in the same colour step, 98.5% within 2 min, largest difference 5.88 min, mean difference 0.069 min, the same tiles without a connection; 2.0 s"
   },
   {
    "size": "laptop",
    "name": "all 49 sections are coloured from the ready-made result without a calculation, in both directions",
    "passed": true,
-   "detail": "3.5 s from choosing the list to the coloured map (2.2 s for the other direction); not compared with the page's own calculation (thorough run only); largest page process 1302 MB"
+   "detail": "8.2 s from choosing the list to the coloured map (3.4 s for the other direction); not compared with the page's own calculation (thorough run only); largest page process 2340 MB"
+  },
+  {
+   "size": "phone",
+   "name": "Sunday and \"D-Ticket only\" each come with one more download and no calculation; a daypart still changes the values at once",
+   "passed": true,
+   "detail": "8 places · to · Sunday · D‑Ticket only"
   },
   {
    "size": "laptop",
@@ -1525,7 +1537,7 @@
    "size": "phone",
    "name": "a view seen before and a reload download no ready-made result again (they are kept in the browser); every tile as before",
    "passed": true,
-   "detail": "5.5 s from the reload to the coloured map; kept: 4 files, 11.0 MB"
+   "detail": "7.9 s from the reload to the coloured map; kept: 4 files, 11.0 MB"
   },
   {
    "size": "laptop",
@@ -1546,16 +1558,10 @@
    "detail": ""
   },
   {
-   "size": "phone",
-   "name": "one place taken out of a ready-made result needs that one calculation only; against the seven places calculated from nothing: the same tiles without a connection, at least 95% of the tiles in the same colour step",
-   "passed": true,
-   "detail": "99.47% of the tiles in the same colour step, 97.1% within 2 min, largest difference 6.72 min, mean difference 0.079 min, the same tiles without a connection"
-  },
-  {
    "size": "laptop",
    "name": "a view the visitor switches to goes first: the background calculation is dropped and the visitor's own starts within 5 s",
    "passed": true,
-   "detail": "another kind of day (Sunday), its timetable not in memory: own calculation started after 1.98 s, shown after 6.3 s; D-Ticket only: own calculation started after 1.98 s, shown after 6.1 s"
+   "detail": "another kind of day (Sunday), its timetable not in memory: own calculation started after 2.94 s, shown after 8.3 s; D-Ticket only: own calculation started after 2.76 s, shown after 8.2 s"
   },
   {
    "size": "laptop",
@@ -1564,16 +1570,22 @@
    "detail": "Preparing the other views of this list: 4 of 16 (place 1 of 2) | 2 places · from · Sunday · D‑Ticket only"
   },
   {
+   "size": "laptop",
+   "name": "changing the list stops the background work at once, and it stays stopped while the places are not a saved list",
+   "passed": true,
+   "detail": "stopped after 0.49 s; note: none"
+  },
+  {
+   "size": "phone",
+   "name": "one place taken out of a ready-made result needs that one calculation only; against the seven places calculated from nothing: the same tiles without a connection, at least 95% of the tiles in the same colour step",
+   "passed": true,
+   "detail": "99.47% of the tiles in the same colour step, 97.1% within 2 min, largest difference 6.72 min, mean difference 0.079 min, the same tiles without a connection"
+  },
+  {
    "size": "phone",
    "name": "\"Clear\" removes all places of a stored list without a question; the tiles are pale grey again",
    "passed": true,
    "detail": ""
-  },
-  {
-   "size": "laptop",
-   "name": "changing the list stops the background work at once, and it stays stopped while the places are not a saved list",
-   "passed": true,
-   "detail": "stopped after 0.58 s; note: none"
   },
   {
    "size": "phone",
@@ -1603,7 +1615,7 @@
    "size": "phone",
    "name": "a view the visitor switches to goes first: the background calculation is dropped and the visitor's own starts within 5 s",
    "passed": true,
-   "detail": "another kind of day (Sunday), its timetable not in memory: own calculation started after 1.61 s, shown after 6.3 s; D-Ticket only: own calculation started after 1.40 s, shown after 5.7 s"
+   "detail": "another kind of day (Sunday), its timetable not in memory: own calculation started after 2.67 s, shown after 9.2 s; D-Ticket only: own calculation started after 2.25 s, shown after 7.8 s"
   },
   {
    "size": "phone",
@@ -1615,7 +1627,7 @@
    "size": "phone",
    "name": "changing the list stops the background work at once, and it stays stopped while the places are not a saved list",
    "passed": true,
-   "detail": "stopped after 0.21 s; note: none"
+   "detail": "stopped after 0.40 s; note: none"
   },
   {
    "size": "phone",
@@ -1633,7 +1645,7 @@
    "size": "laptop",
    "name": "switching to a prepared view shows it without a calculation",
    "passed": true,
-   "detail": "1.03 s, 1.57 s, 1.63 s, 1.60 s"
+   "detail": "2.23 s, 2.91 s, 3.19 s, 2.90 s"
   },
   {
    "size": "laptop",
@@ -1654,5 +1666,5 @@
    "detail": "{\"background\":false,\"painted\":0.9952685119470074,\"hexagons\":33808}"
   }
  ],
- "minutes": 7.9
+ "minutes": 10.3
 }
