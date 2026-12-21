@@ -59,12 +59,12 @@ export const settings = {
   tilesPerEvaluationStep: 16384,
   resultsKeptInMemory: 12,                           // single results held in memory, 26 MB each; with more places the page keeps only their sums
   resultsKeptInMemoryOnPhones: 4,                    // phones have less memory to spare while the timetable is loaded
-  // Results kept in the browser between visits (storage.js). A single result takes about 8 MB (compressed without loss).
-  // The sums of a list are kept in the compact layout (compact.js): hourly means in whole minutes, off by at most
-  // keptSumToleranceMinutes more (keptSumToleranceShare of the value for long times): 2 to 4 MB for a list of 8 or 49 places,
-  // 6 to 7 MB for one of 2 places (their sums are less smooth). All 16 views of a saved list are prepared in the background
-  // and kept: about 105 MB for a list of 2 places, 30 to 60 MB for a long one. The ceiling leaves room for five such lists
-  // next to the single results; views prepared in the background never push out what the visitor has looked at.
+  // Results kept in the browser between visits (storage.js). A single result is kept without loss: about 13 MB measured for
+  // one place "from" (earlier notes said about 8 MB). The sums of a list are kept in the compact layout (compact.js): hourly
+  // means in whole minutes, off by at most keptSumToleranceMinutes more (keptSumToleranceShare of the value for long times),
+  // 2 to 4 MB whatever the number of places. All 16 views of a saved list are prepared in the background and kept as sums:
+  // 30 to 60 MB a list. So the single results of the views a visitor has looked at take most of the room, not the sums.
+  // Views prepared in the background never push out what the visitor has looked at.
   resultStorageName: "germany-travel-times-results-v1",
   resultStorageMegabytes: 600,
   resultFormat: 2,                                   // raise when the stored files change their layout
