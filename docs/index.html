@@ -18,7 +18,7 @@
 <link rel="icon" href="icon-1-48.png" type="image/png" sizes="48x48">
 <link rel="apple-touch-icon" href="icon-1-180.png">
 <link rel="stylesheet" href="vendor/maplibre-gl.css">
-<link rel="stylesheet" href="style.css?v=ba98ff74c3">
+<link rel="stylesheet" href="style.css?v=26c9a34f9c">
 </head>
 <body>
 <div id="map" aria-label="Map of Germany"></div>
@@ -91,6 +91,14 @@
         <label id="prepareLabel" class="note"><input type="checkbox" id="prepareSwitch"> Prepare the other views of a saved list in the background (every direction, kind of day and ticket setting), so that switching is instant. It pauses whenever you need a calculation.</label>
         <div id="storedNote" class="note"><span id="storedText"></span> <button id="storedDelete" type="button" class="quiet" hidden>Delete them</button></div>
       </section>
+      <section id="trialSection" hidden>
+        <h2>Trials</h2>
+        <div class="note">Only shown with “trials” in the address. What is chosen stands in the address, so the same address shows the same on another device.</div>
+        <div class="note">Tile strength</div>
+        <div class="segments" id="strengthSwitch" title="Trial: how solid the tiles are"></div>
+        <div class="note">Lines between tiles (zoomed in)</div>
+        <div class="segments" id="linesSwitch" title="Trial: the lines between the tiles when zoomed in"></div>
+      </section>
       <section>
         <h2>About</h2>
         <div class="note" id="aboutText"></div>
@@ -112,6 +120,6 @@
 
 <script src="vendor/maplibre-gl.js"></script>
 <script src="vendor/h3-js.umd.js"></script>
-<script type="module" src="main.js?v=ba98ff74c3"></script>
+<script type="module" src="main.js?v=26c9a34f9c"></script>
 </body>
 </html>

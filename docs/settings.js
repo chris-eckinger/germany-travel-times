@@ -109,5 +109,19 @@ export const KINDS_OF_DAY = [
 // "deutschlandticket": only trips the Deutschlandticket covers (the marker of prep/ticket_coverage.py) may be used.
 export const TICKET_MODES = [{ key: "all", label: "All connections" }, { key: "deutschlandticket", label: "D-Ticket only" }];
 // "from" comes first and is where the page starts: people looking for a place to meet travel from their places.
+// ON TRIAL (the owner compares; shown only when the address carries "trials", see main.js). To end a trial: put the
+// winner into the settings above and remove the list here, its switch in index.html and its lines in main.js.
+// Tile strength: how solid the tiles are, in percent. The page's own is hexagonOpacity above.
+export const STRENGTH_TRIALS = [{ key: "68", label: "68%" }, { key: "75", label: "75%" }, { key: "80", label: "80%" }];
+// Lines between the tiles when zoomed in. "today": white at 30%, one pixel of the picture wide, which is half a screen
+// point on a phone. The others are as wide in screen points on every screen: cssWidth, with an optional edge under the
+// line (edgeColour, edgeCssWidth), from zoom fromZoom on (11.5 where none is given).
+export const LINE_TRIALS = [
+  { key: "today", label: "Today" },
+  { key: "light", label: "Light", colour: "rgba(255,255,255,0.85)", cssWidth: 1 },
+  { key: "dark", label: "Dark", colour: "rgba(20,20,26,0.42)", cssWidth: 1 },
+  { key: "edged", label: "Edged", colour: "rgba(20,20,26,0.6)", cssWidth: 1, edgeColour: "rgba(255,255,255,0.75)", edgeCssWidth: 2.6 },
+  { key: "early", label: "Dark, sooner", colour: "rgba(20,20,26,0.42)", cssWidth: 1, fromZoom: 10.5 },
+];
 export const DIRECTIONS = [{ key: "from", label: "← from the places" }, { key: "to", label: "→ to the places" }];
 

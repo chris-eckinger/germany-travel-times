@@ -26,7 +26,7 @@ export function createMapView(container, handlers) {
   hexagonCanvas.width = hexagonCanvas.height = 2;
   let hexagonCorners = [[0, 1], [1, 1], [1, 0], [0, 0]];
   const markers = [];
-  let markerPlaces = [], badgesOnPointing = false;
+  let markerPlaces = [], badgesOnPointing = false, pictureOpacity = settings.hexagonOpacity;
 
   // Our layers have to be put back whenever the style changes.
   function addOwnLayers() {
@@ -48,7 +48,7 @@ export function createMapView(container, handlers) {
     map.addLayer({ id: "place-outlines", type: "line", source: "place-outlines", paint: { "line-color": markerColour,
       "line-width": ["interpolate", ["exponential", 2], ["zoom"], 0, widthAtZoom0, zoomOfLargest, settings.markerOutlineLargestPixels, 24, settings.markerOutlineLargestPixels] } });
     map.addSource("selection", { type: "geojson", data: selectionData });
-    map.addLayer({ id: "hexagon-fill", type: "raster", source: "hexagons", paint: { "raster-opacity": settings.hexagonOpacity, "raster-fade-duration": 0 } }, below);
+    map.addLayer({ id: "hexagon-fill", type: "raster", source: "hexagons", paint: { "raster-opacity": pictureOpacity, "raster-fade-duration": 0 } }, below);
     map.addLayer({ id: "selection-halo", type: "line", source: "selection", paint: { "line-color": "#ffffff", "line-width": 5.5 } });
     map.addLayer({ id: "selection-line", type: "line", source: "selection", paint: { "line-color": "#0b0b0b", "line-width": 2.5 } });
   }
@@ -91,7 +91,7 @@ export function createMapView(container, handlers) {
       let width = container.clientWidth * marginFactor * sharpness, height = container.clientHeight * marginFactor * sharpness;
       const shrink = Math.min(1, settings.largestCanvasSide / Math.max(width, height));
       width = Math.max(2, Math.round(width * shrink)); height = Math.max(2, Math.round(height * shrink));
-      return { width, height, acrossFactor: width / (box.east - box.west) };
+      return { width, height, acrossFactor: width / (box.east - box.west), perScreenPoint: width / Math.max(1, container.clientWidth * marginFactor) };
     },
     // How many pixels of the picture a hexagon of this resolution is wide (0.0132 degrees of longitude at resolution 8 in
     // the middle of Germany; each coarser resolution is the square root of 7 times as wide).
@@ -150,9 +150,12 @@ export function createMapView(container, handlers) {
       this.showPicture(box);
       return found.length;
     },
+    // drawOutlines: false, true (the lines of today), or ON TRIAL a line style { colour, cssWidth, edgeColour, edgeCssWidth }.
     paintHexagons(box, groups, drawOutlines) {
+      const lineStyle = drawOutlines && drawOutlines.colour ? drawOutlines : null;
+      if (lineStyle) drawOutlines = false;
       const mercator = (latitude) => Math.log(Math.tan(Math.PI / 4 + Math.max(-85, Math.min(85, latitude)) * Math.PI / 360));
-      const top = mercator(box.north), bottom = mercator(box.south), { width, height, acrossFactor } = this.pictureOf(box);
+      const top = mercator(box.north), bottom = mercator(box.south), { width, height, acrossFactor, perScreenPoint } = this.pictureOf(box);
       hexagonCanvas.width = width; hexagonCanvas.height = height;                     // also clears it
       const context = hexagonCanvas.getContext("2d"), downFactor = height / (top - bottom);
       context.lineJoin = "round";
@@ -169,6 +172,22 @@ export function createMapView(container, handlers) {
             context.closePath();
           }
           context.fill(); context.stroke();   // the stroke closes the hairline gaps between neighbours
+        }
+      }
+      // ON TRIAL: the lines go over the finished fills in a pass of their own, so that no neighbour's fill covers half a
+      // line; the edge first (wider, under the line), then the line. Widths are in screen points.
+      if (lineStyle) for (const [colour, lineWidth] of [[lineStyle.edgeColour, lineStyle.edgeCssWidth], [lineStyle.colour, lineStyle.cssWidth]]) {
+        if (!colour) continue;
+        context.strokeStyle = colour; context.lineWidth = lineWidth * perScreenPoint;
+        for (const list of groups.values()) for (let first = 0; first < list.length; first += batch) {
+          context.beginPath();
+          for (let number = first, end = Math.min(list.length, first + batch); number < end; number++) {
+            const corners = list[number];
+            context.moveTo((corners[0] - box.west) * acrossFactor, (top - corners[1]) * downFactor);
+            for (let corner = 2; corner < corners.length; corner += 2) context.lineTo((corners[corner] - box.west) * acrossFactor, (top - corners[corner + 1]) * downFactor);
+            context.closePath();
+          }
+          context.stroke();
         }
       }
       this.showPicture(box);
@@ -214,6 +233,8 @@ export function createMapView(container, handlers) {
       }
     },
     // Without badges: show the badge and name of the place whose tile the pointer is on, or whose spot is within a few pixels.
+    // ON TRIAL: another strength of the tiles than the page's own.
+    setPictureOpacity(opacity) { pictureOpacity = opacity; if (map.getLayer("hexagon-fill")) map.setPaintProperty("hexagon-fill", "raster-opacity", opacity); },
     revealMarkers(x, y, placeNumber, none, reach) {
       if (!badgesOnPointing) return;
       markers.forEach((marker, number) => {

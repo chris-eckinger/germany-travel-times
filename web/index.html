@@ -91,6 +91,14 @@
         <label id="prepareLabel" class="note"><input type="checkbox" id="prepareSwitch"> Prepare the other views of a saved list in the background (every direction, kind of day and ticket setting), so that switching is instant. It pauses whenever you need a calculation.</label>
         <div id="storedNote" class="note"><span id="storedText"></span> <button id="storedDelete" type="button" class="quiet" hidden>Delete them</button></div>
       </section>
+      <section id="trialSection" hidden>
+        <h2>Trials</h2>
+        <div class="note">Only shown with “trials” in the address. What is chosen stands in the address, so the same address shows the same on another device.</div>
+        <div class="note">Tile strength</div>
+        <div class="segments" id="strengthSwitch" title="Trial: how solid the tiles are"></div>
+        <div class="note">Lines between tiles (zoomed in)</div>
+        <div class="segments" id="linesSwitch" title="Trial: the lines between the tiles when zoomed in"></div>
+      </section>
       <section>
         <h2>About</h2>
         <div class="note" id="aboutText"></div>

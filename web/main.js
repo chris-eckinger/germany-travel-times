@@ -1,5 +1,5 @@
 // The page: places, switches, dayparts, search, and the wiring between the map, the calculations and the colours.
-import { settings, KINDS_OF_DAY, DIRECTIONS, TICKET_MODES } from "./settings.js";
+import { settings, KINDS_OF_DAY, DIRECTIONS, TICKET_MODES, STRENGTH_TRIALS, LINE_TRIALS } from "./settings.js";
 import { loadManifest, removeOutdatedDataFiles } from "./data.js";
 import { loadTiles, parentIdentifier, tileAt, hexagonAt, outlineOf, cornersOf, tilesInBox, tileHeights, tileIdentifierText, tileOfIdentifierText } from "./tiles.js";
 import { hourShares, minutesOfTile, createAccumulator, colourOf, colourNumbersOf, COLOUR_LIST as ALL_COLOURS, FIELD_ENDS, COLOUR_RANGES, minutesText, NO_CONNECTION_COLOUR } from "./combine.js";
@@ -329,7 +329,7 @@ function drawHexagons(evenIfUnmoved, whileMoving) {
     for (const tile of found) if (COLOUR_LIST[tileColours[tile]]) lists[tileColours[tile]].push(cornersOf(tiles.levels[0], tile));
     // Several fields can share one colour (the grey beyond the filter): their tiles go into one group.
     lists.forEach((list, number) => { if (!list.length || !COLOUR_LIST[number]) return; const group = groups.get(COLOUR_LIST[number]); if (group) for (const corners of list) group.push(corners); else groups.set(COLOUR_LIST[number], list); });
-    mapView.paintHexagons(box, groups, zoom >= 11.5);
+    mapView.paintHexagons(box, groups, zoom >= (trialLines().fromZoom || 11.5) ? (trialLines().colour ? trialLines() : true) : false);
     count = found.length;
   }
   drawn = { box, zoom, levelNumber: 0, count };
@@ -556,13 +556,35 @@ function linkFragment() {
   if (daypart) parts.push("daypart=" + daypart);
   return "#" + parts.join("&");
 }
+// ON TRIAL: the trial switches. They show only when the address carries "trials" (#trials=1, or #list=esn-east&trials=1),
+// and what is chosen stands in the address too (&strength=75&lines=dark), so that it survives a reload and the same
+// address shows the same on another device. Without "trials" in the address the page's own settings apply. "Copy link"
+// never carries any of it, and the page writes these parts only into an address that already has "trials".
+const OWN_STRENGTH = String(Math.round(settings.hexagonOpacity * 100));
+const trial = { on: false, strength: OWN_STRENGTH, lines: LINE_TRIALS[0].key };
+const trialLines = () => LINE_TRIALS.find((style) => style.key === trial.lines) || LINE_TRIALS[0];
+function readTrials() {
+  const parts = new URLSearchParams(location.hash.slice(1)), known = (options, value, otherwise) => (options.some((option) => option.key === value) ? value : otherwise);
+  trial.on = parts.has("trials");
+  trial.strength = trial.on ? known(STRENGTH_TRIALS, parts.get("strength"), OWN_STRENGTH) : OWN_STRENGTH;
+  trial.lines = trial.on ? known(LINE_TRIALS, parts.get("lines"), LINE_TRIALS[0].key) : LINE_TRIALS[0].key;
+}
+const trialFragmentPart = () => (trial.on ? "trials=1" + (trial.strength !== OWN_STRENGTH ? "&strength=" + trial.strength : "") + (trial.lines !== LINE_TRIALS[0].key ? "&lines=" + trial.lines : "") : "");
+function applyTrials(repaint) {
+  element("trialSection").hidden = !trial.on;
+  mapView.setPictureOpacity(Number(trial.strength) / 100);
+  renderSwitch(element("strengthSwitch"), STRENGTH_TRIALS, trial.strength, (key) => { trial.strength = key; applyTrials(false); followAddress(); });
+  renderSwitch(element("linesSwitch"), LINE_TRIALS, trial.lines, (key) => { trial.lines = key; applyTrials(true); followAddress(); });
+  if (repaint && tiles) drawHexagons(true);
+}
 const linkToShownList = () => location.origin + location.pathname + linkFragment();
 // The address bar shows the link while a ready-made list is loaded unchanged, and loses it with the first edit.
 let addressFollows = false;
 const PAGE_TITLE = document.title;
 function followAddress() {
   if (!addressFollows) return;
-  const fragment = linkFragment(), current = fragment ? currentList() : null;
+  const listFragment = linkFragment(), current = listFragment ? currentList() : null, trialPart = trialFragmentPart();
+  const fragment = trialPart ? (listFragment ? listFragment + "&" : "#") + trialPart : listFragment;
   document.title = (current ? prestoredLists[current.index].name + " \u00b7 " : "") + PAGE_TITLE;      // the tab names the ready-made list that is shown
   try { if (location.hash !== fragment) history.replaceState(null, "", location.pathname + location.search + fragment); } catch (error) { /* the address stays as it is */ }
 }
@@ -605,7 +627,7 @@ function setUpLists() {
   };
   element("listLink").onclick = copyLink;
   // An address typed or pasted into the open page.
-  addEventListener("hashchange", () => { const linked = linkInAddress(); if (linked && openLinkedList(linked)) { switchesChanged(); renderDayparts(); placesChanged(); mapView.map.fitBounds(placesBounds(), { padding: 40, maxZoom: 9, duration: 0 }); } followAddress(); });
+  addEventListener("hashchange", () => { readTrials(); applyTrials(true); const linked = linkInAddress(); if (linked && openLinkedList(linked)) { switchesChanged(); renderDayparts(); placesChanged(); mapView.map.fitBounds(placesBounds(), { padding: 40, maxZoom: 9, duration: 0 }); } followAddress(); });
   const askName = (question, suggestion) => { const name = (prompt(question, suggestion) || "").trim().slice(0, 60); return name; };
   // Clearing asks first only when the places would be lost: several of them that are in no list.
   element("placesClear").onclick = () => {
@@ -980,6 +1002,7 @@ async function start() {
     onBackground: (isAvailable) => { backgroundAvailable = isAvailable; if (!isAvailable) showFinderNote("The background map is not answering. Everything else works; search for a place to find your way.", true); },
   });
 
+  readTrials(); applyTrials(false);
   manifest = await loadManifest();
   // The walking tables hold station numbers; they are only right together with the stations file they were built for.
   if (manifest.tiles.stations_identifier !== manifest.stations.identifier || manifest.footpaths.stations_identifier !== manifest.stations.identifier)

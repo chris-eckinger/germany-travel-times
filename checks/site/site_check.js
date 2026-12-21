@@ -1165,6 +1165,21 @@ async function runLinks(sizeName, browser) {
   await openFresh("#list=no-such-list"); await settled();
   const unknown = await look();
   check("link: an unknown list name leaves the page as it was and says so in a note", unknown.places === 49 && /does not have/.test(unknown.note) && unknown.hash === "#list=esn-germany", unknown.note + " (address part now \"" + unknown.hash + "\")");
+  // The trial switches: never without "trials" in the address; with it, the choices stand in the address and survive a reload.
+  const trialLook = () => page.evaluate(() => ({ shown: !document.querySelector("#trialSection").hidden, strength: germanyTravelTimes.map.getPaintProperty("hexagon-fill", "raster-opacity"), hash: location.hash, link: germanyTravelTimes.linkToShownList(),
+    lines: (document.querySelector("#linesSwitch button.on") || {}).textContent || "" }));
+  const withoutTrials = await trialLook();
+  await openFresh("#list=esn-east&trials=1&strength=75&lines=dark"); await settled();
+  await page.reload(); await settled();
+  const withTrials = await trialLook();
+  await page.evaluate(() => document.querySelector("#strengthSwitch button[data-value='68']").click());
+  const chosen = await trialLook();
+  await openFresh("#list=esn-east"); await settled();
+  const afterTrials = await trialLook();
+  check("trials: the trial switches show only with \"trials\" in the address; what is chosen stands in the address and survives a reload, \"Copy link\" never carries it, and a normal link shows the page's own settings again",
+    !withoutTrials.shown && withoutTrials.strength === 0.8 && withTrials.shown && withTrials.strength === 0.75 && withTrials.lines === "Dark" && withTrials.hash === "#list=esn-east&trials=1&strength=75&lines=dark" && withTrials.link === address + "#list=esn-east"
+      && chosen.strength === 0.68 && chosen.hash === "#list=esn-east&trials=1&strength=68&lines=dark" && !afterTrials.shown && afterTrials.strength === 0.8 && afterTrials.hash === "#list=esn-east",
+    JSON.stringify({ withoutTrials, withTrials, chosen, afterTrials }));
   check("link: no script errors on the page", pageErrors.length === 0, pageErrors.join(" | "));
   await context.close();
 }
