@@ -1,13 +1,13 @@
 // The page: places, switches, dayparts, search, and the wiring between the map, the calculations and the colours.
-import { settings, KINDS_OF_DAY, DIRECTIONS, TICKET_MODES } from "./settings.js?v=7aa048a52b";
-import { loadManifest, removeOutdatedDataFiles } from "./data.js?v=7aa048a52b";
-import { loadTiles, tileAt, hexagonAt, outlineOf, cornersOf, tilesInBox, tileHeights, tileIdentifierText, tileOfIdentifierText } from "./tiles.js?v=7aa048a52b";
-import { hourShares, minutesOfTile, createAccumulator, colourOf, colourNumbersOf, COLOUR_LIST as ALL_COLOURS, FIELD_ENDS, COLOUR_RANGES, minutesText, NO_CONNECTION_COLOUR } from "./combine.js?v=7aa048a52b";
-import { createCalculations } from "./calculations.js?v=7aa048a52b";
-import { openResultStore, dataVersionOf, shortHash, listKeyOf } from "./storage.js?v=7aa048a52b";
-import { decodeSums } from "./compact.js?v=7aa048a52b";
-import { createMapView, CREDITS } from "./mapview.js?v=7aa048a52b";
-import { search, loadStations } from "./search.js?v=7aa048a52b";
+import { settings, KINDS_OF_DAY, DIRECTIONS, TICKET_MODES } from "./settings.js?v=9e7f8443ba";
+import { loadManifest, removeOutdatedDataFiles } from "./data.js?v=9e7f8443ba";
+import { loadTiles, tileAt, hexagonAt, outlineOf, cornersOf, tilesInBox, tileHeights, tileIdentifierText, tileOfIdentifierText } from "./tiles.js?v=9e7f8443ba";
+import { hourShares, minutesOfTile, createAccumulator, colourOf, colourNumbersOf, COLOUR_LIST as ALL_COLOURS, FIELD_ENDS, COLOUR_RANGES, minutesText, NO_CONNECTION_COLOUR } from "./combine.js?v=9e7f8443ba";
+import { createCalculations } from "./calculations.js?v=9e7f8443ba";
+import { openResultStore, dataVersionOf, shortHash, listKeyOf } from "./storage.js?v=9e7f8443ba";
+import { decodeSums } from "./compact.js?v=9e7f8443ba";
+import { createMapView, CREDITS } from "./mapview.js?v=9e7f8443ba";
+import { search, loadStations } from "./search.js?v=9e7f8443ba";
 
 const element = (identifier) => document.getElementById(identifier);
 const DEFAULT_DAYPARTS = [
@@ -179,8 +179,9 @@ function sumsToKeep(from) {
   return { tileCount: content.tileCount, sums: content.sums, weightSum: content.weightSum, gaps: content.gaps, tolerance: settings.keptSumToleranceMinutes, toleranceShare: settings.keptSumToleranceShare, referenceCount: settings.keptSumReferenceCount,
     description: { direction: job.direction, kindOfDay: job.kindOfDay, ticketMode: job.ticketMode, places: content.places } };
 }
-// A list too long for its single results to be kept is kept as its sums, once they are complete and have stopped changing.
-// The sums are copied when they are handed over, and packed and written by the store's worker.
+// The sums of every list of two places or more are kept once they are complete and have stopped changing: a reload then
+// shows the picture from this one file, and a list too long for its single results to be kept has nothing else.
+// The sums are copied when they are handed over, and packed and written by one of the store's workers.
 let sumWaiting = "";               // the signature of complete sums that are still to be kept, or ""
 async function keepSumsNow() {
   clearTimeout(sumTimer);
@@ -193,7 +194,8 @@ async function keepSumsNow() {
 function keepSumsSoon() {
   clearTimeout(sumTimer); sumWaiting = "";
   const signature = sumsSignature();
-  if (!store || accumulator.placeCount <= calculations.resultsKeptInMemory || signature === sumKept) return;
+  // One place alone needs no sums: its own result is kept. Sums that came from a file are that file.
+  if (!store || accumulator.placeCount < 2 || signature === sumKept || accumulator.isFromFile) return;
   sumWaiting = signature;
   sumTimer = setTimeout(keepSumsNow, settings.millisecondsBeforeSumsAreKept);
 }
@@ -211,9 +213,10 @@ async function refreshValues() {
       const target = targetOfPlaces(), signature = signatureOf([...target].map(([key, entry]) => [key, entry.weight])), isLong = target.size > calculations.resultsKeptInMemory;
       // The sums of exactly these places are at hand: kept in this browser from an earlier visit, an earlier view or the
       // background, or ready-made on the site (the prestored lists). They are taken over as they are, unless every single
-      // result of a short list is at hand too: those are exact and name the places.
+      // result of a short list is in memory: those are exact (what the browser keeps of them is not).
       const lackingAfresh = [...target.keys()].filter((key) => !calculations.has(key)).length;
-      if (target.size && signature !== sumsSignature() && (isLong || lackingAfresh > 0)) {
+      const notInMemory = [...target.keys()].filter((key) => !calculations.isInMemory(key)).length;
+      if (target.size && signature !== sumsSignature() && (isLong || notInMemory > 0)) {
         const name = sumNameOf(signature), isKept = Boolean(store && store.has(name)), readyMade = isKept ? null : readyMadeOf(target);
         if (isKept || readyMade) {
           combiningText = isKept ? "Loading the stored result for " + target.size + " places" : "Loading the ready-made result for " + target.size + " places (" + (readyMade.bytes / 1e6).toFixed(1) + " MB)"; renderStatus();
@@ -233,14 +236,20 @@ async function refreshValues() {
       const lacking = changes.filter((change) => !calculations.has(change.key));
       const unchanged = accumulator.placeCount - changes.filter((change) => accumulator.weightOf(change.key) > 0).length;
       if (accumulator.placeCount && (lacking.length > lackingAfresh || unchanged === 0)) { accumulator.reset(); continue; }
+      // Sums taken over from a file carry its loss. When such a list is edited and the single results of its places
+      // are at hand, the sums are added up afresh from those, so that the loss of the file does not stay in them.
+      if (accumulator.carriesLoss && changes.length && !isLong && lackingAfresh <= lacking.length) { accumulator.reset(); continue; }
       calculations.want(middleFirst(lacking.map((change) => change.job), target), !isLong);
       const ready = changes.filter((change) => calculations.has(change.key));
       if (!ready.length) { complete = !changes.length && target.size > 0; break; }
+      // Kept results are unpacked a few at a time side by side, and taken in their order.
+      const reading = new Map(), readAhead = store ? store.helperCount : 1;
       for (const [index, change] of ready.entries()) {
         let minutes = calculations.minutesInMemory(change.key);
         if (!minutes) {
           combiningText = "Reading stored results: " + (index + 1) + " of " + ready.length; renderStatus();
-          minutes = await calculations.minutes(change.key);
+          for (const later of ready.slice(index, index + readAhead)) if (!reading.has(later.key) && !calculations.isInMemory(later.key)) reading.set(later.key, calculations.minutes(later.key));
+          minutes = await (reading.get(change.key) || calculations.minutes(change.key));
         }
         if (!minutes) break;                                    // gone or damaged: the next round asks for its calculation
         accumulator.setWeight(change.key, minutes, change.weight, change.job);
@@ -251,6 +260,9 @@ async function refreshValues() {
   showValues(); renderStatus();
   foregroundComplete = complete;
   if (complete) keepSumsSoon();
+  // A short list shown from its kept sums: its single results are brought into memory afterwards, so that a tile can
+  // name the places and an edit finds them.
+  if (complete && countedJobs.length <= calculations.resultsKeptInMemory) calculations.bringIntoMemory(countedJobs.map((job) => calculations.keyOf(job)));
   updatePreparation();
 }
 let refreshScheduled = false;
@@ -835,7 +847,7 @@ function renderAbout() {
     manifest.days.weekday.trips_not_covered_by_deutschlandticket.toLocaleString("en") + " of " + manifest.days.weekday.trips.toLocaleString("en") + " trips on Mon–Thu). The feed has no fares, so trips are sorted by operator and train category; single exceptions are possible, " +
     "for example a tourist railway, a ferry or a stretch abroad that the ticket does not cover.<br><br>" +
     "Everything is calculated on this device, except the prestored lists: their results were calculated the same way when the site was built and are downloaded ready-made. " +
-    "These, and the kept sums of a long list of your own, are packed with a tolerance of about " + (0.5 + settings.keptSumToleranceMinutes).toLocaleString("en") + " minutes (" + Math.round(settings.keptSumToleranceShare * 100) + "% for long times). Your places and lists are kept in this browser only and are never sent anywhere; so are the results of the calculations, which are kept in this browser's storage so that the next visit starts faster (the Calculations section says how much and can delete them). The address search sends what you type to the search service; the background map is loaded from the map service.";
+    "These, and everything the page keeps in this browser of your own places and lists, are packed with a tolerance of about " + (0.5 + settings.keptSumToleranceMinutes).toLocaleString("en") + " minutes (" + Math.round(settings.keptSumToleranceShare * 100) + "% for long times). Your places and lists are kept in this browser only and are never sent anywhere; so are the results of the calculations, which are kept in this browser's storage so that the next visit starts faster (the Calculations section says how much and can delete them). The address search sends what you type to the search service; the background map is loaded from the map service.";
   element("creditsText").innerHTML = "<b>Credits.</b> " + CREDITS + " · Background map: OpenFreeMap © OpenMapTiles, data from OpenStreetMap · Libraries: MapLibre GL JS (BSD 3-Clause), h3-js (Apache 2.0).";
 }
 
@@ -887,6 +899,7 @@ async function start() {
     if (preparation) renderPreparation();
     const finishedCount = calculations.state.finishedCount; if (finishedCount !== start.finishedSeen) { start.finishedSeen = finishedCount; refreshValues(); }
     // Tiles in view sent ahead by a calculation (view first) are shown at once.
+    const broughtCount = calculations.state.broughtIntoMemoryCount; if (broughtCount !== start.broughtSeen) { start.broughtSeen = broughtCount; renderSelection(); }
     const partialCount = calculations.state.partialCount; if (partialCount !== start.partialsSeen) {
       start.partialsSeen = partialCount;
       // Painted at once when it is the first picture or the only calculation open (one place added). In the middle of a
@@ -900,7 +913,7 @@ async function start() {
   loadPrestoredLists().catch(() => { /* the page works without them */ });
   refreshValues();
   if (state.places.length) mapView.map.fitBounds(placesBounds(), { padding: 80, maxZoom: 9, duration: 0 });
-  globalThis.germanyTravelTimes = { state, settings, tiles, manifest, calculations, colourOf, preparation: () => preparation, sumsAreKept: () => Boolean(store && accumulator.placeCount && sumKept === sumsSignature() && store.has(sumNameOf(sumKept))), viewsReady: () => ALL_VIEWS.filter(viewIsReady).length, isComplete: () => foregroundComplete, tileAt: (latitude, longitude) => tileAt(tiles, latitude, longitude),
+  globalThis.germanyTravelTimes = { state, settings, tiles, manifest, calculations, colourOf, preparation: () => preparation, allKept: () => !store || (store.singlesOpen() === 0 && !sumWaiting && (accumulator.placeCount < 2 || accumulator.isFromFile || (sumKept === sumsSignature() && store.has(sumNameOf(sumKept))))), sumsAreKept: () => Boolean(store && accumulator.placeCount && sumKept === sumsSignature() && store.has(sumNameOf(sumKept))), viewsReady: () => ALL_VIEWS.filter(viewIsReady).length, isComplete: () => foregroundComplete, tileAt: (latitude, longitude) => tileAt(tiles, latitude, longitude),
     valueOfTile: (tile) => (tileValues ? tileValues[tile] : null), hourlyMinutes: (placeNumber, tile) => { const job = countedJobs[placeNumber], hours = job && (calculations.hoursInMemory(job, tile) || (calculations.watched.tile === tile && calculations.watched.hours.get(calculations.keyOf(job)))); return hours ? Array.from(hours) : null; },
     store, allValues: () => tileValues, tilesAhead: () => tilesAheadCount, tilesNotYet: () => (tilesNotYet ? tilesNotYet.reduce((sum, mark) => sum + mark, 0) : 0), tilesInViewFirst,
     countedPlaces: () => countedJobs.length, shares: () => Array.from(shares || []), isCombining: () => combining,

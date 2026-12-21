@@ -66,19 +66,21 @@ export const settings = {
   tilesPerEvaluationStep: 16384,
   resultsKeptInMemory: 12,                           // single results held in memory, 26 MB each; with more places the page keeps only their sums
   resultsKeptInMemoryOnPhones: 4,                    // phones have less memory to spare while the timetable is loaded
-  // Results kept in the browser between visits (storage.js). A single result is kept without loss: about 13 MB measured for
-  // one place "from" (earlier notes said about 8 MB). The sums of a list are kept in the compact layout (compact.js): hourly
-  // means in whole minutes, off by at most keptSumToleranceMinutes more (keptSumToleranceShare of the value for long times),
-  // 2 to 4 MB whatever the number of places. All 16 views of a saved list are prepared in the background and kept as sums:
-  // 30 to 60 MB a list. So the single results of the views a visitor has looked at take most of the room, not the sums.
-  // Views prepared in the background never push out what the visitor has looked at.
+  // Results kept in the browser between visits (storage.js), all in the compact layout (compact.js): hourly minutes in
+  // whole numbers, off by at most keptSumToleranceMinutes more (keptSumToleranceShare of the value for long times); the
+  // hours without a connection are kept exactly. One place's result takes 2 to 3 MB that way (13 MB without loss), the
+  // sums of a list 2 to 4 MB whatever the number of places. All 16 views of a saved list are prepared in the
+  // background and kept as sums: 30 to 60 MB a list. Views prepared in the background never push out what the visitor
+  // has looked at.
   resultStorageName: "germany-travel-times-results-v1",
   resultStorageMegabytes: 600,
-  resultFormat: 2,                                   // raise when the stored files change their layout
+  resultFormat: 3,                                   // raise when the stored files change their layout
   keptSumToleranceMinutes: 1,
   keptSumToleranceShare: 0.01,                       // for long times: this share of the value, when that is more
   keptSumReferenceCount: 12,                         // how many tiles back the packing looks for a similar one; more is smaller and slower
   millisecondsBeforeSumsAreKept: 1500,
+  storageWorkers: 3,                                 // workers that pack and unpack kept results side by side; never more than the cores less one
+  singleResultsWaitingAtMost: 12,                    // single results wait to be packed while calculations run; beyond this many, one is packed at a time all the same
   placesNamedPerTile: 6,                             // with more places, a tile names only the nearest and the farthest three
   prestoredListsFile: "lists.json",
   engineIdleMillisecondsBeforeRelease: 90000,

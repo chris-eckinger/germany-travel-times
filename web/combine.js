@@ -38,15 +38,19 @@ export function minutesOfTile(minutes, tile, shares) {
 // the site's ready-made results for the prestored lists come in.
 export function createAccumulator(tileCount) {
   const noConnection = settings.noConnectionMinutes, places = new Map();   // key -> { weight, gapTiles, gapHours: bit h set = hour h has no connection }
-  let sums = null, weightSum = 0, version = 0;
+  let sums = null, weightSum = 0, version = 0, isFromFile = false, carriesLoss = false;
   return {
     // Counts every change of the sums: equal numbers mean the values are still the same.
     get version() { return version; },
+    // isFromFile: the sums are those of a file in the compact layout, unchanged. carriesLoss: they were taken over from
+    // such a file and may have been changed since, so the file's loss is still in them.
+    get isFromFile() { return isFromFile; },
+    get carriesLoss() { return carriesLoss; },
     weightOf: (key) => (places.has(key) ? places.get(key).weight : 0),
     jobOf: (key) => (places.has(key) ? places.get(key).job : null),
     keys: () => [...places.keys()],
     get placeCount() { return places.size; },
-    reset() { if (sums) sums.fill(0); places.clear(); weightSum = 0; version++; },
+    reset() { if (sums) sums.fill(0); places.clear(); weightSum = 0; version++; isFromFile = carriesLoss = false; },
     // minutes: Uint16Array of 24 values per tile. weight 0 takes the place out.
     // job: what the page needs to calculate the place again, kept with it.
     setWeight(key, minutes, weight, job) {
@@ -54,6 +58,7 @@ export function createAccumulator(tileCount) {
       let place = places.get(key);
       version++;
       const change = weight - (place ? place.weight : 0);
+      if (change !== 0) isFromFile = false;
       if (!place && weight > 0) {
         const gapTiles = [], gapHours = [];
         for (let tile = 0, at = 0; tile < tileCount; tile++) {
@@ -74,7 +79,7 @@ export function createAccumulator(tileCount) {
     // Takes over what compact.js read: decoded.sums, decoded.weightSum, decoded.gaps, and per place its key, weight and job.
     fromCompact(decoded, placesOfFile) {
       this.reset();
-      sums = decoded.sums; weightSum = decoded.weightSum; version++;
+      sums = decoded.sums; weightSum = decoded.weightSum; version++; isFromFile = carriesLoss = true;
       placesOfFile.forEach((place, index) => places.set(place.key, { weight: place.weight, job: place.job, gapTiles: decoded.gaps[index].tiles, gapHours: decoded.gaps[index].hours }));
     },
     // One value per tile for the given hour shares; NaN = no connection: one of the places has none in any counted hour.

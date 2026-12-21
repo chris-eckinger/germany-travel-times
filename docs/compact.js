@@ -227,3 +227,26 @@ export async function decodeSums(buffer, slow) {
     return { tileCount, weightSum, tolerance, toleranceShare, description: header.description, sums, gaps };
   } catch (error) { return null; }
 }
+
+// One place's result in the same layout: minutes is a Uint16Array of 24 values per tile, 1440 (or more) = no connection.
+// The hours without a connection are kept exactly (as the gaps of one place); all other values within the tolerance.
+// options: { tolerance, toleranceShare, referenceCount }. Resolves to a Uint8Array.
+export async function encodeSingle(minutes, tileCount, options, slow) {
+  const gapTiles = [], gapHours = [];
+  for (let tile = 0, at = 0; tile < tileCount; tile++) {
+    let gaps = 0;
+    for (let hour = 0; hour < HOURS; hour++, at++) if (minutes[at] >= DAY_MINUTES) gaps |= 1 << hour;
+    if (gaps) { gapTiles.push(tile); gapHours.push(gaps); }
+  }
+  return encodeSums({ tileCount, sums: minutes, weightSum: 1, gaps: [{ tiles: Uint32Array.from(gapTiles), hours: Uint32Array.from(gapHours) }],
+    tolerance: options.tolerance, toleranceShare: options.toleranceShare, referenceCount: options.referenceCount, description: { single: true } }, slow);
+}
+// Reads what encodeSingle wrote. Resolves to a Uint16Array like the one that was packed, or to null.
+export async function decodeSingle(buffer, slow) {
+  const decoded = await decodeSums(buffer, slow);
+  if (!decoded || !decoded.description || !decoded.description.single || decoded.gaps.length !== 1) return null;
+  const minutes = new Uint16Array(decoded.sums.length), longest = DAY_MINUTES - 1, gaps = decoded.gaps[0];
+  for (let at = 0; at < minutes.length; at++) minutes[at] = decoded.sums[at] < longest ? decoded.sums[at] : longest;
+  for (let index = 0; index < gaps.tiles.length; index++) for (let hour = 0, base = gaps.tiles[index] * HOURS; hour < HOURS; hour++) if ((gaps.hours[index] >>> hour) & 1) minutes[base + hour] = DAY_MINUTES;
+  return minutes;
+}

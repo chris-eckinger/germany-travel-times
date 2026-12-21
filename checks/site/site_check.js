@@ -97,9 +97,9 @@ function compareValues(reference, values) {
   result.text = (result.exact ? "every tile exactly the same" : (100 * result.sameStep).toFixed(2) + "% of the tiles in the same colour step, " + (100 * result.within2).toFixed(1) + "% within 2 min, largest difference " + largest.toFixed(2) + " min, mean difference " + result.mean.toFixed(3) + " min") + (sameGrey ? ", the same tiles without a connection" : ", OTHER tiles without a connection");
   return result;
 }
-// The sums of a long list are packed and written a few seconds after they are complete.
-// A list short enough for its single results to be held in memory keeps those and no sums: nothing to wait for then.
-const waitUntilSumsKept = async (page) => { if (await page.evaluate(() => germanyTravelTimes.countedPlaces() > germanyTravelTimes.calculations.resultsKeptInMemory)) await page.waitForFunction(() => germanyTravelTimes.sumsAreKept(), null, { timeout: 60000, polling: 250 }); await page.waitForTimeout(500); };
+// What is kept in the browser is packed and written after the picture is complete: the sums of a list a few seconds
+// later, the single results of a short list within about half a minute. A reload before that would calculate again.
+const waitUntilSumsKept = async (page) => { await page.waitForFunction(() => germanyTravelTimes.allKept(), null, { timeout: 120000, polling: 250 }); await page.waitForTimeout(500); };
 const blockReadyMade = (context) => context.route("**/data/prestored-*", (route) => route.abort("connectionreset"));
 const selectedTile = (page) => page.evaluate(() => germanyTravelTimes.state.selection && germanyTravelTimes.state.selection.tile);
 
@@ -356,15 +356,18 @@ async function runSize(sizeName, browser, memory) {
   let transferred = 0;
   const session = await context.newCDPSession(page); await session.send("Network.enable");
   session.on("Network.loadingFinished", (event) => { transferred += event.encodedDataLength; });
-  const valuesBeforeReload = await valuesDigest(page), firstCalculation = record.calculations[0], reloadStarted = Date.now();
+  await waitUntilSumsKept(page);
+  const valuesBeforeReload = await valuesOf(page), firstCalculation = record.calculations[0], reloadStarted = Date.now();
   await page.reload();
   await page.waitForFunction(() => globalThis.germanyTravelTimes, null, { timeout: 120000 });
   await page.waitForFunction(() => germanyTravelTimes.countedPlaces() === 1 && !germanyTravelTimes.isCombining(), null, { timeout: 120000, polling: 50 });
   record.secondVisitSecondsUntilColoured = (Date.now() - reloadStarted) / 1000;
   await page.waitForTimeout(600);
   const secondVisit = await page.evaluate(() => ({ finished: germanyTravelTimes.calculations.state.finishedCount, engine: Boolean(germanyTravelTimes.calculations.state.engine), running: Boolean(germanyTravelTimes.calculations.state.running), note: document.getElementById("storedText").textContent }));
-  check("second visit: the map is coloured from the results kept in the browser, without a calculation and without loading the timetable; every tile has the value it had",
-    secondVisit.finished === 0 && !secondVisit.engine && !secondVisit.running && (await valuesDigest(page)) === valuesBeforeReload && /^Kept in this browser for your next visit: \d+ results, \d+ MB/.test(secondVisit.note),
+  const secondVisitValues = compareValues(valuesBeforeReload, await valuesOf(page));
+  record.secondVisitValues = secondVisitValues;
+  check("second visit: the map is coloured from the results kept in the browser, without a calculation and without loading the timetable; the same tiles without a connection, every tile within the tolerance of the compact layout and at least 95% in the same colour step",
+    secondVisit.finished === 0 && !secondVisit.engine && !secondVisit.running && secondVisitValues.withinTolerance && secondVisitValues.sameStep >= 0.95 && /^Kept in this browser for your next visit: \d+ results, \d+ MB/.test(secondVisit.note),
     record.secondVisitSecondsUntilColoured.toFixed(1) + " s from the reload to the coloured map; the first calculation of the first visit took " + (firstCalculation.seconds + firstCalculation.loadSeconds).toFixed(1) + " s after the page had loaded; " + secondVisit.note);
   record.secondVisitDataFilesDownloaded = dataRequests.length; record.secondVisitMegabytesTransferred = Number((transferred / 1e6).toFixed(2));
   check("second visit: no data file is downloaded again", dataRequests.length === 0, dataRequests.length + " data requests, " + record.secondVisitMegabytesTransferred + " MB transferred in total (page, libraries, map)");
@@ -480,9 +483,10 @@ async function runLists(sizeName, browser, memory) {
   record.eastStored = reloaded.stored;
   const afterReload = compareValues(valuesBeforeReload, await valuesOf(page));
   record.eastAfterReload = afterReload;
-  check(isPhone ? "after a reload the eight places are coloured from their stored sums (more places than results held in memory): no calculation, no timetable loaded, the same tiles without a connection, every tile within the tolerance of the compact layout and at least 95% in the same colour step"
-    : "after a reload the eight places are coloured from their stored single results: no calculation, no timetable loaded, every tile as before",
-    reloaded.finished === 0 && !reloaded.engine && (isPhone ? afterReload.withinTolerance && afterReload.sameStep >= 0.95 && reloaded.inMemory === 0 : afterReload.exact && reloaded.inMemory === 7),
+  if (!isPhone) await page.waitForFunction(() => germanyTravelTimes.calculations.resultsInMemory() === 7, null, { timeout: 60000, polling: 100 }).catch(() => { /* the check below says so */ });
+  reloaded.inMemory = await page.evaluate(() => germanyTravelTimes.calculations.resultsInMemory());
+  check("after a reload the eight places are coloured from their stored sums: no calculation, no timetable loaded, the same tiles without a connection, every tile within the tolerance of the compact layout and at least 95% in the same colour step; " + (isPhone ? "more places than a phone holds results in memory, so none is read" : "the seven single results are then read into memory"),
+    reloaded.finished === 0 && !reloaded.engine && afterReload.withinTolerance && afterReload.sameStep >= 0.95 && reloaded.inMemory === (isPhone ? 0 : 7),
     afterReload.text + "; " + record.eastSecondsUntilColouredAfterReload.toFixed(1) + " s from the reload to the coloured map (first time: " + record.eastSeconds.toFixed(0) + " s); kept: " + reloaded.stored.count + " files, " + (reloaded.stored.bytes / 1e6).toFixed(1) + " MB");
   const dialogsBefore = dialogs.length;
   await chooseList(page, "ESN East");
@@ -507,9 +511,8 @@ async function runLists(sizeName, browser, memory) {
   await waitUntilCombined(page, 300000);
   const fromScratch = await page.evaluate(() => germanyTravelTimes.calculations.state.finishedCount), removalAgainstScratch = compareValues(await valuesOf(page), valuesAfterRemoval);
   record.eastRemovalAgainstScratch = removalAgainstScratch;
-  check(isPhone ? "\"Delete them\" empties the kept results; the seven places are then calculated from scratch; taking the eighth out of the stored sums had given the same tiles without a connection, every tile within the tolerance and at least 95% in the same colour step"
-    : "\"Delete them\" empties the kept results; the seven places are then calculated from scratch and every tile has the value it had after taking the eighth out",
-    /none is kept yet/.test(emptiedNote) && fromScratch === 7 && (isPhone ? removalAgainstScratch.withinTolerance && removalAgainstScratch.sameStep >= 0.95 : removalAgainstScratch.exact) && digestAfterRemoval !== digestBeforeReload,
+  check("\"Delete them\" empties the kept results; the seven places are then calculated from scratch; taking the eighth out after the reload (" + (isPhone ? "out of the stored sums" : "by adding up the seven kept single results afresh") + ") had given the same tiles without a connection, every tile within the tolerance and at least 95% in the same colour step",
+    /none is kept yet/.test(emptiedNote) && fromScratch === 7 && removalAgainstScratch.withinTolerance && removalAgainstScratch.sameStep >= 0.95 && digestAfterRemoval !== digestBeforeReload,
     removalAgainstScratch.text + "; " + (isPhone ? "taking the place out of the stored sums needed " + finishedForRemoval + " calculation" : "taken out with the results in memory, " + finishedForRemoval + " calculations") + "; from scratch " + fromScratch + " calculations");
   await openPanel(page, isPhone, true);
   dialogAnswer = { accept: false, text: "" };

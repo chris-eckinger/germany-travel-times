@@ -1,7 +1,7 @@
 // Runs the calculations the page asks for in background workers and keeps their results.
 // A result is 24 hourly minutes for every tile (26 MB). The most recently used ones stay in memory. While the page works
-// with few places, each result is also kept, compressed, in the browser's storage (storage.js) and read back from there on
-// a later visit. With many places the single results are not kept; the page keeps their sum instead (combine.js).
+// with few places, each result is also kept in the browser's storage (storage.js; packed with a small loss, see
+// compact.js) and read back from there on a later visit. With many places the single results are not kept; the page keeps their sum instead (combine.js).
 // Besides what the page needs now there is a second, background list of calculations (the other views of a saved list).
 // It only runs when nothing is needed now and the page is visible, and its results are handed over, not held here.
 //
@@ -9,7 +9,7 @@
 // cannot share the timetable: that needs memory shared between threads, which the site's host does not allow). How many
 // is decided from what the device reports (engineLimitOf below); one is always possible. A second engine is only
 // started when there is enough to do for it, and the extra engines are released soon after the work is done.
-import { settings } from "./settings.js?v=7aa048a52b";
+import { settings } from "./settings.js?v=9e7f8443ba";
 
 const megabytes = (bytes) => Math.round(bytes / 1048576);
 
@@ -24,6 +24,9 @@ export function engineLimitOf(isPhone, cores, reportedGigabytes) {
   return Math.max(1, Math.min(settings.enginesSideBySide, (cores || 1) - 1, byMemory));
 }
 
+// A phone: a touch screen of phone width, or a device that reports 4 GB of memory or less.
+export const isPhoneDevice = () => Boolean((globalThis.matchMedia && matchMedia("(pointer: coarse) and (max-width: 700px)").matches) || (navigator.deviceMemory && navigator.deviceMemory <= 4));
+
 // manifest, tiles: as loaded. onChange: called whenever the state below or a result changes.
 // store: the result store of storage.js, or null.
 export function createCalculations(manifest, tiles, store, onChange) {
@@ -35,7 +38,7 @@ export function createCalculations(manifest, tiles, store, onChange) {
   const partials = new Map();
   let firstTilesSource = null, pauseBeforeTheRest = 0;
   // running: the calculation the status line tells about (the visitor's own before a background one); runningCount: all of them.
-  const state = { partialCount: 0, running: null, runningCount: 0, waiting: 0, finished: [], finishedCount: 0, engine: null, loadingText: "", failure: "", backgroundFinishedCount: 0, backgroundSeconds: [], backgroundFailure: "", gaveWay: [], engineLimit: 1 };
+  const state = { partialCount: 0, broughtIntoMemoryCount: 0, running: null, runningCount: 0, waiting: 0, finished: [], finishedCount: 0, engine: null, loadingText: "", failure: "", backgroundFinishedCount: 0, backgroundSeconds: [], backgroundFailure: "", gaveWay: [], engineLimit: 1 };
   // The background list: jobs still to do, and who gets each result. paused: the visitor has stopped it.
   const background = { jobs: [], onResult: null, paused: false };
   const pageIsHidden = () => Boolean(globalThis.document && document.hidden);
@@ -43,10 +46,9 @@ export function createCalculations(manifest, tiles, store, onChange) {
   const engines = [];
   let wanted = [], nextIdentifier = 1, useCounter = 0, waitingSince = 0, waitedFor = "";
 
-  // A phone: a touch screen of phone width, or a device that reports 4 GB of memory or less.
-  const isPhone = (globalThis.matchMedia && matchMedia("(pointer: coarse) and (max-width: 700px)").matches) || (navigator.deviceMemory && navigator.deviceMemory <= 4);
+  const isPhone = isPhoneDevice();
   const resultsKeptInMemory = isPhone ? settings.resultsKeptInMemoryOnPhones : settings.resultsKeptInMemory;
-  state.engineLimit = engineLimitOf(Boolean(isPhone), navigator.hardwareConcurrency, navigator.deviceMemory);
+  state.engineLimit = engineLimitOf(isPhone, navigator.hardwareConcurrency, navigator.deviceMemory);
   const keyOf = (job) => job.identifierText + "|" + job.direction + "|" + job.kindOfDay + "|" + job.ticketMode;
   const keyFrom = (jobOrKey) => (typeof jobOrKey === "string" ? jobOrKey : keyOf(jobOrKey));
   // A timetable in memory serves one kind of day in one ticket mode.
@@ -82,7 +84,7 @@ export function createCalculations(manifest, tiles, store, onChange) {
   function startEngine(kindOfDay, ticketMode) {
     const engine = { worker: null, kindOfDay, ticketMode, ready: false, running: null, loadingText: "Starting", loadSeconds: 0, loadSecondsNotYetShown: 0, memoryMegabytes: 0, idleTimer: null };
     state.failure = "";
-    engine.worker = new Worker(new URL("worker.js?v=7aa048a52b", import.meta.url), { type: "module" });
+    engine.worker = new Worker(new URL("worker.js?v=9e7f8443ba", import.meta.url), { type: "module" });
     engine.worker.onmessage = (event) => receive(engine, event.data);
     engine.worker.onerror = (event) => fail(engine, "The calculation stopped: " + (event.message || "the background worker could not run") + ". The device may have too little free memory.");
     const day = manifest.days[kindOfDay];
@@ -126,7 +128,7 @@ export function createCalculations(manifest, tiles, store, onChange) {
         return;
       }
       results.set(keyOf(job), { minutes: message.minutes, usedAt: ++useCounter });
-      if (keepSingleResults && store) store.write(keyOf(job), [message.minutes]);
+      if (keepSingleResults && store) store.writeSingle(keyOf(job), message.minutes);
       if (watched.tile >= 0) watched.hours.set(keyOf(job), Array.from(message.minutes.subarray(watched.tile * 24, watched.tile * 24 + 24)));
       state.finishedCount++;
       state.finished.unshift({ name: job.name, direction: job.direction, kindOfDay: job.kindOfDay, ticketMode: job.ticketMode, searchSeconds: message.searchSeconds, tilesSeconds: message.tilesSeconds,
@@ -143,6 +145,7 @@ export function createCalculations(manifest, tiles, store, onChange) {
     const underWay = new Set(engines.filter((engine) => engine.running).map((engine) => keyOf(engine.running)));
     const open = wanted.filter((job) => !hasResult(job)), openToStart = open.filter((job) => !underWay.has(keyOf(job)));
     state.waiting = openToStart.length;
+    if (store) store.setSinglesHeldBack(open.length > 0);                 // results are packed for keeping once the visitor's calculations are through
     // What the visitor needs now comes first; the background list only when nothing of that is open.
     const backgroundAllowed = !open.length && !background.paused && !pageIsHidden() && background.jobs.length > 0;
     const candidates = open.length ? openToStart : backgroundAllowed ? background.jobs.filter((job) => !underWay.has(keyOf(job))) : [];
@@ -220,12 +223,19 @@ export function createCalculations(manifest, tiles, store, onChange) {
       const key = keyFrom(job), entry = results.get(key);
       if (entry) { entry.usedAt = ++useCounter; return entry.minutes; }
       if (!isStored(key)) return null;
-      const unpacked = await store.read(key);
+      const unpacked = await store.read(key, false, true);
       if (unpacked && unpacked.byteLength !== expectedBytes) { await store.remove(key); return null; }     // damaged: it will be calculated again
       if (!unpacked) return null;
       const minutes = new Uint16Array(unpacked);
       results.set(key, { minutes, usedAt: ++useCounter }); trimMemory();
       return minutes;
+    },
+    isInMemory: (jobOrKey) => results.has(keyFrom(jobOrKey)),
+    // Reads kept results into memory ahead of their use (as many as memory holds), a few side by side, while nothing is calculated.
+    async bringIntoMemory(keys) {
+      const lacking = keys.filter((key) => !results.has(key) && isStored(key)).slice(0, resultsKeptInMemory);
+      const one = async () => { for (let key = lacking.shift(); key; key = lacking.shift()) { if (wanted.some((job) => !hasResult(job))) return; if (await this.minutes(key)) { state.broughtIntoMemoryCount++; onChange(); } } };
+      await Promise.all(Array.from({ length: store ? store.helperCount : 1 }, one));
     },
     // The 24 hourly minutes of one tile, when the result is in memory.
     hoursInMemory(job, tile) { const entry = results.get(keyFrom(job)); return entry ? entry.minutes.subarray(tile * 24, tile * 24 + 24) : null; },
