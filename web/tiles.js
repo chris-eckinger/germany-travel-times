@@ -215,6 +215,19 @@ export function cornersOf(level, index) {
   }
   return corners;
 }
+// ON TRIAL (the mixed tile set): the corners of the tile of today around a fine tile, as cornersOf gives them.
+const parentBoundaries = new Map();
+export function parentCornersOf(tiles, tile) {
+  let corners = parentBoundaries.get(tile);
+  if (!corners) {
+    const [high, low] = parentIdentifier(tiles.high[tile], tiles.low[tile], TILE_RESOLUTION), ring = h3.cellToBoundary([low, high]);
+    corners = new Float64Array(2 * ring.length);
+    for (let corner = 0; corner < ring.length; corner++) { corners[2 * corner] = ring[corner][1]; corners[2 * corner + 1] = mercatorHeight(ring[corner][0]); }
+    if (parentBoundaries.size > 100000) parentBoundaries.clear();
+    parentBoundaries.set(tile, corners);
+  }
+  return corners;
+}
 
 // The tiles whose centres lie in the box.
 export function tilesInBox(tiles, west, south, east, north) {

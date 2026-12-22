@@ -2,9 +2,9 @@
 
 ```
 python3 -I package_site.py              # build site/ first
-node checks/site/site_check.js quick    # before every publish: 73 checks, about 6 minutes
-node checks/site/site_check.js          # the full check, laptop and phone size side by side: 216 checks, about 14 minutes
-node checks/site/site_check.js thorough # the full check plus the list of all 49 sections calculated in the page: 224 checks, about 15 minutes
+node checks/site/site_check.js quick    # before every publish: 79 checks, about 8 minutes
+node checks/site/site_check.js          # the full check, laptop and phone size side by side: 222 checks, about 17 minutes
+node checks/site/site_check.js thorough # the full check plus the list of all 49 sections calculated in the page: 230 checks, about 18 minutes
 node checks/site/site_check.js links    # only: direct links to the ready-made lists (about 1 minute)
 node checks/site/site_check.js order    # only: a list starts with its central place and the result does not depend on the order (under 1 minute)
 node checks/site/site_check.js phone    # one size only (works with every mode)
@@ -54,6 +54,6 @@ Then, in a third page, the ready-made results and the background: "ESN East" mus
 
 **Added on 21 Dec 2026 with the trial address.** One check per size, with the link checks: the trial switches show only with "trials" in the address, the choices stand in the address and survive a reload, "Copy link" never carries them, and a normal link shows the page's own settings again.
 
-`node checks/site/site_check.js tiles` runs only the checks of the finer tile sets (on trial): at laptop size a place is calculated in each set, the tooltip and outline fit the fine tile, and the results stay apart from those of today's tiles; at phone size a set that is not offered there stays greyed out. Without the trial address nothing of the finer tiles is downloaded.
+`node checks/site/site_check.js tiles` runs only the checks of the finer tile sets (on trial): at laptop size a place is calculated in each set, the tooltip and outline fit the fine tile, and the results stay apart from those of today's tiles; the mixed set has the values of the all-fine set where it is fine and exactly today's values where it is not; at phone size a set that is not offered there stays greyed out. Without the trial address nothing of the finer tiles is downloaded.
 
-Some checks hold a time limit (for example "the visitor's own starts within 5 s"). On a slow or busy machine one of them can fail without a fault in the page: on 22 Dec 2026 the published state itself failed one of them on the cloud machine, which that day took about a third longer for everything.
+Some checks hold a time limit (for example "the visitor's own starts within 5 s"). On a slow or busy machine they can fail without a fault in the page: on 22 Dec 2026 the cloud machine took about a third longer for everything, the full check failed one to three of them in every run (the state published before that day's change included), and the same checks run alone at laptop size passed, with the same times before and after the change. `results.json` holds that day's last run with its three failed time limits.

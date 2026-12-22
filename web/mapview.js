@@ -156,7 +156,10 @@ export function createMapView(container, handlers) {
       return found.length;
     },
     // drawOutlines: false, true (the lines of today), or ON TRIAL a line style { colour, cssWidth, edgeColour, edgeCssWidth }.
+    // groups: colour -> list of corners; or (ON TRIAL, the mixed tile set) several such maps, painted one over the other,
+    // of which one marked withoutLines gets no outlines.
     paintHexagons(box, groups, drawOutlines) {
+      const layers = Array.isArray(groups) ? groups : [groups];
       const lineStyle = drawOutlines && drawOutlines.colour ? drawOutlines : null;
       if (lineStyle) drawOutlines = false;
       const mercator = (latitude) => Math.log(Math.tan(Math.PI / 4 + Math.max(-85, Math.min(85, latitude)) * Math.PI / 360));
@@ -166,8 +169,9 @@ export function createMapView(container, handlers) {
       context.lineJoin = "round";
       // Painted in batches: one path with tens of thousands of hexagons takes seconds, many short ones do not.
       const batch = 300;
-      for (const [colour, list] of groups) {
-        context.fillStyle = colour; context.strokeStyle = drawOutlines ? "rgba(255,255,255,0.3)" : colour; context.lineWidth = drawOutlines ? 1 : 0.8;
+      for (const layer of layers) for (const [colour, list] of layer) {
+        const outlined = drawOutlines && !layer.withoutLines;
+        context.fillStyle = colour; context.strokeStyle = outlined ? "rgba(255,255,255,0.3)" : colour; context.lineWidth = outlined ? 1 : 0.8;
         for (let first = 0; first < list.length; first += batch) {
           context.beginPath();
           for (let number = first, end = Math.min(list.length, first + batch); number < end; number++) {
@@ -184,7 +188,7 @@ export function createMapView(container, handlers) {
       if (lineStyle) for (const [colour, lineWidth] of [[lineStyle.edgeColour, lineStyle.edgeCssWidth], [lineStyle.colour, lineStyle.cssWidth]]) {
         if (!colour) continue;
         context.strokeStyle = colour; context.lineWidth = lineWidth * perScreenPoint;
-        for (const list of groups.values()) for (let first = 0; first < list.length; first += batch) {
+        for (const layer of layers) for (const list of layer.withoutLines ? [] : layer.values()) for (let first = 0; first < list.length; first += batch) {
           context.beginPath();
           for (let number = first, end = Math.min(list.length, first + batch); number < end; number++) {
             const corners = list[number];

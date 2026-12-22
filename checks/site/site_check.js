@@ -1186,7 +1186,7 @@ async function runLinks(sizeName, browser) {
 
 // ON TRIAL: the finer tile sets. At laptop size a place is calculated in each set and the results are kept apart from
 // those of today's tiles; at phone size a set that is not offered on phones stays switched off.
-const TILE_SETS_ON_TRIAL = [{ key: "fine", resolutions: [9], notOnPhones: true }];
+const TILE_SETS_ON_TRIAL = [{ key: "fine", resolutions: [9], notOnPhones: true }, { key: "mixed", resolutions: [9, 8], notOnPhones: true }];
 async function runTileSets(sizeName, browser) {
   const isPhone = sizeName === "phone";
   const context = await browser.newContext(SIZES[sizeName]), page = await context.newPage();
@@ -1204,6 +1204,11 @@ async function runTileSets(sizeName, browser) {
       values: values ? values.length : 0, calculations: germanyTravelTimes.calculations.state.finishedCount, placeResolution: place ? globalThis.h3.getResolution(place.identifierText) : 0, placeValue: place && values ? values[place.tile] : -1,
       placeIdentifier: place ? place.identifierText : "", kept: germanyTravelTimes.store ? germanyTravelTimes.store.usage().count : -1 }; });
 
+  // The value and the kind of tile at two spots: a street in a city (Frankfurt-Sachsenhausen) and a wood (Frankfurt's Stadtwald), and a wood far away (Spessart).
+  const spots = () => page.evaluate(() => [[50.1005, 8.6850], [50.0550, 8.6300], [50.0500, 9.4500]].map(([latitude, longitude]) => { const tiles = germanyTravelTimes.tiles, tile = germanyTravelTimes.tileAtPoint(latitude, longitude);
+    return { resolution: tile < 0 ? 0 : (tiles.high[tile] >>> 20) & 0xF, value: tile < 0 ? -1 : germanyTravelTimes.valueOfTile(tile), residents: tile < 0 ? -1 : tiles.population[tile] }; }));
+  const seen = {};
+  let todayIsKept = false;
   // A normal visitor: nothing of the finer tiles is downloaded.
   await openFresh("");
   const normal = await look();
@@ -1225,6 +1230,7 @@ async function runTileSets(sizeName, browser) {
     await page.waitForFunction(() => germanyTravelTimes.allKept(), null, { timeout: 300000, polling: 200 });
     await page.waitForTimeout(800);
     const calculated = await look();
+    seen[set.key] = await spots();
     // The pointer on the place's tile: the tooltip names that tile's value; the outline drawn for the place is the fine tile's.
     const spot = await page.evaluate(() => { const place = germanyTravelTimes.state.places[0], tiles = germanyTravelTimes.tiles, point = germanyTravelTimes.map.project([tiles.longitudeE7[place.tile] / 1e7, tiles.latitudeE7[place.tile] / 1e7]), box = document.querySelector("#map").getBoundingClientRect();
       const ring = globalThis.h3.cellToBoundary(place.identifierText), metres = Math.max(...ring.map((corner) => Math.hypot((corner[0] - ring[0][0]) * 111320, (corner[1] - ring[0][1]) * 111320 * Math.cos(corner[0] * Math.PI / 180))));
@@ -1240,14 +1246,32 @@ async function runTileSets(sizeName, browser) {
     await openFresh("#trials=1"); await complete();
     await page.waitForFunction(() => germanyTravelTimes.allKept(), null, { timeout: 300000, polling: 200 });
     const back = await look();
+    seen.today = await spots();
     await openFresh("#trials=1&tiles=" + set.key); await complete();
     const again = await look();
-    check("tile sets: the results of \"" + set.key + "\" are kept apart from those of today's tiles: back on today's tiles the place is calculated anew on today's tiles, and the finer set then reads its own result again without a calculation",
-      back.tiles === back.ofToday && back.values === back.ofToday && back.placeResolution === 8 && back.calculations === 1 && back.placeValue >= 0 && back.placeValue < 2 && back.kept >= calculated.kept + 1
+    check("tile sets: the results of \"" + set.key + "\" are kept apart from those of today's tiles: back on today's tiles the place is today's tile with a result of its own (calculated the first time), and the finer set then reads its own result again without a calculation",
+      back.tiles === back.ofToday && back.values === back.ofToday && back.placeResolution === 8 && back.calculations === (todayIsKept ? 0 : 1) && back.placeValue >= 0 && back.placeValue < 2 && back.kept >= calculated.kept + (todayIsKept ? 0 : 1)
         && again.tiles === opened.tiles && again.values === opened.tiles && again.calculations === 0 && again.placeIdentifier === calculated.placeIdentifier,
       "today: " + back.values + " values, place tile " + back.placeIdentifier + ", " + back.calculations + " calculation, " + back.kept + " results kept; \"" + set.key + "\" again: " + again.values + " values, " + again.calculations + " calculations, place tile " + again.placeIdentifier);
+    todayIsKept = true;
     await page.evaluate(() => document.getElementById("placesClear").click());
+    if (set.key === "mixed") {
+      // A place in the wood is a tile of today in the mixed set too; from it, another tile of today must get exactly today's value.
+      await page.evaluate(() => { const tile = germanyTravelTimes.tileAtPoint(50.0550, 8.6300); germanyTravelTimes.state.selection = { tile, name: "Stadtwald", named: true }; document.getElementById("selectionCard").hidden = false; document.getElementById("addPlaceButton").disabled = false; document.getElementById("addPlaceButton").click(); });
+      await complete();
+      seen.mixedFromWood = await spots(); seen.mixedWoodPlace = await look();
+      await page.waitForFunction(() => germanyTravelTimes.allKept(), null, { timeout: 300000, polling: 200 }); await page.waitForTimeout(800);
+      await openFresh("#trials=1"); await complete();
+      seen.todayFromWood = await spots(); seen.todayWoodPlace = await look();
+      await page.evaluate(() => document.getElementById("placesClear").click());
+      check("tile sets: a tile that is not split has exactly today's value in the mixed set: from a place in a wood (the same tile in both sets) a wood far away gets the same minutes",
+        seen.mixedWoodPlace.placeResolution === 8 && seen.mixedWoodPlace.placeIdentifier === seen.todayWoodPlace.placeIdentifier && seen.mixedFromWood[2].resolution === 8 && seen.mixedFromWood[2].value > 0 && seen.mixedFromWood[2].value === seen.todayFromWood[2].value && seen.mixedFromWood[1].value === seen.todayFromWood[1].value,
+        "place tile " + seen.mixedWoodPlace.placeIdentifier + " (today: " + seen.todayWoodPlace.placeIdentifier + "); far wood: mixed " + JSON.stringify(seen.mixedFromWood[2]) + ", today " + JSON.stringify(seen.todayFromWood[2]));
+    }
   }
+  if (seen.mixed && seen.fine && seen.today) check("tile sets: the mixed set is fine where people live and as today elsewhere, with the same values: a city street has the fine tile and the value of the all-fine set, a wood has a tile of today",
+    seen.mixed[0].resolution === 9 && seen.fine[0].resolution === 9 && seen.mixed[0].value === seen.fine[0].value && seen.mixed[0].value > 0 && seen.mixed[1].resolution === 8 && seen.today[1].resolution === 8 && seen.mixed[1].value > 0 && seen.fine[1].resolution === 9,
+    "city street: mixed " + JSON.stringify(seen.mixed[0]) + ", all fine " + JSON.stringify(seen.fine[0]) + ", today " + JSON.stringify(seen.today[0]) + "; wood: mixed " + JSON.stringify(seen.mixed[1]) + ", today " + JSON.stringify(seen.today[1]) + ", all fine " + JSON.stringify(seen.fine[1]));
   check("tile sets: no script errors on the page", pageErrors.length === 0, pageErrors.join(" | "));
   await context.close();
 }

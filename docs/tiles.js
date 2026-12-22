@@ -1,8 +1,8 @@
 // The tiles of Germany (H3 resolution 8) with their access lists and residents, and the coarser hexagons that summarise
 // them when the map is zoomed out. Tiles are sorted by their H3 id, so the tiles inside one coarser hexagon lie next to
 // each other, and a tile is found by its id with a binary search.
-import { fetchDataFile, readContainerDirectory, unpackStream } from "./data.js?v=d2b7cd4497";
-import { settings } from "./settings.js?v=d2b7cd4497";
+import { fetchDataFile, readContainerDirectory, unpackStream } from "./data.js?v=e3351e019c";
+import { settings } from "./settings.js?v=e3351e019c";
 
 const h3 = globalThis.h3;
 export const TILE_RESOLUTION = 8;
@@ -212,6 +212,19 @@ export function cornersOf(level, index) {
     for (let corner = 0; corner < ring.length; corner++) { corners[2 * corner] = ring[corner][1]; corners[2 * corner + 1] = mercatorHeight(ring[corner][0]); }
     if (level.boundaries.size > 300000) level.boundaries.clear();
     level.boundaries.set(index, corners);
+  }
+  return corners;
+}
+// ON TRIAL (the mixed tile set): the corners of the tile of today around a fine tile, as cornersOf gives them.
+const parentBoundaries = new Map();
+export function parentCornersOf(tiles, tile) {
+  let corners = parentBoundaries.get(tile);
+  if (!corners) {
+    const [high, low] = parentIdentifier(tiles.high[tile], tiles.low[tile], TILE_RESOLUTION), ring = h3.cellToBoundary([low, high]);
+    corners = new Float64Array(2 * ring.length);
+    for (let corner = 0; corner < ring.length; corner++) { corners[2 * corner] = ring[corner][1]; corners[2 * corner + 1] = mercatorHeight(ring[corner][0]); }
+    if (parentBoundaries.size > 100000) parentBoundaries.clear();
+    parentBoundaries.set(tile, corners);
   }
   return corners;
 }

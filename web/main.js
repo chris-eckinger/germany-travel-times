@@ -1,7 +1,7 @@
 // The page: places, switches, dayparts, search, and the wiring between the map, the calculations and the colours.
 import { settings, KINDS_OF_DAY, DIRECTIONS, TICKET_MODES, STRENGTH_TRIALS, LINE_TRIALS, TILE_SET_TRIALS } from "./settings.js";
 import { loadManifest, removeOutdatedDataFiles } from "./data.js";
-import { loadTiles, parentIdentifier, tileAt, outlineOf, cornersOf, tilesInBox, tileHeights, tileIdentifierText, tileOfIdentifierText } from "./tiles.js";
+import { loadTiles, parentIdentifier, tileAt, outlineOf, cornersOf, parentCornersOf, tilesInBox, tileHeights, tileIdentifierText, tileOfIdentifierText } from "./tiles.js";
 import { hourShares, minutesOfTile, createAccumulator, colourOf, colourNumbersOf, COLOUR_LIST as ALL_COLOURS, FIELD_ENDS, COLOUR_RANGES, minutesText, NO_CONNECTION_COLOUR } from "./combine.js";
 import { createCalculations, isPhoneDevice } from "./calculations.js";
 import { openResultStore, dataVersionOf, shortHash, listKeyOf } from "./storage.js";
@@ -350,7 +350,24 @@ function drawHexagons(evenIfUnmoved, whileMoving) {
     for (const tile of found) if (COLOUR_LIST[tileColours[tile]]) lists[tileColours[tile]].push(cornersOf(tiles.levels[0], tile));
     // Several fields can share one colour (the grey beyond the filter): their tiles go into one group.
     lists.forEach((list, number) => { if (!list.length || !COLOUR_LIST[number]) return; const group = groups.get(COLOUR_LIST[number]); if (group) for (const corners of list) group.push(corners); else groups.set(COLOUR_LIST[number], list); });
-    mapView.paintHexagons(box, groups, zoom >= (trialLines().fromZoom || 11.5) ? (trialLines().colour ? trialLines() : true) : false);
+    let layers = groups;
+    if (tiles.isFine) {
+      // ON TRIAL (the mixed tile set): seven fine tiles do not cover exactly the tile of today they come from, which
+      // leaves slivers open beside a neighbour that is not split. So three layers: under everything the outline of
+      // today's tile in the colour of its middle child, then the tiles of today, then the fine tiles.
+      const under = new Map(), coarse = new Map(), fine = new Map();
+      under.withoutLines = true;
+      for (const tile of found) {
+        const colour = COLOUR_LIST[tileColours[tile]];
+        if (!colour) continue;
+        const layer = tiles.isFine[tile] ? fine : coarse;
+        if (!layer.has(colour)) layer.set(colour, []);
+        layer.get(colour).push(cornersOf(tiles.levels[0], tile));
+        if (tiles.isFine[tile] && ((tiles.low[tile] >>> 18) & 7) === 0) { if (!under.has(colour)) under.set(colour, []); under.get(colour).push(parentCornersOf(tiles, tile)); }
+      }
+      layers = [under, coarse, fine];
+    }
+    mapView.paintHexagons(box, layers, zoom >= (trialLines().fromZoom || 11.5) ? (trialLines().colour ? trialLines() : true) : false);
     count = found.length;
   }
   drawn = { box, zoom, levelNumber: 0, count };
