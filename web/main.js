@@ -1,5 +1,5 @@
 // The page: places, switches, dayparts, search, and the wiring between the map, the calculations and the colours.
-import { settings, KINDS_OF_DAY, DIRECTIONS, TICKET_MODES, STRENGTH_TRIALS, LINE_TRIALS, TILE_SET_TRIALS } from "./settings.js";
+import { settings, KINDS_OF_DAY, DIRECTIONS, TICKET_MODES, TILE_SET_TRIALS } from "./settings.js";
 import { loadManifest, removeOutdatedDataFiles } from "./data.js";
 import { loadTiles, parentIdentifier, tileAt, outlineOf, cornersOf, parentCornersOf, tilesInBox, tileHeights, tileIdentifierText, tileOfIdentifierText } from "./tiles.js";
 import { hourShares, minutesOfTile, createAccumulator, colourOf, colourNumbersOf, COLOUR_LIST as ALL_COLOURS, FIELD_ENDS, COLOUR_RANGES, minutesText, NO_CONNECTION_COLOUR } from "./combine.js";
@@ -367,7 +367,7 @@ function drawHexagons(evenIfUnmoved, whileMoving) {
       }
       layers = [under, coarse, fine];
     }
-    mapView.paintHexagons(box, layers, zoom >= (trialLines().fromZoom || 11.5) ? (trialLines().colour ? trialLines() : true) : false);
+    mapView.paintHexagons(box, layers, zoom >= settings.tileLines.fromZoom ? settings.tileLines : false);
     count = found.length;
   }
   drawn = { box, zoom, levelNumber: 0, count };
@@ -595,27 +595,20 @@ function linkFragment() {
   return "#" + parts.join("&");
 }
 // ON TRIAL: the trial switches. They show only when the address carries "trials" (#trials=1, or #list=esn-east&trials=1),
-// and what is chosen stands in the address too (&strength=75&lines=dark), so that it survives a reload and the same
+// and what is chosen stands in the address too (&tiles=mixed), so that it survives a reload and the same
 // address shows the same on another device. Without "trials" in the address the page's own settings apply. "Copy link"
 // never carries any of it, and the page writes these parts only into an address that already has "trials".
-const OWN_STRENGTH = String(Math.round(settings.hexagonOpacity * 100));
-const trial = { on: false, strength: OWN_STRENGTH, lines: LINE_TRIALS[0].key, tiles: TILE_SET_TRIALS[0].key };
+const trial = { on: false, tiles: TILE_SET_TRIALS[0].key };
 // A tile set that is too much for a phone's memory is not offered there.
 const tileSetAllowed = (option) => !(option.notOnPhones && isPhoneDevice());
-const trialLines = () => LINE_TRIALS.find((style) => style.key === trial.lines) || LINE_TRIALS[0];
 function readTrials() {
   const parts = new URLSearchParams(location.hash.slice(1)), known = (options, value, otherwise) => (options.some((option) => option.key === value) ? value : otherwise);
   trial.on = parts.has("trials");
-  trial.strength = trial.on ? known(STRENGTH_TRIALS, parts.get("strength"), OWN_STRENGTH) : OWN_STRENGTH;
-  trial.lines = trial.on ? known(LINE_TRIALS, parts.get("lines"), LINE_TRIALS[0].key) : LINE_TRIALS[0].key;
   trial.tiles = trial.on ? known(TILE_SET_TRIALS.filter(tileSetAllowed), parts.get("tiles"), TILE_SET_TRIALS[0].key) : TILE_SET_TRIALS[0].key;
 }
-const trialFragmentPart = () => (trial.on ? "trials=1" + (trial.strength !== OWN_STRENGTH ? "&strength=" + trial.strength : "") + (trial.lines !== LINE_TRIALS[0].key ? "&lines=" + trial.lines : "") + (trial.tiles !== TILE_SET_TRIALS[0].key ? "&tiles=" + trial.tiles : "") : "");
+const trialFragmentPart = () => (trial.on ? "trials=1" + (trial.tiles !== TILE_SET_TRIALS[0].key ? "&tiles=" + trial.tiles : "") : "");
 function applyTrials(repaint) {
   element("trialSection").hidden = !trial.on;
-  mapView.setPictureOpacity(Number(trial.strength) / 100);
-  renderSwitch(element("strengthSwitch"), STRENGTH_TRIALS, trial.strength, (key) => { trial.strength = key; applyTrials(false); followAddress(); });
-  renderSwitch(element("linesSwitch"), LINE_TRIALS, trial.lines, (key) => { trial.lines = key; applyTrials(true); followAddress(); });
   // Another tile set means other data and other results: the page starts again with it.
   renderSwitch(element("tilesSwitch"), TILE_SET_TRIALS, trial.tiles, (key) => { trial.tiles = key; followAddress(); location.reload(); });
   for (const button of element("tilesSwitch").children) { const option = TILE_SET_TRIALS.find((candidate) => candidate.key === button.dataset.value); if (!tileSetAllowed(option)) { button.disabled = true; button.title = "Not on a phone: this tile set needs more memory than a phone's browser gives a page"; } }
