@@ -17,4 +17,22 @@ console.log(fine.mark,coarse.mark,mixed.mark, fine.t.count,coarse.t.count,mixed.
 const same=(a,ra,b,rb)=>{ assert.equal(ra[1]-ra[0],rb[1]-rb[0]); for(const n of ["high","low","population"]) assert.deepEqual(a[n].subarray(...ra),b[n].subarray(...rb)); for(const n of ["accessStations","accessSeconds"]) assert.ok(Buffer.from(Int32Array.from(a[n].subarray(a.accessOffsets[ra[0]],a.accessOffsets[ra[1]])).buffer).equals(Buffer.from(Int32Array.from(b[n].subarray(b.accessOffsets[rb[0]],b.accessOffsets[rb[1]])).buffer)),n); };
 same(mixed.t,[0,mixed.t.homeCount],fine.t,[0,fine.t.homeCount]);
 for (const k of keys) { const o=k===FINE?fine:coarse; same(mixed.t,mixed.first[k],o.t,o.first[k]); }
+// Going from large to small tiles in the page, one country after the other, ends with exactly what loading them so from the start gives.
+{
+  const plain = async (isFine) => { const c = C.describeCountries(index, keys, manifest, isFine), canonical = await C.loadCanonicalStations(c); return { c, canonical, t: await X.addCountryTiles(await X.loadTiles(manifest, () => {}, "mixed"), c, canonical, () => {}) }; };
+  const fineNow = new Set();
+  let { c: countries, canonical, t: inUse } = await plain(false);
+  for (const key of [FINE, ...keys.filter((other) => other !== FINE)]) {
+    fineNow.add(key);
+    const next = C.describeCountries(index, keys, manifest, (other) => fineNow.has(other)), started = performance.now(), { tiles, newStart } = await X.refineCountryTiles(inUse, countries, next, canonical, () => {}), seconds = (performance.now() - started) / 1000;
+    const wanted = (await plain((other) => fineNow.has(other))).t;
+    assert.deepEqual(Object.keys(tiles).sort(), Object.keys(wanted).sort());
+    for (const [name, value] of Object.entries(wanted)) if (ArrayBuffer.isView(value)) assert.ok(value.constructor === tiles[name].constructor && Buffer.from(value.buffer, value.byteOffset, value.byteLength).equals(Buffer.from(tiles[name].buffer, tiles[name].byteOffset, tiles[name].byteLength)), name); else if (name !== "levels") assert.deepEqual(tiles[name], value, name);
+    assert.equal(tiles.levels.length, wanted.levels.length); assert.equal(newStart.length, inUse.count + 1);
+    let small = 0; for (let tile = 0; tile < inUse.count; tile++) { const width = newStart[tile + 1] - newStart[tile]; assert.ok(width === 1 || width === 7); if (width === 7) small += 7; }
+    assert.equal(small, index.countries[key].tiles.split.tiles);
+    console.log(`${key} from large to small tiles: ${inUse.count.toLocaleString("en")} -> ${tiles.count.toLocaleString("en")} tiles in ${seconds.toFixed(1)} s, the same as loaded so`);
+    inUse = tiles; countries = next;
+  }
+}
 console.log("PASSED");
