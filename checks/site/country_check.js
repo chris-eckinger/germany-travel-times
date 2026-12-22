@@ -71,8 +71,8 @@ async function runSize(size, browser) {
   const joined = await page.evaluate(() => Array.from(germanyTravelTimes.allValues(), (value) => (value !== value ? -1 : value)));
   let slower = 0, faster = 0, farthest = 0;
   for (let tile = 0; tile < germanTiles; tile++) { const before = alone[tile] < 0 ? 1e9 : alone[tile], now = joined[tile] < 0 ? 1e9 : joined[tile]; if (now > before + 0.01) { slower++; farthest = Math.max(farthest, now - before); } else if (now < before - 0.01) faster++; }
-  // A joined trip can lack a stop or a minute that Germany's own version had, so a few tiles may get slower, but only a little.
-  check("with the country Germany's tiles get faster or stay as they are", slower < germanTiles / 1000 && farthest < 30, `${faster} faster, ${slower} slower, at most ${farthest.toFixed(1)} min`);
+  // Germany's own feed counts inside Germany, also in joined trips. A tile may only lose the minutes that are evened out where the feeds change over.
+  check("with the country Germany's tiles get faster or stay as they are", slower < 200 && farthest < 5, `${faster} faster, ${slower} slower, at most ${farthest.toFixed(1)} min`);
   const abroad = joined.slice(germanTiles), without = abroad.filter((value) => value < 0).length;
   check("the country's tiles have travel times", without < abroad.length / 100, `${without} of ${abroad.length} without a connection`);
   const there = await valueAt(page, facts.main), inside = await valueAt(page, facts.inside);

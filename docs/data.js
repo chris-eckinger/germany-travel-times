@@ -1,5 +1,5 @@
 // Downloading the site's data files and reading the container format (prep/README.md). Used by the page and by the worker.
-import { settings } from "./settings.js?v=640f1e8c7b";
+import { settings } from "./settings.js?v=8c477477b2";
 
 const ARRAY_TYPES = { "1,0": Uint8Array, "2,0": Uint16Array, "4,0": Uint32Array, "4,1": Int32Array };
 
@@ -9,32 +9,87 @@ export class DownloadError extends Error {
 }
 export const DOWNLOAD_FAILED = "A file could not be downloaded";      // the worker reports failures as text; the page knows them by this
 
-// One try. The clock starts afresh with every piece that arrives, so a slow download that keeps coming is left alone.
-async function downloadOnce(address, options) {
-  const control = new AbortController(), wait = settings.downloadMillisecondsWithoutBytes;
+// Speeds in bytes per second. visitSpeeds: of the larger files that have arrived in this visit, to tell a single file that
+// trickles from a connection that is slow as a whole. running: the requests under way.
+const visitSpeeds = [], running = new Set();
+let extraRequests = 0, tricklingSince = 0, isTrickling = false, tellTrickling = null, watch = null;
+export const usualSpeed = () => (visitSpeeds.length ? [...visitSpeeds].sort((a, b) => a - b)[visitSpeeds.length >> 1] : 0);
+export function noteUsualSpeed(speed) { if (speed > 0) visitSpeeds.push(speed); }                  // the worker is told what the page has seen
+// listener(true) when everything under way has only trickled for long, listener(false) when that is over.
+export function onTrickling(listener) { tellTrickling = listener; }
+// The speed over the last seconds, or null while the request is younger than that.
+function recentSpeed(run) {
+  const span = settings.downloadSlowMilliseconds, from = performance.now() - span;
+  if (run.started > from) return null;
+  while (run.arrivals.length && run.arrivals[0].time < from) run.arrivals.shift();
+  return run.arrivals.reduce((sum, arrival) => sum + arrival.bytes, 0) / (span / 1000);
+}
+function watchTrickling() {
+  const speeds = [...running].map(recentSpeed), now = performance.now();
+  const allSlow = speeds.length > 0 && speeds.every((speed) => speed !== null && speed < settings.downloadSlowBytesPerSecond) && speeds.some((speed) => speed > 0);
+  if (!allSlow) tricklingSince = 0; else if (!tricklingSince) tricklingSince = now;
+  const isNow = allSlow && now - tricklingSince > settings.downloadTrickleMillisecondsBeforeNote;
+  if (isNow !== isTrickling) { isTrickling = isNow; if (tellTrickling) tellTrickling(isNow); }
+  if (!running.size) { clearInterval(watch); watch = null; }
+}
+
+// One request. Its clock starts afresh with every piece that arrives; only silence ends it.
+function request(address, options) {
+  const control = new AbortController(), wait = settings.downloadMillisecondsWithoutBytes, run = { started: performance.now(), arrivals: [], stop: () => control.abort() };
   let timer = null, due = 0, stalled = false;
   const restartClock = () => { clearTimeout(timer); due = Date.now() + wait; timer = setTimeout(expired, wait); };
   // Much later than due: the device slept meanwhile, which says nothing about the connection.
   const expired = () => { if (Date.now() > due + wait) { restartClock(); return; } stalled = true; control.abort(); };
-  restartClock();
-  try {
-    const response = await fetch(address, { ...options, signal: control.signal });
-    if (!response.ok) { control.abort(); return { status: response.status }; }
-    const pieces = [], reader = response.body.getReader();
-    let length = 0;
-    for (;;) {
-      restartClock();
-      const { done, value } = await reader.read();
-      if (done) break;
-      pieces.push(value); length += value.length;
-    }
-    const bytes = new Uint8Array(length);
-    let position = 0;
-    for (const piece of pieces) { bytes.set(piece, position); position += piece.length; }
-    return { status: response.status, buffer: bytes.buffer, contentType: response.headers.get("content-type") || "application/octet-stream" };
-  } catch (error) {
-    return { status: 0, reason: stalled ? "the connection stopped answering" : String((error && error.message) || error) };
-  } finally { clearTimeout(timer); }
+  const receive = async () => {
+    restartClock(); running.add(run); if (!watch) watch = setInterval(watchTrickling, 1000);
+    try {
+      const response = await fetch(address, { ...options, signal: control.signal });
+      if (!response.ok) { control.abort(); return { status: response.status }; }
+      const pieces = [], reader = response.body.getReader();
+      let length = 0;
+      for (;;) {
+        restartClock();
+        const { done, value } = await reader.read();
+        if (done) break;
+        pieces.push(value); length += value.length; run.arrivals.push({ time: performance.now(), bytes: value.length });
+      }
+      if (length >= settings.downloadBytesThatTellSpeed) visitSpeeds.push(length / Math.max(0.05, (performance.now() - run.started) / 1000));
+      const bytes = new Uint8Array(length);
+      let position = 0;
+      for (const piece of pieces) { bytes.set(piece, position); position += piece.length; }
+      return { status: response.status, buffer: bytes.buffer, contentType: response.headers.get("content-type") || "application/octet-stream" };
+    } catch (error) {
+      return { status: 0, reason: stalled ? "the connection stopped answering" : String((error && error.message) || error) };
+    } finally { clearTimeout(timer); running.delete(run); }
+  };
+  run.result = receive();
+  return run;
+}
+
+// One try. While the file comes far slower than the others of this visit did, a second request for it runs beside the
+// first, which goes on: what is complete first counts. A second request that trickles too is replaced a few times.
+function downloadOnce(address, options) {
+  return new Promise((resolve) => {
+    const first = request(address, options);
+    let extra = null, extrasLeft = settings.downloadExtraRequests, openCount = 1, failure = null;
+    // Silence (no byte at all) is left to the clock of the request.
+    const isFarTooSlow = (run) => { const speed = recentSpeed(run); return speed > 0 && speed < settings.downloadSlowBytesPerSecond && usualSpeed() >= 10 * Math.max(1, speed); };
+    const settle = (run) => run.result.then((result) => {
+      openCount--;
+      if (run === extra) { extra = null; extraRequests--; }
+      if (result.buffer) { finish(result); return; }
+      if (run === first || !failure) failure = result;
+      if (!openCount) finish(failure);
+    });
+    const look = setInterval(() => {
+      if (extra && isFarTooSlow(extra) && extrasLeft) { extra.stop(); return; }              // the next look starts another
+      if (extra || !extrasLeft || extraRequests >= settings.downloadExtraRequestsAtOnce || !isFarTooSlow(first)) return;
+      // Past the browser's cache: there a second request for the same address would wait for the first.
+      extrasLeft--; extraRequests++; openCount++; extra = request(address, { ...options, cache: "no-store" }); settle(extra);
+    }, 1000);
+    const finish = (result) => { clearInterval(look); first.stop(); if (extra) extra.stop(); resolve(result); };
+    settle(first);
+  });
 }
 
 // Downloads one file of the site and tries again when the connection breaks off or goes silent, each file by itself.

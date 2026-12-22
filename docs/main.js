@@ -1,15 +1,15 @@
 // The page: places, switches, dayparts, search, and the wiring between the map, the calculations and the colours.
-import { settings, KINDS_OF_DAY, DIRECTIONS, TICKET_MODES, TRIALS } from "./settings.js?v=640f1e8c7b";
-import { DOWNLOAD_FAILED, downloadJson, downloadReadyMade, loadManifest, removeOutdatedDataFiles } from "./data.js?v=640f1e8c7b";
-import { loadCountryIndex, countryFilesOf, countryAt, describeCountries, loadCanonicalStations } from "./countries.js?v=640f1e8c7b";
-import { readCountryChoice, keepCountryChoice, keepForNextStart, markCountriesBusy } from "./countrychoice.js?v=640f1e8c7b";
-import { loadTiles, addCountryTiles, parentIdentifier, tileAt, tileAtAsInMixedSet, outlineOf, cornersOf, parentCornersOf, tilesInBox, tileHeights, tileIdentifierText, tileOfIdentifierText } from "./tiles.js?v=640f1e8c7b";
-import { hourShares, minutesOfTile, createAccumulator, colourOf, colourNumbersOf, COLOUR_LIST as ALL_COLOURS, FIELD_ENDS, COLOUR_RANGES, minutesText, NO_CONNECTION_COLOUR } from "./combine.js?v=640f1e8c7b";
-import { createCalculations, isPhoneDevice } from "./calculations.js?v=640f1e8c7b";
-import { openResultStore, dataVersionOf, shortHash, listKeyOf } from "./storage.js?v=640f1e8c7b";
-import { decodeSums } from "./compact.js?v=640f1e8c7b";
-import { createMapView, CREDITS } from "./mapview.js?v=640f1e8c7b";
-import { search, loadStations } from "./search.js?v=640f1e8c7b";
+import { settings, KINDS_OF_DAY, DIRECTIONS, TICKET_MODES, TRIALS } from "./settings.js?v=8c477477b2";
+import { DOWNLOAD_FAILED, downloadJson, downloadReadyMade, loadManifest, onTrickling, removeOutdatedDataFiles } from "./data.js?v=8c477477b2";
+import { loadCountryIndex, countryFilesOf, countryAt, describeCountries, loadCanonicalStations } from "./countries.js?v=8c477477b2";
+import { readCountryChoice, keepCountryChoice, keepForNextStart, markCountriesBusy } from "./countrychoice.js?v=8c477477b2";
+import { loadTiles, addCountryTiles, parentIdentifier, tileAt, tileAtAsInMixedSet, outlineOf, cornersOf, parentCornersOf, tilesInBox, tileHeights, tileIdentifierText, tileOfIdentifierText } from "./tiles.js?v=8c477477b2";
+import { hourShares, minutesOfTile, createAccumulator, colourOf, colourNumbersOf, COLOUR_LIST as ALL_COLOURS, FIELD_ENDS, COLOUR_RANGES, minutesText, NO_CONNECTION_COLOUR } from "./combine.js?v=8c477477b2";
+import { createCalculations, isPhoneDevice } from "./calculations.js?v=8c477477b2";
+import { openResultStore, dataVersionOf, shortHash, listKeyOf } from "./storage.js?v=8c477477b2";
+import { decodeSums } from "./compact.js?v=8c477477b2";
+import { createMapView, CREDITS } from "./mapview.js?v=8c477477b2";
+import { search, loadStations } from "./search.js?v=8c477477b2";
 
 const element = (identifier) => document.getElementById(identifier);
 const DEFAULT_DAYPARTS = [
@@ -1192,6 +1192,17 @@ const failureText = (error) => String((error && error.message) || error), isDown
 // Says what stopped the page and offers to start again. Files that have arrived are kept, so only the missing ones are fetched then.
 function showFailure(beginning, error) {
   showStartNote(isDownloadFailure(error) ? "The connection kept breaking off while the page was loading its data. What has arrived is kept." : beginning + failureText(error), true);
+  addTryAgain();
+}
+// While everything only trickles in, the page says so and goes on loading.
+let pageTrickles = false;
+function renderStartNote() {
+  if (calculations && calculations.state.failure) { showFailure("The calculation stopped: ", calculations.state.failure); return; }
+  const isSlow = pageTrickles || Boolean(calculations && calculations.isTrickling());
+  showStartNote(isSlow ? "The connection is very slow at the moment. The page goes on loading." : "");
+  if (isSlow) addTryAgain();
+}
+function addTryAgain() {
   const button = document.createElement("button");
   button.type = "button"; button.id = "tryAgain"; button.textContent = "Try again"; button.onclick = () => location.reload();
   element("startNote").append(" ", button);
@@ -1223,6 +1234,7 @@ async function start() {
   });
 
   readTrials(); applyTrials(false); renderCoarseNote();
+  onTrickling((isTrickling) => { pageTrickles = isTrickling; renderStartNote(); });
   manifest = await loadManifest();
   // The walking tables hold station numbers; they are only right together with the stations file they were built for.
   if (manifest.tiles.stations_identifier !== manifest.stations.identifier || manifest.footpaths.stations_identifier !== manifest.stations.identifier)
@@ -1263,7 +1275,7 @@ async function start() {
   try { preparationClosedPage = sessionStorage.getItem(PREPARATION_MARK) === "yes"; sessionStorage.removeItem(PREPARATION_MARK); } catch (error) { /* no session storage */ }
   store = await openResultStore(dataVersionOf(manifest), () => renderStoredNote());
   calculations = createCalculations(manifest, tiles, store, () => {
-    renderStatus(); renderCalculations(); if (calculations.state.failure) showFailure("The calculation stopped: ", calculations.state.failure); else showStartNote("");
+    renderStatus(); renderCalculations(); renderStartNote();
     if (!calculations.state.running && !calculations.openCount()) batchTotal = 0;
     markLongRun(Boolean(calculations.state.running) && !calculations.state.running.background && batchTotal > settings.placesNamedPerTile);
     const busyNow = Boolean(calculations.state.running) && !calculations.state.running.background; if (busyNow !== fineIsBusy) markFineBusy(busyNow);
@@ -1280,7 +1292,7 @@ async function start() {
     }
   }, countries);
   calculations.setFirstTilesSource(tilesToDoFirst);
-  loadingText = ""; showStartNote(""); markFineBusy(false);
+  loadingText = ""; renderStartNote(); markFineBusy(false);
   setUpSearch(); setUpLists(); renderSwitches(); renderDayparts(); renderPlaces(); renderLists(); renderMarkers(); renderCalculations(); renderStoredNote(); renderStatus(); renderCountries();
   if (countriesClosed.length) showFinderNote("This device closed the page while it worked with " + countryNames(countriesClosed) + ". It now runs with Germany alone; see Countries.", true);
   // A link to a ready-made list is opened before anything is calculated; otherwise the lists are fetched on the side.

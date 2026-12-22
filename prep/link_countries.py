@@ -316,17 +316,21 @@ def join_kind(kind):
         taken[1].add(other)
         evidence.update((a.events[i][0], b.events[j][0]) for i, j in pairs)
         note_pair("put together" if (b_before or b_after) and (a_before or a_after) else "one kept", a, b, pairs)
-        if not b_before and not b_after:
+        if not b_before and not b_after and len(pairs) == len(b.events):
             dropped[1].add(other)
             handled[f"in both feeds, {first}'s kept"] += 1
-        elif not a_before and not a_after:
+        elif not a_before and not a_after and len(pairs) == len(a.events):
             dropped[0].add(number)
             handled[f"in both feeds, {second}'s kept"] += 1
         else:
-            middle = a.hops[a_start:a_end] if inside_a >= inside_b else b.hops[b_start:b_end]
-            owner = a if inside_a >= inside_b else b
-            front, back = (a, a.hops[:a_start]) if a_before else (b, b.hops[:b_start]), (a, a.hops[a_end:]) if a_after else (b, b.hops[b_end:])
-            pieces = [(front[0], hop) for hop in front[1]] + [(owner, hop) for hop in middle] + [(back[0], hop) for hop in back[1]]
+            # Each feed counts inside its own country: the other one often leaves out stops there or gives other times.
+            # They change over at shared stops; on the way across the border the one with more stops counts.
+            pieces = [(a, hop) for hop in a.hops[:a_start]] if a_before else [(b, hop) for hop in b.hops[:b_start]]
+            for (i, k), (next_i, next_k) in zip(pairs, pairs[1:]):
+                places = {where_is(a.events[i][0]), where_is(a.events[next_i][0])}
+                takes_first = next_i - i >= next_k - k if len(places) > 1 or not places <= {first, second} else places == {first}
+                pieces += [(a, hop) for hop in a.hops[i:next_i]] if takes_first else [(b, hop) for hop in b.hops[k:next_k]]
+            pieces += [(a, hop) for hop in a.hops[a_end:]] if a_after else [(b, hop) for hop in b.hops[b_end:]]
             pieces = in_order(pieces)
             if pieces is None:
                 doubtful.append(("times do not fit together, kept apart", a, b))

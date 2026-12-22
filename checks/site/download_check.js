@@ -5,7 +5,7 @@ const { chromium } = require("playwright");
 const folder = process.env.SITE_FOLDER || path.join(__dirname, "../../site"), onlySize = process.argv[2];
 const SIZES = { laptop: { viewport: { width: 1366, height: 800 } }, phone: { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true } };
 const TYPES = { ".js": "text/javascript", ".html": "text/html", ".css": "text/css", ".json": "application/json", ".wasm": "application/wasm" };
-let rule = null, requests = [];                 // rule: { part of the file name, how: "once" | "always" | "slow" }
+let rule = null, requests = [], aborted = [];   // rule: { part of the file name, how: "once" | "always" | "slow" }
 const server = http.createServer((request, response) => {
   const name = decodeURIComponent(new URL(request.url, "http://localhost").pathname).replace(/\/$/, "/index.html"), file = path.join(folder, name);
   if (!fs.existsSync(file)) { response.writeHead(404); response.end(); return; }
@@ -13,7 +13,13 @@ const server = http.createServer((request, response) => {
   requests.push(name);
   response.writeHead(200, { "content-type": TYPES[path.extname(file)] || "application/octet-stream", "content-length": data.length });
   if (!rule || !name.includes(rule.part) || (rule.how === "once" && earlier > 0)) { response.end(data); return; }
-  if (rule.how !== "slow") { response.write(data.subarray(0, data.length >> 1)); return; }        // the rest never comes
+  if (rule.how === "once" || rule.how === "always") { response.write(data.subarray(0, data.length >> 1)); return; }        // the rest never comes
+  if (rule.how === "drip" || rule.how === "all drip") {                                            // a few bytes a second; for "drip" only the first request
+    if (rule.how === "drip" && earlier > 0) { response.end(data); return; }
+    let sent = 0;
+    const drip = setInterval(() => { if (response.destroyed) { clearInterval(drip); aborted.push(name); return; } if (!rule) { clearInterval(drip); response.end(data.subarray(sent)); return; } response.write(data.subarray(sent, sent + 5000)); sent += 5000; if (sent >= data.length) { clearInterval(drip); response.end(); } }, 1000);
+    return;
+  }
   let step = 0;                                                                                    // a piece every 5 s, 20 s in all
   const next = () => { response.write(data.subarray(Math.floor(data.length * step / 5), Math.floor(data.length * (step + 1) / 5))); if (++step < 5) setTimeout(next, 5000); else response.end(); };
   next();
@@ -27,7 +33,7 @@ async function run(size, browser) {
   const visit = async (task) => { const context = await browser.newContext(SIZES[size]), page = await context.newPage(); try { await task(page, context); } catch (error) { check(size, "the run", false, error.message.slice(0, 300)); } finally { rule = null; await context.close(); } };
   const ready = (page) => page.waitForFunction(() => globalThis.germanyTravelTimes, null, { timeout: 120000 });
   const isOn = (page) => page.evaluate(() => Boolean(germanyTravelTimes.countries()));
-  const begin = (part, how) => { rule = part ? { part, how } : null; requests = []; };
+  const begin = (part, how) => { rule = part ? { part, how } : null; requests = []; aborted = []; };
 
   await visit(async (page) => {
     begin(tilePart, "once"); await page.goto(address); await ready(page);
@@ -53,6 +59,23 @@ async function run(size, browser) {
   await visit(async (page) => {
     begin(tilePart, "slow"); const started = Date.now(); await page.goto(address); await ready(page);
     check(size, "a slow but steady download is left alone", timesOf(tilePart) === 1 && Date.now() - started > 19000, `${Math.round((Date.now() - started) / 1000)} s, 1 request`);
+  });
+  await visit(async (page) => {
+    begin(tilePart, "drip"); const started = Date.now(); await page.goto(address); await ready(page);
+    check(size, "a file that trickles while the others came fast: a second request runs beside it and wins", timesOf(tilePart) === 2 && Date.now() - started < 25000, `${Math.round((Date.now() - started) / 1000)} s, ${timesOf(tilePart)} requests`);
+    const day = await page.evaluate(() => germanyTravelTimes.manifest.days.weekday.file.file);
+    begin(day, "drip"); await page.evaluate(() => { germanyTravelTimes.map.jumpTo({ center: [8.68, 50.11], zoom: 9 }); });
+    await page.mouse.click(size === "phone" ? 195 : 850, 400); await page.click("#addPlaceButton");
+    await page.waitForFunction(() => germanyTravelTimes.isComplete() && germanyTravelTimes.calculations.state.finishedCount > 0, null, { timeout: 180000 });
+    check(size, "the same for a timetable that a calculation needs", timesOf(day) === 2, timesOf(day) + " requests");
+  });
+  await visit(async (page) => {
+    begin("/data/", "all drip"); await page.goto(address);
+    await page.waitForSelector("#tryAgain", { timeout: 60000 });
+    const note = await page.textContent("#startNote"), doubled = [...new Set(requests)].filter((name) => name.startsWith("/data/") && timesOf(name) > 1).length;
+    check(size, "when everything trickles: a message, no second requests, and the loading goes on", note.includes("goes on loading") && doubled === 0 && aborted.length === 0, note);
+    rule = null; await ready(page);
+    check(size, "when the connection recovers the page starts and the message goes", await page.evaluate(() => document.querySelector("#startNote").hidden));
   });
   await visit(async (page) => {
     begin("prestored", "always"); await page.goto(address + "#list=esn-east"); await ready(page);

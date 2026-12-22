@@ -9,7 +9,8 @@
 // cannot share the timetable: that needs memory shared between threads, which the site's host does not allow). How many
 // is decided from what the device reports (engineLimitOf below); one is always possible. A second engine is only
 // started when there is enough to do for it, and the extra engines are released soon after the work is done.
-import { settings } from "./settings.js?v=640f1e8c7b";
+import { settings } from "./settings.js?v=8c477477b2";
+import { usualSpeed } from "./data.js?v=8c477477b2";
 
 const megabytes = (bytes) => Math.round(bytes / 1048576);
 
@@ -90,11 +91,11 @@ export function createCalculations(manifest, tiles, store, onChange, countries =
   function startEngine(kindOfDay, ticketMode) {
     const engine = { worker: null, kindOfDay, ticketMode, ready: false, running: null, loadingText: "Starting", loadSeconds: 0, loadSecondsNotYetShown: 0, memoryMegabytes: 0, idleTimer: null };
     state.failure = "";
-    engine.worker = new Worker(new URL("worker.js?v=640f1e8c7b", import.meta.url), { type: "module" });
+    engine.worker = new Worker(new URL("worker.js?v=8c477477b2", import.meta.url), { type: "module" });
     engine.worker.onmessage = (event) => receive(engine, event.data);
     engine.worker.onerror = (event) => fail(engine, "The calculation stopped: " + (event.message || "the background worker could not run") + ". The device may have too little free memory.");
     const day = manifest.days[kindOfDay];
-    engine.worker.postMessage({ type: "start", kindOfDay, ticketMode, engineFile: manifest.engine.file, footpathsFile: manifest.footpaths.file.file,
+    engine.worker.postMessage({ type: "start", usualSpeed: usualSpeed(), kindOfDay, ticketMode, engineFile: manifest.engine.file, footpathsFile: manifest.footpaths.file.file,
       tableFiles: [day.tables.yesterday, day.tables.today, day.tables.tomorrow].map((kind) => manifest.days[kind].file.file),
       tableKinds: [day.tables.yesterday, day.tables.today, day.tables.tomorrow], countries,
       tiles: { count: tiles.count, latitudeE7: tiles.latitudeE7, longitudeE7: tiles.longitudeE7, accessOffsets: tiles.accessOffsets, accessStations: tiles.accessStations, accessSeconds: tiles.accessSeconds } });
@@ -116,7 +117,8 @@ export function createCalculations(manifest, tiles, store, onChange, countries =
   }
   function receive(engine, message) {
     if (!engines.includes(engine)) return;                    // released meanwhile
-    if (message.type === "loading") engine.loadingText = message.text;
+    if (message.type === "trickling") engine.isTrickling = message.isTrickling;
+    else if (message.type === "loading") engine.loadingText = message.text;
     else if (message.type === "ready") { engine.ready = true; engine.loadingText = ""; engine.loadSeconds = engine.loadSecondsNotYetShown = message.loadSeconds; engine.memoryMegabytes = megabytes(message.memoryBytes); advance(); return; }
     else if (message.type === "progress" && engine.running && engine.running.identifier === message.identifier) { engine.running.step = message.step; engine.running.fraction = message.fraction; }
     else if (message.type === "partial" && engine.running && engine.running.identifier === message.identifier) {
@@ -251,7 +253,7 @@ export function createCalculations(manifest, tiles, store, onChange, countries =
     },
     // The 24 hourly minutes of one tile, when the result is in memory.
     hoursInMemory(job, tile) { const entry = results.get(keyFrom(job)); return entry ? entry.minutes.subarray(tile * 24, tile * 24 + 24) : null; },
-    watched,
+    watched, isTrickling: () => engines.some((engine) => engine.isTrickling),
     // What a calculation does first. source(): the stages, [{ tiles: Int32Array of tile numbers, standsFor: anything,
     // handed back with the stage's partial result }, ...], or null when the whole map is to be done in one go.
     setFirstTilesSource(source) { firstTilesSource = source; },

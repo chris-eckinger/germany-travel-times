@@ -19,7 +19,7 @@
 //                { type: "result", identifier, minutes, searchSeconds, tilesSeconds, memoryBytes }
 //                { type: "failed", identifier, text }
 import { settings } from "./settings.js";
-import { fetchDataFile, readContainerDirectory, unpackStream, unpackStreamInto } from "./data.js";
+import { fetchDataFile, noteUsualSpeed, onTrickling, readContainerDirectory, unpackStream, unpackStreamInto } from "./data.js";
 import { loadCanonicalStations, loadJoinedFootpaths, openJoinedTimetable } from "./countries.js";
 
 const NEVER = 0x3fffffff, DAY_SECONDS = 86400, CLOCK_LIMIT = 262144, HOURS = 24;
@@ -95,6 +95,7 @@ async function loadTable(file, earliestDeparture, departureLimit, ticketMode) {
 
 async function start(message) {
   const started = performance.now();
+  noteUsualSpeed(message.usualSpeed); onTrickling((isTrickling) => report({ type: "trickling", isTrickling }));
   tiles = message.tiles; countries = message.countries || null;
   report({ type: "loading", text: "Loading the engine" });
   engine = (await WebAssembly.instantiate(await fetchDataFile(message.engineFile), {})).instance.exports;

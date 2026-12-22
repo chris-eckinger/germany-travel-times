@@ -6,7 +6,7 @@
 // the border. In the page the stations of all countries in use stand behind each other: Germany first, then the others in
 // the order of countries.json, each from its own offset on. A station that is also one of an earlier country is
 // known by the earlier number only ("canonical").
-import { downloadJson, fetchDataFile, readContainerDirectory, unpackStream } from "./data.js?v=640f1e8c7b";
+import { downloadJson, fetchDataFile, readContainerDirectory, unpackStream } from "./data.js?v=8c477477b2";
 
 const HOME = "germany";
 const LARGEST_TRIP_COUNT = 1048576;              // the engine stores trip numbers in 20 bits (engine.c: TRIP_LIMIT)

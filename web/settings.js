@@ -108,6 +108,12 @@ export const settings = {
   // Downloads: when no bytes arrive for this long, the one file is asked for again, after these pauses.
   downloadMillisecondsWithoutBytes: 9000,
   downloadPauses: [1000, 2000, 4000],                // so four tries; a ready-made list, which can be calculated instead, gets one fewer
+  // A file that trickles: under this speed over this long while the other files of the visit came ten times as fast. A second
+  // request for it then runs beside the first. When everything trickles there is no second request, but a note after a while.
+  downloadSlowBytesPerSecond: 50000, downloadSlowMilliseconds: 8000, downloadBytesThatTellSpeed: 200000,
+  downloadExtraRequests: 4,                          // for one file and try, one at a time
+  downloadExtraRequestsAtOnce: 2,                    // for all files together, so that a connection that turns slow is not loaded twice over
+  downloadTrickleMillisecondsBeforeNote: 20000,
   dataCacheName: "germany-travel-times-data-v1",
 };
 
