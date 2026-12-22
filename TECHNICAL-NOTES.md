@@ -167,7 +167,7 @@ Confirm the exact credit wording of every source before publishing.
 
 ### 4.3 Dates for the kinds of day
 
-Take the first full Monday-to-Sunday week of the feed that has no public holiday and no school holidays. For the December 2026 feed: Tuesday 15, Friday 18, Saturday 19 and Sunday 20 December. Tuesday stands for Monday–Thursday.
+How dates are chosen, for Germany and every other country: section 14.7. In use for Germany: buses and trams of 13, 15 January 2027 and 19, 20 December 2026; trains (with S-Bahn and the buses that replace trains) of 7, 8, 2 and 3 January 2027. One day from Monday to Thursday stands for all four.
 
 **Why one table for Monday–Thursday (measured):** 99% of Monday's, Wednesday's and Thursday's trips are the same trips as Tuesday's. For Friday it is 96%, for Saturday 16%, for Sunday 15%.
 
@@ -465,3 +465,33 @@ What was looked at for the file layout; nothing of the scheme itself is built or
 - **Order of generation:** first the view a shared link opens by default for every list (from the places, Monday to Thursday, all connections), then the other views. Published in a few parts, not one commit per file, because every publish rebuilds the site.
 - **Packing on all cores:** today one process packs all files one after another while most of the machine is idle.
 - **Checks that measure time come first:** background generation gives way to them.
+
+### 14.7 Choosing the dates and the change times of a country
+
+For everyone who adds a country or loads a new timetable. Both work the same for all countries.
+
+**Dates**
+
+1. Load the timetable (`prep/load_feed.py`, `prep/prepare_country.py`).
+2. Run `python3 -I prep/check_closures.py data/<country>/work/feed.duckdb --holidays <the country's public holidays, comma-separated>`. It compares the trains at every station with what is usual there, for every date, and prints the best dates of each kind of day.
+3. For **buses and trams** take a day (Monday to Thursday), a Friday, a Saturday and a Sunday without public or school holidays, near the start of the timetable. If whole routes are missing on it, name a second date to fill them: `<date>+<fill_date>`.
+4. For **trains** the same dates if the check shows less than 1% of the train calls missing on them. Otherwise other dates for the trains alone: `<date>/<train_date>` or `<date>+<fill_date>/<train_date>`. School holidays hardly matter for trains, but do for buses; closures hit trains only. With a train date, S-Bahn trains and the buses that stand in for a train follow it too, and nothing of them is filled in from another date: a diverted train never stands beside the normal one.
+5. Put the dates into `days` in `countries.json` (Germany: the command in `prep/README.md`). Run the check again with the four train dates at the end. It fails above 1%, and lists the stations that are short; put the larger ones into the notes. Works that last as long as the timetable look like the usual state; the check cannot see them.
+
+The dates of two neighbours need not be the same.
+
+**Change times** (`prep/change_scheme.py` holds the numbers, `prep/set_change_times.py` applies them; `build_country.sh <country> timetable` does it)
+
+A change = the getting-off part of the first vehicle + the boarding part of the second.
+
+| Kind of vehicle | Part | Extra for trains at a large / one of the largest stations |
+|---|---|---|
+| Bus, tram, ferry, everything else | 1.5 min | |
+| Underground, S-Bahn | 2 min | |
+| Train | 2.5 min | 1.25 / 2.5 min |
+
+- So bus to bus takes 3, bus to train 4, train to train 5, 7.5 or 10 minutes. On foot between two stations: the two parts plus the walk, or plus the extras where they are longer than the walk. Free: staying seated, trains joined into one trip, the first boarding.
+- **Large:** at least 8 platforms used by trains and 150 trains on a Monday to Thursday; **largest:** 14 and 500. Counted from the timetable, S-Bahn left out. The script prints both lists: read them. A closure on the train date shows here first.
+- **The country's own values** (transfers.txt) rank above the table: `prep/build_change_times.py` reads them, half goes to each part, rounded up to 15 seconds, without an extra. Luxembourg's 5 minutes hold at bus stops too. Values for certain pairs of lines (guaranteed connections) are not used.
+- **To check for a new country:** whether lines called S and a number are S-Bahn there; only then add it to `SUBURBAN_COUNTRIES` (Dutch "S48" is an ordinary local train). And whether platforms are given at all: without them no station counts as large.
+- **When in doubt** slightly too long is better than too short.
