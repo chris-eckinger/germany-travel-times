@@ -6,7 +6,8 @@ Usage: python3 -I prep/prepare_country.py <country> <database_file>
   2. Platforms are merged into stations, where the feed itself does not: stops with the same name that lie within
      platforms_metres of each other (train_platforms_metres if a train stops at both), as given in countries.json.
      The merged station gets the stop id of its first member, and the middle of all of them as its position.
-  3. Extended route types (Sweden: 700 = bus, 401 = underground ...) become the basic ones. Taxis that run to a timetable count as buses.
+  3. Extended route types (Sweden: 700 = bus, 401 = underground ...) become the basic ones. Taxis that run to a timetable count as buses, flights are
+     left out. The feed's own number stays in route_type_original.
   4. Replacement buses that a feed lists under a railway line become buses, where the feed says what kind of place each stop is
      (stops.vehicle_type, Norway): more than half of their stops are not railway stops.
   5. A trip that is under way for more than three days (the coastal steamer) is cut every 72 hours; the later part counts as a
@@ -39,6 +40,10 @@ count = connection.execute("SELECT count(*) FROM passed").fetchone()[0]
 connection.execute("DELETE FROM stop_times WHERE (trip_id, stop_sequence) IN (SELECT trip_id, stop_sequence FROM passed)")
 print(f"{country}: {count:,} stop events without boarding and alighting taken out")
 
+connection.execute("ALTER TABLE routes ADD COLUMN IF NOT EXISTS route_type_original VARCHAR")
+connection.execute("UPDATE routes SET route_type_original = coalesce(route_type_original, route_type)")
+connection.execute("DELETE FROM trips WHERE route_id IN (SELECT route_id FROM routes WHERE route_type LIKE '11__')")      # flights
+connection.execute("DELETE FROM routes WHERE route_type LIKE '11__'")
 connection.execute("""UPDATE routes SET route_type = CASE
     WHEN route_type LIKE '1__' THEN '2' WHEN route_type LIKE '2__' OR route_type LIKE '7__' OR route_type LIKE '8__' OR route_type LIKE '15__' THEN '3'
     WHEN route_type LIKE '4__' OR route_type LIKE '5__' OR route_type LIKE '6__' THEN '1' WHEN route_type LIKE '9__' THEN '0'

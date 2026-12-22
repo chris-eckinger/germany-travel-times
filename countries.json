@@ -101,8 +101,8 @@
    "days": {
     "weekday": "20270107",
     "friday": "20270108",
-    "saturday": "20270220",
-    "sunday": "20270221"
+    "saturday": "20270109/20270102",
+    "sunday": "20270103"
    },
    "platforms_metres": 0,
    "train_platforms_metres": 0,
@@ -114,40 +114,27 @@
    },
    "walking_paths_url": "https://download.openstreetmap.fr/extracts/europe/norway-latest.osm.pbf",
    "ticket_rule": "nowhere",
-   "links": [],
+   "links": [
+    "sweden",
+    "finland",
+    "denmark",
+    "germany"
+   ],
    "notes": [
     "Inneholder data under Norsk lisens for offentlige data (NLOD) tilgjengeliggjort av Entur AS. The data was changed: platforms are merged into stations, double trips are left out and travel times are calculated from it.",
     "Svalbard and Jan Mayen are left out.",
     "“D-Ticket only” counts nothing in Norway."
    ],
-   "walking_options": "--island-component-nodes 10"
-  },
-  "sweden": {
-   "name": "Sweden",
-   "outline_relation": 52822,
-   "time_zone": "Europe/Stockholm",
-   "search_code": "se",
-   "days": {
-    "weekday": "20270113",
-    "friday": "20270115",
-    "saturday": "20270116",
-    "sunday": "20270117"
-   },
-   "platforms_metres": 0,
-   "train_platforms_metres": 0,
-   "timetable": {
-    "url": "https://www.trafiklab.se/api/gtfs-datasets/gtfs-sverige-2/",
-    "publisher": "Samtrafiken i Sverige AB (Trafiklab)",
-    "licence": "CC0 1.0",
-    "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
-   },
-   "walking_paths_url": "https://download.openstreetmap.fr/extracts/europe/sweden-latest.osm.pbf",
-   "ticket_rule": "nowhere",
-   "links": [],
-   "notes": [
-    "“D-Ticket only” counts nothing in Sweden."
-   ],
-   "walking_options": "--island-component-nodes 10"
+   "walking_options": "--island-component-nodes 10",
+   "ferry_ports_abroad": [
+    "59.9101,10.7103",
+    "59.9032,10.7431",
+    "59.1285,10.2230",
+    "59.0415,10.0460",
+    "58.1437,7.9870",
+    "58.9210,5.5825",
+    "60.3990,5.3130"
+   ]
   }
  }
 }

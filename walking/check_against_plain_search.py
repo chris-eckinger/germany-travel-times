@@ -57,15 +57,38 @@ def neighbours_of(node):
     return edge_targets[edge_offsets[node]:edge_offsets[node + 1]].tolist()
 
 
-def snap(latitude, longitude, box_nodes, limit_centimetres):
+def snap(latitude, longitude, box_nodes, limit_centimetres, islands=()):
     """Nearest node of a large enough piece of the network: (node, centimetres) or None."""
     distances = centimetres_between(latitude, longitude, node_latitude[box_nodes] / 1e7, node_longitude[box_nodes] / 1e7)
     for position in np.argsort(distances)[:2000]:
         if distances[position] > limit_centimetres:
             return None
-        if component_is_large(int(box_nodes[position]), neighbours_of, settings["minimum_component_nodes"]):
+        if int(box_nodes[position]) in islands or component_is_large(int(box_nodes[position]), neighbours_of, settings["minimum_component_nodes"]):
             return int(box_nodes[position]), int(round(distances[position]))
     return None
+
+
+def island_nodes(box_stations, box_nodes):
+    """Option --island-component-nodes: the small pieces that count because a served station has no large piece within its limit."""
+    least, limit, nodes = settings.get("island_component_nodes", 0), settings["station_snap_limit_metres"] * 100, set()
+    for station in box_stations if least else ():
+        latitude, longitude = stations["latitude"][station], stations["longitude"][station]
+        if snap(latitude, longitude, box_nodes, limit):
+            continue
+        distances = centimetres_between(latitude, longitude, node_latitude[box_nodes] / 1e7, node_longitude[box_nodes] / 1e7)
+        for position in np.argsort(distances):
+            if distances[position] > limit:
+                break
+            start = int(box_nodes[position])
+            if component_is_large(start, neighbours_of, least):
+                waiting = [start]
+                while waiting:
+                    node = waiting.pop()
+                    if node not in nodes:
+                        nodes.add(node)
+                        waiting.extend(neighbours_of(node))
+                break
+    return nodes
 
 
 checked_tiles, checked_entries, skipped, mismatches = 0, 0, 0, []
@@ -84,11 +107,12 @@ while checked_tiles < tile_count:
     latitude_margin = BOX_METRES / 111_000
     longitude_margin = latitude_margin / math.cos(math.radians(latitude))
     box_nodes = np.flatnonzero((np.abs(node_latitude / 1e7 - latitude) < latitude_margin) & (np.abs(node_longitude / 1e7 - longitude) < longitude_margin))
-    start = snap(latitude, longitude, box_nodes, 1e9)
     box_stations = np.flatnonzero((np.abs(stations["latitude"] - latitude) < latitude_margin) & (np.abs(stations["longitude"] - longitude) < longitude_margin))
+    islands = island_nodes(box_stations, box_nodes)
+    start = snap(latitude, longitude, box_nodes, 1e9, islands)
     stations_at_node = {}
     for station in box_stations:
-        snapped = snap(stations["latitude"][station], stations["longitude"][station], box_nodes, settings["station_snap_limit_metres"] * 100)
+        snapped = snap(stations["latitude"][station], stations["longitude"][station], box_nodes, settings["station_snap_limit_metres"] * 100, islands)
         if snapped:
             stations_at_node.setdefault(snapped[0], []).append((int(station), snapped[1]))
     distance, queue, found = {start[0]: start[1]}, [(start[1], start[0])], {}

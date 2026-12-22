@@ -83,6 +83,7 @@ connection.execute(
         GROUP BY b.route_id
         HAVING count(DISTINCT b.stop_id) FILTER (WHERE r.stop_id IS NOT NULL) >= 0.3 * count(DISTINCT b.stop_id)"""
 )
+connection.execute("INSERT INTO replacement_routes SELECT route_id FROM routes WHERE route_id LIKE '%:bus' AND route_id NOT IN (SELECT route_id FROM replacement_routes)")   # prepare_country.py names them so
 print("bus routes that stand in for a train:", connection.execute("SELECT count(*) FROM replacement_routes").fetchone()[0])
 connection.execute(
     f"""CREATE OR REPLACE TEMP TABLE date_trips AS

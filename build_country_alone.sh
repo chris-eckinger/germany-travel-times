@@ -17,7 +17,7 @@ for step in $steps; do
   case $step in
     tiles)
       [ -e "$work/walk_graph" ] || walking/target/release/extract_walk_graph "$data/raw/openstreetmap.osm.pbf" "$work/walk_graph" "$(setting "value['outline_relation']")"
-      python3 -I walking/make_tiles.py germany "$work/walk_graph" "$(setting "value['outline_relation']")" "$work/tiles_coarse.bin" "$work/land.geojson" "$(setting "value.get('outline_box', '-90,-180,90,180')")"
+      python3 -I walking/make_tiles.py germany "$work/walk_graph" "$(setting "value['outline_relation']")" "$work/tiles_coarse.bin" "$work/land.geojson" "$work/land.geojson.outline" "$(setting "value.get('outline_box', '')")"
       : > "$work/no_tiles.bin"         # no neighbour whose tiles would have to be left out
       python3 -I walking/make_country_tiles.py "$work/tiles_coarse.bin" "$work/no_tiles.bin" "$data/raw/kontur_population.gpkg" 20 "$work/tiles" "$work/land.geojson.outline" ;;
     timetable)
@@ -27,9 +27,10 @@ for step in $steps; do
         python3 -I prep/prepare_country.py "$country" "$work/feed.duckdb"
       fi
       python3 -I prep/select_service_days.py "$work/feed.duckdb" "$work/tmp" $(setting "' '.join(f'{kind}={day}' for kind, day in value['days'].items())")
-      python3 -I prep/tidy_service_days.py "$country" "$work/feed.duckdb" "$work/land.geojson"
+      python3 -I prep/tidy_service_days.py "$country" "$work/feed.duckdb"
       python3 -I prep/build_stations.py "$work/feed.duckdb" "$work/tmp" "$data/built"
       python3 -I prep/build_change_times.py "$data/raw/timetable.zip" "$work/feed.duckdb" "$data/built/change-times.bin"
+      python3 -I prep/set_change_times.py "$country" "$work/feed.duckdb" "$data/built" "$data/built/change-times.bin"
       for kind in weekday friday saturday sunday; do python3 -I prep/build_service_day.py "$work/feed.duckdb" "$work/tmp" $kind "$data/built" "$country" "$country=$work/land.geojson"; done ;;
     walking)
       python3 -I walking/leave_out_water.py "$data/raw/openstreetmap.osm.pbf" "$work/walk_graph" "$work/land.geojson" "$work/tiles" "$work/tiles_on_land" "$data/built/stations.raw.bin"
@@ -37,7 +38,9 @@ for step in $steps; do
       rm -rf "$work/own"
       walking/target/release/build_walking_tables "$work/walk_graph" "$work/tiles_on_land/tiles.bin" "$work/own_stations.bin" "$work/own" --tiles-per-part 400000 $(setting "value.get('walking_options', '')")
       python3 -I walking/pack_own_tables.py "$work/tiles_on_land" "$work/own" "$data/tiles" ;;
-    facts)       # country-data/<country>: everything the site and a later joining need, without the raw files
+    facts)       # country-data/<country>: what countries/BRIEF.md asks for
+      python3 -I walking/border_strip.py pack "$work/walk_graph" "$work/land.geojson" "$work/border-strip.bin" $(setting "' '.join(value.get('ferry_ports_abroad', []))")
+      python3 -I prep/shorten_timetable.py "$country" "$work/feed.duckdb" "$data/raw/timetable.zip" "$work/timetable.zip"
       python3 -I prep/export_country.py "$country" ;;
     *) echo "unknown step $step"; exit 1 ;;
   esac
