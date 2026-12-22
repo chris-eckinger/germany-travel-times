@@ -6,7 +6,7 @@
 // the border. In the page the stations of all countries in use stand behind each other: Germany first, then the others in
 // the order of countries.json, each from its own offset on. A station that is also one of an earlier country is
 // known by the earlier number only ("canonical").
-import { downloadJson, fetchDataFile, readContainerDirectory, unpackStream } from "./data.js?v=8c477477b2";
+import { downloadJson, fetchDataFile, readContainerDirectory, unpackStream } from "./data.js?v=e4d2636179";
 
 const HOME = "germany";
 const LARGEST_TRIP_COUNT = 1048576;              // the engine stores trip numbers in 20 bits (engine.c: TRIP_LIMIT)
@@ -97,6 +97,34 @@ export async function loadJoinedFootpaths(countries, homeFile, canonical) {
   const next = offsets.slice(), targets = new Int32Array(offsets[countries.stationCount]), seconds = new Int32Array(targets.length);
   for (const source of sources) source((from, to, walk) => { if (from !== to) { targets[next[from]] = to; seconds[next[from]++] = walk; } });
   return { offsets, targets, seconds };
+}
+
+// "D-Ticket only": abroad often no station of a tile's list is served with the ticket. A link holds, for the tiles of its
+// second country, the walks to the nearest stations that are, however far. They are put behind the lists the tiles have
+// (changes tiles.accessOffsets, accessStations and accessSeconds). Germany's tiles keep their lists.
+export async function addTicketLists(tiles, countries, canonical) {
+  const firstTileOf = {};
+  let firstTile = tiles.homeCount;
+  for (const { key, tiles: { coarse, split } } of countries.parts) { firstTileOf[key] = firstTile; firstTile += countries.isFine ? coarse.tiles - split.tiles / 7 + split.tiles : coarse.tiles; }
+  if (firstTile !== tiles.count) throw new Error("The tiles of a country do not fit its walks to the stations of the ticket");
+  const lists = [];
+  for (const link of countries.links) {
+    const container = await containerOf(countries.isFine ? link.ticket.fine : link.ticket.coarse);
+    lists.push({ link, first: firstTileOf[link.countries[1]], counts: await unpackStream(container, "entry_counts"), stations: await unpackStream(container, "access_stations"), seconds: await unpackStream(container, "access_seconds"), used: 0 });
+  }
+  const before = tiles.accessOffsets, total = before[tiles.count] + lists.reduce((sum, list) => sum + list.stations.length, 0);
+  const offsets = new Uint32Array(tiles.count + 1), stations = new Int32Array(total), seconds = new Int32Array(total), atHome = before[tiles.homeCount];
+  offsets.set(before.subarray(0, tiles.homeCount + 1)); stations.set(tiles.accessStations.subarray(0, atHome)); seconds.set(tiles.accessSeconds.subarray(0, atHome));
+  let at = atHome;
+  for (let tile = tiles.homeCount; tile < tiles.count; tile++) {
+    for (let entry = before[tile]; entry < before[tile + 1]; entry++, at++) { stations[at] = tiles.accessStations[entry]; seconds[at] = tiles.accessSeconds[entry]; }
+    for (const list of lists) {
+      const place = tile - list.first, more = place >= 0 && place < list.counts.length ? list.counts[place] : 0;
+      for (let number = 0; number < more; number++, at++) { stations[at] = stationOfLink(list.link, canonical, list.stations[list.used]); seconds[at] = list.seconds[list.used++]; }
+    }
+    offsets[tile + 1] = at;
+  }
+  tiles.accessOffsets = offsets; tiles.accessStations = stations; tiles.accessSeconds = seconds;
 }
 
 const TRIP_STREAMS = ["trip_first_station", "trip_start_time", "trip_hops"], HOP_STREAMS = ["hop_arrival_station", "hop_ride", "hop_dwell", "hop_flags"];

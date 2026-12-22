@@ -98,7 +98,7 @@ export function createCalculations(manifest, tiles, store, onChange, countries =
     engine.worker.postMessage({ type: "start", usualSpeed: usualSpeed(), kindOfDay, ticketMode, engineFile: manifest.engine.file, footpathsFile: manifest.footpaths.file.file,
       tableFiles: [day.tables.yesterday, day.tables.today, day.tables.tomorrow].map((kind) => manifest.days[kind].file.file),
       tableKinds: [day.tables.yesterday, day.tables.today, day.tables.tomorrow], countries,
-      tiles: { count: tiles.count, latitudeE7: tiles.latitudeE7, longitudeE7: tiles.longitudeE7, accessOffsets: tiles.accessOffsets, accessStations: tiles.accessStations, accessSeconds: tiles.accessSeconds } });
+      tiles: { count: tiles.count, homeCount: tiles.homeCount, latitudeE7: tiles.latitudeE7, longitudeE7: tiles.longitudeE7, accessOffsets: tiles.accessOffsets, accessStations: tiles.accessStations, accessSeconds: tiles.accessSeconds } });
     engines.push(engine);
     return engine;
   }

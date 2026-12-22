@@ -17,7 +17,9 @@ const SIZES = {
 const COUNTRIES = {
   luxembourg: { name: "Luxembourg", main: [49.6000, 6.1343, "Luxembourg Gare"], near: [49.7567, 6.6518, "Trier Hbf"], minutes: [55, 110], inside: [49.4960, 5.9850, "Esch-sur-Alzette"], search: "Luxembourg", coveredWithTicket: true },
   netherlands: { name: "the Netherlands", main: [51.9849, 5.9012, "Arnhem Centraal"], near: [51.8343, 6.2542, "Emmerich"], minutes: [30, 90], inside: [52.0894, 5.1101, "Utrecht Centraal"], search: "Arnhem", coveredWithTicket: true },
-  denmark: { name: "Denmark", main: [54.9360, 8.8640, "Tønder"], near: [54.7897, 8.8340, "Niebüll"], minutes: [30, 120], inside: [55.6727, 12.5646, "København H"], search: "Tønder", coveredWithTicket: true },
+  denmark: { name: "Denmark", main: [54.9360, 8.8640, "Tønder"], near: [54.7897, 8.8340, "Niebüll"], minutes: [30, 120], inside: [55.6727, 12.5646, "København H"], search: "Tønder", coveredWithTicket: true,
+    // Bornholm is reached by a ferry from Ystad in Sweden, and the Danish timetable has no train to Ystad
+    unreachable: { name: "Bornholm", south: 54.9, west: 14.5, north: 55.4, east: 15.3 } },
 };
 const country = process.argv[2], facts = COUNTRIES[country], onlySize = process.argv[3];
 if (!facts) { console.error("which country?"); process.exit(1); }
@@ -73,13 +75,23 @@ async function runSize(size, browser) {
   for (let tile = 0; tile < germanTiles; tile++) { const before = alone[tile] < 0 ? 1e9 : alone[tile], now = joined[tile] < 0 ? 1e9 : joined[tile]; if (now > before + 0.01) { slower++; farthest = Math.max(farthest, now - before); } else if (now < before - 0.01) faster++; }
   // Germany's own feed counts inside Germany, also in joined trips. A tile may only lose the minutes that are evened out where the feeds change over.
   check("with the country Germany's tiles get faster or stay as they are", slower < 200 && farthest < 5, `${faster} faster, ${slower} slower, at most ${farthest.toFixed(1)} min`);
-  const abroad = joined.slice(germanTiles), without = abroad.filter((value) => value < 0).length;
-  check("the country's tiles have travel times", without < abroad.length / 100, `${without} of ${abroad.length} without a connection`);
+  const [without, known, abroadCount] = await page.evaluate((box) => {
+    const { tiles } = germanyTravelTimes, values = germanyTravelTimes.allValues(); let without = 0, known = 0;
+    for (let tile = tiles.homeCount; tile < tiles.count; tile++) if (values[tile] !== values[tile]) { const latitude = tiles.latitudeE7[tile] / 1e7, longitude = tiles.longitudeE7[tile] / 1e7; if (box && latitude > box.south && latitude < box.north && longitude > box.west && longitude < box.east) known++; else without++; }
+    return [without, known, tiles.count - tiles.homeCount];
+  }, facts.unreachable);
+  check("the country's tiles have travel times", without < abroadCount / 100, `${without} of ${abroadCount} without a connection${facts.unreachable ? `, and ${known} on ${facts.unreachable.name}` : ""}`);
   const there = await valueAt(page, facts.main), inside = await valueAt(page, facts.inside);
   check(`${facts.near[2]} to ${facts.main[2]} is plausible`, there > facts.minutes[0] && there < facts.minutes[1], `${there && there.toFixed(1)} min; ${facts.inside[2]} ${inside && inside.toFixed(1)} min`);
   const outerText = await page.evaluate(() => document.getElementById("aboutText").textContent + document.getElementById("creditsText").textContent + document.querySelector(".maplibregl-ctrl-attrib").textContent);
   const credit = await page.evaluate((key) => germanyTravelTimes.countryIndex().countries[key].timetable.publisher, country);
   check("the country's sources are credited in the text and on the map", outerText.split(credit).length >= 3 && outerText.split("Kontur Population").length >= 3);
+  if (size === "phone") {
+    const box = () => page.evaluate(() => { const found = document.querySelector(".maplibregl-ctrl-attrib"), around = found.getBoundingClientRect(); return { height: Math.round(around.height), text: found.innerText }; });
+    const folded = await box(); await page.tap(".maplibregl-ctrl-attrib-button"); await page.waitForTimeout(300);
+    const opened = await box(); await page.tap(".maplibregl-ctrl-attrib-button"); await page.waitForTimeout(300);
+    check("the credits on the map start folded and open on a tap", folded.height < 50 && opened.height > 100 && opened.text.includes(credit), `${folded.height} and ${opened.height} pixels high`);
+  }
   await page.screenshot({ path: path.join(__dirname, "screenshots", `${country}-${size}.png`) });
 
   // --- the place abroad, D-Ticket ---
@@ -92,6 +104,9 @@ async function runSize(size, browser) {
   const ticket = await page.evaluate(([at, along]) => germanyTravelTimes.hourlyMinutes(0, germanyTravelTimes.tileAt(at, along)), facts.main);
   const mean = ticket.reduce((sum, minutes) => sum + minutes, 0) / 24;
   check("D-Ticket only counts the covered way across the border", facts.coveredWithTicket ? mean < facts.minutes[1] * 2.5 : mean > facts.minutes[1], mean.toFixed(1) + " min on average over the hours");
+  // Within about 15 km of the covered station every tile has a value: abroad the walk to a covered station counts however far it is.
+  const around = await page.evaluate(([at, along]) => { const { tiles } = germanyTravelTimes; let count = 0, without = 0; for (let tile = tiles.homeCount; tile < tiles.count; tile++) if (Math.hypot(tiles.latitudeE7[tile] / 1e7 - at, (tiles.longitudeE7[tile] / 1e7 - along) * 0.6) < 0.13) { count++; const value = germanyTravelTimes.valueOfTile(tile); if (value !== value) without++; } return [count, without]; }, facts.main);
+  check("D-Ticket only reaches the tiles around a covered station on foot", around[0] > 100 && around[1] < around[0] / 100, `${around[1]} of ${around[0]} without a value`);
   await page.click("#ticketSwitch button[data-value=all]"); await complete(page);
 
   // --- a second visit ---

@@ -1,15 +1,15 @@
 // The page: places, switches, dayparts, search, and the wiring between the map, the calculations and the colours.
-import { settings, KINDS_OF_DAY, DIRECTIONS, TICKET_MODES, TRIALS } from "./settings.js?v=8c477477b2";
-import { DOWNLOAD_FAILED, downloadJson, downloadReadyMade, loadManifest, onTrickling, removeOutdatedDataFiles } from "./data.js?v=8c477477b2";
-import { loadCountryIndex, countryFilesOf, countryAt, describeCountries, loadCanonicalStations } from "./countries.js?v=8c477477b2";
-import { readCountryChoice, keepCountryChoice, keepForNextStart, markCountriesBusy } from "./countrychoice.js?v=8c477477b2";
-import { loadTiles, addCountryTiles, parentIdentifier, tileAt, tileAtAsInMixedSet, outlineOf, cornersOf, parentCornersOf, tilesInBox, tileHeights, tileIdentifierText, tileOfIdentifierText } from "./tiles.js?v=8c477477b2";
-import { hourShares, minutesOfTile, createAccumulator, colourOf, colourNumbersOf, COLOUR_LIST as ALL_COLOURS, FIELD_ENDS, COLOUR_RANGES, minutesText, NO_CONNECTION_COLOUR } from "./combine.js?v=8c477477b2";
-import { createCalculations, isPhoneDevice } from "./calculations.js?v=8c477477b2";
-import { openResultStore, dataVersionOf, shortHash, listKeyOf } from "./storage.js?v=8c477477b2";
-import { decodeSums } from "./compact.js?v=8c477477b2";
-import { createMapView, CREDITS } from "./mapview.js?v=8c477477b2";
-import { search, loadStations } from "./search.js?v=8c477477b2";
+import { settings, KINDS_OF_DAY, DIRECTIONS, TICKET_MODES, TRIALS } from "./settings.js?v=e4d2636179";
+import { DOWNLOAD_FAILED, downloadJson, downloadReadyMade, loadManifest, onTrickling, removeOutdatedDataFiles } from "./data.js?v=e4d2636179";
+import { loadCountryIndex, countryFilesOf, countryAt, describeCountries, loadCanonicalStations } from "./countries.js?v=e4d2636179";
+import { readCountryChoice, keepCountryChoice, keepForNextStart, markCountriesBusy } from "./countrychoice.js?v=e4d2636179";
+import { loadTiles, addCountryTiles, parentIdentifier, tileAt, tileAtAsInMixedSet, outlineOf, cornersOf, parentCornersOf, tilesInBox, tileHeights, tileIdentifierText, tileOfIdentifierText } from "./tiles.js?v=e4d2636179";
+import { hourShares, minutesOfTile, createAccumulator, colourOf, colourNumbersOf, COLOUR_LIST as ALL_COLOURS, FIELD_ENDS, COLOUR_RANGES, minutesText, NO_CONNECTION_COLOUR } from "./combine.js?v=e4d2636179";
+import { createCalculations, isPhoneDevice } from "./calculations.js?v=e4d2636179";
+import { openResultStore, dataVersionOf, shortHash, listKeyOf } from "./storage.js?v=e4d2636179";
+import { decodeSums } from "./compact.js?v=e4d2636179";
+import { createMapView, CREDITS } from "./mapview.js?v=e4d2636179";
+import { search, loadStations } from "./search.js?v=e4d2636179";
 
 const element = (identifier) => document.getElementById(identifier);
 const DEFAULT_DAYPARTS = [

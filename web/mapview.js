@@ -17,7 +17,8 @@ export function createMapView(container, handlers) {
   map.touchZoomRotate.disableRotation();
   map.keyboard.disableRotation();
   let creditsControl = null;
-  const showCredits = (more) => { if (creditsControl) map.removeControl(creditsControl); creditsControl = new maplibregl.AttributionControl({ compact: window.innerWidth < 700, customAttribution: CREDITS + more }); map.addControl(creditsControl, "bottom-right"); };
+  const foldCredits = () => { const box = map.getContainer().querySelector(".maplibregl-ctrl-attrib"); if (box) { box.classList.remove("maplibregl-compact-show"); box.removeAttribute("open"); } };
+  const showCredits = (more) => { if (creditsControl) map.removeControl(creditsControl); creditsControl = new maplibregl.AttributionControl({ compact: window.innerWidth < 700, customAttribution: CREDITS + more }); map.addControl(creditsControl, "bottom-right"); if (window.innerWidth < 700) foldCredits(); };
   showCredits("");
   map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
   map.addControl(new maplibregl.ScaleControl({ unit: "metric" }), "bottom-right");
@@ -58,7 +59,7 @@ export function createMapView(container, handlers) {
   map.on("load", addOwnLayers);
   // On a phone the full credits would cover a third of the map: they start folded behind the "i" button, and a short
   // credits line stays visible in the legend.
-  if (window.innerWidth < 700) map.once("load", () => { const credits = container instanceof Element ? container : document.getElementById(container); const box = credits.querySelector(".maplibregl-ctrl-attrib"); if (box) { box.classList.remove("maplibregl-compact-show"); box.removeAttribute("open"); } });
+  if (window.innerWidth < 700) map.once("load", foldCredits);
 
   // The background map. The page works without it, so a failure only switches the note on.
   (async () => {

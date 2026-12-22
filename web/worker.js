@@ -20,7 +20,7 @@
 //                { type: "failed", identifier, text }
 import { settings } from "./settings.js";
 import { fetchDataFile, noteUsualSpeed, onTrickling, readContainerDirectory, unpackStream, unpackStreamInto } from "./data.js";
-import { loadCanonicalStations, loadJoinedFootpaths, openJoinedTimetable } from "./countries.js";
+import { addTicketLists, loadCanonicalStations, loadJoinedFootpaths, openJoinedTimetable } from "./countries.js";
 
 const NEVER = 0x3fffffff, DAY_SECONDS = 86400, CLOCK_LIMIT = 262144, HOURS = 24;
 const TO_PLACE = 0, FROM_PLACE = 1, EXACT_RULE = 0, LONGEST_ACCESS_LIST = 4096;
@@ -108,6 +108,7 @@ async function start(message) {
     const joined = await loadJoinedFootpaths(countries, message.footpathsFile, canonicalStations);
     stationCount = countries.stationCount;
     for (const name of ["offsets", "targets", "seconds"]) footpathPointers.push(listIntoEngine(joined[name]));
+    if (message.ticketMode === "deutschlandticket") await addTicketLists(tiles, countries, canonicalStations);
   } else {
     const footpaths = readContainerDirectory(await fetchDataFile(message.footpathsFile));
     stationCount = footpaths.streams.footpath_offsets.count - 1;

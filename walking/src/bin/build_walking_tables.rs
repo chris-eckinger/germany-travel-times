@@ -39,6 +39,7 @@ struct Settings {
     one_list_for_all_days: bool,
     tiles_per_part: usize,
     tile_pair_limit_centimetres: f64,
+    ticket_lists: bool,
 }
 
 fn read_settings(arguments: &[String]) -> Settings {
@@ -46,7 +47,7 @@ fn read_settings(arguments: &[String]) -> Settings {
     let mut position = 0;
     while position < arguments.len() {
         let name = arguments[position].strip_prefix("--").expect("options start with --").to_string();
-        if name == "old-limit-rule" || name == "one-list-for-all-days" {
+        if name == "old-limit-rule" || name == "one-list-for-all-days" || name == "ticket-lists" {
             options.insert(name, "1".to_string());
             position += 1;
         } else {
@@ -69,9 +70,14 @@ fn read_settings(arguments: &[String]) -> Settings {
         one_list_for_all_days: number("one-list-for-all-days", 0.0) != 0.0,
         tiles_per_part: number("tiles-per-part", 60_000.0) as usize,
         tile_pair_limit_centimetres: number("tile-pair-metres", 0.0) * 100.0,
+        ticket_lists: number("ticket-lists", 0.0) != 0.0,
     };
     assert!(options.is_empty(), "unknown options: {:?}", options.keys());
     settings
+}
+
+fn seconds_of_long(centimetres: u32, settings: &Settings) -> u32 {
+    (centimetres as f64 / settings.walking_centimetres_per_second).ceil() as u32
 }
 
 fn to_fixed_degrees(degrees: f64) -> i32 {
@@ -212,6 +218,47 @@ fn nearest_train_station(graph: &WalkGraph, station_node: &[u32], station_snap: 
     (distance, nearest)
 }
 
+/// One search from many stations at once: for every node the stations around it, nearest first, until for each kind of day
+/// of `station_days` (bits) `wanted` of them are found. A station that a node does not need is not needed by any node behind it either.
+/// Returns per node the first label (UNREACHED: none) and the labels (station, centimetres, next label of the same node).
+fn nearest_stations_per_node(graph: &WalkGraph, station_node: &[u32], station_snap: &[u32], station_days: &[u8], wanted: u8, limit_centimetres: u32) -> (Vec<u32>, Vec<(u32, u32, u32)>) {
+    let mut first_label = vec![UNREACHED; graph.node_count()];
+    let mut found = vec![[0u8; KINDS_OF_DAY]; graph.node_count()];
+    let mut labels: Vec<(u32, u32, u32)> = Vec::new();
+    let mut queue = BinaryHeap::new();
+    let missing_days = |found: &[u8; KINDS_OF_DAY]| (0..KINDS_OF_DAY).fold(0u8, |days, day| days | ((found[day] < wanted) as u8) << day);
+    for station in 0..station_node.len() {
+        if station_days[station] != 0 && station_node[station] != UNREACHED {
+            queue.push(Reverse((station_snap[station], station_node[station], station as u32)));
+        }
+    }
+    while let Some(Reverse((centimetres, node, station))) = queue.pop() {
+        let days = station_days[station as usize];
+        if missing_days(&found[node as usize]) & days == 0 {
+            continue;
+        }
+        let mut label = first_label[node as usize];
+        while label != UNREACHED && labels[label as usize].0 != station {
+            label = labels[label as usize].2;
+        }
+        if label != UNREACHED {
+            continue;
+        }
+        labels.push((station, centimetres, first_label[node as usize]));
+        first_label[node as usize] = labels.len() as u32 - 1;
+        for day in (0..KINDS_OF_DAY).filter(|day| days >> day & 1 == 1) {
+            found[node as usize][day] = found[node as usize][day].saturating_add(1);
+        }
+        for slot in graph.edge_offsets[node as usize]..graph.edge_offsets[node as usize + 1] {
+            let (target, reached) = (graph.edge_targets[slot as usize], centimetres + graph.edge_centimetres[slot as usize]);
+            if reached <= limit_centimetres && missing_days(&found[target as usize]) & days != 0 {
+                queue.push(Reverse((reached, target, station)));
+            }
+        }
+    }
+    (first_label, labels)
+}
+
 /// Keeps what the access rule asks for from (centimetres, station) candidates: all within, and for each kind of day
 /// in `days` (bits) the nearest few beyond among the stations served on that kind of day.
 fn apply_access_rule(mut candidates: Vec<(u32, u32)>, station_served: &[u8], days: u8, settings: &Settings) -> Vec<(u32, u32, u8)> {
@@ -314,6 +361,47 @@ fn main() {
         "{:.0} s: snapped {} of {} stations and {} of {} tiles; {} nodes not used for snapping",
         start.elapsed().as_secs_f64(), snapped_station_count, station_count, snapped_tile_count, tile_count, unusable_node_count
     );
+
+    // --ticket-lists: only the walks to stations served with the Deutschlandticket (bits 5 to 8 of the flags, by kind of day), however far
+    // up to 24 hours: the nearest few beyond the access distance and the nearest train station. Written: ticket.bin, records of
+    // u32 tile, u32 station, u32 seconds, u32 kind (4: only as the nearest train station). No straight-line stand-in: from an island without a covered station there is no walk.
+    if settings.ticket_lists {
+        let limit = (settings.walking_centimetres_per_second * 86_400.0) as u32;
+        let days_of = |train_only: bool| -> Vec<u8> { station_records.iter().map(|record| if train_only && record[2] & 1 == 0 { 0 } else { (record[2] >> 5 & 15) as u8 }).collect() };
+        // Three more than wanted: stations within the access distance are found first and do not count. Where there are even more of them, that is counted.
+        let searched = settings.nearest_beyond_count + 3;
+        let mut records: Vec<(u32, u32, u32, u32)> = Vec::new();
+        let mut cut_short = 0;
+        for train_only in [false, true] {
+            let station_days = days_of(train_only);
+            let (first_label, labels) = nearest_stations_per_node(&graph, &station_node, &station_snap, &station_days, if train_only { 1 } else { searched as u8 }, limit);
+            eprintln!("{:.0} s: {} walks to {} covered {}", start.elapsed().as_secs_f64(), labels.len(), station_days.iter().filter(|&&days| days != 0).count(), if train_only { "train stations" } else { "stations" });
+            for tile in (0..tile_count).filter(|&tile| tile_node[tile] != UNREACHED) {
+                let mut candidates = Vec::new();
+                let mut label = first_label[tile_node[tile] as usize];
+                while label != UNREACHED {
+                    let (station, centimetres, next) = labels[label as usize];
+                    if centimetres + tile_snap[tile] <= limit {
+                        candidates.push((centimetres + tile_snap[tile], station));
+                    }
+                    label = next;
+                }
+                if train_only {
+                    records.extend(candidates.iter().map(|&(centimetres, station)| (tile as u32, station, seconds_of_long(centimetres, &settings), KIND_NEAREST_TRAIN as u32)));
+                    continue;
+                }
+                let within = candidates.iter().filter(|entry| entry.0 <= settings.access_centimetres).count();
+                cut_short += (within > searched - settings.nearest_beyond_count) as usize;
+                records.extend(apply_access_rule(candidates, &station_days, 15, &settings).iter().map(|&(centimetres, station, _)| (tile as u32, station, seconds_of_long(centimetres, &settings), 0)));
+            }
+        }
+        records.sort_unstable();
+        records.dedup_by_key(|record| (record.0, record.1)); // a train station that is also one of the nearest few is kept as the latter
+        let flat: Vec<u32> = records.iter().flat_map(|&(tile, station, seconds, kind)| [tile, station, seconds, kind]).collect();
+        write_array(&output_folder.join("ticket.bin"), &flat);
+        eprintln!("{:.0} s: {} entries for {} tiles; {} tiles with more covered stations nearby than searched for", start.elapsed().as_secs_f64(), records.len(), tile_count, cut_short);
+        return;
+    }
     let stations_at_node = NodeOccupants::build(node_count, &station_node);
     let day_grids: Vec<PointGrid> = (0..KINDS_OF_DAY).map(|day| PointGrid::build(&station_latitude, &station_longitude, |station| station_served[station] >> day & 1 == 1)).collect();
     let day_train_grids: Vec<PointGrid> = (0..KINDS_OF_DAY).map(|day| PointGrid::build(&station_latitude, &station_longitude, |station| station_is_train[station] && station_served[station] >> day & 1 == 1)).collect();

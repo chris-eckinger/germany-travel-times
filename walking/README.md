@@ -249,3 +249,5 @@ python3 -I walking/make_mixed_tiles.py data/walking/germany-fine/plain data/walk
 4. `link_walking.py prepare`, two runs of `build_walking_tables`, `link_walking.py finish`: the country's own tables, and separately what crosses the border: `link-tiles.bin` (`h3_low`, `h3_high`, `access_offsets`, `access_stations`, `access_seconds`: stations a tile gains) and `link-footpaths.bin` (`source`, `target`, `seconds`).
 
 Germany's own tables stay as they are. Two neighbours that both border Germany and each other need a link of their own between them; the scripts take any pair, `build_country.sh` so far only pairs with Germany.
+
+**Open water abroad.** `leave_out_water.py` (first part of the step "walking" of `build_country.sh`) takes out the coarse tiles that are mostly water and have no residents, stop or path, before the walking tables are built. It reads the water areas from the country's OpenStreetMap file and needs `pip install osmium shapely h3`; about 4 minutes for the Netherlands.

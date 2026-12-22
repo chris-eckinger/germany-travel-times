@@ -1,0 +1,83 @@
+"""Leaves out the tiles of a neighbouring country that are open water.
+
+  python3 -I walking/leave_out_water.py <openstreetmap.osm.pbf> <walk graph folder> <land.geojson> <tiles folder> <output folder> <stations.raw.bin>...
+
+make_tiles.py cuts away the sea along the coastline. Lakes, lagoons and closed-off sea arms (IJsselmeer, Limfjord) lie
+inside the coastline and stay. Here a coarse tile goes when at least half of it is water (OpenStreetMap: natural=water,
+bays, tidal flats, or outside the land) and it has no residents, no stop of any of the stations files and no path. So
+dykes with a road, inhabited islands and harbours with a stop stay. Tiles with residents, and so all fine ones, are left alone.
+Written: tiles.bin, population.bin, counts.json as in make_country_tiles.py. Needs `pip install osmium shapely h3`.
+LOCATION_INDEX=sparse_file_array,<file> keeps the positions of all nodes in a file: Germany needs more than 7 GB for them.
+"""
+import json
+import os
+import sys
+
+import h3
+import numpy as np
+import osmium
+import shapely
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "prep"))
+from container import read_container
+
+RECORD = np.dtype([("h3", "<u8"), ("latitude", "<f8"), ("longitude", "<f8")])
+WATER_SHARE = 0.5
+pbf, graph_folder, land_path, tiles_folder, output, *station_files = sys.argv[1:]
+os.makedirs(output, exist_ok=True)
+tiles, population = np.fromfile(f"{tiles_folder}/tiles.bin", dtype=RECORD), np.fromfile(f"{tiles_folder}/population.bin", dtype="<u4")
+counts = json.load(open(f"{tiles_folder}/counts.json"))
+
+
+def cells_of(latitudes, longitudes):
+    return {int(h3.latlng_to_cell(latitude, longitude, 8), 16) for latitude, longitude in zip(latitudes.tolist(), longitudes.tolist())}
+
+
+used = set()
+for path in station_files:
+    streams = read_container(path)[1]
+    used |= cells_of(streams["latitude_e7"] / 1e7, streams["longitude_e7"] / 1e7)
+empty = np.flatnonzero(population[:counts["coarse"]] == 0)
+empty = empty[~np.isin(tiles["h3"][empty], np.array(sorted(used), dtype=np.uint64))]
+# paths: nodes are thinned to a grid of about 40 m before their tile is looked up; only squares near an empty tile matter
+nodes = np.memmap(f"{graph_folder}/node_latitude_longitude.bin", dtype="<i4", mode="r").reshape(-1, 2)
+grid = np.unique(np.array(nodes) // 4000, axis=0)
+square = lambda latitude, longitude: np.floor(latitude * 100).astype(np.int64) * 100000 + np.floor(longitude * 100).astype(np.int64)
+near = np.unique(np.concatenate([square(tiles["latitude"][empty] + up, tiles["longitude"][empty] + right) for up in (-0.01, 0, 0.01) for right in (-0.01, 0, 0.01)]))
+latitude, longitude = (grid[:, 0] + 0.5) * 4000 / 1e7, (grid[:, 1] + 0.5) * 4000 / 1e7
+chosen = np.isin(square(latitude, longitude), near)
+with_path = cells_of(latitude[chosen], longitude[chosen])
+empty = empty[~np.isin(tiles["h3"][empty], np.array(sorted(with_path), dtype=np.uint64))]
+print(f"{len(empty):,} coarse tiles without residents, stop or path", flush=True)
+
+# 49 points per tile: the centres of its children two sizes down
+points = np.array([h3.cell_to_latlng(child) for cell in tiles["h3"][empty].tolist() for child in h3.cell_to_children(h3.int_to_str(cell), 10)])
+points = shapely.points(points[:, 1], points[:, 0])
+land = shapely.from_geojson(json.dumps(json.load(open(land_path))["geometry"]))
+shapely.prepare(land)
+is_water = ~shapely.contains(land, points)
+tree = shapely.STRtree(points)
+factory, areas, broken = osmium.geom.WKBFactory(), 0, 0
+processor = osmium.FileProcessor(pbf).with_locations(os.environ.get("LOCATION_INDEX", "flex_mem")).with_areas(osmium.filter.KeyFilter("natural")).with_filter(osmium.filter.EntityFilter(osmium.osm.AREA))
+for area in processor:
+    if area.tags.get("natural") not in ("water", "bay", "strait") and area.tags.get("wetland") != "tidalflat":
+        continue
+    try:
+        shape = shapely.from_wkb(factory.create_multipolygon(area))
+    except RuntimeError:
+        broken += 1
+        continue
+    if shape.area < 1e-7:                                     # under about 800 square metres: ponds
+        continue
+    areas += 1
+    is_water[tree.query(shape, predicate="contains")] = True
+share = is_water.reshape(-1, 49).mean(axis=1)
+gone = empty[share >= WATER_SHARE]
+kept = np.ones(len(tiles), dtype=bool)
+kept[gone] = False
+tiles[kept].tofile(f"{output}/tiles.bin")
+population[kept].tofile(f"{output}/population.bin")
+counts.update(coarse=counts["coarse"] - len(gone), left_out_as_water=len(gone))
+json.dump(counts, open(f"{output}/counts.json", "w"), indent=1)
+np.save(f"{output}/water_tiles.npy", tiles["h3"][gone])
+print(f"{areas:,} water areas ({broken} could not be read); {len(gone):,} tiles left out as water, {int((share < WATER_SHARE).sum()):,} empty ones stay")

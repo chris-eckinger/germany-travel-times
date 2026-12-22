@@ -6,15 +6,24 @@
   <first stations.raw.bin> <second stations.raw.bin> <link folder> <country tiles folder> <first coarse tiles.bin>
   <first walking plain folder> <work folder> <first land.geojson> <output folder>
 
-Between the two steps, with the joined graph of merge_walk_graphs.py:
+  python3 -I walking/link_walking.py ticket-prepare <the same arguments>    writes the input of a third run of build_walking_tables
+  python3 -I walking/link_walking.py ticket-finish  <the same arguments>    packs its result
+
+Between the first two steps, with the joined graph of merge_walk_graphs.py:
   build_walking_tables <graph> <country tiles>/tiles.bin <work>/own_stations.bin <work>/own
   build_walking_tables <graph> <work>/joint_tiles.bin <work>/joint_stations.bin <work>/joint
+
+Between the last two:
+  build_walking_tables <graph> <country tiles>/tiles.bin <work>/ticket_stations.bin <work>/ticket --ticket-lists
 
 Run "own": the neighbour's tiles with the neighbour's stations only. Its lists are the country's own files.
 Run "joint": the stations of both countries around the border, those that are the same (link-stations.bin) once, with the
 neighbour's tiles and the first country's tiles near a station of the neighbour. What the joint run finds beyond the lists
 each country has by itself goes into the link: more stations for tiles, more footpaths between stations. Nothing is taken
-away from a country's own lists. Station numbers in the link: as in prep/link_countries.py (below 0: the second country's).
+away from a country's own lists.
+Run "ticket": abroad the Deutschlandticket covers few stations, often none of a tile's list. For "D-Ticket only" each tile of
+the neighbour also gets the 3 nearest covered stations per kind of day, however far (up to a walk of 24 hours), and the nearest
+covered train station: up to 10 km as in every list, and however far where the list has no covered station. They go into files of their own, so "All connections" neither loads nor uses them. Station numbers in the link: as in prep/link_countries.py (below 0: the second country's).
 """
 import glob
 import json
@@ -104,6 +113,48 @@ if mode == "prepare":
     sys.exit()
 
 
+def covered_days(kind_number, kind):
+    """The stations at which one can board or leave a covered trip on this kind of day, as bits: (first country's, second's).
+    What prep/link_countries.py replaces or takes out of the ticket counts as it does in the page (web/countries.js)."""
+    joined = read_container(f"{link_folder}/link-{kind}.bin")[1]
+    served = [np.zeros(len(first), dtype=np.uint64), np.zeros(len(second), dtype=np.uint64)]
+    bit = np.uint64(1 << kind_number)
+    for side, (stations_path, replaced) in enumerate(((first_stations, "replaced_first"), (second_stations, "replaced_second"))):
+        folder = os.path.dirname(stations_path)
+        hops = np.fromfile(f"{folder}/hops-{kind}.bin", dtype="<i4", offset=32).reshape(-1, 6)
+        streams = read_container(f"{folder}/service-day-{kind}.raw.bin")[1]
+        covered = streams["hop_deutschlandticket"] > 0 if "hop_deutschlandticket" in streams else streams["trip_deutschlandticket"][hops[:, 4]] > 0
+        keep = (hops[:, 5] > 0) & covered & ~np.isin(hops[:, 4], joined[replaced])
+        if side == 0:
+            starts = np.r_[0, np.cumsum(np.bincount(hops[:, 4]))[:-1]]
+            keep[starts[joined["uncovered_first_trip"]] + joined["uncovered_first_hop"]] = False
+        served[side][np.unique(hops[keep][:, :2])] |= bit
+    changes, hop = dict(zip(joined["mismatch_hop"].tolist(), joined["mismatch_station"].tolist())), 0
+    for trip, count in enumerate(joined["trip_hops"].tolist()):
+        station = int(joined["trip_first_station"][trip])
+        for _ in range(count):
+            station, target = changes.get(hop, station), int(joined["hop_arrival_station"][hop])
+            if joined["hop_flags"][hop] and joined["hop_deutschlandticket"][hop]:
+                for code in (station, target):
+                    served[0 if code >= 0 else 1][code if code >= 0 else -code - 1] |= bit
+            station, hop = target, hop + 1
+    return served
+
+
+if mode == "ticket-prepare":
+    records, days = np.concatenate([first[around], second[only_second]]), [np.zeros(len(first), dtype=np.uint64), np.zeros(len(second), dtype=np.uint64)]
+    for number, kind in enumerate(("weekday", "friday", "saturday", "sunday")):
+        for side, served in enumerate(covered_days(number, kind)):
+            days[side] |= served
+    np.bitwise_or.at(days[0], link["same_first"], days[1][link["same_second"]])
+    train = np.zeros(len(first), dtype=np.uint64)
+    np.bitwise_or.at(train, link["same_first"], second["flag"][link["same_second"]] & np.uint64(1))
+    records["flag"] = np.r_[(first["flag"][around] | train[around]) & np.uint64(1) | days[0][around] << np.uint64(5), second["flag"][only_second] & np.uint64(1) | days[1][only_second] << np.uint64(5)]
+    records.tofile(f"{work}/ticket_stations.bin")
+    print(f"served with the ticket: {int((days[1][only_second] > 0).sum()):,} stations of the neighbour alone, {int((days[0][around] > 0).sum()):,} of the first country or shared")
+    sys.exit()
+
+
 def read_all(folder):
     parts = [read_tiles_part(path) for path in sorted(glob.glob(f"{folder}/tiles-*.bin"))]
     before = np.cumsum([0] + [len(part["access_station"]) for part in parts])
@@ -112,6 +163,43 @@ def read_all(folder):
     joined["tile"] = np.repeat(np.arange(len(joined["h3"])), np.diff(offsets))
     return dict(joined, offsets=offsets)
 
+
+if mode == "ticket-finish":
+    counts = json.load(open(f"{tiles_folder}/counts.json"))
+    cells, own_count = np.fromfile(f"{tiles_folder}/tiles.bin", dtype=TILE)["h3"], counts["coarse"] + counts["fine"]
+    canonical = np.where(same >= 0, same, -np.arange(len(second)) - 1)
+    pair = lambda a, b: (a.astype(np.int64) + 2**21) * 2**22 + b.astype(np.int64) + 2**21
+    own, joint = read_all(f"{work}/own"), read_all(f"{work}/joint")
+    assert np.array_equal(own["h3"], cells)
+    known = np.r_[pair(own["tile"], canonical[own["access_station"]]), pair(joint["tile"], joint_codes[joint["access_station"]])]
+    tile, station, seconds, kind = np.fromfile(f"{work}/ticket/ticket.bin", dtype="<u4").reshape(-1, 4).T
+    codes = joint_codes[station]
+    new = ~np.isin(pair(tile, codes), known)
+    # An ordinary list names a train station up to 10 km away. A farther one counts only where the list has no covered station:
+    # otherwise "D-Ticket only" could be faster than "All connections", as in the north of Luxembourg.
+    days = np.fromfile(f"{work}/ticket_stations.bin", dtype=STATION)["flag"] >> np.uint64(5)
+    day_of = dict(zip(joint_codes.tolist(), days.tolist()))
+    known_tile, known_code = known // 2**22 - 2**21, known % 2**22 - 2**21
+    found = np.zeros(own_count, dtype=np.uint8)
+    of_own = known_tile < own_count
+    np.bitwise_or.at(found, known_tile[of_own], np.array([day_of.get(code, 0) for code in known_code[of_own].tolist()], dtype=np.uint8))
+    new &= ~((kind == 4) & (seconds > 7500) & (found[tile] == 15))
+    print(f"ticket: {len(tile):,} walks to covered stations, {int(new.sum()):,} of them not in the lists yet; longest {seconds.max() / 3600:.1f} h; {own_count - len(np.unique(tile)):,} of {own_count:,} tiles without any")
+    tile, codes, seconds = tile[new].astype(np.int64), codes[new], seconds[new]
+    # The page puts a country's tiles in the order of the hexagon tree (web/tiles.js: treePosition); the lists stand in that
+    # order, for the coarse tiles alone and for the fine ones together with the coarse ones that are not split.
+    position = (cells & np.uint64((1 << 52) - 1)) >> np.uint64(18)
+    is_split = np.isin(cells[:counts["coarse"]], [int(h3.cell_to_parent(h3.int_to_str(cell), 8), 16) for cell in cells[counts["coarse"]::7].tolist()])
+    for name, chosen in (("coarse", np.arange(counts["coarse"])), ("fine", np.r_[np.flatnonzero(~is_split), np.arange(counts["coarse"], own_count)])):
+        chosen = chosen[np.argsort(position[chosen], kind="stable")]
+        place = np.full(own_count, -1, dtype=np.int64)
+        place[chosen] = np.arange(len(chosen))
+        entries = np.flatnonzero(place[tile] >= 0)
+        entries = entries[np.lexsort((seconds[entries], place[tile[entries]]))]
+        size = write_container(f"{link_folder}/link-ticket-{name}.bin", "link-ticket", {
+            "entry_counts": np.bincount(place[tile[entries]], minlength=len(chosen)).astype("<u2"), "access_stations": codes[entries].astype("<i4"), "access_seconds": seconds[entries].astype("<u4")}, True)
+        print(f"ticket lists, {name}: {len(chosen):,} tiles, {len(entries):,} entries, {size / 1e6:.1f} MB")
+    sys.exit()
 
 os.makedirs(output, exist_ok=True)
 os.makedirs(link_folder, exist_ok=True)

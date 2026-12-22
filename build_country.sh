@@ -2,14 +2,14 @@
 # Builds everything the site needs of one neighbouring country from its raw files. prep/README.md and walking/README.md
 # ("Neighbouring countries") say what each step does. Germany must have been built before. Nothing of Germany's is changed.
 #
-#   ./build_country.sh <country> [tiles|timetable|joining|walking] ...      without a step: all of them, in this order
+#   ./build_country.sh <country> [tiles|timetable|joining|walking|ticket] ...      without a step: all of them, in this order
 #
 # Needs in data/<country>/raw: timetable.zip, openstreetmap.osm.pbf and kontur_population.gpkg (addresses in countries.json
 # and COUNTRY-RESEARCH.md). THREADS limits the walking tables (default: all cores).
 set -euo pipefail
 cd "$(dirname "$0")"
 country=$1; shift
-steps=${*:-tiles timetable joining walking}
+steps=${*:-tiles timetable joining walking ticket}
 data=data/$country; work=$data/work; germany=data/walking/work/germany_land.geojson
 outlines=germany=$germany,$country=$work/land.geojson
 setting() { python3 -I -c "import json,sys; value=json.load(open('countries.json'))['neighbours']['$country']; print($1)"; }
@@ -39,11 +39,18 @@ for step in $steps; do
       tail -5 "$work/link-output.txt" ;;
     walking)     # the country's walking tables, and what crosses the border
       python3 -I walking/merge_walk_graphs.py "$work/walk_graph" data/osm/walk_graph 0.35 "$work/joint_graph"
-      files="data/built/native/stations.raw.bin $data/built/stations.raw.bin $data/link-germany $work/tiles data/walking/work/tiles_germany.bin data/walking/germany/plain $work/walk $germany $data/tiles"
+      python3 -I walking/leave_out_water.py "$data/raw/openstreetmap.osm.pbf" "$work/walk_graph" "$work/land.geojson" "$work/tiles" "$work/tiles_on_land" "$data/built/stations.raw.bin" data/built/native/stations.raw.bin
+      files="data/built/native/stations.raw.bin $data/built/stations.raw.bin $data/link-germany $work/tiles_on_land data/walking/work/tiles_germany.bin data/walking/germany/plain $work/walk $germany $data/tiles"
+      rm -rf "$work/walk"          # part files of an earlier, larger build must not stay behind
       python3 -I walking/link_walking.py prepare $files
-      walking/target/release/build_walking_tables "$work/joint_graph" "$work/tiles/tiles.bin" "$work/walk/own_stations.bin" "$work/walk/own"
+      walking/target/release/build_walking_tables "$work/joint_graph" "$work/tiles_on_land/tiles.bin" "$work/walk/own_stations.bin" "$work/walk/own"
       walking/target/release/build_walking_tables "$work/joint_graph" "$work/walk/joint_tiles.bin" "$work/walk/joint_stations.bin" "$work/walk/joint"
       python3 -I walking/link_walking.py finish $files ;;
+    ticket)      # the walks to the stations the Deutschlandticket covers; after "walking" and whenever the joining changed
+      files="data/built/native/stations.raw.bin $data/built/stations.raw.bin $data/link-germany $work/tiles_on_land data/walking/work/tiles_germany.bin data/walking/germany/plain $work/walk $germany $data/tiles"
+      python3 -I walking/link_walking.py ticket-prepare $files
+      walking/target/release/build_walking_tables "$work/joint_graph" "$work/tiles_on_land/tiles.bin" "$work/walk/ticket_stations.bin" "$work/walk/ticket" --ticket-lists
+      python3 -I walking/link_walking.py ticket-finish $files ;;
     *) echo "unknown step $step"; exit 1 ;;
   esac
 done

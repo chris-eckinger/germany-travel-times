@@ -453,7 +453,8 @@ def in_order(pieces):
 def hop_covered(trip, hop):
     facts = {"line": trip.line, "operator": trip.operator, "route_type": trip.route_type, "touches_germany": True}      # only trips across the border are asked about
     departure, arrival = ({"name": name_of(code), "country": where_is(code)} for code in hop[:2])
-    if trip.side is FIRST and first == "germany" and departure["country"] == arrival["country"] == "germany":
+    # what the first country's feed runs outside the second country counts as it does without it (Zittau to Liberec has nothing to do with Denmark)
+    if trip.side is FIRST and first == "germany" and second not in (departure["country"], arrival["country"]):
         return trip.covered
     if trip.side is FIRST and not trip.covered:
         return False

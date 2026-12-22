@@ -90,10 +90,12 @@ def main():
                     sys.exit(f"STOPPED: {link_folder} was built for other German files than the ones being packaged. Run prep/link_countries.py and walking/link_walking.py again.")
             described = {"stations": publish(f"{link_folder}/link-stations.bin", f"{neighbour}-{country}-stations"), "tiles": publish(f"{link_folder}/link-tiles.bin", f"{neighbour}-{country}-tiles"),
                          "footpaths": publish(f"{link_folder}/link-footpaths.bin", f"{neighbour}-{country}-footpaths"),
+                         "ticket": {size: publish(f"{link_folder}/link-ticket-{size}.bin", f"{neighbour}-{country}-ticket-{size}") for size in ("coarse", "fine")},
                          "days": {kind: {**publish(f"{link_folder}/link-{kind}.bin", f"{neighbour}-{country}-{kind}"), "trips": read_container(f"{link_folder}/link-{kind}.bin")[0]["trip_count"]} for kind in KINDS}}
             links.append({"countries": [neighbour, country], "built_for": built_for, "version": version_of(described), **described})
         own = countries[country]
-        links_bytes = sum(bytes_in(link) for link in links if link["countries"][1] == country)
+        # the ticket lists are only loaded for "D-Ticket only", so they are not part of the size named beside the country
+        links_bytes = sum(bytes_in({name: value for name, value in link.items() if name != "ticket"}) for link in links if link["countries"][1] == country)
         days = bytes_in(own["days"]) + bytes_in(own["stations"]) + bytes_in(own["footpaths"]) + links_bytes
         own["download_bytes"] = {"coarse": days + bytes_in(own["tiles"]["coarse"]), "fine": days + bytes_in(own["tiles"])}
         print(f"{country}: {own['download_bytes']['fine'] / 1e6:.1f} MB with the fine tiles, {own['download_bytes']['coarse'] / 1e6:.1f} MB with the coarse ones")
