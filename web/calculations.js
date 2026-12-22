@@ -29,7 +29,8 @@ export const isPhoneDevice = () => Boolean((globalThis.matchMedia && matchMedia(
 
 // manifest, tiles: as loaded. onChange: called whenever the state below or a result changes.
 // store: the result store of storage.js, or null.
-export function createCalculations(manifest, tiles, store, onChange) {
+// countries: null, or the countries in use besides Germany (countries.js).
+export function createCalculations(manifest, tiles, store, onChange, countries = null) {
   const results = new Map();          // key -> { minutes, usedAt }: the results in memory
   const watched = { tile: -1, hours: new Map() };   // for the checks: the hourly minutes of one tile from every result that comes in
   let keepSingleResults = false;
@@ -51,7 +52,9 @@ export function createCalculations(manifest, tiles, store, onChange) {
   const resultsKeptInMemory = Math.max(1, Math.floor((isPhone ? settings.resultsKeptInMemoryOnPhones : settings.resultsKeptInMemory) * manifest.tiles.count / tiles.count));
   state.engineLimit = engineLimitOf(isPhone, navigator.hardwareConcurrency, navigator.deviceMemory);
   // Results of another tile set than the page's own (mixed) carry its name, so that they never mix.
-  const keySuffix = tiles.tileSet === "mixed" ? "" : "|" + tiles.tileSet;
+  // So do results with other countries: a trip may pass through them, so even German tiles can have other values. The mark
+  // names the countries with the versions of their data; Germany's own results carry none and stay valid.
+  const keySuffix = (tiles.tileSet === "mixed" ? "" : "|" + tiles.tileSet) + (countries ? countries.resultMark : "");
   const keyOf = (job) => job.identifierText + "|" + job.direction + "|" + job.kindOfDay + "|" + job.ticketMode + keySuffix;
   const keyFrom = (jobOrKey) => (typeof jobOrKey === "string" ? jobOrKey : keyOf(jobOrKey));
   // A timetable in memory serves one kind of day in one ticket mode.
@@ -93,6 +96,7 @@ export function createCalculations(manifest, tiles, store, onChange) {
     const day = manifest.days[kindOfDay];
     engine.worker.postMessage({ type: "start", kindOfDay, ticketMode, engineFile: manifest.engine.file, footpathsFile: manifest.footpaths.file.file,
       tableFiles: [day.tables.yesterday, day.tables.today, day.tables.tomorrow].map((kind) => manifest.days[kind].file.file),
+      tableKinds: [day.tables.yesterday, day.tables.today, day.tables.tomorrow], countries,
       tiles: { count: tiles.count, latitudeE7: tiles.latitudeE7, longitudeE7: tiles.longitudeE7, accessOffsets: tiles.accessOffsets, accessStations: tiles.accessStations, accessSeconds: tiles.accessSeconds } });
     engines.push(engine);
     return engine;

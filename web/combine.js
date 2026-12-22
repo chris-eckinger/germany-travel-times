@@ -40,6 +40,7 @@ export function createAccumulator(tileCount) {
   const noConnection = settings.noConnectionMinutes, places = new Map();   // key -> { weight, gapTiles, gapHours: bit h set = hour h has no connection }
   let sums = null, weightSum = 0, version = 0, isFromFile = false, carriesLoss = false;
   return {
+    tileCount,
     // Counts every change of the sums: equal numbers mean the values are still the same.
     get version() { return version; },
     // isFromFile: the sums are those of a file in the compact layout, unchanged. carriesLoss: they were taken over from

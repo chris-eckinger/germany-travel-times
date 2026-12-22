@@ -36,12 +36,13 @@ export async function fetchDataFile(file) {
   return response.arrayBuffer();
 }
 
-// Removes kept files that the current manifest no longer names.
-export async function removeOutdatedDataFiles(manifest) {
+// Removes kept files that the current manifest no longer names. countryFiles: the files of the other countries, or null
+// when their list could not be read; those files are then left alone.
+export async function removeOutdatedDataFiles(manifest, countryFiles) {
   const cache = await openDataCache();
   if (!cache) return;
-  const current = new Set(dataFilesOf(manifest).map((file) => new URL(file, import.meta.url).href));
-  try { for (const request of await cache.keys()) if (!current.has(request.url)) await cache.delete(request); } catch (error) { /* not important */ }
+  const current = new Set([...dataFilesOf(manifest), ...(countryFiles || [])].map((file) => new URL(file, import.meta.url).href));
+  try { for (const request of await cache.keys()) if (!current.has(request.url) && (countryFiles || !request.url.includes("/data/countries/"))) await cache.delete(request); } catch (error) { /* not important */ }
 }
 
 // Reads the header and the directory of a container. Returns { header, streams: name -> { type, count, offset, storedBytes } }.

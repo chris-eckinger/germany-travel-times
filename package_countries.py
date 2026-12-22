@@ -25,6 +25,8 @@ from country_settings import country_settings
 
 KINDS = ["weekday", "friday", "saturday", "sunday"]
 OUTLINE_TOLERANCE_DEGREES = 0.002
+ENGINE_TRIP_LIMIT = 1048576                 # engine/engine.c: TRIP_LIMIT; web/countries.js refuses a choice of countries beyond it
+RESIDENTS_SOURCE = {"publisher": "Kontur Population", "url": "https://data.humdata.org/dataset/kontur-population-dataset", "licence": "CC BY 4.0", "licence_url": "https://creativecommons.org/licenses/by/4.0/"}
 LARGEST_SITE_FILE_BYTES = 25 * 1000 * 1000
 
 
@@ -76,7 +78,7 @@ def main():
         outline = [[[round(x, 4), round(y, 4)] for x, y in ring.coords[:-1]] for polygon in polygons for ring in (polygon.exterior, *polygon.interiors) if len(ring.coords) > 3]
         countries[country] = {"name": settings["name"], "version": version_of(files), "time_zone": settings["time_zone"], "search_code": settings["search_code"],
                               "bounds": [round(value, 3) for value in area.bounds], "outline": outline, "residents": tiles["counts"]["residents"],
-                              "timetable": settings["timetable"], "notes": settings["notes"], **files}
+                              "timetable": settings["timetable"], "residents_source": RESIDENTS_SOURCE, "notes": settings["notes"], **files}
         for neighbour in settings["links"]:
             if neighbour != "germany" and neighbour not in arguments:
                 continue
@@ -88,13 +90,16 @@ def main():
                     sys.exit(f"STOPPED: {link_folder} was built for other German files than the ones being packaged. Run prep/link_countries.py and walking/link_walking.py again.")
             described = {"stations": publish(f"{link_folder}/link-stations.bin", f"{neighbour}-{country}-stations"), "tiles": publish(f"{link_folder}/link-tiles.bin", f"{neighbour}-{country}-tiles"),
                          "footpaths": publish(f"{link_folder}/link-footpaths.bin", f"{neighbour}-{country}-footpaths"),
-                         "days": {kind: publish(f"{link_folder}/link-{kind}.bin", f"{neighbour}-{country}-{kind}") for kind in KINDS}}
+                         "days": {kind: {**publish(f"{link_folder}/link-{kind}.bin", f"{neighbour}-{country}-{kind}"), "trips": read_container(f"{link_folder}/link-{kind}.bin")[0]["trip_count"]} for kind in KINDS}}
             links.append({"countries": [neighbour, country], "built_for": built_for, "version": version_of(described), **described})
         own = countries[country]
         links_bytes = sum(bytes_in(link) for link in links if link["countries"][1] == country)
         days = bytes_in(own["days"]) + bytes_in(own["stations"]) + bytes_in(own["footpaths"]) + links_bytes
         own["download_bytes"] = {"coarse": days + bytes_in(own["tiles"]["coarse"]), "fine": days + bytes_in(own["tiles"])}
         print(f"{country}: {own['download_bytes']['fine'] / 1e6:.1f} MB with the fine tiles, {own['download_bytes']['coarse'] / 1e6:.1f} MB with the coarse ones")
+    for kind in KINDS:
+        trips = manifest["days"][kind]["trips"] + sum(country["days"][kind]["trips"] for country in countries.values()) + sum(link["days"][kind]["trips"] for link in links)
+        print(f"{kind}: {trips:,} trips with every country on, {trips / ENGINE_TRIP_LIMIT:.1%} of what the engine holds" + (" - NOT ALL COUNTRIES CAN BE ON TOGETHER" if trips > ENGINE_TRIP_LIMIT else ""))
     with open(os.path.join(site_folder, "countries.json"), "w", encoding="utf-8") as handle:
         json.dump({"format": 1, "countries": countries, "links": links}, handle, ensure_ascii=False, separators=(",", ":"))
     total = sum(os.path.getsize(path) for path in glob.glob(os.path.join(site_folder, "**"), recursive=True) if os.path.isfile(path))

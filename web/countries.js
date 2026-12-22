@@ -9,6 +9,7 @@
 import { fetchDataFile, readContainerDirectory, unpackStream } from "./data.js";
 
 const HOME = "germany";
+const LARGEST_TRIP_COUNT = 1048576;              // the engine stores trip numbers in 20 bits (engine.c: TRIP_LIMIT)
 
 // Reads the list of countries. Resolves to null when the site has none or it cannot be read: the page is then the German one.
 // A link is only good for exactly the German files it was built from; a country without a fitting link is left out.
@@ -57,8 +58,10 @@ export function describeCountries(index, keys, manifest, isFine) {
   let stationCount = manifest.stations.count;
   const parts = chosen.map((key) => { const country = index.countries[key], offset = stationCount; offsets[key] = offset; stationCount += country.stations.count; return { key, offset, stationCount: country.stations.count, stations: country.stations.file, footpaths: country.footpaths.file, days: country.days, tiles: country.tiles }; });
   const links = index.links.filter((link) => link.countries.every((key) => key in offsets)).map((link) => Object.assign({}, link, { firstOffset: offsets[link.countries[0]], secondOffset: offsets[link.countries[1]] }));
+  // The engine holds a limited number of trips in one kind of day. Beyond it the page must say so instead of trying.
+  const mostTrips = Math.max(...Object.keys(manifest.days).map((kind) => manifest.days[kind].trips + parts.reduce((sum, part) => sum + part.days[kind].trips, 0) + links.reduce((sum, link) => sum + link.days[kind].trips, 0)));
   const resultMark = "|+" + parts.map((part) => part.key + "." + index.countries[part.key].version).concat(links.map((link) => link.version)).join("+") + (isFine ? "" : "+coarse");
-  return { keys: chosen, stationCount, homeStationCount: manifest.stations.count, parts, links, isFine, resultMark };
+  return { keys: chosen, stationCount, homeStationCount: manifest.stations.count, parts, links, isFine, resultMark, fitsEngine: mostTrips <= LARGEST_TRIP_COUNT };
 }
 
 const containerOf = async (file) => readContainerDirectory(await fetchDataFile(file.file));

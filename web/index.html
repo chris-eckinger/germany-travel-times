@@ -61,6 +61,7 @@
         <div id="heldBackNote" class="failure" hidden>The device closed this page while it was calculating these places, probably because its memory ran out. They are not calculated again by themselves. Load a shorter list, or <button id="heldBackButton" type="button" class="quiet">calculate anyway</button></div>
         <div id="coarseNote" class="note" hidden><span id="coarseText"></span> <button id="coarseButton" type="button" class="quiet">Try the fine tiles</button></div>
         <div id="placesList"></div>
+        <div id="awayNote" class="note" hidden><span id="awayText"></span> <button id="awayButton" type="button" class="quiet"></button></div>
         <div id="placesHint" class="note"></div>
       </section>
       <section>
@@ -69,6 +70,11 @@
         <div class="segments" id="kindOfDaySwitch"></div>
         <div class="segments" id="ticketSwitch"></div>
         <label class="filterRow"><span>Show tiles</span> <input type="range" id="filterSlider" aria-label="Show only tiles within a travel time"> <span id="filterValue" class="quietText"></span></label>
+      </section>
+      <section id="countriesSection" hidden>
+        <h2>Countries</h2>
+        <div id="countryRows"></div>
+        <div id="countriesNote" class="note"></div>
       </section>
       <section>
         <h2>Hours that count</h2>
