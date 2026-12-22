@@ -5,7 +5,8 @@
 <catalogue.json> is https://transport.data.gouv.fr/api/datasets. Per file: <output>/<resource id>/feed.zip, and one line in
 <output>/index.json: dataset, publisher, licence, area, addresses, the validator's dates, HTTP status, size, SHA-256.
 A file that is there already is not asked for again. Each site gets one connection and a pause between two files, and is left
-alone for the rest of the run after three failures in a row: with twelve connections data.gouv.fr cut us off for a while, so it gets the longest pause.
+alone for the rest of the run after three failures in a row. With twelve connections data.gouv.fr cut us off for a while, so it gets
+the longest pause, and a rest of ten minutes instead of the end.
 Files kept elsewhere are asked for there and not through data.gouv.fr. A site that refuses (401, 403, a page instead of a
 file) is noted and left alone.
 """
@@ -45,6 +46,7 @@ for dataset in json.load(open(catalogue)):
 
 
 PAUSE_SECONDS, SLOW_SITES, FAILURES_IN_A_ROW = 1.5, {"static.data.gouv.fr": 6, "www.data.gouv.fr": 6}, 3
+LONG_BREAKS = 6                      # data.gouv.fr: ten minutes of rest after three failures, at most this often
 
 
 def fetch(job):
@@ -66,8 +68,11 @@ def fetch(job):
 
 
 def fetch_site(site_jobs):
-    failures = 0
+    failures, breaks = 0, 0
     for job in site_jobs:
+        if failures >= FAILURES_IN_A_ROW and breaks < LONG_BREAKS and urlparse(job["original_url"]).netloc in SLOW_SITES and not os.path.exists(f"{output}/{job['resource']}/feed.zip"):
+            time.sleep(600)
+            failures, breaks = 0, breaks + 1
         if failures >= FAILURES_IN_A_ROW and not os.path.exists(f"{output}/{job['resource']}/feed.zip"):
             job["status"] = "not asked: the site had failed three times in a row"
             continue
