@@ -2,9 +2,12 @@
 
 Usage: python3 -I prep/prepare_country.py <country> <database_file>
 
+  0. Extended route types (109 suburban train, 700 bus ...) become the basic ones 0 to 7, which all later steps expect; the
+     feed's own number stays in route_type_original. Flights are taken out.
   1. Stop events where no one may board or alight, inside a trip, are taken out (border points, passing times).
   2. Platforms are merged into stations, where the feed itself does not: stops with the same name that lie within
      platforms_metres of each other (train_platforms_metres if a train stops at both), as given in countries.json.
+     With platforms_of only stops whose id begins with that text (one operator of several) are merged.
      The merged station gets the stop id of its first member, and the middle of all of them as its position.
 """
 import math
@@ -21,10 +24,23 @@ from country_settings import country_settings
 country, database_file = sys.argv[1:3]
 settings = country_settings(country)
 connection = duckdb.connect(database_file)
-connection.execute("PRAGMA memory_limit='4GB'")
+connection.execute(f"PRAGMA memory_limit='{os.environ.get('PREP_MEMORY', '4GB')}'")
 connection.execute("PRAGMA threads=1")
 if "parent_station" not in [row[0] for row in connection.execute("DESCRIBE stops").fetchall()]:
     connection.execute("ALTER TABLE stops ADD COLUMN parent_station VARCHAR")
+
+if "route_type_original" not in [row[0] for row in connection.execute("DESCRIBE routes").fetchall()]:
+    connection.execute("ALTER TABLE routes ADD COLUMN route_type_original VARCHAR")
+    connection.execute("UPDATE routes SET route_type_original = route_type")
+connection.execute("""UPDATE routes SET route_type = CASE
+        WHEN n < 100 THEN route_type_original WHEN n BETWEEN 100 AND 199 THEN '2' WHEN n BETWEEN 200 AND 299 OR n BETWEEN 700 AND 899 THEN '3'
+        WHEN n = 405 THEN '12' WHEN n BETWEEN 400 AND 699 THEN '1' WHEN n BETWEEN 900 AND 999 THEN '0' WHEN n BETWEEN 1000 AND 1099 OR n = 1200 THEN '4'
+        WHEN n BETWEEN 1300 AND 1399 THEN '6' WHEN n BETWEEN 1400 AND 1499 THEN '7' ELSE '3' END
+    FROM (SELECT route_id AS id, route_type_original::INTEGER AS n FROM routes) WHERE id = route_id""")
+flights = "SELECT trip_id FROM trips JOIN routes USING(route_id) WHERE route_type_original::INTEGER BETWEEN 1100 AND 1199"
+print(f"{country}: {connection.execute(f'SELECT count(*) FROM ({flights})').fetchone()[0]:,} flights taken out")
+connection.execute(f"DELETE FROM stop_times WHERE trip_id IN ({flights})")
+connection.execute(f"DELETE FROM trips WHERE trip_id IN ({flights})")
 
 passed = connection.execute(
     """CREATE OR REPLACE TEMP TABLE passed AS SELECT s.trip_id, s.stop_sequence FROM stop_times s
@@ -34,6 +50,7 @@ count = connection.execute("SELECT count(*) FROM passed").fetchone()[0]
 connection.execute("DELETE FROM stop_times WHERE (trip_id, stop_sequence) IN (SELECT trip_id, stop_sequence FROM passed)")
 print(f"{country}: {count:,} stop events without boarding and alighting taken out")
 
+only = settings.get("platforms_of", "")
 limit, train_limit = settings["platforms_metres"], settings["train_platforms_metres"]
 if limit or train_limit:
     trains = {row[0] for row in connection.execute(
@@ -41,7 +58,7 @@ if limit or train_limit:
     groups = defaultdict(list)
     for stop, name, latitude, longitude, parent in connection.execute(
             "SELECT stop_id, stop_name, stop_lat::DOUBLE, stop_lon::DOUBLE, parent_station FROM stops ORDER BY stop_id").fetchall():
-        if not parent:
+        if not parent and stop.startswith(only):
             groups[" ".join((name or "").lower().split())].append((stop, latitude, longitude))
     merged = []
     for name, members in groups.items():

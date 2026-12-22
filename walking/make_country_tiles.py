@@ -1,8 +1,8 @@
 """The tiles of a neighbouring country in both sizes, with their residents.
 
-  python3 -I walking/make_country_tiles.py <coarse tiles.bin> <first country's coarse tiles.bin> <Kontur population .gpkg> <least residents> <output folder>
+  python3 -I walking/make_country_tiles.py <coarse tiles.bin> <coarse tiles.bin of the countries before it, comma-separated> <Kontur population .gpkg> <least residents> <output folder>
 
-<coarse tiles.bin> comes from make_tiles.py. Tiles the first country already has are left out (rivers shared by both).
+<coarse tiles.bin> comes from make_tiles.py. Tiles a country before it already has are left out (rivers shared by both).
 Residents: Kontur Population counts them per H3 cell of resolution 8, which is exactly our coarse tile. A coarse tile with
 at least <least residents> is also written as its seven fine children; Kontur knows nothing finer, so its residents are
 shared out evenly (whole numbers, the middle child first).
@@ -20,7 +20,7 @@ import numpy as np
 RECORD = np.dtype([("h3", "<u8"), ("latitude", "<f8"), ("longitude", "<f8")])
 coarse_path, first_path, kontur_path, least, output_folder = sys.argv[1:6]
 os.makedirs(output_folder, exist_ok=True)
-coarse, taken = np.fromfile(coarse_path, dtype=RECORD), np.fromfile(first_path, dtype=RECORD)["h3"]
+coarse, taken = np.fromfile(coarse_path, dtype=RECORD), np.concatenate([np.fromfile(path, dtype=RECORD)["h3"] for path in first_path.split(",")])
 shared = np.isin(coarse["h3"], taken)
 coarse = coarse[~shared]
 kontur = {int(cell, 16): float(people) for cell, people in sqlite3.connect(f"file:{kontur_path}?mode=ro", uri=True).execute("SELECT h3, population FROM population")}

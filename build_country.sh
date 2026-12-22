@@ -4,7 +4,7 @@
 #
 #   ./build_country.sh <country> [tiles|timetable|joining|walking|ticket] ...      without a step: all of them, in this order
 #
-# Needs in data/<country>/raw: timetable.zip, openstreetmap.osm.pbf and kontur_population.gpkg (addresses in countries.json
+# Needs in data/<country>/raw: timetable.zip (or the files named under timetable_files in countries.json), openstreetmap.osm.pbf and kontur_population.gpkg (addresses in countries.json
 # and COUNTRY-RESEARCH.md). THREADS limits the walking tables (default: all cores).
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -14,6 +14,13 @@ data=data/$country; work=$data/work; germany=data/walking/work/germany_land.geoj
 outlines=germany=$germany,$country=$work/land.geojson
 setting() { python3 -I -c "import json,sys; value=json.load(open('countries.json'))['neighbours']['$country']; print($1)"; }
 mkdir -p "$work/tmp" "$data/raw"
+# a country of several timetable files: <name>=<file>,<name>=<file>
+timetable=$(setting "','.join(f'{name}=$data/raw/{file}' for name, file in value.get('timetable_files', {}).items())"); timetable=${timetable:-$data/raw/timetable.zip}
+# the countries before this one in countries.json: a tile on a shared river belongs to the first of them
+before=data/walking/work/tiles_germany.bin
+for other in $(python3 -I -c "import json; names=list(json.load(open('countries.json'))['neighbours']); print(*names[:names.index('$country')])"); do
+  [ ! -e "data/$other/work/tiles_coarse.bin" ] || before=$before,data/$other/work/tiles_coarse.bin
+done
 [ -z "${THREADS:-}" ] || export RAYON_NUM_THREADS=$THREADS
 
 for step in $steps; do
@@ -22,17 +29,22 @@ for step in $steps; do
     tiles)       # the walking graph, the outline and the tiles in both sizes with their residents
       [ -e "$work/walk_graph" ] || walking/target/release/extract_walk_graph "$data/raw/openstreetmap.osm.pbf" "$work/walk_graph" "$(setting "value['outline_relation']")"
       python3 -I walking/make_tiles.py germany "$work/walk_graph" "$(setting "value['outline_relation']")" "$work/tiles_coarse.bin" "$work/land.geojson"
-      python3 -I walking/make_country_tiles.py "$work/tiles_coarse.bin" data/walking/work/tiles_germany.bin "$data/raw/kontur_population.gpkg" 20 "$work/tiles" ;;
+      python3 -I walking/make_country_tiles.py "$work/tiles_coarse.bin" "$before" "$data/raw/kontur_population.gpkg" 20 "$work/tiles" ;;
     timetable)   # stations and the four kinds of day (marked by country, so the step "tiles" comes first)
       if [ ! -e "$work/feed.duckdb" ]; then
-        mkdir -p "$data/raw/feed"; unzip -qo "$data/raw/timetable.zip" -x shapes.txt -d "$data/raw/feed"
-        python3 -I prep/load_feed.py "$data/raw/feed" "$work/feed.duckdb" "$work" "$(date -r "$data/raw/timetable.zip" +%Y%m%d)"
+        folders=""; newest=0
+        for entry in ${timetable//,/ }; do
+          case $entry in *=*) name=${entry%%=*}; file=${entry#*=}; folder=$data/raw/feed/$name; folders=$folders,$name=$folder ;; *) file=$entry; folder=$data/raw/feed; folders=,$folder ;; esac
+          mkdir -p "$folder"; unzip -qo "$file" -x shapes.txt -d "$folder" || [ $? = 11 ]     # 11: no shapes.txt in it
+          version=$(date -r "$file" +%Y%m%d); [ "$version" -le "$newest" ] || newest=$version
+        done
+        python3 -I prep/load_feed.py "${folders#,}" "$work/feed.duckdb" "$work" "$newest"
         rm -r "$data/raw/feed"
         python3 -I prep/prepare_country.py "$country" "$work/feed.duckdb"
       fi
       python3 -I prep/select_service_days.py "$work/feed.duckdb" "$work/tmp" $(setting "' '.join(f'{kind}={day}' for kind, day in value['days'].items())")
       python3 -I prep/build_stations.py "$work/feed.duckdb" "$work/tmp" "$data/built"
-      python3 -I prep/build_change_times.py "$data/raw/timetable.zip" "$work/feed.duckdb" "$data/built/change-times.bin"
+      python3 -I prep/build_change_times.py "$timetable" "$work/feed.duckdb" "$data/built/change-times.bin"
       python3 -I prep/set_change_times.py "$country" "$work/feed.duckdb" "$data/built" "$data/built/change-times.bin"
       for kind in weekday friday saturday sunday; do python3 -I prep/build_service_day.py "$work/feed.duckdb" "$work/tmp" $kind "$data/built" "$country" "$outlines"; done ;;
     joining)     # the link to Germany; its report (link-report.txt) has to be read, see prep/README.md

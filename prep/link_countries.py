@@ -3,19 +3,22 @@
 Usage: python3 -I prep/link_countries.py <first> <second> <built_first> <built_second> <database_first> <database_second> <outlines> <output_folder>
 
   <built_*>     folders with stations.raw.bin, hops-<kind>.bin and trip-ids-<kind>.txt (build_stations.py, build_service_day.py)
-  <database_*>  the DuckDB files of the feeds, for line names and operators
-  <outlines>    germany=<geojson>,luxembourg=<geojson>
+  <database_*>  the DuckDB files of the feeds, for line names and operators; - where the folder holds trip-facts-<kind>.tsv.gz
+  <outlines>    germany=<geojson>,luxembourg=<geojson>, and further countries the trips may touch
+Any two countries can be joined; the first is the one that stands earlier in countries.json, Germany before all.
 
 Neither country's own files are changed. Writes into <output_folder>:
   link-stations.bin     which stations of the second country are stations of the first
   link-<kind>.bin       per kind of day: trips of either country that the link replaces, the joined trips that take their
                         place, and hops of the first country's trips abroad that the Deutschlandticket does not cover
+  link-relations-<kind>.json   which trips are the same train, stop by stop, and which follow each other; for link_groups.py, not published
   link-report.txt       counts per border section before and after, and the doubtful cases
 A station number in a link: 0 and up = the first country's number; below 0 = -(the second country's number) - 1.
 The rules are in prep/README.md, "Joining at the border". False connections are worse than missing ones: what is not clear stays apart.
 """
 import collections
 import difflib
+import gzip
 import hashlib
 import json
 import math
@@ -46,7 +49,7 @@ CONFIRMING_TRIPS = 4                # this many repeated trips make two stops SA
 
 first, second, built_first, built_second, database_first, database_second, outlines, output_folder = sys.argv[1:9]
 os.makedirs(output_folder, exist_ok=True)
-rule = country_settings(second)["ticket_rule"]
+rule = country_settings(second)["ticket_rule"]         # only used next to Germany, whose feed marks whole trips; the others mark every hop
 report_lines = []
 
 
@@ -68,8 +71,26 @@ class Side:
         self.names = [names[offsets[index]:offsets[index + 1]].decode() for index in range(self.count)]
         self.train = streams["train_station"].astype(bool)
         self.where = mark_countries(outlines, self.latitude, self.longitude)
-        self.connection = duckdb.connect(database, read_only=True)
-        self.connection.execute("PRAGMA threads=1")
+        self.connection = None if database == "-" else duckdb.connect(database, read_only=True)
+        if self.connection:
+            self.connection.execute("PRAGMA threads=1")
+
+    def facts_of(self, kind, numbers, identifiers):
+        """Trip number -> (line, operator, route type)."""
+        path = f"{self.built}/trip-facts-{kind}.tsv.gz"
+        if os.path.exists(path):
+            wanted, found = set(numbers), {}
+            with gzip.open(path, "rt", encoding="utf-8") as lines:
+                next(lines)
+                for number, text in enumerate(lines):
+                    if number in wanted:
+                        _, line, _, operator, route_type, _ = text.rstrip("\n").split("\t")
+                        found[number] = (line, operator, int(route_type))
+            return found
+        found = {row[0]: row[1:] for row in self.connection.execute(
+            """SELECT trip_id, coalesce(route_short_name, ''), coalesce(agency_name, ''), route_type::INTEGER FROM trips JOIN routes USING(route_id)
+               LEFT JOIN agency USING(agency_id) WHERE trip_id IN (SELECT unnest(?))""", [[identifiers[number] for number in numbers]]).fetchall()}
+        return {number: found[identifiers[number]] for number in numbers}
 
     def load_day(self, kind, near):
         """Reads the trips that touch one of the stations marked in near (a boolean per station)."""
@@ -81,28 +102,37 @@ class Side:
             pieces.append(np.unique(piece[near[piece[:, 0]] | near[piece[:, 1]], 4]))
         wanted = np.zeros(int(hops[-1, 4]) + 1, dtype=bool)
         wanted[np.concatenate(pieces)] = True
-        kept = np.concatenate([piece[wanted[piece[:, 4]]] for piece in (np.asarray(hops[start:start + step]) for start in range(0, len(hops), step))])
-        identifiers = [line.rsplit(",", 3) for line in open(f"{self.built}/trip-ids-{kind}.txt", encoding="utf-8").read().splitlines()[1:]]
+        kept, places = [], []
+        for start in range(0, len(hops), step):
+            piece = np.asarray(hops[start:start + step])
+            chosen = np.flatnonzero(wanted[piece[:, 4]])
+            kept.append(piece[chosen])
+            places.append(chosen + start)
+        kept, places = np.concatenate(kept), np.concatenate(places)
+        identifiers = [] if os.path.exists(f"{self.built}/trip-facts-{kind}.tsv.gz") else [
+            line.rsplit(",", 3)[0] for line in open(f"{self.built}/trip-ids-{kind}.txt", encoding="utf-8").read().splitlines()[1:]]
+        streams = read_container(f"{self.built}/service-day-{kind}.raw.bin")[1]
+        covered, modes = streams["trip_deutschlandticket"] > 0, streams["trip_mode"]
+        # a neighbour's feed says of every hop whether the ticket counts, Germany's of whole trips
+        hop_covered = streams["hop_deutschlandticket"][places] if "hop_deutschlandticket" in streams else covered[kept[:, 4]]
         numbers = np.unique(kept[:, 4]).tolist()
-        facts = {row[0]: row[1:] for row in self.connection.execute(
-            """SELECT trip_id, coalesce(route_short_name, ''), coalesce(agency_name, ''), route_type::INTEGER FROM trips JOIN routes USING(route_id)
-               LEFT JOIN agency USING(agency_id) WHERE trip_id IN (SELECT unnest(?))""", [[identifiers[number][0] for number in numbers]]).fetchall()}
+        facts = self.facts_of(kind, numbers, identifiers)
         starts = np.r_[np.flatnonzero(np.r_[True, kept[1:, 4] != kept[:-1, 4]]), len(kept)]
-        modes = read_container(f"{self.built}/service-day-{kind}.raw.bin")[1]["trip_mode"]
         trips = {}
         for position, number in enumerate(numbers):
-            trip_id, _, _, covered = identifiers[number]
-            line, operator, route_type = facts[trip_id]
-            trips[number] = Trip(self, number, kept[starts[position]:starts[position + 1]], line, operator, route_type, covered == "1", int(modes[number]))
+            line, operator, route_type = facts[number]
+            here = slice(starts[position], starts[position + 1])
+            trips[number] = Trip(self, number, kept[here], line, operator, route_type, bool(covered[number]), int(modes[number]), hop_covered[here])
         return trips
 
 
 class Trip:
-    def __init__(self, side, number, hops, line, operator, route_type, covered, mode):
+    def __init__(self, side, number, hops, line, operator, route_type, covered, mode, hop_covered):
         self.mode = mode                                    # kind of vehicle, for the change times
         self.side, self.number, self.line, self.operator, self.route_type, self.covered = side, number, line, operator, route_type, covered
         code = (lambda station: int(station)) if side is FIRST else (lambda station: -int(station) - 1)
-        self.hops = [(code(row[0]), code(row[1]), int(row[2]), int(row[3]), int(row[5])) for row in hops]
+        self.hops = [(code(row[0]), code(row[1]), int(row[2]), int(row[3]), int(row[5]), bool(counts)) for row, counts in zip(hops, hop_covered)]
+        # a hop: from, to, departure, arrival, who may get on and off, whether the ticket counts there
         # events: station, arrival (None at the start), departure (None at the end)
         self.events = [(self.hops[0][0], None, self.hops[0][2])] + \
             [(hop[1], hop[3], following[2]) for hop, following in zip(self.hops, self.hops[1:])] + [(self.hops[-1][1], self.hops[-1][3], None)]
@@ -256,6 +286,7 @@ def join_kind(kind):
         gaps = [abs(x - y) for i, j in pairs for x, y in ((a.events[i][2], b.events[j][2]), (a.events[i][1], b.events[j][1])) if x is not None and y is not None]
         matched_lines[what, "rail" if rail(a) else "bus", a.line, b.line].append((len(pairs), min(len(a.events), len(b.events)), max(gaps, default=0)))
     matched_lines = collections.defaultdict(list)
+    relations = []                      # [number of the first country's trip, number of the second's, pairs of stops that are the same]
 
     # 1. the same trip in both feeds
     events_of_second = collections.defaultdict(list)
@@ -292,6 +323,7 @@ def join_kind(kind):
                 note_pair("repeats a part, dropped", a, b, pairs)
                 dropped[side].add(key)
                 taken[side].add(key)
+                relations.append([number, other, pairs])
                 handled[f"repeats a part of a trip already matched, {name}'s dropped"] += 1
                 evidence.update((a.events[i][0], b.events[j][0]) for i, j in pairs)
             continue
@@ -321,9 +353,11 @@ def join_kind(kind):
         note_pair("put together" if (b_before or b_after) and (a_before or a_after) else "one kept", a, b, pairs)
         if not b_before and not b_after and len(pairs) == len(b.events):
             dropped[1].add(other)
+            relations.append([number, other, pairs])
             handled[f"in both feeds, {first}'s kept"] += 1
         elif not a_before and not a_after and len(pairs) == len(a.events):
             dropped[0].add(number)
+            relations.append([number, other, pairs])
             handled[f"in both feeds, {second}'s kept"] += 1
         else:
             # Each feed counts inside its own country: the other one often leaves out stops there or gives other times.
@@ -339,6 +373,7 @@ def join_kind(kind):
                 doubtful.append(("times do not fit together, kept apart", a, b))
                 continue
             joined.append(Joined(pieces, [a, b]))
+            relations.append([number, other, pairs])
             dropped[0].add(number)
             dropped[1].add(other)
             handled["overlapping, put together"] += 1
@@ -400,6 +435,11 @@ def join_kind(kind):
         next_of[id(item)], previous_of[id(following)] = following, item
         evidence[(item.events[-1][0], following.events[0][0]) if item.events[-1][0] >= 0 else (following.events[0][0], item.events[-1][0])] += CONFIRMING_TRIPS
         handled["seam at the border station, put together"] += 1
+        ending, starting = pieces_of(item)[-1][0], pieces_of(following)[0][0]
+        if ending.side is FIRST and starting.side is SECOND:
+            relations.append([ending.number, starting.number, [[len(ending.events) - 1, 0]]])
+        elif ending.side is SECOND and starting.side is FIRST:
+            relations.append([starting.number, ending.number, [[0, len(ending.events) - 1]]])
         seams.append(f"{wait:3} s: {item.text()} | {following.text()}")
         waits[wait] += 1
     report(f"  seams put together: {len(seams)}")
@@ -439,7 +479,7 @@ def join_kind(kind):
         report(f"  {title}: {sum(lines.values()):,}")
         for text, count in sorted(lines.items(), key=lambda line: -line[1])[:40]:
             report(f"    {count:4}  {text}")
-    return trips, dropped, joined, doubtful, evidence
+    return trips, dropped, joined, doubtful, evidence, relations
 
 
 def in_order(pieces):
@@ -450,12 +490,14 @@ def in_order(pieces):
         if hop[2] < before[3]:
             if before[3] - hop[2] > SAME_EVENT_SECONDS or before[3] > hop[3]:
                 return None
-            hop = (hop[0], hop[1], before[3], hop[3], hop[4])
+            hop = (hop[0], hop[1], before[3], *hop[3:])
         result.append((trip, hop))
     return result
 
 
 def hop_covered(trip, hop):
+    if first != "germany":
+        return hop[5]
     facts = {"line": trip.line, "operator": trip.operator, "route_type": trip.route_type, "touches_germany": True}      # only trips across the border are asked about
     departure, arrival = ({"name": name_of(code), "country": where_is(code)} for code in hop[:2])
     # what the first country's feed runs outside the second country counts as it does without it (Zittau to Liberec has nothing to do with Denmark)
@@ -503,7 +545,7 @@ write_container(f"{output_folder}/link-stations.bin", "link-stations", {
 
 canonical = lambda code: same.get(code, code)
 for kind in KINDS:
-    trips, dropped, joined, doubtful, _ = results[kind]
+    trips, dropped, joined, doubtful, _, relations = results[kind]
     before, after = [collections.Counter(), collections.Counter()], collections.Counter()
 
     def count_borders(counter, hops, mode):
@@ -532,6 +574,8 @@ for kind in KINDS:
     joined.sort(key=lambda item: ([canonical(hop[0]) for _, hop in item.pieces], item.events[0][2]))
     rows = [(index, position, canonical(hop[0]), canonical(hop[1]), *hop[2:5], hop_covered(trip, hop))
             for index, item in enumerate(joined) for position, (trip, hop) in enumerate(item.pieces)]
+    json.dump({"relations": relations, "joined": [[[0 if original.side is FIRST else 1, original.number] for original in item.originals] for item in joined]},
+              open(f"{output_folder}/link-relations-{kind}.json", "w"), separators=(",", ":"))
     rows = [row for row in rows if row[2] != row[3]]        # the place of joining: one station under two numbers
     table = np.array(rows, dtype=np.int64).reshape(-1, 8)
     starts = np.flatnonzero(np.r_[True, table[1:, 0] != table[:-1, 0]]) if len(table) else np.zeros(0, int)
@@ -559,5 +603,8 @@ for kind in KINDS:
 if first == "germany":
     built_for = {"stations": hashlib.sha256(open(f"{built_first}/stations.raw.bin", "rb").read()).hexdigest(),
                  "days": {kind: f"data/service-day-{kind}.{content_hash(f'{built_first}/service-day-{kind}.bin')}.bin" for kind in KINDS}}
-    json.dump(built_for, open(f"{output_folder}/built-for.json", "w"), indent=1)
+else:
+    built_for = {country: {"stations": hashlib.sha256(open(f"{built}/stations.raw.bin", "rb").read()).hexdigest(),
+                           "days": {kind: content_hash(f"{built}/service-day-{kind}.bin") for kind in KINDS}} for country, built in ((first, built_first), (second, built_second))}
+json.dump(built_for, open(f"{output_folder}/built-for.json", "w"), indent=1)
 open(f"{output_folder}/link-report.txt", "w", encoding="utf-8").write("\n".join(report_lines) + "\n")

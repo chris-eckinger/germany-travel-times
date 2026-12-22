@@ -3,7 +3,8 @@
 Usage: python3 -I prep/build_service_day.py <database_file> <temporary_folder> <kind> <output_folder> [<country> <outlines>]
 
 With <country> (an entry of countries.json) the ticket marker is kept per hop instead of per trip (country_ticket.py);
-<outlines> names the outline of every country the trips may touch: germany=<geojson>,luxembourg=<geojson>.
+<outlines> names the outline of every country the trips may touch: germany=<geojson>,luxembourg=<geojson>. A hop inside a
+country named there counts by that country's rule too.
 
 <kind> is weekday, friday, saturday or sunday. Needs the tables made by select_service_days.py
 and build_stations.py. Writes into <output_folder>:
@@ -11,11 +12,14 @@ and build_stations.py. Writes into <output_folder>:
   service-day-<kind>.raw.bin  the same streams, not compressed
   hops-<kind>.bin             every hop written out in full, for native programs
   trip-ids-<kind>.txt         the feed's trip id, route type and D-Ticket marker of every trip, in trip order, for debugging
+  trip-facts-<kind>.tsv.gz    per trip, in trip order: trip_id, line, train number, operator, route type (0 to 7), route type in the feed.
+                              All that link_countries.py has to know about a trip besides its times
 The byte layouts are documented in prep/README.md.
 
 Trips with the same sequence of stations sit next to each other, which is what makes the streams
 pack well. Hops are stored trip by trip, in travel order.
 """
+import gzip
 import os
 import struct
 import sys
@@ -124,10 +128,11 @@ streams = {
 }
 if country:
     from country_outlines import mark_countries
-    from country_ticket import covered_hop
+    from country_ticket import covered_where_it_runs
     from country_settings import country_settings
 
     rule = country_settings(country)["ticket_rule"]
+    rule_of = {name: country_settings(name)["ticket_rule"] for name in (entry.split("=", 1)[0] for entry in outlines.split(",")) if name != "germany"}
     rows = connection.execute("SELECT stop_name, latitude, longitude FROM stations ORDER BY station_index").fetchall()
     station_countries = mark_countries(outlines, np.array([row[1] for row in rows]), np.array([row[2] for row in rows]))
     stations = [{"name": row[0] or "", "country": where} for row, where in zip(rows, station_countries)]
@@ -144,7 +149,7 @@ if country:
         key = ((*trip_facts[trip], trip in touching), departure, arrival)
         if key not in known:
             facts = dict(zip(("line", "operator", "route_type", "touches_germany"), key[0]))
-            known[key] = covered_hop(rule, facts, stations[departure], stations[arrival])
+            known[key] = covered_where_it_runs(rule, rule_of, facts, stations[departure], stations[arrival])
         return known[key]
 
     hop_covered = np.fromiter((covered(*hop) for hop in zip(trip_of_hop.tolist(), departure_station.tolist(), arrival_station.tolist())), dtype=np.uint8, count=hop_count)
@@ -170,6 +175,18 @@ with open(f"{output_folder}/trip-ids-{kind}.txt", "w", encoding="utf-8") as hand
     for row_number in feed_order_of_trip:
         trip_id, route_type, filled, covered = trip_rows[row_number]
         handle.write(f"{trip_id},{route_type},{1 if filled else 0},{1 if covered else 0}\n")
+
+present = {table: {row[0] for row in connection.execute(f"DESCRIBE {table}").fetchall()} for table in ("trips", "routes")}
+number = "t.trip_short_name" if "trip_short_name" in present["trips"] else "''"
+original = "r.route_type_original" if "route_type_original" in present["routes"] else "r.route_type"
+facts = connection.execute(
+    f"""SELECT n.trip_id, coalesce(r.route_short_name, ''), coalesce({number}, ''), coalesce(a.agency_name, ''), r.route_type, {original}
+        FROM numbered_trips n JOIN trips t USING(trip_id) JOIN routes r USING(route_id) LEFT JOIN agency a ON a.agency_id = r.agency_id ORDER BY n.feed_order""").fetchall()
+assert len(facts) == trip_count
+with open(f"{output_folder}/trip-facts-{kind}.tsv.gz", "wb") as target, gzip.GzipFile(fileobj=target, mode="wb", mtime=0, filename="") as handle:
+    lines = ["trip_id\tline\ttrain_number\toperator\troute_type_basic\troute_type_original"]
+    lines += ["\t".join(" ".join(str(value).split()) for value in facts[row_number]) for row_number in feed_order_of_trip]
+    handle.write(("\n".join(lines) + "\n").encode())
 
 print(f"{kind} {service_date}{'+' + fill_date if fill_date else ''}{'/' + train_date if train_date else ''}: {hop_count:,} hops in {trip_count:,} trips | "
       f"stations {station_count:,} | latest departure {departure_seconds.max() / 3600:.1f} h | "

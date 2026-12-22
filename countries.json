@@ -91,6 +91,44 @@
     "Travel times are calculated from Rejseplan's published departure and arrival times, which are used unchanged.",
     "“D-Ticket only” counts regional trains from Germany as far as Tønder, and nothing else in Denmark."
    ]
+  },
+  "belgium": {
+   "name": "Belgium",
+   "outline_relation": 52411,
+   "time_zone": "Europe/Brussels",
+   "search_code": "be",
+   "days": {
+    "weekday": "20270107",
+    "friday": "20270108",
+    "saturday": "20270102",
+    "sunday": "20270103"
+   },
+   "platforms_metres": 200,
+   "train_platforms_metres": 400,
+   "platforms_of": "stib:",
+   "timetable_files": {
+    "delijn": "delijn.zip",
+    "stib": "stibmivb.zip",
+    "letec": "tec.zip",
+    "sncb": "nmbssncb.zip"
+   },
+   "timetable": {
+    "url": "https://data.belgianmobility.io/",
+    "publisher": "De Lijn, STIB-MIVB, LETEC, NMBS-SNCB (Open Data, 22 December 2026; put together and modified)",
+    "licence": "CC BY 4.0",
+    "licence_url": "https://creativecommons.org/licenses/by/4.0/"
+   },
+   "walking_paths_url": "https://download.openstreetmap.fr/extracts/europe/belgium-latest.osm.pbf",
+   "ticket_rule": "belgium",
+   "links": [
+    "germany",
+    "luxembourg",
+    "netherlands"
+   ],
+   "notes": [
+    "The Deutschlandticket does not count anywhere in Belgium.",
+    "Most high-speed trains between Brussels, Paris and London are missing unless they also run to Germany or the Netherlands: the Belgian railway's file does not hold them."
+   ]
   }
  }
 }
