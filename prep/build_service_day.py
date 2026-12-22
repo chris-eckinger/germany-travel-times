@@ -1,6 +1,9 @@
 """Pack one kind of day: all trips chosen for it, with their own clock times (which can run past 24:00).
 
-Usage: python3 -I prep/build_service_day.py <database_file> <temporary_folder> <kind> <output_folder>
+Usage: python3 -I prep/build_service_day.py <database_file> <temporary_folder> <kind> <output_folder> [<country> <outlines>]
+
+With <country> (an entry of countries.json) the ticket marker is kept per hop instead of per trip (country_ticket.py);
+<outlines> names the outline of every country the trips may touch: germany=<geojson>,luxembourg=<geojson>.
 
 <kind> is weekday, friday, saturday or sunday. Needs the tables made by select_service_days.py
 and build_stations.py. Writes into <output_folder>:
@@ -27,6 +30,7 @@ from container import write_container
 from ticket_coverage import TRIP_COVERAGE
 
 database_file, temporary_folder, kind, output_folder = sys.argv[1:5]
+country, outlines = sys.argv[5:7] if len(sys.argv) > 5 else (None, None)
 started = time.time()
 connection = duckdb.connect(database_file, read_only=True)
 connection.execute("PRAGMA memory_limit='5GB'")
@@ -111,6 +115,31 @@ streams = {
     "long_dwell_hop": long_dwell.astype("<i4"),
     "long_dwell_seconds": dwell[long_dwell].astype("<i4"),
 }
+if country:
+    from country_outlines import mark_countries
+    from country_ticket import covered_hop
+    from country_settings import country_settings
+
+    rule = country_settings(country)["ticket_rule"]
+    rows = connection.execute("SELECT stop_name, latitude, longitude FROM stations ORDER BY station_index").fetchall()
+    station_countries = mark_countries(outlines, np.array([row[1] for row in rows]), np.array([row[2] for row in rows]))
+    stations = [{"name": row[0] or "", "country": where} for row, where in zip(rows, station_countries)]
+    trip_facts = connection.execute(
+        """SELECT coalesce(r.route_short_name, ''), coalesce(a.agency_name, ''), n.route_type FROM numbered_trips n
+           JOIN trips t USING(trip_id) JOIN routes r USING(route_id) LEFT JOIN agency a USING(agency_id) ORDER BY n.feed_order""").fetchall()
+    known = {}
+
+    def covered(trip, departure, arrival):
+        key = (trip_facts[trip], departure, arrival)
+        if key not in known:
+            facts = dict(zip(("line", "operator", "route_type"), key[0]))
+            known[key] = covered_hop(rule, facts, stations[departure], stations[arrival])
+        return known[key]
+
+    hop_covered = np.fromiter((covered(*hop) for hop in zip(np.repeat(feed_order_of_trip, trip_hops).tolist(), departure_station.tolist(), arrival_station.tolist())), dtype=np.uint8, count=hop_count)
+    trip_covered = np.maximum.reduceat(hop_covered, new_starts).astype(bool)
+    streams["trip_deutschlandticket"] = trip_covered.astype("<u1")
+    streams["hop_deutschlandticket"] = hop_covered
 os.makedirs(output_folder, exist_ok=True)
 counts = dict(service_date=int(service_date), fill_date=int(fill_date or 0), station_count=station_count,
               trip_count=trip_count, hop_count=hop_count)
@@ -137,7 +166,7 @@ print(f"{kind} {service_date}{'+' + fill_date if fill_date else ''}: {hop_count:
       f"most hops in a trip {trip_hops.max()} | hops whose departure station is not the previous arrival {len(mismatch):,} | "
       f"rides of 65,535 s or more {len(long_ride)} | dwells of 65,535 s or more {len(long_dwell)} | "
       f"hops no one may board {(flags & 1 == 0).sum():,} | hops no one may alight from {(flags & 2 == 0).sum():,}")
-hops_not_covered = int(trip_hops[~trip_covered].sum())
+hops_not_covered = int((hop_covered == 0).sum()) if country else int(trip_hops[~trip_covered].sum())
 print(f"  not covered by the Deutschlandticket: {int((~trip_covered).sum()):,} trips ({(~trip_covered).mean():.2%}), "
       f"{hops_not_covered:,} hops ({hops_not_covered / hop_count:.2%})")
 print(f"  service-day-{kind}.bin {packed_bytes:,} bytes | service-day-{kind}.raw.bin {raw_bytes:,} bytes | "

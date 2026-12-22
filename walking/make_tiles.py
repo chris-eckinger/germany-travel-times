@@ -89,7 +89,9 @@ def outline_cells(graph_folder, outline_path, coastline_path, geojson_path):
     shapely.prepare(area)
     print(f"{len(candidates):,} cells in the bounding box, {int(shapely.contains_xy(area, centres[:, 1], centres[:, 0]).sum()):,} with their centre inside the outline")
     nodes = np.memmap(f"{graph_folder}/node_latitude_longitude.bin", dtype="<i4").reshape(-1, 2)
-    area = land_inside(area, outline_lines, lines_of(json.load(open(coastline_path))), np.array(nodes[:, 0]), np.array(nodes[:, 1]))
+    coastline = lines_of(json.load(open(coastline_path)))
+    if coastline:  # a country without a coast has nothing to cut away
+        area = land_inside(area, outline_lines, coastline, np.array(nodes[:, 0]), np.array(nodes[:, 1]))
     shapely.prepare(area)
     inside = shapely.contains_xy(area, centres[:, 1], centres[:, 0])
     print(f"{int(inside.sum()):,} tiles kept")

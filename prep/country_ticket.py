@@ -1,0 +1,40 @@
+"""Which hops of a trip abroad the Deutschlandticket covers (or that are free for everyone), per hop.
+
+A trip that crosses a border is covered hop by hop, so that it counts up to the last covered station.
+  - A trip that is long-distance by the German rule (ticket_coverage.py) or by its country's rule: no hop.
+  - Both stations in Germany: covered.
+  - Everything else: the rule of the country, one function below, named in countries.json.
+Sources and doubts of each rule: TECHNICAL-NOTES.md, "Neighbouring countries".
+"""
+from ticket_coverage import LONG_DISTANCE_CATEGORIES, LONG_DISTANCE_OPERATORS
+
+RAIL = 2
+# Stations beyond the Luxembourg border that count as part of the country's free network
+LUXEMBOURG_FREE_ABROAD = ("audun-le-tiche", "athus", "volmerange")
+
+
+def luxembourg(trip, departure, arrival):
+    """Second class is free inside the country; trains between the border point and Luxembourg too, buses only from stop to stop inside."""
+    inside = [station["country"] == "luxembourg" or station["name"].lower().startswith(LUXEMBOURG_FREE_ABROAD) for station in (departure, arrival)]
+    if all(inside):
+        return True
+    return trip["route_type"] == RAIL and {departure["country"], arrival["country"]} == {"germany", "luxembourg"}
+
+
+RULES = {"luxembourg": luxembourg}
+
+
+def is_long_distance(trip):
+    category = "".join(letter for letter in trip["line"].split(" ")[0] if letter.isalpha())
+    if trip["operator"] in LONG_DISTANCE_OPERATORS:
+        return True
+    return trip["route_type"] == RAIL and category in LONG_DISTANCE_CATEGORIES
+
+
+def covered_hop(rule, trip, departure, arrival):
+    """trip: dict with line, operator, route_type; departure, arrival: dicts with name and country ('germany', a neighbour or '')."""
+    if is_long_distance(trip) and not (rule == "luxembourg" and trip["line"] == "IC" and departure["country"] == arrival["country"] == "luxembourg"):
+        return False
+    if departure["country"] == arrival["country"] == "germany":
+        return True
+    return RULES[rule](trip, departure, arrival)

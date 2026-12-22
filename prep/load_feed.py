@@ -1,17 +1,21 @@
 """Load the unzipped timetable feed into a DuckDB file.
 
-Usage: python3 -I prep/load_feed.py <feed_folder> <database_file> <temporary_folder>
+Usage: python3 -I prep/load_feed.py <feed_folder> <database_file> <temporary_folder> [<version>]
+
+<version> names the feed where it has no feed_info.txt (neighbouring countries).
 
 Creates the tables agency, routes, trips, stops, calendar, calendar_dates, feed_info,
 stop_times (clock times as seconds) and active (which service runs on which date,
 for every date the feed covers).
 """
+import os
 import sys
 import time
 
 import duckdb
 
 feed_folder, database_file, temporary_folder = sys.argv[1:4]
+version = sys.argv[4] if len(sys.argv) > 4 else None
 started = time.time()
 connection = duckdb.connect(database_file)
 connection.execute("PRAGMA memory_limit='5GB'")
@@ -20,6 +24,13 @@ connection.execute(f"PRAGMA temp_directory='{temporary_folder}'")
 connection.execute("PRAGMA preserve_insertion_order=false")
 
 for name in ["agency", "routes", "trips", "stops", "calendar", "calendar_dates", "feed_info"]:
+    if name == "feed_info" and not os.path.exists(f"{feed_folder}/{name}.txt"):
+        connection.execute("CREATE OR REPLACE TABLE feed_info AS SELECT ? AS feed_version, '' AS feed_publisher_name", [version])
+        continue
+    if name == "calendar" and not os.path.exists(f"{feed_folder}/{name}.txt"):
+        connection.execute("""CREATE OR REPLACE TABLE calendar (service_id VARCHAR, monday VARCHAR, tuesday VARCHAR, wednesday VARCHAR,
+            thursday VARCHAR, friday VARCHAR, saturday VARCHAR, sunday VARCHAR, start_date VARCHAR, end_date VARCHAR)""")
+        continue
     connection.execute(
         f"CREATE OR REPLACE TABLE {name} AS "
         f"SELECT * FROM read_csv('{feed_folder}/{name}.txt', header=true, all_varchar=true)"

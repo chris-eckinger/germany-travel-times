@@ -1,0 +1,481 @@
+"""Join two countries' timetables at their common border.
+
+Usage: python3 -I prep/link_countries.py <first> <second> <built_first> <built_second> <database_first> <database_second> <outlines> <output_folder>
+
+  <built_*>     folders with stations.raw.bin, hops-<kind>.bin and trip-ids-<kind>.txt (build_stations.py, build_service_day.py)
+  <database_*>  the DuckDB files of the feeds, for line names and operators
+  <outlines>    germany=<geojson>,luxembourg=<geojson>
+
+Neither country's own files are changed. Writes into <output_folder>:
+  link-stations.bin     which stations of the second country are stations of the first
+  link-<kind>.bin       per kind of day: trips of either country that the link replaces, the joined trips that take their
+                        place, and hops of the first country's trips abroad that the Deutschlandticket does not cover
+  link-report.txt       counts per border section before and after, and the doubtful cases
+A station number in a link: 0 and up = the first country's number; below 0 = -(the second country's number) - 1.
+The rules are in prep/README.md, "Joining at the border". False connections are worse than missing ones: what is not clear stays apart.
+"""
+import collections
+import difflib
+import math
+import os
+import re
+import sys
+import unicodedata
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+import duckdb
+import numpy as np
+
+from container import read_container, write_container
+from country_outlines import mark_countries
+from country_settings import country_settings
+from country_ticket import covered_hop
+
+KINDS = ["weekday", "friday", "saturday", "sunday"]
+RAIL = 2
+SAME_STATION_METRES = 150           # with similar names
+SAME_TRAIN_STATION_METRES = 400     # both train stations, with similar names; without similar names SAME_STATION_METRES
+SAME_EVENT_METRES = 500             # two stations this close may be the same stop of the same trip
+SAME_EVENT_SECONDS = 120            # so may two times this close
+SEAM_SECONDS = 119                  # longest stand at a border station where one feed ends a trip and the other goes on; from 120 s on
+                                    # the engine lets people change anyway, so nothing is lost by leaving longer ones apart
+CONFIRMING_TRIPS = 4                # this many repeated trips make two stops SAME_EVENT_METRES apart the same station
+
+first, second, built_first, built_second, database_first, database_second, outlines, output_folder = sys.argv[1:9]
+os.makedirs(output_folder, exist_ok=True)
+rule = country_settings(second)["ticket_rule"]
+report_lines = []
+
+
+def report(*parts):
+    text = " ".join(str(part) for part in parts)
+    report_lines.append(text)
+    print(text, flush=True)
+
+
+class Side:
+    """One country's stations and trips."""
+
+    def __init__(self, country, built, database):
+        self.country, self.built = country, built
+        header, streams = read_container(f"{built}/stations.raw.bin")
+        self.count = header["station_count"]
+        self.latitude, self.longitude = streams["latitude_e7"] / 1e7, streams["longitude_e7"] / 1e7
+        names, offsets = streams["names_utf8"].tobytes(), streams["name_offsets"]
+        self.names = [names[offsets[index]:offsets[index + 1]].decode() for index in range(self.count)]
+        self.train = streams["train_station"].astype(bool)
+        self.where = mark_countries(outlines, self.latitude, self.longitude)
+        self.connection = duckdb.connect(database, read_only=True)
+        self.connection.execute("PRAGMA threads=1")
+
+    def load_day(self, kind, near):
+        """Reads the trips that touch one of the stations marked in near (a boolean per station)."""
+        hops = np.memmap(f"{self.built}/hops-{kind}.bin", dtype="<i4", mode="r", offset=32).reshape(-1, 6)
+        pieces, step = [], 2_000_000
+        for start in range(0, len(hops), step):
+            # a trip may lie across two pieces, so whole trips are marked first
+            piece = np.asarray(hops[start:start + step])
+            pieces.append(np.unique(piece[near[piece[:, 0]] | near[piece[:, 1]], 4]))
+        wanted = np.zeros(int(hops[-1, 4]) + 1, dtype=bool)
+        wanted[np.concatenate(pieces)] = True
+        kept = np.concatenate([piece[wanted[piece[:, 4]]] for piece in (np.asarray(hops[start:start + step]) for start in range(0, len(hops), step))])
+        identifiers = [line.rsplit(",", 3) for line in open(f"{self.built}/trip-ids-{kind}.txt", encoding="utf-8").read().splitlines()[1:]]
+        numbers = np.unique(kept[:, 4]).tolist()
+        facts = {row[0]: row[1:] for row in self.connection.execute(
+            """SELECT trip_id, coalesce(route_short_name, ''), coalesce(agency_name, ''), route_type::INTEGER FROM trips JOIN routes USING(route_id)
+               LEFT JOIN agency USING(agency_id) WHERE trip_id IN (SELECT unnest(?))""", [[identifiers[number][0] for number in numbers]]).fetchall()}
+        starts = np.r_[np.flatnonzero(np.r_[True, kept[1:, 4] != kept[:-1, 4]]), len(kept)]
+        trips = {}
+        for position, number in enumerate(numbers):
+            trip_id, _, _, covered = identifiers[number]
+            line, operator, route_type = facts[trip_id]
+            trips[number] = Trip(self, number, kept[starts[position]:starts[position + 1]], line, operator, route_type, covered == "1")
+        return trips
+
+
+class Trip:
+    def __init__(self, side, number, hops, line, operator, route_type, covered):
+        self.side, self.number, self.line, self.operator, self.route_type, self.covered = side, number, line, operator, route_type, covered
+        code = (lambda station: int(station)) if side is FIRST else (lambda station: -int(station) - 1)
+        self.hops = [(code(row[0]), code(row[1]), int(row[2]), int(row[3]), int(row[5])) for row in hops]
+        # events: station, arrival (None at the start), departure (None at the end)
+        self.events = [(self.hops[0][0], None, self.hops[0][2])] + \
+            [(hop[1], hop[3], following[2]) for hop, following in zip(self.hops, self.hops[1:])] + [(self.hops[-1][1], self.hops[-1][3], None)]
+
+    def text(self):
+        clock = lambda seconds: f"{seconds // 3600}:{seconds % 3600 // 60:02d}"
+        return (f"{self.side.country} {self.line or '?'} ({self.operator}) {name_of(self.events[0][0])} {clock(self.events[0][2])}"
+                f" > {name_of(self.events[-1][0])} {clock(self.events[-1][1])}")
+
+
+FIRST = Side(first, built_first, database_first)
+SECOND = Side(second, built_second, database_second)
+side_of = lambda code: (FIRST, code) if code >= 0 else (SECOND, -code - 1)
+
+
+def name_of(code):
+    side, station = side_of(code)
+    return side.names[station]
+
+
+def where_is(code):
+    side, station = side_of(code)
+    return side.where[station]
+
+
+def metres_between(a, b):
+    (side_a, station_a), (side_b, station_b) = side_of(a), side_of(b)
+    latitude = side_a.latitude[station_a]
+    return math.hypot((latitude - side_b.latitude[station_b]) * 111195,
+                      (side_a.longitude[station_a] - side_b.longitude[station_b]) * 111195 * math.cos(math.radians(latitude)))
+
+
+def words(name):
+    plain = unicodedata.normalize("NFKD", name.lower().replace("ß", "ss")).encode("ascii", "ignore").decode()
+    plain = re.sub(r"strasse\b|str\b", "str", re.sub(r"[^a-z0-9]+", " ", plain))
+    return [word for word in plain.split() if word not in ("bahnhof", "bf", "hbf", "hauptbahnhof", "gare", "station", "bus", "zob", "st", "lux", "luxembourg", "luxemburg", "nl", "dk", "f")]
+
+
+def similar(a, b):
+    a, b = words(a), words(b)
+    if not a or not b:
+        return a == b
+    shared = sum(1 for word in a if difflib.get_close_matches(word, b, 1, 0.8))
+    # one name inside the other ("Orscholz, Cloef" and "Cloef, Orscholz Mettlach") counts from two words on: a bare place name says too little
+    return shared >= max(len(a), len(b)) or shared >= 2 and shared >= min(len(a), len(b)) or difflib.SequenceMatcher(None, " ".join(a), " ".join(b)).ratio() >= 0.8
+
+
+# ---- stations: all pairs within SAME_EVENT_METRES ----
+cell = 0.01
+grid = collections.defaultdict(list)
+for station in range(SECOND.count):
+    grid[int(SECOND.latitude[station] // cell), int(SECOND.longitude[station] // cell)].append(station)
+latitude_cells, longitude_cells = np.floor(FIRST.latitude / cell).astype(int), np.floor(FIRST.longitude / cell).astype(int)
+close = collections.defaultdict(list)       # first country's station -> [(metres, code of the second's)]
+for station in range(FIRST.count):
+    row, column = int(latitude_cells[station]), int(longitude_cells[station])
+    for down in (-1, 0, 1):
+        for right in (-1, 0, 1):
+            for other in grid.get((row + down, column + right), ()):
+                metres = metres_between(station, -other - 1)
+                if metres <= SAME_EVENT_METRES:
+                    close[station].append((metres, -other - 1))
+near_first = np.zeros(FIRST.count, bool)
+near_first[list(close)] = True
+near_second = np.zeros(SECOND.count, bool)
+near_second[[-code - 1 for pairs in close.values() for _, code in pairs]] = True
+report(f"stations of {first} within {SAME_EVENT_METRES} m of one of {second}: {near_first.sum():,}; of {second}: {near_second.sum():,}")
+close_pairs = {(station, code) for station, pairs in close.items() for _, code in pairs}
+
+candidates = []
+for station, pairs in close.items():
+    for metres, code in pairs:
+        both_trains = FIRST.train[station] and SECOND.train[-code - 1]
+        alike = similar(FIRST.names[station], SECOND.names[-code - 1])
+        if FIRST.train[station] != SECOND.train[-code - 1] and sorted(words(FIRST.names[station])) != sorted(words(SECOND.names[-code - 1])):
+            alike = False                                   # a railway station and a bus stop in the same street
+        if metres <= SAME_STATION_METRES and (alike or both_trains) or metres <= SAME_TRAIN_STATION_METRES and alike and both_trains:
+            candidates.append((not both_trains, metres, station, code, "name and place"))
+
+
+# ---- trips ----
+def shared_events(a, b):
+    """Index pairs of events that are the same stop at the same time, both ascending."""
+    pairs, start = [], 0
+    for index, (station, arrival, departure) in enumerate(a.events):
+        for other in range(start, len(b.events)):
+            code, other_arrival, other_departure = b.events[other]
+            if (station, code) not in close_pairs:
+                continue
+            times = [abs(x - y) for x, y in ((departure, other_departure), (arrival, other_arrival)) if x is not None and y is not None]
+            if not times:                                    # one trip ends where the other begins: a seam, not a shared event
+                times = [abs((arrival or departure) - (other_departure or other_arrival))]
+            if min(times) <= SAME_EVENT_SECONDS:
+                pairs.append((index, other))
+                start = other + 1
+                break
+    return pairs
+
+
+def rail(trip):
+    return trip.route_type == RAIL
+
+
+def category(trip):
+    return "".join(re.findall("^[A-Za-z]+", trip.line)).upper()
+
+
+def flags_joined(parts):
+    return [hop for part in parts for hop in part]
+
+
+class Joined:
+    """A trip put together from pieces of trips of both countries: hops with the trip each one is from."""
+
+    def __init__(self, pieces, originals):
+        self.pieces, self.originals = pieces, originals     # pieces: [(trip, hop)]
+        self.events = [(pieces[0][1][0], None, pieces[0][1][2])] + [(hop[1], hop[3], None) for _, hop in pieces]
+        self.line, self.route_type, self.operator, self.side = originals[0].line, originals[0].route_type, originals[0].operator, originals[0].side
+    text = Trip.text
+
+
+def pieces_of(item):
+    return item.pieces if isinstance(item, Joined) else [(item, hop) for hop in item.hops]
+
+
+def join_kind(kind):
+    trips = [FIRST.load_day(kind, near_first), SECOND.load_day(kind, near_second)]
+    report(f"\n== {kind}: trips touching the common stations: {first} {len(trips[0]):,}, {second} {len(trips[1]):,}")
+    dropped, joined, doubtful = [set(), set()], [], []
+    handled = collections.Counter()
+    evidence = collections.Counter()
+
+    # 1. the same trip in both feeds
+    events_of_second = collections.defaultdict(list)
+    for number, trip in trips[1].items():
+        for station, arrival, departure in trip.events:
+            if near_second[-station - 1]:
+                events_of_second[station, (departure if departure is not None else arrival) // 300].append(number)
+    matches = []
+    for number, trip in trips[0].items():
+        votes = collections.Counter()
+        for station, arrival, departure in trip.events:
+            moment = departure if departure is not None else arrival
+            for _, code in close.get(station, ()):
+                for bucket in (-1, 0, 1):
+                    votes.update(set(events_of_second.get((code, moment // 300 + bucket), ())))
+        for other, count in votes.most_common(40):
+            partner = trips[1][other]
+            if rail(partner) != rail(trip) or count < 2:
+                continue
+            pairs = shared_events(trip, partner)
+            if len(pairs) >= 2:
+                same_line = trip.line.replace(" ", "").upper() == partner.line.replace(" ", "").upper()
+                matches.append((len(pairs), same_line, number, other, pairs))
+    matches.sort(key=lambda match: (-match[0], not match[1], match[2], match[3]))
+    taken = [set(), set()]
+    for count, same_line, number, other, pairs in matches:
+        a, b = trips[0][number], trips[1][other]
+        if number in taken[0] and other in taken[1]:
+            continue
+        if number in taken[0] or other in taken[1]:
+            # one of the two already has its partner; the other is dropped if it only repeats a part of it (one feed cuts trips that the other runs through)
+            repeated, side, name, key = (b, 1, second, other) if number in taken[0] else (a, 0, first, number)
+            if len(pairs) == len(repeated.events) and (rail(a) or same_line):
+                dropped[side].add(key)
+                taken[side].add(key)
+                handled[f"repeats a part of a trip already matched, {name}'s dropped"] += 1
+                evidence.update((a.events[i][0], b.events[j][0]) for i, j in pairs)
+            continue
+        (a_start, b_start), (a_end, b_end) = pairs[0], pairs[-1]
+        a_before, b_before, a_after, b_after = a_start, b_start, len(a.events) - 1 - a_end, len(b.events) - 1 - b_end
+        inside_a, inside_b = a_end - a_start, b_end - b_start
+        # buses: two shared stops alone may be two lines in the same street; the shared part must be most of the common stretch
+        if len(pairs) < 0.6 * (min(inside_a, inside_b) + 1) or (not rail(a) and len(pairs) < 3 and not same_line and (a_before or a_after) and (b_before or b_after)):
+            if same_line or rail(a):
+                doubtful.append(("few shared stops, kept apart", a, b))
+            continue
+        if a_before and b_before or a_after and b_after:
+            if same_line or rail(a):
+                doubtful.append(("run apart beyond the shared part, kept apart", a, b))
+            continue
+        if not rail(a) and not same_line and len(pairs) < 4:
+            continue                                        # two bus lines that share a few stops
+        taken[0].add(number)
+        taken[1].add(other)
+        evidence.update((a.events[i][0], b.events[j][0]) for i, j in pairs)
+        if not b_before and not b_after:
+            dropped[1].add(other)
+            handled[f"in both feeds, {first}'s kept"] += 1
+        elif not a_before and not a_after:
+            dropped[0].add(number)
+            handled[f"in both feeds, {second}'s kept"] += 1
+        else:
+            middle = a.hops[a_start:a_end] if inside_a >= inside_b else b.hops[b_start:b_end]
+            owner = a if inside_a >= inside_b else b
+            front, back = (a, a.hops[:a_start]) if a_before else (b, b.hops[:b_start]), (a, a.hops[a_end:]) if a_after else (b, b.hops[b_end:])
+            pieces = [(front[0], hop) for hop in front[1]] + [(owner, hop) for hop in middle] + [(back[0], hop) for hop in back[1]]
+            pieces = in_order(pieces)
+            if pieces is None:
+                doubtful.append(("times do not fit together, kept apart", a, b))
+                continue
+            joined.append(Joined(pieces, [a, b]))
+            dropped[0].add(number)
+            dropped[1].add(other)
+            handled["overlapping, put together"] += 1
+
+    # 2. seams: one feed ends its trip at a station where the other's trip goes on
+    def candidates_for_seams():
+        in_joined = {id(original) for item in joined for original in item.originals}
+        for side in (0, 1):
+            for number, trip in trips[side].items():
+                if number not in dropped[side] and id(trip) not in in_joined:
+                    yield side, trip
+        for item in joined:
+            yield 2, item
+    items = list(candidates_for_seams())
+    beginning = collections.defaultdict(list)
+    for side, item in items:
+        beginning[item.events[0][0]].append((side, item))
+    ends = []
+    for side, item in items:
+        station, arrival, _ = item.events[-1]
+        others = [code for _, code in close.get(station, ())] if station >= 0 else [code for code in range(0)]
+        if station < 0:
+            others = near_of_second.get(station, ())
+        for other_station in others:
+            for other_side, following in beginning.get(other_station, ()):
+                wait = following.events[0][2] - arrival
+                if rail(item) != rail(following) or not 0 <= wait <= SEAM_SECONDS:
+                    continue
+                if (station >= 0) == (other_station >= 0):
+                    continue
+                if not rail(item) and item.line.replace(" ", "") != following.line.replace(" ", ""):
+                    continue
+                turns_back = metres_between(item.events[-2][0], following.events[1][0]) < 1000
+                ends.append((wait, category(item) != category(following), id(item), id(following), item, following, turns_back))
+    ends.sort(key=lambda end: end[:2])
+    used_end, used_beginning, next_of, previous_of = set(), set(), {}, {}
+    for wait, other_category, _, _, item, following, turns_back in ends:
+        if id(item) in used_end or id(following) in used_beginning:
+            continue
+        if turns_back:
+            doubtful.append(("would turn back at the border, not joined", item, following))
+            continue
+        if other_category and wait > 60:
+            doubtful.append((f"other kind of train, {wait} s between, not joined", item, following))
+            continue
+        used_end.add(id(item))
+        used_beginning.add(id(following))
+        next_of[id(item)], previous_of[id(following)] = following, item
+        evidence[(item.events[-1][0], following.events[0][0]) if item.events[-1][0] >= 0 else (following.events[0][0], item.events[-1][0])] += CONFIRMING_TRIPS
+        handled["seam at the border station, put together"] += 1
+        waits[wait] += 1
+    for side, item in items:
+        if id(item) in next_of and id(item) not in previous_of:
+            chain, here = [item], item
+            while id(here) in next_of:
+                here = next_of[id(here)]
+                chain.append(here)
+            originals = [original for part in chain for original in (part.originals if isinstance(part, Joined) else [part])]
+            for part in chain:
+                if part in joined:
+                    joined.remove(part)
+            joined.append(Joined([piece for part in chain for piece in pieces_of(part)], originals))
+            for original in originals:
+                dropped[0 if original.side is FIRST else 1].add(original.number)
+    for text, count in sorted(handled.items()):
+        report(f"  {text}: {count:,}")
+    return trips, dropped, joined, doubtful, evidence
+
+
+def in_order(pieces):
+    """Small differences between the feeds at the place of joining are evened out (at most SAME_EVENT_SECONDS)."""
+    result = [pieces[0]]
+    for trip, hop in pieces[1:]:
+        before = result[-1][1]
+        if hop[2] < before[3]:
+            if before[3] - hop[2] > SAME_EVENT_SECONDS or before[3] > hop[3]:
+                return None
+            hop = (hop[0], hop[1], before[3], hop[3], hop[4])
+        result.append((trip, hop))
+    return result
+
+
+def hop_covered(trip, hop):
+    facts = {"line": trip.line, "operator": trip.operator, "route_type": trip.route_type}
+    departure, arrival = ({"name": name_of(code), "country": where_is(code)} for code in hop[:2])
+    if trip.side is FIRST and first == "germany" and departure["country"] == arrival["country"] == "germany":
+        return trip.covered
+    if trip.side is FIRST and not trip.covered:
+        return False
+    return covered_hop(rule, facts, departure, arrival)
+
+
+def border_section(departure, arrival):
+    return " - ".join(sorted((name_of(departure), name_of(arrival))))
+
+
+near_of_second = collections.defaultdict(list)
+for station, code in close_pairs:
+    near_of_second[code].append(station)
+waits, evidence_of_all_days, results = collections.Counter(), collections.Counter(), {}
+for kind in KINDS:
+    results[kind] = join_kind(kind)
+    evidence_of_all_days.update(results[kind][4])
+report("\nseconds between the two halves at a seam: " + ", ".join(f"{wait}: {count}" for wait, count in sorted(waits.items())))
+
+# ---- the same stations: by name and place, or because the same trips stop there ----
+for (station, code), count in evidence_of_all_days.items():
+    if count >= CONFIRMING_TRIPS:
+        both_trains = FIRST.train[station] and SECOND.train[-code - 1]
+        candidates.append((not both_trains, metres_between(station, code), station, code, f"{count} trips in common"))
+same, reason = {}, {}
+for _, metres, station, code, why in sorted(candidates):
+    # each station of the second country gets one of the first; two of the second may be one of the first (platforms of one station)
+    if code not in same:
+        same[code], reason[code] = station, (metres, why)
+report(f"\nthe same station in both countries: {len(same):,}")
+for code, station in sorted(same.items(), key=lambda pair: -reason[pair[0]][0]):
+    metres, why = reason[code]
+    report(f"  {metres:4.0f} m  {FIRST.names[station]}  =  {SECOND.names[-code - 1]}  ({why})")
+codes = np.array(sorted(-code - 1 for code in same), dtype="<i4")
+write_container(f"{output_folder}/link-stations.bin", "link-stations", {
+    "same_second": codes, "same_first": np.array([same[-int(code) - 1] for code in codes], dtype="<i4")}, True)
+
+canonical = lambda code: same.get(code, code)
+for kind in KINDS:
+    trips, dropped, joined, doubtful, _ = results[kind]
+    before, after = [collections.Counter(), collections.Counter()], collections.Counter()
+
+    def count_borders(counter, hops, mode):
+        for departure, arrival in ((hop[0], hop[1]) for hop in hops):
+            ends = {where_is(departure), where_is(arrival)}
+            if ends == {first, second}:
+                counter[mode, border_section(canonical(departure), canonical(arrival))] += 1
+    for side in (0, 1):
+        for number, trip in trips[side].items():
+            count_borders(before[side], trip.hops, "rail" if rail(trip) else "bus")
+            if number not in dropped[side]:
+                count_borders(after, trip.hops, "rail" if rail(trip) else "bus")
+    for item in joined:
+        count_borders(after, [hop for _, hop in item.pieces], "rail" if rail(item) else "bus")
+    report(f"\n== {kind}: trips per border section, both directions ({first}'s feed, {second}'s feed, joined)")
+    for key in sorted(set(before[0]) | set(before[1]) | set(after)):
+        report(f"  {key[0]:<5} {before[0][key]:>4} {before[1][key]:>4} {after[key]:>5}   {key[1]}")
+    report(f"== {kind}: doubtful, {len(doubtful):,}")
+    for why, a, b in doubtful[:60]:
+        report(f"  {why}: {a.text()} | {b.text()}")
+
+    uncovered = []                      # hops of the first country's kept trips that the ticket does not cover, though its file says so
+    for number, trip in trips[0].items():
+        if number not in dropped[0] and trip.covered:
+            uncovered += [(number, index) for index, hop in enumerate(trip.hops) if not hop_covered(trip, hop)]
+    joined.sort(key=lambda item: ([canonical(hop[0]) for _, hop in item.pieces], item.events[0][2]))
+    rows = [(index, position, canonical(hop[0]), canonical(hop[1]), *hop[2:5], hop_covered(trip, hop))
+            for index, item in enumerate(joined) for position, (trip, hop) in enumerate(item.pieces)]
+    rows = [row for row in rows if row[2] != row[3]]        # the place of joining: one station under two numbers
+    table = np.array(rows, dtype=np.int64).reshape(-1, 8)
+    starts = np.flatnonzero(np.r_[True, table[1:, 0] != table[:-1, 0]]) if len(table) else np.zeros(0, int)
+    is_first = np.zeros(len(table), bool)
+    is_first[starts] = True
+    arrival_before = np.r_[0, table[:-1, 5]] if len(table) else np.zeros(0, int)
+    station_before = np.r_[0, table[:-1, 3]] if len(table) else np.zeros(0, int)
+    dwell = np.where(is_first, 0, table[:, 4] - arrival_before)
+    ride = table[:, 5] - table[:, 4]
+    assert (dwell >= 0).all() and (ride >= 0).all() and (ride < 65535).all() and (dwell < 65535).all()
+    mismatch = np.flatnonzero(~is_first & (table[:, 2] != station_before))
+    streams = {
+        "replaced_first": np.array(sorted(dropped[0]), dtype="<i4"), "replaced_second": np.array(sorted(dropped[1]), dtype="<i4"),
+        "uncovered_first_trip": np.array([pair[0] for pair in uncovered], dtype="<i4"), "uncovered_first_hop": np.array([pair[1] for pair in uncovered], dtype="<u2"),
+        "trip_first_station": table[starts, 2].astype("<i4"), "trip_start_time": table[starts, 4].astype("<i4"),
+        "trip_hops": np.diff(np.r_[starts, len(table)]).astype("<u2"),
+        "hop_arrival_station": table[:, 3].astype("<i4"), "hop_ride": ride.astype("<u2"), "hop_dwell": dwell.astype("<u2"),
+        "hop_flags": table[:, 6].astype("<u1"), "hop_deutschlandticket": table[:, 7].astype("<u1"),
+        "mismatch_hop": mismatch.astype("<i4"), "mismatch_station": table[mismatch, 2].astype("<i4"),
+    }
+    size = write_container(f"{output_folder}/link-{kind}.bin", "link", streams, True, trip_count=len(starts), hop_count=len(table))
+    report(f"== {kind}: {len(starts):,} joined trips with {len(table):,} hops take the place of {len(dropped[0]):,} trips of {first} and {len(dropped[1]):,} of {second}; "
+           f"{len(uncovered):,} hops not covered; places where the joined trip changes station {len(mismatch):,}; {size:,} bytes")
+open(f"{output_folder}/link-report.txt", "w", encoding="utf-8").write("\n".join(report_lines) + "\n")
