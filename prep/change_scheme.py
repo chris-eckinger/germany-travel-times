@@ -5,7 +5,7 @@ depends on the kind of vehicle and, for trains, on the size of the station. A co
 """
 BUS, SUBURBAN, TRAIN = 0, 1, 2                     # kinds of vehicle as the engine knows them (bus: also tram, ferry and the rest)
 PARTS = (90, 120, 150)                             # seconds per part: bus or tram, underground or suburban rail, train
-LARGE_EXTRA, LARGEST_EXTRA = 75, 150               # what a train takes on top at a large station and at one of the largest
+LARGE_EXTRA, LARGEST_EXTRA = 60, 90                # what a train takes on top at a large station and at one of the largest: train to train 7 and 8 minutes
 LARGE = (8, 150)                                   # platforms with trains in use, and trains on a Monday-Thursday (S-Bahn not counted)
 LARGEST = (14, 500)
 UNIT = 15                                          # the engine keeps the boarding part in steps of this
