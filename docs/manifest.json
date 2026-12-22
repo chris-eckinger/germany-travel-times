@@ -214,5 +214,66 @@
     ]
    }
   }
+ },
+ "prestored": {
+  "tolerance_minutes": 1,
+  "tolerance_share": 0.01,
+  "bytes": 28845370,
+  "lists": {
+   "61c69c8c07591244": {
+    "name": "ESN Germany: all sections",
+    "files": {
+     "from|weekday|all": {
+      "file": "data/prestored-61c69c8c07591244-from-weekday-all.83c05e9670.bin",
+      "bytes": 4309500
+     }
+    }
+   },
+   "e0620d9148595201": {
+    "name": "ESN South-West (SWAG)",
+    "files": {
+     "from|weekday|all": {
+      "file": "data/prestored-e0620d9148595201-from-weekday-all.36a2c637b6.bin",
+      "bytes": 4861138
+     }
+    }
+   },
+   "0f8e58405e59de9c": {
+    "name": "ESN West",
+    "files": {
+     "from|weekday|all": {
+      "file": "data/prestored-0f8e58405e59de9c-from-weekday-all.5d73979d3d.bin",
+      "bytes": 5081922
+     }
+    }
+   },
+   "dbe5c3aed2ea4b99": {
+    "name": "ESN North",
+    "files": {
+     "from|weekday|all": {
+      "file": "data/prestored-dbe5c3aed2ea4b99-from-weekday-all.9b384f6950.bin",
+      "bytes": 4690486
+     }
+    }
+   },
+   "5bb741d0457cea3c": {
+    "name": "ESN South-East",
+    "files": {
+     "from|weekday|all": {
+      "file": "data/prestored-5bb741d0457cea3c-from-weekday-all.1828ee4be8.bin",
+      "bytes": 5110144
+     }
+    }
+   },
+   "679734e0e4163ac2": {
+    "name": "ESN East",
+    "files": {
+     "from|weekday|all": {
+      "file": "data/prestored-679734e0e4163ac2-from-weekday-all.07050df5b2.bin",
+      "bytes": 4792180
+     }
+    }
+   }
+  }
  }
 }
