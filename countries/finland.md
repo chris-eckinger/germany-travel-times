@@ -23,7 +23,7 @@ Credit to show for the timetable, after Fintraffic's own example: "Source: Fintr
 
 - Buses are 3% fewer on 7 and 8 January, right after Epiphany, so they come from a week later.
 - The file ends the calendars of Åland and of the two bus operators on 31 December. 22 December is in the school holidays, so school trips of these two operators are missing.
-- **Long works on the railway at Espoo.** `prep/check_closures.py` finds 5.9% of the train calls missing on 7 January, 5.8% on the 8th, 5.5% on the 2nd and 8.4% on the 3rd: Espoo has 170 trains instead of 356, Kauniainen 151 of 356. This lasts until August 2027. No earlier date is better, so the map shows the timetable with the works, as it is this winter.
+- **Long works on the railway at Espoo.** `prep/check_closures.py` finds 5.9% of the train calls missing on 7 January, 5.8% on the 8th, 5.5% on the 2nd and 8.4% on the 3rd: it is the coast line west of Helsinki. Trains on Thursday 7 January, against the fullest days in the file: Espoo 170 of 356, Kauniainen 151 of 356, Koivuhovi, Kilo, Kera and Tuomarila 151 of 224 each, Kirkkonummi 107 of 172, Masala 101 of 142, Tolsa and Jorvas 82 of 142. On Sundays the stops from Ilmala to Leppävaara have fewer too (Ilmala 306 of 390). This lasts until August 2027. No earlier date is better, so the map shows the timetable with the works, as it is this winter.
 
 ## Result
 
@@ -68,6 +68,7 @@ All tiles together are only 19 MB, so the gain in size is small, about 3 MB. It 
 
 - Ships abroad are in the file, whole: Helsinki, Turku and Mariehamn to Stockholm and Tallinn. The stops in Tallinn and Stockholm lie at the right harbours. Two harbours have several stops with the plain names "Helsinki", "Stockholm" and "Tallinn".
 - Not in the file: Eckerö Line and Eckerö Linjen, Vaasa–Umeå, Helsinki–Travemünde, Hanko and Naantali ships, international coaches.
+- FlixBus's lines inside Finland come with this official file and are in. Do not add them a second time from FlixBus's own file.
 - Overnight ships ride up to 18.25 hours, just over the 16-bit limit of the time files (65,535 seconds); the format lists the true value apart.
 - Two trains a day go on from Tornio to Haparanda in Sweden ("Haaparanta pohjoinen"); the station lies at the right place.
 
@@ -76,6 +77,7 @@ All tiles together are only 19 MB, so the gain in size is small, about 3 MB. It 
 - Every trip was compared with the published file by a separate program (`check_trips.py`): all are there with the same times. The few pairs of trips of line 113 (Korpilahti–Jyväskylä) that it reports have the same start and end times and are paired the wrong way round; both are in the file. 53 trips that stood twice in the file are in once.
 - Trains against the operator's printed timetable (VR, valid this winter): Helsinki–Rovaniemi 14:41, 16:46; Vaasa–Helsinki and Helsinki–Vaasa 11:07, 13:27, 20:25, 23:59; Helsinki–Joensuu and back agree.
 - Trips near 34 towns are plausible and fewer at weekends (Helsinki 16,424 on a weekday, Tampere 5,257, Turku 4,320, Oulu 2,244, Rovaniemi 400).
+- All 583,090 trips of the published file have stop times, and none of its change times is 0 seconds.
 - `walking/check_tables.py`: no problems.
 
 Not checked: buses against an official planner; which towns run buses by phone order only (such trips are not in the file).
