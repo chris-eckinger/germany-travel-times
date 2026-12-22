@@ -12,7 +12,7 @@ NUMBER_KINDS = {"u": 0, "i": 1, "f": 2}
 KIND_LETTERS = {0: "u", 1: "i", 2: "f"}
 
 
-def write_container(path, content, streams, compressed, service_date=0, fill_date=0,
+def write_container(path, content, streams, compressed, service_date=0, fill_date=0, train_date=0,
                     station_count=0, trip_count=0, hop_count=0):
     """streams: dict name -> one-dimensional little-endian numpy array. Returns the file size in bytes."""
     assert len(content.encode()) < 16
@@ -31,7 +31,7 @@ def write_container(path, content, streams, compressed, service_date=0, fill_dat
         offset += len(stored)
     header = struct.pack("<8sIII16sIIIIIII", MAGIC, HEADER_BYTES + ENTRY_BYTES * len(streams), len(streams),
                          1 if compressed else 0, content.encode(), int(service_date), int(station_count),
-                         int(trip_count), int(hop_count), int(fill_date), 0, 0)
+                         int(trip_count), int(hop_count), int(fill_date), int(train_date), 0)
     assert len(header) == HEADER_BYTES and offset < 2**32
     with open(path, "wb") as handle:
         handle.write(header)
@@ -44,10 +44,10 @@ def read_container(path):
     """Returns (header dict, dict name -> numpy array)."""
     data = open(path, "rb").read()
     (magic, directory_end, stream_count, compression, content, service_date, station_count, trip_count, hop_count,
-     fill_date, _, _) = struct.unpack_from("<8sIII16sIIIIIII", data, 0)
+     fill_date, train_date, _) = struct.unpack_from("<8sIII16sIIIIIII", data, 0)
     assert magic == MAGIC, "not a container file"
     header = {"content": content.rstrip(b"\0").decode(), "compression": compression, "service_date": service_date,
-              "fill_date": fill_date, "station_count": station_count, "trip_count": trip_count, "hop_count": hop_count}
+              "fill_date": fill_date, "train_date": train_date, "station_count": station_count, "trip_count": trip_count, "hop_count": hop_count}
     streams = {}
     for index in range(stream_count):
         name, element_bytes, number_kind, _, element_count, offset, stored_bytes = struct.unpack_from(

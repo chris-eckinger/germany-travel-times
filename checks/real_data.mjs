@@ -36,7 +36,7 @@ export function readRealStations() {
     xy[2 * station] = longitude * 111320 * Math.cos(latitude * Math.PI / 180); xy[2 * station + 1] = latitude * 110574;
   }
   const names = (station) => Buffer.from(stations.names_utf8.subarray(stations.name_offsets[station], stations.name_offsets[station + 1])).toString("utf8");
-  return { count, xy, names, footpath_offsets: Int32Array.from(footpaths.footpath_offsets), footpath_targets: Int32Array.from(footpaths.footpath_targets), footpath_seconds: Int32Array.from(footpaths.footpath_seconds) };
+  return { count, xy, names, change_row: stations.change_row, change_rows: stations.change_rows, footpath_offsets: Int32Array.from(footpaths.footpath_offsets), footpath_targets: Int32Array.from(footpaths.footpath_targets), footpath_seconds: Int32Array.from(footpaths.footpath_seconds) };
 }
 export const readRealDay = (kind) => readContainer(path.join(projectFolder, `data/built/native/service-day-${kind}.raw.bin`)).streams;
 
@@ -50,16 +50,16 @@ export function onlyDeutschlandticket(day) {
 }
 
 // Everything a check needs for one kind of day. dataName: "weekday", "friday", "saturday", "sunday" (real data) or "starter".
-// ticketMode: "all" (default) or "deutschlandticket" (real data only).
+// withoutChangeTimes: every change takes 2 minutes. ticketMode: "all" (default) or "deutschlandticket" (real data only).
 // Returns { stations, days: [yesterday, today, tomorrow], host (engine with the days loaded and chosen), servedStations, description }.
-export async function prepare(dataName, ticketMode = "all", engineFile = undefined) {
+export async function prepare(dataName, ticketMode = "all", engineFile = undefined, withoutChangeTimes = false) {
   let stations, days, description;
   if (dataName === "starter") {
     const data = readStarterData(); stations = data.stations; days = [data.day, data.day, data.day];
     description = "starter data: one weekday table for yesterday, today and tomorrow, straight-line footpaths";
   } else {
     const kinds = DAYS_OF_KIND[dataName]; if (!kinds) throw new Error("unknown data: " + dataName + " (use weekday, friday, saturday, sunday or starter)");
-    stations = readRealStations(); const loaded = {};
+    stations = readRealStations(); if (withoutChangeTimes) stations = Object.assign({}, stations, { change_row: undefined }); const loaded = {};
     days = kinds.map((kind) => loaded[kind] || (loaded[kind] = ticketMode === "deutschlandticket" ? onlyDeutschlandticket(readRealDay(kind)) : readRealDay(kind)));
     description = `real data, ${dataName}${ticketMode === "deutschlandticket" ? ", D-Ticket only" : ""}: yesterday = ${kinds[0]}, today = ${kinds[1]}, tomorrow = ${kinds[2]} table; footpaths on real paths`;
   }
