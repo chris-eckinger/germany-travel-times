@@ -117,33 +117,6 @@
    "notes": [
     "“D-Ticket only” counts regional trains from Germany as far as Hrádek nad Nisou, Varnsdorf and Vejprty, and nothing else in Czechia."
    ]
-  },
-  "poland": {
-   "name": "Poland",
-   "outline_relation": 49715,
-   "time_zone": "Europe/Warsaw",
-   "search_code": "pl",
-   "days": {
-    "weekday": "20270107",
-    "friday": "20270108",
-    "saturday": "20270109",
-    "sunday": "20270110"
-   },
-   "platforms_metres": 0,
-   "train_platforms_metres": 0,
-   "timetable": {
-    "url": "https://github.com/chris-eckinger/germany-travel-times/blob/main/countries/poland.md",
-    "publisher": "PKP PLK, Koleje Mazowieckie, Mikołaj Kuranowski and the cities and operators listed in countries/poland.md",
-    "licence": "several open licences, listed in countries/poland.md",
-    "licence_url": "https://creativecommons.org/licenses/by/4.0/"
-   },
-   "walking_paths_url": "https://download.openstreetmap.fr/extracts/europe/poland-latest.osm.pbf",
-   "ticket_rule": "poland",
-   "links": [],
-   "notes": [
-    "Poland has no national bus timetable. All trains and the buses and trams of the larger cities are in; most country buses and several towns are missing, so times there are upper limits.",
-    "“D-Ticket only” counts regional trains from Germany as far as Świnoujście and Zgorzelec, and nothing else in Poland."
-   ]
   }
  }
 }

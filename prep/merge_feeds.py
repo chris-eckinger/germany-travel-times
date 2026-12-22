@@ -221,8 +221,9 @@ for number, source in enumerate(settings["sources"]):
         os.remove(f"{unpacked}/{name}")
     os.rmdir(unpacked)
 
-lost = one("SELECT count(*) FROM events WHERE stop NOT IN (SELECT stop FROM stops)")
-base.execute("DELETE FROM events WHERE stop NOT IN (SELECT stop FROM stops) OR stop IN (SELECT stop FROM stops WHERE abs(latitude) < 1 AND abs(longitude) < 1)")
+nowhere = "stop NOT IN (SELECT stop FROM stops) OR stop IN (SELECT stop FROM stops WHERE abs(latitude) < 1 AND abs(longitude) < 1)"
+lost = one(f"SELECT count(*) FROM events WHERE {nowhere}")
+base.execute(f"DELETE FROM events WHERE {nowhere}")
 
 # 5. stations of one name near each other
 trains = {row[0] for row in base.execute("SELECT DISTINCT s.station FROM events e JOIN trips t USING(trip) JOIN routes r USING(route) JOIN stops s USING(stop) WHERE route_type = 2").fetchall()}
@@ -272,7 +273,7 @@ with open(f"{work}/stations.csv", "w", newline="", encoding="utf-8") as handle:
             writer.writerow([used[place][0], used[chief][0], used[chief][1], latitude, longitude])
 base.execute(f"CREATE TABLE merged AS SELECT * FROM read_csv('{work}/stations.csv', header=true, types={{'station': 'VARCHAR', 'merged': 'VARCHAR', 'name': 'VARCHAR', 'latitude': 'DOUBLE', 'longitude': 'DOUBLE'}})")
 base.execute("CREATE TABLE stop_of AS SELECT stop, m.merged, m.name, m.latitude, m.longitude FROM stops JOIN merged m USING(station)")
-print(f"stations: {len(used):,} in the files, {len(groups):,} after putting together those of one name; {lost:,} stop events at unknown stops left out", flush=True)
+print(f"stations: {len(used):,} in the files, {len(groups):,} after putting together those of one name; {lost:,} stop events at stops without a place left out", flush=True)
 
 # 6. double trips: kind of day by kind of day, because two copies may run on different days
 base.execute("""CREATE TABLE signatures AS SELECT source, trip, kinds, hash(list((merged, arrival, departure) ORDER BY place)) AS whole, hash(list((arrival, departure) ORDER BY place)) AS times, count(*) AS stops,
