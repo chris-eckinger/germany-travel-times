@@ -17,7 +17,7 @@ export function parentIdentifier(high, low, resolution) {
   return [parentHigh, parentLow];
 }
 
-// level.sortedNumbers (ON TRIAL, the mixed tile set only): the tile numbers in the order of their ids, where the tiles
+// level.sortedNumbers (the mixed tile set only): the tile numbers in the order of their ids, where the tiles
 // themselves are not in that order.
 function findIdentifier(level, high, low) {
   let first = 0, last = level.count - 1;
@@ -31,9 +31,25 @@ function findIdentifier(level, high, low) {
 }
 
 // Downloads and unpacks the tile parts and the residents. Returns the tiles object used all over the page.
-// tileSet (ON TRIAL): "mixed" or "fine" for the trial's finer tiles, see loadTrialTiles; anything else: the tiles of today.
+// tileSet: "mixed", the page's own set: the coarse tiles (H3 resolution 8) of which those where people live are replaced
+// by their seven fine children (resolution 9), see loadMixedTiles; "coarse": the coarse tiles alone, for devices short
+// of memory.
+// The coarse set is an exact part of the mixed one: the middle child of a tile has the tile's own point and its walks
+// to the stations. tiles.mixedNumbers says for each coarse tile which tile of the mixed set it is.
 export async function loadTiles(manifest, reportProgress, tileSet) {
-  if (tileSet === "mixed" || tileSet === "fine") return loadTrialTiles(manifest, reportProgress, tileSet);
+  if (tileSet !== "coarse") return loadMixedTiles(manifest, reportProgress);
+  const tiles = await loadCoarseTiles(manifest, reportProgress), finer = manifest.finer_tiles;
+  tiles.tileSet = "coarse";
+  if (finer) {
+    tiles.mixedNumbers = new Uint32Array(tiles.count);
+    let childrenBefore = 0;
+    for (let tile = 0; tile < tiles.count; tile++) { tiles.mixedNumbers[tile] = tile + childrenBefore; if (tiles.population[tile] >= finer.least_residents) childrenBefore += 6; }
+    tiles.mixedCount = tiles.count + childrenBefore; tiles.splitFromResidents = finer.least_residents;
+    if (tiles.mixedCount !== tiles.count + finer.groups.split.tiles / 7 * 6) throw new Error("The residents file does not fit the finer tiles");
+  }
+  return tiles;
+}
+async function loadCoarseTiles(manifest, reportProgress) {
   const count = manifest.tiles.count, entryCount = manifest.tiles.access_entries;
   const tiles = { count, resolution: TILE_RESOLUTION, resolutions: [TILE_RESOLUTION], high: new Uint32Array(count), low: new Uint32Array(count),
     latitudeE7: new Int32Array(count), longitudeE7: new Int32Array(count), population: null,
@@ -64,14 +80,14 @@ export async function loadTiles(manifest, reportProgress, tileSet) {
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
-// ON TRIAL: finer tiles (resolution 9). The site holds the seven children of every tile of today in two groups: "split",
-// the children of the tiles with at least manifest.tile_sets_on_trial.least_residents residents, and "rest", the children
-// of all others. "fine" is both groups, "mixed" is today's tiles without the split ones plus the group "split".
+// Fine tiles (resolution 9). The site holds the seven children of the coarse tiles with at least
+// manifest.finer_tiles.least_residents residents (the group "split"). The mixed set is the coarse tiles without the split
+// ones plus these children.
 // In both sets the tiles stand in the order of the hexagon tree (a tile's children where the tile would stand), so the
 // tiles inside one coarser hexagon still lie next to each other.
 
 // The parts of one group, read into one set of arrays. Each part carries its tiles' residents.
-async function loadTrialGroup(group, reportProgress) {
+async function loadFinerGroup(group, reportProgress) {
   const count = group.tiles, entryCount = group.access_entries;
   const source = { count, high: new Uint32Array(count), low: new Uint32Array(count), latitudeE7: new Int32Array(count), longitudeE7: new Int32Array(count), population: new Uint32Array(count),
     accessOffsets: new Uint32Array(count + 1), accessStations: new Int32Array(entryCount), accessSeconds: new Uint16Array(entryCount), keep: null };
@@ -121,25 +137,21 @@ function mergeInTreeOrder(sources) {
   merged.accessOffsets[count] = entries;
   return merged;
 }
-async function loadTrialTiles(manifest, reportProgress, tileSet) {
-  const described = manifest.tile_sets_on_trial;
-  if (!described) throw new Error("This site has no finer tiles to try");
-  const groupNames = tileSet === "fine" ? ["split", "rest"] : ["split"], partCount = groupNames.reduce((sum, name) => sum + described.groups[name].parts.length, 0) + (tileSet === "mixed" ? manifest.tiles.parts.length + 1 : 0) + 1;
+async function loadMixedTiles(manifest, reportProgress) {
+  const described = manifest.finer_tiles, tileSet = "mixed";
+  if (!described) throw new Error("This site has no fine tiles");
+  const partCount = described.groups.split.parts.length + manifest.tiles.parts.length + 2;
   let done = 0;
   const step = () => reportProgress(Math.min(0.99, ++done / partCount));
-  const sources = [];
-  for (const name of groupNames) sources.push(await loadTrialGroup(described.groups[name], step));
-  if (tileSet === "mixed") {
-    // Today's tiles, without those whose children are in the group "split" (seven in a row there, so every seventh names a parent).
-    const today = await loadTiles(manifest, (fraction) => { if (fraction < 1) step(); }, ""), split = sources[0];
-    today.keep = new Uint8Array(today.count).fill(1);
-    for (let child = 0; child < split.count; child += 7) {
-      const [high, low] = parentIdentifier(split.high[child], split.low[child], TILE_RESOLUTION), parent = findIdentifier(today.levels[0], high, low);
-      if (parent < 0) throw new Error("The finer tiles do not fit the tiles of today");
-      today.keep[parent] = 0;
-    }
-    sources.push(today);
+  // The children first, then the coarse tiles without those whose children they are (seven in a row, so every seventh names a parent).
+  const split = await loadFinerGroup(described.groups.split, step), today = await loadCoarseTiles(manifest, (fraction) => { if (fraction < 1) step(); });
+  today.keep = new Uint8Array(today.count).fill(1);
+  for (let child = 0; child < split.count; child += 7) {
+    const [high, low] = parentIdentifier(split.high[child], split.low[child], TILE_RESOLUTION), parent = findIdentifier(today.levels[0], high, low);
+    if (parent < 0) throw new Error("The fine tiles do not fit the coarse tiles");
+    today.keep[parent] = 0;
   }
+  const sources = [split, today];
   const tiles = mergeInTreeOrder(sources);
   tiles.resolution = described.resolution; tiles.resolutions = tileSet === "mixed" ? [described.resolution, TILE_RESOLUTION] : [described.resolution]; tiles.tileSet = tileSet;
   if (tileSet === "mixed") {
@@ -183,7 +195,7 @@ function buildLevels(tiles) {
 
 // The tile that contains a point, or -1 if the point is not in Germany.
 export function tileAt(tiles, latitude, longitude) {
-  for (const resolution of tiles.resolutions) {                                   // more than one only ON TRIAL, in the mixed tile set: the finer first
+  for (const resolution of tiles.resolutions) {                                   // more than one in the mixed tile set: the fine first
     const identifier = h3.latLngToCell(latitude, longitude, resolution), tile = findIdentifier(tiles.levels[0], parseInt(identifier.slice(0, -8), 16), parseInt(identifier.slice(-8), 16));
     if (tile >= 0) return tile;
   }
@@ -215,7 +227,17 @@ export function cornersOf(level, index) {
   }
   return corners;
 }
-// ON TRIAL (the mixed tile set): the corners of the tile of today around a fine tile, as cornersOf gives them.
+// The tile of a point as the mixed tile set would have it, for the coarse set: the fine tile around a point is not always
+// a child of the coarse tile around it (hexagons of two sizes do not nest exactly). Where the fine tile exists in the
+// mixed set, its parent is the place's coarse tile, so that a list of places means the same tiles in both sets.
+export function tileAtAsInMixedSet(tiles, latitude, longitude) {
+  if (tiles.tileSet === "coarse" && tiles.splitFromResidents !== undefined) {
+    const parent = h3.cellToParent(h3.latLngToCell(latitude, longitude, TILE_RESOLUTION + 1), TILE_RESOLUTION), tile = findIdentifier(tiles.levels[0], parseInt(parent.slice(0, -8), 16), parseInt(parent.slice(-8), 16));
+    if (tile >= 0 && tiles.population[tile] >= tiles.splitFromResidents) return tile;
+  }
+  return tileAt(tiles, latitude, longitude);
+}
+// In the mixed tile set: the corners of the tile of today around a fine tile, as cornersOf gives them.
 const parentBoundaries = new Map();
 export function parentCornersOf(tiles, tile) {
   let corners = parentBoundaries.get(tile);

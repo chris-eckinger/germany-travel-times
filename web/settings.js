@@ -67,6 +67,10 @@ export const settings = {
   // the preview covers the rest of the map. Asked of the first place of a list and of a single place added, not of
   // every place of a list. The finished values are the same with or without it. 0 switches this off.
   coarseFirstResolution: 7,
+  // Devices short of memory get the coarse tiles (main.js: chooseTileSet): where the browser reports this much memory or
+  // less (navigator.deviceMemory, in GB; not every browser reports it), and for so many days after the device closed
+  // the page while it worked with the mixed tiles.
+  coarseTilesUpToGigabytes: 2, coarseTilesKeptDays: 30,
   // A list is calculated starting with the place nearest the weighted middle of its places (false: in list order).
   centralPlaceFirst: true,
   // Memory.
@@ -111,12 +115,10 @@ export const KINDS_OF_DAY = [
 // "deutschlandticket": only trips the Deutschlandticket covers (the marker of prep/ticket_coverage.py) may be used.
 export const TICKET_MODES = [{ key: "all", label: "All connections" }, { key: "deutschlandticket", label: "D-Ticket only" }];
 // "from" comes first and is where the page starts: people looking for a place to meet travel from their places.
-// ON TRIAL (the owner compares; shown only when the address carries "trials", see main.js). To end a trial: put the
-// winner into the settings above and remove the list here, its switch in index.html and its lines in main.js.
-// Tile sets: the tiles of today; "mixed", where the tiles with at least 20 residents are split into their seven finer
-// children; "fine", where every tile is. The finer sets are fetched only when chosen, have no ready-made results and
-// are not prepared in the background. notOnPhones: not offered on a phone. heavyOnPhones: offered there with
-// a warning (in a phone-sized browser the page needed 1.6 to 2.3 GB with the mixed set, against 1.0 to 1.4 GB today).
-export const TILE_SET_TRIALS = [{ key: "today", label: "Today" }, { key: "mixed", label: "Mixed", heavyOnPhones: true }, { key: "fine", label: "All fine", notOnPhones: true }];
+// Trials: what the owner wants to compare before deciding (main.js: readTrials). One entry per trial:
+//   { key: "strength", label: "Tile strength", options: [{ key: "68", label: "68%" }, { key: "80", label: "80%" }], default: "68" }
+// key is the part of the address (&strength=80), default the option that is the page's own setting. The code the trial
+// changes asks trialChoice(key). None is running at the moment.
+export const TRIALS = [];
 export const DIRECTIONS = [{ key: "from", label: "← from the places" }, { key: "to", label: "→ to the places" }];
 

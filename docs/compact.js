@@ -183,7 +183,9 @@ export async function encodeSums(content, slow) {
 
 // Reads what encodeSums wrote. Resolves to { tileCount, weightSum, tolerance, description, sums: Float32Array, gaps } or to
 // null when the file does not fit together.
-export async function decodeSums(buffer, slow) {
+// pick: { numbers: Uint32Array (rising), ofCount }: when the file holds ofCount tiles, only these of its tiles come back,
+// numbered in their order (the coarse tiles out of a file for the mixed tile set).
+export async function decodeSums(buffer, slow, pick) {
   try {
     const file = buffer instanceof Uint8Array ? buffer : new Uint8Array(buffer);
     if (new TextDecoder().decode(file.subarray(0, 8)) !== MAGIC) return null;
@@ -222,6 +224,16 @@ export async function decodeSums(buffer, slow) {
       gaps.push(place);
     }
     if (coder.isPastEnd()) return null;                    // cut short
+    if (pick && pick.ofCount === tileCount) {
+      const numbers = pick.numbers, sums = new Float32Array(numbers.length * HOURS);
+      for (let index = 0, at = 0; index < numbers.length; index++) for (let hour = 0, from = numbers[index] * HOURS; hour < HOURS; hour++) sums[at++] = Math.max(0, values[from + hour]) * weightSum;
+      const pickedGaps = gaps.map((place) => {
+        const tiles = [], hours = [];
+        for (let index = 0, at = 0; index < place.tiles.length; index++) { while (at < numbers.length && numbers[at] < place.tiles[index]) at++; if (at < numbers.length && numbers[at] === place.tiles[index]) { tiles.push(at); hours.push(place.hours[index]); } }
+        return { tiles: Uint32Array.from(tiles), hours: Uint32Array.from(hours) };
+      });
+      return { tileCount: numbers.length, weightSum, tolerance, toleranceShare, description: header.description, sums, gaps: pickedGaps, picked: true };
+    }
     const sums = new Float32Array(tileCount * HOURS);
     for (let index = 0; index < sums.length; index++) sums[index] = Math.max(0, values[index]) * weightSum;
     return { tileCount, weightSum, tolerance, toleranceShare, description: header.description, sums, gaps };

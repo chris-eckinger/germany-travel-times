@@ -1,5 +1,5 @@
 // Downloading the site's data files and reading the container format (prep/README.md). Used by the page and by the worker.
-import { settings } from "./settings.js?v=ee4a063fd9";
+import { settings } from "./settings.js?v=2de95992b4";
 
 const ARRAY_TYPES = { "1,0": Uint8Array, "2,0": Uint16Array, "4,0": Uint32Array, "4,1": Int32Array };
 
@@ -14,6 +14,7 @@ export function dataFilesOf(manifest) {
   const files = [manifest.engine.file, manifest.stations.file.file, manifest.footpaths.file.file, manifest.tiles.population.file.file];
   for (const day of Object.values(manifest.days)) files.push(day.file.file);
   for (const part of manifest.tiles.parts) files.push(part.file.file);
+  for (const part of manifest.finer_tiles.groups.split.parts) files.push(part.file.file);
   return files;
 }
 

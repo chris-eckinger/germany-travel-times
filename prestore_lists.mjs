@@ -3,13 +3,15 @@
 // The page then colours the map for such a list after one download, without a calculation.
 //
 // Usage, from the repository folder, after sh engine/build.sh and the builds of prep/ and walking/:
-//     node prestore_lists.mjs [--processes 2] [--tolerance 1] [--tolerance-share 0.01] [--only weekday,all] [--exact-folder FOLDER]
-// Writes data/prestored/<list key>.<direction>.<kind of day>.<ticket setting>.bin and data/prestored/manifest.json.
+//     node prestore_lists.mjs [--tile-set mixed] [--processes 2] [--tolerance 1] [--tolerance-share 0.01] [--only weekday,all] [--exact-folder FOLDER]
+// Writes data/prestored/<list key>.<direction>.<kind of day>.<ticket setting>.bin and data/prestored/manifest.json;
+// with --tile-set mixed the same into data/prestored-mixed, for the mixed tile set (walking/make_mixed_tiles.py), where a
+// place is the fine tile around its point where there is one.
 // package_site.py puts them into the site and refuses them when they were built for other data than it is packaging.
 //   --processes      how many native engines run side by side (each needs about 0.5 GB for the engine and 0.4 GB here)
 //   --tolerance, --tolerance-share   how far a stored hourly mean may be from the whole minute: so many minutes, or this
 //                    share of the value when that is more (see web/compact.js)
-//   --only           one kind of day and ticket setting only (for trying out)
+//   --only           one kind of day and ticket setting only, or several joined by "+" (for trying out)
 //   --exact-folder   also writes every exact sum (32-bit, tiles x 24) there, to measure the compact layout against
 // The values come from engine/build/list_results, which calculates exactly as the page's worker does.
 import fs from "node:fs";
@@ -27,8 +29,9 @@ const KINDS_OF_DAY = ["weekday", "friday", "saturday", "sunday"], TICKET_MODES =
 // Which service-day table stands for yesterday, today and tomorrow; the same as in package_site.py.
 const TABLES_OF_KIND = { weekday: ["weekday", "weekday", "weekday"], friday: ["weekday", "friday", "saturday"], saturday: ["friday", "saturday", "sunday"], sunday: ["saturday", "sunday", "weekday"] };
 const option = (name, fallback) => { const at = process.argv.indexOf("--" + name); return at >= 0 ? process.argv[at + 1] : fallback; };
-const processCount = Number(option("processes", 2)), tolerance = Number(option("tolerance", 1)), toleranceShare = Number(option("tolerance-share", 0.01)), only = option("only", ""), exactFolder = option("exact-folder", "");
-const nativeFolder = path.join(repository, "data", "built", "native"), walkingFolder = path.join(repository, "data", "walking", "germany"), outputFolder = path.join(repository, "data", "prestored");
+const processCount = Number(option("processes", 2)), tolerance = Number(option("tolerance", 1)), toleranceShare = Number(option("tolerance-share", 0.01)), only = option("only", ""), exactFolder = option("exact-folder", ""), tileSet = option("tile-set", "");
+const nativeFolder = path.join(repository, "data", "built", "native"), walkingFolder = path.join(repository, "data", "walking", "germany"), outputFolder = path.join(repository, "data", tileSet ? "prestored-" + tileSet : "prestored");
+if (tileSet && tileSet !== "mixed") throw new Error("unknown tile set " + tileSet);
 const sha256Of = (file) => crypto.createHash("sha256").update(fs.readFileSync(file)).digest("hex");
 
 // One stream of an uncompressed container (prep/README.md).
@@ -43,7 +46,10 @@ function streamOf(bytes, name, arrayType) {
 }
 
 // The tiles in their order, as the page names them (tiles.js: tileIdentifierText).
-const walkingManifest = JSON.parse(fs.readFileSync(path.join(walkingFolder, "manifest.json"))), tilePartFiles = walkingManifest.tile_parts.map((part) => path.join(walkingFolder, part.native.file));
+const walkingManifest = JSON.parse(fs.readFileSync(path.join(walkingFolder, "manifest.json")));
+const mixedFolder = path.join(repository, "data", "walking", "germany-mixed"), mixedSummary = tileSet === "mixed" ? JSON.parse(fs.readFileSync(path.join(mixedFolder, "summary.json"))) : null;
+const tilePartFiles = mixedSummary ? mixedSummary.parts.map((part) => path.join(mixedFolder, part.file)) : walkingManifest.tile_parts.map((part) => path.join(walkingFolder, part.native.file));
+const tilePartsSha256 = mixedSummary ? mixedSummary.parts.map((part) => part.sha256) : walkingManifest.tile_parts.map((part) => part.native.sha256);
 const tileOfIdentifier = new Map();
 let tileCount = 0;
 for (const file of tilePartFiles) {
@@ -56,7 +62,9 @@ const listsFile = path.join(repository, "web", "lists.json");
 const lists = JSON.parse(fs.readFileSync(listsFile)).lists.map((list) => {
   const weightOfIdentifier = new Map();
   for (const place of list.places) {
-    const identifier = h3.latLngToCell(place.latitude, place.longitude, 8);
+    // In the mixed tile set the fine tile around the point where the tile of today is split, as the page does (tiles.js: tileAt).
+    const fineIdentifier = tileSet === "mixed" ? h3.latLngToCell(place.latitude, place.longitude, 9) : "";
+    const identifier = tileOfIdentifier.has(fineIdentifier) ? fineIdentifier : h3.latLngToCell(place.latitude, place.longitude, 8);
     if (!tileOfIdentifier.has(identifier)) throw new Error(place.name + " of the list " + list.name + " lies in no tile");
     weightOfIdentifier.set(identifier, (weightOfIdentifier.get(identifier) || 0) + (Number(place.weight) >= 0 ? Number(place.weight) : 1));
   }
@@ -69,7 +77,7 @@ const placeTiles = [...new Set(lists.flatMap((list) => list.places.map((place) =
 // What the results depend on. package_site.py works out the same and compares.
 const timetableManifest = JSON.parse(fs.readFileSync(path.join(repository, "data", "built", "site", "manifest.json")));
 const builtFor = { engine_source_sha256: sha256Of(path.join(repository, "engine", "engine.c")), lists_sha256: sha256Of(listsFile), stations_sha256: walkingManifest.stations_file.sha256,
-  footpaths_sha256: walkingManifest.footpaths.native.sha256, tile_parts_sha256: walkingManifest.tile_parts.map((part) => part.native.sha256),
+  footpaths_sha256: walkingManifest.footpaths.native.sha256, tile_parts_sha256: tilePartsSha256,
   service_days: Object.fromEntries(KINDS_OF_DAY.map((kind) => [kind, timetableManifest.days[kind].site.file])) };
 
 fs.mkdirSync(outputFolder, { recursive: true });
@@ -132,7 +140,7 @@ async function run(kindOfDay, ticketMode) {
   console.log(`${kindOfDay} ${ticketMode}: done, ${Math.round((Date.now() - started) / 1000)} s since the start, ${calculationsDone} calculations so far`);
 }
 
-const runs = KINDS_OF_DAY.flatMap((kindOfDay) => TICKET_MODES.map((ticketMode) => [kindOfDay, ticketMode])).filter(([kindOfDay, ticketMode]) => !only || only === kindOfDay + "," + ticketMode);
+const runs = KINDS_OF_DAY.flatMap((kindOfDay) => TICKET_MODES.map((ticketMode) => [kindOfDay, ticketMode])).filter(([kindOfDay, ticketMode]) => !only || only.split("+").includes(kindOfDay + "," + ticketMode));
 console.log(`${lists.length} lists, ${placeTiles.length} places on tiles of their own, ${runs.length} runs of ${DIRECTIONS.length * placeTiles.length} calculations, ${processCount} at a time, tolerance ${tolerance} min or ${toleranceShare} of the value`);
 await Promise.all(Array.from({ length: processCount }, async () => { while (runs.length) await run(...runs.shift()); }));
 

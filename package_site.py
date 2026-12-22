@@ -1,6 +1,6 @@
 """Assemble the website in site/ from the page sources in web/ and the built data in data/.
 
-Usage, from the repository folder:   python3 -I package_site.py [--site-folder site] [--without-prestored]
+Usage, from the repository folder:   python3 -I package_site.py [--site-folder site] [--without-prestored] [--prestored-views=VIEW,VIEW]
 
 What it does:
   1. Copies the page sources from web/.
@@ -9,10 +9,10 @@ What it does:
   3. Sums the residents of the census grid (Zensus 2022, 100 m cells) per tile and writes them as one more data file.
   4. Copies the engine, the four service days, the stations, the footpaths on real paths and the tile parts into
      site/data/ under names that carry a content hash, and writes site/manifest.json, which points to them.
-  5. Copies the ready-made results of the prestored lists (data/prestored/, written by `node prestore_lists.mjs`) into
+  5. Copies the ready-made results of the prestored lists (data/prestored-mixed/, written by `node prestore_lists.mjs --tile-set mixed`) into
      site/data/ and names them in the manifest. Stops if they were built for other data than is being packaged, so that a
      new timetable never goes out with old results; --without-prestored leaves them out (the page then calculates).
-Stops if any file of the site is above 25 MB, or if the ready-made results together are above 300 MB.
+Stops if any file of the site is above 25 MB, or if the ready-made results together are above 600 MB.
 
 Needs Python 3 with numpy and h3, the outputs of prep/ (data/built/) and walking/ (data/walking/germany/), and
 engine/engine.wasm. Downloads are kept in data/raw/ and reused.
@@ -37,7 +37,7 @@ import numpy as np
 from container import content_hash, read_container, write_container
 
 LARGEST_SITE_FILE_BYTES = 25 * 1000 * 1000
-LARGEST_PRESTORED_BYTES = 300 * 1000 * 1000      # all ready-made results together: the site is committed, and GitHub Pages holds about 1 GB
+LARGEST_PRESTORED_BYTES = 600 * 1000 * 1000      # all ready-made results together: the site is committed, and GitHub Pages holds about 1 GB (300 MB until the fine tiles came: the same 96 files are 2.3 times as large for three times the tiles)
 CENSUS_ADDRESS = "https://www.destatis.de/static/DE/zensus/gitterdaten/Zensus2022_Bevoelkerungszahl.zip"
 CENSUS_TABLE = "Zensus2022_Bevoelkerungszahl_100m-Gitter.csv"
 VENDOR_FILES = {   # name in site/vendor/ -> address
@@ -247,42 +247,55 @@ def main():
                     "direct_walk_detour_factor": 1.33},
         "libraries": VENDOR_LICENCES,
     }
-    # ON TRIAL: the files of the finer tiles (walking/make_trial_tiles.py), where they have been built. The page fetches
-    # them only when a trial choice asks for them.
+    # The files of the fine tiles (walking/make_trial_tiles.py; the file names still say "trial"): the group "split", the
+    # children of the tiles where people live, which with the coarse tiles make the page's own mixed tile set. The group
+    # "rest" (the children of all other tiles) is built too but not published: nothing uses it.
     trial_folder = os.path.join(REPOSITORY, "data", "walking", "germany-fine", "trial")
     if os.path.exists(os.path.join(trial_folder, "summary.json")):
         trial = json.load(open(os.path.join(trial_folder, "summary.json")))
         assert trial["stations_identifier"] == stations_identifier, "data/walking/germany-fine was built for other stations than data/built"
         groups, trial_bytes = {}, 0
         for name, group in trial["groups"].items():
+            if name != "split":
+                continue
             parts = [{"tiles": part["tiles"], "access_entries": part["access_entries"],
                       "file": publish(os.path.join(trial_folder, part["file"]), "trial-tiles-" + part["file"].removesuffix(".bin"), "bin")} for part in group["parts"]]
             groups[name] = {"tiles": group["tiles"], "access_entries": group["access_entries"], "parts": parts}
             trial_bytes += group["bytes"]
-        manifest["tile_sets_on_trial"] = {"resolution": trial["resolution"], "least_residents": trial["least_residents"], "bytes": trial_bytes, "groups": groups}
-        print(f"finer tiles on trial: {sum(len(group['parts']) for group in groups.values())} files, {trial_bytes / 1e6:.1f} MB")
+        manifest["finer_tiles"] = {"resolution": trial["resolution"], "least_residents": trial["least_residents"], "bytes": trial_bytes, "groups": groups}
+        print(f"finer tiles: {sum(len(group['parts']) for group in groups.values())} files, {trial_bytes / 1e6:.1f} MB")
 
     # 5. ready-made results of the prestored lists
     if "--without-prestored" not in sys.argv:
-        prestored_folder = os.path.join(REPOSITORY, "data", "prestored")
+        # They are made for the mixed tile set (walking/make_mixed_tiles.py writes it for the native tools from the same
+        # tables the site's tile files come from; checks/site/site_check.js compares the page's tiles with it).
+        prestored_folder = os.path.join(REPOSITORY, "data", "prestored-mixed")
         if not os.path.exists(os.path.join(prestored_folder, "manifest.json")):
-            sys.exit("STOPPED: data/prestored is missing. Run `node prestore_lists.mjs`, or pass --without-prestored.")
+            sys.exit("STOPPED: data/prestored-mixed is missing. Run `node prestore_lists.mjs --tile-set mixed`, or pass --without-prestored.")
+        mixed_tiles = json.load(open(os.path.join(REPOSITORY, "data", "walking", "germany-mixed", "summary.json")))
+        assert "finer_tiles" in manifest and mixed_tiles["least_residents"] == manifest["finer_tiles"]["least_residents"] and mixed_tiles["tiles"] == manifest["tiles"]["count"] + manifest["finer_tiles"]["groups"]["split"]["tiles"] // 7 * 6, \
+            "data/walking/germany-mixed does not fit the tile files being packaged"
         prestored = json.load(open(os.path.join(prestored_folder, "manifest.json")))
         built_for = {"engine_source_sha256": sha256_of(os.path.join(REPOSITORY, "engine", "engine.c")), "lists_sha256": sha256_of(os.path.join(REPOSITORY, "web", "lists.json")),
                      "stations_sha256": walking_stations_identifier, "footpaths_sha256": walking_manifest["footpaths"]["native"]["sha256"],
-                     "tile_parts_sha256": [part["native"]["sha256"] for part in walking_manifest["tile_parts"]],
+                     "tile_parts_sha256": [part["sha256"] for part in mixed_tiles["parts"]],
                      "service_days": {kind: timetable_manifest["days"][kind]["site"]["file"] for kind in KINDS_OF_DAY}}
         if prestored["built_for"] != built_for or not prestored.get("complete"):
-            sys.exit("STOPPED: data/prestored was built for another timetable, engine, walking tables or lists.json than the ones being "
-                     "packaged, or is incomplete. Run `node prestore_lists.mjs` again, or pass --without-prestored.")
+            sys.exit("STOPPED: data/prestored-mixed was built for another timetable, engine, walking tables or lists.json than the ones being "
+                     "packaged, or is incomplete. Run `node prestore_lists.mjs --tile-set mixed` again, or pass --without-prestored.")
+        # --prestored-views "from|weekday|all,to|weekday|all": only these views go out for now (a publish does not wait for
+        # the ready-made results; the page calculates what is missing and says so).
+        only_views = next((argument.split("=", 1)[1].split(",") for argument in sys.argv if argument.startswith("--prestored-views=")), None)
         prestored_lists, prestored_bytes = {}, 0
         for described in prestored["lists"]:
             files = {}
             for view, file in described["files"].items():
+                if only_views is not None and view not in only_views:
+                    continue
                 files[view] = publish(os.path.join(prestored_folder, file["file"]), "prestored-" + described["key"] + "-" + view.replace("|", "-"), "bin")
                 prestored_bytes += files[view]["bytes"]
             prestored_lists[described["key"]] = {"name": described["name"], "files": files}
-        assert prestored_bytes <= LARGEST_PRESTORED_BYTES, f"the ready-made results take {prestored_bytes / 1e6:.0f} MB, above 300 MB"
+        assert prestored_bytes <= LARGEST_PRESTORED_BYTES, f"the ready-made results take {prestored_bytes / 1e6:.0f} MB, above 600 MB"
         manifest["prestored"] = {"tolerance_minutes": prestored["tolerance_minutes"], "tolerance_share": prestored["tolerance_share"], "bytes": prestored_bytes, "lists": prestored_lists}
         print(f"ready-made results: {sum(len(entry['files']) for entry in prestored_lists.values())} files, {prestored_bytes / 1e6:.1f} MB")
     with open(os.path.join(site_folder, "manifest.json"), "w") as handle:

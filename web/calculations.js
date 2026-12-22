@@ -47,12 +47,11 @@ export function createCalculations(manifest, tiles, store, onChange) {
   let wanted = [], nextIdentifier = 1, useCounter = 0, waitingSince = 0, waitedFor = "";
 
   const isPhone = isPhoneDevice();
-  // ON TRIAL: a finer tile set has more tiles than the manifest's own, and a result is that much larger: fewer are held.
+  // The numbers in the settings are for the coarse tiles (26 MB a result); a set with more tiles holds fewer, that much larger, results.
   const resultsKeptInMemory = Math.max(1, Math.floor((isPhone ? settings.resultsKeptInMemoryOnPhones : settings.resultsKeptInMemory) * manifest.tiles.count / tiles.count));
   state.engineLimit = engineLimitOf(isPhone, navigator.hardwareConcurrency, navigator.deviceMemory);
-  if (tiles.count > 4 * manifest.tiles.count) state.engineLimit = Math.min(state.engineLimit, 2);     // ON TRIAL: all tiles fine; each engine then holds about 0.4 GB more
-  // ON TRIAL: results of a finer tile set carry its name, so that they never mix with those of today's tiles.
-  const keySuffix = tiles.tileSet ? "|" + tiles.tileSet : "";
+  // Results of another tile set than the page's own (mixed) carry its name, so that they never mix.
+  const keySuffix = tiles.tileSet === "mixed" ? "" : "|" + tiles.tileSet;
   const keyOf = (job) => job.identifierText + "|" + job.direction + "|" + job.kindOfDay + "|" + job.ticketMode + keySuffix;
   const keyFrom = (jobOrKey) => (typeof jobOrKey === "string" ? jobOrKey : keyOf(jobOrKey));
   // A timetable in memory serves one kind of day in one ticket mode.

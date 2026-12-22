@@ -101,7 +101,7 @@ export function createMapView(container, handlers) {
     // fast as drawing every hexagon as a path. Returns the number of tiles.
     // heights: Mercator height per tile; colourNumbers: per tile, a number in colourList; cornersOfTile(tile): longitude
     // and Mercator height of its corners in turn.
-    // kinds (ON TRIAL, the mixed tile set): per tile 0 or 1 for its size; each size gets a stamp of its own.
+    // kinds (the mixed tile set): per tile 0 or 1 for its size; each size gets a stamp of its own.
     paintStamps(box, longitudesE7, heights, colourNumbers, colourList, cornersOfTile, kinds) {
       const mercator = (latitude) => Math.log(Math.tan(Math.PI / 4 + Math.max(-85, Math.min(85, latitude)) * Math.PI / 360));
       const top = mercator(box.north), bottom = mercator(box.south), { width, height, acrossFactor } = this.pictureOf(box), downFactor = height / (top - bottom);
@@ -155,8 +155,8 @@ export function createMapView(container, handlers) {
       this.showPicture(box);
       return found.length;
     },
-    // drawOutlines: false, true (the lines of today), or ON TRIAL a line style { colour, cssWidth, edgeColour, edgeCssWidth }.
-    // groups: colour -> list of corners; or (ON TRIAL, the mixed tile set) several such maps, painted one over the other,
+    // drawOutlines: false, true (the lines of today), or a line style { colour, cssWidth, edgeColour, edgeCssWidth }.
+    // groups: colour -> list of corners; or (the mixed tile set) several such maps, painted one over the other,
     // of which one marked withoutLines gets no outlines.
     paintHexagons(box, groups, drawOutlines) {
       const layers = Array.isArray(groups) ? groups : [groups];
@@ -183,7 +183,7 @@ export function createMapView(container, handlers) {
           context.fill(); context.stroke();   // the stroke closes the hairline gaps between neighbours
         }
       }
-      // ON TRIAL: the lines go over the finished fills in a pass of their own, so that no neighbour's fill covers half a
+      // The lines of a line style go over the finished fills in a pass of their own, so that no neighbour's fill covers half a
       // line; the edge first (wider, under the line), then the line. Widths are in screen points.
       if (lineStyle) for (const [colour, lineWidth] of [[lineStyle.edgeColour, lineStyle.edgeCssWidth], [lineStyle.colour, lineStyle.cssWidth]]) {
         if (!colour) continue;

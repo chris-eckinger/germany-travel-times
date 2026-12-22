@@ -59,6 +59,7 @@
         <div id="preparationNote" class="note" hidden><span id="preparationText"></span> <button id="preparationButton" type="button" class="quiet" hidden></button></div>
         <div id="meetingHint" class="note" hidden>Looking for a place to meet? Then the trip from the places to each tile counts: <button id="meetingButton" type="button" class="quiet">← from the places</button></div>
         <div id="heldBackNote" class="failure" hidden>The device closed this page while it was calculating these places, probably because its memory ran out. They are not calculated again by themselves. Load a shorter list, or <button id="heldBackButton" type="button" class="quiet">calculate anyway</button></div>
+        <div id="coarseNote" class="note" hidden><span id="coarseText"></span> <button id="coarseButton" type="button" class="quiet">Try the fine tiles</button></div>
         <div id="placesList"></div>
         <div id="placesHint" class="note"></div>
       </section>
@@ -94,9 +95,7 @@
       <section id="trialSection" hidden>
         <h2>Trials</h2>
         <div class="note">Only shown with “trials” in the address. What is chosen stands in the address, so the same address shows the same on another device.</div>
-        <div class="note">Tiles: as today (about 800 m apart), mixed (tiles with at least 20 residents split into seven finer ones, about 300 m apart), or all fine. Choosing reloads the page. On phones: mixed only. The finer sets download 33 MB (mixed) or 86 MB (all fine) once, have no ready-made lists (every list is calculated, which takes longer), and the other views of a list are not prepared in the background.</div>
-        <div class="segments" id="tilesSwitch" title="Trial: finer tiles"></div>
-        <div class="note" id="tilesNote"></div>
+        <div id="trialSwitches"></div>
       </section>
       <section>
         <h2>About</h2>

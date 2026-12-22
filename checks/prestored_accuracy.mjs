@@ -2,7 +2,8 @@
 // Not a check with a pass mark of its own except the last line: the owner's rule is that at least 95% of the values must
 // land in the same colour step as the reference.
 // Usage:  node prestore_lists.mjs --exact-folder FOLDER     (writes the exact sums next to the compact files)
-//         node checks/prestored_accuracy.mjs FOLDER [PART PARTS]   (PART counts from 0: "0 2" and "1 2" are the two halves)
+//         node checks/prestored_accuracy.mjs FOLDER [PART PARTS [RESULTS]]   (PART counts from 0: "0 2" and "1 2" are the two halves;
+//                                         RESULTS: the folder under data/, "prestored-mixed" for the mixed tile set)
 // Compared, per file: every tile and hour, and per tile the value the page shows at the start ("Overall" with its four
 // dayparts). Colour steps are those of web/settings.js.
 import fs from "node:fs";
@@ -11,7 +12,7 @@ import { fileURLToPath } from "node:url";
 import { decodeSums } from "../web/compact.js";
 import { settings } from "../web/settings.js";
 
-const repository = path.resolve(path.dirname(fileURLToPath(import.meta.url)), ".."), folder = path.join(repository, "data", "prestored"), exactFolder = process.argv[2];
+const repository = path.resolve(path.dirname(fileURLToPath(import.meta.url)), ".."), folder = path.join(repository, "data", process.argv[5] || "prestored"), exactFolder = process.argv[2];
 const part = Number(process.argv[3] || 0), parts = Number(process.argv[4] || 1);
 const manifest = JSON.parse(fs.readFileSync(path.join(folder, "manifest.json")));
 const borders = settings.colourRanges.flatMap((range) => [...range.borders, range.upTo]).slice(0, -1);

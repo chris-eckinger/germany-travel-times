@@ -14,6 +14,7 @@ export function dataFilesOf(manifest) {
   const files = [manifest.engine.file, manifest.stations.file.file, manifest.footpaths.file.file, manifest.tiles.population.file.file];
   for (const day of Object.values(manifest.days)) files.push(day.file.file);
   for (const part of manifest.tiles.parts) files.push(part.file.file);
+  for (const part of manifest.finer_tiles.groups.split.parts) files.push(part.file.file);
   return files;
 }
 

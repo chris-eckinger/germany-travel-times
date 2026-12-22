@@ -140,6 +140,8 @@ async function runSize(sizeName, browser, memory) {
 
   // --- search through Photon (answer supplied by this script) ---
   const oberurselTile = await page.evaluate((point) => germanyTravelTimes.tileAt(point.latitude, point.longitude), OBERURSEL);
+  await page.evaluate((tile) => { germanyTravelTimes.calculations.watched.tile = tile; }, oberurselTile);   // with the mixed tiles a phone holds one single result: the tile's hours are noted as each result comes in
+  const coarseOf = (tile) => page.evaluate((number) => { const tiles = germanyTravelTimes.tiles; return globalThis.h3.cellToParent(tiles.high[number].toString(16) + tiles.low[number].toString(16).padStart(8, "0"), 8); }, tile);
   const photon = await searchAndPick(page, "Oberursel Bahnhof", isPhone);
   check("search \"Oberursel Bahnhof\" through the Photon code path (answer supplied by the check)", photon.source === "photon" && photon.labels[0] === "Oberursel Bahnhof" && photon.labels.length === 1, photon.source + ": " + photon.labels.join(" | "));
   check("the search marks the tile that contains 50.1990 N, 8.5871 E", (await selectedTile(page)) === oberurselTile && oberurselTile >= 0, "tile " + oberurselTile);
@@ -159,7 +161,7 @@ async function runSize(sizeName, browser, memory) {
   const frankfurtTile = await selectedTile(page);
   await press(page, "#addPlaceButton", isPhone);
   const fallbackOberursel = await searchAndPick(page, "Oberursel Bahnhof", isPhone);
-  check("fallback search finds \"Oberursel Bahnhof\" and marks the same tile", fallbackOberursel.source === "stations" && (await selectedTile(page)) === oberurselTile, fallbackOberursel.labels[0]);
+  check("fallback search finds \"Oberursel Bahnhof\" and marks a tile at the same station (in the same coarse hexagon; the station's point and the searched point may lie in different fine tiles)", fallbackOberursel.source === "stations" && (await coarseOf(await selectedTile(page))) === (await coarseOf(oberurselTile)), fallbackOberursel.labels[0]);
 
   // --- third place by a tap on the map ---
   await searchAndPick(page, "Frankfurt Hauptwache", isPhone);
@@ -197,7 +199,7 @@ async function runSize(sizeName, browser, memory) {
     await page.evaluate((level) => germanyTravelTimes.map.jumpTo({ center: [9.6, 50.6], zoom: level }), zoom);
     await page.waitForTimeout(1200);
     const drawn = await page.evaluate(() => germanyTravelTimes.drawn());
-    (record.zoomLevels = record.zoomLevels || []).push({ zoom, resolution: 8 - drawn.levelNumber, hexagons: drawn.count });
+    (record.zoomLevels = record.zoomLevels || []).push({ zoom, resolution: 9 - drawn.levelNumber, hexagons: drawn.count });
     if (zoom === 5.2) await page.screenshot({ path: path.join(screenshotFolder, sizeName + "-4-germany.jpg"), type: "jpeg", quality: 80 });
     if (zoom === 8.5) await page.screenshot({ path: path.join(screenshotFolder, sizeName + "-5-region.jpg"), type: "jpeg", quality: 80 });
   }
@@ -223,7 +225,7 @@ async function runSize(sizeName, browser, memory) {
     scale.steps.map((step) => step.from + "-" + step.upTo + ": " + step.inside).join(" | "));
   check("legend: one labelled bar per range with one field per step, in the colours of the map; no switch for a percentile view", scale.legend.map((part) => part.label).join() === scale.rangeLabels.join() && scale.legend.map((part) => part.fields.length).join() === scale.stepsPerRange.join() &&
     (await page.evaluate(() => !document.getElementById("colourSwitch") && !/percentile|better than/.test(document.getElementById("side").textContent + document.getElementById("legend").textContent))), scale.legend.map((part) => part.label + " (" + part.fields.length + ")").join(" | "));
-  check("zoom levels: single tiles at every zoom, more of them the further out", record.zoomLevels.every((level) => level.resolution === 8 && level.hexagons > 0 && level.hexagons <= 537215) && record.zoomLevels.every((level, index) => index === 0 || level.hexagons < record.zoomLevels[index - 1].hexagons) && record.zoomLevels[0].hexagons > 100000, JSON.stringify(record.zoomLevels));
+  check("zoom levels: single tiles at every zoom, more of them the further out", record.zoomLevels.every((level) => level.resolution === 9 && level.hexagons > 0 && level.hexagons <= 1700000) && record.zoomLevels.every((level, index) => index === 0 || level.hexagons < record.zoomLevels[index - 1].hexagons) && record.zoomLevels[0].hexagons > 300000, JSON.stringify(record.zoomLevels));
 
   // --- markers: no badge until the pointer is near; the border of each place's tile is traced ---
   const markers = await page.evaluate(() => ({ waiting: document.querySelectorAll(".placeMarkerOpen.placeMarkerWaiting").length, all: document.querySelectorAll(".placeMarkerOpen").length, discs: document.querySelectorAll(".placeMarker").length,
@@ -421,6 +423,7 @@ async function runLists(sizeName, browser, memory) {
   await openPanel(page, isPhone, true);
   memory.reset();
   const leipzigTile = await page.evaluate(() => germanyTravelTimes.tileAt(51.3455, 12.3821));
+  const sumsOnly = (await page.evaluate(() => germanyTravelTimes.calculations.resultsKeptInMemory)) < 7;   // with the mixed tiles at both sizes: 3 single results on a laptop, 1 on a phone
   await page.evaluate((tile) => { germanyTravelTimes.calculations.watched.tile = tile; }, leipzigTile);   // a phone holds 4 of the 7 results: the tile's hours are noted as each result comes in
   let started = Date.now();
   await chooseList(page, "ESN East");
@@ -449,8 +452,8 @@ async function runLists(sizeName, browser, memory) {
   // Coming back to a view costs no calculation: the single results are still at hand (laptop), or the sums were kept when
   // the view was left (phone; those are in the compact layout, so the values are within its tolerance, no longer exact).
   const cameBack = { toCalculations: await page.evaluate(() => germanyTravelTimes.calculations.state.finished.filter((done) => done.direction === "to").length), against: compareValues(exactValues[sizeName + " east to"], await valuesOf(page)) };
-  check("a glance at the other direction and back costs no calculation; the values are as before (laptop: exactly; phone: from the sums kept when the view was left, within the tolerance of the compact layout)",
-    cameBack.toCalculations === 7 && (isPhone ? cameBack.against.withinTolerance && cameBack.against.sameStep >= 0.95 : cameBack.against.exact), cameBack.toCalculations + " calculations \"to\"; " + cameBack.against.text);
+  check("a glance at the other direction and back costs no calculation; the values are as before (from the sums kept when the view was left, within the tolerance of the compact layout; exactly where the seven single results fit into memory)",
+    cameBack.toCalculations === 7 && (sumsOnly ? cameBack.against.withinTolerance && cameBack.against.sameStep >= 0.95 : cameBack.against.exact), cameBack.toCalculations + " calculations \"to\"; " + cameBack.against.text);
   check("the list control names the loaded list", (await currentListText(page)) === "ESN East (8)" && (await page.evaluate(() => document.getElementById("listRename").hidden && document.getElementById("listDelete").hidden)), await currentListText(page));
   const eastMap = await page.evaluate(() => ({ painted: germanyTravelTimes.paintedShare(), hexagons: germanyTravelTimes.drawn().count }));
   check("East list: the combined map is drawn", eastMap.painted > 0.3 && eastMap.hexagons > 100, JSON.stringify(eastMap));
@@ -483,10 +486,10 @@ async function runLists(sizeName, browser, memory) {
   record.eastStored = reloaded.stored;
   const afterReload = compareValues(valuesBeforeReload, await valuesOf(page));
   record.eastAfterReload = afterReload;
-  if (!isPhone) await page.waitForFunction(() => germanyTravelTimes.calculations.resultsInMemory() === 7, null, { timeout: 60000, polling: 100 }).catch(() => { /* the check below says so */ });
+  if (!sumsOnly) await page.waitForFunction(() => germanyTravelTimes.calculations.resultsInMemory() === 7, null, { timeout: 60000, polling: 100 }).catch(() => { /* the check below says so */ });
   reloaded.inMemory = await page.evaluate(() => germanyTravelTimes.calculations.resultsInMemory());
-  check("after a reload the eight places are coloured from their stored sums: no calculation, no timetable loaded, the same tiles without a connection, every tile within the tolerance of the compact layout and at least 95% in the same colour step; " + (isPhone ? "more places than a phone holds results in memory, so none is read" : "the seven single results are then read into memory"),
-    reloaded.finished === 0 && !reloaded.engine && afterReload.withinTolerance && afterReload.sameStep >= 0.95 && reloaded.inMemory === (isPhone ? 0 : 7),
+  check("after a reload the eight places are coloured from their stored sums: no calculation, no timetable loaded, the same tiles without a connection, every tile within the tolerance of the compact layout and at least 95% in the same colour step; " + (sumsOnly ? "more places than the page holds single results in memory, so none is read" : "the seven single results are then read into memory"),
+    reloaded.finished === 0 && !reloaded.engine && afterReload.withinTolerance && afterReload.sameStep >= 0.95 && reloaded.inMemory === (sumsOnly ? 0 : 7),
     afterReload.text + "; " + record.eastSecondsUntilColouredAfterReload.toFixed(1) + " s from the reload to the coloured map (first time: " + record.eastSeconds.toFixed(0) + " s); kept: " + reloaded.stored.count + " files, " + (reloaded.stored.bytes / 1e6).toFixed(1) + " MB");
   const dialogsBefore = dialogs.length;
   await chooseList(page, "ESN East");
@@ -495,8 +498,8 @@ async function runLists(sizeName, browser, memory) {
   await chooseList(page, "Check list");
   await waitUntilCombined(page, 300000);
   // after the reload a phone has the sums only, so the check works with the places' minutes noted before (first weight 2, the others 1)
-  const ownList = isPhone ? { shown: await page.evaluate((tile) => germanyTravelTimes.valueOfTile(tile), leipzigTile), own: (leipzig.perPlace.reduce((sum, place) => sum + place.minutes, 0) + leipzig.perPlace[0].minutes) / 9 } : await ownValueOfTile(page, leipzigTile);
-  check("the own list loads again with its weight; the Leipzig tile follows the weights" + (isPhone ? " (from the stored sums: within their tolerance)" : ""), (await page.$eval(".placeRow input[type=number]", (input) => input.value)) === "2" && Math.abs(ownList.own - ownList.shown) < (isPhone ? 1.6 + 0.012 * ownList.own : 0.01) && Math.abs(ownList.shown - leipzig.shown) > 0.01,
+  const ownList = sumsOnly ? { shown: await page.evaluate((tile) => germanyTravelTimes.valueOfTile(tile), leipzigTile), own: (leipzig.perPlace.reduce((sum, place) => sum + place.minutes, 0) + leipzig.perPlace[0].minutes) / 9 } : await ownValueOfTile(page, leipzigTile);
+  check("the own list loads again with its weight; the Leipzig tile follows the weights" + (sumsOnly ? " (from the stored sums: within their tolerance)" : ""), (await page.$eval(".placeRow input[type=number]", (input) => input.value)) === "2" && Math.abs(ownList.own - ownList.shown) < (sumsOnly ? 1.6 + 0.012 * ownList.own : 0.01) && Math.abs(ownList.shown - leipzig.shown) > 0.01,
     "shown " + ownList.shown.toFixed(2) + ", own " + ownList.own.toFixed(2) + " min (all weights 1: " + leipzig.shown.toFixed(2) + ")");
   await page.evaluate(() => document.querySelectorAll(".placeRow button[title=Remove]")[7].click());
   await page.waitForTimeout(300);
@@ -511,9 +514,9 @@ async function runLists(sizeName, browser, memory) {
   await waitUntilCombined(page, 300000);
   const fromScratch = await page.evaluate(() => germanyTravelTimes.calculations.state.finishedCount), removalAgainstScratch = compareValues(await valuesOf(page), valuesAfterRemoval);
   record.eastRemovalAgainstScratch = removalAgainstScratch;
-  check("\"Delete them\" empties the kept results; the seven places are then calculated from scratch; taking the eighth out after the reload (" + (isPhone ? "out of the stored sums" : "by adding up the seven kept single results afresh") + ") had given the same tiles without a connection, every tile within the tolerance and at least 95% in the same colour step",
+  check("\"Delete them\" empties the kept results; the seven places are then calculated from scratch; taking the eighth out after the reload (" + (sumsOnly ? "out of the stored sums" : "by adding up the seven kept single results afresh") + ") had given the same tiles without a connection, every tile within the tolerance and at least 95% in the same colour step",
     /none is kept yet/.test(emptiedNote) && fromScratch === 7 && removalAgainstScratch.withinTolerance && removalAgainstScratch.sameStep >= 0.95 && digestAfterRemoval !== digestBeforeReload,
-    removalAgainstScratch.text + "; " + (isPhone ? "taking the place out of the stored sums needed " + finishedForRemoval + " calculation" : "taken out with the results in memory, " + finishedForRemoval + " calculations") + "; from scratch " + fromScratch + " calculations");
+    removalAgainstScratch.text + "; " + (sumsOnly ? "taking the place out of the stored sums needed " + finishedForRemoval + " calculation" : "taken out with the results in memory, " + finishedForRemoval + " calculations") + "; from scratch " + fromScratch + " calculations");
   await openPanel(page, isPhone, true);
   dialogAnswer = { accept: false, text: "" };
   await chooseList(page, "ESN East");
@@ -997,8 +1000,8 @@ function checkFiles() {
   const prestored = manifest.prestored || { lists: {} }, readyMadeFiles = Object.values(prestored.lists).flatMap((list) => Object.values(list.files)), readyMadeBytes = readyMadeFiles.reduce((sum, file) => sum + file.bytes, 0);
   const prestoredLists = JSON.parse(fs.readFileSync(path.join(siteFolder, "lists.json"), "utf8")).lists;
   results.readyMade = { files: readyMadeFiles.length, megabytes: Number((readyMadeBytes / 1e6).toFixed(1)), largestMegabytes: Number((Math.max(0, ...readyMadeFiles.map((file) => file.bytes)) / 1e6).toFixed(2)), smallestMegabytes: Number((Math.min(...readyMadeFiles.map((file) => file.bytes)) / 1e6).toFixed(2)), toleranceMinutes: prestored.tolerance_minutes, toleranceShare: prestored.tolerance_share };
-  check("ready-made results: every prestored list has all 16 views (2 directions, 4 kinds of day, 2 ticket settings) under names with a content hash; together at most 300 MB",
-    Object.keys(prestored.lists).length === prestoredLists.length && Object.values(prestored.lists).every((list) => Object.keys(list.files).length === 16) && readyMadeFiles.every((file) => /prestored-[0-9a-f]{16}-(from|to)-[a-z]+-[a-z]+\.[0-9a-f]{10}\.bin$/.test(file.file) && fs.statSync(path.join(siteFolder, file.file)).size === file.bytes) && readyMadeBytes <= 300e6,
+  check("ready-made results: every prestored list has all 16 views (2 directions, 4 kinds of day, 2 ticket settings) under names with a content hash; together at most 600 MB",
+    Object.keys(prestored.lists).length === prestoredLists.length && Object.values(prestored.lists).every((list) => Object.keys(list.files).length === 16) && readyMadeFiles.every((file) => /prestored-[0-9a-f]{16}-(from|to)-[a-z]+-[a-z]+\.[0-9a-f]{10}\.bin$/.test(file.file) && fs.statSync(path.join(siteFolder, file.file)).size === file.bytes) && readyMadeBytes <= 600e6,
     readyMadeFiles.length + " files, " + results.readyMade.megabytes + " MB, " + results.readyMade.smallestMegabytes + " to " + results.readyMade.largestMegabytes + " MB each");
   let storageRule = "";
   try { storageRule = execSync("node " + JSON.stringify(path.join(__dirname, "storage_rule.mjs")), { encoding: "utf8" }); } catch (error) { storageRule = String(error.stdout || error); }
@@ -1165,115 +1168,178 @@ async function runLinks(sizeName, browser) {
   await openFresh("#list=no-such-list"); await settled();
   const unknown = await look();
   check("link: an unknown list name leaves the page as it was and says so in a note", unknown.places === 49 && /does not have/.test(unknown.note) && unknown.hash === "#list=esn-germany", unknown.note + " (address part now \"" + unknown.hash + "\")");
-  // The trial switches: never without "trials" in the address; with it, the choices stand in the address and survive a reload.
-  const trialLook = () => page.evaluate(() => ({ shown: !document.querySelector("#trialSection").hidden, strength: germanyTravelTimes.map.getPaintProperty("hexagon-fill", "raster-opacity"), hash: location.hash, link: germanyTravelTimes.linkToShownList() }));
+  // No trial is running: "trials" in the address shows nothing, and the parts of earlier trials are ignored and taken out
+  // of the address, while the list part still opens the list. (The mechanism itself: runTileSets, with a made-up trial.)
+  const trialLook = () => page.evaluate(() => ({ shown: !document.querySelector("#trialSection").hidden, strength: germanyTravelTimes.map.getPaintProperty("hexagon-fill", "raster-opacity"), hash: location.hash, link: germanyTravelTimes.linkToShownList(), places: germanyTravelTimes.state.places.length, set: germanyTravelTimes.tiles.tileSet, calculations: germanyTravelTimes.calculations.state.finishedCount }));
   const withoutTrials = await trialLook();
-  await openFresh("#list=esn-east&trials=1"); await settled();
-  await page.reload(); await settled();
+  await openFresh("#list=esn-east&trials=1&tiles=fine&strength=75&lines=dark"); await settled();
   const withTrials = await trialLook();
-  await openFresh("#list=esn-east"); await settled();
+  await openFresh("#list=esn-east&tiles=today"); await settled();
   const afterTrials = await trialLook();
-  check("trials: the trial switches show only with \"trials\" in the address; they survive a reload, \"Copy link\" never carries it, and a normal link shows the page's own settings again",
-    !withoutTrials.shown && withoutTrials.strength === 0.68 && withTrials.shown && withTrials.strength === 0.68 && withTrials.hash === "#list=esn-east&trials=1" && withTrials.link === address + "#list=esn-east" && !afterTrials.shown && afterTrials.strength === 0.68 && afterTrials.hash === "#list=esn-east",
+  check("trials: with no trial running, \"trials\" in the address shows no section, the parts of earlier trials (tiles, strength, lines) open the normal page, and the list part still opens the list from its file",
+    !withoutTrials.shown && !withTrials.shown && withTrials.strength === 0.68 && withTrials.set === "mixed" && withTrials.places === 7 && withTrials.calculations === 0 && withTrials.hash === "#list=esn-east&trials=1" && withTrials.link === address + "#list=esn-east"
+      && !afterTrials.shown && afterTrials.set === "mixed" && afterTrials.places === 7 && afterTrials.hash === "#list=esn-east",
     JSON.stringify({ withoutTrials, withTrials, afterTrials }));
   check("link: no script errors on the page", pageErrors.length === 0, pageErrors.join(" | "));
   await context.close();
 }
 
-// ON TRIAL: the finer tile sets. At laptop size a place is calculated in each set and the results are kept apart from
-// those of today's tiles; at phone size a set that is not offered on phones stays switched off,
-// and one that is offered calculates a place.
-const TILE_SETS_ON_TRIAL = [{ key: "fine", resolutions: [9], notOnPhones: true }, { key: "mixed", resolutions: [9, 8] }];
-async function runTileSets(sizeName, browser) {
-  const isPhone = sizeName === "phone";
-  const context = await browser.newContext(SIZES[sizeName]), page = await context.newPage();
-  const pageErrors = [];
-  page.on("pageerror", (error) => pageErrors.push(error.message));
-  page.on("dialog", (dialog) => dialog.accept());
-  await context.route("https://photon.komoot.io/**", (route) => route.abort("connectionreset"));
-  let trialBytes = 0;
-  page.on("response", (response) => { if (response.url().includes("/data/trial-tiles-")) trialBytes += Number(response.headers()["content-length"] || 0); });
-  const openFresh = async (fragment) => { await page.goto("about:blank"); await page.goto(address + fragment); await page.waitForFunction(() => globalThis.germanyTravelTimes && germanyTravelTimes.calculations && document.querySelectorAll("#listSelect option").length > 1, null, { timeout: 300000 }); };
-  const complete = () => page.waitForFunction(() => germanyTravelTimes.state.places.length && germanyTravelTimes.isComplete() && !germanyTravelTimes.isCombining(), null, { timeout: 300000, polling: 100 });
-  const look = () => page.evaluate(() => { const place = germanyTravelTimes.state.places[0], values = germanyTravelTimes.allValues();
-    return { tiles: germanyTravelTimes.tiles.count, ofToday: germanyTravelTimes.manifest.tiles.count, hash: location.hash, chosen: (document.querySelector("#tilesSwitch button.on") || {}).textContent || "", shown: !document.querySelector("#trialSection").hidden,
-      disabled: [...document.querySelectorAll("#tilesSwitch button")].filter((button) => button.disabled).map((button) => button.textContent), note: document.querySelector("#tilesNote").textContent,
-      values: values ? values.length : 0, calculations: germanyTravelTimes.calculations.state.finishedCount, placeResolution: place ? globalThis.h3.getResolution(place.identifierText) : 0, placeValue: place && values ? values[place.tile] : -1,
-      placeIdentifier: place ? place.identifierText : "", kept: germanyTravelTimes.store ? germanyTravelTimes.store.usage().count : -1 }; });
-
-  // The value and the kind of tile at two spots: a street in a city (Frankfurt-Sachsenhausen) and a wood (Frankfurt's Stadtwald), and a wood far away (Spessart).
-  const spots = () => page.evaluate(() => [[50.1005, 8.6850], [50.0550, 8.6300], [50.0500, 9.4500]].map(([latitude, longitude]) => { const tiles = germanyTravelTimes.tiles, tile = germanyTravelTimes.tileAtPoint(latitude, longitude);
-    return { resolution: tile < 0 ? 0 : (tiles.high[tile] >>> 20) & 0xF, value: tile < 0 ? -1 : germanyTravelTimes.valueOfTile(tile), residents: tile < 0 ? -1 : tiles.population[tile] }; }));
-  const seen = {};
-  let todayIsKept = false;
-  // A normal visitor: nothing of the finer tiles is downloaded.
-  await openFresh("");
-  const normal = await look();
-  check("tile sets: without the trial address the page has today's tiles and downloads none of the finer ones", normal.tiles === normal.ofToday && trialBytes === 0 && !normal.shown, normal.tiles + " tiles, " + trialBytes + " bytes of finer tiles downloaded");
-
-  for (const set of TILE_SETS_ON_TRIAL) {
-    await openFresh("#trials=1&tiles=" + set.key);
-    const opened = await look();
-    if (isPhone && set.notOnPhones) {
-      check("tile sets: \"" + set.key + "\" is not offered at phone size: the page stays on today's tiles, the choice is greyed out with a reason, and the address drops it",
-        opened.tiles === opened.ofToday && opened.disabled.length >= 1 && /memory/.test(opened.note) && opened.hash === "#trials=1" && opened.chosen === "Today", JSON.stringify(opened));
-      continue;
-    }
-    // A place in the middle of a city, calculated in this set.
-    await page.evaluate(() => { const tile = germanyTravelTimes.tileAtPoint(50.1109, 8.6821); germanyTravelTimes.map.jumpTo({ center: [8.6821, 50.1109], zoom: 13 });
-      germanyTravelTimes.state.selection = { tile, name: "Frankfurt, city centre", named: true }; document.getElementById("selectionCard").hidden = false; document.getElementById("addPlaceButton").disabled = false; document.getElementById("addPlaceButton").click(); });
-    await complete();
-    await page.waitForFunction(() => germanyTravelTimes.allKept(), null, { timeout: 300000, polling: 200 });
-    await page.waitForTimeout(800);
-    const calculated = await look();
-    if (isPhone) {
-      check("tile sets: \"" + set.key + "\" is offered at phone size with a warning, and a place is calculated on the finer tiles", calculated.tiles > calculated.ofToday && calculated.values === calculated.tiles && calculated.placeResolution === 9 && calculated.placeValue >= 0 && calculated.placeValue < 15 && /lot of memory/.test(calculated.note), JSON.stringify(calculated));
-      continue;
-    }
-    seen[set.key] = await spots();
-    // The pointer on the place's tile: the tooltip names that tile's value; the outline drawn for the place is the fine tile's.
-    const spot = await page.evaluate(() => { const place = germanyTravelTimes.state.places[0], tiles = germanyTravelTimes.tiles, point = germanyTravelTimes.map.project([tiles.longitudeE7[place.tile] / 1e7, tiles.latitudeE7[place.tile] / 1e7]), box = document.querySelector("#map").getBoundingClientRect();
-      const ring = globalThis.h3.cellToBoundary(place.identifierText), metres = Math.max(...ring.map((corner) => Math.hypot((corner[0] - ring[0][0]) * 111320, (corner[1] - ring[0][1]) * 111320 * Math.cos(corner[0] * Math.PI / 180))));
-      return { x: box.left + point.x, y: box.top + point.y, acrossMetres: Math.round(metres), drawn: germanyTravelTimes.drawn().count, residents: tiles.population[place.tile] }; });
-    await page.mouse.move(spot.x + 2, spot.y + 2); await page.waitForTimeout(400);
-    const tooltip = await page.evaluate(() => (document.querySelector("#tooltip").hidden ? "" : document.querySelector("#tooltip").textContent));
-    check("tile sets: in \"" + set.key + "\" a place is calculated on the finer tiles: its own tile is a fine one with a value of about nothing, and every tile has a value",
-      opened.tiles > 2 * opened.ofToday && calculated.values === opened.tiles && set.resolutions.includes(calculated.placeResolution) && calculated.placeResolution === 9 && calculated.placeValue >= 0 && calculated.placeValue < 2 && calculated.calculations === 1 && calculated.chosen !== "Today" && calculated.hash.includes("tiles=" + set.key),
-      opened.tiles + " tiles (" + (opened.tiles / opened.ofToday).toFixed(2) + " times today's); the place's tile " + calculated.placeIdentifier + " at resolution " + calculated.placeResolution + ", " + calculated.placeValue.toFixed(1) + " min; " + (trialBytes / 1e6).toFixed(1) + " MB of finer tiles downloaded so far");
-    check("tile sets: in \"" + set.key + "\" the tooltip and the outline fit the fine tile", /min/.test(tooltip) && spot.acrossMetres > 250 && spot.acrossMetres < 450 && spot.drawn > 0,
-      "tooltip: " + tooltip.slice(0, 80) + "; the place's tile is " + spot.acrossMetres + " m across (a tile of today about 920 m), " + spot.residents + " residents; " + spot.drawn + " tiles painted at zoom 13");
-    // Back to today's tiles: the place is the tile of today around it, with a result of its own; then the finer set again, read from what was kept.
-    await openFresh("#trials=1"); await complete();
-    await page.waitForFunction(() => germanyTravelTimes.allKept(), null, { timeout: 300000, polling: 200 });
-    const back = await look();
-    seen.today = await spots();
-    await openFresh("#trials=1&tiles=" + set.key); await complete();
-    const again = await look();
-    check("tile sets: the results of \"" + set.key + "\" are kept apart from those of today's tiles: back on today's tiles the place is today's tile with a result of its own (calculated the first time), and the finer set then reads its own result again without a calculation",
-      back.tiles === back.ofToday && back.values === back.ofToday && back.placeResolution === 8 && back.calculations === (todayIsKept ? 0 : 1) && back.placeValue >= 0 && back.placeValue < 2 && back.kept >= calculated.kept + (todayIsKept ? 0 : 1)
-        && again.tiles === opened.tiles && again.values === opened.tiles && again.calculations === 0 && again.placeIdentifier === calculated.placeIdentifier,
-      "today: " + back.values + " values, place tile " + back.placeIdentifier + ", " + back.calculations + " calculation, " + back.kept + " results kept; \"" + set.key + "\" again: " + again.values + " values, " + again.calculations + " calculations, place tile " + again.placeIdentifier);
-    todayIsKept = true;
-    await page.evaluate(() => document.getElementById("placesClear").click());
-    if (set.key === "mixed") {
-      // A place in the wood is a tile of today in the mixed set too; from it, another tile of today must get exactly today's value.
-      await page.evaluate(() => { const tile = germanyTravelTimes.tileAtPoint(50.0550, 8.6300); germanyTravelTimes.state.selection = { tile, name: "Stadtwald", named: true }; document.getElementById("selectionCard").hidden = false; document.getElementById("addPlaceButton").disabled = false; document.getElementById("addPlaceButton").click(); });
-      await complete();
-      seen.mixedFromWood = await spots(); seen.mixedWoodPlace = await look();
-      await page.waitForFunction(() => germanyTravelTimes.allKept(), null, { timeout: 300000, polling: 200 }); await page.waitForTimeout(800);
-      await openFresh("#trials=1"); await complete();
-      seen.todayFromWood = await spots(); seen.todayWoodPlace = await look();
-      await page.evaluate(() => document.getElementById("placesClear").click());
-      check("tile sets: a tile that is not split has exactly today's value in the mixed set: from a place in a wood (the same tile in both sets) a wood far away gets the same minutes",
-        seen.mixedWoodPlace.placeResolution === 8 && seen.mixedWoodPlace.placeIdentifier === seen.todayWoodPlace.placeIdentifier && seen.mixedFromWood[2].resolution === 8 && seen.mixedFromWood[2].value > 0 && seen.mixedFromWood[2].value === seen.todayFromWood[2].value && seen.mixedFromWood[1].value === seen.todayFromWood[1].value,
-        "place tile " + seen.mixedWoodPlace.placeIdentifier + " (today: " + seen.todayWoodPlace.placeIdentifier + "); far wood: mixed " + JSON.stringify(seen.mixedFromWood[2]) + ", today " + JSON.stringify(seen.todayFromWood[2]));
+// The tile sets and the trials mechanism.
+//  - The page's own (mixed) tiles are exactly those of data/walking/germany-mixed, which walking/make_mixed_tiles.py writes
+//    straight from the walking tables and for which the ready-made list results are calculated.
+//  - A place is calculated on a fine tile; tooltip and outline fit it.
+//  - A device that reports little memory, and one that closed the page under the mixed tiles, get the coarse tiles: the
+//    ready-made lists open from the same files without a calculation, with the values the mixed set has on those tiles.
+//  - What a visitor's browser kept before the fine tiles came is read.
+//  - A made-up trial, put into settings.js on its way to the page, works from the address.
+function nativeMixedTiles() {
+  const folder = path.join(repository, "data", "walking", "germany-mixed");
+  if (!fs.existsSync(path.join(folder, "summary.json"))) return null;
+  const hashes = Object.fromEntries(["h3_high", "h3_low", "latitude_e7", "longitude_e7", "access_stations", "access_seconds", "lengths"].map((name) => [name, require("node:crypto").createHash("sha256")]));
+  let count = 0;
+  for (const part of JSON.parse(fs.readFileSync(path.join(folder, "summary.json"))).parts) {
+    const bytes = fs.readFileSync(path.join(folder, part.file)), view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+    for (let entry = 0; entry < view.getUint32(12, true); entry++) {
+      const at = 64 + 40 * entry, name = bytes.subarray(at, at + 24).toString("latin1").replace(/\0+$/, ""), offset = view.getUint32(at + 32, true), length = view.getUint32(at + 28, true);
+      if (name === "access_offsets") { const offsets = new Uint32Array(bytes.buffer.slice(bytes.byteOffset + offset, bytes.byteOffset + offset + 4 * length)), lengths = new Uint32Array(length - 1); for (let tile = 0; tile + 1 < length; tile++) lengths[tile] = offsets[tile + 1] - offsets[tile]; hashes.lengths.update(Buffer.from(lengths.buffer)); count += length - 1; }
+      else if (hashes[name]) hashes[name].update(bytes.subarray(offset, offset + length * (name === "access_seconds" ? 2 : 4)));
     }
   }
-  if (seen.mixed && seen.fine && seen.today) check("tile sets: the mixed set is fine where people live and as today elsewhere, with the same values: a city street has the fine tile and the value of the all-fine set, a wood has a tile of today",
-    seen.mixed[0].resolution === 9 && seen.fine[0].resolution === 9 && seen.mixed[0].value === seen.fine[0].value && seen.mixed[0].value > 0 && seen.mixed[1].resolution === 8 && seen.today[1].resolution === 8 && seen.mixed[1].value > 0 && seen.fine[1].resolution === 9,
-    "city street: mixed " + JSON.stringify(seen.mixed[0]) + ", all fine " + JSON.stringify(seen.fine[0]) + ", today " + JSON.stringify(seen.today[0]) + "; wood: mixed " + JSON.stringify(seen.mixed[1]) + ", today " + JSON.stringify(seen.today[1]) + ", all fine " + JSON.stringify(seen.fine[1]));
+  return { count, hashes: Object.fromEntries(Object.entries(hashes).map(([name, hash]) => [name, hash.digest("hex")])) };
+}
+const MADE_UP_TRIAL = '{ key: "sample", label: "A made-up trial of the check", options: [{ key: "one", label: "One" }, { key: "two", label: "Two" }], default: "one" }';
+async function runTileSets(sizeName, browser) {
+  const isPhone = sizeName === "phone";
+  const pageErrors = [];
+  // reports: what navigator.deviceMemory says (0: as the browser has it); withTrial: settings.js reaches the page with a made-up trial.
+  const newPage = async ({ reports = 0, withTrial = false } = {}) => {
+    const context = await browser.newContext(SIZES[sizeName]), page = await context.newPage();
+    page.on("pageerror", (error) => pageErrors.push(error.message));
+    page.on("dialog", (dialog) => dialog.accept());
+    await context.route("https://photon.komoot.io/**", (route) => route.abort("connectionreset"));
+    if (reports) await context.addInitScript((gigabytes) => Object.defineProperty(Navigator.prototype, "deviceMemory", { get: () => gigabytes }), reports);
+    if (withTrial) await context.route("**/settings.js*", async (route) => { const response = await route.fetch(), text = await response.text(); await route.fulfill({ response, body: text.replace("export const TRIALS = [];", "export const TRIALS = [" + MADE_UP_TRIAL + "];") }); });
+    page.bytesOfFineTiles = 0;
+    page.on("response", (response) => { if (response.url().includes("/data/trial-tiles-")) page.bytesOfFineTiles += Number(response.headers()["content-length"] || 0); });
+    return { context, page };
+  };
+  const open = async (page, fragment) => { await page.goto("about:blank"); await page.goto(address + fragment); await page.waitForFunction(() => globalThis.germanyTravelTimes && germanyTravelTimes.calculations && document.querySelectorAll("#listSelect option").length > 1, null, { timeout: 300000 }); };
+  const complete = (page) => page.waitForFunction(() => germanyTravelTimes.state.places.length && germanyTravelTimes.isComplete() && !germanyTravelTimes.isCombining(), null, { timeout: 600000, polling: 100 });
+  const look = (page) => page.evaluate(() => { const place = germanyTravelTimes.state.places[0], values = germanyTravelTimes.allValues(), tiles = germanyTravelTimes.tiles;
+    return { set: tiles.tileSet, tiles: tiles.count, coarse: germanyTravelTimes.manifest.tiles.count, hash: location.hash, trialsShown: !document.querySelector("#trialSection").hidden,
+      note: document.querySelector("#coarseNote").hidden ? "" : document.querySelector("#coarseText").textContent, values: values ? values.length : 0, calculations: germanyTravelTimes.calculations.state.finishedCount, places: germanyTravelTimes.state.places.length,
+      placeResolution: place ? globalThis.h3.getResolution(place.identifierText) : 0, placeValue: place && values ? values[place.tile] : -1, placeIdentifier: place ? place.identifierText : "", ownLists: germanyTravelTimes.state.ownLists.map((list) => list.name + ":" + list.places.length).join(",") }; });
+  const addPlace = (page, latitude, longitude, name) => page.evaluate(([placeLatitude, placeLongitude, placeName]) => { const tile = germanyTravelTimes.tileAtPoint(placeLatitude, placeLongitude);
+    germanyTravelTimes.state.selection = { tile, name: placeName, named: true }; document.getElementById("selectionCard").hidden = false; document.getElementById("addPlaceButton").disabled = false; document.getElementById("addPlaceButton").click(); }, [latitude, longitude, name]);
+  // The values at the middles of some coarse tiles spread over the country (every 997th), which both tile sets have a tile at.
+  const sample = (page) => page.evaluate(() => { const tiles = germanyTravelTimes.tiles, values = germanyTravelTimes.allValues(), found = [];
+    for (let tile = 0; tile < tiles.count; tile++) { const isFine = ((tiles.high[tile] >>> 20) & 0xF) === 9; if (isFine && ((tiles.low[tile] >>> 18) & 7) !== 0) continue; found.push(tile); }
+    const picked = []; for (let index = 0; index < found.length; index += 997) picked.push(Math.round(values[found[index]] * 1000) / 1000); return { coarseTilesFound: found.length, picked }; });
+
+  // 1. The page's own tiles.
+  const own = await newPage(), page = own.page;
+  await open(page, "");
+  const opened = await look(page), native = nativeMixedTiles();
+  const ofPage = await page.evaluate(async () => { const tiles = germanyTravelTimes.tiles, lengths = new Uint32Array(tiles.count); for (let tile = 0; tile < tiles.count; tile++) lengths[tile] = tiles.accessOffsets[tile + 1] - tiles.accessOffsets[tile];
+    const hex = async (array) => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new Uint8Array(array.buffer, array.byteOffset, array.byteLength)))].map((byte) => byte.toString(16).padStart(2, "0")).join("");
+    return { count: tiles.count, hashes: { h3_high: await hex(tiles.high), h3_low: await hex(tiles.low), latitude_e7: await hex(tiles.latitudeE7), longitude_e7: await hex(tiles.longitudeE7), access_stations: await hex(tiles.accessStations), access_seconds: await hex(tiles.accessSeconds), lengths: await hex(lengths) } }; });
+  check("tile sets: the page's own tiles are the mixed set (coarse tiles, fine where people live), and no trial section shows", opened.set === "mixed" && opened.tiles > 2.5 * opened.coarse && !opened.trialsShown && !opened.note && page.bytesOfFineTiles > 20e6,
+    opened.tiles + " tiles (" + (opened.tiles / opened.coarse).toFixed(2) + " times the coarse tiles), " + (page.bytesOfFineTiles / 1e6).toFixed(1) + " MB of fine tile files");
+  if (native) check("tile sets: the page's tiles are exactly the mixed set built from the walking tables (order, ids, points, walks to stations), for which the ready-made results are calculated",
+    native.count === ofPage.count && Object.keys(native.hashes).every((name) => native.hashes[name] === ofPage.hashes[name]), ofPage.count + " tiles; SHA-256 of the walks' seconds " + ofPage.hashes.access_seconds.slice(0, 16) + "… (tables: " + native.hashes.access_seconds.slice(0, 16) + "…)");
+  else console.log("  note  tile sets: data/walking/germany-mixed is not on this machine, so the page's tiles were not compared with the walking tables");
+  await page.evaluate(() => germanyTravelTimes.map.jumpTo({ center: [8.6821, 50.1109], zoom: 13 }));
+  await addPlace(page, 50.1109, 8.6821, "Frankfurt, city centre");
+  await complete(page);
+  await page.waitForTimeout(600);
+  const calculated = await look(page);
+  const spot = await page.evaluate(() => { const place = germanyTravelTimes.state.places[0], tiles = germanyTravelTimes.tiles, point = germanyTravelTimes.map.project([tiles.longitudeE7[place.tile] / 1e7, tiles.latitudeE7[place.tile] / 1e7]), box = document.querySelector("#map").getBoundingClientRect();
+    const ring = globalThis.h3.cellToBoundary(place.identifierText), metres = Math.max(...ring.map((corner) => Math.hypot((corner[0] - ring[0][0]) * 111320, (corner[1] - ring[0][1]) * 111320 * Math.cos(corner[0] * Math.PI / 180))));
+    const wood = germanyTravelTimes.tileAtPoint(50.0550, 8.6300);
+    return { x: box.left + point.x, y: box.top + point.y, acrossMetres: Math.round(metres), drawn: germanyTravelTimes.drawn().count, residents: tiles.population[place.tile], woodResolution: (tiles.high[wood] >>> 20) & 0xF, woodValue: germanyTravelTimes.valueOfTile(wood) }; });
+  if (!isPhone) { await page.mouse.move(spot.x + 2, spot.y + 2); await page.waitForTimeout(400); }
+  const tooltip = isPhone ? "" : await page.evaluate(() => (document.querySelector("#tooltip").hidden ? "" : document.querySelector("#tooltip").textContent));
+  check("tile sets: a place in a city is a fine tile with a value of about nothing, every tile has a value, and a wood nearby is a coarse tile", calculated.values === opened.tiles && calculated.placeResolution === 9 && calculated.placeValue >= 0 && calculated.placeValue < 2 && calculated.calculations === 1 && spot.woodResolution === 8 && spot.woodValue > 0,
+    "the place's tile " + calculated.placeIdentifier + ", " + calculated.placeValue.toFixed(1) + " min; the wood: resolution " + spot.woodResolution + ", " + spot.woodValue.toFixed(1) + " min");
+  check("tile sets: the outline" + (isPhone ? "" : " and the tooltip") + " fit the fine tile", (isPhone || /min/.test(tooltip)) && spot.acrossMetres > 250 && spot.acrossMetres < 450 && spot.drawn > 0,
+    (isPhone ? "" : "tooltip: " + tooltip.slice(0, 80) + "; ") + "the place's tile is " + spot.acrossMetres + " m across (a coarse tile about 920 m), " + spot.residents + " residents; " + spot.drawn + " tiles painted at zoom 13");
+  // The place again from a coarse tile that is not split (the wood), for the comparison with the coarse set below.
+  await page.evaluate(() => document.getElementById("placesClear").click());
+  await addPlace(page, 50.0550, 8.6300, "Stadtwald");
+  await complete(page);
+  const mixedFromWood = await sample(page), mixedWood = await look(page);
+  // The ready-made list in the mixed set, for the comparison below.
+  await open(page, "#list=esn-germany"); await complete(page);
+  const mixedList = await look(page), mixedListSample = await sample(page);
+  await own.context.close();
+
+  // 2. A device that reports little memory.
+  const small = await newPage({ reports: 2 }), smallPage = small.page;
+  let started = Date.now();
+  await open(smallPage, "#list=esn-germany"); await complete(smallPage);
+  const smallSeconds = (Date.now() - started) / 1000, smallList = await look(smallPage), smallListSample = await sample(smallPage);
+  check("coarse tiles: a device that reports 2 GB of memory gets the coarse tiles, says why, and downloads no fine tiles", smallList.set === "coarse" && smallList.tiles === smallList.coarse && /little memory/.test(smallList.note) && smallPage.bytesOfFineTiles === 0,
+    smallList.tiles + " tiles; note: " + smallList.note.slice(0, 70) + "…; " + smallPage.bytesOfFineTiles + " bytes of fine tile files");
+  check("coarse tiles: a ready-made list opens there from the same file as in the mixed set, without a calculation, with the values the mixed set has on those tiles",
+    smallList.places === mixedList.places && smallList.calculations === 0 && mixedList.calculations === 0 && smallList.values === smallList.coarse && smallListSample.coarseTilesFound === smallList.coarse && mixedListSample.coarseTilesFound === smallList.coarse
+      && smallListSample.picked.length === mixedListSample.picked.length && smallListSample.picked.every((value, index) => value === mixedListSample.picked[index] || (Number.isNaN(value) && Number.isNaN(mixedListSample.picked[index]))),
+    smallList.places + " places, " + smallList.calculations + " calculations, shown " + smallSeconds.toFixed(1) + " s after opening the link; " + smallListSample.picked.length + " tiles compared, e.g. " + smallListSample.picked.slice(100, 104).join(", ") + " min (mixed: " + mixedListSample.picked.slice(100, 104).join(", ") + ")");
+  await smallPage.evaluate(() => document.getElementById("placesClear").click());
+  await addPlace(smallPage, 50.0550, 8.6300, "Stadtwald");
+  await complete(smallPage);
+  const coarseFromWood = await sample(smallPage), coarseWood = await look(smallPage);
+  check("coarse tiles: a calculation there gives exactly the values of the mixed set on the same tiles (a coarse tile is the middle one of its fine tiles: same point, same walks)",
+    coarseWood.placeIdentifier === mixedWood.placeIdentifier && coarseWood.placeResolution === 8 && coarseFromWood.picked.length === mixedFromWood.picked.length && coarseFromWood.picked.every((value, index) => value === mixedFromWood.picked[index] || (Number.isNaN(value) && Number.isNaN(mixedFromWood.picked[index]))),
+    "place tile " + coarseWood.placeIdentifier + "; " + coarseFromWood.picked.length + " tiles compared, e.g. " + coarseFromWood.picked.slice(100, 104).join(", ") + " min (mixed: " + mixedFromWood.picked.slice(100, 104).join(", ") + ")");
+  await smallPage.evaluate(() => document.getElementById("coarseButton").click());
+  await smallPage.waitForFunction(() => globalThis.germanyTravelTimes && germanyTravelTimes.calculations && germanyTravelTimes.tiles.tileSet === "mixed", null, { timeout: 300000 });
+  await complete(smallPage);
+  const wanted = await look(smallPage);
+  check("coarse tiles: \"Try the fine tiles\" brings the mixed set, with the place kept", wanted.set === "mixed" && !wanted.note && wanted.places === 1 && wanted.placeIdentifier === coarseWood.placeIdentifier, wanted.tiles + " tiles, place tile " + wanted.placeIdentifier);
+  await small.context.close();
+
+  // 3. A page that was closed under the mixed tiles, with what a visitor kept before the fine tiles came: places by the id of
+  //    their coarse tile alone, and a list of the visitor's own.
+  const before = JSON.stringify({ places: [{ identifierText: "881faeaa91fffff", name: "Frankfurt, kept before", weight: 2 }], direction: "to", kindOfDay: "saturday", ticketMode: "all", lists: [{ name: "Mine", places: [{ identifierText: "881faeaa91fffff", name: "Frankfurt", weight: 1 }, { identifierText: "881f1a8cb1fffff", name: "Leipzig", weight: 1 }] }] });
+  const storageKey = /storageKey: "([^"]+)"/.exec(fs.readFileSync(path.join(repository, "web", "settings.js"), "utf8"))[1];
+  const closed = await newPage(), closedPage = closed.page;
+  await closed.context.addInitScript(([key, text]) => { try { if (!localStorage.getItem("check-kept-set")) { localStorage.setItem("check-kept-set", "yes"); localStorage.setItem(key, text); sessionStorage.setItem(key + "-fine-tiles-busy", "yes"); } } catch (error) { /* about:blank has no storage */ } }, [storageKey, before]);
+  await open(closedPage, ""); await complete(closedPage);
+  const afterClose = await look(closedPage);
+  await closedPage.reload(); await closedPage.waitForFunction(() => globalThis.germanyTravelTimes && germanyTravelTimes.calculations, null, { timeout: 300000 }); await complete(closedPage);
+  const afterReload = await look(closedPage);
+  check("coarse tiles: after the device closed the page under the mixed tiles, the next start has the coarse tiles and says why, and it stays so (no loop of reloading); the kept place, view and list are there",
+    afterClose.set === "coarse" && /closed the page/.test(afterClose.note) && afterClose.places === 1 && afterClose.placeIdentifier === "881faeaa91fffff" && afterClose.ownLists === "Mine:2" && afterReload.set === "coarse" && afterReload.places === 1 && afterReload.ownLists === "Mine:2",
+    JSON.stringify({ set: afterClose.set, note: afterClose.note.slice(0, 60), places: afterClose.places, ownLists: afterClose.ownLists, afterReload: afterReload.set }));
+  await closed.context.close();
+  const old = await newPage(), oldPage = old.page;
+  await old.context.addInitScript(([key, text]) => { try { if (!localStorage.getItem("check-kept-set")) { localStorage.setItem("check-kept-set", "yes"); localStorage.setItem(key, text); } } catch (error) { /* about:blank has no storage */ } }, [storageKey, before]);
+  await open(oldPage, ""); await complete(oldPage);
+  const oldLook = await look(oldPage), oldView = await oldPage.evaluate(() => ({ direction: germanyTravelTimes.state.direction, kindOfDay: germanyTravelTimes.state.kindOfDay, weight: germanyTravelTimes.state.places[0].weight, }));
+  // A change makes the page keep the places anew, in the form both tile sets read.
+  await oldPage.evaluate(() => [...document.querySelectorAll("#directionSwitch button")].find((button) => button.className !== "on").click()); await complete(oldPage);
+  oldView.kept = await oldPage.evaluate(() => JSON.parse(localStorage.getItem(germanyTravelTimes.settings.storageKey)).places[0]);
+  check("what a browser kept before the fine tiles came is read by the mixed set: the place is the middle fine tile of its coarse tile (the tile with the same values), its weight, the view and the visitor's own list are there, and it is kept in a form both tile sets read",
+    oldLook.set === "mixed" && oldLook.places === 1 && oldLook.placeIdentifier === "891faeaa903ffff" && oldView.weight === 2 && oldView.direction === "to" && oldView.kindOfDay === "saturday" && oldLook.ownLists === "Mine:2" && oldView.kept.identifierText === "881faeaa91fffff" && Array.isArray(oldView.kept.point),
+    JSON.stringify({ place: oldLook.placeIdentifier, ownLists: oldLook.ownLists, view: oldView }));
+  await old.context.close();
+
+  // 4. The trials mechanism, with a made-up trial.
+  const tried = await newPage({ withTrial: true }), triedPage = tried.page;
+  const trialLook = () => triedPage.evaluate(() => ({ shown: !document.querySelector("#trialSection").hidden, buttons: [...document.querySelectorAll("#trialSwitches button")].map((button) => button.textContent + (button.className === "on" ? "*" : "")).join(" "), choice: germanyTravelTimes.trialChoice("sample"), hash: location.hash, link: germanyTravelTimes.linkToShownList() }));
+  await open(triedPage, "#list=esn-east&sample=two"); const withoutWord = await trialLook();
+  await open(triedPage, "#list=esn-east&trials=1"); const withWord = await trialLook();
+  await triedPage.evaluate(() => document.querySelectorAll("#trialSwitches button")[1].click()); await triedPage.waitForTimeout(300);
+  const chosen = await trialLook();
+  await triedPage.reload(); await triedPage.waitForFunction(() => globalThis.germanyTravelTimes && germanyTravelTimes.calculations && document.querySelectorAll("#listSelect option").length > 1, null, { timeout: 300000 });
+  const reloaded = await trialLook();
+  await open(triedPage, "#list=esn-east&trials=1&sample=nothing"); const unknown = await trialLook();
+  check("trials: a trial entered in settings.js shows its switch only with \"trials\" in the address; a choice stands in the address, survives a reload and reaches the code that asks for it; \"Copy link\" never carries it; an unknown option is the default",
+    !withoutWord.shown && withoutWord.choice === "one" && withoutWord.hash === "#list=esn-east" && withWord.shown && withWord.buttons === "One* Two" && withWord.choice === "one" && withWord.hash === "#list=esn-east&trials=1"
+      && chosen.choice === "two" && chosen.hash === "#list=esn-east&trials=1&sample=two" && chosen.buttons === "One Two*" && chosen.link === address + "#list=esn-east" && reloaded.choice === "two" && reloaded.hash === chosen.hash && reloaded.shown && unknown.choice === "one" && unknown.hash === "#list=esn-east&trials=1",
+    JSON.stringify({ withoutWord, withWord, chosen, reloaded, unknown }));
+  await tried.context.close();
   check("tile sets: no script errors on the page", pageErrors.length === 0, pageErrors.join(" | "));
-  await context.close();
 }
 
 // The order of calculating a list: the place nearest the weighted middle first, then list order. The same three places
