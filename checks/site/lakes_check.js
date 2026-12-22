@@ -1,7 +1,7 @@
 // Lakes in Germany are not painted (web/water-tiles.json); everything around them is, and no value changes.
 //     SITE_FOLDER=<site> node checks/site/lakes_check.js [laptop|phone]
 const path = require("node:path"), { spawn } = require("node:child_process"), { chromium } = require("playwright");
-const site = process.env.SITE_FOLDER || path.resolve(__dirname, "..", "..", "site"), port = 8796, address = `http://localhost:${port}/`;
+const site = process.env.SITE_FOLDER || path.resolve(__dirname, "..", "..", "site"), port = 20000 + process.pid % 40000, address = `http://localhost:${port}/`;
 const SIZES = { laptop: { viewport: { width: 1366, height: 800 } }, phone: { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true } };
 const LAKES = { "Müritz": [53.42, 12.70], "Chiemsee": [47.89, 12.47], "Starnberger See": [47.90, 11.31], "Lake Constance": [47.62, 9.42] };
 const LAND = { "Fraueninsel": [47.8722, 12.4268], "Lindau island": [47.5460, 9.6840], "Reichenau": [47.6990, 9.0620], "Mainau": [47.7050, 9.1950], "Waren": [53.5130, 12.6850], "Starnberg": [47.9980, 11.3430], "Friedrichshafen harbour": [47.6510, 9.4830] };
@@ -9,6 +9,7 @@ let failed = 0;
 const check = (size, name, passed, detail) => { if (!passed) failed++; console.log(size.padEnd(7), passed ? "ok     " : "FAILED ", name, detail || ""); };
 (async () => {
   const server = spawn("python3", ["-I", "-m", "http.server", String(port), "--directory", site], { stdio: "ignore" }), browser = await chromium.launch();
+  server.on("exit", (code) => { if (code) { console.error("the web server of this check did not start"); process.exit(1); } });
   await new Promise((resolve) => setTimeout(resolve, 1500));
   for (const size of process.argv[2] ? [process.argv[2]] : ["laptop", "phone"]) for (const coarse of [false, true]) {
     const page = await (await browser.newContext(SIZES[size])).newPage(), label = coarse ? ", coarse tiles" : "", errors = [];

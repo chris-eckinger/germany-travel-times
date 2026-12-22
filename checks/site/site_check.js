@@ -12,7 +12,7 @@ const { chromium } = require("playwright");
 
 const repository = path.resolve(__dirname, "..", "..");
 const siteFolder = process.env.SITE_FOLDER || path.join(repository, "site"), screenshotFolder = path.join(__dirname, "screenshots");
-const port = 8791, address = `http://localhost:${port}/`;
+const port = 20000 + process.pid % 40000, address = `http://localhost:${port}/`;
 const LARGEST_FILE_BYTES = 25 * 1000 * 1000;
 const OBERURSEL = { latitude: 50.1990, longitude: 8.5871 };
 const SIZES = {
@@ -1378,6 +1378,7 @@ async function runOrder(sizeName, browser) {
   fs.mkdirSync(screenshotFolder, { recursive: true });
   checkFiles();
   const server = spawn("python3", ["-m", "http.server", String(port), "--bind", "127.0.0.1"], { cwd: siteFolder, stdio: "ignore" });
+  server.on("exit", (code) => { if (code) { console.error("the web server of this check did not start"); process.exit(1); } });
   await new Promise((resolve) => setTimeout(resolve, 1200));
   let failure = null;
   // Each size has a browser of its own, so that the memory figures stay apart, and both run at the same time.

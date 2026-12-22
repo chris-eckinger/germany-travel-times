@@ -7,7 +7,7 @@ const path = require("node:path");
 const { spawn } = require("node:child_process");
 const { chromium } = require("playwright");
 
-const siteFolder = process.env.SITE_FOLDER || path.resolve(__dirname, "..", "..", "site"), port = 8792, address = `http://localhost:${port}/`;
+const siteFolder = process.env.SITE_FOLDER || path.resolve(__dirname, "..", "..", "site"), port = 20000 + process.pid % 40000, address = `http://localhost:${port}/`;
 const SIZES = {
   laptop: { viewport: { width: 1366, height: 800 }, deviceScaleFactor: 1 },
   phone: { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true },
@@ -152,6 +152,7 @@ async function runSize(size, browser) {
 (async () => {
   fs.mkdirSync(path.join(__dirname, "screenshots"), { recursive: true });
   const server = spawn("python3", ["-I", "-m", "http.server", String(port), "--directory", siteFolder], { stdio: "ignore" });
+  server.on("exit", (code) => { if (code) { console.error("the web server of this check did not start"); process.exit(1); } });
   await new Promise((resolve) => setTimeout(resolve, 1500));
   const browser = await chromium.launch();
   try { for (const size of Object.keys(SIZES)) if (!onlySize || onlySize === size) await runSize(size, browser).catch((error) => check("the run at this size", false, error.message)); }
