@@ -80,6 +80,11 @@ def land_inside(area, outline_lines, coastline_lines, node_latitude, node_longit
             near, number = tree.query(shapely.points(chunk))
             inside = shapely.contains_xy(np.array(faces)[number], chunk[near, 0], chunk[near, 1])
             votes += np.bincount(number[inside], weights=length[start:start + 500_000][near[inside]], minlength=len(faces))
+    for votes, pieces in ((sea_votes, islands), (land_votes, enclosed_sea)):     # around an island is sea, around enclosed sea is land
+        corners = np.array([shapely.get_coordinates(piece)[0] for piece in pieces]).reshape(-1, 2)
+        near, number = tree.query(shapely.points(corners))
+        inside = shapely.contains_xy(np.array(faces)[number], corners[near, 0], corners[near, 1])
+        votes += np.bincount(number[inside], weights=shapely.length(pieces)[near[inside]], minlength=len(faces))
     sea = sea_votes > land_votes
     # A face without any coastline is land (an exclave such as Büsingen) only if a walkable way runs through it;
     # otherwise it is a piece of territorial sea drawn on its own (the deep-water anchorage west of Helgoland).
