@@ -2,10 +2,11 @@
 
   python3 -I walking/make_tiles.py frankfurt <old map.html> <tiles.bin>
       The 948 tiles of the old Frankfurt map, in the order of the old map.
-  python3 -I walking/make_tiles.py germany <graph folder> <relation id> <tiles.bin> [<area.geojson>]
+  python3 -I walking/make_tiles.py germany <graph folder> <relation id> <tiles.bin> [<area.geojson> [<south,west,north,east>]]
       Every resolution-8 cell whose centre lies inside the outline (the member ways of the OpenStreetMap
       boundary relation, written into the graph folder by extract_walk_graph) and not in the sea
-      (coastline.json in the same folder). Sorted by H3 id.
+      (coastline.json in the same folder). Sorted by H3 id. With a box, only the pieces of the outline whose
+      middle lies in it count (Norway without Svalbard and Jan Mayen).
 """
 import json
 import re
@@ -73,12 +74,46 @@ def land_inside(area, outline_lines, coastline_lines, node_latitude, node_longit
     return unary_union([face for face, is_sea in zip(faces, sea) if not is_sea])
 
 
-def outline_cells(graph_folder, outline_path, coastline_path, geojson_path):
+MANY_COASTLINE_WAYS = 50_000
+
+
+def land_with_islands_apart(area, outline_lines, coastline_lines, node_latitude, node_longitude):
+    """The same for a coast with very many islands (Norway, Sweden), where cutting all faces at once would take hours.
+    Pieces of coastline are joined in their direction. What closes into a ring is an island (land on the left: the ring runs
+    against the clock) or, the other way round, a piece of sea inside the land. Only the open lines, the coast of the mainland,
+    cut the outline into faces."""
+    import shapely
+
+    joined = shapely.get_parts(shapely.line_merge(shapely.MultiLineString(coastline_lines), directed=True))
+    closed = shapely.is_closed(joined) & (shapely.get_num_coordinates(joined) >= 4)
+    rings = shapely.linearrings(shapely.get_coordinates(joined[closed]), indices=np.repeat(np.arange(int(closed.sum())), shapely.get_num_coordinates(joined[closed])))
+    against_the_clock = shapely.is_ccw(rings)
+    ring_areas = shapely.make_valid(shapely.polygons(rings))
+    shapely.prepare(area)
+    touching = shapely.intersects(area, ring_areas)
+    print(f"coastline: {len(coastline_lines):,} ways join into {int(closed.sum()):,} rings and {int((~closed).sum()):,} open lines; "
+          f"{int((touching & against_the_clock).sum()):,} islands and {int((touching & ~against_the_clock).sum()):,} inner seas touch the outline")
+    mainland = land_inside(area, outline_lines, list(joined[~closed]), node_latitude, node_longitude)
+    islands, seas = ring_areas[touching & against_the_clock], ring_areas[touching & ~against_the_clock]
+    cut = ~shapely.contains_properly(area, islands)
+    islands[cut] = shapely.intersection(islands[cut], area)
+    if len(seas):
+        mainland = shapely.difference(mainland, shapely.union_all(seas))
+    return shapely.union_all(np.r_[shapely.get_parts(mainland), islands])
+
+
+def outline_cells(graph_folder, outline_path, coastline_path, geojson_path=None, box_text=None):
     import shapely
     from shapely.ops import polygonize, unary_union
 
     outline_lines = lines_of(json.load(open(outline_path)))
-    area = unary_union(list(polygonize(unary_union(outline_lines))))
+    pieces = list(polygonize(unary_union(outline_lines)))
+    if box_text:
+        limits = [float(value) for value in box_text.split(",")]
+        chosen = [piece for piece in pieces if limits[0] <= piece.centroid.y <= limits[2] and limits[1] <= piece.centroid.x <= limits[3]]
+        print(f"{len(pieces) - len(chosen)} of {len(pieces)} pieces of the outline lie outside the box and are left out")
+        pieces = chosen
+    whole = area = unary_union(pieces)
     west, south, east, north = area.bounds
     print(f"outline: {len(outline_lines):,} ways, bounds {west:.4f} {south:.4f} {east:.4f} {north:.4f}")
     margin = 0.02
@@ -91,11 +126,14 @@ def outline_cells(graph_folder, outline_path, coastline_path, geojson_path):
     nodes = np.memmap(f"{graph_folder}/node_latitude_longitude.bin", dtype="<i4").reshape(-1, 2)
     coastline = lines_of(json.load(open(coastline_path)))
     if coastline:  # a country without a coast has nothing to cut away
-        area = land_inside(area, outline_lines, coastline, np.array(nodes[:, 0]), np.array(nodes[:, 1]))
+        find_land = land_with_islands_apart if len(coastline) > MANY_COASTLINE_WAYS else land_inside
+        area = find_land(area, outline_lines, coastline, np.array(nodes[:, 0]), np.array(nodes[:, 1]))
     shapely.prepare(area)
     inside = shapely.contains_xy(area, centres[:, 1], centres[:, 0])
     print(f"{int(inside.sum()):,} tiles kept")
     if geojson_path:
+        if box_text is not None:      # for make_country_tiles.py: homes on the shore whose tile has its centre in the water
+            json.dump({"type": "Feature", "properties": {}, "geometry": shapely.geometry.mapping(whole)}, open(f"{geojson_path}.outline", "w"))
         json.dump({"type": "Feature", "properties": {"source": "OpenStreetMap", "licence": "ODbL, © OpenStreetMap contributors"},
                    "geometry": shapely.geometry.mapping(area)}, open(geojson_path, "w"))
     return [cell for cell, keep in zip(candidates, inside) if keep]
@@ -107,6 +145,6 @@ if mode == "frankfurt":
 elif mode == "germany":
     graph_folder, relation = sys.argv[2:4]
     write_tiles(outline_cells(graph_folder, f"{graph_folder}/outline_relation_{relation}.json", f"{graph_folder}/coastline.json",
-                              sys.argv[5] if len(sys.argv) > 5 else None), sys.argv[4])
+                              *sys.argv[5:7]), sys.argv[4])
 else:
     sys.exit(__doc__)

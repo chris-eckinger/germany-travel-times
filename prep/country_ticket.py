@@ -37,7 +37,12 @@ def denmark(trip, departure, arrival):
     return trip["route_type"] == RAIL and trip["touches_germany"] and all(named)
 
 
-RULES = {"luxembourg": luxembourg, "netherlands": netherlands, "denmark": denmark}
+def none(trip, departure, arrival):
+    """No train or bus from Germany that the ticket covers comes here (Norway, Sweden)."""
+    return False
+
+
+RULES = {"none": none, "luxembourg": luxembourg, "netherlands": netherlands, "denmark": denmark}
 
 
 def is_long_distance(trip):

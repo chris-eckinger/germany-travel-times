@@ -91,6 +91,63 @@
     "Travel times are calculated from Rejseplan's published departure and arrival times, which are used unchanged.",
     "“D-Ticket only” counts regional trains from Germany as far as Tønder, and nothing else in Denmark."
    ]
+  },
+  "norway": {
+   "name": "Norway",
+   "outline_relation": 2978650,
+   "outline_box": "57,3,72,32",
+   "time_zone": "Europe/Oslo",
+   "search_code": "no",
+   "days": {
+    "weekday": "20270107",
+    "friday": "20270108",
+    "saturday": "20270220",
+    "sunday": "20270221"
+   },
+   "platforms_metres": 0,
+   "train_platforms_metres": 0,
+   "timetable": {
+    "url": "https://developer.entur.org/stops-and-timetable-data",
+    "publisher": "Entur AS",
+    "licence": "NLOD 2.0",
+    "licence_url": "https://data.norge.no/nlod/no/2.0"
+   },
+   "walking_paths_url": "https://download.openstreetmap.fr/extracts/europe/norway-latest.osm.pbf",
+   "ticket_rule": "none",
+   "links": [],
+   "notes": [
+    "Inneholder data under Norsk lisens for offentlige data (NLOD) tilgjengeliggjort av Entur AS. The data was changed: platforms are merged into stations, double trips are left out and travel times are calculated from it.",
+    "Svalbard and Jan Mayen are left out.",
+    "“D-Ticket only” counts nothing in Norway."
+   ],
+   "walking_options": "--island-component-nodes 10"
+  },
+  "sweden": {
+   "name": "Sweden",
+   "outline_relation": 52822,
+   "time_zone": "Europe/Stockholm",
+   "search_code": "se",
+   "days": {
+    "weekday": "20270113",
+    "friday": "20270115",
+    "saturday": "20270116",
+    "sunday": "20270117"
+   },
+   "platforms_metres": 0,
+   "train_platforms_metres": 0,
+   "timetable": {
+    "url": "https://www.trafiklab.se/api/gtfs-datasets/gtfs-sverige-2/",
+    "publisher": "Samtrafiken i Sverige AB (Trafiklab)",
+    "licence": "CC0 1.0",
+    "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+   },
+   "walking_paths_url": "https://download.openstreetmap.fr/extracts/europe/sweden-latest.osm.pbf",
+   "ticket_rule": "none",
+   "links": [],
+   "notes": [
+    "“D-Ticket only” counts nothing in Sweden."
+   ],
+   "walking_options": "--island-component-nodes 10"
   }
  }
 }

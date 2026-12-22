@@ -6,6 +6,11 @@ Usage: python3 -I prep/prepare_country.py <country> <database_file>
   2. Platforms are merged into stations, where the feed itself does not: stops with the same name that lie within
      platforms_metres of each other (train_platforms_metres if a train stops at both), as given in countries.json.
      The merged station gets the stop id of its first member, and the middle of all of them as its position.
+  3. Extended route types (Sweden: 700 = bus, 401 = underground ...) become the basic ones. Taxis that run to a timetable count as buses.
+  4. Replacement buses that a feed lists under a railway line become buses, where the feed says what kind of place each stop is
+     (stops.vehicle_type, Norway): more than half of their stops are not railway stops.
+  5. A trip that is under way for more than three days (the coastal steamer) is cut every 72 hours; the later part counts as a
+     trip of its own that starts three days later. select_service_days.py drops everything a trip does after 72 hours.
 """
 import math
 import os
@@ -33,6 +38,42 @@ passed = connection.execute(
 count = connection.execute("SELECT count(*) FROM passed").fetchone()[0]
 connection.execute("DELETE FROM stop_times WHERE (trip_id, stop_sequence) IN (SELECT trip_id, stop_sequence FROM passed)")
 print(f"{country}: {count:,} stop events without boarding and alighting taken out")
+
+connection.execute("""UPDATE routes SET route_type = CASE
+    WHEN route_type LIKE '1__' THEN '2' WHEN route_type LIKE '2__' OR route_type LIKE '7__' OR route_type LIKE '8__' OR route_type LIKE '15__' THEN '3'
+    WHEN route_type LIKE '4__' OR route_type LIKE '5__' OR route_type LIKE '6__' THEN '1' WHEN route_type LIKE '9__' THEN '0'
+    WHEN route_type LIKE '10__' OR route_type LIKE '12__' THEN '4' WHEN route_type LIKE '13__' THEN '6' WHEN route_type LIKE '14__' THEN '7' ELSE route_type END""")
+unknown = connection.execute("SELECT route_type, count(*) FROM routes WHERE route_type::INTEGER NOT IN (0, 1, 2, 3, 4, 5, 6, 7, 11, 12) GROUP BY 1").fetchall()
+assert not unknown, f"route types without a rule: {unknown}"
+
+if "vehicle_type" in [row[0] for row in connection.execute("DESCRIBE stops").fetchall()]:
+    connection.execute("""CREATE OR REPLACE TEMP TABLE replacement AS SELECT trip_id FROM stop_times JOIN stops USING(stop_id) JOIN trips USING(trip_id) JOIN routes USING(route_id)
+        WHERE route_type = '2' GROUP BY trip_id HAVING count(*) FILTER (WHERE vehicle_type = '3') * 2 > count(*)""")
+    connection.execute("""INSERT INTO routes BY NAME SELECT * REPLACE (route_id || ':bus' AS route_id, '3' AS route_type) FROM routes
+        WHERE route_id IN (SELECT route_id FROM trips WHERE trip_id IN (SELECT trip_id FROM replacement)) AND route_id || ':bus' NOT IN (SELECT route_id FROM routes)""")
+    connection.execute("UPDATE trips SET route_id = route_id || ':bus' WHERE trip_id IN (SELECT trip_id FROM replacement)")
+    print(f"{country}: {connection.execute('SELECT count(*) FROM replacement').fetchone()[0]:,} replacement buses taken off railway lines")
+
+cut = 0
+for days in range(3, 30, 3):
+    # what is left after 72 hours, as a trip that starts three days later than the one before it
+    longer = connection.execute(f"""SELECT DISTINCT trip_id FROM stop_times WHERE departure_seconds >= {72 * 3600}
+        AND (trip_id LIKE '%#{days - 3}' OR {days == 3})""").fetchall()
+    if not longer:
+        break
+    cut += len(longer)
+    connection.execute("CREATE OR REPLACE TEMP TABLE longer (trip_id VARCHAR)")
+    connection.executemany("INSERT INTO longer VALUES (?)", longer)
+    new_name = lambda column: f"regexp_replace({column}, '#[0-9]+$', '') || '#{days}'"
+    connection.execute(f"""INSERT INTO active SELECT DISTINCT strftime(strptime(date, '%Y%m%d') + INTERVAL 3 DAY, '%Y%m%d'), {new_name('service_id')} FROM active
+        WHERE service_id IN (SELECT service_id FROM trips WHERE trip_id IN (SELECT trip_id FROM longer))""")
+    connection.execute(f"""INSERT INTO trips BY NAME SELECT * REPLACE ({new_name('trip_id')} AS trip_id, {new_name('service_id')} AS service_id) FROM trips
+        WHERE trip_id IN (SELECT trip_id FROM longer)""")
+    connection.execute(f"""INSERT INTO stop_times BY NAME SELECT * REPLACE ({new_name('trip_id')} AS trip_id, greatest(arrival_seconds - {72 * 3600}, 0) AS arrival_seconds,
+        departure_seconds - {72 * 3600} AS departure_seconds) FROM stop_times WHERE departure_seconds >= {72 * 3600} AND trip_id IN (SELECT trip_id FROM longer)""")
+    connection.execute(f"""DELETE FROM stop_times s USING (SELECT trip_id, min(stop_sequence) AS first_late FROM stop_times WHERE departure_seconds >= {72 * 3600} GROUP BY trip_id) l
+        WHERE s.trip_id = l.trip_id AND s.stop_sequence > l.first_late AND s.trip_id IN (SELECT trip_id FROM longer)""")
+print(f"{country}: {cut:,} parts of trips beyond 72 hours made trips of their own")
 
 limit, train_limit = settings["platforms_metres"], settings["train_platforms_metres"]
 if limit or train_limit:
