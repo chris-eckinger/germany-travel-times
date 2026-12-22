@@ -91,6 +91,38 @@
     "Travel times are calculated from Rejseplan's published departure and arrival times, which are used unchanged.",
     "“D-Ticket only” counts regional trains from Germany as far as Tønder, and nothing else in Denmark."
    ]
+  },
+  "great-britain": {
+   "name": "Great Britain",
+   "outline_relation": 0,
+   "time_zone": "Europe/London",
+   "search_code": "gb",
+   "days": {
+    "weekday": "20270107",
+    "friday": "20270108",
+    "saturday": "20270109",
+    "sunday": "20270103"
+   },
+   "platforms_metres": 200,
+   "train_platforms_metres": 400,
+   "ticket_rule": "none",
+   "links": []
+  },
+  "ireland": {
+   "name": "Ireland and Northern Ireland",
+   "outline_relation": 0,
+   "time_zone": "Europe/Dublin",
+   "search_code": "ie",
+   "days": {
+    "weekday": "20270107",
+    "friday": "20270108",
+    "saturday": "20270102",
+    "sunday": "20270103"
+   },
+   "platforms_metres": 200,
+   "train_platforms_metres": 400,
+   "ticket_rule": "none",
+   "links": []
   }
  }
 }
