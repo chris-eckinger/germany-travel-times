@@ -45,7 +45,7 @@ take_out("""SELECT gone, stays, any_value(bits) AS bits FROM (
 after = count()
 connection.execute("""DELETE FROM trip_source WHERE bits = 0;
 DELETE FROM stop_times WHERE trip_id::INTEGER NOT IN (SELECT t FROM trip_source);
-CREATE OR REPLACE TABLE trips AS SELECT t::VARCHAR AS trip_id, route_id, 'days' || bits AS service_id, headsign AS trip_headsign FROM trip_source""")
+CREATE OR REPLACE TABLE trips AS SELECT t::VARCHAR AS trip_id, route_id, 'days' || bits AS service_id, headsign AS trip_headsign, short_name AS trip_short_name FROM trip_source""")
 for name, *numbers in zip(("weekday", "friday", "saturday", "sunday"), before, exact, after):
     print(f"{name}: {numbers[0]:,} trips, {numbers[0] - numbers[1]:,} exact copies and {numbers[1] - numbers[2]:,} near copies taken out, {numbers[2]:,} left")
 print("stop events left per kind of day:", [connection.execute(f"SELECT count(*) FROM stop_times JOIN trip_source ON t = trip_id::INTEGER WHERE bits & {bit} > 0").fetchone()[0] for bit in (1, 2, 4, 8)])

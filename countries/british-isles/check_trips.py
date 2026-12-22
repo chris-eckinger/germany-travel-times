@@ -44,6 +44,7 @@ changes = dict(zip(day["mismatch_hop"], day["mismatch_station"]))
 connection = duckdb.connect(database, read_only=True)
 random.seed(7)
 chosen, source = {}, dict((str(t), (file, original)) for t, file, original in connection.execute("SELECT t, file, source_id FROM trip_source").fetchall())
+CLOCK = 3600                                                # our files are on the German clock, the published ones one hour behind
 for name in files:
     trips = [n for n in range(len(ids)) if source[ids[n]][0] == name and not source[ids[n]][1].endswith("+") and "#" not in source[ids[n]][1]]
     chosen[name] = random.sample(trips, min(int(how_many), len(trips)))
@@ -66,7 +67,7 @@ for name, path in files.items():
     for row in csv.DictReader(io.StringIO(lines), header):
         if row["trip_id"] in calls:
             calls[row["trip_id"]].append(row)
-    clock = lambda text: sum(int(part) * factor for part, factor in zip(text.split(":"), (3600, 60, 1)))
+    clock = lambda text: CLOCK + sum(int(part) * factor for part, factor in zip(text.split(":"), (3600, 60, 1)))
     for trip, n in wanted.items():
         published = sorted(calls[trip], key=lambda row: int(row["stop_sequence"]))
         at, time, faults = day["trip_first_station"][n], day["trip_start_time"][n], []

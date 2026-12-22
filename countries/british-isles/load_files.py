@@ -29,7 +29,7 @@ connection.execute(f"SET temp_directory='{work}/tmp'")
 connection.execute("""CREATE TABLE agency (agency_id VARCHAR, agency_name VARCHAR);
 CREATE TABLE routes (route_id VARCHAR, agency_id VARCHAR, line VARCHAR, long_name VARCHAR, route_type INTEGER);
 CREATE TABLE stops (stop_id VARCHAR, stop_name VARCHAR, latitude DOUBLE, longitude DOUBLE, parent_station VARCHAR, platform_code VARCHAR);
-CREATE TABLE trips (t INTEGER, trip_id VARCHAR, route_id VARCHAR, service_id VARCHAR, bits INTEGER, headsign VARCHAR, file VARCHAR);
+CREATE TABLE trips (t INTEGER, trip_id VARCHAR, route_id VARCHAR, service_id VARCHAR, bits INTEGER, headsign VARCHAR, file VARCHAR, short_name VARCHAR);
 CREATE TABLE stop_times (t INTEGER, stop_id VARCHAR, s INTEGER, a INTEGER, d INTEGER, cb BOOLEAN, ca BOOLEAN)""")
 
 
@@ -73,7 +73,7 @@ for name, path in files:
     wanted = f"""route_id IN (SELECT route_id FROM {source('routes')} JOIN {source('agency')} USING (agency_id)
                  WHERE NOT route_type LIKE '11__' AND agency_name <> 'TFI Anseo'""" + (f" AND agency_name = '{operator}'" if operator else "") + ")"
     known = connection.execute(f"SELECT count(*) FROM {source('trips')} JOIN active USING (service_id) WHERE {wanted} AND trip_id IN (SELECT trip_id FROM trips)").fetchone()[0]
-    connection.execute(f"""INSERT INTO trips SELECT {first} + row_number() OVER (), trip_id, '{name}:'||route_id, '{name}:'||service_id, bits, trip_headsign, '{name}'
+    connection.execute(f"""INSERT INTO trips SELECT {first} + row_number() OVER (), trip_id, '{name}:'||route_id, '{name}:'||service_id, bits, trip_headsign, '{name}', {'trip_short_name' if 'trip_short_name' in columns('trips') else 'NULL'}
                            FROM {source('trips')} JOIN active USING (service_id) WHERE {wanted} AND trip_id NOT IN (SELECT trip_id FROM trips)""")
     connection.execute(f"""INSERT INTO stop_times SELECT t, stop_id, stop_sequence::INTEGER, {seconds('arrival_time')}, {seconds('departure_time')},
                            coalesce(pickup_type,'0')<>'1', coalesce(drop_off_type,'0')<>'1'
@@ -85,7 +85,7 @@ for name, path in files:
             for number, departure in enumerate(range(start, end + 1, headway)):
                 new = connection.execute("SELECT max(t) + 1 FROM trips").fetchone()[0]
                 if departure != begins:
-                    connection.execute("INSERT INTO trips SELECT ?, trip_id||'#'||?, route_id, service_id, bits, headsign, file FROM trips WHERE t=?", [new, number, row[0]])
+                    connection.execute("INSERT INTO trips SELECT ?, trip_id||'#'||?, route_id, service_id, bits, headsign, file, short_name FROM trips WHERE t=?", [new, number, row[0]])
                     connection.execute("INSERT INTO stop_times SELECT ?, stop_id, s, a+?, d+?, cb, ca FROM stop_times WHERE t=?", [new, departure - begins, departure - begins, row[0]])
     shutil.rmtree(folder)
     trips, events, empty = connection.execute(f"""SELECT count(*), (SELECT count(*) FROM stop_times WHERE t>{first}), count(*) FILTER (t NOT IN (SELECT t FROM stop_times WHERE t>{first}))

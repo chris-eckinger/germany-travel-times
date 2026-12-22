@@ -7,6 +7,7 @@
     part becomes one trip with the piece of the other train before or behind it, so that no change is needed.
   - The Docklands Light Railway counts as underground, not as train.
   - transfers=<output.zip>: the rail file's change times at one station and on foot between stations, for prep/build_change_times.py.
+  - Kinds of vehicle are reduced to the basic numbers 0 to 7; route_type_original keeps the published one.
 Trip ids are our own short numbers; the table trip_source has the original ones.
 """
 import csv
@@ -26,13 +27,17 @@ connection = duckdb.connect(output)
 connection.execute("SET memory_limit='8GB'; SET threads=4; SET preserve_insertion_order=false")
 connection.execute(f"SET temp_directory='{os.path.dirname(output)}/tmp'")
 connection.execute(f"ATTACH '{parts}' AS parts (READ_ONLY)")
+basic = """CASE WHEN route_type < 100 THEN route_type WHEN route_type < 200 THEN 2 WHEN route_type < 400 OR route_type BETWEEN 700 AND 899 THEN 3
+           WHEN route_type < 700 THEN 1 WHEN route_type < 1000 THEN 0 WHEN route_type < 1100 OR route_type = 1200 THEN 4 WHEN route_type = 1300 THEN 6 WHEN route_type = 1400 THEN 7 END"""
 kept = f"WHERE file <> '{options.get('without', '')}'"
 connection.execute(f"""
-CREATE TABLE trip_source AS SELECT t, trip_id AS source_id, file, route_id, headsign, bits FROM parts.trips {kept};
+CREATE TABLE trip_source AS SELECT t, trip_id AS source_id, file, route_id, headsign, bits,
+  CASE WHEN route_id IN (SELECT route_id FROM parts.routes WHERE route_type = 2) THEN short_name END AS short_name FROM parts.trips {kept};
 CREATE TABLE agency AS SELECT DISTINCT agency_id, trim(agency_name) AS agency_name FROM parts.agency;
 CREATE TABLE routes AS SELECT route_id, any_value(agency_id) AS agency_id, any_value(line) AS route_short_name, any_value(long_name) AS route_long_name,
-  any_value(CASE WHEN route_type = 2 AND agency_id IN (SELECT agency_id FROM parts.agency WHERE agency_name ILIKE '%docklands%') THEN 1 ELSE route_type END)::VARCHAR AS route_type
-  FROM parts.routes GROUP BY route_id;
+  any_value(CASE WHEN route_type = 2 AND agency_id IN (SELECT agency_id FROM parts.agency WHERE agency_name ILIKE '%docklands%') THEN 1 ELSE {basic} END)::VARCHAR AS route_type,
+  any_value(route_type)::VARCHAR AS route_type_original
+  FROM parts.routes WHERE route_id IN (SELECT route_id FROM trip_source) GROUP BY route_id;
 CREATE TABLE stop_times AS SELECT t::VARCHAR AS trip_id, stop_id, s AS stop_sequence, a AS arrival_seconds, d AS departure_seconds, cb AS can_board, ca AS can_alight
   FROM parts.stop_times WHERE t IN (SELECT t FROM trip_source);
 CREATE TABLE stops AS SELECT stop_id, stop_name, latitude::VARCHAR AS stop_lat, longitude::VARCHAR AS stop_lon, parent_station, platform_code FROM parts.stops;
@@ -86,14 +91,14 @@ if "rail" in options and options.get("without") != "rail":
     for part, lines in versions.items():
         if not lines:
             continue
-        source_id, route, headsign = connection.execute("SELECT source_id, route_id, headsign FROM trip_source WHERE t=?", [part]).fetchone()
+        source_id, route, headsign, short_name = connection.execute("SELECT source_id, route_id, headsign, short_name FROM trip_source WHERE t=?", [part]).fetchone()
         connection.execute("DELETE FROM trip_source WHERE t=?", [part])
         connection.execute("DELETE FROM stop_times WHERE trip_id=?", [str(part)])
         for bits, line in lines:
-            new_trips.append((next_number, source_id + "+", "rail", route, headsign, bits))
+            new_trips.append((next_number, source_id + "+", "rail", route, headsign, bits, short_name))
             new_events += [(str(next_number), event[0], place, *event[1:]) for place, event in enumerate(line)]
             next_number += 1
-    connection.executemany("INSERT INTO trip_source VALUES (?,?,?,?,?,?)", new_trips)
+    connection.executemany("INSERT INTO trip_source VALUES (?,?,?,?,?,?,?)", new_trips)
     columns = list(zip(*new_events))
     for start in range(0, len(new_events), 20000):
         connection.execute("INSERT INTO stop_times SELECT unnest(?::VARCHAR[]), unnest(?::VARCHAR[]), unnest(?::INTEGER[]), unnest(?::INTEGER[]), unnest(?::INTEGER[]), unnest(?::BOOLEAN[]), unnest(?::BOOLEAN[])", [list(column[start:start + 20000]) for column in columns])
@@ -106,8 +111,10 @@ if "rail" in options and options.get("without") != "rail":
         writer.writerows(row for row in rows if row["transfer_type"] == "2" and (row["from_stop_id"] == row["to_stop_id"] or row["mode"] == "WALK"))
         with zipfile.ZipFile(options["transfers"], "w", zipfile.ZIP_DEFLATED) as archive:
             archive.writestr("transfers.txt", text.getvalue())
-connection.execute("CREATE TABLE trips AS SELECT t::VARCHAR AS trip_id, route_id, 'days' || bits AS service_id, headsign AS trip_headsign FROM trip_source")
+connection.execute("CREATE TABLE trips AS SELECT t::VARCHAR AS trip_id, route_id, 'days' || bits AS service_id, headsign AS trip_headsign, short_name AS trip_short_name FROM trip_source")
 dates = dict(zip((1, 2, 4, 8), options["days"].split(",")))
 connection.execute("CREATE TABLE active (date VARCHAR, service_id VARCHAR)")
 connection.executemany("INSERT INTO active VALUES (?, ?)", [(date, f"days{bits}") for bits in range(1, 16) for bit, date in dates.items() if bits & bit])
+unknown = connection.execute("SELECT DISTINCT route_type_original FROM routes WHERE route_type IS NULL OR route_type::INTEGER NOT BETWEEN 0 AND 7").fetchall()
+assert not unknown, f"kinds of vehicle to decide about: {unknown}"
 print("trips per kind of day:", {date: connection.execute(f"SELECT count(*) FROM trip_source WHERE bits & {bit} > 0").fetchone()[0] for bit, date in dates.items()})

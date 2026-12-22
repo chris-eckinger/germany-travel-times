@@ -21,9 +21,9 @@ pieces = list(read(uk_land).geoms)
 
 
 def in_northern_ireland(piece):
-    """West of 5.42 W and south of 55.32 N lies only Northern Ireland, but for the islands off the Mull of Kintyre."""
+    """West of 5.42 W and between 53.9 and 55.32 N lies only Northern Ireland, but for the islands off the Mull of Kintyre. (Farther south: Scilly.)"""
     middle = piece.representative_point()
-    return middle.x < -5.42 and middle.y < 55.32 and not (middle.x > -5.8 and middle.y > 55.2) and piece.bounds[3] < 55.4
+    return middle.x < -5.42 and 53.9 < middle.y < 55.32 and not (middle.x > -5.8 and middle.y > 55.2) and piece.bounds[3] < 55.4
 
 
 north = [piece for piece in pieces if in_northern_ireland(piece)]

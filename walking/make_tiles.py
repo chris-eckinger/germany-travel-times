@@ -58,10 +58,8 @@ def land_inside(area, outline_lines, coastline_lines, node_latitude, node_longit
     middle, direction, length = middle[length > 0], direction[length > 0], length[length > 0]
     to_the_left = np.column_stack([-direction[:, 1], direction[:, 0]]) / length[:, None] * step
     for votes, side in ((land_votes, middle + to_the_left), (sea_votes, middle - to_the_left)):
-        for number, face in enumerate(faces):
-            west, south, east, north = face.bounds
-            near = (side[:, 0] >= west) & (side[:, 0] <= east) & (side[:, 1] >= south) & (side[:, 1] <= north)
-            votes[number] = length[near][shapely.contains_xy(face, side[near, 0], side[near, 1])].sum()
+        number, point = shapely.STRtree(shapely.points(side)).query(faces, predicate="contains")
+        votes += np.bincount(number, weights=length[point], minlength=len(faces))
     sea = sea_votes > land_votes
     # A face without any coastline is land (an exclave such as Büsingen) only if a walkable way runs through it;
     # otherwise it is a piece of territorial sea drawn on its own (the deep-water anchorage west of Helgoland).

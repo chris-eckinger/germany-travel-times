@@ -1,0 +1,68 @@
+#!/bin/bash
+# Builds Ireland with Northern Ireland, or Great Britain, from the raw files. build_country.sh cannot: several timetable files, no German border.
+#   countries/british-isles/build.sh <ireland|great-britain> [timetable|tiles|walking] ...     without a step: all, in this order
+# "tiles" of Ireland needs data/great-britain/work/{land_uk.geojson,tiles_uk.bin} (step "outline" of great-britain) for Northern Ireland.
+# Raw files: countries/ireland.md and countries/great-britain.md. COMPLETE=1 builds Great Britain with rail into built-complete (never to be pushed).
+set -euo pipefail
+cd "$(dirname "$0")/../.."
+country=$1; shift; steps=${*:-outline timetable tiles walking}
+here=countries/british-isles; data=data/$country; work=$data/work; raw=$data/raw; osm=data/osmraw; gb=data/great-britain/work; ie=data/ireland/work
+mkdir -p "$work/tmp" "$data/built"
+days=$(python3 -I -c "import json; print(' '.join(f'{kind}={day}' for kind, day in json.load(open('countries.json'))['neighbours']['$country']['days'].items()))")
+dates=$(echo "$days" | sed 's/[a-z]*=//g; s/ /,/g')
+if [ "$country" = ireland ]; then relation=62273; extract=ireland; first=roi; zone=Europe/Dublin; else relation=62149; extract=uk; first=uk; zone=Europe/London; fi
+for step in $steps; do
+  echo "== $country: $step"
+  case $step in
+    outline)
+      [ -e "$work/walk_graph" ] || walking/target/release/extract_walk_graph "$osm/$extract.osm.pbf" "$work/walk_graph" $relation
+      python3 -I walking/make_tiles.py germany "$work/walk_graph" $relation "$work/tiles_$first.bin" "$work/land_$first.geojson" ;;
+    timetable)
+      if [ "$country" = ireland ]; then
+        python3 -I $here/load_files.py "$work/parts.duckdb" "$work" $days ireland=$raw/all/all.zip northern-ireland=$raw/ni/ni.zip ferries=$raw/ferry/ferry.zip
+        python3 -I $here/merge.py "$work/parts.duckdb" "$work/feed.duckdb" 20261222 days=$dates
+        feed=$work/feed.duckdb; built=$data/built; transfers=; publisher="National Transport Authority"; address=https://www.transportforireland.ie/
+      else
+        regions=; for region in west-midlands north-east south-east east-midlands east-anglia scotland south-west wales; do regions="$regions $region=$raw/regions/$region/feed.zip"; done
+        python3 -I $here/load_files.py "$work/parts.duckdb" "$work" $days rail=$raw/rail/rail.zip $regions "flixbus=$raw/bus/all.zip@FlixBus" yorkshire=$raw/regions/yorkshire/feed.zip north-west=$raw/regions/north-west/feed.zip london=$raw/regions/london/feed.zip
+        publisher="Department for Transport"; address=https://www.gov.uk/guidance/find-and-use-bus-open-data; transfers=
+        if [ -n "${COMPLETE:-}" ]; then
+          feed=$work/complete.duckdb; built=$data/built-complete; transfers=$work/transfers.zip
+          python3 -I $here/merge.py "$work/parts.duckdb" "$feed" 20261222 days=$dates rail=$raw/rail/rail.zip transfers="$transfers"
+        else
+          feed=$work/feed.duckdb; built=$data/built
+          python3 -I $here/merge.py "$work/parts.duckdb" "$feed" 20261222 days=$dates without=rail
+        fi
+      fi
+      mkdir -p "$built"
+      python3 -I prep/prepare_country.py "$country" "$feed"
+      python3 -I $here/remove_copies.py "$feed"
+      python3 -I $here/write_timetable.py "$feed" "$built/timetable.zip" $zone "$publisher" $address
+      $here/service_days.sh "$country" "$feed" "$built" $transfers ;;
+    tiles)
+      python3 -I $here/split_land.py $gb/land_uk.geojson $gb/tiles_uk.bin $ie/land_roi.geojson $ie/tiles_roi.bin $gb $ie $osm/kontur_GB.gpkg $osm/kontur_IE.gpkg
+      : > "$work/none.bin"
+      residents=$osm/kontur_GB.gpkg; [ "$country" = great-britain ] || residents=$work/residents.gpkg
+      python3 -I walking/make_country_tiles.py "$work/tiles_coarse.bin" "$work/none.bin" "$residents" 20 "$work/tiles" ;;
+    walking)
+      built=$data/built; tables=$data/tiles; walk=$work/walk; graph=$work/walk_graph; dry=$work/tiles
+      if [ -n "${COMPLETE:-}" ]; then built=$data/built-complete; tables=$data/tiles-complete; walk=$work/walk-complete; fi
+      if [ "$country" = ireland ]; then           # Northern Ireland's paths and lakes are in the extract of the United Kingdom
+        graph=$work/joint_graph
+        [ -e "$graph" ] || python3 -I walking/merge_walk_graphs.py "$work/walk_graph" $gb/walk_graph 0.6 "$graph"
+        python3 -I $here/water_and_stations.py coastlines "$graph" "$work/walk_graph" $gb/walk_graph
+        python3 -I walking/leave_out_water.py $osm/ireland.osm.pbf "$graph" "$work/land.geojson" "$dry" "$work/tiles_dry_first" "$built/stations.raw.bin"
+        dry=$work/tiles_dry_first
+      fi
+      python3 -I walking/leave_out_water.py $osm/uk.osm.pbf "$graph" "$work/land.geojson" "$dry" "$work/tiles_on_land" "$built/stations.raw.bin"
+      python3 -I $here/water_and_stations.py stations "$built/stations.raw.bin" "$work/own_stations.bin"
+      rm -rf "$walk" "$tables"
+      walking/target/release/build_walking_tables "$graph" "$work/tiles_on_land/tiles.bin" "$work/own_stations.bin" "$walk"
+      python3 -I $here/pack_tiles.py "$work/tiles_on_land" "$walk" "$built/stations.raw.bin" "$tables"
+      # ferry ports with ships abroad: Dublin, Rosslare, Ringaskiddy, Belfast, Larne / Holyhead, Fishguard, Pembroke Dock, Birkenhead, Liverpool, Heysham, Cairnryan (2), Dover, Newhaven, Portsmouth, Poole, Plymouth, Harwich, Hull, North Shields
+      if [ "$country" = ireland ]; then ports="53.3475,-6.2000 52.2530,-6.3370 51.8300,-8.3220 54.6190,-5.9060 54.8500,-5.7960"
+      else ports="53.3070,-4.6310 52.0060,-4.9850 51.6970,-4.9470 53.4030,-3.0140 53.4660,-3.0280 54.0330,-2.9150 54.9850,-5.0340 54.9700,-5.0280 51.1260,1.3330 50.7930,0.0550 50.8110,-1.0880 50.7080,-1.9930 50.3650,-4.1580 51.9470,1.2550 53.7430,-0.2830 54.9920,-1.4490"; fi
+      python3 -I walking/border_strip.py pack "$graph" "$work/land.geojson" "$built/border-strip.bin" $ports ;;
+    *) echo "unknown step $step"; exit 1 ;;
+  esac
+done

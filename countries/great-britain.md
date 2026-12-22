@@ -1,0 +1,90 @@
+# Great Britain
+
+State on 22 December 2026: the scripts, dates and notes are here. **No timetable and nothing calculated from one is published**, because the sources are not cleared: the bus service did not let us read its own terms, and the rail file forbids passing on. Both can be built locally (last section). A version without trains is not put on the map.
+
+## Sources (read on 22 December 2026)
+
+| What | File | Licence | State |
+|---|---|---|---|
+| Buses, coaches, London Underground, Docklands Light Railway, trams, Tyne and Wear Metro, ferries, cable car | Bus Open Data Service (Department for Transport); description at `https://findtransportdata.dft.gov.uk/dataset/bus-open-data---download-all-timetable-data--18335fb19c4` | Open Government Licence v3.0, stated there. Credit: "Contains public sector information licensed under the Open Government Licence v3.0" | **Waits for the owner.** The service's own pages refused our client (error 403), and its download page leads to a sign-in. Its own terms are unread |
+| National Rail | `gtfs-national-rail-only.zip` of Planar Network, 17 December 2026 to 17 March 2027, made from the data of the Rail Delivery Group | "Rail Settlement Plan data licence": for the licensee alone, no passing on without written consent, no additions or deletions, a prescribed notice, audits, a fee clause | **Not cleared.** Replace it, see below |
+| Walking paths, outline, water | openstreetmap.fr, United Kingdom, 21 December 2026 | ODbL | cleared |
+| Residents | Kontur Population GB | CC BY 4.0 | cleared |
+
+- **The Underground is included** in the bus service's data, so the separate Transport for London file is not needed.
+- **The national bus file is broken at the publisher:** the table of stop times in `all.zip` ends in the middle of the alphabet, and 509,181 of 1,458,937 trips on our days have no times. The zip file itself is intact.
+- The eleven **regional files** are complete. We used the open copies kept by Transitous (`https://api.transitous.org/gtfs/gb_dft-bods-<region>.gtfs.zip`, 22 December 2026). Their trip ids are the same.
+- These copies lack FlixBus, which was taken from the national file as far as it goes (about a third of its trips are missing there), and about 1,600 other trips.
+
+## Gaps
+
+Ferries abroad and to the Isle of Man, the Isles of Scilly and the Channel Islands; Eurostar; the Isle of Man and the Channel Islands themselves; about a third of FlixBus.
+
+## Days
+
+Thursday 7, Friday 8, **Saturday 9** and Sunday 3 January 2027.
+
+- **Saturday 2 January is not normal:** no train at Charing Cross, 745 instead of about 1,730 at London Bridge, 1,294 instead of about 2,200 trains in Scotland, a third of the Underground. 9 January has the most trains of the January Saturdays.
+- **Sunday 3 January** has the most train calls of the January Sundays. Charing Cross is closed and London Bridge reduced on it.
+- Thursday and Friday have about 2.5% fewer buses than 12 January: some schools are still on holiday.
+- Ferries and trains abroad on Saturday are joined with 2 January elsewhere.
+
+## Copies
+
+Many operators appear in several files or twice in one. `remove_copies.py` takes out exact copies (same stations, same departures) and near copies (same line, first and last station and start, at least 80% of the stations within three minutes).
+
+| Without rail | Mon-Thu | Fri | Sat | Sun |
+|---|---|---|---|---|
+| Trips before | 553,693 | 490,633 | 478,658 | 288,616 |
+| Exact copies | 100,586 | 60,740 | 92,313 | 60,695 |
+| Near copies | 28,189 | 21,669 | 20,233 | 12,274 |
+| Trips left | 424,918 | 408,224 | 366,112 | 215,647 |
+| Stop events left | 16.9 M | 16.1 M | 14.6 M | 8.5 M |
+
+- About 10,500 weekday trips (2%) still have a neighbour on the same line and way within two minutes. Some are real, some are copies with other times. They do no harm to travel times.
+- With rail: 23,123 more trips on a weekday, among them 571 buses in place of trains.
+- Rail trips that are divided or put together under way are joined into through trips (526 of 724 couplings; the others stay as published).
+
+## Clock
+
+`Europe/London` in the files; every `.bin` file is on the German clock, one hour more. `timetable.zip` keeps local time.
+
+## Trains from Network Rail's own feed: the way to clear them
+
+**What is public about it** (pages read on 22 December 2026; the feed itself needs an account, and the technical wiki refused our client, so points marked * rest on secondary pages and our own knowledge)
+
+- **Terms:** Network Rail's licence page says its data feeds may be used under the Open Government Licence. The overview page adds: no brand or logo, nothing may be called "official", no guarantee of availability, terms may change, at most 1,000 users, first come first served.
+- **Content:** the SCHEDULE feed is the whole national plan of all operators, freight included, from Network Rail's planning system. One full file a day, about 40 MB packed and 400 MB unpacked*; it also holds the list of timing points and the associations (trains that divide or join).
+- **Format:** CIF (fixed columns) or JSON, nearly a one-to-one translation. **Take CIF:** users report that JSON lacks the activity codes* (where passengers may board or alight).
+- **Platforms:** the location records have a platform field*, so large stations would be recognised.
+- **Positions:** the feed has none. Timing points must be matched to the station's three-letter code (in the same file or in the CORPUS list of the same account*) and to the stop register NaPTAN (Open Government Licence), which has coordinates of rail stations by timing point.
+- **Not in it:** public names of stations in good spelling (take NaPTAN's), minimum change times per station, fares.
+- **Overlays:** permanent plans, changes and cancellations for single dates must be applied in order. This is the part most easily done wrong.
+
+**The converter:** about 300 to 400 lines: read the fixed columns, choose for each of the four dates the plan that holds, keep passenger trains and replacement buses, public times only, boarding rights from the activity codes, join associations as already done in `merge.py`, write GTFS. The check is at hand: the result can be compared locally, train by train, with the file of Planar Network.
+
+## Steps for the owner
+
+**1. Network Rail data feeds** (free)
+1. Open `https://publicdatafeeds.networkrail.co.uk/` and choose to register.
+2. Read the terms shown there before accepting, and compare them with `https://www.networkrail.co.uk/who-we-are/transparency-and-ethics/transparency/open-data-feeds/network-rail-infrastructure-limited-data-feeds-licence/`. We could not see the registration page's own text. Stop if it forbids passing on, asks for a fee or an indemnity, or is not the Open Government Licence.
+3. After approval, sign in and download the full daily schedule of all operators in CIF format, and the CORPUS list.
+4. Hand over the two files only, not the password.
+
+Unusual conditions known so far: a limit of 1,000 users, so there may be a wait; the terms can change; no logo, and never "official".
+
+**2. Bus Open Data Service** (free)
+1. Open `https://data.bus-data.dft.gov.uk/` in a browser and read its terms (link at the foot of the page) and the text beside "Download timetable data".
+2. Confirm: Open Government Licence v3.0 without further conditions, passing on allowed, and whether automated downloads are allowed.
+3. If a sign-in is asked for, create the account only if its terms add nothing to that.
+4. Tell the service that the stop times in the national GTFS file end early, or use its regional files.
+
+Unusual conditions: none known, but its own terms are unread.
+
+## Building it (locally, nothing of it may be pushed)
+
+Raw files in `data/great-britain/raw/{regions/<region>/feed.zip, bus/all.zip, rail/rail.zip}` and `data/osmraw/{uk.osm.pbf, kontur_GB.gpkg, kontur_IE.gpkg, ireland.osm.pbf}`. Then `countries/british-isles/build.sh ireland outline`, `countries/british-isles/build.sh great-britain`, and with `COMPLETE=1` in front the version with trains. It needs about 9 GB of memory.
+
+## Checks so far
+
+160 random weekday trips (40 each from the files of Scotland, Wales, London and the West Midlands) agree call by call with the published files. The version without rail has 183,945 stations. Tiles and walks are being calculated.

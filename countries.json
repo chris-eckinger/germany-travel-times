@@ -94,7 +94,7 @@
   },
   "great-britain": {
    "name": "Great Britain",
-   "outline_relation": 0,
+   "outline_relation": 62149,
    "time_zone": "Europe/London",
    "search_code": "gb",
    "days": {
@@ -106,11 +106,27 @@
    "platforms_metres": 200,
    "train_platforms_metres": 400,
    "ticket_rule": "nowhere",
-   "links": []
+   "links": [
+    "ireland",
+    "france",
+    "belgium",
+    "netherlands",
+    "spain"
+   ],
+   "walking_paths_url": "https://download.openstreetmap.fr/extracts/europe/united_kingdom-latest.osm.pbf",
+   "timetable": {
+    "url": "https://findtransportdata.dft.gov.uk/dataset/bus-open-data---download-all-timetable-data--18335fb19c4",
+    "publisher": "Department for Transport, Bus Open Data Service",
+    "licence": "Open Government Licence v3.0",
+    "licence_url": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/"
+   },
+   "notes": [
+    "Not cleared for publishing yet: see countries/great-britain.md."
+   ]
   },
   "ireland": {
    "name": "Ireland and Northern Ireland",
-   "outline_relation": 0,
+   "outline_relation": 62273,
    "time_zone": "Europe/Dublin",
    "search_code": "ie",
    "days": {
@@ -122,7 +138,22 @@
    "platforms_metres": 200,
    "train_platforms_metres": 400,
    "ticket_rule": "nowhere",
-   "links": []
+   "links": [
+    "great-britain",
+    "france",
+    "spain"
+   ],
+   "walking_paths_url": "https://download.openstreetmap.fr/extracts/europe/ireland-latest.osm.pbf",
+   "timetable": {
+    "url": "https://www.transportforireland.ie/transitData/Data/GTFS_All.zip",
+    "publisher": "National Transport Authority (Transport for Ireland); Northern Ireland: Translink",
+    "licence": "CC BY 4.0; Northern Ireland also Open Government Licence v3.0",
+    "licence_url": "https://creativecommons.org/licenses/by/4.0/"
+   },
+   "notes": [
+    "Travel times are calculated from the departure and arrival times published by the National Transport Authority and Translink, which are used unchanged.",
+    "The trains of Northern Ireland are missing (no timetable valid in January 2027 was published), except those between Belfast and Dublin. Travel times there are upper limits."
+   ]
   }
  }
 }
