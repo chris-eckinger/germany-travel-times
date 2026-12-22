@@ -1,0 +1,273 @@
+{
+ "estonia": {
+  "sources": [
+   {
+    "key": "register",
+    "file": "ee/unified.zip",
+    "address": "https://eu-gtfs.remix.com/estonia_unified_gtfs.zip",
+    "licence": "open data, free for everyone to use; no licence named",
+    "cleared": true,
+    "fetched": "20261222",
+    "other_days": [
+     {
+      "why": "the file ends the calendars of Valga county on 31 December; its lines run on",
+      "routes": "competent_authority = 'Valgamaa'",
+      "days": {
+       "weekday": "20261217",
+       "friday": "20261218",
+       "saturday": "20261219",
+       "sunday": "20261220"
+      }
+     },
+     {
+      "why": "the large ferries (Virtsu-Kuivastu, Rohuküla-Heltermaa) are listed until 3 January only",
+      "routes": "agency_name = 'TS Laevad OÜ'",
+      "days": {
+       "weekday": "20261217",
+       "friday": "20261218"
+      }
+     }
+    ]
+   }
+  ],
+  "ports": {
+   "Tallinn, Old City Harbour": [
+    59.4437,
+    24.7655
+   ],
+   "Muuga": [
+    59.496,
+    24.962
+   ],
+   "Paldiski South Harbour": [
+    59.336,
+    24.085
+   ]
+  }
+ },
+ "latvia": {
+  "sources": [
+   {
+    "key": "vivi",
+    "file": "lv/vivi.zip",
+    "address": "https://vivi.lv/uploads/GTFS.zip",
+    "licence": "CC0 1.0",
+    "cleared": true,
+    "fetched": "20261222"
+   },
+   {
+    "key": "atd",
+    "file": "lv/atdcsv",
+    "folder": true,
+    "address": "https://data.gov.lv/dati/lv/dataset/autobusu-kustibas-saraksts-starppilsetu-un-vietejas-nozimes-marsrutos",
+    "licence": "CC0 1.0",
+    "cleared": true,
+    "fetched": "20261222"
+   },
+   {
+    "key": "riga",
+    "file": "lv/riga.zip",
+    "address": "https://data.gov.lv/dati/lv/dataset/marsrutu-saraksti-rigas-satiksme-sabiedriskajam-transportam",
+    "licence": "CC0 1.0",
+    "cleared": true,
+    "fetched": "20261222"
+   },
+   {
+    "key": "daugavpils",
+    "file": "lv/daugavpils.zip",
+    "address": "https://satiksme.daugavpils.lv/saraksti/GTFS.zip",
+    "licence": "not stated",
+    "cleared": false,
+    "fetched": "20261222"
+   },
+   {
+    "key": "liepaja",
+    "file": "lv/liepaja.zip",
+    "address": "https://www.marsruti.lv/liepaja/liepaja/gtfs.zip",
+    "licence": "not stated",
+    "cleared": false,
+    "fetched": "20261222"
+   },
+   {
+    "key": "rezekne",
+    "file": "lv/rezekne.zip",
+    "address": "https://www.marsruti.lv/rezekne/rezekne/gtfs.zip",
+    "licence": "not stated",
+    "cleared": false,
+    "fetched": "20261222"
+   },
+   {
+    "key": "jelgava",
+    "file": "lv/g-jelgava.zip",
+    "address": "https://gsvalbe.id.lv/pieturas/dati/gtfs/jelgava.zip",
+    "licence": "put together by the app Pieturas, use allowed with a link to pieturas.lv; the operator's own terms not stated",
+    "cleared": false,
+    "fetched": "20261222"
+   },
+   {
+    "key": "jurmala",
+    "file": "lv/g-jurmala.zip",
+    "address": "https://gsvalbe.id.lv/pieturas/dati/gtfs/jurmala.zip",
+    "licence": "put together by the app Pieturas, use allowed with a link to pieturas.lv; the operator's own terms not stated",
+    "cleared": false,
+    "fetched": "20261222"
+   },
+   {
+    "key": "jekabpils",
+    "file": "lv/g-jekabpils.zip",
+    "address": "https://gsvalbe.id.lv/pieturas/dati/gtfs/jekabpils.zip",
+    "licence": "put together by the app Pieturas, use allowed with a link to pieturas.lv; the operator's own terms not stated",
+    "cleared": false,
+    "fetched": "20261222"
+   },
+   {
+    "key": "valmiera",
+    "file": "lv/g-valmiera.zip",
+    "address": "https://gsvalbe.id.lv/pieturas/dati/gtfs/valmiera.zip",
+    "licence": "put together by the app Pieturas, use allowed with a link to pieturas.lv; the operator's own terms not stated",
+    "cleared": false,
+    "fetched": "20261222"
+   },
+   {
+    "key": "ventspils",
+    "file": "lv/g-ventspils.zip",
+    "address": "https://gsvalbe.id.lv/pieturas/dati/gtfs/ventspils.zip",
+    "licence": "put together by the app Pieturas, use allowed with a link to pieturas.lv; the operator's own terms not stated",
+    "cleared": false,
+    "fetched": "20261222"
+   }
+  ],
+  "ports": {
+   "Riga": [
+    56.958,
+    24.098
+   ],
+   "Ventspils": [
+    57.396,
+    21.548
+   ],
+   "Liepāja": [
+    56.532,
+    20.993
+   ]
+  }
+ },
+ "lithuania": {
+  "sources": [
+   {
+    "key": "national",
+    "file": "lt/all.zip",
+    "address": "https://www.visimarsrutai.lt/gtfs/gtfs_all.zip",
+    "licence": "not stated",
+    "cleared": false,
+    "fetched": "20261222",
+    "other_days": [
+     {
+      "why": "the file ends the calendars of these three districts on 31 December, and nobody else serves most of their stops",
+      "routes": "agency_name IN ('Tauragės r. sav.', 'Šilutės r. sav.', 'Jurbarko r. sav.')",
+      "days": {
+       "weekday": "20261217",
+       "friday": "20261218",
+       "saturday": "20261219",
+       "sunday": "20261220"
+      }
+     }
+    ]
+   }
+  ],
+  "ports": {
+   "Klaipėda": [
+    55.662,
+    21.146
+   ]
+  }
+ },
+ "finland": {
+  "sources": [
+   {
+    "key": "national",
+    "file": "fi/finland.zip",
+    "address": "https://mobility.mobility-database.fintraffic.fi/static/finland_gtfs.zip",
+    "licence": "CC BY 4.0",
+    "cleared": true,
+    "fetched": "20261222",
+    "days": {
+     "weekday": "20270114",
+     "friday": "20270115",
+     "saturday": "20270102",
+     "sunday": "20270103"
+    },
+    "other_days": [
+     {
+      "why": "the file ends the Åland calendars (buses and island ferries) on 31 December; on 22, 26 and 27 December it has the same number of trips as Åland's own file on an ordinary Thursday, Saturday and Sunday",
+      "routes": "agency_name IN ('Ålandstrafiken', 'AxBuss', 'Viking Line Buss')",
+      "days": {
+       "weekday": "20261222",
+       "friday": "20261222",
+       "saturday": "20261226",
+       "sunday": "20261227"
+      }
+     },
+     {
+      "why": "the calendars of most lines of these two operators end on 31 December, and nobody else serves most of their stops; 22 December is in the school holidays, so school trips are missing",
+      "routes": "agency_name IN ('J. Vainion Liikenne Oy', 'Linja-autoliike Y. Makkonen Ky')",
+      "days": {
+       "weekday": "20261222",
+       "friday": "20261222"
+      }
+     },
+     {
+      "why": "trains and ferries on the first-choice days, as in the other countries; buses and trams are 3% fewer on 7 and 8 January, right after Epiphany",
+      "routes": "route_type::INTEGER BETWEEN 100 AND 199 OR route_type::INTEGER IN (2, 4, 1002)",
+      "days": {
+       "weekday": "20270107",
+       "friday": "20270108"
+      }
+     }
+    ]
+   }
+  ],
+  "ports": {
+   "Helsinki, South Harbour": [
+    60.164,
+    24.9659
+   ],
+   "Helsinki, West Harbour": [
+    60.1491,
+    24.9151
+   ],
+   "Helsinki, Vuosaari": [
+    60.217,
+    25.19
+   ],
+   "Turku": [
+    60.435,
+    22.219
+   ],
+   "Naantali": [
+    60.462,
+    22.042
+   ],
+   "Mariehamn": [
+    60.0911,
+    19.9292
+   ],
+   "Långnäs": [
+    60.1171,
+    20.2999
+   ],
+   "Eckerö": [
+    60.224,
+    19.533
+   ],
+   "Hanko": [
+    59.821,
+    22.975
+   ],
+   "Vaasa": [
+    63.087,
+    21.554
+   ]
+  }
+ }
+}

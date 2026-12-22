@@ -91,6 +91,133 @@
     "Travel times are calculated from Rejseplan's published departure and arrival times, which are used unchanged.",
     "“D-Ticket only” counts regional trains from Germany as far as Tønder, and nothing else in Denmark."
    ]
+  },
+  "estonia": {
+   "name": "Estonia",
+   "outline_relation": 79510,
+   "time_zone": "Europe/Tallinn",
+   "search_code": "ee",
+   "days": {
+    "weekday": "20270107",
+    "friday": "20270108",
+    "saturday": "20270102",
+    "sunday": "20270103"
+   },
+   "platforms_metres": 200,
+   "train_platforms_metres": 400,
+   "timetable": {
+    "url": "https://www.agri.ee/regionaalareng-uhistransport/uhistransport-ja-reisimine/uhistranspordiregistri-avaandmed",
+    "publisher": "Regionaal- ja Põllumajandusministeerium (Estonian Ministry of Regional Affairs and Agriculture)",
+    "licence": "open data, free for everyone to use (no licence named)",
+    "licence_url": "https://www.agri.ee/regionaalareng-uhistransport/uhistransport-ja-reisimine/uhistranspordiregistri-avaandmed"
+   },
+   "walking_paths_url": "https://ftp5.gwdg.de/pub/misc/openstreetmap/download.geofabrik.de/europe-latest.osm.pbf",
+   "ticket_rule": "nowhere",
+   "links": [
+    "latvia",
+    "russia",
+    "finland",
+    "sweden"
+   ],
+   "notes": [
+    "Some small ferries in Estonia are not in the timetable data. Times to those islands can be shorter in reality."
+   ]
+  },
+  "latvia": {
+   "name": "Latvia",
+   "outline_relation": 72594,
+   "time_zone": "Europe/Riga",
+   "search_code": "lv",
+   "days": {
+    "weekday": "20270107",
+    "friday": "20270108",
+    "saturday": "20270102",
+    "sunday": "20270103"
+   },
+   "platforms_metres": 200,
+   "train_platforms_metres": 400,
+   "timetable": {
+    "url": "https://data.gov.lv/dati/lv/dataset/atd-gtfs",
+    "publisher": "Autotransporta direkcija, Rīgas satiksme and Pasažieru vilciens (Vivi)",
+    "licence": "CC0 1.0",
+    "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+   },
+   "walking_paths_url": "https://ftp5.gwdg.de/pub/misc/openstreetmap/download.geofabrik.de/europe-latest.osm.pbf",
+   "ticket_rule": "nowhere",
+   "links": [
+    "estonia",
+    "lithuania",
+    "russia",
+    "belarus",
+    "germany",
+    "sweden"
+   ],
+   "notes": [
+    "City buses and trams of Daugavpils, Liepāja, Rēzekne, Jelgava, Jūrmala, Jēkabpils, Valmiera and Ventspils are missing: their timetables may not be passed on yet. Times there can be shorter in reality."
+   ]
+  },
+  "lithuania": {
+   "name": "Lithuania",
+   "outline_relation": 72596,
+   "time_zone": "Europe/Vilnius",
+   "search_code": "lt",
+   "days": {
+    "weekday": "20270107",
+    "friday": "20270108",
+    "saturday": "20270102",
+    "sunday": "20270103"
+   },
+   "platforms_metres": 200,
+   "train_platforms_metres": 400,
+   "timetable": {
+    "url": "https://www.visimarsrutai.lt/gtfs/",
+    "publisher": "Lietuvos transporto saugos administracija (Lithuanian Transport Safety Administration)",
+    "licence": "not stated",
+    "licence_url": ""
+   },
+   "walking_paths_url": "https://ftp5.gwdg.de/pub/misc/openstreetmap/download.geofabrik.de/europe-latest.osm.pbf",
+   "ticket_rule": "nowhere",
+   "links": [
+    "latvia",
+    "belarus",
+    "poland",
+    "russia",
+    "germany",
+    "sweden"
+   ],
+   "notes": []
+  },
+  "finland": {
+   "name": "Finland",
+   "outline_relation": 54224,
+   "time_zone": "Europe/Helsinki",
+   "search_code": "fi",
+   "days": {
+    "weekday": "20270107",
+    "friday": "20270108",
+    "saturday": "20270102",
+    "sunday": "20270103"
+   },
+   "platforms_metres": 200,
+   "train_platforms_metres": 400,
+   "timetable": {
+    "url": "https://mobility.mobility-database.fintraffic.fi/fi",
+    "publisher": "Fintraffic",
+    "licence": "CC BY 4.0",
+    "licence_url": "https://creativecommons.org/licenses/by/4.0/"
+   },
+   "walking_paths_url": "https://download.openstreetmap.fr/extracts/europe/finland-latest.osm.pbf",
+   "ticket_rule": "nowhere",
+   "links": [
+    "sweden",
+    "norway",
+    "russia",
+    "estonia",
+    "germany"
+   ],
+   "notes": [
+    "Timetables: Fintraffic, CC BY 4.0, converted and cut to four sample days."
+   ]
   }
  }
 }
