@@ -374,7 +374,7 @@ To build from plain dates instead, leave out the `+<fill_date>` parts.
 
 Fields of an entry: `name`; `outline_relation` (OpenStreetMap boundary relation); `time_zone`; `search_code` (country code of the address search); `days` (the dates used, one per kind of day); `platforms_metres` and `train_platforms_metres` (stops of the same name this close are one station, for feeds that list platforms singly; 0: the feed groups them itself); `timetable` (address of the source, publisher, licence, for the credits); `walking_paths_url`; `ticket_rule`; `links` (the neighbours it is joined to); `notes` (sentences for the page's "About").
 
-Two more ways to write a kind of day in `days`: `<date>/<other_date>` takes the trains (and the buses of operators that mostly run trains) from the first date and everything else from the second; the header of the built file names the first. `select_service_days.py --leave-out-contained-trips` leaves out trips that only repeat a part of another one, hop for hop. Both were built for Sweden (`countries/sweden.md`).
+`tidy_service_days.py` leaves out trips that only repeat a part of another one, hop for hop; built for Norway and Sweden (`countries/sweden.md`).
 
 A country is a package of its own (`data/<country>/`): own station numbers from 0, own service days, footpaths and tiles. It never changes because another country is added. `prepare_country.py` takes out stop events where nobody may board or alight (border points), turns extended route types (Sweden) into the basic ones and merges platforms. A service day of a neighbour has one stream more than a German one, `hop_deutschlandticket` (u8, 1 = the ticket counts on this hop), because a trip can lose its cover at a border.
 

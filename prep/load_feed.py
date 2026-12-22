@@ -2,7 +2,7 @@
 
 Usage: python3 -I prep/load_feed.py <feed_folder> <database_file> <temporary_folder> [<version>]
 
-<version> names the feed where it has no feed_info.txt (neighbouring countries).
+<version> names the feed where its feed_info.txt is missing or has no version (neighbouring countries).
 
 Creates the tables agency, routes, trips, stops, calendar, calendar_dates, feed_info,
 stop_times (clock times as seconds) and active (which service runs on which date,
@@ -33,8 +33,11 @@ for name in ["agency", "routes", "trips", "stops", "calendar", "calendar_dates",
         continue
     connection.execute(
         f"CREATE OR REPLACE TABLE {name} AS "
-        f"SELECT * FROM read_csv('{feed_folder}/{name}.txt', header=true, all_varchar=true)"
+        f"SELECT * FROM read_csv('{feed_folder}/{name}.txt', header=true, all_varchar=true, quote='\"', escape='\"')"
     )
+    if name == "feed_info" and "feed_version" not in [row[0] for row in connection.execute("DESCRIBE feed_info").fetchall()]:
+        connection.execute("ALTER TABLE feed_info ADD COLUMN feed_version VARCHAR")
+        connection.execute("UPDATE feed_info SET feed_version = ?", [version])
     print(name, connection.execute(f"SELECT count(*) FROM {name}").fetchone()[0], "rows", flush=True)
 
 
@@ -51,7 +54,7 @@ CREATE OR REPLACE TABLE stop_times AS
 SELECT trip_id, stop_id, stop_sequence::INTEGER AS stop_sequence,
        {seconds('arrival_time')} AS arrival_seconds, {seconds('departure_time')} AS departure_seconds,
        coalesce(pickup_type,'0') <> '1' AS can_board, coalesce(drop_off_type,'0') <> '1' AS can_alight
-FROM read_csv('{feed_folder}/stop_times.txt', header=true, all_varchar=true)
+FROM read_csv('{feed_folder}/stop_times.txt', header=true, all_varchar=true, delim=',', quote='"', escape='"')
 """
 )
 print("stop_times", connection.execute("SELECT count(*) FROM stop_times").fetchone()[0], "rows",

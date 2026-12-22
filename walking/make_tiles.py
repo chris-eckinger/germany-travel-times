@@ -2,7 +2,7 @@
 
   python3 -I walking/make_tiles.py frankfurt <old map.html> <tiles.bin>
       The 948 tiles of the old Frankfurt map, in the order of the old map.
-  python3 -I walking/make_tiles.py germany <graph folder> <relation id> <tiles.bin> [<area.geojson>]
+  python3 -I walking/make_tiles.py germany <graph folder> <relation id> <tiles.bin> [<area.geojson> [<whole outline.geojson>]]
       Every resolution-8 cell whose centre lies inside the outline (the member ways of the OpenStreetMap
       boundary relation, written into the graph folder by extract_walk_graph) and not in the sea
       (coastline.json in the same folder). Sorted by H3 id.
@@ -92,12 +92,12 @@ def land_inside(area, outline_lines, coastline_lines, node_latitude, node_longit
     return land
 
 
-def outline_cells(graph_folder, outline_path, coastline_path, geojson_path):
+def outline_cells(graph_folder, outline_path, coastline_path, geojson_path=None, whole_path=None):
     import shapely
     from shapely.ops import polygonize, unary_union
 
     outline_lines = lines_of(json.load(open(outline_path)))
-    area = unary_union(list(polygonize(unary_union(outline_lines))))
+    whole = area = unary_union(list(polygonize(unary_union(outline_lines))))
     west, south, east, north = area.bounds
     print(f"outline: {len(outline_lines):,} ways, bounds {west:.4f} {south:.4f} {east:.4f} {north:.4f}")
     margin = 0.02
@@ -114,6 +114,8 @@ def outline_cells(graph_folder, outline_path, coastline_path, geojson_path):
     shapely.prepare(area)
     inside = shapely.contains_xy(area, centres[:, 1], centres[:, 0])
     print(f"{int(inside.sum()):,} tiles kept")
+    if whole_path:      # sea included, for make_country_tiles.py: homes on the shore whose tile has its centre in the water
+        json.dump({"type": "Feature", "properties": {}, "geometry": shapely.geometry.mapping(whole)}, open(whole_path, "w"))
     if geojson_path:
         json.dump({"type": "Feature", "properties": {"source": "OpenStreetMap", "licence": "ODbL, © OpenStreetMap contributors"},
                    "geometry": shapely.geometry.mapping(area)}, open(geojson_path, "w"))
@@ -126,6 +128,6 @@ if mode == "frankfurt":
 elif mode == "germany":
     graph_folder, relation = sys.argv[2:4]
     write_tiles(outline_cells(graph_folder, f"{graph_folder}/outline_relation_{relation}.json", f"{graph_folder}/coastline.json",
-                              sys.argv[5] if len(sys.argv) > 5 else None), sys.argv[4])
+                              *sys.argv[5:7]), sys.argv[4])
 else:
     sys.exit(__doc__)
