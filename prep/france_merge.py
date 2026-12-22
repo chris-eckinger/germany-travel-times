@@ -1,0 +1,225 @@
+"""Joins the French timetable files into one timetable without double trips, in the form the other scripts read.
+
+  python3 -I prep/france_merge.py <loaded feeds folder> <index.json> <countries/france-sources.json> <land.geojson> <work folder> <timetable.zip>
+
+Written: <work>/feed.duckdb (the tables of load_feed.py), <work>/sources.json (what every file gave) and <timetable.zip>, which
+holds only transfers.txt with the joined stop ids, for build_change_times.py. Ids are "<file>:<the file's own id>".
+
+ 1. Days. Every file gives its trips of the four main days. A file that has no trips in that week, or far fewer than on the same
+    weekday in the weeks around, gives those of another date instead (settings, "days"; listed in sources.json).
+ 2. Double trips. The files stand in an order (settings, "first", then those with January dates, then by size). A trip goes if a file further up has a trip that calls
+    near the same places (350 m) within a minute for at least 80% of its stops. If half the trips of a line go that way, or a file
+    further up has a line of the same name with the same stops, it is the same line in another edition, and the rest goes too.
+ 3. Stations. Stops with the same name within 200 m (400 m between train stations) become one station, across files; platforms stay with
+    the station their file gives, unless that lies far away. Two trips alike in every stop and time are one.
+ 4. Times that run backwards are set right: a jump of more than 12 hours is midnight, everything else waits for the time before.
+"""
+import collections
+import json
+import math
+import os
+import statistics
+import sys
+import time
+import unicodedata
+import zipfile
+
+import duckdb
+import numpy as np
+import pandas
+import shapely
+
+loaded, index_path, settings_path, land_path, work, timetable = sys.argv[1:7]
+started = time.time()
+settings = json.load(open(settings_path, encoding="utf-8"))
+index = {entry["resource"]: entry for entry in json.load(open(index_path))}
+KINDS = ["weekday", "friday", "saturday", "sunday"]
+MAIN, OTHER = settings["days"]["main"], settings["days"]["other"]
+
+
+def say(*words):
+    print(f"[{time.time() - started:4.0f} s]", *words, flush=True)
+
+
+# 1. which file gives which date
+chosen_dates, sizes, left_out = {}, {}, {}
+for feed in sorted(os.listdir(loaded)):
+    if not os.path.exists(f"{loaded}/{feed}/counts.json"):
+        continue
+    reason = settings["left_out"].get(feed)
+    if reason:
+        left_out[feed] = reason
+        continue
+    counts = json.load(open(f"{loaded}/{feed}/counts.json"))["trips_by_date"]
+    dates = {}
+    for kind in KINDS:
+        main = counts.get(MAIN[kind], 0)
+        of_year = [[counts[date] for date in OTHER[kind] if date[:4] == year and counts.get(date)] for year in ("2027", "2026")]
+        usual = statistics.median(of_year[0] or of_year[1] or [0])           # January if the file has any, else December
+        enough = [date for date in OTHER[kind] if counts.get(date) and counts[date] >= 0.7 * usual]
+        if kind in settings["days"]["instead"].get(feed, {}):                    # chosen by hand: a line closed on the main day
+            dates[kind] = settings["days"]["instead"][feed][kind]
+        elif main and main >= 0.7 * usual:
+            dates[kind] = MAIN[kind]
+        elif enough:
+            dates[kind] = enough[0]
+    if dates:
+        chosen_dates[feed], sizes[feed] = dates, max(counts.get(date, 0) for date in dates.values())
+    else:
+        left_out[feed] = "no trips on any of the days looked at (expired, not yet valid or demand services only)"
+order = [feed for feed in settings["first"] if feed in chosen_dates] + sorted((feed for feed in chosen_dates if feed not in settings["first"]), key=lambda feed: (feed in settings["last"], any(date[:4] == "2026" for date in chosen_dates[feed].values()), -sizes[feed], feed))
+say(f"{len(order)} files with trips, {len(left_out)} left out; {sum(any(dates.get(kind, MAIN[kind]) != MAIN[kind] for kind in KINDS) for dates in chosen_dates.values())} of them give another date for some kind of day")
+
+target = f"{work}/feed.duckdb"
+if os.path.exists(target):
+    os.remove(target)
+connection = duckdb.connect(target)
+connection.execute(f"PRAGMA memory_limit='7GB'; PRAGMA threads=4; SET preserve_insertion_order=false; SET temp_directory='{work}/tmp'")
+connection.execute("""CREATE TEMP TABLE runs (n BIGINT, place_in_order INTEGER, feed VARCHAR, trip VARCHAR, route VARCHAR, days UTINYINT);
+    CREATE TEMP TABLE events (n BIGINT, place INTEGER, stop VARCHAR, arrival INTEGER, departure INTEGER, can_board BOOLEAN, can_alight BOOLEAN);
+    CREATE TEMP TABLE all_stops (stop VARCHAR, name VARCHAR, latitude DOUBLE, longitude DOUBLE, parent VARCHAR);
+    CREATE TEMP TABLE all_routes (route VARCHAR, operator VARCHAR, line VARCHAR, route_type INTEGER);
+    CREATE TEMP TABLE all_transfers (start VARCHAR, finish VARCHAR, kind VARCHAR, seconds INTEGER, from_route VARCHAR, to_route VARCHAR, from_trip VARCHAR, to_trip VARCHAR)""")
+count = 0
+for number, feed in enumerate(order):
+    folder = f"{loaded}/{feed}"
+    days = " UNION ALL ".join(f"SELECT service_id, {1 << KINDS.index(kind)} AS bit FROM '{folder}/active.parquet' WHERE date='{date}'" for kind, date in chosen_dates[feed].items())
+    without = " AND ".join(f"NOT regexp_matches(coalesce(r.operator,''), '{pattern}')" for pattern in settings["operators_left_out"]) or "true"
+    connection.execute(f"""INSERT INTO runs SELECT {count} + row_number() OVER (ORDER BY t.trip_id), {number}, '{feed}', '{feed}:'||t.trip_id, '{feed}:'||t.route_id, d.days
+        FROM '{folder}/trips.parquet' t JOIN (SELECT service_id, bit_or(bit) AS days FROM ({days}) GROUP BY 1) d USING(service_id) JOIN '{folder}/routes.parquet' r USING(route_id)
+        WHERE {without} AND r.route_type <> 1100""")
+    connection.execute(f"""INSERT INTO events SELECT r.n, e.place, '{feed}:'||e.stop_id, e.arrival, e.departure, e.pickup<>'1', e.dropoff<>'1' FROM '{folder}/times.parquet' e JOIN runs r ON r.trip = '{feed}:'||e.trip_id WHERE r.place_in_order={number}""")
+    connection.execute(f"""INSERT INTO all_stops SELECT '{feed}:'||s.stop_id, any_value(coalesce(s.stop_name, p.stop_name, '')), any_value(coalesce(try_cast(s.stop_lat AS DOUBLE), try_cast(p.stop_lat AS DOUBLE))), any_value(coalesce(try_cast(s.stop_lon AS DOUBLE), try_cast(p.stop_lon AS DOUBLE))),
+        any_value(CASE WHEN p.stop_id IS NOT NULL AND p.stop_id<>s.stop_id THEN '{feed}:'||p.stop_id END) FROM '{folder}/stops.parquet' s LEFT JOIN '{folder}/stops.parquet' p ON p.stop_id=s.parent_station WHERE s.stop_id IS NOT NULL GROUP BY s.stop_id""")
+    connection.execute(f"INSERT INTO all_routes SELECT '{feed}:'||route_id, any_value(operator), any_value(CASE WHEN line='' THEN line_name ELSE line END), any_value(route_type) FROM '{folder}/routes.parquet' GROUP BY route_id")
+    p = lambda column: f"CASE WHEN {column} IS NOT NULL THEN '{feed}:'||{column} END"
+    connection.execute(f"""INSERT INTO all_transfers SELECT DISTINCT {p('from_stop_id')}, {p('to_stop_id')}, coalesce(transfer_type,'0'), try_cast(try_cast(min_transfer_time AS DOUBLE) AS INTEGER), {p('from_route_id')}, {p('to_route_id')}, {p('from_trip_id')}, {p('to_trip_id')}
+        FROM '{folder}/transfers.parquet' WHERE from_stop_id IS NOT NULL AND to_stop_id IS NOT NULL""")
+    count = connection.execute("SELECT coalesce(max(n),0) FROM runs").fetchone()[0]
+one = lambda query: connection.execute(query).fetchone()[0]
+say(f"{one('SELECT count(*) FROM runs'):,} trips and {one('SELECT count(*) FROM events'):,} stop events read")
+
+# stops without a usable position, and trips that never touch France
+connection.execute("CREATE TEMP TABLE odd AS SELECT stop FROM all_stops WHERE latitude IS NULL OR longitude IS NULL OR latitude NOT BETWEEN 34 AND 62 OR longitude NOT BETWEEN -11 AND 30")
+say("stop events at stops without a usable position, left out:", one("SELECT count(*) FROM events SEMI JOIN odd USING(stop)"))
+connection.execute("DELETE FROM events WHERE stop IN (SELECT stop FROM odd)")
+land = shapely.from_geojson(json.dumps(json.load(open(land_path))["geometry"])).simplify(0.002)
+shapely.prepare(land)
+stops = connection.execute("SELECT stop, latitude, longitude FROM all_stops WHERE stop IN (SELECT DISTINCT stop FROM events) AND latitude BETWEEN 41 AND 51.5 AND longitude BETWEEN -5.5 AND 10").fetchnumpy()
+near = shapely.dwithin(land, shapely.points(stops["longitude"], stops["latitude"]), 0.01)
+connection.register("inside_view", pandas.DataFrame({"stop": stops["stop"][near]}))
+connection.execute("CREATE TEMP TABLE french AS SELECT stop FROM inside_view; CREATE TEMP TABLE touching AS SELECT n FROM events SEMI JOIN french USING(stop) GROUP BY n HAVING count(*)>0")
+say("trips without any stop in France, left out:", one("SELECT count(*) FROM runs ANTI JOIN touching USING(n)"))
+connection.execute("DELETE FROM runs WHERE n NOT IN (SELECT n FROM touching); DELETE FROM events WHERE n NOT IN (SELECT n FROM touching)")
+
+# 4. times that run backwards
+connection.execute("""CREATE TEMP TABLE fixed AS WITH a AS (SELECT *, lag(departure) OVER w AS before FROM events WINDOW w AS (PARTITION BY n ORDER BY place)),
+    b AS (SELECT *, 86400*sum(CASE WHEN before-arrival > 43200 THEN 1 ELSE 0 END) OVER (PARTITION BY n ORDER BY place) AS plus FROM a),
+    c AS (SELECT n, place, stop, arrival AS was_arrival, departure AS was_departure, arrival+plus AS arrival, departure+plus + CASE WHEN arrival-departure > 43200 THEN 86400 ELSE 0 END AS departure, can_board, can_alight FROM b),
+    d AS (SELECT *, max(greatest(arrival,departure)) OVER (PARTITION BY n ORDER BY place ROWS BETWEEN UNBOUNDED PRECEDING AND 1 PRECEDING) AS latest FROM c)
+    SELECT n, place, stop, greatest(arrival, coalesce(latest,arrival))::INTEGER AS arrival, greatest(arrival, departure, coalesce(latest,arrival))::INTEGER AS departure, can_board, can_alight, was_arrival, was_departure FROM d""")
+say("stop events whose times were set right:", one("SELECT count(*) FROM fixed WHERE arrival<>was_arrival OR departure<>was_departure"), "in trips:", one("SELECT count(DISTINCT n) FROM fixed WHERE arrival<>was_arrival OR departure<>was_departure"))
+connection.execute("DROP TABLE events; CREATE TEMP TABLE events AS SELECT n, row_number() OVER (PARTITION BY n ORDER BY place)::INTEGER AS place, stop, arrival, departure, can_board, can_alight FROM fixed; DROP TABLE fixed")
+
+# 2. double trips
+connection.execute("""CREATE TEMP TABLE points AS SELECT e.n, e.place, r.place_in_order AS f, r.days, (s.longitude*76500)::BIGINT AS x, (s.latitude*111195)::BIGINT AS y, e.departure//60 AS m
+        FROM events e JOIN runs r USING(n) JOIN all_stops s USING(stop);
+    CREATE TEMP TABLE lengths AS SELECT n, count(*) AS stops, any_value(f) AS f FROM points GROUP BY n;
+    CREATE TEMP TABLE anchors AS SELECT p.*, stops FROM points p JOIN lengths l USING(n) WHERE place IN (1, stops, 1+stops//2)""")
+connection.execute("""CREATE TEMP TABLE candidates AS SELECT n, other FROM (
+      SELECT a.n, a.place, p.n AS other FROM (SELECT n, place, f, days, x, y, x//350+dx AS cx, y//350+dy AS cy, m+dm AS cm FROM anchors, (SELECT unnest([-1,0,1]) AS dx), (SELECT unnest([-1,0,1]) AS dy), (SELECT unnest([-1,0,1]) AS dm)) a
+      JOIN (SELECT *, x//350 AS cx, y//350 AS cy FROM points) p ON p.cx=a.cx AND p.cy=a.cy AND p.m=a.cm
+      WHERE p.f<a.f AND (p.days&a.days)>0 AND (p.x-a.x)*(p.x-a.x)+(p.y-a.y)*(p.y-a.y)<=122500) GROUP BY n, other HAVING count(DISTINCT place)>=2""")
+say(f"{one('SELECT count(*) FROM candidates'):,} pairs of trips looked at closely")
+connection.execute("""CREATE TEMP TABLE pairs AS SELECT c.n, c.other, count(DISTINCT a.place) AS found FROM candidates c JOIN points a ON a.n=c.n JOIN points b ON b.n=c.other AND abs(a.m-b.m)<=1 AND (b.x-a.x)*(b.x-a.x)+(b.y-a.y)*(b.y-a.y)<=122500 GROUP BY 1,2;
+    CREATE TEMP TABLE same AS SELECT p.n, p.other, (r.days & o.days) AS days FROM pairs p JOIN lengths l USING(n) JOIN runs r ON r.n=p.n JOIN runs o ON o.n=p.other WHERE found >= 0.8*stops;
+    CREATE TEMP TABLE double AS SELECT n, bit_or(days) AS days FROM same GROUP BY n""")
+say(f"{one('SELECT count(*) FROM double'):,} trips are in a file further up")
+# lines of which at least half went, and lines of the same name with the same stops further up
+connection.execute("""CREATE TEMP TABLE line_share AS SELECT r.route, count(*) AS trips, count(d.n) AS gone FROM runs r LEFT JOIN double d USING(n) GROUP BY 1;
+    CREATE TEMP TABLE line_stops AS SELECT DISTINCT r.route, r.place_in_order AS f, regexp_replace(lower(coalesce(a.line,'')), '^(ligne|bus|tram|car)? *0*', '') AS line, a.route_type=2 AS train, p.x//200*200+100 AS x, p.y//200*200+100 AS y FROM points p JOIN runs r USING(n) JOIN all_routes a USING(route) WHERE NOT EXISTS (SELECT 1 FROM double d WHERE d.n=p.n AND d.days=r.days);
+    CREATE TEMP TABLE twins AS WITH number AS (SELECT route, count(*) AS stops FROM line_stops GROUP BY 1),
+      met AS (SELECT DISTINCT a.route, b.route AS other, a.x, a.y FROM line_stops a JOIN line_stops b ON a.line=b.line AND a.line<>'' AND NOT a.train AND NOT b.train AND b.f<a.f AND abs(a.x-b.x)<=200 AND abs(a.y-b.y)<=200)
+      SELECT route, arg_max(other, met) AS other FROM (SELECT route, other, count(*) AS met FROM met GROUP BY 1,2) JOIN number USING(route) WHERE met>=0.8*stops AND stops>=4 GROUP BY 1""")
+connection.execute("""CREATE TEMP TABLE other_edition AS SELECT route FROM line_share JOIN all_routes USING(route) WHERE gone>=0.5*trips AND trips>gone AND route_type<>2 UNION SELECT route FROM twins""")
+rest = connection.execute("SELECT count(*) FROM runs r SEMI JOIN other_edition USING(route) WHERE NOT EXISTS (SELECT 1 FROM double d WHERE d.n=r.n AND d.days=r.days)").fetchone()[0]
+say(f"{one('SELECT count(*) FROM other_edition'):,} lines are another edition of a line further up ({one('SELECT count(*) FROM twins'):,} by name and stops); their other {rest:,} trips go too")
+connection.execute("""CREATE TEMP TABLE kept AS SELECT r.n, r.feed, r.trip, r.route, (r.days & ~coalesce(d.days,0)::UTINYINT)::UTINYINT AS days FROM runs r LEFT JOIN double d USING(n) WHERE r.route NOT IN (SELECT route FROM other_edition);
+    DELETE FROM kept WHERE days=0""")
+
+# 3. stations
+used = connection.execute("""SELECT s.stop, any_value(s.name), any_value(s.latitude), any_value(s.longitude), any_value(s.parent), bool_or(a.route_type=2) FROM events e JOIN kept k USING(n) JOIN all_routes a USING(route) JOIN all_stops s USING(stop) GROUP BY s.stop""").fetchall()
+parents = {row[0]: row[1:] for row in connection.execute("SELECT s.stop, s.name, s.latitude, s.longitude FROM all_stops s WHERE stop IN (SELECT parent FROM all_stops)").fetchall()}
+metres = lambda a, b, c, d: math.hypot((a - c) * 111195, (b - d) * 111195 * math.cos(math.radians(a)))
+root_of, roots, far = {}, {}, 0
+for stop, name, latitude, longitude, parent, train in used:
+    root, facts = stop, (name, latitude, longitude)
+    if parent in parents and parents[parent][1] is not None:
+        if metres(latitude, longitude, *parents[parent][1:]) <= (1000 if train else 400):
+            root, facts = parent, parents[parent]
+        else:
+            far += 1
+    root_of[stop] = root
+    roots[root] = (*facts, train or (root in roots and roots[root][3]))
+plain = lambda name: " ".join("".join(letter if letter.isalnum() else " " for letter in unicodedata.normalize("NFKD", name.lower().replace("œ", "oe")) if not unicodedata.combining(letter)).split())
+leader = {root: root for root in roots}
+
+
+def lead(root):
+    while leader[root] != root:
+        leader[root] = root = leader[leader[root]]
+    return root
+
+
+CELL = 0.0055                                                       # a little over 400 m, north to south; two cells are looked at to either side
+squares = collections.defaultdict(list)
+for root in sorted(roots):
+    name, latitude, longitude, train = roots[root]
+    key, row, column = plain(name), int(latitude // CELL), int(longitude // CELL)
+    if not key:
+        continue
+    for up in (-1, 0, 1):
+        for right in (-2, -1, 0, 1, 2):
+            for other in squares.get((key, row + up, column + right), ()):
+                if metres(latitude, longitude, *roots[other][1:3]) <= (400 if train and roots[other][3] else 200):
+                    leader[lead(root)] = lead(other)
+    squares[key, row, column].append(root)
+members = collections.defaultdict(list)
+for root in roots:
+    members[lead(root)].append(root)
+say(f"{len(used):,} stops in use, {far:,} too far from the station their file names, {len(roots):,} stations in the files, {len(members):,} after joining")
+rows = []
+for head, group in members.items():
+    rows.append((head, roots[head][0], sum(roots[root][1] for root in group) / len(group), sum(roots[root][2] for root in group) / len(group), None))
+rows += [(root, roots[root][0], roots[root][1], roots[root][2], lead(root)) for root in roots if lead(root) != root]
+rows += [(stop, name, latitude, longitude, lead(root_of[stop])) for stop, name, latitude, longitude, _, _ in used if stop not in roots]
+connection.register("rows_view", pandas.DataFrame(rows, columns=["stop_id", "stop_name", "lat", "lon", "parent_station"]))
+connection.execute("CREATE TABLE stops AS SELECT stop_id, stop_name, lat::VARCHAR AS stop_lat, lon::VARCHAR AS stop_lon, nullif(parent_station,'')::VARCHAR AS parent_station FROM rows_view")
+# trips alike in every station, time and permission: one stays
+connection.execute("""CREATE TEMP TABLE alike AS SELECT k.n, k.days, hash(list((coalesce(s.parent_station, s.stop_id), e.arrival, e.departure, e.can_board, e.can_alight) ORDER BY e.place)) AS signature FROM kept k JOIN events e USING(n) JOIN stops s ON s.stop_id=e.stop GROUP BY k.n, k.days;
+    CREATE TEMP TABLE final AS SELECT n, sum(bit)::UTINYINT AS days FROM (SELECT min(n) AS n, bit FROM alike, (SELECT unnest([1,2,4,8]) AS bit) WHERE (days & bit)>0 GROUP BY signature, bit) GROUP BY n""")
+connection.execute(f"""CREATE TABLE trips AS SELECT k.trip AS trip_id, k.route AS route_id, k.trip AS service_id FROM kept k SEMI JOIN final USING(n);
+    CREATE TABLE active AS SELECT date, k.trip AS service_id FROM final f JOIN kept k USING(n) JOIN (SELECT unnest([1,2,4,8]) AS bit, unnest({[MAIN[kind] for kind in KINDS]}) AS date) b ON (f.days & b.bit)>0;
+    CREATE TABLE stop_times AS SELECT k.trip AS trip_id, e.stop AS stop_id, e.place AS stop_sequence, e.arrival AS arrival_seconds, e.departure AS departure_seconds, e.can_board, e.can_alight FROM events e JOIN kept k USING(n) SEMI JOIN final USING(n) ORDER BY trip_id, stop_sequence;
+    CREATE TABLE routes AS SELECT route AS route_id, 'a:'||operator AS agency_id, line AS route_short_name, route_type::VARCHAR AS route_type FROM all_routes WHERE route IN (SELECT route_id FROM trips);
+    CREATE TABLE agency AS SELECT DISTINCT agency_id, substr(agency_id,3) AS agency_name FROM routes;
+    CREATE TABLE feed_info AS SELECT '{max(entry.get('updated') or '' for entry in index.values())[:10]}' AS feed_version, 'joined from the files in countries/france.md' AS feed_publisher_name""")
+say(f"{one('SELECT count(*) FROM trips'):,} trips stay,", {kind: one(f"SELECT count(*) FROM active WHERE date='{MAIN[kind]}'") for kind in KINDS})
+
+# change times
+with zipfile.ZipFile(timetable, "w", zipfile.ZIP_DEFLATED) as archive:
+    path = f"{work}/transfers.txt"
+    connection.execute(f"""COPY (SELECT start AS from_stop_id, finish AS to_stop_id, kind AS transfer_type, CASE WHEN seconds BETWEEN 0 AND 65534 THEN seconds END AS min_transfer_time, from_route AS from_route_id, to_route AS to_route_id, from_trip AS from_trip_id, to_trip AS to_trip_id FROM all_transfers
+        WHERE start IN (SELECT stop_id FROM stops) AND finish IN (SELECT stop_id FROM stops) ORDER BY ALL) TO '{path}' (HEADER, DELIMITER ',')""")
+    archive.write(path, "transfers.txt")
+    os.remove(path)
+
+given = {row[0]: row[1:] for row in connection.execute("SELECT feed, count(*), " + ", ".join(f"count(*) FILTER (WHERE (days & {1 << i})>0)" for i in range(4)) + " FROM runs GROUP BY feed").fetchall()}
+stayed = {row[0]: row[1:] for row in connection.execute("SELECT k.feed, count(*), " + ", ".join(f"count(*) FILTER (WHERE (f.days & {1 << i})>0)" for i in range(4)) + " FROM final f JOIN kept k USING(n) GROUP BY k.feed").fetchall()}
+report = {"left_out": {feed: {"reason": why, **{key: index.get(feed, {}).get(key) for key in ("dataset_title", "publisher", "licence", "page", "area", "title")}} for feed, why in left_out.items()}, "files": []}
+for feed in order:
+    entry = index.get(feed, {})
+    report["files"].append({"file": feed, **{key: entry.get(key) for key in ("dataset_title", "title", "publisher", "licence", "page", "area", "updated", "start", "end")},
+                            "dates": chosen_dates[feed], "trips": dict(zip(KINDS, given.get(feed, (0,) * 5)[1:])), "used": dict(zip(KINDS, stayed.get(feed, (0,) * 5)[1:]))})
+json.dump(report, open(f"{work}/sources.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+say(f"{sum(any(entry['used'].values()) for entry in report['files'])} files are used")

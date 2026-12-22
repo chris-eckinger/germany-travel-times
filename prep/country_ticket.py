@@ -37,7 +37,17 @@ def denmark(trip, departure, arrival):
     return trip["route_type"] == RAIL and trip["touches_germany"] and all(named)
 
 
-RULES = {"luxembourg": luxembourg, "netherlands": netherlands, "denmark": denmark}
+# The two French border stations up to which the ticket counts on the regional trains of the Palatinate
+FRANCE_COVERED = ("wissembourg", "lauterbourg")
+
+
+def france(trip, departure, arrival):
+    """Regional trains that come from Germany or go there, as far as Wissembourg and Lauterbourg."""
+    named = [station["country"] == "germany" or station["name"].lower().startswith(FRANCE_COVERED) for station in (departure, arrival)]
+    return trip["route_type"] == RAIL and trip["touches_germany"] and all(named)
+
+
+RULES = {"luxembourg": luxembourg, "netherlands": netherlands, "denmark": denmark, "france": france}
 
 
 def is_long_distance(trip):
