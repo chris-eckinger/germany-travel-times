@@ -171,14 +171,14 @@ async function loadMixedTiles(manifest, reportProgress) {
 // Other countries (countries.js): their tiles stand behind Germany's, which keep their numbers, and tiles near a border
 // gain the neighbour's stations. Returns a new tiles object; tiles.homeCount says how many of its tiles are Germany's.
 export async function addCountryTiles(home, countries, canonical, reportProgress) {
-  const groupsOf = (part) => (countries.isFine ? [part.tiles.split, part.tiles.coarse] : [part.tiles.coarse]);
+  const groupsOf = (part) => (part.isFine ? [part.tiles.split, part.tiles.coarse] : [part.tiles.coarse]);
   const partCount = countries.parts.reduce((sum, part) => sum + groupsOf(part).reduce((parts, group) => parts + group.parts.length, 0), 0) + countries.links.length;
   let done = 0;
   const step = () => reportProgress(++done / partCount);
   const pieces = [{ tiles: home, stationOffset: -1 }];
   for (const part of countries.parts) {
     let tiles;
-    if (countries.isFine) {
+    if (part.isFine) {
       const [split, coarse] = [await loadFinerGroup(part.tiles.split, step), await loadFinerGroup(part.tiles.coarse, step)];
       coarse.keep = new Uint8Array(coarse.count).fill(1);
       for (let child = 0; child < split.count; child += 7) {
