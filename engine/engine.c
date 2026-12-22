@@ -28,7 +28,8 @@ typedef unsigned char uint8_t; typedef unsigned short uint16_t; typedef int int3
 #define EXHAUSTED (-0x7fffffff - 1)
 #define DEFAULT_CHANGE_PART_SECONDS 60    /* each half of a change, as long as set_change_times has not been called */
 #define CHANGE_UNIT_SECONDS 15            /* the free first boarding is kept in a pair in steps of this */
-#define CHANGE_UNIT_LIMIT 27               /* and holds from -4 to 27 of these steps, in 5 bits */
+#define CHANGE_UNIT_BITS 7                /* and holds from -4 to 123 of these steps, in 7 bits: each half of a change up to 30:45 */
+#define CHANGE_UNIT_LIMIT 123
 #define CHANGE_UNIT_LEAST (-4)
 #define CHANGE_CLASS_LIMIT 256
 #define MODE_TRAIN 2                      /* kinds of vehicle: 0 bus, tram and all others, 1 underground and suburban rail, 2 train */
@@ -126,12 +127,12 @@ EXPORT(memory_bytes) uint32_t memory_bytes(void) {
 // A change takes the getting-off part of the one vehicle and the boarding part of the other (TECHNICAL-NOTES 3.3). "leave" has
 // the boarding part taken off already; a question to a profile adds the getting-off part. The first boarding of a
 // journey needs no change time, so every pair also remembers what was taken off for it: "arrive" holds the arrival in its upper
-// 27 bits and, in the lower 5, 27 minus the steps of 15 seconds taken off. Comparing the packed numbers compares the arrivals; among
+// 25 bits and, in the lower 7, 123 minus the steps of 15 seconds taken off. Comparing the packed numbers compares the arrivals; among
 // equal ones the pair with more taken off is the better one, because it can be reached later as a first boarding.
 typedef struct { int32_t leave, arrive; } Pair;
-static inline int32_t pack_arrival(int32_t arrival, int32_t taken_off_units) { return arrival * 32 + (CHANGE_UNIT_LIMIT - taken_off_units); }
-static inline int32_t arrival_of(int32_t packed) { return packed >> 5; }
-static inline int32_t taken_off(int32_t packed) { return (CHANGE_UNIT_LIMIT - (packed & 31)) * CHANGE_UNIT_SECONDS; }
+static inline int32_t pack_arrival(int32_t arrival, int32_t taken_off_units) { return arrival * (1 << CHANGE_UNIT_BITS) + (CHANGE_UNIT_LIMIT - taken_off_units); }
+static inline int32_t arrival_of(int32_t packed) { return packed >> CHANGE_UNIT_BITS; }
+static inline int32_t taken_off(int32_t packed) { return (CHANGE_UNIT_LIMIT - (packed & ((1 << CHANGE_UNIT_BITS) - 1))) * CHANGE_UNIT_SECONDS; }
 // What the scan needs of a station at every hop, in one piece of 32 bytes, so that a hop costs one visit to memory for the
 // station where it sets down and one for the station where it picks up. The full list of pairs lies elsewhere and is
 // visited only when a pair is really added.
@@ -707,7 +708,7 @@ static inline __attribute__((always_inline)) void scan_hops(const int32_t revers
                     // The last boarding here beats this one when it left late enough even for the shortest boarding part and arrives
                     // no later: then it does so as a first boarding too, because at least that part was taken off it.
                     StationState *state = &station_states[board_station];
-                    if (!(state->boarding.leave >= board_time - least_part && state->boarding.arrive <= best * 32 + 31))
+                    if (!(state->boarding.leave >= board_time - least_part && state->boarding.arrive <= best * (1 << CHANGE_UNIT_BITS) + (1 << CHANGE_UNIT_BITS) - 1))
                         board(state, board_station, board_time, trip_modes[trip], best);
                 }
             }

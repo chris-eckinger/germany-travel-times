@@ -44,6 +44,7 @@ if own_file:
             own += 1
 rows = sorted(set(station_rows))
 assert len(rows) <= 200, "too many different change times"
+assert max(max(row[:3]) + row[3] for row in rows) <= 1845, "a half of a change is longer than the engine holds (engine.c: CHANGE_UNIT_LIMIT)"
 number_of = {row: number for number, row in enumerate(rows)}
 streams["change_row"] = np.array([number_of[row] for row in station_rows], dtype="<u1")
 streams["change_rows"] = np.array(rows, dtype="<i4").reshape(-1)
