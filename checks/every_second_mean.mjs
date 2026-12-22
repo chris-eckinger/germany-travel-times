@@ -12,7 +12,7 @@ import { PLACES } from "./search_timing.mjs";
 
 const argument = (name, fallback) => { const at = process.argv.indexOf("--" + name); return at >= 0 ? process.argv[at + 1] : fallback; };
 const kinds = argument("kinds", "weekday,friday,saturday,sunday").split(","), placeCount = Number(argument("places", PLACES.length)), every = Number(argument("every", 499));
-const TICKET_PLACES = [0, 4], DAY = 86400, SLACK = 120, NEVER = 0x3fffffff;
+const TICKET_PLACES = [0, 4], DAY = 86400, NEVER = 0x3fffffff;
 const EARTH_RADIUS_METRES = 6371008.8, METRES_PER_SECOND = 4.8 / 3.6, DETOUR = 1.33;                // as checks/tiles_host.mjs
 const directWalkSeconds = (tiles, from, to) => {
   const radians = Math.PI / 180e7, latitudeA = tiles.latitudeE7[from] * radians, latitudeB = tiles.latitudeE7[to] * radians;
@@ -38,10 +38,10 @@ for (const kind of kinds) for (const ticketMode of ["all", "deutschlandticket"])
         if (!count) continue;
         const pairs = new Int32Array(engine.memory.buffer, engine.profile_data(station), 2 * count);
         for (let index = 0; index < count; index++) {
-          // "to": leave the station at pairs[2i] at the latest (change slack included), be at the place at pairs[2i+1].
-          // "from": pairs hold minus (arrival at the station + slack) and minus (leaving the place).
-          const through = direction === "to" ? pairs[2 * index] - walk + SLACK : -pairs[2 * index + 1];
-          const there = direction === "to" ? pairs[2 * index + 1] : -pairs[2 * index] - SLACK + walk;
+          // "to": leave the station at pairs[2i] at the latest (change time taken off), be at the place at pairs[2i+1].
+          // "from": pairs hold minus (arrival at the station + change time) and minus (leaving the place).
+          const through = direction === "to" ? pairs[2 * index] - walk + takenOff(pairs[2 * index + 1]) : -arrivalOfPair(pairs[2 * index + 1]);
+          const there = direction === "to" ? arrivalOfPair(pairs[2 * index + 1]) : -pairs[2 * index] - takenOff(pairs[2 * index + 1]) + walk;
           // Every pair on its own, for all the seconds it can serve: no use of the order of the list.
           for (let second = Math.min(through, DAY - 1); second >= 0 && there < arrival[second]; second--) arrival[second] = there;
         }

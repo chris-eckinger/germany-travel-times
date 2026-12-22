@@ -95,7 +95,7 @@ export function createCalculations(manifest, tiles, store, onChange, countries =
     engine.worker.onmessage = (event) => receive(engine, event.data);
     engine.worker.onerror = (event) => fail(engine, "The calculation stopped: " + (event.message || "the background worker could not run") + ". The device may have too little free memory.");
     const day = manifest.days[kindOfDay];
-    engine.worker.postMessage({ type: "start", usualSpeed: usualSpeed(), kindOfDay, ticketMode, engineFile: manifest.engine.file, footpathsFile: manifest.footpaths.file.file,
+    engine.worker.postMessage({ type: "start", usualSpeed: usualSpeed(), kindOfDay, ticketMode, engineFile: manifest.engine.file, stationsFile: manifest.stations.file.file, footpathsFile: manifest.footpaths.file.file,
       tableFiles: [day.tables.yesterday, day.tables.today, day.tables.tomorrow].map((kind) => manifest.days[kind].file.file),
       tableKinds: [day.tables.yesterday, day.tables.today, day.tables.tomorrow], countries,
       tiles: { count: tiles.count, homeCount: tiles.homeCount, latitudeE7: tiles.latitudeE7, longitudeE7: tiles.longitudeE7, accessOffsets: tiles.accessOffsets, accessStations: tiles.accessStations, accessSeconds: tiles.accessSeconds } });
