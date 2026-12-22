@@ -1,6 +1,6 @@
 # Italy: timetable, licences and gaps (December 2026)
 
-**State:** the timetable, stations, change times and service days are built twice, from all sources and from the cleared ones. Walking times are not calculated. No timetable data is in the repository yet: only scripts, settings and these notes.
+**State:** the timetable, stations, change times and service days are built twice, from all sources and from the cleared ones. Walking times are calculated for the complete version only. Nothing made from the timetables is in the repository: only scripts, settings and these notes.
 
 Build: `./build_country_of_many_files.sh italy <complete|cleared>`. Sources, with address, publisher, licence and `cleared`: `italy-sources.json`, in order of precedence.
 
@@ -37,6 +37,13 @@ Trains 7, 8, 2 and 3 January 2027, buses 7, 8, 9 and 10 January. If an operator'
 - Change times of 0 seconds (Parma, Trento) are left out.
 - Stations of different railways within 200 m are one station.
 
+## Walking times (complete version)
+
+- 387,410 coarse and 1,094,002 fine tiles; 1,797 coarse tiles left out as water; 172,160 stations, 168 of them more than the allowed distance from any path. The long part takes about 27 minutes on 4 cores.
+- Tiles and footpaths are 36 MB, the border strip 80 MB, service days, stations and trip facts about 20 MB. The merged timetable is 142 MB, above the 90 MB for one file.
+- Checked: 40 random tiles calculated again independently, 223 entries, no difference. `check_tables.py` finds nothing but “centre of tile” for fine tiles: it expects coarse ones only; a separate comparison of centres in both sizes found no wrong one.
+- Ports for ferries abroad in the border strip are entered by hand in `italy-sources.json` (`ports`).
+
 ## Gaps
 
 - **No valid file:** city and regional buses in Umbria, Marche, Basilicata (except FAL), Vicenza, Belluno, Como, most of Lazio outside Rome (Cotral buses: the file holds one day of 2025), the Udine–Cividale railway, the railways of Ferrovie del Sud Est in Apulia.
@@ -55,4 +62,4 @@ Trains 7, 8, 2 and 3 January 2027, buses 7, 8, 9 and 10 January. If an operator'
 ## Not checked
 
 - Bus times against the operators' own timetables. For trains, only the fastest times on eight routes were looked at (Rome to Milan 2 h 59, Naples to Rome 1 h 08).
-- The walking times and everything after them.
+- The joins to the neighbouring countries and the map on the website.
