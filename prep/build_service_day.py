@@ -33,7 +33,7 @@ database_file, temporary_folder, kind, output_folder = sys.argv[1:5]
 country, outlines = sys.argv[5:7] if len(sys.argv) > 5 else (None, None)
 started = time.time()
 connection = duckdb.connect(database_file, read_only=True)
-connection.execute("PRAGMA memory_limit='5GB'")
+connection.execute(f"PRAGMA memory_limit='{os.environ.get('PREP_MEMORY', '5GB')}'")
 connection.execute("PRAGMA threads=2")
 connection.execute(f"PRAGMA temp_directory='{temporary_folder}'")
 
