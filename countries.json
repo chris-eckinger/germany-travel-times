@@ -141,10 +141,10 @@
    "platforms_metres": 200,
    "train_platforms_metres": 400,
    "timetable": {
-    "url": "https://dujpp.si",
+    "url": "https://dujpp.si/gtfs/dujpp-ijpp.zip",
     "publisher": "DUJPP (IJPP), changed",
-    "licence": "to be read before publication",
-    "licence_url": ""
+    "licence": "CC BY-SA 4.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/4.0/deed.en"
    },
    "walking_paths_url": "https://download.geofabrik.de/europe/slovenia-latest.osm.pbf",
    "ticket_rule": "nowhere",
