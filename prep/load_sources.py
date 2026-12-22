@@ -14,6 +14,7 @@ What is done to each file:
   - every identifier gets the source's name in front; extended route types become the basic ones 0 to 7 (the published one stays in
     routes.route_type_original); a line without a short name gets its long one;
   - missing optional files and columns count as empty; trips given by headway (frequencies.txt) are written out one by one, at most one a minute;
+  - "other_clock" lists stops whose times the file gives on another clock, with the minutes to add and the reason;
   - "only_agencies" keeps the trips of these operators (agency_id) alone, with the reason in the source list.
 Then trips that two sources share are kept once: a trip is a repeat when at least MATCHED_SHARE of its stops, and at least
 MATCHED_STOPS of them, are served by one trip of an earlier source in the same minute within MATCHED_METRES.
@@ -181,6 +182,9 @@ def main():
         nowhere = connection.execute("SELECT count(*) FROM new_stops WHERE try_cast(stop_lat AS DOUBLE) IS NULL OR try_cast(stop_lon AS DOUBLE) IS NULL OR abs(stop_lat::DOUBLE) < 1").fetchone()[0]
         connection.execute(f"""INSERT INTO stops SELECT {key('stop_id')}, stop_name, stop_lat, stop_lon, location_type, CASE WHEN coalesce(parent_station, '') = '' THEN NULL ELSE {key('parent_station')} END, '{name}'
             FROM new_stops WHERE try_cast(stop_lat AS DOUBLE) IS NOT NULL AND try_cast(stop_lon AS DOUBLE) IS NOT NULL AND abs(stop_lat::DOUBLE) >= 1""")
+        if source.get("other_clock"):
+            seconds = source["other_clock"]["minutes"] * 60
+            connection.execute(f"UPDATE new_events SET arrival_seconds = arrival_seconds + {seconds}, departure_seconds = departure_seconds + {seconds} WHERE stop_id IN (SELECT unnest(?))", [source["other_clock"]["stops"]])
         connection.execute(f"INSERT INTO stop_times SELECT {key('trip_id')}, {key('stop_id')}, stop_sequence, arrival_seconds, departure_seconds, can_board, can_alight FROM new_events")
         zones = {row[0] for row in connection.execute("SELECT DISTINCT agency_timezone FROM new_agency").fetchall()}
         assert zones == {listed["time_zone"]}, f"{name}: time zone {zones}"

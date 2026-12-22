@@ -63,14 +63,22 @@
    "name": "zsr",
    "title": "All passenger trains in Slovakia",
    "publisher": "Železnice Slovenskej republiky",
-   "read_from": "https://api.transitous.org/gtfs/sk_zsr.gtfs.zip",
+   "read_from": "https://data.slovensko.sk/download?id=65f12583-ddfc-4363-a82f-371cf62dd4ec",
    "origin": "https://data.slovensko.sk/datasety/ebeeedf1-aca2-451a-bdc0-35d536714888",
    "licence": "CC BY 1.0",
    "licence_url": "https://creativecommons.org/licenses/by/1.0/",
    "cleared": true,
    "credit": "Železnice Slovenskej republiky, data.slovensko.sk, CC BY 1.0",
    "trains": true,
-   "note": "Read from the public copy of Transitous. The file names no platforms."
+   "note": "The portal gives the file a new download address with each version; the current one stands on the page. The file names no platforms.",
+   "other_clock": {
+    "minutes": -60,
+    "stops": [
+     "2200010",
+     "2200033"
+    ],
+    "why": "The file gives the times at Chop and Mukatschewo on the Ukrainian clock, one hour ahead: trains from Chop would reach Čierna nad Tisou before they left."
+   }
   },
   {
    "name": "bratislava",

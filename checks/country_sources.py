@@ -118,6 +118,8 @@ def check(task):
         path = [event for place, event in enumerate(path) if not event[4] or place in (0, len(path) - 1)]
         positions, times = [], []
         for _, stop, arrival, departure, _ in path:
+            if stop in source.get("other_clock", {}).get("stops", []):
+                arrival, departure = arrival + source["other_clock"]["minutes"] * 60, departure + source["other_clock"]["minutes"] * 60
             home = stops.get(stops[stop].get("parent_station", "").strip(), stops[stop])
             here = (home["stop_id"], (float(home["stop_lat"]), float(home["stop_lon"])), home["stop_name"])
             positions.append((here, arrival, departure))
