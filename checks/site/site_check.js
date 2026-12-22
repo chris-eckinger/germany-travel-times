@@ -1177,8 +1177,8 @@ async function runLinks(sizeName, browser) {
   await openFresh("#list=esn-east&tiles=today"); await settled();
   const afterTrials = await trialLook();
   check("trials: with no trial running, \"trials\" in the address shows no section, the parts of earlier trials (tiles, strength, lines) open the normal page, and the list part still opens the list from its file",
-    !withoutTrials.shown && !withTrials.shown && withTrials.strength === 0.68 && withTrials.set === "mixed" && withTrials.places === 7 && withTrials.calculations === 0 && withTrials.hash === "#list=esn-east&trials=1" && withTrials.link === address + "#list=esn-east"
-      && !afterTrials.shown && afterTrials.set === "mixed" && afterTrials.places === 7 && afterTrials.hash === "#list=esn-east",
+    !withoutTrials.shown && !withTrials.shown && withTrials.strength === 0.68 && withTrials.set === "mixed" && withTrials.places === 8 && withTrials.calculations === 0 && withTrials.hash === "#list=esn-east&trials=1" && withTrials.link === address + "#list=esn-east"
+      && !afterTrials.shown && afterTrials.set === "mixed" && afterTrials.places === 8 && afterTrials.hash === "#list=esn-east",
     JSON.stringify({ withoutTrials, withTrials, afterTrials }));
   check("link: no script errors on the page", pageErrors.length === 0, pageErrors.join(" | "));
   await context.close();

@@ -1,8 +1,9 @@
 // The tiles of Germany (H3 resolution 8) with their access lists and residents, and the coarser hexagons that summarise
 // them when the map is zoomed out. Tiles are sorted by their H3 id, so the tiles inside one coarser hexagon lie next to
 // each other, and a tile is found by its id with a binary search.
-import { fetchDataFile, readContainerDirectory, unpackStream } from "./data.js?v=2de95992b4";
-import { settings } from "./settings.js?v=2de95992b4";
+import { fetchDataFile, readContainerDirectory, unpackStream } from "./data.js?v=24234ffaa1";
+import { settings } from "./settings.js?v=24234ffaa1";
+import { stationOfLink } from "./countries.js?v=24234ffaa1";
 
 const h3 = globalThis.h3;
 export const TILE_RESOLUTION = 8;
@@ -164,6 +165,76 @@ async function loadMixedTiles(manifest, reportProgress) {
   reportProgress(1);
   tiles.levels = buildLevels(tiles);
   return tiles;
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Other countries (countries.js): their tiles stand behind Germany's, which keep their numbers, and tiles near a border
+// gain the neighbour's stations. Returns a new tiles object; tiles.homeCount says how many of its tiles are Germany's.
+export async function addCountryTiles(home, countries, canonical, reportProgress) {
+  const groupsOf = (part) => (countries.isFine ? [part.tiles.split, part.tiles.coarse] : [part.tiles.coarse]);
+  const partCount = countries.parts.reduce((sum, part) => sum + groupsOf(part).reduce((parts, group) => parts + group.parts.length, 0), 0) + countries.links.length;
+  let done = 0;
+  const step = () => reportProgress(++done / partCount);
+  const pieces = [{ tiles: home, stationOffset: -1 }];
+  for (const part of countries.parts) {
+    let tiles;
+    if (countries.isFine) {
+      const [split, coarse] = [await loadFinerGroup(part.tiles.split, step), await loadFinerGroup(part.tiles.coarse, step)];
+      coarse.keep = new Uint8Array(coarse.count).fill(1);
+      for (let child = 0; child < split.count; child += 7) {
+        const parent = findIdentifier(coarse, ...parentIdentifier(split.high[child], split.low[child], TILE_RESOLUTION));
+        if (parent < 0) throw new Error("The fine tiles do not fit the coarse tiles");
+        coarse.keep[parent] = 0;
+      }
+      tiles = mergeInTreeOrder([split, coarse]);
+    } else tiles = await loadFinerGroup(part.tiles.coarse, step);
+    pieces.push({ tiles, stationOffset: part.offset });
+  }
+  const count = pieces.reduce((sum, piece) => sum + piece.tiles.count, 0);
+  const joined = { count, homeCount: home.count, resolution: home.resolution, resolutions: home.resolutions, tileSet: home.tileSet, mixedNumbers: home.mixedNumbers, mixedCount: home.mixedCount,
+    high: new Uint32Array(count), low: new Uint32Array(count), latitudeE7: new Int32Array(count), longitudeE7: new Int32Array(count), population: new Uint32Array(count), accessOffsets: new Uint32Array(count + 1) };
+  let first = 0;
+  for (const piece of pieces) { piece.first = first; for (const name of ["high", "low", "latitudeE7", "longitudeE7", "population"]) joined[name].set(piece.tiles[name], first); first += piece.tiles.count; }
+  // The tile numbers in the order of their ids. In every piece the coarse tiles come first, then the fine ones, each in tree order.
+  const resolutionOf = (tile) => (joined.high[tile] >>> 20) & 0xF, before = (one, other) => joined.high[one] < joined.high[other] || (joined.high[one] === joined.high[other] && joined.low[one] < joined.low[other]);
+  let sorted = new Uint32Array(0);
+  for (const piece of pieces) {
+    const own = [];
+    for (const wanted of home.resolutions.slice().reverse()) for (let tile = piece.first; tile < piece.first + piece.tiles.count; tile++) if (resolutionOf(tile) === wanted) own.push(tile);
+    const merged = new Uint32Array(sorted.length + own.length);
+    for (let position = 0, left = 0, right = 0; position < merged.length; position++) merged[position] = right >= own.length || (left < sorted.length && before(sorted[left], own[right])) ? sorted[left++] : own[right++];
+    sorted = merged;
+  }
+  if (sorted.length !== count) throw new Error("The tiles of a country do not fit those of Germany");
+  joined.sortedNumbers = sorted;
+  if (home.isFine) { joined.isFine = new Uint8Array(count); for (let tile = 0; tile < count; tile++) joined.isFine[tile] = resolutionOf(tile) === home.resolution ? 1 : 0; }
+  // What the links add: tile -> [station, seconds, ...].
+  const added = new Map();
+  let entryCount = pieces.reduce((sum, piece) => sum + piece.tiles.accessOffsets[piece.tiles.count], 0);
+  for (const link of countries.links) {
+    const container = readContainerDirectory(await fetchDataFile(link.tiles.file)), [low, high, offsets, codes, seconds] = await Promise.all(["h3_low", "h3_high", "access_offsets", "access_stations", "access_seconds"].map((name) => unpackStream(container, name)));
+    for (let index = 0; index < high.length; index++) {
+      const tile = findIdentifier(joined, high[index], low[index]);
+      if (tile < 0) continue;                                              // a tile of the other size than the one in use
+      if (!added.has(tile)) added.set(tile, []);
+      for (let entry = offsets[index]; entry < offsets[index + 1]; entry++) { added.get(tile).push([stationOfLink(link, canonical, codes[entry]), seconds[entry]]); entryCount++; }
+    }
+    step();
+  }
+  joined.accessStations = new Int32Array(entryCount); joined.accessSeconds = new Uint16Array(entryCount);
+  let at = 0;
+  for (const { tiles, first: firstTile, stationOffset } of pieces) for (let tile = 0; tile < tiles.count; tile++) {
+    joined.accessOffsets[firstTile + tile] = at;
+    const from = tiles.accessOffsets[tile], to = tiles.accessOffsets[tile + 1], more = added.get(firstTile + tile);
+    if (!more) { for (let entry = from; entry < to; entry++, at++) { joined.accessStations[at] = stationOffset < 0 ? tiles.accessStations[entry] : canonical[stationOffset + tiles.accessStations[entry]]; joined.accessSeconds[at] = tiles.accessSeconds[entry]; } continue; }
+    // The nearest station stays first: it gives the tile its name.
+    for (let entry = from; entry < to; entry++) more.push([stationOffset < 0 ? tiles.accessStations[entry] : canonical[stationOffset + tiles.accessStations[entry]], tiles.accessSeconds[entry]]);
+    more.sort((one, other) => one[1] - other[1]);
+    for (const [station, walk] of more) { joined.accessStations[at] = station; joined.accessSeconds[at++] = walk; }
+  }
+  joined.accessOffsets[count] = at;
+  joined.levels = buildLevels(joined);
+  return joined;
 }
 
 // One level per resolution from the tiles' own down to the coarsest. Level 0 is the tiles themselves. For a coarser level,

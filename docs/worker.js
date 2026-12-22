@@ -4,7 +4,8 @@
 // Ticket mode "deutschlandticket": while a table is loaded, the hops of every trip the Deutschlandticket does not cover
 // lose their "may board" and "may alight" marks, so that no one can get on or off such a trip and the search never uses it.
 //
-// Messages in:   { type: "start", kindOfDay, ticketMode, engineFile, footpathsFile, tableFiles: [yesterday, today, tomorrow], tiles }
+// Messages in:   { type: "start", kindOfDay, ticketMode, engineFile, footpathsFile, tableFiles: [yesterday, today, tomorrow], tiles,
+//                  countries, tableKinds }                                    countries: null, or the countries in use besides Germany (countries.js); tableKinds: the kinds of day of tableFiles
 //                { type: "calculate", identifier, tile, direction, stages, pauseBeforeTheRest }
 //                    direction: "to" or "from". stages (optional): [{ tiles: numbers of tiles }, ...], worked out first, in
 //                    this order (the tiles the visitor is looking at; a sample of the whole map); each is sent ahead as a
@@ -17,14 +18,15 @@
 //                { type: "partial", identifier, stage, tiles, minutes, seconds }     minutes: 24 per tile of tiles, in their order; seconds: since the calculation began
 //                { type: "result", identifier, minutes, searchSeconds, tilesSeconds, memoryBytes }
 //                { type: "failed", identifier, text }
-import { settings } from "./settings.js?v=2de95992b4";
-import { fetchDataFile, readContainerDirectory, unpackStream, unpackStreamInto } from "./data.js?v=2de95992b4";
+import { settings } from "./settings.js?v=24234ffaa1";
+import { fetchDataFile, readContainerDirectory, unpackStream, unpackStreamInto } from "./data.js?v=24234ffaa1";
+import { loadCanonicalStations, loadJoinedFootpaths, openJoinedTimetable } from "./countries.js?v=24234ffaa1";
 
 const NEVER = 0x3fffffff, DAY_SECONDS = 86400, CLOCK_LIMIT = 262144, HOURS = 24;
 const TO_PLACE = 0, FROM_PLACE = 1, EXACT_RULE = 0, LONGEST_ACCESS_LIST = 4096;
 const EARTH_RADIUS_METRES = 6371008.8;
 
-let engine = null, tiles = null, room = null, endPause = null;
+let engine = null, tiles = null, room = null, endPause = null, countries = null, canonicalStations = null;
 
 const report = (message, transfer) => self.postMessage(message, transfer || []);
 
@@ -48,6 +50,26 @@ async function streamIntoEngine(container, name, widenToFourBytes) {
   return pointer;
 }
 const countOf = (container, name) => (container.streams[name] ? container.streams[name].count : 0);
+
+function listIntoEngine(values) {
+  const pointer = allocate(4 * values.length);
+  new Int32Array(engine.memory.buffer, pointer, values.length).set(values);
+  return pointer;
+}
+const checkTable = (kept) => { if (kept < 0) throw new Error(kept === -1 ? "The device has too little memory for this timetable" : "The timetable could not be loaded (" + kept + ")"); };
+
+// Loads one kind of day for Germany and the other countries in use, as one table (see countries.js).
+async function loadJoinedTable(file, kind, earliestDeparture, departureLimit, ticketMode) {
+  const joined = await openJoinedTimetable(countries, file, kind, canonicalStations, ticketMode);
+  const table = engine.begin_table(joined.tripCount, joined.hopCount);
+  checkTable(table);
+  const pointers = {};
+  const lists = await joined.fill((name, type, count) => { const pointer = pointers[name] = allocate(count * type.BYTES_PER_ELEMENT); return () => new type(engine.memory.buffer, pointer, count); });
+  const pair = (hopName, valueName) => [lists[hopName].length, listIntoEngine(lists[hopName]), listIntoEngine(lists[valueName])];
+  checkTable(engine.finish_table(table, ...["trip_first_station", "trip_start_time", "trip_hops", "hop_arrival_station", "hop_ride", "hop_dwell", "hop_flags"].map((name) => pointers[name]),
+    ...pair("mismatch_hop", "mismatch_station"), ...pair("long_ride_hop", "long_ride_seconds"), ...pair("long_dwell_hop", "long_dwell_seconds"), earliestDeparture, departureLimit));
+  return table;
+}
 
 // Loads one service day. Only hops leaving from earliestDeparture on and before departureLimit are kept.
 async function loadTable(file, earliestDeparture, departureLimit, ticketMode) {
@@ -73,15 +95,23 @@ async function loadTable(file, earliestDeparture, departureLimit, ticketMode) {
 
 async function start(message) {
   const started = performance.now();
-  tiles = message.tiles;
+  tiles = message.tiles; countries = message.countries || null;
   report({ type: "loading", text: "Loading the engine" });
   engine = (await WebAssembly.instantiate(await fetchDataFile(message.engineFile), {})).instance.exports;
 
   report({ type: "loading", text: "Loading the footpaths between stations" });
-  const footpaths = readContainerDirectory(await fetchDataFile(message.footpathsFile));
-  const stationCount = footpaths.streams.footpath_offsets.count - 1;
+  let stationCount = 0;
   const footpathPointers = [];
-  for (const name of ["footpath_offsets", "footpath_targets", "footpath_seconds"]) footpathPointers.push(await streamIntoEngine(footpaths, name, true));
+  if (countries) {
+    canonicalStations = await loadCanonicalStations(countries);
+    const joined = await loadJoinedFootpaths(countries, message.footpathsFile, canonicalStations);
+    stationCount = countries.stationCount;
+    for (const name of ["offsets", "targets", "seconds"]) footpathPointers.push(listIntoEngine(joined[name]));
+  } else {
+    const footpaths = readContainerDirectory(await fetchDataFile(message.footpathsFile));
+    stationCount = footpaths.streams.footpath_offsets.count - 1;
+    for (const name of ["footpath_offsets", "footpath_targets", "footpath_seconds"]) footpathPointers.push(await streamIntoEngine(footpaths, name, true));
+  }
   if (engine.set_stations(stationCount, ...footpathPointers) !== 0) throw new Error("The stations could not be set up");
 
   // Room for the place's access list and for one step of tiles. Taken before the first calculation, as the engine asks.
@@ -102,7 +132,8 @@ async function start(message) {
     if (!tableOfFile.has(file)) {
       report({ type: "loading", text: "Loading the timetable (" + (tableOfFile.size + 1) + " of " + new Set(message.tableFiles).size + ")" });
       const usedOnce = message.tableFiles.filter((other) => other === file).length === 1;
-      tableOfFile.set(file, await loadTable(file, usedOnce ? partRead[day][0] : 0, usedOnce ? partRead[day][1] : CLOCK_LIMIT, message.ticketMode));
+      const earliest = usedOnce ? partRead[day][0] : 0, limit = usedOnce ? partRead[day][1] : CLOCK_LIMIT;
+      tableOfFile.set(file, countries ? await loadJoinedTable(file, message.tableKinds[day], earliest, limit, message.ticketMode) : await loadTable(file, earliest, limit, message.ticketMode));
     }
     chosen.push(tableOfFile.get(file));
   }

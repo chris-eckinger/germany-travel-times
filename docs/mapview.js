@@ -1,6 +1,6 @@
 // The map: a street map in the background (if its service answers), the hexagons underneath its labels, the outline of
 // the selected tile and the markers of the places.
-import { settings } from "./settings.js?v=2de95992b4";
+import { settings } from "./settings.js?v=24234ffaa1";
 
 const maplibregl = globalThis.maplibregl;
 const EMPTY = { type: "FeatureCollection", features: [] };
@@ -16,7 +16,9 @@ export function createMapView(container, handlers) {
     dragRotate: false, pitchWithRotate: false, touchPitch: false, attributionControl: false });
   map.touchZoomRotate.disableRotation();
   map.keyboard.disableRotation();
-  map.addControl(new maplibregl.AttributionControl({ compact: window.innerWidth < 700, customAttribution: CREDITS }), "bottom-right");
+  let creditsControl = null;
+  const showCredits = (more) => { if (creditsControl) map.removeControl(creditsControl); creditsControl = new maplibregl.AttributionControl({ compact: window.innerWidth < 700, customAttribution: CREDITS + more }); map.addControl(creditsControl, "bottom-right"); };
+  showCredits("");
   map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
   map.addControl(new maplibregl.ScaleControl({ unit: "metric" }), "bottom-right");
   let selectionData = EMPTY, placeOutlineData = EMPTY, markerColour = settings.markerColour;
@@ -79,6 +81,7 @@ export function createMapView(container, handlers) {
 
   return {
     map,
+    showCredits,                                       // more: what other countries add to the credits of the map
     // The box to fill with hexagons: the visible part of the map and a margin around it, so that small moves need no redraw.
     box(marginShare) {
       const bounds = map.getBounds(), width = bounds.getEast() - bounds.getWest(), height = bounds.getNorth() - bounds.getSouth();
