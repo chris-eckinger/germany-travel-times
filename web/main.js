@@ -109,7 +109,6 @@ const viewNameOf = (view) => view.direction + "|" + view.kindOfDay + "|" + view.
 // already count the place, with its weight, although it is not in the sums yet; all other tiles show the places that
 // are in the sums, or the pale grey of "not calculated yet" when there is none. tilesNotYet marks the latter.
 let shownAs = null, tilesNotYet = null, tilesAheadCount = 0;
-const WATER_NUMBER = ALL_COLOURS.length + 2;         // open water in Germany: not painted (see loadWaterTiles)
 const NOT_YET_NUMBER = ALL_COLOURS.length + 1;       // the colour number of a tile without a value yet (see shownColours)
 function placesAhead() {
   if (!calculations || !calculations.partials.size || !shares) return null;
@@ -159,11 +158,10 @@ function showValues(quietly) {
       if (!countedJobs.length) tilesNotYet = new Uint8Array(tiles.count);
       for (let tile = 0; tile < tiles.count; tile++) if (ahead.weights[tile] > 0) tilesAheadCount++; else if (tilesNotYet) tilesNotYet[tile] = 1;
     }
-    for (let tile = 0; tile < tileValues.length; tile++) { if (isWater && isWater[tile]) continue; const value = tileValues[tile]; if (value !== value) { if (!tilesNotYet || !tilesNotYet[tile]) tilesWithoutConnection++; } else { if (value < smallestValue) smallestValue = value; if (value > largestValue) largestValue = value; } }
+    for (let tile = 0; tile < tileValues.length; tile++) { const value = tileValues[tile]; if (value !== value) { if (!tilesNotYet || !tilesNotYet[tile]) tilesWithoutConnection++; } else { if (value < smallestValue) smallestValue = value; if (value > largestValue) largestValue = value; } }
   } else tileValues = null;
   colouredTiles = tileValues ? colourNumbersOf(tileValues) : null;
   if (tilesNotYet) for (let tile = 0; tile < tiles.count; tile++) if (tilesNotYet[tile]) colouredTiles[tile] = NOT_YET_NUMBER;
-  if (colouredTiles) for (const tile of waterTiles) colouredTiles[tile] = WATER_NUMBER;
   drawHexagons(!quietly); renderSelection();
 }
 // The tiles a calculation starting now should do first: those in view and a margin around it, when the visitor has
@@ -384,8 +382,8 @@ function drawHexagons(evenIfUnmoved, whileMoving) {
   const box = mapView.box(settings.paintedMarginShare), start = performance.now();
   // Without values (no place chosen yet, or the first result still being calculated): every tile in a pale grey.
   const waiting = !tileValues;
-  if (waiting && !waitingColours) { waitingColours = new Uint8Array(tiles.count); for (const tile of waterTiles) waitingColours[tile] = 1; }
-  const tileColours = waiting ? waitingColours : filteredTiles(), COLOUR_LIST = waiting ? [settings.notCalculatedYetColour, ""] : shownColours();
+  if (waiting && !waitingColours) waitingColours = new Uint8Array(tiles.count);
+  const tileColours = waiting ? waitingColours : filteredTiles(), COLOUR_LIST = waiting ? [settings.notCalculatedYetColour] : shownColours();
   let count;
   // Small tiles are stamped into the picture; larger ones are drawn as hexagons, with outlines when zoomed in far.
   if (mapView.hexagonPixels(box, tiles.resolution) < settings.narrowestHexagonPixels) count = mapView.paintStamps(box, tiles.longitudeE7, tileHeights(tiles), tileColours, COLOUR_LIST, (tile) => cornersOf(tiles.levels[0], tile), tiles.isFine);
@@ -437,17 +435,6 @@ function filterInForce() {
   if (!state.filterMinutes || choices.length < 2 || state.filterMinutes >= choices[choices.length - 1]) return 0;
   return choices.find((choice) => choice >= state.filterMinutes);
 }
-// Open water in Germany (settings.waterTilesFile): these tiles are neither painted nor chosen, as if they were sea. They
-// keep their numbers and values, so results and ready-made lists stay valid, and a place kept in one still counts.
-// Abroad such tiles do not exist at all. Without the file the page shows them like any other tile.
-let waterTiles = [], isWater = null;
-async function loadWaterTiles() {
-  const identifiers = (await downloadJson(settings.waterTilesFile)).tiles, found = identifiers.map((text) => tileOfIdentifierText(tiles, text)).filter((tile) => tile >= 0);
-  isWater = new Uint8Array(tiles.count); for (const tile of found) isWater[tile] = 1;
-  waterTiles = found; shownAs = waitingColours = filteredFor = null;
-  showValues(false);
-}
-const landTileAt = (latitude, longitude) => { const tile = tileAt(tiles, latitude, longitude); return tile >= 0 && isWater && isWater[tile] ? -1 : tile; };
 // The colour number of every tile as it is shown now. With the filter on, the tiles whose value is not below the chosen
 // time (and those without a connection) get one more number, the grey at the end of shownColours.
 let filteredFor = null;
@@ -456,12 +443,12 @@ function filteredTiles() {
   if (!within) return colouredTiles;
   if (filteredFor && filteredFor.values === tileValues && filteredFor.within === within) return filteredFor.numbers;
   const numbers = new Uint8Array(colouredTiles.length), beyond = ALL_COLOURS.length;
-  for (let tile = 0; tile < numbers.length; tile++) numbers[tile] = tileValues[tile] < within || colouredTiles[tile] >= NOT_YET_NUMBER ? colouredTiles[tile] : beyond;
+  for (let tile = 0; tile < numbers.length; tile++) numbers[tile] = tileValues[tile] < within || colouredTiles[tile] === NOT_YET_NUMBER ? colouredTiles[tile] : beyond;
   filteredFor = { values: tileValues, within, numbers };
   return numbers;
 }
-// The colours behind the numbers: the scale, "no connection", the grey beyond the filter, "not calculated yet", and none for open water.
-const SHOWN_COLOURS = [...ALL_COLOURS, settings.filterRestColour, settings.notCalculatedYetColour, ""];
+// The colours behind the numbers: the scale, "no connection", the grey beyond the filter, "not calculated yet".
+const SHOWN_COLOURS = [...ALL_COLOURS, settings.filterRestColour, settings.notCalculatedYetColour];
 function shownColours() { return SHOWN_COLOURS; }
 const timeText = (minutes) => (minutes < 60 ? minutes + " min" : minutes % 60 ? Math.floor(minutes / 60) + " h " + (minutes % 60) + " min" : minutes / 60 + " h");
 // While the map moves: at most once per frame, and with a pause twice as long as the last painting took.
@@ -986,7 +973,7 @@ function nameOfTile(tile) {
   return (tiles.latitudeE7[tile] / 1e7).toFixed(4) + "° N, " + (tiles.longitudeE7[tile] / 1e7).toFixed(4) + "° E";
 }
 function selectPoint(latitude, longitude, name, moveMap) {
-  const tile = landTileAt(latitude, longitude);
+  const tile = tileAt(tiles, latitude, longitude);
   const lacking = tile < 0 ? countryToSwitchOn(latitude, longitude) : "";
   if (lacking) { showFinderNote("That point is in " + countryNames([lacking]) + ", which is not switched on.", true, { label: "Switch on " + countryNames([lacking]) + " (" + downloadText(lacking) + ")", run: () => switchCountries([...(countries ? countries.keys : []), lacking], { latitude, longitude, name }) }); return false; }
   if (tile < 0) { showFinderNote("That point is outside " + areaText() + ". Every tile of " + areaText() + " can be a place."); return false; }
@@ -1037,7 +1024,7 @@ function addSelectionAsPlace() {
 function showTooltip(latitude, longitude, x, y) {
   const tooltip = element("tooltip");
   if (!drawn) { tooltip.hidden = true; mapView.revealMarkers(x, y, -1, false, settings.markerPointing); return; }
-  const index = landTileAt(latitude, longitude);
+  const index = tileAt(tiles, latitude, longitude);
   mapView.revealMarkers(x, y, index < 0 ? -1 : state.places.findIndex((place) => place.tile === index), false, settings.markerPointing);
   if (index < 0) { tooltip.hidden = true; return; }
   const lines = ["<span class=\"quietText\">" + escapeText(nameOfTile(index)) + "</span>", ...valueLines(index)];
@@ -1185,10 +1172,10 @@ function aboutCountries() {
   }).join("") + "Across the border, stops that both timetables know are treated as one and trips they both hold as one trip. Where the two timetables do not fit together with certainty, the change is left out, so a time can be too long but not too short for that reason.<br><br>";
 }
 function renderAbout() {
-  const days = KINDS_OF_DAY.map((kind) => { const day = manifest.days[kind.key]; return "<b>" + kind.label + "</b>: " + dateText(day.date) + (day.fill_date ? " (routes without any trip that day are filled in from " + dateText(day.fill_date) + ")" : ""); });
+  const days = KINDS_OF_DAY.map((kind) => { const day = manifest.days[kind.key]; return "<b>" + kind.label + "</b>: " + (day.train_date ? "trains of " + dateText(day.train_date) + ", everything else of " : "") + dateText(day.date) + (day.fill_date ? " (routes without any trip that day are filled in from " + dateText(day.fill_date) + ")" : ""); });
   element("aboutText").innerHTML = "Travel times by public transport and on foot, door to door, between your places and every tile of " + areaText() + " (" + (tiles ? tiles.count : manifest.tiles.count + (tileSetOfVisit === "coarse" ? 0 : manifest.finer_tiles.groups.split.tiles / 7 * 6)).toLocaleString("en") + (tileSetOfVisit === "mixed" ? " hexagons: about 0.1 km² where people live, 0.7 km² elsewhere). " : " hexagons of about 0.7 km²). ") +
-    "Each value is the average over the departures within an hour, waiting included; walking is at " + manifest.walking.kilometres_per_hour + " km/h on real paths.<br><br>" +
-    "<b>Timetable days used</b> (feed " + escapeText(manifest.feed.version) + "):<br>" + days.join("<br>") + "<br><b>School holidays are not covered</b> by any kind of day. Delays, disruptions and on-demand booking rules are not either.<br><br>" +
+    "Each value is the average over the departures within an hour, waiting included; walking is at " + manifest.walking.kilometres_per_hour + " km/h on real paths. A change takes at least 3 minutes between buses or trams and 5 between trains, and up to 10 between trains at the largest stations; where a country publishes its own change times, those count.<br><br>" +
+    "<b>Timetable days used</b> (feed " + escapeText(manifest.feed.version) + "):<br>" + days.join("<br>") + "<br>" + (manifest.days.weekday.train_date ? "Trains and other transport come from different days, so that neither large closures of the railway nor school holidays distort the map. " : "") + "<b>School holidays are not covered</b> by any kind of day. Delays, disruptions and on-demand booking rules are not either.<br><br>" +
     "<b>D-Ticket only</b> leaves out every trip the Deutschlandticket does not cover: long-distance trains (such as ICE, IC, EC, RJ, night trains, TGV, FlixTrain) and long-distance coaches (" +
     manifest.days.weekday.trips_not_covered_by_deutschlandticket.toLocaleString("en") + " of " + manifest.days.weekday.trips.toLocaleString("en") + " trips on Mon–Thu). The feed has no fares, so trips are sorted by operator and train category; single exceptions are possible, " +
     "for example a tourist railway, a ferry or a stretch abroad that the ticket does not cover.<br><br>" + aboutCountries() +
@@ -1309,7 +1296,6 @@ async function start() {
   setUpSearch(); setUpLists(); renderSwitches(); renderDayparts(); renderPlaces(); renderLists(); renderMarkers(); renderCalculations(); renderStoredNote(); renderStatus(); renderCountries();
   if (countriesClosed.length) showFinderNote("This device closed the page while it worked with " + countryNames(countriesClosed) + ". It now runs with Germany alone; see Countries.", true);
   // A link to a ready-made list is opened before anything is calculated; otherwise the lists are fetched on the side.
-  loadWaterTiles().catch(() => { /* the lakes are then painted */ });
   const linked = linkInAddress(), listsLoaded = loadPrestoredLists().catch(() => { /* the page works without them */ });
   if (tileSetOfVisit === "coarse") await listsLoaded;        // the coarse set finds the ready-made results through the lists
   if (linked) { await listsLoaded; if (openLinkedList(linked)) { persist(); renderSwitches(); renderDayparts(); renderPlaces(); renderMarkers(); } }
@@ -1327,7 +1313,7 @@ async function start() {
     valueOfTile: (tile) => (tileValues ? tileValues[tile] : null), hourlyMinutes: (placeNumber, tile) => { const job = countedJobs[placeNumber], hours = job && (calculations.hoursInMemory(job, tile) || (calculations.watched.tile === tile && calculations.watched.hours.get(calculations.keyOf(job)))); return hours ? Array.from(hours) : null; },
     store, allValues: () => tileValues, tilesAhead: () => tilesAheadCount, tilesNotYet: () => (tilesNotYet ? tilesNotYet.reduce((sum, mark) => sum + mark, 0) : 0), tilesInViewFirst,
     countedPlaces: () => countedJobs.length, shares: () => Array.from(shares || []), isCombining: () => combining,
-    drawn: () => drawn, map: mapView.map, linkToShownList, waterTileCount: () => waterTiles.length, landTileAt, tileAtPoint: (latitude, longitude) => tileAt(tiles, latitude, longitude), trialChoice, tileSetOfVisit: () => tileSetOfVisit, lastPaintMilliseconds: () => lastPaintMilliseconds,
+    drawn: () => drawn, map: mapView.map, linkToShownList, tileAtPoint: (latitude, longitude) => tileAt(tiles, latitude, longitude), trialChoice, tileSetOfVisit: () => tileSetOfVisit, lastPaintMilliseconds: () => lastPaintMilliseconds,
     // share of the hexagon picture that is painted (for the checks)
     paintedShare: () => { const canvas = mapView.hexagonCanvas, pixels = canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height).data; let painted = 0, looked = 0; for (let at = 3; at < pixels.length; at += 4 * 97) { looked++; if (pixels[at] > 0) painted++; } return painted / looked; }, backgroundAvailable: () => backgroundAvailable };
   // The list of countries is asked for only now when none is in use, so that it holds nothing up.

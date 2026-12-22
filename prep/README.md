@@ -15,9 +15,11 @@ unzip -o -q data/raw/latest.zip -d data/raw/feed
 
 python3 -I prep/load_feed.py data/raw/feed data/work/feed.duckdb data/work/tmp
 python3 -I prep/inspect_dates.py data/work/feed.duckdb 20270113 20261222
+python3 -I prep/check_closures.py data/work/feed.duckdb 20270107 20270108 20270102 20270103 --holidays 20261224,20261225,20261226,20261231,20270101,20270106
 python3 -I prep/select_service_days.py data/work/feed.duckdb data/work/tmp \
-    weekday=20270113+20261222 friday=20270115+20261222 saturday=20261219+20270116 sunday=20261220+20270117
+    weekday=20270113+20261222/20270107 friday=20270115+20261222/20270108 saturday=20261219+20270116/20270102 sunday=20261220+20270117/20270103
 python3 -I prep/build_stations.py data/work/feed.duckdb data/work/tmp data/built/native
+python3 -I prep/set_change_times.py germany data/work/feed.duckdb data/built/native
 python3 -I prep/build_footpaths.py data/work/feed.duckdb data/work/tmp data/built/native
 python3 -I prep/ticket_coverage.py data/work/feed.duckdb
 for kind in weekday friday saturday sunday; do
@@ -33,8 +35,10 @@ After changing the dates in `select_service_days.py`, run every later command ag
 |---|---|
 | `load_feed.py` | Loads the feed into a DuckDB file and works out which service runs on which date. |
 | `inspect_dates.py` | Trips, hops and operators per date, and the operators that differ strongly between two dates. Used to choose the dates. |
+| `check_closures.py` | Finds dates on which closures or works take trains away; run it before choosing dates (TECHNICAL-NOTES 14.7). |
 | `select_service_days.py` | Chooses the trips of the four kinds of day and cuts them into hops. |
 | `build_stations.py` | Numbers the stations and writes the stations file. |
+| `set_change_times.py`, `change_scheme.py` | How long changes take: writes the change times of every station into the stations file (TECHNICAL-NOTES 14.7). |
 | `build_footpaths.py` | Writes stand-in footpaths from straight-line distances. |
 | `ticket_coverage.py` | The rule for the Deutschlandticket marker; run by itself it prints the tables of the section below. |
 | `build_service_day.py` | Packs one kind of day, for the website and for native programs. |

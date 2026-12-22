@@ -13,10 +13,10 @@
    "time_zone": "Europe/Luxembourg",
    "search_code": "lu",
    "days": {
-    "weekday": "20270113",
-    "friday": "20270115",
-    "saturday": "20261219",
-    "sunday": "20261220"
+    "weekday": "20270107",
+    "friday": "20270108",
+    "saturday": "20270102",
+    "sunday": "20270103"
    },
    "platforms_metres": 0,
    "train_platforms_metres": 0,
@@ -41,10 +41,10 @@
    "time_zone": "Europe/Amsterdam",
    "search_code": "nl",
    "days": {
-    "weekday": "20270113",
-    "friday": "20270115",
-    "saturday": "20270116",
-    "sunday": "20270117"
+    "weekday": "20270107",
+    "friday": "20270108",
+    "saturday": "20270102",
+    "sunday": "20270103"
    },
    "platforms_metres": 200,
    "train_platforms_metres": 400,
@@ -69,10 +69,10 @@
    "time_zone": "Europe/Copenhagen",
    "search_code": "dk",
    "days": {
-    "weekday": "20270113",
-    "friday": "20270115",
-    "saturday": "20270116",
-    "sunday": "20270117"
+    "weekday": "20270107",
+    "friday": "20270108",
+    "saturday": "20270102",
+    "sunday": "20270103"
    },
    "platforms_metres": 200,
    "train_platforms_metres": 400,
