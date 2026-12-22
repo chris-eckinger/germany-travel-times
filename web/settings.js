@@ -102,6 +102,9 @@ export const settings = {
   // decides how many (engineLimitOf in calculations.js); these are the ceilings.
   enginesSideBySide: 3,                              // at most, on a device that reports 8 GB of memory or more; a fourth gained nothing on 4 cores and was not tried on more
   enginesSideBySideWithoutMemoryFigure: 2,           // browsers that do not report the device's memory
+  // With other countries an engine takes more, so fewer run side by side: as many as stay within this together. Measured
+  // on Fridays, the largest day: 0.47 GB for Germany (three engines), 0.57 with three small countries (two), 0.87 with about seven (one).
+  enginesMegabytes: 1500, engineBytesPerHop: 30,
   enginesSideBySideInBackground: 2,                  // the other views of a saved list are prepared with at most this many
   extraEngineIdleMillisecondsBeforeRelease: 15000,   // the engines beyond the first give their memory back soon
   storageKey: "germany-travel-times-v1",
