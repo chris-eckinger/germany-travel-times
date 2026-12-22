@@ -23,7 +23,7 @@ each country has by itself goes into the link: more stations for tiles, more foo
 away from a country's own lists.
 Run "ticket": abroad the Deutschlandticket covers few stations, often none of a tile's list. For "D-Ticket only" each tile of
 the neighbour also gets the 3 nearest covered stations per kind of day, however far (up to a walk of 24 hours), and the nearest
-covered train station: up to 10 km as in every list, and however far where the list has no covered station. They go into files of their own, so "All connections" neither loads nor uses them. Station numbers in the link: as in prep/link_countries.py (below 0: the second country's).
+covered train station: up to a walk of about two hours, and however far where the list has no covered station. They go into files of their own, so "All connections" neither loads nor uses them. Station numbers in the link: as in prep/link_countries.py (below 0: the second country's).
 """
 import glob
 import json
@@ -42,8 +42,9 @@ from read_tables import read_footpaths, read_tiles_part
 
 TILE = np.dtype([("h3", "<u8"), ("latitude", "<f8"), ("longitude", "<f8")])
 STATION = np.dtype([("latitude", "<f8"), ("longitude", "<f8"), ("flag", "<u8")])
-INSET_DEGREES = 0.17                # tiles of the first country take part near stations this far inside the edge of the graph (more than a longest walk)
-TILE_NEAR_STATION_METRES = 10_500   # the longest walk in a list to a train station is 10 km
+INSET_DEGREES = 0.17                # tiles of the first country take part near stations this far inside the edge of the graph
+TILE_NEAR_STATION_METRES = 10_500   # ... within this distance; and farther where a train station abroad is nearer than the tile's own nearest
+WALKING_METRES_PER_SECOND = 4.8 / 3.6
 TILES_PER_PART = 400_000
 mode, first_stations, second_stations, link_folder, tiles_folder, first_tiles, first_plain, work, first_land, output = sys.argv[1:11]
 os.makedirs(work, exist_ok=True)
@@ -79,6 +80,15 @@ joint_codes = np.r_[around, -only_second - 1]
 matched_first = np.zeros(len(first), dtype=bool)
 matched_first[link["same_first"]] = True
 
+def read_all(folder):
+    parts = [read_tiles_part(path) for path in sorted(glob.glob(f"{folder}/tiles-*.bin"))]
+    before = np.cumsum([0] + [len(part["access_station"]) for part in parts])
+    offsets = np.concatenate([part["access_offsets"][:-1].astype(np.int64) + start for part, start in zip(parts, before)] + [before[-1:]])
+    joined = {name: np.concatenate([part[name] for part in parts]) for name in ("h3", "latitude_e7", "longitude_e7", "access_station", "access_seconds")}
+    joined["tile"] = np.repeat(np.arange(len(joined["h3"])), np.diff(offsets))
+    return dict(joined, offsets=offsets)
+
+
 if mode == "prepare":
     second.tofile(f"{work}/own_stations.bin")
     joint_first = first[around].copy()
@@ -102,6 +112,21 @@ if mode == "prepare":
         numbers = order[np.searchsorted(sorted_latitude, latitude - north):np.searchsorted(sorted_latitude, latitude + north)]
         x = (tiles["longitude"][numbers] - longitude) * math.cos(math.radians(latitude))
         near[numbers[(x * x + (tiles["latitude"][numbers] - latitude) ** 2) <= north * north]] = True
+    # An ordinary list names the nearest train station however far it is. Where one abroad may be nearer, the tile takes part too.
+    listed = read_all(first_plain)
+    assert np.array_equal(listed["h3"], tiles["h3"]), "the first country's walking tables belong to other tiles"
+    to_train = np.full(len(tiles), np.inf)
+    is_train = (first["flag"][listed["access_station"]] & np.uint64(1)) > 0
+    np.minimum.at(to_train, listed["tile"][is_train], listed["access_seconds"][is_train] * WALKING_METRES_PER_SECOND)
+    trains = np.concatenate([second[only_second], first[abroad]])
+    trains = trains[(trains["flag"] & np.uint64(1)) > 0]
+    trains = trains[on_graph(trains["latitude"], trains["longitude"], INSET_DEGREES)]
+    far = np.flatnonzero(~near & (to_train > TILE_NEAR_STATION_METRES) & on_graph(tiles["latitude"], tiles["longitude"], 0.02))
+    before = int(near.sum())
+    for station in trains:
+        x = (tiles["longitude"][far] - station["longitude"]) * np.cos(np.radians(tiles["latitude"][far]))
+        near[far[np.hypot(x, tiles["latitude"][far] - station["latitude"]) * 111195 < to_train[far]]] = True
+    print(f"{int(near.sum()) - before:,} tiles of the first country farther away, to which a train station abroad may be the nearest")
     chosen = tiles[near]
     children = sorted(int(child, 16) for cell in chosen["h3"].tolist() for child in h3.cell_to_children(h3.int_to_str(cell), 9))
     fine = np.zeros(len(children), dtype=TILE)
@@ -155,15 +180,6 @@ if mode == "ticket-prepare":
     sys.exit()
 
 
-def read_all(folder):
-    parts = [read_tiles_part(path) for path in sorted(glob.glob(f"{folder}/tiles-*.bin"))]
-    before = np.cumsum([0] + [len(part["access_station"]) for part in parts])
-    offsets = np.concatenate([part["access_offsets"][:-1].astype(np.int64) + start for part, start in zip(parts, before)] + [before[-1:]])
-    joined = {name: np.concatenate([part[name] for part in parts]) for name in ("h3", "latitude_e7", "longitude_e7", "access_station", "access_seconds")}
-    joined["tile"] = np.repeat(np.arange(len(joined["h3"])), np.diff(offsets))
-    return dict(joined, offsets=offsets)
-
-
 if mode == "ticket-finish":
     counts = json.load(open(f"{tiles_folder}/counts.json"))
     cells, own_count = np.fromfile(f"{tiles_folder}/tiles.bin", dtype=TILE)["h3"], counts["coarse"] + counts["fine"]
@@ -175,7 +191,7 @@ if mode == "ticket-finish":
     tile, station, seconds, kind = np.fromfile(f"{work}/ticket/ticket.bin", dtype="<u4").reshape(-1, 4).T
     codes = joint_codes[station]
     new = ~np.isin(pair(tile, codes), known)
-    # An ordinary list names a train station up to 10 km away. A farther one counts only where the list has no covered station:
+    # A covered train station more than about two hours' walk away counts only where the list has no covered station:
     # otherwise "D-Ticket only" could be faster than "All connections", as in the north of Luxembourg.
     days = np.fromfile(f"{work}/ticket_stations.bin", dtype=STATION)["flag"] >> np.uint64(5)
     day_of = dict(zip(joint_codes.tolist(), days.tolist()))
