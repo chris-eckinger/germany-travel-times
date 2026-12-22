@@ -33,7 +33,7 @@ from read_tables import read_footpaths, read_tiles_part
 
 TILE = np.dtype([("h3", "<u8"), ("latitude", "<f8"), ("longitude", "<f8")])
 STATION = np.dtype([("latitude", "<f8"), ("longitude", "<f8"), ("flag", "<u8")])
-STATIONS_AROUND_DEGREES = 0.35      # the first country's stations this far around the neighbour's take part
+INSET_DEGREES = 0.17                # tiles of the first country take part near stations this far inside the edge of the graph (more than a longest walk)
 TILE_NEAR_STATION_METRES = 10_500   # the longest walk in a list to a train station is 10 km
 TILES_PER_PART = 400_000
 mode, first_stations, second_stations, link_folder, tiles_folder, first_tiles, first_plain, work, first_land, output = sys.argv[1:11]
@@ -52,8 +52,18 @@ first, second = stations_of(first_stations), stations_of(second_stations)
 link = read_container(f"{link_folder}/link-stations.bin")[1]
 same = np.full(len(second), -1, dtype=np.int64)
 same[link["same_second"]] = link["same_first"]
-around = np.flatnonzero((first["latitude"] >= second["latitude"].min() - STATIONS_AROUND_DEGREES) & (first["latitude"] <= second["latitude"].max() + STATIONS_AROUND_DEGREES)
-                        & (first["longitude"] >= second["longitude"].min() - STATIONS_AROUND_DEGREES) & (first["longitude"] <= second["longitude"].max() + STATIONS_AROUND_DEGREES))
+# The joined graph reaches a little beyond the neighbour's own paths. A feed also names stops far away (trains to Berlin or
+# Stockholm); outside the graph there are no paths, so walks there are left to the first country's own lists.
+nodes = np.memmap(os.path.join(work, "..", "joint_graph", "node_latitude_longitude.bin"), dtype="<i4", mode="r").reshape(-1, 2)
+SOUTH, WEST = nodes.min(axis=0) / 1e7
+NORTH, EAST = nodes.max(axis=0) / 1e7
+
+
+def on_graph(latitude, longitude, inset):
+    return (latitude >= SOUTH + inset) & (latitude <= NORTH - inset) & (longitude >= WEST + inset) & (longitude <= EAST - inset)
+
+
+around = np.flatnonzero(on_graph(first["latitude"], first["longitude"], 0))
 only_second = np.flatnonzero(same < 0)
 # the joint numbering: position -> code of the link files
 joint_codes = np.r_[around, -only_second - 1]
@@ -65,13 +75,15 @@ if mode == "prepare":
     joint_first = first[around].copy()
     place = np.full(len(first), -1, dtype=np.int64)
     place[around] = np.arange(len(around))
-    np.bitwise_or.at(joint_first["flag"], place[link["same_first"]], second["flag"][link["same_second"]])
+    inside = place[link["same_first"]] >= 0
+    np.bitwise_or.at(joint_first["flag"], place[link["same_first"]][inside], second["flag"][link["same_second"]][inside])
     np.concatenate([joint_first, second[only_second]]).tofile(f"{work}/joint_stations.bin")
     # the first country's tiles near a station that it does not have, or that lies beyond its border
     from country_outlines import mark_countries
 
     abroad = around[mark_countries(f"home={first_land}", first["latitude"][around], first["longitude"][around]) != "home"]
     points = np.concatenate([np.column_stack([second["latitude"][only_second], second["longitude"][only_second]]), np.column_stack([first["latitude"][abroad], first["longitude"][abroad]])])
+    points = points[on_graph(points[:, 0], points[:, 1], INSET_DEGREES)]
     tiles = np.fromfile(first_tiles, dtype=TILE)
     near = np.zeros(len(tiles), dtype=bool)
     north = TILE_NEAR_STATION_METRES / 111195
