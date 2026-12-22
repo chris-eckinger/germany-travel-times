@@ -6,10 +6,10 @@
 // the border. In the page the stations of all countries in use stand behind each other: Germany first, then the others in
 // the order of countries.json, each from its own offset on. A station that is also one of an earlier country is
 // known by the earlier number only ("canonical").
-import { downloadJson, fetchDataFile, readContainerDirectory, unpackStream } from "./data.js?v=d2ba1b5cc0";
+import { downloadJson, fetchDataFile, readContainerDirectory, unpackStream } from "./data.js?v=0bab366ea3";
 
 const HOME = "germany";
-const LARGEST_TRIP_COUNT = 1048576;              // the engine stores trip numbers in 20 bits (engine.c: TRIP_LIMIT)
+const LARGEST_TRIP_COUNT = 8388608;              // the engine stores trip numbers in 23 bits (engine.c: TRIP_LIMIT)
 
 // Reads the list of countries. Resolves to null when the site has none or it cannot be read: the page is then the German one.
 // A link is only good for exactly the German files it was built from; a country without a fitting link is left out.
@@ -99,6 +99,22 @@ export async function loadJoinedFootpaths(countries, homeFile, canonical) {
   return { offsets, targets, seconds };
 }
 
+// The change times of all countries: { stationRows, rows }, a row number per station and four numbers per row (engine.c:
+// set_change_times). Countries often have the same rows; each different one is kept once.
+export async function loadJoinedChangeTimes(countries, homeFile) {
+  const stationRows = new Uint8Array(countries.stationCount), rows = [], numberOf = new Map();
+  for (const { file, offset } of [{ file: { file: homeFile }, offset: 0 }, ...countries.parts.map((part) => ({ file: part.stations, offset: part.offset }))]) {
+    const container = await containerOf(file), own = await unpackStream(container, "change_row"), numbers = await unpackStream(container, "change_rows"), translated = [];
+    for (let at = 0; at < numbers.length; at += 4) {
+      const row = numbers.slice(at, at + 4), name = row.join();
+      if (!numberOf.has(name)) { numberOf.set(name, numberOf.size); rows.push(...row); }
+      translated.push(numberOf.get(name));
+    }
+    for (let station = 0; station < own.length; station++) stationRows[offset + station] = translated[own[station]];
+  }
+  return { stationRows, rows: Int32Array.from(rows) };
+}
+
 // "D-Ticket only": abroad often no station of a tile's list is served with the ticket. A link holds, for the tiles of its
 // second country, the walks to the nearest stations that are, however far. They are put behind the lists the tiles have
 // (changes tiles.accessOffsets, accessStations and accessSeconds). Germany's tiles keep their lists.
@@ -127,7 +143,7 @@ export async function addTicketLists(tiles, countries, canonical) {
   tiles.accessOffsets = offsets; tiles.accessStations = stations; tiles.accessSeconds = seconds;
 }
 
-const TRIP_STREAMS = ["trip_first_station", "trip_start_time", "trip_hops"], HOP_STREAMS = ["hop_arrival_station", "hop_ride", "hop_dwell", "hop_flags"];
+const TRIP_STREAMS = ["trip_first_station", "trip_start_time", "trip_hops", "trip_mode"], HOP_STREAMS = ["hop_arrival_station", "hop_ride", "hop_dwell", "hop_flags"];
 const HOP_LISTS = [["mismatch_hop", "mismatch_station"], ["long_ride_hop", "long_ride_seconds"], ["long_dwell_hop", "long_dwell_seconds"]];
 
 // The timetable of one kind of day for all countries in use, behind each other as if it were one feed. Returns
