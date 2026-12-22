@@ -33,7 +33,7 @@ for name in ["agency", "routes", "trips", "stops", "calendar", "calendar_dates",
         continue
     connection.execute(
         f"CREATE OR REPLACE TABLE {name} AS "
-        f"SELECT * FROM read_csv('{feed_folder}/{name}.txt', header=true, all_varchar=true, quote='\"', escape='\"')"
+        f"""SELECT * FROM read_csv('{feed_folder}/{name}.txt', header=true, all_varchar=true, delim=',', quote='"', escape='"', comment='')"""
     )
     if name == "feed_info" and "feed_version" not in [row[0] for row in connection.execute("DESCRIBE feed_info").fetchall()]:
         connection.execute("ALTER TABLE feed_info ADD COLUMN feed_version VARCHAR")
@@ -54,7 +54,7 @@ CREATE OR REPLACE TABLE stop_times AS
 SELECT trip_id, stop_id, stop_sequence::INTEGER AS stop_sequence,
        {seconds('arrival_time')} AS arrival_seconds, {seconds('departure_time')} AS departure_seconds,
        coalesce(pickup_type,'0') <> '1' AS can_board, coalesce(drop_off_type,'0') <> '1' AS can_alight
-FROM read_csv('{feed_folder}/stop_times.txt', header=true, all_varchar=true, delim=',', quote='"', escape='"')
+FROM read_csv('{feed_folder}/stop_times.txt', header=true, all_varchar=true, delim=',', quote='"', escape='"', comment='')
 """
 )
 print("stop_times", connection.execute("SELECT count(*) FROM stop_times").fetchone()[0], "rows",

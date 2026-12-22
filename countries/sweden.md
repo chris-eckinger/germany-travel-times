@@ -96,6 +96,9 @@ The calendar runs from 17 December 2026 to 17 December 2027 and thins out from t
 |---|---|
 | 8,000 trips read from the published file by separate code, stop by stop | all equal; no trip on a wrong date |
 | Trip facts of all trips against the published file, and their order | equal |
+| Nothing lost when loading: the file has 360,106 trips, all with stop times, 7,776,840 rows; the same is in the database | equal |
+| Clock across the border: rides that arrive before they leave; the buses between Haparanda and Tornio | none; 0 to 9 minutes, so no hour is off |
+| Stations left double by the merging (same name within 200 metres) | none |
 | Packed, full and database tables of all four days (`verify_outputs.py` without its two lines for the German ticket rule) | equal |
 | The engine with Sweden's files against the plain search (`independent.mjs`, three places, weekday and Saturday) | 240 of 240 samples equal |
 | Walking tables against their rules (`check_tables.py`), and 40 tiles by a plain search | no problem; 0 of 153 entries differ |
