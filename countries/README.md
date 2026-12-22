@@ -3,8 +3,7 @@
 Working notes of single countries, one file each. `TECHNICAL-NOTES.md`, section 14, describes the structure; `COUNTRY-RESEARCH.md` says what was found before building.
 
 - **Build:** `./build_country_alone.sh <country>` needs only the three raw files of the country (addresses in `countries.json` and in the country's note), not Germany's. It makes everything except the joining: no link, no ticket lists.
-- **Result:** `country-data/<country>/`, about as small as it gets, with a manifest. `python3 -I prep/unpack_country.py <country>` puts it back where `prep/link_countries.py` and `walking/` look for it.
-- **Joining later** also needs the walking graph. It is not stored (0.9 GB); `extract_walk_graph` makes it from the OpenStreetMap file in under a minute.
+- **Layout and rules** of what is delivered: `BRIEF.md`.
 
 ## What was added to the shared code for Norway and Sweden
 
