@@ -128,7 +128,8 @@
    "notes": [
     "The Deutschlandticket does not count anywhere in Belgium.",
     "Most high-speed trains between Brussels, Paris and London are missing unless they also run to Germany or the Netherlands: the Belgian railway's file does not hold them."
-   ]
+   ],
+   "positions_from_platforms": true
   },
   "czechia": {
    "name": "Czechia",
@@ -138,8 +139,8 @@
    "days": {
     "weekday": "20270107",
     "friday": "20270108",
-    "saturday": "20270109",
-    "sunday": "20270110"
+    "saturday": "20270109/20270102",
+    "sunday": "20270110/20270103"
    },
    "platforms_metres": 0,
    "train_platforms_metres": 0,
@@ -152,10 +153,22 @@
    "walking_paths_url": "https://download.openstreetmap.fr/extracts/europe/czech_republic-latest.osm.pbf",
    "ticket_rule": "czechia",
    "links": [
-    "germany"
+    "germany",
+    "poland",
+    "slovakia",
+    "austria"
    ],
    "notes": [
     "“D-Ticket only” counts regional trains from Germany as far as Hrádek nad Nisou, Varnsdorf and Vejprty, and nothing else in Czechia."
+   ],
+   "through_trains": [
+    {
+     "with": "germany",
+     "station": "^Furth im Wald$",
+     "line": "^RE25$",
+     "line_there": "^(EC 3[56][0-9]|Ex36)$",
+     "source": "https://www.leoexpress.com/en/where-we-go/timetables/train/train-prague-pilsen-domazlice-munich (13 December 2026 to 31 March 2027): EC 350 to 363 run Praha - Furth im Wald - München under one number"
+    }
    ]
   }
  }

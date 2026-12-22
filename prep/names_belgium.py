@@ -1,6 +1,6 @@
 """Station names in the language of the place. The Belgian railway and STIB-MIVB give French names everywhere, the others in translations.txt.
 
-Usage: python3 -I prep/names_belgium.py <openstreetmap.osm.pbf> <feed.duckdb> <railway zip> <stib zip>
+Usage: python3 -I prep/names_belgium.py <openstreetmap.osm.pbf> <feed.duckdb> <folder with nmbssncb.zip and stibmivb.zip>
 
 Run after prepare_country.py (which merges platforms by the French names). Railway stations: Dutch in Flanders, both languages in
 Brussels, otherwise as they are; the country code behind foreign stations goes. STIB-MIVB: both languages where they differ.
@@ -18,7 +18,8 @@ import shapely
 from shapely.ops import polygonize, unary_union
 
 REGIONS = {"flanders": 53134, "brussels": 54094}               # OpenStreetMap boundary relations
-pbf, database, railway_zip, stib_zip = sys.argv[1:5]
+pbf, database, raw_folder = sys.argv[1:4]
+railway_zip, stib_zip = f"{raw_folder}/nmbssncb.zip", f"{raw_folder}/stibmivb.zip"
 
 
 def outlines():

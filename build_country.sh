@@ -58,6 +58,8 @@ for step in $steps; do
         python3 -I prep/load_feed.py "${folders#,}" "$work/feed.duckdb" "$work" "$newest"
         rm -r "$data/raw/feed"
         python3 -I prep/prepare_country.py "$country" "$work/feed.duckdb"
+        # names in the language of the place, where a country needs a script of its own for it
+        [ ! -e "prep/names_$country.py" ] || python3 -I "prep/names_$country.py" "$data/raw/openstreetmap.osm.pbf" "$work/feed.duckdb" "$data/raw"
       fi
       python3 -I prep/select_service_days.py "$work/feed.duckdb" "$work/tmp" $(setting "' '.join(f'{kind}={day}' for kind, day in value['days'].items())")
       python3 -I prep/build_stations.py "$work/feed.duckdb" "$work/tmp" "$data/built"
@@ -87,7 +89,8 @@ for step in $steps; do
         [ -e "$work/walk/own/station_footpaths.bin" ] || walking/target/release/build_walking_tables "$work/joint_graph" "$work/tiles_on_land/tiles.bin" "$(walk_of "$other")/own_stations.bin" "$work/walk/own"
         walking/target/release/build_walking_tables "$work/joint_graph" "$(walk_of "$other")/joint_tiles.bin" "$(walk_of "$other")/joint_stations.bin" "$(walk_of "$other")/joint"
         python3 -I walking/link_walking.py finish $(files_of "$other")
-      done ;;
+      done
+      python3 -I walking/add_timetable_walks.py "$data/tiles/footpaths.bin" "$data/built" ;;
     ticket)      # the walks to the stations the Deutschlandticket covers; after "walking" and whenever the joining changed
       for other in $partners; do
         [ -e "$data/link-$other/link-tiles.bin" ] || continue

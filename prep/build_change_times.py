@@ -38,6 +38,8 @@ for prefix, path in feeds:                              # the ids carry the same
             seconds = int(seconds) if seconds else NO_NUMBER
             if row.get("transfer_type") not in ("", "0", "1", "2", None):
                 left_out[f"type {row['transfer_type']}"] += 1
+            elif seconds == 0 and start == end:                 # no time given, not a change without a walk (Chapois, border points)
+                left_out["0 seconds inside one station"] += 1
             elif start is None or end is None:
                 left_out["stop without service on our days"] += 1
             elif any(row.get(field) for field in IDS):

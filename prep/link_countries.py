@@ -43,6 +43,7 @@ SAME_STATION_METRES = 150           # with similar names
 SAME_TRAIN_STATION_METRES = 400     # both train stations, with similar names; without similar names SAME_STATION_METRES
 SAME_EVENT_METRES = 500             # two stations this close may be the same stop of the same trip
 SAME_EVENT_SECONDS = 120            # so may two times this close
+DRIFT_SECONDS = 360                                         # the same train in both feeds, of one line or to the minute at one end of the shared part
 SEAM_SECONDS = 119                  # longest stand at a border station where one feed ends a trip and the other goes on; from 120 s on
                                     # the engine lets people change anyway, so nothing is lost by leaving longer ones apart
 SAME_NAME_METRES = 1500             # two train stations with exactly the same words in their names: one feed may have a poor position (Hergenrath)
@@ -52,6 +53,8 @@ CONFIRMING_TRIPS = 4                # this many repeated trips make two stops SA
 
 first, second, built_first, built_second, database_first, database_second, outlines, output_folder = sys.argv[1:9]
 os.makedirs(output_folder, exist_ok=True)
+# trains the operator's own timetable runs through under one number, though each feed ends or renames them at the border; every entry names its source
+through_trains = [entry for entry in country_settings(second).get("through_trains", []) if entry["with"] == first]
 rule = country_settings(second)["ticket_rule"]         # only used next to Germany, whose feed marks whole trips; the others mark every hop
 report_lines = []
 
@@ -234,7 +237,7 @@ for station, pairs in close.items():
 
 
 # ---- trips ----
-def shared_events(a, b):
+def shared_events(a, b, most=SAME_EVENT_SECONDS):
     """Index pairs of events that are the same stop at the same time, both ascending."""
     pairs, start = [], 0
     for index, (station, arrival, departure) in enumerate(a.events):
@@ -245,7 +248,7 @@ def shared_events(a, b):
             times = [abs(x - y) for x, y in ((departure, other_departure), (arrival, other_arrival)) if x is not None and y is not None]
             if not times:                                    # one trip ends where the other begins: a seam, not a shared event
                 times = [abs((arrival or departure) - (other_departure or other_arrival))]
-            if min(times) <= SAME_EVENT_SECONDS:
+            if min(times) <= most:
                 pairs.append((index, other))
                 start = other + 1
                 break
@@ -270,6 +273,23 @@ def with_ends(pairs, a, b):
         if beyond and (a.events[i][0], b.events[j][0]) in close_pairs and abs(times[0] - times[1]) <= LAST_STOP_SECONDS:
             pairs = [(i, j)] + pairs if index == 0 else pairs + [(i, j)]
     return pairs
+
+
+def drifting_train(a, b, pairs):
+    """The shared events of two trains of one line, or that agree to the minute at one end of the shared part, which drift some minutes apart on the way,
+    if the shorter one has nearly all its stops in the other. Two different trains do not leave one platform in the same minute for the same stops."""
+    loose = shared_events(a, b, DRIFT_SECONDS)
+    if len(loose) <= len(pairs) or len(loose) < 0.9 * min(len(stops_of(a)), len(stops_of(b))):
+        return pairs
+    differences = lambda i, j: [abs(x - y) for x, y in zip(a.events[i][1:], b.events[j][1:]) if x is not None and y is not None] or [DRIFT_SECONDS]
+    apart = [min(differences(*pair)) for pair in (loose[0], loose[-1])]
+    return loose if min(apart) < 60 or a.line.replace(" ", "").upper() == b.line.replace(" ", "").upper() else pairs
+
+
+def from_end_to_end(pairs, trip, side):
+    """Whether the first and the last stop of the trip are both among the shared ones."""
+    stops = stops_of(trip)
+    return pairs[0][side] <= stops[0] and pairs[-1][side] >= stops[-1]
 
 
 def rail(trip):
@@ -305,6 +325,46 @@ class Joined:
     text = Trip.text
 
 
+def extended(item, trip):
+    """A trip put together, made longer by one more piece of the same train (one feed may cut a train into three): the new trip, or None, and
+    why not. As for two trips: at least two shared stops, and beyond them only one of the two may go on."""
+    hops = [hop for _, hop in item.pieces]
+    events = [(hops[0][0], None, hops[0][2])] + [(hop[1], hop[3], following[2]) for hop, following in zip(hops, hops[1:])] + [(hops[-1][1], hops[-1][3], None)]
+    pairs, start = [], 0
+    for index, (station, arrival, departure) in enumerate(trip.events):
+        for other in range(start, len(events)):
+            code, other_arrival, other_departure = events[other]
+            if station != code and (max(station, code), min(station, code)) not in close_pairs:
+                continue
+            times = [abs(x - y) for x, y in ((departure, other_departure), (arrival, other_arrival)) if x is not None and y is not None]
+            if times and min(times) <= SAME_EVENT_SECONDS:
+                pairs.append((other, index))
+                start = other + 1
+                break
+    if len(pairs) < 2:
+        return None, "one shared stop only"
+    (i, k), (i_end, k_end) = pairs[0], pairs[-1]
+    if len(pairs) < 0.6 * (min(i_end - i, k_end - k) + 1):
+        return None, "few shared stops"
+    stops = stops_of(trip)
+    before, after = any(at < k for at in stops), any(at > k_end for at in stops)
+    known = [index for index, event in enumerate(events) if not border_point(event[0])]
+    if before and any(at < i for at in known) or after and any(at > i_end for at in known):
+        return None, "run apart beyond the shared part"
+    pieces = [(trip, hop) for hop in trip.hops[:k]] + item.pieces[i:] if before else item.pieces
+    cut = i_end + len(pieces) - len(item.pieces)
+    pieces = pieces[:cut] + [(trip, hop) for hop in trip.hops[k_end:]] if after else pieces
+    pieces = in_order(pieces)
+    return (Joined(pieces, item.originals + [trip]), "") if pieces else (None, "times do not fit together")
+
+
+def named_through(item, following):
+    """Whether countries.json names these two as one train that goes on at this station."""
+    german, other = (item, following) if item.side is FIRST else (following, item)
+    return any(re.search(entry["station"], name_of(item.events[-1][0])) and re.search(entry["line"], german.line) and re.search(entry["line_there"], other.line)
+               for entry in through_trains) and rail(item) and rail(following) and item.side is not following.side
+
+
 def pieces_of(item):
     return item.pieces if isinstance(item, Joined) else [(item, hop) for hop in item.hops]
 
@@ -327,15 +387,15 @@ def join_kind(kind):
     for number, trip in trips[1].items():
         for station, arrival, departure in trip.events:
             if near_second[-station - 1]:
-                events_of_second[station, (departure if departure is not None else arrival) // 300].append(number)
+                for bucket in {moment // 300 for moment in (arrival, departure) if moment is not None}:      # both: a train may stand for a while
+                    events_of_second[station, bucket].append(number)
     matches = []
     for number, trip in trips[0].items():
         votes = collections.Counter()
         for station, arrival, departure in trip.events:
-            moment = departure if departure is not None else arrival
+            buckets = {moment // 300 + step for moment in (arrival, departure) if moment is not None for step in (-1, 0, 1)}
             for _, code in close.get(station, ()):
-                for bucket in (-1, 0, 1):
-                    votes.update(set(events_of_second.get((code, moment // 300 + bucket), ())))
+                votes.update({number for bucket in buckets for number in events_of_second.get((code, bucket), ())})
         for other, count in votes.most_common(40):
             partner = trips[1][other]
             shuttle = rail(trip) and len(stops_of(trip)) == len(stops_of(partner)) == 2       # the same two stations: one shared time and the other close is enough
@@ -344,34 +404,61 @@ def join_kind(kind):
             pairs = shared_events(trip, partner)
             if shuttle and len(pairs) == 1:
                 pairs = with_ends(pairs, trip, partner)
+            if rail(trip):
+                pairs = drifting_train(trip, partner, pairs)
             if len(pairs) >= 2:
                 same_line = trip.line.replace(" ", "").upper() == partner.line.replace(" ", "").upper()
                 if rail(trip) or same_line:
                     pairs = with_ends(pairs, trip, partner)
                 matches.append((len(pairs), same_line, number, other, pairs))
     matches.sort(key=lambda match: (-match[0], not match[1], match[2], match[3]))
-    taken = [set(), set()]
+    taken = [set(), set()]                  # put together or dropped
+    kept = [set(), set()]                   # stays whole and has made a trip of the other feed superfluous; may still be joined with the next piece
+    joined_with = {}                        # id of a trip -> what it was put together to
     starts_here, ends_here = set(), set()   # trips both feeds let begin (end) at the same stop: nothing can be joined on there
     for count, same_line, number, other, pairs in matches:
         a, b = trips[0][number], trips[1][other]
         if number in taken[0] and other in taken[1]:
             continue
-        if number in taken[0] or other in taken[1]:
+        if number in taken[0] or other in taken[1] or number in kept[0] or other in kept[1]:
             # one of the two already has its partner; the other is dropped if it only repeats a part of it (one feed cuts trips that the other runs through)
-            repeated, side, name, key = (b, 1, second, other) if number in taken[0] else (a, 0, first, number)
-            if len(pairs) >= 0.9 * len(stops_of(repeated)) and (rail(a) or same_line):
+            repeated, side, name, key = (b, 1, second, other) if number in taken[0] or number in kept[0] and other not in taken[1] else (a, 0, first, number)
+            # a train with both ends in common is the same one, even where a stop between them is missing or timed differently
+            both_ends = rail(a) and from_end_to_end(pairs, repeated, side) and (len(pairs) >= 3 or len(stops_of(repeated)) <= 4)
+            if (rail(a) or same_line) and len(pairs) >= (0 if both_ends and len(stops_of(repeated)) <= 4 else 0.6 if both_ends else 0.8 if same_line else 0.9) * len(stops_of(repeated)):
                 note_pair("repeats a part, dropped", a, b, pairs)
                 dropped[side].add(key)
                 taken[side].add(key)
                 relations.append([number, other, pairs])
                 handled[f"repeats a part of a trip already matched, {name}'s dropped"] += 1
                 evidence.update((a.events[i][0], b.events[j][0]) for i, j in pairs)
-            continue
+                continue
+            partner = joined_with.get(id(a if side else b))
+            if partner and (rail(a) or same_line):          # the next piece of a train that is already put together
+                longer, why = extended(partner, repeated)
+                if longer is None:
+                    doubtful.append((f"{why}, not added to a trip put together", repeated, partner))
+                    continue
+                note_pair("one more piece", a, b, pairs)
+                joined[joined.index(partner)] = longer
+                joined_with.update({id(original): longer for original in longer.originals})
+                (old_start, old_end), (new_start, new_end) = [(item.events[0][0], item.events[-1][0]) for item in (partner, longer)]
+                starts_here.update((id(longer),) if id(partner) in starts_here and old_start == new_start else ())
+                ends_here.update((id(longer),) if id(partner) in ends_here and old_end == new_end else ())
+                dropped[side].add(key)
+                taken[side].add(key)
+                relations.append([number, other, pairs])
+                handled["one more piece of a train put together"] += 1
+                evidence.update((a.events[i][0], b.events[j][0]) for i, j in pairs)
+                continue
+            if number in taken[0] or other in taken[1]:
+                continue
         (a_start, b_start), (a_end, b_end) = pairs[0], pairs[-1]
         a_stops, b_stops = stops_of(a), stops_of(b)
         a_before, b_before = sum(at < a_start for at in a_stops), sum(at < b_start for at in b_stops)
         a_after, b_after = sum(at > a_end for at in a_stops), sum(at > b_end for at in b_stops)
-        whole = same_line and not (a_before or b_before or a_after or b_after)      # the same line from the first to the last stop
+        # the same line from the first to the last stop; or a train the other feed has from its first to its last stop, with other times on the way
+        whole = same_line and not (a_before or b_before or a_after or b_after) or rail(a) and len(pairs) >= 3 and (from_end_to_end(pairs, a, 0) or from_end_to_end(pairs, b, 1))
         inside_a, inside_b = a_end - a_start, b_end - b_start
         # buses with different numbers are different buses that follow each other on one road, unless one is all of the other to the minute
         if not rail(a) and number_of(a.line) != number_of(b.line):
@@ -390,21 +477,25 @@ def join_kind(kind):
             continue
         if not rail(a) and not same_line and len(pairs) < 4:
             continue                                        # two bus lines that share a few stops
-        taken[0].add(number)
-        taken[1].add(other)
         evidence.update((a.events[i][0], b.events[j][0]) for i, j in pairs)
         starts_here.update((id(a), id(b)) if not a_before and not b_before else ())
         ends_here.update((id(a), id(b)) if not a_after and not b_after else ())
         note_pair("put together" if (b_before or b_after) and (a_before or a_after) else "one kept", a, b, pairs)
         if not b_before and not b_after and len(pairs) == len(b_stops):
             dropped[1].add(other)
+            taken[1].add(other)
+            kept[0].add(number)
             relations.append([number, other, pairs])
             handled[f"in both feeds, {first}'s kept"] += 1
         elif not a_before and not a_after and len(pairs) == len(a_stops):
             dropped[0].add(number)
+            taken[0].add(number)
+            kept[1].add(other)
             relations.append([number, other, pairs])
             handled[f"in both feeds, {second}'s kept"] += 1
         else:
+            taken[0].add(number)
+            taken[1].add(other)
             # Each feed counts inside its own country: the other one often leaves out stops there or gives other times.
             # They change over at shared stops; on the way across the border the one with more stops counts.
             pieces = [(a, hop) for hop in a.hops[:a_start]] if a_before else [(b, hop) for hop in b.hops[:b_start]]
@@ -424,6 +515,7 @@ def join_kind(kind):
                 doubtful.append(("times do not fit together, kept apart", a, b))
                 continue
             joined.append(Joined(pieces, [a, b]))
+            joined_with.update({id(a): joined[-1], id(b): joined[-1]})
             starts_here.update((id(joined[-1]),) if id(a) in starts_here else ())
             ends_here.update((id(joined[-1]),) if id(a) in ends_here else ())
             relations.append([number, other, pairs])
@@ -448,11 +540,11 @@ def join_kind(kind):
     items = list(candidates_for_seams())
     beginning = collections.defaultdict(list)
     for side, item in items:
-        if id(item) not in starts_here:
+        if id(item) not in starts_here or through_trains:
             beginning[item.events[0][0]].append((side, item))
     ends = []
     for side, item in items:
-        if id(item) in ends_here:
+        if id(item) in ends_here and not through_trains:
             continue
         station, arrival, _ = item.events[-1]
         others = [code for _, code in close.get(station, ())] if station >= 0 else [code for code in range(0)]
@@ -461,9 +553,12 @@ def join_kind(kind):
         for other_station in others:
             for other_side, following in beginning.get(other_station, ()):
                 wait = following.events[0][2] - arrival
-                if SEAM_SECONDS < wait <= 660 and rail(item) and rail(following) and (station >= 0) != (other_station >= 0):
+                named = named_through(item, following)
+                if not named and (id(item) in ends_here or id(following) in starts_here):
+                    continue
+                if SEAM_SECONDS < wait <= 660 and not named and rail(item) and rail(following) and (station >= 0) != (other_station >= 0):
                     doubtful.append((f"{wait} s between, longer than a seam", item, following))
-                if rail(item) != rail(following) or not 0 <= wait <= SEAM_SECONDS:
+                if rail(item) != rail(following) or not 0 <= wait <= (300 if named else SEAM_SECONDS):
                     continue
                 if (station >= 0) == (other_station >= 0):
                     continue
@@ -471,7 +566,7 @@ def join_kind(kind):
                     continue
                 away, home = metres_between(item.events[0][0], item.events[-1][0]), metres_between(item.events[0][0], following.events[-1][0])
                 turns_back = metres_between(item.events[-2][0], following.events[1][0]) < 1000 or home < away / 2
-                ends.append((wait, category(item) != category(following), id(item), id(following), item, following, turns_back))
+                ends.append((wait, category(item) != category(following) and not named, id(item), id(following), item, following, turns_back))
     ends.sort(key=lambda end: end[:2])
     used_end, used_beginning, next_of, previous_of, seams = set(), set(), {}, {}, []
     for wait, other_category, _, _, item, following, turns_back in ends:
@@ -483,7 +578,7 @@ def join_kind(kind):
         if other_category:
             doubtful.append((f"other kind of train, {wait} s between, not joined", item, following))
             continue
-        if rail(item) and other_regional_line(item, following):
+        if rail(item) and other_regional_line(item, following) and not named_through(item, following):
             doubtful.append((f"other regional line, {wait} s between, not joined", item, following))
             continue
         used_end.add(id(item))
@@ -520,7 +615,7 @@ def join_kind(kind):
     abroad_only, parts_abroad = collections.Counter(), collections.Counter()
     for side, own, other in ((0, first, second), (1, second, first)):
         for number, trip in trips[side].items():
-            if number in dropped[side] or id(trip) in in_joined or number in taken[side]:
+            if number in dropped[side] or id(trip) in in_joined or number in taken[side] or number in kept[side]:
                 continue
             places = [where_is(station) for station, _, _ in trip.events]
             if all(place == other for place in places):

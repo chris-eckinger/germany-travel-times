@@ -31,15 +31,18 @@ connection.execute("PRAGMA preserve_insertion_order=false")
 feeds = [(name + ":", folder) for name, folder in (entry.split("=", 1) for entry in feed_folder.split(","))] if "=" in feed_folder else [("", feed_folder)]
 IDENTIFIERS = {"agency_id", "route_id", "trip_id", "service_id", "stop_id", "parent_station"}
 
+# stated, never guessed: with a # in a trip number the database took the rest of the line for a comment, and stop times vanished
+FORMAT = """delim=',', quote='"', escape='"', comment=''"""
+
 
 def table_of(prefix, folder, name):
     """SELECT over one file of one feed, with the prefix before every id."""
-    source = f"read_csv('{folder}/{name}.txt', header=true, all_varchar=true)"
+    source = f"read_csv('{folder}/{name}.txt', header=true, all_varchar=true, {FORMAT})"
     if not prefix:
         return f"SELECT * FROM {source}"
     columns = [row[0] for row in connection.execute(f"DESCRIBE SELECT * FROM {source}").fetchall()]
     changed = ", ".join(f"'{prefix}' || nullif({column}, '') AS {column}" for column in columns if column in IDENTIFIERS)
-    return f"SELECT * REPLACE ({changed}) FROM {source}"
+    return f"SELECT * REPLACE ({changed}) FROM {source}" if changed else f"SELECT * FROM {source}"
 
 
 EMPTY = {"calendar": "SELECT " + ", ".join(f"''::VARCHAR AS {column}" for column in ("service_id", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday", "start_date", "end_date")) + " WHERE false",
@@ -66,7 +69,7 @@ connection.execute("CREATE OR REPLACE TABLE stop_times AS " + " UNION ALL ".join
 SELECT '{prefix}' || trip_id AS trip_id, '{prefix}' || stop_id AS stop_id, stop_sequence::INTEGER AS stop_sequence,
        {seconds('arrival_time')} AS arrival_seconds, {seconds('departure_time')} AS departure_seconds,
        coalesce(pickup_type,'0') <> '1' AS can_board, coalesce(drop_off_type,'0') <> '1' AS can_alight
-FROM read_csv('{folder}/stop_times.txt', header=true, all_varchar=true)
+FROM read_csv('{folder}/stop_times.txt', header=true, all_varchar=true, {FORMAT})
 """ for prefix, folder in feeds)
 )
 print("stop_times", connection.execute("SELECT count(*) FROM stop_times").fetchone()[0], "rows",

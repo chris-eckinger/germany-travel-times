@@ -90,4 +90,21 @@ if limit or train_limit:
         stop_lat = CASE WHEN m.station_id = stops.stop_id THEN m.latitude::VARCHAR ELSE stop_lat END,
         stop_lon = CASE WHEN m.station_id = stops.stop_id THEN m.longitude::VARCHAR ELSE stop_lon END
         FROM merged m WHERE m.stop_id = stops.stop_id""")
+    # platforms whose own station was merged into another one follow it
+    connection.execute("UPDATE stops SET parent_station = m.station_id FROM merged m WHERE m.stop_id = stops.parent_station AND m.station_id <> m.stop_id")
     print(f"{country}: {len(merged):,} stops merged into {len({row[1] for row in merged}):,} stations")
+
+# A station far from its own platforms has a wrong position (Hergenrath: 1 km). The middle one of its platforms counts then.
+if settings.get("positions_from_platforms"):
+    children = defaultdict(list)
+    for parent, latitude, longitude in connection.execute("SELECT parent_station, stop_lat::DOUBLE, stop_lon::DOUBLE FROM stops WHERE coalesce(parent_station, '') <> '' AND parent_station <> stop_id").fetchall():
+        children[parent].append((latitude, longitude))
+    for stop, name, latitude, longitude in connection.execute("SELECT stop_id, stop_name, stop_lat::DOUBLE, stop_lon::DOUBLE FROM stops WHERE coalesce(parent_station, '') = '' ORDER BY stop_id").fetchall():
+        platforms = children.get(stop, ())
+        if len(platforms) < 2:
+            continue
+        middle = [sorted(place[axis] for place in platforms)[len(platforms) // 2] for axis in (0, 1)]
+        metres = lambda a, b: math.hypot((a[0] - b[0]) * 111195, (a[1] - b[1]) * 111195 * math.cos(math.radians(a[0])))
+        if metres(middle, (latitude, longitude)) > 300 and sum(metres(middle, place) <= 150 for place in platforms) * 3 >= len(platforms) * 2:
+            connection.execute("UPDATE stops SET stop_lat = ?, stop_lon = ? WHERE stop_id = ?", [str(middle[0]), str(middle[1]), stop])
+            print(f"{country}: {name} moved by {metres(middle, (latitude, longitude)):.0f} m to its platforms")
