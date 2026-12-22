@@ -43,9 +43,20 @@ def lines_of(ways):
 def land_inside(area, outline_lines, coastline_lines, node_latitude, node_longitude):
     """The part of the area that is not sea. The coastline cuts the area into faces; OpenStreetMap draws
     the coastline with the land on its left and the sea on its right, so every piece of coastline votes for
-    the face on either side, weighted by its length. Faces that touch no coastline count as land."""
+    the face on either side, weighted by its length. Faces that touch no coastline count as land.
+    Closed coastlines that stay inside the area (Sweden has tens of thousands of islands) need no cutting: they are
+    islands where the land is inside (drawn anticlockwise), otherwise a sea inside the land."""
     import shapely
     from shapely.ops import polygonize, unary_union
+
+    merged = shapely.get_parts(shapely.line_merge(shapely.multilinestrings(coastline_lines)))
+    shapely.prepare(area)
+    alone = shapely.is_ring(merged) & shapely.contains_properly(area, merged)
+    rings = np.array([shapely.Polygon(ring.coords) for ring in merged[alone]], dtype=object)
+    is_island = shapely.is_ccw(merged[alone])
+    islands, inner_seas = rings[is_island], rings[~is_island]
+    coastline_lines = list(merged[~alone])
+    print(f"coastline: {len(islands):,} islands and {len(inner_seas):,} seas inside the land have a closed coastline of their own")
 
     faces = [face for face in polygonize(unary_union(outline_lines + coastline_lines)) if area.contains(face.representative_point())]
     shapely.prepare(faces)
@@ -58,10 +69,14 @@ def land_inside(area, outline_lines, coastline_lines, node_latitude, node_longit
     middle, direction, length = middle[length > 0], direction[length > 0], length[length > 0]
     to_the_left = np.column_stack([-direction[:, 1], direction[:, 0]]) / length[:, None] * step
     for votes, side in ((land_votes, middle + to_the_left), (sea_votes, middle - to_the_left)):
-        for number, face in enumerate(faces):
-            west, south, east, north = face.bounds
-            near = (side[:, 0] >= west) & (side[:, 0] <= east) & (side[:, 1] >= south) & (side[:, 1] <= north)
-            votes[number] = length[near][shapely.contains_xy(face, side[near, 0], side[near, 1])].sum()
+        # a tree of the points, asked face by face: Sweden has tens of thousands of islands
+        face, point = shapely.STRtree(shapely.points(side)).query(faces, predicate="contains")
+        votes += np.bincount(face, weights=length[point], minlength=len(faces))
+    # the coastlines set aside above vote for the face around them: sea around an island, land around an inner sea
+    for votes, closed in ((sea_votes, islands), (land_votes, inner_seas)):
+        if len(closed):
+            face, ring = shapely.STRtree(shapely.points([ring.exterior.coords[0] for ring in closed])).query(faces, predicate="contains")
+            votes += np.bincount(face, weights=shapely.length(closed[ring]), minlength=len(faces))
     sea = sea_votes > land_votes
     # A face without any coastline is land (an exclave such as Büsingen) only if a walkable way runs through it;
     # otherwise it is a piece of territorial sea drawn on its own (the deep-water anchorage west of Helgoland).
@@ -70,7 +85,11 @@ def land_inside(area, outline_lines, coastline_lines, node_latitude, node_longit
         near = np.flatnonzero((node_longitude >= west * 1e7) & (node_longitude <= east * 1e7) & (node_latitude >= south * 1e7) & (node_latitude <= north * 1e7))
         sea[number] = not shapely.contains_xy(faces[number], node_longitude[near] / 1e7, node_latitude[near] / 1e7).any()
     print(f"coastline: {len(coastline_lines):,} ways cut the outline into {len(faces):,} faces, {int(sea.sum()):,} of them sea")
-    return unary_union([face for face, is_sea in zip(faces, sea) if not is_sea])
+    land = unary_union([face for face, is_sea in zip(faces, sea) if not is_sea] + list(islands))
+    if len(inner_seas):
+        in_a_sea = np.unique(shapely.STRtree(islands).query(inner_seas, predicate="contains")[1]) if len(islands) else []
+        land = unary_union([land.difference(unary_union(inner_seas)), *islands[in_a_sea]])
+    return land
 
 
 def outline_cells(graph_folder, outline_path, coastline_path, geojson_path):

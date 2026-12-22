@@ -40,6 +40,8 @@ struct Settings {
     tiles_per_part: usize,
     tile_pair_limit_centimetres: f64,
     ticket_lists: bool,
+    /// Pieces of the network that count although they are small: one node number (u32) of each. For islands, see walking/find_island_paths.py.
+    small_pieces_file: Option<String>,
 }
 
 fn read_settings(arguments: &[String]) -> Settings {
@@ -55,6 +57,7 @@ fn read_settings(arguments: &[String]) -> Settings {
             position += 2;
         }
     }
+    let small_pieces_file = options.remove("small-pieces");
     let mut number = |name: &str, default: f64| -> f64 { options.remove(name).map(|text| text.parse().expect("a number")).unwrap_or(default) };
     let settings = Settings {
         access_centimetres: (number("access-metres", 800.0) * 100.0) as u32,
@@ -71,6 +74,7 @@ fn read_settings(arguments: &[String]) -> Settings {
         tiles_per_part: number("tiles-per-part", 60_000.0) as usize,
         tile_pair_limit_centimetres: number("tile-pair-metres", 0.0) * 100.0,
         ticket_lists: number("ticket-lists", 0.0) != 0.0,
+        small_pieces_file,
     };
     assert!(options.is_empty(), "unknown options: {:?}", options.keys());
     settings
@@ -82,6 +86,18 @@ fn seconds_of_long(centimetres: u32, settings: &Settings) -> u32 {
 
 fn to_fixed_degrees(degrees: f64) -> i32 {
     (degrees * 1e7).round() as i32
+}
+
+/// Gives every node connected to one of `starts` the largest component size, so that the size limit does not apply to it.
+fn mark_pieces(graph: &WalkGraph, starts: &[u32], component_size: &mut [u32]) {
+    let mut open: Vec<u32> = starts.to_vec();
+    while let Some(node) = open.pop() {
+        if component_size[node as usize] == u32::MAX {
+            continue;
+        }
+        component_size[node as usize] = u32::MAX;
+        open.extend_from_slice(&graph.edge_targets[graph.edge_offsets[node as usize] as usize..graph.edge_offsets[node as usize + 1] as usize]);
+    }
 }
 
 /// Number of nodes in the connected component of every node.
@@ -337,7 +353,12 @@ fn main() {
     eprintln!("{:.0} s: graph read, {} nodes, {} directed edges", start.elapsed().as_secs_f64(), node_count, graph.edge_targets.len());
 
     // Snap rule: the nearest node, in a straight line, that belongs to a connected piece of the network with enough nodes.
-    let component_size = component_sizes(&graph);
+    let mut component_size = component_sizes(&graph);
+    if let Some(path) = &settings.small_pieces_file {
+        let pieces: Vec<u32> = read_array(Path::new(path));
+        mark_pieces(&graph, &pieces, &mut component_size);
+        eprintln!("{} small pieces of the network count as well", pieces.len());
+    }
     let usable_node = |node: usize| graph.node_latitude[node] != MISSING_COORDINATE && component_size[node] >= settings.minimum_component_nodes;
     let unusable_node_count = (0..node_count).filter(|&node| !usable_node(node)).count();
     let node_grid = PointGrid::build(&graph.node_latitude, &graph.node_longitude, usable_node);

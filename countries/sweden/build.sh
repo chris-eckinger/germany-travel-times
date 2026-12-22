@@ -1,0 +1,52 @@
+#!/bin/bash
+# Builds Sweden alone, without Germany's files and without joining it to a neighbour. countries/sweden.md says what and why.
+#
+#   countries/sweden/build.sh [graph|tiles|timetable|water|walking|pack] ...      without a step: all of them, in this order
+#
+# Needs in data/sweden/raw: timetable.zip, openstreetmap.osm.pbf and kontur_population.gpkg (addresses in countries/sweden.md),
+# Python packages duckdb, h3, numpy, osmium, scipy, shapely, and Rust. 14 GB of memory; "water" must run alone.
+set -euo pipefail
+cd "$(dirname "$0")/../.."
+data=data/sweden; work=$data/work; relation=52822
+mkdir -p "$work/tmp" "$data/built"
+for step in ${*:-graph tiles timetable water walking pack}; do
+  echo "== sweden: $step"
+  case $step in
+    graph)
+      (cd walking && cargo build --release)
+      walking/target/release/extract_walk_graph "$data/raw/openstreetmap.osm.pbf" "$work/walk_graph" $relation ;;
+    tiles)       # an empty list stands for "tiles a neighbour already has"
+      python3 -I walking/make_tiles.py germany "$work/walk_graph" $relation "$work/tiles_coarse.bin" "$work/land.geojson"
+      : > "$work/no_tiles.bin"
+      python3 -I walking/make_country_tiles.py "$work/tiles_coarse.bin" "$work/no_tiles.bin" "$data/raw/kontur_population.gpkg" 20 "$work/tiles"
+      python3 -I walking/find_island_paths.py "$work/walk_graph" "$work/land.geojson" "$work/island_pieces.bin" ;;
+    timetable)
+      rm -rf "$data/raw/feed" "$work/feed.duckdb"; mkdir -p "$data/raw/feed"; unzip -qo "$data/raw/timetable.zip" -d "$data/raw/feed"
+      python3 -I prep/load_feed.py "$data/raw/feed" "$work/feed.duckdb" "$work"
+      rm -r "$data/raw/feed"
+      python3 -I prep/prepare_country.py sweden "$work/feed.duckdb"
+      python3 -I prep/select_service_days.py "$work/feed.duckdb" "$work/tmp" --leave-out-contained-trips \
+        $(python3 -I -c "import json; print(' '.join(f'{kind}={day}' for kind, day in json.load(open('countries.json'))['neighbours']['sweden']['days'].items()))")
+      python3 -I prep/build_stations.py "$work/feed.duckdb" "$work/tmp" "$data/built"
+      python3 -I prep/build_change_times.py "$data/raw/timetable.zip" "$work/feed.duckdb" "$data/built/change-times.bin"
+      pids=()
+      for kind in weekday friday saturday sunday; do
+        python3 -I prep/build_service_day.py "$work/feed.duckdb" "$work/tmp" $kind "$data/built" sweden "sweden=$work/land.geojson" & pids+=($!)
+      done
+      for pid in "${pids[@]}"; do wait "$pid"; done ;;
+    water)
+      python3 -I walking/leave_out_water.py "$data/raw/openstreetmap.osm.pbf" "$work/walk_graph" "$work/land.geojson" "$work/tiles" "$work/tiles_on_land" "$data/built/stations.raw.bin" ;;
+    walking)
+      python3 -I walking/make_station_input.py stations "$data/built/stations.raw.bin" "$work/stations_input.bin"
+      rm -rf "$work/walk"
+      walking/target/release/build_walking_tables "$work/walk_graph" "$work/tiles_on_land/tiles.bin" "$work/stations_input.bin" "$work/walk" --tiles-per-part 400000 --small-pieces "$work/island_pieces.bin" ;;
+    pack)        # the finished files, for the repository
+      python3 -I countries/sweden/pack_tiles.py "$work/tiles_on_land" "$work/walk" "$data/tiles"
+      mkdir -p country-data/sweden/built country-data/sweden/tiles
+      cp "$data"/built/{stations,change-times,service-day-weekday,service-day-friday,service-day-saturday,service-day-sunday}.bin country-data/sweden/built/
+      cp "$data"/tiles/* country-data/sweden/tiles/
+      # the outline to about a metre (five decimals), which halves the file
+      sed -E 's/([0-9]+\.[0-9]{5})[0-9]+/\1/g' "$work/land.geojson" | gzip -9n > country-data/sweden/land.geojson.gz ;;
+    *) echo "unknown step $step"; exit 1 ;;
+  esac
+done

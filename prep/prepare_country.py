@@ -3,7 +3,10 @@
 Usage: python3 -I prep/prepare_country.py <country> <database_file>
 
   1. Stop events where no one may board or alight, inside a trip, are taken out (border points, passing times).
-  2. Platforms are merged into stations, where the feed itself does not: stops with the same name that lie within
+  2. Extended route types (three and four digits, as in Sweden) become the basic ones the later scripts know:
+     1xx train, 4xx underground, 7xx bus and coach, 9xx tram, 10xx and 12xx ferry, 13xx cable car, 14xx funicular,
+     15xx taxi run to a timetable, usually to be booked: kept as a bus.
+  3. Platforms are merged into stations, where the feed itself does not: stops with the same name that lie within
      platforms_metres of each other (train_platforms_metres if a train stops at both), as given in countries.json.
      The merged station gets the stop id of its first member, and the middle of all of them as its position.
 """
@@ -33,6 +36,11 @@ passed = connection.execute(
 count = connection.execute("SELECT count(*) FROM passed").fetchone()[0]
 connection.execute("DELETE FROM stop_times WHERE (trip_id, stop_sequence) IN (SELECT trip_id, stop_sequence FROM passed)")
 print(f"{country}: {count:,} stop events without boarding and alighting taken out")
+
+BASIC_TYPES = {"1__": 2, "2__": 3, "4__": 1, "7__": 3, "8__": 3, "9__": 0, "10__": 4, "12__": 4, "13__": 6, "14__": 7, "15__": 3}
+for extended, basic in BASIC_TYPES.items():
+    connection.execute(f"UPDATE routes SET route_type = '{basic}' WHERE route_type LIKE '{extended}'")
+print(f"{country}: route types", dict(connection.execute("SELECT route_type, count(*) FROM routes GROUP BY 1 ORDER BY 1").fetchall()))
 
 limit, train_limit = settings["platforms_metres"], settings["train_platforms_metres"]
 if limit or train_limit:

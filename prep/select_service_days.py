@@ -2,12 +2,17 @@
 
 Usage:
   python3 -I prep/select_service_days.py <database_file> <temporary_folder> \
-      weekday=<date>[+<fill_date>] friday=<date>[+<fill_date>] saturday=<date>[+<fill_date>] sunday=<date>[+<fill_date>]
+      weekday=<date>[/<other_date>][+<fill_date>] friday=… saturday=… sunday=… [--leave-out-contained-trips]
 
 Dates are written YYYYMMDD. A kind of day takes every trip that starts on <date>.
 With +<fill_date>, the trips of <fill_date> are added for every route that has no trip at all
 on <date> (the feed loses whole routes and operators towards its end, and a few are missing at
 its start). A filled trip that repeats a trip of <date> hop for hop is left out.
+
+With <date>/<other_date> (neighbouring countries), the trains come from <date> and everything else from <other_date>:
+for a day on which trains run normally but buses still keep to the school holidays. Buses of operators that mostly run
+trains stand in for trains, so they come from <date> too. With --leave-out-contained-trips, a trip whose every hop is also
+in another trip of the day, at the same times and with at least the same rights to board and alight, is left out.
 
 Creates in the database:
   service_day_choice(kind, service_date, fill_date)
@@ -32,11 +37,16 @@ KINDS = ["weekday", "friday", "saturday", "sunday"]
 LATEST_DEPARTURE_SECONDS = 72 * 3600
 
 database_file, temporary_folder = sys.argv[1:3]
-choices = {}
+choices, other_dates = {}, {}
+leave_out_contained = "--leave-out-contained-trips" in sys.argv
 for argument in sys.argv[3:]:
+    if argument.startswith("--"):
+        continue
     kind, dates = argument.split("=")
-    service_date, _, fill_date = dates.partition("+")
+    dates, _, fill_date = dates.partition("+")
+    service_date, _, other_date = dates.partition("/")
     choices[kind] = (service_date, fill_date or None)
+    other_dates[kind] = other_date or service_date
 assert sorted(choices) == sorted(KINDS), f"give exactly these kinds: {KINDS}"
 
 started = time.time()
@@ -56,13 +66,20 @@ connection.execute(
        SELECT a.date, t.trip_id, t.route_id, r.route_type::INTEGER AS route_type, r.agency_id
        FROM active a JOIN trips t USING(service_id) JOIN routes r USING(route_id)"""
 )
+connection.execute(
+    """CREATE OR REPLACE TEMP TABLE train_operators AS SELECT agency_id FROM trips JOIN routes USING(route_id)
+       GROUP BY agency_id HAVING count(*) FILTER (WHERE route_type = '2') > 0.5 * count(*)"""
+)
 for kind in KINDS:
     service_date, fill_date = choices[kind]
+    goes_by_trains = "(route_type = 2 OR coalesce(agency_id IN (SELECT agency_id FROM train_operators), false))"
     connection.execute("INSERT INTO service_day_choice VALUES (?, ?, ?)", [kind, service_date, fill_date])
     connection.execute(
         f"""INSERT INTO service_day_trips
-            SELECT '{kind}', trip_id, route_type, agency_id, false FROM date_trips WHERE date = '{service_date}'"""
+            SELECT '{kind}', trip_id, route_type, agency_id, false FROM date_trips
+            WHERE date = CASE WHEN {goes_by_trains} THEN '{service_date}' ELSE '{other_dates[kind]}' END"""
     )
+    assert not (fill_date and other_dates[kind] != service_date), "a fill date and another date for the buses do not go together"
     if fill_date:
         connection.execute(
             f"""INSERT INTO service_day_trips
@@ -117,6 +134,35 @@ WHERE f.filled AND EXISTS (SELECT 1 FROM trip_signature b WHERE b.kind = f.kind 
 repeated_per_kind = dict(connection.execute("SELECT kind, count(*) FROM repeated GROUP BY kind").fetchall())
 connection.execute("DELETE FROM service_day_hops WHERE (kind, trip_id) IN (SELECT kind, trip_id FROM repeated)")
 connection.execute("DELETE FROM service_day_trips WHERE (kind, trip_id) IN (SELECT kind, trip_id FROM repeated)")
+
+if leave_out_contained:
+    # A candidate shares its first hop with the other trip. The longer trip stays; of equal ones the one with the lower trip id.
+    # A trip only counts as contained in one that stays itself, so nothing is lost when three trips repeat each other.
+    connection.execute(
+        """
+CREATE OR REPLACE TEMP TABLE contained AS
+WITH numbered AS (SELECT *, count(*) OVER (PARTITION BY kind, trip_id) AS hops,
+                         row_number() OVER (PARTITION BY kind, trip_id ORDER BY stop_sequence) AS place FROM service_day_hops),
+candidates AS (
+  SELECT a.kind, a.trip_id, b.trip_id AS other_id, a.hops, b.hops AS other_hops FROM numbered a JOIN numbered b
+    ON a.place = 1 AND a.kind = b.kind AND a.trip_id <> b.trip_id AND a.departure_station_id = b.departure_station_id
+   AND a.arrival_station_id = b.arrival_station_id AND a.departure_seconds = b.departure_seconds AND a.arrival_seconds = b.arrival_seconds
+  WHERE a.hops < b.hops OR a.hops = b.hops),
+shared AS (
+  SELECT c.kind, c.trip_id, c.other_id, c.hops, c.other_hops FROM candidates c
+    JOIN service_day_hops a ON a.kind = c.kind AND a.trip_id = c.trip_id
+    JOIN service_day_hops b ON b.kind = c.kind AND b.trip_id = c.other_id AND a.departure_station_id = b.departure_station_id
+     AND a.arrival_station_id = b.arrival_station_id AND a.departure_seconds = b.departure_seconds
+     AND a.arrival_seconds = b.arrival_seconds AND (a.flags & b.flags) = a.flags
+  GROUP BY ALL HAVING count(DISTINCT a.stop_sequence) = c.hops)
+SELECT DISTINCT kind, trip_id FROM shared s
+WHERE other_hops > hops OR other_id < trip_id
+   OR NOT EXISTS (SELECT 1 FROM shared r WHERE r.kind = s.kind AND r.trip_id = s.other_id AND r.other_id = s.trip_id)
+""")
+    print("trips contained in another one, left out:", connection.execute(
+        "SELECT kind, route_type, count(*) FROM contained JOIN service_day_trips USING(kind, trip_id) GROUP BY ALL ORDER BY 1, 2").fetchall())
+    connection.execute("DELETE FROM service_day_hops WHERE (kind, trip_id) IN (SELECT kind, trip_id FROM contained)")
+    connection.execute("DELETE FROM service_day_trips WHERE (kind, trip_id) IN (SELECT kind, trip_id FROM contained)")
 
 print(f"{'kind':<9} {'date':<9} {'fill':<9} {'trips':>9} {'of which filled':>16} {'hops':>11} {'filled hops':>12} "
       f"{'trips with hops':>16} {'repeats left out':>17}")

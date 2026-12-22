@@ -91,6 +91,33 @@
     "Travel times are calculated from Rejseplan's published departure and arrival times, which are used unchanged.",
     "“D-Ticket only” counts regional trains from Germany as far as Tønder, and nothing else in Denmark."
    ]
+  },
+  "sweden": {
+   "name": "Sweden",
+   "outline_relation": 52822,
+   "time_zone": "Europe/Stockholm",
+   "search_code": "se",
+   "days": {
+    "weekday": "20270107/20270114",
+    "friday": "20270108/20270115",
+    "saturday": "20270102",
+    "sunday": "20270103"
+   },
+   "platforms_metres": 200,
+   "train_platforms_metres": 400,
+   "timetable": {
+    "url": "https://www.trafiklab.se/api/gtfs-datasets/gtfs-sverige-2/",
+    "publisher": "Samtrafiken / Trafiklab (GTFS Sverige 2)",
+    "licence": "CC0 1.0",
+    "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+   },
+   "walking_paths_url": "https://download.openstreetmap.fr/extracts/europe/sweden-latest.osm.pbf",
+   "ticket_rule": "nothing",
+   "links": [],
+   "notes": [
+    "“D-Ticket only” counts nothing in Sweden.",
+    "Some Swedish buses and taxis in the timetable run only when booked beforehand."
+   ]
   }
  }
 }
