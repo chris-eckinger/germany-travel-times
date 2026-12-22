@@ -73,6 +73,4 @@ if limit or train_limit:
         stop_lat = CASE WHEN m.station_id = stops.stop_id THEN m.latitude::VARCHAR ELSE stop_lat END,
         stop_lon = CASE WHEN m.station_id = stops.stop_id THEN m.longitude::VARCHAR ELSE stop_lon END
         FROM merged m WHERE m.stop_id = stops.stop_id""")
-    # platforms whose own station was merged into another one follow it
-    connection.execute("UPDATE stops SET parent_station = m.station_id FROM merged m WHERE m.stop_id = stops.parent_station AND m.station_id <> m.stop_id")
     print(f"{country}: {len(merged):,} stops merged into {len({row[1] for row in merged}):,} stations")
