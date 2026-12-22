@@ -9,7 +9,7 @@
 import { downloadJson, fetchDataFile, readContainerDirectory, unpackStream } from "./data.js";
 
 const HOME = "germany";
-const LARGEST_TRIP_COUNT = 1048576;              // the engine stores trip numbers in 20 bits (engine.c: TRIP_LIMIT)
+const LARGEST_TRIP_COUNT = 8388608;              // the engine stores trip numbers in 23 bits (engine.c: TRIP_LIMIT)
 
 // Reads the list of countries. Resolves to null when the site has none or it cannot be read: the page is then the German one.
 // A link is only good for exactly the German files it was built from; a country without a fitting link is left out.

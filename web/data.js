@@ -106,7 +106,7 @@ export async function download(file, { fetchOptions = {}, pauses = settings.down
 }
 export async function downloadJson(file) { return JSON.parse(new TextDecoder().decode((await download(file, { fetchOptions: { cache: "no-cache" } })).buffer)); }
 // A ready-made list result: the page can calculate it instead, so it gives up a little earlier.
-export const downloadReadyMade = async (file) => (await download(file, { pauses: settings.downloadPauses.slice(0, -1) })).buffer;
+export const downloadReadyMade = async (file) => (await download(settings.readyMadeAddress + file, { pauses: settings.downloadPauses.slice(0, -1) })).buffer;
 
 export const loadManifest = () => downloadJson("manifest.json");
 
