@@ -318,8 +318,8 @@ def join_kind(kind):
         in_joined = {id(original) for item in joined for original in item.originals}
         for side in (0, 1):
             for number, trip in trips[side].items():
-                if number not in dropped[side] and id(trip) not in in_joined:
-                    yield side, trip
+                if number not in dropped[side] and id(trip) not in in_joined and not all(where_is(station) == (second, first)[side] for station, _, _ in trip.events):
+                    yield side, trip                        # trips wholly inside the other country are left to step 3
         for item in joined:
             yield 2, item
     items = list(candidates_for_seams())
