@@ -2,7 +2,7 @@
 // calculates them (web/worker.js): same tables for yesterday, today and tomorrow, same access lists, same direct walk,
 // footpath extension on, exact rule. Used to prepare the results of the prestored lists (prestore_lists.py).
 //
-// Usage: list_results --footpaths FILE --yesterday FILE --today FILE --tomorrow FILE --tiles FILE [--tiles FILE ...]
+// Usage: list_results --footpaths FILE [--stations FILE] --yesterday FILE --today FILE --tomorrow FILE --tiles FILE [--tiles FILE ...]
 //                     --places TILE,TILE,... [--directions from,to] [--deutschlandticket-only]
 //   The files are uncompressed containers (prep/README.md, walking/README.md). The tile parts are given in their order.
 //   --deutschlandticket-only: no one may board or leave a trip that the Deutschlandticket does not cover, as on the website.
@@ -45,11 +45,26 @@ static const void *stream(const Container *container, const char *name, int elem
     fprintf(stderr, "stream %s is missing in %s\n", name, container->path); exit(1);
 }
 
+// A stream that files from before the change times do not have: 0 then.
+static const void *stream_if_there(const Container *container, const char *name, int element_bytes, int32_t *count) {
+    uint32_t streams; memcpy(&streams, container->bytes + 12, 4); *count = 0;
+    for (uint32_t entry = 0; entry < streams; entry++) if (strncmp((const char *)container->bytes + 64 + 40 * (size_t)entry, name, 24) == 0) return stream(container, name, element_bytes, count);
+    return 0;
+}
+// The change times lie in the stations file. Without the option --stations every change takes 2 minutes.
+static void read_change_times(const char *path) {
+    if (!path) return;
+    Container stations = read_container(path); int32_t count, numbers;
+    const uint8_t *station_rows = stream(&stations, "change_row", 1, &count); const int32_t *rows = stream(&stations, "change_rows", 4, &numbers);
+    if (count != station_count || set_change_times(station_rows, numbers / 4, rows) != 0) stop("the change times could not be set from", path);
+    free(stations.bytes);
+}
+
 // Loads the hops of one service day that leave from earliest_departure on and before departure_limit.
 static int32_t load_day(const char *path, int32_t earliest_departure, int32_t departure_limit, int deutschlandticket_only) {
     Container day = read_container(path); int32_t trips, hops, count, mismatches, long_rides, long_dwells;
     const int32_t *trip_first_station = stream(&day, "trip_first_station", 4, &trips), *trip_start_time = stream(&day, "trip_start_time", 4, &count);
-    const uint16_t *trip_hops = stream(&day, "trip_hops", 2, &count);
+    const uint16_t *trip_hops = stream(&day, "trip_hops", 2, &count); const uint8_t *trip_modes = stream_if_there(&day, "trip_mode", 1, &count);
     const int32_t *hop_arrival_station = stream(&day, "hop_arrival_station", 4, &hops);
     const uint16_t *hop_ride = stream(&day, "hop_ride", 2, &count), *hop_dwell = stream(&day, "hop_dwell", 2, &count);
     uint8_t *hop_flags = (uint8_t *)stream(&day, "hop_flags", 1, &count);
@@ -63,7 +78,7 @@ static int32_t load_day(const char *path, int32_t earliest_departure, int32_t de
     }
     int32_t table = begin_table(trips, hops);
     if (table < 0) stop("begin_table failed for", path);
-    int32_t kept = finish_table(table, trip_first_station, trip_start_time, trip_hops, hop_arrival_station, hop_ride, hop_dwell, hop_flags,
+    int32_t kept = finish_table(table, trip_first_station, trip_start_time, trip_hops, trip_modes, hop_arrival_station, hop_ride, hop_dwell, hop_flags,
                                 mismatches, mismatch_hop, mismatch_station, long_rides, long_ride_hop, long_ride_seconds, long_dwells, long_dwell_hop, long_dwell_seconds,
                                 earliest_departure, departure_limit);
     if (kept < 0) { fprintf(stderr, "finish_table failed for %s: %d\n", path, kept); exit(1); }
@@ -76,12 +91,12 @@ static int32_t load_day(const char *path, int32_t earliest_departure, int32_t de
 #define LARGEST_PLACE_COUNT 4096
 
 int main(int argument_count, char **arguments) {
-    const char *footpaths_path = 0, *day_paths[3] = { 0, 0, 0 }, *tile_paths[LARGEST_PART_COUNT], *places_text = 0, *directions_text = "from,to";
+    const char *footpaths_path = 0, *stations_path = 0, *day_paths[3] = { 0, 0, 0 }, *tile_paths[LARGEST_PART_COUNT], *places_text = 0, *directions_text = "from,to";
     int part_count = 0, deutschlandticket_only = 0;
     for (int argument = 1; argument < argument_count; argument++) {
         const char *name = arguments[argument], *value = argument + 1 < argument_count ? arguments[argument + 1] : "";
         if (strcmp(name, "--deutschlandticket-only") == 0) { deutschlandticket_only = 1; continue; }
-        if (strcmp(name, "--footpaths") == 0) footpaths_path = value; else if (strcmp(name, "--yesterday") == 0) day_paths[0] = value;
+        if (strcmp(name, "--footpaths") == 0) footpaths_path = value; else if (strcmp(name, "--stations") == 0) stations_path = value; else if (strcmp(name, "--yesterday") == 0) day_paths[0] = value;
         else if (strcmp(name, "--today") == 0) day_paths[1] = value; else if (strcmp(name, "--tomorrow") == 0) day_paths[2] = value;
         else if (strcmp(name, "--tiles") == 0) { if (part_count >= LARGEST_PART_COUNT) stop("too many tile parts", ""); tile_paths[part_count++] = value; }
         else if (strcmp(name, "--places") == 0) places_text = value; else if (strcmp(name, "--directions") == 0) directions_text = value;
@@ -99,6 +114,7 @@ int main(int argument_count, char **arguments) {
     int32_t *footpath_seconds = malloc(sizeof(int32_t) * (size_t)(footpath_count ? footpath_count : 1));
     for (int32_t footpath = 0; footpath < footpath_count; footpath++) footpath_seconds[footpath] = footpath_seconds_short[footpath];
     if (set_stations(stations, footpath_offsets, footpath_targets, footpath_seconds) != 0) stop("set_stations failed", "");
+    read_change_times(stations_path);
 
     // The three days, as the worker loads them: a table used for one day only is cut to the part that day reads
     // (yesterday from 24:00 on, today before 48:00, tomorrow before 24:00); a table used for several days is loaded once, whole.

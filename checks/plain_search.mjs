@@ -1,7 +1,7 @@
 // A plain earliest-arrival search, written separately from the engine and sharing no code with it.
 // It answers one question at a time: leaving at one moment, when does one arrive at the earliest?
 // The checks use it to confirm what the engine's profiles say.
-const NEVER = 0x3fffffff, DAY_SECONDS = 86400, CHANGE_SLACK_SECONDS = 120;
+const NEVER = 0x3fffffff, DAY_SECONDS = 86400, MODES = 3, TRAIN = 2, SAME_FOR_ALL = Int32Array.of(60, 60, 60, 0);
 
 // Lists every hop of the 48-hour window in the order of departure (TECHNICAL-NOTES 3.4):
 // yesterday's hops leaving at 24:00 or later (moved back a day), today's hops leaving before 48:00,
@@ -36,9 +36,11 @@ export function buildPlainTimetable(days, stations) {
   for (let second = 0; second < seconds; second++) firstOfSecond[second + 1] += firstOfSecond[second];
   const total = firstOfSecond[seconds], nextFree = firstOfSecond.slice(0, seconds);
   const table = { total, tripTotal, stationCount: stations.count, firstOfSecond,
+    tripMode: new Uint8Array(tripTotal), change_row: stations.change_row || new Uint8Array(stations.count), change_rows: stations.change_rows || SAME_FOR_ALL,
     trip: new Int32Array(total), from: new Int32Array(total), to: new Int32Array(total), departure: new Int32Array(total), arrival: new Int32Array(total), flags: new Uint8Array(total),
     footpath_offsets: stations.footpath_offsets, footpath_targets: stations.footpath_targets, footpath_seconds: stations.footpath_seconds,
-    readyAt: new Int32Array(stations.count), onTrip: new Uint8Array(tripTotal) };
+    readyAt: new Int32Array(MODES * stations.count), onTrip: new Uint8Array(tripTotal) };
+  days.forEach((day, dayIndex) => { if (day.trip_mode) table.tripMode.set(day.trip_mode, tripBase[dayIndex]); });
   for (let dayIndex = 0; dayIndex < 3; dayIndex++) forEachHop(dayIndex, (trip, from, to, departure, arrival, flags) => {
     const position = nextFree[departure]++;
     table.trip[position] = trip; table.from[position] = from; table.to[position] = to; table.departure[position] = departure; table.arrival[position] = arrival; table.flags[position] = flags;
@@ -47,31 +49,34 @@ export function buildPlainTimetable(days, stations) {
 }
 
 // The earliest arrival, or NEVER.
-//   starts: list of [station, second at which one stands there, free to board without change slack]
+//   starts: list of [station, second at which one stands there, free to board without change time]
 //   ends:   Map of station -> walking seconds from that station to the end
 //   The search gives up on anything that would arrive later than latestUseful.
-// Rules: boarding and alighting only where the hop allows it; after alighting, 120 seconds before the next boarding at the
-// same station, or the footpath seconds plus 120 seconds at a footpath neighbour; staying seated costs nothing.
+// Rules: boarding and alighting only where the hop allows it; staying seated costs nothing. A change takes the part of the kind
+// of vehicle one gets off plus the part of the kind one boards (each by the station's row in change_rows); trains
+// add the station's extra on their side; on the way to a footpath neighbour the walk counts instead if it is longer than the extras.
 export function plainEarliestArrival(table, starts, ends, latestUseful) {
-  const { readyAt, onTrip, from, to, departure, arrival, flags, trip, footpath_offsets, footpath_targets, footpath_seconds } = table;
+  const { readyAt, onTrip, from, to, departure, arrival, flags, trip, tripMode, change_row, change_rows, footpath_offsets, footpath_targets, footpath_seconds } = table;
   readyAt.fill(NEVER); onTrip.fill(0);
   let firstMoment = NEVER, best = NEVER;
-  for (const [station, second] of starts) { if (second < readyAt[station]) readyAt[station] = second; if (second < firstMoment) firstMoment = second; }
+  for (const [station, second] of starts) { for (let mode = 0; mode < MODES; mode++) if (second < readyAt[MODES * station + mode]) readyAt[MODES * station + mode] = second; if (second < firstMoment) firstMoment = second; }
   if (firstMoment >= 2 * DAY_SECONDS) return NEVER;
   for (let hop = table.firstOfSecond[Math.max(firstMoment, 0)]; hop < table.total; hop++) {
     const leaves = departure[hop];
     if (leaves >= best || leaves > latestUseful) break;
     if (!onTrip[trip[hop]]) {
-      if (!(flags[hop] & 1) || readyAt[from[hop]] > leaves) continue;
+      if (!(flags[hop] & 1) || readyAt[MODES * from[hop] + tripMode[trip[hop]]] > leaves) continue;
       onTrip[trip[hop]] = 1;
     }
     if (!(flags[hop] & 2)) continue;
     const station = to[hop], arrives = arrival[hop], walk = ends.get(station);
     if (walk !== undefined && arrives + walk < best) best = arrives + walk;
-    if (arrives + CHANGE_SLACK_SECONDS < readyAt[station]) readyAt[station] = arrives + CHANGE_SLACK_SECONDS;
+    const mode = tripMode[trip[hop]], part = (place, kind) => change_rows[4 * change_row[place] + kind], extra = (place, kind) => (kind === TRAIN ? change_rows[4 * change_row[place] + 3] : 0);
+    const offer = (place, kind, ready) => { if (ready < readyAt[MODES * place + kind]) readyAt[MODES * place + kind] = ready; };
+    for (let next = 0; next < MODES; next++) offer(station, next, arrives + part(station, mode) + extra(station, mode) + part(station, next) + extra(station, next));
     for (let footpath = footpath_offsets[station]; footpath < footpath_offsets[station + 1]; footpath++) {
-      const neighbour = footpath_targets[footpath], ready = arrives + footpath_seconds[footpath] + CHANGE_SLACK_SECONDS;
-      if (ready < readyAt[neighbour]) readyAt[neighbour] = ready;
+      const neighbour = footpath_targets[footpath];
+      for (let next = 0; next < MODES; next++) offer(neighbour, next, arrives + part(station, mode) + part(neighbour, next) + Math.max(footpath_seconds[footpath], extra(station, mode) + extra(neighbour, next)));
     }
   }
   return best <= latestUseful ? best : NEVER;
