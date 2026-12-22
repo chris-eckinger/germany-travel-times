@@ -1,0 +1,123 @@
+# Spain
+
+State of 22 December 2026: merged timetable, dates, stations, change times and service days are built. Tiles are cut. **The walking tables are not built**: the owner first decides about the terms below.
+
+Two packages come from one list (`countries/spain-feeds.json`): **cleared** (in `country-data/spain/`, may be published) and **complete** (stays on the building machine). The Canary Islands are left out on purpose, the Balearic Islands are in. For Ceuta and Melilla there is no timetable.
+
+## What a map from cleared sources would show
+
+| | Mon–Thu | Fri | Sat | Sun |
+|---|---|---|---|---|
+| Trips, cleared | 64,042 | 65,091 | 40,445 | 33,107 |
+| Trips, complete | 267,706 | 272,423 | 174,565 | 138,736 |
+| Trains, cleared | 7,026 | 7,067 | 5,071 | 5,059 |
+| Trains, complete | 7,129 | 7,173 | 5,163 | 5,156 |
+
+- 24 % of all trips, 99 % of the trains (missing: Ouigo, iryo, the regional light railways that count as trains).
+- **Good:** Basque Country (98–99 % of the trips at Bilbao, San Sebastian and Vitoria), trains everywhere, country buses of Catalonia and the Valencia region, city buses of Valencia and Málaga, Mallorca's country buses and trains.
+- **Wrong or misleading:** Madrid (2 % of its trips: suburban trains only), Barcelona (19 %: no metro, no city buses, no trams), Seville, Granada, Zaragoza, Murcia, Palma, Pamplona, Oviedo, A Coruña, Valladolid (trains and little else), Metrovalencia.
+
+## Sources in the cleared package (licences read at the source on 22 December 2026)
+
+Addresses and checksums stand in the feed list. Changes made: several files merged, double trips removed, times that cannot be true repaired.
+
+| File | Publisher | Region | Licence | Credit |
+|---|---|---|---|---|
+| renfe-ld | RENFE | all regions | CC BY 4.0 | Renfe Operadora |
+| renfe-cercanias | RENFE | all regions | CC BY 4.0 | Renfe Operadora |
+| metro-bilbao | Metro Bilbao | Basque Country | CC BY 4.0 | Metro Bilbao / Open Data Euskadi |
+| euskotren | Euskotren | Basque Country | CC BY 4.0 | Euskotren / Open Data Euskadi |
+| artxanda | Funicular de Artxanda | Basque Country | CC BY 4.0 | Funicular de Artxanda / Open Data Euskadi |
+| fgc | Ferrocarrils de la Generalitat de Catalunya | Catalonia | CC BY 4.0 | Ferrocarrils de la Generalitat de Catalunya (FGC) |
+| catalonia-interurban | Generalitat de Catalunya, Departament de Territori, Habitatge i Transició Ecològica | Catalonia | Open licence of Catalonia | Generalitat de Catalunya. Departament de Territori, Habitatge i Transició Ecològica (with the date of the last update) |
+| bizkaibus | Bizkaibus | Basque Country | CC BY 4.0 | Bizkaibus / Open Data Euskadi |
+| bilbobus | Bilbobus | Basque Country | CC BY 4.0 | Bilbobus / Open Data Euskadi |
+| kbus | Kbus | Basque Country | CC BY 4.0 | Kbus / Open Data Euskadi |
+| etxebarribus | EtxeBarriBus | Basque Country | CC BY 4.0 | EtxeBarriBus / Open Data Euskadi |
+| bermibusa | Bermibusa | Basque Country | CC BY 4.0 | Bermibusa / Open Data Euskadi |
+| erandiobusa | Ayuntamiento de Erandio | Basque Country | CC BY 4.0 | Ayuntamiento de Erandio / Open Data Euskadi |
+| lejoanbusa | Ayuntamiento de Leioa | Basque Country | CC BY 4.0 | Ayuntamiento de Leioa / Open Data Euskadi |
+| la-union | Autobuses La Unión | Basque Country | CC BY 4.0 | Autobuses La Unión / Open Data Euskadi |
+| alavabus | Alavabus | Basque Country | CC BY 4.0 | Alavabus / Open Data Euskadi |
+| tuvisa | TUVISA (Transportes Urbanos de Vitoria) | Basque Country | CC BY 4.0 | TUVISA (Transportes Urbanos de Vitoria) / Open Data Euskadi |
+| dbus | Dbus (Donostiabus) | Basque Country | CC BY 4.0 | Dbus (Donostiabus) / Open Data Euskadi |
+| irun | Auif Irunbus | Basque Country | CC BY 4.0 | Auif Irunbus / Open Data Euskadi |
+| oiartzun | Xorrola | Basque Country | CC BY 4.0 | Xorrola / Open Data Euskadi |
+| tolosaldea | Tolosaldea | Basque Country | CC BY 4.0 | Tolosaldea / Open Data Euskadi |
+| zarautz | Lurraldebus | Basque Country | CC BY 4.0 | Lurraldebus / Open Data Euskadi |
+| ekialdebus | Ekialdebus | Basque Country | CC BY 4.0 | Ekialdebus / Open Data Euskadi |
+| goierrialdea | Goierrialdea | Basque Country | CC BY 4.0 | Goierrialdea / Open Data Euskadi |
+| arrasate | Lurraldebus | Basque Country | CC BY 4.0 | Lurraldebus / Open Data Euskadi |
+| hernani | Lurraldebus | Basque Country | CC BY 4.0 | Lurraldebus / Open Data Euskadi |
+| eibar | Lurraldebus | Basque Country | CC BY 4.0 | Lurraldebus / Open Data Euskadi |
+| guipuzcoana | La Guipuzcoana | Basque Country | CC BY 4.0 | La Guipuzcoana / Open Data Euskadi |
+| onati | Ayuntamiento de Oñati | Basque Country | CC BY 4.0 | Ayuntamiento de Oñati / Open Data Euskadi |
+| euskotren-bus | Euskotren | Basque Country | CC BY 4.0 | Euskotren / Open Data Euskadi |
+| tbh | Lurraldebus | Basque Country | CC BY 4.0 | Lurraldebus / Open Data Euskadi |
+| tolosa | Ayuntamiento de Tolosa | Basque Country | CC BY 4.0 | Ayuntamiento de Tolosa / Open Data Euskadi |
+| renteria | Lurraldebus | Basque Country | CC BY 4.0 | Lurraldebus / Open Data Euskadi |
+| lasarte | Lurraldebus | Basque Country | CC BY 4.0 | Lurraldebus / Open Data Euskadi |
+| pesa | Transportes Pesa | Basque Country | CC BY 4.0 | Transportes Pesa / Open Data Euskadi |
+| navarra | Gobierno de Navarra | Navarre | CC BY 4.0 |  |
+| emt-malaga | Empresa Malagueña de Transportes (EMT Málaga) | Andalusia | CC BY 4.0 |  |
+| emt-valencia | EMT Ayuntamiento Valencia | Valencia | CC BY 4.0 |  |
+| gva | Generalitat Valenciana | Valencia | CC BY 4.0 |  |
+| mallorca | TIB Transports de les Illes Balears - CTM Consorcio de Transportes de Mallorca | Balearic Islands | CC BY 4.0 |  |
+
+- **Open licence of Catalonia** (https://administraciodigital.gencat.cat/ca/dades/dades-obertes/informacio-practica/llicencies/): reuse and derived works allowed. Duties: do not distort the meaning, name the source as above, state when the data was last updated (file of 21 December 2026).
+- Renfe's own data portal states CC BY 4.0 for both files.
+- Catalonia's file names some sole traders by their own names; they are called "local operator" here (`hide_personal_names`).
+
+## Sources that are not cleared
+
+- **nap** (national access point: the owner has to agree to the terms first (always up to date, liability)): ouigo, fgv-valencia, fgv-alicante, metro-malaga, metro-granada, metro-sevilla, tram-murcia, tram-zaragoza, fuenlabrada, catalonia, burundesa, pamplona, aragon, samar, la-veloz, albarracin, asturias, cantabria, galicia, coruna, rias-baixas, rodil, burgos, valladolid, arroyobus, soria, avila, salamanca, viagon, alvarez, ancebus, toledo, caceres, granada, tussam, cordoba, linares, baraza, andalusia, alicante, castellon, murcia, palma, ibiza, menorca, alsa
+- **none** (no licence stated by the operator): iryo, los-reginas, vigo, laguna, simancas, la-regional, zaratan, metrobus-valencia
+- **crtm** (Madrid region: terms like those of the national access point): crtm-light-rail, crtm-urban, crtm-interurban
+- **emt** (Madrid city buses: mere use counts as acceptance of the terms): emt-madrid
+- **cc-by-sa-4.0** (share-alike): santiago
+
+**The decisive sentence** in the terms of the national access point (https://nap.transportes.gob.es/licencia-datos) and of the Madrid region (https://www.crtm.es/licencia-de-uso) is a duty of whoever reuses the data:
+
+> "Garantizar que la información mostrada en su sistema esté siempre actualizada."
+> (To guarantee that the information shown in their system is always up to date.)
+
+The same text allows added-value products: "las obras derivadas añadiendo valor pueden ofrecerse bajo licencias diferentes" (derived works that add value may be offered under different licences). It says nothing about dated products such as average travel times for named sample days. Read strictly, the duty covers "the information shown", so a fixed January 2027 table would fall short once the timetable changes. Read by its purpose, a clearly dated result may be fine. Only the publisher can settle this. The terms also make the reuser alone liable to third parties and point to the penalties in article 11 of Law 37/2007; courts in Madrid.
+
+Question the owner could send to the access point:
+
+> Buenos días: Preparamos un mapa web gratuito con tiempos medios de viaje en transporte público, calculados a partir de los horarios GTFS del Punto de Acceso Nacional. El mapa no muestra horarios, sino resultados calculados para cuatro días de muestra concretos (2, 3, 7 y 8 de enero de 2027), y la fecha de los datos aparece siempre indicada. ¿Es compatible este producto derivado y fechado con la obligación de "garantizar que la información mostrada en su sistema esté siempre actualizada", o tendríamos que actualizarlo con una frecuencia determinada? ¿Podemos además publicar el fichero de horarios fusionado del que proceden los cálculos? Muchas gracias.
+
+(In short: is a dated, derived map compatible with the duty to stay up to date, how often would it need refreshing, and may the merged timetable be published too?)
+
+## Madrid's metro
+
+The official file ended on 26 May 2026 and was withdrawn; the address now refuses access, and no newer official file was found on 22 December 2026. It is not used. So even the complete package shows Madrid without its metro: trips inside the city run by bus, suburban train or on foot and come out too slow, most of all across the centre and to the outer districts that only the metro serves.
+
+## Dates
+
+Thursday 7, Friday 8, Saturday 2 and Sunday 3 January 2027. 6 January is a holiday; schools start again on 7 or 8 January depending on the region.
+
+- **Trains (Renfe):** `prep/check_closures.py` finds 0.00 % of the train calls missing on all four days. The file repeats its January pattern, so works that last all month would not show. By station, Friday 8 January has fewer trains than 15 January on the line Lleida–Picamoixons (La Plana-Picamoixons 24 of 48).
+- **Buses:** each operator is looked at by itself. Where 7 January is thinner than a normal school day (under 95 %), a day from 12 to 14 January is taken instead: most of Catalonia's country buses.
+- **From December, because the file ends with the year:** Valencia region on weekdays (22 December), Euskotren trains on weekdays (22 December: the January timetable has fewer trains), and the town buses of Arrasate, Bermeo, Eibar, Erandio, Etxebarri, Hernani, Barakaldo (Kbus), Leioa, Oiartzun, Tolosa, Errenteria, Zarautz, and two operators in Navarre.
+- `feed_days.txt` in `timetable.zip` names the date for every operator and kind of day.
+
+## Stations and change times
+
+- 22,819 stations, 1,658 with trains (cleared).
+- **No station counts as large.** Renfe's files name no platforms, so Madrid Atocha, Chamartín and Barcelona Sants get the change time of a small station (5 minutes from train to train instead of 7 or 8). That is too short there. A list by name would fix it; the shared rule was not changed.
+- Lines like C1 or R2 are suburban trains, but are not called S, so the S-Bahn rule does not apply.
+
+## Gaps
+
+Expired or without a file: city buses of Zaragoza (last trips 5 October 2026), Santander, Segovia, Ourense, Huesca, Badajoz, Ciudad Real, Fuengirola, Dos Hermanas, Terrassa; country buses in most of Castile and León, Castile-La Mancha, Extremadura, Murcia, La Rioja; Baleària's ferries (March 2025), so **no ship to the Balearic Islands, Morocco, Italy or Great Britain**. City buses of Gijón and three files of La Rioja are only behind a login of the national access point. Long-distance coaches are not in the cleared package.
+
+## Repairs
+
+Counted in the table `repairs` of the build. In the cleared package: 733 trips cut in two at a ride faster than any bus (720 of them in Catalonia's file, mostly wrong minutes or positions), 32 cut at a ride of over 12 hours, 12 left out as too fast throughout.
+
+## Checked
+
+- Four days: packed files, full tables and database agree (`prep/verify_outputs.py`; its lines on the German ticket and on straight-line footpaths do not apply here).
+- Random trips looked up in the publishers' own files with a separate small script: all 264 trips from 18 files of the cleared package were found, ride by ride, with the same minutes.
+- **Not checked:** an official planner, walking, border crossings, a map on screen.

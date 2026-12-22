@@ -251,3 +251,7 @@ python3 -I walking/make_mixed_tiles.py data/walking/germany-fine/plain data/walk
 Germany's own tables stay as they are. Two neighbours that both border Germany and each other need a link of their own between them; the scripts take any pair, `build_country.sh` so far only pairs with Germany.
 
 **Open water abroad.** `leave_out_water.py` (first part of the step "walking" of `build_country.sh`) takes out the coarse tiles that are mostly water and have no residents, stop or path, before the walking tables are built. It reads the water areas from the country's OpenStreetMap file and needs `pip install osmium shapely h3`; about 4 minutes for the Netherlands. For Germany the same script gives the list `web/water-tiles.json` of tiles that the page does not paint: `python3 -I walking/leave_out_water.py data/osm/germany-latest.osm.pbf data/osm/walk_graph data/walking/work/germany_land.geojson <folder with tiles.bin, population.bin, counts.json> <output> data/built/native/stations.raw.bin` (about 8 minutes).
+
+## A country on its own
+
+`country_alone.py` prepares tiles and walking lists for a country without joining it to Germany (`cut` drops tiles west of a longitude, `prepare` and `finish` stand before and after `build_walking_tables`). Written for Spain and Portugal; `finish` has not run on a whole country yet.

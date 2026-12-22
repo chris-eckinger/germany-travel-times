@@ -91,6 +91,63 @@
     "Travel times are calculated from Rejseplan's published departure and arrival times, which are used unchanged.",
     "“D-Ticket only” counts regional trains from Germany as far as Tønder, and nothing else in Denmark."
    ]
+  },
+  "spain": {
+   "name": "Spain",
+   "outline_relation": 1311341,
+   "time_zone": "Europe/Madrid",
+   "search_code": "es",
+   "days": {
+    "weekday": "20270107",
+    "friday": "20270108",
+    "saturday": "20270102",
+    "sunday": "20270103"
+   },
+   "platforms_metres": 200,
+   "train_platforms_metres": 400,
+   "timetable": {
+    "url": "https://nap.transportes.gob.es/",
+    "publisher": "the operators and regions of Spain",
+    "licence": "several, see the feed list",
+    "licence_url": ""
+   },
+   "walking_paths_url": "https://download.openstreetmap.fr/extracts/europe/spain-latest.osm.pbf",
+   "ticket_rule": "nowhere",
+   "links": [
+    "france",
+    "portugal",
+    "andorra",
+    "united-kingdom",
+    "morocco",
+    "italy"
+   ],
+   "notes": []
+  },
+  "portugal": {
+   "name": "Portugal",
+   "outline_relation": 295480,
+   "time_zone": "Europe/Lisbon",
+   "search_code": "pt",
+   "days": {
+    "weekday": "20270107",
+    "friday": "20270108",
+    "saturday": "20270102",
+    "sunday": "20270103"
+   },
+   "platforms_metres": 200,
+   "train_platforms_metres": 400,
+   "timetable": {
+    "url": "https://dados.gov.pt/",
+    "publisher": "the operators and regions of Portugal",
+    "licence": "several, see the feed list",
+    "licence_url": ""
+   },
+   "walking_paths_url": "https://download.openstreetmap.fr/extracts/europe/portugal-latest.osm.pbf",
+   "ticket_rule": "nowhere",
+   "links": [
+    "spain"
+   ],
+   "notes": []
   }
  }
 }

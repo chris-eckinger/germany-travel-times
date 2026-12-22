@@ -35,6 +35,9 @@ After changing the dates in `select_service_days.py`, run every later command ag
 |---|---|
 | `load_feed.py` | Loads the feed into a DuckDB file and works out which service runs on which date. |
 | `inspect_dates.py` | Trips, hops and operators per date, and the operators that differ strongly between two dates. Used to choose the dates. |
+| `merge_feeds.py` | Countries with many timetable files (Spain, Portugal): one database out of the list `countries/<country>-feeds.json`; `--cleared-only` takes only files that may be published. |
+| `drop_double_trips.py` | Takes out trips that several of those files hold. |
+| `write_timetable.py` | Writes the merged database as `timetable.zip`, which `build_country.sh` then takes. |
 | `check_closures.py` | Finds dates on which closures or works take trains away; run it before choosing dates (TECHNICAL-NOTES 14.7). |
 | `select_service_days.py` | Chooses the trips of the four kinds of day and cuts them into hops. |
 | `build_stations.py` | Numbers the stations and writes the stations file. |
