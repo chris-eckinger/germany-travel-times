@@ -153,7 +153,19 @@
    "notes": [
     "Travel times are calculated from the departure and arrival times published by the National Transport Authority and Translink, which are used unchanged.",
     "The trains of Northern Ireland are missing (no timetable valid in January 2027 was published), except those between Belfast and Dublin. Travel times there are upper limits."
-   ]
+   ],
+   "platform_counts": {
+    "Connolly": 7,
+    "Dublin Heuston": 9,
+    "Cork (Kent)": 6,
+    "Grand Canal Dock": 3,
+    "Dun Laoghaire (Mallin)": 3,
+    "Bray (Daly)": 3,
+    "Tara Street": 2,
+    "Dublin Pearse": 2,
+    "Lansdowne Road": 2,
+    "Blackrock": 2
+   }
   }
  }
 }
