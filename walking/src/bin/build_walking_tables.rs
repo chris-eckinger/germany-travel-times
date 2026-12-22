@@ -62,7 +62,7 @@ fn read_settings(arguments: &[String]) -> Settings {
     let settings = Settings {
         access_centimetres: (number("access-metres", 800.0) * 100.0) as u32,
         nearest_beyond_count: number("nearest-beyond-count", 3.0) as usize,
-        train_limit_centimetres: (number("train-station-limit-metres", 10_000.0) * 100.0) as u32,
+        train_limit_centimetres: (number("train-station-limit-metres", 10_000_000.0) * 100.0) as u32,
         footpath_centimetres: (number("footpath-metres", 500.0) * 100.0) as u32,
         walking_centimetres_per_second: number("walking-kilometres-per-hour", 4.8) * 100_000.0 / 3600.0,
         detour_factor: number("detour-factor", 1.25),
