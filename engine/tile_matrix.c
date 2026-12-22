@@ -2,7 +2,7 @@
 // Every chosen tile is used as the place once: one scan with the tile's access list, then the 24 hourly values from (or to)
 // every tile of the area. Used for the comparison with the old Frankfurt map (TECHNICAL-NOTES 8, step 1, checks 4 and 5).
 //
-// Usage: tile_matrix --footpaths FILE --yesterday FILE --today FILE --tomorrow FILE --tiles FILE --out PREFIX
+// Usage: tile_matrix --footpaths FILE [--stations FILE] --yesterday FILE --today FILE --tomorrow FILE --tiles FILE --out PREFIX
 //                    [--direction to|from] [--first N] [--step N] [--end N] [--detour-factor 1.33] [--direct-walk FILE]
 //                    [--no-footpath-extension]
 //   The files are uncompressed containers (prep/README.md, walking/README.md): footpaths, three service days, one tiles part.
@@ -54,11 +54,26 @@ static const void *stream(const Container *container, const char *name, int elem
     fprintf(stderr, "stream %s is missing in %s\n", name, container->path); exit(1);
 }
 
+// A stream that files from before the change times do not have: 0 then.
+static const void *stream_if_there(const Container *container, const char *name, int element_bytes, int32_t *count) {
+    uint32_t streams; memcpy(&streams, container->bytes + 12, 4); *count = 0;
+    for (uint32_t entry = 0; entry < streams; entry++) if (strncmp((const char *)container->bytes + 64 + 40 * (size_t)entry, name, 24) == 0) return stream(container, name, element_bytes, count);
+    return 0;
+}
+// The change times lie in the stations file. Without the option --stations every change takes 2 minutes.
+static void read_change_times(const char *path) {
+    if (!path) return;
+    Container stations = read_container(path); int32_t count, numbers;
+    const uint8_t *station_rows = stream(&stations, "change_row", 1, &count); const int32_t *rows = stream(&stations, "change_rows", 4, &numbers);
+    if (count != station_count || set_change_times(station_rows, numbers / 4, rows) != 0) stop("the change times could not be set from", path);
+    free(stations.bytes);
+}
+
 // Loads the hops of one service day that leave from earliest_departure on and before departure_limit.
 static int32_t load_day(const char *path, int32_t earliest_departure, int32_t departure_limit) {
     Container day = read_container(path); int32_t trips, hops, count, mismatches, long_rides, long_dwells;
     const int32_t *trip_first_station = stream(&day, "trip_first_station", 4, &trips), *trip_start_time = stream(&day, "trip_start_time", 4, &count);
-    const uint16_t *trip_hops = stream(&day, "trip_hops", 2, &count);
+    const uint16_t *trip_hops = stream(&day, "trip_hops", 2, &count); const uint8_t *trip_modes = stream_if_there(&day, "trip_mode", 1, &count);
     const int32_t *hop_arrival_station = stream(&day, "hop_arrival_station", 4, &hops);
     const uint16_t *hop_ride = stream(&day, "hop_ride", 2, &count), *hop_dwell = stream(&day, "hop_dwell", 2, &count);
     const uint8_t *hop_flags = stream(&day, "hop_flags", 1, &count);
@@ -67,7 +82,7 @@ static int32_t load_day(const char *path, int32_t earliest_departure, int32_t de
     const int32_t *long_dwell_hop = stream(&day, "long_dwell_hop", 4, &long_dwells), *long_dwell_seconds = stream(&day, "long_dwell_seconds", 4, &long_dwells);
     int32_t table = begin_table(trips, hops);
     if (table < 0) stop("begin_table failed for", path);
-    int32_t kept = finish_table(table, trip_first_station, trip_start_time, trip_hops, hop_arrival_station, hop_ride, hop_dwell, hop_flags,
+    int32_t kept = finish_table(table, trip_first_station, trip_start_time, trip_hops, trip_modes, hop_arrival_station, hop_ride, hop_dwell, hop_flags,
                                 mismatches, mismatch_hop, mismatch_station, long_rides, long_ride_hop, long_ride_seconds, long_dwells, long_dwell_hop, long_dwell_seconds,
                                 earliest_departure, departure_limit);
     if (kept < 0) { fprintf(stderr, "finish_table failed for %s: %d\n", path, kept); exit(1); }
@@ -118,12 +133,12 @@ static FILE *open_output(const char *prefix, const char *ending) {
 }
 
 int main(int argument_count, char **arguments) {
-    const char *footpaths_path = 0, *day_paths[3] = { 0, 0, 0 }, *tiles_path = 0, *prefix = 0, *direct_walk_path = 0;
+    const char *footpaths_path = 0, *stations_path = 0, *day_paths[3] = { 0, 0, 0 }, *tiles_path = 0, *prefix = 0, *direct_walk_path = 0;
     int32_t direction = DIRECTION_TO_PLACE, first = 0, step = 1, end = -1, extend_by_footpaths = 1; double detour_factor = 1.33;
     for (int argument = 1; argument < argument_count; argument++) {
         const char *name = arguments[argument], *value = argument + 1 < argument_count ? arguments[argument + 1] : "";
         if (strcmp(name, "--no-footpath-extension") == 0) { extend_by_footpaths = 0; continue; }
-        if (strcmp(name, "--footpaths") == 0) footpaths_path = value; else if (strcmp(name, "--yesterday") == 0) day_paths[0] = value;
+        if (strcmp(name, "--footpaths") == 0) footpaths_path = value; else if (strcmp(name, "--stations") == 0) stations_path = value; else if (strcmp(name, "--yesterday") == 0) day_paths[0] = value;
         else if (strcmp(name, "--today") == 0) day_paths[1] = value; else if (strcmp(name, "--tomorrow") == 0) day_paths[2] = value;
         else if (strcmp(name, "--tiles") == 0) tiles_path = value; else if (strcmp(name, "--out") == 0) prefix = value;
         else if (strcmp(name, "--direct-walk") == 0) direct_walk_path = value;
@@ -144,6 +159,7 @@ int main(int argument_count, char **arguments) {
     int32_t *footpath_seconds = malloc(sizeof(int32_t) * (size_t)(footpath_count ? footpath_count : 1));
     for (int32_t footpath = 0; footpath < footpath_count; footpath++) footpath_seconds[footpath] = footpath_seconds_short[footpath];
     if (set_stations(stations, footpath_offsets, footpath_targets, footpath_seconds) != 0) stop("set_stations failed", "");
+    read_change_times(stations_path);
 
     // the three days: yesterday from 24:00 on, today before 48:00, tomorrow before 24:00; a file named more than once is loaded once
     const int32_t needed_from[3] = { DAY_SECONDS, 0, 0 }, needed_before[3] = { CLOCK_LIMIT, 2 * DAY_SECONDS, DAY_SECONDS };
@@ -213,8 +229,8 @@ int main(int argument_count, char **arguments) {
                     const int32_t *pairs = profile_data(access_stations[entry]); int32_t index = profile_length(access_stations[entry]) - 1, walk = access_seconds[entry];
                     for (int32_t minute = 0; minute < MINUTES_PER_DAY && index >= 0; minute++) {
                         int32_t leaving = minute * 60;
-                        while (index >= 0 && pairs[2 * index] < leaving + walk - CHANGE_SLACK_SECONDS) index--;       // the first boarding needs no change slack
-                        if (index >= 0 && pairs[2 * index + 1] - leaving < travel_seconds[minute]) travel_seconds[minute] = pairs[2 * index + 1] - leaving;
+                        while (index >= 0 && pairs[2 * index] + taken_off(pairs[2 * index + 1]) < leaving + walk) index--;       // the first boarding needs no change time
+                        if (index >= 0 && arrival_of(pairs[2 * index + 1]) - leaving < travel_seconds[minute]) travel_seconds[minute] = arrival_of(pairs[2 * index + 1]) - leaving;
                     }
                 }
                 every_minute_statistics(travel_seconds, every_minute + 24 * (size_t)tile, cut_at_90 + 24 * (size_t)tile, old_statistic + 24 * (size_t)tile);

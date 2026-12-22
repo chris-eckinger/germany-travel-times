@@ -219,7 +219,7 @@ def main():
     days = {}
     for kind in KINDS_OF_DAY:
         described = timetable_manifest["days"][kind]
-        days[kind] = {key: described[key] for key in ("stands_for", "date", "fill_date", "trips", "hops", "trips_from_fill_date",
+        days[kind] = {key: described[key] for key in ("stands_for", "date", "fill_date", "train_date", "trips", "hops", "trips_from_fill_date",
                                                        "trips_not_covered_by_deutschlandticket", "hops_not_covered_by_deutschlandticket")}
         days[kind]["tables"] = dict(zip(["yesterday", "today", "tomorrow"], TABLES_OF_KIND[kind]))
         days[kind]["file"] = publish(os.path.join(timetable_folder, described["site"]["file"]), f"service-day-{kind}", "bin")
@@ -280,11 +280,12 @@ def main():
                      "stations_sha256": walking_stations_identifier, "footpaths_sha256": walking_manifest["footpaths"]["native"]["sha256"],
                      "tile_parts_sha256": [part["sha256"] for part in mixed_tiles["parts"]],
                      "service_days": {kind: timetable_manifest["days"][kind]["site"]["file"] for kind in KINDS_OF_DAY}}
-        if prestored["built_for"] != built_for or not prestored.get("complete"):
+        if prestored["built_for"] != built_for:
             sys.exit("STOPPED: data/prestored-mixed was built for another timetable, engine, walking tables or lists.json than the ones being "
-                     "packaged, or is incomplete. Run `node prestore_lists.mjs --tile-set mixed` again, or pass --without-prestored.")
+                     "packaged. Run `node prestore_lists.mjs --tile-set mixed` again, or pass --without-prestored.")
         # --prestored-views "from|weekday|all,to|weekday|all": only these views go out for now (a publish does not wait for
-        # the ready-made results; the page calculates what is missing and says so).
+        # the ready-made results; the page calculates what is missing and says so). A set that is still being made goes out
+        # with what it has (prestore_lists.mjs names a file in its manifest once it is complete).
         only_views = next((argument.split("=", 1)[1].split(",") for argument in sys.argv if argument.startswith("--prestored-views=")), None)
         prestored_lists, prestored_bytes = {}, 0
         for described in prestored["lists"]:
