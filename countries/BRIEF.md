@@ -26,6 +26,18 @@ For whoever prepares the data of one or more countries for the map. Written by t
 - Only to your own branch. No pull request, no other branch, never a force-push.
 - Finish and push one country before starting the next, the best-documented first.
 
+## What the joining needs (fixed; the first three would otherwise force a rebuild)
+
+1. **Never cut or drop a trip because it is foreign.** Trains, coaches and ferries that continue abroad stay whole, with every stop abroad and the published times. Keep guest operators, trips that run only abroad and stops at border points. Foreign stops with wrong or missing positions are listed in `countries/<country>.md`, not guessed.
+2. **One extra file per kind of day, `trip-facts-<kind>.tsv.gz`:** one row per trip in exactly the trip order of `service-day-<kind>.bin`, UTF-8, tab-separated, with the header `trip_id, line, train_number, operator, route_type_basic, route_type_original` (`route_short_name`, `trip_short_name` or empty, `agency_name`).
+   - `route_type_basic` is 0 to 7. Convert extended types **before** `select_service_days.py`: 100-199 to 2; 200-299, 700-799 and 800 to 3; 400-699 to 1; 900-999 to 0; 1000-1099 and 1200 to 4; 1300 to 6; 1400 to 7. Leave flights (1100) out. Any other number: decide by the operator and note it. The code knows trains only by the number 2.
+3. **A strip of walking paths along the border, `border-walk-graph/`:** the country's walking graph in the format of `extract_walk_graph`, cut to 25 km from any land border with another country and from any port with a ferry abroad. Packed; above 90 MB split by neighbour. Also `land.geojson`, the outline from `make_tiles.py`.
+4. **Layout as in today's packages:** `country-data/<country>/built/` with `stations.bin`, `service-day-<kind>.bin` for the four kinds, `trip-facts-<kind>.tsv.gz` and `change-times.bin`; `country-data/<country>/tiles/` with `tiles.json`, the coarse and split files and `footpaths.bin`. No `.raw.bin`, no `hops-*.bin`.
+5. **Station numbers** 0 to n-1 from `build_stations.py`, the same for all four kinds of day, and unchanged after delivery. If stations must be rebuilt, say so clearly: every link is then built again. Names in the local language.
+6. **German clock in every file.** Shift each trip when the service day is built: Great Britain, Ireland, Portugal +1 hour; Finland, the Baltic states, Romania, Bulgaria, Greece -1 hour. Check which zone the file itself uses (`agency_timezone`). If a start would become negative, move the whole trip by +24 hours into the table of the **preceding** kind of day (Saturday's into Friday, Sunday's into Saturday, Monday's into Sunday; for Tuesday to Thursday into the same table). `time_zone` in `countries.json` is the real local zone.
+7. **`countries.json`:** `links` names every country with a shared land border, a direct train or a ferry, also those not on the map yet. A country without a border to Germany gets a `ticket_rule` that returns "not covered".
+8. **Dates:** trains on 7, 8, 2 and 3 January wherever the closure check allows it, because a train through three countries can only be joined if all of them show the same day.
+
 ## Rules
 
 - The repository is public: no personal names, e-mail addresses, session links, private repository names, AI model names, budgets or absolute machine paths in files or commit messages.
