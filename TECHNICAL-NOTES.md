@@ -443,3 +443,10 @@ What was looked at for the file layout; nothing of the scheme itself is built or
 - **No change time** for staying seated, for trains joined into one trip, and for the first boarding after the walk from the door. On a change by foot between two stations walk and change time must not count twice.
 - **What the files lack for it:** the kind of transport of each trip is not in the packaged timetable (only in `trip-ids-<kind>.txt` of the build). The scheme needs it as one small stream per trip, and a change class as one byte per station. Both can be added as further streams of the existing containers, but they change the files' content hashes, so they go in together with the engine change.
 - **What it costs:** the engine's core, a full recheck, and new ready-made lists (about 550 MB more in the repository's history each time), therefore one regeneration only.
+
+### 14.6 Publishing before the ready-made lists are complete (to be built before the next regeneration)
+
+- **Packaging** accepts an incomplete set and names in the manifest only what exists. The page calculates a view without a file, with a short note that it takes longer for now. Files made from older data are never shown as current.
+- **Order of generation:** first the view a shared link opens by default for every list (from the places, Monday to Thursday, all connections), then the other views. Published in a few parts, not one commit per file, because every publish rebuilds the site.
+- **Packing on all cores:** today one process packs all files one after another while most of the machine is idle.
+- **Checks that measure time come first:** background generation gives way to them.
