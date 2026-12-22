@@ -121,7 +121,20 @@
     "morocco",
     "italy"
    ],
-   "notes": []
+   "notes": [],
+   "platform_counts": {
+    "Madrid-Chamartín-Clara Campoamor": 25,
+    "Madrid-Puerta de Atocha-Almudena Grandes": 15,
+    "Madrid-Atocha Cercanías": 10,
+    "Madrid-Nuevos Ministerios": 8,
+    "Barcelona-Sants": 14,
+    "Barcelona Estació de França": 12,
+    "València-Estació del Nord": 8,
+    "Sevilla-Santa Justa": 12,
+    "Zaragoza Delicias": 10,
+    "Bilbao-Intermod. Abando Indalecio Prieto": 8,
+    "Sant Vicenç de Calders": 8
+   }
   },
   "portugal": {
    "name": "Portugal",
@@ -147,7 +160,12 @@
    "links": [
     "spain"
    ],
-   "notes": []
+   "notes": [],
+   "platform_counts": {
+    "Porto Campanha": 16,
+    "Lisboa Oriente": 8,
+    "Coimbra-B": 9
+   }
   }
  }
 }

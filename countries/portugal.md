@@ -41,6 +41,6 @@ Thursday 7, Friday 8, Saturday 2 and Sunday 3 January 2027. CP and Fertagus: 0.0
 
 ## Stations, gaps, checks
 
-- 7,380 stations (cleared), 40,014 with 465 for trains (complete). CP's file names no platforms, so no station counts as large.
+- 7,380 stations (cleared), 40,014 with 465 for trains (complete). CP's file names no platforms; the numbers of the large stations stand in `countries.json` (`platform_counts`), counted from OpenStreetMap (© OpenStreetMap contributors, ODbL): Porto Campanhã 16, Coimbra-B 9, Lisboa Oriente 8. All three are "large" (7 minutes from train to train), none is among the largest. The other stations with 150 or more trains have fewer than 8. This matters only for the complete package: the cleared one has no trains.
 - **Gaps:** long-distance coaches, most of the Alentejo (Évora, Beja), Viseu, Guarda, Castelo Branco, Leiria and the Oeste, Bragança, Vila Real.
 - Packed files, full tables and database agree for both packages. All 144 random trips from 12 files, trains included, were found with the same minutes in the publishers' files. No planner, walking or border check yet.

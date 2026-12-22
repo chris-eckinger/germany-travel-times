@@ -105,7 +105,9 @@ Thursday 7, Friday 8, Saturday 2 and Sunday 3 January 2027. 6 January is a holid
 ## Stations and change times
 
 - 22,819 stations, 1,658 with trains (cleared).
-- **No station counts as large.** Renfe's files name no platforms, so Madrid Atocha, Chamartín and Barcelona Sants get the change time of a small station (5 minutes from train to train instead of 7 or 8). That is too short there. A list by name would fix it; the shared rule was not changed.
+- Renfe's files name no platforms, so the numbers of the large stations stand in `countries.json` (`platform_counts`), counted from the platform and track numbers in OpenStreetMap (© OpenStreetMap contributors, ODbL; extract of December 2026) for all stations with 150 or more trains a day. Entered are those with at least 8: Chamartín 25, Puerta de Atocha 15, Barcelona-Sants 14, Sevilla-Santa Justa and Barcelona Estació de França 12, Atocha Cercanías and Zaragoza Delicias 10, Nuevos Ministerios, València Nord, Abando and Sant Vicenç de Calders 8. **Largest** (8 minutes from train to train): Chamartín, Sants. **Large** (7 minutes): the others.
+- Weak spots: at Sevilla only the stopping points could be counted (no numbers); at Puerta de Atocha and Nuevos Ministerios the highest number was taken because some are missing. L'Hospitalet, Vilanova i la Geltrú and Gijón have high numbers in OpenStreetMap that probably belong to other lines or to sidings and were not entered. Córdoba, Santander and Alicante have too little there to count.
+- Atocha is two stations in the file (long distance, suburban), linked on foot.
 - Lines like C1 or R2 are suburban trains, but are not called S, so the S-Bahn rule does not apply.
 
 ## Gaps
