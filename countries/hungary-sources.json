@@ -1,0 +1,509 @@
+{
+ "about": "The timetable files that prep/load_sources.py merges, in order of precedence. cleared = the licence allows the use in this project; not cleared = no licence was found at the source. Licences read on 22 December 2026.",
+ "country": "hungary",
+ "time_zone": "Europe/Budapest",
+ "days": {
+  "weekday": "20270107",
+  "friday": "20270108",
+  "saturday": "20270102",
+  "sunday": "20270103"
+ },
+ "regions": {
+  "Budapest": [
+   47.498,
+   19.04
+  ],
+  "Pécs": [
+   46.073,
+   18.232
+  ],
+  "Kecskemét": [
+   46.907,
+   19.692
+  ],
+  "Békéscsaba": [
+   46.679,
+   21.091
+  ],
+  "Miskolc": [
+   48.104,
+   20.791
+  ],
+  "Szeged": [
+   46.253,
+   20.146
+  ],
+  "Székesfehérvár": [
+   47.187,
+   18.411
+  ],
+  "Győr": [
+   47.684,
+   17.635
+  ],
+  "Debrecen": [
+   47.532,
+   21.624
+  ],
+  "Eger": [
+   47.903,
+   20.377
+  ],
+  "Szolnok": [
+   47.175,
+   20.182
+  ],
+  "Tatabánya": [
+   47.585,
+   18.394
+  ],
+  "Salgótarján": [
+   48.103,
+   19.803
+  ],
+  "Kaposvár": [
+   46.359,
+   17.796
+  ],
+  "Nyíregyháza": [
+   47.956,
+   21.717
+  ],
+  "Szekszárd": [
+   46.35,
+   18.704
+  ],
+  "Szombathely": [
+   47.231,
+   16.622
+  ],
+  "Veszprém": [
+   47.093,
+   17.911
+  ],
+  "Zalaegerszeg": [
+   46.84,
+   16.844
+  ]
+ },
+ "sources": [
+  {
+   "name": "mav",
+   "title": "Trains of MÁV, with the rail replacement buses it lists",
+   "publisher": "MÁV Személyszállítási Zrt.",
+   "read_from": "https://api.transitous.org/gtfs/hu_mav.gtfs.zip",
+   "origin": "https://www.mavcsoport.hu/gtfs",
+   "licence": "not stated",
+   "licence_url": null,
+   "cleared": false,
+   "credit": "MÁV Személyszállítási Zrt.",
+   "note": "The original needs a login. Hungary's National Access Point (napportal.kozut.hu) would allow reuse after a free registration, if this file is offered there."
+  },
+  {
+   "name": "gysev",
+   "title": "Trains of GYSEV (Raaberbahn)",
+   "publisher": "GYSEV Zrt.",
+   "read_from": "https://api.transitous.org/gtfs/hu_gysev.gtfs.zip",
+   "origin": "https://www.gysev.hu/",
+   "licence": "not stated",
+   "licence_url": null,
+   "cleared": false,
+   "credit": "GYSEV Zrt.",
+   "note": "Hungary's National Access Point (napportal.kozut.hu) would allow reuse after a free registration, if this file is offered there."
+  },
+  {
+   "name": "bkk",
+   "title": "Budapest: metro, tram, bus, trolleybus, boat and suburban railway (HÉV)",
+   "publisher": "BKK Budapesti Közlekedési Központ",
+   "read_from": "https://go.bkk.hu/api/static/v1/public-gtfs/budapest_gtfs.zip",
+   "origin": "https://go.bkk.hu/api/static/v1/public-gtfs/budapest_gtfs.zip",
+   "licence": "not stated",
+   "licence_url": null,
+   "cleared": false,
+   "credit": "BKK Budapesti Közlekedési Központ",
+   "note": "BKK's page invites developers to use the file; no licence text. Hungary's National Access Point (napportal.kozut.hu) would allow reuse after a free registration, if this file is offered there."
+  },
+  {
+   "name": "szeged",
+   "title": "Szeged: tram and trolleybus",
+   "publisher": "SZKT",
+   "read_from": "https://api.transitous.org/gtfs/hu_szkt.gtfs.zip",
+   "origin": "https://szkt.hu/",
+   "licence": "not stated",
+   "licence_url": null,
+   "cleared": false,
+   "credit": "SZKT",
+   "note": "Hungary's National Access Point (napportal.kozut.hu) would allow reuse after a free registration, if this file is offered there.",
+   "days": {
+    "weekday": "20260115",
+    "friday": "20260116",
+    "saturday": "20261219",
+    "sunday": "20261220"
+   },
+   "only_agencies": [
+    "2"
+   ],
+   "only_agencies_reason": "The buses are in the file of Volánbusz and the tram-train in the one of MÁV, both newer.",
+   "why_days": "The file ends on 31 December 2026, and its school-day services end on 20 June 2026: after that date it holds no trolleybus and half the trams on weekdays. So Monday to Friday come from January 2026."
+  },
+  {
+   "name": "debrecen",
+   "title": "Debrecen: tram, trolleybus and bus",
+   "publisher": "DKV Debreceni Közlekedési Zrt.",
+   "read_from": "https://api.transitous.org/gtfs/hu_dkv.gtfs.zip",
+   "origin": "https://www.dkv.hu/",
+   "licence": "not stated",
+   "licence_url": null,
+   "cleared": false,
+   "credit": "DKV Debreceni Közlekedési Zrt.",
+   "note": "Hungary's National Access Point (napportal.kozut.hu) would allow reuse after a free registration, if this file is offered there.",
+   "days": {
+    "weekday": "20261217",
+    "friday": "20261218",
+    "saturday": "20261219",
+    "sunday": "20261220"
+   },
+   "why_days": "The file ends on 31 December or earlier."
+  },
+  {
+   "name": "miskolc",
+   "title": "Miskolc: tram and bus",
+   "publisher": "MVK Zrt.",
+   "read_from": "https://api.transitous.org/gtfs/hu_mvk.gtfs.zip",
+   "origin": "https://www.mvkzrt.hu/",
+   "licence": "not stated",
+   "licence_url": null,
+   "cleared": false,
+   "credit": "MVK Zrt.",
+   "note": "Hungary's National Access Point (napportal.kozut.hu) would allow reuse after a free registration, if this file is offered there.",
+   "days": {
+    "weekday": "20261218",
+    "friday": "20261218",
+    "saturday": "20261219",
+    "sunday": "20261220"
+   },
+   "why_days": "The file runs from 18 December to 2 January; 18 December, a Friday, is its only school day, so it stands for Monday to Thursday too."
+  },
+  {
+   "name": "pecs",
+   "title": "Pécs: bus",
+   "publisher": "Tüke Busz Zrt.",
+   "read_from": "https://api.transitous.org/gtfs/hu_tukebusz.gtfs.zip",
+   "origin": "https://www.tukebusz.hu/",
+   "licence": "not stated",
+   "licence_url": null,
+   "cleared": false,
+   "credit": "Tüke Busz Zrt.",
+   "note": "Hungary's National Access Point (napportal.kozut.hu) would allow reuse after a free registration, if this file is offered there."
+  },
+  {
+   "name": "szombathely",
+   "title": "Szombathely: bus",
+   "publisher": "Blaguss Agora Hungary Kft.",
+   "read_from": "https://api.transitous.org/gtfs/hu_blaguss-agora.gtfs.zip",
+   "origin": "https://www.blaguss-agora.hu/",
+   "licence": "not stated",
+   "licence_url": null,
+   "cleared": false,
+   "credit": "Blaguss Agora Hungary Kft.",
+   "note": "Hungary's National Access Point (napportal.kozut.hu) would allow reuse after a free registration, if this file is offered there."
+  },
+  {
+   "name": "tatabanya",
+   "title": "Tatabánya: bus",
+   "publisher": "T-Busz Tatabányai Közlekedési Kft.",
+   "read_from": "https://api.transitous.org/gtfs/hu_Tatabánya.gtfs.zip",
+   "origin": "https://gtfs.menetbrand.com/download/tatabanya",
+   "licence": "not stated",
+   "licence_url": null,
+   "cleared": false,
+   "credit": "T-Busz Tatabányai Közlekedési Kft.",
+   "note": "Hungary's National Access Point (napportal.kozut.hu) would allow reuse after a free registration, if this file is offered there."
+  },
+  {
+   "name": "varpalota",
+   "title": "Várpalota: bus",
+   "publisher": "Thury Busz",
+   "read_from": "https://api.transitous.org/gtfs/hu_Várpalota.gtfs.zip",
+   "origin": "https://gtfs.menetbrand.com/download/varpalota",
+   "licence": "not stated",
+   "licence_url": null,
+   "cleared": false,
+   "credit": "Thury Busz",
+   "note": "Hungary's National Access Point (napportal.kozut.hu) would allow reuse after a free registration, if this file is offered there."
+  },
+  {
+   "name": "kecskemet",
+   "title": "Kecskemét: bus",
+   "publisher": "Kecskeméti Közlekedési Központ Kft.",
+   "read_from": "https://api.transitous.org/gtfs/hu_Kecskemét.gtfs.zip",
+   "origin": "https://www.keko.hu/",
+   "licence": "not stated",
+   "licence_url": null,
+   "cleared": false,
+   "credit": "Kecskeméti Közlekedési Központ Kft.",
+   "note": "The original needs a login. Hungary's National Access Point (napportal.kozut.hu) would allow reuse after a free registration, if this file is offered there."
+  },
+  {
+   "name": "veszprem",
+   "title": "Veszprém: bus",
+   "publisher": "V-Busz Kft.",
+   "read_from": "https://api.transitous.org/gtfs/hu_vbusz.gtfs.zip",
+   "origin": "https://v-busz.hu/",
+   "licence": "not stated",
+   "licence_url": null,
+   "cleared": false,
+   "credit": "V-Busz Kft.",
+   "note": "Hungary's National Access Point (napportal.kozut.hu) would allow reuse after a free registration, if this file is offered there.",
+   "days": {
+    "weekday": "20261217",
+    "friday": "20261218",
+    "saturday": "20261219",
+    "sunday": "20261220"
+   },
+   "why_days": "The file ends on 31 December or earlier."
+  },
+  {
+   "name": "kaposvar",
+   "title": "Kaposvár: bus",
+   "publisher": "Kaposvári Közlekedési Zrt.",
+   "read_from": "https://api.transitous.org/gtfs/hu_kaposvár.gtfs.zip",
+   "origin": "https://www.kaposbusz.hu/letoltheto-menetrend",
+   "licence": "not stated",
+   "licence_url": null,
+   "cleared": false,
+   "credit": "Kaposvári Közlekedési Zrt.",
+   "note": "The operator offers the file publicly, without a licence.",
+   "days": {
+    "weekday": "20261217",
+    "friday": "20261218",
+    "saturday": "20261219",
+    "sunday": "20261220"
+   },
+   "why_days": "The file ends on 31 December or earlier."
+  },
+  {
+   "name": "hodmezovasarhely",
+   "title": "Hódmezővásárhely: bus",
+   "publisher": "Hódmezővásárhelyi Vagyonkezelő és Szolgáltató Zrt.",
+   "read_from": "https://api.transitous.org/gtfs/hu_Hódmezővásárhely.gtfs.zip",
+   "origin": "https://www.hvszzrt.hu/helyikozlekedes-98",
+   "licence": "not stated",
+   "licence_url": null,
+   "cleared": false,
+   "credit": "Hódmezővásárhelyi Vagyonkezelő és Szolgáltató Zrt.",
+   "note": "The operator offers the file publicly, without a licence."
+  },
+  {
+   "name": "paks",
+   "title": "Paks: bus",
+   "publisher": "Paks",
+   "read_from": "https://api.transitous.org/gtfs/hu_paksbusz.gtfs.zip",
+   "origin": "https://napportal.kozut.hu/",
+   "licence": "not stated",
+   "licence_url": null,
+   "cleared": false,
+   "credit": "Paks",
+   "note": "Hungary's National Access Point (napportal.kozut.hu) would allow reuse after a free registration, if this file is offered there.",
+   "days": {
+    "weekday": "20261217",
+    "friday": "20261218",
+    "saturday": "20261219",
+    "sunday": "20261220"
+   },
+   "why_days": "The file ends on 31 December or earlier."
+  },
+  {
+   "name": "mor",
+   "title": "Mór: bus",
+   "publisher": "M-BUSSAL Kft.",
+   "read_from": "https://api.transitous.org/gtfs/hu_mor.gtfs.zip",
+   "origin": "https://helyi.morikozlekedes.hu/letoltes/gtfs.zip",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://helyi.morikozlekedes.hu/fejlesztoknek.html",
+   "cleared": true,
+   "credit": "Mór helyi járat, M-BUSSAL Kft., CC BY 4.0"
+  },
+  {
+   "name": "oroshaza",
+   "title": "Orosháza: bus (Monday to Friday only)",
+   "publisher": "Orosháza Önkormányzat",
+   "read_from": "https://api.transitous.org/gtfs/hu_oroshaza.gtfs.zip",
+   "origin": "https://gtfs.gpspositions.net/storage/exports/OROSH_V_ONK/gtfs_latest.zip",
+   "licence": "not stated",
+   "licence_url": null,
+   "cleared": false,
+   "credit": "Orosháza Önkormányzat",
+   "days": {
+    "weekday": "20261217",
+    "friday": "20261218",
+    "saturday": "20261219",
+    "sunday": "20261220"
+   },
+   "why_days": "The file ends on 31 December or earlier."
+  },
+  {
+   "name": "kiskunhalas",
+   "title": "Kiskunhalas: bus",
+   "publisher": "Halas Busz Kft.",
+   "read_from": "https://api.transitous.org/gtfs/hu_kiskunhalas.gtfs.zip",
+   "origin": "https://gy-mate.hu/gtfs/gtfs_hu_kiskunhalas.zip",
+   "licence": "not stated",
+   "licence_url": null,
+   "cleared": false,
+   "credit": "Halas Busz Kft.",
+   "note": "Made by gy-mate, whose other files are CC BY 4.0; this one states no licence."
+  },
+  {
+   "name": "budaors",
+   "title": "Budaörs: bus",
+   "publisher": "Budaörs Város Önkormányzata",
+   "read_from": "https://api.transitous.org/gtfs/hu_budaors.gtfs.zip",
+   "origin": "http://www.armadina.hu/",
+   "licence": "not stated",
+   "licence_url": null,
+   "cleared": false,
+   "credit": "Budaörs Város Önkormányzata"
+  },
+  {
+   "name": "dombovar",
+   "title": "Dombóvár: bus",
+   "publisher": "Inter Tan-Ker Zrt.",
+   "read_from": "https://api.transitous.org/gtfs/hu_dombóvár.gtfs.zip",
+   "origin": "https://gy-mate.hu/gtfs/gtfs_hu_dombovar.zip",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://github.com/gy-mate/gtfs-feeds/blob/main/license.txt",
+   "cleared": true,
+   "credit": "gy-mate/gtfs-feeds, CC BY 4.0"
+  },
+  {
+   "name": "urom",
+   "title": "Üröm: bus",
+   "publisher": "Üröm Község Önkormányzata",
+   "read_from": "https://api.transitous.org/gtfs/hu_urom.gtfs.zip",
+   "origin": "https://gy-mate.hu/gtfs/gtfs_hu_urom.zip",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://github.com/gy-mate/gtfs-feeds/blob/main/license.txt",
+   "cleared": true,
+   "credit": "gy-mate/gtfs-feeds, CC BY 4.0"
+  },
+  {
+   "name": "depot-trams",
+   "title": "Budapest: trams to and from the depots, which take passengers",
+   "publisher": "BKV",
+   "read_from": "https://api.transitous.org/gtfs/hu_bkv-depot-trips.gtfs.zip",
+   "origin": "https://gy-mate.hu/gtfs/gtfs_hu_bkv_depot-trips.zip",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://github.com/gy-mate/gtfs-feeds/blob/main/license.txt",
+   "cleared": true,
+   "credit": "gy-mate/gtfs-feeds, CC BY 4.0"
+  },
+  {
+   "name": "funicular",
+   "title": "Budapest: castle funicular",
+   "publisher": "BKK",
+   "read_from": "https://api.transitous.org/gtfs/hu_bkk-funicular.gtfs.zip",
+   "origin": "https://gy-mate.hu/gtfs/gtfs_hu_funicular.zip",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://github.com/gy-mate/gtfs-feeds/blob/main/license.txt",
+   "cleared": true,
+   "credit": "gy-mate/gtfs-feeds, CC BY 4.0",
+   "days": {
+    "weekday": "20261217",
+    "friday": "20261218",
+    "saturday": "20261219",
+    "sunday": "20261220"
+   },
+   "why_days": "The file ends on 31 December or earlier."
+  },
+  {
+   "name": "chairlift",
+   "title": "Budapest: Zugliget chairlift",
+   "publisher": "BKK",
+   "read_from": "https://api.transitous.org/gtfs/hu_bkk-chairlift.gtfs.zip",
+   "origin": "https://gy-mate.hu/gtfs/gtfs_hu_chairlift.zip",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://github.com/gy-mate/gtfs-feeds/blob/main/license.txt",
+   "cleared": true,
+   "credit": "gy-mate/gtfs-feeds, CC BY 4.0",
+   "days": {
+    "weekday": "20261217",
+    "friday": "20261218",
+    "saturday": "20261219",
+    "sunday": "20261220"
+   },
+   "why_days": "The file ends on 31 December or earlier."
+  },
+  {
+   "name": "ferry-tihany",
+   "title": "Balaton car ferry Tihany–Szántód",
+   "publisher": "Balatoni Hajózási Zrt.",
+   "read_from": "https://api.transitous.org/gtfs/hu_BAHART-ferry.gtfs.zip",
+   "origin": "https://gy-mate.hu/gtfs/gtfs_hu_bahart-ferry.zip",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://github.com/gy-mate/gtfs-feeds/blob/main/license.txt",
+   "cleared": true,
+   "credit": "gy-mate/gtfs-feeds, CC BY 4.0",
+   "days": {
+    "weekday": "20261217",
+    "friday": "20261218",
+    "saturday": "20261219",
+    "sunday": "20261220"
+   },
+   "why_days": "The file ends on 31 December or earlier."
+  },
+  {
+   "name": "ferry-dunakeszi",
+   "title": "Danube ferry Dunakeszi–Horány",
+   "publisher": "DUNACOMP Kft.",
+   "read_from": "https://api.transitous.org/gtfs/hu_dunakeszi-ferry.gtfs.zip",
+   "origin": "https://gy-mate.hu/gtfs/gtfs_hu_dunakeszi-ferry.zip",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://github.com/gy-mate/gtfs-feeds/blob/main/license.txt",
+   "cleared": true,
+   "credit": "gy-mate/gtfs-feeds, CC BY 4.0",
+   "days": {
+    "weekday": "20261217",
+    "friday": "20261218",
+    "saturday": "20261219",
+    "sunday": "20261220"
+   },
+   "why_days": "The file ends on 31 December or earlier."
+  },
+  {
+   "name": "ferry-pasztor",
+   "title": "Danube ferry of Pásztor Révhajó",
+   "publisher": "Pásztor Révhajó Kft.",
+   "read_from": "https://api.transitous.org/gtfs/hu_pasztor-ferry.gtfs.zip",
+   "origin": "https://gy-mate.hu/gtfs/gtfs_hu_pasztor-ferry.zip",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://github.com/gy-mate/gtfs-feeds/blob/main/license.txt",
+   "cleared": true,
+   "credit": "gy-mate/gtfs-feeds, CC BY 4.0"
+  },
+  {
+   "name": "gyermekvasut",
+   "title": "Budapest: children's railway",
+   "publisher": "MÁV, Gyermekvasút",
+   "read_from": "https://api.transitous.org/gtfs/hu_mav-gyermekvasut.gtfs.zip",
+   "origin": "https://www.mavcsoport.hu/gtfs",
+   "licence": "not stated",
+   "licence_url": null,
+   "cleared": false,
+   "credit": "MÁV, Gyermekvasút",
+   "note": "The original needs a login."
+  },
+  {
+   "name": "volanbusz",
+   "title": "Coaches in the whole country, and town buses of 57 towns",
+   "publisher": "MÁV Személyszállítási Zrt. (formerly Volánbusz)",
+   "read_from": "https://gtfs.kti.hu/public-gtfs/volanbusz_gtfs.zip",
+   "origin": "https://gtfs.kti.hu/public-gtfs/volanbusz_gtfs.zip",
+   "licence": "not stated",
+   "licence_url": null,
+   "cleared": false,
+   "credit": "MÁV Személyszállítási Zrt. (formerly Volánbusz)",
+   "note": "Hungary's National Access Point (napportal.kozut.hu) would allow reuse after a free registration, if this file is offered there."
+  }
+ ]
+}

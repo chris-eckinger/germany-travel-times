@@ -91,6 +91,33 @@
     "Travel times are calculated from Rejseplan's published departure and arrival times, which are used unchanged.",
     "“D-Ticket only” counts regional trains from Germany as far as Tønder, and nothing else in Denmark."
    ]
+  },
+  "hungary": {
+   "name": "Hungary",
+   "outline_relation": 21335,
+   "time_zone": "Europe/Budapest",
+   "search_code": "hu",
+   "days": {
+    "weekday": "20270107",
+    "friday": "20270108",
+    "saturday": "20270102",
+    "sunday": "20270103"
+   },
+   "platforms_metres": 200,
+   "train_platforms_metres": 400,
+   "timetable": {
+    "url": "https://napportal.kozut.hu/",
+    "publisher": "MÁV, GYSEV, BKK and 26 more, each named in countries/hungary-sources.json",
+    "licence": "mixed; see the source list",
+    "licence_url": "https://napportal.kozut.hu/"
+   },
+   "timetable_sources": "countries/hungary-sources.json",
+   "walking_paths_url": "https://osmtoday.com/europe/hungary.pbf",
+   "ticket_rule": null,
+   "links": [],
+   "notes": [
+    "Trams and trolleybuses in Szeged are from January 2026, the newest complete timetable."
+   ]
   }
  }
 }
