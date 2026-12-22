@@ -25,7 +25,7 @@ from country_settings import country_settings
 
 KINDS = ["weekday", "friday", "saturday", "sunday"]
 OUTLINE_TOLERANCE_DEGREES = 0.002
-ENGINE_TRIP_LIMIT = 1048576                 # engine/engine.c: TRIP_LIMIT; web/countries.js refuses a choice of countries beyond it
+ENGINE_TRIP_LIMIT = 8388608                 # engine/engine.c: TRIP_LIMIT; web/countries.js refuses a choice of countries beyond it
 RESIDENTS_SOURCE = {"publisher": "Kontur Population", "url": "https://data.humdata.org/dataset/kontur-population-dataset", "licence": "CC BY 4.0", "licence_url": "https://creativecommons.org/licenses/by/4.0/"}
 LARGEST_SITE_FILE_BYTES = 25 * 1000 * 1000
 
