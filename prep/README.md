@@ -382,6 +382,8 @@ A country is a package of its own (`data/<country>/`): own station numbers from 
 4. **Trips inside the other country.** What a feed says about a trip that never leaves the other country counts only when that country's own feed knows it too; otherwise it is dropped and listed. (The German feed holds a Wasserbillig–Luxembourg train at 17:06 on weekdays that neither Luxembourg's feed nor its journey planner knows.) Trips that cross the border stay even if the other feed does not know them, and are listed by line.
 5. Everything else stays in both feeds as it is, and close cases are listed as doubtful in `link-report.txt`, together with the trips per border section before and after. Read it after every build.
 
+Then run `python3 -I checks/countries_seams.py germany <country>`. It shares no code with the joining and lists every pair of trips put together by the place where they meet, with those that turn back, change the kind of train or line, or stand longer than two minutes marked as failures, and every pair of stations taken for one that is more than 150 m apart. Read all of it before publishing a country.
+
 Published times are never changed; a joined trip only replaces the trips it is made of.
 
 Files (container format above). Station numbers: 0 and up are the first country's, below 0 the second's (−1 is its station 0).
