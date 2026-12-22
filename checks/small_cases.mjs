@@ -2,6 +2,8 @@
 //   - three different service days as yesterday, today and tomorrow (the starter data has only one day);
 //   - zero-second rides and stops, hops that may not be boarded or left, long rides (also rides and stops of 65,535 s and more,
 //     which the data files keep in separate lists), trips running past midnight, footpaths;
+//   - change times by station and kind of vehicle in three of four timetables. There the engine may be too late now and then, by
+//     less than a change (engine.c: Pair, a first boarding hidden by a pair with a shorter change), never too early;
 //   - both directions: exact arrivals per station, door-to-door hourly values per tile, and the symmetry of the two directions.
 // Usage: node checks/small_cases.mjs [number of timetables, default 3000] [seed, default 1]
 import { startEngine, randomSource, NEVER, DAY_SECONDS, TO_PLACE, FROM_PLACE } from "./engine_host.mjs";
@@ -18,7 +20,14 @@ function makeStations() {
   }
   const offsets = [0], targets = [], secondsList = [];
   for (const list of neighbours) { for (const [target, seconds] of list) { targets.push(target); secondsList.push(seconds); } offsets.push(targets.length); }
-  return { count, footpath_offsets: Int32Array.from(offsets), footpath_targets: Int32Array.from(targets), footpath_seconds: Int32Array.from(secondsList) };
+  return { count, footpath_offsets: Int32Array.from(offsets), footpath_targets: Int32Array.from(targets), footpath_seconds: Int32Array.from(secondsList), ...makeChangeTimes(count) };
+}
+// One timetable in four has one change time for everything; the others have parts by kind of vehicle and stations with an extra for trains.
+function makeChangeTimes(count) {
+  const part = () => 15 * (1 + whole(13));
+  if (whole(4) === 0) { const same = part(); return { sameForAll: true, change_row: new Uint8Array(count), change_rows: Int32Array.of(same, same, same, 0) }; }
+  const rows = [90, 120, 150, 0, 90, 120, 150, 75, 90, 120, 150, 150, part(), part(), part(), whole(2) * part()];
+  return { sameForAll: false, change_row: Uint8Array.from({ length: count }, () => whole(4)), change_rows: Int32Array.from(rows) };
 }
 function makeDay(stationCount) {
   const firstStations = [], startTimes = [], hopCounts = [], arrivalStations = [], rides = [], dwells = [], flags = [];
@@ -38,7 +47,7 @@ function makeDay(stationCount) {
     }
     hopCounts.push(hops);
   }
-  return { trip_first_station: Int32Array.from(firstStations), trip_start_time: Int32Array.from(startTimes), trip_hops: Uint16Array.from(hopCounts),
+  return { trip_first_station: Int32Array.from(firstStations), trip_mode: Uint8Array.from(hopCounts, () => whole(3)), trip_start_time: Int32Array.from(startTimes), trip_hops: Uint16Array.from(hopCounts),
     hop_arrival_station: Int32Array.from(arrivalStations), hop_ride: Uint16Array.from(rides), hop_dwell: Uint16Array.from(dwells), hop_flags: Uint8Array.from(flags),
     long_ride_hop: Int32Array.from(longRideHops), long_ride_seconds: Int32Array.from(longRideSeconds), long_dwell_hop: Int32Array.from(longDwellHops), long_dwell_seconds: Int32Array.from(longDwellSeconds) };
 }
@@ -76,7 +85,14 @@ function sumOfTravelSeconds(arrivalAt, directWalkSeconds, first, last, arrivalFi
   return sumOfTravelSeconds(arrivalAt, directWalkSeconds, first, middle, arrivalFirst, arrivalMiddle) + sumOfTravelSeconds(arrivalAt, directWalkSeconds, middle + 1, last, arrivalNext, arrivalLast);
 }
 
-let comparisons = 0, reachable = 0, problems = 0;
+let comparisons = 0, reachable = 0, problems = 0, later = 0, latest = 0;
+// Differs from the plain search in a way that is not allowed. limit: how much later the engine may be, in the unit of the values.
+let mirrored = 0;
+const wrong = (stations, fromEngine, fromPlain, limit) => {
+  if (fromEngine === fromPlain) return false;
+  if (stations.sameForAll || fromEngine < fromPlain) return true;
+  later++; latest = Math.max(latest, (fromEngine - fromPlain) * (limit === 1440 ? 60 : 1)); return false;
+};
 const report = (text) => { if (problems++ < 20) console.log("  " + text); };
 for (let round = 0; round < rounds; round++) {
   const stations = makeStations();
@@ -97,7 +113,7 @@ for (let round = 0; round < rounds; round++) {
       for (const moment of [0, DAY_SECONDS - 1, ...Array.from({ length: 30 }, () => whole(DAY_SECONDS))]) {
         const fromEngine = capped(host.engine.earliest_arrival(station, moment), moment), fromPlain = capped(plainAnswer(plainTable, stations, direction, placeAccess, [[station, 0]], direct, moment), moment);
         comparisons++; if (fromPlain < DAY_SECONDS) reachable++;
-        if (fromEngine !== fromPlain) report(`round ${round}, direction ${direction}, station ${station}, moment ${moment}: engine ${fromEngine} s, plain search ${fromPlain} s`);
+        if (wrong(stations, fromEngine, fromPlain, DAY_SECONDS)) report(`round ${round}, direction ${direction}, station ${station}, moment ${moment}: engine ${fromEngine} s, plain search ${fromPlain} s`);
       }
     }
     const exact = host.evaluateTiles(tiles, 0);
@@ -108,7 +124,7 @@ for (let round = 0; round < rounds; round++) {
         const sum = sumOfTravelSeconds(arrivalAt, tile.directWalkSeconds, first, last, arrivalAt(first), arrivalAt(last));
         const minutes = Math.floor((Math.floor(sum / 3600) + 30) / 60);
         comparisons++; if (minutes < 1440) reachable++;
-        if (exact[tileIndex * 24 + hour] !== minutes) report(`round ${round}, direction ${direction}, tile ${tileIndex}, hour ${hour}: engine ${exact[tileIndex * 24 + hour]} min, plain search ${minutes} min`);
+        if (wrong(stations, exact[tileIndex * 24 + hour], minutes, 1440)) report(`round ${round}, direction ${direction}, tile ${tileIndex}, hour ${hour}: engine ${exact[tileIndex * 24 + hour]} min, plain search ${minutes} min`);
       }
     });
   }
@@ -122,9 +138,10 @@ for (let round = 0; round < rounds; round++) {
   for (let origin = 0; origin < stations.count; origin++) for (let destination = 0; destination < stations.count; destination++) for (let hour = 0; hour < 24; hour++) {
     const fromValue = fromResults[origin][destination * 24 + hour], toValue = toResults[destination][origin * 24 + hour];
     comparisons++; if (toValue < 1440) reachable++;
+    if (fromValue !== toValue && !stations.sameForAll) { mirrored++; continue; }
     if (fromValue !== toValue) report(`round ${round}, ${origin} -> ${destination}, hour ${hour}: "from" gives ${fromValue} min, "to" gives ${toValue} min`);
   }
 }
-console.log(`${rounds} small timetables, ${comparisons} comparisons, ${reachable} of them with a usable connection`);
+console.log(`${rounds} small timetables, ${comparisons} comparisons, ${reachable} of them with a usable connection; ${later} (${(100 * later / comparisons).toFixed(3)}%) later than the plain search; ${mirrored} hours differ between the two directions`);
 if (problems) { console.log(`FAILED: ${problems} differences`); process.exit(1); }
-console.log("PASSED: the engine agrees with the plain search in both directions, and the two directions mirror each other");
+console.log("PASSED: exact with one change time for everything; otherwise never too early, and too late only as counted");

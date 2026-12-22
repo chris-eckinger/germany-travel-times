@@ -63,9 +63,9 @@ for kind in KINDS:
         f"""SELECT count(*), count(*) FILTER (WHERE d.filled)
             FROM service_day_hops h JOIN service_day_trips d USING(kind, trip_id) WHERE h.kind = '{kind}'""").fetchone()
     assert (trips, hops) == (header["trip_count"], header["hop_count"])
-    service_date, fill_date = connection.execute("SELECT service_date, fill_date FROM service_day_choice WHERE kind = ?", [kind]).fetchone()
+    service_date, fill_date, train_date = connection.execute("SELECT service_date, fill_date, train_date FROM service_day_choice WHERE kind = ?", [kind]).fetchone()
     days[kind] = {
-        "stands_for": STANDS_FOR[kind], "date": service_date, "fill_date": fill_date,
+        "stands_for": STANDS_FOR[kind], "date": service_date, "fill_date": fill_date, "train_date": train_date,
         "trips": trips, "hops": hops, "trips_from_fill_date": filled_trips, "hops_from_fill_date": filled_hops,
         "trips_not_covered_by_deutschlandticket": int(not_covered.sum()),
         "hops_not_covered_by_deutschlandticket": int(day_streams["trip_hops"][not_covered].sum(dtype="int64")),
@@ -85,6 +85,7 @@ manifest = {
         "zip_bytes": os.path.getsize(feed_zip), "zip_sha256": zip_digest.hexdigest(),
     },
     "fill_rule": "trips of fill_date are added for every route that has no trip on date; a filled trip that repeats a trip of date hop for hop is left out",
+    "train_rule": "trains and the buses that stand in for them are those of train_date, never filled; everything else is that of date and fill_date",
     "days": days,
     "stations": {"count": station_count, "train_stations": train_stations,
                  "train_station_rule": "served by at least one trip of a route with route_type 2 on any of the four days",

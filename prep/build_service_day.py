@@ -3,7 +3,8 @@
 Usage: python3 -I prep/build_service_day.py <database_file> <temporary_folder> <kind> <output_folder> [<country> <outlines>]
 
 With <country> (an entry of countries.json) the ticket marker is kept per hop instead of per trip (country_ticket.py);
-<outlines> names the outline of every country the trips may touch: germany=<geojson>,luxembourg=<geojson>.
+<outlines> names the outline of every country the trips may touch: germany=<geojson>,luxembourg=<geojson>. A hop inside a
+country named there counts by that country's rule too.
 
 <kind> is weekday, friday, saturday or sunday. Needs the tables made by select_service_days.py
 and build_stations.py. Writes into <output_folder>:
@@ -11,11 +12,14 @@ and build_stations.py. Writes into <output_folder>:
   service-day-<kind>.raw.bin  the same streams, not compressed
   hops-<kind>.bin             every hop written out in full, for native programs
   trip-ids-<kind>.txt         the feed's trip id, route type and D-Ticket marker of every trip, in trip order, for debugging
+  trip-facts-<kind>.tsv.gz    per trip, in trip order: trip_id, line, train number, operator, route type (0 to 7), route type in the feed.
+                              All that link_countries.py has to know about a trip besides its times
 The byte layouts are documented in prep/README.md.
 
 Trips with the same sequence of stations sit next to each other, which is what makes the streams
 pack well. Hops are stored trip by trip, in travel order.
 """
+import gzip
 import os
 import struct
 import sys
@@ -26,6 +30,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import duckdb
 import numpy as np
 
+from change_scheme import mode_sql
 from container import write_container
 from ticket_coverage import TRIP_COVERAGE
 
@@ -33,12 +38,12 @@ database_file, temporary_folder, kind, output_folder = sys.argv[1:5]
 country, outlines = sys.argv[5:7] if len(sys.argv) > 5 else (None, None)
 started = time.time()
 connection = duckdb.connect(database_file, read_only=True)
-connection.execute("PRAGMA memory_limit='5GB'")
+connection.execute(f"PRAGMA memory_limit='{os.environ.get('PREP_MEMORY', '5GB')}'")
 connection.execute("PRAGMA threads=2")
 connection.execute(f"PRAGMA temp_directory='{temporary_folder}'")
 
-service_date, fill_date = connection.execute(
-    "SELECT service_date, fill_date FROM service_day_choice WHERE kind = ?", [kind]).fetchone()
+service_date, fill_date, train_date = connection.execute(
+    "SELECT service_date, fill_date, train_date FROM service_day_choice WHERE kind = ?", [kind]).fetchone()
 station_count = connection.execute("SELECT count(*) FROM stations").fetchone()[0]
 connection.execute(
     f"""CREATE TEMP TABLE numbered_trips AS
@@ -99,6 +104,11 @@ assert len(trip_rows) == trip_count
 feed_order_of_trip = feed_order[starts][trip_order]
 trip_covered = np.array([row[3] for row in trip_rows], dtype=bool)[feed_order_of_trip]
 
+# per trip: the kind of vehicle, which decides how long a change takes (change_scheme.py)
+trip_mode = np.array([row[0] for row in connection.execute(
+    f"SELECT {mode_sql(country or 'germany')} FROM numbered_trips n JOIN trips t USING(trip_id) JOIN routes r USING(route_id) ORDER BY n.feed_order").fetchall()], dtype=np.uint8)
+assert len(trip_mode) == trip_count
+
 streams = {
     "trip_first_station": departure_station[first].astype("<i4"),
     "trip_start_time": departure_seconds[first].astype("<i4"),
@@ -108,6 +118,7 @@ streams = {
     "hop_dwell": np.minimum(dwell, 65535).astype("<u2"),
     "hop_flags": flags.astype("<u1"),
     "trip_deutschlandticket": trip_covered.astype("<u1"),
+    "trip_mode": trip_mode[feed_order_of_trip],
     "mismatch_hop": mismatch.astype("<i4"),
     "mismatch_station": departure_station[mismatch].astype("<i4"),
     "long_ride_hop": long_ride.astype("<i4"),
@@ -117,12 +128,13 @@ streams = {
 }
 if country:
     from country_outlines import mark_countries
-    from country_ticket import covered_hop
+    from country_ticket import covered_where_it_runs
     from country_settings import country_settings
 
     rule = country_settings(country)["ticket_rule"]
-    if rule == "none":       # nothing is covered, so where the stations lie does not matter
-        hop_covered = np.zeros(hop_count, dtype=np.uint8)
+    rule_of = {name: country_settings(name)["ticket_rule"] for name in (entry.split("=", 1)[0] for entry in outlines.split(",")) if name != "germany"}
+    if rule == "nowhere" and all(other == "nowhere" for other in rule_of.values()) and "germany=" not in outlines:
+        hop_covered = np.zeros(hop_count, dtype=np.uint8)      # nothing is covered, so where the stations lie does not matter
     else:
         rows = connection.execute("SELECT stop_name, latitude, longitude FROM stations ORDER BY station_index").fetchall()
         station_countries = mark_countries(outlines, np.array([row[1] for row in rows]), np.array([row[2] for row in rows]))
@@ -140,7 +152,7 @@ if country:
             key = ((*trip_facts[trip], trip in touching), departure, arrival)
             if key not in known:
                 facts = dict(zip(("line", "operator", "route_type", "touches_germany"), key[0]))
-                known[key] = covered_hop(rule, facts, stations[departure], stations[arrival])
+                known[key] = covered_where_it_runs(rule, rule_of, facts, stations[departure], stations[arrival])
             return known[key]
 
         hop_covered = np.fromiter((covered(*hop) for hop in zip(trip_of_hop.tolist(), departure_station.tolist(), arrival_station.tolist())), dtype=np.uint8, count=hop_count)
@@ -148,7 +160,7 @@ if country:
     streams["trip_deutschlandticket"] = trip_covered.astype("<u1")
     streams["hop_deutschlandticket"] = hop_covered
 os.makedirs(output_folder, exist_ok=True)
-counts = dict(service_date=int(service_date), fill_date=int(fill_date or 0), station_count=station_count,
+counts = dict(service_date=int(service_date), fill_date=int(fill_date or 0), train_date=int(train_date or 0), station_count=station_count,
               trip_count=trip_count, hop_count=hop_count)
 packed_bytes = write_container(f"{output_folder}/service-day-{kind}.bin", "service-day", streams, True, **counts)
 raw_bytes = write_container(f"{output_folder}/service-day-{kind}.raw.bin", "service-day", streams, False, **counts)
@@ -167,7 +179,19 @@ with open(f"{output_folder}/trip-ids-{kind}.txt", "w", encoding="utf-8") as hand
         trip_id, route_type, filled, covered = trip_rows[row_number]
         handle.write(f"{trip_id},{route_type},{1 if filled else 0},{1 if covered else 0}\n")
 
-print(f"{kind} {service_date}{'+' + fill_date if fill_date else ''}: {hop_count:,} hops in {trip_count:,} trips | "
+present = {table: {row[0] for row in connection.execute(f"DESCRIBE {table}").fetchall()} for table in ("trips", "routes")}
+number = "t.trip_short_name" if "trip_short_name" in present["trips"] else "''"
+original = "r.route_type_original" if "route_type_original" in present["routes"] else "r.route_type"
+facts = connection.execute(
+    f"""SELECT n.trip_id, coalesce(r.route_short_name, ''), coalesce({number}, ''), coalesce(a.agency_name, ''), r.route_type, {original}
+        FROM numbered_trips n JOIN trips t USING(trip_id) JOIN routes r USING(route_id) LEFT JOIN agency a ON a.agency_id = r.agency_id ORDER BY n.feed_order""").fetchall()
+assert len(facts) == trip_count
+with open(f"{output_folder}/trip-facts-{kind}.tsv.gz", "wb") as target, gzip.GzipFile(fileobj=target, mode="wb", mtime=0, filename="") as handle:
+    lines = ["trip_id\tline\ttrain_number\toperator\troute_type_basic\troute_type_original"]
+    lines += ["\t".join(" ".join(str(value).split()) for value in facts[row_number]) for row_number in feed_order_of_trip]
+    handle.write(("\n".join(lines) + "\n").encode())
+
+print(f"{kind} {service_date}{'+' + fill_date if fill_date else ''}{'/' + train_date if train_date else ''}: {hop_count:,} hops in {trip_count:,} trips | "
       f"stations {station_count:,} | latest departure {departure_seconds.max() / 3600:.1f} h | "
       f"longest ride {ride.max() / 3600:.1f} h | longest dwell {dwell.max() / 3600:.1f} h | "
       f"most hops in a trip {trip_hops.max()} | hops whose departure station is not the previous arrival {len(mismatch):,} | "

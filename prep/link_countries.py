@@ -88,16 +88,18 @@ class Side:
             """SELECT trip_id, coalesce(route_short_name, ''), coalesce(agency_name, ''), route_type::INTEGER FROM trips JOIN routes USING(route_id)
                LEFT JOIN agency USING(agency_id) WHERE trip_id IN (SELECT unnest(?))""", [[identifiers[number][0] for number in numbers]]).fetchall()}
         starts = np.r_[np.flatnonzero(np.r_[True, kept[1:, 4] != kept[:-1, 4]]), len(kept)]
+        modes = read_container(f"{self.built}/service-day-{kind}.raw.bin")[1]["trip_mode"]
         trips = {}
         for position, number in enumerate(numbers):
             trip_id, _, _, covered = identifiers[number]
             line, operator, route_type = facts[trip_id]
-            trips[number] = Trip(self, number, kept[starts[position]:starts[position + 1]], line, operator, route_type, covered == "1")
+            trips[number] = Trip(self, number, kept[starts[position]:starts[position + 1]], line, operator, route_type, covered == "1", int(modes[number]))
         return trips
 
 
 class Trip:
-    def __init__(self, side, number, hops, line, operator, route_type, covered):
+    def __init__(self, side, number, hops, line, operator, route_type, covered, mode):
+        self.mode = mode                                    # kind of vehicle, for the change times
         self.side, self.number, self.line, self.operator, self.route_type, self.covered = side, number, line, operator, route_type, covered
         code = (lambda station: int(station)) if side is FIRST else (lambda station: -int(station) - 1)
         self.hops = [(code(row[0]), code(row[1]), int(row[2]), int(row[3]), int(row[5])) for row in hops]
@@ -235,6 +237,7 @@ class Joined:
         self.pieces, self.originals = pieces, originals     # pieces: [(trip, hop)]
         self.events = [(pieces[0][1][0], None, pieces[0][1][2])] + [(hop[1], hop[3], None) for _, hop in pieces]
         self.line, self.route_type, self.operator, self.side = originals[0].line, originals[0].route_type, originals[0].operator, originals[0].side
+        self.mode = max(original.mode for original in originals)
     text = Trip.text
 
 
@@ -367,6 +370,8 @@ def join_kind(kind):
         for other_station in others:
             for other_side, following in beginning.get(other_station, ()):
                 wait = following.events[0][2] - arrival
+                if SEAM_SECONDS < wait <= 660 and rail(item) and rail(following) and (station >= 0) != (other_station >= 0):
+                    doubtful.append((f"{wait} s between, longer than a seam", item, following))
                 if rail(item) != rail(following) or not 0 <= wait <= SEAM_SECONDS:
                     continue
                 if (station >= 0) == (other_station >= 0):
@@ -542,7 +547,7 @@ for kind in KINDS:
         "replaced_first": np.array(sorted(dropped[0]), dtype="<i4"), "replaced_second": np.array(sorted(dropped[1]), dtype="<i4"),
         "uncovered_first_trip": np.array([pair[0] for pair in uncovered], dtype="<i4"), "uncovered_first_hop": np.array([pair[1] for pair in uncovered], dtype="<u2"),
         "trip_first_station": table[starts, 2].astype("<i4"), "trip_start_time": table[starts, 4].astype("<i4"),
-        "trip_hops": np.diff(np.r_[starts, len(table)]).astype("<u2"),
+        "trip_hops": np.diff(np.r_[starts, len(table)]).astype("<u2"), "trip_mode": np.array([joined[index].mode for index in table[starts, 0]], dtype="<u1"),
         "hop_arrival_station": table[:, 3].astype("<i4"), "hop_ride": ride.astype("<u2"), "hop_dwell": dwell.astype("<u2"),
         "hop_flags": table[:, 6].astype("<u1"), "hop_deutschlandticket": table[:, 7].astype("<u1"),
         "mismatch_hop": mismatch.astype("<i4"), "mismatch_station": table[mismatch, 2].astype("<i4"),

@@ -37,12 +37,31 @@ def denmark(trip, departure, arrival):
     return trip["route_type"] == RAIL and trip["touches_germany"] and all(named)
 
 
-def none(trip, departure, arrival):
-    """No train or bus from Germany that the ticket covers comes here (Norway, Sweden)."""
+def trains_from_germany_as_far_as(*names):
+    """Regional trains that come from Germany or go there, on hops between stations in Germany or with one of these names (small letters)."""
+    def rule(trip, departure, arrival):
+        named = [station["country"] == "germany" or station["name"].lower().startswith(names) for station in (departure, arrival)]
+        return trip["route_type"] == RAIL and trip["touches_germany"] and all(named)
+    return rule
+
+
+def nowhere(trip, departure, arrival):
+    """Countries the tariff conditions name no section in (Belgium), and all that do not border on Germany."""
     return False
 
 
-RULES = {"none": none, "luxembourg": luxembourg, "netherlands": netherlands, "denmark": denmark}
+# Basel, and the line Erzingen - Schaffhausen - Thayngen with the branch to Jestetten and Lottstetten (both ends of every hop must be one of these or in Germany)
+SWITZERLAND_COVERED = ("basel sbb", "basel bad", "riehen", "trasadingen", "wilchingen", "neunkirch", "beringen", "neuhausen", "schaffhausen", "herblingen", "thayngen")
+
+
+def switzerland(trip, departure, arrival):
+    """Regional trains that touch Germany, on the named sections only."""
+    named = [station["country"] == "germany" or station["name"].lower().startswith(SWITZERLAND_COVERED) for station in (departure, arrival)]
+    return trip["route_type"] == RAIL and trip["touches_germany"] and all(named)
+
+
+RULES = {"luxembourg": luxembourg, "netherlands": netherlands, "denmark": denmark, "belgium": nowhere,
+         "czechia": trains_from_germany_as_far_as("hrádek nad nisou", "varnsdorf", "vejprty"), "switzerland": switzerland, "nowhere": nowhere}
 
 
 def is_long_distance(trip):
@@ -54,8 +73,16 @@ def is_long_distance(trip):
 
 def covered_hop(rule, trip, departure, arrival):
     """trip: dict with line, operator, route_type, touches_germany; departure, arrival: dicts with name and country ('germany', a neighbour or '')."""
-    if is_long_distance(trip) and not (rule == "luxembourg" and trip["line"] == "IC" and departure["country"] == arrival["country"] == "luxembourg"):
+    inside_luxembourg = departure["country"] == arrival["country"] == "luxembourg"
+    if is_long_distance(trip) and not (rule == "luxembourg" and trip["line"] == "IC" and inside_luxembourg):
         return False
     if departure["country"] == arrival["country"] == "germany":
         return True
     return RULES[rule](trip, departure, arrival)
+
+
+def covered_where_it_runs(own_rule, rule_of, trip, departure, arrival):
+    """A feed also holds trips in other countries (a Belgian train in Luxembourg): the rule of the country where a hop lies counts,
+    beside the feed's own. rule_of: country -> rule for the countries whose outline is known."""
+    rules = [own_rule] + [rule_of[country] for country in sorted({departure["country"], arrival["country"]}) if country in rule_of and rule_of[country] != own_rule]
+    return any(covered_hop(rule, trip, departure, arrival) for rule in rules)

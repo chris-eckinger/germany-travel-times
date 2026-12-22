@@ -5,7 +5,9 @@ import zlib from "node:zlib";
 import { fileURLToPath } from "node:url";
 
 export const projectFolder = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-export const NEVER = 0x3fffffff, DAY_SECONDS = 86400, CLOCK_LIMIT = 262144, CHANGE_SLACK_SECONDS = 120;
+export const NEVER = 0x3fffffff, DAY_SECONDS = 86400, CLOCK_LIMIT = 262144;
+// A pair of a profile as the engine keeps it (engine.c: Pair): its second number holds the arrival and what was taken off the first for the change.
+export const arrivalOfPair = (packed) => packed >> 5, takenOff = (packed) => (27 - (packed & 31)) * 15;
 export const TO_PLACE = 0, FROM_PLACE = 1;
 const ARRAY_TYPES = { "<i4": Int32Array, "<u2": Uint16Array, "<u1": Uint8Array, "|u1": Uint8Array, "<f4": Float32Array };
 
@@ -45,14 +47,15 @@ export async function startEngine(stations, accessCapacity = 65536, engineFile =
   const pointers = [stations.footpath_offsets, stations.footpath_targets, stations.footpath_seconds].map((array) => copyIn(engine, array));
   const accessStationsPointer = engine.allocate(4 * accessCapacity), accessSecondsPointer = engine.allocate(4 * accessCapacity);
   if (engine.set_stations(stations.count, ...pointers) !== 0) throw new Error("set_stations failed");
+  if (stations.change_row && engine.set_change_times && engine.set_change_times(copyIn(engine, stations.change_row), stations.change_rows.length / 4, copyIn(engine, stations.change_rows)) !== 0) throw new Error("set_change_times failed");
 
   // Loads the hops of one service day that leave from earliestDeparture on and before departureLimit. Returns the table number.
   function loadTable(day, earliestDeparture = 0, departureLimit = CLOCK_LIMIT) {
     const table = engine.begin_table(day.trip_hops.length, day.hop_arrival_station.length);
     if (table < 0) throw new Error("begin_table failed: " + table);
     const mismatchCount = day.mismatch_hop ? day.mismatch_hop.length : 0;
-    const names = ["trip_first_station", "trip_start_time", "trip_hops", "hop_arrival_station", "hop_ride", "hop_dwell", "hop_flags"];
-    const streamPointers = names.map((name) => copyIn(engine, day[name]));
+    const names = ["trip_first_station", "trip_start_time", "trip_hops", ...(engine.set_change_times ? ["trip_mode"] : []), "hop_arrival_station", "hop_ride", "hop_dwell", "hop_flags"];   // an engine from before the change times has no kinds of vehicle
+    const streamPointers = names.map((name) => copyIn(engine, day[name] || new Uint8Array(day.trip_hops.length)));
     const mismatchPointers = [day.mismatch_hop || new Int32Array(0), day.mismatch_station || new Int32Array(0)].map((array) => copyIn(engine, array));
     const longNames = ["long_ride_hop", "long_ride_seconds", "long_dwell_hop", "long_dwell_seconds"];
     const longPointers = longNames.map((name) => copyIn(engine, day[name] || new Int32Array(0)));
