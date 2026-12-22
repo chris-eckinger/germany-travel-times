@@ -9,7 +9,7 @@ LARGE_EXTRA, LARGEST_EXTRA = 60, 90                # what a train takes on top a
 LARGE = (8, 150)                                   # platforms with trains in use, and trains on a Monday-Thursday (S-Bahn not counted)
 LARGEST = (14, 500)
 UNIT = 15                                          # the engine keeps the boarding part in steps of this
-LONGEST_PART = 27 * UNIT                           # and holds no longer part than this (CHANGE_UNIT_LIMIT in engine.c)
+LONGEST_PART = 1800                                # and takes changes of up to an hour
 SUBURBAN_LINE = "^S ?[0-9]"                        # names of S-Bahn lines, in the countries that have them
 
 
@@ -31,7 +31,7 @@ def row_of(platforms, trains):
 
 def own_row(seconds):
     """The same for a station whose country says how long a change there takes: half of it to each part, rounded up.
-    A change longer than 13.5 minutes (Sweden: 20 at Stockholm Central, 2 hours at Arlanda) is cut to that, the most the engine holds."""
+    A change longer than an hour (Sweden: 2 hours at Arlanda) is cut to that, the most the engine takes."""
     half = min(max(-(-seconds // 2), UNIT), LONGEST_PART)
     half = -(-half // UNIT) * UNIT
     return (half, half, half, 0)
