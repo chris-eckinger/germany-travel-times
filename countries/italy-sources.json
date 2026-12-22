@@ -1,0 +1,1356 @@
+{
+ "about": "The files the timetable of Italy is made of, in order of precedence. Only those with \"cleared\": true may be published. prep/merge_operator_feeds.py explains the fields, countries/italy.md the choice.",
+ "dates": {
+  "weekday": [
+   "20270107",
+   "20270114",
+   "20261217"
+  ],
+  "friday": [
+   "20270108",
+   "20270115",
+   "20261218"
+  ],
+  "saturday": [
+   "20270109",
+   "20270116",
+   "20261219"
+  ],
+  "sunday": [
+   "20270110",
+   "20270117",
+   "20261220"
+  ]
+ },
+ "train_dates": {
+  "weekday": [
+   "20270107",
+   "20270114",
+   "20261217"
+  ],
+  "friday": [
+   "20270108",
+   "20270115",
+   "20261218"
+  ],
+  "saturday": [
+   "20270102",
+   "20270109",
+   "20270116",
+   "20261219"
+  ],
+  "sunday": [
+   "20270103",
+   "20270110",
+   "20270117",
+   "20261220"
+  ]
+ },
+ "sources": [
+  {
+   "id": "trenitalia",
+   "file": "trenitalia",
+   "format": "netex",
+   "url": "https://www.cciss.it/nap/mmtis/public/api/v1/download/blob/Asset/1080596/checkedResource",
+   "publisher": "Trenitalia",
+   "licence": "“No licence – No contract” (national access point)",
+   "licence_url": "https://www.cciss.it/nap/mmtis/public/catalog/Asset",
+   "cleared": false,
+   "dates": {
+    "weekday": [
+     "20270107",
+     "20270114",
+     "20261217"
+    ],
+    "friday": [
+     "20270108",
+     "20270115",
+     "20261218"
+    ],
+    "saturday": [
+     "20270102",
+     "20270109",
+     "20270116",
+     "20261219"
+    ],
+    "sunday": [
+     "20270103",
+     "20270110",
+     "20270117",
+     "20261220"
+    ]
+   },
+   "wrong_positions": [
+    "Casalnuovo(new)"
+   ]
+  },
+  {
+   "id": "trenord",
+   "file": "trenord.zip",
+   "url": "https://www.dati.lombardia.it/download/3z4k-mxz9/application%2Fzip",
+   "publisher": "Trenord, Regione Lombardia",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+   "cleared": true,
+   "dates": {
+    "weekday": [
+     "20270107",
+     "20270114",
+     "20261217"
+    ],
+    "friday": [
+     "20270108",
+     "20270115",
+     "20261218"
+    ],
+    "saturday": [
+     "20270102",
+     "20270109",
+     "20270116",
+     "20261219"
+    ],
+    "sunday": [
+     "20270103",
+     "20270110",
+     "20270117",
+     "20261220"
+    ]
+   }
+  },
+  {
+   "id": "italo",
+   "file": "italo",
+   "format": "netex",
+   "url": "https://www.cciss.it/nap/mmtis/public/api/v1/download/blob/Asset/1814124/checkedResource",
+   "publisher": "Italo – Nuovo Trasporto Viaggiatori",
+   "licence": "“No licence – No contract” (national access point)",
+   "licence_url": "https://www.cciss.it/nap/mmtis/public/catalog/Asset",
+   "cleared": false
+  },
+  {
+   "id": "sta",
+   "file": "sta.zip",
+   "url": "https://gtfs.api.opendatahub.com/v1/dataset/sta-time-tables/raw",
+   "publisher": "STA – Strutture Trasporto Alto Adige",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "cleared": true
+  },
+  {
+   "id": "trentino-regional",
+   "file": "trentino-regional.zip",
+   "url": "https://www.trentinotrasporti.it/opendata/google_transit_extraurbano_tte.zip",
+   "publisher": "Trentino trasporti",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+   "cleared": true
+  },
+  {
+   "id": "trentino-city",
+   "file": "trentino-city.zip",
+   "url": "https://www.trentinotrasporti.it/opendata/google_transit_urbano_tte.zip",
+   "publisher": "Trentino trasporti",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+   "cleared": true
+  },
+  {
+   "id": "milano",
+   "file": "milano.zip",
+   "url": "https://dati.comune.milano.it/gtfs.zip",
+   "publisher": "Comune di Milano, ATM, AMAT",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+   "cleared": true
+  },
+  {
+   "id": "lombardia-addabus",
+   "file": "lombardia-addabus",
+   "format": "netex",
+   "url": "https://www.cciss.it/nap/mmtis/public/api/v1/download/blob/Asset/2000147/checkedResource",
+   "publisher": "Addabus",
+   "licence": "“No licence – No contract” (national access point)",
+   "licence_url": "https://www.cciss.it/nap/mmtis/public/catalog/Asset",
+   "cleared": false
+  },
+  {
+   "id": "lombardia-amsc",
+   "file": "lombardia-amsc",
+   "format": "netex",
+   "url": "https://www.cciss.it/nap/mmtis/public/api/v1/download/blob/Asset/131116/checkedResource",
+   "publisher": "Amsc",
+   "licence": "“No licence – No contract” (national access point)",
+   "licence_url": "https://www.cciss.it/nap/mmtis/public/catalog/Asset",
+   "cleared": false
+  },
+  {
+   "id": "lombardia-apam",
+   "file": "lombardia-apam",
+   "format": "netex",
+   "url": "https://www.cciss.it/nap/mmtis/public/api/v1/download/blob/Asset/132232/checkedResource",
+   "publisher": "Apam",
+   "licence": "“No licence – No contract” (national access point)",
+   "licence_url": "https://www.cciss.it/nap/mmtis/public/catalog/Asset",
+   "cleared": false
+  },
+  {
+   "id": "lombardia-arriva-ita",
+   "file": "lombardia-arriva-ita",
+   "format": "netex",
+   "url": "https://www.cciss.it/nap/mmtis/public/api/v1/download/blob/Asset/131383/checkedResource",
+   "publisher": "Arriva Ita",
+   "licence": "“No licence – No contract” (national access point)",
+   "licence_url": "https://www.cciss.it/nap/mmtis/public/catalog/Asset",
+   "cleared": false
+  },
+  {
+   "id": "lombardia-atb",
+   "file": "lombardia-atb",
+   "format": "netex",
+   "url": "https://www.cciss.it/nap/mmtis/public/api/v1/download/blob/Asset/131309/checkedResource",
+   "publisher": "Atb",
+   "licence": "“No licence – No contract” (national access point)",
+   "licence_url": "https://www.cciss.it/nap/mmtis/public/catalog/Asset",
+   "cleared": false
+  },
+  {
+   "id": "lombardia-autoguidovie",
+   "file": "lombardia-autoguidovie",
+   "format": "netex",
+   "url": "https://www.cciss.it/nap/mmtis/public/api/v1/download/blob/Asset/686247/checkedResource",
+   "publisher": "Autoguidovie",
+   "licence": "“No licence – No contract” (national access point)",
+   "licence_url": "https://www.cciss.it/nap/mmtis/public/catalog/Asset",
+   "cleared": false
+  },
+  {
+   "id": "lombardia-bgtrasp-est",
+   "file": "lombardia-bgtrasp-est",
+   "format": "netex",
+   "url": "https://www.cciss.it/nap/mmtis/public/api/v1/download/blob/Asset/131790/checkedResource",
+   "publisher": "Bgtrasp Est",
+   "licence": "“No licence – No contract” (national access point)",
+   "licence_url": "https://www.cciss.it/nap/mmtis/public/catalog/Asset",
+   "cleared": false
+  },
+  {
+   "id": "lombardia-bgtrasp-ov",
+   "file": "lombardia-bgtrasp-ov",
+   "format": "netex",
+   "url": "https://www.cciss.it/nap/mmtis/public/api/v1/download/blob/Asset/131568/checkedResource",
+   "publisher": "Bgtrasp Ov",
+   "licence": "“No licence – No contract” (national access point)",
+   "licence_url": "https://www.cciss.it/nap/mmtis/public/catalog/Asset",
+   "cleared": false
+  },
+  {
+   "id": "lombardia-bgtrasp-sud",
+   "file": "lombardia-bgtrasp-sud",
+   "format": "netex",
+   "url": "https://www.cciss.it/nap/mmtis/public/api/v1/download/blob/Asset/131531/checkedResource",
+   "publisher": "Bgtrasp Sud",
+   "licence": "“No licence – No contract” (national access point)",
+   "licence_url": "https://www.cciss.it/nap/mmtis/public/catalog/Asset",
+   "cleared": false
+  },
+  {
+   "id": "lombardia-bonomi",
+   "file": "lombardia-bonomi",
+   "format": "netex",
+   "url": "https://www.cciss.it/nap/mmtis/public/api/v1/download/blob/Asset/131910/checkedResource",
+   "publisher": "Bonomi",
+   "licence": "“No licence – No contract” (national access point)",
+   "licence_url": "https://www.cciss.it/nap/mmtis/public/catalog/Asset",
+   "cleared": false
+  },
+  {
+   "id": "lombardia-bresciatrasp",
+   "file": "lombardia-bresciatrasp",
+   "format": "netex",
+   "url": "https://www.cciss.it/nap/mmtis/public/api/v1/download/blob/Asset/132312/checkedResource",
+   "publisher": "Bresciatrasp",
+   "licence": "“No licence – No contract” (national access point)",
+   "licence_url": "https://www.cciss.it/nap/mmtis/public/catalog/Asset",
+   "cleared": false
+  },
+  {
+   "id": "lombardia-caldana",
+   "file": "lombardia-caldana",
+   "format": "netex",
+   "url": "https://www.cciss.it/nap/mmtis/public/api/v1/download/blob/Asset/1999843/checkedResource",
+   "publisher": "Caldana",
+   "licence": "“No licence – No contract” (national access point)",
+   "licence_url": "https://www.cciss.it/nap/mmtis/public/catalog/Asset",
+   "cleared": false
+  },
+  {
+   "id": "lombardia-cal",
+   "file": "lombardia-cal",
+   "format": "netex",
+   "url": "https://www.cciss.it/nap/mmtis/public/api/v1/download/blob/Asset/131679/checkedResource",
+   "publisher": "Cal",
+   "licence": "“No licence – No contract” (national access point)",
+   "licence_url": "https://www.cciss.it/nap/mmtis/public/catalog/Asset",
+   "cleared": false
+  },
+  {
+   "id": "lombardia-casargo",
+   "file": "lombardia-casargo",
+   "format": "netex",
+   "url": "https://www.cciss.it/nap/mmtis/public/api/v1/download/blob/Asset/2000073/checkedResource",
+   "publisher": "Casargo",
+   "licence": "“No licence – No contract” (national access point)",
+   "licence_url": "https://www.cciss.it/nap/mmtis/public/catalog/Asset",
+   "cleared": false
+  },
+  {
+   "id": "lombardia-cominardisrl",
+   "file": "lombardia-cominardisrl",
+   "format": "netex",
+   "url": "https://www.cciss.it/nap/mmtis/public/api/v1/download/blob/Asset/1999880/checkedResource",
+   "publisher": "Cominardisrl",
+   "licence": "“No licence – No contract” (national access point)",
+   "licence_url": "https://www.cciss.it/nap/mmtis/public/catalog/Asset",
+   "cleared": false
+  },
+  {
+   "id": "lombardia-ctb",
+   "file": "lombardia-ctb",
+   "format": "netex",
+   "url": "https://www.cciss.it/nap/mmtis/public/api/v1/download/blob/Asset/132275/checkedResource",
+   "publisher": "Ctb",
+   "licence": "“No licence – No contract” (national access point)",
+   "licence_url": "https://www.cciss.it/nap/mmtis/public/catalog/Asset",
+   "cleared": false
+  },
+  {
+   "id": "lombardia-fnma",
+   "file": "lombardia-fnma",
+   "format": "netex",
+   "url": "https://www.cciss.it/nap/mmtis/public/api/v1/download/blob/Asset/131161/checkedResource",
+   "publisher": "Fnma",
+   "licence": "“No licence – No contract” (national access point)",
+   "licence_url": "https://www.cciss.it/nap/mmtis/public/catalog/Asset",
+   "cleared": false
+  },
+  {
+   "id": "lombardia-fogliani",
+   "file": "lombardia-fogliani",
+   "format": "netex",
+   "url": "https://www.cciss.it/nap/mmtis/public/api/v1/download/blob/Asset/502800/checkedResource",
+   "publisher": "Fogliani",
+   "licence": "“No licence – No contract” (national access point)",
+   "licence_url": "https://www.cciss.it/nap/mmtis/public/catalog/Asset",
+   "cleared": false
+  },
+  {
+   "id": "lombardia-forti",
+   "file": "lombardia-forti",
+   "format": "netex",
+   "url": "https://www.cciss.it/nap/mmtis/public/api/v1/download/blob/Asset/131753/checkedResource",
+   "publisher": "Forti",
+   "licence": "“No licence – No contract” (national access point)",
+   "licence_url": "https://www.cciss.it/nap/mmtis/public/catalog/Asset",
+   "cleared": false
+  },
+  {
+   "id": "lombardia-gelmi",
+   "file": "lombardia-gelmi",
+   "format": "netex",
+   "url": "https://www.cciss.it/nap/mmtis/public/api/v1/download/blob/Asset/131873/checkedResource",
+   "publisher": "Gelmi",
+   "licence": "“No licence – No contract” (national access point)",
+   "licence_url": "https://www.cciss.it/nap/mmtis/public/catalog/Asset",
+   "cleared": false
+  },
+  {
+   "id": "lombardia-gianolini",
+   "file": "lombardia-gianolini",
+   "format": "netex",
+   "url": "https://www.cciss.it/nap/mmtis/public/api/v1/download/blob/Asset/131947/checkedResource",
+   "publisher": "Gianolini",
+   "licence": "“No licence – No contract” (national access point)",
+   "licence_url": "https://www.cciss.it/nap/mmtis/public/catalog/Asset",
+   "cleared": false
+  },
+  {
+   "id": "lombardia-gorgonzola",
+   "file": "lombardia-gorgonzola",
+   "format": "netex",
+   "url": "https://www.cciss.it/nap/mmtis/public/api/v1/download/blob/Asset/2000308/checkedResource",
+   "publisher": "Gorgonzola",
+   "licence": "“No licence – No contract” (national access point)",
+   "licence_url": "https://www.cciss.it/nap/mmtis/public/catalog/Asset",
+   "cleared": false
+  },
+  {
+   "id": "lombardia-lavalle",
+   "file": "lombardia-lavalle",
+   "format": "netex",
+   "url": "https://www.cciss.it/nap/mmtis/public/api/v1/download/blob/Asset/131457/checkedResource",
+   "publisher": "Lavalle",
+   "licence": "“No licence – No contract” (national access point)",
+   "licence_url": "https://www.cciss.it/nap/mmtis/public/catalog/Asset",
+   "cleared": false
+  },
+  {
+   "id": "lombardia-leccotrasp",
+   "file": "lombardia-leccotrasp",
+   "format": "netex",
+   "url": "https://www.cciss.it/nap/mmtis/public/api/v1/download/blob/Asset/131716/checkedResource",
+   "publisher": "Leccotrasp",
+   "licence": "“No licence – No contract” (national access point)",
+   "licence_url": "https://www.cciss.it/nap/mmtis/public/catalog/Asset",
+   "cleared": false
+  },
+  {
+   "id": "lombardia-monteisola",
+   "file": "lombardia-monteisola",
+   "format": "netex",
+   "url": "https://www.cciss.it/nap/mmtis/public/api/v1/download/blob/Asset/1999910/checkedResource",
+   "publisher": "Monteisola",
+   "licence": "“No licence – No contract” (national access point)",
+   "licence_url": "https://www.cciss.it/nap/mmtis/public/catalog/Asset",
+   "cleared": false
+  },
+  {
+   "id": "lombardia-movibus",
+   "file": "lombardia-movibus",
+   "format": "netex",
+   "url": "https://www.cciss.it/nap/mmtis/public/api/v1/download/blob/Asset/132195/checkedResource",
+   "publisher": "Movibus",
+   "licence": "“No licence – No contract” (national access point)",
+   "licence_url": "https://www.cciss.it/nap/mmtis/public/catalog/Asset",
+   "cleared": false
+  },
+  {
+   "id": "lombardia-net",
+   "file": "lombardia-net",
+   "format": "netex",
+   "url": "https://www.cciss.it/nap/mmtis/public/api/v1/download/blob/Asset/131272/checkedResource",
+   "publisher": "Net",
+   "licence": "“No licence – No contract” (national access point)",
+   "licence_url": "https://www.cciss.it/nap/mmtis/public/catalog/Asset",
+   "cleared": false
+  },
+  {
+   "id": "lombardia-nli",
+   "file": "lombardia-nli",
+   "format": "netex",
+   "url": "https://www.cciss.it/nap/mmtis/public/api/v1/download/blob/Asset/131642/checkedResource",
+   "publisher": "Nli",
+   "licence": "“No licence – No contract” (national access point)",
+   "licence_url": "https://www.cciss.it/nap/mmtis/public/catalog/Asset",
+   "cleared": false
+  },
+  {
+   "id": "lombardia-perego",
+   "file": "lombardia-perego",
+   "format": "netex",
+   "url": "https://www.cciss.it/nap/mmtis/public/api/v1/download/blob/Asset/132121/checkedResource",
+   "publisher": "Perego",
+   "licence": "“No licence – No contract” (national access point)",
+   "licence_url": "https://www.cciss.it/nap/mmtis/public/catalog/Asset",
+   "cleared": false
+  },
+  {
+   "id": "lombardia-rainoldi",
+   "file": "lombardia-rainoldi",
+   "format": "netex",
+   "url": "https://www.cciss.it/nap/mmtis/public/api/v1/download/blob/Asset/131198/checkedResource",
+   "publisher": "Rainoldi",
+   "licence": "“No licence – No contract” (national access point)",
+   "licence_url": "https://www.cciss.it/nap/mmtis/public/catalog/Asset",
+   "cleared": false
+  },
+  {
+   "id": "lombardia-sabba",
+   "file": "lombardia-sabba",
+   "format": "netex",
+   "url": "https://www.cciss.it/nap/mmtis/public/api/v1/download/blob/Asset/132158/checkedResource",
+   "publisher": "Sabba",
+   "licence": "“No licence – No contract” (national access point)",
+   "licence_url": "https://www.cciss.it/nap/mmtis/public/catalog/Asset",
+   "cleared": false
+  },
+  {
+   "id": "lombardia-saco",
+   "file": "lombardia-saco",
+   "format": "netex",
+   "url": "https://www.cciss.it/nap/mmtis/public/api/v1/download/blob/Asset/2000209/checkedResource",
+   "publisher": "Saco",
+   "licence": "“No licence – No contract” (national access point)",
+   "licence_url": "https://www.cciss.it/nap/mmtis/public/catalog/Asset",
+   "cleared": false
+  },
+  {
+   "id": "lombardia-sav",
+   "file": "lombardia-sav",
+   "format": "netex",
+   "url": "https://www.cciss.it/nap/mmtis/public/api/v1/download/blob/Asset/131420/checkedResource",
+   "publisher": "Sav",
+   "licence": "“No licence – No contract” (national access point)",
+   "licence_url": "https://www.cciss.it/nap/mmtis/public/catalog/Asset",
+   "cleared": false
+  },
+  {
+   "id": "lombardia-silvestri",
+   "file": "lombardia-silvestri",
+   "format": "netex",
+   "url": "https://www.cciss.it/nap/mmtis/public/api/v1/download/blob/Asset/1999687/checkedResource",
+   "publisher": "Silvestri",
+   "licence": "“No licence – No contract” (national access point)",
+   "licence_url": "https://www.cciss.it/nap/mmtis/public/catalog/Asset",
+   "cleared": false
+  },
+  {
+   "id": "lombardia-skivalch",
+   "file": "lombardia-skivalch",
+   "format": "netex",
+   "url": "https://www.cciss.it/nap/mmtis/public/api/v1/download/blob/Asset/2000246/checkedResource",
+   "publisher": "Skivalch",
+   "licence": "“No licence – No contract” (national access point)",
+   "licence_url": "https://www.cciss.it/nap/mmtis/public/catalog/Asset",
+   "cleared": false
+  },
+  {
+   "id": "lombardia-star-mob",
+   "file": "lombardia-star-mob",
+   "format": "netex",
+   "url": "https://www.cciss.it/nap/mmtis/public/api/v1/download/blob/Asset/132349/checkedResource",
+   "publisher": "Star Mob",
+   "licence": "“No licence – No contract” (national access point)",
+   "licence_url": "https://www.cciss.it/nap/mmtis/public/catalog/Asset",
+   "cleared": false
+  },
+  {
+   "id": "lombardia-stav",
+   "file": "lombardia-stav",
+   "format": "netex",
+   "url": "https://www.cciss.it/nap/mmtis/public/api/v1/download/blob/Asset/1999724/checkedResource",
+   "publisher": "Stav",
+   "licence": "“No licence – No contract” (national access point)",
+   "licence_url": "https://www.cciss.it/nap/mmtis/public/catalog/Asset",
+   "cleared": false
+  },
+  {
+   "id": "lombardia-stecav",
+   "file": "lombardia-stecav",
+   "format": "netex",
+   "url": "https://www.cciss.it/nap/mmtis/public/api/v1/download/blob/Asset/131984/checkedResource",
+   "publisher": "Stecav",
+   "licence": "“No licence – No contract” (national access point)",
+   "licence_url": "https://www.cciss.it/nap/mmtis/public/catalog/Asset",
+   "cleared": false
+  },
+  {
+   "id": "lombardia-stie",
+   "file": "lombardia-stie",
+   "format": "netex",
+   "url": "https://www.cciss.it/nap/mmtis/public/api/v1/download/blob/Asset/132021/checkedResource",
+   "publisher": "Stie",
+   "licence": "“No licence – No contract” (national access point)",
+   "licence_url": "https://www.cciss.it/nap/mmtis/public/catalog/Asset",
+   "cleared": false
+  },
+  {
+   "id": "lombardia-stps",
+   "file": "lombardia-stps",
+   "format": "netex",
+   "url": "https://www.cciss.it/nap/mmtis/public/api/v1/download/blob/Asset/132386/checkedResource",
+   "publisher": "Stps",
+   "licence": "“No licence – No contract” (national access point)",
+   "licence_url": "https://www.cciss.it/nap/mmtis/public/catalog/Asset",
+   "cleared": false
+  },
+  {
+   "id": "lombardia-teb",
+   "file": "lombardia-teb",
+   "format": "netex",
+   "url": "https://www.cciss.it/nap/mmtis/public/api/v1/download/blob/Asset/663958/checkedResource",
+   "publisher": "Teb",
+   "licence": "“No licence – No contract” (national access point)",
+   "licence_url": "https://www.cciss.it/nap/mmtis/public/catalog/Asset",
+   "cleared": false
+  },
+  {
+   "id": "lombardia-traspbs-nord",
+   "file": "lombardia-traspbs-nord",
+   "format": "netex",
+   "url": "https://www.cciss.it/nap/mmtis/public/api/v1/download/blob/Asset/131605/checkedResource",
+   "publisher": "Traspbs Nord",
+   "licence": "“No licence – No contract” (national access point)",
+   "licence_url": "https://www.cciss.it/nap/mmtis/public/catalog/Asset",
+   "cleared": false
+  },
+  {
+   "id": "lombardia-traspbs-sud",
+   "file": "lombardia-traspbs-sud",
+   "format": "netex",
+   "url": "https://www.cciss.it/nap/mmtis/public/api/v1/download/blob/Asset/132058/checkedResource",
+   "publisher": "Traspbs Sud",
+   "licence": "“No licence – No contract” (national access point)",
+   "licence_url": "https://www.cciss.it/nap/mmtis/public/catalog/Asset",
+   "cleared": false
+  },
+  {
+   "id": "lombardia-varesine",
+   "file": "lombardia-varesine",
+   "format": "netex",
+   "url": "https://www.cciss.it/nap/mmtis/public/api/v1/download/blob/Asset/1251813/checkedResource",
+   "publisher": "Varesine",
+   "licence": "“No licence – No contract” (national access point)",
+   "licence_url": "https://www.cciss.it/nap/mmtis/public/catalog/Asset",
+   "cleared": false
+  },
+  {
+   "id": "lombardia-verticab",
+   "file": "lombardia-verticab",
+   "format": "netex",
+   "url": "https://www.cciss.it/nap/mmtis/public/api/v1/download/blob/Asset/2000110/checkedResource",
+   "publisher": "Verticab",
+   "licence": "“No licence – No contract” (national access point)",
+   "licence_url": "https://www.cciss.it/nap/mmtis/public/catalog/Asset",
+   "cleared": false
+  },
+  {
+   "id": "piemonte",
+   "file": "piemonte.zip",
+   "url": "https://api.transitous.org/gtfs/it_Piemonte-Bus.gtfs.zip",
+   "publisher": "Regione Piemonte",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+   "cleared": true
+  },
+  {
+   "id": "torino",
+   "file": "torino",
+   "format": "netex",
+   "url": "https://www.cciss.it/nap/mmtis/public/api/v1/download/blob/Asset/463/checkedResource",
+   "publisher": "GTT – Gruppo Torinese Trasporti",
+   "licence": "“No licence – No contract” (national access point)",
+   "licence_url": "https://www.cciss.it/nap/mmtis/public/catalog/Asset",
+   "cleared": false
+  },
+  {
+   "id": "piemonte-cuneo-trains",
+   "file": "piemonte-cuneo-trains",
+   "format": "netex",
+   "url": "https://www.cciss.it/nap/mmtis/public/api/v1/download/blob/Asset/389/checkedResource",
+   "publisher": "Arenaways",
+   "licence": "“No licence – No contract” (national access point)",
+   "licence_url": "https://www.cciss.it/nap/mmtis/public/catalog/Asset",
+   "cleared": false,
+   "only": "route_type = 2"
+  },
+  {
+   "id": "aosta",
+   "file": "aosta",
+   "format": "netex",
+   "url": "https://www.cciss.it/nap/mmtis/public/api/v1/download/blob/Asset/1425976/checkedResource",
+   "publisher": "Regione Autonoma Valle d'Aosta",
+   "licence": "“No licence – No contract” (national access point)",
+   "licence_url": "https://www.cciss.it/nap/mmtis/public/catalog/Asset",
+   "cleared": false
+  },
+  {
+   "id": "genova",
+   "file": "genova.zip",
+   "url": "http://opendatagoogletransit.comune.genova.it/downloads/google_transit.zip",
+   "publisher": "AMT Genova, Comune di Genova",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+   "cleared": true
+  },
+  {
+   "id": "liguria-amt-regional",
+   "file": "liguria-amt-regional",
+   "format": "netex",
+   "url": "https://www.cciss.it/nap/mmtis/public/api/v1/download/blob/Asset/140475/checkedResource",
+   "publisher": "AMT Genova",
+   "licence": "“No licence – No contract” (national access point)",
+   "licence_url": "https://www.cciss.it/nap/mmtis/public/catalog/Asset",
+   "cleared": false
+  },
+  {
+   "id": "liguria-atc",
+   "file": "liguria-atc",
+   "format": "netex",
+   "url": "https://www.cciss.it/nap/mmtis/public/api/v1/download/blob/Asset/140504/checkedResource",
+   "publisher": "ATC Esercizio",
+   "licence": "“No licence – No contract” (national access point)",
+   "licence_url": "https://www.cciss.it/nap/mmtis/public/catalog/Asset",
+   "cleared": false
+  },
+  {
+   "id": "liguria-riviera",
+   "file": "liguria-riviera",
+   "format": "netex",
+   "url": "https://www.cciss.it/nap/mmtis/public/api/v1/download/blob/Asset/140364/checkedResource",
+   "publisher": "Riviera Trasporti",
+   "licence": "“No licence – No contract” (national access point)",
+   "licence_url": "https://www.cciss.it/nap/mmtis/public/catalog/Asset",
+   "cleared": false
+  },
+  {
+   "id": "liguria-tpl-linea",
+   "file": "liguria-tpl-linea",
+   "format": "netex",
+   "url": "https://www.cciss.it/nap/mmtis/public/api/v1/download/blob/Asset/140401/checkedResource",
+   "publisher": "TPL Linea",
+   "licence": "“No licence – No contract” (national access point)",
+   "licence_url": "https://www.cciss.it/nap/mmtis/public/catalog/Asset",
+   "cleared": false
+  },
+  {
+   "id": "venezia-land",
+   "file": "venezia-land.zip",
+   "url": "http://actv.avmspa.it/sites/default/files/attachments/opendata/automobilistico/actv_aut.zip",
+   "publisher": "ACTV",
+   "licence": "not stated by the publisher",
+   "licence_url": "",
+   "cleared": false
+  },
+  {
+   "id": "venezia-water",
+   "file": "venezia-water.zip",
+   "url": "http://actv.avmspa.it/sites/default/files/attachments/opendata/navigazione/actv_nav.zip",
+   "publisher": "ACTV",
+   "licence": "not stated by the publisher",
+   "licence_url": "",
+   "cleared": false
+  },
+  {
+   "id": "alilaguna",
+   "file": "alilaguna.zip",
+   "url": "http://www.alilaguna.it/attuale/alilaguna.zip",
+   "publisher": "Alilaguna",
+   "licence": "not stated by the publisher",
+   "licence_url": "",
+   "cleared": false
+  },
+  {
+   "id": "verona",
+   "file": "verona",
+   "format": "netex",
+   "url": "https://www.cciss.it/nap/mmtis/public/api/v1/download/blob/Asset/6998/checkedResource",
+   "publisher": "ATV – Azienda Trasporti Verona",
+   "licence": "“No licence – No contract” (national access point)",
+   "licence_url": "https://www.cciss.it/nap/mmtis/public/catalog/Asset",
+   "cleared": false
+  },
+  {
+   "id": "veneto-orientale",
+   "file": "veneto-orientale",
+   "format": "netex",
+   "url": "https://www.cciss.it/nap/mmtis/public/api/v1/download/blob/Asset/180673/checkedResource",
+   "publisher": "ATVO",
+   "licence": "“No licence – No contract” (national access point)",
+   "licence_url": "https://www.cciss.it/nap/mmtis/public/catalog/Asset",
+   "cleared": false
+  },
+  {
+   "id": "padova-rovigo",
+   "file": "padova-rovigo",
+   "format": "netex",
+   "url": "https://www.cciss.it/nap/mmtis/public/api/v1/download/blob/Asset/1639028/checkedResource",
+   "publisher": "Busitalia Veneto",
+   "licence": "“No licence – No contract” (national access point)",
+   "licence_url": "https://www.cciss.it/nap/mmtis/public/catalog/Asset",
+   "cleared": false
+  },
+  {
+   "id": "treviso",
+   "file": "treviso.zip",
+   "url": "https://api.transitous.org/gtfs/it_Veneto-Mobilita-di-Marca.gtfs.zip",
+   "publisher": "MOM – Mobilità di Marca",
+   "licence": "not stated by the publisher",
+   "licence_url": "",
+   "cleared": false
+  },
+  {
+   "id": "friuli",
+   "file": "friuli",
+   "format": "netex",
+   "url": "https://www.cciss.it/nap/mmtis/public/api/v1/download/blob/Asset/204172/checkedResource",
+   "publisher": "TPL FVG",
+   "licence": "“No licence – No contract” (national access point)",
+   "licence_url": "https://www.cciss.it/nap/mmtis/public/catalog/Asset",
+   "cleared": false
+  },
+  {
+   "id": "bologna",
+   "file": "bologna.zip",
+   "url": "https://solweb.tper.it/web/tools/open-data/open-data-download.aspx?source=solweb.tper.it&filename=gommagtfsbo&version=20261201&format=zip",
+   "publisher": "TPER",
+   "licence": "CC BY 3.0 IT",
+   "licence_url": "https://creativecommons.org/licenses/by/3.0/it/",
+   "cleared": true
+  },
+  {
+   "id": "ferrara",
+   "file": "ferrara.zip",
+   "url": "https://solweb.tper.it/web/tools/open-data/open-data-download.aspx?source=solweb.tper.it&filename=gommagtfsfe&version=20261105&format=zip",
+   "publisher": "TPER",
+   "licence": "CC BY 3.0 IT",
+   "licence_url": "https://creativecommons.org/licenses/by/3.0/it/",
+   "cleared": true
+  },
+  {
+   "id": "bologna-airport",
+   "file": "bologna-airport.zip",
+   "url": "https://solweb.tper.it/web/tools/open-data/open-data-download.aspx?source=solweb.tper.it&filename=gtfsmex&version=20260421&format=zip",
+   "publisher": "Marconi Express, TPER",
+   "licence": "CC BY 3.0 IT",
+   "licence_url": "https://creativecommons.org/licenses/by/3.0/it/",
+   "cleared": true
+  },
+  {
+   "id": "emilia-seta",
+   "file": "emilia-seta",
+   "format": "netex",
+   "url": "https://www.cciss.it/nap/mmtis/public/api/v1/download/blob/Asset/399084/checkedResource",
+   "publisher": "SETA",
+   "licence": "“No licence – No contract” (national access point)",
+   "licence_url": "https://www.cciss.it/nap/mmtis/public/catalog/Asset",
+   "cleared": false
+  },
+  {
+   "id": "romagna-forli-cesena",
+   "file": "romagna-forli-cesena",
+   "format": "netex",
+   "url": "https://www.cciss.it/nap/mmtis/public/api/v1/download/blob/Asset/5744/checkedResource",
+   "publisher": "Start Romagna",
+   "licence": "“No licence – No contract” (national access point)",
+   "licence_url": "https://www.cciss.it/nap/mmtis/public/catalog/Asset",
+   "cleared": false
+  },
+  {
+   "id": "romagna-ravenna",
+   "file": "romagna-ravenna",
+   "format": "netex",
+   "url": "https://www.cciss.it/nap/mmtis/public/api/v1/download/blob/Asset/5781/checkedResource",
+   "publisher": "Start Romagna",
+   "licence": "“No licence – No contract” (national access point)",
+   "licence_url": "https://www.cciss.it/nap/mmtis/public/catalog/Asset",
+   "cleared": false
+  },
+  {
+   "id": "romagna-rimini",
+   "file": "romagna-rimini",
+   "format": "netex",
+   "url": "https://www.cciss.it/nap/mmtis/public/api/v1/download/blob/Asset/5818/checkedResource",
+   "publisher": "Start Romagna",
+   "licence": "“No licence – No contract” (national access point)",
+   "licence_url": "https://www.cciss.it/nap/mmtis/public/catalog/Asset",
+   "cleared": false
+  },
+  {
+   "id": "parma",
+   "file": "parma.zip",
+   "url": "https://temporeale.cl.tep.pr.it/temporeale/gtfs.zip",
+   "publisher": "TEP Parma",
+   "licence": "not stated by the publisher",
+   "licence_url": "",
+   "cleared": false
+  },
+  {
+   "id": "toscana",
+   "file": "toscana.zip",
+   "url": "https://api.transitous.org/gtfs/it_Toscana-Autolinee-LineeRegionali.gtfs.zip",
+   "publisher": "Autolinee Toscane, Regione Toscana",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+   "cleared": true
+  },
+  {
+   "id": "firenze-tram",
+   "file": "firenze-tram.zip",
+   "url": "https://dati.toscana.it/dataset/8bb8f8fe-fe7d-41d0-90dc-49f2456180d1/resource/1f62d551-65f4-49f8-9a99-e19b02077be3/download/gest.gtfs",
+   "publisher": "GEST, Regione Toscana",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+   "cleared": true
+  },
+  {
+   "id": "arezzo-trains",
+   "file": "arezzo-trains.zip",
+   "url": "https://dati.toscana.it/dataset/8bb8f8fe-fe7d-41d0-90dc-49f2456180d1/resource/59aeacbc-99ee-410b-ac1e-622b5574a666/download/tft.gtfs",
+   "publisher": "T.F.T., Regione Toscana",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+   "cleared": true
+  },
+  {
+   "id": "toremar",
+   "file": "toremar.zip",
+   "url": "https://dati.toscana.it/dataset/8bb8f8fe-fe7d-41d0-90dc-49f2456180d1/resource/56539a5a-e0be-49eb-b3ac-052a42ad0de0/download/toremar.gtfs.zip",
+   "publisher": "Toremar, Regione Toscana",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+   "cleared": true
+  },
+  {
+   "id": "roma",
+   "file": "roma.zip",
+   "url": "https://romamobilita.it/sites/default/files/rome_static_gtfs.zip",
+   "publisher": "Roma Servizi per la Mobilità, Roma Capitale",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+   "cleared": true
+  },
+  {
+   "id": "lazio-trains",
+   "file": "lazio-trains.zip",
+   "url": "https://api.transitous.org/gtfs/it_Lazio-Cotral-Ferrovie.gtfs.zip",
+   "publisher": "Cotral",
+   "licence": "not stated by the publisher",
+   "licence_url": "",
+   "cleared": false
+  },
+  {
+   "id": "abruzzo-tua",
+   "file": "abruzzo-tua",
+   "format": "netex",
+   "url": "https://www.cciss.it/nap/mmtis/public/api/v1/download/blob/Asset/427678/checkedResource",
+   "publisher": "TUA – Società Unica Abruzzese di Trasporto",
+   "licence": "“No licence – No contract” (national access point)",
+   "licence_url": "https://www.cciss.it/nap/mmtis/public/catalog/Asset",
+   "cleared": false
+  },
+  {
+   "id": "abruzzo-other",
+   "file": "abruzzo-other",
+   "format": "netex",
+   "url": "https://www.cciss.it/nap/mmtis/public/api/v1/download/blob/Asset/427715/checkedResource",
+   "publisher": "Regione Abruzzo",
+   "licence": "“No licence – No contract” (national access point)",
+   "licence_url": "https://www.cciss.it/nap/mmtis/public/catalog/Asset",
+   "cleared": false
+  },
+  {
+   "id": "molise",
+   "file": "molise",
+   "format": "netex",
+   "url": "https://www.cciss.it/nap/mmtis/public/api/v1/download/blob/Asset/1461066/checkedResource",
+   "publisher": "Regione Molise",
+   "licence": "“No licence – No contract” (national access point)",
+   "licence_url": "https://www.cciss.it/nap/mmtis/public/catalog/Asset",
+   "cleared": false
+  },
+  {
+   "id": "napoli",
+   "file": "napoli.zip",
+   "url": "https://www.anm.it/google/google-transit.zip",
+   "publisher": "ANM – Azienda Napoletana Mobilità",
+   "licence": "not stated by the publisher",
+   "licence_url": "",
+   "cleared": false
+  },
+  {
+   "id": "campania-air",
+   "file": "campania-air",
+   "format": "netex",
+   "url": "https://www.cciss.it/nap/mmtis/public/api/v1/download/blob/Asset/159896/checkedResource",
+   "publisher": "AIR Campania",
+   "licence": "“No licence – No contract” (national access point)",
+   "licence_url": "https://www.cciss.it/nap/mmtis/public/catalog/Asset",
+   "cleared": false
+  },
+  {
+   "id": "campania-eav",
+   "file": "campania-eav.zip",
+   "url": "https://api.transitous.org/gtfs/it_Campania-EAV.gtfs.zip",
+   "publisher": "EAV – Ente Autonomo Volturno",
+   "licence": "not stated by the publisher",
+   "licence_url": "",
+   "cleared": false
+  },
+  {
+   "id": "campania-busitalia",
+   "file": "campania-busitalia",
+   "format": "netex",
+   "url": "https://www.cciss.it/nap/mmtis/public/api/v1/download/blob/Asset/159760/checkedResource",
+   "publisher": "Busitalia Campania",
+   "licence": "“No licence – No contract” (national access point)",
+   "licence_url": "https://www.cciss.it/nap/mmtis/public/catalog/Asset",
+   "cleared": false
+  },
+  {
+   "id": "campania-cosat",
+   "file": "campania-cosat",
+   "format": "netex",
+   "url": "https://www.cciss.it/nap/mmtis/public/api/v1/download/blob/Asset/159913/checkedResource",
+   "publisher": "CO.SA.T.",
+   "licence": "“No licence – No contract” (national access point)",
+   "licence_url": "https://www.cciss.it/nap/mmtis/public/catalog/Asset",
+   "cleared": false
+  },
+  {
+   "id": "caserta",
+   "file": "caserta",
+   "format": "netex",
+   "url": "https://www.cciss.it/nap/mmtis/public/api/v1/download/blob/Asset/415861/checkedResource",
+   "publisher": "A.T.C. Caserta",
+   "licence": "“No licence – No contract” (national access point)",
+   "licence_url": "https://www.cciss.it/nap/mmtis/public/catalog/Asset",
+   "cleared": false
+  },
+  {
+   "id": "alilauro",
+   "file": "alilauro",
+   "format": "netex",
+   "url": "https://www.cciss.it/nap/mmtis/public/api/v1/download/blob/Asset/572463/checkedResource",
+   "publisher": "Alilauro",
+   "licence": "“No licence – No contract” (national access point)",
+   "licence_url": "https://www.cciss.it/nap/mmtis/public/catalog/Asset",
+   "cleared": false
+  },
+  {
+   "id": "campania-sita",
+   "file": "campania-sita",
+   "format": "netex",
+   "url": "https://www.cciss.it/nap/mmtis/public/api/v1/download/blob/Asset/159777/checkedResource",
+   "publisher": "SITA Sud",
+   "licence": "“No licence – No contract” (national access point)",
+   "licence_url": "https://www.cciss.it/nap/mmtis/public/catalog/Asset",
+   "cleared": false,
+   "dates": {
+    "weekday": [
+     "20261222"
+    ],
+    "friday": [
+     "20261222"
+    ],
+    "saturday": [
+     "20261223"
+    ],
+    "sunday": [
+     "20261226"
+    ]
+   }
+  },
+  {
+   "id": "lecce",
+   "file": "lecce.zip",
+   "url": "https://www.sgmlecce.it/images/Servizi_trasparenti/GTFS/google_transit.zip",
+   "publisher": "SGM Lecce",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+   "cleared": true
+  },
+  {
+   "id": "brindisi",
+   "file": "brindisi.zip",
+   "url": "https://api.transitous.org/gtfs/it_Puglia-Brindisi.gtfs.zip",
+   "publisher": "STP Brindisi",
+   "licence": "not stated by the publisher",
+   "licence_url": "",
+   "cleared": false
+  },
+  {
+   "id": "brindisi-regional",
+   "file": "brindisi-regional.zip",
+   "url": "https://www.stpbrindisi.it/attachments/article/963/Extraurbano.zip",
+   "publisher": "STP Brindisi",
+   "licence": "not stated by the publisher",
+   "licence_url": "",
+   "cleared": false
+  },
+  {
+   "id": "francavilla",
+   "file": "francavilla.zip",
+   "url": "https://api.transitous.org/gtfs/it_Puglia-Brindisi-Francavilla.gtfs.zip",
+   "publisher": "STP Brindisi",
+   "licence": "not stated by the publisher",
+   "licence_url": "",
+   "cleared": false
+  },
+  {
+   "id": "ostuni",
+   "file": "ostuni.zip",
+   "url": "https://www.stpbrindisi.it/attachments/article/963/Urbano_Ostuni.zip",
+   "publisher": "STP Brindisi",
+   "licence": "not stated by the publisher",
+   "licence_url": "",
+   "cleared": false
+  },
+  {
+   "id": "puglia-adsp",
+   "file": "puglia-adsp",
+   "format": "netex",
+   "url": "https://www.cciss.it/nap/mmtis/public/api/v1/download/blob/Asset/295983/checkedResource",
+   "publisher": "Autorità di Sistema Portuale del Mare Adriatico Meridionale",
+   "licence": "“No licence – No contract” (national access point)",
+   "licence_url": "https://www.cciss.it/nap/mmtis/public/catalog/Asset",
+   "cleared": false
+  },
+  {
+   "id": "puglia-trani",
+   "file": "puglia-trani",
+   "format": "netex",
+   "url": "https://www.cciss.it/nap/mmtis/public/api/v1/download/blob/Asset/296000/checkedResource",
+   "publisher": "AMET",
+   "licence": "“No licence – No contract” (national access point)",
+   "licence_url": "https://www.cciss.it/nap/mmtis/public/catalog/Asset",
+   "cleared": false
+  },
+  {
+   "id": "puglia-bari-city",
+   "file": "puglia-bari-city",
+   "format": "netex",
+   "url": "https://www.cciss.it/nap/mmtis/public/api/v1/download/blob/Asset/296017/checkedResource",
+   "publisher": "AMTAB",
+   "licence": "“No licence – No contract” (national access point)",
+   "licence_url": "https://www.cciss.it/nap/mmtis/public/catalog/Asset",
+   "cleared": false
+  },
+  {
+   "id": "puglia-foggia",
+   "file": "puglia-foggia",
+   "format": "netex",
+   "url": "https://www.cciss.it/nap/mmtis/public/api/v1/download/blob/Asset/296034/checkedResource",
+   "publisher": "ATAF",
+   "licence": "“No licence – No contract” (national access point)",
+   "licence_url": "https://www.cciss.it/nap/mmtis/public/catalog/Asset",
+   "cleared": false
+  },
+  {
+   "id": "puglia-seat",
+   "file": "puglia-seat",
+   "format": "netex",
+   "url": "https://www.cciss.it/nap/mmtis/public/api/v1/download/blob/Asset/389021/checkedResource",
+   "publisher": "SEAT",
+   "licence": "“No licence – No contract” (national access point)",
+   "licence_url": "https://www.cciss.it/nap/mmtis/public/catalog/Asset",
+   "cleared": false
+  },
+  {
+   "id": "puglia-sita-foggia",
+   "file": "puglia-sita-foggia",
+   "format": "netex",
+   "url": "https://www.cciss.it/nap/mmtis/public/api/v1/download/blob/Asset/467250/checkedResource",
+   "publisher": "SITA Sud",
+   "licence": "“No licence – No contract” (national access point)",
+   "licence_url": "https://www.cciss.it/nap/mmtis/public/catalog/Asset",
+   "cleared": false
+  },
+  {
+   "id": "puglia-sita-city",
+   "file": "puglia-sita-city",
+   "format": "netex",
+   "url": "https://www.cciss.it/nap/mmtis/public/api/v1/download/blob/Asset/467287/checkedResource",
+   "publisher": "SITA Sud",
+   "licence": "“No licence – No contract” (national access point)",
+   "licence_url": "https://www.cciss.it/nap/mmtis/public/catalog/Asset",
+   "cleared": false
+  },
+  {
+   "id": "puglia-sita",
+   "file": "puglia-sita",
+   "format": "netex",
+   "url": "https://www.cciss.it/nap/mmtis/public/api/v1/download/blob/Asset/467324/checkedResource",
+   "publisher": "SITA Sud",
+   "licence": "“No licence – No contract” (national access point)",
+   "licence_url": "https://www.cciss.it/nap/mmtis/public/catalog/Asset",
+   "cleared": false
+  },
+  {
+   "id": "puglia-stp-bari",
+   "file": "puglia-stp-bari",
+   "format": "netex",
+   "url": "https://www.cciss.it/nap/mmtis/public/api/v1/download/blob/Asset/336941/checkedResource",
+   "publisher": "STP Bari",
+   "licence": "“No licence – No contract” (national access point)",
+   "licence_url": "https://www.cciss.it/nap/mmtis/public/catalog/Asset",
+   "cleared": false
+  },
+  {
+   "id": "puglia-stp-otranto",
+   "file": "puglia-stp-otranto",
+   "format": "netex",
+   "url": "https://www.cciss.it/nap/mmtis/public/api/v1/download/blob/Asset/389058/checkedResource",
+   "publisher": "STP di Terra d’Otranto",
+   "licence": "“No licence – No contract” (national access point)",
+   "licence_url": "https://www.cciss.it/nap/mmtis/public/catalog/Asset",
+   "cleared": false
+  },
+  {
+   "id": "puglia-fal",
+   "file": "puglia-fal",
+   "format": "netex",
+   "url": "https://www.cciss.it/nap/mmtis/public/api/v1/download/blob/Asset/305982/checkedResource",
+   "publisher": "Ferrovie Appulo Lucane",
+   "licence": "“No licence – No contract” (national access point)",
+   "licence_url": "https://www.cciss.it/nap/mmtis/public/catalog/Asset",
+   "cleared": false
+  },
+  {
+   "id": "puglia-gargano",
+   "file": "puglia-gargano",
+   "format": "netex",
+   "url": "https://www.cciss.it/nap/mmtis/public/api/v1/download/blob/Asset/307477/checkedResource",
+   "publisher": "Ferrovie del Gargano",
+   "licence": "“No licence – No contract” (national access point)",
+   "licence_url": "https://www.cciss.it/nap/mmtis/public/catalog/Asset",
+   "cleared": false
+  },
+  {
+   "id": "puglia-bari-nord-trains",
+   "file": "puglia-bari-nord-trains",
+   "format": "netex",
+   "url": "https://www.cciss.it/nap/mmtis/public/api/v1/download/blob/Asset/477050/checkedResource",
+   "publisher": "Ferrotramviaria",
+   "licence": "“No licence – No contract” (national access point)",
+   "licence_url": "https://www.cciss.it/nap/mmtis/public/catalog/Asset",
+   "cleared": false
+  },
+  {
+   "id": "puglia-bari-nord-buses",
+   "file": "puglia-bari-nord-buses",
+   "format": "netex",
+   "url": "https://www.cciss.it/nap/mmtis/public/api/v1/download/blob/Asset/477167/checkedResource",
+   "publisher": "Ferrotramviaria",
+   "licence": "“No licence – No contract” (national access point)",
+   "licence_url": "https://www.cciss.it/nap/mmtis/public/catalog/Asset",
+   "cleared": false
+  },
+  {
+   "id": "puglia-taranto",
+   "file": "puglia-taranto",
+   "format": "netex",
+   "url": "https://www.cciss.it/nap/mmtis/public/api/v1/download/blob/Asset/296068/checkedResource",
+   "publisher": "Kyma Mobilità",
+   "licence": "“No licence – No contract” (national access point)",
+   "licence_url": "https://www.cciss.it/nap/mmtis/public/catalog/Asset",
+   "cleared": false
+  },
+  {
+   "id": "puglia-miccolis",
+   "file": "puglia-miccolis",
+   "format": "netex",
+   "url": "https://www.cciss.it/nap/mmtis/public/api/v1/download/blob/Asset/296085/checkedResource",
+   "publisher": "Miccolis",
+   "licence": "“No licence – No contract” (national access point)",
+   "licence_url": "https://www.cciss.it/nap/mmtis/public/catalog/Asset",
+   "cleared": false
+  },
+  {
+   "id": "calabria",
+   "file": "calabria.zip",
+   "url": "https://mobilita.regione.calabria.it/gtfs/otp_gtfs.zip",
+   "publisher": "Regione Calabria",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+   "cleared": true
+  },
+  {
+   "id": "sicilia-coaches",
+   "file": "sicilia-coaches.zip",
+   "url": "https://it.mangonese.dev/gtfs/sicily-coaches.gtfs.zip",
+   "publisher": "Regione Siciliana (file made by F. Mangonese)",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+   "cleared": true
+  },
+  {
+   "id": "catania",
+   "file": "catania.zip",
+   "url": "https://www.amts.ct.it/GTFS/AMTCT.zip",
+   "publisher": "AMTS Catania",
+   "licence": "not stated by the publisher",
+   "licence_url": "",
+   "cleared": false
+  },
+  {
+   "id": "circumetnea",
+   "file": "circumetnea.zip",
+   "url": "https://it.mangonese.dev/gtfs/fce.gtfs.zip",
+   "publisher": "Ferrovia Circumetnea",
+   "licence": "not stated by the publisher",
+   "licence_url": "",
+   "cleared": false
+  },
+  {
+   "id": "palermo",
+   "file": "palermo.zip",
+   "url": "https://opendata.comune.palermo.it/js/server/uploads/dataset/gtfs/amat_gtfs.zip",
+   "publisher": "AMAT Palermo, Comune di Palermo",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+   "cleared": true
+  },
+  {
+   "id": "messina",
+   "file": "messina.zip",
+   "url": "https://www.atmmessinaspa.it/GTFS/GTFS_ATM_SPA.zip",
+   "publisher": "ATM Messina",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+   "cleared": true
+  },
+  {
+   "id": "cagliari",
+   "file": "cagliari.zip",
+   "url": "https://www.ctmcagliari.it/open_data/GTFS.zip",
+   "publisher": "CTM Cagliari",
+   "licence": "CC BY 3.0 IT",
+   "licence_url": "https://creativecommons.org/licenses/by/3.0/it/",
+   "cleared": true
+  },
+  {
+   "id": "sardegna-arst",
+   "file": "sardegna-arst.zip",
+   "url": "https://api.transitous.org/gtfs/it_Sardegna-ARST.gtfs.zip",
+   "publisher": "ARST",
+   "licence": "not stated by the publisher",
+   "licence_url": "",
+   "cleared": false
+  },
+  {
+   "id": "nuoro",
+   "file": "nuoro.zip",
+   "url": "https://api.transitous.org/gtfs/it_Sardegna-ATP-Nuoro.gtfs.zip",
+   "publisher": "ATP Nuoro",
+   "licence": "not stated by the publisher",
+   "licence_url": "",
+   "cleared": false
+  },
+  {
+   "id": "sassari",
+   "file": "sassari.zip",
+   "url": "https://api.transitous.org/gtfs/it_Sardegna-ATP-Sassari.gtfs.zip",
+   "publisher": "ATP Sassari",
+   "licence": "not stated by the publisher",
+   "licence_url": "",
+   "cleared": false
+  },
+  {
+   "id": "olbia",
+   "file": "olbia.zip",
+   "url": "https://api.transitous.org/gtfs/it_Sardegna-ASPO-Olbia.gtfs.zip",
+   "publisher": "ASPO Olbia",
+   "licence": "not stated by the publisher",
+   "licence_url": "",
+   "cleared": false
+  },
+  {
+   "id": "sardegna-private",
+   "file": "sardegna-private.zip",
+   "url": "http://www.sardegnamobilita.it/opendata/dati_privati.zip",
+   "publisher": "Regione Autonoma della Sardegna",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+   "cleared": true
+  },
+  {
+   "id": "sardegna-islands",
+   "file": "sardegna-islands.zip",
+   "url": "https://www.sardegnamobilita.it/opendata/R_SARDEGTRASP_00006_1_dati_mare.zip",
+   "publisher": "Regione Autonoma della Sardegna",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+   "cleared": true
+  }
+ ]
+}

@@ -1,0 +1,39 @@
+{
+ "about": "Slovenia: one file with trains and buses, saved by a person from dujpp.si (the site shows a browser check, so no program fetches it). Put it at data/slovenia/raw/sources/ijpp.zip.",
+ "sources": [
+  {
+   "id": "ijpp",
+   "file": "ijpp.zip",
+   "format": "gtfs",
+   "url": "https://dujpp.si",
+   "publisher": "DUJPP (IJPP)",
+   "licence": "to be read before publication",
+   "licence_url": "",
+   "cleared": false,
+   "dates": {
+    "weekday": [
+     "20270107",
+     "20270114",
+     "20261217"
+    ],
+    "friday": [
+     "20270108",
+     "20270115",
+     "20261218"
+    ],
+    "saturday": [
+     "20270102",
+     "20270109",
+     "20270116",
+     "20261219"
+    ],
+    "sunday": [
+     "20270103",
+     "20270110",
+     "20270117",
+     "20261220"
+    ]
+   }
+  }
+ ]
+}

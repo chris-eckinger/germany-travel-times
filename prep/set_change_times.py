@@ -32,6 +32,10 @@ sizes = connection.execute(
         JOIN trips t ON t.trip_id = s.trip_id JOIN routes r USING(route_id)
         JOIN stop_station p ON p.stop_id = s.stop_id JOIN stations i USING(station_id)
         WHERE {mode_sql(country)} = {TRAIN} GROUP BY i.station_index""").fetchall()
+# a country whose timetable names no platforms: the number counted from OpenStreetMap (count_platforms.py)
+if connection.execute("SELECT count(*) FROM duckdb_tables() WHERE table_name = 'station_platforms'").fetchall()[0][0]:
+    counted = dict(connection.execute("SELECT i.station_index, p.platforms FROM station_platforms p JOIN stations i USING(station_id)").fetchall())
+    sizes = [(index, name, max(platforms, counted.get(index, 0)), trains) for index, name, platforms, trains in sizes]
 station_rows = [row_of(0, 0)] * station_count
 for index, name, platforms, trains in sizes:
     station_rows[index] = row_of(platforms, trains)
