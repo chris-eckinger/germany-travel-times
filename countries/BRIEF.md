@@ -53,3 +53,9 @@ For whoever prepares the data of one or more countries for the map. Written by t
 ## Reports to the lead
 
 Short and plain, result first: once after the source list of all your countries (with the owner's to-do list), then after each country: ready or not, trips per kind of day, sizes, gaps, what is not checked.
+
+## Found on the way, for every country
+
+- **`transfers.txt` can hold entries of 0 seconds** without trips or lines. `prep/set_change_times.py` takes them as the station's change time, which makes changes almost instant (287 stations in Czechia). Leave such entries out before building, as `prep/merge_feeds.py` on the Czechia branch does, and check large stations by hand afterwards.
+- **Friday before 01:00 local time** in countries an hour ahead belongs to Thursday night on the German clock: leave it out of Friday.
+- **A closure check slightly above 1 %** on every January weekend is no reason to change the dates: keep 2 and 3 January and note which trains are missing.
