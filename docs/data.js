@@ -1,13 +1,59 @@
 // Downloading the site's data files and reading the container format (prep/README.md). Used by the page and by the worker.
-import { settings } from "./settings.js?v=24234ffaa1";
+import { settings } from "./settings.js?v=640f1e8c7b";
 
 const ARRAY_TYPES = { "1,0": Uint8Array, "2,0": Uint16Array, "4,0": Uint32Array, "4,1": Int32Array };
 
-export async function loadManifest() {
-  const response = await fetch(new URL("manifest.json", import.meta.url), { cache: "no-cache" });
-  if (!response.ok) throw new Error("Could not load manifest.json (status " + response.status + ")");
-  return response.json();
+// Thrown when a file did not arrive after every try. The page then offers to try again (main.js).
+export class DownloadError extends Error {
+  constructor(file, reason) { super(DOWNLOAD_FAILED + " (" + file.split("/").pop() + ": " + reason + ")"); this.name = "DownloadError"; }
 }
+export const DOWNLOAD_FAILED = "A file could not be downloaded";      // the worker reports failures as text; the page knows them by this
+
+// One try. The clock starts afresh with every piece that arrives, so a slow download that keeps coming is left alone.
+async function downloadOnce(address, options) {
+  const control = new AbortController(), wait = settings.downloadMillisecondsWithoutBytes;
+  let timer = null, due = 0, stalled = false;
+  const restartClock = () => { clearTimeout(timer); due = Date.now() + wait; timer = setTimeout(expired, wait); };
+  // Much later than due: the device slept meanwhile, which says nothing about the connection.
+  const expired = () => { if (Date.now() > due + wait) { restartClock(); return; } stalled = true; control.abort(); };
+  restartClock();
+  try {
+    const response = await fetch(address, { ...options, signal: control.signal });
+    if (!response.ok) { control.abort(); return { status: response.status }; }
+    const pieces = [], reader = response.body.getReader();
+    let length = 0;
+    for (;;) {
+      restartClock();
+      const { done, value } = await reader.read();
+      if (done) break;
+      pieces.push(value); length += value.length;
+    }
+    const bytes = new Uint8Array(length);
+    let position = 0;
+    for (const piece of pieces) { bytes.set(piece, position); position += piece.length; }
+    return { status: response.status, buffer: bytes.buffer, contentType: response.headers.get("content-type") || "application/octet-stream" };
+  } catch (error) {
+    return { status: 0, reason: stalled ? "the connection stopped answering" : String((error && error.message) || error) };
+  } finally { clearTimeout(timer); }
+}
+
+// Downloads one file of the site and tries again when the connection breaks off or goes silent, each file by itself.
+// A file the site does not have (status 404 and the like) is not asked for twice.
+export async function download(file, { fetchOptions = {}, pauses = settings.downloadPauses } = {}) {
+  const address = new URL(file, import.meta.url).href;
+  for (let attempt = 0; ; attempt++) {
+    const result = await downloadOnce(address, fetchOptions);
+    if (result.buffer) return result;
+    const reason = result.status ? "status " + result.status : result.reason, mayPass = !result.status || result.status >= 500 || result.status === 429 || result.status === 408;
+    if (!mayPass || attempt >= pauses.length) throw new DownloadError(file, reason);
+    await new Promise((resolve) => setTimeout(resolve, pauses[attempt]));
+  }
+}
+export async function downloadJson(file) { return JSON.parse(new TextDecoder().decode((await download(file, { fetchOptions: { cache: "no-cache" } })).buffer)); }
+// A ready-made list result: the page can calculate it instead, so it gives up a little earlier.
+export const downloadReadyMade = async (file) => (await download(file, { pauses: settings.downloadPauses.slice(0, -1) })).buffer;
+
+export const loadManifest = () => downloadJson("manifest.json");
 
 // Every data file named in the manifest, as paths relative to the site.
 export function dataFilesOf(manifest) {
@@ -30,10 +76,9 @@ export async function fetchDataFile(file) {
   if (cache) {
     try { const kept = await cache.match(address); if (kept) return await kept.arrayBuffer(); } catch (error) { /* fall through to the download */ }
   }
-  const response = await fetch(address);
-  if (!response.ok) throw new Error("Could not download " + file + " (status " + response.status + ")");
-  if (cache) { try { await cache.put(address, response.clone()); } catch (error) { /* no room: carry on without keeping it */ } }
-  return response.arrayBuffer();
+  const { buffer, contentType } = await download(file);
+  if (cache) { try { await cache.put(address, new Response(buffer, { headers: { "content-type": contentType } })); } catch (error) { /* no room: carry on without keeping it */ } }
+  return buffer;
 }
 
 // Removes kept files that the current manifest no longer names. countryFiles: the files of the other countries, or null

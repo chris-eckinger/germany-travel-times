@@ -6,7 +6,7 @@
 // the border. In the page the stations of all countries in use stand behind each other: Germany first, then the others in
 // the order of countries.json, each from its own offset on. A station that is also one of an earlier country is
 // known by the earlier number only ("canonical").
-import { fetchDataFile, readContainerDirectory, unpackStream } from "./data.js";
+import { downloadJson, fetchDataFile, readContainerDirectory, unpackStream } from "./data.js";
 
 const HOME = "germany";
 const LARGEST_TRIP_COUNT = 1048576;              // the engine stores trip numbers in 20 bits (engine.c: TRIP_LIMIT)
@@ -15,9 +15,7 @@ const LARGEST_TRIP_COUNT = 1048576;              // the engine stores trip numbe
 // A link is only good for exactly the German files it was built from; a country without a fitting link is left out.
 export async function loadCountryIndex(manifest) {
   try {
-    const response = await fetch(new URL("countries.json", import.meta.url), { cache: "no-cache" });
-    if (!response.ok) return null;
-    const index = await response.json(), fitting = {};
+    const index = await downloadJson("countries.json"), fitting = {};
     const fits = (link) => link.countries[0] !== HOME || (link.built_for.stations === manifest.stations.identifier && Object.keys(manifest.days).every((kind) => link.built_for.days[kind] === manifest.days[kind].file.file));
     index.links = index.links.filter(fits);
     for (const [key, country] of Object.entries(index.countries)) if (index.links.some((link) => link.countries[0] === HOME && link.countries[1] === key)) fitting[key] = country;

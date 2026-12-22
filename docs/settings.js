@@ -105,6 +105,9 @@ export const settings = {
   enginesSideBySideInBackground: 2,                  // the other views of a saved list are prepared with at most this many
   extraEngineIdleMillisecondsBeforeRelease: 15000,   // the engines beyond the first give their memory back soon
   storageKey: "germany-travel-times-v1",
+  // Downloads: when no bytes arrive for this long, the one file is asked for again, after these pauses.
+  downloadMillisecondsWithoutBytes: 9000,
+  downloadPauses: [1000, 2000, 4000],                // so four tries; a ready-made list, which can be calculated instead, gets one fewer
   dataCacheName: "germany-travel-times-data-v1",
 };
 

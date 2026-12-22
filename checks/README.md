@@ -29,6 +29,7 @@ sh engine/build.sh
 | `node checks/countries_join.mjs <site folder> <kind> all\|deutschlandticket <file> <country>` then `python3 -I checks/countries_join.py <file> <kind> all\|deutschlandticket` | The timetable the page puts together from several countries is, hop by hop, the one joined independently from the unpacked files. Both read the same list of joined trips, so it cannot find a wrong pair | about 15 s for each kind of day |
 | `python3 -I checks/countries_seams.py germany <country>` | Lists every trip put together at a border and marks those that turn back, change kind or line, or stand long; shares no code with the joining. RE11 stands in Trier are real and stay marked | a few seconds |
 | `node checks/site/unchanged_check.js <site before> <site after> [laptop\|phone]` | With no country on, all tiles and shown values of four views are the same as before | about 3 minutes a size |
+| `node checks/site/download_check.js [laptop\|phone]` | A file that goes silent in the middle, once or always, or comes slowly but steadily: retry, message with "Try again", an address that names only countries | about 4 minutes a size |
 | `node checks/site/country_check.js <country> [laptop\|phone]` | A country in the page: switching on and off, values across the border, D-Ticket, kept results, links, lists, fallbacks | about 4 minutes a size |
 
 The starter's own regression check stays as it is: `cd starter && node checks/engine_regression.mjs`.

@@ -218,6 +218,12 @@ def category(trip):
     return "".join(re.findall("^[A-Za-z]+", trip.line)).upper()
 
 
+def other_regional_line(a, b):
+    """Two regional trains that both carry a number, and not the same one: RE4 ends in Aachen where RE18 begins."""
+    numbers = [re.sub("[^0-9]", "", trip.line) for trip in (a, b)]
+    return category(a) in ("RE", "RB", "S") and all(numbers) and numbers[0] != numbers[1]
+
+
 def flags_joined(parts):
     return [hop for part in parts for hop in part]
 
@@ -376,6 +382,9 @@ def join_kind(kind):
             continue
         if other_category:
             doubtful.append((f"other kind of train, {wait} s between, not joined", item, following))
+            continue
+        if rail(item) and other_regional_line(item, following):
+            doubtful.append((f"other regional line, {wait} s between, not joined", item, following))
             continue
         used_end.add(id(item))
         used_beginning.add(id(following))

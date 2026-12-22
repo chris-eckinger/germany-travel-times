@@ -1,6 +1,6 @@
 // The page: places, switches, dayparts, search, and the wiring between the map, the calculations and the colours.
 import { settings, KINDS_OF_DAY, DIRECTIONS, TICKET_MODES, TRIALS } from "./settings.js";
-import { loadManifest, removeOutdatedDataFiles } from "./data.js";
+import { DOWNLOAD_FAILED, downloadJson, downloadReadyMade, loadManifest, removeOutdatedDataFiles } from "./data.js";
 import { loadCountryIndex, countryFilesOf, countryAt, describeCountries, loadCanonicalStations } from "./countries.js";
 import { readCountryChoice, keepCountryChoice, keepForNextStart, markCountriesBusy } from "./countrychoice.js";
 import { loadTiles, addCountryTiles, parentIdentifier, tileAt, tileAtAsInMixedSet, outlineOf, cornersOf, parentCornersOf, tilesInBox, tileHeights, tileIdentifierText, tileOfIdentifierText } from "./tiles.js";
@@ -295,8 +295,8 @@ async function loadHomePreview(target, signature) {
   if (!homePreview) return;
   const loading = homePreview;
   try {
-    const response = await fetch(new URL(file.file, import.meta.url)), into = createAccumulator(tiles.homeCount);
-    if (response.ok && await takeOverCompact(await response.arrayBuffer(), target, into) && homePreview === loading) { loading.values = into.values(counted); showValues(); renderStatus(); }
+    const bytes = await downloadReadyMade(file.file), into = createAccumulator(tiles.homeCount);
+    if (await takeOverCompact(bytes, target, into) && homePreview === loading) { loading.values = into.values(counted); showValues(); renderStatus(); }
   } catch (error) { /* not reachable: the page waits for its own calculation */ }
 }
 const homePreviewShown = () => Boolean(homePreview && homePreview.values && !heldBack && shares && homePreview.sharesText === shares.join(",") && homePreview.signature === signatureOf([...targetOfPlaces()].map(([key, entry]) => [key, entry.weight])) && sumsSignature() !== homePreview.signature);
@@ -324,7 +324,7 @@ async function refreshValues() {
           combiningText = isKept ? "Loading the stored result for " + target.size + " places" : "Loading the ready-made result for " + target.size + " places (" + (readyMade.bytes / 1e6).toFixed(1) + " MB)"; renderStatus();
           let bytes = null;
           if (isKept) bytes = await store.read(name, true);
-          else try { const response = await fetch(new URL(readyMade.file, import.meta.url)); if (response.ok) bytes = await response.arrayBuffer(); } catch (error) { /* not reachable: calculated instead */ }
+          else try { bytes = await downloadReadyMade(readyMade.file); } catch (error) { /* not reachable: calculated instead */ }
           if (await takeOverCompact(bytes, target, accumulator)) { sumKept = signature; if (!isKept && store) store.write(name, [bytes]); }
           else { accumulator.reset(); if (isKept) await store.remove(name); else readyMadeThatFailed.add(readyMade.file); }           // damaged, or another list under the same name
           continue;
@@ -770,6 +770,8 @@ function followAddress() {
   try { if (location.hash !== fragment) history.replaceState(null, "", location.pathname + location.search + fragment); } catch (error) { /* the address stays as it is */ }
 }
 const linkInAddress = () => { const linked = new URLSearchParams(location.hash.slice(1)); return linked.get("list") === null ? null : linked; };
+// An address may also name countries only (#countries=luxembourg): it switches them on and leaves everything else as it is.
+const countriesInAddress = () => new URLSearchParams(location.hash.slice(1));
 // Opens the list an address names, with the view it names. An unknown name leaves everything as it is and says so.
 function openLinkedList(linked) {
   const list = listOfLinkName(String(linked.get("list")).toLowerCase());
@@ -811,7 +813,7 @@ function setUpLists() {
   };
   element("listLink").onclick = copyLink;
   // An address typed or pasted into the open page.
-  addEventListener("hashchange", () => { readTrials(); applyTrials(true); const linked = linkInAddress(); if (linked && lackingKeysOf(linked).length) { switchCountries([...(countries ? countries.keys : []), ...lackingKeysOf(linked)], null, location.hash); return; } if (linked && openLinkedList(linked)) { switchesChanged(); renderDayparts(); placesChanged(); mapView.map.fitBounds(placesBounds(), { padding: 40, maxZoom: 9, duration: 0 }); } followAddress(); });
+  addEventListener("hashchange", () => { readTrials(); applyTrials(true); const linked = linkInAddress(), lacking = lackingKeysOf(countriesInAddress()); if (lacking.length) { switchCountries([...(countries ? countries.keys : []), ...lacking], null, location.hash); return; } if (linked && openLinkedList(linked)) { switchesChanged(); renderDayparts(); placesChanged(); mapView.map.fitBounds(placesBounds(), { padding: 40, maxZoom: 9, duration: 0 }); } followAddress(); });
   const askName = (question, suggestion) => { const name = (prompt(question, suggestion) || "").trim().slice(0, 60); return name; };
   // Clearing asks first only when the places would be lost: several of them that are in no list.
   element("placesClear").onclick = () => {
@@ -853,9 +855,7 @@ function setUpLists() {
 }
 // The prestored lists give each place as a point; the place is the tile that contains it.
 async function loadPrestoredLists() {
-  const response = await fetch(new URL(settings.prestoredListsFile, import.meta.url), { cache: "no-cache" });
-  if (!response.ok) throw new Error("status " + response.status);
-  prestoredLists = ((await response.json()).lists || []).map((list) => ({ name: String(list.name), places: list.places.map((place) => {
+  prestoredLists = ((await downloadJson(settings.prestoredListsFile)).lists || []).map((list) => ({ name: String(list.name), places: list.places.map((place) => {
     const tile = tileAtAsInMixedSet(tiles, place.latitude, place.longitude);
     return tile < 0 ? null : { identifierText: tileIdentifierText(tiles, tile), name: String(place.name), weight: Number(place.weight) >= 0 ? Number(place.weight) : 1 };
   }).filter(Boolean) })).filter((list) => list.places.length);
@@ -1188,13 +1188,21 @@ function showStartNote(text, isFailure) {
   const note = element("startNote");
   note.textContent = text; note.hidden = !text; note.classList.toggle("failure", Boolean(isFailure));
 }
+const failureText = (error) => String((error && error.message) || error), isDownloadFailure = (error) => failureText(error).startsWith(DOWNLOAD_FAILED);
+// Says what stopped the page and offers to start again. Files that have arrived are kept, so only the missing ones are fetched then.
+function showFailure(beginning, error) {
+  showStartNote(isDownloadFailure(error) ? "The connection kept breaking off while the page was loading its data. What has arrived is kept." : beginning + failureText(error), true);
+  const button = document.createElement("button");
+  button.type = "button"; button.id = "tryAgain"; button.textContent = "Try again"; button.onclick = () => location.reload();
+  element("startNote").append(" ", button);
+}
 
 // ---------------------------------------------------------------------------------------------------------------------
 // Start
 
 async function start() {
   // The tile set is chosen before anything is loaded. The sizes in the settings are those of the coarse tiles; fine ones are smaller by the square root of 7.
-  const linkedAtStart = linkInAddress(), choice = readCountryChoice(linkedAtStart ? keysInText(linkedAtStart.get("countries")) : []);
+  const choice = readCountryChoice(keysInText(countriesInAddress().get("countries")));
   countriesClosed = choice.closed;
   tileSetOfVisit = chooseTileSet();
   if (tileSetOfVisit === "mixed") { settings.tileInnerRadiusMetres /= Math.sqrt(7); settings.tileOuterRadiusMetres /= Math.sqrt(7); }
@@ -1223,8 +1231,9 @@ async function start() {
     countryIndex = await loadCountryIndex(manifest);
     const planned = describeCountries(countryIndex, choice.keys, manifest, countriesAreFine());
     if (planned && !planned.fitsEngine) showFinderNote("The countries chosen have more trips a day together than this page can hold. It runs with Germany alone.", true);
-    else if (!planned) showFinderNote("The other countries are not available at the moment. The page runs with Germany alone.", true);
-    else { markFineBusy(false); countries = planned; markFineBusy(true); }      // the mark changes from the tiles to the countries
+    else if (!planned) showFinderNote("The other countries are not available at the moment. The page runs with Germany alone.", true, { label: "Try again", run: () => location.reload() });
+    // The address loses the names of the countries when no list goes with them: the choice is kept as if made in the panel.
+    else { if (!linkInAddress()) keepCountryChoice(planned.keys); markFineBusy(false); countries = planned; markFineBusy(true); }      // the mark changes from the tiles to the countries
   }
   renderAbout();
   loadingText = "Loading the tiles of Germany…"; renderStatus();
@@ -1235,7 +1244,11 @@ async function start() {
       canonicalStations = await loadCanonicalStations(countries);
       tiles = await addCountryTiles(tiles, countries, canonicalStations, (fraction) => { loadingText = "Loading the tiles of " + names + "… " + Math.round(fraction * 100) + "%"; renderStatus(); });
       mapView.showCredits(countryCredits());
-    } catch (error) { markFineBusy(false); countries = canonicalStations = null; markFineBusy(true); showFinderNote(names + " could not be loaded (" + String((error && error.message) || error) + "). The page runs with Germany alone.", true); }
+    } catch (error) {
+      const keys = countries.keys;
+      markFineBusy(false); countries = canonicalStations = null; markFineBusy(true);
+      showFinderNote(names + " could not be loaded" + (isDownloadFailure(error) ? ": the connection kept breaking off" : " (" + failureText(error) + ")") + ". The page runs with Germany alone.", true, { label: "Try again", run: () => switchCountries(keys) });
+    }
   }
   renderAbout();
   restore();
@@ -1250,7 +1263,7 @@ async function start() {
   try { preparationClosedPage = sessionStorage.getItem(PREPARATION_MARK) === "yes"; sessionStorage.removeItem(PREPARATION_MARK); } catch (error) { /* no session storage */ }
   store = await openResultStore(dataVersionOf(manifest), () => renderStoredNote());
   calculations = createCalculations(manifest, tiles, store, () => {
-    renderStatus(); renderCalculations(); showStartNote(calculations.state.failure ? "The calculation stopped: " + calculations.state.failure : "", true);
+    renderStatus(); renderCalculations(); if (calculations.state.failure) showFailure("The calculation stopped: ", calculations.state.failure); else showStartNote("");
     if (!calculations.state.running && !calculations.openCount()) batchTotal = 0;
     markLongRun(Boolean(calculations.state.running) && !calculations.state.running.background && batchTotal > settings.placesNamedPerTile);
     const busyNow = Boolean(calculations.state.running) && !calculations.state.running.background; if (busyNow !== fineIsBusy) markFineBusy(busyNow);
@@ -1302,6 +1315,7 @@ function placesBounds() {
 }
 
 start().catch((error) => {
-  loadingText = ""; element("statusLine").textContent = "The page could not start";
-  showStartNote("The page could not start: " + String((error && error.message) || error) + " Reload to try again.", true);
+  markFineBusy(false);                 // nothing runs any more: starting again must not look like a page the device closed
+  loadingText = ""; renderStatus(); element("statusLine").textContent = "The page could not start";
+  showFailure("The page could not start: ", error);
 });
