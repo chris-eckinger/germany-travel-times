@@ -33,7 +33,7 @@ for name in ["agency", "routes", "trips", "stops", "calendar", "calendar_dates",
         continue
     connection.execute(
         f"CREATE OR REPLACE TABLE {name} AS "
-        f"SELECT * FROM read_csv('{feed_folder}/{name}.txt', header=true, all_varchar=true, delim=',', quote='"', escape='"', comment='')"
+        f"""SELECT * FROM read_csv('{feed_folder}/{name}.txt', header=true, all_varchar=true, delim=',', quote='"', escape='"', comment='')"""
     )
     print(name, connection.execute(f"SELECT count(*) FROM {name}").fetchone()[0], "rows", flush=True)
 
