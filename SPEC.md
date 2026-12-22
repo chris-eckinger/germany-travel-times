@@ -9,13 +9,13 @@
 
 ## 1. What we are building (fixed)
 
-A public website for all of Germany. For any place, it shows how long the trip takes to that place or from it, by public transport and walking, from every other tile of the country, for every hour of the day.
+A public website for Germany and the neighbouring countries added to it. For any place, it shows how long the trip takes to that place or from it, by public transport and walking, from every other tile on the map, for every hour of the day.
 
 It continues the Frankfurt map. It should keep at least 95% of what that map is for, without costing much to build or run.
 
 ## 2. What it is for, in this order (fixed)
 
-The answer to each of these is a tile map of the whole country: every tile is coloured by how well it does. It is not a single best tile or a shortlist.
+The answer to each of these is a tile map of everything that is switched on: every tile is coloured by how well it does. It is not a single best tile or a shortlist.
 
 1. **Meeting place.** People live in any combination of tiles. The map shows how good each tile is as a place for them to meet.
 2. **Where to live.** Someone has to reach any combination of tiles. The map shows how good each tile is as a place to live.
