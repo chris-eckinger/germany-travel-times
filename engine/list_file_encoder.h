@@ -4,7 +4,7 @@
 #include <string.h>
 static const float BORDERS[14] = { 15, 30, 40, 50, 60, 90, 120, 180, 240, 300, 360, 480, 720, 1080 };
 static const int DAYPART[HOURS] = { 3, 3, 3, 3, 3, 3, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3 }, DAYPART_HOURS[4] = { 4, 6, 4, 10 };
-static struct { float price_tiles, price_stations, far, near, dayparts, largest; double (*collect)[HOURS][HOURS]; } rounding = { 0.18f, 0.3f, 0.6f, 2, 2, 1.6f, 0 };
+static struct { float price_tiles, price_stations, far, near, dayparts, largest; double (*collect)[HOURS][HOURS]; } rounding = { 0.18f, 0.3f, 0.6f, 2, 4, 1.1f, 0 };
 static float bits_of[4097], border_scale[14];
 INLINE float price(const Model *model, int value) { int one = (model->quick + model->slow) >> 5; one = one < 16 ? 16 : one > 4080 ? 4080 : one; return bits_of[value ? one : 4096 - one]; }
 static float price_of(const Layer *layer, int activity, const int *quantity) {

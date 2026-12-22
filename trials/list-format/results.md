@@ -42,3 +42,14 @@ from-weekday-all.61c69c8c07591244 1753297 B SAME | stations 73314 | hours 98.15 
 to-weekday-all.0f8e58405e59de9c 3895036 B SAME | stations 97187 | hours 98.34 parts 99.16 99.29 99.27 99.59 shown 99.55 | off 2.67 min (under 2 h 0.86), largest 31.2, daypart 14.3, bias -0.079 | pack 16.5 s read 1.97 s | round 0: 537215 tiles, 2318577 B
 to-weekday-all.61c69c8c07591244 3334974 B SAME | stations 91154 | hours 98.02 parts 99.04 99.19 99.24 99.61 shown 99.51 | off 2.77 min (under 2 h 0.00), largest 31.3, daypart 13.8, bias -0.085 | pack 13.4 s read 1.73 s | round 0: 537215 tiles, 2059278 B
 ```
+
+Final code (engine/list_file.c), careful setting:
+
+```
+from-friday-all.0f8e58405e59de9c.x32 2417225 B SAME | stations 83102 | hours 98.19 parts 99.14 99.32 99.30 99.59 shown 99.55 | off 2.69 min (under 2 h 0.84), largest 31.1, daypart 15.1, bias -0.021 | pack 16.6 s read 1.23 s | round 0: 537215 tiles, 1500996 B
+from-sunday-dt.0f8e58405e59de9c.x32 1666719 B SAME | stations 63201 | hours 98.53 parts 99.32 99.40 99.47 99.61 shown 99.60 | off 3.67 min (under 2 h 0.82), largest 31.2, daypart 16.6, bias -0.050 | pack 14.9 s read 1.51 s | round 0: 537215 tiles, 1012716 B
+from-weekday-all.61c69c8c07591244.x32 1757888 B SAME | stations 73314 | hours 98.17 parts 99.03 99.17 99.18 99.49 shown 99.53 | off 2.59 min (under 2 h 0.00), largest 31.3, daypart 14.6, bias -0.028 | pack 14.3 s read 1.43 s | round 0: 537215 tiles, 1041341 B
+to-saturday-all.0f8e58405e59de9c.x32 4103551 B SAME | stations 76111 | hours 98.33 parts 99.22 99.34 99.28 99.65 shown 99.60 | off 2.84 min (under 2 h 0.86), largest 31.3, daypart 18.8, bias -0.050 | pack 21.4 s read 1.30 s | round 0: 537215 tiles, 2341048 B
+to-weekday-all.61c69c8c07591244.x32 3344602 B SAME | stations 91154 | hours 98.05 parts 99.04 99.20 99.25 99.61 shown 99.52 | off 2.72 min (under 2 h 0.00), largest 31.2, daypart 15.7, bias -0.065 | pack 19.8 s read 1.52 s | round 0: 537215 tiles, 2079257 B
+to-weekday-dt.5bb741d0457cea3c.x32 3512698 B SAME | stations 92321 | hours 97.82 parts 99.27 99.40 99.47 99.62 shown 99.65 | off 3.81 min (under 2 h 0.84), largest 31.3, daypart 14.2, bias -0.110 | pack 20.5 s read 1.31 s | round 0: 537215 tiles, 2111865 B
+```

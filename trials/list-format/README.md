@@ -1,6 +1,6 @@
-# Trial: a smaller file for the ready-made lists
+# A smaller file for the ready-made lists
 
-Nothing here is used by the site yet. Today's layout is `web/compact.js`. It is not deflate but already an adaptive range coder with a prediction from nearby tiles, so a better coder alone gains little. What is new is the prediction and the rounding.
+The site does not use it yet: decoder and page reader are ready, writing the lists with the engine and the page itself come next. Today's layout is `web/compact.js`. It is not deflate but already an adaptive range coder with a prediction from nearby tiles, so a better coder alone gains little. What is new is the prediction and the rounding.
 
 ## The layout
 
@@ -29,21 +29,40 @@ Against exact sums, calculated here from the site's data for 8 of the 16 views, 
 | A second value per station, 15 or 30 minutes on | tiles smaller, file not |
 | Mixing four context models | no gain over one once the rounding is chosen by cost |
 
+## The setting in use
+
+The careful one: `step=1.2 dayparts=4 largest=1.1`. About 270 MB for all files (estimated from four files). Six views checked with the final code (mean of the hours in the right colour step 97.8 to 98.5%, the value shown on the map 99.5 to 99.7%); the largest error of a single hour is about 31 minutes, at values of many hours. The earlier rows of `results.md` were made with the coarser setting (step 1.35).
+
 ## Files
 
-- `listcodec.c`: decoder (WebAssembly and native) and the arithmetic shared with the encoder; `listcodec_encoder.h`: the encoder's rounding.
-- `measure.c`: packs a file, reads it back, compares bit for bit, measures against exact values.
-- `time_wasm.mjs`: time and memory of the decoder in WebAssembly. `prepare.mjs`, `sums.c`: input for the measurements.
+- `engine/list_file.c`: reading, and the arithmetic shared with writing; `engine/list_file_writer.h` and `engine/list_file_encoder.h`: writing; `web/list_file.js`: the page's reader.
+- `measure.c`: packs a file, reads it back in pieces, compares bit for bit, measures against exact values.
+- `check_reader.mjs`: the page's reader under Node. `prepare.mjs`, `sums.c`: input for the measurements.
 
 ```
-clang -O3 -ffp-contract=off -o measure measure.c -lm
-clang --target=wasm32 -O3 -nostdlib -ffreestanding -fno-builtin-memcpy -msimd128 -mbulk-memory -ffp-contract=off -Wl,--no-entry -Wl,--strip-all -o listcodec.wasm listcodec.c
+clang -O3 -ffp-contract=off -o measure trials/list-format/measure.c -lm
+clang --target=wasm32 -O3 -nostdlib -ffreestanding -fno-builtin-memcpy -msimd128 -mbulk-memory -ffp-contract=off -Wl,--no-entry -Wl,--strip-all -o list_file.wasm engine/list_file.c
 ```
 
-`-ffp-contract=off` is needed: encoder and decoder must do the same arithmetic to the last bit.
+`-ffp-contract=off` is needed: writing and reading must do the same arithmetic to the last bit.
+
+## Memory and time
+
+All Germany, Monday to Thursday, "to the places", in Node on the machine used here:
+
+| | Today | New |
+|---|---|---|
+| Memory while reading | about 230 MB (whole minutes 74, sums 148, file 7) | 180 MB (reader 103, values 74, file 3) |
+| Memory afterwards | 148 MB | 74 MB, once the page keeps the values as they come (1/16 minutes) |
+| Reading | 1.7 to 2.1 s | 2.1 to 2.9 s |
+| Download | 7.1 MB | 3.3 MB |
+
+The walking tables go through the reader in pieces of 8192 tiles, so they are never copied as a whole.
+
+## Damaged files
+
+A file is used only if its check sum is right, the walking tables are the ones it was made with, and the values come out as the encoder had them. Anything else gives no result, and the page calculates. Tried with one file: 200 files with one changed bit, 100 cut short, an empty file, an error page, a file of the old layout, and four kinds of changed walking tables. All were refused. With other station numbers in the access lists the same file gives the same values.
 
 ## Open
 
-- Memory: the trial decoder takes 372 MB, as it copies all walking tables and is not trimmed. That is too much for a phone and has to come down before it is used.
-- Not tried on a real phone or in the page. No check yet that a damaged file is always recognised.
-- The largest error of a single hour is about 45 minutes (today 14.5), at values of many hours. `largest=` lowers it, for more bytes.
+- Not tried on a real phone or in the page yet.
