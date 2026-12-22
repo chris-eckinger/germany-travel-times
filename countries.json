@@ -1,14 +1,39 @@
 {
  "about": "One entry per country next to Germany. prep/README.md, section 'Neighbouring countries', explains the fields.",
- "germany": {"name": "Germany", "outline_relation": 51477, "time_zone": "Europe/Berlin", "search_code": "de"},
+ "germany": {
+  "name": "Germany",
+  "outline_relation": 51477,
+  "time_zone": "Europe/Berlin",
+  "search_code": "de"
+ },
  "neighbours": {
   "luxembourg": {
-   "name": "Luxembourg", "outline_relation": 2171347, "time_zone": "Europe/Luxembourg", "search_code": "lu",
-   "days": {"weekday": "20270113", "friday": "20270115", "saturday": "20261219", "sunday": "20261220"},
-   "platforms_metres": 0, "train_platforms_metres": 0,
-   "timetable": {"url": "https://data.public.lu/en/datasets/horaires-et-arrets-des-transport-publics-gtfs/", "publisher": "Administration des transports publics, Luxembourg", "licence": "CC BY 4.0", "licence_url": "https://creativecommons.org/licenses/by/4.0/"},
+   "name": "Luxembourg",
+   "outline_relation": 2171347,
+   "time_zone": "Europe/Luxembourg",
+   "search_code": "lu",
+   "days": {
+    "weekday": "20270113",
+    "friday": "20270115",
+    "saturday": "20261219",
+    "sunday": "20261220"
+   },
+   "platforms_metres": 0,
+   "train_platforms_metres": 0,
+   "timetable": {
+    "url": "https://data.public.lu/en/datasets/horaires-et-arrets-des-transport-publics-gtfs/",
+    "publisher": "Administration des transports publics, Luxembourg",
+    "licence": "CC BY 4.0",
+    "licence_url": "https://creativecommons.org/licenses/by/4.0/"
+   },
    "walking_paths_url": "https://download.openstreetmap.fr/extracts/europe/luxembourg-latest.osm.pbf",
-   "ticket_rule": "luxembourg", "links": ["germany"]
+   "ticket_rule": "luxembourg",
+   "links": [
+    "germany"
+   ],
+   "notes": [
+    "Second-class travel is free for everyone inside Luxembourg, so “D-Ticket only” counts it, trains up to the border included. The stretch of a bus across the border does not count."
+   ]
   }
  }
 }

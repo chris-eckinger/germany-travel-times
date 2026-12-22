@@ -16,6 +16,8 @@ The rules are in prep/README.md, "Joining at the border". False connections are 
 """
 import collections
 import difflib
+import hashlib
+import json
 import math
 import os
 import re
@@ -27,7 +29,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import duckdb
 import numpy as np
 
-from container import read_container, write_container
+from container import content_hash, read_container, write_container
 from country_outlines import mark_countries
 from country_settings import country_settings
 from country_ticket import covered_hop
@@ -478,4 +480,9 @@ for kind in KINDS:
     size = write_container(f"{output_folder}/link-{kind}.bin", "link", streams, True, trip_count=len(starts), hop_count=len(table))
     report(f"== {kind}: {len(starts):,} joined trips with {len(table):,} hops take the place of {len(dropped[0]):,} trips of {first} and {len(dropped[1]):,} of {second}; "
            f"{len(uncovered):,} hops not covered; places where the joined trip changes station {len(mismatch):,}; {size:,} bytes")
+# what the numbers in the link refer to: package_countries.py refuses a link built for other files
+if first == "germany":
+    built_for = {"stations": hashlib.sha256(open(f"{built_first}/stations.raw.bin", "rb").read()).hexdigest(),
+                 "days": {kind: f"data/service-day-{kind}.{content_hash(f'{built_first}/service-day-{kind}.bin')}.bin" for kind in KINDS}}
+    json.dump(built_for, open(f"{output_folder}/built-for.json", "w"), indent=1)
 open(f"{output_folder}/link-report.txt", "w", encoding="utf-8").write("\n".join(report_lines) + "\n")
