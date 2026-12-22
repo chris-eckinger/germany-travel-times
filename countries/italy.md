@@ -32,7 +32,7 @@ Trains 7, 8, 2 and 3 January 2027, buses 7, 8, 9 and 10 January. If an operator'
 
 ## Stations and change times
 
-- Trenitalia names no platforms. `prep/count_platforms.py` counts them from OpenStreetMap; only the size of a station depends on it. Largest: Roma Termini, Milano Centrale, Napoli Centrale, Firenze S.M. Novella, Roma Tiburtina. Another 29 are large.
+- Trenitalia names no platforms. `prep/count_platforms.py` counts them from OpenStreetMap into `platform_counts` in `countries.json`; only the size of a station depends on it. Largest: Roma Termini, Milano Centrale, Napoli Centrale, Firenze S.M. Novella, Roma Tiburtina. Another 29 are large.
 - Lines S1 to S50 are suburban trains of Milan and Ticino, so Italy is in `SUBURBAN_COUNTRIES`. Turin's and Bologna's lines are called SFM and count as trains.
 - Change times of 0 seconds (Parma, Trento) are left out.
 - Stations of different railways within 200 m are one station.

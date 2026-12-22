@@ -1,7 +1,7 @@
 #!/bin/bash
 # The timetable of a country whose operators publish separately (countries/<country>-sources.json), standing alone.
 #
-#   ./build_country_of_many_files.sh <country> <complete|cleared> [read|merge|timetable] ...      without a step: all of them
+#   ./build_country_of_many_files.sh <country> <complete|cleared> [read|merge|timetable|walking] ...      without a step: all of them
 #
 # cleared: only the sources with "cleared": true. Only what is made from them may be published. complete: all sources; it stays on
 # the machine. Needs the files in data/<country>/raw/sources (NeTEx files turned into GTFS by prep/netex_to_gtfs.py) and
@@ -9,7 +9,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 country=$1; version=$2; shift 2
-steps=${*:-read merge timetable}
+steps=${*:-read merge timetable walking}
 data=data/$country; work=$data/$version/work; built=$data/$version/built; zip=$data/$version/timetable.zip; sources=countries/$country-sources.json
 setting() { python3 -I -c "import json,sys; value=json.load(open('countries.json'))['neighbours']['$country']; print($1)"; }
 mkdir -p "$work/tmp" "$built"
@@ -25,9 +25,16 @@ for step in $steps; do
       python3 -I prep/select_service_days.py "$work/feed.duckdb" "$work/tmp" $(setting "' '.join(f'{kind}={day}' for kind, day in value['days'].items())")
       python3 -I prep/build_stations.py "$work/feed.duckdb" "$work/tmp" "$built"
       python3 -I prep/build_change_times.py "$zip" "$work/feed.duckdb" "$built/change-times.bin"
-      if [ -e "$data/work/platforms.json" ]; then python3 -I prep/count_platforms.py add "$data/work/platforms.json" "$work/feed.duckdb"; fi
       python3 -I prep/set_change_times.py "$country" "$work/feed.duckdb" "$built" "$built/change-times.bin"
       for kind in weekday friday saturday sunday; do python3 -I prep/build_service_day.py "$work/feed.duckdb" "$work/tmp" $kind "$built" "$country" "$country=$data/work/land.geojson"; done ;;
+    walking)     # hours for a large country are possible: each part that is finished is skipped the next time (delete $work/walk to start again)
+      walk=$work/walk; mkdir -p "$walk"
+      part() { if [ -e "$walk/$1.done" ]; then echo "$1: done before"; else shift_name=$1; shift; "$@"; touch "$walk/$shift_name.done"; fi; }
+      part strip python3 -I walking/border_strip.py pack "$data/work/walk_graph" "$data/work/land.geojson" "$walk/border-strip.bin" $(python3 -I -c "import json; print(*json.load(open('$sources')).get('ports', []))")
+      part water python3 -I walking/leave_out_water.py "$data/raw/openstreetmap.osm.pbf" "$data/work/walk_graph" "$data/work/land.geojson" "$data/work/tiles" "$walk/tiles_on_land" "$built/stations.raw.bin"
+      part input python3 -I walking/make_station_input.py stations "$built/stations.raw.bin" "$walk/own_stations.bin"
+      part tables walking/target/release/build_walking_tables "$data/work/walk_graph" "$walk/tiles_on_land/tiles.bin" "$walk/own_stations.bin" "$walk/own"
+      part pack python3 -I walking/pack_country.py "$walk/tiles_on_land" "$walk/own" "$data/$version/tiles" ;;
     *) echo "unknown step $step"; exit 1 ;;
   esac
 done

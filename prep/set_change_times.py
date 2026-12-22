@@ -17,6 +17,7 @@ import numpy as np
 
 from change_scheme import BUS, LARGE_EXTRA, LARGEST_EXTRA, PARTS, TRAIN, mode_sql, own_row, row_of
 from container import read_container, write_container
+from country_settings import country_settings
 
 NO_NUMBER = 65535
 country, database_file, folder = sys.argv[1:4]
@@ -32,11 +33,10 @@ sizes = connection.execute(
         JOIN trips t ON t.trip_id = s.trip_id JOIN routes r USING(route_id)
         JOIN stop_station p ON p.stop_id = s.stop_id JOIN stations i USING(station_id)
         WHERE {mode_sql(country)} = {TRAIN} GROUP BY i.station_index""").fetchall()
-# a country whose timetable names no platforms: the number counted from OpenStreetMap (count_platforms.py)
-if connection.execute("SELECT count(*) FROM duckdb_tables() WHERE table_name = 'station_platforms'").fetchall()[0][0]:
-    counted = dict(connection.execute("SELECT i.station_index, p.platforms FROM station_platforms p JOIN stations i USING(station_id)").fetchall())
-    sizes = [(index, name, max(platforms, counted.get(index, 0)), trains) for index, name, platforms, trains in sizes]
 station_rows = [row_of(0, 0)] * station_count
+# Some timetables name no platforms, or never say which one a train uses. Then the numbers of platforms stand in countries.json.
+known = country_settings(country).get("platform_counts", {})
+sizes = [(index, name, max(platforms, known.get(name, 0)), trains) for index, name, platforms, trains in sizes]
 for index, name, platforms, trains in sizes:
     station_rows[index] = row_of(platforms, trains)
 own = 0

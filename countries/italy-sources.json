@@ -1,5 +1,21 @@
 {
  "about": "The files the timetable of Italy is made of, in order of precedence. Only those with \"cleared\": true may be published. prep/merge_operator_feeds.py explains the fields, countries/italy.md the choice.",
+ "ports": [
+  "45.44,12.31",
+  "45.65,13.76",
+  "43.62,13.50",
+  "41.14,16.86",
+  "40.64,17.96",
+  "44.41,8.92",
+  "44.31,8.49",
+  "43.55,10.30",
+  "42.10,11.78",
+  "41.24,9.19",
+  "40.84,8.40",
+  "36.71,14.85",
+  "38.13,13.37",
+  "40.84,14.26"
+ ],
  "dates": {
   "weekday": [
    "20270107",
