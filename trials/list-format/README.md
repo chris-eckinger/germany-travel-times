@@ -1,0 +1,49 @@
+# Trial: a smaller file for the ready-made lists
+
+Nothing here is used by the site yet. Today's layout is `web/compact.js`. It is not deflate but already an adaptive range coder with a prediction from nearby tiles, so a better coder alone gains little. What is new is the prediction and the rounding.
+
+## The layout
+
+1. **Stations first.** For the stations that matter (50,000 to 97,000 of 244,000) the file holds the 24 hourly means at the station itself. The engine can write them: a station is evaluated like a tile that is 0 seconds from it.
+2. **Then the tiles, as corrections.** The decoder works out "walk + value of the station", the best of the tile's stations for every hour, from the walking tables the page has. In the direction "to the places" a walk also moves the clock, so part of the hour falls into the next one. The correction is predicted from earlier tiles with the same stations, and only the rest is stored.
+3. **24 hours as a few numbers.** The rest is written as shares in typical daily courses (24 x 24 numbers in the file's head, worked out per file). On most tiles few or none are needed.
+4. **Rounding by colour.** One step is 3 minutes up to 150 minutes and 2% beyond, as today. The encoder drops what costs more than it is worth: errors near a border between colour steps weigh about four times those far from one, and the mean of each daypart is held closer than the single hours. The decoder knows nothing of this, so the rule can be changed without touching the page.
+5. **Two rounds.** The coarse tile set (coarse tiles and the middle children of split ones) comes first with its stations. It can be read without the fine tiles' tables, and about 60% of the file gives a complete coarse picture. Compared with one round this costs between -1% and +2%.
+
+Nothing depends on tile or station numbers: every order comes from the tile list and the access lists. File and walking tables must belong together, though. With another country on, Germany's own access lists have to be passed, without the added stations.
+
+## Measured
+
+Against exact sums, calculated here from the site's data for 7 of the 16 views. See `results.md`. 34 files: 201.4 MB become 85.1 MB (42%). For all 96 files that gives about 235 MB instead of 546 MB; this includes about 5 MB for the hours without a connection, which stay exact as in `web/compact.js` and are not in the sizes of `results.md`. Saturday "from", Sunday "to" and the ticket views of Friday and Saturday are not measured.
+
+| Tried | Result |
+|---|---|
+| Hour by hour, station values learned from earlier tiles | larger than today (11 to 12 MB instead of 7.3) |
+| Tiles from similar tiles, 24 hours as typical courses | North: "from" 3.2 instead of 4.7 MB, "to" 6.0 instead of 7.3 |
+| With all stations in front | "from" 2.4 MB, "to" 4.7 MB |
+| With rounding by colour and only the stations that matter | "from" 1.8 MB, "to" 3.2 MB |
+| Friday from Monday to Thursday (all Germany, before the choice of stations) | "to" 2.9 instead of 4.0 MB, "from" hardly smaller; two downloads for one view |
+| Ticket view from the view without the limit | no gain |
+| A region from all Germany | 3.2 instead of 3.9 MB; two downloads |
+| All Germany as the sum of the regions | exact but for one place, which two regions share and all Germany counts once; five downloads instead of one, not built |
+| A second value per station, 15 or 30 minutes on | tiles smaller, file not |
+| Mixing four context models | no gain over one once the rounding is chosen by cost |
+
+## Files
+
+- `listcodec.c`: decoder (WebAssembly and native) and the arithmetic shared with the encoder; `listcodec_encoder.h`: the encoder's rounding.
+- `measure.c`: packs a file, reads it back, compares bit for bit, measures against exact values.
+- `time_wasm.mjs`: time and memory of the decoder in WebAssembly. `prepare.mjs`, `sums.c`: input for the measurements.
+
+```
+clang -O3 -ffp-contract=off -o measure measure.c -lm
+clang --target=wasm32 -O3 -nostdlib -ffreestanding -fno-builtin-memcpy -msimd128 -mbulk-memory -ffp-contract=off -Wl,--no-entry -Wl,--strip-all -o listcodec.wasm listcodec.c
+```
+
+`-ffp-contract=off` is needed: encoder and decoder must do the same arithmetic to the last bit.
+
+## Open
+
+- Memory: the trial decoder takes 372 MB, as it copies all walking tables and is not trimmed. That is too much for a phone and has to come down before it is used.
+- Not tried on a real phone or in the page. No check yet that a damaged file is always recognised.
+- The largest error of a single hour is about 45 minutes (today 14.5), at values of many hours. `largest=` lowers it, for more bytes.
