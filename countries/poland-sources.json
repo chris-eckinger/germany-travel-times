@@ -1,0 +1,303 @@
+{
+ "about": "The timetable files of Poland, read by prep/merge_feeds.py. Licences, dates and gaps: countries/poland.md.",
+ "same_name_metres": 200,
+ "same_name_train_metres": 400,
+ "sources": [
+  {
+   "id": "rail",
+   "file": "rail.zip",
+   "url": "https://mkuran.pl/gtfs/polish_trains.zip",
+   "publisher": "PKP Polskie Linie Kolejowe S.A.; Koleje Mazowieckie - KM sp. z o.o.; Mikołaj Kuranowski",
+   "licence": "re-use terms of PKP PLK and Koleje Mazowieckie"
+  },
+  {
+   "id": "wkd",
+   "file": "wkd.zip",
+   "url": "https://mkuran.pl/gtfs/wkd.zip",
+   "publisher": "Mikołaj Kuranowski",
+   "licence": "CC0 1.0"
+  },
+  {
+   "id": "warsaw",
+   "file": "warsaw.zip",
+   "url": "https://mkuran.pl/gtfs/warsaw.zip",
+   "publisher": "Zarząd Transportu Miejskiego w Warszawie; Mikołaj Kuranowski",
+   "licence": "re-use terms of ZTM Warszawa",
+   "days": {
+    "weekday": "20261222",
+    "friday": "20261222",
+    "saturday": "20270109",
+    "sunday": "20270110"
+   },
+   "leave_out_route_types": [
+    2
+   ]
+  },
+  {
+   "id": "upper-silesia",
+   "file": "upper-silesia.zip",
+   "url": "https://mkuran.pl/gtfs/gzm.zip",
+   "publisher": "Zarząd Transportu Metropolitalnego; Mikołaj Kuranowski",
+   "licence": "CC BY 4.0"
+  },
+  {
+   "id": "krakow-bus",
+   "file": "krakow-bus.zip",
+   "url": "https://gtfs.ztp.krakow.pl/GTFS_KRK_A.zip",
+   "publisher": "ZTP w Krakowie",
+   "licence": "CC BY 4.0"
+  },
+  {
+   "id": "krakow-bus-2",
+   "file": "krakow-bus-2.zip",
+   "url": "https://gtfs.ztp.krakow.pl/GTFS_KRK_M.zip",
+   "publisher": "ZTP w Krakowie",
+   "licence": "CC BY 4.0"
+  },
+  {
+   "id": "krakow-tram",
+   "file": "krakow-tram.zip",
+   "url": "https://gtfs.ztp.krakow.pl/GTFS_KRK_T.zip",
+   "publisher": "ZTP w Krakowie",
+   "licence": "CC BY 4.0"
+  },
+  {
+   "id": "lodz",
+   "file": "lodz.zip",
+   "url": "https://otwarte.miasto.lodz.pl/wp-content/uploads/2025/06/GTFS.zip",
+   "publisher": "Urząd Miasta Łodzi, Zarząd Dróg i Transportu",
+   "licence": "open licence of the city portal, source to be named"
+  },
+  {
+   "id": "lodz-suburban",
+   "file": "lodz-suburban.zip",
+   "url": "https://github.com/qbx-tt/gtfs-lodz-suburban",
+   "publisher": "GTFS Łódź Suburban",
+   "licence": "CC BY 4.0",
+   "copies": [
+    "lodz"
+   ]
+  },
+  {
+   "id": "lodz-railway-bus",
+   "file": "lodz-railway-bus.zip",
+   "url": "https://gtfs.kasznia.net/",
+   "publisher": "Łódzka Kolej Aglomeracyjna; Kasznia",
+   "licence": "CC BY 4.0",
+   "copies": [
+    "rail"
+   ]
+  },
+  {
+   "id": "wroclaw",
+   "file": "wroclaw.zip",
+   "url": "https://open-data.cui.wroclaw.pl/hdb/metadane/13/",
+   "publisher": "Urząd Miejski Wrocławia",
+   "licence": "CC0 1.0"
+  },
+  {
+   "id": "poznan",
+   "file": "poznan.zip",
+   "url": "https://www.ztm.poznan.pl/otwarte-dane/gtfsfiles/",
+   "publisher": "ZTM Poznań",
+   "licence": "re-use terms of ZTM Poznań",
+   "days": {
+    "weekday": "20261217",
+    "friday": "20261218",
+    "saturday": "20261219",
+    "sunday": "20261220"
+   }
+  },
+  {
+   "id": "gdansk",
+   "file": "gdansk.zip",
+   "url": "https://ckan.multimediagdansk.pl/dataset/tristar",
+   "publisher": "ZTM w Gdańsku",
+   "licence": "CC BY",
+   "days": {
+    "weekday": "20270105",
+    "friday": "20270105",
+    "saturday": "20270102",
+    "sunday": "20270103"
+   }
+  },
+  {
+   "id": "gdynia",
+   "file": "gdynia.zip",
+   "url": "https://otwartedane.gdynia.pl/dataset/informacje-o-rozkladach-jazdy-i-lokalizacji-przystankow",
+   "publisher": "ZKM Gdynia",
+   "licence": "CC BY",
+   "copies": [
+    "gdansk"
+   ]
+  },
+  {
+   "id": "wejherowo",
+   "file": "wejherowo.zip",
+   "url": "https://mkuran.pl/gtfs/wejherowo.zip",
+   "publisher": "Mikołaj Kuranowski",
+   "licence": "CC0 1.0",
+   "days": {
+    "weekday": "20261217",
+    "friday": "20261218",
+    "saturday": "20261219",
+    "sunday": "20261227"
+   },
+   "copies": [
+    "gdynia"
+   ]
+  },
+  {
+   "id": "szczecin",
+   "file": "szczecin.zip",
+   "url": "https://www.zditm.szczecin.pl/storage/gtfs/gtfs.zip",
+   "publisher": "ZDiTM Szczecin",
+   "licence": "CC0 1.0"
+  },
+  {
+   "id": "bydgoszcz",
+   "file": "bydgoszcz.zip",
+   "url": "https://mkuran.pl/gtfs/bydgoszcz.zip",
+   "publisher": "Mikołaj Kuranowski",
+   "licence": "CC0 1.0"
+  },
+  {
+   "id": "torun",
+   "file": "torun.zip",
+   "url": "https://mkuran.pl/gtfs/torun.zip",
+   "publisher": "Mikołaj Kuranowski",
+   "licence": "CC0 1.0"
+  },
+  {
+   "id": "lublin",
+   "file": "lublin.zip",
+   "url": "https://mkuran.pl/gtfs/lublin.zip",
+   "publisher": "Mikołaj Kuranowski",
+   "licence": "CC0 1.0"
+  },
+  {
+   "id": "radom",
+   "file": "radom.zip",
+   "url": "https://mkuran.pl/gtfs/radom.zip",
+   "publisher": "Mikołaj Kuranowski",
+   "licence": "CC0 1.0",
+   "days": {
+    "weekday": "20261217",
+    "friday": "20261218",
+    "saturday": "20261219",
+    "sunday": "20261220"
+   }
+  },
+  {
+   "id": "kielce",
+   "file": "kielce.zip",
+   "url": "https://mkuran.pl/gtfs/kielce.zip",
+   "publisher": "ZTM w Kielcach; Mikołaj Kuranowski",
+   "licence": "re-use terms of the city of Kielce"
+  },
+  {
+   "id": "rzeszow",
+   "file": "rzeszow.zip",
+   "url": "https://mkuran.pl/gtfs/rzeszow.zip",
+   "publisher": "ZTM w Rzeszowie; Mikołaj Kuranowski",
+   "licence": "re-use terms of the city of Rzeszów"
+  },
+  {
+   "id": "rzeszow-country",
+   "file": "rzeszow-country.zip",
+   "url": "https://www.mpkrzeszow.pl/otwartedane",
+   "publisher": "PKS w Rzeszowie S.A.; kmrzeszow.live",
+   "licence": "CC BY 4.0",
+   "days": {
+    "weekday": "20261217",
+    "friday": "20261218",
+    "saturday": "20261219",
+    "sunday": "20261220"
+   }
+  },
+  {
+   "id": "gorzow",
+   "file": "gorzow.zip",
+   "url": "https://mkuran.pl/gtfs/gorzow_wlkp.zip",
+   "publisher": "Mikołaj Kuranowski",
+   "licence": "CC0 1.0",
+   "days": {
+    "weekday": "20261217",
+    "friday": "20261218",
+    "saturday": "20261219",
+    "sunday": "20261220"
+   }
+  },
+  {
+   "id": "elblag",
+   "file": "elblag.zip",
+   "url": "https://mkuran.pl/gtfs/elblag.zip",
+   "publisher": "Mikołaj Kuranowski",
+   "licence": "CC0 1.0",
+   "days": {
+    "weekday": "20261217",
+    "friday": "20261218",
+    "saturday": "20261219",
+    "sunday": "20261220"
+   }
+  },
+  {
+   "id": "elk",
+   "file": "elk.zip",
+   "url": "https://mkuran.pl/gtfs/elk.zip",
+   "publisher": "Mikołaj Kuranowski",
+   "licence": "CC0 1.0"
+  },
+  {
+   "id": "kalisz",
+   "file": "kalisz.zip",
+   "url": "https://gtfs.kasznia.net/",
+   "publisher": "Kaliskie Linie Autobusowe; Kasznia",
+   "licence": "CC BY 4.0"
+  },
+  {
+   "id": "kalisz-others",
+   "file": "kalisz-others.zip",
+   "url": "https://gtfs.kasznia.net/",
+   "publisher": "operators around Kalisz; Kasznia",
+   "licence": "CC BY 4.0",
+   "copies": [
+    "kalisz"
+   ]
+  },
+  {
+   "id": "kalisz-pks",
+   "file": "kalisz-pks.zip",
+   "url": "https://gtfs.kasznia.net/",
+   "publisher": "PKS Kalisz; Kasznia",
+   "licence": "CC BY 4.0",
+   "days": {
+    "weekday": "20261217",
+    "friday": "20261218",
+    "saturday": "20261219",
+    "sunday": "20261220"
+   },
+   "copies": [
+    "kalisz",
+    "kalisz-others"
+   ]
+  },
+  {
+   "id": "sroda",
+   "file": "sroda.zip",
+   "url": "https://gtfs.kasznia.net/",
+   "publisher": "Kombus; Kasznia",
+   "licence": "CC BY 4.0",
+   "copies": [
+    "poznan"
+   ]
+  },
+  {
+   "id": "ferries",
+   "file": "ferries.zip",
+   "url": "https://mkuran.pl/gtfs/polsca_ferries.zip",
+   "publisher": "POLSCA Baltic Ferries; Mikołaj Kuranowski",
+   "licence": "CC BY 4.0"
+  }
+ ]
+}

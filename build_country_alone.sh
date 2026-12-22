@@ -1,0 +1,52 @@
+#!/bin/bash
+# Builds a country that stands alone: from more than one timetable file, without Germany's data and without joining it to a neighbour.
+#
+#   ./build_country_alone.sh <country> [tiles|merge|timetable|walking|deliver] ...      without a step: all of them, in this order
+#
+# Needs in data/<country>/raw: the timetable files of countries/<country>-sources.json, openstreetmap.osm.pbf and
+# kontur_population.gpkg; and data/outlines/germany.geojson (outline of relation 51477, for the ticket rule only).
+# build_country.sh does the joining later; from country-data/<country> it gets timetable.zip.
+set -euo pipefail
+cd "$(dirname "$0")"
+country=$1; shift
+steps=${*:-tiles merge timetable walking deliver}
+data=data/$country; work=$data/work; outlines=germany=data/outlines/germany.geojson,$country=$work/land.geojson
+setting() { python3 -I -c "import json,sys; value=json.load(open('countries.json'))['neighbours']['$country']; print($1)"; }
+mkdir -p "$work/tmp" "$data/raw"
+kinds="weekday friday saturday sunday"
+
+for step in $steps; do
+  echo "== $country: $step"
+  case $step in
+    tiles)
+      [ -e "$work/walk_graph/graph.json" ] || walking/target/release/extract_walk_graph "$data/raw/openstreetmap.osm.pbf" "$work/walk_graph" "$(setting "value['outline_relation']")"
+      python3 -I walking/make_tiles.py germany "$work/walk_graph" "$(setting "value['outline_relation']")" "$work/tiles_coarse.bin" "$work/land.geojson"
+      : > "$work/no_tiles.bin"       # no first country whose tiles would have to be left out
+      python3 -I walking/make_country_tiles.py "$work/tiles_coarse.bin" "$work/no_tiles.bin" "$data/raw/kontur_population.gpkg" 20 "$work/tiles" ;;
+    merge)
+      python3 -I prep/merge_feeds.py "countries/$country-sources.json" "$data/raw" "$(setting "','.join(f'{kind}={day}' for kind, day in value['days'].items())")" "$data/raw/timetable.zip" "$work/merge.json" ;;
+    timetable)
+      rm -rf "$work/feed.duckdb" "$data/raw/feed"; mkdir -p "$data/raw/feed" "$data/built"
+      unzip -qo "$data/raw/timetable.zip" -d "$data/raw/feed"
+      python3 -I prep/load_feed.py "$data/raw/feed" "$work/feed.duckdb" "$work" "$(date -r "$data/raw/timetable.zip" +%Y%m%d)"
+      rm -r "$data/raw/feed"
+      python3 -I prep/prepare_country.py "$country" "$work/feed.duckdb"
+      python3 -I prep/select_service_days.py "$work/feed.duckdb" "$work/tmp" $(setting "' '.join(f'{kind}={day}' for kind, day in value['days'].items())")
+      python3 -I prep/build_stations.py "$work/feed.duckdb" "$work/tmp" "$data/built"
+      python3 -I prep/build_change_times.py "$data/raw/timetable.zip" "$work/feed.duckdb" "$data/built/change-times.bin"
+      for kind in $kinds; do python3 -I prep/build_service_day.py "$work/feed.duckdb" "$work/tmp" $kind "$data/built" "$country" "$outlines"; done ;;
+    walking)
+      python3 -I walking/leave_out_water.py "$data/raw/openstreetmap.osm.pbf" "$work/walk_graph" "$work/land.geojson" "$work/tiles" "$work/tiles_on_land" "$data/built/stations.raw.bin"
+      rm -rf "$work/walk"; mkdir -p "$work/walk"
+      python3 -I walking/make_station_input.py stations "$data/built/stations.raw.bin" "$work/walk/own_stations.bin"
+      walking/target/release/build_walking_tables "$work/walk_graph" "$work/tiles_on_land/tiles.bin" "$work/walk/own_stations.bin" "$work/walk/own"
+      python3 -I walking/pack_country.py "$work/tiles_on_land" "$work/walk/own" "$data/tiles" ;;
+    deliver)     # what goes into the repository
+      target=country-data/$country; rm -rf "$target"; mkdir -p "$target"
+      cp "$data"/built/{stations,change-times,service-day-weekday,service-day-friday,service-day-saturday,service-day-sunday}.bin "$data"/tiles/* "$work/land.geojson" "$target/"
+      cp "$work/tiles_on_land/water-tiles.json" "$work/merge.json" "$target/"
+      python3 -I prep/repack_zip.py "$data/raw/timetable.zip" "$target/timetable.zip"
+      ls -l "$target"; du -sm "$target" ;;
+    *) echo "unknown step $step"; exit 1 ;;
+  esac
+done

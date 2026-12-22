@@ -372,6 +372,8 @@ Fields of an entry: `name`; `outline_relation` (OpenStreetMap boundary relation)
 
 A country is a package of its own (`data/<country>/`): own station numbers from 0, own service days, footpaths and tiles. It never changes because another country is added. `prepare_country.py` takes out stop events where nobody may board or alight (border points) and merges platforms. A service day of a neighbour has one stream more than a German one, `hop_deutschlandticket` (u8, 1 = the ticket counts on this hop), because a trip can lose its cover at a border.
 
+**A country with several timetable files, or built before it is joined:** `./build_country_alone.sh <country>` (steps `tiles`, `merge`, `timetable`, `walking`, `deliver`). `merge_feeds.py` puts the files listed in `countries/<country>-sources.json` into one timetable: it keeps the trips of the four days (a file that does not cover them may name other dates), writes out trips given by headway, joins trips a passenger stays seated between, puts stops of one name together and leaves out double trips. `deliver` copies the finished files to `country-data/<country>/`. Sources, licences, gaps and checks: `countries/<country>.md`. `timetable.zip` from that folder is the raw file `build_country.sh` needs for the joining.
+
 ## Joining at the border
 
 `link_countries.py <first> <second> …` compares two countries' packages and writes `data/<second>/link-<first>/`. A false connection is worse than a missing one, so whatever is not certain stays apart.
