@@ -63,6 +63,13 @@ The walking tables go through the reader in pieces of 8192 tiles, so they are ne
 
 A file is used only if its check sum is right, the walking tables are the ones it was made with, and the values come out as the encoder had them. Anything else gives no result, and the page calculates. Tried with one file: 200 files with one changed bit, 100 cut short, an empty file, an error page, a file of the old layout, and four kinds of changed walking tables. All were refused. With other station numbers in the access lists the same file gives the same values.
 
+## Pictures
+
+`picture-germany.png` and `picture-city.png` (Cologne, 50 km across): the list West, "from the places", Monday to Thursday; exact, today's file and the new one side by side, made with `picture.py`.
+
+- In the map colours no seam and no pattern is to be seen, neither for the shown value nor for a single hour (8 to 9).
+- The error maps differ. Today's errors are fine grain, tile by tile. The new ones form patches a few kilometres wide in which all tiles are a few minutes too long or too short, since the error of a station carries over to the tiles around it. Full colour stands for 6 minutes or 4% of the value. In the map this can move a colour border by a tile or so over such a patch.
+
 ## Open
 
 - Not tried on a real phone or in the page yet.
