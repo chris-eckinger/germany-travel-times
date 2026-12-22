@@ -1,6 +1,6 @@
 // The map: a street map in the background (if its service answers), the hexagons underneath its labels, the outline of
 // the selected tile and the markers of the places.
-import { settings } from "./settings.js?v=d2ba1b5cc0";
+import { settings } from "./settings.js?v=0bab366ea3";
 
 const maplibregl = globalThis.maplibregl;
 const EMPTY = { type: "FeatureCollection", features: [] };

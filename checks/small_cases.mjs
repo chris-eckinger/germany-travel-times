@@ -24,9 +24,9 @@ function makeStations() {
 }
 // One timetable in four has one change time for everything; the others have parts by kind of vehicle and stations with an extra for trains.
 function makeChangeTimes(count) {
-  const part = () => 15 * (1 + whole(13));
-  if (whole(4) === 0) { const same = part(); return { sameForAll: true, change_row: new Uint8Array(count), change_rows: Int32Array.of(same, same, same, 0) }; }
-  const rows = [90, 120, 150, 0, 90, 120, 150, 75, 90, 120, 150, 150, part(), part(), part(), whole(2) * part()];
+  const part = () => 15 * (1 + whole(13)), longPart = () => 15 * (1 + whole(123));
+  if (whole(4) === 0) { const same = whole(4) === 0 ? longPart() : part(); return { sameForAll: true, change_row: new Uint8Array(count), change_rows: Int32Array.of(same, same, same, 0) }; }
+  const rows = [90, 120, 150, 0, 90, 120, 150, 75, 90, 120, 150, 150, ...(whole(4) === 0 ? [longPart(), longPart(), longPart(), 0] : [part(), part(), part(), whole(2) * part()])];
   return { sameForAll: false, change_row: Uint8Array.from({ length: count }, () => whole(4)), change_rows: Int32Array.from(rows) };
 }
 function makeDay(stationCount) {
