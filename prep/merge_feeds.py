@@ -104,7 +104,7 @@ for priority, feed in enumerate(feeds):
             if table + ".txt" in inside:
                 with archive.open(inside[table + ".txt"]) as source, open(f"{work}/{table}.txt", "wb") as target:
                     shutil.copyfileobj(source, target, 1 << 22)
-        if "transfers.txt" in inside:
+        if "transfers.txt" in inside and not feed.get("ignore_change_times"):     # an operator's own rule would hold for all trains
             for row in csv.DictReader(io.TextIOWrapper(archive.open(inside["transfers.txt"]), "utf-8-sig", errors="replace")):
                 transfer_rows.append((key, {(name or "").strip(): (value or "").strip() for name, value in row.items() if isinstance(value, str)}))
     for table, wanted in COLUMNS.items():
