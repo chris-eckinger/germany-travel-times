@@ -112,11 +112,11 @@
     "licence_url": null
    },
    "walking_paths_url": "https://ftp5.gwdg.de/pub/misc/openstreetmap/download.geofabrik.de/europe-latest.osm.pbf",
-   "ticket_rule": "none",
-   "links": [],
+   "ticket_rule": "nowhere",
+   "links": ["hungary", "serbia", "bulgaria", "ukraine", "moldova"],
    "notes": [
-    "Times are Romanian time, one hour ahead of Germany.",
-    "Country buses are missing except in the counties of Vrancea and Buzău and around Bistrița, so many villages look worse connected than they are."
+    "Times are on the German clock, one hour behind Romanian time.",
+    "Only trains are included. City and country buses are missing because their timetables have no confirmed licence, so most places look worse connected than they are."
    ]
   },
   "bulgaria": {
@@ -139,11 +139,11 @@
     "licence_url": null
    },
    "walking_paths_url": "https://ftp5.gwdg.de/pub/misc/openstreetmap/download.geofabrik.de/europe-latest.osm.pbf",
-   "ticket_rule": "none",
-   "links": [],
+   "ticket_rule": "nowhere",
+   "links": ["romania", "serbia", "north-macedonia", "greece", "turkey"],
    "notes": [
-    "Times are Bulgarian time, one hour ahead of Germany.",
-    "Most country buses are missing, so many villages look worse connected than they are. City buses in Plovdiv, Stara Zagora, Sliven, Dobrich, Kazanlak and Veliko Tarnovo are missing on Saturdays and Sundays."
+    "Times are on the German clock, one hour behind Bulgarian time.",
+    "The city traffic of Sofia, coaches between cities and country buses are missing, so many places look worse connected than they are. City buses in Plovdiv, Stara Zagora, Sliven, Dobrich and Kazanlak are missing on Saturdays and Sundays."
    ]
   },
   "greece": {
@@ -166,10 +166,10 @@
     "licence_url": null
    },
    "walking_paths_url": "https://ftp5.gwdg.de/pub/misc/openstreetmap/download.geofabrik.de/europe-latest.osm.pbf",
-   "ticket_rule": "none",
-   "links": [],
+   "ticket_rule": "nowhere",
+   "links": ["bulgaria", "albania", "north-macedonia", "turkey", "italy"],
    "notes": [
-    "Times are Greek time, one hour ahead of Germany.",
+    "Times are on the German clock, one hour behind Greek time.",
     "Only trains, Athens, Thessaloniki and the ferries of one group of companies are included. Long-distance coaches, the buses of all other cities and most island ferries are missing."
    ]
   }

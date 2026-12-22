@@ -2,42 +2,69 @@
 
 How the data of Romania was put together, and what is missing. All addresses, licences and dates per file: `countries/sources/romania.json`; the numbers of the finished build: `country-data/romania/contents.json`. Sources read on 22 December 2026.
 
-**Would the map be useful?** Yes for trains and about 30 cities. In the countryside it mostly shows the way to the next railway station, because country buses exist only for three counties.
+**State:** timetables, stations and change times are finished in two versions. The walks and tiles are not calculated yet.
+
+**Would the map be useful?** With cleared sources only it is a railway map: every train in Romania and nothing else. With all sources it would add about 30 cities.
+
+| | Cleared (in `country-data/romania/`) | Complete (not in this repository) |
+|---|---|---|
+| Trips Monday to Thursday / Friday / Saturday / Sunday | 1,781 / 1,812 / 1,573 / 1,571 | 83,925 / 83,990 / 53,970 / 53,885 |
+| of these from the railway file, with about 100 buses of the railway | all | the same |
+| Stations, of these with trains | 1,692, 1,631 | 11,773, 1,631 |
+| Residents within 1 km of a stop, straight line | 14% | 44% |
+| Residents within 3 km of a railway station, straight line | 49% | 49% |
+
+Cleared are 2.1% of the trips from Monday to Thursday, but all of the trains.
 
 ## Build
 
-`./build_alone.sh romania` (needs the downloaded files in `data/romania/raw/`). `MERGE_OPTIONS=--cleared-only` leaves out every file whose licence is not confirmed; without building anew, `built/trip-sources.bin` says for every trip which file it comes from.
+`./build_alone.sh romania` with the downloaded files in `data/romania/raw/`. It leaves out every file whose licence is not confirmed. `VERSION=complete` takes all of them and must not be pushed. Every trip id begins with the id of its source; `built/trip-sources.bin` holds the same as numbers.
 
 ## Sources
 
 | What | Licence | Used |
 |---|---|---|
-| All railway companies, made from the official open timetable (data.gov.ro) by jbb.ghsq.de | OGL-ROU-1.0: free use, also commercial. Credit: "Conține informații publice în baza Licenței pentru Guvernare Deschisă v1.0". Stop positions ODbL, © OpenStreetMap contributors | yes |
-| Galați | CC BY 4.0, stated by the maker | yes |
-| Buzău county buses, made by a private person; many times between two stops are estimated there | MIT | yes |
-| FlixBus | ODbL, as named by the French national access point | yes, the part in Romania and one stop beyond |
-| 27 city and county files: Bucharest, Cluj, Iași, Timișoara, Brașov, Constanța, Craiova, Sibiu, Oradea, Arad, Brăila, Bistrița, Buzău, Vrancea county, Focșani, Satu Mare, Suceava, Botoșani, Zalău, Târgoviște, Tulcea, Reșița, Mediaș, Dej, Călărași, Râmnicu Sărat, Sinaia, Odorheiu Secuiesc | none stated at the source: **not cleared** | yes, marked |
+| All railway companies, made from the official open timetable (data.gov.ro) by jbb.ghsq.de | OGL-ROU-1.0: free use, also commercial. Credit: "Conține informații publice în baza Licenței pentru Guvernare Deschisă v1.0". Its stop positions are ODbL, © OpenStreetMap contributors | yes; the positions only in the complete version |
+| Station positions of data.gov.ro-gtfs-exporter (github.com/vasile) | MIT, © Vasile Coțovanu; the licence text has to go along | in the cleared version |
+| Galați | CC BY 4.0 stated by the maker, but stops and routes are taken from OpenStreetMap (ODbL, share-alike) and times from the website of the operator, without a licence: **not cleared** | only in the complete version |
+| Buzău county buses, made by a private person; many times between two stops are estimated there | MIT stated by the maker, but stops come from OpenStreetMap (ODbL) and from the Buzău city file: **not cleared** | only in the complete version |
+| FlixBus | ODbL | no: handled once for all countries |
+| 27 city and county files: Bucharest, Cluj, Iași, Timișoara, Brașov, Constanța, Craiova, Sibiu, Oradea, Arad, Brăila, Bistrița, Buzău, Vrancea county, Focșani, Satu Mare, Suceava, Botoșani, Zalău, Târgoviște, Tulcea, Reșița, Mediaș, Dej, Călărași, Râmnicu Sărat, Sinaia, Odorheiu Secuiesc | none stated at the source: **not cleared** | only in the complete version |
 | Ploiești | the address answers with a robot check | no |
 | Galați minibuses and Danube ferry | the address blocks this kind of machine | no |
 
 The community project Transitous names CC0 for Bucharest and Vrancea and CC BY-SA 4.0 for Cluj, Iași and Sibiu. That is second-hand and was not found with the publishers.
 
+**What depends on ODbL (share-alike):** in the complete version the positions of the railway stations, and the stops of Galați, Buzău county and Brașov. In the cleared version nothing in the timetable: all 1,702 stations have a position in the MIT file under the same official number. The two differ by 62 m in the middle; 82 stations, nearly all of them small halts, lie more than 1 km apart, the worst 6.6 km (Vișeu de Jos). Spot checks of these are still to be done, and walks to such a halt will be wrong. The walking paths are ODbL in every country of this project.
+
 ## Days
 
-6 and 7 January are public holidays in Romania, school holidays last until about 10 January, and several files end around New Year. So there is no date that is normal everywhere. Each file stands with its own dates (`days` in the sources file); in the merged timetable they all run on 7, 8, 2 and 3 January 2027.
+| | Dates |
+|---|---|
+| **Trains** | **7, 8, 2 and 3 January 2027**, as in the other countries, so trains to Hungary and Bulgaria can be joined |
+| Timișoara, Brașov, Suceava | 14 to 17 January, because their files treat 7 January as a holiday |
+| Bucharest, Iași, Galați, Buzău city, Satu Mare, Râmnicu Sărat, Sinaia, Odorheiu Secuiesc | 17 to 20 December 2026, because their files end between 30 December and 7 January |
+| All others | 7, 8, 2 and 3 January; as many trips as in any normal week |
 
-- **Trains: 14 to 17 January.** Where trains run every day this is the same as on 7, 8, 2 and 3 January.
-- **Timișoara, Brașov, Suceava: 14 to 17 January**, because their files treat 7 January as a holiday.
-- **Bucharest, Iași, Galați, Buzău city, Satu Mare, Râmnicu Sărat, Sinaia, Odorheiu Secuiesc: 17 to 20 December**, because their files end between 30 December and 7 January.
-- All others: 7, 8, 2 and 3 January, whose number of trips is that of any normal week.
+6 and 7 January are public holidays in Romania. Of the usual train calls at larger stations 3.0% are missing on 6 January and none on the four chosen days.
 
-Times are Romanian time (`time_zone` Europe/Bucharest in `countries.json`), one hour ahead of Central European Time; nothing is converted. FlixBus publishes in UTC and was moved by two hours.
+**Clock:** all files are on the German clock, one hour behind Romanian time, `timetable.zip` too. A trip that would start before midnight stands in the kind of day before (10 trains). `time_zone` in `countries.json` is Europe/Bucharest.
+
+**Foreign stations:** Lőkösháza, Biharkeresztes, Nyírábrány and Kötegyán in Hungary and Ruse in Bulgaria. The source ends every train there or at the last Romanian station, also those that go on further abroad. The rest has to come from the neighbours' files.
+
+**Platforms and change times:** none of the sources names platforms for trains. So no station counts as large, and București Nord (428 trains on a Thursday), Brașov (216) and Ploiești Sud (167) have the change times of a small station. Too short; a rule by the number of trains alone would be needed.
 
 ## Errors in the files, and what was done
 
-- **Weekdays in the railway file are mirrored.** Most trains that do not run daily have Friday and Saturday, Thursday and Sunday, Monday and Wednesday interchanged. Found by comparing with another conversion of the same official data for the year 2025/26 (week of 9 November 2026, 2,065 trains with one clear partner): as stored 81.2% of the trains have the right week, mirrored 97.6%, mirrored except for eight patterns that are stored correctly 99.2%. That last rule is used (`weekdays` in the sources file). Without it, Saturdays would have more trains than weekdays. If the publisher repairs the file, the rule must go: compare the number of trains on a Thursday and a Saturday first.
+- **Weekdays in the railway file are mirrored.** The weekly pattern of trains that do not run daily has Friday and Saturday, Thursday and Sunday, Monday and Wednesday interchanged, except for eight patterns that are stored correctly. Single dates on which a train does not run are stored correctly. The repair (`weekdays` in the sources file) treats the two apart: the usual week is the most frequent one within six weeks before and after; a day that differs from it is kept as stored, all others are read mirrored. Tests:
+  - Against another conversion of the official data for the whole year 2025/26, 2,017 trains, every third date: 9.8% of the train-days are wrong as stored, 0.23% after the repair. The eight patterns were found with these data, so this test is not fully independent.
+  - Against the days on which Astra Trans Carpatic says its 15 trains do not run (published on its own website), 22 December to 14 February: 825 of 825 train-days right. These trains run daily, so this tests the single dates, not the mirrored weeks.
+  - Trains per day: 1,781, 1,812, 1,573, 1,571. As stored, Saturdays would have more trains than weekdays.
+  - If the publisher repairs the file, the rule must go. Compare a Thursday with a Saturday first.
+- **Train times** compared with the timetable Transferoviar Călători publishes itself: 62 of 64 trains the same at every station, two differ at some stations.
 - **Rides that take up to 24 hours to the next stop** in the files made with the TransitData program (Bistrița, Craiova, Brăila, Oradea and others): one wrong value per line. Rides of an hour or more that would be slower than walking are replaced by the distance at 20 km/h; the start time is kept. In Bistrița and Craiova this touches many trips, so times there are less certain.
-- Trips that repeat another one of the same day are left out once (about 2,300, half of them in Bistrița).
+- Departures at two platforms of the same name count from the second one, so a few bus trips are one or two minutes shorter.
+- Trips that repeat another one of the same day are left out once (about 1,900, half of them in Bistrița).
 
 ## Gaps by region
 
@@ -45,3 +72,8 @@ Times are Romanian time (`time_zone` Europe/Bucharest in `countries.json`), one 
 - **Cities without a file:** Ploiești, Pitești, Bacău, Baia Mare, Târgu Mureș, Alba Iulia, Râmnicu Vâlcea, Drobeta-Turnu Severin, Târgu Jiu, Hunedoara and Deva, Piatra Neamț, Slatina, Giurgiu, Alexandria, Slobozia, Vaslui, Sfântu Gheorghe, Miercurea Ciuc and smaller ones.
 - **Satu Mare** has no weekend service in its file; whether buses run then is not known.
 - **The Danube delta** has no ships except the town ferry of Tulcea.
+
+## Not checked
+
+- Bus times against an official planner. 242 trips of all sources and kinds of day were compared with the raw files by a separate script: first and last stop and time agree except for the repairs named above.
+- The mirrored weeks of 2026/27 against the railway's own planner: it has a robot check, and the official open data could not be reached.

@@ -1,6 +1,7 @@
 {
  "about": "The timetable files of Bulgaria, in order of preference; prep/merge_feeds.py explains the fields. Read on 22 December 2026.",
  "time_zone": "Europe/Sofia",
+ "clock_shift_seconds": -3600,
  "days": {
   "weekday": "20270107",
   "friday": "20270108",
@@ -803,23 +804,6 @@
      }
     }
    ]
-  },
-  {
-   "id": "flixbus",
-   "name": "FlixBus long-distance coaches",
-   "file": "flixbus.zip",
-   "url": "https://gtfs.gis.flix.tech/gtfs_generic_eu.zip",
-   "cleared": true,
-   "licence": "ODbL",
-   "licence_url": "https://opendatacommons.org/licenses/odbl/1-0/",
-   "days": {
-    "weekday": "20270107",
-    "friday": "20270108",
-    "saturday": "20270102",
-    "sunday": "20270103"
-   },
-   "shift_seconds": 7200,
-   "inside_only": true
   }
  ]
 }

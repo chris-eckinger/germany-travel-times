@@ -1,6 +1,7 @@
 {
  "about": "The timetable files of Romania, in order of preference; prep/merge_feeds.py explains the fields. Read on 22 December 2026.",
  "time_zone": "Europe/Bucharest",
+ "clock_shift_seconds": -3600,
  "days": {
   "weekday": "20270107",
   "friday": "20270108",
@@ -17,10 +18,10 @@
    "licence": "OGL-ROU-1.0 for the timetable, ODbL for stop positions",
    "licence_url": "https://data.gov.ro/base/images/logoinst/OGL-ROU-1.0.pdf",
    "days": {
-    "weekday": "20270114",
-    "friday": "20270115",
-    "saturday": "20270116",
-    "sunday": "20270117"
+    "weekday": "20270107",
+    "friday": "20270108",
+    "saturday": "20270102",
+    "sunday": "20270103"
    },
    "weekdays": {
     "stored_correctly": [
@@ -33,6 +34,14 @@
      "1000011",
      "1111000"
     ]
+   },
+   "train_number_in_line": true,
+   "positions_if_cleared": {
+    "file": "rail-positions.zip",
+    "geojson": "data.gov.ro-gtfs-exporter-master/cfr.webgis.ro/stops.geojson",
+    "id": "station_id",
+    "url": "https://github.com/vasile/data.gov.ro-gtfs-exporter",
+    "licence": "MIT"
    }
   },
   {
@@ -145,8 +154,8 @@
    "name": "Galați (Transurb)",
    "file": "galati.zip",
    "url": "https://github.com/Steinhagen/gtfs-galati/releases/download/gtfs-latest/gtfs-transurb.zip",
-   "cleared": true,
-   "licence": "CC BY 4.0",
+   "cleared": false,
+   "licence": "CC BY 4.0 stated by the maker, but stops and routes come from OpenStreetMap (ODbL, share-alike) and times from the operator's website, without a licence",
    "licence_url": "https://creativecommons.org/licenses/by/4.0/",
    "days": {
     "weekday": "20261217",
@@ -250,8 +259,8 @@
    "name": "Buzău county buses",
    "file": "buzau-county.zip",
    "url": "https://github.com/Andrei7506238/Buzau-Transit-Open-GTFS/releases/download/gtfs-latest/buzau-gtfs.zip",
-   "cleared": true,
-   "licence": "MIT",
+   "cleared": false,
+   "licence": "MIT stated by the maker, but stops come from OpenStreetMap (ODbL, share-alike) and from the Buzău city file, whose licence is not stated",
    "licence_url": "https://opensource.org/license/mit",
    "days": {
     "weekday": "20270107",
@@ -484,23 +493,6 @@
     "saturday": "20261219",
     "sunday": "20261220"
    }
-  },
-  {
-   "id": "flixbus",
-   "name": "FlixBus long-distance coaches",
-   "file": "flixbus.zip",
-   "url": "https://gtfs.gis.flix.tech/gtfs_generic_eu.zip",
-   "cleared": true,
-   "licence": "ODbL",
-   "licence_url": "https://opendatacommons.org/licenses/odbl/1-0/",
-   "days": {
-    "weekday": "20270107",
-    "friday": "20270108",
-    "saturday": "20270102",
-    "sunday": "20270103"
-   },
-   "shift_seconds": 7200,
-   "inside_only": true
   }
  ]
 }

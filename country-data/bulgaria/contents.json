@@ -1,0 +1,373 @@
+{
+ "country": "bulgaria",
+ "stations": 2754,
+ "train_stations": 659,
+ "days": {
+  "weekday": {
+   "date": 20270107,
+   "trips": 9790,
+   "hops": 227620
+  },
+  "friday": {
+   "date": 20270108,
+   "trips": 9790,
+   "hops": 227620
+  },
+  "saturday": {
+   "date": 20270102,
+   "trips": 2635,
+   "hops": 54795
+  },
+  "sunday": {
+   "date": 20270103,
+   "trips": 2636,
+   "hops": 54757
+  }
+ },
+ "tiles": null,
+ "walking_paths": {
+  "source": "OpenStreetMap, cut out of the Europe extract of Geofabrik (GWDG mirror)",
+  "licence": "ODbL, © OpenStreetMap contributors",
+  "walkable_ways": 1109493,
+  "nodes": 11710478,
+  "undirected_edges": 12286659,
+  "total_kilometres": 419498
+ },
+ "residents": {
+  "source": "Kontur Population, release of 1 November 2023",
+  "licence": "CC BY 4.0"
+ },
+ "sources": [
+  {
+   "id": "rail",
+   "name": "BDZ passenger trains",
+   "file": "rail.zip",
+   "url": "https://gtfs.livetransport.eu/gtfs/bdz.zip",
+   "cleared": true,
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+   "days": {
+    "weekday": "20270107",
+    "friday": "20270108",
+    "saturday": "20270102",
+    "sunday": "20270103"
+   },
+   "in_this_build": {
+    "stops": 659,
+    "trips": {
+     "weekday": 577,
+     "friday": 577,
+     "saturday": 558,
+     "sunday": 562
+    }
+   }
+  },
+  {
+   "id": "sofia-airport",
+   "name": "Sofia airport shuttle",
+   "file": "sofia-airport.zip",
+   "url": "https://gtfs.livetransport.eu/gtfs/sofia-airport-shuttle.zip",
+   "cleared": true,
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+   "days": {
+    "weekday": "20270107",
+    "friday": "20270108",
+    "saturday": "20270102",
+    "sunday": "20270103"
+   },
+   "in_this_build": {
+    "stops": 2,
+    "trips": {
+     "weekday": 96,
+     "friday": 96,
+     "saturday": 96,
+     "sunday": 96
+    }
+   }
+  },
+  {
+   "id": "sofia-ring-mall",
+   "name": "Sofia Ring Mall shuttle",
+   "file": "sofia-ring-mall.zip",
+   "url": "https://gtfs.livetransport.eu/gtfs/sofia-ring-mall.zip",
+   "cleared": true,
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+   "days": {
+    "weekday": "20270107",
+    "friday": "20270108",
+    "saturday": "20270102",
+    "sunday": "20270103"
+   },
+   "in_this_build": {
+    "stops": 2,
+    "trips": {
+     "weekday": 56,
+     "friday": 56,
+     "saturday": 56,
+     "sunday": 56
+    }
+   }
+  },
+  {
+   "id": "plovdiv",
+   "name": "Plovdiv",
+   "file": "plovdiv.zip",
+   "url": "https://gtfs.livetransport.eu/gtfs/plovdiv.zip",
+   "cleared": true,
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+   "days": {
+    "weekday": "20261222",
+    "friday": "20261222",
+    "saturday": "20261226",
+    "sunday": "20261227"
+   },
+   "in_this_build": {
+    "stops": 487,
+    "trips": {
+     "weekday": 3708,
+     "friday": 3708,
+     "saturday": 0,
+     "sunday": 0
+    }
+   }
+  },
+  {
+   "id": "varna",
+   "name": "Varna",
+   "file": "varna.zip",
+   "url": "https://gtfs.livetransport.eu/gtfs/varna.zip",
+   "cleared": true,
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+   "days": {
+    "weekday": "20261222",
+    "friday": "20261222",
+    "saturday": "20261226",
+    "sunday": "20261220"
+   },
+   "in_this_build": {
+    "stops": 617,
+    "trips": {
+     "weekday": 2367,
+     "friday": 2367,
+     "saturday": 1741,
+     "sunday": 1741
+    }
+   }
+  },
+  {
+   "id": "stara-zagora",
+   "name": "Stara Zagora",
+   "file": "stara-zagora.zip",
+   "url": "https://gtfs.livetransport.eu/gtfs/stara-zagora.zip",
+   "cleared": true,
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+   "days": {
+    "weekday": "20261222",
+    "friday": "20261222",
+    "saturday": "20261226",
+    "sunday": "20261227"
+   },
+   "in_this_build": {
+    "stops": 440,
+    "trips": {
+     "weekday": 962,
+     "friday": 962,
+     "saturday": 0,
+     "sunday": 0
+    }
+   }
+  },
+  {
+   "id": "sliven",
+   "name": "Sliven",
+   "file": "sliven.zip",
+   "url": "https://gtfs.livetransport.eu/gtfs/sliven.zip",
+   "cleared": true,
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+   "days": {
+    "weekday": "20261222",
+    "friday": "20261222",
+    "saturday": "20261226",
+    "sunday": "20261227"
+   },
+   "in_this_build": {
+    "stops": 259,
+    "trips": {
+     "weekday": 712,
+     "friday": 712,
+     "saturday": 0,
+     "sunday": 0
+    }
+   }
+  },
+  {
+   "id": "dobrich",
+   "name": "Dobrich",
+   "file": "dobrich.zip",
+   "url": "https://gtfs.livetransport.eu/gtfs/dobrich.zip",
+   "cleared": true,
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+   "days": {
+    "weekday": "20261222",
+    "friday": "20261222",
+    "saturday": "20261226",
+    "sunday": "20261227"
+   },
+   "in_this_build": {
+    "stops": 237,
+    "trips": {
+     "weekday": 725,
+     "friday": 725,
+     "saturday": 0,
+     "sunday": 0
+    }
+   }
+  },
+  {
+   "id": "kazanlak",
+   "name": "Kazanlak",
+   "file": "kazanlak.zip",
+   "url": "https://gtfs.livetransport.eu/gtfs/kazanlak.zip",
+   "cleared": true,
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+   "days": {
+    "weekday": "20261222",
+    "friday": "20261222",
+    "saturday": "20261226",
+    "sunday": "20261227"
+   },
+   "in_this_build": {
+    "stops": 177,
+    "trips": {
+     "weekday": 367,
+     "friday": 367,
+     "saturday": 0,
+     "sunday": 0
+    }
+   }
+  },
+  {
+   "id": "yambol",
+   "name": "Yambol",
+   "file": "yambol.zip",
+   "url": "https://gtfs.livetransport.eu/gtfs/yambol.zip",
+   "cleared": true,
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+   "days": {
+    "weekday": "20261222",
+    "friday": "20261222",
+    "saturday": "20270102",
+    "sunday": "20270103"
+   },
+   "in_this_build": {
+    "stops": 111,
+    "trips": {
+     "weekday": 164,
+     "friday": 164,
+     "saturday": 134,
+     "sunday": 131
+    }
+   }
+  },
+  {
+   "id": "aytos",
+   "name": "Aytos",
+   "file": "aytos.zip",
+   "url": "https://transport.aytos.bg",
+   "cleared": true,
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+   "days": {
+    "weekday": "20270107",
+    "friday": "20270108",
+    "saturday": "20270102",
+    "sunday": "20270103"
+   },
+   "in_this_build": {
+    "stops": 95,
+    "trips": {
+     "weekday": 56,
+     "friday": 56,
+     "saturday": 50,
+     "sunday": 50
+    },
+    "trips that repeat another": 1
+   }
+  }
+ ],
+ "files": {
+  "LICENCES.txt": {
+   "bytes": 389,
+   "sha256": "90b32279aaa48acfc60b1c35c796a308977fa3cf90bb285d935f584a58214a9e"
+  },
+  "border-strip.bin": {
+   "bytes": 27757996,
+   "sha256": "15cb7e4979d533c0489e7e17ea25d4d1516a208ef64e026e1377f9c0c4997cfb"
+  },
+  "built/change-times.bin": {
+   "bytes": 448,
+   "sha256": "43d89617b04b778b5accd88f015381ade582545e61a5eceb7a4367bedee7871a"
+  },
+  "built/service-day-friday.bin": {
+   "bytes": 58459,
+   "sha256": "46570668bc0d8dbbbeaa89906674de78f53a6d34e7df3c84169f7e04a8e599b7"
+  },
+  "built/service-day-saturday.bin": {
+   "bytes": 22716,
+   "sha256": "06ca19f1c07d0222c3a9d8b4753058005016c4f7c74337a76c7711d6a40d2edb"
+  },
+  "built/service-day-sunday.bin": {
+   "bytes": 22756,
+   "sha256": "a20deb76d52b05d228d932e380c5a026b99827d99ba72c7bf14b35aaf609f700"
+  },
+  "built/service-day-weekday.bin": {
+   "bytes": 58459,
+   "sha256": "2bfc79272efed3cf71e4a7f18704083c9eed5280b4cb76c0806897c56f5b4759"
+  },
+  "built/station-ids.txt.gz": {
+   "bytes": 7448,
+   "sha256": "2223ad7eeada883d2cff469715ecc31a46a0d6d7f4ea6f1a3f830738633498be"
+  },
+  "built/stations.bin": {
+   "bytes": 45730,
+   "sha256": "3fc6f1aa5e01b19b86d10d48382dd629d67abf8811a54031cba988be97aa2021"
+  },
+  "built/trip-facts-friday.tsv.gz": {
+   "bytes": 33321,
+   "sha256": "2f2300af1727a4b67cfd0a3f4200b783c97a11878c48f26f46795f626f34b392"
+  },
+  "built/trip-facts-saturday.tsv.gz": {
+   "bytes": 10326,
+   "sha256": "1c2c52c4821319e22d2e11efcea9e12b49ce73d8495adc963eb126a4c697c4ff"
+  },
+  "built/trip-facts-sunday.tsv.gz": {
+   "bytes": 10330,
+   "sha256": "5cba4c90f08f2a17ce1d9bc0d04c65d49a1565a3d88ebd4fd794a49e3761034f"
+  },
+  "built/trip-facts-weekday.tsv.gz": {
+   "bytes": 33321,
+   "sha256": "2f2300af1727a4b67cfd0a3f4200b783c97a11878c48f26f46795f626f34b392"
+  },
+  "built/trip-sources.bin": {
+   "bytes": 589,
+   "sha256": "1d34f082319849cf7636ceaac36e799672cad06f8713583e77cf27dff5336c08"
+  },
+  "land.geojson": {
+   "bytes": 1010238,
+   "sha256": "1876c1df5fddb1e58f306aaebb48f10932df3c0f1512af47500454a64e9d9c2d"
+  },
+  "timetable.zip": {
+   "bytes": 2052269,
+   "sha256": "9aab0d3f2c4197b96e691737e684800bb1df608a53b7296b403baac85fc0b2c4"
+  }
+ }
+}

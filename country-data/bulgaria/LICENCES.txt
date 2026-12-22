@@ -1,0 +1,7 @@
+Trains and city buses except Aytos: livetransport.eu, CC BY 4.0. https://gtfs.livetransport.eu/
+
+Aytos: transport.aytos.bg, CC BY 4.0. https://transport.aytos.bg
+
+https://creativecommons.org/licenses/by/4.0/ - changed: merged into one timetable and moved to the German clock.
+
+border-strip.bin and land.geojson: © OpenStreetMap contributors, ODbL. https://www.openstreetmap.org/copyright

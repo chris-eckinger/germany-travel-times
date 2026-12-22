@@ -1,0 +1,154 @@
+{
+ "country": "romania",
+ "stations": 1692,
+ "train_stations": 1631,
+ "days": {
+  "weekday": {
+   "date": 20270107,
+   "trips": 1781,
+   "hops": 24799
+  },
+  "friday": {
+   "date": 20270108,
+   "trips": 1812,
+   "hops": 25158
+  },
+  "saturday": {
+   "date": 20270102,
+   "trips": 1573,
+   "hops": 22014
+  },
+  "sunday": {
+   "date": 20270103,
+   "trips": 1571,
+   "hops": 21815
+  }
+ },
+ "tiles": null,
+ "walking_paths": {
+  "source": "OpenStreetMap, cut out of the Europe extract of Geofabrik (GWDG mirror)",
+  "licence": "ODbL, © OpenStreetMap contributors",
+  "walkable_ways": 2211920,
+  "nodes": 23570090,
+  "undirected_edges": 24538904,
+  "total_kilometres": 871437
+ },
+ "residents": {
+  "source": "Kontur Population, release of 1 November 2023",
+  "licence": "CC BY 4.0"
+ },
+ "sources": [
+  {
+   "id": "rail",
+   "name": "All railway companies",
+   "file": "rail.zip",
+   "url": "https://jbb.ghsq.de/gtfs/ro-railway.gtfs.zip",
+   "cleared": true,
+   "licence": "OGL-ROU-1.0 for the timetable, ODbL for stop positions",
+   "licence_url": "https://data.gov.ro/base/images/logoinst/OGL-ROU-1.0.pdf",
+   "days": {
+    "weekday": "20270107",
+    "friday": "20270108",
+    "saturday": "20270102",
+    "sunday": "20270103"
+   },
+   "weekdays": {
+    "stored_correctly": [
+     "1111100",
+     "1111110",
+     "1111101",
+     "0000011",
+     "0000001",
+     "0000010",
+     "1000011",
+     "1111000"
+    ]
+   },
+   "train_number_in_line": true,
+   "positions_if_cleared": {
+    "file": "rail-positions.zip",
+    "geojson": "data.gov.ro-gtfs-exporter-master/cfr.webgis.ro/stops.geojson",
+    "id": "station_id",
+    "url": "https://github.com/vasile/data.gov.ro-gtfs-exporter",
+    "licence": "MIT"
+   },
+   "in_this_build": {
+    "stops": 1692,
+    "trips": {
+     "weekday": 1781,
+     "friday": 1812,
+     "saturday": 1573,
+     "sunday": 1571
+    },
+    "trips that repeat another": 1,
+    "trips moved to the day before": 10
+   }
+  }
+ ],
+ "files": {
+  "LICENCES.txt": {
+   "bytes": 1503,
+   "sha256": "285678a6fdf3434e02620ecd00e8a1dced498ac4d843ef5ebd42fda9c21622d1"
+  },
+  "border-strip.bin": {
+   "bytes": 32184819,
+   "sha256": "3be20b61b2d8721d9f11eabd57a5df5e56a35df132990ef96635e7280563ba24"
+  },
+  "built/change-times.bin": {
+   "bytes": 448,
+   "sha256": "43d89617b04b778b5accd88f015381ade582545e61a5eceb7a4367bedee7871a"
+  },
+  "built/service-day-friday.bin": {
+   "bytes": 40943,
+   "sha256": "37cb8cbd5c116e0abf77e3f4bf0bbdfcc040c53c4900d052f284becd135533ca"
+  },
+  "built/service-day-saturday.bin": {
+   "bytes": 37444,
+   "sha256": "4b4d181f608e903677509e3f6088a6afda95861106b4ec64fdcac4864d420c79"
+  },
+  "built/service-day-sunday.bin": {
+   "bytes": 37124,
+   "sha256": "1b92019ecbc198f220c36ea9c589bf03deeca3e59e26e7266044cb0a5b123f5e"
+  },
+  "built/service-day-weekday.bin": {
+   "bytes": 40647,
+   "sha256": "3868611b94f2fc2febd023b6402e0c153bf88cdc500269cf434c83164ebfae4b"
+  },
+  "built/station-ids.txt.gz": {
+   "bytes": 4799,
+   "sha256": "69e8c801342561582c076e04119ea494f6fd4fd4518a347d2275cfa9a38ec8bf"
+  },
+  "built/stations.bin": {
+   "bytes": 24666,
+   "sha256": "2ddf829e6c78c109afe32d40d52c8169338e6ae66098d408bbef244dfc50314f"
+  },
+  "built/trip-facts-friday.tsv.gz": {
+   "bytes": 15350,
+   "sha256": "b4d3b29af22fffc37e15f87169face7777ed1f67d8e6001911a3533b5d163c62"
+  },
+  "built/trip-facts-saturday.tsv.gz": {
+   "bytes": 13428,
+   "sha256": "7b4e5bdb370a0d106e75f23b0430793413b30e09bd8189e0c0fdf8ba91b40561"
+  },
+  "built/trip-facts-sunday.tsv.gz": {
+   "bytes": 13406,
+   "sha256": "f4b2e6f311eaf70e4700a98cbd0b03aed9cf50decc55c9e509a1ab2052a5ee79"
+  },
+  "built/trip-facts-weekday.tsv.gz": {
+   "bytes": 15099,
+   "sha256": "75da2f5585f38604ff0aa22dc946a3c9441450141d924309ef4ea1ddb529d02f"
+  },
+  "built/trip-sources.bin": {
+   "bytes": 317,
+   "sha256": "7d137dbb5d184a911291e8afa79a6d815c110fb8ab936c4524e9e7bed1040f12"
+  },
+  "land.geojson": {
+   "bytes": 662732,
+   "sha256": "ec2469ae4a9704191f05e6d70db942ff3d7ce4375d3de7b32891d4dbbd80aaaa"
+  },
+  "timetable.zip": {
+   "bytes": 310871,
+   "sha256": "c98388c4b9fd580199e6c739b28a323b70f2f69395c9b1a2c1d85d0654a68785"
+  }
+ }
+}
