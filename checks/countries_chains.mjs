@@ -90,6 +90,7 @@ for (const order of permutations(links)) {
   const countries = module.describeCountries(await indexWith(order), ["b", "c", "d"], manifest, true), canonical = await module.loadCanonicalStations(countries);
   assert.deepEqual([...canonical], [0, 1, 2, 3, 3, 2, 2, 7, 3, 7, 1, 11, 11, 13, 14, 15]);
   assert.equal(countries.stationsKeptApart, 1);
+  assert.ok(canonical.subarray(0, stations.a).every((number, station) => number === station), "Germany's stations keep their numbers");
 }
 // The same through a middle country alone: c0 = b0 = a3 with no link between a and c
 { const countries = module.describeCountries(withoutDirect, ["b", "c"], manifest, true), canonical = await module.loadCanonicalStations(countries); assert.equal(canonical[8], 3); assert.equal(canonical[10], 2); }
@@ -151,6 +152,7 @@ if (siteFolder) {
     const siteIndex = await loadCountryIndex(siteManifest), countries = describeCountries(siteIndex, Object.keys(siteIndex.countries), siteManifest, true), canonical = await loadCanonicalStations(countries), parts = [canonical, ...Object.values(await loadJoinedFootpaths(countries, siteManifest.footpaths.file.file, canonical))];
     for (const kind of KINDS) for (const mode of ["all", "deutschlandticket"]) { const arrays = {}, joined = await openJoinedTimetable(countries, siteManifest.days[kind].file.file, kind, canonical, mode), lists = await joined.fill((name, type, count) => { arrays[name] = new type(count); return () => arrays[name]; }); parts.push(...Object.values(arrays), ...Object.values(lists).map((list) => Int32Array.from(list))); }
     const { createHash } = await import("node:crypto"), hash = createHash("sha256"); for (const part of parts) hash.update(new Uint8Array(part.buffer, part.byteOffset, part.byteLength));
+    for (let station = 0; station < countries.parts[0].offset; station++) assert.equal(canonical[station], station);      // the ready-made lists count on Germany's own numbers
     results.push({ mark: countries.resultMark, content: hash.digest("hex"), keptApart: countries.stationsKeptApart || 0 });
   }
   console.log(results);
