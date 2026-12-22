@@ -16,6 +16,9 @@ Between the first two steps, with the joined graph of merge_walk_graphs.py:
 Between the last two:
   build_walking_tables <graph> <country tiles>/tiles.bin <work>/ticket_stations.bin <work>/ticket --ticket-lists
 
+The first country need not be Germany: then <first coarse tiles.bin> and <first walking plain folder> are its own tiles.bin
+(only the coarse ones count) and its run "own", and <work folder>/own is a link to the second country's one run "own".
+
 Run "own": the neighbour's tiles with the neighbour's stations only. Its lists are the country's own files.
 Run "joint": the stations of both countries around the border, those that are the same (link-stations.bin) once, with the
 neighbour's tiles and the first country's tiles near a station of the neighbour. What the joint run finds beyond the lists
@@ -89,6 +92,21 @@ def read_all(folder):
     return dict(joined, offsets=offsets)
 
 
+def coarse_count():
+    """How many tiles of the first country are coarse ones: all for Germany, the first ones of the list for any other."""
+    counts_path = os.path.join(os.path.dirname(first_tiles), "counts.json")
+    return json.load(open(counts_path))["coarse"] if os.path.basename(first_tiles) == "tiles.bin" else None
+
+
+def coarse_lists(folder):
+    """read_all for the first country's coarse tiles alone."""
+    table, count = read_all(folder), coarse_count()
+    if count is None:
+        return table
+    end = table["offsets"][count]
+    return {name: values[:count + 1] if name == "offsets" else values[:end] if name in ("access_station", "access_seconds", "tile") else values[:count] for name, values in table.items()}
+
+
 if mode == "prepare":
     second.tofile(f"{work}/own_stations.bin")
     joint_first = first[around].copy()
@@ -103,7 +121,7 @@ if mode == "prepare":
     abroad = around[mark_countries(f"home={first_land}", first["latitude"][around], first["longitude"][around]) != "home"]
     points = np.concatenate([np.column_stack([second["latitude"][only_second], second["longitude"][only_second]]), np.column_stack([first["latitude"][abroad], first["longitude"][abroad]])])
     points = points[on_graph(points[:, 0], points[:, 1], INSET_DEGREES)]
-    tiles = np.fromfile(first_tiles, dtype=TILE)
+    tiles = np.fromfile(first_tiles, dtype=TILE)[:coarse_count()]
     near = np.zeros(len(tiles), dtype=bool)
     north = TILE_NEAR_STATION_METRES / 111195
     order = np.argsort(tiles["latitude"], kind="stable")
@@ -113,7 +131,7 @@ if mode == "prepare":
         x = (tiles["longitude"][numbers] - longitude) * math.cos(math.radians(latitude))
         near[numbers[(x * x + (tiles["latitude"][numbers] - latitude) ** 2) <= north * north]] = True
     # An ordinary list names the nearest train station however far it is. Where one abroad may be nearer, the tile takes part too.
-    listed = read_all(first_plain)
+    listed = coarse_lists(first_plain)
     assert np.array_equal(listed["h3"], tiles["h3"]), "the first country's walking tables belong to other tiles"
     to_train = np.full(len(tiles), np.inf)
     is_train = (first["flag"][listed["access_station"]] & np.uint64(1)) > 0
@@ -257,7 +275,7 @@ from country_outlines import mark_countries
 
 at_home = mark_countries(f"home={first_land}", first["latitude"], first["longitude"]) == "home"
 beyond = np.where(joint_codes >= 0, ~at_home[np.maximum(joint_codes, 0)], True)
-known_first = read_all(first_plain)
+known_first = coarse_lists(first_plain)
 first_tile_number = np.searchsorted(known_first["h3"], joint["h3"])
 first_tile_number[first_tile_number == len(known_first["h3"])] = 0
 is_coarse_first = known_first["h3"][first_tile_number] == joint["h3"]

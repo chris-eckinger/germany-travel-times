@@ -47,6 +47,7 @@ SEAM_SECONDS = 119                  # longest stand at a border station where on
                                     # the engine lets people change anyway, so nothing is lost by leaving longer ones apart
 SAME_NAME_METRES = 1500             # two train stations with exactly the same words in their names: one feed may have a poor position (Hergenrath)
 LAST_STOP_SECONDS = 600             # the first or last stop of the same train or bus line may differ this much (one feed rounds the last leg up)
+BORDER_POINT = re.compile(r"\((Gr|fr|Grenze)\)$")
 CONFIRMING_TRIPS = 4                # this many repeated trips make two stops SAME_EVENT_METRES apart the same station
 
 first, second, built_first, built_second, database_first, database_second, outlines, output_folder = sys.argv[1:9]
@@ -252,8 +253,8 @@ def shared_events(a, b):
 
 
 def border_point(code):
-    """Points on the border in the German feed where nobody gets on or off ("Aachen Süd(Gr)"); no other feed has them."""
-    return name_of(code).endswith("(Gr)")
+    """Points on the border in the German feed where nobody gets on or off ("Aachen Süd(Gr)", "Vise(fr)"); no other feed has them."""
+    return bool(BORDER_POINT.search(name_of(code)))
 
 
 def stops_of(trip):
@@ -337,9 +338,12 @@ def join_kind(kind):
                     votes.update(set(events_of_second.get((code, moment // 300 + bucket), ())))
         for other, count in votes.most_common(40):
             partner = trips[1][other]
-            if rail(partner) != rail(trip) or count < 2:
+            shuttle = rail(trip) and len(stops_of(trip)) == len(stops_of(partner)) == 2       # the same two stations: one shared time and the other close is enough
+            if rail(partner) != rail(trip) or count < 2 and not shuttle:
                 continue
             pairs = shared_events(trip, partner)
+            if shuttle and len(pairs) == 1:
+                pairs = with_ends(pairs, trip, partner)
             if len(pairs) >= 2:
                 same_line = trip.line.replace(" ", "").upper() == partner.line.replace(" ", "").upper()
                 if rail(trip) or same_line:
@@ -355,7 +359,7 @@ def join_kind(kind):
         if number in taken[0] or other in taken[1]:
             # one of the two already has its partner; the other is dropped if it only repeats a part of it (one feed cuts trips that the other runs through)
             repeated, side, name, key = (b, 1, second, other) if number in taken[0] else (a, 0, first, number)
-            if len(pairs) >= len(stops_of(repeated)) and (rail(a) or same_line):
+            if len(pairs) >= 0.9 * len(stops_of(repeated)) and (rail(a) or same_line):
                 note_pair("repeats a part, dropped", a, b, pairs)
                 dropped[side].add(key)
                 taken[side].add(key)
@@ -410,6 +414,12 @@ def join_kind(kind):
                 pieces += [(a, hop) for hop in a.hops[i:next_i]] if takes_first else [(b, hop) for hop in b.hops[k:next_k]]
             pieces += [(a, hop) for hop in a.hops[a_end:]] if a_after else [(b, hop) for hop in b.hops[b_end:]]
             pieces = in_order(pieces)
+            if pieces is None and whole:                    # one trip with other times on the way: the fuller of the two stays
+                side, key = (1, other) if len(a_stops) >= len(b_stops) else (0, number)
+                dropped[side].add(key)
+                relations.append([number, other, pairs])
+                handled[f"in both feeds with other times on the way, {(first, second)[1 - side]}'s kept"] += 1
+                continue
             if pieces is None:
                 doubtful.append(("times do not fit together, kept apart", a, b))
                 continue
