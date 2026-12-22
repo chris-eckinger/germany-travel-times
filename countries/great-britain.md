@@ -1,6 +1,6 @@
 # Great Britain
 
-State on 22 December 2026: the scripts, dates and notes are here. **No timetable and nothing calculated from one is published**, because the sources are not cleared: the bus service did not let us read its own terms, and the rail file forbids passing on. Both can be built locally (last section). A version without trains is not put on the map.
+State on 22 December 2026: the scripts, dates and notes are here. The outline, the tiles and the border strip are in `country-data/great-britain/`; they come from OpenStreetMap and Kontur alone. **No timetable and nothing calculated from one is published**, because the sources are not cleared: the bus service did not let us read its own terms, and the rail file forbids passing on. Both can be built locally (last section). A version without trains is not put on the map.
 
 ## Sources (read on 22 December 2026)
 
@@ -85,6 +85,16 @@ Unusual conditions: none known, but its own terms are unread.
 
 Raw files in `data/great-britain/raw/{regions/<region>/feed.zip, bus/all.zip, rail/rail.zip}` and `data/osmraw/{uk.osm.pbf, kontur_GB.gpkg, kontur_IE.gpkg, ireland.osm.pbf}`. Then `countries/british-isles/build.sh ireland outline`, `countries/british-isles/build.sh great-britain`, and with `COMPLETE=1` in front the version with trains. It needs about 9 GB of memory.
 
+## Tiles (published, without walks)
+
+- 351,048 coarse tiles and 802,788 fine ones, 65,411,424 residents. 1,098 tiles of open water left out. 36,819 of the tiles that stay have no residents and no path.
+- Calculated without any station, so that nothing of the bus data is in them. With the bus stops, two fewer tiles were candidates for open water. Run `leave_out_water.py` again once a cleared timetable is there.
+- `tiles-without-walks/` holds the coarse tiles; `tiles_without_walks.py unpack` gives back both sizes exactly.
+- `built/border-strip.bin`: paths within 25 km of 16 ferry ports (the list is in `build.sh`). `built/land.geojson`: the outline without Northern Ireland.
+- The walking tables are not calculated: trains will add stations and change the station numbers.
+
 ## Checks so far
 
-160 random weekday trips (40 each from the files of Scotland, Wales, London and the West Midlands) agree call by call with the published files. The version without rail has 183,945 stations. Tiles and walks are being calculated.
+- 280 random trips (160 on the weekday, 120 on Sunday, from seven of the eleven regions) agree call by call with the published files. The version without rail has 183,945 stations.
+- Every trip in the eleven regional files and the rail file has stop times (3.2 million trips counted without our loading code). The exception is the national file, see above.
+- Trips on a weekday and Sunday, without rail: London 123,630 / 96,701; Birmingham 30,625 / 10,917; Manchester 17,327 / 8,673; Leeds and Bradford 12,073 / 4,219; Tyneside 10,098 / 5,781; Glasgow 8,910 / 4,881; Edinburgh 7,037 / 4,875; Cardiff 2,851 / 1,231; Cornwall 2,475 / 846; Highlands 1,628 / 477; Mid Wales 701 / 195.

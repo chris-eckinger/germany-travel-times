@@ -1,0 +1,9 @@
+{
+ "coarse": 351048,
+ "fine": 802788,
+ "least_residents": 20,
+ "shared_with_first": 0,
+ "residents": 65411424,
+ "residents_outside_the_tiles": 2332449,
+ "left_out_as_water": 1098
+}

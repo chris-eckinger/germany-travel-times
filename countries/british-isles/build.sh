@@ -23,8 +23,9 @@ for step in $steps; do
         python3 -I $here/merge.py "$work/parts.duckdb" "$work/feed.duckdb" 20261222 days=$dates
         feed=$work/feed.duckdb; built=$data/built; transfers=; publisher="National Transport Authority"; address=https://www.transportforireland.ie/
       else
-        regions=; for region in west-midlands north-east south-east east-midlands east-anglia scotland south-west wales; do regions="$regions $region=$raw/regions/$region/feed.zip"; done
-        python3 -I $here/load_files.py "$work/parts.duckdb" "$work" $days rail=$raw/rail/rail.zip $regions "flixbus=$raw/bus/all.zip@FlixBus" yorkshire=$raw/regions/yorkshire/feed.zip north-west=$raw/regions/north-west/feed.zip london=$raw/regions/london/feed.zip
+        regions=; for region in london scotland south-east south-west wales east-anglia east-midlands west-midlands yorkshire north-east north-west; do regions="$regions $region=$raw/regions/$region/feed.zip"; done
+        python3 -I $here/load_files.py "$work/parts.duckdb" "$work" $days rail=$raw/rail/rail.zip $regions "national=$raw/bus/all.zip@FlixBus"
+        export PREP_MEMORY=9GB
         publisher="Department for Transport"; address=https://www.gov.uk/guidance/find-and-use-bus-open-data; transfers=
         if [ -n "${COMPLETE:-}" ]; then
           feed=$work/complete.duckdb; built=$data/built-complete; transfers=$work/transfers.zip
