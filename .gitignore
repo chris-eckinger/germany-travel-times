@@ -7,3 +7,6 @@ node_modules/
 /site/
 /walking/target
 /data
+
+# finished packages of countries that are not cleared must never be pushed (countries/BRIEF.md)
+/not-cleared/
