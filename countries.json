@@ -100,8 +100,8 @@
    "days": {
     "weekday": "20270107",
     "friday": "20270108",
-    "saturday": "20270109",
-    "sunday": "20270110"
+    "saturday": "20270109/20270102",
+    "sunday": "20270110/20270103"
    },
    "platforms_metres": 0,
    "train_platforms_metres": 0,
@@ -113,7 +113,12 @@
    },
    "walking_paths_url": "https://download.openstreetmap.fr/extracts/europe/czech_republic-latest.osm.pbf",
    "ticket_rule": "czechia",
-   "links": [],
+   "links": [
+    "germany",
+    "poland",
+    "slovakia",
+    "austria"
+   ],
    "notes": [
     "“D-Ticket only” counts regional trains from Germany as far as Hrádek nad Nisou, Varnsdorf and Vejprty, and nothing else in Czechia."
    ]

@@ -8,14 +8,17 @@ Usage: python3 -I prep/merge_feeds.py <sources.json> <folder with the zip files>
   leave_out_route_types    kinds of vehicle another file of the list already covers (after bringing them down to the basic numbers)
   keep_agencies / leave_out_agencies   only these operators, or all but these (agency_name)
   copies                   ids of other sources whose trips this one may repeat; its own copy goes
+A date may be written <date>/<train date> as in countries.json: trains, and all of a file marked "trains": true, then follow the train date.
 and beside "sources": same_name_metres, same_name_train_metres: stations of one name this close to each other are one station.
 
 What it does, in this order:
-  1. Only the trips of the four days are kept. The new calendar names the four dates of <days>, whatever date a file gave.
+  1. Only the trips of the four days are kept. The new calendar names the dates of <days>, whatever date a file gave; with a train
+     date, every trip is listed on both, because the choice between the two is already made here.
   2. Basic numbers for the kinds of vehicle (1xx train = 2, 2xx and 7xx bus = 3, 4xx = 1, 8xx trolleybus = 3, 9xx tram = 0 ...).
   3. Trips given by headway (frequencies.txt) are written out one by one; missing times are spread evenly between the known ones.
   4. Trips a passenger stays seated between (transfers.txt, type 4) become one trip.
-  5. Platforms become their station (parent_station), then stations of one name near each other become one.
+  5. Stations of one name near each other become one. Every platform stays a stop of its own with parent_station set: the
+     change times are counted from the platforms in use.
   6. Double trips go: the same stations at the same times; and between files named in "copies" the same times at stops
      within 300 m of each other.
 Departure and arrival times are never changed. transfers.txt keeps the change times, by the new station numbers.
@@ -38,6 +41,7 @@ COPY_METRES = 300
 sources_path, folder, days_text, output = sys.argv[1:5]
 settings = json.load(open(sources_path, encoding="utf-8"))
 days = dict(entry.split("=") for entry in days_text.split(","))
+assert not any("+" in date for date in days.values()), "a second date to fill missing routes is not supported here"
 assert sorted(days) == sorted(KINDS)
 work = tempfile.mkdtemp(prefix="merge-", dir=os.path.dirname(os.path.abspath(output)))
 base = duckdb.connect(f"{work}/merge.duckdb")
@@ -48,7 +52,7 @@ base.execute("CREATE TABLE events (source SMALLINT, trip VARCHAR, place INTEGER,
 base.execute("CREATE TABLE trips (source SMALLINT, trip VARCHAR, route VARCHAR, kinds INTEGER, headsign VARCHAR, number VARCHAR)")
 base.execute("CREATE TABLE routes (route VARCHAR, agency VARCHAR, short_name VARCHAR, long_name VARCHAR, route_type INTEGER)")
 base.execute("CREATE TABLE agencies (agency VARCHAR, name VARCHAR, url VARCHAR, zone VARCHAR)")
-base.execute("CREATE TABLE stops (stop VARCHAR, station VARCHAR, name VARCHAR, latitude DOUBLE, longitude DOUBLE)")
+base.execute("CREATE TABLE stops (stop VARCHAR, station VARCHAR, name VARCHAR, latitude DOUBLE, longitude DOUBLE, own_name VARCHAR, own_latitude DOUBLE, own_longitude DOUBLE, platform VARCHAR)")
 base.execute("CREATE TABLE changes (stop_from VARCHAR, stop_to VARCHAR, route_from VARCHAR, route_to VARCHAR, trip_from VARCHAR, trip_to VARCHAR, kind VARCHAR, seconds VARCHAR)")
 one = lambda query, *more: base.execute(query, *more).fetchone()[0]
 report = []
@@ -88,7 +92,7 @@ for number, source in enumerate(settings["sources"]):
     table(unpacked, "agency", ["agency_id", "agency_name", "agency_url", "agency_timezone"])
     table(unpacked, "routes", ["route_id", "agency_id", "route_short_name", "route_long_name", "route_type"])
     table(unpacked, "trips", ["route_id", "service_id", "trip_id", "trip_headsign", "trip_short_name"])
-    table(unpacked, "stops", ["stop_id", "stop_name", "stop_lat", "stop_lon", "parent_station", "location_type"])
+    table(unpacked, "stops", ["stop_id", "stop_name", "stop_lat", "stop_lon", "parent_station", "location_type", "platform_code"])
     table(unpacked, "calendar", ["service_id", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday", "start_date", "end_date"], False)
     table(unpacked, "calendar_dates", ["service_id", "date", "exception_type"], False)
     table(unpacked, "stop_times", ["trip_id", "arrival_time", "departure_time", "stop_id", "stop_sequence", "pickup_type", "drop_off_type"])
@@ -97,17 +101,18 @@ for number, source in enumerate(settings["sources"]):
 
     # 1. which services run on this file's own four dates
     dates = {**days, **source.get("days", {})}
-    base.execute("CREATE OR REPLACE TEMP TABLE f_services (service_id VARCHAR, kinds INTEGER)")
+    base.execute("CREATE OR REPLACE TEMP TABLE f_services (service_id VARCHAR, kinds INTEGER, trains BOOLEAN)")
     for bit, kind in enumerate(KINDS):
-        date = dates.get(kind)
-        if not date:                                 # the file has no such day: its trips are missing on this kind of day
+        if not dates.get(kind):                      # the file has no such day: its trips are missing on this kind of day
             continue
-        weekday = one(f"SELECT lower(dayname(strptime('{date}', '%Y%m%d')))")
-        base.execute(f"""INSERT INTO f_services
-            SELECT service_id, {1 << bit} FROM (
-              SELECT service_id FROM f_calendar WHERE {weekday} = '1' AND '{date}' BETWEEN start_date AND end_date
-                AND service_id NOT IN (SELECT service_id FROM f_calendar_dates WHERE date = '{date}' AND exception_type = '2' AND service_id IS NOT NULL)
-              UNION SELECT service_id FROM f_calendar_dates WHERE date = '{date}' AND exception_type = '1')""")
+        local_date, _, train_date = dates[kind].partition("/")
+        for trains, date in ((False, local_date), (True, train_date or local_date)):
+            weekday = one(f"SELECT lower(dayname(strptime('{date}', '%Y%m%d')))")
+            base.execute(f"""INSERT INTO f_services
+                SELECT service_id, {1 << bit}, {trains} FROM (
+                  SELECT service_id FROM f_calendar WHERE {weekday} = '1' AND '{date}' BETWEEN start_date AND end_date
+                    AND service_id NOT IN (SELECT service_id FROM f_calendar_dates WHERE date = '{date}' AND exception_type = '2' AND service_id IS NOT NULL)
+                  UNION SELECT service_id FROM f_calendar_dates WHERE date = '{date}' AND exception_type = '1')""")
     # the kinds of vehicle and the operators
     kept = "true"
     if source.get("leave_out_route_types"):
@@ -120,9 +125,12 @@ for number, source in enumerate(settings["sources"]):
         SELECT r.route_id, coalesce(a.agency_id, r.agency_id, 'only') AS agency_id, a.agency_name, route_short_name, route_long_name, {BASIC} AS basic
         FROM (SELECT *, coalesce(route_type, '3')::INTEGER AS t FROM f_routes) r
         LEFT JOIN f_agency a ON a.agency_id = r.agency_id OR (SELECT count(*) FROM f_agency) = 1) WHERE {kept}""")
-    before = one("SELECT count(DISTINCT trip_id) FROM f_trips JOIN f_services USING(service_id)")
+    base.execute(f"CREATE OR REPLACE TEMP TABLE f_with_trains AS SELECT route_id, {str(source.get('trains', False)).lower()} OR basic = 2 AS trains FROM f_kept GROUP BY ALL")
+    base.execute(f"""CREATE OR REPLACE TEMP TABLE f_running AS SELECT t.*, s.kinds FROM f_trips t LEFT JOIN f_with_trains w USING(route_id)
+        JOIN f_services s ON s.service_id = t.service_id AND s.trains = coalesce(w.trains, false)""")
+    before = one("SELECT count(DISTINCT trip_id) FROM f_running")
     base.execute(f"""CREATE OR REPLACE TEMP TABLE f_chosen AS SELECT trip_id, any_value(route_id) AS route_id, bit_or(kinds) AS kinds, any_value(trip_headsign) AS headsign,
-        any_value(trip_short_name) AS number FROM f_trips JOIN f_services USING(service_id) JOIN (SELECT DISTINCT route_id FROM f_kept) USING(route_id) GROUP BY trip_id""")
+        any_value(trip_short_name) AS number FROM f_running JOIN (SELECT DISTINCT route_id FROM f_kept) USING(route_id) GROUP BY trip_id""")
     # 3. the stops of each trip, missing times spread evenly
     base.execute(f"""CREATE OR REPLACE TEMP TABLE f_events AS
         SELECT trip_id, row_number() OVER (PARTITION BY trip_id ORDER BY stop_sequence::INTEGER) - 1 AS place, stop_id,
@@ -209,12 +217,13 @@ for number, source in enumerate(settings["sources"]):
     base.execute(f"INSERT INTO trips SELECT {number}, {prefix}replace(trip_id, ',', ';'), {prefix}route_id, kinds, headsign, number FROM f_chosen")
     base.execute(f"INSERT INTO routes SELECT {prefix}route_id, {prefix}any_value(agency_id), any_value(route_short_name), any_value(route_long_name), any_value(basic) FROM f_kept GROUP BY route_id")
     base.execute(f"INSERT INTO agencies SELECT {prefix}coalesce(agency_id, 'only'), agency_name, agency_url, agency_timezone FROM f_agency")
-    base.execute(f"""INSERT INTO stops SELECT {prefix}replace(s.stop_id, ',', ';'), {prefix}replace(coalesce(p.stop_id, s.stop_id), ',', ';'), coalesce(p.stop_name, s.stop_name, ''), coalesce(p.stop_lat, s.stop_lat)::DOUBLE, coalesce(p.stop_lon, s.stop_lon)::DOUBLE
+    base.execute(f"""INSERT INTO stops SELECT {prefix}replace(s.stop_id, ',', ';'), {prefix}replace(coalesce(p.stop_id, s.stop_id), ',', ';'), coalesce(p.stop_name, s.stop_name, ''), coalesce(p.stop_lat, s.stop_lat)::DOUBLE, coalesce(p.stop_lon, s.stop_lon)::DOUBLE,
+        coalesce(s.stop_name, p.stop_name, ''), coalesce(s.stop_lat, p.stop_lat)::DOUBLE, coalesce(s.stop_lon, p.stop_lon)::DOUBLE, s.platform_code
         FROM f_stops s LEFT JOIN f_stops p ON p.stop_id = s.parent_station WHERE coalesce(p.stop_lat, s.stop_lat) IS NOT NULL""")
     base.execute(f"""INSERT INTO changes SELECT {prefix}replace(from_stop_id, ',', ';'), {prefix}replace(to_stop_id, ',', ';'), {prefix}from_route_id, {prefix}to_route_id, {prefix}replace(from_trip_id, ',', ';'), {prefix}replace(to_trip_id, ',', ';'), transfer_type, min_transfer_time
         FROM f_transfers WHERE from_stop_id IS NOT NULL AND to_stop_id IS NOT NULL AND coalesce(transfer_type, '0') NOT IN ('4', '5')""")
     per_kind = {kind: one(f"SELECT count(*) FROM f_chosen WHERE kinds & {1 << bit} > 0") for bit, kind in enumerate(KINDS)}
-    report.append({"id": key, "dates": dates, "trips": per_kind, "trips_left_out_by_kind_or_operator": before - one("SELECT count(*) FROM f_trips t JOIN f_services USING(service_id) JOIN (SELECT DISTINCT route_id FROM f_kept) USING(route_id)") if source.get("keep_agencies") or source.get("leave_out_agencies") or source.get("leave_out_route_types") else 0,
+    report.append({"id": key, "dates": dates, "trips": per_kind, "trips_left_out_by_kind_or_operator": before - one("SELECT count(DISTINCT trip_id) FROM f_running JOIN (SELECT DISTINCT route_id FROM f_kept) USING(route_id)") if source.get("keep_agencies") or source.get("leave_out_agencies") or source.get("leave_out_route_types") else 0,
                    "times_filled_in": untimed, "trips_by_headway": repeated, "through_trips_joined": joined})
     print(key, per_kind, f"| times filled in {untimed:,} | by headway {repeated:,} | joined through trips {joined:,}", flush=True)
     for name in os.listdir(unpacked):
@@ -272,7 +281,7 @@ with open(f"{work}/stations.csv", "w", newline="", encoding="utf-8") as handle:
         for place in members:
             writer.writerow([used[place][0], used[chief][0], used[chief][1], latitude, longitude])
 base.execute(f"CREATE TABLE merged AS SELECT * FROM read_csv('{work}/stations.csv', header=true, types={{'station': 'VARCHAR', 'merged': 'VARCHAR', 'name': 'VARCHAR', 'latitude': 'DOUBLE', 'longitude': 'DOUBLE'}})")
-base.execute("CREATE TABLE stop_of AS SELECT stop, m.merged, m.name, m.latitude, m.longitude FROM stops JOIN merged m USING(station)")
+base.execute("CREATE TABLE stop_of AS SELECT stop, m.merged, m.name, m.latitude, m.longitude, own_name, own_latitude, own_longitude, platform FROM stops JOIN merged m USING(station)")
 print(f"stations: {len(used):,} in the files, {len(groups):,} after putting together those of one name; {lost:,} stop events at stops without a place left out", flush=True)
 
 # 6. double trips: kind of day by kind of day, because two copies may run on different days
@@ -307,10 +316,16 @@ queries = {
     "agency": "SELECT DISTINCT a.agency AS agency_id, a.name AS agency_name, a.url AS agency_url, coalesce(a.zone, 'Europe/Prague') AS agency_timezone FROM agencies a WHERE agency IN (SELECT agency FROM routes JOIN trips USING(route)) ORDER BY 1",
     "routes": "SELECT route AS route_id, agency AS agency_id, coalesce(short_name, '') AS route_short_name, coalesce(long_name, '') AS route_long_name, route_type FROM routes WHERE route IN (SELECT route FROM trips) ORDER BY 1",
     "trips": "SELECT route AS route_id, 'days' || kinds AS service_id, trip AS trip_id, coalesce(headsign, '') AS trip_headsign, coalesce(number, '') AS trip_short_name FROM trips ORDER BY trip",
-    "stops": "SELECT DISTINCT merged AS stop_id, name AS stop_name, latitude AS stop_lat, longitude AS stop_lon, '' AS parent_station FROM stop_of WHERE merged IN (SELECT merged FROM events JOIN stop_of USING(stop) JOIN trips USING(source, trip)) ORDER BY 1",
+    # the stops in use, each with its station, and the stations themselves; a stop without platforms is its own station
+    "stops": """WITH used AS (SELECT DISTINCT stop_of.* FROM events JOIN stop_of USING(stop) WHERE trip IN (SELECT trip FROM trips))
+        SELECT merged AS stop_id, any_value(name) AS stop_name, any_value(latitude) AS stop_lat, any_value(longitude) AS stop_lon, '' AS parent_station, any_value(platform) FILTER (WHERE stop = merged) AS platform_code,
+          CASE WHEN bool_or(stop = merged) THEN 0 ELSE 1 END AS location_type FROM used GROUP BY merged
+        UNION ALL SELECT stop, own_name, own_latitude, own_longitude, merged, platform, 0 FROM used WHERE stop <> merged ORDER BY 1""",
     "stop_times": """SELECT trip AS trip_id, printf('%02d:%02d:%02d', arrival // 3600, arrival // 60 % 60, arrival % 60) AS arrival_time, printf('%02d:%02d:%02d', departure // 3600, departure // 60 % 60, departure % 60) AS departure_time,
-        merged AS stop_id, place AS stop_sequence, pickup AS pickup_type, dropoff AS drop_off_type FROM events JOIN stop_of USING(stop) WHERE trip IN (SELECT trip FROM trips) ORDER BY trip, place""",
-    "transfers": """SELECT DISTINCT a.merged AS from_stop_id, b.merged AS to_stop_id, route_from AS from_route_id, route_to AS to_route_id, trip_from AS from_trip_id, trip_to AS to_trip_id, kind AS transfer_type, seconds AS min_transfer_time
+        stop AS stop_id, place AS stop_sequence, pickup AS pickup_type, dropoff AS drop_off_type FROM events WHERE stop IN (SELECT stop FROM stop_of) AND trip IN (SELECT trip FROM trips) ORDER BY trip, place""",
+    "transfers": """WITH used AS (SELECT DISTINCT stop FROM events WHERE trip IN (SELECT trip FROM trips))
+        SELECT DISTINCT CASE WHEN stop_from IN (SELECT stop FROM used) THEN stop_from ELSE a.merged END AS from_stop_id, CASE WHEN stop_to IN (SELECT stop FROM used) THEN stop_to ELSE b.merged END AS to_stop_id,
+        route_from AS from_route_id, route_to AS to_route_id, trip_from AS from_trip_id, trip_to AS to_trip_id, kind AS transfer_type, seconds AS min_transfer_time
         FROM changes c JOIN stop_of a ON a.stop = stop_from JOIN stop_of b ON b.stop = stop_to WHERE (trip_from IS NULL OR trip_from IN (SELECT trip FROM trips)) AND (trip_to IS NULL OR trip_to IN (SELECT trip FROM trips)) ORDER BY ALL""",
 }
 partial = output + ".part"
@@ -319,7 +334,7 @@ with zipfile.ZipFile(partial, "w", zipfile.ZIP_DEFLATED, compresslevel=1) as arc
         base.execute(f"COPY ({query}) TO '{work}/{name}.csv' (HEADER, DELIMITER ',')")
         archive.write(f"{work}/{name}.csv", f"{name}.txt")
     archive.writestr("calendar_dates.txt", "service_id,date,exception_type\n" + "".join(
-        f"days{kinds},{days[kind]},1\n" for kinds in range(1, 16) for bit, kind in enumerate(KINDS) if kinds >> bit & 1))
+        f"days{kinds},{date},1\n" for kinds in range(1, 16) for bit, kind in enumerate(KINDS) if kinds >> bit & 1 for date in sorted(set(days[kind].split("/")))))
 os.replace(partial, output)
 totals = {kind: one(f"SELECT count(*) FROM trips WHERE kinds & {1 << bit} > 0") for bit, kind in enumerate(KINDS)}
 print("trips in the merged file:", totals)

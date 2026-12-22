@@ -34,17 +34,22 @@ for step in $steps; do
       python3 -I prep/select_service_days.py "$work/feed.duckdb" "$work/tmp" $(setting "' '.join(f'{kind}={day}' for kind, day in value['days'].items())")
       python3 -I prep/build_stations.py "$work/feed.duckdb" "$work/tmp" "$data/built"
       python3 -I prep/build_change_times.py "$data/raw/timetable.zip" "$work/feed.duckdb" "$data/built/change-times.bin"
+      python3 -I prep/set_change_times.py "$country" "$work/feed.duckdb" "$data/built" "$data/built/change-times.bin"
       for kind in $kinds; do python3 -I prep/build_service_day.py "$work/feed.duckdb" "$work/tmp" $kind "$data/built" "$country" "$outlines"; done ;;
     walking)
       python3 -I walking/leave_out_water.py "$data/raw/openstreetmap.osm.pbf" "$work/walk_graph" "$work/land.geojson" "$work/tiles" "$work/tiles_on_land" "$data/built/stations.raw.bin"
       rm -rf "$work/walk"; mkdir -p "$work/walk"
       python3 -I walking/make_station_input.py stations "$data/built/stations.raw.bin" "$work/walk/own_stations.bin"
       walking/target/release/build_walking_tables "$work/walk_graph" "$work/tiles_on_land/tiles.bin" "$work/walk/own_stations.bin" "$work/walk/own"
-      python3 -I walking/pack_country.py "$work/tiles_on_land" "$work/walk/own" "$data/tiles" ;;
+      python3 -I walking/pack_country.py "$work/tiles_on_land" "$work/walk/own" "$data/tiles"
+      # the paths near the border, for the walks into the neighbouring countries; ports with a ferry abroad: "ports" in the sources file
+      python3 -I walking/border_strip.py pack "$work/walk_graph" "$work/land.geojson" "$work/border-strip.bin" $(python3 -I -c "import json; print(*json.load(open('countries/$country-sources.json')).get('ports', []))") ;;
     deliver)     # what goes into the repository
-      target=country-data/$country; rm -rf "$target"; mkdir -p "$target"
-      cp "$data"/built/{stations,change-times,service-day-weekday,service-day-friday,service-day-saturday,service-day-sunday}.bin "$data"/tiles/* "$work/land.geojson" "$target/"
-      cp "$work/tiles_on_land/water-tiles.json" "$work/merge.json" "$target/"
+      target=country-data/$country; rm -rf "$target"; mkdir -p "$target/built" "$target/tiles"
+      cp "$data"/built/{stations,change-times}.bin "$target/built/"
+      for kind in $kinds; do cp "$data/built/service-day-$kind.bin" "$data/built/trip-facts-$kind.tsv.gz" "$target/built/"; done
+      cp "$data"/tiles/* "$target/tiles/"
+      cp "$work/land.geojson" "$work/border-strip.bin" "$work/tiles_on_land/water-tiles.json" "$work/merge.json" "$target/"
       python3 -I prep/repack_zip.py "$data/raw/timetable.zip" "$target/timetable.zip"
       ls -l "$target"; du -sm "$target" ;;
     *) echo "unknown step $step"; exit 1 ;;
