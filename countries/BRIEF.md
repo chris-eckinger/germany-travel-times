@@ -53,3 +53,14 @@ For whoever prepares the data of one or more countries for the map. Written by t
 ## Reports to the lead
 
 Short and plain, result first: once after the source list of all your countries (with the owner's to-do list), then after each country: ready or not, trips per kind of day, sizes, gaps, what is not checked.
+
+## Found on the way, for every country
+
+- **`transfers.txt` can hold entries of 0 seconds** without trips or lines. `prep/set_change_times.py` takes them as the station's change time, which makes changes almost instant (287 stations in Czechia). Leave such entries out before building, as `prep/merge_feeds.py` on the Czechia branch does, and check large stations by hand afterwards.
+- **Friday before 01:00 local time** in countries an hour ahead belongs to Thursday night on the German clock: leave it out of Friday.
+- **A closure check slightly above 1 %** on every January weekend is no reason to change the dates: keep 2 and 3 January and note which trains are missing.
+- **Trains into another time zone:** some files give stops abroad in that country's time (Slovakia: Chop and Mukachevo), so a train arrives before it leaves. Look for negative ride times and for stops across the border; the option `other_clock` in the source list (`prep/load_sources.py` on the Slovakia branch) corrects them.
+- **Sources that name no platforms:** enter the number of platforms of the busiest stations as `platform_counts` in `countries.json` (Slovakia branch, 3804fa5), with the source in the notes. Otherwise every station counts as small.
+- **A "#" in trip numbers can silently lose stop times:** the database guessed it to be a comment (29,000 weekday trips in Rome). `prep/load_feed.py` now states the format instead of letting it be guessed. Whoever built before: compare the number of trips in `trips.txt` with the trips that have stop times. Germany, Denmark, the Netherlands and Luxembourg were checked and lost nothing.
+- **One operator's own change time must not hold for a whole station.** Ouigo's file gives 20 to 30 minutes at Barcelona-Sants and Sevilla, which would then apply to every train. `ignore_change_times` per file in `prep/merge_feeds.py` (Spain branch) leaves such entries out.
+- **Merged stations could leave their platforms behind as a second station** (`prep/prepare_country.py`, corrected in 7f8d75e on the Spain branch). In the live data this may concern up to 144 pairs of bus stops in the Netherlands, no train station; to be corrected with the next build of the Netherlands.

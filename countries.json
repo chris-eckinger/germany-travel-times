@@ -121,7 +121,7 @@
     "germany"
    ],
    "notes": [
-    "Inneholder data under Norsk lisens for offentlige data (NLOD) tilgjengeliggjort av Entur AS. The data was changed: platforms are merged into stations, double trips are left out and travel times are calculated from it.",
+    "Inneholder data under Norsk lisens for offentlige data (NLOD) tilgjengeliggjort av Entur AS. The data was changed: double trips are left out and travel times are calculated from it.",
     "Svalbard and Jan Mayen are left out.",
     "“D-Ticket only” counts nothing in Norway."
    ],
