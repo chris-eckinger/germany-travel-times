@@ -2,23 +2,28 @@
 # Builds a country that stands alone and whose timetable comes in several files (countries/<country>-sources.json).
 # build_country.sh is the way for a country with one file, joined to Germany at once. countries/README.md explains both.
 #
-#   ./build_country_from_sources.sh <country> [tiles|timetable|walking] ...      without a step: all of them, in this order
+#   ./build_country_from_sources.sh <country> cleared|complete [tiles|timetable|walking] ...      without a step: all, in this order
+#
+#   cleared     only the sources whose licence allows passing on; the package goes to country-data/<country>, which is pushed
+#   complete    all sources; the package goes to data/<country>-complete/package, which must never be pushed (git ignores data/)
 #
 # Needs in data/<country>/raw: timetables/<source>.zip, openstreetmap.osm.pbf and kontur_population.gpkg.
-# CLEARED=1 leaves out every source whose licence is not cleared; the result then goes to data/<country>-cleared, never into country-data.
 set -euo pipefail
 cd "$(dirname "$0")"
-country=$1; shift
+country=$1; which=$2; shift 2
 steps=${*:-tiles timetable walking}
-data=data/$country; work=$data/work; built=$data/built; output=country-data/$country; only=
-if [ -n "${CLEARED:-}" ]; then only=cleared; work=data/$country-cleared/work; built=data/$country-cleared/built; output=data/$country-cleared/finished; fi
-tiles=$data/work
-relation=$(python3 -I -c "import json; print(json.load(open('countries.json'))['neighbours']['$country']['outline_relation'])")
-days=$(python3 -I -c "import json; print(' '.join(f'{kind}={day}' for kind, day in json.load(open('countries.json'))['neighbours']['$country']['days'].items()))")
-mkdir -p "$work/tmp" "$built" "$output/tiles"
+data=data/$country; tiles=$data/work; work=data/$country-$which/work; built=data/$country-$which/built
+case $which in
+  cleared) output=country-data/$country; only=cleared ;;
+  complete) output=data/$country-complete/package; only= ;;
+  *) echo "say cleared or complete"; exit 1 ;;
+esac
+setting() { python3 -I -c "import json; value=json.load(open('countries.json'))['neighbours']['$country']; print($1)"; }
+relation=$(setting "value['outline_relation']")
+mkdir -p "$tiles" "$work/tmp" "$built" "$output/tiles"
 
 for step in $steps; do
-  echo "== $country: $step"
+  echo "== $country ($which): $step"
   case $step in
     tiles)
       [ -e "$tiles/walk_graph" ] || walking/target/release/extract_walk_graph "$data/raw/openstreetmap.osm.pbf" "$tiles/walk_graph" "$relation"
@@ -29,11 +34,15 @@ for step in $steps; do
       python3 -I prep/load_sources.py "countries/$country-sources.json" "$data/raw/timetables" "$work/feed.duckdb" "$work/tmp" $only
       python3 -I prep/prepare_country.py "$country" "$work/feed.duckdb"
       python3 -I prep/load_sources.py flatten "$work/feed.duckdb"
-      python3 -I prep/select_service_days.py "$work/feed.duckdb" "$work/tmp" $days
+      python3 -I prep/load_sources.py export "$work/feed.duckdb" "$output/timetable.zip"
+      python3 -I prep/select_service_days.py "$work/feed.duckdb" "$work/tmp" $(setting "' '.join(f'{kind}={day}' for kind, day in value['days'].items())")
       python3 -I prep/build_stations.py "$work/feed.duckdb" "$work/tmp" "$built"
-      for kind in weekday friday saturday sunday; do python3 -I prep/build_service_day.py "$work/feed.duckdb" "$work/tmp" $kind "$built"; done
+      python3 -I prep/build_change_times.py "$output/timetable.zip" "$work/feed.duckdb" "$built/change-times.bin"
+      python3 -I prep/set_change_times.py "$country" "$work/feed.duckdb" "$built" "$built/change-times.bin"
+      for kind in weekday friday saturday sunday; do python3 -I prep/build_service_day.py "$work/feed.duckdb" "$work/tmp" $kind "$built" "$country" "$country=$tiles/land.geojson"; done
       python3 -I prep/add_sources.py "countries/$country-sources.json" "$work/feed.duckdb" "$built" "$output" ;;
-    walking)
+    walking)     # PORTS: "latitude,longitude ..." of the ports with a ferry abroad
+      python3 -I walking/border_strip.py pack "$tiles/walk_graph" "$tiles/land.geojson" "$output/border-strip.bin" ${PORTS:-}
       python3 -I walking/leave_out_water.py "$data/raw/openstreetmap.osm.pbf" "$tiles/walk_graph" "$tiles/land.geojson" "$tiles/tiles" "$work/tiles_on_land" "$built/stations.raw.bin"
       python3 -I walking/make_station_input.py stations "$built/stations.raw.bin" "$work/stations_input.bin"
       rm -rf "$work/walk"
@@ -43,4 +52,4 @@ for step in $steps; do
     *) echo "unknown step $step"; exit 1 ;;
   esac
 done
-du -sh "$output"; find "$output" -size +25M
+du -sh "$output"

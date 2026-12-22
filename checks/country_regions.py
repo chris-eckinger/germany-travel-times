@@ -6,6 +6,7 @@ The regions are the areas nearest to the towns named in countries/<country>-sour
 departures per kind of day, departures per 1,000 residents on a weekday, and the share of residents within 800 m of a station.
 Also: the busiest train stations with their trains per kind of day, and whether every tile stands at the centre of its H3 cell.
 """
+import gzip
 import json
 import sys
 
@@ -19,7 +20,7 @@ KINDS = ("weekday", "friday", "saturday", "sunday")
 country = sys.argv[1]
 folder = sys.argv[2] if len(sys.argv) > 2 else f"country-data/{country}"
 regions = json.load(open(f"{folder}/sources.json", encoding="utf-8"))["regions"]
-_, stations = read_container(f"{folder}/stations.bin")
+_, stations = read_container(f"{folder}/built/stations.bin")
 text = stations["names_utf8"].tobytes()
 names = [text[a:b].decode() for a, b in zip(stations["name_offsets"][:-1], stations["name_offsets"][1:])]
 centres = np.array(list(regions.values()))
@@ -53,9 +54,9 @@ for group in ("coarse", "split"):
         served += np.bincount(where, weight * (nearest <= 600), len(regions))
 departures, trains = {}, {}
 for kind in KINDS:
-    header, day = read_container(f"{folder}/service-day-{kind}.bin")
-    facts = read_container(f"{folder}/trip-facts-{kind}.bin")[1]
-    rail = np.array([line.endswith("\t2") for line in facts["lines_utf8"].tobytes().decode().split("\n")])[facts["trip_line"]]
+    header, day = read_container(f"{folder}/built/service-day-{kind}.bin")
+    with gzip.open(f"{folder}/built/trip-facts-{kind}.tsv.gz", "rt", encoding="utf-8") as handle:
+        rail = np.array([line.rstrip("\n").split("\t")[4] == "2" for line in handle][1:])
     first_hop = np.r_[0, np.cumsum(day["trip_hops"].astype(np.int64))[:-1]]
     start = np.r_[0, day["hop_arrival_station"][:-1]]
     start[first_hop] = day["trip_first_station"]

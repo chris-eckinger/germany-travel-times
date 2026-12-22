@@ -2,6 +2,7 @@
 
 Usage: python3 -I prep/load_sources.py <sources.json> <folder with the zip files> <database_file> <temporary_folder> [cleared]
        python3 -I prep/load_sources.py flatten <database_file>      after prepare_country.py: platforms of a station that was itself merged go to the new station
+       python3 -I prep/load_sources.py export <database_file> <timetable.zip>     after that: the merged timetable as one GTFS file
 
 <sources.json> is countries/<country>-sources.json. Each source has a name (its file is <name>.zip), "days" where its four
 dates differ from the country's, and its licence. With "cleared", only sources marked "cleared": true are read.
@@ -10,7 +11,8 @@ Order matters: where two sources hold the same trip, the one named first keeps i
 What is done to each file:
   - only trips that run on one of the four chosen dates are read. In the table "active" they stand under the country's
     dates, whatever date they were taken from, so select_service_days.py needs no change;
-  - every identifier gets the source's name in front; extended route types become the basic ones (BASIC_TYPES);
+  - every identifier gets the source's name in front; extended route types become the basic ones 0 to 7 (the published one stays in
+    routes.route_type_original); a line without a short name gets its long one;
   - missing optional files and columns count as empty; trips given by headway (frequencies.txt) are written out one by one, at most one a minute;
   - "only_agencies" keeps the trips of these operators (agency_id) alone, with the reason in the source list.
 Then trips that two sources share are kept once: a trip is a repeat when at least MATCHED_SHARE of its stops, and at least
@@ -32,8 +34,8 @@ import duckdb
 KINDS = ["weekday", "friday", "saturday", "sunday"]
 MATCHED_SHARE, MATCHED_STOPS, MATCHED_METRES = 0.7, 3, 400
 # GTFS basic route types; the extended ones: https://developers.google.com/transit/gtfs/reference/extended-route-types
-BASIC_TYPES = {**{str(kind): kind for kind in range(8)}, "11": 11, "12": 12, "403": 2}       # 403: the tram-train of Szeged
-RANGES = [(100, 199, 2), (200, 299, 3), (400, 499, 1), (700, 799, 3), (800, 899, 11), (900, 999, 0), (1000, 1299, 4), (1300, 1399, 6), (1400, 1499, 7), (1500, 1599, 3)]
+BASIC_TYPES = {**{str(kind): kind for kind in range(8)}, "11": 3, "12": 1, "403": 2}       # 403: only the tram-train Szeged - Hódmezővásárhely, which runs on the railway
+RANGES = [(100, 199, 2), (200, 299, 3), (400, 499, 1), (700, 799, 3), (800, 899, 3), (900, 999, 0), (1000, 1099, 4), (1200, 1299, 4), (1300, 1399, 6), (1400, 1499, 7), (1500, 1599, 3)]
 WANTED = {
     "agency": ["agency_id", "agency_name", "agency_timezone"],
     "routes": ["route_id", "agency_id", "route_short_name", "route_long_name", "route_type"],
@@ -63,7 +65,33 @@ def flatten(database_file):
         print(f"{count:,} platforms moved to the station their own station was merged into")
 
 
+def export(database_file, path):
+    """The merged timetable as a GTFS file: every trip once per date it stands under, platforms with their merged station."""
+    connection = duckdb.connect(database_file, read_only=True)
+    clock = lambda column: f"printf('%02d:%02d:%02d', {column} // 3600, {column} // 60 % 60, {column} % 60)"
+    tables = {
+        "agency": "SELECT agency_id, agency_name, '' AS agency_url, agency_timezone FROM agency WHERE agency_id IN (SELECT agency_id FROM routes) ORDER BY ALL",
+        "routes": "SELECT route_id, agency_id, route_short_name, route_long_name, route_type, route_type_original, source FROM routes ORDER BY ALL",
+        "trips": "SELECT route_id, service_id, trip_id, trip_short_name, trip_headsign FROM trips ORDER BY ALL",
+        "stops": """SELECT stop_id, stop_name, stop_lat, stop_lon, CASE WHEN stop_id IN (SELECT parent_station FROM stops) AND stop_id NOT IN (SELECT stop_id FROM stop_times) THEN '1' ELSE '0' END AS location_type, parent_station
+                    FROM stops WHERE stop_id IN (SELECT stop_id FROM stop_times) OR stop_id IN (SELECT parent_station FROM stops JOIN stop_times USING(stop_id)) ORDER BY ALL""",
+        "calendar_dates": "SELECT service_id, date, '1' AS exception_type FROM active ORDER BY ALL",
+        "stop_times": f"""SELECT trip_id, {clock('arrival_seconds')} AS arrival_time, {clock('departure_seconds')} AS departure_time, stop_id, stop_sequence,
+                          CASE WHEN can_board THEN '0' ELSE '1' END AS pickup_type, CASE WHEN can_alight THEN '0' ELSE '1' END AS drop_off_type FROM stop_times ORDER BY trip_id, stop_sequence"""}
+    with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as archive:
+        for name, query in tables.items():
+            plain = f"{path}.{name}.txt"
+            connection.execute(f"COPY ({query}) TO '{plain}' (HEADER, DELIMITER ',')")
+            entry = zipfile.ZipInfo(name + ".txt", (2026, 12, 22, 0, 0, 0))
+            entry.compress_type = zipfile.ZIP_DEFLATED
+            archive.writestr(entry, open(plain, "rb").read())
+            os.remove(plain)
+    print(f"{path}: {os.path.getsize(path):,} bytes")
+
+
 def main():
+    if sys.argv[1] == "export":
+        return export(*sys.argv[2:4])
     if sys.argv[1] == "flatten":
         return flatten(sys.argv[2])
     list_file, zip_folder, database_file, temporary_folder = sys.argv[1:5]
@@ -78,17 +106,19 @@ def main():
         connection.execute(f"PRAGMA {setting}")
     for name, columns in WANTED.items():
         if name not in ("stop_times", "calendar", "calendar_dates", "frequencies"):
-            connection.execute(f"CREATE TABLE {name} ({', '.join(column + ' VARCHAR' for column in columns)}, source VARCHAR)")
+            connection.execute(f"CREATE TABLE {name} ({', '.join(column + ' VARCHAR' for column in columns)}, source VARCHAR{', route_type_original VARCHAR' if name == 'routes' else ''})")
     connection.execute("CREATE TABLE stop_times (trip_id VARCHAR, stop_id VARCHAR, stop_sequence INTEGER, arrival_seconds INTEGER, departure_seconds INTEGER, can_board BOOLEAN, can_alight BOOLEAN)")
     connection.execute("CREATE TABLE active (date VARCHAR, service_id VARCHAR)")
-    nominal = listed["days"]
+    # "20270114/20270107": buses from the first date, trains from the second, as in select_service_days.py. Every trip stands under both.
+    local = {kind: listed["days"][kind].split("/")[0] for kind in KINDS}
+    of_trains = {kind: listed["days"][kind].split("/")[-1] for kind in KINDS}
     names = []
     for source in listed["sources"]:
         name = source["name"]
         if only_cleared and not source["cleared"]:
             continue
         names.append(name)
-        days = {**nominal, **source.get("days", {})}
+        days = {**(of_trains if source.get("trains") else local), **source.get("days", {})}
         archive = zipfile.ZipFile(f"{zip_folder}/{name}.zip")
         for table, columns in WANTED.items():
             path = f"{temporary_folder}/{table}.txt"
@@ -138,7 +168,8 @@ def main():
         # each trip is its own service, so that a repeated trip can be taken out for one kind of day alone
         key = lambda column: f"'{name}:' || {column}"
         for kind in KINDS:
-            connection.execute(f"INSERT INTO active SELECT '{nominal[kind]}', {key('trip_id')} FROM new_trips WHERE service_id IN (SELECT service_id FROM new_active WHERE kind = '{kind}')")
+            for date in {local[kind], of_trains[kind]}:
+                connection.execute(f"INSERT INTO active SELECT '{date}', {key('trip_id')} FROM new_trips WHERE service_id IN (SELECT service_id FROM new_active WHERE kind = '{kind}') EXCEPT SELECT * FROM active")
         connection.execute(f"INSERT INTO trips SELECT {key('route_id')}, {key('trip_id')}, {key('trip_id')}, trip_short_name, trip_headsign, '{name}' FROM new_trips")
         connection.execute(f"INSERT INTO agency SELECT {key('coalesce(agency_id, chr(45))')}, agency_name, agency_timezone, '{name}' FROM new_agency")
         types = {row[0]: basic_type(row[0]) for row in connection.execute("SELECT DISTINCT route_type FROM new_routes").fetchall()}
@@ -146,7 +177,7 @@ def main():
         only_agency = connection.execute("SELECT count(*), any_value(coalesce(agency_id, chr(45))) FROM new_agency").fetchone()
         assert only_agency[0] == 1 or connection.execute("SELECT count(*) FROM new_routes WHERE agency_id IS NULL").fetchone()[0] == 0
         agency = key(f"coalesce(agency_id, '{only_agency[1]}')") if only_agency[0] == 1 else key("agency_id")
-        connection.execute(f"INSERT INTO routes SELECT {key('route_id')}, {agency}, route_short_name, route_long_name, {case}, '{name}' FROM new_routes WHERE route_id IN (SELECT route_id FROM new_trips)")
+        connection.execute(f"INSERT INTO routes SELECT {key('route_id')}, {agency}, coalesce(nullif(route_short_name, ''), route_long_name), route_long_name, {case}, '{name}', route_type FROM new_routes WHERE route_id IN (SELECT route_id FROM new_trips)")
         nowhere = connection.execute("SELECT count(*) FROM new_stops WHERE try_cast(stop_lat AS DOUBLE) IS NULL OR try_cast(stop_lon AS DOUBLE) IS NULL OR abs(stop_lat::DOUBLE) < 1").fetchone()[0]
         connection.execute(f"""INSERT INTO stops SELECT {key('stop_id')}, stop_name, stop_lat, stop_lon, location_type, CASE WHEN coalesce(parent_station, '') = '' THEN NULL ELSE {key('parent_station')} END, '{name}'
             FROM new_stops WHERE try_cast(stop_lat AS DOUBLE) IS NOT NULL AND try_cast(stop_lon AS DOUBLE) IS NOT NULL AND abs(stop_lat::DOUBLE) >= 1""")
@@ -157,7 +188,7 @@ def main():
         print(f"{name}: trips {[per_kind.get(kind, 0) for kind in KINDS]}" + (f", {blank:,} stop events without a time passed over" if blank else "") + (f", {len(runs):,} trips written out from headways" if headways else "")
               + (f", {nowhere} stops without a position" if nowhere else "") + f" | {time.time() - started:.0f} s", flush=True)
 
-    connection.execute("CREATE TABLE feed_info AS SELECT ? AS feed_version, '' AS feed_publisher_name", [listed["days"]["weekday"]])
+    connection.execute("CREATE TABLE feed_info AS SELECT ? AS feed_version, '' AS feed_publisher_name", [local["weekday"]])
     connection.execute("""CREATE TABLE trip_facts AS SELECT t.trip_id, t.source, coalesce(nullif(r.route_short_name, ''), r.route_long_name, '') AS line,
         coalesce(a.agency_name, '') AS operator, coalesce(t.trip_short_name, '') AS number FROM trips t JOIN routes r USING(route_id) LEFT JOIN agency a USING(agency_id)""")
     assert connection.execute("SELECT count(*) FROM trip_facts").fetchone() == connection.execute("SELECT count(*) FROM trips").fetchone(), "a trip lacks its route"
@@ -181,9 +212,11 @@ def main():
         SELECT a.date, p.trip_id, arg_max(p.kept_trip_id, p.matched) AS kept_trip_id, max(p.matched) AS matched, any_value(l.stops) AS stops
         FROM pairs p JOIN trip_length l USING(trip_id) JOIN active a ON a.service_id = p.trip_id JOIN active b ON b.service_id = p.kept_trip_id AND b.date = a.date
         WHERE p.matched >= {MATCHED_STOPS} AND p.matched >= {MATCHED_SHARE} * l.stops GROUP BY a.date, p.trip_id""")
-    kind_of = {day: kind for kind, day in nominal.items()}
+    kind_of = {**{day: kind for kind, day in of_trains.items()}, **{day: kind for kind, day in local.items()}}
     for date, later, earlier, count in connection.execute("""SELECT date, t.source, k.source, count(*) FROM repeated_trips r JOIN trips t ON t.trip_id = r.trip_id JOIN trips k ON k.trip_id = r.kept_trip_id
             GROUP BY ALL ORDER BY 2, 3, 1""").fetchall():
+        if date not in local.values():
+            continue
         print(f"repeats between sources, {kind_of[date]}: {count:,} trips of {later} are also in {earlier} and are left out")
     connection.execute("DELETE FROM active WHERE (date, service_id) IN (SELECT date, trip_id FROM repeated_trips)")
     # exact repeats inside one source
@@ -198,7 +231,7 @@ def main():
         connection.execute(f"DELETE FROM {table} WHERE trip_id NOT IN (SELECT service_id FROM active)")
     orphans = connection.execute("SELECT count(*) FROM stop_times ANTI JOIN stops USING(stop_id)").fetchone()[0]
     print(f"stop events at a stop that is missing from its file or has no position: {orphans:,}")
-    print("trips", {kind: connection.execute("SELECT count(*) FROM active WHERE date = ?", [day]).fetchone()[0] for kind, day in nominal.items()}, f"| {time.time() - started:.0f} s")
+    print("trips", {kind: connection.execute("SELECT count(*) FROM active WHERE date = ?", [day]).fetchone()[0] for kind, day in local.items()}, f"| {time.time() - started:.0f} s")
 
 
 if __name__ == "__main__":

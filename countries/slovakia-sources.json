@@ -1,0 +1,114 @@
+{
+ "about": "The timetable files that prep/load_sources.py merges, in order of precedence. All are cleared: the licence allows the use in this project. Licences read on 22 December 2026.",
+ "country": "slovakia",
+ "time_zone": "Europe/Bratislava",
+ "days": {
+  "weekday": "20270114/20270107",
+  "friday": "20270108",
+  "saturday": "20270102",
+  "sunday": "20270103"
+ },
+ "regions": {
+  "Bratislava": [
+   48.149,
+   17.107
+  ],
+  "Trnava": [
+   48.377,
+   17.588
+  ],
+  "Nitra": [
+   48.307,
+   18.085
+  ],
+  "Trenčín": [
+   48.895,
+   18.044
+  ],
+  "Žilina": [
+   49.223,
+   18.739
+  ],
+  "Banská Bystrica": [
+   48.736,
+   19.146
+  ],
+  "Prešov": [
+   49.0,
+   21.239
+  ],
+  "Košice": [
+   48.716,
+   21.261
+  ],
+  "Poprad": [
+   49.055,
+   20.298
+  ],
+  "Michalovce": [
+   48.755,
+   21.918
+  ],
+  "Lučenec": [
+   48.331,
+   19.667
+  ],
+  "Nové Zámky": [
+   47.986,
+   18.162
+  ]
+ },
+ "sources": [
+  {
+   "name": "zsr",
+   "title": "All passenger trains in Slovakia",
+   "publisher": "Železnice Slovenskej republiky",
+   "read_from": "https://api.transitous.org/gtfs/sk_zsr.gtfs.zip",
+   "origin": "https://data.slovensko.sk/datasety/ebeeedf1-aca2-451a-bdc0-35d536714888",
+   "licence": "CC BY 1.0",
+   "licence_url": "https://creativecommons.org/licenses/by/1.0/",
+   "cleared": true,
+   "credit": "Železnice Slovenskej republiky, data.slovensko.sk, CC BY 1.0",
+   "trains": true,
+   "note": "Read from the public copy of Transitous. The file names no platforms."
+  },
+  {
+   "name": "bratislava",
+   "title": "Bratislava: tram, trolleybus and bus",
+   "publisher": "Dopravný podnik Bratislava, a. s.",
+   "read_from": "https://www.arcgis.com/sharing/rest/content/items/aba12fd2cbac4843bc7406151bc66106/data",
+   "origin": "https://www.arcgis.com/home/item.html?id=aba12fd2cbac4843bc7406151bc66106",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+   "cleared": true,
+   "credit": "Dopravný podnik Bratislava, a. s., data.bratislava.sk, CC BY 4.0"
+  },
+  {
+   "name": "presov",
+   "title": "Prešov: trolleybus and bus",
+   "publisher": "Dopravný podnik mesta Prešov, akciová spoločnosť",
+   "read_from": "https://www.arcgis.com/sharing/rest/content/items/f1033ca6c2f4461d9aba285e1c7cb079/data",
+   "origin": "https://www.arcgis.com/home/item.html?id=f1033ca6c2f4461d9aba285e1c7cb079",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+   "cleared": true,
+   "credit": "Dopravný podnik mesta Prešov, akciová spoločnosť, CC BY 4.0",
+   "days": {
+    "friday": "20270115"
+   },
+   "why_days": "On Friday 8 January Prešov still runs its school-holiday timetable (1,466 trips instead of 1,642)."
+  },
+  {
+   "name": "ferry-vojka",
+   "title": "Danube ferry Vojka–Kyselica",
+   "publisher": "gtfs.sk",
+   "read_from": "https://github.gtfs.sk/kompa-vojka/gtfs.zip",
+   "origin": "https://gtfs.sk",
+   "licence": "MIT",
+   "licence_url": "https://opensource.org/license/mit",
+   "cleared": true,
+   "credit": "gtfs.sk, MIT licence",
+   "note": "MIT asks to keep the copyright line and the licence text with the data."
+  }
+ ]
+}

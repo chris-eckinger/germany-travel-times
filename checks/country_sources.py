@@ -39,7 +39,7 @@ def read_streams(path, wanted):
 
 def finished_trips(folder, kind, number_of_sources):
     """Per source: list of (stations, times), times = departure, arrival, departure, ..., arrival."""
-    day = read_streams(f"{folder}/service-day-{kind}.bin", {"trip_first_station", "trip_start_time", "trip_hops", "hop_arrival_station", "hop_ride", "hop_dwell", "trip_source",
+    day = read_streams(f"{folder}/built/service-day-{kind}.bin", {"trip_first_station", "trip_start_time", "trip_hops", "hop_arrival_station", "hop_ride", "hop_dwell", "trip_source",
                                                              "mismatch_hop", "long_ride_hop", "long_dwell_hop"})
     assert not day["mismatch_hop"] and not day["long_ride_hop"] and not day["long_dwell_hop"], "not handled here"
     trips, hop = [[] for _ in range(number_of_sources)], 0
@@ -156,11 +156,11 @@ def main():
     country = sys.argv[1]
     folder, zips = sys.argv[2:4] if len(sys.argv) > 2 else (f"country-data/{country}", f"data/{country}/raw/timetables")
     listed = json.load(open(f"{folder}/sources.json", encoding="utf-8"))
-    raw = read_streams(f"{folder}/stations.bin", {"latitude_e7", "longitude_e7"})
+    raw = read_streams(f"{folder}/built/stations.bin", {"latitude_e7", "longitude_e7"})
     stations = [(latitude / 1e7, longitude / 1e7) for latitude, longitude in zip(raw["latitude_e7"], raw["longitude_e7"])]
     with concurrent.futures.ProcessPoolExecutor(min(4, os.cpu_count())) as pool:
         per_kind = dict(zip(KINDS, pool.map(finished_trips, [folder] * 4, KINDS, [len(listed["sources"])] * 4)))
-        tasks = [(source, {**listed["days"], **source.get("days", {})}, f"{zips}/{source['name']}.zip", {kind: per_kind[kind][number] for kind in KINDS}, stations) for number, source in enumerate(listed["sources"])]
+        tasks = [(source, {**{kind: listed["days"][kind].split("/")[-1 if source.get("trains") else 0] for kind in KINDS}, **source.get("days", {})}, f"{zips}/{source['name']}.zip", {kind: per_kind[kind][number] for kind in KINDS}, stations) for number, source in enumerate(listed["sources"])]
         failures = 0
         for name, result in sorted(pool.map(check, sorted(tasks, key=lambda task: -os.path.getsize(task[2])))):
             for kind, facts in result.items():
