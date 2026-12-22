@@ -4,6 +4,8 @@ For whoever prepares the data of one or more countries for the map. Written by t
 
 **Read first:** `CLAUDE.md` and what it names, `DECISIONS.md`, `COUNTRY-RESEARCH.md` (your countries, and sections 8 and 9), section 14 of `TECHNICAL-NOTES.md`, `countries.json`, `build_country.sh`, `prep/`, `walking/README.md`. Raw data is not in the repository; build only what your countries need.
 
+**Dates and change times:** follow section 14.7 of `TECHNICAL-NOTES.md`. `prep/check_closures.py` shows which dates miss trains; `./build_country.sh <country> timetable` applies the change times. Check two things by hand: whether "S" plus a number means S-Bahn in your country, and whether the timetable names platforms. Works that last as long as the timetable look normal to the check.
+
 **Your job ends at each country standing alone.** Joining it to its neighbours, the engine and the page are done by others: do not change `engine/` or `web/`.
 
 ## What to deliver for each country
