@@ -11,7 +11,7 @@ const { AsyncLocalStorage } = require("node:async_hooks");
 const { chromium } = require("playwright");
 
 const repository = path.resolve(__dirname, "..", "..");
-const siteFolder = path.join(repository, "site"), screenshotFolder = path.join(__dirname, "screenshots");
+const siteFolder = process.env.SITE_FOLDER || path.join(repository, "site"), screenshotFolder = path.join(__dirname, "screenshots");
 const port = 8791, address = `http://localhost:${port}/`;
 const LARGEST_FILE_BYTES = 25 * 1000 * 1000;
 const OBERURSEL = { latitude: 50.1990, longitude: 8.5871 };
