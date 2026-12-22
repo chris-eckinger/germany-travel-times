@@ -367,8 +367,27 @@ def join_kind(kind):
             joined.append(Joined([piece for part in chain for piece in pieces_of(part)], originals))
             for original in originals:
                 dropped[0 if original.side is FIRST else 1].add(original.number)
+
+    # 3. what one feed says about trips that stay inside the other country counts only when that country's own feed says it too
+    in_joined = {id(original) for item in joined for original in item.originals}
+    abroad_only, parts_abroad = collections.Counter(), collections.Counter()
+    for side, own, other in ((0, first, second), (1, second, first)):
+        for number, trip in trips[side].items():
+            if number in dropped[side] or id(trip) in in_joined or number in taken[side]:
+                continue
+            places = [where_is(station) for station, _, _ in trip.events]
+            if all(place == other for place in places):
+                dropped[side].add(number)
+                abroad_only[f"{own}'s feed, inside {other}: {'rail' if rail(trip) else 'bus'} {trip.line} ({trip.operator})"] += 1
+            elif sum(place == other for place in places) >= 2:
+                parts_abroad[f"{own}'s feed, partly inside {other}: {'rail' if rail(trip) else 'bus'} {trip.line} ({trip.operator})"] += 1
+    handled["inside the other country and unknown to its own feed, dropped"] = sum(abroad_only.values())
     for text, count in sorted(handled.items()):
         report(f"  {text}: {count:,}")
+    for title, lines in (("dropped, because the country's own feed does not know them", abroad_only), ("kept, though the other feed does not know them (the trip crosses the border)", parts_abroad)):
+        report(f"  {title}: {sum(lines.values()):,}")
+        for text, count in sorted(lines.items(), key=lambda line: -line[1])[:40]:
+            report(f"    {count:4}  {text}")
     return trips, dropped, joined, doubtful, evidence
 
 

@@ -379,7 +379,8 @@ A country is a package of its own (`data/<country>/`): own station numbers from 
 1. **Stations.** Two stations are the same when they are near each other and their names agree, or when they are both train stations nearly at the same spot. One name inside the other counts only with two shared words; a railway station and a bus stop need equal words.
 2. **Trips both feeds hold.** The same stations at the same times: one of them is kept, with the stations of both. A trip that repeats part of one already matched is dropped.
 3. **Trips cut at the border.** Two trips are put together only when they have the same line, meet at the same station and the wait there is under two minutes.
-4. Everything else stays in both feeds as it is, and close cases are listed as doubtful in `link-report.txt`, together with the trips per border section before and after. Read it after every build.
+4. **Trips inside the other country.** What a feed says about a trip that never leaves the other country counts only when that country's own feed knows it too; otherwise it is dropped and listed. (The German feed holds a Wasserbillig–Luxembourg train at 17:06 on weekdays that neither Luxembourg's feed nor its journey planner knows.) Trips that cross the border stay even if the other feed does not know them, and are listed by line.
+5. Everything else stays in both feeds as it is, and close cases are listed as doubtful in `link-report.txt`, together with the trips per border section before and after. Read it after every build.
 
 Published times are never changed; a joined trip only replaces the trips it is made of.
 
