@@ -1,13 +1,13 @@
 // The page: places, switches, dayparts, search, and the wiring between the map, the calculations and the colours.
-import { settings, KINDS_OF_DAY, DIRECTIONS, TICKET_MODES, STRENGTH_TRIALS, LINE_TRIALS, TILE_SET_TRIALS } from "./settings.js?v=e3351e019c";
-import { loadManifest, removeOutdatedDataFiles } from "./data.js?v=e3351e019c";
-import { loadTiles, parentIdentifier, tileAt, outlineOf, cornersOf, parentCornersOf, tilesInBox, tileHeights, tileIdentifierText, tileOfIdentifierText } from "./tiles.js?v=e3351e019c";
-import { hourShares, minutesOfTile, createAccumulator, colourOf, colourNumbersOf, COLOUR_LIST as ALL_COLOURS, FIELD_ENDS, COLOUR_RANGES, minutesText, NO_CONNECTION_COLOUR } from "./combine.js?v=e3351e019c";
-import { createCalculations, isPhoneDevice } from "./calculations.js?v=e3351e019c";
-import { openResultStore, dataVersionOf, shortHash, listKeyOf } from "./storage.js?v=e3351e019c";
-import { decodeSums } from "./compact.js?v=e3351e019c";
-import { createMapView, CREDITS } from "./mapview.js?v=e3351e019c";
-import { search, loadStations } from "./search.js?v=e3351e019c";
+import { settings, KINDS_OF_DAY, DIRECTIONS, TICKET_MODES, STRENGTH_TRIALS, LINE_TRIALS, TILE_SET_TRIALS } from "./settings.js?v=3adf839188";
+import { loadManifest, removeOutdatedDataFiles } from "./data.js?v=3adf839188";
+import { loadTiles, parentIdentifier, tileAt, outlineOf, cornersOf, parentCornersOf, tilesInBox, tileHeights, tileIdentifierText, tileOfIdentifierText } from "./tiles.js?v=3adf839188";
+import { hourShares, minutesOfTile, createAccumulator, colourOf, colourNumbersOf, COLOUR_LIST as ALL_COLOURS, FIELD_ENDS, COLOUR_RANGES, minutesText, NO_CONNECTION_COLOUR } from "./combine.js?v=3adf839188";
+import { createCalculations, isPhoneDevice } from "./calculations.js?v=3adf839188";
+import { openResultStore, dataVersionOf, shortHash, listKeyOf } from "./storage.js?v=3adf839188";
+import { decodeSums } from "./compact.js?v=3adf839188";
+import { createMapView, CREDITS } from "./mapview.js?v=3adf839188";
+import { search, loadStations } from "./search.js?v=3adf839188";
 
 const element = (identifier) => document.getElementById(identifier);
 const DEFAULT_DAYPARTS = [
@@ -619,7 +619,9 @@ function applyTrials(repaint) {
   // Another tile set means other data and other results: the page starts again with it.
   renderSwitch(element("tilesSwitch"), TILE_SET_TRIALS, trial.tiles, (key) => { trial.tiles = key; followAddress(); location.reload(); });
   for (const button of element("tilesSwitch").children) { const option = TILE_SET_TRIALS.find((candidate) => candidate.key === button.dataset.value); if (!tileSetAllowed(option)) { button.disabled = true; button.title = "Not on a phone: this tile set needs more memory than a phone's browser gives a page"; } }
-  element("tilesNote").textContent = TILE_SET_TRIALS.some((option) => !tileSetAllowed(option)) ? "A choice that is greyed out needs more memory than a phone's browser gives a page." : "";
+  const heavy = isPhoneDevice() && TILE_SET_TRIALS.find((option) => option.heavyOnPhones);
+  element("tilesNote").textContent = (TILE_SET_TRIALS.some((option) => !tileSetAllowed(option)) ? "A choice that is greyed out needs more memory than a phone's browser gives a page." : "") +
+    (heavy ? " “" + heavy.label + "” needs a lot of memory on a phone too: start with one place. If the page keeps reloading by itself, open it without “tiles” in the address." : "");
   if (repaint && tiles) drawHexagons(true);
 }
 const linkToShownList = () => location.origin + location.pathname + linkFragment();

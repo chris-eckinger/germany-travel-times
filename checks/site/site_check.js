@@ -1185,8 +1185,9 @@ async function runLinks(sizeName, browser) {
 }
 
 // ON TRIAL: the finer tile sets. At laptop size a place is calculated in each set and the results are kept apart from
-// those of today's tiles; at phone size a set that is not offered on phones stays switched off.
-const TILE_SETS_ON_TRIAL = [{ key: "fine", resolutions: [9], notOnPhones: true }, { key: "mixed", resolutions: [9, 8], notOnPhones: true }];
+// those of today's tiles; at phone size a set that is not offered on phones stays switched off,
+// and one that is offered calculates a place.
+const TILE_SETS_ON_TRIAL = [{ key: "fine", resolutions: [9], notOnPhones: true }, { key: "mixed", resolutions: [9, 8] }];
 async function runTileSets(sizeName, browser) {
   const isPhone = sizeName === "phone";
   const context = await browser.newContext(SIZES[sizeName]), page = await context.newPage();
@@ -1222,7 +1223,6 @@ async function runTileSets(sizeName, browser) {
         opened.tiles === opened.ofToday && opened.disabled.length >= 1 && /memory/.test(opened.note) && opened.hash === "#trials=1" && opened.chosen === "Today", JSON.stringify(opened));
       continue;
     }
-    if (isPhone) continue;
     // A place in the middle of a city, calculated in this set.
     await page.evaluate(() => { const tile = germanyTravelTimes.tileAtPoint(50.1109, 8.6821); germanyTravelTimes.map.jumpTo({ center: [8.6821, 50.1109], zoom: 13 });
       germanyTravelTimes.state.selection = { tile, name: "Frankfurt, city centre", named: true }; document.getElementById("selectionCard").hidden = false; document.getElementById("addPlaceButton").disabled = false; document.getElementById("addPlaceButton").click(); });
@@ -1230,6 +1230,10 @@ async function runTileSets(sizeName, browser) {
     await page.waitForFunction(() => germanyTravelTimes.allKept(), null, { timeout: 300000, polling: 200 });
     await page.waitForTimeout(800);
     const calculated = await look();
+    if (isPhone) {
+      check("tile sets: \"" + set.key + "\" is offered at phone size with a warning, and a place is calculated on the finer tiles", calculated.tiles > calculated.ofToday && calculated.values === calculated.tiles && calculated.placeResolution === 9 && calculated.placeValue >= 0 && calculated.placeValue < 15 && /lot of memory/.test(calculated.note), JSON.stringify(calculated));
+      continue;
+    }
     seen[set.key] = await spots();
     // The pointer on the place's tile: the tooltip names that tile's value; the outline drawn for the place is the fine tile's.
     const spot = await page.evaluate(() => { const place = germanyTravelTimes.state.places[0], tiles = germanyTravelTimes.tiles, point = germanyTravelTimes.map.project([tiles.longitudeE7[place.tile] / 1e7, tiles.latitudeE7[place.tile] / 1e7]), box = document.querySelector("#map").getBoundingClientRect();

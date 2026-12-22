@@ -619,7 +619,9 @@ function applyTrials(repaint) {
   // Another tile set means other data and other results: the page starts again with it.
   renderSwitch(element("tilesSwitch"), TILE_SET_TRIALS, trial.tiles, (key) => { trial.tiles = key; followAddress(); location.reload(); });
   for (const button of element("tilesSwitch").children) { const option = TILE_SET_TRIALS.find((candidate) => candidate.key === button.dataset.value); if (!tileSetAllowed(option)) { button.disabled = true; button.title = "Not on a phone: this tile set needs more memory than a phone's browser gives a page"; } }
-  element("tilesNote").textContent = TILE_SET_TRIALS.some((option) => !tileSetAllowed(option)) ? "A choice that is greyed out needs more memory than a phone's browser gives a page." : "";
+  const heavy = isPhoneDevice() && TILE_SET_TRIALS.find((option) => option.heavyOnPhones);
+  element("tilesNote").textContent = (TILE_SET_TRIALS.some((option) => !tileSetAllowed(option)) ? "A choice that is greyed out needs more memory than a phone's browser gives a page." : "") +
+    (heavy ? " “" + heavy.label + "” needs a lot of memory on a phone too: start with one place. If the page keeps reloading by itself, open it without “tiles” in the address." : "");
   if (repaint && tiles) drawHexagons(true);
 }
 const linkToShownList = () => location.origin + location.pathname + linkFragment();
