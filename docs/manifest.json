@@ -218,11 +218,19 @@
  "prestored": {
   "tolerance_minutes": 1,
   "tolerance_share": 0.01,
-  "bytes": 138007292,
+  "bytes": 281743242,
   "lists": {
    "61c69c8c07591244": {
     "name": "ESN Germany: all sections",
     "files": {
+     "from|friday|all": {
+      "file": "data/prestored-61c69c8c07591244-from-friday-all.7c883ee17e.bin",
+      "bytes": 4414022
+     },
+     "from|saturday|all": {
+      "file": "data/prestored-61c69c8c07591244-from-saturday-all.f3a0877d63.bin",
+      "bytes": 4600099
+     },
      "from|weekday|all": {
       "file": "data/prestored-61c69c8c07591244-from-weekday-all.83c05e9670.bin",
       "bytes": 4309500
@@ -230,6 +238,14 @@
      "from|weekday|deutschlandticket": {
       "file": "data/prestored-61c69c8c07591244-from-weekday-deutschlandticket.877e6f7e71.bin",
       "bytes": 3715019
+     },
+     "to|friday|all": {
+      "file": "data/prestored-61c69c8c07591244-to-friday-all.e75d6df950.bin",
+      "bytes": 7203086
+     },
+     "to|saturday|all": {
+      "file": "data/prestored-61c69c8c07591244-to-saturday-all.44037707de.bin",
+      "bytes": 7413333
      },
      "to|weekday|all": {
       "file": "data/prestored-61c69c8c07591244-to-weekday-all.cb7e93841a.bin",
@@ -244,6 +260,14 @@
    "e0620d9148595201": {
     "name": "ESN South-West (SWAG)",
     "files": {
+     "from|friday|all": {
+      "file": "data/prestored-e0620d9148595201-from-friday-all.0d66c50034.bin",
+      "bytes": 4833446
+     },
+     "from|saturday|all": {
+      "file": "data/prestored-e0620d9148595201-from-saturday-all.f2030b2703.bin",
+      "bytes": 4594292
+     },
      "from|weekday|all": {
       "file": "data/prestored-e0620d9148595201-from-weekday-all.36a2c637b6.bin",
       "bytes": 4861138
@@ -251,6 +275,14 @@
      "from|weekday|deutschlandticket": {
       "file": "data/prestored-e0620d9148595201-from-weekday-deutschlandticket.9795692be8.bin",
       "bytes": 4240122
+     },
+     "to|friday|all": {
+      "file": "data/prestored-e0620d9148595201-to-friday-all.ece869fc12.bin",
+      "bytes": 7442262
+     },
+     "to|saturday|all": {
+      "file": "data/prestored-e0620d9148595201-to-saturday-all.bcf91123b5.bin",
+      "bytes": 7216724
      },
      "to|weekday|all": {
       "file": "data/prestored-e0620d9148595201-to-weekday-all.668300d557.bin",
@@ -265,6 +297,14 @@
    "0f8e58405e59de9c": {
     "name": "ESN West",
     "files": {
+     "from|friday|all": {
+      "file": "data/prestored-0f8e58405e59de9c-from-friday-all.b3e61eae35.bin",
+      "bytes": 5039178
+     },
+     "from|saturday|all": {
+      "file": "data/prestored-0f8e58405e59de9c-from-saturday-all.44901c4b19.bin",
+      "bytes": 4722504
+     },
      "from|weekday|all": {
       "file": "data/prestored-0f8e58405e59de9c-from-weekday-all.5d73979d3d.bin",
       "bytes": 5081922
@@ -272,6 +312,14 @@
      "from|weekday|deutschlandticket": {
       "file": "data/prestored-0f8e58405e59de9c-from-weekday-deutschlandticket.c6612c69e1.bin",
       "bytes": 4455842
+     },
+     "to|friday|all": {
+      "file": "data/prestored-0f8e58405e59de9c-to-friday-all.20913f71cc.bin",
+      "bytes": 7453308
+     },
+     "to|saturday|all": {
+      "file": "data/prestored-0f8e58405e59de9c-to-saturday-all.8cc0beeacb.bin",
+      "bytes": 7239739
      },
      "to|weekday|all": {
       "file": "data/prestored-0f8e58405e59de9c-to-weekday-all.f2a10737d4.bin",
@@ -286,6 +334,14 @@
    "dbe5c3aed2ea4b99": {
     "name": "ESN North",
     "files": {
+     "from|friday|all": {
+      "file": "data/prestored-dbe5c3aed2ea4b99-from-friday-all.e63ef94c4b.bin",
+      "bytes": 4684359
+     },
+     "from|saturday|all": {
+      "file": "data/prestored-dbe5c3aed2ea4b99-from-saturday-all.ec0374b709.bin",
+      "bytes": 4418727
+     },
      "from|weekday|all": {
       "file": "data/prestored-dbe5c3aed2ea4b99-from-weekday-all.9b384f6950.bin",
       "bytes": 4690486
@@ -293,6 +349,14 @@
      "from|weekday|deutschlandticket": {
       "file": "data/prestored-dbe5c3aed2ea4b99-from-weekday-deutschlandticket.7eae0dd300.bin",
       "bytes": 4164751
+     },
+     "to|friday|all": {
+      "file": "data/prestored-dbe5c3aed2ea4b99-to-friday-all.c1b4929adc.bin",
+      "bytes": 7328511
+     },
+     "to|saturday|all": {
+      "file": "data/prestored-dbe5c3aed2ea4b99-to-saturday-all.96176361fe.bin",
+      "bytes": 7063056
      },
      "to|weekday|all": {
       "file": "data/prestored-dbe5c3aed2ea4b99-to-weekday-all.fbe8a50c45.bin",
@@ -307,6 +371,14 @@
    "5bb741d0457cea3c": {
     "name": "ESN South-East",
     "files": {
+     "from|friday|all": {
+      "file": "data/prestored-5bb741d0457cea3c-from-friday-all.9bea0151e0.bin",
+      "bytes": 5079825
+     },
+     "from|saturday|all": {
+      "file": "data/prestored-5bb741d0457cea3c-from-saturday-all.4a52768c40.bin",
+      "bytes": 4646279
+     },
      "from|weekday|all": {
       "file": "data/prestored-5bb741d0457cea3c-from-weekday-all.1828ee4be8.bin",
       "bytes": 5110144
@@ -314,6 +386,14 @@
      "from|weekday|deutschlandticket": {
       "file": "data/prestored-5bb741d0457cea3c-from-weekday-deutschlandticket.ea321fcf18.bin",
       "bytes": 4412108
+     },
+     "to|friday|all": {
+      "file": "data/prestored-5bb741d0457cea3c-to-friday-all.44eebfd1ee.bin",
+      "bytes": 7588306
+     },
+     "to|saturday|all": {
+      "file": "data/prestored-5bb741d0457cea3c-to-saturday-all.e7fb7d2a5b.bin",
+      "bytes": 7183596
      },
      "to|weekday|all": {
       "file": "data/prestored-5bb741d0457cea3c-to-weekday-all.c036726b41.bin",
@@ -328,6 +408,14 @@
    "679734e0e4163ac2": {
     "name": "ESN East",
     "files": {
+     "from|friday|all": {
+      "file": "data/prestored-679734e0e4163ac2-from-friday-all.3fcb9da82c.bin",
+      "bytes": 4769807
+     },
+     "from|saturday|all": {
+      "file": "data/prestored-679734e0e4163ac2-from-saturday-all.0cc653c0f7.bin",
+      "bytes": 4434837
+     },
      "from|weekday|all": {
       "file": "data/prestored-679734e0e4163ac2-from-weekday-all.07050df5b2.bin",
       "bytes": 4792180
@@ -335,6 +423,14 @@
      "from|weekday|deutschlandticket": {
       "file": "data/prestored-679734e0e4163ac2-from-weekday-deutschlandticket.41b80ca259.bin",
       "bytes": 4162946
+     },
+     "to|friday|all": {
+      "file": "data/prestored-679734e0e4163ac2-to-friday-all.afd5fb96ff.bin",
+      "bytes": 7336950
+     },
+     "to|saturday|all": {
+      "file": "data/prestored-679734e0e4163ac2-to-saturday-all.b4a16ad449.bin",
+      "bytes": 7029704
      },
      "to|weekday|all": {
       "file": "data/prestored-679734e0e4163ac2-to-weekday-all.df9bbc28a8.bin",
