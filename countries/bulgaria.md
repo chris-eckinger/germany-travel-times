@@ -18,7 +18,7 @@ Cleared are 33% of the trips from Monday to Friday and 17% at the weekend, but a
 
 ## Build
 
-`./build_alone.sh bulgaria`, as for Romania (`countries/romania.md`).
+`./build_alone.sh bulgaria`, as for Romania (`countries/romania.md`). The files of livetransport.eu hold only a few weeks and are replaced all the time: a later build needs new dates in the sources file.
 
 ## Sources
 
@@ -44,7 +44,7 @@ Nothing in the timetable depends on ODbL.
 
 **Trains abroad:** the source has no station outside Bulgaria. Trains to Romania, Serbia, Greece and Turkey end at the border station. The Romanian file has the trains between Ruse and Giurgiu on the same four dates.
 
-**Platforms and change times:** the source names no platforms for trains, so no station counts as large. Sofia (143 trains), Plovdiv (138) and Mezdra have the change times of a small station: too short.
+**Platforms and change times:** the source names no platforms. From Wikipedia (Bulgarian and English, read on 22 December 2026) `platform_counts` in `countries.json` has Sofia with 13 platform tracks and Plovdiv with 11. Both still count as small, because large begins at 150 trains from Monday to Thursday and they have 143 and 138. No other station has more than 70.
 
 ## Gaps by region
 

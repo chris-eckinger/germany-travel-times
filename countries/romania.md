@@ -18,7 +18,7 @@ Cleared are 2.1% of the trips from Monday to Thursday, but all of the trains.
 
 ## Build
 
-`./build_alone.sh romania` with the downloaded files in `data/romania/raw/`. It leaves out every file whose licence is not confirmed. `VERSION=complete` takes all of them and must not be pushed. Every trip id begins with the id of its source; `built/trip-sources.bin` holds the same as numbers.
+`./build_alone.sh romania` with the downloaded files in `data/romania/raw/`. It leaves out every file whose licence is not confirmed. `VERSION=complete` takes all of them and must not be pushed. The walking paths were cut out of the Europe extract with `osmium extract -s complete_ways`: 20.0,43.4,30.3,48.5 for Romania and 22.1,41.0,29.0,44.4 for Bulgaria. Every trip id begins with the id of its source; `built/trip-sources.bin` holds the same as numbers.
 
 ## Sources
 
@@ -35,7 +35,7 @@ Cleared are 2.1% of the trips from Monday to Thursday, but all of the trains.
 
 The community project Transitous names CC0 for Bucharest and Vrancea and CC BY-SA 4.0 for Cluj, Iași and Sibiu. That is second-hand and was not found with the publishers.
 
-**What depends on ODbL (share-alike):** in the complete version the positions of the railway stations, and the stops of Galați, Buzău county and Brașov. In the cleared version nothing in the timetable: all 1,702 stations have a position in the MIT file under the same official number. The two differ by 62 m in the middle; 82 stations, nearly all of them small halts, lie more than 1 km apart, the worst 6.6 km (Vișeu de Jos). Spot checks of these are still to be done, and walks to such a halt will be wrong. The walking paths are ODbL in every country of this project.
+**What depends on ODbL (share-alike):** in the complete version the positions of the railway stations, and the stops of Galați, Buzău county and Brașov. In the cleared version nothing in the timetable: all 1,702 stations have a position in the MIT file under the same official number. The two differ by 62 m in the middle; 82 stations, nearly all of them small halts, lie more than 1 km apart, the worst 6.6 km (Vișeu de Jos). Walks to such a halt will be wrong. More than 2 km apart (km): Vișeu de Jos 6.6, Dângeni Nord h. 4.8, Miheșu de Câmpie h. 4.7, Bota Sat h. 4.4, Zorile h. 3.6, Miheșu de Câmpie Sat h. 3.6, Budești Cluj h. 3.4, Plăieșu h. 3.4, Titan Sud Hm. 3.4, Ruse 3.1, Şugău h. 3.0, Depoul Buc.Triaj h. (IIIK) 2.8, Voșlăbeni Hm. 2.8, Sărmășel Gaz Metan h. 2.8, Soloneț h. 2.7, Mălăești h. 2.6, Ploiesti Est Post 1 2.5, Cazaci h. 2.5, Azomureș h. 2.4, Canton 282 h. 2.3, Sândominic h. 2.3, Semenic Hm. 2.3, Racova h. 2.2, Găești Sud h. 2.2, Vidin Patnicheska 2.2, Găneasa Olt h. 2.1, Stâlpeni Hm. 2.1, Caransebeș 2.1. The MIT set stays until the owner has decided about share-alike data. The walking paths are ODbL in every country of this project.
 
 ## Days
 
@@ -52,7 +52,17 @@ The community project Transitous names CC0 for Bucharest and Vrancea and CC BY-S
 
 **Foreign stations:** Lőkösháza, Biharkeresztes, Nyírábrány and Kötegyán in Hungary and Ruse in Bulgaria. The source ends every train there or at the last Romanian station, also those that go on further abroad. The rest has to come from the neighbours' files.
 
-**Platforms and change times:** none of the sources names platforms for trains. So no station counts as large, and București Nord (428 trains on a Thursday), Brașov (216) and Ploiești Sud (167) have the change times of a small station. Too short; a rule by the number of trains alone would be needed.
+**Platforms and change times:** none of the sources says which platform a train uses. The numbers for the busiest stations stand in `platform_counts` in `countries.json` (platform tracks with trains, read on 22 December 2026):
+
+| Station | Platforms | Trains, Monday to Thursday | From | Counts as |
+|---|---|---|---|---|
+| București Nord | 14 | 428 | OpenStreetMap; several newspapers also say 14 | large |
+| Brașov | 9 | 216 | OpenStreetMap | large |
+| Ploiești Sud | 10 | 167 | Romanian Wikipedia (7 + 2 + 1 tracks) | large |
+| Ploiești Vest 4, Buzău 5, Timișoara Nord 9, Cluj Napoca 8, Arad 7, Sinaia 4, Bușteni 4, Predeal 4, Craiova 7, Mizil 3 | | 80 to 136 | OpenStreetMap | small: fewer than 150 trains |
+| Iași | 9 | 121 | English Wikipedia; OpenStreetMap shows about 6 | small: fewer than 150 trains |
+
+Large begins at 8 platforms and 150 trains, the largest class at 14 and 500, which no Romanian station reaches. For the other stations with 80 to 120 trains (Buftea, Chitila, Azuga, Câmpina, Mărășești, Periș, Roșiori Nord, the airport, Pașcani, Parc Mogoșoaia, Suceava, Apahida) no clear number was found. It would change nothing, because all have fewer than 150 trains.
 
 ## Errors in the files, and what was done
 

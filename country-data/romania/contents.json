@@ -119,8 +119,8 @@
    "sha256": "69e8c801342561582c076e04119ea494f6fd4fd4518a347d2275cfa9a38ec8bf"
   },
   "built/stations.bin": {
-   "bytes": 24666,
-   "sha256": "2ddf829e6c78c109afe32d40d52c8169338e6ae66098d408bbef244dfc50314f"
+   "bytes": 24679,
+   "sha256": "9d761b1b29859374fc4c9b1e8dea5514c7ec688bb43430b15c002d262b2e8472"
   },
   "built/trip-facts-friday.tsv.gz": {
    "bytes": 15350,
