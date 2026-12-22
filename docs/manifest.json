@@ -218,7 +218,7 @@
  "prestored": {
   "tolerance_minutes": 1,
   "tolerance_share": 0.01,
-  "bytes": 28845370,
+  "bytes": 138007292,
   "lists": {
    "61c69c8c07591244": {
     "name": "ESN Germany: all sections",
@@ -226,6 +226,18 @@
      "from|weekday|all": {
       "file": "data/prestored-61c69c8c07591244-from-weekday-all.83c05e9670.bin",
       "bytes": 4309500
+     },
+     "from|weekday|deutschlandticket": {
+      "file": "data/prestored-61c69c8c07591244-from-weekday-deutschlandticket.877e6f7e71.bin",
+      "bytes": 3715019
+     },
+     "to|weekday|all": {
+      "file": "data/prestored-61c69c8c07591244-to-weekday-all.cb7e93841a.bin",
+      "bytes": 7061037
+     },
+     "to|weekday|deutschlandticket": {
+      "file": "data/prestored-61c69c8c07591244-to-weekday-deutschlandticket.3439d33936.bin",
+      "bytes": 6474940
      }
     }
    },
@@ -235,6 +247,18 @@
      "from|weekday|all": {
       "file": "data/prestored-e0620d9148595201-from-weekday-all.36a2c637b6.bin",
       "bytes": 4861138
+     },
+     "from|weekday|deutschlandticket": {
+      "file": "data/prestored-e0620d9148595201-from-weekday-deutschlandticket.9795692be8.bin",
+      "bytes": 4240122
+     },
+     "to|weekday|all": {
+      "file": "data/prestored-e0620d9148595201-to-weekday-all.668300d557.bin",
+      "bytes": 7381471
+     },
+     "to|weekday|deutschlandticket": {
+      "file": "data/prestored-e0620d9148595201-to-weekday-deutschlandticket.eabbc85bc6.bin",
+      "bytes": 6661502
      }
     }
    },
@@ -244,6 +268,18 @@
      "from|weekday|all": {
       "file": "data/prestored-0f8e58405e59de9c-from-weekday-all.5d73979d3d.bin",
       "bytes": 5081922
+     },
+     "from|weekday|deutschlandticket": {
+      "file": "data/prestored-0f8e58405e59de9c-from-weekday-deutschlandticket.c6612c69e1.bin",
+      "bytes": 4455842
+     },
+     "to|weekday|all": {
+      "file": "data/prestored-0f8e58405e59de9c-to-weekday-all.f2a10737d4.bin",
+      "bytes": 7414383
+     },
+     "to|weekday|deutschlandticket": {
+      "file": "data/prestored-0f8e58405e59de9c-to-weekday-deutschlandticket.c9fe22001f.bin",
+      "bytes": 6735096
      }
     }
    },
@@ -253,6 +289,18 @@
      "from|weekday|all": {
       "file": "data/prestored-dbe5c3aed2ea4b99-from-weekday-all.9b384f6950.bin",
       "bytes": 4690486
+     },
+     "from|weekday|deutschlandticket": {
+      "file": "data/prestored-dbe5c3aed2ea4b99-from-weekday-deutschlandticket.7eae0dd300.bin",
+      "bytes": 4164751
+     },
+     "to|weekday|all": {
+      "file": "data/prestored-dbe5c3aed2ea4b99-to-weekday-all.fbe8a50c45.bin",
+      "bytes": 7283439
+     },
+     "to|weekday|deutschlandticket": {
+      "file": "data/prestored-dbe5c3aed2ea4b99-to-weekday-deutschlandticket.f5d87c726c.bin",
+      "bytes": 6685907
      }
     }
    },
@@ -262,6 +310,18 @@
      "from|weekday|all": {
       "file": "data/prestored-5bb741d0457cea3c-from-weekday-all.1828ee4be8.bin",
       "bytes": 5110144
+     },
+     "from|weekday|deutschlandticket": {
+      "file": "data/prestored-5bb741d0457cea3c-from-weekday-deutschlandticket.ea321fcf18.bin",
+      "bytes": 4412108
+     },
+     "to|weekday|all": {
+      "file": "data/prestored-5bb741d0457cea3c-to-weekday-all.c036726b41.bin",
+      "bytes": 7520905
+     },
+     "to|weekday|deutschlandticket": {
+      "file": "data/prestored-5bb741d0457cea3c-to-weekday-deutschlandticket.5c4486f67d.bin",
+      "bytes": 6898502
      }
     }
    },
@@ -271,6 +331,18 @@
      "from|weekday|all": {
       "file": "data/prestored-679734e0e4163ac2-from-weekday-all.07050df5b2.bin",
       "bytes": 4792180
+     },
+     "from|weekday|deutschlandticket": {
+      "file": "data/prestored-679734e0e4163ac2-from-weekday-deutschlandticket.41b80ca259.bin",
+      "bytes": 4162946
+     },
+     "to|weekday|all": {
+      "file": "data/prestored-679734e0e4163ac2-to-weekday-all.df9bbc28a8.bin",
+      "bytes": 7290144
+     },
+     "to|weekday|deutschlandticket": {
+      "file": "data/prestored-679734e0e4163ac2-to-weekday-deutschlandticket.22e305a282.bin",
+      "bytes": 6603808
      }
     }
    }
