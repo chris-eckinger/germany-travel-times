@@ -74,7 +74,12 @@ write_container(f"{output}/footpaths.bin", "footpaths", {"footpath_offsets": pat
                 "footpath_seconds": paths["footpath_seconds"]}, True, station_count=len(stations["latitude_e7"]))
 json.dump(summary, open(f"{output}/tiles.json", "w"), indent=1)
 feature = json.load(open(f"{work}/land.geojson"))
-land = shapely.set_precision(shapely.from_geojson(json.dumps(feature["geometry"])).simplify(5e-5), 1e-5)
+# island by island: all at once takes Finland's 87,000 islands more than ten minutes
+parts = shapely.simplify(shapely.get_parts(shapely.from_geojson(json.dumps(feature["geometry"]))), 5e-5)
+parts = shapely.make_valid(shapely.transform(parts, lambda points: points.round(5)), method="structure", keep_collapsed=False)
+pieces = shapely.get_parts(parts)
+land = shapely.multipolygons(pieces[(shapely.get_type_id(pieces) == 3) & ~shapely.is_empty(pieces)])
+print("shore: valid shapes", int(shapely.is_valid(shapely.get_parts(land)).sum()), "of", shapely.get_num_geometries(land), flush=True)
 json.dump(dict(feature, geometry=json.loads(shapely.to_geojson(land))), open(f"{package}/land.geojson", "w"), separators=(",", ":"))
 
 # which file each trip comes from

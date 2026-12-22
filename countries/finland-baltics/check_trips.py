@@ -98,13 +98,17 @@ for source in sources:
             if days:
                 days_of[trip["trip_id"]] = (days, route)
     stops = {row["stop_id"]: (row["stop_name"], float(row["stop_lat"]), float(row["stop_lon"])) for row in rows("stops.txt") if row.get("stop_lat")}
-    courses = collections.defaultdict(list)
+    courses, unused = collections.defaultdict(list), set()
     for row in rows("stop_times.txt"):
         if row["trip_id"] in days_of:
             arrival, departure = row["arrival_time"] or row["departure_time"], row["departure_time"] or row["arrival_time"]
+            if (row.get("pickup_type") or "").strip() == "1" and (row.get("drop_off_type") or "").strip() == "1":
+                unused.add((row["trip_id"], int(row["stop_sequence"])))
             courses[row["trip_id"]].append((int(row["stop_sequence"]), clock(arrival), clock(departure), row["stop_id"]))
     for trip, course in courses.items():
         course.sort()
+        # where nobody can get on or off, the finished file leaves the stop out, except at the two ends of a trip
+        course = [stop for place, stop in enumerate(course) if (trip, stop[0]) not in unused or place in (0, len(course) - 1)]
         # the finished file shows the German clock, one hour earlier; what then starts before midnight belongs to the day before
         early = course[0][2] < 3600
         shift = 82800 if early else -3600

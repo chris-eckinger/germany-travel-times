@@ -59,7 +59,7 @@ Two groups of lines use other dates, because the file ends their calendars altho
 
 ## Checks
 
-- Every trip of the finished files was compared with the published file by a separate program (`check_trips.py`): all are there with the same times, except one school bus (line 32A, Koigi–Imavere) that the comparison could not match. 20 trips that stood twice in the file are in once.
+- Every trip of the finished files was compared with the published file by a separate program (`check_trips.py`): all are there with the same times. 20 trips that stood twice in the file are in once.
 - Trains Tallinn–Narva and Tallinn–Tartu on a weekday against the operator's printed timetable (elron.ee, valid from 7 December 2026): the times looked up agree, among them Narva 06:51–Tallinn 09:28, Tallinn 06:47–Narva 09:19, Tallinn 10:22–Narva 12:31.
 - Trips at the 15 county towns: plausible sizes (Tallinn 9,921 on a weekday, Tartu 1,619, Pärnu 1,021, Kärdla 36), and nowhere more at weekends than on weekdays.
 - `walking/check_tables.py`: no problems.
