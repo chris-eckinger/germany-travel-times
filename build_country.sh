@@ -32,6 +32,7 @@ for step in $steps; do
       fi
       python3 -I prep/select_service_days.py "$work/feed.duckdb" "$work/tmp" $(setting "' '.join(f'{kind}={day}' for kind, day in value['days'].items())")
       python3 -I prep/build_stations.py "$work/feed.duckdb" "$work/tmp" "$data/built"
+      python3 -I prep/build_change_times.py "$data/raw/timetable.zip" "$work/feed.duckdb" "$data/built/change-times.bin"
       for kind in weekday friday saturday sunday; do python3 -I prep/build_service_day.py "$work/feed.duckdb" "$work/tmp" $kind "$data/built" "$country" "$outlines"; done ;;
     joining)     # the link to Germany; its report (link-report.txt) has to be read, see prep/README.md
       python3 -I prep/link_countries.py germany "$country" data/built/native "$data/built" data/work/feed.duckdb "$work/feed.duckdb" "$outlines" "$data/link-germany" > "$work/link-output.txt"

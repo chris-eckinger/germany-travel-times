@@ -74,8 +74,8 @@
     "saturday": "20270116",
     "sunday": "20270117"
    },
-   "platforms_metres": 0,
-   "train_platforms_metres": 0,
+   "platforms_metres": 200,
+   "train_platforms_metres": 400,
    "timetable": {
     "url": "https://labs.rejseplan.dk/",
     "publisher": "Rejseplan",
