@@ -661,7 +661,7 @@ function chooseTileSet() {
   return "mixed";
 }
 // ---- the other countries ----
-const countryNames = (keys) => { const names = keys.map((key) => (countryIndex && countryIndex.countries[key] ? countryIndex.countries[key].name : key)); return names.length > 1 ? names.slice(0, -1).join(", ") + " and " + names[names.length - 1] : names.join(""); };
+const countryNames = (keys) => { const names = keys.map((key) => (countryIndex && countryIndex.countries[key] ? countryIndex.countries[key].name : key[0].toUpperCase() + key.slice(1))); return names.length > 1 ? names.slice(0, -1).join(", ") + " and " + names[names.length - 1] : names.join(""); };
 const areaText = () => (countries ? countryNames(countries.keys).replace(/^/, countries.keys.length > 1 ? "Germany, " : "Germany and ") : "Germany");
 const countriesAreFine = () => tileSetOfVisit === "mixed" && !isPhoneDevice();
 const downloadText = (key) => { const bytes = countryIndex.countries[key].download_bytes; return ((countriesAreFine() ? bytes.fine : bytes.coarse) / 1e6).toFixed(1) + " MB"; };

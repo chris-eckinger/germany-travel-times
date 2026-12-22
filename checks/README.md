@@ -26,6 +26,10 @@ sh engine/build.sh
 | `node checks/native_matches_wasm.mjs` | The native program and the WebAssembly engine give the same hourly values. Run `node checks/unpack_starter_data.mjs` once before it. | 1 min |
 | `node --max-old-space-size=8000 checks/compare_with_before.mjs` | The search gives the same list of pairs at every station as the engine of the checkpoint ef12151, for 64 calculations (six places, both directions, four kinds of day; "D-Ticket only" for two places). Also reports how far the checkpoint's tile values (12 sampling moments) are from the values now (mean over every second). | 10 min |
 | `node --max-old-space-size=8000 checks/every_second_mean.mjs` | The hourly mean over every second, as the tile step forms it, equals a plain second-by-second recount for every 499th tile, in the same 64 calculations. | 8 min |
+| `node checks/countries_join.mjs <site folder> <kind> all\|deutschlandticket <file> <country>` then `python3 -I checks/countries_join.py <file> <kind> all\|deutschlandticket` | The timetable the page puts together from several countries is, hop by hop, the one joined independently from the unpacked files. Both read the same list of joined trips, so it cannot find a wrong pair | about 15 s for each kind of day |
+| `python3 -I checks/countries_seams.py germany <country>` | Lists every trip put together at a border and marks those that turn back, change kind or line, or stand long; shares no code with the joining. RE11 stands in Trier are real and stay marked | a few seconds |
+| `node checks/site/unchanged_check.js <site before> <site after> [laptop\|phone]` | With no country on, all tiles and shown values of four views are the same as before | about 3 minutes a size |
+| `node checks/site/country_check.js <country> [laptop\|phone]` | A country in the page: switching on and off, values across the border, D-Ticket, kept results, links, lists, fallbacks | about 4 minutes a size |
 
 The starter's own regression check stays as it is: `cd starter && node checks/engine_regression.mjs`.
 

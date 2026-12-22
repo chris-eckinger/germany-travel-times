@@ -210,6 +210,10 @@ def rail(trip):
     return trip.route_type == RAIL
 
 
+def number_of(line):
+    return re.sub("[^0-9]", "", line) or line.strip().upper()
+
+
 def category(trip):
     return "".join(re.findall("^[A-Za-z]+", trip.line)).upper()
 
@@ -238,6 +242,11 @@ def join_kind(kind):
     dropped, joined, doubtful = [set(), set()], [], []
     handled = collections.Counter()
     evidence = collections.Counter()
+
+    def note_pair(what, a, b, pairs):
+        gaps = [abs(x - y) for i, j in pairs for x, y in ((a.events[i][2], b.events[j][2]), (a.events[i][1], b.events[j][1])) if x is not None and y is not None]
+        matched_lines[what, "rail" if rail(a) else "bus", a.line, b.line].append((len(pairs), min(len(a.events), len(b.events)), max(gaps, default=0)))
+    matched_lines = collections.defaultdict(list)
 
     # 1. the same trip in both feeds
     events_of_second = collections.defaultdict(list)
@@ -271,6 +280,7 @@ def join_kind(kind):
             # one of the two already has its partner; the other is dropped if it only repeats a part of it (one feed cuts trips that the other runs through)
             repeated, side, name, key = (b, 1, second, other) if number in taken[0] else (a, 0, first, number)
             if len(pairs) == len(repeated.events) and (rail(a) or same_line):
+                note_pair("repeats a part, dropped", a, b, pairs)
                 dropped[side].add(key)
                 taken[side].add(key)
                 handled[f"repeats a part of a trip already matched, {name}'s dropped"] += 1
@@ -279,6 +289,12 @@ def join_kind(kind):
         (a_start, b_start), (a_end, b_end) = pairs[0], pairs[-1]
         a_before, b_before, a_after, b_after = a_start, b_start, len(a.events) - 1 - a_end, len(b.events) - 1 - b_end
         inside_a, inside_b = a_end - a_start, b_end - b_start
+        # buses with different numbers are different buses that follow each other on one road, unless one is all of the other to the minute
+        if not rail(a) and number_of(a.line) != number_of(b.line):
+            gaps = [abs(x - y) for i, j in pairs for x, y in ((a.events[i][2], b.events[j][2]), (a.events[i][1], b.events[j][1])) if x is not None and y is not None]
+            if len(pairs) < min(len(a.events), len(b.events)) or max(gaps, default=0) > 60:
+                doubtful.append(("other bus number, kept apart", a, b))
+                continue
         # buses: two shared stops alone may be two lines in the same street; the shared part must be most of the common stretch
         if len(pairs) < 0.6 * (min(inside_a, inside_b) + 1) or (not rail(a) and len(pairs) < 3 and not same_line and (a_before or a_after) and (b_before or b_after)):
             if same_line or rail(a):
@@ -293,6 +309,7 @@ def join_kind(kind):
         taken[0].add(number)
         taken[1].add(other)
         evidence.update((a.events[i][0], b.events[j][0]) for i, j in pairs)
+        note_pair("put together" if (b_before or b_after) and (a_before or a_after) else "one kept", a, b, pairs)
         if not b_before and not b_after:
             dropped[1].add(other)
             handled[f"in both feeds, {first}'s kept"] += 1
@@ -312,6 +329,11 @@ def join_kind(kind):
             dropped[0].add(number)
             dropped[1].add(other)
             handled["overlapping, put together"] += 1
+
+    report(f"  matched trips by line ({first}, {second}): trips, fewest shared stops, most stops of the shorter trip not shared, largest difference in seconds")
+    for (what, mode, line, other_line), found in sorted(matched_lines.items()):
+        differs = "" if line.replace(" ", "").upper() == other_line.replace(" ", "").upper() else "  *"
+        report(f"    {what}, {mode} {line or '?'} = {other_line or '?'}: {len(found)}, {min(row[0] for row in found)}, {max(row[1] - row[0] for row in found)}, {max(row[2] for row in found)}{differs}")
 
     # 2. seams: one feed ends its trip at a station where the other's trip goes on
     def candidates_for_seams():

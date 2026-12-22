@@ -87,6 +87,7 @@ async function runSize(size, browser) {
   await selectAndAdd(page, facts.main); await complete(page);
   const back = await valueAt(page, facts.near);
   check("a place abroad counts together with the German one", Number.isFinite(back) && await page.evaluate(() => germanyTravelTimes.countedPlaces() === 2));
+  await page.evaluate(([at, along]) => { germanyTravelTimes.calculations.watched.tile = germanyTravelTimes.tileAt(at, along); }, facts.main);   // a phone holds one single result: the tile's hours are noted as each comes in
   await openPanel(); await page.click("#ticketSwitch button[data-value=deutschlandticket]"); await complete(page);
   const ticket = await page.evaluate(([at, along]) => germanyTravelTimes.hourlyMinutes(0, germanyTravelTimes.tileAt(at, along)), facts.main);
   const mean = ticket.reduce((sum, minutes) => sum + minutes, 0) / 24;
@@ -111,9 +112,12 @@ async function runSize(size, browser) {
   const linked = await browser.newContext(SIZES[size]), other = await linked.newPage();
   other.on("pageerror", (error) => errors.push(error.message));
   await other.goto(address + "#list=esn-east&countries=" + country); await ready(other);
-  await other.waitForFunction(() => germanyTravelTimes.homePreviewShown() && germanyTravelTimes.allValues(), null, { timeout: 120000 });
-  const preview = await other.evaluate(() => ({ grey: germanyTravelTimes.tilesNotYet(), abroad: germanyTravelTimes.tiles.count - germanyTravelTimes.tiles.homeCount, done: germanyTravelTimes.calculations.state.finishedCount, legend: document.getElementById("legendNote").textContent }));
-  check("a ready-made list shows Germany at once and says what is missing", preview.grey === preview.abroad && preview.legend.includes("leaves out trips"), `${preview.done} calculations by then`);
+  // the ready-made results may follow a publish later: without them there is no preview, only the calculation
+  if (await other.evaluate(() => Boolean(germanyTravelTimes.manifest.prestored))) {
+    await other.waitForFunction(() => germanyTravelTimes.homePreviewShown() && germanyTravelTimes.allValues(), null, { timeout: 120000 });
+    const preview = await other.evaluate(() => ({ grey: germanyTravelTimes.tilesNotYet(), abroad: germanyTravelTimes.tiles.count - germanyTravelTimes.tiles.homeCount, done: germanyTravelTimes.calculations.state.finishedCount, legend: document.getElementById("legendNote").textContent }));
+    check("a ready-made list shows Germany at once and says what is missing", preview.grey === preview.abroad && preview.legend.includes("leaves out trips"), `${preview.done} calculations by then`);
+  }
   await complete(other);
   check("then the values with the country take their place", await other.evaluate(() => !germanyTravelTimes.homePreviewShown() && germanyTravelTimes.tilesNotYet() === 0 && germanyTravelTimes.calculations.state.finishedCount >= 7 && location.hash.includes("countries=")), await other.evaluate(() => location.hash));
   // --- the device closes the page under the work ---
