@@ -1,0 +1,127 @@
+{
+ "about": "The timetable files of Greece, in order of preference; prep/merge_feeds.py explains the fields. Read on 22 December 2026.",
+ "time_zone": "Europe/Athens",
+ "days": {
+  "weekday": "20270107",
+  "friday": "20270108",
+  "saturday": "20270102",
+  "sunday": "20270103"
+ },
+ "sources": [
+  {
+   "id": "rail",
+   "name": "Hellenic Train, trains and rail buses",
+   "file": "rail.zip",
+   "url": "https://jbb.ghsq.de/gtfs/gr-hellenic-train.gtfs.zip",
+   "cleared": false,
+   "licence": "not stated",
+   "licence_url": null,
+   "days": {
+    "weekday": "20261217",
+    "friday": "20261218",
+    "saturday": "20261219",
+    "sunday": "20261220"
+   },
+   "only_types": [
+    2,
+    3
+   ]
+  },
+  {
+   "id": "ferries",
+   "name": "Ferries of the Attica group (Blue Star, Hellenic Seaways, Superfast, Anek)",
+   "file": "ferries.zip",
+   "url": "https://jbb.ghsq.de/gtfs/gr-hellenic-train.gtfs.zip",
+   "cleared": false,
+   "licence": "not stated",
+   "licence_url": null,
+   "days": {
+    "weekday": "20270107",
+    "friday": "20270108",
+    "saturday": "20270102",
+    "sunday": "20270103"
+   },
+   "only_types": [
+    4
+   ]
+  },
+  {
+   "id": "athens-metro",
+   "name": "Athens metro and tram (STASY)",
+   "file": "athens-metro.zip",
+   "url": "https://gtfs.sorunome.de/athensmetro.zip",
+   "cleared": false,
+   "licence": "not stated",
+   "licence_url": null,
+   "days": {
+    "weekday": "20270107",
+    "friday": "20270108",
+    "saturday": "20270102",
+    "sunday": "20270103"
+   }
+  },
+  {
+   "id": "athens-buses",
+   "name": "Athens buses and trolleybuses (OSY), file of November 2026",
+   "file": "athens-buses.zip",
+   "url": "https://catalog.growthfund.gr/dataset/dromologia-osy",
+   "cleared": true,
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+   "days": {
+    "weekday": "20261119",
+    "friday": "20261120",
+    "saturday": "20261121",
+    "sunday": "20261122"
+   },
+   "expired": "30 November 2026"
+  },
+  {
+   "id": "thessaloniki",
+   "name": "Thessaloniki buses (OSETH)",
+   "file": "thessaloniki.zip",
+   "url": "https://data.gov.gr/datasets/dedomena-astikon-sygkoinonion-p-e-thessalonikis/",
+   "cleared": true,
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+   "days": {
+    "weekday": "20270107",
+    "friday": "20270108",
+    "saturday": "20270102",
+    "sunday": "20270103"
+   }
+  },
+  {
+   "id": "thessaloniki-metro",
+   "name": "Thessaloniki metro",
+   "file": "thessaloniki-metro.zip",
+   "url": "https://gtfs.sorunome.de/thessmetro.zip",
+   "cleared": false,
+   "licence": "not stated",
+   "licence_url": null,
+   "days": {
+    "weekday": "20270107",
+    "friday": "20270108",
+    "saturday": "20270102",
+    "sunday": "20270103"
+   }
+  },
+  {
+   "id": "flixbus",
+   "name": "FlixBus long-distance coaches",
+   "file": "flixbus.zip",
+   "url": "https://gtfs.gis.flix.tech/gtfs_generic_eu.zip",
+   "cleared": true,
+   "licence": "ODbL",
+   "licence_url": "https://opendatacommons.org/licenses/odbl/1-0/",
+   "days": {
+    "weekday": "20270107",
+    "friday": "20270108",
+    "saturday": "20270102",
+    "sunday": "20270103"
+   },
+   "shift_seconds": 7200,
+   "inside_only": true
+  }
+ ]
+}

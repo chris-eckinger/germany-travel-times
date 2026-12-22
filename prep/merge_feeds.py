@@ -1,0 +1,283 @@
+"""Make one timetable out of the many files of a country without a national one. Run before load_feed.py.
+
+Usage: python3 -I prep/merge_feeds.py <sources.json> <folder with the downloaded files> <output timetable.zip> <report.json> <outline.geojson> [--cleared-only] [--without <id>,<id>]
+
+<sources.json> (countries/sources/<country>.json) lists the files in order of preference and, for each, the real date it
+stands for on each of the four kinds of day ("parts" for a source of many small files). The files end and start on different dates, so there is no one date that is
+normal in all of them. In the merged timetable every trip runs on the country's nominal dates (the "days" at the top of
+sources.json) instead. --cleared-only leaves out every file whose licence is not confirmed ("cleared": false).
+
+What is evened out, so that the scripts written for the German timetable can read the result:
+  - ids get the file's id in front; stops without a position take their station's, or go;
+  - kinds of vehicle in the extended numbering become the basic ones; coaches that run under a railway file stay buses;
+  - trips given as "every n minutes" are written out one by one, cable cars at most every two minutes;
+  - missing times between two given ones are spread evenly by distance as the crow flies;
+  - rides of an hour or more between neighbouring stops of a bus or tram, slower than on foot, are mended (mend_jumps);
+  - files kept in another time zone than the country's are moved ("shift_seconds");
+  - "weekdays": "mirrored" repairs files with interchanged weekdays (see countries/romania.md);
+  - "inside_only": of international lines only the part inside the country is kept, with one stop more at either end;
+  - "only_types": only these kinds of vehicle are taken, for files whose parts end on different dates;
+  - trips that repeat another one (same day, same kind of vehicle, same first and last time, every stop within 300 m) go.
+The times a trip needs stay those of its real date; a trip that starts after midnight stays on the day the file gives it.
+"""
+import collections
+import csv
+import datetime
+import io
+import json
+import math
+import os
+import sys
+import zipfile
+
+import shapely
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from country_outlines import read_outlines
+
+KINDS = ["weekday", "friday", "saturday", "sunday"]
+WEEKDAYS = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"]
+csv.field_size_limit(1 << 26)
+
+
+def rows_of(archive, name, prefix=""):
+    """The rows of one table, with clean column names. A missing table has none."""
+    found = [entry for entry in archive.namelist() if entry == prefix + name] or [entry for entry in archive.namelist() if entry.split("/")[-1] == name]
+    if not found:
+        return
+    reader = csv.reader(io.TextIOWrapper(archive.open(found[0]), "utf-8-sig", errors="replace", newline=""), skipinitialspace=True)
+    header = [column.strip() for column in next(reader, [])]
+    for row in reader:
+        if any(row):
+            yield {column: value.strip() for column, value in zip(header, row)}
+
+
+def basic_type(text):
+    """Extended route types (100 to 1799) as the basic ones 0 to 12."""
+    number = int(text or 3)
+    if number < 100:
+        return {5: 0, 11: 3, 12: 1}.get(number, number)
+    if number == 109:
+        return 2                                              # suburban railway
+    return {1: 2, 2: 3, 3: 2, 4: 1, 5: 1, 6: 1, 7: 3, 8: 3, 9: 0, 10: 4, 12: 4, 13: 6, 14: 7}.get(number // 100, 3)
+
+
+def day(text):
+    return datetime.date(int(text[:4]), int(text[4:6]), int(text[6:8]))
+
+
+def seconds_of(text):
+    if not text:
+        return None
+    parts = text.split(":")
+    return int(parts[0]) * 3600 + int(parts[1]) * 60 + (int(parts[2]) if len(parts) > 2 and parts[2] else 0)
+
+
+def clock(seconds):
+    return f"{seconds // 3600:02d}:{seconds // 60 % 60:02d}:{seconds % 60:02d}"
+
+
+def metres(a, b):
+    return math.hypot((a[0] - b[0]) * 111195, (a[1] - b[1]) * 111195 * math.cos(math.radians(a[0])))
+
+
+class Calendar:
+    def __init__(self, archive, repair):
+        self.weeks, self.changes = collections.defaultdict(list), collections.defaultdict(dict)
+        for row in rows_of(archive, "calendar.txt"):
+            self.weeks[row["service_id"]].append((row["start_date"], row["end_date"], [row[name] == "1" for name in WEEKDAYS]))
+        for row in rows_of(archive, "calendar_dates.txt"):
+            self.changes[row["service_id"]][row["date"]] = row["exception_type"] == "1"
+        self.repair = repair
+
+    def as_stored(self, service, date):
+        text = date.strftime("%Y%m%d")
+        if text in self.changes.get(service, ()):
+            return self.changes[service][text]
+        return any(start <= text <= end and days[date.weekday()] for start, end, days in self.weeks.get(service, ()))
+
+    def runs(self, service, date):
+        if not self.repair:
+            return self.as_stored(service, date)
+        monday = date - datetime.timedelta(date.weekday())
+        week = "".join("1" if self.as_stored(service, monday + datetime.timedelta(number)) else "0" for number in range(7))
+        if week in self.repair["stored_correctly"]:
+            return week[date.weekday()] == "1"
+        return week[(9 - date.weekday()) % 7] == "1"          # Mon<->Wed, Thu<->Sun, Fri<->Sat, Tue stays
+
+
+def fill_times(events, stops, count):
+    """events: [stop, arrival, departure, ...]. Times between two known ones are spread by distance."""
+    for event in events:
+        event[1], event[2] = (event[2] if event[1] is None else event[1]), (event[1] if event[2] is None else event[2])
+    known = [number for number, event in enumerate(events) if event[1] is not None]
+    if not known:
+        return []
+    events = events[known[0]:known[-1] + 1]
+    known = [number - known[0] for number in known]
+    for start, end in zip(known, known[1:]):
+        if end - start > 1:
+            way = [0.0]
+            for number in range(start, end):
+                way.append(way[-1] + metres(stops[events[number][0]], stops[events[number + 1][0]]) + 1)
+            begin, length = events[start][2], events[end][1] - events[start][2]
+            for number in range(start + 1, end):
+                events[number][1] = events[number][2] = begin + round(length * way[number - start] / way[-1])
+                count["times filled in"] += 1
+    return events
+
+
+def mend_jumps(events, stops, count):
+    """Buses, trams and undergrounds that take an hour or more to the next stop, slower than on foot: one wrong value in the
+    file, the same in every trip of a line (or below zero, and so 24 hours too much). The stops after it move up as if this ride
+    were made at 20 km/h as the crow flies; the departure at the first stop is taken as right."""
+    late = 0
+    for number in range(1, len(events)):
+        ride, way = events[number][1] - late - events[number - 1][2], metres(stops[events[number - 1][0]], stops[events[number][0]])
+        if ride >= 3600 and way / ride < 5 / 3.6:
+            late += ride - max(30, round(way / (20 / 3.6)))
+            count["rides of an hour or more mended"] += 1
+        events[number][1] -= late
+        events[number][2] -= late
+    return events
+
+
+def read_source(source, folder, outline, count, mark):
+    """Returns stops {id: (latitude, longitude, name, parent)}, routes, agencies, trips [(route, kinds, events)], transfers."""
+    archive = zipfile.ZipFile(f"{folder}/{source['file']}")
+    prefix = source.get("folder", "")
+    raw = {row["stop_id"]: row for row in rows_of(archive, "stops.txt", prefix)}
+    stops = {}
+    for stop, row in raw.items():
+        parent = raw.get(row.get("parent_station") or "")
+        place = row if (row.get("stop_lat") or "0") not in ("0", "0.0") else parent
+        if place and place.get("stop_lat") and place.get("stop_lon"):
+            stops[stop] = (float(place["stop_lat"]), float(place["stop_lon"]), " ".join((row.get("stop_name") or (parent or {}).get("stop_name") or "").split()),
+                           mark + row["parent_station"] if parent else "")
+    agencies = {row.get("agency_id", ""): row.get("agency_name", "") for row in rows_of(archive, "agency.txt", prefix)}
+    only = next(iter(agencies), "")
+    routes = {}
+    for row in rows_of(archive, "routes.txt", prefix):
+        agency = row.get("agency_id") or only
+        if basic_type(row["route_type"]) in source.get("only_types", range(13)):
+            routes[row["route_id"]] = (agency, row.get("route_short_name", ""), row.get("route_long_name", ""), basic_type(row["route_type"]))
+    calendar, dates, kinds_of = Calendar(archive, source.get("weekdays")), {kind: day(source["days"][kind]) for kind in KINDS}, {}
+    wanted = {}
+    for row in rows_of(archive, "trips.txt", prefix):
+        service = row["service_id"]
+        if service not in kinds_of:
+            kinds_of[service] = sum(1 << number for number, kind in enumerate(KINDS) if calendar.runs(service, dates[kind]))
+        if kinds_of[service] and row["route_id"] in routes:
+            wanted[row["trip_id"]] = (row["route_id"], kinds_of[service])
+    times = collections.defaultdict(list)
+    for row in rows_of(archive, "stop_times.txt", prefix):
+        if row["trip_id"] in wanted:
+            if row["stop_id"] not in stops:
+                count["stop events without a position"] += 1
+                continue
+            times[row["trip_id"]].append((int(row["stop_sequence"]), row["stop_id"], seconds_of(row.get("arrival_time")), seconds_of(row.get("departure_time")),
+                                          row.get("pickup_type") or "0", row.get("drop_off_type") or "0"))
+    repeated = collections.defaultdict(list)
+    for row in rows_of(archive, "frequencies.txt", prefix):
+        repeated[row["trip_id"]].append((seconds_of(row["start_time"]), seconds_of(row["end_time"]), max(int(row["headway_secs"]), 120)))
+    shift, trips, at_home = source.get("shift_seconds", 0), [], set()
+    if source.get("inside_only"):
+        area = read_outlines(f"home={outline}")["home"]
+        at_home = {stop for stop, place in stops.items() if shapely.contains_xy(area, place[1], place[0])}
+    for trip, (route, kinds) in wanted.items():
+        events = fill_times([list(event[1:]) for event in sorted(times.pop(trip, []))], stops, count)
+        if routes[route][3] not in (2, 4):
+            events = mend_jumps(events, stops, count)
+        if source.get("inside_only"):
+            inside = [number for number, event in enumerate(events) if event[0] in at_home]
+            events = events[max(0, inside[0] - 1):inside[-1] + 2] if inside else []
+        if len(events) < 2:
+            count["trips with fewer than two stops"] += 1
+            continue
+        starts = [None]
+        if trip in repeated:
+            starts = sorted({start for begin, end, step in repeated[trip] for start in range(begin, end, step)})
+            count["trips written out from intervals"] += len(starts)
+        for number, start in enumerate(starts):
+            move = shift + (0 if start is None else start - events[0][2])
+            trips.append((mark + trip + ("" if start is None else f"#{number}"), mark + route, kinds,
+                          [(mark + stop, arrival + move, departure + move, board, alight) for stop, arrival, departure, board, alight in events]))
+    transfers = [dict(row, **{column: mark + row[column] for column in ("from_stop_id", "to_stop_id", "from_route_id", "to_route_id", "from_trip_id", "to_trip_id") if row.get(column)})
+                 for row in rows_of(archive, "transfers.txt", prefix)]
+    return ({mark + stop: place for stop, place in stops.items()}, {mark + route: (mark + facts[0], *facts[1:]) for route, facts in routes.items()},
+            {mark + agency: name for agency, name in agencies.items()}, trips, transfers)
+
+
+def main():
+    arguments, without = sys.argv[1:], set()
+    cleared_only = "--cleared-only" in arguments
+    if cleared_only:
+        arguments.remove("--cleared-only")
+    if "--without" in arguments:
+        position = arguments.index("--without")
+        without = set(arguments[position + 1].split(","))
+        del arguments[position:position + 2]
+    sources_path, folder, output, report_path, outline = arguments
+    settings = json.load(open(sources_path, encoding="utf-8"))
+    all_stops, all_routes, all_agencies, all_trips, all_transfers, report = {}, {}, {}, [], [], []
+    seen = collections.defaultdict(list)                      # (kind of vehicle, first departure, last arrival) -> trips taken
+    for source in settings["sources"]:
+        if source["id"] in without or (cleared_only and not source["cleared"]):
+            report.append({"id": source["id"], "left_out": True})
+            continue
+        count = collections.Counter()
+        stops, routes, agencies, trips, transfers = {}, {}, {}, [], []
+        for number, part in enumerate(source.get("parts", [{}])):     # many small files of one publisher count as one source
+            found = read_source({**source, **part}, folder, outline, count, source["id"] + (f":{number}:" if part else ":"))
+            for known, new in zip((stops, routes, agencies), found[:3]):
+                known.update(new)
+            trips += found[3]
+            transfers += found[4]
+        kept = []
+        for trip, route, kinds, events in trips:
+            key = (routes[route][3], events[0][2], events[-1][1])
+            points = [stops[event[0]][:2] for event in events]
+            for other_points, other_length, other_kinds in seen[key]:
+                if kinds & other_kinds and other_length == len(events) and all(metres(a, b) <= 300 for a, b in zip(points, other_points)):
+                    kinds &= ~other_kinds
+            if not kinds:
+                count["trips that repeat another"] += 1
+                continue
+            seen[key].append((points, len(events), kinds))
+            kept.append((trip, route, kinds, events))
+        used_stops = {event[0] for trip in kept for event in trip[3]}
+        used_stops |= {stops[stop][3] for stop in used_stops if stops[stop][3]}
+        used_routes = {trip[1] for trip in kept}
+        all_stops.update((stop, stops[stop] if stop in stops else None) for stop in sorted(used_stops) if stop in stops)
+        all_routes.update((route, routes[route]) for route in sorted(used_routes))
+        all_agencies.update((routes[route][0], agencies.get(routes[route][0], "")) for route in sorted(used_routes))
+        all_trips += kept
+        all_transfers += transfers
+        line = {"id": source["id"], "cleared": source["cleared"], "stops": len(used_stops),
+                "trips": {kind: sum(trip[2] >> number & 1 for trip in kept) for number, kind in enumerate(KINDS)}, **count}
+        report.append(line)
+        print(json.dumps(line, ensure_ascii=False), flush=True)
+
+    with zipfile.ZipFile(output, "w", zipfile.ZIP_DEFLATED, compresslevel=1) as archive:
+        def write(name, header, rows):
+            with archive.open(name, "w", force_zip64=True) as handle:
+                text = io.TextIOWrapper(handle, "utf-8", newline="")
+                writer = csv.writer(text)
+                writer.writerow(header)
+                writer.writerows(rows)
+                text.flush()
+        write("agency.txt", ["agency_id", "agency_name", "agency_url", "agency_timezone"], ((key, name, "", settings["time_zone"]) for key, name in all_agencies.items()))
+        write("routes.txt", ["route_id", "agency_id", "route_short_name", "route_long_name", "route_type"], ((key, *facts) for key, facts in all_routes.items()))
+        write("stops.txt", ["stop_id", "stop_lat", "stop_lon", "stop_name", "parent_station"], ((key, *place[:3], place[3] if place[3] in all_stops else "") for key, place in all_stops.items()))
+        write("trips.txt", ["route_id", "service_id", "trip_id"], ((route, f"days{kinds}", trip) for trip, route, kinds, _ in all_trips))
+        write("calendar_dates.txt", ["service_id", "date", "exception_type"],
+              ((f"days{kinds}", settings["days"][kind], "1") for kinds in range(1, 16) for number, kind in enumerate(KINDS) if kinds >> number & 1))
+        write("stop_times.txt", ["trip_id", "arrival_time", "departure_time", "stop_id", "stop_sequence", "pickup_type", "drop_off_type"],
+              ((trip, clock(arrival), clock(departure), stop, number, board, alight) for trip, _, _, events in all_trips for number, (stop, arrival, departure, board, alight) in enumerate(events)))
+        columns = ["from_stop_id", "to_stop_id", "transfer_type", "min_transfer_time", "from_route_id", "to_route_id", "from_trip_id", "to_trip_id"]
+        write("transfers.txt", columns, ([row.get(column, "") for column in columns] for row in all_transfers))
+    json.dump(report, open(report_path, "w", encoding="utf-8"), indent=1, ensure_ascii=False)
+    print("together:", {kind: f"{sum(trip[2] >> number & 1 for trip in all_trips):,}" for number, kind in enumerate(KINDS)}, f"{len(all_stops):,} stops")
+
+
+main()

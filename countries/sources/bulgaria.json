@@ -1,0 +1,825 @@
+{
+ "about": "The timetable files of Bulgaria, in order of preference; prep/merge_feeds.py explains the fields. Read on 22 December 2026.",
+ "time_zone": "Europe/Sofia",
+ "days": {
+  "weekday": "20270107",
+  "friday": "20270108",
+  "saturday": "20270102",
+  "sunday": "20270103"
+ },
+ "sources": [
+  {
+   "id": "rail",
+   "name": "BDZ passenger trains",
+   "file": "rail.zip",
+   "url": "https://gtfs.livetransport.eu/gtfs/bdz.zip",
+   "cleared": true,
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+   "days": {
+    "weekday": "20270107",
+    "friday": "20270108",
+    "saturday": "20270102",
+    "sunday": "20270103"
+   }
+  },
+  {
+   "id": "sofia",
+   "name": "Sofia (Centre for Urban Mobility)",
+   "file": "sofia.zip",
+   "url": "https://gtfs.sofiatraffic.bg/api/v1/static",
+   "cleared": false,
+   "licence": "not stated",
+   "licence_url": null,
+   "days": {
+    "weekday": "20270107",
+    "friday": "20270108",
+    "saturday": "20270102",
+    "sunday": "20270103"
+   }
+  },
+  {
+   "id": "sofia-airport",
+   "name": "Sofia airport shuttle",
+   "file": "sofia-airport.zip",
+   "url": "https://gtfs.livetransport.eu/gtfs/sofia-airport-shuttle.zip",
+   "cleared": true,
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+   "days": {
+    "weekday": "20270107",
+    "friday": "20270108",
+    "saturday": "20270102",
+    "sunday": "20270103"
+   }
+  },
+  {
+   "id": "sofia-ring-mall",
+   "name": "Sofia Ring Mall shuttle",
+   "file": "sofia-ring-mall.zip",
+   "url": "https://gtfs.livetransport.eu/gtfs/sofia-ring-mall.zip",
+   "cleared": true,
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+   "days": {
+    "weekday": "20270107",
+    "friday": "20270108",
+    "saturday": "20270102",
+    "sunday": "20270103"
+   }
+  },
+  {
+   "id": "plovdiv",
+   "name": "Plovdiv",
+   "file": "plovdiv.zip",
+   "url": "https://gtfs.livetransport.eu/gtfs/plovdiv.zip",
+   "cleared": true,
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+   "days": {
+    "weekday": "20261222",
+    "friday": "20261222",
+    "saturday": "20261226",
+    "sunday": "20261227"
+   }
+  },
+  {
+   "id": "varna",
+   "name": "Varna",
+   "file": "varna.zip",
+   "url": "https://gtfs.livetransport.eu/gtfs/varna.zip",
+   "cleared": true,
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+   "days": {
+    "weekday": "20261222",
+    "friday": "20261222",
+    "saturday": "20261226",
+    "sunday": "20261220"
+   }
+  },
+  {
+   "id": "burgas",
+   "name": "Burgas (Burgasbus)",
+   "file": "burgas.zip",
+   "url": "https://external.gtfs.ro/cities/bg-burgas.zip",
+   "cleared": false,
+   "licence": "not stated",
+   "licence_url": null,
+   "days": {
+    "weekday": "20270107",
+    "friday": "20270108",
+    "saturday": "20270102",
+    "sunday": "20270103"
+   }
+  },
+  {
+   "id": "stara-zagora",
+   "name": "Stara Zagora",
+   "file": "stara-zagora.zip",
+   "url": "https://gtfs.livetransport.eu/gtfs/stara-zagora.zip",
+   "cleared": true,
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+   "days": {
+    "weekday": "20261222",
+    "friday": "20261222",
+    "saturday": "20261226",
+    "sunday": "20261227"
+   }
+  },
+  {
+   "id": "pleven",
+   "name": "Pleven trolleybuses",
+   "file": "pleven.zip",
+   "url": "https://sipbg.gov.bg/bgnap/portal/",
+   "cleared": false,
+   "licence": "not stated",
+   "licence_url": null,
+   "days": {
+    "weekday": "20261217",
+    "friday": "20261218",
+    "saturday": "20261219",
+    "sunday": "20261220"
+   }
+  },
+  {
+   "id": "sliven",
+   "name": "Sliven",
+   "file": "sliven.zip",
+   "url": "https://gtfs.livetransport.eu/gtfs/sliven.zip",
+   "cleared": true,
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+   "days": {
+    "weekday": "20261222",
+    "friday": "20261222",
+    "saturday": "20261226",
+    "sunday": "20261227"
+   }
+  },
+  {
+   "id": "dobrich",
+   "name": "Dobrich",
+   "file": "dobrich.zip",
+   "url": "https://gtfs.livetransport.eu/gtfs/dobrich.zip",
+   "cleared": true,
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+   "days": {
+    "weekday": "20261222",
+    "friday": "20261222",
+    "saturday": "20261226",
+    "sunday": "20261227"
+   }
+  },
+  {
+   "id": "kazanlak",
+   "name": "Kazanlak",
+   "file": "kazanlak.zip",
+   "url": "https://gtfs.livetransport.eu/gtfs/kazanlak.zip",
+   "cleared": true,
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+   "days": {
+    "weekday": "20261222",
+    "friday": "20261222",
+    "saturday": "20261226",
+    "sunday": "20261227"
+   }
+  },
+  {
+   "id": "yambol",
+   "name": "Yambol",
+   "file": "yambol.zip",
+   "url": "https://gtfs.livetransport.eu/gtfs/yambol.zip",
+   "cleared": true,
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+   "days": {
+    "weekday": "20261222",
+    "friday": "20261222",
+    "saturday": "20270102",
+    "sunday": "20270103"
+   }
+  },
+  {
+   "id": "blagoevgrad",
+   "name": "Blagoevgrad",
+   "file": "blagoevgrad.zip",
+   "url": "https://sipbg.gov.bg/bgnap/portal/",
+   "cleared": false,
+   "licence": "not stated",
+   "licence_url": null,
+   "days": {
+    "weekday": "20270107",
+    "friday": "20270108",
+    "saturday": "20261219",
+    "sunday": "20270103"
+   }
+  },
+  {
+   "id": "veliko-tarnovo",
+   "name": "Veliko Tarnovo",
+   "file": "veliko-tarnovo.zip",
+   "url": "https://sipbg.gov.bg/bgnap/portal/",
+   "cleared": false,
+   "licence": "not stated",
+   "licence_url": null,
+   "days": {
+    "weekday": "20261217",
+    "friday": "20261218",
+    "saturday": "20261219",
+    "sunday": "20261220"
+   }
+  },
+  {
+   "id": "samokov",
+   "name": "Samokov",
+   "file": "samokov.zip",
+   "url": "https://sipbg.gov.bg/bgnap/portal/",
+   "cleared": false,
+   "licence": "not stated",
+   "licence_url": null,
+   "days": {
+    "weekday": "20270107",
+    "friday": "20270108",
+    "saturday": "20270102",
+    "sunday": "20270103"
+   }
+  },
+  {
+   "id": "aytos",
+   "name": "Aytos",
+   "file": "aytos.zip",
+   "url": "https://transport.aytos.bg",
+   "cleared": true,
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+   "days": {
+    "weekday": "20270107",
+    "friday": "20270108",
+    "saturday": "20270102",
+    "sunday": "20270103"
+   }
+  },
+  {
+   "id": "silistra",
+   "name": "Silistra city",
+   "file": "silistra.zip",
+   "url": "https://sipbg.gov.bg/bgnap/portal/",
+   "cleared": false,
+   "licence": "not stated",
+   "licence_url": null,
+   "days": {
+    "weekday": "20261217",
+    "friday": "20261218",
+    "saturday": "20261219",
+    "sunday": "20261220"
+   }
+  },
+  {
+   "id": "silistra-intercity",
+   "name": "Silistra villages",
+   "file": "silistra-intercity.zip",
+   "url": "https://sipbg.gov.bg/bgnap/portal/",
+   "cleared": false,
+   "licence": "not stated",
+   "licence_url": null,
+   "days": {
+    "weekday": "20261217",
+    "friday": "20261218",
+    "saturday": "20261219",
+    "sunday": "20261220"
+   },
+   "made_with": "prep/netex_to_gtfs.py"
+  },
+  {
+   "id": "karlovo",
+   "name": "Karlovo villages and Plovdiv",
+   "file": "karlovo.zip",
+   "url": "https://sipbg.gov.bg/bgnap/portal/",
+   "cleared": false,
+   "licence": "not stated",
+   "licence_url": null,
+   "days": {
+    "weekday": "20261217",
+    "friday": "20261218",
+    "saturday": "20261219",
+    "sunday": "20261220"
+   },
+   "made_with": "prep/netex_to_gtfs.py"
+  },
+  {
+   "id": "pleven-villages",
+   "name": "Pleven villages",
+   "file": "pleven-villages.zip",
+   "url": "https://sipbg.gov.bg/bgnap/portal/",
+   "cleared": false,
+   "licence": "not stated",
+   "licence_url": null,
+   "days": {
+    "weekday": "20261217",
+    "friday": "20261218",
+    "saturday": "20261219",
+    "sunday": "20261220"
+   },
+   "made_with": "prep/netex_to_gtfs.py"
+  },
+  {
+   "id": "municipalities",
+   "name": "Bus lines of small municipalities (Elhovo, Troyan, Smyadovo, Oryahovo, Chirpan, Venets, Malko Tarnovo and others)",
+   "url": "https://sipbg.gov.bg/bgnap/portal/",
+   "cleared": false,
+   "licence": "not stated",
+   "licence_url": null,
+   "parts": [
+    {
+     "file": "nap-08eec64d.zip",
+     "days": {
+      "weekday": "20270107",
+      "friday": "20270108",
+      "saturday": "20270102",
+      "sunday": "20270103"
+     }
+    },
+    {
+     "file": "nap-0df64161.zip",
+     "days": {
+      "weekday": "20270107",
+      "friday": "20270108",
+      "saturday": "20270102",
+      "sunday": "20270103"
+     }
+    },
+    {
+     "file": "nap-1110020f.zip",
+     "days": {
+      "weekday": "20270107",
+      "friday": "20270108",
+      "saturday": "20270102",
+      "sunday": "20270103"
+     }
+    },
+    {
+     "file": "nap-16b83ca6.zip",
+     "days": {
+      "weekday": "20261217",
+      "friday": "20261218",
+      "saturday": "20261219",
+      "sunday": "20261220"
+     }
+    },
+    {
+     "file": "nap-17ed5b21.zip",
+     "days": {
+      "weekday": "20270107",
+      "friday": "20270108",
+      "saturday": "20270102",
+      "sunday": "20270103"
+     }
+    },
+    {
+     "file": "nap-1c38a113.zip",
+     "days": {
+      "weekday": "20270107",
+      "friday": "20270108",
+      "saturday": "20270102",
+      "sunday": "20270103"
+     }
+    },
+    {
+     "file": "nap-1c3d583e.zip",
+     "days": {
+      "weekday": "20261217",
+      "friday": "20261218",
+      "saturday": "20261219",
+      "sunday": "20261220"
+     }
+    },
+    {
+     "file": "nap-210b2b0e.zip",
+     "days": {
+      "weekday": "20270107",
+      "friday": "20270108",
+      "saturday": "20270102",
+      "sunday": "20270103"
+     }
+    },
+    {
+     "file": "nap-229ab8d9.zip",
+     "days": {
+      "weekday": "20261217",
+      "friday": "20261218",
+      "saturday": "20261219",
+      "sunday": "20261220"
+     }
+    },
+    {
+     "file": "nap-247bc5bd.zip",
+     "days": {
+      "weekday": "20270107",
+      "friday": "20270108",
+      "saturday": "20270102",
+      "sunday": "20270103"
+     }
+    },
+    {
+     "file": "nap-26ff64ad.zip",
+     "days": {
+      "weekday": "20270107",
+      "friday": "20270108",
+      "saturday": "20270102",
+      "sunday": "20270103"
+     }
+    },
+    {
+     "file": "nap-2b5d38d6.zip",
+     "days": {
+      "weekday": "20270107",
+      "friday": "20270108",
+      "saturday": "20270102",
+      "sunday": "20270103"
+     }
+    },
+    {
+     "file": "nap-33fb75b9.zip",
+     "days": {
+      "weekday": "20270107",
+      "friday": "20270108",
+      "saturday": "20270102",
+      "sunday": "20270103"
+     }
+    },
+    {
+     "file": "nap-3663fb5a.zip",
+     "days": {
+      "weekday": "20270107",
+      "friday": "20270108",
+      "saturday": "20270102",
+      "sunday": "20270103"
+     }
+    },
+    {
+     "file": "nap-393ecf06.zip",
+     "days": {
+      "weekday": "20270107",
+      "friday": "20270108",
+      "saturday": "20270102",
+      "sunday": "20270103"
+     }
+    },
+    {
+     "file": "nap-3e57d0ed.zip",
+     "days": {
+      "weekday": "20270107",
+      "friday": "20270108",
+      "saturday": "20270102",
+      "sunday": "20270103"
+     }
+    },
+    {
+     "file": "nap-4ae4709b.zip",
+     "days": {
+      "weekday": "20270107",
+      "friday": "20270108",
+      "saturday": "20270102",
+      "sunday": "20270103"
+     }
+    },
+    {
+     "file": "nap-4f57500b.zip",
+     "days": {
+      "weekday": "20270107",
+      "friday": "20270108",
+      "saturday": "20270102",
+      "sunday": "20270103"
+     }
+    },
+    {
+     "file": "nap-4fbac16d.zip",
+     "days": {
+      "weekday": "20270107",
+      "friday": "20270108",
+      "saturday": "20270102",
+      "sunday": "20270103"
+     }
+    },
+    {
+     "file": "nap-52cf1497.zip",
+     "days": {
+      "weekday": "20261217",
+      "friday": "20261218",
+      "saturday": "20261219",
+      "sunday": "20261220"
+     }
+    },
+    {
+     "file": "nap-653840bd.zip",
+     "days": {
+      "weekday": "20270107",
+      "friday": "20270108",
+      "saturday": "20270102",
+      "sunday": "20270103"
+     }
+    },
+    {
+     "file": "nap-653ae8d4.zip",
+     "days": {
+      "weekday": "20270107",
+      "friday": "20270108",
+      "saturday": "20270102",
+      "sunday": "20270103"
+     }
+    },
+    {
+     "file": "nap-73633d25.zip",
+     "days": {
+      "weekday": "20270107",
+      "friday": "20270108",
+      "saturday": "20270102",
+      "sunday": "20270103"
+     }
+    },
+    {
+     "file": "nap-74c29a2b.zip",
+     "days": {
+      "weekday": "20270107",
+      "friday": "20270108",
+      "saturday": "20270102",
+      "sunday": "20270103"
+     }
+    },
+    {
+     "file": "nap-7766aed3.zip",
+     "days": {
+      "weekday": "20270107",
+      "friday": "20270108",
+      "saturday": "20270102",
+      "sunday": "20270103"
+     }
+    },
+    {
+     "file": "nap-79eade77.zip",
+     "days": {
+      "weekday": "20270107",
+      "friday": "20270108",
+      "saturday": "20270102",
+      "sunday": "20270103"
+     }
+    },
+    {
+     "file": "nap-7aad277c.zip",
+     "days": {
+      "weekday": "20261217",
+      "friday": "20261218",
+      "saturday": "20261219",
+      "sunday": "20261220"
+     }
+    },
+    {
+     "file": "nap-7c450ffb.zip",
+     "days": {
+      "weekday": "20270107",
+      "friday": "20270108",
+      "saturday": "20270102",
+      "sunday": "20270103"
+     }
+    },
+    {
+     "file": "nap-8b5563ab.zip",
+     "days": {
+      "weekday": "20270107",
+      "friday": "20270108",
+      "saturday": "20270102",
+      "sunday": "20270103"
+     }
+    },
+    {
+     "file": "nap-8d7484e6.zip",
+     "days": {
+      "weekday": "20261217",
+      "friday": "20261218",
+      "saturday": "20261219",
+      "sunday": "20261220"
+     }
+    },
+    {
+     "file": "nap-8e08daed.zip",
+     "days": {
+      "weekday": "20270107",
+      "friday": "20270108",
+      "saturday": "20270102",
+      "sunday": "20270103"
+     }
+    },
+    {
+     "file": "nap-945bb48b.zip",
+     "days": {
+      "weekday": "20261217",
+      "friday": "20261218",
+      "saturday": "20261219",
+      "sunday": "20261220"
+     }
+    },
+    {
+     "file": "nap-a1dc1e2a.zip",
+     "days": {
+      "weekday": "20270107",
+      "friday": "20270108",
+      "saturday": "20270102",
+      "sunday": "20270103"
+     }
+    },
+    {
+     "file": "nap-abd85dc5.zip",
+     "days": {
+      "weekday": "20261217",
+      "friday": "20261218",
+      "saturday": "20261219",
+      "sunday": "20261220"
+     }
+    },
+    {
+     "file": "nap-b0bffcf5.zip",
+     "days": {
+      "weekday": "20270107",
+      "friday": "20270108",
+      "saturday": "20270102",
+      "sunday": "20270103"
+     }
+    },
+    {
+     "file": "nap-b981b88a.zip",
+     "days": {
+      "weekday": "20261217",
+      "friday": "20261218",
+      "saturday": "20261219",
+      "sunday": "20261220"
+     }
+    },
+    {
+     "file": "nap-ba2e934e.zip",
+     "days": {
+      "weekday": "20261217",
+      "friday": "20261218",
+      "saturday": "20261219",
+      "sunday": "20261220"
+     }
+    },
+    {
+     "file": "nap-bc2d2248.zip",
+     "days": {
+      "weekday": "20261217",
+      "friday": "20261218",
+      "saturday": "20261219",
+      "sunday": "20261220"
+     }
+    },
+    {
+     "file": "nap-c434e660.zip",
+     "days": {
+      "weekday": "20270107",
+      "friday": "20270108",
+      "saturday": "20270102",
+      "sunday": "20270103"
+     }
+    },
+    {
+     "file": "nap-ca74c5ce.zip",
+     "days": {
+      "weekday": "20270107",
+      "friday": "20270108",
+      "saturday": "20270102",
+      "sunday": "20270103"
+     }
+    },
+    {
+     "file": "nap-cd4e727f.zip",
+     "days": {
+      "weekday": "20270107",
+      "friday": "20270108",
+      "saturday": "20270102",
+      "sunday": "20270103"
+     }
+    },
+    {
+     "file": "nap-d2fdc3b7.zip",
+     "days": {
+      "weekday": "20270107",
+      "friday": "20270108",
+      "saturday": "20270102",
+      "sunday": "20270103"
+     }
+    },
+    {
+     "file": "nap-d37400fe.zip",
+     "days": {
+      "weekday": "20270107",
+      "friday": "20270108",
+      "saturday": "20270102",
+      "sunday": "20270103"
+     }
+    },
+    {
+     "file": "nap-d6cf7ca9.zip",
+     "days": {
+      "weekday": "20270107",
+      "friday": "20270108",
+      "saturday": "20270102",
+      "sunday": "20270103"
+     }
+    },
+    {
+     "file": "nap-d731d3ce.zip",
+     "days": {
+      "weekday": "20261217",
+      "friday": "20261218",
+      "saturday": "20261219",
+      "sunday": "20261220"
+     }
+    },
+    {
+     "file": "nap-da108264.zip",
+     "days": {
+      "weekday": "20270107",
+      "friday": "20270108",
+      "saturday": "20270102",
+      "sunday": "20270103"
+     }
+    },
+    {
+     "file": "nap-e54459ce.zip",
+     "days": {
+      "weekday": "20261217",
+      "friday": "20261218",
+      "saturday": "20261219",
+      "sunday": "20261220"
+     }
+    },
+    {
+     "file": "nap-ed6eb02f.zip",
+     "days": {
+      "weekday": "20270107",
+      "friday": "20270108",
+      "saturday": "20270102",
+      "sunday": "20270103"
+     }
+    },
+    {
+     "file": "nap-f6e60deb.zip",
+     "days": {
+      "weekday": "20261217",
+      "friday": "20261218",
+      "saturday": "20261219",
+      "sunday": "20261220"
+     }
+    },
+    {
+     "file": "nap-f737c3cb.zip",
+     "days": {
+      "weekday": "20270107",
+      "friday": "20270108",
+      "saturday": "20270102",
+      "sunday": "20270103"
+     }
+    },
+    {
+     "file": "nap-fb7c9c10.zip",
+     "days": {
+      "weekday": "20270107",
+      "friday": "20270108",
+      "saturday": "20270102",
+      "sunday": "20270103"
+     }
+    },
+    {
+     "file": "nap-fddad0e8.zip",
+     "days": {
+      "weekday": "20270107",
+      "friday": "20270108",
+      "saturday": "20270102",
+      "sunday": "20270103"
+     }
+    }
+   ]
+  },
+  {
+   "id": "flixbus",
+   "name": "FlixBus long-distance coaches",
+   "file": "flixbus.zip",
+   "url": "https://gtfs.gis.flix.tech/gtfs_generic_eu.zip",
+   "cleared": true,
+   "licence": "ODbL",
+   "licence_url": "https://opendatacommons.org/licenses/odbl/1-0/",
+   "days": {
+    "weekday": "20270107",
+    "friday": "20270108",
+    "saturday": "20270102",
+    "sunday": "20270103"
+   },
+   "shift_seconds": 7200,
+   "inside_only": true
+  }
+ ]
+}

@@ -1,0 +1,506 @@
+{
+ "about": "The timetable files of Romania, in order of preference; prep/merge_feeds.py explains the fields. Read on 22 December 2026.",
+ "time_zone": "Europe/Bucharest",
+ "days": {
+  "weekday": "20270107",
+  "friday": "20270108",
+  "saturday": "20270102",
+  "sunday": "20270103"
+ },
+ "sources": [
+  {
+   "id": "rail",
+   "name": "All railway companies",
+   "file": "rail.zip",
+   "url": "https://jbb.ghsq.de/gtfs/ro-railway.gtfs.zip",
+   "cleared": true,
+   "licence": "OGL-ROU-1.0 for the timetable, ODbL for stop positions",
+   "licence_url": "https://data.gov.ro/base/images/logoinst/OGL-ROU-1.0.pdf",
+   "days": {
+    "weekday": "20270114",
+    "friday": "20270115",
+    "saturday": "20270116",
+    "sunday": "20270117"
+   },
+   "weekdays": {
+    "stored_correctly": [
+     "1111100",
+     "1111110",
+     "1111101",
+     "0000011",
+     "0000001",
+     "0000010",
+     "1000011",
+     "1111000"
+    ]
+   }
+  },
+  {
+   "id": "bucharest",
+   "name": "Bucharest and Ilfov (TPBI)",
+   "file": "bucharest.zip",
+   "url": "https://gtfs.tpbi.ro/regional/BUCHAREST-REGION.zip",
+   "cleared": false,
+   "licence": "not stated",
+   "licence_url": null,
+   "days": {
+    "weekday": "20261217",
+    "friday": "20261218",
+    "saturday": "20261219",
+    "sunday": "20261220"
+   }
+  },
+  {
+   "id": "cluj",
+   "name": "Cluj-Napoca (CTP)",
+   "file": "cluj.zip",
+   "url": "https://external.gtfs.ro/cluj/CLUJ.zip",
+   "cleared": false,
+   "licence": "not stated",
+   "licence_url": null,
+   "days": {
+    "weekday": "20270107",
+    "friday": "20270108",
+    "saturday": "20270102",
+    "sunday": "20270103"
+   }
+  },
+  {
+   "id": "iasi",
+   "name": "Iași (CTP)",
+   "file": "iasi.zip",
+   "url": "https://external.gtfs.ro/iasi/IASI.zip",
+   "cleared": false,
+   "licence": "not stated",
+   "licence_url": null,
+   "days": {
+    "weekday": "20261217",
+    "friday": "20261218",
+    "saturday": "20261219",
+    "sunday": "20261220"
+   }
+  },
+  {
+   "id": "timisoara",
+   "name": "Timișoara (STPT)",
+   "file": "timisoara.zip",
+   "url": "https://smtt.ro/transit/gtfs/maps/smtt-timisoara-ro.zip",
+   "cleared": false,
+   "licence": "not stated",
+   "licence_url": null,
+   "days": {
+    "weekday": "20270114",
+    "friday": "20270115",
+    "saturday": "20270116",
+    "sunday": "20270117"
+   }
+  },
+  {
+   "id": "brasov",
+   "name": "Brașov (RATBV)",
+   "file": "brasov.zip",
+   "url": "https://raw.githubusercontent.com/szjozsef/osm2gtfs/refs/heads/master/output/gtfs/ro-ratbv.zip",
+   "cleared": false,
+   "licence": "not stated",
+   "licence_url": null,
+   "days": {
+    "weekday": "20270114",
+    "friday": "20270115",
+    "saturday": "20270116",
+    "sunday": "20270117"
+   }
+  },
+  {
+   "id": "constanta",
+   "name": "Constanța (CT BUS)",
+   "file": "constanta.zip",
+   "url": "https://external.gtfs.ro/constanta/CONSTANTA.zip",
+   "cleared": false,
+   "licence": "not stated",
+   "licence_url": null,
+   "days": {
+    "weekday": "20270107",
+    "friday": "20270108",
+    "saturday": "20270102",
+    "sunday": "20270103"
+   }
+  },
+  {
+   "id": "craiova",
+   "name": "Craiova (RAT)",
+   "file": "craiova.zip",
+   "url": "https://external.gtfs.ro/craiova/CRAIOVA.zip",
+   "cleared": false,
+   "licence": "not stated",
+   "licence_url": null,
+   "days": {
+    "weekday": "20270107",
+    "friday": "20270108",
+    "saturday": "20270102",
+    "sunday": "20270103"
+   }
+  },
+  {
+   "id": "galati",
+   "name": "Galați (Transurb)",
+   "file": "galati.zip",
+   "url": "https://github.com/Steinhagen/gtfs-galati/releases/download/gtfs-latest/gtfs-transurb.zip",
+   "cleared": true,
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+   "days": {
+    "weekday": "20261217",
+    "friday": "20261218",
+    "saturday": "20261219",
+    "sunday": "20261220"
+   }
+  },
+  {
+   "id": "sibiu",
+   "name": "Sibiu (Tursib)",
+   "file": "sibiu.zip",
+   "url": "https://tursib.ro/trasee/gtfs",
+   "cleared": false,
+   "licence": "not stated",
+   "licence_url": null,
+   "days": {
+    "weekday": "20270107",
+    "friday": "20270108",
+    "saturday": "20270102",
+    "sunday": "20270103"
+   }
+  },
+  {
+   "id": "oradea",
+   "name": "Oradea (OTL)",
+   "file": "oradea.zip",
+   "url": "https://external.gtfs.ro/oradea/ORADEA.zip",
+   "cleared": false,
+   "licence": "not stated",
+   "licence_url": null,
+   "days": {
+    "weekday": "20270107",
+    "friday": "20270108",
+    "saturday": "20270102",
+    "sunday": "20270103"
+   }
+  },
+  {
+   "id": "arad",
+   "name": "Arad (CTP)",
+   "file": "arad.zip",
+   "url": "https://external.gtfs.ro/cities/ro-arad.zip",
+   "cleared": false,
+   "licence": "not stated",
+   "licence_url": null,
+   "days": {
+    "weekday": "20270107",
+    "friday": "20270108",
+    "saturday": "20270102",
+    "sunday": "20270103"
+   }
+  },
+  {
+   "id": "braila",
+   "name": "Brăila (Braicar)",
+   "file": "braila.zip",
+   "url": "https://external.gtfs.ro/cities/ro-braila.zip",
+   "cleared": false,
+   "licence": "not stated",
+   "licence_url": null,
+   "days": {
+    "weekday": "20270107",
+    "friday": "20270108",
+    "saturday": "20270102",
+    "sunday": "20270103"
+   }
+  },
+  {
+   "id": "bistrita",
+   "name": "Bistrița and Năsăud",
+   "file": "bistrita.zip",
+   "url": "https://external.gtfs.ro/cities/ro-bistrita.zip",
+   "cleared": false,
+   "licence": "not stated",
+   "licence_url": null,
+   "days": {
+    "weekday": "20270107",
+    "friday": "20270108",
+    "saturday": "20270102",
+    "sunday": "20270103"
+   }
+  },
+  {
+   "id": "buzau",
+   "name": "Buzău city (Transbus)",
+   "file": "buzau.zip",
+   "url": "https://gtfs.opendev.ro/GTFS-301.zip",
+   "cleared": false,
+   "licence": "not stated",
+   "licence_url": null,
+   "days": {
+    "weekday": "20261217",
+    "friday": "20261218",
+    "saturday": "20261219",
+    "sunday": "20261220"
+   }
+  },
+  {
+   "id": "buzau-county",
+   "name": "Buzău county buses",
+   "file": "buzau-county.zip",
+   "url": "https://github.com/Andrei7506238/Buzau-Transit-Open-GTFS/releases/download/gtfs-latest/buzau-gtfs.zip",
+   "cleared": true,
+   "licence": "MIT",
+   "licence_url": "https://opensource.org/license/mit",
+   "days": {
+    "weekday": "20270107",
+    "friday": "20270108",
+    "saturday": "20270102",
+    "sunday": "20270103"
+   }
+  },
+  {
+   "id": "vrancea",
+   "name": "Vrancea county buses",
+   "file": "vrancea.zip",
+   "url": "https://cjvrancea.ro/gtfs.zip",
+   "cleared": false,
+   "licence": "not stated",
+   "licence_url": null,
+   "days": {
+    "weekday": "20270107",
+    "friday": "20270108",
+    "saturday": "20270102",
+    "sunday": "20270103"
+   }
+  },
+  {
+   "id": "focsani",
+   "name": "Focșani",
+   "file": "focsani.zip",
+   "url": "https://tpfocsani.ro/images/gtfs/GTFS.zip",
+   "cleared": false,
+   "licence": "not stated",
+   "licence_url": null,
+   "days": {
+    "weekday": "20270107",
+    "friday": "20270108",
+    "saturday": "20270102",
+    "sunday": "20270103"
+   }
+  },
+  {
+   "id": "satu-mare",
+   "name": "Satu Mare (Transurban)",
+   "file": "satu-mare.zip",
+   "url": "https://external.gtfs.ro/satumare/SATUMARE.zip",
+   "cleared": false,
+   "licence": "not stated",
+   "licence_url": null,
+   "days": {
+    "weekday": "20261217",
+    "friday": "20261218",
+    "saturday": "20261219",
+    "sunday": "20261220"
+   }
+  },
+  {
+   "id": "suceava",
+   "name": "Suceava (TPL)",
+   "file": "suceava.zip",
+   "url": "https://gtfs.opendev.ro/GTFS-328.zip",
+   "cleared": false,
+   "licence": "not stated",
+   "licence_url": null,
+   "days": {
+    "weekday": "20270114",
+    "friday": "20270115",
+    "saturday": "20270116",
+    "sunday": "20270117"
+   }
+  },
+  {
+   "id": "botosani",
+   "name": "Botoșani (Eltrans)",
+   "file": "botosani.zip",
+   "url": "https://gtfs.opendev.ro/GTFS-332.zip",
+   "cleared": false,
+   "licence": "not stated",
+   "licence_url": null,
+   "days": {
+    "weekday": "20270107",
+    "friday": "20270108",
+    "saturday": "20270102",
+    "sunday": "20270103"
+   }
+  },
+  {
+   "id": "zalau",
+   "name": "Zalău (Transurbis)",
+   "file": "zalau.zip",
+   "url": "https://external.gtfs.ro/zalau/ZALAU.zip",
+   "cleared": false,
+   "licence": "not stated",
+   "licence_url": null,
+   "days": {
+    "weekday": "20270107",
+    "friday": "20270108",
+    "saturday": "20270102",
+    "sunday": "20270103"
+   }
+  },
+  {
+   "id": "targoviste",
+   "name": "Târgoviște",
+   "file": "targoviste.zip",
+   "url": "https://gtfs.opendev.ro/GTFS-306.zip",
+   "cleared": false,
+   "licence": "not stated",
+   "licence_url": null,
+   "days": {
+    "weekday": "20270107",
+    "friday": "20270108",
+    "saturday": "20270102",
+    "sunday": "20270103"
+   }
+  },
+  {
+   "id": "tulcea",
+   "name": "Tulcea",
+   "file": "tulcea.zip",
+   "url": "https://external.gtfs.ro/cities/ro-tulcea.zip",
+   "cleared": false,
+   "licence": "not stated",
+   "licence_url": null,
+   "days": {
+    "weekday": "20270107",
+    "friday": "20270108",
+    "saturday": "20270102",
+    "sunday": "20270103"
+   }
+  },
+  {
+   "id": "resita",
+   "name": "Reșița (TUR)",
+   "file": "resita.zip",
+   "url": "https://gtfs.opendev.ro/GTFS-300.zip",
+   "cleared": false,
+   "licence": "not stated",
+   "licence_url": null,
+   "days": {
+    "weekday": "20270107",
+    "friday": "20270108",
+    "saturday": "20270102",
+    "sunday": "20270103"
+   }
+  },
+  {
+   "id": "medias",
+   "name": "Mediaș (Meditur)",
+   "file": "medias.zip",
+   "url": "https://external.gtfs.ro/cities/ro-medias.zip",
+   "cleared": false,
+   "licence": "not stated",
+   "licence_url": null,
+   "days": {
+    "weekday": "20270107",
+    "friday": "20270108",
+    "saturday": "20270102",
+    "sunday": "20270103"
+   }
+  },
+  {
+   "id": "dej",
+   "name": "Dej (Transurb)",
+   "file": "dej.zip",
+   "url": "https://external.gtfs.ro/cities/ro-dej.zip",
+   "cleared": false,
+   "licence": "not stated",
+   "licence_url": null,
+   "days": {
+    "weekday": "20270107",
+    "friday": "20270108",
+    "saturday": "20270102",
+    "sunday": "20270103"
+   }
+  },
+  {
+   "id": "calarasi",
+   "name": "Călărași",
+   "file": "calarasi.zip",
+   "url": "https://external.gtfs.ro/cities/ro-calarasi.zip",
+   "cleared": false,
+   "licence": "not stated",
+   "licence_url": null,
+   "days": {
+    "weekday": "20270107",
+    "friday": "20270108",
+    "saturday": "20270102",
+    "sunday": "20270103"
+   }
+  },
+  {
+   "id": "ramnicu-sarat",
+   "name": "Râmnicu Sărat",
+   "file": "ramnicu-sarat.zip",
+   "url": "https://gtfs.opendev.ro/GTFS-322.zip",
+   "cleared": false,
+   "licence": "not stated",
+   "licence_url": null,
+   "days": {
+    "weekday": "20261217",
+    "friday": "20261218",
+    "saturday": "20261219",
+    "sunday": "20261220"
+   }
+  },
+  {
+   "id": "sinaia",
+   "name": "Sinaia",
+   "file": "sinaia.zip",
+   "url": "https://external.gtfs.ro/sinaia/SINAIA.zip",
+   "cleared": false,
+   "licence": "not stated",
+   "licence_url": null,
+   "days": {
+    "weekday": "20261217",
+    "friday": "20261218",
+    "saturday": "20261219",
+    "sunday": "20261220"
+   }
+  },
+  {
+   "id": "odorheiu-secuiesc",
+   "name": "Odorheiu Secuiesc (Urbana)",
+   "file": "odorheiu-secuiesc.zip",
+   "url": "https://gtfs.opendev.ro/GTFS-320.zip",
+   "cleared": false,
+   "licence": "not stated",
+   "licence_url": null,
+   "days": {
+    "weekday": "20261217",
+    "friday": "20261218",
+    "saturday": "20261219",
+    "sunday": "20261220"
+   }
+  },
+  {
+   "id": "flixbus",
+   "name": "FlixBus long-distance coaches",
+   "file": "flixbus.zip",
+   "url": "https://gtfs.gis.flix.tech/gtfs_generic_eu.zip",
+   "cleared": true,
+   "licence": "ODbL",
+   "licence_url": "https://opendatacommons.org/licenses/odbl/1-0/",
+   "days": {
+    "weekday": "20270107",
+    "friday": "20270108",
+    "saturday": "20270102",
+    "sunday": "20270103"
+   },
+   "shift_seconds": 7200,
+   "inside_only": true
+  }
+ ]
+}

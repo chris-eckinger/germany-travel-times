@@ -91,6 +91,87 @@
     "Travel times are calculated from Rejseplan's published departure and arrival times, which are used unchanged.",
     "“D-Ticket only” counts regional trains from Germany as far as Tønder, and nothing else in Denmark."
    ]
+  },
+  "romania": {
+   "name": "Romania",
+   "outline_relation": 90689,
+   "time_zone": "Europe/Bucharest",
+   "search_code": "ro",
+   "days": {
+    "weekday": "20270107",
+    "friday": "20270108",
+    "saturday": "20270102",
+    "sunday": "20270103"
+   },
+   "platforms_metres": 200,
+   "train_platforms_metres": 400,
+   "timetable": {
+    "url": "countries/sources/romania.json",
+    "publisher": "Several, listed in countries/sources/romania.json",
+    "licence": "Several, some not confirmed",
+    "licence_url": null
+   },
+   "walking_paths_url": "https://ftp5.gwdg.de/pub/misc/openstreetmap/download.geofabrik.de/europe-latest.osm.pbf",
+   "ticket_rule": "none",
+   "links": [],
+   "notes": [
+    "Times are Romanian time, one hour ahead of Germany.",
+    "Country buses are missing except in the counties of Vrancea and Buzău and around Bistrița, so many villages look worse connected than they are."
+   ]
+  },
+  "bulgaria": {
+   "name": "Bulgaria",
+   "outline_relation": 186382,
+   "time_zone": "Europe/Sofia",
+   "search_code": "bg",
+   "days": {
+    "weekday": "20270107",
+    "friday": "20270108",
+    "saturday": "20270102",
+    "sunday": "20270103"
+   },
+   "platforms_metres": 200,
+   "train_platforms_metres": 400,
+   "timetable": {
+    "url": "countries/sources/bulgaria.json",
+    "publisher": "Several, listed in countries/sources/bulgaria.json",
+    "licence": "Several, some not confirmed",
+    "licence_url": null
+   },
+   "walking_paths_url": "https://ftp5.gwdg.de/pub/misc/openstreetmap/download.geofabrik.de/europe-latest.osm.pbf",
+   "ticket_rule": "none",
+   "links": [],
+   "notes": [
+    "Times are Bulgarian time, one hour ahead of Germany.",
+    "Most country buses are missing, so many villages look worse connected than they are. City buses in Plovdiv, Stara Zagora, Sliven, Dobrich, Kazanlak and Veliko Tarnovo are missing on Saturdays and Sundays."
+   ]
+  },
+  "greece": {
+   "name": "Greece",
+   "outline_relation": 192307,
+   "time_zone": "Europe/Athens",
+   "search_code": "gr",
+   "days": {
+    "weekday": "20270107",
+    "friday": "20270108",
+    "saturday": "20270102",
+    "sunday": "20270103"
+   },
+   "platforms_metres": 200,
+   "train_platforms_metres": 400,
+   "timetable": {
+    "url": "countries/sources/greece.json",
+    "publisher": "Several, listed in countries/sources/greece.json",
+    "licence": "Several, some not confirmed",
+    "licence_url": null
+   },
+   "walking_paths_url": "https://ftp5.gwdg.de/pub/misc/openstreetmap/download.geofabrik.de/europe-latest.osm.pbf",
+   "ticket_rule": "none",
+   "links": [],
+   "notes": [
+    "Times are Greek time, one hour ahead of Germany.",
+    "Only trains, Athens, Thessaloniki and the ferries of one group of companies are included. Long-distance coaches, the buses of all other cities and most island ferries are missing."
+   ]
   }
  }
 }
