@@ -3,20 +3,23 @@
 // The file holds little more than what differs from "walk to a station + value of that station", so it can only be read
 // with the walking tables it was made with. Whatever does not fit (a damaged file, other tables, no memory) gives null,
 // never values: the page then calculates.
+export const isListFile = (bytes) => String.fromCharCode(...new Uint8Array(bytes.buffer || bytes, bytes.byteOffset || 0, Math.min(8, bytes.byteLength))) === "GTTLIST1";
 const HOURS = 24, DESCRIPTION_AT = 16, TILES_PER_PIECE = 8192, PAUSE_AFTER_MS = 12;
 const pauseNow = () => new Promise((resolve) => setTimeout(resolve, 0));
 
 // file: Uint8Array or ArrayBuffer. codec: WebAssembly.Module of engine/list_file.c.
-// tiles: Germany's tiles as tiles.js loads them, the mixed set or the coarse one (whose tiles are the first round of the
-// file), with Germany's own access lists; wholeCount: how many tiles the mixed set has.
+// tiles: as tiles.js loads them, the mixed set or the coarse one (whose tiles are the first round of the file). With other
+// countries on only Germany's tiles count, with the access lists they have without those countries (tiles.homeAccess).
+// wholeCount: how many tiles the mixed set of Germany has.
 // slow: true when the page should stay smooth meanwhile (it then pauses every few milliseconds).
 // Resolves to { tileCount, weightSum, description, sixteenths: Uint16Array (the means in 1/16 minutes, 24 per tile;
-// half the memory of the sums they stand for), gaps: per place { tiles, hours } } or to null.
+// half the memory of the sums they stand for), gaps: per place { tiles, hours },
+// isCoarse: only the coarse tiles were read } or to null.
 export async function decodeListFile(file, codec, tiles, wholeCount, slow) {
   try {
     const bytes = file instanceof Uint8Array ? file : new Uint8Array(file), { exports: reader } = await WebAssembly.instantiate(codec, {});
     if (bytes.length < DESCRIPTION_AT) return null;
-    const count = tiles.count, room = (length) => { const at = reader.allocate(length); if (!at) throw new Error("no memory"); return at; };
+    const count = tiles.homeCount || tiles.count, homeAccess = tiles.homeAccess || new Map(), room = (length) => { const at = reader.allocate(length); if (!at) throw new Error("no memory"); return at; };
     const fileAt = room(bytes.length);
     new Uint8Array(reader.memory.buffer, fileAt, bytes.length).set(bytes);
     const descriptionLength = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength).getUint32(12, true);
@@ -27,7 +30,9 @@ export async function decodeListFile(file, codec, tiles, wholeCount, slow) {
     for (let tile = 0; tile < count; tile++) { rounds[tile] = ((tiles.high[tile] >>> 20) & 15) === 9 && ((tiles.low[tile] >>> 18) & 7) !== 0 ? 1 : 0; inRound[rounds[tile]]++; }
     const offsets = tiles.accessOffsets;
     let stationLimit = 0, mostEntries = 0;
-    for (let entry = 0; entry < offsets[count]; entry++) if (tiles.accessStations[entry] >= stationLimit) stationLimit = tiles.accessStations[entry] + 1;
+    const seeStation = (station) => { if (station >= stationLimit) stationLimit = station + 1; };
+    if (!homeAccess.size) for (let entry = 0; entry < offsets[count]; entry++) seeStation(tiles.accessStations[entry]);
+    else for (let tile = 0; tile < count; tile++) { const home = homeAccess.get(tile); if (home) home.stations.forEach(seeStation); else for (let entry = offsets[tile]; entry < offsets[tile + 1]; entry++) seeStation(tiles.accessStations[entry]); }
     for (let first = 0; first < count; first += TILES_PER_PIECE) mostEntries = Math.max(mostEntries, offsets[Math.min(count, first + TILES_PER_PIECE)] - offsets[first]);
     if (reader.begin(fileAt, bytes.length, description.direction === "to" ? 1 : 0, wholeCount, count, stationLimit)) return null;
     // One piece of the tile list at a time in the reader's memory.
@@ -35,8 +40,20 @@ export async function decodeListFile(file, codec, tiles, wholeCount, slow) {
     const own = new Int32Array(TILES_PER_PIECE + 1), put = (source, from, to, at) => new source.constructor(reader.memory.buffer, at, to - from).set(source.subarray(from, to));
     function givePiece(first) {
       const last = Math.min(count, first + TILES_PER_PIECE), length = last - first;
-      for (let index = 0; index <= length; index++) own[index] = offsets[first + index] - offsets[first];
-      put(own, 0, length + 1, offsetsAt); put(tiles.accessStations, offsets[first], offsets[last], stationsAt); put(tiles.accessSeconds, offsets[first], offsets[last], secondsAt);
+      let changed = false;
+      if (homeAccess.size) for (let tile = first; tile < last && !changed; tile++) changed = homeAccess.has(tile);
+      if (!changed) {
+        for (let index = 0; index <= length; index++) own[index] = offsets[first + index] - offsets[first];
+        put(tiles.accessStations, offsets[first], offsets[last], stationsAt); put(tiles.accessSeconds, offsets[first], offsets[last], secondsAt);
+      } else {
+        const stations = new Int32Array(reader.memory.buffer, stationsAt, mostEntries), seconds = new Uint16Array(reader.memory.buffer, secondsAt, mostEntries);
+        for (let index = 0, at = 0; index < length; index++) {
+          const tile = first + index, home = homeAccess.get(tile) || { stations: tiles.accessStations.subarray(offsets[tile], offsets[tile + 1]), seconds: tiles.accessSeconds.subarray(offsets[tile], offsets[tile + 1]) };
+          stations.set(home.stations, at); seconds.set(home.seconds, at); at += home.stations.length; own[index + 1] = at;
+        }
+        own[0] = 0;
+      }
+      put(own, 0, length + 1, offsetsAt);
       put(tiles.latitudeE7, first, last, latitudeAt); put(tiles.longitudeE7, first, last, longitudeAt); put(rounds, first, last, roundsAt);
       return [length, offsetsAt, stationsAt, secondsAt, latitudeAt, longitudeAt, roundsAt];
     }
@@ -66,7 +83,7 @@ export async function decodeListFile(file, codec, tiles, wholeCount, slow) {
       }
       if (reader.end_round(round)) return null;
     }
-    return { tileCount: count, weightSum, description: { ...description, places }, sixteenths, gaps: gapsOfRound[0].map((gaps, place) => (gapsOfRound[1][place] ? merge(gaps, gapsOfRound[1][place]) : gaps)) };
+    return { tileCount: count, isCoarse: count !== wholeCount, weightSum, description: { ...description, places }, sixteenths, gaps: gapsOfRound[0].map((gaps, place) => (gapsOfRound[1][place] ? merge(gaps, gapsOfRound[1][place]) : gaps)) };
   } catch (error) { return null; }
 }
 // The gaps of both rounds in the order of the tiles.

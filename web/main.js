@@ -1,6 +1,6 @@
 // The page: places, switches, dayparts, search, and the wiring between the map, the calculations and the colours.
 import { settings, KINDS_OF_DAY, DIRECTIONS, TICKET_MODES, TRIALS } from "./settings.js";
-import { DOWNLOAD_FAILED, downloadJson, downloadReadyMade, loadManifest, onTrickling, removeOutdatedDataFiles } from "./data.js";
+import { DOWNLOAD_FAILED, downloadJson, downloadReadyMade, fetchDataFile, loadManifest, onTrickling, removeOutdatedDataFiles } from "./data.js";
 import { loadCountryIndex, countryFilesOf, countryAt, describeCountries, loadCanonicalStations } from "./countries.js";
 import { readCountryChoice, keepCountryChoice, keepForNextStart, markCountriesBusy } from "./countrychoice.js";
 import { loadTiles, addCountryTiles, parentIdentifier, tileAt, tileAtAsInMixedSet, outlineOf, cornersOf, parentCornersOf, tilesInBox, tileHeights, tileIdentifierText, tileOfIdentifierText } from "./tiles.js";
@@ -8,6 +8,7 @@ import { hourShares, minutesOfTile, createAccumulator, colourOf, colourNumbersOf
 import { createCalculations, isPhoneDevice } from "./calculations.js";
 import { openResultStore, dataVersionOf, shortHash, listKeyOf } from "./storage.js";
 import { decodeSums } from "./compact.js";
+import { decodeListFile, isListFile } from "./listfile.js";
 import { createMapView, CREDITS } from "./mapview.js";
 import { search, loadStations } from "./search.js";
 
@@ -235,7 +236,7 @@ const sumNameOf = (signature) => "sum-" + shortHash(signature);
 const readyMadeOf = (target) => (countries ? null : readyMadeForGermany(target));
 function readyMadeForGermany(target) {
   const entries = [...target.values()], prestored = manifest.prestored;
-  if (!prestored || !entries.length) return null;
+  if (!prestored || !prestored.reader || !entries.length) return null;
   // They are made for the mixed tile set. The coarse set reads them too (its tiles are part of the mixed ones) and finds
   // them by the lists of lists.json, whose places it holds as coarse tiles (coarseReadyMade, filled when the lists are loaded).
   const key = listKeyOf(entries.map((entry) => ({ identifierText: entry.job.identifierText, weight: entry.weight })));
@@ -244,14 +245,23 @@ function readyMadeForGermany(target) {
   return file && !readyMadeThatFailed.has(file.file) ? file : null;
 }
 const readyMadeThatFailed = new Set(), coarseReadyMade = new Map();
-// Puts sums in the compact layout into the accumulator given, if they are the sums of exactly the target's places.
+// Reads what was kept in this browser (compact.js) or made ready by the site (listfile.js). null: it cannot be used.
+let listReader = null;             // the compiled reader of the ready-made lists, once one is needed
+async function readKeptOrReadyMade(bytes) {
+  if (!isListFile(bytes)) return decodeSums(bytes, true);
+  try {
+    listReader = listReader || fetchDataFile(manifest.prestored.reader.file).then((code) => WebAssembly.compile(code));
+    return await decodeListFile(bytes, await listReader, tiles, tiles.mixedCount, true);
+  } catch (error) { listReader = null; return null; }
+}
+// Puts the sums of a file into the accumulator given, if they are the sums of exactly the target's places.
 async function takeOverCompact(bytes, target, into) {
-  // In the coarse tile set a file made for the mixed set gives its coarse tiles, and its places are the coarse tiles around them.
-  const decoded = bytes ? await decodeSums(bytes, true, tiles.mixedNumbers ? { numbers: tiles.mixedNumbers, ofCount: tiles.mixedCount } : null) : null, description = decoded && decoded.description;
+  // In the coarse tile set a ready-made file gives its coarse tiles, and its places are the coarse tiles around them.
+  const decoded = bytes ? await readKeptOrReadyMade(bytes) : null, description = decoded && decoded.description;
   if (!decoded || decoded.tileCount !== into.tileCount || !description || !Array.isArray(description.places) || description.places.length !== target.size || decoded.gaps.length !== target.size) return false;
   const placesOfFile = [], coarseTextOf = (text) => { const [high, low] = parentIdentifier(parseInt(text.slice(0, -8), 16), parseInt(text.slice(-8), 16), 8); return high.toString(16) + low.toString(16).padStart(8, "0"); };
   for (const place of description.places) {
-    const key = calculations.keyOf({ identifierText: decoded.picked ? coarseTextOf(place.identifierText) : place.identifierText, direction: description.direction, kindOfDay: description.kindOfDay, ticketMode: description.ticketMode }), entry = target.get(key);
+    const key = calculations.keyOf({ identifierText: decoded.isCoarse ? coarseTextOf(place.identifierText) : place.identifierText, direction: description.direction, kindOfDay: description.kindOfDay, ticketMode: description.ticketMode }), entry = target.get(key);
     if (!entry || entry.weight !== place.weight || placesOfFile.some((taken) => taken.key === key)) return false;
     placesOfFile.push({ key, weight: entry.weight, job: entry.job });
   }

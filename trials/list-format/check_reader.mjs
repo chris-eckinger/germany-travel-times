@@ -1,8 +1,8 @@
-// The page's reader (web/list_file.js) under Node: same values as the native one, time, memory, damaged files, wrong
+// The page's reader (web/listfile.js) under Node: same values as the native one, time, memory, damaged files, wrong
 // tables, the coarse tile set alone.
 // Usage: node check_reader.mjs LIST_FILE.wasm TILES.raw FILE.bin VALUES.u16 [damage]     VALUES: written by measure (VALUES=...)
 import fs from "node:fs";
-import { decodeListFile } from "../../web/list_file.js";
+import { decodeListFile } from "../../web/listfile.js";
 const [wasm, tilesFile, file, valuesFile, damage] = process.argv.slice(2), b = fs.readFileSync(tilesFile), view = new DataView(b.buffer, b.byteOffset, b.byteLength), streams = {};
 for (let e = 0; e < view.getUint32(12, true); e++) { const a = 64 + 40 * e, o = view.getUint32(a + 32, true); streams[b.subarray(a, a + 24).toString("latin1").replace(/\0+$/, "")] = b.buffer.slice(b.byteOffset + o, b.byteOffset + o + view.getUint32(a + 36, true)); }
 const mixed = { high: new Uint32Array(streams.h3_high), low: new Uint32Array(streams.h3_low), latitudeE7: new Int32Array(streams.latitude_e7), longitudeE7: new Int32Array(streams.longitude_e7), accessOffsets: new Uint32Array(streams.access_offsets), accessStations: new Int32Array(streams.access_stations), accessSeconds: new Uint16Array(streams.access_seconds) };

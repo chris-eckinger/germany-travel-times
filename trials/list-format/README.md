@@ -35,7 +35,7 @@ The careful one: `step=1.2 dayparts=4 largest=1.1`. About 270 MB for all files (
 
 ## Files
 
-- `engine/list_file.c`: reading, and the arithmetic shared with writing; `engine/list_file_writer.h` and `engine/list_file_encoder.h`: writing; `web/list_file.js`: the page's reader.
+- `engine/list_file.c`: reading, and the arithmetic shared with writing; `engine/list_file_writer.h` and `engine/list_file_encoder.h`: writing; `web/listfile.js`: the page's reader.
 - `measure.c`: packs a file, reads it back in pieces, compares bit for bit, measures against exact values.
 - `check_reader.mjs`: the page's reader under Node. `prepare.mjs`, `sums.c`: input for the measurements.
 
