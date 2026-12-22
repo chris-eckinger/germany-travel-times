@@ -218,7 +218,7 @@
  "prestored": {
   "tolerance_minutes": 1,
   "tolerance_share": 0.01,
-  "bytes": 416659634,
+  "bytes": 545621376,
   "lists": {
    "61c69c8c07591244": {
     "name": "ESN Germany: all sections",
@@ -235,9 +235,17 @@
       "file": "data/prestored-61c69c8c07591244-from-saturday-all.f3a0877d63.bin",
       "bytes": 4600099
      },
+     "from|saturday|deutschlandticket": {
+      "file": "data/prestored-61c69c8c07591244-from-saturday-deutschlandticket.24306e9ecf.bin",
+      "bytes": 5037845
+     },
      "from|sunday|all": {
       "file": "data/prestored-61c69c8c07591244-from-sunday-all.de256bef04.bin",
       "bytes": 4207688
+     },
+     "from|sunday|deutschlandticket": {
+      "file": "data/prestored-61c69c8c07591244-from-sunday-deutschlandticket.e51aaf1a35.bin",
+      "bytes": 4084656
      },
      "from|weekday|all": {
       "file": "data/prestored-61c69c8c07591244-from-weekday-all.83c05e9670.bin",
@@ -259,9 +267,17 @@
       "file": "data/prestored-61c69c8c07591244-to-saturday-all.44037707de.bin",
       "bytes": 7413333
      },
+     "to|saturday|deutschlandticket": {
+      "file": "data/prestored-61c69c8c07591244-to-saturday-deutschlandticket.6af6584cdc.bin",
+      "bytes": 7662343
+     },
      "to|sunday|all": {
       "file": "data/prestored-61c69c8c07591244-to-sunday-all.cbe340706e.bin",
       "bytes": 6556475
+     },
+     "to|sunday|deutschlandticket": {
+      "file": "data/prestored-61c69c8c07591244-to-sunday-deutschlandticket.6aa0870282.bin",
+      "bytes": 6336553
      },
      "to|weekday|all": {
       "file": "data/prestored-61c69c8c07591244-to-weekday-all.cb7e93841a.bin",
@@ -288,9 +304,17 @@
       "file": "data/prestored-e0620d9148595201-from-saturday-all.f2030b2703.bin",
       "bytes": 4594292
      },
+     "from|saturday|deutschlandticket": {
+      "file": "data/prestored-e0620d9148595201-from-saturday-deutschlandticket.2f1a3b5fa5.bin",
+      "bytes": 4482401
+     },
      "from|sunday|all": {
       "file": "data/prestored-e0620d9148595201-from-sunday-all.a6d17944d5.bin",
       "bytes": 4537441
+     },
+     "from|sunday|deutschlandticket": {
+      "file": "data/prestored-e0620d9148595201-from-sunday-deutschlandticket.be3021f02a.bin",
+      "bytes": 4226158
      },
      "from|weekday|all": {
       "file": "data/prestored-e0620d9148595201-from-weekday-all.36a2c637b6.bin",
@@ -312,9 +336,17 @@
       "file": "data/prestored-e0620d9148595201-to-saturday-all.bcf91123b5.bin",
       "bytes": 7216724
      },
+     "to|saturday|deutschlandticket": {
+      "file": "data/prestored-e0620d9148595201-to-saturday-deutschlandticket.f34a529839.bin",
+      "bytes": 6865809
+     },
      "to|sunday|all": {
       "file": "data/prestored-e0620d9148595201-to-sunday-all.f0d82945ef.bin",
       "bytes": 6709404
+     },
+     "to|sunday|deutschlandticket": {
+      "file": "data/prestored-e0620d9148595201-to-sunday-deutschlandticket.fb493bfcee.bin",
+      "bytes": 6116378
      },
      "to|weekday|all": {
       "file": "data/prestored-e0620d9148595201-to-weekday-all.668300d557.bin",
@@ -341,9 +373,17 @@
       "file": "data/prestored-0f8e58405e59de9c-from-saturday-all.44901c4b19.bin",
       "bytes": 4722504
      },
+     "from|saturday|deutschlandticket": {
+      "file": "data/prestored-0f8e58405e59de9c-from-saturday-deutschlandticket.d8c2b2bd6c.bin",
+      "bytes": 4375640
+     },
      "from|sunday|all": {
       "file": "data/prestored-0f8e58405e59de9c-from-sunday-all.4ab8370c64.bin",
       "bytes": 4705286
+     },
+     "from|sunday|deutschlandticket": {
+      "file": "data/prestored-0f8e58405e59de9c-from-sunday-deutschlandticket.354363405c.bin",
+      "bytes": 4310086
      },
      "from|weekday|all": {
       "file": "data/prestored-0f8e58405e59de9c-from-weekday-all.5d73979d3d.bin",
@@ -365,9 +405,17 @@
       "file": "data/prestored-0f8e58405e59de9c-to-saturday-all.8cc0beeacb.bin",
       "bytes": 7239739
      },
+     "to|saturday|deutschlandticket": {
+      "file": "data/prestored-0f8e58405e59de9c-to-saturday-deutschlandticket.5d63f83807.bin",
+      "bytes": 6702752
+     },
      "to|sunday|all": {
       "file": "data/prestored-0f8e58405e59de9c-to-sunday-all.a1976ec96c.bin",
       "bytes": 6757412
+     },
+     "to|sunday|deutschlandticket": {
+      "file": "data/prestored-0f8e58405e59de9c-to-sunday-deutschlandticket.fdbb0dd2a6.bin",
+      "bytes": 6122454
      },
      "to|weekday|all": {
       "file": "data/prestored-0f8e58405e59de9c-to-weekday-all.f2a10737d4.bin",
@@ -394,9 +442,17 @@
       "file": "data/prestored-dbe5c3aed2ea4b99-from-saturday-all.ec0374b709.bin",
       "bytes": 4418727
      },
+     "from|saturday|deutschlandticket": {
+      "file": "data/prestored-dbe5c3aed2ea4b99-from-saturday-deutschlandticket.a97d524a4a.bin",
+      "bytes": 4122041
+     },
      "from|sunday|all": {
       "file": "data/prestored-dbe5c3aed2ea4b99-from-sunday-all.8b9829cae5.bin",
       "bytes": 4422286
+     },
+     "from|sunday|deutschlandticket": {
+      "file": "data/prestored-dbe5c3aed2ea4b99-from-sunday-deutschlandticket.1a2910fe0e.bin",
+      "bytes": 4042963
      },
      "from|weekday|all": {
       "file": "data/prestored-dbe5c3aed2ea4b99-from-weekday-all.9b384f6950.bin",
@@ -418,9 +474,17 @@
       "file": "data/prestored-dbe5c3aed2ea4b99-to-saturday-all.96176361fe.bin",
       "bytes": 7063056
      },
+     "to|saturday|deutschlandticket": {
+      "file": "data/prestored-dbe5c3aed2ea4b99-to-saturday-deutschlandticket.33f24a87ab.bin",
+      "bytes": 6667505
+     },
      "to|sunday|all": {
       "file": "data/prestored-dbe5c3aed2ea4b99-to-sunday-all.75fea25fe0.bin",
       "bytes": 6576659
+     },
+     "to|sunday|deutschlandticket": {
+      "file": "data/prestored-dbe5c3aed2ea4b99-to-sunday-deutschlandticket.76aa26a591.bin",
+      "bytes": 6076505
      },
      "to|weekday|all": {
       "file": "data/prestored-dbe5c3aed2ea4b99-to-weekday-all.fbe8a50c45.bin",
@@ -447,9 +511,17 @@
       "file": "data/prestored-5bb741d0457cea3c-from-saturday-all.4a52768c40.bin",
       "bytes": 4646279
      },
+     "from|saturday|deutschlandticket": {
+      "file": "data/prestored-5bb741d0457cea3c-from-saturday-deutschlandticket.805340e1f9.bin",
+      "bytes": 4208774
+     },
      "from|sunday|all": {
       "file": "data/prestored-5bb741d0457cea3c-from-sunday-all.b14fa5791a.bin",
       "bytes": 4626583
+     },
+     "from|sunday|deutschlandticket": {
+      "file": "data/prestored-5bb741d0457cea3c-from-sunday-deutschlandticket.ddc69f3b99.bin",
+      "bytes": 4144662
      },
      "from|weekday|all": {
       "file": "data/prestored-5bb741d0457cea3c-from-weekday-all.1828ee4be8.bin",
@@ -471,9 +543,17 @@
       "file": "data/prestored-5bb741d0457cea3c-to-saturday-all.e7fb7d2a5b.bin",
       "bytes": 7183596
      },
+     "to|saturday|deutschlandticket": {
+      "file": "data/prestored-5bb741d0457cea3c-to-saturday-deutschlandticket.a671ad4a4f.bin",
+      "bytes": 6711210
+     },
      "to|sunday|all": {
       "file": "data/prestored-5bb741d0457cea3c-to-sunday-all.42f932603e.bin",
       "bytes": 6739208
+     },
+     "to|sunday|deutschlandticket": {
+      "file": "data/prestored-5bb741d0457cea3c-to-sunday-deutschlandticket.000dd144b4.bin",
+      "bytes": 6136832
      },
      "to|weekday|all": {
       "file": "data/prestored-5bb741d0457cea3c-to-weekday-all.c036726b41.bin",
@@ -500,9 +580,17 @@
       "file": "data/prestored-679734e0e4163ac2-from-saturday-all.0cc653c0f7.bin",
       "bytes": 4434837
      },
+     "from|saturday|deutschlandticket": {
+      "file": "data/prestored-679734e0e4163ac2-from-saturday-deutschlandticket.32427eac3d.bin",
+      "bytes": 4025647
+     },
      "from|sunday|all": {
       "file": "data/prestored-679734e0e4163ac2-from-sunday-all.639c6d2aa6.bin",
       "bytes": 4437953
+     },
+     "from|sunday|deutschlandticket": {
+      "file": "data/prestored-679734e0e4163ac2-from-sunday-deutschlandticket.87e19ae53f.bin",
+      "bytes": 4015775
      },
      "from|weekday|all": {
       "file": "data/prestored-679734e0e4163ac2-from-weekday-all.07050df5b2.bin",
@@ -524,9 +612,17 @@
       "file": "data/prestored-679734e0e4163ac2-to-saturday-all.b4a16ad449.bin",
       "bytes": 7029704
      },
+     "to|saturday|deutschlandticket": {
+      "file": "data/prestored-679734e0e4163ac2-to-saturday-deutschlandticket.a6e8b7cfea.bin",
+      "bytes": 6505029
+     },
      "to|sunday|all": {
       "file": "data/prestored-679734e0e4163ac2-to-sunday-all.5e353d0008.bin",
       "bytes": 6614766
+     },
+     "to|sunday|deutschlandticket": {
+      "file": "data/prestored-679734e0e4163ac2-to-sunday-deutschlandticket.a910c71be1.bin",
+      "bytes": 5981724
      },
      "to|weekday|all": {
       "file": "data/prestored-679734e0e4163ac2-to-weekday-all.df9bbc28a8.bin",
