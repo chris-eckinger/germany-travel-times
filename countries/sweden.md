@@ -27,6 +27,10 @@ The calendar runs from 17 December 2026 to 17 December 2027 and thins out from t
 - **Short on the train dates:** no trains at all Monday to Friday at Ytterby, Kode and Stora Höga, two thirds at Stenungsund (works north of Göteborg, on every weekday looked at in January). About half of the local trains Göteborg – Alingsås. At the weekend two thirds at Enköping.
 - Buses on 7 and 8 January still follow the school holidays in several counties (Uppsala, Dalarna, Kalmar, Västerbotten and others), so they come from a week later. Two and three January are normal for weekend buses.
 
+## What is delivered
+
+`country-data/sweden/`: `built/` and `tiles/` as in the shared brief, `border-strip.bin`, `land.geojson.gz` (unpack it to `land.geojson`; about a metre exact) and `timetable.zip`, the published file unchanged.
+
 ## What was built
 
 | | Mon–Thu | Fri | Sat | Sun |
@@ -70,11 +74,33 @@ The calendar runs from 17 December 2026 to 17 December 2027 and thins out from t
 
 ## Tiles and walks
 
-Being calculated.
+- **816,519 coarse tiles** and 413,609 fine ones (59,087 coarse tiles are split); 1,171,041 on the map. 40,983 were left out as open water. 10,587,215 residents, 495 outside all tiles.
+- **Sea around Gotland:** a ring of territorial sea has no coastline of its own. A version of `make_tiles.py` that takes islands as closed rings only counts that sea as land: 20,575 tiles too many. The version here lets the islands vote for the sea around them; its result is byte for byte that of the original slow method.
+- **Homes on the shore:** 5,850 tiles have their centre in the water but residents, 162,000 in all. They are kept (`make_country_tiles.py` with the whole outline).
+- **Small islands:** 271 small pieces of the path network on 270 islands count although they have under 1,000 nodes (`find_island_paths.py`). Otherwise about 13,000 residents and 84 stops would be tied to the next shore across the water.
+- 218,789 tiles have a stop within 800 metres. 31,956 have no path within reach and use straight lines (islands without paths, the empty north). 532,748 walks of more than 18.2 hours do not fit the format and were left out, which leaves 9,729 tiles in the empty north (about 700 residents) without any stop.
+- 306 stations have no walking path: 113 lie abroad, most others in the sea or on islands without paths.
+
+**Empty tiles (nothing decided).** 519,725 coarse tiles (64%) have neither residents nor a stop within 800 metres, 44% of the tiles on the map.
+
+| Larger tiles where every small one is empty | Tiles on the map |
+|---|---|
+| as now | 1,171,041 |
+| H3 size 7 (seven tiles in one) | 927,687 (21% fewer) |
+| size 7, and size 6 where possible | 916,545 (22% fewer) |
+| empty tiles left out altogether | 651,316 (44% fewer) |
 
 ## Checks
 
-Being run.
+| Check | Result |
+|---|---|
+| 8,000 trips read from the published file by separate code, stop by stop | all equal; no trip on a wrong date |
+| Trip facts of all trips against the published file, and their order | equal |
+| Packed, full and database tables of all four days (`verify_outputs.py` without its two lines for the German ticket rule) | equal |
+| The engine with Sweden's files against the plain search (`independent.mjs`, three places, weekday and Saturday) | 240 of 240 samples equal |
+| Walking tables against their rules (`check_tables.py`), and 40 tiles by a plain search | no problem; 0 of 153 entries differ |
+| Stations and trips in each of the 21 counties | plausible; Gotland has no trains, which is right |
+| Earliest arrivals between known places, all four days, read by eye | plausible: Stockholm 07:00 – Göteborg 10:47, Malmö 12:42, Kiruna 09:13 the next day, Visby 15:00 |
 
 ## Not checked
 
