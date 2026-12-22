@@ -40,7 +40,7 @@ Trains 7, 8, 2 and 3 January 2027, buses 7, 8, 9 and 10 January. If an operator'
 ## Walking times (complete version)
 
 - 387,410 coarse and 1,094,002 fine tiles; 1,797 coarse tiles left out as water; 172,160 stations, 168 of them more than the allowed distance from any path. The long part takes about 27 minutes on 4 cores.
-- Tiles and footpaths are 36 MB, the border strip 80 MB, service days, stations and trip facts about 20 MB. The merged timetable is 142 MB, above the 90 MB for one file.
+- Tiles and footpaths are 36 MB, the border strip 80 MB, service days, stations and trip facts about 20 MB. The merged timetable is 142 MB; `prep/pack_timetable.py` makes it 86 MB.
 - Checked: 40 random tiles calculated again independently, 223 entries, no difference. `check_tables.py` finds nothing but “centre of tile” for fine tiles: it expects coarse ones only; a separate comparison of centres in both sizes found no wrong one.
 - Ports for ferries abroad in the border strip are entered by hand in `italy-sources.json` (`ports`).
 
