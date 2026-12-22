@@ -5,7 +5,7 @@ Collected on 22 December 2026, before the first neighbour was built. Kept becaus
 **Checked or not.** The marks below are kept from the research: **[checked]** means the source was opened or the file measured that day; everything marked **[search]**, **[estimate]** or **[own knowledge]** is not checked. A licence that is only marked [search] or "not stated" has to be read on the publisher's own page before anything made from that data is published. Later findings:
 
 - Luxembourg: CC BY for the timetable and free second-class travel are confirmed on the official pages.
-- Denmark: the licence of the timetable file could not be confirmed (the official page refuses automated reading). Nothing made from it may be published before it is.
+- Denmark: confirmed. The owner opened the official Rejseplan Labs page (labs.rejseplan.dk) in a browser on 22 December 2026: the data is under CC BY 4.0, and the static file may also be used commercially. The conditions to respect are in `TECHNICAL-NOTES.md`, "Neighbouring countries".
 
 
 **Part 2, further down, covers all of Europe and replaces Part 1 where they differ:** the order of countries (section 6), and the figures for Belgium, Czechia, France, Poland and Great Britain.

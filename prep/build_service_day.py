@@ -129,14 +129,18 @@ if country:
            JOIN trips t USING(trip_id) JOIN routes r USING(route_id) LEFT JOIN agency a USING(agency_id) ORDER BY n.feed_order""").fetchall()
     known = {}
 
+    in_germany = np.array([where == "germany" for where in station_countries])
+    trip_of_hop = np.repeat(feed_order_of_trip, trip_hops)
+    touching = set(trip_of_hop[in_germany[departure_station] | in_germany[arrival_station]].tolist())
+
     def covered(trip, departure, arrival):
-        key = (trip_facts[trip], departure, arrival)
+        key = ((*trip_facts[trip], trip in touching), departure, arrival)
         if key not in known:
-            facts = dict(zip(("line", "operator", "route_type"), key[0]))
+            facts = dict(zip(("line", "operator", "route_type", "touches_germany"), key[0]))
             known[key] = covered_hop(rule, facts, stations[departure], stations[arrival])
         return known[key]
 
-    hop_covered = np.fromiter((covered(*hop) for hop in zip(np.repeat(feed_order_of_trip, trip_hops).tolist(), departure_station.tolist(), arrival_station.tolist())), dtype=np.uint8, count=hop_count)
+    hop_covered = np.fromiter((covered(*hop) for hop in zip(trip_of_hop.tolist(), departure_station.tolist(), arrival_station.tolist())), dtype=np.uint8, count=hop_count)
     trip_covered = np.maximum.reduceat(hop_covered, new_starts).astype(bool)
     streams["trip_deutschlandticket"] = trip_covered.astype("<u1")
     streams["hop_deutschlandticket"] = hop_covered

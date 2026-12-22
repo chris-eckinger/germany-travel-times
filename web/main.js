@@ -687,7 +687,7 @@ function renderCountries() {
   for (const key of offered) {
     const row = document.createElement("label"), box = document.createElement("input"), text = document.createElement("span"), size = document.createElement("span");
     row.className = "countryRow"; box.type = "checkbox"; box.checked = Boolean(countries && countries.keys.includes(key)); box.dataset.country = key;
-    text.textContent = countryIndex.countries[key].name; size.className = "quietText"; size.textContent = downloadText(key);
+    text.textContent = countryIndex.countries[key].name.replace(/^./, (letter) => letter.toUpperCase()); size.className = "quietText"; size.textContent = downloadText(key);
     box.onchange = () => switchCountries(offered.filter((other) => (other === key ? box.checked : countries && countries.keys.includes(other))));
     row.append(box, text, size); rows.append(row);
   }

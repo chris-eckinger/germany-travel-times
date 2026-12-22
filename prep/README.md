@@ -363,3 +363,30 @@ What is compromised:
 - A route that changed its id between the two dates could appear twice. Trips that repeat hop for hop are removed (660 on the weekday). About 250 further filled weekday trips have a near twin (same ends, same number of hops, start within 2 minutes), which is 0.03% of the day.
 
 To build from plain dates instead, leave out the `+<fill_date>` parts.
+
+## Neighbouring countries
+
+`countries.json` in the repository folder has one entry per country; `./build_country.sh <country>` builds everything from the raw files, step by step (`tiles`, `timetable`, `joining`, `walking`), and `python3 -I package_countries.py <country> …` adds the countries to `site/` after `package_site.py`. A new country needs its entry, its raw files and a rule for the ticket in `prep/country_ticket.py` (a few lines), and a look at the report of the joining.
+
+Fields of an entry: `name`; `outline_relation` (OpenStreetMap boundary relation); `time_zone`; `search_code` (country code of the address search); `days` (the dates used, one per kind of day); `platforms_metres` and `train_platforms_metres` (stops of the same name this close are one station, for feeds that list platforms singly; 0: the feed groups them itself); `timetable` (address of the source, publisher, licence, for the credits); `walking_paths_url`; `ticket_rule`; `links` (the neighbours it is joined to); `notes` (sentences for the page's "About").
+
+A country is a package of its own (`data/<country>/`): own station numbers from 0, own service days, footpaths and tiles. It never changes because another country is added. `prepare_country.py` takes out stop events where nobody may board or alight (border points) and merges platforms. A service day of a neighbour has one stream more than a German one, `hop_deutschlandticket` (u8, 1 = the ticket counts on this hop), because a trip can lose its cover at a border.
+
+## Joining at the border
+
+`link_countries.py <first> <second> …` compares two countries' packages and writes `data/<second>/link-<first>/`. A false connection is worse than a missing one, so whatever is not certain stays apart.
+
+1. **Stations.** Two stations are the same when they are near each other and their names agree, or when they are both train stations nearly at the same spot. One name inside the other counts only with two shared words; a railway station and a bus stop need equal words.
+2. **Trips both feeds hold.** The same stations at the same times: one of them is kept, with the stations of both. A trip that repeats part of one already matched is dropped.
+3. **Trips cut at the border.** Two trips are put together only when they have the same line, meet at the same station and the wait there is under two minutes.
+4. Everything else stays in both feeds as it is, and close cases are listed as doubtful in `link-report.txt`, together with the trips per border section before and after. Read it after every build.
+
+Published times are never changed; a joined trip only replaces the trips it is made of.
+
+Files (container format above). Station numbers: 0 and up are the first country's, below 0 the second's (−1 is its station 0).
+- `link-stations.bin`: `same_second`, `same_first` (i32): the pairs.
+- `link-<kind>.bin`: `replaced_first`, `replaced_second` (trip numbers that the joined trips replace), `uncovered_first_trip`, `uncovered_first_hop` (hops of the first country's own trips that the ticket does not cover, abroad), then the joined trips as in a service day, with `hop_deutschlandticket`.
+- `link-tiles.bin`, `link-footpaths.bin`: from `walking/link_walking.py`.
+- `built-for.json`: the German files the link belongs to. Packaging stops, and the page leaves the country out, when they do not fit: **after every new German timetable all links have to be built again.**
+
+`node checks/countries_join.mjs` with `checks/countries_join.py` compares the timetable the page puts together with one joined independently from the unpacked hops.

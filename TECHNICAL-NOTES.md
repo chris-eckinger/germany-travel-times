@@ -390,3 +390,39 @@ See `starter/README.md` for the files and commands. Its shortcuts, all to be rep
 - the "to the place" direction only;
 - one weekday table used for yesterday, today and tomorrow;
 - data wrapped as base64 text in JSON.
+
+## 14. Neighbouring countries
+
+What was found out before building, for all of Europe: `COUNTRY-RESEARCH.md`. How the data is built: `prep/README.md` and `walking/README.md`, "Neighbouring countries". What the page does: `web/README.md`, same heading.
+
+### 14.1 Structure
+
+Each country is a package with numbers of its own; each pair of neighbours has a small link (same stations, joined trips, walks across the border). The page puts Germany first and the countries in use behind it, each from its own offset on, and a station known to two countries goes by the earlier number. The worker writes the trips of all of them into one timetable table and appends the joined trips; the trips they replace stay in the table but can neither be boarded nor left. The engine is unchanged. With Germany alone the old code runs, with the old files.
+
+- **Site files:** `countries.json` (small, asked for on every visit without the browser's cache) and `data/countries/`. `manifest.json` knows nothing of countries, so results and ready-made lists for Germany stay valid.
+- **Results** carry the countries in use with the versions of their data and links in their name. A result without a country never passes as one with it, and adding a further country to the site invalidates nothing.
+- **Unreadable list, link built for another German timetable, too many trips, a file that does not load:** the page runs with Germany alone and says so.
+
+### 14.2 Sources, licences, ticket
+
+| Country | Timetable | Licence | Kinds of day (Mon–Thu, Fri, Sat, Sun) | D-Ticket view |
+|---|---|---|---|---|
+| Luxembourg | Administration des transports publics | CC BY 4.0, checked | 13 Jan 2027, 15 Jan 2027, 19 Dec 2026, 20 Dec 2026 | everything second class inside the country (free, checked on guichet.public.lu), trains to and from Germany |
+| Netherlands | OVapi | CC0, checked | 13, 15, 16, 17 Jan 2027 | regional trains from Germany as far as Venlo, Arnhem, Hengelo, Enschede |
+| Denmark | Rejseplan | CC BY 4.0, read by the owner on the official page on 22 Dec 2026 | 13, 15, 16, 17 Jan 2027 | regional trains from Germany as far as Tønder |
+
+The ticket sections abroad are those named in the tariff conditions of June 2025. Buses across a border follow regional rules that no list covers; they count up to the last stop in Germany.
+
+**None of these dates is a public holiday** in the country concerned (the nearest are Christmas and 1 January). The Luxembourg feed changes its route numbers in January, so its Saturday and Sunday are the December ones Germany also uses. The Dutch feed starts on 21 December, so its weekend is the January one. School holidays are not covered, as in Germany; the Saturday of 19 December 2026 is the first day of them in Luxembourg [own knowledge].
+
+**Rejseplan's conditions** (page read on 22 December 2026; static data also for commercial use): the data must not be changed so that it deviates from the original nor shown so that it can be misread; access may be closed if the servers are overloaded; the API is separate and not covered. So: Danish departure and arrival times stay exactly as published, only duplicate trips across the border are joined or dropped, the credit names Rejseplan and the licence and says that travel times are calculated from the data, and the file is downloaded only for a refresh. The API is not used.
+
+**Residents:** Kontur Population (CC BY 4.0), see `walking/README.md`.
+
+### 14.3 Limits, and the next step
+
+- **Trips:** the engine holds 1,048,576 trips per kind of day (20 bits). `package_countries.py` prints how full it is with every country on; the page refuses a choice beyond it. Germany with Luxembourg, the Netherlands and Denmark comes to about 1,017,000 on Fridays. Switzerland does not fit any more.
+- **The next step when a choice does not fit:** wider trip numbers (for example 22 bits for trips and 19 for stations; Germany has 247,000 stations, so 19 bits leave room for as many again) or one table per country. I would choose one table per country: it is the split that loading by region needs too, it leaves the packed fields alone, and only countries in use cost anything. Its price: joined trips need a table of their own, and the engine then goes through more tables side by side (8 today, three per kind of day at worst). Wider numbers are the smaller change, but only put the limit off, and every ready-made list has to be built again because the engine file changes.
+- **All countries at once do not fit into a browser.** The likely later design is regions plus one shared table of long-distance trips, loading only what the places and the view need (`COUNTRY-RESEARCH.md`, section 10). What helps already: packages with own numbers, links as separate files, result names that list what went in, tiles found by their H3 id.
+- **Not built, and what would have to change:** *Time zones:* all countries so far share Germany's clock; `time_zone` is in the index but nothing shifts by it. A country on another clock needs its times shifted to Germany's when the service day is built, and the page has to say whose hours it shows. *Files on several sites:* file names are relative to the page; a base address per country in `countries.json` is enough, plus the rule in `removeOutdatedDataFiles` that recognises them. *Trips through three countries:* links are pairs, so a train through the Netherlands, Germany and Denmark is joined at each border by itself and may need a change that does not exist; a change at the same platform costs up to the change time. *More than two sizes of tiles.*
+

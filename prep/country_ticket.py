@@ -21,7 +21,23 @@ def luxembourg(trip, departure, arrival):
     return trip["route_type"] == RAIL and {departure["country"], arrival["country"]} == {"germany", "luxembourg"}
 
 
-RULES = {"luxembourg": luxembourg}
+# The Dutch stations up to which the tariff conditions count regional trains from Germany, and those on the way there
+NETHERLANDS_COVERED = ("venlo", "arnhem centraal", "zevenaar", "hengelo", "enschede", "glanerbrug", "oldenzaal")
+
+
+def netherlands(trip, departure, arrival):
+    """Regional trains that come from Germany or go there, as far as the named stations. Trips that stay in the Netherlands do not count."""
+    named = [station["country"] == "germany" or station["name"].lower().startswith(NETHERLANDS_COVERED) for station in (departure, arrival)]
+    return trip["route_type"] == RAIL and trip["touches_germany"] and all(named)
+
+
+def denmark(trip, departure, arrival):
+    """Regional trains that come from Germany or go there, as far as Tønder."""
+    named = [station["country"] == "germany" or station["name"].lower().startswith("tønder") for station in (departure, arrival)]
+    return trip["route_type"] == RAIL and trip["touches_germany"] and all(named)
+
+
+RULES = {"luxembourg": luxembourg, "netherlands": netherlands, "denmark": denmark}
 
 
 def is_long_distance(trip):
@@ -32,7 +48,7 @@ def is_long_distance(trip):
 
 
 def covered_hop(rule, trip, departure, arrival):
-    """trip: dict with line, operator, route_type; departure, arrival: dicts with name and country ('germany', a neighbour or '')."""
+    """trip: dict with line, operator, route_type, touches_germany; departure, arrival: dicts with name and country ('germany', a neighbour or '')."""
     if is_long_distance(trip) and not (rule == "luxembourg" and trip["line"] == "IC" and departure["country"] == arrival["country"] == "luxembourg"):
         return False
     if departure["country"] == arrival["country"] == "germany":

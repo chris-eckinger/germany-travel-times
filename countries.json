@@ -34,6 +34,63 @@
    "notes": [
     "Second-class travel is free for everyone inside Luxembourg, so “D-Ticket only” counts it, trains up to the border included. The stretch of a bus across the border does not count."
    ]
+  },
+  "netherlands": {
+   "name": "the Netherlands",
+   "outline_relation": 47796,
+   "time_zone": "Europe/Amsterdam",
+   "search_code": "nl",
+   "days": {
+    "weekday": "20270113",
+    "friday": "20270115",
+    "saturday": "20270116",
+    "sunday": "20270117"
+   },
+   "platforms_metres": 200,
+   "train_platforms_metres": 400,
+   "timetable": {
+    "url": "https://gtfs.ovapi.nl/",
+    "publisher": "OVapi",
+    "licence": "CC0 1.0",
+    "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+   },
+   "walking_paths_url": "",
+   "ticket_rule": "netherlands",
+   "links": [
+    "germany"
+   ],
+   "notes": [
+    "“D-Ticket only” counts regional trains from Germany as far as Venlo, Arnhem, Hengelo and Enschede, and nothing else in the Netherlands."
+   ]
+  },
+  "denmark": {
+   "name": "Denmark",
+   "outline_relation": 50046,
+   "time_zone": "Europe/Copenhagen",
+   "search_code": "dk",
+   "days": {
+    "weekday": "20270113",
+    "friday": "20270115",
+    "saturday": "20270116",
+    "sunday": "20270117"
+   },
+   "platforms_metres": 0,
+   "train_platforms_metres": 0,
+   "timetable": {
+    "url": "https://labs.rejseplan.dk/",
+    "publisher": "Rejseplan",
+    "licence": "CC BY 4.0",
+    "licence_url": "https://creativecommons.org/licenses/by/4.0/"
+   },
+   "walking_paths_url": "https://download.openstreetmap.fr/extracts/europe/denmark-latest.osm.pbf",
+   "ticket_rule": "denmark",
+   "links": [
+    "germany"
+   ],
+   "notes": [
+    "Travel times are calculated from Rejseplan's published departure and arrival times, which are used unchanged.",
+    "“D-Ticket only” counts regional trains from Germany as far as Tønder, and nothing else in Denmark."
+   ]
   }
  }
 }

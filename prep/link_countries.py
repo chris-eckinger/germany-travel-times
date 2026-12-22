@@ -386,7 +386,7 @@ def in_order(pieces):
 
 
 def hop_covered(trip, hop):
-    facts = {"line": trip.line, "operator": trip.operator, "route_type": trip.route_type}
+    facts = {"line": trip.line, "operator": trip.operator, "route_type": trip.route_type, "touches_germany": True}      # only trips across the border are asked about
     departure, arrival = ({"name": name_of(code), "country": where_is(code)} for code in hop[:2])
     if trip.side is FIRST and first == "germany" and departure["country"] == arrival["country"] == "germany":
         return trip.covered

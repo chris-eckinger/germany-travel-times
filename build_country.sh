@@ -1,0 +1,48 @@
+#!/bin/bash
+# Builds everything the site needs of one neighbouring country from its raw files. prep/README.md and walking/README.md
+# ("Neighbouring countries") say what each step does. Germany must have been built before. Nothing of Germany's is changed.
+#
+#   ./build_country.sh <country> [tiles|timetable|joining|walking] ...      without a step: all of them, in this order
+#
+# Needs in data/<country>/raw: timetable.zip, openstreetmap.osm.pbf and kontur_population.gpkg (addresses in countries.json
+# and COUNTRY-RESEARCH.md). THREADS limits the walking tables (default: all cores).
+set -euo pipefail
+cd "$(dirname "$0")"
+country=$1; shift
+steps=${*:-tiles timetable joining walking}
+data=data/$country; work=$data/work; germany=data/walking/work/germany_land.geojson
+outlines=germany=$germany,$country=$work/land.geojson
+setting() { python3 -I -c "import json,sys; value=json.load(open('countries.json'))['neighbours']['$country']; print($1)"; }
+mkdir -p "$work/tmp" "$data/raw"
+[ -z "${THREADS:-}" ] || export RAYON_NUM_THREADS=$THREADS
+
+for step in $steps; do
+  echo "== $country: $step"
+  case $step in
+    tiles)       # the walking graph, the outline and the tiles in both sizes with their residents
+      [ -e "$work/walk_graph" ] || walking/target/release/extract_walk_graph "$data/raw/openstreetmap.osm.pbf" "$work/walk_graph" "$(setting "value['outline_relation']")"
+      python3 -I walking/make_tiles.py germany "$work/walk_graph" "$(setting "value['outline_relation']")" "$work/tiles_coarse.bin" "$work/land.geojson"
+      python3 -I walking/make_country_tiles.py "$work/tiles_coarse.bin" data/walking/work/tiles_germany.bin "$data/raw/kontur_population.gpkg" 20 "$work/tiles" ;;
+    timetable)   # stations and the four kinds of day (marked by country, so the step "tiles" comes first)
+      if [ ! -e "$work/feed.duckdb" ]; then
+        mkdir -p "$data/raw/feed"; unzip -qo "$data/raw/timetable.zip" -x shapes.txt -d "$data/raw/feed"
+        python3 -I prep/load_feed.py "$data/raw/feed" "$work/feed.duckdb" "$work" "$(date -r "$data/raw/timetable.zip" +%Y%m%d)"
+        rm -r "$data/raw/feed"
+        python3 -I prep/prepare_country.py "$country" "$work/feed.duckdb"
+      fi
+      python3 -I prep/select_service_days.py "$work/feed.duckdb" "$work/tmp" $(setting "' '.join(f'{kind}={day}' for kind, day in value['days'].items())")
+      python3 -I prep/build_stations.py "$work/feed.duckdb" "$work/tmp" "$data/built"
+      for kind in weekday friday saturday sunday; do python3 -I prep/build_service_day.py "$work/feed.duckdb" "$work/tmp" $kind "$data/built" "$country" "$outlines"; done ;;
+    joining)     # the link to Germany; its report (link-report.txt) has to be read, see prep/README.md
+      python3 -I prep/link_countries.py germany "$country" data/built/native "$data/built" data/work/feed.duckdb "$work/feed.duckdb" "$outlines" "$data/link-germany" > "$work/link-output.txt"
+      tail -5 "$work/link-output.txt" ;;
+    walking)     # the country's walking tables, and what crosses the border
+      python3 -I walking/merge_walk_graphs.py "$work/walk_graph" data/osm/walk_graph 0.35 "$work/joint_graph"
+      files="data/built/native/stations.raw.bin $data/built/stations.raw.bin $data/link-germany $work/tiles data/walking/work/tiles_germany.bin data/walking/germany/plain $work/walk $germany $data/tiles"
+      python3 -I walking/link_walking.py prepare $files
+      walking/target/release/build_walking_tables "$work/joint_graph" "$work/tiles/tiles.bin" "$work/walk/own_stations.bin" "$work/walk/own"
+      walking/target/release/build_walking_tables "$work/joint_graph" "$work/walk/joint_tiles.bin" "$work/walk/joint_stations.bin" "$work/walk/joint"
+      python3 -I walking/link_walking.py finish $files ;;
+    *) echo "unknown step $step"; exit 1 ;;
+  esac
+done

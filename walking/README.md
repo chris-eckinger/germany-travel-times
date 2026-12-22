@@ -238,3 +238,14 @@ python3 -I walking/make_mixed_tiles.py data/walking/germany-fine/plain data/walk
 ```
 
 `make_trial_tiles.py` (the name is from the trial that came before the decision) writes the files for the website in two groups, each tile with its residents from the census grid: "split", the children of the tiles with at least 20 residents, which `package_site.py` publishes and the page joins with the coarse tiles; and "rest", the children of all other tiles, which nothing uses any more. `make_mixed_tiles.py` writes the same mixed set in one piece for the native tools (`prestore_lists.mjs --tile-set mixed`), and says that the middle child of every tile has exactly the tile's point and walks. The site check compares the page's tiles with this set, value for value.
+
+## Neighbouring countries
+
+`./build_country.sh <country> tiles walking` runs these steps; the timetable and the joining (`prep/README.md`) come between them.
+
+1. `extract_walk_graph` on the country's own OpenStreetMap extract, `make_tiles.py` for its outline and coarse tiles.
+2. `make_country_tiles.py`: tiles that Germany already has (rivers on the border) are left out; tiles with at least 20 residents also get their seven fine children. Residents come from Kontur Population, which counts per H3 cell of resolution 8, exactly the coarse tile. It is an estimate, not a census count, and knows nothing finer: the children share their tile's residents evenly.
+3. `merge_walk_graphs.py`: the country's graph and the part of Germany's around it (0.35° margin) become one graph; nodes with the same coordinates are the same node, which is how paths join at the border.
+4. `link_walking.py prepare`, two runs of `build_walking_tables`, `link_walking.py finish`: the country's own tables, and separately what crosses the border: `link-tiles.bin` (`h3_low`, `h3_high`, `access_offsets`, `access_stations`, `access_seconds`: stations a tile gains) and `link-footpaths.bin` (`source`, `target`, `seconds`).
+
+Germany's own tables stay as they are. Two neighbours that both border Germany and each other need a link of their own between them; the scripts take any pair, `build_country.sh` so far only pairs with Germany.
