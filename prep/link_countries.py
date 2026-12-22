@@ -347,6 +347,7 @@ def join_kind(kind):
                 matches.append((len(pairs), same_line, number, other, pairs))
     matches.sort(key=lambda match: (-match[0], not match[1], match[2], match[3]))
     taken = [set(), set()]
+    starts_here, ends_here = set(), set()   # trips both feeds let begin (end) at the same stop: nothing can be joined on there
     for count, same_line, number, other, pairs in matches:
         a, b = trips[0][number], trips[1][other]
         if number in taken[0] and other in taken[1]:
@@ -388,6 +389,8 @@ def join_kind(kind):
         taken[0].add(number)
         taken[1].add(other)
         evidence.update((a.events[i][0], b.events[j][0]) for i, j in pairs)
+        starts_here.update((id(a), id(b)) if not a_before and not b_before else ())
+        ends_here.update((id(a), id(b)) if not a_after and not b_after else ())
         note_pair("put together" if (b_before or b_after) and (a_before or a_after) else "one kept", a, b, pairs)
         if not b_before and not b_after and len(pairs) == len(b_stops):
             dropped[1].add(other)
@@ -411,6 +414,8 @@ def join_kind(kind):
                 doubtful.append(("times do not fit together, kept apart", a, b))
                 continue
             joined.append(Joined(pieces, [a, b]))
+            starts_here.update((id(joined[-1]),) if id(a) in starts_here else ())
+            ends_here.update((id(joined[-1]),) if id(a) in ends_here else ())
             relations.append([number, other, pairs])
             dropped[0].add(number)
             dropped[1].add(other)
@@ -433,9 +438,12 @@ def join_kind(kind):
     items = list(candidates_for_seams())
     beginning = collections.defaultdict(list)
     for side, item in items:
-        beginning[item.events[0][0]].append((side, item))
+        if id(item) not in starts_here:
+            beginning[item.events[0][0]].append((side, item))
     ends = []
     for side, item in items:
+        if id(item) in ends_here:
+            continue
         station, arrival, _ = item.events[-1]
         others = [code for _, code in close.get(station, ())] if station >= 0 else [code for code in range(0)]
         if station < 0:
