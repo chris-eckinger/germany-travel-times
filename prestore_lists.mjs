@@ -81,23 +81,36 @@ const builtFor = { engine_source_sha256: sha256Of(path.join(repository, "engine"
   service_days: Object.fromEntries(KINDS_OF_DAY.map((kind) => [kind, timetableManifest.days[kind].site.file])) };
 
 fs.mkdirSync(outputFolder, { recursive: true });
-for (const name of fs.readdirSync(outputFolder)) fs.rmSync(path.join(outputFolder, name));
 if (exactFolder) fs.mkdirSync(exactFolder, { recursive: true });
-const written = {}, started = Date.now();
+const written = {}, started = Date.now(), manifestFile = path.join(outputFolder, "manifest.json");
+// What an earlier, interrupted or partial run for the same data has finished stays; anything else goes.
+const earlier = fs.existsSync(manifestFile) ? JSON.parse(fs.readFileSync(manifestFile)) : null;
+if (earlier && JSON.stringify(earlier.built_for) === JSON.stringify(builtFor) && earlier.tolerance_minutes === tolerance && earlier.tolerance_share === toleranceShare)
+  for (const list of earlier.lists) written[list.key] = list.files;
+const finished = new Set(Object.values(written).flatMap((files) => Object.values(files).map((file) => file.file)));
+for (const name of fs.readdirSync(outputFolder)) if (name !== "manifest.json" && !finished.has(name)) fs.rmSync(path.join(outputFolder, name));
+// The manifest is written again after every view, so that package_site.py can take what is there at any time.
+function writeManifest() {
+  const manifest = { tolerance_minutes: tolerance, tolerance_share: toleranceShare, built_for: builtFor,
+    complete: lists.every((list) => Object.keys(written[list.key] || {}).length === DIRECTIONS.length * KINDS_OF_DAY.length * TICKET_MODES.length),
+    lists: lists.map((list) => ({ name: list.name, key: list.key, places: list.places.length, weight_sum: list.places.reduce((sum, place) => sum + place.weight, 0), files: Object.fromEntries(Object.entries(written[list.key] || {}).sort()) })) };
+  fs.writeFileSync(manifestFile + ".new", JSON.stringify(manifest, null, 1)); fs.renameSync(manifestFile + ".new", manifestFile);
+  return manifest;
+}
 let calculationsDone = 0;
 
-// One native run: one kind of day in one ticket setting, both directions, every place once.
-async function run(kindOfDay, ticketMode) {
+// One native run: one direction, kind of day and ticket setting, every place once.
+async function run(direction, kindOfDay, ticketMode) {
   const dayFile = (kind) => path.join(nativeFolder, "service-day-" + kind + ".raw.bin"), [yesterday, today, tomorrow] = TABLES_OF_KIND[kindOfDay].map(dayFile);
   const options = ["--footpaths", path.join(walkingFolder, walkingManifest.footpaths.native.file), "--yesterday", yesterday, "--today", today, "--tomorrow", tomorrow,
-    ...tilePartFiles.flatMap((file) => ["--tiles", file]), "--places", placeTiles.join(","), "--directions", DIRECTIONS.join(",")];
+    ...tilePartFiles.flatMap((file) => ["--tiles", file]), "--places", placeTiles.join(","), "--directions", direction, "--stations", path.join(nativeFolder, "stations.raw.bin")];
   if (ticketMode === "deutschlandticket") options.push("--deutschlandticket-only");
   const native = spawn(path.join(repository, "engine", "build", "list_results"), options, { stdio: ["ignore", "pipe", "inherit"] });
   const ended = new Promise((resolve, reject) => { native.on("error", reject); native.on("close", (code) => (code === 0 ? resolve() : reject(new Error("list_results ended with code " + code)))); });
   const bytesPerResult = tileCount * HOURS * 2, result = Buffer.alloc(bytesPerResult);
   let filled = 0, resultNumber = 0, accumulators = null;
   const newAccumulators = () => lists.map((list) => ({ sums: new Uint32Array(tileCount * HOURS), gaps: new Array(list.places.length) }));
-  async function finishDirection(direction) {
+  async function finishView() {
     for (const [listNumber, list] of lists.entries()) {
       const { sums, gaps } = accumulators[listNumber], weightSum = list.places.reduce((sum, place) => sum + place.weight, 0);
       const file = await encodeSums({ tileCount, sums, weightSum, tolerance, toleranceShare, referenceCount: 64, gaps,
@@ -114,8 +127,8 @@ async function run(kindOfDay, ticketMode) {
       chunk.copy(result, filled, at, at + taken); filled += taken; at += taken;
       if (filled < bytesPerResult) continue;
       filled = 0;
-      const direction = DIRECTIONS[Math.floor(resultNumber / placeTiles.length)], tile = placeTiles[resultNumber % placeTiles.length];
-      if (resultNumber % placeTiles.length === 0) accumulators = newAccumulators();
+      const tile = placeTiles[resultNumber];
+      if (resultNumber === 0) accumulators = newAccumulators();
       const minutes = new Uint16Array(result.buffer, result.byteOffset, tileCount * HOURS);
       // The tiles with hours that have no connection, as the page's accumulator notes them (combine.js).
       const gapTiles = [], gapHours = [];
@@ -132,21 +145,20 @@ async function run(kindOfDay, ticketMode) {
         gaps[position] = { tiles: Uint32Array.from(gapTiles), hours: Uint32Array.from(gapHours) };
       }
       resultNumber++; calculationsDone++;
-      if (resultNumber % placeTiles.length === 0) await finishDirection(direction);
     }
   }
   await ended;
-  if (resultNumber !== DIRECTIONS.length * placeTiles.length) throw new Error("list_results wrote " + resultNumber + " results instead of " + DIRECTIONS.length * placeTiles.length);
-  console.log(`${kindOfDay} ${ticketMode}: done, ${Math.round((Date.now() - started) / 1000)} s since the start, ${calculationsDone} calculations so far`);
+  if (resultNumber !== placeTiles.length) throw new Error("list_results wrote " + resultNumber + " results instead of " + placeTiles.length);
+  await finishView(); writeManifest();
+  console.log(`${direction} ${kindOfDay} ${ticketMode}: done, ${Math.round((Date.now() - started) / 1000)} s since the start, ${calculationsDone} calculations so far`);
 }
 
-const runs = KINDS_OF_DAY.flatMap((kindOfDay) => TICKET_MODES.map((ticketMode) => [kindOfDay, ticketMode])).filter(([kindOfDay, ticketMode]) => !only || only.split("+").includes(kindOfDay + "," + ticketMode));
-console.log(`${lists.length} lists, ${placeTiles.length} places on tiles of their own, ${runs.length} runs of ${DIRECTIONS.length * placeTiles.length} calculations, ${processCount} at a time, tolerance ${tolerance} min or ${toleranceShare} of the value`);
+// The view a shared link opens by default comes first (Monday to Thursday, all connections), then the other views.
+const runs = TICKET_MODES.flatMap((ticketMode) => KINDS_OF_DAY.flatMap((kindOfDay) => DIRECTIONS.map((direction) => [direction, kindOfDay, ticketMode])))
+  .filter(([, kindOfDay, ticketMode]) => !only || only.split("+").includes(kindOfDay + "," + ticketMode)).filter((view) => !lists.every((list) => (written[list.key] || {})[view.join("|")]));
+console.log(`${lists.length} lists, ${placeTiles.length} places on tiles of their own, ${runs.length} runs of ${placeTiles.length} calculations, ${processCount} at a time, tolerance ${tolerance} min or ${toleranceShare} of the value`);
 await Promise.all(Array.from({ length: processCount }, async () => { while (runs.length) await run(...runs.shift()); }));
-
-const manifest = { tolerance_minutes: tolerance, tolerance_share: toleranceShare, built_for: builtFor, complete: !only,
-  lists: lists.map((list) => ({ name: list.name, key: list.key, places: list.places.length, weight_sum: list.places.reduce((sum, place) => sum + place.weight, 0), files: Object.fromEntries(Object.entries(written[list.key]).sort()) })) };
-fs.writeFileSync(path.join(outputFolder, "manifest.json"), JSON.stringify(manifest, null, 1));
+const manifest = writeManifest();
 const sizes = manifest.lists.flatMap((list) => Object.values(list.files).map((file) => file.bytes));
 console.log(`${sizes.length} files, ${(sizes.reduce((sum, bytes) => sum + bytes, 0) / 1e6).toFixed(1)} MB in total, largest ${(Math.max(...sizes) / 1e6).toFixed(2)} MB, ${Math.round((Date.now() - started) / 1000)} s`);
 for (const list of manifest.lists) console.log(`  ${list.name}: ${(Object.values(list.files).reduce((sum, file) => sum + file.bytes, 0) / 1e6).toFixed(1)} MB`);
