@@ -14,11 +14,11 @@ Nothing depends on tile or station numbers: every order comes from the tile list
 
 ## Measured
 
-Against exact sums, calculated here from the site's data for 7 of the 16 views. See `results.md`. 34 files: 201.4 MB become 85.1 MB (42%). For all 96 files that gives about 235 MB instead of 546 MB; this includes about 5 MB for the hours without a connection, which stay exact as in `web/compact.js` and are not in the sizes of `results.md`. Saturday "from", Sunday "to" and the ticket views of Friday and Saturday are not measured.
+Against exact sums, calculated here from the site's data for 8 of the 16 views, all six lists in 4 of them. See `results.md`. 34 files: 201.4 MB become 85.1 MB (42%). For all 96 files that gives about 235 MB instead of 546 MB; this includes about 5 MB for the hours without a connection, which stay exact as in `web/compact.js` and are not in the sizes of `results.md`. The other 8 views are assumed to shrink alike.
 
 | Tried | Result |
 |---|---|
-| Hour by hour, station values learned from earlier tiles | larger than today (11 to 12 MB instead of 7.3) |
+| Hour by hour, station values learned from earlier tiles | larger than today (11 to 12 MB instead of 7.3; tried on values read back from today's files, not on exact ones) |
 | Tiles from similar tiles, 24 hours as typical courses | North: "from" 3.2 instead of 4.7 MB, "to" 6.0 instead of 7.3 |
 | With all stations in front | "from" 2.4 MB, "to" 4.7 MB |
 | With rounding by colour and only the stations that matter | "from" 1.8 MB, "to" 3.2 MB |
