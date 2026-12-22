@@ -1,8 +1,8 @@
 // The tiles of Germany (H3 resolution 8) with their access lists and residents, and the coarser hexagons that summarise
 // them when the map is zoomed out. Tiles are sorted by their H3 id, so the tiles inside one coarser hexagon lie next to
 // each other, and a tile is found by its id with a binary search.
-import { fetchDataFile, readContainerDirectory, unpackStream } from "./data.js?v=26c9a34f9c";
-import { settings } from "./settings.js?v=26c9a34f9c";
+import { fetchDataFile, readContainerDirectory, unpackStream } from "./data.js?v=d2b7cd4497";
+import { settings } from "./settings.js?v=d2b7cd4497";
 
 const h3 = globalThis.h3;
 export const TILE_RESOLUTION = 8;
@@ -17,20 +17,25 @@ export function parentIdentifier(high, low, resolution) {
   return [parentHigh, parentLow];
 }
 
+// level.sortedNumbers (ON TRIAL, the mixed tile set only): the tile numbers in the order of their ids, where the tiles
+// themselves are not in that order.
 function findIdentifier(level, high, low) {
   let first = 0, last = level.count - 1;
+  const sortedNumbers = level.sortedNumbers;
   while (first <= last) {
-    const middle = (first + last) >> 1, middleHigh = level.high[middle], middleLow = level.low[middle];
-    if (middleHigh === high && middleLow === low) return middle;
+    const middle = (first + last) >> 1, number = sortedNumbers ? sortedNumbers[middle] : middle, middleHigh = level.high[number], middleLow = level.low[number];
+    if (middleHigh === high && middleLow === low) return number;
     if (middleHigh < high || (middleHigh === high && middleLow < low)) first = middle + 1; else last = middle - 1;
   }
   return -1;
 }
 
 // Downloads and unpacks the tile parts and the residents. Returns the tiles object used all over the page.
-export async function loadTiles(manifest, reportProgress) {
+// tileSet (ON TRIAL): "mixed" or "fine" for the trial's finer tiles, see loadTrialTiles; anything else: the tiles of today.
+export async function loadTiles(manifest, reportProgress, tileSet) {
+  if (tileSet === "mixed" || tileSet === "fine") return loadTrialTiles(manifest, reportProgress, tileSet);
   const count = manifest.tiles.count, entryCount = manifest.tiles.access_entries;
-  const tiles = { count, resolution: TILE_RESOLUTION, high: new Uint32Array(count), low: new Uint32Array(count),
+  const tiles = { count, resolution: TILE_RESOLUTION, resolutions: [TILE_RESOLUTION], high: new Uint32Array(count), low: new Uint32Array(count),
     latitudeE7: new Int32Array(count), longitudeE7: new Int32Array(count), population: null,
     accessOffsets: new Uint32Array(count + 1), accessStations: new Int32Array(entryCount), accessSeconds: new Uint16Array(entryCount) };
   let entriesBefore = 0, done = 0;
@@ -58,11 +63,102 @@ export async function loadTiles(manifest, reportProgress) {
   return tiles;
 }
 
+// ---------------------------------------------------------------------------------------------------------------------
+// ON TRIAL: finer tiles (resolution 9). The site holds the seven children of every tile of today in two groups: "split",
+// the children of the tiles with at least manifest.tile_sets_on_trial.least_residents residents, and "rest", the children
+// of all others. "fine" is both groups, "mixed" is today's tiles without the split ones plus the group "split".
+// In both sets the tiles stand in the order of the hexagon tree (a tile's children where the tile would stand), so the
+// tiles inside one coarser hexagon still lie next to each other.
+
+// The parts of one group, read into one set of arrays. Each part carries its tiles' residents.
+async function loadTrialGroup(group, reportProgress) {
+  const count = group.tiles, entryCount = group.access_entries;
+  const source = { count, high: new Uint32Array(count), low: new Uint32Array(count), latitudeE7: new Int32Array(count), longitudeE7: new Int32Array(count), population: new Uint32Array(count),
+    accessOffsets: new Uint32Array(count + 1), accessStations: new Int32Array(entryCount), accessSeconds: new Uint16Array(entryCount), keep: null };
+  await Promise.all(group.parts.map((part) => fetchDataFile(part.file.file)));
+  let first = 0, entriesBefore = 0;
+  for (const part of group.parts) {
+    const container = readContainerDirectory(await fetchDataFile(part.file.file));
+    source.high.set(await unpackStream(container, "h3_high"), first); source.low.set(await unpackStream(container, "h3_low"), first);
+    source.latitudeE7.set(await unpackStream(container, "latitude_e7"), first); source.longitudeE7.set(await unpackStream(container, "longitude_e7"), first);
+    source.population.set(await unpackStream(container, "population"), first);
+    const offsets = await unpackStream(container, "access_offsets");
+    for (let index = 0; index < part.tiles; index++) source.accessOffsets[first + index] = entriesBefore + offsets[index];
+    source.accessStations.set(await unpackStream(container, "access_stations"), entriesBefore); source.accessSeconds.set(await unpackStream(container, "access_seconds"), entriesBefore);
+    first += part.tiles; entriesBefore += offsets[part.tiles];
+    reportProgress();
+  }
+  source.accessOffsets[count] = entriesBefore;
+  if (first !== count || entriesBefore !== entryCount) throw new Error("The files of the finer tiles do not fit the manifest");
+  return source;
+}
+// Where a tile stands in the hexagon tree: its id without the resolution, cut after the digit of resolution 9 (the
+// digits after it are unused in every tile here). A tile of today has 7 as that digit and so stands after its children,
+// which never matters: a set holds a tile or its children, never both.
+const treePosition = (high, low) => (high & 0xFFFFF) * 16384 + (low >>> 18);
+// Two sources, each in tree order, put together in tree order. Tiles marked 0 in a source's keep are left out.
+function mergeInTreeOrder(sources) {
+  let count = 0, entryCount = 0;
+  for (const source of sources) for (let tile = 0; tile < source.count; tile++) if (!source.keep || source.keep[tile]) { count++; entryCount += source.accessOffsets[tile + 1] - source.accessOffsets[tile]; }
+  const merged = { count, high: new Uint32Array(count), low: new Uint32Array(count), latitudeE7: new Int32Array(count), longitudeE7: new Int32Array(count), population: new Uint32Array(count),
+    accessOffsets: new Uint32Array(count + 1), accessStations: new Int32Array(entryCount), accessSeconds: new Uint16Array(entryCount) };
+  const at = sources.map(() => 0), skip = (number) => { const source = sources[number]; while (at[number] < source.count && source.keep && !source.keep[at[number]]) at[number]++; };
+  sources.forEach((source, number) => skip(number));
+  let entries = 0;
+  for (let tile = 0; tile < count; tile++) {
+    let best = -1, bestPosition = Infinity;
+    for (let number = 0; number < sources.length; number++) {
+      if (at[number] >= sources[number].count) continue;
+      const position = treePosition(sources[number].high[at[number]], sources[number].low[at[number]]);
+      if (position < bestPosition) { bestPosition = position; best = number; }
+    }
+    const source = sources[best], from = at[best], firstEntry = source.accessOffsets[from], length = source.accessOffsets[from + 1] - firstEntry;
+    merged.high[tile] = source.high[from]; merged.low[tile] = source.low[from]; merged.latitudeE7[tile] = source.latitudeE7[from]; merged.longitudeE7[tile] = source.longitudeE7[from];
+    merged.population[tile] = source.population[from]; merged.accessOffsets[tile] = entries;
+    for (let entry = 0; entry < length; entry++) { merged.accessStations[entries + entry] = source.accessStations[firstEntry + entry]; merged.accessSeconds[entries + entry] = source.accessSeconds[firstEntry + entry]; }
+    entries += length; at[best]++; skip(best);
+  }
+  merged.accessOffsets[count] = entries;
+  return merged;
+}
+async function loadTrialTiles(manifest, reportProgress, tileSet) {
+  const described = manifest.tile_sets_on_trial;
+  if (!described) throw new Error("This site has no finer tiles to try");
+  const groupNames = tileSet === "fine" ? ["split", "rest"] : ["split"], partCount = groupNames.reduce((sum, name) => sum + described.groups[name].parts.length, 0) + (tileSet === "mixed" ? manifest.tiles.parts.length + 1 : 0) + 1;
+  let done = 0;
+  const step = () => reportProgress(Math.min(0.99, ++done / partCount));
+  const sources = [];
+  for (const name of groupNames) sources.push(await loadTrialGroup(described.groups[name], step));
+  if (tileSet === "mixed") {
+    // Today's tiles, without those whose children are in the group "split" (seven in a row there, so every seventh names a parent).
+    const today = await loadTiles(manifest, (fraction) => { if (fraction < 1) step(); }, ""), split = sources[0];
+    today.keep = new Uint8Array(today.count).fill(1);
+    for (let child = 0; child < split.count; child += 7) {
+      const [high, low] = parentIdentifier(split.high[child], split.low[child], TILE_RESOLUTION), parent = findIdentifier(today.levels[0], high, low);
+      if (parent < 0) throw new Error("The finer tiles do not fit the tiles of today");
+      today.keep[parent] = 0;
+    }
+    sources.push(today);
+  }
+  const tiles = mergeInTreeOrder(sources);
+  tiles.resolution = described.resolution; tiles.resolutions = tileSet === "mixed" ? [described.resolution, TILE_RESOLUTION] : [described.resolution]; tiles.tileSet = tileSet;
+  if (tileSet === "mixed") {
+    // Which tiles are fine, and the tile numbers in the order of their ids for finding a tile by its id: the resolution
+    // stands above everything else in an id, so all tiles of today come first, then all fine ones, each in tree order.
+    tiles.isFine = new Uint8Array(tiles.count); tiles.sortedNumbers = new Uint32Array(tiles.count);
+    let position = 0;
+    for (const wanted of [0, 1]) for (let tile = 0; tile < tiles.count; tile++) { const isFine = ((tiles.high[tile] >>> 20) & 0xF) === described.resolution ? 1 : 0; tiles.isFine[tile] = isFine; if (isFine === wanted) tiles.sortedNumbers[position++] = tile; }
+  }
+  reportProgress(1);
+  tiles.levels = buildLevels(tiles);
+  return tiles;
+}
+
 // One level per resolution from the tiles' own down to the coarsest. Level 0 is the tiles themselves. For a coarser level,
 // firstTile[i] .. firstTile[i + 1] - 1 are the tiles inside hexagon i.
 function buildLevels(tiles) {
-  const levels = [{ resolution: TILE_RESOLUTION, count: tiles.count, high: tiles.high, low: tiles.low, latitudeE7: tiles.latitudeE7, longitudeE7: tiles.longitudeE7,
-    population: tiles.population, firstTile: null, boundaries: new Map() }];
+  const levels = [{ resolution: tiles.resolution, count: tiles.count, high: tiles.high, low: tiles.low, latitudeE7: tiles.latitudeE7, longitudeE7: tiles.longitudeE7,
+    population: tiles.population, firstTile: null, boundaries: new Map(), sortedNumbers: tiles.sortedNumbers || null }];
   for (let resolution = TILE_RESOLUTION - 1; resolution >= TILE_RESOLUTION; resolution--) {
     const highs = [], lows = [], firstTiles = [];
     let lastHigh = -1, lastLow = -1;
@@ -87,8 +183,11 @@ function buildLevels(tiles) {
 
 // The tile that contains a point, or -1 if the point is not in Germany.
 export function tileAt(tiles, latitude, longitude) {
-  const identifier = h3.latLngToCell(latitude, longitude, TILE_RESOLUTION);
-  return findIdentifier(tiles.levels[0], parseInt(identifier.slice(0, -8), 16), parseInt(identifier.slice(-8), 16));
+  for (const resolution of tiles.resolutions) {                                   // more than one only ON TRIAL, in the mixed tile set: the finer first
+    const identifier = h3.latLngToCell(latitude, longitude, resolution), tile = findIdentifier(tiles.levels[0], parseInt(identifier.slice(0, -8), 16), parseInt(identifier.slice(-8), 16));
+    if (tile >= 0) return tile;
+  }
+  return -1;
 }
 // The hexagon of a level that contains a point, or -1.
 export function hexagonAt(level, latitude, longitude) {

@@ -101,7 +101,8 @@ export function createMapView(container, handlers) {
     // fast as drawing every hexagon as a path. Returns the number of tiles.
     // heights: Mercator height per tile; colourNumbers: per tile, a number in colourList; cornersOfTile(tile): longitude
     // and Mercator height of its corners in turn.
-    paintStamps(box, longitudesE7, heights, colourNumbers, colourList, cornersOfTile) {
+    // kinds (ON TRIAL, the mixed tile set): per tile 0 or 1 for its size; each size gets a stamp of its own.
+    paintStamps(box, longitudesE7, heights, colourNumbers, colourList, cornersOfTile, kinds) {
       const mercator = (latitude) => Math.log(Math.tan(Math.PI / 4 + Math.max(-85, Math.min(85, latitude)) * Math.PI / 360));
       const top = mercator(box.north), bottom = mercator(box.south), { width, height, acrossFactor } = this.pictureOf(box), downFactor = height / (top - bottom);
       hexagonCanvas.width = width; hexagonCanvas.height = height;
@@ -109,16 +110,17 @@ export function createMapView(container, handlers) {
       const inks = colourList.map((colour) => { if (!colour) return 0;                // 0: tiles of this colour are left out
         const parts = colour.startsWith("#") ? [1, 3, 5].map((at) => parseInt(colour.slice(at, at + 2), 16)) : colour.match(/\d+/g).map(Number); return (0xFF000000 | (parts[2] << 16) | (parts[1] << 8) | parts[0]) >>> 0; });
       const westE7 = box.west * 1e7, eastE7 = box.east * 1e7, acrossE7 = acrossFactor / 1e7, middleE7 = (westE7 + eastE7) / 2, middleHeight = (top + bottom) / 2;
-      const found = [];
-      let nearest = -1, nearestDistance = Infinity;
+      const found = [], nearestOfKind = [-1, -1], distanceOfKind = [Infinity, Infinity];
       for (let tile = 0; tile < heights.length; tile++) {
         const longitude = longitudesE7[tile], tileHeight = heights[tile];
         if (longitude < westE7 || longitude > eastE7 || tileHeight < bottom || tileHeight > top) continue;
         found.push(tile);
         const distance = Math.abs(longitude - middleE7) * acrossE7 + Math.abs(tileHeight - middleHeight) * downFactor;
-        if (distance < nearestDistance) { nearestDistance = distance; nearest = tile; }
+        const kind = kinds ? kinds[tile] : 0;
+        if (distance < distanceOfKind[kind]) { distanceOfKind[kind] = distance; nearestOfKind[kind] = tile; }
       }
-      if (nearest >= 0) {
+      const rowsOfKind = nearestOfKind.map((nearest) => {
+        if (nearest < 0) return null;
         // The stamp: per row of pixels, from where to where the model tile reaches, a little widened so that no gaps stay.
         const corners = cornersOfTile(nearest), across = [], down = [], widened = 0.75;
         for (let corner = 0; corner < corners.length; corner += 2) { across.push((corners[corner] * 1e7 - longitudesE7[nearest]) * acrossE7); down.push((heights[nearest] - corners[corner + 1]) * downFactor); }
@@ -135,8 +137,11 @@ export function createMapView(container, handlers) {
           if (to >= from) rows.push(row, Math.round(from - widened), Math.max(Math.round(from - widened) + 1, Math.round(to + widened)));
         }
         if (!rows.length) rows.push(0, 0, 1);
+        return rows;
+      });
+      {
         for (const tile of found) {
-          const middleAcross = Math.round((longitudesE7[tile] - westE7) * acrossE7), middleDown = Math.round((top - heights[tile]) * downFactor), ink = inks[colourNumbers[tile]];
+          const rows = rowsOfKind[kinds ? kinds[tile] : 0], middleAcross = Math.round((longitudesE7[tile] - westE7) * acrossE7), middleDown = Math.round((top - heights[tile]) * downFactor), ink = inks[colourNumbers[tile]];
           if (!ink) continue;
           for (let part = 0; part < rows.length; part += 3) {
             const row = middleDown + rows[part];

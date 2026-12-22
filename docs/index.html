@@ -18,7 +18,7 @@
 <link rel="icon" href="icon-1-48.png" type="image/png" sizes="48x48">
 <link rel="apple-touch-icon" href="icon-1-180.png">
 <link rel="stylesheet" href="vendor/maplibre-gl.css">
-<link rel="stylesheet" href="style.css?v=26c9a34f9c">
+<link rel="stylesheet" href="style.css?v=d2b7cd4497">
 </head>
 <body>
 <div id="map" aria-label="Map of Germany"></div>
@@ -98,6 +98,9 @@
         <div class="segments" id="strengthSwitch" title="Trial: how solid the tiles are"></div>
         <div class="note">Lines between tiles (zoomed in)</div>
         <div class="segments" id="linesSwitch" title="Trial: the lines between the tiles when zoomed in"></div>
+        <div class="note">Tiles: as today (about 800 m apart) or all fine (every tile split into seven, about 300 m apart; laptops only). Choosing reloads the page. The fine set downloads 86 MB once, has no ready-made lists (every list is calculated, which takes longer), and the other views of a list are not prepared in the background.</div>
+        <div class="segments" id="tilesSwitch" title="Trial: finer tiles"></div>
+        <div class="note" id="tilesNote"></div>
       </section>
       <section>
         <h2>About</h2>
@@ -120,6 +123,6 @@
 
 <script src="vendor/maplibre-gl.js"></script>
 <script src="vendor/h3-js.umd.js"></script>
-<script type="module" src="main.js?v=26c9a34f9c"></script>
+<script type="module" src="main.js?v=d2b7cd4497"></script>
 </body>
 </html>

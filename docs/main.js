@@ -1,13 +1,13 @@
 // The page: places, switches, dayparts, search, and the wiring between the map, the calculations and the colours.
-import { settings, KINDS_OF_DAY, DIRECTIONS, TICKET_MODES, STRENGTH_TRIALS, LINE_TRIALS } from "./settings.js?v=26c9a34f9c";
-import { loadManifest, removeOutdatedDataFiles } from "./data.js?v=26c9a34f9c";
-import { loadTiles, parentIdentifier, tileAt, hexagonAt, outlineOf, cornersOf, tilesInBox, tileHeights, tileIdentifierText, tileOfIdentifierText } from "./tiles.js?v=26c9a34f9c";
-import { hourShares, minutesOfTile, createAccumulator, colourOf, colourNumbersOf, COLOUR_LIST as ALL_COLOURS, FIELD_ENDS, COLOUR_RANGES, minutesText, NO_CONNECTION_COLOUR } from "./combine.js?v=26c9a34f9c";
-import { createCalculations } from "./calculations.js?v=26c9a34f9c";
-import { openResultStore, dataVersionOf, shortHash, listKeyOf } from "./storage.js?v=26c9a34f9c";
-import { decodeSums } from "./compact.js?v=26c9a34f9c";
-import { createMapView, CREDITS } from "./mapview.js?v=26c9a34f9c";
-import { search, loadStations } from "./search.js?v=26c9a34f9c";
+import { settings, KINDS_OF_DAY, DIRECTIONS, TICKET_MODES, STRENGTH_TRIALS, LINE_TRIALS, TILE_SET_TRIALS } from "./settings.js?v=d2b7cd4497";
+import { loadManifest, removeOutdatedDataFiles } from "./data.js?v=d2b7cd4497";
+import { loadTiles, parentIdentifier, tileAt, outlineOf, cornersOf, tilesInBox, tileHeights, tileIdentifierText, tileOfIdentifierText } from "./tiles.js?v=d2b7cd4497";
+import { hourShares, minutesOfTile, createAccumulator, colourOf, colourNumbersOf, COLOUR_LIST as ALL_COLOURS, FIELD_ENDS, COLOUR_RANGES, minutesText, NO_CONNECTION_COLOUR } from "./combine.js?v=d2b7cd4497";
+import { createCalculations, isPhoneDevice } from "./calculations.js?v=d2b7cd4497";
+import { openResultStore, dataVersionOf, shortHash, listKeyOf } from "./storage.js?v=d2b7cd4497";
+import { decodeSums } from "./compact.js?v=d2b7cd4497";
+import { createMapView, CREDITS } from "./mapview.js?v=d2b7cd4497";
+import { search, loadStations } from "./search.js?v=d2b7cd4497";
 
 const element = (identifier) => document.getElementById(identifier);
 const DEFAULT_DAYPARTS = [
@@ -28,22 +28,40 @@ const LONG_RUN_MARK = settings.storageKey + "-long-run";
 
 function persist() {
   try {
-    localStorage.setItem(settings.storageKey, JSON.stringify({ places: state.places.map(({ identifierText, name, weight }) => ({ identifierText, name, weight })),
-      direction: state.direction, kindOfDay: state.kindOfDay, ticketMode: state.ticketMode, filterMinutes: state.filterMinutes, prepareViews: state.prepareViews, dayparts: state.dayparts, activeDaypart: state.activeDaypart, lists: state.ownLists }));
+    localStorage.setItem(settings.storageKey, JSON.stringify({ places: state.places.map(keptPlace),
+      direction: state.direction, kindOfDay: state.kindOfDay, ticketMode: state.ticketMode, filterMinutes: state.filterMinutes, prepareViews: state.prepareViews, dayparts: state.dayparts, activeDaypart: state.activeDaypart, lists: tiles && tiles.tileSet ? state.ownLists.map((list) => ({ name: list.name, places: list.places.map(keptPlace) })) : state.ownLists }));
   } catch (error) { /* storage is switched off: the page works, it only forgets */ }
   followAddress();
+}
+// A place as it is kept in the browser: the id of its tile, its name and its weight.
+// ON TRIAL, in a finer tile set: the id kept is that of today's tile around the place, so that the page with today's
+// tiles reads what a trial has kept (and the other way round); the place's own point is kept beside it for the trial.
+function keptPlace(place) {
+  const { identifierText, name, weight } = place;
+  if (!tiles || !tiles.tileSet) return { identifierText, name, weight };
+  const tile = place.tile >= 0 ? place.tile : tileOfIdentifierText(tiles, identifierText);
+  if (tile < 0) return { identifierText, name, weight };
+  const [high, low] = ((tiles.high[tile] >>> 20) & 0xF) > 8 ? parentIdentifier(tiles.high[tile], tiles.low[tile], 8) : [tiles.high[tile], tiles.low[tile]];
+  return { identifierText: high.toString(16) + low.toString(16).padStart(8, "0"), name, weight, point: [tiles.latitudeE7[tile], tiles.longitudeE7[tile]] };
+}
+// The tile of a kept place. ON TRIAL, in a finer tile set: the tile at the place's point, or at the middle of its tile of today.
+function tileOfKept(kept) {
+  if (!tiles.tileSet) return tileOfIdentifierText(tiles, kept.identifierText);
+  if (Array.isArray(kept.point) && kept.point.length === 2) return tileAt(tiles, kept.point[0] / 1e7, kept.point[1] / 1e7);
+  if (typeof kept.identifierText !== "string" || !/^[0-9a-f]{15,16}$/.test(kept.identifierText)) return -1;
+  try { const [latitude, longitude] = globalThis.h3.cellToLatLng(kept.identifierText); return tileAt(tiles, latitude, longitude); } catch (error) { return -1; }
 }
 function restore() {
   let kept = null;
   try { kept = JSON.parse(localStorage.getItem(settings.storageKey) || "null"); } catch (error) { /* nothing kept */ }
   if (!kept) return;
   for (const place of Array.isArray(kept.places) ? kept.places : []) {
-    const tile = tileOfIdentifierText(tiles, place.identifierText);
-    if (tile >= 0) state.places.push({ identifierText: place.identifierText, tile, name: String(place.name || "Place").slice(0, 80), weight: Number(place.weight) >= 0 ? Number(place.weight) : 1 });
+    const tile = tileOfKept(place);
+    if (tile >= 0) state.places.push({ identifierText: tileIdentifierText(tiles, tile), tile, name: String(place.name || "Place").slice(0, 80), weight: Number(place.weight) >= 0 ? Number(place.weight) : 1 });
   }
   for (const list of Array.isArray(kept.lists) ? kept.lists : []) {
-    const places = (Array.isArray(list.places) ? list.places : []).filter((place) => tileOfIdentifierText(tiles, place.identifierText) >= 0)
-      .map((place) => ({ identifierText: place.identifierText, name: String(place.name || "Place").slice(0, 80), weight: Number(place.weight) >= 0 ? Number(place.weight) : 1 }));
+    const places = (Array.isArray(list.places) ? list.places : []).map((place) => Object.assign({}, place, { tile: tileOfKept(place) })).filter((place) => place.tile >= 0)
+      .map((place) => ({ identifierText: tileIdentifierText(tiles, place.tile), name: String(place.name || "Place").slice(0, 80), weight: Number(place.weight) >= 0 ? Number(place.weight) : 1 }));
     if (places.length && list.name) state.ownLists.push({ name: String(list.name).slice(0, 60), places });
   }
   if (DIRECTIONS.some((direction) => direction.key === kept.direction)) state.direction = kept.direction;
@@ -140,11 +158,10 @@ function tilesInViewFirst() {
 // whole map: { tiles: the first tile of each hexagon, groupEnds: per hexagon, the number of the tile after its last }.
 // The tiles are sorted by their id, so the tiles of one hexagon follow each other, and the first is its middle tile
 // wherever that one exists.
-let coarseSample = null;
-function coarseTilesFirst() {
-  const resolution = settings.coarseFirstResolution;
+const coarseSamples = new Map();
+function coarseTilesFirst(resolution = settings.coarseFirstResolution) {
   if (!tiles || !(resolution > 0 && resolution < tiles.resolution)) return null;
-  if (coarseSample && coarseSample.resolution === resolution) return coarseSample;
+  if (coarseSamples.has(resolution)) return coarseSamples.get(resolution);
   const first = [], ends = [];
   let lastHigh = -1, lastLow = -1;
   for (let tile = 0; tile < tiles.count; tile++) {
@@ -152,7 +169,8 @@ function coarseTilesFirst() {
     if (high !== lastHigh || low !== lastLow) { if (first.length) ends.push(tile); first.push(tile); lastHigh = high; lastLow = low; }
   }
   ends.push(tiles.count);
-  coarseSample = { resolution, tiles: Int32Array.from(first), groupEnds: Int32Array.from(ends) };
+  const coarseSample = { resolution, tiles: Int32Array.from(first), groupEnds: Int32Array.from(ends) };
+  coarseSamples.set(resolution, coarseSample);
   return coarseSample;
 }
 // What a calculation starting now does first, in stages: the tiles in view when the visitor has zoomed in, then a
@@ -163,6 +181,9 @@ function tilesToDoFirst(runningAlongside) {
   const inView = tilesInViewFirst(), coarse = !runningAlongside && (!tileValues || calculations.openCount() <= 1) ? coarseTilesFirst() : null, stages = [];
   if (inView) stages.push({ tiles: inView, standsFor: null });
   if (coarse) stages.push({ tiles: coarse.tiles, standsFor: { groupEnds: coarse.groupEnds } });
+  // ON TRIAL, in a finer tile set: a second preview, one tile for every tile of today, which is the picture of today's tiles.
+  const second = coarse && tiles.tileSet && settings.coarseFirstResolution < 8 ? coarseTilesFirst(8) : null;
+  if (second) stages.push({ tiles: second.tiles, standsFor: { groupEnds: second.groupEnds } });
   return stages.length ? stages : null;
 }
 // The places that count, per calculation: key -> { weight, job }. Places on the same tile share a calculation; their weights add up.
@@ -194,7 +215,7 @@ const sumNameOf = (signature) => "sum-" + shortHash(signature);
 // The site's ready-made result for exactly these places and weights in their view (prestore_lists.mjs), or null.
 function readyMadeOf(target) {
   const entries = [...target.values()], prestored = manifest.prestored;
-  if (!prestored || !entries.length) return null;
+  if (!prestored || !entries.length || tiles.tileSet) return null;                // ON TRIAL: no ready-made results for the finer tile sets
   const list = prestored.lists[listKeyOf(entries.map((entry) => ({ identifierText: entry.job.identifierText, weight: entry.weight })))];
   const file = list ? list.files[viewNameOf(entries[0].job)] : null;
   return file && !readyMadeThatFailed.has(file.file) ? file : null;
@@ -323,7 +344,7 @@ function drawHexagons(evenIfUnmoved, whileMoving) {
   const tileColours = waiting ? waitingColours : filteredTiles(), COLOUR_LIST = waiting ? [settings.notCalculatedYetColour] : shownColours();
   let count;
   // Small tiles are stamped into the picture; larger ones are drawn as hexagons, with outlines when zoomed in far.
-  if (mapView.hexagonPixels(box, tiles.resolution) < settings.narrowestHexagonPixels) count = mapView.paintStamps(box, tiles.longitudeE7, tileHeights(tiles), tileColours, COLOUR_LIST, (tile) => cornersOf(tiles.levels[0], tile));
+  if (mapView.hexagonPixels(box, tiles.resolution) < settings.narrowestHexagonPixels) count = mapView.paintStamps(box, tiles.longitudeE7, tileHeights(tiles), tileColours, COLOUR_LIST, (tile) => cornersOf(tiles.levels[0], tile), tiles.isFine);
   else {
     const found = tilesInBox(tiles, box.west, box.south, box.east, box.north), lists = COLOUR_LIST.map(() => []), groups = new Map();
     for (const tile of found) if (COLOUR_LIST[tileColours[tile]]) lists[tileColours[tile]].push(cornersOf(tiles.levels[0], tile));
@@ -561,20 +582,27 @@ function linkFragment() {
 // address shows the same on another device. Without "trials" in the address the page's own settings apply. "Copy link"
 // never carries any of it, and the page writes these parts only into an address that already has "trials".
 const OWN_STRENGTH = String(Math.round(settings.hexagonOpacity * 100));
-const trial = { on: false, strength: OWN_STRENGTH, lines: LINE_TRIALS[0].key };
+const trial = { on: false, strength: OWN_STRENGTH, lines: LINE_TRIALS[0].key, tiles: TILE_SET_TRIALS[0].key };
+// A tile set that is too much for a phone's memory is not offered there.
+const tileSetAllowed = (option) => !(option.notOnPhones && isPhoneDevice());
 const trialLines = () => LINE_TRIALS.find((style) => style.key === trial.lines) || LINE_TRIALS[0];
 function readTrials() {
   const parts = new URLSearchParams(location.hash.slice(1)), known = (options, value, otherwise) => (options.some((option) => option.key === value) ? value : otherwise);
   trial.on = parts.has("trials");
   trial.strength = trial.on ? known(STRENGTH_TRIALS, parts.get("strength"), OWN_STRENGTH) : OWN_STRENGTH;
   trial.lines = trial.on ? known(LINE_TRIALS, parts.get("lines"), LINE_TRIALS[0].key) : LINE_TRIALS[0].key;
+  trial.tiles = trial.on ? known(TILE_SET_TRIALS.filter(tileSetAllowed), parts.get("tiles"), TILE_SET_TRIALS[0].key) : TILE_SET_TRIALS[0].key;
 }
-const trialFragmentPart = () => (trial.on ? "trials=1" + (trial.strength !== OWN_STRENGTH ? "&strength=" + trial.strength : "") + (trial.lines !== LINE_TRIALS[0].key ? "&lines=" + trial.lines : "") : "");
+const trialFragmentPart = () => (trial.on ? "trials=1" + (trial.strength !== OWN_STRENGTH ? "&strength=" + trial.strength : "") + (trial.lines !== LINE_TRIALS[0].key ? "&lines=" + trial.lines : "") + (trial.tiles !== TILE_SET_TRIALS[0].key ? "&tiles=" + trial.tiles : "") : "");
 function applyTrials(repaint) {
   element("trialSection").hidden = !trial.on;
   mapView.setPictureOpacity(Number(trial.strength) / 100);
   renderSwitch(element("strengthSwitch"), STRENGTH_TRIALS, trial.strength, (key) => { trial.strength = key; applyTrials(false); followAddress(); });
   renderSwitch(element("linesSwitch"), LINE_TRIALS, trial.lines, (key) => { trial.lines = key; applyTrials(true); followAddress(); });
+  // Another tile set means other data and other results: the page starts again with it.
+  renderSwitch(element("tilesSwitch"), TILE_SET_TRIALS, trial.tiles, (key) => { trial.tiles = key; followAddress(); location.reload(); });
+  for (const button of element("tilesSwitch").children) { const option = TILE_SET_TRIALS.find((candidate) => candidate.key === button.dataset.value); if (!tileSetAllowed(option)) { button.disabled = true; button.title = "Not on a phone: this tile set needs more memory than a phone's browser gives a page"; } }
+  element("tilesNote").textContent = TILE_SET_TRIALS.some((option) => !tileSetAllowed(option)) ? "A choice that is greyed out needs more memory than a phone's browser gives a page." : "";
   if (repaint && tiles) drawHexagons(true);
 }
 const linkToShownList = () => location.origin + location.pathname + linkFragment();
@@ -627,7 +655,7 @@ function setUpLists() {
   };
   element("listLink").onclick = copyLink;
   // An address typed or pasted into the open page.
-  addEventListener("hashchange", () => { readTrials(); applyTrials(true); const linked = linkInAddress(); if (linked && openLinkedList(linked)) { switchesChanged(); renderDayparts(); placesChanged(); mapView.map.fitBounds(placesBounds(), { padding: 40, maxZoom: 9, duration: 0 }); } followAddress(); });
+  addEventListener("hashchange", () => { readTrials(); if (trial.tiles !== (tiles.tileSet || TILE_SET_TRIALS[0].key)) { location.reload(); return; } applyTrials(true); const linked = linkInAddress(); if (linked && openLinkedList(linked)) { switchesChanged(); renderDayparts(); placesChanged(); mapView.map.fitBounds(placesBounds(), { padding: 40, maxZoom: 9, duration: 0 }); } followAddress(); });
   const askName = (question, suggestion) => { const name = (prompt(question, suggestion) || "").trim().slice(0, 60); return name; };
   // Clearing asks first only when the places would be lost: several of them that are in no list.
   element("placesClear").onclick = () => {
@@ -695,7 +723,7 @@ let preparation = null;            // { listSignature, listKey, working: { view,
 let preparationPaused = false, preparationAsked = false, preparationClosedPage = false;
 // Phones prepare only on request: the engine takes most of the memory a phone browser gives a page, and a long list is
 // many minutes of work on battery. Not measured on a real phone.
-const preparesByItself = () => (state.prepareViews === null ? !calculations.isPhone : state.prepareViews);
+const preparesByItself = () => !tiles.tileSet && (state.prepareViews === null ? !calculations.isPhone : state.prepareViews);   // ON TRIAL: not in the finer tile sets
 const savedListOnScreen = () => { const current = currentList(); return current && current.own && !heldBack && wantedJobs().length ? state.ownLists[current.index] : null; };
 function viewIsReady(view) {
   if (viewNameOf(view) === viewNameOf(state)) return foregroundComplete;
@@ -832,7 +860,7 @@ function addSelectionAsPlace() {
 function showTooltip(latitude, longitude, x, y) {
   const tooltip = element("tooltip");
   if (!drawn) { tooltip.hidden = true; mapView.revealMarkers(x, y, -1, false, settings.markerPointing); return; }
-  const level = tiles.levels[drawn.levelNumber], index = hexagonAt(level, latitude, longitude);
+  const index = tileAt(tiles, latitude, longitude);
   mapView.revealMarkers(x, y, index < 0 ? -1 : state.places.findIndex((place) => place.tile === index), false, settings.markerPointing);
   if (index < 0) { tooltip.hidden = true; return; }
   const lines = ["<span class=\"quietText\">" + escapeText(nameOfTile(index)) + "</span>", ...valueLines(index)];
@@ -968,7 +996,7 @@ function dateText(yyyymmdd) {
 }
 function renderAbout() {
   const days = KINDS_OF_DAY.map((kind) => { const day = manifest.days[kind.key]; return "<b>" + kind.label + "</b>: " + dateText(day.date) + (day.fill_date ? " (routes without any trip that day are filled in from " + dateText(day.fill_date) + ")" : ""); });
-  element("aboutText").innerHTML = "Travel times by public transport and on foot, door to door, between your places and every tile of Germany (" + manifest.tiles.count.toLocaleString("en") + " hexagons of about 0.7 km²). " +
+  element("aboutText").innerHTML = "Travel times by public transport and on foot, door to door, between your places and every tile of Germany (" + (tiles || manifest.tiles).count.toLocaleString("en") + (tiles && tiles.tileSet === "fine" ? " hexagons of about 0.1 km², on trial). " : tiles && tiles.tileSet === "mixed" ? " hexagons of about 0.1 km² where people live and 0.7 km² elsewhere, on trial). " : " hexagons of about 0.7 km²). ") +
     "Each value is the average over the departures within an hour, waiting included; walking is at " + manifest.walking.kilometres_per_hour + " km/h on real paths.<br><br>" +
     "<b>Timetable days used</b> (feed " + escapeText(manifest.feed.version) + "):<br>" + days.join("<br>") + "<br><b>School holidays are not covered</b> by any kind of day. Delays, disruptions and on-demand booking rules are not either.<br><br>" +
     "<b>D-Ticket only</b> leaves out every trip the Deutschlandticket does not cover: long-distance trains (such as ICE, IC, EC, RJ, night trains, TGV, FlixTrain) and long-distance coaches (" +
@@ -988,6 +1016,9 @@ function showStartNote(text, isFailure) {
 // Start
 
 async function start() {
+  // ON TRIAL: a finer tile set is chosen in the address before anything is loaded; its tiles are smaller by the square root of 7.
+  readTrials();
+  if (trial.tiles !== TILE_SET_TRIALS[0].key) { settings.tileInnerRadiusMetres /= Math.sqrt(7); settings.tileOuterRadiusMetres /= Math.sqrt(7); }
   element("panelHeader").onclick = () => { const collapsed = element("panel").classList.toggle("collapsed"); element("panelHeader").setAttribute("aria-expanded", String(!collapsed)); };
   element("selectionClose").onclick = () => { state.selection = null; renderSelection(); };
   element("addPlaceButton").onclick = addSelectionAsPlace;
@@ -1009,7 +1040,8 @@ async function start() {
     throw new Error("The data files of this site do not belong together (stations and walking tables). Nothing was calculated.");
   renderAbout();
   loadingText = "Loading the tiles of Germany…"; renderStatus();
-  tiles = await loadTiles(manifest, (fraction) => { loadingText = "Loading the tiles of Germany… " + Math.round(fraction * 100) + "%"; renderStatus(); });
+  tiles = await loadTiles(manifest, (fraction) => { loadingText = "Loading the tiles of Germany… " + Math.round(fraction * 100) + "%"; renderStatus(); }, trial.tiles);
+  if (tiles.tileSet) renderAbout();
   restore();
   accumulator = createAccumulator(tiles.count);
   // If the device closed the page in the middle of a long list (no memory left), the mark is still there: do not run into it again.
@@ -1034,7 +1066,7 @@ async function start() {
       // Painted at once when it is the first picture or the only calculation open (one place added). In the middle of a
       // list the picture changes with every place anyway; there the tiles sent ahead join the next painting.
       // The coarse preview that follows the tiles in view changes nothing in view: it is taken in without painting.
-      if (!combining && (!tileValues || calculations.openCount() <= 1)) showValues(Boolean(tileValues) && calculations.state.partialStage > 0);
+      if (!combining && (!tileValues || calculations.openCount() <= 1)) showValues(Boolean(tileValues) && calculations.state.partialAfterView);
     }
   });
   calculations.setFirstTilesSource(tilesToDoFirst);
@@ -1051,7 +1083,7 @@ async function start() {
     valueOfTile: (tile) => (tileValues ? tileValues[tile] : null), hourlyMinutes: (placeNumber, tile) => { const job = countedJobs[placeNumber], hours = job && (calculations.hoursInMemory(job, tile) || (calculations.watched.tile === tile && calculations.watched.hours.get(calculations.keyOf(job)))); return hours ? Array.from(hours) : null; },
     store, allValues: () => tileValues, tilesAhead: () => tilesAheadCount, tilesNotYet: () => (tilesNotYet ? tilesNotYet.reduce((sum, mark) => sum + mark, 0) : 0), tilesInViewFirst,
     countedPlaces: () => countedJobs.length, shares: () => Array.from(shares || []), isCombining: () => combining,
-    drawn: () => drawn, map: mapView.map, linkToShownList,
+    drawn: () => drawn, map: mapView.map, linkToShownList, tileAtPoint: (latitude, longitude) => tileAt(tiles, latitude, longitude), lastPaintMilliseconds: () => lastPaintMilliseconds,
     // share of the hexagon picture that is painted (for the checks)
     paintedShare: () => { const canvas = mapView.hexagonCanvas, pixels = canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height).data; let painted = 0, looked = 0; for (let at = 3; at < pixels.length; at += 4 * 97) { looked++; if (pixels[at] > 0) painted++; } return painted / looked; }, backgroundAvailable: () => backgroundAvailable };
   removeOutdatedDataFiles(manifest);

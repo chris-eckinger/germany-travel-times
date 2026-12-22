@@ -9,7 +9,7 @@
 // cannot share the timetable: that needs memory shared between threads, which the site's host does not allow). How many
 // is decided from what the device reports (engineLimitOf below); one is always possible. A second engine is only
 // started when there is enough to do for it, and the extra engines are released soon after the work is done.
-import { settings } from "./settings.js?v=26c9a34f9c";
+import { settings } from "./settings.js?v=d2b7cd4497";
 
 const megabytes = (bytes) => Math.round(bytes / 1048576);
 
@@ -47,9 +47,13 @@ export function createCalculations(manifest, tiles, store, onChange) {
   let wanted = [], nextIdentifier = 1, useCounter = 0, waitingSince = 0, waitedFor = "";
 
   const isPhone = isPhoneDevice();
-  const resultsKeptInMemory = isPhone ? settings.resultsKeptInMemoryOnPhones : settings.resultsKeptInMemory;
+  // ON TRIAL: a finer tile set has more tiles than the manifest's own, and a result is that much larger: fewer are held.
+  const resultsKeptInMemory = Math.max(1, Math.floor((isPhone ? settings.resultsKeptInMemoryOnPhones : settings.resultsKeptInMemory) * manifest.tiles.count / tiles.count));
   state.engineLimit = engineLimitOf(isPhone, navigator.hardwareConcurrency, navigator.deviceMemory);
-  const keyOf = (job) => job.identifierText + "|" + job.direction + "|" + job.kindOfDay + "|" + job.ticketMode;
+  if (tiles.count > 4 * manifest.tiles.count) state.engineLimit = Math.min(state.engineLimit, 2);     // ON TRIAL: all tiles fine; each engine then holds about 0.4 GB more
+  // ON TRIAL: results of a finer tile set carry its name, so that they never mix with those of today's tiles.
+  const keySuffix = tiles.tileSet ? "|" + tiles.tileSet : "";
+  const keyOf = (job) => job.identifierText + "|" + job.direction + "|" + job.kindOfDay + "|" + job.ticketMode + keySuffix;
   const keyFrom = (jobOrKey) => (typeof jobOrKey === "string" ? jobOrKey : keyOf(jobOrKey));
   // A timetable in memory serves one kind of day in one ticket mode.
   const fits = (engine, job) => job.kindOfDay === engine.kindOfDay && job.ticketMode === engine.ticketMode;
@@ -84,7 +88,7 @@ export function createCalculations(manifest, tiles, store, onChange) {
   function startEngine(kindOfDay, ticketMode) {
     const engine = { worker: null, kindOfDay, ticketMode, ready: false, running: null, loadingText: "Starting", loadSeconds: 0, loadSecondsNotYetShown: 0, memoryMegabytes: 0, idleTimer: null };
     state.failure = "";
-    engine.worker = new Worker(new URL("worker.js?v=26c9a34f9c", import.meta.url), { type: "module" });
+    engine.worker = new Worker(new URL("worker.js?v=d2b7cd4497", import.meta.url), { type: "module" });
     engine.worker.onmessage = (event) => receive(engine, event.data);
     engine.worker.onerror = (event) => fail(engine, "The calculation stopped: " + (event.message || "the background worker could not run") + ". The device may have too little free memory.");
     const day = manifest.days[kindOfDay];
@@ -118,6 +122,7 @@ export function createCalculations(manifest, tiles, store, onChange) {
         const key = keyOf(engine.running), parts = message.stage ? partials.get(key) || [] : [];
         parts.push({ tiles: message.tiles, minutes: message.minutes, standsFor: engine.running.stagesStandFor[message.stage] });
         partials.set(key, parts); state.partialCount++; state.partialStage = message.stage;
+        state.partialAfterView = message.stage > 0 && !engine.running.stagesStandFor[0];        // a preview that follows the tiles in view changes nothing in view
       }
     }
     else if (message.type === "result" && engine.running && engine.running.identifier === message.identifier) {

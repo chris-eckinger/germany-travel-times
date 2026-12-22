@@ -223,3 +223,17 @@ The tests assumed 1.25. On these paths 1.33 is closer, and more for short distan
 - Northern Emsland (around 53.0° N, 7.3° E) has almost no bus stops in the feed. Tiles there list stations 10 km and more away. That is a gap in the timetable feed, not in the paths.
 - Why the old rules give 585 here and 575 in the old pipeline was not traced further than "newer timetable and newer map".
 - The refresh rule of `TECHNICAL-NOTES.md`, section 7 (walk only for new or moved stations) is not built. A full rebuild takes 9 minutes after the download, so it is not needed.
+
+## On trial: finer tiles (resolution 9)
+
+For the trial with finer tiles (`DECISIONS.md`, 22 Dec 2026) the tables were built once more for the seven resolution-9 children of every tile. The tile list is every child of every tile of `data/walking/germany/plain`, sorted by H3 id (3,760,505 tiles); building the tables took 13 minutes on the cloud machine:
+
+```
+python3 -I walking/make_fine_tile_list.py data/walking/germany/plain data/walking/work/tiles_germany_fine.bin
+walking/target/release/build_walking_tables data/osm/walk_graph data/walking/work/tiles_germany_fine.bin data/walking/work/stations_input.bin \
+    data/walking/germany-fine/plain --tiles-per-part 400000
+python3 -I walking/make_trial_tiles.py data/walking/germany-fine/plain data/walking/germany/plain data/work/tile-population.bin \
+    data/raw/census/Zensus2022_Bevoelkerungszahl.zip data/built/native/stations.raw.bin data/walking/germany-fine/trial
+```
+
+The second command writes the files the website serves, in two groups (children of the tiles with at least 20 residents; children of the rest), each tile with its residents from the census grid. `package_site.py` publishes them when the folder `data/walking/germany-fine/trial` exists.

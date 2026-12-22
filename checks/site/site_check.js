@@ -1184,6 +1184,74 @@ async function runLinks(sizeName, browser) {
   await context.close();
 }
 
+// ON TRIAL: the finer tile sets. At laptop size a place is calculated in each set and the results are kept apart from
+// those of today's tiles; at phone size a set that is not offered on phones stays switched off.
+const TILE_SETS_ON_TRIAL = [{ key: "fine", resolutions: [9], notOnPhones: true }];
+async function runTileSets(sizeName, browser) {
+  const isPhone = sizeName === "phone";
+  const context = await browser.newContext(SIZES[sizeName]), page = await context.newPage();
+  const pageErrors = [];
+  page.on("pageerror", (error) => pageErrors.push(error.message));
+  page.on("dialog", (dialog) => dialog.accept());
+  await context.route("https://photon.komoot.io/**", (route) => route.abort("connectionreset"));
+  let trialBytes = 0;
+  page.on("response", (response) => { if (response.url().includes("/data/trial-tiles-")) trialBytes += Number(response.headers()["content-length"] || 0); });
+  const openFresh = async (fragment) => { await page.goto("about:blank"); await page.goto(address + fragment); await page.waitForFunction(() => globalThis.germanyTravelTimes && germanyTravelTimes.calculations && document.querySelectorAll("#listSelect option").length > 1, null, { timeout: 300000 }); };
+  const complete = () => page.waitForFunction(() => germanyTravelTimes.state.places.length && germanyTravelTimes.isComplete() && !germanyTravelTimes.isCombining(), null, { timeout: 300000, polling: 100 });
+  const look = () => page.evaluate(() => { const place = germanyTravelTimes.state.places[0], values = germanyTravelTimes.allValues();
+    return { tiles: germanyTravelTimes.tiles.count, ofToday: germanyTravelTimes.manifest.tiles.count, hash: location.hash, chosen: (document.querySelector("#tilesSwitch button.on") || {}).textContent || "", shown: !document.querySelector("#trialSection").hidden,
+      disabled: [...document.querySelectorAll("#tilesSwitch button")].filter((button) => button.disabled).map((button) => button.textContent), note: document.querySelector("#tilesNote").textContent,
+      values: values ? values.length : 0, calculations: germanyTravelTimes.calculations.state.finishedCount, placeResolution: place ? globalThis.h3.getResolution(place.identifierText) : 0, placeValue: place && values ? values[place.tile] : -1,
+      placeIdentifier: place ? place.identifierText : "", kept: germanyTravelTimes.store ? germanyTravelTimes.store.usage().count : -1 }; });
+
+  // A normal visitor: nothing of the finer tiles is downloaded.
+  await openFresh("");
+  const normal = await look();
+  check("tile sets: without the trial address the page has today's tiles and downloads none of the finer ones", normal.tiles === normal.ofToday && trialBytes === 0 && !normal.shown, normal.tiles + " tiles, " + trialBytes + " bytes of finer tiles downloaded");
+
+  for (const set of TILE_SETS_ON_TRIAL) {
+    await openFresh("#trials=1&tiles=" + set.key);
+    const opened = await look();
+    if (isPhone && set.notOnPhones) {
+      check("tile sets: \"" + set.key + "\" is not offered at phone size: the page stays on today's tiles, the choice is greyed out with a reason, and the address drops it",
+        opened.tiles === opened.ofToday && opened.disabled.length >= 1 && /memory/.test(opened.note) && opened.hash === "#trials=1" && opened.chosen === "Today", JSON.stringify(opened));
+      continue;
+    }
+    if (isPhone) continue;
+    // A place in the middle of a city, calculated in this set.
+    await page.evaluate(() => { const tile = germanyTravelTimes.tileAtPoint(50.1109, 8.6821); germanyTravelTimes.map.jumpTo({ center: [8.6821, 50.1109], zoom: 13 });
+      germanyTravelTimes.state.selection = { tile, name: "Frankfurt, city centre", named: true }; document.getElementById("selectionCard").hidden = false; document.getElementById("addPlaceButton").disabled = false; document.getElementById("addPlaceButton").click(); });
+    await complete();
+    await page.waitForFunction(() => germanyTravelTimes.allKept(), null, { timeout: 300000, polling: 200 });
+    await page.waitForTimeout(800);
+    const calculated = await look();
+    // The pointer on the place's tile: the tooltip names that tile's value; the outline drawn for the place is the fine tile's.
+    const spot = await page.evaluate(() => { const place = germanyTravelTimes.state.places[0], tiles = germanyTravelTimes.tiles, point = germanyTravelTimes.map.project([tiles.longitudeE7[place.tile] / 1e7, tiles.latitudeE7[place.tile] / 1e7]), box = document.querySelector("#map").getBoundingClientRect();
+      const ring = globalThis.h3.cellToBoundary(place.identifierText), metres = Math.max(...ring.map((corner) => Math.hypot((corner[0] - ring[0][0]) * 111320, (corner[1] - ring[0][1]) * 111320 * Math.cos(corner[0] * Math.PI / 180))));
+      return { x: box.left + point.x, y: box.top + point.y, acrossMetres: Math.round(metres), drawn: germanyTravelTimes.drawn().count, residents: tiles.population[place.tile] }; });
+    await page.mouse.move(spot.x + 2, spot.y + 2); await page.waitForTimeout(400);
+    const tooltip = await page.evaluate(() => (document.querySelector("#tooltip").hidden ? "" : document.querySelector("#tooltip").textContent));
+    check("tile sets: in \"" + set.key + "\" a place is calculated on the finer tiles: its own tile is a fine one with a value of about nothing, and every tile has a value",
+      opened.tiles > 2 * opened.ofToday && calculated.values === opened.tiles && set.resolutions.includes(calculated.placeResolution) && calculated.placeResolution === 9 && calculated.placeValue >= 0 && calculated.placeValue < 2 && calculated.calculations === 1 && calculated.chosen !== "Today" && calculated.hash.includes("tiles=" + set.key),
+      opened.tiles + " tiles (" + (opened.tiles / opened.ofToday).toFixed(2) + " times today's); the place's tile " + calculated.placeIdentifier + " at resolution " + calculated.placeResolution + ", " + calculated.placeValue.toFixed(1) + " min; " + (trialBytes / 1e6).toFixed(1) + " MB of finer tiles downloaded so far");
+    check("tile sets: in \"" + set.key + "\" the tooltip and the outline fit the fine tile", /min/.test(tooltip) && spot.acrossMetres > 250 && spot.acrossMetres < 450 && spot.drawn > 0,
+      "tooltip: " + tooltip.slice(0, 80) + "; the place's tile is " + spot.acrossMetres + " m across (a tile of today about 920 m), " + spot.residents + " residents; " + spot.drawn + " tiles painted at zoom 13");
+    // Back to today's tiles: the place is the tile of today around it, with a result of its own; then the finer set again, read from what was kept.
+    await openFresh("#trials=1"); await complete();
+    await page.waitForFunction(() => germanyTravelTimes.allKept(), null, { timeout: 300000, polling: 200 });
+    const back = await look();
+    await openFresh("#trials=1&tiles=" + set.key); await complete();
+    const again = await look();
+    check("tile sets: the results of \"" + set.key + "\" are kept apart from those of today's tiles: back on today's tiles the place is calculated anew on today's tiles, and the finer set then reads its own result again without a calculation",
+      back.tiles === back.ofToday && back.values === back.ofToday && back.placeResolution === 8 && back.calculations === 1 && back.placeValue >= 0 && back.placeValue < 2 && back.kept >= calculated.kept + 1
+        && again.tiles === opened.tiles && again.values === opened.tiles && again.calculations === 0 && again.placeIdentifier === calculated.placeIdentifier,
+      "today: " + back.values + " values, place tile " + back.placeIdentifier + ", " + back.calculations + " calculation, " + back.kept + " results kept; \"" + set.key + "\" again: " + again.values + " values, " + again.calculations + " calculations, place tile " + again.placeIdentifier);
+    await page.evaluate(() => document.getElementById("placesClear").click());
+  }
+  check("tile sets: no script errors on the page", pageErrors.length === 0, pageErrors.join(" | "));
+  await context.close();
+}
+
 // The order of calculating a list: the place nearest the weighted middle first, then list order. The same three places
 // in two orders, one engine: both start with the middle place and end with exactly the same values.
 async function runOrder(sizeName, browser) {
@@ -1216,7 +1284,7 @@ async function runOrder(sizeName, browser) {
 
 // node site_check.js [quick | thorough | order] [laptop | phone]      order: only the check of the order of calculating a list
 (async () => {
-  const words = process.argv.slice(2), isQuick = words.includes("quick") || words.includes("order") || words.includes("links"), sizeNames = ["laptop", "phone"].filter((name) => !words.some((word) => word in SIZES) || words.includes(name));
+  const words = process.argv.slice(2), isQuick = words.includes("quick") || words.includes("order") || words.includes("links") || words.includes("tiles"), sizeNames = ["laptop", "phone"].filter((name) => !words.some((word) => word in SIZES) || words.includes(name));
   fs.mkdirSync(screenshotFolder, { recursive: true });
   checkFiles();
   const server = spawn("python3", ["-m", "http.server", String(port), "--bind", "127.0.0.1"], { cwd: siteFolder, stdio: "ignore" });
@@ -1228,8 +1296,9 @@ async function runOrder(sizeName, browser) {
     try {
       if (words.includes("order")) await runOrder(sizeName, browser);
       else if (words.includes("links")) await runLinks(sizeName, browser);
-      else if (isQuick) { await runQuick(sizeName, browser); await runViewFirst(sizeName, browser); await runLinks(sizeName, browser); }
-      else { await runSize(sizeName, browser, memory); await runLists(sizeName, browser, memory); await runReadyMade(sizeName, browser, memory); await runViewFirst(sizeName, browser); await runLinks(sizeName, browser); await runOrder(sizeName, browser); }
+      else if (words.includes("tiles")) await runTileSets(sizeName, browser);
+      else if (isQuick) { await runQuick(sizeName, browser); await runViewFirst(sizeName, browser); await runLinks(sizeName, browser); await runTileSets(sizeName, browser); }
+      else { await runSize(sizeName, browser, memory); await runLists(sizeName, browser, memory); await runReadyMade(sizeName, browser, memory); await runViewFirst(sizeName, browser); await runLinks(sizeName, browser); await runTileSets(sizeName, browser); await runOrder(sizeName, browser); }
     } catch (error) { failure = failure || error; console.log("\nThe check stopped at " + sizeName + " size: " + (error && error.stack || error)); }
     finally { memory.stop(); await browser.close(); await browserServer.close(); }
   });

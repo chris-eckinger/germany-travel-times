@@ -1,6 +1,6 @@
 {
  "format": "containers GTTDATA1, see prep/README.md and walking/README.md",
- "packaged": "2026-12-21",
+ "packaged": "2026-12-22",
  "feed": {
   "source": "https://download.gtfs.de/germany/free/latest.zip",
   "version": "latest-free-20261219",
@@ -169,6 +169,113 @@
  "libraries": {
   "maplibre-gl 5.24.2": "BSD 3-Clause, https://github.com/maplibre/maplibre-gl-js/blob/v5.24.2/LICENSE.txt",
   "h3-js 4.5.0": "Apache 2.0, https://github.com/uber/h3-js/blob/master/LICENSE"
+ },
+ "tile_sets_on_trial": {
+  "resolution": 9,
+  "least_residents": 20,
+  "bytes": 85882188,
+  "groups": {
+   "split": {
+    "tiles": 1264074,
+    "access_entries": 8588004,
+    "parts": [
+     {
+      "tiles": 400000,
+      "access_entries": 2774559,
+      "file": {
+       "file": "data/trial-tiles-split-000.a3344ae512.bin",
+       "bytes": 10648222
+      }
+     },
+     {
+      "tiles": 400000,
+      "access_entries": 2670969,
+      "file": {
+       "file": "data/trial-tiles-split-001.f9e38dbd1b.bin",
+       "bytes": 10370070
+      }
+     },
+     {
+      "tiles": 400000,
+      "access_entries": 2715732,
+      "file": {
+       "file": "data/trial-tiles-split-002.fb7ac4c031.bin",
+       "bytes": 10600341
+      }
+     },
+     {
+      "tiles": 64074,
+      "access_entries": 426744,
+      "file": {
+       "file": "data/trial-tiles-split-003.93888c2170.bin",
+       "bytes": 1685269
+      }
+     }
+    ]
+   },
+   "rest": {
+    "tiles": 2496431,
+    "access_entries": 13632427,
+    "parts": [
+     {
+      "tiles": 400000,
+      "access_entries": 2117966,
+      "file": {
+       "file": "data/trial-tiles-rest-000.a5530c3a9f.bin",
+       "bytes": 8239819
+      }
+     },
+     {
+      "tiles": 400000,
+      "access_entries": 2337664,
+      "file": {
+       "file": "data/trial-tiles-rest-001.75312a7c95.bin",
+       "bytes": 8780359
+      }
+     },
+     {
+      "tiles": 400000,
+      "access_entries": 2293807,
+      "file": {
+       "file": "data/trial-tiles-rest-002.27cf23236a.bin",
+       "bytes": 8600569
+      }
+     },
+     {
+      "tiles": 400000,
+      "access_entries": 2031904,
+      "file": {
+       "file": "data/trial-tiles-rest-003.3fb42e3462.bin",
+       "bytes": 7979025
+      }
+     },
+     {
+      "tiles": 400000,
+      "access_entries": 2186827,
+      "file": {
+       "file": "data/trial-tiles-rest-004.6bc14e3c9c.bin",
+       "bytes": 8549550
+      }
+     },
+     {
+      "tiles": 400000,
+      "access_entries": 2185033,
+      "file": {
+       "file": "data/trial-tiles-rest-005.ad530e6425.bin",
+       "bytes": 8484016
+      }
+     },
+     {
+      "tiles": 96431,
+      "access_entries": 479226,
+      "file": {
+       "file": "data/trial-tiles-rest-006.f707a947f1.bin",
+       "bytes": 1944948
+      }
+     }
+    ]
+   }
+  }
  },
  "prestored": {
   "tolerance_minutes": 1,

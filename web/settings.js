@@ -123,5 +123,9 @@ export const LINE_TRIALS = [
   { key: "edged", label: "Edged", colour: "rgba(20,20,26,0.6)", cssWidth: 1, edgeColour: "rgba(255,255,255,0.75)", edgeCssWidth: 2.6 },
   { key: "early", label: "Dark, sooner", colour: "rgba(20,20,26,0.42)", cssWidth: 1, fromZoom: 10.5 },
 ];
+// Tile sets: the tiles of today; "mixed", where the tiles with at least 20 residents are split into their seven finer
+// children; "fine", where every tile is. The finer sets are fetched only when chosen, have no ready-made results and
+// are not prepared in the background. notOnPhones: not offered on a phone.
+export const TILE_SET_TRIALS = [{ key: "today", label: "Today" }, { key: "fine", label: "All fine", notOnPhones: true }];
 export const DIRECTIONS = [{ key: "from", label: "← from the places" }, { key: "to", label: "→ to the places" }];
 

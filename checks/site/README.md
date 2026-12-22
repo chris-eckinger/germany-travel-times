@@ -2,9 +2,9 @@
 
 ```
 python3 -I package_site.py              # build site/ first
-node checks/site/site_check.js quick    # before every publish: 65 checks, about 3 minutes
-node checks/site/site_check.js          # the full check, laptop and phone size side by side: 208 checks, about 12 minutes
-node checks/site/site_check.js thorough # the full check plus the list of all 49 sections calculated in the page: 216 checks, about 13 minutes
+node checks/site/site_check.js quick    # before every publish: 73 checks, about 6 minutes
+node checks/site/site_check.js          # the full check, laptop and phone size side by side: 216 checks, about 14 minutes
+node checks/site/site_check.js thorough # the full check plus the list of all 49 sections calculated in the page: 224 checks, about 15 minutes
 node checks/site/site_check.js links    # only: direct links to the ready-made lists (about 1 minute)
 node checks/site/site_check.js order    # only: a list starts with its central place and the result does not depend on the order (under 1 minute)
 node checks/site/site_check.js phone    # one size only (works with every mode)
@@ -53,3 +53,7 @@ Then, in a third page, the ready-made results and the background: "ESN East" mus
 **Added on 21 Dec 2026 with the direct links.** Nine checks per size, in the quick and the full check: an address that names a ready-made list and a view opens them on a first visit without a calculation; the same after a reload; "Copy link" puts the link on the clipboard and says so; the address follows the view; an edit of the list takes the name out of the address and hides "Copy link"; a visitor with own places in no list is asked first, and "Cancel" keeps them; a link put into the open page's address opens that list; an unknown name leaves the page as it was, with a note; no script errors.
 
 **Added on 21 Dec 2026 with the trial address.** One check per size, with the link checks: the trial switches show only with "trials" in the address, the choices stand in the address and survive a reload, "Copy link" never carries them, and a normal link shows the page's own settings again.
+
+`node checks/site/site_check.js tiles` runs only the checks of the finer tile sets (on trial): at laptop size a place is calculated in each set, the tooltip and outline fit the fine tile, and the results stay apart from those of today's tiles; at phone size a set that is not offered there stays greyed out. Without the trial address nothing of the finer tiles is downloaded.
+
+Some checks hold a time limit (for example "the visitor's own starts within 5 s"). On a slow or busy machine one of them can fail without a fault in the page: on 22 Dec 2026 the published state itself failed one of them on the cloud machine, which that day took about a third longer for everything.

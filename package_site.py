@@ -247,6 +247,21 @@ def main():
                     "direct_walk_detour_factor": 1.33},
         "libraries": VENDOR_LICENCES,
     }
+    # ON TRIAL: the files of the finer tiles (walking/make_trial_tiles.py), where they have been built. The page fetches
+    # them only when a trial choice asks for them.
+    trial_folder = os.path.join(REPOSITORY, "data", "walking", "germany-fine", "trial")
+    if os.path.exists(os.path.join(trial_folder, "summary.json")):
+        trial = json.load(open(os.path.join(trial_folder, "summary.json")))
+        assert trial["stations_identifier"] == stations_identifier, "data/walking/germany-fine was built for other stations than data/built"
+        groups, trial_bytes = {}, 0
+        for name, group in trial["groups"].items():
+            parts = [{"tiles": part["tiles"], "access_entries": part["access_entries"],
+                      "file": publish(os.path.join(trial_folder, part["file"]), "trial-tiles-" + part["file"].removesuffix(".bin"), "bin")} for part in group["parts"]]
+            groups[name] = {"tiles": group["tiles"], "access_entries": group["access_entries"], "parts": parts}
+            trial_bytes += group["bytes"]
+        manifest["tile_sets_on_trial"] = {"resolution": trial["resolution"], "least_residents": trial["least_residents"], "bytes": trial_bytes, "groups": groups}
+        print(f"finer tiles on trial: {sum(len(group['parts']) for group in groups.values())} files, {trial_bytes / 1e6:.1f} MB")
+
     # 5. ready-made results of the prestored lists
     if "--without-prestored" not in sys.argv:
         prestored_folder = os.path.join(REPOSITORY, "data", "prestored")
@@ -284,4 +299,5 @@ def main():
     print(f"site written to {site_folder}: {total / 1e6:.1f} MB in total, largest file {largest[1]} with {largest[0] / 1e6:.1f} MB")
 
 
-main()
+if __name__ == "__main__":
+    main()
