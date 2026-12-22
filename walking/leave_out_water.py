@@ -6,8 +6,7 @@ make_tiles.py cuts away the sea along the coastline. Lakes, lagoons and closed-o
 inside the coastline and stay. Here a coarse tile goes when at least half of it is water (OpenStreetMap: natural=water,
 bays, tidal flats, or outside the land) and it has no residents, no stop of any of the stations files and no path. So
 dykes with a road, inhabited islands and harbours with a stop stay. Tiles with residents, and so all fine ones, are left alone.
-Written: tiles.bin, population.bin, counts.json as in make_country_tiles.py. Needs `pip install osmium shapely h3`.
-LOCATION_INDEX=sparse_file_array,<file> keeps the positions of all nodes in a file: Germany needs more than 7 GB for them.
+Written: tiles.bin, population.bin, counts.json as in make_country_tiles.py, and water-tiles.json, the tiles left out. Needs `pip install osmium shapely h3`.
 """
 import json
 import os
@@ -57,10 +56,18 @@ land = shapely.from_geojson(json.dumps(json.load(open(land_path))["geometry"]))
 shapely.prepare(land)
 is_water = ~shapely.contains(land, points)
 tree = shapely.STRtree(points)
+# Only the water itself is taken out of the file first: the positions of all nodes of Germany would need more than 7 GB.
+is_wanted = lambda tags: tags.get("natural") in ("water", "bay", "strait") or tags.get("wetland") == "tidalflat"
+water_path = f"{output}/water.osm.pbf"
+with osmium.BackReferenceWriter(water_path, ref_src=pbf, overwrite=True, relation_depth=0) as writer:
+    for thing in osmium.FileProcessor(pbf, osmium.osm.WAY | osmium.osm.RELATION).with_filter(osmium.filter.KeyFilter("natural", "wetland")):
+        if is_wanted(thing.tags):
+            writer.add(thing)
+print("water taken out of the file", flush=True)
 factory, areas, broken = osmium.geom.WKBFactory(), 0, 0
-processor = osmium.FileProcessor(pbf).with_locations(os.environ.get("LOCATION_INDEX", "flex_mem")).with_areas(osmium.filter.KeyFilter("natural")).with_filter(osmium.filter.EntityFilter(osmium.osm.AREA))
+processor = osmium.FileProcessor(water_path).with_areas(osmium.filter.KeyFilter("natural")).with_filter(osmium.filter.EntityFilter(osmium.osm.AREA))
 for area in processor:
-    if area.tags.get("natural") not in ("water", "bay", "strait") and area.tags.get("wetland") != "tidalflat":
+    if not is_wanted(area.tags):
         continue
     try:
         shape = shapely.from_wkb(factory.create_multipolygon(area))
@@ -79,5 +86,6 @@ tiles[kept].tofile(f"{output}/tiles.bin")
 population[kept].tofile(f"{output}/population.bin")
 counts.update(coarse=counts["coarse"] - len(gone), left_out_as_water=len(gone))
 json.dump(counts, open(f"{output}/counts.json", "w"), indent=1)
-np.save(f"{output}/water_tiles.npy", tiles["h3"][gone])
+json.dump({"source": "OpenStreetMap, ODbL", "tiles": [h3.int_to_str(cell) for cell in tiles["h3"][gone].tolist()]}, open(f"{output}/water-tiles.json", "w"), separators=(",", ":"))
 print(f"{areas:,} water areas ({broken} could not be read); {len(gone):,} tiles left out as water, {int((share < WATER_SHARE).sum()):,} empty ones stay")
+os.remove(water_path)
