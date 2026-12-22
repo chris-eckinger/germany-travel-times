@@ -1,16 +1,19 @@
 #!/bin/bash
 # Builds France by itself, without any other country. countries/france.md says what each step does and why France needs its own.
 #
-#   ./build_france.sh [download|graph|tiles|timetable|days|walking|pack|check] ...      without a step: all of them, in this order
+#   ./build_france.sh [download|graph|tiles|timetable|days|walking|check|pack] ...      without a step: all of them, in this order
+#
+# VERSION=open|odbl|full says which timetables may be used: Licence Ouverte only (the one that is published), ODbL as well, or everything.
+# Each version has its own folder data/france/<version>; "check" and "pack" work on it. "pack" refuses anything but "open" until that is allowed.
 #
 # Needs in data/france/raw: openstreetmap.osm.pbf and kontur_population.gpkg (addresses in countries/france.md), about 45 GB of free disk
 # and 15 GB of memory. Leaves the finished files in country-data/france. The graph stays in data/france/work for the joining.
 set -euo pipefail
 cd "$(dirname "$0")"
-data=data/france; work=$data/work; relation=2202162
-mkdir -p "$work/tmp" "$data/raw/catalogue"
+data=data/france; work=$data/work; relation=2202162; version=${VERSION:-open}; own=$data/$version
+mkdir -p "$own/work/tmp" "$work" "$data/raw/catalogue"
 
-for step in ${*:-download graph tiles timetable days walking pack check}; do
+for step in ${*:-download graph tiles timetable days walking check pack}; do
   echo "== France: $step"
   case $step in
     download)    # about 560 files from the addresses in the national catalogue, one connection per site
@@ -24,23 +27,27 @@ for step in ${*:-download graph tiles timetable days walking pack check}; do
       python3 -I walking/make_country_tiles.py "$work/tiles_coarse.bin" "$work/none.bin" "$data/raw/kontur_population.gpkg" 20 "$work/tiles" ;;
     timetable)
       python3 -I prep/france_load.py "$data/raw/feeds" "$work/feeds"
-      python3 -I prep/france_merge.py "$work/feeds" "$data/raw/feeds/index.json" countries/france-sources.json "$work/land.geojson" "$work" "$data/raw/timetable.zip"
-      python3 -I prep/prepare_country.py france "$work/feed.duckdb" ;;
-    days)
-      python3 -I prep/select_service_days.py "$work/feed.duckdb" "$work/tmp" weekday=20270107 friday=20270108 saturday=20270109 sunday=20270110
-      python3 -I prep/build_stations.py "$work/feed.duckdb" "$work/tmp" "$data/built"
-      python3 -I prep/build_change_times.py "$data/raw/timetable.zip" "$work/feed.duckdb" "$data/built/change-times.bin"
-      for kind in weekday friday saturday sunday; do python3 -I prep/build_service_day.py "$work/feed.duckdb" "$work/tmp" $kind "$data/built" france "france=$work/land.geojson"; done ;;
+      [ -e "$work/platforms.json" ] || python3 -I walking/france_platforms.py "$data/raw/openstreetmap.osm.pbf" "$work/platforms.json"
+      python3 -I prep/france_merge.py "$work/feeds" "$data/raw/feeds/index.json" countries/france-sources.json "$own/work" "$own/timetable.zip" "$version" "$work/platforms.json"
+      python3 -I prep/prepare_country.py france "$own/work/feed.duckdb" ;;
+    days)        # all trips of a kind of day stand on one date in the joined timetable, whatever date their file gave
+      python3 -I prep/select_service_days.py "$own/work/feed.duckdb" "$own/work/tmp" weekday=20270107 friday=20270108 saturday=20270109 sunday=20270110
+      python3 -I prep/build_stations.py "$own/work/feed.duckdb" "$own/work/tmp" "$own/built"
+      python3 -I prep/build_change_times.py "$own/timetable.zip" "$own/work/feed.duckdb" "$own/built/change-times.bin"
+      python3 -I prep/set_change_times.py france "$own/work/feed.duckdb" "$own/built" "$own/built/change-times.bin"
+      for kind in weekday friday saturday sunday; do python3 -I prep/build_service_day.py "$own/work/feed.duckdb" "$own/work/tmp" $kind "$own/built" france "france=$work/land.geojson"; done ;;
     walking)
-      python3 -I walking/leave_out_water.py "$data/raw/openstreetmap.osm.pbf" "$work/walk_graph" "$work/land.geojson" "$work/tiles" "$work/tiles_on_land" "$data/built/stations.raw.bin"
-      python3 -I walking/pack_country.py prepare "$data/built/stations.raw.bin" "$work/own_stations.bin"
-      rm -rf "$work/walk"
-      walking/target/release/build_walking_tables "$work/walk_graph" "$work/tiles_on_land/tiles.bin" "$work/own_stations.bin" "$work/walk"
-      python3 -I walking/pack_country.py finish "$work/tiles_on_land" "$work/walk" "$data/tiles" ;;
-    pack)
-      python3 -I prep/france_pack.py "$data" country-data/france countries/france.md ;;
+      python3 -I walking/leave_out_water.py "$data/raw/openstreetmap.osm.pbf" "$work/walk_graph" "$work/land.geojson" "$work/tiles" "$own/work/tiles_on_land" "$own/built/stations.raw.bin"
+      python3 -I walking/pack_country.py prepare "$own/built/stations.raw.bin" "$own/work/own_stations.bin"
+      rm -rf "$own/work/walk"
+      walking/target/release/build_walking_tables "$work/walk_graph" "$own/work/tiles_on_land/tiles.bin" "$own/work/own_stations.bin" "$own/work/walk"
+      python3 -I walking/pack_country.py finish "$own/work/tiles_on_land" "$own/work/walk" "$own/tiles"
+      for part in north south; do [ -e "$work/border-strip-$part.bin" ] || python3 -I walking/border_strip.py pack "$work/walk_graph" "$work/land.geojson" "$work/border-strip-$part.bin" $part; done
+      [ -e "$work/border-strip-ports.bin" ] || python3 -I walking/border_strip.py pack "$work/walk_graph" - "$work/border-strip-ports.bin" $(cat countries/france-ports.txt) ;;
     check)
-      python3 -I prep/france_check.py "$data/raw/feeds" "$data/built" "$work" ;;
+      python3 -I prep/france_check.py "$data/raw/feeds" "$own/built" "$own/work" ;;
+    pack)
+      python3 -I prep/france_pack.py "$data" "$version" country-data/france countries/france.md ;;
     *) echo "unknown step $step"; exit 1 ;;
   esac
 done

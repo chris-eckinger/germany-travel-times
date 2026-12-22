@@ -37,12 +37,14 @@ def table(feed, wanted):
     with zipfile.ZipFile(f"{feeds}/{feed}/feed.zip") as archive:
         member = next((entry for entry in archive.namelist() if os.path.basename(entry).lower() == wanted + ".txt"), None)
         if member:
-            text = archive.read(member)
+            with archive.open(member) as start:
+                sample = start.read(3_000_000)
             try:
-                text = text.decode("utf-8-sig")
-            except UnicodeDecodeError:
-                text = text.decode("latin-1")
-            reader = csv.reader(io.StringIO(text, newline=""))
+                sample[:-4].decode("utf-8-sig")
+                encoding = "utf-8-sig"
+            except UnicodeDecodeError as error:
+                encoding = "utf-8-sig" if error.start > len(sample) - 12 else "latin-1"
+            reader = csv.reader(io.TextIOWrapper(archive.open(member), encoding, errors="replace", newline=""))
             heads = [head.strip().lower() for head in next(reader, [])]
             for row in reader:
                 if row:
@@ -60,7 +62,7 @@ def runs(feed, date):
 
 clock = lambda text: sum(int(part) * unit for part, unit in zip(text.strip().split(":"), (3600, 60, 1))) if text and text.strip() else None
 away = lambda a, b, c, d: math.hypot((a - c) * 111195, (b - d) * 111195 * math.cos(math.radians(a)))
-LARGE = 60_000_000                                            # stop_times.txt of the largest files takes too long to read in plain Python
+LARGE = 2_000_000_000                                         # characters of stop_times.txt; lower it for a quick look
 totals = collections.Counter()
 for number, kind in enumerate(KINDS):
     hops = np.fromfile(f"{built}/hops-{kind}.bin", dtype="<i4", offset=32).reshape(-1, 6)
@@ -74,6 +76,8 @@ for number, kind in enumerate(KINDS):
     for index, trip in enumerate(ids):
         of_file[trip.split(":", 1)[0]].append(index)
     chosen = random.sample(sorted(of_file), min(12, len(of_file)))
+    largest = sorted(of_file, key=lambda feed: -len(of_file[feed]))[number * 2:number * 2 + 2]      # two of the eight largest on each kind of day
+    chosen = largest + [feed for feed in chosen if feed not in largest]
     for feed in chosen:
         with zipfile.ZipFile(f"{feeds}/{feed}/feed.zip") as archive:
             if max((entry.file_size for entry in archive.infolist() if entry.filename.lower().endswith("stop_times.txt")), default=0) > LARGE:
@@ -92,9 +96,11 @@ for number, kind in enumerate(KINDS):
         for trip, index in picked.items():
             totals["A checked"] += 1
             mine = hops[limits[index]:limits[index + 1]]
-            published = {(stops[stop]["stop_name"].strip(), time) for _, stop, arrival, departure in calls[trip] for time in (arrival, departure) if time is not None}
-            places = {time: stop for _, stop, arrival, departure in calls[trip] for time in (arrival, departure) if time is not None}
-            same = sum(departure in places and away(latitudes[start], longitudes[start], float(stops[places[departure]]["stop_lat"]), float(stops[places[departure]]["stop_lon"])) < 1000 for start, departure in mine[:, [0, 2]].tolist())
+            places = collections.defaultdict(list)                    # several stops can have the same time
+            for _, stop, arrival, departure in calls[trip]:
+                for time in {arrival, departure} - {None}:
+                    places[time].append((float(stops[stop]["stop_lat"]), float(stops[stop]["stop_lon"])))
+            same = sum(any(away(latitudes[start], longitudes[start], *place) < 1000 for place in places.get(departure, ())) for start, departure in mine[:, [0, 2]].tolist())
             timed = sum(time is not None for _, _, _, time in calls[trip])
             good = trip in trips and trips[trip]["service_id"] in services and (same == len(mine) or same >= timed - 2)
             totals["A as published"] += good

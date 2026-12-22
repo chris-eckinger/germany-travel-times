@@ -39,6 +39,12 @@
    "80921": {
     "sunday": "20270117"
    }
+  },
+  "exchange": {
+   "83582": {
+    "saturday": "20270102",
+    "sunday": "20270103"
+   }
   }
  },
  "first": [
@@ -54,9 +60,7 @@
   "83521",
   "81026"
  ],
- "last": [
-  "11681"
- ],
+ "last": [],
  "operators_left_out": [
   "Covoit"
  ],
@@ -69,6 +73,22 @@
   "82276": "lines for pupils only: whether everyone may ride is not said, so they are left out",
   "84110": "lines for pupils only: whether everyone may ride is not said, so they are left out",
   "83631": "lines for pupils only: whether everyone may ride is not said, so they are left out",
-  "84251": "lines for pupils only: whether everyone may ride is not said, so they are left out"
- }
+  "84251": "lines for pupils only: whether everyone may ride is not said, so they are left out",
+  "11681": "FlixBus: joined once for all countries, not here"
+ },
+ "versions": {
+  "open": [
+   "lov2",
+   "fr-lo"
+  ],
+  "odbl": [
+   "lov2",
+   "fr-lo",
+   "odc-odbl"
+  ],
+  "full": null
+ },
+ "number_is_headsign": [
+  "83582"
+ ]
 }

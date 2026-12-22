@@ -99,7 +99,7 @@ def load(source, output):
             DELETE FROM times WHERE trip_id IN (SELECT trip_id FROM copies); DELETE FROM trips_out WHERE trip_id IN (SELECT trip_id FROM copies)""")
     connection.execute("""CREATE TABLE routes_out AS SELECT r.route_id, coalesce(a.agency_name, (SELECT any_value(agency_name) FROM agency), '') AS operator, coalesce(route_short_name,'') AS line, coalesce(route_long_name,'') AS line_name,
         CASE WHEN kind BETWEEN 100 AND 117 THEN 2 WHEN kind BETWEEN 200 AND 299 THEN 3 WHEN kind BETWEEN 300 AND 399 THEN 2 WHEN kind BETWEEN 400 AND 404 THEN 1 WHEN kind=405 THEN 12 WHEN kind BETWEEN 700 AND 899 THEN 3 WHEN kind BETWEEN 900 AND 999 THEN 0
-             WHEN kind BETWEEN 1000 AND 1099 OR kind=1200 THEN 4 WHEN kind BETWEEN 1300 AND 1399 THEN 6 WHEN kind=1400 THEN 7 WHEN kind BETWEEN 1500 AND 1799 THEN 3 WHEN kind BETWEEN 1100 AND 1199 THEN 1100 ELSE kind END AS route_type
+             WHEN kind BETWEEN 1000 AND 1099 OR kind=1200 THEN 4 WHEN kind BETWEEN 1300 AND 1399 THEN 6 WHEN kind=1400 THEN 7 WHEN kind BETWEEN 1500 AND 1799 THEN 3 WHEN kind BETWEEN 1100 AND 1199 THEN 1100 ELSE kind END AS route_type, kind AS route_type_original
         FROM (SELECT *, coalesce(try_cast(route_type AS INTEGER),3) AS kind FROM routes) r LEFT JOIN agency a USING(agency_id)""")
     for table, query in {"stops": "SELECT * FROM stops", "routes": "SELECT * FROM routes_out", "trips": "SELECT * FROM trips_out", "times": "SELECT * FROM times ORDER BY trip_id, place",
                          "active": "SELECT * FROM active SEMI JOIN trips_out USING(service_id)", "transfers": "SELECT * FROM transfers"}.items():
