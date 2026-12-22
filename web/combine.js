@@ -5,6 +5,7 @@
 //   usable connection to one of the places in any counted hour gets no value at all ("no connection").
 //   Two places on the same tile share one calculation; their weights add up.
 import { settings } from "./settings.js";
+import { spreadValues } from "./refine.js";
 
 const HOURS = 24;
 export const NO_CONNECTION_COLOUR = settings.noConnectionColour;
@@ -74,6 +75,35 @@ export function createAccumulator(tileCount) {
       if (!(weight > 0)) places.delete(key);
       if (!places.size) this.reset();              // also clears what rounding left behind
     },
+    // The same sums for other tiles, when a country got its small ones (refine.js): keyOf and jobFor give each place's new key and job.
+    withTiles(newStart, keyFor, jobFor) {
+      const spreadGaps = (place) => {
+        const gapTiles = [], gapHours = [];
+        place.gapTiles.forEach((tile, index) => { for (let own = newStart[tile]; own < newStart[tile + 1]; own++) { gapTiles.push(own); gapHours.push(place.gapHours[index]); } });
+        return { gapTiles: Uint32Array.from(gapTiles), gapHours: Uint32Array.from(gapHours) };
+      };
+      const next = createAccumulator(newStart[newStart.length - 1]);
+      if (places.size) next.takeState({ sums: spreadValues(sums, HOURS, newStart), weightSum, isFromFile, carriesLoss, places: [...places].map(([key, place]) => [keyFor(key), Object.assign({ weight: place.weight, job: jobFor(place.job) }, spreadGaps(place))]) }, version);
+      return next;
+    },
+    takeState(state, versionBefore) { sums = state.sums; weightSum = state.weightSum; isFromFile = state.isFromFile; carriesLoss = state.carriesLoss; version = versionBefore + 1; for (const [key, place] of state.places) places.set(key, place); },
+    // Puts the sums of the same places over some tiles in the place of what stood there, all at once. tileNumbers: which tile each
+    // tile of the other accumulator is, in rising order.
+    takeTiles(tileNumbers, other) {
+      const from = other.content();
+      for (let index = 0; index < tileNumbers.length; index++) sums.set(from.sums.subarray(index * HOURS, index * HOURS + HOURS), tileNumbers[index] * HOURS);
+      const isReplaced = new Uint8Array(tileCount);
+      for (const tile of tileNumbers) isReplaced[tile] = 1;
+      for (const [key, place] of places) {
+        const gaps = [], given = from.places.get(key);
+        place.gapTiles.forEach((tile, index) => { if (!isReplaced[tile]) gaps.push([tile, place.gapHours[index]]); });
+        given.gapTiles.forEach((tile, index) => gaps.push([tileNumbers[tile], given.gapHours[index]]));
+        gaps.sort((first, second) => first[0] - second[0]);
+        place.gapTiles = Uint32Array.from(gaps, (gap) => gap[0]); place.gapHours = Uint32Array.from(gaps, (gap) => gap[1]);
+      }
+      version++; isFromFile = false;
+    },
+    content: () => ({ sums, places }),
     // Everything above for the compact layout (compact.js): the sums, and per place what names it and its gaps.
     toCompact: () => ({ tileCount, sums, weightSum, places: [...places.values()].map((place) => ({ identifierText: place.job.identifierText, weight: place.weight })),
       gaps: [...places.values()].map((place) => ({ tiles: place.gapTiles, hours: place.gapHours })) }),

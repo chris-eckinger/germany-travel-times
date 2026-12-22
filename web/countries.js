@@ -107,6 +107,14 @@ export function describeCountries(index, keys, manifest, isFine) {
   return { keys: chosen, stationCount, homeStationCount: manifest.stations.count, parts, links, groups, offsets, isFine: areFine, resultMark, fitsEngine: largest("trips") <= LARGEST_TRIP_COUNT, mostHops: largest("hops") };
 }
 
+// How many tiles a country has, and which country (its part) a tile of the page lies in, or null for Germany. Germany's tiles come first.
+export const tileCountOf = ({ isFine, tiles: { coarse, split } }) => (isFine ? coarse.tiles - split.tiles / 7 + split.tiles : coarse.tiles);
+export function partOfTile(countries, homeCount, tile) {
+  let end = homeCount;
+  if (countries && tile >= end) for (const part of countries.parts) if (tile < (end += tileCountOf(part))) return part;
+  return null;
+}
+
 const containerOf = async (file) => readContainerDirectory(await fetchDataFile(file.file));
 
 // The number by which each station is known in the page (Int32Array over all station numbers): the lowest of all numbers that
@@ -184,7 +192,7 @@ export async function loadJoinedChangeTimes(countries, homeFile) {
 export async function addTicketLists(tiles, countries, canonical) {
   const firstTileOf = {};
   let firstTile = tiles.homeCount;
-  for (const { key, isFine, tiles: { coarse, split } } of countries.parts) { firstTileOf[key] = firstTile; firstTile += isFine ? coarse.tiles - split.tiles / 7 + split.tiles : coarse.tiles; }
+  for (const part of countries.parts) { firstTileOf[part.key] = firstTile; firstTile += tileCountOf(part); }
   if (firstTile !== tiles.count) throw new Error("The tiles of a country do not fit its walks to the stations of the ticket");
   const lists = [];
   for (const link of countries.links) {

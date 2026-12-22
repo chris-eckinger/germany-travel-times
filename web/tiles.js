@@ -3,7 +3,7 @@
 // each other, and a tile is found by its id with a binary search.
 import { fetchDataFile, readContainerDirectory, unpackStream } from "./data.js";
 import { settings } from "./settings.js";
-import { stationOfLink } from "./countries.js";
+import { stationOfLink, tileCountOf } from "./countries.js";
 
 const h3 = globalThis.h3;
 export const TILE_RESOLUTION = 8;
@@ -178,7 +178,7 @@ export async function addCountryTiles(home, countries, canonical, reportProgress
 // tiles newStart[t] .. newStart[t + 1] - 1, which are seven small ones or the same tile under another number.
 export async function refineCountryTiles(current, before, after, canonical, reportProgress) {
   const pieces = [], isNew = (part, index) => part.isFine && !before.parts[index].isFine, starts = [0, current.homeCount];
-  for (const { isFine, tiles: { coarse, split } } of before.parts) starts.push(starts[starts.length - 1] + (isFine ? coarse.tiles - split.tiles / 7 + split.tiles : coarse.tiles));
+  for (const part of before.parts) starts.push(starts[starts.length - 1] + tileCountOf(part));
   const pieceInUse = (first, end) => ({ isJoined: true, tiles: Object.assign({ count: end - first, accessOffsets: current.accessOffsets.subarray(first, end + 1), accessStations: current.accessStations, accessSeconds: current.accessSeconds },
     Object.fromEntries(["high", "low", "latitudeE7", "longitudeE7", "population"].map((name) => [name, current[name].subarray(first, end)]))) });
   pieces.push(pieceInUse(0, current.homeCount));
