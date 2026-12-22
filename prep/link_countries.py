@@ -139,6 +139,12 @@ def words(name):
     return [word for word in plain.split() if word not in ("bahnhof", "bf", "hbf", "hauptbahnhof", "gare", "station", "bus", "zob", "st", "lux", "luxembourg", "luxemburg", "nl", "dk", "f")]
 
 
+def contained(a, b):
+    """The same words in both names, or all words of the shorter one (at least two) in the longer one."""
+    a, b = set(words(a)), set(words(b))
+    return a == b or len(a & b) >= 2 and (a <= b or b <= a)
+
+
 def similar(a, b):
     a, b = words(a), words(b)
     if not a or not b:
@@ -335,17 +341,18 @@ def join_kind(kind):
                     continue
                 if not rail(item) and item.line.replace(" ", "") != following.line.replace(" ", ""):
                     continue
-                turns_back = metres_between(item.events[-2][0], following.events[1][0]) < 1000
+                away, home = metres_between(item.events[0][0], item.events[-1][0]), metres_between(item.events[0][0], following.events[-1][0])
+                turns_back = metres_between(item.events[-2][0], following.events[1][0]) < 1000 or home < away / 2
                 ends.append((wait, category(item) != category(following), id(item), id(following), item, following, turns_back))
     ends.sort(key=lambda end: end[:2])
-    used_end, used_beginning, next_of, previous_of = set(), set(), {}, {}
+    used_end, used_beginning, next_of, previous_of, seams = set(), set(), {}, {}, []
     for wait, other_category, _, _, item, following, turns_back in ends:
         if id(item) in used_end or id(following) in used_beginning:
             continue
         if turns_back:
             doubtful.append(("would turn back at the border, not joined", item, following))
             continue
-        if other_category and wait > 60:
+        if other_category:
             doubtful.append((f"other kind of train, {wait} s between, not joined", item, following))
             continue
         used_end.add(id(item))
@@ -353,7 +360,11 @@ def join_kind(kind):
         next_of[id(item)], previous_of[id(following)] = following, item
         evidence[(item.events[-1][0], following.events[0][0]) if item.events[-1][0] >= 0 else (following.events[0][0], item.events[-1][0])] += CONFIRMING_TRIPS
         handled["seam at the border station, put together"] += 1
+        seams.append(f"{wait:3} s: {item.text()} | {following.text()}")
         waits[wait] += 1
+    report(f"  seams put together: {len(seams)}")
+    for text in sorted(seams, key=lambda text: text[4:]):
+        report(f"    {text}")
     for side, item in items:
         if id(item) in next_of and id(item) not in previous_of:
             chain, here = [item], item
@@ -431,7 +442,11 @@ report("\nseconds between the two halves at a seam: " + ", ".join(f"{wait}: {cou
 for (station, code), count in evidence_of_all_days.items():
     if count >= CONFIRMING_TRIPS:
         both_trains = FIRST.train[station] and SECOND.train[-code - 1]
-        candidates.append((not both_trains, metres_between(station, code), station, code, f"{count} trips in common"))
+        metres = metres_between(station, code)
+        if metres <= SAME_STATION_METRES or both_trains or contained(FIRST.names[station], SECOND.names[-code - 1]):
+            candidates.append((not both_trains, metres, station, code, f"{count} trips in common"))
+        else:                               # two stops one after the other, served within SAME_EVENT_SECONDS; the footpath between them stays
+            report(f"  {metres:.0f} m apart with other names, kept as two stations: {FIRST.names[station]} | {SECOND.names[-code - 1]} ({count} trips in common)")
 same, reason = {}, {}
 for _, metres, station, code, why in sorted(candidates):
     # each station of the second country gets one of the first; two of the second may be one of the first (platforms of one station)
