@@ -37,6 +37,14 @@ def denmark(trip, departure, arrival):
     return trip["route_type"] == RAIL and trip["touches_germany"] and all(named)
 
 
+def trains_from_germany_as_far_as(*names):
+    """Regional trains that come from Germany or go there, on hops between stations in Germany or with one of these names (small letters)."""
+    def rule(trip, departure, arrival):
+        named = [station["country"] == "germany" or station["name"].lower().startswith(names) for station in (departure, arrival)]
+        return trip["route_type"] == RAIL and trip["touches_germany"] and all(named)
+    return rule
+
+
 def nowhere(trip, departure, arrival):
     """Countries the tariff conditions name no section in (Belgium), and all that do not border on Germany."""
     return False
@@ -52,7 +60,8 @@ def switzerland(trip, departure, arrival):
     return trip["route_type"] == RAIL and trip["touches_germany"] and all(named)
 
 
-RULES = {"luxembourg": luxembourg, "netherlands": netherlands, "denmark": denmark, "belgium": nowhere, "switzerland": switzerland, "nowhere": nowhere}
+RULES = {"luxembourg": luxembourg, "netherlands": netherlands, "denmark": denmark, "belgium": nowhere,
+         "czechia": trains_from_germany_as_far_as("hrádek nad nisou", "varnsdorf", "vejprty"), "switzerland": switzerland, "nowhere": nowhere}
 
 
 def is_long_distance(trip):

@@ -129,6 +129,34 @@
     "The Deutschlandticket does not count anywhere in Belgium.",
     "Most high-speed trains between Brussels, Paris and London are missing unless they also run to Germany or the Netherlands: the Belgian railway's file does not hold them."
    ]
+  },
+  "czechia": {
+   "name": "Czechia",
+   "outline_relation": 51684,
+   "time_zone": "Europe/Prague",
+   "search_code": "cz",
+   "days": {
+    "weekday": "20270107",
+    "friday": "20270108",
+    "saturday": "20270109",
+    "sunday": "20270110"
+   },
+   "platforms_metres": 0,
+   "train_platforms_metres": 0,
+   "timetable": {
+    "url": "https://motis.obehy.cz/get-feeds/",
+    "publisher": "Oběhy, with data of PID (ROPID), IDS JMK (KORDIS JMK) and DELFI e.V., changed: files merged",
+    "licence": "CC BY 4.0",
+    "licence_url": "https://creativecommons.org/licenses/by/4.0/"
+   },
+   "walking_paths_url": "https://download.openstreetmap.fr/extracts/europe/czech_republic-latest.osm.pbf",
+   "ticket_rule": "czechia",
+   "links": [
+    "germany"
+   ],
+   "notes": [
+    "“D-Ticket only” counts regional trains from Germany as far as Hrádek nad Nisou, Varnsdorf and Vejprty, and nothing else in Czechia."
+   ]
   }
  }
 }

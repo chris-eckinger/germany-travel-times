@@ -11,7 +11,16 @@ cd "$(dirname "$0")"
 country=$1; shift
 steps=${*:-tiles timetable joining walking ticket}
 data=data/$country; work=$data/work; germany=data/walking/work/germany_land.geojson
-outlines=germany=$germany,$country=$work/land.geojson
+# the countries it is joined with: those named under "links" that stand before it in countries.json (the later one of a pair holds the link)
+partners=$(python3 -I -c "
+import json
+every = json.load(open('countries.json'))['neighbours']; names = list(every)
+print(*[name for name in ['germany'] + names[:names.index('$country')] if name in every['$country'].get('links', ['germany'])])")
+built_of() { [ "$1" = germany ] && echo data/built/native || echo "data/$1/built"; }
+feed_of() { [ "$1" = germany ] && echo data/work/feed.duckdb || echo "data/$1/work/feed.duckdb"; }
+outlines=germany=$germany
+for other in $partners; do [ "$other" = germany ] || [ ! -e "data/$other/work/land.geojson" ] || outlines=$outlines,$other=data/$other/work/land.geojson; done
+outlines=$outlines,$country=$work/land.geojson
 setting() { python3 -I -c "import json,sys; value=json.load(open('countries.json'))['neighbours']['$country']; print($1)"; }
 mkdir -p "$work/tmp" "$data/raw"
 # a country of several timetable files: <name>=<file>,<name>=<file>
@@ -47,9 +56,12 @@ for step in $steps; do
       python3 -I prep/build_change_times.py "$timetable" "$work/feed.duckdb" "$data/built/change-times.bin"
       python3 -I prep/set_change_times.py "$country" "$work/feed.duckdb" "$data/built" "$data/built/change-times.bin"
       for kind in weekday friday saturday sunday; do python3 -I prep/build_service_day.py "$work/feed.duckdb" "$work/tmp" $kind "$data/built" "$country" "$outlines"; done ;;
-    joining)     # the link to Germany; its report (link-report.txt) has to be read, see prep/README.md
-      python3 -I prep/link_countries.py germany "$country" data/built/native "$data/built" data/work/feed.duckdb "$work/feed.duckdb" "$outlines" "$data/link-germany" > "$work/link-output.txt"
-      tail -5 "$work/link-output.txt" ;;
+    joining)     # the links to the countries before it; every report (link-report.txt) has to be read, see prep/README.md
+      for other in $partners; do
+        [ -e "$(built_of "$other")/stations.raw.bin" ] || { echo "$other is not built, no link"; continue; }
+        python3 -I prep/link_countries.py "$other" "$country" "$(built_of "$other")" "$data/built" "$(feed_of "$other")" "$work/feed.duckdb" "$outlines" "$data/link-$other" > "$work/link-output-$other.txt"
+        tail -1 "$work/link-output-$other.txt"
+      done ;;
     walking)     # the country's walking tables, and what crosses the border
       python3 -I walking/merge_walk_graphs.py "$work/walk_graph" data/osm/walk_graph 0.35 "$work/joint_graph"
       python3 -I walking/leave_out_water.py "$data/raw/openstreetmap.osm.pbf" "$work/walk_graph" "$work/land.geojson" "$work/tiles" "$work/tiles_on_land" "$data/built/stations.raw.bin" data/built/native/stations.raw.bin
