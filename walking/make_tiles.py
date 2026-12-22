@@ -47,6 +47,21 @@ def land_inside(area, outline_lines, coastline_lines, node_latitude, node_longit
     import shapely
     from shapely.ops import polygonize, unary_union
 
+    # Islands that do not touch the outline are taken as they are: the coastline runs around them against the clock. (A ring
+    # with the clock is sea enclosed by land.) A coast of 80,000 islands could not be cut into faces in reasonable time.
+    merged = shapely.line_merge(shapely.multilinestrings(coastline_lines))
+    chains = np.array(shapely.get_parts(merged))
+    alone = shapely.is_ring(chains) & (shapely.get_num_coordinates(chains) >= 4)
+    touching = shapely.STRtree(chains).query(shapely.union_all(outline_lines), predicate="intersects")
+    alone[touching] = False
+    rings = np.array([shapely.Polygon(shapely.get_coordinates(chain)) for chain in chains[alone]], dtype=object)
+    against_the_clock = shapely.is_ccw(shapely.get_exterior_ring(rings))
+    in_area = shapely.contains(area, shapely.point_on_surface(rings))
+    islands, enclosed_sea = rings[in_area & against_the_clock], rings[in_area & ~against_the_clock]
+    coastline_lines = list(chains[~alone])
+    if not coastline_lines:   # a country of islands
+        return shapely.difference(unary_union(list(islands)), shapely.union_all(enclosed_sea))
+
     faces = [face for face in polygonize(unary_union(outline_lines + coastline_lines)) if area.contains(face.representative_point())]
     shapely.prepare(faces)
     land_votes, sea_votes = np.zeros(len(faces)), np.zeros(len(faces))
@@ -57,11 +72,14 @@ def land_inside(area, outline_lines, coastline_lines, node_latitude, node_longit
     length = np.hypot(direction[:, 0], direction[:, 1])
     middle, direction, length = middle[length > 0], direction[length > 0], length[length > 0]
     to_the_left = np.column_stack([-direction[:, 1], direction[:, 0]]) / length[:, None] * step
+    tree = shapely.STRtree(faces)
     for votes, side in ((land_votes, middle + to_the_left), (sea_votes, middle - to_the_left)):
-        for number, face in enumerate(faces):
-            west, south, east, north = face.bounds
-            near = (side[:, 0] >= west) & (side[:, 0] <= east) & (side[:, 1] >= south) & (side[:, 1] <= north)
-            votes[number] = length[near][shapely.contains_xy(face, side[near, 0], side[near, 1])].sum()
+        for start in range(0, len(side), 500_000):
+            # first by bounding box, then exactly: the prepared face answers fast, however long its shore is
+            chunk = side[start:start + 500_000]
+            near, number = tree.query(shapely.points(chunk))
+            inside = shapely.contains_xy(np.array(faces)[number], chunk[near, 0], chunk[near, 1])
+            votes += np.bincount(number[inside], weights=length[start:start + 500_000][near[inside]], minlength=len(faces))
     sea = sea_votes > land_votes
     # A face without any coastline is land (an exclave such as Büsingen) only if a walkable way runs through it;
     # otherwise it is a piece of territorial sea drawn on its own (the deep-water anchorage west of Helgoland).
@@ -70,7 +88,8 @@ def land_inside(area, outline_lines, coastline_lines, node_latitude, node_longit
         near = np.flatnonzero((node_longitude >= west * 1e7) & (node_longitude <= east * 1e7) & (node_latitude >= south * 1e7) & (node_latitude <= north * 1e7))
         sea[number] = not shapely.contains_xy(faces[number], node_longitude[near] / 1e7, node_latitude[near] / 1e7).any()
     print(f"coastline: {len(coastline_lines):,} ways cut the outline into {len(faces):,} faces, {int(sea.sum()):,} of them sea")
-    return unary_union([face for face, is_sea in zip(faces, sea) if not is_sea])
+    print(f"besides: {len(islands):,} islands and {len(enclosed_sea):,} pieces of enclosed sea that touch no outline")
+    return shapely.difference(unary_union([face for face, is_sea in zip(faces, sea) if not is_sea] + list(islands)), shapely.union_all(enclosed_sea))
 
 
 def outline_cells(graph_folder, outline_path, coastline_path, geojson_path):
