@@ -488,9 +488,9 @@ A change = the getting-off part of the first vehicle + the boarding part of the 
 |---|---|---|
 | Bus, tram, ferry, everything else | 1.5 min | |
 | Underground, S-Bahn | 2 min | |
-| Train | 2.5 min | 1.25 / 2.5 min |
+| Train | 2.5 min | 1 / 1.5 min |
 
-- So bus to bus takes 3, bus to train 4, train to train 5, 7.5 or 10 minutes. On foot between two stations: the two parts plus the walk, or plus the extras where they are longer than the walk. Free: staying seated, trains joined into one trip, the first boarding.
+- So bus to bus takes 3, bus to train 4, train to train 5, at a large station 7, at one of the largest 8 minutes. On foot between two stations: the two parts plus the walk, or plus the extras where they are longer than the walk. Free: staying seated, trains joined into one trip, the first boarding.
 - **Large:** at least 8 platforms used by trains and 150 trains on a Monday to Thursday; **largest:** 14 and 500. Counted from the timetable, S-Bahn left out. The script prints both lists: read them. A closure on the train date shows here first.
 - **The country's own values** (transfers.txt) rank above the table: `prep/build_change_times.py` reads them, half goes to each part, rounded up to 15 seconds, without an extra. Luxembourg's 5 minutes hold at bus stops too. Values for certain pairs of lines (guaranteed connections) are not used.
 - **To check for a new country:** whether lines called S and a number are S-Bahn there; only then add it to `SUBURBAN_COUNTRIES` (Dutch "S48" is an ordinary local train). And whether platforms are given at all: without them no station counts as large.
