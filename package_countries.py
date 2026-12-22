@@ -35,6 +35,14 @@ def version_of(described):
     return hashlib.sha256(json.dumps(described, sort_keys=True).encode()).hexdigest()[:8]
 
 
+def check_days(folder, built_for):
+    """Stops when a link or group was built for other service days of these countries than the ones being packaged."""
+    for country, files in built_for.items():
+        for kind in KINDS:
+            if files["days"][kind] != content_hash(f"{REPOSITORY}/data/{country}/built/service-day-{kind}.bin"):
+                sys.exit(f"STOPPED: {folder} was built for another {kind} of {country} than the one being packaged. Build it again.")
+
+
 def main():
     arguments = sys.argv[1:]
     site_folder = os.path.join(REPOSITORY, "site")
@@ -83,14 +91,21 @@ def main():
             if neighbour != "germany" and neighbour not in arguments:
                 continue
             link_folder = f"{folder}/link-{neighbour}"
+            if not os.path.isdir(link_folder):
+                # each link lies with one of its two countries; countries.json names it at both
+                if neighbour == "germany" or not os.path.isdir(f"{REPOSITORY}/data/{neighbour}/link-{country}"):
+                    print(f"NOTE: no link between {neighbour} and {country}; they are joined only through others, if at all")
+                continue
             built_for = json.load(open(f"{link_folder}/built-for.json"))
             if neighbour == "germany":
                 current = {"stations": manifest["stations"]["identifier"], "days": {kind: manifest["days"][kind]["file"]["file"] for kind in KINDS}}
                 if built_for != current:
                     sys.exit(f"STOPPED: {link_folder} was built for other German files than the ones being packaged. Run prep/link_countries.py and walking/link_walking.py again.")
+            else:
+                check_days(link_folder, built_for)
             described = {"stations": publish(f"{link_folder}/link-stations.bin", f"{neighbour}-{country}-stations"), "tiles": publish(f"{link_folder}/link-tiles.bin", f"{neighbour}-{country}-tiles"),
                          "footpaths": publish(f"{link_folder}/link-footpaths.bin", f"{neighbour}-{country}-footpaths"),
-                         "ticket": {size: publish(f"{link_folder}/link-ticket-{size}.bin", f"{neighbour}-{country}-ticket-{size}") for size in ("coarse", "fine")},
+                         **({"ticket": {size: publish(f"{link_folder}/link-ticket-{size}.bin", f"{neighbour}-{country}-ticket-{size}") for size in ("coarse", "fine")}} if os.path.exists(f"{link_folder}/link-ticket-coarse.bin") else {}),
                          "days": {kind: {**publish(f"{link_folder}/link-{kind}.bin", f"{neighbour}-{country}-{kind}"), "trips": read_container(f"{link_folder}/link-{kind}.bin")[0]["trip_count"]} for kind in KINDS}}
             links.append({"countries": [neighbour, country], "built_for": built_for, "version": version_of(described), **described})
         own = countries[country]
@@ -99,11 +114,27 @@ def main():
         days = bytes_in(own["days"]) + bytes_in(own["stations"]) + bytes_in(own["footpaths"]) + links_bytes
         own["download_bytes"] = {"coarse": days + bytes_in(own["tiles"]["coarse"]), "fine": days + bytes_in(own["tiles"])}
         print(f"{country}: {own['download_bytes']['fine'] / 1e6:.1f} MB with the fine tiles, {own['download_bytes']['coarse'] / 1e6:.1f} MB with the coarse ones")
+    # Groups: the trips that run through three countries or more (TECHNICAL-NOTES.md 14.3). Packaged when all their countries are.
+    groups, group_folders = [], {tuple(json.load(open(f"{folder}group.json"))["countries"]): folder for folder in sorted(glob.glob(os.path.join(REPOSITORY, "data", "groups", "*", "")))}
+    for folder in group_folders.values():
+        described = json.load(open(f"{folder}group.json"))
+        if not all(country == "germany" or country in countries for country in described["countries"]):
+            continue
+        name, built_for = os.path.basename(folder.rstrip("/")), described["built_for"]
+        if "germany" in built_for and built_for["germany"] != {"stations": manifest["stations"]["identifier"], "days": {kind: manifest["days"][kind]["file"]["file"] for kind in KINDS}}:
+            sys.exit(f"STOPPED: {folder} was built for other German files than the ones being packaged.")
+        check_days(folder, {country: value for country, value in built_for.items() if country in countries})
+        for source in (source for source in described["sources"] if isinstance(source, list)):      # a link (two countries) or a smaller group
+            start = f"{REPOSITORY}/data/{source[1]}/link-{source[0]}/link" if len(source) == 2 else f"{group_folders[tuple(source)]}group" if tuple(source) in group_folders else ""
+            if not start or any(content_hash(f"{start}-{kind}.bin") != built_for["-".join(source)]["days"][kind] for kind in KINDS):
+                sys.exit(f"STOPPED: {folder} was built for another {'link' if len(source) == 2 else 'group'} of {', '.join(source)} than the one being packaged.")
+        days = {kind: {**publish(f"{folder}group-{kind}.bin", f"group-{name}-{kind}"), "trips": read_container(f"{folder}group-{kind}.bin")[0]["trip_count"]} for kind in KINDS}
+        groups.append({"countries": described["countries"], "sources": described["sources"], "built_for": built_for.get("germany"), "version": version_of(days), "days": days})
     for kind in KINDS:
-        trips = manifest["days"][kind]["trips"] + sum(country["days"][kind]["trips"] for country in countries.values()) + sum(link["days"][kind]["trips"] for link in links)
+        trips = manifest["days"][kind]["trips"] + sum(country["days"][kind]["trips"] for country in countries.values()) + sum(joined["days"][kind]["trips"] for joined in links + groups)
         print(f"{kind}: {trips:,} trips with every country on, {trips / ENGINE_TRIP_LIMIT:.1%} of what the engine holds" + (" - NOT ALL COUNTRIES CAN BE ON TOGETHER" if trips > ENGINE_TRIP_LIMIT else ""))
     with open(os.path.join(site_folder, "countries.json"), "w", encoding="utf-8") as handle:
-        json.dump({"format": 1, "countries": countries, "links": links}, handle, ensure_ascii=False, separators=(",", ":"))
+        json.dump({"format": 1, "countries": countries, "links": links, "groups": groups}, handle, ensure_ascii=False, separators=(",", ":"))
     total = sum(os.path.getsize(path) for path in glob.glob(os.path.join(site_folder, "**"), recursive=True) if os.path.isfile(path))
     print(f"countries.json {os.path.getsize(os.path.join(site_folder, 'countries.json')):,} bytes; the site is now {total / 1e6:.1f} MB")
 
