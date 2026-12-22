@@ -219,7 +219,7 @@ def main():
     days = {}
     for kind in KINDS_OF_DAY:
         described = timetable_manifest["days"][kind]
-        days[kind] = {key: described[key] for key in ("stands_for", "date", "fill_date", "trips", "hops", "trips_from_fill_date",
+        days[kind] = {key: described[key] for key in ("stands_for", "date", "fill_date", "train_date", "trips", "hops", "trips_from_fill_date",
                                                        "trips_not_covered_by_deutschlandticket", "hops_not_covered_by_deutschlandticket")}
         days[kind]["tables"] = dict(zip(["yesterday", "today", "tomorrow"], TABLES_OF_KIND[kind]))
         days[kind]["file"] = publish(os.path.join(timetable_folder, described["site"]["file"]), f"service-day-{kind}", "bin")

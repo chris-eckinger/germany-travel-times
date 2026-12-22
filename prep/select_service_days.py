@@ -2,7 +2,7 @@
 
 Usage:
   python3 -I prep/select_service_days.py <database_file> <temporary_folder> \
-      weekday=<date>[+<fill_date>] friday=<date>[+<fill_date>] saturday=<date>[+<fill_date>] sunday=<date>[+<fill_date>]
+      weekday=<days> friday=<days> saturday=<days> sunday=<days>      with <days> = <date>[+<fill_date>][/<train_date>]
 
 Dates are written YYYYMMDD. A kind of day takes every trip that starts on <date>.
 With +<fill_date>, the trips of <fill_date> are added for every route that has no trip at all
@@ -10,10 +10,17 @@ on <date> (the feed loses whole routes and operators towards its end, and a few 
 its start). A filled trip that repeats a trip of <date> hop for hop is left out.
 
 Creates in the database:
-  service_day_choice(kind, service_date, fill_date)
+  service_day_choice(kind, service_date, fill_date, train_date)
+  replacement_routes(route_id)
   service_day_trips(kind, trip_id, route_type, agency_id, filled)
   service_day_hops(kind, trip_id, stop_sequence, departure_station_id, arrival_station_id,
                    departure_seconds, arrival_seconds, flags, route_type)
+
+With /<train_date>, everything that belongs with the trains is taken from <train_date> instead, and only from there
+(never filled): works and closures hit the railway on other dates than school holidays hit the buses. To the trains
+belong all routes of type rail and the buses that stand in for a train (table replacement_routes): a bus route with
+the name of a railway line of which at least 30% of the stops lie within about 700 metres of that line's stations.
+prep/check_closures.py shows which dates are good for trains.
 
 A hop is one ride of one trip from a station to the next station it serves. A station is a stop's
 parent station, or the stop itself if it has none. Rules, as in the starter:
@@ -31,13 +38,16 @@ import duckdb
 
 KINDS = ["weekday", "friday", "saturday", "sunday"]
 LATEST_DEPARTURE_SECONDS = 72 * 3600
+RAIL, BUS = 2, 3
+RAIL_LINE_NAME = "^(S|RE|RB|RS|IRE|MEX|R|RT|IC|ICE|FEX)[0-9]+[A-Z]?$"
 
 database_file, temporary_folder = sys.argv[1:3]
 choices = {}
 for argument in sys.argv[3:]:
     kind, dates = argument.split("=")
-    service_date, _, fill_date = dates.partition("+")
-    choices[kind] = (service_date, fill_date or None)
+    local_dates, _, train_date = dates.partition("/")
+    service_date, _, fill_date = local_dates.partition("+")
+    choices[kind] = (service_date, fill_date or None, train_date or None)
 assert sorted(choices) == sorted(KINDS), f"give exactly these kinds: {KINDS}"
 
 started = time.time()
@@ -47,28 +57,58 @@ connection.execute("PRAGMA threads=2")
 connection.execute(f"PRAGMA temp_directory='{temporary_folder}'")
 connection.execute("PRAGMA preserve_insertion_order=false")
 
-connection.execute("CREATE OR REPLACE TABLE service_day_choice (kind VARCHAR, service_date VARCHAR, fill_date VARCHAR)")
+connection.execute("CREATE OR REPLACE TABLE service_day_choice (kind VARCHAR, service_date VARCHAR, fill_date VARCHAR, train_date VARCHAR)")
 connection.execute(
     """CREATE OR REPLACE TABLE service_day_trips
        (kind VARCHAR, trip_id VARCHAR, route_type INTEGER, agency_id VARCHAR, filled BOOLEAN)"""
 )
+
+# buses that stand in for a train: the same line name (without "SEV", "EV", "E"), and stops at that line's stations
 connection.execute(
-    """CREATE OR REPLACE TEMP TABLE date_trips AS
-       SELECT a.date, t.trip_id, t.route_id, r.route_type::INTEGER AS route_type, r.agency_id
+    f"""CREATE OR REPLACE TEMP TABLE line_stops AS
+        WITH named AS (
+          SELECT route_id, route_type::INTEGER AS route_type,
+                 regexp_replace(regexp_replace(upper(route_short_name), '[^A-Z0-9]', '', 'g'), '^(SEV|EV)|(SEV|EV|E)$', '', 'g') AS line
+          FROM routes)
+        SELECT DISTINCT n.route_id, n.route_type, n.line, s.stop_id, s.stop_lat::DOUBLE AS latitude, s.stop_lon::DOUBLE AS longitude
+        FROM named n JOIN trips t USING(route_id) JOIN stop_times st USING(trip_id) JOIN stops p ON p.stop_id = st.stop_id
+             JOIN stops s ON s.stop_id = coalesce(nullif(p.parent_station,''), p.stop_id)
+        WHERE regexp_matches(n.line, '{RAIL_LINE_NAME}') AND n.route_type IN ({RAIL}, {BUS})"""
+)
+connection.execute(
+    f"""CREATE OR REPLACE TABLE replacement_routes AS
+        SELECT b.route_id
+        FROM (SELECT * FROM line_stops WHERE route_type = {BUS}) b
+        LEFT JOIN (SELECT DISTINCT line, stop_id, latitude, longitude FROM line_stops WHERE route_type = {RAIL}) r
+          ON r.line = b.line AND abs(r.latitude - b.latitude) < 0.0065 AND abs(r.longitude - b.longitude) < 0.0105
+        GROUP BY b.route_id
+        HAVING count(DISTINCT b.stop_id) FILTER (WHERE r.stop_id IS NOT NULL) >= 0.3 * count(DISTINCT b.stop_id)"""
+)
+print("bus routes that stand in for a train:", connection.execute("SELECT count(*) FROM replacement_routes").fetchone()[0])
+connection.execute(
+    f"""CREATE OR REPLACE TEMP TABLE date_trips AS
+       SELECT a.date, t.trip_id, t.route_id, r.route_type::INTEGER AS route_type, r.agency_id,
+              r.route_type::INTEGER = {RAIL} OR t.route_id IN (SELECT route_id FROM replacement_routes) AS with_trains
        FROM active a JOIN trips t USING(service_id) JOIN routes r USING(route_id)"""
 )
 for kind in KINDS:
-    service_date, fill_date = choices[kind]
-    connection.execute("INSERT INTO service_day_choice VALUES (?, ?, ?)", [kind, service_date, fill_date])
+    service_date, fill_date, train_date = choices[kind]
+    connection.execute("INSERT INTO service_day_choice VALUES (?, ?, ?, ?)", [kind, service_date, fill_date, train_date])
+    local = "AND NOT with_trains" if train_date else ""
     connection.execute(
         f"""INSERT INTO service_day_trips
-            SELECT '{kind}', trip_id, route_type, agency_id, false FROM date_trips WHERE date = '{service_date}'"""
+            SELECT '{kind}', trip_id, route_type, agency_id, false FROM date_trips WHERE date = '{service_date}' {local}"""
     )
+    if train_date:
+        connection.execute(
+            f"""INSERT INTO service_day_trips
+                SELECT '{kind}', trip_id, route_type, agency_id, false FROM date_trips WHERE date = '{train_date}' AND with_trains"""
+        )
     if fill_date:
         connection.execute(
             f"""INSERT INTO service_day_trips
                 SELECT '{kind}', trip_id, route_type, agency_id, true FROM date_trips
-                WHERE date = '{fill_date}'
+                WHERE date = '{fill_date}' {local}
                   AND route_id NOT IN (SELECT route_id FROM date_trips WHERE date = '{service_date}')"""
         )
 
@@ -122,7 +162,7 @@ connection.execute("DELETE FROM service_day_trips WHERE (kind, trip_id) IN (SELE
 print(f"{'kind':<9} {'date':<9} {'fill':<9} {'trips':>9} {'of which filled':>16} {'hops':>11} {'filled hops':>12} "
       f"{'trips with hops':>16} {'repeats left out':>17}")
 for kind in KINDS:
-    service_date, fill_date = choices[kind]
+    service_date, fill_date, train_date = choices[kind]
     trips, filled_trips = connection.execute(
         f"SELECT count(*), count(*) FILTER (WHERE filled) FROM service_day_trips WHERE kind = '{kind}'").fetchone()
     hops, filled_hops, trips_with_hops = connection.execute(

@@ -40,7 +40,7 @@ static int32_t load_day(const char *folder, int32_t earliest_departure, int32_t 
     const uint16_t *hop_ride = load_file(folder, "hop_ride.bin", &bytes), *hop_dwell = load_file(folder, "hop_dwell.bin", &bytes);
     const uint8_t *hop_flags = load_file(folder, "hop_flags.bin", &bytes);
     const int32_t *mismatch_hop = load_file(folder, "mismatch_hop.bin", &mismatch_bytes), *mismatch_station = load_file(folder, "mismatch_station.bin", &mismatch_bytes);
-    int32_t kept = finish_table(table, trip_first_station, trip_start_time, trip_hops, hop_arrival_station, hop_ride, hop_dwell, hop_flags,
+    int32_t kept = finish_table(table, trip_first_station, trip_start_time, trip_hops, 0, hop_arrival_station, hop_ride, hop_dwell, hop_flags,
                                 (int32_t)(mismatch_bytes / 4), mismatch_hop, mismatch_station, 0, 0, 0, 0, 0, 0, earliest_departure, departure_limit);
     if (kept < 0) { fprintf(stderr, "finish_table failed for %s: %d\n", folder, kept); exit(1); }
     printf("table %d: %s, %d trips, %d of %d hops kept\n", table, folder, trips, kept, hops);

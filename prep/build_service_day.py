@@ -26,6 +26,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import duckdb
 import numpy as np
 
+from change_scheme import mode_sql
 from container import write_container
 from ticket_coverage import TRIP_COVERAGE
 
@@ -37,8 +38,8 @@ connection.execute(f"PRAGMA memory_limit='{os.environ.get('PREP_MEMORY', '5GB')}
 connection.execute("PRAGMA threads=2")
 connection.execute(f"PRAGMA temp_directory='{temporary_folder}'")
 
-service_date, fill_date = connection.execute(
-    "SELECT service_date, fill_date FROM service_day_choice WHERE kind = ?", [kind]).fetchone()
+service_date, fill_date, train_date = connection.execute(
+    "SELECT service_date, fill_date, train_date FROM service_day_choice WHERE kind = ?", [kind]).fetchone()
 station_count = connection.execute("SELECT count(*) FROM stations").fetchone()[0]
 connection.execute(
     f"""CREATE TEMP TABLE numbered_trips AS
@@ -99,6 +100,11 @@ assert len(trip_rows) == trip_count
 feed_order_of_trip = feed_order[starts][trip_order]
 trip_covered = np.array([row[3] for row in trip_rows], dtype=bool)[feed_order_of_trip]
 
+# per trip: the kind of vehicle, which decides how long a change takes (change_scheme.py)
+trip_mode = np.array([row[0] for row in connection.execute(
+    f"SELECT {mode_sql(country or 'germany')} FROM numbered_trips n JOIN trips t USING(trip_id) JOIN routes r USING(route_id) ORDER BY n.feed_order").fetchall()], dtype=np.uint8)
+assert len(trip_mode) == trip_count
+
 streams = {
     "trip_first_station": departure_station[first].astype("<i4"),
     "trip_start_time": departure_seconds[first].astype("<i4"),
@@ -108,6 +114,7 @@ streams = {
     "hop_dwell": np.minimum(dwell, 65535).astype("<u2"),
     "hop_flags": flags.astype("<u1"),
     "trip_deutschlandticket": trip_covered.astype("<u1"),
+    "trip_mode": trip_mode[feed_order_of_trip],
     "mismatch_hop": mismatch.astype("<i4"),
     "mismatch_station": departure_station[mismatch].astype("<i4"),
     "long_ride_hop": long_ride.astype("<i4"),
@@ -145,7 +152,7 @@ if country:
     streams["trip_deutschlandticket"] = trip_covered.astype("<u1")
     streams["hop_deutschlandticket"] = hop_covered
 os.makedirs(output_folder, exist_ok=True)
-counts = dict(service_date=int(service_date), fill_date=int(fill_date or 0), station_count=station_count,
+counts = dict(service_date=int(service_date), fill_date=int(fill_date or 0), train_date=int(train_date or 0), station_count=station_count,
               trip_count=trip_count, hop_count=hop_count)
 packed_bytes = write_container(f"{output_folder}/service-day-{kind}.bin", "service-day", streams, True, **counts)
 raw_bytes = write_container(f"{output_folder}/service-day-{kind}.raw.bin", "service-day", streams, False, **counts)
@@ -164,7 +171,7 @@ with open(f"{output_folder}/trip-ids-{kind}.txt", "w", encoding="utf-8") as hand
         trip_id, route_type, filled, covered = trip_rows[row_number]
         handle.write(f"{trip_id},{route_type},{1 if filled else 0},{1 if covered else 0}\n")
 
-print(f"{kind} {service_date}{'+' + fill_date if fill_date else ''}: {hop_count:,} hops in {trip_count:,} trips | "
+print(f"{kind} {service_date}{'+' + fill_date if fill_date else ''}{'/' + train_date if train_date else ''}: {hop_count:,} hops in {trip_count:,} trips | "
       f"stations {station_count:,} | latest departure {departure_seconds.max() / 3600:.1f} h | "
       f"longest ride {ride.max() / 3600:.1f} h | longest dwell {dwell.max() / 3600:.1f} h | "
       f"most hops in a trip {trip_hops.max()} | hops whose departure station is not the previous arrival {len(mismatch):,} | "
