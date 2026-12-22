@@ -38,9 +38,9 @@ The calendar runs from 17 December 2026 to 17 December 2027 and thins out from t
 48,279 stations, 618 of them with trains, 113 abroad.
 
 - **Platforms:** the source names none. It gives one stop per stop area and no `parent_station`. Only 68 stops with the same name were joined into 34 stations.
-- **Change times:** the source gives its own for every stop area, so the table of `change_scheme.py` is not used anywhere: 5 minutes at 92% of them, 10 at Lund, Uppsala and Hässleholm, 15 at Göteborg and Malmö, 20 at Stockholm Central.
+- **Change times:** the source gives its own for every stop area, so the table of `change_scheme.py` is hardly used: 5 minutes at 92% of them, 10 at Lund, Uppsala and Hässleholm, 15 at Göteborg and Malmö, 20 at Stockholm Central.
   - **The engine holds at most 13.5 minutes.** 91 stations have more and are cut to that, among them Stockholm Central, Göteborg, Malmö, Stockholm södra, Arlanda Central (2 hours in the source) and Örebro Södra (90 minutes). There a change can be shown as possible that the source calls too short. In exchange none of the largest stations is shorter than the shared table would make it.
-  - About 1,350 stops have 0 minutes in the source, mostly small bus hubs. The shared code makes 30 seconds of it.
+  - 1,348 stops have 0 minutes in the source, mostly small bus hubs (18 with trains, none of them large). That is no time a change can take, so the shared table holds there: 3 to 5 minutes.
   - The source also promises connections between certain pairs of trips (0 seconds) and forbids others. As everywhere, neither is used.
 - **"S" plus a number** does not occur. Stockholm's commuter trains have plain numbers and count as trains.
 - **Route types:** the source uses extended ones. 1501 (taxis run to a timetable, usually to be booked) was decided here: they count as buses. The original number is in the trip facts.

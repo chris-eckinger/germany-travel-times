@@ -39,7 +39,7 @@ own = cut = 0
 if own_file:
     table = read_container(own_file)[1]
     for start, end, seconds in zip(table["station_from"].tolist(), table["station_to"].tolist(), table["largest"].tolist()):
-        if start == end and seconds != NO_NUMBER:
+        if start == end and seconds not in (0, NO_NUMBER):       # 0 seconds is no time a change can take: the scheme holds there
             station_rows[start] = own_row(seconds)
             own += 1
             cut += seconds > 2 * LONGEST_PART
