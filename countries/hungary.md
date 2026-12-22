@@ -1,6 +1,6 @@
 # Hungary
 
-**State on 22 December 2026: built and checked, but not published.** 99 % of the trips come from files without a stated licence. The finished package is therefore not in this repository; the scripts and `hungary-sources.json` build it again in about three minutes. The cleared files alone hold no train and make no useful map.
+**State on 22 December 2026: finished and checked, waiting for the owner's last word.** 99 % of the trips come from files without a stated licence. The owner prefers to publish if nobody forbids it (`DECISIONS.md`); until that is final the package is not in this repository; the scripts and `hungary-sources.json` build it again in about three minutes. The cleared files alone hold no train and make no useful map.
 
 ## Result
 
@@ -24,7 +24,40 @@
 | Cleared, CC BY 4.0 | Mór; and from `gy-mate/gtfs-feeds`: Dombóvár, Üröm, Budapest depot trams, funicular, chairlift, three ferries |
 | **Not cleared: no licence stated** | All the others, 99 % of the trips: MÁV, GYSEV, Budapest, the national coaches, every large town |
 
-**The way to clear most of them** is Hungary's National Access Point, https://napportal.kozut.hu/. Its user terms (version 4, clause 32) allow storing, copying, adapting, passing on and publishing the data it lists, also commercially. It needs a free registration, which was not made. In plain words, the terms also say: use is at your own risk, the provider is not liable for errors or gaps (clauses 23 to 27). 
+### Does anybody forbid it?
+
+Read on 22 December 2026 on public pages only: no login, no registration. **For no timetable file did we find a text that forbids passing it on. But four operators have general website terms that restrict copying from their website, and they do not say whether the timetable file is meant.** This is a reading by a layperson, not legal advice.
+
+| Source | What is said about the timetable file | What the general website terms say | Our file came from |
+|---|---|---|---|
+| **MÁV**: trains, coaches | Offered free to developers, after a request form: "díjmentesen elérhetővé tesszük" (we make it available free of charge), "a fejlesztők számára megnyílik a lehetőség vasúti közlekedési adatokat felhasználó alkalmazások fejlesztésére" (developers can build applications with it). https://www.mavcsoport.hu/gtfs-igenybejelento | Strict. Without prior written permission it is forbidden to "tárolni, átdolgozni, többszörözni, másolni, terjeszteni, közzétenni" (store, rework, reproduce, copy, spread, publish) the website's content or put it into a database. https://www.mavcsoport.hu/mav-csoport/bemutatkozas/jogi-utmutatas | Trains: public copy. Coaches: `gtfs.kti.hu`, open without a login |
+| **BKK**: Budapest | Most open of all: "A menetrendi adatbázis nyilvános adatokat tartalmaz" (the timetable database contains public data); "bárki meglevő szoftverébe integrálja az adatokat" (anyone can build the data into their software). https://bkk.hu/bkk-partnerek/egyeb/gtfs-menetrendi-adatok-programozoknak/ | Strict: website "kizárólag nem kereskedelmi, … személyes használatra" (only for non-commercial, personal use); no passing on. https://bkk.hu/jogi-tudnivalok/jogi-nyilatkozat/ | BKK itself |
+| **SZKT**: Szeged | Offered to developers to "integrálják az adatokat saját alkalmazásaikba" (build the data into their own applications), through the national access point, whose terms allow passing on. https://szkt.hu/fejlesztoknek-gtfs-adatbazis | Any use of images and texts of the website only with written permission. https://szkt.hu/jogi-nyilatkozat | Public copy |
+| **MVK**: Miskolc | Nothing found | Strict: download only for "személyes, de nem kereskedelmi célra" (personal, non-commercial purposes); copying for any other purpose is forbidden. https://www.mvkzrt.hu/az-mvk-rol/jogi-nyilatkozat | Public copy |
+| **DKV**: Debrecen | Nothing found | Page "Jogi háttér" exists, its text could not be read automatically. https://www.dkv.hu/jogi-hatter | Public copy |
+| **GYSEV** | Nothing found | Website answers with an error | Public copy |
+| **Tüke Busz**: Pécs; **Blaguss Agora**: Szombathely; **KeKo**: Kecskemét | Nothing found | No terms on copying found | Public copies |
+| **Kaposvár**, **Hódmezővásárhely** | Offered for download on the operator's page, without conditions | "Minden jog fenntartva" (all rights reserved) in the footer of Kaposvár's website | Operator, through a public copy |
+
+**MÁV's login.** The address of the train file, https://www.mavcsoport.hu/gtfs, asks for a user name and password. The public request form asks for name or company, address, contact person, telephone number, e-mail, and whether railway or bus data are wanted. It shows no terms of use. Whether conditions come with the login, we do not know. Kecskemét's address, https://timetable.keko.hu/, asks for a login too, without any explanation. Our two files come from the public copies that Transitous offers; no login was used.
+
+**Weakest points if this is published:** MÁV (the file sits behind a request, conditions unknown) and Miskolc (nothing says the file may be used, and the website terms are strict). MÁV's own form, or the national access point below, would settle MÁV.
+
+### Credits to show
+
+"Timetable data:" and then
+
+- MÁV Személyszállítási Zrt.; GYSEV Zrt.; BKK Budapesti Közlekedési Központ; SZKT (Szeged); DKV Debreceni Közlekedési Zrt.; MVK Zrt. (Miskolc); Tüke Busz Zrt. (Pécs); Blaguss Agora Hungary Kft. (Szombathely); T-Busz (Tatabánya); Kecskeméti Közlekedési Központ; V-Busz (Veszprém); Kaposvári Közlekedési Zrt.; Hódmezővásárhelyi Vagyonkezelő; Thury Busz (Várpalota); Paks; Orosháza; Halas Busz (Kiskunhalas); Budaörs.
+- With licence, required: "Mór helyi járat, M-BUSSAL Kft., CC BY 4.0"; "gy-mate/gtfs-feeds, CC BY 4.0" (both with a link to the licence, and the note that the data was changed).
+- Recommended sentence: "The operators are not responsible for this map; times are without guarantee."
+
+### Newer files for Szeged, Debrecen, Miskolc
+
+None is publicly available. Szeged's page only links to the national access point, which needs the registration. Debrecen and Miskolc have no page for developers. The public copies were compared on 22 December: ours are the newest (Debrecen and Miskolc of 19 December 2026, Szeged of December 2025).
+
+### The way to clear most of them
+
+This is Hungary's National Access Point, https://napportal.kozut.hu/. Its user terms (version 4, clause 32) allow storing, copying, adapting, passing on and publishing the data it lists, also commercially. It needs a free registration, which was not made. In plain words, the terms also say: use is at your own risk, the provider is not liable for errors or gaps (clauses 23 to 27). 
 
 ### To do for the owner
 
