@@ -21,7 +21,7 @@ What it does, in this order:
      change times are counted from the platforms in use.
   6. Double trips go: the same stations at the same times; and between files named in "copies" the same times at stops
      within 300 m of each other.
-Departure and arrival times are never changed. transfers.txt keeps the change times, by the new station numbers.
+Departure and arrival times are never changed. transfers.txt keeps the change times, except general ones of 0 seconds.
 """
 import csv
 import io
@@ -220,11 +220,15 @@ for number, source in enumerate(settings["sources"]):
     base.execute(f"""INSERT INTO stops SELECT {prefix}replace(s.stop_id, ',', ';'), {prefix}replace(coalesce(p.stop_id, s.stop_id), ',', ';'), coalesce(p.stop_name, s.stop_name, ''), coalesce(p.stop_lat, s.stop_lat)::DOUBLE, coalesce(p.stop_lon, s.stop_lon)::DOUBLE,
         coalesce(s.stop_name, p.stop_name, ''), coalesce(s.stop_lat, p.stop_lat)::DOUBLE, coalesce(s.stop_lon, p.stop_lon)::DOUBLE, s.platform_code
         FROM f_stops s LEFT JOIN f_stops p ON p.stop_id = s.parent_station WHERE coalesce(p.stop_lat, s.stop_lat) IS NOT NULL""")
+    # "0 seconds" for all lines is a note on two platforms, not how long a change at the station takes: left out, or changes there would count as instant
+    general = "coalesce(from_route_id, to_route_id, from_trip_id, to_trip_id) IS NULL"
     base.execute(f"""INSERT INTO changes SELECT {prefix}replace(from_stop_id, ',', ';'), {prefix}replace(to_stop_id, ',', ';'), {prefix}from_route_id, {prefix}to_route_id, {prefix}replace(from_trip_id, ',', ';'), {prefix}replace(to_trip_id, ',', ';'), transfer_type, min_transfer_time
-        FROM f_transfers WHERE from_stop_id IS NOT NULL AND to_stop_id IS NOT NULL AND coalesce(transfer_type, '0') NOT IN ('4', '5')""")
+        FROM f_transfers WHERE from_stop_id IS NOT NULL AND to_stop_id IS NOT NULL AND coalesce(transfer_type, '0') NOT IN ('4', '5')
+        AND NOT ({general} AND min_transfer_time::INTEGER = 0)""")
+    zero = one(f"SELECT count(*) FROM f_transfers WHERE coalesce(transfer_type, '0') NOT IN ('4', '5') AND {general} AND min_transfer_time::INTEGER = 0")
     per_kind = {kind: one(f"SELECT count(*) FROM f_chosen WHERE kinds & {1 << bit} > 0") for bit, kind in enumerate(KINDS)}
     report.append({"id": key, "dates": dates, "trips": per_kind, "trips_left_out_by_kind_or_operator": before - one("SELECT count(DISTINCT trip_id) FROM f_running JOIN (SELECT DISTINCT route_id FROM f_kept) USING(route_id)") if source.get("keep_agencies") or source.get("leave_out_agencies") or source.get("leave_out_route_types") else 0,
-                   "times_filled_in": untimed, "trips_by_headway": repeated, "through_trips_joined": joined})
+                   "times_filled_in": untimed, "trips_by_headway": repeated, "through_trips_joined": joined, "change_times_of_zero_left_out": zero})
     print(key, per_kind, f"| times filled in {untimed:,} | by headway {repeated:,} | joined through trips {joined:,}", flush=True)
     for name in os.listdir(unpacked):
         os.remove(f"{unpacked}/{name}")
