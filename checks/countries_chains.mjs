@@ -70,7 +70,10 @@ async function indexWith(linksUsed, groups = [group]) {
 
 // Which countries are offered and which come along
 let index = await indexWith(links);
-assert.deepEqual(Object.keys(index.countries), ["b", "c", "d"], "e has no link; d is reached through c");
+assert.deepEqual(Object.keys(index.countries), ["b", "c", "d", "e"], "d is reached through c; e has no link and stands by itself");
+assert.deepEqual(module.withCountriesBetween(index, ["e"]), ["e"]);
+assert.deepEqual(module.withoutCountry(index, ["b", "e"], "b"), ["e"]);
+assert.deepEqual(module.withoutCountry(index, ["b", "e"], "e"), ["b"]);
 assert.deepEqual(module.withCountriesBetween(index, ["d"]), ["c", "d"]);
 assert.deepEqual(module.withCountriesBetween(index, ["b"]), ["b"]);
 assert.deepEqual(module.withoutCountry(index, ["c", "d"], "c"), []);
@@ -78,7 +81,7 @@ assert.deepEqual(module.withoutCountry(index, ["b", "c", "d"], "b"), ["c", "d"])
 assert.deepEqual(module.describeCountries(index, ["d"], manifest, true).keys, ["c", "d"]);
 const withoutDirect = await indexWith([links[0], links[2], links[3]]);
 assert.deepEqual(module.withCountriesBetween(withoutDirect, ["d"]), ["b", "c", "d"], "without a border between a and c the chain is longer");
-assert.equal((await indexWith([{ ...links[0], built_for: { stations: "old", days: {} } }, links[3]])).links.length, 0, "a link for other German files leads nowhere");
+{ const old = await indexWith([{ ...links[0], built_for: { stations: "old", days: {} } }, links[3]]); assert.deepEqual([Object.keys(old.countries), old.links.length], [["c", "d", "e"], 1], "a link for other German files cuts b off; c and d never had a way to Germany here"); }
 assert.equal((await indexWith(links.slice(1))).groups.length, 0, "a group needs the links it names");
 
 // Station numbers, whatever the order of the links: a 0..3, b 4..7, c 8..11, d 12..15
@@ -106,6 +109,8 @@ assert.deepEqual(after.open, ["1-11", "1-3-7-7"], "the group closes the link's t
 assert.equal(after.count, before.count + 1);
 assert.notEqual(after.mark, before.mark, "a kept result names the group");
 assert.deepEqual(partly.open, ["2-3-7"], "without c the group does not count");
+assert.deepEqual((await trips(["e"], [group])).open, ["0-1-2", "4-5"], "a country without any link runs beside Germany");
+assert.deepEqual((await trips(["b", "e"], [group])).open, ["8-9", "2-3-7"], "also beside others");
 
 // A train through four countries w, x, y, z. Each has its own part of it (stations 0 border, 1 middle, 2 border); links join
 // two parts, groups three and four. For every choice of the four the train runs exactly once over every stretch: one trip for

@@ -7,7 +7,8 @@
 // In the page the stations of all countries in use stand behind each other: Germany first, then the others in
 // the order of countries.json, each from its own offset on. A station that several countries have is
 // known by its lowest number only ("canonical").
-// A country needs no border with Germany: it can be used when links lead to it from Germany through other countries.
+// A country needs no border with Germany: links can lead to it from Germany through other countries. One that no links lead to
+// (Ireland) stands by itself: its trips and walks work, but nothing crosses to it.
 import { downloadJson, fetchDataFile, readContainerDirectory, unpackStream } from "./data.js";
 
 const HOME = "germany";
@@ -15,15 +16,16 @@ const LARGEST_TRIP_COUNT = 8388608;              // the engine stores trip numbe
 
 // Reads the list of countries. Resolves to null when the site has none or it cannot be read: the page is then the German one.
 // Links and groups are only good for exactly the files they were built from. Those that do not fit are left out, and so is a
-// country that no chain of links joins to Germany.
+// country that is thereby cut off from Germany. A country that never had a chain of links to Germany is offered as it is.
 export async function loadCountryIndex(manifest) {
   try {
     const index = await downloadJson("countries.json"), fitting = {};
     // Everything but Germany's own files is packaged together with the index; only those can have changed since.
     const fits = (joined) => !joined.countries.includes(HOME) || (joined.built_for.stations === manifest.stations.identifier && Object.keys(manifest.days).every((kind) => joined.built_for.days[kind] === manifest.days[kind].file.file));
+    const meant = chainsFrom(index);
     index.links = index.links.filter(fits);
     const joined = chainsFrom(index);
-    for (const [key, country] of Object.entries(index.countries)) if (joined.has(key)) fitting[key] = country;
+    for (const [key, country] of Object.entries(index.countries)) if (joined.has(key) || !meant.has(key)) fitting[key] = country;
     const isOffered = (key) => key === HOME || Boolean(fitting[key]), hasLink = (pair) => index.links.some((link) => link.countries.join() === pair.join());
     index.links = index.links.filter((link) => link.countries.every(isOffered));
     // The smaller groups first: a larger one may close their trips, and is left out when one it names is.
@@ -49,16 +51,18 @@ function chainsFrom(index, among = null) {
   return before;
 }
 // These countries and those that have to be on with them, so that each is joined to Germany: Sweden brings Denmark.
+// One that no chain leads to needs no other.
 // In the order of the index.
 export function withCountriesBetween(index, keys) {
   const wanted = new Set(keys.filter((key) => index.countries[key])), before = chainsFrom(index);
   for (const key of [...wanted]) if (!chainsFrom(index, wanted).has(key)) for (let on = before.get(key); on && on !== HOME; on = before.get(on)) wanted.add(on);
   return Object.keys(index.countries).filter((key) => wanted.has(key));
 }
-// What stays on when one country is switched off: those that are still joined to Germany without it.
+// What stays on when one country is switched off: those that are still joined to Germany without it, and
+// those that no chain leads to anyway.
 export function withoutCountry(index, keys, removed) {
-  const left = keys.filter((key) => key !== removed), joined = chainsFrom(index, new Set(left));
-  return left.filter((key) => joined.has(key));
+  const left = keys.filter((key) => key !== removed), joined = chainsFrom(index, new Set(left)), reachable = chainsFrom(index);
+  return left.filter((key) => joined.has(key) || !reachable.has(key));
 }
 
 // Every data file of the countries, so that none is taken for outdated.
