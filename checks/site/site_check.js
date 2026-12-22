@@ -12,7 +12,7 @@ const { chromium } = require("playwright");
 
 const repository = path.resolve(__dirname, "..", "..");
 const siteFolder = process.env.SITE_FOLDER || path.join(repository, "site"), screenshotFolder = path.join(__dirname, "screenshots");
-const port = 8791, address = `http://localhost:${port}/`;
+const { address, serve } = require("./serve.js");
 const LARGEST_FILE_BYTES = 25 * 1000 * 1000;
 const OBERURSEL = { latitude: 50.1990, longitude: 8.5871 };
 const SIZES = {
@@ -958,7 +958,11 @@ async function runQuick(sizeName, browser) {
   await chooseList(page, "ESN East");
   await page.waitForFunction(() => germanyTravelTimes.countedPlaces() === 8 && germanyTravelTimes.isComplete() && !germanyTravelTimes.isCombining(), null, { timeout: 120000, polling: 50 });
   const list = await look();
-  check("a prestored list is coloured from its ready-made result: one download and no calculation", list.finished === before.finished && list.counted === 8 && readyMadeRequests.length === 1 && list.painted > 0.08 && list.withValue > 400000 && /^8 places · /.test(list.status),
+  // A site that went out before its ready-made results (TECHNICAL-NOTES 14.6) calculates the list and says so.
+  if (!await page.evaluate(() => Boolean(germanyTravelTimes.manifest.prestored)))
+    check("without ready-made results on the site a prestored list is calculated", list.finished > before.finished && list.counted === 8 && readyMadeRequests.length === 0 && list.painted > 0.08 && list.withValue > 400000,
+      ((Date.now() - listStarted) / 1000).toFixed(1) + " s; " + list.status);
+  else check("a prestored list is coloured from its ready-made result: one download and no calculation", list.finished === before.finished && list.counted === 8 && readyMadeRequests.length === 1 && list.painted > 0.08 && list.withValue > 400000 && /^8 places · /.test(list.status),
     ((Date.now() - listStarted) / 1000).toFixed(1) + " s; " + list.status);
   check("no script errors on the page", pageErrors.length === 0, pageErrors.slice(0, 3).join(" | "));
   await context.close();
@@ -1000,7 +1004,8 @@ function checkFiles() {
   const prestored = manifest.prestored || { lists: {} }, readyMadeFiles = Object.values(prestored.lists).flatMap((list) => Object.values(list.files)), readyMadeBytes = readyMadeFiles.reduce((sum, file) => sum + file.bytes, 0);
   const prestoredLists = JSON.parse(fs.readFileSync(path.join(siteFolder, "lists.json"), "utf8")).lists;
   results.readyMade = { files: readyMadeFiles.length, megabytes: Number((readyMadeBytes / 1e6).toFixed(1)), largestMegabytes: Number((Math.max(0, ...readyMadeFiles.map((file) => file.bytes)) / 1e6).toFixed(2)), smallestMegabytes: Number((Math.min(...readyMadeFiles.map((file) => file.bytes)) / 1e6).toFixed(2)), toleranceMinutes: prestored.tolerance_minutes, toleranceShare: prestored.tolerance_share };
-  check("ready-made results: every prestored list has all 16 views (2 directions, 4 kinds of day, 2 ticket settings) under names with a content hash; together at most 600 MB",
+  if (!manifest.prestored) console.log("  --      no ready-made results on this site: their checks are left out");
+  else check("ready-made results: every prestored list has all 16 views (2 directions, 4 kinds of day, 2 ticket settings) under names with a content hash; together at most 600 MB",
     Object.keys(prestored.lists).length === prestoredLists.length && Object.values(prestored.lists).every((list) => Object.keys(list.files).length === 16) && readyMadeFiles.every((file) => /prestored-[0-9a-f]{16}-(from|to)-[a-z]+-[a-z]+\.[0-9a-f]{10}\.bin$/.test(file.file) && fs.statSync(path.join(siteFolder, file.file)).size === file.bytes) && readyMadeBytes <= 600e6,
     readyMadeFiles.length + " files, " + results.readyMade.megabytes + " MB, " + results.readyMade.smallestMegabytes + " to " + results.readyMade.largestMegabytes + " MB each");
   let storageRule = "";
@@ -1377,7 +1382,7 @@ async function runOrder(sizeName, browser) {
   const words = process.argv.slice(2), isQuick = words.includes("quick") || words.includes("order") || words.includes("links") || words.includes("tiles"), sizeNames = ["laptop", "phone"].filter((name) => !words.some((word) => word in SIZES) || words.includes(name));
   fs.mkdirSync(screenshotFolder, { recursive: true });
   checkFiles();
-  const server = spawn("python3", ["-m", "http.server", String(port), "--bind", "127.0.0.1"], { cwd: siteFolder, stdio: "ignore" });
+  const server = await serve(siteFolder);
   await new Promise((resolve) => setTimeout(resolve, 1200));
   let failure = null;
   // Each size has a browser of its own, so that the memory figures stay apart, and both run at the same time.
