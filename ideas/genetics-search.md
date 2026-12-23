@@ -291,3 +291,5 @@ SAME_CHANGE=120 WALK_ON=1 ./check <inputs> 0 1 keep.u8 948708,1173927
 **Between two cities** (from "admixture"): `ideas/between-cities.md`. In 16% of places the nearest big city is not the quickest to reach.
 
 **When to fetch the sources again** (from web crawling): not worth a trial. The [estimate of how often pages change](https://arxiv.org/abs/2004.02167) (2020, full text) helps when there are far more pages than one can visit. We have a few hundred sources and can ask each one whether it has changed. One lesson to keep: counting "changed or not" at each visit underestimates sources that change several times between two visits.
+
+**Rank lookup** (from web search): `ideas/rank-lookup.md`. The step from stations to tiles up to 1.35 times as fast with the same values, by a change of about ten lines.

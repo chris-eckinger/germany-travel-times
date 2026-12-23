@@ -1,0 +1,41 @@
+--- a/engine/walks.c
++++ b/engine/walks.c
+@@ -33,11 +33,12 @@
+ 
+ static WalkBlock *walk_blocks; static uint8_t *walks_of_tile, *walk_station; static uint16_t *walk_seconds;
+ static int32_t walk_block_count, walk_block_room, walk_tile_count, walk_count, walk_tile_room, walk_room;
+-static int32_t stair_key[STAIR_ROOM], stair_value[STAIR_ROOM], rows[ROW_ROOM], axis[AXIS_ROOM + 4], stretch_start[AXIS_ROOM + 4], stretch_seconds[AXIS_ROOM + 4], best[AXIS_ROOM + 4];
++static int32_t stair_key[STAIR_ROOM], stair_value[STAIR_ROOM], rows[ROW_ROOM + 4], axis[AXIS_ROOM + 4], stretch_start[AXIS_ROOM + 4], stretch_seconds[AXIS_ROOM + 4], best[AXIS_ROOM + 4];
+ static inline int32_t without_mark(int32_t station) { return station & ~FAR; }
+ static inline int32_t added_seconds(int32_t station) { return station & FAR ? FAR_SECONDS : 0; }
+ static size_t walk_memory_start, walk_memory_end;   // where the walks lie, so that other walks can take their place
+ static uint32_t running_sum[AXIS_ROOM + 4];
++static uint16_t place_on_axis[TOO_LATE];            // of the seconds on the present axis; what stands at other seconds is old and never read
+ static uint32_t axis_bits[(TOO_LATE >> 5) + 32], axis_words[(TOO_LATE >> 10) + 1];
+ 
+ // ---- the walks
+@@ -113,7 +114,7 @@
+     for (int32_t group = 0; group <= TOO_LATE >> 10; group++) {
+         for (uint32_t words = axis_words[group]; words; words &= words - 1) {
+             const int32_t word = group * 32 + __builtin_ctz(words);
+-            for (uint32_t bits = axis_bits[word]; bits; bits &= bits - 1) { if (count < AXIS_ROOM) axis[count] = word * 32 + __builtin_ctz(bits); count++; }
++            for (uint32_t bits = axis_bits[word]; bits; bits &= bits - 1) { if (count < AXIS_ROOM) { const int32_t second = word * 32 + __builtin_ctz(bits); axis[count] = second; place_on_axis[second] = (uint16_t)count; } count++; }
+             axis_bits[word] = 0;
+         }
+         axis_words[group] = 0;
+@@ -243,8 +244,13 @@
+     for (int32_t number = 0; number < stations_here; number++) {
+         if (row_of[number] < 0) continue;
+         const int32_t *key = stair_key + row_of[number], *value = stair_value + row_of[number]; const int32_t added = added_seconds(block->stations[number]); int32_t *out = rows + row, step = 0;
+-        if (to_place) for (int32_t at = 0; at < axis_count; at++) { step += value[step] == axis[at]; out[at] = key[step] - added; }
+-        else for (int32_t at = 0; at < axis_count; at++) { out[at] = value[step] + added; step += key[step] == axis[at]; }
++        // Every step of a staircase ends at a place of the axis that is known, so its run is filled four at a time; what is too much is overwritten by the next.
++        for (int32_t at = 0; at < axis_count; step++) {
++            const int32_t turn = to_place ? value[step] : key[step], end = turn == 0x7fffffff ? axis_count : place_on_axis[turn] + !to_place;
++            const Four here = (Four){ 0, 0, 0, 0 } + (to_place ? key[step] - added : value[step] + added);
++            for (int32_t fill = at; fill < end; fill += 4) *(Four *)(out + fill) = here;
++            at = end;
++        }
+         for (int32_t at = axis_count; at < width; at++) out[at] = 0;
+         row_of[number] = row; row += width;
+     }
