@@ -74,6 +74,36 @@ By hand (a plain search forwards, `trace.c` with the real tables of the middle c
 
 Both ways gave the same values for every tile, also where a block of 128 tiles has more than 256 stations (up to 276). Not timed on a phone or in the page.
 
+## What each part costs and brings (23 December, last round)
+
+Browser engine in Node, new tile step, 4 places both ways, best of 4 runs each, mean over the 8. Two rounds on a shared machine, the second quieter. Differences below 0.1 s mean nothing. Sizes in a plain compressed form, not the published packing.
+
+| Lists / changes on foot | Search, 1st / 2nd round | Tile step | Walks | Size of the walks |
+|---|---|---|---|---|
+| today / today | 1.32 / 1.30 s | 0.58 / 0.56 s | 10.8 million | 27.1 MB |
+| by line, no 4 km part / to 1,000 m | 1.88 / - | 0.72 / - | 12.5 million | 31.4 MB |
+| as built / to 1,000 m | 1.81 / 1.56 s | 0.72 / 0.69 s | 15.5 million | 38.7 MB |
+| as built / today | 1.37 / - | 0.79 / - | 15.5 million | 38.7 MB |
+| as built, thinned / to 1,000 m | - / 1.60 s | - / 0.66 s | 13.4 million | 33.7 MB |
+| by line, no 4 km part, thinned / to 1,000 m | - / 1.68 s | - / 0.61 s | 10.7 million | 27.0 MB |
+
+- **The longer search comes from the changes on foot,** not from the lists: 0.26 to 0.5 s. They bring 0.8% of residents x hours in another colour (eight places, both ways, up to 2.4%), and 1.4 MB.
+- **A limit per station does not pay:** the best 4 beyond today's walks lose 5% of that gain, the best 2 lose 13%; the search gets at most 0.1 s shorter, and single journeys take hours longer again.
+- **Thinned** means without walks that can never be of use (`trials/useless-walks`, branch `claude/ideas-genetics-search`): 13% fewer as built, 15% without the 4 km part, 19% on today's lists. 4 s for Germany. Same results: with the engine's two inaccuracies taken away 0 of 700 million values differ, as it is 13 of 700 million, by one minute (6 places, three of them villages with the 4 km part; Monday to Thursday both ways, Saturday one way each). It holds only for the timetable it was made with.
+- **Thinned, the walks without the 4 km part are as large as today's;** with it 24% larger.
+
+**Three villages,** door to door, without and with the 4 km part, mean of the hours 5 to 19 (`SHOW=` with `real_tables.c`; connections by hand with a plain search). They are among the ones that gain most.
+
+| | without | with |
+|---|---|---|
+| Dortmund to Langscheid (Sorpe lake) | 142 min | 133 min |
+| the same, leaving 20:00 to 21:00 | 9 h 40 | 2 h 31 |
+| Köln to Langscheid, leaving 19:00 to 20:00 | 6 h 35 | 3 h 09 |
+| Hespert (Reichshof) to Olpe / back | 164 / 151 min | 112 / 104 min |
+| Rennersdorf (Oberlausitz) to Zittau | 95 min | 88 min |
+
+In Langscheid the evening bus still goes to Hachen, 35 minutes on foot away. From Hespert to Gummersbach, Köln and Bonn almost nothing changes.
+
 ## How the engine treats two walks in a row
 
 Between two rides exactly one footpath counts, never two joined. So the footpaths need not be closed under joining, and longer ones can simply be added to the file. At the start and the end, a walk from the list may go on along one more footpath.
