@@ -5,7 +5,7 @@
 #   ./build_country.sh <country> [tiles|timetable|joining|walking|ticket] ...      without a step: all of them, in this order
 #
 # Needs in data/<country>/raw: timetable.zip (or the files named under timetable_files in countries.json), openstreetmap.osm.pbf and kontur_population.gpkg (addresses in countries.json
-# and COUNTRY-RESEARCH.md). THREADS limits the walking tables (default: all cores).
+# and COUNTRY-RESEARCH.md). THREADS limits the walking tables (default: all cores). JOIN_WITH=<country> joins with that one alone.
 set -euo pipefail
 cd "$(dirname "$0")"
 country=$1; shift
@@ -75,7 +75,7 @@ for step in $steps; do
       python3 -I prep/set_change_times.py "$country" "$work/feed.duckdb" "$data/built" "$data/built/change-times.bin"
       for kind in weekday friday saturday sunday; do python3 -I prep/build_service_day.py "$work/feed.duckdb" "$work/tmp" $kind "$data/built" "$country" "$outlines"; done ;;
     joining)     # the links to the countries before it; every report (link-report.txt) has to be read, see prep/README.md
-      for other in $partners; do
+      for other in ${JOIN_WITH:-$partners}; do
         [ -e "$(built_of "$other")/stations.raw.bin" ] || { echo "$other is not built, no link"; continue; }
         python3 -I prep/link_countries.py "$other" "$country" "$(built_of "$other")" "$data/built" "$(feed_of "$other")" "$(feed_of "$country")" "$outlines" "$data/link-$other" > "$work/link-output-$other.txt"
         tail -1 "$work/link-output-$other.txt"

@@ -64,11 +64,18 @@ def seconds(column):
     )
 
 
+def may_use(folder, column):
+    """"pickup_type" and "drop_off_type" may be missing in a file (Slovenia): then everybody may get on and off at every stop."""
+    with open(f"{folder}/stop_times.txt", encoding="utf-8-sig") as file:
+        present = [name.strip().strip('"') for name in file.readline().split(",")]
+    return f"coalesce({column},'0') <> '1'" if column in present else "true"
+
+
 connection.execute("CREATE OR REPLACE TABLE stop_times AS " + " UNION ALL ".join(
     f"""
 SELECT '{prefix}' || trip_id AS trip_id, '{prefix}' || stop_id AS stop_id, stop_sequence::INTEGER AS stop_sequence,
        {seconds('arrival_time')} AS arrival_seconds, {seconds('departure_time')} AS departure_seconds,
-       coalesce(pickup_type,'0') <> '1' AS can_board, coalesce(drop_off_type,'0') <> '1' AS can_alight
+       {may_use(folder, 'pickup_type')} AS can_board, {may_use(folder, 'drop_off_type')} AS can_alight
 FROM read_csv('{folder}/stop_times.txt', header=true, all_varchar=true, {FORMAT})
 """ for prefix, folder in feeds)
 )

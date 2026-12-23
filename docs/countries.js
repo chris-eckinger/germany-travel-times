@@ -9,7 +9,8 @@
 // known by its lowest number only ("canonical").
 // A country needs no border with Germany: links can lead to it from Germany through other countries. One that no links lead to
 // (Ireland) stands by itself: its trips and walks work, but nothing crosses to it.
-import { downloadJson, fetchDataFile, readContainerDirectory, unpackStream } from "./data.js?v=6a975cbbae";
+import { settings } from "./settings.js?v=07e4f6147a";
+import { downloadJson, fetchDataFile, readContainerDirectory, unpackStream } from "./data.js?v=07e4f6147a";
 
 const HOME = "germany";
 const LARGEST_TRIP_COUNT = 8388608;              // the engine stores trip numbers in 23 bits (engine.c: TRIP_LIMIT)
@@ -75,13 +76,24 @@ export function countryFilesOf(index) {
   return files;
 }
 
+const isWithinBounds = ({ bounds: [west, south, east, north] }, latitude, longitude) => longitude >= west && longitude <= east && latitude >= south && latitude <= north;
+// The outlines are files of their own, so that a visitor of Germany alone does not load them. This loads those that are needed to
+// say in which country these points lie ([latitude, longitude] each). One that cannot be loaded is
+// asked for again the next time; until then no point lies in that country.
+export async function loadOutlinesAt(index, points) {
+  const lacking = Object.values(index ? index.countries : {}).filter((country) => !country.rings && points.some(([latitude, longitude]) => isWithinBounds(country, latitude, longitude)));
+  await Promise.all(lacking.map(async (country) => {
+    try { country.rings = JSON.parse(new TextDecoder().decode(await fetchDataFile(country.outline.file))); } catch (error) { /* see above */ }
+  }));
+}
+
 // The country (not Germany) in whose outline a point lies, or "". The outlines are drawn a little simplified.
+// Only the outlines loaded by now count: call loadOutlinesAt with the point first.
 export function countryAt(index, latitude, longitude) {
   for (const [key, country] of Object.entries(index ? index.countries : {})) {
-    const [west, south, east, north] = country.bounds;
-    if (longitude < west || longitude > east || latitude < south || latitude > north) continue;
+    if (!country.rings || !isWithinBounds(country, latitude, longitude)) continue;
     let inside = false;
-    for (const ring of country.outline) for (let at = 0, before = ring.length - 1; at < ring.length; before = at++) {
+    for (const ring of country.rings) for (let at = 0, before = ring.length - 1; at < ring.length; before = at++) {
       const [x, y] = ring[at], [otherX, otherY] = ring[before];
       if ((y > latitude) !== (otherY > latitude) && longitude < (otherX - x) * (latitude - y) / (otherY - y) + x) inside = !inside;
     }
@@ -89,6 +101,9 @@ export function countryAt(index, latitude, longitude) {
   }
   return "";
 }
+
+// The page's memory at its peak with these countries, roughly: it grows with the tiles, hardly with the trips.
+export const expectedMegabytes = (index, keys) => settings.germanyMegabytes + settings.megabytesPerMillionTilesAbroad * keys.reduce((sum, key) => sum + index.countries[key].tiles.coarse.tiles, 0) / 1e6;
 
 // What the tiles and the worker need to know about the countries in use, or null for Germany alone.
 // WALK_RULE: raised when results with countries change without their data changing (2: no direct walks across open water).

@@ -226,9 +226,9 @@
    "train_platforms_metres": 400,
    "timetable": {
     "url": "https://data.slovensko.sk/datasety/ebeeedf1-aca2-451a-bdc0-35d536714888",
-    "publisher": "Železnice Slovenskej republiky; city transport of Bratislava and Prešov; gtfs.sk",
-    "licence": "CC BY 1.0, CC BY 4.0, MIT; see the source list",
-    "licence_url": "https://creativecommons.org/licenses/by/4.0/"
+    "publisher": "Železnice Slovenskej republiky; Dopravný podnik Bratislava, a. s.; Dopravný podnik mesta Prešov, akciová spoločnosť; gtfs.sk (merged and changed)",
+    "licence": "CC BY 1.0, CC BY 4.0, MIT",
+    "licence_url": "licences-slovakia.txt"
    },
    "timetable_sources": "countries/slovakia-sources.json",
    "walking_paths_url": "https://download.openstreetmap.fr/extracts/europe/slovakia.osm.pbf",
@@ -243,7 +243,7 @@
     "switzerland"
    ],
    "notes": [
-    "Buses are included in Bratislava and Prešov only."
+    "Regional buses are missing, and city transport is included only in Bratislava and Prešov, so many places look much farther away than they are."
    ],
    "platform_counts": {
     "Bratislava hl.st.": 9,
@@ -252,6 +252,42 @@
     "Zvolen osob.st.": 7,
     "Trnava": 6,
     "Bratislava-Vinohrady": 6
+   }
+  },
+  "slovenia": {
+   "name": "Slovenia",
+   "outline_relation": 218657,
+   "time_zone": "Europe/Ljubljana",
+   "search_code": "si",
+   "days": {
+    "weekday": "20270107",
+    "friday": "20270108",
+    "saturday": "20270109",
+    "sunday": "20270103"
+   },
+   "platforms_metres": 200,
+   "train_platforms_metres": 400,
+   "timetable": {
+    "url": "https://www.nap.si/en/datasets_details?id=6fc3966a-5e3f-cf10-1df3-70d3af14d03d",
+    "publisher": "DUJPP (IJPP), changed: four sample days, stops merged into stations, trips joined with the German timetable (DELFI, CC BY 4.0)",
+    "licence": "CC BY-SA 4.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/4.0/"
+   },
+   "walking_paths_url": "https://download.geofabrik.de/europe/slovenia-latest.osm.pbf",
+   "ticket_rule": "nowhere",
+   "links": [
+    "austria",
+    "italy",
+    "croatia",
+    "hungary",
+    "germany"
+   ],
+   "notes": [
+    "City buses of Ljubljana, Maribor and some other towns are missing.",
+    "The files made from the timetable are offered under CC BY-SA 4.0, the walking tables under ODbL 1.0."
+   ],
+   "platform_counts": {
+    "Ljubljana": 12
    }
   },
   "ireland": {

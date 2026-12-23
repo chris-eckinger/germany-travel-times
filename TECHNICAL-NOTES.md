@@ -413,7 +413,7 @@ What was found out before building, for all of Europe: `COUNTRY-RESEARCH.md`. Ho
 
 Each country is a package with numbers of its own; each pair of neighbours has a small link (same stations, joined trips, walks across the border). The page puts Germany first and the countries in use behind it, each from its own offset on, and a station known to two countries goes by the earlier number. The worker writes the trips of all of them into one timetable table and appends the joined trips; the trips they replace stay in the table but can neither be boarded nor left. The engine is unchanged. With Germany alone the old code runs, with the old files.
 
-- **Site files:** `countries.json` (small, asked for on every visit without the browser's cache) and `data/countries/`. `manifest.json` knows nothing of countries, so results and ready-made lists for Germany stay valid.
+- **Site files:** `countries.json` (small, asked for on every visit without the browser's cache; each country's outline is a file of its own, loaded only when a point without a tile lies within that country's bounds, or for kept places when countries are on) and `data/countries/`. `manifest.json` knows nothing of countries, so results and ready-made lists for Germany stay valid.
 - **Results** carry the countries in use with the versions of their data and links in their name. A result without a country never passes as one with it, and adding a further country to the site invalidates nothing.
 - **Unreadable list, link built for another German timetable, too many trips, a file that does not load:** the page runs with Germany alone and says so.
 

@@ -44,6 +44,8 @@ sh engine/build.sh
 | `node checks/site/small_tiles_check.js` | A country with large tiles gets its small ones in the page: the picture stays until their values are there, changes once, equals a page that starts with them, nothing calculated twice, also after a reload; a place added there. Needs Luxembourg and the Netherlands in the site | 8 to 9 min on a busy machine |
 | `node checks/site/capacity_check.js laptop\|phone [near\|everywhere]` | How many countries a page can hold: seconds and memory with more and more countries on | half an hour |
 | `node checks/site/limit_check.js` | The page asks before it switches on more countries than a device probably holds | five minutes |
+| `node checks/countries_changes.mjs <site folder> [<country>,<country>,… …]` | Every station that several countries know has the change times of the country it lies in, whatever is switched on. Without a selection: each country alone, each two and all | under a minute |
+| `node checks/site/slower_tiles.js <countries> <latitude> <longitude> …` | No tile of any country on the map gets slower when another country is switched on: against Germany alone and against all but one of the countries, for each starting place given; areas accepted by name stand in the file and in `DECISIONS.md` | 2-4 minutes a place |
 
 The starter's own regression check stays as it is: `cd starter && node checks/engine_regression.mjs`.
 
@@ -184,3 +186,5 @@ Node: the three engines in turn within one process. Chromium: one page per engin
 - `plain_search.mjs`: the plain search.
 - `tiles_host.mjs`: the tiles of Germany and one calculation done the way the website does it. Shared by the three scripts above.
 - `build/`: unpacked data and outputs. Not committed.
+
+**Browser checks and their server:** `checks/site/serve.js` gives every check a port of its own and makes sure that the page that answers comes from the folder in `SITE_FOLDER`, so several checks can run side by side. On a site without ready-made lists the checks of their files are skipped.
