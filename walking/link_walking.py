@@ -112,7 +112,7 @@ def read_joint():
     """The joint run with the numbers of the country's tiles as in its own lists ("tile"); "row" is the place in the run."""
     joint, chosen = read_all(f"{work}/joint"), np.fromfile(f"{work}/joint_own_tiles.bin", dtype="<i8")
     joint["row"] = joint["tile"]
-    joint["tile"] = np.where(joint["row"] < len(chosen), chosen[np.minimum(joint["row"], len(chosen) - 1)], joint["row"] - len(chosen) + own_tile_count())
+    joint["tile"] = np.where(joint["row"] < len(chosen), np.append(chosen, 0)[np.minimum(joint["row"], len(chosen))], joint["row"] - len(chosen) + own_tile_count())
     return joint
 
 
@@ -346,6 +346,8 @@ own_source, own_target = (canonical[side] for side in ends(paths))
 first_source, first_target = ends(first_paths)
 both_home = (source >= 0) & (target >= 0) & at_home[np.maximum(source, 0)] & at_home[np.maximum(target, 0)]
 new = ~both_home & ~np.isin(pair(source, target), np.r_[pair(own_source, own_target), pair(first_source, first_target)])
+if strip_only:              # its own footpaths come from all its paths; at the cut edge of the strip stops are tied to other paths
+    new &= (source >= 0) | (target >= 0)
 write_container(f"{link_folder}/link-footpaths.bin", "link-footpaths", {
     "source": source[new].astype("<i4"), "target": target[new].astype("<i4"), "seconds": joint_paths["footpath_seconds"][new]}, True)
 print(json.dumps(summary, indent=1))

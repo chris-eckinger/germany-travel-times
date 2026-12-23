@@ -59,9 +59,9 @@ for step in $steps; do
       walking/target/release/build_walking_tables "$work/connected_graph" "$work/tiles_on_land/tiles.bin" "$work/own_stations.bin" "$walk" --tiles-per-part 400000 --island-component-nodes 10
       python3 -I walking/pack_own_tables.py "$work/tiles_on_land" "$walk" "$tables" "$work/connected_graph" "$work/land.geojson"
       python3 -I $here/count_tiles.py "$tables"
-      # ferry ports with ships abroad: Dublin, Rosslare, Ringaskiddy, Belfast, Larne / Holyhead, Fishguard, Pembroke Dock, Birkenhead, Liverpool, Heysham, Cairnryan (2), Dover, Newhaven, Portsmouth, Poole, Plymouth, Harwich, Hull, North Shields
+      # ferry ports with ships abroad: Dublin, Rosslare, Ringaskiddy, Belfast, Larne / Holyhead, Fishguard, Pembroke Dock, Birkenhead, Liverpool, Heysham, Cairnryan (2), Dover, Newhaven, Portsmouth, Poole, Plymouth, Harwich, Hull, North Shields; Ayr, a stop of the coach from Belfast
       if [ "$country" = ireland ]; then ports="53.3475,-6.2000 52.2530,-6.3370 51.8300,-8.3220 54.6358,-5.8813 54.8500,-5.7960"
-      else ports="53.3070,-4.6310 52.0060,-4.9850 51.6970,-4.9470 53.4030,-3.0140 53.4660,-3.0280 54.0330,-2.9150 54.9850,-5.0340 54.9700,-5.0280 51.1260,1.3330 50.7930,0.0550 50.8110,-1.0880 50.7080,-1.9930 50.3650,-4.1580 51.9470,1.2550 53.7430,-0.2830 54.9920,-1.4490"; fi
+      else ports="53.3070,-4.6310 52.0060,-4.9850 51.6970,-4.9470 53.4030,-3.0140 53.4660,-3.0280 54.0330,-2.9150 54.9850,-5.0340 54.9700,-5.0280 51.1260,1.3330 50.7930,0.0550 50.8110,-1.0880 50.7080,-1.9930 50.3650,-4.1580 51.9470,1.2550 53.7430,-0.2830 54.9920,-1.4490 55.4655,-4.6310"; fi
       python3 -I walking/border_strip.py pack "$graph" "$work/land.geojson" "$built/border-strip.bin" $ports ;;
     *) echo "unknown step $step"; exit 1 ;;
   esac

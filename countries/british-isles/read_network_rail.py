@@ -30,8 +30,8 @@ KIND = {**dict.fromkeys(("OL", "OO", "OW", "XC", "XD", "XI", "XR", "XX", "XZ"), 
 NOT_PUBLIC = {"OU", "OS", "XU", "EE", "EL", "ES", "ZZ", "PV", "PP", "DT"}                 # unadvertised, staff, empty, engines
 PASSENGER_STATUS = set("PBS145")                                  # train, bus, ship: permanent and short-term
 LEFT_OUT = {"LT", "TW", "SJ", "ES"}                                # Underground, Tyne and Wear Metro, Sheffield tram-train; Eurostar
-# Ports NaPTAN has no rail station for: name, position (set by hand), hours ahead of Britain. Only ships that call at one of them are kept.
-PORTS = {"DUBLFST": ("Dublin Port", 53.3475, -6.2000, 0), "DUBLINF": ("Dublin Port", 53.3475, -6.2000, 0), "ROSLARE": ("Rosslare Harbour", 52.2530, -6.3370, 0),
+# Ports NaPTAN has no rail station for: name, position (Irish ones: the bus stops at the terminals in the Irish files; the others set by hand), hours ahead of Britain. Only ships that call at one of them are kept.
+PORTS = {"DUBLFST": ("Dublin Port Terminal 2", 53.3505, -6.1958, 0), "DUBLINF": ("Dublin Port Terminal 1", 53.3457, -6.1956, 0), "ROSLARE": ("Rosslare Europort", 52.2524, -6.3341, 0),
          "BLFSTPT": ("Belfast Port", 54.6358, -5.8813, 0), "CNRYNP": ("Cairnryan", 54.9850, -5.0340, 0), "HOEKVHL": ("Hoek van Holland", 51.9755, 4.1285, 1)}
 SAME_STATION = {"WORCPHL": "WORCPWY", "CNNBELL": "CNNB", "HIGHBYE": "HIGHBYA", "ABDARAR": "ABDARE"}
 OPERATORS = {"AW": "Transport for Wales", "CC": "c2c", "CH": "Chiltern Railways", "CS": "Caledonian Sleeper", "EM": "EMR", "ES": "Eurostar", "GC": "Grand Central",
