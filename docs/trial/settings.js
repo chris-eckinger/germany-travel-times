@@ -174,8 +174,8 @@ export const KINDS_OF_DAY = [
 // "deutschlandticket": only trips the Deutschlandticket covers (the marker of prep/ticket_coverage.py) may be used.
 // TICKET_PAGE: while the timetables of "D-Ticket only" are missing here, the address of a page that has them. Then this page does not offer
 // the choice, and whoever made it before or comes with it in a link is told and gets the way there. Empty: this page has it.
-export const TICKET_PAGE = "classic/";
-export const TICKET_MODES = [{ key: "all", label: "All connections" }].filter(({ key }) => key === "all" || !TICKET_PAGE);
+export const TICKET_PAGE = "";
+export const TICKET_MODES = [{ key: "all", label: "All connections" }, { key: "deutschlandticket", label: "D-Ticket only" }].filter(({ key }) => key === "all" || !TICKET_PAGE);
 // "from" comes first and is where the page starts: people looking for a place to meet travel from their places.
 // Trials: what the owner wants to compare before deciding (main.js: readTrials). One entry per trial:
 //   { key: "strength", label: "Tile strength", options: [{ key: "68", label: "68%" }, { key: "80", label: "80%" }], default: "68" }
