@@ -1,6 +1,6 @@
 // A list of places that is searched in parts (web/regionsearch.js: list, selected, forgetList, rest) has to give the same profiles as one fresh search for all of it.
 //     node checks/site/region_lists_check.js <site with regions.json and the files of web/> <helpers> "<name latitude longitude>;..." [without]
-// "without": additional sets are left out. KIND=friday (or saturday, sunday) and TICKET=deutschlandticket in the environment. At least four places.
+// "without": additional sets are left out. KIND=friday (or saturday, sunday) and TICKET=deutschlandticket in the environment. At least four places. PLACES_AT_ONCE=1: less memory, more time.
 const path = require("node:path"), { chromium } = require("playwright"), { address, serve } = require("./serve.js");
 const [folder, helperCount, placeList, without] = process.argv.slice(2), places = placeList.split(";").map((line) => { const [name, latitude, longitude] = line.trim().split(/\s+/); return { name, latitude: Number(latitude), longitude: Number(longitude) }; });
 (async () => {
@@ -9,7 +9,7 @@ const [folder, helperCount, placeList, without] = process.argv.slice(2), places 
   page.on("console", (message) => console.log(message.text()));
   await page.route((url) => url.pathname === "/blank.html", (route) => route.fulfill({ contentType: "text/html", body: "<p>" }));
   await page.goto(address + "blank.html");
-  const passed = await page.evaluate(async ({ helperCount, places, without, kind, ticketMode }) => {
+  const passed = await page.evaluate(async ({ placesAtOnce, helperCount, places, without, kind, ticketMode }) => {
     const C = await import("./countries.js"), D = await import("./data.js"), T = await import("./tiles.js"), R = await import("./regions.js");
     const manifest = await D.loadManifest(), index = await C.loadCountryIndex(manifest); if (without) for (const set of index.sets) index.setsLeftOut.add(set.key);
     const countries = C.describeCountries(index, Object.keys(index.countries), manifest, false), regions = await R.loadRegions(countries, manifest);
@@ -22,7 +22,7 @@ const [folder, helperCount, placeList, without] = process.argv.slice(2), places 
     let use = null, number = 0, allRight = true;
     worker.onmessage = ({ data }) => use(data); worker.onerror = (event) => console.log("ERROR", event.message);
     await new Promise((yes, no) => { use = (data) => { if (data.type === "ready") yes(); if (data.type === "failed") no(new Error(data.text)); };
-      worker.postMessage({ type: "start", usualSpeed: 0, kindOfDay: kind, ticketMode, engineFile: manifest.engine.file, stationsFile: manifest.stations.file.file, footpathsFile: manifest.footpaths.file.file, tableFiles: days.map((day) => manifest.days[day].file.file), tableKinds: days, countries, tiles: null, regions, helperCount }); });
+      worker.postMessage({ type: "start", placesAtOnce, usualSpeed: 0, kindOfDay: kind, ticketMode, engineFile: manifest.engine.file, stationsFile: manifest.stations.file.file, footpathsFile: manifest.footpaths.file.file, tableFiles: days.map((day) => manifest.days[day].file.file), tableKinds: days, countries, tiles: null, regions, helperCount }); });
     const search = (message, isStopped) => new Promise((yes, no) => { const found = new Map(), identifier = ++number; let twice = 0;
       use = (data) => { if (data.identifier !== identifier) return; if (data.type === "failed") no(new Error(data.text));
         if (data.type === "profiles") { if (data.isFinal) { const key = `${data.region}|${data.place ?? 0}`; if (found.has(key)) twice++; found.set(key, data); } if (data.place !== undefined) worker.postMessage({ type: "taken", identifier }); }
@@ -59,6 +59,6 @@ const [folder, helperCount, placeList, without] = process.argv.slice(2), places 
       check(`${direction}, one place alone after a rest: ${alone.found.size} regions, ${alone.seconds.toFixed(2)} s`, alone.found.size === every.length);
     }
     return allRight;
-  }, { helperCount: Number(helperCount), places, without: without === "without", kind: process.env.KIND || "weekday", ticketMode: process.env.TICKET || "all" });
+  }, { placesAtOnce: Number(process.env.PLACES_AT_ONCE) || 0, helperCount: Number(helperCount), places, without: without === "without", kind: process.env.KIND || "weekday", ticketMode: process.env.TICKET || "all" });
   clearTimeout(giveUp); await browser.close(); server.kill(); console.log(passed ? "PASSED" : "FAILED"); process.exit(passed ? 0 : 1);
 })().catch((error) => { console.log("FAILED", String(error.message || error).slice(0, 600)); process.exit(1); });

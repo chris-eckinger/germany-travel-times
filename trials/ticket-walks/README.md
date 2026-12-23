@@ -6,6 +6,6 @@ With the ticket, today's page adds walks to the nearest stations of the ticket, 
 
 The patch writes these walks into files of their own (4.5 MB for 19 countries, 33 of 557 map regions). They are loaded only with the ticket. The files of the timetables cut into regions do not change.
 
-Checked with `checks/site/region_map_ticket_check.js` against the search over the whole timetable, tiles of the finest size, 24 hours, both directions, single place and long list: Aachen and Maastricht (Friday, 253,820 tiles), Kehl, Zittau and Padborg (Saturday, 192,824 tiles): no difference. Without the new files the same check finds 4.7 million different values from Aachen. All connections: the same before and after switching.
+Checked with `checks/site/region_map_ticket_check.js` against the search over the whole timetable, tiles of the finest size, 24 hours, both directions, single place and long list: Aachen and Maastricht (Friday, 253,820 tiles), Kehl, Zittau and Padborg (Saturday, 192,824 tiles): no difference. So too on a weekday from tile 891e3299a4bffff to the 79,045 tiles around tile 881e36bb65fffff in Czechia, whose hours 6 to 11 are 308, 350, 364, 343, 343 and 349 minutes, as on today's page. Without the new files the same check finds 4.7 million different values from Aachen. All connections: the same before and after switching.
 
 Not tested: phones, other browsers than Chromium, the memory it takes, the page's own ticket switch.

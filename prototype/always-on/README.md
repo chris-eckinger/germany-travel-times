@@ -165,7 +165,7 @@ search on 126,900 tiles: of 3 million hourly values none is quicker, 166 are 1 o
 `web/regionsearch.js` keeps what a list needs from the shared table when the search carries `list`: a later search for other regions or for some of the places (`selected`) goes straight to its regions. `forgetList` lets go of it, `rest` ends the helpers.
 Check: `region_lists_check.js`, 19 countries, against one fresh search: 5 places with the set (weekday, 3 helpers), 10 places with the D-Ticket (Friday, 2 helpers): the same profiles. With 5 places the preparation takes about 8 s "to" and 4 s "from" on 4 cores; without it half of the regions come after 2.2 s.
 A search for several places can leave a journey in a profile that sets off earlier and arrives at the same second as another one; which ones depends on the places worked out together. It changes no value, but the counts can differ.
-**Memory:** five places at once in the large regions (London, Paris with its set) need 1,270 MB in 3 helpers, one place at most 440 MB. `rest` frees it.
+**Memory:** five places at once in the large regions (London, Paris with its set) need 1,270 MB in 3 helpers, one place at most 440 MB. `rest` frees it. `placesAtOnce: 1` in `start` works place by place, for phones: 8 places without the set (London, Birmingham, Paris, Berlin and others), 2 helpers, one run each: 306 instead of 722 MB "to", 228 instead of 564 MB "from", in 13.1 instead of 11.9 s and 9.6 instead of 7.6 s, the same profiles.
 
 ## Additional sets (Paris and Lyon beside France)
 

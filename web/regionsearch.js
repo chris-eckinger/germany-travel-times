@@ -23,6 +23,7 @@
 //        nothing, so send places every time. The same number always has to mean the same places. selected (optional): only these places, by their position in places.
 //   in:  { type: "forgetList", list }    lets go of it
 //   in:  { type: "rest" }    after what was asked before it: ends the helpers, so that their memory is free. The next search starts them again; kept lists stay
+//   placesAtOnce in start (optional, 1 to 8): how many places of a list a helper takes together. 1 takes less than half the memory and some more time, for phones
 // This worker holds the tiles, sorted by region; helpers (regionhelper.js) hold an engine each and one region at a time.
 import { settings } from "./settings.js";
 import { fetchDataFile, readContainerDirectory, unpackStream } from "./data.js";
@@ -220,7 +221,7 @@ async function start(message) {
   ({ regions, countries, ticketMode, tiles } = message);
   days = message.tableKinds.map((kind) => KINDS.indexOf(kind));
   report({ type: "loading", text: "Loading the timetable" });
-  ({ helperCount, usualSpeed } = message); prepared.clear();
+  ({ helperCount, usualSpeed } = message); prepared.clear(); placesPerJob = Math.max(1, Math.min(PLACES_PER_JOB, message.placesAtOnce || PLACES_PER_JOB));
   const withSets = Boolean(regions.sets && regions.sets.length), early = withSets ? null : startHelpers();
   regionOfStation = new Uint8Array(await unpacked(regions.partOfStation));
   joins = new Map(); unitOf = null;
@@ -361,6 +362,7 @@ async function calculate(message) {
 }
 
 const MOST_UNTAKEN_PER_HELPER = 16, PLACES_PER_JOB = 8;
+let placesPerJob = PLACES_PER_JOB;                                      // fewer (start: placesAtOnce): less memory, more time. Below four, the helpers search place by place
 let untaken = 0, currentList = null, goOn = [];                                             // profiles of a list the page has not used yet, and who waits for that
 const wakeAll = () => { const waiting = goOn; goOn = []; for (const wake of waiting) wake(); };
 const groupsOf = (list, size) => Array.from({ length: Math.ceil(list.length / size) }, (nothing, index) => list.slice(index * size, (index + 1) * size));
@@ -374,7 +376,7 @@ function accessByRegion({ stations, seconds }) {
 // The regions in the order they are to be done: those the page asks for, those of the places, then the others. A joined region comes once.
 const regionsInOrder = (message, homes) => [...new Set([...(message.firstRegions || []), ...(message.onlyRegions ? [] : [...homes, ...searchedRegions()])].map((region) => (unitOf ? unitOf[region] : region)))];
 // Work for many places in jobs of a few, one after the other.
-async function inJobs(places, values, work) { const answers = []; for (let first = 0; first < places.length; first += PLACES_PER_JOB) answers.push(...await work(places.slice(first, first + PLACES_PER_JOB), values.slice(first, first + PLACES_PER_JOB))); return answers; }
+async function inJobs(places, values, work) { const answers = []; for (let first = 0; first < places.length; first += placesPerJob) answers.push(...await work(places.slice(first, first + placesPerJob), values.slice(first, first + placesPerJob))); return answers; }
 // What the regions need to know about each place of a list: where one walks to, and what the shared table gives. null when it was stopped on the way.
 const prepared = new Map();                                             // list -> { direction, accesses, ofRegions }
 async function prepareList(places, wanted, direction, isStopped) {
@@ -387,7 +389,7 @@ async function prepareList(places, wanted, direction, isStopped) {
   if (joins.size) (await roundsWithSets(direction, given, (some, values) => inJobs(some, values, async (few, own) => (await tableHelper().ask({ job: "sharedOfPlaces", part: sharedPart(), direction, places: own.map((one) => ({ access: null, given: [one] })), regionsOfPairs, withLeaving: true })).answers),
     (unit, some, values) => inJobs(some, values, async (few, own) => (await helperOfUnit(unit).ask({ job: "passingOfPlaces", part: partOf(unit), direction, places: own.map((one, index) => ({ access: accesses[few[index]].get(unit) || null, given: [one] })) })).values), undefined, isStopped))
     .forEach((ofRegion, place) => { ofRegions[place] = ofRegion; });
-  else await spread(groupsOf(wanted.filter((place) => given[place].length), PLACES_PER_JOB), async (helper, some) => {
+  else await spread(groupsOf(wanted.filter((place) => given[place].length), placesPerJob), async (helper, some) => {
     if (isStopped()) return;
     const answer = await helper.ask({ job: "sharedOfPlaces", part: sharedPart(), direction, places: some.map((place) => ({ access: null, given: given[place] })), regionsOfPairs: regions.pairs });
     some.forEach((place, index) => { ofRegions[place] = answer.ofRegions[index]; });
@@ -415,8 +417,8 @@ async function searchList(message) {
   if (known) {
     const { accesses, ofRegions } = known;
     await spread(regionsInOrder(message, homesOf(accesses, chosen).keys()), async (helper, region) => {
-      for (const places of groupsOf(chosen, PLACES_PER_JOB)) {
-        while (untaken >= MOST_UNTAKEN_PER_HELPER * helpers.length && !isStopped()) await new Promise((resolve) => goOn.push(resolve));
+      for (const places of groupsOf(chosen, placesPerJob)) {
+        while (untaken >= Math.min(MOST_UNTAKEN_PER_HELPER, 2 * placesPerJob) * helpers.length && !isStopped()) await new Promise((resolve) => goOn.push(resolve));
         if (isStopped()) return;
         untaken += places.length * (joins.has(region) ? joins.get(region).members.length : 1);                                         // counted before the work, so that the helpers together keep to the limit
         const { profiles } = await helper.ask({ job: "profilesOfPlaces", part: partOf(region), direction, places: places.map((place) => ({ access: accesses[place].get(region) || null, given: ofRegions[place].has(region) ? [ofRegions[place].get(region)] : [] })) });
