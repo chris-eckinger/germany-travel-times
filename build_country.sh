@@ -45,8 +45,8 @@ for step in $steps; do
   case $step in
     tiles)       # the walking graph, the outline and the tiles in both sizes with their residents
       [ -e "$work/walk_graph" ] || walking/target/release/extract_walk_graph "$data/raw/openstreetmap.osm.pbf" "$work/walk_graph" "$(setting "value['outline_relation']")"
-      python3 -I walking/make_tiles.py germany "$work/walk_graph" "$(setting "value['outline_relation']")" "$work/tiles_coarse.bin" "$work/land.geojson"
-      python3 -I walking/make_country_tiles.py "$work/tiles_coarse.bin" "$before" "$data/raw/kontur_population.gpkg" 20 "$work/tiles" ;;
+      python3 -I walking/make_tiles.py germany "$work/walk_graph" "$(setting "value['outline_relation']")" "$work/tiles_coarse.bin" "$work/land.geojson" "$work/outline.geojson"
+      python3 -I walking/make_country_tiles.py "$work/tiles_coarse.bin" "$before" "$data/raw/kontur_population.gpkg" 20 "$work/tiles" "$work/outline.geojson" ;;
     timetable)   # stations and the four kinds of day (marked by country, so the step "tiles" comes first)
       if [ ! -e "$work/feed.duckdb" ]; then
         folders=""; newest=0
