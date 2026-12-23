@@ -24,3 +24,17 @@ Read on 23 December 2026. The map's single connections come from `connections.mj
 | Iceland | none of our own | | The builder compared ten lines with straeto.is |
 
 Not compared: buses in Belgium, Slovakia, Estonia and Latvia; regional buses in Ireland; Swedish buses outside Stockholm; the main and intercity lines in Cyprus. Several operators refuse automated access (SNCB, TEC, HSL, ATD, Rīgas satiksme, Vivi, Intercity Buses Cyprus).
+
+## Files that change around New Year (23 December 2026)
+
+Trips of a December weekday against the sample day in January, then against the published map (`feedcheck.py`, `inmap.mjs`, `dethin.py`).
+
+| Country | Result |
+|---|---|
+| Luxembourg | TICE (928 trips) has no trips Monday to Friday in January; missing on the map |
+| Denmark | Ærøfærgerne (40), island bus 790 (33) and Samsø Rederi (21) end around New Year; missing on weekdays |
+| Sweden | Blekinge archipelago boats (63) end 31 December |
+| Germany, whole operators | 27 fall by more than half; the fill day replaces them |
+| Germany, single lines | 76 lines keep a few trips, so the fill day does not help: 4,002 trips become 1,155, of which 724 of the 4,002 have no replacement. Example Unna–Kamen Markt: 63 direct trips on 22 December, 4 on the map |
+| Trento–Malè railway | Trento to Cles agrees with the operator's table valid from 10 September 2026, 18 of 18 departures |
+| Others | Single trips only, or compared with the holiday week only (Belgium, Netherlands, Ireland) |
