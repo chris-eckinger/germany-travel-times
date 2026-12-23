@@ -65,6 +65,7 @@
    ]
   },
   "denmark": {
+   "walking_options": "--island-component-nodes 10",
    "name": "Denmark",
    "outline_relation": 50046,
    "time_zone": "Europe/Copenhagen",
@@ -298,6 +299,7 @@
    }
   },
   "ireland": {
+   "walking_options": "--island-component-nodes 10",
    "name": "Ireland and Northern Ireland",
    "outline_relation": 62273,
    "time_zone": "Europe/Dublin",
@@ -342,6 +344,7 @@
    }
   },
   "finland": {
+   "walking_options": "--island-component-nodes 10",
    "name": "Finland",
    "outline_relation": 54224,
    "time_zone": "Europe/Helsinki",
@@ -377,6 +380,7 @@
    ]
   },
   "estonia": {
+   "walking_options": "--island-component-nodes 10",
    "name": "Estonia",
    "outline_relation": 79510,
    "time_zone": "Europe/Tallinn",
@@ -412,6 +416,7 @@
    ]
   },
   "latvia": {
+   "walking_options": "--island-component-nodes 10",
    "name": "Latvia",
    "outline_relation": 72594,
    "time_zone": "Europe/Riga",
@@ -448,6 +453,7 @@
    ]
   },
   "lithuania": {
+   "walking_options": "--island-component-nodes 10",
    "name": "Lithuania",
    "outline_relation": 72596,
    "time_zone": "Europe/Vilnius",
@@ -516,6 +522,7 @@
    "sea_border": true
   },
   "sweden": {
+   "walking_options": "--island-component-nodes 10",
    "name": "Sweden",
    "outline_relation": 52822,
    "time_zone": "Europe/Stockholm",
@@ -745,6 +752,7 @@
    "inside": "italy"
   },
   "great-britain": {
+   "walking_options": "--island-component-nodes 10",
    "name": "Great Britain",
    "outline_relation": 62149,
    "time_zone": "Europe/London",
@@ -782,6 +790,7 @@
    "positions_from_platforms": true
   },
   "france": {
+   "walking_options": "--island-component-nodes 10",
    "name": "France",
    "outline_relation": 2202162,
    "time_zone": "Europe/Paris",
