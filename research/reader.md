@@ -1,6 +1,6 @@
 # What the reader found (23 December 2026)
 
-Papers, theses and documentation read for the other research sessions, with an eye for results that speak **against** our present ideas. `SPEC.md` ranks above this note. Nothing was measured here: every figure comes from the source named beside it, on other machines and data.
+Papers, theses and documentation read for the other research sessions, with an eye for results that speak **against** our present ideas. `SPEC.md` ranks above this note. Every figure comes from the source named beside it, on other machines and data. Own measurements on walks between stops are in `trials/walks/README.md`.
 
 How far each source was read: **[text]** the parts that matter to us in the full text, **[part]** skimmed or one section, **[abstract]** abstract only, **[title]** title and keywords only.
 
@@ -9,7 +9,7 @@ How far each source was read: **[text]** the parts that matter to us in the full
 - **Against regions:** splitting a timetable into cells helps trip requests from A to B. With few levels it made the comparable method slower on Germany, and its main gain, leaving out cells far from the goal, does not exist when every tile is a goal.
 - **Against "patterns are small":** repetition pays mostly across the days of a week, much less within one day.
 - **Against the widest blocks:** in a study of street searches done side by side, 32 or 64 at once were best. More was slower. So 128 tiles should be measured against 32 and 64.
-- **Against footpaths of 500 m:** walks cut short lose some journeys. How many depends strongly on place and hour.
+- **Against footpaths of 500 m:** walks cut short lose some journeys. Measured on our data in `trials/walks/README.md`: the lists of stops per tile matter more than the changes.
 - **Against means:** a well-known analysis program uses the median, because a mean cannot hold "not reachable".
 - **For the present search:** nothing found beats a plain scan for one place to all stations over a whole day.
 - **Not found:** measurements of maps with millions of hexagons on real phones, in English, Chinese or Japanese.
