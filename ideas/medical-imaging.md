@@ -13,6 +13,7 @@
 | 5 | **Motion correction:** a finished picture moved to a neighbouring place | method | 1 km away 98%, 3 km 96 to 97%, 10 km 90 to 93% the same colour |
 | 5b | **Golden order:** calculate the places of a long list in an order in which every stage is already a balanced picture | method | after 4 places 89% the same colour and next to nothing off by two; 20 places in any order do not reach that (87%) |
 | 5c | **Shared day shapes:** a tile keeps its mean and the number of a shape that its neighbours share | method | all 24 hours of a place in about 2 to 3.6 bytes a tile instead of 48, never more than one colour step off; another part of the day 4 to 18 times as fast as today |
+| 5d | **Three areas instead of one number:** within the limit whenever you leave, only at a well-chosen time, never | inspiration, became a view | picture made; "well-chosen time" adds about half as many tiles again to what is always within 2 or 3 hours; not tried with visitors |
 | 6 | Few hours, few numbers, average body, double reading | methods | four failures or near misses, below |
 
 Unless noted: Germany, Monday-Thursday, "Overall" without the night, colours = the page's steps, every 81st tile (19,989).
@@ -313,6 +314,39 @@ Limits used below: an hour at most 3 minutes or 4% off, a part of the day at mos
 - [HoSZp](https://arxiv.org/abs/2408.11971) (2024), abstract: adding and averaging on the compressed numbers without unpacking them.
 - [TOPIQ](https://arxiv.org/abs/2608.26912) (2026), abstract: a limit for each number does not say how far an average is off. Hence the second limit for the parts of the day.
 - [Near-lossless compression for a hospital archive](https://doi.org/10.11834/jig.20130612) (2013, in Chinese), abstract: the diseased area exact, the background rougher; the same split as close view and far tiles here.
+
+## 5d. Three areas: whenever, at a well-chosen time, never
+
+**Principle.** After a stroke, doctors do not ask how bad the blood flow is on average. They split the brain into three areas: healthy, in danger but still to be saved, and lost. The middle one is what a decision can change.
+
+**Here (inspiration).** With a limit such as 2 or 3 hours, the map has the same three areas: within the limit **whenever you leave**, only **at a well-chosen time**, or **never**. The mean hides the middle one: a village with three good trains a day and one with a slow bus every hour can have the same colour.
+
+![From Kassel: green whenever you leave, orange at a well-chosen time](medical-imaging/chosen_time.png)
+
+Measured from the 96 places, Monday-Thursday, leaving between 6 and 20 h (`chosen_time.py`). "Whenever" = in at least 12 of the 14 hours, "well-chosen" = in at least one.
+
+| Limit | Tiles whenever / well-chosen | Residents whenever / well-chosen |
+|---|---|---|
+| 1 h 30 | 0.4 / 0.2% | 1.3 / 0.4% |
+| 2 h | 0.9 / 0.5% | 2.7 / 0.7% |
+| 3 h | 3.2 / 1.9% | 7.1 / 2.3% |
+| 4 h | 8.0 / 4.6% | 15.0 / 5.1% |
+
+- In the middle area, 4 to 5 of the 14 hours are within the limit.
+- About a quarter of the middle area (22 to 24% for 2 to 4 hours) looks fine in the mean, although it is too slow in at least three hours. The rest looks too slow, although it can be reached in time.
+- A second look at the same thing without a limit (`mismatch.py`, 8 places in Germany): the best hour is quicker than the mean by 31 to 130 minutes (middle tile), mostly because the trip is long. Among trips of 3 to 4 hours it ranges from about 5 to 50 minutes, so the timetable itself makes a difference too.
+
+**Cheap with the shared day shapes (5c):** the best hour and the third-worst hour belong to the shape, so a tile needs one addition and one comparison. Not built.
+
+**Where it breaks down**
+- In medicine the picture was not enough: according to the reviews below, trials that chose patients by it were negative at the time, and one fixed limit was one of the reasons given. Here the limit is the visitor's own wish, not a guess about nature, but the edge is just as hard: 2 h 01 counts as "never".
+- For a meeting of many people nobody chooses the time freely. It fits one person, or the question where to live.
+- An hour is the mean of its 12 moments. A single departure can be better, so "never" really means "in no hour on average".
+
+**Sources** (from PubMed, abstracts only)
+- [Refining the mismatch concept in acute stroke](https://doi.org/10.1038/jcbfm.2012.54) (2012): what the three areas mean, and why single limits are a problem.
+- [The ischemic penumbra: the location rather than the volume](https://doi.org/10.1097/WCO.0000000000000047) (2014): trials negative; where the saved area lies matters more than how large it is. Here: residents rather than tiles.
+- [Imaging evaluation of acute ischemic stroke](https://doi.org/10.1161/STROKEAHA.110.599555) (2011).
 
 ## 6. Tried and dropped
 

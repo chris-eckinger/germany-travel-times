@@ -15,3 +15,5 @@ for d in 0 1; do ./sample in 0 $d 13 g$d p 0 12 1 0 4096; ./sample all 0 $d 37 w
 clang -O3 -msse4.1 -o trial $OLDPWD/ideas/medical-imaging/small-tiles/trial.c -lm; ./trial g1 8 3 0.04 1.5 0.015 each; ./trial w1 7 3 0.04 1.5 0.015 each
 clang --target=wasm32 -O3 -nostdlib -ffreestanding -msimd128 -mbulk-memory -Wl,--no-entry -Wl,--strip-all -o small.wasm $OLDPWD/ideas/medical-imaging/small-tiles/small.c
 node $OLDPWD/ideas/medical-imaging/small-tiles/page_check.mjs small.wasm g1 8
+# idea 5d: the three areas from Kassel; the best hour against the mean
+python3 $OLDPWD/ideas/medical-imaging/chosen_time.py $W 51.316,9.497 chosen_time.png; python3 $OLDPWD/ideas/medical-imaging/mismatch.py g1 8
