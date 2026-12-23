@@ -18,17 +18,42 @@ EXPORT(crossing_tables) const int32_t *crossing_tables_(void) { return crossing_
 EXPORT(crossing_ends) const int32_t *crossing_ends_(void) { return crossing_end; }
 // Sets up the stations, footpaths and change times of a region, with room for its crossings of all tables to be loaded.
 EXPORT(packed_stations) int32_t packed_stations(const int32_t *file, int32_t room, int32_t row_count, const int32_t *rows) {
-    if (file[H_MAGIC] != 0x32545447) return -3;
+    if (file[H_MAGIC] != 0x33545447) return -3;
     const int32_t n = file[H_STATIONS], all = n + room, nodes = n + file[H_PAIRS];
     int32_t *offsets = allocate_for_engine(4 * (size_t)(all + 1)), *targets = allocate_for_engine(4 * (size_t)file[H_FOOTPATHS]), *seconds = allocate_for_engine(4 * (size_t)file[H_FOOTPATHS]);
     uint8_t *change = allocate_for_engine((size_t)all);
     int32_t *eo = allocate_for_engine(4 * (size_t)(nodes + 1)), *et = allocate_for_engine(4 * (size_t)file[H_EDGES]), *er = allocate_for_engine(4 * (size_t)file[H_EDGES]);
     crossing_pair = allocate_for_engine(4 * (size_t)room); crossing_time = allocate_for_engine(4 * (size_t)room); crossing_end = allocate_for_engine(4 * (size_t)room); crossing_table = allocate_for_engine(4 * (size_t)room);
     if (!offsets || !targets || !seconds || !change || !eo || !et || !er || !crossing_end || !crossing_table) return -1;
-    const uint8_t *fn = SECTION(file, P_FOOT_N), *ft = SECTION(file, P_FOOT_TO), *fs = SECTION(file, P_FOOT_SEC), *ch = SECTION(file, P_CHANGE); int32_t at = 0;
-    for (int32_t s = 0; s < n; s++) { offsets[s] = at; change[s] = ch[s]; int32_t last = s; for (uint32_t k = next_number(&fn); k; k--) { last += next_signed(&ft); targets[at] = last; seconds[at++] = (int32_t)next_number(&fs); } }
-    for (int32_t s = n; s < all; s++) { offsets[s] = at; change[s] = 0; } offsets[all] = at;
-    const uint8_t *en = SECTION(file, P_EDGE_N), *eg = SECTION(file, P_EDGE_TO), *ed = SECTION(file, P_EDGE_RIDE); at = 0;
+    const uint8_t *fn = SECTION(file, P_FOOT_N), *ft = SECTION(file, P_FOOT_TO), *fs = SECTION(file, P_FOOT_SEC), *ch = SECTION(file, P_CHANGE);
+    // Every walk stands once in the file, at the station with the lower number. First the lengths of the lists, then the lists; they come out sorted by target.
+    for (int32_t s = 0; s <= all; s++) offsets[s] = 0;
+    for (int32_t s = 0; s < n; s++) {
+        change[s] = ch[s]; int32_t last = s;
+        for (uint32_t k = next_number(&fn); k; k--) {
+            last += (int32_t)next_number(&ft) + 1; if (last >= n) return -3;
+            const uint32_t both = next_number(&fs); uint32_t there = 1, back = 1;
+            if (both & 1) { there = next_number(&fs); back = next_number(&fs); }
+            offsets[s + 1] += there != 0; offsets[last + 1] += back != 0;
+        }
+    }
+    for (int32_t s = n; s < all; s++) change[s] = 0;
+    for (int32_t s = 0; s < all; s++) offsets[s + 1] += offsets[s];
+    if (offsets[all] != file[H_FOOTPATHS]) return -3;
+    fn = SECTION(file, P_FOOT_N); ft = SECTION(file, P_FOOT_TO); fs = SECTION(file, P_FOOT_SEC);
+    for (int32_t s = 0; s < n; s++) {                              // offsets[s] moves on while the list of s fills, and is put back afterwards
+        int32_t last = s;
+        for (uint32_t k = next_number(&fn); k; k--) {
+            last += (int32_t)next_number(&ft) + 1;
+            const uint32_t both = next_number(&fs); uint32_t there = (both >> 1) + 1, back = there;
+            if (both & 1) { there = next_number(&fs); back = next_number(&fs); }
+            if (there) { targets[offsets[s]] = last; seconds[offsets[s]++] = (int32_t)there - 1; }
+            if (back) { targets[offsets[last]] = s; seconds[offsets[last]++] = (int32_t)back - 1; }
+        }
+    }
+    for (int32_t s = all; s > 0; s--) offsets[s] = offsets[s - 1];
+    offsets[0] = 0;
+    const uint8_t *en = SECTION(file, P_EDGE_N), *eg = SECTION(file, P_EDGE_TO), *ed = SECTION(file, P_EDGE_RIDE); int32_t at = 0;
     for (int32_t s = 0; s < nodes; s++) { eo[s] = at; int32_t last = s; for (uint32_t k = next_number(&en); k; k--) { last += next_signed(&eg); et[at] = last; const uint32_t r = next_number(&ed); er[at++] = (int32_t)(r & 1 ? r >> 1 : (r >> 1) * 60); } } eo[nodes] = at;
     edge_offsets = eo; edge_targets = et; edge_rides = er; crossing_room = room; crossing_count = 0; packed_station_count = n;
     const int32_t result = set_stations(all, offsets, targets, seconds); if (result) return result;

@@ -29,13 +29,17 @@ far=np.flatnonzero((part<0)&(can==np.arange(n)))
 if len(far): # stand-alone small countries: one region per cluster
     t=cKDTree(xyz[far]); g=t.sparse_distance_matrix(t,60); _,q=cg.connected_components(g,directed=False); part[far]=q+k; k+=q.max()+1
 part[part<0]=part[can[part<0]]
-# No walk may cross a cut: the station with fewer rides follows the other, until none is left.
-rank=np.lexsort((np.arange(n),act)); order=np.empty(n,np.int64); order[rank]=np.arange(n)
-for turn in range(200):
-    x=np.flatnonzero((part[src]!=part[ft])&(order[src]<order[ft]))
-    if not len(x): break
-    x=x[np.argsort(order[ft[x]],kind='stable')]; part[src[x]]=part[ft[x]]      # of several neighbours the one with the most rides counts
-else: raise SystemExit('walks still cross a cut')
+# No walk may cross a cut: stations connected by walks form a group, and a group that is cut moves as a whole into the region where most of its rides are.
+_,group=cg.connected_components(sp.coo_matrix((np.ones(len(src)),(src,ft)),shape=(n,n)),directed=False)
+torn=np.zeros(group.max()+1,bool); torn[group[src[part[src]!=part[ft]]]]=True; x=np.flatnonzero(torn[group]); before=part.copy()
+if len(x):
+    key=group[x].astype(np.int64)*k+part[x]; u,at=np.unique(key,return_inverse=True); rides=np.bincount(at,weights=act[x]+1e-6)
+    best=np.lexsort((-rides,u//k)); first_of=np.r_[True,np.diff((u//k)[best])>0]; home=np.zeros(len(torn),np.int64); home[(u//k)[best][first_of]]=(u%k)[best][first_of]; part[x]=home[group[x]]
+print('groups cut',torn.sum(),'stations in them',len(x),'moved',(part!=before).sum(),'largest group',np.bincount(group).max())
+_,part=np.unique(part,return_inverse=True); part=part.astype(np.int32); k=part.max()+1             # a region may have lost its last station
+if (part[src]!=part[ft]).any(): raise SystemExit('a walk crosses a cut')
+if np.bincount(part).max()>65535: raise SystemExit('a region has more than 65,535 stations: the page numbers them with 16 bits')
+if k>255: raise SystemExit('more than 255 regions: the page numbers them with 8 bits')
 cross=(part[a]!=part[b]); hop=np.bincount(part[a],minlength=k)
 fc=part[src]!=part[ft]
 print(name,'regions',k,'crossing hops',cross.sum(),'crossing trips',len(np.unique(trip[ok][cross])),'foot',fc.sum(),'hops min/med/max',hop.min(),int(np.median(hop)),hop.max(),flush=True)

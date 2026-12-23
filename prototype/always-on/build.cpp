@@ -31,7 +31,8 @@ static size_t defl(const Bytes&in,Bytes&out,int lv=9){z_stream z{};deflateInit2(
 int main(int c,char**v){setvbuf(stdout,0,_IOLBF,0);string base=v[1];size_t n;i32*part=(i32*)rd(v[1],v[2],&n,4);string outd=v[3];int order=atoi(v[4]);double T0=now();
  int K=0;for(size_t i=0;i<n;i++)K=max(K,part[i]+1);
  i32*FO=(i32*)rd(v[1],"fp_offsets.i4",0,4),*FT=(i32*)rd(v[1],"fp_targets.i4",0,4),*FS=(i32*)rd(v[1],"fp_seconds.i4",0,4);uint8_t*CR=(uint8_t*)rd(v[1],"change_row.u1",0,1);double*LA=(double*)rd(v[1],"lat.f8",0,8),*LO=(double*)rd(v[1],"lon.f8",0,8);
- for(size_t s=0;s<n;s++)for(i32 e=FO[s];e<FO[s+1];e++)if(part[FT[e]]!=part[s]){i32 a=min<i32>(s,FT[e]),b=max<i32>(s,FT[e]);printf("footpath cut %d %d: moved\n",a,b);part[b]=part[a];}
+ for(size_t s=0;s<n;s++)for(i32 e=FO[s];e<FO[s+1];e++)if(part[FT[e]]!=part[s]){fprintf(stderr,"a walk crosses a cut: stations %d and %d\n",(int)s,(int)FT[e]);exit(4);}
+ {vector<i32> z(K);for(size_t s=0;s<n;s++)if(++z[part[s]]>65535||K>255){fprintf(stderr,"too many stations in region %d, or too many regions\n",(int)part[s]);exit(5);}}
  // station numbers inside the regions
  vector<i32> loc(n),glob(n),roff(K+1);{vector<i32> o(n);iota(o.begin(),o.end(),0);vector<uint32_t> key(n);if(order)for(size_t s=0;s<n;s++){uint32_t x=(LO[s]/1e7+30)*1000,y=LA[s]/1e7*1700,d=0;for(uint32_t q=1u<<16;q;q>>=1){uint32_t rx=(x&q)>0,ry=(y&q)>0;d=d*4+((3*rx)^ry);if(!ry){if(rx){x=~x&0x1ffff;y=~y&0x1ffff;}swap(x,y);}}key[s]=d;}
   stable_sort(o.begin(),o.end(),[&](i32 a,i32 b){return part[a]!=part[b]?part[a]<part[b]:key[a]<key[b];});for(size_t i=0;i<n;i++){glob[o[i]]=i;roff[part[o[i]]+1]=i+1;}for(size_t i=0;i<n;i++)loc[i]=glob[i]-roff[part[i]];}
@@ -94,7 +95,13 @@ int main(int c,char**v){setvbuf(stdout,0,_IOLBF,0);string base=v[1];size_t n;i32
  for(int r=0;r<K+2;r++){Raw&w=R[r];int ns=r<K?roff[r+1]-roff[r]:ovl[r-K].size(),np=lpl[r].size();vector<Bytes> S(S_COUNT);const int PB=1<<28;
   for(i32&q:w.node)if(q>=PB)q=q-PB+ns;
   auto old=[&](int s){return r<K?inv[roff[r]+s]:ovl[r-K][s];};
-  for(int s=0;s<ns;s++){int o=old(s);S[S_CHANGE].push_back(CR[o]);vector<pair<i32,i32>> t;for(i32 e=FO[o];e<FO[o+1];e++){int u=r<K?loc[FT[e]]:ov[r-K][FT[e]];if(u>=0)t.push_back({u,FS[e]});}sort(t.begin(),t.end());vu(S[S_FOOT_N],t.size());int l=s;for(auto&q:t){vz(S[S_FOOT_TO],q.first-l);l=q.first;vu(S[S_FOOT_SEC],q.second);}}
+  size_t fn=0;                                                      // walks as the engine lists them: both ways, the shorter one where the data has two
+  for(int s=0;s<ns;s++){int o=old(s);S[S_CHANGE].push_back(CR[o]);vector<pair<i32,i32>> t;for(i32 e=FO[o];e<FO[o+1];e++){int u=r<K?loc[FT[e]]:ov[r-K][FT[e]];if(u>=0)t.push_back({u,FS[e]});}
+   // Each walk once, at the station with the lower number: 2 x seconds when it is as long the other way round, else 1, then there and back (seconds + 1, 0: none).
+   auto to=[&](int from,int target){int v=-1;for(i32 e=FO[from];e<FO[from+1];e++)if(FT[e]==target)v=v<0?FS[e]:min(v,(int)FS[e]);return v;};
+   vector<pair<i32,i32>> up;for(auto&q:t)if(q.first>s)up.push_back({q.first,0});sort(up.begin(),up.end());up.erase(unique(up.begin(),up.end()),up.end());
+   for(auto&q:t)if(q.first<s&&to(old(q.first),o)<0){fprintf(stderr,"a walk exists in one direction only, from %d to %d\n",o,old(q.first));exit(6);}
+   vu(S[S_FOOT_N],up.size());int l=s;for(auto&q:up){int f=to(o,old(q.first)),g=to(old(q.first),o);vu(S[S_FOOT_TO],q.first-l-1);l=q.first;fn+=(f>=0)+(g>=0);if(f==g)vu(S[S_FOOT_SEC],2*f);else{vu(S[S_FOOT_SEC],1);vu(S[S_FOOT_SEC],f+1);vu(S[S_FOOT_SEC],g+1);}}}
   if(r>=K){int l=0;for(i32 s:ovl[r-K]){vu(S[S_GLOBAL],glob[s]-l);l=glob[s];}}
   for(i32 g:lpl[r]){S[S_PAIRS].insert(S[S_PAIRS].end(),(uint8_t*)&g,(uint8_t*)&g+4);}
   size_t T=w.trips();vector<i32> o(T);iota(o.begin(),o.end(),0);auto ND=[&](i32 t){return w.node.data()+w.off[t]+t;};auto LN=[&](i32 t){return w.off[t+1]-w.off[t];};
@@ -118,7 +125,7 @@ int main(int c,char**v){setvbuf(stdout,0,_IOLBF,0);string base=v[1];size_t n;i32
    vector<i32> pr;int ls=0;for(size_t i=pb[p];i<pb[p+1];i++){i32 t=o[i];int q=pr.size()-1;while(q>=0&&prof(pr[q],t))q--;if(q<0){const i32*rr=&w.ride[w.off[t]],*dd=&w.dwell[w.off[t]];for(int j=0;j<l;j++){vz(S[S_RIDE],rr[j]/un-(pr.empty()?ty[j]:w.ride[w.off[pr.back()]+j]/un));if(j)vz(S[S_DWELL],dd[j]/un-(pr.empty()?0:w.dwell[w.off[pr.back()]+j]/un));}pr.push_back(t);vu(S[S_PROF],0);nprofs++;}else vu(S[S_PROF],pr.size()-q);
      vu(S[S_START],w.start[t]/un-ls);ls=w.start[t]/un;S[S_MASK].push_back(w.mask[t]);for(int d=0;d<4;d++)if(w.mask[t]>>d&1){cnt_t[d]++;cnt_h[d]+=l;cnt_c[d]+=nc;}}
    vu(S[S_NPROF],pr.size());scratch=max<i32>(scratch,pr.size()*l);}
-  Bytes f;vector<i32> head{0x32545447,ns,np,(i32)pb.size()-1,maxlen,scratch,r<K?roff[r]:-1,(i32)(S[S_FOOT_TO].size()?0:0)};size_t fn=0;for(int s=0;s<ns;s++){int o_=old(s);for(i32 e=FO[o_];e<FO[o_+1];e++)if((r<K?loc[FT[e]]:ov[r-K][FT[e]])>=0)fn++;}head[7]=fn;head.push_back(U.size());for(int d=0;d<4;d++)head.push_back(cnt_t[d]);for(int d=0;d<4;d++)head.push_back(cnt_h[d]);for(int d=0;d<4;d++)head.push_back(cnt_c[d]);
+  Bytes f;vector<i32> head{0x33545447,ns,np,(i32)pb.size()-1,maxlen,scratch,r<K?roff[r]:-1,(i32)(S[S_FOOT_TO].size()?0:0)};head[7]=fn;head.push_back(U.size());for(int d=0;d<4;d++)head.push_back(cnt_t[d]);for(int d=0;d<4;d++)head.push_back(cnt_h[d]);for(int d=0;d<4;d++)head.push_back(cnt_c[d]);
   size_t at=4*(head.size()+S_COUNT);for(int s=0;s<S_COUNT;s++){at=(at+3)&~(size_t)3;head.push_back(at);at+=S[s].size();}
   f.assign((uint8_t*)head.data(),(uint8_t*)head.data()+4*head.size());for(int s=0;s<S_COUNT;s++){while(f.size()&3)f.push_back(0);f.insert(f.end(),S[s].begin(),S[s].end());}
   Bytes z;defl(f,z);char nm[300];snprintf(nm,300,"%s/%s%02d.raw",outd.c_str(),r<K?"region-":"overlay-",r<K?r:r-K);FILE*g=fopen(nm,"wb");fwrite(f.data(),1,f.size(),g);fclose(g);strcpy(nm+strlen(nm)-3,"bin");g=fopen(nm,"wb");fwrite(z.data(),1,z.size(),g);fclose(g);

@@ -55,13 +55,16 @@ Ten random calculations not used for the samples: none to four decimals. In the 
 
 ## Today's 17 countries, weekday, with the exact rides (23 December)
 
-29 regions, 237,092 rides in the shared table (0.71% of all), region files 9.5 MB, shared table 0.54 MB of it.
+29 regions, 237,092 rides in the shared table (0.71% of all), region files 8.6 MB (9.5 MB before every walk was stored once instead of in both directions; reading takes about 10 ms longer over all regions).
 Real page, all 4,611,261 tiles and 24 hours against today's search: Zittau "to", Weil near Basel "from" and Emmerich "from" without a single difference.
 Every 8th tile, both directions, Weil near Basel, Monschau, Tonder, Stockholm, Emmerich: no difference. Aachen, Flensburg, Kehl near Strasbourg, Prague, Frankfurt (every 40th tile):
 only a few hours on tiles between regions differed, before this mistake was found: whoever works out tiles from handed-over profiles must give the engine the real change times
 (`rows` of `regions.json`) in `set_change_times`, since their longest says how far it looks for an earlier arrival. With 60 seconds in their place some values "from" came out 1 to 3 minutes too slow.
 Calculation there 4.8 instead of 9.3 s and 4.0 instead of 8.9 s (laptop size, one run each).
 These marks are complete for weekday searches only; the files go into the repository once all kinds of day are there.
+
+Limits: at most 65,535 stations per region (now 50,666) and 255 regions, checked by `part2.py` and `build.cpp`. The engine's limit of 1,048,576 stations does not matter here, since an engine
+holds one region. No walk may cross a cut: stations connected by walks form a group, and a group that is cut moves as a whole into the region with most of its rides (now 6 groups, 6 stations).
 
 ## A list of places in one search
 

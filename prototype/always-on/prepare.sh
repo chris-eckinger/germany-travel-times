@@ -3,11 +3,12 @@
 #   ./prepare.sh <work folder> <site folder> [kinds of day, e.g. weekday,saturday] [tickets: all or all,deutschlandticket]
 # 1. exports the timetables as the page joins them (from docs/)   2. cuts the network into regions   3. finds the rides of the shared table
 # 4. writes the files   5. compares with today's search at the places of CHECK_PLACES   6. only then puts the files into the site folder.
-# A step that is done is not done again in the same work folder; for new timetables take a new folder.
+# A step that is done is not done again in the same work folder, unless its programs changed; for new timetables take a new folder.
 # Settings (environment):
 #   MARKS_COMMAND   finds the rides of step 3; called once as: <command> <dump folder> <regions file, int32 per station> <output folder> <kind of day> ...
 #                   and has to write marks-<kind> (and marks-<kind>-ticket where the dump has the D-Ticket), one byte per ride in the order of the export.
-#                   All kinds in one call, since a Saturday is also the day after a Friday. Without the command the marks must be in <work folder>/europe.
+#                   All kinds in one call, since a Saturday is also the day after a Friday.
+#                   Without it: trials/regions/shared_table.sh of this repository if it is there and the marks are not in <work folder>/europe already.
 #   PYTHON          a Python with numpy, scipy and pymetis (python3)
 #   REGIONS         a cut made earlier (as regions-weekday-17-countries.bin), taken instead of step 2; it must have as many stations
 #   REGION_RIDES    rides a day per region aimed at (1500000)
@@ -47,6 +48,9 @@ cut_regions() {
 }
 find_marks() {
   local kind ticket name
+  local missing="" exact=$here/../../trials/regions/shared_table.sh
+  for kind in $needed; do [ -f "$dump/marks-$kind" ] || missing=yes; done
+  if [ -z "${MARKS_COMMAND:-}" ] && [ -n "$missing" ] && [ -f "$exact" ]; then MARKS_COMMAND=$exact; fi
   if [ -n "${MARKS_COMMAND:-}" ]; then $MARKS_COMMAND "$dump" "$dump/part_b.i4" "$dump" $needed; fi
   for ticket in ${tickets//,/ }; do for kind in $needed; do
     name=$dump/marks-$kind; [ "$ticket" = all ] || name+=-ticket
@@ -60,5 +64,8 @@ compare() {
   for ticket in ${tickets//,/ }; do for days in $searches; do echo "days $days, $ticket"; LIMIT=${LARGEST_SHARE:-0.001} node --max-old-space-size=9000 multi.mjs "$new" "$days" "$([ "$ticket" = all ] && echo 0 || echo 1)" "${CHECK_PLACES:-$here/check_places.txt}" 40; done; done
 }
 place_files() { node --max-old-space-size=6000 "$here/site_files.mjs" "$new" "$dump" "$site" "$lab/engq.wasm" "$kinds" "$tickets"; }
+# Other programs than last time in this folder: what they made is made again (export, cut and marks stay).
+state=$(cat "$here"/{build.cpp,packed.h,places.h,seeds.patch,part.mjs,multi.mjs,tilesplit.py,site_files.mjs} "$here/../../engine/engine.c" | sha256sum | cut -c1-16)
+[ "$(cat "$work/state" 2>/dev/null)" = "$state" ] || { rm -f "$work"/done-{programs,files,compare,site}; echo "$state" > "$work/state"; }
 step programs programs; step export export_all; step cut cut_regions; step marks find_marks; step files write_files; step compare compare; step site place_files
 tail -n 1 "$work/site.log"; grep -h "other colour" "$work/compare.log"
