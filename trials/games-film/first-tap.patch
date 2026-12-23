@@ -1,0 +1,53 @@
+diff --git a/docs/page/main.js b/docs/page/main.js
+index e1ecdf0..106b122 100644
+--- a/docs/page/main.js
++++ b/docs/page/main.js
+@@ -711,6 +711,16 @@ function nameOfTile(tile) {
+ }
+ // The name of a chosen point comes with its tile and with the names of the stations.
+ function nameSelection() { const { selection } = state; if (selection && !selection.named) selection.name = nameOfTile(selection.tile); }
++// Trial "firsttap": without a place yet and far out, where a fingertip covers whole regions, a tap comes closer instead of choosing a tile.
++function comesCloser(latitude, longitude) {
++  const zoom = mapView.map.getZoom();
++  if (trialChoice("firsttap") !== "closer" || state.places.length) return false;
++  if (zoom >= settings.zoomToChoose) { showFinderNote(""); return false; }
++  const next = zoom + settings.zoomPerTap;
++  mapView.map.easeTo({ center: [longitude, latitude], zoom: next, duration: matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 800 });
++  showFinderNote(next >= settings.zoomToChoose ? "Now tap the exact spot." : "Closer. Tap your area again.");
++  return true;
++}
+ let latestPoint = null;
+ // Resolves to whether there is a tile. The tiles around a point far from the view have to be loaded first.
+ async function selectPoint(latitude, longitude, name, moveMap) {
+@@ -1132,7 +1142,7 @@ async function start() {
+   renderStatus();
+ 
+   mapView = createMapView("map", {
+-    onSelect: (latitude, longitude) => { if (tiles) selectPoint(latitude, longitude, "", false); },
++    onSelect: (latitude, longitude) => { if (tiles && !comesCloser(latitude, longitude)) selectPoint(latitude, longitude, "", false); },
+     onPoint: (latitude, longitude, x, y) => { if (tiles) showTooltip(latitude, longitude, x, y); },
+     onPointLeft: () => { element("tooltip").hidden = true; mapView.revealMarkers(0, 0, -1, true); },
+     onMoved: () => { if (regionMap) { regionMap.moved(); drawHexagons(false); } },
+diff --git a/docs/page/settings.js b/docs/page/settings.js
+index cbbd136..556bcfb 100644
+--- a/docs/page/settings.js
++++ b/docs/page/settings.js
+@@ -65,6 +65,7 @@ export const settings = {
+   germanyBounds: [[5.5, 47.0], [15.5, 55.3]],
+   // All countries in view at the start (west, south, east, north), and the farthest the map zooms out.
+   boundsOfAllCountries: [[-24.6, 34.5], [34.7, 71.2]], leastZoom: 1,
++  zoomToChoose: 7, zoomPerTap: 3,                    // trial "firsttap": from which zoom a tap chooses a tile; 3 steps closer keep the area under a fingertip in view
+   selectionZoom: 12.5, zoomAfterAdding: 9,           // the second: after a searched place is added
+   // Travel times.
+   walkingKilometresPerHour: 4.8,
+@@ -182,7 +183,9 @@ export const TICKET_MODES = [{ key: "all", label: "All connections" }].filter(({
+ // key is the part of the address (&strength=80), default the option that is the page's own setting. The code the trial
+ // changes asks trialChoice(key). restarts: true for one that the page has to start again for.
+ // look: what to look for, one short sentence.
+-export const TRIALS = [];
++export const TRIALS = [
++  { key: "firsttap", label: "First tap, far out", options: [{ key: "choose", label: "Chooses a tile" }, { key: "closer", label: "Comes closer" }], default: "choose", look: "Start without places and choose your town by tapping only." },
++];
+ export const ACROSS_PLACES = [{ key: "average", label: "On average" }, { key: "longest", label: "Longest trip" }];
+ export const DIRECTIONS = [{ key: "from", label: "← from the places" }, { key: "to", label: "→ to the places" }];
+ 

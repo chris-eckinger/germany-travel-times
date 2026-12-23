@@ -23,6 +23,7 @@ Working note, 23 December 2026. `SPEC.md` ranks above it. Nothing here is on the
 | 16 | **Where does the eye go first?** Film light, measured on our colours | measurement | seen as all of Germany the quick areas catch the eye, as they should; closer in, rather the slow ones, because pale violet shines beside dark red; a deeper violet helps only a little |
 | 17 | **"Of it, about 20 min until the next departure"** on the card ("splits" of speedruns) | method | 10 to 18% of the average is waiting for the departure; the search already knows it; checked a second way; a suggestion for the owner |
 | 18 | **Time lapse:** press play and watch the reach grow from the place | method (film), suggestion | runs with the page's own slider; shows islands that are reached before the land in front of them; a step costs the page about 28 ms; not tried with people or on a real phone |
+| 19 | **The first tap comes closer:** far out a tap zooms in, near it chooses | method (strategy games), suggestion | choosing one's town by tapping only: 84 km beside it today, 1.5 km with the trial (middle of 24 simulated tries); 3 taps instead of 1; not tried with people |
 | 7 | Request queue, smoothing, small fixed-size packing | methods | no gain, or too small |
 
 Measured on the trial page (14 countries) in Chromium at phone size on a shared 4-core computer with a local server. **No real phone.** "Right colour": the same of the page's colour fields as the exact value. "Coarse": one real tile for each cell of about 5 km².
@@ -513,6 +514,35 @@ Pausing means: no new file while the map moves, while the view is unfinished and
 **Would a visitor notice it, and miss it?** Notice: yes, the button and even more the film. Miss: no, whoever drags the slider sees the same. It is for looking around and for showing the map to others.
 
 **Where it breaks down.** It is a film of a limit that grows, not of a journey: the times are averages, nobody is at all these places at once. With several places the area does not grow out of one point. For people who have asked their device for less movement it must not run by itself. Not built, no button drawn, not tested with people.
+
+## 19. The first tap comes closer (strategy games; a literal method)
+
+**The question.** Games explain a thing in the second it is needed. Where does a first visitor of the map need that?
+
+**No guided tour.** [Eight tutorials in three games, more than 45,000 players, 2012](https://doi.org/10.1145/2207676.2207687) (abstract): in the most complex game they raised the playing time by up to 29%, in the two simpler ones they did not help noticeably; what can be found out by trying needs no tutorial. [Introductions to charts, 596 people, 2022](https://doi.org/10.1016/j.visinf.2022.07.001) (abstract): no significant gain in right answers overall, but a gain for the least familiar chart. So it is better to make trying safe than to explain more.
+
+**What we found by trying the page as a first visitor.** It says "Search or tap the map to choose a place" and shows all countries. On a phone one point of the screen is then 11 km wide (laptop: 5 km), and no town is named. A tap in the middle, in the sea, answers "That point is outside this map."
+
+**The principle.** On the world map of a strategy game a tap does not choose a house; it takes you to the region. Only near by it chooses. The same gesture does what makes sense at that distance.
+
+**Here.** As long as there is no place yet and the map is far out (below zoom 7), a tap comes three steps closer and says what is next: "Closer. Tap your area again.", then "Now tap the exact spot." With a place, or nearer, a tap works as today.
+
+![From the opening view to Munich with three taps](../trials/games-film/first-tap.jpg)
+
+**Trial** (`first-tap.patch` for 29edef6 and the state after it, off by default, `#trials=1&firsttap=closer`; `first-tap.js`). Twelve towns in seven countries, twice each, phone size, real taps in the page. The finger lands by chance beside the wish (8 pixels standard deviation each way, an assumption).
+
+| | today | trial |
+|---|---|---|
+| chosen tile beside the wished town, middle | 84 km | 1.5 km |
+| farthest | 272 km | 5.6 km |
+| no tile chosen | 4 of 24 | 1 of 24 (the town had left the view) |
+| taps | 1 | 3, once 4 |
+
+Also tried: laptop size; with a place already chosen (a tap works as before); without the trial (as before). No errors.
+
+**Would a visitor notice it, and miss it?** Notice: yes, whoever taps first. Miss: whoever ends up far from their town, or in the sea, today. Whoever searches or zooms in by hand first meets nothing new.
+
+**Where it breaks down.** The simulated visitor knows where the town lies on a map without names; real ones may be farther off, and then have to move the map. How many tap before they zoom or search is not known. Whoever wants any tile far out needs two more taps. The page was run at 29edef6; for the newest state only the patch was checked to apply. Not tried on a real phone nor with people.
 
 ## Reading: what is read and what is open
 
