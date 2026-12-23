@@ -1,0 +1,11 @@
+osm-walking.osm.pbf: map data for tiles, outline and walking times. No timetable is in it.
+
+© OpenStreetMap contributors, Open Database License (ODbL) 1.0
+https://www.openstreetmap.org/copyright
+https://opendatacommons.org/licenses/odbl/1-0/
+
+Cut on 23 December 2026 out of Geofabrik's Europe file of 21 December 2026
+(https://ftp5.gwdg.de/pub/misc/openstreetmap/download.geofabrik.de/europe-latest.osm.pbf)
+with "osmium extract -s complete_ways".
+Area: Slovenia and about 10 km around it. Filtered to paths and roads, barriers, entrances, water, boundaries, railways, stations, platforms and ferries. Outline: relation 218657. extract_walk_graph gives the same paths and the same outline as from the unfiltered file.
+SHA-256: 592b755a144daa43e3d1da7cd38e3be1ce13c7873f0691d1836ae4ce45a2f8e3
