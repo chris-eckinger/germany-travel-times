@@ -66,3 +66,5 @@ A trial line on the card says how much of the average passes before the next dep
 - With several places the card has no time "with timetable" for a single person. The helper told the friend in Freiburg "maybe around 5 hours", as a guess.
 - Said by both without being asked: coordinates say nothing, "residents in this tile" is not needed, "by day" and "Day" are the same word for two things, the note on Delmenhorst does not belong to this trip.
 - A first round with a wrongly cut picture was thrown away (my mistake).
+
+**Settled:** the line now stands below the parts of the day, and with several places below the bars (commit `1ecd6770`): "on average about 2 h 17 if you check the timetable"; for a group "about 3 h 08 if everyone checks the timetable". Still open: the card does not say that the first time includes the wait.

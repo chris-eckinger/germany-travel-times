@@ -175,3 +175,7 @@ The minutes are a trial of another session (`ideas/astro-physics/summit_minutes.
 **Where the name should stand:** 329 people in the same 2024 study preferred it above the point, then below, then right, against the old map-makers' rule "top right". The dots of this note already try above first, then below. A dot for the minutes should do the same.
 
 Searched: web search in English, Chinese (数值注记, 分级设色, 注记密度, 眼动) and German (Choroplethenkarte, Werte beschriften, Nutzerstudie); four works looked up in OpenAlex. No study found that tests numbers on a travel-time map.
+
+### Do the three trials slow the start?
+
+Hardly, if at all. Phone size, trials switched off, eight loads each with and without the patch, in alternation, on an otherwise idle machine without a graphics card, files from the same machine: first complete picture after 2.13 s (median) without and 2.31 s with; everything at rest after 2.34 and 2.31 s. The 0.6 to 0.7 s seen in the page check came from a single run each on a busy machine.
