@@ -331,7 +331,7 @@ Refused automated access and left alone: the thesis by Fish (Michigan State), Re
 **A search that never started.** With a place chosen in the very first moments, before the station files were there, the page could stay at "Working out the tiles…" for good: the search worker was started twice, and the second start cleared away the search waiting for the first. Seen in most tries at 200 Mbit/s, also in the state before these changes; a visitor coming back with a kept place was not affected (6 of 6 tries). After the repair (`searchStarting`) 8 of 8 tries finished.
 
 **On the state for the launch (21 countries, additional timetables for Paris and Lyon).** `perception/patches/first-colours.patch` fits commit 527a2ae1, `web/` only. It holds the rule above, the outlines, the early shared timetable and idea 8. Two things changed against the text above:
-- The outlines are sent first only on a slow line. On a fast one they cost time when a place was chosen at once: first colours 4.3 to 5.0 s instead of 3.5 to 3.9 s, three runs each.
+- The outlines are sent first only on a slow line. On a fast one they cost time when a place was chosen at once: first colours 4.3 to 5.0 s instead of 3.5 to 3.9 s, three runs each (measured one state earlier, c89fda38).
 - Near Paris and Lyon a region waits until the walks to the additional stops are known, and only then decides which timetables it needs.
 
 Phone size, 4 Mbit/s, Frankfurt chosen 8 s after opening, seconds to the first colours / to the whole view, two runs each:
@@ -341,9 +341,9 @@ Phone size, 4 Mbit/s, Frankfurt chosen 8 s after opening, seconds to the first c
 | goes to the place | 43.1, 43.2 / 53.7, 53.3 | 15.3, 15.4 / 40.1, 40.4 |
 | stays on Europe | 31.3, 30.9 / 73.9, 73.5 | 10.2, 7.9 / 71.0, 70.7 |
 
-- Fast line (200 Mbit/s), chosen after 2 s, eight runs each: 4.0 to 5.1 s without, 4.2 to 4.7 s with. No difference.
+- Fast line (200 Mbit/s), first colours, four runs each: chosen after 2 s 3.5 to 4.0 s without, 3.3 to 4.0 s with; chosen at once 3.2 to 3.6 s without, 3.2 to 3.7 s with. No difference.
 - Same values and same nearest stops, compared at about 3,600 points in each of six views around Paris, Lyon and Frankfurt with one to three places; phone to the places, laptop from the places; also on the slow line.
-- List of 49 places, one run each: phone 64.1 s with, 64.9 s without, highest memory of the whole browser 1858 and 1830 MB; laptop 62.3 and 60.6 s, 2383 and 2334 MB. The last code change after that run concerned only a comment.
+- List of 49 places, same values. Time: no clear difference (laptop, four runs each: 45.8 to 55.9 s without, 46.1 to 55.6 s with; phone size, one run each: 57.9 and 52.3 s). Highest memory of the whole browser: laptop 2228 to 2317 MB without, 2275 to 2430 MB with, on average 86 MB (4%) more; phone size, one run each, 1907 and 1861 MB.
 - The full comparison with the search over whole timetables was run one state earlier (without Paris and Lyon): 12 of 75 points failed, the same 12 with and without the patch. It was not repeated on the state for the launch.
 - The checks for kept searches and kept pictures pass, but only after a repair: they took the new file `regions-set-paris-lyon.json` for the folder with the regions, and opened the timetables without the sets. The repair is `perception/patches/checks-with-sets.patch`.
 
