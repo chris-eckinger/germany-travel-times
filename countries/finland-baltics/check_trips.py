@@ -5,7 +5,9 @@
 Every trip of the finished file is written out again (stations with their places, times) and must be found in the published
 files on the date it is meant for: the same times at every stop, each stop within 600 m of the station we use (stops of one
 station lie apart). The other way round every published trip of the date must be in the finished file, apart from air routes
-and the doubles that drop_doubles.py counts. Dates and special rules are read from sources.json; the calendar is worked out here anew.
+and the doubles that drop_doubles.py counts. Trips of year_end/ count as published on the kinds of day named there. A line of
+"line_days" (countries.json) counts with the trips of its other date: all of them if it has none on our day, otherwise those that call at the stops named
+there; the trips of our day that such a trip replaces may be missing and are counted apart. Dates and special rules are read from sources.json; the calendar is worked out here anew.
 """
 import collections
 import csv
@@ -24,7 +26,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 country, folder, built = sys.argv[1:4]
 to_print = int(sys.argv[4]) if len(sys.argv) > 4 else 2
 csv.field_size_limit(10**8)
-nominal = json.load(open(f"{HERE}/../../countries.json", encoding="utf-8"))["neighbours"][country]["days"]
+own_settings = json.load(open(f"{HERE}/../../countries.json", encoding="utf-8"))["neighbours"][country]
+nominal, line_days, replaceable = own_settings["days"], own_settings.get("line_days", {}).get("weekday", {}), set()
+assert set(own_settings.get("line_days", {})) <= {"weekday"}
 sources = json.load(open(f"{HERE}/sources.json", encoding="utf-8"))[country]["sources"]
 if "package-complete" not in built:
     sources = [source for source in sources if source["cleared"]]
@@ -89,12 +93,36 @@ for source in sources:
         day = datetime.date(int(date[:4]), int(date[4:6]), int(date[6:])).strftime("%A").lower()
         return bool(row) and row[day] == "1" and row["start_date"] <= date <= row["end_date"]
 
+    carried_on = {}
+    if os.path.exists(f"{HERE}/year_end/{country}.tsv"):
+        for row in csv.DictReader(open(f"{HERE}/year_end/{country}.tsv", encoding="utf-8"), delimiter="\t"):
+            if row["source"] == source["key"]:
+                carried_on[row["trip_id"]] = [kind for place, kind in enumerate(KINDS) if int(row["kinds"]) >> place & 1]
+    parent = {row["stop_id"]: row.get("parent_station") or row["stop_id"] for row in rows("stops.txt")}
+    prefix = f"{source['key']}:" if any(line.startswith(f"{source['key']}:") for line in line_days) else ""
+    moved = {line.removeprefix(prefix): what if isinstance(what, dict) else {"date": what} for line, what in line_days.items()}
+    of_moved = [trip for trip in rows("trips.txt") if trip["route_id"] in moved]
+    our_date = lambda trip: {**source.get("days", nominal), **rule_for(source, routes[trip["route_id"]], agencies.get(routes[trip["route_id"]].get("agency_id", "")))}["weekday"]
+    has_own = {trip["route_id"] for trip in of_moved if runs(trip["service_id"], our_date(trip))}
+    calls_at, other_date = collections.defaultdict(set), set()
+    for row in rows("stop_times.txt") if of_moved else ():
+        calls_at[row["trip_id"]].add(parent[row["stop_id"]])
+    for trip in of_moved:
+        what = moved[trip["route_id"]]
+        if runs(trip["service_id"], what["date"]) and (trip["route_id"] not in has_own or calls_at[trip["trip_id"]] & {parent[stop.removeprefix(prefix)] for stop in what["stops"]}):
+            other_date.add(trip["trip_id"])
+        elif runs(trip["service_id"], our_date(trip)):
+            replaceable.add((source["key"], trip["trip_id"]))
+    calls_at.clear()
     days_of = {}
     for trip in rows("trips.txt"):
         route = routes.get(trip["route_id"])
         if route:
             dates = {**source.get("days", nominal), **rule_for(source, route, agencies.get(route.get("agency_id", "")))}
             days = [kind for kind in KINDS if runs(trip["service_id"], dates[kind])]
+            if trip["trip_id"] in other_date and "weekday" not in days:
+                days.append("weekday")
+            days += [kind for kind in carried_on.get(trip["trip_id"], []) if kind not in days]
             if days:
                 days_of[trip["trip_id"]] = (days, route)
     stops = {row["stop_id"]: (row["stop_name"], float(row["stop_lat"]), float(row["stop_lon"])) for row in rows("stops.txt") if row.get("stop_lat")}
@@ -182,12 +210,15 @@ for kind in KINDS:
                 examples.append((course, found[0]))
             else:
                 lost.append(course)
-    all_published = sum(len(group) for group in published[kind].values())
+    replaced = {entry[:2] for group in published[kind].values() for entry in group if kind == "weekday" and entry[:2] in replaceable and not taken[entry[:2]]}
+    if replaced:
+        print(f"{kind}: {len(replaced)} trips of our day replaced by the same tour of another date")
+    all_published = sum(len(group) for group in published[kind].values()) - len(replaced)
     print(f"{kind}: {len(trips):,} trips in the file, {len(trips) - len(lost):,} found as published; published {all_published:,}, not in the file {all_published - len(trips) + len(lost):,}; farthest stop from its station {farthest:.0f} m")
     failed += len(lost)
     for course in lost[:3]:
         print("   not found:", station(course[0][0])[0], course[0][2] // 60, "->", station(course[-1][1])[0], course[-1][3] // 60, len(course), "hops")
-    missing = [entry for group in published[kind].values() for entry in group if not taken[entry[:2]]]
+    missing = [entry for group in published[kind].values() for entry in group if not taken[entry[:2]] and entry[:2] not in replaced]
     for key, trip, line, course, stops in missing[:3]:
         print("   not in the file:", key, "line", line, stops[course[0][3]][0], course[0][2] // 60, "->", stops[course[-1][3]][0], course[-1][1] // 60, len(course), "stops")
     if kind == "weekday":

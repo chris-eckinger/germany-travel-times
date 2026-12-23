@@ -1,6 +1,8 @@
 {
-  "about": "Ordinary buses whose timetable has a time at some stops only and needs more than 80 km/h between two of them, so that prep/wrong_places.py would take them for trips on demand. Read by prep/repair_stops.py and prep/repair_built.py.",
-  "repairs": [],
+  "about": "Ordinary buses whose timetable has a time at some stops only and needs more than 80 km/h between two of them, so that prep/wrong_places.py would take them for trips on demand. Read by prep/repair_stops.py and prep/repair_built.py. The other wrong times are not listed here: countries/finland-baltics/even_out.py shares the minutes around a ride that is too fast by distance (among them line 29). The one trip of line 65A whose stops lie all over the country is left out by leave_out_trips in countries/finland-baltics/sources.json.",
+  "repairs": [
+    {"stop": "Grönvik", "beside": "Djupö", "within_seconds": 60, "leave_out": "this call", "why": "Finferries, Dalsbruk - Bolax - Vänoxa: the file puts Grönvik in the open sea, 44 km from the stops before and after, which the ship reaches in 1 to 5 minutes. The right place is not in the file."}
+  ],
   "spread": [
     {"line": "122B", "operator": "Härmän Liikenne Oy / Waltti.", "ends_stay": true, "why": "Seinäjoki to Alahärmä: stops between the stated times all carry the time of the stop before. The minutes are shared out by distance; stated times, start and end stay."},
     {"line": "78B", "operator": "Härmän Liikenne Oy / Waltti.", "ends_stay": true, "why": "Kauhava to Hakokylä: as line 122B."}

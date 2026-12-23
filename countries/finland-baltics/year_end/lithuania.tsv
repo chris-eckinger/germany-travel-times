@@ -1,0 +1,689 @@
+source	trip_id	kinds	operator	line	leaves	from	to	last_day
+national	50_V7319560	3	Biržų r. sav.	1*	06:10	Autobusų parkas	Čypėnai II	20270101
+national	50_V7319559	3	Biržų r. sav.	1*	07:02	Čypėnai II	Biržų autobusų stotis	20270101
+national	50_V7319563	3	Biržų r. sav.	1*	15:40	Biržų autobusų stotis	Čypėnai II	20270101
+national	50_V7319564	3	Biržų r. sav.	1*	16:32	Čypėnai II	Biržų autobusų stotis	20270101
+national	50_V1482667	3	Biržų r. sav.	9	06:40	Kvetkai	Biržų autobusų stotis	20270103
+national	50_V1482666	3	Biržų r. sav.	9	16:05	Kvetkai	Biržų autobusų stotis	20270103
+national	50_V7324139	3	Biržų r. sav.	P_1	06:10	Biržų autobusų stotis	Čypėnai II	20270101
+national	50_V7324145	3	Biržų r. sav.	P_1	07:02	Čypėnai II	Biržų autobusų stotis	20270101
+national	50_V7324142	3	Biržų r. sav.	P_1	15:40	Biržų autobusų stotis	Čypėnai II	20270101
+national	50_V7324143	3	Biržų r. sav.	P_1	16:32	Čypėnai II	Biržų autobusų stotis	20270101
+national	50_V7324131	3	Biržų r. sav.	P_10	16:36	Latveliai	Biržų autobusų stotis	20270103
+national	50_V7340066	3	Biržų r. sav.	P_13	06:00	Biržų autobusų stotis	Biržų autobusų stotis	20270103
+national	50_V7339416	3	Biržų r. sav.	P_15	10:40	Biržų autobusų stotis	Nemunėlio Radviliškis	20270103
+national	50_V7339421	3	Biržų r. sav.	P_15	11:25	Nemunėlio Radviliškis	Biržų autobusų stotis	20270103
+national	50_V7746349	7	Biržų r. sav.	P_3	06:10	Biržų autobusų stotis	Germaniškis	20261231
+national	50_V7746352	7	Biržų r. sav.	P_3	06:52	Germaniškis	Juostaviečiai	20261231
+national	50_V7746354	7	Biržų r. sav.	P_3	15:50	Germaniškis	Juostaviečiai	20261231
+national	50_V7746358	1	Biržų r. sav.	P_30	08:00	Biržų autobusų stotis	Naftotiekis	20261231
+national	50_V7746359	1	Biržų r. sav.	P_30	14:00	Biržų autobusų stotis	Naftotiekis	20261231
+national	50_V7341717	3	Biržų r. sav.	P_9*	16:05	Kvetkai	Biržų autobusų stotis	20270103
+national	57_1494-20261221	3	Jonavos r. sav.	100	05:00	Jonavos autobusų stotis	Kauno autobusų stotis	20261231
+national	57_610-20261221	4	Jonavos r. sav.	100	05:05	Jonavos autobusų stotis	Kauno autobusų stotis	20261231
+national	57_1058-20261221	3	Jonavos r. sav.	100	05:30	Jonavos autobusų stotis	Kauno autobusų stotis	20261231
+national	57_1059-20261221	3	Jonavos r. sav.	100	06:35	Kauno autobusų stotis	Jonavos autobusų stotis	20261231
+national	57_51-20261221	3	Jonavos r. sav.	100	06:35	Jonavos autobusų stotis	Kauno autobusų stotis	20261231
+national	57_596-20261221	4	Jonavos r. sav.	100	06:45	Jonavos autobusų stotis	Kauno autobusų stotis	20261231
+national	57_695-20261221	8	Jonavos r. sav.	100	06:45	Jonavos autobusų stotis	Kauno autobusų stotis	20261231
+national	57_36-20261221	3	Jonavos r. sav.	100	06:50	Jonavos autobusų stotis	Kauno autobusų stotis	20261231
+national	57_618-20261221	4	Jonavos r. sav.	100	07:35	Jonavos autobusų stotis	Kauno autobusų stotis	20261231
+national	57_823-20261221	8	Jonavos r. sav.	100	07:35	Jonavos autobusų stotis	Kauno autobusų stotis	20261231
+national	57_52-20261221	3	Jonavos r. sav.	100	07:40	Kauno autobusų stotis	Jonavos autobusų stotis	20261231
+national	57_824-20261221	8	Jonavos r. sav.	100	08:50	Kauno autobusų stotis	Jonavos autobusų stotis	20261231
+national	57_598-20261221	4	Jonavos r. sav.	100	09:00	Jonavos autobusų stotis	Kauno autobusų stotis	20261231
+national	57_53-20261221	3	Jonavos r. sav.	100	09:05	Jonavos autobusų stotis	Kauno autobusų stotis	20261231
+national	57_1291-20261221	8	Jonavos r. sav.	100	09:30	Jonavos autobusų stotis	Kauno autobusų stotis	20261231
+national	57_1438-20261221	3	Jonavos r. sav.	100	09:30	Jonavos autobusų stotis	Kauno autobusų stotis	20261231
+national	57_1238-20261221	4	Jonavos r. sav.	100	09:35	Kauno autobusų stotis	Jonavos autobusų stotis	20261231
+national	57_866-20261221	4	Jonavos r. sav.	100	09:35	Jonavos autobusų stotis	Kauno autobusų stotis	20261231
+national	57_1068-20261221	3	Jonavos r. sav.	100	09:45	Kauno autobusų stotis	Jonavos autobusų stotis	20261231
+national	57_590-20261221	8	Jonavos r. sav.	100	10:00	Kauno autobusų stotis	Jonavos autobusų stotis	20261231
+national	57_54-20261221	3	Jonavos r. sav.	100	10:05	Kauno autobusų stotis	Jonavos autobusų stotis	20261231
+national	57_864-20261221	4	Jonavos r. sav.	100	10:10	Kauno autobusų stotis	Jonavos autobusų stotis	20261231
+national	57_1439-20261221	3	Jonavos r. sav.	100	10:30	Kauno autobusų stotis	Jonavos autobusų stotis	20261231
+national	57_620-20261221	4	Jonavos r. sav.	100	11:10	Jonavos autobusų stotis	Kauno autobusų stotis	20261231
+national	57_1645-20261221	3	Jonavos r. sav.	100	11:20	Jonavos autobusų stotis	Kauno autobusų stotis	20261231
+national	57_4-20261221	3	Jonavos r. sav.	100	11:25	Kauno autobusų stotis	Jonavos autobusų stotis	20261231
+national	57_1571-20261221	4	Jonavos r. sav.	100	11:35	Kauno autobusų stotis	Jonavos autobusų stotis	20261231
+national	57_1305-20261221	8	Jonavos r. sav.	100	11:40	Kauno autobusų stotis	Jonavos autobusų stotis	20261231
+national	57_1457-20261221	4	Jonavos r. sav.	100	11:40	Jonavos autobusų stotis	Kauno autobusų stotis	20261231
+national	57_718-20261221	8	Jonavos r. sav.	100	11:40	Jonavos autobusų stotis	Kauno autobusų stotis	20261231
+national	57_1062-20261221	3	Jonavos r. sav.	100	11:45	Jonavos autobusų stotis	Kauno autobusų stotis	20261231
+national	57_1646-20261221	3	Jonavos r. sav.	100	12:20	Kauno autobusų stotis	Jonavos autobusų stotis	20261231
+national	57_871-20261221	8	Jonavos r. sav.	100	12:40	Kauno autobusų stotis	Jonavos autobusų stotis	20261231
+national	57_1308-20261221	4	Jonavos r. sav.	100	13:20	Jonavos autobusų stotis	Kauno autobusų stotis	20261231
+national	57_1496-20261221	3	Jonavos r. sav.	100	13:20	Jonavos autobusų stotis	Kauno autobusų stotis	20261231
+national	57_699-20261221	8	Jonavos r. sav.	100	13:25	Jonavos autobusų stotis	Kauno autobusų stotis	20261231
+national	57_1459-20261221	3	Jonavos r. sav.	100	13:40	Jonavos autobusų stotis	Kauno autobusų stotis	20261231
+national	57_1498-20261221	3	Jonavos r. sav.	100	13:55	Kauno autobusų stotis	Jonavos autobusų stotis	20261231
+national	57_1648-20261221	3	Jonavos r. sav.	100	14:05	Jonavos autobusų stotis	Kauno autobusų stotis	20261231
+national	57_622-20261221	4	Jonavos r. sav.	100	14:05	Jonavos autobusų stotis	Kauno autobusų stotis	20261231
+national	57_1309-20261221	4	Jonavos r. sav.	100	14:25	Kauno autobusų stotis	Jonavos autobusų stotis	20261231
+national	57_700-20261221	8	Jonavos r. sav.	100	14:25	Kauno autobusų stotis	Jonavos autobusų stotis	20261231
+national	57_1458-20261221	3	Jonavos r. sav.	100	14:30	Kauno autobusų stotis	Jonavos autobusų stotis	20261231
+national	57_865-20261221	4	Jonavos r. sav.	100	15:05	Jonavos autobusų stotis	Kauno autobusų stotis	20261231
+national	57_1073-20261221	3	Jonavos r. sav.	100	15:10	Jonavos autobusų stotis	Kauno autobusų stotis	20261231
+national	57_1964-20261221	8	Jonavos r. sav.	100	15:20	Jonavos autobusų stotis	Kauno autobusų stotis	20261231
+national	57_1967-20261221	8	Jonavos r. sav.	100	15:20	Jonavos autobusų stotis	Kauno autobusų stotis	20261231
+national	57_593-20261221	4	Jonavos r. sav.	100	15:25	Jonavos autobusų stotis	Kauno autobusų stotis	20261231
+national	57_1300-20261221	8	Jonavos r. sav.	100	15:40	Kauno autobusų stotis	Jonavos autobusų stotis	20261231
+national	57_1958-20261221	4	Jonavos r. sav.	100	15:40	Kauno autobusų stotis	Jonavos autobusų stotis	20261231
+national	57_1057-20261221	3	Jonavos r. sav.	100	15:45	Kauno autobusų stotis	Jonavos autobusų stotis	20261231
+national	57_1075-20261221	3	Jonavos r. sav.	100	15:55	Kauno autobusų stotis	Jonavos autobusų stotis	20261231
+national	57_626-20261221	4	Jonavos r. sav.	100	16:20	Jonavos autobusų stotis	Kauno autobusų stotis	20261231
+national	57_24-20261221	3	Jonavos r. sav.	100	16:50	Kauno autobusų stotis	Jonavos autobusų stotis	20261231
+national	57_595-20261221	4	Jonavos r. sav.	100	16:50	Kauno autobusų stotis	Jonavos autobusų stotis	20261231
+national	57_1953-20261221	4	Jonavos r. sav.	100	17:10	Jonavos autobusų stotis	Kauno autobusų stotis	20261231
+national	57_47-20261221	3	Jonavos r. sav.	100	17:10	Kauno autobusų stotis	Jonavos autobusų stotis	20261231
+national	57_829-20261221	8	Jonavos r. sav.	100	17:10	Jonavos autobusų stotis	Kauno autobusų stotis	20261231
+national	57_19-20261221	3	Jonavos r. sav.	100	17:15	Jonavos autobusų stotis	Kauno autobusų stotis	20261231
+national	57_627-20261221	4	Jonavos r. sav.	100	17:20	Kauno autobusų stotis	Jonavos autobusų stotis	20261231
+national	57_1502-20261221	3	Jonavos r. sav.	100	17:40	Kalniečių poliklinika	Jonavos autobusų stotis	20261231
+national	57_1956-20261221	4	Jonavos r. sav.	100	17:40	Jonavos autobusų stotis	Kauno autobusų stotis	20261231
+national	57_49-20261221	3	Jonavos r. sav.	100	17:40	Jonavos autobusų stotis	Kauno autobusų stotis	20261231
+national	57_1579-20261221	3	Jonavos r. sav.	100	18:20	Kauno autobusų stotis	Centras	20261231
+national	57_830-20261221	8	Jonavos r. sav.	100	18:20	Kauno autobusų stotis	Jonavos autobusų stotis	20261231
+national	57_1959-20261221	4	Jonavos r. sav.	100	18:40	Kauno autobusų stotis	Jonavos autobusų stotis	20261231
+national	57_50-20261221	3	Jonavos r. sav.	100	18:40	Kauno autobusų stotis	Jonavos autobusų stotis	20261231
+national	57_1963-20261221	8	Jonavos r. sav.	100	19:05	Kauno autobusų stotis	Jonavos autobusų stotis	20261231
+national	57_1580-20261221	3	Jonavos r. sav.	100	19:10	Kauno autobusų stotis	Centras	20261231
+national	57_1584-20261221	4	Jonavos r. sav.	100	19:10	Kauno autobusų stotis	Centras	20261231
+national	57_1294-20261221	8	Jonavos r. sav.	100	19:45	Kauno autobusų stotis	Jonavos autobusų stotis	20261231
+national	57_629-20261221	4	Jonavos r. sav.	100	19:50	Kauno autobusų stotis	Jonavos autobusų stotis	20261231
+national	57_10-20261221	3	Jonavos r. sav.	100	20:10	Kauno autobusų stotis	Jonavos autobusų stotis	20261231
+national	57_1948-20261221	3	Jonavos r. sav.	100	20:20	Jonavos autobusų stotis	Kauno autobusų stotis	20261231
+national	57_22-20261221	3	Jonavos r. sav.	100	20:40	Kauno autobusų stotis	Jonavos autobusų stotis	20261231
+national	57_1960-20261221	4	Jonavos r. sav.	100	20:50	Kauno autobusų stotis	Jonavos autobusų stotis	20261231
+national	57_1949-20261221	3	Jonavos r. sav.	100	21:20	Kauno autobusų stotis	Jonavos autobusų stotis	20261231
+national	57_29-20261221	3	Jonavos r. sav.	100	21:20	Jonavos autobusų stotis	Kauno autobusų stotis	20261231
+national	57_630-20261221	4	Jonavos r. sav.	100	21:20	Jonavos autobusų stotis	Kauno autobusų stotis	20261231
+national	57_706-20261221	8	Jonavos r. sav.	100	21:20	Jonavos autobusų stotis	Kauno autobusų stotis	20261231
+national	57_32-20261221	3	Jonavos r. sav.	100	22:15	Kauno autobusų stotis	Jonavos autobusų stotis	20261231
+national	57_631-20261221	4	Jonavos r. sav.	100	22:15	Kauno autobusų stotis	Jonavos autobusų stotis	20261231
+national	57_707-20261221	8	Jonavos r. sav.	100	22:15	Kauno autobusų stotis	Jonavos autobusų stotis	20261231
+national	57_1722-20261221	1	Jonavos r. sav.	1000	06:15	Jonavos autobusų stotis	Panoteriai	20261231
+national	57_1841-20261221	2	Jonavos r. sav.	1000	06:15	Jonavos autobusų stotis	Panoteriai	20261231
+national	57_1723-20261221	1	Jonavos r. sav.	1000	06:55	Panoteriai	Jonavos autobusų stotis	20261231
+national	57_1842-20261221	2	Jonavos r. sav.	1000	06:55	Panoteriai	Jonavos autobusų stotis	20261231
+national	57_559-20261221	4	Jonavos r. sav.	1000	07:10	Jonavos autobusų stotis	Panoteriai	20261231
+national	57_560-20261221	4	Jonavos r. sav.	1000	08:00	Panoteriai	Jonavos autobusų stotis	20261231
+national	57_570-20261221	4	Jonavos r. sav.	1000	12:20	Jonavos autobusų stotis	Panoteriai	20261231
+national	57_572-20261221	4	Jonavos r. sav.	1000	13:05	Panoteriai	Jonavos autobusų stotis	20261231
+national	57_284-20261221	3	Jonavos r. sav.	1000	15:10	Jonavos autobusų stotis	Panoteriai	20261231
+national	57_285-20261221	3	Jonavos r. sav.	1000	15:55	Panoteriai	Jonavos autobusų stotis	20261231
+national	57_1720-20261221	1	Jonavos r. sav.	1000	17:20	Jonavos autobusų stotis	Panoteriai	20261231
+national	57_1839-20261221	2	Jonavos r. sav.	1000	17:20	Jonavos autobusų stotis	Panoteriai	20261231
+national	57_1721-20261221	1	Jonavos r. sav.	1000	18:05	Panoteriai	Jonavos autobusų stotis	20261231
+national	57_1840-20261221	2	Jonavos r. sav.	1000	18:05	Panoteriai	Jonavos autobusų stotis	20261231
+national	57_1518-20261221	8	Jonavos r. sav.	120	05:00	Autobusų stotis	Continental	20261231
+national	57_1665-20261221	3	Jonavos r. sav.	120	05:00	Autobusų stotis	Continental	20261231
+national	57_2178-20261221	4	Jonavos r. sav.	120	05:00	Autobusų stotis	Continental	20261231
+national	57_1519-20261221	8	Jonavos r. sav.	120	06:30	Continental	Autobusų stotis	20261231
+national	57_1666-20261221	3	Jonavos r. sav.	120	06:30	Continental	Autobusų stotis	20261231
+national	57_2179-20261221	4	Jonavos r. sav.	120	06:30	Continental	Autobusų stotis	20261231
+national	57_1516-20261221	4	Jonavos r. sav.	120	17:00	Autobusų stotis	Continental	20261231
+national	57_1520-20261221	8	Jonavos r. sav.	120	17:00	Autobusų stotis	Continental	20261231
+national	57_1744-20261221	3	Jonavos r. sav.	120	17:00	Autobusų stotis	Continental	20261231
+national	57_1517-20261221	4	Jonavos r. sav.	120	18:30	Continental	Autobusų stotis	20261231
+national	57_1521-20261221	8	Jonavos r. sav.	120	18:30	Continental	Autobusų stotis	20261231
+national	57_1745-20261221	3	Jonavos r. sav.	120	18:30	Continental	Autobusų stotis	20261231
+national	57_1054-20261221	3	Jonavos r. sav.	1200	06:55	Jonavos autobusų stotis	Žeimiai	20261231
+national	57_1829-20261221	3	Jonavos r. sav.	1200	07:21	Žeimiai	Jonavos autobusų stotis	20261231
+national	57_2120-20261221	4	Jonavos r. sav.	1200	11:05	Jonavos autobusų stotis	Žeimiai	20261231
+national	57_2121-20261221	4	Jonavos r. sav.	1200	11:30	Žeimiai	Jonavos autobusų stotis	20261231
+national	57_2070-20261221	1	Jonavos r. sav.	1200	17:35	Jonavos autobusų stotis	Žeimiai	20261231
+national	57_2174-20261221	2	Jonavos r. sav.	1200	17:35	Jonavos autobusų stotis	Žeimiai	20261231
+national	57_2068-20261221	1	Jonavos r. sav.	1200	18:07	Žeimiai	Jonavos autobusų stotis	20261231
+national	57_2173-20261221	2	Jonavos r. sav.	1200	18:07	Žeimiai	Jonavos autobusų stotis	20261231
+national	57_76-20261221	3	Jonavos r. sav.	1300	07:15	Jonavos autobusų stotis	Šėta	20261231
+national	57_1193-20261221	4	Jonavos r. sav.	1300	07:40	Jonavos autobusų stotis	Šėta	20261231
+national	57_77-20261221	3	Jonavos r. sav.	1300	08:10	Šėta	Jonavos autobusų stotis	20261231
+national	57_1194-20261221	4	Jonavos r. sav.	1300	08:22	Šėta	Jonavos autobusų stotis	20261231
+national	57_80-20261221	3	Jonavos r. sav.	1300	13:00	Jonavos autobusų stotis	Šėta	20261231
+national	57_591-20261221	4	Jonavos r. sav.	1300	13:45	Jonavos autobusų stotis	Šėta	20261231
+national	57_81-20261221	3	Jonavos r. sav.	1300	14:05	Šėta	Jonavos autobusų stotis	20261231
+national	57_592-20261221	4	Jonavos r. sav.	1300	14:27	Šėta	Jonavos autobusų stotis	20261231
+national	57_1663-20261221	3	Jonavos r. sav.	1400	10:55	Jonavos autobusų stotis	Juškonys	20261231
+national	57_1664-20261221	3	Jonavos r. sav.	1400	11:30	Juškonys	Jonavos autobusų stotis	20261231
+national	57_2165-20261221	1	Jonavos r. sav.	1400	16:25	Jonavos autobusų stotis	Juškonys	20261231
+national	57_2175-20261221	2	Jonavos r. sav.	1400	16:25	Jonavos autobusų stotis	Juškonys	20261231
+national	57_2067-20261221	1	Jonavos r. sav.	1400	17:04	Juškonys	Jonavos autobusų stotis	20261231
+national	57_2172-20261221	2	Jonavos r. sav.	1400	17:04	Juškonys	Jonavos autobusų stotis	20261231
+national	57_1924-20261221	3	Jonavos r. sav.	1600	13:15	Jonavos autobusų stotis	Jonavos autobusų stotis	20261231
+national	57_304-20261221	3	Jonavos r. sav.	1800	06:20	Jonavos autobusų stotis	Bukonys	20261231
+national	57_305-20261221	3	Jonavos r. sav.	1800	07:00	Bukonys	Jonavos autobusų stotis	20261231
+national	57_306-20261221	3	Jonavos r. sav.	1800	07:25	Jonavos autobusų stotis	Bukonys	20261231
+national	57_616-20261221	4	Jonavos r. sav.	1800	07:25	Jonavos autobusų stotis	Bukonys	20261231
+national	57_307-20261221	3	Jonavos r. sav.	1800	08:05	Bukonys	Jonavos autobusų stotis	20261231
+national	57_617-20261221	4	Jonavos r. sav.	1800	08:05	Bukonys	Jonavos autobusų stotis	20261231
+national	57_573-20261221	4	Jonavos r. sav.	1800	13:55	Jonavos autobusų stotis	Bukonys	20261231
+national	57_574-20261221	4	Jonavos r. sav.	1800	14:40	Bukonys	Jonavos autobusų stotis	20261231
+national	57_952-20261221	3	Jonavos r. sav.	1800	15:00	Jonavos autobusų stotis	Bukonys	20261231
+national	57_953-20261221	3	Jonavos r. sav.	1800	15:50	Bukonys	Jonavos autobusų stotis	20261231
+national	57_1702-20261221	3	Jonavos r. sav.	2	06:38	Vingis	Centras	20261231
+national	57_1703-20261221	3	Jonavos r. sav.	2	07:06	Biblioteka	Šveicarija	20261231
+national	57_1223-20261221	4	Jonavos r. sav.	2	08:56	Vingis	Šveicarija	20261231
+national	57_1224-20261221	4	Jonavos r. sav.	2	09:26	Šveicarija	Vingis	20261231
+national	57_1225-20261221	4	Jonavos r. sav.	2	09:44	Vingis	Šveicarija	20261231
+national	57_1226-20261221	4	Jonavos r. sav.	2	10:23	Šveicarija	Vingis	20261231
+national	57_1227-20261221	4	Jonavos r. sav.	2	10:40	Vingis	Centras	20261231
+national	57_1169-20261221	3	Jonavos r. sav.	2	12:56	Šveicarija	Vingis	20261231
+national	57_1228-20261221	4	Jonavos r. sav.	2	12:56	Vingis	Šveicarija	20261231
+national	57_1873-20261221	3	Jonavos r. sav.	2	13:17	Vingis	Šveicarija	20261231
+national	57_1230-20261221	4	Jonavos r. sav.	2	13:38	Šveicarija	Vingis	20261231
+national	57_1170-20261221	3	Jonavos r. sav.	2	13:48	Šveicarija	Vingis	20261231
+national	57_1229-20261221	4	Jonavos r. sav.	2	13:58	Vingis	Šveicarija	20261231
+national	57_1874-20261221	3	Jonavos r. sav.	2	14:10	Vingis	Šveicarija	20261231
+national	57_1231-20261221	4	Jonavos r. sav.	2	14:36	Šveicarija	Vingis	20261231
+national	57_1171-20261221	3	Jonavos r. sav.	2	14:38	Šveicarija	Vingis	20261231
+national	57_1232-20261221	4	Jonavos r. sav.	2	14:55	Vingis	Centras	20261231
+national	57_1706-20261221	3	Jonavos r. sav.	2	14:55	Vingis	Šveicarija	20261231
+national	57_1172-20261221	3	Jonavos r. sav.	2	15:25	Šveicarija	Vingis	20261231
+national	57_1301-20261221	3	Jonavos r. sav.	2	17:26	Autobusų stotis	Vingis	20261231
+national	57_1707-20261221	3	Jonavos r. sav.	2	17:37	Vingis	Šveicarija	20261231
+national	57_1173-20261221	3	Jonavos r. sav.	2	18:04	Šveicarija	Vingis	20261231
+national	57_1178-20261221	3	Jonavos r. sav.	2	18:22	Vingis	Centras	20261231
+national	57_1463-20261221	8	Jonavos r. sav.	2200	15:00	Jonavos autobusų stotis	Panoteriai	20261231
+national	57_1464-20261221	8	Jonavos r. sav.	2200	15:55	Panoteriai	Jonavos autobusų stotis	20261231
+national	57_1774-20261221	3	Jonavos r. sav.	2300	06:10	Jonavos autobusų stotis	Upninkai	20261231
+national	57_1775-20261221	3	Jonavos r. sav.	2300	06:55	Upninkai	Jonavos autobusų stotis	20261231
+national	57_2180-20261221	4	Jonavos r. sav.	2300	08:10	Jonavos autobusų stotis	Upninkai	20261231
+national	57_2181-20261221	4	Jonavos r. sav.	2300	09:00	Upninkai	Jonavos autobusų stotis	20261231
+national	57_78-20261221	3	Jonavos r. sav.	2300	09:30	Jonavos autobusų stotis	Upninkai	20261231
+national	57_561-20261221	4	Jonavos r. sav.	2300	10:05	Jonavos autobusų stotis	Upninkai	20261231
+national	57_562-20261221	4	Jonavos r. sav.	2300	10:55	Upninkai	Jonavos autobusų stotis	20261231
+national	57_581-20261221	4	Jonavos r. sav.	2300	12:40	Jonavos autobusų stotis	Upninkai	20261231
+national	57_582-20261221	4	Jonavos r. sav.	2300	13:30	Upninkai	Jonavos autobusų stotis	20261231
+national	57_1718-20261221	1	Jonavos r. sav.	2300	15:00	Jonavos autobusų stotis	Upninkai	20261231
+national	57_1837-20261221	2	Jonavos r. sav.	2300	15:00	Jonavos autobusų stotis	Upninkai	20261231
+national	57_82-20261221	3	Jonavos r. sav.	2300	17:10	Jonavos autobusų stotis	Upninkai	20261231
+national	57_2118-20261221	4	Jonavos r. sav.	2500	07:30	Jonavos autobusų stotis	Ruklos pabėgėlių priėmimo centras	20261231
+national	57_2119-20261221	4	Jonavos r. sav.	2500	07:50	Ruklos pabėgėlių priėmimo centras	Jonavos autobusų stotis	20261231
+national	57_2011-20261221	3	Jonavos r. sav.	2500	08:30	Jonavos autobusų stotis	Ruklos pabėgėlių priėmimo centras	20261231
+national	57_811-20261221	4	Jonavos r. sav.	2500	08:45	Jonavos autobusų stotis	Ruklos pabėgėlių priėmimo centras	20261231
+national	57_1844-20261221	3	Jonavos r. sav.	2500	09:00	Ruklos pabėgėlių priėmimo centras	Jonavos autobusų stotis	20261231
+national	57_812-20261221	4	Jonavos r. sav.	2500	09:05	Ruklos pabėgėlių priėmimo centras	Jonavos autobusų stotis	20261231
+national	57_2014-20261221	3	Jonavos r. sav.	2500	09:40	Jonavos autobusų stotis	Ruklos pabėgėlių priėmimo centras	20261231
+national	57_1660-20261221	3	Jonavos r. sav.	2500	10:05	Ruklos pabėgėlių priėmimo centras	Jonavos autobusų stotis	20261231
+national	57_716-20261221	8	Jonavos r. sav.	2500	10:40	Jonavos autobusų stotis	Ruklos pabėgėlių priėmimo centras	20261231
+national	57_408-20261221	3	Jonavos r. sav.	2500	10:45	Jonavos autobusų stotis	Ruklos pabėgėlių priėmimo centras	20261231
+national	57_579-20261221	4	Jonavos r. sav.	2500	10:45	Jonavos autobusų stotis	Ruklos pabėgėlių priėmimo centras	20261231
+national	57_717-20261221	8	Jonavos r. sav.	2500	11:00	Ruklos pabėgėlių priėmimo centras	Jonavos autobusų stotis	20261231
+national	57_580-20261221	4	Jonavos r. sav.	2500	11:05	Ruklos pabėgėlių priėmimo centras	Jonavos autobusų stotis	20261231
+national	57_2016-20261221	3	Jonavos r. sav.	2500	11:06	Ruklos pabėgėlių priėmimo centras	Jonavos autobusų stotis	20261231
+national	57_1657-20261221	3	Jonavos r. sav.	2500	12:20	Jonavos autobusų stotis	Ruklos pabėgėlių priėmimo centras	20261231
+national	57_2018-20261221	3	Jonavos r. sav.	2500	12:42	Ruklos pabėgėlių priėmimo centras	Jonavos autobusų stotis	20261231
+national	57_1965-20261221	8	Jonavos r. sav.	2500	13:40	Jonavos autobusų stotis	Ruklos pabėgėlių priėmimo centras	20261231
+national	57_1966-20261221	8	Jonavos r. sav.	2500	14:05	Ruklos pabėgėlių priėmimo centras	Jonavos autobusų stotis	20261231
+national	57_817-20261221	4	Jonavos r. sav.	2500	14:05	Jonavos autobusų stotis	Ruklos pabėgėlių priėmimo centras	20261231
+national	57_1742-20261221	3	Jonavos r. sav.	2500	14:20	Jonavos autobusų stotis	Ruklos pabėgėlių priėmimo centras	20261231
+national	57_818-20261221	4	Jonavos r. sav.	2500	14:25	Ruklos pabėgėlių priėmimo centras	Jonavos autobusų stotis	20261231
+national	57_1743-20261221	3	Jonavos r. sav.	2500	14:45	Ruklos pabėgėlių priėmimo centras	Jonavos autobusų stotis	20261231
+national	57_541-20261221	4	Jonavos r. sav.	2500	16:40	Jonavos autobusų stotis	Ruklos pabėgėlių priėmimo centras	20261231
+national	57_542-20261221	4	Jonavos r. sav.	2500	17:00	Ruklos pabėgėlių priėmimo centras	Jonavos autobusų stotis	20261231
+national	57_1740-20261221	3	Jonavos r. sav.	2500	19:35	Jonavos autobusų stotis	Ruklos pabėgėlių priėmimo centras	20261231
+national	57_545-20261221	4	Jonavos r. sav.	2500	19:40	Jonavos autobusų stotis	Ruklos pabėgėlių priėmimo centras	20261231
+national	57_1741-20261221	3	Jonavos r. sav.	2500	19:59	Ruklos pabėgėlių priėmimo centras	Jonavos autobusų stotis	20261231
+national	57_546-20261221	4	Jonavos r. sav.	2500	20:00	Ruklos pabėgėlių priėmimo centras	Jonavos autobusų stotis	20261231
+national	57_1738-20261221	3	Jonavos r. sav.	2500	20:35	Jonavos autobusų stotis	Ruklos pabėgėlių priėmimo centras	20261231
+national	57_1739-20261221	3	Jonavos r. sav.	2500	20:59	Ruklos pabėgėlių priėmimo centras	Jonavos autobusų stotis	20261231
+national	57_1239-20261221	4	Jonavos r. sav.	2600	06:05	Jonavos autobusų stotis	Ruklos kaimas Paupio g.	20261231
+national	57_1240-20261221	4	Jonavos r. sav.	2600	06:30	Ruklos kaimas Paupio g.	Jonavos autobusų stotis	20261231
+national	57_1070-20261221	3	Jonavos r. sav.	2600	07:00	Ruklos kaimas Paupio g.	Jonavos autobusų stotis	20261231
+national	57_1503-20261221	3	Jonavos r. sav.	2600	07:10	Jonavos autobusų stotis	Ruklos kaimas Paupio g.	20261231
+national	57_1495-20261221	3	Jonavos r. sav.	2600	07:55	Ruklos kaimas Paupio g.	Jonavos autobusų stotis	20261231
+national	57_536-20261221	4	Jonavos r. sav.	2600	12:45	Jonavos autobusų stotis	Ruklos kaimas Paupio g.	20261231
+national	57_537-20261221	4	Jonavos r. sav.	2600	13:20	Ruklos kaimas Paupio g.	Jonavos autobusų stotis	20261231
+national	57_1651-20261221	3	Jonavos r. sav.	2600	16:25	Jonavos autobusų stotis	Ruklos kaimas Paupio g.	20261231
+national	57_1297-20261221	8	Jonavos r. sav.	2600	16:45	Jonavos autobusų stotis	Ruklos kaimas Paupio g.	20261231
+national	57_1652-20261221	3	Jonavos r. sav.	2600	17:05	Ruklos kaimas Paupio g.	Jonavos autobusų stotis	20261231
+national	57_1298-20261221	8	Jonavos r. sav.	2600	17:15	Ruklos kaimas Paupio g.	Jonavos autobusų stotis	20261231
+national	57_2046-20261221	3	Jonavos r. sav.	2600	17:25	Jonavos autobusų stotis	Ruklos kaimas Paupio g.	20261231
+national	57_2047-20261221	3	Jonavos r. sav.	2600	18:00	Ruklos kaimas Paupio g.	Jonavos autobusų stotis	20261231
+national	57_1925-20261221	3	Jonavos r. sav.	2600	18:25	Jonavos autobusų stotis	Ruklos kaimas Paupio g.	20261231
+national	57_815-20261221	4	Jonavos r. sav.	2600	18:35	Jonavos autobusų stotis	Ruklos kaimas Paupio g.	20261231
+national	57_834-20261221	8	Jonavos r. sav.	2600	18:40	Jonavos autobusų stotis	Ruklos kaimas Paupio g.	20261231
+national	57_2177-20261221	2	Jonavos r. sav.	2800	15:35	Gaižiūnų stotis	Jonavos autobusų stotis	20261231
+national	57_2167-20261221	1	Jonavos r. sav.	2800	15:40	Gaižiūnų stotis	Jonavos autobusų stotis	20261231
+national	57_640-20261221	4	Jonavos r. sav.	3	07:22	Autobusų stotis	Autobusų stotis	20261231
+national	57_642-20261221	4	Jonavos r. sav.	3	08:23	Autobusų stotis	Autobusų stotis	20261231
+national	57_646-20261221	4	Jonavos r. sav.	3	10:51	Autobusų stotis	Autobusų stotis	20261231
+national	57_647-20261221	4	Jonavos r. sav.	3	11:17	Autobusų stotis	Autobusų stotis	20261231
+national	57_649-20261221	4	Jonavos r. sav.	3	12:08	Autobusų stotis	Autobusų stotis	20261231
+national	57_653-20261221	4	Jonavos r. sav.	3	14:03	Autobusų stotis	Autobusų stotis	20261231
+national	57_1776-20261221	3	Jonavos r. sav.	3	14:06	Autobusų stotis	Autobusų stotis	20261231
+national	57_654-20261221	4	Jonavos r. sav.	3	14:38	Autobusų stotis	Autobusų stotis	20261231
+national	57_884-20261221	4	Jonavos r. sav.	3	15:11	Autobusų stotis	Vingis	20261231
+national	57_885-20261221	4	Jonavos r. sav.	3	15:25	Vingis	Autobusų stotis	20261231
+national	57_1781-20261221	3	Jonavos r. sav.	3	16:32	Autobusų stotis	Vingis	20261231
+national	57_1782-20261221	3	Jonavos r. sav.	3	16:50	Vingis	Autobusų stotis	20261231
+national	57_2050-20261221	3	Jonavos r. sav.	3	19:10	Jonė	Vingis	20261231
+national	57_2049-20261221	3	Jonavos r. sav.	3	19:19	Vingis	Autobusų stotis	20261231
+national	57_1581-20261221	4	Jonavos r. sav.	3	19:58	Centras	Vingis	20261231
+national	57_2051-20261221	3	Jonavos r. sav.	3	20:00	Jonė	Vingis	20261231
+national	57_1582-20261221	4	Jonavos r. sav.	3	20:09	Vingis	Autobusų stotis	20261231
+national	57_2048-20261221	3	Jonavos r. sav.	3	20:09	Vingis	Autobusų stotis	20261231
+national	57_116-20261221	1	Jonavos r. sav.	400	07:00	Jonavos autobusų stotis	Kėdainiai	20261231
+national	57_97-20261221	2	Jonavos r. sav.	400	07:00	Jonavos autobusų stotis	Kėdainiai	20261231
+national	57_117-20261221	1	Jonavos r. sav.	400	07:50	Kėdainiai	Jonavos autobusų stotis	20261231
+national	57_98-20261221	2	Jonavos r. sav.	400	07:50	Kėdainiai	Jonavos autobusų stotis	20261231
+national	57_1440-20261221	4	Jonavos r. sav.	400	09:40	Jonavos autobusų stotis	Kėdainiai	20261231
+national	57_1441-20261221	4	Jonavos r. sav.	400	10:30	Kėdainiai	Jonavos autobusų stotis	20261231
+national	57_1434-20261221	2	Jonavos r. sav.	400	13:15	Jonavos autobusų stotis	Kėdainiai	20261231
+national	57_1436-20261221	1	Jonavos r. sav.	400	13:15	Jonavos autobusų stotis	Kėdainiai	20261231
+national	57_1435-20261221	2	Jonavos r. sav.	400	14:15	Kėdainiai	Jonavos autobusų stotis	20261231
+national	57_1437-20261221	1	Jonavos r. sav.	400	14:20	Kėdainiai	Jonavos autobusų stotis	20261231
+national	57_1447-20261221	4	Jonavos r. sav.	400	14:40	Jonavos autobusų stotis	Kėdainiai	20261231
+national	57_1448-20261221	4	Jonavos r. sav.	400	15:30	Kėdainiai	Jonavos autobusų stotis	20261231
+national	57_104-20261221	2	Jonavos r. sav.	400	16:15	Jonavos autobusų stotis	Kėdainiai	20261231
+national	57_112-20261221	1	Jonavos r. sav.	400	16:15	Jonavos autobusų stotis	Kėdainiai	20261231
+national	57_105-20261221	2	Jonavos r. sav.	400	17:05	Kėdainiai	Jonavos autobusų stotis	20261231
+national	57_113-20261221	1	Jonavos r. sav.	400	17:05	Kėdainiai	Jonavos autobusų stotis	20261231
+national	57_2062-20261221	1	Jonavos r. sav.	5	13:48	Biblioteka	Vingis	20261231
+national	57_2168-20261221	2	Jonavos r. sav.	5	13:48	Biblioteka	Vingis	20261231
+national	57_2063-20261221	1	Jonavos r. sav.	5	13:59	Vingis	Ukmergės g.	20261231
+national	57_2169-20261221	2	Jonavos r. sav.	5	13:59	Vingis	Ukmergės g.	20261231
+national	57_2064-20261221	1	Jonavos r. sav.	5	14:41	Pervaža	Vingis	20261231
+national	57_2170-20261221	2	Jonavos r. sav.	5	14:41	Pervaža	Vingis	20261231
+national	57_2065-20261221	1	Jonavos r. sav.	5	15:02	Vingis	Autobusų stotis	20261231
+national	57_2171-20261221	2	Jonavos r. sav.	5	15:02	Vingis	Autobusų stotis	20261231
+national	57_575-20261221	4	Jonavos r. sav.	600	07:20	Jonavos autobusų stotis	Kulva	20261231
+national	57_576-20261221	4	Jonavos r. sav.	600	07:50	Kulva	Jonavos autobusų stotis	20261231
+national	57_538-20261221	4	Jonavos r. sav.	600	13:55	Jonavos autobusų stotis	Kulva	20261231
+national	57_539-20261221	4	Jonavos r. sav.	600	14:25	Kulva	Jonavos autobusų stotis	20261231
+national	57_466-20261221	3	Jonavos r. sav.	7	06:26	Autobusų stotis	Vingis	20261231
+national	57_547-20261221	4	Jonavos r. sav.	7	06:26	Autobusų stotis	Vingis	20261231
+national	57_1184-20261221	3	Jonavos r. sav.	7	06:33	Vingis	Geležinkelio stotis	20261231
+national	57_1215-20261221	4	Jonavos r. sav.	7	06:33	Vingis	Geležinkelio stotis	20261231
+national	57_1218-20261221	4	Jonavos r. sav.	7	07:06	Geležinkelio stotis	Vingis	20261231
+national	57_1216-20261221	4	Jonavos r. sav.	7	07:24	Vingis	Geležinkelio stotis	20261231
+national	57_1219-20261221	4	Jonavos r. sav.	7	07:54	Geležinkelio stotis	Vingis	20261231
+national	57_1217-20261221	4	Jonavos r. sav.	7	08:11	Vingis	Geležinkelio stotis	20261231
+national	57_1220-20261221	4	Jonavos r. sav.	7	08:42	Geležinkelio stotis	Vingis	20261231
+national	57_1201-20261221	4	Jonavos r. sav.	7	09:12	Autobusų stotis	Vingis	20261231
+national	57_1711-20261221	4	Jonavos r. sav.	7	09:22	Vingis	Vingis	20261231
+national	57_1396-20261221	3	Jonavos r. sav.	7	10:10	Vingis	Geležinkelio stotis	20261231
+national	57_1410-20261221	4	Jonavos r. sav.	7	10:10	Vingis	Geležinkelio stotis	20261231
+national	57_1206-20261221	4	Jonavos r. sav.	7	10:35	Geležinkelio stotis	Vingis	20261231
+national	57_1408-20261221	4	Jonavos r. sav.	7	10:51	Vingis	Geležinkelio stotis	20261231
+national	57_1207-20261221	4	Jonavos r. sav.	7	11:22	Geležinkelio stotis	Vingis	20261231
+national	57_1585-20261221	4	Jonavos r. sav.	7	11:58	Autobusų stotis	Vingis	20261231
+national	57_1587-20261221	4	Jonavos r. sav.	7	12:06	Vingis	Vingis	20261231
+national	57_1209-20261221	4	Jonavos r. sav.	7	15:37	Autobusų stotis	Vingis	20261231
+national	57_1710-20261221	3	Jonavos r. sav.	7	15:45	Vingis	Vingis	20261231
+national	57_1712-20261221	4	Jonavos r. sav.	7	15:45	Vingis	Vingis	20261231
+national	57_1181-20261221	3	Jonavos r. sav.	7	16:31	Vingis	Autobusų stotis	20261231
+national	57_1211-20261221	4	Jonavos r. sav.	7	16:31	Vingis	Autobusų stotis	20261231
+national	57_1155-20261221	3	Jonavos r. sav.	7	16:50	Autobusų stotis	Vingis	20261231
+national	57_1233-20261221	4	Jonavos r. sav.	7	16:50	Autobusų stotis	Vingis	20261231
+national	57_1709-20261221	3	Jonavos r. sav.	7	16:59	Vingis	Vingis	20261231
+national	57_1713-20261221	4	Jonavos r. sav.	7	16:59	Vingis	Vingis	20261231
+national	57_1236-20261221	4	Jonavos r. sav.	7	17:45	Vingis	Autobusų stotis	20261231
+national	57_1157-20261221	3	Jonavos r. sav.	7	17:47	Vingis	Autobusų stotis	20261231
+national	57_1827-20261221	1	Jonavos r. sav.	700	15:00	Jonavos autobusų stotis	Kulva	20261231
+national	57_894-20261221	2	Jonavos r. sav.	700	15:00	Jonavos autobusų stotis	Kulva	20261231
+national	57_1828-20261221	1	Jonavos r. sav.	700	15:35	Kulva	Jonavos autobusų stotis	20261231
+national	57_895-20261221	2	Jonavos r. sav.	700	15:35	Kulva	Jonavos autobusų stotis	20261231
+national	57_1724-20261221	1	Jonavos r. sav.	800	07:40	Jonavos autobusų stotis	Kuigaliai	20261231
+national	57_1725-20261221	1	Jonavos r. sav.	800	08:20	Kuigaliai	Jonavos autobusų stotis	20261231
+national	57_434-20261221	3	Jonavos r. sav.	9	10:04	Vingis	Autobusų stotis	20261231
+national	57_475-20261221	3	Jonavos r. sav.	9	13:08	Autobusų stotis	Autobusų stotis	20261231
+national	57_476-20261221	3	Jonavos r. sav.	9	13:38	Autobusų stotis	Vingis	20261231
+national	57_477-20261221	3	Jonavos r. sav.	9	13:55	Vingis	Autobusų stotis	20261231
+national	57_438-20261221	3	Jonavos r. sav.	9	15:21	Autobusų stotis	Autobusų stotis	20261231
+national	57_441-20261221	3	Jonavos r. sav.	9	16:51	Autobusų stotis	Autobusų stotis	20261231
+national	57_442-20261221	3	Jonavos r. sav.	9	17:22	Autobusų stotis	Vingis	20261231
+national	57_443-20261221	3	Jonavos r. sav.	9	17:39	Vingis	Autobusų stotis	20261231
+national	14_45111-20261221	3	Kauno r. sav.	M-189	06:40	Kaunas	Batėgala	20270103
+national	14_43597-20261221	3	Kauno r. sav.	M-189	08:30	Kaunas	Batėgala	20270103
+national	14_43598-20261221	3	Kauno r. sav.	M-189	09:30	Batėgala	Kaunas	20270103
+national	14_45113-20261221	3	Kauno r. sav.	M-189	09:30	Kaunas	Batėgala	20270103
+national	14_43601-20261221	3	Kauno r. sav.	M-189	13:30	Kaunas	Batėgala	20270103
+national	14_43602-20261221	3	Kauno r. sav.	M-189	14:30	Batėgala	Kaunas	20270103
+national	14_45118-20261221	3	Kauno r. sav.	M-189	15:45	Batėgala	Kaunas	20270103
+national	14_43604-20261221	3	Kauno r. sav.	M-189	16:35	Batėgala	Kaunas	20270103
+national	14_45119-20261221	3	Kauno r. sav.	M-189	17:30	Kaunas	Batėgala	20270103
+national	14_45120-20261221	3	Kauno r. sav.	M-189	18:30	Batėgala	Kaunas	20270103
+national	14_45121-20261221	3	Kauno r. sav.	M-189	19:45	Kaunas	Batėgala	20270103
+national	14_45122-20261221	3	Kauno r. sav.	M-189	20:30	Batėgala	Kaunas	20270103
+national	15_1186-20261221	3	Kėdainių r. sav.	54-2	06:00	Stotis	Lesčiukai	20261231
+national	15_1187-20261221	3	Kėdainių r. sav.	54-2	06:55	Lesčiukai	Stotis	20261231
+national	15_1188-20261221	3	Kėdainių r. sav.	54-2	14:45	Stotis	Lesčiukai	20261231
+national	15_1189-20261221	3	Kėdainių r. sav.	54-2	15:40	Lesčiukai	Stotis	20261231
+national	15_1017-20261221	2	Kėdainių r. sav.	56	06:00	Surviliškis	Devynduoniai	20261231
+national	15_999-20261221	1	Kėdainių r. sav.	56	06:00	Surviliškis	Devynduoniai	20261231
+national	15_1115-20261221	1	Kėdainių r. sav.	56	09:20	Stotis	Surviliškis	20261231
+national	15_1124-20261221	2	Kėdainių r. sav.	56	09:20	Stotis	Surviliškis	20261231
+national	15_1002-20261221	1	Kėdainių r. sav.	56	10:00	Surviliškis	Stotis	20261231
+national	15_1020-20261221	2	Kėdainių r. sav.	56	10:00	Surviliškis	Stotis	20261231
+national	15_1116-20261221	1	Kėdainių r. sav.	56	12:15	Stotis	Surviliškis	20261231
+national	15_1127-20261221	2	Kėdainių r. sav.	56	12:15	Stotis	Surviliškis	20261231
+national	15_1117-20261221	1	Kėdainių r. sav.	56	13:20	Surviliškis	Stotis	20261231
+national	15_1125-20261221	2	Kėdainių r. sav.	56	13:20	Surviliškis	Stotis	20261231
+national	15_1005-20261221	1	Kėdainių r. sav.	56	17:30	Stotis	Miegėnai 1	20261231
+national	15_1023-20261221	2	Kėdainių r. sav.	56	17:30	Stotis	Devynduoniai	20261231
+national	15_1126-20261221	2	Kėdainių r. sav.	56	18:35	Devynduoniai	Surviliškis	20261231
+national	15_1118-20261221	1	Kėdainių r. sav.	56	18:40	Miegėnai 1	Surviliškis	20261231
+national	15_1179-20261221	3	Kėdainių r. sav.	65	15:05	Stotis	Šlapaberžė	20261231
+national	15_1180-20261221	3	Kėdainių r. sav.	65	15:53	Šlapaberžė	Stotis	20261231
+national	15_1132-20261221	3	Kėdainių r. sav.	67	17:10	Stotis	Krakės	20261231
+national	15_1133-20261221	3	Kėdainių r. sav.	67	17:57	Krakės	Stotis	20261231
+national	34_AP64-01-1-250428-ab-0640	15	Utenos r. sav.	P64	06:40	Autobusų stotis	Zarasų autobusų stotis	20261231
+national	34_AP64-01-1-250428-ba-0940	15	Utenos r. sav.	P64	09:40	Zarasų autobusų stotis	Autobusų stotis	20261231
+national	52_46795-20261219	3	Vilkaviškio r. sav.	M-001	07:05	Vilkaviškis	Gražiškiai	20261231
+national	52_46796-20261219	3	Vilkaviškio r. sav.	M-001	07:36	Gražiškiai	Savivaldybė	20261231
+national	52_46515-20261219	3	Vilkaviškio r. sav.	M-001	10:00	Vilkaviškis	Gražiškiai	20261231
+national	52_46516-20261219	3	Vilkaviškio r. sav.	M-001	10:35	Gražiškiai	Vilkaviškis	20261231
+national	52_46797-20261219	3	Vilkaviškio r. sav.	M-001	14:20	Vilkaviškis	Gražiškiai	20261231
+national	52_46798-20261219	3	Vilkaviškio r. sav.	M-001	14:55	Gražiškiai	Vilkaviškis	20261231
+national	52_46799-20261219	3	Vilkaviškio r. sav.	M-001	15:30	Vilkaviškis	Gražiškiai	20261231
+national	52_46801-20261219	4	Vilkaviškio r. sav.	M-001	15:30	Vilkaviškis	Gražiškiai	20261231
+national	52_46800-20261219	3	Vilkaviškio r. sav.	M-001	16:00	Gražiškiai	Vilkaviškis	20261231
+national	52_46802-20261219	4	Vilkaviškio r. sav.	M-001	16:00	Gražiškiai	Vilkaviškis	20261231
+national	52_46523-20261219	3	Vilkaviškio r. sav.	M-001	17:15	Vilkaviškis	Gražiškiai	20261231
+national	52_46524-20261219	3	Vilkaviškio r. sav.	M-001	17:45	Gražiškiai	Vilkaviškis	20261231
+national	52_46096-20261219	4	Vilkaviškio r. sav.	M-002	06:25	Vilkaviškis	Vygreliai	20261231
+national	52_46097-20261219	4	Vilkaviškio r. sav.	M-002	07:00	Vygreliai	Vilkaviškis	20261231
+national	52_46098-20261219	4	Vilkaviškio r. sav.	M-002	10:30	Vilkaviškis	Vygreliai	20261231
+national	52_46099-20261219	4	Vilkaviškio r. sav.	M-002	11:12	Vygreliai	Vilkaviškis	20261231
+national	52_46525-20261219	3	Vilkaviškio r. sav.	M-003	06:20	Vilkaviškis	Vištytis	20261231
+national	52_46533-20261219	4	Vilkaviškio r. sav.	M-003	06:20	Vilkaviškis	Vištytis	20261231
+national	52_46526-20261219	3	Vilkaviškio r. sav.	M-003	07:06	Vištytis	Vilkaviškis	20261231
+national	52_46534-20261219	4	Vilkaviškio r. sav.	M-003	07:06	Vištytis	Vilkaviškis	20261231
+national	52_46310-20261219	3	Vilkaviškio r. sav.	M-003	08:20	Vilkaviškis	Vištytis	20261231
+national	52_46311-20261219	3	Vilkaviškio r. sav.	M-003	09:15	Vištytis	Vilkaviškis	20261231
+national	52_46527-20261219	3	Vilkaviškio r. sav.	M-003	12:20	Vilkaviškis	Vištytis	20261231
+national	52_46535-20261219	4	Vilkaviškio r. sav.	M-003	12:20	Vilkaviškis	Vištytis	20261231
+national	52_46536-20261219	4	Vilkaviškio r. sav.	M-003	13:15	Vištytis	Vilkaviškis	20261231
+national	52_46537-20261219	3	Vilkaviškio r. sav.	M-003	13:15	Vištytis	Kybartai	20261231
+national	52_46538-20261219	3	Vilkaviškio r. sav.	M-003	13:45	Kybartai	Vištytis	20261231
+national	52_46539-20261219	3	Vilkaviškio r. sav.	M-003	14:12	Vištytis	Gedimino g.	20261231
+national	52_46540-20261219	3	Vilkaviškio r. sav.	M-003	15:44	Gedimino g.	Vištytis	20261231
+national	52_46541-20261219	3	Vilkaviškio r. sav.	M-003	16:12	Vištytis	Vilkaviškis	20261231
+national	52_46542-20261219	3	Vilkaviškio r. sav.	M-004	06:10	Vilkaviškis	Keturkaimis II	20261231
+national	52_46545-20261219	4	Vilkaviškio r. sav.	M-004	06:10	Vilkaviškis	Keturkaimis II	20261231
+national	52_46544-20261219	3	Vilkaviškio r. sav.	M-004	06:55	Keturkaimis II	Vilkaviškis	20261231
+national	52_46546-20261219	4	Vilkaviškio r. sav.	M-004	06:55	Keturkaimis II	Vilkaviškis	20261231
+national	52_46547-20261219	3	Vilkaviškio r. sav.	M-004	14:05	Vilkaviškis	Keturkaimis II	20261231
+national	52_46551-20261219	4	Vilkaviškio r. sav.	M-004	14:05	Vilkaviškis	Keturkaimis II	20261231
+national	52_46548-20261219	3	Vilkaviškio r. sav.	M-004	15:10	Keturkaimis II	Kybartai	20261231
+national	52_46552-20261219	4	Vilkaviškio r. sav.	M-004	15:10	Keturkaimis II	Kybartai	20261231
+national	52_46549-20261219	3	Vilkaviškio r. sav.	M-004	15:45	Kybartai	Keturkaimis II	20261231
+national	52_46553-20261219	4	Vilkaviškio r. sav.	M-004	15:45	Kybartai	Keturkaimis II	20261231
+national	52_46550-20261219	3	Vilkaviškio r. sav.	M-004	16:25	Keturkaimis II	Vilkaviškis	20261231
+national	52_46554-20261219	4	Vilkaviškio r. sav.	M-004	16:25	Keturkaimis II	Vilkaviškis	20261231
+national	52_46565-20261219	3	Vilkaviškio r. sav.	M-005	06:45	Vilkaviškis	Vilkaviškis	20261231
+national	52_46566-20261219	4	Vilkaviškio r. sav.	M-005	06:45	Vilkaviškis	Vilkaviškis	20261231
+national	52_46568-20261219	3	Vilkaviškio r. sav.	M-005	11:30	Vilkaviškis	Vilkaviškis	20261231
+national	52_46825-20261219	4	Vilkaviškio r. sav.	M-005	11:30	Vilkaviškis	Vilkaviškis	20261231
+national	52_46567-20261219	3	Vilkaviškio r. sav.	M-005	15:45	Vilkaviškis	Vilkaviškis	20261231
+national	52_46824-20261219	4	Vilkaviškio r. sav.	M-005	15:45	Vilkaviškis	Vilkaviškis	20261231
+national	52_46573-20261219	3	Vilkaviškio r. sav.	M-007	06:30	Vilkaviškis	Piliakalniai	20261231
+national	52_46826-20261219	4	Vilkaviškio r. sav.	M-007	06:30	Vilkaviškis	Piliakalniai	20261231
+national	52_46574-20261219	3	Vilkaviškio r. sav.	M-007	07:10	Piliakalniai	Vilkaviškis	20261231
+national	52_46827-20261219	4	Vilkaviškio r. sav.	M-007	07:10	Piliakalniai	Vilkaviškis	20261231
+national	52_46579-20261219	3	Vilkaviškio r. sav.	M-007	10:00	Vilkaviškis	Piliakalniai	20261231
+national	52_46832-20261219	4	Vilkaviškio r. sav.	M-007	10:00	Vilkaviškis	Piliakalniai	20261231
+national	52_46580-20261219	3	Vilkaviškio r. sav.	M-007	10:40	Piliakalniai	Vilkaviškis	20261231
+national	52_46833-20261219	4	Vilkaviškio r. sav.	M-007	10:40	Piliakalniai	Vilkaviškis	20261231
+national	52_46575-20261219	3	Vilkaviškio r. sav.	M-007	14:50	Vilkaviškis	Piliakalniai	20261231
+national	52_46828-20261219	4	Vilkaviškio r. sav.	M-007	14:50	Vilkaviškis	Piliakalniai	20261231
+national	52_46576-20261219	3	Vilkaviškio r. sav.	M-007	15:30	Piliakalniai	Vilkaviškis	20261231
+national	52_46829-20261219	4	Vilkaviškio r. sav.	M-007	15:30	Piliakalniai	Vilkaviškis	20261231
+national	52_46577-20261219	3	Vilkaviškio r. sav.	M-007	17:05	Vilkaviškis	Piliakalniai	20261231
+national	52_46830-20261219	4	Vilkaviškio r. sav.	M-007	17:05	Vilkaviškis	Piliakalniai	20261231
+national	52_46578-20261219	3	Vilkaviškio r. sav.	M-007	17:45	Piliakalniai	Vilkaviškis	20261231
+national	52_46831-20261219	4	Vilkaviškio r. sav.	M-007	17:45	Piliakalniai	Vilkaviškis	20261231
+national	52_46156-20261219	3	Vilkaviškio r. sav.	M-008	06:40	Vilkaviškis	Pilviškių glž. stotis	20261231
+national	52_46336-20261219	4	Vilkaviškio r. sav.	M-008	06:40	Vilkaviškis	Pilviškių glž. stotis	20261231
+national	52_46157-20261219	3	Vilkaviškio r. sav.	M-008	07:15	Pilviškių glž. stotis	Vilkaviškis	20261231
+national	52_46337-20261219	4	Vilkaviškio r. sav.	M-008	07:15	Pilviškių glž. stotis	Vilkaviškis	20261231
+national	52_46158-20261219	3	Vilkaviškio r. sav.	M-008	14:20	Vilkaviškis	Pilviškių glž. stotis	20261231
+national	52_46338-20261219	4	Vilkaviškio r. sav.	M-008	14:20	Vilkaviškis	Pilviškių glž. stotis	20261231
+national	52_46159-20261219	3	Vilkaviškio r. sav.	M-008	14:53	Pilviškių glž. stotis	Vilkaviškis	20261231
+national	52_46339-20261219	4	Vilkaviškio r. sav.	M-008	14:53	Pilviškių glž. stotis	Vilkaviškis	20261231
+national	52_46160-20261219	3	Vilkaviškio r. sav.	M-008	15:45	Vilkaviškis	Pilviškių glž. stotis	20261231
+national	52_46340-20261219	4	Vilkaviškio r. sav.	M-008	15:45	Vilkaviškis	Pilviškių glž. stotis	20261231
+national	52_46161-20261219	3	Vilkaviškio r. sav.	M-008	16:20	Pilviškių glž. stotis	Vilkaviškis	20261231
+national	52_46341-20261219	4	Vilkaviškio r. sav.	M-008	16:20	Pilviškių glž. stotis	Vilkaviškis	20261231
+national	52_46108-20261219	3	Vilkaviškio r. sav.	M-009	06:50	Vilkaviškis	Slabadai	20261231
+national	52_46342-20261219	4	Vilkaviškio r. sav.	M-009	06:50	Vilkaviškis	Slabadai	20261231
+national	52_46109-20261219	3	Vilkaviškio r. sav.	M-009	07:20	Slabadai	Vilkaviškis	20261231
+national	52_46343-20261219	4	Vilkaviškio r. sav.	M-009	07:20	Slabadai	Vilkaviškis	20261231
+national	52_46110-20261219	4	Vilkaviškio r. sav.	M-009	12:00	Vilkaviškis	Slabadai	20261231
+national	52_46111-20261219	4	Vilkaviškio r. sav.	M-009	12:40	Slabadai	Vilkaviškis	20261231
+national	52_46112-20261219	3	Vilkaviškio r. sav.	M-009	14:25	Vilkaviškis	Slabadai	20261231
+national	52_46113-20261219	3	Vilkaviškio r. sav.	M-009	15:05	Slabadai	Vilkaviškis	20261231
+national	52_46116-20261219	3	Vilkaviškio r. sav.	M-010	07:45	Vilkaviškis	Bebrininkai	20261231
+national	52_46344-20261219	4	Vilkaviškio r. sav.	M-010	07:45	Vilkaviškis	Bebrininkai	20261231
+national	52_46117-20261219	3	Vilkaviškio r. sav.	M-010	08:15	Bebrininkai	Vilkaviškis	20261231
+national	52_46345-20261219	4	Vilkaviškio r. sav.	M-010	08:15	Bebrininkai	Vilkaviškis	20261231
+national	52_46118-20261219	3	Vilkaviškio r. sav.	M-010	12:00	Vilkaviškis	Bebrininkai	20261231
+national	52_46346-20261219	4	Vilkaviškio r. sav.	M-010	12:00	Vilkaviškis	Bebrininkai	20261231
+national	52_46119-20261219	3	Vilkaviškio r. sav.	M-010	12:30	Bebrininkai	Vilkaviškis	20261231
+national	52_46347-20261219	4	Vilkaviškio r. sav.	M-010	12:30	Bebrininkai	Vilkaviškis	20261231
+national	52_46835-20261219	4	Vilkaviškio r. sav.	M-011	06:50	Kudirkos Naumiestis	Vilkaviškis	20261231
+national	52_46587-20261219	3	Vilkaviškio r. sav.	M-011	13:45	Vilkaviškis	Kudirkos Naumiestis	20261231
+national	52_46588-20261219	3	Vilkaviškio r. sav.	M-011	14:20	Kudirkos Naumiestis	Vilkaviškis	20261231
+national	52_46609-20261219	3	Vilkaviškio r. sav.	M-011	15:45	Vilkaviškis	Kudirkos Naumiestis	20261231
+national	52_46836-20261219	4	Vilkaviškio r. sav.	M-011	15:45	Vilkaviškis	Kudirkos Naumiestis	20261231
+national	52_46610-20261219	3	Vilkaviškio r. sav.	M-011	16:25	Kudirkos Naumiestis	Vilkaviškis	20261231
+national	52_46837-20261219	4	Vilkaviškio r. sav.	M-011	16:25	Kudirkos Naumiestis	Vilkaviškis	20261231
+national	52_46611-20261219	3	Vilkaviškio r. sav.	M-011	18:00	Vilkaviškis	Kudirkos Naumiestis	20261231
+national	52_46612-20261219	3	Vilkaviškio r. sav.	M-011	18:40	Kudirkos Naumiestis	Vilkaviškis	20261231
+national	52_46168-20261219	3	Vilkaviškio r. sav.	M-012	06:15	Vilkaviškis	Karkliniai	20261231
+national	52_46352-20261219	4	Vilkaviškio r. sav.	M-012	06:15	Vilkaviškis	Karkliniai	20261231
+national	52_46169-20261219	3	Vilkaviškio r. sav.	M-012	06:50	Karkliniai	Vilkaviškis	20261231
+national	52_46353-20261219	4	Vilkaviškio r. sav.	M-012	06:50	Karkliniai	Vilkaviškis	20261231
+national	52_46170-20261219	3	Vilkaviškio r. sav.	M-012	13:00	Vilkaviškis	Karkliniai	20261231
+national	52_46354-20261219	4	Vilkaviškio r. sav.	M-012	13:00	Vilkaviškis	Karkliniai	20261231
+national	52_46120-20261219	3	Vilkaviškio r. sav.	M-013	10:40	Vilkaviškis	Kudirkos Naumiestis	20261231
+national	52_46360-20261219	4	Vilkaviškio r. sav.	M-013	10:40	Vilkaviškis	Kudirkos Naumiestis	20261231
+national	52_46121-20261219	3	Vilkaviškio r. sav.	M-013	11:30	Kudirkos Naumiestis	Vilkaviškis	20261231
+national	52_46361-20261219	4	Vilkaviškio r. sav.	M-013	11:30	Kudirkos Naumiestis	Vilkaviškis	20261231
+national	52_46122-20261219	3	Vilkaviškio r. sav.	M-013	12:45	Vilkaviškis	Kudirkos Naumiestis	20261231
+national	52_46362-20261219	4	Vilkaviškio r. sav.	M-013	12:45	Vilkaviškis	Kudirkos Naumiestis	20261231
+national	52_46123-20261219	3	Vilkaviškio r. sav.	M-013	13:45	Kudirkos Naumiestis	Vilkaviškis	20261231
+national	52_46363-20261219	4	Vilkaviškio r. sav.	M-013	13:45	Kudirkos Naumiestis	Vilkaviškis	20261231
+national	52_46803-20261219	3	Vilkaviškio r. sav.	M-014	05:00	Vilkaviškis	Varteliai	20261231
+national	52_46805-20261219	4	Vilkaviškio r. sav.	M-014	05:00	Vilkaviškis	Varteliai	20261231
+national	52_46804-20261219	3	Vilkaviškio r. sav.	M-014	06:20	Varteliai	Vilkaviškis	20261231
+national	52_46806-20261219	4	Vilkaviškio r. sav.	M-014	06:20	Varteliai	Vilkaviškis	20261231
+national	52_46793-20261219	3	Vilkaviškio r. sav.	M-014	14:05	Vilkaviškis	Varteliai	20261231
+national	52_46807-20261219	4	Vilkaviškio r. sav.	M-014	14:05	Vilkaviškis	Varteliai	20261231
+national	52_46794-20261219	3	Vilkaviškio r. sav.	M-014	15:20	Varteliai	Vilkaviškis	20261231
+national	52_46808-20261219	4	Vilkaviškio r. sav.	M-014	15:20	Varteliai	Vilkaviškis	20261231
+national	52_46623-20261219	3	Vilkaviškio r. sav.	M-015	06:50	Vilkaviškis	Vilkaviškis	20261231
+national	52_46624-20261219	3	Vilkaviškio r. sav.	M-015	15:45	Vilkaviškis	Vilkaviškis	20261231
+national	52_46124-20261219	3	Vilkaviškio r. sav.	M-016	07:15	Vilkaviškis	Stirniškiai	20261231
+national	52_46125-20261219	3	Vilkaviškio r. sav.	M-016	07:29	Stirniškiai	Vilkaviškis	20261231
+national	52_46126-20261219	3	Vilkaviškio r. sav.	M-016	14:05	Vilkaviškis	Stirniškiai	20261231
+national	52_46127-20261219	3	Vilkaviškio r. sav.	M-016	14:19	Stirniškiai	Vilkaviškis	20261231
+national	52_46627-20261219	3	Vilkaviškio r. sav.	M-016	15:55	Vilkaviškis	Stirniškiai	20261231
+national	52_46628-20261219	3	Vilkaviškio r. sav.	M-016	16:06	Stirniškiai	Vilkaviškis	20261231
+national	52_46128-20261219	3	Vilkaviškio r. sav.	M-017	07:20	Vilkaviškis	Lakštučiai	20261231
+national	52_46129-20261219	3	Vilkaviškio r. sav.	M-017	07:32	Lakštučiai	Vilkaviškis	20261231
+national	52_46130-20261219	3	Vilkaviškio r. sav.	M-017	15:00	Vilkaviškis	Lakštučiai	20261231
+national	52_46131-20261219	3	Vilkaviškio r. sav.	M-017	15:12	Lakštučiai	Vilkaviškis	20261231
+national	52_46629-20261219	3	Vilkaviškio r. sav.	M-018	06:00	Vilkaviškis	Kybartai	20261231
+national	52_46630-20261219	3	Vilkaviškio r. sav.	M-018	06:30	Kybartai	Vilkaviškis	20261231
+national	52_46372-20261219	3	Vilkaviškio r. sav.	M-018	06:40	Vilkaviškis	Kybartai	20261231
+national	52_46374-20261219	4	Vilkaviškio r. sav.	M-018	06:40	Vilkaviškis	Kybartai	20261231
+national	52_46373-20261219	3	Vilkaviškio r. sav.	M-018	07:10	Kybartai	S. Nėries mokykla	20261231
+national	52_46375-20261219	4	Vilkaviškio r. sav.	M-018	07:10	Kybartai	Vilkaviškis	20261231
+national	52_46631-20261219	3	Vilkaviškio r. sav.	M-018	07:35	Vilkaviškis	Kybartai	20261231
+national	52_46184-20261219	3	Vilkaviškio r. sav.	M-018	08:00	Vilkaviškis	Kybartai	20261231
+national	52_46632-20261219	3	Vilkaviškio r. sav.	M-018	08:05	Kybartai	Vilkaviškis	20261231
+national	52_46185-20261219	3	Vilkaviškio r. sav.	M-018	08:45	Kybartai	Vilkaviškis	20261231
+national	52_46186-20261219	3	Vilkaviškio r. sav.	M-018	09:30	Vilkaviškis	Kybartai	20261231
+national	52_46364-20261219	4	Vilkaviškio r. sav.	M-018	09:30	Vilkaviškis	Kybartai	20261231
+national	52_46187-20261219	3	Vilkaviškio r. sav.	M-018	10:10	Kybartai	Vilkaviškis	20261231
+national	52_46365-20261219	4	Vilkaviškio r. sav.	M-018	10:10	Kybartai	Vilkaviškis	20261231
+national	52_46188-20261219	3	Vilkaviškio r. sav.	M-018	10:40	Vilkaviškis	Kybartai	20261231
+national	52_46366-20261219	4	Vilkaviškio r. sav.	M-018	10:40	Vilkaviškis	Kybartai	20261231
+national	52_46189-20261219	3	Vilkaviškio r. sav.	M-018	11:10	Kybartai	Vilkaviškis	20261231
+national	52_46367-20261219	4	Vilkaviškio r. sav.	M-018	11:10	Kybartai	Vilkaviškis	20261231
+national	52_46633-20261219	3	Vilkaviškio r. sav.	M-018	12:00	Vilkaviškis	Kybartai	20261231
+national	52_46634-20261219	3	Vilkaviškio r. sav.	M-018	12:30	Kybartai	Vilkaviškis	20261231
+national	52_46190-20261219	3	Vilkaviškio r. sav.	M-018	13:00	Vilkaviškis	Kybartai	20261231
+national	52_46191-20261219	3	Vilkaviškio r. sav.	M-018	13:30	Kybartai	Vilkaviškis	20261231
+national	52_46192-20261219	3	Vilkaviškio r. sav.	M-018	14:00	Vilkaviškis	Kybartai	20261231
+national	52_46193-20261219	3	Vilkaviškio r. sav.	M-018	14:45	Kybartai	Vilkaviškis	20261231
+national	52_46194-20261219	3	Vilkaviškio r. sav.	M-018	14:50	Vilkaviškis	Kybartai	20261231
+national	52_46196-20261219	3	Vilkaviškio r. sav.	M-018	15:20	Vilkaviškis	Kybartai	20261231
+national	52_46368-20261219	4	Vilkaviškio r. sav.	M-018	15:20	Vilkaviškis	Kybartai	20261231
+national	52_46195-20261219	3	Vilkaviškio r. sav.	M-018	15:25	Kybartai	Vilkaviškis	20261231
+national	52_46197-20261219	3	Vilkaviškio r. sav.	M-018	15:50	Kybartai	Vilkaviškis	20261231
+national	52_46369-20261219	4	Vilkaviškio r. sav.	M-018	15:50	Kybartai	Vilkaviškis	20261231
+national	52_46198-20261219	3	Vilkaviškio r. sav.	M-018	16:20	Vilkaviškis	Kybartai	20261231
+national	52_46199-20261219	3	Vilkaviškio r. sav.	M-018	16:50	Kybartai	Vilkaviškis	20261231
+national	52_46200-20261219	3	Vilkaviškio r. sav.	M-018	17:20	Vilkaviškis	Kybartai	20261231
+national	52_46201-20261219	3	Vilkaviškio r. sav.	M-018	17:50	Kybartai	Vilkaviškis	20261231
+national	52_46635-20261219	3	Vilkaviškio r. sav.	M-018	18:20	Vilkaviškis	Kybartai	20261231
+national	52_46636-20261219	3	Vilkaviškio r. sav.	M-018	18:50	Kybartai	Vilkaviškis	20261231
+national	52_46204-20261219	3	Vilkaviškio r. sav.	M-019	07:00	Vilkaviškis	Pilviškių glž. stotis	20261231
+national	52_46376-20261219	4	Vilkaviškio r. sav.	M-019	07:00	Vilkaviškis	Pilviškių glž. stotis	20261231
+national	52_46205-20261219	3	Vilkaviškio r. sav.	M-019	07:25	Pilviškių glž. stotis	Vilkaviškis	20261231
+national	52_46377-20261219	4	Vilkaviškio r. sav.	M-019	07:25	Pilviškių glž. stotis	Vilkaviškis	20261231
+national	52_46637-20261219	3	Vilkaviškio r. sav.	M-019	10:10	Vilkaviškis	Pilviškių glž. stotis	20261231
+national	52_46838-20261219	4	Vilkaviškio r. sav.	M-019	10:10	Vilkaviškis	Pilviškių glž. stotis	20261231
+national	52_46638-20261219	3	Vilkaviškio r. sav.	M-019	10:35	Pilviškių glž. stotis	Vilkaviškis	20261231
+national	52_46839-20261219	4	Vilkaviškio r. sav.	M-019	10:35	Pilviškių glž. stotis	Vilkaviškis	20261231
+national	52_46639-20261219	3	Vilkaviškio r. sav.	M-019	13:00	Vilkaviškis	Pilviškių glž. stotis	20261231
+national	52_46840-20261219	4	Vilkaviškio r. sav.	M-019	13:00	Vilkaviškis	Pilviškių glž. stotis	20261231
+national	52_46640-20261219	3	Vilkaviškio r. sav.	M-019	13:25	Pilviškių glž. stotis	Vilkaviškis	20261231
+national	52_46841-20261219	4	Vilkaviškio r. sav.	M-019	13:25	Pilviškių glž. stotis	Vilkaviškis	20261231
+national	52_46210-20261219	3	Vilkaviškio r. sav.	M-019	15:20	Vilkaviškis	Pilviškių glž. stotis	20261231
+national	52_46211-20261219	3	Vilkaviškio r. sav.	M-019	15:45	Pilviškių glž. stotis	Vilkaviškis	20261231
+national	52_46212-20261219	3	Vilkaviškio r. sav.	M-019	17:10	Vilkaviškis	Pilviškių glž. stotis	20261231
+national	52_46213-20261219	3	Vilkaviškio r. sav.	M-019	17:35	Pilviškių glž. stotis	Vilkaviškis	20261231
+national	52_46625-20261219	3	Vilkaviškio r. sav.	M-020	06:30	Vilkaviškis	Marijampolė	20261231
+national	52_46626-20261219	3	Vilkaviškio r. sav.	M-020	07:05	Marijampolė	Vilkaviškis	20261231
+national	52_46216-20261219	3	Vilkaviškio r. sav.	M-020	08:50	Vilkaviškis	Marijampolė	20261231
+national	52_46380-20261219	4	Vilkaviškio r. sav.	M-020	08:50	Vilkaviškis	Marijampolė	20261231
+national	52_46217-20261219	3	Vilkaviškio r. sav.	M-020	09:45	Marijampolė	Vilkaviškis	20261231
+national	52_46381-20261219	4	Vilkaviškio r. sav.	M-020	09:45	Marijampolė	Vilkaviškis	20261231
+national	52_46218-20261219	3	Vilkaviškio r. sav.	M-020	10:00	Vilkaviškis	Marijampolė	20261231
+national	52_46382-20261219	4	Vilkaviškio r. sav.	M-020	10:00	Vilkaviškis	Marijampolė	20261231
+national	52_46219-20261219	3	Vilkaviškio r. sav.	M-020	10:45	Marijampolė	Vilkaviškis	20261231
+national	52_46383-20261219	4	Vilkaviškio r. sav.	M-020	10:45	Marijampolė	Vilkaviškis	20261231
+national	52_46220-20261219	3	Vilkaviškio r. sav.	M-020	11:15	Vilkaviškis	Marijampolė	20261231
+national	52_46221-20261219	3	Vilkaviškio r. sav.	M-020	11:55	Marijampolė	Vilkaviškis	20261231
+national	52_46222-20261219	3	Vilkaviškio r. sav.	M-020	12:45	Vilkaviškis	Marijampolė	20261231
+national	52_46384-20261219	4	Vilkaviškio r. sav.	M-020	12:45	Vilkaviškis	Marijampolė	20261231
+national	52_46223-20261219	3	Vilkaviškio r. sav.	M-020	13:20	Marijampolė	Vilkaviškis	20261231
+national	52_46385-20261219	4	Vilkaviškio r. sav.	M-020	13:20	Marijampolė	Vilkaviškis	20261231
+national	52_46224-20261219	3	Vilkaviškio r. sav.	M-020	14:20	Vilkaviškis	Marijampolė	20261231
+national	52_46386-20261219	4	Vilkaviškio r. sav.	M-020	14:20	Vilkaviškis	Marijampolė	20261231
+national	52_46225-20261219	3	Vilkaviškio r. sav.	M-020	15:15	Marijampolė	Vilkaviškis	20261231
+national	52_46387-20261219	4	Vilkaviškio r. sav.	M-020	15:15	Marijampolė	Vilkaviškis	20261231
+national	52_46226-20261219	3	Vilkaviškio r. sav.	M-020	16:30	Vilkaviškis	Marijampolė	20261231
+national	52_46227-20261219	3	Vilkaviškio r. sav.	M-020	17:15	Marijampolė	Vilkaviškis	20261231
+national	52_46641-20261219	3	Vilkaviškio r. sav.	M-020	17:30	Vilkaviškis	Marijampolė	20261231
+national	52_46555-20261219	3	Vilkaviškio r. sav.	M-021	05:27	Vytauto g.	Vilkaviškio gelž.stotis	20261231
+national	52_46842-20261219	4	Vilkaviškio r. sav.	M-021	05:27	Vytauto g.	Vilkaviškio gelž.stotis	20261231
+national	52_46844-20261219	8	Vilkaviškio r. sav.	M-021	05:27	Vytauto g.	Vilkaviškio gelž.stotis	20261231
+national	52_46556-20261219	3	Vilkaviškio r. sav.	M-021	05:44	Vilkaviškio gelž.stotis	Vytauto g.	20261231
+national	52_46843-20261219	4	Vilkaviškio r. sav.	M-021	05:44	Vilkaviškio gelž.stotis	Vytauto g.	20261231
+national	52_46845-20261219	8	Vilkaviškio r. sav.	M-021	05:44	Vilkaviškio gelž.stotis	Vytauto g.	20261231
+national	52_46557-20261219	3	Vilkaviškio r. sav.	M-021	05:58	Vytauto g.	Vilkaviškio gelž.stotis	20261231
+national	52_46846-20261219	4	Vilkaviškio r. sav.	M-021	05:58	Vytauto g.	Vilkaviškio gelž.stotis	20261231
+national	52_46848-20261219	8	Vilkaviškio r. sav.	M-021	05:58	Vytauto g.	Vilkaviškio gelž.stotis	20261231
+national	52_46558-20261219	3	Vilkaviškio r. sav.	M-021	06:35	Vilkaviškio gelž.stotis	Vytauto g.	20261231
+national	52_46847-20261219	4	Vilkaviškio r. sav.	M-021	06:35	Vilkaviškio gelž.stotis	Vytauto g.	20261231
+national	52_46849-20261219	8	Vilkaviškio r. sav.	M-021	06:35	Vilkaviškio gelž.stotis	Vytauto g.	20261231
+national	52_46242-20261219	3	Vilkaviškio r. sav.	M-021	06:55	Vytauto g.	Vilkaviškio gelž.stotis	20261231
+national	52_46400-20261219	4	Vilkaviškio r. sav.	M-021	06:55	Vytauto g.	Vilkaviškio gelž.stotis	20261231
+national	52_46402-20261219	8	Vilkaviškio r. sav.	M-021	06:55	Vytauto g.	Vilkaviškio gelž.stotis	20261231
+national	52_46243-20261219	3	Vilkaviškio r. sav.	M-021	07:15	Vilkaviškio gelž.stotis	Vytauto g.	20261231
+national	52_46401-20261219	4	Vilkaviškio r. sav.	M-021	07:15	Vilkaviškio gelž.stotis	Vytauto g.	20261231
+national	52_46403-20261219	8	Vilkaviškio r. sav.	M-021	07:15	Vilkaviškio gelž.stotis	Vytauto g.	20261231
+national	52_46244-20261219	3	Vilkaviškio r. sav.	M-021	07:35	Vytauto g.	Vilkaviškio gelž.stotis	20261231
+national	52_46404-20261219	4	Vilkaviškio r. sav.	M-021	07:35	Vytauto g.	Vilkaviškio gelž.stotis	20261231
+national	52_46406-20261219	8	Vilkaviškio r. sav.	M-021	07:35	Vytauto g.	Vilkaviškio gelž.stotis	20261231
+national	52_46245-20261219	3	Vilkaviškio r. sav.	M-021	08:00	Vilkaviškio gelž.stotis	Vytauto g.	20261231
+national	52_46405-20261219	4	Vilkaviškio r. sav.	M-021	08:00	Vilkaviškio gelž.stotis	Vytauto g.	20261231
+national	52_46407-20261219	8	Vilkaviškio r. sav.	M-021	08:00	Vilkaviškio gelž.stotis	Vytauto g.	20261231
+national	52_46246-20261219	3	Vilkaviškio r. sav.	M-021	08:20	Vytauto g.	Vilkaviškio gelž.stotis	20261231
+national	52_46408-20261219	4	Vilkaviškio r. sav.	M-021	08:20	Vytauto g.	Vilkaviškio gelž.stotis	20261231
+national	52_46410-20261219	8	Vilkaviškio r. sav.	M-021	08:20	Vytauto g.	Vilkaviškio gelž.stotis	20261231
+national	52_46247-20261219	3	Vilkaviškio r. sav.	M-021	08:40	Vilkaviškio gelž.stotis	Vytauto g.	20261231
+national	52_46409-20261219	4	Vilkaviškio r. sav.	M-021	08:40	Vilkaviškio gelž.stotis	Vytauto g.	20261231
+national	52_46411-20261219	8	Vilkaviškio r. sav.	M-021	08:40	Vilkaviškio gelž.stotis	Vytauto g.	20261231
+national	52_46581-20261219	3	Vilkaviškio r. sav.	M-021	09:10	Vytauto g.	Vilkaviškio gelž.stotis	20261231
+national	52_46850-20261219	4	Vilkaviškio r. sav.	M-021	09:10	Vytauto g.	Vilkaviškio gelž.stotis	20261231
+national	52_46852-20261219	8	Vilkaviškio r. sav.	M-021	09:10	Vytauto g.	Vilkaviškio gelž.stotis	20261231
+national	52_46582-20261219	3	Vilkaviškio r. sav.	M-021	09:40	Vilkaviškio gelž.stotis	Vytauto g.	20261231
+national	52_46851-20261219	4	Vilkaviškio r. sav.	M-021	09:40	Vilkaviškio gelž.stotis	Vytauto g.	20261231
+national	52_46853-20261219	8	Vilkaviškio r. sav.	M-021	09:40	Vilkaviškio gelž.stotis	Vytauto g.	20261231
+national	52_46583-20261219	3	Vilkaviškio r. sav.	M-021	10:12	Vytauto g.	Vilkaviškio gelž.stotis	20261231
+national	52_46854-20261219	4	Vilkaviškio r. sav.	M-021	10:12	Vytauto g.	Vilkaviškio gelž.stotis	20261231
+national	52_46856-20261219	8	Vilkaviškio r. sav.	M-021	10:12	Vytauto g.	Vilkaviškio gelž.stotis	20261231
+national	52_46586-20261219	3	Vilkaviškio r. sav.	M-021	10:44	Vilkaviškio gelž.stotis	Vytauto g.	20261231
+national	52_46855-20261219	4	Vilkaviškio r. sav.	M-021	10:44	Vilkaviškio gelž.stotis	Vytauto g.	20261231
+national	52_46857-20261219	8	Vilkaviškio r. sav.	M-021	10:44	Vilkaviškio gelž.stotis	Vytauto g.	20261231
+national	52_46256-20261219	3	Vilkaviškio r. sav.	M-021	11:10	Vytauto g.	Vilkaviškio gelž.stotis	20261231
+national	52_46420-20261219	4	Vilkaviškio r. sav.	M-021	11:10	Vytauto g.	Vilkaviškio gelž.stotis	20261231
+national	52_46422-20261219	8	Vilkaviškio r. sav.	M-021	11:10	Vytauto g.	Vilkaviškio gelž.stotis	20261231
+national	52_46257-20261219	3	Vilkaviškio r. sav.	M-021	11:30	Vilkaviškio gelž.stotis	Vytauto g.	20261231
+national	52_46421-20261219	4	Vilkaviškio r. sav.	M-021	11:30	Vilkaviškio gelž.stotis	Vytauto g.	20261231
+national	52_46423-20261219	8	Vilkaviškio r. sav.	M-021	11:30	Vilkaviškio gelž.stotis	Vytauto g.	20261231
+national	52_46260-20261219	3	Vilkaviškio r. sav.	M-021	11:57	Naujamiestis	Vilkaviškio gelž.stotis	20261231
+national	52_46424-20261219	4	Vilkaviškio r. sav.	M-021	11:57	Naujamiestis	Vilkaviškio gelž.stotis	20261231
+national	52_46426-20261219	8	Vilkaviškio r. sav.	M-021	11:57	Naujamiestis	Vilkaviškio gelž.stotis	20261231
+national	52_46261-20261219	3	Vilkaviškio r. sav.	M-021	12:15	Vilkaviškio gelž.stotis	Naujamiestis	20261231
+national	52_46425-20261219	4	Vilkaviškio r. sav.	M-021	12:15	Vilkaviškio gelž.stotis	Naujamiestis	20261231
+national	52_46427-20261219	8	Vilkaviškio r. sav.	M-021	12:15	Vilkaviškio gelž.stotis	Naujamiestis	20261231
+national	52_46258-20261219	3	Vilkaviškio r. sav.	M-021	12:35	Vytauto g.	Vilkaviškio gelž.stotis	20261231
+national	52_46428-20261219	4	Vilkaviškio r. sav.	M-021	12:35	Vytauto g.	Vilkaviškio gelž.stotis	20261231
+national	52_46430-20261219	8	Vilkaviškio r. sav.	M-021	12:35	Vytauto g.	Vilkaviškio gelž.stotis	20261231
+national	52_46591-20261219	3	Vilkaviškio r. sav.	M-021	12:47	Naujamiestis	Vilkaviškio gelž.stotis	20261231
+national	52_46858-20261219	4	Vilkaviškio r. sav.	M-021	12:47	Naujamiestis	Vilkaviškio gelž.stotis	20261231
+national	52_46860-20261219	8	Vilkaviškio r. sav.	M-021	12:47	Naujamiestis	Vilkaviškio gelž.stotis	20261231
+national	52_46259-20261219	3	Vilkaviškio r. sav.	M-021	12:53	Vilkaviškio gelž.stotis	Vytauto g.	20261231
+national	52_46429-20261219	4	Vilkaviškio r. sav.	M-021	12:53	Vilkaviškio gelž.stotis	Vytauto g.	20261231
+national	52_46431-20261219	8	Vilkaviškio r. sav.	M-021	12:53	Vilkaviškio gelž.stotis	Vytauto g.	20261231
+national	52_46592-20261219	3	Vilkaviškio r. sav.	M-021	13:20	Vilkaviškio gelž.stotis	Naujamiestis	20261231
+national	52_46859-20261219	4	Vilkaviškio r. sav.	M-021	13:20	Vilkaviškio gelž.stotis	Naujamiestis	20261231
+national	52_46861-20261219	8	Vilkaviškio r. sav.	M-021	13:20	Vilkaviškio gelž.stotis	Naujamiestis	20261231
+national	52_46593-20261219	3	Vilkaviškio r. sav.	M-021	13:50	Naujamiestis	Vilkaviškio gelž.stotis	20261231
+national	52_46862-20261219	4	Vilkaviškio r. sav.	M-021	13:50	Naujamiestis	Vilkaviškio gelž.stotis	20261231
+national	52_46864-20261219	8	Vilkaviškio r. sav.	M-021	13:50	Naujamiestis	Vilkaviškio gelž.stotis	20261231
+national	52_46594-20261219	3	Vilkaviškio r. sav.	M-021	14:28	Vilkaviškio gelž.stotis	Naujamiestis	20261231
+national	52_46863-20261219	4	Vilkaviškio r. sav.	M-021	14:28	Vilkaviškio gelž.stotis	Naujamiestis	20261231
+national	52_46865-20261219	8	Vilkaviškio r. sav.	M-021	14:28	Vilkaviškio gelž.stotis	Naujamiestis	20261231
+national	52_46595-20261219	3	Vilkaviškio r. sav.	M-021	14:47	Naujamiestis	Vilkaviškio gelž.stotis	20261231
+national	52_46596-20261219	3	Vilkaviškio r. sav.	M-021	15:05	Vilkaviškio gelž.stotis	Naujamiestis	20261231
+national	52_46597-20261219	3	Vilkaviškio r. sav.	M-021	15:25	Naujamiestis	Vilkaviškio gelž.stotis	20261231
+national	52_46598-20261219	3	Vilkaviškio r. sav.	M-021	15:47	Vilkaviškio gelž.stotis	Naujamiestis	20261231
+national	52_46599-20261219	3	Vilkaviškio r. sav.	M-021	16:07	Naujamiestis	Vilkaviškio gelž.stotis	20261231
+national	52_46866-20261219	4	Vilkaviškio r. sav.	M-021	16:07	Naujamiestis	Vilkaviškio gelž.stotis	20261231
+national	52_46868-20261219	8	Vilkaviškio r. sav.	M-021	16:07	Naujamiestis	Vilkaviškio gelž.stotis	20261231
+national	52_46600-20261219	3	Vilkaviškio r. sav.	M-021	16:33	Vilkaviškio gelž.stotis	Naujamiestis	20261231
+national	52_46867-20261219	4	Vilkaviškio r. sav.	M-021	16:33	Vilkaviškio gelž.stotis	Naujamiestis	20261231
+national	52_46869-20261219	8	Vilkaviškio r. sav.	M-021	16:33	Vilkaviškio gelž.stotis	Naujamiestis	20261231
+national	52_46277-20261219	3	Vilkaviškio r. sav.	M-021	16:37	Vytauto g.	Vilkaviškio gelž.stotis	20261231
+national	52_46601-20261219	3	Vilkaviškio r. sav.	M-021	16:58	Naujamiestis	Vilkaviškio gelž.stotis	20261231
+national	52_46870-20261219	4	Vilkaviškio r. sav.	M-021	16:58	Naujamiestis	Vilkaviškio gelž.stotis	20261231
+national	52_46872-20261219	8	Vilkaviškio r. sav.	M-021	16:58	Naujamiestis	Vilkaviškio gelž.stotis	20261231
+national	52_46278-20261219	3	Vilkaviškio r. sav.	M-021	17:05	Vilkaviškio gelž.stotis	Vytauto g.	20261231
+national	52_46602-20261219	3	Vilkaviškio r. sav.	M-021	17:23	Vilkaviškio gelž.stotis	Naujamiestis	20261231
+national	52_46871-20261219	4	Vilkaviškio r. sav.	M-021	17:23	Vilkaviškio gelž.stotis	Naujamiestis	20261231
+national	52_46873-20261219	8	Vilkaviškio r. sav.	M-021	17:23	Vilkaviškio gelž.stotis	Naujamiestis	20261231
+national	52_46603-20261219	3	Vilkaviškio r. sav.	M-021	17:25	Vytauto g.	Vilkaviškio gelž.stotis	20261231
+national	52_46874-20261219	4	Vilkaviškio r. sav.	M-021	17:25	Vytauto g.	Vilkaviškio gelž.stotis	20261231
+national	52_46604-20261219	3	Vilkaviškio r. sav.	M-021	17:57	Vilkaviškio gelž.stotis	Naujamiestis	20261231
+national	52_46875-20261219	4	Vilkaviškio r. sav.	M-021	17:57	Vilkaviškio gelž.stotis	Naujamiestis	20261231
+national	52_46605-20261219	3	Vilkaviškio r. sav.	M-021	18:15	Naujamiestis	Vilkaviškio gelž.stotis	20261231
+national	52_46876-20261219	4	Vilkaviškio r. sav.	M-021	18:15	Naujamiestis	Vilkaviškio gelž.stotis	20261231
+national	52_46878-20261219	8	Vilkaviškio r. sav.	M-021	18:15	Naujamiestis	Vilkaviškio gelž.stotis	20261231
+national	52_46606-20261219	3	Vilkaviškio r. sav.	M-021	19:05	Vilkaviškio gelž.stotis	Vytauto g.	20261231
+national	52_46877-20261219	4	Vilkaviškio r. sav.	M-021	19:05	Vilkaviškio gelž.stotis	Vytauto g.	20261231
+national	52_46879-20261219	8	Vilkaviškio r. sav.	M-021	19:05	Vilkaviškio gelž.stotis	Vytauto g.	20261231
+national	52_46607-20261219	3	Vilkaviškio r. sav.	M-021	19:28	Naujamiestis	Vilkaviškio gelž.stotis	20261231
+national	52_46880-20261219	4	Vilkaviškio r. sav.	M-021	19:28	Naujamiestis	Vilkaviškio gelž.stotis	20261231
+national	52_46882-20261219	8	Vilkaviškio r. sav.	M-021	19:28	Naujamiestis	Vilkaviškio gelž.stotis	20261231
+national	52_46608-20261219	3	Vilkaviškio r. sav.	M-021	19:55	Vilkaviškio gelž.stotis	Naujamiestis	20261231
+national	52_46881-20261219	4	Vilkaviškio r. sav.	M-021	19:55	Vilkaviškio gelž.stotis	Naujamiestis	20261231
+national	52_46883-20261219	8	Vilkaviškio r. sav.	M-021	19:55	Vilkaviškio gelž.stotis	Naujamiestis	20261231
