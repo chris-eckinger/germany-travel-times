@@ -39,7 +39,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
   }
   const regionOfCell = new Map(index.regions.map((region, number) => [region.cell, number]));
   const state = { failure: "", searchSeconds: [], searching: null, waitingSearches: 0, finished: [], isDone: false, marks: { movedAt: 0, settled: [], paints: [] } };
-  const fail = (text) => { if (!state.failure) { state.failure = String(text); onChange("failed"); } };
+  const fail = (text) => { if (!state.failure) { state.failure = String(text); console.error(state.failure); onChange("failed"); } };
 
   // ---- tiles by number -----------------------------------------------------------------------------------------------
   const shapes = new Map();                          // region -> { positions, kinds } (kinds: bit 0 small, bit 1 in Germany), or the promise of it

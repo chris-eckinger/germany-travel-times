@@ -322,7 +322,7 @@ function renderStatus() {
   let text = loadingText, fraction = loadingText ? loadingShare : null, busy = Boolean(loadingText);
   if (!loadingText && regionMap) {
     const wanted = wantedJobs().length, { failure, searching, searchSeconds, isDone } = regionMap.state, open = regionMap.searchesLeft();
-    if (failure) text = isDownloadFailure(failure) ? "Stopped: no connection" : "Stopped: " + failure;
+    if (failure) text = "Stopped";
     else if (heldBack) text = state.places.length + " places · not calculated (see the note under Places)";
     else if (!state.places.length) text = "Search or tap the map to choose a place";
     else if (open) {
@@ -349,7 +349,7 @@ function announceStatus(text, busy) { announce(busy ? "Calculating" : text); }
 
 function renderCalculations() {
   const { failure, searching, finished, searchMegabytes } = regionMap.state, note = element("failureNote"), list = element("calculationList");
-  note.hidden = !failure; note.textContent = failure ? (isDownloadFailure(failure) ? "No connection." : failure) + " " : "";
+  note.hidden = !failure; note.textContent = failure ? plainFailure(failure) + " " : "";
   if (failure) note.append(tryAgainButton());
   element("calculationNow").textContent = searching ? "Running: " + arrow(searching.job.direction) + " " + searching.job.name + ", " + kindLabel(searching.job.kindOfDay) + ticketText(searching.job.ticketMode) + " · " + regionMap.state.waitingSearches + " waiting"
     : finished.length ? "" : "Nothing calculated yet. One search of the timetable covers one place, one direction, one kind of day and one of \"all connections\" or \"D-Ticket only\". The tiles are worked out from it as they come into view.";
@@ -1033,16 +1033,18 @@ function showStartNote(text, isFailure) {
   const note = element("startNote");
   note.textContent = text; note.hidden = !text; note.classList.toggle("failure", Boolean(isFailure));
 }
-const failureText = (error) => String((error && error.message) || error), isDownloadFailure = (error) => failureText(error).startsWith(DOWNLOAD_FAILED);
+const failureText = (error) => String((error && error.message) || error), isDownloadFailure = (error) => failureText(error).includes(DOWNLOAD_FAILED);
+// What a visitor reads; the technical text is in the browser's console.
+const plainFailure = (error) => (!isDownloadFailure(error) ? "Something went wrong." : navigator.onLine === false ? "There is no connection at the moment." : "Some data could not be loaded.");
 // Says what stopped the page and offers to start again. Files that have arrived are kept, so only the missing ones are fetched then.
-function showFailure(beginning, error) {
-  showStartNote(isDownloadFailure(error) ? (navigator.onLine === false ? "There is no connection at the moment." : "The connection kept breaking off while the page was loading its data.") + " What has arrived is kept." : beginning + failureText(error), true);
+function showFailure(error) {
+  showStartNote(plainFailure(error), true);
   addTryAgain();
 }
 // While everything only trickles in, the page says so and goes on loading.
 let pageTrickles = false;
 function renderStartNote() {
-  if (regionMap && regionMap.state.failure) { showFailure("The calculation stopped: ", regionMap.state.failure); const again = tryAgainButton(); again.id = "tryAgain"; again.className = ""; document.getElementById("tryAgain").replaceWith(again); return; }
+  if (regionMap && regionMap.state.failure) { showFailure(regionMap.state.failure); const again = tryAgainButton(); again.id = "tryAgain"; again.className = ""; document.getElementById("tryAgain").replaceWith(again); return; }
   const isSlow = pageTrickles || Boolean(regionMap && regionMap.state.isTrickling);
   showStartNote(isSlow ? "The connection is very slow at the moment. The page goes on loading." : "");
   if (isSlow) addTryAgain();
@@ -1052,10 +1054,11 @@ function addTryAgain() {
   button.type = "button"; button.id = "tryAgain"; button.textContent = "Try again"; button.onclick = () => location.reload();
   element("startNote").append(" ", button);
 }
-// After a calculation that failed the page itself is whole: only what is missing is asked for again.
+// After a calculation that failed the page itself is whole: only what is missing is asked for again. When that fails too, the page is loaded afresh.
+let triedAgain = false;
 function tryAgainButton() {
   const button = document.createElement("button");
-  button.type = "button"; button.className = "quiet"; button.textContent = "Try again"; button.onclick = () => { refreshValues(); renderStartNote(); renderCalculations(); };
+  button.type = "button"; button.className = "quiet"; button.textContent = "Try again"; button.onclick = () => { if (triedAgain) { location.reload(); return; } triedAgain = true; refreshValues(); renderStartNote(); renderCalculations(); };
   return button;
 }
 
@@ -1119,7 +1122,7 @@ async function start() {
       if (what === "tiles") { drawSoon(); return; }
       if (what === "values" || what === "done") showValuesSoon();
       if (what === "failed" || what === "search") { renderStartNote(); renderCalculations(); markLongRun(regionMap.searchesLeft() > settings.placesNamedPerTile || Boolean(regionMap.listProgress())); }
-      if (what === "done") { renderSwitches(); setTimeout(renderStoredNote, 1500); if (state.places.length) loadStationNames(); }
+      if (what === "done") { triedAgain = false; renderSwitches(); setTimeout(renderStoredNote, 1500); if (state.places.length) loadStationNames(); }
       renderStatus();
     },
   });
@@ -1173,5 +1176,5 @@ const placesBounds = () => boundsAround(state.places.map((place) => tiles.point(
 
 start().catch((error) => {
   loadingText = ""; renderStatus(); element("statusLine").textContent = "The page could not start";
-  showFailure("The page could not start: ", error);
+  console.error(error); showFailure(error);
 });
