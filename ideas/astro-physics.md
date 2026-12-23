@@ -1279,7 +1279,7 @@ The middle of large towns comes out too bright; that does not matter here. Known
 
 ![Frankfurt, Berlin and Munich within one hour and within two](astro-physics/to_scale.jpg)
 
-**What one sees.** Within one hour the three city centres reach about the same: Berlin 630 km², Munich 610, Frankfurt 520. Within two hours Berlin is the smallest, 3,900 km² against 5,100 and 5,800: around Berlin there are few other cities, while from Frankfurt fast trains open Mannheim and an island near Bonn. On a phone, Kassel (180 km²) beside Münster (260 km²).
+**What one sees.** Within one hour the three city centres reach about the same: Berlin 610 km², Munich 590, Frankfurt 500. Within two hours Berlin is the smallest, 3,900 km² against 5,100 and 5,800: around Berlin there are few other cities, while from Frankfurt fast trains open Mannheim and an island near Bonn. On a phone, Kassel (170 km²) beside Münster (250 km²).
 
 **Checked** in an automatic browser: three places at laptop size in 9 to 12 seconds, two at phone size in 3 to 4, together with four other trials, and the map's view returns on closing. If more than one percent of a picture has no times yet, it says "not complete" instead of an area.
 
