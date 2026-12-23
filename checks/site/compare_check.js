@@ -48,7 +48,11 @@ async function run(browser, size) {
   check(size, "another part of the day compares anew", evening.wrong === 0 && evening.here !== on.here && /Evening/.test(evening.title), evening.title);
   await page.evaluate(() => { for (const box of document.querySelectorAll("#panel, #finder")) box.scrollTop = 0; }); await page.click("#selectionClose"); await page.click("#compareEnd"); await page.waitForTimeout(800); const ended = await look();
   check(size, "ending brings the travel times back", ended.scale && !ended.end && !ended.marks && ended.filter === without.filter && !/^Compared/.test(ended.title));
-  await tap(HERE); await page.click("#compareButton"); page.once("dialog", (dialog) => dialog.accept());
+  const press = (value) => page.evaluate((value) => [...document.querySelectorAll("[data-trial=compare] button")].find((button) => button.dataset.value === value).click(), value);
+  await tap(HERE); await page.click("#compareButton"); await page.waitForTimeout(600); const again = await look(); await press("off"); await page.waitForTimeout(1200); const off = await look();
+  check(size, "switching the trial off ends the comparison and takes the button away", again.end && again.marks === 1 && !off.end && !off.marks && !off.button && off.scale && !/^Compared/.test(off.title));
+  await press("on"); await page.waitForTimeout(600);
+  await page.click("#compareButton"); page.once("dialog", (dialog) => dialog.accept());
   await page.evaluate(() => [...document.querySelectorAll("#panel button")].find((button) => button.textContent === "Clear").click()); await page.waitForTimeout(1200);
   const cleared = await page.evaluate(() => ({ places: window.germanyTravelTimes.state.places.length, marks: document.querySelectorAll(".hereBadge").length, isComparing: document.body.classList.contains("comparing"), end: Boolean(document.getElementById("compareEnd")) }));
   check(size, "without places the comparison ends", !cleared.places && !cleared.marks && !cleared.isComparing && !cleared.end);
