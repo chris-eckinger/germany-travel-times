@@ -17,9 +17,8 @@ export function readCountryChoice(keysOfLink) {
     if (mark) { closed = mark.split(","); keys = []; keepCountryChoice(keys); }
   } catch (error) { /* no storage: only what the link names */ }
   if (afterStart && Array.isArray(afterStart.keys) && !closed.length) keys = afterStart.keys;
-  const chosen = keys.slice();
   if (!closed.length) keys = [...new Set([...keys, ...(keysOfLink || [])])];
-  return { keys: keys.filter((key) => typeof key === "string"), chosen: chosen.filter((key) => typeof key === "string"), closed, afterStart };       // chosen: without those only the link names
+  return { keys: keys.filter((key) => typeof key === "string"), closed, afterStart };
 }
 export function keepCountryChoice(keys) { try { localStorage.setItem(CHOICE, JSON.stringify(keys)); } catch (error) { /* no storage */ } }
 export function keepForNextStart(content) { try { sessionStorage.setItem(AFTER_START, JSON.stringify(content)); } catch (error) { /* no storage */ } }

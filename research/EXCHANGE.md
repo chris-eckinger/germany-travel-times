@@ -1,4 +1,20 @@
-# Exchange with the other sessions (walks and tiles)
+# Exchange with the other research sessions
+
+What was passed between the storage format and the others, and what came of it. Newest first within each part.
+
+| Idea or question | From | Answer or test | Outcome |
+|---|---|---|---|
+| Unpack the prototype's tile files faster | storage format, for the tiles session | `trials/tile-regions`: 2.7 times as fast, walks all equal, 8 tile middles off by 1 cm | handed over |
+| Smaller tile files | storage format, on a question of the lead | on the prototype only 2% more; for today's page `engine/TILE-FILE.md`: 175.7 to 76.5 MB for all countries, same tiles bit for bit, Germany's ready in 6 instead of 12 s at 50 Mbit/s on a slowed processor | built, then set aside: the joined page comes first |
+| Regions as files of their own, trips cut at the border, values handed over at crossing points | timetables session | built and compared (`trials/regions`): 22% smaller, same values, but search 27 to 33% slower inside regions | its files stay |
+| Store each footpath once | storage format, for the timetables session | 0.9 MB of 12.06 MB less | built by the timetables session: 9.5 to 8.6 MB for a weekday, 17 countries |
+| `stations-map.bin` as steps instead of numbers | storage format, for the tiles session | 31 KB instead of 2.19 MB, same numbers, older files still read | handed over |
+| Keep finished searches between visits | tiles session and lead | `web/keptsearches.js`, connected in `web/regionmap.js`: half the time or less on a second visit, same minutes in every tile | handed over |
+| Several places in one pass over the prepared rides | faster search | the window order suits it, because a trip's own rides stay in order. Its own figures: at first 1.9 to 2.2 times as fast with 8 places inside one region; later on the real region files (29 regions, 16 places) 25.7 to 15.1 s for searches to the places and 19.8 to 12.2 s from them | regions keep the sorted ride table, so its pass over that table is the one to use |
+| Marking rides that never bring a useful change | faster search | only 17% of rides ever had one with 32 places, but which ones depends on the place | not used |
+| Many exact searches inside one region, for the shared table | regions and shared table | the prototype's own region reader is faster and serves | settled |
+
+## Walks and tiles
 
 | Idea or fact | From | Answer | What came of it |
 |---|---|---|---|
@@ -19,3 +35,30 @@
 | The tile lists hold points nobody can board at, and sometimes a minor station instead of the main one | reader | a matter of the data, not of this step; the step takes up to 255 stations per tile, so 18% more entries fit | with the lead, undecided |
 | With every country only one engine runs, whatever the device; let the limit follow the reported memory, the first place must not get slower | lead | built in: up to 6 engines, two load at once, the others after the first colours in view | on 4 cores three places 20.0 -> 15.7 s, seven 33.2 -> 22.9 s, first place unchanged |
 | One engine per place from three places on, where cores and memory allow | lead | built in as a trial with two variants (the third engine after the first colours, or all at once), both in the speed test | on 4 cores that pretended to be 12, one run: 20.1 -> 19.1 s with either; for the owner's laptop to decide |
+
+## 23 December, afternoon: second builder of the new page
+
+| Idea | From | What came of it |
+|---|---|---|
+| Tiles that arrive before they were asked for were thrown away | perception (8aa8ab1) | in: eea6fa9 |
+| A place's station times put together about nine times over | perception (c54d6d1) | in: 0194d30, joined with the workers' rest and the giving back of memory from the tiles session |
+| Small files of the first place fetched once the map stands | perception (3e50389) | in: bf7f998 |
+| Load the landing place when a jump begins | games and film (5fc8117) | in: b799bea, with the exact end view, also for zooming around a point |
+| Keep the times of fewer regions | own | in: 2541aee; 40 instead of 150 |
+| Wait only for the stations that are walked to | perception (692af39) | not in yet; replaces the rule of 0194d30 |
+| Long lists | tiles session (ed997de) | built there already, so not built a second time here |
+
+Measured in Chromium without a window, 4 cores, 14 countries of the trial, 7a74967 against ed997de; middle (least to most):
+
+| | before | after |
+|---|---|---|
+| 5 places, all in view | 12.2 s (10.8-13.3) | 10.8 s (10.2-11.0), 3 runs |
+| 12 places, all in view | 28.2 and 30.3 s | 21.9 and 23.5 s, 2 runs |
+| 12 places, first colours | 3.35 and 3.45 s | 3.54 and 3.91 s, 2 runs |
+| 12 places, memory of the page | 1.50 GB | 1.41 GB |
+| Jumps, complete after landing (one place) | about 370 ms | 0 ms (12 movements; zooming out to the least zoom 405-417 instead of 818-825) |
+
+Same values: 1 place (from and to), 3 at phone size, 5 and 12; after the workers' rest, moved while resting, after a place was removed.
+The landing and the phone times were measured before the merge with ed997de. Not tested: lists above 12 places (the search for them is
+not in the branch), adding a place after a rest, Firefox and Safari, real devices.
+On this branch web/ is the new page as in 7a74967. Merge that commit, not the branch: the branch lacks later changes of the published web/.
