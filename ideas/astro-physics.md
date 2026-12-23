@@ -23,6 +23,7 @@ Written on 23 December 2026 for the travel-time map. All trials: Germany, a week
 | **16. Minutes at the summits** | Basins of attraction, prominence | **Works, trial ready.** 9,099 fixed points in all countries carry the exact minutes; tested for Germany, such a list holds 95 to 99% of the places that stand out, from any starting place tried |
 | **17. Press play** | Light echoes of exploding stars | **Works, trial ready.** The time filter runs by itself for six seconds: railway lines shoot ahead, the land between them follows |
 | **19. Save as picture** | Finding charts for telescopes | **Works, trial ready.** One button makes a picture that says itself what it shows: from where, which day, legend, places, date, address |
+| **20. Hold to see before** | The blink comparator that found Pluto | **Works, trial ready.** Hold a button in the legend and the map before the last change lies there |
 | 6. How firm is the best place? | Look-elsewhere effect | Firm for 4 and more places, shaky for two |
 | 7. Stop where all is settled | Particle triggers | True but no gain yet: a third of the rides can change nothing, skipping them saved no measurable time |
 | 8. Tolerance that grows with distance | Tree codes (Barnes-Hut) | Failed: 7% fewer pairs, no time gained |
@@ -572,7 +573,7 @@ As a film: [spread.gif](astro-physics/spread.gif) (put together from single pict
 
 - **All text comes from the page's own settings,** so heading and map cannot disagree.
 - **No half-finished picture:** while the page is still calculating, the button says so and makes none.
-- **Tried:** 1, 2, 3 and 14 places, phone and laptop size, longest trip, filter, different weights; with the minutes of idea 16 switched on, and with ideas 15 and 17 built in but not switched on. Made in 0.2 to 0.5 s, 1.1 to 1.8 MB. Nothing is loaded until the button is pressed (6 KB), and without the trial the page shows no button.
+- **Tried:** 1, 2, 3 and 14 places, phone and laptop size, longest trip, filter, different weights; with the minutes of idea 16 switched on, and with ideas 15 and 17 built in but not switched on. Made in 0.2 to 1.1 s, 1.1 to 1.8 MB. Nothing is loaded until the button is pressed (6 KB), and without the trial the page shows no button.
 - **Not tried:** a real phone and its share menu, Safari and Firefox, the comparison with a tile (the button refuses there), other dayparts. Whether people use it is open: a screenshot costs them nothing.
 
 **Where the comparison breaks down.** A chart is made for one trained reader, ours for friends who have never seen the page. So the picture must also say what the numbers mean, not only what is shown.
@@ -584,6 +585,29 @@ As a film: [spread.gif](astro-physics/spread.gif) (put together from single pict
 - Closer in than zoom 10.5 no picture is made while a place is in view: there the quickest tiles alone would show where it is. Further out they still show the neighbourhood, to about a kilometre.
 
 **Credits** are in the picture: OpenStreetMap, OpenFreeMap, OpenMapTiles, the German timetable with its licence, and the address of the legal notice with the sources of all countries.
+
+## 20. Hold to see before: the blink comparator
+
+**In the sky.** Pluto was found in 1930 with an apparatus that shows two photographs of the same sky in turn. All that stayed the same stands still, and the one thing that moved jumps to and fro. (General knowledge, no source read.)
+
+**Here.** After a change of day, direction, place or filter a visitor sees a new map and has to remember the old one. The trial adds a button to the legend: hold it, and the map before the change lies there; let go, and the present one is back. Photo apps use the same grip for "before and after".
+
+![From Göttingen: Sunday, and Monday to Thursday as long as the button is held](astro-physics/blink.gif)
+
+**What one sees.** On Sunday the hour's reach around Göttingen shrinks to the railway lines, and the villages between them drop out. Seen one after the other with a wait between, that is easily missed.
+
+**Evidence.** The session on perception (`ideas/perception.md`) found, in excerpts: switching between two photos in the same spot found differences about 6 s faster than side by side (Josephs, Drew and Wolfe 2015); a short blank between two pictures hides changes (Rensink and others 1997). Today the page has such a gap: 15 s for a new day in this container, and 0.4 s for going back to a view that is there already.
+
+**What it does and does not do**
+
+- The heading says what was different: "Before: Mon–Thu", "Before: within 58 min".
+- Nothing is calculated again; the page keeps a copy of the last finished picture (at phone size 8 MB of memory, two copies). No download.
+- **It cannot mislead:** only finished maps are kept. The button is there only when the old picture covers the whole view; it goes away when the map is moved too far and comes back with it. While it is held, the minutes of idea 16 and the marks of the places are hidden, because they belong to the present map.
+- Steps of a dragged slider do not count as a change.
+- **Checked** at phone size: day, direction, filter, dragged slider, moving away and back, keyboard; the map after letting go is equal pixel for pixel. With ideas 15, 16, 17 and 19 switched on at the same time.
+- **Not checked:** a change of places, laptop size, a real phone. The swap took 0.2 to 0.4 s here without a graphics chip; it should be quicker with one.
+
+**Where the comparison breaks down.** On the photographic plates one dot moves before a still background. Here whole areas change at once, so the eye gets "less everywhere" at a glance, but not how many minutes. That is what the comparison with a tile is for.
 
 ## What did not help
 
@@ -698,6 +722,7 @@ The programs are in `ideas/astro-physics/`. They need the Germany inputs that `t
 | `waiting_colours.py`, `page_blank.js`, `page_same_end.js`, `keep_near.py` | Idea 15: the trial; seconds without colours; same finished picture; how right the old one is |
 | `page_hang.js` | Forced test: the search is released just before it is needed (needs a cut in `regionmap.js`, see its first lines) |
 | `save_picture.py`, `picture.js` | Idea 19: the trial; `#trials=1&picture=on`. Goes in after `summit_minutes.py` and before `spread_play.py` |
+| `blink.py`, `blink_check.js` | Idea 20: the trial, `#trials=1&blink=on`; goes in last |
 | `spread_play.py`, `spread_check.js` | Idea 17: the trial; stop, change of direction, dragging, together with ideas 15 and 16 |
 | `shared_minima.c` | Idea 18: how many steps tiles could share |
 | `summit_minutes.py`, `summits/` | Idea 16: the trial and its files |
