@@ -1,8 +1,9 @@
 {
-  "about": "Stops the timetable puts in the wrong place or at an impossible time; read by prep/repair_stops.py and prep/repair_built.py.",
+  "about": "Stops the timetable puts in the wrong place or at an impossible time; read by prep/repair_stops.py and prep/repair_built.py. Afterwards prep/listed_built.py gives the on-demand trips that list an area times that can be driven.",
   "repairs": [
     {"stop": "Amstelhoek, Amstelkade", "beside": "Abcoude, Stokkelaarsbrug", "within_seconds": 60, "spread_to": "Mijdrecht, Van Ruweelstraat", "why": "7.4 km in 1 minute, on all 31 trips of an on-demand bus that lists every stop of its area; no trip has another time. The first later stop that a bus can reach at 80 km/h in straight lines keeps its time."},
     {"stop": "Wolvega, Hoofdstraat Oost", "beside": "Nijeholtpade, Nijeholtpade Provincialeweg", "within_seconds": 60, "spread_to": "Oldeberkoop, Oldeberkoop Provincialeweg", "why": "6.2 km in 0 minutes on every trip of an on-demand bus. The first later stop that a bus can reach at 80 km/h in straight lines keeps its time."},
-    {"stop": "Nijeholtpade, Nijeholtpade Provincialeweg", "beside": "Wolvega, Hoofdstraat Oost", "within_seconds": 60, "spread_to": "Wolvega, Station", "why": "The other way: 6.2 km in 0 minutes. The trip ends at the station, so its last 9 minutes are shared out; that is 90 km/h in straight lines, but no stop is reached earlier than published."}
+    {"stop": "Nijeholtpade, Nijeholtpade Provincialeweg", "beside": "Wolvega, Hoofdstraat Oost", "within_seconds": 60, "spread_to": "Wolvega, Station", "why": "The other way: 6.2 km in 0 minutes. The trip ends at the station, so its last 9 minutes are shared out; that is 90 km/h in straight lines, but no stop is reached earlier than published."},
+    {"stop": "Vlieland, Nieuwe Kooi", "beside": "Vlieland, Posthuys", "within_seconds": 0, "spread_to": "Vlieland, Eureka", "why": "On one morning trip five stops of the island bus stand at one minute, 6.5 km apart; the next is reached 15 minutes later."}
   ]
 }
