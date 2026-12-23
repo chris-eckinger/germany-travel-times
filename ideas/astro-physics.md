@@ -917,6 +917,10 @@ So yes: much firmer than in the sky. Only a narrow strip between two basins chan
 
 **The list:** 31 towns in Germany (1), France (8), Great Britain (3), Latvia (8) and Slovenia (11), all of them named already by the page or by the notes of the country. For countries where more than towns is missing (Spain, Slovakia and others) the sentence of today stays.
 
+**Added later: 37 towns with a hint** (Germany 12, France 24, Finland 1). The session for genetics and web search compared the bus lines drawn on the open map with our trips (`trials/lines-on-the-open-map/`, branch `claude/ideas-genetics-search`; map data © OpenStreetMap contributors, ODbL). None of them is confirmed at the company, and often only some lines are missing. So the card says less there: "Some bus lines around Meppen may be missing on this map. Real trips can be quicker." Eleven of the 31 towns (the eight in France and the three in Great Britain) get their buses with the next timetables; `gaps_near.py <folder> --new-timetables` leaves them out. Until then they stay, because the live page still lacks them.
+
+**Repaired at the same time.** With a place in one of these towns, tiles in Finland or Spain lost the sentence of their own country. Now both are shown. Checked at nine taps on a simulated phone. Known: in Kölleda the card names the neighbour Sömmerda, whose circle reaches that far.
+
 **Checked.** Phone and laptop size, seven spots: Koblenz and Strasbourg silent; Delmenhorst and Valenciennes speak; Zaragoza keeps Spain's sentence; with Delmenhorst as a place, Oldenburg and Hamburg speak too. No script errors. Not on a real phone.
 
 **Where it breaks down.**
