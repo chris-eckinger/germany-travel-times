@@ -1,0 +1,7 @@
+<script src="vendor/h3-js.umd.js"></script><script type="module">
+import {fetchDataFile} from "./data.js"; import {loadTiles} from "./tiles.js"; import {loadPackedTiles} from "./pt/packed_tiles.js";
+window.go=async(which)=>{const manifest=await (await fetch("manifest.json")).json(),t0=performance.now();let tiles;
+ if(which==="now")tiles=await loadTiles(manifest,()=>{},"mixed"); else {const [d,m]=await Promise.all([fetch("pt/tiles.json").then(r=>r.json()),fetch("pt/unpack_tiles.wasm").then(r=>r.arrayBuffer()).then(b=>WebAssembly.compile(b))]);tiles=await loadPackedTiles(d,(f)=>fetchDataFile("pt/"+f),m,h3);}
+ const seconds=(performance.now()-t0)/1000,hash=[];for(const n of ["high","low","latitudeE7","longitudeE7","population","accessOffsets","accessStations","accessSeconds","isFine","sortedNumbers"]){const a=tiles[n],d=await crypto.subtle.digest("SHA-256",a);hash.push(n+":"+a.constructor.name+a.length+":"+[...new Uint8Array(d)].map(x=>x.toString(16).padStart(2,"0")).join(""));}
+ return {seconds:+seconds.toFixed(2),hash:hash.join(" ")};};window.ready=1;
+</script>
