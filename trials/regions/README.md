@@ -5,6 +5,12 @@ times as the search over everything. It uses no sample journeys. The method, why
 
     trials/regions/shared_table.sh <dump folder> <region file> <output folder> [weekday friday saturday sunday] [all|ticket|both]
 
+After a change (new days, walks, a new country) only the changed regions afresh, as exact as a full run:
+
+    trials/regions/update_table.sh <old dump folder> <old cut> <new dump folder> <store> <new, empty output folder> [weekday friday saturday sunday] [all|ticket|both]
+
+The store is filled by a run with `KEEP_REGIONS=<store>` before `shared_table.sh`, or by the first update. An empty store means a full run.
+
 - Needs g++ and a processor with AVX-512 (BW). It uses all cores.
 - Memory: rides and arrivals lie on disk, one region is worked on at a time. Measured on a weekday with 17 countries: at most 1.4 GB of its own (2.9 GB with
   file pages, which the system can take back at any time) and about 6 GB on disk beside the output while it runs.
