@@ -7,3 +7,6 @@ node_modules/
 /site/
 /walking/target
 /data
+
+# pictures of countries whose timetable is not cleared for publishing
+checks/site/screenshots/switzerland-*.png

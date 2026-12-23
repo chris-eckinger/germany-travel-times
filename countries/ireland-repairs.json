@@ -1,0 +1,25 @@
+{
+  "about": "Stops the timetable puts in the wrong place or at an impossible time; read by prep/repair_stops.py.",
+  "repairs": [
+    {"stop": "St Fanchea's College", "leave_out": "this call", "why": "One school bus in Enniskillen; the stop lies 77 km away. The right place is not in the file."},
+    {"stop": "Tamlaght Road End", "leave_out": "this call", "why": "One bus; the stop lies 4 km beside its line, the stops before and after are 700 m apart."},
+    {"stop": "Nelson Street Bus Lane", "beside": "Corrs Corner", "within_seconds": 150, "later_plus": 780, "why": "10 km in 2 minutes at the weekend; other trips take 15 to 16 minutes."},
+    {"stop": "Corrs Corner", "beside": "Ulster University Belfast", "within_seconds": 150, "later_plus": 540, "why": "10 km in 2 minutes on Sundays; other trips take 11 minutes."},
+    {"stop": "Letterkenny Bus", "beside": "Colehill", "within_seconds": 300, "later_plus": 600, "why": "15 km in 5 minutes on one trip; others take 10 to 15 minutes."},
+    {"stop": "Letterkenny Bus", "beside": "Kilmacrennan", "within_seconds": 60, "leave_out": "this call", "why": "9 km in 0 minutes on one evening trip; others take 10 to 15. It leaves the stop Library, 800 m before, half an hour earlier: that one stays."},
+    {"stop": "Dunfanaghy", "beside": "An Fál Carrach", "within_seconds": 60, "leave_out": "this call", "why": "10 km in 0 minutes on two trips; others take 10 to 15. The time at Dunfanaghy is too late, not known how much."},
+    {"stop": "Carrigaloe Stn", "beside": "Cork Patrick's Quay", "within_seconds": 90, "leave_out": "this call", "why": "10 km in 1 minute on two night trips; the next stop, 600 m on, follows 23 and 29 minutes later."},
+    {"stop": "Killamery", "beside": "Callan", "within_seconds": 60, "leave_out": "this call", "why": "8 km in 0 minutes on the evening trip; others take 5 to 10."},
+    {"stop": "McAuley Drive", "beside": "Fivealley", "within_seconds": 60, "leave_out": "this call", "why": "7 km in 0 minutes on evening trips; others take 3 to 6. Birr, 700 m on, stays."},
+    {"stop": "Birr", "beside": "Fivealley", "within_seconds": 60, "later_plus": 300, "why": "The late trip on Sunday reaches Birr in the minute it leaves Fivealley; on workdays 5 minutes later."},
+    {"stop": "Kilbeggan East", "beside": "Ardan", "within_seconds": 150, "leave_out": "this call", "why": "8 km in 2 minutes on one night trip."},
+    {"stop": "Camolin", "beside": "Gorey Main St", "within_seconds": 60, "leave_out": "this call", "why": "11 km in 0 minutes on one night trip; others take 15 to 20."},
+    {"stop": "Rathnew", "beside": "Bray Institute", "within_seconds": 60, "leave_out": "this call", "why": "23 km in 0 minutes in the afternoon; in the morning 45."},
+    {"stop": "Killeighter", "beside": "Lucan Spa Hotel", "within_seconds": 360, "leave_out": ["Killeighter", "Cloncurry", "Enfield"], "why": "21 km in 5 minutes on one night trip, on workdays 20. Ballynadrumny, reached 20 minutes after Lucan, stays."},
+    {"stop": "Corduff", "beside": "Drumcondra Village", "within_seconds": 360, "leave_out": "this call", "why": "17 km in 5 minutes through Dublin on one trip."},
+    {"stop": "Stapleton Place", "beside": "Melifont Pk", "within_seconds": 660, "leave_out": "this call", "why": "31 km in 10 minutes from Drogheda to Dundalk. The same bus calls there again at the end: that call stays."}
+  ],
+  "explained": [
+    {"stops": ["Tiknock", "Bollarney South"], "why": "21 km in 5 minutes in the morning, but passengers can only get on here and leave at Bray, whose time is right."}
+  ]
+}

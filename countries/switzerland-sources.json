@@ -1,0 +1,24 @@
+{
+ "about": "The timetable file of Switzerland and Liechtenstein, read by prep/merge_feeds.py. Terms: countries/switzerland.md.",
+ "same_name_metres": 0,
+ "same_name_train_metres": 0,
+ "sources": [
+  {
+   "id": "ch",
+   "file": "ch-gtfs.zip",
+   "url": "https://data.opentransportdata.swiss/dataset/timetable-2027-gtfs2020/permalink",
+   "publisher": "opentransportdata.swiss",
+   "licence": "Terms of use of opentransportdata.swiss",
+   "trains_descriptions": [
+    "EV"
+   ],
+   "least_headway_seconds": 120,
+   "train_date_only_abroad": {
+    "kinds": [
+     "saturday"
+    ],
+    "home_prefix": "ch:"
+   }
+  }
+ ]
+}

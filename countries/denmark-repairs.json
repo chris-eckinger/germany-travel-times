@@ -1,0 +1,10 @@
+{
+  "about": "Stops the timetable puts in the wrong place or at an impossible time; read by prep/repair_stops.py.",
+  "repairs": [
+    {"stop": "Vester Lindetvej (Gram)", "beside": "Folevej v Skakkenborgvej", "within_seconds": 60, "leave_out": "this call", "why": "4.6 km in 0 minutes on one trip; the other takes 5."},
+    {"stop": "Toftevej (Kattedamsvej / Aabybro)", "beside": "Biersted Skole (Idrætsvej / Jammerbugt Komm.)", "within_seconds": 60, "leave_out": "this call", "why": "4.1 km in 0 minutes; the next stop, 400 m on, follows 7 minutes later and stays."},
+    {"stop": "Klebæk", "beside": "Gelballe", "within_seconds": 60, "leave_out": "this call", "why": "4 km in 0 minutes; the other way takes 5."},
+    {"stop": "Tingvejen v Vrenderupvej (Årre)", "beside": "Tingvejen (Årre)", "within_seconds": 60, "leave_out": "this call", "why": "5.4 km in 0 minutes on night trips; others take 4."},
+    {"stop": "Forpagtergårdsvej (Ringkøbing-Skjern Kom)", "beside": "Storegade/Lønborgvej (Ringkøbing-Skjern Kom)", "within_seconds": 60, "leave_out": "this call", "why": "4.1 km in 0 minutes on Sunday evening; others take 4 to 5. The next stop, 400 m on, stays."}
+  ]
+}

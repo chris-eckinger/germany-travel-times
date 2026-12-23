@@ -75,6 +75,25 @@
     "saturday": "20270102",
     "sunday": "20270103"
    },
+   "ended_operators": {
+    "days": {
+     "weekday": "20261217",
+     "friday": "20261218",
+     "saturday": "20261219",
+     "sunday": "20261220"
+    },
+    "left_out": [
+     {
+      "operator": "Samsø Rederi",
+      "kinds": [
+       "weekday"
+      ],
+      "from": "Sælvig Havn (færge)",
+      "leaves": "12:45",
+      "why": "From January to March 2027 it sails on Fridays only: the operator's timetable at https://www.tilsamsoe.dk, read on 23 December 2026."
+     }
+    ]
+   },
    "platforms_metres": 200,
    "train_platforms_metres": 400,
    "timetable": {
@@ -89,7 +108,8 @@
     "germany"
    ],
    "notes": [
-    "Travel times are calculated from Rejseplan's published departure and arrival times, which are used unchanged.",
+    "Travel times are calculated from Rejseplan's published departure and arrival times. A few impossible calls are left out.",
+    "The published timetable ends around New Year for the ferries of Ærøfærgerne and Samsø Rederi, the buses on Ærø and coach 980. They are shown with their trips of 17 to 20 December 2026.",
     "“D-Ticket only” counts regional trains from Germany as far as Tønder, and nothing else in Denmark."
    ]
   },
@@ -541,7 +561,7 @@
     "germany"
    ],
    "notes": [
-    "Inneholder data under Norsk lisens for offentlige data (NLOD) tilgjengeliggjort av Entur AS. The data was changed: double trips are left out and travel times are calculated from it.",
+    "Inneholder data under Norsk lisens for offentlige data (NLOD) tilgjengeliggjort av Entur AS. The data was changed: double trips are left out, a few impossible times are corrected and travel times are calculated from it.",
     "Svalbard and Jan Mayen are left out.",
     "“D-Ticket only” counts nothing in Norway."
    ],
@@ -621,6 +641,44 @@
     "“D-Ticket only” counts nothing in Iceland."
    ],
    "walking_options": "--island-component-nodes 10"
+  },
+  "switzerland": {
+   "name": "Switzerland and Liechtenstein",
+   "outline_relation": "51701+1155955",
+   "time_zone": "Europe/Zurich",
+   "search_code": "ch,li",
+   "days": {
+    "weekday": "20270107",
+    "friday": "20270108",
+    "saturday": "20270109/20270102",
+    "sunday": "20270110/20270103"
+   },
+   "platforms_metres": 0,
+   "train_platforms_metres": 0,
+   "timetable": {
+    "url": "https://data.opentransportdata.swiss/en/dataset/timetable-2027-gtfs2020",
+    "publisher": "opentransportdata.swiss, changed: selected days",
+    "licence": "Terms of use of opentransportdata.swiss",
+    "licence_url": "https://opentransportdata.swiss/en/terms-of-use/"
+   },
+   "walking_paths_url": "https://download.openstreetmap.fr/extracts/europe/switzerland-latest.osm.pbf",
+   "ticket_rule": "switzerland",
+   "links": [
+    "germany",
+    "france",
+    "italy",
+    "austria"
+   ],
+   "notes": [
+    "Steep ways are walked more slowly. Heights: produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-30."
+   ],
+   "residents_source": {
+    "url": "https://data.geo.admin.ch/browser/index.html#/collections/ch.bfs.statistik-bevoelkerung_haushalte",
+    "publisher": "Federal Statistical Office of Switzerland (STATPOP)",
+    "licence": "open use, source named",
+    "licence_url": "https://www.geo.admin.ch/en/general-terms-of-use-fsdi"
+   },
+   "residents_note": "Residents are the register count per 100 m at the end of 2025 (the office gives 1 to 3 residents as 3); in Liechtenstein an estimate, Kontur Population, CC BY 4.0."
   },
   "italy": {
    "name": "Italy",

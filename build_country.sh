@@ -66,15 +66,18 @@ for step in $steps; do
         done
         python3 -I prep/load_feed.py "${folders#,}" "$work/feed.duckdb" "$work" "$newest"
         rm -r "$data/raw/feed"
+        python3 -I prep/repair_stops.py "$work/feed.duckdb" "countries/$country-repairs.json" "data/$country/repairs.json"
         python3 -I prep/prepare_country.py "$country" "$work/feed.duckdb"
         # names in the language of the place, where a country needs a script of its own for it
         [ ! -e "prep/names_$country.py" ] || python3 -I "prep/names_$country.py" "$data/raw/openstreetmap.osm.pbf" "$work/feed.duckdb" "$data/raw"
       fi
       python3 -I prep/select_service_days.py "$work/feed.duckdb" "$work/tmp" $(setting "' '.join(f'{kind}={day}' for kind, day in value['days'].items())")
       python3 -I prep/build_stations.py "$work/feed.duckdb" "$work/tmp" "$data/built"
+      [ -z "$(setting "value.get('ended_operators', '')")" ] || python3 -I prep/add_ended_operators.py stations "$country" "$work/feed.duckdb" "$data/built"      # operators whose calendar ends before the sample days
       python3 -I prep/build_change_times.py "$timetable" "$work/feed.duckdb" "$data/built/change-times.bin"
       python3 -I prep/set_change_times.py "$country" "$work/feed.duckdb" "$data/built" "$data/built/change-times.bin"
-      for kind in weekday friday saturday sunday; do python3 -I prep/build_service_day.py "$work/feed.duckdb" "$work/tmp" $kind "$data/built" "$country" "$outlines"; done ;;
+      for kind in weekday friday saturday sunday; do python3 -I prep/build_service_day.py "$work/feed.duckdb" "$work/tmp" $kind "$data/built" "$country" "$outlines"; done
+      [ -z "$(setting "value.get('ended_operators', '')")" ] || python3 -I prep/add_ended_operators.py days "$country" "$work/feed.duckdb" "$data/built" ;;
     joining)     # the links to the countries before it; every report (link-report.txt) has to be read, see prep/README.md
       for other in ${JOIN_WITH:-$partners}; do
         [ -e "$(built_of "$other")/stations.raw.bin" ] || { echo "$other is not built, no link"; continue; }

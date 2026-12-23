@@ -74,6 +74,17 @@ State: 22 December 2026. Links with Sweden, Denmark and Germany calculated, not 
 - 132 weekday trips have the same ends and times as another trip but other stops on the way; they stay.
 - Works that last as long as the timetable cannot be seen by the closure check.
 
+## Impossible times, repaired on 23 December 2026
+
+`checks/wrong_stations_live.py` found 38 pairs of stops with rides no vehicle can make (25 km in 0 minutes). None was a stop in the wrong place: the times were wrong. `countries/norway-repairs.json` holds the repairs with their reasons; none is left, and none is only "explained".
+
+- **Mostly the minutes stood at the neighbouring ride:** 0 minutes for 7 km, then 10 for 1.6 km. The calls between two right times are moved, by the time other trips take, or by distance where there is no other trip. Many are stops of coach NW420 Bergen - Voss.
+- **Line 106 Rovaniemi - Tromsø** has its stops in Finland in Finnish time, an hour ahead. They are now an hour earlier.
+- **A few trips run 3 to 6 minutes later** from the impossible ride on (boat 395, coach NW431, buses 792 and 806): nothing in the trip could give the time.
+- **Left out:** the calls of express boat 2080 at Møkster and Litlakalsøy on Sunday evening; there was no room for right times.
+- **Spread out:** 6 trips a day from Monday to Friday (Ruter 434, 447 and 449, Agder 589) have a time only every few stops, repeated at all the stops between. The minutes are now shared out by distance (`prep/spread_times.py`), so that these buses need not be closed. After the last given time they run on at their average speed.
+- 41, 40, 15 and 25 trips changed (Monday to Thursday, Friday, Saturday, Sunday). Station and trip numbers stay, and no link uses one of these trips. Not compared with Entur's planner.
+
 ## Joined with Sweden, Denmark and Germany
 
 The links are calculated and lie in `country-data/norway/links-to-check/`; `countries/NORTH.md` says what is still open. Build them again when a file of one of the countries changes: `./build_country.sh norway joining walking`, then `prep/link_groups.py` over all countries.

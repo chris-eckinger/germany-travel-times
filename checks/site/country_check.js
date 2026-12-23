@@ -26,6 +26,7 @@ const COUNTRIES = {
   czechia: { name: "Czechia", main: [50.0830, 14.4353, "Praha hlavní nádraží"], near: [51.0403, 13.7320, "Dresden Hbf"], minutes: [130, 260], inside: [49.1908, 16.6128, "Brno hlavní nádraží"], search: "Praha", coveredWithTicket: false, tooFarWithTicket: true, coveredAbroad: [[50.8553, 14.8459, "Hrádek nad Nisou"], [50.9115, 14.6183, "Varnsdorf"], [50.4915, 13.0316, "Vejprty"]] },
   slovakia: { name: "Slovakia", main: [48.1585, 17.1065, "Bratislava hlavná stanica"], near: [51.0403, 13.7320, "Dresden Hbf"], minutes: [380, 720], inside: [48.7227, 21.2680, "Košice"], search: "Bratislava", coveredWithTicket: false, tooFarWithTicket: true },
   slovenia: { name: "Slovenia", main: [46.0581, 14.5058, "Ljubljana"], near: [47.8500, 12.1190, "Rosenheim"], minutes: [250, 1200], inside: [46.5625, 15.6577, "Maribor"], search: "Ljubljana", coveredWithTicket: false, tooFarWithTicket: true },
+  switzerland: { name: "Switzerland and Liechtenstein", main: [47.3779, 8.5403, "Zürich HB"], near: [47.7586, 8.8404, "Singen (Hohentwiel)"], minutes: [45, 160], inside: [46.9490, 7.4391, "Bern"], search: "Zürich HB", coveredWithTicket: false },
   // Countries without a link: nothing goes there from Germany. minutes: main to inside; the page's values of main are compared with the native program's.
   ireland: { name: "Ireland and Northern Ireland", apart: true, main: [53.3466, -6.2930, "Dublin Heuston"], near: [49.7567, 6.6518, "Trier Hbf"], inside: [51.9018, -8.4582, "Cork Kent"], minutes: [170, 300], search: "Dublin" },
   finland: { name: "Finland", apart: true, main: [60.1719, 24.9414, "Helsinki"], near: [49.7567, 6.6518, "Trier Hbf"], inside: [61.4983, 23.7736, "Tampere"], minutes: [110, 210], search: "Helsinki" },
@@ -119,13 +120,13 @@ async function runSize(size, browser) {
   const there = await valueAt(page, facts.main), inside = await valueAt(page, facts.inside);
   if (!facts.apart) check(`${facts.near[2]} to ${facts.main[2]} is plausible`, there > facts.minutes[0] && there < facts.minutes[1], `${there && there.toFixed(1)} min; ${facts.inside[2]} ${inside && inside.toFixed(1)} min`);
   const outerText = await page.evaluate(() => document.getElementById("aboutText").textContent + document.getElementById("creditsText").textContent + document.querySelector(".maplibregl-ctrl-attrib").textContent);
-  const credit = await page.evaluate((key) => germanyTravelTimes.countryIndex().countries[key].timetable.publisher, country);
-  check("the country's sources are credited in the text and on the map", outerText.split(credit).length >= 3 && outerText.split("Kontur Population").length >= 3);
+  const credited = await page.evaluate((key) => { const { timetable, residents_source } = germanyTravelTimes.countryIndex().countries[key]; return [timetable.publisher, residents_source.publisher]; }, country);
+  check("the country's sources are credited in the text and on the map", credited.every((credit) => outerText.split(credit).length >= 3));
   if (size === "phone") {
     const box = () => page.evaluate(() => { const found = document.querySelector(".maplibregl-ctrl-attrib"), around = found.getBoundingClientRect(); return { height: Math.round(around.height), text: found.innerText }; });
     const folded = await box(); await page.tap(".maplibregl-ctrl-attrib-button"); await page.waitForTimeout(300);
     const opened = await box(); await page.tap(".maplibregl-ctrl-attrib-button"); await page.waitForTimeout(300);
-    check("the credits on the map start folded and open on a tap", folded.height < 50 && opened.height > 100 && opened.text.includes(credit), `${folded.height} and ${opened.height} pixels high`);
+    check("the credits on the map start folded and open on a tap", folded.height < 50 && opened.height > 100 && opened.text.includes(credited[0]), `${folded.height} and ${opened.height} pixels high`);
   }
   await page.screenshot({ path: path.join(__dirname, "screenshots", `${country}-${size}.png`) });
 

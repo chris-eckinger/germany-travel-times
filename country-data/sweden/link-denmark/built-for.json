@@ -1,11 +1,11 @@
 {
  "denmark": {
-  "stations": "f8479bdcae0209514b9abf359bd8ac01a81dfd7ddf8144f7e4d83d6e2981cfaf",
+  "stations": "b47702ce479597342c49be227f90f271b5849737eb28346b0cc3fa378de2a969",
   "days": {
-   "weekday": "f3a47cde2c",
-   "friday": "55158c5288",
-   "saturday": "69639fd5a3",
-   "sunday": "8c2efb4f4e"
+   "weekday": "71fa19d4ea",
+   "friday": "8d8e3ccc69",
+   "saturday": "62cd160ee3",
+   "sunday": "4553ef1d79"
   }
  },
  "sweden": {
