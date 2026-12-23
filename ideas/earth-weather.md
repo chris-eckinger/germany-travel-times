@@ -599,6 +599,23 @@ A weather station's wind rose shows at a glance where the wind comes from. The s
 
 Programs: `ideas/earth-weather/service-season/` (`season.py` for each kind of day, then `zones.py`, `adds.py`, `draw.py`).
 
+## 11. One line per person, like the lines of a weather ensemble (dropped)
+
+**Principle.** Forecasters draw the same line, for instance one air pressure, from every run of a forecast into one map ("spaghetti"). Here: one line per person, "up to here within 5 hours", and where all areas overlap everybody can come.
+
+**Trial.** Hamburg, Cologne and Leipzig, usual average, Germany.
+
+![Lines smoothed over 2 and 8 km](earth-weather/person-lines/lines.jpg)
+
+| Lines smoothed over | Pieces of one person's area | Of the residents really within reach of all three, found | Wrongly shown as within reach of all |
+|---|---|---|---|
+| 2 km | 43 to 52, with 45 to 67 holes | 91% | 9% |
+| 8 km | 4 to 6, with 3 to 6 holes | 82% | 17% |
+
+**Why it fails.** Air pressure changes smoothly, travel times by train do not: fast stations lie like islands in slow land. Exact lines are a tangle, readable ones are wrong just where the areas meet. Three people are already too many. Forecasters know the clutter as well ([2018](https://doi.org/10.1109/tvcg.2018.2864815), [2025](https://doi.org/10.1016/j.visinf.2025.02.001), abstracts). "How many can manage it?" (fair division, 27) counts per tile and does not have this problem.
+
+Program: `ideas/earth-weather/person-lines/lines.py`.
+
 ## Searched
 
 English, Chinese and Japanese: travel-time tables and their compression, swapping source and station, choosing representatives, correcting a cheap model with few expensive runs, coarse inner loops in weather analysis, how many bits of a weather field are real. In Chinese, a summary of a paper on packing travel-time tables with a guaranteed error was found, but its page did not open. In Japanese, nothing usable on these questions.
