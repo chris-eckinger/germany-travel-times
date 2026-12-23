@@ -38,7 +38,7 @@ for step in $steps; do
       rm -rf "$work/own"
       python3 -I walking/connect_stops.py "$work/walk_graph" "$work/own_stations.bin" "$work/land.geojson" "$work/connected_graph"
       walking/target/release/build_walking_tables "$work/connected_graph" "$work/tiles_on_land/tiles.bin" "$work/own_stations.bin" "$work/own" --tiles-per-part 400000 $(setting "value.get('walking_options', '')")
-      python3 -I walking/pack_own_tables.py "$work/tiles_on_land" "$work/own" "$data/tiles" "$work/connected_graph" "$work/land.geojson" ;;
+      python3 -I walking/pack_own_tables.py "$work/tiles_on_land" "$work/own" "$data/tiles" "$work/connected_graph" "$work/land.geojson" "$work/land.geojson.outline" ;;
     facts)       # country-data/<country>: what countries/BRIEF.md asks for
       python3 -I walking/border_strip.py pack "$work/walk_graph" "$work/land.geojson" "$work/border-strip.bin" $(setting "' '.join(value.get('ferry_ports_abroad', []))")
       python3 -I prep/shorten_timetable.py "$country" "$work/feed.duckdb" "$data/raw/timetable.zip" "$work/timetable.zip"

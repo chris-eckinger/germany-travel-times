@@ -1,16 +1,18 @@
 """Packs a country's own walking tables for the website, without any neighbour. For countries built standing alone.
 
-  python3 -I walking/pack_own_tables.py <country tiles folder> <plain folder of build_walking_tables> <output folder> [<walk graph folder> <land.geojson>]
+  python3 -I walking/pack_own_tables.py <country tiles folder> <plain folder of build_walking_tables> <output folder> [<walk graph folder> <land.geojson> [<whole outline.geojson>]]
 
 Writes the same files as `link_walking.py finish` does for a country's own part (coarse-NNN.bin, split-NNN.bin, footpaths.bin, tiles.json),
 so a later joining can replace them or leave them. <country tiles folder> holds tiles.bin, population.bin and counts.json.
 
-With the last two arguments, walks over the sea are left out. They come from two rules of build_walking_tables:
+With the graph and the land, walks over the sea are left out. They come from two rules of build_walking_tables:
   - snapping: a tile is joined to the nearest node of the path network in a straight line, up to 20 km, also across the water;
   - the stand-in: a tile whose piece of the network has no served station gets straight lines to stations, also across the water.
 Such a straight piece counts as a walk over the sea when more than 100 m of it lie outside the land (land.geojson). For a tile whose
 centre lies in the sea the first 500 m do not count: its homes are on the shore. A path within 500 m of the centre always counts as
 the tile's own, so an island that close to the shore keeps its walk. A tile can keep an empty list.
+land.geojson holds the own country only. With the whole outline (territorial waters included, land.geojson.outline) nothing beyond the
+border counts as sea; without it, walks through a neighbouring country would be left out.
 """
 import glob
 import json
@@ -49,7 +51,7 @@ def small_pieces(shape, corners=200):
     return done
 
 
-def over_the_sea(tree, from_latitude, from_longitude, to_latitude, to_longitude):
+def over_the_sea(tree, waters, from_latitude, from_longitude, to_latitude, to_longitude):
     """For every straight line (degrees), whether it is a walk over the sea."""
     import shapely
     result = np.zeros(len(from_latitude), dtype=bool)
@@ -67,6 +69,10 @@ def over_the_sea(tree, from_latitude, from_longitude, to_latitude, to_longitude)
         points = shapely.points(from_longitude[start] + share * (to_longitude - from_longitude)[end], from_latitude[start] + share * (to_latitude - from_latitude)[end])
         sea = np.ones(len(points), dtype=bool)
         sea[tree.query(points, predicate="intersects")[0]] = False
+        if waters is not None:
+            own_waters = np.zeros(len(points), dtype=bool)
+            own_waters[waters.query(points, predicate="intersects")[0]] = True
+            sea &= own_waters
         starts_in_the_sea = sea[np.cumsum(steps) - steps]
         sea &= ~(starts_in_the_sea[line] & (share * metres[lines][line] < OWN_TILE_METRES))
         result[lines] = np.bincount(line, weights=sea, minlength=len(lines)) * (metres[lines] / steps) > SEA_METRES
@@ -88,6 +94,7 @@ if len(sys.argv) > 4:
     import shapely
     graph_folder, land_path = sys.argv[4:6]
     tree = shapely.STRtree(small_pieces(shapely.from_geojson(json.dumps(json.load(open(land_path))["geometry"]))))
+    waters = shapely.STRtree(small_pieces(shapely.from_geojson(json.dumps(json.load(open(sys.argv[6]))["geometry"])))) if len(sys.argv) > 6 else None
     nodes = np.memmap(f"{graph_folder}/node_latitude_longitude.bin", dtype="<i4", mode="r").reshape(-1, 2)
     tile_node = np.fromfile(f"{plain}/tile_nodes.bin", dtype="<u4")
     stations = np.fromfile(os.path.join(plain, "..", "own_stations.bin"), dtype=[("latitude", "<f8"), ("longitude", "<f8"), ("flags", "<u8")])
@@ -97,13 +104,13 @@ if len(sys.argv) > 4:
     snapped = np.flatnonzero((tile_node != 0xFFFFFFFF) & (snap_metres > OWN_TILE_METRES))
     at = np.array(nodes[tile_node[snapped]]) / 1e7
     tile_over_sea = np.zeros(len(latitude), dtype=bool)
-    tile_over_sea[snapped] = over_the_sea(tree, latitude[snapped], longitude[snapped], at[:, 0], at[:, 1])
+    tile_over_sea[snapped] = over_the_sea(tree, waters, latitude[snapped], longitude[snapped], at[:, 0], at[:, 1])
     stand_in = (own["access_kind"] & STRAIGHT_LINE) > 0
     by_snapping = real & ~stand_in & tile_over_sea[tile_of]
     lines = np.flatnonzero(real & stand_in)
     by_stand_in = np.zeros(len(real), dtype=bool)
     to = stations[own["access_station"][lines]]
-    by_stand_in[lines] = over_the_sea(tree, latitude[tile_of[lines]], longitude[tile_of[lines]], to["latitude"], to["longitude"])
+    by_stand_in[lines] = over_the_sea(tree, waters, latitude[tile_of[lines]], longitude[tile_of[lines]], to["latitude"], to["longitude"])
     kept = real & ~by_snapping & ~by_stand_in
     left = np.bincount(tile_of, weights=kept, minlength=len(latitude)) > 0
     coarse = np.arange(len(latitude)) < counts["coarse"]
