@@ -1,0 +1,12 @@
+# capitals.png: python3 capitals_picture.py <file written by capitals.py> capitals.png
+import numpy as np, sys, matplotlib; matplotlib.use('Agg'); import matplotlib.pyplot as p
+z = np.load(sys.argv[1]); OTHER = {'Hessen': 'Frankfurt', 'Mecklenburg-Vorpommern': 'Rostock', 'Sachsen-Anhalt': 'Halle', 'Nordrhein-Westfalen': 'Duisburg', 'Schleswig-Holstein': 'Neumünster', 'Sachsen': 'Chemnitz', 'Brandenburg': 'Blankenfelde', 'Saarland': 'Saarlouis', 'Rheinland-Pfalz': 'Koblenz', 'Bayern': 'Nürnberg', 'Thüringen': 'Weimar', 'Baden-Württemberg': 'Vaihingen (Enz)', 'Niedersachsen': 'Wunstorf'}
+BLUE, WARM, INK, SOFT = '#2a78d6', '#eb6834', '#0b0b0b', '#52514e'; g, f = p.subplots(figsize=(9.2, 8.2), dpi=150); g.patch.set_facecolor('#fcfcfb'); f.set_facecolor('#fcfcfb'); n = len(z['state'])
+for k in range(n):
+    y, a, b, s, c = n - k, z['now'][k], z['best'][k], str(z['state'][k]), str(z['capital'][k]); bold = 'bold' if a - b > 10 else 'normal'
+    f.plot([a, b], [y, y], c='#c3c2b7', lw=2, zorder=1); f.plot(b, y, 'o', ms=10, c=BLUE, mec='#fcfcfb', mew=2, zorder=2); f.plot(a, y, 'o', ms=10, c=WARM, mec='#fcfcfb', mew=2, zorder=3)
+    left, right = ((b, OTHER[s]), (a, c)) if b < a - .5 else ((a, c), (b, OTHER[s]))
+    f.text(left[0] - 2.2, y, left[1], ha='right', va='center', fontsize=11, color=INK, weight=bold); f.text(right[0] + 2.2, y, right[1], ha='left', va='center', fontsize=11, color=INK, weight=bold); f.text(28, y, s, ha='right', va='center', fontsize=11.5, color=INK, weight=bold)
+f.set_xlim(30, 215); f.set_ylim(.3, n + .7); f.set_yticks([]); f.set_xticks([60, 90, 120, 150, 180, 210], ['1 h', '1½ h', '2 h', '2½ h', '3 h', '3½ h'], color=SOFT, fontsize=11); f.grid(axis='x', color='#e6e5e0', lw=1); f.set_axisbelow(True); f.tick_params(length=0); [q.set_visible(False) for q in f.spines.values()]
+g.text(.03, .955, 'By train, only two state capitals are not in the best place', fontsize=17, weight='bold', color=INK); g.text(.03, .92, 'Average time by public transport between the place and a resident of the state (waiting included, Mon-Thu)', fontsize=10.5, color=SOFT)
+g.legend([p.Line2D([], [], marker='o', ls='', ms=10, c=k) for k in (WARM, BLUE)], ['state capital', 'best other place in the state'], loc='upper left', bbox_to_anchor=(.02, .912), ncol=2, frameon=False, fontsize=11, labelcolor=INK, handletextpad=.2); g.subplots_adjust(left=.25, right=.98, top=.865, bottom=.05); g.savefig(sys.argv[2], facecolor=g.get_facecolor())

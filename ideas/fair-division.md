@@ -52,6 +52,7 @@ Working note, 23 December 2026. `SPEC.md` ranks above it. Nothing here is on the
 | 41 | **The middle person instead of the average** (French "majority judgment") | tried and dropped | 34 min shorter for the middle person of three, but 22 min more on average and 63 min more on the longest trip | dropped |
 | 42 | **Where is the middle of Germany?** | picture for the launch or an explaining text | if everybody in Germany were to meet: Frankfurt main station, 4 h 26 on average; at the geographical middle it is 6 h 23; "Short and fair" gives Fulda, 4 h 31 | a picture, nothing to build; waits for a decision |
 | 43 | **Your place, my place, or a third one?** Moving in together | example text or picture; the views exist | workplaces 30 to 60 km apart: in the better of the two homes one person travels 79 minutes longer (one way), in the best shared third place 40, with no more travel together; "Short and fair" comes to 42 | works in the trial; a suggestion for an example |
+| 44 | **Are the state capitals in the right place?** | picture, second page of "the middle of Germany" | 11 of 13 are the best place for their residents or level with it; Frankfurt beats Wiesbaden by 38 minutes on average, Rostock beats Schwerin by 29 | a picture, nothing to build; belongs to 42 |
 
 **How the field thinks.** First take away what nobody wants. What is left is a matter of opinion, and there people should see who gains and who loses. Fairness is judged over a series of meetings rather than one.
 
@@ -1426,6 +1427,40 @@ Laslier's objection shows in minutes: the middle person gains 23 to 34 minutes, 
 - The third place is the best of 60,000, the two homes are drawn at random: it says what is possible, not which flat is free or what it costs.
 - Friends, family, children and working from home are left out. **Kind:** example, with existing views. Next to sections 10, 25 and 26.
 
+## 44. Are the state capitals in the right place?
+
+**Principle.** A seat of government is a meeting place that was decided once for everybody. In the USA capitals were placed, and above all moved, as near as possible to the middle of the population, as equal representation demands ([Engstrom, Hammond and Scott 2013](https://doi.org/10.1017/s000305541300004x), abstract). There, isolated capitals go together with more corruption, less newspaper coverage and lower turnout ([Campante and Do 2014](https://doi.org/10.1257/aer.104.8.2456), abstract).
+
+![State capitals and the best other place in each state](fair-division/capitals.png)
+
+**Test** (`capitals_draw.py`, `workplaces.c`, `capitals.py`; Mon-Thu average, waiting included). 250 residents drawn in each of the 13 states that are more than a city, against 81,427 possible seats: all tiles near 380 crowded middles and near the capitals, and up to 1,500 more per state. "Best other place" lies more than 10 km from the capital's main station, inside the state. In brackets the range from drawing the residents again (90%).
+
+| State | Capital | Best other place | Difference |
+|---|---|---|---|
+| Hessen | Wiesbaden 2 h 14 | Frankfurt 1 h 37 | **38 min worse** (35 to 41) |
+| Mecklenburg-Vorpommern | Schwerin 3 h 11 | Rostock 2 h 42 | **29 min worse** (21 to 35) |
+| Sachsen-Anhalt | Magdeburg 2 h 09 | Halle 2 h 04 | level (-2 to 12) |
+| Nordrhein-Westfalen | Düsseldorf 1 h 52 | Duisburg 1 h 51 | level (-1 to 3) |
+| Schleswig-Holstein | Kiel 1 h 58 | Neumünster 1 h 58 | level (-3 to 3) |
+| Sachsen | Dresden 2 h 10 | Chemnitz 2 h 14 | level (-11 to 5) |
+| Brandenburg | Potsdam 2 h 09 | Blankenfelde 2 h 13 | 4 min better (1 to 8) |
+| Saarland | Saarbrücken 1 h 07 | Saarlouis 1 h 16 | 9 min better (6 to 11) |
+| Rheinland-Pfalz | Mainz 2 h 29 | Koblenz 2 h 38 | 9 min better (2 to 17) |
+| Bayern | München 2 h 30 | Nürnberg 2 h 43 | 13 min better (4 to 21) |
+| Thüringen | Erfurt 2 h 00 | Weimar 2 h 14 | 14 min better (12 to 16) |
+| Baden-Württemberg | Stuttgart 2 h 08 | Vaihingen (Enz) 2 h 25 | 17 min better (14 to 19) |
+| Niedersachsen | Hannover 2 h 26 | Wunstorf 2 h 50 | 24 min better (22 to 26) |
+
+- **Eleven of thirteen are the best place or level with it.** That does not show that they were chosen well: railways and timetables also grew towards the capitals.
+- **Every best other place is a railway station,** within half a kilometre. The middle by air is worse than the capital in every state (by 12 to 125 minutes).
+- In Hessen 89% of the residents would be quicker in Frankfurt, in Mecklenburg-Vorpommern 71% in Rostock.
+
+**What it is good for.** The second picture after "the middle of Germany" (section 42): everybody looks for their own state. It shows the same thing, that a good meeting place is a matter of connections and not of the middle on the map.
+
+**Would a visitor notice it, and miss it?** As a function no; as a story in a text or for a local newspaper perhaps. Not tried on readers. **Kind:** picture.
+
+**Where it breaks down.** It says nothing about where a capital *should* be. 250 people per state are few: differences under about 10 minutes are not certain, and the best other place was picked from many, which flatters it a little. Berlin, Hamburg and Bremen were left out both as states and as seats for their neighbours. The times run from the seat to the people. The numbers of this table must not be compared with those of section 42 (other people, other places). State borders: Natural Earth, public domain, simplified (0.3% of the residents fall outside); station names checked with GeoNames (CC BY 4.0).
+
 ## Looked at and dropped
 
 - **Gains against the usual place** (the "status quo" of bargaining): colours for minutes saved against where one always meets. The page has it already: tap the usual place, then "Compare with here". Only abstracts read; not tried.
@@ -1532,3 +1567,4 @@ In `fair-division/`; needs `numpy`, `matplotlib`, a C compiler and Playwright.
 35. Which places decide, and the middle person (sections 40, 41): `python3 who_decides.py <numbers> ../../docs/lists.json` (10 minutes), with `middle` as third argument only section 41 (seconds).
 36. The middle of Germany (section 42): with the folder of step 9, `python3 middle_of_germany.py <folder> ../../docs/lists.json middle.npz` (a minute), then `middle_picture.py middle.npz middle.png`.
 37. Moving in together (section 43): with the folder of the workplaces `python3 moving_in.py <folder>` (seconds); the picture `python3 moving_in_picture.py <folder of prepare.py> ../../docs/lists.json moving_in.png`.
+38. State capitals (section 44): `capitals_draw.py` (needs pyshp and the Natural Earth states), `workplaces` with its two lists (half an hour on 4 processors), `capitals.py`, `capitals_picture.py`; the usage is in the first lines.
