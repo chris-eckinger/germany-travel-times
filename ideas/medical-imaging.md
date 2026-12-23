@@ -1,0 +1,123 @@
+# Ideas from medical imaging: a full picture from few measurements
+
+23 December 2026. `SPEC.md` ranks above this note. Nothing here is on the page. Programs: `ideas/medical-imaging/` (`run.sh` says how).
+
+## In short
+
+| | Idea | Kind | Outcome |
+|---|---|---|---|
+| 1 | **Reading the data like an X-ray:** compare each area with itself on another day | method | found areas on the live map whose service is missing on some days |
+| 2 | **"Longest trip" for long lists** from 2 to 9 places instead of all 49 | method | 99.8 to 100% the same colour |
+| 3 | **A subtraction picture:** "Sunday minus weekday" as a view | inspiration, became a method | picture made; evidence from radiology is good; not tried with visitors |
+| 4 | **How exact is exact enough:** compare with how unsure the walking speed is | yardstick | walking 4.2 instead of 4.8 km/h changes 6% of the colours |
+| 5 | Few hours, few numbers, average body, double reading | methods | four failures or near misses, below |
+
+Unless noted: Germany, Monday-Thursday, "Overall" without the night, colours = the page's steps, every 81st tile (19,989).
+
+## 1. Reading the data like an X-ray
+
+**Principle.** A radiologist looks for what does not match: left against right, today's picture against the earlier one. An artefact that looks like a finding is the worst case, and so is a fault that nobody sees. Scanners are therefore tested with an object whose inside is known.
+
+**Here.** Two ways of comparing, on all 19 countries of the live data:
+- **There against back** and **weekday against weekend**, from 32 cities to 59,849 tiles that can be reached.
+- **Counting only:** stops made by vehicles, per area of about 10 km and kind of day (`service_by_day.py`). Seconds, no search.
+
+**Found by counting** (stops made, Mon-Thu / Friday / Saturday / Sunday):
+
+| Area | Stops made | My reading |
+|---|---|---|
+| Ærø, Danish island (54.88, 10.40) | **0 / 0** / 190 / 9 | No bus or ferry in the week. From the cities 839 minutes in the week, 587 on Saturday. Almost certainly a gap |
+| Grimsby and Cleethorpes, England (53.56, -0.08) | 26,921 / **688** / 28,809 / 12,525 | Friday 93 trips instead of 718. Almost certainly a gap |
+| Havant and Basingstoke, England (50.81, -0.96; 51.28, -1.10) | 983 / 983 / 7,049 / 3,732 and 1,928 / 1,961 / 17,428 / 9,121 | Probably one company missing in the week |
+| Korbach and surroundings, Hesse (51.29, 8.83) | 26,768 / 26,767 / 44,696 / 48,130 | Sunday has more than the week. Gap, or dial-a-bus trips that exist only at the weekend. Not settled |
+| Rottweil (48.18, 8.63) | 3,789 / 4,203 / 6,319 / 8,231 | the same question |
+| Hamm, Westphalia (51.69, 7.84) | 8,579 / 8,468 / 19,340 / 13,056 | the same question |
+
+In all: 58 areas with nothing in the week but something at the weekend (many are single ferries or special trips), 35 where the week has less than 70% of the weekend, 17 where Friday and Monday-Thursday differ by more than half. None of the six areas above is mentioned in the project's notes. I had no source timetables here, so **none of these is confirmed at the source.**
+
+**The good news from the comparison there and back:** 0.9% of the tiles differ by more than 90 minutes, mostly thinly served places in Finland, Estonia, Latvia and Sweden. No city stands out.
+
+**Tested with planted errors.** 40 spots in Germany lost one direction of their buses. There-against-back found 12 of 40 at a limit of 30 minutes (2 of them looked odd before) and flagged 4.5% of ordinary spots; at 60 minutes 6 of 40 and 0.1%. So it misses most such errors: walks and other lines hide them. A quiet result is no proof of clean data. Counting was not tested with planted errors.
+
+**Proposal.** Run `service_by_day.py` before every publish and read the list, as is done with trips joined at a border.
+
+**Where it breaks down.** A body is nearly symmetrical and hardly changes. A timetable may really be one-sided (school buses, tides), so the list needs a reader and must not block anything by itself.
+
+## 2. The longest trip of a long list
+
+**Principle.** A scanner with 32 receivers is calculated from about 6 combined ones, chosen from a small calibration measurement. For the average our earthquake session has found the same thing. The *longest* trip is even kinder: it is decided by the outermost places alone.
+
+**Here.** Of 49 places only 6 are ever the longest anywhere, and 3 to 5 decide 99% of the tiles. Two ways to find them:
+- **From the map alone:** the corners of the outline around all places. No calculation.
+- **Control tiles:** 16 opposite searches show who is longest there; take these, and whoever is within 10 minutes.
+
+| List, direction | Outline: places, same colour | 16 control tiles: places, same colour (worst of 12 draws) |
+|---|---|---|
+| ESN 49, from / to | 9: 99.96 / 100.00% | 3.8: 99.91 (99.85) / 2.6: 99.88% (99.77) |
+| 47 random tiles, from / to | 8: 98.94 / 99.48% | 5.4: 99.86 (99.60) / 5.0: 99.95% (99.89) |
+| 25 random tiles, from / to | 7: 99.24 / 99.67% | 4.2: 99.99 (99.95) / 4.1: 99.97% (99.92) |
+
+**Whole map, ESN 49, all 1,619,098 tiles, real control searches:** from: 3 places, 99.87% the same colour, largest error 34 minutes. To: 2 places, 99.79%, largest 136 minutes. The best tile was the right one both times. Natively about 3 s of computing for the chosen places instead of 51 s (from) and 77 s (to) for all; the 16 control searches cost about 12 to 16 s more. So the outline is the cheaper and simpler way, and good enough.
+
+**What it would mean.** The page offers "Longest trip" for up to 12 places, 6 on phones. With this it could offer it for any list, the ready-made ones included, by calculating 5 to 9 places.
+
+**Where it breaks down.** The error always goes one way: the shown time can be too short, never too long. An outer place is not always the slowest; a village in the middle with two buses a day can be, and the outline misses it (hence 98.94%). Only Germany and only Monday-Thursday tried. A remote control tile, where all places are equally far, first made the rule choose 40 places; it is now left out when more than 6 come close.
+
+**The same trick for each single place failed:** from 16 places and 16 control tiles, the times of the other 33 are right in 84 to 86% (nearest calculated place alone: 53 to 57%). Fine for no card. One opposite search from the tapped tile gives them exactly.
+
+## 3. A subtraction picture
+
+**Principle.** To see what has changed, doctors subtract the earlier X-ray from the new one, and what stayed the same vanishes. In a study with 11 readers the hit measure rose from 0.89 to 0.98 and reading took 19% less time.
+
+**Here.** "Sunday minus Monday-Thursday" from one place: grey where nothing changes, orange where Sunday costs more. From Kassel: 15 minutes longer in the middle, more than 30 minutes on 23% of the tiles, more than 10 minutes *shorter* on 3%.
+
+![Sunday minus Monday-Thursday, from Kassel](medical-imaging/sunday-minus-weekday.png)
+
+For whoever looks for a home it answers "where am I stuck at the weekend?" The page already has the colours and the words for shorter and longer ("Compare with here"). Blue patches are also where a timetable may lack its weekdays, so the picture helps idea 1.
+
+**Where it breaks down.** Two days need two calculations. One more switch. The studies were with trained readers and one narrow question.
+
+## 4. How exact is exact enough
+
+**Principle.** A measurement in medicine is repeated on the same person. Only a change larger than that scatter counts, and nobody asks for more digits than the scatter allows.
+
+**Here.** We cannot repeat a journey, but the walking speed is a chosen number:
+
+| Instead of 4.8 km/h | Same colour, one place (worst of 32) | List of 17 |
+|---|---|---|
+| 4.7 | 99.2% (98.5) | 99.4% |
+| 4.6 | 98.0% (96.4) | 98.5% |
+| 4.2 | 94.4% (90.3) | 95.9% |
+
+So the yardstick of 95% is about as strict as not knowing whether somebody walks 4.8 or 4.2 km/h. An estimate with 98% or more is as good as a small change of that number. **But** a change of speed shifts everything a little, while an estimate can be far off at a single tile. The largest error has to be named beside the share.
+
+## 5. Tried and dropped
+
+| Idea | Outcome |
+|---|---|
+| **Measure some hours, fill in the rest** (heart films from few measurements) | 6 of the 14 hours: 94%; 3 hours: 89 to 90%. Below the yardstick, and one search gives all hours anyway |
+| **Keep a result as a few numbers per tile** instead of 24 hours, with a common pattern for all places | 8 numbers: "Overall" 98%, but the morning 93% and a single hour 87 to 94%. Would cut memory to a third. Only worth it if memory becomes the limit |
+| **The average body:** times from 256 big stations known beforehand, a new place = its exact surroundings plus these | 87% the same colour, though the file kept every tile. The living-things session's small file has 80% on another sample. Making the start exact therefore gains a few points at most; not enough |
+| **Double reading:** estimate a list twice from two halves of the 16 places; where they disagree, the estimate is doubtful | The gap between the two says nothing about the error (correlation -0.01 to 0.22). Nearness to a colour border is better: the 20% of tiles nearest to one hold 98 to 100% of the wrong ones |
+
+## What the field says about pictures that look finished
+
+In a contest for quick MRI reconstruction, the best programs sometimes drew vessels that were not there, or turned a lesion into normal tissue, and the usual quality number hardly noticed. For us: a share of right colours does not show *where* an estimate is wrong. Every quick picture should also be judged by its largest errors and by whether it moves the best tile, and stay marked as an estimate.
+
+## Sources
+
+| Work | Read | What it gave |
+|---|---|---|
+| [Coil compression, 32 to 6](https://pmc.ncbi.nlm.nih.gov/articles/PMC3396763) | summary of the full text by a tool | idea 2; about 14 to 16 times less reconstruction time |
+| [k-t PCA](https://www.pubmed.gov/19585603/) (2009) | search excerpt | few hours, few numbers |
+| [Skeleton approximation with extra rows](https://arxiv.org/abs/2405.06375) (2024) | search excerpt | more control tiles than places |
+| [Temporal subtraction](https://pubs.rsna.org/doi/abs/10.1148/radiology.202.2.9015072) (1997) | search excerpt; the page refused access | idea 3 |
+| [Japanese reader study with 8 radiologists](https://kanazawa-u.repo.nii.ac.jp/record/17342/files/AN00044397-107-052.pdf) | search excerpt | hits 44 to 55%, false alarms about the same |
+| [Comparing both breasts](https://pmc.ncbi.nlm.nih.gov/articles/PMC10201280) and related | search excerpts | idea 1 |
+| [Repeatability coefficient](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC3767825/) | search excerpt | idea 4 |
+| [Reading with a checklist](https://pmc.ncbi.nlm.nih.gov/articles/PMC5681473) and related | search excerpts | speaks *against* checklists for trained readers: 0.68 against 0.75 |
+| [fastMRI contest 2020](https://arxiv.org/abs/2012.06318) | passages on false structures | the section above |
+
+Searched in English, Chinese (few-view CT with an earlier picture as the base: faults of the earlier picture carry over, which fits our failed "weekday as a base for Sunday") and Japanese (subtraction of earlier pictures).
+
+**Not looked into yet:** motion correction, ultrasound, reading-room triage, how doubt is shown to doctors.
