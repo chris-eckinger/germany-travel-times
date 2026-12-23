@@ -105,8 +105,7 @@ async function loadBlock(region, name) {
   return loading;
 }
 function sendTiles(region, name, block) {
-  const { count, positions, frame: shape } = block, small = block.small.slice(), population = block.population.slice(), high = new Uint32Array(count), low = new Uint32Array(count), { needs } = index.regions[region];
-  for (let tile = 0; tile < count; tile++) { high[tile] = highOf(shape, positions[tile], 8 + small[tile]); low[tile] = lowOf(positions[tile], 8 + small[tile]); }
+  const { count, positions, frame: shape } = block, ownPositions = positions.slice(), small = block.small.slice(), population = smallest(block.population), { needs } = index.regions[region];
   // What the page draws: the tile itself, or the cell of resolution 8 or 7 around it, whose first tile it is.
   const drawn = { 9: { latitudeE7: block.latitudeE7.slice(), longitudeE7: block.longitudeE7.slice() } };
   if (name !== "c") drawn[8] = middlesOf(shape, positions, () => 8);
@@ -114,7 +113,7 @@ function sendTiles(region, name, block) {
   // The nearest station of every tile, by its number in the index (-1: none within reach), for the name of a point.
   const firstStation = new Int32Array(count).fill(-1), stationOf = (local) => { for (let at = 0; at < needs.length; at++) { const { stations, firstStation: first } = index.regions[needs[at]]; if (local < stations) return first + local; local -= stations; } return -1; };
   for (let tile = 0; tile < count; tile++) if (block.offsets[tile + 1] > block.offsets[tile]) firstStation[tile] = stationOf(block.stations[block.offsets[tile]]);
-  postMessage({ type: "tiles", region, name, count, population, small, high, low, firstStation, drawn }, [firstStation.buffer, population.buffer, small.buffer, high.buffer, low.buffer, ...Object.values(drawn).flatMap((one) => [one.latitudeE7.buffer, one.longitudeE7.buffer])]);
+  postMessage({ type: "tiles", region, name, count, population, small, positions: ownPositions, firstStation, drawn }, [firstStation.buffer, population.buffer, small.buffer, ownPositions.buffer, ...Object.values(drawn).flatMap((one) => [one.latitudeE7.buffer, one.longitudeE7.buffer])]);
 }
 
 // How far one can walk from the place in every direction without crossing open water (web/worker.js, lookForGaps).
@@ -255,7 +254,7 @@ async function handle(message) {
   else if (message.type === "load") for (const name of message.classes) await blockOf(message.region, name);
   else if (message.type === "work") await work(message);
   else if (message.type === "rest") { for (const piece of unpacked.values()) { const { counts, pairs } = await piece; release(counts, pairs); } unpacked.clear(); }      // in its turn: work asked for before still needs them
-  else if (message.type === "drop") { sent.delete(message.region + message.name); const blocks = blocksOf.get(message.region); if (blocks) { const block = blocks[message.name]; delete blocks[message.name]; letGo(message.region); if (block) { const own = { ...await block, numbers: null }; release(...Object.values(own).filter(ArrayBuffer.isView)); } } }                   // the numbers belong to the region
+  else if (message.type === "drop") { sent.delete(message.region + message.name); const blocks = blocksOf.get(message.region); if (blocks) { const block = blocks[message.name]; delete blocks[message.name]; letGo(message.region); if (block && !message.isLong) { const own = { ...await block, numbers: null }; release(...Object.values(own).filter(ArrayBuffer.isView)); } } }                   // the numbers belong to the region; with a long list a pass may be waiting for the block
   else if (message.type === "forget") { places.delete(message.place); walksKnown.delete(message.place); }
 }
 // For measuring: what this worker holds, in megabytes.

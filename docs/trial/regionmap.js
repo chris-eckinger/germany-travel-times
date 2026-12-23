@@ -17,8 +17,8 @@ import { openKeptSearches } from "./keptsearches.js";
 const h3 = globalThis.h3, CLASSES = ["a", "b", "c"], HOURS = 24, SPAN = 2 ** 19;       // 18 bits for the place in the region, one for the size
 const numberOf = (region, position, isSmall) => region * SPAN + position * 2 + (isSmall ? 1 : 0), regionOf = (tile) => Math.floor(tile / SPAN), positionOf = (tile) => (tile % SPAN) >> 1, isSmallTile = (tile) => tile % 2 === 1;
 const idNumbers = (cell) => [parseInt(cell.slice(0, cell.length - 8), 16), parseInt(cell.slice(-8), 16)];
-const positionOfId = (high, low) => ((high & 0xF) << 14) | (low >>> 18);
 const cornersOfCell = (cell) => { const ring = h3.cellToBoundary(cell), corners = new Float64Array(2 * ring.length); ring.forEach(([latitude, longitude], corner) => { corners[2 * corner] = longitude; corners[2 * corner + 1] = mercatorHeight(latitude); }); return corners; };
+const positionOfId = (high, low) => ((high & 0xF) << 14) | (low >>> 18);
 // How fine the tiles have to be: the finest cells that are still about two screen points wide.
 export function levelOfZoom(zoom) { const pointsPerDegree = 512 * 2 ** zoom / 360, narrowest = settings.narrowestCellPoints || 1.9; return 0.0132 * pointsPerDegree / Math.sqrt(7) >= narrowest ? 9 : 0.0132 * pointsPerDegree >= narrowest ? 8 : 7; }
 const classesOfLevel = (level) => CLASSES.slice(0, level - 6);
@@ -29,8 +29,8 @@ export const isPhoneDevice = () => Boolean((globalThis.matchMedia && matchMedia(
 // getRegions(): resolves to what regions.js read (the timetables cut into regions).
 // onChange(what): "tiles", "values" (new values somewhere), "done" (everything in view is there), "search" (progress), "failed".
 export async function createRegionMap({ mapView, isPhone, getRegions, onChange, folder = "regions-bd450bce9f2c566e/" }) {
-  const limits = isPhone ? { isPhone, workers: 2, helpers: 2, tiles: 300000, megabytes: 60, searches: 6, idleMilliseconds: 1500, unpacked: 16, packsAtOnce: true, keptMegabytes: 200, coarseMegabytes: 50, quietMegabytes: 30 }
-    : { isPhone, workers: Math.max(1, Math.min(4, (navigator.hardwareConcurrency || 2) - 1)), helpers: 3, tiles: 700000, megabytes: 150, searches: 40, idleMilliseconds: 180000, unpacked: 40, keptMegabytes: 600, coarseMegabytes: 240, quietMegabytes: 170 };
+  const limits = isPhone ? { isPhone, workers: 2, helpers: 2, megabytes: 50, fullMegabytes: 8, searches: 6, idleMilliseconds: 1500, unpacked: 16, packsAtOnce: true, keptMegabytes: 200, coarseMegabytes: 50, quietMegabytes: 45 }
+    : { isPhone, workers: Math.max(1, Math.min(4, (navigator.hardwareConcurrency || 2) - 1)), helpers: 3, megabytes: 80, fullMegabytes: 200, searches: 40, idleMilliseconds: 180000, unpacked: 40, keptMegabytes: 600, coarseMegabytes: 80, quietMegabytes: 75 };
   const orderLoading = fetchDataFile(folder + "stations-map.bin").then(numbersOfSteps), shapesLoading = fetchDataFile(folder + "shapes.bin").then(readContainerDirectory), index = await downloadJson(folder + "index.json");
   for (const region of index.regions) {
     const ring = h3.cellToBoundary(region.cell); region.middle = h3.cellToLatLng(region.cell); region.high = idNumbers(region.cell)[0];
@@ -161,7 +161,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
     // On a phone the next search begins once the last place is packed (13 MB instead of 70). That lowers the peak in WebKit by about 100 MB; a change of direction or day takes 2 to 3 s longer, first colours do not.
     if (limits.packsAtOnce && [...searches.values()].filter((one) => one.isSearched && one.raw.length).length) return;       // goes on when it is packed
     const next = open.find((one) => one.access);
-    if (!next) { if (!open.length && search) { clearTimeout(idleTimer); idleTimer = setTimeout(endSearch, limits.idleMilliseconds); } return; }
+    if (!next) { if (!open.length) goOnQuietly(); if (!open.length && search) { clearTimeout(idleTimer); idleTimer = setTimeout(endSearch, limits.idleMilliseconds); } return; }
     next.isBegun = true; state.searching = next; state.waitingSearches--;
     searchWorkerFor(next.job).then((worker) => {
       if (!worker || state.searching !== next) return;
@@ -331,13 +331,14 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
   const needsShapes = () => !isPhone || classesOfLevel(level).length > 1;
   const isUnderWay = (chunk) => chunk.asked.size > 0 || (chunk.isAsked && !chunk.geometry);
   // Asks the workers for what these chunks lack, in this order, until so many are under way. Returns whether nothing was left out.
-  function askFor(wanted, now, most, isQuiet) {
+  function askFor(wanted, now, most, isQuiet, withHours) {      // withHours: also for chunks that have only their values
     let underWay = 0, group = null;                      // group: the work of one region that is sent together: key -> classes
     if (most < Infinity) for (const chunk of everyChunk()) if (isUnderWay(chunk)) underWay++;
     const sendGroup = () => { if (group) for (const [key, classes] of group.classesOf) sendWork(searches.get(key), group.region, classes); group = null; };
     for (const [region, name] of wanted) {
       if (group && (group.region !== region || group.isCoarsest !== (name === "a"))) sendGroup();
       const chunk = chunkOf(region, name); chunk.seenAt = now; if (!isQuiet) { if (!lead) chunk.wasInView = true; if (needsShapes() && !lead) loadShape(region); }
+      if (!withHours && hasOnlyValues(chunk) && !isWatched(chunk)) continue;
       const wasUnderWay = isUnderWay(chunk); if (!wasUnderWay && underWay >= most) { if (isUpToDate(chunk)) continue; sendGroup(); return false; }
       if (!chunk.geometry && !chunk.isAsked && !([...target.keys()].some((key) => isAtHand(searches.get(key), region)))) { chunk.isAsked = true; workerFor(region).postMessage({ type: "load", region, classes: [name] }); }
       for (const key of target.keys()) {
@@ -385,7 +386,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
   // far as the memory set aside for it goes. So a drag or a zoom out finds colours that are only made finer. Nothing is painted for it.
   let quietTimer = 0;
   function* quietChunks() {
-    const ring = regionsIn(mapView.box(0.75)), classes = classesOfLevel(level).slice(0, isPhone ? 2 : 3);
+    const ring = regionsIn(mapView.box(isPhone ? 0.6 : 0.75)), classes = classesOfLevel(level);
     for (const name of classes) for (const region of ring) if (index.regions[region][name]) yield [region, name];
     if (!target.size || (navigator.connection && navigator.connection.saveData)) return;
     for (const region of regionsIn({ west: -180, east: 180, south: -90, north: 90 }, box)) if (index.regions[region].a) yield [region, "a"];
@@ -397,7 +398,12 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
       if (lead) { look(); return; }
       if (!state.isDone || heading || isLong() || state.failure || state.searching || state.waitingSearches) return;
       let bytes = 0; for (const chunk of everyChunk()) if (chunk.geometry && chunk.name === "a") bytes += bytesOf(chunk);
-      if (bytes < limits.quietMegabytes * 1e6) askFor(quietChunks(), performance.now(), 2 * workers.length, true);
+      const now = performance.now(), most = 2 * workers.length;
+      // With a pointer every tile in view tells the times of all places: those that came back with only their values get them again.
+      if (!isPhone && target.size && !askFor(neededChunks(), now, most, false, true)) return;
+      if (bytes < limits.quietMegabytes * 1e6) askFor(quietChunks(), now - 1, most, true);
+      for (const [region, name] of neededChunks()) chunkOf(region, name).seenAt = now;                 // the surroundings, asked for a moment "earlier", are made small first
+      forgetFarChunks(now - 0.5);
     }, lead ? 0 : 30);
   }
   // moved: the visitor has moved the map; the time until everything is there counts from here.
@@ -424,40 +430,62 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
     chunk.placesMark = mark; chunk.valuesFor = "";
     return true;
   }
-  const isUpToDate = (chunk) => Boolean(chunk && chunk.geometry && (!target.size || chunk.sums && chunk.sums.placeCount === target.size && [...target].every(([key, job]) => chunk.sums.weightOf(key) === job.weight)));
+  // Out of view a chunk keeps its values and lets go of the hours behind them (makeSmall). They hold for the same places, weights and hours.
+  const markOfTarget = () => [...target].map(([key, job]) => key + "*" + job.weight).join("\n");
+  const hasOnlyValues = (chunk) => Boolean(!chunk.sums && chunk.values && chunk.geometry && target.size && chunk.valuesFor === shown.mark + "\n" + markOfTarget());
+  const isWatched = (chunk) => watchedTiles.some((tile) => tile >= 0 && regionOf(tile) === chunk.region && shapeAt(chunk.region) && classOf(tile) === chunk.name);
+  const isUpToDate = (chunk) => Boolean(chunk && chunk.geometry && (!target.size || hasOnlyValues(chunk) && !isWatched(chunk) || chunk.sums && chunk.sums.placeCount === target.size && [...target].every(([key, job]) => chunk.sums.weightOf(key) === job.weight)));
   function isComplete() { for (const [region, name] of neededChunks()) { const held = chunks.get(region); if (!isUpToDate(held && held[name])) return false; } return true; }
   let restTimer = 0;
   function checkDone() { if (lead || state.isDone || !isComplete()) return; state.isDone = true; state.marks.settled.push(performance.now() - state.marks.movedAt); if (state.marks.settled.length > 100) state.marks.settled.shift(); packWhenQuiet(); onChange("done"); readyForPlaces(); goOnQuietly(); clearTimeout(restTimer); restTimer = setTimeout(() => { if (state.isDone) restWorkers(); }, 3000); }
-  // What is out of view goes when much is held, the oldest first: the times at the stations stay, so coming back needs no search.
-  const bytesOf = (chunk) => (chunk.geometry ? 40 * chunk.geometry.count : 0) + [...chunk.minutes.values()].reduce((sum, own) => sum + own.byteLength, 0) + (chunk.sums && chunk.sums.placeCount > 1 ? 96 * chunk.sums.tileCount : 0);
+  // What is out of view is made small when much is held, the oldest first, and goes only when even that is too much. The times at the
+  // stations stay, so coming back needs no search. bytesOf: of the tiles and values; hoursOf: of the hours of every place behind them.
+  const bytesOf = (chunk) => (chunk.geometry ? { a: 48, b: 36, c: 24 }[chunk.name] * chunk.geometry.count : 0);
+  const hoursOf = (chunk) => [...chunk.minutes.values()].reduce((sum, own) => sum + own.byteLength, 0) + (chunk.sums && (chunk.sums.placeCount > 1 || isLong()) ? 96 * chunk.sums.tileCount : 0);
+  // About 24 bytes a tile instead of 90 with one place and 250 with three. Returns whether it could be done.
+  function makeSmall(chunk) {
+    if (isLong() || !isUpToDate(chunk) || !valuesOf(chunk) || chunk.asked.size) return false;
+    if (chunk.sums) { if (chunk.sums.release) chunk.sums.release(); chunk.sums = null; }
+    release(...chunk.minutes.values()); chunk.minutes.clear(); chunk.times = null; chunk.geometry.corners = null;
+    workers[chunks.get(chunk.region).worker].postMessage({ type: "drop", region: chunk.region, name: chunk.name, isLong: isLong() });
+    return true;
+  }
   function releaseChunk({ geometry, minutes, sums, values, colours }) {
     if (sums && sums.release) sums.release();
-    release(...minutes.values(), values, colours, ...[geometry, ...Object.values(geometry.drawn)].flatMap((one) => Object.values(one).filter(ArrayBuffer.isView)));
+    release(...minutes.values(), values, colours, ...[geometry, ...Object.values(geometry.drawn)].flatMap((one) => Object.values(one || {}).filter(ArrayBuffer.isView)));
   }
   // The coarsest tiles have a limit of their own, and there the farthest go first: they are the ground that shows wherever the finer ones
   // are not ready, so a spot that had colours does not lose them when one zooms in and moves on.
   function forgetFarChunks(now) {
-    let tilesHeld = 0, bytes = 0, coarseBytes = 0; const old = [], oldCoarse = [];
+    let bytes = 0, coarseBytes = 0, hours = 0; const old = [], oldCoarse = [];
     for (const chunk of everyChunk()) {
       if (!chunk.geometry) continue;
-      const own = bytesOf(chunk), isCoarse = chunk.name === "a"; if (isCoarse) coarseBytes += own; else { tilesHeld += chunk.geometry.count; bytes += own; }
-      if (chunk.seenAt < now) (isCoarse ? oldCoarse : old).push([chunk, own]);
+      const own = bytesOf(chunk), isOld = chunk.seenAt < now; if (chunk.name === "a") { coarseBytes += own; if (isOld) oldCoarse.push(chunk); } else { bytes += own; if (isOld) old.push(chunk); }
+      if (isOld) hours += hoursOf(chunk);
     }
-    const letGoOf = (chunk) => { const of = chunks.get(chunk.region); workers[of.worker].postMessage({ type: "drop", region: chunk.region, name: chunk.name }); delete of[chunk.name]; releaseChunk(chunk); };
-    old.sort(([first], [second]) => first.seenAt - second.seenAt);
-    for (const [chunk, own] of old) { if (tilesHeld <= limits.tiles && bytes <= limits.megabytes * 1e6) break; tilesHeld -= chunk.geometry.count; bytes -= own; letGoOf(chunk); }
+    const letGoOf = (chunk) => { const of = chunks.get(chunk.region); workers[of.worker].postMessage({ type: "drop", region: chunk.region, name: chunk.name, isLong: isLong() }); delete of[chunk.name]; releaseChunk(chunk); };
+    old.sort((first, second) => first.seenAt - second.seenAt);
+    const gone = new Set();
+    if (hours > limits.fullMegabytes * 1e6) for (const chunk of [...old, ...oldCoarse]) {
+      if (hours <= limits.fullMegabytes * 1e6) break;
+      const own = hoursOf(chunk); if (!own || makeSmall(chunk)) { hours -= own; continue; }
+      if (chunk.name === "a" || chunk.asked.size) continue;
+      hours -= own; bytes -= bytesOf(chunk); gone.add(chunk); letGoOf(chunk);
+    }
+    for (const chunk of old) { if (bytes <= limits.megabytes * 1e6) break; if (gone.has(chunk)) continue; bytes -= bytesOf(chunk); letGoOf(chunk); }
     if (coarseBytes > limits.coarseMegabytes * 1e6) {
       const nearestFirst = new Map(regionsIn({ west: -180, east: 180, south: -90, north: 90 }, box).map((region, rank) => [region, rank]));
-      oldCoarse.sort(([first], [second]) => nearestFirst.get(second.region) - nearestFirst.get(first.region));
-      for (const [chunk, own] of oldCoarse) { if (coarseBytes <= limits.coarseMegabytes * 1e6) break; coarseBytes -= own; letGoOf(chunk); }
+      oldCoarse.sort((first, second) => nearestFirst.get(second.region) - nearestFirst.get(first.region));
+      for (const chunk of oldCoarse) { if (coarseBytes <= limits.coarseMegabytes * 1e6) break; coarseBytes -= bytesOf(chunk); letGoOf(chunk); }
     }
-    // Still too much: the minutes of places that no longer count.
-    if (bytes > limits.megabytes * 1e6) for (const chunk of everyChunk()) for (const key of chunk.minutes.keys()) if (!target.has(key)) { chunk.minutes.delete(key); chunk.asked.delete(key); }
   }
 
   // ---- values and colours ---------------------------------------------------------------------------------------------
   // How values become colours is the page's business: { mark, shares, longest: { parts } or null, coloursMark, coloursOf(values) }.
-  function setShown(next) { shown = next; }
+  function setShown(next) {
+    const isOther = next.mark !== shown.mark; shown = next;
+    if (isOther && target.size && !isLong() && !lead && !isComplete()) { state.isDone = false; setTimeout(look, 0); }       // other hours of the day: chunks with only their values need them again
+  }
   const timesOf = (chunk, parts) => { if (!chunk.times) chunk.times = createPlaceTimes(settings.noConnectionMinutes); for (const key of chunk.sums ? chunk.sums.keys() : []) if (chunk.minutes.has(key) && !chunk.times.has(key, parts)) chunk.times.put(key, chunk.minutes.get(key), parts); return chunk.times; };
   function valuesOf(chunk) {
     if (!chunk.sums || !shown.shares || !chunk.sums.placeCount) return chunk.values;
@@ -517,13 +545,13 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
     let at = 0, coloured = 0;
     for (const { chunk, ready } of pieces) {
       const { geometry } = chunk, own = geometry.drawn[ready], length = geometry.count;
-      if (!own.heights) { own.heights = new Float64Array(length); for (let tile = 0; tile < length; tile++) own.heights[tile] = mercatorHeight(own.latitudeE7[tile] / 1e7); }
+      if (!own.heights) { own.heights = new Float32Array(length); for (let tile = 0; tile < length; tile++) own.heights[tile] = mercatorHeight(own.latitudeE7[tile] / 1e7); release(own.latitudeE7); own.latitudeE7 = null; }
       longitudes.set(own.longitudeE7, at); heights.set(own.heights, at);
       const ofChunk = target.size ? coloursOf(chunk) : null; if (ofChunk) { numbers.set(ofChunk, at); coloured += length; } else numbers.fill(waitingNumber, at, at + length);
       if (ready < 9) kinds.fill(ready - 7, at, at + length); else for (let tile = 0; tile < length; tile++) kinds[at + tile] = 1 + geometry.small[tile];
       owners.push([at, chunk, ready]); at += length;
     }
-    const cellAt = (tile, resolution) => { let owner = owners.length - 1; while (owners[owner][0] > tile) owner--; const [first, chunk] = owners[owner], cell = [chunk.geometry.low[tile - first], chunk.geometry.high[tile - first]]; return resolution ? h3.cellToParent(cell, resolution) : cell; };
+    const cellAt = (tile, resolution) => { let owner = owners.length - 1; while (owners[owner][0] > tile) owner--; const [first, chunk] = owners[owner], cell = idOf(chunk, tile - first); return resolution ? h3.cellToParent(cell, resolution) : cell; };
     const cornersOfTile = (tile) => cornersOfCell(cellAt(tile, [7, 8, 0][kinds[tile]]));
     if (mapView.hexagonPixels(into, 9) < settings.narrowestHexagonPixels) mapView.paintStamps(into, longitudes, heights, numbers, colours, cornersOfTile, kinds);
     else {
@@ -536,7 +564,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
         const kept = chunk.geometry.corners || (chunk.geometry.corners = new Map()), key = ready + "/" + tile; let corners = kept.get(key); if (!corners) kept.set(key, corners = cornersOfTile(first + tile));
         const isFine = ready === 9 && chunk.geometry.small[tile];
         put(isFine ? fine : coarse, colour, corners);
-        if (isFine && ((chunk.geometry.low[tile] >>> 18) & 7) === 0) { let around = kept.get("u" + tile); if (!around) kept.set("u" + tile, around = cornersOfCell(cellAt(first + tile, 8))); put(under, colour, around); }
+        if (isFine && (chunk.geometry.positions[tile] & 7) === 0) { let around = kept.get("u" + tile); if (!around) kept.set("u" + tile, around = cornersOfCell(cellAt(first + tile, 8))); put(under, colour, around); }
       }
       mapView.paintHexagons(into, [under, coarse, fine], zoom >= settings.tileLines.fromZoom ? settings.tileLines : false);
     }
@@ -548,6 +576,8 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
   }
 
   // ---- the workers -----------------------------------------------------------------------------------------------------
+  // The H3 id of a tile, as two numbers: the same as highOf and lowOf in tileworker.js.
+  function idOf({ region, geometry }, tile) { const position = geometry.positions[tile], isSmall = geometry.small[tile]; return [(((position & 0x3FFF) << 18) | 0x3FFFF | (isSmall ? 0 : 7 << 18)) >>> 0, ((index.regions[region].high & 0x000FFFF0) | 0x08000000 | ((8 + isSmall) << 20) | (position >>> 14)) >>> 0]; }
   const isOnMap = (region) => !drawn || liesIn(region, drawn.box) || Boolean(box) && liesIn(region, box);
   function receive(message, number) {
     if (message.type === "failed") fail(message.text);
@@ -558,7 +588,6 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
     else if (message.type === "packed") { const one = byIdentifier(message.place); if (!one) return; one.packed[message.region] = message.bytes; if (!--one.open) { releaseRaw(one); keepSearch(one); if (limits.packsAtOnce) searchNext(); } else packNext(one); }
     else if (message.type === "tiles") {
       const chunk = chunkOf(message.region, message.name);     // a worker can send tiles before they are asked for: it reads those of a place by itself
-      message.positions = new Uint32Array(message.count); for (let tile = 0; tile < message.count; tile++) message.positions[tile] = positionOfId(message.high[tile], message.low[tile]);
       chunk.geometry = message; if (isOnMap(message.region)) onChange("tiles"); if (!target.size) checkDone(); if (lead || state.isDone) goOnQuietly();
     } else if (message.type === "minutes") {
       const one = byIdentifier(message.place), held = chunks.get(message.region); if (!one || !held) return;
@@ -594,7 +623,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
     timeAt(key, tile, parts, orShown) { const place = orShown ? shownPlaceOf(tile) : placeOf(tile); if (!place) return NaN; const times = timesOf(place.chunk, parts); return times.has(key, parts) ? times.at(key, place.at, parts) : NaN; },
     valueForShares(tile, shares) { const place = placeOf(tile); return place && place.chunk.sums ? place.chunk.sums.valueAt(place.at, shares) : NaN; },
     // The keys of the places that are in the values of the view, wherever they have arrived first.
-    countedInView() { const found = new Set(); for (const [region, name] of neededChunks()) { const held = chunks.get(region), sums = held && held[name] && held[name].sums; if (sums) for (const key of sums.keys()) if (target.has(key)) found.add(key); } return found; },
+    countedInView() { const found = new Set(); for (const [region, name] of neededChunks()) { const held = chunks.get(region), sums = held && held[name] && held[name].sums; if (sums) for (const key of sums.keys()) if (target.has(key)) found.add(key); if (held && held[name] && hasOnlyValues(held[name])) return new Set(target.keys()); } return found; },
     isSearchReady: () => Boolean(search),
     listProgress: () => lists.progress(), describeList: () => lists.describe(),
     searchesLeft: () => state.waitingSearches + (state.searching ? 1 : 0),
