@@ -1,14 +1,14 @@
 // More countries than a device probably holds: the page says so before it starts again, and goes on only when the visitor says so.
-//     SITE_FOLDER=<site with sweden, norway, finland> node checks/site/limit_check.js
+//     SITE_FOLDER=<site with sweden, norway, france> node checks/site/limit_check.js
 const path = require("node:path"), { chromium } = require("playwright");
-const siteFolder = process.env.SITE_FOLDER || path.resolve(__dirname, "..", "..", "site"), { address, serve } = require("./serve.js");
+const siteFolder = process.env.SITE_FOLDER || path.resolve(__dirname, "..", "..", "site"), { address, serve, chosenByHand } = require("./serve.js");
 const SIZES = { laptop: { viewport: { width: 1366, height: 800 } }, phone: { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true } };
 const outcomes = [], check = (name, passed, detail) => { outcomes.push(Boolean(passed)); console.log((passed ? "ok      " : "FAILED  ") + name + (detail ? ": " + detail : "")); };
 (async () => {
-  const server = await serve(siteFolder), browser = await chromium.launch();
+  const server = await serve(siteFolder), browser = chosenByHand(await chromium.launch());
   try {
-    for (const [size, memory, already, more, warns] of [["phone", 8, ["luxembourg"], "denmark", false], ["phone", 8, ["sweden"], "norway", true], ["laptop", 8, ["sweden"], "latvia", false], ["laptop", 8, ["sweden"], "norway", true], ["laptop", 16, ["sweden"], "norway", false]]) {
-      const context = await browser.newContext(SIZES[size]), page = await context.newPage(), errors = [], name = `${size}, ${memory} GB, ${already.join(" and ")} on, then ${more}`;
+    for (const [size, memory, already, more, warns] of [["phone", 8, ["luxembourg"], "denmark", false], ["phone", 8, ["sweden"], "norway", true], ["phone", undefined, ["luxembourg"], "denmark", false], ["phone", undefined, ["luxembourg"], "sweden", true], ["laptop", 8, ["sweden"], "latvia", false], ["laptop", 8, ["sweden"], "france", true], ["laptop", 16, ["sweden"], "france", false]]) {
+      const context = await browser.newContext(SIZES[size]), page = await context.newPage(), errors = [], name = `${size}, ${memory ? memory + " GB" : "no memory figure"}, ${already.join(" and ")} on, then ${more}`;
       page.on("pageerror", (error) => errors.push(error.message));
       await context.addInitScript(([memory, already]) => {
         Object.defineProperty(Navigator.prototype, "deviceMemory", { get: () => memory, configurable: true });

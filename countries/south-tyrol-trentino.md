@@ -1,6 +1,6 @@
 # South Tyrol and Trentino
 
-State: 23 December 2026. Ready, standing alone, not joined to any neighbour. Files: `country-data/south-tyrol-trentino/`, with `timetable.zip` and `border-strip.bin` for the joining. Meant to be replaced by all of Italy once its sources are cleared: then take this entry out, or its tiles and trips are there twice.
+State: 23 December 2026. Ready, joined to Germany (`link-germany/`, for the German files stations d4ba85e360, weekday db042fd2a9); not joined to Austria or Switzerland. Built from cleared sources only. Files: `country-data/south-tyrol-trentino/`, with `timetable.zip` and `border-strip.bin` for the joining. Meant to be replaced by all of Italy once its sources are cleared: then take this entry out, or its tiles and trips are there twice.
 
 Build: `./build_country_of_many_files.sh south-tyrol-trentino cleared`, about 15 minutes, half of it reading the OpenStreetMap file of all Italy.
 
@@ -29,13 +29,16 @@ Outline: OpenStreetMap relation 45757, the region of the two provinces.
 
 ## Gaps
 
-- **Long-distance trains are missing:** EuroCity Munich–Verona, Frecciarossa, Italo. The German file holds the EuroCity trains; joining with Germany should bring them.
+- **Long-distance trains inside Italy are missing:** Frecciarossa, Italo. The Railjets Munich–Verona, Venice and Bologna come from the German file, so they appear only while Germany is switched on.
+- **Austria is not joined:** local trains and buses there only as far as the files of Germany and South Tyrol hold them.
 - **The Valsugana line** (Trento–Bassano) has almost no train in the files, so times to Pergine, Levico and Borgo by train are too long.
 - Buses across the border to Veneto and Lombardy only as far as these operators run them.
 
 ## Checks
 
 - `walking/check_tables.py`: no problems. 40 random tiles calculated again independently: 226 entries, no difference (20 of the tiles skipped because their lists reach beyond 3 km).
-- `checks/site/country_check.js`: passed at laptop size (22 checks) and phone size (20). Every hourly value of every tile for one place in Bolzano on a weekday is that of the native program.
+- `checks/site/country_check.js`: passed with Germany at laptop size (20 checks) and phone size (21): Munich to Bolzano 6 h 27, to Trento 7 h 13, waiting included. Every hourly value of every tile for one place in Bolzano on a weekday is that of the native program.
 - Fastest trains on a weekday: Bolzano–Trento 36 minutes, Bolzano–Merano 40, Trento–Verona 66, Brenner–Innsbruck 38.
-- Not checked: single bus times against the operators' own pages, and anything about joining.
+- Not checked: single bus times against the operators' own pages.
+- Joining with Germany: no trip lost or slower on any of the four days (`checks/countries_lost.py`), no walk shorter than the straight line (`checks/countries_walks.py`).
+- Five Railjets each way per day go through as one train. The German file cuts them at Kufstein and Brenner; `through_trains` in `countries.json` puts them together. ÖBB's page names the line Munich–Innsbruck–Bolzano–Verona; that the trains to Venice and Bologna also run through is taken from the times in the file, not confirmed by a page.

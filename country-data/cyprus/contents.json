@@ -5,8 +5,8 @@
  "days": {
   "weekday": {
    "date": 20270107,
-   "trips": 5667,
-   "hops": 151002
+   "trips": 5679,
+   "hops": 151286
   },
   "friday": {
    "date": 20270108,
@@ -15,13 +15,13 @@
   },
   "saturday": {
    "date": 20270102,
-   "trips": 4381,
-   "hops": 120589
+   "trips": 4345,
+   "hops": 120587
   },
   "sunday": {
    "date": 20270103,
-   "trips": 3411,
-   "hops": 92410
+   "trips": 3372,
+   "hops": 92355
   }
  },
  "tiles": {
@@ -61,20 +61,24 @@
    "cleared": true,
    "licence": "CC BY 4.0",
    "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+   "stops_without_walks": [
+    "9152"
+   ],
    "days": {
-    "weekday": "20270107",
+    "weekday": "20261229",
     "friday": "20270108",
-    "saturday": "20270116",
-    "sunday": "20270117"
+    "saturday": "20270102",
+    "sunday": "20270103"
    },
    "in_this_build": {
-    "stops": 1789,
+    "stops": 1791,
     "trips": {
-     "weekday": 2244,
+     "weekday": 2256,
      "friday": 2270,
-     "saturday": 1404,
-     "sunday": 1162
-    }
+     "saturday": 1368,
+     "sunday": 1123
+    },
+    "stop events at stops without walks": 12
    }
   },
   {
@@ -233,57 +237,53 @@
    "bytes": 617,
    "sha256": "93e5fd958d67ce4985bb69cc7fc0185a494ef169cc38d47a76cf8731f2b2032c"
   },
-  "border-strip.bin": {
-   "bytes": 1820100,
-   "sha256": "b1f4aabec2d05140ff5280773041afa9106d8466a2f07983e0d996b87fa923fa"
-  },
   "built/change-times.bin": {
    "bytes": 448,
    "sha256": "43d89617b04b778b5accd88f015381ade582545e61a5eceb7a4367bedee7871a"
   },
   "built/service-day-friday.bin": {
-   "bytes": 57227,
-   "sha256": "5c217cc85057a95a171462a9d1fcde34e77b88de73c934b142cafc2e4e91462f"
+   "bytes": 57235,
+   "sha256": "81883859e694398d3c8d478f7615a9f560c2ba6476f906a68d3ec3ba0c722482"
   },
   "built/service-day-saturday.bin": {
-   "bytes": 45332,
-   "sha256": "d20797b39c5300f2c551e851f43df36adeca0294361ec9f7f79c551459144d9e"
+   "bytes": 45380,
+   "sha256": "e3e637834b98db15daf1a6caba11c73a0d683de597e3388fa3e637d5c0fcbd93"
   },
   "built/service-day-sunday.bin": {
-   "bytes": 35504,
-   "sha256": "5dc9f2e5cb0f0737b22cc48dd2a138a788a021808a64807188f1f1fef9f04c9b"
+   "bytes": 35447,
+   "sha256": "366285cded24f849fd5f59ea516594a87b9f5b205e4f2e85ba48c418244b2bcc"
   },
   "built/service-day-weekday.bin": {
-   "bytes": 56073,
-   "sha256": "457b64cb7c49ec9c92cd80607e7c9de49530d329e098e11dee7a584e750d3645"
+   "bytes": 55705,
+   "sha256": "bda9b2c807e7ce4d62b3349a5dbbf645d201f0a50e4af46f72a5481f1c9d876d"
   },
   "built/station-ids.txt.gz": {
-   "bytes": 10819,
-   "sha256": "04726afff22033682444912c4c545a2df02cfad0814d503f2734ee230866f6fd"
+   "bytes": 10814,
+   "sha256": "ceffb069748e9937137e3d74d77d48c5b50983eac64160816326eba0fdd882f3"
   },
   "built/stations.bin": {
-   "bytes": 66658,
-   "sha256": "400fa48eb73bbca460c3cea2790d193af9159f28f41e4f8e6ca0c9beadf15007"
+   "bytes": 66674,
+   "sha256": "89648624bc4d979f3b4a5377b5c8e6495f746fdf9c74ca427f7d84f3a28d4748"
   },
   "built/trip-facts-friday.tsv.gz": {
    "bytes": 19293,
    "sha256": "92e39cb36cc0094e25830f0f7c706769a75e6a4625260d99b7e5e0695101b02a"
   },
   "built/trip-facts-saturday.tsv.gz": {
-   "bytes": 14555,
-   "sha256": "2263a66c06c6541844b24b9937c4219788d562405665f4e98d837278e54cbab7"
+   "bytes": 14451,
+   "sha256": "4c8bef128bb3bb349018d2bac78c4154121493d6c9e1a8a7497e8aaaf80d5052"
   },
   "built/trip-facts-sunday.tsv.gz": {
-   "bytes": 11249,
-   "sha256": "e450e9675b2c3b9dfeef511a33738f5716f5f44f86ef5de72912d62f9f1b69b4"
+   "bytes": 11101,
+   "sha256": "d8c1eb10ed2533b4e1f27322d2b08b55b9a9f94e597858b2e07347bc404f7e41"
   },
   "built/trip-facts-weekday.tsv.gz": {
-   "bytes": 18979,
-   "sha256": "55dd89c1d0b91fe52791367d96d095f2a3771c0e1147d60219bbace5d801791b"
+   "bytes": 19071,
+   "sha256": "087e3ca751debe003a96878de4af1f867e54b9e4bdc6f146def6ebfd2c99138c"
   },
   "built/trip-sources.bin": {
-   "bytes": 824,
-   "sha256": "f0e5640f9e8bfe7466084ac350edea7aa3f3555dfbacec376a59570b975c51bf"
+   "bytes": 823,
+   "sha256": "29f83a2e8698265f9f75348ce0d6a605361139965612028c438acaacefc21518"
   },
   "land.geojson": {
    "bytes": 723079,
@@ -306,8 +306,8 @@
    "sha256": "9aaeee67bd3ac1f439d8ee55d646a1559ed5f82b20db8556a54668a7028cd136"
   },
   "timetable.zip": {
-   "bytes": 3395902,
-   "sha256": "54f264507a1cdb544c2c7580cf981f62cbca4c8157b6285d926e78dcc458fe11"
+   "bytes": 3398583,
+   "sha256": "ee3fd209f1e10f4a4cb967cf019096f92474d305ea24d481eb98002db16fea57"
   }
  }
 }

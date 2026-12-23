@@ -1,42 +1,42 @@
 {
  "trips": {
   "weekday": {
-   "all": 16259
+   "all": 16263
   },
   "friday": {
-   "all": 16350
+   "all": 16354
   },
   "saturday": {
-   "all": 10651
+   "all": 10655
   },
   "sunday": {
-   "all": 10173
+   "all": 10176
   }
  },
  "trips_by_vehicle": {
-  "rail": {
-   "friday": 219,
-   "sunday": 195,
-   "weekday": 219,
-   "saturday": 195
-  },
   "bus": {
-   "saturday": 9679,
-   "friday": 15083,
-   "sunday": 9185,
-   "weekday": 15008
-  },
-  "ferry": {
-   "saturday": 56,
-   "friday": 87,
-   "sunday": 72,
-   "weekday": 71
+   "weekday": 15012,
+   "saturday": 9683,
+   "friday": 15087,
+   "sunday": 9188
   },
   "tram": {
-   "weekday": 961,
-   "sunday": 721,
+   "saturday": 721,
    "friday": 961,
-   "saturday": 721
+   "sunday": 721,
+   "weekday": 961
+  },
+  "ferry": {
+   "weekday": 71,
+   "saturday": 56,
+   "friday": 87,
+   "sunday": 72
+  },
+  "rail": {
+   "weekday": 219,
+   "friday": 219,
+   "sunday": 195,
+   "saturday": 195
   }
  },
  "stations": 9035,
@@ -47,9 +47,11 @@
  "tiles_shown_fine": 26187,
  "residents": 1314590,
  "tiles_without_residents": 32129,
- "tiles_without_station_within_an_hour": 13216,
- "tiles_with_neither": 10120,
- "residents_without_station_within_an_hour": 7876,
+ "tiles_without_station_within_an_hour": 13249,
+ "tiles_without_any_walk": 380,
+ "residents_without_any_walk": 2136,
+ "tiles_with_neither": 10129,
+ "residents_without_station_within_an_hour": 8716,
  "larger_tiles_on_empty_land": {
   "resolution_7": {
    "larger_tiles_without_residents": 1050,
@@ -67,22 +69,22 @@
  "bytes": {
   "border-strip.bin": 8414837,
   "built/change-times.bin": 448,
-  "built/service-day-friday.bin": 190120,
-  "built/service-day-saturday.bin": 118291,
-  "built/service-day-sunday.bin": 110862,
-  "built/service-day-weekday.bin": 188118,
+  "built/service-day-friday.bin": 190567,
+  "built/service-day-saturday.bin": 118515,
+  "built/service-day-sunday.bin": 111046,
+  "built/service-day-weekday.bin": 188583,
   "built/stations.bin": 111898,
-  "built/trip-facts-friday.tsv.gz": 156777,
-  "built/trip-facts-saturday.tsv.gz": 96289,
-  "built/trip-facts-sunday.tsv.gz": 89924,
-  "built/trip-facts-weekday.tsv.gz": 154533,
+  "built/trip-facts-friday.tsv.gz": 156947,
+  "built/trip-facts-saturday.tsv.gz": 96440,
+  "built/trip-facts-sunday.tsv.gz": 90040,
+  "built/trip-facts-weekday.tsv.gz": 154733,
   "land.geojson": 2324937,
-  "tiles/coarse-000.bin": 1574982,
-  "tiles/footpaths.bin": 18951,
-  "tiles/split-000.bin": 607923,
+  "tiles/coarse-000.bin": 1628470,
+  "tiles/footpaths.bin": 46088,
+  "tiles/split-000.bin": 707371,
   "tiles/tiles.json": 641,
   "tiles/water-tiles.json": 57030,
-  "timetable.zip": 8981302,
-  "all": 23197863
+  "timetable.zip": 8985284,
+  "all": 23383875
  }
 }

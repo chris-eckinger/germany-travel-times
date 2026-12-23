@@ -35,6 +35,7 @@ import glob
 import json
 import math
 import os
+import subprocess
 import sys
 
 import h3
@@ -43,6 +44,7 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(HERE, "..", "prep"))
+from apart_walks import add_apart_walks
 from container import read_container, write_container
 from read_tables import read_footpaths, read_tiles_part
 
@@ -57,15 +59,41 @@ lands = sys.argv[11].split(",") if len(sys.argv) > 11 else []      # outlines of
 os.makedirs(work, exist_ok=True)
 
 
-def stations_of(path):
-    header, streams = read_container(path)
-    records = np.zeros(header["station_count"], dtype=STATION)
-    records["latitude"], records["longitude"] = streams["latitude_e7"] / 1e7, streams["longitude_e7"] / 1e7
-    records["flag"] = streams["train_station"].astype(np.uint64) | (streams["served_days"].astype(np.uint64) << np.uint64(1))
-    return records
+def stations_of(path, name):
+    """The stations with their flags and, beside them, the lines that call there (station_lines.rs), calculated once per link in "prepare"."""
+    target = f"{work}/{name}_stations.bin"
+    if mode == "prepare":
+        subprocess.run([sys.executable, "-I", os.path.join(HERE, "make_station_input.py"), "stations", path, target], check=True)
+    return np.fromfile(target, dtype=STATION)
 
 
-first, second = stations_of(first_stations), stations_of(second_stations)
+def read_lines(name):
+    """(first entry per station, line, days) of <name>_stations.bin.lines."""
+    data = np.fromfile(f"{work}/{name}_stations.bin.lines", dtype="<u1")
+    count, entries = data[8:16].view("<u4").tolist()
+    numbers = data[16:16 + 4 * (count + 1 + entries)].view("<u4").astype(np.int64)
+    return numbers[:count + 1], numbers[count + 1:], data[16 + 4 * (count + 1 + entries):]
+
+
+def write_joint_lines(place_first, place_second, count):
+    """The lines of both countries at the stations of the joint run. A line keeps to its own country's timetable: a train that both files name is two lines."""
+    stations, lines, days, before = [], [], [], 0
+    for name, place in (("first", place_first), ("own", place_second)):
+        offsets, line, day = read_lines(name)
+        station = place[np.repeat(np.arange(len(place)), np.diff(offsets))]
+        stations.append(station[station >= 0]), lines.append(line[station >= 0] + before), days.append(day[station >= 0])
+        before += int(line.max(initial=-1)) + 1
+    stations, lines, days = np.concatenate(stations), np.concatenate(lines), np.concatenate(days)
+    order = np.lexsort((lines, stations))
+    with open(f"{work}/joint_stations.bin.lines", "wb") as out:
+        out.write(b"WLIN")
+        np.array([1, count, len(order)], dtype="<u4").tofile(out)
+        np.r_[0, np.cumsum(np.bincount(stations, minlength=count))].astype("<u4").tofile(out)
+        lines[order].astype("<u4").tofile(out)
+        days[order].tofile(out)
+
+
+first, second = stations_of(first_stations, "first"), stations_of(second_stations, "own")
 link = read_container(f"{link_folder}/link-stations.bin")[1]
 same = np.full(len(second), -1, dtype=np.int64)
 same[link["same_second"]] = link["same_first"]
@@ -79,7 +107,7 @@ NORTH, EAST = nodes.max(axis=0) / 1e7
 # A country delivered finished comes with the paths near its border only (unpack_country.py). Then only its tiles within STRIP_TILE_METRES of a
 # station of the first country are asked for more stations, and stations without any path around them take no part.
 strip_only = os.path.exists(os.path.join(work, "..", "walk_graph", "strip_only"))
-STRIP_TILE_METRES, CELLS_PER_DEGREE = 15_000, 50
+STRIP_TILE_METRES, CELLS_PER_DEGREE, WHOLE_NETWORK = 15_000, 50, 0.95       # the last: share of its tiles with paths around them
 if strip_only:
     cells = np.unique(np.concatenate([np.unique((np.asarray(nodes[at:at + 4_000_000]) // (10**7 // CELLS_PER_DEGREE)).astype(np.int64) @ np.array([100_000, 1])) for at in range(0, len(nodes), 4_000_000)]))
 
@@ -179,13 +207,16 @@ def coarse_lists(folder):
 
 
 if mode == "prepare":
-    second.tofile(f"{work}/own_stations.bin")
     joint_first = first[around].copy()
     place = np.full(len(first), -1, dtype=np.int64)
     place[around] = np.arange(len(around))
     inside = place[link["same_first"]] >= 0
     np.bitwise_or.at(joint_first["flag"], place[link["same_first"]][inside], second["flag"][link["same_second"]][inside])
     np.concatenate([joint_first, second[only_second]]).tofile(f"{work}/joint_stations.bin")
+    place_second = np.full(len(second), -1, dtype=np.int64)
+    place_second[link["same_second"]] = place[link["same_first"]]
+    place_second[only_second] = len(around) + np.arange(len(only_second))
+    write_joint_lines(place, place_second, len(around) + len(only_second))
     # the first country's tiles near a station that it does not have, or that lies beyond its border
     from country_outlines import mark_countries
 
@@ -228,7 +259,13 @@ if mode == "prepare":
         asked = np.flatnonzero(near_places(own, np.column_stack([first["latitude"][home], first["longitude"][home]]), STRIP_TILE_METRES) & on_graph(own["latitude"], own["longitude"], 0))
         print(f"only a border strip of paths: {len(asked):,} tiles of the country near a station of the first take part")
     asked.astype("<i8").tofile(f"{work}/joint_own_tiles.bin")
-    own[asked].tofile(f"{work}/ticket_tiles.bin")
+    # The ticket's stations may be a long walk away: where the paths of the whole country came along, all its tiles are asked, as in one built here
+    for_ticket = asked
+    if strip_only and on_graph(own["latitude"], own["longitude"], 0).mean() >= WHOLE_NETWORK:
+        for_ticket = np.arange(len(own))
+        print("the paths of the whole country are there: all its tiles are asked for stations with the ticket")
+    for_ticket.astype("<i8").tofile(f"{work}/ticket_own_tiles.bin")
+    own[for_ticket].tofile(f"{work}/ticket_tiles.bin")
     np.concatenate([own[asked], chosen, fine]).tofile(f"{work}/joint_tiles.bin")
     print(f"stations: {len(second):,} of the neighbour, joint {len(around) + len(only_second):,}; tiles: {len(own):,} of the neighbour, {len(chosen):,} coarse and {len(fine):,} fine ones of the first country near its stations")
     sys.exit()
@@ -285,7 +322,7 @@ if mode == "ticket-finish":
     assert np.array_equal(own["h3"], cells)
     known = np.r_[pair(own["tile"], canonical[own["access_station"]]), pair(joint["tile"], joint_codes[joint["access_station"]])]
     tile, station, seconds, kind = np.fromfile(f"{work}/ticket/ticket.bin", dtype="<u4").reshape(-1, 4).T
-    tile = np.fromfile(f"{work}/joint_own_tiles.bin", dtype="<i8")[tile]
+    tile = np.fromfile(f"{work}/ticket_own_tiles.bin", dtype="<i8")[tile]
     codes = joint_codes[station]
     new = ~np.isin(pair(tile, codes), known)
     # A covered train station more than about two hours' walk away counts only where the list has no covered station:
@@ -388,5 +425,6 @@ if strip_only:
     new &= only_first(source) | only_first(target)
 write_container(f"{link_folder}/link-footpaths.bin", "link-footpaths", {
     "source": source[new].astype("<i4"), "target": target[new].astype("<i4"), "seconds": joint_paths["footpath_seconds"][new]}, True)
+add_apart_walks(link_folder)
 print(json.dumps(summary, indent=1))
 print(f"link: {int(more.sum()):,} more stations for the neighbour's tiles, {int(news.sum()):,} for the first country's; {len(tiles):,} tiles in all; {int(new.sum()):,} more footpaths (directed)")

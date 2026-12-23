@@ -1,0 +1,35 @@
+{
+ "rules": [
+  {
+   "operator": "Tallink Grupp AS",
+   "minutes": 30,
+   "at": {
+    "Mariehamn": 15
+   },
+   "source": "https://en.tallink.com/mariehamn-terminal"
+  },
+  {
+   "operator": "Viking Line",
+   "minutes": 30,
+   "at": {
+    "Mariehamn": 15
+   },
+   "assumed": true,
+   "source": "as Tallink on the same routes; the site refuses automated reading"
+  }
+ ],
+ "found": {
+  "Tallink Grupp AS": {
+   "ships": 127,
+   "stops on the way": 0,
+   "of them cut short by the stay": 0,
+   "starts cut short by midnight": 2
+  },
+  "Viking Line": {
+   "ships": 95,
+   "stops on the way": 0,
+   "of them cut short by the stay": 0,
+   "starts cut short by midnight": 4
+  }
+ }
+}

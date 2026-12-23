@@ -12,30 +12,27 @@
  "groups": {
   "coarse": {
    "tiles": 67121,
-   "access_entries": 218100,
+   "access_entries": 221082,
    "parts": [
     {
      "file": "coarse-000.bin",
      "tiles": 67121,
-     "access_entries": 218100,
-     "bytes": 1126787
+     "access_entries": 221082,
+     "bytes": 1135595
     }
    ]
   },
   "split": {
    "tiles": 138502,
-   "access_entries": 454442,
+   "access_entries": 471536,
    "parts": [
     {
      "file": "split-000.bin",
      "tiles": 138502,
-     "access_entries": 454442,
-     "bytes": 2231128
+     "access_entries": 471536,
+     "bytes": 2273064
     }
    ]
   }
- },
- "neither_residents_nor_a_station_within_an_hour": 24534,
- "residents_more_than_an_hour_from_a_station": 1934984,
- "tiles_without_any_station": 0
+ }
 }

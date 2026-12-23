@@ -1,6 +1,6 @@
 // The map: a street map in the background (if its service answers), the hexagons underneath its labels, the outline of
 // the selected tile and the markers of the places.
-import { settings } from "./settings.js?v=d3a78dd530";
+import { settings } from "./settings.js?v=4beb258973";
 
 const maplibregl = globalThis.maplibregl;
 const EMPTY = { type: "FeatureCollection", features: [] };
@@ -12,6 +12,9 @@ export const CREDITS = "Walking paths: © <a href=\"https://www.openstreetmap.or
 
 // handlers: { onSelect(latitude, longitude), onPoint(latitude, longitude, x, y), onPointLeft(), onMoved(), onBackground(isAvailable) }
 export function createMapView(container, handlers) {
+  // The map is drawn with WebGL; without it the library only throws a piece of JSON.
+  const probe = document.createElement("canvas");
+  if (!probe.getContext("webgl2") && !probe.getContext("webgl")) throw new Error("this browser cannot draw the map. It needs WebGL, which is switched off or missing here. Another browser may work.");
   const map = new maplibregl.Map({ container, style: PLAIN_STYLE, center: settings.firstView.centre, zoom: settings.firstView.zoom, minZoom: 4, maxZoom: 16,
     dragRotate: false, pitchWithRotate: false, touchPitch: false, attributionControl: false });
   map.touchZoomRotate.disableRotation();
@@ -39,6 +42,14 @@ export function createMapView(container, handlers) {
     map.addSource("overview", { type: "geojson", data: overviewData });
     map.addLayer({ id: "overview", type: "fill", source: "overview", filter: overviewFilter.shown, paint: { "fill-color": settings.notCalculatedYetColour, "fill-antialias": false, "fill-opacity": overviewFilter.opacity } }, below);
   }
+  // The hexagons as the graphics processor draws them (hexagonlayer.js), or null while the canvas is in use. They stand where the
+  // canvas picture stands: above the background, under the names.
+  let graphicsLayer = null;
+  function addGraphicsLayer() {
+    if (!graphicsLayer || !map.getLayer("hexagon-fill") || map.getLayer(graphicsLayer.id)) return;
+    const order = map.getLayersOrder();
+    map.addLayer(graphicsLayer, order[order.indexOf("hexagon-fill") + 1]);
+  }
   // Our layers have to be put back whenever the style changes.
   function addOwnLayers() {
     if (map.getSource("hexagons")) return;
@@ -64,8 +75,9 @@ export function createMapView(container, handlers) {
     map.addLayer({ id: "selection-halo", type: "line", source: "selection", paint: { "line-color": "#ffffff", "line-width": 5.5 } });
     map.addLayer({ id: "selection-line", type: "line", source: "selection", paint: { "line-color": "#0b0b0b", "line-width": 2.5 } });
   }
-  map.on("style.load", addOwnLayers);
-  map.on("load", addOwnLayers);
+  // After a lost graphics context the map library puts everything back by itself but such a layer.
+  map.on("style.load", () => { addOwnLayers(); addGraphicsLayer(); });
+  map.on("load", () => { addOwnLayers(); addGraphicsLayer(); });
   map.once("load", foldCredits);
 
   // The background map. The page works without it, so a failure only switches the note on.
@@ -87,7 +99,7 @@ export function createMapView(container, handlers) {
   map.on("mousemove", (event) => { if (performance.now() - touchedAt > 1000) handlers.onPoint(event.lngLat.lat, event.lngLat.lng, event.point.x, event.point.y); });
   map.on("mouseout", () => handlers.onPointLeft());
   // Whether the page itself brought the map to a point (showPoint) and the visitor has not moved it since: by hand, wheel, key or button.
-  let broughtByPage = false;
+  let broughtByPage = false, hereMarker = null;
   map.on("movestart", (event) => { if (event.originalEvent) broughtByPage = false; handlers.onPointLeft(); });
   map.on("moveend", () => handlers.onMoved());
   map.on("move", () => handlers.onMoving());
@@ -237,9 +249,25 @@ export function createMapView(container, handlers) {
       if (source) { source.setCoordinates(hexagonCorners); source.play(); map.triggerRepaint(); map.once("render", () => source.pause()); }
     },
     hexagonCanvas,
+    // Puts a layer of hexagonlayer.js in the place of the canvas picture, or takes it away again (null).
+    useGraphicsLayer(layer) {
+      if (graphicsLayer && map.getLayer(graphicsLayer.id)) map.removeLayer(graphicsLayer.id);
+      graphicsLayer = layer; addGraphicsLayer();
+      if (layer) { hexagonCanvas.width = hexagonCanvas.height = 2; this.showPicture(this.box(0)); }      // an empty picture
+    },
+    pictureOpacity: () => pictureOpacity,
     setSelection(ring) {
       selectionData = ring ? { type: "FeatureCollection", features: [{ type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: ring } }] } : EMPTY;
       const source = map.getSource("selection"); if (source) source.setData(selectionData);
+    },
+    // The name under the tile everything is compared with; null takes it away.
+    setHere(spot) {
+      if (hereMarker) { hereMarker.remove(); hereMarker = null; }
+      if (!spot) return;
+      const element = document.createElement("div"), stem = document.createElement("div"), badge = document.createElement("div");
+      element.className = "hereMarker"; stem.className = "hereStem"; badge.className = "hereBadge"; badge.textContent = spot.name;
+      element.append(stem, badge);
+      hereMarker = new maplibregl.Marker({ element, anchor: "top" }).setLngLat([spot.longitude, spot.latitude]).addTo(map);
     },
     // places: [{ latitude, longitude, label }]
     // rings: the closed outlines of the places' tiles, or none.
@@ -272,7 +300,7 @@ export function createMapView(container, handlers) {
     },
     // Without badges: show the badge and name of the place whose tile the pointer is on, or whose spot is within a few pixels.
     // ON TRIAL: another strength of the tiles than the page's own.
-    setPictureOpacity(opacity) { pictureOpacity = opacity; if (map.getLayer("hexagon-fill")) map.setPaintProperty("hexagon-fill", "raster-opacity", opacity); },
+    setPictureOpacity(opacity) { pictureOpacity = opacity; if (graphicsLayer) graphicsLayer.setOpacity(opacity); if (map.getLayer("hexagon-fill")) map.setPaintProperty("hexagon-fill", "raster-opacity", opacity); },
     revealMarkers(x, y, placeNumber, none, reach) {
       if (!badgesOnPointing) return;
       markers.forEach((marker, number) => {

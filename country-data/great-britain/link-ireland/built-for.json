@@ -1,0 +1,20 @@
+{
+ "ireland": {
+  "stations": "e96d25b2664792e94488aaafffe87110cc164ff496a924b59ae7cc63619e32d9",
+  "days": {
+   "weekday": "d0664d379e",
+   "friday": "44ea1d3969",
+   "saturday": "151f84e496",
+   "sunday": "6f776f2323"
+  }
+ },
+ "great-britain": {
+  "stations": "f341af9851f0e2ea7ffaa04263fc9bfab06dcc19184763ea7535abb8161be014",
+  "days": {
+   "weekday": "b5f3e7a7a6",
+   "friday": "e260616fec",
+   "saturday": "ac01422f41",
+   "sunday": "37c462a61d"
+  }
+ }
+}

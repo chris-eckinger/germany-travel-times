@@ -1,0 +1,8 @@
+{
+  "about": "Ordinary buses whose timetable has a time at some stops only and needs more than 80 km/h between two of them, so that prep/wrong_places.py would take them for trips on demand. Read by prep/repair_stops.py and prep/repair_built.py.",
+  "repairs": [],
+  "spread": [
+    {"line": "122B", "operator": "Härmän Liikenne Oy / Waltti.", "ends_stay": true, "why": "Seinäjoki to Alahärmä: stops between the stated times all carry the time of the stop before. The minutes are shared out by distance; stated times, start and end stay."},
+    {"line": "78B", "operator": "Härmän Liikenne Oy / Waltti.", "ends_stay": true, "why": "Kauhava to Hakokylä: as line 122B."}
+  ]
+}

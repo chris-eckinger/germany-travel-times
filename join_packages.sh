@@ -18,7 +18,7 @@ for entry in "$@"; do package[${entry%%=*}]=$(cd "${entry#*=}" && pwd); done
 cd "$workspace"
 # copies, because these scripts look for data/ beside their own folder; links where that does not matter
 rm -rf "${workspace:?}/prep" "${workspace:?}/checks"; mkdir checks; cp -rL "$repository/prep" prep; (cd "$repository/checks" && tar -c --exclude=screenshots .) | tar -x -C checks
-for name in walking web engine build_country.sh package_countries.py; do ln -sfn "$repository/$name" "$name"; done
+for name in walking web engine countries build_country.sh package_countries.py; do ln -sfn "$repository/$name" "$name"; done
 # the countries in the order of countries.json: the later one of a pair holds the link
 ordered=$(python3 -I - "$settings" "${!package[@]}" <<'P'
 import json, sys
