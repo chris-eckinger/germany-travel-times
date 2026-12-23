@@ -46,7 +46,7 @@ for name in ("border-strip.bin", "timetable.zip"):
 
 # tiles with their walks, without walks over the sea or of 18.2 hours and more
 subprocess.run([sys.executable, "-I", os.path.join(HERE, "..", "..", "walking", "pack_own_tables.py"), f"{work}/tiles_on_land", f"{work}/walk", output,
-                f"{work}/connected_graph", f"{work}/land_around.geojson"], check=True)
+                f"{work}/connected_graph", f"{work}/land_around.geojson", f"{work}/outline.geojson"], check=True)
 counts = json.load(open(f"{output}/tiles.json"))["counts"]
 parts = [read_container(path)[1] for name in ("coarse", "split") for path in sorted(glob.glob(f"{output}/{name}-*.bin"))]
 before = np.cumsum([0] + [len(part["access_stations"]) for part in parts])

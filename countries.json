@@ -172,8 +172,8 @@
    "timetable": {
     "url": "https://www.visimarsrutai.lt/gtfs/",
     "publisher": "Lietuvos transporto saugos administracija (Lithuanian Transport Safety Administration)",
-    "licence": "not stated",
-    "licence_url": ""
+    "licence": "CC BY 4.0",
+    "licence_url": "https://creativecommons.org/licenses/by/4.0/"
    },
    "walking_paths_url": "https://ftp5.gwdg.de/pub/misc/openstreetmap/download.geofabrik.de/europe-latest.osm.pbf",
    "ticket_rule": "nowhere",
@@ -185,7 +185,9 @@
     "germany",
     "sweden"
    ],
-   "notes": []
+   "notes": [
+    "“D-Ticket only” counts nothing in Lithuania."
+   ]
   },
   "finland": {
    "name": "Finland",

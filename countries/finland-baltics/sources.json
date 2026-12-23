@@ -158,8 +158,8 @@
     "key": "national",
     "file": "lt/all.zip",
     "address": "https://www.visimarsrutai.lt/gtfs/gtfs_all.zip",
-    "licence": "not stated",
-    "cleared": false,
+    "licence": "CC BY 4.0",
+    "cleared": true,
     "fetched": "20261222",
     "other_days": [
      {
