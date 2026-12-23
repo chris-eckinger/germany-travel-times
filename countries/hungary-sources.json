@@ -495,7 +495,7 @@
   },
   {
    "name": "volanbusz",
-   "title": "Coaches in the whole country, and town buses of 57 towns",
+   "title": "Coaches in the whole country, and town buses of many towns",
    "publisher": "MÁV Személyszállítási Zrt. (formerly Volánbusz)",
    "read_from": "https://gtfs.kti.hu/public-gtfs/volanbusz_gtfs.zip",
    "origin": "https://gtfs.kti.hu/public-gtfs/volanbusz_gtfs.zip",
