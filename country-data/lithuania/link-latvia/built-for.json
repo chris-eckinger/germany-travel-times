@@ -1,0 +1,20 @@
+{
+ "latvia": {
+  "stations": "81f59c4697923fdf277deea5bf4ef26c107758df2636695aa94117f1ac1360ec",
+  "days": {
+   "weekday": "173354ca23",
+   "friday": "5a44420856",
+   "saturday": "ffffb83bbd",
+   "sunday": "890cd392bf"
+  }
+ },
+ "lithuania": {
+  "stations": "ce540819df747d2ff9706558ba823fb587715f3c22ede393113cf50a2d538d63",
+  "days": {
+   "weekday": "a4c16f1744",
+   "friday": "2aeb3b69ff",
+   "saturday": "7de675cbe0",
+   "sunday": "61f57eb783"
+  }
+ }
+}

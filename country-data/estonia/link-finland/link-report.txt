@@ -1,0 +1,66 @@
+stations of finland within 500 m of one of estonia: 3; of estonia: 4
+
+== weekday: trips touching the common stations: finland 24, estonia 654
+  matched trips by line (finland, estonia): trips, fewest shared stops, most stops of the shorter trip not shared, largest difference in seconds
+  seams put together: 0
+  inside the other country and unknown to its own feed, dropped: 0
+  dropped, because the country's own feed does not know them: 0
+  kept, though the other feed does not know them (the trip crosses the border): 0
+
+== friday: trips touching the common stations: finland 24, estonia 654
+  matched trips by line (finland, estonia): trips, fewest shared stops, most stops of the shorter trip not shared, largest difference in seconds
+  seams put together: 0
+  inside the other country and unknown to its own feed, dropped: 0
+  dropped, because the country's own feed does not know them: 0
+  kept, though the other feed does not know them (the trip crosses the border): 0
+
+== saturday: trips touching the common stations: finland 23, estonia 471
+  matched trips by line (finland, estonia): trips, fewest shared stops, most stops of the shorter trip not shared, largest difference in seconds
+  seams put together: 0
+  inside the other country and unknown to its own feed, dropped: 0
+  dropped, because the country's own feed does not know them: 0
+  kept, though the other feed does not know them (the trip crosses the border): 0
+
+== sunday: trips touching the common stations: finland 26, estonia 471
+  matched trips by line (finland, estonia): trips, fewest shared stops, most stops of the shorter trip not shared, largest difference in seconds
+  seams put together: 0
+  inside the other country and unknown to its own feed, dropped: 0
+  dropped, because the country's own feed does not know them: 0
+  kept, though the other feed does not know them (the trip crosses the border): 0
+
+seconds between the two halves at a seam: 
+
+the same station in both countries: 0
+  1.9 km from the stop of that name in estonia, no walks estimated: Tallinn
+
+stops without a partner, inside the other country or in one without a file, with stops of the other file near them: 0
+
+== weekday: stays although the other file has it too, because a ride inside its own country would be lost: 0
+
+== friday: stays although the other file has it too, because a ride inside its own country would be lost: 0
+
+== saturday: stays although the other file has it too, because a ride inside its own country would be lost: 0
+
+== sunday: stays although the other file has it too, because a ride inside its own country would be lost: 0
+
+== weekday: trips per border section, both directions (finland's feed, estonia's feed, joined)
+  bus     17    0    17   Helsinki - Tallinn
+  bus      2    0     2   Mariehamn - Tallinn
+== weekday: doubtful, 0
+== weekday: 0 joined trips with 0 hops take the place of 0 trips of finland and 0 of estonia; 0 hops not covered; places where the joined trip changes station 0; 784 bytes
+
+== friday: trips per border section, both directions (finland's feed, estonia's feed, joined)
+  bus     17    0    17   Helsinki - Tallinn
+== friday: doubtful, 0
+== friday: 0 joined trips with 0 hops take the place of 0 trips of finland and 0 of estonia; 0 hops not covered; places where the joined trip changes station 0; 784 bytes
+
+== saturday: trips per border section, both directions (finland's feed, estonia's feed, joined)
+  bus     17    0    17   Helsinki - Tallinn
+== saturday: doubtful, 0
+== saturday: 0 joined trips with 0 hops take the place of 0 trips of finland and 0 of estonia; 0 hops not covered; places where the joined trip changes station 0; 784 bytes
+
+== sunday: trips per border section, both directions (finland's feed, estonia's feed, joined)
+  bus     17    0    17   Helsinki - Tallinn
+  bus      2    0     2   Mariehamn - Tallinn
+== sunday: doubtful, 0
+== sunday: 0 joined trips with 0 hops take the place of 0 trips of finland and 0 of estonia; 0 hops not covered; places where the joined trip changes station 0; 784 bytes
