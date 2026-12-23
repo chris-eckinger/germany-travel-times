@@ -30,7 +30,7 @@ const reader = await WebAssembly.compile(fs.readFileSync(path.join(repository, "
 const borders = settings.colourRanges.flatMap((range) => [...range.borders, range.upTo]).slice(0, -1);
 const stepOf = (value) => { let step = 0; while (step < borders.length && value >= borders[step]) step++; return step; };
 const shares = new Float64Array(24);
-for (const [hours, weight] of [[[6, 7, 8, 9], 2], [[10, 11, 12, 13, 14, 15], 1], [[16, 17, 18, 19], 2], [[20, 21, 22, 23, 0, 1, 2, 3, 4, 5], 1]]) for (const hour of hours) shares[hour] = weight / 6 / hours.length;
+for (const [hours, weight] of [[[6, 7, 8, 9], 2], [[10, 11, 12, 13, 14, 15], 1], [[16, 17, 18, 19], 2], [[20, 21, 22, 23, 0, 1, 2, 3, 4, 5], 0]]) for (const hour of hours) shares[hour] = weight / 5 / hours.length;
 const files = manifest.lists.flatMap((list) => Object.entries(list.files).map(([view, file]) => ({ list: list.name, view, file: file.file, bytes: file.bytes })));
 const total = { files: 0, bytes: 0, values: 0, sameStep: 0, within2: 0, error: 0, tiles: 0, sameStepShown: 0, shortTiles: 0, shortSame: 0 }, worst = { sameStep: 1, sameStepShown: 1, minutes: 0, shownMinutes: 0, bias: 0, shortSame: 1 };
 for (const [index, entry] of files.entries()) {
