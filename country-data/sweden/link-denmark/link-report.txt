@@ -785,8 +785,8 @@ stations of denmark within 500 m of one of sweden: 178; of sweden: 229
        1  sweden's feed, partly inside denmark: bus 604 (Vy bus4you)
 
 seconds between the two halves at a seam: 
-
   184 m apart, kept as a station of its own beside Stockholm Centralstation: Stockholm C | Stockholm City station
+
 the same station in both countries: 74
   2581 m  Kalmar S St.  =  Kalmar Centralstation  (74 trips in common)
    212 m  Varberg St.  =  Varberg station  (168 trips in common)
@@ -885,67 +885,67 @@ the same station in both countries: 74
   bus      8    0     8   Rønne Havn (færge) - Ystad Havn (færge)
   rail   168  168   168   Hyllie St. - Københavns Lufthavn St.
   rail     3    3     3   København Syd St. - Malmö C
-== weekday: doubtful, 61
+== weekday: doubtful, 254
   run apart beyond the shared part, kept apart: denmark 803 (Skånetrafiken) Alvesta St. 6:40 > Kalmar S St. 7:59 | sweden 20003 (Öresundståg) Alvesta station 6:40 > Kalmar Centralstation 7:59
   run apart beyond the shared part, kept apart: denmark 803 (Skånetrafiken) Kalmar S St. 21:00 > Växjö C 22:07 | sweden 20124 (Öresundståg) Kalmar Centralstation 21:00 > Växjö station 22:07
   run apart beyond the shared part, kept apart: denmark 803 (Skånetrafiken) Växjö C 5:52 > Kalmar S St. 6:59 | sweden 20001 (Öresundståg) Växjö station 5:52 > Kalmar Centralstation 6:59
+  run apart beyond the shared part, not added to a trip put together: denmark E (DSB S-tog) Køge St. 7:35 > Holte St. 8:44 | denmark 806 (Skånetrafiken) Helsingborg Centralstation 6:40 > Østerport St. 8:19
+  run apart beyond the shared part, not added to a trip put together: denmark E (DSB S-tog) Køge St. 8:35 > Holte St. 9:44 | denmark 806 (Skånetrafiken) Helsingborg Centralstation 7:40 > Østerport St. 9:19
+  run apart beyond the shared part, not added to a trip put together: denmark E (DSB S-tog) Køge St. 15:35 > Holte St. 16:44 | denmark 806 (Skånetrafiken) Helsingborg Centralstation 14:40 > Østerport St. 16:19
+  run apart beyond the shared part, not added to a trip put together: denmark E (DSB S-tog) Køge St. 16:35 > Holte St. 17:44 | denmark 806 (Skånetrafiken) Helsingborg Centralstation 15:40 > Østerport St. 17:19
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Hundige St. 6:37 > Hillerød St. 7:41 | denmark 805 (Skånetrafiken) Helsingborg Centralstation 5:36 > Østerport St. 7:07
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Hundige St. 7:37 > Hillerød St. 8:41 | denmark 804 (Skånetrafiken) Halmstad Centralstation 5:39 > Østerport St. 8:07
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Hundige St. 7:47 > Hillerød St. 8:51 | denmark 806 (Skånetrafiken) Helsingborg Centralstation 6:40 > Østerport St. 8:19
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Hundige St. 8:07 > Hillerød St. 9:11 | denmark 804 (Skånetrafiken) Göteborg Centralstation 4:55 > Østerport St. 8:37
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Hundige St. 8:37 > Hillerød St. 9:41 | denmark 804 (Skånetrafiken) Göteborg Centralstation 5:25 > Østerport St. 9:07
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Hundige St. 8:47 > Hillerød St. 9:51 | denmark 806 (Skånetrafiken) Helsingborg Centralstation 7:40 > Østerport St. 9:19
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Hundige St. 9:07 > Hillerød St. 10:11 | denmark 804 (Skånetrafiken) Göteborg Centralstation 5:55 > Østerport St. 9:37
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Hundige St. 9:37 > Hillerød St. 10:41 | denmark 804 (Skånetrafiken) Göteborg Centralstation 6:25 > Østerport St. 10:07
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Hundige St. 10:07 > Hillerød St. 11:11 | denmark 804 (Skånetrafiken) Göteborg Centralstation 6:55 > Østerport St. 10:37
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Hundige St. 10:37 > Hillerød St. 11:41 | denmark 804 (Skånetrafiken) Göteborg Centralstation 7:25 > Østerport St. 11:07
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Hundige St. 11:07 > Hillerød St. 12:11 | denmark 804 (Skånetrafiken) Göteborg Centralstation 7:55 > Østerport St. 11:37
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Hundige St. 11:37 > Hillerød St. 12:41 | denmark 805 (Skånetrafiken) Helsingborg Centralstation 10:36 > Østerport St. 12:07
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Hundige St. 12:07 > Hillerød St. 13:11 | denmark 804 (Skånetrafiken) Göteborg Centralstation 8:55 > Østerport St. 12:37
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Hundige St. 12:37 > Hillerød St. 13:41 | denmark 805 (Skånetrafiken) Helsingborg Centralstation 11:36 > Østerport St. 13:07
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Hundige St. 13:07 > Hillerød St. 14:11 | denmark 804 (Skånetrafiken) Göteborg Centralstation 9:55 > Østerport St. 13:37
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Hundige St. 13:37 > Hillerød St. 14:41 | denmark 805 (Skånetrafiken) Helsingborg Centralstation 12:36 > Østerport St. 14:07
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Hundige St. 14:07 > Hillerød St. 15:11 | denmark 804 (Skånetrafiken) Göteborg Centralstation 10:55 > Østerport St. 14:37
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Hundige St. 14:37 > Hillerød St. 15:41 | denmark 805 (Skånetrafiken) Helsingborg Centralstation 13:36 > Østerport St. 15:07
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Hundige St. 15:07 > Hillerød St. 16:11 | denmark 804 (Skånetrafiken) Göteborg Centralstation 11:55 > Østerport St. 15:37
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Hundige St. 15:37 > Hillerød St. 16:41 | denmark 805 (Skånetrafiken) Helsingborg Centralstation 14:36 > Østerport St. 16:07
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Hundige St. 15:47 > Hillerød St. 16:51 | denmark 806 (Skånetrafiken) Helsingborg Centralstation 14:40 > Østerport St. 16:19
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Hundige St. 16:07 > Hillerød St. 17:11 | denmark 804 (Skånetrafiken) Göteborg Centralstation 12:55 > Østerport St. 16:37
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Hundige St. 16:37 > Hillerød St. 17:41 | denmark 804 (Skånetrafiken) Halmstad Centralstation 14:44 > Østerport St. 17:07
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Hundige St. 16:47 > Hillerød St. 17:51 | denmark 806 (Skånetrafiken) Helsingborg Centralstation 15:40 > Østerport St. 17:19
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Hundige St. 17:07 > Hillerød St. 18:11 | denmark 804 (Skånetrafiken) Göteborg Centralstation 13:55 > Østerport St. 17:37
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Hundige St. 17:37 > Hillerød St. 18:41 | denmark 804 (Skånetrafiken) Göteborg Centralstation 14:25 > Østerport St. 18:07
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Hundige St. 18:37 > Hillerød St. 19:41 | denmark 804 (Skånetrafiken) Göteborg Centralstation 15:25 > Østerport St. 19:07
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Hundige St. 6:07 > Hillerød St. 7:11 | denmark 804 (Skånetrafiken) Helsingborg Centralstation 5:06 > Østerport St. 6:37
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Hundige St. 7:07 > Hillerød St. 8:11 | denmark 804 (Skånetrafiken) Halmstad Centralstation 5:13 > Østerport St. 7:37
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Hundige St. 18:07 > Hillerød St. 19:15 | denmark 804 (Skånetrafiken) Göteborg Centralstation 14:55 > Østerport St. 18:37
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Hundige St. 19:07 > Hillerød St. 20:15 | denmark 804 (Skånetrafiken) Göteborg Centralstation 15:55 > Østerport St. 19:37
+  run apart beyond the shared part, not added to a trip put together: denmark B (DSB S-tog) Høje Taastrup St. 7:10 > Farum St. 8:15 | denmark 806 (Skånetrafiken) Helsingborg Centralstation 6:10 > Østerport St. 7:43
+  run apart beyond the shared part, not added to a trip put together: denmark B (DSB S-tog) Høje Taastrup St. 8:10 > Farum St. 9:15 | denmark 806 (Skånetrafiken) Helsingborg Centralstation 7:10 > Østerport St. 8:43
+  run apart beyond the shared part, not added to a trip put together: denmark B (DSB S-tog) Høje Taastrup St. 16:10 > Farum St. 17:15 | denmark 806 (Skånetrafiken) Helsingborg Centralstation 15:10 > Østerport St. 16:43
+  run apart beyond the shared part, not added to a trip put together: denmark B (DSB S-tog) Høje Taastrup St. 17:10 > Farum St. 18:15 | denmark 806 (Skånetrafiken) Helsingborg Centralstation 16:10 > Østerport St. 17:43
   run apart beyond the shared part, kept apart: denmark 803 (Skånetrafiken) Østerport St. 22:04 > Hässleholm C 23:44 | sweden 1288 (Skånetrafiken) Trelleborg Centralstation 22:20 > Lund Centralstation 23:11
-  few shared stops, kept apart: denmark 802 (Skånetrafiken) København H 23:44 > Lund C 24:39 | sweden 1242 (Skånetrafiken) Trelleborg Centralstation 23:50 > Hässleholm Centralstation 25:32
-  few shared stops, kept apart: denmark 803 (Skånetrafiken) Østerport St. 23:03 > Lund C 24:13 | sweden 1290 (Skånetrafiken) Trelleborg Centralstation 23:20 > Lund Centralstation 24:11
-  few shared stops, not added to a trip put together: sweden 11922 (Skånetrafiken) Malmö Svågertorp station 17:17 > Hässleholm Centralstation 18:21 | denmark 806 (Skånetrafiken) Østerport St. 16:40 > Helsingborg Centralstation 18:19
-  few shared stops, kept apart: denmark 802 (Skånetrafiken) Østerport St. 21:34 > Kristiansstad C 23:33 | sweden 1238 (Skånetrafiken) Trelleborg Centralstation 21:50 > Kristianstad Centralstation 23:56
-  few shared stops, kept apart: denmark 803 (Skånetrafiken) Østerport St. 6:04 > Växjö C 8:51 | sweden 1256 (Skånetrafiken) Trelleborg Centralstation 6:20 > Höör station 7:43
-  few shared stops, kept apart: denmark 803 (Skånetrafiken) Østerport St. 10:04 > Växjö C 12:51 | sweden 1264 (Skånetrafiken) Trelleborg Centralstation 10:20 > Höör station 11:43
-  few shared stops, kept apart: denmark 803 (Skånetrafiken) Østerport St. 16:01 > Växjö C 18:55 | sweden 1276 (Skånetrafiken) Trelleborg Centralstation 16:20 > Höör station 17:43
-  few shared stops, kept apart: denmark 803 (Skånetrafiken) Østerport St. 18:01 > Växjö C 20:51 | sweden 1280 (Skånetrafiken) Trelleborg Centralstation 18:20 > Höör station 19:43
-  few shared stops, kept apart: denmark 803 (Skånetrafiken) Østerport St. 20:04 > Växjö C 22:50 | sweden 1284 (Skånetrafiken) Trelleborg Centralstation 20:20 > Lund Centralstation 21:11
-  few shared stops, kept apart: denmark 803 (Skånetrafiken) Østerport St. 21:04 > Växjö C 23:50 | sweden 1286 (Skånetrafiken) Trelleborg Centralstation 21:20 > Lund Centralstation 22:11
-  few shared stops, kept apart: denmark 802 (Skånetrafiken) Østerport St. 4:34 > Karlskrona C 8:12 | sweden 1204 (Skånetrafiken) Trelleborg Centralstation 4:50 > Kristianstad Centralstation 6:56
-  few shared stops, kept apart: denmark 802 (Skånetrafiken) Østerport St. 5:34 > Karlskrona C 9:12 | sweden 1206 (Skånetrafiken) Trelleborg Centralstation 5:50 > Kristianstad Centralstation 7:56
-  few shared stops, kept apart: denmark 802 (Skånetrafiken) Østerport St. 6:34 > Karlskrona C 10:12 | sweden 1208 (Skånetrafiken) Trelleborg Centralstation 6:50 > Kristianstad Centralstation 8:56
-  few shared stops, kept apart: denmark 802 (Skånetrafiken) Østerport St. 7:31 > Karlskrona C 11:12 | sweden 1210 (Skånetrafiken) Trelleborg Centralstation 7:50 > Kristianstad Centralstation 9:56
-  few shared stops, kept apart: denmark 802 (Skånetrafiken) Østerport St. 8:31 > Karlskrona C 12:12 | sweden 1212 (Skånetrafiken) Trelleborg Centralstation 8:50 > Kristianstad Centralstation 10:56
-  few shared stops, kept apart: denmark 802 (Skånetrafiken) Østerport St. 9:31 > Karlskrona C 13:12 | sweden 1214 (Skånetrafiken) Trelleborg Centralstation 9:50 > Kristianstad Centralstation 11:56
-  few shared stops, kept apart: denmark 802 (Skånetrafiken) Østerport St. 10:34 > Karlskrona C 14:12 | sweden 1216 (Skånetrafiken) Trelleborg Centralstation 10:50 > Kristianstad Centralstation 12:56
-  few shared stops, kept apart: denmark 802 (Skånetrafiken) Østerport St. 11:34 > Karlskrona C 15:12 | sweden 1218 (Skånetrafiken) Trelleborg Centralstation 11:50 > Kristianstad Centralstation 13:56
-  few shared stops, kept apart: denmark 802 (Skånetrafiken) Østerport St. 12:34 > Karlskrona C 16:12 | sweden 1220 (Skånetrafiken) Trelleborg Centralstation 12:50 > Kristianstad Centralstation 14:56
-  few shared stops, kept apart: denmark 802 (Skånetrafiken) Østerport St. 13:34 > Karlskrona C 17:12 | sweden 1222 (Skånetrafiken) Trelleborg Centralstation 13:50 > Kristianstad Centralstation 15:56
-  few shared stops, kept apart: denmark 802 (Skånetrafiken) Østerport St. 14:34 > Karlskrona C 18:12 | sweden 1224 (Skånetrafiken) Trelleborg Centralstation 14:50 > Kristianstad Centralstation 16:56
-  few shared stops, kept apart: denmark 802 (Skånetrafiken) Østerport St. 15:34 > Karlskrona C 19:12 | sweden 1226 (Skånetrafiken) Trelleborg Centralstation 15:50 > Kristianstad Centralstation 17:56
-  few shared stops, kept apart: denmark 802 (Skånetrafiken) Østerport St. 16:31 > Karlskrona C 20:12 | sweden 1228 (Skånetrafiken) Trelleborg Centralstation 16:50 > Kristianstad Centralstation 18:56
-  few shared stops, kept apart: denmark 802 (Skånetrafiken) Østerport St. 17:31 > Karlskrona C 21:12 | sweden 1230 (Skånetrafiken) Trelleborg Centralstation 17:50 > Kristianstad Centralstation 19:56
-  few shared stops, kept apart: denmark 802 (Skånetrafiken) Østerport St. 18:31 > Karlskrona C 22:12 | sweden 1232 (Skånetrafiken) Trelleborg Centralstation 18:50 > Kristianstad Centralstation 20:56
-  few shared stops, kept apart: denmark 802 (Skånetrafiken) Østerport St. 19:34 > Karlskrona C 23:12 | sweden 1234 (Skånetrafiken) Trelleborg Centralstation 19:50 > Kristianstad Centralstation 21:56
-  few shared stops, kept apart: denmark 802 (Skånetrafiken) Østerport St. 20:34 > Karlskrona C 24:12 | sweden 1236 (Skånetrafiken) Trelleborg Centralstation 20:50 > Kristianstad Centralstation 22:56
-  few shared stops, kept apart: denmark 803 (Skånetrafiken) Østerport St. 5:04 > Kalmar S St. 8:59 | sweden 1254 (Skånetrafiken) Trelleborg Centralstation 5:20 > Höör station 6:43
-  few shared stops, kept apart: denmark 803 (Skånetrafiken) Østerport St. 7:01 > Kalmar S St. 10:59 | sweden 1258 (Skånetrafiken) Trelleborg Centralstation 7:20 > Höör station 8:43
-  few shared stops, kept apart: denmark 803 (Skånetrafiken) Østerport St. 8:01 > Kalmar S St. 11:59 | sweden 1260 (Skånetrafiken) Trelleborg Centralstation 8:20 > Höör station 9:43
-  few shared stops, kept apart: denmark 803 (Skånetrafiken) Østerport St. 9:01 > Kalmar S St. 12:59 | sweden 1262 (Skånetrafiken) Trelleborg Centralstation 9:20 > Höör station 10:43
-  few shared stops, kept apart: denmark 803 (Skånetrafiken) Østerport St. 11:04 > Kalmar S St. 14:59 | sweden 1266 (Skånetrafiken) Trelleborg Centralstation 11:20 > Höör station 12:43
-  few shared stops, kept apart: denmark 803 (Skånetrafiken) Østerport St. 12:04 > Kalmar S St. 15:59 | sweden 1268 (Skånetrafiken) Trelleborg Centralstation 12:20 > Höör station 13:43
-  few shared stops, kept apart: denmark 803 (Skånetrafiken) Østerport St. 13:04 > Kalmar S St. 16:59 | sweden 1270 (Skånetrafiken) Trelleborg Centralstation 13:20 > Höör station 14:43
-  few shared stops, kept apart: denmark 803 (Skånetrafiken) Østerport St. 14:04 > Kalmar S St. 17:59 | sweden 1272 (Skånetrafiken) Trelleborg Centralstation 14:20 > Höör station 15:43
-  few shared stops, kept apart: denmark 803 (Skånetrafiken) Østerport St. 17:01 > Kalmar S St. 20:59 | sweden 1278 (Skånetrafiken) Trelleborg Centralstation 17:20 > Höör station 18:43
-  few shared stops, kept apart: denmark 803 (Skånetrafiken) Østerport St. 19:01 > Kalmar S St. 22:59 | sweden 1282 (Skånetrafiken) Trelleborg Centralstation 19:20 > Lund Centralstation 20:11
-  few shared stops, kept apart: denmark 803 (Skånetrafiken) Lund C 5:51 > Østerport St. 6:52 | sweden 1257 (Skånetrafiken) Hässleholm Centralstation 5:03 > Trelleborg Centralstation 6:40
-  run apart beyond the shared part, not added to a trip put together: sweden 489 (SJ) Göteborg Centralstation 15:39 > Malmö Centralstation 17:57 | denmark 806 (Skånetrafiken) Helsingborg Centralstation 17:10 > Malmö Hyllie station 18:06
-  run apart beyond the shared part, not added to a trip put together: sweden 487 (SJ) Göteborg Centralstation 13:39 > Malmö Centralstation 15:57 | denmark 806 (Skånetrafiken) Helsingborg Centralstation 15:10 > Østerport St. 16:43
-  few shared stops, kept apart: denmark 803 (Skånetrafiken) Kalmar S St. 6:00 > Østerport St. 9:52 | sweden 1263 (Skånetrafiken) Höör station 8:16 > Trelleborg Centralstation 9:40
-  few shared stops, kept apart: denmark 803 (Skånetrafiken) Kalmar S St. 7:00 > Østerport St. 10:52 | sweden 1265 (Skånetrafiken) Höör station 9:16 > Trelleborg Centralstation 10:40
-  few shared stops, kept apart: denmark 803 (Skånetrafiken) Kalmar S St. 8:00 > Østerport St. 11:52 | sweden 1267 (Skånetrafiken) Höör station 10:16 > Trelleborg Centralstation 11:40
-  few shared stops, kept apart: denmark 803 (Skånetrafiken) Kalmar S St. 9:00 > Østerport St. 12:52 | sweden 1269 (Skånetrafiken) Höör station 11:16 > Trelleborg Centralstation 12:40
-  few shared stops, kept apart: denmark 803 (Skånetrafiken) Kalmar S St. 11:00 > Østerport St. 14:52 | sweden 1273 (Skånetrafiken) Höör station 13:16 > Trelleborg Centralstation 14:40
-  few shared stops, kept apart: denmark 803 (Skånetrafiken) Kalmar S St. 13:00 > Østerport St. 16:52 | sweden 1277 (Skånetrafiken) Höör station 15:16 > Trelleborg Centralstation 16:40
-  few shared stops, kept apart: denmark 803 (Skånetrafiken) Kalmar S St. 14:00 > Østerport St. 17:52 | sweden 1279 (Skånetrafiken) Höör station 16:16 > Trelleborg Centralstation 17:40
-  few shared stops, kept apart: denmark 803 (Skånetrafiken) Kalmar S St. 15:00 > Østerport St. 18:52 | sweden 1281 (Skånetrafiken) Höör station 17:16 > Trelleborg Centralstation 18:40
-  few shared stops, kept apart: denmark 803 (Skånetrafiken) Kalmar S St. 17:00 > Østerport St. 20:52 | sweden 1285 (Skånetrafiken) Höör station 19:16 > Trelleborg Centralstation 20:40
-  few shared stops, kept apart: denmark 803 (Skånetrafiken) Kalmar S St. 18:00 > Østerport St. 21:52 | sweden 1287 (Skånetrafiken) Höör station 20:16 > Trelleborg Centralstation 21:40
-  few shared stops, kept apart: denmark 803 (Skånetrafiken) Kalmar S St. 19:00 > Østerport St. 22:52 | sweden 1289 (Skånetrafiken) Lund Centralstation 21:49 > Trelleborg Centralstation 22:40
-  few shared stops, kept apart: denmark 803 (Skånetrafiken) Växjö C 5:09 > Østerport St. 7:52 | sweden 1259 (Skånetrafiken) Höör station 6:21 > Trelleborg Centralstation 7:40
-  few shared stops, kept apart: denmark 803 (Skånetrafiken) Växjö C 6:05 > Østerport St. 8:52 | sweden 1261 (Skånetrafiken) Höör station 7:21 > Trelleborg Centralstation 8:40
-  few shared stops, kept apart: denmark 803 (Skånetrafiken) Växjö C 11:05 > Østerport St. 13:52 | sweden 1271 (Skånetrafiken) Höör station 12:16 > Trelleborg Centralstation 13:40
-  few shared stops, kept apart: denmark 803 (Skånetrafiken) Växjö C 13:03 > Østerport St. 15:52 | sweden 1275 (Skånetrafiken) Höör station 14:16 > Trelleborg Centralstation 15:40
-  few shared stops, kept apart: denmark 803 (Skånetrafiken) Växjö C 17:05 > Østerport St. 19:52 | sweden 1283 (Skånetrafiken) Höör station 18:16 > Trelleborg Centralstation 19:40
+  run apart beyond the shared part, not added to a trip put together: denmark H (DSB S-tog) Østerport St. 6:51 > Ballerup St. 7:26 | denmark 804 (Skånetrafiken) Østerport St. 6:49 > Halmstad Centralstation 9:18
+  run apart beyond the shared part, not added to a trip put together: denmark H (DSB S-tog) Østerport St. 7:11 > Ballerup St. 7:46 | denmark 806 (Skånetrafiken) Østerport St. 7:10 > Helsingborg Centralstation 8:49
+  run apart beyond the shared part, not added to a trip put together: denmark H (DSB S-tog) Østerport St. 7:51 > Ballerup St. 8:26 | denmark 805 (Skånetrafiken) Østerport St. 7:49 > Helsingborg Centralstation 9:24
+  run apart beyond the shared part, not added to a trip put together: denmark H (DSB S-tog) Østerport St. 8:11 > Ballerup St. 8:46 | denmark 806 (Skånetrafiken) Østerport St. 8:10 > Helsingborg Centralstation 9:49
+  run apart beyond the shared part, not added to a trip put together: denmark H (DSB S-tog) Østerport St. 8:51 > Ballerup St. 9:26 | denmark 805 (Skånetrafiken) Østerport St. 8:49 > Helsingborg Centralstation 10:24
+  run apart beyond the shared part, not added to a trip put together: denmark H (DSB S-tog) Østerport St. 9:51 > Ballerup St. 10:26 | denmark 805 (Skånetrafiken) Østerport St. 9:49 > Helsingborg Centralstation 11:24
+  run apart beyond the shared part, not added to a trip put together: denmark H (DSB S-tog) Østerport St. 10:51 > Ballerup St. 11:26 | denmark 805 (Skånetrafiken) Østerport St. 10:49 > Helsingborg Centralstation 12:24
+  run apart beyond the shared part, not added to a trip put together: denmark H (DSB S-tog) Østerport St. 11:51 > Ballerup St. 12:26 | denmark 805 (Skånetrafiken) Østerport St. 11:49 > Helsingborg Centralstation 13:24
+  run apart beyond the shared part, not added to a trip put together: denmark H (DSB S-tog) Østerport St. 12:51 > Ballerup St. 13:26 | denmark 804 (Skånetrafiken) Østerport St. 12:49 > Göteborg Centralstation 16:35
+  run apart beyond the shared part, not added to a trip put together: denmark H (DSB S-tog) Østerport St. 13:51 > Ballerup St. 14:26 | denmark 804 (Skånetrafiken) Østerport St. 13:49 > Göteborg Centralstation 17:35
+  run apart beyond the shared part, not added to a trip put together: denmark H (DSB S-tog) Østerport St. 14:51 > Ballerup St. 15:26 | denmark 804 (Skånetrafiken) Østerport St. 14:49 > Göteborg Centralstation 18:35
+  run apart beyond the shared part, not added to a trip put together: denmark H (DSB S-tog) Østerport St. 15:51 > Ballerup St. 16:26 | denmark 804 (Skånetrafiken) Østerport St. 15:49 > Göteborg Centralstation 19:35
+  run apart beyond the shared part, not added to a trip put together: denmark H (DSB S-tog) Østerport St. 16:11 > Ballerup St. 16:46 | denmark 806 (Skånetrafiken) Østerport St. 16:10 > Helsingborg Centralstation 17:50
+  run apart beyond the shared part, not added to a trip put together: denmark H (DSB S-tog) Østerport St. 16:51 > Ballerup St. 17:26 | denmark 805 (Skånetrafiken) Østerport St. 16:49 > Helsingborg Centralstation 18:24
+  run apart beyond the shared part, not added to a trip put together: denmark H (DSB S-tog) Østerport St. 17:11 > Ballerup St. 17:46 | denmark 806 (Skånetrafiken) Østerport St. 17:10 > Helsingborg Centralstation 18:49
+  run apart beyond the shared part, not added to a trip put together: denmark H (DSB S-tog) Østerport St. 17:51 > Ballerup St. 18:26 | denmark 805 (Skånetrafiken) Østerport St. 17:49 > Helsingborg Centralstation 19:24
+  run apart beyond the shared part, not added to a trip put together: denmark H (DSB S-tog) Ballerup St. 6:30 > Østerport St. 7:05 | denmark 805 (Skånetrafiken) Helsingborg Centralstation 5:36 > Østerport St. 7:07
 == weekday: 84 joined trips with 1,380 hops take the place of 93 trips of denmark and 177 of sweden; 0 hops not covered; places where the joined trip changes station 0; 2,344 bytes
 
 == friday: trips per border section, both directions (denmark's feed, sweden's feed, joined)
@@ -958,67 +958,67 @@ the same station in both countries: 74
   rail     1    1     1   Høje Taastrup St. - Malmö C
   rail     2    2     2   København H - Lund C
   rail     1    1     1   København Syd St. - Malmö C
-== friday: doubtful, 64
+== friday: doubtful, 270
   run apart beyond the shared part, kept apart: denmark 083 (Snälltåget AB) København H 16:04 > Stockholm C 22:17 | sweden 3942 (Snälltåget) Malmö Centralstation 17:18 > Stockholm Centralstation 22:17
   run apart beyond the shared part, kept apart: denmark 803 (Skånetrafiken) Alvesta St. 6:40 > Kalmar S St. 7:59 | sweden 20003 (Öresundståg) Alvesta station 6:40 > Kalmar Centralstation 7:59
   run apart beyond the shared part, kept apart: denmark 803 (Skånetrafiken) Kalmar S St. 21:00 > Växjö C 22:07 | sweden 20124 (Öresundståg) Kalmar Centralstation 21:00 > Växjö station 22:07
   run apart beyond the shared part, kept apart: denmark 803 (Skånetrafiken) Växjö C 5:52 > Kalmar S St. 6:59 | sweden 20001 (Öresundståg) Växjö station 5:52 > Kalmar Centralstation 6:59
+  run apart beyond the shared part, not added to a trip put together: denmark E (DSB S-tog) Køge St. 7:35 > Holte St. 8:44 | denmark 806 (Skånetrafiken) Helsingborg Centralstation 6:40 > Østerport St. 8:19
+  run apart beyond the shared part, not added to a trip put together: denmark E (DSB S-tog) Køge St. 8:35 > Holte St. 9:44 | denmark 806 (Skånetrafiken) Helsingborg Centralstation 7:40 > Østerport St. 9:19
+  run apart beyond the shared part, not added to a trip put together: denmark E (DSB S-tog) Køge St. 15:35 > Holte St. 16:44 | denmark 806 (Skånetrafiken) Helsingborg Centralstation 14:40 > Østerport St. 16:19
+  run apart beyond the shared part, not added to a trip put together: denmark E (DSB S-tog) Køge St. 16:35 > Holte St. 17:44 | denmark 806 (Skånetrafiken) Helsingborg Centralstation 15:40 > Østerport St. 17:19
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Køge St. 18:18 > Hillerød St. 19:45 | denmark 804 (Skånetrafiken) Göteborg Centralstation 15:25 > Østerport St. 19:07
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Køge St. 19:48 > Hillerød St. 21:15 | denmark 804 (Skånetrafiken) Göteborg Centralstation 16:55 > Østerport St. 20:37
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Køge St. 20:48 > Hillerød St. 22:15 | denmark 804 (Skånetrafiken) Göteborg Centralstation 17:55 > Østerport St. 21:37
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Køge St. 21:48 > Hillerød St. 23:15 | denmark 804 (Skånetrafiken) Göteborg Centralstation 18:55 > Østerport St. 22:37
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Hundige St. 6:37 > Hillerød St. 7:41 | denmark 805 (Skånetrafiken) Helsingborg Centralstation 5:36 > Østerport St. 7:07
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Hundige St. 7:37 > Hillerød St. 8:41 | denmark 804 (Skånetrafiken) Halmstad Centralstation 5:39 > Østerport St. 8:07
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Hundige St. 7:47 > Hillerød St. 8:51 | denmark 806 (Skånetrafiken) Helsingborg Centralstation 6:40 > Østerport St. 8:19
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Hundige St. 8:07 > Hillerød St. 9:11 | denmark 804 (Skånetrafiken) Göteborg Centralstation 4:55 > Østerport St. 8:37
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Hundige St. 8:37 > Hillerød St. 9:41 | denmark 804 (Skånetrafiken) Göteborg Centralstation 5:25 > Østerport St. 9:07
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Hundige St. 8:47 > Hillerød St. 9:51 | denmark 806 (Skånetrafiken) Helsingborg Centralstation 7:40 > Østerport St. 9:19
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Hundige St. 9:07 > Hillerød St. 10:11 | denmark 804 (Skånetrafiken) Göteborg Centralstation 5:55 > Østerport St. 9:37
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Hundige St. 9:37 > Hillerød St. 10:41 | denmark 804 (Skånetrafiken) Göteborg Centralstation 6:25 > Østerport St. 10:07
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Hundige St. 10:07 > Hillerød St. 11:11 | denmark 804 (Skånetrafiken) Göteborg Centralstation 6:55 > Østerport St. 10:37
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Hundige St. 10:37 > Hillerød St. 11:41 | denmark 804 (Skånetrafiken) Göteborg Centralstation 7:25 > Østerport St. 11:07
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Hundige St. 11:07 > Hillerød St. 12:11 | denmark 804 (Skånetrafiken) Göteborg Centralstation 7:55 > Østerport St. 11:37
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Hundige St. 11:37 > Hillerød St. 12:41 | denmark 805 (Skånetrafiken) Helsingborg Centralstation 10:36 > Østerport St. 12:07
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Hundige St. 12:07 > Hillerød St. 13:11 | denmark 804 (Skånetrafiken) Göteborg Centralstation 8:55 > Østerport St. 12:37
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Hundige St. 12:37 > Hillerød St. 13:41 | denmark 805 (Skånetrafiken) Helsingborg Centralstation 11:36 > Østerport St. 13:07
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Hundige St. 13:07 > Hillerød St. 14:11 | denmark 804 (Skånetrafiken) Göteborg Centralstation 9:55 > Østerport St. 13:37
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Hundige St. 13:37 > Hillerød St. 14:41 | denmark 805 (Skånetrafiken) Helsingborg Centralstation 12:36 > Østerport St. 14:07
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Hundige St. 14:07 > Hillerød St. 15:11 | denmark 804 (Skånetrafiken) Göteborg Centralstation 10:55 > Østerport St. 14:37
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Hundige St. 14:37 > Hillerød St. 15:41 | denmark 805 (Skånetrafiken) Helsingborg Centralstation 13:36 > Østerport St. 15:07
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Hundige St. 15:07 > Hillerød St. 16:11 | denmark 804 (Skånetrafiken) Göteborg Centralstation 11:55 > Østerport St. 15:37
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Hundige St. 15:37 > Hillerød St. 16:41 | denmark 805 (Skånetrafiken) Helsingborg Centralstation 14:36 > Østerport St. 16:07
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Hundige St. 15:47 > Hillerød St. 16:51 | denmark 806 (Skånetrafiken) Helsingborg Centralstation 14:40 > Østerport St. 16:19
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Hundige St. 16:07 > Hillerød St. 17:11 | denmark 804 (Skånetrafiken) Göteborg Centralstation 12:55 > Østerport St. 16:37
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Hundige St. 16:37 > Hillerød St. 17:41 | denmark 804 (Skånetrafiken) Halmstad Centralstation 14:44 > Østerport St. 17:07
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Hundige St. 16:47 > Hillerød St. 17:51 | denmark 806 (Skånetrafiken) Helsingborg Centralstation 15:40 > Østerport St. 17:19
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Hundige St. 17:07 > Hillerød St. 18:11 | denmark 804 (Skånetrafiken) Göteborg Centralstation 13:55 > Østerport St. 17:37
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Hundige St. 17:37 > Hillerød St. 18:41 | denmark 804 (Skånetrafiken) Göteborg Centralstation 14:25 > Østerport St. 18:07
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Hundige St. 18:07 > Hillerød St. 19:11 | denmark 804 (Skånetrafiken) Göteborg Centralstation 14:55 > Østerport St. 18:37
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Hundige St. 6:07 > Hillerød St. 7:11 | denmark 804 (Skånetrafiken) Helsingborg Centralstation 5:06 > Østerport St. 6:37
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Hundige St. 7:07 > Hillerød St. 8:11 | denmark 804 (Skånetrafiken) Halmstad Centralstation 5:13 > Østerport St. 7:37
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Hundige St. 19:07 > Hillerød St. 20:15 | denmark 804 (Skånetrafiken) Göteborg Centralstation 15:55 > Østerport St. 19:37
+  run apart beyond the shared part, not added to a trip put together: denmark B (DSB S-tog) Høje Taastrup St. 7:10 > Farum St. 8:15 | denmark 806 (Skånetrafiken) Helsingborg Centralstation 6:10 > Østerport St. 7:43
+  run apart beyond the shared part, not added to a trip put together: denmark B (DSB S-tog) Høje Taastrup St. 8:10 > Farum St. 9:15 | denmark 806 (Skånetrafiken) Helsingborg Centralstation 7:10 > Østerport St. 8:43
+  run apart beyond the shared part, not added to a trip put together: denmark B (DSB S-tog) Høje Taastrup St. 16:10 > Farum St. 17:15 | denmark 806 (Skånetrafiken) Helsingborg Centralstation 15:10 > Østerport St. 16:43
+  run apart beyond the shared part, not added to a trip put together: denmark B (DSB S-tog) Høje Taastrup St. 17:10 > Farum St. 18:15 | denmark 806 (Skånetrafiken) Helsingborg Centralstation 16:10 > Østerport St. 17:43
   run apart beyond the shared part, kept apart: denmark 804 (Skånetrafiken) København H 24:26 > Lund C 25:22 | sweden 1740 (Skånetrafiken) Simrishamn station 23:35 > Helsingborg Centralstation 26:06
   run apart beyond the shared part, not added to a trip put together: sweden 1738 (Skånetrafiken) Simrishamn station 22:35 > Helsingborg Centralstation 25:06 | denmark 804 (Skånetrafiken) Østerport St. 23:16 > Helsingborg Centralstation 24:54
   run apart beyond the shared part, kept apart: denmark 803 (Skånetrafiken) Østerport St. 22:04 > Hässleholm C 23:44 | sweden 1288 (Skånetrafiken) Trelleborg Centralstation 22:20 > Lund Centralstation 23:11
   run apart beyond the shared part, not added to a trip put together: sweden 1736 (Skånetrafiken) Simrishamn station 21:35 > Helsingborg Centralstation 24:06 | denmark 804 (Skånetrafiken) Østerport St. 22:16 > Halmstad Centralstation 24:47
-  few shared stops, kept apart: denmark 802 (Skånetrafiken) København H 23:44 > Lund C 24:39 | sweden 1242 (Skånetrafiken) Trelleborg Centralstation 23:50 > Hässleholm Centralstation 25:32
-  few shared stops, kept apart: denmark 803 (Skånetrafiken) Østerport St. 23:03 > Lund C 24:13 | sweden 1290 (Skånetrafiken) Trelleborg Centralstation 23:20 > Lund Centralstation 24:11
-  few shared stops, not added to a trip put together: sweden 11922 (Skånetrafiken) Malmö Svågertorp station 17:17 > Hässleholm Centralstation 18:21 | denmark 806 (Skånetrafiken) Østerport St. 16:40 > Helsingborg Centralstation 18:19
-  few shared stops, kept apart: denmark 802 (Skånetrafiken) Østerport St. 21:34 > Kristiansstad C 23:33 | sweden 1238 (Skånetrafiken) Trelleborg Centralstation 21:50 > Kristianstad Centralstation 23:56
-  few shared stops, kept apart: denmark 803 (Skånetrafiken) Østerport St. 6:04 > Växjö C 8:51 | sweden 1256 (Skånetrafiken) Trelleborg Centralstation 6:20 > Höör station 7:43
-  few shared stops, kept apart: denmark 803 (Skånetrafiken) Østerport St. 10:04 > Växjö C 12:51 | sweden 1264 (Skånetrafiken) Trelleborg Centralstation 10:20 > Höör station 11:43
-  few shared stops, kept apart: denmark 803 (Skånetrafiken) Østerport St. 16:01 > Växjö C 18:55 | sweden 1276 (Skånetrafiken) Trelleborg Centralstation 16:20 > Höör station 17:43
-  few shared stops, kept apart: denmark 803 (Skånetrafiken) Østerport St. 18:01 > Växjö C 20:51 | sweden 1280 (Skånetrafiken) Trelleborg Centralstation 18:20 > Höör station 19:43
-  few shared stops, kept apart: denmark 803 (Skånetrafiken) Østerport St. 20:04 > Växjö C 22:50 | sweden 1284 (Skånetrafiken) Trelleborg Centralstation 20:20 > Lund Centralstation 21:11
-  few shared stops, kept apart: denmark 803 (Skånetrafiken) Østerport St. 21:04 > Växjö C 23:50 | sweden 1286 (Skånetrafiken) Trelleborg Centralstation 21:20 > Lund Centralstation 22:11
-  few shared stops, kept apart: denmark 802 (Skånetrafiken) Østerport St. 4:34 > Karlskrona C 8:12 | sweden 1204 (Skånetrafiken) Trelleborg Centralstation 4:50 > Kristianstad Centralstation 6:56
-  few shared stops, kept apart: denmark 802 (Skånetrafiken) Østerport St. 5:34 > Karlskrona C 9:12 | sweden 1206 (Skånetrafiken) Trelleborg Centralstation 5:50 > Kristianstad Centralstation 7:56
-  few shared stops, kept apart: denmark 802 (Skånetrafiken) Østerport St. 6:34 > Karlskrona C 10:12 | sweden 1208 (Skånetrafiken) Trelleborg Centralstation 6:50 > Kristianstad Centralstation 8:56
-  few shared stops, kept apart: denmark 802 (Skånetrafiken) Østerport St. 7:31 > Karlskrona C 11:12 | sweden 1210 (Skånetrafiken) Trelleborg Centralstation 7:50 > Kristianstad Centralstation 9:56
-  few shared stops, kept apart: denmark 802 (Skånetrafiken) Østerport St. 8:31 > Karlskrona C 12:12 | sweden 1212 (Skånetrafiken) Trelleborg Centralstation 8:50 > Kristianstad Centralstation 10:56
-  few shared stops, kept apart: denmark 802 (Skånetrafiken) Østerport St. 9:31 > Karlskrona C 13:12 | sweden 1214 (Skånetrafiken) Trelleborg Centralstation 9:50 > Kristianstad Centralstation 11:56
-  few shared stops, kept apart: denmark 802 (Skånetrafiken) Østerport St. 10:34 > Karlskrona C 14:12 | sweden 1216 (Skånetrafiken) Trelleborg Centralstation 10:50 > Kristianstad Centralstation 12:56
-  few shared stops, kept apart: denmark 802 (Skånetrafiken) Østerport St. 11:34 > Karlskrona C 15:12 | sweden 1218 (Skånetrafiken) Trelleborg Centralstation 11:50 > Kristianstad Centralstation 13:56
-  few shared stops, kept apart: denmark 802 (Skånetrafiken) Østerport St. 12:34 > Karlskrona C 16:12 | sweden 1220 (Skånetrafiken) Trelleborg Centralstation 12:50 > Kristianstad Centralstation 14:56
-  few shared stops, kept apart: denmark 802 (Skånetrafiken) Østerport St. 13:34 > Karlskrona C 17:12 | sweden 1222 (Skånetrafiken) Trelleborg Centralstation 13:50 > Kristianstad Centralstation 15:56
-  few shared stops, kept apart: denmark 802 (Skånetrafiken) Østerport St. 14:34 > Karlskrona C 18:12 | sweden 1224 (Skånetrafiken) Trelleborg Centralstation 14:50 > Kristianstad Centralstation 16:56
-  few shared stops, kept apart: denmark 802 (Skånetrafiken) Østerport St. 15:34 > Karlskrona C 19:12 | sweden 1226 (Skånetrafiken) Trelleborg Centralstation 15:50 > Kristianstad Centralstation 17:56
-  few shared stops, kept apart: denmark 802 (Skånetrafiken) Østerport St. 16:31 > Karlskrona C 20:12 | sweden 1228 (Skånetrafiken) Trelleborg Centralstation 16:50 > Kristianstad Centralstation 18:56
-  few shared stops, kept apart: denmark 802 (Skånetrafiken) Østerport St. 17:31 > Karlskrona C 21:12 | sweden 1230 (Skånetrafiken) Trelleborg Centralstation 17:50 > Kristianstad Centralstation 19:56
-  few shared stops, kept apart: denmark 802 (Skånetrafiken) Østerport St. 18:31 > Karlskrona C 22:12 | sweden 1232 (Skånetrafiken) Trelleborg Centralstation 18:50 > Kristianstad Centralstation 20:56
-  few shared stops, kept apart: denmark 802 (Skånetrafiken) Østerport St. 19:34 > Karlskrona C 23:12 | sweden 1234 (Skånetrafiken) Trelleborg Centralstation 19:50 > Kristianstad Centralstation 21:56
-  few shared stops, kept apart: denmark 802 (Skånetrafiken) Østerport St. 20:34 > Karlskrona C 24:12 | sweden 1236 (Skånetrafiken) Trelleborg Centralstation 20:50 > Kristianstad Centralstation 22:56
-  few shared stops, kept apart: denmark 803 (Skånetrafiken) Østerport St. 5:04 > Kalmar S St. 8:59 | sweden 1254 (Skånetrafiken) Trelleborg Centralstation 5:20 > Höör station 6:43
-  few shared stops, kept apart: denmark 803 (Skånetrafiken) Østerport St. 7:01 > Kalmar S St. 10:59 | sweden 1258 (Skånetrafiken) Trelleborg Centralstation 7:20 > Höör station 8:43
-  few shared stops, kept apart: denmark 803 (Skånetrafiken) Østerport St. 8:01 > Kalmar S St. 11:59 | sweden 1260 (Skånetrafiken) Trelleborg Centralstation 8:20 > Höör station 9:43
-  few shared stops, kept apart: denmark 803 (Skånetrafiken) Østerport St. 9:01 > Kalmar S St. 12:59 | sweden 1262 (Skånetrafiken) Trelleborg Centralstation 9:20 > Höör station 10:43
-  few shared stops, kept apart: denmark 803 (Skånetrafiken) Østerport St. 11:04 > Kalmar S St. 14:59 | sweden 1266 (Skånetrafiken) Trelleborg Centralstation 11:20 > Höör station 12:43
-  few shared stops, kept apart: denmark 803 (Skånetrafiken) Østerport St. 12:04 > Kalmar S St. 15:59 | sweden 1268 (Skånetrafiken) Trelleborg Centralstation 12:20 > Höör station 13:43
-  few shared stops, kept apart: denmark 803 (Skånetrafiken) Østerport St. 13:04 > Kalmar S St. 16:59 | sweden 1270 (Skånetrafiken) Trelleborg Centralstation 13:20 > Höör station 14:43
-  few shared stops, kept apart: denmark 803 (Skånetrafiken) Østerport St. 14:04 > Kalmar S St. 17:59 | sweden 1272 (Skånetrafiken) Trelleborg Centralstation 14:20 > Höör station 15:43
-  few shared stops, kept apart: denmark 803 (Skånetrafiken) Østerport St. 17:01 > Kalmar S St. 20:59 | sweden 1278 (Skånetrafiken) Trelleborg Centralstation 17:20 > Höör station 18:43
-  few shared stops, kept apart: denmark 803 (Skånetrafiken) Østerport St. 19:01 > Kalmar S St. 22:59 | sweden 1282 (Skånetrafiken) Trelleborg Centralstation 19:20 > Lund Centralstation 20:11
-  few shared stops, kept apart: denmark 803 (Skånetrafiken) Lund C 5:51 > Østerport St. 6:52 | sweden 1257 (Skånetrafiken) Hässleholm Centralstation 5:03 > Trelleborg Centralstation 6:40
-  run apart beyond the shared part, not added to a trip put together: sweden 489 (SJ) Göteborg Centralstation 15:39 > Malmö Centralstation 17:57 | denmark 806 (Skånetrafiken) Helsingborg Centralstation 17:10 > Malmö Hyllie station 18:06
-  run apart beyond the shared part, not added to a trip put together: sweden 487 (SJ) Göteborg Centralstation 13:39 > Malmö Centralstation 15:57 | denmark 806 (Skånetrafiken) Helsingborg Centralstation 15:10 > Østerport St. 16:43
-  few shared stops, kept apart: denmark 803 (Skånetrafiken) Kalmar S St. 6:00 > Østerport St. 9:52 | sweden 1263 (Skånetrafiken) Höör station 8:16 > Trelleborg Centralstation 9:40
-  few shared stops, kept apart: denmark 803 (Skånetrafiken) Kalmar S St. 7:00 > Østerport St. 10:52 | sweden 1265 (Skånetrafiken) Höör station 9:16 > Trelleborg Centralstation 10:40
-  few shared stops, kept apart: denmark 803 (Skånetrafiken) Kalmar S St. 8:00 > Østerport St. 11:52 | sweden 1267 (Skånetrafiken) Höör station 10:16 > Trelleborg Centralstation 11:40
-  few shared stops, kept apart: denmark 803 (Skånetrafiken) Kalmar S St. 9:00 > Østerport St. 12:52 | sweden 1269 (Skånetrafiken) Höör station 11:16 > Trelleborg Centralstation 12:40
-  few shared stops, kept apart: denmark 803 (Skånetrafiken) Kalmar S St. 11:00 > Østerport St. 14:52 | sweden 1273 (Skånetrafiken) Höör station 13:16 > Trelleborg Centralstation 14:40
-  few shared stops, kept apart: denmark 803 (Skånetrafiken) Kalmar S St. 13:00 > Østerport St. 16:52 | sweden 1277 (Skånetrafiken) Höör station 15:16 > Trelleborg Centralstation 16:40
-  few shared stops, kept apart: denmark 803 (Skånetrafiken) Kalmar S St. 14:00 > Østerport St. 17:52 | sweden 1279 (Skånetrafiken) Höör station 16:16 > Trelleborg Centralstation 17:40
-  few shared stops, kept apart: denmark 803 (Skånetrafiken) Kalmar S St. 15:00 > Østerport St. 18:52 | sweden 1281 (Skånetrafiken) Höör station 17:16 > Trelleborg Centralstation 18:40
-  few shared stops, kept apart: denmark 803 (Skånetrafiken) Kalmar S St. 17:00 > Østerport St. 20:52 | sweden 1285 (Skånetrafiken) Höör station 19:16 > Trelleborg Centralstation 20:40
-  few shared stops, kept apart: denmark 803 (Skånetrafiken) Kalmar S St. 18:00 > Østerport St. 21:52 | sweden 1287 (Skånetrafiken) Höör station 20:16 > Trelleborg Centralstation 21:40
-  few shared stops, kept apart: denmark 803 (Skånetrafiken) Kalmar S St. 19:00 > Østerport St. 22:52 | sweden 1289 (Skånetrafiken) Lund Centralstation 21:49 > Trelleborg Centralstation 22:40
-  few shared stops, kept apart: denmark 803 (Skånetrafiken) Växjö C 5:09 > Østerport St. 7:52 | sweden 1259 (Skånetrafiken) Höör station 6:21 > Trelleborg Centralstation 7:40
+  run apart beyond the shared part, not added to a trip put together: denmark H (DSB S-tog) Østerport St. 6:51 > Ballerup St. 7:26 | denmark 804 (Skånetrafiken) Østerport St. 6:49 > Halmstad Centralstation 9:18
+  run apart beyond the shared part, not added to a trip put together: denmark H (DSB S-tog) Østerport St. 7:11 > Ballerup St. 7:46 | denmark 806 (Skånetrafiken) Østerport St. 7:10 > Helsingborg Centralstation 8:49
+  run apart beyond the shared part, not added to a trip put together: denmark H (DSB S-tog) Østerport St. 7:51 > Ballerup St. 8:26 | denmark 805 (Skånetrafiken) Østerport St. 7:49 > Helsingborg Centralstation 9:24
+  run apart beyond the shared part, not added to a trip put together: denmark H (DSB S-tog) Østerport St. 8:11 > Ballerup St. 8:46 | denmark 806 (Skånetrafiken) Østerport St. 8:10 > Helsingborg Centralstation 9:49
+  run apart beyond the shared part, not added to a trip put together: denmark H (DSB S-tog) Østerport St. 8:51 > Ballerup St. 9:26 | denmark 805 (Skånetrafiken) Østerport St. 8:49 > Helsingborg Centralstation 10:24
+  run apart beyond the shared part, not added to a trip put together: denmark H (DSB S-tog) Østerport St. 9:51 > Ballerup St. 10:26 | denmark 805 (Skånetrafiken) Østerport St. 9:49 > Helsingborg Centralstation 11:24
+  run apart beyond the shared part, not added to a trip put together: denmark H (DSB S-tog) Østerport St. 10:51 > Ballerup St. 11:26 | denmark 805 (Skånetrafiken) Østerport St. 10:49 > Helsingborg Centralstation 12:24
+  run apart beyond the shared part, not added to a trip put together: denmark H (DSB S-tog) Østerport St. 11:51 > Ballerup St. 12:26 | denmark 805 (Skånetrafiken) Østerport St. 11:49 > Helsingborg Centralstation 13:24
+  run apart beyond the shared part, not added to a trip put together: denmark H (DSB S-tog) Østerport St. 12:51 > Ballerup St. 13:26 | denmark 804 (Skånetrafiken) Østerport St. 12:49 > Göteborg Centralstation 16:35
+  run apart beyond the shared part, not added to a trip put together: denmark H (DSB S-tog) Østerport St. 13:51 > Ballerup St. 14:26 | denmark 804 (Skånetrafiken) Østerport St. 13:49 > Göteborg Centralstation 17:35
 == friday: 84 joined trips with 1,385 hops take the place of 93 trips of denmark and 178 of sweden; 0 hops not covered; places where the joined trip changes station 0; 2,328 bytes
 
 == saturday: trips per border section, both directions (denmark's feed, sweden's feed, joined)
@@ -1031,64 +1031,67 @@ the same station in both countries: 74
   rail     1    1     1   Høje Taastrup St. - Malmö C
   rail     2    2     2   København H - Lund C
   rail     2    2     2   København H - Malmö C
-== saturday: doubtful, 57
+== saturday: doubtful, 140
   run apart beyond the shared part, kept apart: denmark 083 (Snälltåget AB) København H 16:04 > Stockholm C 22:17 | sweden 3942 (Snälltåget) Malmö Centralstation 17:18 > Stockholm Centralstation 22:17
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Køge St. 6:48 > Hillerød St. 8:15 | denmark 804 (Skånetrafiken) Helsingborg Centralstation 6:06 > Østerport St. 7:37
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Køge St. 7:48 > Hillerød St. 9:15 | denmark 804 (Skånetrafiken) Halmstad Centralstation 6:13 > Østerport St. 8:37
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Køge St. 8:48 > Hillerød St. 10:15 | denmark 804 (Skånetrafiken) Halmstad Centralstation 7:13 > Østerport St. 9:37
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Køge St. 9:48 > Hillerød St. 11:15 | denmark 804 (Skånetrafiken) Göteborg Centralstation 6:55 > Østerport St. 10:37
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Køge St. 10:18 > Hillerød St. 11:45 | denmark 804 (Skånetrafiken) Helsingborg Centralstation 9:36 > Østerport St. 11:07
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Køge St. 10:48 > Hillerød St. 12:15 | denmark 804 (Skånetrafiken) Göteborg Centralstation 7:55 > Østerport St. 11:37
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Køge St. 11:18 > Hillerød St. 12:45 | denmark 805 (Skånetrafiken) Helsingborg Centralstation 10:36 > Østerport St. 12:07
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Køge St. 11:48 > Hillerød St. 13:15 | denmark 804 (Skånetrafiken) Göteborg Centralstation 8:55 > Østerport St. 12:37
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Køge St. 12:18 > Hillerød St. 13:45 | denmark 805 (Skånetrafiken) Helsingborg Centralstation 11:36 > Østerport St. 13:07
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Køge St. 12:48 > Hillerød St. 14:15 | denmark 804 (Skånetrafiken) Göteborg Centralstation 9:55 > Østerport St. 13:37
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Køge St. 13:18 > Hillerød St. 14:45 | denmark 805 (Skånetrafiken) Helsingborg Centralstation 12:36 > Østerport St. 14:07
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Køge St. 13:48 > Hillerød St. 15:15 | denmark 804 (Skånetrafiken) Göteborg Centralstation 10:55 > Østerport St. 14:37
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Køge St. 14:18 > Hillerød St. 15:45 | denmark 805 (Skånetrafiken) Helsingborg Centralstation 13:36 > Østerport St. 15:07
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Køge St. 14:48 > Hillerød St. 16:15 | denmark 804 (Skånetrafiken) Göteborg Centralstation 11:55 > Østerport St. 15:37
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Køge St. 15:18 > Hillerød St. 16:45 | denmark 805 (Skånetrafiken) Helsingborg Centralstation 14:36 > Østerport St. 16:07
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Køge St. 16:18 > Hillerød St. 17:45 | denmark 804 (Skånetrafiken) Helsingborg Centralstation 15:36 > Østerport St. 17:07
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Køge St. 17:18 > Hillerød St. 18:45 | denmark 804 (Skånetrafiken) Helsingborg Centralstation 16:36 > Østerport St. 18:07
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Køge St. 18:18 > Hillerød St. 19:45 | denmark 804 (Skånetrafiken) Helsingborg Centralstation 17:36 > Østerport St. 19:07
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Køge St. 21:48 > Hillerød St. 23:15 | denmark 804 (Skånetrafiken) Göteborg Centralstation 18:55 > Østerport St. 22:37
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Køge St. 15:48 > Hillerød St. 17:15 | denmark 804 (Skånetrafiken) Göteborg Centralstation 12:55 > Østerport St. 16:37
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Køge St. 16:48 > Hillerød St. 18:15 | denmark 804 (Skånetrafiken) Göteborg Centralstation 13:55 > Østerport St. 17:37
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Køge St. 17:48 > Hillerød St. 19:15 | denmark 804 (Skånetrafiken) Göteborg Centralstation 14:55 > Østerport St. 18:37
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Køge St. 18:48 > Hillerød St. 20:15 | denmark 804 (Skånetrafiken) Göteborg Centralstation 15:55 > Østerport St. 19:37
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Køge St. 19:48 > Hillerød St. 21:15 | denmark 804 (Skånetrafiken) Göteborg Centralstation 16:55 > Østerport St. 20:37
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Køge St. 20:48 > Hillerød St. 22:15 | denmark 804 (Skånetrafiken) Göteborg Centralstation 17:55 > Østerport St. 21:37
   run apart beyond the shared part, kept apart: denmark 804 (Skånetrafiken) København H 24:26 > Lund C 25:22 | sweden 1740 (Skånetrafiken) Simrishamn station 23:35 > Helsingborg Centralstation 26:06
   run apart beyond the shared part, kept apart: denmark 803 (Skånetrafiken) Østerport St. 22:04 > Lund C 23:09 | sweden 1288 (Skånetrafiken) Trelleborg Centralstation 22:20 > Lund Centralstation 23:11
   run apart beyond the shared part, not added to a trip put together: sweden 1738 (Skånetrafiken) Simrishamn station 22:35 > Helsingborg Centralstation 25:06 | denmark 804 (Skånetrafiken) Østerport St. 23:16 > Helsingborg Centralstation 24:54
   run apart beyond the shared part, not added to a trip put together: sweden 1736 (Skånetrafiken) Simrishamn station 21:35 > Helsingborg Centralstation 24:06 | denmark 804 (Skånetrafiken) Østerport St. 22:16 > Halmstad Centralstation 24:47
+  run apart beyond the shared part, not added to a trip put together: denmark C (DSB S-tog) Klampenborg St. 5:06 > Frederikssund St. 6:17 | denmark 804 (Skånetrafiken) Østerport St. 5:19 > Göteborg Centralstation 9:05
+  run apart beyond the shared part, not added to a trip put together: denmark C (DSB S-tog) Klampenborg St. 6:06 > Frederikssund St. 7:17 | denmark 804 (Skånetrafiken) Østerport St. 6:19 > Göteborg Centralstation 10:05
+  run apart beyond the shared part, not added to a trip put together: denmark C (DSB S-tog) Klampenborg St. 7:06 > Frederikssund St. 8:17 | denmark 804 (Skånetrafiken) Østerport St. 7:19 > Göteborg Centralstation 11:05
+  run apart beyond the shared part, not added to a trip put together: denmark C (DSB S-tog) Klampenborg St. 8:06 > Frederikssund St. 9:17 | denmark 804 (Skånetrafiken) Østerport St. 8:19 > Göteborg Centralstation 12:05
+  run apart beyond the shared part, not added to a trip put together: denmark C (DSB S-tog) Klampenborg St. 9:06 > Frederikssund St. 10:17 | denmark 804 (Skånetrafiken) Østerport St. 9:19 > Göteborg Centralstation 13:05
+  run apart beyond the shared part, not added to a trip put together: denmark C (DSB S-tog) Klampenborg St. 10:06 > Frederikssund St. 11:17 | denmark 804 (Skånetrafiken) Østerport St. 10:19 > Göteborg Centralstation 14:05
+  run apart beyond the shared part, not added to a trip put together: denmark C (DSB S-tog) Klampenborg St. 10:36 > Frederikssund St. 11:47 | denmark 805 (Skånetrafiken) Østerport St. 10:49 > Helsingborg Centralstation 12:24
+  run apart beyond the shared part, not added to a trip put together: denmark C (DSB S-tog) Klampenborg St. 11:06 > Frederikssund St. 12:17 | denmark 804 (Skånetrafiken) Østerport St. 11:19 > Göteborg Centralstation 15:05
+  run apart beyond the shared part, not added to a trip put together: denmark C (DSB S-tog) Klampenborg St. 11:36 > Frederikssund St. 12:47 | denmark 805 (Skånetrafiken) Østerport St. 11:49 > Helsingborg Centralstation 13:24
+  run apart beyond the shared part, not added to a trip put together: denmark C (DSB S-tog) Klampenborg St. 12:06 > Frederikssund St. 13:17 | denmark 804 (Skånetrafiken) Østerport St. 12:19 > Göteborg Centralstation 16:05
+  run apart beyond the shared part, not added to a trip put together: denmark C (DSB S-tog) Klampenborg St. 12:36 > Frederikssund St. 13:47 | denmark 804 (Skånetrafiken) Østerport St. 12:49 > Helsingborg Centralstation 14:24
+  run apart beyond the shared part, not added to a trip put together: denmark C (DSB S-tog) Klampenborg St. 13:06 > Frederikssund St. 14:17 | denmark 804 (Skånetrafiken) Østerport St. 13:19 > Göteborg Centralstation 17:05
+  run apart beyond the shared part, not added to a trip put together: denmark C (DSB S-tog) Klampenborg St. 13:36 > Frederikssund St. 14:47 | denmark 804 (Skånetrafiken) Østerport St. 13:49 > Helsingborg Centralstation 15:24
+  run apart beyond the shared part, not added to a trip put together: denmark C (DSB S-tog) Klampenborg St. 14:36 > Frederikssund St. 15:47 | denmark 804 (Skånetrafiken) Østerport St. 14:49 > Helsingborg Centralstation 16:24
+  run apart beyond the shared part, not added to a trip put together: denmark C (DSB S-tog) Klampenborg St. 15:36 > Frederikssund St. 16:47 | denmark 804 (Skånetrafiken) Østerport St. 15:49 > Helsingborg Centralstation 17:24
+  run apart beyond the shared part, not added to a trip put together: denmark C (DSB S-tog) Klampenborg St. 16:36 > Frederikssund St. 17:47 | denmark 805 (Skånetrafiken) Østerport St. 16:49 > Helsingborg Centralstation 18:24
+  run apart beyond the shared part, not added to a trip put together: denmark C (DSB S-tog) Klampenborg St. 17:06 > Frederikssund St. 18:17 | denmark 804 (Skånetrafiken) Østerport St. 17:19 > Göteborg Centralstation 21:05
+  run apart beyond the shared part, not added to a trip put together: denmark C (DSB S-tog) Klampenborg St. 17:36 > Frederikssund St. 18:47 | denmark 805 (Skånetrafiken) Østerport St. 17:49 > Helsingborg Centralstation 19:24
+  run apart beyond the shared part, not added to a trip put together: denmark C (DSB S-tog) Klampenborg St. 18:06 > Frederikssund St. 19:17 | denmark 804 (Skånetrafiken) Østerport St. 18:19 > Göteborg Centralstation 22:05
+  run apart beyond the shared part, not added to a trip put together: denmark C (DSB S-tog) Klampenborg St. 19:06 > Frederikssund St. 20:17 | denmark 804 (Skånetrafiken) Østerport St. 19:19 > Göteborg Centralstation 23:05
+  run apart beyond the shared part, not added to a trip put together: denmark C (DSB S-tog) Klampenborg St. 20:06 > Frederikssund St. 21:17 | denmark 804 (Skånetrafiken) Østerport St. 20:19 > Göteborg Centralstation 24:05
+  run apart beyond the shared part, not added to a trip put together: denmark C (DSB S-tog) Klampenborg St. 21:06 > Frederikssund St. 22:17 | denmark 804 (Skånetrafiken) Østerport St. 21:19 > Göteborg Centralstation 25:05
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Hillerød St. 13:41 > Køge St. 15:08 | denmark 804 (Skånetrafiken) Østerport St. 14:16 > Göteborg Centralstation 18:05
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Hillerød St. 14:41 > Køge St. 16:08 | denmark 804 (Skånetrafiken) Østerport St. 15:16 > Göteborg Centralstation 19:05
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Hillerød St. 15:41 > Køge St. 17:08 | denmark 804 (Skånetrafiken) Østerport St. 16:16 > Göteborg Centralstation 20:05
   few shared stops, kept apart: denmark 802 (Skånetrafiken) København H 23:44 > Lund C 24:39 | sweden 1242 (Skånetrafiken) Trelleborg Centralstation 23:50 > Hässleholm Centralstation 25:32
   run apart beyond the shared part, kept apart: denmark 083 (Snälltåget AB) København H 6:18 > Oslo S 13:16 | sweden 526 (SJ) Malmö Centralstation 7:07 > Stockholm Centralstation 11:38
   few shared stops, kept apart: denmark 803 (Skånetrafiken) Østerport St. 23:03 > Lund C 24:13 | sweden 1290 (Skånetrafiken) Trelleborg Centralstation 23:20 > Lund Centralstation 24:11
   few shared stops, kept apart: denmark 803 (Skånetrafiken) Østerport St. 6:04 > Hässleholm C 7:44 | sweden 1256 (Skånetrafiken) Trelleborg Centralstation 6:20 > Lund Centralstation 7:11
   few shared stops, kept apart: denmark 803 (Skånetrafiken) Østerport St. 8:01 > Hässleholm C 9:44 | sweden 1260 (Skånetrafiken) Trelleborg Centralstation 8:20 > Lund Centralstation 9:11
-  few shared stops, kept apart: denmark 803 (Skånetrafiken) Østerport St. 10:04 > Hässleholm C 11:44 | sweden 1264 (Skånetrafiken) Trelleborg Centralstation 10:20 > Lund Centralstation 11:11
-  few shared stops, kept apart: denmark 803 (Skånetrafiken) Østerport St. 20:04 > Hässleholm C 21:44 | sweden 1284 (Skånetrafiken) Trelleborg Centralstation 20:20 > Lund Centralstation 21:11
-  few shared stops, kept apart: denmark 802 (Skånetrafiken) Østerport St. 21:34 > Kristiansstad C 23:33 | sweden 1238 (Skånetrafiken) Trelleborg Centralstation 21:50 > Kristianstad Centralstation 23:56
-  few shared stops, kept apart: denmark 803 (Skånetrafiken) Østerport St. 12:04 > Växjö C 14:50 | sweden 1268 (Skånetrafiken) Trelleborg Centralstation 12:20 > Lund Centralstation 13:11
-  few shared stops, kept apart: denmark 803 (Skånetrafiken) Østerport St. 14:04 > Växjö C 16:51 | sweden 1272 (Skånetrafiken) Trelleborg Centralstation 14:20 > Lund Centralstation 15:11
-  few shared stops, kept apart: denmark 803 (Skånetrafiken) Østerport St. 16:01 > Växjö C 18:55 | sweden 1276 (Skånetrafiken) Trelleborg Centralstation 16:20 > Lund Centralstation 17:11
-  few shared stops, kept apart: denmark 803 (Skånetrafiken) Østerport St. 18:01 > Växjö C 20:51 | sweden 1280 (Skånetrafiken) Trelleborg Centralstation 18:20 > Lund Centralstation 19:11
-  few shared stops, kept apart: denmark 803 (Skånetrafiken) Østerport St. 21:04 > Växjö C 23:50 | sweden 1286 (Skånetrafiken) Trelleborg Centralstation 21:20 > Lund Centralstation 22:11
-  few shared stops, kept apart: denmark 802 (Skånetrafiken) Østerport St. 5:34 > Karlskrona C 9:12 | sweden 1206 (Skånetrafiken) Trelleborg Centralstation 5:50 > Kristianstad Centralstation 7:56
-  few shared stops, kept apart: denmark 802 (Skånetrafiken) Østerport St. 6:34 > Karlskrona C 10:12 | sweden 1208 (Skånetrafiken) Trelleborg Centralstation 6:50 > Kristianstad Centralstation 8:56
-  few shared stops, kept apart: denmark 802 (Skånetrafiken) Østerport St. 7:31 > Karlskrona C 11:12 | sweden 1210 (Skånetrafiken) Trelleborg Centralstation 7:50 > Kristianstad Centralstation 9:56
-  few shared stops, kept apart: denmark 802 (Skånetrafiken) Østerport St. 8:31 > Karlskrona C 12:12 | sweden 1212 (Skånetrafiken) Trelleborg Centralstation 8:50 > Kristianstad Centralstation 10:56
-  few shared stops, kept apart: denmark 802 (Skånetrafiken) Østerport St. 9:31 > Karlskrona C 13:12 | sweden 1214 (Skånetrafiken) Trelleborg Centralstation 9:50 > Kristianstad Centralstation 11:56
-  few shared stops, kept apart: denmark 802 (Skånetrafiken) Østerport St. 10:34 > Karlskrona C 14:12 | sweden 1216 (Skånetrafiken) Trelleborg Centralstation 10:50 > Kristianstad Centralstation 12:56
-  few shared stops, kept apart: denmark 802 (Skånetrafiken) Østerport St. 11:34 > Karlskrona C 15:12 | sweden 1218 (Skånetrafiken) Trelleborg Centralstation 11:50 > Kristianstad Centralstation 13:56
-  few shared stops, kept apart: denmark 802 (Skånetrafiken) Østerport St. 12:34 > Karlskrona C 16:12 | sweden 1220 (Skånetrafiken) Trelleborg Centralstation 12:50 > Kristianstad Centralstation 14:56
-  few shared stops, kept apart: denmark 802 (Skånetrafiken) Østerport St. 13:34 > Karlskrona C 17:12 | sweden 1222 (Skånetrafiken) Trelleborg Centralstation 13:50 > Kristianstad Centralstation 15:56
-  few shared stops, kept apart: denmark 802 (Skånetrafiken) Østerport St. 14:34 > Karlskrona C 18:12 | sweden 1224 (Skånetrafiken) Trelleborg Centralstation 14:50 > Kristianstad Centralstation 16:56
-  few shared stops, kept apart: denmark 802 (Skånetrafiken) Østerport St. 15:34 > Karlskrona C 19:12 | sweden 1226 (Skånetrafiken) Trelleborg Centralstation 15:50 > Kristianstad Centralstation 17:56
-  few shared stops, kept apart: denmark 802 (Skånetrafiken) Østerport St. 16:31 > Karlskrona C 20:12 | sweden 1228 (Skånetrafiken) Trelleborg Centralstation 16:50 > Kristianstad Centralstation 18:56
-  few shared stops, kept apart: denmark 802 (Skånetrafiken) Østerport St. 17:31 > Karlskrona C 21:12 | sweden 1230 (Skånetrafiken) Trelleborg Centralstation 17:50 > Kristianstad Centralstation 19:56
-  few shared stops, kept apart: denmark 802 (Skånetrafiken) Østerport St. 18:31 > Karlskrona C 22:12 | sweden 1232 (Skånetrafiken) Trelleborg Centralstation 18:50 > Kristianstad Centralstation 20:56
-  few shared stops, kept apart: denmark 802 (Skånetrafiken) Østerport St. 19:34 > Karlskrona C 23:12 | sweden 1234 (Skånetrafiken) Trelleborg Centralstation 19:50 > Kristianstad Centralstation 21:56
-  few shared stops, kept apart: denmark 802 (Skånetrafiken) Østerport St. 20:34 > Karlskrona C 24:12 | sweden 1236 (Skånetrafiken) Trelleborg Centralstation 20:50 > Kristianstad Centralstation 22:56
-  few shared stops, kept apart: denmark 803 (Skånetrafiken) Østerport St. 7:01 > Kalmar S St. 10:59 | sweden 1258 (Skånetrafiken) Trelleborg Centralstation 7:20 > Lund Centralstation 8:11
-  few shared stops, kept apart: denmark 803 (Skånetrafiken) Østerport St. 9:01 > Kalmar S St. 12:59 | sweden 1262 (Skånetrafiken) Trelleborg Centralstation 9:20 > Lund Centralstation 10:11
-  few shared stops, kept apart: denmark 803 (Skånetrafiken) Østerport St. 11:04 > Kalmar S St. 14:59 | sweden 1266 (Skånetrafiken) Trelleborg Centralstation 11:20 > Lund Centralstation 12:11
-  few shared stops, kept apart: denmark 803 (Skånetrafiken) Østerport St. 13:04 > Kalmar S St. 16:59 | sweden 1270 (Skånetrafiken) Trelleborg Centralstation 13:20 > Lund Centralstation 14:11
-  few shared stops, kept apart: denmark 803 (Skånetrafiken) Østerport St. 17:01 > Kalmar S St. 20:59 | sweden 1278 (Skånetrafiken) Trelleborg Centralstation 17:20 > Lund Centralstation 18:11
-  few shared stops, kept apart: denmark 803 (Skånetrafiken) Østerport St. 19:01 > Kalmar S St. 22:59 | sweden 1282 (Skånetrafiken) Trelleborg Centralstation 19:20 > Lund Centralstation 20:11
-  few shared stops, kept apart: denmark 803 (Skånetrafiken) Lund C 5:51 > Østerport St. 6:52 | sweden 1257 (Skånetrafiken) Hässleholm Centralstation 5:03 > Trelleborg Centralstation 6:40
-  few shared stops, kept apart: denmark 803 (Skånetrafiken) Hässleholm C 6:16 > Østerport St. 7:52 | sweden 1259 (Skånetrafiken) Lund Centralstation 6:49 > Trelleborg Centralstation 7:40
-  few shared stops, kept apart: denmark 803 (Skånetrafiken) Hässleholm C 7:16 > Østerport St. 8:52 | sweden 1261 (Skånetrafiken) Lund Centralstation 7:49 > Trelleborg Centralstation 8:40
-  few shared stops, kept apart: denmark 803 (Skånetrafiken) Hässleholm C 14:16 > Østerport St. 15:52 | sweden 1275 (Skånetrafiken) Lund Centralstation 14:49 > Trelleborg Centralstation 15:40
-  few shared stops, kept apart: denmark 803 (Skånetrafiken) Hässleholm C 18:16 > Østerport St. 19:52 | sweden 1283 (Skånetrafiken) Lund Centralstation 18:49 > Trelleborg Centralstation 19:40
-  few shared stops, kept apart: denmark 803 (Skånetrafiken) Kalmar S St. 7:00 > Østerport St. 10:52 | sweden 1265 (Skånetrafiken) Lund Centralstation 9:49 > Trelleborg Centralstation 10:40
-  few shared stops, kept apart: denmark 803 (Skånetrafiken) Kalmar S St. 9:00 > Østerport St. 12:52 | sweden 1269 (Skånetrafiken) Lund Centralstation 11:49 > Trelleborg Centralstation 12:40
-  few shared stops, kept apart: denmark 803 (Skånetrafiken) Kalmar S St. 11:00 > Østerport St. 14:52 | sweden 1273 (Skånetrafiken) Lund Centralstation 13:49 > Trelleborg Centralstation 14:40
-  few shared stops, kept apart: denmark 803 (Skånetrafiken) Kalmar S St. 13:00 > Østerport St. 16:52 | sweden 1277 (Skånetrafiken) Lund Centralstation 15:49 > Trelleborg Centralstation 16:40
-  few shared stops, kept apart: denmark 803 (Skånetrafiken) Kalmar S St. 15:00 > Østerport St. 18:52 | sweden 1281 (Skånetrafiken) Lund Centralstation 17:49 > Trelleborg Centralstation 18:40
-  few shared stops, kept apart: denmark 803 (Skånetrafiken) Kalmar S St. 17:00 > Østerport St. 20:52 | sweden 1285 (Skånetrafiken) Lund Centralstation 19:49 > Trelleborg Centralstation 20:40
-  few shared stops, kept apart: denmark 803 (Skånetrafiken) Kalmar S St. 19:00 > Østerport St. 22:52 | sweden 1289 (Skånetrafiken) Lund Centralstation 21:49 > Trelleborg Centralstation 22:40
-  few shared stops, kept apart: denmark 803 (Skånetrafiken) Växjö C 7:09 > Østerport St. 9:52 | sweden 1263 (Skånetrafiken) Lund Centralstation 8:49 > Trelleborg Centralstation 9:40
-  few shared stops, kept apart: denmark 803 (Skånetrafiken) Växjö C 9:05 > Østerport St. 11:52 | sweden 1267 (Skånetrafiken) Lund Centralstation 10:49 > Trelleborg Centralstation 11:40
-  few shared stops, kept apart: denmark 803 (Skånetrafiken) Växjö C 11:05 > Østerport St. 13:52 | sweden 1271 (Skånetrafiken) Lund Centralstation 12:49 > Trelleborg Centralstation 13:40
-  few shared stops, kept apart: denmark 803 (Skånetrafiken) Växjö C 15:09 > Østerport St. 17:52 | sweden 1279 (Skånetrafiken) Lund Centralstation 16:49 > Trelleborg Centralstation 17:40
-  few shared stops, kept apart: denmark 803 (Skånetrafiken) Växjö C 19:05 > Østerport St. 21:52 | sweden 1287 (Skånetrafiken) Lund Centralstation 20:49 > Trelleborg Centralstation 21:40
 == saturday: 54 joined trips with 886 hops take the place of 57 trips of denmark and 150 of sweden; 0 hops not covered; places where the joined trip changes station 0; 1,832 bytes
 
 == sunday: trips per border section, both directions (denmark's feed, sweden's feed, joined)
@@ -1100,9 +1103,57 @@ the same station in both countries: 74
   rail   144  144   144   Hyllie St. - Københavns Lufthavn St.
   rail     2    2     2   København H - Lund C
   rail     2    2     2   København Syd St. - Malmö C
-== sunday: doubtful, 51
+== sunday: doubtful, 133
   run apart beyond the shared part, kept apart: denmark 083 (Snälltåget AB) København H 16:04 > Stockholm C 22:17 | sweden 3942 (Snälltåget) Malmö Centralstation 17:18 > Stockholm Centralstation 22:17
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Køge St. 6:48 > Hillerød St. 8:15 | denmark 804 (Skånetrafiken) Helsingborg Centralstation 6:06 > Østerport St. 7:37
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Køge St. 7:48 > Hillerød St. 9:15 | denmark 804 (Skånetrafiken) Halmstad Centralstation 6:13 > Østerport St. 8:37
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Køge St. 8:48 > Hillerød St. 10:15 | denmark 804 (Skånetrafiken) Halmstad Centralstation 7:13 > Østerport St. 9:37
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Køge St. 9:48 > Hillerød St. 11:15 | denmark 804 (Skånetrafiken) Göteborg Centralstation 6:55 > Østerport St. 10:37
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Køge St. 10:18 > Hillerød St. 11:45 | denmark 804 (Skånetrafiken) Helsingborg Centralstation 9:36 > Østerport St. 11:07
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Køge St. 10:48 > Hillerød St. 12:15 | denmark 804 (Skånetrafiken) Göteborg Centralstation 7:55 > Østerport St. 11:37
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Køge St. 11:18 > Hillerød St. 12:45 | denmark 805 (Skånetrafiken) Helsingborg Centralstation 10:36 > Østerport St. 12:07
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Køge St. 11:48 > Hillerød St. 13:15 | denmark 804 (Skånetrafiken) Göteborg Centralstation 8:55 > Østerport St. 12:37
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Køge St. 12:18 > Hillerød St. 13:45 | denmark 805 (Skånetrafiken) Helsingborg Centralstation 11:36 > Østerport St. 13:07
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Køge St. 12:48 > Hillerød St. 14:15 | denmark 804 (Skånetrafiken) Göteborg Centralstation 9:55 > Østerport St. 13:37
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Køge St. 13:18 > Hillerød St. 14:45 | denmark 805 (Skånetrafiken) Helsingborg Centralstation 12:36 > Østerport St. 14:07
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Køge St. 13:48 > Hillerød St. 15:15 | denmark 804 (Skånetrafiken) Göteborg Centralstation 10:55 > Østerport St. 14:37
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Køge St. 14:18 > Hillerød St. 15:45 | denmark 805 (Skånetrafiken) Helsingborg Centralstation 13:36 > Østerport St. 15:07
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Køge St. 14:48 > Hillerød St. 16:15 | denmark 804 (Skånetrafiken) Göteborg Centralstation 11:55 > Østerport St. 15:37
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Køge St. 15:18 > Hillerød St. 16:45 | denmark 805 (Skånetrafiken) Helsingborg Centralstation 14:36 > Østerport St. 16:07
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Køge St. 16:18 > Hillerød St. 17:45 | denmark 804 (Skånetrafiken) Helsingborg Centralstation 15:36 > Østerport St. 17:07
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Køge St. 17:18 > Hillerød St. 18:45 | denmark 804 (Skånetrafiken) Helsingborg Centralstation 16:36 > Østerport St. 18:07
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Køge St. 21:48 > Hillerød St. 23:15 | denmark 804 (Skånetrafiken) Göteborg Centralstation 18:55 > Østerport St. 22:37
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Køge St. 15:48 > Hillerød St. 17:15 | denmark 804 (Skånetrafiken) Göteborg Centralstation 12:55 > Østerport St. 16:37
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Køge St. 16:48 > Hillerød St. 18:15 | denmark 804 (Skånetrafiken) Göteborg Centralstation 13:55 > Østerport St. 17:37
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Køge St. 17:48 > Hillerød St. 19:15 | denmark 804 (Skånetrafiken) Göteborg Centralstation 14:55 > Østerport St. 18:37
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Køge St. 18:48 > Hillerød St. 20:15 | denmark 804 (Skånetrafiken) Göteborg Centralstation 15:55 > Østerport St. 19:37
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Køge St. 19:48 > Hillerød St. 21:15 | denmark 804 (Skånetrafiken) Göteborg Centralstation 16:55 > Østerport St. 20:37
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Køge St. 20:48 > Hillerød St. 22:15 | denmark 804 (Skånetrafiken) Göteborg Centralstation 17:55 > Østerport St. 21:37
   run apart beyond the shared part, kept apart: denmark 803 (Skånetrafiken) Østerport St. 22:04 > Lund C 23:09 | sweden 1288 (Skånetrafiken) Trelleborg Centralstation 22:20 > Lund Centralstation 23:11
+  run apart beyond the shared part, not added to a trip put together: denmark C (DSB S-tog) Klampenborg St. 8:06 > Frederikssund St. 9:17 | denmark 804 (Skånetrafiken) Østerport St. 8:19 > Göteborg Centralstation 12:05
+  run apart beyond the shared part, not added to a trip put together: denmark C (DSB S-tog) Klampenborg St. 9:06 > Frederikssund St. 10:17 | denmark 804 (Skånetrafiken) Østerport St. 9:19 > Göteborg Centralstation 13:05
+  run apart beyond the shared part, not added to a trip put together: denmark C (DSB S-tog) Klampenborg St. 10:06 > Frederikssund St. 11:17 | denmark 804 (Skånetrafiken) Østerport St. 10:19 > Göteborg Centralstation 14:05
+  run apart beyond the shared part, not added to a trip put together: denmark C (DSB S-tog) Klampenborg St. 10:36 > Frederikssund St. 11:47 | denmark 805 (Skånetrafiken) Østerport St. 10:49 > Helsingborg Centralstation 12:24
+  run apart beyond the shared part, not added to a trip put together: denmark C (DSB S-tog) Klampenborg St. 11:06 > Frederikssund St. 12:17 | denmark 804 (Skånetrafiken) Østerport St. 11:19 > Göteborg Centralstation 15:05
+  run apart beyond the shared part, not added to a trip put together: denmark C (DSB S-tog) Klampenborg St. 11:36 > Frederikssund St. 12:47 | denmark 805 (Skånetrafiken) Østerport St. 11:49 > Helsingborg Centralstation 13:24
+  run apart beyond the shared part, not added to a trip put together: denmark C (DSB S-tog) Klampenborg St. 12:06 > Frederikssund St. 13:17 | denmark 804 (Skånetrafiken) Østerport St. 12:19 > Göteborg Centralstation 16:05
+  run apart beyond the shared part, not added to a trip put together: denmark C (DSB S-tog) Klampenborg St. 12:36 > Frederikssund St. 13:47 | denmark 804 (Skånetrafiken) Østerport St. 12:49 > Helsingborg Centralstation 14:24
+  run apart beyond the shared part, not added to a trip put together: denmark C (DSB S-tog) Klampenborg St. 13:06 > Frederikssund St. 14:17 | denmark 804 (Skånetrafiken) Østerport St. 13:19 > Göteborg Centralstation 17:05
+  run apart beyond the shared part, not added to a trip put together: denmark C (DSB S-tog) Klampenborg St. 13:36 > Frederikssund St. 14:47 | denmark 804 (Skånetrafiken) Østerport St. 13:49 > Helsingborg Centralstation 15:24
+  run apart beyond the shared part, not added to a trip put together: denmark C (DSB S-tog) Klampenborg St. 14:36 > Frederikssund St. 15:47 | denmark 804 (Skånetrafiken) Østerport St. 14:49 > Helsingborg Centralstation 16:24
+  run apart beyond the shared part, not added to a trip put together: denmark C (DSB S-tog) Klampenborg St. 15:36 > Frederikssund St. 16:47 | denmark 804 (Skånetrafiken) Østerport St. 15:49 > Helsingborg Centralstation 17:24
+  run apart beyond the shared part, not added to a trip put together: denmark C (DSB S-tog) Klampenborg St. 16:36 > Frederikssund St. 17:47 | denmark 805 (Skånetrafiken) Østerport St. 16:49 > Helsingborg Centralstation 18:24
+  run apart beyond the shared part, not added to a trip put together: denmark C (DSB S-tog) Klampenborg St. 17:06 > Frederikssund St. 18:17 | denmark 804 (Skånetrafiken) Østerport St. 17:19 > Göteborg Centralstation 21:05
+  run apart beyond the shared part, not added to a trip put together: denmark C (DSB S-tog) Klampenborg St. 17:36 > Frederikssund St. 18:47 | denmark 805 (Skånetrafiken) Østerport St. 17:49 > Helsingborg Centralstation 19:24
+  run apart beyond the shared part, not added to a trip put together: denmark C (DSB S-tog) Klampenborg St. 18:06 > Frederikssund St. 19:17 | denmark 804 (Skånetrafiken) Østerport St. 18:19 > Göteborg Centralstation 22:05
+  run apart beyond the shared part, not added to a trip put together: denmark C (DSB S-tog) Klampenborg St. 19:06 > Frederikssund St. 20:17 | denmark 804 (Skånetrafiken) Østerport St. 19:19 > Göteborg Centralstation 23:05
+  run apart beyond the shared part, not added to a trip put together: denmark C (DSB S-tog) Klampenborg St. 20:06 > Frederikssund St. 21:17 | denmark 804 (Skånetrafiken) Østerport St. 20:19 > Göteborg Centralstation 24:05
+  run apart beyond the shared part, not added to a trip put together: denmark C (DSB S-tog) Klampenborg St. 21:06 > Frederikssund St. 22:17 | denmark 804 (Skånetrafiken) Østerport St. 21:19 > Halmstad Centralstation 23:47
+  begins or ends here in both feeds, not made longer: denmark A (DSB S-tog) Hillerød St. 18:41 > København H 19:24 | denmark 804 (Skånetrafiken) Østerport St. 19:19 > Göteborg Centralstation 23:05
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Hillerød St. 13:41 > Køge St. 15:08 | denmark 804 (Skånetrafiken) Østerport St. 14:16 > Göteborg Centralstation 18:05
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Hillerød St. 14:41 > Køge St. 16:08 | denmark 804 (Skånetrafiken) Østerport St. 15:16 > Göteborg Centralstation 19:05
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Hillerød St. 15:41 > Køge St. 17:08 | denmark 804 (Skånetrafiken) Østerport St. 16:16 > Göteborg Centralstation 20:05
+  run apart beyond the shared part, not added to a trip put together: denmark C (DSB S-tog) København H 9:29 > Klampenborg St. 9:49 | denmark 804 (Skånetrafiken) Halmstad Centralstation 7:13 > Østerport St. 9:37
   few shared stops, kept apart: denmark 803 (Skånetrafiken) Østerport St. 6:04 > Hässleholm C 7:44 | sweden 1256 (Skånetrafiken) Trelleborg Centralstation 6:20 > Lund Centralstation 7:11
   few shared stops, kept apart: denmark 803 (Skånetrafiken) Østerport St. 8:01 > Hässleholm C 9:44 | sweden 1260 (Skånetrafiken) Trelleborg Centralstation 8:20 > Lund Centralstation 9:11
   few shared stops, kept apart: denmark 803 (Skånetrafiken) Østerport St. 10:04 > Hässleholm C 11:44 | sweden 1264 (Skånetrafiken) Trelleborg Centralstation 10:20 > Lund Centralstation 11:11
@@ -1113,43 +1164,4 @@ the same station in both countries: 74
   few shared stops, kept apart: denmark 803 (Skånetrafiken) Østerport St. 16:01 > Växjö C 18:55 | sweden 1276 (Skånetrafiken) Trelleborg Centralstation 16:20 > Lund Centralstation 17:11
   few shared stops, kept apart: denmark 803 (Skånetrafiken) Østerport St. 18:01 > Växjö C 20:51 | sweden 1280 (Skånetrafiken) Trelleborg Centralstation 18:20 > Lund Centralstation 19:11
   few shared stops, kept apart: denmark 803 (Skånetrafiken) Østerport St. 20:04 > Växjö C 22:50 | sweden 1284 (Skånetrafiken) Trelleborg Centralstation 20:20 > Lund Centralstation 21:11
-  few shared stops, kept apart: denmark 803 (Skånetrafiken) Østerport St. 21:04 > Växjö C 23:50 | sweden 1286 (Skånetrafiken) Trelleborg Centralstation 21:20 > Lund Centralstation 22:11
-  few shared stops, kept apart: denmark 802 (Skånetrafiken) Østerport St. 6:34 > Karlskrona C 10:12 | sweden 1208 (Skånetrafiken) Trelleborg Centralstation 6:50 > Kristianstad Centralstation 8:56
-  few shared stops, kept apart: denmark 802 (Skånetrafiken) Østerport St. 7:31 > Karlskrona C 11:12 | sweden 1210 (Skånetrafiken) Trelleborg Centralstation 7:50 > Kristianstad Centralstation 9:56
-  few shared stops, kept apart: denmark 802 (Skånetrafiken) Østerport St. 8:31 > Karlskrona C 12:12 | sweden 1212 (Skånetrafiken) Trelleborg Centralstation 8:50 > Kristianstad Centralstation 10:56
-  few shared stops, kept apart: denmark 802 (Skånetrafiken) Østerport St. 9:31 > Karlskrona C 13:12 | sweden 1214 (Skånetrafiken) Trelleborg Centralstation 9:50 > Kristianstad Centralstation 11:56
-  few shared stops, kept apart: denmark 802 (Skånetrafiken) Østerport St. 10:34 > Karlskrona C 14:12 | sweden 1216 (Skånetrafiken) Trelleborg Centralstation 10:50 > Kristianstad Centralstation 12:56
-  few shared stops, kept apart: denmark 802 (Skånetrafiken) Østerport St. 11:34 > Karlskrona C 15:12 | sweden 1218 (Skånetrafiken) Trelleborg Centralstation 11:50 > Kristianstad Centralstation 13:56
-  few shared stops, kept apart: denmark 802 (Skånetrafiken) Østerport St. 12:34 > Karlskrona C 16:12 | sweden 1220 (Skånetrafiken) Trelleborg Centralstation 12:50 > Kristianstad Centralstation 14:56
-  few shared stops, kept apart: denmark 802 (Skånetrafiken) Østerport St. 13:34 > Karlskrona C 17:12 | sweden 1222 (Skånetrafiken) Trelleborg Centralstation 13:50 > Kristianstad Centralstation 15:56
-  few shared stops, kept apart: denmark 802 (Skånetrafiken) Østerport St. 14:34 > Karlskrona C 18:12 | sweden 1224 (Skånetrafiken) Trelleborg Centralstation 14:50 > Kristianstad Centralstation 16:56
-  few shared stops, kept apart: denmark 802 (Skånetrafiken) Østerport St. 15:34 > Karlskrona C 19:12 | sweden 1226 (Skånetrafiken) Trelleborg Centralstation 15:50 > Kristianstad Centralstation 17:56
-  few shared stops, kept apart: denmark 802 (Skånetrafiken) Østerport St. 16:31 > Karlskrona C 20:12 | sweden 1228 (Skånetrafiken) Trelleborg Centralstation 16:50 > Kristianstad Centralstation 18:56
-  few shared stops, kept apart: denmark 802 (Skånetrafiken) Østerport St. 17:31 > Karlskrona C 21:12 | sweden 1230 (Skånetrafiken) Trelleborg Centralstation 17:50 > Kristianstad Centralstation 19:56
-  few shared stops, kept apart: denmark 802 (Skånetrafiken) Østerport St. 18:31 > Karlskrona C 22:12 | sweden 1232 (Skånetrafiken) Trelleborg Centralstation 18:50 > Kristianstad Centralstation 20:56
-  few shared stops, kept apart: denmark 802 (Skånetrafiken) Østerport St. 19:34 > Karlskrona C 23:12 | sweden 1234 (Skånetrafiken) Trelleborg Centralstation 19:50 > Kristianstad Centralstation 21:56
-  few shared stops, kept apart: denmark 802 (Skånetrafiken) Østerport St. 20:34 > Karlskrona C 24:12 | sweden 1236 (Skånetrafiken) Trelleborg Centralstation 20:50 > Kristianstad Centralstation 22:56
-  few shared stops, kept apart: denmark 803 (Skånetrafiken) Østerport St. 7:01 > Kalmar S St. 10:59 | sweden 1258 (Skånetrafiken) Trelleborg Centralstation 7:20 > Lund Centralstation 8:11
-  few shared stops, kept apart: denmark 803 (Skånetrafiken) Østerport St. 9:01 > Kalmar S St. 12:59 | sweden 1262 (Skånetrafiken) Trelleborg Centralstation 9:20 > Lund Centralstation 10:11
-  few shared stops, kept apart: denmark 803 (Skånetrafiken) Østerport St. 11:04 > Kalmar S St. 15:05 | sweden 1266 (Skånetrafiken) Trelleborg Centralstation 11:20 > Lund Centralstation 12:11
-  few shared stops, kept apart: denmark 803 (Skånetrafiken) Østerport St. 13:04 > Kalmar S St. 17:05 | sweden 1270 (Skånetrafiken) Trelleborg Centralstation 13:20 > Lund Centralstation 14:11
-  few shared stops, kept apart: denmark 803 (Skånetrafiken) Østerport St. 17:01 > Kalmar S St. 20:59 | sweden 1278 (Skånetrafiken) Trelleborg Centralstation 17:20 > Lund Centralstation 18:11
-  few shared stops, kept apart: denmark 803 (Skånetrafiken) Østerport St. 19:01 > Kalmar S St. 22:59 | sweden 1282 (Skånetrafiken) Trelleborg Centralstation 19:20 > Lund Centralstation 20:11
-  few shared stops, kept apart: denmark 803 (Skånetrafiken) Lund C 5:51 > Østerport St. 6:52 | sweden 1257 (Skånetrafiken) Hässleholm Centralstation 5:03 > Trelleborg Centralstation 6:40
-  few shared stops, kept apart: denmark 803 (Skånetrafiken) Hässleholm C 6:16 > Østerport St. 7:52 | sweden 1259 (Skånetrafiken) Lund Centralstation 6:49 > Trelleborg Centralstation 7:40
-  few shared stops, kept apart: denmark 803 (Skånetrafiken) Hässleholm C 7:16 > Østerport St. 8:52 | sweden 1261 (Skånetrafiken) Lund Centralstation 7:49 > Trelleborg Centralstation 8:40
-  few shared stops, kept apart: denmark 803 (Skånetrafiken) Hässleholm C 8:16 > Østerport St. 9:52 | sweden 1263 (Skånetrafiken) Lund Centralstation 8:49 > Trelleborg Centralstation 9:40
-  few shared stops, kept apart: denmark 803 (Skånetrafiken) Hässleholm C 10:16 > Østerport St. 11:52 | sweden 1267 (Skånetrafiken) Lund Centralstation 10:49 > Trelleborg Centralstation 11:40
-  few shared stops, kept apart: denmark 803 (Skånetrafiken) Hässleholm C 12:16 > Østerport St. 13:52 | sweden 1271 (Skånetrafiken) Lund Centralstation 12:49 > Trelleborg Centralstation 13:40
-  few shared stops, kept apart: denmark 803 (Skånetrafiken) Hässleholm C 14:16 > Østerport St. 15:52 | sweden 1275 (Skånetrafiken) Lund Centralstation 14:49 > Trelleborg Centralstation 15:40
-  few shared stops, kept apart: denmark 803 (Skånetrafiken) Hässleholm C 18:16 > Østerport St. 19:52 | sweden 1283 (Skånetrafiken) Lund Centralstation 18:49 > Trelleborg Centralstation 19:40
-  few shared stops, kept apart: denmark 803 (Skånetrafiken) Kalmar S St. 7:00 > Østerport St. 10:52 | sweden 1265 (Skånetrafiken) Lund Centralstation 9:49 > Trelleborg Centralstation 10:40
-  few shared stops, kept apart: denmark 803 (Skånetrafiken) Kalmar S St. 9:00 > Østerport St. 12:52 | sweden 1269 (Skånetrafiken) Lund Centralstation 11:49 > Trelleborg Centralstation 12:40
-  few shared stops, kept apart: denmark 803 (Skånetrafiken) Kalmar S St. 11:00 > Østerport St. 14:52 | sweden 1273 (Skånetrafiken) Lund Centralstation 13:49 > Trelleborg Centralstation 14:40
-  few shared stops, kept apart: denmark 803 (Skånetrafiken) Kalmar S St. 13:00 > Østerport St. 16:52 | sweden 1277 (Skånetrafiken) Lund Centralstation 15:49 > Trelleborg Centralstation 16:40
-  few shared stops, kept apart: denmark 803 (Skånetrafiken) Kalmar S St. 15:00 > Østerport St. 18:52 | sweden 1281 (Skånetrafiken) Lund Centralstation 17:49 > Trelleborg Centralstation 18:40
-  few shared stops, kept apart: denmark 803 (Skånetrafiken) Kalmar S St. 17:00 > Østerport St. 20:52 | sweden 1285 (Skånetrafiken) Lund Centralstation 19:49 > Trelleborg Centralstation 20:40
-  few shared stops, kept apart: denmark 803 (Skånetrafiken) Kalmar S St. 19:00 > Østerport St. 22:52 | sweden 1289 (Skånetrafiken) Lund Centralstation 21:49 > Trelleborg Centralstation 22:40
-  few shared stops, kept apart: denmark 803 (Skånetrafiken) Växjö C 15:09 > Østerport St. 17:52 | sweden 1279 (Skånetrafiken) Lund Centralstation 16:49 > Trelleborg Centralstation 17:40
-  few shared stops, kept apart: denmark 803 (Skånetrafiken) Växjö C 19:05 > Østerport St. 21:52 | sweden 1287 (Skånetrafiken) Lund Centralstation 20:49 > Trelleborg Centralstation 21:40
 == sunday: 54 joined trips with 881 hops take the place of 57 trips of denmark and 149 of sweden; 0 hops not covered; places where the joined trip changes station 0; 1,832 bytes

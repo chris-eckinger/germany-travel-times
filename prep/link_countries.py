@@ -32,6 +32,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import duckdb
 import numpy as np
 
+from apart_walks import add_apart_walks
 from container import content_hash, read_container, write_container
 from country_outlines import mark_countries
 from country_settings import country_settings
@@ -806,8 +807,9 @@ def kept_apart_there():
     """Pairs of a bus stop and a train station in a third country that must not become one: the first country's link with that country has them a walk
     apart. Through the second country's number they would be one after all: the coach stops beside Malmö C and Helsingborg C in the German file took the
     long change of the station, and the trains at Copenhagen Airport left from the coach stop 474 m away.
-    Known only for third countries whose links with both are there already."""
-    data, apart = os.path.dirname(os.path.normpath(output_folder)), set()
+    Known only for third countries whose links with both are there already. Returns the pairs with the seconds of the walk between them: with the third
+    country switched off nothing else would hold that walk, and a change from the coach to the train would be lost."""
+    data, apart = os.path.dirname(os.path.normpath(output_folder)), {}
     data = os.path.dirname(data)
     for third in (entry.partition("=")[0] for entry in outlines.split(",")):
         tables = {}
@@ -822,7 +824,7 @@ def kept_apart_there():
         trains_there = read_container(f"{data}/built/native/stations.raw.bin" if third == "germany" else f"{data}/{third}/built/stations.raw.bin")[1]["train_station"]
         third_of = lambda table, is_first: zip(table["same_second"].tolist(), table["same_first"].tolist()) if is_first else zip(table["same_first"].tolist(), table["same_second"].tolist())
         one_there = set(third_of(stations, is_first))
-        partners, walks = collections.defaultdict(set), collections.defaultdict(set)
+        partners, walks = collections.defaultdict(set), collections.defaultdict(dict)
         for own, there in one_there:
             partners[own].add(there)
 
@@ -830,18 +832,20 @@ def kept_apart_there():
             """The station's number in the first country, or None, and its numbers in the third."""
             of_first_of_link, station = code >= 0, code if code >= 0 else -code - 1
             return (None, {station}) if of_first_of_link == is_first else (station, partners[station])
-        for start, end in zip(paths["source"].tolist(), paths["target"].tolist()):
+        for start, end, seconds in zip(paths["source"].tolist(), paths["target"].tolist(), paths["seconds"].tolist()):
             for (own, _), (_, there) in ((numbers_of(start), numbers_of(end)), (numbers_of(end), numbers_of(start))):
                 if own is not None:
-                    walks[own] |= there
+                    for number in there:
+                        walks[own][number] = min(seconds, walks[own].get(number, seconds))
         second_is, second_stations, _ = tables[second]
         numbers_there = collections.defaultdict(set)
         for own, there in third_of(second_stations, second_is):
             numbers_there[own].add(there)
         for _, _, station, code, _ in candidates:
-            if not FIRST.train[station] and FIRST.where[station] == SECOND.where[-code - 1] == third and any(
-                    trains_there[there] and there in walks[station] and (station, there) not in one_there for there in numbers_there[-code - 1]):
-                apart.add((station, code))
+            if not FIRST.train[station] and FIRST.where[station] == SECOND.where[-code - 1] == third:
+                found = [walks[station][there] for there in numbers_there[-code - 1] if trains_there[there] and there in walks[station] and (station, there) not in one_there]
+                if found:
+                    apart[station, code] = min(found)
     return apart
 
 
@@ -870,7 +874,10 @@ for code, station in sorted(same.items(), key=lambda pair: -reason[pair[0]][0]):
     report(f"  {metres:4.0f} m  {FIRST.names[station]}  =  {SECOND.names[-code - 1]}  ({why})")
 codes = np.array(sorted(-code - 1 for code in same), dtype="<i4")
 write_container(f"{output_folder}/link-stations.bin", "link-stations", {
-    "same_second": codes, "same_first": np.array([same[-int(code) - 1] for code in codes], dtype="<i4")}, True)
+    "same_second": codes, "same_first": np.array([same[-int(code) - 1] for code in codes], dtype="<i4"),
+    **({"apart_first": np.array([station for station, _ in apart], dtype="<i4"), "apart_second": np.array([same.get(code, code) for _, code in apart], dtype="<i4"),
+        "apart_seconds": np.array(list(apart.values()), dtype="<u2")} if apart else {})}, True)
+add_apart_walks(output_folder)
 
 canonical = lambda code: same.get(code, code)
 clock = lambda seconds: f"{seconds // 3600}:{seconds % 3600 // 60:02d}"
