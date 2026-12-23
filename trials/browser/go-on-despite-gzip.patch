@@ -1,0 +1,23 @@
+--- a/docs/page/data.js
++++ b/docs/page/data.js
+@@ -33,8 +33,9 @@
+   if (!running.size) { clearInterval(watch); watch = null; }
+ }
+ 
+-// What has arrived of a file. A later try asks only for the rest, when the server gave the file as it is (not compressed on
+-// the way) with a strong ETag; "If-Range" makes it send the whole file if the file has changed meanwhile.
++// What has arrived of a file. A later try asks only for the rest; "If-Range" makes the server send the whole file if it has changed
++// meanwhile. GitHub Pages compresses files on the way and then marks the ETag as weak (W/). What has arrived counts unpacked, and
++// browsers ask for a range without compression, so the rest fits; the mark without W/ is that of the file as it is.
+ const emptyPart = () => ({ pieces: [], length: 0, etag: null });
+ const headersForRest = (part) => (part.length && part.etag ? { Range: "bytes=" + part.length + "-", "If-Range": part.etag } : {});
+ function continues(response, part) {
+@@ -57,7 +58,7 @@
+       if (!continues(response, part)) {
+         if (response.status === 206) { control.abort(); part.length = 0; part.pieces = []; return { status: 0, reason: "the rest of the file did not fit" }; }
+         const etag = response.headers.get("etag");
+-        part.pieces = []; part.length = 0; part.etag = etag && !etag.startsWith("W/") && !response.headers.get("content-encoding") ? etag : null;
++        part.pieces = []; part.length = 0; part.etag = etag && etag.replace(/^W\//, "");
+       }
+       const reader = response.body.getReader(), before = part.length;
+       for (;;) {
