@@ -16,6 +16,7 @@ export const settings = {
   mainStationsWithoutTown: [{ town: "Stuttgart", latitude: 48.784, longitude: 9.1815 }, { town: "München", latitude: 48.14, longitude: 11.561 }],
   searchTypingPauseMilliseconds: 400,
   searchWaitForStationsMilliseconds: 4000,           // the site's own station names are waited for so long when the address search has answered
+  searchOwnStationsAfterMilliseconds: 500, searchOwnStationsFirst: 4,   // address search slower than this: so many of the site's own train stations are shown meanwhile
   searchSpacingMilliseconds: 1000,                   // at most one request per second
   searchWaitMilliseconds: 5000,
   searchSecondTryMilliseconds: 500,                  // a request that fails is sent once more after this pause
@@ -89,9 +90,13 @@ export const settings = {
   // Before a country is switched on, the page says so when the choice would probably take more memory than this. Measured on
   // 23 Dec 2026 in WebKit for Linux at phone size: Germany alone 1.6 to 1.7 GB at its peak, with Denmark and Sweden (0.89 million
   // large tiles) 2.2 GB; Chromium stays below. The limits are chosen, not measured;
-  // the first two ask at the same size of countries as before this measurement. iPhones are said to close a page at 1.5 to
-  // 2 GB; they report no memory, so a phone without that figure has a limit of its own. A computer that reports more than 8 GB is not asked.
-  germanyMegabytes: 1650, megabytesPerMillionTilesAbroad: 600, countriesUpToMegabytes: 2500, countriesUpToMegabytesOnPhones: 2200, countriesUpToMegabytesOnPhonesWithoutMemoryFigure: 1900,
+  // the first asks at the same size of countries as before this measurement, the second so that France or Sweden alone (2.1 to 2.2 GB) is asked about. iPhones are said to close a page at 1.5 to
+  // 2 GB; they report no memory, so a phone without that figure has a limit of its own. A computer that reports 32 GB is not asked.
+  // Tiles and timetable are counted apart since Great Britain, which has few tiles and more rides than Germany.
+  // allCountriesFromGigabytes: a computer that reports so much loads every country at the start, the others as they are needed. Measured on
+  // 23 Dec 2026 with 20 countries and one engine, all processes of the browser: 6.2 GB with three places, 8.0 GB after zooming out.
+  allCountriesFromGigabytes: 32, countriesUpToMegabytesFrom16Gigabytes: 4000,
+  germanyMegabytes: 1650, megabytesPerMillionTilesAbroad: 490, countriesUpToMegabytes: 2500, countriesUpToMegabytesOnPhones: 2040, countriesUpToMegabytesOnPhonesWithoutMemoryFigure: 1900,
   // A list is calculated starting with the place nearest the weighted middle of its places (false: in list order).
   centralPlaceFirst: true,
   // Memory.
@@ -108,6 +113,8 @@ export const settings = {
   // has looked at.
   resultStorageName: "germany-travel-times-results-v1",
   resultStorageMegabytes: 600,
+  recentPictures: 4,                                 // the colours of so many views are held in memory, one byte per tile each, to be shown at once when the visitor goes back
+  millisecondsBeforePictureIsKept: 1000,             // how long a complete view must stand before its colours are kept for the next visit
   resultFormat: 3,                                   // raise when the stored files change their layout
   keptSumToleranceMinutes: 1,
   keptSumToleranceShare: 0.01,                       // for long times: this share of the value, when that is more
@@ -134,13 +141,17 @@ export const settings = {
   daysAround: { weekday: {}, friday: { yesterday: "weekday", tomorrow: "saturday" }, saturday: { yesterday: "friday", tomorrow: "sunday" }, sunday: { yesterday: "saturday", tomorrow: "weekday" } },
   enginesSideBySide: 3,                              // at most, on a device that reports 8 GB of memory or more; a fourth gained nothing on 4 cores and was not tried on more
   enginesSideBySideWithoutMemoryFigure: 2,           // browsers that do not report the device's memory
-  // With other countries an engine takes more, so fewer run side by side: as many as stay within this together. Measured
+  // With other countries an engine takes more, so fewer run side by side: as many as stay within this together on a device
+  // that reports 8 GB; with 16 GB twice as much, from 24 GB three times (engineLimitOf). Measured
   // on Fridays, the largest day: 0.47 GB for Germany (three engines), 0.57 with three small countries (two), 0.87 with about seven (one).
-  enginesMegabytes: 1500, engineBytesPerHop: 30,
+  // At most three with all countries: with four and eight places the page took 10.1 GB (23 Dec 2026, 19 countries, Chromium).
+  enginesMegabytes: 1500, enginesMegabytesAtMost: 4500, engineBytesPerHop: 30,
   enginesSideBySideInBackground: 2,                  // the other views of a saved list are prepared with at most this many
   // Other countries: one without a place of the visitor has the large tiles only (about 800 m apart), until one of its tiles
   // is this wide in view and the map has rested this long; then it gets the small ones for the rest of the visit.
   largeTilePixelsThatAskForSmall: 12, millisecondsBeforeSmallTiles: 500,
+  // How often an open page looks whether the last day of a country has passed (countries.json: shown_until).
+  millisecondsBetweenExpiryLooks: 600000,
   extraEngineIdleMillisecondsBeforeRelease: 15000,   // the engines beyond the first give their memory back soon
   storageKey: "germany-travel-times-v1",
   // Downloads: when no bytes arrive for this long, the one file is asked for again, after these pauses.
@@ -161,7 +172,10 @@ export const KINDS_OF_DAY = [
   { key: "saturday", label: "Saturday" }, { key: "sunday", label: "Sunday" },
 ];
 // "deutschlandticket": only trips the Deutschlandticket covers (the marker of prep/ticket_coverage.py) may be used.
-export const TICKET_MODES = [{ key: "all", label: "All connections" }, { key: "deutschlandticket", label: "D-Ticket only" }];
+// TICKET_PAGE: while the timetables of "D-Ticket only" are missing here, the address of a page that has them. Then this page does not offer
+// the choice, and whoever made it before or comes with it in a link is told and gets the way there. Empty: this page has it.
+export const TICKET_PAGE = "";
+export const TICKET_MODES = [{ key: "all", label: "All connections" }, { key: "deutschlandticket", label: "D-Ticket only" }].filter(({ key }) => key === "all" || !TICKET_PAGE);
 // "from" comes first and is where the page starts: people looking for a place to meet travel from their places.
 // Trials: what the owner wants to compare before deciding (main.js: readTrials). One entry per trial:
 //   { key: "strength", label: "Tile strength", options: [{ key: "68", label: "68%" }, { key: "80", label: "80%" }], default: "68" }

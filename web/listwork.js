@@ -7,7 +7,7 @@
 import { release } from "./data.js";
 const HOURS = 24, NONE = -1, SEVERAL = -2;
 
-// base: what tileworker.js lends: { blockOf, shapeOf, letGo, using, walksOf, places, fillDirectWalk, room, engine(), clearRoom(), index(), noConnection() }
+// base: what tileworker.js lends: { blockOf, shapeOf, letGo, walksOf, places, fillDirectWalk, room, engine(), clearRoom(), index(), noConnection() }
 export function createListWork(base) {
   const passes = new Map();
 
@@ -15,7 +15,7 @@ export function createListWork(base) {
   // partOfRow, numberOfRow: for every station the region can reach, its part and its number there.
   async function addRegion({ pass, region, classes, partOfRow, numberOfRow, isOwner, tellsParts, only }) {
     const own = passes.get(pass); if (!own) return;
-    const [shape, blocks] = await base.using(region, async () => [await base.shapeOf(region), await Promise.all(classes.map((name) => base.blockOf(region, name, !isOwner)))]);
+    const shape = await base.shapeOf(region), blocks = await Promise.all(classes.map((name) => base.blockOf(region, name, !isOwner)));
     const firsts = []; let count = 0; for (const block of blocks) { firsts.push(count); count += only ? 1 : block.count; }
     const work = { region, classes, firsts, count, kinds: shape.kinds, isFar: own.places.map(({ identifier }) => isFar(identifier, region)), sums: null, gaps: own.places.map(() => ({ count: 0, tiles: new Uint32Array(0), hours: new Uint32Array(0) })), left: 0, only }, groups = new Map();
     // First how large every group is, then their lists.
@@ -45,7 +45,8 @@ export function createListWork(base) {
       for (const { part } of group.partsOfStations) { if (!own.groupsOfPart.has(part)) own.groupsOfPart.set(part, []); own.groupsOfPart.get(part).push(group); }
     }
     // The groups hold all that is needed now. (The numbers of the tiles belong to the region.)
-    blocks.forEach((block, number) => { delete shape.blocks[classes[number]]; release(...Object.values({ ...block, numbers: null }).filter(ArrayBuffer.isView)); }); base.letGo(region);
+    // Not released: another pass may be waiting for the same block, and would find no stations in it.
+    blocks.forEach((block, number) => { delete shape.blocks[classes[number]]; }); base.letGo(region);
     work.left = groups.size * own.places.length;
     if (tellsParts) postMessage({ type: "listParts", pass, region, parts: [...parts] });
     // Tiles without any station can only be walked to.

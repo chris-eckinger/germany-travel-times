@@ -7,7 +7,7 @@ const path = require("node:path");
 const { execFileSync } = require("node:child_process");
 const { chromium } = require("playwright");
 
-const siteFolder = process.env.SITE_FOLDER || path.resolve(__dirname, "..", "..", "site"), { address, serve } = require("./serve.js");
+const siteFolder = process.env.SITE_FOLDER || path.resolve(__dirname, "..", "..", "site"), { address, serve, chosenByHand } = require("./serve.js");
 const SIZES = {
   laptop: { viewport: { width: 1366, height: 800 }, deviceScaleFactor: 1 },
   phone: { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true },
@@ -26,6 +26,10 @@ const COUNTRIES = {
   czechia: { name: "Czechia", main: [50.0830, 14.4353, "Praha hlavní nádraží"], near: [51.0403, 13.7320, "Dresden Hbf"], minutes: [130, 260], inside: [49.1908, 16.6128, "Brno hlavní nádraží"], search: "Praha", coveredWithTicket: false, tooFarWithTicket: true, coveredAbroad: [[50.8553, 14.8459, "Hrádek nad Nisou"], [50.9115, 14.6183, "Varnsdorf"], [50.4915, 13.0316, "Vejprty"]] },
   slovakia: { name: "Slovakia", main: [48.1585, 17.1065, "Bratislava hlavná stanica"], near: [51.0403, 13.7320, "Dresden Hbf"], minutes: [380, 720], inside: [48.7227, 21.2680, "Košice"], search: "Bratislava", coveredWithTicket: false, tooFarWithTicket: true },
   slovenia: { name: "Slovenia", main: [46.0581, 14.5058, "Ljubljana"], near: [47.8500, 12.1190, "Rosenheim"], minutes: [250, 1200], inside: [46.5625, 15.6577, "Maribor"], search: "Ljubljana", coveredWithTicket: false, tooFarWithTicket: true },
+  spain: { name: "Spain", apart: true, main: [40.4066, -3.6892, "Madrid-Puerta de Atocha"], near: [49.7567, 6.6518, "Trier Hbf"], inside: [41.3793, 2.1404, "Barcelona-Sants"], minutes: [150, 330], search: "Madrid" },
+  france: { name: "France", main: [48.5850, 7.7345, "Strasbourg"], near: [48.4765, 7.9465, "Offenburg"], minutes: [30, 110], inside: [48.8768, 2.3592, "Paris Est"], search: "Strasbourg", coveredWithTicket: false, coveredAbroad: [[49.0414, 7.9460, "Wissembourg"], [48.9700, 8.1850, "Lauterbourg"]],
+    // no file has a ferry to Corsica
+    unreachable: { name: "Corsica", south: 41.2, west: 8.4, north: 43.1, east: 9.7 } },
   // Countries without a link: nothing goes there from Germany. minutes: main to inside; the page's values of main are compared with the native program's.
   ireland: { name: "Ireland and Northern Ireland", apart: true, main: [53.3466, -6.2930, "Dublin Heuston"], near: [49.7567, 6.6518, "Trier Hbf"], inside: [51.9018, -8.4582, "Cork Kent"], minutes: [170, 300], search: "Dublin" },
   finland: { name: "Finland", apart: true, main: [60.1719, 24.9414, "Helsinki"], near: [49.7567, 6.6518, "Trier Hbf"], inside: [61.4983, 23.7736, "Tampere"], minutes: [110, 210], search: "Helsinki" },
@@ -35,8 +39,9 @@ const COUNTRIES = {
 // Germany with Sweden alone: the German file has the trains to København, the Swedish one those from there
   lithuania: { name: "Lithuania", apart: true, main: [54.6705, 25.2846, "Vilnius"], near: [49.7567, 6.6518, "Trier Hbf"], inside: [54.8867, 23.9306, "Kaunas"], minutes: [60, 200], search: "Vilnius" },
   "south-tyrol-trentino": { name: "South Tyrol and Trentino", main: [46.4966, 11.3584, "Bozen / Bolzano"], near: [48.1402, 11.5583, "München Hbf"], inside: [46.0722, 11.1194, "Trento"], minutes: [220, 420], search: "Bozen", coveredWithTicket: false, far: true, empty: 0.4 },
-  sweden: { name: "Sweden", main: [55.6090, 13.0007, "Malmö C"], near: [53.5530, 10.0067, "Hamburg Hbf"], inside: [59.3303, 18.0586, "Stockholm C"], minutes: [330, 800], search: "Malmö", coveredWithTicket: false, far: true, empty: 0.48 },
-  norway: { name: "Norway", main: [59.9110, 10.7530, "Oslo S"], near: [53.5530, 10.0067, "Hamburg Hbf"], inside: [59.7400, 10.2040, "Drammen"], minutes: [800, 1430], search: "Oslo", coveredWithTicket: false, far: true, empty: 0.68 },
+  sweden: { name: "Sweden", main: [55.6090, 13.0007, "Malmö C"], near: [53.5530, 10.0067, "Hamburg Hbf"], inside: [59.3303, 18.0586, "Stockholm C"], minutes: [330, 800], search: "Malmö", coveredWithTicket: false, far: true, empty: 0.51 },
+  norway: { name: "Norway", main: [59.9110, 10.7530, "Oslo S"], near: [53.5530, 10.0067, "Hamburg Hbf"], inside: [59.7400, 10.2040, "Drammen"], minutes: [800, 1430], search: "Oslo", coveredWithTicket: false, far: true, empty: 0.75 },
+  "great-britain": { name: "Great Britain", apart: true, main: [51.5284, -0.1337, "London Euston"], near: [49.7567, 6.6518, "Trier Hbf"], inside: [53.4770, -2.2300, "Manchester Piccadilly"], minutes: [150, 400], search: "London" },
   iceland: { name: "Iceland", apart: true, main: [64.1440, -21.9410, "Reykjavík"], near: [49.7567, 6.6518, "Trier Hbf"], inside: [63.9990, -22.5580, "Keflavík"], minutes: [40, 300], search: "Reykjav" },
 };
 const country = process.argv[2], facts = COUNTRIES[country], onlySize = process.argv[3];
@@ -76,12 +81,12 @@ async function runSize(size, browser) {
   page.on("dialog", (dialog) => dialog.accept());
   page.on("request", (request) => requested.push(new URL(request.url()).pathname));
   await context.route("https://photon.komoot.io/**", (route) => route.fulfill({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify({ type: "FeatureCollection", features: [
-    { type: "Feature", geometry: { type: "Point", coordinates: [facts.main[1], facts.main[0]] }, properties: { name: facts.main[2], countrycode: { luxembourg: "LU", netherlands: "NL", denmark: "DK", belgium: "BE", czechia: "CZ", slovakia: "SK", slovenia: "SI", lithuania: "LT", "south-tyrol-trentino": "IT", ireland: "IE", finland: "FI", estonia: "EE", latvia: "LV", cyprus: "CY", sweden: "SE", norway: "NO" }[country] } }] }) }));
+    { type: "Feature", geometry: { type: "Point", coordinates: [facts.main[1], facts.main[0]] }, properties: { name: facts.main[2], countrycode: { luxembourg: "LU", netherlands: "NL", denmark: "DK", belgium: "BE", czechia: "CZ", slovakia: "SK", slovenia: "SI", lithuania: "LT", "south-tyrol-trentino": "IT", "great-britain": "GB", ireland: "IE", finland: "FI", estonia: "EE", latvia: "LV", cyprus: "CY", sweden: "SE", norway: "NO" }[country] } }] }) }));
   const openPanel = async () => { if (size === "phone" && await page.evaluate(() => document.getElementById("panel").classList.contains("collapsed"))) { await page.tap("#panelHeader"); await page.waitForTimeout(300); } };
   const closePanel = async () => { if (size === "phone" && !(await page.evaluate(() => document.getElementById("panel").classList.contains("collapsed")))) { await page.tap("#panelHeader"); await page.waitForTimeout(300); } };
   // Too much memory for this device: the page asks first, and the check goes ahead as a visitor would.
-  const goAhead = async () => { for (const note of ["#finderNote", "#countriesWarning"]) if ((await text(page, note)).includes("GB of memory")) { console.log("       " + size + "  warned   " + await text(page, note)); await page.evaluate((wanted) => document.querySelector(wanted + " button").click(), note); } };
-  const restart = async (action) => { await Promise.all([page.waitForNavigation({ timeout: 60000 }), action().then(() => page.waitForTimeout(700)).then(goAhead).catch(() => {})]); await ready(page); };
+  const goAhead = async (asked = page) => { for (const note of ["#finderNote", "#countriesWarning"]) if ((await text(asked, note)).includes("GB of memory")) { console.log("       " + size + "  warned   " + await text(asked, note)); await asked.evaluate((wanted) => document.querySelector(wanted + " button").click(), note); } };
+  const restart = async (action) => { await Promise.all([page.waitForNavigation({ timeout: 60000 }), action().then(() => page.waitForTimeout(700)).then(() => goAhead()).catch(() => {})]); await ready(page); };
 
   // --- Germany alone ---
   await page.goto(address); await ready(page);
@@ -203,6 +208,11 @@ async function runSize(size, browser) {
   const linked = await browser.newContext(SIZES[size]), other = await linked.newPage();
   other.on("pageerror", (error) => errors.push(error.message));
   await other.goto(address + "#list=esn-east&countries=" + country); await ready(other);
+  // A large country that only the link names: the page asks first, and with the answer the link still leads to its list.
+  if ((await text(other, "#finderNote")).includes("GB of memory")) {
+    check("the page asks before a link switches the country on", await other.evaluate(() => !germanyTravelTimes.countries()));
+    await Promise.all([other.waitForNavigation({ timeout: 60000 }), goAhead(other).catch(() => {})]); await ready(other);
+  }
   // the ready-made results may follow a publish later: without them there is no preview, only the calculation
   if (await other.evaluate(() => Boolean(germanyTravelTimes.manifest.prestored))) {
     await other.waitForFunction(() => germanyTravelTimes.homePreviewShown() && germanyTravelTimes.allValues(), null, { timeout: 120000 });
@@ -229,7 +239,7 @@ async function runSize(size, browser) {
   fs.mkdirSync(path.join(__dirname, "screenshots"), { recursive: true });
   const server = await serve(siteFolder);
   await new Promise((resolve) => setTimeout(resolve, 1500));
-  const browser = await chromium.launch();
+  const browser = chosenByHand(await chromium.launch());
   try { for (const size of Object.keys(SIZES)) if (!onlySize || onlySize === size) await runSize(size, browser).catch((error) => check("the run at this size", false, error.message)); }
   finally { await browser.close(); server.kill(); }
   console.log(outcomes.every(Boolean) ? `PASSED, ${outcomes.length} checks` : `FAILED, ${outcomes.filter((passed) => !passed).length} of ${outcomes.length}`);

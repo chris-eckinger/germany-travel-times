@@ -1,11 +1,12 @@
 """Puts the new page together as a trial for the folder trial/ of the public site:
-    python3 prototype/pack_trial.py <site folder> <region folder> <target folder> [--other-days]
+    python3 prototype/pack_trial.py <site folder> <region folder> <target folder> [--other-days] [ticket=<address>]
+ticket=<address>: the page that has "D-Ticket only", seen from the one packed here; whoever had chosen it is told and gets the way there.
 <site folder>: the data the regions were made from, with regions.json and data/regions-* of the timetables cut into regions.
 <region folder>: the output of build_regions.mjs for the same data. Everything the page can ask for is copied, so that the trial does not depend on
 later updates of the site; only the libraries are those of the site, one folder up. The trial keeps nothing where the public page looks: every name in
 the browser's storage is its own. The regions lie in a folder named after their content, so no browser mixes them with older ones."""
 import json, pathlib, re, shutil, sys
-site, regions, target = (pathlib.Path(one).resolve() for one in sys.argv[1:4]); otherDays = "--other-days" in sys.argv
+site, regions, target = (pathlib.Path(one).resolve() for one in sys.argv[1:4]); otherDays = "--other-days" in sys.argv; ticketPage = next((one[7:] for one in sys.argv if one.startswith("ticket=")), "")
 here = pathlib.Path(__file__).resolve().parent; web = here.parent / "web"
 if target.exists() and any(target.iterdir()): sys.exit("The target folder is not empty")
 (target / "data").mkdir(parents=True)
@@ -25,6 +26,7 @@ changes = {
     "tileworker.js": [(r'"vendor/', '"../vendor/', 1)],
 }
 if not otherDays: changes["settings.js"].append((r'(export const KINDS_OF_DAY = \[\s*\{[^}]*\})[^\]]*\]', r"\1]", 1))
+if ticketPage: changes["settings.js"].append((r'TICKET_PAGE = ""', lambda found: "TICKET_PAGE = " + json.dumps(ticketPage), 1))
 used, open_ = set(), ["main.js", "tileworker.js", "regionsearch.js", "regionhelper.js"]
 while open_:                                      # only the modules that are really used
     name = open_.pop()

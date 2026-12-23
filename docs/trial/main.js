@@ -253,13 +253,9 @@ function filterInForce() {
 // The colours behind the numbers: the scale, "> 24 h", the grey beyond the filter, "not calculated yet", the steps of a comparison.
 const SHOWN_COLOURS = [...ALL_COLOURS, settings.filterRestColour, settings.notCalculatedYetColour, ...COMPARE_COLOURS];
 const timeText = (minutes) => (minutes < 60 ? minutes + " min" : minutes % 60 ? Math.floor(minutes / 60) + " h " + (minutes % 60) + " min" : minutes / 60 + " h");
-// While the map moves: at most once per frame, and with a pause twice as long as the last painting took.
-let movingPaintScheduled = false;
-function drawWhileMoving() {
-  if (movingPaintScheduled) return;
-  movingPaintScheduled = true;
-  requestAnimationFrame(() => { movingPaintScheduled = false; if (performance.now() - lastPaintEnd >= 2 * lastPaintMilliseconds) drawHexagons(false, true); });
-}
+// While the map moves, called once per frame before the map is drawn, so that new tiles stand in that same frame: with a pause twice as
+// long as the last painting took, except when the view has left the painted picture.
+function drawWhileMoving() { if (performance.now() - lastPaintEnd >= 2 * lastPaintMilliseconds || regionMap.isOverEdge()) drawHexagons(false, true); }
 
 // ---------------------------------------------------------------------------------------------------------------------
 // Legend, status, calculation list
@@ -1034,7 +1030,7 @@ async function start() {
     onPointLeft: () => { element("tooltip").hidden = true; mapView.revealMarkers(0, 0, -1, true); },
     onMoved: () => { if (regionMap) { regionMap.moved(); drawHexagons(false); } },
     onHeading: (view) => { if (regionMap) regionMap.headsFor(view); },
-    onMoving: drawWhileMoving,
+    onMoving: () => { if (regionMap) { regionMap.moving(); drawWhileMoving(); } },
     onBackground: (isAvailable) => { if (!isAvailable) showFinderNote("The background map is not answering. Everything else works; search for a place to find your way.", true); },
   });
   renderTrials(); placePanelParts(); narrowScreen.addEventListener("change", placePanelParts);
@@ -1078,7 +1074,7 @@ async function start() {
   });
   // At most one painting in a tenth of a second while the first tiles come in.
   let drawTimer = 0;
-  const drawSoon = () => { if (!drawTimer) drawTimer = setTimeout(() => { drawTimer = 0; drawHexagons(true); if (shapes && drawn && drawn.count) { showShapes("drawn"); shapes = null; } if (state.selection) renderSelection(); }, 60); };
+  const drawSoon = () => { if (!drawTimer) drawTimer = setTimeout(() => { drawTimer = 0; drawHexagons(true, regionMap.isMoving()); if (shapes && drawn && drawn.count) { showShapes("drawn"); shapes = null; } if (state.selection) renderSelection(); }, Math.max(60, 2 * lastPaintMilliseconds)); };
   regionMap = made; tiles = made.tiles; regionMap.moved();
   loadingText = ""; loadingShare = null; renderStartNote();
 

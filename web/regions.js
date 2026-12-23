@@ -31,6 +31,6 @@ export async function loadRegions(countries, manifest) {
     }));
     const inAll = (name) => regions[name].filter((one) => sets.every((set) => set[name].includes(one)));
     return { ...regions, version: [regions, ...sets].map((one) => one.version).join("-"), kinds: inAll("kinds"), tickets: inAll("tickets"), sets };
-  } catch (error) { return null; }
+  } catch (error) { if (error && error.name === "DownloadError") throw error; return null; }      // no connection is not "no such files"
 }
 export const regionsServe = (regions, kindOfDay, ticketMode) => Boolean(regions && regions.kinds.includes(kindOfDay) && regions.tickets.includes(ticketMode));
