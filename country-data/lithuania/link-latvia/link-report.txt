@@ -42,6 +42,8 @@ the same station in both countries: 2
     11 m  Turmanta  =  Turmantas  (name and place)
      6 m  Jelgava  =  Jelgava  (name and place)
 
+stops without a partner, inside the other country or in one without a file, with stops of the other file near them: 1
+
 == weekday: stays although the other file has it too, because a ride inside its own country would be lost: 0
 
 == friday: stays although the other file has it too, because a ride inside its own country would be lost: 0

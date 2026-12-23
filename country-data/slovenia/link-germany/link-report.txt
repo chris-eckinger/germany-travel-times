@@ -1,0 +1,106 @@
+stations of germany within 500 m of one of slovenia: 11; of slovenia: 31
+
+== weekday: trips touching the common stations: germany 38, slovenia 3,742
+  matched trips by line (germany, slovenia): trips, fewest shared stops, most stops of the shorter trip not shared, largest difference in seconds
+    one kept, rail EC 62 = Ž115: 1, 7, 0, 0  *
+    one kept, rail EC EC = Ž114: 1, 7, 0, 0  *
+    one kept, rail EN = Ž414: 1, 7, 0, 0  *
+  seams put together: 0
+  in both feeds, germany's kept: 3
+  inside the other country and unknown to its own feed, dropped: 0
+  dropped, because the country's own feed does not know them: 0
+  kept, though the other feed does not know them (the trip crosses the border): 4
+       2  germany's feed, partly inside slovenia: bus N950 (Flixbus)
+       1  germany's feed, partly inside slovenia: rail EN (ÖBB)
+       1  germany's feed, partly inside slovenia: bus N160 (Flixbus)
+
+== friday: trips touching the common stations: germany 44, slovenia 3,801
+  matched trips by line (germany, slovenia): trips, fewest shared stops, most stops of the shorter trip not shared, largest difference in seconds
+    one kept, rail EC 62 = Ž115: 1, 7, 0, 0  *
+    one kept, rail EC EC = Ž114: 1, 7, 0, 0  *
+    one kept, rail EN = Ž414: 1, 7, 0, 0  *
+  seams put together: 0
+  in both feeds, germany's kept: 3
+  inside the other country and unknown to its own feed, dropped: 0
+  dropped, because the country's own feed does not know them: 0
+  kept, though the other feed does not know them (the trip crosses the border): 5
+       2  germany's feed, partly inside slovenia: bus N160 (Flixbus)
+       2  germany's feed, partly inside slovenia: bus N950 (Flixbus)
+       1  germany's feed, partly inside slovenia: rail EN (ÖBB)
+
+== saturday: trips touching the common stations: germany 44, slovenia 1,107
+  matched trips by line (germany, slovenia): trips, fewest shared stops, most stops of the shorter trip not shared, largest difference in seconds
+    one kept, rail EC 62 = Ž115: 1, 7, 0, 0  *
+    one kept, rail EC EC = Ž114: 1, 7, 0, 0  *
+    one kept, rail EN = Ž414: 1, 7, 0, 0  *
+  seams put together: 0
+  in both feeds, germany's kept: 3
+  inside the other country and unknown to its own feed, dropped: 0
+  dropped, because the country's own feed does not know them: 0
+  kept, though the other feed does not know them (the trip crosses the border): 5
+       2  germany's feed, partly inside slovenia: bus N160 (Flixbus)
+       2  germany's feed, partly inside slovenia: bus N950 (Flixbus)
+       1  germany's feed, partly inside slovenia: rail EN (ÖBB)
+
+== sunday: trips touching the common stations: germany 44, slovenia 1,081
+  matched trips by line (germany, slovenia): trips, fewest shared stops, most stops of the shorter trip not shared, largest difference in seconds
+    one kept, rail EC 62 = Ž115: 1, 7, 0, 0  *
+    one kept, rail EC EC = Ž114: 1, 7, 0, 0  *
+    one kept, rail EN = Ž414: 1, 7, 0, 0  *
+  seams put together: 0
+  in both feeds, germany's kept: 3
+  inside the other country and unknown to its own feed, dropped: 0
+  dropped, because the country's own feed does not know them: 0
+  kept, though the other feed does not know them (the trip crosses the border): 5
+       2  germany's feed, partly inside slovenia: bus N160 (Flixbus)
+       2  germany's feed, partly inside slovenia: bus N950 (Flixbus)
+       1  germany's feed, partly inside slovenia: rail EN (ÖBB)
+
+seconds between the two halves at a seam: 
+
+the same station in both countries: 11
+    94 m  Jesenice(SLO)  =  Jesenice  (12 trips in common)
+    80 m  Maribor bus station  =  Maribor AP  (name and place)
+    77 m  Ptuj - Ormoska  =  Ptuj Ormoška  (name and place)
+    37 m  Dobova  =  Dobova  (12 trips in common)
+    31 m  Zidani Most  =  Zidani Most  (12 trips in common)
+    22 m  Ljubljana bus station  =  Ljubljana AP  (name and place)
+    21 m  Sevnica  =  Sevnica  (12 trips in common)
+    20 m  Ljubljana  =  Ljubljana  (12 trips in common)
+    13 m  Lesce-Bled  =  Lesce-Bled  (12 trips in common)
+    11 m  Bled bus station  =  Bled  (name and place)
+     9 m  Kranj  =  Kranj  (12 trips in common)
+
+stops without a partner, inside the other country or in one without a file, with stops of the other file near them: 0
+
+== weekday: stays although the other file has it too, because a ride inside its own country would be lost: 0
+
+== friday: stays although the other file has it too, because a ride inside its own country would be lost: 0
+
+== saturday: stays although the other file has it too, because a ride inside its own country would be lost: 0
+
+== sunday: stays although the other file has it too, because a ride inside its own country would be lost: 0
+
+== weekday: trips per border section, both directions (germany's feed, slovenia's feed, joined)
+  bus      2    0     2   Ljubljana bus station - Rosenheim
+  bus      8    0     8   Ljubljana bus station - ZOB
+== weekday: doubtful, 0
+== weekday: 0 joined trips with 0 hops take the place of 0 trips of germany and 3 of slovenia; 0 hops not covered; places where the joined trip changes station 0; 800 bytes
+
+== friday: trips per border section, both directions (germany's feed, slovenia's feed, joined)
+  bus      2    0     2   Ljubljana bus station - Rosenheim
+  bus     10    0    10   Ljubljana bus station - ZOB
+== friday: doubtful, 0
+== friday: 0 joined trips with 0 hops take the place of 0 trips of germany and 3 of slovenia; 0 hops not covered; places where the joined trip changes station 0; 800 bytes
+
+== saturday: trips per border section, both directions (germany's feed, slovenia's feed, joined)
+  bus      2    0     2   Ljubljana bus station - Rosenheim
+  bus     10    0    10   Ljubljana bus station - ZOB
+== saturday: doubtful, 0
+== saturday: 0 joined trips with 0 hops take the place of 0 trips of germany and 3 of slovenia; 0 hops not covered; places where the joined trip changes station 0; 800 bytes
+
+== sunday: trips per border section, both directions (germany's feed, slovenia's feed, joined)
+  bus      2    0     2   Ljubljana bus station - Rosenheim
+  bus     10    0    10   Ljubljana bus station - ZOB
+== sunday: doubtful, 0
+== sunday: 0 joined trips with 0 hops take the place of 0 trips of germany and 3 of slovenia; 0 hops not covered; places where the joined trip changes station 0; 800 bytes

@@ -28,6 +28,10 @@ Two groups of lines use other dates, because the file ends their calendars altho
 | Virtsu–Kuivastu | 24 | 25 | 17 | 21 |
 | Rohuküla–Heltermaa | 6 | 8 | 6 | 9 |
 
+**Calendars that end at New Year** (repaired on 23 December): lines 329, 755 and 6412, four trips on Monday to Friday and on Saturday, three on Sunday, are shown with their December times. What was added, left out and checked: `countries/finland-baltics/YEAR-END.md`. The old station numbers stay; new stops stand at the end.
+
+**Impossible times** (repaired on 23 December). `checks/wrong_stations_live.py` found 22 pairs of stops with a ride between them that no vehicle can make, 0 now. Train RE34 on Sunday had the same time at Kiltsi and Tamsalu; it now needs 7 minutes (`countries/estonia-repairs.json`). For buses with full minutes that do not fit, the minutes are shared by distance between the stops around them (`even_out.py`): 18 trips on Monday to Thursday and on Friday, 7 on Saturday, 6 on Sunday. Lines 80A and 80B (Orava–Sikamäe), one trip each, have one minute for every stop however far, so they now arrive up to 14 minutes later than the file says.
+
 ## Result
 
 | | Mon–Thu | Fri | Sat | Sun |
@@ -41,6 +45,7 @@ Two groups of lines use other dates, because the file ends their calendars altho
 - 10,129 tiles have neither residents nor a stop within an hour's walk. 8,716 people live more than an hour's walk from any stop.
 - **14 stops on land** lay 500 m to 1.9 km from the path network and could not be reached on foot. Since 23 December they have a link of 1.25 times the straight line. All stops are reachable now.
 - **No walks over the sea** (corrected on 23 December). Before, 423 tiles (3,103 residents) "walked" across the water. Now 380 tiles on the map with 2,136 residents have no walk to a stop at all, mostly on Aegna, Kihnu, Prangli and Ruhnu: islands whose ships are missing in the file. Aegna's 850 residents come from the Kontur data and look too many.
+- **Walks chosen by line** (23 December, `walking/README.md`). Besides the nearest stops, a tile now also has walks to farther stops where other lines call: 578,088 walks instead of 513,803. Changes on foot between stops: 14,658 instead of 5,346. None is gone or longer. The tiles and walks grow from 2.2 to 2.4 MB.
 - Together 23 MB, of which `timetable.zip` 9 MB and `border-strip.bin` 8 MB.
 
 **Clock.** The file uses Estonian time (Europe/Tallinn). The finished files use the German clock, one hour earlier (`german_clock.py`). One trip per kind of day starts before 01:00 and moved to the day before. `timetable.zip` keeps the Estonian times.
@@ -65,6 +70,8 @@ Two groups of lines use other dates, because the file ends their calendars altho
 - Trains Tallinn–Narva and Tallinn–Tartu on a weekday against the operator's printed timetable (elron.ee, valid from 7 December 2026): the times looked up agree, among them Narva 06:51–Tallinn 09:28, Tallinn 06:47–Narva 09:19, Tallinn 10:22–Narva 12:31.
 - Trips at the 15 county towns: plausible sizes (Tallinn 9,921 on a weekday, Tartu 1,619, Pärnu 1,021, Kärdla 36), and nowhere more at weekends than on weekdays.
 - `walking/check_tables.py`: no problems.
+- New walks against the plain search in Python (`check_against_plain_search.py`): 20 tiles with 118 walks and 28 changes on foot, no difference.
+- `slower_tiles.js`, the same days with the walks of before and of now, from Tallinn and Tartu on a weekday and to them on a Sunday: no tile slower.
 
 Not checked: buses against an official planner; whether the missing island ferries run in January.
 

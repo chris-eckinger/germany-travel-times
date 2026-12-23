@@ -1,0 +1,33 @@
+germany, sweden, norway: weekday 1 trips in place of 2, friday 1 trips in place of 2, saturday 1 trips in place of 3, sunday 1 trips in place of 3
+
+weekday: Hamburg, Hauptbahnhof/ZOB 18:00 > Oslo bussterminal 32:55, 15 stops, from: germany N613 + sweden 613 + germany N613 + norway N613
+    Hamburg, Hauptbahnhof/ZOB 18:00 > Oslo (Busterminalen Galleriet) 32:50, 15 stops, from: germany N613
+    Hamburg ZOB 18:00 > Oslo bussterminal 32:55, 15 stops, from: norway N613
+    Hamburg ZOB/Bus-Port 18:00 > Oslo Bussterminal 32:50, 15 stops, from: sweden 613
+
+friday: Hamburg, Hauptbahnhof/ZOB 18:00 > Oslo bussterminal 32:55, 15 stops, from: germany N613 + sweden 613 + germany N613 + norway N613
+    Hamburg, Hauptbahnhof/ZOB 18:00 > Oslo (Busterminalen Galleriet) 32:50, 15 stops, from: germany N613
+    Hamburg ZOB 18:00 > Oslo bussterminal 32:55, 15 stops, from: norway N613
+    Hamburg ZOB/Bus-Port 18:00 > Oslo Bussterminal 32:50, 15 stops, from: sweden 613
+
+saturday: Hamburg, Hauptbahnhof/ZOB 18:00 > Oslo bussterminal 32:55, 15 stops, from: germany N613 + sweden 613 + germany N613 + norway N613
+    Hamburg, Hauptbahnhof/ZOB 18:00 > Oslo (Busterminalen Galleriet) 32:50, 15 stops, from: germany N613
+    Hamburg ZOB 18:00 > Oslo bussterminal 32:55, 15 stops, from: norway N613
+    Hamburg ZOB/Bus-Port 18:00 > Oslo Bussterminal 32:55, 15 stops, from: sweden 613
+
+sunday: Hamburg, Hauptbahnhof/ZOB 18:00 > Oslo bussterminal 32:55, 15 stops, from: germany N613 + sweden 613 + germany N613 + norway N613
+    Hamburg, Hauptbahnhof/ZOB 18:00 > Oslo (Busterminalen Galleriet) 32:50, 15 stops, from: germany N613
+    Hamburg ZOB 18:00 > Oslo bussterminal 32:55, 15 stops, from: norway N613
+    Hamburg ZOB/Bus-Port 18:00 > Oslo Bussterminal 32:55, 15 stops, from: sweden 613
+
+Stays open beside the whole trip, because this ride would be lost: 10
+    weekday, germany+sweden: Hamburg, Hauptbahnhof/ZOB 18:00 > Moss (Mosseporten senter) 32:10
+    weekday, norway: Hamburg ZOB 18:00 > København lufthavn 24:10
+    weekday, sweden: Hamburg ZOB/Bus-Port 18:00 > Copenhagen Airport 24:10
+    friday, germany+sweden: Hamburg, Hauptbahnhof/ZOB 18:00 > Moss (Mosseporten senter) 32:10
+    friday, norway: Hamburg ZOB 18:00 > København lufthavn 24:10
+    friday, sweden: Hamburg ZOB/Bus-Port 18:00 > Copenhagen Airport 24:10
+    saturday, sweden+norway: Hamburg ZOB/Bus-Port 18:00 > Copenhagen Airport 24:10
+    saturday, norway: Hamburg ZOB 18:00 > København lufthavn 24:10
+    sunday, sweden+norway: Hamburg ZOB/Bus-Port 18:00 > Copenhagen Airport 24:10
+    sunday, norway: Hamburg ZOB 18:00 > København lufthavn 24:10

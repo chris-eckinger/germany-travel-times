@@ -35,7 +35,7 @@
   "left_out_as_water": 7,
   "coarse_without_residents_or_stop_within_800_m": 2904,
   "coarse_with_stop_within_800_m": 1153,
-  "tiles_without_any_station": 0,
+  "tiles_without_any_station": 277,
   "residents_of_fine_tiles": 1244586,
   "residents_of_fine_tiles_with_stop_within_800_m": 698084
  },
@@ -242,20 +242,20 @@
    "sha256": "43d89617b04b778b5accd88f015381ade582545e61a5eceb7a4367bedee7871a"
   },
   "built/service-day-friday.bin": {
-   "bytes": 57227,
-   "sha256": "5c217cc85057a95a171462a9d1fcde34e77b88de73c934b142cafc2e4e91462f"
+   "bytes": 57235,
+   "sha256": "81883859e694398d3c8d478f7615a9f560c2ba6476f906a68d3ec3ba0c722482"
   },
   "built/service-day-saturday.bin": {
-   "bytes": 45372,
-   "sha256": "afa8c47b41e8cec8141ff5b84473c0eea1fae71fbea7f7fd6446470707cbcf99"
+   "bytes": 45380,
+   "sha256": "e3e637834b98db15daf1a6caba11c73a0d683de597e3388fa3e637d5c0fcbd93"
   },
   "built/service-day-sunday.bin": {
    "bytes": 35447,
-   "sha256": "dc03383176fb184eaa296230167ec229ddfe0f84f33df29238cdfa17230896ec"
+   "sha256": "366285cded24f849fd5f59ea516594a87b9f5b205e4f2e85ba48c418244b2bcc"
   },
   "built/service-day-weekday.bin": {
-   "bytes": 55697,
-   "sha256": "56d314f41214d8b02c988a2c2da76493c1e4366d5826dea4c66fb28059ab820f"
+   "bytes": 55705,
+   "sha256": "bda9b2c807e7ce4d62b3349a5dbbf645d201f0a50e4af46f72a5481f1c9d876d"
   },
   "built/station-ids.txt.gz": {
    "bytes": 10814,
@@ -290,20 +290,20 @@
    "sha256": "a293ff289ea448fc7321650a4c6f9db3a470b8419d49d81742295772685352be"
   },
   "tiles/coarse-000.bin": {
-   "bytes": 225805,
-   "sha256": "ae20bcfab2b3e1a97e07609455b67212b181f764ce470dfe1e196ff2e63bff16"
+   "bytes": 252101,
+   "sha256": "ca939820ff9b27395f25a34626327338bac6d195ee98c3e1212361915f711627"
   },
   "tiles/footpaths.bin": {
-   "bytes": 44854,
-   "sha256": "40425a395eea04acffb86dc5a9e9dc53a07efc07dfe1689e2c5ba1d2ece41937"
+   "bytes": 78882,
+   "sha256": "0326c8febf27b7ff32d51e323e95bac37bf44b2cf6f1f0671fc20384003036cd"
   },
   "tiles/split-000.bin": {
-   "bytes": 608104,
-   "sha256": "e6fadcad938d88c480e3ec283dbd4160c09920726f654241d817c7983e118ccb"
+   "bytes": 737064,
+   "sha256": "f24c0ae9ca74a9ac219ed7467659183caa18a2b952af62d19d7efa83cf0a4c73"
   },
   "tiles/tiles.json": {
    "bytes": 889,
-   "sha256": "9aaeee67bd3ac1f439d8ee55d646a1559ed5f82b20db8556a54668a7028cd136"
+   "sha256": "af6a09c83c89b2cc3321decbdcf56b2e082f491f191b6d97fc881d45374135f3"
   },
   "timetable.zip": {
    "bytes": 3398583,

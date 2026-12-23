@@ -14,10 +14,11 @@ curl -L -o data/raw/latest.zip https://download.gtfs.de/germany/free/latest.zip
 unzip -o -q data/raw/latest.zip -d data/raw/feed
 
 python3 -I prep/load_feed.py data/raw/feed data/work/feed.duckdb data/work/tmp
+python3 -I prep/repair_stops.py data/work/feed.duckdb countries/germany-repairs.json
 python3 -I prep/inspect_dates.py data/work/feed.duckdb 20270113 20261222
 python3 -I prep/check_closures.py data/work/feed.duckdb 20270107 20270108 20270102 20270103 --holidays 20261224,20261225,20261226,20261231,20270101,20270106
 python3 -I prep/select_service_days.py data/work/feed.duckdb data/work/tmp \
-    weekday=20270113+20261222/20270107 friday=20270115+20261222/20270108 saturday=20261219+20270116/20270102 sunday=20261220+20270117/20270103
+    weekday=20270113+20261222/20270107 friday=20270115+20261222/20270108 saturday=20270116+20261219/20270102 sunday=20270117+20261220/20270103
 python3 -I prep/build_stations.py data/work/feed.duckdb data/work/tmp data/built/native
 python3 -I prep/set_change_times.py germany data/work/feed.duckdb data/built/native
 python3 -I prep/build_footpaths.py data/work/feed.duckdb data/work/tmp data/built/native
@@ -29,17 +30,21 @@ python3 -I prep/verify_outputs.py data/work/feed.duckdb data/built/native
 python3 -I prep/write_manifest.py data/work/feed.duckdb data/raw/latest.zip data/built/native data/built/site data/manifest.json
 ```
 
-After changing the dates in `select_service_days.py`, run every later command again: the station numbers depend on the chosen days.
+After changing the dates in `select_service_days.py`, run every later command again: the station numbers depend on the chosen days. With the `station-ids.txt` of the build before as a fourth argument, `build_stations.py` keeps the numbers (same feed only) and puts new stations at the end.
 
 | Script | What it does |
 |---|---|
 | `load_feed.py` | Loads the feed into a DuckDB file and works out which service runs on which date. |
+| `repair_stops.py` | Repairs of single stops by hand, from `countries/<country>-repairs.json`. What `wrong_places.py` finds by itself needs no entry. |
 | `inspect_dates.py` | Trips, hops and operators per date, and the operators that differ strongly between two dates. Used to choose the dates. |
 | `merge_feeds.py` | Countries with many timetable files (Spain, Portugal): one database out of the list `countries/<country>-feeds.json`; `--cleared-only` takes only files that may be published. |
 | `drop_double_trips.py` | Takes out trips that several of those files hold. |
 | `write_timetable.py` | Writes the merged database as `timetable.zip`, which `build_country.sh` then takes. |
 | `check_closures.py` | Finds dates on which closures or works take trains away; run it before choosing dates (TECHNICAL-NOTES 14.7). |
 | `select_service_days.py` | Chooses the trips of the four kinds of day and cuts them into hops. |
+| `thinned_lines.py` | Part of `select_service_days.py`: which lines take their trips from the fill day. Prints every line in question and what decided it; read the list. |
+| `cut_trips.py` | Part of `select_service_days.py`: joins trips that the feed cuts in two at a border point. |
+| `wrong_places.py` | Part of `select_service_days.py`: stops that the feed puts in a wrong place. Prints every correction and every jump it could not explain; read them. |
 | `build_stations.py` | Numbers the stations and writes the stations file. |
 | `set_change_times.py`, `change_scheme.py` | How long changes take: writes the change times of every station into the stations file (TECHNICAL-NOTES 14.7). |
 | `build_footpaths.py` | Writes stand-in footpaths from straight-line distances. |
@@ -80,7 +85,11 @@ In `data/built/native/`, under fixed names:
 - **Hop:** two consecutive stops of a trip, by `stop_sequence`. Dropped: hops between two platforms of one station, hops that arrive before they leave, hops leaving at 72:00:00 or later.
 - **Boarding and alighting:** `pickup_type` 1 at the departure forbids boarding. `drop_off_type` 1 at the arrival forbids alighting.
 - **Train station:** a station touched by at least one hop of a route with `route_type` 2 on any of the four days. The feed uses only the basic route types 0, 1, 2, 3, 4, 6 and 7, no extended types.
-- **Fill date:** a kind of day written `<date>+<fill_date>` takes all trips of `<date>`, plus the trips of `<fill_date>` on every route that has no trip at all on `<date>`. A filled trip that repeats a trip of `<date>` hop for hop is left out.
+- **Fill date:** a kind of day written `<date>+<fill_date>` takes all trips of `<date>`. A line (a part of a route that hangs together: some feeds give one route to the lines "1" of ten towns) with no trip there, or at most half as many as on `<fill_date>`, takes its trips from `<fill_date>` INSTEAD, when its pairs of neighbouring stops have at most half of their rides left, all lines together. Otherwise the network changed and nothing is filled. All conditions are in `thinned_lines.py`; they hold for every country with a fill date. A filled trip that repeats a trip of `<date>` hop for hop is left out. With `+<fill_date>:<operator>` all routes of that operator without a trip are filled, and no others (Luxembourg's TICE: Saturday 2 January for Monday to Friday).
+- **A country without a fill day** (its file has one ordinary week that holds everything) gives plain dates, `weekday=20270113`; then no line is filled, and the rules for places, times, on-demand lists and cut trips run all the same. A country whose file loses lines on another day than New Year names an ordinary day before the loss as the fill date; if its trains need no date of their own, leave `/<train_date>` out: then lost trains are filled too. The rule against Christmas specials only acts on weekend fill dates from 1 to 24 December.
+- **Cut trips:** a trip that ends where nobody may get off and one of the same line that starts there within 15 minutes, where nobody may get on, become one, unless the second turns back (`cut_trips.py`).
+- **Repairs by hand:** `countries/germany-repairs.json` holds five stops whose right position is known from OpenStreetMap, and the times of seven on-demand trips (line 9840). `repair_built.py` does the same on finished files, except positions.
+- **Wrong places and times:** a stop 5 km or more from its parent station is a station of its own (or the one that stands there). A visit that no vehicle can reach moves to the station of the same name on the way, or is left out: nobody gets on or off there. A trip on demand that lists a whole area at one minute gets times that can be driven, and is split where it would take more than 90 minutes. Two distant stops at one minute get the time the way takes, and what follows is late until the timetable catches up. All limits are in `wrong_places.py`; the rules hold for every country. Afterwards `checks/wrong_stations_live.py` must end with nothing open; single stops the rules cannot settle go into `countries/<country>-repairs.json`.
 - **Footpaths (stand-in):** two stations are joined when straight-line distance × 1.25 is at most 500 m. Walking seconds = straight-line metres × 1.25 ÷ (4.8 km/h), rounded up. Every footpath is stored in both directions.
 
 ## Deutschlandticket marker
@@ -359,14 +368,14 @@ So each kind of day takes the cleanest date it has, and routes missing on that d
 |---|---|---|---|---|
 | Monday–Thursday | Wed 13 Jan 2027 | First Monday-to-Thursday date with no public or school holiday in any state. | Tue 22 Dec 2026 | Last weekday before the feed thins out. School holidays have started in five states (MV, HH, SL, ST, SH), so filled routes there run their holiday timetable. |
 | Friday | Fri 15 Jan 2027 | The only Friday without a public or school holiday. | Tue 22 Dec 2026 | No clean Friday exists before the thinning, so a Tuesday stands in for the missing routes. |
-| Saturday | Sat 19 Dec 2026 | First day of the feed, before any thinning. | Sat 16 Jan 2027 | Brings back routes missing at the start of the feed (city buses of Oldenburg). |
-| Sunday | Sun 20 Dec 2026 | As Saturday. | Sun 17 Jan 2027 | As Saturday. |
+| Saturday | Sat 16 Jan 2027 | Shows the networks that hold from New Year on (Ulm). | Sat 19 Dec 2026 | Brings back the lines that the feed loses at New Year. With it the day has 98.7% of the rides that it had with 19 December as the base; no tile loses its last departure. |
+| Sunday | Sun 17 Jan 2027 | As Saturday. | Sun 20 Dec 2026 | As Saturday (98.5%). |
 
 What is compromised:
 
 - The four days come from two different weeks.
-- About 4.6% of the weekday and Friday trips come from 22 December. For Friday these are Tuesday trips. In the five states named above they follow the school-holiday timetable.
-- Routes that thinned out without vanishing completely are not repaired.
+- The filled weekday and Friday trips come from 22 December. For Friday these are Tuesday trips. In the five states named above they follow the school-holiday timetable.
+- About 4.3% of the weekday and Friday trips, 6.2% of the Saturday and 7.3% of the Sunday trips come from the fill date. Lines that lost less than half of their trips are not repaired.
 - A route that changed its id between the two dates could appear twice. Trips that repeat hop for hop are removed (660 on the weekday). About 250 further filled weekday trips have a near twin (same ends, same number of hops, start within 2 minutes), which is 0.03% of the day.
 
 To build from plain dates instead, leave out the `+<fill_date>` parts.
@@ -375,7 +384,7 @@ To build from plain dates instead, leave out the `+<fill_date>` parts.
 
 `countries.json` in the repository folder has one entry per country; `./build_country.sh <country>` builds everything from the raw files, step by step (`tiles`, `timetable`, `joining`, `walking`), and `python3 -I package_countries.py <country> …` adds the countries to `site/` after `package_site.py`. A new country needs its entry, its raw files and a rule for the ticket in `prep/country_ticket.py` (a few lines), and a look at the report of the joining.
 
-Fields of an entry: `additional_sets` (only where needed: keys of timetables under a licence that keeps them apart, `TECHNICAL-NOTES.md` 14.8); `name`; `outline_relation` (OpenStreetMap boundary relation); `time_zone`; `search_code` (country code of the address search); `days` (the dates used, one per kind of day); `platforms_metres` and `train_platforms_metres` (stops of the same name this close are one station, for feeds that list platforms singly; 0: the feed groups them itself); `timetable` (address of the source, publisher, licence, for the credits); `walking_paths_url`; `platforms_of` (merge only stops whose id begins so: one operator of several); `positions_from_platforms` (a station more than 300 m from its own platforms is moved to them); `through_trains` (see the joining); `ticket_rule`; `links` (the neighbours it is joined to); `notes` (sentences for the page's "About").
+Fields of an entry: `additional_sets` (only where needed: keys of timetables under a licence that keeps them apart, `TECHNICAL-NOTES.md` 14.8); `name`; `outline_relation` (OpenStreetMap boundary relation); `time_zone`; `search_code` (country code of the address search); `days` (the dates used, one per kind of day); `platforms_metres` and `train_platforms_metres` (stops of the same name this close are one station, for feeds that list platforms singly; 0: the feed groups them itself); `timetable` (address of the source, publisher, licence, for the credits); `walking_paths_url`; `platforms_of` (merge only stops whose id begins so: one operator of several); `positions_from_platforms` (a station more than 300 m from its own platforms is moved to them); `same_stations` (pairs `with`/`first`/`second`/`why`: one station whose name and place differ too much between the two files; `prep/link_countries.py` joins them only when trips confirm it, or at once with `without_trips`, for a station one file has twice); `through_trains` (see the joining); `ticket_rule`; `shown_until` (optional, "2027-03-31": the last day, German time, the page may show the country, for a timetable that runs out or a licence with an end; the day after the page treats the country as if the site did not have it, also when it is still open, and `package_countries.py` stops; the files themselves stay at their addresses until the site is published without them; check: `checks/site/expiry_check.js`); `links` (the neighbours it is joined to); `notes` (sentences for the page's "About").
 
 A country is a package of its own (`data/<country>/`): own station numbers from 0, own service days, footpaths and tiles. It never changes because another country is added. `prepare_country.py` takes out stop events where nobody may board or alight (border points) and merges platforms. A service day of a neighbour has one stream more than a German one, `hop_deutschlandticket` (u8, 1 = the ticket counts on this hop), because a trip can lose its cover at a border.
 
@@ -391,7 +400,11 @@ A country is a package of its own (`data/<country>/`): own station numbers from 
 6. **Named exceptions.** Where an operator's own timetable runs a train through under one number, but the feeds end and rename it at the border, `through_trains` in the later country's entry names the station, the two lines and the source; those trains may stand up to 5 minutes there. The first entry: Praha–München at Furth im Wald. Its source ends on 31 March 2027: look again before using later dates. With `cut_by_first` the entry names a train that the earlier country's own file cuts into pieces, with the longest stand in `seconds`: the Railjets Munich–Kufstein–Brenner–Verona, Venice and Bologna, cut where the operator changes. `known_gaps` names trains that run inside the later country but are missing in its own files (with, line, operator, why): the earlier country's are then kept instead of dropped. One entry so far: the trains Munich–Verona inside Italy.
 7. Everything else stays in both feeds as it is, and close cases are listed as doubtful in `link-report.txt`, together with the trips per border section before and after. Read it after every build.
 
-**Three countries or more:** `python3 -I prep/link_groups.py data/groups <country> <country> …` runs after all links and writes a group for every set of these countries that share a train (format: TECHNICAL-NOTES 14.3). Inside a country its own feed's times count.
+**Three countries or more:** `python3 -I prep/link_groups.py data/groups <country> <country> …` runs after all links and writes a group for every set of these countries that share a train (format: TECHNICAL-NOTES 14.3). Inside a country its own feed's times count. A version with a stop that the whole trip does not have stays open beside it (listed at the end of `group-report.txt`).
+
+**A coach stop beside a station of a third country** (Malmö C in the files of Germany and Norway) stays a stop of its own if the link of the first country with that third country keeps them apart. `link_countries.py` can only see that when both links with the third country are there: when several neighbours are joined for the first time, run the step "joining" twice.
+
+**A stop far inside the other country** (the coaches from Tromsø stop at "Rovaniemi bussterminal", 20 m from the Finnish "Rovaniemi linja-autoasema") has neither a partner nor a path, because the path network of a link covers only the border. It gets estimated walks to that country's own stops within 500 m (`prep/apart_walks.py`), unless that country has a stop of the same name elsewhere: then the position is wrong. The same for two stops in a country without a file (Łódź bus station and Łódź Fabryczna). **Order:** calculated paths first. A stop with any calculated walk in the link gets no estimated one, so when the walking program reaches farther (changes on foot up to 1,000 m), estimates give way by themselves; they stay within 500 m. Every link built with `link_countries.py` and `walking/link_walking.py` gets them, nothing has to be switched on.
 
 Then run `python3 -I checks/countries_doubles.py <kind> <country> …`, which lists trains and buses that are still there twice with all these countries on, and `python3 -I checks/countries_through.py <kind> <from> <to> <country> …`, which lists the trains between two places (patterns of names) that need no change. Then run `python3 -I checks/countries_seams.py germany <country>`. It shares no code with the joining and lists every pair of trips put together by the place where they meet, with those that turn back, change the kind of train or line, or stand longer than two minutes marked as failures, and every pair of stations taken for one that is more than 150 m apart. Read all of it before publishing a country.
 

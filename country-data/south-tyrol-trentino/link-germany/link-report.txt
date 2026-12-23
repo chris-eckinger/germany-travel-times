@@ -1,6 +1,6 @@
 stations of germany within 500 m of one of south-tyrol-trentino: 19; of south-tyrol-trentino: 116
 
-== weekday: trips touching the common stations: germany 152, south-tyrol-trentino 6,733
+== weekday: trips touching the common stations: germany 141, south-tyrol-trentino 6,733
   matched trips by line (germany, south-tyrol-trentino): trips, fewest shared stops, most stops of the shorter trip not shared, largest difference in seconds
   seams put together: 24
     600 s: germany RJ (DB Fernverkehr AG) Bologna Centrale 13:52 > Brennero/Brenner 17:48 | germany RJ (ÖBB) Brennero/Brenner 17:58 > Kufstein 19:24
@@ -30,21 +30,16 @@ stations of germany within 500 m of one of south-tyrol-trentino: 19; of south-ty
   inside the other country and unknown to its own feed, dropped: 0
   seam at the border station, put together: 24
   dropped, because the country's own feed does not know them: 0
-  kept, though the other feed does not know them (the trip crosses the border): 23
+  kept, though the other feed does not know them (the trip crosses the border): 15
        4  germany's feed, partly inside south-tyrol-trentino: bus 095 (Flixbus)
-       2  germany's feed, partly inside south-tyrol-trentino: bus 531 (Flixbus)
        2  germany's feed, partly inside south-tyrol-trentino: bus N95 (Flixbus)
-       2  germany's feed, partly inside south-tyrol-trentino: bus 486 (Flixbus)
        2  germany's feed, partly inside south-tyrol-trentino: bus 491 (Flixbus)
        2  germany's feed, partly inside south-tyrol-trentino: bus N491 (Flixbus)
-       2  germany's feed, partly inside south-tyrol-trentino: bus N277 (Flixbus)
        1  germany's feed, partly inside south-tyrol-trentino: bus N532 (Flixbus)
        1  germany's feed, partly inside south-tyrol-trentino: bus N537 (Flixbus)
        1  germany's feed, partly inside south-tyrol-trentino: bus 485 (Flixbus)
        1  germany's feed, partly inside south-tyrol-trentino: bus 455 (Flixbus)
-       1  germany's feed, partly inside south-tyrol-trentino: bus 1491 (Flixbus)
        1  germany's feed, partly inside south-tyrol-trentino: bus N874 (Flixbus)
-       1  germany's feed, partly inside south-tyrol-trentino: bus N538 (Flixbus)
 
 == friday: trips touching the common stations: germany 168, south-tyrol-trentino 6,722
   matched trips by line (germany, south-tyrol-trentino): trips, fewest shared stops, most stops of the shorter trip not shared, largest difference in seconds
@@ -92,7 +87,7 @@ stations of germany within 500 m of one of south-tyrol-trentino: 19; of south-ty
        2  germany's feed, partly inside south-tyrol-trentino: bus N277 (Flixbus)
        1  germany's feed, partly inside south-tyrol-trentino: bus N537 (Flixbus)
 
-== saturday: trips touching the common stations: germany 172, south-tyrol-trentino 5,236
+== saturday: trips touching the common stations: germany 170, south-tyrol-trentino 5,236
   matched trips by line (germany, south-tyrol-trentino): trips, fewest shared stops, most stops of the shorter trip not shared, largest difference in seconds
   seams put together: 26
     600 s: germany RJ (DB Fernverkehr AG) Bologna Centrale 13:52 > Brennero/Brenner 17:48 | germany RJ (ÖBB) Brennero/Brenner 17:58 > Kufstein 19:24
@@ -124,8 +119,8 @@ stations of germany within 500 m of one of south-tyrol-trentino: 19; of south-ty
   inside the other country and unknown to its own feed, dropped: 0
   seam at the border station, put together: 26
   dropped, because the country's own feed does not know them: 0
-  kept, though the other feed does not know them (the trip crosses the border): 33
-       8  germany's feed, partly inside south-tyrol-trentino: bus 095 (Flixbus)
+  kept, though the other feed does not know them (the trip crosses the border): 31
+       6  germany's feed, partly inside south-tyrol-trentino: bus 095 (Flixbus)
        2  germany's feed, partly inside south-tyrol-trentino: bus N532 (Flixbus)
        2  germany's feed, partly inside south-tyrol-trentino: bus N538 (Flixbus)
        2  germany's feed, partly inside south-tyrol-trentino: bus 531 (Flixbus)
@@ -140,7 +135,7 @@ stations of germany within 500 m of one of south-tyrol-trentino: 19; of south-ty
        2  germany's feed, partly inside south-tyrol-trentino: bus N277 (Flixbus)
        1  germany's feed, partly inside south-tyrol-trentino: bus N537 (Flixbus)
 
-== sunday: trips touching the common stations: germany 164, south-tyrol-trentino 2,548
+== sunday: trips touching the common stations: germany 162, south-tyrol-trentino 2,548
   matched trips by line (germany, south-tyrol-trentino): trips, fewest shared stops, most stops of the shorter trip not shared, largest difference in seconds
   seams put together: 24
     600 s: germany RJ (DB Fernverkehr AG) Bologna Centrale 13:52 > Brennero/Brenner 17:48 | germany RJ (ÖBB) Brennero/Brenner 17:58 > Kufstein 19:24
@@ -170,8 +165,8 @@ stations of germany within 500 m of one of south-tyrol-trentino: 19; of south-ty
   inside the other country and unknown to its own feed, dropped: 0
   seam at the border station, put together: 24
   dropped, because the country's own feed does not know them: 0
-  kept, though the other feed does not know them (the trip crosses the border): 34
-       8  germany's feed, partly inside south-tyrol-trentino: bus 095 (Flixbus)
+  kept, though the other feed does not know them (the trip crosses the border): 32
+       6  germany's feed, partly inside south-tyrol-trentino: bus 095 (Flixbus)
        2  germany's feed, partly inside south-tyrol-trentino: bus N532 (Flixbus)
        2  germany's feed, partly inside south-tyrol-trentino: bus N538 (Flixbus)
        2  germany's feed, partly inside south-tyrol-trentino: bus N537 (Flixbus)
@@ -206,6 +201,8 @@ the same station in both countries: 16
     15 m  Lana (Lido)  =  Lido Lana  (name and place)
      9 m  Marling (Marlengo)  =  Marlinger Brücke / Ponte Marlengo  (name and place)
 
+stops without a partner, inside the other country or in one without a file, with stops of the other file near them: 5
+
 == weekday: stays although the other file has it too, because a ride inside its own country would be lost: 0
 
 == friday: stays although the other file has it too, because a ride inside its own country would be lost: 0
@@ -215,7 +212,7 @@ the same station in both countries: 16
 == sunday: stays although the other file has it too, because a ride inside its own country would be lost: 0
 
 == weekday: trips per border section, both directions (germany's feed, south-tyrol-trentino's feed, joined)
-  bus      7    0     7   Bolzano South (Stazione FS) - ZOB
+  bus      2    0     2   Bolzano South (Stazione FS) - ZOB
   bus      1    0     1   Trento (Lungadige San Nicolò) - ZOB
 == weekday: doubtful, 16
   other bus number, kept apart: germany 095 (Flixbus) Meran (Merano) 11:20 > ZOB 16:00 | south-tyrol-trentino 211 (altoadigemobilità) Lana, Pomus 11:02 > Meran, Bahnhof / Merano, Stazione di Merano Linee 210 - 211 11:36
@@ -264,14 +261,11 @@ the same station in both countries: 16
 == saturday: trips per border section, both directions (germany's feed, south-tyrol-trentino's feed, joined)
   bus      8    0     8   Bolzano South (Stazione FS) - ZOB
   bus      2    0     2   Trento (Lungadige San Nicolò) - ZOB
-== saturday: doubtful, 18
-  other bus number, kept apart: germany 095 (Flixbus) Meran (Merano) 15:50 > ZOB 20:30 | south-tyrol-trentino 211 (altoadigemobilità) Lana, Pomus 15:32 > Meran, Bahnhof / Merano, Stazione di Merano Linee 210 - 211 16:06
-  other bus number, kept apart: germany 095 (Flixbus) Meran (Merano) 15:50 > ZOB 20:30 | south-tyrol-trentino 212 (altoadigemobilità) Meran, Bahnhof / Merano, Stazione di Merano Linee 5 - 212 15:37 > Bahnhof Marling / Marlengo, Stazione di Marlengo 15:54
+== saturday: doubtful, 15
   other bus number, kept apart: germany 095 (Flixbus) Meran (Merano) 8:15 > Flughafen, Terminal 2 13:45 | south-tyrol-trentino 212 (altoadigemobilità) Meran, Bahnhof / Merano, Stazione di Merano Linee 5 - 212 8:07 > Bahnhof Marling / Marlengo, Stazione di Marlengo 8:24
   other bus number, kept apart: germany 095 (Flixbus) Meran (Merano) 8:15 > Flughafen, Terminal 2 13:45 | south-tyrol-trentino 211 (altoadigemobilità) Meran, Bahnhof / Merano, Stazione di Merano Linee 210 - 211 8:07 > Bahnhof Lana-Burgstall / Postal, Stazione di Lana - Postal 8:41
   other bus number, kept apart: germany 095 (Flixbus) Meran (Merano) 9:50 > Flughafen, Terminal 2 15:20 | south-tyrol-trentino 211 (altoadigemobilità) Lana, Pomus 9:32 > Meran, Bahnhof / Merano, Stazione di Merano Linee 210 - 211 10:06
   other bus number, kept apart: germany 095 (Flixbus) Meran (Merano) 9:50 > Flughafen, Terminal 2 15:20 | south-tyrol-trentino 212 (altoadigemobilità) Meran, Bahnhof / Merano, Stazione di Merano Linee 5 - 212 9:37 > Bahnhof Marling / Marlengo, Stazione di Marlengo 9:54
-  other bus number, kept apart: germany 095 (Flixbus) ZOB 9:00 > Meran (Merano) 13:35 | south-tyrol-trentino 211 (altoadigemobilità) Meran, Bahnhof / Merano, Stazione di Merano Linee 210 - 211 13:22 > Lana, Pomus 13:53
   other bus number, kept apart: germany 095 (Flixbus) Flughafen, Terminal 2 12:10 > Meran (Merano) 17:35 | south-tyrol-trentino 211 (altoadigemobilità) Meran, Bahnhof / Merano, Stazione di Merano Linee 210 - 211 17:22 > Lana, Pomus 17:53
   other bus number, kept apart: germany 095 (Flixbus) Flughafen, Terminal 2 14:30 > Meran (Merano) 19:55 | south-tyrol-trentino 211 (altoadigemobilità) Lana, Pomus 19:32 > Meran, Bahnhof / Merano, Stazione di Merano Linee 210 - 211 20:04
   660 s between, longer than a seam: germany ICE (ÖBB) Lindau, Reutin Bahnhof 15:58 > Innsbruck Hbf 19:08 | south-tyrol-trentino REX (altoadigemobilità) Innsbruck Hbf 19:19 > Steinach am Brenner, Bahnhof 19:40
@@ -283,15 +277,14 @@ the same station in both countries: 16
   other kind of train, 60 s between, not joined: south-tyrol-trentino REX (altoadigemobilità) Brenner / Brennero 8:03 > Innsbruck Hbf 8:41 | germany ICE (ÖBB) Innsbruck Hbf 8:42 > Kufstein 9:24
   other kind of train, 60 s between, not joined: south-tyrol-trentino REX (altoadigemobilità) Steinach am Brenner, Bahnhof 10:19 > Innsbruck Hbf 10:41 | germany RJ (ÖBB) Innsbruck Hbf 10:42 > Kufstein 11:24
   would turn back at the border, not joined: germany RJ (DB Fernverkehr AG) München Hbf 11:32 > Kufstein 12:34 | germany RJ (DB Fernverkehr AG) Kufstein 12:36 > München Hbf 13:48
-== saturday: 16 joined trips with 202 hops take the place of 42 trips of germany and 0 of south-tyrol-trentino; 0 hops not covered; places where the joined trip changes station 0; 1,464 bytes
+== saturday: 16 joined trips with 202 hops take the place of 42 trips of germany and 0 of south-tyrol-trentino; 0 hops not covered; places where the joined trip changes station 0; 1,472 bytes
 
 == sunday: trips per border section, both directions (germany's feed, south-tyrol-trentino's feed, joined)
   bus      8    0     8   Bolzano South (Stazione FS) - ZOB
   bus      2    0     2   Trento (Lungadige San Nicolò) - ZOB
-== sunday: doubtful, 12
+== sunday: doubtful, 11
   other bus number, kept apart: germany 095 (Flixbus) Meran (Merano) 9:15 > ZOB 13:55 | south-tyrol-trentino 211 (altoadigemobilità) Meran, Bahnhof / Merano, Stazione di Merano Linee 210 - 211 9:10 > Bahnhof Lana-Burgstall / Postal, Stazione di Lana - Postal 9:36
   other bus number, kept apart: germany 095 (Flixbus) Meran (Merano) 11:20 > ZOB 16:00 | south-tyrol-trentino 245 (altoadigemobilità) Meran, Bahnhof / Merano, Stazione di Merano Linee 245 - N245 11:08 > St. Gertraud / S. Gertrude 12:26
-  other bus number, kept apart: germany 095 (Flixbus) Meran (Merano) 15:50 > ZOB 20:30 | south-tyrol-trentino 212 (altoadigemobilità) Meran, Bahnhof / Merano, Stazione di Merano Linee 5 - 212 15:37 > Bahnhof Marling / Marlengo, Stazione di Marlengo 15:54
   660 s between, longer than a seam: germany ICE (ÖBB) Lindau, Reutin Bahnhof 15:58 > Innsbruck Hbf 19:08 | south-tyrol-trentino REX (altoadigemobilità) Innsbruck Hbf 19:19 > Steinach am Brenner, Bahnhof 19:40
   120 s between, longer than a seam: germany RJ (DB Fernverkehr AG) Brennero/Brenner 12:14 > Bologna Centrale 16:08 | south-tyrol-trentino RV (altoadigemobilità) Bologna, Bologna C.le 16:10 > Brenner / Brennero 20:58
   600 s between, longer than a seam: south-tyrol-trentino REX (altoadigemobilità) Brenner / Brennero 8:03 > Innsbruck Hbf 8:41 | germany ICE (ÖBB) Innsbruck Hbf 8:51 > Lindau, Reutin Bahnhof 12:04
