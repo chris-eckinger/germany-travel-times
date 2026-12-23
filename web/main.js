@@ -194,28 +194,46 @@ function timesToCalculate(target) {
   const parts = allPartsOfDay();
   return [...target].filter(([key]) => !placeTimes.has(key, parts) && !calculations.has(key) && !(store && store.has(timesNameOf(key, parts)))).map(([, entry]) => entry.job);
 }
-// Collects what is missing from this browser's storage, for example after a reload, and keeps there what is new.
+// The average comes first: the times of the place that was added last are read off its result once the map shows it.
+let waitingTimes = null;            // { key, minutes }
+function takeWaitingTimes() {
+  const waiting = waitingTimes; waitingTimes = null;
+  if (!waiting || waiting.minutes.length !== tiles.count * 24 || !targetOfPlaces().has(waiting.key)) return false;
+  placeTimes.put(waiting.key, waiting.minutes, allPartsOfDay());
+  return true;
+}
+const isCalculating = () => Boolean(calculations.state.running || calculations.openCount());
+let timesTimer = null;
+// Collects what is missing from this browser's storage, for example after a reload, and keeps there what is new: packing
+// takes the processor away from the calculations, so it waits until none is under way.
 async function collectPlaceTimes() {
   if (calculations && !isSeveralOn(wantedJobs().length) && !refinement) { placeTimes.clear(); return; }      // one place, or too many: nothing is held
-  if (collectingTimes || combining || !severalIsWhole()) return;
+  if (collectingTimes || combining || waitingTimes || !severalIsWhole()) return;
   const keys = countedKeys(), parts = allPartsOfDay(), count = tiles.count;
   collectingTimes = true;
-  let isNew = false;
+  let isNew = false, isToKeep = false;
   try {
     placeTimes.keepOnly(keys, parts);
     for (const key of keys) {
       const name = timesNameOf(key, parts), isKept = Boolean(store && store.has(name));
-      if (placeTimes.has(key, parts)) { if (store && !isKept) await store.write(name, placeTimes.toBytes(key, parts)); continue; }
+      if (placeTimes.has(key, parts)) { if (store && !isKept) isToKeep = true; continue; }
       const bytes = isKept ? await store.read(name) : null;
       if (tiles.count !== count) return;
       if (bytes && placeTimes.fromBytes(key, bytes, parts, count)) { isNew = true; continue; }
       const minutes = await calculations.minutesInPassing(key);
       if (tiles.count !== count) return;
       if (!minutes) continue;                      // being calculated (see timesToCalculate)
-      placeTimes.put(key, minutes, parts); isNew = true;
+      placeTimes.put(key, minutes, parts); isNew = isToKeep = true;
     }
   } finally { collectingTimes = false; }
+  if (isToKeep && store) { clearTimeout(timesTimer); timesTimer = setTimeout(keepPlaceTimes, settings.millisecondsBeforeSumsAreKept); }
   if (isNew) { showValues(); renderSwitches(); if (timesToCalculate(targetOfPlaces()).length) refreshValuesSoon(); }
+}
+async function keepPlaceTimes() {
+  if (isCalculating() || combining) { clearTimeout(timesTimer); timesTimer = setTimeout(keepPlaceTimes, settings.millisecondsBeforeSumsAreKept); return; }
+  const parts = allPartsOfDay();
+  if (!severalIsWhole()) return;
+  for (const key of countedKeys()) { const name = timesNameOf(key, parts); if (isCalculating()) break; if (placeTimes.has(key, parts) && !store.has(name)) await store.write(name, placeTimes.toBytes(key, parts)); }
 }
 // Trial "compare": the tile everything is compared with, { tile, latitude, longitude, name }, or null. It is for this visit
 // only and is not kept. While that tile has no value (nothing calculated yet, no connection) the map shows travel times.
@@ -488,7 +506,7 @@ async function refreshValues() {
         }
         if (!minutes) break;                                    // gone or damaged: the next round asks for its calculation
         if (!refinement && calculations.isSpread(change.key)) refinement = newRefinement(smallTilesLast);
-        if (isSeveralOn(Math.max(2, state.places.length)) && change.weight > 0 && minutes.length === tiles.count * 24) placeTimes.put(change.key, minutes, allPartsOfDay());
+        if (isSeveralOn(Math.max(2, state.places.length)) && change.weight > 0 && minutes.length === tiles.count * 24) { takeWaitingTimes(); waitingTimes = { key: change.key, minutes }; if (acrossPlaces === "longest") takeWaitingTimes(); }
         accumulator.setWeight(change.key, refinement ? asLargeTiles(minutes, refinement.small) : minutes, change.weight, change.job);
         if (changedWhileCombining) break;
       }
@@ -496,6 +514,7 @@ async function refreshValues() {
   } finally { combining = false; combiningText = ""; }
   showValues(); renderStatus();
   renderSwitches();
+  if (waitingTimes) setTimeout(() => { if (combining || !takeWaitingTimes()) return; showValues(); renderSwitches(); }, 30);      // the map first
   foregroundComplete = complete;
   if (complete) keepSumsSoon();
   // A short list shown from its kept sums: its single results are brought into memory afterwards, so that a tile can

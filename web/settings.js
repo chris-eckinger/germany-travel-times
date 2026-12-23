@@ -15,6 +15,7 @@ export const settings = {
   // Main stations whose name in the timetable leaves out the town.
   mainStationsWithoutTown: [{ town: "Stuttgart", latitude: 48.784, longitude: 9.1815 }, { town: "München", latitude: 48.14, longitude: 11.561 }],
   searchTypingPauseMilliseconds: 400,
+  searchWaitForStationsMilliseconds: 4000,           // the site's own station names are waited for so long when the address search has answered
   searchSpacingMilliseconds: 1000,                   // at most one request per second
   searchWaitMilliseconds: 5000,
   searchSecondTryMilliseconds: 500,                  // a request that fails is sent once more after this pause
