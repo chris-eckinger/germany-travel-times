@@ -1,0 +1,44 @@
+{
+ "about": "Wrong stops and invented times in the French files. closed_lines and closed_calls are read by prep/invented_times.py, explained by checks/wrong_stations_live.py.",
+ "closed_lines": [
+  {
+   "file": "83521",
+   "line": "TAD 45-",
+   "why": "On-demand lines of the Loiret: every stop stands two minutes after the one before, up to 23 km on."
+  },
+  {
+   "file": "80921",
+   "line": "Soir",
+   "operator": "Vallée du Loing - Nemours",
+   "why": "Evening on-demand bus of the additional set: 23 stops of an area at three times only."
+  }
+ ],
+ "closed_calls": [
+  {
+   "file": "82321",
+   "stop": [
+    45.6364,
+    1.738
+   ],
+   "why": "Le Bosplot (line 222, Corrèze) stands 63 km north of the stops one minute after and three before it. Its right place is not known."
+  },
+  {
+   "file": "83634",
+   "stop": [
+    49.1034,
+    7.1022
+   ],
+   "why": "CFA BTP (Sarreguemines, line L129) stands 5 km from the stops 0 and 1 minute away. Its right place is not known."
+  },
+  {
+   "file": "82321",
+   "line": "133",
+   "stop": [
+    45.648,
+    0.1566
+   ],
+   "why": "The town hall of Roullet has got the place of the one in Angoulême, 11 km away from the stops at the same minute."
+  }
+ ],
+ "explained": []
+}
