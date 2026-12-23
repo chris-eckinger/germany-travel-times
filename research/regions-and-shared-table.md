@@ -181,3 +181,26 @@ What each option would bring:
 5. **Several places:** unpacking and tables are needed once per region, searches and tiles once per place. The 1.8 s that larger files cost with three places in the page were not taken apart here; that needs a measurement in the page.
 
 Literature: two searches for the same question (all targets, timetable, regions) found nothing that fits directly. Nearest, known only from the search result and not read: [isochrones on roads with partitions](https://arxiv.org/abs/1512.09090).
+
+### Checked on the live page (same evening)
+
+The figures above come from Node and older code. The live page (21 countries, 47 regions plus 2 of the additional sets, all connections) was opened in Chromium on 4 cores, window 1,440 x 900, one place (Frankfurt main station), from the place, weekday. Three runs per view; a listener counted what the page's workers were asked for. Seconds count from the start of the search, the lowest and highest of the three runs.
+
+| | Rhine-Main (zoom 9) | Germany (zoom 5.6) |
+|---|---|---|
+| Regions searched in the end | 49 of 49 | 49 of 49 |
+| Asked for first, because the view waits for them | 14 | 37 |
+| Whole search over after | 6.6-7.0 | 6.3-8.5 |
+| Last map cell in view sent to the tile step | 4.6-4.9 | 6.0-7.9 |
+| Cells of the map worked out for the view | 8 | 159-165 |
+| Tiles in these cells / tiles in the view | 421,832 / 46,630 | not comparable, see below |
+| Coarsest tiles of the other cells, quietly afterwards | until 11.5-12.9 | until 10.6-12.3 |
+
+- **The tiles already follow the view; the station searches do not.** Every region is searched every time. Those for the view come first, the others follow at once, without a pause.
+- **The waiting list is generous.** A cell waits for all regions with stations in it or in its six neighbours. By the walking lists of the 20-country state (same cut), the 8 cells use 9 of the 14 regions, and the tiles inside the Rhine-Main view use just one.
+- In all 614 cells: 355 use one region, 162 use two to five, 97 none.
+- **Exact lists per cell**, worked out from the times recorded: half of the 8 cells could start by 3.4-3.8 s instead of 4.3-4.5 s, the last by 4.3-4.4 instead of 4.6-4.9. For Germany 0.1-0.5 s in the middle and 0-0.4 s at the end. The list could be made with the files and needs no new search.
+- **Going further:** the one region that the visible tiles use was ready after 2.8-3.1 s. Working out first the tiles whose regions are all there would complete the view then, plus the tile step. That is more work in the page. An estimate, not built.
+- **Tiles outside the view:** at zoom 9 nine of ten tiles worked out lie outside it, partly on purpose (a margin for dragging). For Germany the page works out only the coarsest tiles, so the counts of all tiles do not compare.
+
+Not checked: phones, several places, a slow connection, the other direction. The runs loaded the page anew each time, so the timetables came over the network.
