@@ -44,6 +44,7 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(HERE, "..", "prep"))
+import border_waters
 from apart_walks import add_apart_walks
 from container import read_container, write_container
 from read_tables import read_footpaths, read_tiles_part
@@ -154,8 +155,17 @@ def read_joint():
 
 
 def fit_for_link(joint):
-    """Which walks of the joint run may go into the link: shorter than the file can hold, and not over the sea."""
+    """Which walks of the joint run may go into the link: shorter than the file can hold, no straight line over a border river, and not over the sea."""
+    from sea_walks import STRAIGHT_LINE
+
     fit = joint["access_seconds"] < 65535
+    lines = np.flatnonzero((joint["access_kind"] & STRAIGHT_LINE > 0) & fit)
+    row, to = joint["row"][lines], np.fromfile(f"{work}/joint_stations.bin", dtype=STATION)[joint["access_station"][lines]]
+    second_name, first_name = os.path.basename(os.path.dirname(os.path.abspath(link_folder))), os.path.basename(os.path.abspath(link_folder)).removeprefix("link-")
+    over = border_waters.crosses(first_name, second_name, joint["latitude_e7"][row] / 1e7, joint["longitude_e7"][row] / 1e7, to["latitude"], to["longitude"])
+    if os.path.exists(border_waters.path_of(first_name, second_name)):
+        print(f"joint run: {int(over.sum()):,} of {len(lines):,} straight lines that stand in for a walk cross a border river and do not count")
+    fit[lines[over]] = False
     if not lands:
         return fit
     import shapely
@@ -174,7 +184,7 @@ def fit_for_link(joint):
     gone, lines = ~straight & over[joint["row"]], np.flatnonzero(straight & fit)
     to = stations[joint["access_station"][lines]]
     gone[lines] = over_the_sea(tree, None, latitude[joint["row"][lines]], longitude[joint["row"][lines]], to["latitude"], to["longitude"])
-    print(f"joint run: {int((~fit).sum()):,} walks of 18.2 hours or more and {int((gone & fit).sum()):,} over the sea do not count")
+    print(f"joint run: {int((joint["access_seconds"] == 65535).sum()):,} walks of 18.2 hours or more and {int((gone & fit).sum()):,} over the sea do not count")
     return fit & ~gone
 
 
