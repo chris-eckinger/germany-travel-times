@@ -139,6 +139,8 @@ export const settings = {
   // Other countries: one without a place of the visitor has the large tiles only (about 800 m apart), until one of its tiles
   // is this wide in view and the map has rested this long; then it gets the small ones for the rest of the visit.
   largeTilePixelsThatAskForSmall: 12, millisecondsBeforeSmallTiles: 500,
+  // How often an open page looks whether the last day of a country has passed (countries.json: shown_until).
+  millisecondsBetweenExpiryLooks: 600000,
   extraEngineIdleMillisecondsBeforeRelease: 15000,   // the engines beyond the first give their memory back soon
   storageKey: "germany-travel-times-v1",
   // Downloads: when no bytes arrive for this long, the one file is asked for again, after these pauses.
