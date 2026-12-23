@@ -76,7 +76,9 @@ The rounds spread by 10 to 60%. None of 761 million tile values differs. Eight i
 
 The page allows its engines 1,500 MB together, so the first two lines are the fair comparison. The lists of the shared search alone take 0.3 to 0.45 GB for 4 places, and a first result comes much later. In first native runs the search alone had looked twice as fast; that did not hold in WebAssembly with engines side by side.
 
-**Not tested:** a real phone, the page itself, other kinds of day in the region files (only the weekday exists yet), "D-Ticket only".
+**In the page** (measured by the session for the always-on timetables, 23 December 2026, not here): a list of 49, 14 countries, weekday, 3 helpers in the browser, search and handing over without tiles: 22 instead of about 80 s (to), 19 instead of about 67 s (from). That is more than the factor above, because each region is now also loaded once for all places. 132 million hourly means: none different. Room for the results should be taken before the first search; taken afterwards, the engines grew to 1.5 GB instead of 745 MB.
+
+**Not tested here:** a real phone, the page itself, other kinds of day in the region files (only the weekday exists yet), "D-Ticket only".
 
 ## The tile step
 
@@ -86,6 +88,8 @@ Eight neighbouring tiles have 54 walks to stations but only 15 different station
 
 - **A mark "changing here never helps" on every ride.** After 32 random places, 17% of the rides had ever had a useful change, and one more place added about 0.2%. But even perfect marks for exactly the place asked for saved little: village 1.23 to 1.15 s (to), 0.86 to 0.90 s (from); Berlin 2.67 to 1.90 s and 1.69 to 1.47 s. The rides still have to be read. The marks would only pay with a layout that skips whole stretches of a trip, and they would have to be worked out again for the D-Ticket and for every set of countries.
 - **Leaving out rides late on the next day.** Not built: 1% of the stations still need rides after 39 to 44 h, so it would take a second search for them, for at most about a third of the next day's rides.
+
+- **Station lists in ready form for the tile step** (rising, arrivals worked out, beaten pairs left out). Tried with the tile step of `claude/research-walks-tiles`, Germany, WebAssembly, middle of 5: village 0.46 to 0.40 s (to), 0.44 to 0.40 s (from); Berlin 1.05 to 0.69 s and 0.97 to 0.84 s, with overlapping spreads; values the same. Writing the lists costs 0.05 to 0.15 s, which eats up much of it, and they hold only 1 to 10% fewer pairs.
 
 ## What the literature says
 
