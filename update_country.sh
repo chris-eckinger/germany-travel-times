@@ -35,7 +35,7 @@ rm -rf "data/${country:?}-private/package"
 [ -e "data/$country/work/tiles/tiles.bin" ] || ./build_country_from_sources.sh "$country" private tiles > "$reports/tiles.txt" 2>&1 || { tail -15 "$reports/tiles.txt"; exit 1; }
 # a place without any way out on our day from Monday to Thursday gets the nearest one with service; written into the source list
 python3 -I checks/other_days.py "$country" "data/$country/raw/timetables" cleared --holidays "${HOLIDAYS:-}" --land "data/$country/work/land.geojson" --write > "$reports/other-days.txt"
-grep -E "lines take|left as they are|^coach lines" "$reports/other-days.txt"
+grep -E "lines take|left as they are|^files that end|^coach lines" "$reports/other-days.txt"
 ./build_country_from_sources.sh "$country" private timetable walking > "$reports/build.txt" 2>&1 || { tail -15 "$reports/build.txt"; exit 1; }
 grep -E "^large|^trips |sources, not cleared" "$reports/build.txt" || true
 
