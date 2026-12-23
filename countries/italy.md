@@ -6,7 +6,7 @@ Build: `./build_country_of_many_files.sh italy <complete|cleared>`. Sources, wit
 
 ## All sources and the cleared ones
 
-- 128 sources, 23 of them cleared. **The cleared sources alone make no map of Italy.** They hold good city networks (Rome, Milan, Genoa, Bologna, Palermo, Messina, Cagliari) and regional buses (Piedmont, Tuscany, Calabria, Sicily, South Tyrol, Trento), but no Trenitalia and no Italo, so hardly any way from one to the other.
+- 128 sources are used, 23 of them cleared; Turin's is left out. **The cleared sources alone make no map of Italy.** They hold good city networks (Rome, Milan, Genoa, Bologna, Palermo, Messina, Cagliari) and regional buses (Piedmont, Tuscany, Calabria, Sicily, South Tyrol, Trento), but no Trenitalia and no Italo, so hardly any way from one to the other.
 - Figures counted from sources that are not cleared are not given here.
 
 ## Licences
@@ -20,9 +20,9 @@ Build: `./build_country_of_many_files.sh italy <complete|cleared>`. Sources, wit
 
 ## Dates
 
-Trains 7, 8, 2 and 3 January 2027, buses 7, 8, 9 and 10 January. If an operator's file does not cover a date, or has clearly fewer trips than on its best day, the next one is taken: a week later, then 17 to 20 December 2026, for SITA Sud in Campania 22 to 26 December. December stands in, for some or all operators, in about 50 sources, among them Milan (ATM), Naples, Palermo, Messina, Piedmont and a part of Rome.
+Trains 7, 8, 2 and 3 January 2027, buses 7, 8, 9 and 10 January. If an operator's file does not cover a date, or has clearly fewer trips than on its best day, the next one is taken: a week later, then 17 to 20 December 2026, for SITA Sud in Campania 22 to 26 December. For some operators December stands in.
 
-`check_closures.py` was run against the Trenitalia file: no January date is clearly better than the four chosen.
+`check_closures.py` was run on the trains.
 
 ## Stations and change times
 
@@ -38,11 +38,11 @@ Trains 7, 8, 2 and 3 January 2027, buses 7, 8, 9 and 10 January. If an operator'
 
 ## Gaps
 
-- **No valid file:** city and regional buses in Umbria, Marche, Basilicata (except FAL), Vicenza, Belluno, Como, most of Lazio outside Rome (Cotral buses: the file holds one day of 2025), the Udine–Cividale railway, the railways of Ferrovie del Sud Est in Apulia.
+- **No valid file:** city and regional buses in Umbria, Marche, Basilicata (except FAL), Vicenza, Belluno, Como, most of Lazio outside Rome (Cotral buses: the file is out of date), the Udine–Cividale railway, the railways of Ferrovie del Sud Est in Apulia.
 - **Ferries:** none across the Strait of Messina, to the Aeolian Islands, from the mainland to Sardinia and Sicily, or abroad; none on Lakes Garda, Como and Maggiore.
 - **No trains to Slovenia** in any file. Trains to France, Switzerland, Austria and Germany are complete with their stops abroad.
-- **Bari city buses** have almost no Sunday service in their file.
-- The Trenitalia file puts one stop, “Casalnuovo(new)”, 45 km out at sea; the stop is left out, its trains stay.
+- **Bari city buses** need a look at their Sunday service.
+- A stop that a file puts far out at sea is left out; its trains stay.
 - Bus trips with a ride of more than 5 hours between two stops are left out: a wrong time in the source.
 
 ## Repairs
@@ -53,7 +53,7 @@ Trains 7, 8, 2 and 3 January 2027, buses 7, 8, 9 and 10 January. If an operator'
 
 ## Not checked
 
-- Bus times against the operators' own timetables. For trains, only the fastest times on eight routes were looked at (Rome to Milan 2 h 59, Naples to Rome 1 h 08).
+- Bus times against the operators' own timetables. For trains, only the fastest times on eight routes were looked at.
 - The joins to the neighbouring countries and the map on the website.
 
 ## Homes on the shore (23 December 2026, from OpenStreetMap and Kontur only)

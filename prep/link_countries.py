@@ -437,9 +437,12 @@ def extended(item, trip):
 
 def named_through(item, following):
     """Whether countries.json names these two as one train that goes on at this station."""
+    if not (rail(item) and rail(following)):
+        return None
     german, other = (item, following) if item.side is FIRST else (following, item)
-    return any(re.search(entry["station"], name_of(item.events[-1][0])) and re.search(entry["line"], german.line) and re.search(entry["line_there"], other.line)
-               for entry in through_trains) and rail(item) and rail(following) and item.side is not following.side
+    here = pieces_of(item)[-1][0].side is FIRST and pieces_of(following)[0][0].side is FIRST       # the first country's feed cuts the train itself
+    return next((entry for entry in through_trains if entry.get("cut_by_first", False) == here and (here or item.side is not following.side) and
+                 re.search(entry["station"], name_of(item.events[-1][0])) and re.search(entry["line"], german.line) and re.search(entry["line_there"], other.line)), None)
 
 
 def pieces_of(item):
@@ -447,7 +450,8 @@ def pieces_of(item):
 
 
 def join_kind(kind):
-    trips = [FIRST.load_day(kind, near_first), SECOND.load_day(kind, near_second)]
+    cut_at = np.array([any(entry.get("cut_by_first") and re.search(entry["station"], name) for entry in through_trains) for name in FIRST.names])
+    trips = [FIRST.load_day(kind, near_first | cut_at), SECOND.load_day(kind, near_second)]
     report(f"\n== {kind}: trips touching the common stations: {first} {len(trips[0]):,}, {second} {len(trips[1]):,}")
     dropped, joined, doubtful = [set(), set()], [], []
     handled = collections.Counter()
@@ -649,6 +653,8 @@ def join_kind(kind):
         others = [code for _, code in close.get(station, ())] if station >= 0 else [code for code in range(0)]
         if station < 0:
             others = near_of_second.get(station, ())
+        if station >= 0 and through_trains:
+            others = [station] + list(others)
         for other_station in others:
             for other_side, following in beginning.get(other_station, ()):
                 wait = following.events[0][2] - arrival
@@ -657,9 +663,9 @@ def join_kind(kind):
                     continue
                 if SEAM_SECONDS < wait <= 660 and not named and rail(item) and rail(following) and (station >= 0) != (other_station >= 0):
                     doubtful.append((f"{wait} s between, longer than a seam", item, following))
-                if rail(item) != rail(following) or not 0 <= wait <= (300 if named else SEAM_SECONDS):
+                if rail(item) != rail(following) or not 0 <= wait <= (named.get("seconds", 300) if named else SEAM_SECONDS):
                     continue
-                if (station >= 0) == (other_station >= 0):
+                if (station >= 0) == (other_station >= 0) and not (named and named.get("cut_by_first")):
                     continue
                 if not rail(item) and item.line.replace(" ", "") != following.line.replace(" ", ""):
                     continue
@@ -683,7 +689,8 @@ def join_kind(kind):
         used_end.add(id(item))
         used_beginning.add(id(following))
         next_of[id(item)], previous_of[id(following)] = following, item
-        evidence[(item.events[-1][0], following.events[0][0]) if item.events[-1][0] >= 0 else (following.events[0][0], item.events[-1][0])] += CONFIRMING_TRIPS
+        if (item.events[-1][0] >= 0) != (following.events[0][0] >= 0):
+            evidence[(item.events[-1][0], following.events[0][0]) if item.events[-1][0] >= 0 else (following.events[0][0], item.events[-1][0])] += CONFIRMING_TRIPS
         handled["seam at the border station, put together"] += 1
         ending, starting = pieces_of(item)[-1][0], pieces_of(following)[0][0]
         if ending.side is FIRST and starting.side is SECOND:
