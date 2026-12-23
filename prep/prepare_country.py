@@ -8,7 +8,8 @@ Usage: python3 -I prep/prepare_country.py <country> <database_file>
   2. Platforms are merged into stations, where the feed itself does not: stops with the same name that lie within
      platforms_metres of each other (train_platforms_metres if a train stops at both), as given in countries.json.
      With platforms_of only stops whose id begins with that text (one operator of several) are merged.
-     The merged station gets the stop id of its first member, and the middle of all of them as its position.
+     The merged station gets the stop id of its first member, and the middle of all of them as its position
+     (of those with trains, if there are any).
 """
 import math
 import os
@@ -55,6 +56,8 @@ limit, train_limit = settings["platforms_metres"], settings["train_platforms_met
 if limit or train_limit:
     trains = {row[0] for row in connection.execute(
         "SELECT DISTINCT stop_id FROM stop_times JOIN trips USING(trip_id) JOIN routes USING(route_id) WHERE route_type = '2' OR route_type LIKE '1__'").fetchall()}
+    # stations with a platform of their own that a train stops at
+    with_trains = trains | {parent for stop, parent in connection.execute("SELECT stop_id, parent_station FROM stops WHERE coalesce(parent_station, '') <> ''").fetchall() if stop in trains}
     groups = defaultdict(list)
     for stop, name, latitude, longitude, parent in connection.execute(
             "SELECT stop_id, stop_name, stop_lat::DOUBLE, stop_lon::DOUBLE, parent_station FROM stops ORDER BY stop_id").fetchall():
@@ -80,7 +83,9 @@ if limit or train_limit:
             stations[root(member)].append(members[member])
         for station in stations.values():
             if len(station) > 1:
-                middle = [sum(member[axis] for member in station) / len(station) for axis in (1, 2)]
+                # a train station stands where its trains do, not between them and the stops of trams and buses (Poznań Główny: 226 m)
+                counted = [member for member in station if member[0] in with_trains] or station
+                middle = [sum(member[axis] for member in counted) / len(counted) for axis in (1, 2)]
                 merged += [(member[0], station[0][0], *middle) for member in station]
     connection.execute("CREATE OR REPLACE TEMP TABLE merged (stop_id VARCHAR, station_id VARCHAR, latitude DOUBLE, longitude DOUBLE)")
     for first in range(0, len(merged), 5000):
