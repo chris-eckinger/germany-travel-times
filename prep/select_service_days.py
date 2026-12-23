@@ -30,6 +30,7 @@ parent station, or the stop itself if it has none. Rules, as in the starter:
   - hops that arrive before they leave are dropped;
   - hops leaving at 72:00:00 or later are dropped.
 """
+import os
 import sys
 import time
 
@@ -51,7 +52,7 @@ assert sorted(choices) == sorted(KINDS), f"give exactly these kinds: {KINDS}"
 
 started = time.time()
 connection = duckdb.connect(database_file)
-connection.execute("PRAGMA memory_limit='5GB'")
+connection.execute(f"PRAGMA memory_limit='{os.environ.get('PREP_MEMORY', '5GB')}'")
 connection.execute("PRAGMA threads=2")
 connection.execute(f"PRAGMA temp_directory='{temporary_folder}'")
 connection.execute("PRAGMA preserve_insertion_order=false")

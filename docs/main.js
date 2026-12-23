@@ -1,17 +1,17 @@
 // The page: places, switches, dayparts, search, and the wiring between the map, the calculations and the colours.
-import { settings, KINDS_OF_DAY, DIRECTIONS, TICKET_MODES, TRIALS } from "./settings.js?v=4b6931b298";
-import { DOWNLOAD_FAILED, downloadJson, downloadReadyMade, fetchDataFile, loadManifest, onTrickling, removeOutdatedDataFiles } from "./data.js?v=4b6931b298";
-import { loadCountryIndex, countryFilesOf, countryAt, describeCountries, loadCanonicalStations, partOfTile, areApart, countriesApart, withCountriesBetween, withoutCountry } from "./countries.js?v=4b6931b298";
-import { readCountryChoice, keepCountryChoice, keepForNextStart, markCountriesBusy } from "./countrychoice.js?v=4b6931b298";
-import { loadTiles, addCountryTiles, refineCountryTiles, parentIdentifier, tileAt, tileAtAsInMixedSet, outlineOf, cornersOf, parentCornersOf, tilesInBox, tileHeights, tileIdentifierText, tileOfIdentifierText } from "./tiles.js?v=4b6931b298";
-import { hourShares, minutesOfTile, createAccumulator, colourOf, colourNumbersOf, COLOUR_LIST as ALL_COLOURS, FIELD_ENDS, COLOUR_RANGES, minutesText, NO_CONNECTION_COLOUR } from "./combine.js?v=4b6931b298";
-import { asLargeTiles, smallTilesOf } from "./refine.js?v=4b6931b298";
-import { createCalculations, isPhoneDevice } from "./calculations.js?v=4b6931b298";
-import { openResultStore, dataVersionOf, shortHash, listKeyOf } from "./storage.js?v=4b6931b298";
-import { decodeSums } from "./compact.js?v=4b6931b298";
-import { decodeListFile, isListFile } from "./listfile.js?v=4b6931b298";
-import { createMapView, CREDITS } from "./mapview.js?v=4b6931b298";
-import { search, loadStations } from "./search.js?v=4b6931b298";
+import { settings, KINDS_OF_DAY, DIRECTIONS, TICKET_MODES, TRIALS } from "./settings.js?v=ff7c137c18";
+import { DOWNLOAD_FAILED, downloadJson, downloadReadyMade, fetchDataFile, loadManifest, onTrickling, removeOutdatedDataFiles } from "./data.js?v=ff7c137c18";
+import { loadCountryIndex, countryFilesOf, countryAt, describeCountries, loadCanonicalStations, partOfTile, areApart, countriesApart, withCountriesBetween, withoutCountry } from "./countries.js?v=ff7c137c18";
+import { readCountryChoice, keepCountryChoice, keepForNextStart, markCountriesBusy } from "./countrychoice.js?v=ff7c137c18";
+import { loadTiles, addCountryTiles, refineCountryTiles, parentIdentifier, tileAt, tileAtAsInMixedSet, outlineOf, cornersOf, parentCornersOf, tilesInBox, tileHeights, tileIdentifierText, tileOfIdentifierText } from "./tiles.js?v=ff7c137c18";
+import { hourShares, minutesOfTile, createAccumulator, colourOf, colourNumbersOf, COLOUR_LIST as ALL_COLOURS, FIELD_ENDS, COLOUR_RANGES, minutesText, NO_CONNECTION_COLOUR } from "./combine.js?v=ff7c137c18";
+import { asLargeTiles, smallTilesOf } from "./refine.js?v=ff7c137c18";
+import { createCalculations, isPhoneDevice } from "./calculations.js?v=ff7c137c18";
+import { openResultStore, dataVersionOf, shortHash, listKeyOf } from "./storage.js?v=ff7c137c18";
+import { decodeSums } from "./compact.js?v=ff7c137c18";
+import { decodeListFile, isListFile } from "./listfile.js?v=ff7c137c18";
+import { createMapView, CREDITS } from "./mapview.js?v=ff7c137c18";
+import { search, loadStations } from "./search.js?v=ff7c137c18";
 
 const element = (identifier) => document.getElementById(identifier);
 const DEFAULT_DAYPARTS = [
@@ -1428,7 +1428,12 @@ async function start() {
   addEventListener("pagehide", () => { markLongRun(false); markFineBusy(false); try { sessionStorage.removeItem(PREPARATION_MARK); } catch (error) { /* no session storage */ } });
   // The same for the background work: if the page was closed under it, it does not start by itself again in this tab.
   try { preparationClosedPage = sessionStorage.getItem(PREPARATION_MARK) === "yes"; sessionStorage.removeItem(PREPARATION_MARK); } catch (error) { /* no session storage */ }
-  store = await openResultStore(dataVersionOf(manifest), () => renderStoredNote());
+  store = await openResultStore(dataVersionOf(manifest), () => {
+    renderStoredNote();
+    // A result that had left the memory while it waited to be packed is asked for again. When its file is written before an engine
+    // has begun with it, nothing is left to calculate and no engine reports back: the page takes the file from here.
+    if (calculations && !combining && !foregroundComplete && state.places.length && !calculations.state.running && !calculations.openCount()) refreshValuesSoon();
+  });
   calculations = createCalculations(manifest, tiles, store, () => {
     renderStatus(); renderCalculations(); renderStartNote();
     if (!calculations.state.running && !calculations.openCount()) batchTotal = 0;

@@ -9,7 +9,7 @@
 // known by its lowest number only ("canonical").
 // A country needs no border with Germany: links can lead to it from Germany through other countries. One that no links lead to
 // (Ireland) stands by itself: its trips and walks work, but nothing crosses to it.
-import { downloadJson, fetchDataFile, readContainerDirectory, unpackStream } from "./data.js?v=4b6931b298";
+import { downloadJson, fetchDataFile, readContainerDirectory, unpackStream } from "./data.js?v=ff7c137c18";
 
 const HOME = "germany";
 const LARGEST_TRIP_COUNT = 8388608;              // the engine stores trip numbers in 23 bits (engine.c: TRIP_LIMIT)

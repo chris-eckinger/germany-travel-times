@@ -1,0 +1,22 @@
+{
+ "about": "The timetable files of Czechia, read by prep/merge_feeds.py. Licences: countries/czechia.md.",
+ "same_name_metres": 200,
+ "same_name_train_metres": 400,
+ "sources": [
+  {
+   "id": "rail",
+   "file": "cz-czptt-gtfs.zip",
+   "url": "https://motis.obehy.cz/get-feeds/cz-czptt-gtfs.zip",
+   "publisher": "Oběhy",
+   "licence": "CC0 1.0",
+   "trains": true
+  },
+  {
+   "id": "bus",
+   "file": "cz-jdf-gtfs.zip",
+   "url": "https://motis.obehy.cz/get-feeds/cz-jdf-gtfs.zip",
+   "publisher": "Oběhy; PID (ROPID); IDS JMK (KORDIS JMK); DELFI e.V.",
+   "licence": "CC BY 4.0"
+  }
+ ]
+}

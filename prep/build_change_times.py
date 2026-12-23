@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Keeps the change times a country's feed gives (transfers.txt), by our station numbers. The site does not use them yet.
 
-  build_change_times.py <timetable.zip> <feed.duckdb> <output file>
+  build_change_times.py <timetable.zip> <feed.duckdb> <output file>       <name>=<zip>,<name>=<zip>,... for a country of several files
 
 One row per pair of stations (the same one twice: a change at that station), sorted. Where several stops of a station
 have different values, the smallest and the largest are kept. 65535 stands for "no number given" (a timed change).
@@ -27,14 +27,19 @@ timetable, database, output = sys.argv[1:4]
 connection = duckdb.connect(database, read_only=True)
 index_of = dict(connection.execute("SELECT stop_id, station_index FROM stop_station JOIN stations USING (station_id)").fetchall())
 values, special, left_out = collections.defaultdict(set), [], collections.Counter()
-with zipfile.ZipFile(timetable) as archive:
-    if "transfers.txt" in archive.namelist():
+feeds = [(name + ":", path) for name, path in (entry.split("=", 1) for entry in timetable.split(","))] if "=" in timetable else [("", timetable)]
+for prefix, path in feeds:                              # the ids carry the same prefix as in load_feed.py
+    with zipfile.ZipFile(path) as archive:
+        if "transfers.txt" not in archive.namelist():
+            continue
         for row in csv.DictReader(io.TextIOWrapper(archive.open("transfers.txt"), "utf-8-sig")):
-            start, end = index_of.get(row["from_stop_id"]), index_of.get(row["to_stop_id"])
+            start, end = index_of.get(prefix + row["from_stop_id"]), index_of.get(prefix + row["to_stop_id"])
             seconds = row.get("min_transfer_time")
             seconds = int(seconds) if seconds else NO_NUMBER
             if row.get("transfer_type") not in ("", "0", "1", "2", None):
                 left_out[f"type {row['transfer_type']}"] += 1
+            elif seconds == 0 and start == end:                 # no time given, not a change without a walk (Chapois, border points)
+                left_out["0 seconds inside one station"] += 1
             elif start is None or end is None:
                 left_out["stop without service on our days"] += 1
             elif any(row.get(field) for field in IDS):
