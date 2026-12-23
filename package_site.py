@@ -278,7 +278,7 @@ def main():
         prestored = json.load(open(os.path.join(prestored_folder, "manifest.json")))
         built_for = {"engine_source_sha256": sha256_of(os.path.join(REPOSITORY, "engine", "engine.c")), "lists_sha256": sha256_of(os.path.join(REPOSITORY, "web", "lists.json")),
                      "stations_sha256": walking_stations_identifier, "footpaths_sha256": walking_manifest["footpaths"]["native"]["sha256"],
-                     "tile_parts_sha256": [part["sha256"] for part in mixed_tiles["parts"]],
+                     "tile_parts_sha256": [part["sha256"] for part in mixed_tiles["parts"]], "list_reader_sha256": sha256_of(os.path.join(REPOSITORY, "engine", "list_file.wasm")),
                      "service_days": {kind: timetable_manifest["days"][kind]["site"]["file"] for kind in KINDS_OF_DAY}}
         if prestored["built_for"] != built_for:
             sys.exit("STOPPED: data/prestored-mixed was built for another timetable, engine, walking tables or lists.json than the ones being "
@@ -297,7 +297,7 @@ def main():
                 prestored_bytes += files[view]["bytes"]
             prestored_lists[described["key"]] = {"name": described["name"], "files": files}
         assert prestored_bytes <= LARGEST_PRESTORED_BYTES, f"the ready-made results take {prestored_bytes / 1e6:.0f} MB, above 600 MB"
-        manifest["prestored"] = {"tolerance_minutes": prestored["tolerance_minutes"], "tolerance_share": prestored["tolerance_share"], "bytes": prestored_bytes, "lists": prestored_lists}
+        manifest["prestored"] = {"reader": publish(os.path.join(REPOSITORY, "engine", "list_file.wasm"), "list-reader", "wasm"), "bytes": prestored_bytes, "lists": prestored_lists}
         print(f"ready-made results: {sum(len(entry['files']) for entry in prestored_lists.values())} files, {prestored_bytes / 1e6:.1f} MB")
     with open(os.path.join(site_folder, "manifest.json"), "w") as handle:
         json.dump(manifest, handle, indent=1)

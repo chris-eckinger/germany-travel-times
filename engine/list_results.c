@@ -3,9 +3,10 @@
 // footpath extension on, exact rule. Used to prepare the results of the prestored lists (prestore_lists.py).
 //
 // Usage: list_results --footpaths FILE [--stations FILE] --yesterday FILE --today FILE --tomorrow FILE --tiles FILE [--tiles FILE ...]
-//                     --places TILE,TILE,... [--directions from,to] [--deutschlandticket-only]
+//                     --places TILE,TILE,... [--directions from,to] [--deutschlandticket-only] [--no-direct-walk]
 //   The files are uncompressed containers (prep/README.md, walking/README.md). The tile parts are given in their order.
 //   --deutschlandticket-only: no one may board or leave a trip that the Deutschlandticket does not cover, as on the website.
+//   --no-direct-walk: for checks; nobody walks straight from the place to a tile.
 // Written to the standard output, for each direction in the order given and for each place in the order given:
 //   tiles x 24 values of 16 bits (minutes by the hour of leaving; 1440 = no usable connection within 24 hours).
 // Progress goes to the standard error output.
@@ -92,10 +93,11 @@ static int32_t load_day(const char *path, int32_t earliest_departure, int32_t de
 
 int main(int argument_count, char **arguments) {
     const char *footpaths_path = 0, *stations_path = 0, *day_paths[3] = { 0, 0, 0 }, *tile_paths[LARGEST_PART_COUNT], *places_text = 0, *directions_text = "from,to";
-    int part_count = 0, deutschlandticket_only = 0;
+    int part_count = 0, deutschlandticket_only = 0, no_direct_walk = 0;
     for (int argument = 1; argument < argument_count; argument++) {
         const char *name = arguments[argument], *value = argument + 1 < argument_count ? arguments[argument + 1] : "";
         if (strcmp(name, "--deutschlandticket-only") == 0) { deutschlandticket_only = 1; continue; }
+        if (strcmp(name, "--no-direct-walk") == 0) { no_direct_walk = 1; continue; }
         if (strcmp(name, "--footpaths") == 0) footpaths_path = value; else if (strcmp(name, "--stations") == 0) stations_path = value; else if (strcmp(name, "--yesterday") == 0) day_paths[0] = value;
         else if (strcmp(name, "--today") == 0) day_paths[1] = value; else if (strcmp(name, "--tomorrow") == 0) day_paths[2] = value;
         else if (strcmp(name, "--tiles") == 0) { if (part_count >= LARGEST_PART_COUNT) stop("too many tile parts", ""); tile_paths[part_count++] = value; }
@@ -184,7 +186,7 @@ int main(int argument_count, char **arguments) {
                 const double sine_latitude = sin((tile_latitude - place_latitude) / 2), sine_longitude = sin((tile_longitude - place_longitude) / 2);
                 const double metres = 2 * earth_radius_metres * asin(sqrt(sine_latitude * sine_latitude + place_cosine * cos(tile_latitude) * sine_longitude * sine_longitude));
                 const double seconds = ceil(metres * detour_factor / metres_per_second);
-                direct_walk[tile] = seconds < DAY_SECONDS ? (int32_t)seconds : NEVER;
+                direct_walk[tile] = seconds < DAY_SECONDS && !no_direct_walk ? (int32_t)seconds : NEVER;
             }
             int32_t result = scan(direction, access_offsets[place + 1] - access_offsets[place], access_stations + access_offsets[place], access_seconds + access_offsets[place], 1);
             if (result < 0) { fprintf(stderr, "scan failed for tile %d: %d\n", place, result); return 1; }

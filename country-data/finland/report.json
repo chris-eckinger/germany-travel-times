@@ -1,0 +1,95 @@
+{
+ "trips": {
+  "weekday": {
+   "all": 59075
+  },
+  "friday": {
+   "all": 60041
+  },
+  "saturday": {
+   "all": 38258
+  },
+  "sunday": {
+   "all": 32044
+  }
+ },
+ "trips_by_vehicle": {
+  "bus": {
+   "weekday": 46945,
+   "friday": 47842,
+   "sunday": 21601,
+   "saturday": 27377
+  },
+  "ferry": {
+   "weekday": 6531,
+   "sunday": 6334,
+   "friday": 6543,
+   "saturday": 6341
+  },
+  "metro": {
+   "friday": 583,
+   "sunday": 383,
+   "weekday": 623,
+   "saturday": 503
+  },
+  "tram": {
+   "saturday": 2988,
+   "weekday": 3750,
+   "friday": 3816,
+   "sunday": 2755
+  },
+  "rail": {
+   "saturday": 1049,
+   "friday": 1257,
+   "sunday": 971,
+   "weekday": 1226
+  }
+ },
+ "stations": 49149,
+ "stations_outside_the_country_or_on_water": 70,
+ "train_stations": 196,
+ "tiles_shown": 744523,
+ "tiles_shown_coarse": 540830,
+ "tiles_shown_fine": 203693,
+ "residents": 5458335,
+ "tiles_without_residents": 315208,
+ "tiles_without_station_within_an_hour": 410311,
+ "tiles_with_neither": 264618,
+ "residents_without_station_within_an_hour": 584506,
+ "larger_tiles_on_empty_land": {
+  "resolution_7": {
+   "larger_tiles_without_residents": 22276,
+   "tiles_saved": 133656,
+   "of_these_without_station_within_an_hour": 19622,
+   "tiles_saved_there": 117732
+  },
+  "resolution_6": {
+   "larger_tiles_without_residents": 926,
+   "tiles_saved": 44448,
+   "of_these_without_station_within_an_hour": 851,
+   "tiles_saved_there": 40848
+  }
+ },
+ "bytes": {
+  "border-strip.bin": 28047014,
+  "built/change-times.bin": 67311,
+  "built/service-day-friday.bin": 654617,
+  "built/service-day-saturday.bin": 266440,
+  "built/service-day-sunday.bin": 246668,
+  "built/service-day-weekday.bin": 640413,
+  "built/stations.bin": 646617,
+  "built/trip-facts-friday.tsv.gz": 2419829,
+  "built/trip-facts-saturday.tsv.gz": 1536158,
+  "built/trip-facts-sunday.tsv.gz": 1288101,
+  "built/trip-facts-weekday.tsv.gz": 2380575,
+  "land.geojson": 32398693,
+  "tiles/coarse-000.bin": 8797332,
+  "tiles/coarse-001.bin": 4017798,
+  "tiles/footpaths.bin": 356070,
+  "tiles/split-000.bin": 5670122,
+  "tiles/tiles.json": 773,
+  "tiles/water-tiles.json": 446316,
+  "timetable.zip": 65152086,
+  "all": 155032933
+ }
+}

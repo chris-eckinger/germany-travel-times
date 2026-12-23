@@ -47,6 +47,7 @@
     "sunday": "20270103"
    },
    "platforms_metres": 200,
+   "positions_from_platforms": true,
    "train_platforms_metres": 400,
    "timetable": {
     "url": "https://gtfs.ovapi.nl/",
@@ -91,6 +92,458 @@
     "Travel times are calculated from Rejseplan's published departure and arrival times, which are used unchanged.",
     "“D-Ticket only” counts regional trains from Germany as far as Tønder, and nothing else in Denmark."
    ]
+  },
+  "belgium": {
+   "name": "Belgium",
+   "outline_relation": 52411,
+   "time_zone": "Europe/Brussels",
+   "search_code": "be",
+   "days": {
+    "weekday": "20270107",
+    "friday": "20270108",
+    "saturday": "20270102",
+    "sunday": "20270103"
+   },
+   "platforms_metres": 200,
+   "train_platforms_metres": 400,
+   "platforms_of": "stib:",
+   "timetable_files": {
+    "delijn": "delijn.zip",
+    "stib": "stibmivb.zip",
+    "letec": "tec.zip",
+    "sncb": "nmbssncb.zip"
+   },
+   "timetable": {
+    "url": "https://data.belgianmobility.io/",
+    "publisher": "De Lijn, STIB-MIVB, LETEC, NMBS-SNCB (Open Data, 22 December 2026; put together and modified)",
+    "licence": "CC BY 4.0",
+    "licence_url": "https://creativecommons.org/licenses/by/4.0/"
+   },
+   "walking_paths_url": "https://download.openstreetmap.fr/extracts/europe/belgium-latest.osm.pbf",
+   "ticket_rule": "belgium",
+   "links": [
+    "germany",
+    "luxembourg",
+    "netherlands"
+   ],
+   "notes": [
+    "The Deutschlandticket does not count anywhere in Belgium.",
+    "Most high-speed trains between Brussels, Paris and London are missing unless they also run to Germany or the Netherlands: the Belgian railway's file does not hold them."
+   ],
+   "positions_from_platforms": true
+  },
+  "czechia": {
+   "name": "Czechia",
+   "outline_relation": 51684,
+   "time_zone": "Europe/Prague",
+   "search_code": "cz",
+   "days": {
+    "weekday": "20270107",
+    "friday": "20270108",
+    "saturday": "20270109/20270102",
+    "sunday": "20270110/20270103"
+   },
+   "platforms_metres": 0,
+   "train_platforms_metres": 0,
+   "timetable": {
+    "url": "https://motis.obehy.cz/get-feeds/",
+    "publisher": "Oběhy, with data of PID (ROPID), IDS JMK (KORDIS JMK) and DELFI e.V., changed: files merged",
+    "licence": "CC BY 4.0",
+    "licence_url": "https://creativecommons.org/licenses/by/4.0/"
+   },
+   "walking_paths_url": "https://download.openstreetmap.fr/extracts/europe/czech_republic-latest.osm.pbf",
+   "ticket_rule": "czechia",
+   "links": [
+    "germany",
+    "poland",
+    "slovakia",
+    "austria"
+   ],
+   "notes": [
+    "“D-Ticket only” counts regional trains from Germany as far as Hrádek nad Nisou, Varnsdorf and Vejprty, and nothing else in Czechia."
+   ],
+   "through_trains": [
+    {
+     "with": "germany",
+     "station": "^Furth im Wald$",
+     "line": "^RE25$",
+     "line_there": "^(EC 3[56][0-9]|Ex36)$",
+     "source": "https://www.leoexpress.com/en/where-we-go/timetables/train/train-prague-pilsen-domazlice-munich (13 December 2026 to 31 March 2027): EC 350 to 363 run Praha - Furth im Wald - München under one number"
+    }
+   ]
+  },
+  "poland": {
+   "name": "Poland",
+   "outline_relation": 49715,
+   "time_zone": "Europe/Warsaw",
+   "search_code": "pl",
+   "days": {
+    "weekday": "20270107",
+    "friday": "20270108",
+    "saturday": "20270102",
+    "sunday": "20270103"
+   },
+   "platforms_metres": 200,
+   "positions_from_platforms": true,
+   "train_platforms_metres": 400,
+   "timetable": {
+    "url": "https://mkuran.pl/gtfs/",
+    "publisher": "32 files; one credit line each in countries/poland-sources.json",
+    "licence": "per file, see countries/poland-sources.json",
+    "licence_url": "https://mkuran.pl/gtfs/"
+   },
+   "walking_paths_url": "https://download.openstreetmap.fr/extracts/europe/poland-latest.osm.pbf",
+   "ticket_rule": "poland",
+   "links": [
+    "germany",
+    "czechia",
+    "slovakia",
+    "ukraine",
+    "belarus",
+    "lithuania",
+    "russia",
+    "austria",
+    "hungary",
+    "sweden"
+   ],
+   "notes": [
+    "Trains are complete and most large cities are included, but not yet Warsaw’s buses, trams and metro. Many country buses in Poland publish no open timetable. Times there can be too long.",
+    "“D-Ticket only” counts regional trains from Germany as far as Świnoujście, Zgorzelec and Krzewina Zgorzelecka, and nothing else in Poland."
+   ]
+  },
+  "slovakia": {
+   "name": "Slovakia",
+   "outline_relation": 14296,
+   "time_zone": "Europe/Bratislava",
+   "search_code": "sk",
+   "days": {
+    "weekday": "20270114/20270107",
+    "friday": "20270108",
+    "saturday": "20270102",
+    "sunday": "20270103"
+   },
+   "platforms_metres": 200,
+   "train_platforms_metres": 400,
+   "timetable": {
+    "url": "https://data.slovensko.sk/datasety/ebeeedf1-aca2-451a-bdc0-35d536714888",
+    "publisher": "Železnice Slovenskej republiky; Dopravný podnik Bratislava, a. s.; Dopravný podnik mesta Prešov, akciová spoločnosť; gtfs.sk (merged and changed)",
+    "licence": "CC BY 1.0, CC BY 4.0, MIT",
+    "licence_url": "licences-slovakia.txt"
+   },
+   "timetable_sources": "countries/slovakia-sources.json",
+   "walking_paths_url": "https://download.openstreetmap.fr/extracts/europe/slovakia.osm.pbf",
+   "ticket_rule": "nowhere",
+   "links": [
+    "austria",
+    "czechia",
+    "poland",
+    "ukraine",
+    "hungary",
+    "germany",
+    "switzerland"
+   ],
+   "notes": [
+    "Regional buses are missing, and city transport is included only in Bratislava and Prešov, so many places look much farther away than they are."
+   ],
+   "platform_counts": {
+    "Bratislava hl.st.": 9,
+    "Žilina": 11,
+    "Košice": 11,
+    "Zvolen osob.st.": 7,
+    "Trnava": 6,
+    "Bratislava-Vinohrady": 6
+   }
+  },
+  "ireland": {
+   "name": "Ireland and Northern Ireland",
+   "outline_relation": 62273,
+   "time_zone": "Europe/Dublin",
+   "search_code": "ie",
+   "days": {
+    "weekday": "20270107",
+    "friday": "20270108",
+    "saturday": "20270102",
+    "sunday": "20270103"
+   },
+   "platforms_metres": 200,
+   "train_platforms_metres": 400,
+   "ticket_rule": "nowhere",
+   "links": [
+    "great-britain",
+    "france",
+    "spain"
+   ],
+   "walking_paths_url": "https://download.openstreetmap.fr/extracts/europe/ireland-latest.osm.pbf",
+   "timetable": {
+    "url": "https://www.transportforireland.ie/transitData/Data/GTFS_All.zip",
+    "publisher": "National Transport Authority (Transport for Ireland); Northern Ireland: Translink",
+    "licence": "CC BY 4.0; Northern Ireland also Open Government Licence v3.0",
+    "licence_url": "https://creativecommons.org/licenses/by/4.0/"
+   },
+   "notes": [
+    "Travel times are calculated from the departure and arrival times published by the National Transport Authority and Translink, which are used unchanged.",
+    "The trains of Northern Ireland are missing (no timetable valid in January 2027 was published), except those between Belfast and Dublin. Travel times there are upper limits.",
+    "“D-Ticket only” counts nothing in Ireland and Northern Ireland."
+   ],
+   "platform_counts": {
+    "Connolly": 7,
+    "Dublin Heuston": 9,
+    "Cork (Kent)": 6,
+    "Grand Canal Dock": 3,
+    "Dun Laoghaire (Mallin)": 3,
+    "Bray (Daly)": 3,
+    "Tara Street": 2,
+    "Dublin Pearse": 2,
+    "Lansdowne Road": 2,
+    "Blackrock": 2
+   }
+  },
+  "finland": {
+   "name": "Finland",
+   "outline_relation": 54224,
+   "time_zone": "Europe/Helsinki",
+   "search_code": "fi",
+   "days": {
+    "weekday": "20270107",
+    "friday": "20270108",
+    "saturday": "20270102",
+    "sunday": "20270103"
+   },
+   "platforms_metres": 200,
+   "train_platforms_metres": 400,
+   "timetable": {
+    "url": "https://mobility.mobility-database.fintraffic.fi/fi",
+    "publisher": "Fintraffic",
+    "licence": "CC BY 4.0",
+    "licence_url": "https://creativecommons.org/licenses/by/4.0/"
+   },
+   "walking_paths_url": "https://download.openstreetmap.fr/extracts/europe/finland-latest.osm.pbf",
+   "ticket_rule": "nowhere",
+   "links": [
+    "sweden",
+    "norway",
+    "russia",
+    "estonia",
+    "germany"
+   ],
+   "notes": [
+    "Timetables: Fintraffic, CC BY 4.0, converted and cut to four sample days.",
+    "“D-Ticket only” counts nothing in Finland."
+   ]
+  },
+  "estonia": {
+   "name": "Estonia",
+   "outline_relation": 79510,
+   "time_zone": "Europe/Tallinn",
+   "search_code": "ee",
+   "days": {
+    "weekday": "20270107",
+    "friday": "20270108",
+    "saturday": "20270102",
+    "sunday": "20270103"
+   },
+   "platforms_metres": 200,
+   "train_platforms_metres": 400,
+   "timetable": {
+    "url": "https://www.agri.ee/regionaalareng-uhistransport/uhistransport-ja-reisimine/uhistranspordiregistri-avaandmed",
+    "publisher": "Regionaal- ja Põllumajandusministeerium (Estonian Ministry of Regional Affairs and Agriculture)",
+    "licence": "open data, free for everyone to use (no licence named)",
+    "licence_url": "https://www.agri.ee/regionaalareng-uhistransport/uhistransport-ja-reisimine/uhistranspordiregistri-avaandmed"
+   },
+   "walking_paths_url": "https://ftp5.gwdg.de/pub/misc/openstreetmap/download.geofabrik.de/europe-latest.osm.pbf",
+   "ticket_rule": "nowhere",
+   "links": [
+    "latvia",
+    "russia",
+    "finland",
+    "sweden"
+   ],
+   "notes": [
+    "Some small ferries in Estonia are not in the timetable data. Times to those islands can be shorter in reality.",
+    "“D-Ticket only” counts nothing in Estonia."
+   ]
+  },
+  "latvia": {
+   "name": "Latvia",
+   "outline_relation": 72594,
+   "time_zone": "Europe/Riga",
+   "search_code": "lv",
+   "days": {
+    "weekday": "20270107",
+    "friday": "20270108",
+    "saturday": "20270102",
+    "sunday": "20270103"
+   },
+   "platforms_metres": 200,
+   "train_platforms_metres": 400,
+   "timetable": {
+    "url": "https://data.gov.lv/dati/lv/dataset/atd-gtfs",
+    "publisher": "Autotransporta direkcija, Rīgas satiksme and Pasažieru vilciens (Vivi)",
+    "licence": "CC0 1.0",
+    "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+   },
+   "walking_paths_url": "https://ftp5.gwdg.de/pub/misc/openstreetmap/download.geofabrik.de/europe-latest.osm.pbf",
+   "ticket_rule": "nowhere",
+   "links": [
+    "estonia",
+    "lithuania",
+    "russia",
+    "belarus",
+    "germany",
+    "sweden"
+   ],
+   "notes": [
+    "City buses and trams of Daugavpils, Liepāja, Rēzekne, Jelgava, Jūrmala, Jēkabpils, Valmiera and Ventspils are missing: their timetables may not be passed on yet. Times there can be shorter in reality.",
+    "“D-Ticket only” counts nothing in Latvia."
+   ]
+  },
+  "sweden": {
+   "name": "Sweden",
+   "outline_relation": 52822,
+   "time_zone": "Europe/Stockholm",
+   "search_code": "se",
+   "days": {
+    "weekday": "20270114/20270107",
+    "friday": "20270115/20270108",
+    "saturday": "20270102",
+    "sunday": "20270103"
+   },
+   "platforms_metres": 200,
+   "train_platforms_metres": 400,
+   "timetable": {
+    "url": "https://www.trafiklab.se/api/gtfs-datasets/gtfs-sverige-2/",
+    "publisher": "Samtrafiken / Trafiklab (GTFS Sverige 2)",
+    "licence": "CC0 1.0",
+    "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+   },
+   "walking_paths_url": "https://download.openstreetmap.fr/extracts/europe/sweden-latest.osm.pbf",
+   "ticket_rule": "nowhere",
+   "links": [
+    "germany",
+    "denmark",
+    "norway",
+    "finland",
+    "poland",
+    "estonia",
+    "latvia",
+    "lithuania"
+   ],
+   "notes": [
+    "Sweden is not connected with Denmark yet, so journeys across the Öresund are missing.",
+    "“D-Ticket only” counts nothing in Sweden.",
+    "Some Swedish buses and taxis in the timetable run only when booked beforehand.",
+    "Changes in Sweden take as long as the timetable itself says for each station, at most an hour."
+   ]
+  },
+  "norway": {
+   "name": "Norway",
+   "outline_relation": 2978650,
+   "outline_box": "57,3,72,32",
+   "time_zone": "Europe/Oslo",
+   "search_code": "no",
+   "days": {
+    "weekday": "20270107",
+    "friday": "20270108",
+    "saturday": "20270109/20270102",
+    "sunday": "20270103"
+   },
+   "platforms_metres": 0,
+   "train_platforms_metres": 0,
+   "timetable": {
+    "url": "https://developer.entur.org/stops-and-timetable-data",
+    "publisher": "Entur AS",
+    "licence": "NLOD 2.0",
+    "licence_url": "https://data.norge.no/nlod/no/2.0"
+   },
+   "walking_paths_url": "https://download.openstreetmap.fr/extracts/europe/norway-latest.osm.pbf",
+   "ticket_rule": "nowhere",
+   "links": [
+    "sweden",
+    "finland",
+    "denmark",
+    "germany"
+   ],
+   "notes": [
+    "Inneholder data under Norsk lisens for offentlige data (NLOD) tilgjengeliggjort av Entur AS. The data was changed: double trips are left out and travel times are calculated from it.",
+    "Svalbard and Jan Mayen are left out.",
+    "“D-Ticket only” counts nothing in Norway."
+   ],
+   "walking_options": "--island-component-nodes 10",
+   "ferry_ports_abroad": [
+    "59.9101,10.7103",
+    "59.9032,10.7431",
+    "59.1285,10.2230",
+    "59.0415,10.0460",
+    "58.1437,7.9870",
+    "58.9210,5.5825",
+    "60.3990,5.3130"
+   ]
+  },
+  "cyprus": {
+   "name": "Cyprus",
+   "outline_relation": 307787,
+   "more_outline_relations": [
+    3263728
+   ],
+   "time_zone": "Asia/Nicosia",
+   "search_code": "cy",
+   "days": {
+    "weekday": "20270107",
+    "friday": "20270108",
+    "saturday": "20270102",
+    "sunday": "20270103"
+   },
+   "platforms_metres": 200,
+   "train_platforms_metres": 400,
+   "timetable": {
+    "url": "https://traffic4cyprus.org.cy/dataset/publictransportstatic",
+    "publisher": "Public Works Department of Cyprus (national access point)",
+    "licence": "CC BY 4.0",
+    "licence_url": "https://creativecommons.org/licenses/by/4.0/"
+   },
+   "walking_paths_url": "https://ftp5.gwdg.de/pub/misc/openstreetmap/download.geofabrik.de/europe-latest.osm.pbf",
+   "ticket_rule": "nowhere",
+   "links": [],
+   "notes": [
+    "The northern part of the island has no timetable here, so its tiles are reached on foot only. Private airport shuttles are missing too, and there are no trains in Cyprus.",
+    "“D-Ticket only” counts nothing in Cyprus."
+   ]
+  },
+  "iceland": {
+   "name": "Iceland",
+   "outline_relation": 299133,
+   "time_zone": "Atlantic/Reykjavik",
+   "search_code": "is",
+   "add_hours": 1,
+   "days": {
+    "weekday": "20270107",
+    "friday": "20270108",
+    "saturday": "20270102",
+    "sunday": "20270103"
+   },
+   "platforms_metres": 200,
+   "train_platforms_metres": 400,
+   "timetable": {
+    "url": "https://www.straeto.is/en/open-data",
+    "publisher": "ASHB (Strætó)",
+    "licence": "Open data licence of ASHB",
+    "licence_url": "https://www.straeto.is/en/open-data#terms-and-conditions"
+   },
+   "walking_paths_url": "https://ftp5.gwdg.de/pub/misc/openstreetmap/download.geofabrik.de/europe-latest.osm.pbf",
+   "ticket_rule": "nowhere",
+   "links": [
+    "denmark",
+    "faroe-islands"
+   ],
+   "ferry_ports_abroad": [
+    "65.2622,-14.0060"
+   ],
+   "notes": [
+    "Based on data from ASHB (Byggt á gögnum frá ASHB).",
+    "Only the buses of Strætó, Reykjanesbær and Akureyri: ferries, domestic flights and other bus companies publish no timetable file.",
+    "“D-Ticket only” counts nothing in Iceland."
+   ],
+   "walking_options": "--island-component-nodes 10"
   },
   "hungary": {
    "name": "Hungary",
@@ -145,49 +598,6 @@
     "Nyíregyháza": 13,
     "Békéscsaba": 15,
     "Püspökladány": 8
-   }
-  },
-  "slovakia": {
-   "name": "Slovakia",
-   "outline_relation": 14296,
-   "time_zone": "Europe/Bratislava",
-   "search_code": "sk",
-   "days": {
-    "weekday": "20270114/20270107",
-    "friday": "20270108",
-    "saturday": "20270102",
-    "sunday": "20270103"
-   },
-   "platforms_metres": 200,
-   "train_platforms_metres": 400,
-   "timetable": {
-    "url": "https://data.slovensko.sk/datasety/ebeeedf1-aca2-451a-bdc0-35d536714888",
-    "publisher": "Železnice Slovenskej republiky; city transport of Bratislava and Prešov; gtfs.sk",
-    "licence": "CC BY 1.0, CC BY 4.0, MIT; see the source list",
-    "licence_url": "https://creativecommons.org/licenses/by/4.0/"
-   },
-   "timetable_sources": "countries/slovakia-sources.json",
-   "walking_paths_url": "https://download.openstreetmap.fr/extracts/europe/slovakia.osm.pbf",
-   "ticket_rule": "nowhere",
-   "links": [
-    "austria",
-    "czechia",
-    "poland",
-    "ukraine",
-    "hungary",
-    "germany",
-    "switzerland"
-   ],
-   "notes": [
-    "Buses are included in Bratislava and Prešov only."
-   ],
-   "platform_counts": {
-    "Bratislava hl.st.": 9,
-    "Žilina": 11,
-    "Košice": 11,
-    "Zvolen osob.st.": 7,
-    "Trnava": 6,
-    "Bratislava-Vinohrady": 6
    }
   }
  }

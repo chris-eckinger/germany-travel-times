@@ -1,5 +1,5 @@
 // Downloading the site's data files and reading the container format (prep/README.md). Used by the page and by the worker.
-import { settings } from "./settings.js?v=d2ba1b5cc0";
+import { settings } from "./settings.js?v=07e4f6147a";
 
 const ARRAY_TYPES = { "1,0": Uint8Array, "2,0": Uint16Array, "4,0": Uint32Array, "4,1": Int32Array };
 
@@ -106,7 +106,7 @@ export async function download(file, { fetchOptions = {}, pauses = settings.down
 }
 export async function downloadJson(file) { return JSON.parse(new TextDecoder().decode((await download(file, { fetchOptions: { cache: "no-cache" } })).buffer)); }
 // A ready-made list result: the page can calculate it instead, so it gives up a little earlier.
-export const downloadReadyMade = async (file) => (await download(file, { pauses: settings.downloadPauses.slice(0, -1) })).buffer;
+export const downloadReadyMade = async (file) => (await download(settings.readyMadeAddress + file, { pauses: settings.downloadPauses.slice(0, -1) })).buffer;
 
 export const loadManifest = () => downloadJson("manifest.json");
 
@@ -141,7 +141,7 @@ export async function fetchDataFile(file) {
 export async function removeOutdatedDataFiles(manifest, countryFiles) {
   const cache = await openDataCache();
   if (!cache) return;
-  const current = new Set([...dataFilesOf(manifest), ...(countryFiles || [])].map((file) => new URL(file, import.meta.url).href));
+  const reader = manifest.prestored && manifest.prestored.reader, current = new Set([...dataFilesOf(manifest), ...(reader ? [reader.file] : []), ...(countryFiles || [])].map((file) => new URL(file, import.meta.url).href));
   try { for (const request of await cache.keys()) if (!current.has(request.url) && (countryFiles || !request.url.includes("/data/countries/"))) await cache.delete(request); } catch (error) { /* not important */ }
 }
 
