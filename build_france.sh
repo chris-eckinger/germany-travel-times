@@ -3,14 +3,14 @@
 #
 #   ./build_france.sh [download|graph|tiles|timetable|days|walking|check|pack] ...      without a step: all of them, in this order
 #
-# VERSION=open|odbl|full says which timetables may be used: Licence Ouverte only (the one that is published), ODbL as well, or everything.
-# Each version has its own folder data/france/<version>; "check" and "pack" work on it. "pack" refuses anything but "open" until that is allowed.
+# VERSION=open|odbl|full says which timetables may be used: Licence Ouverte only, ODbL as well (the one that is published), or everything.
+# Each version has its own folder data/france/<version>; "check" and "pack" work on it. "pack" refuses every version but the one named under "publication" in countries/france-sources.json.
 #
 # Needs in data/france/raw: openstreetmap.osm.pbf and kontur_population.gpkg (addresses in countries/france.md), about 45 GB of free disk
 # and 15 GB of memory. Leaves the finished files in country-data/france. The graph stays in data/france/work for the joining.
 set -euo pipefail
 cd "$(dirname "$0")"
-data=data/france; work=$data/work; relation=2202162; version=${VERSION:-open}; own=$data/$version
+data=data/france; work=$data/work; relation=2202162; version=${VERSION:-odbl}; own=$data/$version
 mkdir -p "$own/work/tmp" "$work" "$data/raw/catalogue"
 
 for step in ${*:-download graph tiles timetable days walking check pack}; do

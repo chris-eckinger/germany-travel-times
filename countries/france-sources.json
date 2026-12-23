@@ -90,5 +90,13 @@
  },
  "number_is_headsign": [
   "83582"
- ]
+ ],
+ "publication": {
+  "published": "odbl",
+  "decided": "2026-12-23",
+  "offered_under": "Open Database Licence 1.0",
+  "kept_back": {
+   "full": "Paris (Licence Mobilités, not accepted yet) and files without a stated licence"
+  }
+ }
 }

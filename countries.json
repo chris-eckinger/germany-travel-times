@@ -108,8 +108,8 @@
    "timetable": {
     "url": "https://transport.data.gouv.fr/",
     "publisher": "Regions, cities and operators of France, via transport.data.gouv.fr",
-    "licence": "Licence Ouverte 2.0",
-    "licence_url": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/"
+    "licence": "ODbL 1.0",
+    "licence_url": "https://opendatacommons.org/licenses/odbl/1-0/"
    },
    "walking_paths_url": "https://download.openstreetmap.fr/extracts/europe/france-latest.osm.pbf",
    "ticket_rule": "france",
@@ -127,7 +127,7 @@
     "netherlands"
    ],
    "notes": [
-    "Only the timetables under Licence Ouverte are in so far: SNCF long-distance trains, Paris and six regions are missing."
+    "The buses, trams and metros of the Paris region and of Lyon are missing. The joined timetable is offered under ODbL 1.0; the publishers, their licences and dates stand in countries/france.md."
    ],
    "platform_counts": {
     "Amiens": 12,
