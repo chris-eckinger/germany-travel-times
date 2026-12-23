@@ -112,14 +112,52 @@ Seven fresh language-model helpers, **not people**, saw one still phone picture 
 
 **Recommended:**
 
-- Colours `#a8ffe9`, `#52d6bf`, `#18a695`, `#087b70`, `#054a45`, `#041414`. On the map the neighbours are 8.6, 8.7, 8.5, 11.9 and 15.8 apart. With the colours calculated first, the second hour hardly stood out from the far land.
+- Colours `#a8ffe9`, `#52d6bf`, `#18a695`, `#087b70`, `#054a45`; for everything beyond first `#041414`, now violet `#2a1466` (next section). On the map the neighbours are 8.6, 8.7, 8.5, 11.9 and now 28.7 apart (before 15.8). With the colours calculated first, the second hour hardly stood out from the far land.
 - Every field as wide as the time it covers. So the bar itself shows that the fifth step is an hour.
 - Every number under its border, "shortest" and "longer" above the two ends.
 
 **What speaks against it:**
 
-- The far land is darker and greyer than before. All seven read it rightly as "over 5 h 21", but all seven also said that at first it looked like missing data, a shadow or a night map.
+- The far land was darker and greyer than before (since changed, next section). All seven read it rightly as "over 5 h 21", but all seven also said that at first it looked like missing data, a shadow or a night map.
 - The first three gaps stay a little below the safe distance of 10.
 - In the second hour all places look alike. In the nine-shade picture the stars around the good cities look livelier.
 
-**Not solved by this:** land without colour is not explained in the legend, the visitor's own places are not marked at this zoom, and Leipzig, the best place here, has no name on the map. All seven mentioned each of these. All took the land without colour for missing data, but only by its edge along the borders.
+**Not solved by the six steps alone** (see "Together with the dots"): land without colour is not explained in the legend, the visitor's own places are not marked at this zoom, and Leipzig, the best place here, has no name on the map. All seven mentioned each of these. All took the land without colour for missing data, but only by its edge along the borders.
+
+## Which colour for the far land?
+
+![Dark grey-green, petrol, violet](window-legend/far-land.jpg)
+
+Far places should not look faded or missing. Six more fresh language-model helpers, **not people**, saw one phone picture each, two per colour, with one question: what does the colour that covers most of Germany mean?
+
+| Colour beyond the second hour | First impression at a glance | After a closer look |
+|---|---|---|
+| Dark grey-green `#041414` | "no data" or "not reachable", both | over 5 h 21, both |
+| Petrol `#022c4a` | "far away / poorly reached", both; besides, one thought of a dark map background, one of a "covered area" | over 5 h 21, both |
+| **Violet `#2a1466`** | "far away" or "slow to reach", both; one more as "perhaps", after "covered area, no special value" | over 5 h 21, both |
+
+**Recommended: violet.**
+
+- Nobody took it for missing data.
+- The ordinary map already uses violet for its longest times (6 to 24 hours).
+- It is the furthest from the second hour: 28.7 on the map, petrol 15.2, grey-green 15.8. Simulated for red-green blindness it is still 16.3, petrol 10.3, grey-green 11.1.
+- It is still a little darker than the second hour, so the order also holds in grey.
+
+Dark blue was ruled out without a test: on the ordinary map it means less than an hour. Petrol is close to the sea in tone, and the good areas stand out least in it.
+
+**Against it:** the view no longer has a single hue. Violet begins two hours above the shortest time, on the ordinary map at six hours, so for a group close together the same colour means less time. One later reader found green and violet equally muted.
+
+## Together with the dots
+
+![The view with violet, with the visitor's places as dots and the clearer legend words, phone and laptop](window-legend/with-dots.jpg)
+
+[window-legend/six-steps-with-dots.patch](window-legend/six-steps-with-dots.patch) joins this view and the three trials of [europe-view.md](europe-view.md), for state `bae0c14`. Link: `#trials=1&window=on&dots=on&legendwords=clearer`. The view's own check passes with it, 12 of 12, on laptop and phone; that check does not switch the dots on.
+
+Two more fresh helpers, one with the phone picture, one with the laptop picture:
+
+- **Both took the dots for the friends' starting places** ("sure", "fairly"), not for suggested meeting points.
+- **Both read the land without colour rightly and were sure**, from the line "Without colour: no travel times here yet." Without that line, readers had to infer it from the edge along the borders.
+- The phone reader would meet in Leipzig, the laptop reader in Berlin, with 3 h 21 to about 3 h 50. Measured in the picture, Berlin is mostly in the second and third steps (3 h 36 to 4 h 06): a good place, but rated a little too well. The larger light patch won over the lighter small one.
+- "Usual colours" was understood on the laptop as the same times in the standard scale.
+
+**Still open:** Leipzig has no name on the map. A dot can cover the very spot one wants to see; the laptop reader noticed that in Berlin. A place just outside the picture is missed: one reader looked for the fifth dot.
