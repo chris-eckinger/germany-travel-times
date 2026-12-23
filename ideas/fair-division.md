@@ -801,6 +801,8 @@ Eight minutes on the average decide between a day off and half a day off.
 
 **What is known.** In US census data of 1980, moves of couples with two earners favoured the man's way to work; the advantage disappeared as the two incomes came closer ([Singell and Lillydahl 1986](https://doi.org/10.1080/00420988620080111), abstract). In 30 interviews with British couples, one person's sacrifice for the household was a usual pattern ([Green 1997](https://doi.org/10.1080/00343409750130731), abstract). So a map that quietly favours one side meets a question that is already delicate.
 
+**Overlap.** The note on living things (section 14, branch `claude/ideas-living-navigation`) had seen part of this before: for two people the plain average has a second, equally good area in 83 to 88% of the groups, with about four hours' difference for one of them, and for homes with 2 places in 73%, 88 minutes longer for one and 83 shorter for the other. New here: how lopsided the best area itself is, and that "Short and fair" repairs it for a few minutes. Its proposal (the card says the difference from the tile tapped before) fits both.
+
 **Would a visitor notice it, and miss it?** Yes: two people who enter their two workplaces are a main use of the page, and the best area lies on one job.
 
 **Smallest form.** Nothing to calculate. Where two places have equal weights and the map shows the average, the sentence of section 23 in other words: "With two places the best average is often right beside one of them. "Short and fair" looks for a middle." It could replace the one of section 23 for two places. Words not tried.
@@ -870,6 +872,10 @@ Eight minutes on the average decide between a day off and half a day off.
 **Smallest form.** In a place's settings, beside its weight, an optional "at most ... h", empty at first. Only when at least one limit is set: one more choice beside "Average": "How many can manage it?". The map needs only the times of the places already in memory (one comparison per tile and place), no new search. Without a limit nothing on the page changes. Even smaller, as a first step: the tile's card marks "over the 3 h of Hamburg".
 
 **Where it breaks down.** The limits in the test are invented and the groups are big cities. The time is an average with waiting; somebody who picks a good train may keep a limit that the map calls broken (section 19b), so near the limit the map is too strict. Two colours close to one limit look like a hard border though a minute decides. With many places few will fill in a limit. **Kind:** method, taken over literally.
+
+### Found next door: "Half an hour less for this one"
+
+The note on medical imaging (section 5j, branch `claude/ideas-medical-imaging`), found independently and earlier: the wish "30 minutes less for this one" instead of a weight. It measured what is only claimed above: counting one person double changes nothing in 20% of the groups of 3 and in 70% of the groups of 10; otherwise it makes a leap. **The two are one idea in two forms.** The limit is the simpler one to enter ("at most 3 h", known before looking at the map); the wish starts from a place already seen and can name its price for the others. If one of them is built, the limit first and the price as a line in the card: "3 h for Hamburg: 3 min more on average than the best place".
 
 ### Homes with limits
 
