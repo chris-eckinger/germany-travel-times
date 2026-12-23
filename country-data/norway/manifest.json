@@ -23,20 +23,20 @@
    "sha256": "765ac9c52a9d6a868834a1b81c7e37807b3f63091733d97716507f8b4ad5f956"
   },
   "built/service-day-friday.bin": {
-   "bytes": 707542,
-   "sha256": "2ac42848ccd99e196bb709c3c345c8acec943bfb957d2f15bba241abd6058e5b"
+   "bytes": 707494,
+   "sha256": "2da9b9abebe10a9ceb7dcdda93af9e3486d1eefa9b0ab04ad7a58710d77199dd"
   },
   "built/service-day-saturday.bin": {
-   "bytes": 249767,
-   "sha256": "05c59a4b2abeb6162b061a25ba9b42eaa6c4d27896a44af9261a025591d8bbcb"
+   "bytes": 249743,
+   "sha256": "70c03253300ed40f4f5555f66602490a2bf4ec7e0d9257e56211b5bc043c002e"
   },
   "built/service-day-sunday.bin": {
-   "bytes": 219950,
-   "sha256": "225b019a68e0ba2d1002025ca0e17b11b0fb3763632a2a70a6f1795d5fbc5b61"
+   "bytes": 219902,
+   "sha256": "d15f97399b9c611dfa80fd8e038bb6e227e8df8e86a257727a14ba63069ae8e6"
   },
   "built/service-day-weekday.bin": {
-   "bytes": 693046,
-   "sha256": "9d8653ef8dd09c3e930d32d5cbb7cc7b50eac4091e4af353489c15d0fbe32be4"
+   "bytes": 693014,
+   "sha256": "6294ece9c004a261fd3030c5ce3a4ab9cb9302874b13f125b76d1e7b29888dea"
   },
   "built/station-ids.txt.gz": {
    "bytes": 137499,
@@ -93,6 +93,10 @@
   "timetable.zip": {
    "bytes": 49925488,
    "sha256": "06e64154e100a5abb5fa5fd7fa1c27706f04d7e106ea421684650a217ae6eb32"
+  },
+  "built/ship-check-in.json": {
+   "bytes": 1067,
+   "sha256": "89ff9cca4b73e4d74f7f570910fa386c8b44773612f7f88ac9f5cc3c40f6a4ea"
   }
  }
 }
