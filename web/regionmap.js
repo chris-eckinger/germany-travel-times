@@ -295,7 +295,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
 
   // A long list: what is kept of it is taken; places and the search are only needed for the rest.
   const keptLists = createKeptLists({
-    workers, isPhone, searches, target: () => target, neededChunks: () => neededChunks(), look: () => look(), onChange, checkDone: () => checkDone(), isDone: () => state.isDone, clears: () => clears, store: () => kept, onNamed: () => { if (kept) kept.setInUse(namesInUse()); },
+    workers, isPhone, searches, target: () => target, neededChunks: () => neededChunks(), heldChunks: () => [...everyChunk()].map(({ region, name }) => [region, name]), look: () => look(), onChange, checkDone: () => checkDone(), isDone: () => state.isDone, clears: () => clears, store: () => kept, onNamed: () => { if (kept) kept.setInUse(namesInUse()); },
     chunkAt: (region, name) => { const held = chunks.get(region); return held && held[name] || null; }, hasSums: (chunk) => hasSums(chunk), find: async (name) => { await openKept(); return findInStore(name); },
     takeAccess(one, { access, position, isHome }) { Object.assign(one, { access, position, isHome }); announcePlace(one); },
     putSums(chunk, sums, places) { const own = new Map(places.map((one) => [one.key, one])); chunk.sums = createAccumulator(sums.length / HOURS); chunk.sums.addList([sums], [...target].map(([key, job]) => ({ ...own.get(key), job, weight: job.weight }))); chunk.placesMark = [...target].map(([key, job]) => key + "*" + job.weight).join("\n"); chunk.minutes.clear(); chunk.asked.clear(); chunk.times = null; chunk.valuesFor = ""; },

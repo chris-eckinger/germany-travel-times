@@ -9,7 +9,7 @@ const LARGEST_ENTRY = 40e6, LARGEST_ENTRY_ON_PHONES = 15e6, QUIET_MILLISECONDS =
 const LIST_MARK = "list|";
 
 // page: what regionmap.js lends:
-//   workers, isPhone, target(): Map key -> job, searches: Map key -> { access, position, isHome }, neededChunks(), chunkAt(region, name)
+//   workers, isPhone, target(): Map key -> job, searches: Map key -> { access, position, isHome }, neededChunks(), heldChunks(): all it holds, chunkAt(region, name)
 //   find(name): Promise of what the store has, store(): the store or null, clears(): how often it was cleared, onNamed(): a new list has its name, look(), hasSums(chunk), isDone(),
 //   takeAccess(one, { access, position, isHome }), putSums(chunk, sums, [{ key, gapTiles, gapHours }]), onChange(what), checkDone()
 export function createKeptLists(page) {
@@ -23,8 +23,10 @@ export function createKeptLists(page) {
   function want(jobs) {
     const signature = jobs ? signatureOf(jobs) : "";
     if (jobs ? list && list.signature === signature : !list) return false;
-    clearTimeout(quietTimer); if (list) takeKnown(list); list = null; if (!jobs) return true;
-    const own = list = { signature, name: "", keys: jobs.map((job) => job.key).sort(), isOpen: false, pieces: new Map(), coming: new Set(), known: null, isChanged: false, clears: page.clears() };
+    clearTimeout(quietTimer); const last = list; list = null; if (!jobs) return true;
+    const own = list = { signature, name: "", keys: jobs.map((job) => job.key).sort(), isOpen: false, pieces: new Map(), coming: new Set(), known: null, before: null, isChanged: false, clears: page.clears() };
+    // The same list but for a place or a weight: the stations of the places that go are needed to subtract them. Not with another day, direction or ticket.
+    if (last && own.keys.some((key) => last.keys.includes(key))) own.before = last.known ? last : last.before;
     const open = (found) => {
       if (own.isOpen) return; own.isOpen = true;
       const about = found && found.about;
@@ -60,7 +62,7 @@ export function createKeptLists(page) {
     return isLacking;
   }
   // The stations around the places, as they were kept: needed to work anything out, also to take a place out of the sums again.
-  function takeKnown(own) { const { known } = own; own.known = null; for (const { key, ...about } of known || []) { const one = page.searches.get(key); if (one && !one.access) page.takeAccess(one, about); } }
+  function takeKnown(own) { const { known, before } = own; own.known = own.before = null; if (before) takeKnown(before); for (const { key, ...about } of known || []) { const one = page.searches.get(key); if (one && !one.access) page.takeAccess(one, about); } }
 
   // Called when everything in view is there. Keeps what is new, unless the map moves again.
   function done() { clearTimeout(quietTimer); if (list && list.isOpen && list.name) quietTimer = setTimeout(() => keep(list), QUIET_MILLISECONDS); }
@@ -69,9 +71,10 @@ export function createKeptLists(page) {
     if (own.isKeeping) { done(); return; }
     own.isKeeping = true;
     try {
-      const seen = [];
-      for (const [region, name] of page.neededChunks()) {
-        const id = idOf(region, name); seen.push(id); if (own.pieces.has(id)) continue;
+      // Also what was in view a moment ago and is still there: whoever zooms in at once keeps the first picture as well.
+      const seen = [], needed = [...page.neededChunks()], inView = new Set(needed.map(([region, name]) => idOf(region, name)));
+      for (const [region, name] of [...needed, ...page.heldChunks().filter(([region, name]) => !inView.has(idOf(region, name)))]) {
+        const id = idOf(region, name); if (inView.has(id)) seen.push(id); if (own.pieces.has(id)) continue;
         const chunk = page.chunkAt(region, name); if (!isCurrent()) return; if (!chunk || !page.hasSums(chunk) || !chunk.geometry) continue;
         const { sums, places } = chunk.sums.content(), copy = sums.slice(), gaps = own.keys.map((key) => ({ tiles: places.get(key).gapTiles, hours: places.get(key).gapHours }));
         const { packed } = await ask({ type: "packSums", sums: copy, gaps }, [copy.buffer]);

@@ -59,10 +59,15 @@ function middlesOf(shape, positions, resolutionOf) {
 // Half the size where every number fits.
 const smallest = (values) => { let all = 0; for (let at = 0; at < values.length; at++) all |= values[at]; return all >= 0 && all < 65536 ? new Uint16Array(values) : values.slice(); };
 // Forgets which tiles a region has, once none of its blocks is held any more.
-function letGo(region) { const shape = regions.get(region); if (shape && shape.blocks && !Object.keys(shape.blocks).length) regions.delete(region); }
+// Not while somebody is about to use it: the walks around a place (walksFrom) end at any time, also between a region's tiles being asked for and
+// being there. Forgotten then, the region would be made twice, and tiles already released would stay in the second one as if they were whole.
+const users = new Map();
+async function using(region, action) { users.set(region, (users.get(region) || 0) + 1); try { return await action(); } finally { const left = users.get(region) - 1; if (left) users.set(region, left); else users.delete(region); } }
+function letGo(region) { const shape = regions.get(region); if (shape && !users.has(region) && shape.blocks && !Object.keys(shape.blocks).length) regions.delete(region); }
 // The page gets the tiles of a block to draw them, once, until it lets go of them. isQuiet: only this worker needs the block.
 const sent = new Set();
-async function blockOf(region, name, isQuiet) {
+const blockOf = (region, name, isQuiet) => using(region, () => findBlock(region, name, isQuiet));
+async function findBlock(region, name, isQuiet) {
   const shape = await shapeOf(region), block = await loadBlock(region, name);
   // At once, without another wait: a long list lets go of its blocks as soon as it has sorted them.
   if (!isQuiet && !sent.has(region + name)) { sent.add(region + name); sendTiles(region, name, shape, block); }
@@ -207,7 +212,7 @@ async function work({ place: name, region, classes, profiles }) {
   });
   postMessage({ type: "minutes", place: name, region, parts }, Object.values(parts).map((part) => part.buffer));
 }
-const listWork = createListWork({ blockOf, shapeOf, letGo, walksOf: (place) => walksOf(place), places, fillDirectWalk, room, never: NEVER, engine: () => engine, clearRoom: () => engine.release_from(floor), index: () => index, noConnection: () => settings.noConnection });
+const listWork = createListWork({ blockOf, shapeOf, letGo, using, walksOf: (place) => walksOf(place), places, fillDirectWalk, room, never: NEVER, engine: () => engine, clearRoom: () => engine.release_from(floor), index: () => index, noConnection: () => settings.noConnection });
 let earlier = h3Ready;
 // Downloads begin at once; the calculations go one after the other.
 let kept = null;
