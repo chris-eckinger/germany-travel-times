@@ -89,9 +89,9 @@ export const settings = {
   // Before a country is switched on, the page says so when the choice would probably take more memory than this. Measured on
   // 23 Dec 2026 in WebKit for Linux at phone size: Germany alone 1.6 to 1.7 GB at its peak, with Denmark and Sweden (0.89 million
   // large tiles) 2.2 GB; Chromium stays below. The limits are chosen, not measured;
-  // the first two ask at the same size of countries as before this measurement. iPhones are said to close a page at 1.5 to
+  // the first asks at the same size of countries as before this measurement, the second so that France or Sweden alone (2.1 to 2.2 GB) is asked about. iPhones are said to close a page at 1.5 to
   // 2 GB; they report no memory, so a phone without that figure has a limit of its own. A computer that reports more than 8 GB is not asked.
-  germanyMegabytes: 1650, megabytesPerMillionTilesAbroad: 600, countriesUpToMegabytes: 2500, countriesUpToMegabytesOnPhones: 2200, countriesUpToMegabytesOnPhonesWithoutMemoryFigure: 1900,
+  germanyMegabytes: 1650, megabytesPerMillionTilesAbroad: 600, countriesUpToMegabytes: 2500, countriesUpToMegabytesOnPhones: 2040, countriesUpToMegabytesOnPhonesWithoutMemoryFigure: 1900,
   // A list is calculated starting with the place nearest the weighted middle of its places (false: in list order).
   centralPlaceFirst: true,
   // Memory.
