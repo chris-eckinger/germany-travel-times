@@ -1,6 +1,6 @@
 # Norway
 
-State: 23 December 2026. Joined with Sweden, Denmark and Germany, ready to publish (last section). Files: `country-data/norway/`.
+State: 23 December 2026. Joined with Sweden, Denmark, Germany and Finland (last sections); the last page checks with Finland are still running. Files: `country-data/norway/`.
 
 ## Sources
 
@@ -98,4 +98,12 @@ Links in `country-data/norway/link-*`, groups in `country-data/groups/` (copy th
 
 **What stays, with Denmark added to the others, not with Norway:** on the public page of 23 December, whose "Overall" leaves the night out, 606 Swedish tiles near Hörby are up to 2.9 minutes slower from Hamburg on a weekday, and 492 German ones near Schleswig up to 0.4 minutes to Göteborg on a Saturday. København H takes 6 minutes for a change in its own file and 5 in the others (decided on 23 December), and one train leaves Schleswig a minute earlier in the Danish file. With equal change times only that train is left.
 
-**Not reachable on foot:** a few stops in Norway that only foreign coaches call at, such as Sarpsborg Alvim, Moss Mosseporten and Hemsedal Skistar lodge. The strip of paths along the border does not cover them.
+**Estimated walks:** stops of the Swedish and Danish files in Norway that no path of the link reaches, such as Sarpsborg Alvim, Moss Mosseporten and Vikhammar, have walks by the straight line times 1.2 to the Norwegian stops within 500 m. The same for stops of Norway's file in the other countries, such as Berlin Südkreuz, Rødby and Rovaniemi.
+
+## Joined with Finland
+
+Link in `country-data/norway/link-finland`. The walks take 9 to 19 minutes with `walking/target/release/build_walking_tables`; nothing had to be cut.
+
+- **Only in Norway's file:** 11 crossings on a weekday: Tromsø – Kilpisjärvi – Rovaniemi (two coaches each way), Karasjok – Karigasniemi (3), Tana bru – Nuorgam (4). On Saturday and Sunday only the coaches. No trip is in both files.
+- **Stations:** 4 are one station in both files, the others have a walk to the Finnish stop beside them. Names differ by language ("bussterminal", "linja-autoasema").
+- **Clock:** Finnish places are on the German clock in both files.

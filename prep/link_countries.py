@@ -32,7 +32,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import duckdb
 import numpy as np
 
-from apart_walks import add_apart_walks
+from apart_walks import add_apart_walks, estimated_seconds
 from container import content_hash, read_container, write_container
 from country_outlines import mark_countries
 from country_settings import country_settings
@@ -873,10 +873,29 @@ for code, station in sorted(same.items(), key=lambda pair: -reason[pair[0]][0]):
     metres, why = reason[code]
     report(f"  {metres:4.0f} m  {FIRST.names[station]}  =  {SECOND.names[-code - 1]}  ({why})")
 codes = np.array(sorted(-code - 1 for code in same), dtype="<i4")
+near = []                                   # estimated walks for stops inside the other country, see apart_walks.py: (code, code of that country's stop, seconds)
+for own, other, country, code_of, code_of_other in ((FIRST, SECOND, second, lambda station: station, lambda station: same.get(-station - 1, -station - 1)),
+                                                    (SECOND, FIRST, first, lambda station: -station - 1, lambda station: station)):
+    there, at_home = np.flatnonzero(np.asarray(own.where) == country), np.flatnonzero(np.asarray(other.where) == country)
+    paired = set(same) | set(same.values())
+    for station in there.tolist():
+        if code_of(station) not in paired:
+            seconds = estimated_seconds(own.latitude[station], own.longitude[station], other.latitude[at_home], other.longitude[at_home])
+            # A file may place a stop wrongly: Hamburg Airport stands in Norderstedt in the Swedish one. Where the country has a stop of that name
+            # elsewhere and none within SAME_NAME_METRES, the position is not trusted.
+            alike = [at for at in at_home.tolist() if contained(own.names[station], other.names[at])]
+            if alike and np.isfinite(seconds).any():
+                metres = 111195 * np.hypot(other.latitude[alike] - own.latitude[station], (other.longitude[alike] - own.longitude[station]) * np.cos(np.radians(own.latitude[station])))
+                if metres.min() > SAME_NAME_METRES:
+                    report(f"  {metres.min() / 1000:.1f} km from the stop of that name in {country}, no walks estimated: {own.names[station]}")
+                    continue
+            near += [(code_of(station), code_of_other(int(at_home[at])), int(seconds[at])) for at in np.flatnonzero(np.isfinite(seconds)).tolist()]
+report(f"\nstops inside the other country without a partner there, with own stops of that country near them: {len({row[0] for row in near}):,}")
 write_container(f"{output_folder}/link-stations.bin", "link-stations", {
     "same_second": codes, "same_first": np.array([same[-int(code) - 1] for code in codes], dtype="<i4"),
     **({"apart_first": np.array([station for station, _ in apart], dtype="<i4"), "apart_second": np.array([same.get(code, code) for _, code in apart], dtype="<i4"),
-        "apart_seconds": np.array(list(apart.values()), dtype="<u2")} if apart else {})}, True)
+        "apart_seconds": np.array(list(apart.values()), dtype="<u2")} if apart else {}),
+    **({name: np.array([row[at] for row in near], dtype=kind) for at, (name, kind) in enumerate((("near_stop", "<i4"), ("near_other", "<i4"), ("near_seconds", "<u2")))} if near else {})}, True)
 add_apart_walks(output_folder)
 
 canonical = lambda code: same.get(code, code)
