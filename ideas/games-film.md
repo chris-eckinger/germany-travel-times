@@ -17,6 +17,7 @@ Working note, 23 December 2026. `SPEC.md` ranks above it. Nothing here is on the
 | 5 | A coarse picture of everything, always held | method | works, but adds nothing once idea 2 is there |
 | 6 | Swap the picture while it moves | inspiration | not tested with people |
 | 12 | A line around each colour range | method | the colours already draw the outline; dropped |
+| 14 | **Farther, but quicker:** a guessing question from the map's own numbers | method (guessing game) | every one of 49 cities has at least 2 such surprises, the middle one 19; 95% also hold on Sundays; not tested with people |
 | 7 | Request queue, smoothing, small fixed-size packing | methods | no gain, or too small |
 
 Measured on the trial page (14 countries) in Chromium at phone size on a shared 4-core computer with a local server. **No real phone.** "Right colour": the same of the page's colour fields as the exact value. "Coarse": one real tile for each cell of about 5 km².
@@ -344,6 +345,31 @@ The 95% and 83% of the tables above hold only where every tile is loaded. Today 
 
 **Result** (`borders.py`, one place, seen by region and as all of Germany; judged by eye only). The line adds almost nothing. Each range ends in its darkest tone and the next begins with its palest, so the colours already draw the outline. In the view of all Germany lines around every small patch cover 6% of the picture and add clutter; leaving out small patches brings that to 4%, still without a visible gain. Dropped.
 
+## 14. Farther, but quicker: guess first (guessing games; a literal method)
+
+**The principle.** Guessing games on maps, such as GeoGuessr, ask first and show the answer afterwards. What makes them work is the gap between one's own guess and the truth.
+
+**Sources.** Read in part: [guessing before a news graphic 2024](https://arxiv.org/abs/2401.05511) (288 and 307 people): those who drew their guess first were more surprised by the content, but did not remember it better than those who did not guess. Abstract only: [Explaining the gap 2017](https://doi.org/10.1145/3025453.3025592): people who predicted first and explained the data to themselves remembered and understood more. The two disagree on remembering. On GeoGuessr itself: classroom studies only (abstracts), without a comparison group in the two on geography.
+
+**Here.** One question for the chosen place: "From Kiel, which is quicker to reach: Greifswald (212 km) or Düsseldorf (411 km)?" The answer is Düsseldorf, 5 h 30 against 7 h 12. The question shows in one line what the map is for: distance and travel time are two things.
+
+**Trial** (`duels.py`): the 49 cities of the stored list, main station to main station, average of the hours 6 to 22, starting on a weekday.
+
+- "The nearer one is quicker" is right for 88% of all pairs. So a random question is dull; the good ones must be picked.
+- Picked: at least 30% farther **and** at least 15 minutes quicker. That leaves 947 questions. The middle city has 19, the poorest (Potsdam) 2, the richest 62.
+- They hold: 95% of them are also true on a Sunday, 79% by 15 minutes or more.
+
+| From | Quicker, though farther | than |
+|---|---|---|
+| Nuremberg | Berlin, 378 km, 3 h 29 | Konstanz, 243 km, 6 h 17 |
+| Munich | Halle, 372 km, 3 h 38 | Konstanz, 185 km, 4 h 51 |
+| Aachen | Stuttgart, 313 km, 4 h 08 | Saarbrücken, 182 km, 5 h 32 |
+| Koblenz | Düsseldorf, 112 km, 2 h 01 | Siegen, 66 km, 3 h 25 |
+
+**Where it breaks down.** A few hard-to-reach cities (Konstanz, Greifswald, Siegen) win most of the best questions, so an unvaried choice would repeat itself. Many people know the fast lines and would not guess by distance. Whether visitors enjoy it is not tested. Somebody who wants to look something up would not miss it; it is for a first visit or for sharing. Never in the way of the map.
+
+**The smaller form** needs no game: one line under a chosen place, "Farther, but quicker: Berlin before Konstanz". Both forms need the times of about 50 cities, which the search has anyway once their tiles are worked out.
+
 ## Reading: what is read and what is open
 
 Second round, 23 December 2026. "Read" means the paper itself, at least in large parts.
@@ -363,6 +389,8 @@ Second round, 23 December 2026. "Read" means the paper itself, at least in large
 | Film restoration | | [video restoration 2024](https://doi.org/10.1109/tip.2024.3372454) and two more: learned methods, nothing to take over | the older methods for scratches and missing pieces |
 | Colour | parts of [binning of maps 2016](https://sci.utah.edu/~vdl/papers/2016_infovis_binning.pdf), see below | | colour grading in film; banding (one search, nothing) |
 | Maps in games, easy to read | parts of [takeaways from thematic maps 2024](https://arxiv.org/abs/2403.08260); [colours in groups 2024](https://arxiv.org/abs/2407.08287): choices for groups of related colours, no test with people | [interactive contour maps 2024](https://arxiv.org/abs/2410.10032) (62 people: interactive features helped); [100 small game maps 2023](https://doi.org/10.3390/ijgi12020058): counts what is common, not what works | [what cartographers can learn from games 2025](https://doi.org/10.1007/978-3-031-75416-6_22) (closed); [game maps matter 2025](https://doi.org/10.55612/s-5002-065-001) |
+| Strategy games | [choke points on game maps 2010](https://doi.org/10.1609/aiide.v6i1.12405): finds narrow passages from the shape of the land; for travel times the same question (which station does everybody pass?) is answered in the living-navigation note, idea 5, and was not needed there | [paths that avoid danger 2012](https://doi.org/10.1609/aiide.v8i3.12544) | |
+| Speedruns, guessing games | parts of the study in idea 14 | [the complexity of speedrunning 2018](https://doi.org/10.4230/lipics.fun.2018.27) | [planning speedrun routes 2022](https://arxiv.org/abs/2106.01182); [ways to guide players in 21 games 2014](https://doi.org/10.1145/2701657.2633421) (closed) |
 | Chinese, Japanese, Korean | | two rounds, in the catalogue and on the web, in all three languages. Useful: the Japanese paper above; a Korean paper of 2025 on [level of detail for map tiles](https://doi.org/10.23019/kingpc.21.6.202512.010) on the graphics card (longest frames 10 to 15% shorter). The Korean paper on path finding is about believable opponents. Otherwise blogs that repeat English talks | work of Asian groups published in English, by following citations; talks from CEDEC and NDC were not found by search |
 
 **From the reading on waiting, for whoever designs it:** in a test with 425 people and waits of 10 to 60 seconds, a display of the time **left** frustrated more than one of the time **passed**; with no display the wait felt longest. Our waits are mostly shorter, so this concerns long lists only.
