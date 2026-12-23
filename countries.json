@@ -91,6 +91,7 @@
    ],
    "notes": [
     "Travel times are calculated from Rejseplan's published departure and arrival times, which are used unchanged.",
+     "Two ferries missing there are added by hand from their operators' pages: Helsingør to Helsingborg (oresundslinjen.dk: every 20 minutes around the clock; the exact minutes are assumed) and Hvalpsund to Sundsøre (hvalpsund-sundsoere.vesthimmerland.dk).",
     "“D-Ticket only” counts regional trains from Germany as far as Tønder, and nothing else in Denmark."
    ]
   },
