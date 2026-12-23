@@ -16,4 +16,5 @@ Released: Sweden with Denmark and Germany (`countries/sweden.md`). Being release
 - **Norway with Finland:** joined, last page checks still running, `country-data/norway/link-finland`; no group needed. See `countries/norway.md`.
 - **Finland - Sweden:** ships Helsinki, Turku, Mariehamn - Stockholm only in Finland's file; its two harbour stops, both named plainly "Stockholm", have walks to tiles (14 and 9) but **no footpath to a Swedish stop**, so nobody can change there yet: solve this first. Haparanda/Tornio: one common station, 24 footpaths each way. Not checked further.
 - **Finland - Estonia:** 17 ships a weekday Helsinki - Tallinn, only in Finland's file; walk of 342 s to Vanasadam. No tile gets slower from Helsinki is still to be measured.
-- **In no file:** Eckerö Line, Eckerö Linjen, Vaasa - Umeå, Paldiski - Kapellskär, Color Line, Helsingborg - Helsingør, Göteborg - Frederikshavn, Trelleborg - Germany.
+- **In no file:** Eckerö Line, Eckerö Linjen, Vaasa - Umeå, Paldiski - Kapellskär, Color Line, Göteborg - Frederikshavn, Trelleborg - Germany.
+- **By hand in Denmark's file:** Helsingør - Helsingborg, with assumed minutes (`country-data/denmark/README.md`).

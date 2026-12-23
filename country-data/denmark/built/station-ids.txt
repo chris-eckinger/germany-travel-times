@@ -22225,3 +22225,5 @@
 000492767500
 000492767700
 000851100110
+own:Helsingør (færge til Helsingborg)
+own:Helsingborg (færge til Helsingør)

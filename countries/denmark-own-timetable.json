@@ -1,0 +1,172 @@
+{
+ "about": "Ferries that Denmark's file lacks, written by hand from the operators' own pages, read on 23 December 2026. Read by prep/add_own_timetable.py. calls: stop and minutes after the start. Stop positions: OpenStreetMap contributors, ODbL.",
+ "country": "denmark",
+ "stations": {
+  "Helsingør (færge til Helsingborg)": [
+   56.033053,
+   12.614137
+  ],
+  "Helsingborg (færge til Helsingør)": [
+   56.043311,
+   12.69152
+  ]
+ },
+ "lines": [
+  {
+   "operator": "Øresundslinjen",
+   "line": "Helsingør-Helsingborg",
+   "type": 4,
+   "source": "https://www.oresundslinjen.dk/priser/gaaende",
+   "note": "The operator: every 20 minutes, around the clock; 20 minutes. Stops: the terminal in Helsingør, the ship's berth in Helsingborg.",
+   "assumed": "The minutes :00, :20 and :40 on both sides, and that nights are as dense as days: the operator's pages show no single departures to a program.",
+   "trips": [
+    {
+     "days": [
+      "weekday",
+      "friday",
+      "saturday",
+      "sunday"
+     ],
+     "calls": [
+      [
+       "Helsingør (færge til Helsingborg)",
+       0
+      ],
+      [
+       "Helsingborg (færge til Helsingør)",
+       20
+      ]
+     ],
+     "leaves": ["00:00", "00:20", "00:40", "01:00", "01:20", "01:40", "02:00", "02:20", "02:40", "03:00", "03:20", "03:40", "04:00", "04:20", "04:40", "05:00", "05:20", "05:40", "06:00", "06:20", "06:40", "07:00", "07:20", "07:40", "08:00", "08:20", "08:40", "09:00", "09:20", "09:40", "10:00", "10:20", "10:40", "11:00", "11:20", "11:40", "12:00", "12:20", "12:40", "13:00", "13:20", "13:40", "14:00", "14:20", "14:40", "15:00", "15:20", "15:40", "16:00", "16:20", "16:40", "17:00", "17:20", "17:40", "18:00", "18:20", "18:40", "19:00", "19:20", "19:40", "20:00", "20:20", "20:40", "21:00", "21:20", "21:40", "22:00", "22:20", "22:40", "23:00", "23:20", "23:40"]
+    },
+    {
+     "days": [
+      "weekday",
+      "friday",
+      "saturday",
+      "sunday"
+     ],
+     "calls": [
+      [
+       "Helsingborg (færge til Helsingør)",
+       0
+      ],
+      [
+       "Helsingør (færge til Helsingborg)",
+       20
+      ]
+     ],
+     "leaves": ["00:00", "00:20", "00:40", "01:00", "01:20", "01:40", "02:00", "02:20", "02:40", "03:00", "03:20", "03:40", "04:00", "04:20", "04:40", "05:00", "05:20", "05:40", "06:00", "06:20", "06:40", "07:00", "07:20", "07:40", "08:00", "08:20", "08:40", "09:00", "09:20", "09:40", "10:00", "10:20", "10:40", "11:00", "11:20", "11:40", "12:00", "12:20", "12:40", "13:00", "13:20", "13:40", "14:00", "14:20", "14:40", "15:00", "15:20", "15:40", "16:00", "16:20", "16:40", "17:00", "17:20", "17:40", "18:00", "18:20", "18:40", "19:00", "19:20", "19:40", "20:00", "20:20", "20:40", "21:00", "21:20", "21:40", "22:00", "22:20", "22:40", "23:00", "23:20", "23:40"]
+    }
+   ]
+  },
+  {
+   "operator": "Hvalpsund-Sundsøre Færgefart",
+   "line": "Hvalpsund-Sundsøre",
+   "type": 4,
+   "source": "https://hvalpsund-sundsoere.vesthimmerland.dk/sejlplanen",
+   "note": "Table for 1 September to 30 June, stated without a year; on foot 20 kroner, tickets on board. The two bus stops at the landings serve as the ship's stops.",
+   "assumed": "11 minutes of crossing: from OpenStreetMap, the operator does not state it.",
+   "trips": [
+    {
+     "days": [
+      "weekday",
+      "friday"
+     ],
+     "calls": [
+      [
+       "Sundsøre (Skive kom)",
+       0
+      ],
+      [
+       "Hvalpsund Havn (Vesthimm. Komm.)",
+       11
+      ]
+     ],
+     "leaves": ["05:45", "06:15", "06:45", "07:15", "07:45", "08:15", "08:45", "09:15", "09:45", "10:15", "10:45", "11:15", "11:45", "12:15", "12:45", "13:15", "13:45", "14:15", "14:45", "15:15", "15:45", "16:15", "16:45", "17:15", "17:45", "18:15", "18:45", "19:15", "19:45", "20:15"]
+    },
+    {
+     "days": [
+      "weekday",
+      "friday"
+     ],
+     "calls": [
+      [
+       "Hvalpsund Havn (Vesthimm. Komm.)",
+       0
+      ],
+      [
+       "Sundsøre (Skive kom)",
+       11
+      ]
+     ],
+     "leaves": ["06:00", "06:30", "07:00", "07:30", "08:00", "08:30", "09:00", "09:30", "10:00", "10:30", "11:00", "11:30", "12:00", "12:30", "13:00", "13:30", "14:00", "14:30", "15:00", "15:30", "16:00", "16:30", "17:00", "17:30", "18:00", "18:30", "19:00", "19:30", "20:00", "20:30"]
+    },
+    {
+     "days": [
+      "saturday"
+     ],
+     "calls": [
+      [
+       "Sundsøre (Skive kom)",
+       0
+      ],
+      [
+       "Hvalpsund Havn (Vesthimm. Komm.)",
+       11
+      ]
+     ],
+     "leaves": ["07:45", "08:15", "08:45", "09:15", "09:45", "10:15", "10:45", "11:15", "11:45", "12:15", "12:45", "13:15", "13:45", "14:15", "14:45", "15:15", "15:45", "16:15", "16:45", "17:15", "17:45", "18:15", "18:45", "19:15", "19:45", "20:15", "20:45", "21:15"]
+    },
+    {
+     "days": [
+      "saturday"
+     ],
+     "calls": [
+      [
+       "Hvalpsund Havn (Vesthimm. Komm.)",
+       0
+      ],
+      [
+       "Sundsøre (Skive kom)",
+       11
+      ]
+     ],
+     "leaves": ["08:00", "08:30", "09:00", "09:30", "10:00", "10:30", "11:00", "11:30", "12:00", "12:30", "13:00", "13:30", "14:00", "14:30", "15:00", "15:30", "16:00", "16:30", "17:00", "17:30", "18:00", "18:30", "19:00", "19:30", "20:00", "20:30", "21:00", "21:30"]
+    },
+    {
+     "days": [
+      "sunday"
+     ],
+     "calls": [
+      [
+       "Sundsøre (Skive kom)",
+       0
+      ],
+      [
+       "Hvalpsund Havn (Vesthimm. Komm.)",
+       11
+      ]
+     ],
+     "leaves": ["08:15", "08:45", "09:15", "09:45", "10:15", "10:45", "11:15", "11:45", "12:15", "12:45", "13:15", "13:45", "14:15", "14:45", "15:15", "15:45", "16:15", "16:45", "17:15", "17:45", "18:15", "18:45", "19:15", "19:45", "20:15", "20:45", "21:15"]
+    },
+    {
+     "days": [
+      "sunday"
+     ],
+     "calls": [
+      [
+       "Hvalpsund Havn (Vesthimm. Komm.)",
+       0
+      ],
+      [
+       "Sundsøre (Skive kom)",
+       11
+      ]
+     ],
+     "leaves": ["08:30", "09:00", "09:30", "10:00", "10:30", "11:00", "11:30", "12:00", "12:30", "13:00", "13:30", "14:00", "14:30", "15:00", "15:30", "16:00", "16:30", "17:00", "17:30", "18:00", "18:30", "19:00", "19:30", "20:00", "20:30", "21:00", "21:30"]
+    }
+   ]
+  }
+ ]
+}
