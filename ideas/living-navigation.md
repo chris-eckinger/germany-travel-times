@@ -29,6 +29,7 @@ Working note, 23 December 2026. All figures: Germany alone, Monday to Thursday, 
 | 21 | **Who travels far stays long** (foraging): colours that say what a trip is good for | words beside the legend | up to 1½ hours works for an evening, up to 3 hours for a day out; true for one place and for the "longest trip" view, wrong for a group's average |
 | 22 | **A step to the side** (bacteria climb towards food): does a home nearby have shorter trips? | figure in the tile card | 11.8 min within 2 km, but "nearer to the station or the busiest stop" already gives 9.4; dropped |
 | 23 | **The map in words** (how blind people learn a space) | text for screen readers, made from the finished map | eight directions and twelve towns: right colour range for 78 to 79% of residents; patch prepared, off by default |
+| 24 | **The lean season** (animals need a home that also feeds them in the poor months): is a home that is good on a weekday also good on a Sunday? | check | yes, nearly always: Sunday is 3 minutes longer for half of the homes, over 15 for one in ten; dropped |
 
 ## 1. A map in the head
 
@@ -850,3 +851,24 @@ With 12 towns, 0.3 to 0.6% of residents are two or more ranges off. More towns b
 Checked in Chromium with the new page (b27e2551) at laptop size: start, one place at four zooms, three places near and far, evening, other direction, comparison, off again. How far one gets for Osnabrück agrees within 5 km with a separate calculation from the page's tile values. Going through 165,000 tiles took 19 ms. With the switch off, the picture is the same pixel for pixel, no extra file is loaded, and the page differs only in the hidden trial switch (and in which of the two searches had answered, as the address search cannot be reached here). At phone size one place at three zooms works too. Still to do when it is built in: the script that puts a version mark on the program files (`from "./…"`) should also mark `import("./mapinwords.js")`, else a browser may keep an old copy. Not done: several places and the comparison at phone size, the page's own long checks, a real screen reader, and above all somebody who uses one.
 
 Program: `measure/words/words.py`.
+
+## 24. The lean season (dropped)
+
+**Principle.** The size and place of a home range is often thought to be set by the poor months, not by the average of the year. The poor season of public transport is Sunday. If homes that look alike on a weekday differed a lot on Sunday, the map for "where to live" should say so. No paper was read for this; one search gave four titles, and the trial was quicker.
+
+**Trial.** 80 goals in Germany, homes with 20 residents or more drawn by residents, up to 150 minutes away on a weekday, average of all departures from 8:00 to 20:00 with waiting. Once with one goal, once with the average of four goals within 120 km.
+
+| | One goal | Four goals |
+|---|---|---|
+| Sunday longer than the weekday, half of the homes | 3 min | 3 min |
+| one home in four / in ten: more than | 8 / 15 min | 7 / 12 min |
+| no connection on Sunday for some of the day | 3.0% | 3.2% |
+| Homes alike on a weekday (within 3 min), difference on Sunday: half / one in ten more than | 3 / 17 min | 3 / 12 min |
+| At least 10 min better on a weekday, but worse on Sunday | 2% | 1% |
+| Same colour range on both days | 80% | 85% |
+
+**Result.** The weekday map already answers the question for nearly everybody, and the page has a switch for the day. A warning would be right for about 3 homes in 100, all of them more than an hour away on a weekday. Not passed on.
+
+**Limits.** Germany only; the times before 8:00 and after 20:00, where Sunday is thinner, are not in it. The minutes in the table leave out the homes without a connection. The goals are stations, not addresses.
+
+Program: `measure/words/lean.py` (it needs a weekday and a Sunday run of `all.c`; both were made from the same timetable with the same hours, 13.3 and 7.0 million hops).
