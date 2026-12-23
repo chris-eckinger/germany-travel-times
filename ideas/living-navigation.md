@@ -491,6 +491,24 @@ What a normal change from one edition to the next looks like must be seen with t
 
 Programs: `measure/faults*`.
 
+### Tried with two real editions (23 December)
+
+Live page (`63159a7`) against the common rebuild (`40827e6`, France from `71ef9aa`): 21 countries, Monday to Thursday and Saturday, losses only. The links between countries were not compared. About one minute per kind of day for all countries together.
+One change to the method was needed: the same stop in the same minute counts once, so that doubled trips that were taken out do not look like losses.
+
+- **20 countries need no action.** Outside Germany and Great Britain one square lost more than 10% (the Dutch one, near Almelo, was not traced; the country as a whole is unchanged).
+- **Great Britain lost 2.3% of its bus stops served, up to 31% in a square, and that is right:** in none of the 88 squares and parts of the day that lost over 10% does the repaired weekday lie more than 10% below the new Friday. Before, the weekday stood 26% above Friday there (middle case).
+- **Germany as a whole: +0.1%, but real losses inside.**
+  - *On-demand trips lose whole towns.* `drive_through` in `prep/wrong_places.py` leaves out a group of stops with one minute if driving through it would take over 90 minutes. The largest group is usually the town itself. Example: a trip from Vasbeck to Korbach now ends in Berndorf,
+    and Korbach's 63 stops of that trip are gone. Korbach Kaserne has 0 instead of 151 calls, Rhede's on-demand trips (46 each way) and Ense's (54 and 42) are gone completely. The rule is documented, but the same note says that no place loses its bus.
+  - *Saturday lines gone with the new date*, although the stops are served in the week: around Ansbach (Oberdombach 25 to 0), Pouch near Bitterfeld (54 to 0), Kochendorf (31 to 0), Kirkel (36 to 0), Wittgenborn (50 to 14). On Sunday the same.
+  - *Ends of lines on weekdays:* Ravensburg-Bottenreute 51 to 8, Waldburg-Hannober 27 to 11. Probably the rest of the line is still served by others, so the line was not filled.
+  - *Probably right:* stops that fall to exactly half (Ravensburg, Neu-Ulm, Krefeld, Bielefeld-Sennestadt), which had the lines of both dates; replacement buses at stations; Nuremberg's underground on Saturday (428 to 272), December's Saturday before Christmas against January's.
+
+**What the trial taught.** The list of squares found Great Britain, Korbach and Tirschenreuth at once. Rhede and the Saturday lines only showed in a finer list: stops whose best-served stop within 600 m has at most half its hours of service left (124 on weekdays, 183 on Saturday). That list is the better one for small places.
+
+Program: `measure/editions.py`.
+
 ### Read for the fourth field
 
 | What | Read | What it gave |
