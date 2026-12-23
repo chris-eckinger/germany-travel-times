@@ -33,6 +33,13 @@ for path in sorted(glob.glob("country-data/*/link-*/built-for.json")):
     folder = os.path.dirname(path)
     second, first = folder.split("/")[1], folder.split("/link-")[1]
     built_for = json.load(open(path))
+    if "set_stations" in built_for:                 # a set that belongs to all countries: country-data/set-flixbus/link-<country>
+        now = {"first_stations": content_hash(f"country-data/{first}/built/stations.bin"), "set_stations": content_hash(f"country-data/{second}/stations.bin"),
+               "tiles": {os.path.basename(file): content_hash(file) for file in sorted(glob.glob(f"country-data/{first}/tiles/[cs]*-*.bin"))}}
+        faults = [part for part in now if built_for[part] != now[part]]
+        wrong += bool(faults)
+        print(f"{first} - {second}:", "made for other " + ", ".join(faults) if faults else "fits")
+        continue
     if "stations" in built_for:
         built_for = {"germany": {"stations": built_for["stations"], "days": {kind: name.split(".")[1] for kind, name in built_for["days"].items()}}}
     faults = [f"{country}: {part}" for country, files in built_for.items() for part in ("stations", "days") if files[part] != state(country)[part]]

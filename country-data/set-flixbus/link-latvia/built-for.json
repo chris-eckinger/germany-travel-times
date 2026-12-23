@@ -1,9 +1,9 @@
 {
  "first": "latvia",
- "first_stations": "4c6d62c20e",
- "set_stations": "4558a559f0",
+ "first_stations": "757137b396",
+ "set_stations": "72f7c947d1",
  "tiles": {
-  "coarse-000.bin": "1c501ba636",
-  "split-000.bin": "49e4a5a86a"
+  "coarse-000.bin": "0cc29e9c92",
+  "split-000.bin": "2aa0948688"
  }
 }

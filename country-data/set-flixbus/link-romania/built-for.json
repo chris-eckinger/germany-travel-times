@@ -1,0 +1,10 @@
+{
+ "first": "romania",
+ "first_stations": "3ecf4050e8",
+ "set_stations": "72f7c947d1",
+ "tiles": {
+  "coarse-000.bin": "97f94da0de",
+  "split-000.bin": "904a41f32a",
+  "split-001.bin": "e214a2435d"
+ }
+}

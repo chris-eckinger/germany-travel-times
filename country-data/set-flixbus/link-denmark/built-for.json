@@ -1,9 +1,9 @@
 {
  "first": "denmark",
- "first_stations": "dcb53bae89",
- "set_stations": "4558a559f0",
+ "first_stations": "b8cbc9fd19",
+ "set_stations": "72f7c947d1",
  "tiles": {
-  "coarse-000.bin": "663c2d2064",
-  "split-000.bin": "f00bfe414c"
+  "coarse-000.bin": "90fcfd2131",
+  "split-000.bin": "3da94b3e0a"
  }
 }

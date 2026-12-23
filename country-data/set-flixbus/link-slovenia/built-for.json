@@ -1,9 +1,9 @@
 {
  "first": "slovenia",
  "first_stations": "db6a095a95",
- "set_stations": "4558a559f0",
+ "set_stations": "72f7c947d1",
  "tiles": {
-  "coarse-000.bin": "c423e6ddd6",
-  "split-000.bin": "17d022dc46"
+  "coarse-000.bin": "99a44c557f",
+  "split-000.bin": "199dc0189c"
  }
 }
