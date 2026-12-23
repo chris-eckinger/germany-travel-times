@@ -786,10 +786,10 @@ stations of denmark within 500 m of one of sweden: 178; of sweden: 229
 
 seconds between the two halves at a seam: 
 
-the same station in both countries: 75
+  184 m apart, kept as a station of its own beside Stockholm Centralstation: Stockholm C | Stockholm City station
+the same station in both countries: 74
   2581 m  Kalmar S St.  =  Kalmar Centralstation  (74 trips in common)
    212 m  Varberg St.  =  Varberg station  (168 trips in common)
-   184 m  Stockholm C  =  Stockholm City station  (name and place)
    157 m  Københavns Lufthavn St.  =  Copenhagen Airport  (624 trips in common)
    156 m  Triangeln St.  =  Malmö Triangeln station  (636 trips in common)
    151 m  Østerport St.  =  Köpenhamn Österport  (600 trips in common)

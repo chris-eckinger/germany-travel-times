@@ -781,7 +781,13 @@ for (station, code), count in evidence_of_all_days.items():
 same, reason = {}, {}
 for _, metres, station, code, why in sorted(candidates):
     # each station of the second country gets one of the first; two of the second may be one of the first (platforms of one station)
+    # But never two train stations that go by different names there and that no trip confirms: Stockholm Centralstation (20 minutes for a change) and the
+    # commuter trains' Stockholm City (9) are not one station because the Danish file has a single "Stockholm C" nearby.
     if code not in same:
+        others = [other for other, partner in same.items() if partner == station] if why == "name and place" and SECOND.train[-code - 1] else []
+        if any(SECOND.train[-other - 1] and set(words(name_of(other))) != set(words(name_of(code))) for other in others):
+            report(f"  {metres:.0f} m apart, kept as a station of its own beside {name_of(others[0])}: {FIRST.names[station]} | {name_of(code)}")
+            continue
         same[code], reason[code] = station, (metres, why)
 report(f"\nthe same station in both countries: {len(same):,}")
 for code, station in sorted(same.items(), key=lambda pair: -reason[pair[0]][0]):
