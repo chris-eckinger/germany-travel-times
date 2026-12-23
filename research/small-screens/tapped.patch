@@ -1,0 +1,101 @@
+--- /dev/null
++++ b/checks/site/tapped_check.js
+@@ -0,0 +1,37 @@
++// The browser check of the trial "tapped" (keepTappedInView in web/main.js): on a phone the tapped spot stays in view beside its card.
++//     node checks/site/tapped_check.js <served folder> <page in it, "" for its root>
++const playwright = require("playwright"), { serve, address } = require("./serve.js");
++const [folder, page] = process.argv.slice(2); if (page === undefined) { console.log("Usage: see the first lines of this file"); process.exit(2); }
++const outcomes = [], check = (name, isRight, more = "") => { outcomes.push(isRight); console.log((isRight ? "ok      " : "FAILED  ") + name + (more === "" ? "" : "  (" + more + ")")); };
++const FULDA = [9.684, 50.5547], HAMBURG = [10.0067, 53.5528], NUREMBERG = [11.0826, 49.4456], PLACES = [[13.3695, 52.525], [11.558, 48.1402]];
++
++(async () => {
++  const server = await serve(folder), browser = await playwright.chromium.launch();
++  const PHONE = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 }, LAPTOP = { viewport: { width: 1366, height: 768 }, hasTouch: true };
++  const open = async (fragment, screen = PHONE) => {
++    const tab = await (await browser.newContext(screen)).newPage(); tab.on("pageerror", (error) => check("no script errors", false, error.message));
++    await tab.goto(address + page + fragment);
++    const settled = (count) => tab.waitForFunction((count) => globalThis.germanyTravelTimes && germanyTravelTimes.isReady() && germanyTravelTimes.countedPlaces() === count && germanyTravelTimes.isComplete(), count, { timeout: 120000 });
++    await settled(0);
++    for (const [number, [lng, lat]] of PLACES.entries()) {
++      await tab.evaluate(([lng, lat]) => { const { map } = germanyTravelTimes, lngLat = { lng, lat }; map.fire("click", { lngLat, point: map.project(lngLat), originalEvent: new MouseEvent("click") }); }, [lng, lat]);
++      await tab.waitForFunction(() => !document.getElementById("selectionCard").hidden && !document.getElementById("addPlaceButton").disabled, null, { timeout: 20000 });
++      await tab.evaluate(() => { document.getElementById("addPlaceButton").click(); document.getElementById("selectionClose").click(); }); await settled(number + 1);
++    }
++    await tab.evaluate(() => germanyTravelTimes.map.jumpTo({ center: [10.6, 51], zoom: 4.65 })); await tab.waitForTimeout(4000); return tab;
++  };
++  const where = (tab, spot) => tab.evaluate(([lng, lat]) => { const { map } = germanyTravelTimes, at = map.project([lng, lat]), frame = map.getContainer().getBoundingClientRect(), card = document.getElementById("selectionCard"); return { x: at.x + frame.left, y: at.y + frame.top, below: card.hidden ? 0 : card.getBoundingClientRect().bottom, centre: map.getCenter().lat, zoom: map.getZoom() }; }, spot);
++  const tap = async (tab, spot) => { const { x, y } = await where(tab, spot); await tab.touchscreen.tap(x, y); await tab.waitForTimeout(3000); return where(tab, spot); };
++  const close = async (tab) => { await tab.evaluate(() => document.getElementById("selectionClose").click()); await tab.waitForTimeout(500); };
++  const isStill = (one, other) => Math.abs(one.centre - other.centre) < 1e-6 && one.zoom === other.zoom;
++
++  let tab = await open("#trials=1"), before = await where(tab, FULDA), after = await tap(tab, FULDA); check("without the trial the map stays where it is", isStill(before, after)); await tab.context().close();
++  tab = await open("#trials=1&tapped=seen");
++  before = await where(tab, NUREMBERG); after = await tap(tab, NUREMBERG); check("a spot the card does not cover: the map stays where it is", after.below > 0 && isStill(before, after), Math.round(after.y) + " under " + Math.round(after.below)); await close(tab);
++  for (const [name, spot] of [["Fulda", FULDA], ["Hamburg", HAMBURG]]) { before = await where(tab, spot); after = await tap(tab, spot); check(name + ": in view under its card, same zoom", after.below > 0 && after.y >= after.below + 40 && after.y < 700 && after.zoom === before.zoom, Math.round(before.y) + " to " + Math.round(after.y) + ", card ends at " + Math.round(after.below)); await close(tab); }
++  await tap(tab, FULDA); await tab.evaluate(() => { const { map } = germanyTravelTimes; map.fire("dragstart"); map.panBy([0, 150], { duration: 0 }); }); before = await where(tab, FULDA);
++  await tab.evaluate(() => [...document.querySelectorAll(".segments button")].find((one) => one.textContent === "Longest trip").click()); await tab.waitForTimeout(3000); after = await where(tab, FULDA); check("once the visitor has moved the map, it stays there", isStill(before, after)); await tab.context().close();
++  tab = await open("#trials=1&tapped=seen", LAPTOP); before = await where(tab, FULDA); after = await tap(tab, FULDA); check("laptop: the map stays where it is", after.below > 0 && isStill(before, after)); await tab.context().close();
++  await browser.close(); server.kill();
++  console.log(outcomes.every(Boolean) ? "\nALL " + outcomes.length + " PASSED" : "\nFAILED: " + outcomes.filter((one) => !one).length + " of " + outcomes.length); process.exit(outcomes.every(Boolean) ? 0 : 1);
++})().catch((error) => { console.log("STOPPED: " + error.message); process.exit(1); });
+--- a/web/main.js
++++ b/web/main.js
+@@ -839,6 +839,12 @@
+ }
+ let latestPoint = null;
+ // Resolves to whether there is a tile. The tiles around a point far from the view have to be loaded first.
++async function selectTapped(latitude, longitude) {
++  if (!(await selectPoint(latitude, longitude, "", false))) return;
++  const selection = state.selection; if (!selection) return;
++  selection.isTapped = true; keepTappedInView();
++  mapView.map.once("dragstart", () => { selection.isTapped = false; });
++}
+ async function selectPoint(latitude, longitude, name, moveMap) {
+   const point = (latestPoint = {}), around = [[latitude, longitude]];
+   if (!tiles.isKnownAt(latitude, longitude)) await tiles.bring(around);
+@@ -938,6 +944,18 @@
+   compare.hidden = value !== value || Boolean(here && here.tile === selection.tile) || (placeNumber >= 0 && countedJobs.length < 2); compare.textContent = here ? COMPARE_BUTTON_AGAIN : COMPARE_BUTTON;
+   // The box beside the mouse stands on the same tile: it says the same as the card.
+   if (tooltipAt && !element("tooltip").hidden && tiles.at(tooltipAt[0], tooltipAt[1]) === selection.tile) showTooltip(...tooltipAt);
++  keepTappedInView();
++}
++// Trial "tapped": on a phone the card lies over the map. When it covers the spot that was tapped, the map moves down, just far enough that the
++// spot and the name above it stand under the card. Once per height of the card, and no more after the visitor has moved the map.
++function keepTappedInView() {
++  const selection = state.selection;
++  if (!selection || !selection.isTapped || !narrowScreen.matches || trialChoice("tapped") !== "seen") return;
++  const card = element("selectionCard").getBoundingClientRect(), frame = element("map").getBoundingClientRect(), [latitude, longitude] = tiles.point(selection.tile);
++  if (!card.height || selection.roomBelow === card.bottom) return;
++  const { x, y } = mapView.map.project([longitude / 1e7, latitude / 1e7]), missing = card.bottom + settings.tappedRoom - (frame.top + y);
++  selection.roomBelow = card.bottom;
++  if (missing > 0 && frame.left + x < card.right) mapView.map.panBy([0, -missing], { duration: 300 });
+ }
+ // The ＋ beside a search result: it becomes a place at once, and the map shows it with its surroundings.
+ async function addResultAsPlace(result) {
+@@ -1349,7 +1367,7 @@
+   renderStatus();
+ 
+   mapView = createMapView("map", {
+-    onSelect: (latitude, longitude) => { if (tiles && !comesCloser(latitude, longitude)) selectPoint(latitude, longitude, "", false); },
++    onSelect: (latitude, longitude) => { if (tiles && !comesCloser(latitude, longitude)) selectTapped(latitude, longitude); },
+     onPoint: (latitude, longitude, x, y) => { if (tiles) showTooltip(latitude, longitude, x, y); },
+     onPointLeft: () => { element("tooltip").hidden = true; mapView.revealMarkers(0, 0, -1, true); },
+     onMoved: () => { if (regionMap) { regionMap.moved(); drawHexagons(false); renderSummits(); renderStatus(); } },
+--- a/web/settings.js
++++ b/web/settings.js
+@@ -49,6 +49,7 @@
+   // zoom at least this share of the tile's area stays free of it.
+   markerOutlineVisibleShare: 0.6,
+   markerOutlineLargestPixels: 3,
++  tappedRoom: 58,                                    // ON TRIAL: pixels between the card and the tapped spot on a phone: room for its name and time
+   placeDotZoom: 10,                                  // ON TRIAL: from this zoom outwards a dot marks each place, its traced tile being too small to see there
+   countriesInViewZoom: 7,                                            // ON TRIAL (legendwords): below this zoom whole countries are in view, and the legend says what no colour means
+   farGroundColour: "#e9e8e4",                        // ON TRIAL (ground): land without tiles below that zoom
+@@ -199,6 +200,7 @@
+   { key: "firsttap", label: "First tap, far out", options: [{ key: "choose", label: "Chooses a tile" }, { key: "closer", label: "Comes closer" }], default: "choose", look: "Start without places and choose your town by tapping only." },
+   { key: "wait", label: "Waiting for the departure", options: [{ key: "off", label: "Not named" }, { key: "on", label: "Time without it on the card" }], default: "off", look: "Tap a tile. Is it clear what the second time means?" },
+   { key: "look", label: "Show a spot to others", options: [{ key: "off", label: "Not offered" }, { key: "on", label: "A link on the card" }], default: "off", look: "Tap a tile, send the link to somebody. Do they see their own time to it?" },
++  { key: "tapped", label: "The tapped spot on the phone", options: [{ key: "covered", label: "As now" }, { key: "seen", label: "Stays in view" }], default: "covered", look: "On a phone, tap a town in the upper half of the map. Can you still see it beside its card?" },
+   { key: "summits", label: "Minutes on the map", options: [{ key: "off", label: "Off" }, { key: "on", label: "At places that stand out" }], default: "off", look: "Places that are clearly quicker to reach than the land around them carry their time. Zoom in for more of them." },
+   { key: "waiting", label: "While another direction or day is calculated", options: [{ key: "grey", label: "Grey" }, { key: "faded", label: "Old colours, faded" }], default: "grey", look: "Switch the direction or the day and watch the map until it is finished." },
+   { key: "dots", label: "Your places when zoomed out", options: [{ key: "off", label: "No mark" }, { key: "on", label: "A dot" }], default: "off", look: "Zoom out until all of Germany is in view: can you see where your places are?" },
