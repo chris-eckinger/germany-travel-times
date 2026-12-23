@@ -595,8 +595,7 @@ The last column counts the published version; "–" means that the file is not i
 | | open (published) | full (kept back) |
 |---|---|---|
 | Stations | 60,537 | 138,797 |
-| Tiles, coarse and fine | 2,857,501 | 2,857,501 |
-| Walks from tiles to stations | 18,754,181 | 19,535,069 |
-| Tiles, packed | 63.6 MB | 58 MB |
+| Tiles, coarse and fine | 2,868,203 | 2,868,203 |
+| Walks from tiles to stations | 18,818,359 | 19,600,576 |
 
-`country-data/france/` holds 264 MB: 131 MB border strips, 64 MB tiles, 49 MB timetable, 15 MB outline, 7 MB stations and days. The files the site itself needs are about 68 MB, none above 10 MB. The walking tables took 12 minutes and 5 GB of memory.
+`country-data/france/` holds 265 MB: 130 MB border strips, 64 MB tiles, 50 MB timetable, 14 MB outline, 7 MB stations and days; the largest file has 50 MB. The site itself needs about 71 MB of it. The walking tables took 9 minutes and 5 GB of memory, the search for water about 9 minutes.
