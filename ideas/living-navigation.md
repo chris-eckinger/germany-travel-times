@@ -1135,8 +1135,8 @@ What would knowing it change? Without the line the visitor stops after three tap
 - **Two workplaces: clear.** Most tiles of the best colour are good enough, and the line says so after the first tap.
 - **Groups across the country: no better place by itself.** The line only tells that something better exists, not where. For that there is the window of the session on medical imaging (its section 5p), where the colours count from the best place. The two fit together: the line says that it is worth switching.
 
-**Limits.** The visitor is a rule in a program, not a person. 45 of the 80 goals fell out because fewer than half of the tiles sampled had a time for them. Not built. To be cleared before a patch: whether the page knows the lowest average at the moment of the tap (while tiles are still being refined it could only say "so far"), and that the best tile has residents.
+**Limits.** The visitor is a rule in a program, not a person. 45 of the 80 goals fell out because fewer than half of the tiles sampled had a time for them. Not built. **Does the page know the lowest average when somebody taps? No** (read in the code of b27e2551): it works out only the tiles of the regions in view, zoomed out only the coarser ones. So the line could say "No place on this part of the map is more than 6 min quicker", enough for two workplaces that are both in view; for the whole country it would need a calculation of its own.
 
-**Suggestion for the owner,** as a trial with one line in the card.
+**Suggestion for the owner,** kept as a note: the window (section 5p there) is tried first. If the owner likes it, this line can go with it for two workplaces.
 
 Program: `measure/words/enough.py`.
