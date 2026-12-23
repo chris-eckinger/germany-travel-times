@@ -1,9 +1,9 @@
 // The tiles of Germany (H3 resolution 8) with their access lists and residents, and the coarser hexagons that summarise
 // them when the map is zoomed out. Tiles are sorted by their H3 id, so the tiles inside one coarser hexagon lie next to
 // each other, and a tile is found by its id with a binary search.
-import { fetchDataFile, readContainerDirectory, unpackStream } from "./data.js?v=985e7d21a9";
-import { settings } from "./settings.js?v=985e7d21a9";
-import { ofFeed, stationOfLink, tileCountOf } from "./countries.js?v=985e7d21a9";
+import { fetchDataFile, readContainerDirectory, unpackStream, unpackStreamInto } from "./data.js?v=b475ee133c";
+import { settings } from "./settings.js?v=b475ee133c";
+import { ofFeed, stationOfLink, tileCountOf } from "./countries.js?v=b475ee133c";
 
 const h3 = globalThis.h3;
 export const TILE_RESOLUTION = 8;
@@ -49,6 +49,20 @@ export async function loadTiles(manifest, reportProgress, tileSet) {
   }
   return tiles;
 }
+// Downloads one part and unpacks its streams side by side, straight into the arrays where the place is known (from tile first on).
+// Resolves to a function that puts in the access lists once it is known how many entries stand before them, and returns how many it added.
+async function unpackPart(file, into, first, more) {
+  const container = readContainerDirectory(await fetchDataFile(file)), streamInto = (name, array) => { const bytes = new Uint8Array(array.buffer, array.byteOffset + first * array.BYTES_PER_ELEMENT); return unpackStreamInto(container, name, (piece, position) => bytes.set(piece, position)); };
+  const [offsets, stations, seconds] = await Promise.all(["access_offsets", "access_stations", "access_seconds"].map((name) => unpackStream(container, name))
+    .concat([["h3_high", into.high], ["h3_low", into.low], ["latitude_e7", into.latitudeE7], ["longitude_e7", into.longitudeE7], ...more].map(([name, array]) => streamInto(name, array))));
+  return (entriesBefore, count) => {
+    for (let index = 0; index < count; index++) into.accessOffsets[first + index] = entriesBefore + offsets[index];
+    into.accessStations.set(stations, entriesBefore); into.accessSeconds.set(seconds, entriesBefore);
+    return offsets[count];
+  };
+}
+// Work that runs side by side and is taken up in order: a failure counts when its turn comes, and is no stray error before that.
+const inOrder = (promises) => { for (const promise of promises) promise.catch(() => {}); return promises; };
 async function loadCoarseTiles(manifest, reportProgress) {
   const count = manifest.tiles.count, entryCount = manifest.tiles.access_entries;
   const tiles = { count, resolution: TILE_RESOLUTION, resolutions: [TILE_RESOLUTION], high: new Uint32Array(count), low: new Uint32Array(count),
@@ -56,20 +70,8 @@ async function loadCoarseTiles(manifest, reportProgress) {
     accessOffsets: new Uint32Array(count + 1), accessStations: new Int32Array(entryCount), accessSeconds: new Uint16Array(entryCount) };
   let entriesBefore = 0, done = 0;
   const partCount = manifest.tiles.parts.length + 1;
-  await Promise.all(manifest.tiles.parts.map((part) => fetchDataFile(part.file.file)));      // download side by side, unpack in order
-  for (const part of manifest.tiles.parts) {
-    const container = readContainerDirectory(await fetchDataFile(part.file.file)), first = part.first_tile;
-    tiles.high.set(await unpackStream(container, "h3_high"), first);
-    tiles.low.set(await unpackStream(container, "h3_low"), first);
-    tiles.latitudeE7.set(await unpackStream(container, "latitude_e7"), first);
-    tiles.longitudeE7.set(await unpackStream(container, "longitude_e7"), first);
-    const offsets = await unpackStream(container, "access_offsets");
-    for (let index = 0; index < part.tiles; index++) tiles.accessOffsets[first + index] = entriesBefore + offsets[index];
-    tiles.accessStations.set(await unpackStream(container, "access_stations"), entriesBefore);
-    tiles.accessSeconds.set(await unpackStream(container, "access_seconds"), entriesBefore);
-    entriesBefore += offsets[part.tiles];
-    reportProgress(++done / partCount);
-  }
+  const parts = manifest.tiles.parts, unpacked = inOrder(parts.map((part) => unpackPart(part.file.file, tiles, part.first_tile, [])));
+  for (const [number, part] of parts.entries()) { entriesBefore += (await unpacked[number])(entriesBefore, part.tiles); reportProgress(++done / partCount); }
   tiles.accessOffsets[count] = entriesBefore;
   if (entriesBefore !== entryCount) throw new Error("The tile files do not fit the manifest");
   tiles.population = await unpackStream(readContainerDirectory(await fetchDataFile(manifest.tiles.population.file.file)), "population");
@@ -91,19 +93,9 @@ async function loadFinerGroup(group, reportProgress) {
   const count = group.tiles, entryCount = group.access_entries;
   const source = { count, high: new Uint32Array(count), low: new Uint32Array(count), latitudeE7: new Int32Array(count), longitudeE7: new Int32Array(count), population: new Uint32Array(count),
     accessOffsets: new Uint32Array(count + 1), accessStations: new Int32Array(entryCount), accessSeconds: new Uint16Array(entryCount), keep: null };
-  await Promise.all(group.parts.map((part) => fetchDataFile(part.file.file)));
   let first = 0, entriesBefore = 0;
-  for (const part of group.parts) {
-    const container = readContainerDirectory(await fetchDataFile(part.file.file));
-    source.high.set(await unpackStream(container, "h3_high"), first); source.low.set(await unpackStream(container, "h3_low"), first);
-    source.latitudeE7.set(await unpackStream(container, "latitude_e7"), first); source.longitudeE7.set(await unpackStream(container, "longitude_e7"), first);
-    source.population.set(await unpackStream(container, "population"), first);
-    const offsets = await unpackStream(container, "access_offsets");
-    for (let index = 0; index < part.tiles; index++) source.accessOffsets[first + index] = entriesBefore + offsets[index];
-    source.accessStations.set(await unpackStream(container, "access_stations"), entriesBefore); source.accessSeconds.set(await unpackStream(container, "access_seconds"), entriesBefore);
-    first += part.tiles; entriesBefore += offsets[part.tiles];
-    reportProgress();
-  }
+  const unpacked = inOrder(group.parts.map((part) => { const from = first; first += part.tiles; return unpackPart(part.file.file, source, from, [["population", source.population]]); }));
+  for (const [number, part] of group.parts.entries()) { entriesBefore += (await unpacked[number])(entriesBefore, part.tiles); reportProgress(); }
   source.accessOffsets[count] = entriesBefore;
   if (first !== count || entriesBefore !== entryCount) throw new Error("The files of the finer tiles do not fit the manifest");
   return source;
@@ -144,7 +136,7 @@ async function loadMixedTiles(manifest, reportProgress) {
   let done = 0;
   const step = () => reportProgress(Math.min(0.99, ++done / partCount));
   // The children first, then the coarse tiles without those whose children they are (seven in a row, so every seventh names a parent).
-  const split = await loadFinerGroup(described.groups.split, step), today = await loadCoarseTiles(manifest, (fraction) => { if (fraction < 1) step(); });
+  const [split, today] = await Promise.all([loadFinerGroup(described.groups.split, step), loadCoarseTiles(manifest, (fraction) => { if (fraction < 1) step(); })]);
   today.keep = new Uint8Array(today.count).fill(1);
   for (let child = 0; child < split.count; child += 7) {
     const [high, low] = parentIdentifier(split.high[child], split.low[child], TILE_RESOLUTION), parent = findIdentifier(today.levels[0], high, low);
@@ -204,12 +196,12 @@ async function joinTiles(home, countries, canonical, reportProgress, pieces) {
   const partCount = pieces.reduce((sum, { part }) => sum + setsOf(part).length * (part && part.isFine ? 2 : 1), 0) + pieces.reduce((sum, { part }) => sum + (part ? groupsOf(part) : []).reduce((parts, group) => parts + group.parts.length, 0), 0) + countries.links.length;
   let done = 0;
   const step = () => reportProgress(++done / partCount);
-  for (const piece of pieces) {
+  await Promise.all(pieces.map(async (piece) => {
     const { part } = piece;
-    if (!part) continue;
+    if (!part) return;
     let tiles;
     if (part.isFine) {
-      const [split, coarse] = [await loadFinerGroup(part.tiles.split, step), await loadFinerGroup(part.tiles.coarse, step)];
+      const [split, coarse] = await Promise.all([loadFinerGroup(part.tiles.split, step), loadFinerGroup(part.tiles.coarse, step)]);
       coarse.keep = new Uint8Array(coarse.count).fill(1);
       for (let child = 0; child < split.count; child += 7) {
         const parent = findIdentifier(coarse, ...parentIdentifier(split.high[child], split.low[child], TILE_RESOLUTION));
@@ -221,23 +213,37 @@ async function joinTiles(home, countries, canonical, reportProgress, pieces) {
     } else tiles = await loadFinerGroup(part.tiles.coarse, step);
     piece.tiles = tiles; piece.stationOffset = part.offset;
     reportProgress(done / partCount, part.key);                    // this country is there
-  }
+  }));
   const count = pieces.reduce((sum, piece) => sum + piece.tiles.count, 0);
   const joined = { count, homeCount: pieces[0].tiles.count, resolution: home.resolution, resolutions: home.resolutions, tileSet: home.tileSet, homeAccess: home.homeAccess || new Map(), mixedNumbers: home.mixedNumbers, mixedCount: home.mixedCount,
     high: new Uint32Array(count), low: new Uint32Array(count), latitudeE7: new Int32Array(count), longitudeE7: new Int32Array(count), population: new Uint32Array(count), accessOffsets: new Uint32Array(count + 1) };
   let first = 0;
   for (const piece of pieces) { piece.first = first; for (const name of ["high", "low", "latitudeE7", "longitudeE7", "population"]) joined[name].set(piece.tiles[name], first); first += piece.tiles.count; }
   // The tile numbers in the order of their ids. In every piece the coarse tiles come first, then the fine ones, each in tree order.
+  // Countries lie side by side, so long runs of one piece follow each other; each is found by halving and copied at once.
   const resolutionOf = (tile) => (joined.high[tile] >>> 20) & 0xF, before = (one, other) => joined.high[one] < joined.high[other] || (joined.high[one] === joined.high[other] && joined.low[one] < joined.low[other]);
-  let sorted = new Uint32Array(0);
-  for (const piece of pieces) {
-    const own = [];
-    for (const wanted of home.resolutions.slice().reverse()) for (let tile = piece.first; tile < piece.first + piece.tiles.count; tile++) if (resolutionOf(tile) === wanted) own.push(tile);
-    const merged = new Uint32Array(sorted.length + own.length);
-    for (let position = 0, left = 0, right = 0; position < merged.length; position++) merged[position] = right >= own.length || (left < sorted.length && before(sorted[left], own[right])) ? sorted[left++] : own[right++];
-    sorted = merged;
+  const waiting = pieces.map((piece) => {
+    const numbers = new Uint32Array(piece.tiles.count);
+    let position = 0;
+    for (const wanted of home.resolutions.slice().reverse()) for (let tile = piece.first; tile < piece.first + piece.tiles.count; tile++) if (resolutionOf(tile) === wanted) numbers[position++] = tile;
+    if (position !== numbers.length) throw new Error("The tiles of a country do not fit those of Germany");
+    return { numbers, at: 0 };
+  }).filter((list) => list.numbers.length);
+  const sorted = new Uint32Array(count);
+  for (let position = 0; waiting.length;) {
+    waiting.sort((one, other) => (before(one.numbers[one.at], other.numbers[other.at]) ? -1 : 1));
+    const [list, next] = waiting;
+    let end = list.numbers.length;
+    if (next) {                                                     // up to the first tile that comes after the next piece's: steps that double, then halving
+      const limit = next.numbers[next.at];
+      let known = list.at, reach = 1;
+      while (known + reach < end && before(list.numbers[known + reach], limit)) { known += reach; reach *= 2; }
+      end = Math.min(end, known + reach);
+      while (end - known > 1) { const middle = (known + end) >> 1; if (before(list.numbers[middle], limit)) known = middle; else end = middle; }
+    }
+    sorted.set(list.numbers.subarray(list.at, end), position); position += end - list.at; list.at = end;
+    if (end === list.numbers.length) waiting.shift();
   }
-  if (sorted.length !== count) throw new Error("The tiles of a country do not fit those of Germany");
   joined.sortedNumbers = sorted;
   if (home.isFine) { joined.isFine = new Uint8Array(count); for (let tile = 0; tile < count; tile++) joined.isFine[tile] = resolutionOf(tile) === home.resolution ? 1 : 0; }
   // What the links add: tile -> [station, seconds, ...].
