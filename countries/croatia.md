@@ -49,7 +49,7 @@ In the brackets: the operator's file. For HŽ: "GTFS datoteka na data.gov.hr" / 
 > Molim vas za odgovor na tri pitanja:
 >
 > 1. Smijem li koristiti datoteku i objaviti podatke izrađene iz nje, uključujući izmijenjeni vozni red u javnom repozitoriju?
-> 2. Vrijedi li to i za komercijalnu uporabu? Vrijedi li za podatke neka licencija, primjerice Otvorena dozvola ili CC BY 4.0?
+> 2. Vrijedi li to i za komercijalnu uporabu? Vrijedi li za podatke neka licencija, primjerice Otvorena dozvola ili CC BY 4.0? *[samo za HŽ:]* Vlakove koji voze između Hrvatske i Slovenije spojio/spojila bih sa slovenskim voznim redom. Ti bi spojeni podaci bili objavljeni pod licencijom CC BY-SA 4.0 (navođenje izvora, dijeljenje pod istim uvjetima, dopuštena i komercijalna uporaba). Je li to dopušteno?
 > 3. Kako vas trebam navesti kao izvor?
 >
 > Dovoljan je kratak odgovor, na primjer: „Da, uz navođenje izvora.“
@@ -67,14 +67,14 @@ In English, to know what it says or to send instead:
 > May I ask three questions?
 >
 > 1. May I use the file and publish data made from it, including the changed timetable in a public repository?
-> 2. Does that include commercial use? Is there a licence for the data, for example the Croatian Open Licence or CC BY 4.0?
+> 2. Does that include commercial use? Is there a licence for the data, for example the Croatian Open Licence or CC BY 4.0? *[only for HŽ:]* I would join the trains that run between Croatia and Slovenia with the Slovenian timetable. These joined data would be published under CC BY-SA 4.0 (name the source, share under the same terms, commercial use allowed). Is that allowed?
 > 3. How should I name you as the source?
 >
 > A short answer is enough, for example: "Yes, if the source is named."
 >
 > Thank you and kind regards
 
-The Croatian text was not read by a native speaker. "Želio/željela": keep the form that fits.
+The Croatian text was not read by a native speaker. "Želio/željela" and "spojio/spojila": keep the form that fits. The part marked "only for HŽ" goes to HŽ alone; take the mark out before sending.
 
 ## What is built: trains only
 
