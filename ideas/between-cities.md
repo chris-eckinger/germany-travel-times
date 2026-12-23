@@ -30,7 +30,7 @@ Luxembourg, Slovenia and South Tyrol-Trentino had 50 places or fewer. Cyprus and
 
 **"Take the nearest city" is a poor rule.** Examples from the list of largest differences:
 
-- North of Durham (England): Sunderland is 19 km away and takes 63 minutes, Newcastle 22 km and 24 minutes.
+- Durham (England): Sunderland is 19 km away and takes 63 minutes, Newcastle 22 km and 24 minutes.
 - Near Huntingdon (England): Cambridge 25 km, 99 minutes; Peterborough 27 km, 38 minutes.
 - Upper Rhine near Müllheim: Mulhouse 23 km, 123 minutes; Freiburg 27 km, 61 minutes. The border again (`ideas/hidden-borders.md`).
 - North of Copenhagen the table says that Helsingborg is far. That is partly our own gap: the ferry from Helsingør is missing (`ideas/missing-ferries.md`).
