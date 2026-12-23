@@ -70,10 +70,10 @@ def land_of(folder):
     path = next(path for path in (f"{folder}/work/land.geojson", f"{folder}/built/land.geojson", f"{folder}/land.geojson", f"{folder}/land.geojson.gz") if os.path.exists(path))
     with (gzip.open(path) if path.endswith(".gz") else open(path)) as handle:
         area = shapely.geometry.shape(json.load(handle)["geometry"])
-    if area.is_valid:
-        return area
-    area = shapely.make_valid(area)                         # an outline that crosses itself on the coast after rounding
-    return shapely.union_all([piece for piece in shapely.get_parts(area) if piece.geom_type in ("Polygon", "MultiPolygon")])
+    # An outline can cross itself on the coast after rounding. Each piece is repaired by itself: Finland has 86,000, which takes many minutes in one go.
+    pieces = [part for piece in shapely.get_parts(area) for part in ([piece] if piece.is_valid else shapely.get_parts(shapely.make_valid(piece)))]
+    polygons = [polygon for piece in pieces for polygon in shapely.get_parts(piece) if polygon.geom_type == "Polygon"]
+    return polygons[0] if len(polygons) == 1 else shapely.MultiPolygon(polygons)
 
 
 def stations_with_changes_of_their_country(countries):
