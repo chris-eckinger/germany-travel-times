@@ -41,12 +41,13 @@ Two groups of lines use other dates, because the file ends their calendars altho
 | trams | 961 | 961 | 721 | 721 |
 | ferries | 71 | 87 | 56 | 72 |
 
-- 9,035 stations, 124 of them with trains. 97,104 tiles on the map (70,917 large, 26,187 small), 1,314,590 residents. 3,166 tiles of open water left out.
+- 9,043 stations, 124 of them with trains. 97,104 tiles on the map (70,917 large, 26,187 small), 1,314,590 residents. 3,166 tiles of open water left out.
 - 10,129 tiles have neither residents nor a stop within an hour's walk. 8,716 people live more than an hour's walk from any stop.
 - **14 stops on land** lay 500 m to 1.9 km from the path network and could not be reached on foot. Since 23 December they have a link of 1.25 times the straight line. All stops are reachable now.
 - **No walks over the sea** (corrected on 23 December). Before, 423 tiles (3,103 residents) "walked" across the water. Now 380 tiles on the map with 2,136 residents have no walk to a stop at all, mostly on Aegna, Kihnu, Prangli and Ruhnu: islands whose ships are missing in the file. Aegna's 850 residents come from the Kontur data and look too many.
+- **Next update** (evening of 23 December): lines that run on another weekday or end before Christmas, and walks to stops that a tile lacked. Figures and checks: `countries/finland-baltics/YEAR-END.md`. The walks below are those of the state before.
 - **Walks chosen by line** (23 December, `walking/README.md`). Besides the nearest stops, a tile now also has walks to farther stops where other lines call: 578,088 walks instead of 513,803. Changes on foot between stops: 14,658 instead of 5,346. None is gone or longer. The tiles and walks grow from 2.2 to 2.4 MB.
-- Together 23 MB, of which `timetable.zip` 9 MB and `border-strip.bin` 8 MB.
+- Together 24 MB, of which `timetable.zip` 9 MB and `border-strip.bin` 8 MB.
 
 **Clock.** The file uses Estonian time (Europe/Tallinn). The finished files use the German clock, one hour earlier (`german_clock.py`). One trip per kind of day starts before 01:00 and moved to the day before. `timetable.zip` keeps the Estonian times.
 

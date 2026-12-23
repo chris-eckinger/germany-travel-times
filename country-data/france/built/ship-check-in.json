@@ -19,7 +19,6 @@
   },
   {
    "operator": "Eurostar",
-   "type": "2",
    "across": [
     "St-Pancras-International"
    ],
@@ -48,9 +47,10 @@
   },
   "Eurostar": {
    "ships": 160,
-   "stops on the way": 63,
-   "of them cut short by the stay": 63,
-   "starts cut short by midnight": 0
+   "stops on the way": 0,
+   "of them cut short by the stay": 0,
+   "starts cut short by midnight": 0,
+   "trains with a boarding on the way": 32
   }
  }
 }
