@@ -48,6 +48,7 @@ sh engine/build.sh
 | `node checks/site/additional_set_check.js <stand-in> [laptop\|phone]` | One box for both, licence and credits apart, every file of the set missing or broken, names of kept results, small tiles while the page runs | about 5 minutes a size |
 | `node checks/site/limit_check.js` | The page asks before it switches on more countries than a device probably holds | five minutes |
 | `python3 -I checks/wrong_stations.py <feed.duckdb>` | Stops tied to a station far away and pairs of stops no vehicle can cover in the time given: errors in a timetable that make the map too fast. For every country before it is joined | 15 s for Germany |
+| `python3 -I checks/wrong_stations_live.py docs [<country> …]` | The same for every country on the page, from its packed files; also for a built country's folder. `SHOW=1000` lists all. A find is a suspicion: position or time can be the wrong one | seconds |
 | `node checks/countries_changes.mjs <site folder> [<country>,<country>,… …]` | Every station that several countries know has the change times of the country it lies in, whatever is switched on. Without a selection: each country alone, each two and all | under a minute |
 | `node checks/site/slower_tiles.js <countries> <latitude> <longitude> …` | No tile of any country on the map gets slower when another country is switched on: against Germany alone and against all but one of the countries, for each starting place given; areas accepted by name stand in the file and in `DECISIONS.md` | 2-4 minutes a place |
 
