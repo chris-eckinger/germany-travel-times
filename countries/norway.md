@@ -1,6 +1,6 @@
 # Norway
 
-State: 23 December 2026. Joined with Sweden, Denmark, Germany and Finland (last sections); the last page checks with Finland are still running. Files: `country-data/norway/`.
+State: 23 December 2026. Joined with Sweden, Denmark, Germany and Finland, ready to publish (last sections). Files: `country-data/norway/`.
 
 ## Sources
 
@@ -107,3 +107,6 @@ Link in `country-data/norway/link-finland`. The walks take 9 to 19 minutes with 
 - **Only in Norway's file:** 11 crossings on a weekday: Tromsø – Kilpisjärvi – Rovaniemi (two coaches each way), Karasjok – Karigasniemi (3), Tana bru – Nuorgam (4). On Saturday and Sunday only the coaches. No trip is in both files.
 - **Stations:** 4 are one station in both files, the others have a walk to the Finnish stop beside them. Names differ by language ("bussterminal", "linja-autoasema").
 - **Clock:** Finnish places are on the German clock in both files.
+- **Checked on 23 December 2026** on the public page with Germany, Denmark, Finland, Sweden and Norway: no ride lost on any kind of day; tile runs from Rovaniemi (weekday) and Hamburg (Friday) and to Oslo (Saturday), adding each country in turn: nothing slower except the two slowdowns with Denmark named above; the page check for Norway, Finland and Sweden at laptop and phone size; visits to Tromsø, Rovaniemi and Karigasniemi. Rovaniemi - Tromsø takes 796 minutes on average on a weekday, 1,131 before one could change at Rovaniemi bus station.
+- **Not checked:** Estonia, Latvia and Lithuania on together with Norway. The Swedish-Finnish link used for this was that of 23 December from its own branch.
+- **Small gap left:** at Kilpisjärvi one can change from the Norwegian coach to two Finnish stops, not to the third one 42 m away (Neste/Kilpishalli, piha).

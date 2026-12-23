@@ -85,3 +85,5 @@ All tiles together are only 19 MB, so the gain in size is small, about 3 MB. It 
 - `walking/check_tables.py`: no problems.
 
 Not checked: buses against an official planner; which towns run buses by phone order only (such trips are not in the file).
+
+**Joined with Norway** (23 December 2026): the link lies in `country-data/norway/link-finland`, the notes in `countries/norway.md`, "Joined with Finland".
