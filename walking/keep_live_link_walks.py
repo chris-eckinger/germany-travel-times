@@ -7,6 +7,7 @@ checks/link_walks_lost.py counts as lost, except the ones that are there and onl
 gone or where nobody may get on or off, and one from a tile neither country has now, stays out. Changes country-data/<second>/link-<first>/;
 run it once after link_pair.sh. Lost changes on foot between two stations come back too, into link-footpaths.bin. The walks to stations with the Deutschlandticket are not touched.
 """
+import json
 import os
 import runpy
 import sys
@@ -24,6 +25,12 @@ seconds = old["access_seconds"].astype(np.int64)
 wanted = seen["walks"](seen["cell_of"](old), station)
 in_a_country = np.isin(wanted["tile"], np.concatenate([seen[lists][2][group] for lists in ("own_first", "own_second") for group in ("coarse", "split")]))
 missing = there & seen["used"](station) & (seconds < seen["LONGEST"]) & in_a_country & (known[np.minimum(np.searchsorted(known, wanted), len(known) - 1)] != wanted)
+# live walks known to be wrong: the tile was joined to a path on the other bank of a border river. Per pair the tiles, each with its stations as in the link
+wrong = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "countries", "link-walks-left-out.json"))).get(f"{seen['first']}-{seen['second']}", {})
+if wrong:
+    left_out = np.isin(wanted, np.array([(int(cell, 16), number) for cell, numbers in wrong.items() for number in numbers], dtype=wanted.dtype)) & missing
+    missing &= ~left_out
+    print(f"{int(left_out.sum()):,} wrong live walks left out (countries/link-walks-left-out.json)")
 path = f"{seen['folder']}/link-tiles.bin"
 now = read_container(path)[1]
 tile = np.concatenate([seen["cell_of"](now), wanted["tile"][missing]])

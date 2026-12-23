@@ -5,7 +5,9 @@
 #     prototype/update_page.sh --return <earlier commit of the published branch> <checkout> <work folder> "<commit message>"      the way back, at once
 # WITH_WEBKIT=1: Safari and iPhones get the new page again (else they stay on classic/ as long as the live page sends them there).
 # KNOWN_RIDES=<number>: with new timetables, exactly this many impossibly fast rides (checks/impossible_rides.py) were looked at and accepted.
-# The timetables checked are those in country-data/ here, so run it from the state the page was packed from.
+# RIDES_DATA=<absolute folder>: the country-data the page was packed from, if it is not the one here.
+# WITH_LEGAL_NOTICE=1: legal-notice.html is taken from web/ of the packed commit; what changes is printed.
+# WITHOUT_OLD_TRIAL=1: the files of the trial before the launch go; trial/index.html stays and leads to the root.
 # In the work folder: packed/ and new/ and back/ (the way back to the state before); all are made afresh.
 set -euo pipefail
 here=$(cd "$(dirname "$0")/.." && pwd); mode=check; case "$1" in --publish|--return) mode=${1#--}; shift;; esac
@@ -14,9 +16,11 @@ git -C "$checkout" fetch -q origin "$branch"; head=$(git -C "$checkout" rev-pars
 [ -z "$(git -C "$checkout" status --porcelain)" ] || { echo "The checkout has changes"; exit 1; }
 [ "$head" = "$(git -C "$checkout" rev-parse "origin/$branch")" ] || { echo "The checkout is not the published state"; exit 1; }
 unpack() { rm -rf "${work:?}/$3"; mkdir "$work/$3"; git -C "$checkout" archive "$1" "$2" | tar x -C "$work/$3"; }
-publish() {   # <folder>: only page/, index.html and legal-notice.html are taken over
+publish() {   # <folder>: only page/, index.html and legal-notice.html are taken over; trial/ only loses files, and only if the prepared folder has none of them
   rm -rf "${checkout:?}/docs/page"; cp -al "$1/page" "$checkout/docs/page"; cp --remove-destination "$1/index.html" "$checkout/docs/index.html"; cp --remove-destination "$1/legal-notice.html" "$checkout/docs/legal-notice.html"
-  git -C "$checkout" add -A docs/page docs/index.html docs/legal-notice.html; diff -rq "$checkout/docs" "$1"
+  git -C "$checkout" add -A docs/page docs/index.html docs/legal-notice.html
+  if [ "$(cd "$1/trial" && find . -type f)" = ./index.html ]; then git -C "$checkout" ls-files -z docs/trial ":!docs/trial/index.html" | xargs -0r git -C "$checkout" rm -q --; fi
+  diff -rq "$checkout/docs" "$1"
   git -C "$checkout" commit -qm "$2" -m "Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>"; git -C "$checkout" push -q origin "HEAD:$branch"
   echo "pushed $(git -C "$checkout" rev-parse --short HEAD) $(date -u +%T) UTC"
 }
@@ -29,13 +33,15 @@ if [ $mode = return ]; then
   unpack "$commit" docs earlier; python3 -I "$here/prototype/launch.py" --return "$checkout/docs" "$work/earlier/docs" "$work/back"; publish "$work/back" "$4"; exit
 fi
 unpack "$commit" docs/trial packed
+[ -z "${WITH_LEGAL_NOTICE:-}" ] || git -C "$checkout" show "$commit:web/legal-notice.html" > "$work/legal-notice.html"
 regions=$(cd "$work/packed/docs/trial" && ls -d regions-*/)
 if [ ! -d "$checkout/docs/page/$regions" ]; then   # new timetables: no ride may be impossibly fast
-  (cd "$here" && python3 -I checks/impossible_rides.py all) > "$work/rides.txt" || true; found=$(tail -1 "$work/rides.txt")
+  (cd "$here" && python3 -I checks/impossible_rides.py all --data "${RIDES_DATA:-country-data}") > "$work/rides.txt" || true; found=$(tail -1 "$work/rides.txt")
   case "$found" in "No impossible ride"|"${KNOWN_RIDES:-none} impossible rides in all") echo "$found";;
     *) grep "^    " "$work/rides.txt" || true; echo "Stopped: ${found:-the check of the rides failed}"; exit 1;; esac
 fi
-python3 -I "$here/prototype/launch.py" --update "$checkout/docs" "$work/packed/docs/trial" "$work/new" ${WITH_WEBKIT:+--with-webkit}
+python3 -I "$here/prototype/launch.py" --update "$checkout/docs" "$work/packed/docs/trial" "$work/new" ${WITH_WEBKIT:+--with-webkit} ${WITHOUT_OLD_TRIAL:+--without-old-trial} ${WITH_LEGAL_NOTICE:+--legal-notice="$work/legal-notice.html"}
+[ -z "${WITH_LEGAL_NOTICE:-}" ] || diff "$checkout/docs/legal-notice.html" "$work/new/legal-notice.html" || true
 python3 -I "$here/prototype/launch.py" --return "$work/new" "$checkout/docs" "$work/back"
 cmp "$checkout/docs/index.html" "$work/back/index.html"; diff -rq "$checkout/docs/data" "$work/new/data"; diff -rq "$checkout/docs/classic" "$work/new/classic"
 node "$here/checks/site/update_check.js" "$checkout/docs" "$work/new" "$work/back" ${4:-}

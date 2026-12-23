@@ -51,6 +51,14 @@ Only now does the program know that a coach stop beside a station of a third cou
 - Germany already contains its joined border trains; they are not joined a second time.
 - Commit only `country-data/<second>/link-<first>/` and repairs to the program. No data from sources that are not cleared.
 
+## Coach stops deep inside the other country
+
+Germany's file has coach stops in 29 Romanian towns, most of them far from the border, where `border-strip.bin` has no paths. `country-data/romania/paths/german-stops.bin` holds the paths 25 km around each:
+
+    MORE_STRIPS=country-data/romania/paths/german-stops.bin ./link_pair.sh germany romania
+
+To make it again for new stops: cut circles of 25 km out of the OpenStreetMap file (`osmium extract -s simple`), then `extract_walk_graph` and `walking/border_strip.py pack <graph folder> - <output file> <latitude,longitude of every stop>`.
+
 ## Across the sea
 
 The paths of the first country are cut off 0.35 degrees around those of the second. Between Great Britain and Ireland that left Dublin and Belfast without any path, and 58 live walks were lost, those to the ferry terminals of Dublin among them. So:

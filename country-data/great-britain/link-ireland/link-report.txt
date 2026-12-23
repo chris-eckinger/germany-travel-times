@@ -1,0 +1,93 @@
+stations of ireland within 500 m of one of great-britain: 11; of great-britain: 62
+
+== weekday: trips touching the common stations: ireland 115, great-britain 7,629
+  matched trips by line (ireland, great-britain): trips, fewest shared stops, most stops of the shorter trip not shared, largest difference in seconds
+  seams put together: 0
+  inside the other country and unknown to its own feed, dropped: 2
+  dropped, because the country's own feed does not know them: 2
+       2  ireland's feed, inside great-britain: bus 923 (Ulsterbus)
+  kept, though the other feed does not know them (the trip crosses the border): 6
+       6  ireland's feed, partly inside great-britain: bus 923 (Ulsterbus)
+
+== friday: trips touching the common stations: ireland 113, great-britain 7,652
+  matched trips by line (ireland, great-britain): trips, fewest shared stops, most stops of the shorter trip not shared, largest difference in seconds
+  seams put together: 0
+  inside the other country and unknown to its own feed, dropped: 2
+  dropped, because the country's own feed does not know them: 2
+       2  ireland's feed, inside great-britain: bus 923 (Ulsterbus)
+  kept, though the other feed does not know them (the trip crosses the border): 6
+       6  ireland's feed, partly inside great-britain: bus 923 (Ulsterbus)
+
+== saturday: trips touching the common stations: ireland 96, great-britain 6,927
+  matched trips by line (ireland, great-britain): trips, fewest shared stops, most stops of the shorter trip not shared, largest difference in seconds
+  seams put together: 0
+  inside the other country and unknown to its own feed, dropped: 2
+  dropped, because the country's own feed does not know them: 2
+       2  ireland's feed, inside great-britain: bus 923 (Ulsterbus)
+  kept, though the other feed does not know them (the trip crosses the border): 6
+       6  ireland's feed, partly inside great-britain: bus 923 (Ulsterbus)
+
+== sunday: trips touching the common stations: ireland 80, great-britain 4,443
+  matched trips by line (ireland, great-britain): trips, fewest shared stops, most stops of the shorter trip not shared, largest difference in seconds
+  seams put together: 0
+  inside the other country and unknown to its own feed, dropped: 2
+  dropped, because the country's own feed does not know them: 2
+       2  ireland's feed, inside great-britain: bus 923 (Ulsterbus)
+  kept, though the other feed does not know them (the trip crosses the border): 6
+       6  ireland's feed, partly inside great-britain: bus 923 (Ulsterbus)
+
+seconds between the two halves at a seam: 
+
+the same station in both countries: 5
+   119 m  Port Rodie  =  Port Rodie Ferry Terminal  (name and place)
+    36 m  Buchanan Bus Station  =  Buchanan Bus Station  (name and place)
+     2 m  Rosslare Europort  =  Rosslare Europort  (name and place)
+     0 m  Port Rodie  =  Port Rodie  (name and place)
+     0 m  Stena Terminal  =  Stena Terminal  (name and place)
+  44.1 km from the stop of that name in great-britain, no walks estimated: Bus Station
+
+stops without a partner, inside the other country or in one without a file, with stops of the other file near them: 3
+
+== weekday: stays although the other file has it too, because a ride inside its own country would be lost: 0
+
+== friday: stays although the other file has it too, because a ride inside its own country would be lost: 0
+
+== saturday: stays although the other file has it too, because a ride inside its own country would be lost: 0
+
+== sunday: stays although the other file has it too, because a ride inside its own country would be lost: 0
+
+== weekday: trips per border section, both directions (ireland's feed, great-britain's feed, joined)
+  bus      0    2     2   Belfast Port - Cairnryan
+  bus      0    4     4   Dublin Port Terminal 1 - Holyhead
+  bus      0    4     4   Fishguard Harbour - Rosslare Europort
+  bus      3    0     3   Port Rodie - Stena Line terminus
+  bus      3    0     3   Stena Line terminus - Stena Terminal
+== weekday: doubtful, 0
+== weekday: 0 joined trips with 0 hops take the place of 2 trips of ireland and 0 of great-britain; 0 hops not covered; places where the joined trip changes station 0; 792 bytes
+
+== friday: trips per border section, both directions (ireland's feed, great-britain's feed, joined)
+  bus      0    2     2   Belfast Port - Cairnryan
+  bus      0    4     4   Dublin Port Terminal 1 - Holyhead
+  bus      0    4     4   Fishguard Harbour - Rosslare Europort
+  bus      3    0     3   Port Rodie - Stena Line terminus
+  bus      3    0     3   Stena Line terminus - Stena Terminal
+== friday: doubtful, 0
+== friday: 0 joined trips with 0 hops take the place of 2 trips of ireland and 0 of great-britain; 0 hops not covered; places where the joined trip changes station 0; 792 bytes
+
+== saturday: trips per border section, both directions (ireland's feed, great-britain's feed, joined)
+  bus      0    2     2   Belfast Port - Cairnryan
+  bus      0    4     4   Dublin Port Terminal 1 - Holyhead
+  bus      0    4     4   Fishguard Harbour - Rosslare Europort
+  bus      3    0     3   Port Rodie - Stena Line terminus
+  bus      3    0     3   Stena Line terminus - Stena Terminal
+== saturday: doubtful, 0
+== saturday: 0 joined trips with 0 hops take the place of 2 trips of ireland and 0 of great-britain; 0 hops not covered; places where the joined trip changes station 0; 792 bytes
+
+== sunday: trips per border section, both directions (ireland's feed, great-britain's feed, joined)
+  bus      0    2     2   Belfast Port - Cairnryan
+  bus      0    4     4   Dublin Port Terminal 1 - Holyhead
+  bus      0    4     4   Fishguard Harbour - Rosslare Europort
+  bus      3    0     3   Port Rodie - Stena Line terminus
+  bus      3    0     3   Stena Line terminus - Stena Terminal
+== sunday: doubtful, 0
+== sunday: 0 joined trips with 0 hops take the place of 2 trips of ireland and 0 of great-britain; 0 hops not covered; places where the joined trip changes station 0; 792 bytes
