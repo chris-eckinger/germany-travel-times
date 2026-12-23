@@ -274,3 +274,12 @@ SAME_CHANGE=120 WALK_ON=1 ./check <inputs> 0 1 keep.u8 948708,1173927
 `trials/quick-list/block_order.py` works out the table of idea 6 from two files with the quick and the exact values.
 
 `trials/typing-errors/`: `node --max-old-space-size=8000 trials/typing-errors/try.mjs <site folder> all 120` (or `home 250` for Germany alone) runs the test of idea 7. `node trials/typing-errors/page.mjs <site folder> 4` runs the second trial in Chromium (needs Playwright).
+
+## Second round, 23 December, evening
+
+- **Hidden borders** (`ideas/hidden-borders.md`): works; led to ferries missing in the source timetable.
+- **Lines without a way back** (`trials/one-way-lines/`): works; led to a fault at Landsberg (Lech). It adds to `lines_that_end.py` of another session, which looks for whole lines that stop.
+- **What if this line did not run?** (`ideas/one-line-missing.md`): works; a suggestion and a guard for updates.
+- **The same trip entered twice** ("the same sample twice"): nothing to gain in Germany. Of 829,676 weekday trips only 274 are exact doubles. Spain has its own program for this.
+- **Trips as paths through a "genome graph"**: instead of station numbers, only "the usual next stop" or "the second most usual". Station lists shrink from 2.01 to 1.30 MB for Germany. Not used, as the packed format was set aside elsewhere because speed counts more. Read as a list only: PBWT and its relatives, arXiv 2605.04244, https://doi.org/10.1101/051409.
+- **Read on timetable faults:** "A Survey of Errors in GTFS Static Feeds from the United States", https://doi.org/10.32866/001c.116694 (abstract): about 21% of 632 files have an error a program can see; others only show when looked at by hand. "Recurring Public Transit Schedules", arXiv 2606.14713 (full text, most pages): groups days with the same timetable; says itself that it cannot tell a fault from an intention. "rt2gtfs", arXiv 2603.11477 (full text, most pages): timetables as they really ran, for English buses.
