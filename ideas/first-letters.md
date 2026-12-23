@@ -1,6 +1,6 @@
 # Which stations after the first letters?
 
-From web search. 23 December 2026. Nothing here is on the page.
+From web search. 23 December 2026. Not on the page yet; a patch is ready in `trials/first-letters/`.
 
 **In short.** Type "lon", and the page's own station list shows Lonzée, Longwy and Longton, but not London. "bar" gives Barr and Barry, not Barcelona. The reason: among equal matches the shortest name wins. **The town with the most trains first, one entry per town,** puts the right town into the list after three letters for 82 of 100 people instead of 71 (Germany), and for 66 instead of 54 (all countries). It needs one number per station, about 15 kB.
 
@@ -35,9 +35,11 @@ In the first place (only one entry is shown while the address search is slow and
 | par | Pardubice, Par, Parla, Parga | Pardubice, **Paris Montparnasse**, Partick |
 | fra | Frankenthal, Frankfurt Hauptbahnhof | **Frankfurt Hauptbahnhof**, Frankfurter Allee (Berlin), Frankfurt (Oder) |
 
-## How it would be built
+## How it is built
 
-- Preparation: one byte per station with the trains on a weekday, on a logarithmic scale. About 15 kB for all countries together.
+The patch differs from the trial in two points: a town with the typed letters as a whole word comes first ("Par" is a place too), and names that begin with "La" or "Gare de" wait behind. The numbers above were not measured again for it.
+
+- Preparation, at every update: one byte per station with the trains on a weekday, on a logarithmic scale. About 15 kB for all countries together.
 - Page: stations that begin with the same word within 20 km form a town; its main station stands for it, otherwise the busiest one. The order among towns is the sum of their trains. Then single stations, most trains first.
 - One question takes 2 ms on this machine, against 5 ms for today's order (both without the first preparation of the names).
 

@@ -1,0 +1,297 @@
+diff --git a/checks/station_order.mjs b/checks/station_order.mjs
+new file mode 100644
+index 0000000..f9f3964
+--- /dev/null
++++ b/checks/station_order.mjs
+@@ -0,0 +1,21 @@
++// The page's own station search with the real station files: the first letters of ten towns in ten countries, and names typed in full.
++//     node checks/station_order.mjs <site folder> <folder of trains*.json> [web folder]
++// The towns are fixed; if a timetable update takes a station away or renames it, this check says so.
++import fs from "node:fs"; import path from "node:path"; import { pathToFileURL } from "node:url";
++const [site, trainsFolder, web = new URL("../web", import.meta.url).pathname] = process.argv.slice(2);
++globalThis.fetch = async (address) => { const name = String(address).split("?")[0].replace(/^.*?(?=data\/|trains[a-z-]*\.json|manifest\.json|countries\.json)/, ""); const file = path.join(name.startsWith("trains") ? trainsFolder : site, name); return fs.existsSync(file) ? new Response(fs.readFileSync(file)) : new Response("", { status: 404 }); };
++globalThis.location ||= new URL("http://localhost/");
++const load = (name) => import(pathToFileURL(path.join(path.resolve(web), name)).href);
++const { loadStations, searchStations } = await load("search.js"), { describeCountries, loadCanonicalStations } = await load("countries.js");
++const manifest = JSON.parse(fs.readFileSync(path.join(site, "manifest.json"))), index = Object.assign(JSON.parse(fs.readFileSync(path.join(site, "countries.json"))), { setsLeftOut: new Set() });
++const countries = describeCountries(index, Object.keys(index.countries), manifest, false), stations = await loadStations(manifest, countries, await loadCanonicalStations(countries));
++const FIRST_LETTERS = [["lon", 51.507, -0.128], ["bar", 41.385, 2.17], ["pari", 48.857, 2.35], ["mun", 48.14, 11.56], ["ams", 52.378, 4.9], ["prah", 50.08, 14.43], ["stoc", 59.33, 18.06], ["osl", 59.911, 10.75], ["hels", 60.17, 24.94], ["brat", 48.15, 17.11]];
++const IN_FULL = [["frankfurt", 50.107, 8.663], ["par", 50.355, -4.705], ["koln hbf", 50.943, 6.958], ["pasing", 48.15, 11.461], ["halle", 51.477, 11.987], ["barr", 48.408, 7.45], ["lyon", 45.76, 4.86], ["ulm", 48.399, 9.983]];
++const kilometres = (result, [, latitude, longitude]) => Math.hypot((result.latitude - latitude) * 111.2, (result.longitude - longitude) * 111.3 * Math.cos(latitude * Math.PI / 180));
++let failed = 0; const show = (results) => results.map((result) => result.label).join(" | ");
++const check = (wanted, most, results) => { const at = results.slice(0, most).findIndex((result) => kilometres(result, wanted) < 12), isGood = at >= 0; failed += !isGood; console.log(isGood ? "ok    " : "FAILED", wanted[0].padEnd(15), show(results)); };
++searchStations(stations, "warm up", () => true, true);
++for (const wanted of FIRST_LETTERS) check(wanted, 4, searchStations(stations, wanted[0], () => true, true));
++for (const wanted of IN_FULL) check(wanted, 2, searchStations(stations, wanted[0], () => true, true));
++const began = performance.now(); for (const [text] of FIRST_LETTERS) searchStations(stations, text, () => true); console.log("one question, stops included:", ((performance.now() - began) / FIRST_LETTERS.length).toFixed(0), "ms");
++console.log(failed ? failed + " FAILED" : "all " + (FIRST_LETTERS.length + IN_FULL.length) + " good"); process.exitCode = failed ? 1 : 0;
+diff --git a/prototype/names_by_region.mjs b/prototype/names_by_region.mjs
+new file mode 100644
+index 0000000..829c5a0
+--- /dev/null
++++ b/prototype/names_by_region.mjs
+@@ -0,0 +1,18 @@
++// The names of the stations, one small file per region of the map, so that a tapped point gets its name without the station files of all countries.
++//     node names_by_region.mjs <folder with manifest.json and data/> <tile folder with index.json> <web folder>
++// Writes names-<first digits of the region>.bin: the names in the order of the region's stations, one per line, UTF-8, packed with deflate; and "names": true into index.json.
++import fs from "node:fs"; import path from "node:path"; import zlib from "node:zlib";
++const [site, tileFolder, web] = process.argv.slice(2).map((folder) => path.resolve(folder)); globalThis.location = { href: "http://localhost/" };
++globalThis.fetch = async (address) => { const text = decodeURIComponent(String(address).replace(/\?.*$/, "")), file = path.join(site, text.startsWith("file:") ? path.relative(web, text.slice(7)) : text); return fs.existsSync(file) ? new Response(fs.readFileSync(file)) : new Response("", { status: 404 }); };
++const load = (name) => import(path.join(web, name)), countriesCode = await load("countries.js"), { loadStations } = await load("search.js"), { numbersOfSteps } = await load("data.js");
++const manifest = JSON.parse(fs.readFileSync(path.join(site, "manifest.json"))), index = await countriesCode.loadCountryIndex(manifest), countries = countriesCode.describeCountries(index, Object.keys(index.countries), manifest, false);
++const stations = await loadStations(manifest, countries, await countriesCode.loadCanonicalStations(countries)), bytes = fs.readFileSync(path.join(tileFolder, "stations-map.bin")), order = await numbersOfSteps(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.length));
++const indexFile = path.join(tileFolder, "index.json"), regions = JSON.parse(fs.readFileSync(indexFile)), sizes = [];
++if (order.length !== regions.stations) throw new Error("the tiles and the stations do not belong together");
++for (const { cell, firstStation, stations: count } of regions.regions) {
++  if (!count) continue;
++  const names = Array.from({ length: count }, (_, at) => stations.nameOf(order[firstStation + at]).replace(/\n/g, " ")), packed = zlib.deflateSync(Buffer.from(names.join("\n")), { level: 9 });
++  fs.writeFileSync(path.join(tileFolder, `names-${cell.slice(0, 7)}.bin`), packed); sizes.push(packed.length);
++}
++regions.names = true; fs.writeFileSync(indexFile, JSON.stringify(regions)); sizes.sort((one, other) => one - other);
++console.log(`${sizes.length} files, ${(sizes.reduce((sum, size) => sum + size, 0) / 1e6).toFixed(2)} MB; middle ${sizes[sizes.length >> 1]} bytes, largest ${sizes[sizes.length - 1]}`);
+diff --git a/prototype/pack_trial.py b/prototype/pack_trial.py
+index c504155..a0cef8b 100644
+--- a/prototype/pack_trial.py
++++ b/prototype/pack_trial.py
+@@ -6,12 +6,15 @@ ticket=<address>: the page that has "D-Ticket only", seen from the one packed he
+ later updates of the site; only the libraries are those of the site, one folder up. The trial keeps nothing where the public page looks: every name in
+ the browser's storage is its own. The regions lie in a folder named after their content, so no browser mixes them with older ones."""
+ import json, pathlib, re, shutil, sys
++sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
++from trains_per_station import write_trains
+ site, regions, target = (pathlib.Path(one).resolve() for one in sys.argv[1:4]); otherDays = "--other-days" in sys.argv; ticketPage = next((one[7:] for one in sys.argv if one.startswith("ticket=")), "")
+ here = pathlib.Path(__file__).resolve().parent; web = here.parent / "web"
+ if target.exists() and any(target.iterdir()): sys.exit("The target folder is not empty")
+ (target / "data").mkdir(parents=True)
+ 
+ manifest, countries, cut, index = (json.loads(path.read_text()) for path in (site / "manifest.json", site / "countries.json", site / "regions.json", regions / "index.json"))
++if not index.get("names"): sys.exit("The names by region are missing: node prototype/names_by_region.mjs <site folder> <region folder> web")
+ # Additional sets (Paris and Lyon) come along if the region folder has their files (build_set_regions.mjs) and the site theirs (regions-set-<key>.json).
+ sets = {one["key"]: (json.loads((regions / f"set-{one['key']}.json").read_text()), json.loads((site / f"regions-set-{one['key']}.json").read_text())) for one in countries.get("sets", []) if (regions / f"set-{one['key']}.json").exists()}
+ if len(sets) < len(countries.get("sets", [])): sys.exit("An additional set has no region files: make them, or take the set out of countries.json")
+@@ -58,6 +61,7 @@ shutil.copyfile(here / "tiles.wasm", target / "tiles.wasm")
+ for name in ("manifest.json", "countries.json", "regions.json"): shutil.copyfile(site / name, target / name)
+ for key in sets: shutil.copyfile(site / f"regions-set-{key}.json", target / f"regions-set-{key}.json")
+ shutil.copytree(regions, target / folder)
++write_trains(site, target)                       # for the order of the station search
+ 
+ # The data files the page can ask for: stations, outlines and links (names, search, borders), and the timetables cut into regions.
+ wanted = set()
+diff --git a/prototype/trains_per_station.py b/prototype/trains_per_station.py
+new file mode 100644
+index 0000000..7f67420
+--- /dev/null
++++ b/prototype/trains_per_station.py
+@@ -0,0 +1,30 @@
++"""How many trains a weekday every train station has, for the order of the page's own station search:
++    python3 -I prototype/trains_per_station.py <site folder> <target folder>
++Run by pack_trial.py at every update, for Germany, all countries and all additional sets in the same way.
++Writes trains.json, and trains-set-<key>.json for every additional set: those have a licence of their own and stay in files of their own. Each is a JSON file:
++{ "<stations file>": "<base64>" }, one byte for each train station of that file, in its order: 8 * log2(trains + 1), rounded, at most 255.
++Because the name of a stations file changes with its content, the numbers can never be used for another list. Trains: arrivals of everything but buses and trams."""
++import base64, json, pathlib, sys
++sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent / "prep"))
++import numpy as np
++from container import read_container
++
++
++def write_trains(site, target):
++    manifest, countries = (json.loads((site / name).read_text()) for name in ("manifest.json", "countries.json"))
++    files = {"trains.json": [manifest, *countries["countries"].values()], **{f"trains-set-{one['key']}.json": [one] for one in countries.get("sets", [])}}
++    for name, parts in files.items():
++        table = dict(marks_of(site, part) for part in parts)
++        (target / name).write_text(json.dumps(table, separators=(",", ":")) + "\n")
++        print(f"{name}: {len(table)} stations files, {sum(len(base64.b64decode(text)) for text in table.values())} train stations")
++
++
++def marks_of(site, part):
++    stations, day = (read_container(site / one["file"]["file"])[1] for one in (part["stations"], part["days"]["weekday"]))
++    trip = np.repeat(np.arange(len(day["trip_hops"])), day["trip_hops"].astype(np.int64))
++    trains = np.bincount(day["hop_arrival_station"][day["trip_mode"][trip] >= 1].astype(np.int64), minlength=len(stations["train_station"]))
++    marks = np.minimum(255, np.round(8 * np.log2(trains[stations["train_station"] > 0] + 1))).astype(np.uint8)
++    return part["stations"]["file"]["file"], base64.b64encode(marks.tobytes()).decode()
++
++
++if __name__ == "__main__": write_trains(*(pathlib.Path(one).resolve() for one in sys.argv[1:3]))
+diff --git a/web/main.js b/web/main.js
+index 438954c..b6ea7a0 100644
+--- a/web/main.js
++++ b/web/main.js
+@@ -706,11 +706,14 @@ function placesChanged() { heldBack = false; persist(); renderPlaces(); renderLi
+ // Selecting a tile
+ 
+ function nameOfTile(tile) {
+-  const station = tiles.firstStation(tile), [latitude, longitude] = tiles.point(tile);
++  const station = tiles.firstStation(tile), [latitude, longitude] = tiles.point(tile), name = tiles.stationName(tile);
++  if (name) return "Near " + name;
+   return stations && station >= 0 ? "Near " + stations.nameOf(station) : (latitude / 1e7).toFixed(4) + "° N, " + (longitude / 1e7).toFixed(4) + "° E";
+ }
+ // The name of a chosen point comes with its tile and with the names of the stations.
+ function nameSelection() { const { selection } = state; if (selection && !selection.named) selection.name = nameOfTile(selection.tile); }
++// The small file of names of the tile's region is asked for by stationName; the names of all stations only where there is none.
++function bringNameOf(tile) { if (tiles.stationName(tile) === undefined) loadStationNames(); }
+ let latestPoint = null;
+ // Resolves to whether there is a tile. The tiles around a point far from the view have to be loaded first.
+ async function selectPoint(latitude, longitude, name, moveMap) {
+@@ -721,7 +724,7 @@ async function selectPoint(latitude, longitude, name, moveMap) {
+   if (tile < 0) { showFinderNote("That point is outside this map."); return false; }
+   state.selection = { tile, name: name || nameOfTile(tile), named: Boolean(name), latitude, longitude };
+   if (moveMap) showTile(tile);
+-  showValues(true); loadStationNames();
++  showValues(true); bringNameOf(tile);
+   loadOutlinesAt(countryIndex, around).then(() => { if (point === latestPoint) renderSelection(); }).catch(() => { /* the card then names no gaps */ });
+   return true;
+ }
+@@ -909,7 +912,7 @@ function setUpSearch() {
+     pickFirst = false;
+   }
+   if (input.value.trim()) run();                                  // typed before this program was there
+-  input.addEventListener("focus", () => input.select());          // the next search replaces the last one
++  input.addEventListener("focus", () => { input.select(); if (searchIsReady) loadStationNames(); });          // the next search replaces the last one; the names are there when the address search is slow
+   input.addEventListener("input", () => { clearTimeout(typingTimer); pickFirst = false; typingTimer = setTimeout(run, settings.searchTypingPauseMilliseconds); });
+   input.addEventListener("keydown", (event) => {
+     if (event.key === "Enter") { clearTimeout(typingTimer); const first = !box.hidden && shownFor === input.value.trim() && box.querySelector(".searchResult"); if (first) { first.click(); return; } pickFirst = true; run(); }
+@@ -1174,10 +1177,11 @@ async function start() {
+     getRegions: async (mark, folder) => { await described; const regions = regionsInUse = await openRegions(countryIndex, manifest, mark, folder); if (regions) countries = regions.countries; renderStartNote(); return regions; },
+     onChange(what) {
+       if (!regionMap) return;
+-      if (what === "tiles") { drawSoon(); return; }
++      if (what === "names") { if (state.selection) { bringNameOf(state.selection.tile); nameSelection(); renderSelection(); } return; }
++      if (what === "tiles") { drawSoon(); if (state.selection && !state.selection.named) { nameSelection(); renderSelection(); } return; }
+       if (what === "values" || what === "done") showValuesSoon();
+       if (what === "failed" || what === "search") { renderStartNote(); renderCalculations(); markLongRun(regionMap.searchesLeft() > settings.placesNamedPerTile || Boolean(regionMap.listProgress())); }
+-      if (what === "done") { triedAgain = false; renderSwitches(); setTimeout(renderStoredNote, 1500); if (state.places.length) loadStationNames(); }
++      if (what === "done") { triedAgain = false; renderSwitches(); setTimeout(renderStoredNote, 1500); }
+       renderStatus();
+     },
+   });
+diff --git a/web/regionmap.js b/web/regionmap.js
+index d5c2fad..a9b763e 100644
+--- a/web/regionmap.js
++++ b/web/regionmap.js
+@@ -85,8 +85,27 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+     parentText: (tile) => cellOf(tile, 8),
+     isHome: (tile) => { const { positions, kinds } = shapeAt(regionOf(tile)); return Boolean(kinds[findIn(positions, positionOf(tile))] & 2); },
+     residents: (tile) => { const place = placeOf(tile); return place ? place.chunk.geometry.population[place.at] : null; },
++    // The name of the stop a tile walks to first: a text, "" where there is none, null while it is on its way (onChange("names") tells when it is here), undefined where no
++    // file of names tells it (older regions, the stops of an additional set, a file that did not come): then the page takes the names of all stations.
++    stationName(tile) {
++      if (!index.names) return undefined;
++      const place = placeOf(tile); if (!place) return null;
++      const station = place.chunk.geometry.firstStation[place.at]; if (station < 0) return "";
++      let low = 0, high = index.regions.length - 1; while (low < high) { const middle = (low + high + 1) >> 1; if (index.regions[middle].firstStation <= station) low = middle; else high = middle - 1; }
++      if (index.regions[low].isOfSet) return undefined;
++      const list = namesOf(low); return list && list[station - index.regions[low].firstStation];
++    },
+     firstStation: (tile) => { const place = placeOf(tile), station = place ? place.chunk.geometry.firstStation[place.at] : -1; return station < 0 || !stationNames ? -1 : stationNames[station] ?? -1; },
+   };
++  // The names of the stations of a region, in their order. The latest few regions are held; the files stay in the browser.
++  const names = new Map();                           // region -> the names, null while they are on their way, undefined when they did not come
++  function namesOf(region) {
++    if (names.has(region)) { const list = names.get(region); names.delete(region); names.set(region, list); return list; }
++    names.set(region, null); if (names.size > 30) names.delete(names.keys().next().value);
++    const isHere = (list) => { names.set(region, list); onChange("names"); };
++    fetchDataFile(folder + "names-" + index.regions[region].cell.slice(0, 7) + ".bin").then((bytes) => new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream("deflate"))).text()).then((text) => isHere(text.split("\n")), () => isHere(undefined));
++    return null;
++  }
+   // A cell of resolution 9 can lie just outside the resolution 3 cell of its point's own parent: the regions around are loaded with it.
+   const neighbours = (region) => h3.gridDisk(index.regions[region].cell, 1).map((cell) => regionOfCell.get(cell)).filter((number) => number !== undefined && number !== region && index.regions[number].tiles);
+ 
+diff --git a/web/search.js b/web/search.js
+index 4dedbb4..9500b97 100644
+--- a/web/search.js
++++ b/web/search.js
+@@ -1,14 +1,14 @@
+ // Finding a place by its name: the address search of Photon, and the site's own station names when Photon does not answer.
+ import { settings } from "./settings.js";
+ import { LETTERS, completeNames, namesInSteps, tolerantSearchInSteps } from "./typing.js";
+-import { fetchDataFile, readContainerDirectory, unpackStream } from "./data.js";
++import { downloadJson, fetchDataFile, readContainerDirectory, unpackStream } from "./data.js";
+ 
+ const earlierAnswers = new Map();          // question -> results, so that no question is sent twice
+ let lastRequestAt = -Infinity, runningRequest = null, photonFailedAt = -Infinity;
+ 
+ const simplified = (text) => text.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[ßøæœłđðþı]/g, (letter) => LETTERS[letter]).replace(/[^a-z0-9]+/g, " ").trim();
+ // A town's main station, in the languages of the map.
+-const MAIN_STATION = /\b(hbf|hauptbahnhof|centraal|central|centrale|centralstation|hl n|hlavni nadrazi|hlavna stanica|hovedbanegard|rautatieasema)\b/, ASKS_FOR_MAIN = /\b(hbf|hauptbahnhof)\b/;
++const MAIN_STATION = /\b(hbf|hauptbahnhof|centraal|central|centrale|centralstation|hl n|hl st|hlavni nadrazi|hlavna stanica|hovedbanegard|rautatieasema)\b/, ASKS_FOR_MAIN = /\b(hbf|hauptbahnhof)\b/;
+ const wait = (milliseconds) => new Promise((resolve) => setTimeout(resolve, milliseconds));
+ 
+ // What a result is, in one word: so that a city, a street and a stop of the same name can be told apart.
+@@ -81,22 +81,32 @@ export function loadStations(manifest, countries, canonical) {
+   return stationsPromise;
+ }
+ async function joinedStations(manifest, countries, canonical) {
+-  const home = await stationsOfFile(manifest.stations.file.file);
++  const sets = countries ? countries.sets.map((set) => `trains-set-${set.key}.json`) : [];
++  const trains = Object.assign({}, ...(await Promise.all(["trains.json", ...sets].map((file) => downloadJson(file).catch(() => ({}))))));      // without them the shortest names come first
++  const home = await stationsOfFile(manifest.stations.file.file, trains);
+   if (!countries) return home;
+   const lists = [home];
+-  for (const feed of countries.feeds) lists.push(await stationsOfFile(feed.stations.file));
++  for (const feed of countries.feeds) lists.push(await stationsOfFile(feed.stations.file, trains));
+   const joined = { count: countries.stationCount, simplifiedNames: null, canonical, packedNames: lists.flatMap((list) => list.packedNames) };
+-  for (const name of ["latitudeE7", "longitudeE7", "trainStation"]) { joined[name] = new home[name].constructor(joined.count); let first = 0; for (const list of lists) { joined[name].set(list[name], first); first += list.count; } }
++  for (const name of ["latitudeE7", "longitudeE7", "trainStation", "trains"]) { joined[name] = new home[name].constructor(joined.count); let first = 0; for (const list of lists) { joined[name].set(list[name], first); first += list.count; } }
+   joined.nameOf = (station) => { let list = 0; while (station >= lists[list].count) station -= lists[list++].count; return lists[list].nameOf(station); };
+   return joined;
+ }
+-async function stationsOfFile(file) {
++async function stationsOfFile(file, trainsOfFiles) {
+   const container = readContainerDirectory(await fetchDataFile(file));
+   const [latitudeE7, longitudeE7, trainStation, nameOffsets, nameBytes] = await Promise.all(["latitude_e7", "longitude_e7", "train_station", "name_offsets", "names_utf8"].map((name) => unpackStream(container, name)));
+   // Names stay packed as bytes and are unpacked one by one when asked for: a list of 247,000 texts would cost about 60 MB.
+   const decoder = new TextDecoder(), count = latitudeE7.length;
+   const nameOf = (station) => decoder.decode(nameBytes.subarray(nameOffsets[station], nameOffsets[station + 1]));
+-  return { count, latitudeE7, longitudeE7, trainStation, nameOf, simplifiedNames: null, packedNames: [[nameOffsets, nameBytes]] };
++  return { count, latitudeE7, longitudeE7, trainStation, trains: trainsOf(trainStation, trainsOfFiles[file]), nameOf, simplifiedNames: null, packedNames: [[nameOffsets, nameBytes]] };
++}
++
++// The trains a weekday of every station, 8 * log2(trains + 1), from trains.json and trains-set-*.json (prototype/trains_per_station.py): one byte per train station, in their order.
++function trainsOf(trainStation, text) {
++  const trains = new Uint8Array(trainStation.length); if (!text) return trains;
++  const marks = atob(text); let next = 0;
++  for (let station = 0; station < trains.length; station++) if (trainStation[station]) trains[station] = marks.charCodeAt(next++) || 0;
++  return next === marks.length ? trains : trains.fill(0);                  // not made for this list
+ }
+ 
+ // All names as the search compares them, worked out in steps, once: name by name in one go the page would stand still for seconds.
+@@ -155,7 +165,37 @@ function stationsNamed(stations, question, isOnMap, onlyTrains) {
+     found.push([score + (FEED_WORDS.test(stations.nameOf(station)) ? 0.1 : 0) + (isMain || words.every((word) => word.isWritten(name)) ? 0 : 5) + name.length / 1000, station, isMain, begins]);
+   }
+   found.sort((first, second) => first[0] - second[0]);
+-  return entriesOf(stations, found, isOnMap);
++  return entriesOf(stations, townsFirst(stations, found, [...whole, ...bare]), isOnMap);
++}
++// Among the train stations whose name begins with the question: one of each town, the town with the most trains first, then their other stations, most trains
++// first. A town: stations whose names begin with the same word, within 20 km; its main station stands for it, otherwise the one with the most trains.
++// The largest town that has the question as a whole word goes before all others: "Par" is a place too. Everything else stays in its order behind them.
++const TOWN_KILOMETRES = 20;
++function townsFirst(stations, found, texts) {
++  if (!stations.trains) return found;
++  const names = stations.simplifiedNames, heads = [], rest = [], towns = [], ofWord = new Map(), written = (station) => withoutStationWords(names[station]) || names[station];
++  for (const entry of found) (stations.trainStation[entry[1]] && entry[3] && entry[0] < 2 && stations.trains[entry[1]] ? heads : rest).push(entry);
++  const latitudeOf = (station) => stations.latitudeE7[station] / 1e7, longitudeOf = (station) => stations.longitudeE7[station] / 1e7;
++  heads.sort((first, second) => stations.trains[second[1]] - stations.trains[first[1]]);
++  for (const entry of heads) {
++    const station = entry[1], name = written(station), word = name.split(" ", 1)[0], latitude = latitudeOf(station), longitude = longitudeOf(station);
++    const alike = ofWord.get(word) || ofWord.set(word, []).get(word), east = 111.3 * Math.cos(latitude * Math.PI / 180);
++    let town = alike.find((other) => Math.hypot((other.latitude - latitude) * 111.2, (other.longitude - longitude) * east) < TOWN_KILOMETRES);
++    if (!town) { town = { latitude, longitude, trains: 0, first: entry, isWhole: false, entries: [] }; alike.push(town); towns.push(town); }
++    town.trains += 2 ** (stations.trains[station] / 8) - 1;
++    if (entry[2] && (!town.first[2] || entry[0] < town.first[0])) town.first = entry;
++    town.entries.push(entry);
++    if (!town.isWhole) town.isWhole = texts.some((text) => name === text || name.startsWith(text + " ") || names[station].startsWith(text + " "));
++  }
++  towns.sort((first, second) => second.trains - first.trains);
++  const whole = towns.find((town) => town.isWhole), order = [];
++  for (const town of whole ? [whole, ...towns.filter((other) => other !== whole)] : towns) {
++    // A station can stand there under several names; the best one is the first in the order of the names: "Paris Est", not "Paris Est Hall 1 - 2".
++    const spot = { latitude: latitudeOf(town.first[1]), longitude: longitudeOf(town.first[1]) }, meaning = meaningOf(names[town.first[1]]);
++    order.push(town.entries.reduce((best, entry) => (entry[0] < best[0] && isNear({ latitude: latitudeOf(entry[1]), longitude: longitudeOf(entry[1]) }, spot) && meaningOf(names[entry[1]]) === meaning ? entry : best), town.first));
++  }
++  const isFirst = new Set(order);
++  return [...order, ...heads.filter((entry) => !isFirst.has(entry)), ...rest];
+ }
+ // The entries for these stations, the best first: found: [[score, station, isMain, begins], ...].
+ function entriesOf(stations, found, isOnMap) {
