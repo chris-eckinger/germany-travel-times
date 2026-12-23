@@ -1,5 +1,5 @@
 diff --git a/docs/page/main.js b/docs/page/main.js
-index e1ecdf0..4d2ac91 100644
+index e1ecdf0..b6020e5 100644
 --- a/docs/page/main.js
 +++ b/docs/page/main.js
 @@ -740,6 +740,7 @@ function valueLines(tile, detailed) {
@@ -14,14 +14,14 @@ index e1ecdf0..4d2ac91 100644
    entries.sort((first, second) => first.minutes - second.minutes);
    return lines.concat("weighted mean over " + entries.length + " places", "<span class=\"quietText\">nearest</span>", entries.slice(0, 3).map(line), "<span class=\"quietText\">farthest</span>", entries.slice(-3).reverse().map(line)).flat();
  }
-+// Trial "wait": how much of the time passes before setting out. Whichever way the journeys go, that is at their start: at the place or in this tile.
++// Trial "wait": the time without what passes before setting out, for whoever goes just in time for a departure. Whichever way the journeys go, that is at their start: at the place or in this tile.
 +function waitLineOf(tile) {
 +  const counted = jobsAt(tile), value = valueAt(tile); if (trialChoice("wait") !== "on" || !shares || !(value > 0) || isComparing() || !counted.length || counted.length < wantedJobs().length) return "";
 +  const waits = counted.map((job) => { const seconds = regionMap.waitsAt(keyOf(job), tile); return seconds ? minutesOfTile(seconds, 0, shares) / 60 : NaN; });
 +  let wait = 0, all = 0;
 +  if (longestShown()) { const times = counted.map((job) => regionMap.timeAt(keyOf(job), tile, partsThatCount())); wait = waits[times.indexOf(Math.max(...times))]; }
 +  else { counted.forEach((job, index) => { wait += job.weight * waits[index]; all += job.weight; }); wait /= all; }
-+  return wait >= 0.5 ? "of it about " + timeText(Math.round(wait)) + " until the next departure" : "";
++  return wait >= 0.5 ? "about " + minutesText(value - wait) + " if " + (counted.length > 1 && state.direction === "from" ? "everyone checks" : "you check") + " the timetable first" : "";
 +}
  // The tile's time in each part of the day, once every place is in.
  function daypartLineOf(tile) {
@@ -81,7 +81,7 @@ index 4389cb8..388b2f4 100644
      // The keys of the places that are in the values of the view, wherever they have arrived first.
      countedInView() { const found = new Set(); for (const [region, name] of neededChunks()) { const held = chunks.get(region), sums = held && held[name] && held[name].sums; if (sums) for (const key of sums.keys()) if (target.has(key)) found.add(key); if (held && held[name] && hasOnlyValues(held[name])) return new Set(target.keys()); } return found; },
 diff --git a/docs/page/settings.js b/docs/page/settings.js
-index cbbd136..26f3dc6 100644
+index cbbd136..2ce31fd 100644
 --- a/docs/page/settings.js
 +++ b/docs/page/settings.js
 @@ -182,7 +182,9 @@ export const TICKET_MODES = [{ key: "all", label: "All connections" }].filter(({
@@ -90,7 +90,7 @@ index cbbd136..26f3dc6 100644
  // look: what to look for, one short sentence.
 -export const TRIALS = [];
 +export const TRIALS = [
-+  { key: "wait", label: "Waiting for the departure", options: [{ key: "off", label: "Not named" }, { key: "on", label: "Named on the card" }], default: "off", look: "Tap a tile. Is it clear why the time is longer than a journey planner says?" },
++  { key: "wait", label: "Waiting for the departure", options: [{ key: "off", label: "Not named" }, { key: "on", label: "Time without it on the card" }], default: "off", look: "Tap a tile. Is it clear what the second time means?" },
 +];
  export const ACROSS_PLACES = [{ key: "average", label: "On average" }, { key: "longest", label: "Longest trip" }];
  export const DIRECTIONS = [{ key: "from", label: "← from the places" }, { key: "to", label: "→ to the places" }];
