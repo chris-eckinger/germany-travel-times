@@ -13,6 +13,7 @@ Working note, 23 December 2026. All figures: Germany alone, Monday to Thursday, 
 | 5 | **Veins of a leaf:** draw what carries the trips of a place | inspiration, bold | the picture explains the map; only roughly calculated | noted for later |
 | 6 | **"About as long as to X":** name a known city as a yardstick | inspiration | fails where it matters most, under 2 hours | not passed on |
 | 7 | **The country redrawn by travel time:** places move as close together as the train brings them | inspiration, bold, with a trial page | the picture holds: three numbers per cell predict 76% of the colour steps | shown to the lead session |
+| 8 | **What the night takes away:** beside a place's score, how much slower it gets after 8 pm | small addition to the ranking | differs from 20 to 97 minutes between places and hardly follows from the daytime figure | sent to the lead session as a suggestion |
 
 ## 1. A map in the head
 
@@ -167,6 +168,16 @@ Meeting and living are mostly decided under 2 hours, where it fails. And it help
 
 **What it could mean.** Something to feel, not to choose by: a second view, or the opening picture. **Where it breaks down:** it has no "from" and "to", no time of day, and it is wrong by 26 minutes in the middle. Nobody can find their village in it without the movement. None of the three goals needs it.
 
+## 8. What the night takes away
+
+**Principle.** Ecologists do not judge a habitat by its best route alone but by all routes, because a single one can fail ([McRae and others 2008](https://doi.org/10.1890/07-1861.1), "circuit theory", abstract). Asked of a place to live: is it still connected when the good hours are over?
+
+**Trial** (`measure/evening.py`). 240 random tiles; residents who live 20 to 120 minutes away around midday (10 am to 4 pm), and how much longer the way to the same people takes on average from 8 pm to 6 am.
+- Middle place 57 minutes longer, lowest tenth less than 20, highest tenth more than 97.
+- It hardly follows from the midday time (rank agreement 0.26) or from the number of residents in reach (0.31). So it says something of its own.
+
+**Limits.** 8 pm to 6 am is one block here, so a late evening and the dead of night are mixed; the hourly values would separate them. Where hardly anyone is in reach, a small extra is no praise. Visitors can already choose the hours that count; this would only show the difference unasked.
+
 ## Squared average beside "short and fair"
 
 `measure/fair.py`, 300 random groups per row. Minutes more on average / longest trip above the best possible:
@@ -178,10 +189,11 @@ Meeting and living are mostly decided under 2 hours, where it fails. And it help
 | 5, anywhere | 0 / 55 | 3 / 36 | 7 / 26 | 28 / 0 |
 | 10, anywhere | 0 / 54 | 2 / 40 | 5 / 32 | 27 / 0 |
 
-78 to 89% of the cells get the same colour from both middle rules. With equal weights the Gini form is the sorted trips weighted 1, 3, 5 …, so for two people the longer trip simply counts three times. For small groups it protects the last person better. The squared one remains useful for long lists, because two sums per station are enough.
+78 to 89% of the cells get the same colour from both middle rules. With equal weights the Gini form is the sorted trips weighted 1, 3, 5 …, so for two people the longer trip simply counts three times. For small groups it protects the last person better. The squared one remains useful for long lists, because two sums per station are enough. The session on fair division compared the two rules separately (80 groups per size, all inhabited tiles) and came to the same result.
 
 ## Checked and dropped
 
+- **A ranking weight of one over time squared,** after the law of visits (`measure/visits.py`). In rural tiles 72% of the score would come from beyond four hours, and the order agrees 0.92 with gravity and 0.94 with the mean time. The law is about kilometres and how often one goes, not about minutes.
 - **Correcting the estimate of idea 1** by travel time and distance, learnt on half of the places and judged on the others: 78 to 80% in the right step overall, but under 2 hours only 43 to 44%. The surroundings have to come from the exact calculation.
 
 - **Slime mould and railways.** [Tero and others 2010](https://doi.org/10.1126/science.1177894) grew networks as long and as sturdy as Tokyo's (1.75 ± 0.30 against 1.8 times the shortest possible net, 21 trials; excerpt). Similar on average is not better, and the trials scatter widely. [Becker 2011](https://doi.org/10.1109/cec.2011.5949630) (abstract) concludes that ordinary algorithms may be the better choice for such networks. Japanese searches found the authors' own reports, no independent repetition.
@@ -193,7 +205,7 @@ Searched in English, Japanese and Chinese. The Chinese search led to the London 
 
 ## Map of the reading
 
-Europe PMC (40 searches in titles and abstracts, each once for the most cited and once since mid-2021), OpenAlex, Crossref. Titles were looked through; about 25 abstracts read. Full texts: only where a source above says so.
+Europe PMC (about 60 searches in titles and abstracts, each once for the most cited and once since mid-2021), OpenAlex, Crossref. Titles were looked through; about 25 abstracts read. Full texts: only where a source above says so.
 
 | Branch | State | What it gave |
 |---|---|---|
@@ -202,8 +214,13 @@ Europe PMC (40 searches in titles and abstracts, each once for the most cited an
 | Replay | begun | Goes over what may be needed later, not only the present goal ([2025](https://doi.org/10.1016/j.neuron.2025.09.021), a model): supports preparing other views in the background, which the page does |
 | Groups on the move | begun | Guineafowl settle in the middle when directions differ little and follow the majority when they differ much ([2024](https://doi.org/10.1038/s42003-024-05782-w)): fits idea 2, adds nothing to it |
 | Loops in leaves, fungi | begun | Trees are cheapest while nothing changes; damage and changing load call for loops ([Katifori 2010](https://doi.org/10.1103/physrevlett.104.048704), [Corson 2010](https://doi.org/10.1103/physrevlett.104.048703)). Open: a map of places that hang on one line |
-| How far people go | begun | Visitors fall with the square of distance times frequency ([2021](https://doi.org/10.1038/s41586-021-03480-9)). Open: a weight for the ranking |
-| Bees visiting many flowers, primates' paths, bats | titles only | open |
+| How far people go | tested | Visitors fall with the square of distance times frequency ([2021](https://doi.org/10.1038/s41586-021-03480-9)). As a ranking weight: dropped, see above |
+| Bees, monkeys and ants with many stops | titles and a few abstracts | Rules of thumb such as "nearest next". No goal of ours has a round trip |
+| Migration, habitats | titles | idea 8 |
+| Immune cells, cells in mazes, roots | titles | nothing usable |
+| Forgetting, limited memory | titles | nothing beyond idea 1 |
+| Pedestrians, sense of direction | abstracts | People head for the goal's direction and take another way back ([2021](https://doi.org/10.1038/s43588-021-00130-y)); those who grew up outside cities find their way better ([2022](https://doi.org/10.1038/s41586-022-04486-7)). No use found |
+| Felt time | search excerpts, Chinese and English | Waiting without shelter or information feels longer than it is ([Nanjing](https://trid.trb.org/View/1437824)). Open: a "felt time" with waiting counted more. Needs waiting and riding apart, which the engine does not give; and the specification asks for real time |
 | Reading transit maps | one eye-tracking study ([2017](https://doi.org/10.1007/s00426-016-0792-z)) | belongs to the session on reading maps |
-| Migration, immune cells, prediction of movement | titles only | open |
-| Chinese and Japanese | first search only | open |
+| Japanese | one search | Works on felt distance in towns ([2013](https://www.jstage.jst.go.jp/article/jjhg/65/1/65_47/_article/-char/ja)); none found on felt rail time |
+| Still open | | Chinese and Japanese beyond one search each; references both ways from the key works; full texts |

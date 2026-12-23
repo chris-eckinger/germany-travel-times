@@ -8,3 +8,4 @@
 5. Second round, same `D`: `calib.py` corrects the estimate of idea 1, `asfar.py` "about as long as to X", `veins.py PICTURE` draws the branches.
 6. `ahead.cjs SITE now|ahead PAUSES laptop|phone [WRONG_TAP_PAUSE]` times "calculate what is tapped" in a browser. It changes `main.js` only on its way to the browser. Pauses in milliseconds.
 7. Third round, same `D`: `fair.py` four rules for groups; `embed.py` points and patterns instead of big stations; `timeland.py PICTURE.jpg PAGE.bin` the country by travel time.
+8. `visits.py` a ranking weight of one over time squared; `evening.py` how much slower places get at night. Same `D`.
