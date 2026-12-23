@@ -36,6 +36,7 @@ Working note, 23 December 2026. `SPEC.md` ranks above it. Nothing here is on the
 | 25 | **Two jobs, one home: the average puts the whole way on one person** | finding, better decisions | jobs 15 to 30 km apart: 6 and 88 min at the best average, 48 and 64 at "Short and fair", for 5 min more on average | suggestion: with two people's jobs, point to "Short and fair" |
 | 26 | **"Whose yes do you need first?"** What if one of the group cannot come? | method, bold | with 5 people under "Short and fair" the place hangs on exactly one person in 58% of the groups, on nobody in 28%; it is no more often than by chance the one with the longest trip | possible line for organisers, later; switching a place off shows the same by hand |
 | 27 | **"How many can manage it?"** Everybody names the longest trip they accept | method, with a picture | a place inside all limits often exists, but the best tile breaks somebody's limit in 21 to 77% of those groups; the best place inside costs 0 to 14 min more on average; homes: 0 to 4 min, but often no home keeps all limits | suggestion: a limit per place, for meetings and for homes |
+| 28 | **Must one enter how many come from each place?** | finding, easy to understand | long lists: no. 3 to 5 places: only if one of them brings many more than the others; then a rough "many" is enough | a help line at most; nothing to build |
 
 **How the field thinks.** First take away what nobody wants. What is left is a matter of opinion, and there people should see who gains and who loses. Fairness is judged over a series of meetings rather than one.
 
@@ -930,11 +931,33 @@ The note on medical imaging (section 5j, branch `claude/ideas-medical-imaging`),
 
 **Order, as the reading session advises:** first the limit and a line in the card ("over the 3 h of Hamburg"); the map only together with the sentence for the empty case.
 
-### To settle first: has the owner already said no to limits?
+### Do limits fit what the owner wants?
 
-`SPEC.md` says of the calculation "Nothing is cut off. The only cap is 24 hours." Two source lists of the reading session go further ("the owner has rejected hard limits"); no such decision about limits that visitors set themselves was found in `SPEC.md` or `DECISIONS.md`. The proposal cuts nothing: no limit is preset, all tiles keep their minutes, and the map counts instead of hiding. Whether that fits the owner's wish is the owner's to say.
+`SPEC.md` says of the calculation "Nothing is cut off. The only cap is 24 hours." Two source lists of the reading session go further ("the owner has rejected hard limits"). The lead session searched the owner's own words and found no rejection of limits that visitors set themselves; what was refused is a flat zone in the colours and a cut-off of the calculation. The proposal cuts nothing: no limit is preset, all tiles keep their minutes, and the map counts instead of hiding. The decision is with the owner.
 
 **Not new in part:** Mapnificent shows where everyone is within one common number of minutes, yes or no (same source list, found there as a search excerpt). New against it: a limit for each place, and counting how many are kept.
+
+## 28. Must one enter how many come from each place?
+
+**Principle.** Voting bodies argue whether a place should count by its people or simply as one place, and use steps in between (seats in the European Parliament, square roots of the population). For a meeting the question is more practical: does it change the place at all?
+
+**Test** (`how_many_come.py`, places out of the list of 49, every ninth tile, Mon-Thu average, 100 random groups per row, 60 for 49 places). Real numbers of people are drawn at random; the place is chosen without them (every place counts 1), then judged with them. How often is it over 10 minutes worse than the right one, for "Average" / "Short and fair"?
+
+| Places | 1 to 3 people each | 1 to 10 each | One place 5, the others 1 or 2 | Mostly 1 to 3, some 10 to 20 |
+|---|---|---|---|---|
+| 3 | 31 / 27% | 35 / 35% | **79 / 58%** | **56 / 51%** |
+| 5 | 23 / 17% | 25 / 27% | **64 / 47%** | **53 / 49%** |
+| 10 | 5 / 3% | 13 / 15% | 34 / 24% | 47 / 45% |
+| 20 | 3 / 3% | 6 / 4% | 10 / 4% | 28 / 25% |
+| 49 | 0 / 0% | 0 / 0% | 0 / 0% | 5 / 12% |
+
+- **Long lists need no numbers.** With 20 places and 1 to 10 people each, leaving them out is over 10 minutes worse in 4 to 6%; with 49 places never in the test.
+- **Few places need them only when one brings many more than the others.** In the middle of the groups that costs 8 to 35 minutes with 3 or 5 places.
+- **"Many" or "few" is enough.** Counting places with 5 or more people as 5 and all others as 1 (or, without such a place, 3 as 3 and the others as 1): over 10 minutes worse in at most 27% of the groups with 3 places, 23% with 5, 11% with 10 and 3% with 20. With "Average" and one place of 5 among 3 it was never wrong.
+
+**Would a visitor notice it, and miss it?** No new function. But it takes work off organisers: whoever loads a list of 49 need not ask every branch how many come. If ever, as a line in the help: "Many places? You can leave the weights alone unless one brings far more people than the others."
+
+**Where it breaks down.** Numbers were drawn without regard to where the places lie. If all large groups come from one corner of the country, long lists move too; that was not tried. Big cities only. **Kind:** finding.
 
 ## Looked at and dropped
 
@@ -1022,3 +1045,4 @@ In `fair-division/`; needs `numpy`, `matplotlib`, a C compiler and Playwright.
 19. Own limits (section 27): `python3 own_limits.py <numbers>` (2 to 3 minutes); picture: `python3 own_limits_picture.py <numbers> own_limits.jpg`.
 20. Homes with limits (section 27): `python3 home_limits.py <folder>` with the folder of point 9 (a few minutes); `python3 home_example.py <numbers> Frankfurt:45 Mainz:45 Hamburg:300`.
 21. The closest place (section 27): `python3 nearest_miss.py <numbers> <folder>` (a few minutes).
+22. How many come (section 28): `python3 how_many_come.py <numbers>` (over ten minutes for all rows; `... <numbers> 49 3` for one of them).
