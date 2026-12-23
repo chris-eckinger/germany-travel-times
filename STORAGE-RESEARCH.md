@@ -12,6 +12,18 @@ What was read, what was tried on our own data, and what came of it. The format i
 
 Memory and speed are in the section "In memory".
 
+## Where it stands (23 December 2026)
+
+**The pattern files are not in use.** Today's page keeps its files, because its search is to be replaced by the search region by region. In that search the pattern format is smaller (9.4 instead of 12.1 MB for 14 countries), but searching it is 27 to 33% slower inside a region, and unpacking it into that search's own table takes longer: `trials/regions/README.md`. Speed counts more than size here, so it was not taken.
+
+What came out of the work beside it:
+
+- `trials/tile-files`: Germany's tiles in 22.3 instead of 48.9 MB for today's page, the same tiles. Not built in; waits for a decision.
+- `trials/tile-regions`: the tile files of the always-on prototype unpacked 2.7 times as fast.
+- Each footpath stored once instead of in both directions: 0.9 MB less for the region files.
+
+`research/EXCHANGE.md` says what was passed between this work and the others.
+
 ## What the data looks like
 
 - Germany's weekday has 830,000 trips with 15.9 million rides. 98.5% of its trips also run on Friday.
