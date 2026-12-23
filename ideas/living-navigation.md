@@ -39,6 +39,7 @@ Working note, 23 December 2026. All figures: Germany alone, Monday to Thursday, 
 | 31 | **Asleep on the way** (frigatebirds): which far places can be reached overnight in one vehicle? | check | about one far pair in three, with a stop up to 30 km away; noted for a map of more countries |
 | 32 | **When to stop looking** (animals leave a patch that no longer pays): how much quicker could any other place still be? | one line in the tile's card, no tile named | within the best colour a tile is typically 15 to 20 minutes behind the best for groups across the country, 6 for two workplaces; suggestion for the owner |
 | 33 | **Bats call rarely while the prey is far:** search exactly nearby and more coarsely for long trips | method | no: 2 to 7% fewer entries, no faster; dropped |
+| 34 | **Minutes as they feel** (some monkeys would rather wait, others rather travel): does the map change when waiting and walking count more? | check | hardly: at most 1.5% of the pairs of homes swap; the real minutes are enough |
 
 ## 1. A map in the head
 
@@ -557,13 +558,14 @@ Europe PMC (about 60 searches in titles and abstracts, each once for the most ci
 | Immune cells, cells in mazes, roots | titles | nothing usable |
 | Forgetting, limited memory | titles | nothing beyond idea 1 |
 | Pedestrians, sense of direction | abstracts | People head for the goal's direction and take another way back ([2021](https://doi.org/10.1038/s43588-021-00130-y)); those who grew up outside cities find their way better ([2022](https://doi.org/10.1038/s41586-022-04486-7)). No use found |
-| Felt time | search excerpts, Chinese and English | Waiting without shelter or information feels longer than it is ([Nanjing](https://trid.trb.org/View/1437824)). Open: a "felt time" with waiting counted more. Needs waiting and riding apart, which the engine does not give; and the specification asks for real time |
+| Felt time | search excerpts, Chinese and English | Waiting without shelter or information feels longer than it is ([Nanjing](https://trid.trb.org/View/1437824)). Tried in idea 34: it changes hardly anything |
 | Reading transit maps | one eye-tracking study ([2017](https://doi.org/10.1007/s00426-016-0792-z)) | belongs to the session on reading maps |
 | Japanese and Chinese | two rounds, titles; two abstracts | idea 9. Most results have nothing to do with the question; the Chinese journals are thinly covered in open catalogues |
 | References both ways | twelve key works done | Idea 9. [Expert drivers](https://doi.org/10.1073/pnas.2407814122) think first about streets that are both likely and full of choices (2025; introduction and first results read in full text): supports "calculate ahead", no new method |
 | Swarms choosing a home | two abstracts used, one more read | idea 28 |
 | Groups of unequal walkers (baboons), walking speed by age | two abstracts | idea 30 |
 | Sleep in flight (frigatebirds) | one abstract | idea 31 |
+| Remembered maps of a city, shaped by the line map | search excerpts of three papers | no trial; see the end of idea 34 |
 | How often bats call on approach | one abstract | idea 33 |
 | When to leave a patch (gerbils, people) | four abstracts | idea 32 |
 | Taxi drivers plan by neighbourhoods; bees misled by a third flower | two abstracts | nothing new: regions are in the search already; the decoys lead to no trial |
@@ -1162,3 +1164,35 @@ Program: `measure/words/enough.py`.
 **Limits.** Not tried in the page's search by region, nor in WebAssembly. The change is the same there, but the reason above does not depend on it.
 
 Program: `measure/words/bat.c`.
+
+## 34. Minutes as they feel
+
+**What animals do.** Two small monkeys were given the choice between little food near and more food far away, or little now and more later. Marmosets wait longer, tamarins travel farther ([Stevens and others 2005](https://digitalcommons.unl.edu/psychfacpub/517/), search excerpt). A minute of waiting and a minute of travelling are not the same thing to them.
+
+**Nor to people.** A review of 606 studies from 52 countries suggests counting walking and waiting 1.5 to 1.75 times instead of the usual 2 ([2026](https://eprints.whiterose.ac.uk/id/eprint/225392), search excerpt). The map counts every minute once.
+
+**Trial.** Germany, Mon-Thu, leaving 8:00 to 20:00 every 5 minutes, from 20,000 homes drawn by residents to 80 goals, always the quickest trip. Typical trip (middle values):
+
+| Minutes in all | on foot | riding | waiting for the first departure | waiting at changes | changes |
+|---|---|---|---|---|---|
+| 30 to 60 | 8 | 26 | 7 | 5 | 1.0 |
+| 60 to 90 | 9 | 46 | 11 | 9 | 1.5 |
+| 90 to 120 | 9 | 68 | 14 | 12 | 2.0 |
+| 2 to 4 h | 10 | 133 | 21 | 20 | 2.7 |
+
+What changes with felt minutes, homes 30 to 120 minutes away:
+
+| Counted | Pairs of homes 10 or more minutes apart that swap | Groups of 4: another of the 80 goals is best | felt minutes lost by going by real time |
+|---|---|---|---|
+| walking and waiting 1.5 times | 0.1% | 4% | 0.1 |
+| 1.75 times | 0.5% | 7% | 0.1 |
+| 1.75 times, first wait half, 5 minutes per change | 1.1% | 12% | 0.4 |
+| 2 times, 10 minutes per change | 1.5% | 15% | 0.7 |
+
+**So the real minutes are enough,** as the specification has them. Long trips simply have more of everything. A setting for "felt time" would be one more control for the same picture. Two homes with the same real time do differ, by 3 felt minutes in the middle and 10 in one pair out of ten (1.75 times).
+
+**Limits.** The quickest trip stays the quickest: somebody who hates changing would take another one, which is not worked out here. The weights are averages over many people; a person with heavy luggage or a painful knee is not in them. The goals are stations, so the walk at the far end is missing. All changes take 3 minutes.
+
+**Read along the way, no trial: maps in the head follow the line map.** In London the length on the tube map sways the choice of route twice as much as the travel time ([Guo 2011](https://econpapers.repec.org/RePEc:eee:transa:v:45:y:2011:i:7:p:625-639)). In Greater Paris people draw 15 landmarks more like the line map than like the real one, drivers too ([2024](https://link.springer.com/10.1007/s00426-023-01925-6)). Both as search excerpts. It is a good reason for this website: what people carry in their heads is neither distance nor time.
+
+Programs: `measure/words/felt.c`, `felt.py`.
