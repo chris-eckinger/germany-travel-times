@@ -87,7 +87,9 @@ for step in $steps; do
         rm -rf "$work/terminal_graph"
       fi
       # changes on foot that the timetable names, where ours are longer or missing
-      python3 -I walking/add_timetable_walks.py "country-data/$country/tiles/footpaths.bin" "$data/built" ;;
+      python3 -I walking/add_timetable_walks.py "country-data/$country/tiles/footpaths.bin" "$data/built"
+      # ship stops from which nobody could change to a stop on land; the path map before connect_stops.py, whose straight links are no paths
+      python3 -I walking/harbour_walks.py "country-data/$country/tiles/footpaths.bin" "country-data/$country/built" "$work/walk_graph" "$work/own_stations.bin" ;;
     *) echo "unknown step $step"; exit 1 ;;
   esac
 done

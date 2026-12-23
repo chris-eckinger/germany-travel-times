@@ -58,6 +58,7 @@ db.execute("CREATE TABLE stop_times (trip_id VARCHAR, stop_id VARCHAR, stop_sequ
 db.execute("CREATE TABLE trip_source (trip_id VARCHAR, source VARCHAR)")
 db.execute("CREATE TABLE feed_info (feed_version VARCHAR, feed_publisher_name VARCHAR)")
 db.execute("CREATE TABLE year_end (trip_id VARCHAR, kinds INTEGER)")
+db.execute("CREATE TEMP TABLE kept_stops (stop_id VARCHAR)")
 year_end = {}
 if os.path.exists(f"{HERE}/year_end/{country}.tsv") and "--without-year-end" not in sys.argv:
     for row in csv.DictReader(open(f"{HERE}/year_end/{country}.tsv", encoding="utf-8"), delimiter="\t"):
@@ -129,6 +130,9 @@ for source in sources:
     if key in year_end:
         db.executemany("INSERT INTO carried_on VALUES (?, ?)", year_end[key])
     db.execute(f"CREATE OR REPLACE TEMP TABLE file_trips AS SELECT t.*, r.rule FROM {table('trips', ['trip_id', 'route_id', 'service_id', 'trip_short_name'])} t JOIN own_routes r USING(route_id)")
+    for trip in source.get("leave_out_trips", {}):       # single trips that cannot be right and cannot be mended
+        assert db.execute("DELETE FROM file_trips WHERE trip_id = ?", [trip]).fetchone()[0] == 1, f"{key}: the trip to leave out is not in the file: {trip}"
+        db.execute(f"INSERT INTO kept_stops SELECT DISTINCT '{prefix}' || stop_id FROM {table('stop_times', ['trip_id', 'stop_id'])} WHERE trip_id = ?", [trip])      # published stations keep their number
     assert db.execute("SELECT count(*) FROM carried_on WHERE trip_id NOT IN (SELECT trip_id FROM file_trips)").fetchone()[0] == 0, f"{key}: a trip of year_end/ is not in the file"
     db.execute("""CREATE OR REPLACE TEMP TABLE own_trips AS SELECT trip_id, route_id, trip_short_name, bit_or(bits)::INTEGER AS kinds FROM (
         SELECT trip_id, route_id, trip_short_name, bit AS bits FROM file_trips t JOIN running u ON u.rule = t.rule AND u.service_id = t.service_id
@@ -194,7 +198,7 @@ twice = [name for name, column in (("stops", "stop_id"), ("trips", "trip_id"), (
 assert not twice, f"an id stands for two different things in {twice}"
 missing = db.execute("SELECT count(*) FILTER (WHERE arrival_seconds IS NULL), count(*) FILTER (WHERE stop_id NOT IN (SELECT stop_id FROM stops)) FROM stop_times").fetchone()
 assert missing == (0, 0), f"stop events without a time, without a known stop: {missing}"
-db.execute("DELETE FROM stops WHERE stop_id NOT IN (SELECT stop_id FROM stop_times) AND stop_id NOT IN (SELECT parent_station FROM stops WHERE parent_station IS NOT NULL AND stop_id IN (SELECT stop_id FROM stop_times))")
+db.execute("DELETE FROM stops WHERE stop_id NOT IN (SELECT stop_id FROM stop_times) AND stop_id NOT IN (SELECT stop_id FROM kept_stops) AND stop_id NOT IN (SELECT parent_station FROM stops WHERE parent_station IS NOT NULL AND stop_id IN (SELECT stop_id FROM stop_times))")
 db.execute("CREATE TABLE active (date VARCHAR, service_id VARCHAR)")
 db.executemany("INSERT INTO active VALUES (?, ?)", [(nominal[kind], f"on{mask}") for position, kind in enumerate(KINDS) for mask in range(16) if mask >> position & 1])
 db.execute("INSERT INTO feed_info VALUES (?, ?)", [max(source["fetched"] for source in sources), country])
