@@ -281,7 +281,7 @@ function renderLegend() {
     }
   }
   const wanted = wantedJobs().length;
-  element("legendStripes").hidden = !(drawn && drawn.guessed);
+  element("legendStripes").hidden = !(drawn && drawn.guessed); element("legendStripesText").textContent = regionMap && regionMap.state.failure ? "striped: only an estimate, the calculation stopped" : "striped: estimate, exact times follow";
   if (!hasValues()) {
     note.textContent = !state.places.length ? "Choose a place to colour the map. " : !wanted ? (heldBack ? "Not calculated: see the note under Places." : "Every place has weight 0.") : !shares ? "No hour counts: give a daypart hours and a weight." : "Calculating…";
     if (!state.places.length) note.innerHTML = "Choose a place to colour the map. <span class=\"swatch\" style=\"background:" + settings.notCalculatedYetColour + "\"></span> the tiles, without travel times yet.";
@@ -689,7 +689,7 @@ const guessText = (minutes) => { const step = minutes < 180 ? 5 : 15; return "<b
 function valueLines(tile, detailed) {
   const lines = [], value = valueAt(tile, !detailed);
   if (!hasValues() && !(drawn && drawn.guessed)) return lines;
-  if (value === null) { const guess = regionMap.guessAt(tile); return guess === null ? ["calculating…"] : [guessText(guess), "exact time is being calculated…"]; }
+  if (value === null) { const guess = regionMap.guessAt(tile); return guess === null ? ["calculating…"] : [guessText(guess), regionMap.state.failure ? "the calculation stopped" : "exact time is being calculated…"]; }
   const counted = jobsAt(tile, !detailed), many = counted.length > settings.placesNamedPerTile;
   // The number is a mean over many departures, not one journey: the card and the tooltip say so beside it.
   lines.push("<b>" + minutesText(value) + "</b>" + (value === value ? (longestShown() ? " for the longest trip, on average" : " on average") + (nightCounts() ? ", nights included" : nightIsApart() ? " by day" : "") : ""));
@@ -1071,6 +1071,7 @@ async function start() {
       if (what === "tiles") { drawSoon(); return; }
       if (what === "values" || what === "done") showValuesSoon();
       if (what === "guesses") { drawSoon(); return; }
+      if (what === "failed") { renderLegend(); renderSelection(); }
       if (what === "failed" || what === "search") { renderStartNote(); renderCalculations(); markLongRun(regionMap.searchesLeft() > settings.placesNamedPerTile || Boolean(regionMap.listProgress())); }
       if (what === "done") { offerOtherDirection(); renderSwitches(); setTimeout(renderStoredNote, 1500); if (state.places.length) loadStationNames(); }
       renderStatus();
