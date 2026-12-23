@@ -18,7 +18,7 @@ import zipfile
 
 feeds, order_path = sys.argv[1:]
 CLIENT, PAUSE_SECONDS, CLEARED = "transit-map-data-prep/1.0", 2.5, {"lov2", "fr-lo", "odc-odbl"}
-COPY = r"https://transport-data-gouv-fr-resource-history-prod\.cellar-c2\.services\.clever-cloud\.com/%s/%s\.(\d{8})\.[0-9.]+\.zip"
+COPY = r"https://transport-data-gouv-fr-resource-history-prod\.cellar-c2\.services\.clever-cloud\.com/%s/%s\.(\d{8})\.[0-9.]+\.(?:zip|gtfs)"
 index = json.load(open(f"{feeds}/index.json"))
 entries = {entry["resource"]: entry for entry in index}
 copies = json.load(open(f"{feeds}/copies.json")) if os.path.exists(f"{feeds}/copies.json") else {}

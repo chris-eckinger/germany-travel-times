@@ -10,6 +10,7 @@
 # and 15 GB of memory. Leaves the finished files in country-data/france. The graph stays in data/france/work for the joining.
 set -euo pipefail
 cd "$(dirname "$0")"
+export EVEN_PACE=yes        # prep/wrong_places.py, rule 4: lists that count on by one or two minutes
 data=data/france; work=$data/work; relation=2202162; version=${VERSION:-odbl}; own=$data/$version
 mkdir -p "$own/work/tmp" "$work" "$data/raw/catalogue"
 
