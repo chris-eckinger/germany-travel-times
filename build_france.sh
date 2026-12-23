@@ -53,9 +53,14 @@ for step in ${*:-download graph tiles timetable days walking check pack}; do
       rm -rf "$own/work/own" "$own/tiles"
       python3 -I walking/connect_stops.py "$work/walk_graph" "$own/work/own_stations.bin" "$work/land.geojson" "$own/work/connected_graph"
       walking/walks_by_line.sh "$own/final" "$own/work/connected_graph" "$own/work/tiles_on_land/tiles.bin" "$own/work/own" --tiles-per-part 400000 --island-component-nodes 10
+      # stops that matter to a tile and that its list lacks (walking/README.md, "Missing stops")
+      rm -rf "$own/work/missing"
+      walking/missing_stops.sh "$own/final" "$own/work/connected_graph" "$own/work/tiles_on_land/tiles.bin" "$own/work/own" "$own/work/tiles_on_land/population.bin" "$own/work/missing"
       python3 -I walking/france_waters.py "$work/walk_graph" $relation "$work/waters.geojson"
       python3 -I walking/pack_own_tables.py "$own/work/tiles_on_land" "$own/work/own" "$own/tiles" "$own/work/connected_graph" "$work/land.geojson" "$work/waters.geojson"
       python3 -I walking/add_timetable_walks.py "$own/tiles/footpaths.bin" "$own/final"
+      # EARLIER=<folder of the published version, with tiles/ and final/>: its walks that new stops pushed out come back
+      [ -z "${EARLIER:-}" ] || python3 -I walking/keep_earlier_walks.py "$EARLIER/tiles" "$EARLIER/final/stations.bin" "$own/tiles" "$own/final/stations.bin"
       for part in north south; do [ -e "$work/border-strip-$part.bin" ] || python3 -I walking/border_strip.py pack "$work/walk_graph" "$work/land.geojson" "$work/border-strip-$part.bin" $part; done
       [ -e "$work/border-strip-ports.bin" ] || python3 -I walking/border_strip.py pack "$work/walk_graph" - "$work/border-strip-ports.bin" $(cat countries/france-ports.txt) ;;
     set)         # VERSION=paris only: Paris and Lyon as an additional set beside the published version, never joined with it
