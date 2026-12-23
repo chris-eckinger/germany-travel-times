@@ -32,6 +32,7 @@ Not covered: a grey country that has times of its own but no link to the visitor
 - Blank countries and the grey "not connected" tiles then look alike, so one line in the legend covers both.
 - Checked: switched off again, every colour of the background map is exactly what it was.
 - Against it: the map loses some of its friendly look, and hills are harder to see.
+- Evidence, only indirect: the background changes how people order map colours. In a test with 47 people about one in five reversed the order because of it, and medium-dark backgrounds made it hardest ([McGranaghan 1989](https://doi.org/10.1559/152304089783813918), English, abstract only). That is why the grey is a light one. I found no study of a green background beside a scale with green in it.
 
 ## What readers did
 
@@ -104,6 +105,7 @@ An older test of map tools says that people hardly grasp such interaction from t
 
 - OpenAlex, by meaning, English: travel-time map user study; uncertainty of travel time; missing data on maps; own position and landmarks off the screen; projection and legend; direction of colour scales.
 - OpenAlex, by meaning, English, second round: do people find out that a map can be tapped; tests of travel-time tools with citizens. Followed the works citing [Poplin 2015](https://doi.org/10.1080/15230406.2014.991427) (63, the 40 most cited looked at).
+- OpenAlex, English, third round: how maps show "no data" (by words, 51 hits, the first 12 looked at, nothing that fits); colour of the background map under coloured data (by meaning, 12 looked at).
 - OpenAlex, Chinese: 等时圈, 出行时间, 时间地图 with 可视化, 认知, 眼动. Japanese: 所要時間, 時間距離, 等時間 with 地図. Nothing that fits.
 - Web: Chinese (same terms), German "Erreichbarkeitskarte, Reisezeitkarte, Verständlichkeit, Nutzerstudie, Isochronen", French "carte isochrone, anamorphose, compréhension", Dutch "reistijdkaart, isochronenkaart, begrijpelijkheid, gebruikersonderzoek". No user study in Chinese, French or Dutch.
 - German: a thesis at TU Berlin compared time maps with 40 people; about three quarters preferred plain circles, not representative ([Wilke 2013](https://doi.org/10.14279/depositonce-3755), abstract only).
