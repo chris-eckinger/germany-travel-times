@@ -144,7 +144,7 @@ Tested on the 17 countries, 200,281 tiles, 3 places, both directions:
 
 Not tested: a network that is really larger, and Friday to Sunday or the D-Ticket with the right rides in the shared table.
 
-**Found on the way, in today's engine:** a pair is dropped when another leaves later and arrives earlier *after the change time has been taken off*. For the first boarding, which needs none, that can lose a real connection: a train at 14:20:00 (3:30 taken off, arrival 18:59:35) went missing because of another vehicle at 14:19:00 (2:00 taken off, arrival 18:45:35), so whoever comes at 14:20 gets 19:59:35. It made one tile's hourly mean one minute too long. How often this happens has not been counted.
+**Found on the way, in today's engine:** a pair is dropped when another leaves later and arrives earlier *after the change time has been taken off*. For the first boarding, which needs none, that can lose a real connection: a train at 14:20:00 (3:30 taken off, arrival 18:59:35) went missing because of another vehicle at 14:19:00 (2:00 taken off, arrival 18:45:35), so whoever comes at 14:20 gets 19:59:35. It made one tile's hourly mean one minute too long. Counted in `trials/first-boarding`: 1 in 60,000 hourly values differs, 1 in 3 million changes its colour step.
 
 ## Running it
 
