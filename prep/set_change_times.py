@@ -21,6 +21,7 @@ from country_settings import country_settings
 
 NO_NUMBER = 65535
 LEAST_OWN_SECONDS = 60       # a smaller value of a country (mostly 0) says nothing about the walk between two vehicles
+LONGEST_OWN_SECONDS = 3600   # the engine holds no more (CHANGE_UNIT_LIMIT); Sweden's file gives a bus stop 10 hours and Arlanda Central 2
 country, database_file, folder = sys.argv[1:4]
 own_file = sys.argv[4] if len(sys.argv) > 4 else None
 connection = duckdb.connect(database_file, read_only=True)
@@ -47,7 +48,7 @@ if own_file:
         if start == end and seconds < LEAST_OWN_SECONDS:
             too_small += 1
         elif start == end and seconds != NO_NUMBER:
-            station_rows[start] = own_row(seconds)
+            station_rows[start] = own_row(min(seconds, LONGEST_OWN_SECONDS))
             own += 1
 rows = sorted(set(station_rows))
 assert len(rows) <= 200, "too many different change times"
