@@ -33,7 +33,9 @@ days() {      # the same as the step "timetable" of build_country.sh, without Ge
     python3 -I prep/load_feed.py "$d/raw/feed" "$d/work/feed.duckdb" "$d/work"; rm -r "$d/raw/feed"
     python3 -I prep/prepare_country.py "$1" "$d/work/feed.duckdb"
     python3 -I prep/select_service_days.py "$d/work/feed.duckdb" "$d/work/tmp" weekday=20270107 friday=20270108 saturday=20270102 sunday=20270103
-    python3 -I prep/build_stations.py "$d/work/feed.duckdb" "$d/work/tmp" "$d/built"
+    # the published stations keep their numbers, new ones follow (the complete package has other stations and no such list)
+    local numbers=(); if [ "$choice" = --cleared-only ] && [ -f "countries/$1-station-ids.txt" ]; then numbers=("countries/$1-station-ids.txt"); fi
+    python3 -I prep/build_stations.py "$d/work/feed.duckdb" "$d/work/tmp" "$d/built" "${numbers[@]}"
     python3 -I prep/build_change_times.py "$d/raw/timetable.zip" "$d/work/feed.duckdb" "$d/built/change-times.bin"
     python3 -I prep/set_change_times.py "$1" "$d/work/feed.duckdb" "$d/built" "$d/built/change-times.bin"
     for kind in weekday friday saturday sunday; do python3 -I prep/build_service_day.py "$d/work/feed.duckdb" "$d/work/tmp" $kind "$d/built" "$1" "$1=data/$1/work/land.geojson"; done

@@ -7,6 +7,8 @@ the stops of one are found in the other at the same places (150 m; trains 400 m)
   - within one operator only when all stops and times are equal;
   - between two operators or two files when at least 80 % of the stops agree within two minutes (one minute for trips of up to three stops).
 The shorter one goes; if each holds the other, the one of the later file in countries/<country>-feeds.json (or the later id) goes.
+Nothing a traveller can use gets lost: a trip with a stop that the other one lacks stays, and where one of the two lets people get on or off, the kept one does
+(Renfe's long-distance file forbids it at suburban stops at which the same train is open in the suburban file).
 Afterwards every trip has a service of its own set of days. Table doubles keeps every pair, for checking.
 """
 import sys
@@ -58,6 +60,18 @@ WHERE abs(x.dep - y.dep) <= CASE WHEN x.stops <= 3 THEN 60 ELSE 120 END
 GROUP BY p.a, p.b HAVING count(DISTINCT x.place) >= 0.8 * any_value(x.stops) AND count(DISTINCT x.place) >= 2""")
 run("""CREATE OR REPLACE TEMP TABLE gone AS SELECT * FROM same UNION ALL
 SELECT i.a, i.b, i.days, i.found / i.stops FROM inside i WHERE NOT EXISTS (SELECT 1 FROM inside j WHERE j.a = i.b AND j.b = i.a) OR i.b < i.a""")
+# a call of the trip that goes is held by the kept one when it calls within 10 minutes at the same place
+run("""CREATE OR REPLACE TEMP TABLE held AS SELECT g.gone, g.kept, x.place, y.stop_id, y.dep, y.arr
+FROM (SELECT DISTINCT gone, kept FROM gone) g JOIN event x ON x.n = g.gone LEFT JOIN event y ON y.n = g.kept AND abs(x.dep - y.dep) <= 600
+  AND sqrt(pow((x.lat - y.lat) * 111200, 2) + pow((x.lon - y.lon) * 85000, 2)) <= CASE WHEN x.sort = 1 THEN 400 ELSE 150 END""")
+run("CREATE OR REPLACE TEMP TABLE lacking AS SELECT DISTINCT gone, kept FROM held WHERE stop_id IS NULL")
+print("double trips kept because the other one lacks a stop:", run("SELECT count(DISTINCT gone) FROM lacking").fetchone()[0])
+run("DELETE FROM gone WHERE (gone, kept) IN (SELECT gone, kept FROM lacking)")
+run("""CREATE OR REPLACE TEMP TABLE opened AS SELECT k.trip_id, h.stop_id, h.dep, bool_or(c.can_board) AS board, bool_or(c.can_alight) AS alight
+FROM held h JOIN gone USING (gone, kept) JOIN trip g ON g.n = h.gone JOIN trip k ON k.n = h.kept JOIN event x ON x.n = h.gone AND x.place = h.place
+JOIN stop_times c ON c.trip_id = g.trip_id AND c.stop_id = x.stop_id AND c.departure_seconds = x.dep GROUP BY ALL""")
+print("stops opened at the kept trips:", run("""UPDATE stop_times e SET can_board = e.can_board OR o.board, can_alight = e.can_alight OR o.alight FROM opened o
+WHERE o.trip_id = e.trip_id AND o.stop_id = e.stop_id AND o.dep = e.departure_seconds AND ((o.board AND NOT e.can_board) OR (o.alight AND NOT e.can_alight))""").fetchone()[0])
 run("""CREATE OR REPLACE TABLE doubles AS SELECT g.trip_id AS gone, k.trip_id AS kept, x.days, x.share FROM gone x JOIN trip g ON g.n = x.gone JOIN trip k ON k.n = x.kept""")
 run("CREATE OR REPLACE TEMP TABLE left_days AS SELECT t.trip_id, t.days & ~coalesce((SELECT bit_or(days) FROM doubles d WHERE d.gone = t.trip_id), 0) AS days FROM trip t")
 print("pairs of files or operators with the most double trips (gone, kept, trips):")

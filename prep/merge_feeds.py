@@ -12,6 +12,7 @@ Creates agency, routes, trips, stops, stop_times, active, dates and feed_info as
     with the year, or thin out), the December candidates count. Files marked "fixed_dates" (trains) take the first candidate
     whenever they run then. The chosen trips are entered under the first candidate's date. Table feed_days keeps every choice.
   - A line without a trip on the chosen day can take those of another ordinary day ("other_days" in the list).
+  - "first_dates" names the date to try first, "friday_holds_weekend" files with the weekend timetable in their Friday.
   - Trips given by interval (frequencies.txt) become single trips (not where "ignore_intervals"
     says that the file lists the single trips as well). Missing times inside a trip are spread by distance.
   - Extended route types become basic ones. All times are on Central European clocks (Portugal: one hour is added).
@@ -94,9 +95,11 @@ def seconds(column):
             f" + coalesce(try_cast({parts}[3] AS INTEGER), 0) END")
 
 
-def choose(counts, fixed, kind):
+def choose(counts, fixed, kind, first=None):
     """The date for one operator on one kind of day, or None. counts: {date: trips}."""
     best_january, best_december = (max((counts.get(day, 0) for day in table[kind]), default=0) for table in (JANUARY, DECEMBER))
+    if first and counts.get(first, 0) >= 0.95 * best_january:
+        return first, best_january, best_december
     if fixed and counts.get(JANUARY[kind][0]):
         return JANUARY[kind][0], best_january, best_december
     days, best = (DECEMBER[kind], best_december) if best_january * 2 < best_december else (JANUARY[kind], best_january)
@@ -163,7 +166,7 @@ for priority, feed in enumerate(feeds):
             run("UPDATE in_agency SET agency_name = 'local operator' WHERE coalesce(agency_id, '') = ?", [agency])
     chosen = []
     for agency, by_day in sorted(counts.items()):
-        picks = {kind: choose(by_day, feed.get("fixed_dates"), kind) for kind in KINDS}
+        picks = {kind: choose(by_day, feed.get("fixed_dates"), kind, feed.get("first_dates", {}).get(kind)) for kind in KINDS}
         for kind in KINDS:
             day, january, december = picks[kind]
             if day is None and kind in STAND_IN:
@@ -180,7 +183,8 @@ for priority, feed in enumerate(feeds):
     run("""CREATE OR REPLACE TEMP TABLE t AS SELECT DISTINCT ON (trip_id) trip_id, route_id, agency_id, service_id, trip_short_name FROM in_trips JOIN r USING (route_id)
            WHERE (agency_id, service_id) IN (SELECT agency_id, service_id FROM choice JOIN a USING (date))""")
     # Lines without a trip on the chosen day that run on another ordinary day ("other_days" in the list): copies of their trips on that day which call at one of the
-    # stops named (or, with "missing", at any stop) where no trip of the chosen day calls. They end by themselves when the line has trips of its own.
+    # stops named (or, with "missing", at any stop) where no trip of the chosen day calls; or, with "routes", all trips of these lines, while they have none on the chosen day.
+    # They end by themselves when the line has trips of its own.
     run("CREATE OR REPLACE TEMP TABLE extra (trip_id VARCHAR, source VARCHAR, route_id VARCHAR, agency_id VARCHAR, service_id VARCHAR, trip_short_name VARCHAR, nominal VARCHAR)")
     for entry in feed.get("other_days", []):
         for kind in entry["kinds"]:
@@ -188,12 +192,25 @@ for priority, feed in enumerate(feeds):
             run("""INSERT INTO extra WITH served AS (SELECT DISTINCT stop_id FROM in_stop_times JOIN t USING (trip_id) JOIN choice USING (agency_id) JOIN a USING (date, service_id) WHERE nominal = $nominal),
                      there AS (SELECT DISTINCT ON (trip_id) trip_id, route_id, agency_id, trip_short_name FROM in_trips JOIN r USING (route_id) JOIN a USING (service_id) WHERE date = $date)
                    SELECT trip_id || '~' || $date || $kind, trip_id, route_id, agency_id, '~' || $date || $kind, trip_short_name, $nominal FROM there WHERE trip_id IN
-                     (SELECT trip_id FROM in_stop_times WHERE stop_id NOT IN (SELECT stop_id FROM served) AND ($stops IS NULL OR list_contains($stops, stop_id)))
+                     (SELECT trip_id FROM in_stop_times WHERE $routes IS NOT NULL OR stop_id NOT IN (SELECT stop_id FROM served) AND ($stops IS NULL OR list_contains($stops, stop_id)))
+                     AND ($routes IS NULL OR route_id IN (SELECT route_id FROM r WHERE list_contains($routes, route_short_name) AND route_id NOT IN
+                       (SELECT t.route_id FROM t JOIN choice USING (agency_id) JOIN a USING (date, service_id) WHERE nominal = $nominal)))
                      AND trip_id NOT IN (SELECT source FROM extra WHERE nominal = $nominal)""",
-                {"nominal": JANUARY[kind][0], "date": entry["date"], "kind": kind, "stops": None if entry["stops"] == "missing" else entry["stops"]})
+                {"nominal": JANUARY[kind][0], "date": entry["date"], "kind": kind, "stops": None if entry.get("stops", "missing") == "missing" else entry["stops"], "routes": entry.get("routes")})
             added = run("SELECT count(*) FROM extra").fetchone()[0] - before
             notes.append(f"{key}: {added} trips of {entry['date']} added for {kind}: {entry['line']}" + ("" if added else " (this entry is no longer needed)"))
     run("INSERT INTO t SELECT trip_id, route_id, agency_id, service_id, trip_short_name FROM extra")
+    # Files whose Friday calendar holds the weekend's daytime timetable on top of that of Monday to Friday ("friday_holds_weekend"): Friday trips from 6 to 22 h that the weekend
+    # has to the minute and Monday to Thursday does not have are taken out. The night buses of Friday evening stay.
+    if feed.get("friday_holds_weekend"):
+        run(f"""CREATE OR REPLACE TEMP TABLE ways AS SELECT nominal, trip_id, route_id, min(dep) AS start, string_agg(stop_id || '@' || dep, '>' ORDER BY q) AS way FROM
+                (SELECT trip_id, stop_id, try_cast(stop_sequence AS INTEGER) AS q, {seconds('departure_time')} AS dep FROM in_stop_times) JOIN t USING (trip_id) JOIN choice USING (agency_id) JOIN a USING (date, service_id) GROUP BY ALL""")
+        kind_is = lambda *kinds: "nominal IN (" + ", ".join(f"'{JANUARY[kind][0]}'" for kind in kinds) + ")"
+        run(f"""CREATE OR REPLACE TEMP TABLE too_many AS SELECT trip_id FROM ways WHERE {kind_is('friday')} AND start BETWEEN 21600 AND 79199
+                AND (route_id, way) IN (SELECT route_id, way FROM ways WHERE {kind_is('saturday', 'sunday')}) AND (route_id, way) NOT IN (SELECT route_id, way FROM ways WHERE {kind_is('weekday')})
+                AND trip_id NOT IN (SELECT trip_id FROM ways WHERE NOT {kind_is('friday')})""")
+        notes.append(f"{key}: {run('SELECT count(*) FROM too_many').fetchone()[0]} weekend trips taken out of Friday")
+        run("DELETE FROM t WHERE trip_id IN (SELECT trip_id FROM too_many)")
     run("CREATE OR REPLACE TEMP TABLE calls AS SELECT * FROM in_stop_times WHERE trip_id IN (SELECT trip_id FROM t) UNION ALL BY NAME SELECT i.* REPLACE (x.trip_id AS trip_id) FROM in_stop_times i JOIN extra x ON x.source = i.trip_id")
     run(f"""CREATE OR REPLACE TEMP TABLE s AS SELECT stop_id, any_value(coalesce(stop_name, '')) AS stop_name, any_value(try_cast(stop_lat AS DOUBLE)) AS lat,
             any_value(try_cast(stop_lon AS DOUBLE)) AS lon, any_value(parent_station) AS parent FROM in_stops GROUP BY stop_id""")
