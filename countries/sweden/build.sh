@@ -48,7 +48,9 @@ for step in ${*:-graph tiles timetable water walking strip pack}; do
       python3 -I walking/border_strip.py pack "$work/walk_graph" "$work/land.geojson" "$work/border-strip.bin" 55.427,13.826 55.372,13.156 55.619,13.000 \
         56.044,12.693 56.657,12.849 57.701,11.943 58.939,11.169 56.156,14.824 56.166,15.634 58.901,17.954 59.340,18.110 59.720,19.065 60.100,18.810 63.676,20.348 ;;
     pack)        # the finished files, for the repository
-      python3 -I walking/pack_own_tables.py "$work/tiles_on_land" "$work/walk" "$data/tiles" "$work/connected_graph" "$work/land.geojson"
+      # Norway and Finland are land too; Denmark is only reached over water
+      python3 -I countries/sweden/land_around.py "$work/land.geojson" "$work/land_around.geojson" country-data/norway/land.geojson.gz country-data/finland/land.geojson
+      python3 -I walking/pack_own_tables.py "$work/tiles_on_land" "$work/walk" "$data/tiles" "$work/connected_graph" "$work/land_around.geojson"
       python3 -I countries/sweden/add_timetable_walks.py "$work/walk" "$data/tiles" "$data/built"
       mkdir -p country-data/sweden/built country-data/sweden/tiles
       cp "$data"/built/{stations,change-times,service-day-weekday,service-day-friday,service-day-saturday,service-day-sunday}.bin "$data"/built/trip-facts-*.tsv.gz country-data/sweden/built/

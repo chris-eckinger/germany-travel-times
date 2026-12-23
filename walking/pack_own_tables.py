@@ -10,7 +10,8 @@ With the last two arguments, walks over the sea are left out. They come from two
   - the stand-in: a tile whose piece of the network has no served station gets straight lines to stations, also across the water.
 Such a straight piece counts as a walk over the sea when more than 100 m of it lie outside the land (land.geojson). For a tile whose
 centre lies in the sea the first 500 m do not count: its homes are on the shore. A path within 500 m of the centre always counts as
-the tile's own, so an island that close to the shore keeps its walk. A tile can keep an empty list.
+the tile's own, so an island that close to the shore keeps its walk. A tile that loses walks this way gets
+straight lines (a quarter longer, 4.8 km/h) to the three nearest stops within 5 km that it reaches over land. A tile can keep an empty list.
 """
 import glob
 import json
@@ -27,7 +28,7 @@ from read_tables import read_footpaths, read_tiles_part
 
 TILES_PER_PART = 400_000
 tiles_folder, plain, output = sys.argv[1:4]
-SEA_METRES, OWN_TILE_METRES, STEP_METRES, STRAIGHT_LINE = 100, 500, 25, 8
+SEA_METRES, OWN_TILE_METRES, STEP_METRES, STRAIGHT_LINE, ON_LAND_METRES = 100, 500, 25, 8, 5000
 
 
 def small_pieces(shape, corners=200):
@@ -114,6 +115,32 @@ if len(sys.argv) > 4:
               f"{int(empty.sum()):,} of them now without any walk to a stop ({int(population[empty & coarse].sum()):,} residents)")
     np.save(f"{plain}/walks_over_the_sea.npy", np.unique(tile_of[by_snapping | by_stand_in]))
     real = kept
+    # An island may have a quay but no path that counts. Its tiles were joined to the next shore; now they get the stops they reach over land.
+    from scipy.spatial import cKDTree
+    losers = np.unique(tile_of[by_snapping | by_stand_in])
+    flat = lambda north, east: np.c_[north * 111195, east * 111195 * np.cos(np.radians(latitude.mean()))]       # rough, for the search only
+    stretch = max(1, np.cos(np.radians(latitude.mean())) / np.cos(np.radians(latitude.max())), np.cos(np.radians(latitude.min())) / np.cos(np.radians(latitude.mean())))
+    near = cKDTree(flat(stations["latitude"], stations["longitude"])).query_ball_point(flat(latitude[losers], longitude[losers]), ON_LAND_METRES * stretch * 1.01)
+    tile, station = np.repeat(losers, [len(found) for found in near]), np.array([number for found in near for number in found], dtype=np.int64)
+    metres = np.hypot((stations["latitude"][station] - latitude[tile]) * 111195, (stations["longitude"][station] - longitude[tile]) * 111195 * np.cos(np.radians(latitude[tile])))
+    known = np.isin(tile * 10**6 + station, tile_of[real] * 10**6 + own["access_station"][real])
+    use = (metres <= ON_LAND_METRES) & ~known
+    tile, station, metres = tile[use], station[use], metres[use]
+    dry = ~over_the_sea(tree, latitude[tile], longitude[tile], stations["latitude"][station], stations["longitude"][station])
+    tile, station, metres = tile[dry], station[dry], metres[dry]
+    order = np.lexsort((metres, tile))
+    tile, station, metres = tile[order], station[order], metres[order]
+    rank = np.arange(len(tile)) - np.searchsorted(tile, tile)
+    tile, station, metres = tile[rank < 3], station[rank < 3], metres[rank < 3]                                 # the three nearest, as elsewhere
+    again = np.unique(tile[~left[tile]])
+    print(f"straight walks over land instead: {len(tile):,} to stops within {ON_LAND_METRES / 1000:.0f} km for {len(np.unique(tile)):,} tiles; {len(again):,} tiles "
+          f"({int(population[again][coarse[again]].sum()):,} residents) have a walk again")
+    every = np.concatenate([tile_of[real], tile])
+    seconds = np.concatenate([own["access_seconds"][real], np.ceil(metres * 1.25 / (4.8 / 3.6)).astype("<u2")])
+    order = np.lexsort((seconds, every))
+    own["access_station"] = np.concatenate([own["access_station"][real], station.astype(own["access_station"].dtype)])[order]
+    own["access_seconds"], real = seconds[order], np.ones(len(every), dtype=bool)
+    offsets = np.concatenate([[0], np.cumsum(np.bincount(every, minlength=len(latitude)))])
 offsets = np.concatenate([[0], np.cumsum(real)])[offsets]
 own["access_station"], own["access_seconds"] = own["access_station"][real], own["access_seconds"][real]
 assert len(own["h3"]) == counts["coarse"] + counts["fine"] == len(population)
