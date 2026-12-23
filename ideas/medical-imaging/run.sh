@@ -86,3 +86,6 @@ for k in 1 2 3; do for d in 0 1; do for i in 0 1 2; do ./sample in $k $d 81 days
 gcc -O2 -w -o whole_trip $OLDPWD/ideas/medical-imaging/whole_trip.c -lm; mkdir -p whole; for t in 415836 $(head -49 days/p | sed -n '1~6p'); do for i in 0 1 2 3; do ./whole_trip $W $t whole/$t.$i $i 4 10 12 14 16 18 20 < whole.tiles & done; wait; done; python3 $OLDPWD/ideas/medical-imaging/peak_end.py whole
 # idea 5y (needs every/from.0 to .2 of 5s)
 (cd $OLDPWD/ideas/medical-imaging; python3 ten_people.py $W ten_people.png Frankfurt:1606450 Göttingen:415836 München:1056262 Berlin:774886 Greifswald:174531)
+# idea 5z (W/strip of 5t)
+gcc -O2 -w -o which_way $OLDPWD/ideas/medical-imaging/which_way.c -lm; for x in goe:415836 fra:1606450 ber:774886; do ./which_way $W ${x#*:} 25 7 8 9 10 11 12 13 14 15 16 17 18 > way.${x%:*}; done
+python3 $OLDPWD/ideas/medical-imaging/which_way_picture.py $W $W/strip which_way.png Göttingen:415836:way.goe Frankfurt:1606450:way.fra Berlin:774886:way.ber

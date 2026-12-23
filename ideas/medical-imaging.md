@@ -35,6 +35,7 @@
 | 5w | **Does the quick picture know where it is wrong?** As in elastography, hide what was measured badly | method, half failed | on average yes (promised 85%, kept 81 to 87%), but it does not notice its bad places (promised 86%, true 55%). Their cause: the first bus to the main line is missing; 60 instead of 30 km around the place helps |
 | 5x | **Trips you know on the time scale:** "Hamburg" and "Berlin" stand at the colour of their time | suggestion, picture | 5 to 8 known towns find a place on the scale for each of 47 places, without a further search |
 | 5y | **Ten people instead of a curve:** ten residents of Germany, each in the colour of their trip | suggestion, picture | two of 47 places differ in 6 of the 10 people on average, only 2% of the pairs look alike; no further search |
+| 5z | **Which way out?** Germany coloured by the line on which one leaves the place, as doctors colour the brain by its arteries | method, new picture, suggestion | picture for three places; three ways serve nearly all of Germany from Göttingen; one quick search per hour of start |
 | 6 | Few hours, few numbers, average body, double reading | methods | four failures or near misses, below |
 
 Unless noted: Germany, Monday-Thursday, "Overall" without the night, colours = the page's steps, every 81st tile (19,989).
@@ -1071,6 +1072,37 @@ The search takes practically as long as before. In dense countries 60 km bring i
 - Without the word "tenth", ten people look like ten real ones. The sentence must not claim that.
 - Nobody was asked.
 
+## 5z. Which way out?
+
+**Principle.** The brain is fed by three or four arteries in the neck. A scanner marks the blood in one of them after the other and colours each part of the brain by the artery its blood came through.
+
+**Sources (from PubMed, abstracts only):** [Wong 2007](https://doi.org/10.1002/mrm.21293), all arteries at once in six minutes; [Berry and others 2014](https://doi.org/10.1002/mrm.25508), in which order to mark them.
+
+**Here (a method, a suggestion).** Each tile is coloured by the line on which one leaves the chosen place: the first station at least 25 km away on the quickest trip there. Pale means: it depends on the hour. Grey: small ways with less than 2% of the residents.
+
+![Which way out?](medical-imaging/which_way.png)
+
+**Tried** (`which_way.c`, `which_way_picture.py`; Germany, Monday to Thursday, start at each full hour from 7 to 18; shares of the residents).
+
+| From | Ways | The same way at 11 or 12 of the 12 hours |
+|---|---|---|
+| Göttingen | Kassel 41%, Hannover 34%, Leinefelde 23% | 75% |
+| Frankfurt | Mannheim 25%, Fulda 25%, Limburg 23%, Kassel 15% | 80% |
+| Berlin | Halle 51%, Wittenberge 18%, Potsdam 11%, Magdeburg 7% | 67% |
+
+- **The areas are closed and have sharp borders,** though nothing in the program makes them so. From Göttingen much of Bavaria is reached mostly through Thuringia, not through Kassel.
+- **What it is good for:** it explains the map. Who hears "the line to Kassel is closed" sees at once which part of the country that touches. For a meeting it shows who comes along the same line.
+- **Cost:** the ordinary search has to carry one more number per station. The program here takes about 0.2 seconds for each start, without the averages of the page.
+
+**Difference to 5e and 5g.** 5e blocks one station after the other and asks what is lost (16 stations, 1.5 to 2 seconds each). 5g draws the lines, thick or thin. This one colours the land, from one search for each hour.
+
+**Where it breaks down**
+- The search takes the quickest trip only. A second way two minutes longer is not seen; 5e shows such a reserve.
+- Names come from the first *stop* beyond 25 km. A train that runs through Hildesheim without stopping counts for Hannover. Ways within 15 degrees count as one.
+- Six other colours beside the map's own could confuse. It would have to be a view of its own.
+- With several places each has its own ways; then the picture stands for one place only.
+- Every change 2 minutes, no waiting before the start in the picture.
+
 ## 6. Tried and dropped
 
 - **One number between average and longest trip** (`equal_dose.py`; "equivalent uniform dose" in radiotherapy, the power mean). Works, but is no news: `ideas/fair-division.md` (section 3) has shown that squaring leads to nearly the same places as "Short and fair". Left over: for large groups squaring does little (20 people: 10% of what is possible for the longest trip), the fourth power more (58%, for 15 minutes on average).
@@ -1175,7 +1207,6 @@ Searched in English, Chinese (few-view CT with an earlier picture as the base: f
 | Scout views before a CT scan | five searches, six abstracts | idea 5v |
 | Elastography: trust maps | one search, six abstracts | idea 5w |
 | Anaesthesia monitors: a little figure instead of numbers ("Visual Patient") | two searches, six abstracts from PubMed | not tried here. [Seen from the corner of the eye](https://doi.org/10.2196/13041) 30 people noticed 8 to 12 changes instead of 3. But [in 52 teams](https://doi.org/10.1016/j.bja.2021.01.015) the figure beside the numbers was no worse than the numbers alone, and people liked the figure alone less. For us: a sign may stand beside the minutes, not in their place; our day shapes are already such a sign |
-| Bolus timing | two searches, no abstract read | open |
 | Hearing charts with familiar sounds, scales of risk | two searches, two abstracts | idea 5x |
 | Thermography: the left side as a check on the right | one search, no abstract read | for us "there" against "back", done before |
 | Loading of X-ray pictures step by step, smallest visible difference, follow-up scans with less dose, travel time to hospitals, blood supply areas | one search each, nothing or one hit | open; the queries were too long |
@@ -1191,6 +1222,11 @@ Searched in English, Chinese (few-view CT with an earlier picture as the base: f
 | Risk shown as rows of small figures | two searches, seven abstracts | idea 5y |
 | "Your heart is 60 years old" instead of a risk | one search, three abstracts ([review 2021](https://doi.org/10.2196/31056), 16 studies) | remembered better and felt more strongly, but believed less and not more exact. For us "München is as near as ..." exists already (5l, and `games-film`, 14). A warning: a translated number moves people more than it informs them |
 | Heart mapping: which point to measure next | two searches, nothing fitting | dropped; the order of the tiles is worked on elsewhere |
+| Arteries of the neck and the parts of the brain they feed | one search, three abstracts | idea 5z |
+| Bolus timing: a small test dose tells when to take the picture | two searches, no fitting abstract | dropped: we would only learn how long the search still takes |
+| Moving pictures from a rarely renewed fine part and an often renewed coarse one ("keyhole") | one search, no abstract read | the same as keeping the finished detail, worked on elsewhere |
+| Skin marks: the "ugly duckling" | one search, no abstract read | the tile unlike its neighbours: ideas 1 and 5l |
+| Rehabilitation; maps of the way to emergency rooms | one search each, nothing | open |
 | Window settings at the CT | one round, two abstracts, one search in Chinese (nothing) | idea 5p |
 | Colour maps of blood flow | one search | hint only: [narrowing the colour range](https://doi.org/10.1179/016164107x158956) until the healthy half looks even (2007, abstract) |
 | Preliminary reports that change later | one search | hint only: [a program that shows trainees what changed](https://doi.org/10.1007/s10278-015-9840-2) between first and final report (2015, title only) |
