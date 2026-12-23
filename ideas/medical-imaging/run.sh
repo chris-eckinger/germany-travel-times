@@ -38,3 +38,5 @@ python3 $OLDPWD/ideas/medical-imaging/pull_one.py $W
 (cd $OLDPWD/ideas/medical-imaging; python3 hear_map.py $W hear_map.html; python3 hours_that_differ.py $W)
 # idea 5l, and the power mean of section 6
 (cd $OLDPWD/ideas/medical-imaging; python3 late_for_distance.py $W 415836 51.5367,9.9239 "From Göttingen" late.png; python3 late_everywhere.py $W; python3 equal_dose.py $W)
+# idea 5m (needs scipy)
+(cd $OLDPWD/ideas/medical-imaging; python3 touch_map.py $W 415836 51.5367,9.9239 $W/touch.stl touch.png)

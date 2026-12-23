@@ -22,6 +22,7 @@
 | 5j | **"Half an hour less for this one":** a direct wish instead of a weight | method, suggestion | counting one person double changes nothing for them in 44% of groups of 5, 70% of 10, 91% of 20; the wish does what it says and names its price; not tried with visitors |
 | 5k | **Hear the map:** a pulse that is high and quick where it is near, low and slow where it is far | method, trial page | runs by finger, mouse and arrow keys, no errors; nobody has listened yet |
 | 5l | **Late for its distance:** what is surprisingly near, what surprisingly far? | method, suggestion | from Göttingen München is reached 2 h 44 sooner than usual for its distance, Prüm in the Eifel 3 h 42 later; 71% of this belongs to the region, whatever the start; not tried with visitors |
+| 5m | **A map to hold in the hand:** each colour a terrace, the start is the summit | method, suggestion | printable model made and checked by program (closed, 114 x 150 x 18 mm); not printed yet |
 | 6 | Few hours, few numbers, average body, double reading | methods | four failures or near misses, below |
 
 Unless noted: Germany, Monday-Thursday, "Overall" without the night, colours = the page's steps, every 81st tile (19,989).
@@ -437,6 +438,8 @@ Tested in Germany, where the small tiles tell what the residents really have: 14
 
 ## 5g. Nerve bundles: how a place hangs in the network
 
+**Related:** `ideas/living-navigation.md` (section 5, "Veins of a leaf") drew the main branches from average times and noted that a real version would need the real trips. This one uses them.
+
 **Principle.** Nobody can see a single nerve fibre in a brain scan. So hundreds of thousands of paths are traced through the picture and laid on top of each other; where many run, a bundle lights up, finer than the scan itself.
 
 **Here (method).** From one place the quickest trip to every resident of Germany is traced, leaving every 5 minutes from 6 to 20, and the residents are added up on every stretch they ride (`bundles.c`, `bundles_picture.py`).
@@ -485,6 +488,8 @@ Tested in Germany, where the small tiles tell what the residents really have: 14
 - Whether travelling together is wanted is a question for people, not for the timetable.
 
 ## 5i. The way home, minute by minute
+
+**Related:** `ideas/fair-division.md` (sections 13c and 20: the last good way home; how late can all leave to be there) and `ideas/perception.md` (section 8: does a journey repeat every hour?).
 
 **Principle.** A heart moves too fast for a picture. So the ultrasound looks along one single line only, thousands of times a second, and draws what it sees side by side: the beat becomes a pattern ("M-mode").
 
@@ -562,6 +567,8 @@ People who cannot see got a good picture of simple maps by sound: 20 blind and 1
 
 ## 5l. Late for its distance
 
+**Found twice.** `ideas/earth-weather.md` (section 5) had the same idea a little earlier, from earthquakes ("a quarter quicker than usual for 250 km"), and also finds that it belongs mostly to the place. This section stands as a second, separate check; what it adds is the warning about neutral words.
+
 **Principle.** After a stroke it says little when the blood arrives at a spot; everything far from the heart gets it later. What counts is where it arrives *later than it should*. So the scan is shown as a map of delay.
 
 **Here (method, a suggestion).** "Should" is what is usual: the middle time of all inhabited tiles at about the same distance from the start (`late_for_distance.py`; "Overall", Monday-Thursday, every 81st tile).
@@ -593,6 +600,26 @@ People who cannot see got a good picture of simple maps by sound: 20 blind and 1
 - Red can hurt: nobody likes to read that their home is badly served. Neutral words and colours.
 
 **Source** (from PubMed, abstract): the review of 2026 linked above. One search in Chinese found two clinical studies that use the same delay maps, nothing new for us.
+
+## 5m. A map to hold in the hand
+
+**Principle.** Before a difficult operation, surgeons have the organ printed from the scan and turn it in their hands. Fingers understand shapes that a picture only hints at.
+
+**Here (method, a suggestion).** `touch_map.py` turns the travel times from one place into a printable model (STL). Each colour range is one terrace of 2 mm; the start is the summit, far land lies low. Because all of a colour lies at one height, a simple printer with one nozzle can do it by changing the colour between terraces.
+
+![Travel times from Göttingen to hold in the hand](medical-imaging/touch.png)
+
+- 114 x 150 x 18 mm, 6 km for each millimetre, 98 cm³. Checked by program: closed on all sides, volume as calculated. Ranges here: 1, 2, 3, 4, 5, 6 and 8 hours.
+- Hanover, Hamburg, Frankfurt, Berlin and München can be felt as hills of their own.
+- **For whom?** A present or a prize for a group ("your city as the summit"), a thing for a stand at a fair, and a map for people who cannot see: in a [study with 16 touch readers](https://doi.org/10.1145/3173574.3173772) (2018) printed models were preferred to raised paper, heights were understood more easily and more was remembered. Together with 5k one could touch and hear.
+
+**Where it breaks down**
+- Not printed yet. Thin ridges one millimetre wide and corners that only touch may break.
+- Made from every 81st tile, so towns smaller than about 10 km are blurred. All tiles would allow a larger model.
+- For touch alone the start needs a mark and the model a north corner; neither is there yet.
+- One place and one kind of day for each model; in a year it is out of date.
+
+**Sources** (OpenAlex, abstracts): the study above; [making one's own touch maps on the web](https://doi.org/10.1145/2982142.2982167) (2016). On printed organs nothing was read; that part is common knowledge.
 
 ## 6. Tried and dropped
 
@@ -666,6 +693,7 @@ Searched in English, Chinese (few-view CT with an earlier picture as the base: f
 | Radiotherapy planning | first round, titles and abstracts, English and one German thesis | idea 5j; equivalent uniform dose known already (6) |
 | Perfusion, stroke | one review, two Chinese abstracts | idea 5l |
 | Sounds of devices | first round, abstracts | idea 5k |
+| Printed models, touch | first round, abstracts | idea 5m |
 | Capsule endoscopy | one round, abstracts; one search in Chinese without a hit | few hours do not stand for the day (6) |
 | Nerve paths (tractography) | abstracts | ideas 5g and 5h |
 | Nuclear medicine (partial volume) | abstracts | idea 5f, not wanted |
