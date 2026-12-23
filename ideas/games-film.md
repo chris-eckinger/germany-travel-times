@@ -12,7 +12,7 @@ Working note, 23 December 2026. `SPEC.md` ranks above it. Nothing here is on the
 | 8 | **Kept winners:** look only at the walks that were best for an earlier place | method | found once and stored: 58% of the walks, 99.98% right in the mean of the day, **but single hours up to 4 hours too long, unnoticed**; not used for the published lists, at most for a first quick picture |
 | 9 | **Several old pictures, and in every area the one that fits** | method | one new place with 0.7% of the tiles: 97% right instead of 95% |
 | 10 | **Find the places where the old picture is no longer true,** and work out only those exactly | method | of the times more than an hour off, 79 to 95% are gone after 20% of the areas (chosen at random: about 20%); a rest stays |
-| 11 | **Zoomed out: paint the tiles with more residents last** | method | all of Germany: 94% instead of 88% of residents see their own tile's colour, same time, no new data |
+| 11 | **Zoomed out: let populated tiles win their middle pixel** | method | Germany: 95% instead of 88% of residents see their own tile's colour, Sweden 83% instead of 66 to 70%; no new data, 20 to 45 ms per painting; well reached land looks somewhat larger than it is |
 | 4 | **Who holds the memory** | measurement | not our tiles: the street map's library fills up to a level and stays there |
 | 5 | A coarse picture of everything, always held | method | works, but adds nothing once idea 2 is there |
 | 6 | Swap the picture while it moves | inspiration | not tested with people |
@@ -267,7 +267,37 @@ Around the starting place, enlarged four times: the lines that lead out of the c
 
 **How to build it.** In `paintStamps` the found tiles in four passes; in the layer drawn by the graphics processor the same order inside each group of tiles when the buffer is filled, then drawing itself costs nothing extra (thought through, not tried).
 
-**Where it breaks down.** Empty land loses a little in very wide views: tiles with fewer than 20 residents show their own colour in 80% instead of 84% of the cases in the view of Europe, the same as before (91%) in the view of Germany (fully sorted). The map becomes a map of where people live. Zoomed in nothing changes. One place in Germany; not tried in the page itself.
+**The price, and a better variant** (`paint-order-area.py`; from and to one place each in Germany, Amsterdam and Stockholm; other countries with their large tiles as at the start of the page). Tiles are painted a little wider than they are, so whatever is painted last grows. Populated tiles last therefore makes the well reached land look **larger than it is**. The better variant: paint everything as now, then for tiles with 20 residents or more only the **one pixel in their middle**, in three passes (under 100, under 300, more).
+
+Share of residents who see their own colour, measured at 19 points spread over each tile, from / to. The phone is 390 x 700 points with the canvas's 2 pixels per point:
+
+| | as now | populated tiles last | **middle pixel** |
+|---|---|---|---|
+| Germany, computer | 88.3 / 87.2% | 93.7 / 93.4% | **95.0 / 94.7%** |
+| Germany, phone | 90.6 / 89.7% | 94.6 / 94.3% | **95.8 / 95.4%** |
+| Netherlands, computer | 84.7 / 84.2% | 86.7 / 86.2% | **87.8 / 87.3%** |
+| Netherlands, phone | 85.7 / 85.2% | 87.7 / 87.2% | **88.2 / 87.8%** |
+| Sweden, computer | 69.7 / 65.9% | 76.9 / 75.3% | **83.8 / 82.8%** |
+| Sweden, phone | 76.6 / 74.9% | 81.1 / 80.4% | **87.4 / 87.1%** |
+
+How large the land within 1 hour / 2 hours / 6 hours looks, against its true size (1.00 = true; the larger of from and to):
+
+| | as now | populated tiles last | **middle pixel** |
+|---|---|---|---|
+| Germany, computer | 1.00 / 0.95 / 0.98 | 1.38 / 1.12 / 1.03 | **1.24 / 1.05 / 1.01** |
+| Germany, phone | 1.00 / 0.96 / 0.99 | 1.30 / 1.09 / 1.02 | **1.17 / 1.04 / 1.01** |
+| Netherlands, phone | 0.96 / 0.97 / 0.99 | 1.06 / 1.04 / 1.00 | **0.96 / 0.97 / 0.99** |
+| Sweden, computer | 0.95 / 1.01 / 1.03 | 1.42 / 1.61 / 1.18 | **1.16 / 1.18 / 1.07** |
+| Sweden, phone | 1.03 / 1.05 / 1.03 | 1.27 / 1.34 / 1.11 | **1.11 / 1.11 / 1.05** |
+
+In share of the land these are small numbers: within 1 hour of the German place truly 0.09% of the country, shown as 0.11 to 0.12%.
+
+![Germany: as now, populated tiles last, middle pixel](../trials/games-film/paint-order-germany.png)
+![Sweden: the same three](../trials/games-film/paint-order-sweden.png)
+
+The middle pixel also has a price: more single stray pixels (0.3 to 0.8% of the land instead of 0.1 to 0.5%; in the Netherlands 0.4 to 0.7 instead of below 0.1%), and 20 to 45 ms more per painting (69 to 90 ms and 72 to 116 ms). With 3 pixels per point in the Netherlands, where a tile is several pixels wide, it gains almost nothing (89.9 to 90.3%); from about there on it can be left out.
+
+**Where it breaks down.** With populated tiles last, empty land loses a little in very wide views: tiles with fewer than 20 residents show their own colour in 80% instead of 84% of the cases in the view of Europe, the same as before (91%) in the view of Germany (fully sorted). The map becomes a map of where people live. Zoomed in nothing changes. One place per country; not tried in the page itself. The first table above looks only at the middle of each tile and at populated tiles painted last.
 
 **A mistake on the way.** This idea first looked at the coarser hexagons that `web/README.md` describes. They were dropped on 20 December; the figures only support that decision: with the coarsest ones 79% of residents would see their own colour (`zoomed-colour.py`).
 
