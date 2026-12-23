@@ -164,3 +164,96 @@ impl PointGrid {
         found
     }
 }
+
+/// Which lines call at each station and on which kinds of day (written by station_lines, read by build_walking_tables).
+pub struct StationLines {
+    pub offsets: Vec<u32>,
+    pub lines: Vec<u32>,
+    pub days: Vec<u8>, // bits 0 to 3: one can get on on that kind of day; bits 4 to 7: get off
+}
+
+impl StationLines {
+    pub fn path_beside(stations: &Path) -> std::path::PathBuf {
+        let mut name = stations.as_os_str().to_owned();
+        name.push(".lines");
+        name.into()
+    }
+
+    /// `entries`: (station, line, days), sorted.
+    pub fn from_entries(station_count: usize, entries: &[(u32, u32, u8)]) -> StationLines {
+        let mut offsets = vec![0u32; station_count + 1];
+        for entry in entries {
+            offsets[entry.0 as usize + 1] += 1;
+        }
+        for station in 0..station_count {
+            offsets[station + 1] += offsets[station];
+        }
+        StationLines { offsets, lines: entries.iter().map(|entry| entry.1).collect(), days: entries.iter().map(|entry| entry.2).collect() }
+    }
+
+    pub fn write(&self, path: &Path) {
+        let mut bytes = b"WLIN".to_vec();
+        for number in [1, self.offsets.len() as u32 - 1, self.lines.len() as u32].iter().chain(&self.offsets).chain(&self.lines) {
+            bytes.extend_from_slice(&number.to_le_bytes());
+        }
+        bytes.extend_from_slice(&self.days);
+        write_array(path, &bytes);
+    }
+
+    pub fn read(path: &Path) -> StationLines {
+        let bytes: Vec<u8> = read_array(path);
+        let number = |at: usize| u32::from_le_bytes(bytes[4 * at..4 * at + 4].try_into().unwrap());
+        assert!(&bytes[..4] == b"WLIN" && number(1) == 1, "{} is not a file of station_lines", path.display());
+        let (stations, entries) = (number(2) as usize, number(3) as usize);
+        let days_at = 4 * (4 + stations + 1 + entries);
+        StationLines { offsets: (4..5 + stations).map(number).collect(), lines: (5 + stations..5 + stations + entries).map(number).collect(), days: bytes[days_at..].to_vec() }
+    }
+
+    pub fn line_count(&self) -> usize {
+        self.lines.iter().max().map_or(0, |&line| line as usize + 1)
+    }
+
+    pub fn of(&self, station: usize) -> impl Iterator<Item = (u32, u8)> + '_ {
+        (self.offsets[station] as usize..self.offsets[station + 1] as usize).map(|at| (self.lines[at], self.days[at]))
+    }
+}
+
+/// The lines met so far on the way outwards from one point.
+pub struct SeenLines {
+    days: Vec<u8>,
+    touched: Vec<u32>,
+}
+
+impl SeenLines {
+    pub fn new(line_count: usize) -> SeenLines {
+        SeenLines { days: vec![0; line_count], touched: Vec::new() }
+    }
+
+    pub fn clear(&mut self) {
+        for &line in &self.touched {
+            self.days[line as usize] = 0;
+        }
+        self.touched.clear();
+    }
+
+    /// How many different lines were met.
+    pub fn count(&self) -> usize {
+        self.touched.len()
+    }
+
+    /// Adds the lines of a station; true if one of them was not there yet, for getting on or off, on some kind of day.
+    pub fn add(&mut self, lines: &StationLines, station: usize) -> bool {
+        let mut fresh = false;
+        for (line, days) in lines.of(station) {
+            let seen = &mut self.days[line as usize];
+            if days & !*seen != 0 {
+                if *seen == 0 {
+                    self.touched.push(line);
+                }
+                *seen |= days;
+                fresh = true;
+            }
+        }
+        fresh
+    }
+}
