@@ -72,7 +72,9 @@ The country stands in 111,715 larger tiles and 288,953 finer ones (where at leas
 
 ## Wrong stops, repaired on 23 December 2026
 
-`countries/czechia-repairs.json` holds three repairs (one coach arrival an hour early at Jihlava; PZ Rudná on lines 44 and 79 in Ostrava; Mikulovice near Znojmo). 61 trips on a workday and 30 at the weekend change; station and trip numbers stay. The files in `country-data/czechia/built` have them, the page gets them with the next common rebuild. `change-times.bin` is smaller because entries of 0 seconds inside one station are no longer kept.
+`countries/czechia-repairs.json` holds four repairs (one coach arrival an hour early at Jihlava; PZ Rudná on lines 44 and 79 in Ostrava; Mikulovice near Znojmo). 61 trips on a workday and 30 at the weekend change; station and trip numbers stay. The files in `country-data/czechia/built` have them, the page gets them with the next common rebuild. `change-times.bin` is smaller because entries of 0 seconds inside one station are no longer kept.
+
+The fourth, added the same day: Česká Lípa, U Hřbitova (town bus 207) had the place of the stop U Lesního hřbitova, 4 km away; OpenStreetMap has it between its neighbours.
 
 ## Lines carried on past New Year, 23 December 2026
 
@@ -95,4 +97,4 @@ Stations keep their numbers; 126 new ones follow at the end. No carried-on trip 
 
 ## Missing stops, 23 December 2026
 
-`walking/missing_stops.sh` added 510,245 walks; then 2,919 walks of the published version were put back. Residents in tiles 10 minutes or more too slow, mean of the day, 12 places: 769,000 → 35,000 for an average place, 3,073,000 → 442,000 for at least one place.
+`walking/missing_stops.sh` added 510,246 walks; then 2,944 walks of the published version were put back. Residents in tiles 10 minutes or more too slow, mean of the day, 12 places: 769,000 → 35,000 for an average place, 3,073,000 → 442,000 for at least one place.
