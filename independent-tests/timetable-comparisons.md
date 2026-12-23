@@ -38,3 +38,5 @@ Trips of a December weekday against the sample day in January, then against the 
 | Germany, single lines | 76 lines keep a few trips, so the fill day does not help: 4,002 trips become 1,155, of which 724 of the 4,002 have no replacement. Example Unna–Kamen Markt: 63 direct trips on 22 December, 4 on the map |
 | Trento–Malè railway | Trento to Cles agrees with the operator's table valid from 10 September 2026, 18 of 18 departures |
 | Others | Single trips only, or compared with the holiday week only (Belgium, Netherlands, Ireland) |
+| Cyprus | All seven files: no line shrinks between 7 and 21 January; every weekday trip of the six large ones is on the map |
+| Finland, long-distance coaches | Of 13 lines thinner than on 23 December, 30 of 282 trips have no replacement (OnniBus OB2, OB3, OB5, OB9, OB54, Helsinki 349BK); possibly holiday extras |
