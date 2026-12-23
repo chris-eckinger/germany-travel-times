@@ -17,6 +17,7 @@ import os
 import random
 import sys
 import zipfile
+import zoneinfo
 
 import numpy as np
 
@@ -60,6 +61,14 @@ def runs(feed, date):
     return services
 
 
+def ahead(feed, date):
+    """Seconds by which the French clock is ahead of the zone in the file's agency.txt."""
+    noon = datetime.datetime(int(date[:4]), int(date[4:6]), int(date[6:]), 12, tzinfo=datetime.timezone.utc)
+    offset = lambda zone: noon.astimezone(zoneinfo.ZoneInfo(zone)).utcoffset().total_seconds()
+    zone = next((row["agency_timezone"].strip() for row in table(feed, "agency") if row.get("agency_timezone", "").strip()), "Europe/Paris")
+    return int(offset("Europe/Paris") - offset(zone))
+
+
 clock = lambda text: sum(int(part) * unit for part, unit in zip(text.strip().split(":"), (3600, 60, 1))) if text and text.strip() else None
 away = lambda a, b, c, d: math.hypot((a - c) * 111195, (b - d) * 111195 * math.cos(math.radians(a)))
 LARGE = 2_000_000_000                                         # characters of stop_times.txt; lower it for a quick look
@@ -77,7 +86,8 @@ for number, kind in enumerate(KINDS):
         of_file[trip.split(":", 1)[0]].append(index)
     chosen = random.sample(sorted(of_file), min(12, len(of_file)))
     largest = sorted(of_file, key=lambda feed: -len(of_file[feed]))[number * 2:number * 2 + 2]      # two of the eight largest on each kind of day
-    chosen = largest + [feed for feed in chosen if feed not in largest]
+    other_clock = [feed for feed in of_file if ahead(feed, sources[feed]["dates"][kind])]      # always looked at
+    chosen = list(dict.fromkeys(largest + other_clock + chosen))
     for feed in chosen:
         with zipfile.ZipFile(f"{feeds}/{feed}/feed.zip") as archive:
             if max((entry.file_size for entry in archive.infolist() if entry.filename.lower().endswith("stop_times.txt")), default=0) > LARGE:
@@ -88,11 +98,15 @@ for number, kind in enumerate(KINDS):
         going = [trip for trip, row in trips.items() if row["service_id"] in services]
         picked = {ids[index].split(":", 1)[1].split("~")[0]: index for index in random.sample(of_file[feed], min(SAMPLE // 12, len(of_file[feed]))) if "~" not in ids[index]}
         other = set(random.sample(going, min(SAMPLE // 12, len(going))))
+        shift = ahead(feed, sources[feed]["dates"][kind])
+        if shift:
+            print(f"{kind} {feed}: {shift} s added to the published times")
+        shifted = lambda text: None if clock(text) is None else clock(text) + shift
         calls, stops = collections.defaultdict(list), {row["stop_id"].strip(): row for row in table(feed, "stops")}
         for row in table(feed, "stop_times"):
             trip = row["trip_id"].strip()
             if trip in picked or trip in other:
-                calls[trip].append((int(row["stop_sequence"]), row["stop_id"].strip(), clock(row["arrival_time"]), clock(row["departure_time"])))
+                calls[trip].append((int(row["stop_sequence"]), row["stop_id"].strip(), shifted(row["arrival_time"]), shifted(row["departure_time"])))
         for trip, index in picked.items():
             totals["A checked"] += 1
             mine = hops[limits[index]:limits[index + 1]]

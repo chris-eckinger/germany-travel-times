@@ -7,10 +7,12 @@ counts.json (trips per date). Times are seconds. What the many publishers do dif
   - stop events without a time get one between their neighbours (by distance travelled where given, else evenly);
   - frequencies.txt is written out as single trips;
   - trips that only have a time window (demand services without a timetable) have no times and drop out;
+  - a file whose agency.txt names a zone with another clock (Trenitalia France: UTC) is put on the French clock;
   - a file without calendar.txt or without calendar_dates.txt is fine; extended route types become the basic ones.
 Read as untrusted data: only the tables named here are unpacked, each into a new folder that is removed afterwards.
 """
 import concurrent.futures
+import datetime
 import json
 import os
 import shutil
@@ -18,9 +20,10 @@ import subprocess
 import sys
 import tempfile
 import zipfile
+import zoneinfo
 
 FIRST, LAST = "20261130", "20270214"              # the dates looked at
-TABLES = {"agency": "agency_id agency_name", "stops": "stop_id stop_name stop_lat stop_lon parent_station location_type",
+TABLES = {"agency": "agency_id agency_name agency_timezone", "stops": "stop_id stop_name stop_lat stop_lon parent_station location_type",
           "routes": "route_id agency_id route_short_name route_long_name route_type", "trips": "trip_id route_id service_id trip_headsign trip_short_name block_id",
           "stop_times": "trip_id arrival_time departure_time stop_id stop_sequence pickup_type drop_off_type shape_dist_traveled",
           "calendar": "service_id monday tuesday wednesday thursday friday saturday sunday start_date end_date",
@@ -78,6 +81,14 @@ def load(source, output):
         CREATE TABLE used AS SELECT DISTINCT trip_id FROM trips SEMI JOIN active USING(service_id);
         CREATE TABLE events AS SELECT trip_id, stop_id, stop_sequence::INTEGER AS place, {seconds('arrival_time')} AS arrival, {seconds('departure_time')} AS departure,
              coalesce(pickup_type,'0') AS pickup, coalesce(drop_off_type,'0') AS dropoff, try_cast(shape_dist_traveled AS DOUBLE) AS way FROM stop_times SEMI JOIN used USING(trip_id)""")
+    zones = [row[0] for row in connection.execute("SELECT DISTINCT agency_timezone FROM agency WHERE agency_timezone IS NOT NULL").fetchall()]
+    noons = [datetime.datetime.strptime(day, "%Y%m%d").replace(hour=12, tzinfo=datetime.timezone.utc) for day in (FIRST, LAST)]
+    ahead = {int((noon.astimezone(zoneinfo.ZoneInfo("Europe/Paris")).utcoffset() - noon.astimezone(zoneinfo.ZoneInfo(zone)).utcoffset()).total_seconds()) for zone in zones for noon in noons} or {0}
+    assert len(ahead) == 1, f"several clocks in one file: {zones}"
+    shift = ahead.pop()                                              # one number for all dates looked at, none of which is in summer time
+    if shift:                                                        # a trip past midnight keeps its date and gets times over 24:00; one before 0:00 would need the day before
+        assert shift > 0
+        connection.execute(f"UPDATE events SET arrival=arrival+{shift}, departure=departure+{shift}")
     connection.execute("UPDATE events SET arrival=coalesce(arrival,departure), departure=coalesce(departure,arrival) WHERE arrival IS NULL OR departure IS NULL")
     # times in between: by the way travelled if both ends have one, else by the number of stops
     connection.execute("""CREATE TABLE times AS WITH n AS (SELECT *, row_number() OVER w AS nr FROM events WINDOW w AS (PARTITION BY trip_id ORDER BY place)),
@@ -107,7 +118,7 @@ def load(source, output):
     counts = dict(connection.execute("SELECT date, count(*) FROM trips_out JOIN active USING(service_id) GROUP BY date ORDER BY date").fetchall())
     stops = connection.execute("""SELECT count(DISTINCT stop_id), min(try_cast(stop_lat AS DOUBLE)), max(try_cast(stop_lat AS DOUBLE)), min(try_cast(stop_lon AS DOUBLE)), max(try_cast(stop_lon AS DOUBLE)) FROM stops SEMI JOIN times USING(stop_id)""").fetchone()
     estimated = connection.execute("SELECT count(*) FILTER (WHERE estimated), count(*), count(*) FILTER (WHERE pickup='2') FROM times").fetchone()
-    json.dump({"trips_by_date": counts, "stops": stops[0], "bounds": stops[1:], "times_estimated": estimated[0], "times": estimated[1], "times_on_request": estimated[2], "repeated_trips": repeated}, open(f"{output}/counts.json", "w"))
+    json.dump({"clock_shift": shift, "trips_by_date": counts, "stops": stops[0], "bounds": stops[1:], "times_estimated": estimated[0], "times": estimated[1], "times_on_request": estimated[2], "repeated_trips": repeated}, open(f"{output}/counts.json", "w"))
     connection.close()
     shutil.rmtree(folder)
 
