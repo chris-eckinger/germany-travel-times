@@ -39,6 +39,7 @@
 | 5za | **Where does the time go?** The way in tenths, and the minutes each tenth takes, as heart doctors look for the narrow spot in an artery | method, for the card, suggestion | picture; on trips of 3 to 4 hours the first 10 km are 3% of the way and 14% of the time |
 | 5zb | **Where should I pick you up?** The best station for guests to a place, a short drive included, as a doctor tries out beforehand which narrow spot is worth opening | method, new answer for the card, suggestion | with 15 minutes at the wheel six in ten longer trips get at least 10 minutes shorter, typically 21; the nearest station gives 15 minutes on average, the best one 27 |
 | 5zc | **Where could we stop on the way?** Two maps added, from the start and to the goal, as a program finds the course of an artery between two points | method, new answer for two places, suggestion | 1,720 trips between cities: the cheapest city costs 6 minutes more on the way, the one nearest to the straight line 51; works with the maps the page has. As a list of names, not as a colour |
+| 5zd | **A rule of thumb:** a minute per kilometre, and something for each end, as emergency doctors guess a child's weight from its age | one sentence for the page's explanation, suggestion | within a quarter of the calculated time in 79% of 186,330 trips; two small towns cost as much as 180 km |
 | 6 | Few hours, few numbers, average body, double reading | methods | four failures or near misses, below |
 
 Unless noted: Germany, Monday-Thursday, "Overall" without the night, colours = the page's steps, every 81st tile (19,989).
@@ -1206,6 +1207,39 @@ The search takes practically as long as before. In dense countries 60 km bring i
 - Cities were the 47 of the first list; the picture uses all train stations and finds more, such as Erfurt, Kassel or Würzburg.
 - The page would need one place marked as start and one as goal. Today all places of a list count the same way. Whether two roles belong on this map is for the owner to say.
 
+## 5zd. A rule of thumb
+
+**Principle.** In an emergency nobody can weigh the child, but the dose depends on its weight. So doctors learn a sum they can do in their head, for example three times the age plus seven.
+
+**Sources.** From PubMed, abstracts only: [Kelly and others 2011](https://doi.org/10.1111/j.1742-6723.2010.01351.x), that sum: 45% of the guesses within a tenth of the true weight. [Graves and others 2014](https://doi.org/10.1016/j.resuscitation.2013.11.024), 37,114 children: another sum is best at each age. [Shah and Bavdekar 2017](https://doi.org/10.4103/ijmr.IJMR_837_14): a tool made in one country guesses too high in another.
+
+**Here (inspiration, one sentence).** How long does bus and train take in Germany, door to door?
+
+> **A minute per kilometre. For each end add: city nothing, town 1 hour, small town 1 1/2 hours, country 2 hours.**
+
+Kilometres as the crow flies. By residents within 5 km: city over 100,000, town over 20,000, small town over 5,000. Göttingen to Berlin, 260 km: 4 h 20 (calculated: 3 h 58). Small town to small town, 100 km apart: 4 h 40.
+
+![The rule against the calculated times](medical-imaging/thumb.png)
+
+**Tried** (`thumb.py`, `thumb_picture.py`). 94 places (47 cities, 47 random ones), 4,000 homes drawn by residents, trips over 20 km, average "Overall", Monday to Thursday, waiting included. Fitted on half of the places, judged on the other 186,330 trips; the numbers were then rounded by hand with both halves in view.
+
+| | Within a quarter of the calculated time | Middle error |
+|---|---|---|
+| the rule | 79% | 14% |
+| the same with the best fitting numbers | 83% | 12% |
+| one sum for all ends (80 min + 0.9 per km), from cities only | 69% | 17% |
+
+- **What it shows:** the kilometres cost about the same everywhere. The ends make the difference: two small towns cost 3 hours, as much as 180 km. Idea 5za found the same from the other side: the slowest part is nearly always at home.
+- **For the page:** a sentence in the explanation, or a guess to make before the map answers. It gives a feeling for the scale without a map.
+- **Not for calculating:** only half of the trips get the right colour. As a first picture it would be a false one.
+
+**Where it breaks down**
+- Germany only. Other countries need other numbers, as the tape for children does.
+- **Fast lines.** From main station to main station it can be far too long: Frankfurt to Berlin 7 hours, calculated 4 h 30. Between the centres of the 47 cities, over 100 km, that happens in 17% of the trips (over a quarter too long); 73% are right within a quarter. These are the very trips many people know, so the sentence would need "on a fast line up to a third less".
+- Between cities it is too short under 100 km and mostly too long over 400.
+- One in ten trips takes over 1 h 40 longer than the rule says, one in ten is that much shorter.
+- With waiting for the departure. Who leaves by the timetable is quicker.
+
 ## 6. Tried and dropped
 
 - **One number between average and longest trip** (`equal_dose.py`; "equivalent uniform dose" in radiotherapy, the power mean). Works, but is no news: `ideas/fair-division.md` (section 3) has shown that squaring leads to nearly the same places as "Short and fair". Left over: for large groups squaring does little (20 people: 10% of what is possible for the longest trip), the fourth power more (58%, for 15 minutes on average).
@@ -1315,7 +1349,7 @@ Searched in English, Chinese (few-view CT with an earlier picture as the base: f
 | Loading of X-ray pictures step by step, smallest visible difference, follow-up scans with less dose, travel time to hospitals, blood supply areas | one search each, nothing or one hit | open; the queries were too long |
 | Follow-up scans from an earlier picture | one search, three abstracts from PubMed | tried and dropped, section 6 |
 | X-ray pictures sent step by step over slow lines | one search, four abstracts | rough first, then finer, the part looked at first: the page does this already ([1995](https://doi.org/10.3349/ymj.1995.36.5.426) over the telephone, [2007](https://doi.org/10.1109/IEMBS.2007.4353633)) |
-| Who has found one thing stops looking ("satisfaction of search") | one search, two abstracts ([review 2021](https://doi.org/10.1186/s41235-021-00318-w)) | fits "a second area is often nearly as good", already found in `living-navigation`, 14: the visitor will stop at the first good area |
+| Who has found one thing stops looking ("satisfaction of search") | one search, two abstracts ([review 2021](https://doi.org/10.1186/s41235-021-00318-w)) | fits "a second area is often nearly as good", already found in `living-navigation`, 14: the visitor will stop at the first good area. Four more abstracts from PubMed ([2007](https://doi.org/10.1016/j.acra.2007.02.016), [2013](https://doi.org/10.1016/j.acra.2012.08.017), [2017](https://doi.org/10.1515/dx-2017-0001), [2021](https://doi.org/10.1016/j.joen.2020.11.001)): what helps doctors is a fixed list of what to look at |
 | Apgar score: five simple signs, 0 to 2 points each | one search, one abstract ([2005](https://doi.org/10.1097/00000542-200504000-00022)) | only for a ranking, which waits for the owner. The lesson: five signs anyone can check, one look, three classes |
 | Memory of pain: peak and end, duration neglect | six searches, five abstracts of use | tried and dropped, section 6; no study on travel found in PubMed |
 | Testing the field of vision with few flashes | two searches, two abstracts | neighbours tell where to start guessing: 20 to 38% fewer flashes for healthy eyes, none saved for sick ones ([2016](https://doi.org/10.1167/tvst.5.2.7), simulation). The same as with us: easy where the picture is smooth, no help at the difficult spots |
@@ -1339,8 +1373,10 @@ Searched in English, Chinese (few-view CT with an earlier picture as the base: f
 | Several ultrasound views laid on top of each other | one abstract from PubMed ([1997](https://doi.org/10.1016/s1361-8415(97)85009-8)) | averaging helps only once the views are lined up exactly. Nothing to test yet |
 | Course of a vessel between two points (minimal paths) | two short searches in English, one in Chinese (nothing usable); five abstracts | idea 5zc |
 | Several slices at once (simultaneous multislice), pictures filled from an older one | three abstracts: [2016](https://doi.org/10.1002/mrm.25897), [2016](https://doi.org/10.1109/EMBC.2016.7591591), [2011](https://doi.org/10.1088/0031-9155/56/11/011) | nothing new: several places in one search and reusing old pictures exist already |
-| A second finding is missed after the first (satisfaction of search) | two abstracts: [2017](https://doi.org/10.1515/dx-2017-0001), [2021](https://doi.org/10.1016/j.joen.2020.11.001) (teeth: a finding was lost in 20% of the readings once a second one was in the picture) | open: after the best place people may stop looking |
 | Ambulances and hospitals, Japanese | one search; one abstract, [2004](https://doi.org/10.4091/iken.14.1_125): the doctor meets the ambulance on the way, 20 to 30% shorter | exists as "Where can we join up on the way?" in `ideas/fair-division.md` |
+| Guessing a child's weight in an emergency | two searches, four abstracts | idea 5zd |
+| Putting microscope pictures together | one search, three abstracts from PubMed ([2009](https://doi.org/10.1093/bioinformatics/btp184), [2017](https://doi.org/10.1038/s41598-017-04567-y), [2024](https://doi.org/10.1038/s41598-024-59626-y)) | nothing for us: the work is finding out where a picture belongs, and our tiles know that |
+| Pictures sorted by breath or heartbeat (gating); many curves matched against a list (fingerprinting); kidney exchange in chains | one search each, one abstract each | nothing to test |
 | Window settings at the CT | one round, two abstracts, one search in Chinese (nothing) | idea 5p |
 | Colour maps of blood flow | one search | hint only: [narrowing the colour range](https://doi.org/10.1179/016164107x158956) until the healthy half looks even (2007, abstract) |
 | Preliminary reports that change later | one search | hint only: [a program that shows trainees what changed](https://doi.org/10.1007/s10278-015-9840-2) between first and final report (2015, title only) |
