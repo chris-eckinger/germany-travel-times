@@ -28,6 +28,7 @@ Working note, 23 December 2026. `SPEC.md` ranks above it. Nothing here is on the
 | 21 | **"Look here":** a link that shows one spot of the map to others | method (games), suggestion | works on the page: the link holds only the spot, and whoever opens it sees their own time to it; not tried with people |
 | 22 | **Undo** after a place is removed | method (games), suggestion | today a place taken away by its ✕ is gone, without a question; with the trial it comes back with name, weight and number; not tried with people |
 | 23 | **Answer first, then compute:** the tapped button changes before the map is worked out | method (games), suggestion | on a processor slowed four times the switches answer after 30 to 108 ms instead of 231 to 408 ms (five places); the map comes about as fast as before and is the same |
+| 24 | **To all places and back:** one button under + and − | method (games), suggestion | one tap instead of five or six to see all one's places, and a second tap leads back to exactly the view from before; not tried with people |
 | 7 | Request queue, smoothing, small fixed-size packing | methods | no gain, or too small |
 
 Measured on the trial page (14 countries) in Chromium at phone size on a shared 4-core computer with a local server. **No real phone.** "Right colour": the same of the page's colour fields as the exact value. "Coarse": one real tile for each cell of about 5 km².
@@ -676,6 +677,31 @@ The pictures were painted in peace afterwards; in the movement itself the colour
 **Would a visitor notice it, and miss it?** Nobody would name it. On slow phones the switches should feel quicker; on fast devices the difference is probably too small to see.
 
 **Where it breaks down.** For a moment the button already says "Evening" while the map still shows the old part of the day. Removing a place stays at about 190 ms. All numbers come from a slowed computer, not from a phone. Whoever tests the page right after a tap must ask `isComplete`, which now also waits for that frame.
+
+## 24. To all places and back (games; a literal method)
+
+**The principle.** In many games one key opens the whole map, and the same key leads back to the exact spot. Looking up where one is costs nothing, because the way back is sure.
+
+**Today on our page.** Whoever looks closely at a town no longer sees the own places. The page shows all of them only after a place is added, or a list or link is opened. The way out is pinching or the − button: from zoom 11 at Göttingen with Berlin, Frankfurt and Hamburg six taps on a phone, five on a laptop. Then the town has to be found again.
+
+**Trial** (`overview.patch`, for b27e2551, off by default, `#trials=1&overview=on`; `overview.js`). A small button under + and −. It is there only while a place is out of view. One tap shows all places, the next leads back. The way back ends as soon as the map is moved in any other way.
+
+![Left: looking closely at Göttingen, with the new button. Right: after one tap all three places, and the arrow back](../trials/games-film/overview.jpg)
+
+**Tried** at 390 x 844, 360 x 640 and 1366 x 768 without errors: back at the same middle and zoom every time (compared to three and two decimals); without places the button does not appear. The first version put Berlin and Hamburg under the open card; now the places go between the card and the colours.
+
+**Why not a small overview map in the corner?** [Hornbæk and others 2002](https://doi.org/10.1145/586081.586086) (abstract, 32 people, two maps): 80% preferred having one, but with one of the two maps they were faster without, and going back and forth between the two windows took time. [Burigat and others 2008](https://doi.org/10.1145/1409240.1409257) (abstract, mobile devices): it is worth its space only if it shows something useful for the search and the map itself gives too little orientation. Our map has names and borders, and little space on a phone.
+
+**Together with the signs at the edge (15).** The signs say where the places lie, the button brings them into view. The button also works with 49 places, where the signs become clutter.
+
+**Would a visitor notice it, and miss it?** Notice: yes, it appears just when a place leaves the picture. Miss: groups that compare several towns, probably; with one place hardly. My judgement, nobody was asked.
+
+**Where it breaks down.**
+
+- At 360 x 640 the open card leaves too little room: one of three places was to be seen, the others lay under the card or the colours. On the laptop the colours covered one of three.
+- The sign on the button has to be guessed; the words come only when a mouse rests on it, or from a screen reader.
+- The button is as small as + and − (29 pixels); for a finger that is tight.
+- A button that comes and goes can also distract.
 
 ## Reading: what is read and what is open
 

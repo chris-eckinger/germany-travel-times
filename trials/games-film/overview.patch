@@ -1,0 +1,96 @@
+diff --git a/docs/trial/main.js b/docs/trial/main.js
+index fbff524..31e68dc 100644
+--- a/docs/trial/main.js
++++ b/docs/trial/main.js
+@@ -568,7 +568,7 @@ function trialsChanged(before, byLink = false) {
+   if (changed.some((entry) => entry.restarts) || (changed.length && !searchIsReady)) { location.reload(); return; }
+   renderTrials();
+   if (!changed.length) return;
+-  refreshValues(); renderSwitches(); renderLegend(); renderSelection();
++  refreshValues(); renderSwitches(); renderLegend(); renderSelection(); renderOverviewButton();
+ }
+ function chooseTrials(choices) { const before = trial.choices; trial.choices = Object.assign({}, before, choices); trialsChanged(before); }
+ function tellTrials() {
+@@ -699,6 +699,7 @@ function renderMarkers() {
+   mapView.setPlaceMarkers(state.places.map((place, index) => ({ latitude: tiles.point(place.tile)[0] / 1e7, longitude: tiles.point(place.tile)[1] / 1e7, label: String(index + 1), title: place.name })), "ring", "outline");
+   mapView.setMarkerColour(settings.markerColour);
+   mapView.setPlaceOutlines(state.places.map((place) => tiles.outline(place.tile)));
++  renderOverviewButton();
+ }
+ function placesChanged() { heldBack = false; persist(); renderPlaces(); renderLists(); renderMarkers(); refreshValues(); outlinesOfPlaces().then(() => { renderPlaces(); renderSelection(); }).catch(() => { /* without outlines a place has no country */ }); }
+ 
+@@ -824,6 +825,37 @@ function addSelectionAsPlace() {
+   // Only when the page moved the map there and the visitor has not moved it since.
+   if (mapView.isWhereThePageBroughtIt() && mapView.map.getZoom() > settings.zoomAfterAdding) showSurroundings();
+ }
++// Trial "overview": a button that shows all places while one of them is out of view, and with the next tap the view from before.
++let viewBefore = null, overviewButton = null, isOverviewMove = false;
++// On phones the card and the colours lie on the map: the places go between them, if there is room.
++function freePadding() {
++  const box = mapView.map.getContainer().getBoundingClientRect(), card = element("selectionCard").hidden ? element("finder") : element("selectionCard");
++  const top = card.getBoundingClientRect().bottom - box.top + 24, bottom = box.bottom - element("legend").getBoundingClientRect().top + 24;
++  return narrowScreen.matches && box.height - top - bottom > 90 ? { top, bottom, left: 30, right: 60 } : 40;
++}
++function setUpOverview() {
++  const { map } = mapView, box = document.createElement("div"); overviewButton = document.createElement("button");
++  box.className = "maplibregl-ctrl maplibregl-ctrl-group"; overviewButton.type = "button"; overviewButton.id = "overviewButton"; overviewButton.hidden = true; box.append(overviewButton); box.hidden = true;
++  map.addControl({ onAdd: () => box, onRemove: () => box.remove() }, "top-right");
++  overviewButton.onclick = () => {
++    if (viewBefore) { const view = viewBefore; viewBefore = null; map.easeTo({ ...view, duration: matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 600 }); return; }
++    const view = { center: map.getCenter(), zoom: map.getZoom() };
++    isOverviewMove = true; map.fitBounds(placesBounds(), { padding: freePadding(), maxZoom: settings.zoomAfterAdding, duration: matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 800 }); isOverviewMove = false; viewBefore = view; renderOverviewButton();
++  };
++  map.on("movestart", () => { if (!isOverviewMove) viewBefore = null; });      // any other movement, by hand or by the page, ends the way back
++  map.on("moveend", renderOverviewButton);
++}
++function renderOverviewButton() {
++  if (!overviewButton) return;
++  const { map } = mapView, { clientWidth, clientHeight } = map.getContainer();
++  const isOut = state.places.some((place) => { const [latitude, longitude] = tiles.point(place.tile), { x, y } = map.project([longitude / 1e7, latitude / 1e7]); return x < 0 || y < 0 || x > clientWidth || y > clientHeight; });
++  if (!state.places.length) viewBefore = null;
++  overviewButton.hidden = overviewButton.parentElement.hidden = trialChoice("overview") !== "on" || !viewBefore && !isOut;
++  const label = viewBefore ? "Back to where you were" : state.places.length === 1 ? "Show your place" : "Show all your places";
++  if (overviewButton.title !== label) { overviewButton.title = label; overviewButton.setAttribute("aria-label", label); overviewButton.innerHTML = viewBefore
++    ? '<svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3 3 7l4 4"/><path d="M3 7h7a4 4 0 0 1 0 8H7"/></svg>'
++    : '<svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 6V2h4M12 2h4v4M16 12v4h-4M6 16H2v-4"/><circle cx="6.5" cy="7" r="1" fill="currentColor"/><circle cx="11.5" cy="11" r="1" fill="currentColor"/></svg>'; }
++}
+ function showSurroundings() { mapView.map.fitBounds(placesBounds(), { padding: 40, maxZoom: settings.zoomAfterAdding, duration: matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 800 }); }
+ 
+ function showTooltip(latitude, longitude, x, y) {
+@@ -1140,7 +1172,7 @@ async function start() {
+     onMoving: () => { if (regionMap) { regionMap.moving(); drawWhileMoving(); } },
+     onBackground: (isAvailable) => { if (!isAvailable) showFinderNote("The background map is not answering. Everything else works; search for a place to find your way.", true); },
+   });
+-  renderTrials(); placePanelParts(); narrowScreen.addEventListener("change", placePanelParts);
++  setUpOverview(); renderTrials(); placePanelParts(); narrowScreen.addEventListener("change", placePanelParts);
+   addEventListener("hashchange", () => { const before = trial.choices; readTrials(); trialsChanged(before, true); if (searchIsReady && new URLSearchParams(location.hash.slice(1)).has("trials")) tellTrials(); });
+   onTrickling((isTrickling) => { pageTrickles = isTrickling; renderStartNote(); });
+ 
+diff --git a/docs/trial/settings.js b/docs/trial/settings.js
+index 31435ff..fd68cd0 100644
+--- a/docs/trial/settings.js
++++ b/docs/trial/settings.js
+@@ -182,7 +182,9 @@ export const TICKET_MODES = [{ key: "all", label: "All connections" }, { key: "d
+ // key is the part of the address (&strength=80), default the option that is the page's own setting. The code the trial
+ // changes asks trialChoice(key). restarts: true for one that the page has to start again for.
+ // look: what to look for, one short sentence.
+-export const TRIALS = [];
++export const TRIALS = [
++  { key: "overview", label: "All places and back", options: [{ key: "off", label: "Not offered" }, { key: "on", label: "A button under + and −" }], default: "off", look: "Zoom in until a place is out of view. Tap the new button, then tap it again." },
++];
+ export const ACROSS_PLACES = [{ key: "average", label: "On average" }, { key: "longest", label: "Longest trip" }];
+ export const DIRECTIONS = [{ key: "from", label: "← from the places" }, { key: "to", label: "→ to the places" }];
+ 
+diff --git a/docs/trial/style.css b/docs/trial/style.css
+index a31f2ea..c40907d 100644
+--- a/docs/trial/style.css
++++ b/docs/trial/style.css
+@@ -126,6 +126,8 @@ body.comparing #legendScale, body.comparing .filterRow { display: none; }
+ .quietText { color: var(--ink2); }
+ #startNote { position: absolute; z-index: 5; top: 14px; left: calc(var(--side-width) + 50%); transform: translateX(calc(-50% - var(--side-width) / 2)); max-width: min(520px, calc(100vw - var(--side-width) - 90px)); background: var(--surface); border: 1px solid var(--border); border-radius: 9px; padding: 9px 14px; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.15); }
+ #startNote.failure { color: var(--failure); border-color: var(--failure); }
++#overviewButton { display: grid; place-items: center; color: #333; }
++#overviewButton[hidden], .maplibregl-ctrl[hidden] { display: none; }
+ .maplibregl-ctrl-attrib { font-size: 11px; }
+ .maplibregl-ctrl-attrib-inner { max-height: 45vh; overflow-y: auto; }
+ #creditsButton { padding: 0; border: 0; background: none; color: inherit; font-size: inherit; text-decoration: underline; }
