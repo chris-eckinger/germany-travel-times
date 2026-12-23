@@ -30,7 +30,7 @@ tile = np.concatenate([seen["cell_of"](now), wanted["tile"][missing]])
 stations = np.concatenate([now["access_stations"].astype(np.int64), station[missing]])
 times = np.concatenate([now["access_seconds"].astype(np.int64), seconds[missing]])
 order = np.lexsort((times, stations, tile))
-order = order[np.r_[True, (tile[order][1:] != tile[order][:-1]) | (stations[order][1:] != stations[order][:-1])]]
+order = order[np.r_[True, (tile[order][1:] != tile[order][:-1]) | (stations[order][1:] != stations[order][:-1])][:len(order)]]          # a link may have no walk at all
 order = order[np.lexsort((stations[order], times[order], tile[order]))]
 tiles, starts = np.unique(tile[order], return_index=True)
 write_container(path, "link-tiles", {"h3_low": (tiles & np.uint64(0xFFFFFFFF)).astype("<u4"), "h3_high": (tiles >> np.uint64(32)).astype("<u4"), "access_offsets": np.r_[starts, len(order)].astype("<u4"),
