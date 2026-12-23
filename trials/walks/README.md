@@ -92,6 +92,18 @@ Browser engine in Node, new tile step, 4 places both ways, best of 4 runs each, 
 - **Thinned** means without walks that can never be of use (`trials/useless-walks`, branch `claude/ideas-genetics-search`): 13% fewer as built, 15% without the 4 km part, 19% on today's lists. 4 s for Germany. Same results: with the engine's two inaccuracies taken away 0 of 700 million values differ, as it is 13 of 700 million, by one minute (6 places, three of them villages with the 4 km part; Monday to Thursday both ways, Saturday one way each). It holds only for the timetable it was made with.
 - **Thinned, the walks without the 4 km part are as large as today's;** with it 24% larger.
 
+**A second way of thinning, by winners** (`trials/games-film/kept-winners.c`, branch `claude/ideas-games-film`): keep only the walks that were best in some hour for one of eight earlier places, to or from. Tested on the lists as built, every hour, the three villages below and four random places, the thinned list also at the place itself:
+
+| | Walks kept | Size | Residents x hours in another colour | Largest single error |
+|---|---|---|---|---|
+| Proof (`trials/useless-walks`) | 87% | 33.7 MB | none | 1 min |
+| Winners of Monday to Thursday, Saturday and Sunday | 61% | 23.3 MB | 0 to 0.03% | 2 h 27 (Monday to Thursday), 4 h (Saturday) |
+| Winners of Monday to Thursday only | 56% | 21.5 MB | 0 to 0.05%; used on a Sunday up to 2.7% | 3 h 30; on a Sunday over 8 h |
+
+- **The villages keep their gains** with both ways: with winners at most 3 minutes longer in any hour, on the four routes tried per village.
+- **Winners lose rare connections,** nearly always in the evening and at night, and nothing in the result shows it. They also hold only for the choice of trains they were found with: with regional trains only, other walks win (not tried). The proof still holds when whole trips are left out.
+- **Advice:** the proof for the published lists. Winners at most for a first quick picture that the exact one replaces.
+
 **Three villages,** door to door, without and with the 4 km part, mean of the hours 5 to 19 (`SHOW=` with `real_tables.c`; connections by hand with a plain search). They are among the ones that gain most.
 
 | | without | with |
