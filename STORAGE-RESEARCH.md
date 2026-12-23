@@ -172,3 +172,22 @@ Kinds of day, directions and tickets: all 16 combinations, for all of Germany an
 This check found a fault first: after some orders of switches a third of the places had no connection in one region. A region's tiles were made twice when the walks around a place ended at the wrong moment, and tiles already given back were used again. It came to light through the kept lists (8 of 8 visits in the forced order); the present tile worker, which holds a region's tiles in one place only, gives 0 of 8.
 
 2.8 million sums and all gaps were equal to a new calculation, bit for bit. With weights such as 0.3 the last digits can differ after a place is taken out, because adding and subtracting rounds. Not tested: Firefox, Safari, a real phone.
+
+### On the published state of 23 December (b27e2551: 21 countries, Paris and Lyon)
+
+The same list and view, region map without drawing, Chromium, one run each; phone size with the page's thread slowed four times. "Once more": a visit after the first.
+
+| | Laptop size | Phone size |
+|---|---|---|
+| Worked out anew, seconds until complete | 42 to 50 | 54 to 67 |
+| Once more, seconds | 0.5 to 0.6 | 0.9 to 1.1 |
+| One place taken out, next visit, seconds | 4.3 | 6.1 |
+| Another weight for one place, next visit, seconds | 4.7 | 6.0 |
+| Highest memory of the page's process, anew | 1,759 MB | 1,487 MB |
+| The same, once more | 373 MB | 329 MB |
+
+Stored: 5.5 MB for all of Germany from far away, 8.3 MB with the Berlin area. Limits: 40 MB for a list (15 on phones); 600 MB for all kept searches and lists together (200 on phones), and never more than half of what the browser would still give. When a list is too large, what was seen longest ago goes; when the store is full, the search or list used longest ago.
+
+When it is out of date: the marks of the map's files, of the timetables and of the additional sets decide, as for kept searches; the lists have no mark of their own. If an additional set cannot be loaded in a visit, that visit has another version, and what was kept before is removed.
+
+A list that is left before it is complete keeps its finished part, also when the page is hidden: of all of Germany the first 20 of 96 pieces were there after 31 s, and after 0.5 s when coming back. If the browser is closed at once, that part can be lost.
