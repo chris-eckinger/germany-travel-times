@@ -89,3 +89,16 @@ Same values: 1 place (from and to), 3 at phone size, 5 and 12; after the workers
 The landing and the phone times were measured before the merge with ed997de. Not tested: lists above 12 places (their
 search came later), Firefox and Safari, real devices.
 On this branch web/ is the new page as in 7a74967. Merge that commit, not the branch: the branch lacks later changes of the published web/.
+
+## 23 December, evening: "D-Ticket only", the helpers' queue, quicker first colours
+
+| from | what came of it |
+|---|---|
+| timetables, additional sets | The first region files of Paris and Lyon ignored the ticket. Found by comparing with the full search (186,567 of 196,786 tiles wrong to Paris on a Friday), repaired by them, no difference since. |
+| browser session | The page stopped in Safari because two jobs of a helper could overlap. The engine and the loader were unchanged between the last good and the first bad state, which ruled them out. Their queue is in. It costs about 1 s of 36 s at 4 Mbit/s: a waiting job starts its download only in its turn. |
+| tester | Kept calculations were deleted at every visit, because the page lies at / and its program in page/. The address now comes from the program's own place. |
+| perception | First colours after 36.5 s instead of 75.4 s at 4 Mbit/s (2 runs each) and 9.4 s instead of 27.8 s at 10 Mbit/s (1 run each); phone size, a place tapped 8 s after opening. Nothing gained on a fast line. Their own figures are better (15 s instead of 43 s); in their measurement the street map came past the slow line, in this one only what the page's own server sends is slowed as well, so the difference is not explained. |
+| tiles | The map could stay unfinished after quick switching; their check fails 9 of 10 times without the cure and passes with it. |
+| astronomy, games and film, reading maps, interface | Twelve trials side by side, all off. One fault found by the reading session: the class of the summits had no size in the memory count, so every fine tile out of view was thrown away. |
+
+Learned: checks that read files by a fixed name or write under a fixed storage name break silently when the packing renames them. Four of them waited for something that could no longer come; none of it was a fault of the page.

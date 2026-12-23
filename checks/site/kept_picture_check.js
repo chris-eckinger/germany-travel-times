@@ -5,9 +5,10 @@
 const fs = require("fs"), os = require("os"), path = require("path"), playwright = require("playwright"), { serve, address } = require("./serve.js");
 const engine = process.argv[2] || "chromium", root = path.join(__dirname, "../.."), web = path.join(root, "web"), docs = path.join(root, "docs"), trial = path.join(docs, "trial"), folder = fs.mkdtempSync(path.join(os.tmpdir(), "kept-picture-"));
 // The trial's folder of regions has the mark of its data in its name.
-const link = (from, name) => { const to = path.join(folder, name.startsWith("regions-") ? "regions" : name); fs.rmSync(to, { force: true, recursive: true }); fs.symlinkSync(path.join(from, name), to); };
+const link = (from, name) => { const to = path.join(folder, /^regions-[0-9a-f]{16}/.test(name) ? "regions" : name); fs.rmSync(to, { force: true, recursive: true }); fs.symlinkSync(path.join(from, name), to); };
 for (const name of fs.readdirSync(docs)) link(docs, name);
 for (const name of fs.readdirSync(trial)) if (!/\.(js|html|css)$/.test(name)) link(trial, name);
+link(path.join(root, "prototype"), "tiles.wasm");      // packed under a name by its content
 for (const name of fs.readdirSync(web)) link(web, name);
 fs.writeFileSync(path.join(folder, "check.html"), "<!doctype html><title>check</title>");
 let failed = 0, count = 0;

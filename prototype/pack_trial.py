@@ -5,7 +5,7 @@ ticket=<address>: the page that has "D-Ticket only", seen from the one packed he
 <region folder>: the output of build_regions.mjs for the same data. Everything the page can ask for is copied, so that the trial does not depend on
 later updates of the site; only the libraries are those of the site, one folder up. The trial keeps nothing where the public page looks: every name in
 the browser's storage is its own. The regions lie in a folder named after their content, so no browser mixes them with older ones."""
-import json, pathlib, re, shutil, sys
+import hashlib, json, pathlib, re, shutil, sys
 site, regions, target = (pathlib.Path(one).resolve() for one in sys.argv[1:4]); otherDays = "--other-days" in sys.argv; ticketPage = next((one[7:] for one in sys.argv if one.startswith("ticket=")), "")
 here = pathlib.Path(__file__).resolve().parent; web = here.parent / "web"
 if target.exists() and any(target.iterdir()): sys.exit("The target folder is not empty")
@@ -54,10 +54,24 @@ change(r'"(vendor/|icon-|legal-notice|privacy)', r'"../\1')
 change(r'(<div id="panelBody">\n)', r'\1      <section><div class="note" id="trialNote"><b>Trial.</b> ' + MISSING + "</div></section>\n")
 (target / "index.html").write_text(page)
 for name in ("style.css", "overview.json", "lists.json"): shutil.copyfile(web / name, target / name)
-shutil.copyfile(here / "tiles.wasm", target / "tiles.wasm")
+# The program for the tiles is named by its content: a page of before and a page of now never get each other's.
+engine = f"tiles-{hashlib.sha256((here / 'tiles.wasm').read_bytes()).hexdigest()[:10]}.wasm"; shutil.copyfile(here / "tiles.wasm", target / engine)
+text = (target / "regionmap.js").read_text()
+if text.count('"tiles.wasm"') != 1: sys.exit("regionmap.js has changed: tiles.wasm")
+(target / "regionmap.js").write_text(text.replace('"tiles.wasm"', f'"{engine}"'))
 for name in ("manifest.json", "countries.json", "regions.json"): shutil.copyfile(site / name, target / name)
 for key in sets: shutil.copyfile(site / f"regions-set-{key}.json", target / f"regions-set-{key}.json")
 shutil.copytree(regions, target / folder)
+# The trial "minutes on the map": its files fit one state of the tiles only. After new tiles they are made anew (build_summits.mjs on claude/ideas-astro-physics), and mark.txt with them.
+summits = here / "summits"
+if (summits / "mark.txt").read_text().strip() == index["mark"]:
+    # The files are named after their content: browsers keep data files for good, and the choice of towns can change while the tiles stay the same.
+    found = json.loads((summits / "summits.json").read_text())
+    def named(file): data = (summits / file).read_bytes(); name = f"{file[:-4]}.{hashlib.sha256(data).hexdigest()[:10]}.bin"; (target / folder / name).write_bytes(data); return name
+    found["file"] = named("s.bin")
+    for one in found["sets"].values(): one["file"] = named(one["file"])
+    (target / folder / "summits.json").write_text(json.dumps(found, ensure_ascii=False, separators=(",", ":")))
+else: sys.exit("prototype/summits was made for other tiles: make it anew, or take the trial \"summits\" out of settings.js and this step out of here")
 
 # The data files the page can ask for: stations, outlines and links (names, search, borders), and the timetables cut into regions.
 wanted = set()
