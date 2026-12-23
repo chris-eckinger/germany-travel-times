@@ -2,6 +2,7 @@
 // Every ride and every station is visited once for all places; the arrivals of the places ("columns") lie side by side.
 //   Row: "leave at", and per column the earliest arrival when leaving at that time or later. So going up a station's list the times
 //   fall and no column ever rises; a row is kept when it is better than the row before it in at least one column.
+//   All memory comes from the engine's own region, in front of the profiles of the place that is read last (wide_column).
 //   Reading one column and keeping the rows where it falls gives exactly the pairs the engine keeps for that place alone.
 #ifndef COLUMNS
 #define COLUMNS 4
@@ -11,8 +12,9 @@ typedef int32_t WideFast __attribute__((vector_size(4 * COLUMNS), aligned(16)));
 #define WIDE_NEVER 0xFFFFFF                    /* the largest arrival that fits a packed number */
 typedef struct { int32_t leave; Wide arrive; } Row;
 typedef struct { WideFast newest, second, boarding; int32_t newest_leave, second_leave, boarding_leave; uint32_t block, count : 24, room : 8; } WideState;
-static WideState *wide_states; static WideFast *wide_seats[3], *wide_walks; static uint8_t *wide_walk_number; static int32_t wide_seat_room[3];
-static uint8_t *wide_heap; static size_t wide_top, wide_room; static uint32_t wide_free[32];
+#define WIDE_WALK_LIMIT 4096                   /* stations near the places of one search */
+static WideState *wide_states; static WideFast *wide_seats[3], *wide_walks; static uint16_t *wide_walk_number;
+static size_t wide_start; static uint32_t wide_free[32];
 #define wide_min(a, b) __builtin_elementwise_min((WideFast)(a), (WideFast)(b))
 #define wide_max(a, b) __builtin_elementwise_max((WideFast)(a), (WideFast)(b))
 #define wide_all(value) ((WideFast){ 0 } + (value))
@@ -28,11 +30,11 @@ static inline __attribute__((always_inline)) int wide_any(WideFast mask) {
     typedef long long Two __attribute__((vector_size(16))); const Two two = (Two)half; return (two[0] | two[1]) != 0;
 #endif
 }
-static inline Row *rows_of(const WideState *state) { return (Row *)(wide_heap + (size_t)state->block * 16); }
+static inline Row *rows_of(const WideState *state) { return (Row *)(block_base + (size_t)state->block * 16); }
 static uint32_t wide_take(int32_t room) {
-    if (wide_free[room]) { const uint32_t block = wide_free[room]; wide_free[room] = *(uint32_t *)(wide_heap + (size_t)block * 16); return block; }
-    const size_t bytes = ((sizeof(Row) << room) + 15) & ~(size_t)15; if (wide_top + bytes > wide_room) { out_of_memory = 1; return 0; }
-    const uint32_t block = (uint32_t)(wide_top >> 4); wide_top += bytes; return block;
+    if (wide_free[room]) { const uint32_t block = wide_free[room]; wide_free[room] = *(uint32_t *)(block_base + (size_t)block * 16); return block; }
+    const size_t at = (size_t)take_memory(sizeof(Row) << room); if (!at) { out_of_memory = 1; return 0; }
+    return (uint32_t)((at - block_base) >> 4);
 }
 static inline WideFast wide_arrival(WideFast packed) { return packed >> CHANGE_UNIT_BITS; }
 static inline WideFast wide_pack(WideFast arrival, int32_t units) { return (arrival << CHANGE_UNIT_BITS) + (CHANGE_UNIT_LIMIT - units) | ((arrival == WIDE_NEVER) & 127); }
@@ -46,7 +48,7 @@ static __attribute__((noinline)) void wide_insert_anywhere(WideState *state, int
         const int32_t room = state->room ? 1 << state->room : 0;
         if (count + 1 > room) {
             const int32_t bigger = state->room ? state->room + 1 : 2; const uint32_t block = wide_take(bigger); if (!block) return;
-            Row *moved = (Row *)(wide_heap + (size_t)block * 16); if (count) __builtin_memcpy(moved, rows, sizeof(Row) * (size_t)count);
+            Row *moved = (Row *)(block_base + (size_t)block * 16); if (count) __builtin_memcpy(moved, rows, sizeof(Row) * (size_t)count);
             if (state->room) { *(uint32_t *)rows = wide_free[state->room]; wide_free[state->room] = state->block; }
             rows = moved; state->block = block; state->room = (uint32_t)bigger;
         }
@@ -141,28 +143,46 @@ static inline __attribute__((always_inline)) void wide_scan_hops(const int32_t r
 static __attribute__((noinline)) void wide_scan_to(void) { wide_scan_hops(0); }
 static __attribute__((noinline)) void wide_scan_from(void) { wide_scan_hops(1); }
 // The search for COLUMNS places, each a list of stations with walking seconds, extended by the footpaths as scan() does it.
-static void wide_scan(int32_t direction, const int32_t *counts, const int32_t *const *stations, const int32_t *const *seconds) {
+// Returns 0, -1 without enough memory, -3 with too many stations near the places (then search one by one).
+static int32_t wide_scan(int32_t direction, const int32_t *counts, const int32_t *const *stations, const int32_t *const *seconds) {
     const int32_t states = station_count + twin_count;
-    if (!wide_states) { wide_states = aligned_alloc(64, sizeof(WideState) * (size_t)states + 64 - sizeof(WideState) * (size_t)states % 64); wide_walks = aligned_alloc(64, sizeof(WideFast) * 65536); wide_walk_number = malloc((size_t)station_count); wide_room = (size_t)3 << 30; wide_heap = mmap(0, wide_room, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_NORESERVE, -1, 0); }
-    out_of_memory = 0; wide_top = 16; for (int at = 0; at < 32; at++) wide_free[at] = 0;
+    if (!profile_memory_start) profile_memory_start = heap_top;
+    if (!wide_states) {
+        discard_profiles();
+        wide_states = allocate_for_engine(sizeof(WideState) * (size_t)states); wide_walks = allocate_for_engine(sizeof(WideFast) * WIDE_WALK_LIMIT); wide_walk_number = allocate_for_engine(sizeof(uint16_t) * (size_t)station_count);
+        for (int32_t day = 0; day < 3; day++) wide_seats[day] = allocate_for_engine(sizeof(WideFast) * (size_t)day_copies[day].trip_count);
+        if (!wide_states || !wide_walks || !wide_walk_number || !wide_seats[0] || !wide_seats[1] || !wide_seats[2]) return -1;
+        wide_start = heap_top;
+    }
+    profile_memory_start = wide_start; discard_profiles(); out_of_memory = 0; for (int32_t at = 0; at < 32; at++) wide_free[at] = 0;
     for (int32_t at = 0; at < states; at++) { WideState *state = &wide_states[at]; state->newest = state->second = state->boarding = wide_all(0x7fffffff); state->newest_leave = state->second_leave = state->boarding_leave = EXHAUSTED; state->count = 0; state->room = 0; state->block = 0; }
-    for (int day = 0; day < 3; day++) { const int32_t trips = day_copies[day].trip_count; if (wide_seat_room[day] < trips) { wide_seats[day] = aligned_alloc(64, sizeof(WideFast) * ((size_t)trips + 4) / 64 * 64 + 64); wide_seat_room[day] = trips; } for (int32_t trip = 0; trip < trips; trip++) wide_seats[day][trip] = wide_all(WIDE_NEVER); }
+    for (int32_t day = 0; day < 3; day++) for (int32_t trip = 0; trip < day_copies[day].trip_count; trip++) wide_seats[day][trip] = wide_all(WIDE_NEVER);
     for (int32_t word = 0; word < (station_count + 31) / 32; word++) walk_marks[word] = 0;
-    int numbers = 0;
-#define WALK(station, value) do { const int32_t s_ = (station), v_ = (value); if (!(walk_marks[s_ >> 5] >> (s_ & 31) & 1)) { walk_marks[s_ >> 5] |= 1u << (s_ & 31); if (numbers == 256) { fprintf(stderr, "too many stations near the places\n"); exit(1); } wide_walk_number[s_] = (uint8_t)numbers; wide_walks[numbers++] = wide_all(WIDE_NEVER); } WideFast *w_ = &wide_walks[wide_walk_number[s_]]; if (v_ < (*w_)[column]) (*w_)[column] = v_; } while (0)
-    for (int column = 0; column < COLUMNS; column++) for (int32_t at = 0; at < counts[column]; at++) { const int32_t station = stations[column][at], walk = seconds[column][at]; WALK(station, walk); for (int32_t footpath = footpath_offsets[station]; footpath < footpath_offsets[station + 1]; footpath++) WALK(footpath_targets[footpath], walk + footpath_seconds[footpath]); }
+    int32_t numbers = 0;
+#define WALK(station, value) do { const int32_t s_ = (station), v_ = (value); \
+        if (!(walk_marks[s_ >> 5] >> (s_ & 31) & 1)) { if (numbers == WIDE_WALK_LIMIT) return -3; walk_marks[s_ >> 5] |= 1u << (s_ & 31); wide_walk_number[s_] = (uint16_t)numbers; wide_walks[numbers++] = wide_all(WIDE_NEVER); } \
+        WideFast *w_ = &wide_walks[wide_walk_number[s_]]; if (v_ < (*w_)[column]) (*w_)[column] = v_; } while (0)
+    for (int32_t column = 0; column < COLUMNS; column++) for (int32_t at = 0; at < counts[column]; at++) {
+        const int32_t station = stations[column][at], walk = seconds[column][at]; WALK(station, walk);
+        for (int32_t footpath = footpath_offsets[station]; footpath < footpath_offsets[station + 1]; footpath++) WALK(footpath_targets[footpath], walk + footpath_seconds[footpath]);
+    }
 #undef WALK
     if (direction == DIRECTION_TO_PLACE) wide_scan_to(); else wide_scan_from();
+    profile_memory_start = release_floor = heap_top;       // the rows stay; the profiles of one place at a time lie behind them
+    return out_of_memory ? -1 : 0;
 }
 // Puts one column into the engine's own profiles, as if scan() had been called for that place. today_only leaves out the pairs that no
 // question of the tile step reaches ("to the place": leaving tomorrow).
-static void wide_column(int32_t column, int32_t direction, int today_only) {
-    scan_direction = direction; hourly_minutes_ready = 0; if (!profile_memory_start) profile_memory_start = heap_top;
-    discard_profiles(); Pair found[8192]; const int32_t latest = today_only && direction == DIRECTION_TO_PLACE ? DAY_SECONDS + CHANGE_UNIT_LIMIT * CHANGE_UNIT_SECONDS + 65536 * 2 : NEVER;
+static int32_t wide_column(int32_t column, int32_t direction, int32_t today_only) {
+    scan_direction = direction; hourly_minutes_ready = 0; discard_profiles();
+    const int32_t latest = today_only && direction == DIRECTION_TO_PLACE ? DAY_SECONDS + CHANGE_UNIT_LIMIT * CHANGE_UNIT_SECONDS + 65536 * 2 : NEVER;
     for (int32_t at = 0; at < station_count; at++) {
-        const WideState *wide = &wide_states[at]; const Row *rows = rows_of(wide); int32_t count = 0, last = WIDE_NEVER << CHANGE_UNIT_BITS;
-        for (uint32_t row = 0; row < wide->count; row++) { const int32_t arrive = rows[row].arrive[column]; found[count].leave = rows[row].leave; found[count].arrive = arrive; if (arrive < last) { last = arrive; if (rows[row].leave <= latest) count++; } }
-        StationState *state = &station_states[at]; state->count = (uint32_t)count; if (!count) continue;
-        Pair *pairs = take_memory(sizeof(Pair) * (size_t)count); state->block = (uint32_t)(((size_t)pairs - block_base) >> 4); __builtin_memcpy(pairs, found, sizeof(Pair) * (size_t)count);
+        const WideState *wide = &wide_states[at]; if (!wide->count) continue;
+        const Row *rows = rows_of(wide); int32_t count = 0, last = WIDE_NEVER << CHANGE_UNIT_BITS;
+        Pair *pairs = take_memory(sizeof(Pair) * (size_t)(wide->count + 1)); if (!pairs) return -1;
+        for (uint32_t row = 0; row < wide->count; row++) { const int32_t arrive = rows[row].arrive[column]; pairs[count].leave = rows[row].leave; pairs[count].arrive = arrive; const int32_t is_new = arrive < last; last = is_new ? arrive : last; count += is_new & (rows[row].leave <= latest); }
+        StationState *state = &station_states[at]; state->count = (uint32_t)count; state->block = (uint32_t)(((size_t)pairs - block_base) >> 4);
+        heap_top = (size_t)pairs + ((sizeof(Pair) * (size_t)count + 15) & ~(size_t)15);           // what was not needed goes back
     }
+    return 0;
 }
