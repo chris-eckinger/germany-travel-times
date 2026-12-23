@@ -306,3 +306,11 @@ SAME_CHANGE=120 WALK_ON=1 ./check <inputs> 0 1 keep.u8 948708,1173927
 - About 150 trips have a ride 5 minutes or more too short that nothing makes good, faster than 70 km/h in a straight line. Mostly single school and village buses.
 - The effect on the map was not measured. With so few trips it can only be a few places at a few hours. Not worth a repair of its own; the program (`trials/single-wrong-times/`) takes under two minutes per country and can be run once for a new one.
 - Blind for: stops with fewer than 8 trips in a row the same way (5 to 14% of the pairs), and errors that all trips of a line share.
+
+**Holes in the rhythm: did not work** (from genetics: filling unread places from relatives who share the stretch around them; textbook knowledge). A direction runs every 30 minutes, one departure is left out, and Friday has exactly that one: a sign that a trip got lost on the other days. Looked for in 13 countries, Monday to Thursday against Friday and back.
+
+- Found: 2 whole trips. That sounds good, but means little: of 3,651 trips taken out on purpose in five countries, the search found 158 (4%). In 27% of the cases the missing trip left three or more holes; the rest ran in no even rhythm, or beside other lines.
+- So it says nothing about whether trips are missing. Comparing the days or two editions directly ("Has something silently gone missing?" in `ideas/living-navigation.md`) is the better way.
+- One by-product: nearly all holes are there on both kinds of day (Germany 14,750, of which Friday fills 30). They look intended, or are the same mistake on both days; this cannot tell them apart.
+
+Read for it: [Recurring Public Transit Schedules](https://arxiv.org/abs/2606.14713) (2026, results in the text, the rest searched by keyword). It sorts the dates of a timetable by which of them have the same trips. Of 39 Japanese operators, the listed ones have 3 to 39 such kinds of day. For us: one weekday stands for all, and this method would show for which operators that is a poor choice. It needs the full timetables with their calendars, not the finished files. Not tried.
