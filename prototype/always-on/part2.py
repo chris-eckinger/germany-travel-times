@@ -14,7 +14,7 @@ f=(act[src]>0)&(act[ft]>0)&(src<ft); G=G+sp.coo_matrix((20+20*(act[src]+act[ft])
 # Around cities whose dense timetables may come as a set of their own (the stations' country, latitude, longitude, km) everything stays in one region: the set is searched together
 # with the regions its walks lead to. By place alone, so that these files are the same with and without a set.
 import json; parts=json.load(open(E+'meta.json'))['parts']; off=[x['offset'] for x in parts]; keys=[x['key'] for x in parts]; country=np.searchsorted(off,np.arange(n),side='right')-1; near=[(src,ft)]
-for key,x,y,km in [('france',48.857,2.35,105),('france',45.76,4.84,70)]:
+for key,x,y,km in [('france',48.857,2.35,135),('france',45.76,4.84,70)]:
     if key in keys: q=np.flatnonzero((country==keys.index(key))&(111.2*np.hypot(lat-x,(lon-y)*np.cos(np.radians(x)))<km)); near.append((q[:-1],q[1:]))
 rows,columns=(np.concatenate(z) for z in zip(*near)); _,group=cg.connected_components(sp.coo_matrix((np.ones(len(rows)),(rows,columns)),shape=(n,n)),directed=False)
 N=n; full_act=act; ng=group.max()+1; M=sp.coo_matrix((np.ones(n),(np.arange(n),group)),shape=(n,ng)).tocsr(); G=(M.T@G@M).tocsr(); G.setdiag(0); G.eliminate_zeros(); act=np.bincount(group,weights=act,minlength=ng); n=ng

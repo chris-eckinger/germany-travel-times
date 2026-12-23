@@ -60,7 +60,7 @@ export const settings = {
   // Travel times.
   walkingKilometresPerHour: 4.8,
   directWalkDetourFactor: 1.33,
-  footpathMetres: 500, footpathDetourFactor: 1.25,   // walks between stops that no file holds (countries.js: walksBetween), as in prep/build_footpaths.py
+  footpathMetres: 500, footpathDetourFactor: 1.2, footpathExtraSeconds: 30,   // walks between stops that no file holds (countries.js: walksBetween): the seconds plus the straight line times the factor, fitted to the real ones
   widestGapOnFootMetres: 500,                        // a direct walk crosses no more than this without tiles (open water); outside Germany only, see worker.js
   noConnectionMinutes: 1440,
   // View first: when the visitor has zoomed in, a calculation works out the tiles in view (and viewFirstMarginShare of
@@ -80,8 +80,8 @@ export const settings = {
   coarseTilesUpToGigabytes: 2, coarseTilesKeptDays: 30,
   // Before a country is switched on, the page says so when the choice would probably take more memory than this. Measured in
   // Chromium (TECHNICAL-NOTES 14.3): Germany alone 1.8 GB at its peak, and 0.85 GB more for every million large tiles abroad.
-  // The two limits are chosen, not measured. A computer whose browser reports more than 8 GB is not asked.
-  germanyMegabytes: 1850, megabytesPerMillionTilesAbroad: 850, countriesUpToMegabytes: 3000, countriesUpToMegabytesOnPhones: 2600,
+  // The two limits are chosen, not measured; that for phones so that France or Sweden alone (2.5 GB) is asked about. A computer whose browser reports more than 8 GB is not asked.
+  germanyMegabytes: 1850, megabytesPerMillionTilesAbroad: 850, countriesUpToMegabytes: 3000, countriesUpToMegabytesOnPhones: 2400,
   // A list is calculated starting with the place nearest the weighted middle of its places (false: in list order).
   centralPlaceFirst: true,
   // Memory.

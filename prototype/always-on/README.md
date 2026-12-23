@@ -146,3 +146,42 @@ For a page that works out only the tiles in view (`claude/always-on-tiles`), `we
 `tiles: null`, then send `search` (the messages are described at the top of the file). Emmerich, from, weekday, laptop with 3 helpers, files at hand: the
 surroundings after 0.15 s, the first finished region after 0.42 s, all 14 countries after 1.23 s (45.5 MB of profiles, 191 MB in the engines). Compared with the full
 search on 126,900 tiles: of 3 million hourly values none is quicker, 166 are 1 or 2 minutes slower, 1 has another colour (`profiles.js`, `profiles_check.mjs`).
+
+## Additional sets (Paris and Lyon beside France)
+
+An additional set stays apart (`TECHNICAL-NOTES.md` 14.8): `regions.json` and its files are made as if the set did not exist, the set has region files of its own, and the two meet only in the browser.
+Its own files: one region for each city, no shared table. The walks between its stops and the country's come from the set's file of walks, as before.
+
+**How the search goes with a set.** A city and all regions its walks lead to are searched as one ("joined region"; `packed.h` holds several files in one engine). The shared table knows nothing of the set,
+so the search goes round: surroundings, table, joined region, table again with what came out of it, until nothing gets better. At most 12 rounds, then the search stops with an error. The other regions start with the table's first answer; those that get
+better values later are done again. Without a set nothing of this runs: same calls, same mark.
+
+**Making the files** (after `prepare.sh`; no `prepare.sh` step yet), in a work folder, with `build` compiled from `build.cpp`:
+
+    node set_dump.mjs <site> <set> setdump weekday
+    ./build setdump part.i4 setfiles 0
+    node set_site_files.mjs setfiles setdump <site> <set> weekday
+
+The engine in `regions.json` has to be one with this `packed.h`. New files are needed when the set, its country's stops or the walks change; the page checks that by a mark and otherwise calculates as before.
+
+**Checked** on a trial cut of Germany and France (28 regions, 363,224 stops, no link between the two countries yet) with the set of 19,381 stops. `region_sets_check.js`: every tile, 24 hours, both directions, for
+Paris, Lyon, Lille and Marseille on all four kinds of day (large tiles; on the weekday small ones too): no value differs from today's search. The same for the profiles handed to the page (weekday and Sunday, 5 places, alone and as a list; `region_sets_profiles_check.js`),
+and the whole page shows the same map both ways (`region_sets_page_check.js`, laptop and phone size). Without the later rounds, values from Lyon would be up to 581 minutes too long, so the check does see them.
+
+| Seconds for one place, laptop with 3 helpers, 1.3 million large tiles | by regions, no set | by regions, with set | whole timetable, with set |
+|---|---|---|---|
+| Paris to / from | 1.2 / 1.0 | 4.8 / 3.4 | 4.0 / 3.1 |
+| Lyon to / from | 1.1 / 1.1 | 4.0 / 3.0 | 3.0 / 2.3 |
+| Lille to / from | 1.2 / 1.0 | 3.0 / 2.4 | 2.7 / 2.3 |
+
+With 4.2 million tiles, small ones where people live: 4.6 to 8.2 s by regions, 4.8 to 7.5 s whole. First colours around the place come after 0.2 to 1.4 s instead of 1.3 to 2.8 s. The engines take 278 MB instead of 615 MB
+(2 helpers, as on a phone: 242 MB, and 2.5 to 5.2 s instead of 2.3 to 4.2 s on large tiles). It takes 2 or 3 rounds.
+
+**Why it costs so much more than without a set:** Paris touches three regions on foot and Lyon three, two of them the same, so four regions and both cities become one with 111,000 stops, and each round searches all of it. A cut that keeps each city's
+walks inside one region would help most.
+
+- A list of 5 places took 14 s towards and 9 s from the places (weekday; about 1.5 and 1.8 s without the set, measured while another program was running).
+- The whole page, one place in Paris, was slower with the search by regions than without: 41 and 35 s on a laptop's screen, 25 and 21 s on a phone's, from opening to everything done. One run each, always by regions first, so part of the gap may be the first loading of the files.
+- **Not tested:** a real phone; Frankfurt to Paris (no link between Germany and France in the trial); the cut with all countries; the D-Ticket.
+- `part2.py` now keeps everything within 135 km of Paris and 70 km of Lyon in one region each (by place alone, so without looking at the set), and a region may have more than 65,536 stops. `regions-19-countries.bin` was made with 105 km for Paris; all 1,126 stops the set's walks lead to lie in two regions there.
+

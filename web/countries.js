@@ -120,7 +120,7 @@ export function describeCountries(index, keys, manifest, isFine) {
   const offsets = { [HOME]: 0 };
   let stationCount = manifest.stations.count;
   const parts = chosen.map((key) => { const country = index.countries[key], offset = stationCount; offsets[key] = offset; stationCount += country.stations.count; return { key, offset, stationCount: country.stations.count, stations: country.stations.file, footpaths: country.footpaths.file, days: country.days, tiles: country.tiles, isFine: typeof isFine === "function" ? Boolean(isFine(key)) : isFine }; });
-  const sets = index.sets.filter((set) => set.country in offsets && !index.setsLeftOut.has(set.key)).map((set) => { const offset = stationCount; stationCount += set.stations.count; return { key: set.key, country: set.country, offset, stationCount: set.stations.count, stations: set.stations.file, footpaths: set.footpaths ? set.footpaths.file : null, days: set.days, walks: set.walks, version: set.version }; });
+  const sets = index.sets.filter((set) => set.country in offsets && !index.setsLeftOut.has(set.key)).map((set) => { const offset = stationCount; stationCount += set.stations.count; return { key: set.key, country: set.country, offset, stationCount: set.stations.count, stations: set.stations.file, footpaths: set.footpaths ? set.footpaths.file : null, between: set.between ? set.between.file : null, days: set.days, walks: set.walks, version: set.version }; });
   const feeds = [...parts, ...sets];                 // everything with stations and trips of its own; only parts have tiles
   const areFine = parts.every((part) => part.isFine), areCoarse = !parts.some((part) => part.isFine);
   const links = index.links.filter((link) => link.countries.every((key) => key in offsets)).map((link) => Object.assign({}, link, { firstOffset: offsets[link.countries[0]], secondOffset: offsets[link.countries[1]] }));
@@ -187,10 +187,10 @@ export const stationOfLink = (link, canonical, code) => canonical[code >= 0 ? li
 // ---------------------------------------------------------------------------------------------------------------------
 // For the worker
 
-// The walks from every stop of one list to the stops of another near it, [from, to, seconds] each: the straight line times the detour
-// factor between stops, as long as that is within the limit (as prep/build_footpaths.py). Positions: [latitudes, longitudes] in degrees x 10^7.
+// The walks from every stop of one list to the stops of another near it, [from, to, seconds] each: the straight line times a factor plus some
+// seconds, as long as that is within the limit; fitted to the real walks (TECHNICAL-NOTES 14.8). At the very same point: 0 seconds. Positions: [latitudes, longitudes] in degrees x 10^7.
 export function walksBetween([latitudes, longitudes], [otherLatitudes, otherLongitudes]) {
-  const radians = Math.PI / 180e7, diameter = 2 * 6371008.8, reach = settings.footpathMetres / settings.footpathDetourFactor, metresPerSecond = settings.walkingKilometresPerHour / 3.6, walks = [];
+  const radians = Math.PI / 180e7, diameter = 2 * 6371008.8, metresPerSecond = settings.walkingKilometresPerHour / 3.6, reach = (settings.footpathMetres - settings.footpathExtraSeconds * metresPerSecond) / settings.footpathDetourFactor, walks = [];
   // A grid whose cells are nowhere narrower than the reach: whatever is near lies in the same cell or one beside it.
   const height = reach / (diameter / 2 * radians) * 1.001, width = height / Math.cos(latitudes.reduce((most, latitude) => Math.max(most, Math.abs(latitude)), 0) * radians + 0.001), cells = new Map();
   const cellOf = (latitude, longitude) => Math.floor(latitude / height) * 1e6 + Math.floor(longitude / width);
@@ -200,7 +200,7 @@ export function walksBetween([latitudes, longitudes], [otherLatitudes, otherLong
     for (const row of [-1e6, 0, 1e6]) for (const column of [-1, 0, 1]) for (const stop of cells.get(middle + row + column) || []) {
       const sineLatitude = Math.sin((latitudes[stop] - latitude) * radians / 2), sineLongitude = Math.sin((longitudes[stop] - longitude) * radians / 2);
       const metres = diameter * Math.asin(Math.sqrt(sineLatitude * sineLatitude + Math.cos(latitude * radians) * Math.cos(latitudes[stop] * radians) * sineLongitude * sineLongitude));
-      if (metres <= reach) walks.push([stop, other, Math.ceil(metres * settings.footpathDetourFactor / metresPerSecond - 1e-9)]);
+      if (metres <= reach) walks.push([stop, other, metres < 1 ? 0 : Math.ceil(settings.footpathExtraSeconds + metres * settings.footpathDetourFactor / metresPerSecond - 1e-9)]);
     }
   }
   return walks;
@@ -217,11 +217,17 @@ export async function loadJoinedFootpaths(countries, homeFile, canonical) {
     const container = await containerOf(link.footpaths), from = await unpackStream(container, "source"), to = await unpackStream(container, "target"), seconds = await unpackStream(container, "seconds");
     sources.push((use) => { for (let at = 0; at < from.length; at++) use(stationOfLink(link, canonical, from[at]), stationOfLink(link, canonical, to[at]), seconds[at]); });
   }
-  // Between a set and its country, and between two sets of one country, no file may hold the walks: they are worked out here.
+  // Between a set and its country the set brings the real walks in a file of its own (each once, for both ways). Without that file,
+  // between two sets of one country, and inside a set without footpaths, they are worked out here from the positions.
   const positionsOf = async (feed) => { const container = await ofFeed(feed, containerOf(feed.stations)); return ofFeed(feed, Promise.all(["latitude_e7", "longitude_e7"].map((name) => unpackStream(container, name)))); };
   for (const [number, set] of countries.sets.entries()) {
-    const own = await positionsOf(set), others = [countries.parts.find((part) => part.key === set.country), ...countries.sets.slice(0, number).filter((other) => other.country === set.country)];
+    const part = countries.parts.find((part) => part.key === set.country), others = [...(set.between ? [] : [part]), ...countries.sets.slice(0, number).filter((other) => other.country === set.country)];
     if (!set.footpaths) others.push(set);
+    if (set.between) {
+      const container = await ofFeed(set, containerOf(set.between)), [offsets, targets, seconds] = await ofFeed(set, Promise.all(["footpath_offsets", "footpath_targets", "footpath_seconds"].map((name) => unpackStream(container, name))));
+      sources.push((use) => { for (let stop = 0; stop + 1 < offsets.length; stop++) for (let at = offsets[stop]; at < offsets[stop + 1]; at++) { const one = canonical[set.offset + stop], two = canonical[part.offset + targets[at]]; use(one, two, seconds[at]); use(two, one, seconds[at]); } });
+    }
+    const own = others.length ? await positionsOf(set) : null;
     for (const other of others) {
       const walks = walksBetween(own, other === set ? own : await positionsOf(other));
       sources.push((use) => { for (const [from, to, walk] of walks) { const one = canonical[set.offset + from], two = canonical[other.offset + to]; use(one, two, walk); if (other !== set) use(two, one, walk); } });

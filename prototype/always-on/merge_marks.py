@@ -8,6 +8,9 @@ if sys.argv[1] == "--pack":
         if os.path.exists(f"{dump}/{marks}"): open(f"{result}/{marks}.from-{name}.zz", "wb").write(zlib.compress(open(f"{dump}/{marks}", "rb").read(), 9))
 else:
     dump, folders = sys.argv[1], sys.argv[2:]
+    done = {kind for folder in folders for file in glob.glob(f"{folder}/marks-*.zz") for kind in re.search(r"from-(.*)\.zz", file)[1].split("-")}      # a share also holds rides of the days beside it, so a file alone does not prove that its day was done
+    missing = [kind for kind in ("weekday", "friday", "saturday", "sunday") if os.path.isdir(f"{dump}/{kind}") and kind not in done]
+    if missing: raise SystemExit("nobody has done: " + ", ".join(missing))
     for marks in names():
         files = sorted(file for folder in folders for file in glob.glob(f"{folder}/{marks}.from-*.zz")); kind = marks[6:]
         if not files: print(marks, "none"); continue
