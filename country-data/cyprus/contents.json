@@ -290,20 +290,20 @@
    "sha256": "a293ff289ea448fc7321650a4c6f9db3a470b8419d49d81742295772685352be"
   },
   "tiles/coarse-000.bin": {
-   "bytes": 252101,
-   "sha256": "ca939820ff9b27395f25a34626327338bac6d195ee98c3e1212361915f711627"
+   "bytes": 363077,
+   "sha256": "55a0ed01501f4b563388a17e4f391b3b1ffb9b1aaa84d2fa763e70278261b4f1"
   },
   "tiles/footpaths.bin": {
    "bytes": 78882,
    "sha256": "0326c8febf27b7ff32d51e323e95bac37bf44b2cf6f1f0671fc20384003036cd"
   },
   "tiles/split-000.bin": {
-   "bytes": 737064,
-   "sha256": "f24c0ae9ca74a9ac219ed7467659183caa18a2b952af62d19d7efa83cf0a4c73"
+   "bytes": 988448,
+   "sha256": "9f9ac91e1d99dcb135bc7786daf576d04ed6431af2642d03e2dbc2a8df58736e"
   },
   "tiles/tiles.json": {
    "bytes": 889,
-   "sha256": "af6a09c83c89b2cc3321decbdcf56b2e082f491f191b6d97fc881d45374135f3"
+   "sha256": "482935dbf16db05cfc91fc983e04566069ed2fdbc310d241b7ebc9ba06c2b9d8"
   },
   "timetable.zip": {
    "bytes": 3398583,
