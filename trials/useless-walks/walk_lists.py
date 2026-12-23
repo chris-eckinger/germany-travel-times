@@ -94,7 +94,13 @@ if mode == "gather":
     place = np.lexsort((np.arange(entry_total), sources, tiles))
     place = place[tiles[place] >= 0]
     offsets = np.concatenate([[0], np.cumsum(np.bincount(tiles[place], minlength=tile_total))])
-    write_container(f"{work}/tiles.bin", "gathered", {"latitude_e7": np.concatenate(latitudes), "longitude_e7": np.concatenate(longitudes), "home": homes, "access_offsets": offsets.astype("<i4"),
+    # Stations of one country that only another country's file makes one: with that country switched off they are two again.
+    shared = np.zeros(len(canonical), np.uint8)
+    firsts = [0] + [part["offset"] for part in network["parts"]] + [len(canonical)]
+    for first, end in zip(firsts, firsts[1:]):
+        station, times = np.unique(canonical[first:end], return_counts=True)
+        shared[station[times > 1]] = 1
+    write_container(f"{work}/tiles.bin", "gathered", {"station_shared": shared, "latitude_e7": np.concatenate(latitudes), "longitude_e7": np.concatenate(longitudes), "home": homes, "access_offsets": offsets.astype("<i4"),
                                                       "access_stations": stations[place].astype("<i4"), "access_seconds": seconds[place].astype("<u2"), "access_source": sources[place]}, False)
     np.save(f"{work}/place.npy", place.astype(np.int32))
     print(f"{tile_total:,} tiles, {entry_total:,} walks, {entry_total - len(place):,} of tiles the site does not have")

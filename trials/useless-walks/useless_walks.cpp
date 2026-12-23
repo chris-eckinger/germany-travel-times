@@ -19,6 +19,8 @@
 //   hop_flags_ticket, hop_flags_ticket_abroad in a day: who may get on and off with the ticket. The rule has to hold for each of them.
 //   access_source in tiles.bin: 0 = the country's own list, else the link or set that adds the walk. An own walk may only be replaced by own walks,
 //     another one by own walks and those of the same source, so nothing depends on a country being switched on.
+//   station_shared in tiles.bin: 1 = two stations of one country are one here, because a third country's file has only one. Switched off, they are two
+//     again: walks to it always stay and make up for nothing.
 //   home in tiles.bin and footpath_home in footpaths.bin: only footpaths of the tile's own country make up for anything.
 #include <algorithm>
 #include <cstdint>
@@ -137,6 +139,7 @@ int main(int count, char **arguments) {
     std::vector<uint8_t> keep(offsets[tile_total], 1); const int32_t NEVER = 1 << 29;
     const uint8_t *source = tiles.stream<uint8_t>("access_source", nullptr, true); const bool only_direct = getenv("ONLY_DIRECT");
     const uint8_t *home = tiles.stream<uint8_t>("home", nullptr, true), *path_home = paths.stream<uint8_t>("footpath_home", nullptr, true);
+    const uint8_t *shared = tiles.stream<uint8_t>("station_shared", nullptr, true);
     #pragma omp parallel
     {
         // walk: seconds from the tile straight to a station; there: also by way of a station and a footpath.
@@ -147,11 +150,12 @@ int main(int count, char **arguments) {
             order.clear(); for (int entry = start; entry < end; entry++) order.push_back(entry);
             std::stable_sort(order.begin(), order.end(), [&](int one, int other) { return seconds[one] > seconds[other]; });
             for (const int entry : order) {
+                if (shared && shared[stations[entry]]) continue;
                 if (entry == start || (source && source[entry] != source[entry - 1])) continue;            // the nearest of its list
-                const auto each = [&](auto use) { for (int other = start; other < end; other++) if (other != entry && keep[other] && (!source || !source[other] || source[other] == source[entry])) use(stations[other], seconds[other]); };
+                const auto each = [&](auto use) { for (int other = start; other < end; other++) if (other != entry && keep[other] && !(shared && shared[stations[other]]) && (!source || !source[other] || source[other] == source[entry])) use(stations[other], seconds[other]); };
                 each([&](int station, int seconds_there) {
                     walk[station] = std::min(walk[station], seconds_there); there[station] = std::min(there[station], seconds_there);
-                    if (!only_direct) for (int path = path_offsets[station]; path < path_offsets[station + 1]; path++) if (!path_home || path_home[path] == home[tile]) there[path_to[path]] = std::min(there[path_to[path]], seconds_there + path_seconds[path]);
+                    if (!only_direct) for (int path = path_offsets[station]; path < path_offsets[station + 1]; path++) if ((!path_home || path_home[path] == home[tile]) && !(shared && shared[path_to[path]])) there[path_to[path]] = std::min(there[path_to[path]], seconds_there + path_seconds[path]);
                 });
                 const int station = stations[entry], walks = seconds[entry]; bool useless = true;
                 for (size_t number = 0; useless && number < days.size(); number++) for (const uint8_t *flags : days[number].variants) {
