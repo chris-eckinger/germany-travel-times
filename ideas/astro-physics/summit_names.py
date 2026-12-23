@@ -1,6 +1,6 @@
 """Names for the summits, from the names of the background map (OpenFreeMap, OpenMapTiles, data from OpenStreetMap), spelt as the page's map does it.
     python3 -I summit_names.py points.json FOLDER_FOR_SQUARES names.json
-points.json: summit_all.py. names.json: { region: [name or "" for each point] }. First squares of zoom 9; zoom 11 where a point has no name yet."""
+points.json: summit_all.py. names.json: { region: [[name or "", class, and for a point beside a city its middle: latitude, longitude]] }. First squares of zoom 9; zoom 11 where a point has no name yet."""
 import sys,json,math,os,time,gzip,urllib.request,concurrent.futures as cf
 points=json.load(open(sys.argv[1]));folder=sys.argv[2]
 P=[(r,i,p[1],p[2]) for r,v in points.items() for i,p in enumerate(v)]
@@ -75,7 +75,18 @@ def run(open_points,z,classes):
                         key=(d+.3)*LEAST[c]
                         if best is None or key<best[0]:best=(key,name,c)
         if best:out[r,i]=best[1:]
+    if z==9:
+        # the well-known town wins: a point beside a city (up to 10 km) moves to the middle of that city
+        for r,i,a,o in open_points:
+            if out.get((r,i),("",""))[1]=="city":continue
+            best=None
+            for q in range(-2,3):
+                for w in range(-4,5):
+                    for c,rank,name,b,p in found.get((int(a*20)+q,int(o*20)+w),[]):
+                        d=distance(a,o,b,p)
+                        if c=="city" and d<=10 and (best is None or d<best[0]):best=(d,name,b,p)
+            if best:out[r,i]=(best[1],"city",round(best[2],5),round(best[3],5))
     print("zoom",z,":",len(need),"squares,",len(out),"of",len(open_points),"points named",flush=True);return out
 got=run(P,9,("city","town"));got.update(run([p for p in P if p[:2] not in got],11,tuple(REACH)))
-names={r:[got.get((r,i),("",))[0] for i in range(len(v))] for r,v in points.items()};json.dump(names,open(sys.argv[3],"w"),ensure_ascii=False)
-import collections;print(collections.Counter(v[1] for v in got.values()));print("no name:",sum(n=="" for v in names.values() for n in v))
+names={r:[list(got.get((r,i),("",""))) for i in range(len(v))] for r,v in points.items()};json.dump(names,open(sys.argv[3],"w"),ensure_ascii=False)
+import collections;print(collections.Counter(v[1] for v in got.values()));print("moved to a city:",sum(len(n)>2 for v in names.values() for n in v),"no name:",sum(n[0]=="" for v in names.values() for n in v))

@@ -3,7 +3,7 @@
 // s.bin: a stream per region in the layout of a, b and c. summits.json: { region: [[position * 2 + small, zoom, name], ...] }
 import fs from "node:fs"; import path from "node:path"; import zlib from "node:zlib"; import { createRequire } from "node:module";
 const folder = process.argv[2], points = JSON.parse(fs.readFileSync(process.argv[3])), index = JSON.parse(fs.readFileSync(path.join(folder, "index.json")));
-const names = JSON.parse(fs.readFileSync(process.argv[4])); for (const [region, all] of Object.entries(points)) points[region] = all.map((one, at) => [...one.slice(0, 4), names[region][at]]).filter((one) => one[4]);      // no name: nobody knows what the number belongs to
+const names = JSON.parse(fs.readFileSync(process.argv[4])); for (const [region, all] of Object.entries(points)) points[region] = all.map((one, at) => [...one.slice(0, 4), ...names[region][at]]).filter((one) => one[4]);      // no name: nobody knows what the number belongs to
 const open = (file) => { const b = fs.readFileSync(path.join(folder, file)), found = new Map(); for (let e = 0; e < b.readUInt32LE(12); e++) { const at = 64 + 40 * e; found.set(b.toString("latin1", at, at + 24).replace(/\0+$/, ""), [b.readUInt32LE(at + 32), b.readUInt32LE(at + 36)]); } return (name) => found.has(name) ? zlib.inflateSync(b.subarray(found.get(name)[0], found.get(name)[0] + found.get(name)[1])) : null; };
 const planes = (values, bytes) => { const out = Buffer.alloc(values.length * bytes); for (let plane = 0; plane < bytes; plane++) for (let at = 0; at < values.length; at++) out[plane * values.length + at] = (values[at] >>> (8 * plane)) & 255; return out; };
 const zigzag = (value) => ((value << 1) ^ (value >> 31)) >>> 0, back = (step) => (step >>> 1) ^ -(step & 1);
@@ -44,7 +44,26 @@ index.regions.forEach((info, region) => {
   for (const name of ["a", "b", "c"]) if (lists[name].length) { const raw = name === "a" ? openOnce(info.a)(String(region)) : open(info[name])("block"), n = lists[name].length; for (let row = 0; row < n; row++) { const own = raw[12 + row] | raw[12 + n + row] << 8 | raw[12 + 2 * n + row] << 16; if (own) { const cell = region + "/" + lists[name][row]; people.set(cell, (people.get(cell) || 0) + own); } } }
 });
 const regionOfCell = new Map(index.regions.map((region, number) => [region.cell, number])), nameOf7 = (cell) => { const region = regionOfCell.get(h3.cellToParent(cell, 3)), low = parseInt(cell.slice(-8), 16), high = parseInt(cell.slice(0, -8), 16); return region + "/" + ((((high & 0xF) << 14) | (low >>> 18)) >>> 6); };
-const ranked = Object.values(points).flat().map((one) => { const around = h3.gridDisk(h3.latLngToCell(one[1], one[2], 7), 1).reduce((sum, cell) => sum + (people.get(nameOf7(cell)) || 0), 0); return { one, around, weight: one[3] * Math.sqrt(1 + around / 10000) }; }).sort((first, second) => second.weight - first.weight);
+// A point beside a city goes to the tile in the city's middle (it may lie in another region).
+const tilesOf = (region) => { const bytes = all3(String(region)), found = new Set(); if (!bytes) return found; const count = bytes.length / 4; let position = 0; for (let tile = 0; tile < count; tile++) { position += bytes[count + tile] | (bytes[2 * count + tile] << 8) | (bytes[3 * count + tile] << 16); found.add(position * 2 + (bytes[tile] & 1)); } return found; }, tilesKept = new Map();
+const moved = new Set(); for (const [region, all] of Object.entries(points)) for (const one of [...all]) {
+  if (one.length < 8) continue; let to = null;
+  for (let ring = 0; ring < 4 && !to; ring++) for (const cell of h3.gridDisk(h3.latLngToCell(one[6], one[7], 9), ring)) {
+    const other = regionOfCell.get(h3.cellToParent(cell, 3)); if (other === undefined || !index.regions[other].tiles) continue; if (!tilesKept.has(other)) tilesKept.set(other, tilesOf(other));
+    const low = parseInt(cell.slice(-8), 16), high = parseInt(cell.slice(0, -8), 16), position = ((high & 0xF) << 14) | (low >>> 18), key = [position * 2, position * 2 + 1].find((key) => tilesKept.get(other).has(key));
+    if (key !== undefined) { to = [other, key, ...h3.cellToLatLng(cell)]; break; }
+  }
+  if (!to) { console.log("not on the map, left out:", one[4]); points[region].splice(points[region].indexOf(one), 1); continue; }
+  moved.add(one); one[0] = to[1]; one[1] = to[2]; one[2] = to[3]; if (String(to[0]) !== region) { points[region].splice(points[region].indexOf(one), 1); (points[to[0]] = points[to[0]] || []).push(one); }
+}
+console.log("moved to the middle of a city:", moved.size);
+// Known towns come first.
+const KNOWN = { city: 2.5, town: 1.2 };
+const ranked = Object.values(points).flat().map((one) => { const around = h3.gridDisk(h3.latLngToCell(one[1], one[2], 7), 1).reduce((sum, cell) => sum + (people.get(nameOf7(cell)) || 0), 0); return { one, around, weight: one[3] * Math.sqrt(1 + around / 10000) * (KNOWN[one[5]] || 0.7), isMoved: one.length > 7 }; }).sort((first, second) => second.weight - first.weight);
+// The city's own quick spot stays before one that was moved there, and takes the better rank.
+const ownSpot = new Map(); for (const entry of ranked) if (!entry.isMoved) ownSpot.set(entry.one[4], [...(ownSpot.get(entry.one[4]) || []), entry]);
+for (const entry of ranked) if (entry.isMoved) for (const own of ownSpot.get(entry.one[4]) || []) if (h3.greatCircleDistance([own.one[1], own.one[2]], [entry.one[1], entry.one[2]], "km") < 12) { own.weight = Math.max(own.weight, entry.weight) * 1.0001; }
+ranked.sort((first, second) => second.weight - first.weight);
 const rad = Math.PI / 180, spots = ranked.map(({ one }) => [Math.cos(one[1] * rad) * Math.cos(one[2] * rad), Math.cos(one[1] * rad) * Math.sin(one[2] * rad), Math.sin(one[1] * rad)]);
 ranked.forEach(({ one }, at) => { let nearest = 0.6; for (let other = 0; other < at; other++) { const distance = Math.hypot(spots[at][0] - spots[other][0], spots[at][1] - spots[other][1], spots[at][2] - spots[other][2]); if (distance < nearest) nearest = distance; } one[3] = Math.round(10 * Math.max(3, Math.min(14, Math.log2(70 / (nearest * 6371) * 40075 * Math.cos(one[1] * rad) / 512)))) / 10; });
 // The same name twice within 12 km: only the more important one stays.
