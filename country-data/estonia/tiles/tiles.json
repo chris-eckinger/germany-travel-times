@@ -12,25 +12,25 @@
  "groups": {
   "coarse": {
    "tiles": 74658,
-   "access_entries": 643982,
+   "access_entries": 652463,
    "parts": [
     {
      "file": "coarse-000.bin",
      "tiles": 74658,
-     "access_entries": 643982,
-     "bytes": 2237558
+     "access_entries": 652463,
+     "bytes": 2257902
     }
    ]
   },
   "split": {
    "tiles": 26187,
-   "access_entries": 236768,
+   "access_entries": 238667,
    "parts": [
     {
      "file": "split-000.bin",
      "tiles": 26187,
-     "access_entries": 236768,
-     "bytes": 816435
+     "access_entries": 238667,
+     "bytes": 820915
     }
    ]
   }

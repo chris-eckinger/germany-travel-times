@@ -70,19 +70,21 @@ Checked on the finished days, against the published ones:
 
 | | before | after | walks in the files |
 |---|---|---|---|
-| Finland | 351,000 | 34,000 | 6,586,641 |
-| Estonia | 98,000 | 1,900 | 880,750 |
-| Latvia | 332,000 | 6,000 | 1,505,909 |
+| Finland | 223,000 | 18,000 | 6,562,107 |
+| Estonia | 73,000 | 1,200 | 891,130 |
+| Latvia | 212,000 | 3,500 | 1,512,576 |
 
 - **Nothing thinned yet**; that comes at the end for all countries.
-- **Every walk of the published build is still there.** In 14 tiles on Finland's border with Sweden (4 residents) it is longer, by 24 minutes at most: a real path took the place of a straight-line estimate.
-- `walking/check_tables.py` names Finland: in four tiles by the Swedish border the new step added a stop nearer than one the first run took for the nearest. More walks than needed, none wrong. `build.sh` stops there; go on by hand with `keep_walks.py` and `pack`.
+- **Run twice.** The first time the step did not get the option for small islands (`--island-component-nodes 10`) and joined some tiles to the paths elsewhere than the tables do. `build.sh` passes it on now. The residents above are lower than in the first run on both sides, because that run also measured with the wrong joining.
+- **Every walk of the published build is still there**, and none is longer.
+- `walking/check_tables.py`: no problems in all three.
+- `walking/check_sea_walks.py` names 175 added walks in Finland, 55 in Estonia and 15 in Latvia. Looked at one by one with the node each tile is joined to: 193 go around a bay on land. At 52 the way from the tile to its path crosses water or a land border: within 500 m, which the packing allows for every walk, or, where it is farther, at the land border.
 - `check_against_plain_search.py`: 120 tiles with 803 walks and 120 stations with 302 changes on foot, no difference.
 
 **Against the published state 8d2cfcd:**
 
 - `prep/check_update.py`: nothing to look at in all three.
-- `slower_tiles.js`, 19 runs: none slower in Estonia and Latvia. In Finland 7 of 8 runs have 5 to 39 slower tiles, at most 1.2 minutes: around the bus Tampere to Rauma, whose minutes between two stated times are shared out anew, and at the border river.
+- `slower_tiles.js`, 19 runs: none slower in Estonia and Latvia. In Finland 4 of 8 runs have 11 to 34 slower tiles, at most 0.5 minutes, around the bus Tampere to Rauma, whose minutes between two stated times are shared out anew.
 - `country_check.js`: passed for all three, laptop and phone.
 
 **Still to do:** the links to the neighbours. Those in `country-data/*/link-*` belong to the published files, not to these.

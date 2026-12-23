@@ -16,15 +16,15 @@
  "trips_by_vehicle": {
   "bus": {
    "weekday": 15023,
+   "saturday": 9683,
    "friday": 15089,
-   "sunday": 9188,
-   "saturday": 9683
+   "sunday": 9188
   },
   "ferry": {
    "weekday": 79,
+   "saturday": 56,
    "friday": 87,
-   "sunday": 72,
-   "saturday": 56
+   "sunday": 72
   },
   "tram": {
    "saturday": 721,
@@ -33,9 +33,9 @@
    "sunday": 721
   },
   "rail": {
-   "saturday": 195,
    "sunday": 195,
    "friday": 219,
+   "saturday": 195,
    "weekday": 219
   }
  },
@@ -79,12 +79,12 @@
   "built/trip-facts-sunday.tsv.gz": 90040,
   "built/trip-facts-weekday.tsv.gz": 155379,
   "land.geojson": 2324766,
-  "tiles/coarse-000.bin": 2237558,
+  "tiles/coarse-000.bin": 2257902,
   "tiles/footpaths.bin": 46105,
-  "tiles/split-000.bin": 816435,
+  "tiles/split-000.bin": 820915,
   "tiles/tiles.json": 641,
   "tiles/water-tiles.json": 57030,
   "timetable.zip": 8989516,
-  "all": 24107601
+  "all": 24132425
  }
 }
