@@ -95,3 +95,6 @@ python3 $OLDPWD/ideas/medical-imaging/where_time_goes.py $W $W/strip whole.tiles
 python3 $OLDPWD/ideas/medical-imaging/where_time_goes_picture.py $W $W/strip whole.tiles 415836 pull/goe.pts Göttingen where_time_goes.png
 # idea 5zb (needs every/from.0 to .2 of 5s, W/strip of 5t)
 (cd $OLDPWD/ideas/medical-imaging; python3 picked_up.py $W $W/strip; python3 picked_up_picture.py $W $W/strip picked_up.png)
+# idea 5zc (W/strip of 5t); way/p47: the 49 places without the two that occur twice; way/six: Köln, Berlin, Hamburg, München, Freiburg, Dresden
+mkdir -p way; head -49 p | awk '!x[$0]++' > way/p47; ./sample in 0 1 0 way/hours way/p47 0 1; ./sample in 0 1 0 way/f way/six 0 1 1 1; ./sample in 0 0 0 way/t way/six 0 1 1 1
+(cd $OLDPWD/ideas/medical-imaging; python3 stop_on_the_way.py $W $W/way/hours; python3 stop_on_the_way_picture.py $W $W/way/hours $W/strip $W/way stop_on_the_way.png)

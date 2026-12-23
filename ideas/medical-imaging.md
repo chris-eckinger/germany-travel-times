@@ -37,7 +37,8 @@
 | 5y | **Ten people instead of a curve:** ten residents of Germany, each in the colour of their trip | suggestion, picture | two of 47 places differ in 6 of the 10 people on average, only 2% of the pairs look alike; no further search |
 | 5z | **Which way out?** Germany coloured by the line on which one leaves the place, as doctors colour the brain by its arteries | method, new picture, suggestion | picture for three places; three ways serve nearly all of Germany from Göttingen; one quick search per hour of start |
 | 5za | **Where does the time go?** The way in tenths, and the minutes each tenth takes, as heart doctors look for the narrow spot in an artery | method, for the card, suggestion | picture; on trips of 3 to 4 hours the first 10 km are 3% of the way and 14% of the time |
-| 5zb | **Where should I pick you up?** The best station for guests to a place, a short drive included, as a doctor tries out beforehand which narrow spot is worth opening | method, new answer for the card, suggestion | with 15 minutes at the wheel every third longer trip gets at least 10 minutes shorter, typically 22; the nearest station gives 17 minutes on average, the best one 28 |
+| 5zb | **Where should I pick you up?** The best station for guests to a place, a short drive included, as a doctor tries out beforehand which narrow spot is worth opening | method, new answer for the card, suggestion | with 15 minutes at the wheel six in ten longer trips get at least 10 minutes shorter, typically 21; the nearest station gives 15 minutes on average, the best one 27 |
+| 5zc | **Where could we stop on the way?** Two maps added, from the start and to the goal, as a program finds the course of an artery between two points | method, new answer for two places, suggestion | 1,720 trips between cities: the cheapest city costs 6 minutes more on the way, the one nearest to the straight line 51; works with the maps the page has. As a list of names, not as a colour |
 | 6 | Few hours, few numbers, average body, double reading | methods | four failures or near misses, below |
 
 Unless noted: Germany, Monday-Thursday, "Overall" without the night, colours = the page's steps, every 81st tile (19,989).
@@ -1148,16 +1149,18 @@ The search takes practically as long as before. In dense countries 60 km bring i
 
 ![Where to pick up five guests](medical-imaging/picked_up.png)
 
-**Tried** (`picked_up.py`, `picked_up_picture.py`): 47 places, 4,000 homes drawn by residents, all trips of an hour and more, average "Overall", Monday to Thursday. Drive: straight line x 1.3 at 45 km/h, and 3 minutes. Stations: at least 12 trains a day.
+**Tried** (`picked_up.py`, `picked_up_picture.py`): 47 places, 4,000 homes drawn by residents, all trips of an hour and more, average "Overall", Monday to Thursday. Drive: straight line x 1.3 at 45 km/h, and 3 minutes. Stations: at least 30 trains a day, or 12 if there are more trains than buses or the name says station (`common.py`).
 
 | Drive at most | Trips that get at least 10 min shorter | By how much (every tenth less / middle / every tenth more) | Average gain: best station | Nearest station |
 |---|---|---|---|---|
-| 10 min | 20% | 11 / 18 / 38 min | 22 min | 16 min |
-| 15 min | 36% | 12 / 22 / 51 min | 28 min | 17 min |
-| 20 min | 48% | 12 / 24 / 62 min | 32 min | 18 min |
-| 30 min | 62% | 13 / 28 / 78 min | 39 min | 18 min |
+| 10 min | 38% | 11 / 18 / 35 min | 22 min | 14 min |
+| 15 min | 59% | 12 / 21 / 49 min | 27 min | 15 min |
+| 20 min | 73% | 13 / 24 / 60 min | 31 min | 16 min |
+| 30 min | 84% | 14 / 29 / 76 min | 38 min | 17 min |
 
-- **The nearest station is often the wrong one.** That is what one would ask for by habit, and it leaves a third to a half of the gain behind. A little farther lies the line with the fast or frequent trains.
+**Corrected.** The first version of this table gave 20, 36, 48 and 62%. Its check for real train stations asked for more trains than buses and so left out 1,335 stations, nearly every main station among them.
+
+- **The nearest station is often the wrong one.** That is what one would ask for by habit, and it leaves a third to over half of the gain behind. A little farther lies the line with the fast or frequent trains.
 - **One station does for everybody.** Five guests from five directions, all picked up at the same station, gain only a minute less on average than each at their own best one. So one name is enough as an answer.
 - **Example:** Gerbershausen, five guests from Berlin, München, Köln, Frankfurt and Hamburg: 5 h 52 on average without a lift. The nearest station, Arenshausen, 5 h 03; Eichenberg, three minutes farther by car, 4 h 26.
 - **It works without new data.** The times from the places to every tile are there already; only the stations around the chosen tile are compared. One line on the card would do: "With a lift from Eichenberg (13 min drive): 4 h 26".
@@ -1168,8 +1171,40 @@ The search takes practically as long as before. In dense countries 60 km bring i
 - The driver spends the drive twice, there and back, and that is not counted.
 - Averages include the wait for a next bus. Guests who plan by the timetable gain less.
 - The guests arrive at different times; one lift for all works only if they come together.
-- Some buses are marked as trains in the timetables (seen in Dinkelsbühl). Without the check "at least 12 trains, and more trains than buses" they appear as stations.
+- Some buses are marked as trains in the timetables (seen in Dinkelsbühl). The check above keeps most of them out; a few may remain.
 - The map is about bus and train. Whether a car belongs on it at all is for the owner to say.
+
+## 5zc. Where could we stop on the way?
+
+**Principle.** To find the course of an artery between two points, a program makes two maps: how hard every spot is to reach from the one end, and from the other. It adds them. Where the sum is lowest runs the artery; everything else is a detour, and the sum says how large.
+
+**Sources.** From PubMed, abstracts only: [Deschamps and Cohen 2001](https://doi.org/10.1016/s1361-8415(01)00046-9), a path through bowel and vessels from one or two end points; [Metz and others 2009](https://doi.org/10.1118/1.3254077), arteries of the heart, one or two clicks each; [Wang and others 2013](https://doi.org/10.1007/978-3-642-40763-5_70), vessels of the eye between two points, with the warning that the cheapest path likes to take short cuts. The adding of two maps is general knowledge of the field; the abstracts do not spell it out.
+
+**Here (a method, a suggestion).** "We go from Hamburg to München. Where could we have lunch, or meet a friend?" The map from Hamburg plus the map to München, minus the direct trip: that is what a stop costs, for every place at once.
+
+![What a stop costs on three trips](medical-imaging/stop_on_the_way.png)
+
+**Tried** (`stop_on_the_way.py`, `stop_on_the_way_picture.py`). 1,720 trips of 3 hours and more between 47 cities, Monday to Thursday; leave between 8 and 11, stay 3 hours, go on; compared with the direct trip at the same hour. The stay is not counted.
+
+| Which city to stop in | More on the way (every tenth less / middle / every tenth more) |
+|---|---|
+| the cheapest of the 47 | -7 / 6 / 23 min |
+| the one the page's plain averages would pick | -6 / 8 / 25 min |
+| the one nearest to the straight line on the map | 7 / 51 / 149 min |
+
+- **The eye picks the wrong city.** What lies on the line on the map is often not on the way of the trains. Köln to Berlin over Frankfurt costs nothing, although it looks like a large detour; over Hannover 33 minutes.
+- **There is nearly always one.** A city for at most 30 minutes more exists in 89% of the trips of 3 to 4 hours and in 96 to 97% of the longer ones.
+- **The page needs nothing new to calculate.** Adding the "Overall" averages of the two maps picks nearly the same city. The minutes come out about 10 too low (middle), because on a long direct trip some late departures wait out the night. So: "about", or the hours of the morning.
+- **A list, not a colour.** Coloured by tiles the map stays grey: at most 30 minutes more holds for about 0.1% of the residents or fewer. A stop is cheap only right at certain stations. So a line of names: "On the way: Hannover +20, Nürnberg +25, Würzburg +30".
+- The way back often costs about the same, 15 minutes in the middle for stops that cost at most 30, but not always the same city is best.
+
+**Close relatives.** `ideas/fair-division.md` (37) looks for a station where several people *join up* on the way; there the connection must fit, and averages promise too much. Here one stays for hours, so averages are good enough.
+
+**Where it breaks down**
+- A ticket tied to one train does not allow a stop; a second ticket can cost more. Fares are not on the map.
+- A stay of 3 hours and departures in the morning only. Below 0 means: the later train after the stop happened to fit better.
+- Cities were the 47 of the first list; the picture uses all train stations and finds more, such as Erfurt, Kassel or Würzburg.
+- The page would need one place marked as start and one as goal. Today all places of a list count the same way. Whether two roles belong on this map is for the owner to say.
 
 ## 6. Tried and dropped
 
@@ -1302,6 +1337,10 @@ Searched in English, Chinese (few-view CT with an earlier picture as the base: f
 | Seeing with few points of light (implants) | two abstracts from PubMed ([2026](https://doi.org/10.1088/1741-2552/aec048), [2020](https://doi.org/10.1088/1741-2552/abaf2e)) | the thing looked at drawn in full, the rest as faint edges: a small gain with eight people. Nothing to test yet |
 | How fast an illness arrives (effective distance) | one abstract from PubMed ([2020](https://doi.org/10.1103/PhysRevE.102.042301)) | nothing new: distance measured by traffic, which the map already is; forecasts were worse than first reported |
 | Several ultrasound views laid on top of each other | one abstract from PubMed ([1997](https://doi.org/10.1016/s1361-8415(97)85009-8)) | averaging helps only once the views are lined up exactly. Nothing to test yet |
+| Course of a vessel between two points (minimal paths) | two short searches in English, one in Chinese (nothing usable); five abstracts | idea 5zc |
+| Several slices at once (simultaneous multislice), pictures filled from an older one | three abstracts: [2016](https://doi.org/10.1002/mrm.25897), [2016](https://doi.org/10.1109/EMBC.2016.7591591), [2011](https://doi.org/10.1088/0031-9155/56/11/011) | nothing new: several places in one search and reusing old pictures exist already |
+| A second finding is missed after the first (satisfaction of search) | two abstracts: [2017](https://doi.org/10.1515/dx-2017-0001), [2021](https://doi.org/10.1016/j.joen.2020.11.001) (teeth: a finding was lost in 20% of the readings once a second one was in the picture) | open: after the best place people may stop looking |
+| Ambulances and hospitals, Japanese | one search; one abstract, [2004](https://doi.org/10.4091/iken.14.1_125): the doctor meets the ambulance on the way, 20 to 30% shorter | exists as "Where can we join up on the way?" in `ideas/fair-division.md` |
 | Window settings at the CT | one round, two abstracts, one search in Chinese (nothing) | idea 5p |
 | Colour maps of blood flow | one search | hint only: [narrowing the colour range](https://doi.org/10.1179/016164107x158956) until the healthy half looks even (2007, abstract) |
 | Preliminary reports that change later | one search | hint only: [a program that shows trainees what changed](https://doi.org/10.1007/s10278-015-9840-2) between first and final report (2015, title only) |

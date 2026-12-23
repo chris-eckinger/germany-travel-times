@@ -1,5 +1,6 @@
 // sample INPUT KIND DIRECTION STRIDE OUT PLACES_FILE FIRST STEP [WALK_FACTOR] [STATIONS] [BLOCK]
 // BLOCK: whole blocks of so many neighbouring tiles instead of single ones (small-tiles/).
+// STRIDE 0: only the places themselves, in the order of the file.
 // Every STRIDE-th tile: minutes by hour, u16 [place][tile][24], for the places FIRST, FIRST+STEP, ... of the file.
 // WALK_FACTOR scales every walk to and from stops and the direct walk (1.05: five per cent slower).
 // STATIONS=1 also writes OUT.st: the hourly values at the stations, u16 [place][station][24].
@@ -11,9 +12,9 @@ int main(int c, char **a) {
     if (with_stations) { char name[1024]; snprintf(name, sizeof name, "%s.st", a[5]); stations = fopen(name, "wb"); }
     static int32_t places[4096]; int count = 0; while (fscanf(in, "%d", places + count) == 1) count++;
     int32_t entries = access_offsets[tile_count]; for (int32_t e = 0; e < entries; e++) access_seconds[e] = (int32_t)(access_seconds[e] * factor + .5);
-    int n = 0, e = 0; int32_t *off = malloc(4 * (size_t)(tile_count / stride + 2)), *st = malloc(4 * (size_t)entries), *se = malloc(4 * (size_t)entries), *dw = malloc(4 * (size_t)tile_count);
+    int n = 0, e = 0; int32_t *off = malloc(4 * (size_t)(tile_count + 2)), *st = malloc(4 * (size_t)entries), *se = malloc(4 * (size_t)entries), *dw = malloc(4 * (size_t)tile_count);
     int block = c > 11 ? atoi(a[11]) : 1; int32_t *at = malloc(4 * (size_t)tile_count);
-    for (int t = 0; t < tile_count; t++) if (t / block % stride == 0) { at[n] = t; off[n++] = e; for (int k = access_offsets[t]; k < access_offsets[t + 1]; k++) { st[e] = access_stations[k]; se[e++] = access_seconds[k]; } } off[n] = e;
+    for (int i = 0; i < (stride ? tile_count : count); i++) { int t = stride ? i : places[i]; if (!stride || t / block % stride == 0) { at[n] = t; off[n++] = e; for (int k = access_offsets[t]; k < access_offsets[t + 1]; k++) { st[e] = access_stations[k]; se[e++] = access_seconds[k]; } } } off[n] = e;
     uint16_t *m = malloc(48 * (size_t)n); double began = now_seconds();
     for (int p = first; p < count; p += step) {
         int t = places[p], f = access_offsets[t];

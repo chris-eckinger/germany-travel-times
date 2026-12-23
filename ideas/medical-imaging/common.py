@@ -22,3 +22,13 @@ def tiles():
         if 'e7' in nm: o[nm] = np.frombuffer(b, '<i4', c, off) / 1e7
     return np.c_[o['latitude_e7'] * 110.6, o['longitude_e7'] * 111.3 * np.cos(np.radians(51))]
 P = np.array(list(map(int, open(S + '/p').read().split())))
+def train_stations(folder):           # real train stations out of W/in/weekday.bin and the names in folder: 30 trains a day, or 12 if there are more trains than buses or the name says station (some buses are marked as trains; a main station has more buses than trains)
+    import re
+    rd = lambda x, t: np.fromfile(f'{folder}/{x}', t); off, txt = rd('name_offsets', '<u4'), open(f'{folder}/names_utf8', 'rb').read(); names = [txt[off[i]:off[i + 1]].decode() for i in range(len(off) - 1)]
+    b = np.memmap(S + '/in/weekday.bin', 'u1', 'r'); head = bytes(b[:4096]); a = {}
+    for e in range(struct.unpack_from('<I', head, 12)[0]):
+        at = 64 + 40 * e; c, o = struct.unpack_from('<II', head, at + 28)
+        if c: a[head[at:at + 24].rstrip(b'\0').decode()] = np.frombuffer(b, {1: 'u1', 2: '<u2', 4: '<i4'}[head[at + 24]], c, o)
+    mode = np.repeat(a['trip_mode'], a['trip_hops'].astype(int)); trains, buses = (np.bincount(a['hop_arrival_station'][mode == k], minlength=len(names)) for k in (2, 0))
+    says = np.array([bool(re.search(r'[Bb]ahnhof|Hbf|Bhf|\bBf\b', x)) and not re.search('Bushalt|ZOB|Busbahnhof', x) for x in names])
+    k = np.flatnonzero((trains >= 30) | (trains >= 12) & ((trains > buses) | says)); return k, trains[k], names, np.c_[rd('latitude_e7', '<i4') / 1e7 * 110.6, rd('longitude_e7', '<i4') / 1e7 * 111.3 * np.cos(np.radians(51))]

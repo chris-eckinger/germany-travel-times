@@ -1,17 +1,11 @@
 """python3 picked_up.py W STATIONS [GOAL_TILE NAME]: somebody picks you up at a station (a narrow spot opened, idea 5zb). Times "Overall" from 47 places to all tiles (every_tile.c). Drive: straight line x 1.3 at 45 km/h and 3 minutes; the pick-up counts from the arrival at the station's own tile."""
 from common import *
 from scipy.spatial import cKDTree
-F = sys.argv[2] + '/'; res = np.maximum(np.fromfile(S + '/in/population.bin', '<i4', offset=104), 0).astype(float); T = tiles(); n = len(T)
+F = sys.argv[2]; res = np.maximum(np.fromfile(S + '/in/population.bin', '<i4', offset=104), 0).astype(float); T = tiles(); n = len(T)
 V = np.empty((49, n), 'f4')
 for i in range(3): V[i::3] = np.fromfile(f'{S}/every/from.{i}', '<u2').reshape(-1, n) / 10
 own = np.unique(P[:49], return_index=True)[1]; V = V[own]; start = P[:49][own]
-b = np.memmap(S + '/in/weekday.bin', 'u1', 'r'); head = bytes(b[:4096]); a_ = {}
-for e in range(struct.unpack_from('<I', head, 12)[0]):
-    at = 64 + 40 * e; c, off = struct.unpack_from('<II', head, at + 28)
-    if c: a_[head[at:at + 24].rstrip(b'\0').decode()] = np.frombuffer(b, {1: 'u1', 2: '<u2', 4: '<i4'}[head[at + 24]], c, off)
-m_ = np.repeat(a_['trip_mode'], a_['trip_hops'].astype(int)); rd = lambda x, t: np.fromfile(F + x, t); size = len(rd('latitude_e7', '<i4')); trains, buses = (np.bincount(a_['hop_arrival_station'][m_ == k], minlength=size) for k in (2, 0)); calls = np.where(trains > buses, trains, 0)   # real train stations: 12 trains a day or more, and more trains than buses (some buses are marked as trains)
-tr = np.flatnonzero(calls >= 12); la, lo = rd('latitude_e7', '<i4')[tr] / 1e7, rd('longitude_e7', '<i4')[tr] / 1e7; q = np.c_[la * 110.6, lo * 111.3 * np.cos(np.radians(51))]
-off, txt = rd('name_offsets', '<u4'), open(F + 'names_utf8', 'rb').read(); name = lambda i: txt[off[tr[i]]:off[tr[i] + 1]].decode()
+tr, _, names, q = train_stations(F); q = q[tr]; name = lambda i: names[tr[i]]
 d, at = cKDTree(T).query(q); ok = d < 1; q, at, tr = q[ok], at[ok], tr[ok]; tree = cKDTree(q); drive = lambda km: km * 1.3 / 45 * 60 + 3
 def options(g, most):                                                                    # stations within a drive of `most` minutes
     k = np.array(tree.query_ball_point(T[g], (most - 3) / 60 * 45 / 1.3), int); return k, drive(np.hypot(*(q[k] - T[g]).T))
