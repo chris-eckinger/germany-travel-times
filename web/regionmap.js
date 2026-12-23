@@ -196,7 +196,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
   function endSearch() { clearTimeout(idleTimer); lists.forget(); if (search) search.terminate(); search = starting = null; searchFor = ""; if (state.searching) { state.searching.raw = []; state.searching.packed = []; state.searching.isBegun = false; state.searching = null; } }
   function searchNext() {
     if (isLong()) {
-      if (state.searching) { const one = state.searching; if (search) search.postMessage({ type: "stop", identifier: one.identifier }); one.raw = []; one.isBegun = false; state.searching = null; }
+      breakOff();
       clearTimeout(idleTimer); state.waitingSearches = 0; lists.look(); return;
     }
     lists.stop();
@@ -316,6 +316,14 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
   }
   const releaseRaw = (one) => { for (const part of one.raw) if (part) release(part.counts, part.pairs, part.starts); one.raw = []; };
   const byIdentifier = (identifier) => { for (const one of searches.values()) if (one.identifier === identifier) return one; return null; };
+  // A long list goes on with the sums that are there, so nothing may be left in them of a search that is broken off: better times could still have
+  // come. The place itself is needed further on; under a new number no worker takes its former times for the present ones.
+  function breakOff() {
+    const one = state.searching; if (!one) return;
+    if (search) search.postMessage({ type: "stop", identifier: one.identifier });
+    state.searching = null; forgetPlace(one); Object.assign(one, { identifier: nextIdentifier++, raw: [], isBegun: false, changedNeeds: null, sentAgain: null }); if (one.position) announcePlace(one);
+    for (const chunk of everyChunk()) { forgetWork(chunk, one.key); chunk.asked.delete(one.key); chunk.outdated.delete(one.key); }
+  }
   // Of a search that is stopped nothing stays that was worked out with it: better times could still have come.
   function dropSearch(one) { searches.delete(one.key); forgetPlace(one); for (const chunk of everyChunk()) { if (!one.isSearched) forgetWork(chunk, one.key); chunk.minutes.delete(one.key); chunk.asked.delete(one.key); chunk.outdated.delete(one.key); } }
   // Finished searches of places that no longer count stay for a while: going back to them costs nothing then.
@@ -346,6 +354,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
       one.usedAt = now;
     }
     if (kept) kept.setInUse(target.keys());
+    if (isLong()) breakOff();
     prepareSearch(); forgetOldSearches(); look(); searchNext();
   }
   // The search with its timetables is only started for a place that is not kept.
