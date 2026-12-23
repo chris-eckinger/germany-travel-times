@@ -38,6 +38,25 @@ Share of residents x hours with another colour step, mean of the eight places:
 - The Harz railway's timetable holds 203 points along the track ("Wernigerode Schr_Bb 003 P3") where nobody may get on or off. The search ignores them rightly. But 1,708 tiles (57,000 residents) have one in their list; for about 936 of them (23,000 residents) it stands where the nearest real train station should be.
 - The place itself uses the same kind of list. Adding all stops within 4 km to the place's list alone changes nothing for five of the eight places, up to 1.3% for Hamburg-Bergstedt and Oberursel, and 4.3 and 3.1% for Schierke, for no measurable time.
 
+## On real paths (23 December, later)
+
+The proposal is built: `walking/README.md`, "Chosen by line". Lists 'v' and changes up to 1,000 m by line, all on real paths, compared with the old rule on the same paths (`real_tables.c`; Monday to Thursday, 24 hours):
+
+| Place | Estimate, to / from | Real paths, to / from |
+|---|---|---|
+| Berlin Alexanderplatz | 1.4 / 1.5% | 1.0 / 1.1% |
+| Köln Hbf | - | 1.9 / 2.0% |
+| München-Aubing | - | 1.2 / 1.5% |
+| Hamburg-Bergstedt | - | 1.6 / 1.5% |
+| Oberursel | 2.4 / 2.8% | 1.9 / 1.9% |
+| Emmerich | - | 1.3 / 3.1% |
+| Dobbertin | 0.8 / 1.0% | 0.6 / 0.8% |
+| Schierke | 1.2 / 2.3% | 1.0 / 2.1% |
+
+Share of residents x hours with another colour step. 12.5 instead of 10.8 million list entries (+15%), 893,092 instead of 378,826 footpaths. Search about 1.2 to 2 times as long, tile step 1.1 to 1.5 times (native, shared machine).
+
+**Longer lists where few lines call** (`--few-lines`): not used. With 20 lines the lists grow by another 17%. Ten places drawn from the 32% of residents whose lists grow gain 0.1 to 0.2% each way, two of them 0.7 and 1.3% one way; eight places drawn from everybody 0.1 to 0.2%. Schierke gains 2.3 / 1.5% more, by one bus stop 3.8 km away in Braunlage. With 10 lines (+3%) Schierke and Dobbertin gain at most 0.03%.
+
 ## How the engine treats two walks in a row
 
 Between two rides exactly one footpath counts, never two joined. So the footpaths need not be closed under joining, and longer ones can simply be added to the file. At the start and the end, a walk from the list may go on along one more footpath.
@@ -69,7 +88,7 @@ Least of two runs, native, one thread, shared machine; share of residents x hour
 3. Compute real paths for just these pairs, then measure again with them.
 4. Only at night makes little sense: a single file serves the whole day, and by day there is a gain too.
 
-**Not checked:** real paths for the new pairs; Friday to Sunday; other countries; time in the browser; D-Ticket only, where the choice by line has to be made among covered lines alone.
+**Not checked:** Friday to Sunday; other countries; time in the browser; D-Ticket only, where the choice by line has to be made among covered lines alone.
 
 ## Running it
 

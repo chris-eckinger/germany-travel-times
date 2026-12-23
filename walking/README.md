@@ -22,9 +22,11 @@ walking/walks_by_line.sh <built folder> <walk graph folder> <tiles.bin> <output 
 - **Farther stops:** beyond today's list (all within 800 m, 3 beyond, the nearest train station) a tile gets, from near to far, every stop up to 2 km and every train station up to 4 km where a line calls that calls at no nearer stop of its list.
 - **Farther changes on foot:** up to 1,000 m instead of 500, by the same rule, kept both ways when one end needs them.
 - **A line** (`station_lines.rs`) is a sequence of stations that a trip follows; it belongs to a busier one that shares at least half of its calls. Getting on, getting off, the four kinds of day, and with or without the Deutschlandticket count apart.
-- Nothing that was in a list goes, except those points; so no travel time can get longer.
+- Nothing that was in a list goes, except those points. They still served as a way: a walk may go on from there along one footpath. So the stops within 500 m of such a point come into the lists it was in; without that, one tile in Wernigerode became up to 5 minutes slower.
+- A few values (0 to 202 of 39 million per place) still rise by a minute. That is the engine, not the tables: of two ways to continue it keeps one, and the parts for getting on (90, 120, 150 s) differ. With equal parts none rises (three places, `trials/walks/real_tables.c`).
 - `make_station_input.py stations` writes `<stations>.lines` beside the station list, and `build_walking_tables` stops when it is missing. So the **service days have to be built before the walks**. `--without-lines` gives the old tables, for comparing.
-- Limits: `--line-metres`, `--line-train-metres`, `--line-footpath-metres`.
+- Limits: `--line-metres`, `--line-train-metres`, `--line-footpath-metres`. `--few-lines 20` also takes every stop up to 4 km while a list has fewer than 20 lines; not used, see `trials/walks/README.md`.
+- Germany's mixed set (1,619,098 tiles) took 148 s and 4.4 GB, Finland 137 s and 1.2 GB, Luxembourg 2 s. The search from a tile now goes on for 100,000 nodes before the slow common search takes over (`--search-nodes`), which gives the same lists much sooner.
 - Checked with `check_tables.py`, and with `check_against_plain_search.py`, which repeats the choice with a program of its own.
 
 ## What is built

@@ -236,6 +236,11 @@ impl SeenLines {
         self.touched.clear();
     }
 
+    /// How many different lines were met.
+    pub fn count(&self) -> usize {
+        self.touched.len()
+    }
+
     /// Adds the lines of a station; true if one of them was not there yet, for getting on or off, on some kind of day.
     pub fn add(&mut self, lines: &StationLines, station: usize) -> bool {
         let mut fresh = false;
