@@ -102,3 +102,5 @@ On this branch web/ is the new page as in 7a74967. Merge that commit, not the br
 | astronomy, games and film, reading maps, interface | Twelve trials side by side, all off. One fault found by the reading session: the class of the summits had no size in the memory count, so every fine tile out of view was thrown away. |
 
 Learned: checks that read files by a fixed name or write under a fixed storage name break silently when the packing renames them. Four of them waited for something that could no longer come; none of it was a fault of the page.
+| 23 Dec 2026 | Storage and search sessions | Repair 6dc92e8b (no provisional sums when a list grows during a search) and the joined patch for long lists | Both in step A. Rebuilt case for the repair: 0 instead of up to 150 of 157 groups wrong. The patch cures the hang of a long list after From/To is pressed quickly: 36 to 44 s instead of never |
+| 23 Dec 2026 | Independent tester | The hang needs one press of To and From only, on the public page too | Their check `list_moves_check.js` run three times on step A: finished each time |
