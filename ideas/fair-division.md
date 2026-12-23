@@ -20,7 +20,7 @@ Working note, 23 December 2026. `SPEC.md` ranks above it. Nothing here is on the
 | 12 | **Meeting on the way home** from work | finding | entering work and home as two places gives practically the same result as a proper calculation per person; for two people it saves about 10 min each against entering the homes only | no new function; at most a tip |
 | 13 | **An evening together** | finding | the place from the usual average is almost always as good as one chosen for the evening; an evening works within about 100 km, hardly within 200 | no map of its own |
 | 13b | **How late can we stay?** Friday and Saturday nights | method, joins "hours together" | about one group in eight could stay over an hour longer elsewhere, for a few minutes more on the way | one picture with "hours together"; first as a line in the card |
-| 13c | **The last good way home, to the minute** | checked | hourly means are over an hour too early for 38 to 54% of the pairs; the real departures cost about 0.1 s | a line in the card, later, from real departures |
+| 13c | **The last good way home, to the minute** | checked | hourly means are over an hour too early for 38 to 54% of the pairs; the real departures cost 0.1 to 0.2 s (evening only) | a line in the card, later, from real departures |
 | 14 | **A frequent short trip and a rare long one** (where to live) | finding and proposal | adding up "how often × how long" is the best supported meaning of the weights we found; it needs no new calculation | proposal, needs the owner |
 | 15 | **What people get wrong when they choose a home** | finding, supports 14 | mostly known already in `research/reading-maps`; new is a reason to be careful with "hours a week" | nothing to build |
 
@@ -377,10 +377,12 @@ Leaving between 0 and 1 h with at most 30 minutes more than by day works for 33%
 
 **All 117 pairs** of the list up to 90 minutes apart: the hourly means are more than 15 minutes too late in 3% and never more than 30, but more than an hour too EARLY in 38% (Mon–Thu), 54% (Friday) and 42% (Saturday). One bad hour in between ends the evening for them. Whoever misses the last good way home by a minute gets home about 2 to 3 hours later (middle), so the exact minute matters.
 
-**Cost.** One search from the tapped place gives the way home to all people of the group, also after midnight. In the page's engine on the cloud machine:
-- 0.6 to 0.9 seconds for the whole day, 0.1 if only departures from 18:00 to 8:00 are read. For ways up to 3 hours both gave the same for every minute from 20:00 to 4:00.
-- Estimated from the older ratio of the devices: about 0.2 seconds on the laptop and 0.4 on the phone for the night alone. Not measured there.
-- What weighs more: the timetable of another kind of day must be loaded first, if the visitor is not looking at that day already. Friday night needs Friday and Saturday. This was not timed.
+**Cost.** Two searches from the tapped place give the way home to all people of the group. An earlier version of this note said one: that was wrong, because from a place the engine counts every departure after midnight as leaving at midnight. Both searches together, in the page's engine on the cloud machine:
+- 1.2 to 1.9 seconds with the timetables as the page loads them; 0.16 (Friday) and 0.11 (Saturday) with only the departures of the evening and the night.
+- Laptop and phone were not measured; by the older ratio of the devices about 1.5 and 3 times as long.
+- The timetable of another kind of day must be loaded first, if the visitor is not looking at that day already. Friday night needs Friday and Saturday. This was not timed.
+
+**A piece to take over** with a test: `fair-division/last-way-home/`.
 
 **Advice.** Build it only from the real departures, with the minute: "Last good way home: Friday 0:17 (Anna)", or "all night". The word "about" and the hourly means should go.
 
