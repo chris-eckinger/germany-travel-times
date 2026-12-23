@@ -155,4 +155,4 @@ Not checked: buses against an official planner; which towns run buses by phone o
 - **Finland - Norway:** 106,615 walks (published 95,732), 286 changes on foot (138), none lost.
 - **Finland - Sweden:** 104,709 walks (published 95,888), 194 changes on foot (192). Of the published walks 9,198 belong to small tiles whose large tile is shown whole, so the page never used them; 284 are slower now.
 - **494 published walks are left out on purpose** (`countries/link-walks-left-out.json`): they began at a small piece of paths of its own, and the old tables joined those tiles to a path on the other bank of the border river, for example Kihlanki to the Swedish stop Kihlangi in 8 minutes. 343 more begin at such pieces too, on the right bank, and were kept.
-- **Still to do where everything comes together:** the second pass (`link_pair.sh ... again`) with the link Sweden - Norway, then `keep_live_link_walks.py` once more.
+- **Second pass done** for both, with the links of Germany, Sweden, Norway and Estonia among each other: the same files as in the first pass.
