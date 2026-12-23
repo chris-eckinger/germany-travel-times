@@ -3,7 +3,7 @@
   python3 -I checks/additional_set_whole.py <site with the set> <output folder>
 
 Writes <output>/whole (the merged country, no set) and <output>/with-set (a link to the site) for checks/additional_set.mjs. The walks
-between the two are worked out here once more, from the rule in web/settings.js, without the page's code. Links are left out.
+between the two come from the set's file or, without one, are worked out here from the rule in web/settings.js, without the page's code. Links are left out.
 FOR TESTS ON THIS MACHINE ONLY: the licence of a set does not allow <output>/whole to be published.
 """
 import json
@@ -79,7 +79,12 @@ points = lambda stops: np.stack([np.cos(np.radians(stops["latitude_e7"] / 1e7)) 
 places, order = points(own), np.argsort(own["latitude_e7"])
 sorted_latitudes, pairs = own["latitude_e7"][order], []
 band = reach / 6371008.8 * 180 / np.pi * 1e7 + 10
-for stop, (place, latitude) in enumerate(zip(points(other), other["latitude_e7"].astype(np.int64))):
+between = read(described["between"]["file"]) if "between" in described else None
+if between:
+    for stop, start, end in zip(range(count - first), between["footpath_offsets"][:-1].tolist(), between["footpath_offsets"][1:].tolist()):
+        for target, walk in zip(between["footpath_targets"][start:end].tolist(), between["footpath_seconds"][start:end].tolist()):
+            pairs += [(first + stop, target, walk), (target, first + stop, walk)]
+for stop, (place, latitude) in enumerate(zip(points(other), other["latitude_e7"].astype(np.int64)) if not between else ()):
     near = order[np.searchsorted(sorted_latitudes, latitude - band):np.searchsorted(sorted_latitudes, latitude + band)]
     metres = 2 * 6371008.8 * np.arcsin(np.linalg.norm(places[near] - place, axis=1) / 2)
     for target, length in zip(near[metres <= reach], metres[metres <= reach]):
@@ -112,4 +117,4 @@ for size in ("coarse", "split"):
 
 merged["version"] = "whole"
 json.dump({"format": 1, "countries": {country: merged}, "links": [], "groups": []}, open(f"{whole}/countries.json", "w", encoding="utf-8"))
-print(f"{country} and {described['key']} as one: {count:,} stops, {len(pairs) // 2:,} walks between the two by the rule")
+print(f"{country} and {described['key']} as one: {count:,} stops, {len(pairs) // 2:,} walks between the two " + ("from the set's file" if between else "by the rule"))

@@ -11,8 +11,8 @@
 // (Ireland) stands by itself: its trips and walks work, but nothing crosses to it.
 // An additional set holds timetables of a country whose licence does not allow them in one file with the others (TECHNICAL-NOTES
 // 14.8). It has stations and days like a country but no tiles; it is on whenever its country is, and only here do the two meet.
-import { settings } from "./settings.js?v=9b6c039b0e";
-import { downloadJson, fetchDataFile, readContainerDirectory, unpackStream } from "./data.js?v=9b6c039b0e";
+import { settings } from "./settings.js?v=639889f095";
+import { downloadJson, fetchDataFile, readContainerDirectory, unpackStream } from "./data.js?v=639889f095";
 
 const HOME = "germany";
 const LARGEST_TRIP_COUNT = 8388608;              // the engine stores trip numbers in 23 bits (engine.c: TRIP_LIMIT)
@@ -136,7 +136,7 @@ export function describeCountries(index, keys, manifest, isFine) {
   const offsets = { [HOME]: 0 };
   let stationCount = manifest.stations.count;
   const parts = chosen.map((key) => { const country = index.countries[key], offset = stationCount; offsets[key] = offset; stationCount += country.stations.count; return { key, offset, stationCount: country.stations.count, stations: country.stations.file, footpaths: country.footpaths.file, days: country.days, tiles: country.tiles, isFine: typeof isFine === "function" ? Boolean(isFine(key)) : isFine }; });
-  const sets = index.sets.filter((set) => set.country in offsets && !index.setsLeftOut.has(set.key)).map((set) => { const offset = stationCount; stationCount += set.stations.count; return { key: set.key, country: set.country, offset, stationCount: set.stations.count, stations: set.stations.file, footpaths: set.footpaths ? set.footpaths.file : null, days: set.days, walks: set.walks, version: set.version }; });
+  const sets = index.sets.filter((set) => set.country in offsets && !index.setsLeftOut.has(set.key)).map((set) => { const offset = stationCount; stationCount += set.stations.count; return { key: set.key, country: set.country, offset, stationCount: set.stations.count, stations: set.stations.file, footpaths: set.footpaths ? set.footpaths.file : null, between: set.between ? set.between.file : null, days: set.days, walks: set.walks, version: set.version }; });
   const feeds = [...parts, ...sets];                 // everything with stations and trips of its own; only parts have tiles
   const areFine = parts.every((part) => part.isFine), areCoarse = !parts.some((part) => part.isFine);
   const links = index.links.filter((link) => link.countries.every((key) => key in offsets)).map((link) => Object.assign({}, link, { firstOffset: offsets[link.countries[0]], secondOffset: offsets[link.countries[1]] }));
@@ -233,11 +233,17 @@ export async function loadJoinedFootpaths(countries, homeFile, canonical) {
     const container = await containerOf(link.footpaths), from = await unpackStream(container, "source"), to = await unpackStream(container, "target"), seconds = await unpackStream(container, "seconds");
     sources.push((use) => { for (let at = 0; at < from.length; at++) use(stationOfLink(link, canonical, from[at]), stationOfLink(link, canonical, to[at]), seconds[at]); });
   }
-  // Between a set and its country, and between two sets of one country, no file may hold the walks: they are worked out here.
+  // Between a set and its country the set brings the real walks in a file of its own (each once, for both ways). Without that file,
+  // between two sets of one country, and inside a set without footpaths, they are worked out here from the positions.
   const positionsOf = async (feed) => { const container = await ofFeed(feed, containerOf(feed.stations)); return ofFeed(feed, Promise.all(["latitude_e7", "longitude_e7"].map((name) => unpackStream(container, name)))); };
   for (const [number, set] of countries.sets.entries()) {
-    const own = await positionsOf(set), others = [countries.parts.find((part) => part.key === set.country), ...countries.sets.slice(0, number).filter((other) => other.country === set.country)];
+    const part = countries.parts.find((part) => part.key === set.country), others = [...(set.between ? [] : [part]), ...countries.sets.slice(0, number).filter((other) => other.country === set.country)];
     if (!set.footpaths) others.push(set);
+    if (set.between) {
+      const container = await ofFeed(set, containerOf(set.between)), [offsets, targets, seconds] = await ofFeed(set, Promise.all(["footpath_offsets", "footpath_targets", "footpath_seconds"].map((name) => unpackStream(container, name))));
+      sources.push((use) => { for (let stop = 0; stop + 1 < offsets.length; stop++) for (let at = offsets[stop]; at < offsets[stop + 1]; at++) { const one = canonical[set.offset + stop], two = canonical[part.offset + targets[at]]; use(one, two, seconds[at]); use(two, one, seconds[at]); } });
+    }
+    const own = others.length ? await positionsOf(set) : null;
     for (const other of others) {
       const walks = walksBetween(own, other === set ? own : await positionsOf(other));
       sources.push((use) => { for (const [from, to, walk] of walks) { const one = canonical[set.offset + from], two = canonical[other.offset + to]; use(one, two, walk); if (other !== set) use(two, one, walk); } });

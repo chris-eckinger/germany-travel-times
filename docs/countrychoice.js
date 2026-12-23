@@ -1,7 +1,7 @@
 // Which countries besides Germany the visitor has switched on, kept in this browser only. Switching starts the page
 // again: that frees the memory of what is switched off and needs no second way of loading. What must survive that start
 // (the part of the map in view, the selected point) travels in the tab's own storage.
-import { settings } from "./settings.js?v=9b6c039b0e";
+import { settings } from "./settings.js?v=639889f095";
 
 const CHOICE = settings.storageKey + "-countries", AFTER_START = settings.storageKey + "-after-switch", BUSY_MARK = settings.storageKey + "-countries-busy";
 
@@ -17,8 +17,9 @@ export function readCountryChoice(keysOfLink) {
     if (mark) { closed = mark.split(","); keys = []; keepCountryChoice(keys); }
   } catch (error) { /* no storage: only what the link names */ }
   if (afterStart && Array.isArray(afterStart.keys) && !closed.length) keys = afterStart.keys;
+  const chosen = keys.slice();
   if (!closed.length) keys = [...new Set([...keys, ...(keysOfLink || [])])];
-  return { keys: keys.filter((key) => typeof key === "string"), closed, afterStart };
+  return { keys: keys.filter((key) => typeof key === "string"), chosen: chosen.filter((key) => typeof key === "string"), closed, afterStart };       // chosen: without those only the link names
 }
 export function keepCountryChoice(keys) { try { localStorage.setItem(CHOICE, JSON.stringify(keys)); } catch (error) { /* no storage */ } }
 export function keepForNextStart(content) { try { sessionStorage.setItem(AFTER_START, JSON.stringify(content)); } catch (error) { /* no storage */ } }

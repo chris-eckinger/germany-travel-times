@@ -85,6 +85,7 @@
 - **For the common rebuild of all links:** corrected files of Sweden, Czechia, Luxembourg, Denmark and Germany.
 
 **Next**
+- To add or replace one country on the published site, without the built data of the others: `python3 -I package_countries.py --on-published docs france` (18 seconds; needs Germany's outline at `data/walking/work/germany_land.geojson`), then the checks and `site/` to `docs/` as below. Named again, a published country gives the same files to the byte (tried with Sweden, Latvia, South Tyrol).
 - To publish again: `python3 -I package_site.py`, `python3 -I package_countries.py luxembourg netherlands denmark belgium czechia slovakia slovenia ireland finland estonia latvia lithuania cyprus sweden norway iceland south-tyrol-trentino great-britain` (all countries that are live, in this order), `python3 -I checks/countries_lost.py germany <country> …` after any new joining, `node checks/site/site_check.js quick` (about two minutes; the full check takes about 12 minutes), copy `site/` to `docs/` (keep `docs/.nojekyll`), commit, push; then check the public address, not only the local copy (the first publish missed `docs/data` because of an ignore rule).
 - Untested on the live site: the Photon address search (unreachable from the build machine), "my location", a real phone.
 - Only the owner can do: fill in the legal notice and privacy pages before passing the address on; try phone and laptop.

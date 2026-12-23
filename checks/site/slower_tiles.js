@@ -23,7 +23,8 @@ if (!keys.length || !places.length || places.flat().some(Number.isNaN)) { consol
 
 async function values(browser, chosen, [latitude, longitude]) {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true }), page = await context.newPage();
-  await context.addInitScript(([point, direction, kindOfDay]) => { if (location.protocol !== "about:") localStorage.setItem("germany-travel-times-v1", JSON.stringify({ direction, kindOfDay, places: [{ identifierText: "", name: "x", weight: 1, point }], lists: [] })); }, [[Math.round(latitude * 1e7), Math.round(longitude * 1e7)], DIRECTION, KIND]);
+  // As the visitor's own choice: a phone asks before it switches on a large country that only a link names.
+  await context.addInitScript(([point, direction, kindOfDay, chosen]) => { if (location.protocol !== "about:") localStorage.setItem("germany-travel-times-v1", JSON.stringify({ direction, kindOfDay, places: [{ identifierText: "", name: "x", weight: 1, point }], lists: [] })); if (location.protocol !== "about:") localStorage.setItem("germany-travel-times-v1-countries", JSON.stringify(chosen)); }, [[Math.round(latitude * 1e7), Math.round(longitude * 1e7)], DIRECTION, KIND, chosen]);
   await page.goto(address + (chosen.length ? "#countries=" + chosen.join(",") : ""));
   // With countries the page starts a second time; what it shows before that is Germany alone.
   await page.waitForFunction((abroad) => globalThis.germanyTravelTimes && germanyTravelTimes.calculations && (!abroad || germanyTravelTimes.countries()) && (germanyTravelTimes.state.awayPlaces.length || (germanyTravelTimes.state.places.length && germanyTravelTimes.isComplete() && !germanyTravelTimes.isCombining())), chosen.length > 0, { timeout: 180000 });

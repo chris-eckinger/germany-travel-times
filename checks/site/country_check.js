@@ -26,6 +26,9 @@ const COUNTRIES = {
   czechia: { name: "Czechia", main: [50.0830, 14.4353, "Praha hlavní nádraží"], near: [51.0403, 13.7320, "Dresden Hbf"], minutes: [130, 260], inside: [49.1908, 16.6128, "Brno hlavní nádraží"], search: "Praha", coveredWithTicket: false, tooFarWithTicket: true, coveredAbroad: [[50.8553, 14.8459, "Hrádek nad Nisou"], [50.9115, 14.6183, "Varnsdorf"], [50.4915, 13.0316, "Vejprty"]] },
   slovakia: { name: "Slovakia", main: [48.1585, 17.1065, "Bratislava hlavná stanica"], near: [51.0403, 13.7320, "Dresden Hbf"], minutes: [380, 720], inside: [48.7227, 21.2680, "Košice"], search: "Bratislava", coveredWithTicket: false, tooFarWithTicket: true },
   slovenia: { name: "Slovenia", main: [46.0581, 14.5058, "Ljubljana"], near: [47.8500, 12.1190, "Rosenheim"], minutes: [250, 1200], inside: [46.5625, 15.6577, "Maribor"], search: "Ljubljana", coveredWithTicket: false, tooFarWithTicket: true },
+  france: { name: "France", main: [48.5850, 7.7345, "Strasbourg"], near: [48.4765, 7.9465, "Offenburg"], minutes: [30, 110], inside: [48.8768, 2.3592, "Paris Est"], search: "Strasbourg", coveredWithTicket: false, coveredAbroad: [[49.0414, 7.9460, "Wissembourg"], [48.9700, 8.1850, "Lauterbourg"]],
+    // no file has a ferry to Corsica
+    unreachable: { name: "Corsica", south: 41.2, west: 8.4, north: 43.1, east: 9.7 } },
   // Countries without a link: nothing goes there from Germany. minutes: main to inside; the page's values of main are compared with the native program's.
   ireland: { name: "Ireland and Northern Ireland", apart: true, main: [53.3466, -6.2930, "Dublin Heuston"], near: [49.7567, 6.6518, "Trier Hbf"], inside: [51.9018, -8.4582, "Cork Kent"], minutes: [170, 300], search: "Dublin" },
   finland: { name: "Finland", apart: true, main: [60.1719, 24.9414, "Helsinki"], near: [49.7567, 6.6518, "Trier Hbf"], inside: [61.4983, 23.7736, "Tampere"], minutes: [110, 210], search: "Helsinki" },
@@ -81,8 +84,8 @@ async function runSize(size, browser) {
   const openPanel = async () => { if (size === "phone" && await page.evaluate(() => document.getElementById("panel").classList.contains("collapsed"))) { await page.tap("#panelHeader"); await page.waitForTimeout(300); } };
   const closePanel = async () => { if (size === "phone" && !(await page.evaluate(() => document.getElementById("panel").classList.contains("collapsed")))) { await page.tap("#panelHeader"); await page.waitForTimeout(300); } };
   // Too much memory for this device: the page asks first, and the check goes ahead as a visitor would.
-  const goAhead = async () => { for (const note of ["#finderNote", "#countriesWarning"]) if ((await text(page, note)).includes("GB of memory")) { console.log("       " + size + "  warned   " + await text(page, note)); await page.evaluate((wanted) => document.querySelector(wanted + " button").click(), note); } };
-  const restart = async (action) => { await Promise.all([page.waitForNavigation({ timeout: 60000 }), action().then(() => page.waitForTimeout(700)).then(goAhead).catch(() => {})]); await ready(page); };
+  const goAhead = async (asked = page) => { for (const note of ["#finderNote", "#countriesWarning"]) if ((await text(asked, note)).includes("GB of memory")) { console.log("       " + size + "  warned   " + await text(asked, note)); await asked.evaluate((wanted) => document.querySelector(wanted + " button").click(), note); } };
+  const restart = async (action) => { await Promise.all([page.waitForNavigation({ timeout: 60000 }), action().then(() => page.waitForTimeout(700)).then(() => goAhead()).catch(() => {})]); await ready(page); };
 
   // --- Germany alone ---
   await page.goto(address); await ready(page);
@@ -204,6 +207,11 @@ async function runSize(size, browser) {
   const linked = await browser.newContext(SIZES[size]), other = await linked.newPage();
   other.on("pageerror", (error) => errors.push(error.message));
   await other.goto(address + "#list=esn-east&countries=" + country); await ready(other);
+  // A large country that only the link names: the page asks first, and with the answer the link still leads to its list.
+  if ((await text(other, "#finderNote")).includes("GB of memory")) {
+    check("the page asks before a link switches the country on", await other.evaluate(() => !germanyTravelTimes.countries()));
+    await Promise.all([other.waitForNavigation({ timeout: 60000 }), goAhead(other).catch(() => {})]); await ready(other);
+  }
   // the ready-made results may follow a publish later: without them there is no preview, only the calculation
   if (await other.evaluate(() => Boolean(germanyTravelTimes.manifest.prestored))) {
     await other.waitForFunction(() => germanyTravelTimes.homePreviewShown() && germanyTravelTimes.allValues(), null, { timeout: 120000 });
