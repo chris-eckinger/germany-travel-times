@@ -32,6 +32,7 @@ const COUNTRIES = {
   cyprus: { name: "Cyprus", apart: true, main: [35.1725, 33.3617, "Nicosia Solomou"], near: [49.7567, 6.6518, "Trier Hbf"], inside: [34.6786, 33.0413, "Limassol"], minutes: [70, 260], search: "Nicosia" },
   sweden: { name: "Sweden", apart: true, main: [59.3303, 18.0586, "Stockholm C"], near: [49.7567, 6.6518, "Trier Hbf"], inside: [59.8580, 17.6460, "Uppsala C"], minutes: [45, 200], search: "Stockholm" },
   norway: { name: "Norway", apart: true, main: [59.9110, 10.7530, "Oslo S"], near: [49.7567, 6.6518, "Trier Hbf"], inside: [59.7400, 10.2040, "Drammen"], minutes: [40, 180], search: "Oslo" },
+  "south-tyrol-trentino": { name: "South Tyrol and Trentino", apart: true, main: [46.4966, 11.3584, "Bozen / Bolzano"], near: [49.7567, 6.6518, "Trier Hbf"], inside: [46.0722, 11.1194, "Trento"], minutes: [35, 130], search: "Bozen" },
   iceland: { name: "Iceland", apart: true, main: [64.1440, -21.9410, "Reykjavík"], near: [49.7567, 6.6518, "Trier Hbf"], inside: [63.9990, -22.5580, "Keflavík"], minutes: [40, 300], search: "Reykjav" },
 };
 const country = process.argv[2], facts = COUNTRIES[country], onlySize = process.argv[3];

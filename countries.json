@@ -578,66 +578,7 @@
    ],
    "notes": [
     "The Deutschlandticket is not valid in Italy."
-   ],
-   "platform_counts": {
-    "ALESSANDRIA": 11,
-    "Alessandria": 11,
-    "BARI CENTRALE": 11,
-    "BOLOGNA C.LE": 13,
-    "BRESCIA": 13,
-    "Bologna, Bologna C.le": 14,
-    "Brescia": 13,
-    "CAGLIARI": 8,
-    "FIRENZE CAMPO MARTE": 9,
-    "FIRENZE RIFREDI": 9,
-    "FIRENZE S.MARIA NOVELLA": 16,
-    "GENOVA BRIGNOLE": 12,
-    "GENOVA PIAZZA PRINCIPE": 9,
-    "LECCE": 8,
-    "MESSINA CENTRALE": 9,
-    "MILANO CENTRALE": 24,
-    "MILANO GRECO PIRELLI": 10,
-    "MILANO LAMBRATE": 12,
-    "MILANO PORTA GARIBALDI": 20,
-    "MILANO ROGOREDO": 8,
-    "Milano Bovisa Politecnico": 8,
-    "Milano Cadorna": 10,
-    "Milano Centrale": 24,
-    "Milano Greco Pirelli": 10,
-    "Milano Lambrate": 12,
-    "Milano Porta Garibaldi Passante": 20,
-    "Milano Rogoredo": 8,
-    "NAPOLI CENTRALE": 24,
-    "NAPOLI PIAZZA GARIBALDI": 24,
-    "NOVARA": 11,
-    "Napoli Porta Nolana": 13,
-    "Novara": 11,
-    "PADOVA": 9,
-    "PALERMO CENTRALE": 10,
-    "PARMA": 8,
-    "PESCARA": 8,
-    "PIACENZA": 8,
-    "PISA CENTRALE": 13,
-    "Parma": 8,
-    "Piacenza": 8,
-    "Pisa Centrale": 13,
-    "REGGIO DI CALABRIA CENTRALE": 9,
-    "ROMA OSTIENSE": 13,
-    "ROMA TERMINI": 22,
-    "ROMA TIBURTINA": 17,
-    "ROMA TUSCOLANA": 9,
-    "SALERNO": 8,
-    "TORINO LINGOTTO": 9,
-    "TORINO PORTA NUOVA": 20,
-    "TORINO STURA": 9,
-    "TREVISO CENTRALE": 8,
-    "TRIESTE CENTRALE": 9,
-    "Treviglio": 9,
-    "VENEZIA MESTRE": 13,
-    "VENEZIA S.LUCIA": 22,
-    "VERONA PORTA NUOVA": 9,
-    "Verona Porta Nuova": 9
-   }
+   ]
   },
   "slovenia": {
    "name": "Slovenia",
@@ -670,6 +611,45 @@
    "notes": [
     "The Deutschlandticket is not valid in Slovenia."
    ]
+  },
+  "south-tyrol-trentino": {
+   "name": "South Tyrol and Trentino",
+   "outline_relation": 45757,
+   "time_zone": "Europe/Rome",
+   "search_code": "it",
+   "days": {
+    "weekday": "20270107",
+    "friday": "20270108",
+    "saturday": "20270102",
+    "sunday": "20270103"
+   },
+   "platforms_metres": 200,
+   "train_platforms_metres": 400,
+   "timetable": {
+    "url": "https://data.civis.bz.it/",
+    "publisher": "STA – Strutture Trasporto Alto Adige (CC0 1.0); Trentino trasporti S.p.A. (CC BY 4.0), files merged and cut to sample days",
+    "licence": "CC0 1.0, CC BY 4.0",
+    "licence_url": "https://creativecommons.org/licenses/by/4.0/"
+   },
+   "walking_paths_url": "https://download.openstreetmap.fr/extracts/europe/italy-latest.osm.pbf",
+   "ticket_rule": "nowhere",
+   "links": [
+    "austria",
+    "switzerland",
+    "germany"
+   ],
+   "notes": [
+    "The Deutschlandticket does not count in South Tyrol and Trentino.",
+    "The rest of Italy is not on the map yet. Some trains in Trentino are missing."
+   ],
+   "platform_counts": {
+    "Bologna, Bologna C.le": 14,
+    "Brescia, Stazione di Brescia": 13,
+    "Milano, Stazione di Milano Porta Garibaldi": 20,
+    "San Felice (Segrate), Stazione di Milano Lambrate": 12,
+    "Treviglio, Stazione di Treviglio": 9,
+    "Verona": 9
+   }
   }
  }
 }

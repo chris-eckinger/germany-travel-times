@@ -11,3 +11,4 @@ Left out here because the page does not need them, and still on the branch each 
 | Cyprus | `claude/country-romania-bulgaria-greece` |
 | Sweden | `claude/country-sweden` |
 | Norway, Iceland | `claude/country-norway-sweden` |
+| South Tyrol and Trentino | `claude/country-italy-slovenia` |

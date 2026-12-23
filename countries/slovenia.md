@@ -18,8 +18,6 @@
 | Ljubljana (LPP) | `data.lpp.si/api/gtfs/feed.zip`, to 21 January 2027 | none stated in the file |
 | Maribor, Celje, Kranj, Murska Sobota, Ptuj, Koper, Novo mesto, Velenje, Postojna, Sevnica | made by volunteers (derp-si), not on the access point | none stated |
 
-Ljubljana's own file has 2,371 trips on a weekday in January; compare that with the national file.
-
 Which of these cities the national file already holds has not been checked.
 
 ## Missing
