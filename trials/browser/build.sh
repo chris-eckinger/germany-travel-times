@@ -6,4 +6,5 @@ options="--target=wasm32 -O3 -nostdlib -ffreestanding -fno-builtin -mbulk-memory
 clang $options -DWITH_ENGINE -o page/engine-timelines.wasm timelines.c
 clang $options -o page/tilestep.wasm timelines.c
 clang $options -msimd128 -o page/tilestep-simd.wasm timelines.c
+clang $options -msimd128 -o page/recolour.wasm recolour.c
 ls -l page/*.wasm

@@ -1,0 +1,143 @@
+# What today's browsers can do that the page does not use yet
+
+State: 23 December 2026. Prototypes, not in use: nothing in `web/`, `engine/` or `docs/` was changed. Measured in headless Chromium 159 on a computer with 4 cores **and without a graphics card**; no real phone yet. "Phone size" means a small screen and a processor slowed four times. The machine's timings moved by about a third from run to run, so ranges are given.
+
+## In short
+
+| Idea | Gain measured here | Browsers | Advice |
+|---|---|---|---|
+| 1. Hexagons drawn by the graphics processor (WebGL 2) | The page's own work per step of a moving map, 14 countries, phone size: 101-862 ms become 2-16 ms | all current ones | Build it if a real phone draws it smoothly: **that is open** |
+| 2. Stations to tiles on three helpers, without shared memory | 2.6 s become 0.9 s | all | Worth it; join it with the block method of the walks session |
+| 3. The last picture kept, one byte per tile | Colours on a return visit: Germany 5.4-5.9 s become 1.7-1.8 s, 14 countries 11.0-12.2 s become 3.8-5.1 s | all | Build it: small and safe |
+| 4. New colours from a small calculation core (SIMD) | Calculation alone, 4.5 million tiles: 252-475 ms become 61-150 ms (middle values) | Chrome 91, Firefox 89, Safari 16.4 | Good, but the hourly sums have to move into the core's memory |
+| 5. Stations to tiles on the graphics processor (WebGPU) | Values identical; **no usable time yet** | see below | Decide after the phone test |
+
+Dropped after reading: shared memory (on this host only by a detour), more than 4 GB, the timetable search on the graphics processor. Reasons below.
+
+## 1. Drawing with WebGL 2
+
+`page/hexagon-layer.js`, a custom layer of the map library. Each tile is one point (when large, one rectangle), 6 bytes on the graphics processor, and the hexagon is cut out per pixel. Moving the map needs no work from the page; new colours are one byte per tile. `patched_site.py FOLDER` makes a copy of the real page that uses it (`#graphics=no`: today's canvas).
+
+Time the page's script blocks, three runs of four steps each, from the smallest to the largest value:
+
+| | today | WebGL 2 |
+|---|---|---|
+| Phone size, 14 countries (4.46 million tiles): map moved, zoom 5.3 | 494-862 ms | 4-16 ms |
+| the same, zoom 8 / 9.5 / 11 | 130-217 / 200-333 / 101-184 ms | 3-10 / 3-10 / 2-7 ms |
+| the same, other daypart (mostly calculation, see 4) | 1,296-2,310 ms | 678-1,453 ms |
+| Laptop, Germany: map moved, zoom 5.3 / 11 | 80-181 / 35-51 ms | 1-2 / 1 ms |
+| Laptop, Germany: other daypart | 166-285 ms | 68-109 ms |
+
+**Not to be trusted: how smoothly it moves.** Drawing itself was done here by the processor, and with that the new way was slower in the middle: zoom flight from 5.3, laptop, 117-183 ms per picture instead of 33-50. At phone size its slowest picture was better (200-333 instead of 500-683 ms), the middle one worse (183-233 instead of 67-83). Only a device with a graphics processor can settle it.
+
+*Is the picture right?* Share of tiles whose middle pixel has the tile's own colour (Germany, laptop; far out many tiles share a pixel, so 100% is impossible):
+
+| Zoom | 5.3 | 8 | 9.5 | 11.3 | 13.5 |
+|---|---|---|---|---|---|
+| today | 86.8% | 94.2% | 99.9% | 100% | 100% |
+| WebGL 2 | 88.3% | 96.0% | 100% | 100% | 100% |
+
+*Way back, tested:* a shader that does not compile gives today's canvas by itself. After a lost graphics context (phones take it from pages in the background) the map library restores everything **except** custom layers; the first version lost its hexagons there. The copy now puts the layer back, and the picture is the same as before.
+
+*Memory:* about the same peak as today (3.7-3.9 GB against 3.7 GB with 14 countries).
+
+*Against it:* Arm describes for Mali processors before the G77 a fixed store of 180 MB per picture for what the vertices hand over [1]. The first version handed over some 70 bytes per tile, 4.5 million tiles would have gone beyond it; now it is about 24 (counted, not measured). The figures found for phones are for heavier things: an iPhone 13 Pro Max draws 1 million "splats" at 38 and 4 million at 20 pictures a second [2]; a phone of 2013 drew 400,000 points at 12 [3]. If weak phones struggle: a coarser level when far out, seven times fewer.
+
+*Not tested:* the refinement that brings small tiles later (the copy is meant to use the canvas for that time), the filter, a street map underneath.
+
+## 2. Stations to tiles on helpers that share nothing
+
+`timelines.c`, `page/lab-helper.js`. The search result is packed into one list per station ("timelines": 40 MB for Berlin, about 60 ms). Each helper holds a share of the tiles and gets a copy of the list. All values equal those of `evaluate_tiles`.
+
+| Germany, 1.62 million tiles | today | 1 helper | 3 helpers |
+|---|---|---|---|
+| from Berlin | 2,612 ms | 2,239-2,295 | 897-911 |
+| to Berlin | 3,063 ms | 2,871-3,173 | 1,118-1,186 |
+
+One search with shared-out tiles against one search per helper, six places "from":
+
+| | first place | all six | memory of the modules |
+|---|---|---|---|
+| each its own place, 1 worker | 3.6-4.3 s | 21.2-21.8 s | 382 MB |
+| each its own place, 3 workers | 2.9-4.0 s | 7.5-8.7 s | 1,146 MB |
+| one search, 3 helpers | 1.9-2.1 s | 7.7-7.9 s | 675 MB |
+
+So sharing out the tiles is as fast for a list, twice as fast for the first place and needs 470 MB less. The compiler's own SIMD changed nothing. In the walks session the same step on blocks of neighbouring tiles is about four times as fast natively (its figure); both together are the next test.
+
+## 3. The last picture
+
+`page/last-picture.js`. What takes long on a return visit is unpacking 24 values per tile. The picture is one byte per tile. It is kept under a name made of everything it depends on (data version, tiles, countries, places, view), and painted as soon as the tiles are there. The values follow about when they did (Germany 5.7-6.1 against 5.4-5.9 s, 14 countries 11.2-12.9 against 11.0-12.2 s: perhaps slightly later). When they arrive, 0.6% of Germany's tiles (0.3% with 14 countries) change their colour: the stored values are rounded, the picture is not. In Germany none changed by more than one step. Until the values are there, pointing at a tile gives no time.
+
+This needs neither the private file system nor a service worker. The private file system would read stored bytes faster (100 MB in 16 instead of 119 ms on this machine), but reading is not what takes the time here.
+
+## 4. New colours
+
+`recolour.c`, `recolour_bench.mjs`. Values, extremes and colour numbers in one pass, every value identical to `web/combine.js` (made-up sums, middle of five runs):
+
+| | hours counted | today | core |
+|---|---|---|---|
+| 1.6 million tiles | 24 / 4 / 7 | 164 / 101 / 117 ms | 51 / 24 / 31 ms |
+| 4.5 million tiles | 24 / 4 / 7 | 475 / 252 / 297 ms | 150 / 61 / 70 ms |
+
+The core has to hold the sums (430 MB for 4.5 million tiles), in place of the page, not beside it. Best done in a worker: then the page does not wait at all. Untested idea: work out the pictures of the other dayparts ahead, 4.5 MB each.
+
+## 5. WebGPU
+
+`page/lab-graphics.js`. Whole numbers only; on the coarse tiles all values equal `evaluate_tiles` in both directions. It ran on an imitation in software, so its 2.6-3.5 s mean nothing. Not run on the full tile set. The search itself does not suit a graphics processor: each connection depends on earlier ones, and published gains are for one departure time, not for a whole day [4].
+
+## The test for a real phone
+
+`page/index.html`: one tap, one line to copy. It measures loading, search, the tile step (today, 1 to 4 helpers, WebGPU, with a check that all values are equal), drawing in both ways for Germany and for Germany three times side by side (4.9 million tiles, about as many as all countries), and how much memory can be filled before the page is closed. If the phone closes the page, the line says at which step; both cases were tried here. It loads 62 MB and asks no outside server.
+
+To publish: copy `index.html`, `phone.js`, `lab.js`, `lab-engine.js`, `lab-helper.js`, `lab-graphics.js`, `hexagon-layer.js`, `engine-timelines.wasm` and `tilestep.wasm` from `page/` into `docs/speed-test/` (100 kB). On a computer: `node trials/browser/run_lab.js "index.html?auto&tiles=coarse&memory=300"`.
+
+## Which browser has what
+
+Versions from Mozilla's compatibility data [5].
+
+| | Chrome | Safari, iPhone | Firefox | Where missing |
+|---|---|---|---|---|
+| WebGL 2 | yes | yes | yes | canvas of today |
+| WebGPU | 113; Android 121 | 26 | Windows 141, Mac 145/147; not Android, not Linux | helpers |
+| WebAssembly SIMD | 91 | 16.4 | 89 | second module without it |
+| Relaxed SIMD, more than 4 GB | yes | iPhone only from 27.3 (14 December 2026) | yes | not needed; addresses of 64 bits also cost speed |
+| Private file system, direct access in workers | 102; Android 109 | 15.2 | 111 | Cache storage |
+| `scheduler.yield` | yes | no | yes | a message to oneself |
+| Unpacking Brotli in the page | no | 18.4 | 147 | own decoder |
+
+**Shared memory** needs two headers that GitHub Pages does not send [6]. A service worker can add them [7], but reloads the first visit, and Safari has open faults around it [8]. Since helpers without it already make the step 2.6 to 2.9 times as fast with three workers, it is left aside; not measured.
+
+**iPhone memory.** Reports speak of pages closed at about 1.5 to 2 GB [9]. Our page peaks at 1.6 to 2.2 GB for Germany in Chromium. This may be the hardest limit of "all countries always on"; only the phone test can tell.
+
+**Phones in general.** Of the devices counted by one survey, 75% on Android and 86% on iPhones had working WebGPU, 98 to 99% WebGL 2 [10] (its visitors may lean towards 3D pages).
+
+## Sources
+
+1. Arm, Mali best practices, issue 10, January 2025: <https://documentation-service.arm.com/static/67a62b17091bfc3e0a947695>
+2. PlayCanvas, June 2026: <https://blog.playcanvas.com/new-in-supersplat-webgpu-and-streaming-bring-huge-performance-wins>
+3. Schütz, 2015: <https://www.old.cescg.org/CESCG-2015/papers/Schutz-Rendering_Large_Point_Clouds_in_Web_Browsers.pdf>
+4. <https://arxiv.org/abs/1912.00966>
+5. <https://github.com/mdn/browser-compat-data>, release 8.1.14
+6. <https://github.com/orgs/community/discussions/13309>
+7. coi-serviceworker (MIT): <https://github.com/gzuidhof/coi-serviceworker>
+8. <https://bugs.webkit.org/show_bug.cgi?id=322883>, <https://bugs.webkit.org/show_bug.cgi?id=255103>
+9. <https://bugs.webkit.org/show_bug.cgi?id=277848> (2024), <https://bugs.webkit.org/show_bug.cgi?id=291677> (2025), <https://bugs.webkit.org/show_bug.cgi?id=324370> (2026)
+10. <https://web3dsurvey.com/webgpu>, <https://web3dsurvey.com/webgl2>
+
+More on single points: discard and late depth tests, see 1; slow uploads into buffers in use on phones, <https://bugzilla.mozilla.org/show_bug.cgi?id=1826134>; private file system faults on iPhones, <https://bugs.webkit.org/show_bug.cgi?id=301520>; WebGPU against WebGL on phones, <https://arxiv.org/html/2602.03207v1>.
+
+## What was searched
+
+General web search, December 2026. Most pages were read through a summarising tool, not word by word.
+
+| Subject | Languages | Yield |
+|---|---|---|
+| Points on tile-based graphics processors, vertex store, `discard`, point budgets | English | good, but no figure for hexagon maps on cheap phones |
+| 百万级 点 渲染, 海量点 蜂窝图, 低端安卓 WebGL discard TBDR, 高德 海量点, L7 蜂窝 | Chinese | principles and tutorials, no phone figures |
+| iOS Safari 内存 上限 白屏, iOS Safari メモリ 上限 クラッシュ | Chinese, Japanese | limits by device |
+| WebAssembly 多线程 拷贝, WebGPU 计算着色器 移动端, 大量 ポイント 描画 | Chinese, Japanese | nothing usable |
+| WebGL Karte Millionen Punkte Hexagone | German | nothing usable |
+| Copies between workers, number of workers on phones, heat | English | little |
+| Private file system: faults, speed against Cache storage | English | faults yes, phone speeds no |
+
+Not found: engineering reports with phone figures from the large map companies in China, Mapbox or Google; power use; memory limits of browsers inside apps.

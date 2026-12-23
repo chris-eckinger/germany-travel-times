@@ -3,30 +3,31 @@
 // new colours are one byte per tile. Returns null where it cannot run: the page then paints its canvas as before.
 //   tiles: { count, longitudeE7, latitudeE7, isFine or undefined, low }; cornersOf(tile), parentCornersOf(tile): longitude and Mercator height in turn.
 const GROUP = 8192, WIDEST_GROUP = 0.0025;                         // tiles per group; its width as a share of the world (100 km at the equator)
-const VERTEX = `#version 300 es
+// Between the two shaders goes only one number per tile (and its corner for quads): older Mali processors have a fixed store of 180 MB for what the
+// vertices of one picture hand over, which millions of tiles with a dozen numbers each would fill. The rest is looked up per pixel.
+const VERTEX = (quads) => `#version 300 es
 precision highp float; precision highp int;
 layout(location=0) in vec2 place; layout(location=1) in uint size; layout(location=2) in uint colourNumber;
-uniform vec2 origin, span, halfScreen; uniform vec3 across[2], down[2]; uniform vec2 reach[2]; uniform vec4 colours[40]; uniform bool asQuads;
-flat out vec4 colour; flat out vec3 normalsAcross, normalsDown; flat out float pointSize; out vec2 corner;
+uniform vec2 origin, span, halfScreen; uniform vec2 reach[2]; uniform vec4 colours[40];
+flat out uint which; ${quads ? "out vec2 corner;" : ""}
 void main() {
-  colour = colours[colourNumber]; int kind = int(size); normalsAcross = across[kind]; normalsDown = down[kind];
-  vec2 middle = origin + place * span; pointSize = 2.0 * max(reach[kind].x, reach[kind].y);
-  if (colour.a == 0.0) { gl_Position = vec4(9.0, 9.0, 9.0, 1.0); gl_PointSize = 1.0; corner = vec2(0.0); return; }
-  corner = asQuads ? vec2(float(gl_VertexID & 1) * 2.0 - 1.0, float(gl_VertexID >> 1) * 2.0 - 1.0) * reach[kind] : vec2(0.0);
-  gl_Position = vec4((middle + corner) / halfScreen * vec2(1.0, -1.0), 0.0, 1.0); gl_PointSize = max(1.0, pointSize);
+  which = colourNumber | (size << 8u); vec2 middle = origin + place * span; gl_PointSize = 1.0;
+  if (colours[colourNumber].a == 0.0) { gl_Position = vec4(9.0, 9.0, 9.0, 1.0); ${quads ? "corner = vec2(0.0);" : ""} return; }
+  ${quads ? "corner = vec2(float(gl_VertexID & 1) * 2.0 - 1.0, float(gl_VertexID >> 1) * 2.0 - 1.0) * reach[size]; middle += corner;" : "gl_PointSize = max(1.0, 2.0 * max(reach[size].x, reach[size].y));"}
+  gl_Position = vec4(middle / halfScreen * vec2(1.0, -1.0), 0.0, 1.0);
 }`;
-const FRAGMENT = `#version 300 es
-precision highp float;
-flat in vec4 colour; flat in vec3 normalsAcross, normalsDown; flat in float pointSize; in vec2 corner;
-uniform bool asQuads; uniform float widened, lineWidth; uniform vec4 lineColour; out vec4 painted;
+const FRAGMENT = (quads) => `#version 300 es
+precision highp float; precision highp int;
+flat in uint which; ${quads ? "in vec2 corner;" : ""}
+uniform vec4 colours[40]; uniform vec3 across[2], down[2]; uniform vec2 reach[2]; uniform float widened, lineWidth; uniform vec4 lineColour; out vec4 painted;
 void main() {
-  if (!asQuads && pointSize <= 2.0) { painted = colour; return; }
-  vec2 at = asQuads ? corner : (gl_PointCoord - 0.5) * pointSize;
-  vec3 beside = abs(at.x * normalsAcross + at.y * normalsDown), lengths = sqrt(normalsAcross * normalsAcross + normalsDown * normalsDown);
+  painted = colours[which & 255u]; uint kind = which >> 8u;
+  ${quads ? "vec2 at = corner;" : "float pointSize = 2.0 * max(reach[kind].x, reach[kind].y); if (pointSize <= 2.0) return; vec2 at = (gl_PointCoord - 0.5) * pointSize;"}
+  vec3 normalsAcross = across[kind], normalsDown = down[kind], beside = abs(at.x * normalsAcross + at.y * normalsDown), lengths = sqrt(normalsAcross * normalsAcross + normalsDown * normalsDown);
   vec3 outside = (beside - 1.0) / lengths;                       // pixels beyond each pair of edges
   float farthest = max(outside.x, max(outside.y, outside.z));
   if (farthest > widened) discard;
-  painted = lineWidth > 0.0 ? vec4(mix(colour.rgb, lineColour.rgb, lineColour.a * clamp(farthest + 0.5 * lineWidth + 0.5, 0.0, 1.0)), 1.0) : colour;
+  if (lineWidth > 0.0) painted.rgb = mix(painted.rgb, lineColour.rgb, lineColour.a * clamp(farthest + 0.5 * lineWidth + 0.5, 0.0, 1.0));
 }`;
 const SHEET_VERTEX = `#version 300 es
 out vec2 at; void main() { at = vec2(float(gl_VertexID & 1), float(gl_VertexID >> 1)) * 2.0; gl_Position = vec4(at * 2.0 - 1.0, 0.0, 1.0); }`;
@@ -34,7 +35,7 @@ const SHEET_FRAGMENT = `#version 300 es
 precision mediump float; in vec2 at; uniform sampler2D picture; uniform float opacity; out vec4 painted; void main() { painted = texture(picture, at) * opacity; }`;
 
 const mercatorAcross = (longitude) => (longitude + 180) / 360, mercatorDown = (height) => 0.5 - height / (2 * Math.PI);
-export function createHexagonLayer(map, tiles, heights, cornersOf, parentCornersOf, { opacity, lines, layerId = "hexagons-by-graphics" }) {
+export function createHexagonLayer(map, tiles, heights, cornersOf, parentCornersOf, { opacity, lines, layerId = "hexagons-by-graphics", onFailure = () => {} }) {
   // Groups of tiles that follow each other. In each: first the large outlines under seven small tiles, then the large tiles, then the small ones,
   // so that the first two alone are a complete coarser picture for zoomed-out views.
   const started = performance.now(), isFirstOfSeven = (tile) => ((tiles.low[tile] >>> 18) & 7) === 0, groups = [];
@@ -77,7 +78,7 @@ export function createHexagonLayer(map, tiles, heights, cornersOf, parentCorners
     if (!under) { let first = small; while (!isFirstOfSeven(first)) first--; under = shape(parentCornersOf(first), first); }
     return (group.shapes = [under, fine || under]);
   }
-  let gl = null, program = null, sheet = null, uniforms = null, sheetUniforms = null, placeBuffer, sizeBuffer, colourBuffer, pointList, quadList, picture = null, frame = null, width = 0, height = 0, palette = new Float32Array(160), hasColours = false, coloursWait = false, lastPainted = "", version = 0, failed = "", strength = opacity;
+  let gl = null, programs = null, sheet = null, uniforms = null, sheetUniforms = null, placeBuffer, sizeBuffer, colourBuffer, pointList, quadList, picture = null, frame = null, width = 0, height = 0, palette = new Float32Array(160), hasColours = false, coloursWait = false, lastPainted = "", version = 0, failed = "", largestPoint = 1, strength = opacity;
   const statistics = { groups: groups.length, entries, bytesOnGraphics: entries * 6, prepareMilliseconds: performance.now() - started, drawn: 0, calls: 0 };
   const compile = (vertex, fragment) => {
     const made = gl.createProgram(); for (const [kind, text] of [[gl.VERTEX_SHADER, vertex], [gl.FRAGMENT_SHADER, fragment]]) { const shader = gl.createShader(kind); gl.shaderSource(shader, text); gl.compileShader(shader); if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(shader)); gl.attachShader(made, shader); }
@@ -93,12 +94,14 @@ export function createHexagonLayer(map, tiles, heights, cornersOf, parentCorners
     onAdd(ofMap, context) {
       gl = context;
       try {
-        program = compile(VERTEX, FRAGMENT); sheet = compile(SHEET_VERTEX, SHEET_FRAGMENT);
-        uniforms = namesOf(program, ["origin", "span", "halfScreen", "across", "down", "reach", "colours", "asQuads", "widened", "lineWidth", "lineColour"]); sheetUniforms = namesOf(sheet, ["picture", "opacity"]);
+        if (typeof WebGL2RenderingContext === "undefined" || !(gl instanceof WebGL2RenderingContext)) throw new Error("no WebGL 2");
+        programs = [false, true].map((quads) => compile(VERTEX(quads), FRAGMENT(quads))); largestPoint = gl.getParameter(gl.ALIASED_POINT_SIZE_RANGE)[1]; sheet = compile(SHEET_VERTEX, SHEET_FRAGMENT);
+        uniforms = programs.map((made) => namesOf(made, ["origin", "span", "halfScreen", "across", "down", "reach", "colours", "widened", "lineWidth", "lineColour"])); sheetUniforms = namesOf(sheet, ["picture", "opacity"]);
         const filled = (values, use) => { const made = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, made); gl.bufferData(gl.ARRAY_BUFFER, values, use); return made; };
         gl.bindVertexArray(null); placeBuffer = filled(places, gl.STATIC_DRAW); sizeBuffer = filled(sizes, gl.STATIC_DRAW); colourBuffer = filled(colourNumbers, gl.DYNAMIC_DRAW);
-        pointList = gl.createVertexArray(); quadList = gl.createVertexArray(); gl.bindVertexArray(pointList); pointAt(0, 0); gl.bindVertexArray(null); picture = gl.createTexture(); frame = gl.createFramebuffer(); width = height = 0; lastPainted = "";
-      } catch (error) { failed = String(error.message || error); }
+        pointList = gl.createVertexArray(); quadList = gl.createVertexArray(); gl.bindVertexArray(pointList); pointAt(0, 0); gl.bindVertexArray(null); picture = gl.createTexture(); frame = gl.createFramebuffer(); width = height = 0; lastPainted = ""; coloursWait = false;
+        if (gl.getError()) throw new Error("the graphics processor refused the tiles");
+      } catch (error) { failed = String(error.message || error); setTimeout(() => onFailure(failed)); }
     },
     prerender() {
       if (failed || !hasColours) return;
@@ -112,18 +115,18 @@ export function createHexagonLayer(map, tiles, heights, cornersOf, parentCorners
       if (coloursWait) { gl.bindBuffer(gl.ARRAY_BUFFER, colourBuffer); gl.bufferSubData(gl.ARRAY_BUFFER, 0, colourNumbers); coloursWait = false; }
       gl.bindFramebuffer(gl.FRAMEBUFFER, frame); gl.viewport(0, 0, width, height); for (const state of [gl.BLEND, gl.DEPTH_TEST, gl.STENCIL_TEST, gl.SCISSOR_TEST, gl.CULL_FACE]) gl.disable(state); gl.colorMask(true, true, true, true); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
       const centreX = mercatorAcross(centre.lng), centreY = mercatorDown(Math.log(Math.tan(Math.PI / 4 + centre.lat * Math.PI / 360))), left = centreX - width / 2 / world, right = centreX + width / 2 / world, top = centreY - height / 2 / world, bottom = centreY + height / 2 / world;
-      gl.useProgram(program); gl.uniform2f(uniforms.halfScreen, width / 2, height / 2); gl.uniform4fv(uniforms.colours, palette);
-      const withLines = lines && zoom >= lines.fromZoom; gl.uniform1f(uniforms.lineWidth, withLines ? lines.cssWidth * pixelRatio : 0); if (withLines) gl.uniform4f(uniforms.lineColour, ...lines.rgba);
+      const withLines = lines && zoom >= lines.fromZoom; let use = null;
+      const change = (quads) => { gl.useProgram(programs[+quads]); use = uniforms[+quads]; gl.uniform2f(use.halfScreen, width / 2, height / 2); gl.uniform4fv(use.colours, palette); gl.uniform1f(use.widened, quads ? 0.5 : 0.75); gl.uniform1f(use.lineWidth, withLines ? lines.cssWidth * pixelRatio : 0); if (withLines) gl.uniform4f(use.lineColour, ...lines.rgba); gl.bindVertexArray(quads ? quadList : pointList); };
       statistics.drawn = statistics.calls = 0; let quads = null;
       for (const group of groups) {
         const [large, small] = group.shapes || shapesOf(group), marginX = large.reachX, marginY = large.reachY;
         if (group.west - marginX > right || group.west + group.width + marginX < left || group.north - marginY > bottom || group.north + group.height + marginY < top) continue;
-        const reachOfLarge = large.reachX * world, asQuads = reachOfLarge > 12, end = tiles.isFine && small.reachX * world < 0.5 ? group.coarseEnd : group.end, count = end - group.first;      // small tiles under a pixel wide: their large ones stand for them
+        const reachOfLarge = large.reachX * world, asQuads = 2 * Math.max(reachOfLarge, large.reachY * world) + 2 > Math.min(26, largestPoint), end = tiles.isFine && small.reachX * world < 0.5 ? group.coarseEnd : group.end, count = end - group.first;      // small tiles under a pixel wide: their large ones stand for them
         if (!count) continue;
-        if (asQuads !== quads) { quads = asQuads; gl.uniform1i(uniforms.asQuads, quads ? 1 : 0); gl.uniform1f(uniforms.widened, quads ? 0.5 : 0.75); gl.bindVertexArray(quads ? quadList : pointList); }
-        gl.uniform2f(uniforms.origin, (group.west - centreX) * world, (group.north - centreY) * world); gl.uniform2f(uniforms.span, group.width * world, group.height * world);
+        if (asQuads !== quads) { quads = asQuads; change(quads); }
+        gl.uniform2f(use.origin, (group.west - centreX) * world, (group.north - centreY) * world); gl.uniform2f(use.span, group.width * world, group.height * world);
         const across = [], down = [], reach = []; for (const shape of [large, small]) { for (const edge of shape.edges) { across.push(edge[0] / world); down.push(edge[1] / world); } reach.push(shape.reachX * world + 1, shape.reachY * world + 1); }
-        gl.uniform3fv(uniforms.across, across); gl.uniform3fv(uniforms.down, down); gl.uniform2fv(uniforms.reach, reach);
+        gl.uniform3fv(use.across, across); gl.uniform3fv(use.down, down); gl.uniform2fv(use.reach, reach);
         if (quads) { pointAt(group.first, 1); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, count); } else gl.drawArrays(gl.POINTS, group.first, count);
         statistics.drawn += count; statistics.calls++;
       }
@@ -134,7 +137,7 @@ export function createHexagonLayer(map, tiles, heights, cornersOf, parentCorners
       gl.useProgram(sheet); gl.bindVertexArray(null); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, picture); gl.uniform1i(sheetUniforms.picture, 0); gl.uniform1f(sheetUniforms.opacity, strength);
       gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.disable(gl.DEPTH_TEST); gl.disable(gl.STENCIL_TEST); for (const place of [0, 1, 2]) gl.disableVertexAttribArray(place); gl.drawArrays(gl.TRIANGLES, 0, 3);
     },
-    onRemove() { if (!gl) return; for (const one of [placeBuffer, sizeBuffer, colourBuffer]) gl.deleteBuffer(one); gl.deleteTexture(picture); gl.deleteFramebuffer(frame); gl.deleteProgram(program); gl.deleteProgram(sheet); },
+    onRemove() { if (!gl) return; for (const one of [placeBuffer, sizeBuffer, colourBuffer]) gl.deleteBuffer(one); gl.deleteTexture(picture); gl.deleteFramebuffer(frame); for (const made of [...(programs || []), sheet]) if (made) gl.deleteProgram(made); },
   };
   return {
     layer, statistics, failure: () => failed,
