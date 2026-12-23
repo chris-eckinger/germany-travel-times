@@ -620,7 +620,7 @@ As a film: [spread.gif](astro-physics/spread.gif) (put together from single pict
 
 **In the sky.** Before a night, observers draw for each target how high it stands hour by hour. The hours in which it stands well are dark, the others pale, so one sees at a glance when to look. [Visplot](https://arxiv.org/abs/2604.14151) (read in part: model, drawing, use) has done this for ten years at the Nordic Optical Telescope, in the browser.
 
-**Here.** The card of a tapped tile shows 24 bars: how long the trip takes when one leaves in that hour, in the colours of the map. Hours that do not count in the value are pale. One sentence names the window: "Good hours to leave Frankfurt: 5:00 to 19:00, about 7 h 09. Otherwise up to 10 h 24." The hour is always the one of leaving; "to your places" therefore says "to leave here". The sentence is left out where every hour that counts is good and no other costs an hour more, as within a city. Screen readers get all 24 times in words. It replaces the line with the parts of the day. Trial: `#trials=1&hours=on`, off by default. It needs no new calculation and no download.
+**Here.** The card of a tapped tile shows 24 bars: how long the trip takes when one leaves in that hour, in the colours of the map. Hours that do not count in the value are pale. One sentence names the window: "Good hours to leave Frankfurt: 5:00 to 19:00". (Until 23 December it also said how long the trip takes then and otherwise; that was cut to keep the card short, the bars show it.) The hour is always the one of leaving; "to your places" therefore says "to leave here". The sentence is left out where every hour that counts is good and no other costs an hour more, as within a city. Screen readers get all 24 times in words. It replaces the line with the parts of the day. Trial: `#trials=1&hours=on`, off by default. It needs no new calculation and no download.
 
 **What it shows (all from Frankfurt, Mon-Thu, except where said).**
 
@@ -661,6 +661,19 @@ Helgoland is the clearest: one boat in the morning, and every hour one leaves la
 **Tried.** One, two, four, six and seven places, from and to, Mon-Thu and Sunday, phone and laptop; no script errors. The card is 379 px high on a phone with four places, 27 px more than without any chart. Long names are cut on phones and laptops. A screen reader gets all 24 times per place, which is a lot to listen to; not tried with one.
 
 **Where it breaks down.** Every place is judged against itself, so "good" does not mean short. All are assumed to leave at the same hour; when all should arrive together, the hours differ.
+
+### The card with all trials for it
+
+![The card today, and with four trials switched on](astro-physics/card_with_all.jpg)
+
+Best hour to leave, "if you check the timetable", "Best stop" and "Show this spot to others" were switched on together (phone size, 10 taps with one and two places): all lines appear in the agreed order, no script errors. **But the card grows from 283 to 437 of 844 pixels and then hides the very tile that was tapped** when it lies in the middle of the screen. "Best stop" and the timetable line also arrive a moment later and push the buttons down.
+
+A way back to about today's height, calculated and not built:
+- with one place leave out the line "← Frankfurt: 2 h 00", which repeats the first line: about 20 px;
+- fold the note on missing timetables into one line that opens: about 45 px;
+- put the two small buttons side by side with shorter words: about 50 px.
+
+That makes about 320 instead of 437 px.
 
 ## 22. See the connections: the card links on, like a star catalogue
 
