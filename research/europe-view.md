@@ -1,17 +1,17 @@
 # Reading the map when all of Europe is coloured
 
-The page that draws by regions starts with every country coloured. What does that make easier or harder to read, and what would help? Seen on `claude/always-on-tiles` at `f4af225`, with Berlin alone and with Berlin, Köln and München.
+The page that draws by regions starts with every country coloured. What does that make easier or harder to read, and what would help? First seen on `claude/always-on-tiles` at `f4af225`; patch and pictures now fit the live page of 23 December (sources `527a2ae`). Seen with Berlin alone and with Berlin, Köln and München.
 
 Pictures, now and with the two trials: [phone](europe-view/phone.jpg), [laptop](europe-view/laptop.jpg) (own screenshots).
 
 ## Two trials
 
-Both are in [zoomed-out.patch](europe-view/zoomed-out.patch), which applies to `f4af225` (`git apply research/europe-view/zoomed-out.patch`). Both are off by default. Link: `#trials=1&dots=on&legendwords=clearer`.
+Both are in [zoomed-out.patch](europe-view/zoomed-out.patch), which applies to `527a2ae` (`git apply research/europe-view/zoomed-out.patch`). Both are off by default. Link: `#trials=1&dots=on&legendwords=clearer`.
 
 **1. A dot at each of your places while the map is zoomed out.** The traced tile that marks a place is too small to see there, so nothing marks it at all.
 - Same dark colour as the traced tile, with a white edge. It fades out between zoom 10 and 10.5; from there the traced tile takes over.
-- Names of towns move above or below the dot instead of lying under it. For this the page changes where the background map puts names, only while there are dots. As a side effect a few more or other town names appear.
-- More than 12 places get smaller dots. Tried with the list of 49 sections.
+- Each dot carries the visitor's own name for the place ("Köln Hbf"). Where it collides with a name of the background map, the visitor's name wins; a town name close to a dot disappears. The background map itself is not changed.
+- Names longer than 24 characters are cut. More than 12 places get smaller dots and names, and names without room are left out. Tried with the list of 49 sections.
 - **This touches a decision of the owner** (20 December: no badge, traced tile outline, dark markers). That was made when the map showed Germany only. It is a proposal, not a correction.
 
 **2. Clearer words in the legend.**
@@ -20,11 +20,16 @@ Both are in [zoomed-out.patch](europe-view/zoomed-out.patch), which applies to `
 |---|---|---|
 | several places | From your places, Mon–Thu | Average from 3 places, Mon–Thu |
 | one place, short name | From your places, Mon–Thu | From Berlin Hbf, Mon–Thu |
-| grey | not connected yet. | or without colour: no travel times here yet. |
+| grey tiles in view | not connected yet. | or without colour: no travel times here yet. |
+| no grey tiles, map zoomed out below zoom 7 | nothing | Without colour: no travel times here yet. |
+
+The last row matters on phones: there the grey tiles are often not loaded, so nothing explained the blank countries.
 
 Not covered: a grey country that has times of its own but no link to the visitor's places is also "no travel times here yet". That is true for those places, but less exact than "not connected".
 
 ## What readers did
+
+**The table is about the first form of the dots, without names.** The third dot, which nobody could name on the phone, is why they now have names. One more fresh helper then saw the named dots on the phone: all three places at once and "sure", average "fairly sure". That helper still found no reason for the blank countries, which led to the last row of the table above. That row has not been shown to a reader yet.
 
 Five fresh language-model helpers played first-time visitors, each with its own pictures. **They are not people**, and they saw still pictures, not the page. This shows what a picture says, not how visitors behave. Each version had only two or three readers.
 
@@ -71,9 +76,24 @@ Such maps move places so that distance is time.
 
 Not proposed: the page's main use has several places, and a bent map would lose the towns people look for.
 
+## Area map or single trip?
+
+In workshops in Boston 33 people used one of two versions of the same touch-screen tool ([Stewart & Zegras 2022](https://doi.org/10.5198/jtlu.2022.1760), English, read in full): 18 saw the area within reach of a place, 15 saw single trips with their parts.
+- The area map was harder to use: 57 against 70 points on a common usability scale.
+- It led to more talk: people pointed at it 4.1 times each, against 1.3. With single trips one person tended to stand in front of the screen, testing own trips.
+- Only 17% said the area map made them think about their own travel, against 60% with single trips.
+- Some did not believe the area because the timetable leaves out known delays.
+
+Limits: few people, all from one group that campaigns for public transport, with a leader in the room.
+
+My reading: it supports what the page already does, the area to look at together and the card with each single trip. It also shows why the way from the map to the card matters. Whether visitors find that a tap opens the card cannot be told from pictures; it needs one real person with a phone.
+
+An older test of map tools says that people hardly grasp such interaction from the look of the map alone, but do so after a short demonstration ([Andrienko and others 2002](https://doi.org/10.1559/152304002782008369), English, abstract only). In a study with 122 people the simpler of two map interfaces led to better decisions ([Vincent and others 2018](https://doi.org/10.1177/2399808318764122), English, abstract only). Both speak against adding more controls.
+
 ## What was searched
 
 - OpenAlex, by meaning, English: travel-time map user study; uncertainty of travel time; missing data on maps; own position and landmarks off the screen; projection and legend; direction of colour scales.
+- OpenAlex, by meaning, English, second round: do people find out that a map can be tapped; tests of travel-time tools with citizens. Followed the works citing [Poplin 2015](https://doi.org/10.1080/15230406.2014.991427) (63, the 40 most cited looked at).
 - OpenAlex, Chinese: 等时圈, 出行时间, 时间地图 with 可视化, 认知, 眼动. Japanese: 所要時間, 時間距離, 等時間 with 地図. Nothing that fits.
 - Web: Chinese (same terms), German "Erreichbarkeitskarte, Reisezeitkarte, Verständlichkeit, Nutzerstudie, Isochronen", French "carte isochrone, anamorphose, compréhension", Dutch "reistijdkaart, isochronenkaart, begrijpelijkheid, gebruikersonderzoek". No user study in Chinese, French or Dutch.
 - German: a thesis at TU Berlin compared time maps with 40 people; about three quarters preferred plain circles, not representative ([Wilke 2013](https://doi.org/10.14279/depositonce-3755), abstract only).
