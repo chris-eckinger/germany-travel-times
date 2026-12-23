@@ -1,7 +1,7 @@
 // Which countries besides Germany the visitor has switched on, kept in this browser only. Switching starts the page
 // again: that frees the memory of what is switched off and needs no second way of loading. What must survive that start
 // (the part of the map in view, the selected point) travels in the tab's own storage.
-import { settings } from "./settings.js?v=673751c929";
+import { settings } from "./settings.js?v=427c06294e";
 
 const CHOICE = settings.storageKey + "-countries", AFTER_START = settings.storageKey + "-after-switch", BUSY_MARK = settings.storageKey + "-countries-busy", AGREED = settings.storageKey + "-memory-agreed";
 
@@ -24,7 +24,7 @@ export function readCountryChoice(keysOfLink) {
 }
 export function keepCountryChoice(keys) { try { localStorage.setItem(CHOICE, JSON.stringify(keys)); } catch (error) { /* no storage */ } }
 export function forgetCountryChoice() { try { localStorage.removeItem(CHOICE); } catch (error) { /* no storage */ } }
-// The memory the visitor agreed to on this device, so that the page asks once; it ends when the device closes the page.
+// The memory the visitor agreed to on this device, so that the page asks again only for more than that; it ends when the device closes the page.
 export function agreedMegabytes() { try { return Number(localStorage.getItem(AGREED)) || 0; } catch (error) { return 0; } }
 export function keepAgreedMegabytes(megabytes) { try { localStorage.setItem(AGREED, String(Math.max(agreedMegabytes(), Math.ceil(megabytes)))); } catch (error) { /* no storage */ } }
 export function keepForNextStart(content) { try { sessionStorage.setItem(AFTER_START, JSON.stringify(content)); } catch (error) { /* no storage */ } }

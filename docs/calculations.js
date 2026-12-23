@@ -9,9 +9,9 @@
 // cannot share the timetable: that needs memory shared between threads, which the site's host does not allow). How many
 // is decided from what the device reports (engineLimitOf below); one is always possible. A second engine is only
 // started when there is enough to do for it, and the extra engines are released soon after the work is done.
-import { settings } from "./settings.js?v=673751c929";
-import { DOWNLOAD_FAILED, release as giveBack, usualSpeed } from "./data.js?v=673751c929";
-import { minutesOfSmall, spreadPartial, spreadValues } from "./refine.js?v=673751c929";
+import { settings } from "./settings.js?v=427c06294e";
+import { DOWNLOAD_FAILED, release as giveBack, usualSpeed } from "./data.js?v=427c06294e";
+import { minutesOfSmall, spreadPartial, spreadValues } from "./refine.js?v=427c06294e";
 
 const megabytes = (bytes) => Math.round(bytes / 1048576);
 
@@ -45,13 +45,13 @@ function explainWorkerError(event, tell) {
   const short = "The device may have too little free memory.";
   if (event.message) { tell(event.message + ". " + short); return; }
   const lacksConnection = () => tell(DOWNLOAD_FAILED + " (worker.js: no connection)");
-  if (navigator.onLine === false) lacksConnection(); else fetch(new URL("worker.js?v=673751c929", import.meta.url), { method: "HEAD", cache: "no-store" }).then(() => tell("the background worker could not run. " + short), lacksConnection);
+  if (navigator.onLine === false) lacksConnection(); else fetch(new URL("worker.js?v=427c06294e", import.meta.url), { method: "HEAD", cache: "no-store" }).then(() => tell("the background worker could not run. " + short), lacksConnection);
 }
 // Starts an engine that loads its timetable. The timetable does not depend on the tiles, so this can happen while the page still
 // loads them; the engine is ready once it has got them too (takeOver). Until then its messages are collected in received.
 export function prepareEngine(manifest, kindOfDay, ticketMode, countries) {
   const engine = { worker: null, kindOfDay, ticketMode, ready: false, othersMayStart: false, running: null, loadingText: "Starting", loadSeconds: 0, loadSecondsNotYetShown: 0, memoryMegabytes: 0, idleTimer: null, received: [] };
-  engine.worker = new Worker(new URL("worker.js?v=673751c929", import.meta.url), { type: "module" });
+  engine.worker = new Worker(new URL("worker.js?v=427c06294e", import.meta.url), { type: "module" });
   engine.worker.onmessage = (event) => engine.received.push(event.data);
   engine.tellFailure = (text) => engine.received.push({ type: "failed", text });
   engine.worker.onerror = (event) => explainWorkerError(event, (text) => engine.tellFailure(text));       // the explanation may come after takeOver
