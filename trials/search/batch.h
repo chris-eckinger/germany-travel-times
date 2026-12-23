@@ -19,7 +19,9 @@ static size_t wide_start; static uint32_t wide_free[32];
 #define wide_max(a, b) __builtin_elementwise_max((WideFast)(a), (WideFast)(b))
 #define wide_all(value) ((WideFast){ 0 } + (value))
 static inline __attribute__((always_inline)) int wide_any(WideFast mask) {
-#if COLUMNS == 8
+#if COLUMNS == 16
+    typedef int32_t Half __attribute__((vector_size(16))); const Half half = __builtin_shufflevector(mask, mask, 0, 1, 2, 3) | __builtin_shufflevector(mask, mask, 4, 5, 6, 7) | __builtin_shufflevector(mask, mask, 8, 9, 10, 11) | __builtin_shufflevector(mask, mask, 12, 13, 14, 15);
+#elif COLUMNS == 8
     typedef int32_t Half __attribute__((vector_size(16))); const Half half = __builtin_shufflevector(mask, mask, 0, 1, 2, 3) | __builtin_shufflevector(mask, mask, 4, 5, 6, 7);
 #else
     const WideFast half = mask;
@@ -142,6 +144,9 @@ static inline __attribute__((always_inline)) void wide_scan_hops(const int32_t r
 }
 static __attribute__((noinline)) void wide_scan_to(void) { wide_scan_hops(0); }
 static __attribute__((noinline)) void wide_scan_from(void) { wide_scan_hops(1); }
+// Values known from another part of the timetable (see set_seeds in the regions design): seed_offsets[p] .. seed_offsets[p+1] are those
+// of place p. At this station, whoever is there by "leave" (time of the scan) reaches the end at "arrival". For the next search only.
+static const int32_t *wide_seed_offsets, *wide_seed_stations, *wide_seed_leave, *wide_seed_arrival;
 // The search for COLUMNS places, each a list of stations with walking seconds, extended by the footpaths as scan() does it.
 // Returns 0, -1 without enough memory, -3 with too many stations near the places (then search one by one).
 static int32_t wide_scan(int32_t direction, const int32_t *counts, const int32_t *const *stations, const int32_t *const *seconds) {
@@ -167,6 +172,11 @@ static int32_t wide_scan(int32_t direction, const int32_t *counts, const int32_t
         for (int32_t footpath = footpath_offsets[station]; footpath < footpath_offsets[station + 1]; footpath++) WALK(footpath_targets[footpath], walk + footpath_seconds[footpath]);
     }
 #undef WALK
+    if (wide_seed_offsets) for (int32_t column = 0; column < COLUMNS; column++) for (int32_t seed = wide_seed_offsets[column]; seed < wide_seed_offsets[column + 1]; seed++) {
+        WideFast arrive = wide_all(wide_pack(wide_all(WIDE_NEVER), 0)[0]); arrive[column] = pack_arrival(wide_seed_arrival[seed], 0);
+        wide_insert(&wide_states[wide_seed_stations[seed]], wide_seed_leave[seed], arrive);
+    }
+    wide_seed_offsets = 0;
     if (direction == DIRECTION_TO_PLACE) wide_scan_to(); else wide_scan_from();
     profile_memory_start = release_floor = heap_top;       // the rows stay; the profiles of one place at a time lie behind them
     return out_of_memory ? -1 : 0;
