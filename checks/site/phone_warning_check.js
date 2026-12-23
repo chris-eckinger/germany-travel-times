@@ -7,7 +7,7 @@ const WARNS = /needs about \d\.\d GB of memory/, PHONE = { viewport: { width: 39
 (async () => {
   const server = await serve(path.resolve(folder)), browser = await chromium.launch();
   try {
-    const ready = (page) => page.waitForFunction(() => globalThis.germanyTravelTimes && germanyTravelTimes.tiles && document.querySelector("#countryRows input"), null, { timeout: 120000 });
+    const ready = (page) => page.waitForFunction(() => globalThis.germanyTravelTimes && germanyTravelTimes.tiles && (document.querySelector("#countryRows input") || (germanyTravelTimes.trialChoice("everywhere") === "on" && germanyTravelTimes.countryIndex())), null, { timeout: 120000 });
     const on = (page) => page.evaluate(() => (germanyTravelTimes.countries() ? germanyTravelTimes.countries().keys.join() : ""));
     const open = async (hash, kept, size = PHONE) => { const context = await browser.newContext(size), page = await context.newPage(), requested = []; page.on("request", (request) => requested.push(request.url())); await context.addInitScript((kept) => { if (location.protocol !== "about:" && kept && !localStorage.getItem("germany-travel-times-v1-countries")) localStorage.setItem("germany-travel-times-v1-countries", JSON.stringify(kept)); }, kept); await page.goto(address + hash); await ready(page); return { context, page, requested }; };
     const again = async (page, action) => { await Promise.all([page.waitForNavigation({ timeout: 60000 }), action()]); await ready(page); };

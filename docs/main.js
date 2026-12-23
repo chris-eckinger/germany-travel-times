@@ -1,20 +1,20 @@
 // The page: places, switches, dayparts, search, and the wiring between the map, the calculations and the colours.
-import { settings, KINDS_OF_DAY, DIRECTIONS, TICKET_MODES, TRIALS, ACROSS_PLACES } from "./settings.js?v=dce916ce0c";
-import { createPlaceTimes } from "./several.js?v=dce916ce0c";
-import { compareNumbersOf, COMPARE_BORDERS, COMPARE_BUTTON, COMPARE_BUTTON_AGAIN, COMPARE_END, compareSentence, COMPARE_COLOURS } from "./compare.js?v=dce916ce0c";
-import { DOWNLOAD_FAILED, downloadJson, downloadReadyMade, fetchDataFile, loadManifest, onTrickling, removeOutdatedDataFiles } from "./data.js?v=dce916ce0c";
-import { loadCountryIndex, countryFilesOf, countryAt, loadOutlinesAt, describeCountries, loadCanonicalStations, partOfTile, areApart, countriesApart, withCountriesBetween, withoutCountry, expectedMegabytes, setThatFailed } from "./countries.js?v=dce916ce0c";
-import { readCountryChoice, keepCountryChoice, keepForNextStart, markCountriesBusy } from "./countrychoice.js?v=dce916ce0c";
-import { loadTiles, addCountryTiles, refineCountryTiles, parentIdentifier, tileAt, tileAtAsInMixedSet, outlineOf, cornersOf, parentCornersOf, tilesInBox, tileHeights, tileIdentifierText, tileOfIdentifierText } from "./tiles.js?v=dce916ce0c";
-import { hourShares, minutesOfTile, createAccumulator, colourOf, colourNumbersOf, COLOUR_LIST as ALL_COLOURS, FIELD_ENDS, COLOUR_RANGES, minutesText, NO_CONNECTION_COLOUR } from "./combine.js?v=dce916ce0c";
-import { asLargeTiles, smallTilesOf } from "./refine.js?v=dce916ce0c";
-import { createCalculations, isPhoneDevice, prepareEngine, resultKey, resultSuffix } from "./calculations.js?v=dce916ce0c";
-import { openResultStore, dataVersionOf, shortHash, listKeyOf } from "./storage.js?v=dce916ce0c";
-import { decodeSums } from "./compact.js?v=dce916ce0c";
-import { decodeListFile, isListFile } from "./listfile.js?v=dce916ce0c";
-import { createMapView, CREDITS, GERMAN_CREDITS } from "./mapview.js?v=dce916ce0c";
-import { search, loadStations } from "./search.js?v=dce916ce0c";
-import { KNOWN_GAPS, TICKET_COUNTRIES } from "./coverage.js?v=dce916ce0c";
+import { settings, KINDS_OF_DAY, DIRECTIONS, TICKET_MODES, TRIALS, ACROSS_PLACES } from "./settings.js?v=b475ee133c";
+import { createPlaceTimes } from "./several.js?v=b475ee133c";
+import { compareNumbersOf, COMPARE_BORDERS, COMPARE_BUTTON, COMPARE_BUTTON_AGAIN, COMPARE_END, compareSentence, COMPARE_COLOURS } from "./compare.js?v=b475ee133c";
+import { DOWNLOAD_FAILED, downloadJson, downloadReadyMade, fetchDataFile, loadManifest, onTrickling, removeOutdatedDataFiles } from "./data.js?v=b475ee133c";
+import { loadCountryIndex, countryFilesOf, countryAt, loadOutlinesAt, describeCountries, loadCanonicalStations, partOfTile, areApart, countriesApart, withCountriesBetween, withoutCountry, expectedMegabytes, setThatFailed } from "./countries.js?v=b475ee133c";
+import { readCountryChoice, keepCountryChoice, keepForNextStart, markCountriesBusy } from "./countrychoice.js?v=b475ee133c";
+import { loadTiles, addCountryTiles, refineCountryTiles, parentIdentifier, tileAt, tileAtAsInMixedSet, outlineOf, cornersOf, parentCornersOf, tilesInBox, tileHeights, tileIdentifierText, tileOfIdentifierText } from "./tiles.js?v=b475ee133c";
+import { hourShares, minutesOfTile, createAccumulator, colourOf, colourNumbersOf, COLOUR_LIST as ALL_COLOURS, FIELD_ENDS, COLOUR_RANGES, minutesText, NO_CONNECTION_COLOUR } from "./combine.js?v=b475ee133c";
+import { asLargeTiles, smallTilesOf } from "./refine.js?v=b475ee133c";
+import { createCalculations, isPhoneDevice, prepareEngine, resultKey, resultSuffix } from "./calculations.js?v=b475ee133c";
+import { openResultStore, dataVersionOf, shortHash, listKeyOf } from "./storage.js?v=b475ee133c";
+import { decodeSums } from "./compact.js?v=b475ee133c";
+import { decodeListFile, isListFile } from "./listfile.js?v=b475ee133c";
+import { createMapView, CREDITS, GERMAN_CREDITS } from "./mapview.js?v=b475ee133c";
+import { search, loadStations } from "./search.js?v=b475ee133c";
+import { KNOWN_GAPS, TICKET_COUNTRIES } from "./coverage.js?v=b475ee133c";
 
 const element = (identifier) => document.getElementById(identifier);
 const DEFAULT_DAYPARTS = [

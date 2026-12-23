@@ -39,9 +39,9 @@ async function open(browser, places, countries, prepare) {
     await complete(page);
     check("without the country nothing of the set is downloaded", asksFor(setFiles) === 0);
     const boxes = await page.evaluate(() => Array.from(document.querySelectorAll("#countryRows input"), (box) => box.dataset.country));
-    check("the list has one box for the country and none for the set", boxes.length === 1 && boxes[0] === country, boxes.join());
+    check("the list has one box for the country and none for the set", boxes.filter((name) => name === country).length === 1 && !boxes.includes(set.key), boxes.join());
     if (await page.evaluate(() => document.getElementById("panel").classList.contains("collapsed"))) { await page.evaluate(() => document.getElementById("panelHeader").click()); }
-    await Promise.all([page.waitForNavigation({ timeout: 60000 }), page.evaluate(() => document.querySelector("#countryRows input").click())]);
+    await Promise.all([page.waitForNavigation({ timeout: 60000 }), page.evaluate((key) => document.querySelector(`#countryRows input[data-country=${key}]`).click(), country)]);
     await ready(page); await complete(page);
     let now = await inUse(page);
     check("the box switches on both", now && now.keys.join() === country && now.sets.join() === set.key, now && now.keys.concat(now.sets).join());

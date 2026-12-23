@@ -140,6 +140,8 @@ These are ways of doing the same work with fewer visits to memory. `node checks/
 
 Tried and taken out again, because the gain was small or the results changed (all in the history of the branch `engine-speed`): placing a pair between the newest and the second from the record alone (about 4% of the search); fewer sampling moments in the tile step; no changes by footpath late on the next day (7 to 15% of the search "to the place", and journeys of many hours lose their connection).
 
+**The page's own form of this step** (`engine/walks.c`, `evaluate_walks`): the same values to the last bit, 3 to 4 times as fast in the page. Up to 128 neighbouring tiles share one axis and one list of stations. `evaluate_tiles` stays in `engine.c` for the native programs and as the yardstick. The page's engine is built from `engine/page_engine.c`; `begin_walks` discards the last search, so walks are handed over before a search. Why and what was measured: `research/walks-and-tiles.md`.
+
 ## 4. Data
 
 ### 4.1 Sources

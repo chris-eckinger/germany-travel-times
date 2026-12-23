@@ -672,6 +672,42 @@
     }
    ]
   },
+  "great-britain": {
+   "name": "Great Britain",
+   "outline_relation": 62149,
+   "time_zone": "Europe/London",
+   "search_code": "gb",
+   "days": {
+    "weekday": "20270107",
+    "friday": "20270108",
+    "saturday": "20270109",
+    "sunday": "20270103"
+   },
+   "platforms_metres": 200,
+   "train_platforms_metres": 400,
+   "ticket_rule": "nowhere",
+   "links": [
+    "ireland",
+    "france",
+    "belgium",
+    "netherlands",
+    "spain"
+   ],
+   "walking_paths_url": "https://download.openstreetmap.fr/extracts/europe/united_kingdom-latest.osm.pbf",
+   "timetable": {
+    "url": "https://findtransportdata.dft.gov.uk/dataset/bus-open-data---download-all-timetable-data--18335fb19c4",
+    "publisher": "Department for Transport (Bus Open Data Service, NaPTAN) and Network Rail Infrastructure Limited (train schedules); contains public sector information licensed under the Open Government Licence v3.0; put together and modified",
+    "licence": "Open Government Licence v3.0",
+    "licence_url": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/"
+   },
+   "notes": [
+    "The timetables come from the Bus Open Data Service and from Network Rail’s data feeds; this is not an official service of either.",
+    "Saturday is 9 January 2027, because many trains do not run on 2 January.",
+    "Missing: Eurostar, part of FlixBus, ships to the Isle of Man, the Isles of Scilly, the Channel Islands and France, and most ships between Cairnryan or Liverpool and Belfast. Times there can be too long.",
+    "“D-Ticket only” counts nothing in Great Britain."
+   ],
+   "positions_from_platforms": true
+  },
   "france": {
    "name": "France",
    "outline_relation": 2202162,
@@ -702,7 +738,7 @@
     "spain",
     "andorra",
     "monaco",
-    "unitedkingdom",
+    "great-britain",
     "ireland",
     "netherlands"
    ],
