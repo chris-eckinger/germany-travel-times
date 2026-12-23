@@ -44,8 +44,8 @@ done
 [ -z "${THREADS:-}" ] || export RAYON_NUM_THREADS=$THREADS
 
 # the programs are never older than their sources: an old one silently left out train stations beyond 10 km
-if [ -n "$(find walking/src walking/Cargo.toml -newer walking/target/release/build_walking_tables 2>/dev/null)" ] || [ ! -e walking/target/release/build_walking_tables ]; then
-  (cd walking && cargo build --release && touch target/release/*_tables target/release/*_graph)
+if [ -n "$(find walking/src walking/Cargo.toml -newer walking/target/release/station_lines 2>/dev/null)" ] || [ ! -e walking/target/release/station_lines ]; then
+  (cd walking && cargo build --release && touch target/release/*_tables target/release/*_graph target/release/station_lines)
 fi
 
 for step in $steps; do
@@ -65,6 +65,7 @@ for step in $steps; do
         done
         python3 -I prep/load_feed.py "${folders#,}" "$work/feed.duckdb" "$work" "$newest"
         rm -r "$data/raw/feed"
+        python3 -I prep/repair_stops.py "$work/feed.duckdb" "countries/$country-repairs.json" "data/$country/repairs.json"
         python3 -I prep/prepare_country.py "$country" "$work/feed.duckdb"
         # names in the language of the place, where a country needs a script of its own for it
         [ ! -e "prep/names_$country.py" ] || python3 -I "prep/names_$country.py" "$data/raw/openstreetmap.osm.pbf" "$work/feed.duckdb" "$data/raw"

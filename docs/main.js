@@ -1,20 +1,20 @@
 // The page: places, switches, dayparts, search, and the wiring between the map, the calculations and the colours.
-import { settings, KINDS_OF_DAY, DIRECTIONS, TICKET_MODES, TRIALS, ACROSS_PLACES } from "./settings.js?v=985e7d21a9";
-import { createPlaceTimes } from "./several.js?v=985e7d21a9";
-import { compareNumbersOf, COMPARE_BORDERS, COMPARE_COLOURS } from "./compare.js?v=985e7d21a9";
-import { DOWNLOAD_FAILED, downloadJson, downloadReadyMade, fetchDataFile, loadManifest, onTrickling, removeOutdatedDataFiles } from "./data.js?v=985e7d21a9";
-import { loadCountryIndex, countryFilesOf, countryAt, loadOutlinesAt, describeCountries, loadCanonicalStations, partOfTile, areApart, countriesApart, withCountriesBetween, withoutCountry, expectedMegabytes, setThatFailed } from "./countries.js?v=985e7d21a9";
-import { readCountryChoice, keepCountryChoice, keepForNextStart, markCountriesBusy } from "./countrychoice.js?v=985e7d21a9";
-import { loadTiles, addCountryTiles, refineCountryTiles, parentIdentifier, tileAt, tileAtAsInMixedSet, outlineOf, cornersOf, parentCornersOf, tilesInBox, tileHeights, tileIdentifierText, tileOfIdentifierText } from "./tiles.js?v=985e7d21a9";
-import { hourShares, minutesOfTile, createAccumulator, colourOf, colourNumbersOf, COLOUR_LIST as ALL_COLOURS, FIELD_ENDS, COLOUR_RANGES, minutesText, NO_CONNECTION_COLOUR } from "./combine.js?v=985e7d21a9";
-import { asLargeTiles, smallTilesOf } from "./refine.js?v=985e7d21a9";
-import { createCalculations, isPhoneDevice } from "./calculations.js?v=985e7d21a9";
-import { openResultStore, dataVersionOf, shortHash, listKeyOf } from "./storage.js?v=985e7d21a9";
-import { decodeSums } from "./compact.js?v=985e7d21a9";
-import { decodeListFile, isListFile } from "./listfile.js?v=985e7d21a9";
-import { createMapView, CREDITS, GERMAN_CREDITS } from "./mapview.js?v=985e7d21a9";
-import { search, loadStations } from "./search.js?v=985e7d21a9";
-import { KNOWN_GAPS, TICKET_COUNTRIES } from "./coverage.js?v=985e7d21a9";
+import { settings, KINDS_OF_DAY, DIRECTIONS, TICKET_MODES, TRIALS, ACROSS_PLACES } from "./settings.js?v=639889f095";
+import { createPlaceTimes } from "./several.js?v=639889f095";
+import { compareNumbersOf, COMPARE_BORDERS, COMPARE_BUTTON, COMPARE_BUTTON_AGAIN, COMPARE_END, compareSentence, COMPARE_COLOURS } from "./compare.js?v=639889f095";
+import { DOWNLOAD_FAILED, downloadJson, downloadReadyMade, fetchDataFile, loadManifest, onTrickling, removeOutdatedDataFiles } from "./data.js?v=639889f095";
+import { loadCountryIndex, takeOutExpired, countryFilesOf, countryAt, loadOutlinesAt, describeCountries, loadCanonicalStations, partOfTile, areApart, countriesApart, withCountriesBetween, withoutCountry, expectedMegabytes, setThatFailed } from "./countries.js?v=639889f095";
+import { readCountryChoice, keepCountryChoice, keepForNextStart, markCountriesBusy } from "./countrychoice.js?v=639889f095";
+import { loadTiles, addCountryTiles, refineCountryTiles, parentIdentifier, tileAt, tileAtAsInMixedSet, outlineOf, cornersOf, parentCornersOf, tilesInBox, tileHeights, tileIdentifierText, tileOfIdentifierText } from "./tiles.js?v=639889f095";
+import { hourShares, minutesOfTile, createAccumulator, colourOf, colourNumbersOf, COLOUR_LIST as ALL_COLOURS, FIELD_ENDS, COLOUR_RANGES, minutesText, NO_CONNECTION_COLOUR } from "./combine.js?v=639889f095";
+import { asLargeTiles, smallTilesOf } from "./refine.js?v=639889f095";
+import { createCalculations, isPhoneDevice, prepareEngine, resultKey, resultSuffix } from "./calculations.js?v=639889f095";
+import { openResultStore, dataVersionOf, shortHash, listKeyOf } from "./storage.js?v=639889f095";
+import { decodeSums } from "./compact.js?v=639889f095";
+import { decodeListFile, isListFile } from "./listfile.js?v=639889f095";
+import { createMapView, CREDITS, GERMAN_CREDITS } from "./mapview.js?v=639889f095";
+import { search, loadStations } from "./search.js?v=639889f095";
+import { KNOWN_GAPS, TICKET_COUNTRIES } from "./coverage.js?v=639889f095";
 
 const element = (identifier) => document.getElementById(identifier);
 const DEFAULT_DAYPARTS = [
@@ -75,6 +75,20 @@ function keptPlacePoints() {
     const kept = JSON.parse(localStorage.getItem(settings.storageKey) || "null") || {};
     return [kept.places, ...(Array.isArray(kept.lists) ? kept.lists : []).map((list) => list && list.places)].flatMap((places) => (Array.isArray(places) ? places : [])).filter((place) => place && hasKeptPoint(place)).map(({ point }) => [point[0] / 1e7, point[1] / 1e7]);
   } catch (error) { return []; }
+}
+// The view kept in this browser when it surely has something to calculate, else null: an engine started for nothing would cost
+// memory and a download. With several places their sum can be there without the single results, so then nothing at all may be kept.
+function viewToCalculate(opened) {
+  if (linkInAddress()) return null;
+  try {
+    const kept = JSON.parse(localStorage.getItem(settings.storageKey) || "null") || {}, places = Array.isArray(kept.places) ? kept.places : [];
+    if (!places.length || places.length > settings.placesNamedPerTile || !places.every(hasKeptPoint)) return null;
+    const known = (options, key) => (options.some((option) => option.key === key) ? key : options[0].key);
+    const view = { direction: known(DIRECTIONS, kept.direction), kindOfDay: known(KINDS_OF_DAY, kept.kindOfDay), ticketMode: known(TICKET_MODES, kept.ticketMode) };
+    if (!opened || !opened.usage().count) return view;
+    const isKept = ({ point }) => [8, 9].some((resolution) => opened.has(resultKey(Object.assign({ identifierText: globalThis.h3.latLngToCell(point[0] / 1e7, point[1] / 1e7, resolution) }, view), resultSuffix(tileSetOfVisit, countries))));
+    return places.length === 1 && !isKept(places[0]) ? view : null;
+  } catch (error) { return null; }
 }
 const hasKeptPoint = (kept) => Array.isArray(kept.point) && kept.point.length === 2 && kept.point.every(Number.isFinite);
 function restore() {
@@ -194,30 +208,48 @@ function timesToCalculate(target) {
   const parts = allPartsOfDay();
   return [...target].filter(([key]) => !placeTimes.has(key, parts) && !calculations.has(key) && !(store && store.has(timesNameOf(key, parts)))).map(([, entry]) => entry.job);
 }
-// Collects what is missing from this browser's storage, for example after a reload, and keeps there what is new.
+// The average comes first: the times of the place that was added last are read off its result once the map shows it.
+let waitingTimes = null;            // { key, minutes }
+function takeWaitingTimes() {
+  const waiting = waitingTimes; waitingTimes = null;
+  if (!waiting || waiting.minutes.length !== tiles.count * 24 || !targetOfPlaces().has(waiting.key)) return false;
+  placeTimes.put(waiting.key, waiting.minutes, allPartsOfDay());
+  return true;
+}
+const isCalculating = () => Boolean(calculations.state.running || calculations.openCount());
+let timesTimer = null;
+// Collects what is missing from this browser's storage, for example after a reload, and keeps there what is new: packing
+// takes the processor away from the calculations, so it waits until none is under way.
 async function collectPlaceTimes() {
   if (calculations && !isSeveralOn(wantedJobs().length) && !refinement) { placeTimes.clear(); return; }      // one place, or too many: nothing is held
-  if (collectingTimes || combining || !severalIsWhole()) return;
+  if (collectingTimes || combining || waitingTimes || !severalIsWhole()) return;
   const keys = countedKeys(), parts = allPartsOfDay(), count = tiles.count;
   collectingTimes = true;
-  let isNew = false;
+  let isNew = false, isToKeep = false;
   try {
     placeTimes.keepOnly(keys, parts);
     for (const key of keys) {
       const name = timesNameOf(key, parts), isKept = Boolean(store && store.has(name));
-      if (placeTimes.has(key, parts)) { if (store && !isKept) await store.write(name, placeTimes.toBytes(key, parts)); continue; }
+      if (placeTimes.has(key, parts)) { if (store && !isKept) isToKeep = true; continue; }
       const bytes = isKept ? await store.read(name) : null;
       if (tiles.count !== count) return;
       if (bytes && placeTimes.fromBytes(key, bytes, parts, count)) { isNew = true; continue; }
       const minutes = await calculations.minutesInPassing(key);
       if (tiles.count !== count) return;
       if (!minutes) continue;                      // being calculated (see timesToCalculate)
-      placeTimes.put(key, minutes, parts); isNew = true;
+      placeTimes.put(key, minutes, parts); isNew = isToKeep = true;
     }
   } finally { collectingTimes = false; }
+  if (isToKeep && store) { clearTimeout(timesTimer); timesTimer = setTimeout(keepPlaceTimes, settings.millisecondsBeforeSumsAreKept); }
   if (isNew) { showValues(); renderSwitches(); if (timesToCalculate(targetOfPlaces()).length) refreshValuesSoon(); }
 }
-// Trial "compare": the tile everything is compared with, { tile, latitude, longitude, name }, or null. It is for this visit
+async function keepPlaceTimes() {
+  if (isCalculating() || combining) { clearTimeout(timesTimer); timesTimer = setTimeout(keepPlaceTimes, settings.millisecondsBeforeSumsAreKept); return; }
+  const parts = allPartsOfDay();
+  if (!severalIsWhole()) return;
+  for (const key of countedKeys()) { const name = timesNameOf(key, parts); if (isCalculating()) break; if (placeTimes.has(key, parts) && !store.has(name)) await store.write(name, placeTimes.toBytes(key, parts)); }
+}
+// "Compare with here": the tile everything is compared with, { tile, latitude, longitude, name }, or null. It is for this visit
 // only and is not kept. While that tile has no value (nothing calculated yet, no connection) the map shows travel times.
 let here = null;
 const hereValue = () => (here && tileValues && !(tilesNotYet && tilesNotYet[here.tile]) ? tileValues[here.tile] : NaN);
@@ -225,12 +257,13 @@ const isComparing = () => { const value = hereValue(); return value === value; }
 function compareWith(selection) {
   here = selection ? { tile: selection.tile, latitude: tiles.latitudeE7[selection.tile] / 1e7, longitude: tiles.longitudeE7[selection.tile] / 1e7, name: (state.places.find((place) => place.tile === selection.tile) || selection).name.replace(/^Near /, "") } : null;
   mapView.setHere(here); showValues();
-  announce(here ? "The map now shows minutes shorter or longer than at " + here.name : "Comparison ended. The map shows travel times.");
+  announce(here ? "The map now shows where it is quicker or slower than " + here.name : "Comparison ended. The map shows travel times.");
 }
+const quickerOrSlower = (difference) => (Math.abs(difference) < 0.5 ? "the same" : minutesText(Math.abs(difference)) + (difference < 0 ? " quicker" : " slower"));
 function differenceLine(tile) {
   const difference = tileValues[tile] - hereValue();
   if (!isComparing() || tile === here.tile || difference !== difference) return "";
-  return (Math.abs(difference) < 0.5 ? "<b>as long</b> as at " : "<b>" + minutesText(Math.abs(difference)) + (difference < 0 ? " shorter" : " longer") + "</b> than at ") + escapeText(here.name);
+  return Math.abs(difference) < 0.5 ? "<b>As quick</b> as " + escapeText(here.name) : "<b>" + quickerOrSlower(difference) + "</b> than " + escapeText(here.name);
 }
 function renderCompareLegend() {
   const box = element("compareLegend");
@@ -239,15 +272,17 @@ function renderCompareLegend() {
   if (!here) { box.textContent = ""; return; }
   if (!box.childElementCount) {
     const border = (minutes) => "<span>" + (Math.abs(minutes) < 60 ? Math.abs(minutes) : Math.abs(minutes) / 60 + " h") + "</span>";
-    box.innerHTML = "<div id=\"compareScale\"><div class=\"compareWords\"><span>shorter</span><span>about the same</span><span>longer</span></div><div class=\"legendBar\">" + COMPARE_COLOURS.map((colour) => "<span style=\"background:" + colour + "\"></span>").join("") +
-      "</div><div class=\"legendEnds\" style=\"justify-content:space-evenly\">" + COMPARE_BORDERS.map(border).join("") + "</div></div><button id=\"compareEnd\" type=\"button\" class=\"quiet\">End comparison</button>";
+    box.innerHTML = "<div id=\"compareSentence\"></div><div id=\"compareScale\"><div class=\"compareWords\"><span>quicker</span><span>about the same</span><span>slower</span></div><div class=\"legendBar\">" + COMPARE_COLOURS.map((colour) => "<span style=\"background:" + colour + "\"></span>").join("") +
+      "</div><div class=\"legendEnds\" style=\"justify-content:space-evenly\">" + COMPARE_BORDERS.map(border).join("") + "</div></div><button id=\"compareEnd\" type=\"button\" class=\"quiet\">" + COMPARE_END + "</button>";
     element("compareEnd").onclick = () => compareWith(null);
   }
   element("compareScale").hidden = !isComparing();
+  element("compareSentence").innerHTML = isComparing() ? compareSentence(escapeText(here.name), countedJobs.map((job) => escapeText(job.name)), state.direction === "to", longestShown())
+    : !tileValues || (tilesNotYet && tilesNotYet[here.tile]) ? "Calculating…" : escapeText(here.name) + " takes more than 24 h, so there is nothing to compare with.";
 }
 // quietly: nothing in view has changed (a preview of the rest of the map has come in), so the map is not painted again now.
 function showValues(quietly) {
-  if (here && (!state.places.length || trialChoice("compare") !== "on")) { here = null; mapView.setHere(null); }
+  if (here && !state.places.length) { here = null; mapView.setHere(null); }
   shares = hourShares(state.dayparts, state.activeDaypart);
   const waitsForFile = homePreviewIsComing();
   countedJobs = calculations && !waitsForFile ? wantedJobs().filter((job) => accumulator.weightOf(calculations.keyOf(job)) > 0) : [];
@@ -488,7 +523,7 @@ async function refreshValues() {
         }
         if (!minutes) break;                                    // gone or damaged: the next round asks for its calculation
         if (!refinement && calculations.isSpread(change.key)) refinement = newRefinement(smallTilesLast);
-        if (isSeveralOn(Math.max(2, state.places.length)) && change.weight > 0 && minutes.length === tiles.count * 24) placeTimes.put(change.key, minutes, allPartsOfDay());
+        if (isSeveralOn(Math.max(2, state.places.length)) && change.weight > 0 && minutes.length === tiles.count * 24) { takeWaitingTimes(); waitingTimes = { key: change.key, minutes }; if (acrossPlaces === "longest") takeWaitingTimes(); }
         accumulator.setWeight(change.key, refinement ? asLargeTiles(minutes, refinement.small) : minutes, change.weight, change.job);
         if (changedWhileCombining) break;
       }
@@ -496,6 +531,7 @@ async function refreshValues() {
   } finally { combining = false; combiningText = ""; }
   showValues(); renderStatus();
   renderSwitches();
+  if (waitingTimes) setTimeout(() => { if (combining || !takeWaitingTimes()) return; showValues(); renderSwitches(); }, 30);      // the map first
   foregroundComplete = complete;
   if (complete) keepSumsSoon();
   // A short list shown from its kept sums: its single results are brought into memory afterwards, so that a tile can
@@ -707,7 +743,7 @@ function renderLegend() {
   const title = element("legendTitle"), scale = element("legendScale"), note = element("legendNote");
   const daypartText = state.activeDaypart < 0 ? (nightIsApart() ? "without the night" : "Overall") : state.dayparts[state.activeDaypart].name;
   renderCompareLegend();
-  title.textContent = (isComparing() ? "Compared with " + here.name + " (" + minutesText(hereValue()) + ") · " : "") + (longestShown() ? "Longest trip · " : "") + (state.direction === "to" ? "To your places" : "From your places") + " · " + kindLabel(state.kindOfDay) + " · " + daypartText + ticketText(state.ticketMode);
+  title.textContent = (longestShown() ? "Longest trip · " : "") + (isComparing() ? "Compared with " + here.name + " (" + minutesText(hereValue()) + ")" : state.direction === "to" ? "To your places" : "From your places") + " · " + kindLabel(state.kindOfDay) + " · " + daypartText + ticketText(state.ticketMode);
   // The scale is fixed, so it is drawn once: one bar per range with its shades, the end values underneath.
   if (!scale.childElementCount) {
     for (const range of [...COLOUR_RANGES, { name: "beyond", label: settings.noConnectionLabel, borders: [], colours: [NO_CONNECTION_COLOUR] }]) {
@@ -729,7 +765,6 @@ function renderLegend() {
     return;
   }
   const parts = [nightCounts() ? "Average travel time from door to door, with walking and waiting, nights included. A journey by day is often shorter." : "Average travel time from door to door, with walking and waiting."];
-  if (isComparing()) parts.unshift("Minutes shorter or longer than at the tile marked “here”."); else if (here && !(tilesNotYet && tilesNotYet[here.tile])) parts.unshift(escapeText(here.name) + " takes more than 24 h, so there is nothing to compare with.");
   if (longestShown()) parts.unshift("Each tile shows the time of whoever travels longest.");
   if (filterInForce()) parts.unshift("<b>Within " + timeText(filterInForce()) + ".</b> <span class=\"swatch\" style=\"background:" + settings.filterRestColour + "\"></span> everything beyond.");
   if (homePreviewShown()) parts.push("Germany shows the ready-made result, which leaves out trips through " + (isEverywhere() ? "other countries" : countryNames(countries.keys)) + "; the values with them are being calculated. <span class=\"swatch\" style=\"background:" + settings.notCalculatedYetColour + "\"></span> not calculated yet.");
@@ -917,11 +952,23 @@ const countryNames = (keys) => { const names = keys.map((key) => (countryIndex &
 const areaText = () => (isEverywhere() ? "this map" : countries ? countryNames(countries.keys).replace(/^/, countries.keys.length > 1 ? "Germany, " : "Germany and ") : "Germany");
 // The country a tile lies in, by name.
 const countryNameOfTile = (tile) => { const part = countries ? partOfTile(countries, tiles.homeCount, tile) : null; return part ? countryNames([part.key]) : "Germany"; };
+// A page left open past the last day of a country: it goes from the list, and a page that uses it starts again without it.
+function lookForExpiredCountries() {
+  if (!countryIndex || keysOfNextStart || !takeOutExpired(countryIndex).length) return;
+  const inUse = countries ? countries.keys : [], left = inUse.filter((key) => countryIndex.countries[key]);
+  if (left.length < inUse.length) switchCountries(left); else renderCountries();
+}
+const expiredText = () => { const texts = Object.values((countryIndex && countryIndex.expired) || {}).map((country) => " " + country.name.replace(/^./, (letter) => letter.toUpperCase()) + " is not shown any more: its timetable could be used until " + dateText(Number(country.shownUntil.replaceAll("-", ""))) + "."); return texts.join(""); };
 const countriesAreFine = () => tileSetOfVisit === "mixed" && !isPhoneDevice();
 // The download of a country with its additional sets: with the large tiles, and with the small ones too where the device uses them.
 const downloadText = (key) => { const bytes = { coarse: 0, fine: 0 }; for (const { download_bytes } of [countryIndex.countries[key], ...countryIndex.sets.filter((set) => set.country === key)]) { bytes.coarse += download_bytes.coarse; bytes.fine += download_bytes.fine; } return (bytes.coarse / 1e6).toFixed(1) + (countriesAreFine() ? "–" + (bytes.fine / 1e6).toFixed(1) : "") + " MB"; };
 const keysInText = (text) => String(text || "").toLowerCase().split(",").map((key) => key.trim()).filter((key) => /^[a-z-]+$/.test(key));
 const lackingKeysOf = (linked) => keysInText(linked.get("countries")).filter((key) => countryIndex && countryIndex.countries[key] && !(countries && countries.keys.includes(key)));
+// What the page says before it uses countries that together probably need more memory than this device has, or "" when they fit.
+function memoryWarning(keys, advice) {
+  const megabytes = expectedMegabytes(countryIndex, keys), limit = isPhoneDevice() ? (navigator.deviceMemory ? settings.countriesUpToMegabytesOnPhones : settings.countriesUpToMegabytesOnPhonesWithoutMemoryFigure) : navigator.deviceMemory > 8 ? Infinity : settings.countriesUpToMegabytes;
+  return megabytes > limit ? "Germany with " + countryNames(keys) + " needs about " + (megabytes / 1000).toFixed(1) + " GB of memory. That may be too much for this device, and the browser would then close the page." + advice : "";
+}
 // Starts the page again with these countries. point: { latitude, longitude, name } to select then. hash: an address part to keep as it is.
 // fromList: switched in the list of countries, where a warning then stands. goAhead: the visitor has read the warning.
 // withoutSets: the additional sets to leave out for the next visit.
@@ -930,10 +977,9 @@ function switchCountries(keys, point, hash, { fromList, goAhead, withoutSets = [
   if (planned && !planned.fitsEngine) { showFinderNote(countryNames(planned.keys) + " together with Germany have more trips a day than this page can hold. Switch another country off first.", true); renderCountries(); return; }
   // Memory: a clear sentence before the start rather than a page that the browser closes.
   const inUse = countries ? countries.keys : [], isMore = Boolean(planned) && planned.keys.some((key) => !inUse.includes(key));
-  const megabytes = isMore ? expectedMegabytes(countryIndex, planned.keys) : 0, limit = isPhoneDevice() ? settings.countriesUpToMegabytesOnPhones : navigator.deviceMemory > 8 ? Infinity : settings.countriesUpToMegabytes;
-  if (megabytes > limit && !goAhead && !isEverywhere()) {
+  const text = isMore && !goAhead && !(isEverywhere() && holdsAllCountries()) ? memoryWarning(planned.keys, inUse.length ? " Better switch another country off first." : "") : "";
+  if (text) {
     renderCountries();
-    const text = "Germany with " + countryNames(planned.keys) + " needs about " + (megabytes / 1000).toFixed(1) + " GB of memory. That may be too much for this device, and the browser would then close the page. Better switch another country off first.";
     showNote(element(fromList ? "countriesWarning" : "finderNote"), text, { label: "Switch on anyway", run: () => switchCountries(keys, point, hash, { goAhead: true }) });
     if (fromList) element("countriesWarning").scrollIntoView({ block: "nearest" });
     return;
@@ -974,7 +1020,7 @@ function renderClockNote() {
 }
 function renderCountries() {
   const offered = countryIndex ? countriesByName() : [], apart = countryIndex ? countriesApart(countryIndex).sort(byName) : [], rows = element("countryRows");
-  element("countriesSection").hidden = !offered.length && !countriesClosed.length;
+  element("countriesSection").hidden = !offered.length && !countriesClosed.length && !expiredText();
   showNote(element("countriesWarning"), "");
   rows.textContent = "";
   renderClockNote();
@@ -988,7 +1034,7 @@ function renderCountries() {
   }
   element("countriesNote").textContent = (countriesClosed.length ? "This device closed the page while it worked with " + countryNames(countriesClosed) + ", probably because its memory ran out. The page now runs with Germany alone. " : "") +
     (offered.length ? "Germany is always loaded. With another country the page starts again, trips and walks cross the border, and results are calculated afresh with it; that takes more memory and time." + (offered.some((key) => withCountriesBetween(countryIndex, [key]).length > 1) ? " A country without a border to Germany brings those in between along, and goes when they are switched off." : "") + (countries && !countriesAreFine() ? " On this device tiles outside Germany are about 800 m apart everywhere." : countries ? " A country without a place of yours has tiles about 800 m apart until you zoom in or add one." : "") : "") +
-    (apart.length ? " " + countryNames(apart).replace(/^./, (letter) => letter.toUpperCase()) + (countryNames(apart).includes(" and ") ? " are" : " is") + " not connected with the other countries yet." : "");
+    (apart.length ? " " + countryNames(apart).replace(/^./, (letter) => letter.toUpperCase()) + (countryNames(apart).includes(" and ") ? " are" : " is") + " not connected with the other countries yet." : "") + expiredText();
   renderAwayNote();
 }
 // ---- trial "everywhere": every country is on, none has a switch ----
@@ -1118,28 +1164,18 @@ function tellTrials() {
     element("trialSection").scrollIntoView();
   } });
 }
-// What a trial still needs before it shows anything here, or "".
-function trialNeeds(key) {
-  if (!tiles || !calculations) return "";
-  if (key === "compare") return !wantedJobs().length ? "Needs a place: add one." : (here || state.selection ? "" : "Tap a tile on the map.");
-  return "";
-}
-function renderTrialNeeds() {
-  if (trial.on) for (const note of document.querySelectorAll("[data-trial-needs]")) { const { trialNeeds: key } = note.dataset, entry = TRIALS.find((candidate) => candidate.key === key), text = trial.choices[key] === entry.default ? "" : trialNeeds(key); if (note.textContent !== text) note.textContent = text; note.hidden = !text; }
-}
 function renderTrials() {
   const section = element("trialSection"), switches = element("trialSwitches");
   section.hidden = !trial.on || !TRIALS.length;
   switches.textContent = "";
   for (const entry of TRIALS) {
-    const label = document.createElement("div"), row = document.createElement("div"), look = document.createElement("div"), needs = document.createElement("div");
+    const label = document.createElement("div"), row = document.createElement("div"), look = document.createElement("div");
     label.className = "trialName"; label.textContent = entry.label; row.className = "segments"; row.dataset.trial = entry.key; row.setAttribute("role", "group"); row.setAttribute("aria-label", entry.label);
-    look.className = "note"; look.textContent = entry.look || ""; needs.className = "note trialNeeds"; needs.dataset.trialNeeds = entry.key; needs.hidden = true;
+    look.className = "note"; look.textContent = entry.look || "";
     renderSwitch(row, entry.options, trial.choices[entry.key], (key) => { chooseTrials({ [entry.key]: key }); focusAgain(element("trialSwitches"), "[data-trial=" + entry.key + "] .on"); });
-    switches.append(label, row, look, needs);
+    switches.append(label, row, look);
   }
   element("trialReset").onclick = () => chooseTrials(Object.fromEntries(TRIALS.map((entry) => [entry.key, entry.default])));
-  renderTrialNeeds();
 }
 // On phones the time filter stands on the map, under the colours: the open panel would hide what it changes.
 // There the switches also come first, so that they can be reached while the map stays in view.
@@ -1148,7 +1184,6 @@ function placePanelParts() {
   const row = document.querySelector(".filterRow"), show = element("showSection"), isNarrow = narrowScreen.matches;
   if (isNarrow) { if (!row.closest("#legend")) element("legendScale").after(row); } else if (!row.closest("#showSection")) show.append(row);
   if (isNarrow !== (element("panelBody").firstElementChild === show)) { if (isNarrow) element("panelBody").prepend(show); else element("placesSection").after(show); }
-  renderTrialNeeds();
 }
 const linkToShownList = () => location.origin + location.pathname + linkFragment();
 // The address bar shows the link while a ready-made list is loaded unchanged, and loses it with the first edit.
@@ -1244,6 +1279,7 @@ function setUpLists() {
   prepareSwitch.checked = preparesByItself();
   prepareSwitch.onchange = () => { state.prepareViews = prepareSwitch.checked; preparationAsked = false; persist(); updatePreparation(); };
   document.addEventListener("visibilitychange", () => calculations.visibilityChanged());
+  document.addEventListener("visibilitychange", lookForExpiredCountries); setInterval(lookForExpiredCountries, settings.millisecondsBetweenExpiryLooks);
 }
 // The prestored lists give each place as a point; the place is the tile that contains it.
 async function loadPrestoredLists() {
@@ -1391,14 +1427,17 @@ function valueLines(tile, detailed) {
   const value = tileValues[tile], many = countedJobs.length > settings.placesNamedPerTile;
   // The number is a mean over many departures, not one journey: the card and the tooltip say so beside it.
   lines.push("<b>" + minutesText(value) + "</b>" + (value === value ? (longestShown() ? " for the longest trip, on average" : " on average") + (nightCounts() ? ", nights included" : nightIsApart() ? " by day" : "") : ""));
-  if (differenceLine(tile)) lines.push(differenceLine(tile));
+  if (differenceLine(tile)) lines.unshift(differenceLine(tile));
   if (detailed && nightLineOf(tile)) lines.push(nightLineOf(tile));
   if (placeTimesReady() && (!many || detailed)) {
     const parts = partsThatCount(), each = countedJobs.map((job) => ({ job, minutes: placeTimes.at(calculations.keyOf(job), tile, parts) }));
-    each.sort((first, second) => (second.minutes === second.minutes ? second.minutes : Infinity) - (first.minutes === first.minutes ? first.minutes : Infinity) || 0);
+    // Compared, the places keep the order of the list, so that two cards can be read side by side.
+    if (!isComparing()) each.sort((first, second) => (second.minutes === second.minutes ? second.minutes : Infinity) - (first.minutes === first.minutes ? first.minutes : Infinity) || 0);
     // Longest first, each with a bar in the colour of its time: who travels far is seen before it is read.
     const most = Math.max(1, ...each.map((entry) => entry.minutes || 0));
     return lines.concat("<span class=\"eachTime\">" + each.map((entry) => { const isKnown = entry.minutes === entry.minutes;
+      const own = isComparing() && tile !== here.tile ? entry.minutes - placeTimes.at(calculations.keyOf(entry.job), here.tile, parts) : NaN;
+      if (own === own) return "<span class=\"eachName\">" + escapeText(entry.job.name) + "</span> <span class=\"eachMinutes\">" + minutesText(entry.minutes) + "</span> <span class=\"eachDifference\">" + quickerOrSlower(own) + "</span>";
       return "<span class=\"eachName\">" + escapeText(entry.job.name) + (entry.job.weight !== 1 ? " · weight " + entry.job.weight : "") + "</span> <span class=\"eachBar\"><i style=\"width:" + (isKnown ? Math.max(2, 100 * entry.minutes / most) : 100).toFixed(0) + "%;background:" + (isKnown ? colourOf(entry.minutes) : NO_CONNECTION_COLOUR) + "\"></i></span> <span class=\"eachMinutes\">" + minutesText(entry.minutes) + "</span>"; }).join(" ") + "</span>");
   }
   const hours = many && !detailed ? null : countedJobs.map((job) => calculations.hoursInMemory(job, tile));
@@ -1426,7 +1465,6 @@ function residentsText(tile) {
 }
 function renderSelection() {
   const card = element("selectionCard"), selection = state.selection;
-  renderTrialNeeds();
   card.hidden = !selection;
   if (!mapView) return;
   if (!selection) { mapView.setSelection(null); return; }
@@ -1434,20 +1472,22 @@ function renderSelection() {
   const placeNumber = state.places.findIndex((place) => place.tile === selection.tile);
   element("selectionName").textContent = placeNumber >= 0 ? state.places[placeNumber].name : selection.name;
   const lines = valueLines(selection.tile, true);
-  if (placeNumber < 0 && lines.length) lines[0] += daypartLineOf(selection.tile);
+  if (placeNumber < 0 && lines.length && !isComparing()) lines[0] += daypartLineOf(selection.tile);
   lines.push(residentsText(selection.tile) + " residents in this tile");
   if (gapLineOf(selection.tile)) lines.push(gapLineOf(selection.tile));
   element("selectionValues").innerHTML = lines.join("<br>");
   if (selection.announcedTile !== selection.tile) { selection.announcedTile = selection.tile; announce(element("selectionName").textContent + ". " + element("selectionValues").innerText.replace(/\n+/g, ". ")); }
   const button = element("addPlaceButton");
-  button.disabled = placeNumber >= 0 || Boolean(selection.isWaiting); button.textContent = selection.isWaiting ? "Loading the tiles…" : placeNumber >= 0 ? "Place " + (placeNumber + 1) + " of your list" : "＋ Add as place";
-  element("compareButton").hidden = trialChoice("compare") !== "on" || !tileValues || tileValues[selection.tile] !== tileValues[selection.tile] || Boolean(here && here.tile === selection.tile);
+  button.disabled = placeNumber >= 0 || Boolean(selection.isWaiting); button.textContent = selection.isWaiting ? "Loading the tiles…" : placeNumber >= 0 ? "Place " + (placeNumber + 1) + " of your list" : state.places.length ? "＋ Add as place" : state.direction === "to" ? "Show travel times to here" : "Show travel times from here";
+  const compare = element("compareButton"), value = tileValues && !(tilesNotYet && tilesNotYet[selection.tile]) ? tileValues[selection.tile] : NaN;
+  compare.hidden = value !== value || Boolean(here && here.tile === selection.tile) || (placeNumber >= 0 && countedJobs.length < 2); compare.textContent = here ? COMPARE_BUTTON_AGAIN : COMPARE_BUTTON;
 }
 // The ＋ beside a search result: it becomes a place at once, and the map shows it with its surroundings.
 async function addResultAsPlace(result) {
   if (!selectPoint(result.latitude, result.longitude, result.label, false)) return;
   await addSelectionAsPlace();
   if (state.places.length) showSurroundings();
+  if (state.selection && state.places.some((place) => place.tile === state.selection.tile)) { state.selection = null; renderSelection(); }      // the map and the search are free for the next place
   element("searchInput").value = "";
 }
 async function addSelectionAsPlace() {
@@ -1506,7 +1546,7 @@ function whenSearchIsReady(run) {
 function searchCanStart() {
   if (searchIsReady) return;
   searchIsReady = true;
-  renderTrialNeeds(); if (new URLSearchParams(location.hash.slice(1)).has("trials")) tellTrials();
+  if (element("finderNote").hidden && new URLSearchParams(location.hash.slice(1)).has("trials")) tellTrials();      // a question that stands there goes first
   const run = waitingForSearch; waitingForSearch = null; document.body.classList.remove("searchWaits");
   if (run) { showFinderNote(""); run(); }
 }
@@ -1663,7 +1703,7 @@ function allCredits() {
   return CREDITS + ofCountries.map(([name, text]) => "<br><b>" + escapeText(name) + "</b>: " + text).join("");
 }
 const aboutSets = (key) => setsInUse().filter((set) => set.country === key).map((set) => "<b>" + escapeText(set.name) + "</b>: an additional set under a licence of its own. It is kept in files of its own and brought together with the timetable of " + escapeText(countryNames([key])) + " only in this browser. " +
-  set.sources.map((source) => escapeText(source.notice) + " (" + linkText(source) + (source.updated ? ", updated " + escapeText(source.updated) : "") + ").").join(" ") + " Timetable of " + KINDS_OF_DAY.map((kind) => dateText(set.days[kind.key].date) + " (" + kind.label + ")").join(", ") + ". " + [...set.notes, "Changes on foot between its stops and the others are estimated from the straight line."].map(escapeText).join(" ") + "<br><br>").join("");
+  set.sources.map((source) => escapeText(source.notice) + " (" + linkText(source) + (source.updated ? ", updated " + escapeText(source.updated) : "") + ").").join(" ") + " Timetable of " + KINDS_OF_DAY.map((kind) => dateText(set.days[kind.key].date) + " (" + kind.label + ")").join(", ") + ". " + [...set.notes, ...(set.between ? [] : ["Changes on foot between its stops and the others are estimated from the straight line."])].map(escapeText).join(" ") + "<br><br>").join("");
 // Every country in use, Germany among them, in alphabetical order: its timetable days and what is special there.
 function aboutCountries() {
   const dayText = (key, kind) => {
@@ -1720,6 +1760,7 @@ async function start() {
   const choice = readCountryChoice(keysInText(countriesInAddress().get("countries")));
   countriesClosed = choice.closed;
   readTrials();
+  let linkWaits = null;
   const fineAtStart = new Set();      // the countries with a place, on the map or in a list of the visitor's own: with small tiles from the start
   tileSetOfVisit = chooseTileSet();
   if (tileSetOfVisit === "mixed") { settings.tileInnerRadiusMetres /= Math.sqrt(7); settings.tileOuterRadiusMetres /= Math.sqrt(7); }
@@ -1762,14 +1803,31 @@ async function start() {
     if (isEverywhere()) choice.keys = !countryIndex ? [] : holdsAllCountries() ? Object.keys(countryIndex.countries)
       : [...new Set([...((choice.afterStart && choice.afterStart.keys) || []), ...(countriesClosed.length ? [] : keptPlacePoints().map(([latitude, longitude]) => countryAt(countryIndex, latitude, longitude)).filter(Boolean))])];
     for (const [latitude, longitude] of keptPlacePoints()) fineAtStart.add(countryAt(countryIndex, latitude, longitude));
-    const planned = describeCountries(countryIndex, choice.keys, manifest, (key) => countriesAreFine() && fineAtStart.has(key));
+    const describe = (keys) => describeCountries(countryIndex, keys, manifest, (key) => countriesAreFine() && fineAtStart.has(key));
+    let planned = describe(choice.keys);
+    // Countries that only the link names, and too many for this device: the page asks first. What the visitor chose stays on.
+    // With all countries on, a device that does not hold them all is asked the same way about those of its places that are too large.
+    if (planned && planned.fitsEngine && !choice.afterStart && !(isEverywhere() && holdsAllCountries())) {
+      const chosen = describe(isEverywhere() ? choice.keys.reduce((kept, key) => (memoryWarning(describe([...kept, key]).keys, "") ? kept : [...kept, key]), []) : choice.chosen), before = chosen ? chosen.keys : [];
+      const text = planned.keys.some((key) => !before.includes(key)) ? memoryWarning(planned.keys, isEverywhere() ? " So not every country with a place of yours is switched on." : " So what the link asks for is not switched on yet.") : "";
+      if (text) { linkWaits = { keys: planned.keys, hash: location.hash, text }; planned = chosen; }
+    }
     if (planned && !planned.fitsEngine) showFinderNote("The countries chosen have more trips a day together than this page can hold. It runs with Germany alone.", true);
     else if (!planned && isEverywhere() && countryIndex) { /* a device short of memory: the others follow when a place in them is picked */ }
-    else if (!planned) showFinderNote("The other countries are not available at the moment. The page runs with Germany alone.", true, { label: "Try again", run: () => location.reload() });
+    else if (!planned && !linkWaits) showFinderNote("The other countries are not available at the moment. The page runs with Germany alone.", true, { label: "Try again", run: () => location.reload() });
     // The address loses the names of the countries when no list goes with them: the choice is kept as if made in the panel.
-    else { if (!linkInAddress() && !isEverywhere()) keepCountryChoice(planned.keys); markFineBusy(false); countries = planned; markFineBusy(true); }      // the mark changes from the tiles to the countries
+    else if (planned) { if (!linkInAddress() && !linkWaits && !isEverywhere()) keepCountryChoice(planned.keys); markFineBusy(false); countries = planned; markFineBusy(true); }      // the mark changes from the tiles to the countries
   }
   renderAbout();
+  // The results kept by earlier visits. When the kept places lack theirs, an engine loads its timetable while the page loads the tiles.
+  const storeOpening = openResultStore(dataVersionOf(manifest), () => {
+    renderStoredNote();
+    // A result that had left the memory while it waited to be packed is asked for again. When its file is written before an engine
+    // has begun with it, nothing is left to calculate and no engine reports back: the page takes the file from here.
+    if (calculations && !combining && !foregroundComplete && state.places.length && !calculations.state.running && !calculations.openCount()) refreshValuesSoon();
+  });
+  let engineAhead = null;
+  storeOpening.then((opened) => { const view = viewToCalculate(opened); if (view) engineAhead = prepareEngine(manifest, view.kindOfDay, view.ticketMode, countries); });
   const countryCount = 1 + (countries ? countries.keys.length : 0);
   let readyCount = 0;
   loadingText = "Loading the tiles of Germany…"; if (isEverywhere()) renderLoadedCount(0, countryCount); else renderStatus();
@@ -1791,9 +1849,10 @@ async function start() {
       isLoaded = true;
     } catch (error) {
       const set = setThatFailed(failureText(error)), isFineNow = new Set(countries.parts.filter((part) => part.isFine).map((part) => part.key));
-      if (set) { countryIndex.setsLeftOut.add(set); countries = describeCountries(countryIndex, countries.keys, manifest, (key) => isFineNow.has(key)); continue; }
+      if (set) { if (engineAhead) engineAhead.worker.terminate(); engineAhead = null; countryIndex.setsLeftOut.add(set); countries = describeCountries(countryIndex, countries.keys, manifest, (key) => isFineNow.has(key)); continue; }
       const keys = countries.keys;
-      markFineBusy(false); countries = canonicalStations = null; tiles = homeTiles; markFineBusy(true);
+      if (engineAhead) engineAhead.worker.terminate();
+      engineAhead = null; markFineBusy(false); countries = canonicalStations = null; tiles = homeTiles; markFineBusy(true);
       showFinderNote(names + " could not be loaded" + (isDownloadFailure(error) ? ": the connection kept breaking off" : " (" + failureText(error) + ")") + ". The page runs with Germany alone.", true, { label: "Try again", run: () => switchCountries(keys) });
     }
     homeTiles = null;                  // frees Germany's tiles as they were alone
@@ -1809,12 +1868,7 @@ async function start() {
   addEventListener("pagehide", () => { markLongRun(false); markFineBusy(false); try { sessionStorage.removeItem(PREPARATION_MARK); } catch (error) { /* no session storage */ } });
   // The same for the background work: if the page was closed under it, it does not start by itself again in this tab.
   try { preparationClosedPage = sessionStorage.getItem(PREPARATION_MARK) === "yes"; sessionStorage.removeItem(PREPARATION_MARK); } catch (error) { /* no session storage */ }
-  store = await openResultStore(dataVersionOf(manifest), () => {
-    renderStoredNote();
-    // A result that had left the memory while it waited to be packed is asked for again. When its file is written before an engine
-    // has begun with it, nothing is left to calculate and no engine reports back: the page takes the file from here.
-    if (calculations && !combining && !foregroundComplete && state.places.length && !calculations.state.running && !calculations.openCount()) refreshValuesSoon();
-  });
+  store = await storeOpening;
   calculations = createCalculations(manifest, tiles, store, () => {
     if (countries && setThatFailed(calculations.state.failure)) { startWithoutSet(setThatFailed(calculations.state.failure)); return; }
     renderStatus(); renderCalculations(); renderStartNote();
@@ -1832,11 +1886,12 @@ async function start() {
       // The coarse preview that follows the tiles in view changes nothing in view: it is taken in without painting.
       if (!combining && (!tileValues || calculations.openCount() <= 1)) showValues(Boolean(tileValues) && calculations.state.partialAfterView);
     }
-  }, countries);
+  }, countries, engineAhead, () => trialChoice("engines"));
   calculations.setFirstTilesSource(tilesToDoFirst);
   loadingText = ""; loadingShare = null; renderStartNote(); markFineBusy(false);
   setUpLists(); renderSwitches(); renderDayparts(); renderPlaces(); renderLists(); renderMarkers(); renderCalculations(); renderStoredNote(); renderStatus(); renderCountries();
   sayWhichSetsAreMissing();
+  if (linkWaits) showFinderNote(linkWaits.text, true, { label: "Switch on anyway", run: () => switchCountries(linkWaits.keys, null, linkWaits.hash, { goAhead: true }) });
   // A link to a ready-made list is opened before anything is calculated; otherwise the lists are fetched on the side.
   const linked = linkInAddress(), listsLoaded = loadPrestoredLists().catch(() => { /* the page works without them */ });
   if (tileSetOfVisit === "coarse") await listsLoaded;        // the coarse set finds the ready-made results through the lists
@@ -1860,7 +1915,7 @@ async function start() {
     valueOfTile: (tile) => (tileValues ? tileValues[tile] : null), hourlyMinutes: (placeNumber, tile) => { const job = countedJobs[placeNumber], hours = job && (calculations.hoursInMemory(job, tile) || (calculations.watched.tile === tile && calculations.watched.hours.get(calculations.keyOf(job)))); return hours ? Array.from(hours) : null; },
     store, allValues: () => tileValues, colouring: () => ({ numbers: filteredTiles(), colours: shownColours() }), tilesAhead: () => tilesAheadCount, tilesNotYet: () => (tilesNotYet ? tilesNotYet.reduce((sum, mark) => sum + mark, 0) : 0), tilesInViewFirst,
     placeTimesHeld: () => placeTimes.count, countedPlaces: () => countedJobs.length, shares: () => Array.from(shares || []), isCombining: () => combining,
-    drawn: () => drawn, map: mapView.map, linkToShownList, tileAtPoint: (latitude, longitude) => tileAt(tiles, latitude, longitude), trialChoice, tileSetOfVisit: () => tileSetOfVisit, lastPaintMilliseconds: () => lastPaintMilliseconds,
+    drawn: () => drawn, map: mapView.map, linkToShownList, tileAtPoint: (latitude, longitude) => tileAt(tiles, latitude, longitude), isReady: () => searchIsReady, trialChoice, tileSetOfVisit: () => tileSetOfVisit, lastPaintMilliseconds: () => lastPaintMilliseconds,
     // names the picture as it is painted: equal texts mean equal pixels
     pictureMark: () => { const canvas = mapView.hexagonCanvas, pixels = new Uint32Array(canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height).data.buffer); let mark = 7; for (let at = 0; at < pixels.length; at++) mark = Math.imul(mark ^ pixels[at], 16777619); return canvas.width + "x" + canvas.height + ":" + (mark >>> 0); },
     // share of the hexagon picture that is painted (for the checks)

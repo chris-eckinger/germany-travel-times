@@ -15,6 +15,7 @@ export const settings = {
   // Main stations whose name in the timetable leaves out the town.
   mainStationsWithoutTown: [{ town: "Stuttgart", latitude: 48.784, longitude: 9.1815 }, { town: "München", latitude: 48.14, longitude: 11.561 }],
   searchTypingPauseMilliseconds: 400,
+  searchWaitForStationsMilliseconds: 4000,           // the site's own station names are waited for so long when the address search has answered
   searchSpacingMilliseconds: 1000,                   // at most one request per second
   searchWaitMilliseconds: 5000,
   searchSecondTryMilliseconds: 500,                  // a request that fails is sent once more after this pause
@@ -85,10 +86,12 @@ export const settings = {
   // less (navigator.deviceMemory, in GB; not every browser reports it), and for so many days after the device closed
   // the page while it worked with the mixed tiles.
   coarseTilesUpToGigabytes: 2, coarseTilesKeptDays: 30,
-  // Before a country is switched on, the page says so when the choice would probably take more memory than this. Measured in
-  // Chromium (TECHNICAL-NOTES 14.3): Germany alone 1.8 GB at its peak, and 0.85 GB more for every million large tiles abroad.
-  // The two limits are chosen, not measured. A computer whose browser reports more than 8 GB is not asked.
-  germanyMegabytes: 1850, megabytesPerMillionTilesAbroad: 850, countriesUpToMegabytes: 3000, countriesUpToMegabytesOnPhones: 2600,
+  // Before a country is switched on, the page says so when the choice would probably take more memory than this. Measured on
+  // 23 Dec 2026 in WebKit for Linux at phone size: Germany alone 1.6 to 1.7 GB at its peak, with Denmark and Sweden (0.89 million
+  // large tiles) 2.2 GB; Chromium stays below. The limits are chosen, not measured;
+  // the first asks at the same size of countries as before this measurement, the second so that France or Sweden alone (2.1 to 2.2 GB) is asked about. iPhones are said to close a page at 1.5 to
+  // 2 GB; they report no memory, so a phone without that figure has a limit of its own. A computer that reports more than 8 GB is not asked.
+  germanyMegabytes: 1650, megabytesPerMillionTilesAbroad: 600, countriesUpToMegabytes: 2500, countriesUpToMegabytesOnPhones: 2040, countriesUpToMegabytesOnPhonesWithoutMemoryFigure: 1900,
   // A list is calculated starting with the place nearest the weighted middle of its places (false: in list order).
   centralPlaceFirst: true,
   // Memory.
@@ -111,6 +114,7 @@ export const settings = {
   keptSumReferenceCount: 12,                         // how many tiles back the packing looks for a similar one; more is smaller and slower
   millisecondsBeforeSumsAreKept: 1500,
   storageWorkers: 3,                                 // workers that pack and unpack kept results side by side; never more than the cores less one
+  storageWorkerIdleMillisecondsBeforeRelease: 4000,
   singleResultsWaitingAtMost: 12,                    // single results wait to be packed while calculations run; beyond this many, one is packed at a time all the same
   // Up to so many places a tile names each one's time and the map can show the longest trip: 2 bytes per tile, place and part of the day.
   severalMostPlaces: 12, severalMostPlacesOnPhones: 6, severalMostMegabytes: 165, severalMostMegabytesOnPhones: 85,
@@ -123,22 +127,30 @@ export const settings = {
   // without an entry is reached by its own name in small letters with hyphens (esn-east). Keep old names: links are passed on.
   listLinkNames: { "esn-germany": "ESN Germany: all sections", "esn-south-west": "ESN South-West (SWAG)" },
   engineIdleMillisecondsBeforeRelease: 90000,
+  engineIdleMillisecondsBeforeReleaseOnPhones: 1000, // iPhones close a page at about 1.5 to 2 GB; the next place loads the timetable again from the browser's store
   // Calculations side by side, each in an engine of its own with its own timetable (about 0.4 GB each). The device
   // decides how many (engineLimitOf in calculations.js); these are the ceilings.
-  enginesSideBySide: 3,                              // at most, on a device that reports 8 GB of memory or more; a fourth gained nothing on 4 cores and was not tried on more
+  enginesSideBySide: 6,                              // at most, on half the cores; tried up to six, but only on 4 cores
+  enginesOnFewCores: 3,                              // up to so many also on more than half the cores; a fourth gained nothing on 4 cores
+  enginesAtTheStart: 2,                              // so many load at once; the others start when the first place has its colours in view
   enginesSideBySideWithoutMemoryFigure: 2,           // browsers that do not report the device's memory
-  // With other countries an engine takes more, so fewer run side by side: as many as stay within this together. Measured
+  // With other countries an engine takes more, so fewer run side by side: as many as stay within this together on a device
+  // that reports 8 GB; with 16 GB twice as much, from 24 GB three times (engineLimitOf). Measured
   // on Fridays, the largest day: 0.47 GB for Germany (three engines), 0.57 with three small countries (two), 0.87 with about seven (one).
-  enginesMegabytes: 1500, engineBytesPerHop: 30,
+  // At most three with all countries: with four and eight places the page took 10.1 GB (23 Dec 2026, 19 countries, Chromium).
+  enginesMegabytes: 1500, enginesMegabytesAtMost: 4500, engineBytesPerHop: 30,
   enginesSideBySideInBackground: 2,                  // the other views of a saved list are prepared with at most this many
   // Other countries: one without a place of the visitor has the large tiles only (about 800 m apart), until one of its tiles
   // is this wide in view and the map has rested this long; then it gets the small ones for the rest of the visit.
   largeTilePixelsThatAskForSmall: 12, millisecondsBeforeSmallTiles: 500,
+  // How often an open page looks whether the last day of a country has passed (countries.json: shown_until).
+  millisecondsBetweenExpiryLooks: 600000,
   extraEngineIdleMillisecondsBeforeRelease: 15000,   // the engines beyond the first give their memory back soon
   storageKey: "germany-travel-times-v1",
   // Downloads: when no bytes arrive for this long, the one file is asked for again, after these pauses.
   downloadMillisecondsWithoutBytes: 9000,
   downloadPauses: [1000, 2000, 4000],                // so four tries; a ready-made list, which can be calculated instead, gets one fewer
+  downloadsSideBySide: 4,                            // files loaded at the same time by the page, and by each worker
   // A file that trickles: under this speed over this long while the other files of the visit came ten times as fast. A second
   // request for it then runs beside the first. When everything trickles there is no second request, but a note after a while.
   downloadSlowBytesPerSecond: 50000, downloadSlowMilliseconds: 8000, downloadBytesThatTellSpeed: 200000,
@@ -159,12 +171,12 @@ export const TICKET_MODES = [{ key: "all", label: "All connections" }, { key: "d
 //   { key: "strength", label: "Tile strength", options: [{ key: "68", label: "68%" }, { key: "80", label: "80%" }], default: "68" }
 // key is the part of the address (&strength=80), default the option that is the page's own setting. The code the trial
 // changes asks trialChoice(key). restarts: true for one that the page has to start again for.
-// look: what to look for, one short sentence. What a trial needs before it shows anything stands in trialNeeds (main.js).
+// look: what to look for, one short sentence.
 export const TRIALS = [
   { key: "everywhere", label: "All countries", options: [{ key: "off", label: "As now" }, { key: "on", label: "Always on" }], default: "off", restarts: true,
     look: "Every country is on the map from the start, without choosing. The page starts again for it; the fast loading is still being built." },
-  { key: "compare", label: "Compare", options: [{ key: "off", label: "As now" }, { key: "on", label: "With a tile" }], default: "off",
-    look: "Tap a tile and press “Compare with here”: the map shows minutes shorter (blue) or longer (orange) than there." },
+  { key: "engines", label: "Several places at once", options: [{ key: "off", label: "As now" }, { key: "place", label: "One each" }, { key: "together", label: "One each, at once" }], default: "off", restarts: true,
+    look: "From three places on, each place is calculated on its own, where the computer has the cores and the memory. Is the first place still as fast, and are all finished sooner?" },
 ];
 export const ACROSS_PLACES = [{ key: "average", label: "On average" }, { key: "longest", label: "Longest trip" }];
 export const DIRECTIONS = [{ key: "from", label: "← from the places" }, { key: "to", label: "→ to the places" }];

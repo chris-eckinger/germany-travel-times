@@ -92,8 +92,8 @@
   }
  },
  "engine": {
-  "file": "data/engine.5c46258b00.wasm",
-  "bytes": 22238
+  "file": "data/engine.ff842f1421.wasm",
+  "bytes": 40241
  },
  "stations": {
   "count": 246884,
