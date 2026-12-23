@@ -21,7 +21,7 @@ Weather services receive readings from thousands of stations, some of them wrong
 
 At 3 km it finds more than the simple limit in nearly every country, at 6 km mostly fewer. It belongs beside the limit, not in its place. Stops moved by 1.5 km are hardly found by either.
 
-**Real suspects.** 64 stops: Germany 33, France 17, Great Britain and Estonia 3 each, Lithuania and the Netherlands 2, Finland, Spain, Ireland and Czechia 1, none in the other countries tried. France's own note already knows two of them. None was looked up at the source. A time that is rounded or set wrongly looks the same, so this is a list to look through.
+**Real suspects.** 64 stops: Germany 33, France 17, Great Britain and Estonia 3 each, Lithuania and the Netherlands 2, Finland, Spain, Ireland and Czechia 1, none in the other countries tried. France's own note already knows two of them. 20 of Germany's 33 belong to one company, Verkehrsgesellschaft Mecklenburg-Vorpommern, which points to a cause in its file rather than 20 single mistakes. None was looked up at the source. A time that is rounded or set wrongly looks the same, so this is a list to look through.
 
 **Where the comparison breaks down.** A weather station has neighbours all round. A stop has only the one before and the one after, and the first and last stop of a line cannot be checked at all.
 
@@ -39,6 +39,14 @@ At 3 km it finds more than the simple limit in nearly every country, at 6 km mos
 
 **Where the comparison breaks down.** A Friday with extra late trips is normal. That is why both timetables have to be in the day whole.
 
+## What the blind test teaches
+
+Errors were hidden in climate series, and 25 attempts tried to find and correct them without knowing where they were.
+
+- **Finding errors well and making the data better are two things.** The two scores agreed only modestly. For us: also measure how much a fault changes the map, not only whether a check finds it.
+- **Some corrections made the data worse,** mostly through slips in programs that repeat their own steps, and in the one attempt that used no neighbours. For us: after every repair compare again, with the state before and with the companies around, as `medical-imaging/legs_by_day.py` and its relatives do.
+- **Start from the raw data each time,** not from data corrected earlier.
+
 ## Open
 
 - **A break in the series.** When a station is moved, its readings jump and its neighbours' do not; pairs of stations are compared to find out which one moved ([Menne and Williams 2009](https://doi.org/10.1175/2008jcli2263.1), abstract). For us: each new build against the last one, company by company, beside the neighbouring companies.
@@ -51,6 +59,9 @@ At 3 km it finds more than the simple limit in nearly every country, at 6 km mos
 | Checks against neighbours | [TITAN, Norway 2020](https://doi.org/10.5194/asr-17-153-2020) (search summary only) | a row of tests, several of them by neighbours: idea 1 |
 | German practice | [description of the daily station data](https://opendata.dwd.de/climate_environment/CDC/observations_germany/climate/daily/kl/BESCHREIBUNG_obsgermany-climate-daily-kl_de.pdf) (search summary only) | automatic tests, then people look; each value carries the level of checking it has passed |
 | Chinese practice | [three levels of checks, Jilin 2021](https://xuebao.jlu.edu.cn/xxb/CN/Y2021/V39/I4/470) (search summary only) | possible, then steady in time, then in line with the neighbours |
-| Breaks in long series | [blind test of 25 contributions 2012](https://doi.org/10.5194/cp-8-89-2012) (abstract) | automatic methods can be as good as people; training the users mattered |
+| Breaks in long series | [blind test of 25 contributions 2012](https://doi.org/10.5194/cp-8-89-2012) (results on detection and conclusions read in full text) | see "What the blind test teaches" |
+| The neighbour test in detail | [description of the program titanlib](https://github.com/metno/titanlib/wiki/Spatial-consistency-test) (summary of the page) | what the neighbours lead one to expect against what is reported; what is thrown out no longer counts as a neighbour in the next round; too few neighbours, no verdict |
+| Japanese practice | [guide to the statistics, chapter 3](https://ds.data.jma.go.jp/stats/data/kaisetu/shishin/shishin_3.pdf) (search summary only) | five classes from normal to missing, "doubtful" is one of them |
+| French and Chinese work on long series | [guidelines of the World Meteorological Organization in French](https://dgm-meteo.github.io/wmo-clino/), [humidity at 746 stations in China 2020](https://doi.org/10.1007/s00376-020-9180-0) (search summaries only) | 92% of the Chinese stations had a break, many when observing became automatic: a new way of recording looks like a change in the weather. For us: a new file format or source can look like a change in service |
 | Private stations | [Bell and others 2015](https://doi.org/10.1002/wea.2316) (abstract) | not yet used |
-| Not yet looked at | full texts of all rows; French, Japanese, Russian; radar and rain gauges; how doubtful values are shown | |
+| Not yet looked at | full texts of the rows marked otherwise; Russian; radar and rain gauges; how doubtful values are shown | |
