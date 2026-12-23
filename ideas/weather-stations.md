@@ -59,6 +59,25 @@ At 3 km it finds more than the simple limit in nearly every country, at 6 km mos
 
 **Verdict:** literal method, useful as a quick check of each rebuild beside `medical-imaging/summed_days.py`, which works line by line.
 
+## Idea 4: store only what differs from a forecast (for a smaller download)
+
+**Principle.** A weather service does not start from nothing: it has a forecast, and a reading only corrects it. The errors at stations nearby correct the forecast further. And nobody writes down a temperature to a thousandth of a degree.
+
+**Here.** The walks from tiles to stations are among the largest parts of the tile files. The storage session had already stored them as the difference to an estimate from the straight line (`STORAGE-RESEARCH.md` on its branch: 633 to 491 KB for one German file). New here: correcting that estimate with neighbouring tiles, and rounding. `weather-stations/walk_forecast.py`, two German files of 60,000 tiles each, sizes in KB:
+
+| Walks stored in steps of | Straight line | And tiles nearby | And the station before |
+|---|---|---|---|
+| 1 second (as now: 633 and 609 without any forecast) | 504 / 490 | 491 / 476 | 488 / 473 |
+| 5 seconds | 385 / 376 | 373 / 363 | 370 / 360 |
+| 10 seconds | 336 / 329 | 324 / 316 | 321 / 313 |
+| 20 seconds | 293 / 287 | 282 / 275 | 280 / 272 |
+
+- **Neighbours: hardly worth it,** 2 to 5%, although 87 to 89% of the walks have the same station at a tile read before. Detours change from one tile to the next.
+- **Rounding: a third less.** Steps of 10 seconds move a walk by 5 seconds at most. Walking 4.7 instead of 4.8 km/h changes a walk of ten minutes by 13 seconds and leaves 99.2% of the colours the same (`medical-imaging.md`, idea 4). The effect of the rounding itself on the colours was not measured.
+- **What a visitor would gain:** about 0.3 MB for each file of 1.6 MB against today's walks, 0.17 MB of it from the rounding. The page that is being built loads 3.8 MB of tiles for a first view of part of Germany; if its walks have the same share, that is about 0.7 MB or half a second at 10 Mbit/s. An estimate, not a measurement.
+
+**Verdict:** forecast from the straight line plus steps of 10 seconds is worth having the next time the tile format is touched, not a reason to touch it. The correction by neighbours failed.
+
 ## What the blind test teaches
 
 Errors were hidden in climate series, and 25 attempts tried to find and correct them without knowing where they were.
