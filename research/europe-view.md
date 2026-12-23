@@ -141,3 +141,37 @@ The minutes are a trial of another session (`ideas/astro-physics/summit_minutes.
 - **The square** (one helper, map from Paris): understood as the colour of the number, "fairly" sure, but at first glance "a checkbox, or the dot marking where the town is". Number and land still seemed not to fit at Limoges and Riom. The helper's own explanation was right (number for the town, colour for the surroundings), with a half suspicion of a mistake.
 - **My suggestion, not tested:** put the mark on the exact tile, as a small dot in its colour with name and number beside it. That answers "where is the town?" and shows the small quick spot that the zoomed-out map swallows.
 - **Names:** Bezannes, Fleury-les-Aubrais, Saint-Pierre-des-Corps and Riom stand where a visitor looks for Reims, Orléans, Tours and Clermont-Ferrand.
+
+### Do numbers on a coloured map help, or clutter it?
+
+**They help people find the best place more surely, and cost time.** Read in the original:
+
+- [Han and Nacenta 2020](https://graphicsinterface.org/wp-content/uploads/gi2020-23.pdf) (English; laboratory, 25 people in the analysis, large touch screen): coloured fields with and without a digit in every cell.
+
+  | Task | Colour alone | Colour with digits | Time with digits |
+  |---|---|---|---|
+  | Find a given value | about 17% right | 83 to 85% | the same |
+  | Find the highest or lowest value | 44% | 76% | more than twice as long |
+
+  Colour with digits was liked best. A value shown only under the pointer, close to our card after a tap, was slower and less often right, but still liked better than colour alone.
+- **What does not carry over:** there every cell had its digit, here only the best few have one, on a phone, over a street map. That fewer numbers cost less time is my assumption.
+- [Stokes and others 2022](https://arxiv.org/pdf/2208.01780) (302 people, online, line charts, not maps): the charts with the most notes were liked best, those without text least.
+
+**Evidence for restraint:**
+
+- [Liao and others 2018](https://doi.org/10.1080/15230406.2018.1434016) (abstract only; eye tracking, made-up and real maps): the more labels, the longer the search for a name and the more complicated the map seems.
+- [Label positions, 2024](https://arxiv.org/pdf/2407.11996) (110 people for this part, online, empty maps with a white ground): the preferred label area was 12.5% of the map (median), with wide differences between people (standard deviation about 7 points). A preference, not a measure of reading. Web summaries give 17%; that is the mean of the density close around each point, not of the whole map.
+
+**Our phone map, measured** (390 × 844, three places; the room the map program reserves for names and signs, so a little more than the letters; the first version of the minutes):
+
+| View | Without minutes | With minutes |
+|---|---|---|
+| All of Germany | 14.9% | 18.0% |
+| Around Hannover, zoom 7 | 6.6% | 11.4% |
+| Town, zoom 10 | 17.2% | 17.8% |
+
+**What follows (judgement):** the minutes are worth their room at middle zoom. Over all of Germany the map is already above what people liked, so there only the best few, not one for every region.
+
+**Where the name should stand:** 329 people in the same 2024 study preferred it above the point, then below, then right, against the old map-makers' rule "top right". The dots of this note already try above first, then below. A dot for the minutes should do the same.
+
+Searched: web search in English, Chinese (数值注记, 分级设色, 注记密度, 眼动) and German (Choroplethenkarte, Werte beschriften, Nutzerstudie); four works looked up in OpenAlex. No study found that tests numbers on a travel-time map.
