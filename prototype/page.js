@@ -1,7 +1,7 @@
 // Prototype: all countries always on. Only the tiles in view are loaded and worked out, as finely as the screen can show them.
 //     ?places=52.525,13.369;48.14,11.56&direction=from&day=weekday
 import { settings } from "./settings.js";
-import { createMapView } from "./mapview.js";
+import { createMapView, CREDITS, GERMAN_CREDITS } from "./mapview.js";
 import { COLOUR_LIST, colourNumbersOf } from "./combine.js";
 import { downloadJson, fetchDataFile, usualSpeed } from "./data.js";
 import { describeCountries, loadCountryIndex } from "./countries.js";
@@ -9,8 +9,12 @@ import { loadRegions } from "./regions.js";
 import { cornersOf, mercatorHeight } from "./tiles.js";
 
 const h3 = globalThis.h3, asked = new URLSearchParams(location.search), CLASSES = ["a", "b", "c"], HOURS = 24;
-const placesAsked = (asked.get("places") || "").split(";").filter(Boolean).map((text) => text.split(",").map(Number)), direction = asked.get("direction") || "from", kindOfDay = asked.get("day") || "weekday";
+const STARTS = [["Berlin", "52.525,13.369"], ["Hamburg", "53.553,10.006"], ["Munich", "48.140,11.558"], ["Copenhagen", "55.673,12.565"], ["Prague", "50.083,14.435"], ["Utrecht", "52.089,5.110"]];
+const placesAsked = (asked.has("places") ? asked.get("places") : STARTS[0][1]).split(";").filter(Boolean).map((text) => text.split(",").map(Number)), direction = asked.get("direction") || "from", kindOfDay = asked.get("day") || "weekday";
 const isPhone = matchMedia("(pointer: coarse) and (max-width: 700px)").matches, workerCount = isPhone ? 2 : Math.max(1, Math.min(3, (navigator.hardwareConcurrency || 2) - 1));
+const element = (name) => document.getElementById(name), addressOf = (places) => "?places=" + places + "&direction=" + direction;
+// Shown on the page as well as in the console: whoever tries the page on a phone sees no console.
+function showProblem(text) { marks.failed = text; console.error(text); element("problem").hidden = false; element("problem").textContent = (/memory|allocat|RangeError/i.test(text) ? "This device has too little free memory for the trial. " : "The trial stopped. ") + "(" + String(text).split("\n")[0] + ")"; }
 const marks = { firstTiles: 0, firstColours: 0, finished: 0, searches: [], paints: [], refreshes: [], settled: [] };
 settings.tileInnerRadiusMetres /= Math.sqrt(7); settings.tileOuterRadiusMetres /= Math.sqrt(7);
 
@@ -81,7 +85,7 @@ function packed({ place, region, bytes }) {
 }
 // Results of regions out of view go when many are held; the profiles stay, so coming back needs no search.
 function forgetFarChunks() {
-  const most = isPhone ? 500000 : 1200000; let held = 0; const old = [];
+  const most = isPhone ? 300000 : 1200000; let held = 0; const old = [];
   for (const [region, chunk] of chunks) for (const name of CLASSES) if (chunk[name] && chunk[name].geometry) { held += chunk[name].geometry.count; if (chunk[name].seenAt < movedAt) old.push([chunk[name].seenAt, region, name, chunk[name].geometry.count]); }
   old.sort((one, other) => one[0] - other[0]);
   for (const [, region, name, count] of old) { if (held <= most) break; held -= count; const chunk = chunks.get(region); workers[chunk.worker].postMessage({ type: "drop", region, name }); delete chunk[name]; }
@@ -160,11 +164,11 @@ function paint(evenIfUnmoved, whileMoving) {
   const isDone = places.length === placesAsked.length && !isOpen();
   if (isDone && places.length && !marks.finished) marks.finished = performance.now();
   if (isDone && places.length) packProfiles();
-  document.getElementById("status").textContent = `${count.toLocaleString("en")} tiles, cells of resolution ${shown}${isDone ? "" : " …"}`;
+  element("status").textContent = marks.finished ? `First colours after ${(marks.firstColours / 1000).toFixed(1)} s, first view complete after ${(marks.finished / 1000).toFixed(1)} s. ${isDone ? "" : "Working …"}` : `Working … ${(performance.now() / 1000).toFixed(0)} s`;
 }
 
 function receive(message) {
-  if (message.type === "failed") { marks.failed = message.text; console.error(message.text); return; }
+  if (message.type === "failed") { showProblem(message.text); return; }
   if (message.type === "packed") { packed(message); return; }
   if (message.type === "tiles") { chunkOf(message.region, message.name).geometry = message; if (!places.length) paintSoon(); return; }
   if (message.type === "minutes") { for (const [name, minutes] of Object.entries(message.parts)) { takeMinutes(chunkOf(message.region, name), message.place, minutes); } if (!isOpen()) { clearTimeout(paintTimer); paintTimer = 0; paint(true); marks.settled.push(performance.now() - movedAt); } else paintSoon(); }
@@ -180,7 +184,10 @@ async function start() {
   }
   look();
   const manifest = await manifestLoading, countryIndex = await loadCountryIndex(manifest), countries = describeCountries(countryIndex, Object.keys(countryIndex.countries), manifest, true);
+  const text = (value) => String(value).replace(/[&<>"]/g, (letter) => `&#${letter.charCodeAt(0)};`), link = (source) => `<a href="${text(source.url)}" target="_blank" rel="noopener">${text(source.publisher)}</a>, <a href="${text(source.licence_url)}" target="_blank" rel="noopener">${text(source.licence)}</a>`;
+  mapView.showCredits("Libraries: MapLibre GL JS (BSD 3-Clause), h3-js (Apache 2.0) · " + CREDITS + "<br><b>Germany</b>: " + GERMAN_CREDITS + countries.keys.map((key) => { const country = countryIndex.countries[key]; return `<br><b>${text(country.name)}</b>: timetable ${link(country.timetable)}, residents ${link(country.residents_source)}`; }).join(""));
   if (!placesAsked.length) return;
+  mapView.setPlaceMarkers(placesAsked.map(([latitude, longitude], number) => ({ latitude, longitude, label: String(number + 1), title: "" })), "pin", "thin");
   const regions = await loadRegions(countries, manifest);
   if (!regions) throw new Error("regions.json does not belong to these timetables");
   const search = new Worker("regionsearch.js", { type: "module" }), partLoading = fetchDataFile(regions.partOfStation).then((bytes) => new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream("deflate"))).arrayBuffer());
@@ -192,7 +199,7 @@ async function start() {
   waitsFor = index.regions.map((region) => [...new Set((region.needs || []).flatMap((need) => partsOf[need]))]);
   const found = [];
   accessArrived = ({ place, found: access }) => {
-    if (!access) { marks.failed = "no tile at place " + place; return; }
+    if (!access) { showProblem("There is no tile at this place"); return; }
     found[place] = access;
     search.postMessage({ type: "search", identifier: place, direction, stations: access.stations.map((station) => order[station]), seconds: access.seconds, firstRegions: [...new Set(wantedRegions.flatMap((region) => waitsFor[region]))] });
   };
@@ -224,4 +231,17 @@ async function start() {
 }
 let accessArrived = () => {};
 globalThis.prototypePage = { bringEverything() { everything = true; look(); }, marks, map: mapView.map, chunks, places, isDone: () => Boolean(marks.finished) && !isOpen(), get index() { return index; }, levelOfZoom, look, valuesOf, cornersOf, shares };
-start().catch((error) => { marks.failed = String(error.stack || error); console.error(error); });
+element("what").textContent = `14 countries at once. One place, ${direction === "from" ? "from there" : "to there"}, ${kindOfDay}, all connections.`;
+element("scale").innerHTML = COLOUR_LIST.slice(0, -1).map((colour) => `<span style="background:${colour}"></span>`).join("");
+for (const [name, places] of [...STARTS, ["Middle of the map", ""]]) {
+  const link = document.createElement("a"); link.textContent = name; link.href = addressOf(places); element("choices").append(link, " ");
+  if (!places) link.onclick = () => { const middle = mapView.map.getCenter(); link.href = addressOf(middle.lat.toFixed(5) + "," + middle.lng.toFixed(5)); };
+}
+const ticking = setInterval(() => { if (marks.finished || marks.failed) clearInterval(ticking); else element("status").textContent = `Working … ${(performance.now() / 1000).toFixed(0)} s`; }, 500);
+const copy = document.createElement("button"); copy.type = "button"; copy.textContent = "Copy result"; element("choices").append(document.createElement("br"), copy);
+copy.onclick = async () => {
+  const seconds = (moment) => (moment ? (moment / 1000).toFixed(1) + " s" : "not reached"), later = marks.settled.slice(-20).map((one) => (one / 1000).toFixed(1)).join(" ");
+  const line = `Trial, 14 countries, ${placesAsked.join(";")} ${direction}: tiles ${seconds(marks.firstTiles)}, first colours ${seconds(marks.firstColours)}, view complete ${seconds(marks.finished)}, search ${seconds(marks.searched)}; after moves ${later || "none"} s; ${innerWidth}x${innerHeight}, ${navigator.hardwareConcurrency} cores, ${marks.failed || "no failure"}; ${navigator.userAgent}`;
+  try { await navigator.clipboard.writeText(line); copy.textContent = "Copied"; } catch (error) { prompt("Copy this line", line); }
+};
+start().catch((error) => showProblem(String(error.stack || error)));

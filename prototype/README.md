@@ -47,7 +47,20 @@ Per place and region: for every station the number of pairs, then per pair the s
 
 The search runs over timetables cut into search regions (branch `claude/always-on-timetables`, `web/regionsearch.js`). These have nothing to do with the regions of the tiles: `stations-map.bin` gives today's number of each station here, `partOfStation` of the search gives its search region, and from both the page puts together the profiles of a tile region. A tile region waits only for the search regions in which stations of its `needs` lie; those in view are asked for first. The surroundings of the place, which the search hands over early and which can still improve, are not shown, so no value changes on the screen. After the last search the engines are ended.
 
-Checked on 23 December 2026 with the 14 countries, weekday, all connections: 6,365,859 tiles x 24 hours the same as on today's page, for Berlin "from" and Malmö "to". That was before the faster reader below was built in. Memory of the page in Chromium with one place, peak over a tour of zooming and moving, one run each: phone size 939 MB, laptop size 1,177 MB. Not tested: Safari, a real phone, several places, other kinds of day.
+Checked on 23 December 2026 with the 14 countries, weekday, all connections, one place, with the fast reader below: 6,365,859 tiles x 24 hours the same as on today's page, for Berlin "from" and Malmö "to".
+
+Measured on this computer (4 cores, local server, Berlin), from opening the page: first colours after 4.7 to 5.6 s at laptop size and 3.0 to 3.7 s at phone size, first view complete after 5.1 to 6.0 s and 4.0 to 4.9 s (three runs each). Later views after jumps across Europe: mostly 0.1 to 2.7 s.
+
+Memory of the page's process, in megabytes:
+
+| | until the first view | highest in a tour | tour |
+|---|---|---|---|
+| Chromium, phone size | 829 to 910 | 1,084 | 40 s |
+| Chromium, phone size | | 1,448 | 108 s, about 70 jumps |
+| Chromium, laptop size | 972 to 1,074 | 1,406 | 40 s |
+| WebKit for Linux, phone size | 1,361 | 1,471 | 60 s |
+
+The street map alone takes 340 to 490 of it. **Memory still climbs slowly** on a long tour; the cause is not found. An earlier version, whose workers never forgot a region, reached 1,569 in about the same time. Part of what is left is short-lived: the canvas painting makes new large arrays for every picture. Not tested: a real phone, several places, other kinds of day.
 
 ## Files of the prototype
 
