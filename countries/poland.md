@@ -89,7 +89,7 @@ Duties beyond the credit line:
 
 ## Warsaw: cleared, not yet in the published data
 
-Buses, trams and metro (34,312 trips from Monday to Thursday), mkuran.pl/gtfs/warsaw.zip. The owner opened ZTM's [terms page](https://www.ztm.waw.pl/pliki-do-pobrania/dane-rozkladowe/) on 23 December 2026, because it refuses automated access. What the text says:
+Buses, trams and metro, mkuran.pl/gtfs/warsaw.zip. The owner opened ZTM's [terms page](https://www.ztm.waw.pl/pliki-do-pobrania/dane-rozkladowe/) on 23 December 2026, because it refuses automated access. What the text says:
 
 - **Section 6:** the data may be used, stored, processed and changed. Results may be published in other services, and processed data may be passed on.
 - **Section 5:** whoever uses the data should keep it up to date and is liable for wrong processing.
@@ -115,7 +115,7 @@ Expired or empty: Płońsk, Suchowola and others. Non-commercial, share-alike li
 
 Most cities also use these days. A file that ends earlier, or has far fewer trips there than usual, uses its own normal day before Christmas, mostly 17, 18, 19 and 20 December. The date of every file is in `poland-sources.json`. Files that end in December cannot show changes of the new year. Special cases:
 
-- **Warsaw:** 22 December from Monday to Friday, because the later days carry 10 % fewer trips.
+- **Warsaw:** 22 December from Monday to Friday, because the later days carry fewer trips.
 - **Gdańsk:** 22 December, and 2 and 3 January. **Poznań:** the archived file for 15 to 23 December.
 - **Wejherowo, Sunday:** 27 December; its 20 December shows a weekday timetable.
 - **Olsztyn, Przemyśl, Niepołomice** (not cleared): their files have no Saturday, so Saturday uses the Sunday timetable. **Stalowa Wola:** the other way round.
