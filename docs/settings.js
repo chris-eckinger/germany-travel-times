@@ -77,7 +77,8 @@ export const settings = {
   tilesPerEvaluationStep: 16384,
   resultsKeptInMemory: 12,                           // single results held in memory, 26 MB each; with more places the page keeps only their sums
   resultsKeptInMemoryOnPhones: 4,                    // phones have less memory to spare while the timetable is loaded
-  // Results kept in the browser between visits (storage.js), all in the compact layout (compact.js): hourly minutes in
+  // Results kept in the browser between visits (storage.js), in the compact layout (compact.js; ready-made lists stay in
+  // their own, listfile.js): hourly minutes in
   // whole numbers, off by at most keptSumToleranceMinutes more (keptSumToleranceShare of the value for long times); the
   // hours without a connection are kept exactly. One place's result takes 2 to 3 MB that way (13 MB without loss), the
   // sums of a list 2 to 4 MB whatever the number of places. All 16 views of a saved list are prepared in the
