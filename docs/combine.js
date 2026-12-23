@@ -4,9 +4,9 @@
 //   An hour without a usable connection counts as 24 hours, as the Frankfurt map counted its cut-off. A tile that has no
 //   usable connection to one of the places in any counted hour gets no value at all ("no connection").
 //   Two places on the same tile share one calculation; their weights add up.
-import { settings } from "./settings.js?v=60c231d68f";
-import { release } from "./data.js?v=60c231d68f";
-import { spreadValues } from "./refine.js?v=60c231d68f";
+import { settings } from "./settings.js?v=673751c929";
+import { release } from "./data.js?v=673751c929";
+import { spreadValues } from "./refine.js?v=673751c929";
 
 const HOURS = 24;
 export const NO_CONNECTION_COLOUR = settings.noConnectionColour;
@@ -60,7 +60,7 @@ export function createAccumulator(tileCount) {
     keys: () => [...places.keys()],
     get placeCount() { return places.size; },
     // Whether these minutes are what the sums stand on (one place alone).
-    holds: (minutes) => onlyWeight > 0 && sums === minutes,
+    holds: (minutes) => onlyWeight > 0 && sums.buffer === minutes.buffer,
     // When another one takes its place: the memory of the sums goes back at once. Nothing can be asked afterwards.
     release() { if (!onlyWeight) release(sums); sums = null; onlyWeight = 0; places.clear(); },
     reset() { if (unit !== 1 || onlyWeight) { if (!onlyWeight) release(sums); sums = null; unit = 1; onlyWeight = 0; } if (sums) sums.fill(0); places.clear(); weightSum = 0; version++; isFromFile = carriesLoss = false; },

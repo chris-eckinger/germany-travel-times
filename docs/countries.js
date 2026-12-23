@@ -11,8 +11,8 @@
 // (Ireland) stands by itself: its trips and walks work, but nothing crosses to it.
 // An additional set holds timetables of a country whose licence does not allow them in one file with the others (TECHNICAL-NOTES
 // 14.8). It has stations and days like a country but no tiles; it is on whenever its country is, and only here do the two meet.
-import { settings } from "./settings.js?v=60c231d68f";
-import { downloadJson, fetchDataFile, readContainerDirectory, release, unpackStream } from "./data.js?v=60c231d68f";
+import { settings } from "./settings.js?v=673751c929";
+import { downloadJson, fetchDataFile, readContainerDirectory, release, unpackStream } from "./data.js?v=673751c929";
 
 const HOME = "germany";
 const LARGEST_STATION_COUNT = 1048576;               // station numbers have 20 bits in the engine
