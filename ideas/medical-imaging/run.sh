@@ -114,3 +114,5 @@ python3 $OLDPWD/ideas/medical-imaging/half_scan.py $W
 python3 $OLDPWD/ideas/medical-imaging/week_strip.py $W $OLDPWD/ideas/medical-imaging/week.png
 # idea 5zg (needs out/wf, out/wt and days/ from above)
 python3 $OLDPWD/ideas/medical-imaging/only_the_unusual.py $W
+# section 6, small spots (needs out/wf, out/wt)
+python3 $OLDPWD/ideas/medical-imaging/small_spots.py $W
