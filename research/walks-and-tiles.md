@@ -84,6 +84,8 @@ They are made by the old step in `engine.c`, which is untouched; the values are 
 | Decide groups of tiles by bounds, skip those inside one colour step | At best 9 to 29% of the tile-hours in groups of 7 and 0 to 12% in groups of 49 could be settled, and real bounds settle fewer. Settled for all 24 hours: 0% in Germany, 5 to 6% in Sweden. As the 24 hours come from one pass, that saves almost nothing. Colour steps assumed: 5 minutes below 2 hours, 15 above |
 | Blocks of 32 or 64 instead of 128 | Germany from Berlin: 3.6, 4.4 and 4.8 times as fast. Sweden to Kiruna, thinly served: no clear difference between 64 and 128. 128 needs the least memory |
 | Predict a tile's walk from its neighbour's | Neighbours' walks to the same station differ by 299 s (Germany) and 538 s (Sweden) in the middle: not similar enough |
+| Four, six or eight walks at once instead of two in the innermost loop (tried by the reader session, after [BRIK](https://arxiv.org/abs/2612.13422)) | Berlin, in WebAssembly: all forms 519 to 530 ms (from) and 584 to 598 ms (to). No gain |
+| Number and seconds of a walk packed into one word (worked out by the reader session, after [PackSELL](https://arxiv.org/abs/2604.13433)) | 19.3 to 19.7 instead of 23.2 bytes per tile by its count, about 6 MB for Germany, for more work at every reading. Not built |
 
 Not tried: numbers of 16 bits instead of 32 (eight at a time); prefix sums for tiles with one station; tile numbers and centres worked out from the hexagon tree instead of stored (16 bytes per tile, probably under 5; an estimate).
 
@@ -114,7 +116,7 @@ Worked out from the page's arrays, not measured: a tile costs about 69 bytes in 
 - Hexagon numbering: [h3o-zip](https://docs.rs/crate/h3o-zip/latest) (BSD-3), [H3 child positions](https://h3geo.org/docs/api/hierarchy/), [Gosper curve](https://html.rhhz.net/CHXB/html/2019-2-226.htm) (Chinese), [three-axis codes](https://www.dqxxkx.cn/CN/abstract/article/1560-8999/53259) (Chinese, abstract only).
 - Accuracy of sampled departure times: [Stępniak et al.](https://doi.org/10.1016/j.jtrangeo.2019.01.007), [sampling errors](https://doi.org/10.5198/jtlu.2019.1379), [r5r](https://doi.org/10.32866/001c.21262). They sample because the exact mean is thought expensive; here it no longer is.
 
-No publication was found that evaluates a whole block of targets on one common axis of steps. That says little about whether one exists.
+No publication was found that evaluates a whole block of targets on one common axis of steps; the reader session looked separately and found none either. The nearest is [masspcf](https://arxiv.org/abs/2404.07183), which joins step functions in pairs. That says little about whether one exists.
 
 ## What was searched
 

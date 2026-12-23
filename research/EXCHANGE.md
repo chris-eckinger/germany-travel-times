@@ -15,3 +15,5 @@
 | Must work without a timetable in the engine, and on thin tile lists | tiles in the page | both tested, see the note | fits the region design |
 | Recount second by second against the new step; two checks read the station lists in an old layout | faster search | corrected checks taken over, recount added | 589,488 values, 0 different |
 | A browser without SIMD must get a plain sentence | lead | built in, with a check | done |
+| More walks at once in the innermost loop; smaller lists; earlier publications | reader | its measurements and reading taken over into the note | no gain, not worth it, none found |
+| The tile lists hold points nobody can board at, and sometimes a minor station instead of the main one | reader | a matter of the data, not of this step; the step takes up to 255 stations per tile, so 18% more entries fit | with the lead, undecided |
