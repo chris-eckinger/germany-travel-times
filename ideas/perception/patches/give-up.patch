@@ -74,14 +74,47 @@ index b0bc0e47..7fe7fa44 100644
      if (state.searching) { search.postMessage({ type: "stop", identifier: state.searching.identifier }); searches.delete(state.searching.key); forgetPlace(state.searching); state.searching = null; }
      const open = [...target.keys()].map((key) => searches.get(key)).filter((one) => one && !one.isBegun); state.waitingSearches = open.length;
 diff --git a/web/regionsearch.js b/web/regionsearch.js
-index 9ce83de8..01d24bd5 100644
+index 9ce83de8..509c5388 100644
 --- a/web/regionsearch.js
 +++ b/web/regionsearch.js
-@@ -391,6 +391,7 @@ async function prepareList({ places, direction: directionName }, isStopped) {
+@@ -371,28 +371,35 @@ const regionsInOrder = (message, homes) => [...new Set([...(message.firstRegions
+ // Work for many places in jobs of a few, one after the other.
+ async function inJobs(places, values, work) { const answers = []; for (let first = 0; first < places.length; first += PLACES_PER_JOB) answers.push(...await work(places.slice(first, first + PLACES_PER_JOB), values.slice(first, first + PLACES_PER_JOB))); return answers; }
+ const lists = new Map();                                                 // list -> { accesses, ofRegions, homes, isWhole }: what is kept of a list
++const GIVEN_UP = new Error("given up");
+ async function prepareList({ places, direction: directionName }, isStopped) {
+   const direction = directionName === "from" ? FROM_PLACE : TO_PLACE, accesses = places.map(accessByRegion), given = accesses.map(() => []), ofRegions = accesses.map(() => new Map()), homes = new Map();
++  // The jobs of a list wait here and not at the helper, so that a list given up leaves none behind: only the job under way still finishes.
++  const lastOf = new Map(); let isGivenUp = false;
++  const ask = (helper, message) => { const turn = (lastOf.get(helper) || Promise.resolve()).then(() => { if (isGivenUp || isStopped()) { isGivenUp = true; throw GIVEN_UP; } return helper.ask(message); }); lastOf.set(helper, turn.catch(() => {})); return turn; };
+   accesses.forEach((access, place) => { for (const region of access.keys()) { if (!homes.has(region)) homes.set(region, []); homes.get(region).push(place); } });
+   await spread([...homes], async (helper, [region, places]) => {
+     if (isStopped()) return;
+-    const { values } = await helper.ask({ job: "surroundingsOfPlaces", part: partOf(region), direction, places: places.map((place) => ({ access: accesses[place].get(region), given: [] })) });
++    const { values } = await ask(helper, { job: "surroundingsOfPlaces", part: partOf(region), direction, places: places.map((place) => ({ access: accesses[place].get(region), given: [] })) });
+     places.forEach((place, index) => given[place].push(values[index]));
+   });
+-  if (joins.size) (await roundsWithSets(direction, given, (places, values) => inJobs(places, values, async (some, own) => (await tableHelper().ask({ job: "sharedOfPlaces", part: sharedPart(), direction, places: own.map((one) => ({ access: null, given: [one] })), regionsOfPairs, withLeaving: true })).answers),
+-    (unit, places, values) => inJobs(places, values, async (some, own) => (await helperOfUnit(unit).ask({ job: "passingOfPlaces", part: partOf(unit), direction, places: own.map((one, index) => ({ access: accesses[some[index]].get(unit) || null, given: [one] })) })).values), undefined, isStopped))
++  if (joins.size) (await roundsWithSets(direction, given, (places, values) => inJobs(places, values, async (some, own) => (await ask(tableHelper(), { job: "sharedOfPlaces", part: sharedPart(), direction, places: own.map((one) => ({ access: null, given: [one] })), regionsOfPairs, withLeaving: true })).answers),
++    (unit, places, values) => inJobs(places, values, async (some, own) => (await ask(helperOfUnit(unit), { job: "passingOfPlaces", part: partOf(unit), direction, places: own.map((one, index) => ({ access: accesses[some[index]].get(unit) || null, given: [one] })) })).values), undefined, isStopped))
+     .forEach((ofRegion, place) => { ofRegions[place] = ofRegion; });
+   else await spread(groupsOf([...accesses.keys()].filter((place) => given[place].length), PLACES_PER_JOB), async (helper, places) => {
+     if (isStopped()) return;
+-    const answer = await helper.ask({ job: "sharedOfPlaces", part: sharedPart(), direction, places: places.map((place) => ({ access: null, given: given[place] })), regionsOfPairs: regions.pairs });
++    const answer = await ask(helper, { job: "sharedOfPlaces", part: sharedPart(), direction, places: places.map((place) => ({ access: null, given: given[place] })), regionsOfPairs: regions.pairs });
+     places.forEach((place, index) => { ofRegions[place] = answer.ofRegions[index]; });
+   });
+   return { accesses, ofRegions, homes, isWhole: !isStopped() };
  }
  async function searchList(message) {
    const { identifier } = message, started = performance.now(), seconds = () => (performance.now() - started) / 1000, direction = message.direction === "from" ? FROM_PLACE : TO_PLACE, isStopped = () => stopped.has(identifier);
 +  if (isStopped()) { stopped.delete(identifier); report({ type: "searched", identifier, seconds: 0, memoryBytes: memoryBytes(), isStopped: true }); return; }       // given up before its turn; its list may never have been prepared
    untaken = 0; currentList = identifier;
-   const known = lists.get(message.list) || await prepareList(message, isStopped), { accesses, ofRegions, homes } = known, selected = message.selected || [...accesses.keys()];
+-  const known = lists.get(message.list) || await prepareList(message, isStopped), { accesses, ofRegions, homes } = known, selected = message.selected || [...accesses.keys()];
++  const known = lists.get(message.list) || await prepareList(message, isStopped).catch((error) => { if (error !== GIVEN_UP) throw error; return null; });
++  if (!known) { stopped.delete(identifier); report({ type: "searched", identifier, seconds: seconds(), memoryBytes: memoryBytes(), isStopped: true }); return; }
++  const { accesses, ofRegions, homes } = known, selected = message.selected || [...accesses.keys()];
    if (message.list && known.isWhole) lists.set(message.list, known);
+   const order = regionsInOrder(message, homes.keys());
+   await spread(order, async (helper, region) => {

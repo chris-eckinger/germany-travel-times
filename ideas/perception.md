@@ -18,7 +18,7 @@ Working note, 23 December 2026. `SPEC.md` ranks above it. Nothing here is on the
 | 11 | **Tuning:** judge differences as ratios (section 9) | inspiration, became a measure | the colour scale already fits; "Where is it quicker than here?" is too coarse within 30 minutes of the place | small patch ready |
 | 12 | **The spectator completes the picture:** with the filter on, an unfinished map looked finished (section 10) | inspiration, found a fault | two greys nearly alike, about 11 s on a slow line | small patch ready |
 | 13 | **The same for lists:** the heading says how many places the map already counts (section 11) | inspiration, found a gap | at phone size nothing says that the map shows 2 of 6 places; it is then about an hour off | small patch ready |
-| 14 | **A dish sent back:** a list nobody wants any more is no longer prepared (section 12) | inspiration, found a waste | one place after a long list that was broken off: first colours after 4 to 8 s instead of 16 to 26 | patch ready |
+| 14 | **A dish sent back:** a list nobody wants any more is no longer prepared (section 12) | inspiration, found a waste | one place after a long list that was broken off: first colours after 4 to 5 s instead of 16 to 29 | patch ready |
 | 5 | **Fewer, larger beats** (conductor) | inspiration | no difference | dropped |
 
 All times: cloud computer with 4 cores, browser without a window, files from the same computer. So no real network, no phone, no visitors. How something *feels* was not measured anywhere here.
@@ -335,22 +335,21 @@ The page has a sentence for it, "So far 2 of 6 places are in.", but hides it at 
 
 **Picture.** A kitchen that is told "not that, the soup please" stops cooking the first dish. **On the map** it did not: whoever loads a long list (13 places or more), changes their mind and picks one place, waits until the list has been prepared. The page stopped the passes over the tiles, but not the preparation of the list in the search worker; the new place stood in line behind it.
 
-**Repair** (`perception/patches/give-up.patch`, for 527a2ae1, also on top of the other patches here): when no long list is wanted any more, its preparation is stopped and forgotten. Jobs already with a helper still finish. Nothing visible changes but the wait.
+**Repair** (`perception/patches/give-up.patch`, for b27e2551, where the helpers do one job after the other): when no long list is wanted any more, its preparation is stopped and forgotten. The jobs of a list now wait at the search and not at the helper, so none is left in a helper's queue; only the job under way still finishes. Nothing visible changes but the wait.
 
-**Measured** (30 places, then Frankfurt; 200 Mbit/s, Chromium, a computer with 4 cores; first colours in seconds, three runs each, taken in turn):
+**Measured** (30 places, then Frankfurt; 200 Mbit/s, Chromium at phone size, a computer with 4 cores; first colours in seconds, three runs each, taken in turn). First trial: only telling the search to stop; it still finished the round it was in.
 
-| size | list had run | before | with the patch |
+| list had run | before | first trial | with the patch |
 |---|---|---|---|
-| phone | 3 s | 24.9–26.0 | 4.4 |
-| phone | 9 s | 19.3–20.7 | 6.6–7.6 |
-| laptop | 3 s | 21.3–24.6 | 4.0–4.7 |
-| laptop | 9 s | 15.6–16.2 | 5.6–6.1 |
+| 3 s | 26.4–29.3 | 4.5–4.8 | 4.1–4.8 |
+| 9 s | 21.9–23.8 | 8.4–9.5 | 4.3–4.6 |
+| 15 s | 15.9–18.0 | 8.0–10.3 | 4.3–4.5 |
 
-One place without a list before it: 5.1 to 5.5 (phone).
+One place without any list before it took 5.1 to 5.5 s (an earlier page version). Laptop size, list had run 9 s, one run: 10.2 before, 3.2 with the patch. A list left alone is not slower: 37.3 and 42.0 s before, 35.8 and 37.5 with the patch.
 
-**Right values.** At 522 points the times are the same with and without the patch: the list, one place, two places, back to the list, and another list after six quick changes. No error, nothing stuck.
+**Right values.** At 522 points the times are the same with and without the patch: the list, two places, and another list after six quick changes; with the first trial also one place and the way back to the list. No error, nothing stuck.
 
-**The price.** Whoever goes back to the list they gave up waits for its preparation again: 43 instead of 21 s (one run). From the first click to the list the whole detour takes about as long as before. A list that was already prepared is kept as before.
+**The price is small.** Whoever goes back to the list within about a second waits for its preparation again (about 43 instead of 21 s, first trial). After 5 s the old page needs 44 s as well, because at phone size it lets go of the search worker after 1.5 s of rest. At laptop size it keeps it for three minutes, so there the way back is slower for longer (not measured). Letting the old list go on quietly in the background was therefore not built.
 
 **Limits.** Phone size is a window, not a phone. Not tried: a change from one long list to another (the first is still prepared to the end), Safari and Firefox, a slow line. Program: `perception/measure/change_of_mind.mjs`.
 
