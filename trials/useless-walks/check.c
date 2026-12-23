@@ -1,5 +1,5 @@
 // The step from stations to tiles with all walks and with only those that useless_walks keeps: every value of every tile and hour compared.
-//   check <input folder> <kind of day 0 to 3> <0 to, 1 from> <file of useless_walks> <tile number>,<tile number>,...
+//   check <input folder> <kind of day 0 to 3> <0 to, 1 from> <file of useless_walks, or a second input folder with thinned lists> <tile number>,<tile number>,...
 // Built from the project folder with engine/ and the folder of inputs.h (trials/search, branch claude/research-search) on the include path.
 // Two settings in the environment take away what the engine itself does differently; with both, no value may differ:
 //   SAME_CHANGE=120  every change takes the same time. The engine then loses no first boarding.
@@ -26,13 +26,20 @@ int main(int count, char **arguments) {
     if (count != 6) stop("check <input folder> <kind of day> <direction> <file> <places>", "");
     const int kind = atoi(arguments[2]), direction = atoi(arguments[3]); load_inputs(arguments[1], kind);
     int32_t places[64]; const int place_count = parse_places(arguments[5], places, 64); const size_t entries = access_offsets[tile_count], values = 24 * (size_t)tile_count;
-    uint8_t *keep = malloc(entries); FILE *file = fopen(arguments[4], "rb"); if (!file || fread(keep, 1, entries, file) != entries) stop("could not read", arguments[4]);
-    int32_t *offsets = malloc(4 * ((size_t)tile_count + 1)), *stations = malloc(4 * entries), *seconds = malloc(4 * entries), kept = 0;
-    for (int32_t tile = 0; tile < tile_count; tile++) {
-        offsets[tile] = kept;
-        for (int32_t entry = access_offsets[tile]; entry < access_offsets[tile + 1]; entry++) if (keep[entry]) { stations[kept] = access_stations[entry]; seconds[kept++] = access_seconds[entry]; }
+    int32_t *offsets = malloc(4 * ((size_t)tile_count + 1)), *stations = malloc(4 * entries), *seconds = malloc(4 * entries), kept = 0; char inside[1100]; snprintf(inside, sizeof inside, "%s/tiles.bin", arguments[4]);
+    FILE *file = fopen(inside, "rb");
+    if (file) {                                                      // a second folder: its lists
+        fclose(file); Container other = read_container(arguments[4], "tiles.bin"); int32_t many; const int32_t *from = stream(&other, "access_offsets", &many), *to = stream(&other, "access_stations", &kept); const uint16_t *walk = stream(&other, "access_seconds", &kept);
+        if (many != tile_count + 1 || (size_t)kept > entries) stop("not the same tiles in", arguments[4]);
+        memcpy(offsets, from, 4 * (size_t)many); memcpy(stations, to, 4 * (size_t)kept); for (int32_t at = 0; at < kept; at++) seconds[at] = walk[at];
+    } else {
+        uint8_t *keep = malloc(entries); file = fopen(arguments[4], "rb"); if (!file || fread(keep, 1, entries, file) != entries) stop("could not read", arguments[4]);
+        for (int32_t tile = 0; tile < tile_count; tile++) {
+            offsets[tile] = kept;
+            for (int32_t entry = access_offsets[tile]; entry < access_offsets[tile + 1]; entry++) if (keep[entry]) { stations[kept] = access_stations[entry]; seconds[kept++] = access_seconds[entry]; }
+        }
+        offsets[tile_count] = kept;
     }
-    offsets[tile_count] = kept;
     uint16_t *all = malloc(2 * values * place_count), *fewer = malloc(2 * values); double time[2] = { 0, 0 }; long different = 0, larger = 0, quicker = 0; int most = 0;
     for (int way = 0; way < 2; way++) {
         const int32_t *start = way ? offsets : access_offsets, *station = way ? stations : access_stations, *walk = way ? seconds : access_seconds;

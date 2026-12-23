@@ -106,6 +106,26 @@ Google's result page loads the first two results in advance. Here: when the addr
 - **Where it breaks down.** It holds only for exactly the timetables it was worked out from, so it belongs into the step that builds the files, after all countries and sets are joined, and must be redone with each timetable. Leaving out whole trips is safe (regional trains only, a set or a country switched off), because the proof goes trip by trip; new trips, trips cut in two or changed footpaths are not (thought through, not run). Not tried: the longer walks chosen by line that are planned (more overlap, so probably more to drop), and the page.
 - **The same for walks between stops** drops only 8 to 10% and needs one list per direction. 0 of 311 million values differed. No gain in time could be shown. Not worth it for now.
 
+### Second trial: the lists with walks by line, and a whole site in one command
+
+`trials/useless-walks/thin_site.sh <site folder> <empty work folder>` takes a packaged site, joins all countries, links, groups and the set Paris + Lyon, and rewrites the tile files, `manifest.json` and `countries.json`. A walk goes only if it is useless on all four kinds of day, to and from, with all connections and with the D-Ticket only, and whichever countries are switched on: a country's own walk may only be replaced by its own walks, and trips that a link replaces count as running. The nearest stop of each list stays, because the page names the tile after it. The special lists for the D-Ticket abroad stay whole.
+
+| | Walks | Go | |
+|---|---|---|---|
+| Germany, new lists by line | 15,474,850 | 14.5% | 6 s. Growth over the old 10.8 million: 22% instead of 43% |
+| Luxembourg, new lists by line | 129,497 | 13.2% | |
+| Site as built on 23 December (old lists), 20 countries beside Germany, links, set | 79,849,342 | 22.8% | whole command 3 min; tile files 309.0 -> 267.6 MB |
+
+- **Time in WebAssembly** (Node, new German lists, 5 places, both directions, mean of the best of 3): the step to the tiles 0.60 -> 0.56 s (old lists 0.49 s). The search does not change: 1.5 s, old lists 1.2 s.
+- **Same results?** Every difference found is at a tile that can be reached at least as quickly on foot by way of a stop near both ends. The engine does not know that walk; it finds a short ride instead, and can lose that ride. With that walk added and equal change times, no value differs. With the engine as it is:
+  - Germany, new lists, 10 random places, Monday-Thursday, to and from: 89 of 777 million values, 1 minute each.
+  - All countries, 6 places, the same: 2,748 of 1,850 million, up to 27 minutes. All but one belong to one remote place in Spain, where the values are walks of about half a day; the largest is 2.9% of its value.
+  - Germany, Luxembourg, Netherlands and Belgium with the D-Ticket only, 8 places, three kinds of day: below 18 hours 369 of 1,262 million, at most 3 minutes. Longer values could not be judged, because the export for the check cuts walks at 18.2 hours.
+  - No value became quicker.
+- **Changes on foot:** of the 893,092 new ones, 7.7% per direction can go, but only 0.2% in both. The search did not get faster.
+- **Not tried:** the command on a site with the new lists of all countries, the page in a browser, a phone. The export reads the thinned site with the page's own code.
+- **Always start from the full lists.** After any change to days, links or footpaths, package again and then thin again; the command refuses a site that was thinned before.
+
 ## Idea 6: make exact first what is probably in the wrong colour (web search and games; a literal method)
 
 **Principle.** Look closely first where the cheap answer is least certain. The session for ideas from games and film proposed the rule and tried it on one place (`claude/ideas-games-film`).
@@ -188,7 +208,7 @@ node trials/quick-list/bench_weights.mjs <inputs> engine_quick.wasm 49
 ```
 `station_sums.c` holds all functions: `add_station_sums` after each search, `quick_tiles` once per list (24 hours), `weigh_stations` and `quick_values` for a changed weight. The table of idea 1 was worked out in Python with the same formula; `check_quick.c` covers ideas 2 and 3.
 
-`trials/useless-walks/`: `useless_walks.cpp` writes one byte per walk (1 = keep), `check.c` compares all values.
+`trials/useless-walks/`: `thin_site.sh` does all for a site (`export_network.mjs`, `walk_lists.py`); `export_choice.mjs` writes what the page hands its engine, for `check.c`. `useless_walks.cpp` writes one byte per walk (1 = keep), `check.c` compares all values.
 ```
 g++ -O3 -march=native -fopenmp -o useless_walks trials/useless-walks/useless_walks.cpp
 ./useless_walks <inputs> keep.u8 weekday friday saturday sunday
