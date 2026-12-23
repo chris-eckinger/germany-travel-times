@@ -5,12 +5,12 @@
   python3 -I prep/france_set.py stops <France's own_stations.bin> <set's own_stations.bin> <tiles.bin> <output folder>
   python3 -I prep/france_set.py changes <station_footpaths.bin of both together> <France's stations.bin> <set folder>
 
-tiles: the tiles for which a stop of the set can matter: within 800 m, or nearer than the third stop of France on some kind of day, or
-nearer than France's nearest train station. A straight line is never longer than the path, so nothing is lost.
-finish: keeps, by the same rule but with the real walks, what matters (France's own files stay as they are) and writes the set.
+tiles: the tiles for which a stop of the set can matter: within 4 km (the farthest a stop is chosen by line, walking/README.md), or nearer than the
+third stop of France on some kind of day, or nearer than France's nearest train station. A straight line is never longer than the path, so nothing is lost.
+finish: keeps, by the same rule but with the real walks, what matters, and every stop chosen by line (France's own files stay as they are) and writes the set.
 Straight-line stand-ins and walks of 18.2 hours or more are left out.
-stops, changes: the walks on real paths (up to 500 m) between a stop of the set and a stop of France, numbers and seconds only. "stops" puts
-the stops of both into one list, France's first, with a single tile, since build_walking_tables wants one; "changes" keeps the walks between the two.
+stops, changes: the walks on real paths (up to 500 m, up to 1 km where a line needs them) between a stop of the set and a stop of France, numbers and seconds only. "stops" puts
+the stops of both and their lines into one list, France's first, with a single tile, since build_walking_tables wants one; "changes" keeps the walks between the two.
 """
 import glob
 import gzip
@@ -27,7 +27,8 @@ from container import content_hash, read_container, write_container
 from read_tables import read_footpaths, read_tiles_part
 
 KINDS = ["weekday", "friday", "saturday", "sunday"]
-STRAIGHT_LINE, NONE, NEAR_SECONDS = 8, 65535, 600                     # 600 s = 800 m at 4.8 km/h
+WITHIN, STRAIGHT_LINE, BY_LINE, NONE = 1, 8, 16 + 32, 65535            # kinds of build_walking_tables; 32 = stops around a point where nobody gets on or off
+FAR_SECONDS = 3000                                                    # 4 km at 4.8 km/h
 FILES = {"80921": "Paris", "65812": "Lyon"}
 MOBILITY = "https://data.grandlyon.com/portail/fr/assets/licences/Licence_mobilites_V_02_2021_EN.pdf"
 
@@ -72,7 +73,7 @@ if sys.argv[1] == "tiles":
     for column in range(5):
         chosen = stops[(stops["flag"] >> np.uint64(0 if column == 4 else column + 1) & np.uint64(1)) > 0]
         metres = cKDTree(points(chosen)).query(points(tiles), workers=4)[0]
-        wanted |= metres * 0.995 / (4.8 / 3.6) <= np.maximum(limit[:, column], NEAR_SECONDS)
+        wanted |= metres * 0.995 / (4.8 / 3.6) <= np.maximum(limit[:, column], FAR_SECONDS)
     tiles[wanted].tofile(output)
     np.save(numbers, np.flatnonzero(wanted))
     print(f"{int(wanted.sum()):,} of {len(tiles):,} tiles can need a stop of the set")
@@ -81,6 +82,20 @@ if sys.argv[1] == "tiles":
 if sys.argv[1] == "stops":
     os.makedirs(sys.argv[5], exist_ok=True)
     np.concatenate([np.fromfile(path, dtype="V24") for path in sys.argv[2:4]]).tofile(f"{sys.argv[5]}/stations.bin")
+    offsets, lines, days, line_count = [np.zeros(1, dtype="<u4")], [], [], 0
+    for path in sys.argv[2:4]:                                        # no line belongs to both: the timetables are never joined
+        data = np.fromfile(f"{path}.lines", dtype="<u1")
+        assert data[:4].tobytes() == b"WLIN"
+        version, stops, entries = data[4:16].view("<u4").tolist()
+        numbers_of = data[16:16 + 4 * (stops + 1 + entries)].view("<u4")
+        offsets.append(numbers_of[1:stops + 1] + offsets[-1][-1])
+        lines.append(numbers_of[stops + 1:] + line_count)
+        days.append(data[16 + 4 * (stops + 1 + entries):])
+        assert len(days[-1]) == entries
+        line_count += int(numbers_of[stops + 1:].max()) + 1
+    with open(f"{sys.argv[5]}/stations.bin.lines", "wb") as handle:
+        offsets, lines = np.concatenate(offsets), np.concatenate(lines)
+        handle.write(b"WLIN" + np.array([version, len(offsets) - 1, len(lines)], dtype="<u4").tobytes() + offsets.astype("<u4").tobytes() + lines.astype("<u4").tobytes() + np.concatenate(days).tobytes())
     np.fromfile(sys.argv[4], dtype="V24", count=1).tofile(f"{sys.argv[5]}/tile.bin")
     sys.exit()
 
@@ -122,7 +137,7 @@ tile = np.repeat(np.load(numbers), counts)
 station, seconds, kinds = (np.concatenate([part[name] for part in parts]) for name in ("access_station", "access_seconds", "access_kind"))
 seconds = seconds.astype(np.int64)
 real = (kinds & STRAIGHT_LINE == 0) & (seconds < NONE)
-matters = kinds & 1 > 0
+matters = kinds & (WITHIN | BY_LINE) > 0
 for column in range(5):
     counts_here = stations["train_station"][station] > 0 if column == 4 else (stations["served_days"][station] >> column & 1) > 0
     matters |= counts_here & (seconds < limit[tile, column])

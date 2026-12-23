@@ -11,8 +11,8 @@ Values stay everywhere: where a bus is missing, a time is an upper limit.
 | Version | Timetables | Mon–Thu | Fri | Sat | Sun | Share (Mon–Thu) |
 |---|---|---|---|---|---|---|
 | open | Licence Ouverte only | 163,974 | 166,524 | 112,758 | 45,179 | 39% |
-| odbl | and ODbL | 275,721 | 279,157 | 181,135 | 72,505 | 66% |
-| full | and Paris (Licence Mobilités) and files without a stated licence | 419,494 | 423,868 | 274,586 | 134,580 | 100% |
+| odbl | and ODbL | 321,122 | 324,551 | 215,872 | 86,216 | |
+| full (built before the town networks came in) | and Paris (Licence Mobilités) and files without a stated licence | 419,494 | 423,868 | 274,586 | 134,580 | 100% |
 
 **"odbl" is in `country-data/france/`** since 23 December 2026, by the owner's decision; "publication" in `france-sources.json` says so, and the packing script refuses every other version there. "full" stays back: it mixes ODbL and Licence Mobilités in one set of files, and a few of its files state no licence.
 
@@ -48,8 +48,12 @@ Departures within 6 km of the city centre, Monday to Thursday, all trains, trams
 - **Complete in all versions:** Marseille, Nice, Nantes, Strasbourg, Bordeaux, Lille, Toulon, Dijon, Clermont-Ferrand, Tours, Orléans, Amiens, Metz, Reims, Mulhouse, Rouen, Caen, Brest, Besançon, Pau, Avignon, Perpignan (without the SNCF trains in "open").
 - **From "odbl" on:** Toulouse, Rennes, Montpellier, Grenoble, Angers, Limoges, Poitiers, and the SNCF trains.
 - **Only in the full version:** Paris (722,000 departures): metro, RER, trams and buses. In the published version they come from the additional set.
-- **Missing in the full version too, only trains and coaches there:** Lyon (see "For the owner"), Nîmes, Valence, Arras, Belfort, Valenciennes, Douai, Montbéliard, Antibes, Le Puy, Compiègne, Morlaix, Saumur, Montluçon, Orange. **Corsica** has nothing in Ajaccio and Bastia, and no Corsican trains.
-- The cause is mostly the server static.data.gouv.fr, which reset every connection on 22 December (about 200 files, list below; many of them are contained in the regional files). `prep/france_download.py` asks only for what is missing; run it again on another day, then the steps from "timetable" on. A second try shortly after midnight on 23 December, three files with pauses, was reset as well: 207 files of this server are still missing.
+- **Town networks:** about 200 files lie on static.data.gouv.fr, which reset every connection on 22 and 23 December 2026. On 23 December 190 of them came from the copy that the national access point keeps and links on the page of each file (`prep/france_copies.py`; robots.txt and the terms allow it, no refusal). 111 of them are in use, the others hold nothing the regional files lack, are expired, or are for pupils only. Of 778 towns with 12,000 residents and more, 22 instead of 95 now have fewer than 20 departures per 1,000 residents within 3 km.
+- **Still missing among the larger towns:** Châtellerault (its copy expired in October 2025), Saumur (a file without dated trips), Senlis. Few departures, cause not looked at: Melun, Lunel, Pontarlier, Pamiers, Sallanches, Les Herbiers, La Flèche, Châteaudun. Lyon stands in the additional set.
+- **Holiday timetable only:** Compiègne, Vitrolles, Salon-de-Provence, Morlaix, Monaco, the network Libellule and the boats to Arz. Their files end on 31 December, 2 or 3 January and hold nothing but the Christmas holidays; a Wednesday stands in for Monday to Friday, so there are rather too few trips. Load them again in January.
+- **A December week** (10 to 13 or 17 and 18 December) in place of January, because the file ends before: Ajaccio, Bastia, Chalon-sur-Saône, Auxerre, Nevers, Carcassonne, Castres, Dax, Sens and about 25 smaller networks. The table below names the dates.
+- **Corsica** can be reached by the ships of Corsica Linea (Marseille to Ajaccio, Bastia, L'Île-Rousse and Propriano, about every other night, check-in 90 minutes, assumed). Corsica Ferries and the Corsican trains have no trips on the days looked at.
+- **Trains Paris - Milano** end at Modane: the operator's file ends there.
 
 ## Days
 
@@ -76,15 +80,19 @@ Buses, trams, metros: Thursday 7, Friday 8, Saturday 9 and Sunday 10 January 202
 - One station can stand in two files under two names ("Strasbourg", "Gare de Strasbourg"); if so, both stay, with a walk between them. In Paris the halls of the main-line stations are stations of their own in the SNCF file.
 - Stops without a usable position, left out of their trips: 12 in Grand Est (MOVIA, around Toul), "La Grand Vigne" (Ardèche) and "Raspail" (Saint-Étienne, position far off). No foreign stop is affected.
 
-## Prepared for the common rebuild (not published yet)
+## The build of 23 December 2026, afternoon
 
-The days were built again on 23 December 2026 from the same joined timetable with the common rules (`prep/wrong_places.py`), for the published version and for Paris + Lyon.
+The town networks came in (see "Gaps"), the days follow the common rules (`prep/wrong_places.py`), the walks are chosen by line.
 
-- **Numbers:** all 116,340 and 19,381 stations keep their number, name, place and change times. 63 stations have no trip left, most of them in the Luberon. Trip numbers change, so the links with the neighbours have to be joined again. The walks are calculated again with the common program for longer walks, once the days are final.
-- **On-demand buses, France:** of the 506 / 507 / 530 / 0 closed trips 443 / 444 / 468 / 0 come back with times that can be driven (some split in two), the 17 lines TAD 45-30 to 45-46 of the Loiret among them. 63 / 63 / 62 / 0 are left out, because one minute lists more stops than a bus reaches in 90 minutes (ZOU lines around Apt, Pertuis and Vaison-la-Romaine). None stays closed.
-- **On-demand buses, Paris and Lyon:** of 59 / 59 / 44 / 3 closed trips 54 / 54 / 44 / 3 come back, the evening lines "Soir" among them; 5 / 5 / 0 / 0 are left out for the same reason (TàD Haut Val d'Oise).
-- **Rule 4 is wider than in version ea8a248** (decided by the lead session): stops that count on by the same one or two minutes at more than 60 km/h, and 8 stops or more at one second, are lists as well. What the wider rule does to other countries has not been measured.
-- **Too fast pairs of stops:** none left in either version (before: 61 on a weekday in France). For this 289 other trips of a weekday in France and 5 in Paris + Lyon got other times or lost a call.
+- **Numbers:** 135,416 stations instead of 116,340, numbered anew. Trips Monday to Thursday / Friday / Saturday / Sunday: 321,122 / 324,551 / 215,872 / 86,216 instead of 275,721 / 279,157 / 181,135 / 72,505. No trip of the version before was lost to a file that came in.
+- **On-demand buses:** trips that list a whole area at one minute come back with times that can be driven; 0 trips stay closed. Left out are 200 trips whose lists put more stops into one minute than a bus reaches in 90 minutes (mostly ZOU lines around Apt, Pertuis and Vaison-la-Romaine).
+- **Rule 4 has a form for France alone** (`EVEN_PACE=yes`): stops that count on by the same one or two minutes at more than 60 km/h are a list as well. Trains are left out by the rule; coaches do not match, their rides take longer.
+- **Sundays:** a December Sunday stands in only for a file without any January trips. Vitré, Fougères, Haguenau, Niort and Riom have buses on the Sundays of Advent only. One network lost real Sunday service that way: Hop Bus (Cœur de Flandre), 10 trips; put right in the settings, takes effect with the next build.
+- **Check-in** of long ferries (`prep/ship_check_in.py`): Transmanche Ferries and Brittany Ferries 45 minutes, Corsica Linea 90. **Eurostar** between France and London 30 minutes: only the boarding for the other side of the Channel is earlier, and at a stop on the way (Lille, Brussels) only as far as the train stands there. `built/ship-check-in.json` says that it is in: never apply it a second time.
+- **Walks:** 23,010,703 instead of 18,645,395; 791 tiles without any instead of 3,667. New stops with few trips had pushed 603,659 walks of the version before out of the lists; `walking/keep_earlier_walks.py` put them back. 5,504 are missing, to 67 stops that carry another name now. 20 random tiles (180 entries) and 20 stations (114 footpaths) computed again by the independent search: no difference. The timetable itself adds 134 changes on foot and shortens 118.
+- **Paris + Lyon:** the same days and stops as before; 1,457,265 walks instead of 989,725. The changes the timetable names are left out there on purpose: they are Licence Mobilités, the footpaths ODbL.
+
+**For the next build:** load the files of the holiday networks again; Hop Bus; the cable cars of Courchevel and Allemond run in winter only, so their days need an end date; about 820 trips stand in two companies' files (Vannes, Mulhouse, Angers, Rouen, Nice).
 
 ## Sources
 
@@ -287,7 +295,119 @@ The last column counts the published version; "–" means that the file is not i
 | 83531 | [Réseau urbain TIG](https://transport.data.gouv.fr/datasets/issoudun-offre-theorique-mobilite-reseau-urbain) | JVMALIN | ODbL 1.0 | 2026-03-30 | 3 | 3 | 12 | 0 | weekday 17.12., friday 18.12., saturday 12.12. | 3 |
 | 83859 | [Réseau urbain Papillon](https://transport.data.gouv.fr/datasets/donnees-du-reseau-de-bus-papillon-a-cosne-cours-sur-loire) | Communauté de Communes Cœur de Loire | Licence Ouverte 2.0 | 2026-06-29 | 12 | 12 | 12 | 6 | weekday 17.12., friday 18.12., saturday 12.12., sunday 13.12. | 12 |
 | 84279 | [Réseau urbain Fil Bus](https://transport.data.gouv.fr/datasets/fil-bus-saint-maixentais) | COMMUNAUTE DE COMMUNES HAUT VAL DE SEVRE | Licence Ouverte 2.0 | 2026-07-09 | 11 | 11 | 4 | 0 | weekday 17.12., friday 18.12., saturday 12.12. | 11 |
+| 84308 | [Transport par câble - Courchevel](https://transport.data.gouv.fr/datasets/transport-urbain-par-cable-courchevel-hiver-2026-2027) | Société des Trois Vallées | Licence Ouverte 2.0 | 2026-11-18 | 0 | 0 | 0 | 0 |  | 5110 |
+| 79544 | [Réseau urbain Eveole](https://transport.data.gouv.fr/datasets/eveole-douai-reseau-bus-du-syndicat-mixte-des-transports-du-douaisis-smtd) | EVEOLE | ODbL 1.0 | 2026-12-21 | 0 | 0 | 0 | 0 |  | 2458 |
+| 83994 | [Télécabine Eau d'Olle Express (Allemond - Oz)](https://transport.data.gouv.fr/datasets/telecabine-eau-dolle-express-allemond-oz) | Loopi, Mobilité Touristique | Licence Ouverte 2.0 | 2026-12-16 | 0 | 0 | 0 | 0 |  | 2280 |
+| 82911 | [Réseau urbain Tango](https://transport.data.gouv.fr/datasets/offre-de-transport-du-reseau-tango-de-nimes-metropole-gtfs-gtfs-rt) | Tango | Licence Ouverte 2.0 | 2026-12-15 | 0 | 0 | 0 | 0 |  | 2135 |
+| 82148 | [Réseau urbain Citéa](https://transport.data.gouv.fr/datasets/ce-jeu-de-donnees-contient-la-liste-des-arrets-des-horaires-et-des-parcours-theoriques-du-reseau-de-transport-urbain-et-interurbain-de-vrm) | Valence Romans Mobilités | Licence Ouverte 2.0 | 2026-12-16 | 0 | 0 | 0 | 0 |  | 2041 |
+| 84121 | [Réseau urbain Transvilles](https://transport.data.gouv.fr/datasets/simouv-horaires-theoriques-format-gtfs-et-temps-reel-format-siri-transvilles-valenciennes) | Syndicat Intercommunal de Mobilité et d'Organisation Urbaine du Valenciennois | Licence Ouverte 2.0 | 2026-10-29 | 0 | 0 | 0 | 0 |  | 1518 |
+| 79374 | [Réseau urbain Optymo](https://transport.data.gouv.fr/datasets/arrets-circuits-et-horaires-du-reseau-optymo-de-belfort) | Optymo - Belfort | ODbL 1.0 | 2026-12-03 | 0 | 0 | 0 | 0 |  | 1387 |
+| 83372 | [Réseau urbain Artis](https://transport.data.gouv.fr/datasets/reseau-de-transport-artis) | Communauté Urbaine d'Arras | Licence Ouverte 2.0 | 2026-12-02 | 0 | 0 | 0 | 0 |  | 1212 |
+| 79342 | [Réseau urbain ENVIBUS](https://transport.data.gouv.fr/datasets/arrets-horaires-et-parcours-theoriques-des-bus-du-reseau-des-transports-publics-envibus) | Communauté d'Agglomération Sophia Antipolis (CASA) | ODbL 1.0 | 2026-12-22 | 0 | 0 | 0 | 0 |  | 1207 |
+| 81944 | [Réseau urbain évolitY](https://transport.data.gouv.fr/datasets/evolity-horaires-theoriques-de-transport-public) | évolitY | ODbL 1.0 | 2026-07-09 | 0 | 0 | 0 | 0 |  | 685 |
+| 75062 | [Réseau urbain Alesy](https://transport.data.gouv.fr/datasets/horaires-theoriques-des-lignes-urbaines-et-interurbaines-sur-le-reseau-alesy-gtfs) | Syndicat Mixte du Bassin d'Alès - Réseau Ales'Y | ODbL 1.0 | 2026-11-23 | 0 | 0 | 0 | 0 |  | 972 |
+| 84267 | [Réseau urbain Rubis](https://transport.data.gouv.fr/datasets/rubis-grand-bourg-mobilites-offre-de-transport-theorique-et-temps-reel) | Grand Bourg Agglomération | Licence Ouverte 2.0 | 2026-10-21 | 0 | 0 | 0 | 0 |  | 247 |
+| 83134 | [Réseau urbain TLP](https://transport.data.gouv.fr/datasets/horaires-theoriques-du-reseau-tarbes-lourdes-tlp-mobilites-gtfs) | TLP Mobilités | Licence Ouverte 2.0 | 2026-12-08 | 0 | 0 | 0 | 0 |  | 731 |
+| 80245 | [Réseau urbain Tempo Bus](https://transport.data.gouv.fr/datasets/agen-gtfs-urbain) | Tempo Bus | Licence Ouverte 2.0 | 2026-12-21 | 0 | 0 | 0 | 0 |  | 601 |
+| 79559 | [Réseau urbain Zest](https://transport.data.gouv.fr/datasets/horaires-reseau-zest) | Keolis Menton Riviera | Licence Ouverte 2.0 | 2026-10-28 | 0 | 0 | 0 | 0 |  | 580 |
+| 84240 | [Réseau urbain STIBUS](https://transport.data.gouv.fr/datasets/lot-gtfs-stibus) | STIBUS | Licence Ouverte 2.0 | 2026-12-16 | 0 | 0 | 0 | 0 |  | 570 |
+| 84120 | [Réseau urbain Transports Montalbanais](https://transport.data.gouv.fr/datasets/gtfs-de-la-societe-de-transport-urbain-du-grand-montauban-semtm) | Société d'économie Mixte des Transports Montalbanais | ODbL 1.0 | 2026-08-31 | 0 | 0 | 0 | 0 |  | 516 |
+| 84102 | [Navettes hivernales Skibus Courchevel](https://transport.data.gouv.fr/datasets/skibus-courchevel-hiver) | Transdev Savoie | Licence Ouverte 2.0 | 2026-12-22 | 0 | 0 | 0 | 0 |  | 449 |
+| 82704 | [Réseau urbain Pastel](https://transport.data.gouv.fr/datasets/bus-pastel-saint-quentin) | PASTEL | Licence Ouverte 2.0 | 2026-12-09 | 0 | 0 | 0 | 0 |  | 470 |
+| 83762 | [Réseau urbain et scolaire Lila Presqu'ile](https://transport.data.gouv.fr/datasets/reseau-urbain-scolaire-lila) | Transdev CapAtlantique Mobilités • Lila | ODbL 1.0 | 2026-12-22 | 0 | 0 | 0 | 0 |  | 295 |
+| 79687 | [Réseau urbain du Grand Albigeois](https://transport.data.gouv.fr/datasets/offre-de-transports-du-grand-albigeois-gtfs) | Communauté d'agglomération de l'Albigeois | ODbL 1.0 | 2026-12-03 | 0 | 0 | 0 | 0 |  | 459 |
+| 84156 | [Réseau urbain TréMA](https://transport.data.gouv.fr/datasets/offre-de-transport-du-reseau-trema-gtfs) | Mâconnais Beaujolais Agglomération | ODbL 1.0 | 2026-08-21 | 0 | 0 | 0 | 0 |  | 444 |
+| 83626 | [Navettes saisonnières Bourg-Saint-Maurice](https://transport.data.gouv.fr/datasets/navettes-bourg-saint-maurice) | Communauté de Communes Haute-Tarentaise | Licence Ouverte 2.0 | 2026-12-15 | 0 | 0 | 0 | 0 |  | 415 |
+| 80751 | [Réseau urbain TUC](https://transport.data.gouv.fr/datasets/donnees-gtfs-reseau-tuc-communaute-dagglomeration-de-cambrai) | Communauté d'Agglomération de Cambrai | Licence Ouverte 2.0 | 2026-11-27 | 0 | 0 | 0 | 0 |  | 419 |
+| 84232 | [Réseau urbain BAAG](https://transport.data.gouv.fr/datasets/regie-des-transports-baag-gtfs) | Communauté d'agglomération de la Baie de Somme | Licence Ouverte 2.0 | 2026-09-25 | 0 | 0 | 0 | 0 |  | 403 |
+| 81455 | [Réseau urbain et interurbain Altigo](https://transport.data.gouv.fr/datasets/donnees-de-transport-en-commun-reseau-altigo-communaute-de-communes-du-brianconnais-format-gtfs) | Communauté de Communes du Briançonnais | Licence Ouverte 2.0 | 2026-12-08 | 0 | 0 | 0 | 0 |  | 353 |
+| 79822 | [Réseau urbain et scolaire Sillages](https://transport.data.gouv.fr/datasets/lignes-regulieres-de-transports-sillages-en-pays-de-grasse-urbain-et-scolaire) | Communauté d'agglomération du Pays de Grasse | Licence Ouverte 2.0 | 2026-09-07 | 0 | 0 | 0 | 0 |  | 350 |
+| 83787 | [Navettes Skibus Vallée des Belleville](https://transport.data.gouv.fr/datasets/skibus-vallee-des-belleville) | Transdev Savoie | ODbL 1.0 | 2026-12-03 | 0 | 0 | 0 | 0 |  | 326 |
+| 84278 | [Réseau urbain Evidence](https://transport.data.gouv.fr/datasets/donnees-gtfs-du-reseau-de-transports-public-du-grand-cahors) | Communauté d'Agglomération du Grand Cahors | ODbL 1.0 | 2026-11-02 | 0 | 0 | 0 | 0 |  | 321 |
+| 82682 | [Navette saisonnière Méribus](https://transport.data.gouv.fr/datasets/meribus-ete) | Transdev Savoie | Licence Ouverte 2.0 | 2026-11-23 | 0 | 0 | 0 | 0 |  | 296 |
+| 84065 | [Réseau urbain Maelis](https://transport.data.gouv.fr/datasets/horaires-theoriques-et-reel-du-reseau-maelis-montlucon-communaute-gtfs) | Montluçon Communauté | ODbL 1.0 | 2026-08-19 | 0 | 0 | 0 | 0 |  | 289 |
+| 81222 | [Réseau urbain moova](https://transport.data.gouv.fr/datasets/horaires-theoriques-du-reseau-moova-communaute-dagglomeration-de-vesoul-gtfs) | Réseau moova - Communauté d'Agglomération de Vesoul | Licence Ouverte 2.0 | 2026-08-27 | 0 | 0 | 0 | 0 |  | 273 |
+| 83987 | [Réseau urbain Mouvéo](https://transport.data.gouv.fr/datasets/transports-en-commun-audomarois-1) | Communauté d'Agglomération du Pays de Saint-Omer | Licence Ouverte 2.0 | 2026-04-30 | 0 | 0 | 0 | 0 |  | 270 |
+| 81254 | [Réseau urbain Grandole Mobilités](https://transport.data.gouv.fr/datasets/reseau-de-transport-du-grand-dole) | Communauté d'Agglomération du Grand Dole | Licence Ouverte 2.0 | 2026-11-29 | 0 | 0 | 0 | 0 |  | 236 |
+| 82154 | [Réseau urbain TUS](https://transport.data.gouv.fr/datasets/transports-urbains-soissonnais-tus) | Syndicat intercommunal des Transports Urbains Soissonnais | Licence Ouverte 2.0 | 2026-06-23 | 0 | 0 | 0 | 0 |  | 223 |
+| 80221 | [Réseau urbain Lyneo](https://transport.data.gouv.fr/datasets/gtfs-du-reseau-lyneo) | Communauté d'agglomération Chauny-Tergnier-La Fère | Licence Ouverte 2.0 | 2026-10-16 | 0 | 0 | 0 | 0 |  | 212 |
+| 83989 | [Navettes hivernales des 2 Alpes](https://transport.data.gouv.fr/datasets/gtfs-les-2alpes-saison-hiver-2026-2027) | Commune Les Deux Alpes | Licence Ouverte 2.0 | 2026-12-01 | 0 | 0 | 0 | 0 |  | 208 |
+| 82999 | [Réseau urbain MonRéZO](https://transport.data.gouv.fr/datasets/arrets-horaires-et-parcours-theoriques-du-reseau-monrezo-cucm-gtfs-1) | monRéZO | Licence Ouverte 2.0 | 2026-10-02 | 0 | 0 | 0 | 0 |  | 182 |
+| 84099 | [Réseau urbain Transp’Or](https://transport.data.gouv.fr/datasets/offre-transport-en-commun-du-reseau-transpor-gtfs) | Transp'Or - Pays de l'Or Agglomération | Licence Ouverte 2.0 | 2026-08-31 | 0 | 0 | 0 | 0 |  | 151 |
+| 82715 | [Réseau urbain TCVO](https://transport.data.gouv.fr/datasets/transport-en-commun-de-la-ville-dorange-ccpop-1) | Communauté de Communes du Pays d'Orange en Provence | ODbL 1.0 | 2026-08-19 | 0 | 0 | 0 | 0 |  | 138 |
+| 83578 | [Réseau urbain ARVI](https://transport.data.gouv.fr/datasets/gtfs-rentree) | Communauté de communes Cluses Arve et Montagne | Licence Ouverte 2.0 | 2026-12-11 | 0 | 0 | 0 | 0 |  | 139 |
+| 83396 | [Réseau urbain Arc-en-ciel - Périmètre Caudrésis-Catésis](https://transport.data.gouv.fr/datasets/gtfs-reseau-arc-en-ciel-secteur-nord-perimetre-caudresis-catesis) | Communauté d'Agglomération du Caudrésis et du Catésis | Licence Ouverte 2.0 | 2026-11-19 | 0 | 0 | 0 | 0 |  | 136 |
+| 81522 | [Réseau urbain du Grand Albigeois](https://transport.data.gouv.fr/datasets/offre-de-transports-du-grand-albigeois-gtfs) | Communauté d'agglomération de l'Albigeois | ODbL 1.0 | 2026-11-20 | 0 | 0 | 0 | 0 |  | 135 |
+| 79545 | [Réseau urbain Dinamo](https://transport.data.gouv.fr/datasets/reseau-urbain-dinamo) | Transdev • Bretagne | ODbL 1.0 | 2026-12-18 | 0 | 0 | 0 | 0 | weekday 21.01., friday 22.01., saturday 23.01. | 133 |
+| 83258 | [Réseau urbain 3CMA](https://transport.data.gouv.fr/datasets/transport-urbain-3cma-bus) | COMMUNAUTE DE COMMUNES COEUR DE MAURIENNE ARVAN | Licence Ouverte 2.0 | 2026-12-17 | 0 | 0 | 0 | 0 |  | 125 |
+| 84230 | [Réseau urbain et scolaire - ToPAz](https://transport.data.gouv.fr/datasets/donnees-gtfs-reseau-topaz) | Terre de Provence Agglomération | Licence Ouverte 2.0 | 2026-11-23 | 0 | 0 | 0 | 0 |  | 119 |
+| 25381 | [Réseau urbain l'agglobus](https://transport.data.gouv.fr/datasets/reseau-lagglo-bus-de-lagglo-foix-varilhes) | L'agglo Foix-Varilhes | Licence Ouverte 2.0 | 2025-12-17 | 0 | 0 | 0 | 0 |  | 116 |
+| 82583 | [Réseau urbain La Navette (Gaillac)](https://transport.data.gouv.fr/datasets/reseau-urbain-la-navette-commune-de-gaillac) | Communauté d'Agglomération Gaillac Graulhet | Licence Ouverte 2.0 | 2026-12-07 | 0 | 0 | 0 | 0 |  | 110 |
+| 83848 | [Funiculaire des Arcs](https://transport.data.gouv.fr/datasets/funiculaire-des-arcs) | Communauté de Communes Haute-Tarentaise | Licence Ouverte 2.0 | 2026-10-13 | 0 | 0 | 0 | 0 |  | 86 |
+| 83852 | [Réseau urbain Olé](https://transport.data.gouv.fr/datasets/offre-de-transport-du-reseau-ole-lunel-agglo-gtfs-gtfs-rt-netex) | Communauté d'Agglomération Lunel Agglo | Licence Ouverte 2.0 | 2026-11-11 | 0 | 0 | 0 | 0 |  | 90 |
+| 79728 | [Réseau urbain du Grand Albigeois](https://transport.data.gouv.fr/datasets/offre-de-transports-du-grand-albigeois-gtfs) | Communauté d'agglomération de l'Albigeois | ODbL 1.0 | 2026-12-09 | 0 | 0 | 0 | 0 |  | 79 |
+| 83315 | [Réseau urbain CA2BM](https://transport.data.gouv.fr/datasets/reseau-ca2bm-a-compter-du-1er-juin-2025) | COMMUNAUTE D'AGGLOMERATION DES 2 BAIES EN MONTREUILLOIS | Licence Ouverte 2.0 | 2025-08-07 | 0 | 0 | 0 | 0 |  | 77 |
+| 79528 | [Réseau urbain Distribus](https://transport.data.gouv.fr/datasets/reseau-urbain-distribus) | Transdev • Bretagne | ODbL 1.0 | 2026-12-18 | 0 | 0 | 0 | 0 | weekday 21.01., friday 22.01., saturday 23.01. | 70 |
+| 82604 | [Navettes saisonnières de la CC du Guillestrois et du Queyras](https://transport.data.gouv.fr/datasets/reseau-de-transports-collectifs-de-la-ccgq) | Communauté de communes du Guillestrois et du Queyras | Licence Ouverte 2.0 | 2026-12-15 | 0 | 0 | 0 | 0 |  | 63 |
+| 82415 | [Réseau urbain ECLA Mobilité](https://transport.data.gouv.fr/datasets/ecla-lons-agglo-mobilites) | Espace Communautaire Lons Agglomération | Licence Ouverte 2.0 | 2025-05-07 | 0 | 0 | 0 | 0 |  | 52 |
+| 84175 | [Réseau urbain Vaï Embrun](https://transport.data.gouv.fr/datasets/reseau-vai-embrun) | Communauté de communes de Serre-Ponçon | Licence Ouverte 2.0 | 2026-08-18 | 0 | 0 | 0 | 0 |  | 47 |
+| 81539 | [Navette de Montbrison et de Saint Just Saint Rambert](https://transport.data.gouv.fr/datasets/navettes-de-loire-forez-agglomeration) | LOIRE FOREZ AGGLOMERATION | Licence Ouverte 2.0 | 2026-08-25 | 0 | 0 | 0 | 0 |  | 46 |
+| 82150 | [Réseau urbain CVL Mobilité](https://transport.data.gouv.fr/datasets/reseau-cvlmobilite-plan-de-transport-theorique-ligne-a-format-gtfs) | Communauté de Communes Chinon Vienne et Loire | Licence Ouverte 2.0 | 2026-08-30 | 0 | 0 | 0 | 0 |  | 38 |
+| 84353 | [Navettes Pornic](https://transport.data.gouv.fr/datasets/gtfs-4) | CA PORNIC AGGLO PAYS DE RETZ | Licence Ouverte 2.0 | 2026-12-16 | 0 | 0 | 0 | 0 |  | 36 |
+| 83200 | [Réseau interurbain - Corse](https://transport.data.gouv.fr/datasets/gtfs-transport-via-strada) | Collectivité de Corse | Licence Ouverte 2.0 | 2026-07-07 | 0 | 0 | 0 | 0 |  | 18 |
+| 82097 | [Réseau urbain Hilagobus et Gillobus](https://transport.data.gouv.fr/datasets/transport-urbain) | Pays de Saint Gilles Croix de Vie Agglomération | Licence Ouverte 2.0 | 2026-11-05 | 0 | 0 | 0 | 0 |  | 16 |
+| 83383 | [Réseau urbain ça roule](https://transport.data.gouv.fr/datasets/arrets-lignes-regulieres-reseau-de-transport-urbain-a-autun) | Grand Autunois Morvan | ODbL 1.0 | 2025-10-30 | 0 | 0 | 0 | 0 |  | 7 |
+| 82584 | [Réseau urbain La Navette (Graulhet)](https://transport.data.gouv.fr/datasets/reseau-urbain-la-navette-commune-de-graulhet) | Communauté d'Agglomération Gaillac Graulhet | Licence Ouverte 2.0 | 2026-12-07 | 0 | 0 | 0 | 0 |  | 22 |
+| 84245 | [Réseau urbain PLM](https://transport.data.gouv.fr/datasets/bus-plm) | Le Grand Charolais | Licence Ouverte 2.0 | 2026-09-22 | 0 | 0 | 0 | 0 |  | 13 |
+| 84234 | [Réseau urbain Bastibus](https://transport.data.gouv.fr/datasets/reseau-urbain-villefranche-de-rouergue) | Réseau Urbain Bastibus | Licence Ouverte 2.0 | 2026-10-09 | 0 | 0 | 0 | 0 |  | 18 |
+| 82196 | [Réseau urbain Le Passe Pont](https://transport.data.gouv.fr/datasets/reseau-urbain-le-passe-pont-communes-de-couffouleux-et-de-rabastens) | Communauté d'Agglomération Gaillac Graulhet | Licence Ouverte 2.0 | 2026-12-07 | 0 | 0 | 0 | 0 |  | 17 |
+| 81535 | [Réseau urbain Lislenbus](https://transport.data.gouv.fr/datasets/reseau-urbain-lislenbus-commune-de-lisle-sur-tarn) | Communauté d'Agglomération Gaillac Graulhet | Licence Ouverte 2.0 | 2026-09-24 | 0 | 0 | 0 | 0 |  | 16 |
+| 84326 | [Réseau urbain Yolé](https://transport.data.gouv.fr/datasets/reseau-transport-urbain-yole-bus-gtfs-1) | Challans Gois Communauté | Licence Ouverte 2.0 | 2026-11-23 | 0 | 0 | 0 | 0 | weekday 12.01. | 16 |
+| 82995 | [Réseau urbain A Berlina](https://transport.data.gouv.fr/datasets/gtfs-transport-horaires-des-lignes-de-la-communaute-de-communes-corse-du-sud-a-berlina) | Collectivité de Corse | Licence Ouverte 2.0 | 2026-07-07 | 0 | 0 | 0 | 0 |  | 12 |
+| 84235 | [Réseau urbain OBC](https://transport.data.gouv.fr/datasets/ligne-de-bus-obc) | de l'Oust à Brocéliande communauté | Licence Ouverte 2.0 | 2026-09-28 | 0 | 0 | 0 | 0 |  | 10 |
+| 82874 | [Réseau urbain Le TACO](https://transport.data.gouv.fr/datasets/le-taco-1) | Transdev Var | Licence Ouverte 2.0 | 2026-09-01 | 0 | 0 | 0 | 0 | weekday 12.01. | 9 |
+| 83510 | [Réseau maritime Corsica Linea](https://transport.data.gouv.fr/datasets/programme-des-rotations-corsica-linea) | CORSICA LINEA | Licence Ouverte 2.0 | 2026-01-27 | 0 | 0 | 0 | 0 |  | 5 |
+| 83770 | [TAD réseau Tiva](https://transport.data.gouv.fr/datasets/tiva-a-la-demande-service-de-transport-a-la-demande-intercom-de-la-vire-au-noireau-2025-2026) | Intercom de la Vire au Noireau | Licence Ouverte 2.0 | 2025-12-18 | 0 | 0 | 0 | 0 |  | 4 |
+| 84205 | [Réseau urbain - Parc d'Activités du Val Drouette](https://transport.data.gouv.fr/datasets/ligne-reguliere-du-parc-dactivites-du-val-drouette-pem) | COMMUNAUTE DE COMMUNES DES PORTES EURELIENNES D'ILE DE FRANCE | Licence Ouverte 2.0 | 2026-09-21 | 0 | 0 | 0 | 0 |  | 4 |
+| 83756 | [Réseau urbain Compagnie d'Autobus de Monaco](https://transport.data.gouv.fr/datasets/gtfs-3) | COMPAGNIE AUTOBUS DE MONACO | Licence Ouverte 2.0 | 2026-12-21 | 0 | 0 | 0 | 0 | weekday 23.12., friday 23.12., saturday 02.01., sunday 03.01. | 1309 |
+| 39597 | [Réseaux urbains de la Métropole Aix-Marseille-Provence](https://transport.data.gouv.fr/datasets/reseaux-de-transports-en-commun-de-la-metropole-daix-marseille-provence-et-des-bouches-du-rhone) | Métropole d'Aix-Marseille-Provence | Licence Ouverte 2.0 | 2026-11-07 | 0 | 0 | 0 | 0 | weekday 23.12., friday 23.12., saturday 02.01., sunday 03.01. | 1067 |
+| 39592 | [Réseaux urbains de la Métropole Aix-Marseille-Provence](https://transport.data.gouv.fr/datasets/reseaux-de-transports-en-commun-de-la-metropole-daix-marseille-provence-et-des-bouches-du-rhone) | Métropole d'Aix-Marseille-Provence | Licence Ouverte 2.0 | 2026-11-26 | 0 | 0 | 0 | 0 | weekday 23.12., friday 23.12., saturday 02.01., sunday 03.01. | 846 |
+| 83836 | [Réseau urbain Muvistrada](https://transport.data.gouv.fr/datasets/information-sur-les-transports-en-commun) | Communauté d'Agglomération du Pays Ajaccien | Licence Ouverte 2.0 | 2026-02-10 | 0 | 0 | 0 | 0 | weekday 17.12., friday 18.12., saturday 12.12., sunday 13.12. | 769 |
+| 82664 | [Réseau urbain Zoom](https://transport.data.gouv.fr/datasets/reseauzoom-horaires-theoriques) | Le Grand Chalon | Licence Ouverte 2.0 | 2025-12-29 | 0 | 0 | 0 | 0 | weekday 17.12., friday 18.12., saturday 12.12., sunday 13.12. | 826 |
+| 81585 | [Réseau urbain du Pays de Gex](https://transport.data.gouv.fr/datasets/transports-publics-urbains-sur-le-territoire-de-la-ca-du-pays-de-gex-1) | Pays de Gex Agglo | Licence Ouverte 2.0 | 2026-02-27 | 0 | 0 | 0 | 0 | weekday 10.12., friday 11.12., saturday 12.12., sunday 06.12. | 765 |
+| 81876 | [Réseau urbain RTCA](https://transport.data.gouv.fr/datasets/reseau-rtca) | Carcassonne Agglo | Licence Ouverte 2.0 | 2026-11-02 | 0 | 0 | 0 | 0 | weekday 17.12., friday 18.12., saturday 12.12., sunday 13.12. | 644 |
+| 81227 | [Réseau urbain Tanéo](https://transport.data.gouv.fr/datasets/versions-des-horaires-theoriques-des-lignes-du-reseau-de-bus-au-format-gtfs) | Communauté d'Agglomération de Nevers | Licence Ouverte 2.0 | 2026-09-07 | 0 | 0 | 0 | 0 | weekday 17.12., friday 18.12., saturday 12.12., sunday 13.12. | 555 |
+| 81066 | [Réseau urbain TIC](https://transport.data.gouv.fr/datasets/donnees-theoriques-et-temps-reel-du-reseau-tic-urbain-communaute-dagglomeration-de-la-region-de-compiegne-et-de-la-basse-automne) | Oise Mobilité - Syndicat mixte des transports collectifs de l'Oise | Licence Ouverte 2.0 | 2026-12-07 | 0 | 0 | 0 | 0 | weekday 23.12., friday 23.12., saturday 02.01., sunday 03.01. | 536 |
+| 83962 | [Réseau urbain Via Bastia](https://transport.data.gouv.fr/datasets/via-bastia-1) | Communauté d'Agglomération de Bastia | Licence Ouverte 2.0 | 2026-09-25 | 0 | 0 | 0 | 0 | weekday 17.12., friday 18.12., saturday 12.12., sunday 13.12. | 522 |
+| 79508 | [Réseau urbain Libellus](https://transport.data.gouv.fr/datasets/offre-de-transport-du-reseau-libellus-gtfs) | CA de CASTRES - MAZAMET | ODbL 1.0 | 2026-01-08 | 0 | 0 | 0 | 0 | weekday 17.12., friday 18.12., saturday 12.12. | 456 |
+| 81175 | [Réseau urbain et scolaire Agglobus](https://transport.data.gouv.fr/datasets/transport-du-reseau-urbain-agglobus-et-de-transports-scolaires-gtfs) | Open Data Rodez Agglomération | Licence Ouverte 2.0 | 2026-08-28 | 0 | 0 | 0 | 0 | weekday 17.12., friday 18.12., saturday 12.12., sunday 13.12. | 382 |
+| 78934 | [Réseau urbain Léo](https://transport.data.gouv.fr/datasets/reseau-de-transports-en-commun-de-la-communaute-dagglomeration-de-lauxerrois) | Communauté d'Agglomération de l'Auxerrois | Licence Ouverte 2.0 | 2026-07-06 | 0 | 0 | 0 | 0 | weekday 17.12., friday 18.12., saturday 12.12., sunday 13.12. | 358 |
+| 83789 | [Réseau urbain et interurbain Trans'Agglo](https://transport.data.gouv.fr/datasets/reseau-de-transport-en-commun-trans-agglo-de-dlva) | Durance Luberon Verdon Agglomération | Licence Ouverte 2.0 | 2026-01-07 | 0 | 0 | 0 | 0 | weekday 17.12., friday 18.12., saturday 12.12. | 340 |
+| 82291 | [Réseau urbain Linéotim](https://transport.data.gouv.fr/datasets/lineotim-morlaix-communaute) | Région Bretagne | ODbL 1.0 | 2026-12-21 | 0 | 0 | 0 | 0 | weekday 23.12., friday 23.12., saturday 02.01., sunday 03.01. | 339 |
+| 83042 | [Réseau urbain UGGO](https://transport.data.gouv.fr/datasets/donnees-transport-2024) | AGGLOMERATION DU GARD RHODANIEN | Licence Ouverte 2.0 | 2026-10-13 | 0 | 0 | 0 | 0 | weekday 17.12., friday 18.12., saturday 12.12. | 334 |
+| 81898 | [Réseau urbain Intercom](https://transport.data.gouv.fr/datasets/horaires-du-reseau-de-bus-intercom-3) | Communauté d'Agglomération du Grand Sénonais INTERCOM | ODbL 1.0 | 2026-09-16 | 0 | 0 | 0 | 0 | weekday 17.12., friday 18.12., saturday 12.12. | 269 |
+| 83793 | [Réseau urbain Fablio](https://transport.data.gouv.fr/datasets/gtfs-reseau-fablio-lignes-regulieres) | Communauté d'Agglomération de la Région de Château-Thierry | Licence Ouverte 2.0 | 2026-01-08 | 0 | 0 | 0 | 0 | weekday 17.12., friday 18.12., saturday 12.12., sunday 13.12. | 228 |
+| 83418 | [Réseau urbain Couralin](https://transport.data.gouv.fr/datasets/reseau-couralin-grand-dax-1) | Trans-Landes | Licence Ouverte 2.0 | 2026-06-29 | 0 | 0 | 0 | 0 | weekday 17.12., friday 18.12., saturday 12.12. | 203 |
+| 82660 | [Réseau urbain Côte&Bus](https://transport.data.gouv.fr/datasets/offre-de-transport-de-la-c-a-beaune-cote-sud-gtfs) | Communauté d'Agglomération Beaune Côte et Sud | Licence Ouverte 2.0 | 2025-12-30 | 0 | 0 | 0 | 0 | weekday 17.12., friday 18.12., saturday 12.12. | 182 |
+| 82189 | [Réseau urbain Elios](https://transport.data.gouv.fr/datasets/elios-transports-urbains-du-grand-villeneuvois) | Communauté d'Agglomération du Grand Villeneuvois | Licence Ouverte 2.0 | 2026-09-02 | 0 | 0 | 0 | 0 | weekday 17.12., friday 18.12., saturday 12.12. | 170 |
+| 83716 | [Réseau urbain CoqueliGO](https://transport.data.gouv.fr/datasets/gtfs-reseau-transport-urbain-coqueligo) | CA ANNONAY RHONE AGGLO | Licence Ouverte 2.0 | 2026-10-12 | 0 | 0 | 0 | 0 | weekday 17.12., friday 18.12., saturday 12.12. | 161 |
+| 83915 | [Réseau urbain TUD](https://transport.data.gouv.fr/datasets/reseau-de-transport-urbains-dignois) | PROVENCE-ALPES-AGGLOMERATION | Licence Ouverte 2.0 | 2026-04-24 | 0 | 0 | 0 | 0 | weekday 17.12., friday 18.12., saturday 12.12. | 117 |
+| 83512 | [Réseau urbain RED](https://transport.data.gouv.fr/datasets/reseau-urbain-de-redon-agglomeration) | REDON Agglomération | Licence Ouverte 2.0 | 2025-10-17 | 0 | 0 | 0 | 0 | weekday 17.12., friday 18.12., saturday 12.12. | 79 |
+| 83978 | [Réseau urbain Mio](https://transport.data.gouv.fr/datasets/fiches-horaires-reseau-urbain-mio-ccmillaugrandscausses) | Communauté de communes de Millau Grands Causses | Licence Ouverte 2.0 | 2026-04-14 | 0 | 0 | 0 | 0 | weekday 17.12., friday 18.12., saturday 12.12. | 77 |
+| 82689 | [Réseau urbain Villéo Retzéo](https://transport.data.gouv.fr/datasets/donnees-de-mobilite) | Communauté de communes Retz-en-Valois | Licence Ouverte 2.0 | 2026-01-07 | 0 | 0 | 0 | 0 | weekday 17.12., friday 18.12., saturday 12.12. | 70 |
+| 81146 | [Réseau interurbain TIC](https://transport.data.gouv.fr/datasets/donnees-theoriques-et-temps-reel-du-reseau-tic-interurbain-communaute-dagglomeration-de-la-region-de-compiegne-et-de-la-basse-automne) | Oise Mobilité - Syndicat mixte des transports collectifs de l'Oise | Licence Ouverte 2.0 | 2026-11-20 | 0 | 0 | 0 | 0 | weekday 23.12., friday 23.12., saturday 02.01. | 60 |
 | 8201 | [Réseau urbain Titus](https://transport.data.gouv.fr/datasets/horaires-theoriques-et-temps-reel-du-reseau-titus-rosny-sous-bois-gtfs-gtfs-rt) | Zenbus | ODbL 1.0 | 2026-10-20 | 0 | 0 | 0 | 0 | weekday 17.12., friday 18.12., saturday 12.12., sunday 13.12. | 55 |
+| 79537 | [Réseau urbain Réso](https://transport.data.gouv.fr/datasets/reseau-urbain-reso) | Transdev • Pays de la Loire | ODbL 1.0 | 2026-10-29 | 0 | 0 | 0 | 0 | weekday 17.12., friday 18.12., saturday 12.12. | 36 |
+| 84261 | [Navettes Aéroport de Lille](https://transport.data.gouv.fr/datasets/flibco-lille-airport-gtfs) | Flibco.com | Licence Ouverte 2.0 | 2026-10-20 | 0 | 0 | 0 | 0 | weekday 17.12., friday 18.12., saturday 12.12., sunday 13.12. | 34 |
+| 83922 | [Réseau urbain et TAD zonal Libellule](https://transport.data.gouv.fr/datasets/donnees-theoriques-et-temps-reel-du-reseau-le-libellule-communaute-du-liancourtois-la-vallee-doree) | Oise Mobilité - Syndicat mixte des transports collectifs de l'Oise | ODbL 1.0 | 2026-12-20 | 0 | 0 | 0 | 0 | weekday 23.12., friday 23.12., saturday 26.12. | 26 |
+| 82904 | [TAD réseau CoqueliGO](https://transport.data.gouv.fr/datasets/gtfs-transports-a-la-demande-tad-coqueligo) | CA ANNONAY RHONE AGGLO | Licence Ouverte 2.0 | 2026-06-11 | 0 | 0 | 0 | 0 | weekday 17.12., friday 18.12., saturday 12.12. | 24 |
+| 11492 | [Réseau urbain TUB](https://transport.data.gouv.fr/datasets/transport-urbain-du-bassin) | DECAZEVILLE COMMUNAUTE | Licence Ouverte 2.0 | 2025-02-17 | 0 | 0 | 0 | 0 | weekday 17.12., friday 18.12., saturday 12.12. | 22 |
+| 81643 | [Réseau urbain Cherpa](https://transport.data.gouv.fr/datasets/cherpa-horaires-lignes-regulieres) | Agglo Pays d'Issoire | Licence Ouverte 2.0 | 2025-12-18 | 0 | 0 | 0 | 0 | weekday 17.12., friday 18.12. | 22 |
+| 81478 | [Réseau interurbain BreizhGo Bateaux](https://transport.data.gouv.fr/datasets/breizhgo-bateaux) | Région Bretagne | Licence Ouverte 2.0 | 2026-12-16 | 0 | 0 | 0 | 0 | weekday 23.12., friday 23.12., saturday 26.12., sunday 27.12. | 20 |
+| 84276 | [Réseau urbain Mont'bus](https://transport.data.gouv.fr/datasets/montbus-transport-bus-montmelian) | Communauté de communes Coeur de Savoie | Licence Ouverte 2.0 | 2026-10-30 | 0 | 0 | 0 | 0 | friday 18.12. | 0 |
+| 84277 | [Navettes Nav'esapce](https://transport.data.gouv.fr/datasets/navespace) | Communauté de communes Coeur de Savoie | Licence Ouverte 2.0 | 2026-10-30 | 0 | 0 | 0 | 0 | weekday 17.12., friday 18.12. | 9 |
+| 79814 | [Réseau urbain Neobus](https://transport.data.gouv.fr/datasets/horaires-theoriques-du-reseau-neobus-communaute-de-communes-de-louest-vosgien-gtfs) | Communauté de Communes de l'Ouest Vosgien | Licence Ouverte 2.0 | 2025-12-31 | 0 | 0 | 0 | 0 | weekday 17.12., friday 18.12., saturday 12.12. | 4 |
+| 83903 | [TAD réseau Mobilité en Velay](https://transport.data.gouv.fr/datasets/fichier-gtfs-des-transports-a-la-demande-de-la-communaute-dagglomeration-du-puy-en-velay) | Communauté d'Agglomération du Puy-en-Velay | Licence Ouverte 2.0 | 2026-09-30 | 0 | 0 | 0 | 0 | weekday 17.12., friday 18.12. | 1 |
 <!-- end of sources -->
 
 ### Files left out
@@ -296,15 +416,13 @@ The last column counts the published version; "–" means that the file is not i
 | File | Network | Area | Why |
 |---|---|---|---|
 | 11681 | [Réseau européen FlixBus et FlixTrain](https://transport.data.gouv.fr/datasets/flixbus-horaires-theoriques-du-reseau-europeen-1) | France | FlixBus: joined once for all countries, not here |
-| 39592 | [Réseaux urbains de la Métropole Aix-Marseille-Provence](https://transport.data.gouv.fr/datasets/reseaux-de-transports-en-commun-de-la-metropole-daix-marseille-provence-et-des-bouches-du-rhone) | Métropole d'Aix-Marseille-Provence | no trips on any of the days looked at (expired, not yet valid or demand services only) |
-| 39597 | [Réseaux urbains de la Métropole Aix-Marseille-Provence](https://transport.data.gouv.fr/datasets/reseaux-de-transports-en-commun-de-la-metropole-daix-marseille-provence-et-des-bouches-du-rhone) | Métropole d'Aix-Marseille-Provence | no trips on any of the days looked at (expired, not yet valid or demand services only) |
 | 52605 | [Réseau européen BlaBlaCar Bus](https://transport.data.gouv.fr/datasets/blablacar-bus-horaires-theoriques-et-temps-reel-du-reseau-europeen) | France | ends before the days looked at |
-| 81066 | [Réseau urbain TIC](https://transport.data.gouv.fr/datasets/donnees-theoriques-et-temps-reel-du-reseau-tic-urbain-communaute-dagglomeration-de-la-region-de-compiegne-et-de-la-basse-automne) | CA de la Région de Compiègne et de la Basse Automne | no trips on any of the days looked at (expired, not yet valid or demand services only) |
-| 81146 | [Réseau interurbain TIC](https://transport.data.gouv.fr/datasets/donnees-theoriques-et-temps-reel-du-reseau-tic-interurbain-communaute-dagglomeration-de-la-region-de-compiegne-et-de-la-basse-automne) | CA de la Région de Compiègne et de la Basse Automne | no trips on any of the days looked at (expired, not yet valid or demand services only) |
+| 79821 | [Réseau urbain et scolaire Sillages](https://transport.data.gouv.fr/datasets/lignes-regulieres-de-transports-sillages-en-pays-de-grasse-urbain-et-scolaire) | CA du Pays de Grasse | lines for pupils only: whether everyone may ride is not said |
+| 81177 | [Navette estivale SNGO! Giverny Vernon - Gare SNCF](https://transport.data.gouv.fr/datasets/giverny-vernon-gare-sncf) | Giverny, Vernon | no trips on any of the days looked at (expired, not yet valid or demand services only) |
+| 81342 | [Réseau urbain et scolaire T'CAP](https://transport.data.gouv.fr/datasets/reseau-urbain-interurbain-et-scolaire-de-la-communaute-dagglomeration-privas-centre-ardeche) | CA Privas Centre Ardèche | lines for pupils only: whether everyone may ride is not said |
 | 81394 | [TAD zonal réseau Aléop - Pays de la Loire](https://transport.data.gouv.fr/datasets/transports-a-la-demande-en-pays-de-la-loire-gtfs-flex-aleop) | CA Clisson Sèvre et Maine Agglo, CA Pornic Agglo Pays de Retz, CC Châteaubriant- | demand service by zones, no timetable |
 | 81413 | [TAD zonal réseau TAO Orléans](https://transport.data.gouv.fr/datasets/description-de-loffre-tad-tao-gtfs-flex-orleans-metropole) | Orléans Métropole | no trips on any of the days looked at (expired, not yet valid or demand services only) |
 | 81416 | [Réseau urbain Ogalo](https://transport.data.gouv.fr/datasets/lignes-arrets-et-horaires-theorique-du-reseau-de-transport-gtfs-netex-saumur-val-de-loire-agglomeration) | CA Saumur Val de Loire | no trips on any of the days looked at (expired, not yet valid or demand services only) |
-| 81478 | [Réseau interurbain BreizhGo Bateaux](https://transport.data.gouv.fr/datasets/breizhgo-bateaux) | CC de Belle Ile en Mer, Groix, Hœdic, Ouessant, Île-Molène, Île-d'Arz, Île-d'Hou | no trips on any of the days looked at (expired, not yet valid or demand services only) |
 | 81617 | [Lignes de covoiturage M covoit' Lignes+](https://transport.data.gouv.fr/datasets/horaires-theoriques-des-lignes-m-covoit-ligne-plus) | CA du Pays Voironnais, CC Le Grésivaudan, Grenoble-Alpes-Métropole | car-pool lines, no timetable service |
 | 81645 | [Réseau urbain AXO](https://transport.data.gouv.fr/datasets/donnees-theoriques-et-temps-reel-du-reseau-axo-communaute-dagglomeration-creil-sud-oise) | CA Creil Sud Oise | no trips on any of the days looked at (expired, not yet valid or demand services only) |
 | 81648 | [Réseau urbain PassThelle Bus](https://transport.data.gouv.fr/datasets/donnees-theoriques-et-temps-reel-du-reseau-pass-thelle-bus-communaute-de-communes-thelloise) | CC Thelloise | no trips on any of the days looked at (expired, not yet valid or demand services only) |
@@ -321,22 +439,50 @@ The last column counts the published version; "–" means that the file is not i
 | 81867 | [Réseau saisonnier ligne Cogolin](https://transport.data.gouv.fr/datasets/golfe-de-saint-tropez-donnees-mobilite-tc-ligne-cogolin) | Cogolin | no trips on any of the days looked at (expired, not yet valid or demand services only) |
 | 81870 | [Réseau urbain estival Cavalaire](https://transport.data.gouv.fr/datasets/golfe-de-saint-tropez-donnees-mobilite-tc-cavalaire-ete) | Cavalaire-sur-Mer | no trips on any of the days looked at (expired, not yet valid or demand services only) |
 | 81873 | [Réseau urbain hivernal Cavalaire](https://transport.data.gouv.fr/datasets/golfe-de-saint-tropez-donnees-mobilite-tc-cavalaire-sur-mer-hiver) | Cavalaire-sur-Mer | no trips on any of the days looked at (expired, not yet valid or demand services only) |
+| 81996 | [Réseau maritime Corsica Ferries](https://transport.data.gouv.fr/datasets/programme-des-rotations-corsica-ferries) | Corse | no trips on any of the days looked at (expired, not yet valid or demand services only) |
+| 82094 | [Réseau scolaire de Flers](https://transport.data.gouv.fr/datasets/reseau-nemus) | CA Flers Agglo | lines for pupils only: whether everyone may ride is not said |
 | 82136 | [Réseau scolaire interurbain ZOU !](https://transport.data.gouv.fr/datasets/lignes-des-reseaux-transport-zou-provence-alpes-cote-d-azur-scolaire-1-3) | Région Sud — Provence-Alpes-Côte d’Azur | lines for pupils only: whether everyone may ride is not said, so they are left out |
+| 82166 | [Réseau urbain TAC](https://transport.data.gouv.fr/datasets/donnees-tac-reseau-de-transport-de-grand-chatellerault-2025) | CA Grand Châtellerault | no trips on any of the days looked at (expired, not yet valid or demand services only) |
+| 82178 | [Réseau scolaire Start](https://transport.data.gouv.fr/datasets/thonon-agglomeration-donnees-gtfs) | CA Thonon Agglomération | lines for pupils only: whether everyone may ride is not said |
 | 82276 | [Réseau scolaire de l'Aisne (02)](https://transport.data.gouv.fr/datasets/arrets-horaires-et-parcours-theoriques-gtfs-du-reseau-routier-regional-de-transport-scolaire-02-aisne) | Aisne | lines for pupils only: whether everyone may ride is not said, so they are left out |
-| 82291 | [Réseau urbain Linéotim](https://transport.data.gouv.fr/datasets/lineotim-morlaix-communaute) | CA Morlaix Communauté | no trips on any of the days looked at (expired, not yet valid or demand services only) |
+| 82998 | [Navette estivale Corté - vallée de la Restonica](https://transport.data.gouv.fr/datasets/gtfs-transport-via-corsica-corte-a-la-vallee-de-la-restonica-ligne-c13) | CC du Centre Corse | no trips on any of the days looked at (expired, not yet valid or demand services only) |
+| 83126 | [Réseau scolaire REDON Agglomération](https://transport.data.gouv.fr/datasets/transport-scolaire-redon-agglomeration-format-gtfs) | CA Redon Agglomération | lines for pupils only: whether everyone may ride is not said |
+| 83146 | [Navette estivale Andemu](https://transport.data.gouv.fr/datasets/andemu-gtfs-2025) | CA du Pays Ajaccien | no trips on any of the days looked at (expired, not yet valid or demand services only) |
+| 83155 | [TAD ligne Arrens-Marsous - Lourdes](https://transport.data.gouv.fr/datasets/tad-arrens-marsous-lourdes) | CC Pyrénées Vallées des Gaves, Lourdes | no trips on any of the days looked at (expired, not yet valid or demand services only) |
+| 83189 | [Navette estivale CVL Mobilité](https://transport.data.gouv.fr/datasets/reseau-cvlmobilite-plan-de-transport-theorique-la-navette-lete-a-chinon-format-gtfs) | Chinon | no trips on any of the days looked at (expired, not yet valid or demand services only) |
+| 83203 | [Réseau urbain estival Biscabus](https://transport.data.gouv.fr/datasets/biscabus) | Biscarrosse | runs in the school holidays only |
+| 83282 | [Réseau urbain STAR](https://transport.data.gouv.fr/datasets/versions-des-horaires-theoriques-des-lignes-de-bus-et-de-metro-du-reseau-star-dans-les-formats-gtfs-et-netex-ainsi-que-les-urls-dacces-au-gtfs-rt-1) | Rennes Métropole | an edition that ended on 7 December; the one in force is in another file |
 | 83311 | [Navette estivale îles des Glénan](https://transport.data.gouv.fr/datasets/navette-a-la-voile-pour-les-glenan) | Concarneau, Fouesnant | no trips on any of the days looked at (expired, not yet valid or demand services only) |
+| 83312 | [Navettes estivales réseau DIGO](https://transport.data.gouv.fr/datasets/reseau-digo-cote-landes-nature) | CC Côte Landes Nature | no trips on any of the days looked at (expired, not yet valid or demand services only) |
 | 83631 | [Réseau scolaire Scolaris](https://transport.data.gouv.fr/datasets/fichier-des-donnees-theoriques-du-reseau-scolaris-au-format-gtfs) | CA Pau Béarn Pyrénées | lines for pupils only: whether everyone may ride is not said, so they are left out |
+| 83734 | [Réseau urbain et scolaire Sankéo](https://transport.data.gouv.fr/datasets/gtfs-sankeo) | CU Perpignan Méditerranée Métropole | lines for pupils only: whether everyone may ride is not said |
 | 83739 | [Téléphérique du Mont Faron](https://transport.data.gouv.fr/datasets/telepherique-du-mont-faron-ferme-dec-jan) | Toulon | no trips on any of the days looked at (expired, not yet valid or demand services only) |
+| 83744 | [Transport par câble hivernal Courchevel](https://transport.data.gouv.fr/datasets/transport-urbain-par-cable-hiver-2025-26) | Courchevel | no trips on any of the days looked at (expired, not yet valid or demand services only) |
+| 83746 | [Réseau urbain EVA'D](https://transport.data.gouv.fr/datasets/donnees-du-reseau-evad-1) | CC Pays d'Evian Vallée d'Abondance | lines for pupils only: whether everyone may ride is not said |
+| 83755 | [Réseau urbain ARAVIS Bus](https://transport.data.gouv.fr/datasets/aravis-bus-hiver-2025-2026) | CC des Vallées de Thônes | no trips on any of the days looked at (expired, not yet valid or demand services only) |
 | 83784 | [TAD zonal réseau TAO Orléans](https://transport.data.gouv.fr/datasets/description-de-loffre-tad-tao-gtfs-flex-orleans-metropole) | Orléans Métropole | no trips on any of the days looked at (expired, not yet valid or demand services only) |
+| 83820 | [Transport à la demande FLEXI'TUS](https://transport.data.gouv.fr/datasets/transport-a-la-demande-flexitus-1) | CA GrandSoissons Agglomération | no trips on any of the days looked at (expired, not yet valid or demand services only) |
+| 83821 | [Transport scolaire SCOL'TUS](https://transport.data.gouv.fr/datasets/transport-scolaire-scoltus) | CA GrandSoissons Agglomération | lines for pupils only: whether everyone may ride is not said |
 | 83870 | [Réseau urbain DIGO](https://transport.data.gouv.fr/datasets/offre-de-transport-cc-cote-landes-nature) | CC Côte Landes Nature | no trips on any of the days looked at (expired, not yet valid or demand services only) |
+| 83872 | [Réseau scolaire CoqueliGO](https://transport.data.gouv.fr/datasets/gtfs-reseau-scolaire-coqueligo-annonay-rhone-agglo) | CA Annonay Rhône Agglo | lines for pupils only: whether everyone may ride is not said |
+| 83882 | [Réseau interurbain des Chemins de fer Corse](https://transport.data.gouv.fr/datasets/gtfs-transport-horaires-chemins-de-fer-corse-1) | Corse | no trips on any of the days looked at (expired, not yet valid or demand services only) |
 | 83921 | [Réseau urbain et TAD zonal Libellule](https://transport.data.gouv.fr/datasets/donnees-theoriques-et-temps-reel-du-reseau-le-libellule-communaute-du-liancourtois-la-vallee-doree) | CC du Liancourtois | no trips on any of the days looked at (expired, not yet valid or demand services only) |
-| 83922 | [Réseau urbain et TAD zonal Libellule](https://transport.data.gouv.fr/datasets/donnees-theoriques-et-temps-reel-du-reseau-le-libellule-communaute-du-liancourtois-la-vallee-doree) | CC du Liancourtois | no trips on any of the days looked at (expired, not yet valid or demand services only) |
+| 84018 | [Bacs Ecouflant/Cantenay-Epinard et Pruillé](https://transport.data.gouv.fr/datasets/bacs-de-ecouflant-cantenay-epinard-et-pruille) | Cantenay-Épinard, Longuenée-en-Anjou, Écouflant | no trips on any of the days looked at (expired, not yet valid or demand services only) |
+| 84030 | [Navettes estivales Chorges - Chanteloube](https://transport.data.gouv.fr/datasets/navette-chorges-chanteloube-ete-2026-reseau-vai) | CC Serre-Ponçon | no trips on any of the days looked at (expired, not yet valid or demand services only) |
+| 84055 | [Réseau urbain ARAVIS Bus](https://transport.data.gouv.fr/datasets/aravis-bus-hiver-2025-2026) | CC des Vallées de Thônes | no trips on any of the days looked at (expired, not yet valid or demand services only) |
 | 84068 | [Réseau urbain U Vagabondu](https://transport.data.gouv.fr/datasets/u-vagabondu) | CC Spelunca-Liamone | no trips on any of the days looked at (expired, not yet valid or demand services only) |
 | 84110 | [Réseau scolaire de la Somme (80)](https://transport.data.gouv.fr/datasets/arrets-horaires-et-parcours-theoriques-gtfs-du-reseau-routier-regional-de-transport-scolaire-80-somme-1) | Somme | lines for pupils only: whether everyone may ride is not said, so they are left out |
+| 84133 | [Navettes estivales La Rosière](https://transport.data.gouv.fr/datasets/navettes-la-rosiere) | Bourg-Saint-Maurice | no trips on any of the days looked at (expired, not yet valid or demand services only) |
 | 84176 | [Navettes saisonnières Gratibus](https://transport.data.gouv.fr/datasets/noirmoutier-gratibus-gtfs-gtfs-rt) | CC de l'Ile de Noirmoutier | no trips on any of the days looked at (expired, not yet valid or demand services only) |
+| 84185 | [Navettes estivales Pornic Agglomération](https://transport.data.gouv.fr/datasets/navette-estivale-saison-2026) | CA Pornic Agglo Pays de Retz | no trips on any of the days looked at (expired, not yet valid or demand services only) |
+| 84189 | [Réseau scolaire SLAM](https://transport.data.gouv.fr/datasets/slam-scolaire-lignes-de-transports-scolaires-gtfs-saint-lo-agglo-rentree-2026-2027) | CA Saint-Lô Agglo | lines for pupils only: whether everyone may ride is not said |
+| 84203 | [Navette saisonnière Col'ette](https://transport.data.gouv.fr/datasets/navette-colette-savoie-les-saisies) | Hauteluce | no trips on any of the days looked at (expired, not yet valid or demand services only) |
 | 84233 | [Réseau urbain SETRAM](https://transport.data.gouv.fr/datasets/gtfs-du-reseau-des-transports-bus-et-tramway-setram-circulant-sur-le-territoire-le-mans-metropole) | CU Le Mans Métropole | no trips on any of the days looked at (expired, not yet valid or demand services only) |
 | 84251 | [Réseau scolaire TEDbus](https://transport.data.gouv.fr/datasets/reseau-tedbus-lignes-scolaires-dracenie-provence-verdon-agglomeration) | CA Dracénie Provence Verdon Agglomération | lines for pupils only: whether everyone may ride is not said, so they are left out |
+| 84271 | [Réseau scolaire CA du Puy-en-Velay](https://transport.data.gouv.fr/datasets/fichier-gtfs-des-transports-scolaires-de-la-communaute-dagglomeration-du-puy-en-velay) | CA du Puy-en-Velay | lines for pupils only: whether everyone may ride is not said |
 | 84324 | [Réseau maritime de Corse du Sud](https://transport.data.gouv.fr/datasets/gtfs-via-mare) | Corse-du-Sud | no trips on any of the days looked at (expired, not yet valid or demand services only) |
+| 84357 | [Réseau scolaire Tiva](https://transport.data.gouv.fr/datasets/tiva-scolaire-secondaires-intravire-intercom-de-la-vire-au-noireau-2026-2027-1) | CC Intercom de la Vire au Noireau | lines for pupils only: whether everyone may ride is not said |
+| 84358 | [Réseau scolaire Tiva](https://transport.data.gouv.fr/datasets/tiva-scolaire-secondaires-intravire-intercom-de-la-vire-au-noireau-2026-2027-1) | CC Intercom de la Vire au Noireau | lines for pupils only: whether everyone may ride is not said |
 | 84347 | [CDG Express - données non définitives](https://transport.data.gouv.fr/datasets/gtfs-et-gtfs-rt-cdg-express-donnees-non-encore-definitives) | Île-de-France | no trips on any of the days looked at (expired, not yet valid or demand services only) |
 <!-- end of left out -->
 
@@ -346,222 +492,32 @@ The last column counts the published version; "–" means that the file is not i
 | File | Network | Area |
 |---|---|---|
 | 84305 | [Réseaux urbains et interurbains d'Île-de-France Mobilités (IDFM)](https://transport.data.gouv.fr/datasets/reseau-urbain-et-interurbain-dile-de-france-mobilites) | Île-de-France |
-| 82308 | [Réseau maritime Bacs de Seine](https://transport.data.gouv.fr/datasets/bacs-de-seine-departement-seine-maritime) | Seine-Maritime |
-| 84261 | [Navettes Aéroport de Lille](https://transport.data.gouv.fr/datasets/flibco-lille-airport-gtfs) | Métropole Européenne de Lille |
-| 83282 | [Réseau urbain STAR](https://transport.data.gouv.fr/datasets/versions-des-horaires-theoriques-des-lignes-de-bus-et-de-metro-du-reseau-star-dans-les-formats-gtfs-et-netex-ainsi-que-les-urls-dacces-au-gtfs-rt-1) | Rennes Métropole |
 | 82289 | [Réseau scolaire de Martinique](https://transport.data.gouv.fr/datasets/gtfs-du-transport-scolaire-en-martinique) | Martinique |
-| 84121 | [Réseau urbain Transvilles](https://transport.data.gouv.fr/datasets/simouv-horaires-theoriques-format-gtfs-et-temps-reel-format-siri-transvilles-valenciennes) | CA Valenciennes Métropole, CA de la Porte du Hainaut |
-| 83200 | [Réseau interurbain - Corse](https://transport.data.gouv.fr/datasets/gtfs-transport-via-strada) | Corse |
-| 83882 | [Réseau interurbain des Chemins de fer Corse](https://transport.data.gouv.fr/datasets/gtfs-transport-horaires-chemins-de-fer-corse-1) | Corse |
-| 81996 | [Réseau maritime Corsica Ferries](https://transport.data.gouv.fr/datasets/programme-des-rotations-corsica-ferries) | Corse |
-| 83510 | [Réseau maritime Corsica Linea](https://transport.data.gouv.fr/datasets/programme-des-rotations-corsica-linea) | Corse |
-| 83735 | [Réseau urbain et scolaire Sankéo](https://transport.data.gouv.fr/datasets/gtfs-sankeo) | CU Perpignan Méditerranée Métropole |
-| 83734 | [Réseau urbain et scolaire Sankéo](https://transport.data.gouv.fr/datasets/gtfs-sankeo) | CU Perpignan Méditerranée Métropole |
-| 82911 | [Réseau urbain Tango](https://transport.data.gouv.fr/datasets/offre-de-transport-du-reseau-tango-de-nimes-metropole-gtfs-gtfs-rt) | CA de Nîmes Métropole |
-| 82148 | [Réseau urbain Citéa](https://transport.data.gouv.fr/datasets/ce-jeu-de-donnees-contient-la-liste-des-arrets-des-horaires-et-des-parcours-theoriques-du-reseau-de-transport-urbain-et-interurbain-de-vrm) | CA Valence Romans Agglo |
 | 82880 | [Téléphérique Papang](https://transport.data.gouv.fr/datasets/citalis-telepherique-papang) | CA Intercommunale du Nord de la Réunion (CINOR) |
-| 79342 | [Réseau urbain ENVIBUS](https://transport.data.gouv.fr/datasets/arrets-horaires-et-parcours-theoriques-des-bus-du-reseau-des-transports-publics-envibus) | CA de Sophia Antipolis |
 | 80676 | [Réseau urbain Alternéo](https://transport.data.gouv.fr/datasets/donnees-du-reseau-alterneo) | CA CIVIS (Communauté Intercommunale des Villes Solidaires) |
-| 79831 | [Réseau urbain Cap Cotentin](https://transport.data.gouv.fr/datasets/horaires-theoriques-et-en-temps-reel-des-bus-et-autocars-circulant-sur-le-reseau-cap-cotentin) | CA du Cotentin |
-| 82995 | [Réseau urbain A Berlina](https://transport.data.gouv.fr/datasets/gtfs-transport-horaires-des-lignes-de-la-communaute-de-communes-corse-du-sud-a-berlina) | Corse-du-Sud |
-| 67655 | [Réseau urbain TUB](https://transport.data.gouv.fr/datasets/gtfs-du-reseau-de-transports-publics-de-saint-brieuc-armor-agglomeration) | CA Saint-Brieuc Armor Agglomération |
 | 83781 | [Réseau urbain Agglobus](https://transport.data.gouv.fr/datasets/agence-agglobus) | CA du Centre Littoral |
 | 83304 | [Réseau urbain Agglobus](https://transport.data.gouv.fr/datasets/agence-agglobus) | CA du Centre Littoral |
-| 75062 | [Réseau urbain Alesy](https://transport.data.gouv.fr/datasets/horaires-theoriques-des-lignes-urbaines-et-interurbaines-sur-le-reseau-alesy-gtfs) | CA Alès Agglomération, Allègre-les-Fumades, Bessèges, Bouquet, Cardet, Gagnières |
-| 79544 | [Réseau urbain Eveole](https://transport.data.gouv.fr/datasets/eveole-douai-reseau-bus-du-syndicat-mixte-des-transports-du-douaisis-smtd) | CA Douaisis Agglo |
-| 82093 | [Réseau urbain Möbius](https://transport.data.gouv.fr/datasets/horaires-theoriques-et-temps-reel-reseau-mobius) | CA du Grand Angoulême |
-| 81944 | [Réseau urbain évolitY](https://transport.data.gouv.fr/datasets/evolity-horaires-theoriques-de-transport-public) | CA Pays de Montbéliard Agglomération |
-| 80587 | [Réseau Filibus](https://transport.data.gouv.fr/datasets/reseau-filibus) | CA Chartres Métropole |
-| 84267 | [Réseau urbain Rubis](https://transport.data.gouv.fr/datasets/rubis-grand-bourg-mobilites-offre-de-transport-theorique-et-temps-reel) | CA du Bassin de Bourg-en-Bresse |
-| 84244 | [Réseau urbain Rubis](https://transport.data.gouv.fr/datasets/rubis-grand-bourg-mobilites-offre-de-transport-theorique-et-temps-reel) | CA du Bassin de Bourg-en-Bresse |
-| 80586 | [Réseau urbain Illygo](https://transport.data.gouv.fr/datasets/reseau-urbain-illygo) | CC Le Gesnois Bilurien, CC Maine Coeur de Sarthe, CC Orée de Bercé - Belinois, C |
 | 81183 | [Réseau urbain CarSud](https://transport.data.gouv.fr/datasets/referentiel-topologique-reseau-carsud) | CA du Sud |
 | 83774 | [Réseau urbain Estival](https://transport.data.gouv.fr/datasets/jeu-de-donnee-spl-estival-2025) | CA Intercommunale de la Réunion Est (CIREST) |
-| 83134 | [Réseau urbain TLP](https://transport.data.gouv.fr/datasets/horaires-theoriques-du-reseau-tarbes-lourdes-tlp-mobilites-gtfs) | CA Tarbes-Lourdes-Pyrénées |
-| 84240 | [Réseau urbain STIBUS](https://transport.data.gouv.fr/datasets/lot-gtfs-stibus) | CA Maubeuge Val de Sambre |
 | 79897 | [Réseau urbain de la zone Sud (CAESM)](https://transport.data.gouv.fr/datasets/gtfs-urbain-de-la-zone-sud) | CA de l'Espace Sud de la Martinique |
 | 81193 | [Réseau urbain de la zone Sud (CAESM)](https://transport.data.gouv.fr/datasets/gtfs-urbain-de-la-zone-sud) | CA de l'Espace Sud de la Martinique |
 | 80394 | [Réseau urbain de la zone Sud (CAESM)](https://transport.data.gouv.fr/datasets/gtfs-urbain-de-la-zone-sud) | CA de l'Espace Sud de la Martinique |
-| 81876 | [Réseau urbain RTCA](https://transport.data.gouv.fr/datasets/reseau-rtca) | CA Carcassonne Agglo |
-| 82664 | [Réseau urbain Zoom](https://transport.data.gouv.fr/datasets/reseauzoom-horaires-theoriques) | CA Le Grand Chalon |
-| 80613 | [Réseau urbain Transurbain](https://transport.data.gouv.fr/datasets/transurbain-evreux-portes-de-normandie) | CA Evreux Portes de Normandie |
 | 84281 | [Cars Région Loire - lignes 19 et 32](https://transport.data.gouv.fr/datasets/flux-gtfs-realtime-des-lignes-cars-region-loire-l19-et-l32-fournis-par-pysae) | CA Loire Forez Agglomération (LFA) |
-| 83372 | [Réseau urbain Artis](https://transport.data.gouv.fr/datasets/reseau-de-transport-artis) | CU d'Arras |
-| 81585 | [Réseau urbain du Pays de Gex](https://transport.data.gouv.fr/datasets/transports-publics-urbains-sur-le-territoire-de-la-ca-du-pays-de-gex-1) | CA du Pays de Gex |
-| 79352 | [Réseau urbain Choletbus](https://transport.data.gouv.fr/datasets/horaires-theoriques-reseau-choletbus) | CA Cholet Agglomération |
 | 83988 | [Réseau urbain Mouvéo](https://transport.data.gouv.fr/datasets/transports-en-commun-audomarois-1) | CA du Pays de Saint-Omer |
-| 83987 | [Réseau urbain Mouvéo](https://transport.data.gouv.fr/datasets/transports-en-commun-audomarois-1) | CA du Pays de Saint-Omer |
-| 79545 | [Réseau urbain Dinamo](https://transport.data.gouv.fr/datasets/reseau-urbain-dinamo) | CA Dinan Agglomération |
-| 81338 | [Réseau urbain et scolaire SEMO](https://transport.data.gouv.fr/datasets/semo-val-de-reuil-louviers-seine-eure-agglo) | CA Seine-Eure |
-| 79822 | [Réseau urbain et scolaire Sillages](https://transport.data.gouv.fr/datasets/lignes-regulieres-de-transports-sillages-en-pays-de-grasse-urbain-et-scolaire) | CA du Pays de Grasse |
-| 79821 | [Réseau urbain et scolaire Sillages](https://transport.data.gouv.fr/datasets/lignes-regulieres-de-transports-sillages-en-pays-de-grasse-urbain-et-scolaire) | CA du Pays de Grasse |
-| 80245 | [Réseau urbain Tempo Bus](https://transport.data.gouv.fr/datasets/agen-gtfs-urbain) | CA Agglomération d'Agen |
-| 79374 | [Réseau urbain Optymo](https://transport.data.gouv.fr/datasets/arrets-circuits-et-horaires-du-reseau-optymo-de-belfort) | CA Grand Belfort |
 | 80606 | [Réseau urbain de la zone Nord (CAP NORD)](https://transport.data.gouv.fr/datasets/gtfs-urbain-de-la-zone-nord-cap-nord) | CA du Pays Nord Martinique |
-| 82178 | [Réseau scolaire Start](https://transport.data.gouv.fr/datasets/thonon-agglomeration-donnees-gtfs) | CA Thonon Agglomération |
-| 83146 | [Navette estivale Andemu](https://transport.data.gouv.fr/datasets/andemu-gtfs-2025) | CA du Pays Ajaccien |
-| 83836 | [Réseau urbain Muvistrada](https://transport.data.gouv.fr/datasets/information-sur-les-transports-en-commun) | CA du Pays Ajaccien |
-| 83300 | [Réseau urbain Glazgo](https://transport.data.gouv.fr/datasets/reseau-urbain-glazgo) | CC Auray Quiberon Terre Atlantique |
-| 82999 | [Réseau urbain MonRéZO](https://transport.data.gouv.fr/datasets/arrets-horaires-et-parcours-theoriques-du-reseau-monrezo-cucm-gtfs-1) | CU Le Creusot Montceau-les-Mines |
-| 82555 | [Réseau urbain MAT](https://transport.data.gouv.fr/datasets/reseau-urbain-mat) | CA du Pays de Saint Malo Agglomération |
-| 82662 | [Réseau urbain Envia](https://transport.data.gouv.fr/datasets/donnees-statiques-et-temps-reels-reseau-envia) | CA d'Arles-Crau-Camargue-Montagnette |
-| 79687 | [Réseau urbain du Grand Albigeois](https://transport.data.gouv.fr/datasets/offre-de-transports-du-grand-albigeois-gtfs) | CA de l'Albigeois (C2A) |
-| 81522 | [Réseau urbain du Grand Albigeois](https://transport.data.gouv.fr/datasets/offre-de-transports-du-grand-albigeois-gtfs) | CA de l'Albigeois (C2A) |
-| 79728 | [Réseau urbain du Grand Albigeois](https://transport.data.gouv.fr/datasets/offre-de-transports-du-grand-albigeois-gtfs) | CA de l'Albigeois (C2A) |
-| 80655 | [Réseau urbain SNgo!](https://transport.data.gouv.fr/datasets/sngo-vernon-les-andelys-seine-normandie-agglo) | CA Seine Normandie Agglomération |
-| 82166 | [Réseau urbain TAC](https://transport.data.gouv.fr/datasets/donnees-tac-reseau-de-transport-de-grand-chatellerault-2025) | CA Grand Châtellerault |
-| 84327 | [Réseau urbain Vitobus](https://transport.data.gouv.fr/datasets/mova-ensemble-de-loffre-de-transport-collectif) | CA Vitré Communauté |
-| 84271 | [Réseau scolaire CA du Puy-en-Velay](https://transport.data.gouv.fr/datasets/fichier-gtfs-des-transports-scolaires-de-la-communaute-dagglomeration-du-puy-en-velay) | CA du Puy-en-Velay |
 | 83905 | [Réseau urbain Mobilité en Velay](https://transport.data.gouv.fr/datasets/fichier-gtfs-des-transports-urbains-de-la-communaute-dagglomeration-du-puy-en-velay) | CA du Puy-en-Velay |
-| 83906 | [Réseau urbain Mobilité en Velay](https://transport.data.gouv.fr/datasets/fichier-gtfs-des-transports-urbains-de-la-communaute-dagglomeration-du-puy-en-velay) | CA du Puy-en-Velay |
-| 83903 | [TAD réseau Mobilité en Velay](https://transport.data.gouv.fr/datasets/fichier-gtfs-des-transports-a-la-demande-de-la-communaute-dagglomeration-du-puy-en-velay) | CA du Puy-en-Velay |
-| 84120 | [Réseau urbain Transports Montalbanais](https://transport.data.gouv.fr/datasets/gtfs-de-la-societe-de-transport-urbain-du-grand-montauban-semtm) | CA Grand Montauban |
-| 82154 | [Réseau urbain TUS](https://transport.data.gouv.fr/datasets/transports-urbains-soissonnais-tus) | CA GrandSoissons Agglomération, CC Retz en Valois |
-| 80751 | [Réseau urbain TUC](https://transport.data.gouv.fr/datasets/donnees-gtfs-reseau-tuc-communaute-dagglomeration-de-cambrai) | CA de Cambrai |
-| 84156 | [Réseau urbain TréMA](https://transport.data.gouv.fr/datasets/offre-de-transport-du-reseau-trema-gtfs) | CA Mâconnais Beaujolais Agglomération |
-| 82704 | [Réseau urbain Pastel](https://transport.data.gouv.fr/datasets/bus-pastel-saint-quentin) | CA du Saint-Quentinois |
-| 79508 | [Réseau urbain Libellus](https://transport.data.gouv.fr/datasets/offre-de-transport-du-reseau-libellus-gtfs) | CA de Castres Mazamet |
-| 83762 | [Réseau urbain et scolaire Lila Presqu'ile](https://transport.data.gouv.fr/datasets/reseau-urbain-scolaire-lila) | CA de la Presqu'île de Guérande Atlantique (Cap Atlantique) |
-| 84189 | [Réseau scolaire SLAM](https://transport.data.gouv.fr/datasets/slam-scolaire-lignes-de-transports-scolaires-gtfs-saint-lo-agglo-rentree-2026-2027) | CA Saint-Lô Agglo |
-| 82196 | [Réseau urbain Le Passe Pont](https://transport.data.gouv.fr/datasets/reseau-urbain-le-passe-pont-communes-de-couffouleux-et-de-rabastens) | CA Gaillac-Graulhet |
-| 83042 | [Réseau urbain UGGO](https://transport.data.gouv.fr/datasets/donnees-transport-2024) | CA du Gard Rhodanien |
 | 83511 | [Réseau urbain Trans Sud](https://transport.data.gouv.fr/datasets/donnee-statistiques-transport) | CA Grand Sud Caraïbe |
-| 72361 | [Réseau urbain et scolaire Guingamp-Paimpol Mobilité](https://transport.data.gouv.fr/datasets/reseau-urbain-scolaire-guingamp-paimpol-mobilite) | CA Guingamp-Paimpol Agglomération de l'Armor à l'Argoat |
-| 82140 | [Réseau urbain Astrobus](https://transport.data.gouv.fr/datasets/astrobus-lisieux-normandie) | CA Lisieux Normandie |
 | 81365 | [Réseau urbain Horizon](https://transport.data.gouv.fr/datasets/reseau-de-bus-urbain-horizon) | CA Châteauroux Métropole |
-| 79559 | [Réseau urbain Zest](https://transport.data.gouv.fr/datasets/horaires-reseau-zest) | CA de la Riviera Française |
-| 83416 | [Réseau urbain Yégo](https://transport.data.gouv.fr/datasets/reseau-yego-macs) | CC Maremne Adour Côte Sud |
-| 84185 | [Navettes estivales Pornic Agglomération](https://transport.data.gouv.fr/datasets/navette-estivale-saison-2026) | CA Pornic Agglo Pays de Retz |
-| 84353 | [Navettes Pornic](https://transport.data.gouv.fr/datasets/gtfs-4) | CA Pornic Agglo Pays de Retz |
-| 79528 | [Réseau urbain Distribus](https://transport.data.gouv.fr/datasets/reseau-urbain-distribus) | CA Lamballe Terre et Mer |
-| 82545 | [Réseau urbain Montelibus](https://transport.data.gouv.fr/datasets/horaires-montelibus) | CA Montélimar Agglomération |
-| 82547 | [Réseau urbain RLV Mobilités](https://transport.data.gouv.fr/datasets/horaires-rlv-mobilites) | CA Riom Limagne et Volcans |
-| 78934 | [Réseau urbain Léo](https://transport.data.gouv.fr/datasets/reseau-de-transports-en-commun-de-la-communaute-dagglomeration-de-lauxerrois) | CA de l'Auxerrois |
-| 81227 | [Réseau urbain Tanéo](https://transport.data.gouv.fr/datasets/versions-des-horaires-theoriques-des-lignes-du-reseau-de-bus-au-format-gtfs) | CA de Nevers |
-| 83126 | [Réseau scolaire REDON Agglomération](https://transport.data.gouv.fr/datasets/transport-scolaire-redon-agglomeration-format-gtfs) | CA Redon Agglomération |
-| 83512 | [Réseau urbain RED](https://transport.data.gouv.fr/datasets/reseau-urbain-de-redon-agglomeration) | CA Redon Agglomération |
-| 83315 | [Réseau urbain CA2BM](https://transport.data.gouv.fr/datasets/reseau-ca2bm-a-compter-du-1er-juin-2025) | CA des Deux Baies en Montreuillois |
-| 83789 | [Réseau urbain et interurbain Trans'Agglo](https://transport.data.gouv.fr/datasets/reseau-de-transport-en-commun-trans-agglo-de-dlva) | CA Durance-Lubéron-Verdon Agglomération |
-| 83291 | [Réseau urbain et interurbain Trans'Agglo](https://transport.data.gouv.fr/datasets/reseau-de-transport-en-commun-trans-agglo-de-dlva) | CA Durance-Lubéron-Verdon Agglomération |
-| 84148 | [Réseau urbain TGL](https://transport.data.gouv.fr/datasets/horaires-theoriques-du-reseau-tgl) | CA Grand Longwy Agglomération |
-| 83396 | [Réseau urbain Arc-en-ciel - Périmètre Caudrésis-Catésis](https://transport.data.gouv.fr/datasets/gtfs-reseau-arc-en-ciel-secteur-nord-perimetre-caudresis-catesis) | CA du Caudrésis et du Catésis |
-| 83326 | [Réseau urbain Amelys](https://transport.data.gouv.fr/datasets/offre-de-transports-urbain-du-reseau-amelys-gtfs) | CA Montargoise et Rives du Loing (AME) |
-| 83962 | [Réseau urbain Via Bastia](https://transport.data.gouv.fr/datasets/via-bastia-1) | CA de Bastia |
-| 84230 | [Réseau urbain et scolaire - ToPAz](https://transport.data.gouv.fr/datasets/donnees-gtfs-reseau-topaz) | CA Terre de Provence |
-| 81898 | [Réseau urbain Intercom](https://transport.data.gouv.fr/datasets/horaires-du-reseau-de-bus-intercom-3) | CA du Grand Sénonais |
-| 84065 | [Réseau urbain Maelis](https://transport.data.gouv.fr/datasets/horaires-theoriques-et-reel-du-reseau-maelis-montlucon-communaute-gtfs) | CA Montluçon Communauté |
-| 84114 | [Réseau urbain Maelis](https://transport.data.gouv.fr/datasets/horaires-theoriques-et-reel-du-reseau-maelis-montlucon-communaute-gtfs) | CA Montluçon Communauté |
-| 84043 | [Navettes maritimes - UBA](https://transport.data.gouv.fr/datasets/uba-horaires-navettes-maritimes) | Andernos-les-Bains, Arcachon, La Teste-de-Buch, Lège-Cap-Ferret |
-| 83418 | [Réseau urbain Couralin](https://transport.data.gouv.fr/datasets/reseau-couralin-grand-dax-1) | CA du Grand Dax |
 | 83020 | [Réseau urbain TUNGT](https://transport.data.gouv.fr/datasets/reseau-transport-urbain-du-nord-grande-terre-1) | CA du Nord Grande Terre |
-| 81643 | [Réseau urbain Cherpa](https://transport.data.gouv.fr/datasets/cherpa-horaires-lignes-regulieres) | CA Agglo Pays d'Issoire |
-| 81175 | [Réseau urbain et scolaire Agglobus](https://transport.data.gouv.fr/datasets/transport-du-reseau-urbain-agglobus-et-de-transports-scolaires-gtfs) | CA Rodez Agglomération |
-| 64280 | [Réseau urbain SURF](https://transport.data.gouv.fr/datasets/reseau-urbain-surf) | CA Fougères Agglomération |
-| 81254 | [Réseau urbain Grandole Mobilités](https://transport.data.gouv.fr/datasets/reseau-de-transport-du-grand-dole) | CA du Grand Dole |
-| 80221 | [Réseau urbain Lyneo](https://transport.data.gouv.fr/datasets/gtfs-du-reseau-lyneo) | CA Chauny Tergnier La Fère |
-| 83775 | [Réseau urbain l'Bus](https://transport.data.gouv.fr/datasets/reseau-transport-urbain-de-bernay) | CC Intercom Bernay Terres de Normandie |
-| 84161 | [Réseau urbain l'Bus](https://transport.data.gouv.fr/datasets/reseau-transport-urbain-de-bernay) | CC Intercom Bernay Terres de Normandie |
-| 83793 | [Réseau urbain Fablio](https://transport.data.gouv.fr/datasets/gtfs-reseau-fablio-lignes-regulieres) | CA de la Région de Château-Thierry |
-| 82097 | [Réseau urbain Hilagobus et Gillobus](https://transport.data.gouv.fr/datasets/transport-urbain) | CA du Pays de Saint-Gilles-Croix-de-Vie |
-| 82094 | [Réseau scolaire de Flers](https://transport.data.gouv.fr/datasets/reseau-nemus) | CA Flers Agglo |
-| 83782 | [Réseau urbain Nemus](https://transport.data.gouv.fr/datasets/donnees-theoriques-du-reseau-urbain-de-flers-agglo-au-format-gtfs) | CA Flers Agglo |
-| 83820 | [Transport à la demande FLEXI'TUS](https://transport.data.gouv.fr/datasets/transport-a-la-demande-flexitus-1) | CA GrandSoissons Agglomération |
-| 83821 | [Transport scolaire SCOL'TUS](https://transport.data.gouv.fr/datasets/transport-scolaire-scoltus) | CA GrandSoissons Agglomération |
-| 83852 | [Réseau urbain Olé](https://transport.data.gouv.fr/datasets/offre-de-transport-du-reseau-ole-lunel-agglo-gtfs-gtfs-rt-netex) | CA Lunel Agglo |
-| 84326 | [Réseau urbain Yolé](https://transport.data.gouv.fr/datasets/reseau-transport-urbain-yole-bus-gtfs-1) | CC Challans-Gois Communauté |
-| 82660 | [Réseau urbain Côte&Bus](https://transport.data.gouv.fr/datasets/offre-de-transport-de-la-c-a-beaune-cote-sud-gtfs) | CA Beaune, Côte et Sud - Communauté Beaune-Chagny-Nolay |
-| 83872 | [Réseau scolaire CoqueliGO](https://transport.data.gouv.fr/datasets/gtfs-reseau-scolaire-coqueligo-annonay-rhone-agglo) | CA Annonay Rhône Agglo |
-| 83716 | [Réseau urbain CoqueliGO](https://transport.data.gouv.fr/datasets/gtfs-reseau-transport-urbain-coqueligo) | CA Annonay Rhône Agglo |
-| 82904 | [TAD réseau CoqueliGO](https://transport.data.gouv.fr/datasets/gtfs-transports-a-la-demande-tad-coqueligo) | CA Annonay Rhône Agglo |
 | 83891 | [Réseau urbain TMCO](https://transport.data.gouv.fr/datasets/gtfs-reseau-de-transport-tmco-3co-mayotte) | CC du Centre-Ouest |
 | 81367 | [Réseau urbain TUD](https://transport.data.gouv.fr/datasets/reseau-de-transport-urbains-dignois) | CA Provence-Alpes-Agglomération |
-| 83915 | [Réseau urbain TUD](https://transport.data.gouv.fr/datasets/reseau-de-transport-urbains-dignois) | CA Provence-Alpes-Agglomération |
-| 84205 | [Réseau urbain - Parc d'Activités du Val Drouette](https://transport.data.gouv.fr/datasets/ligne-reguliere-du-parc-dactivites-du-val-drouette-pem) | CC des Portes Euréliennes d'Ile de France |
-| 82189 | [Réseau urbain Elios](https://transport.data.gouv.fr/datasets/elios-transports-urbains-du-grand-villeneuvois) | CA du Grand Villeneuvois |
-| 84232 | [Réseau urbain BAAG](https://transport.data.gouv.fr/datasets/regie-des-transports-baag-gtfs) | CA de la Baie de Somme |
-| 82312 | [Réseau urbain Cosibus](https://transport.data.gouv.fr/datasets/cosibus-coutances-mer-et-bocage) | CC Coutances Mer et Bocage |
-| 83578 | [Réseau urbain ARVI](https://transport.data.gouv.fr/datasets/gtfs-rentree) | CC Cluses-Arve et Montagnes |
-| 80680 | [Réseau urbain DeepMob](https://transport.data.gouv.fr/datasets/deepmob-dieppe-maritime) | CA de la Région Dieppoise |
-| 84357 | [Réseau scolaire Tiva](https://transport.data.gouv.fr/datasets/tiva-scolaire-secondaires-intravire-intercom-de-la-vire-au-noireau-2026-2027-1) | CC Intercom de la Vire au Noireau |
-| 84358 | [Réseau scolaire Tiva](https://transport.data.gouv.fr/datasets/tiva-scolaire-secondaires-intravire-intercom-de-la-vire-au-noireau-2026-2027-1) | CC Intercom de la Vire au Noireau |
-| 83846 | [Réseau urbain TIVA](https://transport.data.gouv.fr/datasets/tiva-urbain-reseau-urbain-a-vire-intercom-de-la-vire-au-noireau-2025-2026) | CC Intercom de la Vire au Noireau |
-| 83770 | [TAD réseau Tiva](https://transport.data.gouv.fr/datasets/tiva-a-la-demande-service-de-transport-a-la-demande-intercom-de-la-vire-au-noireau-2025-2026) | CC Intercom de la Vire au Noireau |
-| 81179 | [Réseau urbain PondiBUS](https://transport.data.gouv.fr/datasets/reseau-urbain-pondibus) | CC Pontivy Communauté |
-| 82874 | [Réseau urbain Le TACO](https://transport.data.gouv.fr/datasets/le-taco-1) | CC Coeur du Var |
 | 79551 | [Réseau urbain Transp’Or](https://transport.data.gouv.fr/datasets/offre-transport-en-commun-du-reseau-transpor-gtfs) | CA du Pays de l'Or |
-| 84099 | [Réseau urbain Transp’Or](https://transport.data.gouv.fr/datasets/offre-transport-en-commun-du-reseau-transpor-gtfs) | CA du Pays de l'Or |
-| 82721 | [Réseau urbain Néva](https://transport.data.gouv.fr/datasets/neva-granville-terre-et-mer) | CC de Granville, Terre et Mer |
-| 82715 | [Réseau urbain TCVO](https://transport.data.gouv.fr/datasets/transport-en-commun-de-la-ville-dorange-ccpop-1) | CC Pays d'Orange en Provence |
 | 84105 | [Transport urbain C'Bus](https://transport.data.gouv.fr/datasets/cbus-5) | CC Châteaubriant-Derval |
 | 79274 | [Réseau urbain et scolaire T'CAP](https://transport.data.gouv.fr/datasets/reseau-urbain-interurbain-et-scolaire-de-la-communaute-dagglomeration-privas-centre-ardeche) | CA Privas Centre Ardèche |
-| 79272 | [Réseau urbain et scolaire T'CAP](https://transport.data.gouv.fr/datasets/reseau-urbain-interurbain-et-scolaire-de-la-communaute-dagglomeration-privas-centre-ardeche) | CA Privas Centre Ardèche |
-| 81342 | [Réseau urbain et scolaire T'CAP](https://transport.data.gouv.fr/datasets/reseau-urbain-interurbain-et-scolaire-de-la-communaute-dagglomeration-privas-centre-ardeche) | CA Privas Centre Ardèche |
-| 84342 | [Réseau urbain EVA'D](https://transport.data.gouv.fr/datasets/donnees-du-reseau-evad-1) | CC Pays d'Evian Vallée d'Abondance |
-| 83746 | [Réseau urbain EVA'D](https://transport.data.gouv.fr/datasets/donnees-du-reseau-evad-1) | CC Pays d'Evian Vallée d'Abondance |
-| 84278 | [Réseau urbain Evidence](https://transport.data.gouv.fr/datasets/donnees-gtfs-du-reseau-de-transports-public-du-grand-cahors) | CA du Grand Cahors |
-| 84235 | [Réseau urbain OBC](https://transport.data.gouv.fr/datasets/ligne-de-bus-obc) | CC de l'Oust à Brocéliande |
-| 84245 | [Réseau urbain PLM](https://transport.data.gouv.fr/datasets/bus-plm) | CC Le Grand Charolais |
-| 83756 | [Réseau urbain Compagnie d'Autobus de Monaco](https://transport.data.gouv.fr/datasets/gtfs-3) | Monaco |
-| 82311 | [Réseau urbain Ficibus](https://transport.data.gouv.fr/datasets/ficibus-fecamp-caux-littoral) | CA Fécamp Caux Littoral Agglomération |
-| 82554 | [Réseau urbain Le Vib'](https://transport.data.gouv.fr/datasets/reseau-urbain-le-vib) | CC Vierzon-Sologne-Berry |
-| 84277 | [Navettes Nav'esapce](https://transport.data.gouv.fr/datasets/navespace) | CC Coeur de Savoie |
-| 84276 | [Réseau urbain Mont'bus](https://transport.data.gouv.fr/datasets/montbus-transport-bus-montmelian) | CC Coeur de Savoie |
-| 83383 | [Réseau urbain ça roule](https://transport.data.gouv.fr/datasets/arrets-lignes-regulieres-reseau-de-transport-urbain-a-autun) | CC du Grand Autunois Morvan |
-| 82415 | [Réseau urbain ECLA Mobilité](https://transport.data.gouv.fr/datasets/ecla-lons-agglo-mobilites) | CA ECLA (Espace Communautaire Lons Agglomération) |
-| 82315 | [Réseau urbain Argentan Bus](https://transport.data.gouv.fr/datasets/argentanbus-argentan-intercom) | CC Terres d'Argentan Interco |
-| 80092 | [Réseau urbain Jybus](https://transport.data.gouv.fr/datasets/offre-de-transports-jybus-a-rumilly) | CC Rumilly Terre de Savoie |
-| 82310 | [Réseau urbain Le Bus](https://transport.data.gouv.fr/datasets/le-bus-pont-audemer-val-de-risle) | CC de Pont-Audemer / Val de Risle |
-| 25381 | [Réseau urbain l'agglobus](https://transport.data.gouv.fr/datasets/reseau-lagglo-bus-de-lagglo-foix-varilhes) | CA L'Agglo Foix-Varilhes |
-| 81222 | [Réseau urbain moova](https://transport.data.gouv.fr/datasets/horaires-theoriques-du-reseau-moova-communaute-dagglomeration-de-vesoul-gtfs) | CA de Vesoul |
-| 81539 | [Navette de Montbrison et de Saint Just Saint Rambert](https://transport.data.gouv.fr/datasets/navettes-de-loire-forez-agglomeration) | Montbrison, Saint-Just-Saint-Rambert |
-| 79151 | [Réseau urbain Brévibus](https://transport.data.gouv.fr/datasets/reseau-urbain-brevibus) | CC du Sud Estuaire |
-| 83978 | [Réseau urbain Mio](https://transport.data.gouv.fr/datasets/fiches-horaires-reseau-urbain-mio-ccmillaugrandscausses) | CC de Millau Grands Causses |
-| 82689 | [Réseau urbain Villéo Retzéo](https://transport.data.gouv.fr/datasets/donnees-de-mobilite) | CC Retz en Valois |
-| 83981 | [Réseau maritime Transmanche Ferries](https://transport.data.gouv.fr/datasets/transmanche-ferries) | Dieppe |
-| 79483 | [Réseau urbain agglo'Bus](https://transport.data.gouv.fr/datasets/agglobus) | CA du Grand Guéret |
-| 83155 | [TAD ligne Arrens-Marsous - Lourdes](https://transport.data.gouv.fr/datasets/tad-arrens-marsous-lourdes) | CC Pyrénées Vallées des Gaves, Lourdes |
-| 79537 | [Réseau urbain Réso](https://transport.data.gouv.fr/datasets/reseau-urbain-reso) | CC du Pays Sabolien |
-| 82711 | [Réseau urbain Hobus](https://transport.data.gouv.fr/datasets/hobus-honfleur) | CC du Pays de Honfleur-Beuzeville |
-| 81975 | [Réseau urbain Vikibus](https://transport.data.gouv.fr/datasets/vikibus-yvetot-normandie) | CC Yvetot Normandie |
-| 81177 | [Navette estivale SNGO! Giverny Vernon - Gare SNCF](https://transport.data.gouv.fr/datasets/giverny-vernon-gare-sncf) | Giverny, Vernon |
-| 82309 | [Réseau urbain MOCA](https://transport.data.gouv.fr/datasets/moca-communaute-de-communes-caux-austreberthe) | CC Caux - Austreberthe |
-| 82150 | [Réseau urbain CVL Mobilité](https://transport.data.gouv.fr/datasets/reseau-cvlmobilite-plan-de-transport-theorique-ligne-a-format-gtfs) | CC Chinon, Vienne et Loire |
-| 79814 | [Réseau urbain Neobus](https://transport.data.gouv.fr/datasets/horaires-theoriques-du-reseau-neobus-communaute-de-communes-de-louest-vosgien-gtfs) | CC de l'Ouest Vosgien |
-| 81455 | [Réseau urbain et interurbain Altigo](https://transport.data.gouv.fr/datasets/donnees-de-transport-en-commun-reseau-altigo-communaute-de-communes-du-brianconnais-format-gtfs) | CC du Briançonnais |
-| 84055 | [Réseau urbain ARAVIS Bus](https://transport.data.gouv.fr/datasets/aravis-bus-hiver-2025-2026) | CC des Vallées de Thônes |
-| 83755 | [Réseau urbain ARAVIS Bus](https://transport.data.gouv.fr/datasets/aravis-bus-hiver-2025-2026) | CC des Vallées de Thônes |
 | 22408 | [Réseau urbain TUB](https://transport.data.gouv.fr/datasets/transport-urbain-du-bassin) | CC Decazeville Communauté |
 | 80253 | [Réseau urbain TUB](https://transport.data.gouv.fr/datasets/transport-urbain-du-bassin) | CC Decazeville Communauté |
-| 11492 | [Réseau urbain TUB](https://transport.data.gouv.fr/datasets/transport-urbain-du-bassin) | CC Decazeville Communauté |
-| 84030 | [Navettes estivales Chorges - Chanteloube](https://transport.data.gouv.fr/datasets/navette-chorges-chanteloube-ete-2026-reseau-vai) | CC Serre-Ponçon |
 | 83736 | [Navettes hivernales réseau Vaï](https://transport.data.gouv.fr/datasets/navettes-stations-hiver-2025-2026-reseau-vai) | CC Serre-Ponçon |
-| 84175 | [Réseau urbain Vaï Embrun](https://transport.data.gouv.fr/datasets/reseau-vai-embrun) | CC Serre-Ponçon |
-| 82583 | [Réseau urbain La Navette (Gaillac)](https://transport.data.gouv.fr/datasets/reseau-urbain-la-navette-commune-de-gaillac) | Gaillac |
-| 83203 | [Réseau urbain estival Biscabus](https://transport.data.gouv.fr/datasets/biscabus) | Biscarrosse |
-| 83258 | [Réseau urbain 3CMA](https://transport.data.gouv.fr/datasets/transport-urbain-3cma-bus) | CC Coeur de Maurienne Arvan |
-| 82663 | [Réseau urbain Chamonix](https://transport.data.gouv.fr/datasets/gtfs-reseau-chamonix-mobilite) | CC de la Vallée de Chamonix-Mont-Blanc |
-| 84018 | [Bacs Ecouflant/Cantenay-Epinard et Pruillé](https://transport.data.gouv.fr/datasets/bacs-de-ecouflant-cantenay-epinard-et-pruille) | Cantenay-Épinard, Longuenée-en-Anjou, Écouflant |
-| 82584 | [Réseau urbain La Navette (Graulhet)](https://transport.data.gouv.fr/datasets/reseau-urbain-la-navette-commune-de-graulhet) | Graulhet |
-| 83312 | [Navettes estivales réseau DIGO](https://transport.data.gouv.fr/datasets/reseau-digo-cote-landes-nature) | CC Côte Landes Nature |
-| 84234 | [Réseau urbain Bastibus](https://transport.data.gouv.fr/datasets/reseau-urbain-villefranche-de-rouergue) | Villefranche-de-Rouergue |
-| 82998 | [Navette estivale Corté - vallée de la Restonica](https://transport.data.gouv.fr/datasets/gtfs-transport-via-corsica-corte-a-la-vallee-de-la-restonica-ligne-c13) | CC du Centre Corse |
-| 79576 | [Réseau urbain Nosbus](https://transport.data.gouv.fr/datasets/reseau-urbain-nosbus) | Nogent-le-Rotrou |
-| 83189 | [Navette estivale CVL Mobilité](https://transport.data.gouv.fr/datasets/reseau-cvlmobilite-plan-de-transport-theorique-la-navette-lete-a-chinon-format-gtfs) | Chinon |
-| 82604 | [Navettes saisonnières de la CC du Guillestrois et du Queyras](https://transport.data.gouv.fr/datasets/reseau-de-transports-collectifs-de-la-ccgq) | CC du Guillestrois et du Queyras |
-| 83848 | [Funiculaire des Arcs](https://transport.data.gouv.fr/datasets/funiculaire-des-arcs) | Bourg-Saint-Maurice |
-| 84133 | [Navettes estivales La Rosière](https://transport.data.gouv.fr/datasets/navettes-la-rosiere) | Bourg-Saint-Maurice |
-| 83626 | [Navettes saisonnières Bourg-Saint-Maurice](https://transport.data.gouv.fr/datasets/navettes-bourg-saint-maurice) | Bourg-Saint-Maurice |
 | 81549 | [Navettes du Giffre](https://transport.data.gouv.fr/datasets/les-navettes-du-giffre-horaires-hiver-2023-2024) | Châtillon-sur-Cluses, La Rivière-Enverse, Morillon, Samoëns, Sixt-Fer-à-Cheval,  |
-| 81535 | [Réseau urbain Lislenbus](https://transport.data.gouv.fr/datasets/reseau-urbain-lislenbus-commune-de-lisle-sur-tarn) | Lisle-sur-Tarn |
-| 83642 | [Navette Pontorson – Le Mont-Saint-Michel](https://transport.data.gouv.fr/datasets/navette-pontorson-le-mont-saint-michel) | Beauvoir, Le Mont-Saint-Michel, Pontorson |
-| 83787 | [Navettes Skibus Vallée des Belleville](https://transport.data.gouv.fr/datasets/skibus-vallee-des-belleville) | Les Belleville |
-| 84102 | [Navettes hivernales Skibus Courchevel](https://transport.data.gouv.fr/datasets/skibus-courchevel-hiver) | Courchevel |
-| 84308 | [Transport par câble - Courchevel](https://transport.data.gouv.fr/datasets/transport-urbain-par-cable-courchevel-hiver-2026-2027) | Courchevel |
-| 83744 | [Transport par câble hivernal Courchevel](https://transport.data.gouv.fr/datasets/transport-urbain-par-cable-hiver-2025-26) | Courchevel |
-| 83989 | [Navettes hivernales des 2 Alpes](https://transport.data.gouv.fr/datasets/gtfs-les-2alpes-saison-hiver-2026-2027) | Les Deux Alpes |
-| 82682 | [Navette saisonnière Méribus](https://transport.data.gouv.fr/datasets/meribus-ete) | Les Allues |
-| 83994 | [Télécabine Eau d'Olle Express (Allemond - Oz)](https://transport.data.gouv.fr/datasets/telecabine-eau-dolle-express-allemond-oz) | Allemond, Oz |
-| 84203 | [Navette saisonnière Col'ette](https://transport.data.gouv.fr/datasets/navette-colette-savoie-les-saisies) | Hauteluce |
 <!-- end of missing -->
 
 ## Tiles, residents and paths
@@ -605,7 +561,7 @@ Built with `walking/unpack_country.py country-data/france data/france/work borde
 - **Eurostar Paris - Bruxelles** is only in the French file; the Belgian one does not have it. That file has a second train at 6:03 beside the one at 6:13, both arriving at 7:35; kept as published.
 - **No through trip** where two files meet with more than two minutes between: there one changes, by the ordinary change times.
 - **Deutschlandticket:** in France only the regional trains to Wissembourg and Lauterbourg (Deutschlandtarifverbund, conditions of June 2025, section 3.2: Berg (Pfalz) - Lauterbourg, Schweighofen - Wissembourg). TGV, ICE, Intercités and Eurostar never count; the French file names them by route codes such as "651A".
-- **Corsica** has no value from the mainland: no file has a ferry to it.
+- **Corsica** is reached by the ships from Marseille only (see "Gaps").
 - **Ferries to Ireland and Great Britain, trains to Switzerland, Italy and Spain** end at the stop abroad until those countries are joined.
 
 ## For the owner
@@ -647,8 +603,8 @@ Built with `walking/unpack_country.py country-data/france data/france/work borde
 
 | | open | odbl (published) | full (kept back) |
 |---|---|---|---|
-| Stations | 60,537 | 116,340 | 138,797 |
+| Stations | 60,537 | 135,416 | 138,797 |
 | Tiles, coarse and fine | 2,868,203 | 2,868,203 | 2,868,203 |
-| Walks from tiles to stations | 18,818,359 | 18,645,395 | 19,600,576 |
+| Walks from tiles to stations | 18,818,359 | 23,010,703 | 19,600,576 |
 
-`country-data/france/` holds 305 MB: 130 MB border strips, 78 MB timetable, 70 MB tiles, 14 MB outline, 13 MB stations and days; no file is above 78 MB. The site itself needs about 83 MB of it. The walking tables took 9 minutes and 5 GB of memory, the search for water about 9 minutes.
+`country-data/france/` holds 334 MB: 130 MB border strips, 87 MB timetable, 81 MB tiles, 14 MB outline, 15 MB stations and days; no file is above 87 MB. The site itself needs about 83 MB of it. The walking tables took 9 minutes and 5 GB of memory, the search for water about 9 minutes.
