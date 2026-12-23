@@ -33,6 +33,10 @@ Eight fresh language-model helpers, **not people**, each saw one phone picture w
 
 **How good is this evidence?** The calculation is solid. The test is small: two helpers per legend and picture, two pictures, no person. I looked for the second picture on purpose, after the first had shown no difference. It is the case of a meeting place, one of the two main uses.
 
+## Checked
+
+The page's full check (`checks/site/region_page_check.js`, quick mode, Chromium, laptop and phone) passes all 21 checks with the four trials of this branch built in: dots, legend words, grey land, legend colours. No script errors.
+
 ## What speaks against it
 
 - The legend looks paler, and its fields differ less from each other.
