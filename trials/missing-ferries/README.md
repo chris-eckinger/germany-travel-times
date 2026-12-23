@@ -9,3 +9,5 @@ Results: `ideas/missing-ferries.md`. All read a scratch folder named in the envi
 5. `look.py`: the table.
 
 Inputs 2 to 4 also use the tables of `trials/one-line-missing/prepare.py` and the places of `trials/hidden-borders/pick.py`.
+
+Other countries: `street_map.py` on each country's extract, then `countries.py COUNTRY...` (Denmark with Ireland, Finland with the Netherlands, Norway with Sweden, Great Britain alone), `countries.c`, `countries_look.py`. They use the merged tables of `trials/hidden-borders/countries_make.py`.

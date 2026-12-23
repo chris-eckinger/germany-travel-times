@@ -50,6 +50,31 @@ Notes:
 - The nearby ferry Godesberg-Niederdollendorf announces a stop from 14 December 2026 while the same page says "running". Not on this list, but worth a look if it is in our timetable.
 - The other canal ferries run day and night too and are free, but change nothing in the trial except Kudensee a little.
 
+## Other countries
+
+The same comparison with the merged timetable of all countries (one weekday; 7:10, 11:25 and 16:15; places up to 60 km apart, in the neighbourhood of the ferries tried). Only car ferries that the street map says take cars. "Tried" are those with stops within 1.5 km of both landings, no direct trip between them, and at most 90 minutes of crossing.
+
+| Country | Car ferries on the street map | A ship or bus already does it | Too far from stops | Tried | What is left |
+|---|---|---|---|---|---|
+| **Denmark, Sweden** | 50 and 65 | 11 and 24 | 22 and 26 | 15 and 13 | **Helsingør-Helsingborg**, far ahead of all others; then Hundested-Rørvig and Hvalpsund-Sundsøre |
+| Norway | 340 | 238 | 41 | 56 | a few island ferries north of Stavanger, one to three pairs of places each; most look like further branches of lines we have |
+| Great Britain | 59 | 42 | 5 | 11 | Troon-Brodick, which does not sail from 19 January to 25 March 2027. Arran's main ferry from Ardrossan is in our data |
+| Ireland | 10 | 6 | 2 | 2 | nothing for January (Rathmullan-Buncrana: one pair of places; season not checked) |
+| Netherlands | 54 | 9 | 27 | 18 | only Eemshaven-Borkum, with a guessed interval of 30 minutes; the real ship is much rarer, so the gain is overstated. The river ferries change nothing |
+| Finland | 80 | 22 | 56 | 2 | nothing |
+
+(The columns do not always add up: a few were closed at the hours tried or cross for longer than 90 minutes.)
+
+**Helsingør-Helsingborg** was already known to be missing (note on Sweden in `countries.json`). New is the size: **1,054 of the 24,700 pairs of places tried get at least 5 minutes faster, half of these by more than 45 minutes, up to 132.** Today the map sends people from Helsingør to Helsingborg round by the bridge at Copenhagen. This one ferry matters more than all German ones together.
+
+Hours on the operators' own pages (23 December 2026):
+
+| Ferry | Hours | Every | Crossing | On foot |
+|---|---|---|---|---|
+| [Helsingør-Helsingborg](https://www.oresundslinjen.dk/) | **hours not readable** on the [timetable page](https://www.oresundslinjen.dk/fartplan); morning to night | 20 min | [20 min](https://www.oresundslinjen.com/timetable) | [yes, 59 kroner in 2027](https://www.oresundslinjen.dk/priser) |
+| [Hvalpsund-Sundsøre](https://hvalpsund-sundsoere.vesthimmerland.dk/sejlplanen), winter table to 30 June | from Sundsøre Mon-Fri 5:45-20:15, Sat 7:45-21:15, Sun 8:15-21:15; from Hvalpsund 15 min later | 30 min | not stated (street map: 11 min) | not stated |
+| [Hundested-Rørvig](https://hundested-roervig.dk/en) | **not readable**, the table is shown week by week | half-hourly in summer; winter not stated | 25 min | not stated |
+
 ## Limits
 
 - The interval is a guess where the street map has none: 10 minutes on rivers, 30 on longer crossings.
@@ -57,3 +82,4 @@ Notes:
 - Passenger-only ferries (the other part of the 756 without a counterpart) were not tried; many run in summer only.
 - One place per 9 km square: people living at the landing gain more often than the table shows.
 - Straight lines for the walk to the landing.
+- Other countries: long ferries without a stated interval were given 30 minutes, too often for most, so their gain is overstated. Longer journeys (over 60 km) and night ships were not looked at.
