@@ -103,7 +103,8 @@ async function prepareSetting(name, countries) {
   setting.places = [];
   for (const { offset, file } of [{ offset: 0, file: manifest.stations.file.file }, { offset: 0, file: manifest.stations.file.file }, ...countries.parts.map((part) => ({ offset: part.offset, file: part.stations.file }))]) {
     const container = readContainerDirectory(await fetchDataFile(file)), isTrain = await unpackStream(container, "train_station"), servedDays = await unpackStream(container, "served_days");
-    for (;;) { const own = Math.floor(random() * isTrain.length), station = offset + own; if (isTrain[own] && servedDays[own] === 15 && canonical[station] === station && setting.footpaths.offsets[station + 1] - setting.footpaths.offsets[station] >= 3) { setting.places.push(station); break; } }
+    const hasTrains = isTrain.some((mark, own) => mark && servedDays[own] === 15);           // Iceland and Cyprus have none: any stop then
+    for (;;) { const own = Math.floor(random() * isTrain.length), station = offset + own; if ((isTrain[own] || !hasTrains) && servedDays[own] === 15 && canonical[station] === station && setting.footpaths.offsets[station + 1] - setting.footpaths.offsets[station] >= 3) { setting.places.push(station); break; } }
   }
   return setting;
 }
