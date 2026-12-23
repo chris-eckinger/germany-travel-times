@@ -1,0 +1,18 @@
+diff --git a/web/regionmap.js b/web/regionmap.js
+--- a/web/regionmap.js
++++ b/web/regionmap.js
+@@ -99,7 +99,13 @@
+   const knowsStops = (chunk) => hasWalks(chunk) && Boolean(!index.regions[chunk.region].setWalks || chunk.geometry.knowsSets);
+   const newChunk = (region, name) => ({ region, name, geometry: null, isOutlineAsked: false, isAsked: false, minutes: new Map(), asked: new Set(), sums: null, values: null, valuesFor: "", colours: null, coloursFor: "", times: null, seenAt: 0, wasInView: false, smallest: Infinity, largest: -Infinity });
+   function chunkOf(region, name) { let held = chunks.get(region); if (!held) chunks.set(region, held = { worker: -1 }); return held[name] || (held[name] = newChunk(region, name)); }
+-  function workerFor(region) { let held = chunks.get(region); if (!held) chunks.set(region, held = { worker: -1 }); if (held.worker < 0) { held.worker = loadOfWorker.indexOf(Math.min(...loadOfWorker)); loadOfWorker[held.worker] += index.regions[region].tiles; } return workers[held.worker]; }
++  // A view holds neighbouring cells: each goes to the worker with the fewest tiles nearby, so that all workers have a part of every view.
++  function leastNearby(region) {
++    const near = loadOfWorker.map((load) => load / 1e6), [latitude, longitude] = index.regions[region].middle;       // the whole load only decides where nothing is near
++    for (const [other, { worker }] of chunks) if (worker >= 0 && other !== region) { const { middle, tiles } = index.regions[other], away = (middle[0] - latitude) ** 2 + ((middle[1] - longitude) * 0.6) ** 2; near[worker] += tiles / (1 + 4 * away * away); }
++    return near.indexOf(Math.min(...near));
++  }
++  function workerFor(region) { let held = chunks.get(region); if (!held) chunks.set(region, held = { worker: -1 }); if (held.worker < 0) { held.worker = leastNearby(region); loadOfWorker[held.worker] += index.regions[region].tiles; } return workers[held.worker]; }
+   function* everyChunk() { for (const held of chunks.values()) for (const name of CLASSES) if (held[name]) yield held[name]; }
+   // Where a tile stands: { chunk, at }, or null while its chunk is not there.
+   function placeOf(tile) {

@@ -1,0 +1,54 @@
+diff --git a/web/main.js b/web/main.js
+--- a/web/main.js
++++ b/web/main.js
+@@ -1170,7 +1170,7 @@
+   addEventListener("pagehide", () => markLongRun(false));
+ 
+   const made = await createRegionMap({
+-    mapView, isPhone: isPhoneDevice(), ticketNow: () => state.ticketMode,
++    mapView, isPhone: isPhoneDevice(), ticketNow: () => state.ticketMode, kindNow: () => state.kindOfDay,
+     getRegions: async (mark, folder) => { await described; const regions = regionsInUse = await openRegions(countryIndex, manifest, mark, folder); if (regions) countries = regions.countries; renderStartNote(); return regions; },
+     onChange(what) {
+       if (!regionMap) return;
+diff --git a/web/regionmap.js b/web/regionmap.js
+--- a/web/regionmap.js
++++ b/web/regionmap.js
+@@ -30,7 +30,7 @@
+ 
+ // getRegions(mark, folder): resolves to what regionsets.js opened (the timetables cut into regions, the countries, the additional sets), or regions.js without sets. mark: of the index.
+ // onChange(what): "tiles", "values" (new values somewhere), "done" (everything in view is there), "search" (progress), "failed".
+-export async function createRegionMap({ mapView, isPhone, getRegions, onChange, ticketNow = () => "all", folder = "regions/" }) {
++export async function createRegionMap({ mapView, isPhone, getRegions, onChange, ticketNow = () => "all", kindNow = () => "weekday", folder = "regions/" }) {
+   const limits = isPhone ? { isPhone, workers: 2, helpers: 2, megabytes: 50, fullMegabytes: 8, searches: 6, idleMilliseconds: 1500, unpacked: 16, packsAtOnce: true, keptMegabytes: 200, coarseMegabytes: 50, quietMegabytes: 45 }
+     : { isPhone, workers: Math.max(1, Math.min(4, (navigator.hardwareConcurrency || 2) - 1)), helpers: 3, megabytes: 80, fullMegabytes: 200, searches: 40, idleMilliseconds: 180000, unpacked: 40, keptMegabytes: 600, coarseMegabytes: 80, quietMegabytes: 75 };
+   const orderLoading = fetchDataFile(folder + "stations-map.bin").then(numbersOfSteps), shapesLoading = fetchDataFile(folder + "shapes.bin").then(readContainerDirectory), index = await downloadJson(folder + "index.json");
+@@ -167,7 +167,7 @@
+   };
+   // Small files and tables every first place needs, fetched once the map stands: after the click each step of it would wait for the map's painting.
+   let isReadied = false;
+-  const readyForPlaces = () => { if (isReadied) return; isReadied = true; stationsReady().then(async (regions) => { openKept(); if (!(navigator.connection && navigator.connection.saveData)) for (const file of [regions.engine, regions.shared[ticketNow()]]) await fetchDataFile(file); }).catch(() => {}); };   // a failure is reported when a place needs them
++  const readyForPlaces = () => { if (isReadied) return; isReadied = true; if (!isPhone && !searchFor && !target.size) searchWorkerFor({ kindOfDay: kindNow(), ticketMode: ticketNow() }).catch(() => {}); stationsReady().then(async (regions) => { openKept(); if (!(navigator.connection && navigator.connection.saveData)) for (const file of [regions.engine, regions.shared[ticketNow()]]) await fetchDataFile(file); }).catch(() => {}); };   // a failure is reported when a place needs them
+   // On a slow line every file that is not needed yet stands in the way of those a new place needs. So there the walks of the view come one file
+   // at a time while nothing is searched, and with a place the finer ones wait until its times for their region are there.
+   // The first large file tells the speed. Until it is there, the rule holds.
+@@ -196,7 +196,7 @@
+     const wanted = searchFor, regions = await stationsReady(); if (searchFor !== wanted || search) return search;
+     const worker = search = new Worker(new URL("regionsearch.js", import.meta.url), { type: "module" }), { yesterday = job.kindOfDay, tomorrow = job.kindOfDay } = settings.daysAround[job.kindOfDay] || {};
+     worker.onmessage = ({ data }) => { if (worker === search) fromSearch(data); }; worker.onerror = (event) => fail(event.message || "the search stopped");
+-    worker.postMessage({ type: "start", regions, countries: regions.countries || null, tiles: null, ticketMode: job.ticketMode, tableKinds: [yesterday, job.kindOfDay, tomorrow], helperCount: limits.helpers, usualSpeed: usualSpeed() });
++    worker.postMessage({ type: "start", regions, countries: regions.countries || null, tiles: null, ticketMode: job.ticketMode, tableKinds: [yesterday, job.kindOfDay, tomorrow], helperCount: limits.helpers, usualSpeed: usualSpeed(), isAhead: !target.size });
+     return worker;
+   }
+   function endSearch() { clearTimeout(idleTimer); lists.forget(); if (search) search.terminate(); search = starting = null; searchFor = ""; if (state.searching) { state.searching.raw = []; state.searching.packed = []; state.searching.isBegun = false; state.searching = null; } }
+diff --git a/web/regionsearch.js b/web/regionsearch.js
+--- a/web/regionsearch.js
++++ b/web/regionsearch.js
+@@ -235,6 +235,8 @@
+   }
+   await ready;
+   helpers[helpers.length - 1].ask({ job: "prepare", part: sharedPart() }).catch(() => {});      // it is needed soon; a failure shows when it is
++  // Started before there is a place: the regions with additional timetables can be made ready too.
++  if (message.isAhead) for (const unit of joins.keys()) if (helperOfUnit(unit) !== tableHelper()) helperOfUnit(unit).ask({ job: "prepare", part: partOf(unit) }).catch(() => {});
+   report({ type: "ready", loadSeconds: (performance.now() - started) / 1000, memoryBytes: memoryBytes() });
+ }
+ async function changeTiles(message) {

@@ -204,3 +204,44 @@ The figures above come from Node and older code. The live page (21 countries, 47
 - **Tiles outside the view:** at zoom 9 nine of ten tiles worked out lie outside it, partly on purpose (a margin for dragging). For Germany the page works out only the coarsest tiles, so the counts of all tiles do not compare.
 
 Not checked: phones, several places, a slow connection, the other direction. The runs loaded the page anew each time, so the timetables came over the network.
+
+### What makes the view wait, and three patches (23 December, night)
+
+Base: the published state 2e0a2f2 with the patch for quicker first colours (af298024). Served from the same computer, Chromium, 4 cores, 1,440 x 900, Frankfurt, from the place, weekday, Rhine-Main at zoom 9. The time counts from the click on "Show travel times from here".
+
+**The waiting list per cell is not needed.** The patch for quicker first colours already waits only for the search regions that the loaded tiles of a cell walk to. That is finer than a list per cell, so no second one was built.
+
+**Where the time goes.** With time stamps in every worker (one typical run, seconds after the click): search program starts until 0.8, the place's own region until 1.4, **rounds between the shared table and the regions with the additional timetables (Paris, Lyon) until 2.9**, first region ready at 3.2, tiles until 5.3. The tile step took so long because one of three workers had six of the eight cells and one had none.
+
+**Three patches** (`trials/regions/page-patches/`), each on top of the one before. Six runs each, taking turns; middle (lowest to highest), seconds:
+
+| | First colours | Whole view |
+|---|---|---|
+| Published state with quicker first colours | 4.0 (3.9-4.3) | 7.0 (6.4-7.5) |
+| 1. Neighbouring cells to different workers | 3.9 (2.9-4.9) | 5.8 (4.5-6.9) |
+| 2. Search program started before the click | 3.2 (2.6-3.5) | 5.1 (3.9-5.9) |
+| 3. Regions out of view wait | 2.9 (2.6-3.5) | 4.2 (3.7-5.0) |
+
+The spreads overlap between neighbouring rows; between the first and the last row they do not. In an earlier series of five runs the published state without any patch took 4.0 (3.3-4.5) and 5.8 (4.9-6.9), and with quicker first colours 3.9 (2.9-4.0) and 6.3 (4.8-7.0): on a fast line that patch alone brings no measurable gain here. It was made for slow lines.
+
+**Phone** (emulated phone size on this computer, so not a phone's speed; trial version of patches 1 and 3; three runs each, middle):
+
+| | All regions, as today | Only regions something needs |
+|---|---|---|
+| Whole view, both stays | 7.3 and 7.5 s | 5.4 and 6.1 s |
+| Regions searched, after three moves | 49 | 22 |
+| Processor time until 20 s after the view | 38 s | 15 s |
+| Move to Hannover / Paris / Berlin after 2 s | 1.2 / 3.0 / 1.0 s | 1.6 / 1.7 / 1.0 s |
+| The same after 20 s | 1.2 / 1.9 / 0.7 s | 1.6 / 2.2 / 1.0 s |
+| Highest memory of one process | 1.18-1.39 GB | 1.14-1.17 GB |
+
+Waiting only 5 seconds and then searching the rest saves little (35 s of processor time after 20 s): the saving comes from not searching at all.
+
+**Same values.** Published state against all patches: five cases (Frankfurt, Paris, Strasbourg as places; from and to; all connections and D-Ticket only; computer and phone size) with nine views each, among them the borders at Strasbourg, Aachen, Basel, Zittau and Geneva, Paris, Lyon and all of Germany. 134,492 values compared, none different. In the view of Germany up to 115 of 3,600 points have a value on one side only: fine tiles that happen to be still in memory. That number also changes between two runs of the published page.
+
+**Open:**
+- Patch 3 on a phone: the search of a place never ends by itself. So it is not kept for the next visit, the coarse colours outside the view are not made ahead, and the helpers keep their memory. That is a decision, not only a measurement.
+- Zooming far out right after the first view then has to search the missing regions. Not timed.
+- Patch 2 loads the timetables' first files for visitors who never choose a place.
+- Several places: as today, the rest is searched before the next place begins. Not timed. Real phones, Safari, slow lines, changes of day or ticket during a search: not tested.
+- The rounds for Paris and Lyon cost about 1.4 s for every place, also far away from there. Starting regions with the first answer and handing them over only if the last answer is the same would be exact; it needs a fourth helper to gain much. Not built.
