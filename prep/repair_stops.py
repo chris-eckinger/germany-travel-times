@@ -35,7 +35,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import duckdb
 
-from spread_times import concerns, share_out, spread
+from spread_times import share_out, spread_line
 
 connection = duckdb.connect(sys.argv[1])
 connection.execute(f"PRAGMA memory_limit='{os.environ.get('PREP_MEMORY', '4GB')}'")
@@ -129,9 +129,10 @@ for entry in [entry for path in sys.argv[2:] if os.path.exists(path) for entry i
         trips.setdefault(row[0], []).append(row)
     for calls in trips.values():
         arrives, leaves = [row[2] for row in calls], [row[3] for row in calls]
-        if concerns(arrives, leaves):
-            kilometres = [math.hypot((b[4] - a[4]) * 111.195, (b[5] - a[5]) * 111.195 * math.cos(math.radians(a[4]))) for a, b in zip(calls, calls[1:])]
-            changed.append([(arrive, leave, row[0], row[1]) for row, arrive, leave in zip(calls, *spread(arrives, leaves, kilometres))])
+        kilometres = [math.hypot((b[4] - a[4]) * 111.195, (b[5] - a[5]) * 111.195 * math.cos(math.radians(a[4]))) for a, b in zip(calls, calls[1:])]
+        times = spread_line(entry, arrives, leaves, kilometres)
+        if times:
+            changed.append([(arrive, leave, row[0], row[1]) for row, arrive, leave in zip(calls, *times)])
     if changed:
         connection.executemany("UPDATE stop_times SET arrival_seconds = ?, departure_seconds = ? WHERE trip_id = ? AND stop_sequence = ?", [row for trip in changed for row in trip])
         print(f"  line {entry['line']} of {entry['operator']}: {len(changed)} trips spread")
