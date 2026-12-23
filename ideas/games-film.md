@@ -12,7 +12,7 @@ Working note, 23 December 2026. `SPEC.md` ranks above it. Nothing here is on the
 | 8 | **Kept winners:** look only at the walks that were best for an earlier place | method | found once and stored: 58% of the walks, 99.98% right in the mean of the day, **but single hours up to 4 hours too long, unnoticed**; not used for the published lists, at most for a first quick picture |
 | 9 | **Several old pictures, and in every area the one that fits** | method | one new place with 0.7% of the tiles: 97% right instead of 95% |
 | 10 | **Find the places where the old picture is no longer true,** and work out only those exactly | method | of the times more than an hour off, 79 to 95% are gone after 20% of the areas (chosen at random: about 20%); a rest stays |
-| 11 | **Zoomed out: let populated tiles win their middle pixel** | method | Germany: 95% instead of 88% of residents see their own tile's colour, Sweden 83% instead of 66 to 70%; no new data, 20 to 45 ms per painting; on the page that loads by region less (Germany 82 to 84%, Sweden 70 to 81%); well reached land looks somewhat larger than it is |
+| 11 | Zoomed out: let populated tiles win their middle pixel | method | **dropped by the owner:** nobody can make out their own tile at that zoom, and near land looks too large. Measured: Germany: 95% instead of 88% of residents see their own tile's colour, Sweden 83% instead of 66 to 70%; no new data, 20 to 45 ms per painting; on the page that loads by region less (Germany 82 to 84%, Sweden 70 to 81%); well reached land looks somewhat larger than it is |
 | 4 | **Who holds the memory** | measurement | not our tiles: the street map's library fills up to a level and stays there |
 | 5 | A coarse picture of everything, always held | method | works, but adds nothing once idea 2 is there |
 | 6 | Swap the picture while it moves | inspiration | not tested with people |
@@ -248,7 +248,11 @@ The first picture is 97.7 to 98.2% right after 0.10 to 0.14 s. But the search be
 
 **Fewer hours instead** (`few-hours.py`): work out only 4 of the 16 hours and take the rest from old pictures. Only 79 to 90% right, with 8 hours 91 to 95%. Dropped; the session on physics has a better version with fitted weights (92% from 4 hours).
 
-## 11. Zoomed out: paint the tiles with more residents last (games; a literal method)
+## 11. Zoomed out: paint the tiles with more residents last (games; a literal method): dropped
+
+**Dropped by the owner on 23 December 2026,** both the middle pixel and the tile with most residents standing for its cell. The measure used below, residents who see the colour of their own tile, says little when nobody can make out their own tile at that zoom; and well reached land would look larger than it is. The figures stay as a record.
+
+**The question to ask first from now on:** would a visitor notice it, and would they miss it?
 
 **The principle.** When many small things fall into one pixel, a game engine decides on purpose which of them is seen. Without a decision it is chance, and fine lines break up.
 
