@@ -4,7 +4,9 @@
 
 Independent of the Rust program: its own snapping, its own shortest-path search (heapq), its own access rule
 (all stations within 800 m; per kind of day the 3 nearest beyond among the stations served on it; not the train station;
-farther stops by line: up to 2 km, train stations up to 4 km, where a line calls that calls at no nearer station of the list).
+farther stops by line: up to 2 km, train stations up to 4 km, where a line calls that calls at no nearer station of the list;
+all up to 4 km while fewer than 20 lines call at the list).
+Not repeated: the stops around a point where nobody may get on or off (Germany: tiles near the Harz railways may differ by them).
 It looks only 4 km around each tile, so it checks every entry up to 4 km and skips tiles whose list needs more.
 Then the same for the footpaths of as many random stations.
 """
@@ -147,13 +149,19 @@ while checked_tiles < tile_count:
         beyond += [(station, centimetres) for centimetres, station in ranked if centimetres > settings["access_metres"] * 100 and served[station] >> day & 1][:settings["nearest_beyond_count"]]
     chosen = dict(within + beyond)
     if by_line:
-        listed, seen = set(chosen) | {station for station, (_, kind) in table.items() if kind & 4}, {}
-        for centimetres, station in ranked:
-            limit = settings["line_train_metres"] if stations["flag"][station] & 1 else settings["line_metres"]
-            if station in listed:
-                brings_new(seen, station)
-            elif centimetres <= limit * 100 and brings_new(seen, station):
-                chosen[station] = centimetres
+        nearest_trains = {station for station, (_, kind) in table.items() if kind & 4}
+        for few_lines in (0, settings.get("few_lines", 0)):      # the ordinary choice, then what comes on top while few lines call
+            listed, seen = set(chosen) | nearest_trains, {}
+            for centimetres, station in ranked:
+                if station in listed:
+                    brings_new(seen, station)
+                    continue
+                if few_lines:
+                    allowed = len(seen) < few_lines and settings["line_metres"] * 100 < centimetres <= settings["line_far_metres"] * 100 and not stations["flag"][station] & 1
+                else:
+                    allowed = centimetres <= settings["line_train_metres" if stations["flag"][station] & 1 else "line_metres"] * 100
+                if allowed and brings_new(seen, station):
+                    chosen[station] = centimetres
     expected = {station: math.ceil(centimetres / centimetres_per_second) for station, centimetres in chosen.items()}
     from_table = {station: seconds for station, (seconds, kind) in table.items() if kind & 19}
     if expected != from_table:

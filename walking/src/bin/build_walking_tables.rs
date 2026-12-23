@@ -23,6 +23,7 @@ const KIND_NEAREST_BEYOND: u8 = 2; // one of the nearest few beyond it
 const KIND_NEAREST_TRAIN: u8 = 4; // the nearest train station
 const KIND_STRAIGHT_LINE: u8 = 8; // straight line times detour factor, not a real path
 const KIND_BY_LINE: u8 = 16; // farther, but a line calls there that calls at no nearer station of the list
+const KIND_AROUND_POINT: u8 = 32; // a stop near a point where nobody may get on or off, which the old list had as a way there
 const POINT_LIMIT_CENTIMETRES: u32 = 1_000_000; // how far around a point where nobody may get on or off its tiles are looked for
 const NOT_SNAPPED: u16 = u16::MAX;
 const UNREACHED: u32 = u32::MAX;
@@ -89,7 +90,7 @@ fn read_settings(arguments: &[String]) -> Settings {
         line_train_centimetres: (number("line-train-metres", 4_000.0) * 100.0) as u32,
         line_footpath_centimetres: (number("line-footpath-metres", 1_000.0) * 100.0) as u32,
         line_far_centimetres: (number("line-far-metres", 4_000.0) * 100.0) as u32,
-        few_lines: number("few-lines", 0.0) as usize,
+        few_lines: number("few-lines", 20.0) as usize,
     };
     assert!(options.is_empty(), "unknown options: {:?}", options.keys());
     settings
@@ -811,10 +812,13 @@ fn main() {
                         return false;
                     }
                     seen.clear();
-                    for station in access_lists[tile].iter().map(|entry| entry.1).chain(candidates[offsets[tile]..offsets[tile + 1]].iter().map(|entry| entry.1)) {
-                        seen.add(lines, station as usize);
+                    // Only what is nearer than the far stops counts: a train station far away may have many lines.
+                    for &(centimetres, station) in access_lists[tile].iter().map(|entry| (entry.0, entry.1)).collect::<Vec<_>>().iter().chain(&candidates[offsets[tile]..offsets[tile + 1]]) {
+                        if centimetres <= settings.line_centimetres {
+                            seen.add(lines, station as usize);
+                        }
                     }
-                    seen.count() < settings.few_lines || candidates[offsets[tile]..offsets[tile + 1]].iter().any(|entry| entry.0 > settings.line_centimetres)
+                    seen.count() < settings.few_lines
                 },
             )
             .collect();
@@ -855,35 +859,50 @@ fn main() {
             || SeenLines::new(line_count),
             |seen, (tile, entries)| {
                 let mut found = candidates[offsets[tile]..offsets[tile + 1]].to_vec();
-                found.extend_from_slice(&far_candidates[far_offsets[tile]..far_offsets[tile + 1]]);
+                let far = &far_candidates[far_offsets[tile]..far_offsets[tile + 1]];
                 let around = &around_points[around_points.partition_point(|entry| (entry.0 as usize) < tile)..];
                 let around = &around[..around.partition_point(|entry| entry.0 as usize == tile)];
                 for &(_, stop, centimetres) in around {
                     if !found.iter().any(|entry| entry.1 == stop) {
-                        found.push((centimetres, stop));       // farther than the limits by line
+                        // Farther than the limits by line. The way itself where it was looked for, else the way past the point.
+                        found.push((far.iter().find(|entry| entry.1 == stop).map_or(centimetres, |entry| entry.0), stop));
                     }
                 }
-                if found.is_empty() {
-                    return;
-                }
-                found.sort_unstable();
-                seen.clear();
-                let (own, mut at) = (std::mem::take(entries), 0);
-                for (centimetres, station) in found {
-                    while at < own.len() && (own[at].0, own[at].1) <= (centimetres, station) {
-                        seen.add(lines, own[at].1 as usize);
-                        entries.push(own[at]);
-                        at += 1;
+                // From near to far through the list and the stops found: `choose` says as what a stop comes in, if at all.
+                let mut merge = |mut found: Vec<(u32, u32)>, choose: &dyn Fn(&mut SeenLines, u32, u32) -> Option<u8>| {
+                    if found.is_empty() {
+                        return;
                     }
-                    let is_around = around.iter().any(|entry| entry.1 == station);
-                    if !is_around && centimetres > near_limit(station as usize) && seen.count() >= settings.few_lines {
-                        continue;
+                    found.sort_unstable();
+                    seen.clear();
+                    let (own, mut at) = (std::mem::take(entries), 0);
+                    for (centimetres, station) in found {
+                        while at < own.len() && (own[at].0, own[at].1) <= (centimetres, station) {
+                            seen.add(lines, own[at].1 as usize);
+                            entries.push(own[at]);
+                            at += 1;
+                        }
+                        if !own.iter().any(|entry| entry.1 == station) {
+                            if let Some(kind) = choose(seen, centimetres, station) {
+                                entries.push((centimetres, station, kind));
+                            }
+                        }
                     }
-                    if !own.iter().any(|entry| entry.1 == station) && (seen.add(lines, station as usize) || is_around) {
-                        entries.push((centimetres, station, KIND_BY_LINE));
+                    entries.extend_from_slice(&own[at..]);
+                };
+                merge(found, &|seen, centimetres, station| {
+                    if centimetres <= near_limit(station as usize) && seen.add(lines, station as usize) {
+                        Some(KIND_BY_LINE)
+                    } else if around.iter().any(|entry| entry.1 == station) {
+                        Some(KIND_AROUND_POINT)
+                    } else {
+                        None
                     }
-                }
-                entries.extend_from_slice(&own[at..]);
+                });
+                // Only then the farther stops of a list with few lines: they come on top and take no other stop's place.
+                merge(far.to_vec(), &|seen, _, station| {
+                    (seen.count() < settings.few_lines && seen.add(lines, station as usize)).then_some(KIND_BY_LINE)
+                });
             },
         );
         eprintln!(

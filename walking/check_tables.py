@@ -55,7 +55,7 @@ for path in sorted(glob.glob(f"{folder}/tiles-*.bin")):
     chosen_by_line = (kind & 16) > 0
     expect(not chosen_by_line.any() or settings.get("by_line"), f"{path}: entries by line in tables without lines")
     expect(np.all(seconds[chosen_by_line] >= access_seconds_limit) and np.all(served[station[chosen_by_line]] > 0), f"{path}: an entry by line within the access distance or where nobody can get on or off")
-    expect(np.all(seconds[chosen_by_line] <= np.ceil(max(settings.get("line_metres", 0), settings.get("line_train_metres", 0)) / speed)), f"{path}: an entry by line beyond its limit")
+    expect(np.all(seconds[chosen_by_line] <= np.ceil(max(settings.get("line_metres", 0), settings.get("line_train_metres", 0), settings.get("line_far_metres", 0) if settings.get("few_lines") else 0) / speed)), f"{path}: an entry by line beyond its limit")
     expect(np.all(seconds[beyond] >= access_seconds_limit), f"{path}: 'beyond' entry inside the access distance")
     expect(np.all(seconds[train & ~within & ~beyond & ~straight] <= train_seconds_limit), f"{path}: nearest train station beyond its search limit")
     expect(np.all(np.bincount(tile_of_entry[beyond], minlength=tile_count) <= settings["nearest_beyond_count"] * day_count), f"{path}: too many 'beyond'")

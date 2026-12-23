@@ -19,14 +19,14 @@ walking/walks_by_line.sh <built folder> <walk graph folder> <tiles.bin> <output 
 `<built folder>` holds the stations and the four service-day files (`data/<country>/built` or `country-data/<country>/built`), `<walk graph folder>` and `<tiles.bin>` are those the country's tables were built from before. Options a country used before stay the same. Then pack as before; `pack_own_tables.py` takes walks over open water out, the new ones too. `build_country.sh <country> walking` does the same by itself, links included.
 
 - **Points where nobody may get on or off are left out** of the lists of the tiles. A stop counts as served on a kind of day only when somebody may get on or off there (`hop_flags`), not when a train merely passes.
-- **Farther stops:** beyond today's list (all within 800 m, 3 beyond, the nearest train station) a tile gets, from near to far, every stop up to 2 km and every train station up to 4 km where a line calls that calls at no nearer stop of its list.
+- **Farther stops:** beyond today's list (all within 800 m, 3 beyond, the nearest train station) a tile gets, from near to far, every stop up to 2 km and every train station up to 4 km where a line calls that calls at no nearer stop of its list. Then, **while fewer than 20 lines call at its nearer stops, every such stop up to 4 km** comes on top, not only train stations (`--few-lines`, `--line-far-metres`).
 - **Farther changes on foot:** up to 1,000 m instead of 500, by the same rule, kept both ways when one end needs them.
 - **A line** (`station_lines.rs`) is a sequence of stations that a trip follows; it belongs to a busier one that shares at least half of its calls. Getting on, getting off, the four kinds of day, and with or without the Deutschlandticket count apart.
 - Nothing that was in a list goes, except those points. They still served as a way: a walk may go on from there along one footpath. So the stops within 500 m of such a point come into the lists it was in; without that, one tile in Wernigerode became up to 5 minutes slower.
-- A few values (0 to 202 of 39 million per place) still rise by a minute. That is the engine, not the tables: of two ways to continue it keeps one, and the parts for getting on (90, 120, 150 s) differ. With equal parts none rises (three places, `trials/walks/real_tables.c`).
+- A few values (0 to 202 of 39 million per place) still rise by a minute. That is the engine, not the tables: of two ways to continue it keeps one, and the parts for getting on (90, 120, 150 s) differ. Never more than one minute in eight places both ways; with equal parts none rises (two places, `trials/walks/real_tables.c`, measured before the 20 lines were added).
 - `make_station_input.py stations` writes `<stations>.lines` beside the station list, and `build_walking_tables` stops when it is missing. So the **service days have to be built before the walks**. `--without-lines` gives the old tables, for comparing.
-- Limits: `--line-metres`, `--line-train-metres`, `--line-footpath-metres`. `--few-lines 20` also takes every stop up to 4 km while a list has fewer than 20 lines; not used, see `trials/walks/README.md`.
-- Germany's mixed set (1,619,098 tiles) took 148 s and 4.4 GB, Finland 137 s and 1.2 GB, Luxembourg 2 s. The search from a tile now goes on for 100,000 nodes before the slow common search takes over (`--search-nodes`), which gives the same lists much sooner.
+- Limits: `--line-metres`, `--line-train-metres`, `--line-footpath-metres`.
+- Germany's mixed set (1,619,098 tiles) took 166 to 242 s and 4.5 GB beside other work, Finland 249 s and 1.2 GB, Luxembourg 1 s. The search from a tile now goes on for 100,000 nodes before the slow common search takes over (`--search-nodes`), which gave the same lists in Finland and Luxembourg and is much faster.
 - Checked with `check_tables.py`, and with `check_against_plain_search.py`, which repeats the choice with a program of its own.
 
 ## What is built
@@ -156,7 +156,7 @@ Streams of a tiles part (`content` = `tiles`). Tile *t* of part *p* is tile `fir
 | `access_offsets` | u32 | tiles + 1 | The access list of tile *t* is the entries `access_offsets[t]` … `access_offsets[t+1]` − 1 of the three streams below. Every tile has at least one entry. |
 | `access_stations` | i32 | entries | Station number. |
 | `access_seconds` | u16 | entries | Walking time in seconds, sorted within a tile. |
-| `access_kinds` | u8 | entries | Bits: 1 = within 800 m; 2 = one of the 3 nearest beyond on at least one kind of day; 4 = the nearest train station on at least one kind of day; 8 = straight-line stand-in, not a real path; 16 = farther, chosen by line. |
+| `access_kinds` | u8 | entries | Bits: 1 = within 800 m; 2 = one of the 3 nearest beyond on at least one kind of day; 4 = the nearest train station on at least one kind of day; 8 = straight-line stand-in, not a real path; 16 = farther, chosen by line; 32 = near a point where nobody may get on or off, for which it stands in. |
 | `snap_metres` | u16 | tiles | Straight distance from the centre to its graph node, already included in the seconds. 65535 = not snapped (does not occur in the current files). |
 | `flags` | u8 | tiles | 1 = the list of this tile holds straight-line stand-in entries (all of it, or the entries for some kinds of day). |
 

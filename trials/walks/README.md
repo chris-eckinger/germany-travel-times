@@ -40,22 +40,29 @@ Share of residents x hours with another colour step, mean of the eight places:
 
 ## On real paths (23 December, later)
 
-The proposal is built: `walking/README.md`, "Chosen by line". Lists 'v' and changes up to 1,000 m by line, all on real paths, compared with the old rule on the same paths (`real_tables.c`; Monday to Thursday, 24 hours):
+The proposal is built: `walking/README.md`, "Chosen by line". All on real paths, compared with the old rule on the same paths (`real_tables.c`; Monday to Thursday, 24 hours, all tiles). Share of residents x hours with another colour step, to / from the place:
 
-| Place | Estimate, to / from | Real paths, to / from |
-|---|---|---|
-| Berlin Alexanderplatz | 1.4 / 1.5% | 1.0 / 1.1% |
-| Köln Hbf | - | 1.9 / 2.0% |
-| München-Aubing | - | 1.2 / 1.5% |
-| Hamburg-Bergstedt | - | 1.6 / 1.5% |
-| Oberursel | 2.4 / 2.8% | 1.9 / 1.9% |
-| Emmerich | - | 1.3 / 3.1% |
-| Dobbertin | 0.8 / 1.0% | 0.6 / 0.8% |
-| Schierke | 1.2 / 2.3% | 1.0 / 2.1% |
+| Place | Estimate | Real paths, by line | and up to 4 km where fewer than 20 lines call (**built**) |
+|---|---|---|---|
+| Berlin Alexanderplatz | 1.4 / 1.5% | 1.0 / 1.1% | 1.2 / 1.4% |
+| Köln Hbf | - | 1.9 / 2.0% | 2.2 / 2.3% |
+| München-Aubing | - | 1.2 / 1.5% | 1.4 / 1.7% |
+| Hamburg-Bergstedt | - | 1.6 / 1.5% | 1.9 / 2.0% |
+| Oberursel | 2.4 / 2.8% | 1.9 / 1.9% | 2.1 / 2.2% |
+| Emmerich | - | 1.3 / 3.1% | 1.5 / 3.3% |
+| Dobbertin | 0.8 / 1.0% | 0.6 / 0.8% | 0.7 / 0.9% |
+| Schierke | 1.2 / 2.3% | 1.0 / 2.1% | 3.3 / 3.7% |
 
-Share of residents x hours with another colour step. 12.5 instead of 10.8 million list entries (+15%), 893,092 instead of 378,826 footpaths. Search about 1.2 to 2 times as long, tile step 1.1 to 1.5 times (native, shared machine).
+List entries: 10.8 million before, 12.5 by line, 15.5 as built (+43%); footpaths 378,826 and 893,092. No value rises by more than 1 minute, and at most 196 of 39 million rise at all.
 
-**Longer lists where few lines call** (`--few-lines`): not used. With 20 lines the lists grow by another 17%. Ten places drawn from the 32% of residents whose lists grow gain 0.1 to 0.2% each way, two of them 0.7 and 1.3% one way; eight places drawn from everybody 0.1 to 0.2%. Schierke gains 2.3 / 1.5% more, by one bus stop 3.8 km away in Braunlage. With 10 lines (+3%) Schierke and Dobbertin gain at most 0.03%.
+By hand (a plain search forwards, `trace.c` with the real tables of the middle column): Gotha, Hersdorfplatz to Berlin at 20:15 takes 4 h 26 instead of 9 h 39, by 29 min on foot to Gotha station. Berlin to Heligoland at 03:15 takes 10 h instead of 34 h, by 9 min on foot from the bus to the ferry. Both as estimated.
+
+**Longer lists where few lines call.** 42% of residents live where such a list grows. 40 places drawn from them, compared with the choice by line alone:
+
+- The middle one gains 0.2 / 0.3%, the average one 1.3 / 1.2%. Few gain very much: 8 of the 40 more than 1% in one direction. The most is 31%, for journeys to Langscheid on the Sorpe lake, whose list gets five more stops 2.2 to 3.8 km away.
+- A first draw of ten places had shown too little of this.
+- Why 20 lines: in an earlier build, which still missed some of these stops, 15 lines lost the place with the largest gain and 10 lost most. Not repeated with the final build; more than 20 not tried.
+- The farther stops come on top of the ordinary choice. Chosen together with it, a nearer stop of "the same" line could push out a train station, and single values rose by hours.
 
 ## How the engine treats two walks in a row
 

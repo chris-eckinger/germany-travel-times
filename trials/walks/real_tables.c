@@ -32,6 +32,7 @@ int main(int count, char **arguments) {
                 if (scan(direction, t->offsets[place + 1] - t->offsets[place], t->stations + t->offsets[place], t->seconds + t->offsets[place], 1) < 0) stop("scan", ""); double middle = now_seconds();
                 evaluate_tiles(tile_count, t->offsets, t->stations, t->seconds, direct_walk, 0, result[c]); step[c] = now_seconds() - middle; search[c] = middle - started; }
             char label[200]; snprintf(label, sizeof label, "%d %s search %.2f > %.2f tiles %.2f > %.2f", place, direction ? "from" : "to", search[0], search[1], step[0], step[1]); compare(label, result[0], result[1]);
+            int most = 0; for (size_t at = 0; at < 24 * (size_t)tile_count; at++) if (result[1][at] - result[0][at] > most) most = result[1][at] - result[0][at]; printf("    largest rise %d min\n", most);
             int shown = 0; for (int32_t tile = 0; tile < tile_count && shown < 3; tile++) for (int hour = 0; hour < 24 && shown < 3; hour++) { const size_t at = 24 * (size_t)tile + (size_t)hour; if (result[1][at] > result[0][at]) { printf("    WORSE tile %d hour %d: %d > %d\n", tile, hour, result[0][at], result[1][at]); shown++; } } } }
     return 0;
 }
