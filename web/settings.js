@@ -15,6 +15,7 @@ export const settings = {
   // Main stations whose name in the timetable leaves out the town.
   mainStationsWithoutTown: [{ town: "Stuttgart", latitude: 48.784, longitude: 9.1815 }, { town: "München", latitude: 48.14, longitude: 11.561 }],
   searchTypingPauseMilliseconds: 400,
+  searchWaitForStationsMilliseconds: 4000,           // the site's own station names are waited for so long when the address search has answered
   searchSpacingMilliseconds: 1000,                   // at most one request per second
   searchWaitMilliseconds: 5000,
   searchSecondTryMilliseconds: 500,                  // a request that fails is sent once more after this pause
@@ -166,12 +167,10 @@ export const TICKET_MODES = [{ key: "all", label: "All connections" }, { key: "d
 //   { key: "strength", label: "Tile strength", options: [{ key: "68", label: "68%" }, { key: "80", label: "80%" }], default: "68" }
 // key is the part of the address (&strength=80), default the option that is the page's own setting. The code the trial
 // changes asks trialChoice(key). restarts: true for one that the page has to start again for.
-// look: what to look for, one short sentence. What a trial needs before it shows anything stands in trialNeeds (main.js).
+// look: what to look for, one short sentence.
 export const TRIALS = [
   { key: "everywhere", label: "All countries", options: [{ key: "off", label: "As now" }, { key: "on", label: "Always on" }], default: "off", restarts: true,
     look: "Every country is on the map from the start, without choosing. The page starts again for it; the fast loading is still being built." },
-  { key: "compare", label: "Compare", options: [{ key: "off", label: "As now" }, { key: "on", label: "With a tile" }], default: "off",
-    look: "Tap a tile and press “Compare with here”: the map shows minutes shorter (blue) or longer (orange) than there." },
   { key: "drawing", label: "Hexagons drawn by", options: [{ key: "canvas", label: "As now" }, { key: "graphics", label: "Graphics processor" }], default: "canvas",
     look: "Move and zoom the map: it should run more smoothly. The colours stay the same. Where the device cannot do it, the page draws as before." },
 ];

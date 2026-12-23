@@ -1,0 +1,8 @@
+Buses of Cyprus (NPT Nicosia, EMEL Limassol, LPT Larnaca, OSEA Famagusta, OSYPA Pafos, Intercity Buses, Pame Express): Public Works Department of Cyprus, national access point, CC BY 4.0. Downloaded on 23 December 2026.
+https://traffic4cyprus.org.cy/dataset/publictransportstatic
+
+https://creativecommons.org/licenses/by/4.0/ - changed: merged into one timetable and moved to the German clock.
+
+Residents: Kontur Population, Kontur, CC BY 4.0. https://data.humdata.org/organization/kontur
+
+border-strip.bin, land.geojson and walking times: © OpenStreetMap contributors, ODbL. https://www.openstreetmap.org/copyright
