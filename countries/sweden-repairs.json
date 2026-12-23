@@ -1,0 +1,29 @@
+{
+  "about": "Stops the timetable puts in the wrong place, and pairs that look impossible but are right; read by prep/repair_stops.py and checks/wrong_stations_live.py.",
+  "repairs": [
+    {"stop": "Wroclaw Dworzec autobusowy", "position": [51.09691, 17.035755], "why": "The file puts it 280 km too far north (53.615, 17.597); a coach from Katowice would need 386 km in 145 minutes. Position of the same bus station in Germany's timetable."},
+    {"stop": "Zagreb Autobusni Kolodvor", "position": [45.803417, 15.992278], "why": "The file puts it in Tyrol (47.064, 11.758). Position of the same bus station in Germany's timetable."},
+    {"stop": "Århus H", "position": [56.150441, 10.20476], "why": "The file puts it 32 km away (56.308, 10.627). Position of Aarhus H in Denmark's timetable."},
+    {"stop": "Hamburg Airport", "position": [53.632515, 10.006598], "why": "The file puts it 10 km north of the airport (53.726, 9.987). Position of the airport's stop in Germany's timetable."}
+  ],
+  "explained": [
+    {"stops": ["Centralv/Sjövägen Vittangi", "Merasjärvi"], "why": "Both stops lie in line on the road. One bus has 4 minutes for 17.8 km, the others 8 or 9; its 30 km from stop before to stop after take 25 minutes."},
+    {"stops": ["Kengis väg 99", "Kassa väg 99"], "why": "Both stops lie in line on the road. One bus has 5 minutes for 17.1 km, the others 7 to 15; 24 km around it take 17 minutes."},
+    {"stops": ["Koskats väg 97", "Vuollerim Folkets Hus"], "why": "Both stops lie in line on the road. One bus has 5 minutes for 16.6 km, others 6, 18 or 22; 53 km around it take 48 minutes."},
+    {"stops": ["Mertajärvi väg 45", "Karesuando Södra"], "why": "Both stops lie in line on the road. One evening bus has the same minute at both, 14.5 km apart, the other way takes 12; it is shown up to 12 minutes early at Karesuando Södra and Arctic Grill, and is right again at Karesuando Dosan."},
+    {"stops": ["Slagnäs bensinstation", "Gasa"], "why": "Both stops lie in line on the road. One bus has 3 minutes for 13.2 km, the other way 16; 30 km around it take 35 minutes."},
+    {"stops": ["Mattisudden vsk väg 97", "Själlarim väg 97"], "why": "Both stops lie in line on the road. One bus has 3 minutes for 12.9 km, the others 5 to 9; 40 km around it take 29 minutes."},
+    {"stops": ["Övre Sandsele", "Björkheden"], "why": "Both stops lie in line on the road. One bus has 3 minutes for 10.1 km, others up to 9; 18 km around it take 15 minutes."},
+    {"stops": ["Peräjävaara vsk Väg 395", "Erkheikki Byn"], "why": "Both stops lie in line on the road. Three buses have 2 minutes for 9.8 km, two have 9; 17 km around it take 17 minutes."},
+    {"stops": ["Kälen", "Jävre Gamla affären"], "why": "Both stops lie in line on the road. One bus has 2 minutes for 9.6 km, the others 9 to 19; 16 km around it take 16 minutes."},
+    {"stops": ["Norrgård", "Tannsele"], "why": "Both stops lie in line on the road. One bus has 2 minutes for 8.8 km, the others 10 or 11; 28 km around it take 28 minutes."},
+    {"stops": ["Sörgård", "Abborrviken"], "why": "Both stops lie in line on the road. One bus has 2 minutes for 8.3 km, the others 6 or 7; 46 km around it take 33 minutes."},
+    {"stops": ["Ridstallet", "Kopparnäs"], "why": "Both stops lie in line on the road. The only bus has 2 minutes for 8.2 km; 11 km around it take 8 minutes."},
+    {"stops": ["Nedre Rosinedal", "vsk Trollberget"], "why": "Both stops lie in line on the road. Ten buses have 2 minutes for 7.7 km, the others 4 to 6; 16 km around it take 12 minutes."},
+    {"stops": ["Kauppinen Byn", "Poikkijärvi"], "why": "The bus turns off to Poikkijärvi and back. One has 1 minute for 5.1 km, the others 5; 12 km around it take 21 minutes."},
+    {"stops": ["Hästkullen", "Kroktorp"], "why": "Both stops lie in line on the road. One bus has 1 minute for 5.1 km, others 3 or 5; 11 km around it take 10 minutes."},
+    {"stops": ["Båröd", "Sörgård"], "why": "Both stops lie in line on the road. The only bus has the same minute at both, 4.1 km apart; it reaches the next stop, 0.6 km on, 6 minutes later."},
+    {"stops": ["Granö Tegsnäset E12", "Hednäs E12"], "why": "Both stops lie in line on the road. One bus has the same minute at both, 3.9 km apart, the others 2 to 6; 10 km around it take 7 minutes."},
+    {"stops": ["Grohed", "Bratteröds bro"], "why": "Both stops lie in line on the road. Two buses have the same minute at both, 3.1 km apart, the others 1 to 6; 7 km around it take 5 minutes."}
+  ]
+}

@@ -56,14 +56,7 @@ The calendar runs from 17 December 2026 to 17 December 2027 and thins out from t
 
 - Trips are whole. Trains and coaches to Denmark, Norway, Finland, Germany, Austria, Poland and others keep every stop.
 - 5,865 stops without boarding and alighting were taken out by the shared code. The frequent ones were looked at: passing times inside Sweden and county borders, no national border point.
-- **Wrong positions in the source, left as they are:**
-
-| Stop | In the source | Really about |
-|---|---|---|
-| Zagreb Autobusni Kolodvor | 47.064, 11.758 (Tyrol) | 45.80, 15.99 |
-| Wroclaw Dworzec autobusowy | 53.615, 17.597 | 51.09, 17.03 |
-| Århus H | 56.308, 10.627 | 56.15, 10.20 |
-| Hamburg Airport | 53.726, 9.987 | 53.63, 9.99 |
+- **Four wrong positions in the source, corrected** (`countries/sweden-repairs.json`, 23 December 2026): the bus stations of Zagreb (was in Tyrol) and Wroclaw (280 km too far north), Århus H (32 km off) and Hamburg Airport (10 km off). All are coach stops; the right positions come from Germany's and Denmark's timetables. 18 more pairs of stops look impossible, but only single minutes in the timetable are too short; the same file says why for each. `checks/wrong_stations_live.py`: open and unexplained 0.
 
 - The file holds some FlixBus trips to Sweden's neighbours (29 on a Monday to Thursday). They can be double with the European FlixBus file.
 
