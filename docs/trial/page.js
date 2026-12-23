@@ -2,7 +2,7 @@
 //     ?places=52.525,13.369;48.14,11.56&direction=from&day=weekday
 import { settings } from "./settings.js";
 import { createMapView, CREDITS, GERMAN_CREDITS } from "./mapview.js";
-import { COLOUR_LIST, colourNumbersOf } from "./combine.js";
+import { COLOUR_LIST, colourNumbersOf, createAccumulator, hourShares } from "./combine.js";
 import { downloadJson, fetchDataFile, usualSpeed } from "./data.js";
 import { describeCountries, loadCountryIndex } from "./countries.js";
 import { loadRegions } from "./regions.js";
@@ -26,7 +26,8 @@ const places = [];               // { name, weight, position, isHome, profiles: 
 // partsOf: tile region -> the search regions its own stations lie in; a tile region can be worked out once those of all its needs are there.
 let partOfStation = null, numberInPart = null, partsOf = null, waitsFor = null;
 const workers = [], loadOfWorker = [];
-const shares = new Array(HOURS).fill(1 / HOURS);
+// As the page counts the day at first: morning and evening twice, the night not at all.
+const shares = hourShares([{ hours: [6, 7, 8, 9], weight: 2 }, { hours: [10, 11, 12, 13, 14, 15], weight: 1 }, { hours: [16, 17, 18, 19], weight: 2 }], -1);
 const chunkOf = (region, name) => { let chunk = chunks.get(region); if (!chunk) chunks.set(region, chunk = { worker: -1 }); return chunk[name] || (chunk[name] = { geometry: null, minutes: new Map(), sums: null, have: 0, asked: new Set(), values: null, seenAt: 0 }); };
 const workerFor = (region) => { const chunk = chunks.get(region); if (chunk.worker < 0) { chunk.worker = loadOfWorker.indexOf(Math.min(...loadOfWorker)); loadOfWorker[chunk.worker] += index.regions[region].tiles; } return workers[chunk.worker]; };
 
@@ -92,27 +93,19 @@ function forgetFarChunks() {
 }
 const isOpen = () => wantedRegions.some((region) => classesOfLevel(level).some((name) => index.regions[region][name] && places.some((place, number) => { const chunk = chunkOf(region, name); return chunk.have < places.length; })));
 
-// One value per tile of a chunk: the mean over the counted hours and the places. NaN: a place has no connection in a counted hour.
+// One value per tile of a chunk, by the same rules as on the page (combine.js): the mean over the counted hours and the places.
+// NaN: one of the places has no connection in any counted hour.
 function valuesOf(chunk) {
   if (chunk.values || !places.length || chunk.have < places.length) return chunk.values;
-  const { count } = chunk.geometry, values = new Float32Array(count), hours = shares.map((share, hour) => hour).filter((hour) => shares[hour] > 0), weightSum = places.reduce((sum, place) => sum + place.weight, 0);
-  if (chunk.sums) for (let tile = 0, base = 0; tile < count; tile++, base += HOURS) { let sum = 0; for (const hour of hours) sum += shares[hour] * chunk.sums[base + hour]; values[tile] = sum / weightSum; }
-  else for (const [number, minutes] of chunk.minutes) for (let tile = 0, base = 0; tile < count; tile++, base += HOURS) {
-    let sum = 0;
-    for (const hour of hours) { const value = minutes[base + hour]; sum += value >= settings.noConnectionMinutes ? NaN : shares[hour] * value; }
-    values[tile] += places[number].weight * sum / weightSum;
-  }
+  const values = chunk.sums.values(shares);
   chunk.colours = colourNumbersOf(values);
   return (chunk.values = values);
 }
-// With few places each keeps its own minutes, so that a changed weight costs nothing; with more only their sums are held.
 function takeMinutes(chunk, place, minutes) {
   if (!chunk.asked.has(place)) return;                                   // forgotten and not asked for again
-  const add = (one, own) => { const { weight } = places[one], { sums } = chunk; for (let at = 0; at < own.length; at++) sums[at] += own[at] >= settings.noConnectionMinutes ? NaN : weight * own[at]; };
   chunk.have++; chunk.values = null;
-  if (placesAsked.length <= 3) { chunk.minutes.set(place, minutes); return; }
-  if (!chunk.sums) chunk.sums = new Float32Array(minutes.length);
-  add(place, minutes);
+  if (!chunk.sums) chunk.sums = createAccumulator(minutes.length / HOURS);
+  chunk.sums.setWeight(place, minutes, places[place].weight, {}); chunk.minutes.set(place, minutes);
 }
 let paintTimer = 0;
 const paintSoon = () => { if (!paintTimer) paintTimer = setTimeout(() => { paintTimer = 0; paint(true); }, 80); };
