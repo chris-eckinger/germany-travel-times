@@ -32,6 +32,7 @@ Working note, 23 December 2026. All figures: Germany alone, Monday to Thursday, 
 | 24 | **The lean season** (animals need a home that also feeds them in the poor months): is a home that is good on a weekday also good on a Sunday? | check | yes, nearly always: Sunday is 3 minutes longer for half of the homes, over 15 for one in ten; dropped |
 | 25 | **The pigeon's one way home:** do our minutes hold for somebody who always uses the same stop? | check, and one line for the tile's card | yes: the same stop costs nothing for half of the trips, over 0.6 minutes for one in ten. But it must be the right one: starting at the nearest stop costs 5 minutes or more for 4 to 14% of residents in cities, 20 to 36% in the country; patch "Best stop" prepared, off by default |
 | 26 | **Room to live:** where is it quick to get to and not crowded? | a switch that fades crowded tiles | picture made, nothing built; travel time alone doesn't answer it. Suggestion for the owner |
+| 27 | **Home before dawn** (bats): when does the last trip home leave? | a line in the tile's card, or a second map | half of the homes 30 to 120 minutes away: midnight; two homes equally far by day differ by over an hour in 26%. Nothing built; suggestion for the owner |
 
 ## 1. A map in the head
 
@@ -554,6 +555,7 @@ Europe PMC (about 60 searches in titles and abstracts, each once for the most ci
 | Reading transit maps | one eye-tracking study ([2017](https://doi.org/10.1007/s00426-016-0792-z)) | belongs to the session on reading maps |
 | Japanese and Chinese | two rounds, titles; two abstracts | idea 9. Most results have nothing to do with the question; the Chinese journals are thinly covered in open catalogues |
 | References both ways | twelve key works done | Idea 9. [Expert drivers](https://doi.org/10.1073/pnas.2407814122) think first about streets that are both likely and full of choices (2025; introduction and first results read in full text): supports "calculate ahead", no new method |
+| When bats fly home | two abstracts used, one more read | idea 27 |
 | Food against crowding (ideal free distribution) | five abstracts | idea 26 |
 | Choosing a home: habitat, nests, settlements | titles, few abstracts | idea 10. Meat ants with a badly placed nest never make up for it ([2025](https://doi.org/10.1093/beheco/araf062)) |
 | Nomads, sailors, delivery riders | titles, two abstracts | Traditional navigators combine many cues ([2023](https://doi.org/10.1016/j.tics.2023.09.004)); herders in Mongolia decide where to go largely by talking ([2021](https://doi.org/10.1007/s10745-021-00268-3)). No use found yet |
@@ -951,3 +953,38 @@ Travel time explains about a third of the differences in crowding (middle goal; 
 - Not built. It is a new control on the page, so the owner decides.
 
 Program: `measure/words/room.py`.
+
+## 27. Home before dawn: when does the last trip home leave? (bats)
+
+**What animals do.** Bats have a hard limit: they must be back before light. According to PubMed (abstracts only), their return follows sunrise through the whole year ([Colombia 1978](https://doi.org/10.1007/BF00349991)), and the last ones come home within about an hour of the first ([Netherlands 1974](https://doi.org/10.1007/BF00344923)). How far they can fly for food depends on the way back as well as on the way there.
+
+**For the map.** Whoever goes to a play or to friends asks the same: until when do I still get home? The map gives averages. Its night value says that nights are slower, not when it is over. Idea 8 measured the night's average; this is the moment.
+
+**Rule without a limit to choose.** The last trip home is the departure before the longest gap of the night (20:00 to 4:00). A first rule, "at most 30 minutes longer than by day", failed: in 73% of the cases a small gap earlier in the evening already broke it.
+
+**Trial.** Germany, Mon-Thu, 20 goals, 20,000 homes drawn by residents, trips from the goal home, waiting included. The timetable is read backwards (`late.c`).
+
+| Home, minutes away by day | Pairs | Last trip: one in ten before | half before | then the next trip gets home later by (half) |
+|---|---|---|---|---|
+| 30 to 60 | 5,328 | 23:55 | 1:30 | 3½ h |
+| 60 to 90 | 9,024 | 23:10 | 0:00 | 4¾ h |
+| 90 to 120 | 11,367 | 22:25 | 23:25 | 5 h |
+
+- **It is a cliff:** in 95% whoever misses the last trip gets home more than 2 hours later.
+- **The day's minutes don't tell it:** they explain 39% of the differences. Of two homes equally far from the same goal by day, the last trip differs by over half an hour in 47%, by over an hour in 26%.
+- On Saturday it is later: half of the homes 30 to 120 minutes away until 1:30 instead of midnight.
+
+Example, from Hannover Hbf, all about 65 minutes away by day: Nordstemmen until 23:35, Stadthagen until 0:25, Ditterke until 0:55. A little later, one is home at 5:00 to 6:20.
+
+![Hannover Hbf: minutes by day, and the last trip home](living-navigation/last-trip-home.png)
+
+**How it could look:** one line in the card of a tapped tile, "Last trip home 23:35, the next one arrives at 5:00". The search from a place already holds every departure and arrival; the direction must be "from the places". A second map like the one on the right would be the bolder form.
+
+**Limits**
+- Trips after 6:00 were not in the trial; they count as home at 6:30, so the last gaps can be longer.
+- 20 goals, all in cities. Goals in the country would be earlier.
+- Real evenings have delays and cancelled trains; a last trip with a tight change is a risk the line must not hide.
+- The first run used the Saturday file by mistake. It showed when buses ran all night to villages on a "weekday"; everything above is the weekday, run again. Ideas 22 and 24 to 26 were checked: they had used the weekday.
+- Not built, not measured on the page.
+
+Programs: `measure/words/late.c`, `late2.py` (figures), `latemap.py` (picture).
