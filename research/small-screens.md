@@ -22,13 +22,16 @@ One reader per picture is little. The gain can also be seen without readers: the
 
 ## How it works
 
-Trial `tapped` in "On trial", or `#trials=1&tapped=seen`. Patch: [tapped.patch](small-screens/tapped.patch), for `9cb30db` of `claude/equal-countries-ui`.
+Trial `tapped` in "On trial", or `#trials=1&tapped=visible`. Independent of "Best areas in detail", off without the link. The interface session built in the first form (`ad9a980`, there still `tapped=seen`). [tapped.patch](small-screens/tapped.patch) holds only what has changed since, for `077c00a` of `claude/equal-countries-ui`.
 
 - Only on phones, only after a tap on the map, and only if the card would cover the spot. The zoom stays.
-- Once the visitor has moved the map, the page leaves it alone.
+- Once the visitor has moved or zoomed the map, the page leaves it alone.
 - When the card is closed, the map stays where it is.
+- **One move.** The first form moved up to three times after one tap, because the card grows while its times come in. Now the map waits until the card is complete, at most about 1.5 s, and moves once. The price: it starts about 0.5 to 1 s after the tap (test machine without a graphics card).
 
-Checked: its own new check, 6 of 6, twice (`checks/site/tapped_check.js`: does not move without the trial, for a spot that is not covered, and on the laptop; Fulda and Hamburg end in view). The check of "Best areas in detail" with the trial off: 14 of 14 on the phone. The page's other checks have not been run with it.
+**Does the edge show a recalculation?** Looked at frame by frame at four zooms (4.65, 7, 8.2, 9.5), two places, usual colours, first form: the strip that comes into view had its colours from the first frame. Afterwards only roads and names of the background map faded in, for up to about 0.7 s. The bar at the bottom says "Working out the tiles in view…" for a moment when zoomed out; it says so after a tap without the trial too. Files came from the same machine: with a slow connection the background map can come later.
+
+Checked on `077c00a`: its own check, 10 of 10, twice (`checks/site/tapped_check.js`). The check of "Best areas in detail" with the trial off: 14 of 14 on the phone. The page's other checks have not been run with it.
 
 ## What research says
 
