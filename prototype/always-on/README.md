@@ -101,7 +101,8 @@ The page has a trial "Search: region by region" (`#trials=1&everywhere=on&region
 with the same messages; `web/regionhelper.js` is one of its engines; `web/regions.js` checks that the region files belong to exactly the timetables
 the site has (otherwise the page calculates as before); `web/directwalk.js` holds the walking rule, open water included, for both ways of calculating.
 It serves the kinds of day and tickets that `regions.json` names (now: weekday, all connections); the others are calculated as before.
-`package_site.py` does not copy the region files yet. `site-files-14-countries/` holds those for the 14 countries that were live until 23 December
+To publish, `node package_regions.mjs <folder with regions.json> <site>` is the last step, after `package_site.py` and `package_countries.py`: it takes only files made for exactly the site's timetables, else the site stays without.
+`site-files-14-countries/` holds those for the 14 countries that were live until 23 December
 (weekday, all connections), for the first joined page: they work only with the timetable files of commit `bfde2e3` (`docs/`), else the page says no.
 
 Checked with `real.js` and `compare_results.py`, all 24 hours of every tile against today's search with the same 14 countries (weekday, all connections):
