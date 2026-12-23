@@ -1,10 +1,10 @@
 """Merge many timetable files of one country into one timetable.zip, which load_feed.py and the scripts after it read like any other.
 
-Usage: python3 -I prep/merge_feeds.py <sources.json> <folder with the files> <timetable.zip> <report.json> [--cleared-only] [--without=<id>,<id>]
+Usage: python3 -I prep/merge_feeds.py <sources.json> <folder with the files> <timetable.zip> <report.json> [--cleared-only] [--also=<id>,<id>] [--without=<id>,<id>]
 
 <sources.json> lists the files, most trusted first (countries/poland-sources.json): id, file (folder below <folder with the
 files>, which holds gtfs.zip), status, days (its own date for each kind of day, or null), and optionally drop_route_types and
-drop_agencies. --cleared-only leaves out every file whose status is not "cleared"; --without leaves out single files.
+drop_agencies. --cleared-only leaves out every file whose status is not "cleared"; --also keeps single files all the same; --without leaves out single files.
 
 What it does:
   - keeps only trips of the chosen dates; calendar_dates.txt holds them under the first-choice dates of the country, so that
@@ -124,9 +124,10 @@ def clock(moment):
 
 sources_path, folder, output, report_path = sys.argv[1:5]
 cleared_only = "--cleared-only" in sys.argv
+also = {name for argument in sys.argv if argument.startswith("--also=") for name in argument[7:].split(",")}
 without = {name for argument in sys.argv if argument.startswith("--without=") for name in argument[10:].split(",")}
 sources = [source for source in json.load(open(sources_path, encoding="utf-8"))
-           if not (cleared_only and source["status"] != "cleared") and source["id"] not in without]
+           if not (cleared_only and source["status"] != "cleared" and source["id"] not in also) and source["id"] not in without]
 COLUMNS = {
     "agency": "agency_id,agency_name,agency_url,agency_timezone",
     "routes": "route_id,agency_id,route_short_name,route_long_name,route_type,route_type_original",

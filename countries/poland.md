@@ -2,9 +2,10 @@
 
 State: 22 December 2026. The full list with addresses, licences, credit lines and chosen dates is `countries/poland-sources.json` (143 files). `countries/build_poland.sh` builds everything, `countries/check_poland.py` checks trips against the published files.
 
-There are two versions:
+There are three versions:
 
 - **cleared** (32 files): only files whose licence was read at the source. This is the version in `country-data/poland/`.
+- **warsaw** (33 files): the cleared files and Warsaw's city transport. Built and kept ready, not published until ZTM's terms have been read.
 - **complete** (143 files): also Warsaw's city transport and 110 more files. It is not published. It can be built again with the scripts.
 
 ## Numbers of the cleared version
@@ -46,38 +47,38 @@ Opolskie, podlaskie and most of mazowieckie have only trains (and Radom's buses)
 
 | Id | What | Address | Licence | Credit line |
 |---|---|---|---|---|
-| trains | All trains, and their replacement buses | mkuran.pl/gtfs/polish_trains.zip | PKP PLK terms for public sector information | PKP Polskie Linie Kolejowe S.A.; Koleje Mazowieckie; GTFS: mkuran.pl |
-| wkd | WKD light railway, Warsaw | mkuran.pl/gtfs/wkd.zip | CC0 1.0 | mkuran.pl |
+| trains | All trains, and their replacement buses | mkuran.pl/gtfs/polish_trains.zip | PKP PLK terms for public sector information | Data: PKP Polskie Linie Kolejowe S.A.; Koleje Mazowieckie - KM sp. z o.o. (made and fetched 22 December 2026, processed); GTFS: Mikołaj Kuranowski (mkuran.pl/gtfs) |
+| wkd | WKD light railway, Warsaw | mkuran.pl/gtfs/wkd.zip | CC0 1.0 | Mikołaj Kuranowski (mkuran.pl/gtfs) |
 | krakow-bus | Kraków, buses | gtfs.ztp.krakow.pl/GTFS_KRK_A.zip | CC BY 4.0 | ZTP w Krakowie - www.ztp.krakow.pl |
 | krakow-mobilis | Kraków, buses of Mobilis | gtfs.ztp.krakow.pl/GTFS_KRK_M.zip | CC BY 4.0 | ZTP w Krakowie - www.ztp.krakow.pl |
 | krakow-tram | Kraków, trams | gtfs.ztp.krakow.pl/GTFS_KRK_T.zip | CC BY 4.0 | ZTP w Krakowie - www.ztp.krakow.pl |
-| gzm | Upper Silesia (GZM) | mkuran.pl/gtfs/gzm.zip | CC BY 4.0 | Zarząd Transportu Metropolitalnego; GTFS: mkuran.pl |
+| gzm | Upper Silesia (GZM) | mkuran.pl/gtfs/gzm.zip | CC BY 4.0 | Data: Zarząd Transportu Metropolitalnego (fetched 22 December 2026); GTFS: Mikołaj Kuranowski (mkuran.pl/gtfs) |
 | gdansk | Gdańsk | ckan.multimediagdansk.pl/dataset/tristar | CC BY 4.0 | ZTM w Gdańsku |
-| gdynia | Gdynia | api.zdiz.gdynia.pl/pt/gdynia-gtfs.zip | CC BY 4.0 | Gdynia - Otwarte Dane |
-| poznan | Poznań | www.ztm.poznan.pl/pl/dla-deweloperow/getGTFSFile/?file=20261215_20261223.zip | ZTM Poznań terms | ZTM w Poznaniu |
+| gdynia | Gdynia | api.zdiz.gdynia.pl/pt/gdynia-gtfs.zip | CC BY 4.0 | ZKM Gdynia; Gdynia - Otwarte Dane |
+| poznan | Poznań | www.ztm.poznan.pl/pl/dla-deweloperow/getGTFSFile/?file=20261215_20261223.zip | ZTM Poznań terms | ZTM w Poznaniu (timetable of 15 December 2026, processed) |
 | szczecin | Szczecin | www.zditm.szczecin.pl/storage/gtfs/gtfs.zip | CC0 1.0 | ZDiTM Szczecin |
 | lodz | Łódź | otwarte.miasto.lodz.pl/wp-content/uploads/2025/06/GTFS.zip | open licence: free use, also commercial, name the source (FAQ of the city portal) | Urząd Miasta Łodzi |
 | wroclaw | Wrocław | open-data.cui.wroclaw.pl/hdb/download/182/ | CC0 1.0 | Urząd Miejski Wrocławia |
-| bydgoszcz | Bydgoszcz | mkuran.pl/gtfs/bydgoszcz.zip | CC0 1.0 | mkuran.pl |
-| torun | Toruń | mkuran.pl/gtfs/torun.zip | CC0 1.0 | mkuran.pl |
-| wejherowo | Wejherowo | mkuran.pl/gtfs/wejherowo.zip | CC0 1.0 | mkuran.pl |
-| elk | Ełk | mkuran.pl/gtfs/elk.zip | CC0 1.0 | mkuran.pl |
-| radom | Radom | mkuran.pl/gtfs/radom.zip | CC0 1.0 | mkuran.pl |
-| lublin | Lublin | mkuran.pl/gtfs/lublin.zip | CC0 1.0 | mkuran.pl |
-| elblag | Elbląg | mkuran.pl/gtfs/elblag.zip | CC0 1.0 | mkuran.pl |
-| gorzow | Gorzów Wielkopolski | mkuran.pl/gtfs/gorzow_wlkp.zip | CC0 1.0 | mkuran.pl |
-| kielce | Kielce | mkuran.pl/gtfs/kielce.zip | Kielce city terms; CC BY 4.0 on dane.gov.pl | Urząd Miasta Kielce - Zarząd Transportu Miejskiego; GTFS: mkuran.pl |
-| rzeszow | Rzeszów | mkuran.pl/gtfs/rzeszow.zip | Rzeszów city terms | ZTM Rzeszów; GTFS: mkuran.pl |
+| bydgoszcz | Bydgoszcz | mkuran.pl/gtfs/bydgoszcz.zip | CC0 1.0 | Mikołaj Kuranowski (mkuran.pl/gtfs) |
+| torun | Toruń | mkuran.pl/gtfs/torun.zip | CC0 1.0 | Mikołaj Kuranowski (mkuran.pl/gtfs) |
+| wejherowo | Wejherowo | mkuran.pl/gtfs/wejherowo.zip | CC0 1.0 | Mikołaj Kuranowski (mkuran.pl/gtfs) |
+| elk | Ełk | mkuran.pl/gtfs/elk.zip | CC0 1.0 | Mikołaj Kuranowski (mkuran.pl/gtfs) |
+| radom | Radom | mkuran.pl/gtfs/radom.zip | CC0 1.0 | Mikołaj Kuranowski (mkuran.pl/gtfs) |
+| lublin | Lublin | mkuran.pl/gtfs/lublin.zip | CC0 1.0 | Mikołaj Kuranowski (mkuran.pl/gtfs) |
+| elblag | Elbląg | mkuran.pl/gtfs/elblag.zip | CC0 1.0 | Mikołaj Kuranowski (mkuran.pl/gtfs) |
+| gorzow | Gorzów Wielkopolski | mkuran.pl/gtfs/gorzow_wlkp.zip | CC0 1.0 | Mikołaj Kuranowski (mkuran.pl/gtfs) |
+| kielce | Kielce | mkuran.pl/gtfs/kielce.zip | Kielce city terms; CC BY 4.0 on dane.gov.pl | Data: Urząd Miasta Kielce - Zarząd Transportu Miejskiego (fetched 22 December 2026, processed); GTFS: Mikołaj Kuranowski (mkuran.pl/gtfs) |
+| rzeszow | Rzeszów | mkuran.pl/gtfs/rzeszow.zip | Rzeszów city terms | Data: ZTM Rzeszów, otwartedane.erzeszow.pl (fetched 18 December 2026, processed); GTFS: Mikołaj Kuranowski (mkuran.pl/gtfs) |
 | legnica | Legnica | gtfs.legnica.eu/static/GTFS.zip | CC BY 4.0 | Miasto Legnica |
 | zielona-gora | Zielona Góra | mzk.zgora.pl/dla-deweloperow | MZK Zielona Góra terms | MZK Zielona Góra |
-| polsca | POLSCA ferries to Sweden | mkuran.pl/gtfs/polsca_ferries.zip | CC BY 4.0 | mkuran.pl |
-| lka-bus | ŁKA buses | gtfs.kasznia.net/static/sanitized/lka_bus.zip | CC BY 4.0 | Łódzka Kolej Aglomeracyjna; gtfs.kasznia.net; © OpenStreetMap contributors |
-| kalisz | Kalisz | gtfs.kasznia.net/static/kalisz.zip | CC BY 4.0 | gtfs.kasznia.net |
-| kalisz-pks | PKS Kalisz | gtfs.kasznia.net/static/kalisz-pks.zip | CC BY 4.0 | gtfs.kasznia.net |
-| kalisz-others | Other operators around Kalisz | gtfs.kasznia.net/static/kalisz-others.zip | CC BY 4.0 | gtfs.kasznia.net |
-| sroda | Środa Wielkopolska | kasmar00.github.io/gtfs-sroda-wlkp/latest.zip | CC BY 4.0 | gtfs.kasznia.net |
-| pks-rzeszow | PKS Rzeszów | www.mpkrzeszow.pl/gtfs-pks/latest.zip | CC BY 4.0 | kmrzeszow.live; PKS w Rzeszowie S.A. |
-| lodz-suburban | Buses around Łódź | raw.githubusercontent.com/qbx-tt/gtfs-lodz-suburban/main/gtfs-lodz-suburban.zip | CC BY 4.0 | GTFS Łódź Suburban |
+| polsca | POLSCA ferries to Sweden | mkuran.pl/gtfs/polsca_ferries.zip | CC BY 4.0 | GTFS: Mikołaj Kuranowski (mkuran.pl/gtfs), CC BY 4.0 |
+| lka-bus | ŁKA buses | gtfs.kasznia.net/static/sanitized/lka_bus.zip | CC BY 4.0 | Łódzka Kolej Aglomeracyjna; Marcin Kasznia (gtfs.kasznia.net); platform locations © OpenStreetMap contributors |
+| kalisz | Kalisz | gtfs.kasznia.net/static/kalisz.zip | CC BY 4.0 | Marcin Kasznia (gtfs.kasznia.net); Kaliskie Linie Autobusowe |
+| kalisz-pks | PKS Kalisz | gtfs.kasznia.net/static/kalisz-pks.zip | CC BY 4.0 | Marcin Kasznia (gtfs.kasznia.net); PKS Kalisz |
+| kalisz-others | Other operators around Kalisz | gtfs.kasznia.net/static/kalisz-others.zip | CC BY 4.0 | Marcin Kasznia (gtfs.kasznia.net) |
+| sroda | Środa Wielkopolska | kasmar00.github.io/gtfs-sroda-wlkp/latest.zip | CC BY 4.0 | Marcin Kasznia (gtfs.kasznia.net) |
+| pks-rzeszow | PKS Rzeszów | www.mpkrzeszow.pl/gtfs-pks/latest.zip | CC BY 4.0 | Rafał Sądek (kmrzeszow.live); PKS w Rzeszowie S.A. |
+| lodz-suburban | Buses around Łódź | raw.githubusercontent.com/qbx-tt/gtfs-lodz-suburban/main/gtfs-lodz-suburban.zip | CC BY 4.0 | QBX Timetables, GTFS Łódź Suburban (github.com/qbx-tt/gtfs-lodz-suburban) |
 
 Duties beyond the credit line:
 

@@ -1,14 +1,15 @@
 #!/bin/sh
 # Builds Poland alone, without the joining to Germany. Run it in the repository's main folder.
-#   countries/build_poland.sh <cleared|complete> [merge|timetable|water|walking|package]...
+#   countries/build_poland.sh <cleared|warsaw|complete> [merge|timetable|water|walking|package]...
 # Needs in data/poland/raw: feeds/<file>/gtfs.zip for the entries of countries/poland-sources.json, openstreetmap.osm.pbf,
 # kontur_population.gpkg; in data/poland/work: walk_graph, tiles_coarse.bin, land.geojson and tiles (make_tiles.py and
 # make_country_tiles.py with the whole outline, and an empty file in place of Germany's tiles), and germany_outline.geojson (OpenStreetMap relation 51477).
 # "cleared" uses only files whose licence was read at the source; only that version may be published.
+# "warsaw" adds Warsaw's city transport to it: package and publish it only after the owner has read ZTM's terms and agreed.
 set -eu
 variant=$1; shift
 raw=data/poland/raw; base=data/poland/work
-case $variant in cleared) data=data/poland-cleared; only=--cleared-only ;; complete) data=data/poland; only= ;; *) exit 1 ;; esac
+case $variant in cleared) data=data/poland-cleared; only=--cleared-only ;; warsaw) data=data/poland-warsaw; only='--cleared-only --also=warszawa' ;; complete) data=data/poland; only= ;; *) exit 1 ;; esac
 work=$data/work; outlines=germany=$base/germany_outline.geojson,poland=$base/land.geojson
 mkdir -p "$work/tmp" "$data/raw" "$data/built"
 for step in ${*:-merge timetable water walking package}; do
@@ -32,7 +33,7 @@ for step in ${*:-merge timetable water walking package}; do
       walking/target/release/build_walking_tables $base/walk_graph "$work/tiles_on_land/tiles.bin" "$work/own_stations.bin" "$work/walk" --stations-per-node 6
       python3 -I walking/pack_country.py finish "$work/tiles_on_land" "$work/walk" "$data/tiles" ;;
     package)     # the ports with a ferry abroad: Świnoujście, Gdańsk
-      [ "$variant" = cleared ] || { echo "only the cleared version is packaged"; exit 1; }
+      [ "$variant" != complete ] || { echo "the complete version is not packaged"; exit 1; }
       out=country-data/poland; mkdir -p $out/built $out/tiles
       python3 -I walking/border_strip.py pack $base/walk_graph $base/land.geojson $out/built/border-strip.bin 53.9008,14.2588 54.4035,18.6811
       cp "$data/built/stations.bin" "$data/built/change-times.bin" "$data/built/sources.json" $base/land.geojson $out/built/

@@ -7,7 +7,7 @@
   "licence": "PKP PLK terms for public sector information",
   "status": "cleared",
   "licence_read_at": "https://bip.plk-sa.pl/ponowne-wykorzystywanie",
-  "credit": "PKP Polskie Linie Kolejowe S.A.; Koleje Mazowieckie; GTFS: mkuran.pl",
+  "credit": "Data: PKP Polskie Linie Kolejowe S.A.; Koleje Mazowieckie - KM sp. z o.o. (made and fetched 22 December 2026, processed); GTFS: Mikołaj Kuranowski (mkuran.pl/gtfs)",
   "valid": [
    "20261220",
    "20270121"
@@ -33,7 +33,7 @@
   "licence": "CC0 1.0",
   "status": "cleared",
   "licence_read_at": "https://mkuran.pl/gtfs/",
-  "credit": "mkuran.pl",
+  "credit": "Mikołaj Kuranowski (mkuran.pl/gtfs)",
   "valid": [
    "20261213",
    "20270628"
@@ -59,7 +59,7 @@
   "licence": "ZTM Warszawa terms (own page)",
   "status": "not cleared",
   "licence_read_at": "https://www.ztm.waw.pl/pliki-do-pobrania/dane-rozkladowe/ (refuses automated access)",
-  "credit": "Zarząd Transportu Miejskiego w Warszawie; GTFS: mkuran.pl; © OpenStreetMap contributors",
+  "credit": "Data: Zarząd Transportu Miejskiego w Warszawie; GTFS: Mikołaj Kuranowski (mkuran.pl/gtfs); © OpenStreetMap contributors",
   "drop_route_types": [
    2
   ],
@@ -166,7 +166,7 @@
   "licence": "CC BY 4.0",
   "status": "cleared",
   "licence_read_at": "https://otwartedane.metropoliagzm.pl/dataset/rozklady-jazdy-i-lokalizacja-przystankow-gtfs-wersja-rozszerzona",
-  "credit": "Zarząd Transportu Metropolitalnego; GTFS: mkuran.pl",
+  "credit": "Data: Zarząd Transportu Metropolitalnego (fetched 22 December 2026); GTFS: Mikołaj Kuranowski (mkuran.pl/gtfs)",
   "valid": [
    "20261222",
    "20270121"
@@ -218,7 +218,7 @@
   "licence": "CC BY 4.0",
   "status": "cleared",
   "licence_read_at": "https://otwartedane.gdynia.pl/pl/dataset/informacje-o-rozkladach-jazdy-i-lokalizacji-przystankow",
-  "credit": "Gdynia - Otwarte Dane",
+  "credit": "ZKM Gdynia; Gdynia - Otwarte Dane",
   "valid": [
    "20261222",
    "20270219"
@@ -244,7 +244,7 @@
   "licence": "ZTM Poznań terms",
   "status": "cleared",
   "licence_read_at": "https://www.ztm.poznan.pl/otwarte-dane/",
-  "credit": "ZTM w Poznaniu",
+  "credit": "ZTM w Poznaniu (timetable of 15 December 2026, processed)",
   "valid": [
    "20261215",
    "20261223"
@@ -348,7 +348,7 @@
   "licence": "CC0 1.0",
   "status": "cleared",
   "licence_read_at": "https://mkuran.pl/gtfs/",
-  "credit": "mkuran.pl",
+  "credit": "Mikołaj Kuranowski (mkuran.pl/gtfs)",
   "valid": [
    "20261215",
    "20270615"
@@ -374,7 +374,7 @@
   "licence": "CC0 1.0",
   "status": "cleared",
   "licence_read_at": "https://mkuran.pl/gtfs/",
-  "credit": "mkuran.pl",
+  "credit": "Mikołaj Kuranowski (mkuran.pl/gtfs)",
   "valid": [
    "20261221",
    "20270131"
@@ -400,7 +400,7 @@
   "licence": "CC0 1.0",
   "status": "cleared",
   "licence_read_at": "https://mkuran.pl/gtfs/",
-  "credit": "mkuran.pl",
+  "credit": "Mikołaj Kuranowski (mkuran.pl/gtfs)",
   "valid": [
    "20261217",
    "20271231"
@@ -426,7 +426,7 @@
   "licence": "CC0 1.0",
   "status": "cleared",
   "licence_read_at": "https://mkuran.pl/gtfs/",
-  "credit": "mkuran.pl",
+  "credit": "Mikołaj Kuranowski (mkuran.pl/gtfs)",
   "valid": [
    "20261222",
    "20270319"
@@ -452,7 +452,7 @@
   "licence": "CC0 1.0",
   "status": "cleared",
   "licence_read_at": "https://mkuran.pl/gtfs/",
-  "credit": "mkuran.pl",
+  "credit": "Mikołaj Kuranowski (mkuran.pl/gtfs)",
   "valid": [
    "20261212",
    "20261231"
@@ -478,7 +478,7 @@
   "licence": "CC0 1.0",
   "status": "cleared",
   "licence_read_at": "https://mkuran.pl/gtfs/",
-  "credit": "mkuran.pl",
+  "credit": "Mikołaj Kuranowski (mkuran.pl/gtfs)",
   "valid": [
    "20261031",
    "20270301"
@@ -504,7 +504,7 @@
   "licence": "CC0 1.0",
   "status": "cleared",
   "licence_read_at": "https://mkuran.pl/gtfs/",
-  "credit": "mkuran.pl",
+  "credit": "Mikołaj Kuranowski (mkuran.pl/gtfs)",
   "valid": [
    "20260101",
    "20261231"
@@ -530,7 +530,7 @@
   "licence": "CC0 1.0",
   "status": "cleared",
   "licence_read_at": "https://mkuran.pl/gtfs/",
-  "credit": "mkuran.pl",
+  "credit": "Mikołaj Kuranowski (mkuran.pl/gtfs)",
   "valid": [
    "20261001",
    "20261230"
@@ -556,7 +556,7 @@
   "licence": "Kielce city terms; CC BY 4.0 on dane.gov.pl",
   "status": "cleared",
   "licence_read_at": "https://bipum.kielce.eu/udostepnianie-informacji-publicznych/ponowne-wykorzystywanie-informacji-sektora-publicznego.html",
-  "credit": "Urząd Miasta Kielce - Zarząd Transportu Miejskiego; GTFS: mkuran.pl",
+  "credit": "Data: Urząd Miasta Kielce - Zarząd Transportu Miejskiego (fetched 22 December 2026, processed); GTFS: Mikołaj Kuranowski (mkuran.pl/gtfs)",
   "valid": [
    "20261219",
    "20271231"
@@ -582,7 +582,7 @@
   "licence": "Rzeszów city terms",
   "status": "cleared",
   "licence_read_at": "https://bip.erzeszow.pl/pl/319-informacja-publiczna-ponowne-wykorzystywanie-informacji-sektora-publicznego/4570-zasady-dostepu-do-informacji-publicznej.html",
-  "credit": "ZTM Rzeszów; GTFS: mkuran.pl",
+  "credit": "Data: ZTM Rzeszów, otwartedane.erzeszow.pl (fetched 18 December 2026, processed); GTFS: Mikołaj Kuranowski (mkuran.pl/gtfs)",
   "valid": [
    "20261107",
    "20271231"
@@ -660,7 +660,7 @@
   "licence": "CC BY 4.0",
   "status": "cleared",
   "licence_read_at": "https://mkuran.pl/gtfs/",
-  "credit": "mkuran.pl",
+  "credit": "GTFS: Mikołaj Kuranowski (mkuran.pl/gtfs), CC BY 4.0",
   "valid": [
    "20261201",
    "20280111"
@@ -686,7 +686,7 @@
   "licence": "CC BY 4.0",
   "status": "cleared",
   "licence_read_at": "https://gtfs.kasznia.net/",
-  "credit": "Łódzka Kolej Aglomeracyjna; gtfs.kasznia.net; © OpenStreetMap contributors",
+  "credit": "Łódzka Kolej Aglomeracyjna; Marcin Kasznia (gtfs.kasznia.net); platform locations © OpenStreetMap contributors",
   "valid": [
    "20261213",
    "20270313"
@@ -712,7 +712,7 @@
   "licence": "CC BY 4.0",
   "status": "cleared",
   "licence_read_at": "https://gtfs.kasznia.net/",
-  "credit": "gtfs.kasznia.net",
+  "credit": "Marcin Kasznia (gtfs.kasznia.net); Kaliskie Linie Autobusowe",
   "valid": [
    "20251223",
    "20300101"
@@ -738,7 +738,7 @@
   "licence": "CC BY 4.0",
   "status": "cleared",
   "licence_read_at": "https://gtfs.kasznia.net/",
-  "credit": "gtfs.kasznia.net",
+  "credit": "Marcin Kasznia (gtfs.kasznia.net); PKS Kalisz",
   "valid": [
    "20260102",
    "20261231"
@@ -764,7 +764,7 @@
   "licence": "CC BY 4.0",
   "status": "cleared",
   "licence_read_at": "https://gtfs.kasznia.net/",
-  "credit": "gtfs.kasznia.net",
+  "credit": "Marcin Kasznia (gtfs.kasznia.net)",
   "drop_agencies": [
    "PKS w Kaliszu Sp. z o.o."
   ],
@@ -793,7 +793,7 @@
   "licence": "CC BY 4.0",
   "status": "cleared",
   "licence_read_at": "https://gtfs.kasznia.net/",
-  "credit": "gtfs.kasznia.net",
+  "credit": "Marcin Kasznia (gtfs.kasznia.net)",
   "valid": [
    "20260901",
    "20270630"
@@ -3679,7 +3679,7 @@
   "licence": "CC BY 4.0",
   "status": "cleared",
   "licence_read_at": "https://www.mpkrzeszow.pl/otwartedane",
-  "credit": "kmrzeszow.live; PKS w Rzeszowie S.A.",
+  "credit": "Rafał Sądek (kmrzeszow.live); PKS w Rzeszowie S.A.",
   "valid": [
    "20261201",
    "20261231"
@@ -3705,7 +3705,7 @@
   "licence": "CC BY 4.0",
   "status": "cleared",
   "licence_read_at": "https://github.com/qbx-tt/gtfs-lodz-suburban (LICENSE file)",
-  "credit": "GTFS Łódź Suburban",
+  "credit": "QBX Timetables, GTFS Łódź Suburban (github.com/qbx-tt/gtfs-lodz-suburban)",
   "valid": [
    "20261201",
    "20271231"
