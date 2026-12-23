@@ -684,9 +684,11 @@ Tried with one country's data whose terms are not cleared.
 
 - **Hardly anything was taken away.** In 9 of the 14 no stop is 10 minutes worse on both kinds of day; in Spain 42 are worse on one of them, and the ones looked at lost extra trips that only that day had. The rest is explained by written repairs, stops that were renamed or moved, coaches by the new rules, and the check-in for the Eurostar.
 - **One real find: on-demand buses in two areas of Germany lost their corrected times.** Line 8406 (Regionalbus Ostbayern, around Oberviechtach and Neunburg) now covers about 100 km in a straight line with 71 stops in 68 minutes; before, it drove at 40 km/h. Around Barmstedt 33 stops take 10 minutes instead of 19. The number of calls at the stops around Neunburg is unchanged, so **counting calls does not show it.**
+- **Germany after the repair (`e8a7de53`), all four kinds of day:** 36, 28, 63 and 52 stops are 10 minutes worse (Monday to Thursday, Friday, Saturday, Sunday), 400, 350, 307 and 57 are 10 minutes better. The losses that were traced are lists on demand that now get times that can be driven (their stops stand in the order of the alphabet, so they are no route), and coaches. The gains that were traced are lines added on purpose. The same check on the version before the repair found the lines that were too fast by itself.
+- **A second simple check is the better one for this kind of error:** each bus trip against the same trip in the older edition, by its speed in straight lines. It takes seconds, the travel times take minutes.
 - **Weak points of the method:** a second walk straight after a walk is not possible, which probably gave one false alarm (Lemgo), and moved or renamed stops look like losses.
 
-Programs: `ideas/earth-weather/yearly-change/` (first trial: `prep.py`, `look.py`, `robust.py`; for the update: `run.sh` starts `two.py` and `csa.c`, `loss.py` lists the losses, `near.py` compares the trips around a place; `container.py` comes from `prep/`).
+Programs: `ideas/earth-weather/yearly-change/` (first trial: `prep.py`, `look.py`, `robust.py`; for the update: `run.sh` starts `two.py` and `csa.c`, `loss.py` lists the losses, `near.py` compares the trips around a place; `four_days.sh` and `four_days.py` do the same for one country and four kinds of day, with the check of speeds; `container.py` comes from `prep/`).
 
 ## 14. How far is the D-Ticket just as quick? (works as a picture; a suggestion)
 
