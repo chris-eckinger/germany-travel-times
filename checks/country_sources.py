@@ -90,8 +90,9 @@ def check(task):
     source, days, zip_path, finished, stations = task
     archive = zipfile.ZipFile(zip_path)
     rows = lambda name: csv.DictReader(io.TextIOWrapper(archive.open(name), "utf-8-sig"), skipinitialspace=True) if name in archive.namelist() else iter(())
-    moved = source.get("line_days", {})                    # kind -> route -> the line's own date
-    services = {date: set() for date in {*days.values(), *(date for lines in moved.values() for date in lines.values())}}
+    # kind -> route -> the dates from which the line takes trips besides our day (all forms: prep/line_days.py)
+    moved = {kind: {route: [one if isinstance(one, str) else one["date"] for one in (what if isinstance(what, list) else [what])] for route, what in lines.items()} for kind, lines in source.get("line_days", {}).items()}
+    services = {date: set() for date in {*days.values(), *(date for lines in moved.values() for dates in lines.values() for date in dates)}}
     for row in rows("calendar.txt"):
         for date in services:
             if row[WEEKDAYS[datetime.datetime.strptime(date, "%Y%m%d").weekday()]].strip() == "1" and row["start_date"].strip() <= date <= row["end_date"].strip():
@@ -103,7 +104,7 @@ def check(task):
     running = {}                                           # trip -> the kinds of day on which it runs
     for row in rows("trips.txt"):
         route, service = row["route_id"].strip(), row["service_id"].strip()
-        if route in routes and (kinds := [kind for kind in KINDS if service in services[moved.get(kind, {}).get(route, days[kind])]]):
+        if route in routes and (kinds := [kind for kind in KINDS if any(service in services[date] for date in [days[kind], *moved.get(kind, {}).get(route, [])])]):
             running[row["trip_id"].strip()] = kinds
     stops = {row["stop_id"].strip(): row for row in rows("stops.txt")}
     events = collections.defaultdict(list)

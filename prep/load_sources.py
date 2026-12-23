@@ -15,8 +15,8 @@ What is done to each file:
     routes.route_type_original); a line without a short name gets its long one;
   - missing optional files and columns count as empty; trips given by headway (frequencies.txt) are written out one by one, at most one a minute;
   - "other_clock" lists stops whose times the file gives on another clock, with the minutes to add and the reason;
-  - "line_days" gives single lines another date for one kind of day, {"weekday": {"<route_id>": "20270112"}}, because a place would have no way
-    out on ours (checks/other_days.py finds and writes them); all other lines keep the date of their source;
+  - "line_days" gives single lines trips of another date for one kind of day, because a place would have no way out on ours: line_days.py has the
+    rule, checks/other_days.py finds and writes them;
   - "only_agencies" keeps the trips of these operators (agency_id) alone, with the reason in the source list.
 Then trips that two sources share are kept once: a trip is a repeat when at least MATCHED_SHARE of its stops, and at least
 MATCHED_STOPS of them, are served by one trip of an earlier source in the same minute within MATCHED_METRES.
@@ -25,6 +25,7 @@ Exact repeats inside one source (same stops, same times) are kept once too.
 Creates the tables of load_feed.py, and trip_facts(trip_id, source, line, operator, number).
 """
 import csv
+import datetime
 import io
 import json
 import os
@@ -33,6 +34,9 @@ import time
 import zipfile
 
 import duckdb
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from line_days import calls_of, choose, entries  # noqa: E402
 
 KINDS = ["weekday", "friday", "saturday", "sunday"]
 MATCHED_SHARE, MATCHED_STOPS, MATCHED_METRES = 0.7, 3, 400
@@ -59,6 +63,14 @@ def basic_type(text):
         if low <= int(text) <= high:
             return basic
     raise SystemExit(f"unknown route type {text}")
+
+
+def services_on(day):
+    """The services of the file just read that run on this day, as a query."""
+    weekday = datetime.datetime.strptime(day, "%Y%m%d").strftime("%A").lower()
+    return f"""SELECT service_id FROM (SELECT service_id FROM new_calendar WHERE {weekday} = '1' AND '{day}' BETWEEN start_date AND end_date
+        UNION SELECT service_id FROM new_calendar_dates WHERE date = '{day}' AND exception_type = '1')
+        WHERE service_id NOT IN (SELECT service_id FROM new_calendar_dates WHERE date = '{day}' AND exception_type = '2')"""
 
 
 def flatten(database_file):
@@ -141,17 +153,22 @@ def main():
         clock = lambda column: f"(split_part({column},':',1)::INTEGER*3600 + split_part({column},':',2)::INTEGER*60 + coalesce(nullif(split_part({column},':',3),''),'0')::INTEGER)"
         connection.execute("CREATE OR REPLACE TEMP TABLE new_running (kind VARCHAR, trip_id VARCHAR)")
         for kind in KINDS:
-            own = source.get("line_days", {}).get(kind, {})        # route -> date; every other line runs on days[kind]
-            unknown = connection.execute("SELECT unnest(?::VARCHAR[]) EXCEPT SELECT route_id FROM new_routes", [list(own)]).fetchall()
-            assert not unknown, f"{name}: line_days names lines that are not in the file: {unknown}"
-            for day in sorted({days[kind], *own.values()}):
-                weekday = connection.execute(f"SELECT lower(dayname(strptime('{day}', '%Y%m%d')))").fetchone()[0]
-                moved, here = list(own), [route for route, date in own.items() if date == day]
-                connection.execute(f"""INSERT INTO new_running SELECT '{kind}', trip_id FROM new_trips WHERE service_id IN (
-                    SELECT service_id FROM new_calendar WHERE {weekday} = '1' AND '{day}' BETWEEN start_date AND end_date
-                    UNION SELECT service_id FROM new_calendar_dates WHERE date = '{day}' AND exception_type = '1')
-                    AND service_id NOT IN (SELECT service_id FROM new_calendar_dates WHERE date = '{day}' AND exception_type = '2')
-                    AND (list_contains(?::VARCHAR[], route_id) OR ({day == days[kind]} AND NOT list_contains(?::VARCHAR[], route_id)))""", [here, moved])
+            connection.execute(f"INSERT INTO new_running SELECT '{kind}', trip_id FROM new_trips WHERE service_id IN ({services_on(days[kind])})")
+        parents = dict(connection.execute("SELECT stop_id, coalesce(nullif(parent_station, ''), stop_id) FROM new_stops").fetchall())
+        assert set(source.get("line_days", {})) <= set(KINDS), f"{name}: line_days with an unknown kind of day"
+        for kind, lines in source.get("line_days", {}).items():       # single lines with trips of another date: line_days.py
+            for route, what in sorted(lines.items()):
+                assert connection.execute("SELECT count(*) FROM new_routes WHERE route_id = ?", [route]).fetchone()[0], f"{name}: line_days names line {route}, which is not in the file"
+                times = "new_stop_times JOIN (SELECT stop_id, coalesce(nullif(parent_station, ''), stop_id) AS station FROM new_stops) USING(stop_id)"
+                calls = lambda trips, values: calls_of(connection.execute(f"""SELECT trip_id, station, coalesce(nullif(arrival_time, ''), departure_time), coalesce(nullif(departure_time, ''), arrival_time)
+                    FROM {times} WHERE trip_id IN ({trips}) AND coalesce(nullif(arrival_time, ''), departure_time, '') <> ''""", values).fetchall())
+                elsewhere = dict(connection.execute(f"SELECT station, count(DISTINCT trip_id) FROM {times} JOIN new_running USING(trip_id) JOIN new_trips USING(trip_id) WHERE kind = ? AND route_id <> ? GROUP BY 1", [kind, route]).fetchall())
+                on_stations = [date if stops is None else {"date": date, "stops": [parents.get(stop, stop) for stop in stops]} for date, stops in entries(what)]
+                away, more, said = choose(f"{name} {route}", on_stations, calls("SELECT trip_id FROM new_running JOIN new_trips USING(trip_id) WHERE kind = ? AND route_id = ?", [kind, route]),
+                                          lambda date: calls(f"SELECT trip_id FROM new_trips WHERE route_id = ? AND service_id IN ({services_on(date)})", [route]), elsewhere)
+                connection.execute("DELETE FROM new_running WHERE kind = ? AND list_contains(?::VARCHAR[], trip_id)", [kind, list(away)])
+                connection.execute("INSERT INTO new_running SELECT ?, unnest(?::VARCHAR[])", [kind, list(more)])
+                print(f"  {name}, {kind}: line {route}: {said}")
         if source.get("only_agencies"):
             before = connection.execute("SELECT count(*) FROM new_trips").fetchone()[0]
             connection.execute("DELETE FROM new_trips WHERE route_id NOT IN (SELECT route_id FROM new_routes WHERE agency_id IN (SELECT unnest(?)))", [source["only_agencies"]])

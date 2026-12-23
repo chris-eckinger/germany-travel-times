@@ -3,17 +3,19 @@
   python3 -I checks/other_days.py <country> <folder with <source>.zip> [cleared] [--holidays 20270106,...] [--weeks 3] [--land <land.geojson>] [--write]
 
 Reads the published files with their whole calendars (countries/<country>-sources.json); the built days hold one date only. "cleared": only sources marked cleared.
-Stops belong together when a vehicle links them or they lie within 1 km. Looked at is every group apart from the largest that another ordinary day links to the
-largest, or that has a vehicle on another ordinary day and none on ours. Its lines take the nearest such day: "line_days" in the source list, which
-prep/load_sources.py follows. With --write they are put in there; those of an earlier run are taken out first.
-A line is moved if it runs by a fixed timetable, open to everybody, on at least DAYS_A_WEEK days of an ordinary week, one of them Monday to Thursday.
-Not moved, only named: lines with fewer days ("not on this day" is true for them), community buses, school buses and services on request.
-On request is a trip without a ride that can be taken without booking, and route type 715. The files do not mark community buses: they are known by the
-words in COMMUNITY in the names of line and operator, and by "community" in the source list (route_id or line). Read the lines that are moved with that in mind.
+Stops belong together when a vehicle links them or they lie within 1 km. Looked at is every group apart from the largest that another ordinary day links to the largest, or that has a vehicle on another ordinary day and none on
+ours. The lines that call there take the nearest such day, at most MOST_DAYS_AWAY days off: "line_days" in the source list. With --write they are put in
+there; those of an earlier run are taken out first. prep/line_days.py says what the programs do with them: a line without a trip on our day takes all of
+that date; one that runs on our day keeps its trips and gets only those of that date that call at the place.
+Counted is only what calls at the place: on at least DAYS_A_WEEK days of an ordinary week, one of them Monday to Thursday, and on two such dates or more.
+Services on request with fixed times in the file count as scheduled (decision of 20 December 2026), those without times do not. Community buses count like
+any other line; the report names those it knows by the words in COMMUNITY. School buses (route type 712) stay out.
 21 December to 6 January never counts as ordinary, as weekend trains run daily then. Only a file that ends by 6 January may use these days; it is named.
 Places outside the country are left out with --land.
 Coaches (route types 200 to 299, and the lines a source names under "coaches") are listed with the days on which they run and
 never moved here: a step shared by all countries adds them where a place would otherwise have none.
+One day per file ("days" of the source); operators with days of their own inside a file have to be looked at by hand.
+AFTER the days change: compare the walks with the earlier build, as stops with their first trips push others out of the tiles' lists (walking/keep_earlier_walks.py).
 The rule: DECISIONS.md, 23 December 2026, "A place with no other way out gets the nearest day with service".
 """
 import argparse
@@ -31,9 +33,9 @@ from scipy.sparse import coo_matrix
 from scipy.sparse.csgraph import connected_components
 from scipy.spatial import cKDTree
 
-DAYS_A_WEEK, WALK_KM = 3, 1.0
+DAYS_A_WEEK, MOST_DAYS_AWAY, WALK_KM = 3, 14, 1.0
 COMMUNITY = re.compile(r"b(ü|ue)rger(bus|rufauto|mobil|auto)|community|buurtbus|falubusz|tanyabusz|n(ä|ae)rtrafik|dial.?a.?ride", re.I)
-SCHOOL, ON_REQUEST = "712", "715"
+SCHOOL = "712"
 christmas = lambda day: day.month == 12 and day.day >= 21 or day.month == 1 and day.day <= 6
 
 arguments = argparse.ArgumentParser()
@@ -50,18 +52,22 @@ free = set(options.holidays.split(","))
 places, names = [], []
 ours, other = set(), {}                       # links between stops: on our day; by distance in days from our day
 running_there, line_of, week_of, coaches = {}, {}, {}, []
-centre_of, covered, left_out, short_files = {}, {}, {}, []
+sizes = []
+centre_of, covered, named, short_files = {}, {}, {}, []
+stop_ids, patterns, days_of = [], {}, {}       # patterns: line -> [(service, stops)]; days_of: (source, service) -> the days on which it runs
 
 for source in sources:
     first = len(places)
     archive = zipfile.ZipFile(f"{options.folder}/{source['name']}.zip")
-    table = lambda name: csv.DictReader(io.TextIOWrapper(archive.open(name), "utf-8-sig")) if name in archive.namelist() else iter(())
+    files = {name.rsplit("/", 1)[-1]: name for name in archive.namelist()}            # some lie in a folder
+    table = lambda name: csv.DictReader(io.TextIOWrapper(archive.open(files[name]), "utf-8-sig")) if name in files else iter(())
     chosen = source.get("days", {}).get("weekday") or listed["days"]["weekday"]
     centre = centre_of[source["name"]] = day_of(chosen.split("/")[-1 if source.get("trains") else 0])
     number = {}
     for stop in table("stops.txt"):
         number[stop["stop_id"]] = len(places)
-        places.append((float(stop["stop_lat"] or 0), float(stop["stop_lon"] or 0))), names.append(stop["stop_name"])
+        places.append((float(stop["stop_lat"] or 0), float(stop["stop_lon"] or 0))), names.append(stop["stop_name"]), stop_ids.append(stop["stop_id"])
+    sizes.append(len(places) - sum(sizes))
     agencies = source.get("only_agencies")
     routes = {route["route_id"]: route for route in table("routes.txt") if not agencies or route.get("agency_id") in agencies}
     operators = {agency.get("agency_id"): agency["agency_name"] for agency in table("agency.txt")}
@@ -78,6 +84,7 @@ for source in sources:
             services.add(service) if runs else services.discard(service)
         return services
 
+    assert last, f"{source['name']}: no calendar in the file"
     # Christmas to Epiphany: weekend trains run daily then (Slovakia: Banská Štiavnica, Tatranská Lomnica)
     ends_early = last <= f"{centre.year + (centre.month == 12)}0106"
     if ends_early:
@@ -93,19 +100,17 @@ for source in sources:
     calls = {}
     for call in table("stop_times.txt"):
         if call["trip_id"] in trips:
-            calls.setdefault(call["trip_id"], []).append((int(call["stop_sequence"]), number[call["stop_id"]], (call.get("pickup_type") or "0") == "0", (call.get("drop_off_type") or "0") == "0"))
+            if call["arrival_time"].strip() or call["departure_time"].strip():        # only fixed times count
+                calls.setdefault(call["trip_id"], []).append((int(call["stop_sequence"]), number[call["stop_id"]]))
     pairs_of, services_of = {}, {}
     for trip, visited in calls.items():
-        visited.sort()
-        way = [call[1] for call in visited]
-        boards = [place for place, call in enumerate(visited) if call[2]]
-        fixed = bool(boards) and any(call[3] for call in visited[boards[0] + 1:]) and routes[trips[trip][0]]["route_type"] != ON_REQUEST
-        pairs_of.setdefault((*trips[trip], fixed), set()).update((a, b) for a, b in zip(way, way[1:]) if a != b)
-        services_of.setdefault(trips[trip][0], set())
-        if fixed:
-            services_of[trips[trip][0]].add(trips[trip][1])
-    for (route, service, fixed), pairs in pairs_of.items():
+        way = [stop for _, stop in sorted(visited)]
+        pairs_of.setdefault(trips[trip], set()).update((a, b) for a, b in zip(way, way[1:]) if a != b)
+        services_of.setdefault(trips[trip][0], set()).add(trips[trip][1])
+    for (route, service), pairs in pairs_of.items():
         line = source["name"], route
+        patterns.setdefault(line, []).append((service, {stop for pair in pairs for stop in pair}))
+        days_of[source["name"], service] = {day for day in span if service in services[day]}
         if service in services[centre]:
             ours |= pairs
         for day in ordinary:
@@ -116,12 +121,10 @@ for source in sources:
                     running_there.setdefault((step, pair), set()).add(line)
     for route, own in services_of.items():
         text = " ".join(filter(None, (routes[route].get("route_short_name"), routes[route].get("route_long_name"), operators.get(routes[route].get("agency_id")) or (list(operators.values())[0] if len(operators) == 1 else ""))))
-        if not own:
-            left_out[source["name"], route] = "on request only"
-        elif routes[route]["route_type"] == SCHOOL:
-            left_out[source["name"], route] = "school bus"
-        elif COMMUNITY.search(text) or {route, routes[route].get("route_short_name")} & set(source.get("community", [])):
-            left_out[source["name"], route] = "community bus"
+        if routes[route]["route_type"] == SCHOOL:
+            named[source["name"], route] = "school bus"
+        elif COMMUNITY.search(text):
+            named[source["name"], route] = "community bus"
         line_of[source["name"], route] = routes[route].get("route_short_name") or routes[route].get("route_long_name") or route
         week_of[source["name"], route] = {day for day in span if own & services[day]}
         if 200 <= int(routes[route]["route_type"]) < 300 or {route, routes[route].get("route_short_name")} & set(source.get("coaches", [])):
@@ -148,21 +151,27 @@ def groups(pairs):
 
 
 
-def ordinary_week(line, day):
-    """The days, 0 to 6, on which the line runs in the nearest week without Christmas or a public holiday; in the week of the day if there is none."""
+def days_at(line, there):
+    """All days looked at on which the line calls at one of these stops."""
+    return {day for service, stops in patterns[line] if stops & there for day in days_of[line[0], service]}
+
+
+def ordinary_week(line, runs, day):
+    """The days, 0 to 6, out of runs in the nearest week without Christmas or a public holiday; in the week of the day if there is none."""
     monday = day - datetime.timedelta(day.weekday())
     weeks = [[monday + datetime.timedelta(7 * step + more) for more in range(7)] for step in range(-6, 7)]
     begins, ends = covered[line[0]]
     weeks = [week for week in weeks if begins <= week[0] and week[-1] <= ends and not any(christmas(one) or text_of(one) in free for one in week)]
     week = min(weeks, key=lambda week: abs((week[0] - monday).days), default=[monday + datetime.timedelta(more) for more in range(7)])
-    return [more for more, one in enumerate(week) if one in week_of[line]]
+    return [more for more, one in enumerate(week) if one in runs]
 
 
 group, main = groups(ours)
 wider = {step: groups(ours | pairs) for step, pairs in other.items()}
 served = np.zeros(len(spot), bool)
 served[[stop for pair in ours for stop in pair]] = True
-take, rare, abroad, nothing = {}, [], 0, []
+take, rare, abroad, nothing = {}, [], 0, []       # take: line -> {date: stops of the places}
+moved = []
 for one in np.unique(group[numbers]):
     members = numbers[group[numbers] == one]
     if one == main:
@@ -182,29 +191,35 @@ for one in np.unique(group[numbers]):
     if not inside[members].any():
         abroad += 1
         continue
-    fits = {}
+    fits, reasons = {}, {}
     for step, (apart, lines) in better.items():
         for line in lines:
-            week = ordinary_week(line, centre_of[line[0]] + datetime.timedelta(step))
-            if line not in left_out and len(week) >= DAYS_A_WEEK and week[0] <= 3:
+            day, runs = centre_of[line[0]] + datetime.timedelta(step), days_at(line, there)
+            week = ordinary_week(line, runs, day)
+            dates = sum(line in entry[1] for entry in better.values())
+            reasons[line, step] = week, [reason for reason, holds in (
+                (f"fewer than {DAYS_A_WEEK} days a week", len(week) < DAYS_A_WEEK), ("not from Monday to Thursday in an ordinary week", bool(week) and week[0] > 3), ("on one date only", dates < 2),
+                (f"more than {MOST_DAYS_AWAY} days from ours", abs(step) > MOST_DAYS_AWAY),
+                ("school bus", named.get(line) == "school bus")) if holds]
+            if not reasons[line, step][1]:
                 fits.setdefault(step, (apart, set()))[1].add(line)
     # the nearest day with a line that may be moved; without one, the nearest day of all is named
     chosen = fits or better
     step = min(chosen, key=lambda step: (chosen[step][0], abs(step), step))
     for line in sorted(chosen[step][1]):
         day = centre_of[line[0]] + datetime.timedelta(step)
-        week = ordinary_week(line, day)
-        text = f"  {spot[members[0], 0]:.4f},{spot[members[0], 1]:.4f} {names[members[0]]} ({len(members)} stops): {line[0]} {line_of[line]}, {text_of(day)}, runs " + (" ".join("Mon Tue Wed Thu Fri Sat Sun".split()[more] for more in week) or "on no day of an ordinary week")
+        week, against = reasons[line, step]
+        text = (f"  {spot[members[0], 0]:.4f},{spot[members[0], 1]:.4f} {names[members[0]]} ({len(members)} stops): {line[0]} {line_of[line]} ({line[1]}), {text_of(day)}, calls there "
+                + (" ".join("Mon Tue Wed Thu Fri Sat Sun".split()[more] for more in week) or "on no day of an ordinary week")
+                + ("; the line also runs on our day" if centre_of[line[0]] in days_at(line, set(numbers.tolist())) else "") + (f"; {named[line]}" if named.get(line) == "community bus" else ""))
         if not fits:
-            rare.append(text + (f"; {left_out[line]}" if line in left_out else ""))
+            rare.append(text + "; " + ", ".join(against))
         else:
-            old = take.get(line)
-            if not old or abs((day - centre_of[line[0]]).days) < abs((old[0] - centre_of[line[0]]).days):
-                take[line] = day, text
+            moved.append(text)
+            take.setdefault(line, {}).setdefault(day, set()).update(there)
 print(f"{options.country}: {len(take)} lines take another day from Monday to Thursday, because a place has no way out on ours")
-for day, text in take.values():
-    print(text)
-print(f"{len(rare)} left as they are: fewer than {DAYS_A_WEEK} days a week, none of them Monday to Thursday, community or school bus, or on request")
+print("\n".join(moved) if moved else "", end="\n" if moved else "")
+print(f"{len(rare)} left as they are, each with the reason")
 print("\n".join(rare) if rare else "", end="\n" if rare else "")
 print(f"files that end by 6 January, so that days of the holidays had to count: {', '.join(short_files) or 'none'}")
 print(f"places abroad, left to their own country: {abroad}; apart from the rest on every ordinary day looked at: {', '.join(nothing) or 'none'}")
@@ -216,10 +231,29 @@ for line in coaches:
         some.append(f"  {line[0]} {line_of[line]} ({line[1]}): " + ", ".join(name for name, runs in zip(("Monday", "Tuesday", "Wednesday", "Thursday"), days) if runs))
 print(f"coach lines: {len(coaches)}; on some of the four days only: {len(some)}")
 print("\n".join(some) if some else "", end="\n" if some else "")
+first_of = {}
+for source in sources:
+    first_of[source["name"]] = sum(sizes[:len(first_of)]), sum(sizes[:len(first_of) + 1])
+
+
+def places_of(source, stops):
+    """The stop_ids of the place in this source, of those that its trips call at."""
+    low, high = first_of[source]
+    return sorted(stop_ids[stop] for stop in stops if low <= stop < high)
+
+
 if options.write:
     for source in sources:
         source.pop("line_days", None)
-        lines = {line[1]: text_of(day) for line, (day, _) in sorted(take.items()) if line[0] == source["name"]}
+        lines = {}
+        for line, dates in sorted(take.items()):
+            if line[0] != source["name"]:
+                continue
+            # a line without a trip on our day takes all of the nearest date; everything else is added for the stops of the place alone
+            whole = None if centre_of[line[0]] in days_at(line, set(numbers.tolist())) else min(dates, key=lambda day: (abs((day - centre_of[line[0]]).days), day))
+            what = [text_of(whole)] if whole else []
+            what += [{"date": text_of(day), "stops": places_of(line[0], dates[day])} for day in sorted(dates) if day != whole]
+            lines[line[1]] = what[0] if len(what) == 1 else what
         if lines:
             source["line_days"] = {"weekday": lines}
     with open(list_file, "w", encoding="utf-8") as handle:
