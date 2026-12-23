@@ -745,6 +745,7 @@
    ],
    "notes": [
     "The joined timetable of France is offered under ODbL 1.0; the publishers, their licences and dates stand in countries/france.md. The timetables of Paris and Lyon are a set of their own under the Mobility Data Licence.",
+    "City buses are missing in many towns, among them Nîmes, Valence, Valenciennes, Belfort, Montbéliard, Douai, Arras and Compiègne; trips there can be quicker in reality.",
     "Corsica cannot be reached: no ferry is in the timetables, and its trains and city buses are missing.",
     "Some on-demand buses, among them most of those around Tours, are not on the map, because the timetable gives no real times for them."
    ],
