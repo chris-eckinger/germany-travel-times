@@ -101,6 +101,9 @@ for (let row = 0; row < changes.rows.length; row += 4) for (let mode = 0; mode <
 const names = fs.readdirSync(target).filter((name) => /^(shapes|[abc]-.*)\.bin$/.test(name)).sort(), hash = createHash("sha256").update(JSON.stringify(index)).update(new Uint8Array(stationsInOrder.buffer));
 for (const name of names) hash.update(name).update(fs.readFileSync(path.join(target, name)));
 index.mark = hash.digest("hex").slice(0, 16);
-fs.writeFileSync(path.join(target, "stations-map.bin"), new Uint8Array(stationsInOrder.buffer)); fs.writeFileSync(path.join(target, "index.json"), JSON.stringify(index));
+const steps = new Uint8Array(4 * stationsInOrder.length);                                                  // read by numbersOfSteps in web/data.js
+for (let at = 0; at < stationsInOrder.length; at++) { const step = stationsInOrder[at] - (at ? stationsInOrder[at - 1] : 0), folded = step << 1 ^ step >> 31; for (let byte = 0; byte < 4; byte++) steps[byte * stationsInOrder.length + at] = folded >>> 8 * byte; }
+fs.writeFileSync(path.join(target, "stations-map.bin"), zlib.deflateSync(steps, { level: 9 }));
+fs.writeFileSync(path.join(target, "index.json"), JSON.stringify(index));
 if (process.argv[4]) fs.writeFileSync(process.argv[4], new Uint8Array(order.buffer));                       // for the comparison: the page's number of every tile
 console.log(`${regions.length} regions, ${Object.keys(coarseFiles).length} files of class a; megabytes: ` + Object.entries(bytes).map(([name, size]) => `${name} ${(size / 1e6).toFixed(1)}`).join(", "));

@@ -9,7 +9,7 @@
 import { settings } from "./settings.js";
 import { createAccumulator } from "./combine.js";
 import { createPlaceTimes } from "./several.js";
-import { fetchDataFile, downloadJson, readContainerDirectory, unpackStream, usualSpeed } from "./data.js";
+import { fetchDataFile, downloadJson, numbersOfSteps, readContainerDirectory, unpackStream, usualSpeed } from "./data.js";
 import { mercatorHeight } from "./tiles.js";
 import { openKeptSearches } from "./keptsearches.js";
 
@@ -30,7 +30,7 @@ export const isPhoneDevice = () => Boolean((globalThis.matchMedia && matchMedia(
 export async function createRegionMap({ mapView, isPhone, getRegions, onChange, folder = "regions/" }) {
   const limits = isPhone ? { isPhone, workers: 2, helpers: 2, tiles: 300000, megabytes: 90, searches: 6, idleMilliseconds: 20000, keptMegabytes: 200 }
     : { isPhone, workers: Math.max(1, Math.min(4, (navigator.hardwareConcurrency || 2) - 1)), helpers: 3, tiles: 1200000, megabytes: 500, searches: 40, idleMilliseconds: 180000, keptMegabytes: 600 };
-  const orderLoading = fetchDataFile(folder + "stations-map.bin"), shapesLoading = fetchDataFile(folder + "shapes.bin").then(readContainerDirectory), index = await downloadJson(folder + "index.json");
+  const orderLoading = fetchDataFile(folder + "stations-map.bin").then(numbersOfSteps), shapesLoading = fetchDataFile(folder + "shapes.bin").then(readContainerDirectory), index = await downloadJson(folder + "index.json");
   for (const region of index.regions) {
     const ring = h3.cellToBoundary(region.cell); region.middle = h3.cellToLatLng(region.cell); region.high = idNumbers(region.cell)[0];
     region.box = [Math.min(...ring.map((one) => one[0])) - 0.1, Math.min(...ring.map((one) => one[1])) - 0.15, Math.max(...ring.map((one) => one[0])) + 0.1, Math.max(...ring.map((one) => one[1])) + 0.15];
@@ -124,7 +124,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
     if (partOfStation) return regions;
     const bytes = await fetchDataFile(regions.partOfStation), parts = new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream("deflate"))).arrayBuffer());
     if (partOfStation) return regions;
-    order = new Int32Array(await orderLoading); numberInPart = new Uint16Array(parts.length); const inPart = new Uint32Array(regions.regions.length);
+    order = await orderLoading; numberInPart = new Uint16Array(parts.length); const inPart = new Uint32Array(regions.regions.length);
     for (let station = 0; station < parts.length; station++) numberInPart[station] = inPart[parts[station]]++;
     const partsOf = index.regions.map(({ firstStation, stations }) => { const found = new Set(); for (let station = firstStation; station < firstStation + stations; station++) found.add(parts[order[station]]); return [...found]; });
     waitsFor = index.regions.map((region) => [...new Set((region.needs || []).flatMap((need) => partsOf[need]))]); partOfStation = parts;
