@@ -1048,12 +1048,13 @@ function keepTrials() {
 }
 const trialChoice = (key) => trial.choices[key];
 const trialFragmentPart = () => (trial.on ? "trials=1" + trialsChosen().map((entry) => "&" + entry.key + "=" + trial.choices[entry.key]).join("") : "");
-// After a choice, a link or a reset. before: the choices until now.
-function trialsChanged(before) {
+// After a choice, a link or a reset. before: the choices until now. byLink: the address may also name a list or countries;
+// it is left alone here, and rewritten by the one who opens those (setUpLists).
+function trialsChanged(before, byLink = false) {
   const changed = TRIALS.filter((entry) => trial.choices[entry.key] !== before[entry.key]);
-  keepTrials(); followAddress();
+  keepTrials(); if (!byLink) followAddress();
   // While the page loads the address does not follow yet; an older choice in it would win over this one after the reload.
-  if (!addressFollows) {
+  if (!addressFollows && !byLink) {
     const parts = new URLSearchParams(location.hash.slice(1)); for (const entry of TRIALS) parts.delete(entry.key);
     try { history.replaceState(null, "", location.pathname + location.search + (parts.size ? "#" + parts : "")); } catch (error) { /* the address stays as it is */ }
   }
@@ -1703,7 +1704,7 @@ async function start() {
   });
 
   renderTrials(); renderCoarseNote(); placePanelParts(); narrowScreen.addEventListener("change", placePanelParts);
-  addEventListener("hashchange", () => { const before = trial.choices; readTrials(); trialsChanged(before); if (searchIsReady && new URLSearchParams(location.hash.slice(1)).has("trials")) tellTrials(); });
+  addEventListener("hashchange", () => { const before = trial.choices; readTrials(); trialsChanged(before, true); if (searchIsReady && new URLSearchParams(location.hash.slice(1)).has("trials")) tellTrials(); });
   if (isEverywhere()) {
     mapView.map.setMinZoom(settings.everywhereLeastZoom);
     if (!choice.afterStart) showAllCountries();
