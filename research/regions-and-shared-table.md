@@ -150,3 +150,34 @@ In Emmerich's region this leaves 11,596 of 20,182 stations to calculate.
 
 **Not covered:** DBLP (blocked), CNKI, Wanfang, VIP, J-PlatPat and HAL directly, Dutch and Greek. Seen as abstract or title only: Strasser and Wagner 2014, Berger and others 2010,
 Tesfaye and others 2021, Ning and others 2018, He and others 2022, Masuyama 2023, Zhang and others 2026 (ICDE). Two dissertations from Darmstadt could not be loaded.
+
+## Can a search touch less data as countries are added? (23 December, evening)
+
+Short answer: yes, by **not calculating regions nobody looks at**. The shared table is not the problem, and a finer cut or a split table would gain little.
+
+**Where the time goes.** One place (Frankfurt), weekday, 20 countries, 47 regions, one after another in Node on one core, three runs, seconds of computing (lowest to highest). This is the older tile step and not the page itself, which uses several cores and starts from a warm or cold cache.
+
+| Step | To the place | From the place |
+|---|---|---|
+| Shared table | 0.16-0.21 | 0.09-0.13 |
+| Unpacking all regions | 0.9-1.0 | the same |
+| Building their tables | 3.5-3.7 | the same |
+| Searching all regions | 5.1-5.5 | 3.7-4.1 |
+| Tiles | 18.6-20.5 | 17.6-20.0 |
+
+**Regions in view and the rest** (from the place; unpacking, tables, search and tiles together). A region counts as in view if its box touches the view, which is generous.
+
+| View | Regions in view | Seconds in view | Seconds for the rest | Share of the rest |
+|---|---|---|---|---|
+| Germany | 15 of 47 | 12.1-15.2 | 11.9-13.9 | 45-53% |
+| Rhine-Main | 4 of 47 | 3.8-5.6 | 21.4-23.1 | 81-85% |
+
+What each option would bring:
+
+1. **Leave regions out of view until they are looked at.** The work then depends on the view and no longer on the number of countries. The search already accepts this (`firstRegions` with `onlyRegions`). The values of the shared table have to be kept, so that a region can follow when the map is moved; it then needs only its own part. Open: sums over all tiles (people reached, lists) need every region, so the rest would have to follow in quiet moments or only when asked for. Not built or tried in the page.
+2. **The faster tile step** (`research/walks-and-tiles.md`, 3 to 4 times as fast by its own measurements) takes away most of the largest item. After it, tables and searches are the larger part, so 1 stays worthwhile.
+3. **Regions with only the rides that somebody from outside needs.** Counted with `trials/regions/from_outside.cpp`: 42 to 47% of the rides in regions 0 to 3 when coming from the place. For region 3 also the other direction: 43%, and 71% for both together. So files would shrink by under a third, while one search could skip over half of the rides. That touches only the table and search steps, needs a mark per ride and direction, and the place's own region must stay whole. Not built; the speed was not measured. London's region was too slow to count (stopped after about eight minutes).
+4. **Splitting the shared table by area:** at most 0.2 s of computing and 1.3 of 23.7 MB. Not worth it.
+5. **Several places:** unpacking and tables are needed once per region, searches and tiles once per place. The 1.8 s that larger files cost with three places in the page were not taken apart here; that needs a measurement in the page.
+
+Literature: two searches for the same question (all targets, timetable, regions) found nothing that fits directly. Nearest, known only from the search result and not read: [isochrones on roads with partitions](https://arxiv.org/abs/1512.09090).

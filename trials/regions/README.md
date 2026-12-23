@@ -35,3 +35,5 @@ British Isles are cut by themselves with room for a larger London region. With 1
 
 `marks-18-countries/`: rehearsal with Great Britain (published state 6962248, export of `prototype/always-on`): the cut made with `cut_groups.patch` (`regions.zz`, one byte per
 station, zlib) and the weekday, all connections. Compared at 14 places.
+
+`from_outside.cpp`, `time_split.mjs`: which rides of a region are needed from outside, and where the time of one search goes; results in `research/regions-and-shared-table.md`, last section.
