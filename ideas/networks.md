@@ -78,7 +78,7 @@ One or two runs each; repeated runs differed by at most 0.2 s.
 **Finding.** After a tap, and again once the map of the first place is complete, the page loads the station files of all countries (41 files, 12.6 MB), one after the other. The map itself needs them for one thing: "Near <stop>".
 On a slow line they also stand in the way of the timetables when the map is moved or a second place is chosen.
 
-**Change** (`networks/first-colours/names_by_region.patch`, for `claude/ideas-perception` at `20b2bfa8`; the files are written by `names_by_region.mjs` into the tile folder). The stations are numbered by region of the map already, so each region gets
+**Change** (`networks/first-colours/names_by_region.patch`, for `claude/ideas-perception` at `4c8c5628`; the files are written by `names_by_region.mjs` into the tile folder). The stations are numbered by region of the map already, so each region gets
 one file with its names in that order: 527 files, 5.35 MB together, half of them under 2.8 kB, the largest 136 kB. A tap loads one of them. The search over station names, when the address search does not answer, still takes the large files.
 Without the new files the page behaves as before.
 
@@ -88,7 +88,10 @@ Without the new files the page behaves as before.
 | Phone size, 8 Mbit/s, Stockholm | 14.4 s, 12.8 MB | **0.21 s**, 0.25 MB |
 | Laptop, 50 Mbit/s, Berlin | 4.1 s, 12.6 MB | **0.37 s**, 0.03 MB |
 
-One run each. Choosing a place in Frankfurt 5 s after opening (phone size, 8 Mbit/s, two runs each): first colours 2.7 before, 2.0 s after; view full 20.1 before, **14.5 s** after.
+One run each, when nothing else is loading. A tap 3 s after opening, while the map is still loading (phone size, Frankfurt, two runs each): 18.3 before, **2.2 s** after at 8 Mbit/s; 39.5 before, **7.6 s** after at 4 Mbit/s.
+What is left there is the wait for the walks, which tell the nearest stop.
+
+Choosing a place in Frankfurt 5 s after opening (phone size, 8 Mbit/s, two runs each): first colours 2.4 to 2.7 before, 2.0 s after; view full 18.7 before, **13.9 s** after.
 
 **Checked.** All 873,120 names are the same as from the large files. Same minutes in all tiles of the view. The check of kept searches passes, laptop and phone size. **Not tested:** a real phone, other browsers.
 **Upkeep:** the files belong to the tiles and are made anew with them. 527 more files per set of tiles.

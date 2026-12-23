@@ -1,5 +1,5 @@
 diff --git a/web/main.js b/web/main.js
-index c5e04d62..969aa6ee 100644
+index d76a125c..018f0c95 100644
 --- a/web/main.js
 +++ b/web/main.js
 @@ -671,7 +671,8 @@ function placesChanged() { heldBack = false; persist(); renderPlaces(); renderLi
@@ -21,14 +21,12 @@ index c5e04d62..969aa6ee 100644
    loadOutlinesAt(countryIndex, around).then(() => { if (point === latestPoint) renderSelection(); }).catch(() => { /* the card then names no gaps */ });
    return true;
  }
-@@ -1081,12 +1082,15 @@ async function start() {
+@@ -1081,12 +1082,13 @@ async function start() {
      getRegions: async () => { await described; return loadRegions(countries, manifest); },
      onChange(what) {
        if (!regionMap) return;
-+      const isUnnamed = state.selection && !state.selection.named && tiles && tiles.stationName(state.selection.tile) && nameOfTile(state.selection.tile) !== state.selection.name;
-+      if (isUnnamed && (what === "tiles" || what === "names")) { nameSelection(); renderSelection(); }
-+      if (what === "names") return;
-       if (what === "tiles") { drawSoon(); return; }
++      if (what === "names") { nameSelection(); renderSelection(); return; }
+       if (what === "tiles") { drawSoon(); if (state.selection) { nameSelection(); renderSelection(); } return; }
        if (what === "values" || what === "done") showValuesSoon();
        if (what === "guesses") { drawSoon(); return; }
        if (what === "failed") { renderLegend(); renderSelection(); }
@@ -39,17 +37,17 @@ index c5e04d62..969aa6ee 100644
      },
    });
 diff --git a/web/regionmap.js b/web/regionmap.js
-index 02ffc9db..f12e3923 100644
+index e271f398..d9650a8b 100644
 --- a/web/regionmap.js
 +++ b/web/regionmap.js
 @@ -85,8 +85,25 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
      parentText: (tile) => cellOf(tile, 8),
      isHome: (tile) => { const { positions, kinds } = shapeAt(regionOf(tile)); return Boolean(kinds[findIn(positions, positionOf(tile))] & 2); },
-     residents: (tile) => { const place = placeOf(tile); return place ? place.chunk.geometry.population[place.at] : null; },
+     residents: (tile) => { const place = placeOf(tile); return place && hasWalks(place.chunk) ? place.chunk.geometry.population[place.at] : null; },
 +    // The name of the stop a tile walks to first: a text, "" where there is none, null while it is on its way (onChange("names") tells when it is here), undefined without files of names.
 +    stationName(tile) {
 +      if (!index.names) return undefined;
-+      const place = placeOf(tile); if (!place) return null;
++      const place = placeOf(tile); if (!place || !hasWalks(place.chunk)) return null;
 +      const station = place.chunk.geometry.firstStation[place.at]; if (station < 0) return "";
 +      let low = 0, high = index.regions.length - 1; while (low < high) { const middle = (low + high + 1) >> 1; if (index.regions[middle].firstStation <= station) low = middle; else high = middle - 1; }
 +      const list = namesOf(low); return list ? list[station - index.regions[low].firstStation] : null;
