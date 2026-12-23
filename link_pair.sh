@@ -59,4 +59,5 @@ rm -rf "country-data/$second/link-$first"; cp -r "data/$second/link-$first" "cou
 ls -l "country-data/$second/link-$first"
 if [ -n "$again" ]; then [ "$before" = "$(sha256sum "data/$second/link-$first/link-stations.bin" | cut -d" " -f1)" ] && echo "second pass: the same stations as before" || echo "second pass: STATIONS CHANGED, compare link-report.txt"; fi
 python3 -I checks/link_against_live.py "$first" "$second"
+python3 -I checks/link_walks_lost.py "$first" "$second"
 echo "READY: country-data/$second/link-$first"
