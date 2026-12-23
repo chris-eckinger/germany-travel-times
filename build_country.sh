@@ -39,6 +39,7 @@ timetable=$(setting "','.join(f'{name}=$data/raw/{file}' for name, file in value
 # the countries before this one in countries.json: a tile on a shared river belongs to the first of them
 before=data/walking/work/tiles_germany.bin
 for other in $(python3 -I -c "import json; names=list(json.load(open('countries.json'))['neighbours']); print(*names[:names.index('$country')])"); do
+  [ "$other" != "$(setting "value.get('inside', '')")" ] || continue          # a part published before the whole (South Tyrol, Italy): never both on one page
   [ ! -e "data/$other/work/tiles_coarse.bin" ] || before=$before,data/$other/work/tiles_coarse.bin
 done
 [ -z "${THREADS:-}" ] || export RAYON_NUM_THREADS=$THREADS
@@ -83,9 +84,11 @@ for step in $steps; do
     walking)     # the country's walking tables, and what crosses each of its borders
       graphs=""; stations=""
       for other in $partners; do
-        [ ! -e "$data/link-$other/link-stations.bin" ] || { graphs=$graphs,$(graph_of "$other"); stations="$stations $(built_of "$other")/stations.raw.bin"; }
+        [ ! -e "$data/link-$other/link-stations.bin" ] || { [ ! -e "$(graph_of "$other")" ] || graphs=$graphs,$(graph_of "$other"); stations="$stations $(built_of "$other")/stations.raw.bin"; }
       done
-      python3 -I walking/merge_walk_graphs.py "$work/walk_graph" "${graphs#,}" 0.35 "$work/joint_graph"
+      # a country without a graph here (Germany beside a country it does not touch) adds no paths, only stops
+      if [ -n "$graphs" ]; then python3 -I walking/merge_walk_graphs.py "$work/walk_graph" "${graphs#,}" 0.35 "$work/joint_graph"
+      else rm -rf "$work/joint_graph"; cp -r "$work/walk_graph" "$work/joint_graph"; fi
       if [ ! -e "$work/walk_graph/strip_only" ]; then    # a country delivered finished keeps its own tiles and walks (walking/unpack_country.py)
       python3 -I walking/leave_out_water.py "$data/raw/openstreetmap.osm.pbf" "$work/walk_graph" "$work/land.geojson" "$work/tiles" "$work/tiles_on_land" "$data/built/stations.raw.bin" $stations
       rm -rf "$work/walk" "$work"/walk-*          # part files of an earlier, larger build must not stay behind

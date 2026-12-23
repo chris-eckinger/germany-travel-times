@@ -2,7 +2,7 @@
 
 **State:** the timetable, stations, change times and service days are built twice, from all sources and from the cleared ones. Walking times are calculated for the complete version only. It is joined with Germany, France, Switzerland and Slovenia and checked, but **not published: it waits for the licence**. Nothing made from the timetables is in the repository: only scripts, settings and these notes.
 
-Build: `./build_country_of_many_files.sh italy <complete|cleared>`. Sources, with address, publisher, licence and `cleared`: `italy-sources.json`, in order of precedence.
+Build, from the operators' files to the links: `PARTNERS="germany france switzerland slovenia" ./build_joined_country_of_many_files.sh italy complete`; the timetable alone: `./build_country_of_many_files.sh italy <complete|cleared>`. Sources, with address, publisher, licence and `cleared`: `italy-sources.json`, in order of precedence.
 
 ## All sources and the cleared ones
 

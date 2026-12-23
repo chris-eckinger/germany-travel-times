@@ -2,7 +2,7 @@
 
 State: 23 December 2026. Ready, joined to Germany (`link-germany/`, for the German files stations d4ba85e360, weekday db042fd2a9); not joined to Austria or Switzerland. Built from cleared sources only. Files: `country-data/south-tyrol-trentino/`, with `timetable.zip` and `border-strip.bin` for the joining. Meant to be replaced by all of Italy once its sources are cleared: then take this entry out, or its tiles and trips are there twice.
 
-Build: `./build_country_of_many_files.sh south-tyrol-trentino cleared`, about 15 minutes, half of it reading the OpenStreetMap file of all Italy.
+Build, from the operators' files to the links: `PARTNERS=germany ./build_joined_country_of_many_files.sh south-tyrol-trentino cleared`, about 15 minutes. After a change of the walk program `walking check` behind it is enough, 6 minutes. Tried on 23 December 2026: every file byte for byte as before.
 
 ## Sources (the same files as in `italy-sources.json`, only cleared ones)
 
