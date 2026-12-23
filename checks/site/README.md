@@ -74,4 +74,6 @@ Some checks hold a time limit (for example "the visitor's own starts within 5 s"
 
 `update_check.js <published folder> <updated folder> <way back folder> [laptop|phone]`: an update of the live new page, run by `prototype/update_page.sh`.
 
-`old_results_check.js <folder of the earlier page> <folder of the new page>`: wrong results planted where an earlier page kept its own must not be shown; the control shows that the check would notice.
+`old_results_check.js <folder of the earlier page> <folder of the new page>`: wrong results planted where an earlier page kept its own must not be shown; the control shows that the check would notice. Only for updates that change the version of the kept results: with the same scripts the page rightly uses its own.
+
+`webkit_net_check.py <prepared docs folder>`, or `"" <address of the public page>`: a visit in a real WebKit, and the net for the case that the page stops there (`NET` in `prototype/launch.py`).
