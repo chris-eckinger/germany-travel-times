@@ -252,6 +252,7 @@ The exact times end at the stations; the step to the tiles comes on top. The est
 - **The simplest measure is as good as the others:** the distance to the nearest colour step. Repeating the estimate in several ways, the heart of the astronomers' method, adds nothing here.
 - **A wrong tile is one step off, never two.** In a second set of draws no tile was off by two steps or more. So the quick picture is wrong only in where exactly a border runs.
 - **Limits:** the 1% is an average. In the worst draw 2 to 5% of the tiles called sure were wrong. Cities only, one weekday.
+- **A limit for single lists is safer than one for the average.** Risk-controlling sets take the limit from whole examples, not from the average tile. Set on 20 lists so that at most 1 list in 10 should have more than 1% wrong among its sure tiles, tried on 20 others in 8 views and directions: 22 of 160 lists (14%) went over, instead of 52 (32%) with the average limit. It did not hold everywhere ("to", 14 countries: 8 of 20). The price: 83 to 99% of the tiles are sure instead of 88 to 99%. The limit is a distance of 1 to 19 minutes from the colour step.
 - **Use:** if only part of the exact work can be done at first, do the tiles near a colour border. As single scattered tiles share little work, this is worth something only in blocks. Not tried in the page.
 
 ## 5d. Which 8 places stand for a long list?
@@ -350,6 +351,8 @@ So this is the usable form, with the two kept:
 | [Cai and others 2017, error bars for radio pictures](https://arxiv.org/abs/1711.04819) | In part | Inspiration for 5c: borders are least sure, large patches surest |
 | [2410.23178, repeated pictures with a calibrated limit](https://arxiv.org/abs/2410.23178) | In part | Method for the limit in 5c. Plain repetition covered 0% there, calibrated 91% |
 | [2405.08179, are computed probabilities of pictures right?](https://arxiv.org/abs/2405.08179) | In part | Mostly not; the same remedy |
+| [Bates and others 2021, risk-controlling sets](https://doi.org/10.1145/3478535) | Abstract only | Method for the limit for single lists in 5c |
+| [2505.22481, testing statements about pictures](https://arxiv.org/abs/2505.22481) | In part | Nothing usable: it splits noisy data in two, ours has no noise |
 | [2510.12093, many reconstructions, median and spread](https://arxiv.org/abs/2510.12093) | In part | Inspiration for 5c |
 | [Solod and others 2026, where to refine a mesh](https://arxiv.org/abs/2611.23627) | Most of it | Principle found again by others here |
 | [Lacroix and others 2026, uncertain nights](https://arxiv.org/abs/2603.18730) | Nearly all | Inspiration, not tested |
@@ -372,8 +375,8 @@ So this is the usable form, with the two kept:
 | Adaptive meshes | one read, 11 found | nothing new |
 | Track finding | one read, 10 found | nothing usable |
 | Display of sky surveys in the browser (HiPS) | summaries only | the tiles session has a similar scheme already |
-| Pictures from few telescopes, real or artefact | round 1 of references: five read, the 25 newest of 81 works citing a key paper looked through; open: tests that remove a feature, limits without assumptions | idea 5c |
-| Literature in Chinese | two searches in OpenAlex: 5 and 145 hits, the first 5 and 15 looked at | nearly all about building telescopes, none on our questions; Chinese groups publish the planning work in English (sky survey schedules of 2023 and 2025, not read) |
+| Pictures from few telescopes, real or artefact | round 1 of references: five read, the 25 newest of 81 works citing a key paper looked through; round 2: 15 of 52 references of a 2025 paper on dark matter maps, one read; nearly all are about noise or learned pictures, which we do not have. Open: tests that remove a feature | idea 5c |
+| Literature in Chinese | two searches in OpenAlex: 5 and 145 hits, the first 5 and 15 looked at | nearly all about building telescopes, none on our questions; a third search, on reduced models with greedy choice: 2,106 hits, the first 10 all beside the point; Chinese groups publish the planning work in English (sky survey schedules of 2023 and 2025, not read) |
 
 ## How to run it
 
@@ -392,7 +395,7 @@ The programs are in `ideas/astro-physics/`. They need the Germany inputs that `t
 | `basis.py`, `order_places.py` | Idea 5b, Germany |
 | `list_changes.py`, `change_plan.py`, `change_times.js` | Idea 5b with regions; they use `eulib.py`, `places.py` and `bands.c` of `ideas/earth-weather/regions` |
 | `list_changes_core.py` | Choice of places and fit of the weights, shared by the programs below and `list_changes.py` |
-| `doubt.py` | Idea 5c |
+| `doubt.py`, `doubt_lists.py` | Idea 5c, and the limit that has to hold for single lists |
 | `local_weights.py`, `control_choice.py` | Weights that change across the map (and how many steps wrong tiles are off); choice of control tiles |
 | `place_weights.py`, `place_weights_check.py` | Idea 5d: the search for the setting, and the check on fresh draws (list length, and `far` to keep the two slowest places) |
 | `place_gaps.py` | Idea 5d: do the 8 show the tiles that some place cannot reach? |
