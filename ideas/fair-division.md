@@ -19,6 +19,7 @@ Working note, 23 December 2026. `SPEC.md` ranks above it. Nothing here is on the
 | 11 | **A year of meetings**, planned at once or one by one | finding, sharpens idea 2 | deciding one by one with a look back is as good as planning the whole year; the memory pays off for a large network that meets in its members' cities, little for a group that can meet anywhere | no planner needed; "We met here" is mainly for networks |
 | 12 | **Meeting on the way home** from work | finding | entering work and home as two places gives practically the same result as a proper calculation per person; for two people it saves about 10 min each against entering the homes only | no new function; at most a tip |
 | 13 | **An evening together** | finding | the place from the usual average is almost always as good as one chosen for the evening; an evening works within about 100 km, hardly within 200 | no map of its own |
+| 13b | **How late can we stay?** Friday and Saturday nights | method, joins "hours together" | about one group in eight could stay over an hour longer elsewhere, for a few minutes more on the way | one picture with "hours together"; first as a line in the card |
 | 14 | **A frequent short trip and a rare long one** (where to live) | finding and proposal | adding up "how often × how long" is the best supported meaning of the weights we found; it needs no new calculation | proposal, needs the owner |
 
 **How the field thinks.** First take away what nobody wants. What is left is a matter of opinion, and there people should see who gains and who loses. Fairness is judged over a series of meetings rather than one.
@@ -316,6 +317,41 @@ For two and three meetings of the list the search for hosts was checked against 
 
 **Kind:** finding, against a map of its own.
 
+### How late can we stay? Friday and Saturday nights
+
+**Question.** Above, everybody had to be home by midnight. On a Friday or Saturday the question is rather: when is the last *good* way home?
+
+**Test** (`night.py`). Times to the 49 places for all four kinds of day; a Friday night is Friday from 18 h and then Saturday until 6 h. Minutes longer than the average of a weekday, middle of the tiles within 90 minutes of a place, by hour of departure:
+
+| | 21 h | 22 h | 23 h | 0 h | 1 h | 2 h | 3 h | 4 h |
+|---|---|---|---|---|---|---|---|---|
+| Mon–Thu, and Sunday night | 5 | 7 to 8 | 17 | 67 | 113 | 81 | 38 | 9 |
+| Friday night | 6 | 8 | 14 | 25 | 32 | 39 | 34 | 19 |
+| Saturday night | 5 | 6 | 12 | 22 | 30 | 38 | 36 | 26 |
+
+Leaving between 0 and 1 h with at most 30 minutes more than by day works for 33% of these pairs on a weekday, 54% on a Friday and 59% on a Saturday.
+
+**One picture with "hours together".** The formula of the note on living things (section 9, branch `claude/ideas-living-navigation`) needs one addition in step 3: the last departure is the latest one that is home in time *and* whose way home is not longer than a limit. By day the first condition decides, at night the second. So it is one map, "hours together", with "home by" left open for an evening. Tried with everybody leaving at 18:00, a limit for the way home, and 1 h as the latest:
+
+| Group (longest way home allowed) | Friday: hours at the usual place / best | Saturday: the same | Usual place over 1 h short: Mon–Thu, Friday, Saturday |
+|---|---|---|---|
+| 2, within 60 km (90 min) | 5.9 / 6.0 | 5.9 / 6.0 | 11, 14, 12% |
+| 3, within 60 km (90 min) | 4.6 / 5.3 | 4.6 / 4.6 | 11, 8, 6% |
+| 4, within 60 km (90 min) | 3.5 / 3.5 | 3.7 / 4.2 | 17, 14, 16% |
+| 3, within 100 km (120 min) | 3.9 / 4.4 | 4.6 / 4.6 | 20, 17, 16% |
+| 4, within 100 km (120 min) | 3.2 / 3.3 | 3.6 / 3.9 | 11, 13, 11% |
+| 3, within 200 km (180 min) | 1.0 / 1.6 | 0.8 / 1.6 | 12, 13, 14% |
+| 4, within 200 km (180 min) | 0.0 / 0.4 | 0.0 / 0.5 | 11, 10, 11% |
+
+(Middle of 300 groups. With six people hardly any evening is left beyond 60 km.)
+
+**What it says**
+- The weekend changes *how late*, less so *where*: after midnight the way home is 25 to 40 minutes longer instead of one to two hours. The usual place is over an hour short about equally often on all days.
+- That happens in roughly one group in eight (0 to 20% by row). The better place then costs 1 to 14 minutes more by "short and fair". With "home by midnight" it was 0 to 4%, so the usual average is less safe once people want to stay late.
+- **Advice:** no map of its own. First a line in the card of a tile, for example "Last good way home: Friday about 23 h (Anna)". If "hours together" is ever tried as a map, this belongs into it.
+
+**Limits.** Hourly averages: whether the last train goes at 23:50 or 0:20 cannot be seen, so "about". Not checked against real connections at night. The way there is that of Mon–Thu for all days. Many small circles have few different groups, so the shares are rough. The limits for the way home are my assumption, and homes are cities with a big station; from villages it ends earlier. Only half of the calculation is on the page at a time: it needs both directions, and at night two kinds of day.
+
 ## 14. A frequent short trip and a rare long one
 
 **Question.** Whoever looks for a home may go to work five times a week and to a partner or family 300 km away once. Does the weighted average of the page match how people weigh the two? And what should the weight mean?
@@ -400,4 +436,4 @@ In `fair-division/`; needs `numpy`, `matplotlib`, a C compiler and Playwright.
 3. `cc -O3 -march=native -fopenmp groups.c -lm -o groups`, then `./groups <numbers>/times.f32 <numbers>/residents.u32 23 785379 80 7 0 18` and, around Frankfurt, `... 20 7 18 22` (ideas 1 to 3, about a minute)
 4. `python3 together.py <folder>` (idea 4), `python3 pictures.py <numbers> four-cities.jpg` (pictures, the four cities, idea 6)
 5. `cc -O3 -march=native -fopenmp large.c -lm -o large`, then `./large <numbers>/times.f32 <numbers>/residents.u32 23 785379 12000 9 12 12` (12 groups of 12; section 8)
-6. The list: `LIST=1 node collect_times.js ../../docs <list> Aachen_0 Augsburg_1 ...`, then `python3 cases.py <numbers> <list> <list>/residents.u32` (sections 7 and 8); `python3 connected.py <numbers>` (badly connected places); `python3 quicker_for_all.py <numbers>` (examples of idea 1); `python3 hubs.py <numbers>` (idea 9, about 40 s; needs `list.f32` from `cases.py`); `python3 visits.py <numbers>` (idea 10); `python3 season.py <numbers> ../../docs/lists.json` (idea 11, about 45 s; needs `list.f32`); `python3 on_the_way.py <numbers> ../../docs/lists.json` (idea 12, about 40 s); `python3 evening.py <folder with from/ and to/ of the list> ../../docs/lists.json` (section 13; the other direction with `LIST=1 DIRECTION=to node collect_times.js ...`); `python3 how_often.py <numbers> ../../docs/lists.json` (section 14, about a minute); `python3 two_jobs.py <numbers> ../../docs/lists.json` (a home for two jobs); `./large <numbers>/list.f32 <numbers>/residents.u32 49 785379 20000 1 49 1 $(seq 0 48)`
+6. The list: `LIST=1 node collect_times.js ../../docs <list> Aachen_0 Augsburg_1 ...`, then `python3 cases.py <numbers> <list> <list>/residents.u32` (sections 7 and 8); `python3 connected.py <numbers>` (badly connected places); `python3 quicker_for_all.py <numbers>` (examples of idea 1); `python3 hubs.py <numbers>` (idea 9, about 40 s; needs `list.f32` from `cases.py`); `python3 visits.py <numbers>` (idea 10); `python3 season.py <numbers> ../../docs/lists.json` (idea 11, about 45 s; needs `list.f32`); `python3 on_the_way.py <numbers> ../../docs/lists.json` (idea 12, about 40 s); `python3 evening.py <folder with from/ and to/ of the list> ../../docs/lists.json` (section 13; the other direction with `LIST=1 DIRECTION=to node collect_times.js ...`); `python3 night.py <folder with weekday/, friday/, saturday/, sunday/, times to the list> ../../docs/lists.json <list>/from` (nights, about a minute; collect with `DAY=friday` and so on); `python3 how_often.py <numbers> ../../docs/lists.json` (section 14, about a minute); `python3 two_jobs.py <numbers> ../../docs/lists.json` (a home for two jobs); `./large <numbers>/list.f32 <numbers>/residents.u32 49 785379 20000 1 49 1 $(seq 0 48)`
