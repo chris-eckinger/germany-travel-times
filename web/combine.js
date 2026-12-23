@@ -60,7 +60,7 @@ export function createAccumulator(tileCount) {
     keys: () => [...places.keys()],
     get placeCount() { return places.size; },
     // Whether these minutes are what the sums stand on (one place alone).
-    holds: (minutes) => onlyWeight > 0 && sums === minutes,
+    holds: (minutes) => onlyWeight > 0 && sums.buffer === minutes.buffer,
     // When another one takes its place: the memory of the sums goes back at once. Nothing can be asked afterwards.
     release() { if (!onlyWeight) release(sums); sums = null; onlyWeight = 0; places.clear(); },
     reset() { if (unit !== 1 || onlyWeight) { if (!onlyWeight) release(sums); sums = null; unit = 1; onlyWeight = 0; } if (sums) sums.fill(0); places.clear(); weightSum = 0; version++; isFromFile = carriesLoss = false; },

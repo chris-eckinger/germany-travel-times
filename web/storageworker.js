@@ -15,8 +15,10 @@ import { release } from "./data.js";
 
 const throughStream = async (parts, stream) => new Response(new Blob(parts).stream().pipeThrough(stream)).arrayBuffer();
 
-self.onmessage = async (event) => {
-  const message = event.data;
+// One message after the other: packing would otherwise begin while a reading before it waits for its file, and hold that up until it ends.
+let earlier = Promise.resolve();
+self.onmessage = (event) => { earlier = earlier.then(() => handle(event.data)); };
+async function handle(message) {
   try {
     const cache = await caches.open(message.cacheName);
     if (message.type === "write") {
@@ -32,4 +34,4 @@ self.onmessage = async (event) => {
       self.postMessage({ call: message.call, buffer }, buffer ? [buffer] : []);
     }
   } catch (error) { self.postMessage({ call: message.call, failed: true }); }
-};
+}
