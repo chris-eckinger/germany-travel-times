@@ -201,7 +201,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
     }
     lists.stop();
     if (state.searching && target.has(state.searching.key)) return;
-    if (state.searching) { search.postMessage({ type: "stop", identifier: state.searching.identifier }); searches.delete(state.searching.key); forgetPlace(state.searching); state.searching = null; }
+    if (state.searching) { search.postMessage({ type: "stop", identifier: state.searching.identifier }); dropSearch(state.searching); state.searching = null; }
     const open = [...target.keys()].map((key) => searches.get(key)).filter((one) => one && !one.isBegun); state.waitingSearches = open.length;
     // On a phone the next search begins once the last place is packed (13 MB instead of 70). That lowers the peak in WebKit by about 100 MB; a change of direction or day takes 2 to 3 s longer, first colours do not.
     if (limits.packsAtOnce && [...searches.values()].filter((one) => one.isSearched && one.raw.length).length) return;       // goes on when it is packed
@@ -286,10 +286,13 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
   }
   const releaseRaw = (one) => { for (const part of one.raw) if (part) release(part.counts, part.pairs, part.starts); one.raw = []; };
   const byIdentifier = (identifier) => { for (const one of searches.values()) if (one.identifier === identifier) return one; return null; };
+  // A search that is stopped or let go of: what a worker still sends for it is not taken, so no tile may go on waiting for it. When the same place
+  // came back meanwhile, the page would otherwise stay unfinished for good.
+  function dropSearch(one) { searches.delete(one.key); forgetPlace(one); for (const chunk of everyChunk()) { chunk.minutes.delete(one.key); chunk.asked.delete(one.key); } }
   // Finished searches of places that no longer count stay for a while: going back to them costs nothing then.
   function forgetOldSearches() {
     const spare = [...searches.values()].filter((one) => !target.has(one.key)).sort((first, second) => first.usedAt - second.usedAt);
-    while (spare.length && searches.size > Math.max(limits.searches, target.size)) { const one = spare.shift(); searches.delete(one.key); forgetPlace(one); for (const chunk of everyChunk()) { chunk.minutes.delete(one.key); chunk.asked.delete(one.key); } }
+    while (spare.length && searches.size > Math.max(limits.searches, target.size)) { dropSearch(spare.shift()); }
   }
   // jobs: [{ key, tile, direction, kindOfDay, ticketMode, weight }]. Places on one tile must come as one job.
   // oldColours: with shown.keepsOld the colours of the direction or day before stay, faded, until those of the new one are there.
