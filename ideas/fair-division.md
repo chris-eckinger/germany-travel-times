@@ -35,7 +35,7 @@ Working note, 23 December 2026. `SPEC.md` ranks above it. Nothing here is on the
 | 24 | **Two people: the average finds no middle, "Short and fair" does** | check, nothing to build | average: one of the two travels under 10% of the time in 58% of 153 pairs; "Short and fair": 2%, for 15 minutes more together | an argument for keeping "Short and fair" |
 | 25 | **Two jobs, one home: the average puts the whole way on one person** | finding, better decisions | jobs 15 to 30 km apart: 6 and 88 min at the best average, 48 and 64 at "Short and fair", for 5 min more on average | suggestion: with two people's jobs, point to "Short and fair" |
 | 26 | **"Whose yes do you need first?"** What if one of the group cannot come? | method, bold | with 5 people under "Short and fair" the place hangs on exactly one person in 58% of the groups, on nobody in 28%; it is no more often than by chance the one with the longest trip | possible line for organisers, later; switching a place off shows the same by hand |
-| 27 | **"How many can manage it?"** Everybody names the longest trip they accept | method, with a picture | a place inside all limits often exists, but the best tile breaks somebody's limit in 21 to 77% of those groups; the best place inside costs 0 to 14 min more on average | suggestion: a limit per place, for meetings and for homes |
+| 27 | **"How many can manage it?"** Everybody names the longest trip they accept | method, with a picture | a place inside all limits often exists, but the best tile breaks somebody's limit in 21 to 77% of those groups; the best place inside costs 0 to 14 min more on average; homes: 0 to 4 min, but often no home keeps all limits | suggestion: a limit per place, for meetings and for homes |
 
 **How the field thinks.** First take away what nobody wants. What is left is a matter of opinion, and there people should see who gains and who loses. Fairness is judged over a series of meetings rather than one.
 
@@ -871,6 +871,29 @@ Eight minutes on the average decide between a day off and half a day off.
 
 **Where it breaks down.** The limits in the test are invented and the groups are big cities. The time is an average with waiting; somebody who picks a good train may keep a limit that the map calls broken (section 19b), so near the limit the map is too strict. Two colours close to one limit look like a hard border though a minute decides. With many places few will fill in a limit. **Kind:** method, taken over literally.
 
+### Homes with limits
+
+**Test** (`home_limits.py`, numbers of section 18: 60,000 homes and 1,200 workplaces drawn by residents, Mon-Thu, waiting included; up to 400 random households per row; the family is a random place). Share of the households:
+
+| Household | Work at most | A home inside all limits exists | Of these, the best tile keeps them: average / "Short and fair" / by how often (5 × and 1/4 × a week) | Best home inside costs on average (middle / worst tenth from) |
+|---|---|---|---|---|
+| 1 job, family 100 to 250 km away, at most 4 h | 45 min | 32% | 38 / 2 / 69% | 1 / 6 min |
+| 2 jobs up to 15 km apart | 45 min | 53% | 56 / 97 / 56% | 0 / 4 min |
+| the same, and family | 45 min | 24% | 69 / 34 / 45% | 0 / 3 min |
+| 2 jobs 15 to 30 km apart | 45 min | 9% | 6 / 100 / 6% | 2 / 5 min |
+| the same | 60 min | 33% | 18 / 95 / 18% | 3 / 8 min |
+| the same, and family | 60 min | 19% | 60 / 36 / 27% | 0 / 10 min |
+| 2 jobs 30 to 60 km apart | 60 min | 6% | 8 / 92 / 8% | 4 / 10 min |
+
+- **Keeping the limits costs next to nothing** where it is possible: 0 to 4 minutes on average (middle).
+- **Often no home keeps them.** That is an answer in itself: "with these two jobs, 45 minutes for both does not exist". The average never says so. In the rows with two jobs and no family, one of the two limits can practically always be kept.
+- **Two jobs only: "Short and fair" does the same without any setting** (92 to 100%). With a family far away it fails, because it moves the home towards the family; there only limits help. So the gain is largest for near and far places together.
+- **What remains is small:** 4 to 93 of the 60,000 homes (middle). For homes that is the use: a short list of areas instead of a large dark spot.
+
+**Examples on all tiles** (`home_example.py`). Work in Frankfurt and Mainz at most 45 min, family in Hamburg at most 5 h: the best average is Frankfurt, 50 min from Mainz. Inside all limits are 18 tiles with 9,800 residents, the best a little east of Mainz main station (37 and 20 min, Hamburg 4 h 55), for 16 min more on average, mostly the rare trip. Counted by how often, Frankfurt comes out again and misses the limit. With Darmstadt instead of Mainz the best average already keeps all limits, and the limits only show the other 109 tiles that do.
+
+**Limits of this test.** Real workplaces lie more in centres, which makes limits easier to keep. A sample of homes misses some, above all in the country, so "exists" is a little too low. The minutes include the average wait at the first stop: people who say "45 minutes" mostly mean from door to door with the bus they know, so 45 on the page is stricter than what they have in mind. A page would have to say so, or people will find empty maps.
+
 ## Looked at and dropped
 
 - **Gains against the usual place** (the "status quo" of bargaining): colours for minutes saved against where one always meets. The page has it already: tap the usual place, then "Compare with here". Only abstracts read; not tried.
@@ -950,3 +973,4 @@ In `fair-division/`; needs `numpy`, `matplotlib`, a C compiler and Playwright.
 17. Two jobs, one home (section 25): `python3 two_jobs.py <folder>` with the folder of point 9 (a few minutes at most).
 18. Who comes (section 26): `python3 who_comes.py <numbers>` (several minutes).
 19. Own limits (section 27): `python3 own_limits.py <numbers>` (2 to 3 minutes); picture: `python3 own_limits_picture.py <numbers> own_limits.jpg`.
+20. Homes with limits (section 27): `python3 home_limits.py <folder>` with the folder of point 9 (a few minutes); `python3 home_example.py <numbers> Frankfurt:45 Mainz:45 Hamburg:300`.
