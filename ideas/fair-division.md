@@ -31,6 +31,7 @@ Working note, 23 December 2026. `SPEC.md` ranks above it. Nothing here is on the
 | 20 | **How late can you all leave?** (groups in several countries) | method, with a picture | idea 19 without asking for a leaving time: in the middle everybody may leave 43 to 126 minutes later than at the place with the best average | suggestion for the owner, instead of the choice of leaving time in 19 |
 | 21 | **Meet where everybody knows the way** (a known city instead of the best tile) | finding | further apart than about 60 km the best tile usually lies at the main station of a known city anyway; close together it does not | nothing to build |
 | 22 | **Whom does it suit best?** One colour per person, paler where the trips are more equal | method, with a picture | makes idea 5 readable: each colour surrounds its own city, the pale middle is the fair area | suggestion: compare with "Fair to all" on readers; for 2 to 4 places |
+| 23 | **Half the group in one place decides everything** | finding, easy to understand | with more than half of the weight in one city the best average lay in that city in 98 to 100% of the groups; "Short and fair" helps up to about 70% | suggestion: one sentence in the legend when a place has more than half of the weight |
 
 **How the field thinks.** First take away what nobody wants. What is left is a matter of opinion, and there people should see who gains and who loses. Fairness is judged over a series of meetings rather than one.
 
@@ -721,6 +722,38 @@ Eight minutes on the average decide between a day off and half a day off.
 
 **Cost.** Shortest and longest of the times the page already holds for each place; no new search. **Kind:** method.
 
+## 23. Half the group in one place decides everything
+
+**Principle.** If one place holds at least half of the weight, no other place can have a lower average. Every minute a tile saves the others, it costs the larger half at least as much. In voting terms: a majority needs nobody else. Known in location theory since [Goldman and Witzgall 1970](https://doi.org/10.1287/trsc.4.4.406) (abstract). It needs only that a detour is never shorter than the direct way, which holds for timetables roughly, not exactly.
+
+**Test** (`majority.py`, 18 cities, 120 groups per row, Mon-Thu average; weights = people per city). "In the largest city" = the best tile lies within 5 km of its station:
+
+| People per city | Share of the largest | Best average there | "Short and fair" there | Longest trip at the best average | ... at "Short and fair" |
+|---|---|---|---|---|---|
+| 2, 1 | 67% | 100% | 22% | 5 h 23 | 3 h 07 |
+| 3, 1 | 75% | 100% | **92%** | 5 h 27 | 5 h 12 |
+| 4, 1 | 80% | 100% | **100%** | 5 h 01 | 5 h 01 |
+| 3, 2 | 60% | 98% | 6% | 5 h 02 | 2 h 49 |
+| 3, 1, 1 | 60% | 100% | 22% | 6 h 50 | 4 h 57 |
+| 2, 1, 1 | 50% | 63% | 12% | 5 h 30 | 4 h 11 |
+| 2, 1, 1, 1 | 40% | 29% | 9% | 5 h 23 | 4 h 45 |
+
+(Longest trip: of the people outside the largest city, middle of the groups.)
+
+- **Example:** Berlin, Köln, München with one person each: best near Erfurt (2 h 00, 4 h 14, 2 h 47). A second person in Berlin, and the best average is Berlin itself: 0, 6 h 04, 4 h 31. The map then answers "come to us".
+- **At exactly half** the largest city is within 5 minutes of the best average in about 80% of the groups, even where another tile wins.
+- **Two people with equal weights are the same case:** staying at the better of the two homes costs nothing on average in the middle of all 153 pairs, and at most 5 minutes in 74%. For two people the average does not look for a middle at all.
+- **"Short and fair" pushes the limit up, but has one too.** For two places it is about 71% (one over the square root of 2, if a perfect midpoint exists), which fits the jump between 67% and 75%. Beyond it only the longest trip looks for a middle.
+- Counting every *place* once gives a middle again, at 23 to 94 minutes more on average per person where one city has 60% or more.
+
+**What people want.** In experiments in the United States and South Africa, those who were led to feel part of the smaller group more often gave both groups equal power; the larger group preferred shares by size ([Azzi 1992](https://doi.org/10.1177/0146167292186010), abstract; about political power, not trips). So there is no right weight, and the page should not choose one quietly.
+
+**Would a visitor notice it, and miss it?** They notice the effect: a map whose best area sits exactly on one's own city looks broken or useless. What they would miss is the reason.
+
+**Smallest form.** When one of three or more places has more than half of the weight and the map shows the average, one sentence at the legend: "Berlin counts for more than half, so the best average is always there. "Short and fair" looks further." From about 70% the second sentence should name the longest trip instead. No new calculation, no new control. The words were tried on nobody.
+
+**Where it does not apply.** For a home (one person, several goals) a heavy place is wanted: work five days a week *should* decide. There the sentence would still be true, but "come to us" is no problem. **Kind:** method (a rule with a proof), used for a sentence.
+
 ## Looked at and dropped
 
 - **Gains against the usual place** (the "status quo" of bargaining): colours for minutes saved against where one always meets. The page has it already: tap the usual place, then "Compare with here". Only abstracts read; not tried.
@@ -767,6 +800,7 @@ Sections 1 to 7 and 10 use 18 to 23 stations, mostly of large cities, five of th
 | Choosing between treatments; unknown weights | three abstracts and one method (section 16); three searches | full text of Witteman 2021 (open); "Even swaps" (Hammond and others 1998), trading one good against another | section 16 |
 | Opinion polls, election nights (first colours of long lists) | nothing: three other sessions have tried the same methods (`astro-physics.md` 5, `earth-weather.md` 1 and 1d, `medical-imaging.md` 5b) | | dropped before starting |
 | Bargaining, vetoes, tacit agreement | abstracts: [Heckathorn 1978](https://doi.org/10.1002/bs.3830230204) (two people bargaining end nearer to "equal share of what each could have had" than to the best product), [Filzmoser and Gettinger 2018](https://doi.org/10.1007/s40070-018-0093-4) (crossing out options instead of making offers: in complex cases fewer but better agreements, and less satisfied people), [Barberà and Coelho 2022](https://doi.org/10.1111/1756-2171.12401) (one side names a few, the other picks) | full text of Filzmoser (open, the page did not load for the reader used); Mehta and others 1994, where people meet without talking | "cross out where you do not want to go" is not worth a trial: people liked it less |
+| Majorities and minorities | abstracts: Goldman and Witzgall 1970, Azzi 1992 and [1993](https://doi.org/10.1006/jesp.1993.1009), [McGann 2004](https://doi.org/10.1177/0951629804038902) | weights between "per head" and "per place" (square root rule, seats in the European Parliament) | section 23 |
 | Election maps | Furrer 2023 (main text), Rutchick 2009, [Gao and others 2018](https://doi.org/10.1080/14498596.2018.1440649) (abstracts) | mixed colours for three parties: Schöley 2021 | section 22 |
 | Focal points | abstracts: Crawford 2008, Isoni 2014, Brown 2014 (section 21), [Parravano and Poulsen 2015](https://doi.org/10.1016/j.geb.2015.05.001) (higher stakes help only when gains are equal) | Mehta and others 1994 (closed), Schelling 1960 | section 21 |
 | Agreeing on a time | abstracts: the three Doodle studies of section 20 | Alrawi and others 2016 | section 20 |
@@ -791,3 +825,4 @@ In `fair-division/`; needs `numpy`, `matplotlib`, a C compiler and Playwright.
 12. How late can you all leave (section 20): `weekend.c` again with `FRIDAY_ONLY=1` (about a minute; the runs of step 11 write the same file), then `leave_by.py`, and `LEAVE_BY=1` for `weekend_picture.py`.
 13. Known places (section 21): `python3 known_places.py <folder of step 9> <numbers> ../../docs/lists.json` (a few minutes).
 14. Whom does it suit best (section 22): `python3 who_longest.py <numbers> who_longest.jpg Hamburg Koeln Muenchen`.
+15. Half the group in one place (section 23): `python3 majority.py <numbers>` (a few minutes).
