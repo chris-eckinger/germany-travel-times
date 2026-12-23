@@ -187,6 +187,7 @@ function timesToCalculate(target) {
 }
 // Collects what is missing from this browser's storage, for example after a reload, and keeps there what is new.
 async function collectPlaceTimes() {
+  if (calculations && !isSeveralOn(wantedJobs().length) && !refinement) { placeTimes.clear(); return; }      // switched off, or too many places: nothing is held
   if (collectingTimes || combining || !severalIsWhole()) return;
   const keys = countedKeys(), parts = allPartsOfDay(), count = tiles.count;
   collectingTimes = true;
@@ -1832,7 +1833,7 @@ async function start() {
   globalThis.germanyTravelTimes = { countries: () => countries, countryIndex: () => countryIndex, switchCountries, homePreviewShown, state, settings, get tiles() { return tiles; }, isRefining: () => refining || Boolean(refinement), manifest, calculations, colourOf, preparation: () => preparation, allKept: () => !store || (store.singlesOpen() === 0 && !sumWaiting && (accumulator.placeCount < 2 || accumulator.isFromFile || (sumKept === sumsSignature() && store.has(sumNameOf(sumKept))))), sumsAreKept: () => Boolean(store && accumulator.placeCount && sumKept === sumsSignature() && store.has(sumNameOf(sumKept))), viewsReady: () => ALL_VIEWS.filter(viewIsReady).length, isComplete: () => foregroundComplete, tileAt: (latitude, longitude) => tileAt(tiles, latitude, longitude),
     valueOfTile: (tile) => (tileValues ? tileValues[tile] : null), hourlyMinutes: (placeNumber, tile) => { const job = countedJobs[placeNumber], hours = job && (calculations.hoursInMemory(job, tile) || (calculations.watched.tile === tile && calculations.watched.hours.get(calculations.keyOf(job)))); return hours ? Array.from(hours) : null; },
     store, allValues: () => tileValues, colouring: () => ({ numbers: filteredTiles(), colours: shownColours() }), tilesAhead: () => tilesAheadCount, tilesNotYet: () => (tilesNotYet ? tilesNotYet.reduce((sum, mark) => sum + mark, 0) : 0), tilesInViewFirst,
-    countedPlaces: () => countedJobs.length, shares: () => Array.from(shares || []), isCombining: () => combining,
+    placeTimesHeld: () => placeTimes.count, countedPlaces: () => countedJobs.length, shares: () => Array.from(shares || []), isCombining: () => combining,
     drawn: () => drawn, map: mapView.map, linkToShownList, tileAtPoint: (latitude, longitude) => tileAt(tiles, latitude, longitude), trialChoice, tileSetOfVisit: () => tileSetOfVisit, lastPaintMilliseconds: () => lastPaintMilliseconds,
     // names the picture as it is painted: equal texts mean equal pixels
     pictureMark: () => { const canvas = mapView.hexagonCanvas, pixels = new Uint32Array(canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height).data.buffer); let mark = 7; for (let at = 0; at < pixels.length; at++) mark = Math.imul(mark ^ pixels[at], 16777619); return canvas.width + "x" + canvas.height + ":" + (mark >>> 0); },
