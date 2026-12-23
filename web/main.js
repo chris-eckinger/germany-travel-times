@@ -894,7 +894,7 @@ function renderCoverage() {
   if (!all.length) return;
   const wasOpen = Boolean(box.querySelector("details[open]")), withGaps = all.filter((key) => KNOWN_GAPS[key]), whole = all.filter((key) => !KNOWN_GAPS[key]), apart = all.filter((key) => key !== HOME_KEY && countriesApart(countryIndex).includes(key));
   const list = (keys) => keys.map(nameWithCapital).map(escapeText).join(", "), isPartial = !holdsAllCountries();
-  box.innerHTML = "<details" + (wasOpen ? " open" : "") + "><summary>" + all.length + " countries. Timetables: " + whole.length + " without known gaps, " + withGaps.length + " with some.</summary>" +
+  box.innerHTML = "<details" + (wasOpen ? " open" : "") + "><summary>" + all.length + " countries, " + withGaps.length + " of them with gaps in the timetables</summary>" +
     "<p><b>No known gaps:</b> " + list(whole) + ".</p><p><b>With gaps</b>, so real journeys can be shorter:</p><ul>" + withGaps.map((key) => "<li><b>" + escapeText(nameWithCapital(key)) + ":</b> " + escapeText(KNOWN_GAPS[key]) + "</li>").join("") + "</ul>" +
     (apart.length ? "<p><b>No journeys across the border yet:</b> " + list(apart) + ".</p>" : "") + "<p>Other countries are not on the map yet.</p></details>" +
     (isPartial ? "<p>To spare this device's memory, a country loads when you pick a place in it.</p>" : "");
@@ -1626,7 +1626,9 @@ async function start() {
 // Trial "everywhere": all countries between the panels.
 function showAllCountries() {
   const isNarrow = innerWidth <= 700, side = element("side").getBoundingClientRect();
-  mapView.map.fitBounds(settings.everywhereBounds, { padding: isNarrow ? { top: 70, bottom: 170, left: 6, right: 6 } : { top: 10, bottom: 10, left: Math.max(10, Math.round(side.right - element("map").getBoundingClientRect().left) + 10), right: 50 }, duration: 0 });
+  mapView.map.fitBounds(settings.everywhereBounds, { padding: isNarrow ? { top: 60, bottom: 10, left: 6, right: 6 } : { top: 10, bottom: 10, left: Math.max(10, Math.round(side.right - element("map").getBoundingClientRect().left) + 10), right: 50 }, duration: 0 });
+  // On a phone the height is more than enough: the southern edge goes down to the legend, so that no other continent fills the rest.
+  if (isNarrow) mapView.map.panBy([0, mapView.map.project([settings.everywhereBounds[0][0], settings.everywhereBounds[0][1]]).y - (element("map").clientHeight - 125)], { duration: 0 });
 }
 function placesBounds() {
   let west = 180, east = -180, south = 90, north = -90;
