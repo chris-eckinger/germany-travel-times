@@ -18,6 +18,7 @@ Ships a day: Monday to Thursday / Friday / Saturday / Sunday, one direction.
 | Bergen–Stavanger–Kristiansand | Fjord Line | 1/0/1/1 | 60 min; Bergen–Stavanger 30 with a ticket bought before. The data takes 30 in Bergen and Stavanger (Risavika), 60 in Kristiansand and Hirtshals | [Fjord Line](https://customerservice.fjordline.com/en/support/solutions/articles/103000263639-opening-and-closingtimes-for-check-in) |
 | Coastal route Bergen–Bodø–Båtsfjord | Hurtigruten | with Havila 1 a day | be ready 15 min before, Bergen 30 | [Hurtigruten](https://www.hurtigruten.com/en-gb/help/check-in-embarkation) |
 | the same | Havila | see above | "generally" 15 min | [Havila](https://www.havilavoyages.com/faq/check-in-and-boarding/check-in-and-embarkation) |
+| Paris, Lille, Brussels, Amsterdam and others–London, both ways (train) | Eurostar | 20/21/18/20 | 30 min in Standard; counts only for boardings across the Channel, and at stops on the way only within the stay | [help centre](https://help.eurostar.com/faq/uk-en/question/When-should-I-arrive-for-my-train), read through search results; it asks people to come 45 to 75 min before |
 
 ## Assumed, not stated by the operator: put in as well
 

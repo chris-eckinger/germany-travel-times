@@ -88,7 +88,7 @@ The town networks came in (see "Gaps"), the days follow the common rules (`prep/
 - **On-demand buses:** trips that list a whole area at one minute come back with times that can be driven; 0 trips stay closed. Left out are 200 trips whose lists put more stops into one minute than a bus reaches in 90 minutes (mostly ZOU lines around Apt, Pertuis and Vaison-la-Romaine).
 - **Rule 4 has a form for France alone** (`EVEN_PACE=yes`): stops that count on by the same one or two minutes at more than 60 km/h are a list as well. Trains are left out by the rule; coaches do not match, their rides take longer.
 - **Sundays:** a December Sunday stands in only for a file without any January trips. Vitré, Fougères, Haguenau, Niort and Riom have buses on the Sundays of Advent only. One network lost real Sunday service that way: Hop Bus (Cœur de Flandre), 10 trips; put right in the settings, takes effect with the next build.
-- **Check-in** of long ferries (`prep/ship_check_in.py`): Transmanche Ferries and Brittany Ferries 45 minutes, Corsica Linea 90. `built/ship-check-in.json` says that it is in.
+- **Check-in** of long ferries (`prep/ship_check_in.py`): Transmanche Ferries and Brittany Ferries 45 minutes, Corsica Linea 90. **Eurostar** between France and London 30 minutes: only the boarding for the other side of the Channel is earlier, and at a stop on the way (Lille, Brussels) only as far as the train stands there. `built/ship-check-in.json` says that it is in: never apply it a second time.
 - **Walks:** 23,010,703 instead of 18,645,395; 791 tiles without any instead of 3,667. New stops with few trips had pushed 603,659 walks of the version before out of the lists; `walking/keep_earlier_walks.py` put them back. 5,504 are missing, to 67 stops that carry another name now. 20 random tiles (180 entries) and 20 stations (114 footpaths) computed again by the independent search: no difference. The timetable itself adds 134 changes on foot and shortens 118.
 - **Paris + Lyon:** the same days and stops as before; 1,457,265 walks instead of 989,725. The changes the timetable names are left out there on purpose: they are Licence Mobilités, the footpaths ODbL.
 
@@ -561,7 +561,7 @@ Built with `walking/unpack_country.py country-data/france data/france/work borde
 - **Eurostar Paris - Bruxelles** is only in the French file; the Belgian one does not have it. That file has a second train at 6:03 beside the one at 6:13, both arriving at 7:35; kept as published.
 - **No through trip** where two files meet with more than two minutes between: there one changes, by the ordinary change times.
 - **Deutschlandticket:** in France only the regional trains to Wissembourg and Lauterbourg (Deutschlandtarifverbund, conditions of June 2025, section 3.2: Berg (Pfalz) - Lauterbourg, Schweighofen - Wissembourg). TGV, ICE, Intercités and Eurostar never count; the French file names them by route codes such as "651A".
-- **Corsica** has no value from the mainland: no file has a ferry to it.
+- **Corsica** is reached by the ships from Marseille only (see "Gaps").
 - **Ferries to Ireland and Great Britain, trains to Switzerland, Italy and Spain** end at the stop abroad until those countries are joined.
 
 ## For the owner
