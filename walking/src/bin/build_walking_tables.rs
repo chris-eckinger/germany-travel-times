@@ -40,8 +40,8 @@ struct Settings {
     tiles_per_part: usize,
     tile_pair_limit_centimetres: f64,
     ticket_lists: bool,
-    tile_nodes_only: bool,
     search_nodes: usize,
+    island_component_nodes: u32,
 }
 
 fn read_settings(arguments: &[String]) -> Settings {
@@ -49,7 +49,7 @@ fn read_settings(arguments: &[String]) -> Settings {
     let mut position = 0;
     while position < arguments.len() {
         let name = arguments[position].strip_prefix("--").expect("options start with --").to_string();
-        if name == "old-limit-rule" || name == "one-list-for-all-days" || name == "ticket-lists" || name == "tile-nodes-only" {
+        if name == "old-limit-rule" || name == "one-list-for-all-days" || name == "ticket-lists" {
             options.insert(name, "1".to_string());
             position += 1;
         } else {
@@ -73,8 +73,8 @@ fn read_settings(arguments: &[String]) -> Settings {
         tiles_per_part: number("tiles-per-part", 60_000.0) as usize,
         tile_pair_limit_centimetres: number("tile-pair-metres", 0.0) * 100.0,
         ticket_lists: number("ticket-lists", 0.0) != 0.0,
-        tile_nodes_only: number("tile-nodes-only", 0.0) != 0.0,
         search_nodes: number("search-nodes", 2_000.0) as usize,
+        island_component_nodes: number("island-component-nodes", 0.0) as u32,
     };
     assert!(options.is_empty(), "unknown options: {:?}", options.keys());
     settings
@@ -88,8 +88,8 @@ fn to_fixed_degrees(degrees: f64) -> i32 {
     (degrees * 1e7).round() as i32
 }
 
-/// Number of nodes in the connected component of every node.
-fn component_sizes(graph: &WalkGraph) -> Vec<u32> {
+/// The connected component of every node (the number of one of its nodes), and how many nodes that component has.
+fn components(graph: &WalkGraph) -> (Vec<u32>, Vec<u32>) {
     let node_count = graph.node_count();
     let mut parent: Vec<u32> = (0..node_count as u32).collect();
     fn root(parent: &mut [u32], mut node: u32) -> u32 {
@@ -115,7 +115,11 @@ fn component_sizes(graph: &WalkGraph) -> Vec<u32> {
         let node_root = root(&mut parent, node);
         root_size[node_root as usize] += 1;
     }
-    (0..node_count).map(|node| root_size[parent[node] as usize]).collect()
+    for node in 0..node_count as u32 {
+        parent[node as usize] = root(&mut parent, node);
+    }
+    let sizes = (0..node_count).map(|node| root_size[parent[node] as usize]).collect();
+    (parent, sizes)
 }
 
 /// The same network with fewer nodes: dead ends without a station or tile are cut off, and the bends of a path become one edge.
@@ -410,11 +414,29 @@ fn main() {
     eprintln!("{:.0} s: graph read, {} nodes, {} directed edges", start.elapsed().as_secs_f64(), node_count, graph.edge_targets.len());
 
     // Snap rule: the nearest node, in a straight line, that belongs to a connected piece of the network with enough nodes.
-    let component_size = component_sizes(&graph);
-    let usable_node = |node: usize| graph.node_latitude[node] != MISSING_COORDINATE && component_size[node] >= settings.minimum_component_nodes;
+    let (component, component_size) = components(&graph);
+    let in_large_piece = |node: usize| graph.node_latitude[node] != MISSING_COORDINATE && component_size[node] >= settings.minimum_component_nodes;
+    // --island-component-nodes N: small islands with a ferry quay. Where a served station has no node of a large piece within its limit,
+    // the piece of at least N nodes nearest to it counts as well, so the island is not tied to the shore across the water.
+    let mut island_pieces: std::collections::HashSet<u32> = Default::default();
+    if settings.island_component_nodes > 0 {
+        let large_grid = PointGrid::build(&graph.node_latitude, &graph.node_longitude, in_large_piece);
+        let small_grid = PointGrid::build(&graph.node_latitude, &graph.node_longitude, |node| graph.node_latitude[node] != MISSING_COORDINATE && !in_large_piece(node) && component_size[node] >= settings.island_component_nodes);
+        let nearest = |grid: &PointGrid, station: usize| grid.nearest(station_latitude[station], station_longitude[station], &graph.node_latitude, &graph.node_longitude, 1, settings.station_snap_limit_centimetres).first().map(|found| found.1);
+        let mut rescued = 0;
+        for station in (0..station_count).filter(|&station| station_served[station] != 0 && nearest(&large_grid, station).is_none()) {
+            if let Some(node) = nearest(&small_grid, station) {
+                island_pieces.insert(component[node as usize]);
+                rescued += 1;
+            }
+        }
+        eprintln!("{} small pieces of the network count because of {} stations that no large piece reaches", island_pieces.len(), rescued);
+    }
+    let usable_node = |node: usize| in_large_piece(node) || (graph.node_latitude[node] != MISSING_COORDINATE && island_pieces.contains(&component[node]));
     let unusable_node_count = (0..node_count).filter(|&node| !usable_node(node)).count();
     let node_grid = PointGrid::build(&graph.node_latitude, &graph.node_longitude, usable_node);
     drop(component_size);
+    drop(component);
     let snap = |latitude: &[i32], longitude: &[i32], limit: f64| -> (Vec<u32>, Vec<u32>) {
         let found: Vec<(u32, u32)> = (0..latitude.len())
             .into_par_iter()
@@ -435,12 +457,7 @@ fn main() {
         start.elapsed().as_secs_f64(), snapped_station_count, station_count, snapped_tile_count, tile_count, unusable_node_count
     );
 
-    // For pack_own_tables.py: the node each tile was joined to, in the numbers of the graph folder. --tile-nodes-only stops here.
-    std::fs::write(output_folder.join("tile_nodes.bin"), tile_node.iter().flat_map(|node| node.to_le_bytes()).collect::<Vec<u8>>()).unwrap();
-    if settings.tile_nodes_only {
-        return;
-    }
-
+    write_array(&output_folder.join("tile_nodes.bin"), &tile_node); // u32 per tile: its node in the graph as read, 4294967295 = none (for sea_walks.py)
     let mut keep = vec![0u64; node_count / 64 + 1];
     for &node in station_node.iter().chain(&tile_node).filter(|&&node| node != UNREACHED) {
         keep[node as usize / 64] |= 1 << (node % 64);
@@ -780,10 +797,10 @@ fn main() {
     let entry_count: usize = access_lists.iter().map(|entries| entries.len()).sum();
     let count_tiles = |test: &dyn Fn(&Vec<(u32, u32, u8)>) -> bool| access_lists.iter().filter(|entries| test(entries)).count();
     let summary = format!(
-        "{{\n  \"settings\": {{\"access_metres\": {}, \"nearest_beyond_count\": {}, \"train_station_limit_metres\": {}, \"footpath_metres\": {}, \"walking_kilometres_per_hour\": {}, \"detour_factor_for_straight_line\": {}, \"minimum_component_nodes\": {}, \"tile_snap_limit_metres\": {}, \"station_snap_limit_metres\": {}, \"old_limit_rule\": {}, \"one_list_for_all_days\": {}}},\n  \"graph_nodes\": {},\n  \"graph_nodes_not_used_for_snapping\": {},\n  \"stations\": {},\n  \"stations_snapped\": {},\n  \"train_stations\": {},\n  \"footpath_directed_pairs\": {},\n  \"stations_with_footpath\": {},\n  \"tiles\": {},\n  \"tiles_snapped\": {},\n  \"access_entries\": {},\n  \"tiles_with_station_within_access_distance\": {},\n  \"tiles_with_train_station\": {},\n  \"tiles_straight_line\": {},\n  \"tiles_without_entries\": {},\n  \"seconds\": {:.0},\n  \"tile_parts\": [\n    {}\n  ]\n}}\n",
+        "{{\n  \"settings\": {{\"access_metres\": {}, \"nearest_beyond_count\": {}, \"train_station_limit_metres\": {}, \"footpath_metres\": {}, \"walking_kilometres_per_hour\": {}, \"detour_factor_for_straight_line\": {}, \"minimum_component_nodes\": {}, \"tile_snap_limit_metres\": {}, \"station_snap_limit_metres\": {}, \"old_limit_rule\": {}, \"one_list_for_all_days\": {}, \"island_component_nodes\": {}}},\n  \"graph_nodes\": {},\n  \"graph_nodes_not_used_for_snapping\": {},\n  \"stations\": {},\n  \"stations_snapped\": {},\n  \"train_stations\": {},\n  \"footpath_directed_pairs\": {},\n  \"stations_with_footpath\": {},\n  \"tiles\": {},\n  \"tiles_snapped\": {},\n  \"access_entries\": {},\n  \"tiles_with_station_within_access_distance\": {},\n  \"tiles_with_train_station\": {},\n  \"tiles_straight_line\": {},\n  \"tiles_without_entries\": {},\n  \"seconds\": {:.0},\n  \"tile_parts\": [\n    {}\n  ]\n}}\n",
         settings.access_centimetres / 100, settings.nearest_beyond_count, settings.train_limit_centimetres / 100, settings.footpath_centimetres / 100,
         settings.walking_centimetres_per_second * 3600.0 / 100_000.0, settings.detour_factor, settings.minimum_component_nodes,
-        settings.tile_snap_limit_centimetres / 100.0, settings.station_snap_limit_centimetres / 100.0, settings.old_limit_rule, settings.one_list_for_all_days,
+        settings.tile_snap_limit_centimetres / 100.0, settings.station_snap_limit_centimetres / 100.0, settings.old_limit_rule, settings.one_list_for_all_days, settings.island_component_nodes,
         all_node_count, unusable_node_count, station_count, snapped_station_count, station_is_train.iter().filter(|&&train| train).count(),
         footpath_station.len(), stations_with_footpath, tile_count, snapped_tile_count, entry_count,
         count_tiles(&|entries| entries.iter().any(|entry| entry.2 & KIND_WITHIN != 0)),
