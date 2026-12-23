@@ -98,6 +98,7 @@ export const settings = {
   tilesPerEvaluationStep: 16384,
   // Trial "ahead" (ahead.js): pauses in milliseconds, the most places whose other direction is prepared, the share of a battery below which nothing is.
   ahead: { pauseAfterTap: 200, pauseAfterView: 400, mostPlaces: 3, lowestBatteryShare: 1 / 3 },
+  estimateTogetherMilliseconds: 400,                // the same trial: estimates of regions that arrive within this time are shown in one picture
   pictureKeptFromShare: 0.8,                        // trial "estimate": a list that shares this much of its weight with the one on the map keeps its picture instead of an estimate
   mostSearchedTogether: 3,                           // trial "together": the most places in one search. More is faster but costs memory: 12 places 15.8 s with 3, 11.2 s with 12, peak 2.5 and 4.3 GB
   placesThatTakeAWhile: 15,                          // from here on the page says that the first calculation takes a while

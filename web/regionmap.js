@@ -475,21 +475,24 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
   const isNearlyRight = ({ sums, wholeFor, placesMark }) => { if (!sums || !sums.placeCount || wholeFor !== placesMark) return false; let same = 0, all = 0; for (const [key, { weight }] of target) { same += Math.min(weight, sums.weightOf(key)); all += Math.max(weight, sums.weightOf(key)); } for (const key of sums.keys()) if (!target.has(key)) all += sums.weightOf(key); return same >= settings.pictureKeptFromShare * all; };
   async function whereabouts(job) {
     const region = regionOf(job.tile); if (!shapeAt(region)) await loadShape(region);
-    const [latitudeE7, longitudeE7] = tiles.point(job.tile), own = positionOf(job.tile), counts = { a: 0, b: 0, c: 0 }; let last7 = -1, last8 = -1, name = "a";
-    for (const position of shapeAt(region).positions) { name = position >>> 6 !== last7 ? "a" : position >>> 3 !== last8 ? "b" : "c"; last7 = position >>> 6; last8 = position >>> 3; if (position === own) break; counts[name]++; }
-    return { ...job, region, cell: counts.a - (name === "a" ? 0 : 1), name, at: counts[name], latitudeE7, longitudeE7 };
+    const [latitudeE7, longitudeE7] = tiles.point(job.tile), own = positionOf(job.tile), group = own >>> 15; let counts, last4 = -1, last7 = -1, last8 = -1, name = "a";
+    for (const position of shapeAt(region).positions) { if (position >>> 15 !== last4) { last4 = position >>> 15; counts = { a: 0, b: 0, c: 0 }; } name = position >>> 6 !== last7 ? "a" : position >>> 3 !== last8 ? "b" : "c"; last7 = position >>> 6; last8 = position >>> 3; if (position === own) break; counts[name]++; }
+    return { ...job, region, group, cell: counts.a - (name === "a" ? 0 : 1), name, at: counts[name], latitudeE7, longitudeE7 };
   }
+  // The files of the regions come one by one: what has arrived is shown together, as every picture costs the page a tenth of a second.
+  let guessTimer = 0;
+  function lookForGuessesSoon() { if (!guessTimer) guessTimer = setTimeout(() => { guessTimer = 0; lookForGuesses(); }, settings.estimateTogetherMilliseconds); }
   function lookForGuesses() {
     if (!estimate || !estimate.isOn() || !isLong() || !shown.shares || shown.longest) return;
     const jobs = [...target.values()]; if (!estimate.canSay(jobs)) return;
     const mark = guessMark();
-    if (guessesFor !== mark) { guessesFor = mark; guessesReady = guessesFailed = false; const { shares } = shown; Promise.all(jobs.map(whereabouts)).then((known) => (guessesFor === mark ? estimate.ready(known, shares) : null)).then(() => { if (guessesFor === mark) { guessesReady = true; lookForGuesses(); } }, () => { if (guessesFor === mark) { guessesFailed = true; onChange("values"); } }); return; }    // without an estimate the page is as before
+    if (guessesFor !== mark) { guessesFor = mark; guessesReady = guessesFailed = false; const { shares } = shown; Promise.all(jobs.map(whereabouts)).then((known) => (guessesFor === mark ? estimate.ready(known, shares, wantedRegions) : null)).then(() => { if (guessesFor === mark) { guessesReady = true; lookForGuesses(); } }, () => { if (guessesFor === mark) { guessesFailed = true; onChange("values"); } }); return; }    // without an estimate the page is as before
     if (!guessesReady) return;
     let isNew = false;
     for (const [region, name] of neededChunks()) {
       const chunk = chunkOf(region, name); if (!chunk.geometry || isUpToDate(chunk) || isNearlyRight(chunk) || chunk.guess && chunk.guess.mark === mark) continue;
       const coarsest = chunks.get(region).a; if (!coarsest || !coarsest.geometry) continue;
-      const values = estimate.valuesOf(jobs, region, name, chunk.geometry, coarsest.geometry, lookForGuesses); if (values) { chunk.guess = { mark, values, colours: null, coloursFor: "" }; isNew = true; }
+      const values = estimate.valuesOf(jobs, region, name, chunk.geometry, coarsest.geometry, lookForGuessesSoon); if (values) { chunk.guess = { mark, values, colours: null, coloursFor: "" }; isNew = true; }
     }
     if (isNew) { if (!state.marks.firstGuess) state.marks.firstGuess = performance.now(); onChange("guesses"); }
   }
@@ -593,7 +596,8 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
     // The places counted in the value of a tile now, and what each has there. orShown as in valueAt.
     // The estimate of a tile whose value is not there yet, or null.
     guessAt(tile) { const place = placeOf(tile), guess = place && guessOf(place.chunk); return guess && guess.values[place.at] === guess.values[place.at] ? guess.values[place.at] : null; },
-    estimateChanged() { guessesFor = ""; for (const chunk of everyChunk()) chunk.guess = null; if (workers.length) look(); },
+    // The menu of lists is open: the estimate for the view is loaded while the visitor chooses.
+    expectList(direction) { if (estimate && estimate.isOn() && workers.length) estimate.prepare(direction, wantedRegions); },
     countedAt(tile, orShown) { const place = orShown ? shownPlaceOf(tile) : placeOf(tile); return place && place.chunk.sums ? place.chunk.sums.keys() : []; },
     hoursAt(key, tile, orShown) { const place = orShown ? shownPlaceOf(tile) : placeOf(tile), own = place && place.chunk.minutes.get(key); return own ? own.subarray(HOURS * place.at, HOURS * place.at + HOURS) : isLong() ? lists.hoursAt(key, tile) : null; },
     timeAt(key, tile, parts, orShown) { const place = orShown ? shownPlaceOf(tile) : placeOf(tile); if (!place) return NaN; const times = timesOf(place.chunk, parts); return times.has(key, parts) ? times.at(key, place.at, parts) : NaN; },

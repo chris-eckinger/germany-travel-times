@@ -2,7 +2,7 @@
 // from some hundred places (ideas/earth-weather.md, 1d). For the usual hours, Monday to Thursday, all connections. It only fills the
 // time until the exact values are there: nothing exact is ever replaced by it.
 //   minutes(place, tile's cell) = curve(distance) + mean(cell) + sum over the patterns of side(place) * side(cell)
-// From the places the cell brings from.bin and the place its region's place-from; to the places the two sides change roles.
+// From the places the cell brings the file from-BUNDLE.bin of its region and the place the place-from file of its size-4 hexagon; to the places the two sides change roles.
 import { downloadJson, fetchDataFile, readContainerDirectory, unpackStream } from "./data.js";
 
 const EARTH_KILOMETRES = 6371, toRadians = Math.PI / 180e7;
@@ -13,20 +13,25 @@ function sideOf(bytes, patterns) { const count = bytes.length / patterns / 2, si
 
 export function createEstimate({ folder = "estimate/", nearKilometres = 100, onReady }) {
   const about = downloadJson(folder + "about.json").then((found) => { found.startOf = new Map(found.regions.map((region, at) => [region, at])); found.curve = curveOf(found); return found; });
-  const running = new Map(), tileSides = new Map(), placeSides = new Map(), places = new Map(), failed = () => { /* without it the map waits for the exact values */ };
+  const running = new Map(), bundlesAsked = new Set(), tileSides = new Map(), placeSides = new Map(), places = new Map(), failed = () => { /* without it the map waits for the exact values */ };
   let known = null; about.then((found) => { known = found; }, failed);
   // One number per half kilometre.
   function curveOf({ curveKilometres, curveMinutes }) { const last = curveKilometres.length - 1, curve = new Float32Array(2 * curveKilometres[last] + 2); for (let at = 0, part = 0; at < curve.length; at++) { const distance = Math.min(at / 2, curveKilometres[last]); while (part < last - 1 && distance > curveKilometres[part + 1]) part++; curve[at] = curveMinutes[part] + (curveMinutes[part + 1] - curveMinutes[part]) * (distance - curveKilometres[part]) / (curveKilometres[part + 1] - curveKilometres[part]); } return curve; }
   const pointOf = (latitudeE7, longitudeE7) => { const latitude = latitudeE7 * toRadians, longitude = longitudeE7 * toRadians; return [EARTH_KILOMETRES * Math.cos(latitude) * Math.cos(longitude), EARTH_KILOMETRES * Math.cos(latitude) * Math.sin(longitude), EARTH_KILOMETRES * Math.sin(latitude)]; };
-  function bringTileSide(direction) {
-    if (!tileSides.has(direction)) { tileSides.set(direction, null); Promise.all([about, fetchDataFile(folder + direction + ".bin").then(readContainerDirectory)]).then(async ([{ patterns }, container]) => {
-      const has = await unpackStream(container, "has"), side = sideOf(await unpackStream(container, "side"), patterns), mean = direction === "from" ? numbersOf(await unpackStream(container, "mean"), 0, has.length) : null;
-      tileSides.set(direction, { has, side, mean }); onReady();
-    }).catch(failed); }
-    return tileSides.get(direction);
-  }
-  function bringPlaceSide(direction, region) {
+  // Neighbouring regions come in one file, so one that is asked for brings the others.
+  function bringTileSide(direction, region) {
     const name = direction + "-" + region;
+    if (!tileSides.has(name)) { tileSides.set(name, null); about.then(async ({ patterns, startOf, bundles, regions }) => {
+      if (!startOf.has(region)) return;
+      const bundle = bundles[startOf.get(region)], file = direction + "-" + bundle; if (bundlesAsked.has(file)) return; bundlesAsked.add(file);
+      const container = readContainerDirectory(await fetchDataFile(folder + file + ".bin"));
+      await Promise.all(regions.filter((one, at) => bundles[at] === bundle).map(async (one) => { const has = await unpackStream(container, "has" + one), side = sideOf(await unpackStream(container, "side" + one), patterns), mean = direction === "from" ? numbersOf(await unpackStream(container, "mean" + one), 0, has.length) : null; tileSides.set(direction + "-" + one, { has, side, mean }); }));
+      onReady();
+    }).catch(failed); }
+    return tileSides.get(name);
+  }
+  function bringPlaceSide(direction, region, group) {
+    const name = direction + "-" + region + "-" + group;
     if (!placeSides.has(name)) { placeSides.set(name, null); about.then(async ({ patterns, startOf }) => {
       if (!startOf.has(region)) return;
       const container = readContainerDirectory(await fetchDataFile(folder + "place-" + name + ".bin")), side = sideOf(await unpackStream(container, "side"), patterns);
@@ -46,14 +51,16 @@ export function createEstimate({ folder = "estimate/", nearKilometres = 100, onR
   return {
     loaded: about,
     // Whether everything for a place is loaded.
-    isHere(key) { const place = places.get(key); return Boolean(place && placeSides.get(place.direction + "-" + place.region) && tileSides.get(place.direction)); },
+    isHere(key) { const place = places.get(key); return Boolean(place && placeSides.get(place.direction + "-" + place.region + "-" + place.group)); },
+    // Begins the downloads for regions that will be asked for.
+    expect(direction, regions) { for (const region of regions) bringTileSide(direction, region); },
     // The corrections of the tiles of one class (a, b, c) of a region, in their order, as a function of the tile; null until they are there.
     correctionsOf(region, name) { const found = known && known.startOf.has(region) && bringCorrections(region); return found ? (tile) => found[name][tile] * known.correctionStep : null; },
     // Whether the hours are the ones the patterns were made for.
     fits: ({ kindOfDay, ticketMode }, shares) => Boolean(known && shares && kindOfDay === "weekday" && ticketMode === "all" && known.hours.every((share, at) => Math.abs(share - shares[6 + at]) < 1e-6)),
-    // ask: begins the downloads for a place. region, cell: where it lies, cell counted among the cells of its region;
-    // name, at: its class and its number in that class.
-    ask(key, { direction, region, cell, name, at, latitudeE7, longitudeE7 }) { bringTileSide(direction); bringPlaceSide(direction, region); if (!places.has(key)) places.set(key, { direction, region, cell, name, at, point: pointOf(latitudeE7, longitudeE7) }); },
+    // ask: begins the download for a place. region, group: where it lies, group the size-4 hexagon of the region; cell: its number among the cells of
+    // that group; name, at: the class of its tile and its number among the group's tiles of that class.
+    ask(key, { direction, region, group, cell, name, at, latitudeE7, longitudeE7 }) { bringPlaceSide(direction, region, group); if (!places.has(key)) places.set(key, { direction, region, group, cell, name, at, point: pointOf(latitudeE7, longitudeE7) }); },
     forget(keep) { running.clear(); for (const key of places.keys()) if (!keep(key)) places.delete(key); },
     // As sumOver, but only what changed since the last call for the region is worked out: while a list is searched, place after place drops out.
     sumFor(wanted, region, latitudeE7, longitudeE7) {
@@ -69,19 +76,19 @@ export function createEstimate({ folder = "estimate/", nearKilometres = 100, onR
     // near: the weight of the places so close that the estimate is not good enough. latitudeE7, longitudeE7: the cells' tiles.
     sumOver(wanted, region, latitudeE7, longitudeE7) {
       if (!known || !known.startOf.has(region) || !wanted.length) return null;
-      const { patterns, scale, meanStep, curve, startOf, starts } = known, count = latitudeE7.length, sums = new Float64Array(count), near = new Float64Array(count), mixed = new Float32Array(patterns); let weight = 0, constant = 0, tileSide = null;
+      const { patterns, scale, meanStep, curve } = known, count = latitudeE7.length, sums = new Float64Array(count), near = new Float64Array(count), mixed = new Float32Array(patterns); let weight = 0, constant = 0; const { direction } = places.get(wanted[0][0]) || {}, tileSide = direction && bringTileSide(direction, region); if (!tileSide) return null;
       const points = [];
       for (const [key, own] of wanted) {
-        const place = places.get(key), side = place && placeSides.get(place.direction + "-" + place.region); tileSide = place && tileSides.get(place.direction); if (!side || !tileSide) return null;
+        const place = places.get(key), side = place && placeSides.get(place.direction + "-" + place.region + "-" + place.group); if (!side) return null;
         for (let pattern = 0; pattern < patterns; pattern++) mixed[pattern] += own * scale[pattern] * side.side[place.cell * patterns + pattern];
         if (side.mean) constant += own * meanStep * side.mean[place.cell];
         constant += own * known.correctionStep * side.corrections[place.name][place.at];
         weight += own; points.push([place.point, own]);
       }
-      const start = starts[startOf.get(region)], { has, side, mean } = tileSide;
-      for (let cell = 0, at = start * patterns; cell < count; cell++) {
-        if (!has[start + cell]) { sums[cell] = NaN; at += patterns; continue; }
-        let sum = constant + (mean ? weight * meanStep * mean[start + cell] : 0); for (let pattern = 0; pattern < patterns; pattern++) sum += mixed[pattern] * side[at++];
+      const { has, side, mean } = tileSide;
+      for (let cell = 0, at = 0; cell < count; cell++) {
+        if (!has[cell]) { sums[cell] = NaN; at += patterns; continue; }
+        let sum = constant + (mean ? weight * meanStep * mean[cell] : 0); for (let pattern = 0; pattern < patterns; pattern++) sum += mixed[pattern] * side[at++];
         const [x, y, z] = pointOf(latitudeE7[cell], longitudeE7[cell]);
         for (const [point, own] of points) { const distance = Math.sqrt((point[0] - x) ** 2 + (point[1] - y) ** 2 + (point[2] - z) ** 2); sum += own * curve[Math.min(curve.length - 1, Math.round(2 * distance))]; if (distance < nearKilometres) near[cell] += own; }
         sums[cell] = sum;

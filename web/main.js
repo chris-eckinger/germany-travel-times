@@ -598,6 +598,7 @@ function loadList(list) {
 }
 function setUpLists() {
   const select = element("listSelect");
+  for (const kind of ["pointerdown", "focus"]) select.addEventListener(kind, () => { if (regionMap) regionMap.expectList(state.direction); }, { passive: true });
   select.onchange = () => {
     const [kind, index] = select.value.split("-"), list = (kind === "own" ? state.ownLists : prestoredLists)[Number(index)];
     if (!list) return;

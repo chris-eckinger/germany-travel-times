@@ -91,7 +91,7 @@ Two other sessions found quick estimates that are right for most tiles ([genetic
 2. Exact values replace it region by region, once, never through half-finished averages.
 3. The soft fade is there to keep the picture calm, not to hide the correction. The change from pale to full colour stays visible. A fade so slow that nobody notices would be the magician's use, and against the rule that the page never deceives.
 
-**Built as a trial, "Estimate first" (off by default, lists above 12 places, 6 on phones).** The estimate comes from the [weather session](https://github.com/chris-eckinger/germany-travel-times/blob/claude/ideas-earth-weather/ideas/earth-weather.md) (idea 1d, `web/estimate.js`, 7.4 MB of files in `web/estimate/`, of which a visit loads about 1 MB plus 28 KB per region with a place, only with the trial on). `web/estimatefirst.js` ties it to the map.
+**Built as a trial, "Estimate first" (off by default, lists above 12 places, 6 on phones).** The estimate comes from the [weather session](https://github.com/chris-eckinger/germany-travel-times/blob/claude/ideas-earth-weather/ideas/earth-weather.md) (idea 1d, `web/estimate.js`, 8 MB of files in `web/estimate/`, only loaded with the trial on). `web/estimatefirst.js` ties it to the map.
 - Estimated tiles have the colour of their estimate under pale stripes. The legend says "striped: estimate, exact times follow", on phones too.
 - The card says "about 3 h 30 (estimate)", rounded to 5 or 15 minutes, and that the exact time is being calculated. This departs from point 1 above: the task allows minutes on tapping if "about" stands with them.
 - An estimate is held apart from the values. The filter, "Compare with here" and the places' own times cannot use it.
@@ -128,6 +128,17 @@ Pictures of the built-in list "ESN Germany" (49 places): [stripes, laptop](perce
 | 12 | on | 2.1 | 4.4 | 8.9 | 1.5 GB |
 | 49 | off | – | 7.5 | 19.4 | 1.4 GB |
 | 49 | on | 3.9 | 8.0 | 20.5 | 1.4 GB |
+
+**On a slow line.** All figures above are with files from the same computer. With the browser's network brake the first version lost its purpose: the ESN list needs 2.2 MB of estimate files, of each place's file (28 KB) about 70 bytes are used, and the street map loads 2.5 MB at the same time. Repacked by `perception/repack-estimate.py` without changing a number: small files for the places, asked for first (0.35 MB for the ESN list), and the rest in 16 bundles of neighbouring regions, the middle of the view first. Opening the menu of lists already loads the bundles. Seconds from picking the list to the first stripes / to stripes over the whole view, laptop size, two runs each:
+
+| brake set to | before | repacked | repacked, menu open for 1.5 s |
+|---|---|---|---|
+| none (1,000 Mbit/s) | 2.6 to 2.8 / 3.0 to 3.3 | 3.6 / 3.9 to 4.1 | 2.8 to 3.5 / 3.3 to 3.9 |
+| 10 Mbit/s | 7.9 to 8.0 / 8.2 to 8.3 | 4.6 to 4.7 / 7.7 | 3.6 / 3.8 |
+| 3 Mbit/s | 27.8 / 28.2 | 10.6 to 10.7 / 19.2 to 20.3 | 16.4 / 16.5 |
+
+- The brake let through only about a third of what it was set to, and it slows only the page, not the workers. So these are comparisons, not forecasts.
+- One file per region instead of bundles: the whole view took longer (7.9 s without a brake). All regions in one file: no gain on a slow line (8.3 and 28.9 s).
 
 **Long lists: which search?** The same 25 places on a laptop with the older joint search (section 6b): 29.3 s and 2.2 GB, against 11.8 s and 1.9 GB with the long lists by regions, same values. With 49 places 46.2 s against 15.5 to 16.2 s. So the joint search is not needed above 12 places.
 
