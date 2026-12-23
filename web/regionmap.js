@@ -297,7 +297,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
   function waitsAt(key, tile) {
     const one = searches.get(key), place = placeOf(tile); if (!one || !place || isLong()) return null;
     const name = one.identifier + "/" + tile; if (waitsOfTiles.has(name)) return waitsOfTiles.get(name);
-    if (!isAtHand(one, place.chunk.region) || !chunks.get(place.chunk.region)) return null;
+    if (!isAtHand(one, place.chunk)) return null;
     if (waitsOfTiles.size > 500) waitsOfTiles.clear();
     waitsOfTiles.set(name, null); sendWork(one, place.chunk.region, [place.chunk.name], { type: "waits", at: place.at, tile }); return null;
   }
