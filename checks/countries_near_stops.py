@@ -10,6 +10,8 @@ walks count from every country's file and every link. Walks through a third stop
 Left out are pairs of which a file has already judged the walk: where the country they lie in knows both stops, its own path network says whether one can
 walk from one to the other (a river or a railway makes the way longer than the page counts). What remains nobody has looked at.
 
+Left out too are stops with a walk to a nearer stop of the other file: walks leave out a stop when nearer ones serve all its lines.
+
   FAILED   at most SAME_PLACE metres apart: one place, and one cannot change there
   look     further apart, within the reach of the page's estimated walks (web/settings.js: 500 m of walking, about 380 m straight): only the number is given,
            with "all" as the last argument the stops too
@@ -118,6 +120,12 @@ for at, name in enumerate(names):
         near = trees[name].sparse_distance_matrix(trees[other], REACH, output_type="coo_matrix")
         a, b, metres = near.row + offset[name], near.col + offset[other], near.data
         keep = served[a] & served[b] & (one[a] != one[b]) & ((known[one[a]] & known[one[b]]) == 0) & ~has_walk(one[a], one[b])
+        # A stop that has its walks to nearer stops of the other file took part in the calculation: the walks leave out a stop when nearer ones serve all its lines.
+        nearest_walk = {}
+        for far, one_stop, two_stop in zip(metres[there := has_walk(one[a], one[b])].tolist(), a[there].tolist(), b[there].tolist()):
+            for stop, file in ((one_stop, other), (two_stop, name)):
+                nearest_walk[stop, file] = min(far, nearest_walk.get((stop, file), far))
+        keep &= np.array([min(nearest_walk.get((i, other), np.inf), nearest_walk.get((j, name), np.inf)) > far if passed else False for i, j, far, passed in zip(a.tolist(), b.tolist(), metres.tolist(), keep.tolist())], dtype=bool)
         rows = sorted(zip(metres[keep].tolist(), a[keep].tolist(), b[keep].tolist()))
         if not rows:
             continue
