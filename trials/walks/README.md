@@ -77,3 +77,5 @@ Least of two runs, native, one thread, shared machine; share of residents x hour
     clang -O3 -msse4.1 -Wno-psabi -DENGINE='"<engine_far.c>"' -o <program> trials/walks/<measure|repair|trace>.c -lm
 
 The inputs come from `trials/search/export_inputs.mjs` (branch `claude/research-search`), with three more streams in `tiles.bin` (`population`, `h3_high`, `h3_low`) and the station streams written plainly as `st_<stream>.bin`. The engine is the one of that branch; `inputs.h` is a copy from there.
+
+Two small extra programs, `registers.py` and `pack_lists.mjs`, belong to the third round of questions in `research/reader.md`. They need files of the branch `claude/research-walks-tiles`.

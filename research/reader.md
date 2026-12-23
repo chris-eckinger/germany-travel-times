@@ -79,6 +79,26 @@ How far each source was read: **[text]** the parts that matter to us in the full
 
 **Not reachable:** the full text of [WebAssembly and WebGPU on five phones](https://doi.org/10.1145/3822517.3848678) (November 2026). It is marked open, but the publisher's site did not hand it to an automated request.
 
+## Third round: questions about the step from stations to tiles
+
+**Has anyone published many step functions on one common axis for many targets?** No earlier version and no counter-example was found. Two neighbours:
+- [masspcf](https://arxiv.org/abs/2404.07183) (2024) [text], a program for piecewise constant functions. It walks through two functions at a time and builds a common axis on the way. Many functions are joined in a tree of pairs. It has no targets that share sources, and SIMD is not mentioned.
+- Seen as arithmetic, the step is a known one: a sparse table (tiles by stations) times a full table (stations by axis), with "smallest of sums" in place of "sum of products". So experience with that product applies. The newest work for ordinary processors, [BRIK](https://arxiv.org/abs/2612.13422) (December 2026) [text], keeps a result row in registers over up to eight entries, or loads an input row once for up to four result rows. It is 1.45 to 5.53 times as fast as four other programs, on neural-network tables with ordinary sums.
+  *Tried on our step:* registers over 4, 6 and 8 walks instead of 2, in WebAssembly, Germany from and to Berlin, 3 rounds: 519 to 530 ms (from) and 584 to 598 ms (to) in the last round for all four forms, same values. **Nothing to gain.** The second idea, one row for several tiles, was not tried.
+
+**Can the lists be smaller and still be read without unpacking?** Hardly. [PackSELL](https://arxiv.org/abs/2604.13433) (Kyoto, April 2026) [part] puts the step to the next column and the value into one word, with a marked extra word where the step is too large. It was made for graphics processors. Worked out for our 10.8 million walks in Germany, to the exact second, station lists included:
+
+| Layout | Bytes per tile |
+|---|---|
+| Today: 1 byte station, 2 bytes seconds | 23.2 |
+| PackSELL's way, words of 16 bits, 3 bits for the step (21% need an extra word) | 19.3 |
+| As few bits as the block needs | 19.7 |
+| As few bits as the tile needs for the seconds | 19.4 |
+
+About 4 bytes per tile, some 6 MB for Germany, for more work at every reading: not worth it.
+
+**Chinese work on a whole day per grid cell, with running times?** None found in Chinese; the keyword search in OpenAlex returned unrelated articles, and the journal's site refused the Wuhan paper of 2017. Nearest in English: [Fayyaz et al.](https://doi.org/10.1371/journal.pone.0185333) (2017) [part], between stops only. 134 stops, every 5 minutes from 5 to 20 h: 210 s. The 6,265 stops of Utah's network, every 10 minutes: almost 6 days.
+
 ## Languages and gaps
 
 - **Chinese and Japanese:** CNKI, Wanfang and CiNii gave nothing readable, Baidu Xueshu asks for a robot check, DBLP and Semantic Scholar refuse automated requests. The search therefore went through OpenAlex by language and country and through English papers by groups there. On timetable search, the results were almost all about making timetables, not searching them; an article on Xiamen ([layered search](https://doi.org/10.13229/j.cnki.jdxbgxb.20240841), 2024) [abstract] brings nothing new for us. This does not show that nothing exists, only that nothing could be reached.
