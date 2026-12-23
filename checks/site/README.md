@@ -74,6 +74,7 @@ Some checks hold a time limit (for example "the visitor's own starts within 5 s"
 ```
 node checks/site/region_page_check.js <served folder> <page in it> <site folder with the whole timetables> [laptop|phone] [chromium|firefox|webkit] [trial] [quick] [answers=<file>]
 node checks/site/moving_check.js <site folder> [phone]      # colours reach the edge while the map is dragged and zoomed; about 2 minutes, run it alone
+node checks/site/stopped_search_check.js <site folder> [phone]   # direction switched to and fro, a place taken out and put back, while the search runs; about 3 minutes, run it alone
 ```
 
 It asks what a visitor would: is the map there, is the view coloured, are tile, 24 hours, mean, card and colour right at 17 points, other places, weights, parts of the day, kinds of day, ticket and direction, the next visit, a list by its link, files that do not come. The right values come from `full_search.mjs`: one search over the whole timetable without regions, for exactly the same data (19 countries: about 4 minutes for 53 places, 25 s for each further kind of day). It also asks for every file named in `countries.json`, `regions.json` and the index of the regions; with `trial`, missing files of the older page are only counted.
