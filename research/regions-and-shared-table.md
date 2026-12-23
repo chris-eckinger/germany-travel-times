@@ -87,14 +87,13 @@ allows that; the programs do not have it.
 
 ## Traps found on the way
 
-- Counting new rides in 16 lanes needs a last lane for "fifteen and more". With 19 countries some pairs needed more and were never found; the program stopped, it wrote no wrong table.
-
 Each of these gave wrong or possibly wrong tables. The comparison with the full search at every station and hour found the first one; reading the rules again found the others.
 
 - An earlier arrival on foot must not hide a later vehicle at the same stop. Two walks in a row are not allowed, so a walk may start from the later one only.
 - After a long walk one is ready for trains and for buses at the same moment. Taking the extra minutes of a large station off as well claims alternatives that nobody has.
 - An exit is beaten by an earlier one over the same stretch only if both are the same kind of vehicle and the earlier one also arrives no later.
 - A sample of destinations is not enough: with 64 per region the search for Emmerich was too slow in 4.1% of the station-hours, with all stations of its region in none.
+- Counting new rides in 16 lanes needs a last lane for "fifteen and more". With 19 countries some pairs needed more and were never found; the program stopped, it wrote no wrong table (found by the timetable session's run).
 
 ## Fewer destinations
 
