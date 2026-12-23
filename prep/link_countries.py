@@ -482,8 +482,9 @@ def join_kind(kind):
             continue                                        # two bus lines that share a few stops
         # both feeds already let one of the two begin (end) here: the other is another train that shares the last stops with it, as an S-Bahn
         # through Brussels leaves in the same minute as the EuroCity that ends there
-        if (b_after and not a_after and id(a) in ends_here or a_after and not b_after and id(b) in ends_here
-                or b_before and not a_before and id(a) in starts_here or a_before and not b_before and id(b) in starts_here):
+        # (a trip that is all inside the other adds nothing to it and is dropped below)
+        if (b_after and a_before and id(a) in ends_here or a_after and b_before and id(b) in ends_here
+                or b_before and a_after and id(a) in starts_here or a_before and b_after and id(b) in starts_here):
             doubtful.append(("one of them begins or ends here in both feeds, kept apart", a, b))
             continue
         evidence.update((a.events[i][0], b.events[j][0]) for i, j in pairs)
