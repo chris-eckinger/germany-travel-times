@@ -120,7 +120,7 @@ async function start(message) {
   if (engine.set_stations(stationCount, ...footpathPointers) !== 0) throw new Error("The stations could not be set up");
   {                                                                  // how long a change takes, by station
     let changes;
-    if (countries) changes = await loadJoinedChangeTimes(countries, message.stationsFile);
+    if (countries) changes = await loadJoinedChangeTimes(countries, message.stationsFile, canonicalStations);
     else { const stations = readContainerDirectory(await fetchDataFile(message.stationsFile)); changes = { stationRows: await unpackStream(stations, "change_row"), rows: await unpackStream(stations, "change_rows") }; }
     const stationRows = allocate(stationCount), rows = allocate(4 * changes.rows.length);
     new Uint8Array(engine.memory.buffer, stationRows, stationCount).set(changes.stationRows); new Int32Array(engine.memory.buffer, rows, changes.rows.length).set(changes.rows);

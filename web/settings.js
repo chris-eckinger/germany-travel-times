@@ -5,13 +5,16 @@ export const settings = {
   mapStyleWaitMilliseconds: 8000,
   // Address search (Photon by komoot).
   searchAddress: "https://photon.komoot.io/api/",
-  searchLanguage: "de",
+  searchLanguage: "en",                              // as the page and the names on the map; a place is found by its own name too
   searchBoundingBox: "5.8,47.2,15.1,55.1",          // west, south, east, north: Germany
+  // Names in Latin letters that stand on road signs but that Photon does not know: asked for by the name it knows.
+  searchOtherNames: { lefkosia: "Nicosia", lemesos: "Limassol", athina: "Athens" },
   searchTypingPauseMilliseconds: 400,
   searchSpacingMilliseconds: 1000,                   // at most one request per second
   searchWaitMilliseconds: 5000,
-  searchRetryAfterFailureMilliseconds: 60000,
-  searchResultCount: 7,
+  searchSecondTryMilliseconds: 500,                  // a request that fails is sent once more after this pause
+  searchRetryAfterFailureMilliseconds: 15000,        // after two failures the stops of the timetable answer for so long
+  searchResultCount: 7, searchAskCount: 20,          // shown, and asked for: places in countries that are not on the map fall away
   // Map drawing.
   // Tiles narrower than this many pixels of the picture are stamped into it instead of drawn as hexagons one by one.
   narrowestHexagonPixels: 9,
@@ -51,16 +54,19 @@ export const settings = {
   largestCanvasSide: 2048,                           // pixels of the picture the hexagons are painted on
   firstView: { centre: [10.4, 51.2], zoom: 5.3 },
   germanyBounds: [[5.5, 47.0], [15.5, 55.3]],
-  selectionZoom: 12.5,
+  // Trial "everywhere": all countries in view at the start (west, south, east, north), and the farthest the map zooms out.
+  everywhereBounds: [[-24.6, 34.5], [34.7, 71.2]], everywhereLeastZoom: 1,
+  selectionZoom: 12.5, zoomAfterAdding: 9,           // the second: after a searched place is added
   // Travel times.
   walkingKilometresPerHour: 4.8,
   directWalkDetourFactor: 1.33,
+  footpathMetres: 500, footpathDetourFactor: 1.2, footpathExtraSeconds: 30,   // walks between stops that no file holds (countries.js: walksBetween): the seconds plus the straight line times the factor, fitted to the real ones
   widestGapOnFootMetres: 500,                        // a direct walk crosses no more than this without tiles (open water); outside Germany only, see worker.js
   noConnectionMinutes: 1440,
   // View first: when the visitor has zoomed in, a calculation works out the tiles in view (and viewFirstMarginShare of
   // the view's width and height around it on every side) before all the others, and the page paints them at once. Only
   // when those are fewer than this share of all tiles; otherwise it would save nothing.
-  viewFirstLargestShareOfTiles: 0.2,
+  viewFirstLargestShareOfTiles: 0.05,                // about as many as the coarse preview: a wider view is seen sooner through that
   viewFirstMarginShare: 0.2,                         // 0.2 on every side: the view times 1.4
   // Coarse first: a sharpening preview. Right after its search a calculation works out one tile of every hexagon of
   // this coarser resolution (7: one tile in seven), and the page paints the map from those: every tile takes the value
@@ -99,6 +105,7 @@ export const settings = {
   storageWorkers: 3,                                 // workers that pack and unpack kept results side by side; never more than the cores less one
   storageWorkerIdleMillisecondsBeforeRelease: 4000,
   singleResultsWaitingAtMost: 12,                    // single results wait to be packed while calculations run; beyond this many, one is packed at a time all the same
+  severalMostPlaces: 12, severalMostPlacesOnPhones: 6,      // trial "several": with more places the single times are not kept
   placesNamedPerTile: 6,                             // with more places, a tile names only the nearest and the farthest three
   prestoredListsFile: "lists.json",
   // Where the ready-made results of the lists lie: "" on this site, or the address of another one that holds the same
@@ -144,7 +151,15 @@ export const TICKET_MODES = [{ key: "all", label: "All connections" }, { key: "d
 // Trials: what the owner wants to compare before deciding (main.js: readTrials). One entry per trial:
 //   { key: "strength", label: "Tile strength", options: [{ key: "68", label: "68%" }, { key: "80", label: "80%" }], default: "68" }
 // key is the part of the address (&strength=80), default the option that is the page's own setting. The code the trial
-// changes asks trialChoice(key). None is running at the moment.
-export const TRIALS = [];
+// changes asks trialChoice(key). restarts: true for one that the page has to start again for.
+export const TRIALS = [
+  { key: "everywhere", label: "Countries", options: [{ key: "off", label: "As now" }, { key: "on", label: "All, always on" }], default: "off", restarts: true },
+  { key: "panel", label: "Panel on phones", options: [{ key: "high", label: "As now" }, { key: "low", label: "Lower, switches first" }], default: "high", restarts: true },
+  { key: "card", label: "Tile card", options: [{ key: "average", label: "As now" }, { key: "dayparts", label: "With parts of the day" }], default: "average" },
+  { key: "add", label: "Search results", options: [{ key: "card", label: "As now" }, { key: "direct", label: "Add with one tap" }], default: "card" },
+  { key: "night", label: "Night hours", options: [{ key: "counts", label: "As now, in Overall" }, { key: "apart", label: "Apart" }], default: "counts", restarts: true },
+  { key: "several", label: "Several places", options: [{ key: "average", label: "As now" }, { key: "each", label: "Each one's time, longest trip" }], default: "average", restarts: true },
+];
+export const ACROSS_PLACES = [{ key: "average", label: "On average" }, { key: "longest", label: "Longest trip" }];
 export const DIRECTIONS = [{ key: "from", label: "← from the places" }, { key: "to", label: "→ to the places" }];
 
