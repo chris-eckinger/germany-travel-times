@@ -9,6 +9,9 @@ before or after a stop called "beside" and at most "within_seconds" from it. The
   "arrival_plus": seconds               the arrival is wrong: moved, on trips coming from "beside"
   "later_plus": seconds                 this call and all later ones of the trip are too early, on trips coming from "beside": moved. The
                                         seconds come from other trips of the same file over the same way, never from a guess
+  "calls": {name: seconds, ...}         single calls are too early or too late, on trips coming from "beside": each named call of the trip moves,
+                                        of "stop" itself only the one found. For minutes that are missing on one ride and too many
+                                        on the next: the calls around stay. A trip without room for it stays as it is, and is counted
   "leave_out": "this call" or [name, ...]   no right place or time is known: those trips no longer make this call, or no longer call at
                                         these stops, so nobody can get on or off there; the vehicle still runs through. Without "beside"
                                         only "this call": no trip calls at the stop any more
@@ -63,6 +66,19 @@ for repair in repairs:
             FROM (SELECT trip_id, min(stop_sequence) AS first FROM found GROUP BY 1) f
             WHERE stop_times.trip_id = f.trip_id AND stop_times.stop_sequence >= f.first RETURNING stop_times.trip_id""", {"plus": repair["later_plus"]}).fetchall()
         done = f"{len(changed)} calls moved by {repair['later_plus'] // 60} minutes on {len(set(changed))} trips"
+    elif "calls" in repair:
+        connection.execute("DELETE FROM found WHERE NOT comes_from")
+        connection.execute("CREATE OR REPLACE TEMP TABLE move (name VARCHAR, seconds INTEGER)")
+        connection.executemany("INSERT INTO move VALUES (?, ?)", list(repair["calls"].items()))
+        connection.execute("""CREATE OR REPLACE TEMP TABLE moved AS
+            SELECT t.trip_id, t.stop_sequence, t.arrival_seconds + coalesce(m.seconds, 0) AS arrives, t.departure_seconds + coalesce(m.seconds, 0) AS leaves, m.seconds IS NOT NULL AS moves
+            FROM stop_times t JOIN stops s USING(stop_id) LEFT JOIN move m ON m.name = s.stop_name AND (s.stop_name <> $name OR (t.trip_id, t.stop_sequence) IN (SELECT trip_id, stop_sequence FROM found))
+            WHERE t.trip_id IN (SELECT trip_id FROM found)""", {"name": name})
+        tight = connection.execute("""DELETE FROM moved WHERE trip_id IN (SELECT trip_id FROM (SELECT trip_id, arrives < lag(leaves) OVER (PARTITION BY trip_id ORDER BY stop_sequence) AS back FROM moved) WHERE back)
+            RETURNING trip_id""").fetchall()
+        changed = connection.execute("""UPDATE stop_times SET arrival_seconds = m.arrives, departure_seconds = m.leaves FROM moved m
+            WHERE m.moves AND stop_times.trip_id = m.trip_id AND stop_times.stop_sequence = m.stop_sequence RETURNING stop_times.trip_id""").fetchall()
+        done = f"{len(changed)} calls moved on {len(set(changed))} trips" + (f"; {len(set(tight))} trips have no room for it and stay" if tight else "")
     else:
         if repair["leave_out"] == "this call":
             changed = connection.execute("DELETE FROM stop_times WHERE (trip_id, stop_sequence) IN (SELECT trip_id, stop_sequence FROM found) RETURNING trip_id, stop_id").fetchall()
