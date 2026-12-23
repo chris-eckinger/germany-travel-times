@@ -1,7 +1,7 @@
 // Many places and points on the page by regions against the full search, every hour by itself: above all, no hour may be "no connection" where there is one.
 //     node --max-old-space-size=9000 checks/site/full_search.mjs <site folder with the whole timetables> <questions.json> <answers.json>
 //     node checks/site/region_many_check.js <served folder> <page in it, "page/" for the published site> <answers.json> [first=0] [count=all]
-//     node checks/site/region_many_check.js <served folder> <page in it> <answers.json> together=3 rounds=20 [seed=1]
+//     node checks/site/region_many_check.js <served folder> <page in it> <answers.json> together=3 rounds=20 [seed=1] [names=Strasbourg,Venlo,Berlin]
 // together: so many places at once, drawn at random, nothing kept from before, and the map jumps, zooms and is dragged while they are worked out (jobs of
 // the helpers that get mixed up would show as wrong values). Then every place is compared at 8 points.
 // One view per run (kind of day, ticket and direction of the first answer). About a second per point.
@@ -16,7 +16,7 @@ if (!answersFile) { console.log("Usage: see the first lines of this file"); proc
   await page.goto(site); await page.waitForFunction(() => globalThis.germanyTravelTimes && germanyTravelTimes.isReady());
   try {
     for (let round = 0; together > 1 && round < given("rounds", 20); round++) {
-      const pool = [...answers], chosen = Array.from({ length: together }, () => pool.splice(Math.floor(next() * pool.length), 1)[0]), wrong = [], cities = Object.entries(chosen[0].points).filter(([name]) => chosen.every((one) => one.tiles[name]));
+      const pool = [...answers], named = (options.find((one) => one.startsWith("names=")) || "names=").slice(6).split(",").filter(Boolean), chosen = named.length ? named.map((name) => answers.find((one) => one.name === name)) : Array.from({ length: together }, () => pool.splice(Math.floor(next() * pool.length), 1)[0]), wrong = [], cities = Object.entries(chosen[0].points).filter(([name]) => chosen.every((one) => one.tiles[name]));
       await page.evaluate(async ([key, kept]) => { for (const name of await caches.keys()) if (/kept/.test(name)) await caches.delete(name); addEventListener("pagehide", () => localStorage.setItem(key, JSON.stringify(kept))); }, [storageKey, { places: chosen.map((one) => ({ identifierText: one.place, name: one.name || "Place", weight: 1 })), direction: chosen[0].direction, kindOfDay: chosen[0].kindOfDay, ticketMode: chosen[0].ticketMode || "all" }]);
       await page.goto("about:blank"); await page.goto(site); await page.waitForFunction(() => globalThis.germanyTravelTimes && germanyTravelTimes.map); let moves = 0; const from = Date.now();
       while (Date.now() - from < 90000 && !await page.evaluate((count) => germanyTravelTimes.isReady() && germanyTravelTimes.isComplete() && germanyTravelTimes.countedPlaces() === count, together).catch(() => false)) {
