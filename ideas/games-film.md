@@ -808,7 +808,7 @@ The line "On trial" and the section "Trials" would not be there in the real page
 
 **What follows from it.** On the map the choice between morning, day and evening changes little around these three cities; the choice "Night" changes nearly everything, and the choice of the day a lot (25). For a single tile or a village it can still matter; that is what the card is for.
 
-**Limits.** Three cities, one direction, one kind of day, views of about 100 to 150 km. Not tried: small towns as the place, Sundays, far views.
+**Limits.** Three cities, one direction, one kind of day, views about 65 to 100 km wide and 90 to 140 km high. Not tried: small towns as the place, Sundays, far views.
 
 ## Reading: what is read and what is open
 
