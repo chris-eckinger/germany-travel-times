@@ -8,5 +8,6 @@ All need Playwright and block everything outside the own computer. Do not block 
 - `time_view.js <port> <zoom> <output> [phone]` times one place. With NOREST=1 it does not wait until all regions are searched.
 - `phone.js` adds processor time and three moves of the map (environment: STAY, seconds).
 - `same_values.js <port> <output> desktop|phone <place> from|to all|deutschlandticket` keeps the values at 3,600 points in each of nine views.
+- With PLACE=longitude,latitude and TO=1 `time_view.js` takes another place or direction. With METERED=1 it, `same_values.js` and `cases.js` pretend to be on mobile data.
 - `cases.js <port> <output> places=3|places=14|zoomout|switches [phone]` does the same after several places, zooming out at once, or quick changes during the search.
 - `same_values.py <names>` compares `M_<name>.json` with `N_<name>.json`.

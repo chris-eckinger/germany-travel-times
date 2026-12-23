@@ -268,3 +268,52 @@ Joined on 4fbfb38a, which already shows the first colours before the last round 
 - After these timings and value runs only the handling of failed files was changed; the check for stopped searches at computer size was repeated after that, the rest was not.
 - **A trap in the tests:** the browser tool switches the browser's cache off as soon as requests are intercepted. Files that several workers need then cross the line two or three times (10 MB of 31), which does not happen to visitors. The tools here now block outside addresses in another way. The tables further up were measured without the cache.
 - **Not tested:** Safari, Firefox, a real phone, memory, `region_page_check.js` against the full search, `kept_region_map_check.js` (it needs the packed trial).
+
+### On mobile data: only what is looked at (23 December, night)
+
+Where the browser reports mobile data (`connection.type` "cellular") or data saving, the regions out of view are neither loaded nor searched until the map moves there. Then the page says it is finished, and after the usual idle time the helpers give their memory back. The values at the crossings stay, so a move only has to search the missing regions. Browsers that do not report it (Safari, Firefox) behave as before.
+
+Phone size, simulated mobile connection, files from the same computer, Frankfurt, one run each:
+
+| | As elsewhere | On mobile data |
+|---|---|---|
+| Loaded 12 s after the first view | 58.7 MB | **41.5 MB** |
+| Timetables of it | 22.3 MB | 5.1 MB |
+| Move to Hannover / Paris / Berlin | 0.4 / 0.5 / 0.7 s | 0.9 / 0.3 / 0.7 s |
+| Loaded after these moves | 74.0 MB | 56.1 MB |
+
+Without the street map, which was blocked. 96,304 values compared in five cases (three with nine views; quick changes; three places), none different. `stopped_search_check.js` passes 12 of 12 with the rule at phone size, and at computer size without it.
+
+**Limits:** such a place is not kept for the next visit, because its search never ends; it is searched again then, with files that are already there. With several places all but the last are still searched completely. The memory at rest was not measured, nor a real phone.
+
+### Tried and dropped: shorter rounds for Paris and Lyon
+
+The later rounds improve 0 to 16 of thousands of values. Two exact ways to save them, neither with a measurable gain:
+
+| Try | Runs | Whole view before | after |
+|---|---|---|---|
+| Later rounds only with the values that got better: near Paris 0.2 instead of 1.2 s for a round, but the joined region then has to be searched in full once more | 5, Frankfurt | 5.5 (4.5-7.2) | 5.8 (5.3-6.9) |
+| | 5, Paris | 8.8 (7.7-9.4) | 8.2 (7.7-10.3) |
+| All helpers do the view first, not only its middle | 6, computer size | 6.3 (5.0-8.1) | 6.3 (5.2-7.5) |
+| | 8, phone size | 7.8 (6.3-8.5) | 7.7 (7.1-8.4) |
+
+My reading: on four cores all are busy anyway, so another order no longer helps, only less work. An earlier impression that phones lose through the three patches did not repeat (3 runs each: 6.8 before, 6.6 with them, ranges overlap).
+
+### The "scout view": what it would take (judged, not built)
+
+The idea is from `ideas/medical-imaging.md`, 5v: first all trains and long-distance buses plus the region around the place, far tiles by a stored extra time.
+
+**The region files as they are do not serve it.** The shared table holds only 131,000 of the 1.16 million rides by train on a weekday (20 countries) and reaches 5,600 of 20,100 train stations. The rest lies spread over all region files, 18 MB.
+
+**One extra file per kind of day would do.** Weekday, 22 countries, packed as patterns with zlib: trains alone 0.87 MB; with buses that get at least 60 km away from their first stop 1.59 million rides (2.75%), 59,600 stations, **1.24 MB**; Saturday 0.93 MB. The side lists are not in this.
+
+**Time for the first colours over the whole view**, phone size, place chosen 8 s after opening. Today: one run each. Scout: an estimate from file sizes, 0.6 MB for the region of the place, up to 0.2 MB for the extra times of the large tiles, and about 1 s to start and calculate:
+
+| Line, view | Today, first / whole view | Scout, file loaded before the click | not loaded before |
+|---|---|---|---|
+| 4 Mbit/s, Germany | 17 / 47 s | about 3 s | about 5 s |
+| 4 Mbit/s, Rhine-Main | 11 / 43 s | about 3 s | about 5 s |
+| 10 Mbit/s, Germany | 9 / 21 s | about 2 s | about 3 s |
+| 10 Mbit/s, Rhine-Main | 8 / 15 s | about 2 s | about 3 s |
+
+**Open:** the estimate assumes that nothing else uses the line meanwhile; the stored extra times were tested for fine tiles, not for the large ones of a wide view; near the place the walks are needed too, so a city view gains less than the table says; Paris and Lyon city traffic is missing in it.

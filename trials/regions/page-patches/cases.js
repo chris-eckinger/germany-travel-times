@@ -8,7 +8,7 @@ const VIEWS = [[8.6, 50.1, 9], [7.75, 48.58, 9], [10, 51, 5.6]];
 (async () => {
   const [port, out, kind, phone] = [process.argv[2], process.argv[3], process.argv[4], process.argv[5] === 'phone'], many = Number((/places=(\d+)/.exec(kind) || [])[1] || 1);
   const b = await chromium.launch({ args: ['--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE 127.0.0.1', '--no-proxy-server'] }), c = await b.newContext(phone ? { ...devices['Pixel 7'] } : { viewport: { width: 1440, height: 900 } }), p = await c.newPage(), errors = [];
- p.on('pageerror', (e) => errors.push(e.message.slice(0, 200)));
+ if (process.env.METERED) await c.addInitScript(() => Object.defineProperty(navigator, 'connection', { value: { type: 'cellular', saveData: false, addEventListener() {} }, configurable: true })); p.on('pageerror', (e) => errors.push(e.message.slice(0, 200)));
   const places = CITIES.slice(0, many).map(([name, x, y]) => ({ identifierText: '', name, weight: 1, point: [Math.round(y * 1e7), Math.round(x * 1e7)] }));
   await p.addInitScript((places) => { localStorage.setItem('travel-times-trial-v1', JSON.stringify({ places })); }, places);
   const began = Date.now(), at = () => ((Date.now() - began) / 1000).toFixed(1), until = (all) => p.waitForFunction((all) => { const g = window.germanyTravelTimes; return g && g.isReady() && g.state.places.length && g.isComplete() && (!all || !g.regionMap.searchesLeft()); }, all, { timeout: 240000, polling: 20 });
