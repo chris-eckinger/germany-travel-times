@@ -48,6 +48,8 @@ Working note, 23 December 2026. `SPEC.md` ranks above it. Nothing here is on the
 | 37 | **Where can we join up on the way?** | new question, suggestion with a picture | the destination is fixed, friends come from different places: with real departures 25% of pairs and 16% of groups of three ride the last hour or more together although nobody leaves earlier; at most 30 min earlier: 40 and 26% | a suggestion for later; needs real departures, the averages promise about twice as much |
 | 38 | **How long to the quickest of these places?** | suggestion with a picture | with a list of branches, groups or clinics one place is enough; the page always combines all of them. The nearest by air is not the quickest for 15% of the residents, for 11% it costs over 10 minutes | already built as a trial in the note on astronomy (section 28); this adds numbers and a warning |
 | 39 | **Settle up instead of travelling equally long** | finding, explanation | a place where all travel equally long makes everybody travel longer in 66% of groups of three and 91% of groups of four; meeting at the best average and evening it out otherwise costs nobody that time | a sentence for the explaining text; nothing to build |
+| 40 | **Which of your places decide?** | finding, easy to understand | with five places or more, a place can be left out in about half the cases without the best area moving; with weights, the lightest one in 74 to 82% | "three or four places are enough to begin with"; nothing to build |
+| 41 | **The middle person instead of the average** (French "majority judgment") | tried and dropped | 34 min shorter for the middle person of three, but 22 min more on average and 63 min more on the longest trip | dropped |
 
 **How the field thinks.** First take away what nobody wants. What is left is a matter of opinion, and there people should see who gains and who loses. Fairness is judged over a series of meetings rather than one.
 
@@ -1316,6 +1318,50 @@ Counting a vote only from 10 minutes' difference on: no unbeaten city in 17 to 1
 
 **Where it breaks down.** Time cannot be handed over; whether a cake makes up for two hours is for friends to judge. Random groups from all over Germany. The limit of 15 minutes is my choice, a wider one costs less.
 
+## 40. Which of your places decide?
+
+**Principle.** In voting with unequal votes, a member can have votes and still never change a result. Such a member is called a dummy, and the share of votes says little about the power (general knowledge of the field; the indices of Banzhaf and of Shapley and Shubik measure it; no paper read for this).
+
+**Test** (`who_decides.py`, every ninth tile, 300 random sets per row, Mon-Thu average). A place is "silent" if without it the best tile is less than 15 km away and at most 2% worse:
+
+| Places | Weights | One place is silent | The lightest place is silent | At least one silent place | Leaving one out costs |
+|---|---|---|---|---|---|
+| 3, all over Germany | equal | 24% | | 50% | 28 min |
+| 4 | equal | 43% | | 88% | 8 |
+| 5 | equal | 51% | | 89% | 6 |
+| 6 | equal | 55% | | 94% | 4 |
+| 3 | 1 to 5 | 37% | 54% | 64% | 25 |
+| 6 | 1 to 5 | 60% | 82% | 97% | 5 |
+| 3, all within an hour of one of them | equal | 48% | | 87% | 4 |
+| 4, the same | equal | 75% | | 100% | 1 |
+| 4, the same | 1 to 5 | 71% | 89% | 97% | 2 |
+
+- **From four places on, most sets contain one that changes nothing.** The next place matters less and less: leaving one of three out costs 28 minutes on average, one of six 4.
+- **For a home this is good news:** nobody has to think of every place. The three or four most frequent ones are enough for a first map, and a rare one with little weight can be left out in most cases.
+- **It fits section 16** (not sure about the weights): the best area is hard to move.
+
+**What it means here.** At most a sentence in a help text: "Start with your three or four most important places. More rarely change the map much." Not tried on readers.
+
+**Would a visitor notice it, and miss it?** No function: a mark "this place changes nothing" would sound as if a friend did not matter. **Kind:** finding.
+
+**Where it breaks down.** Only the best area was looked at, not the colours elsewhere. A silent place still has a trip of its own, which the card must show. Places out of one list of cities; sets of five or more within an hour do not exist there.
+
+## 41. The middle person instead of the average (dropped)
+
+**Principle.** The French "jugement majoritaire" lets everybody grade each candidate, and the *middle* grade counts, not the average: one extreme grade then has no influence. The map has grades already (its colours).
+
+**Sources.** [Balinski and Laraki 2012](https://doi.org/10.3917/rfe.124.0011) (in French, abstract: the proposal); against it [Laslier 2019](https://doi.org/10.3917/reco.pr2.0126) (abstract in French: choosing by the middle means deciding which half to neglect, so as to satisfy the half that is easiest to satisfy).
+
+**Test** (the same script with a third argument; 500 groups per row, minutes, best average against best middle person):
+
+| People | Middle person | Average | Longest trip |
+|---|---|---|---|
+| 3 | 150 to 116 | 163 to 185 | 280 to 343 |
+| 5 | 178 to 149 | 186 to 206 | 327 to 383 |
+| 7 | 184 to 161 | 193 to 209 | 354 to 397 |
+
+Laslier's objection shows in minutes: the middle person gains 23 to 34 minutes, everybody on average loses 16 to 22, and the farthest pays 43 to 63 more. **Dropped:** for a group of friends it is the opposite of what "Short and fair" is for.
+
 ## Looked at and dropped
 
 - **Gains against the usual place** (the "status quo" of bargaining): colours for minutes saved against where one always meets. The page has it already: tap the usual place, then "Compare with here". Only abstracts read; not tried.
@@ -1417,3 +1463,4 @@ In `fair-division/`; needs `numpy`, `matplotlib`, a C compiler and Playwright.
 32. Joining up (section 37): `python3 travel_together.py <numbers> ../../docs/lists.json`; with real departures `travel_together_real.py <folder with full0.i32 of step 7> ../../docs/lists.json`, then `together_picture.py`.
 33. Quickest of many (section 38): `python3 whose_area.py <numbers> ../../docs/lists.json` (a minute), `area_picture.py <numbers> ../../docs/lists.json nearest_of_many.png`.
 34. Settling up (section 39): `python3 settle_up.py <numbers> ../../docs/lists.json` (a minute).
+35. Which places decide, and the middle person (sections 40, 41): `python3 who_decides.py <numbers> ../../docs/lists.json` (10 minutes), with `middle` as third argument only section 41 (seconds).
