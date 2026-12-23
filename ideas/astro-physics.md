@@ -13,7 +13,7 @@ Written on 23 December 2026 for the travel-time map. All trials: Germany, a week
 | **3. One byte per value, limits on the colour steps** | Histograms that fit the analysis | **Works.** Half the memory; no wrong colour for one place, at most 0.6% for lists |
 | **4. Error budget** | Every physics measurement | **A yardstick.** Walking 10% faster or slower changes 3.4% of the colours, one minute of change time 4 to 5% |
 | **5. Lists: fill in and correct** | Control variates in cosmology | **Works.** 2 of 8 places finished: 98 to 99% right for ESN places instead of 52% |
-| **5b. A long list changes** | Reduced basis for gravitational waves | **Works.** Up to half the list taken out: same 16 searches, new weights, 95 to 97% right |
+| **5b. A long list changes** | Reduced basis for gravitational waves | **Works, also with regions.** Up to 8 of 49 places changed: old sum + estimate of the change is 98 to 99.9% right after 0.03 s; exact takes 1 to 6 s |
 | 6. How firm is the best place? | Look-elsewhere effect | Firm for 4 and more places, shaky for two |
 | 7. Stop where all is settled | Particle triggers | True but no gain yet: a third of the rides can change nothing, skipping them saved no measurable time |
 | 8. Tolerance that grows with distance | Tree codes (Barnes-Hut) | Failed: 7% fewer pairs, no time gained |
@@ -192,8 +192,39 @@ So "95% the same colour" is about as exact as our own assumptions. One differenc
 
 - So a long list can change its picture at once when places are switched on or off or weighted. The exact values follow as usual.
 - An added place needs its values at the control tiles. They are there if the results of the control searches are kept for all stations.
-- **Limits:** every 81st tile, Germany, the whole map, single draws down to 92.8% (23 taken out). Computing time and the version with regions were not measured. Not for short lists: the control searches cost more than the list.
+- **Limits:** every 81st tile, Germany, the whole map, single draws down to 92.8% (23 taken out). The version with regions follows below. Not for short lists: the control searches cost more than the list.
 - Which place first? The best order, with weights, gives 82 to 83% after 4 of 47 places instead of 60% for any order with a plain mean. The session on medical imaging had found this already ("golden order"); this confirms it on other draws.
+
+### 5b with regions, several countries and real times: a better way found
+
+**What an exact change costs today.** The page holds the exact *sum* of a long list, but only 3 single results (1 on phones). So a change needs a search for every changed place whose result is not kept, not for the whole list. That is what the estimate has to beat.
+
+**The better way.** Do not estimate the whole new list. Keep the exact old sum, and estimate only what the **changed** places add or take away. Then the error shrinks with the share of the change. This joins idea 5 (exact and cheap results together) with 5b.
+
+49 cities, 14 countries joined, weekday, 8 places standing for the list and 8 control tiles in the view (the method of `ideas/earth-weather.md`, 1c), 8 draws each, every 41st tile. Right colour, mean of the draws; the range covers "from" and "to" and the views all countries, Germany, Benelux, 100 km around Berlin:
+
+| Change to the list of 49 | Old picture left as it is | Only new weights | **Old sum + estimate of the change** | worst draw |
+|---|---|---|---|---|
+| 1 place in or out | about 98% | 95 to 99% | **99.6 to 99.9%** | 99.0% |
+| 4 places in or out | 96 to 97% | 95 to 99% | **99.1 to 99.8%** | 98.6% |
+| 8 places in or out | 93 to 96% | 95 to 99% | **98.4 to 99.6%** | 97.0% |
+| 8 places count double | 95 to 97% | 95 to 99% | **98.9 to 99.7%** | 98.5% |
+| 16 places in or out | 89 to 92% | 94 to 99% | **96.5 to 99.4%** | 93.6% |
+
+**Seconds** (blank page, files loaded, helpers warm, middle of 8 searches):
+
+| View | Changed places | Exact search, 3 helpers | 1 helper | Estimate |
+|---|---|---|---|---|
+| All countries, 4.4 million tiles | 1 / 4 / 8 / 16 | 0.8 / 1.7 / 2.7 / 4.2 | 1.9 / 4.2 / 6.2 / 10.6 | **0.03** |
+| Germany, 1.7 million tiles | 1 / 4 / 8 / 16 | 0.7 / 1.7 / 2.7 / 4.0 | run cut off | 0.01 |
+| 100 km around Berlin | 1 / 4 / 8 / 16 | 0.3 / 0.8 / 1.3 / 1.8 | run cut off | 0.01 |
+
+The exact times end at the stations; the step to the tiles comes on top. The estimate includes everything but drawing.
+
+- **So:** the picture can follow at once, and the exact one replaces it 1 to 10 seconds later. For one changed place the old picture is already 98% right, so there it matters less.
+- **What it needs:** the maps of the 8 places as one number per tile (70 MB for all 14 countries, about 27 MB for Germany), and the values of all places at the 8 control tiles. If the list did not come about through these 8, they must be searched first, for example while the page is idle.
+- **An added place** needs its values at the control tiles too. Here they were taken as known. In the page the 8 control searches would have to be kept for the stations around that place, or be repeated for its region.
+- **Limits:** only tiles that every place reaches were compared; the places are cities; the accuracy comes from the native engine and the seconds from the region search; the native engine walks straight across water. In the time test the arithmetic was real but the 8 maps were filled with made-up numbers. Not tried on the page or on a phone.
 
 ## 6. How firmly is the best meeting place known?
 
@@ -283,6 +314,7 @@ The programs are in `ideas/astro-physics/`. They need the Germany inputs that `t
 | `storage.py` | One byte with limits on the colour steps |
 | `evaluate2.py` | Neighbour maps |
 | `best.py` | Ideas 5 and 6 |
-| `basis.py`, `order_places.py` | Idea 5b |
+| `basis.py`, `order_places.py` | Idea 5b, Germany |
+| `list_changes.py`, `change_plan.py`, `change_times.js` | Idea 5b with regions; they use `eulib.py`, `places.py` and `bands.c` of `ideas/earth-weather/regions` |
 | `region_times.js` | When everything near a place is final in the search by region. Needs a copy of the page from commit `bfde2e3` with the region files for 14 countries |
 | `anchors.py`, `anchorsize.py` | Ready-made maps: the test (`CELL=7` for the smaller cells) and the size |
