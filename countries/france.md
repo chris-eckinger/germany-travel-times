@@ -1,6 +1,6 @@
 # France
 
-Mainland France and Corsica, joined with Germany, Luxembourg, Belgium and the Netherlands (section "Joining"); not joined with Switzerland, Italy, Spain, Great Britain and Ireland yet. Built with `build_france.sh`; settings in `france-sources.json`, prepared files in `country-data/france/`.
+Mainland France and Corsica, joined with Germany, Luxembourg, Belgium, the Netherlands and Spain (section "Joining"); the link with Great Britain is made on the British side; not joined with Switzerland, Italy and Ireland yet. Built with `build_france.sh`; settings in `france-sources.json`, prepared files in `country-data/france/`.
 
 Values stay everywhere: where a bus is missing, a time is an upper limit.
 
@@ -92,7 +92,7 @@ The town networks came in (see "Gaps"), the days follow the common rules (`prep/
 - **Walks:** 23,010,703 instead of 18,645,395; 791 tiles without any instead of 3,667. New stops with few trips had pushed 603,659 walks of the version before out of the lists; `walking/keep_earlier_walks.py` put them back. 5,504 are missing, to 67 stops that carry another name now. 20 random tiles (180 entries) and 20 stations (114 footpaths) computed again by the independent search: no difference. The timetable itself adds 134 changes on foot and shortens 118.
 - **Paris + Lyon:** the same days and stops as before; 1,457,265 walks instead of 989,725. The changes the timetable names are left out there on purpose: they are Licence Mobilités, the footpaths ODbL.
 
-**For the next build:** load the files of the holiday networks again; Hop Bus; the cable cars of Courchevel and Allemond run in winter only, so their days need an end date; about 820 trips stand in two companies' files (Vannes, Mulhouse, Angers, Rouen, Nice).
+**For the next build:** the check-in program of 3daff22, which gives boardings in Lille and Brussels the full 30 minutes and leaves Amsterdam - Rotterdam alone (trip numbers change, so links and set are made again); the Dutch days need the same rule; load the files of the holiday networks again; Hop Bus; the cable cars of Courchevel and Allemond run in winter only, so their days need an end date; about 820 trips stand in two companies' files (Vannes, Mulhouse, Angers, Rouen, Nice).
 
 ## Sources
 
@@ -540,7 +540,21 @@ The last column counts the published version; "–" means that the file is not i
 4. Read the reports, then `checks/countries_lost.py` and `checks/countries_walks.py`. Six rides are lost or slower with the five countries, none of them because of France: a Trier train by 60 seconds (Mon-Thu, Friday) and the sleeper Koblenz - Wien (every kind of day).
 5. The set goes to `data/france/set-paris-lyon/`; then `package_countries.py` with every country of the site. To package without it, take `additional_sets` out of `countries.json` and correct the note.
 
-**Finished links** (23 December 2026) lie in `country-data/france/`. Against the files made for France alone these are new: the four links; the four days with the marks of the Deutschlandticket, which the links name in `built-for.json`; `tiles/footpaths.bin` with 264 more footpaths that the timetable itself names (`walking/add_timetable_walks.py`). Stations, change times, tiles and the set Paris + Lyon are the same; so are trips, stop numbers and the get-on and get-off marks of the four days (compared stream by stream). If `data/france/built/` exists, `package_countries.py` uses `data/france/` and not `country-data/france/`, except with `--on-published`.
+**Links of 23 December 2026, afternoon**, for the days with the town networks, made with `link_pair.sh` in two passes (`LINKS.md`); the second changed no station. Then `walking/keep_live_link_walks.py` put back walks of the published links that new stops with few trips had pushed out. They hold only for exactly these days and tiles (`built-for.json`).
+
+| Pair | Joined trips Mon-Thu, before and now | Walks from tiles, before and now | Of them put back |
+|---|---|---|---|
+| Germany | 38, 16 | 41,560, 55,878 | 4,446 |
+| Belgium | 43, 43 | 89,739, 110,900 | 17,220 |
+| Luxembourg | 12, 12 | 10,572, 14,739 | 6 |
+| Netherlands | 7, 6 | 11,480, 12,834 | 0 |
+| Spain | 0, 0 | 37,975, 40,695 | 2,234 |
+
+Walks to stations with the Deutschlandticket put back: Germany 11,336, Belgium 477, Luxembourg 12,448, the Netherlands 6,668 (all it has).
+
+- **Germany, fewer joined trips:** the trains Offenburg - Strasbourg run through in the German file now; trains over the border there: 214 before and now. 24 coaches a day fewer come from the German days.
+- **Netherlands, one fewer:** the ten Eurostars Amsterdam - London stand in the Dutch file without the check-in, so both files' trains are kept. London with Amsterdam, Rotterdam and Brussels is 30 minutes too short on them until the Dutch days get the same rule.
+- **Marks of `countries_seams.py` at Germany (44), all read:** 31 trains that stand 5 to 8 minutes in Strasbourg, 7 that turn round in Köln, 6 Offenburg - Strasbourg; none joins two different trains.
 
 **What France costs inside Germany.** Two rules make some German tiles slower for places around Kehl; with both undone in a test copy no tile was slower from Kehl, from Offenburg or to Berlin.
 - *Strasbourg's change time:* the fast way from Kehl to Karlsruhe and Frankfurt is by Strasbourg, with 5 to 7 minutes to change (arrive 13:04, ICE 13:09). With France on, Strasbourg has the change time of a very large French station, and that change no longer counts: from Kehl up to 16.7 minutes more on the average of a weekday, to Berlin up to 3.2 minutes from 383 tiles around Kehl.
@@ -551,7 +565,7 @@ The last column counts the published version; "–" means that the file is not i
 
 **Groups.** France needs none: its trains stand in two files at most. The group of Germany, the Netherlands and Belgium is finished and the same with and without France; it lies in `country-data/groups/`, but the packaging reads it from `data/groups/`, so copy it there. `prep/link_groups.py <output> germany luxembourg netherlands belgium france` builds it again; it reads the finished links, so it comes after "ticket".
 
-Pitfalls: a link is refused when the days changed after it was made (`built-for.json` names them; the step "ticket" changes them). Tram D stands in both files with different times, so only the CTS counts (`operators_file_counts`). TGV, Intercités and Eurostar never count for the Deutschlandticket. No group of three countries was needed. Corsica has no value from the mainland, so 1.5 % of the large tiles stay empty.
+Pitfalls: a link is refused when the days changed after it was made (`built-for.json` names them; the step "ticket" changes them). Tram D stands in both files with different times, so only the CTS counts (`operators_file_counts`). TGV, Intercités and Eurostar never count for the Deutschlandticket. No group of three countries was needed. 
 
 Built with `walking/unpack_country.py country-data/france data/france/work border-strip-north.bin`, then `JOIN_WITH="germany luxembourg netherlands belgium" ./build_country.sh france timetable joining walking ticket`. The Mediterranean and the ports need the other two border strips.
 
@@ -562,7 +576,7 @@ Built with `walking/unpack_country.py country-data/france data/france/work borde
 - **No through trip** where two files meet with more than two minutes between: there one changes, by the ordinary change times.
 - **Deutschlandticket:** in France only the regional trains to Wissembourg and Lauterbourg (Deutschlandtarifverbund, conditions of June 2025, section 3.2: Berg (Pfalz) - Lauterbourg, Schweighofen - Wissembourg). TGV, ICE, Intercités and Eurostar never count; the French file names them by route codes such as "651A".
 - **Corsica** is reached by the ships from Marseille only (see "Gaps").
-- **Ferries to Ireland and Great Britain, trains to Switzerland, Italy and Spain** end at the stop abroad until those countries are joined.
+- **Ferries to Ireland, trains to Switzerland and Italy** end at the stop abroad until those countries are joined.
 
 ## For the owner
 
