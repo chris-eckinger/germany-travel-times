@@ -26,6 +26,7 @@
 | 5n | **The ranking from 256 searches** instead of about a million | method, for "average time to everybody" only | 160 tiles checked against the full count: off by 1.1 minutes in the middle case, order practically the same (0.9998). Local measures need a search from each tile, but one that stops after two hours: 6 to 7 times cheaper and practically exact |
 | 5o | **A growth chart for places:** how quickly the country opens up from here, against bands of all homes | method, suggestion | picture for four cities made; needs no extra search for the chosen place, only a small stored table |
 | 5p | **The window:** all colours for the few minutes that decide, counted from the best place | method, suggestion as a second view | picture for five places made; within an hour of the best place 7 colours instead of 2; no new calculation |
+| 5q | **Every resident the same room:** the map stretched the way the brain draws the body | method, a picture beside the map | from Göttingen 19% of the land but 31% of the residents are within 4 hours; the stretched picture shows 27%; 3 seconds of work once for all places; the shape takes getting used to |
 | 6 | Few hours, few numbers, average body, double reading | methods | four failures or near misses, below |
 
 Unless noted: Germany, Monday-Thursday, "Overall" without the night, colours = the page's steps, every 81st tile (19,989).
@@ -725,6 +726,36 @@ Average from Aachen, Berlin, Munich, Hamburg and Dresden, Monday to Thursday, "O
 
 **Also read:** colours fitted to the data by a program ([2021](https://doi.org/10.1109/tvcg.2021.3109014), abstract, 25 people): by the authors' own words not better than other ways, one more option. One search in Chinese found nothing.
 
+## 5q. Every resident the same room
+
+**Principle.** The brain keeps a map of the body, but not to scale: hands and lips are huge, the back is tiny, because room goes by use and not by size. How the first such map of the human brain was drawn, long before the famous little man with the giant hands, is told in a paper from [2021](https://doi.org/10.3171/2020.10.JNS202651) (from PubMed, abstract).
+
+**Here (a method, a picture beside the map).** On our map empty land takes most of the room, and the eye takes much colour for much reach. So the land is stretched until every resident has about the same room.
+
+![From Göttingen: the land as it is, and stretched by residents](medical-imaging/homunculus.png)
+
+From Göttingen, Monday to Thursday, "Overall" (`homunculus.py`, every 81st tile, cells of 2.6 km; the colours are not the page's own):
+
+| Reached within | Share of the land | Share of the stretched picture | Share of the residents |
+|---|---|---|---|
+| 2 h | 1% | 2% | 3% |
+| 3 h | 7% | 9% | 11% |
+| 4 h | 19% | 27% | 31% |
+| 5 h | 37% | 57% | 62% |
+| 6 h | 56% | 75% | 80% |
+
+The map as it is makes a place look worse connected to *people* than it is. The stretched one comes much closer, not all the way, because the densities are smoothed a little. The Rhine-Ruhr area fills the west, Berlin becomes a disc, and one sees that both are 3 to 5 hours away as a whole.
+
+**Cost.** Stretching takes about 3 seconds in Python and is the same for every place, so it could be stored once as a small grid. The method is published and quick ([2018](https://doi.org/10.1073/pnas.1712674115), from PubMed, abstract); this is a version written anew, not the authors' program.
+
+**Where it breaks down**
+- **Nobody finds their village.** Göttingen lies squeezed in a corner, and streaks appear between the big cities. Stronger smoothing (about 10 km instead of 3) was tried: hardly calmer, and further from the residents (23% instead of 27% within 4 hours). So never instead of the map, at most a picture to look at beside it.
+- For "where should we live or meet" the land counts, not the residents. It fits only "whom do I reach from here".
+- Reading: `research/reading-maps.md` found stretched maps unsuited for several places at once. That was about maps stretched by *time*; this one is stretched by residents and works with any number of places. Studies disagree: [rectangles sized by value](https://doi.org/10.3390/ijgi12020039) were read more correctly than a coloured map (2023, abstract), while for Australia [equal hexagons](https://doi.org/10.1111/anzs.70058) were preferred, because stretching suits very uneven countries badly (2026, abstract).
+- Tried with one place and shown to nobody.
+
+**Relative:** the growth chart (5o) says the same as a curve, exactly and in less room. The stretched map says *where* the people are.
+
 ## 6. Tried and dropped
 
 - **One number between average and longest trip** (`equal_dose.py`; "equivalent uniform dose" in radiotherapy, the power mean). Works, but is no news: `ideas/fair-division.md` (section 3) has shown that squaring leads to nearly the same places as "Short and fair". Left over: for large groups squaring does little (20 people: 10% of what is possible for the longest trip), the fourth power more (58%, for 15 minutes on average).
@@ -734,6 +765,7 @@ Average from Aachen, Berlin, Munich, Hamburg and Dresden, Monday to Thursday, "O
 
 | Idea | Outcome |
 |---|---|
+| **Bedtime:** until which hour can one leave and be there about as quickly as by day? (`bedtime.py`, from sleep research) | Too close to "until when to leave" in `ideas/earth-weather.md` ("two scenarios"), noticed only after calculating. It adds the short trips: for the middle resident up to 2 hours away, the first slow hour is 23 or 24 o'clock for 41 of 47 cities, 22 for three, 1 for three |
 | **Measure some hours, fill in the rest** (heart films from few measurements) | 6 of the 14 hours: 94%; 3 hours: 89 to 90%. Below the yardstick, and one search gives all hours anyway |
 | **Keep a result as a few numbers per tile** instead of 24 hours, with a common pattern for all places | 8 numbers: "Overall" 98%, but the morning 93% and a single hour 87 to 94%. Would cut memory to a third. Only worth it if memory becomes the limit |
 | **The average body:** times from 256 big stations known beforehand, a new place = its exact surroundings plus these | 87% the same colour, though the file kept every tile. The living-things session's small file has 80% on another sample. Making the start exact therefore gains a few points at most; not enough |
@@ -807,6 +839,8 @@ Searched in English, Chinese (few-view CT with an earlier picture as the base: f
 | Digital pathology: how slides are viewed and loaded | one round, abstracts, one search in Chinese (nothing) | no idea to test. [32 pathologists](https://doi.org/10.1016/j.jpi.2022.100104): more changes of zoom and longer looking go with better diagnoses; [88 students](https://doi.org/10.1186/s13000-014-0208-6): wrong answers go with longer, more scattered looking; so the two disagree. Loading the pieces beside the view first is [common there too](https://doi.org/10.1109/ichi69079.2026.00245) |
 | Daily checks of scanners and laboratories | first round, abstracts | `delta_check.py` (1) |
 | Time as an extra axis (k-t BLAST 2003, k-t PCA 2009, [review 2012](https://doi.org/10.1002/jmri.23640)) | abstracts | nothing new: a few hours stand for the whole day, which `ideas/astro-physics.md` has already tested on our hours |
+| Maps of the brain, stretched maps | one round, four abstracts | idea 5q |
+| Sleep rhythm; atlases of the body; screening in two steps; pooled tests | one or two searches each, mostly without a hit | "Bedtime" (6); nothing else to test yet |
 | Window settings at the CT | one round, two abstracts, one search in Chinese (nothing) | idea 5p |
 | Colour maps of blood flow | one search | hint only: [narrowing the colour range](https://doi.org/10.1179/016164107x158956) until the healthy half looks even (2007, abstract) |
 | Preliminary reports that change later | one search | hint only: [a program that shows trainees what changed](https://doi.org/10.1007/s10278-015-9840-2) between first and final report (2015, title only) |

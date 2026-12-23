@@ -52,3 +52,5 @@ for i in 0 1 2; do (./rank_truth all 0 rank/judged_all rank/at.$i $i 3; ./rank_s
 (cd $OLDPWD/ideas/medical-imaging; python3 growth_chart.py $W $W/rank growth.png 1606450=Frankfurt 415836=Göttingen 774886=Berlin 174531=Greifswald)
 # idea 5p
 (cd $OLDPWD/ideas/medical-imaging; python3 window.py $W window.png Aachen=1114072 Berlin=774886 Munich=1056262 Hamburg=527915 Dresden=704341)
+# idea 5q, and "bedtime" (dropped)
+(cd $OLDPWD/ideas/medical-imaging; python3 homunculus.py $W 415836 Göttingen homunculus.png 774886 Berlin 1056262 Munich 527915 Hamburg 1606450 Frankfurt 704341 Dresden 174531 Greifswald; python3 bedtime.py $W 415836 Göttingen $W/bedtime.png)
