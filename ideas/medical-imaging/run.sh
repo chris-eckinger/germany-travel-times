@@ -44,3 +44,7 @@ python3 $OLDPWD/ideas/medical-imaging/pull_one.py $W
 for p in rank_truth rank_sample; do (cd $OLDPWD && clang -O3 -msse4.1 -Wno-psabi -I. -I$T/../.. -o $W/$p ideas/medical-imaging/$p.c -lm); done; R=$OLDPWD/ideas/medical-imaging; mkdir -p rank; (cd $R; python3 rank_draw.py $W $W/rank)
 for i in 0 1 2 3; do (./rank_truth in 0 rank/judged rank/truth.$i $i 4; for k in golden chance; do ./rank_sample in 0 rank/judged rank/$k rank/$k.$i $i 4; done) & done; wait; (cd $R; python3 rank_check.py $W $W/rank)
 seq 0 81 1619097 > rank/map_tiles; head -256 rank/golden > rank/g256; for i in 0 1 2 3; do ./rank_sample in 0 rank/map_tiles rank/g256 rank/map.$i $i 4 & done; wait; (cd $R; python3 rank_map.py $W $W/rank ranking.png)
+# 5n, the local measures with a stop, and all countries (rank_local is built like rank_truth)
+(cd $OLDPWD && clang -O3 -msse4.1 -Wno-psabi -I. -I$T/../.. -o $W/rank_local ideas/medical-imaging/rank_local.c -lm); for i in 0 1 2 3; do ./rank_local in 0 rank/judged rank/l120.$i $i 4 120 1 & done; wait; python3 $OLDPWD/ideas/medical-imaging/rank_local_check.py $W $W/rank l120
+python3 $OLDPWD/ideas/medical-imaging/rank_lists.py $W; for l in 120 45; do for i in 0 1 2 3; do ./rank_local in 0 rank/blocks_in rank/b.$i $i 4 $l 128 & done; wait; ./rank_local all 0 rank/blocks_all rank/b 0 1 $l 128; done
+for i in 0 1 2; do (./rank_truth all 0 rank/judged_all rank/at.$i $i 3; ./rank_sample all 0 rank/judged_all rank/golden_all rank/ag.$i $i 3) & done; wait; python3 $OLDPWD/ideas/medical-imaging/rank_check_all.py $W/rank

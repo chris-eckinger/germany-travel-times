@@ -23,7 +23,7 @@
 | 5k | **Hear the map:** a pulse that is high and quick where it is near, low and slow where it is far | method, trial page | runs by finger, mouse and arrow keys, no errors; nobody has listened yet |
 | 5l | **Late for its distance:** what is surprisingly near, what surprisingly far? | method, suggestion | from Göttingen München is reached 2 h 44 sooner than usual for its distance, Prüm in the Eifel 3 h 42 later; 71% of this belongs to the region, whatever the start; not tried with visitors |
 | 5m | **A map to hold in the hand:** each colour a terrace, the start is the summit | method, suggestion | printable model made and checked by program (closed, 114 x 150 x 18 mm); not printed yet |
-| 5n | **The ranking from 256 searches** instead of about 292,000 | method, for "average time to everybody" only | 160 tiles checked against the full count: off by 1.1 minutes in the middle case, order practically the same (0.9998). Fails for "residents within 45 minutes" |
+| 5n | **The ranking from 256 searches** instead of about a million | method, for "average time to everybody" only | 160 tiles checked against the full count: off by 1.1 minutes in the middle case, order practically the same (0.9998). Local measures need a search from each tile, but one that stops after two hours: 6 to 7 times cheaper and practically exact |
 | 6 | Few hours, few numbers, average body, double reading | methods | four failures or near misses, below |
 
 Unless noted: Germany, Monday-Thursday, "Overall" without the night, colours = the page's steps, every 81st tile (19,989).
@@ -626,7 +626,7 @@ People who cannot see got a good picture of simple maps by sound: 20 blind and 1
 
 **Principle.** A doctor who says "taller than 80 of 100 children" has not measured all children, only a well-chosen sample. And whoever counts cells under a microscope lays an even grid over the tissue instead of picking spots by chance: the same number of looks then says far more.
 
-**Here (a literal method).** The ranking asks how well a tile reaches everybody in Germany. The plan is one search **from** every tile, about 292,000. Turned round: one search **to** each of a few destinations drawn by residents, and every search serves all tiles at once. The destinations lie evenly along a path that winds through the whole country (`rank_draw.py`), in an order in which every beginning of the list is already a balanced sample. So one can stop anywhere, or go on later.
+**Here (a literal method).** The ranking asks how well a tile reaches everybody in Germany. The plan is one search **from** every tile: 785,379 with residents today, 1,028,314 with residents or a stop within 10 minutes on foot (the 292,000 in the plan date from larger tiles). Turned round: one search **to** each of a few destinations drawn by residents, and every search serves all tiles at once. The destinations lie evenly along a path that winds through the whole country (`rank_draw.py`), in an order in which every beginning of the list is already a balanced sample. So one can stop anywhere, or go on later.
 
 **Test** (`rank_truth.c`, `rank_sample.c`, `rank_check.py`). 160 tiles, 120 drawn by residents and 40 among all inhabited ones. Truth: a full search from each tile to all 785,379 tiles with residents. Monday to Thursday, the hours weighted as in "Overall", what is not reached counts as 24 hours. Truth ranges from 286 to 649 minutes.
 
@@ -638,16 +638,27 @@ People who cannot see got a good picture of simple maps by sound: 20 blind and 1
 | **256** | **1.1** | **2.9** | **0.9998** | 7.4 | 0.990 |
 | 1,024 | 0.2 | 0.7 | 0.9999 | 1.5 | 0.998 |
 
-- **Time:** a search to one place, read at all 1.6 million tiles, took 3.7 s on one processor core. 256 of them: about a quarter of an hour. The plan's own rough figure for the full run is 400 to 650 hours.
+- **Time:** a search to one place, read at all 1.6 million tiles, took 3.7 s on one processor core. 256 of them: about a quarter of an hour. A full search from one tile took 2.3 s, so about 650 hours for 1.03 million tiles.
 - **Spreading evenly is worth a lot:** 128 well-spread destinations are as good as about 1,000 by chance.
 
 ![Average time to everybody, from 256 searches](medical-imaging/ranking.png)
 
 The picture shows every 81st tile, coloured by "better placed than so many of 100 residents". Two halves of 128 destinations, taken separately, differ by 0.7 points on average. Middle value of all residents: 402 minutes; the best-placed tenth is under 336.
 
-**Where it fails: everything local.** "Residents within 45 minutes" cannot be had this way: with 1,024 destinations most tiles have none of them nearby (order 0.80). Within 2 hours: 0.96 with 256, 0.99 with 1,024, but single values are still off by 8%. Gravity with a half-life of 20 minutes: off by 23% with 256 and 10% with 1,024. These measures need all nearby destinations, so a search from each tile. It could stop after two hours of travel, which should make it much cheaper; not tried.
+**Where the sample fails: everything local.** "Residents within 45 minutes" cannot be had this way: with 1,024 destinations most tiles have none of them nearby (order 0.80). Within 2 hours: 0.96 with 256, 0.99 with 1,024, but single values are still off by 8%. Gravity with a half-life of 20 minutes: off by 23% with 256 and 10% with 1,024. These measures need all nearby destinations, so a search from each tile.
 
-**What it means for the plan.** The average time to everybody could be shown soon, for all kinds of day, without the long run. The local measures, and the full reach curve that the plan wants to keep, still need the run. **An estimate must be called one:** with 256 searches places less than about 3 minutes apart are a tie.
+**The local measures with a stop** (`rank_local.c`, `rank_local_check.py`). For a group of neighbouring tiles, the quickest conceivable time to every station is worked out as if nobody ever had to wait. Rides that cannot be reached within the limit even then are left out; the search is the unchanged engine. Against the full count at the same 160 tiles:
+
+| Stop after | Within 45 min | Within 2 hours | Gravity | Germany, 1.03 million tiles, one core | All countries, 2.57 million tiles |
+|---|---|---|---|---|---|
+| 2 hours | the same | the same (worst 0.3%) | 2% too low (worst 28%, remote places), order 0.9997 | about 100 hours | about 215 hours |
+| 45 minutes | the same (worst 1.2%) | no | no | about 9 hours | about 15 hours |
+
+Hours are projected from random blocks of 128 neighbouring tiles, Monday to Thursday, with four programs running at once in Germany and one for all countries; four cores need roughly a quarter. The engine's shortcut for the tiles (an average of 12 moments an hour) saves a third at most and is off by 5.6% within 45 minutes (worst 48%): not worth it. Filling up the gravity from the sample made it worse.
+
+**All countries.** A search to one place takes 5.3 s for all 5 million tiles, so 256 take 23 minutes. Checked at 80 tiles against the full count: off by 2.2 minutes in the middle case, 9 of 10 below 7.5, order 0.9993. **But the measure itself says little there:** the middle tile needs 1,103 minutes "on average to everybody in all countries", because most people cannot be reached within a day and count as 24 hours. Better would be "to everybody in the same country", with a sample of its own for each country; not tried.
+
+**What it means for the plan.** The average time to everybody could be shown soon, for all kinds of day, without the long run. The local measures need the run with the stop. The reach curve that the plan wants to keep can come from both: up to two hours from that run, beyond it from the sample; this joining is not tried. **An estimate must be called one:** with 256 searches places less than about 3 minutes apart are a tie.
 
 **Limits.** One kind of day; 160 tiles; one draw of the well-spread list. The rows up to 128 are averages over 8 stretches of it, the row 256 over 4, the last is a single one. Sums over the whole country hide what matters to a single person.
 
