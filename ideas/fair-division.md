@@ -11,7 +11,7 @@ Working note, 23 December 2026. `SPEC.md` ranks above it. Nothing here is on the
 | 3 | **What "Fairness %" and "Short and fair" really say** | advice to the running trial | three weak points of the per cent, none of "Short and fair" | sent to the session that builds it |
 | 4 | **Hours together** on a day out instead of minutes on the way | inspiration | leads to the same places as "Longest trip" | no new map; perhaps a line in the card |
 | 5 | **Who has the longest trip?** One colour per person | inspiration | picture only | open |
-| 6 | **Weights as "how often a week"** (where to live) | inspiration | the one example tried gave the same tile | open |
+| 6 | **Weights as "how often a week"** (where to live) | inspiration, now tested | see section 14: the average may stay as it is, only the word for the weight would change | proposal, needs the owner |
 | 7 | **One person far away** | finding, matters for the running trial | from four people on, "Short and fair" does nothing for a single distant person | sent to the session that builds it |
 | 8 | **Large groups:** "Could most of you be quicker elsewhere?" | method | sharp at every size, but leads to the same place as the average | dropped as a map of its own |
 | 9 | **Two meeting places at once** for a large group | method | list of 49: average 202 → 152 min, longest trip 497 → 337 | works; needs a decision whether it is wanted |
@@ -19,6 +19,7 @@ Working note, 23 December 2026. `SPEC.md` ranks above it. Nothing here is on the
 | 11 | **A year of meetings**, planned at once or one by one | finding, sharpens idea 2 | deciding one by one with a look back is as good as planning the whole year; the memory pays off for a large network that meets in its members' cities, little for a group that can meet anywhere | no planner needed; "We met here" is mainly for networks |
 | 12 | **Meeting on the way home** from work | finding | entering work and home as two places gives practically the same result as a proper calculation per person; for two people it saves about 10 min each against entering the homes only | no new function; at most a tip |
 | 13 | **An evening together** | finding | the place from the usual average is almost always as good as one chosen for the evening; an evening works within about 100 km, hardly within 200 | no map of its own |
+| 14 | **A frequent short trip and a rare long one** (where to live) | finding and proposal | adding up "how often × how long" is the best supported meaning of the weights we found; it needs no new calculation | proposal, needs the owner |
 
 **How the field thinks.** First take away what nobody wants. What is left is a matter of opinion, and there people should see who gains and who loses. Fairness is judged over a series of meetings rather than one.
 
@@ -159,7 +160,7 @@ One colour per person (third map). The borders are the places where two people t
 ## 6. Weights as "how often a week"
 
 Someone looking for a home goes to work five times a week and to the family once a month. "Weight 5" and "weight 0.25" say that badly; "5 × a week" and "1 × a month" say it plainly, and the card could name the sum: "7.8 h a week on the way". People with long commutes report lower well-being, and seem not to be compensated for it ([Stutzer and Frey 2008](https://www.diw.de/de/diw_01.c.782042.de/s_2950.html), search excerpt only). No new calculation is needed.
-The one example tried (jobs in Frankfurt and Darmstadt, family in Hamburg) gave the same best tile with equal weights and with real frequencies. So the use lies in the words, and that is not shown.
+The one example tried (jobs in Frankfurt and Darmstadt, family in Hamburg) gave the same best tile with equal weights and with real frequencies. So the use lies in the words. Tested properly in section 14.
 
 ## 7. One person far away
 
@@ -315,6 +316,38 @@ For two and three meetings of the list the search for hosts was checked against 
 
 **Kind:** finding, against a map of its own.
 
+## 14. A frequent short trip and a rare long one
+
+**Question.** Whoever looks for a home may go to work five times a week and to a partner or family 300 km away once. Does the weighted average of the page match how people weigh the two? And what should the weight mean?
+
+**What is known about people**
+- **How often and how far can stand in for each other.** From the phones of millions of people in four regions of the world: as many people come once a month from 20 km away as come twice from 10 km ([Schläpfer and others 2021](https://doi.org/10.1038/s41586-021-03480-9); read in the [preprint](https://arxiv.org/abs/2002.06070), main text). So the product counts, which is what a weighted sum does. But: it is about how many people come, not about what one person feels, in kilometres, and mostly below 100 km.
+- **Rarer trips may be longer, but by less than the sum would allow.** Dutch employees who work 8 more hours a week at home have commutes 3.5% longer, over twelve years 20%; the daily cost of a minute is not lower for them, but 13 to 44% higher ([de Vos and others 2018](https://doi.org/10.1007/s00168-018-0873-6), whole text; the 20% rests on 516 people). In California teleworkers live further away and still travel less in total ([Mokhtarian and others 2004](https://doi.org/10.1068/a36218), abstract). This speaks for a frequent trip counting somewhat *less* than its number, if anything.
+- **A daily trip has an end.** In Germany hardly anyone who takes a distant job commutes daily from 200 km on; people then move or take a second home, about half and half. Parents of schoolchildren hold on to the daily trip longest ([Skora and others 2024](https://doi.org/10.4054/demres.2024.50.33), main text, 1,161 changes of job). A sum knows no such end.
+
+**Test** (`how_often.py`). Three places from the list of 49: two jobs and a family. 300 random cases per row, 80,000 tiles drawn by residents. Compared with "how often" as the weight: all weights equal; the root of how often; long trips counting more or less; a daily trip of at most 60 minutes.
+
+| Case | If all weights stay equal: more hours a week on the way, mean (highest tenth from) | Best 1% of homes that stay the same | Same with the root | Same if long trips count more / less |
+|---|---|---|---|---|
+| jobs 5 × and 5 ×, 20 to 60 min apart, family 1 × a week | 0.1 (0.7) | 83% | 95% | 96 / 98% |
+| jobs 5 × and 3 ×, family 1 × a week | 1.0 (2.8) | 81% | 92% | 95 / 98% |
+| jobs 5 × and 5 ×, family 1 × a month | 0.3 (1.3) | 80% | 96% | 97 / 98% |
+| jobs 60 to 150 min apart, 5 × and 5 ×, family 1 × a week | 0.7 (2.2) | 70% | 89% | 87 / 92% |
+| jobs 60 to 150 min apart, 2 × and 3 ×, family 1 × a week | 0.8 (2.1) | 72% | 86% | 88 / 93% |
+
+(Family 90 to 240 minutes from the nearer job, 60 to 240 in the last two rows. Hours: both ways, counted with the real number of trips.)
+
+**What it says**
+- *That* the weights say how often matters most: leaving them equal changes 17 to 30% of the best area. *How exactly* the minutes are then counted matters less: 2 to 14%.
+- The rare long trip decides little under any rule. With jobs close together the best home lies within 15 minutes of a job in 80 to 100% of cases, and never near the family.
+- With jobs far apart and full weeks, the sum places the home at one of the two jobs in 87% of cases, so one person has almost no way and the other one to two and a half hours. The sum is right about the hours and says nothing about whether anyone would do that. The limit of 60 minutes does not repair it: usually no home meets it. The two trips must be visible one by one.
+
+**Proposal (the owner decides).** The average stays. Only the meaning of the weight gets a name: **"how often"**, for example "5 × a week", "1 × a week", "1 × a month" (0.25). The result can then be read as "your average trip", and the hours a week follow from it. For a meeting place nothing changes: everybody comes once, weight 1. Not proposed: roots, powers or a built-in limit; the evidence does not carry a number for them.
+
+**Limits.** No study found lets people choose homes by a frequent and a rare trip at once; [Guidon and others 2018](https://doi.org/10.1016/j.jtrangeo.2018.12.008) comes closest (nearness to friends against commuting; not open, not read). Cities only as places, times of the day average, one direction, Mon–Thu, while a weekend trip runs on Friday and Sunday. Rents are left out. "Best 1%" is a measure of mine.
+
+**Kind:** finding; the word on the page would be a small change.
+
 ## Looked at and dropped
 
 - **A home for two jobs that keeps other cities in reach.** Couples in Britain with two careers chose well connected places near a motorway junction so as not to have to move again ([Green 1997](https://doi.org/10.1080/00343409750130731), abstract, 30 households). Test (`two_jobs.py`): 55 cities, 120 pairs of jobs 30 to 120 minutes apart; how many *other* cities lie within an hour of the home. At the lowest average 1.08, at the best place up to 5 minutes slower 1.75. But in 95% of pairs the lowest average lies at one of the two jobs, and simply living in the better connected of the two cities already gives 1.65; only 12% of pairs gain anything beyond that. A map for it would say "take the better connected city". Counted are cities of one list, not jobs.
@@ -354,6 +387,7 @@ Sections 1 to 7 and 10 use 18 to 23 stations, mostly of large cities, five of th
 | Conferences with several sites | abstracts: [van Ewijk and Hoekman 2020](https://doi.org/10.1111/jiec.13079) (two linked sites cut travel emissions by 25 to 50%), [Bousema and others 2020](https://doi.org/10.4269/ajtmh.20-1013) (several sites, up to 64% less distance) | Orsi 2012; Stroud and Feeley 2014 | the same thought as idea 9, for world congresses |
 | Touring orchestras and theatres | one search, nothing on fair travel | | nothing |
 | Time geography | whole: Neutens and others 2007 (review). Abstracts: [Neutens and others 2010](https://doi.org/10.1111/j.1538-4632.2010.00792.x) (time of day and synchronising change what a group gains from meeting), [Miller 2005](https://doi.org/10.1068/b31154) | Fu and others 2021 (public transport, uncertain times) | ideas 12 and 13 |
+| Living in two places | whole or main text: de Vos and others 2018, Skora and others 2024, Schläpfer and others 2021 (preprint). Abstracts: Mokhtarian and others 2004, [Reuschke 2010](https://doi.org/10.12765/cpos-2010-04) (four German cities: commuters between two homes are partly young and childless, partly older married men with children), [Green and others 1999](https://doi.org/10.1002/(sici)1099-1220(199901/02)5:1%3C49::aid-ijpg124%3E3.0.co;2-o) (weekly commuting in Britain: gains for the commuter, costs mostly for the partner), [Ravalet and Rérat 2019](https://doi.org/10.2148/benv.45.4.582) (Swiss teleworkers live 25 instead of 16 km from work) | Guidon and others 2018, [Helminen and Ristimäki 2007](https://doi.org/10.1016/j.jtrangeo.2006.12.004), [Johansson and others 2003](https://doi.org/10.1007/s10109-003-0111-2) (none open); Redmond and Mokhtarian 2001 | section 14 |
 
 **How dry is the field of fair division?** Before section 11 was added, the last searches (mediation, sharing costs, families, meeting points in Chinese and English) brought back known works or nothing on the subject. What stays open is mostly full texts of works whose abstracts point the same way. The one exception was how people who live far apart really meet, which gave idea 10. Seasons and time geography (sections 11 to 13) sharpened older ideas and gave no new map, so this field counts as dry now.
 
@@ -366,4 +400,4 @@ In `fair-division/`; needs `numpy`, `matplotlib`, a C compiler and Playwright.
 3. `cc -O3 -march=native -fopenmp groups.c -lm -o groups`, then `./groups <numbers>/times.f32 <numbers>/residents.u32 23 785379 80 7 0 18` and, around Frankfurt, `... 20 7 18 22` (ideas 1 to 3, about a minute)
 4. `python3 together.py <folder>` (idea 4), `python3 pictures.py <numbers> four-cities.jpg` (pictures, the four cities, idea 6)
 5. `cc -O3 -march=native -fopenmp large.c -lm -o large`, then `./large <numbers>/times.f32 <numbers>/residents.u32 23 785379 12000 9 12 12` (12 groups of 12; section 8)
-6. The list: `LIST=1 node collect_times.js ../../docs <list> Aachen_0 Augsburg_1 ...`, then `python3 cases.py <numbers> <list> <list>/residents.u32` (sections 7 and 8); `python3 connected.py <numbers>` (badly connected places); `python3 quicker_for_all.py <numbers>` (examples of idea 1); `python3 hubs.py <numbers>` (idea 9, about 40 s; needs `list.f32` from `cases.py`); `python3 visits.py <numbers>` (idea 10); `python3 season.py <numbers> ../../docs/lists.json` (idea 11, about 45 s; needs `list.f32`); `python3 on_the_way.py <numbers> ../../docs/lists.json` (idea 12, about 40 s); `python3 evening.py <folder with from/ and to/ of the list> ../../docs/lists.json` (section 13; the other direction with `LIST=1 DIRECTION=to node collect_times.js ...`); `python3 two_jobs.py <numbers> ../../docs/lists.json` (a home for two jobs); `./large <numbers>/list.f32 <numbers>/residents.u32 49 785379 20000 1 49 1 $(seq 0 48)`
+6. The list: `LIST=1 node collect_times.js ../../docs <list> Aachen_0 Augsburg_1 ...`, then `python3 cases.py <numbers> <list> <list>/residents.u32` (sections 7 and 8); `python3 connected.py <numbers>` (badly connected places); `python3 quicker_for_all.py <numbers>` (examples of idea 1); `python3 hubs.py <numbers>` (idea 9, about 40 s; needs `list.f32` from `cases.py`); `python3 visits.py <numbers>` (idea 10); `python3 season.py <numbers> ../../docs/lists.json` (idea 11, about 45 s; needs `list.f32`); `python3 on_the_way.py <numbers> ../../docs/lists.json` (idea 12, about 40 s); `python3 evening.py <folder with from/ and to/ of the list> ../../docs/lists.json` (section 13; the other direction with `LIST=1 DIRECTION=to node collect_times.js ...`); `python3 how_often.py <numbers> ../../docs/lists.json` (section 14, about a minute); `python3 two_jobs.py <numbers> ../../docs/lists.json` (a home for two jobs); `./large <numbers>/list.f32 <numbers>/residents.u32 49 785379 20000 1 49 1 $(seq 0 48)`
