@@ -4,7 +4,7 @@ Usage: python3 -I prep/set_change_times.py <country> <database_file> <folder of 
 
 Run after build_stations.py and select_service_days.py (and, for a neighbouring country, build_change_times.py). Where the
 country gives a change time for a station (the station to itself in change-times.bin, the largest one if its stops differ), that
-holds, unless it is below a minute. Otherwise the scheme in change_scheme.py does. A country can have at most 200 different rows.
+holds, unless it is below a minute or above an hour. Otherwise the scheme in change_scheme.py does. A country can have at most 200 different rows.
 Prints the stations with an extra, largest first: read them, a wrong size shows there (a closed station, a split one).
 """
 import os
@@ -20,6 +20,7 @@ from container import read_container, write_container
 from country_settings import country_settings
 
 NO_NUMBER = 65535
+MOST_OWN_SECONDS = 3600     # a larger value is a slip in the file (Roveredo, Switzerland: 99 minutes at a bus stop)
 LEAST_OWN_SECONDS = 60       # a smaller value of a country (mostly 0) says nothing about the walk between two vehicles
 country, database_file, folder = sys.argv[1:4]
 own_file = sys.argv[4] if len(sys.argv) > 4 else None
@@ -46,6 +47,8 @@ if own_file:
     for start, end, seconds in zip(table["station_from"].tolist(), table["station_to"].tolist(), table["largest"].tolist()):
         if start == end and seconds < LEAST_OWN_SECONDS:
             too_small += 1
+        elif start == end and seconds != NO_NUMBER and seconds > MOST_OWN_SECONDS:
+            print(f"station {start}: change time of {seconds} s not used")
         elif start == end and seconds != NO_NUMBER:
             station_rows[start] = own_row(seconds)
             own += 1

@@ -3,7 +3,7 @@ import { settings, KINDS_OF_DAY, DIRECTIONS, TICKET_MODES, TRIALS, ACROSS_PLACES
 import { createPlaceTimes } from "./several.js";
 import { compareNumbersOf, COMPARE_BORDERS, COMPARE_COLOURS } from "./compare.js";
 import { DOWNLOAD_FAILED, downloadJson, downloadReadyMade, fetchDataFile, loadManifest, onTrickling, removeOutdatedDataFiles } from "./data.js";
-import { loadCountryIndex, countryFilesOf, countryAt, loadOutlinesAt, describeCountries, loadCanonicalStations, partOfTile, areApart, countriesApart, withCountriesBetween, withoutCountry, expectedMegabytes, setThatFailed } from "./countries.js";
+import { loadCountryIndex, takeOutExpired, countryFilesOf, countryAt, loadOutlinesAt, describeCountries, loadCanonicalStations, partOfTile, areApart, countriesApart, withCountriesBetween, withoutCountry, expectedMegabytes, setThatFailed } from "./countries.js";
 import { readCountryChoice, keepCountryChoice, keepForNextStart, markCountriesBusy } from "./countrychoice.js";
 import { loadTiles, addCountryTiles, refineCountryTiles, parentIdentifier, tileAt, tileAtAsInMixedSet, outlineOf, cornersOf, parentCornersOf, tilesInBox, tileHeights, tileIdentifierText, tileOfIdentifierText } from "./tiles.js";
 import { hourShares, minutesOfTile, createAccumulator, colourOf, colourNumbersOf, COLOUR_LIST as ALL_COLOURS, FIELD_ENDS, COLOUR_RANGES, minutesText, NO_CONNECTION_COLOUR } from "./combine.js";
@@ -904,6 +904,13 @@ function chooseTileSet() {
   return "mixed";
 }
 // ---- the other countries ----
+// A page left open past the last day of a country: it goes from the list, and a page that uses it starts again without it.
+function lookForExpiredCountries() {
+  if (!countryIndex || keysOfNextStart || !takeOutExpired(countryIndex).length) return;
+  const inUse = countries ? countries.keys : [], left = inUse.filter((key) => countryIndex.countries[key]);
+  if (left.length < inUse.length) switchCountries(left); else renderCountries();
+}
+const expiredText = () => { const texts = Object.values((countryIndex && countryIndex.expired) || {}).map((country) => " " + country.name.replace(/^./, (letter) => letter.toUpperCase()) + " is not shown any more: its timetable could be used until " + dateText(Number(country.shownUntil.replaceAll("-", ""))) + "."); return texts.join(""); };
 const countryNames = (keys) => { const names = keys.map((key) => (countryIndex && countryIndex.countries[key] ? countryIndex.countries[key].name : key[0].toUpperCase() + key.slice(1).replace(/-/g, " "))); return names.length > 1 ? names.slice(0, -1).join(", ") + " and " + names[names.length - 1] : names.join(""); };
 const areaText = () => (isEverywhere() ? "this map" : countries ? countryNames(countries.keys).replace(/^/, countries.keys.length > 1 ? "Germany, " : "Germany and ") : "Germany");
 // The country a tile lies in, by name.
@@ -965,7 +972,7 @@ function renderClockNote() {
 }
 function renderCountries() {
   const offered = countryIndex ? countriesByName() : [], apart = countryIndex ? countriesApart(countryIndex).sort(byName) : [], rows = element("countryRows");
-  element("countriesSection").hidden = !offered.length && !countriesClosed.length;
+  element("countriesSection").hidden = !offered.length && !countriesClosed.length && !expiredText();
   showNote(element("countriesWarning"), "");
   rows.textContent = "";
   renderClockNote();
@@ -979,7 +986,7 @@ function renderCountries() {
   }
   element("countriesNote").textContent = (countriesClosed.length ? "This device closed the page while it worked with " + countryNames(countriesClosed) + ", probably because its memory ran out. The page now runs with Germany alone. " : "") +
     (offered.length ? "Germany is always loaded. With another country the page starts again, trips and walks cross the border, and results are calculated afresh with it; that takes more memory and time." + (offered.some((key) => withCountriesBetween(countryIndex, [key]).length > 1) ? " A country without a border to Germany brings those in between along, and goes when they are switched off." : "") + (countries && !countriesAreFine() ? " On this device tiles outside Germany are about 800 m apart everywhere." : countries ? " A country without a place of yours has tiles about 800 m apart until you zoom in or add one." : "") : "") +
-    (apart.length ? " " + countryNames(apart).replace(/^./, (letter) => letter.toUpperCase()) + (countryNames(apart).includes(" and ") ? " are" : " is") + " not connected with the other countries yet." : "");
+    (apart.length ? " " + countryNames(apart).replace(/^./, (letter) => letter.toUpperCase()) + (countryNames(apart).includes(" and ") ? " are" : " is") + " not connected with the other countries yet." : "") + expiredText();
   renderAwayNote();
 }
 // ---- trial "everywhere": every country is on, none has a switch ----
@@ -1247,6 +1254,7 @@ function setUpLists() {
   prepareSwitch.checked = preparesByItself();
   prepareSwitch.onchange = () => { state.prepareViews = prepareSwitch.checked; preparationAsked = false; persist(); updatePreparation(); };
   document.addEventListener("visibilitychange", () => calculations.visibilityChanged());
+  document.addEventListener("visibilitychange", lookForExpiredCountries); setInterval(lookForExpiredCountries, settings.millisecondsBetweenExpiryLooks);
 }
 // The prestored lists give each place as a point; the place is the tile that contains it.
 async function loadPrestoredLists() {
@@ -1670,11 +1678,11 @@ function aboutCountries() {
     const day = (key === HOME_KEY ? manifest : countryIndex.countries[key]).days[kind.key];
     return dateText(day.date) + (day.train_date && day.train_date !== day.date ? ", trains " + dateText(day.train_date) : "") + (day.fill_date ? ", routes without a trip that day " + dateText(day.fill_date) : "");
   };
-  const notesOf = (key) => (key === HOME_KEY ? (manifest.days.weekday.train_date ? ["Trains and other transport come from different days, so that neither large closures of the railway nor school holidays distort the map."] : []).concat("Version of the timetable: " + manifest.feed.version + ".") : countryIndex.countries[key].notes).map(escapeText).join(" ");
+  const notesOf = (key) => (key === HOME_KEY ? (manifest.days.weekday.train_date ? ["Trains and other transport come from different days, so that neither large closures of the railway nor school holidays distort the map."] : []).concat("Version of the timetable: " + manifest.feed.version + ".") : countryIndex.countries[key].notes.concat(countryIndex.countries[key].residents_note || [])).map(escapeText).join(" ");
   const keys = [HOME_KEY, ...(countries ? countries.keys : [])].sort((one, other) => nameWithCapital(one).replace(/^The /, "").localeCompare(nameWithCapital(other).replace(/^The /, ""), "en"));
   return "<b>Timetable days</b><br>" + keys.map((key) => "<b>" + escapeText(nameWithCapital(key)) + "</b>: " + KINDS_OF_DAY.map((kind) => dayText(key, kind)).join("; ") + ". " + notesOf(key)).join("<br>") + "<br><br>" + keys.map(aboutSets).join("") +
     "<b>School holidays are not covered</b> by any kind of day. Delays, disruptions and on-demand booking rules are not either." +
-    (countries ? " Residents are a census count in Germany and an estimate elsewhere.<br><br>Across a border, stops that both timetables know are treated as one and trips they both hold as one trip. Where two timetables do not fit together with certainty, the change is left out, so a time can be too long but not too short for that reason." : "") + "<br><br>";
+    (countries ? " Residents are a census count in Germany and an estimate elsewhere, unless noted above.<br><br>Across a border, stops that both timetables know are treated as one and trips they both hold as one trip. Where two timetables do not fit together with certainty, the change is left out, so a time can be too long but not too short for that reason." : "") + "<br><br>";
 }
 function renderAbout() {
   element("aboutText").innerHTML = "<b>" + PAGE_TITLE + "</b> shows travel times by public transport and on foot, door to door, between your places and every tile of " + areaText() + " (" + (tiles ? tiles.count : manifest.tiles.count + (tileSetOfVisit === "coarse" ? 0 : manifest.finer_tiles.groups.split.tiles / 7 * 6)).toLocaleString("en") + (tileSetOfVisit === "mixed" ? " hexagons: about 0.1 km² where people live, 0.7 km² elsewhere). " : " hexagons of about 0.7 km²). ") +

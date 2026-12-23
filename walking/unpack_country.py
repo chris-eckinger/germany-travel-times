@@ -2,13 +2,14 @@
 
   python3 -I walking/unpack_country.py <country-data/<country>> <data/<country>/work>
 
-Reads tiles/ (tiles.json, coarse-*.bin, split-*.bin, footpaths.bin), border-strip.bin and the outline of the delivery and writes them in the formats of the
+Reads tiles/ (tiles.json, coarse-*.bin, split-*.bin, footpaths.bin), border-strip.bin (or border-strip-*.bin) and the outline of the delivery and writes them in the formats of the
 steps before: tiles_on_land/, walk/own/, tiles_coarse.bin, land.geojson and walk_graph/ (only the paths near the border; the file strip_only in it tells
 link_walking.py so). After this build_country.sh <country> walking ticket works as for any country, without its OpenStreetMap file.
 """
 import glob
 import json
 import os
+import shutil
 import struct
 import subprocess
 import sys
@@ -68,6 +69,14 @@ if outline:                             # rounded for the delivery, so that some
     land["geometry"] = json.loads(shapely.to_geojson(whole))
     json.dump(land, open(f"{work}/land.geojson", "w"))
     print(f"outline: {len(shapely.get_parts(whole)):,} pieces, valid: {shapely.is_valid(whole)}")
-subprocess.run([sys.executable, "-I", os.path.join(HERE, "border_strip.py"), "unpack", f"{delivered}/border-strip.bin", f"{work}/walk_graph"], check=True)
+# France delivers its strip in pieces that overlap (border-strip-north.bin ...); they become one graph
+strips = sorted(glob.glob(f"{delivered}/border-strip*.bin"))
+folders = [f"{work}/walk_graph"] if len(strips) == 1 else [f"{work}/strip-{number}" for number in range(len(strips))]
+for strip, folder in zip(strips, folders):
+    subprocess.run([sys.executable, "-I", os.path.join(HERE, "border_strip.py"), "unpack", strip, folder], check=True)
+if len(strips) > 1:
+    subprocess.run([sys.executable, "-I", os.path.join(HERE, "merge_walk_graphs.py"), folders[0], ",".join(folders[1:]), "60", f"{work}/walk_graph"], check=True)
+    for folder in folders:
+        shutil.rmtree(folder)
 open(f"{work}/walk_graph/strip_only", "w").close()
 print(f"{len(tiles):,} tiles, {len(stations):,} walks to stations, {len(paths['footpath_targets']):,} footpaths")
