@@ -37,6 +37,7 @@ Working note, 23 December 2026. `SPEC.md` ranks above it. Nothing here is on the
 | 30 | **Forgiving a near miss:** a tap just beside the land counts for the nearest tile | method (games), taken as a repair | far out about one tap in three at a town by the water chooses nothing (simulated); with the trial 71 of 72 taps chose a tile instead of 49 |
 | 31 | **Example before the first place:** one button shows the map at work | method (arcade machines), suggestion, trial built | today the page opens as a plain map of Europe without a single travel time; with the trial one tap shows what it is for, and the first own place takes the seat of the example |
 | 32 | **Continuity:** what jumps although it should stand still? | method (film cutting), found a fault, repair ready | on a phone the slider of the legend vanishes at every first change of day or direction, here for 12 to 15 s with three places; five lines keep it in place |
+| 33 | **One voice in front:** the time on the card large, the rest quiet | method (film sound), suggestion, trial built | today six things on the card are bold and the main time is as small as the residents; with the trial two are, and the time carries its colour from the map |
 | 7 | Request queue, smoothing, small fixed-size packing | methods | no gain, or too small |
 
 Measured on the trial page (14 countries) in Chromium at phone size on a shared 4-core computer with a local server. **No real phone.** "Right colour": the same of the page's colour fields as the exact value. "Coarse": one real tile for each cell of about 5 km².
@@ -978,7 +979,27 @@ These seconds come from a slow test computer without a graphics chip; how long i
 
 **2. On a laptop the card of a tapped tile pushes the whole panel down** by 172 pixels at 800 pixels of window height, and "Night" and "＋ new" out of sight; closing brings them back. Whoever wants to see one tile at night and by day has to scroll in between. No repair made: where the card stands on a laptop is a question of design. It could stand on the map, as on the phone.
 
+**Also on the interface state e61d6e95:** the patch fits and the slider stays (same test).
+
 **Limits.** Chromium only. Small changes of the legend by one line (14 to 16 pixels, when its heading needs two) stay.
+
+## 33. One voice in front (film sound; a literal method)
+
+**The principle.** In the mix of a film one thing leads at any moment, mostly the voice; music and noises are turned down under it. If all are equally loud, nothing is understood. (General knowledge, no source read.)
+
+**Counted** (`card-time.js`, page state e61d6e95, a tile in Magdeburg). On the card of a tapped tile six things are bold: the name, the average time and the four parts of the day. The time the visitor tapped for has the same size (12.5 pixels) as "14 residents in this tile". The loudest thing is the blue button.
+
+**Trial** (key `cardtime`, off by default, `card-time.patch` for e61d6e95): the average at 21 pixels, with a small field in the colour the tile has on the map; the parts of the day no longer bold. Nothing is left out, no word changed.
+
+![Left today, right the trial; one place above, three below](../trials/games-film/card-time.jpg)
+
+- Bold things: 2 instead of 6. The card gets 8 pixels higher (297 to 305 with one place on the phone).
+- The colour field ties the number to the map and the legend: the same colour stands in all three.
+- Checked at phone and laptop size, one and three places; no script errors.
+
+**Would a visitor notice it, and miss it?** Notice: at every tap. Miss: whoever taps many tiles one after the other and reads only the time.
+
+**Limits.** Not tried with people. Not tried with "Longest trip", "Compare", "Best areas in detail" and the dark page. The blue button stays the loudest; that readers would rather have pressed "Where is it quicker than here?" is known (`research/card-words.md`, branch `claude/research-reading-maps`) and not touched here.
 
 ## Reading: what is read and what is open
 
