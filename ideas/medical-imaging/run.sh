@@ -58,3 +58,10 @@ for i in 0 1 2; do (./rank_truth all 0 rank/judged_all rank/at.$i $i 3; ./rank_s
 # one test for a whole pool (dropped), built like rank_truth: ./pooled in 415836 774886 1606450 174531
 # idea 5s: every_tile INPUT 1 OUT TILE..., built like rank_truth; the 49 places in three parts: every/from.0 = places 0, 3, 6 ..., from.1 = 1, 4, 7 ..., from.2 = 2, 5, 8 ...; needs the Python package h3
 (cd $OLDPWD/ideas/medical-imaging; python3 stand_in.py $W; python3 stand_in.py $W stand_in.png)
+# idea 5s, all countries. F = a working folder; U = a folder with docs, web, engine of the branch claude/equal-countries-ui and export_fine.mjs beside them; every_fine = every_tile.c built with U's engine
+(cd $U; node --max-old-space-size=11000 export_fine.mjs docs $F tiles; node --max-old-space-size=11000 export_fine.mjs docs $F); python3 ideas/medical-imaging/pick_places.py $F
+# per line "WAY TILE" of F/jobs: every_fine F WAY F/every/TILE.WAY TILE (about 16 s and 3 GB each); then
+python3 ideas/medical-imaging/well_connected.py $F places        # areas not reached; 12 places were added to "ref" in picked.json and calculated in both ways:
+# 10675577 11123515 11572530 11670485 11770172 9025052 11211964 9042600 10619609 11772932 11162927 6306910
+python3 ideas/medical-imaging/well_connected.py $F list $F/list; python3 ideas/medical-imaging/well_connected.py $F test; python3 ideas/medical-imaging/well_connected.py $F test ,3
+node ideas/medical-imaging/read_list.mjs $U/docs/trial/regions-0b75b1a2bafd101b-e915d8f1 $F/list/well-connected-7.bin

@@ -821,7 +821,41 @@ And against the average of the residents of the group the stand-in is 9 to 10 mi
 2. Colours stay as they are, and the known tiles serve only to *find* the best place: the mark for the best place and the start of the window (5p) could then come from the first, coarse stage. Today the page loads all tiles of the 4 most promising regions for that. How much time this saves is not measured.
 3. The stand-in everywhere, with the words "best spot in each area". The land then looks too large, so I advise against it.
 
-**Where it breaks down.** Only Germany, only trips *from* the places, only Monday to Thursday; other countries, nights and the way *to* the places are open. The value shown is a true value of a real tile, but not the one in the middle of the hexagon. The region files would have to be built again. The session on games and film looked at the tile with most residents for another goal (residents see their own colour), and there it is the better choice.
+**Decided:** the colours stay as they are. The list serves only to find the start of the window (5p), if that view stays. For this it now exists for all countries.
+
+### The list for all countries
+
+`well_connected.py` writes it from the page's own data of 23 December (21 countries, 11,980,711 tiles); `well-connected/well-connected-7.bin` is ready to use. Read back with `read_list.mjs` against the region files of the page: 529 of 529 regions, 789,924 chosen tiles, none missing.
+
+- **How a tile is chosen:** the smallest sum of the average times from and to 33 reference places: the tile with the most residents of each country, and 12 more for islands and other areas these do not reach. In 5.2% of the groups no reference arrives (mostly empty land in Norway, Iceland, Sweden, Finland, small islands); there it is simply the first tile.
+- **When to make it again:** with every new timetable or new tiles; the file carries a mark of the tile numbers. About 11 minutes of searching on this computer, then under a minute.
+
+**Test:** 8 random places, drawn by residents, in each of five countries; 28 groups each of 2, 3 and 5 people. How many minutes is the best tile found behind the best of all tiles? Usual case, and the case that 9 in 10 groups stay under; the ranges run over group sizes and both directions.
+
+| Country | coarse tiles of today | with the list in the 4 most promising regions |
+|---|---|---|
+| Germany | 4 to 13, up to 14 | 0, up to 1 |
+| France | 6 to 16, up to 20 | 0, up to 2 |
+| Sweden | 6 to 22, up to 25 | 0 to 2, up to 6 |
+| Great Britain | 0 to 4, up to 16 | 0, up to 1 |
+| Spain | 7 to 12, up to 16 | 0, up to 1 |
+| on Sundays, from: Germany, France, Great Britain | 0 to 10, up to 15 | 0 to 2, up to 2 |
+
+**The lightest way to use it.** The page keeps its first two steps: load the coarse tiles, pick the 4 regions with the shortest times. Then it loads only the list's tiles of these regions, not all tiles: about 1,900 instead of 17,900 per region.
+
+| | per region, on average |
+|---|---|
+| all other tiles (classes b and c, today) | 256 kB |
+| the walks of the list's tiles, coded in the same way (calculated, no file yet) | about 19 kB |
+| the list itself (441 kB for all) | under 1 kB |
+
+One tile per larger hexagon makes the list smaller but worse: with one per 36 km2 the case 9 in 10 stay under grows to 8 minutes, with one per 250 km2 to 10.
+
+**Not measured:** the time this saves in the page. The value is a start, not the final one: it can still sink by the minutes above when all tiles are there, so the page must not call it final before that.
+
+**Seen on the way:** the 4 regions of today do not always hold the exact best tile (Germany, two people, trips *to* the places: missed in 36% of the groups; the list in these regions was still at most about a minute behind in 9 of 10).
+
+**Where it breaks down.** The table with 13 to 23% above is for Germany, trips *from* the places, Monday to Thursday. Nights, Fridays, Saturdays, "D-Ticket only", groups spread over several countries and long lists are open for both. The value shown is a true value of a real tile, but not the one in the middle of the hexagon. The region files would have to be built again. The session on games and film looked at the tile with most residents for another goal (residents see their own colour), and there it is the better choice.
 
 ## 6. Tried and dropped
 
