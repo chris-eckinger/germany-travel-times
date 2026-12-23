@@ -171,6 +171,8 @@ Meeting and living are mostly decided under 2 hours, where it fails. And it help
 
 **What it could mean.** Something to feel, not to choose by: a second view, or the opening picture. **Where it breaks down:** it has no "from" and "to", no time of day, and it is wrong by 26 minutes in the middle. Nobody can find their village in it without the movement. None of the three goals needs it.
 
+**Taken further by another session:** `ideas/earth-weather.md`, section 1d (branch `claude/ideas-earth-weather`), reports 91% right colours for one place and 97% for a list of 8, against 81% and 90% for the file of idea 1 on the same places, in 1.4 to 2.2 MB instead of 0.2 (then 86 to 90% for one place). So the broad patterns are the better first picture wherever the size is acceptable.
+
 ## 8. What the night takes away
 
 **Principle.** Ecologists do not judge a habitat by its best route alone but by all routes, because a single one can fail ([McRae and others 2008](https://doi.org/10.1890/07-1861.1), "circuit theory", abstract). Asked of a place to live: is it still connected when the good hours are over?
