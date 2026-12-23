@@ -60,6 +60,8 @@ comparison with today's search at three places, and only when that is good enoug
 Its settings are described at its top. Run on the 17 countries of 23 December (weekday, 4 cores): programs 5 s, export 10 s, cut about 60 s, files 14 s,
 comparison 46 s. The rides of the shared table are the open part: `MARKS_COMMAND` names the program that finds them; `sample_marks.sh` is a stand-in with
 samples. Tested: with only 58 samples (89 s) the comparison stopped the run (up to 0.3% other colours at Zittau) and left the site alone; an error in a step stops it too.
+The command for the shared table is called once with all kinds of day it needs, because a Saturday is also the day after a Friday. A work folder keeps to the kinds of day it was begun for.
+To exchange the file format, change the steps `files`, `compare` and `site` of `prepare.sh`; the steps before them do not know it.
 **Not tested: other kinds of day, tickets, and the cut as part of the run (it was given).**
 
 Its parts: `dump.mjs`, `hop_dep.py`, `part2.py` (regions), `build.cpp` (files; `engq.c` is the engine with `seeds.patch` and `packed.h`), `tilesplit.py` and

@@ -5,8 +5,9 @@
 # 4. writes the files   5. compares with today's search at the places of CHECK_PLACES   6. only then puts the files into the site folder.
 # A step that is done is not done again in the same work folder; for new timetables take a new folder.
 # Settings (environment):
-#   MARKS_COMMAND   finds the rides of step 3; called as: <command> <dump folder> <regions file, int32 per station> <kind of day> <ticket>
-#                   and has to write <dump folder>/marks-<kind>[-ticket], one byte per ride in the order of the export. Without it the marks must be there.
+#   MARKS_COMMAND   finds the rides of step 3; called once as: <command> <dump folder> <regions file, int32 per station> <output folder> <kind of day> ...
+#                   and has to write marks-<kind> (and marks-<kind>-ticket where the dump has the D-Ticket), one byte per ride in the order of the export.
+#                   All kinds in one call, since a Saturday is also the day after a Friday. Without the command the marks must be in <work folder>/europe.
 #   PYTHON          a Python with numpy, scipy and pymetis (python3)
 #   REGIONS         a cut made earlier (as regions-weekday-17-countries.bin), taken instead of step 2; it must have as many stations
 #   REGION_RIDES    rides a day per region aimed at (1500000)
@@ -24,6 +25,8 @@ numbers() { local list="" kind; for kind in ${1//,/ }; do case $kind in weekday)
 # The other days read the tables of their neighbours; the files are written for the weekday alone or for all four.
 tables() { [ "$1" = weekday ] && echo weekday || echo weekday friday saturday sunday; }
 needed=$(tables "$kinds"); searches=$(numbers "$kinds")
+wanted="$kinds $tickets"; [ ! -f "$work/wanted" ] || [ "$(cat "$work/wanted")" = "$wanted" ] || { echo "$work was begun for: $(cat "$work/wanted"). Take a new folder."; exit 2; }
+echo "$wanted" > "$work/wanted"
 
 programs() {
   cp "$here"/*.{c,h,cpp,mjs,py,inc,patch} "$lab"/; cd "$lab"
@@ -44,9 +47,10 @@ cut_regions() {
 }
 find_marks() {
   local kind ticket name
+  if [ -n "${MARKS_COMMAND:-}" ]; then $MARKS_COMMAND "$dump" "$dump/part_b.i4" "$dump" $needed; fi
   for ticket in ${tickets//,/ }; do for kind in $needed; do
     name=$dump/marks-$kind; [ "$ticket" = all ] || name+=-ticket
-    if [ ! -f "$name" ]; then [ -n "${MARKS_COMMAND:-}" ] || { echo "no $name and no MARKS_COMMAND"; exit 1; }; $MARKS_COMMAND "$dump" "$dump/part_b.i4" "$kind" "$ticket"; fi
+    [ -f "$name" ] || { echo "$name is missing"; exit 1; }
     [ "$(stat -c %s "$name")" = "$(stat -c %s "$dump/$kind/hop_flags.Uint8Array")" ] || { echo "$name does not have one byte per ride"; exit 1; }
   done; done
 }
