@@ -46,8 +46,9 @@ State: 23 December 2026. Ready, standing alone. Buses only. Files: `country-data
 - 157,435 coarse and 8,365 fine tiles, 375,249 residents. 2,715 tiles left out as water. Glaciers and lava fields stay.
 - **Empty land:** 135,258 coarse tiles (86%) have neither residents nor a stop. Resolution 7 where all of them are empty: 48% fewer tiles in all. Not decided.
 - **Walks of 18.2 hours or more are left out.** The files hold at most 65,535 seconds, and the engine took this as exactly 18.2 hours. 38,680 tiles have no stop nearer than that and now have an empty list; the engine accepts this. Without the change about 29,000 tiles would wrongly count as reachable within 24 hours from Reykjavík.
-- In all, 38,959 coarse tiles (15,269 residents, for example the Westfjords) have no walk to a stop.
-- **No walks over the sea.** 818 tiles (4,723 residents: the Westman Islands, Hrísey, Flatey, Grímsey) have no walk to any stop, because their ferries are missing. How it works: `countries/README.md`.
+- In all, thousands of tiles in the Westfjords and the interior, and about 15,300 residents, have no walk to a stop.
+- **No walks over the sea.** 839 tiles (4,759 residents: the Westman Islands, Hrísey, Flatey, Grímsey) have no walk to any stop, because their ferries are missing. How it works: `countries/README.md`.
+- One stop, Breiðdalsvík - Kaupfjelagið, lay 783 m from the path network and is linked to it over land (`walking/connect_stops.py`).
 
 ## What was changed in the shared code
 

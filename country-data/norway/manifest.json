@@ -12,7 +12,7 @@
   "licence": "NLOD 2.0",
   "licence_url": "https://data.norge.no/nlod/no/2.0"
  },
- "bytes": 130675497,
+ "bytes": 130738893,
  "files": {
   "border-strip.bin": {
    "bytes": 37338367,
@@ -67,24 +67,24 @@
    "sha256": "e9bc66e11c936a5a6d686c5e70cea9f8870d33bb32c78c5aa415b9033a363911"
   },
   "tiles/coarse-000.bin": {
-   "bytes": 8371928,
-   "sha256": "78ddad067bc709d897c3a0c17cb7739f1b8e4740a3219d3ef4e0a0152946e80a"
+   "bytes": 8421584,
+   "sha256": "4f01aea9f41a83a4bdd4f161ab71b2c0dbd3c81a33fabd4359bba7ee4cb7db73"
   },
   "tiles/coarse-001.bin": {
-   "bytes": 5182487,
-   "sha256": "6347feaab3fd62013f81a25aebe0ff6f59276484a14e4692f25930aa53c75b6e"
+   "bytes": 5187223,
+   "sha256": "3b99c88384674b95391b06a049ac25cb3df5bd1066833716cd70f62c57212e47"
   },
   "tiles/footpaths.bin": {
-   "bytes": 183198,
-   "sha256": "74804ae3a3e7af9b8917f6965e01e113bbc684b3e73271ae1aef6a1442d70a4b"
+   "bytes": 183186,
+   "sha256": "3d6a124ccb5ca16c7f5cb9531283eb1b2ee11317330c6407cd1fc86e7ebb17f4"
   },
   "tiles/split-000.bin": {
-   "bytes": 5133722,
-   "sha256": "4279b2947218d9aeb78a3ed2f97b82e36bb9315c191e053123ae45f5869228ab"
+   "bytes": 5142738,
+   "sha256": "b50823c8a3b6430aa3e99f57f13818e9adef58e428223dfb5e85c102f67af1a0"
   },
   "tiles/tiles.json": {
    "bytes": 802,
-   "sha256": "eb12bb28d7fb9f6779e95aa9572e336deb8f463ceaa7e44502feed28157c3c1e"
+   "sha256": "b5bea531f63191fb3f0bb6a71b304a423b7b6fe182bb3e8b4b809b034f0bd071"
   },
   "tiles_on_land.tar.xz": {
    "bytes": 10605924,

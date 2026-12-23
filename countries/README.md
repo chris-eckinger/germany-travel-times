@@ -28,6 +28,8 @@ Three causes were found on 23 December:
 
 Ferry lines are not taken as paths, and the option for small islands is not a cause.
 
-`walking/pack_own_tables.py` now leaves out 1 and 2: a straight piece with more than 100 m outside the land counts as over the sea. A path within 500 m of the tile's centre always counts as the tile's own. It also leaves out walks of 65,535 seconds, which means "18.2 hours or more". `walking/link_walking.py` (joining) does none of this yet.
+`walking/pack_own_tables.py` now leaves out 1 and 2: a straight piece with more than 100 m in the country's own waters counts as over the sea; land and sea beyond the border do not count. A path within 500 m of the tile's centre always counts as the tile's own. It also leaves out walks of 65,535 seconds, which means "18.2 hours or more". `walking/link_walking.py` (joining) does none of this yet.
 
 A side effect: on the mainland, too, a stand-in line across a fjord is left out. On days without a bus such a place may have no walk to a stop.
+
+`--island-component-nodes` also took bus stops on the mainland for islands when they stand on a small piece of path. `walking/connect_stops.py` (from the British Isles branch) now links such stops to the network first, if the way is at most 2 km and over land.
