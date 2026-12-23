@@ -563,6 +563,42 @@ A weather station's wind rose shows at a glance where the wind comes from. The s
 - At the edge it leans clearly, always towards the nearest hub. Drawn at 49 places per area, all arrows point there, as one would expect.
 - The coloured map already shows both, with more detail. Not worth a place in the page.
 
+## 10. The length of the season: until when does anything still come here? (works as a picture; a suggestion)
+
+**Principle.** A yearly mean of the temperature says little about what grows somewhere. Climate maps therefore also use the course of the year, and farmers the length of the frost-free season. Carried over: a place to live has not only a travel time but also a "season": from the first bus of the day to the last, and on Sundays perhaps none at all.
+
+**Here.** For every tile in Germany: when does the last bus or train arrive within 15 minutes' walk? It belongs to the place itself, whatever the visitor has entered.
+
+![The last arrival, Monday to Thursday and Sunday](earth-weather/service-season/germany.jpg)
+
+![Around Göttingen and Kassel](earth-weather/service-season/goettingen.jpg)
+
+| Last arrival, share of residents | Mon-Thu | Saturday | Sunday |
+|---|---|---|---|
+| nothing all day | 2% | 7% | **12%** |
+| before 20:00 | **11%** | 9% | 8% |
+| 20 or 21 h | 9% | 5% | 8% |
+| 22 or 23 h | 19% | 10% | 16% |
+| after midnight | 59% | 68% | 56% |
+
+- **The bus by day does not tell it.** With 40 to 80 arrivals between 8 and 18 h, the last one comes before 20:00 for 25% of the residents, at 20 or 21 h for 25%, at 22 or 23 h for 29%, after midnight for 20%.
+- **The map's travel time does not tell it either.** Two homes at most 15 km apart and equally far from a place (within 5 minutes, usual average, 24 places, 36,000 pairs) are two or more of the five classes apart in 8% of the cases on a weekday and 13% on Sunday. In 7% one has nothing on Sunday and the other does.
+- **Difference to "The lean season"** (living-navigation, 24, dropped). That one compared travel times from 8:00 to 20:00 and found weekday and Sunday alike. It left out the evening and homes without a connection, which are the subject here.
+
+**Would a visitor notice it, and miss it?** Someone looking for a home probably would: "the last bus comes at 18 h, none on Sunday" decides more than ten minutes of average. Nobody was asked.
+
+**What it could be:** one line in the card of a tapped tile, "Last arrival near here: Mon-Thu 18 h, Sunday none". The five classes for all four kinds of day take 350 KB for Germany, loaded in parts with the tiles. A second map view would be possible, but is one more thing to understand.
+
+**Reservations, the first one before any use:**
+- **On-call buses.** Those without a fixed timetable are not in timetable data. Some districts replace evening and Sunday buses with them, so "none" can be wrong. The sharp borders on the map (northern Hesse against Thuringia, Lower Bavaria on Sunday) may be real or a gap in the data. A search found no answer for these districts. The line would have to say "in the timetable".
+- The Saturday and Sunday tables come partly from the Christmas holidays.
+- An arrival counts wherever it comes from. After midnight it counts for the evening before, until 4 h.
+- Germany only.
+
+**Read:** a [quality study of all German districts 2025](https://greenpeace.de/publikationen/Abgeha%CC%88ngt_OEPNV-Qualitaet.pdf) (searched for this question, method part read) counts all departures of a Tuesday from 0:00 to 23:59, so it does not show the end of the day; on-call buses count there only with a fixed timetable. [Longer hours of service](https://doi.org/10.3141/2539-06) (39 lines in the western United States, abstract): on lines that ran longer, ridership also rose in the hours that had not changed, by 3.4% after correction.
+
+Programs: `ideas/earth-weather/service-season/` (`season.py` for each kind of day, then `zones.py`, `adds.py`, `draw.py`).
+
 ## Searched
 
 English, Chinese and Japanese: travel-time tables and their compression, swapping source and station, choosing representatives, correcting a cheap model with few expensive runs, coarse inner loops in weather analysis, how many bits of a weather field are real. In Chinese, a summary of a paper on packing travel-time tables with a guaranteed error was found, but its page did not open. In Japanese, nothing usable on these questions.
