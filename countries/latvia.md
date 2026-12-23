@@ -30,7 +30,8 @@ Thursday 7, Friday 8, Saturday 2, Sunday 3 January 2027 for all three. `prep/che
 | Riga city | 7,948 | 7,948 | 4,681 | 4,681 |
 
 - 6,386 stations, 138 of them with trains. 173,997 tiles on the map (95,163 large, 78,834 small), 1,824,408 residents.
-- 20,807 tiles have neither residents nor a stop within an hour's walk. 64,821 people live more than an hour's walk from any stop in these files.
+- 20,751 tiles have neither residents nor a stop within an hour's walk. 64,038 people live more than an hour's walk from any stop in these files.
+- **42 stops on land**, the train station Āraiši among them, lay 500 m to 1.7 km from the path network and could not be reached on foot. Since 23 December they have a link of 1.25 times the straight line. All stops are reachable now.
 - Latvia has no islands with homes. 12 tiles at the Russian and Belarusian border (2 residents) lost a wrong walk on 23 December; 28 tiles (29 residents) have no walk to a stop.
 - Together 24 MB, of which `border-strip.bin` 16 MB.
 
