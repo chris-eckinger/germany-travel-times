@@ -58,8 +58,11 @@ for step in $steps; do
       python3 -I walking/leave_out_water.py $osm/uk.osm.pbf "$graph" "$work/land.geojson" "$dry" "$work/tiles_on_land" "$built/stations.raw.bin"
       python3 -I $here/water_and_stations.py stations "$built/stations.raw.bin" "$work/own_stations.bin"
       rm -rf "$walk" "$tables"
-      walking/target/release/build_walking_tables "$graph" "$work/tiles_on_land/tiles.bin" "$work/own_stations.bin" "$walk"
-      python3 -I $here/pack_tiles.py "$work/tiles_on_land" "$walk" "$built/stations.raw.bin" "$tables"
+      (cd walking && cargo build --release)       # an older program has other limits
+      python3 -I $here/connect_stops.py "$graph" "$work/own_stations.bin" "$work/land.geojson" "$work/connected_graph"
+      walking/target/release/build_walking_tables "$work/connected_graph" "$work/tiles_on_land/tiles.bin" "$work/own_stations.bin" "$walk" --tiles-per-part 400000 --island-component-nodes 10
+      python3 -I walking/pack_own_tables.py "$work/tiles_on_land" "$walk" "$tables" "$work/connected_graph" "$work/land.geojson"
+      python3 -I $here/count_tiles.py "$tables"
       # ferry ports with ships abroad: Dublin, Rosslare, Ringaskiddy, Belfast, Larne / Holyhead, Fishguard, Pembroke Dock, Birkenhead, Liverpool, Heysham, Cairnryan (2), Dover, Newhaven, Portsmouth, Poole, Plymouth, Harwich, Hull, North Shields
       if [ "$country" = ireland ]; then ports="53.3475,-6.2000 52.2530,-6.3370 51.8300,-8.3220 54.6190,-5.9060 54.8500,-5.7960"
       else ports="53.3070,-4.6310 52.0060,-4.9850 51.6970,-4.9470 53.4030,-3.0140 53.4660,-3.0280 54.0330,-2.9150 54.9850,-5.0340 54.9700,-5.0280 51.1260,1.3330 50.7930,0.0550 50.8110,-1.0880 50.7080,-1.9930 50.3650,-4.1580 51.9470,1.2550 53.7430,-0.2830 54.9920,-1.4490"; fi
