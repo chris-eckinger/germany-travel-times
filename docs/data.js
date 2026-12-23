@@ -1,5 +1,5 @@
 // Downloading the site's data files and reading the container format (prep/README.md). Used by the page and by the worker.
-import { settings } from "./settings.js?v=d3a78dd530";
+import { settings } from "./settings.js?v=427c06294e";
 
 const ARRAY_TYPES = { "1,0": Uint8Array, "2,0": Uint16Array, "4,0": Uint32Array, "4,1": Int32Array };
 
@@ -92,12 +92,21 @@ function downloadOnce(address, options) {
   });
 }
 
+// At most settings.downloadsSideBySide at a time in one thread. A browser opens about six connections to a server without HTTP/2;
+// a request beyond them would wait there unseen, and its silence would be taken for a dead connection.
+let downloadsUnderWay = 0;
+const downloadsWaiting = [];
+async function inTurn(work) {
+  if (downloadsUnderWay >= settings.downloadsSideBySide) await new Promise((resolve) => downloadsWaiting.push(resolve)); else downloadsUnderWay++;
+  try { return await work(); } finally { if (downloadsWaiting.length) downloadsWaiting.shift()(); else downloadsUnderWay--; }
+}
+
 // Downloads one file of the site and tries again when the connection breaks off or goes silent, each file by itself.
 // A file the site does not have (status 404 and the like) is not asked for twice.
 export async function download(file, { fetchOptions = {}, pauses = settings.downloadPauses } = {}) {
   const address = new URL(file, import.meta.url).href;
   for (let attempt = 0; ; attempt++) {
-    const result = await downloadOnce(address, fetchOptions);
+    const result = await inTurn(() => downloadOnce(address, fetchOptions));
     if (result.buffer) return result;
     const reason = result.status ? "status " + result.status : result.reason, mayPass = !result.status || result.status >= 500 || result.status === 429 || result.status === 408;
     if (!mayPass || attempt >= pauses.length) throw new DownloadError(file, reason);
@@ -125,14 +134,21 @@ async function openDataCache() {
 
 // Downloads one data file. File names carry a content hash, so a file kept from an earlier visit is still right and is
 // not downloaded again. The browser's Cache storage holds them; where that is not available, the browser's ordinary cache does.
+// The file is handed over as soon as it is here; it is written into the storage meanwhile (beingKept: until that is done, a
+// second request for it in the same thread gets the same bytes and does not download it again).
+const beingKept = new Map();
 export async function fetchDataFile(file) {
+  if (beingKept.has(file)) return beingKept.get(file);
   const address = new URL(file, import.meta.url).href;
   const cache = await openDataCache();
   if (cache) {
     try { const kept = await cache.match(address); if (kept) return await kept.arrayBuffer(); } catch (error) { /* fall through to the download */ }
   }
   const { buffer, contentType } = await download(file);
-  if (cache) { try { await cache.put(address, new Response(buffer, { headers: { "content-type": contentType } })); } catch (error) { /* no room: carry on without keeping it */ } }
+  if (cache) {
+    beingKept.set(file, buffer);
+    cache.put(address, new Response(buffer, { headers: { "content-type": contentType } })).catch(() => { /* no room: carry on without keeping it */ }).finally(() => beingKept.delete(file));
+  }
   return buffer;
 }
 
@@ -175,10 +191,16 @@ export async function unpackStreamInto(container, name, write) {
     const { done, value } = await reader.read();
     if (done) break;
     if (position + value.length > expectedBytes) throw new Error("The stream " + name + " is longer than announced");
-    write(value, position); position += value.length;
+    const { length } = value; write(value, position); position += length; release(value);    // write must copy what it wants to keep
   }
   if (position !== expectedBytes) throw new Error("The stream " + name + " is shorter than announced");
   return expectedBytes;
+}
+
+// Gives the memory of arrays back at once. Otherwise they wait until the browser cleans up, which on a computer with much memory it
+// puts off for hundreds of megabytes. Only for arrays that nothing uses any more; older browsers leave them to the clean-up.
+export function release(...arrays) {
+  for (const array of arrays) if (array && array.byteLength && array.buffer.transfer) try { array.buffer.transfer(0); } catch (error) { /* memory of an engine cannot be handed on */ }
 }
 
 // Unpacks one stream into a new array of its number type.

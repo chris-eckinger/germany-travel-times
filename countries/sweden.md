@@ -71,7 +71,12 @@ The calendar runs from 17 December 2026 to 17 December 2027 and thins out from t
 
 - **Bornholm:** the ferry Rønne – Ystad is not in Sweden's file but in Denmark's ("Ystad Havn (færge)", 55.42683, 13.82475), four each way on a Monday to Thursday. That stop is about 55 metres from Sweden's "Ystad station" (740000028). Joining Denmark and Sweden there connects Bornholm by train through Malmö.
 - **In the file:** Gotland (Nynäshamn and Oskarshamn – Visby) and the boats of the archipelagos.
+- **Services whose calendar ends around the turn of the year** (looked up on 23 December 2026; all left out):
+  - Blekinge skärgårdstrafik (to 31 December) is an older second set. The boats that sail in winter are in the file a second time, under Blekingetrafiken, and run into March on all four days: Hasslö, Sturkö, Trummenäs, Hanö, Stenshamn. The rest are summer boats by Blekingetrafiken's own page (Karlskrona Fisktorget May to September, Ronneby June to September, Karlshamn May to September).
+  - Y-Buss: the coaches Härnösand 23:30 (17 to 22 December) and Stockholm 11:55 (last on 6 January) are extra services; the operator adds them from 17 December to 6 January.
+  - Stavsnäs båttaxi to Sandhamn: the operator has published nothing after 10 January yet, so none on Monday to Friday; Saturday and Sunday have its holiday timetable. Waxholmsbolaget's line 16 serves Sandhamn on all four days. To be looked up again in January.
 - **Missing in Sweden's and Denmark's file:** Helsingborg – Helsingør and Göteborg – Frederikshavn. Also not in Sweden's: every other ferry abroad (Trelleborg, Malmö, Karlskrona, Karlshamn, Nynäshamn – Poland and Latvia, Stockholm, Kapellskär, Grisslehamn, Strömstad, Umeå, Halmstad). Their ports are in the border strip, with positions given by hand to about a kilometre; the strip reaches 25 km.
+- **To Finland and Åland:** the ships of Viking Line and Tallink Silja are in Finland's file; the link `country-data/sweden/link-finland` joins them to Stockholm's stops. Quays, walks and checks: `countries/finland.md`.
 
 ## Tiles and walks
 
@@ -122,6 +127,7 @@ The links lie finished in `country-data/sweden/link-denmark` and `link-germany`.
 
 - **Denmark:** the Öresund trains are in both files, to the second; 84 of them are joined on a weekday. **Germany:** 7 joined trips on a weekday, 12 to 13 on the other days, all FlixBus. The day train Hamburg - Stockholm (Snälltåget) runs whole.
 - **Kalmar** stands 2.6 km off in the Danish file. `prep/link_countries.py` (`misplaced_end`) allows a last stop to be up to 3 km off when the rest of the trip agrees; without it about 25 trains stayed twice.
+- **Copenhagen Airport** (repaired 23 December): in the link with Germany the train station was one with a coach stop 474 m away, so a change there was too fast when Denmark was off. They are two stops now.
 - **Checked:** no ride inside a country is lost or slower on any of the four days (`checks/countries_lost.py`), and no tile gets slower on the page from København, Hamburg or Malmö.
 - **Still twice, harmless:** a few trains and FlixBus coaches (`checks/countries_doubles.py`).
 - **In neither file:** the ferries Helsingborg - Helsingør, Göteborg - Frederikshavn and from Trelleborg or Malmö to Germany.

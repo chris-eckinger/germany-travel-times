@@ -1,0 +1,538 @@
+stations of luxembourg within 500 m of one of belgium: 325; of belgium: 251
+  945 m apart with the same name, taken for one if trips confirm it: Capellen, Gare | Capellen
+  903 m apart with the same name, taken for one if trips confirm it: Clervaux, Gare | Clervaux
+  690 m apart with the same name, taken for one if trips confirm it: Troisvierges, Gare | Troisvierges
+
+== weekday: trips touching the common stations: luxembourg 11,608, belgium 1,053
+  matched trips by line (luxembourg, belgium): trips, fewest shared stops, most stops of the shorter trip not shared, largest difference in seconds
+    one kept, rail IC = IC: 72, 2, 0, 300
+    one kept, rail IC = P: 9, 2, 0, 60  *
+    one kept, rail RB = L: 142, 5, 1, 180  *
+  seams put together: 0
+  in both feeds, belgium's kept: 87
+  in both feeds, luxembourg's kept: 116
+  inside the other country and unknown to its own feed, dropped: 0
+  overlapping, put together: 20
+  dropped, because the country's own feed does not know them: 0
+  kept, though the other feed does not know them (the trip crosses the border): 270
+      51  luxembourg's feed, partly inside belgium: bus 130 (Régime Général des Transports Routiers)
+      49  luxembourg's feed, partly inside belgium: bus 950 (Régime Général des Transports Routiers)
+      38  luxembourg's feed, partly inside belgium: bus 173 (Régime Général des Transports Routiers)
+      35  luxembourg's feed, partly inside belgium: bus 703 (Régime Général des Transports Routiers)
+      29  luxembourg's feed, partly inside belgium: bus 801 (Régime Général des Transports Routiers)
+      17  belgium's feed, partly inside luxembourg: bus 24 (LETEC)
+       7  belgium's feed, partly inside luxembourg: bus E68 (LETEC)
+       6  luxembourg's feed, partly inside belgium: bus 991 (Régime Général des Transports Routiers)
+       6  luxembourg's feed, partly inside belgium: bus 992 (Régime Général des Transports Routiers)
+       6  belgium's feed, partly inside luxembourg: bus E67 (LETEC)
+       4  belgium's feed, partly inside luxembourg: bus 28 (LETEC)
+       2  luxembourg's feed, partly inside belgium: bus F04 (Régime Général des Transports Routiers)
+       2  luxembourg's feed, partly inside belgium: bus F01 (Régime Général des Transports Routiers)
+       2  luxembourg's feed, partly inside belgium: bus F02 (Régime Général des Transports Routiers)
+       2  luxembourg's feed, partly inside belgium: bus F03 (Régime Général des Transports Routiers)
+       2  luxembourg's feed, partly inside belgium: bus U01 (Régime Général des Transports Routiers)
+       2  luxembourg's feed, partly inside belgium: bus S01 (Régime Général des Transports Routiers)
+       2  luxembourg's feed, partly inside belgium: bus S02 (Régime Général des Transports Routiers)
+       2  luxembourg's feed, partly inside belgium: bus S03 (Régime Général des Transports Routiers)
+       2  luxembourg's feed, partly inside belgium: bus U02 (Régime Général des Transports Routiers)
+       2  belgium's feed, partly inside luxembourg: bus 212 (LETEC)
+       2  belgium's feed, partly inside luxembourg: bus 722 (LETEC)
+
+== friday: trips touching the common stations: luxembourg 11,756, belgium 1,058
+  matched trips by line (luxembourg, belgium): trips, fewest shared stops, most stops of the shorter trip not shared, largest difference in seconds
+    one kept, rail IC = IC: 72, 2, 0, 300
+    one kept, rail IC = P: 9, 2, 0, 60  *
+    one kept, rail RB = L: 142, 5, 1, 180  *
+  seams put together: 0
+  in both feeds, belgium's kept: 87
+  in both feeds, luxembourg's kept: 116
+  inside the other country and unknown to its own feed, dropped: 0
+  overlapping, put together: 20
+  dropped, because the country's own feed does not know them: 0
+  kept, though the other feed does not know them (the trip crosses the border): 271
+      51  luxembourg's feed, partly inside belgium: bus 130 (Régime Général des Transports Routiers)
+      49  luxembourg's feed, partly inside belgium: bus 950 (Régime Général des Transports Routiers)
+      38  luxembourg's feed, partly inside belgium: bus 173 (Régime Général des Transports Routiers)
+      35  luxembourg's feed, partly inside belgium: bus 703 (Régime Général des Transports Routiers)
+      29  luxembourg's feed, partly inside belgium: bus 801 (Régime Général des Transports Routiers)
+      17  belgium's feed, partly inside luxembourg: bus 24 (LETEC)
+       7  belgium's feed, partly inside luxembourg: bus E68 (LETEC)
+       6  luxembourg's feed, partly inside belgium: bus 991 (Régime Général des Transports Routiers)
+       6  luxembourg's feed, partly inside belgium: bus 992 (Régime Général des Transports Routiers)
+       6  belgium's feed, partly inside luxembourg: bus E67 (LETEC)
+       4  belgium's feed, partly inside luxembourg: bus 28 (LETEC)
+       2  luxembourg's feed, partly inside belgium: bus F04 (Régime Général des Transports Routiers)
+       2  luxembourg's feed, partly inside belgium: bus F01 (Régime Général des Transports Routiers)
+       2  luxembourg's feed, partly inside belgium: bus F02 (Régime Général des Transports Routiers)
+       2  luxembourg's feed, partly inside belgium: bus F03 (Régime Général des Transports Routiers)
+       2  luxembourg's feed, partly inside belgium: bus U01 (Régime Général des Transports Routiers)
+       2  luxembourg's feed, partly inside belgium: bus S01 (Régime Général des Transports Routiers)
+       2  luxembourg's feed, partly inside belgium: bus S02 (Régime Général des Transports Routiers)
+       2  luxembourg's feed, partly inside belgium: bus S03 (Régime Général des Transports Routiers)
+       2  luxembourg's feed, partly inside belgium: bus U02 (Régime Général des Transports Routiers)
+       2  belgium's feed, partly inside luxembourg: bus 212 (LETEC)
+       2  belgium's feed, partly inside luxembourg: bus 722 (LETEC)
+       1  luxembourg's feed, partly inside belgium: bus U03 (Régime Général des Transports Routiers)
+
+== saturday: trips touching the common stations: luxembourg 8,395, belgium 404
+  matched trips by line (luxembourg, belgium): trips, fewest shared stops, most stops of the shorter trip not shared, largest difference in seconds
+    one kept, rail IC = IC: 52, 2, 0, 120
+    one kept, rail RB = L: 78, 6, 0, 0  *
+  seams put together: 0
+  in both feeds, belgium's kept: 38
+  in both feeds, luxembourg's kept: 83
+  inside the other country and unknown to its own feed, dropped: 0
+  overlapping, put together: 9
+  dropped, because the country's own feed does not know them: 0
+  kept, though the other feed does not know them (the trip crosses the border): 180
+      47  luxembourg's feed, partly inside belgium: bus 130 (Régime Général des Transports Routiers)
+      38  luxembourg's feed, partly inside belgium: bus 173 (Régime Général des Transports Routiers)
+      36  luxembourg's feed, partly inside belgium: bus 950 (Régime Général des Transports Routiers)
+      34  luxembourg's feed, partly inside belgium: bus 703 (Régime Général des Transports Routiers)
+      13  belgium's feed, partly inside luxembourg: bus 24 (LETEC)
+       6  luxembourg's feed, partly inside belgium: bus 991 (Régime Général des Transports Routiers)
+       6  luxembourg's feed, partly inside belgium: bus 992 (Régime Général des Transports Routiers)
+
+== sunday: trips touching the common stations: luxembourg 4,445, belgium 232
+  matched trips by line (luxembourg, belgium): trips, fewest shared stops, most stops of the shorter trip not shared, largest difference in seconds
+    one kept, rail IC = IC: 52, 2, 0, 120
+    one kept, rail RB = L: 62, 6, 0, 0  *
+  seams put together: 0
+  in both feeds, belgium's kept: 36
+  in both feeds, luxembourg's kept: 69
+  inside the other country and unknown to its own feed, dropped: 0
+  overlapping, put together: 9
+  dropped, because the country's own feed does not know them: 0
+  kept, though the other feed does not know them (the trip crosses the border): 61
+      18  luxembourg's feed, partly inside belgium: bus 950 (Régime Général des Transports Routiers)
+      16  luxembourg's feed, partly inside belgium: bus 130 (Régime Général des Transports Routiers)
+      15  luxembourg's feed, partly inside belgium: bus 173 (Régime Général des Transports Routiers)
+       6  luxembourg's feed, partly inside belgium: bus 991 (Régime Général des Transports Routiers)
+       6  luxembourg's feed, partly inside belgium: bus 992 (Régime Général des Transports Routiers)
+
+seconds between the two halves at a seam: 
+
+the same station in both countries: 125
+   945 m  Capellen, Gare  =  Capellen  (138 trips in common)
+   903 m  Clervaux, Gare  =  Clervaux  (102 trips in common)
+   690 m  Troisvierges, Gare  =  Troisvierges  (102 trips in common)
+   485 m  Kautenbach, Gare  =  Kautenbach  (102 trips in common)
+   445 m  Mersch, Gare  =  Mersch  (102 trips in common)
+   276 m  Kleinbettingen, Gare  =  Kleinbettingen  (144 trips in common)
+   260 m  Ettelbruck, Gare  =  Ettelbruck  (102 trips in common)
+   145 m  Mamer (Lycée), Gare  =  Mamer-Lycée  (114 trips in common)
+   135 m  Wemperhardt, Op der Wemperhaart  =  WEMPERHARDT Zoll  (name and place)
+   125 m  Bertrange, Gare  =  Bertrange Strassen  (142 trips in common)
+   124 m  Drauffelt, Gare  =  Drauffelt  (102 trips in common)
+   120 m  Pétange, Bei der Gemeng  =  PETANGE Bei der Gemeng  (name and place)
+   116 m  Rodange, Gare  =  Rodange  (292 trips in common)
+   109 m  Wilwerwiltz, Gare  =  Wilwerwiltz  (102 trips in common)
+   109 m  Bastogne, Pépinère  =  Bastogne Pépinière  (name and place)
+   106 m  Kleinbettingen, Gare  =  KLEINBETTINGEN Gare  (name and place)
+    92 m  Maldingen, Kirche  =  MALDINGEN Kirche  (name and place)
+    83 m  Michelau, Gare  =  Michelau  (102 trips in common)
+    83 m  Bertrange, Belle-Etoile  =  BERTRANGE Belle Etoile  (name and place)
+    81 m  Mt.St.Martin, Notre Dame  =  MONT-SAINT-MARTIN Notre Dame  (name and place)
+    79 m  St. Vith, Geschäftskomplex  =  SANKT VITH Geschäftskomplex  (name and place)
+    67 m  Wardin, rue de Wiltz  =  WARDIN Route de Wiltz 14  (name and place)
+    67 m  Rodange, Gare  =  RODANGE Gare  (name and place)
+    67 m  Athus, Gare  =  Athus  (292 trips in common)
+    65 m  Luxembourg, Gare Centrale  =  Luxembourg  (690 trips in common)
+    61 m  Bascharage/Sanem, Gare  =  Bascharage-Sanem  (292 trips in common)
+    60 m  St. Vith, Bischhöfliche Schule  =  SANKT VITH Bischöfliche Schule  (name and place)
+    51 m  Longwy, Vauban  =  LONGWY Vauban  (name and place)
+    48 m  Deiffelt, Carrefour  =  DEIFFELT Carrefour  (name and place)
+    48 m  Grüfflingen, Houffalizerstrasse  =  GRUFFLINGEN Houffalizer Strasse  (name and place)
+    47 m  Messancy, Gare  =  Messancy  (name and place)
+    46 m  Mt.St.Martin, Jean Jaurès  =  MONT-SAINT-MARTIN Jean Jaurès  (name and place)
+    42 m  Gouvy, Gare  =  Gouvy  (102 trips in common)
+    41 m  Pétange, Gare  =  Pétange  (292 trips in common)
+    41 m  Rodange, Vullesang  =  RODANGE Vullesang  (name and place)
+    39 m  Longwy, Saintignon Peugeot  =  LONGWY Saintignon Peugeot  (name and place)
+    36 m  Arlon, Gare  =  Arlon  (296 trips in common)
+    35 m  Attert, Maison communale  =  ATTERT Maison Communale  (name and place)
+    33 m  Lamadelaine, Gare  =  Lamadeleine  (292 trips in common)
+    29 m  Gouvy, Gare  =  GOUVY Gare  (name and place)
+    28 m  Longwy, Espace Saintignon Lidl  =  LONGWY Saintignon Lidl  (name and place)
+    28 m  Goebelsmühle, Gare  =  GOEBELSMUHLE  (12 trips in common)
+    26 m  Hollerich, Gare  =  Hollerich  (292 trips in common)
+    25 m  Bastogne, Route de Wiltz 180  =  BASTOGNE Route de Wiltz  (name and place)
+    24 m  Bras, Carrefour  =  BRAS Carrefour  (name and place)
+    23 m  Longwy, Lebrun Bessemer  =  LONGWY Lebrun Bessemer  (name and place)
+    23 m  Arlon, rue Léon Castilhon  =  ARLON Rue Léon Castilhon  (name and place)
+    22 m  Lamadelaine, Kierch  =  LAMADELAINE Kiirch  (name and place)
+    22 m  Pfaffenthal-Kirchberg, Gare  =  Pfaffenthal-Kirchberg  (102 trips in common)
+    19 m  Differt, Institut Cardijn  =  DIFFERT Institut  (name and place)
+    18 m  St. Vith, An den Linden  =  SANKT VITH An den Linden  (name and place)
+    15 m  Arlon, Inst. St. Marie (ISMA)  =  ARLON ISMA  (name and place)
+    15 m  Schouweiler, Gare  =  Schouweiler  (292 trips in common)
+    15 m  Pétange, Beim Cactus  =  PETANGE Cactus  (name and place)
+    13 m  St. Vith, Maria Goretti  =  SANKT VITH Maria Goretti  (name and place)
+    13 m  Athus, Gare  =  ATHUS Gare  (name and place)
+    13 m  Mamer, Gare  =  Mamer  (138 trips in common)
+    12 m  Hagen, Op Eechelter  =  HAGEN Carrefour op Eeschelter  (name and place)
+    11 m  Messancy, Promenade  =  MESSANCY Rue de la Promenade  (name and place)
+    11 m  Longwy, République  =  LONGWY République  (name and place)
+    11 m  Arlon, Institut Itela (ISI)  =  ARLON ISI  (name and place)
+    11 m  Steinfort, Um Quai  =  STEINFORT Um Quai  (name and place)
+    10 m  Arlon, Bon coin  =  ARLON Bon Coin  (name and place)
+    10 m  Hagen, An der Laach  =  HAGEN Carrefour an der Laach  (name and place)
+    10 m  Longwy, Place Darche  =  LONGWY Place Darche Mercy  (name and place)
+     9 m  Longwy, Récollets  =  LONGWY Récollets  (name and place)
+     9 m  Bastogne, Home Market  =  BASTOGNE Home Market  (name and place)
+     9 m  Lamadelaine, Schoul  =  LAMADELAINE Schoul  (name and place)
+     9 m  Lamadelaine, Maragole  =  LAMADELAINE Maragole  (name and place)
+     9 m  Aubange, Village  =  AUBANGE Rue du Village  (name and place)
+     9 m  Leudelange, Gare  =  Leudelange  (292 trips in common)
+     8 m  Sterpenich, Église  =  STERPENICH Eglise  (name and place)
+     8 m  Arlon, Cimetière  =  ARLON Cimetière  (name and place)
+     8 m  Longwy, Kinépolis Cabinet Médical  =  LONGWY Utopolis Cabinet Médical  (name and place)
+     8 m  Beho, rue de l'Eglise  =  BEHO Rue de l'Eglise  (name and place)
+     7 m  Arlon, Pl.des Chasseurs Ard.  =  ARLON Place des Chasseurs Ardennais  (name and place)
+     7 m  Mt.St.Martin, Hôpital  =  MONT-SAINT-MARTIN Hôpital  (name and place)
+     7 m  Aubange, Place  =  AUBANGE Place  (name and place)
+     7 m  Aubange, Ecole  =  AUBANGE Ecole  (name and place)
+     6 m  Longwy, Bas/Espace Bus  =  LONGWY Espace Bus  (name and place)
+     6 m  Arlon, Athénée Royale  =  ARLON Athénée  (name and place)
+     6 m  Hollerich, Heentze Park  =  LUXEMBOURG Heentze Park  (name and place)
+     6 m  Frassem, Carrefour  =  FRASSEM Carrefour  (name and place)
+     6 m  Aubange, Nizette  =  AUBANGE Rue Nizette  (name and place)
+     6 m  Wardin, rue de Bastogne 22  =  WARDIN Rue de Bastogne 22  (name and place)
+     5 m  Sélange, Eglise  =  SELANGE Eglise  (name and place)
+     5 m  Longwy, Home City  =  LONGWY Home City  (name and place)
+     5 m  Hondelange, rue de la Biff  =  HONDELANGE Rue de la Biff  (name and place)
+     5 m  Sélange, rue du Bois  =  SELANGE Rue du Bois  (name and place)
+     5 m  Athus, Centre (Grand Rue)  =  ATHUS Grand Rue  (name and place)
+     5 m  Dippach-Reckange, Gare  =  Dippach-Reckange  (292 trips in common)
+     5 m  Athus, Clinique  =  ATHUS Clinique  (name and place)
+     5 m  Hondelange, Centre (aire de jeux)  =  HONDELANGE Centre  (name and place)
+     5 m  Capellen, Police  =  CAPELLEN Police  (name and place)
+     5 m  Hondelange, Chemin des Mines  =  HONDELANGE Chemin des Mines  (name and place)
+     4 m  Bastogne, Hôtel de Ville  =  BASTOGNE Hôtel de Ville  (name and place)
+     4 m  Bastogne, Centre Sportif  =  BASTOGNE Centre Sportif  (name and place)
+     4 m  Wardin, École  =  WARDIN Ecole  (name and place)
+     4 m  Barnich-Autelbas, Eglise  =  BARNICH Eglise  (name and place)
+     4 m  Arlon, Clinique  =  ARLON Clinique  (name and place)
+     4 m  Gasperich, Cloche d'Or  =  LUXEMBOURG Cloche d'Or  (name and place)
+     4 m  Hondelange, rue du Pont  =  HONDELANGE Rue du Pont  (name and place)
+     3 m  Arlon, Institut notre Dame (INDA)  =  ARLON INDA  (name and place)
+     3 m  Messancy, rue du Château  =  MESSANCY Rue du Château  (name and place)
+     3 m  Arlon, Callemeyn  =  ARLON Callemeyn  (name and place)
+     3 m  Longwy, rue de Metz  =  LONGWY Rue de Metz  (name and place)
+     3 m  Messancy, rue de Luxembourg 69  =  MESSANCY Rue de Luxembourg 69  (name and place)
+     3 m  Autelbas, rue d'Autelhaut  =  AUTELBAS Rue d'Autelhaut  (name and place)
+     3 m  Capellen, Hireknapp  =  CAPELLEN Hireknapp  (name and place)
+     2 m  Autelhaut, Eglise  =  AUTELHAUT Eglise  (name and place)
+     2 m  Sélange, rue de Clemency  =  SELANGE Rue de Clemency  (name and place)
+     2 m  Aubange, Zoning  =  AUBANGE Route du Zoning  (name and place)
+     2 m  Attert, Voie de la Liberté 84  =  ATTERT Voie de la Liberté 84  (name and place)
+     2 m  Arlon, Clairefontaine  =  ARLON Av de Longwy - Clairefontaine  (name and place)
+     2 m  Aubange, rue d'Athus  =  AUBANGE Rue d'Athus  (name and place)
+     2 m  Lamadelaine, Wisestrooss  =  LAMADELAINE Wise Strooss R. Prés  (name and place)
+     2 m  Barnich, Ecole  =  BARNICH Ecole  (name and place)
+     2 m  Kleinbettingen, Am Duerf  =  KLEINBETTINGEN Duerf  (name and place)
+     1 m  Strassen, Kesseler  =  STRASSEN Kesseler  (name and place)
+     1 m  Pétange, Porte Lamadelaine  =  PETANGE Porte Lamadelaine  (name and place)
+     1 m  Autelbas, Centre  =  AUTELBAS Centre  (name and place)
+     1 m  St. Vith, Mailust  =  SANKT VITH Mailust  (name and place)
+     1 m  Mamer, Mambra  =  MAMER Mambra  (name and place)
+     0 m  Messancy, Cités  =  MESSANCY Rue de Luxembourg - Cités  (name and place)
+     0 m  Wardin, rue de Bastogne 46  =  WARDIN Rue de Bastogne 46  (name and place)
+
+stops without a partner, inside the other country or in one without a file, with stops of the other file near them: 38
+
+== weekday: stays although the other file has it too, because a ride inside its own country would be lost: 0
+
+== friday: stays although the other file has it too, because a ride inside its own country would be lost: 0
+
+== saturday: stays although the other file has it too, because a ride inside its own country would be lost: 0
+
+== sunday: stays although the other file has it too, because a ride inside its own country would be lost: 0
+
+== weekday: trips per border section, both directions (luxembourg's feed, belgium's feed, joined)
+  bus      0    1     1   ATHUS Rue de Rodange 158 - Lamadelaine, Wisestrooss
+  bus      0    2     2   ATHUS Rue de Rodange 158 - RODANGE Usines
+  bus      0    1     1   ATHUS Rue de Rodange 158 - Rodange, Gare
+  bus      2    0     2   Arlon, Callemeyn - Levelange, Kapell
+  bus      2    0     2   Arlon, Callemeyn - Oberpallen, Op der Breck
+  bus      1    0     1   Arlon, Clairefontaine - Oberpallen, Op der Breck
+  bus      2    0     2   Arlon, Clinique - Eischen, Denn Pont
+  bus      1    0     1   Arlon, Inst. St. Marie (ISMA) - Oberpallen, Op der Breck
+  bus     35    0    35   Athus, Douane - Athus, rue du Commerce
+  bus      1    0     1   Bastogne, Hôtel de Ville - Bohey, Um Weiher
+  bus      1    0     1   Bastogne, Place Merceny - Bohey, Um Weiher
+  bus      2    0     2   Bastogne, Place Merceny - Pommerloch, Knauf
+  bus      2    0     2   Bastogne, Place Merceny - Wiltz, Schumann
+  bus     57    0    57   Bras, Carrefour - Pommerloch, Knauf
+  bus     38    0    38   Deiffelt, Carrefour - Huldange, Schmëtt
+  bus      0    2     2   Deiffelt, Carrefour - SCHMIEDE Knauf
+  bus     55    0    55   Frassem, Carrefour - Oberpallen, Op der Breck
+  bus      0   17    17   GRASS Zoning - STERPENICH Decathlon
+  bus     47    0    47   Grass, rue de Kleinbettingen - Sterpenich, rue de Grass
+  bus      1    0     1   Huldange, Kirrich - St. Vith, An den Linden
+  bus      1    0     1   Huldange, Kirrich - St. Vith, Bischhöfliche Schule
+  bus     29    0    29   Kleinbettingen, Am Duerf - Sterpenich, Église
+  bus      0    4     4   STEINFORT Douane - STEINFORT Route de Kleinbettingen
+  bus      0   17    17   STEINFORT Douane - Steinfort, Um Quai
+  bus      0   13    13   STEINFORT Douane - Windhof
+  bus      1    0     1   St. Vith, An den Linden - Wemperhardt, Op der Wemperhaart
+  bus      1    0     1   St. Vith, Bischhöfliche Schule - Wemperhardt, Op der Wemperhaart
+  rail    71   71    71   Arlon, Gare - Kleinbettingen, Gare
+  rail    40   40    40   Arlon, Gare - Luxembourg, Gare Centrale
+  rail    77   77    77   Athus, Gare - Rodange, Gare
+  rail    35   35    35   Gouvy, Gare - Troisvierges, Gare
+== weekday: doubtful, 543
+  other bus number, kept apart: luxembourg 703 (Régime Général des Transports Routiers) Mt.St.Martin, Auchan PED 7:30 > Luxembourg/Centre, Monterey 8:28 | belgium 751 (LETEC) LONGWY Place Darche Mercy 7:18 > ATHUS Ecoles 7:44
+  other bus number, kept apart: luxembourg 703 (Régime Général des Transports Routiers) Mt.St.Martin, Auchan PED 7:30 > Luxembourg/Centre, Monterey 8:28 | belgium 721 (LETEC) MUSSON Eglise 7:00 > DIFFERT Institut 8:07
+  other bus number, kept apart: luxembourg 703 (Régime Général des Transports Routiers) Mt.St.Martin, Auchan PED 17:30 > Luxembourg/Centre, Monterey 18:15 | belgium 16 (LETEC) Arlon Gare 17:06 > ATHUS Gare 17:47
+  other bus number, kept apart: luxembourg 811 (Régime Général des Transports Routiers) Kirchberg, Gare routière Luxexpo 15:46 > Steinfort, Um Quai 16:37 | belgium E68 (LETEC) LUXEMBOURG Cloche d'Or 15:45 > FLORENVILLE Place du Miroir - Quai 1 17:29
+  other bus number, kept apart: luxembourg 811 (Régime Général des Transports Routiers) Kirchberg, Gare routière Luxexpo 16:16 > Steinfort, Um Quai 17:07 | belgium E67 (LETEC) LUXEMBOURG Cloche d'Or 16:15 > Bastogne Pépinière 17:57
+  other bus number, kept apart: luxembourg 811 (Régime Général des Transports Routiers) Kirchberg, Gare routière Luxexpo 16:46 > Steinfort, Um Quai 17:37 | belgium E68 (LETEC) LUXEMBOURG Cloche d'Or 16:45 > FLORENVILLE Place du Miroir - Quai 1 18:29
+  other bus number, kept apart: luxembourg 811 (Régime Général des Transports Routiers) Kirchberg, Gare routière Luxexpo 17:16 > Steinfort, Um Quai 18:07 | belgium E67 (LETEC) LUXEMBOURG Cloche d'Or 17:15 > Bastogne Pépinière 18:57
+  other bus number, kept apart: luxembourg 811 (Régime Général des Transports Routiers) Kirchberg, Gare routière Luxexpo 17:46 > Steinfort, Um Quai 18:37 | belgium E68 (LETEC) LUXEMBOURG Cloche d'Or 17:45 > FLORENVILLE Place du Miroir - Quai 1 19:29
+  other bus number, kept apart: luxembourg 811 (Régime Général des Transports Routiers) Kirchberg, Gare routière Luxexpo 18:16 > Steinfort, Um Quai 19:07 | belgium E67 (LETEC) LUXEMBOURG Cloche d'Or 18:15 > Bastogne Pépinière 19:57
+  other bus number, kept apart: luxembourg 824 (Régime Général des Transports Routiers) Mersch, Gare routière 6:35 > Centre, Stäreplaz / Étoile (Bus) 7:31 | belgium E68 (LETEC) FLORENVILLE Place du Miroir - Quai 1 6:02 > LUXEMBOURG Cloche d'Or 7:49
+  other bus number, kept apart: luxembourg 824 (Régime Général des Transports Routiers) Mersch, Gare routière 7:05 > Centre, Stäreplaz / Étoile (Bus) 8:01 | belgium E68 (LETEC) FLORENVILLE Place du Miroir - Quai 1 6:32 > LUXEMBOURG Cloche d'Or 8:19
+  other bus number, kept apart: luxembourg 824 (Régime Général des Transports Routiers) Mersch, Gare routière 7:35 > Centre, Stäreplaz / Étoile (Bus) 8:31 | belgium E68 (LETEC) FLORENVILLE Place du Miroir - Quai 1 7:02 > LUXEMBOURG Cloche d'Or 8:49
+  other bus number, kept apart: luxembourg T02 (Régime Général des Transports Routiers) Esch-sur-Alzette, Gare routière 7:02 > Lamadelaine, LMA Centre de Lamadelaine 7:34 | belgium 722 (LETEC) BASCHARAGE Bommelscheuer 7:22 > DIFFERT Institut 8:07
+  other bus number, kept apart: luxembourg F01 (Régime Général des Transports Routiers) Arlon, Inst. St. Marie (ISMA) 16:05 > Diekirch, op der Kluuster 17:30 | belgium 241 (LETEC) ARLON TEC - Rue des Genêts 16:05 > ARLON Chemin des Espagnols 202 16:42
+  other bus number, kept apart: luxembourg 732 (Régime Général des Transports Routiers) St. Charles, Eglise 16:46 > Rodange, Gare routière 17:24 | belgium 751 (LETEC) ATHUS Ecoles 16:53 > LONGWY Place Darche Mercy 17:28
+  other bus number, kept apart: luxembourg 14 (TICE) Rodange, Rue Joseph Moscardo 17:11 > Oberkorn, Aquasud 18:03 | belgium 212 (LETEC) Arlon Gare 16:25 > LAMADELAINE Schoul 17:20
+  other bus number, kept apart: luxembourg 812 (Régime Général des Transports Routiers) Eischen, CIPA HPPA 13:07 > Kirchberg, Gare routière Luxexpo 14:03 | belgium 28 (LETEC) ARLON TEC - Rue des Genêts 12:35 > HAGEN Eglise 13:21
+  other bus number, kept apart: luxembourg F04 (Régime Général des Transports Routiers) Insenborn, Duerf 6:35 > Differt, Institut Cardijn 8:00 | belgium 252 (LETEC) LISCHERT Eglise 7:17 > ARLON Espace Semois 7:48
+  other bus number, kept apart: luxembourg 824 (Régime Général des Transports Routiers) Mersch, Gare routière 6:35 > Centre, Stäreplaz / Étoile (Bus) 7:31 | belgium E67 (LETEC) Bastogne Pépinière 6:00 > LUXEMBOURG Cloche d'Or 7:47
+  other bus number, kept apart: luxembourg 824 (Régime Général des Transports Routiers) Mersch, Gare routière 7:05 > Centre, Stäreplaz / Étoile (Bus) 8:01 | belgium E67 (LETEC) Bastogne Pépinière 6:30 > LUXEMBOURG Cloche d'Or 8:17
+  other bus number, kept apart: luxembourg 824 (Régime Général des Transports Routiers) Mersch, Gare routière 7:35 > Centre, Stäreplaz / Étoile (Bus) 8:31 | belgium E67 (LETEC) Bastogne Pépinière 7:00 > LUXEMBOURG Cloche d'Or 8:47
+  other bus number, kept apart: luxembourg F02 (Régime Général des Transports Routiers) Reisdorf, Bei der Gare 6:10 > Arlon, Bon coin 7:54 | belgium 252 (LETEC) LISCHERT Eglise 7:17 > ARLON Espace Semois 7:48
+  other bus number, kept apart: luxembourg 3 (TICE) Rodange, Schwemm 16:23 > Esch-sur-Alzette, Gare routière 17:27 | belgium 722 (LETEC) DIFFERT Institut 16:05 > BASCHARAGE Prince Henri 16:48
+  other bus number, kept apart: luxembourg 822 (Régime Général des Transports Routiers) Centre, Stäreplaz / Étoile (Bus) 18:35 > Schwebach, Pont P&R 19:29 | belgium E67 (LETEC) LUXEMBOURG Cloche d'Or 18:15 > Bastogne Pépinière 19:57
+  other bus number, kept apart: luxembourg 703 (Régime Général des Transports Routiers) Luxembourg/Centre, Monterey 8:46 > Mt.St.Martin, Auchan PED 9:35 | belgium 21 (LETEC) BATTINCOURT Centre 8:57 > ARLON TEC - Rue des Genêts 10:07
+  other bus number, kept apart: luxembourg 703 (Régime Général des Transports Routiers) Luxembourg/Centre, Monterey 10:46 > Mt.St.Martin, Auchan PED 11:35 | belgium 21 (LETEC) BATTINCOURT Centre 10:57 > ARLON TEC - Rue des Genêts 12:07
+  other bus number, kept apart: luxembourg 703 (Régime Général des Transports Routiers) Luxembourg/Centre, Monterey 12:46 > Mt.St.Martin, Auchan PED 13:35 | belgium 21 (LETEC) BATTINCOURT Centre 12:57 > ARLON TEC - Rue des Genêts 14:07
+  other bus number, kept apart: luxembourg 703 (Régime Général des Transports Routiers) Luxembourg/Centre, Monterey 14:46 > Mt.St.Martin, Auchan PED 15:35 | belgium 21 (LETEC) BATTINCOURT Centre 14:57 > ARLON TEC - Rue des Genêts 16:07
+  other bus number, kept apart: luxembourg 703 (Régime Général des Transports Routiers) Luxembourg/Centre, Monterey 15:46 > Mt.St.Martin, Auchan PED 16:45 | belgium 721 (LETEC) DIFFERT Institut 16:05 > MUSSON Eglise 17:08
+  other bus number, kept apart: luxembourg F01 (Régime Général des Transports Routiers) Arlon, Inst. St. Marie (ISMA) 16:05 > Diekirch, op der Kluuster 17:30 | belgium 201 (LETEC) ARLON TEC - Rue des Genêts 16:05 > CHATILLON Cercle Saint-Pierre 16:50
+  other bus number, kept apart: luxembourg F02 (Régime Général des Transports Routiers) Arlon, Bon coin 16:00 > Reisdorf, Bei der Gare 17:52 | belgium E (LETEC) ARLON TEC - Rue Sainte-Croix 15:59 > ARLON Rond-Point du Knappchen 16:15
+  other bus number, kept apart: luxembourg F02 (Régime Général des Transports Routiers) Arlon, Bon coin 16:00 > Reisdorf, Bei der Gare 17:52 | belgium 241 (LETEC) ARLON TEC - Rue des Genêts 16:05 > ARLON Chemin des Espagnols 202 16:42
+  other bus number, kept apart: luxembourg 950 (Régime Général des Transports Routiers) Arlon, Square Astrid 6:08 > Ettelbruck, Gare routière 7:01 | belgium 21 (LETEC) ARLON TEC - Rue des Genêts 6:05 > WEYLER Zoning Artisanal 6:25
+  other bus number, kept apart: luxembourg 950 (Régime Général des Transports Routiers) Arlon, Square Astrid 6:08 > Ettelbruck, Gare routière 7:01 | belgium 16 (LETEC) ARLON TEC - Rue des Genêts 6:06 > VIRTON Gare 7:36
+  other bus number, kept apart: luxembourg 950 (Régime Général des Transports Routiers) Arlon, Square Astrid 6:38 > Ettelbruck, Gare routière 7:31 | belgium E (LETEC) ARLON TEC - Rue Sainte-Croix 6:29 > ARLON Rond-Point du Knappchen 6:45
+  other bus number, kept apart: luxembourg 950 (Régime Général des Transports Routiers) Arlon, Square Astrid 6:38 > Ettelbruck, Gare routière 7:31 | belgium 191 (LETEC) ARLON TEC - Rue des Genêts 6:32 > SAINT-MARD Centre Sportif 7:38
+  other bus number, kept apart: luxembourg 950 (Régime Général des Transports Routiers) Arlon, Square Astrid 7:08 > Ettelbruck, Gare routière 8:05 | belgium 24 (LETEC) ARLON Delhaize 7:06 > STERPENICH Decathlon 7:43
+  other bus number, kept apart: luxembourg 950 (Régime Général des Transports Routiers) Arlon, Square Astrid 7:38 > Ettelbruck, Gare routière 8:35 | belgium 221 (LETEC) FLORENVILLE Gare 6:29 > ARLON ISI 7:50
+  other bus number, kept apart: luxembourg 950 (Régime Général des Transports Routiers) Arlon, Square Astrid 7:38 > Ettelbruck, Gare routière 8:35 | belgium 19 (LETEC) ARLON TEC - Rue des Genêts 7:35 > SAINT-MARD Centre Sportif 8:33
+  other bus number, kept apart: luxembourg 950 (Régime Général des Transports Routiers) Arlon, Square Astrid 7:38 > Ettelbruck, Gare routière 8:35 | belgium 251 (LETEC) HABAY-LA-NEUVE Place Nothomb 7:06 > ARLON Espace Semois 7:53
+  other bus number, kept apart: luxembourg 950 (Régime Général des Transports Routiers) Arlon, Square Astrid 7:38 > Ettelbruck, Gare routière 8:35 | belgium 291 (LETEC) NOTHOMB Eglise 7:13 > ARLON ISI 7:55
+  other bus number, kept apart: luxembourg 950 (Régime Général des Transports Routiers) Arlon, Square Astrid 8:38 > Ettelbruck, Gare routière 9:35 | belgium 19 (LETEC) ARLON TEC - Rue des Genêts 8:35 > SAINT-MARD Centre Sportif 9:33
+  other bus number, kept apart: luxembourg 950 (Régime Général des Transports Routiers) Arlon, Square Astrid 8:38 > Ettelbruck, Gare routière 9:35 | belgium 16 (LETEC) ARLON TEC - Rue des Genêts 8:36 > VIRTON Gare 10:01
+  other bus number, kept apart: luxembourg 950 (Régime Général des Transports Routiers) Arlon, Square Astrid 9:38 > Ettelbruck, Gare routière 10:31 | belgium E (LETEC) ARLON TEC - Rue Sainte-Croix 9:29 > ARLON Rond-Point du Knappchen 9:45
+  other bus number, kept apart: luxembourg 950 (Régime Général des Transports Routiers) Arlon, Square Astrid 9:38 > Ettelbruck, Gare routière 10:31 | belgium 19 (LETEC) ARLON TEC - Rue des Genêts 9:35 > SAINT-MARD Centre Sportif 10:33
+  other bus number, kept apart: luxembourg 950 (Régime Général des Transports Routiers) Arlon, Square Astrid 9:38 > Ettelbruck, Gare routière 10:31 | belgium 16 (LETEC) ARLON TEC - Rue des Genêts 9:36 > VIRTON Gare 11:01
+  other bus number, kept apart: luxembourg 950 (Régime Général des Transports Routiers) Arlon, Square Astrid 10:38 > Ettelbruck, Gare routière 11:31 | belgium E (LETEC) ARLON TEC - Rue Sainte-Croix 10:29 > ARLON Rond-Point du Knappchen 10:45
+  other bus number, kept apart: luxembourg 950 (Régime Général des Transports Routiers) Arlon, Square Astrid 10:38 > Ettelbruck, Gare routière 11:31 | belgium 19 (LETEC) ARLON TEC - Rue des Genêts 10:35 > SAINT-MARD Centre Sportif 11:33
+  other bus number, kept apart: luxembourg 950 (Régime Général des Transports Routiers) Arlon, Square Astrid 10:38 > Ettelbruck, Gare routière 11:31 | belgium 16 (LETEC) ARLON TEC - Rue des Genêts 10:36 > VIRTON Gare 12:01
+  other bus number, kept apart: luxembourg 950 (Régime Général des Transports Routiers) Arlon, Square Astrid 11:38 > Ettelbruck, Gare routière 12:31 | belgium E (LETEC) ARLON TEC - Rue Sainte-Croix 11:29 > ARLON Rond-Point du Knappchen 11:45
+  other bus number, kept apart: luxembourg 950 (Régime Général des Transports Routiers) Arlon, Square Astrid 11:38 > Ettelbruck, Gare routière 12:31 | belgium 19 (LETEC) ARLON TEC - Rue des Genêts 11:35 > SAINT-MARD Centre Sportif 12:33
+  other bus number, kept apart: luxembourg 950 (Régime Général des Transports Routiers) Arlon, Square Astrid 11:38 > Ettelbruck, Gare routière 12:31 | belgium 16 (LETEC) ARLON TEC - Rue des Genêts 11:36 > VIRTON Gare 13:01
+  other bus number, kept apart: luxembourg 950 (Régime Général des Transports Routiers) Arlon, Square Astrid 12:38 > Ettelbruck, Gare routière 13:31 | belgium E (LETEC) ARLON TEC - Rue Sainte-Croix 12:29 > ARLON Rond-Point du Knappchen 12:45
+  other bus number, kept apart: luxembourg 950 (Régime Général des Transports Routiers) Arlon, Square Astrid 12:38 > Ettelbruck, Gare routière 13:31 | belgium 28 (LETEC) ARLON TEC - Rue des Genêts 12:35 > HAGEN Eglise 13:21
+  other bus number, kept apart: luxembourg 950 (Régime Général des Transports Routiers) Arlon, Square Astrid 12:38 > Ettelbruck, Gare routière 13:31 | belgium 201 (LETEC) ARLON TEC - Rue des Genêts 12:38 > CHATILLON La Croix 13:34
+  other bus number, kept apart: luxembourg 950 (Régime Général des Transports Routiers) Arlon, Square Astrid 12:38 > Ettelbruck, Gare routière 13:31 | belgium 19 (LETEC) ARLON TEC - Rue des Genêts 12:35 > SAINT-MARD Centre Sportif 13:33
+  other bus number, kept apart: luxembourg 950 (Régime Général des Transports Routiers) Arlon, Square Astrid 12:38 > Ettelbruck, Gare routière 13:31 | belgium 211 (LETEC) ARLON TEC - Rue des Genêts 12:35 > BATTINCOURT Rue des 7 Fontaines 13:50
+  other bus number, kept apart: luxembourg 950 (Régime Général des Transports Routiers) Arlon, Square Astrid 12:38 > Ettelbruck, Gare routière 13:31 | belgium 16 (LETEC) ARLON TEC - Rue des Genêts 12:36 > VIRTON Gare 14:01
+  other bus number, kept apart: luxembourg 950 (Régime Général des Transports Routiers) Arlon, Square Astrid 13:38 > Ettelbruck, Gare routière 14:31 | belgium E (LETEC) ARLON TEC - Rue Sainte-Croix 13:29 > ARLON Rond-Point du Knappchen 13:45
+  other bus number, kept apart: luxembourg 950 (Régime Général des Transports Routiers) Arlon, Square Astrid 13:38 > Ettelbruck, Gare routière 14:31 | belgium 19 (LETEC) ARLON TEC - Rue des Genêts 13:35 > SAINT-MARD Centre Sportif 14:33
+== weekday: 20 joined trips with 332 hops take the place of 107 trips of luxembourg and 136 of belgium; 0 hops not covered; places where the joined trip changes station 0; 1,616 bytes
+
+== friday: trips per border section, both directions (luxembourg's feed, belgium's feed, joined)
+  bus      0    1     1   ATHUS Rue de Rodange 158 - Lamadelaine, Wisestrooss
+  bus      0    2     2   ATHUS Rue de Rodange 158 - RODANGE Usines
+  bus      0    1     1   ATHUS Rue de Rodange 158 - Rodange, Gare
+  bus      2    0     2   Arlon, Callemeyn - Levelange, Kapell
+  bus      2    0     2   Arlon, Callemeyn - Oberpallen, Op der Breck
+  bus      1    0     1   Arlon, Clairefontaine - Oberpallen, Op der Breck
+  bus      2    0     2   Arlon, Clinique - Eischen, Denn Pont
+  bus      1    0     1   Arlon, Inst. St. Marie (ISMA) - Oberpallen, Op der Breck
+  bus      8    0     8   Athus, Douane - Athus, Garage Peugeot
+  bus     17    0    17   Athus, Douane - Athus, rue du Commerce
+  bus     10    0    10   Athus, Garage Peugeot - Pétange, Op der Kräizheck
+  bus      1    0     1   Bastogne, Hôtel de Ville - Bohey, Um Weiher
+  bus      1    0     1   Bastogne, Place Merceny - Bohey, Um Weiher
+  bus      2    0     2   Bastogne, Place Merceny - Pommerloch, Knauf
+  bus      2    0     2   Bastogne, Place Merceny - Wiltz, Schumann
+  bus     57    0    57   Bras, Carrefour - Pommerloch, Knauf
+  bus     38    0    38   Deiffelt, Carrefour - Huldange, Schmëtt
+  bus      0    2     2   Deiffelt, Carrefour - SCHMIEDE Knauf
+  bus     55    0    55   Frassem, Carrefour - Oberpallen, Op der Breck
+  bus      0   17    17   GRASS Zoning - STERPENICH Decathlon
+  bus     47    0    47   Grass, rue de Kleinbettingen - Sterpenich, rue de Grass
+  bus      1    0     1   Huldange, Kirrich - St. Vith, An den Linden
+  bus      1    0     1   Huldange, Kirrich - St. Vith, Bischhöfliche Schule
+  bus     29    0    29   Kleinbettingen, Am Duerf - Sterpenich, Église
+  bus      0    4     4   STEINFORT Douane - STEINFORT Route de Kleinbettingen
+  bus      0   17    17   STEINFORT Douane - Steinfort, Um Quai
+  bus      0   13    13   STEINFORT Douane - Windhof
+  bus      2    0     2   St. Vith, An den Linden - Wemperhardt, Op der Wemperhaart
+  bus      1    0     1   St. Vith, Bischhöfliche Schule - Wemperhardt, Op der Wemperhaart
+  rail    71   71    71   Arlon, Gare - Kleinbettingen, Gare
+  rail    40   40    40   Arlon, Gare - Luxembourg, Gare Centrale
+  rail    77   77    77   Athus, Gare - Rodange, Gare
+  rail    35   35    35   Gouvy, Gare - Troisvierges, Gare
+== friday: doubtful, 549
+  other bus number, kept apart: luxembourg 703 (Régime Général des Transports Routiers) Mt.St.Martin, Auchan PED 7:30 > Luxembourg/Centre, Monterey 8:29 | belgium 721 (LETEC) MUSSON Eglise 7:00 > DIFFERT Institut 8:07
+  other bus number, kept apart: luxembourg 703 (Régime Général des Transports Routiers) Mt.St.Martin, Auchan PED 17:30 > Luxembourg/Centre, Monterey 18:15 | belgium 16 (LETEC) Arlon Gare 17:06 > ATHUS Gare 17:47
+  other bus number, kept apart: luxembourg 811 (Régime Général des Transports Routiers) Kirchberg, Gare routière Luxexpo 15:46 > Steinfort, Um Quai 16:37 | belgium E68 (LETEC) LUXEMBOURG Cloche d'Or 15:45 > FLORENVILLE Place du Miroir - Quai 1 17:29
+  other bus number, kept apart: luxembourg 811 (Régime Général des Transports Routiers) Kirchberg, Gare routière Luxexpo 16:16 > Steinfort, Um Quai 17:07 | belgium E67 (LETEC) LUXEMBOURG Cloche d'Or 16:15 > Bastogne Pépinière 17:57
+  other bus number, kept apart: luxembourg 811 (Régime Général des Transports Routiers) Kirchberg, Gare routière Luxexpo 16:46 > Steinfort, Um Quai 17:37 | belgium E68 (LETEC) LUXEMBOURG Cloche d'Or 16:45 > FLORENVILLE Place du Miroir - Quai 1 18:29
+  other bus number, kept apart: luxembourg 811 (Régime Général des Transports Routiers) Kirchberg, Gare routière Luxexpo 17:16 > Steinfort, Um Quai 18:07 | belgium E67 (LETEC) LUXEMBOURG Cloche d'Or 17:15 > Bastogne Pépinière 18:57
+  other bus number, kept apart: luxembourg 811 (Régime Général des Transports Routiers) Kirchberg, Gare routière Luxexpo 17:46 > Steinfort, Um Quai 18:37 | belgium E68 (LETEC) LUXEMBOURG Cloche d'Or 17:45 > FLORENVILLE Place du Miroir - Quai 1 19:29
+  other bus number, kept apart: luxembourg 811 (Régime Général des Transports Routiers) Kirchberg, Gare routière Luxexpo 18:16 > Steinfort, Um Quai 19:07 | belgium E67 (LETEC) LUXEMBOURG Cloche d'Or 18:15 > Bastogne Pépinière 19:57
+  other bus number, kept apart: luxembourg 824 (Régime Général des Transports Routiers) Mersch, Gare routière 6:35 > Centre, Stäreplaz / Étoile (Bus) 7:31 | belgium E68 (LETEC) FLORENVILLE Place du Miroir - Quai 1 6:02 > LUXEMBOURG Cloche d'Or 7:49
+  other bus number, kept apart: luxembourg 824 (Régime Général des Transports Routiers) Mersch, Gare routière 7:05 > Centre, Stäreplaz / Étoile (Bus) 8:01 | belgium E68 (LETEC) FLORENVILLE Place du Miroir - Quai 1 6:32 > LUXEMBOURG Cloche d'Or 8:19
+  other bus number, kept apart: luxembourg 824 (Régime Général des Transports Routiers) Mersch, Gare routière 7:35 > Centre, Stäreplaz / Étoile (Bus) 8:31 | belgium E68 (LETEC) FLORENVILLE Place du Miroir - Quai 1 7:02 > LUXEMBOURG Cloche d'Or 8:49
+  other bus number, kept apart: luxembourg 703 (Régime Général des Transports Routiers) Mt.St.Martin, Auchan PED 7:30 > Luxembourg/Centre, Monterey 8:29 | belgium 751 (LETEC) LONGWY Place Darche Mercy 7:18 > ATHUS Ecoles 7:44
+  other bus number, kept apart: luxembourg T02 (Régime Général des Transports Routiers) Esch-sur-Alzette, Gare routière 7:02 > Lamadelaine, LMA Centre de Lamadelaine 7:34 | belgium 722 (LETEC) BASCHARAGE Bommelscheuer 7:22 > DIFFERT Institut 8:07
+  other bus number, kept apart: luxembourg F01 (Régime Général des Transports Routiers) Arlon, Inst. St. Marie (ISMA) 16:05 > Diekirch, op der Kluuster 17:30 | belgium 241 (LETEC) ARLON TEC - Rue des Genêts 16:05 > ARLON Chemin des Espagnols 202 16:42
+  other bus number, kept apart: luxembourg 732 (Régime Général des Transports Routiers) St. Charles, Eglise 16:46 > Rodange, Gare routière 17:24 | belgium 751 (LETEC) ATHUS Ecoles 16:53 > LONGWY Place Darche Mercy 17:28
+  other bus number, kept apart: luxembourg 14 (TICE) Rodange, Rue Joseph Moscardo 17:11 > Oberkorn, Aquasud 18:03 | belgium 212 (LETEC) Arlon Gare 16:25 > LAMADELAINE Schoul 17:20
+  other bus number, kept apart: luxembourg 812 (Régime Général des Transports Routiers) Eischen, CIPA HPPA 13:07 > Kirchberg, Gare routière Luxexpo 14:03 | belgium 28 (LETEC) ARLON TEC - Rue des Genêts 12:35 > HAGEN Eglise 13:21
+  other bus number, kept apart: luxembourg F04 (Régime Général des Transports Routiers) Insenborn, Duerf 6:35 > Differt, Institut Cardijn 8:00 | belgium 252 (LETEC) LISCHERT Eglise 7:17 > ARLON Espace Semois 7:48
+  other bus number, kept apart: luxembourg 824 (Régime Général des Transports Routiers) Mersch, Gare routière 6:35 > Centre, Stäreplaz / Étoile (Bus) 7:31 | belgium E67 (LETEC) Bastogne Pépinière 6:00 > LUXEMBOURG Cloche d'Or 7:47
+  other bus number, kept apart: luxembourg 824 (Régime Général des Transports Routiers) Mersch, Gare routière 7:05 > Centre, Stäreplaz / Étoile (Bus) 8:01 | belgium E67 (LETEC) Bastogne Pépinière 6:30 > LUXEMBOURG Cloche d'Or 8:17
+  other bus number, kept apart: luxembourg 824 (Régime Général des Transports Routiers) Mersch, Gare routière 7:35 > Centre, Stäreplaz / Étoile (Bus) 8:31 | belgium E67 (LETEC) Bastogne Pépinière 7:00 > LUXEMBOURG Cloche d'Or 8:47
+  other bus number, kept apart: luxembourg F02 (Régime Général des Transports Routiers) Reisdorf, Bei der Gare 6:10 > Arlon, Bon coin 7:54 | belgium 252 (LETEC) LISCHERT Eglise 7:17 > ARLON Espace Semois 7:48
+  other bus number, kept apart: luxembourg 3 (TICE) Rodange, Schwemm 16:23 > Esch-sur-Alzette, Gare routière 17:27 | belgium 722 (LETEC) DIFFERT Institut 16:05 > BASCHARAGE Prince Henri 16:48
+  other bus number, kept apart: luxembourg 822 (Régime Général des Transports Routiers) Centre, Stäreplaz / Étoile (Bus) 18:35 > Schwebach, Pont P&R 19:29 | belgium E67 (LETEC) LUXEMBOURG Cloche d'Or 18:15 > Bastogne Pépinière 19:57
+  other bus number, kept apart: luxembourg 703 (Régime Général des Transports Routiers) Luxembourg/Centre, Monterey 14:46 > Mt.St.Martin, Auchan PED 15:35 | belgium 21 (LETEC) BATTINCOURT Centre 14:57 > ARLON TEC - Rue des Genêts 16:07
+  other bus number, kept apart: luxembourg 703 (Régime Général des Transports Routiers) Luxembourg/Centre, Monterey 15:46 > Mt.St.Martin, Auchan PED 16:45 | belgium 721 (LETEC) DIFFERT Institut 16:05 > MUSSON Eglise 17:08
+  other bus number, kept apart: luxembourg F01 (Régime Général des Transports Routiers) Arlon, Inst. St. Marie (ISMA) 16:05 > Diekirch, op der Kluuster 17:30 | belgium 201 (LETEC) ARLON TEC - Rue des Genêts 16:05 > CHATILLON Cercle Saint-Pierre 16:50
+  other bus number, kept apart: luxembourg F02 (Régime Général des Transports Routiers) Arlon, Bon coin 16:00 > Reisdorf, Bei der Gare 17:52 | belgium E (LETEC) ARLON TEC - Rue Sainte-Croix 15:59 > ARLON Rond-Point du Knappchen 16:15
+  other bus number, kept apart: luxembourg F02 (Régime Général des Transports Routiers) Arlon, Bon coin 16:00 > Reisdorf, Bei der Gare 17:52 | belgium 241 (LETEC) ARLON TEC - Rue des Genêts 16:05 > ARLON Chemin des Espagnols 202 16:42
+  other bus number, kept apart: luxembourg 950 (Régime Général des Transports Routiers) Arlon, Square Astrid 6:08 > Ettelbruck, Gare routière 7:01 | belgium 21 (LETEC) ARLON TEC - Rue des Genêts 6:05 > WEYLER Zoning Artisanal 6:25
+  other bus number, kept apart: luxembourg 950 (Régime Général des Transports Routiers) Arlon, Square Astrid 6:08 > Ettelbruck, Gare routière 7:01 | belgium 16 (LETEC) ARLON TEC - Rue des Genêts 6:06 > VIRTON Gare 7:36
+  other bus number, kept apart: luxembourg 950 (Régime Général des Transports Routiers) Arlon, Square Astrid 6:38 > Ettelbruck, Gare routière 7:31 | belgium E (LETEC) ARLON TEC - Rue Sainte-Croix 6:29 > ARLON Rond-Point du Knappchen 6:45
+  other bus number, kept apart: luxembourg 950 (Régime Général des Transports Routiers) Arlon, Square Astrid 6:38 > Ettelbruck, Gare routière 7:31 | belgium 191 (LETEC) ARLON TEC - Rue des Genêts 6:32 > SAINT-MARD Centre Sportif 7:38
+  other bus number, kept apart: luxembourg 950 (Régime Général des Transports Routiers) Arlon, Square Astrid 7:08 > Ettelbruck, Gare routière 8:05 | belgium 24 (LETEC) ARLON Delhaize 7:06 > STERPENICH Decathlon 7:43
+  other bus number, kept apart: luxembourg 950 (Régime Général des Transports Routiers) Arlon, Square Astrid 7:38 > Ettelbruck, Gare routière 8:35 | belgium 221 (LETEC) FLORENVILLE Gare 6:29 > ARLON ISI 7:50
+  other bus number, kept apart: luxembourg 950 (Régime Général des Transports Routiers) Arlon, Square Astrid 7:38 > Ettelbruck, Gare routière 8:35 | belgium 19 (LETEC) ARLON TEC - Rue des Genêts 7:35 > SAINT-MARD Centre Sportif 8:33
+  other bus number, kept apart: luxembourg 950 (Régime Général des Transports Routiers) Arlon, Square Astrid 7:38 > Ettelbruck, Gare routière 8:35 | belgium 251 (LETEC) HABAY-LA-NEUVE Place Nothomb 7:06 > ARLON Espace Semois 7:53
+  other bus number, kept apart: luxembourg 950 (Régime Général des Transports Routiers) Arlon, Square Astrid 7:38 > Ettelbruck, Gare routière 8:35 | belgium 291 (LETEC) NOTHOMB Eglise 7:13 > ARLON ISI 7:55
+  other bus number, kept apart: luxembourg 950 (Régime Général des Transports Routiers) Arlon, Square Astrid 8:38 > Ettelbruck, Gare routière 9:35 | belgium 19 (LETEC) ARLON TEC - Rue des Genêts 8:35 > SAINT-MARD Centre Sportif 9:33
+  other bus number, kept apart: luxembourg 950 (Régime Général des Transports Routiers) Arlon, Square Astrid 8:38 > Ettelbruck, Gare routière 9:35 | belgium 16 (LETEC) ARLON TEC - Rue des Genêts 8:36 > VIRTON Gare 10:01
+  other bus number, kept apart: luxembourg 950 (Régime Général des Transports Routiers) Arlon, Square Astrid 9:38 > Ettelbruck, Gare routière 10:31 | belgium E (LETEC) ARLON TEC - Rue Sainte-Croix 9:29 > ARLON Rond-Point du Knappchen 9:45
+  other bus number, kept apart: luxembourg 950 (Régime Général des Transports Routiers) Arlon, Square Astrid 9:38 > Ettelbruck, Gare routière 10:31 | belgium 19 (LETEC) ARLON TEC - Rue des Genêts 9:35 > SAINT-MARD Centre Sportif 10:33
+  other bus number, kept apart: luxembourg 950 (Régime Général des Transports Routiers) Arlon, Square Astrid 9:38 > Ettelbruck, Gare routière 10:31 | belgium 16 (LETEC) ARLON TEC - Rue des Genêts 9:36 > VIRTON Gare 11:01
+  other bus number, kept apart: luxembourg 950 (Régime Général des Transports Routiers) Arlon, Square Astrid 10:38 > Ettelbruck, Gare routière 11:31 | belgium E (LETEC) ARLON TEC - Rue Sainte-Croix 10:29 > ARLON Rond-Point du Knappchen 10:45
+  other bus number, kept apart: luxembourg 950 (Régime Général des Transports Routiers) Arlon, Square Astrid 10:38 > Ettelbruck, Gare routière 11:31 | belgium 19 (LETEC) ARLON TEC - Rue des Genêts 10:35 > SAINT-MARD Centre Sportif 11:33
+  other bus number, kept apart: luxembourg 950 (Régime Général des Transports Routiers) Arlon, Square Astrid 10:38 > Ettelbruck, Gare routière 11:31 | belgium 16 (LETEC) ARLON TEC - Rue des Genêts 10:36 > VIRTON Gare 12:01
+  other bus number, kept apart: luxembourg 950 (Régime Général des Transports Routiers) Arlon, Square Astrid 11:38 > Ettelbruck, Gare routière 12:31 | belgium E (LETEC) ARLON TEC - Rue Sainte-Croix 11:29 > ARLON Rond-Point du Knappchen 11:45
+  other bus number, kept apart: luxembourg 950 (Régime Général des Transports Routiers) Arlon, Square Astrid 11:38 > Ettelbruck, Gare routière 12:31 | belgium 19 (LETEC) ARLON TEC - Rue des Genêts 11:35 > SAINT-MARD Centre Sportif 12:33
+  other bus number, kept apart: luxembourg 950 (Régime Général des Transports Routiers) Arlon, Square Astrid 11:38 > Ettelbruck, Gare routière 12:31 | belgium 16 (LETEC) ARLON TEC - Rue des Genêts 11:36 > VIRTON Gare 13:01
+  other bus number, kept apart: luxembourg 950 (Régime Général des Transports Routiers) Arlon, Square Astrid 12:38 > Ettelbruck, Gare routière 13:31 | belgium E (LETEC) ARLON TEC - Rue Sainte-Croix 12:29 > ARLON Rond-Point du Knappchen 12:45
+  other bus number, kept apart: luxembourg 950 (Régime Général des Transports Routiers) Arlon, Square Astrid 12:38 > Ettelbruck, Gare routière 13:31 | belgium 28 (LETEC) ARLON TEC - Rue des Genêts 12:35 > HAGEN Eglise 13:21
+  other bus number, kept apart: luxembourg 950 (Régime Général des Transports Routiers) Arlon, Square Astrid 12:38 > Ettelbruck, Gare routière 13:31 | belgium 201 (LETEC) ARLON TEC - Rue des Genêts 12:38 > CHATILLON La Croix 13:34
+  other bus number, kept apart: luxembourg 950 (Régime Général des Transports Routiers) Arlon, Square Astrid 12:38 > Ettelbruck, Gare routière 13:31 | belgium 19 (LETEC) ARLON TEC - Rue des Genêts 12:35 > SAINT-MARD Centre Sportif 13:33
+  other bus number, kept apart: luxembourg 950 (Régime Général des Transports Routiers) Arlon, Square Astrid 12:38 > Ettelbruck, Gare routière 13:31 | belgium 211 (LETEC) ARLON TEC - Rue des Genêts 12:35 > BATTINCOURT Rue des 7 Fontaines 13:50
+  other bus number, kept apart: luxembourg 950 (Régime Général des Transports Routiers) Arlon, Square Astrid 12:38 > Ettelbruck, Gare routière 13:31 | belgium 16 (LETEC) ARLON TEC - Rue des Genêts 12:36 > VIRTON Gare 14:01
+  other bus number, kept apart: luxembourg 950 (Régime Général des Transports Routiers) Arlon, Square Astrid 13:38 > Ettelbruck, Gare routière 14:31 | belgium E (LETEC) ARLON TEC - Rue Sainte-Croix 13:29 > ARLON Rond-Point du Knappchen 13:45
+  other bus number, kept apart: luxembourg 950 (Régime Général des Transports Routiers) Arlon, Square Astrid 13:38 > Ettelbruck, Gare routière 14:31 | belgium 19 (LETEC) ARLON TEC - Rue des Genêts 13:35 > SAINT-MARD Centre Sportif 14:33
+  other bus number, kept apart: luxembourg 950 (Régime Général des Transports Routiers) Arlon, Square Astrid 13:38 > Ettelbruck, Gare routière 14:31 | belgium 16 (LETEC) ARLON TEC - Rue des Genêts 13:36 > VIRTON Gare 15:01
+  other bus number, kept apart: luxembourg 950 (Régime Général des Transports Routiers) Arlon, Square Astrid 14:38 > Ettelbruck, Gare routière 15:31 | belgium E (LETEC) ARLON TEC - Rue Sainte-Croix 14:29 > ARLON Rond-Point du Knappchen 14:45
+  other bus number, kept apart: luxembourg 950 (Régime Général des Transports Routiers) Arlon, Square Astrid 14:38 > Ettelbruck, Gare routière 15:31 | belgium 19 (LETEC) ARLON TEC - Rue des Genêts 14:35 > SAINT-MARD Centre Sportif 15:33
+== friday: 20 joined trips with 332 hops take the place of 107 trips of luxembourg and 136 of belgium; 0 hops not covered; places where the joined trip changes station 0; 1,616 bytes
+
+== saturday: trips per border section, both directions (luxembourg's feed, belgium's feed, joined)
+  bus     34    0    34   Athus, Douane - Athus, rue du Commerce
+  bus     53    0    53   Bras, Carrefour - Pommerloch, Knauf
+  bus     38    0    38   Deiffelt, Carrefour - Huldange, Schmëtt
+  bus     42    0    42   Frassem, Carrefour - Oberpallen, Op der Breck
+  bus      0   13    13   GRASS Zoning - STERPENICH Decathlon
+  bus     34    0    34   Grass, rue de Kleinbettingen - Sterpenich, rue de Grass
+  bus      0   13    13   STEINFORT Douane - Steinfort, Um Quai
+  rail     1    1     1   Arlon, Gare - Kleinbettingen, Gare
+  rail    36   36    36   Arlon, Gare - Luxembourg, Gare Centrale
+  rail    77   77    77   Athus, Gare - Rodange, Gare
+  rail    16   16    16   Gouvy, Gare - Troisvierges, Gare
+== saturday: doubtful, 102
+  other bus number, kept apart: luxembourg 950 (Régime Général des Transports Routiers) Arlon, Square Astrid 7:38 > Ettelbruck, Gare routière 8:31 | belgium 16 (LETEC) ARLON TEC - Rue des Genêts 7:36 > VIRTON Gare 8:58
+  other bus number, kept apart: luxembourg 950 (Régime Général des Transports Routiers) Arlon, Square Astrid 8:38 > Ettelbruck, Gare routière 9:31 | belgium 16 (LETEC) ARLON TEC - Rue des Genêts 8:36 > VIRTON Gare 9:58
+  other bus number, kept apart: luxembourg 950 (Régime Général des Transports Routiers) Arlon, Square Astrid 9:38 > Ettelbruck, Gare routière 10:31 | belgium 19 (LETEC) ARLON TEC - Rue des Genêts 9:35 > SAINT-MARD Centre Sportif 10:33
+  other bus number, kept apart: luxembourg 950 (Régime Général des Transports Routiers) Arlon, Square Astrid 9:38 > Ettelbruck, Gare routière 10:31 | belgium 16 (LETEC) ARLON TEC - Rue des Genêts 9:36 > VIRTON Gare 10:58
+  other bus number, kept apart: luxembourg 950 (Régime Général des Transports Routiers) Arlon, Square Astrid 10:38 > Ettelbruck, Gare routière 11:31 | belgium 19 (LETEC) ARLON TEC - Rue des Genêts 10:35 > SAINT-MARD Centre Sportif 11:33
+  other bus number, kept apart: luxembourg 950 (Régime Général des Transports Routiers) Arlon, Square Astrid 10:38 > Ettelbruck, Gare routière 11:31 | belgium 16 (LETEC) ARLON TEC - Rue des Genêts 10:36 > VIRTON Gare 11:58
+  other bus number, kept apart: luxembourg 950 (Régime Général des Transports Routiers) Arlon, Square Astrid 11:38 > Ettelbruck, Gare routière 12:31 | belgium 19 (LETEC) ARLON TEC - Rue des Genêts 11:35 > SAINT-MARD Centre Sportif 12:33
+  other bus number, kept apart: luxembourg 950 (Régime Général des Transports Routiers) Arlon, Square Astrid 11:38 > Ettelbruck, Gare routière 12:31 | belgium 16 (LETEC) ARLON TEC - Rue des Genêts 11:36 > VIRTON Gare 12:58
+  other bus number, kept apart: luxembourg 950 (Régime Général des Transports Routiers) Arlon, Square Astrid 12:38 > Ettelbruck, Gare routière 13:31 | belgium 19 (LETEC) ARLON TEC - Rue des Genêts 12:35 > SAINT-MARD Centre Sportif 13:33
+  other bus number, kept apart: luxembourg 950 (Régime Général des Transports Routiers) Arlon, Square Astrid 12:38 > Ettelbruck, Gare routière 13:31 | belgium 16 (LETEC) ARLON TEC - Rue des Genêts 12:36 > VIRTON Gare 13:58
+  other bus number, kept apart: luxembourg 950 (Régime Général des Transports Routiers) Arlon, Square Astrid 13:38 > Ettelbruck, Gare routière 14:31 | belgium 19 (LETEC) ARLON TEC - Rue des Genêts 13:35 > SAINT-MARD Centre Sportif 14:33
+  other bus number, kept apart: luxembourg 950 (Régime Général des Transports Routiers) Arlon, Square Astrid 13:38 > Ettelbruck, Gare routière 14:31 | belgium 16 (LETEC) ARLON TEC - Rue des Genêts 13:36 > VIRTON Gare 14:58
+  other bus number, kept apart: luxembourg 950 (Régime Général des Transports Routiers) Arlon, Square Astrid 14:38 > Ettelbruck, Gare routière 15:31 | belgium 19 (LETEC) ARLON TEC - Rue des Genêts 14:35 > SAINT-MARD Centre Sportif 15:33
+  other bus number, kept apart: luxembourg 950 (Régime Général des Transports Routiers) Arlon, Square Astrid 14:38 > Ettelbruck, Gare routière 15:31 | belgium 16 (LETEC) ARLON TEC - Rue des Genêts 14:36 > VIRTON Gare 15:58
+  other bus number, kept apart: luxembourg 950 (Régime Général des Transports Routiers) Arlon, Square Astrid 15:38 > Ettelbruck, Gare routière 16:31 | belgium 19 (LETEC) ARLON TEC - Rue des Genêts 15:35 > SAINT-MARD Centre Sportif 16:33
+  other bus number, kept apart: luxembourg 950 (Régime Général des Transports Routiers) Arlon, Square Astrid 15:38 > Ettelbruck, Gare routière 16:31 | belgium 16 (LETEC) ARLON TEC - Rue des Genêts 15:36 > VIRTON Gare 16:58
+  other bus number, kept apart: luxembourg 950 (Régime Général des Transports Routiers) Arlon, Square Astrid 16:38 > Ettelbruck, Gare routière 17:31 | belgium 19 (LETEC) ARLON TEC - Rue des Genêts 16:35 > SAINT-MARD Centre Sportif 17:33
+  other bus number, kept apart: luxembourg 950 (Régime Général des Transports Routiers) Arlon, Square Astrid 16:38 > Ettelbruck, Gare routière 17:31 | belgium 16 (LETEC) ARLON TEC - Rue des Genêts 16:36 > VIRTON Gare 17:58
+  other bus number, kept apart: luxembourg 950 (Régime Général des Transports Routiers) Arlon, Square Astrid 17:38 > Ettelbruck, Gare routière 18:31 | belgium 19 (LETEC) ARLON TEC - Rue des Genêts 17:35 > SAINT-MARD Centre Sportif 18:33
+  other bus number, kept apart: luxembourg 950 (Régime Général des Transports Routiers) Arlon, Square Astrid 17:38 > Ettelbruck, Gare routière 18:31 | belgium 16 (LETEC) ARLON TEC - Rue des Genêts 17:36 > VIRTON Gare 18:58
+  other bus number, kept apart: luxembourg 950 (Régime Général des Transports Routiers) Arlon, Square Astrid 18:38 > Ettelbruck, Gare routière 19:31 | belgium 19 (LETEC) ARLON TEC - Rue des Genêts 18:35 > SAINT-MARD Centre Sportif 19:33
+  other bus number, kept apart: luxembourg 950 (Régime Général des Transports Routiers) Arlon, Square Astrid 18:38 > Ettelbruck, Gare routière 19:31 | belgium 16 (LETEC) ARLON TEC - Rue des Genêts 18:36 > VIRTON Gare 19:58
+  other bus number, kept apart: luxembourg 991 (Régime Général des Transports Routiers) Arlon, Square Astrid 12:39 > Colmar-Berg, Usines 13:32 | belgium 19 (LETEC) ARLON TEC - Rue des Genêts 12:35 > SAINT-MARD Centre Sportif 13:33
+  other bus number, kept apart: luxembourg 991 (Régime Général des Transports Routiers) Arlon, Square Astrid 12:39 > Colmar-Berg, Usines 13:32 | belgium 16 (LETEC) ARLON TEC - Rue des Genêts 12:36 > VIRTON Gare 13:58
+  other bus number, kept apart: luxembourg 950 (Régime Général des Transports Routiers) Ettelbruck, Gare routière 8:18 > Arlon, Pl.des Chasseurs Ard. 9:13 | belgium E (LETEC) ARLON TEC - Rue Sainte-Croix 8:59 > ARLON Rond-Point du Knappchen 9:15
+  other bus number, kept apart: luxembourg 950 (Régime Général des Transports Routiers) Ettelbruck, Gare routière 9:18 > Arlon, Pl.des Chasseurs Ard. 10:13 | belgium E (LETEC) ARLON TEC - Rue Sainte-Croix 9:59 > ARLON Rond-Point du Knappchen 10:15
+  other bus number, kept apart: luxembourg 950 (Régime Général des Transports Routiers) Ettelbruck, Gare routière 10:18 > Arlon, Pl.des Chasseurs Ard. 11:13 | belgium E (LETEC) ARLON TEC - Rue Sainte-Croix 10:59 > ARLON Rond-Point du Knappchen 11:15
+  other bus number, kept apart: luxembourg 950 (Régime Général des Transports Routiers) Ettelbruck, Gare routière 11:18 > Arlon, Pl.des Chasseurs Ard. 12:13 | belgium E (LETEC) ARLON TEC - Rue Sainte-Croix 11:59 > ARLON Rond-Point du Knappchen 12:15
+  other bus number, kept apart: luxembourg 950 (Régime Général des Transports Routiers) Ettelbruck, Gare routière 12:18 > Arlon, Pl.des Chasseurs Ard. 13:13 | belgium E (LETEC) ARLON TEC - Rue Sainte-Croix 12:59 > ARLON Rond-Point du Knappchen 13:15
+  other bus number, kept apart: luxembourg 950 (Régime Général des Transports Routiers) Ettelbruck, Gare routière 13:18 > Arlon, Pl.des Chasseurs Ard. 14:13 | belgium E (LETEC) ARLON TEC - Rue Sainte-Croix 13:59 > ARLON Rond-Point du Knappchen 14:15
+  other bus number, kept apart: luxembourg 950 (Régime Général des Transports Routiers) Ettelbruck, Gare routière 14:18 > Arlon, Pl.des Chasseurs Ard. 15:13 | belgium E (LETEC) ARLON TEC - Rue Sainte-Croix 14:59 > ARLON Rond-Point du Knappchen 15:15
+  other bus number, kept apart: luxembourg 950 (Régime Général des Transports Routiers) Ettelbruck, Gare routière 15:18 > Arlon, Pl.des Chasseurs Ard. 16:13 | belgium E (LETEC) ARLON TEC - Rue Sainte-Croix 15:59 > ARLON Rond-Point du Knappchen 16:15
+  other bus number, kept apart: luxembourg 950 (Régime Général des Transports Routiers) Ettelbruck, Gare routière 16:18 > Arlon, Pl.des Chasseurs Ard. 17:13 | belgium E (LETEC) ARLON TEC - Rue Sainte-Croix 16:59 > ARLON Rond-Point du Knappchen 17:15
+  other bus number, kept apart: luxembourg 950 (Régime Général des Transports Routiers) Ettelbruck, Gare routière 17:18 > Arlon, Pl.des Chasseurs Ard. 18:13 | belgium E (LETEC) ARLON TEC - Rue Sainte-Croix 17:59 > ARLON Rond-Point du Knappchen 18:15
+  other bus number, kept apart: luxembourg 950 (Régime Général des Transports Routiers) Arlon, Square Astrid 8:38 > Ettelbruck, Gare routière 9:31 | belgium 22 (LETEC) ARLON Clinique 8:33 > FLORENVILLE Gare 9:35
+  other bus number, kept apart: luxembourg 950 (Régime Général des Transports Routiers) Arlon, Square Astrid 8:38 > Ettelbruck, Gare routière 9:31 | belgium A (LETEC) ARLON TEC - Rue des Genêts 8:20 > ARLON Hydrion 1 8:43
+  other bus number, kept apart: luxembourg 950 (Régime Général des Transports Routiers) Arlon, Square Astrid 8:38 > Ettelbruck, Gare routière 9:31 | belgium 24 (LETEC) STERPENICH Decathlon 8:14 > ARLON Delhaize 8:48
+  other bus number, kept apart: luxembourg 950 (Régime Général des Transports Routiers) Arlon, Square Astrid 9:38 > Ettelbruck, Gare routière 10:31 | belgium 22 (LETEC) ARLON Clinique 9:33 > FLORENVILLE Gare 10:35
+  other bus number, kept apart: luxembourg 950 (Régime Général des Transports Routiers) Arlon, Square Astrid 9:38 > Ettelbruck, Gare routière 10:31 | belgium 25 (LETEC) ARLON Clinique 9:35 > HABAY-LA-NEUVE Place Nothomb 10:22
+  other bus number, kept apart: luxembourg 950 (Régime Général des Transports Routiers) Arlon, Square Astrid 9:38 > Ettelbruck, Gare routière 10:31 | belgium A (LETEC) ARLON TEC - Rue des Genêts 9:20 > ARLON Hydrion 1 9:43
+  other bus number, kept apart: luxembourg 950 (Régime Général des Transports Routiers) Arlon, Square Astrid 10:38 > Ettelbruck, Gare routière 11:31 | belgium 22 (LETEC) ARLON Clinique 10:33 > FLORENVILLE Gare 11:35
+  other bus number, kept apart: luxembourg 950 (Régime Général des Transports Routiers) Arlon, Square Astrid 10:38 > Ettelbruck, Gare routière 11:31 | belgium A (LETEC) ARLON TEC - Rue des Genêts 10:20 > ARLON Hydrion 1 10:43
+  other bus number, kept apart: luxembourg 950 (Régime Général des Transports Routiers) Arlon, Square Astrid 10:38 > Ettelbruck, Gare routière 11:31 | belgium 24 (LETEC) STERPENICH Decathlon 10:14 > ARLON Delhaize 10:48
+  other bus number, kept apart: luxembourg 950 (Régime Général des Transports Routiers) Arlon, Square Astrid 11:38 > Ettelbruck, Gare routière 12:31 | belgium 22 (LETEC) ARLON Clinique 11:33 > FLORENVILLE Gare 12:35
+  other bus number, kept apart: luxembourg 950 (Régime Général des Transports Routiers) Arlon, Square Astrid 11:38 > Ettelbruck, Gare routière 12:31 | belgium 25 (LETEC) ARLON Clinique 11:35 > HABAY-LA-NEUVE Place Nothomb 12:22
+  other bus number, kept apart: luxembourg 950 (Régime Général des Transports Routiers) Arlon, Square Astrid 11:38 > Ettelbruck, Gare routière 12:31 | belgium A (LETEC) ARLON TEC - Rue des Genêts 11:20 > ARLON Hydrion 1 11:43
+  other bus number, kept apart: luxembourg 950 (Régime Général des Transports Routiers) Arlon, Square Astrid 12:38 > Ettelbruck, Gare routière 13:31 | belgium 22 (LETEC) ARLON Clinique 12:33 > FLORENVILLE Gare 13:35
+  other bus number, kept apart: luxembourg 950 (Régime Général des Transports Routiers) Arlon, Square Astrid 12:38 > Ettelbruck, Gare routière 13:31 | belgium A (LETEC) ARLON TEC - Rue des Genêts 12:20 > ARLON Hydrion 1 12:43
+  other bus number, kept apart: luxembourg 950 (Régime Général des Transports Routiers) Arlon, Square Astrid 12:38 > Ettelbruck, Gare routière 13:31 | belgium 24 (LETEC) STERPENICH Decathlon 12:14 > ARLON Delhaize 12:48
+  other bus number, kept apart: luxembourg 950 (Régime Général des Transports Routiers) Arlon, Square Astrid 13:38 > Ettelbruck, Gare routière 14:31 | belgium 22 (LETEC) ARLON Clinique 13:33 > FLORENVILLE Gare 14:35
+  other bus number, kept apart: luxembourg 950 (Régime Général des Transports Routiers) Arlon, Square Astrid 13:38 > Ettelbruck, Gare routière 14:31 | belgium 25 (LETEC) ARLON Clinique 13:35 > HABAY-LA-NEUVE Place Nothomb 14:22
+  other bus number, kept apart: luxembourg 950 (Régime Général des Transports Routiers) Arlon, Square Astrid 13:38 > Ettelbruck, Gare routière 14:31 | belgium A (LETEC) ARLON TEC - Rue des Genêts 13:20 > ARLON Hydrion 1 13:43
+  other bus number, kept apart: luxembourg 950 (Régime Général des Transports Routiers) Arlon, Square Astrid 14:38 > Ettelbruck, Gare routière 15:31 | belgium 22 (LETEC) ARLON Clinique 14:33 > FLORENVILLE Gare 15:35
+  other bus number, kept apart: luxembourg 950 (Régime Général des Transports Routiers) Arlon, Square Astrid 14:38 > Ettelbruck, Gare routière 15:31 | belgium A (LETEC) ARLON TEC - Rue des Genêts 14:20 > ARLON Hydrion 1 14:43
+  other bus number, kept apart: luxembourg 950 (Régime Général des Transports Routiers) Arlon, Square Astrid 14:38 > Ettelbruck, Gare routière 15:31 | belgium 24 (LETEC) STERPENICH Decathlon 14:14 > ARLON Delhaize 14:48
+  other bus number, kept apart: luxembourg 950 (Régime Général des Transports Routiers) Arlon, Square Astrid 15:38 > Ettelbruck, Gare routière 16:31 | belgium 22 (LETEC) ARLON Clinique 15:33 > FLORENVILLE Gare 16:35
+  other bus number, kept apart: luxembourg 950 (Régime Général des Transports Routiers) Arlon, Square Astrid 15:38 > Ettelbruck, Gare routière 16:31 | belgium 25 (LETEC) ARLON Clinique 15:35 > HABAY-LA-NEUVE Place Nothomb 16:22
+  other bus number, kept apart: luxembourg 950 (Régime Général des Transports Routiers) Arlon, Square Astrid 15:38 > Ettelbruck, Gare routière 16:31 | belgium A (LETEC) ARLON TEC - Rue des Genêts 15:20 > ARLON Hydrion 1 15:43
+  other bus number, kept apart: luxembourg 950 (Régime Général des Transports Routiers) Arlon, Square Astrid 16:38 > Ettelbruck, Gare routière 17:31 | belgium 22 (LETEC) ARLON Clinique 16:33 > FLORENVILLE Gare 17:35
+  other bus number, kept apart: luxembourg 950 (Régime Général des Transports Routiers) Arlon, Square Astrid 16:38 > Ettelbruck, Gare routière 17:31 | belgium A (LETEC) ARLON TEC - Rue des Genêts 16:20 > ARLON Hydrion 1 16:43
+== saturday: 9 joined trips with 191 hops take the place of 47 trips of luxembourg and 92 of belgium; 0 hops not covered; places where the joined trip changes station 0; 1,320 bytes
+
+== sunday: trips per border section, both directions (luxembourg's feed, belgium's feed, joined)
+  bus     22    0    22   Bras, Carrefour - Pommerloch, Knauf
+  bus     15    0    15   Deiffelt, Carrefour - Huldange, Schmëtt
+  bus     24    0    24   Frassem, Carrefour - Oberpallen, Op der Breck
+  bus     16    0    16   Grass, rue de Kleinbettingen - Sterpenich, rue de Grass
+  rail     1    1     1   Arlon, Gare - Kleinbettingen, Gare
+  rail    36   36    36   Arlon, Gare - Luxembourg, Gare Centrale
+  rail    61   61    61   Athus, Gare - Rodange, Gare
+  rail    16   16    16   Gouvy, Gare - Troisvierges, Gare
+== sunday: doubtful, 9
+  other bus number, kept apart: luxembourg 950 (Régime Général des Transports Routiers) Arlon, Square Astrid 12:38 > Ettelbruck, Gare routière 13:31 | belgium 16 (LETEC) ARLON TEC - Rue des Genêts 12:36 > VIRTON Gare 13:57
+  other bus number, kept apart: luxembourg 950 (Régime Général des Transports Routiers) Arlon, Square Astrid 14:38 > Ettelbruck, Gare routière 15:31 | belgium 16 (LETEC) ARLON TEC - Rue des Genêts 14:36 > VIRTON Gare 15:57
+  other bus number, kept apart: luxembourg 950 (Régime Général des Transports Routiers) Arlon, Square Astrid 16:38 > Ettelbruck, Gare routière 17:31 | belgium 19 (LETEC) ARLON TEC - Rue des Genêts 16:35 > SAINT-MARD Centre Sportif 17:33
+  other bus number, kept apart: luxembourg 950 (Régime Général des Transports Routiers) Arlon, Square Astrid 16:38 > Ettelbruck, Gare routière 17:31 | belgium 16 (LETEC) ARLON TEC - Rue des Genêts 16:36 > VIRTON Gare 17:57
+  other bus number, kept apart: luxembourg 950 (Régime Général des Transports Routiers) Arlon, Square Astrid 18:38 > Ettelbruck, Gare routière 19:31 | belgium 16 (LETEC) ARLON TEC - Rue des Genêts 18:36 > VIRTON Gare 19:57
+  other bus number, kept apart: luxembourg 991 (Régime Général des Transports Routiers) Arlon, Square Astrid 12:39 > Colmar-Berg, Usines 13:32 | belgium 16 (LETEC) ARLON TEC - Rue des Genêts 12:36 > VIRTON Gare 13:57
+  other bus number, kept apart: luxembourg 950 (Régime Général des Transports Routiers) Arlon, Square Astrid 10:38 > Ettelbruck, Gare routière 11:31 | belgium 22 (LETEC) ARLON Clinique 10:33 > FLORENVILLE Gare 11:35
+  other bus number, kept apart: luxembourg 950 (Régime Général des Transports Routiers) Arlon, Square Astrid 14:38 > Ettelbruck, Gare routière 15:31 | belgium 22 (LETEC) ARLON Clinique 14:33 > FLORENVILLE Gare 15:35
+  other bus number, kept apart: luxembourg 950 (Régime Général des Transports Routiers) Arlon, Square Astrid 18:38 > Ettelbruck, Gare routière 19:31 | belgium 22 (LETEC) ARLON Clinique 18:33 > FLORENVILLE Gare 19:35
+== sunday: 9 joined trips with 191 hops take the place of 45 trips of luxembourg and 78 of belgium; 0 hops not covered; places where the joined trip changes station 0; 1,296 bytes
