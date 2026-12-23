@@ -279,16 +279,17 @@ function renderLegend() {
       part.append(label, bar, ends); scale.append(part);
     }
   }
-  const wanted = wantedJobs().length;
+  const wanted = wantedJobs().length, stripes = drawn && drawn.guessed ? "<span class=\"swatch striped\"></span> striped: estimate, exact times follow." : "";
   if (!hasValues()) {
     note.textContent = !state.places.length ? "Choose a place to colour the map. " : !wanted ? (heldBack ? "Not calculated: see the note under Places." : "Every place has weight 0.") : !shares ? "No hour counts: give a daypart hours and a weight." : "Calculating…";
     if (!state.places.length) note.innerHTML = "Choose a place to colour the map. <span class=\"swatch\" style=\"background:" + settings.notCalculatedYetColour + "\"></span> the tiles, without travel times yet.";
-    if (note.textContent === "Calculating…") note.innerHTML = "Calculating… <span class=\"swatch\" style=\"background:" + settings.notCalculatedYetColour + "\"></span> not calculated yet.";
+    if (note.textContent === "Calculating…") note.innerHTML = "Calculating… <span class=\"swatch\" style=\"background:" + settings.notCalculatedYetColour + "\"></span> not calculated yet." + (stripes ? "<br>" + stripes : "");
     return;
   }
   const parts = [nightCounts() ? "Average travel time from door to door, with walking and waiting, nights included. A journey by day is often shorter." : "Average travel time from door to door, with walking and waiting."];
   if (longestShown()) parts.unshift("Each tile shows the time of whoever travels longest.");
   if (filterInForce()) parts.unshift("<b>Within " + timeText(filterInForce()) + ".</b> <span class=\"swatch\" style=\"background:" + settings.filterRestColour + "\"></span> everything beyond.");
+  if (stripes) parts.unshift(stripes);
   if (countedJobs.length < wanted) parts.push("So far " + countedJobs.length + " of " + wanted + " places are in.");
   note.innerHTML = parts.join(" ");
 }
@@ -682,10 +683,12 @@ async function selectPoint(latitude, longitude, name, moveMap) {
 // pointer just says how many places count. A long list keeps only its sums, so there the places are not named at all.
 // Whether hours of the night (23 to 5) are among those that count now.
 const nightCounts = () => Boolean(shares) && [23, 0, 1, 2, 3, 4].some((hour) => shares[hour] > 0);
+// Rounded and never without "about": to 5 minutes, from three hours on to 15.
+const guessText = (minutes) => { const step = minutes < 180 ? 5 : 15; return "<b>about " + minutesText(Math.max(step, Math.round(minutes / step) * step)) + "</b> (estimate)"; };
 function valueLines(tile, detailed) {
   const lines = [], value = valueAt(tile, !detailed);
-  if (!hasValues()) return lines;
-  if (value === null) return ["calculating…"];
+  if (!hasValues() && !(drawn && drawn.guessed)) return lines;
+  if (value === null) { const guess = regionMap.guessAt(tile); return guess === null ? ["calculating…"] : [guessText(guess), "exact time is being calculated…"]; }
   const counted = jobsAt(tile, !detailed), many = counted.length > settings.placesNamedPerTile;
   // The number is a mean over many departures, not one journey: the card and the tooltip say so beside it.
   lines.push("<b>" + minutesText(value) + "</b>" + (value === value ? (longestShown() ? " for the longest trip, on average" : " on average") + (nightCounts() ? ", nights included" : nightIsApart() ? " by day" : "") : ""));
@@ -1065,6 +1068,7 @@ async function start() {
       if (!regionMap) return;
       if (what === "tiles") { drawSoon(); return; }
       if (what === "values" || what === "done") showValuesSoon();
+      if (what === "guesses") { drawSoon(); return; }
       if (what === "failed" || what === "search") { renderStartNote(); renderCalculations(); markLongRun(regionMap.searchesLeft() > settings.placesNamedPerTile || Boolean(regionMap.listProgress())); }
       if (what === "done") { offerOtherDirection(); renderSwitches(); setTimeout(renderStoredNote, 1500); if (state.places.length) loadStationNames(); }
       renderStatus();

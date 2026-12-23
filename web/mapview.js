@@ -10,6 +10,17 @@ export const GERMAN_CREDITS = "timetable <a href=\"https://www.delfi.de\" target
 export const CREDITS = "Walking paths: © <a href=\"https://www.openstreetmap.org/copyright\" target=\"_blank\" rel=\"noopener\">OpenStreetMap contributors</a> · " +
   "Search: <a href=\"https://photon.komoot.io\" target=\"_blank\" rel=\"noopener\">Photon by komoot</a>";
 
+// Estimated tiles have the colour of their estimate under pale stripes, so that they cannot be taken for finished ones.
+export const STRIPED = "striped ";
+const STRIPE_EVERY = 7, STRIPE_WIDTH = 2, STRIPE_PALENESS = 0.6;                    // in screen points; how far the stripe goes towards white
+const partsOfColour = (colour) => (colour.startsWith("#") ? [1, 3, 5].map((at) => parseInt(colour.slice(at, at + 2), 16)) : colour.match(/\d+/g).map(Number)), stripeOn = (parts) => parts.map((part) => Math.round(part + (255 - part) * STRIPE_PALENESS));
+function stripedPattern(context, colour, perScreenPoint) {
+  const size = Math.max(4, Math.round(STRIPE_EVERY * perScreenPoint)), width = Math.max(1, Math.round(STRIPE_WIDTH * perScreenPoint)), piece = document.createElement("canvas"), plain = colour.slice(STRIPED.length);
+  piece.width = piece.height = size; const into = piece.getContext("2d"); into.fillStyle = plain; into.fillRect(0, 0, size, size); into.fillStyle = "rgb(" + stripeOn(partsOfColour(plain)).join(",") + ")";
+  for (let row = 0; row < size; row++) for (let at = 0; at < size; at++) if ((at + row) % size < width) into.fillRect(at, row, 1, 1);
+  return context.createPattern(piece, "repeat");
+}
+
 // handlers: { onSelect(latitude, longitude), onPoint(latitude, longitude, x, y), onPointLeft(), onMoved(), onBackground(isAvailable) }
 export function createMapView(container, handlers) {
   // The map is drawn with WebGL; without it the library only throws a piece of JSON.
@@ -136,11 +147,12 @@ export function createMapView(container, handlers) {
     // large neighbours. So the large one is stamped first, under everything, in the colour of the middle one of its seven.
     paintStamps(box, longitudesE7, heights, colourNumbers, colourList, cornersOfTile, kinds, isMiddleOfSeven) {
       const mercator = (latitude) => Math.log(Math.tan(Math.PI / 4 + Math.max(-85, Math.min(85, latitude)) * Math.PI / 360));
-      const top = mercator(box.north), bottom = mercator(box.south), { width, height, acrossFactor } = this.pictureOf(box), downFactor = height / (top - bottom);
+      const top = mercator(box.north), bottom = mercator(box.south), { width, height, acrossFactor, perScreenPoint } = this.pictureOf(box), downFactor = height / (top - bottom);
       hexagonCanvas.width = width; hexagonCanvas.height = height;
       const context = hexagonCanvas.getContext("2d"), image = context.createImageData(width, height), pixels = new Uint32Array(image.data.buffer);
-      const inks = colourList.map((colour) => { if (!colour) return 0;                // 0: tiles of this colour are left out
-        const parts = colour.startsWith("#") ? [1, 3, 5].map((at) => parseInt(colour.slice(at, at + 2), 16)) : colour.match(/\d+/g).map(Number); return (0xFF000000 | (parts[2] << 16) | (parts[1] << 8) | parts[0]) >>> 0; });
+      const inkOf = ([red, green, blue]) => (0xFF000000 | (blue << 16) | (green << 8) | red) >>> 0, plainOf = (colour) => partsOfColour(colour.replace(STRIPED, ""));
+      const inks = colourList.map((colour) => (colour ? inkOf(plainOf(colour)) : 0)), stripeInks = colourList.map((colour) => (colour && colour.startsWith(STRIPED) ? inkOf(stripeOn(plainOf(colour))) : 0));                // 0: tiles of this colour are left out
+      const stripeEvery = Math.max(4, Math.round(STRIPE_EVERY * perScreenPoint)), stripeWidth = Math.max(1, Math.round(STRIPE_WIDTH * perScreenPoint));
       const westE7 = box.west * 1e7, eastE7 = box.east * 1e7, acrossE7 = acrossFactor / 1e7, middleE7 = (westE7 + eastE7) / 2, middleHeight = (top + bottom) / 2;
       if (stamped.length < heights.length) stamped = new Uint32Array(Math.ceil(heights.length * 1.25));
       let foundCount = 0; const nearestOfKind = [-1, -1, -1], distanceOfKind = [Infinity, Infinity, Infinity];
@@ -177,13 +189,13 @@ export function createMapView(container, handlers) {
       for (const [tilesNow, isUnder] of [[under, true], [found, false]]) {
         for (let number = 0; number < tilesNow.length; number++) {
           const tile = tilesNow[number];
-          const rows = rowsOfKind[kinds && !isUnder ? kinds[tile] : 0], middleAcross = Math.round((longitudesE7[tile] - westE7) * acrossE7), middleDown = Math.round((top - heights[tile]) * downFactor), ink = inks[colourNumbers[tile]];
+          const rows = rowsOfKind[kinds && !isUnder ? kinds[tile] : 0], middleAcross = Math.round((longitudesE7[tile] - westE7) * acrossE7), middleDown = Math.round((top - heights[tile]) * downFactor), ink = inks[colourNumbers[tile]], stripeInk = stripeInks[colourNumbers[tile]];
           if (!ink) continue;
           for (let part = 0; part < rows.length; part += 3) {
             const row = middleDown + rows[part];
             if (row < 0 || row >= height) continue;
             const end = row * width + Math.min(width, middleAcross + rows[part + 2]);
-            for (let at = row * width + Math.max(0, middleAcross + rows[part + 1]); at < end; at++) pixels[at] = ink;
+            for (let at = row * width + Math.max(0, middleAcross + rows[part + 1]); at < end; at++) pixels[at] = stripeInk && (at - row * width + row) % stripeEvery < stripeWidth ? stripeInk : ink;
           }
         }
       }
@@ -207,7 +219,8 @@ export function createMapView(container, handlers) {
       const batch = 300;
       for (const layer of layers) for (const [colour, list] of layer) {
         const outlined = drawOutlines && !layer.withoutLines;
-        context.fillStyle = colour; context.strokeStyle = outlined ? "rgba(255,255,255,0.3)" : colour; context.lineWidth = outlined ? 1 : 0.8;
+        const ink = colour.startsWith(STRIPED) ? stripedPattern(context, colour, perScreenPoint) : colour;
+        context.fillStyle = ink; context.strokeStyle = outlined ? "rgba(255,255,255,0.3)" : ink; context.lineWidth = outlined ? 1 : 0.8;
         for (let first = 0; first < list.length; first += batch) {
           context.beginPath();
           for (let number = first, end = Math.min(list.length, first + batch); number < end; number++) {

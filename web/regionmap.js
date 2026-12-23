@@ -13,6 +13,7 @@ import { createPlaceTimes } from "./several.js";
 import { fetchDataFile, downloadJson, numbersOfSteps, readContainerDirectory, release, unpackStream, usualSpeed } from "./data.js";
 import { mercatorHeight } from "./tiles.js";
 import { openKeptSearches } from "./keptsearches.js";
+import { STRIPED } from "./mapview.js";
 
 const h3 = globalThis.h3, CLASSES = ["a", "b", "c"], HOURS = 24, SPAN = 2 ** 19;       // 18 bits for the place in the region, one for the size
 const numberOf = (region, position, isSmall) => region * SPAN + position * 2 + (isSmall ? 1 : 0), regionOf = (tile) => Math.floor(tile / SPAN), positionOf = (tile) => (tile % SPAN) >> 1, isSmallTile = (tile) => tile % 2 === 1;
@@ -28,7 +29,7 @@ export const isPhoneDevice = () => Boolean((globalThis.matchMedia && matchMedia(
 
 // getRegions(): resolves to what regions.js read (the timetables cut into regions).
 // onChange(what): "tiles", "values" (new values somewhere), "done" (everything in view is there), "search" (progress), "failed".
-export async function createRegionMap({ mapView, isPhone, getRegions, onChange, isTogether = () => false, folder = "regions/" }) {
+export async function createRegionMap({ mapView, isPhone, getRegions, onChange, isTogether = () => false, estimate = null, folder = "regions/" }) {
   const limits = isPhone ? { isPhone, workers: 2, helpers: 2, tiles: 300000, megabytes: 90, searches: 6, idleMilliseconds: 20000, unpacked: 60, keptMegabytes: 200 }
     : { isPhone, workers: Math.max(1, Math.min(4, (navigator.hardwareConcurrency || 2) - 1)), helpers: 3, tiles: 700000, megabytes: 180, searches: 40, idleMilliseconds: 180000, unpacked: 150, keptMegabytes: 600 };
   const orderLoading = fetchDataFile(folder + "stations-map.bin").then(numbersOfSteps), shapesLoading = fetchDataFile(folder + "shapes.bin").then(readContainerDirectory), index = await downloadJson(folder + "index.json");
@@ -350,7 +351,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
     const now = performance.now(); let group = null;                        // group: the work of one region that is sent together: key -> classes
     if (isLong()) {
       for (const [region, name] of neededChunks()) { const chunk = chunkOf(region, name); chunk.seenAt = now; loadShape(region); if (!chunk.geometry && !chunk.isAsked) { chunk.isAsked = true; workerFor(region).postMessage({ type: "load", region, classes: [name] }); } }
-      lists.look(); forgetFarChunks(now); checkDone(); return;
+      lists.look(); lookForGuesses(); forgetFarChunks(now); checkDone(); return;
     }
     const sendGroup = () => { if (group) for (const [key, classes] of group.classesOf) sendWork(searches.get(key), group.region, classes); group = null; };
     for (const [region, name] of neededChunks()) {
@@ -419,9 +420,9 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
   function checkDone() { if (state.isDone || !isComplete()) return; state.isDone = true; state.marks.settled.push(performance.now() - state.marks.movedAt); if (state.marks.settled.length > 100) state.marks.settled.shift(); packWhenQuiet(); onChange("done"); readyForPlaces(); clearTimeout(restTimer); restTimer = setTimeout(() => { if (state.isDone) workers.forEach((worker, number) => { heldBy[number] = new Map(); worker.postMessage({ type: "rest" }); }); }, 3000); }
   // What is out of view goes when much is held, the oldest first: the times at the stations stay, so coming back needs no search.
   const bytesOf = (chunk) => (chunk.geometry ? 40 * chunk.geometry.count : 0) + [...chunk.minutes.values()].reduce((sum, own) => sum + own.byteLength, 0) + (chunk.sums && chunk.sums.placeCount > 1 ? 96 * chunk.sums.tileCount : 0);
-  function releaseChunk({ geometry, minutes, sums, values, colours }) {
+  function releaseChunk({ geometry, minutes, sums, values, colours, guess }) {
     if (sums && sums.release) sums.release();
-    release(...minutes.values(), values, colours, ...[geometry, ...Object.values(geometry.drawn)].flatMap((one) => Object.values(one).filter(ArrayBuffer.isView)));
+    release(...minutes.values(), values, colours, ...(guess ? [guess.values, guess.colours] : []), ...[geometry, ...Object.values(geometry.drawn)].flatMap((one) => Object.values(one).filter(ArrayBuffer.isView)));
   }
   function forgetFarChunks(now) {
     let held = 0, bytes = 0; const old = [];
@@ -434,7 +435,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
 
   // ---- values and colours ---------------------------------------------------------------------------------------------
   // How values become colours is the page's business: { mark, shares, longest: { parts } or null, coloursMark, coloursOf(values) }.
-  function setShown(next) { shown = next; }
+  function setShown(next) { shown = next; lookForGuesses(); }
   const timesOf = (chunk, parts) => { if (!chunk.times) chunk.times = createPlaceTimes(settings.noConnectionMinutes); for (const key of chunk.sums ? chunk.sums.keys() : []) if (chunk.minutes.has(key) && !chunk.times.has(key, parts)) chunk.times.put(key, chunk.minutes.get(key), parts); return chunk.times; };
   function valuesOf(chunk) {
     if (!chunk.sums || !shown.shares || !chunk.sums.placeCount) return chunk.values;
@@ -459,6 +460,29 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
   // The value of a tile: a number (NaN: no connection), or null while it is not there. orShown: that of the tile standing for it will do.
   function valueAt(tile, orShown) { const place = orShown ? shownPlaceOf(tile) : placeOf(tile), values = place && valuesOf(place.chunk); return values ? values[place.at] : null; }
 
+  // ---- estimates first (long lists) ------------------------------------------------------------------------------------
+  // estimate: { isOn(), canSay(jobs, shares), ready(jobs): promise, valuesOf(jobs, region, geometry): Float32Array of minutes }. An estimate is held apart from
+  // the values: only the painting and guessAt() know it, so nothing that ranks, compares or filters can take it for a value. It goes as soon as the
+  // tiles of its chunk are worked out. A list that has changed by a few places only keeps its old picture, which is nearer to the new one.
+  let guessesFor = "", guessesReady = false;
+  const guessMark = () => viewName + "\n" + (shown.shares ? shown.shares.join() : "") + "\n" + [...target].map(([key, job]) => key + "*" + job.weight).join("\n");
+  const isNearlyRight = ({ sums }) => { if (!sums || !sums.placeCount) return false; let same = 0, all = 0; for (const [key, { weight }] of target) { same += Math.min(weight, sums.weightOf(key)); all += Math.max(weight, sums.weightOf(key)); } for (const key of sums.keys()) if (!target.has(key)) all += sums.weightOf(key); return same >= settings.pictureKeptFromShare * all; };
+  function lookForGuesses() {
+    if (!estimate || !estimate.isOn() || !isLong() || !shown.shares || shown.longest) return;
+    const jobs = [...target.values()]; if (!estimate.canSay(jobs, shown.shares)) return;
+    const mark = guessMark();
+    if (guessesFor !== mark) { guessesFor = mark; guessesReady = false; estimate.ready(jobs).then(() => { if (guessesFor === mark) { guessesReady = true; lookForGuesses(); } }, () => {}); return; }    // without an estimate the page is as before
+    if (!guessesReady) return;
+    let isNew = false;
+    for (const [region, name] of neededChunks()) {
+      const chunk = chunkOf(region, name); if (!chunk.geometry || isUpToDate(chunk) || isNearlyRight(chunk) || chunk.guess && chunk.guess.mark === mark) continue;
+      const values = estimate.valuesOf(jobs, region, chunk.geometry); if (values) { chunk.guess = { mark, values, colours: null, coloursFor: "" }; isNew = true; }
+    }
+    if (isNew) { if (!state.marks.firstGuess) state.marks.firstGuess = performance.now(); onChange("guesses"); }
+  }
+  const guessOf = (chunk) => { const { guess } = chunk; if (!guess) return null; if (isUpToDate(chunk) || guess.mark !== guessMark() || !estimate.isOn()) { chunk.guess = null; return null; } return guess; };
+  function guessedColours(guess) { if (guess.coloursFor !== shown.coloursMark || !guess.colours) { guess.colours = shown.coloursOf(guess.values); guess.coloursFor = shown.coloursMark; } return guess.colours; }
+
   // ---- painting -----------------------------------------------------------------------------------------------------
   let drawn = null, held = null;
   // The lists handed to the painter, made once and used again: a picture a second would otherwise leave tens of megabytes behind.
@@ -470,22 +494,24 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
   function paint({ colours, waitingNumber }, evenIfUnmoved, whileMoving) {
     const visible = mapView.box(0), zoom = mapView.map.getZoom();
     if (!evenIfUnmoved && drawn && (whileMoving ? Math.abs(drawn.zoom - zoom) < settings.zoomChangeThatRepaintsWhileMoving : drawn.zoom === zoom) && visible.west >= drawn.box.west && visible.east <= drawn.box.east && visible.south >= drawn.box.south && visible.north <= drawn.box.north) return false;
+    const plainCount = colours.length; colours = [...colours, ...colours.map((colour) => colour && STRIPED + colour)];
     const began = performance.now(), into = mapView.box(settings.paintedMarginShare), finest = levelOfZoom(zoom), pieces = [];
     // Every region as fine as it is ready, at most as fine as the zoom asks; coarser cells are painted first.
     for (const region of regionsIn(into)) {
       const held = chunks.get(region); if (!held) continue;
       let ready = 6;
-      for (const name of classesOfLevel(finest)) { if (!index.regions[region][name]) { ready++; continue; } const one = held[name]; if (!one || !one.geometry || (target.size && !valuesOf(one) && ready > 6)) break; ready++; }
+      for (const name of classesOfLevel(finest)) { if (!index.regions[region][name]) { ready++; continue; } const one = held[name]; if (!one || !one.geometry || (target.size && !guessOf(one) && !valuesOf(one) && ready > 6)) break; ready++; }
       if (ready > 6) for (const name of classesOfLevel(ready)) if (held[name] && held[name].geometry) pieces.push({ chunk: held[name], ready });
     }
     pieces.sort((one, other) => one.ready - other.ready);
     const count = pieces.reduce((sum, { chunk }) => sum + chunk.geometry.count, 0), { longitudes, heights, numbers, kinds } = roomFor(count), owners = [];
-    let at = 0, coloured = 0;
+    let at = 0, coloured = 0, guessed = 0;
     for (const { chunk, ready } of pieces) {
       const { geometry } = chunk, own = geometry.drawn[ready], length = geometry.count;
       if (!own.heights) { own.heights = new Float64Array(length); for (let tile = 0; tile < length; tile++) own.heights[tile] = mercatorHeight(own.latitudeE7[tile] / 1e7); }
       longitudes.set(own.longitudeE7, at); heights.set(own.heights, at);
-      const ofChunk = target.size ? coloursOf(chunk) : null; if (ofChunk) { numbers.set(ofChunk, at); coloured += length; } else numbers.fill(waitingNumber, at, at + length);
+      const guess = target.size ? guessOf(chunk) : null, ofChunk = target.size && !guess ? coloursOf(chunk) : null;
+      if (guess) { const own = guessedColours(guess); for (let tile = 0; tile < length; tile++) numbers[at + tile] = own[tile] + plainCount; guessed += length; } else if (ofChunk) { numbers.set(ofChunk, at); coloured += length; } else numbers.fill(waitingNumber, at, at + length);
       if (ready < 9) kinds.fill(ready - 7, at, at + length); else for (let tile = 0; tile < length; tile++) kinds[at + tile] = 1 + geometry.small[tile];
       owners.push([at, chunk, ready]); at += length;
     }
@@ -506,7 +532,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
       }
       mapView.paintHexagons(into, [under, coarse, fine], zoom >= settings.tileLines.fromZoom ? settings.tileLines : false);
     }
-    drawn = { box: into, zoom, count, coloured };
+    drawn = { box: into, zoom, count, coloured, guessed };
     const { marks } = state; marks.paints.push(performance.now() - began); if (marks.paints.length > 200) marks.paints.shift();
     if (count && !marks.firstTiles) marks.firstTiles = performance.now(); if (coloured && !marks.firstColours) marks.firstColours = performance.now();
     if (state.isDone && target.size && !marks.finished) marks.finished = performance.now();
@@ -552,6 +578,9 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
     // The tiles whose own values are needed wherever the map is: the chosen one, the one of a comparison.
     watch(wanted) { const next = wanted.filter((tile) => tile >= 0); if (next.join() === watchedTiles.join()) return; watchedTiles = next; state.isDone = false; look(); },
     // The places counted in the value of a tile now, and what each has there. orShown as in valueAt.
+    // The estimate of a tile whose value is not there yet, or null.
+    guessAt(tile) { const place = placeOf(tile), guess = place && guessOf(place.chunk); return guess && guess.values[place.at] === guess.values[place.at] ? guess.values[place.at] : null; },
+    estimateChanged() { guessesFor = ""; for (const chunk of everyChunk()) chunk.guess = null; if (workers.length) look(); },
     countedAt(tile, orShown) { const place = orShown ? shownPlaceOf(tile) : placeOf(tile); return place && place.chunk.sums ? place.chunk.sums.keys() : []; },
     hoursAt(key, tile, orShown) { const place = orShown ? shownPlaceOf(tile) : placeOf(tile), own = place && place.chunk.minutes.get(key); return own ? own.subarray(HOURS * place.at, HOURS * place.at + HOURS) : isLong() ? lists.hoursAt(key, tile) : null; },
     timeAt(key, tile, parts, orShown) { const place = orShown ? shownPlaceOf(tile) : placeOf(tile); if (!place) return NaN; const times = timesOf(place.chunk, parts); return times.has(key, parts) ? times.at(key, place.at, parts) : NaN; },
