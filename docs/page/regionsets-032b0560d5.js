@@ -5,9 +5,9 @@
 //     of the cell; order: the file with the stop's number in the set for each place in that row
 //   the files with the walks: a stream per class of a region (prototype/build_set_regions.mjs)
 // In the index its stops stand behind all others, as regions that have stations and no tiles. So whatever works by region works for them, too.
-import { describeCountries } from "./countries-4fb4a0823a.js?v=4fb4a0823a";
-import { downloadJson, readContainerDirectory, unpackStream } from "./data-4fb4a0823a.js?v=4fb4a0823a";
-import { loadRegions } from "./regions-4fb4a0823a.js?v=4fb4a0823a";
+import { describeCountries } from "./countries-032b0560d5.js?v=032b0560d5";
+import { downloadJson, readContainerDirectory, unpackStream } from "./data-032b0560d5.js?v=032b0560d5";
+import { loadRegions } from "./regions-032b0560d5.js?v=032b0560d5";
 
 // The search files for this visit, with the countries they are for and what the map needs of each set in use (tileSets). A set of which something is
 // missing or made for other files is left out (setsLeftOut): the countries go on without it. mark: that of the map's index. Null: no search files.
@@ -39,6 +39,9 @@ export async function startWithoutSets(countryIndex, keys, view) {
   location.reload(); return true;
 }
 
+// Adds the summits (summits.json) to the index, in the page and in every worker alike: a class "s" of the regions that have any.
+export function joinSummits(index, found) { for (const [region, list] of Object.entries(found.regions)) Object.assign(index.regions[region], { s: "s.bin", summits: list }); index.summitsOfSets = found.sets; }
+
 // Adds the sets to the index, in the page and in every worker alike.
 export function joinSets(index, tileSets) {
   const numberOf = new Map(index.regions.map((region, number) => [region.cell, number]));
@@ -60,8 +63,8 @@ export async function withSetWalks(index, region, name, block, needs, containerO
   const starts = []; let before = 0; for (const need of needs) { starts.push(before); before += index.regions[need].stations; }
   const localOf = (station) => { for (let at = needs.length - 1; at >= 0; at--) { const { firstStation, stations } = index.regions[needs[at]]; if (station >= firstStation && station < firstStation + stations) return starts[at] + station - firstStation; } throw new Error("The files of a set do not belong together"); };
   for (const { firstStation, coarse, file, classes } of setWalks) {
-    if (!classes.includes(name)) continue;
-    const bytes = await unpackStream(await containerOf(name === "a" ? coarse : file), name === "a" ? index.regions[region].cell : name);
+    const ofSummits = name === "s" && index.summitsOfSets[coarse]; if (name === "s" ? !ofSummits || !ofSummits.cells.includes(index.regions[region].cell) : !classes.includes(name)) continue;
+    const bytes = await unpackStream(await containerOf(ofSummits ? ofSummits.file : name === "a" ? coarse : file), name === "a" || ofSummits ? index.regions[region].cell : name);
     let at = 0; const read = (count, planes) => { const values = new Int32Array(count); for (let plane = 0; plane < planes; plane++, at += count) for (let one = 0; one < count; one++) values[one] |= bytes[at + one] << 8 * plane; return values; };
     const [tileCount, entryCount] = read(2, 4), steps = read(tileCount, 3), counts = read(tileCount, 1), stations = read(entryCount, 3), seconds = read(entryCount, 3);
     for (let one = 0, tile = 0, entry = 0; one < tileCount; one++) {

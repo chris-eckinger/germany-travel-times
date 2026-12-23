@@ -1,11 +1,11 @@
 // One helper of regionsearch.js: an engine that works through regions of the network, one after the other. It forgets a region
 // before it takes the next, so its memory stays that of the largest region.
 // Messages in: { id, job, ... }, out: { id, memoryBytes, ...answer } or { id, error }.
-import { settings } from "./settings-4fb4a0823a.js?v=4fb4a0823a";
-import { fetchDataFile, noteUsualSpeed, onTrickling, release } from "./data-4fb4a0823a.js?v=4fb4a0823a";
-import { ofFeed } from "./countries-4fb4a0823a.js?v=4fb4a0823a";
-import { walkFrom } from "./directwalk-4fb4a0823a.js?v=4fb4a0823a";
-import { withWalks } from "./regions-4fb4a0823a.js?v=4fb4a0823a";
+import { settings } from "./settings-032b0560d5.js?v=032b0560d5";
+import { fetchDataFile, noteUsualSpeed, onTrickling, release } from "./data-032b0560d5.js?v=032b0560d5";
+import { ofFeed } from "./countries-032b0560d5.js?v=032b0560d5";
+import { walkFrom } from "./directwalk-032b0560d5.js?v=032b0560d5";
+import { withWalks } from "./regions-032b0560d5.js?v=032b0560d5";
 
 const DAY_SECONDS = 86400, CLOCK_LIMIT = 262144, HOURS = 24, FROM_PLACE = 1, EXACT_RULE = 0, FEWEST_AT_ONCE = 4, PAIRS_AT_A_TIME = 262144, LONGEST_ACCESS_LIST = 4096, SEED_LEAD = 3600;
 let engine = null, rows = null, held = null, passed = 0;                    // held: the part of the network that is in the engine

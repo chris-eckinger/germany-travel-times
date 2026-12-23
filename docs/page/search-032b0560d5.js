@@ -1,7 +1,7 @@
 // Finding a place by its name: the address search of Photon, and the site's own station names when Photon does not answer.
-import { settings } from "./settings-4fb4a0823a.js?v=4fb4a0823a";
-import { LETTERS, completeNames, namesInSteps, tolerantSearchInSteps } from "./typing-4fb4a0823a.js?v=4fb4a0823a";
-import { fetchDataFile, readContainerDirectory, unpackStream } from "./data-4fb4a0823a.js?v=4fb4a0823a";
+import { settings } from "./settings-032b0560d5.js?v=032b0560d5";
+import { LETTERS, completeNames, namesInSteps, tolerantSearchInSteps } from "./typing-032b0560d5.js?v=032b0560d5";
+import { fetchDataFile, readContainerDirectory, unpackStream } from "./data-032b0560d5.js?v=032b0560d5";
 
 const earlierAnswers = new Map();          // question -> results, so that no question is sent twice
 let lastRequestAt = -Infinity, runningRequest = null, photonFailedAt = -Infinity;
@@ -221,10 +221,10 @@ export async function search(question, mapCentre, loadNames, isOnMap, area, prep
     if (shown.length) showEarly(shown);
   })().catch(() => {});
   if (performance.now() - photonFailedAt > settings.searchRetryAfterFailureMilliseconds) {
-    // One request that breaks off says little: only after a second one do the station names answer.
+    // One request that breaks off says little: only after a second one do the station names answer. One that gets no answer in all that time is enough.
     for (let attempt = 0; attempt < 2 && !results && ticket === runningRequest; attempt++) {
       if (attempt) await wait(settings.searchSecondTryMilliseconds);
-      try { results = await askPhoton(question, mapCentre, () => ticket === runningRequest, area); } catch (error) { if (attempt) photonFailedAt = performance.now(); }
+      try { results = await askPhoton(question, mapCentre, () => ticket === runningRequest, area); } catch (error) { if (attempt || error.name === "AbortError") { photonFailedAt = performance.now(); break; } }
     }
   }
   if (ticket !== runningRequest) return null;

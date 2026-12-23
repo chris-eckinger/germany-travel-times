@@ -1,15 +1,15 @@
 // The page: places, switches, dayparts, search, and the wiring between the map, the calculations and the colours.
-import { settings, KINDS_OF_DAY, DIRECTIONS, TICKET_MODES, TICKET_PAGE, TRIALS, ACROSS_PLACES } from "./settings-65eb083232.js?v=65eb083232";
-import { compareNumbersOf, compareBordersAt, COMPARE_BUTTON, COMPARE_BUTTON_AGAIN, COMPARE_END, compareSentence, COMPARE_COLOURS } from "./compare-65eb083232.js?v=65eb083232";
-import { DOWNLOAD_FAILED, download, downloadJson, loadManifest, onTrickling } from "./data-65eb083232.js?v=65eb083232";
-import { loadCountryIndex, expiredCountries, countryAt, loadOutlinesAt, describeCountries, loadCanonicalStations, countriesApart, groupOfStations } from "./countries-65eb083232.js?v=65eb083232";
-import { hourShares, minutesOfTile, colourOf, colourNumbersOf, COLOUR_LIST as ALL_COLOURS, FIELD_ENDS, COLOUR_RANGES, minutesText, NO_CONNECTION_COLOUR } from "./combine-65eb083232.js?v=65eb083232";
-import { createRegionMap, isPhoneDevice } from "./regionmap-65eb083232.js?v=65eb083232";
-import { timetableMark } from "./regions-65eb083232.js?v=65eb083232";
-import { openRegions, setsInFailure, startWithoutSets, takeStartWithout } from "./regionsets-65eb083232.js?v=65eb083232";
-import { createMapView, CREDITS, GERMAN_CREDITS } from "./mapview-65eb083232.js?v=65eb083232";
-import { search, loadStations } from "./search-65eb083232.js?v=65eb083232";
-import { KNOWN_GAPS, TICKET_COUNTRIES } from "./coverage-65eb083232.js?v=65eb083232";
+import { settings, KINDS_OF_DAY, DIRECTIONS, TICKET_MODES, TICKET_PAGE, TRIALS, ACROSS_PLACES } from "./settings-032b0560d5.js?v=032b0560d5";
+import { compareNumbersOf, compareBordersAt, COMPARE_BUTTON, COMPARE_BUTTON_AGAIN, COMPARE_END, compareSentence, COMPARE_COLOURS } from "./compare-032b0560d5.js?v=032b0560d5";
+import { DOWNLOAD_FAILED, download, downloadJson, loadManifest, onTrickling } from "./data-032b0560d5.js?v=032b0560d5";
+import { loadCountryIndex, expiredCountries, countryAt, loadOutlinesAt, describeCountries, loadCanonicalStations, countriesApart, groupOfStations } from "./countries-032b0560d5.js?v=032b0560d5";
+import { hourShares, minutesOfTile, colourOf, colourNumbersOf, COLOUR_LIST as ALL_COLOURS, FIELD_ENDS, COLOUR_RANGES, minutesText, NO_CONNECTION_COLOUR } from "./combine-032b0560d5.js?v=032b0560d5";
+import { createRegionMap, isPhoneDevice } from "./regionmap-032b0560d5.js?v=032b0560d5";
+import { timetableMark } from "./regions-032b0560d5.js?v=032b0560d5";
+import { openRegions, setsInFailure, startWithoutSets, takeStartWithout } from "./regionsets-032b0560d5.js?v=032b0560d5";
+import { createMapView, CREDITS, GERMAN_CREDITS } from "./mapview-032b0560d5.js?v=032b0560d5";
+import { search, loadStations } from "./search-032b0560d5.js?v=032b0560d5";
+import { KNOWN_GAPS, TICKET_COUNTRIES } from "./coverage-032b0560d5.js?v=032b0560d5";
 
 const element = (identifier) => document.getElementById(identifier);
 const DEFAULT_DAYPARTS = [
@@ -196,6 +196,7 @@ function showValues(quietly) {
     return numbers;
   };
   drawHexagons(!quietly); renderSelection(); renderSummits();
+  if (!quietly && !isPainted && regionMap.state.isDone) { isPainted = true; renderStatus(); }
 }
 // Trial "summits": the minutes of the view, average or longest trip as chosen, at places that stand out. None while the map shows a comparison or
 // for a time beyond the filter.
@@ -338,14 +339,19 @@ function renderLegend() {
   note.innerHTML = parts.join(" ") + (regionMap.hasOld() ? OLD_COLOURS_TEXT : "");
 }
 
+// Whether the last tiles of the view are painted too: they are known a moment earlier, and the state line says "ready" only with the painting.
+let isPainted = true;
 function renderStatus() {
   const line = element("statusLine"), fill = element("progressFill"), bar = element("progressBar");
   let text = loadingText, fraction = loadingText ? loadingShare : null, busy = Boolean(loadingText);
   if (!loadingText && regionMap) {
     const wanted = wantedJobs().length, { failure, searching, searchSeconds, isDone } = regionMap.state, open = regionMap.searchesLeft();
+    if (!isDone) isPainted = false;
+    const isReady = isDone && isPainted;
     if (failure) text = "Stopped";
     else if (heldBack) text = state.places.length + " places · not calculated (see the note under Places)";
     else if (!state.places.length) text = "Search or tap the map to choose a place";
+    else if (open && isReady) { text = "Ready here · still calculating farther away"; busy = true; fraction = null; }      // the view is finished, the search goes on beyond it
     else if (open) {
       // Two places on one tile share a calculation, so there can be fewer calculations than places.
       batchTotal = Math.max(batchTotal, open);
@@ -353,7 +359,7 @@ function renderStatus() {
       text = "Calculating " + number + " of " + batchTotal + (batchTotal > settings.placesNamedPerTile && secondsLeft ? " · " + (secondsLeft < 50 ? "under a minute" : "about " + Math.round(secondsLeft / 60) + " min") + " left" : "") + (searching ? ": " + arrow(searching.job.direction) + " " + nameOfJob(searching.job) : "");
       fraction = (number - 0.5) / batchTotal; busy = true;
     } else if (regionMap.listProgress()) { const { fraction: done } = regionMap.listProgress(); text = "Calculating " + wanted + " places together"; fraction = done; busy = true;
-    } else if (wanted && shares && !isDone) { text = countedJobs.length < wanted && wanted > 1 ? "Calculating " + wanted + " places" : "Working out the tiles in view…"; busy = true; fraction = null; }
+    } else if (wanted && shares && !isReady) { text = countedJobs.length < wanted && wanted > 1 ? "Calculating " + wanted + " places" : "Working out the tiles in view…"; busy = true; fraction = null; }
     else text = (state.direction === "to" ? "To " : "From ") + (wanted < state.places.length ? wanted + " of " : "") + state.places.length + (state.places.length === 1 ? " place" : " places") + (wanted < state.places.length ? " (the others have weight 0)" : "") + ", " + kindLabel(state.kindOfDay) + ticketText(state.ticketMode).replace(" · ", ", ");
   }
   line.textContent = text;
@@ -447,7 +453,7 @@ function renderLists() {
 async function renderStoredNote() {
   const usage = await regionMap.usageOfKept().catch(() => null);
   element("storedText").textContent = !usage ? "This browser keeps no results between visits (its storage is switched off or not available)."
-    : usage.count ? "Kept in this browser for your next visit: the search of " + usage.count + (usage.count === 1 ? " place, " : " places, ") + Math.max(1, Math.round(usage.bytes / 1e6)) + " MB. They never leave this device." : "Finished searches are kept in this browser for your next visit; none is kept yet.";
+    : usage.count ? "Kept in this browser for your next visit: " + [[usage.count - usage.lists, "place"], [usage.lists, "long list"]].filter(([number]) => number).map(([number, what]) => number + " " + what + (number === 1 ? "" : "s")).join(" and ") + ", " + Math.max(1, Math.round(usage.bytes / 1e6)) + " MB. They never leave this device." : "Finished searches are kept in this browser for your next visit; none is kept yet.";
   element("storedDelete").hidden = !(usage && usage.count);
 }
 // ---------------------------------------------------------------------------------------------------------------------
@@ -1121,7 +1127,7 @@ async function savePicture() {
   if (map.getZoom() > PICTURE_ZOOM && state.places.some((place) => { const [latitude, longitude] = tiles.point(place.tile); return view.contains([longitude / 1e7, latitude / 1e7]); })) { note.textContent = "Zoom out a little first: this close, the picture would show where your place is."; return; }
   button.disabled = true;
   try {
-    const { makePicture, handOver } = await import(new URL("picture-65eb083232.js?v=65eb083232", import.meta.url).href), names = state.places.map((place, number) => (place.name ? nameToShare(place.name) : "Place " + (number + 1))), last = names[names.length - 1];
+    const { makePicture, handOver } = await import(new URL("picture-032b0560d5.js?v=032b0560d5", import.meta.url).href), names = state.places.map((place, number) => (place.name ? nameToShare(place.name) : "Place " + (number + 1))), last = names[names.length - 1];
     const who = names.length === 1 ? last : names.length <= 4 ? names.slice(0, -1).join(", ") + " and " + last : names.length + " places";
     const title = (longestShown() ? "Longest trip " : "How long ") + (state.direction === "to" ? "to " : "from ") + who, day = KINDS_OF_DAY.find((kind) => kind.key === state.kindOfDay).label;
     const hours = state.activeDaypart < 0 ? (nightIsApart() ? "average over the day, except nights" : "average over all hours") : "average: " + state.dayparts[state.activeDaypart].name;
@@ -1301,7 +1307,7 @@ async function start() {
     onSelect: (latitude, longitude) => { if (tiles && !comesCloser(latitude, longitude)) selectPoint(latitude, longitude, "", false); },
     onPoint: (latitude, longitude, x, y) => { if (tiles) showTooltip(latitude, longitude, x, y); },
     onPointLeft: () => { element("tooltip").hidden = true; mapView.revealMarkers(0, 0, -1, true); },
-    onMoved: () => { if (regionMap) { regionMap.moved(); drawHexagons(false); renderSummits(); } },
+    onMoved: () => { if (regionMap) { regionMap.moved(); drawHexagons(false); renderSummits(); renderStatus(); } },
     onHeading: (view) => { if (regionMap) regionMap.headsFor(view); },
     onMoving: () => { if (regionMap) { regionMap.moving(); drawWhileMoving(); } },
     onBackground: (isAvailable) => { if (!isAvailable) showFinderNote("The background map is not answering. Everything else works; search for a place to find your way.", true); },
