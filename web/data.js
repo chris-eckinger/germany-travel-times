@@ -152,6 +152,9 @@ export async function fetchDataFile(file) {
   return buffer;
 }
 
+// Gives the memory of a file from fetchDataFile back at once, when nothing uses its bytes any more. Not while it is still being kept: another one can get the same bytes.
+export function releaseDataFile(file, buffer) { if (!beingKept.has(file)) release(new Uint8Array(buffer)); }
+
 // Removes kept files that the current manifest no longer names. countryFiles: the files of the other countries, or null
 // when their list could not be read; those files are then left alone.
 export async function removeOutdatedDataFiles(manifest, countryFiles) {
