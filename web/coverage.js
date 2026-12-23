@@ -11,3 +11,5 @@ export const KNOWN_GAPS = {
   slovakia: "Regional buses are missing, and city transport outside Bratislava and Prešov.",
 };
 export const TICKET_COUNTRIES = ["czechia", "denmark", "germany", "luxembourg", "netherlands"];
+// Countries that no train, bus or ferry of the timetables will ever join to the others.
+export const ISLANDS_WITHOUT_WAY = ["iceland", "cyprus"];

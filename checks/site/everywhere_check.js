@@ -3,7 +3,7 @@
 const { chromium } = require("playwright"), path = require("path"), { address, serve } = require("./serve.js");
 const site = path.resolve(process.argv[2] || path.join(__dirname, "..", "..", "site")), only = process.argv[3], KEY = "germany-travel-times-v1";
 const PHONE = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }, COMPUTER = { viewport: { width: 1366, height: 768 } };
-const OSLO = [59.911, 10.75], EMMERICH = [51.8345, 6.2465], KASSEL = [51.3127, 9.4797], AMSTERDAM = [52.3789, 4.9003], COPENHAGEN = [55.6727, 12.5646];
+const REYKJAVIK = [64.1466, -21.9426], OSLO = [59.911, 10.75], EMMERICH = [51.8345, 6.2465], KASSEL = [51.3127, 9.4797], AMSTERDAM = [52.3789, 4.9003], COPENHAGEN = [55.6727, 12.5646];
 let failed = 0;
 const check = (what, isGood, detail = "") => { if (!isGood) failed++; console.log((isGood ? "ok      " : "FAILED  ") + what + (detail !== "" ? " (" + detail + ")" : "")); };
 
@@ -45,19 +45,27 @@ async function onPhone(browser) {
   await visit(browser, PHONE, { hash: "#countries=belgium" }, async ({ keys }) => check("phone: an old link with a country still opens it", /belgium/.test(await keys()), await keys()));
   await visit(browser, PHONE, { places: [EMMERICH] }, async ({ keys }) => check("phone: a place at the border brings the neighbour along", (await keys()).split(",").includes("netherlands"), await keys()));
   await visit(browser, PHONE, { places: [KASSEL] }, async ({ keys }) => check("phone: a place far from any border does not", (await keys()) === "", await keys()));
-  await visit(browser, PHONE, { memory: -1 }, async ({ page, tap, note, keys }) => {
+  await visit(browser, PHONE, { memory: -1 }, async ({ page, ready, tap, note, keys }) => {
     await tap([59.33, 18.06]); await page.click("#finderNote button"); await page.waitForTimeout(1500); const asked = await note();
-    check("phone that names no memory: a country beyond the limit asks first", /needs much memory.*Load anyway/.test(asked) && (await keys()) === "", asked);
+    const isAsked = /needs about [\d.]+ GB of memory.*Load anyway/.test(asked) && (await keys()) === "";
+    check("phone that names no memory: a country beyond the limit asks first", isAsked, asked);
+    await Promise.all([page.waitForNavigation({ timeout: 60000 }), page.click("#finderNote button")]); await ready(); const first = await keys();
+    await page.goto("about:blank"); await page.goto(address); await ready();
+    check("phone that names no memory: after a yes it is loaded, and the next visit does not ask again", first === "sweden" && (await keys()) === "sweden" && !/GB of memory/.test(await note()), (await keys()) + " " + await note());
   });
   await visit(browser, PHONE, { hash: "#trials=1&everywhere=off" }, async ({ page }) => check("the way back: with everywhere=off the countries have their switches again", await page.evaluate(() => document.querySelectorAll("#countryRows input").length > 10)));
 }
 async function onComputer(browser) {
-  await visit(browser, COMPUTER, { places: [KASSEL], memory: 8 }, async ({ page, keys, tap, note }) => {
+  await visit(browser, COMPUTER, { memory: 16 }, async ({ keys }) => check("computer that reports 16 GB: countries are loaded as they are needed", (await keys()) === "", await keys()));
+  await visit(browser, COMPUTER, { memory: 32, chosen: [] }, async ({ page, keys }) => check("computer: a visitor who had switched all other countries off keeps Germany alone, with a button for all", (await keys()) === "" && await page.evaluate(() => Boolean(document.getElementById("loadAll")))));
+  await visit(browser, COMPUTER, { places: [KASSEL], memory: 32 }, async ({ page, keys, tap, note }) => {
     const all = await page.evaluate(() => Object.keys(germanyTravelTimes.countryIndex().countries).length), loaded = (await keys()).split(",").length;
     check("computer: every country is loaded", loaded === all && all >= 17, loaded + " of " + all);
     await page.waitForFunction(() => germanyTravelTimes.isComplete() && germanyTravelTimes.countedPlaces() === 1, null, { timeout: 240000 });
     await tap(COPENHAGEN); const card = await page.evaluate(() => document.getElementById("selectionValues").innerText.split("\n")[0]);
     check("computer: a tile in Copenhagen has its time from Kassel, nothing has to be loaded", /^\d+ h \d\d /.test(card) && (await note()) === "", card);
+    await tap(REYKJAVIK); const island = await page.evaluate(([lat, lon]) => ({ card: document.getElementById("selectionValues").innerText, colour: germanyTravelTimes.colourNumberAt(lat, lon) }), REYKJAVIK);
+    check("computer: Iceland, which no journey reaches, is grey and says so", /^Iceland is not connected with Germany on this map\./.test(island.card) && island.colour === "not yet" && !/24 h/.test(island.card), island.colour + ": " + island.card.replace(/\n+/g, " / ").slice(0, 120));
     check("computer: the address stays clean", await page.evaluate(() => location.hash === ""));
   });
 }
