@@ -32,8 +32,8 @@ export const isPhoneDevice = () => Boolean((globalThis.matchMedia && matchMedia(
 // getRegions(mark, folder): resolves to what regionsets.js opened (the timetables cut into regions, the countries, the additional sets), or regions.js without sets. mark: of the index.
 // onChange(what): "tiles", "values" (new values somewhere), "done" (everything in view is there), "search" (progress), "failed".
 export async function createRegionMap({ mapView, isPhone, getRegions, onChange, ticketNow = () => "all", folder = "regions/" }) {
-  const limits = isPhone ? { isPhone, workers: 2, helpers: 2, megabytes: 50, fullMegabytes: 8, searches: 6, idleMilliseconds: 1500, unpacked: 16, packsAtOnce: true, keptMegabytes: 200, coarseMegabytes: 50, quietMegabytes: 45 }
-    : { isPhone, workers: Math.max(1, Math.min(4, (navigator.hardwareConcurrency || 2) - 1)), helpers: 3, megabytes: 80, fullMegabytes: 200, searches: 40, idleMilliseconds: 180000, unpacked: 40, keptMegabytes: 600, coarseMegabytes: 80, quietMegabytes: 75 };
+  const limits = isPhone ? { isPhone, workers: 2, helpers: 2, megabytes: 50, fullMegabytes: 8, searches: 6, idleMilliseconds: 1500, unpacked: 16, packsAtOnce: true, packing: 2, keptMegabytes: 200, coarseMegabytes: 50, quietMegabytes: 45 }
+    : { isPhone, workers: Math.max(1, Math.min(4, (navigator.hardwareConcurrency || 2) - 1)), helpers: 3, megabytes: 80, fullMegabytes: 200, searches: 40, idleMilliseconds: 180000, unpacked: 40, packing: 12, keptMegabytes: 600, coarseMegabytes: 80, quietMegabytes: 75 };
   const orderLoading = fetchDataFile(folder + "stations-map.bin").then(numbersOfSteps), shapesLoading = fetchDataFile(folder + "shapes.bin").then(readContainerDirectory), index = await downloadJson(folder + "index.json");
   const placeRegion = (region) => {
     const ring = h3.cellToBoundary(region.cell); region.middle = h3.cellToLatLng(region.cell); region.high = idNumbers(region.cell)[0];
@@ -260,7 +260,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
   const forgetPlace = (one) => { for (const worker of workers) worker.postMessage({ type: "forget", place: one.identifier }); };
   // The search regions a chunk needs: those with a station its tiles walk to. Until its tiles are there: all of its region and the neighbours.
   const partsFor = (chunk) => { if (!chunk.parts && knowsStops(chunk) && partOfStation) { const found = new Uint8Array(256); for (const station of chunk.geometry.reached) found[partOfStation[order[station]]] = 1; chunk.parts = []; for (let part = 0; part < 256; part++) if (found[part]) chunk.parts.push(part); } return chunk.parts || waitsFor && waitsFor[chunk.region]; };
-  const isAtHand = (one, chunk) => { if (!one || !one.position) return false; if (one.packed.length === index.regions.length && !one.open) return true; const parts = partsFor(chunk); return Boolean(parts) && parts.every((part) => one.raw[part]); };
+  const isAtHand = (one, chunk) => { if (!one || !one.position) return false; if (one.isPacking) return true; const parts = partsFor(chunk); return Boolean(parts) && parts.every((part) => one.raw[part]); };
   // The arrival times of a place at the stations of one region: put together from what the search regions handed over, or packed.
   // list: the stations that are meant, in their order; the others are left empty. Without it all are.
   function profileOf(one, region, list) {
@@ -308,12 +308,23 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
   function packWhenQuiet() {
     const unpackedOnes = [...searches.values()].filter((one) => one.isSearched && !one.isPacking);
     if (!unpackedOnes.length || (!limits.packsAtOnce && !isComplete() && unpackedOnes.length < 2)) return;
-    for (const one of unpackedOnes) { one.isPacking = true; one.open = one.toPack = index.regions.length; for (let count = 0; count < 12 * workers.length; count++) packNext(one); }
+    for (const one of unpackedOnes) { one.isPacking = true; one.open = one.toPack = index.regions.length; one.partsOpen = packingOrder().openIn.slice(); for (let count = 0; count < limits.packing * workers.length; count++) packNext(one); }
   }
+  // The regions in the order in which they are packed: those with stations in the same part of the timetable one after another, so that the part can go
+  // once the last of them is packed (partPacked). touched: region -> the parts its stations lie in; openIn: part -> how many regions have stations in it.
+  let packing = null;
+  function packingOrder() {
+    if (packing && packing.of === partOfStation) return packing;
+    const touched = index.regions.map(({ firstStation, stations }) => { const parts = new Set(); for (let station = 0; station < stations; station++) parts.add(partOfStation[order[firstStation + station]]); return [...parts].sort((first, second) => first - second); }), openIn = [];
+    for (const parts of touched) for (const part of parts) openIn[part] = (openIn[part] || 0) + 1;
+    const last = (region) => (touched[region].length ? touched[region][touched[region].length - 1] : -1);
+    return packing = { of: partOfStation, touched, openIn, sorted: touched.map((parts, region) => region).sort((first, second) => last(first) - last(second) || first - second) };
+  }
+  function partPacked(one, region) { for (const part of packingOrder().touched[region]) if (!--one.partsOpen[part]) { const raw = one.raw[part]; one.raw[part] = undefined; if (raw) release(raw.counts, raw.pairs, raw.starts); } }
   // A few regions at a time: each one handed over is a copy.
   function packNext(one) {
     if (!one.toPack || searches.get(one.key) !== one) return;
-    const region = --one.toPack, { counts, pairs } = profileOf(one, region); workers[region % workers.length].postMessage({ type: "pack", place: one.identifier, region, counts, pairs }, [counts.buffer, pairs.buffer]);
+    const region = packingOrder().sorted[--one.toPack], { counts, pairs } = profileOf(one, region); workers[region % workers.length].postMessage({ type: "pack", place: one.identifier, region, counts, pairs }, [counts.buffer, pairs.buffer]);
   }
   const releaseRaw = (one) => { for (const part of one.raw) if (part) release(part.counts, part.pairs, part.starts); one.raw = []; };
   const byIdentifier = (identifier) => { for (const one of searches.values()) if (one.identifier === identifier) return one; return null; };
@@ -761,7 +772,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
     else if (message.type === "picture") pictureArrived(message.found);
     else if (message.type === "kept") { const resolve = waitingForKept.get(message.name); waitingForKept.delete(message.name); if (resolve) resolve(message.found); }
     else if (message.type === "access") accessArrived(message).catch((error) => fail(error.message || error));
-    else if (message.type === "packed") { const one = byIdentifier(message.place); if (!one) return; one.packed[message.region] = message.bytes; if (!--one.open) { releaseRaw(one); keepSearch(one); if (limits.packsAtOnce) searchNext(); } else packNext(one); }
+    else if (message.type === "packed") { const one = byIdentifier(message.place); if (!one) return; one.packed[message.region] = message.bytes; partPacked(one, message.region); if (!--one.open) { releaseRaw(one); keepSearch(one); if (limits.packsAtOnce) searchNext(); } else packNext(one); }
     else if (message.type === "tiles" || message.type === "outline") {
       const chunk = chunkOf(message.region, message.name), isOutline = message.type === "outline"; if (isOutline && chunk.geometry) return;     // a worker can send tiles before they are asked for: it reads those of a place by itself
       if (chunk.geometry) { const { population, firstStation, reached } = message; Object.assign(chunk.geometry, { population, firstStation, reached, isOutline: false }); chunk.parts = null; chunk.coloursFor = ""; }

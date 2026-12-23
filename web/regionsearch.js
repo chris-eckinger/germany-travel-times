@@ -38,17 +38,26 @@ const memoryBytes = () => helpers.reduce((sum, helper) => sum + helper.memoryByt
 
 async function unpacked(file) { return new Response(new Blob([await fetchDataFile(file)]).stream().pipeThrough(new DecompressionStream("deflate"))).arrayBuffer(); }
 
+// The memory of an engine never shrinks. One region (London and around) needs three to four times that of the others and would leave every helper it
+// passes that large, so a helper that has grown beyond FRESH_ABOVE gets a new worker once the times of such a region are handed over. Ended workers give
+// their memory back at once; an engine merely let go of stays in WebKit for many seconds.
+const FRESH_ABOVE = 100e6;                                               // bytes
 function startHelper() {
-  const worker = new Worker(new URL("regionhelper.js", import.meta.url), { type: "module" }), waiting = new Map(), helper = { end: () => worker.terminate(), memoryBytes: 0, isTrickling: false };
-  let next = 1;
-  worker.onmessage = ({ data }) => {
-    if (data.trickling !== undefined) { helper.isTrickling = data.trickling; report({ type: "trickling", isTrickling: helpers.some((other) => other.isTrickling) }); return; }
-    const { resolve, reject } = waiting.get(data.id); waiting.delete(data.id);
-    if (data.error) reject(new Error(data.error)); else { helper.memoryBytes = data.memoryBytes; resolve(data); }
+  const waiting = new Map(), helper = { end: () => worker.terminate(), memoryBytes: 0, isTrickling: false };
+  let next = 1, worker = null;
+  const failAll = (event) => { for (const { reject } of waiting.values()) reject(new Error(event.message || "a helper stopped")); waiting.clear(); };
+  const begin = () => {
+    worker = new Worker(new URL("regionhelper.js", import.meta.url), { type: "module" }); worker.onerror = failAll;
+    worker.onmessage = ({ data }) => {
+      if (data.trickling !== undefined) { helper.isTrickling = data.trickling; report({ type: "trickling", isTrickling: helpers.some((other) => other.isTrickling) }); return; }
+      const { resolve, reject, isDoneWith } = waiting.get(data.id); waiting.delete(data.id);
+      if (data.error) reject(new Error(data.error)); else { helper.memoryBytes = data.memoryBytes; resolve(data); }
+      if (isDoneWith && !waiting.size && helper.memoryBytes > FRESH_ABOVE) { helper.end(); helper.memoryBytes = 0; helper.isTrickling = false; begin(); helper.ask(startOfHelper()).catch(() => {}); }        // a failure shows with the next question
+    };
   };
-  worker.onerror = (event) => { for (const { reject } of waiting.values()) reject(new Error(event.message || "a helper stopped")); waiting.clear(); };
-  helper.ask = (message) => new Promise((resolve, reject) => { const id = next++; waiting.set(id, { resolve, reject }); worker.postMessage(Object.assign({ id }, message)); });
-  return helper;
+  // After "profiles" the helper holds nothing that is used again.
+  helper.ask = (message) => new Promise((resolve, reject) => { const id = next++; waiting.set(id, { resolve, reject, isDoneWith: message.job === "profiles" }); worker.postMessage(Object.assign({ id }, message)); });
+  begin(); return helper;
 }
 
 // Additional sets (countries.js): timetables under a licence of their own, in region files of their own. regions.json is made as if they did not exist.
@@ -218,7 +227,8 @@ function positionInGroup(tile) {
 }
 
 let helperCount = 0, usualSpeed = 0;
-const startHelpers = () => Promise.all(helpers.map((helper) => helper.ask({ job: "start", engineFile: regions.engine, changeRows: regions.rows, usualSpeed })));
+const startOfHelper = () => ({ job: "start", engineFile: regions.engine, changeRows: regions.rows, usualSpeed });
+const startHelpers = () => Promise.all(helpers.map((helper) => helper.ask(startOfHelper())));
 async function wakeHelpers() { if (helpers.length) return; helpers = Array.from({ length: helperCount }, startHelper); await startHelpers(); }
 async function start(message) {
   const started = performance.now();
