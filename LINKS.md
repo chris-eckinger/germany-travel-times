@@ -1,5 +1,7 @@
 # Making the links of one pair of countries
 
+**`docs/` of this branch is only for making the region files; never merge it into the live branch: `classic/` keeps today's timetables.**
+
 For the common update of 23 December 2026: several sessions make the links, one puts them together. Work on the newest `claude/common-rebuild`, on a branch of your own.
 
 ## What the machine needs

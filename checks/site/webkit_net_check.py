@@ -9,7 +9,7 @@ KEPT = json.dumps({"places": [{"identifierText": "", "name": name, "weight": wei
 STATE = """const g = globalThis.germanyTravelTimes, note = document.getElementById("stoppedNote"), box = note && note.getBoundingClientRect(), s = (key) => sessionStorage.getItem("travel-times-v1-" + key);
 return { classic: location.pathname.endsWith("/classic/"), address: location.search + location.hash, busy: document.body ? document.body.dataset.busy : "", mark: s("calculating"), stopped: s("stopped"), old: localStorage.getItem("germany-travel-times-v1"),
   note: Boolean(note && !note.hidden && box.width > 0 && note.contains(document.elementFromPoint(box.left + 15, box.top + 10))), ready: Boolean(g && g.state), places: g && g.state ? g.state.places.map((place) => place.name + " " + place.weight) : [], direction: g && g.state && g.state.direction,
-  day: g && g.state && g.state.kindOfDay, done: Boolean(g && g.isComplete && g.countedPlaces && g.isComplete() && g.countedPlaces() === g.state.places.length && g.state.places.length), failure: g && g.regionMap ? g.regionMap.state.failure : "" };"""
+  day: g && g.state && g.state.kindOfDay, coloured: g && g.regionMap && g.regionMap.drawn() ? g.regionMap.drawn().coloured : 0, done: Boolean(g && g.isComplete && g.countedPlaces && g.isComplete() && g.countedPlaces() === g.state.places.length && g.state.places.length), failure: g && g.regionMap ? g.regionMap.state.failure : "" };"""
 failed = count = 0
 
 
@@ -77,7 +77,14 @@ try:
     browser.go(base + "privacy.html"); browser.run(f"localStorage.setItem('travel-times-v1', {json.dumps(KEPT)}); localStorage.setItem('germany-travel-times-v1', '{{\"places\":[],\"lists\":[]}}')")
     names = [f"{name} {weight}" for name, _, _, weight in PLACES]
     browser.go(base); seen = browser.until(lambda s: s["mark"], 60); check("Safari's engine gets the new page, and the mark is there while it calculates", seen["mark"] == "1" and not seen["classic"], seen)
-    seen = browser.until(lambda s: s["done"] and s["busy"] == "no"); check("a normal visit: finished, no failure, the mark is gone", seen["done"] and not seen["failure"] and not seen["mark"] and not seen["classic"], seen)
+    gaps, coloured = [], 0          # the first colours come long before the end: the mark has to stand until then
+    def watch(state):
+        global coloured
+        if state["ready"] and state["places"] and not state["done"]:
+            coloured += state["coloured"] > 0
+            if not state["mark"]: gaps.append(state)
+        return state["done"] and state["busy"] == "no"
+    seen = browser.until(watch); check("the mark stands without a gap until all is done, also once there are colours", not gaps and coloured, {"with colours": coloured, "gaps": len(gaps), "first gap": gaps[:1]}); check("a normal visit: finished, no failure, the mark is gone", seen["done"] and not seen["failure"] and not seen["mark"] and not seen["classic"], seen)
     browser.reload(); seen = browser.until(lambda s: s["done"]); check("a reload after it stays on the new page", seen["done"] and not seen["classic"])
     other = "const button = document.querySelector('[data-value=\"weekday\"]'); if (button) button.click(); return Boolean(button)"
     pressed = browser.run(other); seen = browser.until(lambda s: s["mark"], 30); check("another day calculates again", pressed and seen["mark"] == "1", seen)
