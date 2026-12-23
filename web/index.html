@@ -23,15 +23,17 @@
 <body>
 <div id="map" aria-label="Map of Germany"></div>
 
+<h1 class="onlyRead">Germany Travel Times</h1>
+<div id="announcer" class="onlyRead" role="status"></div>
 <div id="side">
-  <div id="finder">
+  <div id="finder" role="search">
     <div class="searchRow">
       <input id="searchInput" type="search" placeholder="Search address, place or stop" autocomplete="off" spellcheck="false" aria-label="Search address, place or stop">
       <button id="locateButton" type="button" title="My location" aria-label="My location">
         <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="currentColor"/><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4" stroke="currentColor" stroke-width="2"/></svg>
       </button>
     </div>
-    <div id="searchResults" hidden></div>
+    <div id="searchResults" role="group" aria-label="Search results" hidden></div>
     <div id="finderNote" class="note" hidden></div>
     <div id="selectionCard" hidden>
       <div class="selectionHead"><div id="selectionName"></div><button id="selectionClose" type="button" title="Clear selection" aria-label="Clear selection">✕</button></div>
@@ -41,7 +43,7 @@
   </div>
 
   <div id="panel" class="collapsed">
-    <button id="panelHeader" type="button" aria-expanded="false">
+    <button id="panelHeader" type="button" aria-expanded="false" aria-controls="panelBody">
       <span id="statusLine">Loading…</span><span id="panelArrow" aria-hidden="true">▴</span>
     </button>
     <div id="progressBar"><div id="progressFill"></div></div>
@@ -66,9 +68,9 @@
       </section>
       <section>
         <h2>Show</h2>
-        <div class="segments" id="directionSwitch"></div>
-        <div class="segments" id="kindOfDaySwitch"></div>
-        <div class="segments" id="ticketSwitch"></div>
+        <div class="segments" id="directionSwitch" role="group" aria-label="Direction"></div>
+        <div class="segments" id="kindOfDaySwitch" role="group" aria-label="Kind of day"></div>
+        <div class="segments" id="ticketSwitch" role="group" aria-label="Ticket"></div>
         <label class="filterRow"><span>Show tiles</span> <input type="range" id="filterSlider" aria-label="Show only tiles within a travel time"> <span id="filterValue" class="quietText"></span></label>
       </section>
       <section id="countriesSection" hidden>
@@ -79,13 +81,13 @@
       </section>
       <section>
         <h2>Hours that count</h2>
-        <div id="daypartBar"></div>
+        <div id="daypartBar" role="group" aria-label="Part of the day"></div>
         <div id="daypartEditor" hidden>
           <div class="daypartRow">
             <input type="text" id="daypartName" title="Name of the daypart" aria-label="Name of the daypart">
             <input type="number" id="daypartWeight" min="0" step="0.5" title="Weight in Overall" aria-label="Weight in Overall">
           </div>
-          <div id="hourGrid"></div>
+          <div id="hourGrid" role="group" aria-label="Hours of this daypart"></div>
           <button id="daypartDelete" type="button" class="quiet">delete daypart</button>
         </div>
         <div id="overallHint" class="note"><b>Overall</b> combines every daypart by its weight. Choose a daypart to see it alone and to edit its hours.</div>

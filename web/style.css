@@ -1,6 +1,6 @@
 :root {
-  --surface: #fcfcfb; --page: #f9f9f7; --ink: #0b0b0b; --ink2: #52514e; --muted: #898781;
-  --grid: #e1e0d9; --border: rgba(11, 11, 11, 0.14); --accent: #2a78d6; --failure: #b3261e;
+  --surface: #fcfcfb; --page: #f9f9f7; --ink: #0b0b0b; --ink2: #52514e; --muted: #6f6d68;
+  --grid: #e1e0d9; --border: rgba(11, 11, 11, 0.14); --accent: #256fc9; --failure: #b3261e;
   --side-width: 348px;
 }
 * { box-sizing: border-box; }
@@ -10,6 +10,9 @@ body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-size:
 button, input { font: inherit; color: inherit; }
 button { cursor: pointer; }
 a { color: var(--accent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.segments button:focus-visible, .chip.on:focus-visible, .searchResult:focus-visible { outline-color: var(--ink); outline-offset: -3px; }
+.onlyRead { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }   /* for screen readers, not seen */
 
 #map { position: absolute; top: 0; right: 0; bottom: 0; left: var(--side-width); }
 #side { position: absolute; top: 0; left: 0; bottom: 0; width: var(--side-width); display: flex; flex-direction: column; background: var(--surface); border-right: 1px solid var(--grid); z-index: 3; }
@@ -28,7 +31,7 @@ a { color: var(--accent); }
 #selectionCard { background: #fff; border: 1px solid var(--border); border-radius: 9px; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; }
 .selectionHead { display: flex; gap: 8px; align-items: flex-start; }
 #selectionName { flex: 1; font-weight: 600; overflow-wrap: anywhere; }
-#selectionClose { border: 0; background: none; color: var(--muted); font-size: 15px; padding: 0 2px; }
+#selectionClose { border: 0; background: none; color: var(--muted); font-size: 15px; width: 32px; height: 32px; margin: -7px -9px -7px 0; padding: 0; }
 button.primary { height: 40px; border: 0; border-radius: 8px; background: var(--accent); color: #fff; font-weight: 600; }
 button.primary:disabled { background: var(--grid); color: var(--ink2); cursor: default; }
 button.quiet { align-self: flex-start; border: 1px solid var(--border); background: var(--surface); color: var(--ink2); border-radius: 7px; font-size: 12px; padding: 4px 9px; }
@@ -148,5 +151,15 @@ h2 { margin: 0; font-size: 13px; font-weight: 600; }
 .filterRow { flex-wrap: wrap; justify-content: space-between; row-gap: 2px; }
 .filterRow input { order: 3; flex: 1 0 100%; }
 
+/* Fingers need more room than a mouse. */
+@media (max-width: 700px) {
+  .segments button, #listsRow button.quiet, #listSelect { min-height: 42px; }
+  .placeRow input, .placeRow button, .daypartRow input { height: 42px; }
+  .placeRow button { width: 38px; }
+  .chip, button.quiet { min-height: 38px; }
+  #hourGrid button { padding: 10px 0; }
+  #selectionClose { width: 44px; height: 44px; margin: -12px -14px -12px 0; }
+}
+@media (prefers-reduced-motion: reduce) { #progressBar.unknown #progressFill { animation: none; width: 100% !important; opacity: 0.5; } #progressFill, #panelArrow { transition: none !important; } }
 #prepareLabel { display: block; margin: 6px 0; }
 #prepareLabel input { vertical-align: -2px; }

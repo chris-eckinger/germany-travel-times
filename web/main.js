@@ -658,7 +658,13 @@ function renderStatus() {
   bar.classList.toggle("busy", busy); bar.classList.toggle("unknown", busy && fraction === null);
   fill.style.width = fraction === null ? "" : Math.round(fraction * 100) + "%";
   document.body.dataset.busy = busy ? "yes" : "no";
+  if (!loadingText) announceStatus(text, busy);
 }
+
+// For screen readers: what has changed, once, not every step of a calculation.
+let announced = "";
+function announce(text) { if (text && text !== announced) element("announcer").textContent = announced = text; }
+function announceStatus(text, busy) { announce(busy ? "Calculating" : text); }
 
 function renderCalculations() {
   const calculationState = calculations.state, now = element("calculationNow"), list = element("calculationList"), failure = element("failureNote");
@@ -1176,6 +1182,7 @@ function renderSelection() {
   const lines = valueLines(selection.tile, true);
   lines.push(tiles.population[selection.tile].toLocaleString("en") + " residents in this tile");
   element("selectionValues").innerHTML = lines.join("<br>");
+  if (selection.announcedTile !== selection.tile) { selection.announcedTile = selection.tile; announce(element("selectionName").textContent + ". " + element("selectionValues").innerText.replace(/\n+/g, ". ")); }
   const button = element("addPlaceButton");
   button.disabled = placeNumber >= 0 || Boolean(selection.isWaiting); button.textContent = selection.isWaiting ? "Loading the tiles…" : placeNumber >= 0 ? "Place " + (placeNumber + 1) + " of your list" : "＋ Add as place";
 }
@@ -1225,7 +1232,7 @@ function setUpSearch() {
   const input = element("searchInput"), box = element("searchResults");
   let typingTimer = null, pickFirst = false;
   const hide = () => { box.hidden = true; box.textContent = ""; };
-  const pick = (result) => { hide(); showFinderNote(""); input.blur(); selectPoint(result.latitude, result.longitude, result.label, true); };
+  const pick = (result) => { hide(); showFinderNote(""); input.blur(); if (selectPoint(result.latitude, result.longitude, result.label, true)) element("addPlaceButton").focus({ preventScroll: true }); };
   async function run() {
     const question = input.value.trim();
     if (question.length < 3) { hide(); return; }
@@ -1243,6 +1250,7 @@ function setUpSearch() {
       box.append(button);
     }
     box.hidden = !answer.results.length;
+    if (answer.results.length) announce(answer.results.length + (answer.results.length === 1 ? " result" : " results") + ". Arrow down to choose.");
     showFinderNote(answer.source === "stations" ? (answer.results.length ? "The address search is not answering. These are stops from the timetable." : "The address search is not answering, and no stop has this name.")
       : answer.results.length ? "" : "Nothing found in the countries on this map.", true);
     if (pickFirst && answer.results.length) pick(answer.results[0]);
@@ -1253,6 +1261,12 @@ function setUpSearch() {
   input.addEventListener("keydown", (event) => {
     if (event.key === "Enter") { clearTimeout(typingTimer); pickFirst = true; run(); }
     if (event.key === "Escape") { hide(); input.blur(); }
+    if (event.key === "ArrowDown" && !box.hidden) { event.preventDefault(); box.firstElementChild.focus(); }
+  });
+  // The arrow keys walk through the results; above the first one lies the search field.
+  box.addEventListener("keydown", (event) => {
+    const here = event.target.closest(".searchResult"), next = !here ? null : event.key === "ArrowDown" ? here.nextElementSibling || here : event.key === "ArrowUp" ? here.previousElementSibling || input : event.key === "Escape" ? input : null;
+    if (next) { event.preventDefault(); next.focus(); if (event.key === "Escape") hide(); }
   });
   element("locateButton").onclick = () => {
     if (!navigator.geolocation) { showFinderNote("This browser does not give its location."); return; }
@@ -1267,11 +1281,13 @@ function setUpSearch() {
 // ---------------------------------------------------------------------------------------------------------------------
 // Switches and dayparts
 
+// The buttons of a switch are made anew after a choice; the keyboard stays where it was.
+function focusAgain(container, selector) { const button = container.querySelector(selector); if (button) button.focus({ preventScroll: true }); }
 function renderSwitch(container, options, current, choose) {
   container.textContent = "";
   for (const option of options) {
     const button = document.createElement("button"); button.type = "button"; button.textContent = option.label; button.dataset.value = option.key;
-    button.className = option.key === current ? "on" : ""; button.onclick = () => choose(option.key);
+    button.className = option.key === current ? "on" : ""; button.setAttribute("aria-pressed", String(option.key === current)); button.onclick = () => { choose(option.key); focusAgain(container, `[data-value="${option.key}"]`); };
     container.append(button);
   }
 }
@@ -1301,8 +1317,8 @@ function switchesChanged() { keepSumsNow(); foregroundComplete = false; persist(
 function renderDayparts() {
   const bar = element("daypartBar"); bar.textContent = "";
   const chip = (label, index) => {
-    const button = document.createElement("button"); button.type = "button"; button.className = "chip" + (index === state.activeDaypart ? " on" : ""); button.textContent = label;
-    button.onclick = () => { state.activeDaypart = index; persist(); renderDayparts(); refreshValues(); };
+    const button = document.createElement("button"); button.type = "button"; button.className = "chip" + (index === state.activeDaypart ? " on" : ""); button.textContent = label; button.setAttribute("aria-pressed", String(index === state.activeDaypart));
+    button.onclick = () => { state.activeDaypart = index; persist(); renderDayparts(); refreshValues(); focusAgain(bar, ".on"); };
     bar.append(button);
   };
   chip("Overall", -1);
@@ -1321,11 +1337,13 @@ function renderDayparts() {
   grid.textContent = "";
   for (let hour = 0; hour < 24; hour++) {
     const button = document.createElement("button"); button.type = "button"; button.textContent = String(hour).padStart(2, "0");
-    button.className = daypart.hours.includes(hour) ? "on" : ""; button.title = hour + ":00 to " + (hour + 1) + ":00";
+    button.title = hour + ":00 to " + (hour + 1) + ":00"; button.setAttribute("aria-label", button.title);
+    const mark = () => { button.className = daypart.hours.includes(hour) ? "on" : ""; button.setAttribute("aria-pressed", String(daypart.hours.includes(hour))); };
+    mark();
     button.onclick = () => {
       const position = daypart.hours.indexOf(hour);
       if (position >= 0) daypart.hours.splice(position, 1); else daypart.hours.push(hour);
-      button.className = daypart.hours.includes(hour) ? "on" : ""; persist(); refreshValuesSoon();
+      mark(); persist(); refreshValuesSoon();
     };
     grid.append(button);
   }
@@ -1406,7 +1424,8 @@ async function start() {
   addEventListener("visibilitychange", () => markFineBusy(fineIsBusy));
   element("panelHeader").onclick = () => { const collapsed = element("panel").classList.toggle("collapsed"); element("panelHeader").setAttribute("aria-expanded", String(!collapsed)); };
   element("selectionClose").onclick = () => { state.selection = null; renderSelection(); };
-  element("addPlaceButton").onclick = addSelectionAsPlace;
+  // With the keyboard (detail 0) the next step after adding a place is the next search.
+  element("addPlaceButton").onclick = async (event) => { await addSelectionAsPlace(); if (!event.detail) element("searchInput").focus(); };
   element("creditsButton").onclick = () => mapView.openCredits();
   renderStatus();
 
