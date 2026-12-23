@@ -1,0 +1,30 @@
+// Which part of the browser holds the memory after each change of the kind of day? All countries on, one place (Berlin).
+//     LIVE_ADDRESS=https://... [LIVE_PROXY=http://...] node independent-tests/memory_by_day.mjs [seconds to wait] [output file]
+// Processes: proportional share (Pss) from the system. Page and workers: what the browser's own tools report (heap in use / memory
+// blocks outside the heap, which hold typed arrays). "clean" means after a forced clean-up of the page and of every worker.
+import fs from "node:fs"; import { createRequire } from "node:module";
+const { chromium } = createRequire(import.meta.url)("playwright"), wait = Number(process.argv[2] || 60), began = Date.now(), sleep = (ms) => new Promise((done) => setTimeout(done, ms));
+const say = (text) => console.log(((Date.now() - began) / 1000).toFixed(0).padStart(4) + " s  " + text), gb = (bytes) => (bytes / 1073741824).toFixed(2);
+const processes = () => { const found = {}; for (const pid of fs.readdirSync("/proc").filter((x) => /^\d+$/.test(x))) try { const words = fs.readFileSync(`/proc/${pid}/cmdline`, "utf8"); if (!/chrom|headless/i.test(fs.readFileSync(`/proc/${pid}/comm`, "utf8"))) continue; const kind = (/--type=([a-z-]+)/.exec(words) || [0, "browser"])[1] + (/network/.test(words) && /utility/.test(words) ? "-network" : /storage/.test(words) && /utility/.test(words) ? "-storage" : ""), roll = fs.readFileSync(`/proc/${pid}/smaps_rollup`, "utf8"), of = (name) => Number((new RegExp("^" + name + ":\\s+(\\d+)", "m").exec(roll) || [0, 0])[1]) * 1024; const row = found[kind] ||= [0, 0]; row[0] += of("Pss"); row[1] += of("Pss_Shmem"); } catch { /* gone */ } const all = Object.values(found).reduce((sum, [bytes]) => sum + bytes, 0); return "all " + gb(all) + " | " + Object.entries(found).filter(([, [bytes]]) => bytes > 3e7).map(([kind, [bytes, shared]]) => `${kind} ${gb(bytes)}${shared > 3e7 ? ` (shared ${gb(shared)})` : ""}`).join(", "); };
+const browser = await chromium.launch({ proxy: process.env.LIVE_PROXY ? { server: process.env.LIVE_PROXY } : undefined }), context = await browser.newContext({ viewport: { width: 1366, height: 800 } });
+await context.addInitScript(() => Object.defineProperty(Navigator.prototype, "deviceMemory", { configurable: true, get: () => 32 }));
+const page = await context.newPage(); page.on("crash", () => say("??  THE PAGE CRASHED"));
+const tools = await context.newCDPSession(page), workers = new Map(), answers = new Map(); let number = 0;
+tools.on("Target.attachedToTarget", ({ sessionId, targetInfo }) => workers.set(sessionId, targetInfo.url.split("/").pop().split("?")[0] || targetInfo.type));
+tools.on("Target.detachedFromTarget", ({ sessionId }) => workers.delete(sessionId));
+tools.on("Target.receivedMessageFromTarget", ({ message }) => { const reply = JSON.parse(message); if (answers.has(reply.id)) { answers.get(reply.id)(reply.result || {}); answers.delete(reply.id); } });
+await tools.send("Target.setAutoAttach", { autoAttach: true, waitForDebuggerOnStart: false, flatten: false });
+const ask = (sessionId, method) => new Promise((done) => { const id = ++number; answers.set(id, done); setTimeout(() => done({}), 8000); tools.send("Target.sendMessageToTarget", { sessionId, message: JSON.stringify({ id, method }) }).catch(() => done({})); });
+const inside = async () => { const text = (name, u) => u.usedSize === undefined ? `${name} no answer` : `${name} ${gb(u.usedSize)}/${gb(u.backingStorageSize || 0)}`; const rows = [text("page", await tools.send("Runtime.getHeapUsage").catch(() => ({})))]; for (const [id, name] of [...workers]) rows.push(text(name, await ask(id, "Runtime.getHeapUsage"))); return rows.join(", "); };
+const clean = async () => { await tools.send("HeapProfiler.collectGarbage"); for (const id of [...workers.keys()]) await ask(id, "HeapProfiler.collectGarbage"); await sleep(3000); };
+const engine = () => page.evaluate(() => { const now = germanyTravelTimes.calculations.state.engine; return now ? `${now.kindOfDay} ${now.count > 1 ? now.count + " x " : ""}${now.memoryMegabytes} MB` : "released"; });
+const report = async (what) => { say(what); say("     processes GB: " + processes()); say("     inside GB (heap/blocks): " + await inside()); say("     engine as the page names it: " + await engine()); };
+const until = async (work, seconds, given) => { const end = Date.now() + seconds * 1000; while (Date.now() < end) { if (await page.evaluate(work, given).catch(() => false)) return true; await sleep(200); } say("??  waited in vain"); return false; };
+const done = () => until(() => germanyTravelTimes.isComplete() && !germanyTravelTimes.calculations.state.running && !germanyTravelTimes.isRefining(), 200);
+try {
+  await page.goto(process.env.LIVE_ADDRESS, { waitUntil: "commit" }); await until(() => globalThis.germanyTravelTimes && document.readyState === "complete" && !/^Loading/.test(document.getElementById("statusLine").innerText), 120); await sleep(1500); await report("loaded, no place");
+  await page.fill("#searchInput", "Berlin Hauptbahnhof"); await until(() => [...document.querySelectorAll("#searchResults button")].some((b) => b.innerText.trim() === "＋"), 30); await sleep(1500); await page.evaluate(() => [...document.querySelectorAll("#searchResults button")].find((b) => b.innerText.trim() === "＋").click()); await sleep(800); await done(); await report("Berlin, Mon–Thu, at once"); await sleep(wait * 1000); await report(`   after ${wait} s`);
+  for (const day of ["friday", "saturday", "sunday", "weekday", "friday"]) { const from = Date.now(); await page.evaluate((v) => document.querySelector(`#kindOfDaySwitch button[data-value="${v}"]`).click(), day); await sleep(500); await done(); await report(`${day}, finished after ${((Date.now() - from) / 1000).toFixed(1)} s, at once`); await sleep(wait * 1000); await report(`   after ${wait} s`); }
+  await clean(); await report("clean-up forced");
+} catch (error) { say("??  stopped: " + error.message.slice(0, 200) + " " + processes()); }
+await browser.close();
