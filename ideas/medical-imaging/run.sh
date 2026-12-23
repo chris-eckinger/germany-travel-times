@@ -50,3 +50,5 @@ python3 $OLDPWD/ideas/medical-imaging/rank_lists.py $W; for l in 120 45; do for 
 for i in 0 1 2; do (./rank_truth all 0 rank/judged_all rank/at.$i $i 3; ./rank_sample all 0 rank/judged_all rank/golden_all rank/ag.$i $i 3) & done; wait; python3 $OLDPWD/ideas/medical-imaging/rank_check_all.py $W/rank
 # idea 5o (after 5n: rank/map.0..3)
 (cd $OLDPWD/ideas/medical-imaging; python3 growth_chart.py $W $W/rank growth.png 1606450=Frankfurt 415836=Göttingen 774886=Berlin 174531=Greifswald)
+# idea 5p
+(cd $OLDPWD/ideas/medical-imaging; python3 window.py $W window.png Aachen=1114072 Berlin=774886 Munich=1056262 Hamburg=527915 Dresden=704341)

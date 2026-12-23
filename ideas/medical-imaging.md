@@ -25,6 +25,7 @@
 | 5m | **A map to hold in the hand:** each colour a terrace, the start is the summit | method, suggestion | printable model made and checked by program (closed, 114 x 150 x 18 mm); not printed yet |
 | 5n | **The ranking from 256 searches** instead of about a million | method, for "average time to everybody" only | 160 tiles checked against the full count: off by 1.1 minutes in the middle case, order practically the same (0.9998). Local measures need a search from each tile, but one that stops after two hours: 6 to 7 times cheaper and practically exact |
 | 5o | **A growth chart for places:** how quickly the country opens up from here, against bands of all homes | method, suggestion | picture for four cities made; needs no extra search for the chosen place, only a small stored table |
+| 5p | **The window:** all colours for the few minutes that decide, counted from the best place | method, suggestion as a second view | picture for five places made; within an hour of the best place 7 colours instead of 2; no new calculation |
 | 6 | Few hours, few numbers, average body, double reading | methods | four failures or near misses, below |
 
 Unless noted: Germany, Monday-Thursday, "Overall" without the night, colours = the page's steps, every 81st tile (19,989).
@@ -691,6 +692,39 @@ Hours are projected from random blocks of 128 neighbouring tiles, Monday to Thur
 
 **Related:** `ideas/living-navigation.md` ("Connected like …") uses such curves to find twin towns; `ideas/earth-weather.md` (section 5) compares with what is usual for the distance. **Source:** the growth chart is common knowledge; nothing read in full.
 
+## 5p. The window: all colours where it is decided
+
+**Principle.** A CT scan holds far more shades than an eye can tell apart. So doctors turn a knob: the whole scale from black to white is spent on a small range, for example only on brain tissue, and everything outside is plain. According to PubMed, two readers of 30 scans found 71% instead of 57% of fresh strokes this way, with no more false alarms ([1999](https://doi.org/10.1148/radiology.213.1.r99oc10150), abstract). A small study.
+
+**Here (a method, a suggestion).** For a group from all over the country every place lies between three and eight hours away. Today's steps are an hour or two wide there, so the map turns orange. The window counts from the best place: 5, 10, 15, 20, 30, 45 minutes longer, and so on; what is far behind turns pale.
+
+![A group from five cities: today's steps, and the window](medical-imaging/window.png)
+
+Average from Aachen, Berlin, Munich, Hamburg and Dresden, Monday to Thursday, "Overall" (`window.py`; colours here are not the page's own). The window shows at once that Berlin, Leipzig with Halle, and Erfurt are ahead and that Hanover, Frankfurt and Nuremberg follow.
+
+400 random groups for each size out of the 47 places of the list, every 81st tile:
+
+| Group | Colours among the tiles up to an hour behind the best: today / window | Within the best tile's colour, 9 of 10 tiles are behind the best by at most | Land with that colour |
+|---|---|---|---|
+| 2 | 2 / 7 | 21 min | 0.1% |
+| 3 | 2 / 7 | 29 min | 0.2% |
+| 5 to 47 | 2 / 7 | 28 to 31 min | 0.1 to 0.2% |
+
+**A first guess was wrong:** the best colour does not cover a large patch today, only a few hundred km². So today's map does not hide *where* the best area is. What it hides is how close the runners-up are.
+
+**What it needs.** No new calculation: the averages are there, only the steps change. It has to know the best value, of the whole country or of what is in view.
+
+**Where it breaks down**
+- **The same colour then means something else.** A visitor could read "5 minutes" as the travel time. So only as a view one chooses, with other words in the legend ("longer than at the best place"), better with colours of its own, never by itself.
+- If the best value is taken from the view, the colours change while moving the map. Fixed for the whole country is calmer.
+- With one place it is useless: the best place is the place itself.
+- The best tile is often a single main station. Counting from the average of the best few would be steadier; not tried.
+- The pale grey beyond two hours is a hard edge; a soft fading would be better.
+
+**Related:** "Where is it quicker than here?" on the page compares with a tapped tile. Whoever taps the best tile gets something similar, but has to find it first. The difference between two tiles in words: `research/difference.md`.
+
+**Also read:** colours fitted to the data by a program ([2021](https://doi.org/10.1109/tvcg.2021.3109014), abstract, 25 people): by the authors' own words not better than other ways, one more option. One search in Chinese found nothing.
+
 ## 6. Tried and dropped
 
 - **One number between average and longest trip** (`equal_dose.py`; "equivalent uniform dose" in radiotherapy, the power mean). Works, but is no news: `ideas/fair-division.md` (section 3) has shown that squaring leads to nearly the same places as "Short and fair". Left over: for large groups squaring does little (20 people: 10% of what is possible for the longest trip), the fourth power more (58%, for 15 minutes on average).
@@ -773,6 +807,7 @@ Searched in English, Chinese (few-view CT with an earlier picture as the base: f
 | Digital pathology: how slides are viewed and loaded | one round, abstracts, one search in Chinese (nothing) | no idea to test. [32 pathologists](https://doi.org/10.1016/j.jpi.2022.100104): more changes of zoom and longer looking go with better diagnoses; [88 students](https://doi.org/10.1186/s13000-014-0208-6): wrong answers go with longer, more scattered looking; so the two disagree. Loading the pieces beside the view first is [common there too](https://doi.org/10.1109/ichi69079.2026.00245) |
 | Daily checks of scanners and laboratories | first round, abstracts | `delta_check.py` (1) |
 | Time as an extra axis (k-t BLAST 2003, k-t PCA 2009, [review 2012](https://doi.org/10.1002/jmri.23640)) | abstracts | nothing new: a few hours stand for the whole day, which `ideas/astro-physics.md` has already tested on our hours |
+| Window settings at the CT | one round, two abstracts, one search in Chinese (nothing) | idea 5p |
 | Colour maps of blood flow | one search | hint only: [narrowing the colour range](https://doi.org/10.1179/016164107x158956) until the healthy half looks even (2007, abstract) |
 | Preliminary reports that change later | one search | hint only: [a program that shows trainees what changed](https://doi.org/10.1007/s10278-015-9840-2) between first and final report (2015, title only) |
 | French, German, Japanese, more Chinese | one or two searches each, titles and abstracts | the same families as in English |
