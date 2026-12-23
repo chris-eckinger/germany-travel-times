@@ -19,7 +19,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
 
 from container import read_container, write_container
-from wrong_places import NO_TIME, Places, drive_through, listed
+from wrong_places import CROWD, EVEN_RIDES, EVEN_SHARE, NO_TIME, Places, drive_through, listed
 
 RAIL = 2
 built, output = sys.argv[1:3]
@@ -41,9 +41,15 @@ for kind in ("weekday", "friday", "saturday", "sunday"):
     starts = np.r_[0, np.cumsum(hops_of)[:-1]]
     ride, dwell = day["hop_ride"].astype(np.int64), day["hop_dwell"].astype(np.int64)
     ride[day["long_ride_hop"]], dwell[day["long_dwell_hop"]] = day["long_ride_seconds"], day["long_dwell_seconds"]
-    arrival, flags, ticket = day["hop_arrival_station"], day["hop_flags"], day["hop_deutschlandticket"]
+    arrival, flags = day["hop_arrival_station"], day["hop_flags"]
+    ticket = day["hop_deutschlandticket"] if "hop_deutschlandticket" in day else np.repeat(day["trip_deutschlandticket"], hops_of)      # Germany: a whole trip counts or not
     rows, counted = {}, collections.Counter()               # {trip: [(number of the piece, its calls)]}
-    for trip in np.flatnonzero((hops_of >= 3) & (day["trip_mode"] != RAIL) & (2 * np.add.reduceat((ride <= NO_TIME).astype(np.int64), starts) > hops_of)).tolist():
+    def rides_of(which):
+        return np.add.reduceat(which.astype(np.int64), starts)
+    worth_a_look = (hops_of >= 3) & (2 * rides_of(ride <= NO_TIME) > hops_of) | (rides_of(ride == 0) >= CROWD - 1)          # listed() looks closely
+    if places.even_pace:
+        worth_a_look |= (hops_of >= EVEN_RIDES) & (np.maximum(rides_of(ride == 60), rides_of(ride == 120)) >= EVEN_SHARE * hops_of)
+    for trip in np.flatnonzero(worth_a_look & (day["trip_mode"] != RAIL)).tolist():
         begin, now = starts[trip], int(day["trip_start_time"][trip])
         visits, may = [[0, int(first_station[trip]), now, now, "", 0]], [[0, 0, 0]]          # may get on, may get off, ticket of the ride that ends here
         for hop in range(begin, begin + hops_of[trip]):
