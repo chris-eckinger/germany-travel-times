@@ -44,6 +44,7 @@
 | 5zf | **The week at a glance:** all hours of all days as a small coloured grid, and one figure, "within an hour in 118 of 168 hours". From the one-page report for diabetes | picture in a tile's card, suggestion | two homes with the same average (45 to 55 min) differ by 16 hours a week in the middle, by over 42 in every tenth pair |
 | 5zg | **Say only what is unusual:** instead of many extra lines in a tile's card, one line, and only where something is out of the ordinary. From laboratory reports | rule for the card, suggestion | six possible lines, 260,000 pairs of home and place: 81% need none, 12% one, 7% more |
 | 5zh | **The grain of the country:** which way is it quick from here? Little dashes over the map point along the quicker direction. From pictures of nerve paths in the brain | method, works as a picture, suggestion | from 2,801 starts in Germany: along is 13% quicker than across in the middle case, 27% in every tenth; two halves of the data agree to 6 degrees. The Upper Rhine, the Lower Elbe and the star around Berlin appear by themselves |
+| 5zi | **The right section of the map:** after a place is added, open one zoom step closer. From setting the length of a CT scan by the patient | method, clearer picture, one number in `web/settings.js` | phone: over 80% of the view in one colour range for 25% of the places now, 5% at zoom 10. Laptop: 38% -> 22% |
 | 6 | Few hours, few numbers, average body, double reading | methods | four failures or near misses, below |
 
 Unless noted: Germany, Monday-Thursday, "Overall" without the night, colours = the page's steps, every 81st tile (19,989).
@@ -1372,6 +1373,38 @@ Examples (tile beside the stop named, average of both directions):
 - Related: `ideas/hidden-borders.md` on branch `claude/ideas-genetics-search` draws where it is *hard to get across*. This one draws where it is easy to get along.
 - Not shown to anybody; Germany only.
 
+## 5zi. The right section of the map
+
+**Principle.** A CT scan of the heart must not begin too far up or end too far down, or the patient gets rays for nothing. So a quick overview picture comes first, and from it a program sets the section, for each patient anew.
+
+**Sources.** From PubMed, abstracts only: [the section set by a program, 2024](https://doi.org/10.1007/s00330-023-09971-9): as good as the doctors', 10 to 13% less dose than by hand; [overview of what CT scanners set by themselves, 2025](https://doi.org/10.1093/bjr/tqaf129).
+
+**Here.** After a searched place is added the page shows it at zoom 9, always (`zoomAfterAdding`). On a phone (390 points wide) that is 38 km. But the region that matters differs tenfold: nine tenths of the tiles within 90 minutes lie inside 5 km around some places, 54 km around others.
+
+![Zoom 9 and zoom 10](medical-imaging/right_section.png)
+
+*Lüdenscheid, a phone's view. The mean over eight hours, so not the page's exact values; the large tiles where few people live are drawn too small.*
+
+**Tried** (`right_section.py`): 96 places, 47 of them cities and 49 tiles drawn by chance, both directions, usual average. Measure: how evenly the five colour ranges share the view (in bits, 1 = like two equal ones), and how often one range takes over 80% of it.
+
+| One place | Phone: mixture | Phone: over 80% one range | Laptop: mixture | Laptop: over 80% one range |
+|---|---|---|---|---|
+| Zoom 9 (now) | 1.14 | 25% | 1.01 | 38% |
+| **Zoom 10** | 1.31 | 5% | about 1.2 | 22% |
+| By residents (phone: up to about 100,000 to 200,000 within 5 km zoom 10, more 8 to 8.5) | 1.34 | 4% | 1.2 | 5% |
+| The best for each place | 1.44 | 0% | 1.34 | 0% |
+
+- With zoom 9 it is the small places that open in one colour, nearly always "2 to 6 h": 23 of the 24 on the phone.
+- **Proposal: zoom 10 instead of 9 when one place is entered.** The rule by residents gives little more on the phone. Several places keep their section around all of them.
+- Closer in, fewer tiles are in view, and those are calculated first. Whether that also makes the first picture quicker was not measured.
+
+**Kind.** Method; setting the section by itself was the inspiration, a better fixed number does most of it.
+
+**Where it breaks down**
+- A mixture of colours is my measure for "says something". Somebody may want to see the next city, which is out of view more often at zoom 10. One pinch shows it.
+- A CT may not show more than needed, a map may. Too wide costs only clarity.
+- Sampled at every 81st tile (about 4 km apart), so zoom 10 on the phone rests on some 30 tiles per place. Germany only.
+
 ## 6. Tried and dropped
 
 - **One number between average and longest trip** (`equal_dose.py`; "equivalent uniform dose" in radiotherapy, the power mean). Works, but is no news: `ideas/fair-division.md` (section 3) has shown that squaring leads to nearly the same places as "Short and fair". Left over: for large groups squaring does little (20 people: 10% of what is possible for the longest trip), the fourth power more (58%, for 15 minutes on average).
@@ -1546,6 +1579,8 @@ Searched in English, Chinese (few-view CT with an earlier picture as the base: f
 | Pictures with two energies; bones taken out of the X-ray | two searches, three abstracts from PubMed ([2021](https://doi.org/10.1148/rycan.2021200097), [2023](https://doi.org/10.1001/jamanetworkopen.2022.53820), [2013](https://doi.org/10.2214/AJR.12.8877)) | splitting a picture into what it is made of. For us riding, waiting, walking: already tried by the living-navigation and earth-weather sessions. Taking away what covers the rest (bones; for us the distance) is what 5zh does |
 | Rationing one's strength in long illness; nurses' rounds; how long a medicine lasts | five searches, two abstracts | nothing new: "how often" as a weight exists (`ideas/fair-division.md`, 14) |
 | **Open in the core of the field:** pictures from few slices (tomosynthesis), ultrasound from several angles laid together, sharper pictures from several blurred ones, travelling through the body, texture | not yet read | next |
+| Setting the section of a scan | one search, two abstracts from PubMed | idea 5zi |
+| Sending and packing large medical pictures; viewers in the browser | three searches, two abstracts ([2019](https://doi.org/10.1016/j.cmpb.2019.104983), [2024](https://doi.org/10.2196/63834)) | formats whose first part already is a coarse picture. The files of the ready-made lists are laid out that way (large tiles first), but the page waits for the whole file. Not pursued: those lists have no priority. Loading what lies next to the view: exists |
 | Window settings at the CT | one round, two abstracts, one search in Chinese (nothing) | idea 5p |
 | Colour maps of blood flow | one search | hint only: [narrowing the colour range](https://doi.org/10.1179/016164107x158956) until the healthy half looks even (2007, abstract) |
 | Preliminary reports that change later | one search | hint only: [a program that shows trainees what changed](https://doi.org/10.1007/s10278-015-9840-2) between first and final report (2015, title only) |
