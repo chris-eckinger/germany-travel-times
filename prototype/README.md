@@ -88,11 +88,14 @@ One command does everything between a site with new timetables and the packed pa
 
     prototype/pack_all.sh <site folder> <new folder for the region files> <new folder for the packed page>
 
+- **First, on a copy of the freshly packaged site:** `trials/useless-walks/thin_site.sh <site folder> <empty work folder>` takes out the walks from tiles to stops that can never win (3 min 18 s with 22 countries). It changes only tile files and their entries in `manifest.json` and `countries.json`; `regions.json`, its files and those of the sets stay as they are. `pack_all.sh` stops if this step is missing.
 - **Site folder:** `docs/` of the state with the new timetables. It must hold `regions.json`, and `regions-set-<key>.json` for every additional set.
 - **Steps:** tiles of all regions (`build_regions.mjs`), walks to the stops of each set (`build_set_regions.mjs`), names of the stops by region (`names_by_region.mjs`), towns of the trial "minutes on the map" (`fit_summits.mjs`, from the points in `summits/points.json`), then `pack_trial.py`, which also writes `trains.json` for the order of the station search.
 - **Afterwards:** the packed page goes to `docs/trial` of a commit, and `update_page.sh` takes it from there.
 
 **What visitors load after an update.** The tile files are named by their content and lie in `tiles/`, which all versions share: a file that has not changed is not loaded again. The lists that name them lie in a folder of their own for every version, `regions-<mark>-<mark of the sets>/`, so a page that was open during the update goes on with its own list. Files that no list names any more leave the browser once a visit, five seconds after the first complete picture.
+
+**Paris and Lyon** can no longer vanish silently: `pack_all.sh` ends with `checks/sets_are_in.mjs`, which asks the page's own code whether it would use every additional set, and stops if not.
 
 **Size of the site.** Until the next update the files of the version before stay, for pages that are open. Changed tiles therefore count twice; look at the size before publishing.
 
