@@ -434,12 +434,18 @@ I recommend the small one first.
 
 So the same line in the card serves both goals.
 
+**A risk: the tile tapped first may win.** Extra travel time seems to weigh more than the same time saved.
+- For it: surveys in the Netherlands and the United Kingdom ([van de Kaa 2010](https://doi.org/10.18757/ejtir.2010.10.4.2899), abstract) and on route choice ([Delle Site and Filippi 2011](https://doi.org/10.18757/ejtir.2011.11.2.2922), abstract).
+- Against it: in [Liu and others 2021](https://doi.org/10.1155/2021/4219396) (abstract), gains and losses count about the same when the times are certain.
+- These studies are about people's own trips, not about a group. **Advice:** keep each person's full time as the main figure and put the difference small beside it, in one neutral colour, not red and green. For a test with readers: swap the order of the two tiles for half of them.
+
 **Limits.** No reader has tried either. Calculated for cells coarser than the page's tiles. "Over 50 km" and "10 minutes" are my limits.
 
 | Literature of the third field | State |
 |---|---|
 | Showing several nearly equal solutions | 1 text in part, 2 abstracts, some 40 titles from three searches |
-| Open | whether seeing differences helps people choose; how architects compare variants; the appendix of den Hertog and others |
+| Differences instead of full values | 3 abstracts on travel time, some 30 titles from three searches; nothing found that tests a difference line in a card |
+| Open | whether seeing differences helps people choose (search again with other words); how architects compare variants; the appendix of den Hertog and others |
 
 ## Map of the reading
 
