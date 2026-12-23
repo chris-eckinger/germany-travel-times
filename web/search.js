@@ -1,11 +1,11 @@
 // Finding a place by its name: the address search of Photon, and the site's own station names when Photon does not answer.
 import { settings } from "./settings.js";
+import { LETTERS, completeNames, namesInSteps, tolerantSearchInSteps } from "./typing.js";
 import { fetchDataFile, readContainerDirectory, unpackStream } from "./data.js";
 
 const earlierAnswers = new Map();          // question -> results, so that no question is sent twice
 let lastRequestAt = -Infinity, runningRequest = null, photonFailedAt = -Infinity;
 
-const LETTERS = { "ß": "ss", "ø": "o", "æ": "ae", "œ": "oe", "ł": "l", "đ": "d", "ð": "d", "þ": "th", "ı": "i" };
 const simplified = (text) => text.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[ßøæœłđðþı]/g, (letter) => LETTERS[letter]).replace(/[^a-z0-9]+/g, " ").trim();
 // A town's main station, in the languages of the map.
 const MAIN_STATION = /\b(hbf|hauptbahnhof|centraal|central|centrale|centralstation|hl n|hlavni nadrazi|hlavna stanica|hovedbanegard|rautatieasema)\b/, ASKS_FOR_MAIN = /\b(hbf|hauptbahnhof)\b/;
@@ -85,7 +85,7 @@ async function joinedStations(manifest, countries, canonical) {
   if (!countries) return home;
   const lists = [home];
   for (const feed of countries.feeds) lists.push(await stationsOfFile(feed.stations.file));
-  const joined = { count: countries.stationCount, simplifiedNames: null, canonical };
+  const joined = { count: countries.stationCount, simplifiedNames: null, canonical, packedNames: lists.flatMap((list) => list.packedNames) };
   for (const name of ["latitudeE7", "longitudeE7", "trainStation"]) { joined[name] = new home[name].constructor(joined.count); let first = 0; for (const list of lists) { joined[name].set(list[name], first); first += list.count; } }
   joined.nameOf = (station) => { let list = 0; while (station >= lists[list].count) station -= lists[list++].count; return lists[list].nameOf(station); };
   return joined;
@@ -96,7 +96,16 @@ async function stationsOfFile(file) {
   // Names stay packed as bytes and are unpacked one by one when asked for: a list of 247,000 texts would cost about 60 MB.
   const decoder = new TextDecoder(), count = latitudeE7.length;
   const nameOf = (station) => decoder.decode(nameBytes.subarray(nameOffsets[station], nameOffsets[station + 1]));
-  return { count, latitudeE7, longitudeE7, trainStation, nameOf, simplifiedNames: null };
+  return { count, latitudeE7, longitudeE7, trainStation, nameOf, simplifiedNames: null, packedNames: [[nameOffsets, nameBytes]] };
+}
+
+// All names as the search compares them, worked out in steps, once: name by name in one go the page would stand still for seconds.
+function prepareNames(stations) {
+  return stations.namesComing || (stations.namesComing = (async () => {
+    const names = [];
+    for (const [offsets, bytes] of stations.packedNames) await namesInSteps(offsets, bytes, names);
+    stations.simplifiedNames = completeNames(names, (station) => simplified(fullNameOf(stations, station)));
+  })());
 }
 
 const BORDER_POINT = /\bgr$/;              // the points on a border line that some timetables carry as stations
@@ -124,8 +133,14 @@ function fullNameOf(stations, station) {
 }
 // Stations whose name holds every word of the question; one entry for a station that has several names. First the main station of the town asked for, then names that
 // start with the question, train stations before stops.
+// The timetable may write a town without its small words: "Frankfurt am Main" is "Frankfurt (Main)" there. They are left out when nothing is found with them.
+const SMALL_WORDS = /\b(an der|ob der|vor der|in der|a d|am|an|in|im|bei)\b/g;
 export function searchStations(stations, question, isOnMap, onlyTrains = false) {
-  const words = simplified(question).split(" ").filter(Boolean).map(spellingsOf);
+  const asked = simplified(question), without = asked.replace(SMALL_WORDS, " ").replace(/ +/g, " ").trim(), found = stationsNamed(stations, asked, isOnMap, onlyTrains);
+  return found.length || without === asked || !without.includes(" ") ? found : stationsNamed(stations, without, isOnMap, onlyTrains);
+}
+function stationsNamed(stations, question, isOnMap, onlyTrains) {
+  const words = question.split(" ").filter(Boolean).map(spellingsOf);
   if (!words.length) return [];
   const names = stations.simplifiedNames || (stations.simplifiedNames = new Array(stations.count));       // filled as they are needed
   const found = [], startsWithWord = (name, word) => word.some((spelling) => name.startsWith(spelling));
@@ -140,7 +155,11 @@ export function searchStations(stations, question, isOnMap, onlyTrains = false) 
     found.push([score + (FEED_WORDS.test(stations.nameOf(station)) ? 0.1 : 0) + (isMain || words.every((word) => word.isWritten(name)) ? 0 : 5) + name.length / 1000, station, isMain, begins]);
   }
   found.sort((first, second) => first[0] - second[0]);
-  const results = [], idOf = (station) => (stations.canonical ? stations.canonical[station] : station);
+  return entriesOf(stations, found, isOnMap);
+}
+// The entries for these stations, the best first: found: [[score, station, isMain, begins], ...].
+function entriesOf(stations, found, isOnMap) {
+  const names = stations.simplifiedNames, results = [], idOf = (station) => (stations.canonical ? stations.canonical[station] : station);
   for (const [, station, isMain, begins] of found) {
     const latitude = stations.latitudeE7[station] / 1e7, longitude = stations.longitudeE7[station] / 1e7, label = fullNameOf(stations, station), isTrain = Boolean(stations.trainStation[station]);
     const meaning = meaningOf(names[station]), spot = { latitude, longitude };
@@ -169,6 +188,13 @@ export function withOwnStation(results, stations, question, isOnMap) {
 }
 
 // What is on the screen already stays where it is; the rest of the full answer follows below it.
+// Nothing has this name: stations whose name is nearly that, for typing errors. Resolves to null when a newer search has begun.
+async function nearlyNamed(stations, question, isOnMap, isStillWanted) {
+  const asked = simplified(question).replace(SMALL_WORDS, " ").replace(/ +/g, " ").trim();
+  if (!asked) return [];
+  const numbers = await tolerantSearchInSteps(stations.simplifiedNames, asked, (station) => (stations.trainStation[station] ? 0 : 3), isStillWanted, settings.searchResultCount);
+  return numbers && entriesOf(stations, numbers.map((station) => [0, station, false, false]), isOnMap);
+}
 export function belowShown(shown, results) {
   const isShown = (result) => shown.some((own) => own.label === result.label && Math.abs(own.latitude - result.latitude) < 0.04 && Math.abs(own.longitude - result.longitude) < 0.06 || (/^(stop|station|train station)\b/.test(result.detail) && isNear(own, result)));
   return [...shown, ...results.filter((result) => !isShown(result))];
@@ -209,11 +235,19 @@ export async function search(question, mapCentre, loadNames, isOnMap, area, prep
     if (ticket !== runningRequest) return null;
     isAnswered = true;
     const onMap = results.filter((result) => isOnMap(result.latitude, result.longitude));
-    return { source: "photon", results: belowShown(shown, stations ? withOwnStation(onMap, stations, question, isOnMap) : onMap).slice(0, settings.searchResultCount) };
+    const both = belowShown(shown, stations ? withOwnStation(onMap, stations, question, isOnMap) : onMap);
+    if (both.length || !stations) return { source: "photon", results: both.slice(0, settings.searchResultCount) };
   }
-  const stations = await loadNames();
+  const stations = await loadNames(), isStillWanted = () => ticket === runningRequest, source = results ? "photon" : "stations";
+  await prepareNames(stations);
+  if (!isStillWanted()) return null;
   await prepare(searchStations(stations, question, () => true));
-  if (ticket !== runningRequest) return null;
+  if (!isStillWanted()) return null;
   isAnswered = true;
-  return { source: "stations", results: belowShown(shown, searchStations(stations, question, isOnMap)).slice(0, settings.searchResultCount) };
+  const named = belowShown(shown, searchStations(stations, question, isOnMap)).slice(0, settings.searchResultCount);
+  if (named.length) return { source, results: named };
+  const everywhere = await nearlyNamed(stations, question, () => true, isStillWanted);
+  if (!everywhere) return null;
+  await prepare(everywhere);
+  return isStillWanted() ? { source, results: everywhere.filter((entry) => isOnMap(entry.latitude, entry.longitude)) } : null;
 }
