@@ -17,6 +17,7 @@ import numpy as np
 import shapely
 from scipy.sparse import csr_matrix
 from scipy.sparse.csgraph import connected_components
+from scipy.spatial import cKDTree
 
 LARGE, SNAP_METRES, FARTHEST_METRES, DETOUR = 1000, 500, 2000, 1.25
 graph, stations_path, land_path, output = sys.argv[1:5]
@@ -25,16 +26,15 @@ offsets, targets, lengths = (np.fromfile(f"{graph}/{name}.bin", "<u4") for name 
 stations = np.fromfile(stations_path, dtype=[("latitude", "<f8"), ("longitude", "<f8"), ("flag", "<u8")])
 _, piece = connected_components(csr_matrix((np.ones(len(targets), np.int8), targets.astype(np.int64), offsets.astype(np.int64)), shape=(len(nodes),) * 2), directed=False)
 large = np.flatnonzero((np.bincount(piece)[piece] >= LARGE) & (np.abs(nodes[:, 0].astype(np.int64)) <= 900_000_000))
-large = large[np.argsort(nodes[large, 0], kind="stable")]
-latitudes = nodes[large, 0] / 1e7
+on_globe = lambda latitude, longitude: 6371008.8 * np.column_stack([np.cos(latitude) * np.cos(longitude), np.cos(latitude) * np.sin(longitude), np.sin(latitude)])
+# only the few stops without a path nearby are looked at one by one: Great Britain has 186,000 stops and 45 million nodes
+distance, nearest = cKDTree(on_globe(*np.radians(nodes[large] / 1e7).T), balanced_tree=False, compact_nodes=False).query(on_globe(np.radians(stations["latitude"]), np.radians(stations["longitude"])), k=8, distance_upper_bound=FARTHEST_METRES * 1.02, workers=-1)
 land = shapely.from_geojson(json.dumps(json.load(open(land_path))["geometry"]))
 shapely.prepare(land)
 found = []
-for number, (latitude, longitude, _) in enumerate(stations.tolist()):
-    margin = FARTHEST_METRES / 111195
-    near = large[np.searchsorted(latitudes, latitude - margin):np.searchsorted(latitudes, latitude + margin)]
-    if not len(near):
-        continue
+for number in np.flatnonzero(np.isfinite(distance[:, 0]) & (distance[:, 0] > SNAP_METRES * 0.97)).tolist():
+    latitude, longitude = float(stations["latitude"][number]), float(stations["longitude"][number])
+    near = np.sort(large[nearest[number][np.isfinite(distance[number])]])
     metres = np.hypot(nodes[near, 0] / 1e7 - latitude, (nodes[near, 1] / 1e7 - longitude) * np.cos(np.radians(latitude))) * 111195
     best = int(np.argmin(metres))
     if not SNAP_METRES * 0.99 < metres[best] <= FARTHEST_METRES:

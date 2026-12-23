@@ -20,6 +20,7 @@ import datetime
 import gzip
 import io
 import math
+import re
 import sys
 import zipfile
 from collections import Counter, defaultdict
@@ -31,7 +32,7 @@ PASSENGER_STATUS = set("PBS145")                                  # train, bus, 
 LEFT_OUT = {"LT", "TW", "SJ", "ES"}                                # Underground, Tyne and Wear Metro, Sheffield tram-train; Eurostar
 # Ports NaPTAN has no rail station for: name, position (set by hand), hours ahead of Britain. Only ships that call at one of them are kept.
 PORTS = {"DUBLFST": ("Dublin Port", 53.3475, -6.2000, 0), "DUBLINF": ("Dublin Port", 53.3475, -6.2000, 0), "ROSLARE": ("Rosslare Harbour", 52.2530, -6.3370, 0),
-         "BLFSTPT": ("Belfast Port", 54.6190, -5.9060, 0), "CNRYNP": ("Cairnryan", 54.9850, -5.0340, 0), "HOEKVHL": ("Hoek van Holland", 51.9755, 4.1285, 1)}
+         "BLFSTPT": ("Belfast Port", 54.6358, -5.8813, 0), "CNRYNP": ("Cairnryan", 54.9850, -5.0340, 0), "HOEKVHL": ("Hoek van Holland", 51.9755, 4.1285, 1)}
 SAME_STATION = {"WORCPHL": "WORCPWY", "CNNBELL": "CNNB", "HIGHBYE": "HIGHBYA", "ABDARAR": "ABDARE"}
 OPERATORS = {"AW": "Transport for Wales", "CC": "c2c", "CH": "Chiltern Railways", "CS": "Caledonian Sleeper", "EM": "EMR", "ES": "Eurostar", "GC": "Grand Central",
              "GN": "Great Northern", "GR": "LNER", "GW": "GWR", "GX": "Gatwick Express", "HT": "Hull Trains", "HX": "Heathrow Express", "IL": "Island Line",
@@ -268,6 +269,7 @@ def main(schedule_path, naptan_path, output, dates):
         rows["trips"].append((f"{operator}_{kind}", service, trip, place[schedule["calls"][-1][0]][1], schedule["headcode"]))
         for sequence, (point, platform, arrival, departure, board, alight) in enumerate(schedule["calls"], 1):
             station, title, latitude, longitude = place[point]
+            platform = (re.match(r"\d+", platform) or [platform])[0]      # 4A and 4B are ends of one platform; counted singly, a station looks too large
             stop = f"9100{point}{platform}"
             stops[f"910G{station}"] = (f"910G{station}", title, latitude, longitude, 1, "", "")
             stops[stop] = (stop, title, latitude, longitude, 0, f"910G{station}", platform)

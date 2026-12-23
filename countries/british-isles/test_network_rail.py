@@ -88,7 +88,7 @@ days = {trip["trip_id"][:6]: trip["service_id"] for trip in table["trips"]}
 calls = {}
 for row in table["stop_times"]:
     calls.setdefault(row["trip_id"][:6] + row["trip_id"][-1], []).append((row["stop_id"], row["arrival_time"][:5], row["departure_time"][:5], row["pickup_type"] + row["drop_off_type"]))
-expected_plain = [("9100AAA1", "10:00", "10:00", "01"), ("9100BBB2A", "10:10", "10:11", "00"), ("9100CCC", "10:21", "10:21", "10")]
+expected_plain = [("9100AAA1", "10:00", "10:00", "01"), ("9100BBB2", "10:10", "10:11", "00"), ("9100CCC", "10:21", "10:21", "10")]
 assert days == {"T00001": THURSDAY, "T00002": THURSDAY, "T00004": THURSDAY, "T00005": THURSDAY, "T00006": THURSDAY, "T00007": THURSDAY, "T00012": THURSDAY, "T00011": SUNDAY}, days
 assert calls["T00001P"] == expected_plain, calls["T00001P"]
 assert calls["T00002O"] == [("9100AAA1", "10:30", "10:30", "01"), ("9100CCC", "10:50", "10:50", "10")] and "T00002P" not in calls
@@ -98,7 +98,7 @@ assert calls["T00012P"] == [("9100HOEKVHL", "21:00", "21:00", "01"), ("9100CCC",
 assert [(row["from_trip_id"][:6], row["to_trip_id"][:6], row["from_stop_id"]) for row in table["transfers"]] == [("T00005", "T00006", "910GBBB")], table["transfers"]
 stops = {row["stop_id"]: row for row in table["stops"]}
 assert stops["9100CCCLOW"]["parent_station"] == "910GCCC" and stops["910GCCC"]["stop_name"] == "Gamma"
-assert stops["9100BBB2A"]["platform_code"] == "2A"
+assert stops["9100BBB2"]["platform_code"] == "2"
 assert abs(float(stops["910GBBB"]["stop_lat"]) - 52.65798) < 1e-4 and abs(float(stops["910GBBB"]["stop_lon"]) - 1.71605) < 1e-4, stops["910GBBB"]    # worked example of the Ordnance Survey guide
 assert {row["route_type"] for row in table["routes"]} == {"2", "714", "1000"}
 print("all tests passed")

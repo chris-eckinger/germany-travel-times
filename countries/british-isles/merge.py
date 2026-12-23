@@ -36,7 +36,7 @@ CREATE TABLE trip_source AS SELECT t, trip_id AS source_id, file, route_id, head
 CREATE TABLE agency AS SELECT DISTINCT agency_id, trim(agency_name) AS agency_name FROM parts.agency;
 CREATE TABLE routes AS SELECT route_id, any_value(agency_id) AS agency_id, any_value(line) AS route_short_name, any_value(long_name) AS route_long_name,
   any_value(CASE WHEN route_type = 2 AND agency_id IN (SELECT agency_id FROM parts.agency WHERE agency_name ILIKE '%docklands%') THEN 1 ELSE {basic} END)::VARCHAR AS route_type,
-  any_value(route_type)::VARCHAR AS route_type_original
+  any_value(CASE WHEN route_type = 2 AND agency_id IN (SELECT agency_id FROM parts.agency WHERE agency_name ILIKE '%docklands%') THEN 400 ELSE route_type END)::VARCHAR AS route_type_original
   FROM parts.routes WHERE route_id IN (SELECT route_id FROM trip_source) GROUP BY route_id;
 CREATE TABLE stop_times AS SELECT t::VARCHAR AS trip_id, stop_id, s AS stop_sequence, a AS arrival_seconds, d AS departure_seconds, cb AS can_board, ca AS can_alight
   FROM parts.stop_times WHERE t IN (SELECT t FROM trip_source);

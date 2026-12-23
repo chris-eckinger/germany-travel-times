@@ -16,7 +16,7 @@ for step in $steps; do
   case $step in
     outline)
       [ -e "$work/walk_graph" ] || walking/target/release/extract_walk_graph "$osm/$extract.osm.pbf" "$work/walk_graph" $relation
-      python3 -I walking/make_tiles.py germany "$work/walk_graph" $relation "$work/tiles_$first.bin" "$work/land_$first.geojson" ;;
+      python3 -I walking/make_tiles.py germany "$work/walk_graph" $relation "$work/tiles_$first.bin" "$work/land_$first.geojson" "$work/whole_$first.geojson" ;;
     timetable)
       if [ "$country" = ireland ]; then
         python3 -I $here/load_files.py "$work/parts.duckdb" "$work" $days ireland=$raw/all/all.zip northern-ireland=$raw/ni/ni.zip ferries=$raw/ferry/ferry.zip
@@ -38,10 +38,10 @@ for step in $steps; do
       python3 -I $here/write_timetable.py "$feed" "$built/timetable.zip" $zone "$publisher" $address
       $here/service_days.sh "$country" "$feed" "$built" ;;
     tiles)
-      python3 -I $here/split_land.py $gb/land_uk.geojson $gb/tiles_uk.bin $ie/land_roi.geojson $ie/tiles_roi.bin $gb $ie $osm/kontur_GB.gpkg $osm/kontur_IE.gpkg
+      python3 -I $here/split_land.py $gb/land_uk.geojson $gb/tiles_uk.bin $ie/land_roi.geojson $ie/tiles_roi.bin $gb $ie $osm/kontur_GB.gpkg $osm/kontur_IE.gpkg $gb/whole_uk.geojson $ie/whole_roi.geojson
       : > "$work/none.bin"
       residents=$osm/kontur_GB.gpkg; [ "$country" = great-britain ] || residents=$work/residents.gpkg
-      python3 -I walking/make_country_tiles.py "$work/tiles_coarse.bin" "$work/none.bin" "$residents" 20 "$work/tiles" ;;
+      python3 -I walking/make_country_tiles.py "$work/tiles_coarse.bin" "$work/none.bin" "$residents" 20 "$work/tiles" "$work/whole.geojson" ;;
     walking)
       built=$data/built; tables=$data/tiles; walk=$work/walk; graph=$work/walk_graph; dry=$work/tiles
       if [ "$country" = ireland ]; then           # Northern Ireland's paths and lakes are in the extract of the United Kingdom
@@ -55,12 +55,12 @@ for step in $steps; do
       python3 -I $here/water_and_stations.py stations "$built/stations.raw.bin" "$work/own_stations.bin"
       rm -rf "$walk" "$tables"
       (cd walking && cargo build --release)       # an older program has other limits
-      python3 -I $here/connect_stops.py "$graph" "$work/own_stations.bin" "$work/land.geojson" "$work/connected_graph"
+      python3 -I walking/connect_stops.py "$graph" "$work/own_stations.bin" "$work/land.geojson" "$work/connected_graph"
       walking/target/release/build_walking_tables "$work/connected_graph" "$work/tiles_on_land/tiles.bin" "$work/own_stations.bin" "$walk" --tiles-per-part 400000 --island-component-nodes 10
       python3 -I walking/pack_own_tables.py "$work/tiles_on_land" "$walk" "$tables" "$work/connected_graph" "$work/land.geojson"
       python3 -I $here/count_tiles.py "$tables"
       # ferry ports with ships abroad: Dublin, Rosslare, Ringaskiddy, Belfast, Larne / Holyhead, Fishguard, Pembroke Dock, Birkenhead, Liverpool, Heysham, Cairnryan (2), Dover, Newhaven, Portsmouth, Poole, Plymouth, Harwich, Hull, North Shields
-      if [ "$country" = ireland ]; then ports="53.3475,-6.2000 52.2530,-6.3370 51.8300,-8.3220 54.6190,-5.9060 54.8500,-5.7960"
+      if [ "$country" = ireland ]; then ports="53.3475,-6.2000 52.2530,-6.3370 51.8300,-8.3220 54.6358,-5.8813 54.8500,-5.7960"
       else ports="53.3070,-4.6310 52.0060,-4.9850 51.6970,-4.9470 53.4030,-3.0140 53.4660,-3.0280 54.0330,-2.9150 54.9850,-5.0340 54.9700,-5.0280 51.1260,1.3330 50.7930,0.0550 50.8110,-1.0880 50.7080,-1.9930 50.3650,-4.1580 51.9470,1.2550 53.7430,-0.2830 54.9920,-1.4490"; fi
       python3 -I walking/border_strip.py pack "$graph" "$work/land.geojson" "$built/border-strip.bin" $ports ;;
     *) echo "unknown step $step"; exit 1 ;;
