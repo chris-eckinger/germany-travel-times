@@ -7,7 +7,8 @@
   Object.defineProperty(self, "localStorage", { value: memory(parent.testKept || {}), configurable: true });
   Object.defineProperty(self, "sessionStorage", { value: memory({}), configurable: true });
   // The site's data files may come from the browser's store as on every visit; results are neither read nor kept.
-  if (real) Object.defineProperty(self, "caches", { value: { open: (name) => (name === dataCache ? real.open(name) : Promise.reject(new Error("not in the test"))), keys: async () => [], has: async () => false, delete: async () => false, match: async () => undefined }, configurable: true });
-  fetch("../index.html", { cache: "no-cache" }).then((answer) => answer.text()).then((text) => { document.open(); document.write(text.replace(/<head>/i, '<head><base href="../">')); document.close(); });
+  if (real) Object.defineProperty(self, "caches", { value: { open: async (name) => { if (name !== dataCache) throw new Error("not in the test"); const cache = await real.open(name); return { match: (...what) => cache.match(...what), put: (...what) => cache.put(...what), keys: async () => [], delete: async () => false }; }, keys: async () => [], has: async () => false, delete: async () => false, match: async () => undefined }, configurable: true });
+  const folder = new URLSearchParams(location.search).get("version") === "reference" ? "reference/" : "../";
+  fetch(folder + "index.html", { cache: "no-cache" }).then((answer) => answer.text()).then((text) => { document.open(); document.write(text.replace(/<head>/i, '<head><base href="' + folder + '">')); document.close(); });
 }
 </script>
