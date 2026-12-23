@@ -1,6 +1,7 @@
 // Rules that every result must keep, whatever the right travel time is ("metamorphic testing"). Door to door, with the page's engine and walks.
 //   node --max-old-space-size=9000 trials/rules/rules.mjs <inputs> <engine.wasm> <engine_host.mjs> [kind of day] [seed] [places]
 // inputs: folder written by trials/useless-walks/export_network.mjs or trials/search/export_inputs.mjs. Ends with PASSED or FAILED.
+//   FAULT=1: puts a small fault in for every rule on purpose; then all four must come out BROKEN. FAULT=1000: how rare it is, one trip or value in ... .
 import fs from "node:fs"; import path from "node:path"; import { pathToFileURL } from "node:url";
 const [folder, engineFile, hostFile, kind = "weekday", seed = "1", placeCount = "12"] = process.argv.slice(2);
 const { startEngine, randomSource, NEVER, TO_PLACE, FROM_PLACE } = await import(pathToFileURL(path.resolve(hostFile)).href);
@@ -23,6 +24,9 @@ function withTrips(day, isKept) {
   }
   return result;
 }
+// The fault: every so many trips a trip takes half its time.
+const RARE = process.env.FAULT ? Math.max(Number(process.env.FAULT), 2) : 0;
+function withFault(day) { if (!RARE) return day; const ride = day.hop_ride.slice(); let hop = 0; day.trip_hops.forEach((hops, trip) => { for (const end = hop + hops; hop < end; hop++) if (trip % RARE === 0) ride[hop] >>= 1; }); return { ...day, hop_ride: ride }; }
 async function open(change = (day) => day) {
   const host = await startEngine({ count: paths.footpath_offsets.length - 1, footpath_offsets: paths.footpath_offsets, footpath_targets: paths.footpath_targets, footpath_seconds: Int32Array.from(paths.footpath_seconds), change_row: changes.change_row, change_rows: changes.change_rows }, 65536, path.resolve(engineFile));
   const tables = {}; for (const name of new Set(DAYS)) tables[name] = host.loadTable(change(days[name]));
@@ -66,10 +70,12 @@ if (process.env.PAIRS) {
   }
   console.log(broken ? "FAILED" : "PASSED"); process.exit(broken ? 1 : 0);
 }
-const all = valuesOf(await open());
+const all = valuesOf(await open()); if (RARE) all[FROM_PLACE] = valuesOf(await open(withFault))[FROM_PLACE];
 rule("the same journey, asked from its start and from its end", (test) => each((one, other, hour) => { const to = all[TO_PLACE][one][other * 24 + hour], from = all[FROM_PLACE][other][one * 24 + hour]; test(Math.abs(to - from), () => `${spot(places[other])} -> ${spot(places[one])}, hour ${hour}: asked "to" ${to} min, asked "from" ${from} min`); }));
+if (RARE) for (const direction of [0, 1]) { all[direction] = valuesOf(await open())[direction].map((values) => values.map((value) => (random() < 1 / RARE ? value + 90 : value))); }
 rule("leaving an hour later never means arriving earlier", (test) => { for (const direction of [0, 1]) each((one, other, hour) => { const now = all[direction][one][other * 24 + hour], later = all[direction][one][other * 24 + hour + 1]; if (hour < 23 && later < 1380) test(now - later - 61, () => `${nameOf(direction, one, other, hour)}: ${now} min, an hour later ${later} min`); }); });
+if (RARE) for (const [direction, values] of valuesOf(await open()).entries()) all[direction] = values;
 const fewer = (name, few) => rule(name, (test) => { for (const direction of [0, 1]) each((one, other, hour) => { const with_ = all[direction][one][other * 24 + hour], without = few[direction][one][other * 24 + hour]; test(with_ - without, () => `${nameOf(direction, one, other, hour)}: ${with_} min with all trips, ${without} min with fewer`); }); });
-fewer("D-Ticket only is never quicker than all connections", valuesOf(await open((day) => withTrips(day, (trip) => day.trip_deutschlandticket[trip]))));
-fewer("a fifth of the trips taken away never makes a journey shorter", valuesOf(await open((day) => { const chance = randomSource(Number(seed) + 7); return withTrips(day, () => chance() > 0.2); })));
+fewer("D-Ticket only is never quicker than all connections", valuesOf(await open((day) => withTrips(withFault(day), (trip) => day.trip_deutschlandticket[trip]))));
+fewer("a fifth of the trips taken away never makes a journey shorter", valuesOf(await open((day) => { const chance = randomSource(Number(seed) + 7); return withTrips(withFault(day), () => chance() > 0.2); })));
 console.log(broken ? `FAILED: ${broken} rules broken` : "PASSED"); process.exitCode = broken ? 1 : 0;

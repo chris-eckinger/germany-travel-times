@@ -8,7 +8,8 @@ Programs: `trials/rules/`. All figures: published site of 23 December 2026, Germ
 
 1. **Neighbouring tiles: a real gap in the lists of walks.** Many tiles take far longer than the tile beside them plus the walk there. A remedy was tried and removes about 60% of it.
 2. **Both directions: the rule finds a rare weakness of the search**, already known and counted. Small effect.
-3. **Three more rules hold** everywhere they were tried.
+3. **Three more rules hold** everywhere they were tried, and all rules notice faults put in on purpose.
+4. **Lost service: on Saturdays and Sundays the map had no buses on the island of Sylt.** Found by comparing the finished days with the feed's own ordinary days.
 
 ## 1. No tile may take longer than its neighbour plus the walk there
 
@@ -67,7 +68,17 @@ A tile takes over stops of the tiles beside it, by the walk over the common stop
 - D-Ticket only is never quicker than all connections.
 - A fifth of all trips taken away never makes a journey shorter (the other way round: an added trip never makes one longer).
 
-Not tested: whether these three would notice a fault put in on purpose. "One more country switched on never makes a time longer" is covered by `checks/site/slower_tiles.js`.
+**Faults put in on purpose** (`FAULT=1000`, 16 places): one trip in a thousand running twice as fast, or, for the first of these three, one value in a thousand 90 minutes too long. All four rules of the program came out broken. The rule about leaving later only sees errors of more than an hour. The rule for neighbours finds 839 of 1,000 tiles that lost every stop but the nearest.
+
+"One more country switched on never makes a time longer" is covered by `checks/site/slower_tiles.js`.
+
+## 4. Does a place lose its buses because of the dates chosen?
+
+A feed that thins out towards its end leaves some lines out on the day we take. `prep/thinned_lines.py` repairs that line by line, from one more day. What it cannot see: an operator that runs on neither of the two. `trials/rules/lost_service.py` looks from the other side, at places: minutes with a departure per spot of about 1 km, finished day against the feed's second-best day of the same kind.
+
+- **Germany, newest preparation (23 December):** the bus company of Sylt is in the feed from 21 December to 3 January only. The Saturday comes from 16 January and 19 December, the Sunday from 17 January and 20 December: no bus on the island on either. Remedy: 2 and 3 January for this operator.
+- **Otherwise the repair works:** the towns that the published page of that day still lacks (Kamen, Unna) are back. What the program still lists are on-demand areas (Ense, Dülmen, Korbach), works, and single lines. So its list has to be read; it marks 25 areas, 6 of them Sylt.
+- **Other 20 countries:** without their feeds, only the four kinds of day could be compared with each other, by areas of about 10 km. The remarkable cases have reasons: no Sunday buses in Rijssen and Stornoway (religious areas), Slovenia without its city buses (known, the page says so). Finnsnes and Askim in Norway were looked up in the Norwegian feed: no more buses there on any ordinary Saturday. No hole like Sylt found, but small French towns with hardly any bus on Sundays (Niort, La Roche-sur-Yon, Albi) were not looked up. Better: run the program on each country's database at its next build.
 
 ## What the literature gave
 
@@ -80,6 +91,9 @@ Not tested: whether these three would notice a fault put in on purpose. "One mor
 | [Performance-driven metamorphic testing](https://doi.org/10.1109/tr.2022.3193070) (2022) | abstract | More than 88% of faults put in on purpose were found |
 | [Metamorphic relation generation](https://arxiv.org/abs/2406.05397) (2024) | abstract | How such rules are found |
 
+| [A survey of errors in GTFS static feeds](https://doi.org/10.32866/001c.116694) (2024) | full text | 632 feeds of the United States, 21% with an error against the format. The usual checker only tests the format; severe errors showed only by looking by hand. Led to part 4 |
+| [A catalog of data errors](https://arxiv.org/abs/2604.09277) (2026) | introduction | 35 kinds of error in three groups: missing, wrong, redundant. We test for wrong and doubled entries; missing ones were hardly covered |
+
 Still open: the surveys in full, and work in other languages.
 
 ## Running it
@@ -89,4 +103,5 @@ Still open: the surveys in full, and work in other languages.
 - `node --max-old-space-size=9000 trials/rules/rules.mjs <inputs> <engine.wasm> checks/engine_host.mjs weekday 1 24`: the four rules, 3 minutes.
 - The same with `PAIRS=110` before it: only both directions, on 290,400 values; `TICKET=1` for the D-Ticket; `PLAIN=checks/plain_search.mjs` says who is wrong.
 - `node --max-old-space-size=9000 trials/rules/neighbours.mjs <inputs> <engine.wasm> checks/engine_host.mjs 5 8`: the rule for neighbours, 2 minutes.
+- `python3 -I trials/rules/lost_service.py <database>`: lost service, after `prep/select_service_days.py`, 1 minute for Germany.
 - `trials/rules/borrow.mjs`: the remedy, usage in the file.
