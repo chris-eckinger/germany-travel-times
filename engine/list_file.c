@@ -129,7 +129,7 @@ static struct {
     int32_t *order, *number, *place, *home_latitude, *home_longitude; uint16_t *nearest;                           // per station of the tables
     float *station_scale, *station_minutes, *east, *north, *walk_here, *share_here; uint8_t *station_activity, *ring_at; int32_t *next, *cell, (*ring)[RING];   // per station in the file
     uint32_t *starts, *list; uint8_t *lengths, *activities; int8_t *corrections;                                  // per tile: its access list with the stations of the file only
-    int32_t before[BEFORE]; int before_count; Model keep_models[4], gap_digits[2][32], gap_same[1], gap_hour[HOURS];
+    int32_t before[BEFORE]; int before_count; Model keep_models[4], gap_digits[2][32], gap_same[1], gap_hour[HOURS], far_tile[2][16], far_hour[2][8], far_sign[3], far_more[1]; int far_before;
 } work;
 INLINE uint32_t mix(uint32_t sum, uint32_t value) { sum = (sum ^ value) * 0x9E3779B1u; return sum ^ sum >> 15; }
 
@@ -155,7 +155,8 @@ static int make_room(int to_place, int32_t tile_count, int32_t station_limit) {
     for (int i = 0; i < 4; i++) work.keep_models[i].quick = work.keep_models[i].slow = 32768;
     for (int i = 0; i < 64; i++) work.gap_digits[i >> 5][i & 31].quick = work.gap_digits[i >> 5][i & 31].slow = 32768;
     work.gap_same[0].quick = work.gap_same[0].slow = 32768; for (int h = 0; h < HOURS; h++) work.gap_hour[h].quick = work.gap_hour[h].slow = 32768;
-    layer_start(&stations_layer); layer_start(&tiles_layer);
+    { Model *far = (Model *)((char *)&work + offsetof(__typeof__(work), far_tile)); const size_t count = (offsetof(__typeof__(work), far_before) - offsetof(__typeof__(work), far_tile)) / sizeof(Model); for (size_t i = 0; i < count; i++) far[i].quick = far[i].slow = 32768; }
+    work.far_before = 0; layer_start(&stations_layer); layer_start(&tiles_layer);
     return 0;
 }
 
@@ -210,6 +211,22 @@ INLINE int do_stations(const int encode, int round, const float *exact, const ui
     return 0;
 }
 
+// No hour is more than FAR_LIMIT minutes off: where the 24 corrections leave more (only at times of many hours, where a step
+// is large), the value itself is moved by FAR_STEP minutes, once or more. Later tiles are predicted without this.
+#define FAR_LIMIT 15
+#define FAR_STEP 20
+INLINE void do_far_hours(const int encode, const float *exact, uint16_t *out) {
+    int moves[HOURS], any = 0, largest = 0, before = 0, sign_before = 0; (void)exact;
+    for (int h = 0; h < HOURS; h++) { largest = out[h] > largest ? out[h] : largest; moves[h] = 0;
+        if (encode) { float off = exact[h] - out[h] * 0.0625f; while (off > FAR_LIMIT) { off -= FAR_STEP; moves[h]++; } while (off < -FAR_LIMIT) { off += FAR_STEP; moves[h]--; } any |= moves[h] != 0; } }
+    largest /= 90 * 16; any = bit(encode, &work.far_tile[work.far_before][largest > 15 ? 15 : largest], any); work.far_before = any; if (!any) return;
+    for (int h = 0; h < HOURS; h++) { int size = out[h] / (180 * 16), steps = moves[h] < 0 ? -moves[h] : moves[h]; size = size > 7 ? 7 : size;
+        before = bit(encode, &work.far_hour[before][size], steps != 0); if (!before) continue;
+        const int down = bit(encode, &work.far_sign[sign_before], moves[h] < 0); sign_before = 1 + down;
+        int count = 1; while (count < 100 && bit(encode, work.far_more, steps > count)) count++;
+        const int moved = out[h] + (down ? -count : count) * FAR_STEP * 16; out[h] = (uint16_t)(moved < 0 ? 0 : moved > 65535 ? 65535 : moved); }
+}
+
 // out: 24 values in 1/16 minutes.
 INLINE void do_tile(const int encode, const int32_t tile, const float *exact, uint16_t *out) {
     const uint32_t *starts = work.starts, *list = work.list, first = starts[tile], end = first + work.lengths[tile]; const int to_place = work.to_place; const float *station_minutes = work.station_minutes; float *walk_here = work.walk_here, *share_here = work.share_here; (void)exact;
@@ -248,6 +265,7 @@ INLINE void do_tile(const int encode, const int32_t tile, const float *exact, ui
     int8_t *kept_here = work.corrections + HOURS * (size_t)tile;
     for (int h = 0; h < HOURS; h++) { float g = guess[h] * 16; g = g < -127 ? -127 : g > 127 ? 127 : g; kept_here[h] = (int8_t)(int)(g < 0 ? g - 0.5f : g + 0.5f); }
     for (int h = 0; h < HOURS; h++) out[h] = (uint16_t)(minutes_of(model[h] + guess[h]) * 16 + 0.5f);
+    do_far_hours(encode, exact, out);
     for (uint32_t e = first; e < end; e++) { const int32_t s = list[e] >> 14; walk_here[s] = -1; work.ring[s][work.ring_at[s]] = tile; work.ring_at[s] = (work.ring_at[s] + 1) % RING; }
 }
 // Called once per tile, not one long loop: a browser swaps a function for its fast version only between two calls.

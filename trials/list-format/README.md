@@ -10,6 +10,8 @@ In use: `prestore_lists.mjs` writes the lists this way and the page reads them. 
 4. **Rounding by colour.** One step is 3 minutes up to 150 minutes and 2% beyond, as today. The encoder drops what costs more than it is worth: errors near a border between colour steps weigh about four times those far from one, and the mean of each daypart is held closer than the single hours. The decoder knows nothing of this, so the rule can be changed without touching the page.
 5. **Two rounds.** The coarse tile set (coarse tiles and the middle children of split ones) comes first with its stations. It can be read without the fine tiles' tables, and about 60% of the file gives a complete coarse picture. Compared with one round this costs between -1% and +2%.
 
+6. **No hour more than 15 minutes off.** At times of many hours a step is large, and 0.06% of the hours came out further off than that. The file marks them, and the reader moves them by 20 minutes. Costs about 1%; a limit of 10 minutes would have cost about 20%.
+
 Nothing depends on tile or station numbers: every order comes from the tile list and the access lists. File and walking tables must belong together, though. With another country on, Germany's own access lists have to be passed, without the added stations.
 
 ## Measured
@@ -31,7 +33,7 @@ Against exact sums, calculated here from the site's data for 8 of the 16 views, 
 
 ## The setting in use
 
-The careful one: `step=1.2 dayparts=4 largest=1.1`. About 270 MB for all files (estimated from four files). Six views checked with the final code (mean of the hours in the right colour step 97.8 to 98.5%, the value shown on the map 99.5 to 99.7%); the largest error of a single hour is about 31 minutes, at values of many hours. The earlier rows of `results.md` were made with the coarser setting (step 1.35).
+The careful one: `step=1.2 dayparts=4 largest=1.1`. About 270 MB for all files (estimated from four files). Six views checked with the final code (mean of the hours in the right colour step 97.8 to 98.5%, the value shown on the map 99.5 to 99.7%); the largest error of a single hour was about 31 minutes, at values of many hours; since then limited to 15. The earlier rows of `results.md` were made with the coarser setting (step 1.35).
 
 ## Files
 

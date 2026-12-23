@@ -52,10 +52,11 @@ int main(int argument_count, char **arguments) {
     int failed = read_list_file(file, size, to_place, tile_count, &tiles, station_limit, 2, 8192, places, counts_back, tiles_back, hours_back, back) || memcmp(made, back, 2 * values);
     for (int place = 0; place < places; place++) failed = failed || counts[place] != counts_back[place] || memcmp(gap_tiles[place], tiles_back[place], 4 * (size_t)counts[place]) || memcmp(gap_hours[place], hours_back[place], 4 * (size_t)counts[place]);
     if (failed) stop("the file does not come back as it was written:", arguments[1]);
-    FILE *out = fopen(arguments[1], "wb"); if (!out || fwrite(file, 1, size, out) != size || fclose(out)) stop("cannot write", arguments[1]);
     // the quality: hours and shown values (the page's four dayparts by their weights) in the right colour step
     static const double SHARE[4] = { 2 / 6.0, 1 / 6.0, 2 / 6.0, 1 / 6.0 }; double hours = 0, shown = 0, error = 0, largest = 0, largest_shown = 0;
     for (int32_t tile = 0; tile < tile_count; tile++) { double right = 0, read = 0; for (int h = 0; h < HOURS; h++) { const double a = exact[(size_t)tile * HOURS + h], b = back[(size_t)tile * HOURS + h] / 16.0, share = SHARE[DAYPART[h]] / DAYPART_HOURS[DAYPART[h]]; hours += step_of(a) == step_of(b); error += fabs(a - b); largest = fmax(largest, fabs(a - b)); right += share * a; read += share * b; } shown += step_of(right) == step_of(read); largest_shown = fmax(largest_shown, fabs(right - read)); }
+    if (largest > FAR_LIMIT + 0.1) stop("an hour is further off than the layout allows:", arguments[1]);
+    FILE *out = fopen(arguments[1], "wb"); if (!out || fwrite(file, 1, size, out) != size || fclose(out)) stop("cannot write", arguments[1]);
     printf("{\"bytes\":%zu,\"hours_in_step\":%.4f,\"shown_in_step\":%.4f,\"mean_error_minutes\":%.2f,\"largest_error_minutes\":%.1f,\"largest_shown_error_minutes\":%.1f}\n", size, hours / tile_count / HOURS, shown / tile_count, error / tile_count / HOURS, largest, largest_shown);
     return 0;
 }
