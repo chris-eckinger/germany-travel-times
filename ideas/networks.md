@@ -40,9 +40,39 @@ What remains there is mostly the searches in the changed regions. The choice of 
 - After two changes in a row, the finished table against the full search at 12 places, both directions: 180 million values, no difference.
 - The table is as large as before (217,022 rides against 217,046). It is not the same ride for ride: which of several equally good rides is taken depends on the order of the threads, before as well.
 
-**Not tested.** The real cut with 46 regions and 20 countries, Friday to Sunday, D-Ticket, a real new timetable. Memory grows with the square of the crossing rides: twice as many need four times as much.
+**With the real cut** (19 countries, 45 regions, a Friday, 86,584 crossing rides in the window; one run each, all regions taken over): the calculation over all regions 119.5 s before, **12.7 s** after,
+plus 2 s for leaving out the arrows; the whole first step 123 s before, 18 s after. Arrows 23.8 to 2.87 million and 22.1 to 2.40 million. 0.94 GB of memory. The table was built and its own check found
+every needed pair; it was not compared with the full search.
+
+**Not tested.** Saturday, Sunday, D-Ticket, a real new timetable. Memory grows with the square of the crossing rides: twice as many need four times as much.
 
 **Use.** `networks/leave_out_detours.patch`, on commit 004afda of `claude/research-regions`: one new file and three lines in each of the two programs. Kept regions stay valid.
+
+## 1b. What a first visitor waits for: send what the view needs, and the rest later
+
+Telephone and internet networks send first what the other side is waiting for. Measured with the trial page of all countries (`0eefa60`), an empty browser, every file over one shared line held at the
+server, 50 ms delay, street map left out. Times from choosing the place, map at the size it has after a search (zoom 9). "Before": the published trial.
+
+| | before | waits only for stations its tiles walk to | and the shared table loaded ahead |
+|---|---|---|---|
+| Phone size, 8 Mbit/s, Frankfurt: first colours / view full | 13.0 / 15.5 s | 4.4 / 10.1 s | **2.7 / 8.4 s** |
+| Phone size, 8 Mbit/s, Cologne | 12.4 / 17.3 s | 4.9 / 8.3 s | |
+| Phone size, 8 Mbit/s, Berlin | | 3.7 / 5.7 s | **1.8 / 3.8 s** |
+| Laptop, 20 Mbit/s, Munich | 5.2 / 5.7 s | 1.6 / 3.3 s | **1.1 / 2.7 s** |
+
+One or two runs each; repeated runs differed by at most 0.2 s.
+
+- **Why the published trial waits so long:** a region of the map waits for every timetable region that has any station in it or in its neighbours: 6 to 10 files (5 to 7 MB) for the
+  cell of a large German city. Its tiles walk to stations of only 1 to 4 of them (0.6 to 1.9 MB).
+- **That is solved already** on `claude/ideas-perception` (`692af39`, "Wait only for what the dish needs"), found there for another reason and not yet in the published trial. A version of our own with a
+  prepared table was just as fast and is dropped. What is new here is what it brings on a slow line.
+- **The shared table loaded ahead** (`networks/first-colours/table_ahead.patch`, one line, fits `claude/ideas-perception` and `claude/always-on-tiles`): every first place needs this 1.1 MB file, and it was asked for only after the click. Now the
+  page fetches it once the map stands. It costs 1.1 MB for visitors who never choose a place (they have loaded about 12 MB by then), and gains nothing for those who choose within the first second or two.
+  To decide when building it in: leave it out when the browser asks to save data, and take the D-Ticket file when that is chosen.
+
+**Checked.** Same minutes and same shown values in all tiles of the view in every comparison above (checksums over 2 to 9 million numbers). For our own dropped version also after moving the map while files were still coming: 80 million values at 6 places, no difference.
+
+**No gain** where the view shows all countries at once (phone at its smallest zoom): then every file is needed. **Not tested:** a real phone or network, other browsers.
 
 ## 2. Prefer the arrows chosen last time (no gain)
 
@@ -67,6 +97,8 @@ Grids do this when one line fails: only the part of the solution that depends on
 The transitive reduction is textbook knowledge; no paper was read for it.
 
 ## Running it
+
+`networks/first-colours/first.js <folder> <Mbit/s> <phone or laptop> <name> <latitude> <longitude>` (with `ZOOM=9`; `PAGE=trial/` for a folder with the trial inside): what has arrived at the first colours and at the full view.
 
 `networks/cut_groups.py <dump> <regions> <output>` makes the stand-in cut, `networks/change.py <dump> <new dump> <cut> <regions, with commas> <number>` the made-up change. Then as in `trials/regions/README.md`. `sums.cpp`
 is compiled beside the headers of `trials/regions` as they were at commit 95e6544.
