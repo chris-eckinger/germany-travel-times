@@ -576,9 +576,10 @@ The last column counts the published version; "–" means that the file is not i
 
 **Finished links** (23 December 2026) lie in `country-data/france/`. Against the files made for France alone these are new: the four links; the four days with the marks of the Deutschlandticket, which the links name in `built-for.json`; `tiles/footpaths.bin` with 264 more footpaths that the timetable itself names (`walking/add_timetable_walks.py`). Stations, change times, tiles and the set Paris + Lyon are the same; so are trips, stop numbers and the get-on and get-off marks of the four days (compared stream by stream). If `data/france/built/` exists, `package_countries.py` uses `data/france/` and not `country-data/france/`, except with `--on-published`.
 
-**What France costs inside Germany.** Two rules make some German tiles slower for places around Kehl; with both undone in a test copy no tile was slower.
+**What France costs inside Germany.** Two rules make some German tiles slower for places around Kehl; with both undone in a test copy no tile was slower from Kehl, from Offenburg or to Berlin.
 - *Strasbourg's change time:* the fast way from Kehl to Karlsruhe and Frankfurt is by Strasbourg, with 5 to 7 minutes to change (arrive 13:04, ICE 13:09). With France on, Strasbourg has the change time of a very large French station, and that change no longer counts: from Kehl up to 16.7 minutes more on the average of a weekday, to Berlin up to 3.2 minutes from 383 tiles around Kehl.
 - *Tram D:* the 145 trams a day of the German file do not run; from Offenburg 160 tiles around Kehl take up to 0.2 minutes more.
+- *Not explained:* to Saarbrücken 7 tiles near Rottweil are up to 0.1 minutes slower on the average of a weekday (one minute in one hour of the day). It stays with both rules undone, and with each group of replaced trains and buses put back.
 
 **Friday to Sunday read by eye** in the four reports: the same lines as on Thursday, the largest difference of a train kept once is 16 minutes (Eurostar Paris - Dortmund on Saturday and Sunday, where the two files differ). One Eurostar on Saturday stays twice, leaving Dortmund at 6:59 and at 7:13 with the same arrival in Paris. No joined train with Luxembourg on Sunday.
 

@@ -41,7 +41,8 @@ async function open(browser, places, countries, prepare) {
     const boxes = await page.evaluate(() => Array.from(document.querySelectorAll("#countryRows input"), (box) => box.dataset.country));
     check("the list has one box for the country and none for the set", boxes.filter((name) => name === country).length === 1 && !boxes.includes(set.key), boxes.join());
     if (await page.evaluate(() => document.getElementById("panel").classList.contains("collapsed"))) { await page.evaluate(() => document.getElementById("panelHeader").click()); }
-    await Promise.all([page.waitForNavigation({ timeout: 60000 }), page.evaluate((key) => document.querySelector(`#countryRows input[data-country=${key}]`).click(), country)]);
+    await Promise.all([page.waitForNavigation({ timeout: 60000 }), page.evaluate((key) => document.querySelector(`#countryRows input[data-country=${key}]`).click(), country)
+      .then(() => page.waitForTimeout(700)).then(() => page.evaluate(() => { const note = document.querySelector("#countriesWarning"); if (note && note.textContent.includes("GB of memory")) note.querySelector("button").click(); })).catch(() => {})]);      // a phone asks first
     await ready(page); await complete(page);
     let now = await inUse(page);
     check("the box switches on both", now && now.keys.join() === country && now.sets.join() === set.key, now && now.keys.concat(now.sets).join());
