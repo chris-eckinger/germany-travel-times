@@ -1,0 +1,36 @@
+diff --git a/web/main.js b/web/main.js
+index 12980c5..d2ef1d6 100644
+--- a/web/main.js
++++ b/web/main.js
+@@ -705,6 +705,7 @@ function renderMarkers() {
+   mapView.setMarkerColour(settings.markerColour);
+   mapView.setPlaceOutlines(state.places.map((place) => tiles.outline(place.tile)));
+   mapView.setGroundIsGrey(trialChoice("ground") === "grey");
++  document.body.classList.toggle("legendAsOnMap", trialChoice("legendcolours") === "map"); document.body.style.setProperty("--tileStrength", settings.hexagonOpacity);
+   mapView.setPlaceDots(trialChoice("dots") === "on" ? state.places.map((place) => ({ point: tiles.point(place.tile).map((part) => part / 1e7), name: String(place.name || "") })) : []);
+ }
+ function placesChanged() { heldBack = false; persist(); renderPlaces(); renderLists(); renderMarkers(); refreshValues(); outlinesOfPlaces().then(() => { renderPlaces(); renderSelection(); }).catch(() => { /* without outlines a place has no country */ }); }
+diff --git a/web/settings.js b/web/settings.js
+index eaccd0b..fd02b8f 100644
+--- a/web/settings.js
++++ b/web/settings.js
+@@ -188,6 +188,7 @@ export const TICKET_MODES = [{ key: "all", label: "All connections" }, { key: "d
+ export const TRIALS = [
+   { key: "dots", label: "Your places when zoomed out", options: [{ key: "off", label: "No mark" }, { key: "on", label: "A dot" }], default: "off", look: "Zoom out until all of Germany is in view: can you see where your places are?" },
+   { key: "legendwords", label: "Words of the legend", options: [{ key: "now", label: "As now" }, { key: "clearer", label: "Clearer" }], default: "now", look: "Does the legend say whose time the colours show, and what land without colour means?" },
++  { key: "legendcolours", label: "Colours of the legend", options: [{ key: "full", label: "Full strength" }, { key: "map", label: "As on the map" }], default: "full", look: "Pick a spot on the map and find its colour in the legend: which step is it? Tap the spot to check." },
+   { key: "ground", label: "Land when zoomed out", options: [{ key: "green", label: "As now" }, { key: "grey", label: "Grey" }], default: "green", look: "Zoom out: do countries without travel times still look as if they had a colour?" },
+ ];
+ export const ACROSS_PLACES = [{ key: "average", label: "On average" }, { key: "longest", label: "Longest trip" }];
+diff --git a/web/style.css b/web/style.css
+index a31f2ea..6e16217 100644
+--- a/web/style.css
++++ b/web/style.css
+@@ -214,3 +214,7 @@ body.comparing #legendScale, body.comparing .filterRow { display: none; }
+ #tooltip .eachTime { grid-template-columns: minmax(0, 150px) 50px auto; }
+ .trialName { margin: 12px 0 4px; font-size: 13px; font-weight: 600; }
+ #legendApart { font-size: 12px; margin-top: 4px; }
++/* ON TRIAL (legendcolours): the legend and the slider show each colour as it looks on the map, at the strength of the tiles over the land. */
++body.legendAsOnMap .legendBar { background: #e8e7e3; }
++body.legendAsOnMap .legendBar span { opacity: var(--tileStrength); }
++body.legendAsOnMap .filterRow input { background: linear-gradient(rgb(232 231 227 / calc(1 - var(--tileStrength))) 0 0), var(--track); }

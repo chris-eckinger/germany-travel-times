@@ -176,6 +176,17 @@ The minutes are a trial of another session (`ideas/astro-physics/summit_minutes.
 
 Searched: web search in English, Chinese (数值注记, 分级设色, 注记密度, 眼动) and German (Choroplethenkarte, Werte beschriften, Nutzerstudie); four works looked up in OpenAlex. No study found that tests numbers on a travel-time map.
 
+**Third version of the minutes** (commit `44849e2e`: a round dot in the colour of the tile instead of the square, name and minutes beside it), together with the dots of this note:
+
+| Part of the map covered by names and signs, phone | without minutes | with minutes |
+|---|---|---|
+| All of Germany | 14.9% | 16.5% |
+| Around Hannover, zoom 7 | 6.6% | 17.1% |
+
+- Two fresh language-model helpers, not people, kept the two kinds of dots apart: large and black for the places entered, small and coloured for towns with their time. Both found Hannover by its number.
+- Around zoom 7 the map is now full; fewer towns there would be better.
+- The dots have the full colour, the land 68% of it. So Korbach (5 h 04) seemed to contradict the land around it, although both are the same step. The legend has the same problem: [legend-colours.md](legend-colours.md).
+
 ### Do the three trials slow the start?
 
 Hardly, if at all. Phone size, trials switched off, eight loads each with and without the patch, in alternation, on an otherwise idle machine without a graphics card, files from the same machine: first complete picture after 2.13 s (median) without and 2.31 s with; everything at rest after 2.34 and 2.31 s. The 0.6 to 0.7 s seen in the page check came from a single run each on a busy machine.
