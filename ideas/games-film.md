@@ -22,6 +22,7 @@ Working note, 23 December 2026. `SPEC.md` ranks above it. Nothing here is on the
 | 15 | **Signs at the edge** for chosen places out of view | method (games) | with a few places calm and clear, about 1 ms each time; with 49 places clutter, so only for short lists; not tested with people |
 | 16 | **Where does the eye go first?** Film light, measured on our colours | measurement | seen as all of Germany the quick areas catch the eye, as they should; closer in, rather the slow ones, because pale violet shines beside dark red; a deeper violet helps only a little |
 | 17 | **"Of it, about 20 min until the next departure"** on the card ("splits" of speedruns) | method | 10 to 18% of the average is waiting for the departure; the search already knows it; checked a second way; a suggestion for the owner |
+| 18 | **Time lapse:** press play and watch the reach grow from the place | method (film), suggestion | runs with the page's own slider; shows islands that are reached before the land in front of them; a step costs the page about 28 ms; not tried with people or on a real phone |
 | 7 | Request queue, smoothing, small fixed-size packing | methods | no gain, or too small |
 
 Measured on the trial page (14 countries) in Chromium at phone size on a shared 4-core computer with a local server. **No real phone.** "Right colour": the same of the page's colour fields as the exact value. "Coarse": one real tile for each cell of about 5 km².
@@ -489,6 +490,28 @@ Pausing means: no new file while the map moves, while the view is unfinished and
 - When it goes live, `tiles.wasm` needs a new address: with an older copy of it kept in the browser the line would end in an error.
 - **It also explains own limits** (fair-division note, section 27): whoever says "at most 45 minutes" usually means without this wait.
 - **Wording is open.** Tried: "of it about 23 min until the next departure". Others: "2 h 18 on the way, plus about 23 min until the next departure"; "including about 23 min of waiting for the departure" (could be read as waiting on the platform).
+
+## 18. Time lapse: watch the reach grow (film; a literal method)
+
+**The question.** What makes people look further without being told to? Games hide the land in fog, or put something on the horizon that one wants to see up close.
+
+**Looked at and left out.** Fog: hiding land until it has been visited makes the map worse for its main use, and the owner wants far places neither faded nor marked. Things on the horizon: other notes have them (minutes at the summits, late for its distance). A next question on the card: the page has one, "Where is it quicker than here?".
+
+**The principle.** A time lapse shows something slow in a few seconds. The movement shows an order that a finished picture hides: what comes first, what later, and where it jumps ahead.
+
+**Here.** One button beside "Show tiles". The slider then runs by itself from the shortest time to "all", and the coloured area grows out of the place. Only on request, it can be stopped, and at the end everything is shown as before.
+
+![From Frankfurt within 1, 2, 4 and 6 hours](../trials/games-film/time-lapse.jpg)
+
+**What it shows.** After 2 hours the reach has arms along the railways. Within 4 hours the area around Hannover lights up as an island, while most of the land before it is still empty. In the finished map one has to look for that.
+
+**Trial** (`time-lapse.js`: moves the page's slider stop by stop, phone size, one place). The page's own work per step is 28 ms, with a processor slowed four times 106 to 125 ms (middle step). Until the picture stood it took about half a second, but there the processor also had to draw the graphics; what a real phone needs is open. The slider has over 100 stops, so a film of 6 to 8 seconds would use about every fourth.
+
+**Sources, abstracts only.** [Animated maps against rows of still ones 2006](https://doi.org/10.1111/j.1467-8306.2006.00514.x): people found moving groups faster and more often with the animated ones. [A library shown in five pictures 2012](https://doi.org/10.1145/2207676.2208607): several ways in and a playful approach invited open-ended looking around. [Interviews with players 2019](https://doi.org/10.1145/3311350.3347148): not knowing what comes keeps them going, mainly out of curiosity and the wish to master something. None of them tested travel times.
+
+**Would a visitor notice it, and miss it?** Notice: yes, the button and even more the film. Miss: no, whoever drags the slider sees the same. It is for looking around and for showing the map to others.
+
+**Where it breaks down.** It is a film of a limit that grows, not of a journey: the times are averages, nobody is at all these places at once. With several places the area does not grow out of one point. For people who have asked their device for less movement it must not run by itself. Not built, no button drawn, not tested with people.
 
 ## Reading: what is read and what is open
 
