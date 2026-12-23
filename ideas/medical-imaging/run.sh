@@ -106,3 +106,5 @@ mkdir -p way; head -49 p | awk '!x[$0]++' > way/p47; ./sample in 0 1 0 way/hours
 (cd $OLDPWD; clang -O3 -msse4.1 -Wno-psabi -Wno-misleading-indentation -I. -I$T/../.. -o $W/moved2 ideas/medical-imaging/moved_pin.c -lm; for d in 1 0; do $W/moved2 $W/in 0 $d $W/moved.12 $W/moved.$d; done; python3 ideas/medical-imaging/moved_pin.py $W)
 # idea 5ze (needs whole/ of "peak and end")
 python3 $OLDPWD/ideas/medical-imaging/undisturbed.py $W/whole
+# an hour's appointment (dropped; W/p = places, out/ from above)
+(cd $OLDPWD/ideas/medical-imaging; clang -O3 -w -I. -o $W/appointment appointment.c -lm; $W/appointment $W $W/p $W/appointment.out 81 60 8 10 12 14 16 18; python3 appointment.py $W)
