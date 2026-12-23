@@ -44,6 +44,7 @@ Working note, 23 December 2026. `SPEC.md` ranks above it. Nothing here is on the
 | 33 | **Does the meeting move away from somebody who joins?** | check of the views on trial | practically never: 0% with the average, at most 0.6% with "Short and fair" | nothing to do; one doubt less |
 | 34 | **The average only feels the direction** | finding, easy to understand | somebody lives an hour or two further out on the same line: the best average stays where it is in about 9 of 10 cases; "Short and fair" follows more often | a sentence that tells the two views apart; nothing to build |
 | 35 | **Strike out in turn** | method without the map, inspiration | a few cities are up for choice, each friend in turn strikes out the one furthest away: 13 to 17 min above the best average, but with 3 or more people the order changes the result in 67 to 94% | nothing to build; a majority vote does better from 3 people on |
+| 36 | **Would most of you rather meet somewhere else?** | finding, comparison of the views | from 6 people on, more than half would all save over 30 minutes at one other place in 1 to 2% of groups with the average, 11 to 13% with "Short and fair", 54 to 61% with the shortest longest trip | an argument for keeping the average as the first view; nothing to build |
 
 **How the field thinks.** First take away what nobody wants. What is left is a matter of opinion, and there people should see who gains and who loses. Fairness is judged over a series of meetings rather than one.
 
@@ -1197,6 +1198,34 @@ Counting a vote only from 10 minutes' difference on: no unbeaten city in 17 to 1
 
 **Where it breaks down.** The cities up for choice were drawn at random; a list that friends make themselves is better from the start, so the differences would be smaller. Real people also strike out for other reasons than time.
 
+## 36. Would most of you rather meet somewhere else?
+
+**Principle.** A proposal is stable if no larger part of the group has a common reason to walk away from it (in the theory of cooperative games: the core). Section 30 counted every minute as a reason; here the others must save a clear amount, all of them, at one and the same other place.
+
+**Sources.** [Hansen and Labbé 1988](https://doi.org/10.1287/trsc.22.4.278) (abstract: the "Simpson point" is the place from which the fewest would move to any other); [Durier 1989](https://doi.org/10.1287/moor.14.2.258) (abstract: under certain conditions every place that no majority rejects is also the place with the lowest average); [Barberà and Beviá 2005](https://doi.org/10.1016/j.geb.2005.08.002) (title only: public places by majority, and groups that split).
+
+**Test** (`break_away.py`, 49 cities, every ninth tile, 400 random groups per row, Mon-Thu average). Share of groups in which more than half of the people would all save over 30 minutes at one other place:
+
+| People | At the best average | At the best "Short and fair" | At the shortest longest trip |
+|---|---|---|---|
+| 3 | 12% | 53% | 80% |
+| 4 | 0% | 6% | 40% |
+| 5 | 16% | 40% | 81% |
+| 6 | 1% | 12% | 54% |
+| 8 | 1% | 11% | 61% |
+| 10 | 2% | 13% | 61% |
+
+- **The average is the place that most people can hardly complain about together.** With over an hour to save it is 0 to 4%.
+- **Making the longest trip as short as possible regularly works against most of the group,** for the sake of one person. With over an hour to save it is still 22 to 55%.
+- **"Short and fair" lies in between,** clearly nearer to the average from 6 people on.
+- Three and five people are the difficult sizes, because two and three are already more than half.
+
+**What it means here.** It supports the average as the first view and "Short and fair" as the second, and speaks against a view that only looks at the longest trip. A sentence for the explaining text: "At the place with the shortest average there is hardly ever another place that would be much quicker for most of you." Not tried on readers.
+
+**Would a visitor notice it, and miss it?** Not as a function. **Kind:** finding, nothing to build.
+
+**Where it breaks down.** Whoever makes the longest trip has a reason to complain too, and this count does not see it: it only asks what a majority wants. Random groups from all over Germany; groups with most people in one region were not looked at separately.
+
 ## Looked at and dropped
 
 - **Gains against the usual place** (the "status quo" of bargaining): colours for minutes saved against where one always meets. The page has it already: tap the usual place, then "Compare with here". Only abstracts read; not tried.
@@ -1294,3 +1323,4 @@ In `fair-division/`; needs `numpy`, `matplotlib`, a C compiler and Playwright.
 28. Regional meetings (section 9) and joining (section 33): `python3 regional.py <numbers> ../../docs/lists.json`, `no_show.py` the same way (a few minutes each).
 29. Further out (section 34): `python3 further_out.py <numbers> ../../docs/lists.json` (about a minute).
 30. Striking out (section 35): `python3 strike_out.py <numbers> ../../docs/lists.json` (a few minutes).
+31. Rather somewhere else (section 36): `python3 break_away.py <numbers> ../../docs/lists.json` (under a minute).
