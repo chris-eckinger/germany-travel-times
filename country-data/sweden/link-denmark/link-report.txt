@@ -1,0 +1,1155 @@
+stations of denmark within 500 m of one of sweden: 178; of sweden: 229
+
+== weekday: trips touching the common stations: denmark 13,401, sweden 39,026
+  matched trips by line (denmark, sweden): trips, fewest shared stops, most stops of the shorter trip not shared, largest difference in seconds
+    one kept, rail 083 = 300: 1, 4, 0, 0  *
+    one kept, rail 083 = 306: 1, 15, 0, 0  *
+    one kept, rail 083 = 307: 1, 15, 0, 0  *
+    one kept, rail 802 = 1004: 1, 23, 0, 0  *
+    one kept, rail 802 = 1005: 1, 11, 0, 0  *
+    one kept, rail 802 = 1012: 1, 23, 0, 0  *
+    one kept, rail 802 = 1013: 1, 11, 0, 0  *
+    one kept, rail 802 = 1020: 1, 23, 0, 0  *
+    one kept, rail 802 = 1021: 1, 15, 0, 0  *
+    one kept, rail 802 = 1028: 1, 23, 0, 0  *
+    one kept, rail 802 = 1029: 1, 23, 0, 0  *
+    one kept, rail 802 = 1036: 1, 23, 0, 0  *
+    one kept, rail 802 = 1037: 1, 23, 0, 0  *
+    one kept, rail 802 = 1044: 1, 23, 0, 0  *
+    one kept, rail 802 = 1045: 1, 23, 0, 0  *
+    one kept, rail 802 = 1052: 1, 23, 0, 0  *
+    one kept, rail 802 = 1053: 1, 23, 0, 0  *
+    one kept, rail 802 = 1060: 1, 23, 0, 0  *
+    one kept, rail 802 = 1061: 1, 23, 0, 0  *
+    one kept, rail 802 = 1068: 1, 23, 0, 0  *
+    one kept, rail 802 = 1069: 1, 23, 0, 0  *
+    one kept, rail 802 = 1076: 1, 23, 0, 0  *
+    one kept, rail 802 = 1077: 1, 23, 0, 0  *
+    one kept, rail 802 = 1084: 1, 23, 0, 0  *
+    one kept, rail 802 = 1085: 1, 23, 0, 0  *
+    one kept, rail 802 = 1092: 1, 23, 0, 0  *
+    one kept, rail 802 = 1093: 1, 23, 0, 0  *
+    one kept, rail 802 = 1100: 1, 23, 0, 0  *
+    one kept, rail 802 = 11000: 1, 10, 0, 0  *
+    one kept, rail 802 = 1101: 1, 23, 0, 0  *
+    one kept, rail 802 = 1108: 1, 23, 0, 0  *
+    one kept, rail 802 = 1109: 1, 23, 0, 0  *
+    one kept, rail 802 = 1116: 1, 23, 0, 0  *
+    one kept, rail 802 = 1117: 1, 23, 0, 0  *
+    one kept, rail 802 = 1124: 1, 23, 0, 0  *
+    one kept, rail 802 = 1125: 1, 23, 0, 0  *
+    one kept, rail 802 = 1132: 1, 23, 0, 0  *
+    one kept, rail 802 = 1133: 1, 23, 0, 0  *
+    one kept, rail 802 = 1140: 1, 15, 0, 0  *
+    one kept, rail 802 = 1141: 1, 23, 0, 0  *
+    one kept, rail 802 = 1148: 1, 15, 0, 0  *
+    one kept, rail 802 = 1149: 1, 23, 0, 0  *
+    one kept, rail 802 = 1156: 1, 9, 0, 0  *
+    one kept, rail 802 = 1157: 1, 21, 0, 0  *
+    one kept, rail 802 = 1164: 1, 11, 0, 0  *
+    one kept, rail 802 = 1165: 1, 23, 0, 0  *
+    one kept, rail 802 = 1172: 1, 11, 0, 0  *
+    one kept, rail 802 = 1173: 1, 11, 0, 0  *
+    one kept, rail 802 = 1180: 1, 11, 0, 0  *
+    one kept, rail 802 = 1181: 1, 11, 0, 0  *
+    one kept, rail 802 = 1188: 1, 11, 0, 0  *
+    one kept, rail 802 = 1189: 1, 11, 0, 0  *
+    one kept, rail 803 = 1001: 1, 11, 0, 0  *
+    one kept, rail 803 = 1008: 1, 23, 0, 0  *
+    one kept, rail 803 = 1009: 1, 11, 0, 0  *
+    one kept, rail 803 = 1016: 1, 18, 0, 0  *
+    one kept, rail 803 = 1017: 1, 11, 0, 0  *
+    one kept, rail 803 = 1024: 1, 23, 0, 0  *
+    one kept, rail 803 = 1025: 1, 18, 0, 0  *
+    one kept, rail 803 = 1032: 1, 23, 0, 0  *
+    one kept, rail 803 = 1033: 1, 18, 0, 0  *
+    one kept, rail 803 = 1040: 1, 23, 0, 0  *
+    one kept, rail 803 = 1041: 1, 23, 0, 0  *
+    one kept, rail 803 = 1048: 1, 18, 0, 0  *
+    one kept, rail 803 = 1049: 1, 23, 0, 0  *
+    one kept, rail 803 = 1056: 1, 23, 0, 0  *
+    one kept, rail 803 = 1057: 1, 23, 0, 0  *
+    one kept, rail 803 = 1064: 1, 23, 0, 0  *
+    one kept, rail 803 = 1065: 1, 23, 0, 0  *
+    one kept, rail 803 = 1072: 1, 23, 0, 0  *
+    one kept, rail 803 = 1073: 1, 18, 0, 0  *
+    one kept, rail 803 = 1080: 1, 23, 0, 0  *
+    one kept, rail 803 = 1081: 1, 23, 0, 0  *
+    one kept, rail 803 = 1088: 1, 23, 0, 0  *
+    one kept, rail 803 = 1089: 1, 18, 0, 0  *
+    one kept, rail 803 = 1096: 1, 18, 0, 0  *
+    one kept, rail 803 = 1097: 1, 23, 0, 0  *
+    one kept, rail 803 = 1104: 1, 23, 0, 0  *
+    one kept, rail 803 = 1105: 1, 23, 0, 0  *
+    one kept, rail 803 = 1112: 1, 18, 0, 0  *
+    one kept, rail 803 = 1113: 1, 23, 0, 0  *
+    one kept, rail 803 = 1120: 1, 23, 0, 0  *
+    one kept, rail 803 = 1121: 1, 18, 0, 0  *
+    one kept, rail 803 = 1128: 1, 18, 0, 0  *
+    one kept, rail 803 = 1129: 1, 23, 0, 0  *
+    one kept, rail 803 = 1136: 1, 18, 0, 0  *
+    one kept, rail 803 = 1137: 1, 23, 0, 0  *
+    one kept, rail 803 = 1144: 1, 14, 0, 0  *
+    one kept, rail 803 = 1145: 1, 23, 0, 0  *
+    one kept, rail 803 = 1152: 1, 11, 0, 0  *
+    one kept, rail 803 = 1153: 1, 21, 0, 0  *
+    one kept, rail 803 = 1160: 1, 9, 0, 0  *
+    one kept, rail 804 = 1007: 1, 10, 0, 0  *
+    one kept, rail 804 = 1010: 1, 20, 1, 0  *
+    one kept, rail 804 = 1015: 1, 11, 1, 0  *
+    one kept, rail 804 = 1018: 1, 20, 1, 0  *
+    one kept, rail 804 = 1022: 1, 15, 1, 0  *
+    one kept, rail 804 = 1023: 1, 15, 1, 0  *
+    one kept, rail 804 = 1026: 1, 20, 1, 0  *
+    one kept, rail 804 = 1027: 1, 15, 1, 0  *
+    one kept, rail 804 = 1031: 1, 20, 1, 0  *
+    one kept, rail 804 = 1034: 1, 20, 1, 0  *
+    one kept, rail 804 = 1035: 1, 21, 1, 0  *
+    one kept, rail 804 = 1039: 1, 20, 1, 0  *
+    one kept, rail 804 = 1042: 1, 20, 1, 0  *
+    one kept, rail 804 = 1043: 1, 21, 1, 0  *
+    one kept, rail 804 = 1047: 1, 20, 1, 0  *
+    one kept, rail 804 = 1050: 1, 20, 1, 0  *
+    one kept, rail 804 = 1051: 1, 21, 1, 0  *
+    one kept, rail 804 = 1055: 1, 20, 1, 0  *
+    one kept, rail 804 = 1058: 1, 20, 1, 0  *
+    one kept, rail 804 = 1063: 1, 20, 1, 0  *
+    one kept, rail 804 = 1066: 1, 20, 1, 0  *
+    one kept, rail 804 = 1070: 1, 21, 1, 0  *
+    one kept, rail 804 = 1071: 1, 20, 1, 0  *
+    one kept, rail 804 = 1074: 1, 20, 1, 0  *
+    one kept, rail 804 = 1078: 1, 21, 1, 0  *
+    one kept, rail 804 = 1079: 1, 20, 1, 0  *
+    one kept, rail 804 = 1082: 1, 20, 1, 0  *
+    one kept, rail 804 = 1086: 1, 21, 1, 0  *
+    one kept, rail 804 = 1087: 1, 20, 1, 0  *
+    one kept, rail 804 = 1090: 1, 20, 1, 0  *
+    one kept, rail 804 = 1094: 1, 20, 1, 0  *
+    one kept, rail 804 = 1095: 1, 20, 1, 0  *
+    one kept, rail 804 = 1098: 1, 20, 1, 0  *
+    one kept, rail 804 = 1099: 1, 15, 1, 0  *
+    one kept, rail 804 = 11002: 1, 14, 1, 0  *
+    one kept, rail 804 = 11014: 1, 12, 1, 0  *
+    one kept, rail 804 = 1103: 1, 20, 1, 0  *
+    one kept, rail 804 = 1106: 1, 20, 1, 0  *
+    one kept, rail 804 = 1107: 1, 21, 1, 0  *
+    one kept, rail 804 = 1111: 1, 20, 1, 0  *
+    one kept, rail 804 = 1114: 1, 20, 1, 0  *
+    one kept, rail 804 = 1115: 1, 21, 1, 0  *
+    one kept, rail 804 = 11159: 1, 14, 1, 0  *
+    one kept, rail 804 = 11167: 1, 11, 0, 0  *
+    one kept, rail 804 = 1119: 1, 20, 1, 0  *
+    one kept, rail 804 = 1122: 1, 20, 1, 0  *
+    one kept, rail 804 = 1127: 1, 20, 1, 0  *
+    one kept, rail 804 = 1130: 1, 20, 1, 0  *
+    one kept, rail 804 = 1135: 1, 20, 1, 0  *
+    one kept, rail 804 = 1138: 1, 15, 1, 0  *
+    one kept, rail 804 = 1143: 1, 20, 1, 0  *
+    one kept, rail 804 = 1146: 1, 15, 1, 0  *
+    one kept, rail 804 = 1151: 1, 18, 1, 0  *
+    one kept, rail 804 = 1154: 1, 11, 1, 0  *
+    one kept, rail 804 = 1162: 1, 8, 0, 0  *
+    one kept, rail 804 = 20154: 1, 11, 0, 0  *
+    one kept, rail 804 = 20156: 1, 11, 0, 0  *
+    one kept, rail 804 = 20158: 1, 11, 0, 0  *
+    one kept, rail 804 = 20175: 1, 11, 0, 0  *
+    one kept, rail 805 = 1019: 1, 12, 1, 0  *
+    one kept, rail 805 = 1030: 1, 12, 1, 0  *
+    one kept, rail 805 = 1038: 1, 12, 1, 0  *
+    one kept, rail 805 = 1046: 1, 12, 1, 0  *
+    one kept, rail 805 = 1054: 1, 12, 1, 0  *
+    one kept, rail 805 = 1059: 1, 12, 1, 0  *
+    one kept, rail 805 = 1062: 1, 12, 1, 0  *
+    one kept, rail 805 = 1067: 1, 12, 1, 0  *
+    one kept, rail 805 = 1075: 1, 12, 1, 0  *
+    one kept, rail 805 = 1083: 1, 12, 1, 0  *
+    one kept, rail 805 = 1091: 1, 12, 1, 0  *
+    one kept, rail 805 = 1102: 1, 12, 1, 0  *
+    one kept, rail 805 = 1110: 1, 12, 1, 0  *
+    one kept, rail 805 = 1118: 1, 12, 1, 0  *
+    one kept, rail 806 = 11316: 1, 8, 1, 0  *
+    one kept, rail 806 = 11366: 1, 8, 1, 0  *
+    one kept, rail 806 = 11389: 1, 8, 1, 0  *
+    one kept, rail 806 = 1318: 1, 14, 1, 0  *
+    one kept, rail 806 = 1322: 1, 14, 1, 0  *
+    one kept, rail 806 = 1323: 1, 14, 1, 0  *
+    one kept, rail 806 = 1324: 1, 14, 1, 0  *
+    one kept, rail 806 = 1325: 1, 14, 1, 0  *
+    one kept, rail 806 = 1329: 1, 14, 1, 0  *
+    one kept, rail 806 = 1331: 1, 14, 1, 0  *
+    one kept, rail 806 = 1372: 1, 14, 1, 0  *
+    one kept, rail 806 = 1373: 1, 14, 1, 0  *
+    one kept, rail 806 = 1376: 1, 14, 1, 0  *
+    one kept, rail 806 = 1377: 1, 14, 1, 0  *
+    one kept, rail 806 = 1378: 1, 14, 1, 0  *
+    one kept, rail 806 = 1379: 1, 14, 1, 0  *
+    one kept, rail 806 = 1382: 1, 14, 1, 0  *
+    one kept, rail 806 = 1383: 1, 14, 1, 0  *
+  seams put together: 0
+  in both feeds, denmark's kept: 93
+  in both feeds, sweden's kept: 6
+  inside the other country and unknown to its own feed, dropped: 3
+  overlapping, put together: 84
+  dropped, because the country's own feed does not know them: 3
+       3  denmark's feed, inside sweden: rail 803 (Skånetrafiken)
+  kept, though the other feed does not know them (the trip crosses the border): 28
+       9  sweden's feed, partly inside denmark: bus 613 (Flixbus)
+       4  sweden's feed, partly inside denmark: bus 602 (Flixbus)
+       2  sweden's feed, partly inside denmark: bus 620C (Flixbus)
+       2  sweden's feed, partly inside denmark: bus N1376 (Flixbus)
+       2  sweden's feed, partly inside denmark: bus 032 (Flixbus)
+       1  sweden's feed, partly inside denmark: bus 173 (Flixbus)
+       1  sweden's feed, partly inside denmark: bus 657 (Vy bus4you)
+       1  sweden's feed, partly inside denmark: bus 675 (Vy bus4you)
+       1  sweden's feed, partly inside denmark: bus 653 (Vy bus4you)
+       1  sweden's feed, partly inside denmark: bus N132 (Flixbus)
+       1  sweden's feed, partly inside denmark: bus 1340 (Flixbus)
+       1  sweden's feed, partly inside denmark: bus 654 (Vy bus4you)
+       1  sweden's feed, partly inside denmark: bus 676 (Vy bus4you)
+       1  sweden's feed, partly inside denmark: bus 604 (Vy bus4you)
+
+== friday: trips touching the common stations: denmark 13,563, sweden 40,341
+  matched trips by line (denmark, sweden): trips, fewest shared stops, most stops of the shorter trip not shared, largest difference in seconds
+    one kept, rail 083 = 305: 1, 12, 0, 0  *
+    one kept, rail 083 = 306: 1, 6, 0, 0  *
+    one kept, rail 083 = 311: 1, 10, 0, 0  *
+    one kept, rail 083 = 312: 1, 9, 0, 0  *
+    one kept, rail 802 = 1004: 1, 23, 0, 0  *
+    one kept, rail 802 = 1005: 1, 11, 0, 0  *
+    one kept, rail 802 = 1012: 1, 23, 0, 0  *
+    one kept, rail 802 = 1013: 1, 11, 0, 0  *
+    one kept, rail 802 = 1020: 1, 23, 0, 0  *
+    one kept, rail 802 = 1021: 1, 15, 0, 0  *
+    one kept, rail 802 = 1028: 1, 23, 0, 0  *
+    one kept, rail 802 = 1029: 1, 23, 0, 0  *
+    one kept, rail 802 = 1036: 1, 23, 0, 0  *
+    one kept, rail 802 = 1037: 1, 23, 0, 0  *
+    one kept, rail 802 = 1044: 1, 23, 0, 0  *
+    one kept, rail 802 = 1045: 1, 23, 0, 0  *
+    one kept, rail 802 = 1052: 1, 23, 0, 0  *
+    one kept, rail 802 = 1053: 1, 23, 0, 0  *
+    one kept, rail 802 = 1060: 1, 23, 0, 0  *
+    one kept, rail 802 = 1061: 1, 23, 0, 0  *
+    one kept, rail 802 = 1068: 1, 23, 0, 0  *
+    one kept, rail 802 = 1069: 1, 23, 0, 0  *
+    one kept, rail 802 = 1076: 1, 23, 0, 0  *
+    one kept, rail 802 = 1077: 1, 23, 0, 0  *
+    one kept, rail 802 = 1084: 1, 23, 0, 0  *
+    one kept, rail 802 = 1085: 1, 23, 0, 0  *
+    one kept, rail 802 = 1092: 1, 23, 0, 0  *
+    one kept, rail 802 = 1093: 1, 23, 0, 0  *
+    one kept, rail 802 = 1100: 1, 23, 0, 0  *
+    one kept, rail 802 = 11000: 1, 10, 0, 0  *
+    one kept, rail 802 = 1101: 1, 23, 0, 0  *
+    one kept, rail 802 = 1108: 1, 23, 0, 0  *
+    one kept, rail 802 = 1109: 1, 23, 0, 0  *
+    one kept, rail 802 = 1116: 1, 23, 0, 0  *
+    one kept, rail 802 = 1117: 1, 23, 0, 0  *
+    one kept, rail 802 = 1124: 1, 23, 0, 0  *
+    one kept, rail 802 = 1125: 1, 23, 0, 0  *
+    one kept, rail 802 = 1132: 1, 23, 0, 0  *
+    one kept, rail 802 = 1133: 1, 23, 0, 0  *
+    one kept, rail 802 = 1140: 1, 15, 0, 0  *
+    one kept, rail 802 = 1141: 1, 23, 0, 0  *
+    one kept, rail 802 = 1148: 1, 15, 0, 0  *
+    one kept, rail 802 = 1149: 1, 23, 0, 0  *
+    one kept, rail 802 = 1156: 1, 9, 0, 0  *
+    one kept, rail 802 = 1157: 1, 21, 0, 0  *
+    one kept, rail 802 = 1164: 1, 11, 0, 0  *
+    one kept, rail 802 = 1165: 1, 23, 0, 0  *
+    one kept, rail 802 = 1172: 1, 11, 0, 0  *
+    one kept, rail 802 = 1173: 1, 11, 0, 0  *
+    one kept, rail 802 = 1180: 1, 11, 0, 0  *
+    one kept, rail 802 = 1181: 1, 11, 0, 0  *
+    one kept, rail 802 = 1188: 1, 11, 0, 0  *
+    one kept, rail 802 = 1189: 1, 11, 0, 0  *
+    one kept, rail 803 = 1001: 1, 11, 0, 0  *
+    one kept, rail 803 = 1008: 1, 23, 0, 0  *
+    one kept, rail 803 = 1009: 1, 11, 0, 0  *
+    one kept, rail 803 = 1016: 1, 18, 0, 0  *
+    one kept, rail 803 = 1017: 1, 11, 0, 0  *
+    one kept, rail 803 = 1024: 1, 23, 0, 0  *
+    one kept, rail 803 = 1025: 1, 18, 0, 0  *
+    one kept, rail 803 = 1032: 1, 23, 0, 0  *
+    one kept, rail 803 = 1033: 1, 18, 0, 0  *
+    one kept, rail 803 = 1040: 1, 23, 0, 0  *
+    one kept, rail 803 = 1041: 1, 23, 0, 0  *
+    one kept, rail 803 = 1048: 1, 18, 0, 0  *
+    one kept, rail 803 = 1049: 1, 23, 0, 0  *
+    one kept, rail 803 = 1056: 1, 23, 0, 0  *
+    one kept, rail 803 = 1057: 1, 23, 0, 0  *
+    one kept, rail 803 = 1064: 1, 23, 0, 0  *
+    one kept, rail 803 = 1065: 1, 23, 0, 0  *
+    one kept, rail 803 = 1072: 1, 23, 0, 0  *
+    one kept, rail 803 = 1073: 1, 18, 0, 0  *
+    one kept, rail 803 = 1080: 1, 23, 0, 0  *
+    one kept, rail 803 = 1081: 1, 23, 0, 0  *
+    one kept, rail 803 = 1088: 1, 23, 0, 0  *
+    one kept, rail 803 = 1089: 1, 18, 0, 0  *
+    one kept, rail 803 = 1096: 1, 18, 0, 0  *
+    one kept, rail 803 = 1097: 1, 23, 0, 0  *
+    one kept, rail 803 = 1104: 1, 23, 0, 0  *
+    one kept, rail 803 = 1105: 1, 23, 0, 0  *
+    one kept, rail 803 = 1112: 1, 18, 0, 0  *
+    one kept, rail 803 = 1113: 1, 23, 0, 0  *
+    one kept, rail 803 = 1120: 1, 23, 0, 0  *
+    one kept, rail 803 = 1121: 1, 18, 0, 0  *
+    one kept, rail 803 = 1128: 1, 18, 0, 0  *
+    one kept, rail 803 = 1129: 1, 23, 0, 0  *
+    one kept, rail 803 = 1136: 1, 18, 0, 0  *
+    one kept, rail 803 = 1137: 1, 23, 0, 0  *
+    one kept, rail 803 = 1144: 1, 14, 0, 0  *
+    one kept, rail 803 = 1145: 1, 23, 0, 0  *
+    one kept, rail 803 = 1152: 1, 11, 0, 0  *
+    one kept, rail 803 = 1153: 1, 21, 0, 0  *
+    one kept, rail 803 = 1160: 1, 9, 0, 0  *
+    one kept, rail 804 = 1007: 1, 10, 0, 0  *
+    one kept, rail 804 = 1010: 1, 20, 1, 0  *
+    one kept, rail 804 = 1015: 1, 11, 1, 0  *
+    one kept, rail 804 = 1018: 1, 20, 1, 0  *
+    one kept, rail 804 = 1022: 1, 15, 1, 0  *
+    one kept, rail 804 = 1023: 1, 15, 1, 0  *
+    one kept, rail 804 = 1026: 1, 20, 1, 0  *
+    one kept, rail 804 = 1027: 1, 15, 1, 0  *
+    one kept, rail 804 = 1031: 1, 20, 1, 0  *
+    one kept, rail 804 = 1034: 1, 20, 1, 0  *
+    one kept, rail 804 = 1035: 1, 21, 1, 0  *
+    one kept, rail 804 = 1039: 1, 20, 1, 0  *
+    one kept, rail 804 = 1042: 1, 20, 1, 0  *
+    one kept, rail 804 = 1043: 1, 21, 1, 0  *
+    one kept, rail 804 = 1047: 1, 20, 1, 0  *
+    one kept, rail 804 = 1050: 1, 20, 1, 0  *
+    one kept, rail 804 = 1051: 1, 21, 1, 0  *
+    one kept, rail 804 = 1055: 1, 20, 1, 0  *
+    one kept, rail 804 = 1058: 1, 20, 1, 0  *
+    one kept, rail 804 = 1063: 1, 20, 1, 0  *
+    one kept, rail 804 = 1066: 1, 20, 1, 0  *
+    one kept, rail 804 = 1070: 1, 21, 1, 0  *
+    one kept, rail 804 = 1071: 1, 20, 1, 0  *
+    one kept, rail 804 = 1074: 1, 20, 1, 0  *
+    one kept, rail 804 = 1078: 1, 21, 1, 0  *
+    one kept, rail 804 = 1079: 1, 20, 1, 0  *
+    one kept, rail 804 = 1082: 1, 20, 1, 0  *
+    one kept, rail 804 = 1086: 1, 21, 1, 0  *
+    one kept, rail 804 = 1087: 1, 20, 1, 0  *
+    one kept, rail 804 = 1090: 1, 20, 1, 0  *
+    one kept, rail 804 = 1094: 1, 20, 1, 0  *
+    one kept, rail 804 = 1095: 1, 20, 1, 0  *
+    one kept, rail 804 = 1098: 1, 20, 1, 0  *
+    one kept, rail 804 = 1099: 1, 15, 1, 0  *
+    one kept, rail 804 = 11002: 1, 14, 1, 0  *
+    one kept, rail 804 = 11014: 1, 12, 1, 0  *
+    one kept, rail 804 = 1103: 1, 20, 1, 0  *
+    one kept, rail 804 = 1106: 1, 20, 1, 0  *
+    one kept, rail 804 = 1107: 1, 21, 1, 0  *
+    one kept, rail 804 = 1111: 1, 20, 1, 0  *
+    one kept, rail 804 = 1114: 1, 20, 1, 0  *
+    one kept, rail 804 = 1115: 1, 21, 1, 0  *
+    one kept, rail 804 = 11159: 1, 14, 1, 0  *
+    one kept, rail 804 = 11167: 1, 11, 0, 0  *
+    one kept, rail 804 = 1119: 1, 20, 1, 0  *
+    one kept, rail 804 = 1122: 1, 20, 1, 0  *
+    one kept, rail 804 = 1127: 1, 20, 1, 0  *
+    one kept, rail 804 = 1130: 1, 20, 1, 0  *
+    one kept, rail 804 = 1135: 1, 20, 1, 0  *
+    one kept, rail 804 = 1138: 1, 20, 1, 0  *
+    one kept, rail 804 = 1143: 1, 20, 1, 0  *
+    one kept, rail 804 = 1146: 1, 15, 1, 0  *
+    one kept, rail 804 = 1151: 1, 18, 1, 0  *
+    one kept, rail 804 = 1154: 1, 11, 1, 0  *
+    one kept, rail 804 = 1162: 1, 8, 0, 0  *
+    one kept, rail 804 = 20154: 1, 11, 0, 0  *
+    one kept, rail 804 = 20156: 1, 11, 0, 0  *
+    one kept, rail 804 = 20158: 1, 11, 0, 0  *
+    one kept, rail 804 = 20175: 1, 11, 0, 0  *
+    one kept, rail 805 = 1019: 1, 12, 1, 0  *
+    one kept, rail 805 = 1030: 1, 12, 1, 0  *
+    one kept, rail 805 = 1038: 1, 12, 1, 0  *
+    one kept, rail 805 = 1046: 1, 12, 1, 0  *
+    one kept, rail 805 = 1054: 1, 12, 1, 0  *
+    one kept, rail 805 = 1059: 1, 12, 1, 0  *
+    one kept, rail 805 = 1062: 1, 12, 1, 0  *
+    one kept, rail 805 = 1067: 1, 12, 1, 0  *
+    one kept, rail 805 = 1075: 1, 12, 1, 0  *
+    one kept, rail 805 = 1083: 1, 12, 1, 0  *
+    one kept, rail 805 = 1091: 1, 12, 1, 0  *
+    one kept, rail 805 = 1102: 1, 12, 1, 0  *
+    one kept, rail 805 = 1110: 1, 12, 1, 0  *
+    one kept, rail 805 = 1118: 1, 12, 1, 0  *
+    one kept, rail 806 = 11316: 1, 8, 1, 0  *
+    one kept, rail 806 = 11366: 1, 8, 1, 0  *
+    one kept, rail 806 = 11389: 1, 8, 1, 0  *
+    one kept, rail 806 = 1318: 1, 14, 1, 0  *
+    one kept, rail 806 = 1322: 1, 14, 1, 0  *
+    one kept, rail 806 = 1323: 1, 14, 1, 0  *
+    one kept, rail 806 = 1324: 1, 14, 1, 0  *
+    one kept, rail 806 = 1325: 1, 14, 1, 0  *
+    one kept, rail 806 = 1329: 1, 14, 1, 0  *
+    one kept, rail 806 = 1331: 1, 14, 1, 0  *
+    one kept, rail 806 = 1372: 1, 14, 1, 0  *
+    one kept, rail 806 = 1373: 1, 14, 1, 0  *
+    one kept, rail 806 = 1376: 1, 14, 1, 0  *
+    one kept, rail 806 = 1377: 1, 14, 1, 0  *
+    one kept, rail 806 = 1378: 1, 14, 1, 0  *
+    one kept, rail 806 = 1379: 1, 14, 1, 0  *
+    one kept, rail 806 = 1382: 1, 14, 1, 0  *
+    one kept, rail 806 = 1383: 1, 14, 1, 0  *
+    repeats a part, dropped, rail 083 = 3941: 1, 9, 1, 0  *
+  seams put together: 0
+  in both feeds, denmark's kept: 94
+  in both feeds, sweden's kept: 6
+  inside the other country and unknown to its own feed, dropped: 3
+  overlapping, put together: 84
+  repeats a part of a trip already matched, sweden's dropped: 1
+  dropped, because the country's own feed does not know them: 3
+       3  denmark's feed, inside sweden: rail 803 (Skånetrafiken)
+  kept, though the other feed does not know them (the trip crosses the border): 45
+      18  sweden's feed, partly inside denmark: bus 613 (Flixbus)
+       4  sweden's feed, partly inside denmark: bus 602 (Flixbus)
+       4  sweden's feed, partly inside denmark: bus 032 (Flixbus)
+       3  sweden's feed, partly inside denmark: bus 173 (Flixbus)
+       2  sweden's feed, partly inside denmark: bus 620C (Flixbus)
+       2  sweden's feed, partly inside denmark: bus 1340 (Flixbus)
+       2  sweden's feed, partly inside denmark: bus N1376 (Flixbus)
+       2  sweden's feed, partly inside denmark: bus N132 (Flixbus)
+       1  sweden's feed, partly inside denmark: bus 649 (Vy bus4you)
+       1  sweden's feed, partly inside denmark: bus 657 (Vy bus4you)
+       1  sweden's feed, partly inside denmark: bus 675 (Vy bus4you)
+       1  sweden's feed, partly inside denmark: bus 653 (Vy bus4you)
+       1  sweden's feed, partly inside denmark: bus 654 (Vy bus4you)
+       1  sweden's feed, partly inside denmark: bus 676 (Vy bus4you)
+       1  sweden's feed, partly inside denmark: bus 666 (Vy bus4you)
+       1  sweden's feed, partly inside denmark: bus 604 (Vy bus4you)
+
+== saturday: trips touching the common stations: denmark 9,862, sweden 24,596
+  matched trips by line (denmark, sweden): trips, fewest shared stops, most stops of the shorter trip not shared, largest difference in seconds
+    one kept, rail 083 = 30: 1, 12, 0, 0  *
+    one kept, rail 083 = 304: 1, 12, 0, 0  *
+    one kept, rail 083 = 31: 1, 12, 0, 0  *
+    one kept, rail 083 = 311: 1, 10, 0, 0  *
+    one kept, rail 083 = 312: 1, 9, 0, 0  *
+    one kept, rail 802 = 1004: 1, 11, 0, 0  *
+    one kept, rail 802 = 1005: 1, 11, 0, 0  *
+    one kept, rail 802 = 1012: 1, 23, 0, 0  *
+    one kept, rail 802 = 1013: 1, 11, 0, 0  *
+    one kept, rail 802 = 1020: 1, 23, 0, 0  *
+    one kept, rail 802 = 1021: 1, 15, 0, 0  *
+    one kept, rail 802 = 1028: 1, 23, 0, 0  *
+    one kept, rail 802 = 1029: 1, 15, 0, 0  *
+    one kept, rail 802 = 1036: 1, 23, 0, 0  *
+    one kept, rail 802 = 1037: 1, 23, 0, 0  *
+    one kept, rail 802 = 1044: 1, 23, 0, 0  *
+    one kept, rail 802 = 1045: 1, 23, 0, 0  *
+    one kept, rail 802 = 1052: 1, 23, 0, 0  *
+    one kept, rail 802 = 1053: 1, 23, 0, 0  *
+    one kept, rail 802 = 1060: 1, 23, 0, 0  *
+    one kept, rail 802 = 1061: 1, 23, 0, 0  *
+    one kept, rail 802 = 1068: 1, 23, 0, 0  *
+    one kept, rail 802 = 1069: 1, 23, 0, 0  *
+    one kept, rail 802 = 1076: 1, 23, 0, 0  *
+    one kept, rail 802 = 1077: 1, 23, 0, 0  *
+    one kept, rail 802 = 1084: 1, 23, 0, 0  *
+    one kept, rail 802 = 1085: 1, 23, 0, 0  *
+    one kept, rail 802 = 1092: 1, 23, 0, 0  *
+    one kept, rail 802 = 1093: 1, 23, 0, 0  *
+    one kept, rail 802 = 1100: 1, 23, 0, 0  *
+    one kept, rail 802 = 1101: 1, 23, 0, 0  *
+    one kept, rail 802 = 1108: 1, 23, 0, 0  *
+    one kept, rail 802 = 1109: 1, 23, 0, 0  *
+    one kept, rail 802 = 1116: 1, 23, 0, 0  *
+    one kept, rail 802 = 1117: 1, 23, 0, 0  *
+    one kept, rail 802 = 1124: 1, 23, 0, 0  *
+    one kept, rail 802 = 1125: 1, 23, 0, 0  *
+    one kept, rail 802 = 1132: 1, 23, 0, 0  *
+    one kept, rail 802 = 1133: 1, 23, 0, 0  *
+    one kept, rail 802 = 1140: 1, 15, 0, 0  *
+    one kept, rail 802 = 1141: 1, 23, 0, 0  *
+    one kept, rail 802 = 1148: 1, 15, 0, 0  *
+    one kept, rail 802 = 1149: 1, 23, 0, 0  *
+    one kept, rail 802 = 1156: 1, 9, 0, 0  *
+    one kept, rail 802 = 1157: 1, 21, 0, 0  *
+    one kept, rail 802 = 1164: 1, 11, 0, 0  *
+    one kept, rail 802 = 1165: 1, 23, 0, 0  *
+    one kept, rail 802 = 1172: 1, 11, 0, 0  *
+    one kept, rail 802 = 1173: 1, 11, 0, 0  *
+    one kept, rail 802 = 1180: 1, 11, 0, 0  *
+    one kept, rail 802 = 1181: 1, 11, 0, 0  *
+    one kept, rail 802 = 1188: 1, 11, 0, 0  *
+    one kept, rail 802 = 1189: 1, 11, 0, 0  *
+    one kept, rail 803 = 1001: 1, 11, 0, 0  *
+    one kept, rail 803 = 1008: 1, 11, 0, 0  *
+    one kept, rail 803 = 1009: 1, 11, 0, 0  *
+    one kept, rail 803 = 1016: 1, 14, 0, 0  *
+    one kept, rail 803 = 1017: 1, 11, 0, 0  *
+    one kept, rail 803 = 1024: 1, 23, 0, 0  *
+    one kept, rail 803 = 1025: 1, 14, 0, 0  *
+    one kept, rail 803 = 1032: 1, 14, 0, 0  *
+    one kept, rail 803 = 1033: 1, 14, 0, 0  *
+    one kept, rail 803 = 1040: 1, 23, 0, 0  *
+    one kept, rail 803 = 1041: 1, 18, 0, 0  *
+    one kept, rail 803 = 1048: 1, 14, 0, 0  *
+    one kept, rail 803 = 1049: 1, 23, 0, 0  *
+    one kept, rail 803 = 1056: 1, 23, 0, 0  *
+    one kept, rail 803 = 1057: 1, 18, 0, 0  *
+    one kept, rail 803 = 1064: 1, 18, 0, 0  *
+    one kept, rail 803 = 1065: 1, 23, 0, 0  *
+    one kept, rail 803 = 1072: 1, 23, 0, 0  *
+    one kept, rail 803 = 1073: 1, 18, 0, 0  *
+    one kept, rail 803 = 1080: 1, 18, 0, 0  *
+    one kept, rail 803 = 1081: 1, 23, 0, 0  *
+    one kept, rail 803 = 1088: 1, 23, 0, 0  *
+    one kept, rail 803 = 1089: 1, 14, 0, 0  *
+    one kept, rail 803 = 1096: 1, 18, 0, 0  *
+    one kept, rail 803 = 1097: 1, 23, 0, 0  *
+    one kept, rail 803 = 1104: 1, 23, 0, 0  *
+    one kept, rail 803 = 1105: 1, 18, 0, 0  *
+    one kept, rail 803 = 1112: 1, 18, 0, 0  *
+    one kept, rail 803 = 1113: 1, 23, 0, 0  *
+    one kept, rail 803 = 1120: 1, 23, 0, 0  *
+    one kept, rail 803 = 1121: 1, 14, 0, 0  *
+    one kept, rail 803 = 1128: 1, 14, 0, 0  *
+    one kept, rail 803 = 1129: 1, 23, 0, 0  *
+    one kept, rail 803 = 1136: 1, 18, 0, 0  *
+    one kept, rail 803 = 1137: 1, 18, 0, 0  *
+    one kept, rail 803 = 1144: 1, 11, 0, 0  *
+    one kept, rail 803 = 1145: 1, 23, 0, 0  *
+    one kept, rail 803 = 1152: 1, 11, 0, 0  *
+    one kept, rail 803 = 1153: 1, 16, 0, 0  *
+    one kept, rail 803 = 1160: 1, 9, 0, 0  *
+    one kept, rail 804 = 1007: 1, 10, 0, 0  *
+    one kept, rail 804 = 1010: 1, 20, 1, 0  *
+    one kept, rail 804 = 1015: 1, 10, 0, 0  *
+    one kept, rail 804 = 1018: 1, 20, 1, 0  *
+    one kept, rail 804 = 1023: 1, 11, 1, 0  *
+    one kept, rail 804 = 1026: 1, 20, 1, 0  *
+    one kept, rail 804 = 1031: 1, 15, 1, 0  *
+    one kept, rail 804 = 1034: 1, 20, 1, 0  *
+    one kept, rail 804 = 1039: 1, 15, 1, 0  *
+    one kept, rail 804 = 1042: 1, 20, 1, 0  *
+    one kept, rail 804 = 1047: 1, 20, 1, 0  *
+    one kept, rail 804 = 1050: 1, 20, 1, 0  *
+    one kept, rail 804 = 1051: 1, 11, 1, 0  *
+    one kept, rail 804 = 1055: 1, 20, 1, 0  *
+    one kept, rail 804 = 1058: 1, 20, 1, 0  *
+    one kept, rail 804 = 1063: 1, 20, 1, 0  *
+    one kept, rail 804 = 1066: 1, 20, 1, 0  *
+    one kept, rail 804 = 1070: 1, 11, 1, 0  *
+    one kept, rail 804 = 1071: 1, 20, 1, 0  *
+    one kept, rail 804 = 1074: 1, 20, 1, 0  *
+    one kept, rail 804 = 1078: 1, 11, 1, 0  *
+    one kept, rail 804 = 1079: 1, 20, 1, 0  *
+    one kept, rail 804 = 1082: 1, 20, 1, 0  *
+    one kept, rail 804 = 1086: 1, 11, 1, 0  *
+    one kept, rail 804 = 1087: 1, 20, 1, 0  *
+    one kept, rail 804 = 1090: 1, 20, 1, 0  *
+    one kept, rail 804 = 1094: 1, 11, 1, 0  *
+    one kept, rail 804 = 1095: 1, 20, 1, 0  *
+    one kept, rail 804 = 1098: 1, 20, 1, 0  *
+    one kept, rail 804 = 1099: 1, 11, 1, 0  *
+    one kept, rail 804 = 11002: 1, 10, 0, 0  *
+    one kept, rail 804 = 1103: 1, 20, 1, 0  *
+    one kept, rail 804 = 1106: 1, 20, 1, 0  *
+    one kept, rail 804 = 1107: 1, 11, 1, 0  *
+    one kept, rail 804 = 1111: 1, 20, 1, 0  *
+    one kept, rail 804 = 1114: 1, 20, 1, 0  *
+    one kept, rail 804 = 1115: 1, 11, 1, 0  *
+    one kept, rail 804 = 11159: 1, 14, 1, 0  *
+    one kept, rail 804 = 11167: 1, 11, 0, 0  *
+    one kept, rail 804 = 1119: 1, 20, 1, 0  *
+    one kept, rail 804 = 1122: 1, 20, 1, 0  *
+    one kept, rail 804 = 1127: 1, 20, 1, 0  *
+    one kept, rail 804 = 1130: 1, 20, 1, 0  *
+    one kept, rail 804 = 1135: 1, 20, 1, 0  *
+    one kept, rail 804 = 1138: 1, 20, 1, 0  *
+    one kept, rail 804 = 1143: 1, 20, 1, 0  *
+    one kept, rail 804 = 1146: 1, 15, 1, 0  *
+    one kept, rail 804 = 1151: 1, 18, 1, 0  *
+    one kept, rail 804 = 1154: 1, 11, 1, 0  *
+    one kept, rail 804 = 1162: 1, 8, 0, 0  *
+    one kept, rail 804 = 20154: 1, 7, 0, 0  *
+    one kept, rail 805 = 1054: 1, 11, 1, 0  *
+    one kept, rail 805 = 1059: 1, 11, 1, 0  *
+    one kept, rail 805 = 1062: 1, 11, 1, 0  *
+    one kept, rail 805 = 1067: 1, 11, 1, 0  *
+    one kept, rail 805 = 1075: 1, 11, 1, 0  *
+    one kept, rail 805 = 1083: 1, 11, 1, 0  *
+    one kept, rail 805 = 1091: 1, 11, 1, 0  *
+    one kept, rail 805 = 1102: 1, 11, 1, 0  *
+    one kept, rail 805 = 1110: 1, 11, 1, 0  *
+    repeats a part, dropped, rail 083 = 3941: 1, 9, 1, 0  *
+  seams put together: 0
+  in both feeds, denmark's kept: 96
+  in both feeds, sweden's kept: 3
+  inside the other country and unknown to its own feed, dropped: 0
+  overlapping, put together: 54
+  repeats a part of a trip already matched, sweden's dropped: 1
+  dropped, because the country's own feed does not know them: 0
+  kept, though the other feed does not know them (the trip crosses the border): 44
+      16  sweden's feed, partly inside denmark: bus 613 (Flixbus)
+       4  sweden's feed, partly inside denmark: bus 602 (Flixbus)
+       4  sweden's feed, partly inside denmark: bus 032 (Flixbus)
+       2  sweden's feed, partly inside denmark: bus N770 (Flixbus)
+       2  sweden's feed, partly inside denmark: bus 173 (Flixbus)
+       2  sweden's feed, partly inside denmark: bus 620C (Flixbus)
+       2  sweden's feed, partly inside denmark: bus 1340 (Flixbus)
+       2  sweden's feed, partly inside denmark: bus N1376 (Flixbus)
+       2  sweden's feed, partly inside denmark: bus N132 (Flixbus)
+       1  sweden's feed, partly inside denmark: bus 649 (Vy bus4you)
+       1  sweden's feed, partly inside denmark: bus 657 (Vy bus4you)
+       1  sweden's feed, partly inside denmark: bus 675 (Vy bus4you)
+       1  sweden's feed, partly inside denmark: bus 653 (Vy bus4you)
+       1  sweden's feed, partly inside denmark: bus 654 (Vy bus4you)
+       1  sweden's feed, partly inside denmark: bus 676 (Vy bus4you)
+       1  sweden's feed, partly inside denmark: bus 666 (Vy bus4you)
+       1  sweden's feed, partly inside denmark: bus 604 (Vy bus4you)
+
+== sunday: trips touching the common stations: denmark 9,135, sweden 21,234
+  matched trips by line (denmark, sweden): trips, fewest shared stops, most stops of the shorter trip not shared, largest difference in seconds
+    one kept, rail 083 = 301: 1, 4, 0, 0  *
+    one kept, rail 083 = 307: 1, 6, 0, 0  *
+    one kept, rail 083 = 311: 1, 10, 0, 0  *
+    one kept, rail 083 = 312: 1, 9, 0, 0  *
+    one kept, rail 802 = 1004: 1, 11, 0, 0  *
+    one kept, rail 802 = 1005: 1, 11, 0, 0  *
+    one kept, rail 802 = 1012: 1, 15, 0, 0  *
+    one kept, rail 802 = 1013: 1, 11, 0, 0  *
+    one kept, rail 802 = 1020: 1, 23, 0, 0  *
+    one kept, rail 802 = 1021: 1, 15, 0, 0  *
+    one kept, rail 802 = 1028: 1, 23, 0, 0  *
+    one kept, rail 802 = 1029: 1, 15, 0, 0  *
+    one kept, rail 802 = 1036: 1, 23, 0, 0  *
+    one kept, rail 802 = 1037: 1, 15, 0, 0  *
+    one kept, rail 802 = 1044: 1, 23, 0, 0  *
+    one kept, rail 802 = 1045: 1, 15, 0, 0  *
+    one kept, rail 802 = 1052: 1, 23, 0, 0  *
+    one kept, rail 802 = 1053: 1, 23, 0, 0  *
+    one kept, rail 802 = 1060: 1, 23, 0, 0  *
+    one kept, rail 802 = 1061: 1, 23, 0, 0  *
+    one kept, rail 802 = 1068: 1, 23, 0, 0  *
+    one kept, rail 802 = 1069: 1, 23, 0, 0  *
+    one kept, rail 802 = 1076: 1, 23, 0, 0  *
+    one kept, rail 802 = 1077: 1, 23, 0, 0  *
+    one kept, rail 802 = 1084: 1, 23, 0, 0  *
+    one kept, rail 802 = 1085: 1, 23, 0, 0  *
+    one kept, rail 802 = 1092: 1, 23, 0, 0  *
+    one kept, rail 802 = 1093: 1, 23, 0, 0  *
+    one kept, rail 802 = 1100: 1, 23, 0, 0  *
+    one kept, rail 802 = 1101: 1, 23, 0, 0  *
+    one kept, rail 802 = 1108: 1, 23, 0, 0  *
+    one kept, rail 802 = 1109: 1, 23, 0, 0  *
+    one kept, rail 802 = 1116: 1, 23, 0, 0  *
+    one kept, rail 802 = 1117: 1, 23, 0, 0  *
+    one kept, rail 802 = 1124: 1, 23, 0, 0  *
+    one kept, rail 802 = 1125: 1, 23, 0, 0  *
+    one kept, rail 802 = 1132: 1, 23, 0, 0  *
+    one kept, rail 802 = 1133: 1, 23, 0, 0  *
+    one kept, rail 802 = 1140: 1, 15, 0, 0  *
+    one kept, rail 802 = 1141: 1, 23, 0, 0  *
+    one kept, rail 802 = 1148: 1, 15, 0, 0  *
+    one kept, rail 802 = 1149: 1, 23, 0, 0  *
+    one kept, rail 802 = 1156: 1, 9, 0, 0  *
+    one kept, rail 802 = 1157: 1, 21, 0, 0  *
+    one kept, rail 802 = 1164: 1, 11, 0, 0  *
+    one kept, rail 802 = 1165: 1, 23, 0, 0  *
+    one kept, rail 802 = 1172: 1, 11, 0, 0  *
+    one kept, rail 802 = 1173: 1, 11, 0, 0  *
+    one kept, rail 802 = 1180: 1, 11, 0, 0  *
+    one kept, rail 802 = 1181: 1, 11, 0, 0  *
+    one kept, rail 802 = 1188: 1, 11, 0, 0  *
+    one kept, rail 802 = 1189: 1, 11, 0, 0  *
+    one kept, rail 803 = 1001: 1, 11, 0, 0  *
+    one kept, rail 803 = 1008: 1, 11, 0, 0  *
+    one kept, rail 803 = 1009: 1, 11, 0, 0  *
+    one kept, rail 803 = 1016: 1, 14, 0, 0  *
+    one kept, rail 803 = 1017: 1, 11, 0, 0  *
+    one kept, rail 803 = 1024: 1, 23, 0, 0  *
+    one kept, rail 803 = 1025: 1, 14, 0, 0  *
+    one kept, rail 803 = 1032: 1, 14, 0, 0  *
+    one kept, rail 803 = 1033: 1, 14, 0, 0  *
+    one kept, rail 803 = 1040: 1, 23, 0, 0  *
+    one kept, rail 803 = 1041: 1, 14, 0, 0  *
+    one kept, rail 803 = 1048: 1, 14, 0, 0  *
+    one kept, rail 803 = 1049: 1, 23, 0, 0  *
+    one kept, rail 803 = 1056: 1, 23, 0, 0  *
+    one kept, rail 803 = 1057: 1, 14, 0, 0  *
+    one kept, rail 803 = 1064: 1, 18, 0, 0  *
+    one kept, rail 803 = 1065: 1, 23, 0, 0  *
+    one kept, rail 803 = 1072: 1, 23, 0, 0  *
+    one kept, rail 803 = 1073: 1, 14, 0, 0  *
+    one kept, rail 803 = 1080: 1, 18, 0, 0  *
+    one kept, rail 803 = 1081: 1, 23, 0, 0  *
+    one kept, rail 803 = 1088: 1, 23, 0, 0  *
+    one kept, rail 803 = 1089: 1, 14, 0, 0  *
+    one kept, rail 803 = 1096: 1, 18, 0, 0  *
+    one kept, rail 803 = 1097: 1, 23, 0, 0  *
+    one kept, rail 803 = 1104: 1, 23, 0, 0  *
+    one kept, rail 803 = 1105: 1, 18, 0, 0  *
+    one kept, rail 803 = 1112: 1, 18, 0, 0  *
+    one kept, rail 803 = 1113: 1, 23, 0, 0  *
+    one kept, rail 803 = 1120: 1, 23, 0, 0  *
+    one kept, rail 803 = 1121: 1, 14, 0, 0  *
+    one kept, rail 803 = 1128: 1, 18, 0, 0  *
+    one kept, rail 803 = 1129: 1, 23, 0, 0  *
+    one kept, rail 803 = 1136: 1, 18, 0, 0  *
+    one kept, rail 803 = 1137: 1, 18, 0, 0  *
+    one kept, rail 803 = 1144: 1, 11, 0, 0  *
+    one kept, rail 803 = 1145: 1, 23, 0, 0  *
+    one kept, rail 803 = 1152: 1, 11, 0, 0  *
+    one kept, rail 803 = 1153: 1, 16, 0, 0  *
+    one kept, rail 803 = 1160: 1, 9, 0, 0  *
+    one kept, rail 804 = 1007: 1, 10, 0, 0  *
+    one kept, rail 804 = 1010: 1, 20, 1, 0  *
+    one kept, rail 804 = 1015: 1, 10, 0, 0  *
+    one kept, rail 804 = 1018: 1, 20, 1, 0  *
+    one kept, rail 804 = 1023: 1, 11, 1, 0  *
+    one kept, rail 804 = 1026: 1, 20, 1, 0  *
+    one kept, rail 804 = 1031: 1, 15, 1, 0  *
+    one kept, rail 804 = 1034: 1, 20, 1, 0  *
+    one kept, rail 804 = 1039: 1, 15, 1, 0  *
+    one kept, rail 804 = 1042: 1, 20, 1, 0  *
+    one kept, rail 804 = 1047: 1, 20, 1, 0  *
+    one kept, rail 804 = 1050: 1, 20, 1, 0  *
+    one kept, rail 804 = 1051: 1, 11, 1, 0  *
+    one kept, rail 804 = 1055: 1, 20, 1, 0  *
+    one kept, rail 804 = 1058: 1, 20, 1, 0  *
+    one kept, rail 804 = 1063: 1, 20, 1, 0  *
+    one kept, rail 804 = 1066: 1, 20, 1, 0  *
+    one kept, rail 804 = 1070: 1, 11, 1, 0  *
+    one kept, rail 804 = 1071: 1, 20, 1, 0  *
+    one kept, rail 804 = 1074: 1, 20, 1, 0  *
+    one kept, rail 804 = 1078: 1, 11, 1, 0  *
+    one kept, rail 804 = 1079: 1, 20, 1, 0  *
+    one kept, rail 804 = 1082: 1, 20, 1, 0  *
+    one kept, rail 804 = 1086: 1, 11, 1, 0  *
+    one kept, rail 804 = 1087: 1, 20, 1, 0  *
+    one kept, rail 804 = 1090: 1, 20, 1, 0  *
+    one kept, rail 804 = 1094: 1, 11, 1, 0  *
+    one kept, rail 804 = 1095: 1, 20, 1, 0  *
+    one kept, rail 804 = 1098: 1, 20, 1, 0  *
+    one kept, rail 804 = 1099: 1, 11, 1, 0  *
+    one kept, rail 804 = 11002: 1, 10, 0, 0  *
+    one kept, rail 804 = 1103: 1, 20, 1, 0  *
+    one kept, rail 804 = 1106: 1, 20, 1, 0  *
+    one kept, rail 804 = 1107: 1, 11, 1, 0  *
+    one kept, rail 804 = 1111: 1, 20, 1, 0  *
+    one kept, rail 804 = 1114: 1, 20, 1, 0  *
+    one kept, rail 804 = 1115: 1, 11, 1, 0  *
+    one kept, rail 804 = 11159: 1, 14, 1, 0  *
+    one kept, rail 804 = 11167: 1, 11, 0, 0  *
+    one kept, rail 804 = 1119: 1, 20, 1, 0  *
+    one kept, rail 804 = 1122: 1, 20, 1, 0  *
+    one kept, rail 804 = 1127: 1, 20, 1, 0  *
+    one kept, rail 804 = 1130: 1, 20, 1, 0  *
+    one kept, rail 804 = 1135: 1, 20, 1, 0  *
+    one kept, rail 804 = 1138: 1, 15, 1, 0  *
+    one kept, rail 804 = 1143: 1, 20, 1, 0  *
+    one kept, rail 804 = 1146: 1, 15, 1, 0  *
+    one kept, rail 804 = 1151: 1, 18, 1, 0  *
+    one kept, rail 804 = 1154: 1, 11, 1, 0  *
+    one kept, rail 804 = 1162: 1, 8, 0, 0  *
+    one kept, rail 804 = 20154: 1, 7, 0, 0  *
+    one kept, rail 805 = 1054: 1, 11, 1, 0  *
+    one kept, rail 805 = 1059: 1, 11, 1, 0  *
+    one kept, rail 805 = 1062: 1, 11, 1, 0  *
+    one kept, rail 805 = 1067: 1, 11, 1, 0  *
+    one kept, rail 805 = 1075: 1, 11, 1, 0  *
+    one kept, rail 805 = 1083: 1, 11, 1, 0  *
+    one kept, rail 805 = 1091: 1, 11, 1, 0  *
+    one kept, rail 805 = 1102: 1, 11, 1, 0  *
+    one kept, rail 805 = 1110: 1, 11, 1, 0  *
+    repeats a part, dropped, rail 083 = 3941: 1, 9, 1, 0  *
+  seams put together: 0
+  in both feeds, denmark's kept: 95
+  in both feeds, sweden's kept: 3
+  inside the other country and unknown to its own feed, dropped: 0
+  overlapping, put together: 54
+  repeats a part of a trip already matched, sweden's dropped: 1
+  dropped, because the country's own feed does not know them: 0
+  kept, though the other feed does not know them (the trip crosses the border): 46
+      18  sweden's feed, partly inside denmark: bus 613 (Flixbus)
+       4  sweden's feed, partly inside denmark: bus 602 (Flixbus)
+       4  sweden's feed, partly inside denmark: bus 032 (Flixbus)
+       2  sweden's feed, partly inside denmark: bus N770 (Flixbus)
+       2  sweden's feed, partly inside denmark: bus 173 (Flixbus)
+       2  sweden's feed, partly inside denmark: bus 620C (Flixbus)
+       2  sweden's feed, partly inside denmark: bus 1340 (Flixbus)
+       2  sweden's feed, partly inside denmark: bus N1376 (Flixbus)
+       2  sweden's feed, partly inside denmark: bus N132 (Flixbus)
+       1  sweden's feed, partly inside denmark: bus 649 (Vy bus4you)
+       1  sweden's feed, partly inside denmark: bus 657 (Vy bus4you)
+       1  sweden's feed, partly inside denmark: bus 675 (Vy bus4you)
+       1  sweden's feed, partly inside denmark: bus 653 (Vy bus4you)
+       1  sweden's feed, partly inside denmark: bus 654 (Vy bus4you)
+       1  sweden's feed, partly inside denmark: bus 676 (Vy bus4you)
+       1  sweden's feed, partly inside denmark: bus 666 (Vy bus4you)
+       1  sweden's feed, partly inside denmark: bus 604 (Vy bus4you)
+
+seconds between the two halves at a seam: 
+
+the same station in both countries: 75
+  2581 m  Kalmar S St.  =  Kalmar Centralstation  (74 trips in common)
+   212 m  Varberg St.  =  Varberg station  (168 trips in common)
+   184 m  Stockholm C  =  Stockholm City station  (name and place)
+   157 m  Københavns Lufthavn St.  =  Copenhagen Airport  (624 trips in common)
+   156 m  Triangeln St.  =  Malmö Triangeln station  (636 trips in common)
+   151 m  Østerport St.  =  Köpenhamn Österport  (600 trips in common)
+   136 m  Ramlösa St.  =  Ramlösa station  (64 trips in common)
+   127 m  Oslo S  =  Oslo S  (name and place)
+   123 m  Nørreport St.  =  Köpenhamn Nörreport  (600 trips in common)
+   119 m  Gedser Færge (Jernbanevejen)  =  Gedser faerge  (name and place)
+    91 m  Hamburg Hbf  =  Hamburg Hbf  (8 trips in common)
+    88 m  Lessebo St.  =  Lessebo station  (74 trips in common)
+    84 m  Helsingborg C  =  Helsingborg Centralstation  (292 trips in common)
+    83 m  Hyllie St.  =  Malmö Hyllie station  (636 trips in common)
+    79 m  Bromölla St.  =  Bromölla station  (135 trips in common)
+    74 m  Mörrum St.  =  Mörrum station  (135 trips in common)
+    73 m  Berlin Hbf  =  Berlin Hbf  (name and place)
+    68 m  Ørestad St.  =  Örestad  (624 trips in common)
+    66 m  Ängelholm St.  =  Ängelholm station  (184 trips in common)
+    66 m  Salzburg Hbf  =  Salzburg Hbf  (name and place)
+    65 m  København H  =  Köpenhamn H  (632 trips in common)
+    64 m  Padborg St.  =  Padborg  (4 trips in common)
+    64 m  Hässleholm C  =  Hässleholm Centralstation  (299 trips in common)
+    61 m  Jenbach  =  Jenbach  (name and place)
+    60 m  Sölvesborg St.  =  Sölvesborg Resecentrum  (135 trips in common)
+    60 m  Norrköping C  =  Norrköping Centralstation  (11 trips in common)
+    56 m  St. Johann Im Pongau  =  St Johann im Pongau  (name and place)
+    55 m  Rødby Færge St. (Færgestationsvej)  =  Rödby Faerge  (name and place)
+    55 m  Moss  =  Moss stasjon  (name and place)
+    55 m  St. Johann In Tirol  =  St Johann in Tirol  (name and place)
+    54 m  Hovmantorp St.  =  Hovmantorp station  (74 trips in common)
+    53 m  Växjö C  =  Växjö station  (116 trips in common)
+    51 m  Karlshamn St.  =  Karlshamn Resecentrum  (135 trips in common)
+    51 m  Stockholm C  =  Stockholm Centralstation  (11 trips in common)
+    50 m  København Syd St.  =  Köpenhamn Syd  (6 trips in common)
+    50 m  Laholm St.  =  Laholm station  (184 trips in common)
+    46 m  Kitzbühel  =  Kitzbühel  (name and place)
+    46 m  Ronneby St.  =  Ronneby Resecentrum  (135 trips in common)
+    45 m  Karlskrona C  =  Karlskrona Centralstation  (135 trips in common)
+    43 m  Kungsbacka St.  =  Kungsbacka station  (168 trips in common)
+    43 m  Göteborg C  =  Göteborg Centralstation  (168 trips in common)
+    39 m  Emmaboda St.  =  Emmaboda station  (74 trips in common)
+    36 m  Tårnby St.  =  Tårnby  (624 trips in common)
+    34 m  Höör St.  =  Höör station  (286 trips in common)
+    33 m  Gamlestaden station  =  Gamlestaden station  (name and place)
+    32 m  Kolding St.  =  Kolding  (6 trips in common)
+    32 m  Burlöv St.  =  Burlöv station  (388 trips in common)
+    31 m  Linköping C  =  Linköping Centralstation  (11 trips in common)
+    30 m  Høje Taastrup St.  =  Höje Taastrup  (name and place)
+    26 m  Södertälje Syd St.  =  Södertälje Syd station  (11 trips in common)
+    25 m  Nassjö C  =  Nässjö Centralstation  (11 trips in common)
+    24 m  Bräkne-Hoby St.  =  Bräkne-Hoby station  (135 trips in common)
+    23 m  Sarpsborg  =  Sarpsborg stasjon  (name and place)
+    23 m  Falkenberg  =  Falkenberg station  (168 trips in common)
+    23 m  Alvesta St.  =  Alvesta station  (127 trips in common)
+    21 m  Osby St.  =  Osby station  (116 trips in common)
+    21 m  Eslöv St.  =  Eslöv station  (294 trips in common)
+    20 m  Båstad St.  =  Båstad station  (184 trips in common)
+    18 m  Halmstad Centralstation  =  Halmstad Centralstation  (188 trips in common)
+    17 m  Flensburg  =  Flensburg  (name and place)
+    17 m  Kristiansstad C  =  Kristianstad Centralstation  (152 trips in common)
+    15 m  Lund C  =  Lund Centralstation  (651 trips in common)
+    13 m  Nybro St.  =  Nybro station  (74 trips in common)
+    13 m  Fredrikstad  =  Fredrikstad stasjon  (name and place)
+    12 m  Kävlinge St.  =  Kävlinge station  (36 trips in common)
+     9 m  Zell Am See  =  Zell am See  (name and place)
+     9 m  Trollhättan Centralstation  =  Trollhättan Centralstation  (name and place)
+     9 m  Mölndal St.  =  Mölndal station  (170 trips in common)
+     9 m  Åsa St.  =  Åsa station  (30 trips in common)
+     6 m  Innsbruck Hbf  =  Innsbruck Hbf  (name and place)
+     5 m  Älmhult St.  =  Älmhult station  (116 trips in common)
+     5 m  Malmö C  =  Malmö Centralstation  (648 trips in common)
+     5 m  Nykøbing Falster St. (Banegårdspladsen)  =  Nyköbing (Falster) Banegården  (name and place)
+     2 m  Odense St.  =  Odense  (6 trips in common)
+     2 m  Bergåsa St.  =  Bergåsa station  (135 trips in common)
+
+== weekday: stays although the other file has it too, because a ride inside its own country would be lost: 0
+
+== friday: stays although the other file has it too, because a ride inside its own country would be lost: 1
+     1  sweden's feed: rail 3941 (Snälltåget)
+        for example 3941: Stockholm C 9:05 > Linköping C 11:00
+
+== saturday: stays although the other file has it too, because a ride inside its own country would be lost: 1
+     1  sweden's feed: rail 3941 (Snälltåget)
+        for example 3941: Stockholm C 9:05 > Linköping C 11:00
+
+== sunday: stays although the other file has it too, because a ride inside its own country would be lost: 1
+     1  sweden's feed: rail 3941 (Snälltåget)
+        for example 3941: Stockholm C 9:05 > Linköping C 11:00
+
+== weekday: trips per border section, both directions (denmark's feed, sweden's feed, joined)
+  bus      0    2     2   Hyllie St. - Københavns Lufthavn St.
+  bus      0    3     3   Köpenhamn Dybbölsbro busterm - Malmö C
+  bus      0   17    17   Københavns Lufthavn St. - Malmö C
+  bus      0    6     6   Københavns Lufthavn St. - Malmö C Norra Vallgatan
+  bus      8    0     8   Rønne Havn (færge) - Ystad Havn (færge)
+  rail   168  168   168   Hyllie St. - Københavns Lufthavn St.
+  rail     3    3     3   København Syd St. - Malmö C
+== weekday: doubtful, 61
+  run apart beyond the shared part, kept apart: denmark 803 (Skånetrafiken) Alvesta St. 6:40 > Kalmar S St. 7:59 | sweden 20003 (Öresundståg) Alvesta station 6:40 > Kalmar Centralstation 7:59
+  run apart beyond the shared part, kept apart: denmark 803 (Skånetrafiken) Kalmar S St. 21:00 > Växjö C 22:07 | sweden 20124 (Öresundståg) Kalmar Centralstation 21:00 > Växjö station 22:07
+  run apart beyond the shared part, kept apart: denmark 803 (Skånetrafiken) Växjö C 5:52 > Kalmar S St. 6:59 | sweden 20001 (Öresundståg) Växjö station 5:52 > Kalmar Centralstation 6:59
+  run apart beyond the shared part, kept apart: denmark 803 (Skånetrafiken) Østerport St. 22:04 > Hässleholm C 23:44 | sweden 1288 (Skånetrafiken) Trelleborg Centralstation 22:20 > Lund Centralstation 23:11
+  few shared stops, kept apart: denmark 802 (Skånetrafiken) København H 23:44 > Lund C 24:39 | sweden 1242 (Skånetrafiken) Trelleborg Centralstation 23:50 > Hässleholm Centralstation 25:32
+  few shared stops, kept apart: denmark 803 (Skånetrafiken) Østerport St. 23:03 > Lund C 24:13 | sweden 1290 (Skånetrafiken) Trelleborg Centralstation 23:20 > Lund Centralstation 24:11
+  few shared stops, not added to a trip put together: sweden 11922 (Skånetrafiken) Malmö Svågertorp station 17:17 > Hässleholm Centralstation 18:21 | denmark 806 (Skånetrafiken) Østerport St. 16:40 > Helsingborg Centralstation 18:19
+  few shared stops, kept apart: denmark 802 (Skånetrafiken) Østerport St. 21:34 > Kristiansstad C 23:33 | sweden 1238 (Skånetrafiken) Trelleborg Centralstation 21:50 > Kristianstad Centralstation 23:56
+  few shared stops, kept apart: denmark 803 (Skånetrafiken) Østerport St. 6:04 > Växjö C 8:51 | sweden 1256 (Skånetrafiken) Trelleborg Centralstation 6:20 > Höör station 7:43
+  few shared stops, kept apart: denmark 803 (Skånetrafiken) Østerport St. 10:04 > Växjö C 12:51 | sweden 1264 (Skånetrafiken) Trelleborg Centralstation 10:20 > Höör station 11:43
+  few shared stops, kept apart: denmark 803 (Skånetrafiken) Østerport St. 16:01 > Växjö C 18:55 | sweden 1276 (Skånetrafiken) Trelleborg Centralstation 16:20 > Höör station 17:43
+  few shared stops, kept apart: denmark 803 (Skånetrafiken) Østerport St. 18:01 > Växjö C 20:51 | sweden 1280 (Skånetrafiken) Trelleborg Centralstation 18:20 > Höör station 19:43
+  few shared stops, kept apart: denmark 803 (Skånetrafiken) Østerport St. 20:04 > Växjö C 22:50 | sweden 1284 (Skånetrafiken) Trelleborg Centralstation 20:20 > Lund Centralstation 21:11
+  few shared stops, kept apart: denmark 803 (Skånetrafiken) Østerport St. 21:04 > Växjö C 23:50 | sweden 1286 (Skånetrafiken) Trelleborg Centralstation 21:20 > Lund Centralstation 22:11
+  few shared stops, kept apart: denmark 802 (Skånetrafiken) Østerport St. 4:34 > Karlskrona C 8:12 | sweden 1204 (Skånetrafiken) Trelleborg Centralstation 4:50 > Kristianstad Centralstation 6:56
+  few shared stops, kept apart: denmark 802 (Skånetrafiken) Østerport St. 5:34 > Karlskrona C 9:12 | sweden 1206 (Skånetrafiken) Trelleborg Centralstation 5:50 > Kristianstad Centralstation 7:56
+  few shared stops, kept apart: denmark 802 (Skånetrafiken) Østerport St. 6:34 > Karlskrona C 10:12 | sweden 1208 (Skånetrafiken) Trelleborg Centralstation 6:50 > Kristianstad Centralstation 8:56
+  few shared stops, kept apart: denmark 802 (Skånetrafiken) Østerport St. 7:31 > Karlskrona C 11:12 | sweden 1210 (Skånetrafiken) Trelleborg Centralstation 7:50 > Kristianstad Centralstation 9:56
+  few shared stops, kept apart: denmark 802 (Skånetrafiken) Østerport St. 8:31 > Karlskrona C 12:12 | sweden 1212 (Skånetrafiken) Trelleborg Centralstation 8:50 > Kristianstad Centralstation 10:56
+  few shared stops, kept apart: denmark 802 (Skånetrafiken) Østerport St. 9:31 > Karlskrona C 13:12 | sweden 1214 (Skånetrafiken) Trelleborg Centralstation 9:50 > Kristianstad Centralstation 11:56
+  few shared stops, kept apart: denmark 802 (Skånetrafiken) Østerport St. 10:34 > Karlskrona C 14:12 | sweden 1216 (Skånetrafiken) Trelleborg Centralstation 10:50 > Kristianstad Centralstation 12:56
+  few shared stops, kept apart: denmark 802 (Skånetrafiken) Østerport St. 11:34 > Karlskrona C 15:12 | sweden 1218 (Skånetrafiken) Trelleborg Centralstation 11:50 > Kristianstad Centralstation 13:56
+  few shared stops, kept apart: denmark 802 (Skånetrafiken) Østerport St. 12:34 > Karlskrona C 16:12 | sweden 1220 (Skånetrafiken) Trelleborg Centralstation 12:50 > Kristianstad Centralstation 14:56
+  few shared stops, kept apart: denmark 802 (Skånetrafiken) Østerport St. 13:34 > Karlskrona C 17:12 | sweden 1222 (Skånetrafiken) Trelleborg Centralstation 13:50 > Kristianstad Centralstation 15:56
+  few shared stops, kept apart: denmark 802 (Skånetrafiken) Østerport St. 14:34 > Karlskrona C 18:12 | sweden 1224 (Skånetrafiken) Trelleborg Centralstation 14:50 > Kristianstad Centralstation 16:56
+  few shared stops, kept apart: denmark 802 (Skånetrafiken) Østerport St. 15:34 > Karlskrona C 19:12 | sweden 1226 (Skånetrafiken) Trelleborg Centralstation 15:50 > Kristianstad Centralstation 17:56
+  few shared stops, kept apart: denmark 802 (Skånetrafiken) Østerport St. 16:31 > Karlskrona C 20:12 | sweden 1228 (Skånetrafiken) Trelleborg Centralstation 16:50 > Kristianstad Centralstation 18:56
+  few shared stops, kept apart: denmark 802 (Skånetrafiken) Østerport St. 17:31 > Karlskrona C 21:12 | sweden 1230 (Skånetrafiken) Trelleborg Centralstation 17:50 > Kristianstad Centralstation 19:56
+  few shared stops, kept apart: denmark 802 (Skånetrafiken) Østerport St. 18:31 > Karlskrona C 22:12 | sweden 1232 (Skånetrafiken) Trelleborg Centralstation 18:50 > Kristianstad Centralstation 20:56
+  few shared stops, kept apart: denmark 802 (Skånetrafiken) Østerport St. 19:34 > Karlskrona C 23:12 | sweden 1234 (Skånetrafiken) Trelleborg Centralstation 19:50 > Kristianstad Centralstation 21:56
+  few shared stops, kept apart: denmark 802 (Skånetrafiken) Østerport St. 20:34 > Karlskrona C 24:12 | sweden 1236 (Skånetrafiken) Trelleborg Centralstation 20:50 > Kristianstad Centralstation 22:56
+  few shared stops, kept apart: denmark 803 (Skånetrafiken) Østerport St. 5:04 > Kalmar S St. 8:59 | sweden 1254 (Skånetrafiken) Trelleborg Centralstation 5:20 > Höör station 6:43
+  few shared stops, kept apart: denmark 803 (Skånetrafiken) Østerport St. 7:01 > Kalmar S St. 10:59 | sweden 1258 (Skånetrafiken) Trelleborg Centralstation 7:20 > Höör station 8:43
+  few shared stops, kept apart: denmark 803 (Skånetrafiken) Østerport St. 8:01 > Kalmar S St. 11:59 | sweden 1260 (Skånetrafiken) Trelleborg Centralstation 8:20 > Höör station 9:43
+  few shared stops, kept apart: denmark 803 (Skånetrafiken) Østerport St. 9:01 > Kalmar S St. 12:59 | sweden 1262 (Skånetrafiken) Trelleborg Centralstation 9:20 > Höör station 10:43
+  few shared stops, kept apart: denmark 803 (Skånetrafiken) Østerport St. 11:04 > Kalmar S St. 14:59 | sweden 1266 (Skånetrafiken) Trelleborg Centralstation 11:20 > Höör station 12:43
+  few shared stops, kept apart: denmark 803 (Skånetrafiken) Østerport St. 12:04 > Kalmar S St. 15:59 | sweden 1268 (Skånetrafiken) Trelleborg Centralstation 12:20 > Höör station 13:43
+  few shared stops, kept apart: denmark 803 (Skånetrafiken) Østerport St. 13:04 > Kalmar S St. 16:59 | sweden 1270 (Skånetrafiken) Trelleborg Centralstation 13:20 > Höör station 14:43
+  few shared stops, kept apart: denmark 803 (Skånetrafiken) Østerport St. 14:04 > Kalmar S St. 17:59 | sweden 1272 (Skånetrafiken) Trelleborg Centralstation 14:20 > Höör station 15:43
+  few shared stops, kept apart: denmark 803 (Skånetrafiken) Østerport St. 17:01 > Kalmar S St. 20:59 | sweden 1278 (Skånetrafiken) Trelleborg Centralstation 17:20 > Höör station 18:43
+  few shared stops, kept apart: denmark 803 (Skånetrafiken) Østerport St. 19:01 > Kalmar S St. 22:59 | sweden 1282 (Skånetrafiken) Trelleborg Centralstation 19:20 > Lund Centralstation 20:11
+  few shared stops, kept apart: denmark 803 (Skånetrafiken) Lund C 5:51 > Østerport St. 6:52 | sweden 1257 (Skånetrafiken) Hässleholm Centralstation 5:03 > Trelleborg Centralstation 6:40
+  run apart beyond the shared part, not added to a trip put together: sweden 489 (SJ) Göteborg Centralstation 15:39 > Malmö Centralstation 17:57 | denmark 806 (Skånetrafiken) Helsingborg Centralstation 17:10 > Malmö Hyllie station 18:06
+  run apart beyond the shared part, not added to a trip put together: sweden 487 (SJ) Göteborg Centralstation 13:39 > Malmö Centralstation 15:57 | denmark 806 (Skånetrafiken) Helsingborg Centralstation 15:10 > Østerport St. 16:43
+  few shared stops, kept apart: denmark 803 (Skånetrafiken) Kalmar S St. 6:00 > Østerport St. 9:52 | sweden 1263 (Skånetrafiken) Höör station 8:16 > Trelleborg Centralstation 9:40
+  few shared stops, kept apart: denmark 803 (Skånetrafiken) Kalmar S St. 7:00 > Østerport St. 10:52 | sweden 1265 (Skånetrafiken) Höör station 9:16 > Trelleborg Centralstation 10:40
+  few shared stops, kept apart: denmark 803 (Skånetrafiken) Kalmar S St. 8:00 > Østerport St. 11:52 | sweden 1267 (Skånetrafiken) Höör station 10:16 > Trelleborg Centralstation 11:40
+  few shared stops, kept apart: denmark 803 (Skånetrafiken) Kalmar S St. 9:00 > Østerport St. 12:52 | sweden 1269 (Skånetrafiken) Höör station 11:16 > Trelleborg Centralstation 12:40
+  few shared stops, kept apart: denmark 803 (Skånetrafiken) Kalmar S St. 11:00 > Østerport St. 14:52 | sweden 1273 (Skånetrafiken) Höör station 13:16 > Trelleborg Centralstation 14:40
+  few shared stops, kept apart: denmark 803 (Skånetrafiken) Kalmar S St. 13:00 > Østerport St. 16:52 | sweden 1277 (Skånetrafiken) Höör station 15:16 > Trelleborg Centralstation 16:40
+  few shared stops, kept apart: denmark 803 (Skånetrafiken) Kalmar S St. 14:00 > Østerport St. 17:52 | sweden 1279 (Skånetrafiken) Höör station 16:16 > Trelleborg Centralstation 17:40
+  few shared stops, kept apart: denmark 803 (Skånetrafiken) Kalmar S St. 15:00 > Østerport St. 18:52 | sweden 1281 (Skånetrafiken) Höör station 17:16 > Trelleborg Centralstation 18:40
+  few shared stops, kept apart: denmark 803 (Skånetrafiken) Kalmar S St. 17:00 > Østerport St. 20:52 | sweden 1285 (Skånetrafiken) Höör station 19:16 > Trelleborg Centralstation 20:40
+  few shared stops, kept apart: denmark 803 (Skånetrafiken) Kalmar S St. 18:00 > Østerport St. 21:52 | sweden 1287 (Skånetrafiken) Höör station 20:16 > Trelleborg Centralstation 21:40
+  few shared stops, kept apart: denmark 803 (Skånetrafiken) Kalmar S St. 19:00 > Østerport St. 22:52 | sweden 1289 (Skånetrafiken) Lund Centralstation 21:49 > Trelleborg Centralstation 22:40
+  few shared stops, kept apart: denmark 803 (Skånetrafiken) Växjö C 5:09 > Østerport St. 7:52 | sweden 1259 (Skånetrafiken) Höör station 6:21 > Trelleborg Centralstation 7:40
+  few shared stops, kept apart: denmark 803 (Skånetrafiken) Växjö C 6:05 > Østerport St. 8:52 | sweden 1261 (Skånetrafiken) Höör station 7:21 > Trelleborg Centralstation 8:40
+  few shared stops, kept apart: denmark 803 (Skånetrafiken) Växjö C 11:05 > Østerport St. 13:52 | sweden 1271 (Skånetrafiken) Höör station 12:16 > Trelleborg Centralstation 13:40
+  few shared stops, kept apart: denmark 803 (Skånetrafiken) Växjö C 13:03 > Østerport St. 15:52 | sweden 1275 (Skånetrafiken) Höör station 14:16 > Trelleborg Centralstation 15:40
+  few shared stops, kept apart: denmark 803 (Skånetrafiken) Växjö C 17:05 > Østerport St. 19:52 | sweden 1283 (Skånetrafiken) Höör station 18:16 > Trelleborg Centralstation 19:40
+== weekday: 84 joined trips with 1,380 hops take the place of 93 trips of denmark and 177 of sweden; 0 hops not covered; places where the joined trip changes station 0; 2,344 bytes
+
+== friday: trips per border section, both directions (denmark's feed, sweden's feed, joined)
+  bus      0    2     2   Hyllie St. - Københavns Lufthavn St.
+  bus      0    7     7   Köpenhamn Dybbölsbro busterm - Malmö C
+  bus      0   28    28   Københavns Lufthavn St. - Malmö C
+  bus      0    8     8   Københavns Lufthavn St. - Malmö C Norra Vallgatan
+  bus      6    0     6   Rønne Havn (færge) - Ystad Havn (færge)
+  rail   168  168   168   Hyllie St. - Københavns Lufthavn St.
+  rail     1    1     1   Høje Taastrup St. - Malmö C
+  rail     2    2     2   København H - Lund C
+  rail     1    1     1   København Syd St. - Malmö C
+== friday: doubtful, 64
+  run apart beyond the shared part, kept apart: denmark 083 (Snälltåget AB) København H 16:04 > Stockholm C 22:17 | sweden 3942 (Snälltåget) Malmö Centralstation 17:18 > Stockholm Centralstation 22:17
+  run apart beyond the shared part, kept apart: denmark 803 (Skånetrafiken) Alvesta St. 6:40 > Kalmar S St. 7:59 | sweden 20003 (Öresundståg) Alvesta station 6:40 > Kalmar Centralstation 7:59
+  run apart beyond the shared part, kept apart: denmark 803 (Skånetrafiken) Kalmar S St. 21:00 > Växjö C 22:07 | sweden 20124 (Öresundståg) Kalmar Centralstation 21:00 > Växjö station 22:07
+  run apart beyond the shared part, kept apart: denmark 803 (Skånetrafiken) Växjö C 5:52 > Kalmar S St. 6:59 | sweden 20001 (Öresundståg) Växjö station 5:52 > Kalmar Centralstation 6:59
+  run apart beyond the shared part, kept apart: denmark 804 (Skånetrafiken) København H 24:26 > Lund C 25:22 | sweden 1740 (Skånetrafiken) Simrishamn station 23:35 > Helsingborg Centralstation 26:06
+  run apart beyond the shared part, not added to a trip put together: sweden 1738 (Skånetrafiken) Simrishamn station 22:35 > Helsingborg Centralstation 25:06 | denmark 804 (Skånetrafiken) Østerport St. 23:16 > Helsingborg Centralstation 24:54
+  run apart beyond the shared part, kept apart: denmark 803 (Skånetrafiken) Østerport St. 22:04 > Hässleholm C 23:44 | sweden 1288 (Skånetrafiken) Trelleborg Centralstation 22:20 > Lund Centralstation 23:11
+  run apart beyond the shared part, not added to a trip put together: sweden 1736 (Skånetrafiken) Simrishamn station 21:35 > Helsingborg Centralstation 24:06 | denmark 804 (Skånetrafiken) Østerport St. 22:16 > Halmstad Centralstation 24:47
+  few shared stops, kept apart: denmark 802 (Skånetrafiken) København H 23:44 > Lund C 24:39 | sweden 1242 (Skånetrafiken) Trelleborg Centralstation 23:50 > Hässleholm Centralstation 25:32
+  few shared stops, kept apart: denmark 803 (Skånetrafiken) Østerport St. 23:03 > Lund C 24:13 | sweden 1290 (Skånetrafiken) Trelleborg Centralstation 23:20 > Lund Centralstation 24:11
+  few shared stops, not added to a trip put together: sweden 11922 (Skånetrafiken) Malmö Svågertorp station 17:17 > Hässleholm Centralstation 18:21 | denmark 806 (Skånetrafiken) Østerport St. 16:40 > Helsingborg Centralstation 18:19
+  few shared stops, kept apart: denmark 802 (Skånetrafiken) Østerport St. 21:34 > Kristiansstad C 23:33 | sweden 1238 (Skånetrafiken) Trelleborg Centralstation 21:50 > Kristianstad Centralstation 23:56
+  few shared stops, kept apart: denmark 803 (Skånetrafiken) Østerport St. 6:04 > Växjö C 8:51 | sweden 1256 (Skånetrafiken) Trelleborg Centralstation 6:20 > Höör station 7:43
+  few shared stops, kept apart: denmark 803 (Skånetrafiken) Østerport St. 10:04 > Växjö C 12:51 | sweden 1264 (Skånetrafiken) Trelleborg Centralstation 10:20 > Höör station 11:43
+  few shared stops, kept apart: denmark 803 (Skånetrafiken) Østerport St. 16:01 > Växjö C 18:55 | sweden 1276 (Skånetrafiken) Trelleborg Centralstation 16:20 > Höör station 17:43
+  few shared stops, kept apart: denmark 803 (Skånetrafiken) Østerport St. 18:01 > Växjö C 20:51 | sweden 1280 (Skånetrafiken) Trelleborg Centralstation 18:20 > Höör station 19:43
+  few shared stops, kept apart: denmark 803 (Skånetrafiken) Østerport St. 20:04 > Växjö C 22:50 | sweden 1284 (Skånetrafiken) Trelleborg Centralstation 20:20 > Lund Centralstation 21:11
+  few shared stops, kept apart: denmark 803 (Skånetrafiken) Østerport St. 21:04 > Växjö C 23:50 | sweden 1286 (Skånetrafiken) Trelleborg Centralstation 21:20 > Lund Centralstation 22:11
+  few shared stops, kept apart: denmark 802 (Skånetrafiken) Østerport St. 4:34 > Karlskrona C 8:12 | sweden 1204 (Skånetrafiken) Trelleborg Centralstation 4:50 > Kristianstad Centralstation 6:56
+  few shared stops, kept apart: denmark 802 (Skånetrafiken) Østerport St. 5:34 > Karlskrona C 9:12 | sweden 1206 (Skånetrafiken) Trelleborg Centralstation 5:50 > Kristianstad Centralstation 7:56
+  few shared stops, kept apart: denmark 802 (Skånetrafiken) Østerport St. 6:34 > Karlskrona C 10:12 | sweden 1208 (Skånetrafiken) Trelleborg Centralstation 6:50 > Kristianstad Centralstation 8:56
+  few shared stops, kept apart: denmark 802 (Skånetrafiken) Østerport St. 7:31 > Karlskrona C 11:12 | sweden 1210 (Skånetrafiken) Trelleborg Centralstation 7:50 > Kristianstad Centralstation 9:56
+  few shared stops, kept apart: denmark 802 (Skånetrafiken) Østerport St. 8:31 > Karlskrona C 12:12 | sweden 1212 (Skånetrafiken) Trelleborg Centralstation 8:50 > Kristianstad Centralstation 10:56
+  few shared stops, kept apart: denmark 802 (Skånetrafiken) Østerport St. 9:31 > Karlskrona C 13:12 | sweden 1214 (Skånetrafiken) Trelleborg Centralstation 9:50 > Kristianstad Centralstation 11:56
+  few shared stops, kept apart: denmark 802 (Skånetrafiken) Østerport St. 10:34 > Karlskrona C 14:12 | sweden 1216 (Skånetrafiken) Trelleborg Centralstation 10:50 > Kristianstad Centralstation 12:56
+  few shared stops, kept apart: denmark 802 (Skånetrafiken) Østerport St. 11:34 > Karlskrona C 15:12 | sweden 1218 (Skånetrafiken) Trelleborg Centralstation 11:50 > Kristianstad Centralstation 13:56
+  few shared stops, kept apart: denmark 802 (Skånetrafiken) Østerport St. 12:34 > Karlskrona C 16:12 | sweden 1220 (Skånetrafiken) Trelleborg Centralstation 12:50 > Kristianstad Centralstation 14:56
+  few shared stops, kept apart: denmark 802 (Skånetrafiken) Østerport St. 13:34 > Karlskrona C 17:12 | sweden 1222 (Skånetrafiken) Trelleborg Centralstation 13:50 > Kristianstad Centralstation 15:56
+  few shared stops, kept apart: denmark 802 (Skånetrafiken) Østerport St. 14:34 > Karlskrona C 18:12 | sweden 1224 (Skånetrafiken) Trelleborg Centralstation 14:50 > Kristianstad Centralstation 16:56
+  few shared stops, kept apart: denmark 802 (Skånetrafiken) Østerport St. 15:34 > Karlskrona C 19:12 | sweden 1226 (Skånetrafiken) Trelleborg Centralstation 15:50 > Kristianstad Centralstation 17:56
+  few shared stops, kept apart: denmark 802 (Skånetrafiken) Østerport St. 16:31 > Karlskrona C 20:12 | sweden 1228 (Skånetrafiken) Trelleborg Centralstation 16:50 > Kristianstad Centralstation 18:56
+  few shared stops, kept apart: denmark 802 (Skånetrafiken) Østerport St. 17:31 > Karlskrona C 21:12 | sweden 1230 (Skånetrafiken) Trelleborg Centralstation 17:50 > Kristianstad Centralstation 19:56
+  few shared stops, kept apart: denmark 802 (Skånetrafiken) Østerport St. 18:31 > Karlskrona C 22:12 | sweden 1232 (Skånetrafiken) Trelleborg Centralstation 18:50 > Kristianstad Centralstation 20:56
+  few shared stops, kept apart: denmark 802 (Skånetrafiken) Østerport St. 19:34 > Karlskrona C 23:12 | sweden 1234 (Skånetrafiken) Trelleborg Centralstation 19:50 > Kristianstad Centralstation 21:56
+  few shared stops, kept apart: denmark 802 (Skånetrafiken) Østerport St. 20:34 > Karlskrona C 24:12 | sweden 1236 (Skånetrafiken) Trelleborg Centralstation 20:50 > Kristianstad Centralstation 22:56
+  few shared stops, kept apart: denmark 803 (Skånetrafiken) Østerport St. 5:04 > Kalmar S St. 8:59 | sweden 1254 (Skånetrafiken) Trelleborg Centralstation 5:20 > Höör station 6:43
+  few shared stops, kept apart: denmark 803 (Skånetrafiken) Østerport St. 7:01 > Kalmar S St. 10:59 | sweden 1258 (Skånetrafiken) Trelleborg Centralstation 7:20 > Höör station 8:43
+  few shared stops, kept apart: denmark 803 (Skånetrafiken) Østerport St. 8:01 > Kalmar S St. 11:59 | sweden 1260 (Skånetrafiken) Trelleborg Centralstation 8:20 > Höör station 9:43
+  few shared stops, kept apart: denmark 803 (Skånetrafiken) Østerport St. 9:01 > Kalmar S St. 12:59 | sweden 1262 (Skånetrafiken) Trelleborg Centralstation 9:20 > Höör station 10:43
+  few shared stops, kept apart: denmark 803 (Skånetrafiken) Østerport St. 11:04 > Kalmar S St. 14:59 | sweden 1266 (Skånetrafiken) Trelleborg Centralstation 11:20 > Höör station 12:43
+  few shared stops, kept apart: denmark 803 (Skånetrafiken) Østerport St. 12:04 > Kalmar S St. 15:59 | sweden 1268 (Skånetrafiken) Trelleborg Centralstation 12:20 > Höör station 13:43
+  few shared stops, kept apart: denmark 803 (Skånetrafiken) Østerport St. 13:04 > Kalmar S St. 16:59 | sweden 1270 (Skånetrafiken) Trelleborg Centralstation 13:20 > Höör station 14:43
+  few shared stops, kept apart: denmark 803 (Skånetrafiken) Østerport St. 14:04 > Kalmar S St. 17:59 | sweden 1272 (Skånetrafiken) Trelleborg Centralstation 14:20 > Höör station 15:43
+  few shared stops, kept apart: denmark 803 (Skånetrafiken) Østerport St. 17:01 > Kalmar S St. 20:59 | sweden 1278 (Skånetrafiken) Trelleborg Centralstation 17:20 > Höör station 18:43
+  few shared stops, kept apart: denmark 803 (Skånetrafiken) Østerport St. 19:01 > Kalmar S St. 22:59 | sweden 1282 (Skånetrafiken) Trelleborg Centralstation 19:20 > Lund Centralstation 20:11
+  few shared stops, kept apart: denmark 803 (Skånetrafiken) Lund C 5:51 > Østerport St. 6:52 | sweden 1257 (Skånetrafiken) Hässleholm Centralstation 5:03 > Trelleborg Centralstation 6:40
+  run apart beyond the shared part, not added to a trip put together: sweden 489 (SJ) Göteborg Centralstation 15:39 > Malmö Centralstation 17:57 | denmark 806 (Skånetrafiken) Helsingborg Centralstation 17:10 > Malmö Hyllie station 18:06
+  run apart beyond the shared part, not added to a trip put together: sweden 487 (SJ) Göteborg Centralstation 13:39 > Malmö Centralstation 15:57 | denmark 806 (Skånetrafiken) Helsingborg Centralstation 15:10 > Østerport St. 16:43
+  few shared stops, kept apart: denmark 803 (Skånetrafiken) Kalmar S St. 6:00 > Østerport St. 9:52 | sweden 1263 (Skånetrafiken) Höör station 8:16 > Trelleborg Centralstation 9:40
+  few shared stops, kept apart: denmark 803 (Skånetrafiken) Kalmar S St. 7:00 > Østerport St. 10:52 | sweden 1265 (Skånetrafiken) Höör station 9:16 > Trelleborg Centralstation 10:40
+  few shared stops, kept apart: denmark 803 (Skånetrafiken) Kalmar S St. 8:00 > Østerport St. 11:52 | sweden 1267 (Skånetrafiken) Höör station 10:16 > Trelleborg Centralstation 11:40
+  few shared stops, kept apart: denmark 803 (Skånetrafiken) Kalmar S St. 9:00 > Østerport St. 12:52 | sweden 1269 (Skånetrafiken) Höör station 11:16 > Trelleborg Centralstation 12:40
+  few shared stops, kept apart: denmark 803 (Skånetrafiken) Kalmar S St. 11:00 > Østerport St. 14:52 | sweden 1273 (Skånetrafiken) Höör station 13:16 > Trelleborg Centralstation 14:40
+  few shared stops, kept apart: denmark 803 (Skånetrafiken) Kalmar S St. 13:00 > Østerport St. 16:52 | sweden 1277 (Skånetrafiken) Höör station 15:16 > Trelleborg Centralstation 16:40
+  few shared stops, kept apart: denmark 803 (Skånetrafiken) Kalmar S St. 14:00 > Østerport St. 17:52 | sweden 1279 (Skånetrafiken) Höör station 16:16 > Trelleborg Centralstation 17:40
+  few shared stops, kept apart: denmark 803 (Skånetrafiken) Kalmar S St. 15:00 > Østerport St. 18:52 | sweden 1281 (Skånetrafiken) Höör station 17:16 > Trelleborg Centralstation 18:40
+  few shared stops, kept apart: denmark 803 (Skånetrafiken) Kalmar S St. 17:00 > Østerport St. 20:52 | sweden 1285 (Skånetrafiken) Höör station 19:16 > Trelleborg Centralstation 20:40
+  few shared stops, kept apart: denmark 803 (Skånetrafiken) Kalmar S St. 18:00 > Østerport St. 21:52 | sweden 1287 (Skånetrafiken) Höör station 20:16 > Trelleborg Centralstation 21:40
+  few shared stops, kept apart: denmark 803 (Skånetrafiken) Kalmar S St. 19:00 > Østerport St. 22:52 | sweden 1289 (Skånetrafiken) Lund Centralstation 21:49 > Trelleborg Centralstation 22:40
+  few shared stops, kept apart: denmark 803 (Skånetrafiken) Växjö C 5:09 > Østerport St. 7:52 | sweden 1259 (Skånetrafiken) Höör station 6:21 > Trelleborg Centralstation 7:40
+== friday: 84 joined trips with 1,385 hops take the place of 93 trips of denmark and 178 of sweden; 0 hops not covered; places where the joined trip changes station 0; 2,328 bytes
+
+== saturday: trips per border section, both directions (denmark's feed, sweden's feed, joined)
+  bus      0    2     2   Hyllie St. - Københavns Lufthavn St.
+  bus      0   12    12   Köpenhamn Dybbölsbro busterm - Malmö C
+  bus      0   26    26   Københavns Lufthavn St. - Malmö C
+  bus      0    8     8   Københavns Lufthavn St. - Malmö C Norra Vallgatan
+  bus      6    0     6   Rønne Havn (færge) - Ystad Havn (færge)
+  rail   144  144   144   Hyllie St. - Københavns Lufthavn St.
+  rail     1    1     1   Høje Taastrup St. - Malmö C
+  rail     2    2     2   København H - Lund C
+  rail     2    2     2   København H - Malmö C
+== saturday: doubtful, 57
+  run apart beyond the shared part, kept apart: denmark 083 (Snälltåget AB) København H 16:04 > Stockholm C 22:17 | sweden 3942 (Snälltåget) Malmö Centralstation 17:18 > Stockholm Centralstation 22:17
+  run apart beyond the shared part, kept apart: denmark 804 (Skånetrafiken) København H 24:26 > Lund C 25:22 | sweden 1740 (Skånetrafiken) Simrishamn station 23:35 > Helsingborg Centralstation 26:06
+  run apart beyond the shared part, kept apart: denmark 803 (Skånetrafiken) Østerport St. 22:04 > Lund C 23:09 | sweden 1288 (Skånetrafiken) Trelleborg Centralstation 22:20 > Lund Centralstation 23:11
+  run apart beyond the shared part, not added to a trip put together: sweden 1738 (Skånetrafiken) Simrishamn station 22:35 > Helsingborg Centralstation 25:06 | denmark 804 (Skånetrafiken) Østerport St. 23:16 > Helsingborg Centralstation 24:54
+  run apart beyond the shared part, not added to a trip put together: sweden 1736 (Skånetrafiken) Simrishamn station 21:35 > Helsingborg Centralstation 24:06 | denmark 804 (Skånetrafiken) Østerport St. 22:16 > Halmstad Centralstation 24:47
+  few shared stops, kept apart: denmark 802 (Skånetrafiken) København H 23:44 > Lund C 24:39 | sweden 1242 (Skånetrafiken) Trelleborg Centralstation 23:50 > Hässleholm Centralstation 25:32
+  run apart beyond the shared part, kept apart: denmark 083 (Snälltåget AB) København H 6:18 > Oslo S 13:16 | sweden 526 (SJ) Malmö Centralstation 7:07 > Stockholm Centralstation 11:38
+  few shared stops, kept apart: denmark 803 (Skånetrafiken) Østerport St. 23:03 > Lund C 24:13 | sweden 1290 (Skånetrafiken) Trelleborg Centralstation 23:20 > Lund Centralstation 24:11
+  few shared stops, kept apart: denmark 803 (Skånetrafiken) Østerport St. 6:04 > Hässleholm C 7:44 | sweden 1256 (Skånetrafiken) Trelleborg Centralstation 6:20 > Lund Centralstation 7:11
+  few shared stops, kept apart: denmark 803 (Skånetrafiken) Østerport St. 8:01 > Hässleholm C 9:44 | sweden 1260 (Skånetrafiken) Trelleborg Centralstation 8:20 > Lund Centralstation 9:11
+  few shared stops, kept apart: denmark 803 (Skånetrafiken) Østerport St. 10:04 > Hässleholm C 11:44 | sweden 1264 (Skånetrafiken) Trelleborg Centralstation 10:20 > Lund Centralstation 11:11
+  few shared stops, kept apart: denmark 803 (Skånetrafiken) Østerport St. 20:04 > Hässleholm C 21:44 | sweden 1284 (Skånetrafiken) Trelleborg Centralstation 20:20 > Lund Centralstation 21:11
+  few shared stops, kept apart: denmark 802 (Skånetrafiken) Østerport St. 21:34 > Kristiansstad C 23:33 | sweden 1238 (Skånetrafiken) Trelleborg Centralstation 21:50 > Kristianstad Centralstation 23:56
+  few shared stops, kept apart: denmark 803 (Skånetrafiken) Østerport St. 12:04 > Växjö C 14:50 | sweden 1268 (Skånetrafiken) Trelleborg Centralstation 12:20 > Lund Centralstation 13:11
+  few shared stops, kept apart: denmark 803 (Skånetrafiken) Østerport St. 14:04 > Växjö C 16:51 | sweden 1272 (Skånetrafiken) Trelleborg Centralstation 14:20 > Lund Centralstation 15:11
+  few shared stops, kept apart: denmark 803 (Skånetrafiken) Østerport St. 16:01 > Växjö C 18:55 | sweden 1276 (Skånetrafiken) Trelleborg Centralstation 16:20 > Lund Centralstation 17:11
+  few shared stops, kept apart: denmark 803 (Skånetrafiken) Østerport St. 18:01 > Växjö C 20:51 | sweden 1280 (Skånetrafiken) Trelleborg Centralstation 18:20 > Lund Centralstation 19:11
+  few shared stops, kept apart: denmark 803 (Skånetrafiken) Østerport St. 21:04 > Växjö C 23:50 | sweden 1286 (Skånetrafiken) Trelleborg Centralstation 21:20 > Lund Centralstation 22:11
+  few shared stops, kept apart: denmark 802 (Skånetrafiken) Østerport St. 5:34 > Karlskrona C 9:12 | sweden 1206 (Skånetrafiken) Trelleborg Centralstation 5:50 > Kristianstad Centralstation 7:56
+  few shared stops, kept apart: denmark 802 (Skånetrafiken) Østerport St. 6:34 > Karlskrona C 10:12 | sweden 1208 (Skånetrafiken) Trelleborg Centralstation 6:50 > Kristianstad Centralstation 8:56
+  few shared stops, kept apart: denmark 802 (Skånetrafiken) Østerport St. 7:31 > Karlskrona C 11:12 | sweden 1210 (Skånetrafiken) Trelleborg Centralstation 7:50 > Kristianstad Centralstation 9:56
+  few shared stops, kept apart: denmark 802 (Skånetrafiken) Østerport St. 8:31 > Karlskrona C 12:12 | sweden 1212 (Skånetrafiken) Trelleborg Centralstation 8:50 > Kristianstad Centralstation 10:56
+  few shared stops, kept apart: denmark 802 (Skånetrafiken) Østerport St. 9:31 > Karlskrona C 13:12 | sweden 1214 (Skånetrafiken) Trelleborg Centralstation 9:50 > Kristianstad Centralstation 11:56
+  few shared stops, kept apart: denmark 802 (Skånetrafiken) Østerport St. 10:34 > Karlskrona C 14:12 | sweden 1216 (Skånetrafiken) Trelleborg Centralstation 10:50 > Kristianstad Centralstation 12:56
+  few shared stops, kept apart: denmark 802 (Skånetrafiken) Østerport St. 11:34 > Karlskrona C 15:12 | sweden 1218 (Skånetrafiken) Trelleborg Centralstation 11:50 > Kristianstad Centralstation 13:56
+  few shared stops, kept apart: denmark 802 (Skånetrafiken) Østerport St. 12:34 > Karlskrona C 16:12 | sweden 1220 (Skånetrafiken) Trelleborg Centralstation 12:50 > Kristianstad Centralstation 14:56
+  few shared stops, kept apart: denmark 802 (Skånetrafiken) Østerport St. 13:34 > Karlskrona C 17:12 | sweden 1222 (Skånetrafiken) Trelleborg Centralstation 13:50 > Kristianstad Centralstation 15:56
+  few shared stops, kept apart: denmark 802 (Skånetrafiken) Østerport St. 14:34 > Karlskrona C 18:12 | sweden 1224 (Skånetrafiken) Trelleborg Centralstation 14:50 > Kristianstad Centralstation 16:56
+  few shared stops, kept apart: denmark 802 (Skånetrafiken) Østerport St. 15:34 > Karlskrona C 19:12 | sweden 1226 (Skånetrafiken) Trelleborg Centralstation 15:50 > Kristianstad Centralstation 17:56
+  few shared stops, kept apart: denmark 802 (Skånetrafiken) Østerport St. 16:31 > Karlskrona C 20:12 | sweden 1228 (Skånetrafiken) Trelleborg Centralstation 16:50 > Kristianstad Centralstation 18:56
+  few shared stops, kept apart: denmark 802 (Skånetrafiken) Østerport St. 17:31 > Karlskrona C 21:12 | sweden 1230 (Skånetrafiken) Trelleborg Centralstation 17:50 > Kristianstad Centralstation 19:56
+  few shared stops, kept apart: denmark 802 (Skånetrafiken) Østerport St. 18:31 > Karlskrona C 22:12 | sweden 1232 (Skånetrafiken) Trelleborg Centralstation 18:50 > Kristianstad Centralstation 20:56
+  few shared stops, kept apart: denmark 802 (Skånetrafiken) Østerport St. 19:34 > Karlskrona C 23:12 | sweden 1234 (Skånetrafiken) Trelleborg Centralstation 19:50 > Kristianstad Centralstation 21:56
+  few shared stops, kept apart: denmark 802 (Skånetrafiken) Østerport St. 20:34 > Karlskrona C 24:12 | sweden 1236 (Skånetrafiken) Trelleborg Centralstation 20:50 > Kristianstad Centralstation 22:56
+  few shared stops, kept apart: denmark 803 (Skånetrafiken) Østerport St. 7:01 > Kalmar S St. 10:59 | sweden 1258 (Skånetrafiken) Trelleborg Centralstation 7:20 > Lund Centralstation 8:11
+  few shared stops, kept apart: denmark 803 (Skånetrafiken) Østerport St. 9:01 > Kalmar S St. 12:59 | sweden 1262 (Skånetrafiken) Trelleborg Centralstation 9:20 > Lund Centralstation 10:11
+  few shared stops, kept apart: denmark 803 (Skånetrafiken) Østerport St. 11:04 > Kalmar S St. 14:59 | sweden 1266 (Skånetrafiken) Trelleborg Centralstation 11:20 > Lund Centralstation 12:11
+  few shared stops, kept apart: denmark 803 (Skånetrafiken) Østerport St. 13:04 > Kalmar S St. 16:59 | sweden 1270 (Skånetrafiken) Trelleborg Centralstation 13:20 > Lund Centralstation 14:11
+  few shared stops, kept apart: denmark 803 (Skånetrafiken) Østerport St. 17:01 > Kalmar S St. 20:59 | sweden 1278 (Skånetrafiken) Trelleborg Centralstation 17:20 > Lund Centralstation 18:11
+  few shared stops, kept apart: denmark 803 (Skånetrafiken) Østerport St. 19:01 > Kalmar S St. 22:59 | sweden 1282 (Skånetrafiken) Trelleborg Centralstation 19:20 > Lund Centralstation 20:11
+  few shared stops, kept apart: denmark 803 (Skånetrafiken) Lund C 5:51 > Østerport St. 6:52 | sweden 1257 (Skånetrafiken) Hässleholm Centralstation 5:03 > Trelleborg Centralstation 6:40
+  few shared stops, kept apart: denmark 803 (Skånetrafiken) Hässleholm C 6:16 > Østerport St. 7:52 | sweden 1259 (Skånetrafiken) Lund Centralstation 6:49 > Trelleborg Centralstation 7:40
+  few shared stops, kept apart: denmark 803 (Skånetrafiken) Hässleholm C 7:16 > Østerport St. 8:52 | sweden 1261 (Skånetrafiken) Lund Centralstation 7:49 > Trelleborg Centralstation 8:40
+  few shared stops, kept apart: denmark 803 (Skånetrafiken) Hässleholm C 14:16 > Østerport St. 15:52 | sweden 1275 (Skånetrafiken) Lund Centralstation 14:49 > Trelleborg Centralstation 15:40
+  few shared stops, kept apart: denmark 803 (Skånetrafiken) Hässleholm C 18:16 > Østerport St. 19:52 | sweden 1283 (Skånetrafiken) Lund Centralstation 18:49 > Trelleborg Centralstation 19:40
+  few shared stops, kept apart: denmark 803 (Skånetrafiken) Kalmar S St. 7:00 > Østerport St. 10:52 | sweden 1265 (Skånetrafiken) Lund Centralstation 9:49 > Trelleborg Centralstation 10:40
+  few shared stops, kept apart: denmark 803 (Skånetrafiken) Kalmar S St. 9:00 > Østerport St. 12:52 | sweden 1269 (Skånetrafiken) Lund Centralstation 11:49 > Trelleborg Centralstation 12:40
+  few shared stops, kept apart: denmark 803 (Skånetrafiken) Kalmar S St. 11:00 > Østerport St. 14:52 | sweden 1273 (Skånetrafiken) Lund Centralstation 13:49 > Trelleborg Centralstation 14:40
+  few shared stops, kept apart: denmark 803 (Skånetrafiken) Kalmar S St. 13:00 > Østerport St. 16:52 | sweden 1277 (Skånetrafiken) Lund Centralstation 15:49 > Trelleborg Centralstation 16:40
+  few shared stops, kept apart: denmark 803 (Skånetrafiken) Kalmar S St. 15:00 > Østerport St. 18:52 | sweden 1281 (Skånetrafiken) Lund Centralstation 17:49 > Trelleborg Centralstation 18:40
+  few shared stops, kept apart: denmark 803 (Skånetrafiken) Kalmar S St. 17:00 > Østerport St. 20:52 | sweden 1285 (Skånetrafiken) Lund Centralstation 19:49 > Trelleborg Centralstation 20:40
+  few shared stops, kept apart: denmark 803 (Skånetrafiken) Kalmar S St. 19:00 > Østerport St. 22:52 | sweden 1289 (Skånetrafiken) Lund Centralstation 21:49 > Trelleborg Centralstation 22:40
+  few shared stops, kept apart: denmark 803 (Skånetrafiken) Växjö C 7:09 > Østerport St. 9:52 | sweden 1263 (Skånetrafiken) Lund Centralstation 8:49 > Trelleborg Centralstation 9:40
+  few shared stops, kept apart: denmark 803 (Skånetrafiken) Växjö C 9:05 > Østerport St. 11:52 | sweden 1267 (Skånetrafiken) Lund Centralstation 10:49 > Trelleborg Centralstation 11:40
+  few shared stops, kept apart: denmark 803 (Skånetrafiken) Växjö C 11:05 > Østerport St. 13:52 | sweden 1271 (Skånetrafiken) Lund Centralstation 12:49 > Trelleborg Centralstation 13:40
+  few shared stops, kept apart: denmark 803 (Skånetrafiken) Växjö C 15:09 > Østerport St. 17:52 | sweden 1279 (Skånetrafiken) Lund Centralstation 16:49 > Trelleborg Centralstation 17:40
+  few shared stops, kept apart: denmark 803 (Skånetrafiken) Växjö C 19:05 > Østerport St. 21:52 | sweden 1287 (Skånetrafiken) Lund Centralstation 20:49 > Trelleborg Centralstation 21:40
+== saturday: 54 joined trips with 886 hops take the place of 57 trips of denmark and 150 of sweden; 0 hops not covered; places where the joined trip changes station 0; 1,832 bytes
+
+== sunday: trips per border section, both directions (denmark's feed, sweden's feed, joined)
+  bus      0    2     2   Hyllie St. - Københavns Lufthavn St.
+  bus      0   11    11   Köpenhamn Dybbölsbro busterm - Malmö C
+  bus      0   28    28   Københavns Lufthavn St. - Malmö C
+  bus      0    8     8   Københavns Lufthavn St. - Malmö C Norra Vallgatan
+  bus      6    0     6   Rønne Havn (færge) - Ystad Havn (færge)
+  rail   144  144   144   Hyllie St. - Københavns Lufthavn St.
+  rail     2    2     2   København H - Lund C
+  rail     2    2     2   København Syd St. - Malmö C
+== sunday: doubtful, 51
+  run apart beyond the shared part, kept apart: denmark 083 (Snälltåget AB) København H 16:04 > Stockholm C 22:17 | sweden 3942 (Snälltåget) Malmö Centralstation 17:18 > Stockholm Centralstation 22:17
+  run apart beyond the shared part, kept apart: denmark 803 (Skånetrafiken) Østerport St. 22:04 > Lund C 23:09 | sweden 1288 (Skånetrafiken) Trelleborg Centralstation 22:20 > Lund Centralstation 23:11
+  few shared stops, kept apart: denmark 803 (Skånetrafiken) Østerport St. 6:04 > Hässleholm C 7:44 | sweden 1256 (Skånetrafiken) Trelleborg Centralstation 6:20 > Lund Centralstation 7:11
+  few shared stops, kept apart: denmark 803 (Skånetrafiken) Østerport St. 8:01 > Hässleholm C 9:44 | sweden 1260 (Skånetrafiken) Trelleborg Centralstation 8:20 > Lund Centralstation 9:11
+  few shared stops, kept apart: denmark 803 (Skånetrafiken) Østerport St. 10:04 > Hässleholm C 11:44 | sweden 1264 (Skånetrafiken) Trelleborg Centralstation 10:20 > Lund Centralstation 11:11
+  few shared stops, kept apart: denmark 802 (Skånetrafiken) Østerport St. 5:34 > Kristiansstad C 7:33 | sweden 1206 (Skånetrafiken) Trelleborg Centralstation 5:50 > Kristianstad Centralstation 7:56
+  few shared stops, kept apart: denmark 802 (Skånetrafiken) Østerport St. 21:34 > Kristiansstad C 23:33 | sweden 1238 (Skånetrafiken) Trelleborg Centralstation 21:50 > Kristianstad Centralstation 23:56
+  few shared stops, kept apart: denmark 803 (Skånetrafiken) Østerport St. 12:04 > Växjö C 14:50 | sweden 1268 (Skånetrafiken) Trelleborg Centralstation 12:20 > Lund Centralstation 13:11
+  few shared stops, kept apart: denmark 803 (Skånetrafiken) Østerport St. 14:04 > Växjö C 16:51 | sweden 1272 (Skånetrafiken) Trelleborg Centralstation 14:20 > Lund Centralstation 15:11
+  few shared stops, kept apart: denmark 803 (Skånetrafiken) Østerport St. 16:01 > Växjö C 18:55 | sweden 1276 (Skånetrafiken) Trelleborg Centralstation 16:20 > Lund Centralstation 17:11
+  few shared stops, kept apart: denmark 803 (Skånetrafiken) Østerport St. 18:01 > Växjö C 20:51 | sweden 1280 (Skånetrafiken) Trelleborg Centralstation 18:20 > Lund Centralstation 19:11
+  few shared stops, kept apart: denmark 803 (Skånetrafiken) Østerport St. 20:04 > Växjö C 22:50 | sweden 1284 (Skånetrafiken) Trelleborg Centralstation 20:20 > Lund Centralstation 21:11
+  few shared stops, kept apart: denmark 803 (Skånetrafiken) Østerport St. 21:04 > Växjö C 23:50 | sweden 1286 (Skånetrafiken) Trelleborg Centralstation 21:20 > Lund Centralstation 22:11
+  few shared stops, kept apart: denmark 802 (Skånetrafiken) Østerport St. 6:34 > Karlskrona C 10:12 | sweden 1208 (Skånetrafiken) Trelleborg Centralstation 6:50 > Kristianstad Centralstation 8:56
+  few shared stops, kept apart: denmark 802 (Skånetrafiken) Østerport St. 7:31 > Karlskrona C 11:12 | sweden 1210 (Skånetrafiken) Trelleborg Centralstation 7:50 > Kristianstad Centralstation 9:56
+  few shared stops, kept apart: denmark 802 (Skånetrafiken) Østerport St. 8:31 > Karlskrona C 12:12 | sweden 1212 (Skånetrafiken) Trelleborg Centralstation 8:50 > Kristianstad Centralstation 10:56
+  few shared stops, kept apart: denmark 802 (Skånetrafiken) Østerport St. 9:31 > Karlskrona C 13:12 | sweden 1214 (Skånetrafiken) Trelleborg Centralstation 9:50 > Kristianstad Centralstation 11:56
+  few shared stops, kept apart: denmark 802 (Skånetrafiken) Østerport St. 10:34 > Karlskrona C 14:12 | sweden 1216 (Skånetrafiken) Trelleborg Centralstation 10:50 > Kristianstad Centralstation 12:56
+  few shared stops, kept apart: denmark 802 (Skånetrafiken) Østerport St. 11:34 > Karlskrona C 15:12 | sweden 1218 (Skånetrafiken) Trelleborg Centralstation 11:50 > Kristianstad Centralstation 13:56
+  few shared stops, kept apart: denmark 802 (Skånetrafiken) Østerport St. 12:34 > Karlskrona C 16:12 | sweden 1220 (Skånetrafiken) Trelleborg Centralstation 12:50 > Kristianstad Centralstation 14:56
+  few shared stops, kept apart: denmark 802 (Skånetrafiken) Østerport St. 13:34 > Karlskrona C 17:12 | sweden 1222 (Skånetrafiken) Trelleborg Centralstation 13:50 > Kristianstad Centralstation 15:56
+  few shared stops, kept apart: denmark 802 (Skånetrafiken) Østerport St. 14:34 > Karlskrona C 18:12 | sweden 1224 (Skånetrafiken) Trelleborg Centralstation 14:50 > Kristianstad Centralstation 16:56
+  few shared stops, kept apart: denmark 802 (Skånetrafiken) Østerport St. 15:34 > Karlskrona C 19:12 | sweden 1226 (Skånetrafiken) Trelleborg Centralstation 15:50 > Kristianstad Centralstation 17:56
+  few shared stops, kept apart: denmark 802 (Skånetrafiken) Østerport St. 16:31 > Karlskrona C 20:12 | sweden 1228 (Skånetrafiken) Trelleborg Centralstation 16:50 > Kristianstad Centralstation 18:56
+  few shared stops, kept apart: denmark 802 (Skånetrafiken) Østerport St. 17:31 > Karlskrona C 21:12 | sweden 1230 (Skånetrafiken) Trelleborg Centralstation 17:50 > Kristianstad Centralstation 19:56
+  few shared stops, kept apart: denmark 802 (Skånetrafiken) Østerport St. 18:31 > Karlskrona C 22:12 | sweden 1232 (Skånetrafiken) Trelleborg Centralstation 18:50 > Kristianstad Centralstation 20:56
+  few shared stops, kept apart: denmark 802 (Skånetrafiken) Østerport St. 19:34 > Karlskrona C 23:12 | sweden 1234 (Skånetrafiken) Trelleborg Centralstation 19:50 > Kristianstad Centralstation 21:56
+  few shared stops, kept apart: denmark 802 (Skånetrafiken) Østerport St. 20:34 > Karlskrona C 24:12 | sweden 1236 (Skånetrafiken) Trelleborg Centralstation 20:50 > Kristianstad Centralstation 22:56
+  few shared stops, kept apart: denmark 803 (Skånetrafiken) Østerport St. 7:01 > Kalmar S St. 10:59 | sweden 1258 (Skånetrafiken) Trelleborg Centralstation 7:20 > Lund Centralstation 8:11
+  few shared stops, kept apart: denmark 803 (Skånetrafiken) Østerport St. 9:01 > Kalmar S St. 12:59 | sweden 1262 (Skånetrafiken) Trelleborg Centralstation 9:20 > Lund Centralstation 10:11
+  few shared stops, kept apart: denmark 803 (Skånetrafiken) Østerport St. 11:04 > Kalmar S St. 15:05 | sweden 1266 (Skånetrafiken) Trelleborg Centralstation 11:20 > Lund Centralstation 12:11
+  few shared stops, kept apart: denmark 803 (Skånetrafiken) Østerport St. 13:04 > Kalmar S St. 17:05 | sweden 1270 (Skånetrafiken) Trelleborg Centralstation 13:20 > Lund Centralstation 14:11
+  few shared stops, kept apart: denmark 803 (Skånetrafiken) Østerport St. 17:01 > Kalmar S St. 20:59 | sweden 1278 (Skånetrafiken) Trelleborg Centralstation 17:20 > Lund Centralstation 18:11
+  few shared stops, kept apart: denmark 803 (Skånetrafiken) Østerport St. 19:01 > Kalmar S St. 22:59 | sweden 1282 (Skånetrafiken) Trelleborg Centralstation 19:20 > Lund Centralstation 20:11
+  few shared stops, kept apart: denmark 803 (Skånetrafiken) Lund C 5:51 > Østerport St. 6:52 | sweden 1257 (Skånetrafiken) Hässleholm Centralstation 5:03 > Trelleborg Centralstation 6:40
+  few shared stops, kept apart: denmark 803 (Skånetrafiken) Hässleholm C 6:16 > Østerport St. 7:52 | sweden 1259 (Skånetrafiken) Lund Centralstation 6:49 > Trelleborg Centralstation 7:40
+  few shared stops, kept apart: denmark 803 (Skånetrafiken) Hässleholm C 7:16 > Østerport St. 8:52 | sweden 1261 (Skånetrafiken) Lund Centralstation 7:49 > Trelleborg Centralstation 8:40
+  few shared stops, kept apart: denmark 803 (Skånetrafiken) Hässleholm C 8:16 > Østerport St. 9:52 | sweden 1263 (Skånetrafiken) Lund Centralstation 8:49 > Trelleborg Centralstation 9:40
+  few shared stops, kept apart: denmark 803 (Skånetrafiken) Hässleholm C 10:16 > Østerport St. 11:52 | sweden 1267 (Skånetrafiken) Lund Centralstation 10:49 > Trelleborg Centralstation 11:40
+  few shared stops, kept apart: denmark 803 (Skånetrafiken) Hässleholm C 12:16 > Østerport St. 13:52 | sweden 1271 (Skånetrafiken) Lund Centralstation 12:49 > Trelleborg Centralstation 13:40
+  few shared stops, kept apart: denmark 803 (Skånetrafiken) Hässleholm C 14:16 > Østerport St. 15:52 | sweden 1275 (Skånetrafiken) Lund Centralstation 14:49 > Trelleborg Centralstation 15:40
+  few shared stops, kept apart: denmark 803 (Skånetrafiken) Hässleholm C 18:16 > Østerport St. 19:52 | sweden 1283 (Skånetrafiken) Lund Centralstation 18:49 > Trelleborg Centralstation 19:40
+  few shared stops, kept apart: denmark 803 (Skånetrafiken) Kalmar S St. 7:00 > Østerport St. 10:52 | sweden 1265 (Skånetrafiken) Lund Centralstation 9:49 > Trelleborg Centralstation 10:40
+  few shared stops, kept apart: denmark 803 (Skånetrafiken) Kalmar S St. 9:00 > Østerport St. 12:52 | sweden 1269 (Skånetrafiken) Lund Centralstation 11:49 > Trelleborg Centralstation 12:40
+  few shared stops, kept apart: denmark 803 (Skånetrafiken) Kalmar S St. 11:00 > Østerport St. 14:52 | sweden 1273 (Skånetrafiken) Lund Centralstation 13:49 > Trelleborg Centralstation 14:40
+  few shared stops, kept apart: denmark 803 (Skånetrafiken) Kalmar S St. 13:00 > Østerport St. 16:52 | sweden 1277 (Skånetrafiken) Lund Centralstation 15:49 > Trelleborg Centralstation 16:40
+  few shared stops, kept apart: denmark 803 (Skånetrafiken) Kalmar S St. 15:00 > Østerport St. 18:52 | sweden 1281 (Skånetrafiken) Lund Centralstation 17:49 > Trelleborg Centralstation 18:40
+  few shared stops, kept apart: denmark 803 (Skånetrafiken) Kalmar S St. 17:00 > Østerport St. 20:52 | sweden 1285 (Skånetrafiken) Lund Centralstation 19:49 > Trelleborg Centralstation 20:40
+  few shared stops, kept apart: denmark 803 (Skånetrafiken) Kalmar S St. 19:00 > Østerport St. 22:52 | sweden 1289 (Skånetrafiken) Lund Centralstation 21:49 > Trelleborg Centralstation 22:40
+  few shared stops, kept apart: denmark 803 (Skånetrafiken) Växjö C 15:09 > Østerport St. 17:52 | sweden 1279 (Skånetrafiken) Lund Centralstation 16:49 > Trelleborg Centralstation 17:40
+  few shared stops, kept apart: denmark 803 (Skånetrafiken) Växjö C 19:05 > Østerport St. 21:52 | sweden 1287 (Skånetrafiken) Lund Centralstation 20:49 > Trelleborg Centralstation 21:40
+== sunday: 54 joined trips with 881 hops take the place of 57 trips of denmark and 149 of sweden; 0 hops not covered; places where the joined trip changes station 0; 1,832 bytes

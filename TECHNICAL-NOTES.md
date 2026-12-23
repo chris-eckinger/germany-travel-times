@@ -547,3 +547,31 @@ A change = the getting-off part of the first vehicle + the boarding part of the 
 - **The country's own values** (transfers.txt) rank above the table: `prep/build_change_times.py` reads them, half goes to each part, rounded up to 15 seconds, without an extra. Luxembourg's 5 minutes hold at bus stops too. A value below 60 seconds (some feeds write 0 everywhere) is not used; the script says how many there are. In use below 2 minutes: 128 Danish stops with 1 minute, first of all the tram in Odense, and one bus stop in Luxembourg. Values for certain pairs of lines (guaranteed connections) are not used.
 - **To check for a new country:** whether lines called S and a number are S-Bahn there; only then add it to `SUBURBAN_COUNTRIES` (Dutch "S48" is an ordinary local train). And whether platforms are given at all: without them no station counts as large.
 - **When in doubt** slightly too long is better than too short.
+
+### 14.8 Additional sets: timetables that may not be mixed with a country's others
+
+Built on 23 December 2026 for Paris and Lyon (Licence Mobilités beside ODbL), for any other special licence too. The two are published in separate files and meet only in the visitor's browser.
+
+- **Switch:** `"additional_sets": ["<key>"]` in the country's entry of `countries.json` (repository folder). Take the name out and package again: the set, and nothing else, is off the site. In the page it has no box; it is on whenever its country is.
+- **Files:** folder `set-<key>/` in the country's folder. `stations.bin` and `service-day-<kind>.bin` as for a country, with `trip_source` (u8, position in `sources`) for every trip; `walks-coarse.bin` and `walks-split.bin` (`tiles`, `access_offsets`, `access_stations`, `access_seconds`: tile numbers of the country's own files); `footpaths.bin` if there is one; `set.json` with sources, licences, notices and the tile files it was `built_for`. `package_set` in `package_countries.py` checks them and writes the entry under `sets` in the site's index. No tiles, no residents, no link with another country, no ready-made lists.
+- **In the page:** `describeCountries` (`web/countries.js`) gives `parts` (countries, with tiles), `sets`, and `feeds` (both: everything with stations and trips). Whoever goes through stations or trips uses `feeds`, whoever goes through tiles uses `parts`. The stations of sets stand behind those of all countries.
+- **Changes on foot between a set and its country:** straight line times 1.25 at 4.8 km/h, up to 500 m of path. The published walks between stops follow real paths, so a few come out shorter or longer here. Not worked out: walks from a set to stops of Germany or of a neighbour of its country.
+- **Trains in both:** harmless, the two copies run at the same second and stand 0 m apart. A train that a link joins across a border stays whole in the country's file.
+- **A set that does not load:** the page goes on without it and says so, with "Try again". The next visit tries again by itself. Names of kept results carry key and version of the set, so nothing is mixed up.
+
+**Checked with a stand-in** (Amsterdam and Utrecht cut out of the Netherlands: 2,371 stops, 28,589 trips on a weekday; `checks/additional_set_standin.py`, never published):
+
+- *Exact:* with the real walks between the stops of the two, the whole country and the country with its set give the same value for every tile and hour: 7 places, both directions; weekday, Saturday and Sunday with the large tiles, weekday with D-Ticket only, weekday with the small tiles. 0 of 1.4 billion values differ. Not run: Friday, and the small tiles on other days.
+- *What the straight line changes:* of 1,457 walks by the rule and 1,417 real ones, 1,283 are in both lists; 553 of these are equal, 389 shorter and 341 longer by the rule, on average 4 seconds shorter. From or to six of the seven places at most 4,370 of the 592,492 tiles change by a minute or more over the day (weekday, large tiles). Utrecht Kanaleneiland is the exception: nearby walks that are 25 to 82 seconds shorter catch an earlier connection for nearly every tile. Leaving from there the mean gain is 0 to 9 minutes by the hour between 5:00 and 23:00, and up to 24 minutes at night, when few trips run.
+- *Memory and seconds* (Berlin and Utrecht as places, two runs each, cloud machine with 4 cores, a phone's screen but not a phone's speed):
+
+| | Coloured after | Everything done | Engine, weekday / Friday | Browser at most |
+|---|---|---|---|---|
+| Laptop, whole country | 9 s | 20–22 s | 428 / 501 MB | 2,852–2,885 MB |
+| Laptop, country with set | 10 s | 22–23 s | 428 / 501 MB | 2,883–2,952 MB |
+| Laptop, set left out | 9–10 s | 21 s | 418 / 487 MB | 2,912–2,939 MB |
+| Phone, whole country | 9–11 s | 19–24 s | 428 / 501 MB | 2,121–2,143 MB |
+| Phone, country with set | 9 s | 19 s | 428 / 501 MB | 2,055–2,103 MB |
+| Phone, set left out | 10 s | 19–22 s | 418 / 487 MB | 2,026–2,041 MB |
+
+So keeping a set apart costs nothing that can be told from the spread of the runs; its trips cost what they would cost in the country's file.
