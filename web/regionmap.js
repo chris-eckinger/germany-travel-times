@@ -189,7 +189,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
       one.raw[data.region] = { counts: data.counts, pairs: data.pairs, starts }; look();
     }
     if (data.type === "profiles" && !data.isFinal) release(data.counts, data.pairs);
-    if (data.type === "searched" && !data.isStopped) { one.isSearched = true; state.searchSeconds.unshift(data.seconds); state.searchSeconds.length = Math.min(5, state.searchSeconds.length); state.finished.unshift({ job: one.job, seconds: data.seconds }); state.finished.length = Math.min(10, state.finished.length); state.searchMegabytes = data.memoryBytes / 1048576; state.searching = null; look(); searchNext(); packWhenQuiet(); onChange("search"); }
+    if (data.type === "searched" && !data.isStopped) { one.isSearched = true; state.searchSeconds.unshift(data.seconds); state.searchSeconds.length = Math.min(5, state.searchSeconds.length); state.finished.unshift({ job: one.job, seconds: data.seconds }); state.finished.length = Math.min(10, state.finished.length); state.searchMegabytes = data.memoryBytes / 1048576; state.searching = null; look(); searchNext(); packWhenQuiet(); goOnQuietly(); onChange("search"); }
   }
   const forgetPlace = (one) => { for (const worker of workers) worker.postMessage({ type: "forget", place: one.identifier }); };
   const isAtHand = (one, region) => Boolean(one && one.position) && (one.packed.length === index.regions.length && !one.open || Boolean(waitsFor) && waitsFor[region].every((part) => one.raw[part]));
@@ -582,7 +582,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
     else if (message.type === "picture") pictureArrived(message.found);
     else if (message.type === "kept") { const resolve = waitingForKept.get(message.name); waitingForKept.delete(message.name); if (resolve) resolve(message.found); }
     else if (message.type === "access") accessArrived(message).catch((error) => fail(error.message || error));
-    else if (message.type === "packed") { const one = byIdentifier(message.place); if (!one) return; one.packed[message.region] = message.bytes; if (!--one.open) { releaseRaw(one); keepSearch(one); if (limits.packsAtOnce) searchNext(); } else packNext(one); }
+    else if (message.type === "packed") { const one = byIdentifier(message.place); if (!one) return; one.packed[message.region] = message.bytes; if (!--one.open) { releaseRaw(one); keepSearch(one); if (limits.packsAtOnce) searchNext(); goOnQuietly(); } else packNext(one); }
     else if (message.type === "tiles") {
       const chunk = chunkOf(message.region, message.name);     // a worker can send tiles before they are asked for: it reads those of a place by itself
       message.positions = new Uint32Array(message.count); for (let tile = 0; tile < message.count; tile++) message.positions[tile] = positionOfId(message.high[tile], message.low[tile]);
