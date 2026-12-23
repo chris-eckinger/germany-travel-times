@@ -184,3 +184,5 @@ Node: the three engines in turn within one process. Chromium: one page per engin
 - `plain_search.mjs`: the plain search.
 - `tiles_host.mjs`: the tiles of Germany and one calculation done the way the website does it. Shared by the three scripts above.
 - `build/`: unpacked data and outputs. Not committed.
+
+**Browser checks and their server:** `checks/site/serve.js` gives every check a port of its own and makes sure that the page that answers comes from the folder in `SITE_FOLDER`, so several checks can run side by side. On a site without ready-made lists the checks of their files are skipped.
