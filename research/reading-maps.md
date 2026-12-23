@@ -81,6 +81,8 @@ All pictures show real timetable data (Mon–Thu, from the places). Those for 4 
 
 ### 5. Tones that colour-blind readers can tell apart
 
+**Closed on 23 December 2026:** the owner keeps the scale. Tones may look alike as long as at least one step lies between them; only neighbouring steps have to be told apart.
+
 ![Laptop: tones now and proposed](reading-maps/tones-laptop.jpg)
 ![Phone: tones now and proposed](reading-maps/tones-phone.jpg)
 

@@ -19,5 +19,7 @@ Idea, from whom, answer, outcome. Newest last. "Interface" is the session "Map: 
 | 23 Dec 2026 | Is "Longest trip" the right name, or "Fairest"? | Interface | "Longest trip": it says what is measured; what is fair differs between people. The words were not tested | Name stays |
 | 23 Dec 2026 | Should weights count for the longest trip? | Interface | No; a place with weight 0 is left out, which was checked | Stays as built |
 | 23 Dec 2026 | Night out of "Overall", with a line of its own | Reading | Lead: a trial, built by the interface session; the owner decides afterwards | Trial `night=apart` on `claude/equal-countries-ui` |
-| 23 Dec 2026 | Tones for colour-blind readers | Reading | Lead: dropped for now | Stays in the note |
+| 23 Dec 2026 | Tones for colour-blind readers | Reading | The owner, through the lead: the scale stays, only neighbouring steps have to be told apart | Closed |
 | 23 Dec 2026 | A short bar per person in the tile card, longest first, in the colour of the time | Reading | Interface: taken up | In trial `several=each` |
+| 23 Dec 2026 | "Compare with here": the sentence in the card ("7 min longer than at …") first, the recoloured map as a second step | Interface, from the first pictures | Reading: the trial shows both at once, with more steps and the badge "here" than in those pictures; judge it running | Open, with the review |
+| 23 Dec 2026 | While loading: coarse tiles first are safe, some of the hours or places first are not | Reading | Sent to the session "all countries always on" | Open |
