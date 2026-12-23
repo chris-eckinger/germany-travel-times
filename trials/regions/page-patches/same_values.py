@@ -1,6 +1,6 @@
 import json,sys
 for n in sys.argv[1:]:
-    a,b=[json.load(open(f'e{x}_{n}.json')) for x in 'AP'];o=[]
+    a,b=[json.load(open(f'{x}_{n}.json')) for x in 'MN'];o=[]
     for x,y in zip(a,b):
         both=diff=only=other=0
         for p,q in zip(x,y):

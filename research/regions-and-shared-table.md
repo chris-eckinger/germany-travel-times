@@ -245,3 +245,26 @@ Waiting only 5 seconds and then searching the rest saves little (35 s of process
 - Patch 2 loads the timetables' first files for visitors who never choose a place.
 - Several places: as today, the rest is searched before the next place begins. Not timed. Real phones, Safari, slow lines, changes of day or ticket during a search: not tested.
 - The rounds for Paris and Lyon cost about 1.4 s for every place, also far away from there. Starting regions with the first answer and handing them over only if the last answer is the same would be exact; it needs a fourth helper to gain much. Not built.
+
+### The three patches joined on the live state (23 December, late evening)
+
+Joined on 4fbfb38a, which already shows the first colours before the last round with the Paris and Lyon timetables. One change against the text above: **on phones too the rest follows once the view is complete.** So a place is kept for the next visit and the surroundings are made ahead, as today.
+
+"Before" is 4fbfb38a, "after" the same with the three changes. Files from the same computer, browser cache on, runs taking turns, middle (lowest to highest), seconds:
+
+| Frankfurt, Rhine-Main | Runs | First colours | Whole view | All regions searched |
+|---|---|---|---|---|
+| Computer size, before | 6 | 3.8 (3.5-4.7) | 7.6 (6.7-8.1) | 8.2 (7.5-8.8) |
+| Computer size, after | 6 | **2.6 (2.3-2.9)** | **5.5 (4.7-6.2)** | 7.5 (6.9-7.9) |
+| Phone size, before | 4 | 4.3 (3.9-4.6) | 6.9 (6.5-7.5) | 9.1 (8.3-9.5) |
+| Phone size, after | 4 | 4.4 (4.1-4.8) | 7.3 (6.9-7.7) | 9.9 (9.3-10.2) |
+| Phone size, 4 Mbit/s, before | 3 | 11.5 (11.1-12.2) | 49.7 (49.1-49.7) | not measured |
+| Phone size, 4 Mbit/s, after | 3 | 11.8 (11.5-11.8) | **43.4 (42.9-44.8)** | not measured |
+
+- **Phone on a fast line: no gain**, rather 0.3 s slower for the view (the ranges overlap) and 0.8 s until everything is searched. The gain there is on slow lines.
+- **Three places from the start** (3 runs, seconds since opening, computer size): view 26.6, 24.8, 26.7 before and 24.1, 26.0, 28.1 after; all searched 27.3, 25.8, 27.7 and 26.0, 28.4, 31.5. No gain; the end comes later in two of three pairs.
+- **Values the same:** 134,588 compared in the five cases and nine views named above, and 31,411 in the cases three places, a list of 14 (the page took 12 of them), zooming out to Germany the moment the first view was complete, and nine quick changes of direction, day and ticket during the search. None different.
+- `checks/site/stopped_search_check.js` passes 12 of 12 at computer and phone size, `moving_check.js` 6 of 6. A region file that cannot be loaded is reported as before.
+- After these timings and value runs only the handling of failed files was changed; the check for stopped searches at computer size was repeated after that, the rest was not.
+- **A trap in the tests:** the browser tool switches the browser's cache off as soon as requests are intercepted. Files that several workers need then cross the line two or three times (10 MB of 31), which does not happen to visitors. The tools here now block outside addresses in another way. The tables further up were measured without the cache.
+- **Not tested:** Safari, Firefox, a real phone, memory, `region_page_check.js` against the full search, `kept_region_map_check.js` (it needs the packed trial).
