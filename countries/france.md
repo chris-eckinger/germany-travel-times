@@ -23,7 +23,7 @@ Departures within 6 km of the city centre, Monday to Thursday, all trains, trams
 - **Complete in both versions:** Marseille, Nice, Nantes, Strasbourg, Bordeaux, Lille, Toulon, Dijon, Clermont-Ferrand, Tours, Orléans, Amiens, Metz, Reims, Mulhouse, Rouen, Caen, Brest, Besançon, Pau, Avignon, Perpignan (without the SNCF trains in "open").
 - **Only in the full version:** Paris (722,000 departures), Toulouse, Rennes, Montpellier, Grenoble, Angers, Limoges, Poitiers.
 - **Missing in the full version too, only trains and coaches there:** Lyon (needs an account), Nîmes, Valence, Arras, Belfort, Valenciennes, Douai, Montbéliard, Antibes, Le Puy, Compiègne, Morlaix, Saumur, Montluçon, Orange. **Corsica** has nothing in Ajaccio and Bastia, and no Corsican trains.
-- The cause is mostly the server static.data.gouv.fr, which reset every connection on 22 December (about 200 files, list below; many of them are contained in the regional files). `prep/france_download.py` asks only for what is missing; run it again on another day, then the steps from "timetable" on.
+- The cause is mostly the server static.data.gouv.fr, which reset every connection on 22 December (about 200 files, list below; many of them are contained in the regional files). `prep/france_download.py` asks only for what is missing; run it again on another day, then the steps from "timetable" on. A second try shortly after midnight on 23 December, three files with pauses, was reset as well: 207 files of this server are still missing.
 
 ## Days
 
