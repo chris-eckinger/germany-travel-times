@@ -464,6 +464,23 @@ The ticket sections abroad are those named in the tariff conditions of June 2025
 
 **To do with the next writing of Germany's ready-made lists:** apply the second rule inside Germany too (Lake Constance, Müritz, the islands), in `web/worker.js` and in `engine/list_results.c` alike. Until then both places and tiles inside Germany keep the old rule, because the lists were written with it. Results with countries that a browser has kept carry the number of the rule in their name (`WALK_RULE`), so old ones are not used.
 
+**How many countries a device can hold (measured 23 December 2026, `checks/site/capacity_check.js`).** Chromium on a machine with 16 GB; other work was running, so the seconds are rough. "Browser" is the peak of the page's own process over a weekday and a Friday. "Places abroad": one place in every country on, so that a laptop loads their small tiles.
+
+| Countries on besides Germany | Engine, Friday | Browser, laptop | with places abroad | Browser, phone size | with places abroad |
+|---|---|---|---|---|---|
+| none | 0.45 GB | 1.8 GB | 1.8 GB | 1.8 GB | 1.8 GB |
+| Luxembourg, Netherlands, Belgium, Denmark | 0.61 GB | 2.1 GB | 3.6 GB | 2.1 GB | 2.3 GB |
+| + Sweden | 0.68 GB | 2.6 GB | 4.9 GB | 2.7 GB | 3.1 GB |
+| + Norway | 0.72 GB | 3.1 GB | 4.5 GB | 3.0 GB | 3.8 GB |
+| + Finland | 0.77 GB | 3.6 GB | 5.3 GB | 3.4 GB | 4.4 GB |
+| + Ireland, Estonia, Latvia | 0.82 GB | 3.9 GB | 6.2 GB | 3.7 GB | 4.7 GB |
+| + Cyprus, Iceland (all twelve) | 0.83 GB | 4.1 GB | 6.7 GB | 3.8 GB | 5.0 GB |
+
+- Nothing crashed, up to all twelve. With one place the map was coloured after 9 to 23 s in every step.
+- **Tiles fill the memory, not trips:** about 0.85 GB for every million large tiles abroad with one place. The engine grows by less than 0.4 GB for all twelve. Sweden, Norway and Finland alone have two million tiles, so larger tiles for empty land (above) would help most.
+- **At the limit** the page asks before it switches on a country that would probably need more than 3 GB (2.6 GB on a phone), with a button to go on anyway (`expectedMegabytes` in `web/countries.js`). These two limits are chosen, not measured: what a real phone or a laptop with 8 GB holds is not known. A browser that reports more than 8 GB is not asked. The estimate is for one place in Germany; places abroad add to it. A link that names many countries starts them without the question.
+- If the browser does close the page while it works, the next start is with Germany alone and says why (tried by `country_check.js`).
+
 ### 14.4 Compared with the official planners
 
 **Luxembourg** (planner on mobiliteit.lu, 22 December 2026, for Wednesday 13 January 2027). Ten trips asked. For the two from far inside Germany (Koblenz, Köln) that planner has no answer, and "Perl" was read as another place, so seven count. Six have a connection that agrees to within the walk the planner adds at the ends (0 to 5 minutes): Luxembourg–Trier 07:33–08:23; Saarbrücken–Luxembourg 08:30, 09:30, 10:35; Bitburg–Luxembourg 07:34–09:15; Vianden–Bitburg 10:29–11:07; Echternach–Trier arriving 14:23; Trier–Luxembourg from 16:10 arriving 17:52 against 17:55. The seventh, Esch–Trier at 18:00, is quicker on the map (19:23 against 19:48) because of a three-minute change at Luxembourg. The map also knows German trains the planner does not offer (Trier 14:36 with a change at Igel). The comparison found one wrong train, which led to the rule on trips inside the other country (`prep/README.md`).
