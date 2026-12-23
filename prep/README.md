@@ -14,10 +14,11 @@ curl -L -o data/raw/latest.zip https://download.gtfs.de/germany/free/latest.zip
 unzip -o -q data/raw/latest.zip -d data/raw/feed
 
 python3 -I prep/load_feed.py data/raw/feed data/work/feed.duckdb data/work/tmp
+python3 -I prep/repair_stops.py data/work/feed.duckdb countries/germany-repairs.json
 python3 -I prep/inspect_dates.py data/work/feed.duckdb 20270113 20261222
 python3 -I prep/check_closures.py data/work/feed.duckdb 20270107 20270108 20270102 20270103 --holidays 20261224,20261225,20261226,20261231,20270101,20270106
 python3 -I prep/select_service_days.py data/work/feed.duckdb data/work/tmp \
-    weekday=20270113+20261222/20270107 friday=20270115+20261222/20270108 saturday=20261219+20270116/20270102 sunday=20261220+20270117/20270103
+    weekday=20270113+20261222/20270107 friday=20270115+20261222/20270108 saturday=20270116+20261219/20270102 sunday=20270117+20261220/20270103
 python3 -I prep/build_stations.py data/work/feed.duckdb data/work/tmp data/built/native
 python3 -I prep/set_change_times.py germany data/work/feed.duckdb data/built/native
 python3 -I prep/build_footpaths.py data/work/feed.duckdb data/work/tmp data/built/native
@@ -29,14 +30,18 @@ python3 -I prep/verify_outputs.py data/work/feed.duckdb data/built/native
 python3 -I prep/write_manifest.py data/work/feed.duckdb data/raw/latest.zip data/built/native data/built/site data/manifest.json
 ```
 
-After changing the dates in `select_service_days.py`, run every later command again: the station numbers depend on the chosen days.
+After changing the dates in `select_service_days.py`, run every later command again: the station numbers depend on the chosen days. With the `station-ids.txt` of the build before as a fourth argument, `build_stations.py` keeps the numbers (same feed only) and puts new stations at the end.
 
 | Script | What it does |
 |---|---|
 | `load_feed.py` | Loads the feed into a DuckDB file and works out which service runs on which date. |
+| `repair_stops.py` | Repairs of single stops by hand, from `countries/<country>-repairs.json`. What `wrong_places.py` finds by itself needs no entry. |
 | `inspect_dates.py` | Trips, hops and operators per date, and the operators that differ strongly between two dates. Used to choose the dates. |
 | `check_closures.py` | Finds dates on which closures or works take trains away; run it before choosing dates (TECHNICAL-NOTES 14.7). |
 | `select_service_days.py` | Chooses the trips of the four kinds of day and cuts them into hops. |
+| `thinned_lines.py` | Part of `select_service_days.py`: which lines take their trips from the fill day. Prints every line in question and what decided it; read the list. |
+| `cut_trips.py` | Part of `select_service_days.py`: joins trips that the feed cuts in two at a border point. |
+| `wrong_places.py` | Part of `select_service_days.py`: stops that the feed puts in a wrong place. Prints every correction and every jump it could not explain; read them. |
 | `build_stations.py` | Numbers the stations and writes the stations file. |
 | `set_change_times.py`, `change_scheme.py` | How long changes take: writes the change times of every station into the stations file (TECHNICAL-NOTES 14.7). |
 | `build_footpaths.py` | Writes stand-in footpaths from straight-line distances. |
@@ -77,7 +82,9 @@ In `data/built/native/`, under fixed names:
 - **Hop:** two consecutive stops of a trip, by `stop_sequence`. Dropped: hops between two platforms of one station, hops that arrive before they leave, hops leaving at 72:00:00 or later.
 - **Boarding and alighting:** `pickup_type` 1 at the departure forbids boarding. `drop_off_type` 1 at the arrival forbids alighting.
 - **Train station:** a station touched by at least one hop of a route with `route_type` 2 on any of the four days. The feed uses only the basic route types 0, 1, 2, 3, 4, 6 and 7, no extended types.
-- **Fill date:** a kind of day written `<date>+<fill_date>` takes all trips of `<date>`, plus the trips of `<fill_date>` on every route that has no trip at all on `<date>`. A filled trip that repeats a trip of `<date>` hop for hop is left out.
+- **Fill date:** a kind of day written `<date>+<fill_date>` takes all trips of `<date>`. A route with no trip there, or at most half as many as on `<fill_date>`, takes its trips from `<fill_date>` INSTEAD, when its pairs of neighbouring stops have less than half of their rides left, all lines together. Otherwise the network changed and nothing is filled. All conditions are in `thinned_lines.py`; they hold for every country with a fill date. A filled trip that repeats a trip of `<date>` hop for hop is left out.
+- **Cut trips:** a trip that ends where nobody may get off and one of the same line that starts there within 15 minutes, where nobody may get on, become one, unless the second turns back (`cut_trips.py`).
+- **Wrong places and times:** a stop 5 km or more from its parent station is a station of its own (or the one that stands there). A visit that no vehicle can reach moves to the station of the same name on the way, or is left out: nobody gets on or off there. A trip on demand that lists a whole area at one minute gets times that can be driven, and is split where it would take more than 90 minutes. Two distant stops at one minute get the time the way takes, and what follows is late until the timetable catches up. All limits are in `wrong_places.py`; the rules hold for every country. Afterwards `checks/wrong_stations_live.py` must end with nothing open; single stops the rules cannot settle go into `countries/<country>-repairs.json`.
 - **Footpaths (stand-in):** two stations are joined when straight-line distance × 1.25 is at most 500 m. Walking seconds = straight-line metres × 1.25 ÷ (4.8 km/h), rounded up. Every footpath is stored in both directions.
 
 ## Deutschlandticket marker
