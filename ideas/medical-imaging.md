@@ -18,6 +18,7 @@
 | 5f | **A small town in a large tile:** start the walk of a large tile where its residents are, not at its centre | method | middle error 0.8 to 1.1 instead of 2.2 to 2.8 minutes, 9 of 10 tiles within 3 instead of 7 to 8; costs the visitor nothing. **Dropped by the owner**, who sees no gain in it |
 | 5g | **Nerve bundles:** all quickest trips from one place to every resident, laid on top of each other | method, new picture | picture made; 12 stretches carry half of all kilometres; 7 seconds for each departure minute here; not tried with visitors |
 | 5h | **Travelling together:** the same bundles for a group on its way to a meeting: who sits in the same train? | method, suggestion | 20 people from 20 places share 53% of the riding time at the quickest meeting place, 5 people 25%; a place a few minutes slower gives 7 to 13 points more; not tried with visitors |
+| 5i | **The way home, minute by minute:** one row per person, across it the minute the meeting ends | method, suggestion | the right minute saves the group of 47 in Göttingen 14 to 21 minutes a head against ending on the full hour, for nothing; in six towns 0 to 41; not tried with visitors |
 | 6 | Few hours, few numbers, average body, double reading | methods | four failures or near misses, below |
 
 Unless noted: Germany, Monday-Thursday, "Overall" without the night, colours = the page's steps, every 81st tile (19,989).
@@ -480,6 +481,39 @@ Tested in Germany, where the small tiles tell what the residents really have: 14
 - Changes simplified to 2 minutes. One arrival hour only.
 - Whether travelling together is wanted is a question for people, not for the timetable.
 
+## 5i. The way home, minute by minute
+
+**Principle.** A heart moves too fast for a picture. So the ultrasound looks along one single line only, thousands of times a second, and draws what it sees side by side: the beat becomes a pattern ("M-mode").
+
+**Here (method, a suggestion).** The line is the list: one row per person. Across it runs the minute at which the meeting ends, the colour says how long until that person is home. (`bundles.c` with LIST, `way_home.py`; Monday-Thursday, the 47 places of the ESN list.)
+
+![Meeting in Göttingen: how long is everybody's way home, by the minute it ends?](medical-imaging/way_home.png)
+
+Three things are seen at one glance:
+- **The beat of the timetable.** Every two hours the same pattern. Ending at 13:45 the group is home after 202 minutes on average, at 14:00 after 231.
+- **The edge of the evening.** Until 17:45 everybody still gets home the same day. Then one after the other drops out: Konstanz and the Bavarian Forest first, Hanover last.
+- **Who carries the load:** the rows at the bottom.
+
+**The full hour is a poor time to end.** Mean minutes a head that the best minute within half an hour before or after saves against the full hour, 8 h until the last hour when all get home:
+
+| Meeting in | Saves (minutes a head) |
+|---|---|
+| Göttingen | 14 to 21 |
+| Aachen | 11 to 27 |
+| Frankfurt (Oder) | 18 to 41 |
+| München | 10 to 14 |
+| Bremen | 0 to 10 |
+| Lübeck | 2 to 4 |
+
+**Where it breaks down**
+- Waiting for the train counts as lost here. If people like to stay and talk, ending on the hour costs nothing.
+- Part of the gain is only a matter of ending *before* a train instead of after it. The walk from the room to the station is not in it: the meeting is taken to end at the tapped tile.
+- Needs the real departures; the hourly values of the page cannot show it. Every 5 minutes from 6 to 24 h takes this simple program about a minute and a half for one place.
+- "Dark" means not within this timetable day; the first train next morning is not looked at. Changes simplified to 2 minutes. No delays: the best minute is also the one with the least reserve.
+- The session on fair division has the last good way home of each person as a line on the card; this is the same knowledge as a picture, for all at once.
+
+**Sources** (from PubMed, abstracts): [colour M-mode as a map of place and time](https://pubmed.ncbi.nlm.nih.gov/9476564/) (1997, no DOI), [50 years from M-mode to MRI](https://doi.org/10.1016/j.jcmg.2016.05.003) (2016).
+
 ## 6. Tried and dropped
 
 - **A line laid out straight** (`straight_line.py`). Radiologists lay a winding vessel out straight to see its whole length at once. Tried with Göttingen-Munich, 70 km on both sides: nothing is seen that the map hides, and every bend tears a hole on the outside and presses whole regions into one stripe on the inside. A vessel lies in tissue nobody needs to look at; here the land beside the line is the point. Left over: 5 km beside the line cost about 20 minutes, 10 to 20 km about 50. Sources (PubMed, abstracts): [Curved surface reformation](https://doi.org/10.1109/TVCG.2013.215), [two linked views](https://doi.org/10.1007/s11548-010-0534-4).
@@ -544,14 +578,18 @@ Searched in English, Chinese (few-view CT with an earlier picture as the base: f
 | Subtraction, comparing sides and dates | looked into | ideas 1 and 3 |
 | Order of measurements, stopping, course of the picture | first round | idea 5b |
 | Doubt shown to doctors; wording | second round, three full texts or their main parts, rest abstracts | one plain mark rather than shading; doubt maps mislead |
-| Ultrasound; triage | one search each | hints only |
+| Ultrasound | second round, abstracts | M-mode: idea 5i. Laying several views on top of each other is what corrected idea 5g |
+| Triage | one search | hints only |
+| Nerve paths (tractography) | abstracts | ideas 5g and 5h |
+| Nuclear medicine (partial volume) | abstracts | idea 5f, not wanted |
+| Digital pathology: how slides are viewed and loaded | one round, abstracts, one search in Chinese (nothing) | no idea to test. [32 pathologists](https://doi.org/10.1016/j.jpi.2022.100104): more changes of zoom and longer looking go with better diagnoses; [88 students](https://doi.org/10.1186/s13000-014-0208-6): wrong answers go with longer, more scattered looking; so the two disagree. Loading the pieces beside the view first is [common there too](https://doi.org/10.1109/ichi69079.2026.00245) |
 | Daily checks of scanners and laboratories | first round, abstracts | `delta_check.py` (1) |
 | Time as an extra axis (k-t BLAST 2003, k-t PCA 2009, [review 2012](https://doi.org/10.1002/jmri.23640)) | abstracts | nothing new: a few hours stand for the whole day, which `ideas/astro-physics.md` has already tested on our hours |
 | Colour maps of blood flow | one search | hint only: [narrowing the colour range](https://doi.org/10.1179/016164107x158956) until the healthy half looks even (2007, abstract) |
 | Preliminary reports that change later | one search | hint only: [a program that shows trainees what changed](https://doi.org/10.1007/s10278-015-9840-2) between first and final report (2015, title only) |
 | French, German, Japanese, more Chinese | one or two searches each, titles and abstracts | the same families as in English |
 
-**State:** the last two branches brought no new idea to test. For this map the field looks dry; what is left is using the checks from section 1.
+**State:** the last two branches brought no new idea to test. That was too early a verdict: the next branches (nerve paths, ultrasound) brought 5g to 5i.
 
 ## Places cut off because the day is a Wednesday (23 December 2026)
 

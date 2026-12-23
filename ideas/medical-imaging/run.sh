@@ -30,3 +30,5 @@ python3 $OLDPWD/ideas/medical-imaging/bundles_picture.py $W bundles_all 51.5367,
 # idea 5h (W/p: the tile numbers of the list, one per line)
 gcc -O2 -w -o together $OLDPWD/ideas/medical-imaging/together.c -lm; python3 $OLDPWD/ideas/medical-imaging/together_groups.py $W ./together; BUNDLE=group ./together $W $W/p 49 14 415836
 python3 $OLDPWD/ideas/medical-imaging/bundles_picture.py $W group 51.5367,9.9239 together.png 48 'A group from 47 places travels to Göttingen, there by 2 pm:|the thicker, the more of them sit in the same train'
+# idea 5i (W/p: tile numbers, first the list)
+for m in $(seq 0 5 55); do LAST=24 LIST=$W/p SHIFT=$((m*60)) ./bundles $W 415836 /dev/null home$m; done; head -49 $W/p > list; python3 $OLDPWD/ideas/medical-imaging/way_home.py $W home 415836 way_home.png list
