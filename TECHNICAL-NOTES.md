@@ -631,3 +631,20 @@ So keeping a set apart costs nothing that can be told from the spread of the run
 | Phone, set left out | 11–12 s | 20–21 s | 516 / 622 MB | 2,778–2,872 MB |
 
 The set adds about 70 to 90 MB to the engine. France itself is what weighs: with it the browser takes 3 to 4 GB. No real phone was tried.
+
+### Memory at the end of a search (23 December 2026)
+
+Highest memory of the page's process in WebKit on Linux, treated as a phone, Berlin, Hamburg and Munich as places, start view. Three runs each, middle value; sampled about ten times a second. No real iPhone was tried.
+
+| | Opening | Then "to" | Then Friday |
+|---|---|---|---|
+| Before | 1,343 MB | 1,599 MB | 1,640 MB |
+| Now | 1,229 MB | 1,387 MB | 1,423 MB |
+
+"Before" is taken from the runs of two neighbouring states (4fbfb38a and 1757ce92), five in all. The page without any place takes about 730 MB there.
+
+- *What made the peak:* at the end of a search all its times were packed at once, 24 copies on their way, and the raw times stayed until the last one was back. Now two per worker, ordered by the parts of the timetable, and each part goes once everything in it is packed.
+- *An engine never shrinks.* London and around (region 30) needs 154 MB on a weekday and 201 MB on a Friday, region 37 78 and 115 MB, nearly all others 20 to 70. A helper above 100 MB is replaced after its region. Ending the worker gives the memory back at once; letting go of the engine alone did not in WebKit.
+- *Keeping a search* for later visits waits 1.5 seconds on a phone: before, it fell into the second in which the raw times were not given back yet.
+- *What it costs* (Chromium, phone size, three places, one round of four switches): first colours 1.1 instead of 1.0 s, everything done 17.4 instead of 15.8 s.
+- *Tried and left out:* one helper instead of two (1,271 and 1,366 MB, but everything done after 26 instead of 16 s); three instead of six searches in memory (about 100 MB less, but going back to the direction before takes 0.7 instead of 0.1 s to the first colours and 6 to 8 s instead of less than one to the end); packed times as Blobs (the memory only moves to the browser's network process).
