@@ -1,6 +1,6 @@
-stations of france within 500 m of one of spain: 126; of spain: 83
+stations of france within 500 m of one of spain: 139; of spain: 83
 
-== weekday: trips touching the common stations: france 7,510, spain 4,846
+== weekday: trips touching the common stations: france 8,892, spain 4,846
   matched trips by line (france, spain): trips, fewest shared stops, most stops of the shorter trip not shared, largest difference in seconds
     one kept, rail AVE = AVE: 8, 4, 0, 0
     repeats a part, dropped, rail AVE = AVANT: 4, 3, 0, 0  *
@@ -17,7 +17,7 @@ stations of france within 500 m of one of spain: 126; of spain: 83
        4  france's feed, partly inside spain: rail 802A (SNCF VOYAGEURS)
        4  spain's feed, partly inside france: bus L0466 (Transports Elèctrics Interurbans, SA -TEISA-)
 
-== friday: trips touching the common stations: france 7,605, spain 4,962
+== friday: trips touching the common stations: france 8,989, spain 4,962
   matched trips by line (france, spain): trips, fewest shared stops, most stops of the shorter trip not shared, largest difference in seconds
     one kept, rail AVE = AVE: 8, 4, 0, 0
     repeats a part, dropped, rail AVE = AVANT: 4, 3, 0, 0  *
@@ -34,7 +34,7 @@ stations of france within 500 m of one of spain: 126; of spain: 83
        4  france's feed, partly inside spain: rail 802A (SNCF VOYAGEURS)
        4  spain's feed, partly inside france: bus L0466 (Transports Elèctrics Interurbans, SA -TEISA-)
 
-== saturday: trips touching the common stations: france 5,613, spain 3,302
+== saturday: trips touching the common stations: france 6,616, spain 3,302
   matched trips by line (france, spain): trips, fewest shared stops, most stops of the shorter trip not shared, largest difference in seconds
     one kept, rail AVE = AVE: 8, 4, 0, 0
     repeats a part, dropped, rail AVE = AVANT: 4, 3, 0, 0  *
@@ -50,7 +50,7 @@ stations of france within 500 m of one of spain: 126; of spain: 83
       56  france's feed, partly inside spain: bus 15 (TXIK TXAK (Pays Basque))
        4  france's feed, partly inside spain: rail 802A (SNCF VOYAGEURS)
 
-== sunday: trips touching the common stations: france 3,335, spain 3,014
+== sunday: trips touching the common stations: france 3,578, spain 3,014
   matched trips by line (france, spain): trips, fewest shared stops, most stops of the shorter trip not shared, largest difference in seconds
     one kept, rail AVE = AVE: 8, 4, 0, 0
     repeats a part, dropped, rail AVE = AVANT: 4, 3, 0, 0  *
@@ -88,12 +88,14 @@ the same station in both countries: 24
      0 m  Estación de tren Madrid Pta.Atocha - Almudena Grandes  =  Madrid-Puerta de Atocha-Almudena Grandes  (24 trips in common)
      0 m  Estación de tren Zaragoza-Delicias  =  Zaragoza Delicias  (24 trips in common)
      0 m  Estación de tren Camp Tarragona  =  Camp de Tarragona  (24 trips in common)
-     0 m  Estación de tren Marseille St Charles  =  Marseille St Charles  (24 trips in common)
      0 m  Estación de tren Aix en Provence  =  Aix en Provence TGV  (24 trips in common)
+     0 m  Estación de tren Marseille St Charles  =  Marseille St Charles  (24 trips in common)
      0 m  Estación de tren Avignon  =  Avignon TGV  (24 trips in common)
      0 m  Estación de tren Valence  =  Valence TGV  (24 trips in common)
      0 m  Estación de tren Lyon Part Dieu  =  Lyon Part Dieu  (24 trips in common)
      0 m  Estación de tren Guadalajara - Yebes  =  Guadalajara-Yebes  (12 trips in common)
+
+stops without a partner, inside the other country or in one without a file, with stops of the other file near them: 11
 
 == weekday: stays although the other file has it too, because a ride inside its own country would be lost: 0
 
@@ -429,8 +431,8 @@ the same station in both countries: 24
   other bus number, kept apart: france 15 (TXIK TXAK (Pays Basque)) EHPAD ~ Zahar Etxea 19:41 > Fermin Calbetón 20:01 | spain L2 (Urbano De Irun) Irun - Fermín Calbetón Kalea 3 20:00 > Rotonda En Jaizubia (irun) 20:24
   other bus number, kept apart: france 15 (TXIK TXAK (Pays Basque)) EHPAD ~ Zahar Etxea 19:41 > Fermin Calbetón 20:01 | spain BI05 (Lur-e-01_ekialdebus Garraio Taldea Sl) Irun - Fermín Calbetón Kalea 3 20:00 > Hondarribia - Ramon Iribarren Pasealekua 26, Lurgorri 20:27
   660 s between, longer than a seam: france L53 (SNCF VOYAGEURS) Pau 9:20 > Hendaye 11:23 | spain T1 (Euskotren Trena) Hendaia 11:34 > Lasarte-Oria 12:25
+  420 s between, longer than a seam: france K8 (SNCF VOYAGEURS) Avignon Centre 13:30 > Portbou 17:47 | spain Regional (RENFE OPERADORA) Portbou 17:54 > Barcelona-Sants 20:10
   360 s between, longer than a seam: france D51 (SNCF VOYAGEURS) Bordeaux Saint-Jean 19:31 > Hendaye 21:58 | spain T1 (Euskotren Trena) Hendaia 22:04 > Lasarte-Oria 22:55
   660 s between, longer than a seam: france L51 (SNCF VOYAGEURS) Bordeaux Saint-Jean 8:20 > Hendaye 10:53 | spain T1 (Euskotren Trena) Hendaia 11:04 > Lasarte-Oria 11:55
   420 s between, longer than a seam: france L51 (SNCF VOYAGEURS) Bordeaux Saint-Jean 17:16 > Hendaye 19:57 | spain T1 (Euskotren Trena) Hendaia 20:04 > Lasarte-Oria 20:55
-  420 s between, longer than a seam: france K8 (SNCF VOYAGEURS) Avignon Centre 13:30 > Portbou 17:47 | spain Regional (RENFE OPERADORA) Portbou 17:54 > Barcelona-Sants 20:10
 == sunday: 0 joined trips with 0 hops take the place of 6 trips of france and 14 of spain; 0 hops not covered; places where the joined trip changes station 0; 856 bytes
