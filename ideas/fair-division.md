@@ -20,6 +20,7 @@ Working note, 23 December 2026. `SPEC.md` ranks above it. Nothing here is on the
 | 12 | **Meeting on the way home** from work | finding | entering work and home as two places gives practically the same result as a proper calculation per person; for two people it saves about 10 min each against entering the homes only | no new function; at most a tip |
 | 13 | **An evening together** | finding | the place from the usual average is almost always as good as one chosen for the evening; an evening works within about 100 km, hardly within 200 | no map of its own |
 | 13b | **How late can we stay?** Friday and Saturday nights | method, joins "hours together" | about one group in eight could stay over an hour longer elsewhere, for a few minutes more on the way | one picture with "hours together"; first as a line in the card |
+| 13c | **The last good way home, to the minute** | checked | hourly means are over an hour too early for 38 to 54% of the pairs; the real departures cost about 0.1 s | a line in the card, later, from real departures |
 | 14 | **A frequent short trip and a rare long one** (where to live) | finding and proposal | adding up "how often × how long" is the best supported meaning of the weights we found; it needs no new calculation | proposal, needs the owner |
 | 15 | **What people get wrong when they choose a home** | finding, supports 14 | mostly known already in `research/reading-maps`; new is a reason to be careful with "hours a week" | nothing to build |
 
@@ -353,6 +354,40 @@ Leaving between 0 and 1 h with at most 30 minutes more than by day works for 33%
 
 **Limits.** Hourly averages: whether the last train goes at 23:50 or 0:20 cannot be seen, so "about". Not checked against real connections at night. The way there is that of Mon–Thu for all days. Many small circles have few different groups, so the shares are rough. The limits for the way home are my assumption, and homes are cities with a big station; from villages it ends earlier. Only half of the calculation is on the page at a time: it needs both directions, and at night two kinds of day.
 
+### The last good way home, checked against the timetables
+
+**Question.** Can a line such as "Last good way home: Friday about 23 h (Anna)" be worked out from the hourly means, or does it need the real departures? `last_way.c` works out the way home for every minute of the night with the page's engine and timetables, `last_way.py` compares.
+
+**Rule used.** A way home is good if it takes at most 30 minutes longer than usual (the weekday average), waiting included. The evening ends when there is no good way home for more than 90 minutes. "All night" in the table means that a good way home still leaves shortly before 4:00, where the look ends. The 30 and the 90 minutes are chosen, not measured.
+
+**Ten pairs**, exact last departure, in brackets the end of the last good hour from the hourly means:
+
+| From, to | Usual | Mon–Thu | Friday | Saturday |
+|---|---|---|---|---|
+| Frankfurt, Mainz | 50 min | all night (all night) | all night (all night) | all night (all night) |
+| Frankfurt, Darmstadt | 36 | 1:15 (1:00) | all night (**2:00**) | all night (**2:00**) |
+| Frankfurt, Gießen | 61 | 0:30 (0:00) | all night (**0:00**) | all night (**0:00**) |
+| Mannheim, Heidelberg | 25 | all night (**2:00**) | all night (all night) | all night (all night) |
+| Köln, Bonn | 37 | all night (all night) | all night (**0:00**) | all night (all night) |
+| Berlin, Potsdam | 43 | 1:03 (1:00) | all night (all night) | all night (all night) |
+| Hamburg, Lübeck | 66 | 1:04 (1:00) | 3:04 (3:00) | 3:04 (3:00) |
+| Hannover, Hildesheim | 61 | 0:32 (0:00) | all night (all night) | all night (all night) |
+| München, Augsburg | 50 | 0:14 (0:00) | 2:34 (**0:00**) | 2:34 (**0:00**) |
+| Düsseldorf, Aachen | 102 | 0:05 (0:00) | 0:17 (0:00) | 1:36 (1:00) |
+
+**All 117 pairs** of the list up to 90 minutes apart: the hourly means are more than 15 minutes too late in 3% and never more than 30, but more than an hour too EARLY in 38% (Mon–Thu), 54% (Friday) and 42% (Saturday). One bad hour in between ends the evening for them. Whoever misses the last good way home by a minute gets home about 2 to 3 hours later (middle), so the exact minute matters.
+
+**Cost.** One search from the tapped place gives the way home to all people of the group, also after midnight. In the page's engine on the cloud machine:
+- 0.6 to 0.9 seconds for the whole day, 0.1 if only departures from 18:00 to 8:00 are read. For ways up to 3 hours both gave the same for every minute from 20:00 to 4:00.
+- Estimated from the older ratio of the devices: about 0.2 seconds on the laptop and 0.4 on the phone for the night alone. Not measured there.
+- What weighs more: the timetable of another kind of day must be loaded first, if the visitor is not looking at that day already. Friday night needs Friday and Saturday. This was not timed.
+
+**Advice.** Build it only from the real departures, with the minute: "Last good way home: Friday 0:17 (Anna)", or "all night". The word "about" and the hourly means should go.
+
+**What it changes above.** The hourly tables earlier in this section are too careful: people can often stay longer than they say, most of all on Fridays.
+
+**Limits.** Our own timetables only; no comparison with another journey planner. "Mon–Thu" is one kind of day in the data; a Wednesday was not looked at by itself. Delays and missed changes are not in it. City stations only.
+
 ## 14. A frequent short trip and a rare long one
 
 **Question.** Whoever looks for a home may go to work five times a week and to a partner or family 300 km away once. Does the weighted average of the page match how people weigh the two? And what should the weight mean?
@@ -453,3 +488,4 @@ In `fair-division/`; needs `numpy`, `matplotlib`, a C compiler and Playwright.
 4. `python3 together.py <folder>` (idea 4), `python3 pictures.py <numbers> four-cities.jpg` (pictures, the four cities, idea 6)
 5. `cc -O3 -march=native -fopenmp large.c -lm -o large`, then `./large <numbers>/times.f32 <numbers>/residents.u32 23 785379 12000 9 12 12` (12 groups of 12; section 8)
 6. The list: `LIST=1 node collect_times.js ../../docs <list> Aachen_0 Augsburg_1 ...`, then `python3 cases.py <numbers> <list> <list>/residents.u32` (sections 7 and 8); `python3 connected.py <numbers>` (badly connected places); `python3 quicker_for_all.py <numbers>` (examples of idea 1); `python3 hubs.py <numbers>` (idea 9, about 40 s; needs `list.f32` from `cases.py`); `python3 visits.py <numbers>` (idea 10); `python3 season.py <numbers> ../../docs/lists.json` (idea 11, about 45 s; needs `list.f32`); `python3 on_the_way.py <numbers> ../../docs/lists.json` (idea 12, about 40 s); `python3 evening.py <folder with from/ and to/ of the list> ../../docs/lists.json` (section 13; the other direction with `LIST=1 DIRECTION=to node collect_times.js ...`); `python3 night.py <folder with weekday/, friday/, saturday/, sunday/, times to the list> ../../docs/lists.json <list>/from` (nights, about a minute; collect with `DAY=friday` and so on); `python3 how_often.py <numbers> ../../docs/lists.json` (section 14, about a minute); `python3 two_jobs.py <numbers> ../../docs/lists.json` (a home for two jobs); `./large <numbers>/list.f32 <numbers>/residents.u32 49 785379 20000 1 49 1 $(seq 0 48)`
+7. The last good way home: put `inputs.h` from `trials/search` (branch `claude/research-search`) beside `last_way.c` and write the page's data with `export_inputs.mjs` from there. `cc -O3 -march=native last_way.c -lm -o last_way`; the tile numbers of the list stand in the `places.json` it writes, save them as 32-bit numbers in `places.i32`. For each kind of day K (0 to 3) `./last_way <inputs> places.i32 <folder>/fullK.i32 K` and `./last_way <inputs> places.i32 <folder>/nightK.i32 K night` (about 5 minutes in all), then `python3 last_way.py <folder> ../../docs/lists.json`.
