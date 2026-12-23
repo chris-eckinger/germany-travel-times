@@ -529,7 +529,7 @@ Pausing means: no new file while the map moves, while the view is unfinished and
 
 ![From the opening view to Munich with three taps](../trials/games-film/first-tap.jpg)
 
-**Trial** (`first-tap.patch` for 29edef6 and the state after it, off by default, `#trials=1&firsttap=closer`; `first-tap.js`). Twelve towns in seven countries, twice each, phone size, real taps in the page. The finger lands by chance beside the wish (8 pixels standard deviation each way, an assumption).
+**Trial** (`first-tap.patch` for 29edef6 and the state after it, off by default, `#trials=1&firsttap=closer`; `first-tap.js`). Twelve towns in six countries, twice each, phone size, real taps in the page. The finger lands by chance beside the wish (8 pixels standard deviation each way, an assumption).
 
 | | today | trial |
 |---|---|---|
