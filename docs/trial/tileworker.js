@@ -259,10 +259,7 @@ self.onmessage = (event) => { const { type, region, classes } = event.data;
   if (type === "start") ({ index, folder } = event.data); if (type === "listRegion") for (const name of classes) blockOf(region, name, !event.data.isOwner).catch(() => {});
   if (type === "work" || type === "load") for (const name of classes) blockOf(region, name).catch(() => {}); earlier = earlier.then(() => handle(event.data)).catch((error) => { console.error(error); postMessage({ type: "failed", text: String(error && error.message || error) }); }); };
 // Asked for again with the next message when it could not be loaded ("Try again" sends one).
-async function startEngine() { engineModule = await WebAssembly.compile((await download(settings.engineFile)).buffer); await freshEngine(); engineIsReady(); postMessage({ type: "started" }); }
-// The memory of an engine only ever grows, up to what the largest file needed: at rest a new one takes its place.
-let engineModule = null;
-async function freshEngine() { engine = (await WebAssembly.instantiate(engineModule, {})).exports; floor = room(16); }
+async function startEngine() { engine = (await WebAssembly.instantiate((await download(settings.engineFile)).buffer, {})).instance.exports; floor = room(16); engineIsReady(); postMessage({ type: "started" }); }
 async function handle(message) {
   if (message.type === "start") settings = message;
   if (!engine) await startEngine();
@@ -281,7 +278,7 @@ async function handle(message) {
   else if (message.type === "place") places.set(message.place, message);
   else if (message.type === "load") for (const name of message.classes) { await blockOf(message.region, name); wholeBlockOf(message.region, name).catch(() => { /* told by the first work */ }); }
   else if (message.type === "work") await work(message);
-  else if (message.type === "rest") { for (const piece of unpacked.values()) { const { counts, pairs } = await piece; release(counts, pairs); } unpacked.clear(); if (engine.memory.buffer.byteLength > 8e6) await freshEngine(); }      // in its turn: work asked for before still needs them
+  else if (message.type === "rest") { for (const piece of unpacked.values()) { const { counts, pairs } = await piece; release(counts, pairs); } unpacked.clear(); }      // in its turn: work asked for before still needs them
   else if (message.type === "drop") { sent.delete(message.region + message.name); const blocks = blocksOf.get(message.region); if (blocks) { const block = blocks[message.name]; delete blocks[message.name]; letGo(message.region); if (block && !message.isLong) { const own = { ...await block, numbers: null }; release(...Object.values(own).filter(ArrayBuffer.isView)); } } }                   // the numbers belong to the region; with a long list a pass may be waiting for the block
   else if (message.type === "forget") { places.delete(message.place); walksKnown.delete(message.place); }
 }
