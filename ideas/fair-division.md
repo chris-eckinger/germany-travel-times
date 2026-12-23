@@ -46,6 +46,7 @@ Working note, 23 December 2026. `SPEC.md` ranks above it. Nothing here is on the
 | 35 | **Strike out in turn** | method without the map, inspiration | a few cities are up for choice, each friend in turn strikes out the one furthest away: 13 to 17 min above the best average, but with 3 or more people the order changes the result in 67 to 94% | nothing to build; a majority vote does better from 3 people on |
 | 36 | **Would most of you rather meet somewhere else?** | finding, comparison of the views | from 6 people on, more than half would all save over 30 minutes at one other place in 1 to 2% of groups with the average, 11 to 13% with "Short and fair", 54 to 61% with the shortest longest trip | an argument for keeping the average as the first view; nothing to build |
 | 37 | **Where can we join up on the way?** | new question, suggestion with a picture | the destination is fixed, friends come from different places: with real departures 25% of pairs and 16% of groups of three ride the last hour or more together although nobody leaves earlier; at most 30 min earlier: 40 and 26% | a suggestion for later; needs real departures, the averages promise about twice as much |
+| 38 | **How long to the quickest of these places?** | suggestion with a picture | with a list of branches, groups or clinics one place is enough; the page always combines all of them. The nearest by air is not the quickest for 15% of the residents, for 11% it costs over 10 minutes | a third choice beside "On average" and "Longest trip"; waits for a decision |
 
 **How the field thinks.** First take away what nobody wants. What is left is a matter of opinion, and there people should see who gains and who loses. Fairness is judged over a series of meetings rather than one.
 
@@ -1256,6 +1257,34 @@ Counting a vote only from 10 minutes' difference on: no unbeaten city in 17 to 1
 
 **Where it breaks down.** One kind of day, one direction; no fares: a joint ticket or a train tied to a booking can speak for or against it. "Together" runs until the hour of arrival, so it includes a few minutes at the destination. Only the 49 cities as joining places: a small junction in between could be better, so the shares are rather too low. Groups in the first hour's ride of each other were not left out.
 
+## 38. How long to the quickest of these places?
+
+**Principle.** The two classic questions of choosing sites: one meeting for all (everybody to the same place), or many places of which everybody uses the nearest one (fire stations, clinics, schools). Voting and matching know the second kind as "everybody goes to their first choice". General knowledge of the field, no paper read for this.
+
+**What is missing.** With several places the page asks: how far is it from here to *all* of them, on average or for the longest trip? For a list of branches, clinics, climbing halls or local groups the question is another one: how far is it to *any* of them, and to which? Section 9 used the same sum for a second meeting place; here it stands alone, for a list that exists already.
+
+![Minutes to the quickest of 49 places, coloured over Germany](fair-division/nearest_of_many.png)
+
+**Test** (`whose_area.py`, Mon-Thu average, every third tile, weighted by residents; from the list of 49 one place per city, 47 left):
+
+| Places | Nearest by air is not the quickest | Costs over 10 min | Over 30 min | Mean time to the quickest |
+|---|---|---|---|---|
+| all 47 | 15% of residents | 11% | 5% | 85 min |
+| 20 random ones | 18% | 13% | 6% | 121 |
+| 10 | 20% | 16% | 9% | 158 |
+| 5 | 19% | 15% | 10% | 209 |
+| 3 | 15% | 12% | 8% | 241 |
+
+- **A map with pins is right for most, but for 11 to 16% of the residents it points to a place that takes over 10 minutes longer.** Whoever is wrong by more than 10 loses 37 to 50 minutes on average.
+- **The picture is easy to read:** islands around each place, and the pale areas show where a place is missing.
+- **Two uses:** "Which one do I go to from here?" and "Where would the next one help most?".
+
+**On the page** it could be a third choice beside "On average" and "Longest trip", for example "Quickest place", and the card would name the place: "Quickest: Göttingen, 48 min". The sum is the smaller of two numbers per place and part of the day, so one running number per tile is enough even for long lists. Not timed.
+
+**Would a visitor notice it, and miss it?** With two or three friends no, there it would only confuse: the map would show the homes themselves as the best places. With a list of branches yes. It should therefore only be offered for lists, or not be the first choice. Not tried on readers. **Kind:** suggestion; nothing built.
+
+**Where it breaks down.** Weights have no clear meaning here. The average over the day hides that another place may be quicker at another hour. The list of 49 is one list.
+
 ## Looked at and dropped
 
 - **Gains against the usual place** (the "status quo" of bargaining): colours for minutes saved against where one always meets. The page has it already: tap the usual place, then "Compare with here". Only abstracts read; not tried.
@@ -1355,3 +1384,4 @@ In `fair-division/`; needs `numpy`, `matplotlib`, a C compiler and Playwright.
 30. Striking out (section 35): `python3 strike_out.py <numbers> ../../docs/lists.json` (a few minutes).
 31. Rather somewhere else (section 36): `python3 break_away.py <numbers> ../../docs/lists.json` (under a minute).
 32. Joining up (section 37): `python3 travel_together.py <numbers> ../../docs/lists.json`; with real departures `travel_together_real.py <folder with full0.i32 of step 7> ../../docs/lists.json`, then `together_picture.py`.
+33. Quickest of many (section 38): `python3 whose_area.py <numbers> ../../docs/lists.json` (a minute), `area_picture.py <numbers> ../../docs/lists.json nearest_of_many.png`.
