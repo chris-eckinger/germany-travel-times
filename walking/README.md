@@ -73,7 +73,18 @@ Netherlands and Sweden were tried with the country's own paths alone, from the p
 
 `check_sea_walks.py` finds walks of both kinds in packed tiles. Give it the path map of the whole country and an outline without holes for lakes (Finland's has them, there it counts every lake as sea).
 
-**Lakes under the links of `connect_stops.py`.** An outline counts a lake as land, so a stop far from the paths could get a straight way across it. Name the map file and the finished folder as last arguments, then the program looks: Sweden 51 of 124 links led over more than 25 m of water, Finland 99 of 456. 31 and 59 go to another place on dry land now, 19 and 40 stay, because a bus gets to the stop by land. Only a ship stop without a dry way loses its link: Kungshättan in Sweden, none in Finland. It takes about two minutes, nearly all of it for reading the map file. Without these arguments everything is as before; the build scripts do not name them yet.
+**Lakes under the links of `connect_stops.py`.** An outline counts a lake as land, so a stop far from the paths could get a straight way across it. Name the map file and the finished folder as last arguments, then the program looks: Sweden 51 of 124 links led over more than 25 m of water, Finland 99 of 456. 31 and 59 go to another place on dry land now, 19 and 40 stay, because a bus gets to the stop by land. Only a ship stop without a dry way loses its link: Kungshättan in Sweden, none in Finland. It takes about two minutes, nearly all of it for reading the map file. For links of two countries, which have no water areas, `checks/links_over_water.py` names the straight ways over water, given the map files. Without these arguments everything is as before; the build scripts do not name them yet.
+
+**From the ship to the train** (`harbour_walks.py`, second rule). Footpaths reach 1 km, a station can be a little farther from the landing. Every ship stop gets walks of up to 3 km on paths to stops of trains, trams and undergrounds, only for lines it does not reach on foot yet. Tried on the published files; the gain is the day mean (Monday to Thursday) over all residents, from and to places at up to 28 stops of those ships:
+
+| | landings that gain a walk | new walks (both ways) | mean gain | residents with 5 minutes or more from at least one of the places |
+|---|---|---|---|---|
+| Finland | 7 of 204, nearly all in Helsinki | 182 | 0.29 minutes | 1,127,000 |
+| Sweden | 31 of 310, Stockholm and Göteborg | 294 | 0.05 | 263,000 |
+| Norway (path map not complete) | 6 of 846 | 18 | 0.04 | 113,000 |
+| Denmark | 10 of 28, Copenhagen | 78 | 0.01 | 63,000 |
+
+From random places nearly nothing changes (0.001 minutes or less). A leaner rule, only for landings without any train or tram within reach, gives nothing in Finland and a quarter in Sweden. No old walk changes. In Sweden 3 of 94 million day means got longer, by 5 seconds at most; the reason was not looked for.
 
 **Along a border** (`missing_stops_link.sh`, in `build_country.sh` the last part of "walking", so also in `link_pair.sh`): the same step for one link. The two countries are joined as the page joins them (`web/countries.js`), the places lie half along the border and half anywhere in both countries, and what is found goes into `link-tiles.bin`. The files of the two countries are not touched.
 

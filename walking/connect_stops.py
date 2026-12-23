@@ -58,7 +58,8 @@ for number, (latitude, longitude, _) in enumerate(stations.tolist()):
 if map_file and found:
     import gzip
 
-    import osmium
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from water_near import boxes_around, water_in
     sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "prep"))
     from container import read_container
     ship, by_land = np.zeros(len(stations), dtype=bool), np.zeros(len(stations), dtype=bool)
@@ -71,23 +72,14 @@ if map_file and found:
         hops = np.repeat(sails, day["trip_hops"].astype(np.int64))
         for mark, trips, rides in ((ship, sails, hops), (by_land, ~sails, ~hops)):
             mark[day["trip_first_station"][trips]] = mark[day["hop_arrival_station"][rides]] = True
-    boxes = shapely.STRtree([shapely.box(longitude - reach / np.cos(np.radians(latitude)), latitude - reach, longitude + reach / np.cos(np.radians(latitude)), latitude + reach)
-                             for reach in [FARTHEST_METRES / 111195] for latitude, longitude in ((stations["latitude"][number], stations["longitude"][number]) for number, _, _ in found)])
-    water, factory = [[] for _ in found], osmium.geom.WKBFactory()
-    for area in osmium.FileProcessor(map_file).with_areas(osmium.filter.TagFilter(("natural", "water"))).with_filter(osmium.filter.EntityFilter(osmium.osm.AREA)).with_filter(osmium.filter.TagFilter(("natural", "water"))):
-        try:
-            shape = shapely.make_valid(shapely.from_wkb(factory.create_multipolygon(area)))
-        except RuntimeError:                         # a broken outline in the map
-            continue
-        for at in boxes.query(shape).tolist():          # only the piece around the stop: a lake like Saimaa has a very long shore
-            water[at].append(shapely.clip_by_rect(shape, *boxes.geometries[at].bounds))
+    water = water_in(boxes_around(np.array([(stations["latitude"][number], stations["longitude"][number]) for number, _, _ in found]), FARTHEST_METRES), [map_file])
     kept, over_water = [], 0
     for at_stop, (number, node, metres) in enumerate(found):
         latitude, longitude = stations["latitude"][number], stations["longitude"][number]
         ends = np.c_[nodes[others[number], 1], nodes[others[number], 0]] / 1e7
         lines = shapely.linestrings(np.stack([np.broadcast_to([longitude, latitude], ends.shape), ends], axis=1))
         straight = np.hypot((ends[:, 0] - longitude) * np.cos(np.radians(latitude)), ends[:, 1] - latitude) * 111195
-        nearby = shapely.union_all(shapely.make_valid(water[at_stop]))
+        nearby = water[at_stop]
         shapely.prepare(nearby)
         dry = shapely.length(shapely.intersection(lines, nearby)) <= shapely.length(lines) * WET_METRES / np.maximum(straight, 1)
         place_of = next((at for at in np.flatnonzero(dry).tolist() if any(land.contains(lines[at]) for land in lands)), None)
