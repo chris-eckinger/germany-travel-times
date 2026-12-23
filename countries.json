@@ -391,6 +391,7 @@
    "walking_paths_url": "https://ftp5.gwdg.de/pub/misc/openstreetmap/download.geofabrik.de/europe-latest.osm.pbf",
    "sea_border": true,
    "ticket_rule": "nowhere",
+   "links_named_last": ["germany"],
    "links": [
     "latvia",
     "russia",
@@ -425,6 +426,7 @@
    "walking_paths_url": "https://ftp5.gwdg.de/pub/misc/openstreetmap/download.geofabrik.de/europe-latest.osm.pbf",
    "sea_border": true,
    "ticket_rule": "nowhere",
+   "links_named_last": ["germany"],
    "links": [
     "estonia",
     "lithuania",
@@ -459,6 +461,7 @@
    },
    "walking_paths_url": "https://ftp5.gwdg.de/pub/misc/openstreetmap/download.geofabrik.de/europe-latest.osm.pbf",
    "ticket_rule": "nowhere",
+   "links_named_last": ["germany"],
    "links": [
     "latvia",
     "belarus",
