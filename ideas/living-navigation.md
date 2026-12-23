@@ -40,6 +40,9 @@ Working note, 23 December 2026. All figures: Germany alone, Monday to Thursday, 
 | 32 | **When to stop looking** (animals leave a patch that no longer pays): how much quicker could any other place still be? | one line in the tile's card, no tile named | within the best colour a tile is typically 15 to 20 minutes behind the best for groups across the country, 6 for two workplaces; suggestion for the owner |
 | 33 | **Bats call rarely while the prey is far:** search exactly nearby and more coarsely for long trips | method | no: 2 to 7% fewer entries, no faster; dropped |
 | 34 | **Minutes as they feel** (some monkeys would rather wait, others rather travel): does the map change when waiting and walking count more? | check | hardly: at most 1.5% of the pairs of homes swap; the real minutes are enough |
+| 35 | **Deer still stop at the Iron Curtain:** is the former border in the timetable too? | story, picture | yes: about 9 minutes longer across it, and nowhere else when the line is moved |
+| 36 | **Honest signals:** an advert says "only 30 minutes" | check | the average with waiting is about 41 minutes; adverts still put homes in the right order |
+| 37 | **A safe detour:** 8 or 12 minutes for every change | check | 7 and 11 minutes more on trips of 60 to 90; the map stays the same |
 
 ## 1. A map in the head
 
@@ -566,6 +569,11 @@ Europe PMC (about 60 searches in titles and abstracts, each once for the most ci
 | Groups of unequal walkers (baboons), walking speed by age | two abstracts | idea 30 |
 | Sleep in flight (frigatebirds) | one abstract | idea 31 |
 | Remembered maps of a city, shaped by the line map | search excerpts of three papers | no trial; see the end of idea 34 |
+| Choosing a nest together (bees, ants) | two reviews or models, abstracts | "Enough votes" is covered by "Whose yes do you need first?" on the fair-division branch; see the end of idea 37 |
+| Choosing between places on the move (flies, locusts, fish) | one paper in full | not tried; see the end of idea 37 |
+| Learned routes and old barriers (deer, sheep, moose) | one abstract, press reports | idea 35 |
+| Honest signals; whether bees believe a dance | one abstract, search excerpts | idea 36 |
+| Stopover of migrating birds | one abstract | idea 37 |
 | How often bats call on approach | one abstract | idea 33 |
 | When to leave a patch (gerbils, people) | four abstracts | idea 32 |
 | Taxi drivers plan by neighbourhoods; bees misled by a third flower | two abstracts | nothing new: regions are in the search already; the decoys lead to no trial |
@@ -1196,3 +1204,73 @@ What changes with felt minutes, homes 30 to 120 minutes away:
 **Read along the way, no trial: maps in the head follow the line map.** In London the length on the tube map sways the choice of route twice as much as the travel time ([Guo 2011](https://econpapers.repec.org/RePEc:eee:transa:v:45:y:2011:i:7:p:625-639)). In Greater Paris people draw 15 landmarks more like the line map than like the real one, drivers too ([2024](https://link.springer.com/10.1007/s00426-023-01925-6)). Both as search excerpts. It is a good reason for this website: what people carry in their heads is neither distance nor time.
 
 Programs: `measure/words/felt.c`, `felt.py`.
+
+## 35. Deer still stop at the Iron Curtain. Do trains?
+
+**What animals do.** Between 2005 and 2011 red deer in the Bohemian Forest wore transmitters. Czech deer turned round where the fence had stood, though it was long gone and no living deer had seen it: calves learn the ways from their mothers ([press report](https://phys.org/news/2014-04-iron-curtain-barrier-deer.html), search excerpt; the study itself was not found). That routes are learned is shown by bighorn sheep and moose: brought to new land, they needed decades until they migrated again (found through PubMed: [Jesmer 2018](https://doi.org/10.1126/science.aat0985), abstract).
+
+**Question.** Timetables are habits too. Does a trip across the former inner German border take longer than one of the same length beside it?
+
+![Extra minutes across the former border](living-navigation/border.png)
+
+**Trial.** Mon-Thu, leaving 8:00 to 14:00, waiting included; 440 destinations, half of them within 40 km of the former border; homes drawn by residents, 10 to 50 km away, Berlin left out.
+
+| Distance | same state | other state | across the former border |
+|---|---|---|---|
+| 10 to 20 km | 81 min | 91 | 127 |
+| 20 to 30 km | 104 | 107 | 147 |
+| 30 to 40 km | 123 | 129 | 170 |
+| 40 to 50 km | 141 | 144 | 186 |
+
+- **Most of the 40 minutes is the thinly settled land,** not the border. Compared at the same distance and with as many residents around both ends, **9 minutes remain (6 to 13)**; 10,000 pairs, 223 destinations.
+- **Cross-check:** the same line moved sideways by 15 to 75 km gives between 20 minutes less and 2 more. Only the true place stands out.
+- A second way of comparing gives 8 minutes (5 to 12). **For all other state borders it gives 5 (2 to 9).** So a part of it, perhaps half, is what any state border costs; the two ranges overlap.
+- Leaving 8:00 to 20:00 gives 9 minutes as well (5 to 13), but there most pairs drop out, because the last bus goes before 20:00.
+
+**What it is good for.** No new button. It is a story that shows in one picture what the map can see: for the start page, for a newspaper, or for the first message about the website. A suggestion for the owner.
+
+**Limits.** Hills and rivers (Harz, Rhön, Elbe) run along parts of the border and are not taken out; moving the line removes only what lies equally beside it. 10% of the pairs across have no trip at some time of the morning and are left out (3% beside it). Destinations are stops, changes take 3 minutes.
+
+Programs: `measure/words/border_prep.py`, `honest.c` (last number 73), `border.py`, `border2.py`, `border_chart.py`. State shapes: Natural Earth (public domain), not in the repository.
+
+## 36. "Only 30 minutes to the centre"
+
+**What animals do.** A signal stays honest where cheating is costly or can be checked. Experienced bees that watched a dance mostly ignored the place it named and flew where they had found food themselves, in 93% of the cases (found through PubMed: [Grüter 2008](https://doi.org/10.1098/rspb.2008.0186), abstract).
+
+**Here.** An advert for a home can name the quickest trip of the day, without the wait. The map shows the average with the wait. How far apart are they? (20,000 homes, 80 destinations, Mon-Thu, 8:00 to 20:00.)
+
+| Quickest trip | average on the map: half of the homes / every tenth above | trips at most 5 min slower than the quickest: share of the day |
+|---|---|---|
+| 10 to 20 min | 22 / 30 | 99% |
+| 20 to 30 | 35 / 45 | 88% |
+| 30 to 45 | 52 / 64 | 66% |
+| 45 to 60 | 71 / 84 | 50% |
+| 60 to 90 | 100 / 118 | 41% |
+
+- **"30 minutes" means about 41,** more than 45 for every fourth home.
+- **The order is right all the same:** a home that is 10 or more minutes better in the advert is the slower one on average in only 2% of the pairs.
+
+**Result:** nothing to build. But visitors will compare the map with an advert or a journey planner and find it a third too slow. The explanation that the wait is included is worth its place.
+
+## 37. A safe detour
+
+**What animals do.** They take a longer way if it is safer. Birds before the desert weigh the same: leave a poor resting place quickly, unless they are too weak to look for a better one (found through PubMed: [Domer 2021](https://doi.org/10.1111/1365-2656.13581), abstract).
+
+**Here.** Somebody who fears missing a train plans 8 or 12 minutes for every change instead of 3. Extra minutes, half of the homes / every tenth above:
+
+| Average trip | 8 min | 12 min |
+|---|---|---|
+| 30 to 60 min | 4 / 9 | 7 / 13 |
+| 60 to 90 | 7 / 14 | 11 / 20 |
+| 90 to 120 | 9 / 17 | 16 / 27 |
+| 2 to 4 h | 12 / 24 | 22 / 39 |
+
+**The map stays the same:** 0.6% and 1.3% of the pairs of homes swap; a group of four that goes by the normal map loses 0.3 and 0.7 minutes. Dropped as a setting. It answers a likely question, though: "and if I want time to change?" About 10% more.
+
+**Thought of and not tried**
+- **Decide on the way** (flies, locusts and young fish head for the middle between two goals and choose only when the angle gets wide; found through PubMed: [Sridhar 2021](https://doi.org/10.1073/pnas.2102157118), full text): how far can two people travel before they must choose between two places? Needs the ways, not only the times.
+- **"No entry" marks** (Pharaoh's ants mark branches that lead nowhere; PubMed: [Robinson 2005](https://doi.org/10.1038/438442a), abstract): cross out areas already ruled out in a search for a home. Comes close to a shortlist, which the specification does not want.
+- **Enough votes** (bees and ants move once enough scouts stand at one nest; PubMed: [Visscher 2007](https://doi.org/10.1146/annurev.ento.51.110104.151025), [Masuda 2015](https://doi.org/10.1098/rsos.140533), abstracts): is on the fair-division branch already.
+- **Borders in the head** (people place cities by their state, [Stevens and Coupe 1978](https://cindy.informatik.uni-bremen.de/www3/www.sfbtr8.spatial-cognition.de/aigaion/index.php/publications/show/2203.html), search excerpt): a guessing game across state borders. "Guess first" is on the games branch already.
+
+Programs: `measure/words/honest.c` (last numbers 180, 480 or 720 and 145), `honest.py`.
