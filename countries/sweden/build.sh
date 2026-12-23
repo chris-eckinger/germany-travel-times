@@ -1,7 +1,7 @@
 #!/bin/bash
 # Builds Sweden alone, without Germany's files and without joining it to a neighbour. countries/sweden.md says what and why.
 #
-#   countries/sweden/build.sh [graph|tiles|timetable|water|walking|strip|pack] ...      without a step: all of them, in this order
+#   countries/sweden/build.sh [graph|tiles|timetable|water|walking|missing|strip|pack] ...      without a step: all of them, in this order
 #
 # Needs in data/sweden/raw: timetable.zip, openstreetmap.osm.pbf and kontur_population.gpkg (addresses in countries/sweden.md),
 # Python packages duckdb, h3, numpy, osmium, scipy, shapely, and Rust. 14 GB of memory; "water" must run alone.
@@ -9,7 +9,7 @@ set -euo pipefail
 cd "$(dirname "$0")/../.."
 data=data/sweden; work=$data/work; relation=52822
 mkdir -p "$work/tmp" "$data/built"
-for step in ${*:-graph tiles timetable water walking strip pack}; do
+for step in ${*:-graph tiles timetable water walking missing strip pack}; do
   echo "== sweden: $step"
   case $step in
     graph)
@@ -38,7 +38,10 @@ for step in ${*:-graph tiles timetable water walking strip pack}; do
       for kind in weekday friday saturday sunday; do
         python3 -I prep/build_service_day.py "$work/feed.duckdb" "$work/tmp" $kind "$data/built" sweden "sweden=$work/land.geojson" & pids+=($!)
       done
-      for pid in "${pids[@]}"; do wait "$pid"; done ;;
+      for pid in "${pids[@]}"; do wait "$pid"; done
+      # the ships to Gotland close their check-in 20 minutes before (countries/ship-check-in.json)
+      rm -rf "$data/built-check-in"; python3 -I prep/ship_check_in.py sweden "$data/built" "$data/built-check-in"
+      rm -rf "$data/built"; python3 -I prep/unpack_built.py "$data/built-check-in" "$data/built"; rm -r "$data/built-check-in" ;;
     water)
       python3 -I walking/leave_out_water.py "$data/raw/openstreetmap.osm.pbf" "$work/walk_graph" "$work/land.geojson" "$work/tiles" "$work/tiles_on_land" "$data/built/stations.raw.bin" ;;
     walking)
@@ -47,6 +50,9 @@ for step in ${*:-graph tiles timetable water walking strip pack}; do
       python3 -I countries/sweden/count_island_paths.py "$work/connected_graph" "$work/land.geojson" "$work/island_graph"
       # farther stops and changes on foot are chosen by line, so the service days come first; writes $work/lines/own_stations.bin beside the tables
       walking/walks_by_line.sh "$data/built" "$work/island_graph" "$work/tiles_on_land/tiles.bin" "$work/lines/walk" ;;
+    missing)     # stops the lists lack (walking/README.md, "Missing stops"); once per build of the walks
+      rm -rf "$work/missing"
+      ROUNDS=10 CHECK=1 walking/missing_stops.sh "$data/built" "$work/island_graph" "$work/tiles_on_land/tiles.bin" "$work/lines/walk" "$work/tiles_on_land/population.bin" "$work/missing" ;;
     strip)       # the paths near the land border and around every port with a ferry abroad (Ystad, Trelleborg, Malmö, Helsingborg, Halmstad,
                  # Göteborg, Strömstad, Karlshamn, Karlskrona, Nynäshamn, Stockholm, Kapellskär, Grisslehamn, Umeå)
       python3 -I walking/border_strip.py pack "$work/walk_graph" "$work/land.geojson" "$work/border-strip.bin" 55.427,13.826 55.372,13.156 55.619,13.000 \
