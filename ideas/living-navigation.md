@@ -23,7 +23,7 @@ Working note, 23 December 2026. All figures: Germany alone, Monday to Thursday, 
 | 15 | **Has something silently gone missing?** (fourth field: quality control in factories) Compare every new timetable with the last one before it goes out | check while preparing the data | counting trips per small area takes a second and finds missing or shifted buses in all 24 tests; twelve searches are only needed for lost walks |
 | 16 | **Predict each walk from the neighbours** (fifth field: laser scanning, image formats) | method | Germany's walking files 62 to 24 MB without loss, tiles ready after 13 instead of 27 s at 20 Mbit/s; for the always-on page walks in steps of 10 s: 129 to 103 MB, 99.97% of the hours in the same colour step | works; not in the page |
 | 17 | **What do the lost trips have in common?** (sixth field: how doctors trace an outbreak) | check while preparing the data | names the cause of Germany's lost on-demand buses by itself (89 times as often, 77% of the losses), is silent about it after the repair and in 20 other countries; 20 seconds per kind of day |
-| 18 | **The same train in two files** (map makers: decide by place and time, let a third trait judge) | joining countries | trains listed twice on a weekday 61 → 30, no ride lost; train numbers confirm the merges; joining Finland and Norway in 5 seconds instead of over 10 minutes; as a patch, `living-navigation/joining.patch` |
+| 18 | **The same train in two files** (map makers: decide by place and time, let a third trait judge) | joining countries | trains listed twice on a weekday 61 → 28, no ride lost; train numbers confirm the merges; joining Finland and Norway in 5 seconds instead of over 10 minutes; as a patch, `living-navigation/joining.patch` |
 
 ## 1. A map in the head
 
@@ -689,7 +689,7 @@ A trip that is there twice with the same times does no harm to travel times. Onl
 | A train one file cuts in two at the border keeps its own times at home | Hamburg - København: 5 trains fewer |
 | Check-in for the Dutch Eurostars | 10 departures 30 minutes earlier, no arrival changed; 9 of 10 are then recognised as the same train |
 
-All 31 links and 5 groups were built again. Trains listed twice: 61 → 30 on a weekday, 64 → 28 on Friday; buses 69 → 53 and 86 → 53. `checks/countries_lost.py`: 0 rides lost or slower. 23 links are the same byte for byte.
+All 31 links and 5 groups were built again. Trains listed twice: 61 → 28 on a weekday, 64 → 30 on Friday; buses 69 → 53 and 86 → 69. `checks/countries_lost.py`: 0 rides lost or slower. 23 links are the same byte for byte.
 
 **A witness that was not asked before: the train number.** The joining does not use it. Of 848 merged pairs of trains with a number in both files, 790 have the same one and 57 are renumbered in a regular way (the next number at the border of Luxembourg, digits in front). The last one (910 and 19919) leaves Lille at 10:08 and has the same stops at the same minutes. So no false merge was found. Germany's file has no train numbers, so its links are not covered. `checks/countries_numbers.py` (in the patch) does this for all links and days in 12 seconds and also finds trains left twice.
 
