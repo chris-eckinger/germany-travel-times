@@ -50,7 +50,7 @@ State: 23 December 2026. Joined with Sweden, Denmark, Germany and Finland, ready
 - **Lines that end at New Year:** one is to be carried on, airport bus FB55. `lines_that_end.py` (branch `claude/ideas-medical-imaging`) found seven on 23 December 2026. The file holds only part of the trips before 21 December, so the days to compare with are 22 and 23 December.
   - Vy Bus4You 300, 500 and 700 stop on 27 December or 2 January and are left out: most likely extra coaches for the holidays. The Swedish file has no trip of them in January either, and there each departure runs on only 1 to 5 days between 20 December and 2 January. The regular lines 600, 400 and 200 serve the same places and go on to March. Not confirmed by the operator, whose sites give no timetable or refuse programs.
   - Farte M1S (Langesund) stops on 23 December and is left out: line M1 keeps its 139 trips a day, and the stops go from 64 trips to 43.
-  - **Airport bus FB55 (Bergen airport - Flesland quay) is to be carried on, not done yet.** It stops on 23 December, and its stop at the quay (60.2915, 5.2058) loses all its trips. [Skyss](https://www.skyss.no/reise/flyplassar/) names it as a regular line, and the boats it waits for (2075, 2080) keep their times in January. It gets the 10 trips of Tuesday 22 December from Monday to Friday; the file has no weekend for it. The stop is a new station and goes in with the next walks. Not confirmed by a timetable for January.
+  - **Airport bus FB55 (Bergen airport - Flesland quay) is carried on** with `prep/add_ended_lines.py`: its 10 trips of Tuesday 22 December, on our Thursday and Friday; the file has no weekend for it. Else its stop at the quay would have no trip. [Skyss](https://www.skyss.no/reise/flyplassar/) names it as a regular line, and the boats it waits for (2075, 2080) keep their times in January. The stop is station 50,681, the last one. Not confirmed by a timetable for January.
   - Not real losses: an outdated second copy of the ferry Lauvvik - Oanes (the winter timetable is there and is the [operator's](https://hogsfjordferja.no/ruteplan-priser/)), and extra December trips of bus M1 in Kristiansand.
 - **Ferries abroad:** only Fjord Line, Bergen–Stavanger–Hirtshals–Kristiansand and back. Missing: Color Line (Oslo–Kiel, Larvik–Hirtshals, Sandefjord–Strömstad), Oslo–Denmark, and whatever else its operators do not give to Entur. The border strip has the ports of Oslo, Sandefjord, Larvik, Kristiansand, Stavanger and Bergen, so these ferries can be joined later. The positions of Sandefjord, Larvik, Kristiansand and Bergen are approximate.
 - `links` names Sweden, Finland, Denmark and Germany. Russia is left out: no trips in the file.
@@ -136,4 +136,14 @@ Some places are linked to the rest of the country on other weekdays only. `line_
 - **Left out by hand:** bus 240 to Ruten Fjellstue and Kamfoss. It goes there only from 18 January to 2 April, and its stops there have no trip on any of the four days.
 - **Stay cut off by the rule** (fewer than three days a week): for example Berle (bus 265, Friday only) and Gjesvær and Skarsvåg (FLEKS815, Tuesday only). Hilstad has a way out only on Friday and Sunday.
 - **Done with** `prep/add_line_days.py` on the finished files, so no other trip and no station got another number. All 60 trips compared with the timetable file by a separate reader: every stop and time equal.
-- **Still to do:** walks and links were not made anew; the links' `built-for.json` name the Thursday before this change.
+- **Still to do:** the links; their `built-for.json` name the files before this change.
+
+## Walks with the missing stops, 23 December 2026
+
+Made with `walking/walks_by_line.sh` and `walking/missing_stops.sh` (10 rounds) on the same path network and tiles, then `pack_own_tables.py`, then `keep_earlier_walks.py`.
+
+- **Residents 10 minutes or more too slow** for an average place: 325,000 before the step, 102,000 after; for at least one of 12 places 2,176,000 and 637,000. The program counts large and small tiles together, so these are not numbers of people.
+- 5,507,494 walks became 6,299,813, footpaths 105,472 became 105,478; the tile files 19.9 MB became 21.8 MB.
+- **Against the published version:** 10 random places, Thursday and Sunday, both directions: no tile is slower. 6,059 earlier walks were put back; 7 walks that came out longer keep the earlier time.
+- **Checked:** 25 added walks at random, calculated again on the path network by a separate program: all equal to a few seconds.
+- **`check_tables.py` reports "a 'beyond' entry is not among the nearest few":** at 330 tiles the step adds a stop nearer than one the first search chose (382 walks). There a tile or a stop touches two separate pieces of the path network. Harmless, but `missing_stops.sh` ends with an error.

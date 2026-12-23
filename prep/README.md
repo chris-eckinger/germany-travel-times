@@ -41,6 +41,8 @@ After changing the dates in `select_service_days.py`, run every later command ag
 | `select_service_days.py` | Chooses the trips of the four kinds of day and cuts them into hops. |
 | `line_days.py` | Part of `select_service_days.py`: single lines that take trips of another date, for places that have no way out on ours. The list is `line_days` of the country in `countries.json`; `build_country.sh` hands it on by itself (`line_days=<country>`), Germany's command above needs `line_days=germany` once there is a list. |
 | `add_line_days.py` | The same on a country's finished files: adds the trips of `line_days` behind the others, so no trip or station gets another number. Needs the country's `feed.duckdb` after `select_service_days.py`. For countries without the Deutschlandticket |
+| `add_ended_lines.py` | Carries on single lines whose calendar ends before our days (`ended_lines` in `countries.json`), also on finished files; before the walks |
+| `check_update.py` | Compares a country's new days with the published ones: stop calls lost by area and by cause |
 | `thinned_lines.py` | Part of `select_service_days.py`: which lines take their trips from the fill day. Prints every line in question and what decided it; read the list. |
 | `cut_trips.py` | Part of `select_service_days.py`: joins trips that the feed cuts in two at a border point. |
 | `wrong_places.py` | Part of `select_service_days.py`: stops that the feed puts in a wrong place. Prints every correction and every jump it could not explain; read them. |

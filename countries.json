@@ -551,6 +551,9 @@
     "Ferries from Norway to Denmark, Germany and Sweden do not count yet, for example Kristiansand to Hirtshals and Oslo to Kiel.",
     "“D-Ticket only” counts nothing in Norway."
    ],
+   "ended_lines": {
+    "NWY:Line:162be4c3-a921-58b8-8b29-0e48acf04d74": {"date": "20261222", "kinds": ["weekday", "friday"]}
+   },
    "line_days": {
     "weekday": {
      "ATB:Line:2_490": "20270111",

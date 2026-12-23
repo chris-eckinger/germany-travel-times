@@ -74,3 +74,11 @@ Made with `walking/walks_by_line.sh` (branch `claude/research-reader`, b704f7d) 
 - **Nothing lost:** every walk and footpath of the version before is still there. None has another time.
 - **Independent program** (`check_against_plain_search.py`): 20 random tiles and 20 random stations, no difference. It looks 4 km around a tile, so tiles with farther lists were skipped (1,149).
 - **Open water:** measured again by exact geometry, no straight piece of a walk crosses more than the rule allows (100 m; 600 m from a tile whose centre lies in the sea).
+
+## Walks with the missing stops, 23 December 2026
+
+Made with `walking/missing_stops.sh` (10 rounds) after `walks_by_line.sh`, on the same path network and tiles.
+
+- **Residents 10 minutes or more too slow** for an average place: 52,800 before the step, 18,300 after; for at least one of 12 places 340,800 and 55,800 (large and small tiles counted together).
+- 413,260 walks became 458,288, the footpaths stay; 2.28 MB became 2.38 MB.
+- **Against the published version:** 12 random places, Thursday and Sunday, both directions: no tile is slower. No earlier walk is lost.
