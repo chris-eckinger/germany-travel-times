@@ -176,7 +176,7 @@ At most one step off: 99% or more in every row. The table is smaller (0.2 MB) an
 |---|---|---|---|---|
 | 21% | 66% | 88% | 87% | 95% |
 
-So it must never colour the surroundings of a place. The table of stations is no better there (26% and 59%).
+So on its own it must never colour the surroundings of a place; the cure is below (nesting). The table of stations is no better there (26% and 59%).
 
 **Together with finished places** (cells, not rounded): replace the estimate by the exact values place by place. ESN list 97.4% with none finished, 97.8% with 8, 98.5% with 24. Shifting the rest by the average error of the finished ones makes it *worse* (96.5% with 8); leave that out.
 
@@ -191,12 +191,24 @@ The commonest colour alone gets 49% here for one place. Trips are longer, so the
 
 **Small improvement from seismology:** multiply the base time by the correction instead of adding it. 32 patterns: 91.1 to 91.8% for one place, 96.6 to 97.1% for 8, under one hour 18 to 27%. Costs nothing; not yet in the tables above.
 
+**The cure for the weak spot: nesting.** Weather services set a fine regional model into a coarse one for the whole world and take from the coarse one only what lies outside ([regional climate models](https://doi.org/10.1029/98jd02072), 1999, abstract only). Here: exact values around the place, patterns beyond. Germany, one place, 32 patterns with the multiplied correction, not rounded:
+
+| Exact up to | Tiles inside | Whole map right (worst place) | Under 1 h | 1 to 2 h | 2 to 4 h |
+|---|---|---|---|---|---|
+| nowhere | 0% | 92% (86) | 27% | 69% | 88% |
+| 30 km | 2% | 93% (87) | 100% | 86% | 89% |
+| **50 km** | 4% | **93%** (87) | 100% | 95% | 91% |
+| 100 km | 10% | 94% (88) | 100% | 100% | 95% |
+| 150 km | 19% | 95% (91) | 100% | 100% | 98% |
+
+With one rounded correction per tile about 0.7 points less, worst place 72 to 78%. The search in a place's own region would supply the exact part: 16 places took 2.5 s there against 25.7 s in all regions (measured by the faster-search session, one engine, native). In this trial the exact part was cut out of the full result; the own-region search and the two together in the page are **not tested**.
+
 **Parts of the day from the same file** (tried after the tide tables: few constants per harbour, one shared clock): one extra correction per tile and per place for each part gives 76% in the morning, 78% midday, 73% in the evening, 80% at night for one place; ESN list 83 to 93%. Even the *exact* day value with the same corrections gets no further, so other hours need their own patterns.
 
 **What it would mean.** The whole map in its nearly final colours before the first search has finished, for any list, and while a pin is dragged. The exact values then replace it. For lists it would make the quick searches of 1c unnecessary as a first picture; 1c stays better where the numbers must be close.
 
 **Where it breaks down**
-- Near the place, see above.
+- Near the place, unless the surroundings are calculated exactly first.
 - It is an estimate: no minutes in the tile card, no ranking, no "best place" from it. Hurricane maps show how easily a picture of something uncertain is misread ([2004 season](https://doi.org/10.1175/bams-88-5-651), abstract only).
 - "No connection" is not in it. Tiles without connection in a counted hour were left out of the comparison and need a small list of their own.
 - Every kind of day and D-Ticket need their own file, or shared patterns; the parts of the day are fixed at the default. **Not tested:** other days, D-Ticket, other hours, the browser, a phone.
@@ -252,6 +264,12 @@ English, Chinese and Japanese: travel-time tables and their compression, swappin
 | Compressed big tables | Japan 2011 (abstract), HierX 2026 (text), tables in blocks [2025](https://doi.org/10.1093/gji/ggaf230) (abstract) | Near exactly, far in summary. Open: a table in blocks by distance instead of one set of patterns |
 | Updating a forecast without a new run | [2026](https://arxiv.org/abs/2609.12274), [2025](https://arxiv.org/abs/2511.12620) (abstracts) | Tried as "shift the estimate by the finished places": worse |
 | Fine maps from coarse ones | overview by search (list) | The fixed correction per tile in 1d |
+| Fine models inside coarse ones | overview 1999, Europe 1995 (abstracts), "Big Brother" experiment 2002 (list) | Nesting in 1d: exact near, patterns far |
+| Finer grid only where needed | the classic of 1989 (abstract), 1984 (list) | Same thought as nesting; the page already has regions |
+| Seismic noise | 14 titles (list) | Two stations that hear the same noise give the travel time between them. We can calculate it directly; nothing to carry over |
+| Backwards runs (adjoints) | 9 titles (list) | Known here as the search in the opposite direction |
+| Few members for many | 15 titles (list), a representative choice of climate years [2026](https://arxiv.org/abs/2605.15958) (list) | Already in 1 |
+| Reading large climate archives | 12 titles (list) | Compression with a guaranteed error; belongs to the storage session |
 | Tides | regularised harmonics 2022 (list) | Few constants per place and one shared clock: tried for the parts of the day, weak |
 | Extra measurements where they matter | review [2016](https://doi.org/10.1175/bams-d-14-00259.1) (abstract): gain on average below 10% | A warning not to expect much from placing control tiles cleverly |
 | Cheap model corrected by few expensive runs | review [2016](https://arxiv.org/abs/1609.07196) and new ones (list) | Already in 1 |
@@ -260,8 +278,8 @@ English, Chinese and Japanese: travel-time tables and their compression, swappin
 | Showing uncertainty | hurricane cone 2007, 2015, 2020 (abstracts) | An estimate is easily misread; see 1d |
 | Chinese | travel-time tables (OpenAlex, titles and abstracts) | One hit, an unrelated warning program |
 
-**Open:** ensemble design, reanalysis, adjoint methods, seismic noise, ocean models, Chinese journals beyond OpenAlex.
+**Open:** patterns that move (extended and rotated), analogue forecasts, ocean and ice models, volcano and landslide warning, Chinese and Japanese journals beyond OpenAlex.
 
 ## Running it
 
-Needs the folder written by `trials/search/export_inputs.mjs` (branch `claude/research-search`) as `in/`, `places.txt` with the tile numbers of the list, and the three C programs compiled from the project folder with `trials/search/inputs.h` on the include path. `run.sh KIND DIRECTION` makes the full comparison (kind 0 to 3; 0 to, 1 from); `plan.py` holds the method; `many_draws.py` reads the output of `sample.c`; `combo.c` and `combo.py` belong to 1b, `night_later.py` to 2. `inputs2.h` is the search session's `inputs.h` with switches for D-Ticket only (`DT`) and the limit into tomorrow (`TOM`). `regions/` belongs to 1c: `places.py`, `bands.c` (every place once per direction), `plan.py` (choice, colours, and `plan.json` for the browser), `timing.js` (seconds, on the trial page's folder), `few_controls.py`, `no_connection.py`, `swap.py`; `WORK` names the work folder, `TRIAL` the trial page's folder. The scripts are trial code, as they were run. `patterns/` belongs to 1d: `cells.mjs`, `pop.mjs` (cells, residents), `rows.c` and `searches.sh` (the searches), `fit.py` (the method), `same_test.py` (trial 1; needs the published file of living navigation as `hub.bin`), `file_size.py` (trial 2), `offsets.py`, `mixed.py`, `multiplied.py`, `parts_of_day.py`, `countries.py` (trial 3). The draws of places and tiles were typed by hand and are not in a file.
+Needs the folder written by `trials/search/export_inputs.mjs` (branch `claude/research-search`) as `in/`, `places.txt` with the tile numbers of the list, and the three C programs compiled from the project folder with `trials/search/inputs.h` on the include path. `run.sh KIND DIRECTION` makes the full comparison (kind 0 to 3; 0 to, 1 from); `plan.py` holds the method; `many_draws.py` reads the output of `sample.c`; `combo.c` and `combo.py` belong to 1b, `night_later.py` to 2. `inputs2.h` is the search session's `inputs.h` with switches for D-Ticket only (`DT`) and the limit into tomorrow (`TOM`). `regions/` belongs to 1c: `places.py`, `bands.c` (every place once per direction), `plan.py` (choice, colours, and `plan.json` for the browser), `timing.js` (seconds, on the trial page's folder), `few_controls.py`, `no_connection.py`, `swap.py`; `WORK` names the work folder, `TRIAL` the trial page's folder. The scripts are trial code, as they were run. `patterns/` belongs to 1d: `cells.mjs`, `pop.mjs` (cells, residents), `rows.c` and `searches.sh` (the searches), `fit.py` (the method), `same_test.py` (trial 1; needs the published file of living navigation as `hub.bin`), `file_size.py` (trial 2), `offsets.py`, `mixed.py`, `multiplied.py`, `parts_of_day.py`, `nested.py`, `countries.py` (trial 3). The draws of places and tiles were typed by hand and are not in a file.
