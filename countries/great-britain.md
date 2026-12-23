@@ -20,8 +20,8 @@ State on 23 December 2026: **complete, buses and trains, all sources cleared for
 ## Gaps
 
 - About a third of FlixBus.
-- **Eurostar** is left out here: it is in France's open file, and Network Rail writes its times abroad in local time.
-- Ships to the Isle of Man, the Isles of Scilly and the Channel Islands, to France, Spain and Belgium, and Larne, Birkenhead, Liverpool and Heysham to Ireland. Network Rail lists **only one ship a day each way** between Cairnryan and Belfast; there are more.
+- **Eurostar** is left out here: it comes with France's open file (see "Joining with France"), and Network Rail writes its times abroad in local time.
+- Ships to the Isle of Man, the Isles of Scilly and the Channel Islands, to Spain and Belgium, and Larne, Birkenhead, Liverpool and Heysham to Ireland. Network Rail lists **only one ship a day each way** between Cairnryan and Belfast; there are more.
 - The Isle of Man and the Channel Islands themselves.
 - 94 timing points have no position in NaPTAN. 8,643 calls there are left out, mostly bus stops of rail replacement and airport buses (Edinburgh Airport, Heathrow).
 - The source has no change times per station, so the general ones hold.
@@ -70,7 +70,7 @@ About 10,500 weekday trips (2%) still have a neighbour on the same line and way 
 
 ## Impossible times
 
-Some bus operators give all stops between two timed points the time of one of them: five kilometres in 0 minutes, then ten minutes to the next corner. `spread_times.py` corrects this on the 195 trips where a ride of more than 3 km would be faster than 150 km/h even with a minute added (the limits of `checks/wrong_stations_live.py`): between the two nearest published times that fit, the calls are spread by distance. 410 calls moved, by 7 minutes on average and at most 15; those times are calculated, not published. Two trips of school bus 655 (two stops, 6.5 km, 0 minutes) are left out. Shorter rides with the same fault stay as published. `wrong_stations_live.py` leaves out trips on which more than half the rides take no time, as on-demand buses; in Great Britain most of those are ordinary buses, so `spread_times.py` looks at them too. Only the on-demand areas in Lincolnshire stay as they are.
+Some bus operators give all stops between two timed points the time of one of them: five kilometres in 0 minutes, then ten minutes to the next corner. `spread_times.py` corrects this on the 195 trips where a ride of more than 3 km would be faster than 150 km/h even with a minute added (the limits of `checks/wrong_stations_live.py`): between the two nearest published times that fit, the calls are spread by distance. 410 calls moved, by 7 minutes on average and at most 15; those times are calculated, not published. Two trips of school bus 655 (two stops, 6.5 km, 0 minutes) are left out. The same is done where several short rides together cover 5 km or more as fast: 860 more calls on 118 trips, by 6 minutes on average and at most 19. Shorter stretches with the same fault stay as published. On more than half the rides of some ordinary buses the clock stands still, because their stops are less than a minute apart; `wrong_stations_live.py` tells them from on-demand buses. Only the on-demand areas in Lincolnshire stay as they are.
 
 ## Stations
 
@@ -104,23 +104,31 @@ Some bus operators give all stops between two timed points the time of one of th
 
 ## Joining with Ireland
 
-`countries/british-isles/join.sh` writes `data/great-britain/link-ireland/`; the result is in `country-data/great-britain/link-ireland/`. It belongs to exactly these service days of both countries (`built-for.json`). In `countries.json` Great Britain must stand after Ireland, because the later country holds the link.
+`countries/british-isles/join.sh` writes `data/great-britain/link-ireland/`; the result is in `country-data/great-britain/link-ireland/`. It belongs to exactly these service days of both countries (`built-for.json`). In `countries.json` Great Britain must stand after Ireland and France, because the later country holds the link.
 
 - **Ships, each way per day:** Dublin Port Terminal 1 to Holyhead 2, Terminal 2 to Holyhead 4, Rosslare to Fishguard 2, Belfast to Cairnryan 1. They are in Great Britain's own timetable, whole.
-- **Walks:** 28 footpaths between stops of the two countries: at the ports from the quay to the stops of the Irish buses, and in Ayr. 76 tiles near the Irish ports get the quay in their list, and 20 tiles in Ayr the coach stop that only the Irish file has.
+- **Walks:** 28 footpaths between stops of the two countries: at the ports from the quay to the stops of the Irish buses, and in Ayr. 66 tiles near the Irish ports get the quay in their list, and 20 tiles in Ayr the coach stop that only the Irish file has.
 - **The coach Belfast to Glasgow** (Ulsterbus 923, three a day each way with the ship) stays whole. Two trips a day that only run inside Scotland are dropped by the general rule, because Great Britain's file does not know them.
 - Five stations are the same in both countries: two at Port Rodie (Stranraer), Stena Terminal, Buchanan Bus Station, Rosslare Europort.
 - **Saturday:** Great Britain shows 9 January, Ireland 2 January. The coach is Ireland's, the ships are Great Britain's, so no trip is put together from two dates.
 
+## Joining with France
+
+`countries/british-isles/join.sh france` makes `data/great-britain/link-france/` in about four minutes, from the repository alone; `join.sh ireland` does the same for Ireland. The result is in `country-data/great-britain/link-france/`. It was made from France's data of 23 December 2026 with the finished links (`country-data/france/` at 651ae42 with 0732822 over it) and holds for exactly those days (`built-for.json`). When the days of either country change, run it again. It needs `walking/unpack_country.py` with the choice of a border strip and France's entry in `countries.json`, both from France's branch.
+
+- **Eurostar comes from France's file alone** (`LEFT_OUT` in `read_network_rail.py` keeps operator ES out here): on a weekday 12 trains each way Paris, 5 Amsterdam, 3 Brussels, all to St Pancras, none to Ebbsfleet or Ashford. The rule takes France's station for "London St Pancras International LL" (117 m) and the bus stop in front; the main station (130 m) is a footpath away, as in Britain's own data.
+- **No trip is in both files**, so none is replaced or dropped, and `countries_lost.py france great-britain` ends with 0.
+- **Coaches (FlixBus) come from Britain's file alone;** France's has none. They stop at Calais, Dunkerque, Lille, Paris Bercy and Disneyland. The paths around Paris are in `country-data/great-britain/border-strip-paris.bin` (25 km around both stops, OpenStreetMap extract of Ile-de-France, openstreetmap.fr, 17 December 2026, ODbL).
+- **Ships (France's file):** Portsmouth, Poole and Newhaven. Poole has no stop within the 500 m of an ordinary footpath, so it stands in `countries/terminals.json`.
+- **Not joined:** France's ships to Rosslare. Its position there lies in the village, about 950 m from the quay and 1.5 km on foot from the station. It has to be corrected in France's data; then Ireland and France can be joined.
+- **Check-in is not contained.** Eurostar closes its gates long before departure, ships and coaches too. The page counts the ordinary change time, so some connections it shows cannot be caught.
+- **Licence:** the link holds station pairs and walks made from France's timetable, so it is offered under ODbL 1.0 like France's own data.
+- **In the page** (local copy of the live site, phone size, weekday, average with waiting): Paris - London 197 minutes, London - Paris 194, Paris - Manchester 368, Paris - Edinburgh 546, London - Lille 190. No tile gets slower from Paris, London, Calais or Portsmouth (`slower_tiles.js ireland,france,great-britain`).
+
 ## For the joins still to come
 
-Looked at on 23 December 2026, with the files that were live then and France's from its own branch:
-
-- **Eurostar** was left out of Network Rail's file on purpose (`LEFT_OUT` in `read_network_rail.py`, operator ES) and comes from France's file: on a weekday 12 trains each way Paris, 5 Amsterdam, 3 Brussels. All stop in Britain only at St Pancras (none at Ebbsfleet or Ashford). France's station lies about 130 m from "London St Pancras International" and 117 m from "... LL" (the Thameslink platforms): it belongs to the first. Check-in closes well before departure; the ordinary change time does not contain that.
-- **Coaches (FlixBus):** 36 to 48 of Britain's trips a day run on the mainland. **Only Germany's file has some of them too:** 3 to 5 a day, from Dover on (London - München, Prague, Hamburg, Warsaw), at every shared stop to the minute. France's file has no FlixBus, and those of the Netherlands, Belgium, Luxembourg, Denmark, Czechia and Slovakia have none of these trips.
-- **Rule:** the same coach is one that matches at two or more stops at least 30 km apart, with no more than two minutes' difference at any. Trips three to ten minutes apart are other lines (N824 and Rotterdam - Bialystok, N380 and a city bus in Dortmund). It takes a link with Germany to join the doubles; without one they stand in both files, and nobody can change between them.
-- **Ships in France's file:** Portsmouth (Caen, Cherbourg, Saint-Malo, Santander), Poole (Cherbourg), Newhaven (Dieppe), Rosslare (Cherbourg, Bilbao). Portsmouth stands 50 m from a stop here, Newhaven 157 m, Poole 341 m from the nearest. France's Rosslare lies about 950 m from the quay: it must be given by hand in the link with Ireland. No ship Dover - Calais for foot passengers is in either file.
-- **The Netherlands:** the ship Harwich - Hoek van Holland, two each way per day, is in Great Britain's timetable, whole. Its quay there was set by hand (51.9755, 4.1285).
+- **Germany:** 3 to 5 of Britain's coaches a day are in Germany's file too, from Dover on (London - München, Prague, Hamburg, Warsaw), at every shared stop to the minute. Without a link both stand side by side and nobody can change between them, so nothing is counted wrongly. A link would count them once and let the others be used from German stops. The same coach is one that matches at two or more stops at least 30 km apart, with at most two minutes' difference; trips 3 to 10 minutes apart are other lines.
+- **Belgium and the Netherlands:** their files have none of Britain's coaches. The ship Harwich - Hoek van Holland, two each way per day, is in Britain's timetable, whole; its quay there was set by hand (51.9755, 4.1285).
 
 ## Files
 

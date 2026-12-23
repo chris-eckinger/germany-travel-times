@@ -1,0 +1,20 @@
+{
+ "france": {
+  "stations": "30795ca336f3e20d59ada56b339f21fc259a83d1b6ce023a785bc6dfe7144e24",
+  "days": {
+   "weekday": "5e772ee0cf",
+   "friday": "d55b32fe17",
+   "saturday": "abfbad2d94",
+   "sunday": "2a3deb39ea"
+  }
+ },
+ "great-britain": {
+  "stations": "f341af9851f0e2ea7ffaa04263fc9bfab06dcc19184763ea7535abb8161be014",
+  "days": {
+   "weekday": "b5f3e7a7a6",
+   "friday": "e260616fec",
+   "saturday": "ac01422f41",
+   "sunday": "37c462a61d"
+  }
+ }
+}
