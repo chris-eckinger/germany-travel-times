@@ -1,14 +1,14 @@
 # Ideas from what people notice: waiting, stage magic, kitchens, sound compression
 
-Working note, 23 December 2026. `SPEC.md` ranks above it. Nothing here is on the page. Programs: `perception/`.
+Working note, 23 December 2026. `SPEC.md` ranks above it. Nothing here is on the published page; three ideas are trials in the page's code on this branch, off by default. Programs: `perception/`.
 
 ## In short
 
 | | Idea | Kind | Trial | State |
 |---|---|---|---|---|
-| 1 | **The kitchen starts before the order:** calculate while the visitor is still choosing | method | first colours after 0.8 s instead of 3.9 s | works |
-| 2 | **Serve the whole table at once:** calculate a list together and show a region only when all its places are in | inspiration, became a method | whole view after 2.2 to 2.9 s instead of 4.6 to 5.6 s, same travel times | works in the search; not built into the page |
-| 6 | **Switch without a blank:** the other direction is ready before it is asked for and appears in one picture | method | 0.06 to 0.09 s instead of 2.9 to 3.3 s, five places 0.16 s instead of 15.3 s, same values | works, trial in the page's code on this branch |
+| 1 | **The kitchen starts before the order:** calculate while the visitor is still choosing | method | first colours after 0.8 s instead of 3.9 s; in the new page 0.1 to 0.2 s instead of 2.6 to 2.9 s | works, trial in the page's code on this branch (section 6) |
+| 2 | **Serve the whole table at once:** calculate a list together and show a region only when all its places are in | inspiration, became a method | whole view after 2.2 to 2.9 s instead of 4.6 to 5.6 s, same travel times. In the new page, 3 places a search: 12 places 15.8 instead of 22.6 s | works, trial in the page's code on this branch (section 6b) |
+| 6 | **Switch without a blank:** the other direction is ready before it is asked for and appears in one picture | method | 0.06 to 0.09 s instead of 2.9 to 3.3 s, three places 0.12 s, same values | works, trial in the page's code on this branch |
 | 3 | **An estimate looks like an estimate, and is corrected once** | rule from the sources | not tried with people | answer to two neighbouring sessions |
 | 4 | **Colour only what is already certain** (sound compression) | method | almost nothing is certain early | failed |
 | 7 | **Start with the region already on the workbench** (workshops: avoid refitting) | method | about 4%, near the noise | too little |
