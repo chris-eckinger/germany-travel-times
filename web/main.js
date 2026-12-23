@@ -1,7 +1,7 @@
 // The page: places, switches, dayparts, search, and the wiring between the map, the calculations and the colours.
 import { settings, KINDS_OF_DAY, DIRECTIONS, TICKET_MODES, TICKET_PAGE, TRIALS, ACROSS_PLACES } from "./settings.js";
 import { compareNumbersOf, compareBordersAt, COMPARE_BUTTON, COMPARE_BUTTON_AGAIN, COMPARE_END, compareSentence, COMPARE_COLOURS } from "./compare.js";
-import { windowNumbersOf, WINDOW_CHOICES, WINDOW_COLOURS, WINDOW_LABELS, WINDOW_BORDERS } from "./window.js";
+import { windowNumbersOf, WINDOW_CHOICES, WINDOW_COLOURS, WINDOW_LABELS, WINDOW_SPAN, windowWidth } from "./window.js";
 import { DOWNLOAD_FAILED, download, downloadJson, loadManifest, onTrickling } from "./data.js";
 import { loadCountryIndex, expiredCountries, countryAt, loadOutlinesAt, describeCountries, loadCanonicalStations, countriesApart, groupOfStations } from "./countries.js";
 import { hourShares, minutesOfTile, colourOf, colourNumbersOf, COLOUR_LIST as ALL_COLOURS, FIELD_ENDS, COLOUR_RANGES, minutesText, NO_CONNECTION_COLOUR } from "./combine.js";
@@ -188,9 +188,9 @@ function boxAroundPlaces() {
 function renderWindowLegend() {
   const box = element("windowLegend"), isShown = showsWindow(), shortest = bestTime(); box.hidden = !isShown;
   document.body.classList.toggle("showsWindow", isShown); if (!isShown) return;
-  if (!box.childElementCount) box.innerHTML = "<div class=\"compareWords\"><span>shortest</span></div><div class=\"legendBar\">" + WINDOW_COLOURS.map((colour) => "<span style=\"background:" + colour + ";opacity:" + settings.hexagonOpacity + "\"></span>").join("") + "</div><div id=\"windowTimes\"></div>";   // as the colours look on the map
+  if (!box.childElementCount) box.innerHTML = "<div class=\"compareWords\"><span>shortest</span><span>longer</span></div><div class=\"legendBar\">" + WINDOW_COLOURS.map((colour, number) => "<span style=\"flex:" + windowWidth(number) + " 1 0;background:" + colour + ";opacity:" + settings.hexagonOpacity + "\"></span>").join("") + "</div><div id=\"windowTimes\"></div>";   // as the colours look on the map
   // Every time stands under its border; the first and the last one end with the bar.
-  element("windowTimes").innerHTML = WINDOW_LABELS.map((above, number) => "<span" + (number && number < WINDOW_LABELS.length - 1 ? " style=\"left:" + (100 * (WINDOW_BORDERS.indexOf(above) + 1) / WINDOW_COLOURS.length).toFixed(1) + "%\"" : "") + ">" + (number === WINDOW_LABELS.length - 1 ? "over " : "") + minutesText(Math.round(shortest) + above) + "</span>").join("");
+  element("windowTimes").innerHTML = WINDOW_LABELS.map((above, number) => "<span" + (number ? " style=\"left:" + (100 * above / WINDOW_SPAN).toFixed(1) + "%\"" : "") + ">" + minutesText(Math.round(shortest) + above) + "</span>").join("");
 }
 // Tells the region map how the hours and places become one value and how values become colours, and paints.
 function showValues(quietly) {
