@@ -46,13 +46,14 @@ State: 23 December 2026. Ready, standing alone. Buses only. Files: `country-data
 - 157,435 coarse and 8,365 fine tiles, 375,249 residents. 2,715 tiles left out as water. Glaciers and lava fields stay.
 - **Empty land:** 135,258 coarse tiles (86%) have neither residents nor a stop. Resolution 7 where all of them are empty: 48% fewer tiles in all. Not decided.
 - **Walks of 18.2 hours or more are left out.** The files hold at most 65,535 seconds, and the engine took this as exactly 18.2 hours. 38,680 tiles have no stop nearer than that and now have an empty list; the engine accepts this. Without the change about 29,000 tiles would wrongly count as reachable within 24 hours from Reykjavík.
-- 12,600 tiles have a straight line times a factor instead of a path, among them the Westman Islands (about 4,400 people): **the map lets them "walk" 13 km over the sea** in about 2.6 hours, because their ferry is missing.
+- In all, 38,959 coarse tiles (15,269 residents, for example the Westfjords) have no walk to a stop.
+- **No walks over the sea.** 818 tiles (4,723 residents: the Westman Islands, Hrísey, Flatey, Grímsey) have no walk to any stop, because their ferries are missing. How it works: `countries/README.md`.
 
 ## What was changed in the shared code
 
 - `walking/make_tiles.py`: a country whose whole coast consists of closed islands no longer stops the program.
 - `walking/src/lib.rs`: the search for the nearest station ends when no station is left. Before, a country without trains took hours. Norway: 8,000 random tiles give byte for byte the same tables.
-- `walking/pack_own_tables.py`: leaves out the capped walks (see above). `walking/check_tables.py`: accepts a country without trains.
+- `walking/pack_own_tables.py`: leaves out the capped walks and the walks over the sea. `walking/check_tables.py`: accepts a country without trains.
 - `prep/prepare_country.py`: `add_hours`; platforms follow a merged station.
 
 ## Checks

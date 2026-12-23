@@ -1,9 +1,16 @@
 """Packs a country's own walking tables for the website, without any neighbour. For countries built standing alone.
 
-  python3 -I walking/pack_own_tables.py <country tiles folder> <plain folder of build_walking_tables> <output folder>
+  python3 -I walking/pack_own_tables.py <country tiles folder> <plain folder of build_walking_tables> <output folder> [<walk graph folder> <land.geojson>]
 
 Writes the same files as `link_walking.py finish` does for a country's own part (coarse-NNN.bin, split-NNN.bin, footpaths.bin, tiles.json),
 so a later joining can replace them or leave them. <country tiles folder> holds tiles.bin, population.bin and counts.json.
+
+With the last two arguments, walks over the sea are left out. They come from two rules of build_walking_tables:
+  - snapping: a tile is joined to the nearest node of the path network in a straight line, up to 20 km, also across the water;
+  - the stand-in: a tile whose piece of the network has no served station gets straight lines to stations, also across the water.
+Such a straight piece counts as a walk over the sea when more than 100 m of it lie outside the land (land.geojson). For a tile whose
+centre lies in the sea the first 500 m do not count: its homes are on the shore. A path within 500 m of the centre always counts as
+the tile's own, so an island that close to the shore keeps its walk. A tile can keep an empty list.
 """
 import glob
 import json
@@ -20,17 +27,93 @@ from read_tables import read_footpaths, read_tiles_part
 
 TILES_PER_PART = 400_000
 tiles_folder, plain, output = sys.argv[1:4]
+SEA_METRES, OWN_TILE_METRES, STEP_METRES, STRAIGHT_LINE = 100, 500, 25, 8
+
+
+def small_pieces(shape, corners=200):
+    """The land cut into small polygons, so that millions of points can be looked up quickly."""
+    import shapely
+    done, waiting = [], list(shapely.get_parts(shape))
+    while waiting:
+        piece = waiting.pop()
+        if piece.is_empty or piece.geom_type != "Polygon":
+            continue
+        if shapely.get_num_coordinates(piece) <= corners:
+            done.append(piece)
+            continue
+        west, south, east, north = piece.bounds
+        middle = ((west + east) / 2, (south + north) / 2)
+        halves = ((west, south, middle[0], north), (middle[0], south, east, north)) if east - west > north - south else ((west, south, east, middle[1]), (west, middle[1], east, north))
+        for half in halves:
+            waiting += list(shapely.get_parts(shapely.clip_by_rect(piece, *half)))
+    return done
+
+
+def over_the_sea(tree, from_latitude, from_longitude, to_latitude, to_longitude):
+    """For every straight line (degrees), whether it is a walk over the sea."""
+    import shapely
+    result = np.zeros(len(from_latitude), dtype=bool)
+    metres = np.hypot((to_latitude - from_latitude) * 111195, (to_longitude - from_longitude) * 111195 * np.cos(np.radians(from_latitude)))
+    order = np.flatnonzero(metres > SEA_METRES)
+    counts = np.ceil(metres[order] / STEP_METRES).astype(np.int64)
+    borders = np.searchsorted(np.cumsum(counts), np.arange(0, counts.sum() + 3_000_000, 3_000_000))
+    for low, high in zip(borders[:-1], borders[1:]):
+        lines, steps = order[low:high], counts[low:high]
+        if not len(lines):
+            continue
+        line = np.repeat(np.arange(len(lines)), steps)
+        share = (np.arange(steps.sum()) - np.repeat(np.cumsum(steps) - steps, steps) + 0.5) / steps[line]
+        start, end = lines[line], lines[line]
+        points = shapely.points(from_longitude[start] + share * (to_longitude - from_longitude)[end], from_latitude[start] + share * (to_latitude - from_latitude)[end])
+        sea = np.ones(len(points), dtype=bool)
+        sea[tree.query(points, predicate="intersects")[0]] = False
+        starts_in_the_sea = sea[np.cumsum(steps) - steps]
+        sea &= ~(starts_in_the_sea[line] & (share * metres[lines][line] < OWN_TILE_METRES))
+        result[lines] = np.bincount(line, weights=sea, minlength=len(lines)) * (metres[lines] / steps) > SEA_METRES
+    return result
+
+
 os.makedirs(output, exist_ok=True)
 counts = json.load(open(f"{tiles_folder}/counts.json"))
 population = np.fromfile(f"{tiles_folder}/population.bin", dtype="<u4")
 parts = [read_tiles_part(path) for path in sorted(glob.glob(f"{plain}/tiles-*.bin"))]
 before = np.cumsum([0] + [len(part["access_station"]) for part in parts])
 offsets = np.concatenate([part["access_offsets"][:-1].astype(np.int64) + start for part, start in zip(parts, before)] + [before[-1:]])
-own = {name: np.concatenate([part[name] for part in parts]) for name in ("h3", "latitude_e7", "longitude_e7", "access_station", "access_seconds")}
+own = {name: np.concatenate([part[name] for part in parts]) for name in ("h3", "latitude_e7", "longitude_e7", "access_station", "access_seconds", "access_kind")}
 # Seconds are stored in 16 bits, so 65535 means "18.2 hours or more". The engine counts up to 24 hours and would take such a walk as exactly
 # 18.2 hours (a quarter of Iceland's tiles), so these entries are left out; their tile may keep an empty list.
 real = own["access_seconds"] < 65535
 print(f"{int((~real).sum()):,} walks of 18.2 hours or more left out")
+if len(sys.argv) > 4:
+    import shapely
+    graph_folder, land_path = sys.argv[4:6]
+    tree = shapely.STRtree(small_pieces(shapely.from_geojson(json.dumps(json.load(open(land_path))["geometry"]))))
+    nodes = np.memmap(f"{graph_folder}/node_latitude_longitude.bin", dtype="<i4", mode="r").reshape(-1, 2)
+    tile_node = np.fromfile(f"{plain}/tile_nodes.bin", dtype="<u4")
+    stations = np.fromfile(os.path.join(plain, "..", "own_stations.bin"), dtype=[("latitude", "<f8"), ("longitude", "<f8"), ("flags", "<u8")])
+    latitude, longitude = own["latitude_e7"] / 1e7, own["longitude_e7"] / 1e7
+    snap_metres = np.concatenate([part["snap_metres"] for part in parts])
+    tile_of = np.repeat(np.arange(len(latitude)), np.diff(offsets))
+    snapped = np.flatnonzero((tile_node != 0xFFFFFFFF) & (snap_metres > OWN_TILE_METRES))
+    at = np.array(nodes[tile_node[snapped]]) / 1e7
+    tile_over_sea = np.zeros(len(latitude), dtype=bool)
+    tile_over_sea[snapped] = over_the_sea(tree, latitude[snapped], longitude[snapped], at[:, 0], at[:, 1])
+    stand_in = (own["access_kind"] & STRAIGHT_LINE) > 0
+    by_snapping = real & ~stand_in & tile_over_sea[tile_of]
+    lines = np.flatnonzero(real & stand_in)
+    by_stand_in = np.zeros(len(real), dtype=bool)
+    to = stations[own["access_station"][lines]]
+    by_stand_in[lines] = over_the_sea(tree, latitude[tile_of[lines]], longitude[tile_of[lines]], to["latitude"], to["longitude"])
+    kept = real & ~by_snapping & ~by_stand_in
+    left = np.bincount(tile_of, weights=kept, minlength=len(latitude)) > 0
+    coarse = np.arange(len(latitude)) < counts["coarse"]
+    for text, gone in (("the tile was joined to a path across the sea", by_snapping), ("straight line across the sea", by_stand_in), ("both together", by_snapping | by_stand_in)):
+        touched = np.bincount(tile_of, weights=gone, minlength=len(latitude)) > 0
+        empty = touched & ~left
+        print(f"walks over the sea, {text}: {int(gone.sum()):,} left out, {int(touched.sum()):,} tiles ({int(population[touched & coarse].sum()):,} residents), "
+              f"{int(empty.sum()):,} of them now without any walk to a stop ({int(population[empty & coarse].sum()):,} residents)")
+    np.save(f"{plain}/walks_over_the_sea.npy", np.unique(tile_of[by_snapping | by_stand_in]))
+    real = kept
 offsets = np.concatenate([[0], np.cumsum(real)])[offsets]
 own["access_station"], own["access_seconds"] = own["access_station"][real], own["access_seconds"][real]
 assert len(own["h3"]) == counts["coarse"] + counts["fine"] == len(population)

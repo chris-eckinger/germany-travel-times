@@ -53,6 +53,7 @@ State: 22 December 2026. Ready, standing alone. Not joined to any neighbour. Fil
 
 - 626,708 coarse and 200,543 fine tiles, 5,471,098 residents (5,028 more lie outside the tiles). 14,323 tiles left out as water. Svalbard and Jan Mayen left out.
 - **Empty land:** 440,768 coarse tiles (70%) have neither residents nor a stop. Resolution 7 where all of them are empty: 29% fewer tiles in all (798,602 to 566,322). Resolution 6: 13% fewer. Not decided.
+- **Packed again on 23 December:** walks of 18.2 hours or more and walks over the sea are left out (`countries/README.md`). Over the sea: 129,617 walks in 34,186 tiles (33,600 residents), of which 17,604 tiles (17,315 residents) have no walk to a stop any more. Mostly small islands without a served quay. Only the tile files changed.
 - 1,086 small pieces of the path network count, because 1,298 stops lie there and no large piece is within 500 m.
 - 37,254 tiles have a straight line times a factor instead of a path for at least one kind of day. 212 stations have no path within 500 m.
 

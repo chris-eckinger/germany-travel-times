@@ -620,6 +620,7 @@ fn main() {
         }
     }
     write_array(&output_folder.join("measure_tile_station.bin"), &detour_rows);
+    write_array(&output_folder.join("tile_nodes.bin"), &tile_node); // u32 per tile: its graph node, 4294967295 = none (for pack_own_tables.py)
 
     // Optional measurement: real path distance against straight-line distance, tile to tile.
     if settings.tile_pair_limit_centimetres > 0.0 {

@@ -17,3 +17,17 @@ Nothing changes for a country that does not ask for it, except where a point say
 | `prep/prepare_country.py` | Extended route types become basic ones (`route_type_original` keeps the feed's); replacement buses leave railway lines; trips of more than 72 hours are cut. | Norway's trains; the coastal steamer. |
 | `prep/tidy_service_days.py` | Leaves out a trip that another trip fully contains. | Some trips are in the file twice. |
 | `prep/shorten_timetable.py` | The published timetable without trips that run on none of the chosen dates. | The whole file is above 90 MB. |
+
+## Walks over the sea, and walks that are too long
+
+Three causes were found on 23 December:
+
+1. **Snapping** (`build_walking_tables`): a tile is joined to the nearest node of the path network in a straight line, up to 20 km, also across the water. Islands with a path network of fewer than 1,000 nodes and no served quay end up on the other shore.
+2. **The straight-line stand-in** (`build_walking_tables`): a tile whose path network has no served station on a kind of day gets straight lines × 1.25 to stations, also across the water.
+3. **The direct walk of the website** (`web/worker.js`, `fillDirectWalk`): straight line × detour factor from the chosen place to every tile, also across the water. **Not changed here**, because it is not part of the country files.
+
+Ferry lines are not taken as paths, and the option for small islands is not a cause.
+
+`walking/pack_own_tables.py` now leaves out 1 and 2: a straight piece with more than 100 m outside the land counts as over the sea. A path within 500 m of the tile's centre always counts as the tile's own. It also leaves out walks of 65,535 seconds, which means "18.2 hours or more". `walking/link_walking.py` (joining) does none of this yet.
+
+A side effect: on the mainland, too, a stand-in line across a fjord is left out. On days without a bus such a place may have no walk to a stop.
