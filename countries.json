@@ -318,6 +318,7 @@
     "licence_url": "https://creativecommons.org/licenses/by/4.0/"
    },
    "walking_paths_url": "https://download.openstreetmap.fr/extracts/europe/finland-latest.osm.pbf",
+   "sea_border": true,
    "ticket_rule": "nowhere",
    "links": [
     "sweden",
@@ -351,6 +352,7 @@
     "licence_url": "https://www.agri.ee/regionaalareng-uhistransport/uhistransport-ja-reisimine/uhistranspordiregistri-avaandmed"
    },
    "walking_paths_url": "https://ftp5.gwdg.de/pub/misc/openstreetmap/download.geofabrik.de/europe-latest.osm.pbf",
+   "sea_border": true,
    "ticket_rule": "nowhere",
    "links": [
     "latvia",
@@ -383,6 +385,7 @@
     "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
    },
    "walking_paths_url": "https://ftp5.gwdg.de/pub/misc/openstreetmap/download.geofabrik.de/europe-latest.osm.pbf",
+   "sea_border": true,
    "ticket_rule": "nowhere",
    "links": [
     "estonia",
@@ -417,6 +420,7 @@
     "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
    },
    "walking_paths_url": "https://download.openstreetmap.fr/extracts/europe/sweden-latest.osm.pbf",
+   "sea_border": true,
    "ticket_rule": "nowhere",
    "links": [
     "germany",
@@ -429,7 +433,7 @@
     "lithuania"
    ],
    "notes": [
-    "Sweden is not connected with Denmark yet, so journeys across the Öresund are missing.",
+    "Ferries from Sweden to other countries are missing in the timetable, except Ystad to Rønne: also Helsingborg to Helsingør, Göteborg to Frederikshavn, and Trelleborg to Rostock.",
     "“D-Ticket only” counts nothing in Sweden.",
     "Some Swedish buses and taxis in the timetable run only when booked beforehand.",
     "Changes in Sweden take as long as the timetable itself says for each station, at most an hour."
@@ -456,6 +460,7 @@
     "licence_url": "https://data.norge.no/nlod/no/2.0"
    },
    "walking_paths_url": "https://download.openstreetmap.fr/extracts/europe/norway-latest.osm.pbf",
+   "sea_border": true,
    "ticket_rule": "nowhere",
    "links": [
     "sweden",

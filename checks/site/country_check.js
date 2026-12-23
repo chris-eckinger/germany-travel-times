@@ -14,7 +14,8 @@ const SIZES = {
 };
 // main: a point in the country; near: a German city with trains to it; minutes: between which values the trip main -> near may
 // lie over the day (weekday, overall); inside: a second point of the country; coveredWithTicket: whether D-Ticket reaches main from near;
-// tooFarWithTicket: main is not covered and more than a day's walk from the last covered station, so nothing around it is reached.
+// tooFarWithTicket: main is not covered and more than a day's walk from the last covered station, so nothing around it may have a value.
+// far: a country so long that many tiles lie beyond the 24 hours, and without any station of the ticket.
 const COUNTRIES = {
   luxembourg: { name: "Luxembourg", main: [49.6000, 6.1343, "Luxembourg Gare"], near: [49.7567, 6.6518, "Trier Hbf"], minutes: [55, 110], inside: [49.4960, 5.9850, "Esch-sur-Alzette"], search: "Luxembourg", coveredWithTicket: true },
   netherlands: { name: "the Netherlands", main: [51.9849, 5.9012, "Arnhem Centraal"], near: [51.8343, 6.2542, "Emmerich"], minutes: [30, 90], inside: [52.0894, 5.1101, "Utrecht Centraal"], search: "Arnhem", coveredWithTicket: true },
@@ -30,7 +31,8 @@ const COUNTRIES = {
   estonia: { name: "Estonia", apart: true, main: [59.4400, 24.7370, "Tallinn"], near: [49.7567, 6.6518, "Trier Hbf"], inside: [58.3737, 26.7070, "Tartu"], minutes: [130, 330], search: "Tallinn" },
   latvia: { name: "Latvia", apart: true, main: [56.9470, 24.1200, "Rīga"], near: [49.7567, 6.6518, "Trier Hbf"], inside: [55.8720, 26.5270, "Daugavpils"], minutes: [190, 450], search: "Riga" },
   cyprus: { name: "Cyprus", apart: true, main: [35.1725, 33.3617, "Nicosia Solomou"], near: [49.7567, 6.6518, "Trier Hbf"], inside: [34.6786, 33.0413, "Limassol"], minutes: [70, 260], search: "Nicosia" },
-  sweden: { name: "Sweden", apart: true, main: [59.3303, 18.0586, "Stockholm C"], near: [49.7567, 6.6518, "Trier Hbf"], inside: [59.8580, 17.6460, "Uppsala C"], minutes: [45, 200], search: "Stockholm" },
+// Germany with Sweden alone: the German file has the trains to København, the Swedish one those from there
+  sweden: { name: "Sweden", main: [55.6090, 13.0007, "Malmö C"], near: [53.5530, 10.0067, "Hamburg Hbf"], inside: [59.3303, 18.0586, "Stockholm C"], minutes: [330, 800], search: "Malmö", coveredWithTicket: false, far: true },
   norway: { name: "Norway", apart: true, main: [59.9110, 10.7530, "Oslo S"], near: [49.7567, 6.6518, "Trier Hbf"], inside: [59.7400, 10.2040, "Drammen"], minutes: [40, 180], search: "Oslo" },
   iceland: { name: "Iceland", apart: true, main: [64.1440, -21.9410, "Reykjavík"], near: [49.7567, 6.6518, "Trier Hbf"], inside: [63.9990, -22.5580, "Keflavík"], minutes: [40, 300], search: "Reykjav" },
 };
@@ -98,7 +100,7 @@ async function runSize(size, browser) {
     return [without, known, tiles.count - tiles.homeCount];
   }, facts.unreachable);
   if (facts.apart) check("the country's tiles are shown as without a connection, and the page says why", without === abroadCount && (await text(page, "#countriesNote")).includes("not connected with the other countries yet"), `${without} of ${abroadCount}; ${await text(page, "#countriesNote")}`);
-  else check("the country's tiles have travel times", without < abroadCount / 100, `${without} of ${abroadCount} without a connection${facts.unreachable ? `, and ${known} on ${facts.unreachable.name}` : ""}`);
+  else check("the country's tiles have travel times", without < abroadCount / (facts.far ? 2 : 100), `${without} of ${abroadCount} without a connection${facts.unreachable ? `, and ${known} on ${facts.unreachable.name}` : ""}`);
   const there = await valueAt(page, facts.main), inside = await valueAt(page, facts.inside);
   if (!facts.apart) check(`${facts.near[2]} to ${facts.main[2]} is plausible`, there > facts.minutes[0] && there < facts.minutes[1], `${there && there.toFixed(1)} min; ${facts.inside[2]} ${inside && inside.toFixed(1)} min`);
   const outerText = await page.evaluate(() => document.getElementById("aboutText").textContent + document.getElementById("creditsText").textContent + document.querySelector(".maplibregl-ctrl-attrib").textContent);
@@ -126,7 +128,8 @@ async function runSize(size, browser) {
   if (!facts.apart) check("D-Ticket only counts the covered way across the border", facts.coveredWithTicket ? mean < facts.minutes[1] * 2.5 : mean > facts.minutes[1], mean.toFixed(1) + " min on average over the hours");
   // Within about 15 km of the covered station every tile has a value: abroad the walk to a covered station counts however far it is.
   const around = await page.evaluate(([at, along]) => { const { tiles } = germanyTravelTimes; let count = 0, without = 0; for (let tile = tiles.homeCount; tile < tiles.count; tile++) if (Math.hypot(tiles.latitudeE7[tile] / 1e7 - at, (tiles.longitudeE7[tile] / 1e7 - along) * 0.6) < 0.13) { count++; const value = germanyTravelTimes.valueOfTile(tile); if (value !== value) without++; } return [count, without]; }, facts.main);
-  if (!facts.apart && !facts.tooFarWithTicket) check("D-Ticket only reaches the tiles around a covered station on foot", around[0] > 100 && around[1] < around[0] / 100, `${around[1]} of ${around[0]} without a value`);
+  if (facts.far || facts.tooFarWithTicket) check("D-Ticket only reaches nothing there", around[0] > 100 && around[1] === around[0], `${around[1]} of ${around[0]} without a value`);
+  else if (!facts.apart) check("D-Ticket only reaches the tiles around a covered station on foot", around[0] > 100 && around[1] < around[0] / 100, `${around[1]} of ${around[0]} without a value`);
   await page.click("#ticketSwitch button[data-value=all]"); await complete(page);
 
   // --- a second visit ---

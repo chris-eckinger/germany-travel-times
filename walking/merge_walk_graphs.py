@@ -46,6 +46,8 @@ def edges_of(folder, box):
         ends_a.append(np.repeat(packed[start:start + step], count)[keep])
         ends_b.append(packed[np.searchsorted(chosen, target[keep])])
         metres.append(np.asarray(lengths[slots[keep]]))
+    if not ends_a:                      # a neighbour across the sea: none of its paths lie in the box
+        return np.zeros(0, dtype=np.uint64), np.zeros(0, dtype=np.uint64), np.zeros(0, dtype=lengths.dtype)
     return np.concatenate(ends_a), np.concatenate(ends_b), np.concatenate(metres)
 
 
