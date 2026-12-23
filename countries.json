@@ -638,7 +638,8 @@
      "seconds": 720,
      "source": "https://www.oebb.at/de/reiseplanung-services/im-zug/unsere-zuege/railjet names the Railjet line München - Innsbruck - Bozen - Verona. Not confirmed by a page: that the trains to Venezia and Bologna run through as well; Germany's file has them as the same line, continuing 2 minutes later at Kufstein and 10 to 12 minutes later at Brenner, where the operator changes"
     }
-   ]
+   ],
+   "sea_border": true
   },
   "south-tyrol-trentino": {
    "name": "South Tyrol and Trentino",

@@ -1,6 +1,6 @@
 # Italy: timetable, licences and gaps (December 2026)
 
-**State:** the timetable, stations, change times and service days are built twice, from all sources and from the cleared ones. Walking times are calculated for the complete version only. Nothing made from the timetables is in the repository: only scripts, settings and these notes.
+**State:** the timetable, stations, change times and service days are built twice, from all sources and from the cleared ones. Walking times are calculated for the complete version only. It is joined with Germany, France, Switzerland and Slovenia and checked, but **not published: it waits for the licence**. Nothing made from the timetables is in the repository: only scripts, settings and these notes.
 
 Build: `./build_country_of_many_files.sh italy <complete|cleared>`. Sources, with address, publisher, licence and `cleared`: `italy-sources.json`, in order of precedence.
 
@@ -33,7 +33,7 @@ Trains 7, 8, 2 and 3 January 2027, buses 7, 8, 9 and 10 January. If an operator'
 
 ## Walking times
 
-- To be calculated again with the tiles of the shore (below). The long part takes about half an hour on 4 cores.
+- Calculated with the tiles of the shore (below), without walks over open water (`sea_border`). With four borders about an hour and a half on 4 cores.
 - Ports for ferries abroad in the border strip are entered by hand in `italy-sources.json` (`ports`).
 
 ## Gaps
@@ -54,12 +54,22 @@ Trains 7, 8, 2 and 3 January 2027, buses 7, 8, 9 and 10 January. If an operator'
 ## Not checked
 
 - Bus times against the operators' own timetables. For trains, only the fastest times on eight routes were looked at.
-- The joins to the neighbouring countries and the map on the website.
+- That the Railjets Munich–Venice and Munich–Bologna run through: taken from the times in Germany's file.
+
+Checked without a fault: the joins (`countries_lost.py`, `countries_walks.py`), the walking tables, the page at laptop and phone size, and every tile against the native program.
 
 ## Homes on the shore (23 December 2026, from OpenStreetMap and Kontur only)
 
-The tiles were made again with the rule for tiles whose centre lies in the sea: 3,257 coarse tiles more, about 497,000 residents (Sorrento, Salerno, Trani, Taranto, Naples, Genoa …), none lost; 392,464 coarse and 1,105,769 fine tiles. The walking tables still have to be calculated with them.
+The tiles were made again with the rule for tiles whose centre lies in the sea: 3,257 coarse tiles more, about 497,000 residents (Sorrento, Salerno, Trani, Taranto, Naples, Genoa …), none lost; 392,464 coarse and 1,105,769 fine tiles.
 
 ## What can be used today
 
 The cleared sources are not enough for a map of the whole country: Trenitalia's trains and most of the north-east and south are missing. South Tyrol (STA, CC0) and Trentino (Trentino trasporti, CC BY 4.0) are the areas where the cleared files hold local buses and trains. They are an entry of their own now: `south-tyrol-trentino.md`.
+
+## After the licence is given
+
+1. Read which files the answer covers, which source line it asks for and whether a reworked timetable may be offered for download.
+2. Decide about the 18 files without stated terms: ask, or leave them out and build again.
+3. Look whether the neighbours' files are still the ones it was joined with; if not, run `joining` again.
+4. Enter source and licence in `countries.json`, take out `south-tyrol-trentino`, package, check the page.
+5. France's timetable is under ODbL: decide whether a joined database with Italy fits both licences.
