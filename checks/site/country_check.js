@@ -26,9 +26,10 @@ const COUNTRIES = {
   czechia: { name: "Czechia", main: [50.0830, 14.4353, "Praha hlavní nádraží"], near: [51.0403, 13.7320, "Dresden Hbf"], minutes: [130, 260], inside: [49.1908, 16.6128, "Brno hlavní nádraží"], search: "Praha", coveredWithTicket: false, tooFarWithTicket: true, coveredAbroad: [[50.8553, 14.8459, "Hrádek nad Nisou"], [50.9115, 14.6183, "Varnsdorf"], [50.4915, 13.0316, "Vejprty"]] },
   slovakia: { name: "Slovakia", main: [48.1585, 17.1065, "Bratislava hlavná stanica"], near: [51.0403, 13.7320, "Dresden Hbf"], minutes: [380, 720], inside: [48.7227, 21.2680, "Košice"], search: "Bratislava", coveredWithTicket: false, tooFarWithTicket: true },
   slovenia: { name: "Slovenia", main: [46.0581, 14.5058, "Ljubljana"], near: [47.8500, 12.1190, "Rosenheim"], minutes: [250, 1200], inside: [46.5625, 15.6577, "Maribor"], search: "Ljubljana", coveredWithTicket: false, tooFarWithTicket: true },
-  // until the links to Germany are built (then: near a German station with trains to Budapest, and apart removed)
-  hungary: { name: "Hungary", apart: true, main: [47.5105, 19.0566, "Budapest-Nyugati"], near: [49.7567, 6.6518, "Trier Hbf"], inside: [47.7785, 19.1290, "Vác"], minutes: [25, 120], search: "Budapest" },
-  croatia: { name: "Croatia", apart: true, main: [45.8046, 15.9786, "Zagreb Glavni kolodvor"], near: [49.7567, 6.6518, "Trier Hbf"], inside: [45.4930, 15.5560, "Karlovac"], minutes: [90, 200], search: "Zagreb" },
+  hungary: { name: "Hungary", apart: true, main: [47.5105, 19.0566, "Budapest-Nyugati"], near: [49.7567, 6.6518, "Trier Hbf"], inside: [47.7785, 19.1290, "Vác"], minutes: [25, 120], search: "Budapest",
+    joined: { near: [48.1403, 11.5600, "München Hbf"], minutes: [380, 900], coveredWithTicket: false, tooFarWithTicket: true } },
+  croatia: { name: "Croatia", apart: true, main: [45.8046, 15.9786, "Zagreb Glavni kolodvor"], near: [49.7567, 6.6518, "Trier Hbf"], inside: [45.4930, 15.5560, "Karlovac"], minutes: [90, 200], search: "Zagreb",
+    joined: { near: [47.8500, 12.1190, "Rosenheim"], minutes: [300, 1300], coveredWithTicket: false, tooFarWithTicket: true } },
   // Countries without a link: nothing goes there from Germany. minutes: main to inside; the page's values of main are compared with the native program's.
   ireland: { name: "Ireland and Northern Ireland", apart: true, main: [53.3466, -6.2930, "Dublin Heuston"], near: [49.7567, 6.6518, "Trier Hbf"], inside: [51.9018, -8.4582, "Cork Kent"], minutes: [170, 300], search: "Dublin" },
   finland: { name: "Finland", apart: true, main: [60.1719, 24.9414, "Helsinki"], near: [49.7567, 6.6518, "Trier Hbf"], inside: [61.4983, 23.7736, "Tampere"], minutes: [110, 210], search: "Helsinki" },
@@ -42,7 +43,10 @@ const COUNTRIES = {
   norway: { name: "Norway", main: [59.9110, 10.7530, "Oslo S"], near: [53.5530, 10.0067, "Hamburg Hbf"], inside: [59.7400, 10.2040, "Drammen"], minutes: [800, 1430], search: "Oslo", coveredWithTicket: false, far: true, empty: 0.68 },
   iceland: { name: "Iceland", apart: true, main: [64.1440, -21.9410, "Reykjavík"], near: [49.7567, 6.6518, "Trier Hbf"], inside: [63.9990, -22.5580, "Keflavík"], minutes: [40, 300], search: "Reykjav" },
 };
-const country = process.argv[2], facts = COUNTRIES[country], onlySize = process.argv[3];
+const country = process.argv[2], onlySize = process.argv[3];
+// joined: what holds instead once the site has a link between Germany and the country. EMPTY=<share> gives its "empty", for figures that are not public yet.
+const linked = () => { try { return JSON.parse(fs.readFileSync(path.join(siteFolder, "countries.json"), "utf8")).links.some((link) => link.countries[0] === "germany" && link.countries[1] === country); } catch { return false; } };
+const facts = COUNTRIES[country] && { ...COUNTRIES[country], ...(COUNTRIES[country].joined && linked() ? { apart: false, ...COUNTRIES[country].joined } : {}), ...(process.env.EMPTY ? { empty: Number(process.env.EMPTY) } : {}) };
 if (!facts) { console.error("which country?"); process.exit(1); }
 const startedAt = Date.now(), outcomes = [];
 let sizeNow = "";

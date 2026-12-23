@@ -16,6 +16,7 @@ partners=$(python3 -I -c "
 import json
 every = json.load(open('countries.json'))['neighbours']; names = list(every)
 print(*[name for name in ['germany'] + names[:names.index('$country')] if name in every['$country'].get('links', ['germany'])])")
+every_partner=$partners
 partners=${PARTNERS:-$partners}          # to build only some of its links anew
 built_of() { [ "$1" = germany ] && echo data/built/native || echo "data/$1/built"; }
 feed_of() { local feed=data/$1/work/feed.duckdb; [ "$1" != germany ] || feed=data/work/feed.duckdb; [ -e "$feed" ] && echo "$feed" || echo -; }     # -: delivered finished, with its trip facts
@@ -28,7 +29,7 @@ files_of() {
   echo "$(built_of "$1")/stations.raw.bin $data/built/stations.raw.bin $data/link-$1 $work/tiles_on_land $first $(walk_of "$1") $land $data/tiles $lands"
 }
 outlines=germany=$germany
-for other in $partners; do [ "$other" = germany ] || [ ! -e "data/$other/work/land.geojson" ] || outlines=$outlines,$other=data/$other/work/land.geojson; done
+for other in $every_partner; do [ "$other" = germany ] || [ ! -e "data/$other/work/land.geojson" ] || outlines=$outlines,$other=data/$other/work/land.geojson; done
 outlines=$outlines,$country=$work/land.geojson
 setting() { python3 -I -c "import json,sys; value=json.load(open('countries.json'))['neighbours']['$country']; print($1)"; }
 mkdir -p "$work/tmp" "$data/raw"

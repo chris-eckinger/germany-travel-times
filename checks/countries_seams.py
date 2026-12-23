@@ -15,6 +15,7 @@ Stations taken for one more than 150 m apart are listed too; they do not count a
 """
 import collections
 import gzip
+import json
 import math
 import os
 import re
@@ -29,6 +30,7 @@ from container import read_container
 
 FAR_ENOUGH_METRES, LARGEST_TURN_DEGREES, LONGEST_STAND_SECONDS, STATION_METRES = 2000, 90, 120, 150
 countries, data = sys.argv[1:3], sys.argv[3] if len(sys.argv) > 3 else f"{REPOSITORY}/data"
+numbers_across = countries[0] in json.load(open(f"{REPOSITORY}/countries.json", encoding="utf-8"))["neighbours"][countries[1]].get("same_number_across", [])
 link_folder = f"{data}/{countries[1]}/link-{countries[0]}"
 built = [f"{data}/built/native" if country == "germany" else f"{data}/{country}/built" for country in countries]
 databases = [f"{data}/work/feed.duckdb" if country == "germany" else f"{data}/{country}/work/feed.duckdb" for country in countries]
@@ -70,7 +72,7 @@ def replaced_trips(side, kind, numbers):
         with gzip.open(facts, "rt", encoding="utf-8") as lines:
             next(lines)
             rows = [text.rstrip("\n").split("\t") for text in lines]
-        return arrivals, {(side, number): (rows[number][1], int(rows[number][4])) for number in wanted}
+        return arrivals, {(side, number): (rows[number][1], int(rows[number][4]), rows[number][2]) for number in wanted}
     with open(f"{built[side]}/trip-ids-{kind}.txt", encoding="utf-8") as lines:
         next(lines)
         for number, text in enumerate(lines):
@@ -95,12 +97,15 @@ def faults(events, index, before, after):
     turn = math.degrees(math.acos(max(-1, min(1, (east * on_east + north * on_north) / lengths)))) if lengths else 180
     if turn > LARGEST_TURN_DEGREES:
         result.append(f"turns by {turn:.0f} degrees")
-    (line, mode), (next_line, next_mode) = before, after
+    (line, mode, *number), (next_line, next_mode, *next_number) = before, after
+    # Slovenia calls a train by its number, Croatia by its line; the same number on both sides says more than the names
+    plain_number = lambda named, text: re.sub(r"^\D*0*", "", (named[0] if named else "") or text) if mode == next_mode == 2 else ""
+    same_number = numbers_across and plain_number(number, line).isdigit() and plain_number(number, line) == plain_number(next_number, next_line)
     plain = [re.sub(r"\s", "", text).upper() for text in (line, next_line)]
     letters, numbers = [re.match(r"[^0-9]*", text)[0] for text in plain], [re.sub(r"[^0-9]", "", text) for text in plain]
-    if mode != next_mode or letters[0] != letters[1]:
+    if mode != next_mode or letters[0] != letters[1] and not same_number:
         result.append("other kind")
-    if numbers[0] != numbers[1] and (all(numbers) or mode != 2):
+    if numbers[0] != numbers[1] and not same_number and (all(numbers) or mode != 2):
         result.append("other line")
     if departure - arrival > LONGEST_STAND_SECONDS:
         result.append(f"stands {departure - arrival} s")
@@ -118,12 +123,18 @@ for kind in ("weekday", "friday", "saturday", "sunday"):
         events, time = [(int(streams["trip_first_station"][trip]), None, int(streams["trip_start_time"][trip]))], int(streams["trip_start_time"][trip])
         candidates, previous = None, None
         handovers = []
+        if numbers_across:              # the first stop beyond the border has the time of departure there: another train that arrives in that minute is not its source
+            first_hop, moment, known = hop, events[0][2], []
+            for step in range(count):
+                moment += (int(streams["hop_dwell"][first_hop + step]) if step else 0) + int(streams["hop_ride"][first_hop + step])
+                known.append(source_of(int(streams["hop_arrival_station"][first_hop + step]), moment))
+            chance = {step for step in range(1, count - 1) if known[step] and known[step - 1] and known[step + 1] and not known[step] & (known[step - 1] | known[step + 1])}
         for step in range(count):
             time += int(streams["hop_dwell"][hop]) if step else 0
             events[-1] = (events[-1][0], events[-1][1], time)
             time += int(streams["hop_ride"][hop])
             events.append((int(streams["hop_arrival_station"][hop]), time, None))
-            sources = source_of(events[-1][0], time)
+            sources = source_of(events[-1][0], time) if not numbers_across or step not in chance else set()
             hop += 1
             if not sources:
                 without_source += 1

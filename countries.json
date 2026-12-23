@@ -718,6 +718,9 @@
     "licence_url": "https://data.gov.hr/ckan/dataset/vozni-red-h-putni-kog-prijevoza-u-gtfs-obliku"
    },
    "timetable_sources": "countries/croatia-sources.json",
+   "same_number_across": [
+    "slovenia"
+   ],
    "walking_paths_url": "https://osmtoday.com/europe/croatia.pbf",
    "ticket_rule": "nowhere",
    "links": [

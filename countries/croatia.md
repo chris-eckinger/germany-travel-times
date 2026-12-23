@@ -93,7 +93,13 @@ Build it again: `./build_country_from_sources.sh croatia complete`.
 
 1. In `croatia-sources.json`: `cleared` to true, the licence and the credit HŽ asks for. The licence in `countries.json` too.
 2. `./build_country_from_sources.sh croatia cleared timetable walking`, the two checks of `countries/README.md`.
-3. Join: see "Joining before publishing" in `countries/README.md`.
+3. Join, with the packages of Germany and Slovenia (`countries/README.md`): `./join_packages.sh data/joined-croatia germany=<package> slovenia=<package> croatia=country-data/croatia`. Hungary once that is published.
+
+### Joining: tried privately, all checks pass
+
+- **Slovenia:** both files end the trains at their own last station before the border. Trains with the same number on both sides are put together, among them Zagreb–Ljubljana, Zagreb–Maribor and Rijeka–Ljubljana. The way between the two border stations counts from the arrival at the one to the departure at the other, so it is never too short.
+- **Germany:** its file holds three trains Zagreb–Jesenice that belong to these, and coaches. It cuts them at Jesenice(Gr), where nobody may get off, so the train Ljubljana–Villach is missing. That has to be mended in Germany's timetable, not here.
+- **Licence of the joined trains:** Slovenia's timetable is CC BY-SA 4.0. The joined trips are made from both files, so they can only be published under that licence, and HŽ's answer has to allow it.
 
 ## Gaps even with everything
 

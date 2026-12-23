@@ -4,7 +4,9 @@
 #   ./update_country.sh <country> <folder with the new zip files> [options of prep/replace_sources.py] [-- <neighbour>=<package folder> ...]
 #
 #   ./update_country.sh hungary ~/portal --licence "terms of the portal, clause 32" --licence-url https://napportal.kozut.hu/ --from https://napportal.kozut.hu/ --cleared \
-#       -- slovakia=country-data/slovakia slovenia=country-data/slovenia
+#       -- germany=data/packages/germany czechia=data/packages/czechia slovakia=data/packages/slovakia
+#
+# The neighbours' packages come from prep/published_package.py, or are those in country-data/.
 #
 # Everything is written below data/, which git ignores: the package in data/<country>-private/package, the joined countries in data/joined-<country>.
 # Only sources marked cleared are built, those of older files included; the others are named and left out, so --cleared belongs to every file whose
@@ -43,7 +45,9 @@ tail -1 "$reports/sources.txt"; tail -1 "$reports/regions.txt"
 
 if [ ${#neighbours[@]} -gt 0 ]; then
   say "joining"
-  ./join_packages.sh "data/joined-$country" "$country=$data/package" "${neighbours[@]}"
+  # a check that fails does not stop the run: some have to be judged by a person (a train that stands long at a border). Anything else does
+  NEWS_OF=$country ./join_packages.sh "data/joined-$country" "$country=$data/package" "${neighbours[@]}" && joining=0 || joining=$?
+  [ $joining -le 1 ] && [ -e "data/joined-$country/reports/lost.txt" ] || exit 1
 fi
 du -sh "$data/package"
 
@@ -52,11 +56,13 @@ if [ ${#neighbours[@]} -gt 0 ]; then
   # hard links: the copy takes no space, and package_countries.py writes new files instead of changing old ones
   site=data/joined-${country:?}/site
   rm -rf "data/joined-${country:?}/site"; cp -al docs/ "$site"; rm -rf "data/joined-${country:?}/site/data/countries" "data/joined-${country:?}/site/countries.json"
-  # the country by itself: without the links to Germany it is shown as not connected, and compared with the native program
-  (cd "data/joined-$country" && python3 -I package_countries.py "$country") > "$reports/packaged.txt" 2>&1 || { tail -5 "$reports/packaged.txt"; exit 1; }
+  # with the neighbours given. Without Germany among them the country is shown as not connected, and compared with the native program
+  together=$(python3 -I -c "import json; print(*json.load(open('data/joined-$country/countries.json'))['neighbours'])")
+  (cd "data/joined-$country" && python3 -I package_countries.py $together) > "$reports/packaged.txt" 2>&1 || { tail -5 "$reports/packaged.txt"; exit 1; }
   # the native program only; engine/build.sh would also write the page's program again
   [ -x engine/build/list_results ] || { mkdir -p engine/build; ${CC:-clang} -O3 -o engine/build/list_results engine/list_results.c -lm; }
   (cd "data/joined-$country" && node checks/site/country_check.js "$country") > "$reports/page.txt" 2>&1 || { grep FAILED "$reports/page.txt"; exit 1; }
   tail -1 "$reports/page.txt"
 fi
+[ "${joining:-0}" = 0 ] || say "READY, BUT checks of the joining failed (marked FAILED above): look at them before publishing"
 say "READY. To read: $reports/, data/joined-$country/reports/ (first of all link-*.txt, seams-*.txt, lost.txt)"

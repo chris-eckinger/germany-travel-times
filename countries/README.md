@@ -25,7 +25,11 @@ The build needs, in `data/<country>/raw`: `timetables/<source>.zip` for every so
 ```
 
 - `update_country.sh` does everything from new files to a tested page. `prep/replace_sources.py` is its first step; alone and without `--write` it only reports.
-- `join_packages.sh` joins finished packages in a workspace of its own under `data/`, without Germany and without touching the real data. `prep/unpack_built.py` turns a delivered package back into what the joining reads. It needs packages with `trip-facts-<kind>.tsv.gz` and `border-strip.bin`.
+- `join_packages.sh` joins finished packages in a workspace of its own under `data/`, without touching the real data. Germany can be one of them. A finished link that a package brings along is taken as it is if the timetables fit. It needs `trip-facts-<kind>.tsv.gz` in every package; without `border-strip.bin` a country can only be joined to one it does not touch.
+- `prep/published_package.py <country> docs data/packages/<country> <folder>` makes such a package of a country on the page, Germany too. The folder holds what the page does not carry: trip facts, `link-<neighbour>/link-relations-<kind>.json`, exact outline, border strip. The script stops if they belong to an older state.
+- A border strip can be made anew from the public map: `extract_walk_graph`, `walking/make_tiles.py`, `walking/border_strip.py pack` (as in `build_country.sh`, step `tiles`).
+- `"same_number_across": ["<neighbour>"]` in `countries.json`: both files end their trains at the last station before the border, so that they share no station. Trains with the same number are then put together (`link_countries.py`, `across_the_border`).
+- The page check takes the values under `joined` once a country is linked to Germany. `EMPTY=0.3 node checks/site/country_check.js <country>` sets the share of tiles that may stay without a connection.
 - `"coast": true` in a source list: homes on the shore keep their tile, paths of small islands count, no walk leads over the sea. Needs `pip install scipy`.
 
 ## Cleared and not cleared
