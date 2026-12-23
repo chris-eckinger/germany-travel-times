@@ -6,7 +6,7 @@ import { readCountryChoice, keepCountryChoice, keepForNextStart, markCountriesBu
 import { loadTiles, addCountryTiles, refineCountryTiles, parentIdentifier, tileAt, tileAtAsInMixedSet, outlineOf, cornersOf, parentCornersOf, tilesInBox, tileHeights, tileIdentifierText, tileOfIdentifierText } from "./tiles.js";
 import { hourShares, minutesOfTile, createAccumulator, colourOf, colourNumbersOf, COLOUR_LIST as ALL_COLOURS, FIELD_ENDS, COLOUR_RANGES, minutesText, NO_CONNECTION_COLOUR } from "./combine.js";
 import { asLargeTiles, smallTilesOf } from "./refine.js";
-import { createCalculations, isPhoneDevice } from "./calculations.js";
+import { createCalculations, isPhoneDevice, prepareEngine, resultKey, resultSuffix } from "./calculations.js";
 import { openResultStore, dataVersionOf, shortHash, listKeyOf } from "./storage.js";
 import { decodeSums } from "./compact.js";
 import { decodeListFile, isListFile } from "./listfile.js";
@@ -69,6 +69,20 @@ function keptPlacePoints() {
     const kept = JSON.parse(localStorage.getItem(settings.storageKey) || "null") || {};
     return [kept.places, ...(Array.isArray(kept.lists) ? kept.lists : []).map((list) => list && list.places)].flatMap((places) => (Array.isArray(places) ? places : [])).filter((place) => place && hasKeptPoint(place)).map(({ point }) => [point[0] / 1e7, point[1] / 1e7]);
   } catch (error) { return []; }
+}
+// The view kept in this browser when it surely has something to calculate, else null: an engine started for nothing would cost
+// memory and a download. With several places their sum can be there without the single results, so then nothing at all may be kept.
+function viewToCalculate(opened) {
+  if (linkInAddress()) return null;
+  try {
+    const kept = JSON.parse(localStorage.getItem(settings.storageKey) || "null") || {}, places = Array.isArray(kept.places) ? kept.places : [];
+    if (!places.length || places.length > settings.placesNamedPerTile || !places.every(hasKeptPoint)) return null;
+    const known = (options, key) => (options.some((option) => option.key === key) ? key : options[0].key);
+    const view = { direction: known(DIRECTIONS, kept.direction), kindOfDay: known(KINDS_OF_DAY, kept.kindOfDay), ticketMode: known(TICKET_MODES, kept.ticketMode) };
+    if (!opened || !opened.usage().count) return view;
+    const isKept = ({ point }) => [8, 9].some((resolution) => opened.has(resultKey(Object.assign({ identifierText: globalThis.h3.latLngToCell(point[0] / 1e7, point[1] / 1e7, resolution) }, view), resultSuffix(tileSetOfVisit, countries))));
+    return places.length === 1 && !isKept(places[0]) ? view : null;
+  } catch (error) { return null; }
 }
 const hasKeptPoint = (kept) => Array.isArray(kept.point) && kept.point.length === 2 && kept.point.every(Number.isFinite);
 function restore() {
@@ -1420,6 +1434,15 @@ async function start() {
     else { if (!linkInAddress()) keepCountryChoice(planned.keys); markFineBusy(false); countries = planned; markFineBusy(true); }      // the mark changes from the tiles to the countries
   }
   renderAbout();
+  // The results kept by earlier visits. When the kept places lack theirs, an engine loads its timetable while the page loads the tiles.
+  const storeOpening = openResultStore(dataVersionOf(manifest), () => {
+    renderStoredNote();
+    // A result that had left the memory while it waited to be packed is asked for again. When its file is written before an engine
+    // has begun with it, nothing is left to calculate and no engine reports back: the page takes the file from here.
+    if (calculations && !combining && !foregroundComplete && state.places.length && !calculations.state.running && !calculations.openCount()) refreshValuesSoon();
+  });
+  let engineAhead = null;
+  storeOpening.then((opened) => { const view = viewToCalculate(opened); if (view) engineAhead = prepareEngine(manifest, view.kindOfDay, view.ticketMode, countries); });
   loadingText = "Loading the tiles of Germany…"; renderStatus();
   tiles = await loadTiles(manifest, (fraction) => { loadingText = "Loading the tiles of Germany… " + Math.round(fraction * 100) + "%"; renderStatus(); }, tileSetOfVisit);
   if (countries) {
@@ -1436,7 +1459,8 @@ async function start() {
       mapView.showCredits(countryCredits());
     } catch (error) {
       const keys = countries.keys;
-      markFineBusy(false); countries = canonicalStations = null; markFineBusy(true);
+      if (engineAhead) engineAhead.worker.terminate();
+      engineAhead = null; markFineBusy(false); countries = canonicalStations = null; markFineBusy(true);
       showFinderNote(names + " could not be loaded" + (isDownloadFailure(error) ? ": the connection kept breaking off" : " (" + failureText(error) + ")") + ". The page runs with Germany alone.", true, { label: "Try again", run: () => switchCountries(keys) });
     }
   }
@@ -1451,12 +1475,7 @@ async function start() {
   addEventListener("pagehide", () => { markLongRun(false); markFineBusy(false); try { sessionStorage.removeItem(PREPARATION_MARK); } catch (error) { /* no session storage */ } });
   // The same for the background work: if the page was closed under it, it does not start by itself again in this tab.
   try { preparationClosedPage = sessionStorage.getItem(PREPARATION_MARK) === "yes"; sessionStorage.removeItem(PREPARATION_MARK); } catch (error) { /* no session storage */ }
-  store = await openResultStore(dataVersionOf(manifest), () => {
-    renderStoredNote();
-    // A result that had left the memory while it waited to be packed is asked for again. When its file is written before an engine
-    // has begun with it, nothing is left to calculate and no engine reports back: the page takes the file from here.
-    if (calculations && !combining && !foregroundComplete && state.places.length && !calculations.state.running && !calculations.openCount()) refreshValuesSoon();
-  });
+  store = await storeOpening;
   calculations = createCalculations(manifest, tiles, store, () => {
     renderStatus(); renderCalculations(); renderStartNote();
     if (!calculations.state.running && !calculations.openCount()) batchTotal = 0;
@@ -1473,7 +1492,7 @@ async function start() {
       // The coarse preview that follows the tiles in view changes nothing in view: it is taken in without painting.
       if (!combining && (!tileValues || calculations.openCount() <= 1)) showValues(Boolean(tileValues) && calculations.state.partialAfterView);
     }
-  }, countries);
+  }, countries, engineAhead);
   calculations.setFirstTilesSource(tilesToDoFirst);
   loadingText = ""; renderStartNote(); markFineBusy(false);
   setUpSearch(); setUpLists(); renderSwitches(); renderDayparts(); renderPlaces(); renderLists(); renderMarkers(); renderCalculations(); renderStoredNote(); renderStatus(); renderCountries();
