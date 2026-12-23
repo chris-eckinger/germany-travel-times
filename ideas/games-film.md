@@ -35,6 +35,7 @@ Working note, 23 December 2026. `SPEC.md` ranks above it. Nothing here is on the
 | 28 | **Subtitles:** does every short message stand long enough to be read? | method (film), check | yes, nothing to change; a rule for new messages |
 | 29 | **The trailer:** the picture a chat shows with the link is the map itself | method (film), picture ready | today it shows only the page icon and words that stand beneath it anyway, cut off where a chat uses a square |
 | 30 | **Forgiving a near miss:** a tap just beside the land counts for the nearest tile | method (games), taken as a repair | far out about one tap in three at a town by the water chooses nothing (simulated); with the trial 71 of 72 taps chose a tile instead of 49 |
+| 31 | **Example before the first place:** one button shows the map at work | method (arcade machines), suggestion, trial built | today the page opens as a plain map of Europe without a single travel time; with the trial one tap shows what it is for, and the first own place takes the seat of the example |
 | 7 | Request queue, smoothing, small fixed-size packing | methods | no gain, or too small |
 
 Measured on the trial page (14 countries) in Chromium at phone size on a shared 4-core computer with a local server. **No real phone.** "Right colour": the same of the page's colour fields as the exact value. "Coarse": one real tile for each cell of about 5 km².
@@ -929,6 +930,31 @@ Of the 12, Konstanz is hit hardest (63% at zoom 7), then the island of Lindau (5
 - To run it: the files of `web/` (without `index.html`) over those of `docs/trial`, beside them links `regions`, `tiles.wasm` and `vendor` to the packed names; `node near-miss-check.js SITE trial/`, last line "ALL AS IT SHOULD BE", about 3 minutes.
 
 **Limits.** The nearest tile need not be the one meant; at Warnemünde it was one with 4 residents beside the estuary. At the border of a country without tiles, a tap just beyond it chooses a tile on this side. A search result or "My location" in the water still says "outside this map"; not changed. Taps are simulated, no people. Both trials switched on together were not tried.
+
+## 31. Example before the first place (arcade machines; a literal method)
+
+**The principle.** While nobody plays, an arcade machine plays by itself: whoever passes sees what the game is before paying ("attract mode", [overview](https://tvtropes.org/pmwiki/pmwiki.php/Main/AttractMode), search summary). As soon as somebody plays, the demo is gone.
+
+**Here.** A new visitor sees a plain map of Europe, a search field and a legend for colours that are nowhere on the map. What the page does shows only after choosing a place and pressing a button.
+
+**Trial** (key `example`, off by default; `example.patch` for `web/` of 1757ce92, also fits after the four repairs of 23 December). Without a place, one button stands under the search field: "Show an example: Berlin".
+
+![Today; with the button; one tap later](../trials/games-film/example.jpg)
+
+- **One tap** shows the colours around Berlin main station and the sentence "An example: how long it takes from Berlin. Now search or tap your own place."
+- **The first own place takes the example's seat;** nobody has to clean up. The card's button still says "Show travel times from here", as for a first place.
+- **The example is never kept:** after a reload it is gone and the button is back. With places of one's own, or with a link to a spot, there is no button.
+- **By itself, like in the arcade, it does not start:** the example costs about 40 MB before compression (3 s here, without a slow line). That should be the visitor's choice.
+
+**Checked** (`example.js`, phone and laptop size): reload, first and second own place, clearing, loading a list over the example; no script errors.
+
+**Reading.** [Stoiber and others 2022](https://doi.org/10.1016/j.visinf.2022.07.001) (abstract), 596 people: a step-by-step introduction did not help with familiar pictures, only with the most unfamiliar one. That speaks for showing instead of explaining, and against a longer introduction. An example as a start was not tested there.
+
+**Would a visitor notice it, and miss it?** Notice: at the first visit, at once. Miss: who comes with a link from a friend hardly; who comes from elsewhere and does not know what to enter, yes.
+
+**Limits.** Not tested with people. While the example is shown the legend still says "From your places". Berlin is one choice; a visitor from France may think the page is about Germany. A tap in Kassel while the example is on first shows the time from Berlin, which is right but may surprise. Other trials switched on at the same time were not tried; the entry stands at the end of TRIALS like those of 25 and 26, to be joined by hand.
+
+**Not taken further today, because others have it:** the card's length on the phone (`research/small-screens.md`, branch `claude/research-reading-maps`) and the warning about missing buses that comes with every tap (`ideas/astro-physics.md`, 29).
 
 ## Reading: what is read and what is open
 

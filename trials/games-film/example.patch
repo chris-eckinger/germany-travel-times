@@ -1,0 +1,94 @@
+diff --git a/web/main.js b/web/main.js
+index e27222b..7b17f7b 100644
+--- a/web/main.js
++++ b/web/main.js
+@@ -41,9 +41,10 @@ const LONG_RUN_MARK = settings.storageKey + "-long-run";
+ // ---------------------------------------------------------------------------------------------------------------------
+ // What the visitor has set, kept in this browser only.
+ 
++let example = null;                                      // trial "example": the place shown as an example; it is never kept, and the first own place takes its seat
+ function persist() {
+   try {
+-    localStorage.setItem(settings.storageKey, JSON.stringify({ places: state.places.map(keptPlace).concat(state.awayPlaces),
++    localStorage.setItem(settings.storageKey, JSON.stringify({ places: state.places.filter((place) => place !== example).map(keptPlace).concat(state.awayPlaces),
+       direction: state.direction, kindOfDay: setAside.kindOfDay || state.kindOfDay, ticketMode: setAside.ticketMode || state.ticketMode, filterMinutes: playing ? playing.before : state.filterMinutes, prepareViews: state.prepareViews, dayparts: state.dayparts, nightApart: true, activeDaypart: state.activeDaypart, lists: tiles ? state.ownLists.map((list) => ({ name: list.name, places: list.isAway ? list.places : list.places.map(keptPlace) })) : state.ownLists }));
+   } catch (error) { /* storage is switched off: the page works, it only forgets */ }
+   if (undoable && undoable !== listsAndPlaces()) { undoable = null; showFinderNote(""); }
+@@ -764,7 +765,7 @@ function renderMarkers() {
+   document.body.classList.toggle("legendAsOnMap", trialChoice("legendcolours") === "map"); document.body.style.setProperty("--tileStrength", settings.hexagonOpacity);
+   mapView.setPlaceDots(trialChoice("dots") === "on" ? state.places.map((place) => ({ point: tiles.point(place.tile).map((part) => part / 1e7), name: String(place.name || "") })) : []);
+ }
+-function placesChanged() { heldBack = false; persist(); renderPlaces(); renderLists(); renderMarkers(); refreshValues(); outlinesOfPlaces().then(() => { renderPlaces(); renderSelection(); }).catch(() => { /* without outlines a place has no country */ }); }
++function placesChanged() { heldBack = false; if (example && !state.places.includes(example)) example = null; persist(); renderExample(); renderPlaces(); renderLists(); renderMarkers(); refreshValues(); outlinesOfPlaces().then(() => { renderPlaces(); renderSelection(); }).catch(() => { /* without outlines a place has no country */ }); }
+ 
+ // ---------------------------------------------------------------------------------------------------------------------
+ // Selecting a tile
+@@ -873,7 +874,8 @@ function residentsText(tile) {
+ }
+ function renderSelection() {
+   const card = element("selectionCard"), selection = state.selection;
+-  card.hidden = !selection;
++  card.hidden = !selection; renderExample();
++  if (example && selection) showFinderNote("");      // the visitor goes on by themselves
+   if (!mapView) return;
+   if (!selection) { mapView.setSelection(null); return; }
+   mapView.setSelection(tiles.outline(selection.tile));
+@@ -890,7 +892,7 @@ function renderSelection() {
+   element("selectionValues").innerHTML = lines.join("<br>");
+   if (selection.announcedTile !== selection.tile) { selection.announcedTile = selection.tile; announce(element("selectionName").textContent + ". " + element("selectionValues").innerText.replace(/\n+/g, ". ")); }
+   const button = element("addPlaceButton");
+-  button.disabled = placeNumber >= 0; button.textContent = placeNumber >= 0 ? "Place " + (placeNumber + 1) + " of your list" : state.places.length ? "＋ Add as place" : state.direction === "to" ? "Show travel times to here" : "Show travel times from here";
++  button.disabled = placeNumber >= 0; button.textContent = placeNumber >= 0 ? "Place " + (placeNumber + 1) + " of your list" : state.places.length && !example ? "＋ Add as place" : state.direction === "to" ? "Show travel times to here" : "Show travel times from here";
+   const compare = element("compareButton"), value = valueAt(selection.tile) ?? NaN;
+   compare.hidden = value !== value || Boolean(here && here.tile === selection.tile) || (placeNumber >= 0 && countedJobs.length < 2); compare.textContent = here ? COMPARE_BUTTON_AGAIN : COMPARE_BUTTON;
+   // The box beside the mouse stands on the same tile: it says the same as the card.
+@@ -913,11 +915,29 @@ function tellWhenApart() {
+   addedLast = null; renderPlaces();
+   if (state.places.includes(place) && placesAreApart()) showFinderNote("Nothing connects " + place.name + " with the other places on this map yet, so the map stays grey.", true, { label: "Take it out again", run: () => { showFinderNote(""); state.places = state.places.filter((other) => other !== place); placesChanged(); } });
+ }
++// Trial "example": as long as there is no place, one button shows the map at work, like an arcade machine that plays by itself until somebody does.
++function renderExample() {
++  let button = element("exampleButton");
++  if (!button) {
++    button = document.createElement("button"); button.id = "exampleButton"; button.type = "button"; button.className = "quiet"; button.textContent = "Show an example: " + settings.examplePlace.name;
++    button.onclick = showExample; element("finderNote").after(button);
++  }
++  button.hidden = trialChoice("example") !== "on" || Boolean(state.places.length || state.awayPlaces.length || state.selection || spot);
++}
++async function showExample() {
++  const { name, latitude, longitude, zoom } = settings.examplePlace;
++  if (!(await selectPoint(latitude, longitude, name, false)) || state.places.length) return;
++  addSelectionAsPlace(); [example] = state.places; persist();
++  state.selection = null; renderSelection();
++  mapView.map.jumpTo({ center: [longitude, latitude], zoom });
++  showFinderNote("An example: how long it takes from " + name + ". Now search or tap your own place.", true);
++}
+ function addSelectionAsPlace() {
+   const { selection } = state;
+   if (!selection || state.places.some((place) => place.tile === selection.tile)) return;   // a loaded list may hold two places on one tile; by hand it is not offered
+   const place = { identifierText: tiles.idText(selection.tile), tile: selection.tile, name: selection.name.replace(/^Near /, ""), weight: 1 };
+   addedLast = placesAreApart() ? null : place;
++  if (example) { state.places = state.places.filter((other) => other !== example); showFinderNote(""); }
+   state.places.push(place);
+   placesChanged();
+   // The search had brought the map to street level: back out to where the colours say something, with all places in view.
+diff --git a/web/settings.js b/web/settings.js
+index 1462f1a..29006ab 100644
+--- a/web/settings.js
++++ b/web/settings.js
+@@ -117,6 +117,7 @@ export const settings = {
+   // sums of a list 2 to 4 MB whatever the number of places. All 16 views of a saved list are prepared in the
+   // background and kept as sums: 30 to 60 MB a list. Views prepared in the background never push out what the visitor
+   // has looked at.
++  examplePlace: { name: "Berlin", latitude: 52.525, longitude: 13.369, zoom: 8 },      // trial "example": the main station
+   resultStorageName: "germany-travel-times-results-v1",
+   resultStorageMegabytes: 600,
+   recentPictures: 4,                                 // the colours of so many views are held in memory, one byte per tile each, to be shown at once when the visitor goes back
+@@ -202,6 +203,7 @@ export const TRIALS = [
+   { key: "legendcolours", label: "Colours of the legend", options: [{ key: "full", label: "Full strength" }, { key: "map", label: "As on the map" }], default: "full", look: "Pick a spot on the map and find its colour in the legend: which step is it? Tap the spot to check." },
+   { key: "undo", label: "After a place is removed", options: [{ key: "off", label: "As today" }, { key: "on", label: "Offer Undo" }], default: "off", look: "Remove a place with its cross. Does Undo bring it back?" },
+   { key: "ground", label: "Land when zoomed out", options: [{ key: "green", label: "As now" }, { key: "grey", label: "Grey" }], default: "green", look: "Zoom out: do countries without travel times still look as if they had a colour?" },
++  { key: "example", label: "Example before the first place", options: [{ key: "off", label: "None, as now" }, { key: "on", label: "One button" }], default: "off", look: "Take all places away. Does the example tell you quicker what the page is for? Is it clear how to go on with your own place?" },
+ ];
+ export const ACROSS_PLACES = [{ key: "average", label: "On average" }, { key: "longest", label: "Longest trip" }];
+ export const DIRECTIONS = [{ key: "from", label: "← from the places" }, { key: "to", label: "→ to the places" }];
