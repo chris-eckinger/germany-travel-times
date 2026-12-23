@@ -484,6 +484,7 @@ Expected: 93 to 96% right colours with 2 of 8 places, 96 to 98% with 4 of 8, 94 
 - **How right is the old picture?** 47 cities in Germany, one place or lists of three, tiles by their new time: 82 to 99% have the same colour. Only within 60 minutes after the change to Sunday it is 72%. The others are one colour step off; more than one step is 1% at most.
 - **It cannot be mistaken for the result.** Every faded colour differs from every full one, except the grey beyond the filter, which is grey in both. A tapped tile still says "Calculating…", no old minutes are shown. A first version of the trial did not fade most colours; the screenshot showed it.
 - **The end is the same.** 5 finished pictures each with one place at phone size and three places at laptop size, also after quick switching and moving the map: equal pixel for pixel.
+- **The legend says it** while old colours are in view: "Faded: as before the change." At phone size the page hides this line of the legend; there only "Calculating 1 of 1" at the bottom tells it.
 - **It goes at once** when the places or their weights change together with the view.
 - **To try it:** `python3 -I waiting_colours.py <folder of the page>`, then open the page with `#trials=1&waiting=faded`. Without the address nothing changes. It fits `docs/trial` of 527a2ae and `docs/page` of 29edef6.
 - **Not tested:** real phones, long lists (they go another way), the comparison with a tile, memory.
