@@ -226,9 +226,9 @@
    "train_platforms_metres": 400,
    "timetable": {
     "url": "https://data.slovensko.sk/datasety/ebeeedf1-aca2-451a-bdc0-35d536714888",
-    "publisher": "Železnice Slovenskej republiky; city transport of Bratislava and Prešov; gtfs.sk",
-    "licence": "CC BY 1.0, CC BY 4.0, MIT; see the source list",
-    "licence_url": "https://creativecommons.org/licenses/by/4.0/"
+    "publisher": "Železnice Slovenskej republiky; Dopravný podnik Bratislava, a. s.; Dopravný podnik mesta Prešov, akciová spoločnosť; gtfs.sk (merged and changed)",
+    "licence": "CC BY 1.0, CC BY 4.0, MIT",
+    "licence_url": "licences-slovakia.txt"
    },
    "timetable_sources": "countries/slovakia-sources.json",
    "walking_paths_url": "https://download.openstreetmap.fr/extracts/europe/slovakia.osm.pbf",
@@ -243,7 +243,7 @@
     "switzerland"
    ],
    "notes": [
-    "Buses are included in Bratislava and Prešov only."
+    "Regional buses are missing, and city transport is included only in Bratislava and Prešov, so many places look much farther away than they are."
    ],
    "platform_counts": {
     "Bratislava hl.st.": 9,

@@ -13,7 +13,8 @@ const SIZES = {
   phone: { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true },
 };
 // main: a point in the country; near: a German city with trains to it; minutes: between which values the trip main -> near may
-// lie over the day (weekday, overall); inside: a second point of the country; coveredWithTicket: whether D-Ticket reaches main from near.
+// lie over the day (weekday, overall); inside: a second point of the country; coveredWithTicket: whether D-Ticket reaches main from near;
+// tooFarWithTicket: main is not covered and more than a day's walk from the last covered station, so nothing around it is reached.
 const COUNTRIES = {
   luxembourg: { name: "Luxembourg", main: [49.6000, 6.1343, "Luxembourg Gare"], near: [49.7567, 6.6518, "Trier Hbf"], minutes: [55, 110], inside: [49.4960, 5.9850, "Esch-sur-Alzette"], search: "Luxembourg", coveredWithTicket: true },
   netherlands: { name: "the Netherlands", main: [51.9849, 5.9012, "Arnhem Centraal"], near: [51.8343, 6.2542, "Emmerich"], minutes: [30, 90], inside: [52.0894, 5.1101, "Utrecht Centraal"], search: "Arnhem", coveredWithTicket: true },
@@ -21,7 +22,8 @@ const COUNTRIES = {
     // Bornholm is reached by a ferry from Ystad in Sweden, and the Danish timetable has no train to Ystad
     unreachable: { name: "Bornholm", south: 54.9, west: 14.5, north: 55.4, east: 15.3 } },
   belgium: { name: "Belgium", main: [50.6246, 5.5666, "Liège-Guillemins"], near: [50.7678, 6.0912, "Aachen Hbf"], minutes: [50, 130], inside: [50.8455, 4.3571, "Bruxelles Central"], search: "Liège", coveredWithTicket: false },
-  czechia: { name: "Czechia", main: [50.0830, 14.4353, "Praha hlavní nádraží"], near: [51.0403, 13.7320, "Dresden Hbf"], minutes: [130, 260], inside: [49.1908, 16.6128, "Brno hlavní nádraží"], search: "Praha", coveredWithTicket: false },
+  czechia: { name: "Czechia", main: [50.0830, 14.4353, "Praha hlavní nádraží"], near: [51.0403, 13.7320, "Dresden Hbf"], minutes: [130, 260], inside: [49.1908, 16.6128, "Brno hlavní nádraží"], search: "Praha", coveredWithTicket: false, tooFarWithTicket: true },
+  slovakia: { name: "Slovakia", main: [48.1585, 17.1065, "Bratislava hlavná stanica"], near: [51.0403, 13.7320, "Dresden Hbf"], minutes: [380, 720], inside: [48.7227, 21.2680, "Košice"], search: "Bratislava", coveredWithTicket: false, tooFarWithTicket: true },
   // Countries without a link: nothing goes there from Germany. minutes: main to inside; the page's values of main are compared with the native program's.
   ireland: { name: "Ireland and Northern Ireland", apart: true, main: [53.3466, -6.2930, "Dublin Heuston"], near: [49.7567, 6.6518, "Trier Hbf"], inside: [51.9018, -8.4582, "Cork Kent"], minutes: [170, 300], search: "Dublin" },
   finland: { name: "Finland", apart: true, main: [60.1719, 24.9414, "Helsinki"], near: [49.7567, 6.6518, "Trier Hbf"], inside: [61.4983, 23.7736, "Tampere"], minutes: [110, 210], search: "Helsinki" },
@@ -61,7 +63,7 @@ async function runSize(size, browser) {
   page.on("dialog", (dialog) => dialog.accept());
   page.on("request", (request) => requested.push(new URL(request.url()).pathname));
   await context.route("https://photon.komoot.io/**", (route) => route.fulfill({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify({ type: "FeatureCollection", features: [
-    { type: "Feature", geometry: { type: "Point", coordinates: [facts.main[1], facts.main[0]] }, properties: { name: facts.main[2], countrycode: { luxembourg: "LU", netherlands: "NL", denmark: "DK", belgium: "BE", czechia: "CZ", ireland: "IE", finland: "FI", estonia: "EE", latvia: "LV", cyprus: "CY", sweden: "SE", norway: "NO" }[country] } }] }) }));
+    { type: "Feature", geometry: { type: "Point", coordinates: [facts.main[1], facts.main[0]] }, properties: { name: facts.main[2], countrycode: { luxembourg: "LU", netherlands: "NL", denmark: "DK", belgium: "BE", czechia: "CZ", slovakia: "SK", ireland: "IE", finland: "FI", estonia: "EE", latvia: "LV", cyprus: "CY", sweden: "SE", norway: "NO" }[country] } }] }) }));
   const openPanel = async () => { if (size === "phone" && await page.evaluate(() => document.getElementById("panel").classList.contains("collapsed"))) { await page.tap("#panelHeader"); await page.waitForTimeout(300); } };
   const closePanel = async () => { if (size === "phone" && !(await page.evaluate(() => document.getElementById("panel").classList.contains("collapsed")))) { await page.tap("#panelHeader"); await page.waitForTimeout(300); } };
   const restart = async (action) => { await Promise.all([page.waitForNavigation({ timeout: 60000 }), action()]); await ready(page); };
@@ -124,7 +126,7 @@ async function runSize(size, browser) {
   if (!facts.apart) check("D-Ticket only counts the covered way across the border", facts.coveredWithTicket ? mean < facts.minutes[1] * 2.5 : mean > facts.minutes[1], mean.toFixed(1) + " min on average over the hours");
   // Within about 15 km of the covered station every tile has a value: abroad the walk to a covered station counts however far it is.
   const around = await page.evaluate(([at, along]) => { const { tiles } = germanyTravelTimes; let count = 0, without = 0; for (let tile = tiles.homeCount; tile < tiles.count; tile++) if (Math.hypot(tiles.latitudeE7[tile] / 1e7 - at, (tiles.longitudeE7[tile] / 1e7 - along) * 0.6) < 0.13) { count++; const value = germanyTravelTimes.valueOfTile(tile); if (value !== value) without++; } return [count, without]; }, facts.main);
-  if (!facts.apart) check("D-Ticket only reaches the tiles around a covered station on foot", around[0] > 100 && around[1] < around[0] / 100, `${around[1]} of ${around[0]} without a value`);
+  if (!facts.apart && !facts.tooFarWithTicket) check("D-Ticket only reaches the tiles around a covered station on foot", around[0] > 100 && around[1] < around[0] / 100, `${around[1]} of ${around[0]} without a value`);
   await page.click("#ticketSwitch button[data-value=all]"); await complete(page);
 
   // --- a second visit ---
