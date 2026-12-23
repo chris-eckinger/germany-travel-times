@@ -1,0 +1,169 @@
+# Ideas from astronomy and particle physics
+
+Written on 23 December 2026 for the travel-time map. All trials: Germany, a weekday, average over the hours 6 to 22 unless said otherwise.
+
+**How the numbers were made.** 1.6 million tiles, of which every 81st was compared (19,989). Places: 47 ESN places and 49 random tiles, or fewer where stated. The engine ran as a native program on a shared computer with 4 cores and an unusually large cache (504 MB), so times on a laptop or phone will differ. "Right colour" means the same colour step as the exact calculation. Nothing here is built into the page.
+
+## The short version
+
+| Idea | Taken from | Result |
+|---|---|---|
+| **1. Ready-made far maps** | Fast multipole method, adaptive optics | **Works.** 279 stored maps give 92% of the tiles the right colour before any search for city centres, 82 to 85% for random points. With the area within 100 km exact: 98.6% and 96% |
+| **2. A few hours with weights** | Numerical integration | **Works as a first picture.** 4 hours instead of 16: search 38% shorter, a third of the data, 92% right for one place, 95 to 97% for lists |
+| **3. One byte per value, limits on the colour steps** | Histograms that fit the analysis | **Works.** Half the memory; no wrong colour for one place, at most 0.6% for lists |
+| **4. Error budget** | Every physics measurement | **A yardstick.** Walking 10% faster or slower changes 3.4% of the colours, one minute of change time 4 to 5% |
+| 5. Stop where all is settled | Particle triggers | True but no gain yet: a third of the rides can change nothing, skipping them saved no measurable time |
+| 6. Tolerance that grows with distance | Tree codes (Barnes-Hut) | Failed: 7% fewer pairs, no time gained |
+| 7. Noise added before rounding | Sky image compression (fpack) | Failed: no better than plain rounding |
+| 8. Merging stops without a choice | Renormalisation | Failed: only 6.6% of the rides end at such stops |
+| 9. Another order in memory | Peano-Hilbert curve (GADGET-2) | Failed: today's order is already as good |
+| 10. Position from the tile's name | Sky maps in hexagon-like trees | Already built on `claude/always-on-tiles` |
+
+## 1. Ready-made far maps
+
+**The principle.** To work out gravity in a galaxy one does not add up every star. A far group acts almost like one body, so its effect is worked out once and shared by all neighbours; only what is near is done exactly. Adaptive optics is alike: a telescope measures the blur on one guide star and uses the correction for everything close to it.
+
+**Here.** Two neighbouring places reach far regions with almost the same trains. Their maps differ mainly by a constant: how much longer it takes to get to the main line.
+
+**First test: neighbours.** The finished map of a neighbour, plus one constant for each of 8 directions, nearer and farther than 150 km (16 numbers). Only tiles farther than 4 times the distance between the two plus 20 km. 16 places, neighbours random:
+
+| Distance of the neighbour | Wrong colour, 16 numbers | Worst place | One number for all |
+|---|---|---|---|
+| 1 km | 1.2 to 1.3% | | 1.8 to 2.0% |
+| 3 km | 2.2 to 2.6% | | 3.6 to 4.0% |
+| 10 km | 3.6 to 3.9% | 7 to 8% | 5.8 to 5.9% |
+| 30 km | 4.1 to 4.7% | 9% | 6.1 to 7.2% |
+
+Without any constant 12 to 43% are wrong.
+
+The session on medical imaging found the same shift on its own (`ideas/medical-imaging.md`, "Motion correction": 98, 96 to 97 and 90 to 93% at 1, 3 and 10 km). New here are the numbers per direction and the maps made beforehand, which work without an earlier place nearby.
+
+**Second test: as it would be used.** 279 anchor places in Germany, the best served tile of each hexagon of about 1,770 km². Their maps are made beforehand. For each of 11,452 small cells (about 36 km²) one stores which anchor fits best and the 16 numbers, worked out for the best served tile of the cell. A place then uses the numbers of its cell. Share of tiles with the right colour, all of Germany:
+
+| | ESN places | Worst ESN place | Random tiles | Worst random tile |
+|---|---|---|---|---|
+| Stored maps alone, no search at all | 92 to 93% | 73% | 82 to 85% | 46% |
+| Exact within 100 km, stored maps beyond | **98.6 to 98.8%** | 93% | **96.0%** | 84% |
+| Exact within 60 km (only "to") | 98.0% | 84% | 94.4% | 83% |
+
+With the second row, one more number is used: the middle difference at 64 tiles between 50 and 100 km from the place. Practically no tile is then two or more colour steps off (0.00% after rounding).
+
+**The largest errors** ("99% of the tiles are within ..."):
+
+| | ESN, middle place | ESN, worst place | Random, middle | Random, worst |
+|---|---|---|---|---|
+| Stored maps alone | 8 to 10 min | 45 min | 48 to 53 min | 122 min |
+| Exact within 100 km, stored beyond | 1 to 2 min | 29 min | 24 to 27 min | 70 min |
+
+**Near the place the stored maps are weak:** within 50 km, stored maps alone have 80 to 82% right for ESN places and 53 to 57% for random tiles. The high totals come from the many far tiles.
+
+ Lists, exact within 100 km: 98.0% for 3 places, 98.5% for 8, 98.8 to 99.3% for 47. With stored maps alone: 92, 95 and 95%.
+
+**The ESN places have it easy:** 32 of 47 lie less than 1 km from an anchor, because both are city centres. The random tiles (12 km away in the middle) show what a freely chosen point gets. Many of them probably lie in villages, where the walk to the stop and rare buses differ within the cell. Smaller cells, or numbers per station instead of per cell, are the obvious next step (not tried).
+
+**Size.** One map with one value per hexagon of about 5 km² (77,779 in Germany): 48 kB compressed with 256 levels, 27 kB with 64 (average of 4 anchors). The numbers for all cells would be roughly 200 kB before compression (reckoned, not built). For comparison, the "map in the head" of `ideas/living-navigation.md` had 78 to 80% right with 193 kB. The two cannot be compared directly: that trial used other places and weighed its cells by residents.
+
+**How it could be used**
+- The first colours on opening the page: load one or two maps, show them at once, replace them as the search goes on.
+- Additional places and lists: a rough colouring for each place at once.
+- Far regions: with the timetable cut into regions, the near ones could be searched first and the far ones shown from the stored map meanwhile.
+
+**What speaks against it**
+- A stored map holds for one kind of day, one set of hours, one ticket choice and one walking speed. Each further combination needs its own maps, or the plain wait of today.
+- "Exact within 100 km" was taken from the full search. Whether a search that only knows the near regions gives these values was not tested. A trip within 100 km can lead through a region farther away.
+- Building: one search per small cell and direction, about 23,000 for Germany. From 1 to 1.8 seconds each with four running at once, that is roughly 2 to 3 hours. For all countries it is far more.
+- Every new timetable makes all maps out of date.
+- It is an approximation. SPEC.md decides whether it may stay on the screen or only bridge the wait.
+
+## 2. A few hours with weights
+
+**The principle.** To find the area under a curve one does not need every point. A few well chosen points with fitting weights do.
+
+**Here.** The average over 16 hours from 2, 3 or 4 of them. Weights were fitted on random places and tested on other tiles and other places. Share of tiles with another colour:
+
+| Hours | Weights | One place | List of 3 | List of 8 | List of 47 |
+|---|---|---|---|---|---|
+| "From": 7, 14, 17, 20 | .46 .21 .16 .18 | 8.1% | 4.9% | 3.3% | 2.7% |
+| "To": 9, 14, 17, 20 | .44 .20 .18 .18 | 7.7% | 5.8% | 4.5% | 4.3% |
+| Best 3 hours | | 11 to 12% | 7 to 8% | 6 to 7% | 5 to 7% |
+| Best 2 hours | | 15% | 10 to 11% | 7 to 10% | 6 to 11% |
+
+Equal weights are far worse (4 hours: 13.5 to 14.5%).
+
+**Time**, "from", 6 places: search 0.68 to 0.42 seconds, tiles 0.27 to 0.22 seconds, pairs of departure and arrival 4.5 to 1.5 million. The last figure counts most: fewer pairs to hold, hand over and keep in the browser. For "to" the search itself gets no shorter this way.
+
+**A cheap by-product.** If only hours 6 to 21 are asked for, searching only those saves 10% of the search and 20% of the pairs, and gave the same values (0 of 1.9 million differ). With 4 and 2 hours, 6 of 479,736 and 1 of 239,868 values of the chosen hours differed; the cause was not found.
+
+**Limits.** The weights hold for the hours 6 to 22. Other hours need other weights; a table that predicts each hour from the four is untested.
+
+## 3. One byte per value
+
+**The principle.** When physicists sort measurements into bins, they put the bin limits where the later analysis cuts. Then the sorting costs nothing at the cuts.
+
+**Here.** 255 levels between 0 and 1,440 minutes, finer for short times, with every colour limit also a level limit. Wrong colours:
+
+| | One place | List of 3 | List of 8 | List of 47 |
+|---|---|---|---|---|
+| 1 byte (256 levels) | 0.00% | 0.6% | 0.36% | 0.15% |
+| 6 bits (64 levels) | 0.00% | 2.5% | 1.6% | 0.6% |
+
+When a list of 47 is changed (weights doubled, places removed), 1 byte gives 0.05 to 0.65% wrong. The page keeps 2 bytes per tile and place today. 4 bits failed: 7 to 16% wrong for lists, worse than plain rounding.
+
+This holds for the finished average. The 24 hours of a place were not tested this way.
+
+## 4. Error budget
+
+**The principle.** A physics result carries a list of its sources of error. It is pointless to push one of them far below the largest. Dehnen's paper says this for gravity: the error of the short cut only has to be well below the error that comes from the data anyway.
+
+**Here.** 16 places, "from", one of our own assumptions changed:
+
+| Change | Other colour, one place | List of 16 | Middle shift |
+|---|---|---|---|
+| Walking 10% faster or slower | 3.5% / 3.3% | 3.0% / 2.7% | about 5 min |
+| Every change 1 minute longer or shorter | 4.3% / 5.2% | 4.3% / 5.7% | 8 / 10 min |
+
+So "95% the same colour" is about as exact as our own assumptions. One difference matters: these shifts all go in one direction, so the picture stays consistent, while a short cut can put wrong patches in single regions.
+
+## What did not help
+
+- **Stop where all is settled.** A particle detector throws an event away as soon as nothing more can come of it. Here a ride can change nothing once its passengers already have the latest departure that counts. That is true for 36, 28 and 37% of the rides (3 places), and for 9 of 10 rides after 38 hours. A one-line check gave the same values but no measurable gain in time. A gain would need whole regions that stop at once. Not built.
+- **Tolerance that grows with distance.** Dropping connections that are better by less than 4% of the travel time removed only 7% of the pairs. The connections differ by more than that.
+- **Noise before rounding.** It keeps averages true in faint sky images. Our values are not noisy at that scale.
+- **Merging stops without a choice.** Only 6.6% of the rides end at a stop with two neighbours and no footpath.
+- **Order in memory.** Along a Peano-Hilbert curve and by number of rides: no fewer cache misses. Random order is a third worse, so order matters, but ours is good already.
+- **Positions from names.** The position of a tile follows exactly from its H3 id (20,000 of 20,000 tested). `claude/always-on-tiles` does this already.
+
+## Not tried
+
+- After a quick picture, work out only those blocks of tiles that lie near a colour limit.
+- For lists: work out different tiles for each place, so that the errors do not add up.
+- Always work out a few tiles exactly beside a quick picture and compare. The CMS detector does this with its fast data path.
+- Show the area of equally good meeting places instead of one best tile.
+
+## Sources
+
+| Source | Read | Used as |
+|---|---|---|
+| [Dehnen 2002, a hierarchical force calculation](https://arxiv.org/abs/astro-ph/0202512) | Most of it | Method for idea 1 in spirit, principle for idea 4 |
+| [Springel 2005, GADGET-2](https://arxiv.org/abs/astro-ph/0505010) | The parts on the tree and the memory order | Method for ideas 6 and 9. There, the curve made the code nearly twice as fast as random order |
+| [Pence and others 2010, fpack](https://arxiv.org/abs/1007.1179) | In part | Method for idea 7 |
+| [CMS, data scouting](https://arxiv.org/abs/1808.00902) | Nearly all | Inspiration for idea 5 and the comparison stream |
+| Adaptive optics, for example [Britton 2006](https://arxiv.org/abs/astro-ph/0603170) | Search summary only | Inspiration for idea 1 |
+| Renormalisation, numerical integration | General knowledge, no paper read | Inspiration |
+
+**Where the comparison breaks down.** Gravity falls off smoothly with distance, so its errors have a proven limit. A timetable has none: a neighbour can have a direct train that the place lacks. The numbers above are measured, not guaranteed.
+
+## How to run it
+
+The programs are in `ideas/astro-physics/`. They need the Germany inputs that `trials/search/export_inputs.mjs` on `claude/research-search` writes, in `FOLDER/in`, and the files `esn` and `rnd` (tile numbers) in `FOLDER`.
+
+| Program | What it does |
+|---|---|
+| `make_engine.py` | Writes the engine with switches for the trials. All switches off: same bytes as today's engine |
+| `run.c` | Runs places and writes the minutes of the sample tiles |
+| `count.c` | Counts rides that can change nothing, and stops without a choice |
+| `order.py` | Renumbers the stations |
+| `evaluate.py` | Error budget, hours, plain storage |
+| `storage.py` | One byte with limits on the colour steps |
+| `evaluate2.py` | Neighbour maps |
+| `anchors.py`, `anchorsize.py` | Ready-made maps: the test and the size |
