@@ -35,7 +35,7 @@ sh engine/build.sh
 | `node checks/site/unchanged_check.js <site before> <site after> [laptop\|phone]` | With no country on, all tiles and shown values of four views are the same as before | about 3 minutes a size |
 | `node checks/site/download_check.js [laptop\|phone]` | A file that goes silent in the middle, once or always, or comes slowly but steadily: retry, message with "Try again", an address that names only countries | about 4 minutes a size |
 | `node checks/site/country_check.js <country> [laptop\|phone]` | A country in the page: switching on and off, values across the border, D-Ticket, kept results, links, lists, fallbacks | about 4 minutes a size |
-| `node checks/site/small_tiles_check.js` | A country with large tiles gets its small ones in the page: the picture stays until their values are there, changes once, equals a page that starts with them, nothing calculated twice, also after a reload; a place added there. Needs Luxembourg and the Netherlands in the site | to be measured |
+| `node checks/site/small_tiles_check.js` | A country with large tiles gets its small ones in the page: the picture stays until their values are there, changes once, equals a page that starts with them, nothing calculated twice, also after a reload; a place added there. Needs Luxembourg and the Netherlands in the site | 8 to 9 min on a busy machine |
 
 The starter's own regression check stays as it is: `cd starter && node checks/engine_regression.mjs`.
 
