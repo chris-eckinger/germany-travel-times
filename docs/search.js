@@ -1,30 +1,57 @@
 // Finding a place by its name: the address search of Photon, and the site's own station names when Photon does not answer.
-import { settings } from "./settings.js?v=07e4f6147a";
-import { fetchDataFile, readContainerDirectory, unpackStream } from "./data.js?v=07e4f6147a";
+import { settings } from "./settings.js?v=985e7d21a9";
+import { fetchDataFile, readContainerDirectory, unpackStream } from "./data.js?v=985e7d21a9";
 
 const earlierAnswers = new Map();          // question -> results, so that no question is sent twice
 let lastRequestAt = -Infinity, runningRequest = null, photonFailedAt = -Infinity;
 
-const simplified = (text) => text.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ß/g, "ss").replace(/[^a-z0-9]+/g, " ").trim();
+const LETTERS = { "ß": "ss", "ø": "o", "æ": "ae", "œ": "oe", "ł": "l", "đ": "d", "ð": "d", "þ": "th", "ı": "i" };
+const simplified = (text) => text.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[ßøæœłđðþı]/g, (letter) => LETTERS[letter]).replace(/[^a-z0-9]+/g, " ").trim();
+// A town's main station, in the languages of the map.
+const MAIN_STATION = /\b(hbf|hauptbahnhof|centraal|central|centrale|centralstation|hl n|hlavni nadrazi|hlavna stanica|hovedbanegard|rautatieasema)\b/, ASKS_FOR_MAIN = /\b(hbf|hauptbahnhof)\b/;
 const wait = (milliseconds) => new Promise((resolve) => setTimeout(resolve, milliseconds));
 
+// What a result is, in one word: so that a city, a street and a stop of the same name can be told apart.
+function kindOf({ osm_key: key, osm_value: value, type }) {
+  if (key === "place" && ["city", "town", "village", "hamlet", "suburb", "island"].includes(value)) return value;
+  if (key === "railway" || key === "public_transport" || value === "bus_stop") return value === "station" || value === "halt" ? "station" : "stop";
+  if (type === "street") return "street";
+  return "";
+}
 // Turns an answer in Photon's GeoJSON format into the page's results. Only results in the countries of the site are kept.
-export function resultsOfPhotonAnswer(answer, countryCodes = ["DE"]) {
-  const results = [];
+// A city or town with exactly the name asked for comes first; otherwise Photon's order stays. The same thing twice (the
+// pieces of one street) is shown once.
+export function resultsOfPhotonAnswer(answer, countryCodes = ["DE"], question = "") {
+  const results = [], seen = new Set(), wanted = simplified(question);
   for (const feature of (answer && answer.features) || []) {
     const properties = feature.properties || {}, coordinates = feature.geometry && feature.geometry.coordinates;
     if (!coordinates || (properties.countrycode && !countryCodes.includes(properties.countrycode.toUpperCase()))) continue;
     const street = [properties.street, properties.housenumber].filter(Boolean).join(" ");
     const label = properties.name || street || properties.city || "Unnamed";
     const town = [properties.postcode, properties.city || properties.town || properties.village].filter(Boolean).join(" ");
-    const detail = [properties.name && street, properties.district, town !== label ? town : "", properties.state].filter(Boolean).filter((part, index, parts) => parts.indexOf(part) === index && part !== label).join(", ");
-    results.push({ label, detail, longitude: coordinates[0], latitude: coordinates[1] });
+    const place = [properties.name && street, properties.district, town !== label ? town : "", properties.state !== properties.country && properties.state].filter(Boolean).filter((part, index, parts) => parts.indexOf(part) === index && part !== label).join(", ");
+    const kind = kindOf(properties), detail = [kind, place].filter(Boolean).join(" · "), mark = [label, detail, properties.countrycode].join("|");
+    if (seen.has(mark)) continue;
+    seen.add(mark);
+    results.push({ label, detail, country: properties.country || "", isTheCity: Boolean(wanted) && (kind === "city" || kind === "town") && simplified(label) === wanted, longitude: coordinates[0], latitude: coordinates[1] });
   }
-  return results;
+  if (ASKS_FOR_MAIN.test(wanted)) return mainStationFirst(results, wanted);
+  return results.sort((first, second) => Number(second.isTheCity) - Number(first.isTheCity));
 }
 
+// Asked for "München Hbf": the station itself comes first; its platforms and stops of the same name are not listed again.
+function mainStationFirst(results, wanted) {
+  const alike = (text) => simplified(text).replace(/\bhauptbahnhof\b/g, "hbf"), words = alike(wanted).split(" ");
+  const isMain = (result) => { const name = alike(result.label); return result.detail.startsWith("station") && MAIN_STATION.test(name) && words.every((word) => (name + " " + alike(result.detail)).includes(word)); };
+  const stations = [];
+  for (const result of results.filter(isMain)) if (!stations.some((station) => isNear(station, result))) stations.push(result);
+  return [...stations, ...results.filter((result) => !isMain(result) && !(/^(stop|station)\b/.test(result.detail) && alike(result.label).includes("hbf") && stations.some((station) => isNear(station, result))))];
+}
+const isNear = (one, other) => Math.abs(one.latitude - other.latitude) < 0.005 && Math.abs(one.longitude - other.longitude) < 0.008;      // about 500 m
+
 // Returns the results, or undefined when the question was replaced by a newer one while it waited for its turn.
-async function askPhoton(question, mapCentre, isStillWanted, area) {
+async function askPhoton(asked, mapCentre, isStillWanted, area) {
+  const question = settings.searchOtherNames[simplified(asked)] || asked;
   const key = simplified(question) + "|" + area.countryCodes.join();
   if (earlierAnswers.has(key)) return earlierAnswers.get(key);
   const turn = Math.max(performance.now(), lastRequestAt + settings.searchSpacingMilliseconds);   // at most one request per second
@@ -33,14 +60,14 @@ async function askPhoton(question, mapCentre, isStillWanted, area) {
   lastRequestAt = performance.now();
   const address = new URL(settings.searchAddress);
   address.searchParams.set("q", question); address.searchParams.set("lang", settings.searchLanguage);
-  address.searchParams.set("limit", String(settings.searchResultCount)); address.searchParams.set("bbox", area.box);
+  address.searchParams.set("limit", String(settings.searchAskCount)); address.searchParams.set("bbox", area.box);
   if (mapCentre) { address.searchParams.set("lat", mapCentre.latitude.toFixed(2)); address.searchParams.set("lon", mapCentre.longitude.toFixed(2)); }
   const control = new AbortController(), timer = setTimeout(() => control.abort(), settings.searchWaitMilliseconds);
   try {
     // No cookies, no referrer: the search service learns the question and nothing about the page the visitor is on.
     const response = await fetch(address, { signal: control.signal, credentials: "omit", referrerPolicy: "no-referrer" });
     if (!response.ok) throw new Error("status " + response.status);
-    const results = resultsOfPhotonAnswer(await response.json(), area.countryCodes);
+    const results = resultsOfPhotonAnswer(await response.json(), area.countryCodes, question);
     earlierAnswers.set(key, results);
     return results;
   } finally { clearTimeout(timer); }
@@ -57,7 +84,7 @@ async function joinedStations(manifest, countries, canonical) {
   const home = await stationsOfFile(manifest.stations.file.file);
   if (!countries) return home;
   const lists = [home];
-  for (const part of countries.parts) lists.push(await stationsOfFile(part.stations.file));
+  for (const feed of countries.feeds) lists.push(await stationsOfFile(feed.stations.file));
   const joined = { count: countries.stationCount, simplifiedNames: null, canonical };
   for (const name of ["latitudeE7", "longitudeE7", "trainStation"]) { joined[name] = new home[name].constructor(joined.count); let first = 0; for (const list of lists) { joined[name].set(list[name], first); first += list.count; } }
   joined.nameOf = (station) => { let list = 0; while (station >= lists[list].count) station -= lists[list++].count; return lists[list].nameOf(station); };
@@ -72,24 +99,43 @@ async function stationsOfFile(file) {
   return { count, latitudeE7, longitudeE7, trainStation, nameOf, simplifiedNames: null };
 }
 
-// Stations whose name holds every word of the question. Train stations and names that start with the question come first.
-export function searchStations(stations, question, isInGermany) {
-  const words = simplified(question).split(" ").filter(Boolean);
+const BORDER_POINT = /\bgr$/;              // the points on a border line that some timetables carry as stations
+// The spellings of a word of the question: "Hbf" and "Hauptbahnhof", "Koeln" and "Köln", "Munich" and "München".
+function spellingsOf(word) {
+  const spellings = new Set([word, simplified(settings.searchTownNames[word] || "")]);
+  if (word === "hbf") spellings.add("hauptbahnhof"); if (word === "hauptbahnhof") spellings.add("hbf");
+  spellings.delete("");
+  const written = spellings.size, umlaut = word.replace(/([aou])e/g, "$1"); spellings.add(umlaut);      // the last one, and only a guess: "Buer" is no "Bür"
+  return Object.assign([...spellings], { isWritten: (name) => { let number = 0; for (const spelling of spellings) if (number++ < written && name.includes(spelling)) return true; return false; } });
+}
+// The station's name, with the town where the timetable leaves it out.
+function fullNameOf(stations, station) {
+  const name = stations.nameOf(station);
+  if (!stations.trainStation[station] || !/^Hauptbahnhof\b/.test(name)) return name;
+  const spot = { latitude: stations.latitudeE7[station] / 1e7, longitude: stations.longitudeE7[station] / 1e7 }, town = settings.mainStationsWithoutTown.find((entry) => isNear(entry, spot));
+  return town ? town.town + " " + name : name;
+}
+// Stations whose name holds every word of the question. First the main station of the town asked for, then names that
+// start with the question, train stations before stops.
+export function searchStations(stations, question, isOnMap) {
+  const words = simplified(question).split(" ").filter(Boolean).map(spellingsOf);
   if (!words.length) return [];
-  if (!stations.simplifiedNames) { stations.simplifiedNames = new Array(stations.count); for (let station = 0; station < stations.count; station++) stations.simplifiedNames[station] = simplified(stations.nameOf(station)); }
-  const found = [], whole = words.join(" ");
+  if (!stations.simplifiedNames) { stations.simplifiedNames = new Array(stations.count); for (let station = 0; station < stations.count; station++) stations.simplifiedNames[station] = simplified(fullNameOf(stations, station)); }
+  const found = [], startsWithWord = (name, word) => word.some((spelling) => name.startsWith(spelling));
+  const whole = [0, 1, 2].map((number) => words.map((word) => word[Math.min(number, word.length - 1)]).join(" "));
   for (let station = 0; station < stations.count; station++) {
     const name = stations.simplifiedNames[station];
-    if (!words.every((word) => name.includes(word))) continue;
-    const score = (name.startsWith(whole) ? 0 : name.startsWith(words[0]) ? 1 : 2) * 2 + (stations.trainStation[station] ? 0 : 1) + name.length / 1000;
-    found.push([score, station]);
+    if (!words.every((word) => word.some((spelling) => name.includes(spelling)))) continue;
+    const isTrain = Boolean(stations.trainStation[station]), isMain = isTrain && MAIN_STATION.test(name), begins = startsWithWord(name.replace(/^(s u|s|u) /, ""), words[0]);
+    const score = isMain && begins ? -1 : (whole.some((text) => name.startsWith(text)) ? 0 : startsWithWord(name, words[0]) ? 1 : 2) * 2 + (isTrain ? (isMain ? -0.5 : BORDER_POINT.test(name) ? 0.9 : 0) : 1);
+    found.push([score + (isMain || words.every((word) => word.isWritten(name)) ? 0 : 5) + name.length / 1000, station]);
   }
   found.sort((first, second) => first[0] - second[0]);
   const results = [], seen = new Set();
   for (const [, station] of found) {
-    const latitude = stations.latitudeE7[station] / 1e7, longitude = stations.longitudeE7[station] / 1e7, name = stations.nameOf(station);
+    const latitude = stations.latitudeE7[station] / 1e7, longitude = stations.longitudeE7[station] / 1e7, name = fullNameOf(stations, station);
     if (stations.canonical && stations.canonical[station] !== station) continue;         // listed under its other number
-    if (seen.has(name) || !isInGermany(latitude, longitude)) continue;
+    if (seen.has(name) || !isOnMap(latitude, longitude)) continue;
     seen.add(name);
     results.push({ label: name, detail: stations.trainStation[station] ? "train station" : "stop", latitude, longitude });
     if (results.length >= settings.searchResultCount) break;
@@ -99,21 +145,25 @@ export function searchStations(stations, question, isInGermany) {
 
 // One search. Returns { source: "photon" or "stations", results }, or null when a newer search has replaced this one.
 // area: { countryCodes, box }: where to search. loadNames(): the station names.
-// prepare(results): loads what isInGermany needs to judge these results.
-export async function search(question, mapCentre, loadNames, isInGermany, area, prepare) {
+// prepare(results): loads what isOnMap needs to judge these results.
+export async function search(question, mapCentre, loadNames, isOnMap, area, prepare) {
   const ticket = (runningRequest = {});
   let results = null;
   if (performance.now() - photonFailedAt > settings.searchRetryAfterFailureMilliseconds) {
-    try { results = await askPhoton(question, mapCentre, () => ticket === runningRequest, area); } catch (error) { photonFailedAt = performance.now(); }
+    // One request that breaks off says little: only after a second one do the station names answer.
+    for (let attempt = 0; attempt < 2 && !results && ticket === runningRequest; attempt++) {
+      if (attempt) await wait(settings.searchSecondTryMilliseconds);
+      try { results = await askPhoton(question, mapCentre, () => ticket === runningRequest, area); } catch (error) { if (attempt) photonFailedAt = performance.now(); }
+    }
   }
   if (ticket !== runningRequest) return null;
   if (results) {
     await prepare(results);
     if (ticket !== runningRequest) return null;
-    return { source: "photon", results: results.filter((result) => isInGermany(result.latitude, result.longitude)) };
+    return { source: "photon", results: results.filter((result) => isOnMap(result.latitude, result.longitude)).slice(0, settings.searchResultCount) };
   }
   const stations = await loadNames();
   await prepare(searchStations(stations, question, () => true));
   if (ticket !== runningRequest) return null;
-  return { source: "stations", results: searchStations(stations, question, isInGermany) };
+  return { source: "stations", results: searchStations(stations, question, isOnMap) };
 }

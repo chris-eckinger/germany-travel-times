@@ -21,7 +21,7 @@ async function handle(message) {
   try {
     const cache = await caches.open(message.cacheName);
     if (message.type === "write") {
-      const parts = message.sums ? [await encodeSums(message.sums, false)] : message.single ? [await encodeSingle(message.single, message.tileCount, message.options, false)] : message.parts;
+      const parts = message.sums ? [await encodeSums(message.sums, false)] : message.single ? [await encodeSingle(message.single, message.tileCount, message.options, false, true)] : message.parts;
       const packed = await throughStream(parts, new CompressionStream("deflate-raw"));
       await cache.put(message.address, new Response(packed, { headers: { "content-type": "application/octet-stream" } }));
       self.postMessage({ call: message.call, bytes: packed.byteLength });
