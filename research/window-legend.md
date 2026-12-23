@@ -19,7 +19,7 @@ Five fresh language-model helpers, **not people**. Three began with one form eac
 |---|---|
 | 1. "Longer than at the best place (3 h 25)", 5, 10, 15 … | easiest to misread, said all three: "20" looks like a trip of 20 minutes, the title like half a sentence |
 | 2. "Extra time compared with the best place", +5, +10 … | clear, one of three found it best overall; the real time has to be added up |
-| 3. "… coloured from the best", 3:30, 3:35 … | quickest for "how long do we travel?"; "3:30" looks like a time of day, "coloured from the best" was understood by nobody |
+| 3. "… coloured from the best", 3:30, 3:35 … | quickest for "how long do we travel?"; "3:30" looks like a time of day, "coloured from the best" puzzled all three |
 | 4. "Average travel time from 5 places", best 3 h 25, 3 h 40 … | both read it rightly at once; "best" was read twice, grey looked like "no data" |
 
 The recommended words are form 4 with the last two points mended ("shortest", "over 5 h 25" below the grey). **This last version was not read again.**
