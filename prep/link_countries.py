@@ -303,14 +303,27 @@ def other_times_at_home(trip, side, home, other, pairs):
 
 
 def by_country(a, b, pairs):
-    """One trip out of two: each file's hops inside its own country, None if the times do not fit."""
+    """One trip out of two: each file's hops inside its own country, None if the times do not fit. On the way across the border the file with more
+    stops counts, but it leaves by the file of the country it leaves and arrives by the file of the one it enters. A station on the border that each
+    file has in its own country belongs to both."""
     (a_start, b_start), (a_end, b_end) = pairs[0], pairs[-1]
     a_before, a_after = any(at < a_start for at in stops_of(a)), any(at > a_end for at in stops_of(a))
     pieces = [(a, hop) for hop in a.hops[:a_start]] if a_before else [(b, hop) for hop in b.hops[:b_start]]
-    for (i, k), (next_i, next_k) in zip(pairs, pairs[1:]):
-        places = {where_is(a.events[i][0]), where_is(a.events[next_i][0])}
-        takes_first = next_i - i >= next_k - k if len(places) > 1 or not places <= {first, second} else places == {first}
-        pieces += [(a, hop) for hop in a.hops[i:next_i]] if takes_first else [(b, hop) for hop in b.hops[k:next_k]]
+    owners = [{side for side, (event, home) in enumerate(((a.events[i], first), (b.events[k], second))) if where_is(event[0]) == home} or {0, 1} for i, k in pairs]
+    for (i, k), (next_i, next_k), leaves, enters in zip(pairs, pairs[1:], owners, owners[1:]):
+        theirs = [(a, hop) for hop in a.hops[i:next_i]], [(b, hop) for hop in b.hops[k:next_k]]
+        inside = leaves & enters
+        piece = theirs[inside.pop()] if len(inside) == 1 else theirs[0 if len(theirs[0]) >= len(theirs[1]) else 1]
+        if not leaves & enters:
+            departs, arrives = theirs[min(leaves)][0][1], theirs[min(enters)][-1][1]
+            changed = list(piece)
+            hop = changed[0][1]
+            changed[0] = (changed[0][0], (departs[0], hop[1], departs[2], hop[3], hop[4] & 2 | departs[4] & 1, *hop[5:]))
+            hop = changed[-1][1]
+            changed[-1] = (changed[-1][0], (hop[0], arrives[1], hop[2], arrives[3], hop[4] & 1 | arrives[4] & 2, *hop[5:]))
+            if all(hop[2] <= hop[3] for _, hop in changed):
+                piece = changed
+        pieces += piece
     pieces += [(a, hop) for hop in a.hops[a_end:]] if a_after else [(b, hop) for hop in b.hops[b_end:]]
     return in_order(pieces)
 
@@ -760,6 +773,7 @@ write_container(f"{output_folder}/link-stations.bin", "link-stations", {
     "same_second": codes, "same_first": np.array([same[-int(code) - 1] for code in codes], dtype="<i4")}, True)
 
 canonical = lambda code: same.get(code, code)
+clock = lambda seconds: f"{seconds // 3600}:{seconds % 3600 // 60:02d}"
 
 
 def bring_back(kind):
@@ -767,7 +781,7 @@ def bring_back(kind):
     earlier and arriving no later (up to ROUNDING_SECONDS): the other file's trip may stop at a station that is not taken for the same one. A trip
     that is there twice does no harm, a lost stop does. (checks/countries_lost.py looks at the same without this code.)"""
     trips, dropped, joined, _, _, _ = results[kind]
-    brought_back = collections.Counter()
+    brought_back, examples = collections.Counter(), {}
     lists = [(trip.hops, None) for side in (0, 1) for number, trip in trips[side].items() if number not in dropped[side]] + [([hop for _, hop in item.pieces], None) for item in joined]
     boards, leaves = collections.defaultdict(list), []
 
@@ -788,8 +802,10 @@ def bring_back(kind):
             off = [(place + 1, canonical(hop[1]), hop[3]) for place, hop in enumerate(trip.hops) if hop[4] & 2 and where_is(hop[1]) == home]
             for place, station, departure in on:
                 options = [(other, at) for moment, other, at in boards[station] if departure - ROUNDING_SECONDS <= moment <= departure + 3600]
-                if any(end > place and target != station and not any(stop > at and moment <= arrival + ROUNDING_SECONDS for other, at in options for stop, moment in leaves[other].get(target, ()))
-                       for end, target, arrival in off):
+                gone = next((f"{name_of(station)} {clock(departure)} > {name_of(target)} {clock(arrival)}" for end, target, arrival in off if end > place and target != station and not any(
+                    stop > at and moment <= arrival + ROUNDING_SECONDS for other, at in options for stop, moment in leaves[other].get(target, ()))), None)
+                if gone:
+                    examples.setdefault((home, trip.line), gone)
                     dropped[side].discard(number)
                     add(trip.hops)
                     brought_back[f"{home}'s feed: {'rail' if rail(trip) else 'bus'} {trip.line} ({trip.operator})"] += 1
@@ -797,6 +813,8 @@ def bring_back(kind):
     report(f"\n== {kind}: stays although the other file has it too, because a ride inside its own country would be lost: {sum(brought_back.values())}")
     for text, count in brought_back.most_common(40):
         report(f"  {count:4}  {text}")
+    for (home, line), gone in examples.items():
+        report(f"        for example {line}: {gone}")
 
 
 for kind in KINDS:
