@@ -1,0 +1,318 @@
+diff --git a/checks/README.md b/checks/README.md
+index 426bdb84..eca1a35b 100644
+--- a/checks/README.md
++++ b/checks/README.md
+@@ -33,6 +33,7 @@ sh engine/build.sh
+ | `node --max-old-space-size=5000 checks/countries_tiles.mjs <site folder> [<country>]` | One country with small tiles beside others with the large ones only: every tile has exactly the entries it has when all are fine or all are coarse | under 1 minute |
+ | `node checks/refine_tiles.mjs` | A country gets its small tiles while the page runs: with a made-up engine, every tile keeps its value until the new ones are there, then everything is as if begun with the small tiles; nothing is calculated twice; kept results name the kind of tiles | 1 s |
+ | `python3 -I checks/countries_doubles.py <kind of day> <country> …` | Trains and buses that are still there twice with these countries on, from the packaged files; read what it lists | about 1 minute |
++| `python3 -I checks/countries_numbers.py` | Train numbers as a witness for the joining: different trains taken for one, or one train left twice (all links with numbers in both files, so not Germany's) | 12 seconds |
+ | `python3 -I checks/countries_lost.py <country> <country> …` | No ride inside a country may get lost or slower because its trip was joined with, or replaced by, one of another file. For every link and every group, before publishing | 1-3 minutes |
+ | `python3 -I checks/countries_near_stops.py <site folder> [<countries>] [all]` | Two stops of two countries' files at most 150 m apart between which one cannot change, neither one station nor joined by a walk, and no file has judged the way. Narvik was cut in two like that and no other check saw it. Reads the packaged site. After every new link; the published page of 23 December 2026 has 79 such pairs, 60 of them German coach stops in French towns | 3 seconds |
+ | `node checks/countries_slower_tiles.mjs <site folder> <countries before> <countries after> <own tiles of> <latitude,longitude> …` | No tile gets slower in any hour, in either direction, when a country is added. The page's own worker, without a browser; "-" is Germany alone, "apart:czechia" a country without its links | 1-2 minutes for five places |
+diff --git a/checks/countries_numbers.py b/checks/countries_numbers.py
+new file mode 100644
+index 00000000..42cda10c
+--- /dev/null
++++ b/checks/countries_numbers.py
+@@ -0,0 +1,122 @@
++"""Train numbers as a witness for the joining of countries, which does not use them: were two different trains taken for one, or one train left twice?
++
++  python3 -I checks/countries_numbers.py [<kind of day> ...] [--data <folder>]      (from the repository folder; reads country-data/, or a folder of that form)
++
++For every link with train numbers in both files (not Germany's, which has none):
++  merged     pairs of trains taken for one: how many carry the same number, how many another. Another number is no fault where trains are renumbered in a
++             regular way (the next number for the other direction at the border, other digits in front, the coupled half + 100); all others are listed.
++  left twice trains of the same number that share two places at nearly the same time (1.5 km, 45 minutes: a check-in may stand in one file only)
++             and are both still there, with the largest difference. Read every line.
++Exit code 1 if anything is listed.
++"""
++import collections
++import glob
++import gzip
++import json
++import math
++import os
++import re
++import sys
++
++sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "prep"))
++import numpy as np
++
++from container import read_container
++
++KINDS, RAIL, METRES, SECONDS = ["weekday", "friday", "saturday", "sunday"], "2", 1500, 2700
++arguments, data = sys.argv[1:], "country-data"
++if "--data" in arguments:
++    place = arguments.index("--data")
++    data = arguments[place + 1]
++    del arguments[place:place + 2]
++clock = lambda seconds: f"{seconds // 3600}:{seconds % 3600 // 60:02d}"
++
++
++class Day:
++    """One country's trains with a number."""
++
++    def __init__(self, country, kind):
++        built = f"{data}/{country}/built"
++        packed = lambda name: next(path for path in (f"{built}/{name}.bin", f"{built}/{name}.raw.bin") if os.path.exists(path))
++        _, stations = read_container(packed("stations"))
++        text, offsets = stations["names_utf8"].tobytes(), stations["name_offsets"].tolist()
++        self.name = lambda station: text[offsets[station]:offsets[station + 1]].decode()
++        self.latitude, self.longitude = stations["latitude_e7"] / 1e7, stations["longitude_e7"] / 1e7
++        _, self.day = read_container(packed(f"service-day-{kind}"))
++        self.starts = np.r_[0, np.cumsum(self.day["trip_hops"].astype(np.int64))]
++        self.ride, self.dwell = self.day["hop_ride"].astype(np.int64), self.day["hop_dwell"].astype(np.int64)
++        self.ride[self.day["long_ride_hop"]], self.dwell[self.day["long_dwell_hop"]] = self.day["long_ride_seconds"], self.day["long_dwell_seconds"]
++        self.numbers = {}
++        with gzip.open(f"{built}/trip-facts-{kind}.tsv.gz", "rt", encoding="utf-8") as lines:
++            next(lines)
++            for trip, line in enumerate(lines):
++                _, name, number, _, route_type, _ = line.rstrip("\n").split("\t")
++                found = re.findall(r"\d{3,6}", number) or re.findall(r"\d{3,6}", name)
++                if route_type == RAIL and found:
++                    self.numbers[trip] = int(found[-1])
++
++    def stops(self, trip):
++        """(station, departure; at the last one the arrival)"""
++        moment, station, result = int(self.day["trip_start_time"][trip]), int(self.day["trip_first_station"][trip]), []
++        for hop in range(self.starts[trip], self.starts[trip + 1]):
++            moment += int(self.dwell[hop])
++            result.append((station, moment))
++            moment, station = moment + int(self.ride[hop]), int(self.day["hop_arrival_station"][hop])
++        return result + [(station, moment)]
++
++    def text(self, trip):
++        stops = self.stops(trip)
++        return f"{self.numbers[trip]} {self.name(stops[0][0])} {clock(stops[0][1])} > {self.name(stops[-1][0])} {clock(stops[-1][1])}"
++
++
++def renumbered(one, other):
++    low, high = sorted((one, other))
++    return high - low in (1, 100) or high % 100 == low % 100
++
++
++def shared(a, b, one, other):
++    """How many places both trains share at nearly the same time, and the largest difference."""
++    differences, there = [], b.stops(other)
++    for station, moment in a.stops(one):
++        near = [abs(moment - then) for place, then in there if abs(moment - then) <= SECONDS and math.hypot(
++            (a.latitude[station] - b.latitude[place]) * 111195, (a.longitude[station] - b.longitude[place]) * 111195 * math.cos(math.radians(a.latitude[station]))) <= METRES]
++        differences += [min(near)] if near else []
++    return len(differences), max(differences, default=0)
++
++
++listed = 0
++for kind in arguments or KINDS:
++    known, total = {}, collections.Counter()
++    for path in sorted(glob.glob(f"{data}/*/link-*/link-relations-{kind}.json")):
++        second, first = path.split("/")[-3], path.split("/")[-2][len("link-"):]
++        if first == "germany":
++            continue
++        for country in (first, second):
++            if country not in known:
++                known[country] = Day(country, kind)
++        a, b = known[first], known[second]
++        relations = json.load(open(path))["relations"]
++        _, link = read_container(f"{os.path.dirname(path)}/link-{kind}.bin")
++        gone = set(link["replaced_first"].tolist()), set(link["replaced_second"].tolist())
++        related = {(one, other) for one, other, _ in relations}
++        for one, other in sorted(related):
++            if one in a.numbers and other in b.numbers:
++                same = a.numbers[one] == b.numbers[other]
++                total["merged, same number" if same else "merged, renumbered" if renumbered(a.numbers[one], b.numbers[other]) else "merged, OTHER NUMBER"] += 1
++                if not same and not renumbered(a.numbers[one], b.numbers[other]):
++                    print(f"  {kind}, merged with another number, {len(next(pairs for x, y, pairs in relations if (x, y) == (one, other)))} common stops: {a.text(one)} | {b.text(other)}")
++        by_number = collections.defaultdict(list)
++        for one, number in a.numbers.items():
++            if one not in gone[0]:
++                by_number[number].append(one)
++        for other, number in b.numbers.items():
++            for one in by_number.get(number, ()) if other not in gone[1] else ():
++                if (one, other) in related:
++                    continue
++                count, most = shared(a, b, one, other)
++                if count >= 2:
++                    total["LEFT TWICE"] += 1
++                    print(f"  {kind}, {first} and {second}, left twice, {count} common stops, up to {most // 60} min apart: {a.text(one)} | {b.text(other)}")
++    print(f"{kind}: " + ", ".join(f"{count} {what}" for what, count in sorted(total.items())))
++    listed += total["LEFT TWICE"] + total["merged, OTHER NUMBER"]
++sys.exit(bool(listed))
+diff --git a/countries.json b/countries.json
+index 690eba68..f4d813fe 100644
+--- a/countries.json
++++ b/countries.json
+@@ -162,6 +162,13 @@
+    "notes": [
+     "“D-Ticket only” counts regional trains from Germany as far as Hrádek nad Nisou, Varnsdorf and Vejprty, and nothing else in Czechia."
+    ],
++   "same_stations": [
++    {
++     "with": "germany",
++     "first": "Jakuszyce-Polana",
++     "second": "Polana Jakuszycka"
++    }
++   ],
+    "through_trains": [
+     {
+      "with": "germany",
+diff --git a/countries/ship-check-in.json b/countries/ship-check-in.json
+index 9696e5d1..71651004 100644
+--- a/countries/ship-check-in.json
++++ b/countries/ship-check-in.json
+@@ -19,6 +19,9 @@
+   {"operator": "Corsica Linea", "minutes": 90, "assumed": true, "source": "https://www.corsicalinea.com/app/uploads/2026/03/2023_Guide_PersonnesAMobiliteReduite.pdf (advice for travellers with reduced mobility: on foot at the latest 1 h 30 before; for others the time on the ticket counts)"},
+   {"operator": "Eurostar", "type": "2", "across": ["St-Pancras-International"], "minutes": 30, "source": "https://www.eurostar.com (search results of the operator's pages: the gates close 30 minutes before departure in Standard)"}
+  ],
++ "netherlands": [
++  {"operator": "NS International", "type": "2", "across": ["London St. Pancras Int."], "minutes": 30, "source": "as France's Eurostar: the same trains stand in both files"}
++ ],
+  "norway": [
+   {"operator": "Fjord Line", "minutes": 60, "source": "https://customerservice.fjordline.com/en/support/solutions/articles/103000263639-opening-and-closingtimes-for-check-in", "at": {"Bergen Jektevik terminal": 30, "Risavika utenriksterminal": 30}},
+   {"operator": "Hurtigruten", "minutes": 15, "at": {"Bergen Jektevik terminal": 30}, "source": "https://www.hurtigruten.com/en-gb/help/check-in-embarkation"},
+diff --git a/prep/README.md b/prep/README.md
+index 5b06ed1b..8f23a581 100644
+--- a/prep/README.md
++++ b/prep/README.md
+@@ -390,7 +390,7 @@ A country is a package of its own (`data/<country>/`): own station numbers from
+ `link_countries.py <first> <second> …` compares two countries' packages and writes `data/<second>/link-<first>/`. A false connection is worse than a missing one, so whatever is not certain stays apart.
+ 
+ 1. **Stations.** Two stations are the same when they are near each other and their names agree, or when they are both train stations nearly at the same spot. One name inside the other counts only with two shared words; a railway station and a bus stop need equal words. Two stops where many of the same trips call at the same times are one station too: up to 150 m apart under any name, beyond that only as train stations or with the same words in both names.
+-2. **Trips both feeds hold.** The same stations at the same times: one of them is kept, with the stations of both. A trip that repeats part of one already matched is dropped. Where both hold stops of their own, each feed counts inside its own country and they change over at shared stops (the foreign feed often leaves out stops far inside the other country). Buses with different numbers are the same only when every stop of the shorter trip agrees to the minute: two lines often follow each other on one road. The report lists every matched pair of lines with the shared and unshared stops; pairs of different names carry a star.
++2. **Trips both feeds hold.** The same stations at the same times: one of them is kept, with the stations of both. A trip that repeats part of one already matched is dropped. Where both hold stops of their own, each feed counts inside its own country and they change over at shared stops (the foreign feed often leaves out stops far inside the other country). On a stretch across the border where each file has stops of its own, the hops of the country it leaves and of the one it enters are put together, if nobody may get on or off less than in the other file. A train that one file cuts in two at the border keeps its own times inside its country. Buses with different numbers are the same only when every stop of the shorter trip agrees to the minute: two lines often follow each other on one road. The report lists every matched pair of lines with the shared and unshared stops; pairs of different names carry a star.
+ 3. **Trips cut at the border.** Two trips are put together only when they are of the same kind (buses: the same line; trains: the same letters, such as RB), meet at the same station, the wait there is under two minutes, and the second does not lead back. Trains of different kinds are never put together: around large stations a regional train often leaves in the minute a long-distance one arrives (30 false pairs in the first Dutch build). Every pair put together is listed.
+ 4. **Trips inside the other country.** What a feed says about a trip that never leaves the other country counts only when that country's own feed knows it too; otherwise it is dropped and listed. (The German feed holds a Wasserbillig–Luxembourg train at 17:06 on weekdays that neither Luxembourg's feed nor its journey planner knows.) Trips that cross the border stay even if the other feed does not know them, and are listed by line.
+ 5. **A train one feed cuts into several pieces** (Hamburg–Děčín, Děčín–Praha): each further piece that shares at least two stops with a trip already kept or put together is added to it, or dropped when it adds nothing. A train one feed holds from its first to its last stop is the same train even when single times on the way differ by up to 6 minutes.
+diff --git a/prep/country_outlines.py b/prep/country_outlines.py
+index 523636d5..09756fe2 100644
+--- a/prep/country_outlines.py
++++ b/prep/country_outlines.py
+@@ -1,30 +1,55 @@
+ """Which country a point lies in, from the outline files of walking/make_tiles.py (GeoJSON)."""
+ import functools
+ import json
++import os
+ 
+ import numpy as np
+ import shapely
+ import shapely.geometry
+ 
+ 
++def one_area(path):
++    """The outline as one valid area. Norway takes over two minutes, for every link again, so the result is kept beside the file (<path>.area.wkb, to the last bit
++    the same) until the outline changes."""
++    path = os.path.realpath(path)
++    kept, stamp = f"{path}.area.wkb", os.stat(path)
++    mark = f"{stamp.st_size} {stamp.st_mtime_ns} shapely {shapely.__version__} {shapely.geos_version_string}\n".encode()
++    if os.path.exists(kept):
++        with open(kept, "rb") as handle:
++            if handle.readline() == mark:
++                return shapely.from_wkb(handle.read())
++    content = json.load(open(path, encoding="utf-8"))
++    shapes = [feature["geometry"] for feature in content["features"]] if content["type"] == "FeatureCollection" else [content.get("geometry", content)]
++    area = shapely.union_all([shapely.make_valid(shapely.geometry.shape(shape)) for shape in shapes])      # an outline rounded for the delivery can cross itself
++    try:
++        with open(f"{kept}.{os.getpid()}", "wb") as handle:           # two links may be built at once
++            handle.write(mark + shapely.to_wkb(area))
++        os.replace(f"{kept}.{os.getpid()}", kept)
++    except OSError:                                     # a folder that cannot be written to: calculated again next time
++        pass
++    return area
++
++
+ @functools.lru_cache(maxsize=4)          # one script asks for the same outlines once per country; Norway and Sweden have 65,000 islands each
+ def read_outlines(outlines):
+-    """outlines: 'germany=<geojson>,luxembourg=<geojson>'. Returns {country: prepared geometry}."""
++    """outlines: 'germany=<geojson>,luxembourg=<geojson>'. Returns {country: (its separate pieces of land, prepared; a tree to find them by place)}."""
+     found = {}
+     for entry in outlines.split(","):
+         country, path = entry.split("=", 1)
+-        content = json.load(open(path, encoding="utf-8"))
+-        shapes = [feature["geometry"] for feature in content["features"]] if content["type"] == "FeatureCollection" else [content.get("geometry", content)]
+-        area = shapely.union_all([shapely.make_valid(shapely.geometry.shape(shape)) for shape in shapes])      # an outline rounded for the delivery can cross itself
+-        shapely.prepare(area)
+-        found[country] = area
++        pieces = shapely.get_parts(one_area(path))
++        shapely.prepare(pieces)
++        found[country] = pieces, shapely.STRtree(pieces)
+     return found
+ 
+ 
+ def mark_countries(outlines, latitude, longitude):
+     """The country of every point, '' if it lies in none of them."""
+     areas, result = read_outlines(outlines), np.full(len(latitude), "", dtype=object)
+-    for country, area in areas.items():
++    latitude, longitude = np.asarray(latitude), np.asarray(longitude)
++    for country, (pieces, tree) in areas.items():
+         left = np.flatnonzero(result == "")
+-        result[left[shapely.contains_xy(area, np.asarray(longitude)[left], np.asarray(latitude)[left])]] = country
++        # only the pieces whose frame holds the point: Finland as one area with all its islands took 33 seconds for 1,500 stops, this way 0.2 seconds for all 49,000
++        point, piece = tree.query(shapely.points(longitude[left], latitude[left]))
++        inside = shapely.contains_xy(pieces[piece], longitude[left][point], latitude[left][point])
++        result[left[point[inside]]] = country
+     return result
+diff --git a/prep/link_countries.py b/prep/link_countries.py
+index a5c6ed5e..a936970c 100644
+--- a/prep/link_countries.py
++++ b/prep/link_countries.py
+@@ -53,7 +53,7 @@ ROUNDING_SECONDS = 0                # how much a trip may be off in the country
+ THIRD_COUNTRY_SECONDS = 300         # the same for a ride that begins or ends in a third country, where neither file is the one that counts
+ LONG_TRAIN_STOPS, LONG_TRAIN_SECONDS = 8, 1800      # see end_on_the_way()
+ MISPLACED_METRES = 3000             # see misplaced_end()
+-BORDER_POINT = re.compile(r"\((Gr|fr|Grenze)\)$")
++BORDER_POINT = re.compile(r"(\((Gr|fr|Grenze)\)|\[Grenze\])$")
+ CONFIRMING_TRIPS = 4                # this many repeated trips make two stops SAME_EVENT_METRES apart the same station
+ 
+ first, second, built_first, built_second, database_first, database_second, outlines, output_folder = sys.argv[1:9]
+@@ -346,6 +346,28 @@ def other_times_at_home(trip, side, home, other, pairs):
+     return False
+ 
+ 
++def at_the_border(theirs, leaves, enters):
++    """A stretch between two shared stops that crosses the border, with stops of its own in each file: the hops of the country it leaves up to that file's
++    last stop there, those of the other from its first stop there on, and one ride between the two. None if a stop in a third country would be lost, a
++    stop lets fewer people on or off than the other file does, or the times do not fit."""
++    if len(leaves) != 1 or len(enters) != 1 or max(map(len, theirs)) == 1:
++        return None
++    side, other = min(leaves), min(enters)
++    homes = (first, second)
++    out, back = theirs[side], theirs[other]
++    left = [where_is(hop[1]) == homes[side] for _, hop in out[:-1]]
++    entered = [where_is(hop[0]) == homes[other] for _, hop in back[1:]]
++    until, since = sum(left), len(back) - 1 - sum(entered)
++    if left != sorted(left, reverse=True) or entered != sorted(entered) or any(
++            where_is(station) not in homes for part in theirs for _, hop in part for station in hop[:2]):
++        return None
++    leaving, entering = out[until][1], back[since][1]
++    if not 0 <= entering[3] - leaving[2] or any(hop[4] & 3 != 3 for _, hop in out[:until] + back[since + 1:]) or leaving[4] & 1 == 0 or entering[4] & 2 == 0:
++        return None
++    ride = (leaving[0], entering[1], leaving[2], entering[3], leaving[4] & 1 | entering[4] & 2, *leaving[5:])
++    return out[:until] + [(out[until][0], ride)] + back[since + 1:]
++
++
+ def by_country(a, b, pairs):
+     """One trip out of two: each file's hops inside its own country, None if the times do not fit. On the way across the border the file with more
+     stops counts, but it leaves by the file of the country it leaves and arrives by the file of the one it enters. A station on the border that each
+@@ -361,6 +383,10 @@ def by_country(a, b, pairs):
+         if not leaves & enters:                             # across the border, or to a third country, where the fuller file counts
+             departs = theirs[min(leaves)][0][1] if leaves else piece[0][1]
+             arrives = theirs[min(enters)][-1][1] if enters else piece[-1][1]
++            split = at_the_border(theirs, leaves, enters)
++            if split:
++                pieces += split
++                continue
+             changed = list(piece)
+             hop = changed[0][1]
+             changed[0] = (changed[0][0], (departs[0], hop[1], departs[2], hop[3], hop[4] & 2 | departs[4] & 1, *hop[5:]))
+@@ -545,7 +571,10 @@ def join_kind(kind):
+             repeated, side, name, key = (b, 1, second, other) if number in taken[0] or number in kept[0] and other not in taken[1] else (a, 0, first, number)
+             # a train with both ends in common is the same one, even where a stop between them is missing or timed differently
+             both_ends = rail(a) and from_end_to_end(pairs, repeated, side) and (len(pairs) >= 3 or len(stops_of(repeated)) <= 4)
+-            if (rail(a) or same_line) and len(pairs) >= (0 if both_ends and len(stops_of(repeated)) <= 4 else 0.6 if both_ends else 0.8 if same_line else 0.9) * len(stops_of(repeated)):
++            # a train cut in two at the border, whose other half has found its train already: the times inside the piece's own country still count (ECE 75
++            # Hamburg - Padborg - København), so it is put together below instead of dropped
++            own_times = rail(a) and number not in taken[0] and other not in taken[1] and other_times_at_home(repeated, side, name, (b, a)[side], pairs)
++            if not own_times and (rail(a) or same_line) and len(pairs) >= (0 if both_ends and len(stops_of(repeated)) <= 4 else 0.6 if both_ends else 0.8 if same_line else 0.9) * len(stops_of(repeated)):
+                 note_pair("repeats a part, dropped", a, b, pairs)
+                 dropped[side].add(key)
+                 taken[side].add(key)

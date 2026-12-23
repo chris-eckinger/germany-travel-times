@@ -23,6 +23,7 @@ Working note, 23 December 2026. All figures: Germany alone, Monday to Thursday, 
 | 15 | **Has something silently gone missing?** (fourth field: quality control in factories) Compare every new timetable with the last one before it goes out | check while preparing the data | counting trips per small area takes a second and finds missing or shifted buses in all 24 tests; twelve searches are only needed for lost walks |
 | 16 | **Predict each walk from the neighbours** (fifth field: laser scanning, image formats) | method | Germany's walking files 62 to 24 MB without loss, tiles ready after 13 instead of 27 s at 20 Mbit/s; for the always-on page walks in steps of 10 s: 129 to 103 MB, 99.97% of the hours in the same colour step | works; not in the page |
 | 17 | **What do the lost trips have in common?** (sixth field: how doctors trace an outbreak) | check while preparing the data | names the cause of Germany's lost on-demand buses by itself (89 times as often, 77% of the losses), is silent about it after the repair and in 20 other countries; 20 seconds per kind of day |
+| 18 | **The same train in two files** (map makers: decide by place and time, let a third trait judge) | joining countries | trains listed twice on a weekday 61 → 30, no ride lost; train numbers confirm the merges; joining Finland and Norway in 5 seconds instead of over 10 minutes; as a patch, `living-navigation/joining.patch` |
 
 ## 1. A map in the head
 
@@ -667,3 +668,33 @@ Faults planted in the weekday of Czechia, the Netherlands and Sweden: found were
 **One idea left, not tested.** Navigation makers pass a place from one map to another by describing it, not by its number, because numbers differ between maps (Ebendt and Touko Tcheumadjeu 2017, doi 10.1007/s12544-017-0254-8: 97.5 to 99.7% found again). Our links between countries name trips by number, so after every new German timetable all links have to be built again. If they named a trip by its stops and times, those that did not change could stay. What it would save depends on how many linked trips survive a monthly update. That needs two timetables from different months; the two editions here come from the same source file and would make it look too good. Worth a look at the next monthly update, if the links are still built this way then.
 
 **Not built: a ledger** in which every trip of the source is either in the result or listed with the reason. Trips can be left out in about ten preparation programs (in `link_countries.py` alone some 69 lines look like it), so it would need far more than a few new lines. The programs already print most of their own totals, and `check_update.py` looks at the end result.
+
+## 18. The same train in two files
+
+Asked for: a rule that recognises the same vehicle in two files, takes the better copy at every stop and never merges two real ones. The joining already has such rules, so the question was why some trains slip through. All measured on the files of 23 December (20 countries, state 8d2cfcd). `checks/countries_doubles.py` listed 61 trains and 69 buses on a weekday, without Great Britain, Cyprus and Iceland.
+
+**What the list consists of**
+- **Kept on purpose.** The joining brings a trip back when a ride would be lost without it. One stop that does not match is enough: "Jakuszyce-Polana" and "Polana Jakuszycka" lie 600 m apart in the two files, and 23 trains were there twice because of it. The section "stays although the other file has it too" in each `link-report.txt` names the ride; it is the list to work through.
+- **Really two vehicles.** Where a country's own file holds both trips, they are two: Aachen's lines 34 and 53 beside line 14, Brugge's 6 beside 42, the TGV Paris - Strasbourg beside the ICE.
+- **A true fault: Eurostar.** The ten trains Amsterdam - London in the Dutch file lack the 30 minutes of check-in that the French file has. The page takes the faster copy, so London is 30 minutes too close. France's session found the same.
+
+A trip that is there twice with the same times does no harm to travel times. Only the Eurostars change a result.
+
+**What the patch changes** (`living-navigation/joining.patch`, against the shared state 4271fcbe)
+
+| Change | Effect on a weekday |
+|---|---|
+| The two names of Jakuszyce are one station (112 trips in common) | 23 trains fewer twice |
+| A stretch across the border with own stops in both files: each country's own stops count, joined by one ride. Not where one file lets fewer people on or off (Spain's find) | Halden - Strömstad: 15 buses fewer |
+| A train one file cuts in two at the border keeps its own times at home | Hamburg - København: 5 trains fewer |
+| Check-in for the Dutch Eurostars | 10 departures 30 minutes earlier, no arrival changed; 9 of 10 are then recognised as the same train |
+
+All 31 links and 5 groups were built again. Trains listed twice: 61 → 30 on a weekday, 64 → 28 on Friday; buses 69 → 53 and 86 → 53. `checks/countries_lost.py`: 0 rides lost or slower. 23 links are the same byte for byte.
+
+**A witness that was not asked before: the train number.** The joining does not use it. Of 848 merged pairs of trains with a number in both files, 790 have the same one and 57 are renumbered in a regular way (the next number at the border of Luxembourg, digits in front). The last one (910 and 19919) leaves Lille at 10:08 and has the same stops at the same minutes. So no false merge was found. Germany's file has no train numbers, so its links are not covered. `checks/countries_numbers.py` (in the patch) does this for all links and days in 12 seconds and also finds trains left twice.
+
+**Faster joining.** Most of the time went into asking in which country a stop lies. Norway's outline with 64,000 islands was put together again for every link (135 seconds; Sweden 203, Finland 147), and Finland as one area took 33 seconds for 1,500 stops. Now the finished outline is kept, and only the island whose frame holds the stop is asked: 0.2 seconds for 49,000 stops. The answers are the same for 3,400 points on and near the coasts. Finland - Norway takes 5 seconds instead of over 10 minutes, with the same files.
+
+**Tried and dropped.** Letting one minute pass where Germany's own file holds a train twice (CD 083 and U28, Děčín - Rumburk) would remove seven more trains, but the check for lost rides would no longer end with 0.
+
+**Left.** The nine trains Děčín - Rumburk; some FlixBus trips whose stops in Norway differ between the files; Eurostar 9126, which arrives at 16:06 in one file and at 16:21 in the other. After the patch the walks of the changed links have to be calculated again (`link_pair.sh`); that was not done here.
