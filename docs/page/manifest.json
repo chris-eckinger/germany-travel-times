@@ -4,7 +4,7 @@
  "feed": {
   "source": "https://download.gtfs.de/germany/free/latest.zip",
   "version": "latest-free-20261219",
-  "publisher": "gtfs.de - GTFS f\u00fcr Deutschland, Daten bereitgestellt von DELFI e.V.",
+  "publisher": "gtfs.de - GTFS für Deutschland, Daten bereitgestellt von DELFI e.V.",
   "calendar_first_date": "20261219",
   "calendar_last_date": "20270118"
  },
@@ -15,8 +15,8 @@
    "date": 20270113,
    "fill_date": 20261222,
    "train_date": 20270107,
-   "trips": 847506,
-   "hops": 16176328,
+   "trips": 847580,
+   "hops": 16176657,
    "trips_from_fill_date": 36981,
    "trips_not_covered_by_deutschlandticket": 1868,
    "hops_not_covered_by_deutschlandticket": 15369,
@@ -26,8 +26,8 @@
     "tomorrow": "weekday"
    },
    "file": {
-    "file": "data/service-day-weekday.e02bd74c66.bin",
-    "bytes": 6007200
+    "file": "data/service-day-weekday.7c55e19cf4.bin",
+    "bytes": 6027015
    }
   },
   "friday": {
@@ -35,8 +35,8 @@
    "date": 20270115,
    "fill_date": 20261222,
    "train_date": 20270108,
-   "trips": 857091,
-   "hops": 16390740,
+   "trips": 857194,
+   "hops": 16391130,
    "trips_from_fill_date": 37105,
    "trips_not_covered_by_deutschlandticket": 2105,
    "hops_not_covered_by_deutschlandticket": 17234,
@@ -46,8 +46,8 @@
     "tomorrow": "saturday"
    },
    "file": {
-    "file": "data/service-day-friday.4e72e2896b.bin",
-    "bytes": 6039520
+    "file": "data/service-day-friday.8d6c4f436f.bin",
+    "bytes": 6060290
    }
   },
   "saturday": {
@@ -55,8 +55,8 @@
    "date": 20270116,
    "fill_date": 20261219,
    "train_date": 20270102,
-   "trips": 522332,
-   "hops": 10554961,
+   "trips": 522431,
+   "hops": 10555339,
    "trips_from_fill_date": 4845,
    "trips_not_covered_by_deutschlandticket": 2046,
    "hops_not_covered_by_deutschlandticket": 17085,
@@ -66,8 +66,8 @@
     "tomorrow": "sunday"
    },
    "file": {
-    "file": "data/service-day-saturday.081172f627.bin",
-    "bytes": 2919080
+    "file": "data/service-day-saturday.d2aafe26f3.bin",
+    "bytes": 2934028
    }
   },
   "sunday": {
@@ -75,8 +75,8 @@
    "date": 20270117,
    "fill_date": 20261220,
    "train_date": 20270103,
-   "trips": 382150,
-   "hops": 7572331,
+   "trips": 382253,
+   "hops": 7572755,
    "trips_from_fill_date": 3314,
    "trips_not_covered_by_deutschlandticket": 2066,
    "hops_not_covered_by_deutschlandticket": 17242,
@@ -86,8 +86,8 @@
     "tomorrow": "weekday"
    },
    "file": {
-    "file": "data/service-day-sunday.7659741610.bin",
-    "bytes": 2213776
+    "file": "data/service-day-sunday.8e76e79184.bin",
+    "bytes": 2225912
    }
   }
  },
@@ -118,7 +118,7 @@
   "resolution": 8,
   "access_entries": 3879910,
   "on_straight_line_stand_in": 390,
-  "outline": "OpenStreetMap boundary relation 51477 (Deutschland) from the same extract, minus the sea as drawn by the OpenStreetMap coastline and minus open water without residents, stops or paths; ODbL, \u00a9 OpenStreetMap contributors",
+  "outline": "OpenStreetMap boundary relation 51477 (Deutschland) from the same extract, minus the sea as drawn by the OpenStreetMap coastline and minus open water without residents, stops or paths; ODbL, © OpenStreetMap contributors",
   "parts": [
    {
     "first_tile": 0,

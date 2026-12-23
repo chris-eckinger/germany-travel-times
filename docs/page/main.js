@@ -1,15 +1,15 @@
 // The page: places, switches, dayparts, search, and the wiring between the map, the calculations and the colours.
-import { settings, KINDS_OF_DAY, DIRECTIONS, TICKET_MODES, TICKET_PAGE, TRIALS, ACROSS_PLACES } from "./settings-5e8e21d635.js?v=5e8e21d635";
-import { compareNumbersOf, COMPARE_BORDERS, COMPARE_BUTTON, COMPARE_BUTTON_AGAIN, COMPARE_END, compareSentence, COMPARE_COLOURS } from "./compare-5e8e21d635.js?v=5e8e21d635";
-import { DOWNLOAD_FAILED, download, downloadJson, loadManifest, onTrickling } from "./data-5e8e21d635.js?v=5e8e21d635";
-import { loadCountryIndex, expiredCountries, countryAt, loadOutlinesAt, describeCountries, loadCanonicalStations, countriesApart, groupOfStations } from "./countries-5e8e21d635.js?v=5e8e21d635";
-import { hourShares, minutesOfTile, colourOf, colourNumbersOf, COLOUR_LIST as ALL_COLOURS, FIELD_ENDS, COLOUR_RANGES, minutesText, NO_CONNECTION_COLOUR } from "./combine-5e8e21d635.js?v=5e8e21d635";
-import { createRegionMap, isPhoneDevice } from "./regionmap-5e8e21d635.js?v=5e8e21d635";
-import { timetableMark } from "./regions-5e8e21d635.js?v=5e8e21d635";
-import { openRegions, setsInFailure, startWithoutSets, takeStartWithout } from "./regionsets-5e8e21d635.js?v=5e8e21d635";
-import { createMapView, CREDITS, GERMAN_CREDITS } from "./mapview-5e8e21d635.js?v=5e8e21d635";
-import { search, loadStations } from "./search-5e8e21d635.js?v=5e8e21d635";
-import { KNOWN_GAPS, TICKET_COUNTRIES } from "./coverage-5e8e21d635.js?v=5e8e21d635";
+import { settings, KINDS_OF_DAY, DIRECTIONS, TICKET_MODES, TICKET_PAGE, TRIALS, ACROSS_PLACES } from "./settings-4fb4a0823a.js?v=4fb4a0823a";
+import { compareNumbersOf, COMPARE_BORDERS, COMPARE_BUTTON, COMPARE_BUTTON_AGAIN, COMPARE_END, compareSentence, COMPARE_COLOURS } from "./compare-4fb4a0823a.js?v=4fb4a0823a";
+import { DOWNLOAD_FAILED, download, downloadJson, loadManifest, onTrickling } from "./data-4fb4a0823a.js?v=4fb4a0823a";
+import { loadCountryIndex, expiredCountries, countryAt, loadOutlinesAt, describeCountries, loadCanonicalStations, countriesApart, groupOfStations } from "./countries-4fb4a0823a.js?v=4fb4a0823a";
+import { hourShares, minutesOfTile, colourOf, colourNumbersOf, COLOUR_LIST as ALL_COLOURS, FIELD_ENDS, COLOUR_RANGES, minutesText, NO_CONNECTION_COLOUR } from "./combine-4fb4a0823a.js?v=4fb4a0823a";
+import { createRegionMap, isPhoneDevice } from "./regionmap-4fb4a0823a.js?v=4fb4a0823a";
+import { timetableMark } from "./regions-4fb4a0823a.js?v=4fb4a0823a";
+import { openRegions, setsInFailure, startWithoutSets, takeStartWithout } from "./regionsets-4fb4a0823a.js?v=4fb4a0823a";
+import { createMapView, CREDITS, GERMAN_CREDITS } from "./mapview-4fb4a0823a.js?v=4fb4a0823a";
+import { search, loadStations } from "./search-4fb4a0823a.js?v=4fb4a0823a";
+import { KNOWN_GAPS, TICKET_COUNTRIES } from "./coverage-4fb4a0823a.js?v=4fb4a0823a";
 
 const element = (identifier) => document.getElementById(identifier);
 const DEFAULT_DAYPARTS = [
@@ -1029,7 +1029,7 @@ function allCredits() {
   return CREDITS + ofCountries.map(([name, text]) => "<br><b>" + escapeText(name) + "</b>: " + text).join("");
 }
 const aboutSets = (key) => setsOf(key).map((set) => "<b>" + escapeText(set.name) + "</b>: an additional set under a licence of its own. It is kept in files of its own and brought together with the timetable of " + escapeText(countryNames([key])) + " only in this browser. " +
-  set.sources.map((source) => escapeText(source.notice) + " (" + linkText(source) + (source.updated ? ", updated " + escapeText(source.updated) : "") + ").").join(" ") + " Timetable of " + KINDS_OF_DAY.map((kind) => dateText(set.days[kind.key].date) + " (" + kind.label + ")").join(", ") + ". " + [...notesThatCount(set.notes), "Changes on foot between its stops and the others are estimated from the straight line."].map(escapeText).join(" ") + "<br><br>").join("");
+  set.sources.map((source) => escapeText(source.notice) + " (" + linkText(source) + (source.updated ? ", updated " + escapeText(source.updated) : "") + ").").join(" ") + " Timetable of " + KINDS_OF_DAY.map((kind) => dateText(set.days[kind.key].date) + " (" + kind.label + ")").join(", ") + ". " + notesThatCount(set.notes).map(escapeText).join(" ") + "<br><br>").join("");
 // Every country in use, Germany among them, in alphabetical order: its timetable days and what is special there.
 function aboutCountries() {
   const dayText = (key, kind) => {
