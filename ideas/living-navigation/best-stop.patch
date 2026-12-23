@@ -20,7 +20,7 @@ index 438954c4..8f4521ed 100644
 +  const named = boards.map((own) => { const names = new Map(); let sum = 0; for (const { station, seconds: walk, hours } of own) { const share = hours.reduce((total, moments, hour) => total + shares[hour] * moments, 0), name = nameOf(station), held = names.get(name) || { name, walk, share: 0 }; sum += share; names.set(name, { name, walk: Math.min(walk, held.walk), share: held.share + share }); }
 +    const most = [...names.values()].sort((one, other) => other.share - one.share)[0]; return most && most.share >= STOP_LEAST_SHARE * sum ? most : null; });
 +  if (named.some((one) => !one || !one.name || one.name !== named[0].name) || named[0].name === nameOf(stops[0])) return "";
-+  return "Best stop: " + named[0].name + ", " + Math.max(1, Math.round(named[0].walk / 60)) + " min on foot";
++  return "Best stop: " + named[0].name + ", " + Math.max(1, Math.round(named[0].walk / 60)) + " min walk";
 +}
  // The tile's time in each part of the day, once every place is in.
  function daypartLineOf(tile) {
