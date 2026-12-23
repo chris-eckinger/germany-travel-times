@@ -6,6 +6,8 @@ Changes on foot end after 500 metres, or 1,000 where a line needs it. A fenced h
 Corsica in Marseille to the nearest bus stop, 200 metres away in a straight line. Without a change nobody can reach such a ship by train or bus.
 A ship stop here is one where only ships call and that has no footpath to a stop where something else calls. It gets the walks up to 3 km to every
 stop where a line calls that calls at no nearer one. The same both ways, as every footpath. <footpaths.bin> is written anew; run twice it changes nothing.
+Small islands count with their own few paths, and a stop has to lie within 150 m of a path. Before, only pieces of 1,000 nodes counted, up to 500 m away: stops on
+islands were joined to the opposite shore and got walks across the sound (Härön, Kalvsund in Sweden).
 <finished folder>: stations.bin, service-day-*.bin and trip-facts-*.tsv.gz (route_type_basic 4 is a ship). <plain stations input>: from make_station_input.py, with .lines beside it.
 """
 import gzip
@@ -19,7 +21,7 @@ import numpy as np
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "prep"))
 from container import read_container, write_container
 
-FARTHEST, SNAP, LARGE = 300_000, 500, 1000                   # centimetres of path; metres; nodes of a piece of the network that counts
+FARTHEST, SNAP, LEAST = 300_000, 150, 10                     # centimetres of path; metres; nodes of a piece of the network that counts
 CENTIMETRES_PER_SECOND = 4.8 * 100_000 / 3600
 path, built, graph, plain = sys.argv[1:5]
 paths = read_container(path)[1]
@@ -53,14 +55,14 @@ def neighbours(node):
     return zip(edge_targets[first:last].tolist(), edge_lengths[first:last].tolist())
 
 
-def is_large(start):
+def is_enough(start):
     seen, stack = {start}, [start]
-    while stack and len(seen) < LARGE:
+    while stack and len(seen) < LEAST:
         for other, _ in neighbours(stack.pop()):
             if other not in seen:
                 seen.add(other)
                 stack.append(other)
-    return len(seen) >= LARGE
+    return len(seen) >= LEAST
 
 
 def metres(at, others_latitude, others_longitude):
@@ -72,7 +74,7 @@ def snap(station, box):
     for at in np.argsort(away)[:2000]:
         if away[at] > SNAP:
             return None
-        if is_large(int(box[at])):
+        if is_enough(int(box[at])):
             return int(box[at]), int(round(away[at] * 100))
     return None
 

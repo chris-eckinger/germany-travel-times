@@ -113,6 +113,12 @@ for number, feed in enumerate(order):
     p = lambda column: f"CASE WHEN {column} IS NOT NULL THEN '{feed}:'||{column} END"
     connection.execute(f"""INSERT INTO all_transfers SELECT DISTINCT {p('from_stop_id')}, {p('to_stop_id')}, coalesce(transfer_type,'0'), try_cast(try_cast(min_transfer_time AS DOUBLE) AS INTEGER), {p('from_route_id')}, {p('to_route_id')}, {p('from_trip_id')}, {p('to_trip_id')}
         FROM '{folder}/transfers.parquet' WHERE from_stop_id IS NOT NULL AND to_stop_id IS NOT NULL""")
+    # single trips whose times cannot be right (settings, "trips_left_out")
+    for trip in settings.get("trips_left_out", {}).get(feed, []):
+        gone = connection.execute("DELETE FROM runs WHERE trip=? RETURNING n", [f"{feed}:{trip}"]).fetchall()
+        assert gone, f"{feed}: no trip {trip} to leave out: has the file been loaded again? Then the entry can go"
+        connection.execute("DELETE FROM events WHERE n=?", list(gone[0]))
+        say(f"{feed}: {trip} left out")
     count = connection.execute("SELECT coalesce(max(n),0) FROM runs").fetchone()[0]
     # lines that stop at New Year while the file goes on, most likely because the company has not entered them yet: those of an ordinary December day (settings, "carried_on")
     for rule in settings["days"].get("carried_on", {}).get(feed, []):

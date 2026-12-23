@@ -255,6 +255,10 @@
   "81026"
  ],
  "last": [],
+ "trips_left_out": {
+  "why": "742 of Lignes d'Azur, Friday 16:45 from the school in Saint-Étienne-de-Tinée: the file gives 9 minutes for 24 km of mountain road and one minute to the next stop, and no right time stands elsewhere in it. Found by checks/impossible_rides.py.",
+  "83178": ["7235124-742_R_97_74201_16:45-PROJET2026-742-Vendredi-05", "7235123-742_R_98_74202_16:45-PROJET2026-742-Vendredi-05"]
+ },
  "operators_left_out": [
   "Covoit"
  ],

@@ -13,61 +13,61 @@
  "groups": {
   "coarse": {
    "tiles": 795377,
-   "access_entries": 7628762,
+   "access_entries": 7644873,
    "parts": [
     {
      "file": "coarse-000.bin",
      "tiles": 400000,
-     "access_entries": 3932675,
-     "bytes": 13539293
+     "access_entries": 3940236,
+     "bytes": 13556909
     },
     {
      "file": "coarse-001.bin",
      "tiles": 395377,
-     "access_entries": 3696087,
-     "bytes": 12774907
+     "access_entries": 3704637,
+     "bytes": 12795619
     }
    ]
   },
   "split": {
    "tiles": 2072826,
-   "access_entries": 21355994,
+   "access_entries": 21412984,
    "parts": [
     {
      "file": "split-000.bin",
      "tiles": 400000,
-     "access_entries": 4018835,
-     "bytes": 12605797
+     "access_entries": 4044529,
+     "bytes": 12667021
     },
     {
      "file": "split-001.bin",
      "tiles": 400000,
-     "access_entries": 4095131,
-     "bytes": 12870449
+     "access_entries": 4092528,
+     "bytes": 12863241
     },
     {
      "file": "split-002.bin",
      "tiles": 400000,
-     "access_entries": 4324037,
-     "bytes": 13636702
+     "access_entries": 4333380,
+     "bytes": 13655598
     },
     {
      "file": "split-003.bin",
      "tiles": 400000,
-     "access_entries": 4060937,
-     "bytes": 12952877
+     "access_entries": 4065378,
+     "bytes": 12960069
     },
     {
      "file": "split-004.bin",
      "tiles": 400000,
-     "access_entries": 4021419,
-     "bytes": 12771073
+     "access_entries": 4032549,
+     "bytes": 12797033
     },
     {
      "file": "split-005.bin",
      "tiles": 72826,
-     "access_entries": 835635,
-     "bytes": 2575563
+     "access_entries": 844620,
+     "bytes": 2596483
     }
    ]
   }

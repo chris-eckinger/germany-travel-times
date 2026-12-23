@@ -96,11 +96,13 @@ The town networks came in (see "Gaps"), the days follow the common rules (`prep/
 
 In `country-data/france/` without links: the links with the neighbours are made again for these days, and older ones must never be used with them. Every station keeps its number (135,416; 286 of them no longer served), 1,518 new ones follow at the end.
 
-- **Stops that tiles lack** (`walking/missing_stops.sh`, ten rounds): 5,817,829 walks added. Before, 12.8 million residents (counting a tile once for each group it stands in, 127.2 million in all) were 10 minutes or more slower than a neighbouring tile plus the way there, for an average place; after five rounds 676,000, after ten 248,000.
+- **Stops that tiles lack** (`walking/missing_stops.sh`, ten rounds, with the small-island option the tables were made with): 5,889,904 walks added. Residents (of 64.8 million) who were 10 minutes or more slower than a neighbouring tile plus the way there, for an average place: 6,521,000 before, 114,000 after.
+- **Looked for walks over the sea** (`walking/check_sea_walks.py`): it lists 129 walks at 92 tiles. Those looked at one by one lie at the border, which it counts as sea, or lead around a bay (Gulf of Fos, Antibes, Lorient) and are as long as the way around it.
+- **Two trips left out:** Friday 16:45, line 742 from the school in Saint-Étienne-de-Tinée, with impossible times in the file (settings, `trips_left_out`; found by `checks/impossible_rides.py`).
 - **Walks put back:** `walking/keep_earlier_walks.py`; compared with the version before, no walk to a served stop is lost. 753 tiles have none (before: 791).
 - **Harbours** (`walking/harbour_walks.py`): the ships to Corsica in Marseille had no change to any bus, metro or train, because the fenced harbour lies 1.3 km by path from the nearest stop with a line of its own and 2.1 km from the one beside it, and changes on foot end after 1 km. So Corsica could not be reached from the mainland, nor in the version before. 68 changes added at six harbours (Marseille, L'Île-Rousse, Lamarque, Jumièges, Petit-Couronne, Grand-Quevilly). The Sunday has ships from Corsica only.
-- **Compared with the version before**, from and to 18 cities, mean of the day: Monday to Thursday 10 minutes faster per resident, Sunday 16; hardly any tile is 10 minutes slower (a few hundred residents, from Aurillac on Sunday).
-- **Independent search:** 20 random tiles (189 entries, and 5 added walks) and 20 stations (106 footpaths) without a difference.
+- **Compared with the version before**, from and to 18 cities, mean of the day: Monday to Thursday 10 minutes faster per resident, Sunday 17; hardly any tile is 10 minutes slower (a few hundred residents, from Aurillac on Sunday).
+- **Independent search:** 20 random tiles (190 entries, and 10 added walks) and 20 stations (95 footpaths) without a difference.
 - **Three calls out of the way, left as the companies list them:** Rives, Maison pour Tous (line 543), CFA BTP in Sarreguemines (SCO2), Val-d'Izé, Ménetière (18H-15). The stop stands where other lines use it; its place in the order of this one line looks wrong.
 - **Paris + Lyon:** same days as before, walks made again for the new stop numbers and tiles.
 

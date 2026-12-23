@@ -38,21 +38,47 @@ walking/missing_stops.sh <built folder> <walk graph folder> <tiles.bin> <plain t
 ```
 
 - **How:** from 8 random places, in both directions, half of them on a Sunday, the finished times are spread from tile to tile along the paths (`--tile-ways`, `missing_stops.c`). A tile 5 minutes or more slower (mean of the day) than another tile plus the way there gets that tile's stops, the most helpful first, until it is within 2 minutes. The walk to each is then the exact one on the path map, however far (`--wanted-walks`). Five rounds, each with new places and the lists of the round before.
-- A stop without a way on the path map is left out, and so is a walk of 18 hours or more. So no new walk leads over the sea.
+- A stop without a way on the path map is left out, and so is a walk of 18 hours or more. A tile that is joined to its path across water is still sorted out by the packing, as before.
 - **No place is favoured:** the measure below uses places that chose nothing, and the remedy works about as well there.
 - Nothing is taken out. The useless walks go afterwards, with `trials/useless-walks/`.
-- In `build_country.sh` it belongs after the run "own" and before `link_walking.py finish`, with the graph of the run "own". The walks across a border are not looked at.
+- **The engine:** it needs `engine/page_engine.c`, which not every branch has. Without it the script stops; then name a folder that has it: `ENGINE=<folder>`.
+- **The same path map as before:** a country whose walks were calculated on a map joined with its neighbours' needs that joined map here and whenever the walks are built again. On its own map alone the walks and changes on foot abroad are lost (found with Switzerland).
+- The live walks may come from another edition of the path map than the one on the machine: in Slovakia that alone made 7,400 walks slower and 5,700 faster. The live `border-strip.bin` can hold the whole map of the live version.
+- `population.bin` of a country holds a split large tile beside its seven small ones. The large one counts as empty here, so nobody counts twice.
+- `build_country.sh <country> walking` does it by itself after the run "own". It looks at the country's own stops only; for a border see below.
 - Added walks have the kind 64 in `access_kind`.
 
 Residents in tiles 10 minutes or more too slow (mean of the day; 12 other places, both directions), with `CHECK=1`:
 
 | | for an average place | for at least one place | walks | time |
 |---|---|---|---|---|
-| Germany | 1,960,000 → 99,000 | 7,492,000 → 1,142,000 | 15.47 → 16.72 million | 10 minutes |
-| Finland | 258,000 → 32,000 | 1,103,000 → 356,000 | 5.71 → 6.47 million | 2.5 minutes |
-| Luxembourg | 5,600 → 300 | 60,300 → 5,800 | 146,000 → 158,000 | 6 seconds |
+| Germany | 1,960,000 → 99,000 | 7,492,000 → 1,142,000 | 15.47 → 16.72 million, 14.47 without the useless ones | 10 minutes |
+| Netherlands | 248,000 → 17,000 | 1,593,000 → 254,000 | 2.61 → 2.81 million, 2.31 without the useless ones | 1.5 minutes |
+| Sweden, `ROUNDS=10` | 287,000 → 26,000 | 1,252,000 → 213,000 | 8.36 → 9.52 million, 7.51 without | 7 minutes |
+| Finland, `ROUNDS=10` | 227,000 → 20,000 | 975,000 → 211,000 | 5.71 → 6.75 million | 5 minutes |
+| Luxembourg | 6,100 → 300 | 60,800 → 6,100 | 146,000 → 158,000 | 6 seconds |
 
-"At least one place" depends much on which 12 places are drawn: an earlier run for Germany with other ones gave 6,898,000 → 779,000 (average place 1,984,000 → 85,000). Its 16.73 million walks became 14.48 million without the useless ones, 6% fewer than the lists before this step.
+Netherlands and Sweden were tried with the country's own paths alone, from the published timetable files, not with the joint graph and without the ferries' connections (`connect_stops.py`).
+
+**No limit for long walks.** The added walks are up to 9.4 hours long in Germany. Those over 2 hours help when somebody leaves home at night, or sets out in the afternoon and arrives after the last bus. Leaving out those over 2 hours saves 3% of the walks and leaves 822,000 residents too slow for an average place instead of 99,000; over 4 hours: 0.5% and 182,000.
+
+"At least one place" depends much on which 12 places are drawn: an earlier run for Germany with other ones gave 6,898,000 → 779,000 (average place 1,984,000 → 85,000).
+
+**Islands and the sea.** Two mistakes were made here on 23 December:
+
+- *Another way of joining tiles to the paths.* Where the walks were made with `--island-component-nodes 10`, the step needs the same option: `WALK_OPTIONS="--island-component-nodes 10"` (`build_country.sh` takes it from `walking_options` in `countries.json`). Without it the tiles of small islands were joined to the mainland and got walks that do not exist: from Hjortø, Skarø and Drejø two hours "on foot" over open water. Tiles joined elsewhere: Finland 4,935, Latvia 305, Denmark 77, Estonia 46. Now both scripts stop when a tile is not joined to the paths as in the tables.
+- *Stops added to tiles already packed.* The step does not know the sea; `pack_own_tables.py` with the graph and the outline takes such walks out. Whoever adds stops to packed tiles skips that rule (Netherlands: 174 walks).
+
+`check_sea_walks.py` finds walks of both kinds in packed tiles. Give it the path map of the whole country and an outline without holes for lakes (Finland's has them, there it counts every lake as sea).
+
+**Along a border** (`missing_stops_link.sh`, in `build_country.sh` the last part of "walking", so also in `link_pair.sh`): the same step for one link. The two countries are joined as the page joins them (`web/countries.js`), the places lie half along the border and half anywhere in both countries, and what is found goes into `link-tiles.bin`. The files of the two countries are not touched.
+
+- **First the countries, then the link.** Otherwise the link fills up with stops the countries lack at home. Germany with the Netherlands: 277,000 walks added with both countries as they were, 155,000 after the Dutch lists had the step, and still four of five lead to stops of the tile's own country, because the German lists had not had it yet.
+- Result there (12 other places, 381,000 tiles with 19.8 million residents, Dutch lists repaired first): 10 minutes or more too slow for an average place 114,000 → 22,000, for at least one place 667,000 → 206,000. `link-tiles.bin` 0.3 → 0.9 MB. 3 to 4 minutes. Germany with Luxembourg, both countries as they were: 22,600 → 2,000 and 150,000 → 27,000, about a minute.
+- Latvia with Lithuania, both as they were: 80,200 → 4,300 for an average place and 192,500 → 47,800 for at least one place, of 198,000 residents along the border. No tile there is joined to its path across the sea, so that rule has not had to act yet.
+- The stops found abroad are mostly one to four hours away on foot (Aalten, Winterswijk, Venlo): they count at night and after the last bus.
+- Where a walk might lead over the sea (`sea_border`), tiles that are joined to their path across water get nothing, by the rule of `pack_own_tables.py`.
+- Only the two countries of the link are joined. A stop that helps by way of a third country is not found.
 
 A rule without places was tried in Germany: up to 40 lines and 8 km instead of 20 and 4. It gives 25.8 million walks without the useless ones and, on the places of that earlier run, still leaves 4,834,000 residents too slow for at least one place.
 
