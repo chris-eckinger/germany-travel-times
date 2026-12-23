@@ -46,7 +46,7 @@ Working note, 23 December 2026. `SPEC.md` ranks above it. Nothing here is on the
 | 35 | **Strike out in turn** | method without the map, inspiration | a few cities are up for choice, each friend in turn strikes out the one furthest away: 13 to 17 min above the best average, but with 3 or more people the order changes the result in 67 to 94% | nothing to build; a majority vote does better from 3 people on |
 | 36 | **Would most of you rather meet somewhere else?** | finding, comparison of the views | from 6 people on, more than half would all save over 30 minutes at one other place in 1 to 2% of groups with the average, 11 to 13% with "Short and fair", 54 to 61% with the shortest longest trip | an argument for keeping the average as the first view; nothing to build |
 | 37 | **Where can we join up on the way?** | new question, suggestion with a picture | the destination is fixed, friends come from different places: with real departures 25% of pairs and 16% of groups of three ride the last hour or more together although nobody leaves earlier; at most 30 min earlier: 40 and 26% | a suggestion for later; needs real departures, the averages promise about twice as much |
-| 38 | **How long to the quickest of these places?** | suggestion with a picture | with a list of branches, groups or clinics one place is enough; the page always combines all of them. The nearest by air is not the quickest for 15% of the residents, for 11% it costs over 10 minutes | a third choice beside "On average" and "Longest trip"; waits for a decision |
+| 38 | **How long to the quickest of these places?** | suggestion with a picture | with a list of branches, groups or clinics one place is enough; the page always combines all of them. The nearest by air is not the quickest for 15% of the residents, for 11% it costs over 10 minutes | already built as a trial in the note on astronomy (section 28); this adds numbers and a warning |
 
 **How the field thinks.** First take away what nobody wants. What is left is a matter of opinion, and there people should see who gains and who loses. Fairness is judged over a series of meetings rather than one.
 
@@ -1258,6 +1258,8 @@ Counting a vote only from 10 minutes' difference on: no unbeaten city in 17 to 1
 **Where it breaks down.** One kind of day, one direction; no fares: a joint ticket or a train tied to a booking can speak for or against it. "Together" runs until the hour of arrival, so it includes a few minutes at the destination. Only the 49 cities as joining places: a small junction in between could be better, so the shares are rather too low. Groups in the first hour's ride of each other were not left out.
 
 ## 38. How long to the quickest of these places?
+
+**Found twice.** The note on astronomy (`ideas/astro-physics.md`, section 28, branch `claude/ideas-astro-physics`) has the same view, about an hour earlier and already built as a trial (`nearest=on`), with border lines between the areas. That section leads; the numbers below on the nearest place by air and the warning about two or three friends are what this one adds.
 
 **Principle.** The two classic questions of choosing sites: one meeting for all (everybody to the same place), or many places of which everybody uses the nearest one (fire stations, clinics, schools). Voting and matching know the second kind as "everybody goes to their first choice". General knowledge of the field, no paper read for this.
 
