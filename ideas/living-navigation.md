@@ -18,6 +18,7 @@ Working note, 23 December 2026. All figures: Germany alone, Monday to Thursday, 
 | 10 | **Connected like …:** describe a place by naming a known one, "connected about as well as Göttingen" | a second way to read a ranking | works between towns: twins also match at night, which was not used to find them; fails for villages named after big towns | sent to the lead session |
 | 11 | **Around you:** you stay in the middle, every place keeps its direction and moves to its real travel time | inspiration with a trial page; a second view for one start | exact, unlike idea 7; hour rings can be read without a legend; readers did well with such maps in two studies | sent to the lead session |
 | 12 | **When trains are late** (second field: siting of ambulances and warehouses): is the best meeting place still best? | check | yes, nearly always; trusting the timetable costs under a minute on average for ESN cities | nothing to build |
+| 13 | **A home with a second way:** how much longer trips get when trains skip the nearest station | check | homes differ a lot (0 to 26 minutes), but a safer home costs more every day than it saves | not proposed |
 
 ## 1. A map in the head
 
@@ -364,6 +365,31 @@ Searched in English, Japanese and Chinese. The Chinese search led to the London 
 **Result: the best place by the timetable is nearly always as good when trains are late.** For two ESN cities the loss passes 3 minutes in 2 of 100 groups and never passed 10. Two people have about 5 places within 10 minutes of the best, so their "best" jumps, but between equals. In colours, 8 to 15% of places change step, always to the next slower one, because everything gets slower; with the usual loss taken off, 3 to 5% are left. **So nothing needs to be built for goal 1.** What a visitor may want to know is only that a long trip takes some 10 to 20 minutes more on average in real life.
 
 **Limits.** The traveller always knows the best way on; the next trains leave on time (too strict) and none is cancelled (too kind). These are averages: a single bad day is far worse. One search takes 5.7 s instead of 2.0 s here. Places are compared only among the 600.
+
+## 13. A home with a second way
+
+**Principle.** Backup coverage: in a crowded district it is not enough that one ambulance is near; a second one should be too, for when the first is out ([Hogan and ReVelle 1986](https://doi.org/10.1287/mnsc.32.11.1434), abstract). For a home: what if trains and S-Bahn do not stop at the nearest station?
+
+**Trial** (`measure/back.c`): 40 pairs of places to reach, drawn by residents, 15 to 80 km apart; for each up to 12 homes at most 20 minutes slower than the best, together 465. Average daytime trip to both, usual middle value 81 minutes. Trains then run through the nearest station without stopping; buses and all other stations stay.
+
+- **Homes differ a lot:** half lose under 3 minutes, one in four over 10, one in ten over 26. The usual travel time says little about it (link 0.26).
+- **For the choice it hardly matters.** The fastest home loses 2 minutes in the middle case. In 11 of the 40 pairs another home up to 10 minutes slower saves 5 minutes or more on such days (middle 14), but costs 8 minutes **every** day. In the middle case it pays only if the station is out on 41% of all days.
+
+**Result: not proposed.** At most a sentence for a tile, "without the station nearest to it: 26 minutes longer", at the price of one more search per place.
+
+**Limits.** Replacement buses are left out, which makes the loss too large; a closed line hits several stations and would make it larger. Only one station per home, the nearest in a straight line. Up to 12 homes per pair.
+
+### What the second field gave
+
+Two checks and no feature. Both say the same: with trips this long, the everyday time outweighs the bad days, so the usual average is a sound basis. Also seen, not tried: ambulance models moved from "reached within x minutes" to a value that falls gradually ([Erkut and others 2007](https://doi.org/10.1002/nav.20267), abstract); the map already colours by time and averages, so it has no such edge.
+
+| Literature of the second field | State |
+|---|---|
+| Sites that can fail | 1 text in part, 3 abstracts, some 70 titles from three searches |
+| Ambulances: second cover, survival instead of a limit | 3 abstracts, titles |
+| Expected arrival when trains are late | 1 section in full; [Sweden 2025](https://arxiv.org/abs/2504.17479) looked through: 5% of the changes in its data were missed |
+| Travel-time maps from real instead of planned times | [United Kingdom 2026](https://arxiv.org/abs/2603.11477), overview read: studies disagree, planned times flatter reach by 5 to 15% in four North American cities, but hardly in Fortaleza |
+| Open | warehouses and stock; moving ambulances during the day; full texts of the abstracts |
 
 ## Map of the reading
 
