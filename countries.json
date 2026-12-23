@@ -254,6 +254,42 @@
     "Bratislava-Vinohrady": 6
    }
   },
+  "slovenia": {
+   "name": "Slovenia",
+   "outline_relation": 218657,
+   "time_zone": "Europe/Ljubljana",
+   "search_code": "si",
+   "days": {
+    "weekday": "20270107",
+    "friday": "20270108",
+    "saturday": "20270109",
+    "sunday": "20270103"
+   },
+   "platforms_metres": 200,
+   "train_platforms_metres": 400,
+   "timetable": {
+    "url": "https://www.nap.si/en/datasets_details?id=6fc3966a-5e3f-cf10-1df3-70d3af14d03d",
+    "publisher": "DUJPP (IJPP), changed: four sample days, stops merged into stations, trips joined with the German timetable (DELFI, CC BY 4.0)",
+    "licence": "CC BY-SA 4.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/4.0/"
+   },
+   "walking_paths_url": "https://download.geofabrik.de/europe/slovenia-latest.osm.pbf",
+   "ticket_rule": "nowhere",
+   "links": [
+    "austria",
+    "italy",
+    "croatia",
+    "hungary",
+    "germany"
+   ],
+   "notes": [
+    "City buses of Ljubljana, Maribor and some other towns are missing.",
+    "The files made from the timetable are offered under CC BY-SA 4.0, the walking tables under ODbL 1.0."
+   ],
+   "platform_counts": {
+    "Ljubljana": 12
+   }
+  },
   "ireland": {
    "name": "Ireland and Northern Ireland",
    "outline_relation": 62273,
@@ -318,6 +354,7 @@
     "licence_url": "https://creativecommons.org/licenses/by/4.0/"
    },
    "walking_paths_url": "https://download.openstreetmap.fr/extracts/europe/finland-latest.osm.pbf",
+   "sea_border": true,
    "ticket_rule": "nowhere",
    "links": [
     "sweden",
@@ -351,6 +388,7 @@
     "licence_url": "https://www.agri.ee/regionaalareng-uhistransport/uhistransport-ja-reisimine/uhistranspordiregistri-avaandmed"
    },
    "walking_paths_url": "https://ftp5.gwdg.de/pub/misc/openstreetmap/download.geofabrik.de/europe-latest.osm.pbf",
+   "sea_border": true,
    "ticket_rule": "nowhere",
    "links": [
     "latvia",
@@ -383,6 +421,7 @@
     "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
    },
    "walking_paths_url": "https://ftp5.gwdg.de/pub/misc/openstreetmap/download.geofabrik.de/europe-latest.osm.pbf",
+   "sea_border": true,
    "ticket_rule": "nowhere",
    "links": [
     "estonia",
@@ -417,6 +456,7 @@
     "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
    },
    "walking_paths_url": "https://download.openstreetmap.fr/extracts/europe/sweden-latest.osm.pbf",
+   "sea_border": true,
    "ticket_rule": "nowhere",
    "links": [
     "germany",
@@ -429,7 +469,7 @@
     "lithuania"
    ],
    "notes": [
-    "Sweden is not connected with Denmark yet, so journeys across the Öresund are missing.",
+    "Ferries from Sweden to other countries are missing in the timetable, except Ystad to Rønne: also Helsingborg to Helsingør, Göteborg to Frederikshavn, and Trelleborg to Rostock.",
     "“D-Ticket only” counts nothing in Sweden.",
     "Some Swedish buses and taxis in the timetable run only when booked beforehand.",
     "Changes in Sweden take as long as the timetable itself says for each station, at most an hour."
@@ -456,6 +496,7 @@
     "licence_url": "https://data.norge.no/nlod/no/2.0"
    },
    "walking_paths_url": "https://download.openstreetmap.fr/extracts/europe/norway-latest.osm.pbf",
+   "sea_border": true,
    "ticket_rule": "nowhere",
    "links": [
     "sweden",

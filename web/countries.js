@@ -106,8 +106,8 @@ export function countryAt(index, latitude, longitude) {
 export const expectedMegabytes = (index, keys) => settings.germanyMegabytes + settings.megabytesPerMillionTilesAbroad * keys.reduce((sum, key) => sum + index.countries[key].tiles.coarse.tiles, 0) / 1e6;
 
 // What the tiles and the worker need to know about the countries in use, or null for Germany alone.
-// WALK_RULE: raised when results with countries change without their data changing (2: no direct walks across open water).
-const WALK_RULE = "2:";
+// WALK_RULE: raised when results with countries change without their data changing (2: no direct walks across open water; 3: a station has the change times of the country it lies in).
+const WALK_RULE = "3:";
 // resultMark names them with the versions of their data and links; it is part of the name of every result.
 // isFine: true, false or a function that says it for each country: with the small tiles where people live, or the large ones only.
 export function describeCountries(index, keys, manifest, isFine) {
@@ -197,8 +197,10 @@ export async function loadJoinedFootpaths(countries, homeFile, canonical) {
 
 // The change times of all countries: { stationRows, rows }, a row number per station and four numbers per row (engine.c:
 // set_change_times). Countries often have the same rows; each different one is kept once.
-export async function loadJoinedChangeTimes(countries, homeFile) {
-  const stationRows = new Uint8Array(countries.stationCount), rows = [], numberOf = new Map();
+// A station that several countries know has the row of the country it lies in: its file marks it as at_home. Where two stations
+// of that country became one, the longer change counts.
+export async function loadJoinedChangeTimes(countries, homeFile, canonical) {
+  const stationRows = new Uint8Array(countries.stationCount), rows = [], numberOf = new Map(), atHome = new Uint8Array(countries.stationCount);
   for (const { file, offset } of [{ file: { file: homeFile }, offset: 0 }, ...countries.parts.map((part) => ({ file: part.stations, offset: part.offset }))]) {
     const container = await containerOf(file), own = await unpackStream(container, "change_row"), numbers = await unpackStream(container, "change_rows"), translated = [];
     for (let at = 0; at < numbers.length; at += 4) {
@@ -207,6 +209,13 @@ export async function loadJoinedChangeTimes(countries, homeFile) {
       translated.push(numberOf.get(name));
     }
     for (let station = 0; station < own.length; station++) stationRows[offset + station] = translated[own[station]];
+    if (offset) atHome.set(await unpackStream(container, "at_home"), offset);
+  }
+  const decided = new Uint8Array(countries.stationCount), trainPart = (row) => rows[4 * row + 2] + rows[4 * row + 3];
+  for (let station = 0; station < countries.stationCount; station++) {
+    const name = canonical[station], row = stationRows[station];
+    if (!atHome[station] || decided[name] && trainPart(row) <= trainPart(stationRows[name])) continue;
+    stationRows[name] = row; decided[name] = 1;
   }
   return { stationRows, rows: Int32Array.from(rows) };
 }

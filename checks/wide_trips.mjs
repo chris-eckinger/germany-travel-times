@@ -98,7 +98,7 @@ async function load(wasm, setting, kind, ticketMode, copies) {
 
 async function prepareSetting(name, countries) {
   const canonical = await countriesModule.loadCanonicalStations(countries), random = randomSource(7);
-  const setting = { name, countries, canonical, footpaths: await countriesModule.loadJoinedFootpaths(countries, manifest.footpaths.file.file, canonical), changes: await countriesModule.loadJoinedChangeTimes(countries, manifest.stations.file.file) };
+  const setting = { name, countries, canonical, footpaths: await countriesModule.loadJoinedFootpaths(countries, manifest.footpaths.file.file, canonical), changes: await countriesModule.loadJoinedChangeTimes(countries, manifest.stations.file.file, canonical) };
   // the places: train stations with neighbours on foot and trips on all four kinds of day, two in Germany and one in every other country
   setting.places = [];
   for (const { offset, file } of [{ offset: 0, file: manifest.stations.file.file }, { offset: 0, file: manifest.stations.file.file }, ...countries.parts.map((part) => ({ offset: part.offset, file: part.stations.file }))]) {
