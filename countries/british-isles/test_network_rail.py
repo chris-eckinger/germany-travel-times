@@ -60,6 +60,8 @@ records += train("T00007", [("AAA", ("1100",), ("1100",), "", "TB"), ("BBB", ("1
 records += train("T00008", plain, category="EE") + train("T00009", plain, status="F", category="H2") + train("T00010"[:6], plain, operator="LT")
 records += train("T00011", [("AAA", ("1300",), ("1300",), "", "TB"), ("BBB", ("1310", "1311"), ("0000", "0000"), "", "T"),                  # call not public
                             ("CCCLOW", ("1320", "1321"), ("1320", "1321"), "", "U"), ("AAA", ("1340",), ("1340",), "", "TF")], "N", "270103", "270103", "0000001", "5", "BR")
+records += train("T00012", [("HOEKVHL", ("2200",), ("2200",), "", "TB"), ("CCC", ("0600",), ("0600",), "", "TF")], status="S", category="  ")   # abroad, one hour ahead
+records += train("T00013", plain, status="S", category="  ")                                 # a ship the bus file has
 records += [fields((0, "ZZ"))]
 naptan = """ATCOCode,CommonName,StopType,Easting,Northing,Latitude,Longitude,Status
 9100AAA,Alpha Rail Station,RLY,,,51.0,-1.0,active
@@ -87,15 +89,16 @@ calls = {}
 for row in table["stop_times"]:
     calls.setdefault(row["trip_id"][:6] + row["trip_id"][-1], []).append((row["stop_id"], row["arrival_time"][:5], row["departure_time"][:5], row["pickup_type"] + row["drop_off_type"]))
 expected_plain = [("9100AAA1", "10:00", "10:00", "01"), ("9100BBB2A", "10:10", "10:11", "00"), ("9100CCC", "10:21", "10:21", "10")]
-assert days == {"T00001": THURSDAY, "T00002": THURSDAY, "T00004": THURSDAY, "T00005": THURSDAY, "T00006": THURSDAY, "T00007": THURSDAY, "T00011": SUNDAY}, days
+assert days == {"T00001": THURSDAY, "T00002": THURSDAY, "T00004": THURSDAY, "T00005": THURSDAY, "T00006": THURSDAY, "T00007": THURSDAY, "T00012": THURSDAY, "T00011": SUNDAY}, days
 assert calls["T00001P"] == expected_plain, calls["T00001P"]
 assert calls["T00002O"] == [("9100AAA1", "10:30", "10:30", "01"), ("9100CCC", "10:50", "10:50", "10")] and "T00002P" not in calls
 assert calls["T00004P"] == [("9100AAA", "23:50", "23:50", "01"), ("9100BBB", "24:01", "24:02", "10"), ("9100CCC", "24:11", "24:11", "10")], calls["T00004P"]
 assert calls["T00011N"] == [("9100AAA", "13:00", "13:00", "01"), ("9100CCCLOW", "13:20", "13:21", "01"), ("9100AAA", "13:40", "13:40", "10")], calls["T00011N"]
+assert calls["T00012P"] == [("9100HOEKVHL", "21:00", "21:00", "01"), ("9100CCC", "30:00", "30:00", "10")], calls["T00012P"]
 assert [(row["from_trip_id"][:6], row["to_trip_id"][:6], row["from_stop_id"]) for row in table["transfers"]] == [("T00005", "T00006", "910GBBB")], table["transfers"]
 stops = {row["stop_id"]: row for row in table["stops"]}
 assert stops["9100CCCLOW"]["parent_station"] == "910GCCC" and stops["910GCCC"]["stop_name"] == "Gamma"
 assert stops["9100BBB2A"]["platform_code"] == "2A"
 assert abs(float(stops["910GBBB"]["stop_lat"]) - 52.65798) < 1e-4 and abs(float(stops["910GBBB"]["stop_lon"]) - 1.71605) < 1e-4, stops["910GBBB"]    # worked example of the Ordnance Survey guide
-assert {row["route_type"] for row in table["routes"]} == {"2", "714"}
+assert {row["route_type"] for row in table["routes"]} == {"2", "714", "1000"}
 print("all tests passed")

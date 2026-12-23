@@ -3,12 +3,15 @@
   python3 -I countries/british-isles/read_network_rail.py <schedule file, may be .gz> <NaPTAN rail stops .csv> <output.zip> <date>[,<date>...]
 
 NaPTAN rail stops: https://naptan.api.dft.gov.uk/v1/access-nodes?dataFormat=csv&atcoAreaCodes=910 (Open Government Licence v3.0).
-Only the trips of the given dates (YYYYMMDD) are written. What the columns mean and how sure we are of it: countries/great-britain.md.
+Only the trips of the given dates (YYYYMMDD) are written. What the columns mean and how it was checked: countries/great-britain.md.
 
   - One train (UID) can have several schedules for one date. The indicator with the first letter in the alphabet holds:
     C cancelled, N new, O changed for this date, P permanent.
-  - Kept: passenger trains, replacement buses and ships that are open to the public. Trains of London Underground and the
-    Tyne and Wear Metro are left out, because the bus file has them.
+  - Kept: passenger trains, replacement buses, and the ships to Ireland and the Netherlands. Left out because the bus file has
+    them: London Underground, Tyne and Wear Metro, the tram-train to Rotherham, and all other ships. Left out because France's
+    files have it: Eurostar.
+  - Trains that start after midnight are filed under the new day.
+  - Times are local, also abroad: Hoek van Holland is one hour ahead.
   - Public times only. A public time 0000 means "none"; such a call is left out.
   - Joins and divisions become transfers of type 4 (stay seated); merge.py makes through trips of them.
 """
@@ -22,15 +25,20 @@ import zipfile
 from collections import Counter, defaultdict
 
 TRAIN, BUS, SHIP = 2, 714, 1000
-KIND = {**dict.fromkeys(("OL", "OO", "OW", "XC", "XD", "XI", "XR", "XX", "XZ"), TRAIN), "BR": BUS, "BS": 700, "SS": SHIP}
-NOT_PUBLIC = {"OU", "OS", "XU", "EE", "EL", "ES"}                 # unadvertised, staff, empty
+KIND = {**dict.fromkeys(("OL", "OO", "OW", "XC", "XD", "XI", "XR", "XX", "XZ"), TRAIN), "BR": BUS, "BS": 700, "SS": SHIP, "": SHIP}             # ships have no category
+NOT_PUBLIC = {"OU", "OS", "XU", "EE", "EL", "ES", "ZZ", "PV", "PP", "DT"}                 # unadvertised, staff, empty, engines
 PASSENGER_STATUS = set("PBS145")                                  # train, bus, ship: permanent and short-term
-IN_THE_BUS_FILE = {"LT", "TW"}
+LEFT_OUT = {"LT", "TW", "SJ", "ES"}                                # Underground, Tyne and Wear Metro, Sheffield tram-train; Eurostar
+# Ports NaPTAN has no rail station for: name, position (set by hand), hours ahead of Britain. Only ships that call at one of them are kept.
+PORTS = {"DUBLFST": ("Dublin Port", 53.3475, -6.2000, 0), "DUBLINF": ("Dublin Port", 53.3475, -6.2000, 0), "ROSLARE": ("Rosslare Harbour", 52.2530, -6.3370, 0),
+         "BLFSTPT": ("Belfast Port", 54.6190, -5.9060, 0), "CNRYNP": ("Cairnryan", 54.9850, -5.0340, 0), "HOEKVHL": ("Hoek van Holland", 51.9755, 4.1285, 1)}
+SAME_STATION = {"WORCPHL": "WORCPWY", "CNNBELL": "CNNB", "HIGHBYE": "HIGHBYA", "ABDARAR": "ABDARE"}
 OPERATORS = {"AW": "Transport for Wales", "CC": "c2c", "CH": "Chiltern Railways", "CS": "Caledonian Sleeper", "EM": "EMR", "ES": "Eurostar", "GC": "Grand Central",
              "GN": "Great Northern", "GR": "LNER", "GW": "GWR", "GX": "Gatwick Express", "HT": "Hull Trains", "HX": "Heathrow Express", "IL": "Island Line",
              "LD": "Lumo", "LE": "Greater Anglia", "LF": "Lumo", "LM": "West Midlands Trains", "LO": "London Overground", "ME": "Merseyrail", "NT": "Northern",
              "SE": "Southeastern", "SN": "Southern", "SR": "ScotRail", "SW": "South Western Railway", "TL": "Thameslink", "TP": "TransPennine Express",
-             "VT": "Avanti West Coast", "XC": "CrossCountry", "XR": "Elizabeth line"}
+             "VT": "Avanti West Coast", "XC": "CrossCountry", "XR": "Elizabeth line", "FERRY": "Ferry",
+             "NY": "North Yorkshire Moors Railway", "WR": "West Coast Railways"}
 DAY = 86400
 
 
@@ -67,6 +75,8 @@ def calls_of(lines):
             working, given, platform, activity = (seconds(line[10:15]), seconds(line[15:20])), (public(line[25:29]), public(line[29:33])), line[33:36], line[42:54]
             if working == (None, None):
                 working = (seconds(line[20:25]), None)              # passes without stopping
+        ahead = 3600 * PORTS.get(line[2:9].strip(), (0, 0, 0, 0))[3]
+        working, given = ([None if time is None else (time - ahead) % DAY for time in times] for times in (working, given))
         at = []
         for time in working:                                        # working times never go back, so a smaller one is after midnight
             if time is not None:
@@ -109,7 +119,7 @@ def read(path, dates):
                 current = None
                 on = on_dates(line[9:15], line[15:21], line[21:28])
                 if on:
-                    current = {"name": f"{line[3:9]}_20{line[9:15]}_20{line[15:21]}_{line[79]}", "stp": line[79], "status": line[29], "category": line[30:32],
+                    current = {"name": f"{line[3:9]}_20{line[9:15]}_20{line[15:21]}_{line[79]}", "stp": line[79], "status": line[29], "category": line[30:32].strip(),
                                "headcode": line[32:36].strip(), "operator": "", "lines": []}
                     for date in on:
                         before = schedules[line[3:9]].get(date)
@@ -180,6 +190,8 @@ def positions(path, code):
             known[point] = (point, name, *((row["Latitude"], row["Longitude"]) if row["Latitude"] else from_grid(float(row["Easting"]), float(row["Northing"]))))
             if code.get(point):
                 by_code.setdefault(code[point], known[point])
+    known.update((point, (point, name, latitude, longitude)) for point, (name, latitude, longitude, _) in PORTS.items())
+    known.update((point, known[station]) for point, station in SAME_STATION.items() if station in known)
     for point, letters in code.items():
         if point not in known and letters in by_code:
             known[point] = by_code[letters]
@@ -198,13 +210,15 @@ def main(schedule_path, naptan_path, output, dates):
                 schedule["calls"], category = [], schedule["category"]
                 if schedule["stp"] == "C":
                     reason = "cancelled"
-                elif schedule["status"] not in PASSENGER_STATUS or category in NOT_PUBLIC:
+                elif schedule["status"] not in PASSENGER_STATUS or category in NOT_PUBLIC or category == "" and schedule["status"] not in "S4":
                     reason = "freight, empty or not public"
-                elif schedule["operator"] in IN_THE_BUS_FILE:
-                    reason = "in the bus file"
+                elif schedule["operator"] in LEFT_OUT:
+                    reason = "in another file"
                 elif category not in KIND:
                     reason = "unknown category"
                     unknown[category] += 1
+                elif schedule["status"] in "S4" and not any(line[2:9].strip() in PORTS for line in schedule["lines"]):
+                    reason = "in another file"
                 else:
                     calls = calls_of(schedule["lines"])
                     lost.update(call[0] for call in calls if call[0] not in place)
@@ -241,10 +255,10 @@ def main(schedule_path, naptan_path, output, dates):
         trip = name if parts[name] == 1 else f"{name}.{number[name]}"
         schedule = running[days[0]]
         operator, kind = schedule["operator"].strip() or "ZZ", KIND[schedule["category"]]
+        if schedule["status"] in "S4":                       # filed under the railway that sells the tickets
+            operator = "FERRY"
         if schedule["status"] in "B5":
             kind = BUS if kind == TRAIN else kind
-        elif schedule["status"] in "S4":
-            kind = SHIP
         service = "+".join(sorted(f"{date:%Y%m%d}" for _, date in days))
         for day in days:
             name_of[day] = trip
