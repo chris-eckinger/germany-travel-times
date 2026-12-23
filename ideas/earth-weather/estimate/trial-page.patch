@@ -29,7 +29,7 @@ index 5041370..1a208f6 100644
        if (what === "done") { renderSwitches(); setTimeout(renderStoredNote, 1500); if (state.places.length) loadStationNames(); }
        renderStatus();
 diff --git a/web/regionmap.js b/web/regionmap.js
-index 4dc7c3c..369c172 100644
+index 4dc7c3c..06ae799 100644
 --- a/web/regionmap.js
 +++ b/web/regionmap.js
 @@ -12,6 +12,7 @@ import { createPlaceTimes } from "./several.js";
@@ -135,7 +135,7 @@ index 4dc7c3c..369c172 100644
      return true;
    }
    const isUpToDate = (chunk) => Boolean(chunk && chunk.geometry && (!target.size || chunk.sums && chunk.sums.placeCount === target.size && [...target].every(([key, job]) => chunk.sums.weightOf(key) === job.weight)));
-@@ -329,11 +344,38 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+@@ -329,11 +344,43 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
      if (bytes > limits.megabytes * 1e6) for (const chunk of everyChunk()) for (const key of chunk.minutes.keys()) if (!target.has(key)) { chunk.minutes.delete(key); chunk.asked.delete(key); }
    }
  
@@ -143,10 +143,15 @@ index 4dc7c3c..369c172 100644
 +  // Until the search of a place has reached a tile, its time there is estimated: the first picture of the whole view, and for a list
 +  // the part of the places still to come. Near a place the estimate is not good enough; those tiles wait for the search.
 +  let estimates = 0; const estimate = withEstimate ? createEstimate({ onReady() { estimates++; if (!state.marks.estimate) state.marks.estimate = performance.now(); onChange("values"); } }) : null;
-+  const cellInRegion = (tile) => { const { positions } = shapeAt(regionOf(tile)), own = positionOf(tile) >>> 6; let cell = -1, last = -1; for (const position of positions) { if (position >>> 6 === last) continue; last = position >>> 6; if (last > own) break; cell++; } return cell; };
++  // Where a tile lies in its region: the number of its cell, its class and its number in that class.
++  function whereInRegion(tile) {
++    const { positions } = shapeAt(regionOf(tile)), own = positionOf(tile), counts = { a: 0, b: 0, c: 0 }; let last7 = -1, last8 = -1;
++    for (const position of positions) { const name = position >>> 6 !== last7 ? "a" : position >>> 3 !== last8 ? "b" : "c"; last7 = position >>> 6; last8 = position >>> 3; if (position === own) return { cell: counts.a - (name === "a" ? 0 : 1), name, at: counts[name] }; counts[name]++; }
++    return null;
++  }
 +  function askEstimate(jobs) {
 +    estimate.forget((key) => target.has(key));
-+    for (const job of jobs) if (job.kindOfDay === "weekday" && job.ticketMode === "all" && !(searches.get(job.key) || {}).isSearched) { const [latitudeE7, longitudeE7] = tiles.point(job.tile); estimate.ask(job.key, { direction: job.direction, region: regionOf(job.tile), cell: cellInRegion(job.tile), latitudeE7, longitudeE7 }); }
++    for (const job of jobs) if (job.kindOfDay === "weekday" && job.ticketMode === "all" && !(searches.get(job.key) || {}).isSearched) { const [latitudeE7, longitudeE7] = tiles.point(job.tile); const where = whereInRegion(job.tile); if (where) estimate.ask(job.key, Object.assign({ direction: job.direction, region: regionOf(job.tile), latitudeE7, longitudeE7 }, where)); }
 +  }
 +  // { values, waits } of a chunk whose exact values are not all there, or null. waits: 1 for the tiles that stay without a colour.
 +  function guessOf(chunk) {
@@ -156,11 +161,11 @@ index 4dc7c3c..369c172 100644
 +    const guess = chunk.guess = { mark, values: null, waits: null, colours: null, coloursFor: "" }, first = chunks.get(chunk.region).a, [anyJob] = target.values();
 +    if (!first || !first.geometry || !estimate.fits(anyJob, shown.shares)) return null;
 +    const missing = [...target].filter(([key]) => !chunk.sums || !chunk.sums.weightOf(key)).map(([key, job]) => [key, job.weight]), own = first.geometry.drawn[9], found = estimate.sumFor(missing, chunk.region, own.latitudeE7, own.longitudeE7); if (!found) return null;
-+    const count = chunk.geometry.count, values = new Float32Array(count), waits = new Uint8Array(count), exact = chunk.sums && chunk.sums.placeCount ? chunk.sums.values(shown.shares) : null, exactWeight = exact ? chunk.sums.keys().reduce((sum, key) => sum + chunk.sums.weightOf(key), 0) : 0, all = exactWeight + found.weight, cells = first.geometry.positions, { positions } = chunk.geometry;
++    const count = chunk.geometry.count, values = new Float32Array(count), waits = new Uint8Array(count), exact = chunk.sums && chunk.sums.placeCount ? chunk.sums.values(shown.shares) : null, exactWeight = exact ? chunk.sums.keys().reduce((sum, key) => sum + chunk.sums.weightOf(key), 0) : 0, all = exactWeight + found.weight, cells = first.geometry.positions, { positions } = chunk.geometry, correction = chunk.name === "a" ? null : estimate.correctionsOf(chunk.region, chunk.name);      // the first tiles of the cells hardly need any
 +    for (let tile = 0, cell = 0; tile < count; tile++) {
 +      while (cell < cells.length - 1 && cells[cell] >>> 6 < positions[tile] >>> 6) cell++;
 +      const isUsable = cells[cell] >>> 6 === positions[tile] >>> 6 && found.sums[cell] === found.sums[cell] && found.near[cell] <= 0.25 * all;
-+      values[tile] = isUsable ? Math.max(0, (found.sums[cell] + (exact ? exactWeight * exact[tile] : 0)) / all) : exact ? exact[tile] : 0; if (!isUsable && !exact) waits[tile] = 1;
++      values[tile] = isUsable ? Math.max(0, (found.sums[cell] + (correction ? found.weight * correction(tile) : 0) + (exact ? exactWeight * exact[tile] : 0)) / all) : exact ? exact[tile] : 0; if (!isUsable && !exact) waits[tile] = 1;
 +    }
 +    Object.assign(guess, { values, waits }); return guess;
 +  }
@@ -174,7 +179,7 @@ index 4dc7c3c..369c172 100644
      if (!chunk.sums || !shown.shares || !chunk.sums.placeCount) return chunk.values;
      const mark = shown.mark + "\n" + chunk.placesMark;
      if (chunk.valuesFor === mark) return chunk.values;
-@@ -343,7 +385,9 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+@@ -343,7 +390,9 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
      for (const value of chunk.values) if (value === value) { if (value < chunk.smallest) chunk.smallest = value; if (value > chunk.largest) chunk.largest = value; } else chunk.hasGaps = true;
      return chunk.values;
    }
@@ -185,7 +190,7 @@ index 4dc7c3c..369c172 100644
    // The shortest and the longest time among the tiles seen since the places or the view changed, so that moving the map only
    // ever widens it. hasGaps: some tile has no connection.
    let seen = { mark: "" };
-@@ -354,12 +398,13 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+@@ -354,12 +403,13 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
      return seen;
    }
    // The value of a tile: a number (NaN: no connection), or null while it is not there. orShown: that of the tile standing for it will do.
@@ -200,7 +205,7 @@ index 4dc7c3c..369c172 100644
      const visible = mapView.box(0), zoom = mapView.map.getZoom();
      if (!evenIfUnmoved && drawn && (whileMoving ? Math.abs(drawn.zoom - zoom) < settings.zoomChangeThatRepaintsWhileMoving : drawn.zoom === zoom) && visible.west >= drawn.box.west && visible.east <= drawn.box.east && visible.south >= drawn.box.south && visible.north <= drawn.box.north) return false;
      const began = performance.now(), into = mapView.box(settings.paintedMarginShare), finest = levelOfZoom(zoom), pieces = [];
-@@ -428,7 +473,9 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+@@ -428,7 +478,9 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
      worker.postMessage({ type: "start", index, folder, engineFile: "tiles.wasm", unpackedMost: limits.unpacked, widestGap: settings.widestGapOnFootMetres, walkingKilometresPerHour: settings.walkingKilometresPerHour, detourFactor: settings.directWalkDetourFactor });
      workers.push(worker); loadOfWorker.push(0);
    }

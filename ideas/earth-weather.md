@@ -239,6 +239,23 @@ By true time, own patterns: under 1 h 9% right, 1 to 2 h 48%, 2 to 4 h 78%, 4 to
 - "No connection" is not in it. Tiles without connection in a counted hour were left out of the comparison and need a small list of their own.
 - Every kind of day needs its own place side at least; the parts of the day are fixed at the default. **Not tested:** Friday, Sunday, how to show "no connection", the browser, a phone.
 
+**In the page** (switch "estimate", off by default; `estimate/` in this folder, a patch on 89b5fed). 14 countries, 32 patterns, Monday to Thursday. The estimate colours everything further than 100 km from the place; the area around the place stays without a colour until the search is there. For a list the exact sum of the finished places is joined with the estimate for the missing ones. Chromium on this machine, data from the same machine (no real network), laptop size 1440 x 900, phone size slowed four times. Seconds from the choice; one to three runs each:
+
+| | Coloured (90%) without | with | First colours already final | Everything exact without | with |
+|---|---|---|---|---|---|
+| One place, laptop | 2.2-2.9 | 0.8 | 90% | 2.3-2.9 | 2.8 |
+| One place, phone | 3.7 | 1.5 | 89% | 3.7-4.5 | 4.3 |
+| List of 49, laptop | 3.0-3.2 | 1.5-2.3 | 95% | 58 | 58-60 |
+| List of 49, phone | 5.1 | 5.8 | 95% | 103 | 96 |
+
+- All first colours are within one step of the final ones. The gain for the list is less the time than what is seen: without the estimate the first picture is one single place, 35 to 63% right on the laptop, and 90% right only after about 27 s (phone 18 s, but it falls below again until about 80 s).
+- For the list on the phone the first colours do **not** come sooner.
+- The area around one place appears no sooner than today; searching its regions first did not help, because nothing is final before the shared table is done.
+- **A correction per tile** (from 16 searches in each direction; 4 do as well) is needed: places are often main stations, and without it the list of 49 came out 11 minutes too slow everywhere (92% instead of 95%). Offline with it: one place 91%, lists of 8, 25, 49 random places 97.2, 98.2, 98.4%.
+- Zoomed in (list, between Kassel and Goettingen, 320,000 tiles): 92 to 94% right in all sizes of tiles.
+- Both columns contain a faster handing over of the station times to the tile workers, which alone saved about 1.5 s on the phone (5.3 to 3.8 s, same picture to the pixel). Another session has its own solution for that.
+- Not tested: real networks, real phones, Friday to Sunday, D-Ticket, other browsers, joined with the few places of 1c.
+
 ## 2. The night later (works a little)
 
 **Principle.** A forecast is run only as far as somebody needs it. The night has weight 0 at first, yet the search looks 24 hours into tomorrow to get it right.
