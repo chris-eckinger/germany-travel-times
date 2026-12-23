@@ -37,6 +37,7 @@ Working note, 23 December 2026. All figures: Germany alone, Monday to Thursday, 
 | 29 | **The chimpanzees' breakfast:** does the average hold for somebody who must be there at 9:00? And who gets there for an early shift? | check | yes, it holds: usually a few minutes less than the average. The first trip only matters at weekends |
 | 30 | **The troop goes at the pace of its small ones:** is the map still right for somebody who walks slowly? | check | yes: at 3.4 instead of 4.8 km/h half of the trips take 3 minutes longer, and the order of homes stays |
 | 31 | **Asleep on the way** (frigatebirds): which far places can be reached overnight in one vehicle? | check | about one far pair in three, with a stop up to 30 km away; noted for a map of more countries |
+| 32 | **When to stop looking** (animals leave a patch that no longer pays): how much quicker could any other place still be? | one line in the tile's card, no tile named | within the best colour a tile is typically 15 to 20 minutes behind the best for groups across the country, 6 for two workplaces; suggestion for the owner |
 
 ## 1. A map in the head
 
@@ -562,6 +563,8 @@ Europe PMC (about 60 searches in titles and abstracts, each once for the most ci
 | Swarms choosing a home | two abstracts used, one more read | idea 28 |
 | Groups of unequal walkers (baboons), walking speed by age | two abstracts | idea 30 |
 | Sleep in flight (frigatebirds) | one abstract | idea 31 |
+| When to leave a patch (gerbils, people) | four abstracts | idea 32 |
+| Taxi drivers plan by neighbourhoods; bees misled by a third flower | two abstracts | nothing new: regions are in the search already; the decoys lead to no trial |
 | Planning for a time (chimpanzees) | one abstract | idea 29 |
 | When bats fly home | two abstracts used, one more read | idea 27 |
 | Food against crowding (ideal free distribution) | five abstracts | idea 26 |
@@ -1104,3 +1107,36 @@ Program: `measure/words/late.c` with walks multiplied by 1.41.
 **Limits.** Distance as the crow flies stands in for the way to the stop; whether a bus or train runs there so late was not checked. Seats and prices are unknown.
 
 Program: `measure/words/asleep.py`.
+
+## 32. When to stop looking
+
+**What animals do.** An animal on a berry bush has to know when to move on. The theory: go as soon as the bush gives less than the surroundings do on average. So it must have an idea of what is to be had elsewhere. According to PubMed (abstracts only), gerbils follow that rule, and so do the people who do not stay too long ([2024](https://doi.org/10.1038/s42003-024-06683-8)); on average people stay too long ([2020](https://doi.org/10.3758/s13414-019-01941-y), [2023](https://doi.org/10.1073/pnas.2305596120)). When they leave depends on what the surroundings offer ([2020](https://doi.org/10.1523/JNEUROSCI.2586-19.2020)).
+
+**For the map.** Somebody taps tile after tile: 2 h 14, 2 h 09, 2 h 17. Is that good, or is there something at 1 h 45? The card does not say, and the colour cannot: its steps are 30 to 60 minutes wide there.
+
+**The idea.** One line below the average, with several places only: **"No place is more than 6 min quicker."** It names no tile and makes no list, as the spec wants. If the number is small, one can stop and look at rents, friends or a lake instead.
+
+**Trial.** Germany, weekday, 35 goals, 450,608 inhabited tiles. A made-up visitor taps tiles in the best colour, drawn by residents. How far is the first one behind the best inhabited tile?
+
+| Places | One in ten below / half / nine in ten below | At most 10 min behind |
+|---|---|---|
+| 2, whole country | 3 / 15 / 36 min | 35% |
+| 3, whole country | 4 / 16 / 41 min | 31% |
+| 5, whole country | 5 / 20 / 44 min | 22% |
+| 2 workplaces, 15 to 90 km apart | 2 / 6 / 11 min | 84% |
+
+What would knowing it change? Without the line the visitor stops after three taps in a row without progress; with it, as soon as at most 10 minutes are left, or after ten taps.
+
+| Places | Without: taps, minutes behind at the end | With |
+|---|---|---|
+| 2 workplaces | 6.1 taps, 4 min | 1.4 taps, 6 min |
+| 3, whole country | 6.1 taps, 12 min | 5.9 taps, 11 min |
+
+- **Two workplaces: clear.** Most tiles of the best colour are good enough, and the line says so after the first tap.
+- **Groups across the country: no better place by itself.** The line only tells that something better exists, not where. For that there is the window of the session on medical imaging (its section 5p), where the colours count from the best place. The two fit together: the line says that it is worth switching.
+
+**Limits.** The visitor is a rule in a program, not a person. 45 of the 80 goals fell out because fewer than half of the tiles sampled had a time for them. Not built. To be cleared before a patch: whether the page knows the lowest average at the moment of the tap (while tiles are still being refined it could only say "so far"), and that the best tile has residents.
+
+**Suggestion for the owner,** as a trial with one line in the card.
+
+Program: `measure/words/enough.py`.
