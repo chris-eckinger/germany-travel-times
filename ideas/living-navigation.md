@@ -909,7 +909,7 @@ Typical in the country: the nearest stop has a rare bus, the railway station is 
 - **The named stop is where one boards** (or gets off, "from the places"). In 45 of 290 cases the stop with the smallest average was one that one only walks past; the page then names the one behind it. It finds that out from the walks between stops, which the search has loaded already. If no stop has 60% of the moments, there is no line.
 - "If two are equal, the nearer one" was tried and taken out: the nearer one is often just the one that is walked past.
 - **Several places:** named only if the stop is within 3 minutes of the best for each of them and one boards at the same stop for all; no line in long lists and while comparing.
-- **Speed:** the card does not wait. The line comes 0 to 0.7 s after the tap, half of them within 0.45 s on a laptop. About 1 ms of work a tap on the page's thread; with 20 taps there were as many pauses with the switch on as off (both from painting the map). Over nine taps in ten in a city end after the first, small question.
+- **Speed:** the card does not wait. The line comes 0 to 0.7 s after the tap, half of them within 0.45 s on a laptop. About 1 ms of work a tap on the page's thread; with 20 taps there were as many pauses with the switch on as off (both from painting the map). In a city about nine taps in ten end after the first, small question.
 - Checked at laptop and phone size, both directions, one and three places, switched off. In 800 tiles no single stop was ever better than the page's own figure, as it must be.
 
 **Open**
