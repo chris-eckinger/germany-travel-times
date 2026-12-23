@@ -1,0 +1,25 @@
+{
+ "rules": [
+  {
+   "operator": "Ferry",
+   "minutes": 30,
+   "at": {
+    "Holyhead": 40,
+    "Dublin Port Terminal 1": 40,
+    "Dublin Port Terminal 2": 40,
+    "Harwich International": 45,
+    "Hoek van Holland": 45
+   },
+   "source": "https://www.stenaline.co.uk/customer-service/at-the-port/how-long-before-departure-do-i-need-to-check-in",
+   "note": "Stena Line's times for people on foot; the file does not tell Irish Ferries (part of Holyhead - Dublin) from Stena, assumed the same"
+  }
+ ],
+ "found": {
+  "Ferry": {
+   "ships": 88,
+   "stops on the way": 0,
+   "of them cut short by the stay": 0,
+   "starts cut short by midnight": 0
+  }
+ }
+}

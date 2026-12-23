@@ -3,31 +3,35 @@
   "coarse": 74571,
   "fine": 194985,
   "least_residents": 20,
-  "residents": 5910940
+  "shared_with_first": 0,
+  "centre_in_the_sea": 2212,
+  "residents": 5910940,
+  "residents_outside_the_tiles": 1064,
+  "left_out_as_water": 365
  },
  "least_residents": 20,
  "groups": {
   "coarse": {
    "tiles": 74571,
-   "access_entries": 455705,
+   "access_entries": 537415,
    "parts": [
     {
      "file": "coarse-000.bin",
      "tiles": 74571,
-     "access_entries": 455705,
-     "bytes": 1884216
+     "access_entries": 537415,
+     "bytes": 2105640
     }
    ]
   },
   "split": {
    "tiles": 194985,
-   "access_entries": 1254948,
+   "access_entries": 1625449,
    "parts": [
     {
      "file": "split-000.bin",
      "tiles": 194985,
-     "access_entries": 1254948,
-     "bytes": 4692203
+     "access_entries": 1625449,
+     "bytes": 5545803
     }
    ]
   }

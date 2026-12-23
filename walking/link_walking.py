@@ -44,6 +44,7 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(HERE, "..", "prep"))
+from apart_walks import add_apart_walks
 from container import read_container, write_container
 from read_tables import read_footpaths, read_tiles_part
 
@@ -106,7 +107,7 @@ NORTH, EAST = nodes.max(axis=0) / 1e7
 # A country delivered finished comes with the paths near its border only (unpack_country.py). Then only its tiles within STRIP_TILE_METRES of a
 # station of the first country are asked for more stations, and stations without any path around them take no part.
 strip_only = os.path.exists(os.path.join(work, "..", "walk_graph", "strip_only"))
-STRIP_TILE_METRES, CELLS_PER_DEGREE = 15_000, 50
+STRIP_TILE_METRES, CELLS_PER_DEGREE, WHOLE_NETWORK = 15_000, 50, 0.95       # the last: share of its tiles with paths around them
 if strip_only:
     cells = np.unique(np.concatenate([np.unique((np.asarray(nodes[at:at + 4_000_000]) // (10**7 // CELLS_PER_DEGREE)).astype(np.int64) @ np.array([100_000, 1])) for at in range(0, len(nodes), 4_000_000)]))
 
@@ -146,7 +147,7 @@ def read_joint():
     """The joint run with the numbers of the country's tiles as in its own lists ("tile"); "row" is the place in the run."""
     joint, chosen = read_all(f"{work}/joint"), np.fromfile(f"{work}/joint_own_tiles.bin", dtype="<i8")
     joint["row"] = joint["tile"]
-    joint["tile"] = np.where(joint["row"] < len(chosen), chosen[np.minimum(joint["row"], len(chosen) - 1)], joint["row"] - len(chosen) + own_tile_count())
+    joint["tile"] = np.where(joint["row"] < len(chosen), np.append(chosen, 0)[np.minimum(joint["row"], len(chosen))], joint["row"] - len(chosen) + own_tile_count())
     return joint
 
 
@@ -257,8 +258,14 @@ if mode == "prepare":
         home = np.setdiff1d(around, link["same_first"])         # also those the first country's file alone has in this country (a ferry quay)
         asked = np.flatnonzero(near_places(own, np.column_stack([first["latitude"][home], first["longitude"][home]]), STRIP_TILE_METRES) & on_graph(own["latitude"], own["longitude"], 0))
         print(f"only a border strip of paths: {len(asked):,} tiles of the country near a station of the first take part")
+    # Stations may be a long walk away, those with the ticket above all: where the paths of the whole country came along, all its tiles are asked, as in one built here
+    if strip_only and on_graph(own["latitude"], own["longitude"], 0).mean() >= WHOLE_NETWORK:
+        asked = np.arange(len(own))
+        print("the paths of the whole country are there: all its tiles take part")
+    for_ticket = asked
     asked.astype("<i8").tofile(f"{work}/joint_own_tiles.bin")
-    own[asked].tofile(f"{work}/ticket_tiles.bin")
+    for_ticket.astype("<i8").tofile(f"{work}/ticket_own_tiles.bin")
+    own[for_ticket].tofile(f"{work}/ticket_tiles.bin")
     np.concatenate([own[asked], chosen, fine]).tofile(f"{work}/joint_tiles.bin")
     print(f"stations: {len(second):,} of the neighbour, joint {len(around) + len(only_second):,}; tiles: {len(own):,} of the neighbour, {len(chosen):,} coarse and {len(fine):,} fine ones of the first country near its stations")
     sys.exit()
@@ -315,7 +322,7 @@ if mode == "ticket-finish":
     assert np.array_equal(own["h3"], cells)
     known = np.r_[pair(own["tile"], canonical[own["access_station"]]), pair(joint["tile"], joint_codes[joint["access_station"]])]
     tile, station, seconds, kind = np.fromfile(f"{work}/ticket/ticket.bin", dtype="<u4").reshape(-1, 4).T
-    tile = np.fromfile(f"{work}/joint_own_tiles.bin", dtype="<i8")[tile]
+    tile = np.fromfile(f"{work}/ticket_own_tiles.bin", dtype="<i8")[tile]
     codes = joint_codes[station]
     new = ~np.isin(pair(tile, codes), known)
     # A covered train station more than about two hours' walk away counts only where the list has no covered station:
@@ -373,6 +380,17 @@ json.dump(summary, open(f"{output}/tiles.json", "w"), indent=1)
 canonical = np.where(same >= 0, same, -np.arange(len(second)) - 1)
 pair = lambda a, b: (a.astype(np.int64) + 2**21) * 2**22 + b.astype(np.int64) + 2**21
 
+
+def much_shorter(pairs, seconds, listed_pairs, listed_seconds):
+    """Which walks are in the lists already, but more than a minute longer there."""
+    order = np.lexsort((listed_seconds, listed_pairs))
+    listed_pairs, listed_seconds = listed_pairs[order], listed_seconds[order].astype(np.int64)
+    if not len(listed_pairs):
+        return np.zeros(len(pairs), dtype=bool)
+    place = np.minimum(np.searchsorted(listed_pairs, pairs), len(listed_pairs) - 1)       # the first one: the shortest
+    return (listed_pairs[place] == pairs) & (seconds.astype(np.int64) + 60 < listed_seconds[place])
+
+
 # more stations for tiles
 own_count = counts["coarse"] + counts["fine"]
 codes = joint_codes[joint["access_station"]]
@@ -383,12 +401,26 @@ more = fit & is_own_tile & ~np.isin(pair(joint["tile"], codes), known_own)
 # A country delivered finished was built with care for its small islands, which the joint run does not take: what it says about walks between
 # its own stations stands, and only the stations that the first country alone has are news.
 only_first = lambda codes: (codes >= 0) & ~matched_first[np.maximum(codes, 0)]
-if strip_only:
-    more &= only_first(codes)
 # For the first country's tiles only stations it does not have, or beyond its border, are news: its own lists stand.
 from country_outlines import mark_countries
 
 at_home = mark_countries(f"home={first_land}", first["latitude"], first["longitude"]) == "home"
+second_at_home = mark_countries(f"home={first_land}", second["latitude"], second["longitude"]) == "home"
+# The same for stations inside a third country whose paths came along (link_pair.sh): Clervaux and Troisvierges in Belgium's timetable lie in Luxembourg
+if third_lands := os.environ.get("THIRD_LANDS", ""):
+    first_known_less, second_known_less = (at | (mark_countries(third_lands, side["latitude"], side["longitude"]) != "") for at, side in ((at_home, first), (second_at_home, second)))
+else:
+    first_known_less, second_known_less = at_home, second_at_home
+# Its word does not count either for stations inside the first country, also those that both timetables have: there it knew no paths
+# (Bad Bentheim, 16 minutes from Dutch tiles; the two halves of Köln Messe/Deutz).
+# Nor for a stop of its own that the first country's timetable serves too: its lists were chosen by its own lines (Glanerbrug with the German trains,
+# Maldingen with a bus of Luxembourg's timetable). Such a walk only comes on top where the joint run chose it and the list does not have the stop.
+served_by_first = np.zeros(len(first), dtype=bool)
+served_by_first[link["same_first"]] = first["flag"][link["same_first"]] & np.uint64(31) > 0
+unknown_to_it = lambda codes: only_first(codes) | (codes >= 0) & served_by_first[np.maximum(codes, 0)] | np.where(codes >= 0, first_known_less[np.maximum(codes, 0)], second_known_less[np.maximum(-codes - 1, 0)])
+if strip_only:
+    more &= unknown_to_it(codes)
+more |= fit & is_own_tile & much_shorter(pair(joint["tile"], codes), joint["access_seconds"], known_own, own["access_seconds"])       # the stop of the first country's file stands nearer
 beyond = np.where(joint_codes >= 0, ~at_home[np.maximum(joint_codes, 0)], True)
 known_first = coarse_lists(first_plain)
 first_tile_number = np.searchsorted(known_first["h3"], joint["h3"])       # per row of the joint run
@@ -413,10 +445,15 @@ source, target = (joint_codes[side] for side in ends(joint_paths))
 own_source, own_target = (canonical[side] for side in ends(paths))
 first_source, first_target = ends(first_paths)
 both_home = (source >= 0) & (target >= 0) & at_home[np.maximum(source, 0)] & at_home[np.maximum(target, 0)]
-new = ~both_home & ~np.isin(pair(source, target), np.r_[pair(own_source, own_target), pair(first_source, first_target)])
+listed_pairs = np.r_[pair(own_source, own_target), pair(first_source, first_target)]
+new = ~both_home & ~np.isin(pair(source, target), listed_pairs)
 if strip_only:
-    new &= only_first(source) | only_first(target)
+    new &= unknown_to_it(source) | unknown_to_it(target)
+# A stop of both may stand elsewhere in each file, and the first country's file only estimates walks abroad: a walk that is clearly shorter
+# than the listed one comes along, the page takes the shorter (Kroměříž's bus station: 3 instead of 10 minutes).
+new |= ~both_home & much_shorter(pair(source, target), joint_paths["footpath_seconds"], listed_pairs, np.r_[paths["footpath_seconds"], first_paths["footpath_seconds"]])
 write_container(f"{link_folder}/link-footpaths.bin", "link-footpaths", {
     "source": source[new].astype("<i4"), "target": target[new].astype("<i4"), "seconds": joint_paths["footpath_seconds"][new]}, True)
+add_apart_walks(link_folder)
 print(json.dumps(summary, indent=1))
 print(f"link: {int(more.sum()):,} more stations for the neighbour's tiles, {int(news.sum()):,} for the first country's; {len(tiles):,} tiles in all; {int(new.sum()):,} more footpaths (directed)")

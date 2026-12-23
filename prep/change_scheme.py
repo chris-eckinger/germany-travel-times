@@ -9,17 +9,14 @@ LARGE_EXTRA, LARGEST_EXTRA = 60, 90                # what a train takes on top a
 LARGE = (8, 150)                                   # platforms with trains in use, and trains on a Monday-Thursday (S-Bahn not counted)
 LARGEST = (14, 500)
 UNIT = 15                                          # the engine keeps the boarding part in steps of this
-SUBURBAN_LINE = "^S ?[0-9]"                        # names of S-Bahn lines, in the countries that have them
+SUBURBAN_LINE = {"germany": "^S ?[0-9]", "switzerland": "^S ?[0-9]", "france": "^[A-E]$", "italy": "^S ?[0-9]"}   # names of S-Bahn lines, in the countries that have them (in the Dutch feed "S48" is an ordinary local train; in France the RER, in Italy Milan only)
 
 
 def mode_sql(country):
     """SQL for the kind of vehicle of a route (alias r) in a feed."""
-    suburban = f"OR (r.route_type::INTEGER BETWEEN 100 AND 199 OR r.route_type::INTEGER = 2) AND regexp_matches(r.route_short_name, '{SUBURBAN_LINE}')" if country in SUBURBAN_COUNTRIES else ""
+    suburban = f"OR (r.route_type::INTEGER BETWEEN 100 AND 199 OR r.route_type::INTEGER = 2) AND regexp_matches(r.route_short_name, '{SUBURBAN_LINE[country]}')" if country in SUBURBAN_LINE else ""
     return f"""CASE WHEN r.route_type::INTEGER IN (1, 109) OR r.route_type::INTEGER BETWEEN 400 AND 699 {suburban} THEN {SUBURBAN}
                     WHEN r.route_type::INTEGER = 2 OR r.route_type::INTEGER BETWEEN 100 AND 199 THEN {TRAIN} ELSE {BUS} END"""
-
-
-SUBURBAN_COUNTRIES = {"germany", "switzerland", "italy"}    # Italy: only Milan names its lines so; in the Dutch feed "S48" is an ordinary local train
 
 
 def row_of(platforms, trains):

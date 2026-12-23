@@ -5,6 +5,7 @@
   {"name": "Stockholm, Tallink Silja (Värtahamnen, Hamnpirsvägen 10)", "berth": [59.351048, 18.115221], "building": [59.35135, 18.11249], "openstreetmap": "way 533755501"},
   {"name": "Tallinn, Terminal A (Sadama 25/2)", "berth": [59.4454, 24.7624], "building": [59.44471, 24.76188], "openstreetmap": "relation 3987712"},
   {"name": "Tallinn, Terminal D (Uus-Sadama 24)", "berth": [59.444692, 24.769952], "building": [59.44349, 24.76674], "openstreetmap": "way 26886044"},
-  {"name": "Turku, Silja Line (Linnankatu 91)", "berth": [60.43642, 22.219299], "building": [60.4352, 22.2194], "openstreetmap": "way 114457759"}
+  {"name": "Turku, Silja Line (Linnankatu 91)", "berth": [60.43642, 22.219299], "building": [60.4352, 22.2194], "openstreetmap": "way 114457759"},
+  {"name": "Poole, ferry port (New Harbour Road South, Hamworthy)", "berth": [50.7094, -1.9933], "building": [50.7094, -1.9933], "openstreetmap": "none needed: the paths of the map lead to the place the French file gives; the nearest bus stops are 600 to 900 m away"}
  ]
 }

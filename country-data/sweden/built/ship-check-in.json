@@ -1,0 +1,17 @@
+{
+ "rules": [
+  {
+   "operator": "Destination Gotland",
+   "minutes": 20,
+   "source": "https://www.destinationgotland.se/en/terms-and-conditions/travel/"
+  }
+ ],
+ "found": {
+  "Destination Gotland": {
+   "ships": 20,
+   "stops on the way": 0,
+   "of them cut short by the stay": 0,
+   "starts cut short by midnight": 0
+  }
+ }
+}

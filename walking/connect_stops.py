@@ -25,20 +25,19 @@ offsets, targets, lengths = (np.fromfile(f"{graph}/{name}.bin", "<u4") for name 
 stations = np.fromfile(stations_path, dtype=[("latitude", "<f8"), ("longitude", "<f8"), ("flag", "<u8")])
 _, piece = connected_components(csr_matrix((np.ones(len(targets), np.int8), targets.astype(np.int64), offsets.astype(np.int64)), shape=(len(nodes),) * 2), directed=False)
 large = np.flatnonzero((np.bincount(piece)[piece] >= LARGE) & (np.abs(nodes[:, 0].astype(np.int64)) <= 900_000_000))
-# the nodes by squares at least 2 km wide and high, so that a stop is compared only with those around it
-HEIGHT = FARTHEST_METRES / 111195 * 1.01
-WIDTH = HEIGHT / np.cos(np.radians(min(np.abs(stations["latitude"]).max() + HEIGHT, 89)))
-row_of, column_of = (lambda latitude: np.floor(latitude / HEIGHT).astype(np.int64)), (lambda longitude: np.floor(longitude / WIDTH).astype(np.int64))
-squares = row_of(nodes[large, 0] / 1e7) * 100_000 + column_of(nodes[large, 1] / 1e7)
-order = np.lexsort((nodes[large, 0], squares))
-large, squares = large[order], squares[order]
+# sorted by rows of the farthest distance and by longitude within a row, so that a stop looks at a few nodes only
+ROW = int(np.ceil(FARTHEST_METRES * 1.01 / 111195 * 1e7))
+place = (nodes[large, 0].astype(np.int64) // ROW << 33) + nodes[large, 1] + (1 << 32)
+order = np.argsort(place, kind="stable")
+large, place = large[order], place[order]
 lands = [shapely.from_geojson(json.dumps(json.load(open(path))["geometry"])) for path in land_path.split(",")]
 for land in lands:
     shapely.prepare(land)
 found = []
 for number, (latitude, longitude, _) in enumerate(stations.tolist()):
-    square = int(row_of(np.float64(latitude)) * 100_000 + column_of(np.float64(longitude)))
-    near = np.concatenate([large[slice(*np.searchsorted(squares, (square + step - 1, square + step + 2)))] for step in (-100_000, 0, 100_000)])
+    row, margin = int(latitude * 1e7 // ROW), FARTHEST_METRES * 1.02 / 111195 / np.cos(np.radians(latitude)) * 1e7
+    ranges = np.searchsorted(place, [(each << 33) + (1 << 32) + int(longitude * 1e7 + side * margin) for each in (row - 1, row, row + 1) for side in (-1, 1)])
+    near = np.concatenate([large[low:high] for low, high in ranges.reshape(3, 2)])
     if not len(near):
         continue
     metres = np.hypot(nodes[near, 0] / 1e7 - latitude, (nodes[near, 1] / 1e7 - longitude) * np.cos(np.radians(latitude))) * 111195
