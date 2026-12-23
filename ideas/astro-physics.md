@@ -31,6 +31,7 @@ Written on 23 December 2026 for the travel-time map. All trials: Germany, a week
 | **25. "Surprise me"** | Tour button of telescopes | **Works, trial ready.** One tap picks a random town within the times in colour |
 | **26. Which limit is in the way?** | Leaving out one cut at a time | **Works on numbers, no trial.** When nobody's limits fit together: whose half hour helps. The shortest limit is the right guess in only 55 to 64% |
 | **27. The rhythm of a connection** | Folding the light of a star | **Works, trial ready.** The card says "every hour at :43" or "no fixed minutes"; idea of the music session, now built |
+| **28. "Quickest place"** | Basins of galaxies: where does everything flow? | **Works, trial ready.** Third position of a switch that exists; for airports, offices, clinics |
 | 6. How firm is the best place? | Look-elsewhere effect | Firm for 4 and more places, shaky for two |
 | 7. Stop where all is settled | Particle triggers | True but no gain yet: a third of the rides can change nothing, skipping them saved no measurable time |
 | 8. Tolerance that grows with distance | Tree codes (Barnes-Hut) | Failed: 7% fewer pairs, no time gained |
@@ -860,6 +861,40 @@ Hamburg has the shortest limit, so most would ask Hamburg first. Asking Munich c
 - One or two more lines on a card that is already long on a phone. It could stand in the place of the four times of day.
 - The trial "Waiting for the departure" (games and film) changes the same line of `regionmap.js` in the same way. Whoever joins the two keeps that change once.
 
+## 28. "Quickest place": one goal is enough
+
+![Three airports on average; the same with "Quickest place"; six airports in all of Germany](astro-physics/quickest_place.jpg)
+
+**In the sky.** Where does our supercluster of galaxies end? Astronomers do not look for a gap. They follow the flow: every point belongs to the goal towards which it moves, as rain belongs to a river. So space falls into basins. The newest map ([Valade and others 2024](https://arxiv.org/abs/2409.17261), read) repeats this with 1,000 possible flows and counts how often a point ends at the same goal. For our own galaxy the answer is not firm: about 58% one basin, 39% the other.
+
+**Here.** The switch "On average / Longest trip" gets a third position, **"Quickest place"**: each tile shows the time of the place that is quickest from there. Trial: `#trials=1&nearest=on`, with two places or more.
+
+**What for.** Average and longest trip both suppose that every place is needed. Often one is enough:
+- Which airport? (left picture: on average no area is good; middle: each airport has its own)
+- A job with several offices, a clinic with several houses, a chain of climbing halls.
+- "Where can I live and have one of these three close by?"
+
+**Is one goal per tile honest?** The 24 hours of the day take the part of the 1,000 flows (`whose.py`, 47 places, 300 draws each, tiles up to 6 h from the quickest, 6:00 to 22:00):
+
+| | 2 goals | 3 goals | 5 goals |
+|---|---|---|---|
+| the same goal wins in all 16 hours | 86% | 79% | 72% |
+| it wins in fewer than 12 of the 16 | 3% | 5% | 7% |
+| the second is within 10 minutes | 2% | 4% | 7% |
+| changing the goal by the hour would save over 10 minutes | 2% | 3% | 4% |
+
+So yes: much firmer than in the sky. Only a narrow strip between two basins changes with the hour. The card lists all places, quickest first, so that a narrow lead can be seen there.
+
+**Checked.** Laptop and phone size, both directions, three and six airports, alone and with eleven other trials, comparison with a spot: no script errors; at the tapped spots the value is the smallest of the times listed. No new search, no download. Not on a real phone.
+
+**Where it breaks down.**
+- The map says how far, not **which** place. For that one has to tap. A line along the border of the basins would answer it; not built.
+- An airport is only as good as its flights. The map knows nothing of them.
+- Weights do not count, as with "Longest trip".
+- A third position makes the switch fuller, for everybody with two places or more.
+
+**Related:** `ideas/between-cities.md` (branch `claude/ideas-genetics-search`) asks the same for fixed big cities, as a picture; here it is the visitor's own places.
+
 ## What did not help
 
 - **Stop where all is settled.** A particle detector throws an event away as soon as nothing more can come of it. Here a ride can change nothing once its passengers already have the latest departure that counts. That is true for 36, 28 and 37% of the rides (3 places), and for 9 of 10 rides after 38 hours. A one-line check gave the same values but no measurable gain in time. A gain would need whole regions that stop at once. Not built.
@@ -896,6 +931,8 @@ Hamburg has the shortest limit, so most would ask Hamburg first. Asking Munich c
 | [Aftab and others 2025, sky survey in hydrogen light](https://arxiv.org/abs/2510.22900) | In part | Principle for idea 24 |
 | [Celestron, help page on the Sky Tour button](https://www.celestron.com/blogs/knowledgebase/why-is-the-sky-tour-button-on-my-hand-control-not-working-when-i-want-to-see-best-of-tonight) | Search result only | Principle for idea 25 |
 | [Hance and Robles 2025, learning selection cuts](https://arxiv.org/abs/2502.08615) | Main parts | Background for idea 26 |
+| [Valade and others 2024, basins of attraction](https://arxiv.org/abs/2409.17261) | Read | Idea 28 |
+| [Nederlander and others 2026, moving through sky images](https://arxiv.org/abs/2603.17337) | Read | Nothing new: zoom without jumps, keep the surroundings in view; no study with users |
 | [Stellingwerf 1978, finding periods](https://doi.org/10.1086/156444) | Summary | Principle for idea 27 |
 | [Lacroix and others 2026, planning with uncertain nights](https://arxiv.org/abs/2603.18730) | Main parts | Nothing new: put what is worth most first and plan again after every night. The order of long lists (5e) does the first already |
 | [Soto and others 2016, taking out the light of the night sky](https://arxiv.org/abs/1602.08037) | Main parts | Nothing new: what all measurements share is estimated and taken out, as in 5 and 14 |
@@ -989,6 +1026,7 @@ The programs are in `ideas/astro-physics/`. They need the Germany inputs that `t
 | `colour_band.py` | Idea 24: the trial, `#trials=1&band=on`; after `spread_play.py`, before `blink.py` |
 | `surprise.py` | Idea 25: the trial, `#trials=1&surprise=on`; needs `summit_minutes.py` before it |
 | `which_limit.py`, `which_limit_example.py` | Idea 26: whose limit to loosen, test and example; need the times of `run.c` |
+| `quickest_place.py`, `quickest_place_check.js`, `whose.py` | Idea 28: the trial, `#trials=1&nearest=on`, after the others and before `blink.py`; the check; the table |
 | `rhythm.py`, `rhythm_check.js` | Idea 27: the trial, `#trials=1&rhythm=on`, before `blink.py`; the check against the page's averages needs two lines more in main.js (`lastJourneys`, `lastHours`) |
 | `blink.py`, `blink_check.js` | Idea 20: the trial, `#trials=1&blink=on`; goes in last |
 | `spread_play.py`, `spread_check.js` | Idea 17: the trial; stop, change of direction, dragging, together with ideas 15 and 16 |
