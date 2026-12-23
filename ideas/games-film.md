@@ -6,9 +6,11 @@ Working note, 23 December 2026. `SPEC.md` ranks above it. Nothing here is on the
 
 | | Idea | Kind | Outcome |
 |---|---|---|---|
-| 1 | **Kept detail:** move the coarse picture, keep the fine structure of the old one | method | 93 to 100% right colours from 3 to 6% of the tiles, for another place, day or direction; for a list of six 98 to 99.9% |
+| 1 | **Kept detail:** move the coarse picture, keep the fine structure of the old one | method | 93 to 100% right colours from 3 to 6% of the tiles, for another place, day or direction; for a list of six 98 to 99.9%, for 49 places 98.5 to 99.4% |
 | 2 | **Load the place where the jump will land, when the jump begins** | method | complete 0.27 s after landing instead of 0.8 s, never an empty landing; about 15 lines |
 | 3 | **Sharpen first where a colour could still change** | method | after half the work 1 to 35% of the wrong colours are left, instead of 39 to 67% |
+| 8 | **Kept winners:** look only at the walks that were best for an earlier place | method | 99.8 to 99.95% right with half of the walks; saves 11 to 40% of the time for the tiles |
+| 9 | **Several old pictures, and in every area the one that fits** | method | one new place with 0.7% of the tiles: 97% right instead of 95% |
 | 4 | **Who holds the memory** | measurement | not our tiles: the street map's library fills up to a level and stays there |
 | 5 | A coarse picture of everything, always held | method | works, but adds nothing once idea 2 is there |
 | 6 | Swap the picture while it moves | inspiration | not tested with people |
@@ -36,9 +38,28 @@ Range over six regions: around Berlin, Magdeburg, Hamburg, Munich, Prague and Ut
 
 **What it could save.** Only the step from the stops to the tiles, not the search. In the trial page that step was a bit over half of the helpers' work (2.1 of 3.8 s in total); the rest, unpacking and joining the stops' values, stays. So one place gains about half of the helpers' work at best, and a long list gains most: every place coarse, one to three places in full.
 
-**A caution about the saving.** In the trial page a coarse tile costs about as much as any other (3.3 against 2.9 millionths of a second). In the faster program of the session on genetics and web search, neighbouring tiles share work, and every 16th tile alone cost a third of all tiles. There 3 to 6% of the tiles would cost clearly more than 3 to 6% of the time. Not measured for this idea.
+**A list of 49 places, all of Germany** (1.6 million tiles, weekday, compiled for the computer, not in the browser). Every place coarse, a few in full. From / to the places:
 
-**Where it breaks down.** It is an estimate and has to be replaced by exact values. The worst single tiles are 12 to 114 minutes off, so a number that is shown on tapping should come from the exact calculation. Tested on the mean of the day, not on single hours, and on a list of 6, not 49. A picture must be there already, or one place must be worked out in full first.
+| In full | Right colour | 9 of 10 below | 99 of 100 below |
+|---|---|---|---|
+| none, coarse alone | 91.2 / 90.1% | 20 min (from) | 53 min (from) |
+| 1 | 98.4 / 98.2% | 4.4 min (from) | 16 min (from) |
+| 3 (several choices) | 98.5 to 99.2 / 98.4 to 99.2% | 3.0 min (from) | 11 min (from) |
+| 8 | 99.4 / 99.4% | 1.6 min (from) | 6 min (from) |
+
+Practically no tile was more than one colour off (0.000% after rounding).
+
+**Fewer coarse tiles**, 3 of the 49 places in full:
+
+| Coarse tiles | Share of the tiles | Time per place, against all tiles | Stations needed | Right colour, from / to |
+|---|---|---|---|---|
+| one per 5 km² | 4.8% | 22% | 72% | 98.9 to 99.2 / 98.4 to 99.2% |
+| one per 36 km² | 0.7% | 7% | 22% | 97.4 to 98.3 / 97.5 to 98.0% |
+| one per 250 km² | 0.1% | 1.3% | 4% | 94.8 to 96.6 / 95.1 to 96.3% |
+
+So scattered tiles do cost more than their share, as feared: 4.8% of the tiles take 22% of the time. The tile step for 49 places would fall from about 19 s to about 5.3, 2.4 or 1.4 s (worked out from the time per place, not run as a whole). **The search is untouched** and takes longer (1.2 to 1.9 s per place on one core), so the whole list gains far less. The column "stations needed" may matter more: for most places only these stations' values would have to be kept and passed on.
+
+**Where it breaks down.** It is an estimate and has to be replaced by exact values. The worst single tiles are 12 to 114 minutes off, so a number that is shown on tapping should come from the exact calculation. Tested on the mean of the day, not on single hours, and with few choices of the places in full. A picture must be there already, or one place must be worked out in full first.
 
 **Relatives in the other notes.** Correcting station sums with every 16th tile (earthquakes and weather) and moving a finished picture to a neighbouring place (medical imaging, 90 to 93% at 10 km) are the same family. This one needs no station sums and does not depend on the distance.
 
@@ -78,6 +99,8 @@ Flights lasted 0.6 s.
 Simulated on finished values, not built into the page.
 
 **On lists too.** The session on genetics and web search tested it with 49 places, station sums as the rough picture and blocks of 128 tiles. Wrong colours left after half of the blocks, from / to: around Berlin 79 / 77% with the middle first, 28 / 23% by doubt with a fixed error of 2 minutes, 18 / 16% with the error measured on 4 exact tiles per block (their time not counted), 5 / 7% at best; around Hamburg 70 / 73%, 34 / 15%, 12 / 11% and 4 / 5%. Its figures, in `ideas/genetics-search.md`, idea 6.
+
+**On top of kept detail** (49 places, 3 in full, one coarse tile per 5 km²): wrong colours left after a quarter of the blocks is exact: 27 to 34% if the error is taken from how much the 3 details differ, 36 to 39% with a fixed error of 2 minutes, 12 to 19% at best. The first measure costs nothing extra.
 
 **Where it breaks down.** Visitors look at the middle, a rule for games with a moving camera does not know that. A mix would be sensible. And if the whole view takes 0.3 s, order hardly matters; it matters for long lists.
 
@@ -121,6 +144,65 @@ Not found: what exactly the library holds. A computer's browser is no phone; the
 - **Smoothing between coarse tiles:** 0 to 3 points more right colours. Kept detail gives far more.
 - **24 hours of a tile in a small fixed size**, as graphics cards pack pictures: 27 instead of 48 bytes, each hour within 1 minute (2 around Magdeburg). Correct for the colours in practice, but no longer exact, and memory is mostly elsewhere (idea 4). In 15 bytes 98 to 99.9% keep their colour.
 - **Hiding the wait behind something to look at**, like lifts in games: the wait after a jump is too short for it now.
+
+## 8. Kept winners (real-time graphics; a literal method)
+
+**Principle.** To light a point in a scene with millions of lamps, a game does not test all lamps again in every picture. It starts with those that mattered in the last picture and for the neighbours.
+
+**Here.** Every tile has on average 6.7 walks to stops, and each is tried for every hour. For a new place, try only those that were the best in some hour (5 to 22) for one of a few earlier places.
+
+| Earlier places | Walks kept, from / to | Right colour, from / to | 99 of 100 below | Time for the tiles |
+|---|---|---|---|---|
+| 1 | 2.6 of 6.7 | 99.4% (only from) | 12 min | about 40% less |
+| 3 | 2.9 / 3.3 | 99.8 / 99.9% | 2.9 / 2.7 min | about 40 / 20% less |
+| 3, on Sunday | 2.5 / 2.5 | 99.8 / 99.9% | 3.2 / 3.8 min | about 30 / 11% less |
+| 8 | 3.2 / 3.7 | 99.9 / 99.95% | 1.2 / 1.2 min | about 30 / 20% less |
+| 16 | 3.3 | 99.97% (only from) | 0.3 min | about 30% less |
+
+Six new places each, all of Germany; no tile was more than one colour off. The earlier places are from the same list of 49 and spread over the country. Times come from single runs on a shared computer.
+
+**Where it breaks down.** An error is always in one direction: a time can only be too long, never too short. The winners have to be found first, an extra step whose time I did not measure, so it probably pays only for long lists or if the winners are stored with the data. Half of the walks also means half of that part of the memory. Not tested: winners of a weekday used on a Sunday, other countries, the browser.
+
+**Source.** [Spatiotemporal reservoir resampling, 2020](https://doi.org/10.1145/3386569.3392481) (abstract only). A relative from path finding in games: store for every step which goals it was ever best for, and skip it for all others ([Regarding Goal Bounding and Jump Point Search, 2021](https://doi.org/10.1613/jair.1.12255), abstract only).
+
+## 9. Several old pictures, and in every area the one that fits (film; a literal method)
+
+**Principle.** Video compression describes a new picture by pieces of earlier ones. If it may choose from many earlier pictures instead of only the last, it finds a better piece for every area.
+
+**Here.** Kept detail (idea 1) can use several earlier places. For every coarse tile, take the place whose coarse picture runs in step with the new one over the 7 nearest coarse tiles, meaning the difference varies least there. The coarse tiles are known anyway, so choosing needs nothing new.
+
+| One new place, right colour, from / to | Mean of the old pictures | Best one in each area |
+|---|---|---|
+| One tile per 36 km², 3 old pictures | 94.2 / 94.1% | 95.3 / 94.9% |
+| the same, 8 | 94.8 / 94.8% | **96.9 / 96.7%** |
+| the same, 16 | 94.7% (from) | **97.2 / 96.8%** |
+| One tile per 250 km², 16 | 90.2 / 90.5% | **95.1 / 95.5%** |
+
+Mean of 8 new places. With 8 old pictures and one tile per 36 km², 9 of 10 tiles are within 6.6 instead of 12 minutes. For the list of 49 the gain is smaller, 0.3 to 0.8 points (8 in full, one per 36 km²: 98.3 to 98.8 becomes 98.8 to 99.1%).
+
+**Where it breaks down.** The old pictures must be held: 8 of them for all of Germany are 13 million values. Whether choosing is fast enough was not measured.
+
+**Source.** [Long-term memory motion-compensated prediction, 1999](https://doi.org/10.1109/76.744276): up to 34% fewer bits in one test film (abstract only).
+
+## Reading: what is read and what is open
+
+Second round, 23 December 2026. "Read" means the paper itself, at least in large parts.
+
+| Branch | Read | Abstract only | Open |
+|---|---|---|---|
+| Reuse of the last picture | [HiPR 2026](https://arxiv.org/abs/2606.26612); parts of [residual path integrals 2024](https://arxiv.org/abs/2406.16302) | [SVGF 2017](https://doi.org/10.1145/3105762.3105770), [A-SVGF 2018](https://doi.org/10.1145/3233301), [survey of temporal antialiasing 2020](https://doi.org/10.1111/cgf.14018), [amortized supersampling 2009](https://doi.org/10.1145/1618452.1618481), [ReSTIR 2020](https://doi.org/10.1145/3386569.3392481) and two successors | a few exact tiles that check whether the old detail is still true (A-SVGF); frameless rendering |
+| Level of detail | | [C-BDAM 2006](https://doi.org/10.1111/j.1467-8659.2006.00952.x), [terrain decompression 2010](https://doi.org/10.1145/1730804.1730815): both store only the difference to a value guessed from the coarser level | progressive meshes, geometry clipmaps |
+| Sharp only where one looks | | [foveated graphics 2012](https://doi.org/10.1145/2366145.2366183) | |
+| Loading large worlds | | [streaming of animations 1999](https://doi.org/10.1145/311535.311564); one Chinese paper of 2009 on loading ahead with priorities | who cites them |
+| Path finding | | [compressed path databases 2015](https://doi.org/10.1613/jair.4931), [as estimates 2019](https://doi.org/10.24963/ijcai.2019/167), goal bounding 2021 | flow fields, continuum crowds, many units |
+| Waiting | parts of [Counting the Wait 2026](https://arxiv.org/abs/2602.04138) | [progress bars 2009](https://doi.org/10.1177/0018720809345684) | patience of players; Japanese work on waiting for video (titles only) |
+| Half-finished pictures | | [review of progressive analysis 2018](https://doi.org/10.3390/informatics5030031), [the human user 2019](https://doi.org/10.2312/evs.20191164) | what people wrongly conclude from early results |
+| Film cutting | | [attentional theory of continuity 2012](https://doi.org/10.3167/proj.2012.060102) | |
+| Compression between pictures | | long-term memory prediction 1999 | who cites it; maps between days |
+| Visibility, film restoration, colour | | | all of it |
+| Chinese, Japanese, Korean | | few hits so far: general word searches mostly bring other subjects; one Korean paper of 2025 on [level of detail for map tiles](https://doi.org/10.23019/kingpc.21.6.202512.010) | search by authors and journals |
+
+**From the reading on waiting, for whoever designs it:** in a test with 425 people and waits of 10 to 60 seconds, a display of the time **left** frustrated more than one of the time **passed**; with no display the wait felt longest. Our waits are mostly shorter, so this concerns long lists only.
 
 ## Searched without use
 
