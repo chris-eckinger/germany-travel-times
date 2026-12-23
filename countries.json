@@ -696,23 +696,7 @@
    ],
    "notes": [
     "Trams and trolleybuses in Szeged are from January 2026, the newest complete timetable."
-   ],
-   "platform_counts": {
-    "Budapest-Nyugati": 21,
-    "Budapest-Kelenföld": 10,
-    "Budapest-Keleti": 14,
-    "Budapest-Déli": 15,
-    "Szolnok": 16,
-    "Kőbánya-Kispest": 10,
-    "Székesfehérvár": 15,
-    "Debrecen": 13,
-    "Vác": 9,
-    "Miskolc-Tiszai": 10,
-    "Hatvan": 10,
-    "Nyíregyháza": 13,
-    "Békéscsaba": 15,
-    "Püspökladány": 8
-   }
+   ]
   },
   "croatia": {
    "name": "Croatia",

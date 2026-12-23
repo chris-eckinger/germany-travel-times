@@ -1,6 +1,6 @@
 # Hungary
 
-**State on 23 December 2026: waits for the official files.** 99 % of the trips below come from files without a stated licence, and for most of them the terms do not clearly allow even private work. So nothing more is done with them. The way forward is the National Access Point, whose terms allow the use; the owner's account there waits for approval. Everything after that is one command. The cleared files alone hold no train and make no useful map.
+**State on 23 December 2026: waits for the official files.** All trains, all coaches and every large town come from files without a stated licence, and for most of them the terms do not clearly allow even private work. So nothing more is done with them. The way forward is the National Access Point, whose terms allow the use; the owner's account there waits for approval. Everything after that is one command. The cleared files alone hold no train and make no useful map.
 
 ## What remains after the OK
 
@@ -13,24 +13,13 @@
    ```
 
    It recognises each file by its stops, whatever its name, and stops before changing anything if one fits no source (then `--as <file>=<source>`) or is damaged. It takes other days where a file does not cover ours, and says so. Files that are not cleared stay out and are named.
-3. **Look at** the list of files left out, days that differ from the country's, `platform_counts` (counted from MÁV's old file), and trains that fall away on our days because of works.
+3. **Look at** the list of files left out, days that differ from the country's, the change times: MÁV's file lists platforms without saying which train uses which, so they have to be counted from it (`data/hungary/platform-counts.json`, or `platform_counts` in `countries.json` once cleared), and trains that fall away on our days because of works.
 4. **Szeged:** the present source takes only trams and trolleybuses and days of January 2026. If the new file is complete, remove `only_agencies` and `days` there and the remark in `countries.json`.
 5. **Romania:** its package is ready (trains only, already on the German clock: do not shift again). Its trains end at Lőkösháza, Biharkeresztes, Nyírábrány or Kötegyán; the rest comes from Hungary's file. Add `romania=country-data/romania` to the command once both are on one branch. Compare train numbers and the clock first.
 6. **Publish:** copy `data/hungary-private/package` to `country-data/hungary`, then join in the main folder with Germany, Austria, Czechia, Poland, Slovakia, Slovenia and Romania: those need Germany's raw data. In `checks/site/country_check.js` remove `apart` and set a German station with trains to Budapest.
 7. **Ready-made lists** for the site, credits as below, and the sentence that the operators are not responsible.
 
 Tried on 23 December with Slovakia's trains in the place of MÁV's and the nine licensed Hungarian files: all steps run, every check passes except the one ride that needs Hungary's own trains (Budapest – Vác).
-
-## Result with the present files
-
-| | Mon–Thu | Fri | Sat | Sun |
-|---|---|---|---|---|
-| Date | 7 Jan 2027 | 8 Jan | 2 Jan | 3 Jan |
-| Trips | 107,583 | 107,967 | 66,778 | 62,285 |
-
-26,729 stations, 1,455 of them train stations. 123,077 tiles, and 225,974 small ones where people live. 66 MB, of which 36 MB are the merged timetable and 19 MB the paths along the border.
-
-9,396 tiles have neither residents nor a station within an hour's walk. 26,470 of 9.6 million people live more than an hour's walk from a station.
 
 ## What is in it
 
@@ -41,7 +30,7 @@ Tried on 23 December with Slovakia's trains in the place of MÁV's and the nine 
 | State | Files |
 |---|---|
 | Cleared, CC BY 4.0 | Mór; and from `gy-mate/gtfs-feeds`: Dombóvár, Üröm, Budapest depot trams, funicular, chairlift, three ferries |
-| **Not cleared: no licence stated** | All the others, 99 % of the trips: MÁV, GYSEV, Budapest, the national coaches, every large town |
+| **Not cleared: no licence stated** | All the others: MÁV, GYSEV, Budapest, the national coaches, every large town |
 
 ### Does anybody forbid it?
 
@@ -108,15 +97,15 @@ Files that end before then give other days:
 |---|---|---|---|---|---|
 | Debrecen, Veszprém, Kaposvár, Paks, Orosháza, funicular, chairlift, ferries Tihany and Dunakeszi | 17 Dec 2026 | 18 Dec | 19 Dec | 20 Dec | File ends in December |
 | Miskolc | 18 Dec 2026 | 18 Dec | 19 Dec | 20 Dec | 18 December is the file's only school day |
-| Szeged trams and trolleybuses | 15 Jan 2026 | 16 Jan 2026 | 19 Dec | 20 Dec | After June 2026 the file has lost all trolleybuses and half the trams on weekdays |
+| Szeged trams and trolleybuses | 15 Jan 2026 | 16 Jan 2026 | 19 Dec | 20 Dec | Later dates in the file are incomplete |
 
 **These need a newer file before publishing:** Szeged above all, then the towns of the first two rows.
 
-The closure check calls 2 and 3 January short by 1.8 % and 1.5 % of train calls. That is the season, not works: every weekend until March is as short, because Lake Balaton (Tapolca, Keszthely, Balatonfüred, Fonyód) and the Danube bend get more trains in summer. The dates stay, so that trains across borders can be joined.
+2 and 3 January have somewhat fewer trains than a summer weekend, because Lake Balaton and the Danube bend get more trains then. That is the season, not works. The dates stay, so that trains across borders can be joined.
 
 ## Change times
 
-MÁV's file lists the platforms but never says which one a train uses. The numbers of platforms per station were counted from that list and stand in `countries.json`. Budapest-Nyugati counts as one of the largest; Kelenföld, Keleti, Déli, Szolnok and nine more as large. No line is called S and a number in the sense of an S-Bahn that would need its own rule: HÉV, the suburban railway of Budapest, has the train's change time.
+MÁV's file lists the platforms but never says which one a train uses. The number of platforms has to be counted (see step 3 above). HÉV, the suburban railway of Budapest, has the train's change time.
 
 ## Gaps
 
@@ -124,12 +113,11 @@ MÁV's file lists the platforms but never says which one a train uses. The numbe
 - Kecskemét's small railway: no service on our days.
 - FlixBus: in one European file under ODbL, which would oblige us to pass on the merged data under the same licence. Left out.
 - Orosháza has no weekend service in its file; Üröm neither.
-- Towns with a bus company of their own that is in none of the files may be missing. In every region 59 % to 84 % of residents live within 800 m of a stop.
+- Towns with a bus company of their own that is in none of the files may be missing.
 
 ## Checks
 
-- All 344,613 finished trips were compared with the published files by code that shares nothing with the build: every clock time agrees, and every station lies within 388 m of its published stop. No planner was asked.
-- Trips abroad are kept whole, up to Kiel, Zürich, Warszawa, Kyiv and București; 162 stations lie clearly outside Hungary, all with a position. Names abroad often lack their accents (Decin, Kosice).
-- Published trips that are missing are exact repeats (1,320 over the four days) or depot trams already in the Budapest file (49).
+- Every finished trip was compared with the published files by code that shares nothing with the build: all clock times agree, and the stations lie where the files say. No planner was asked.
+- Trips abroad are kept whole. Names abroad often lack their accents (Decin, Kosice).
 - Walking lists: 25 tiles recomputed by an independent search, no difference; the rules of `check_tables.py` hold (it also reports the small tiles' centres, because it expects large ones; `country_regions.py` checks those, all right).
 - Not checked: whether MÁV's file lists engineering works planned for January.

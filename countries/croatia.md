@@ -4,14 +4,14 @@
 
 ## The files
 
-| File | Trips Mon–Thu | Licence, and where we read it | State |
-|---|---|---|---|
-| HŽ Putnički prijevoz: all trains (`https://www.hzpp.hr/GTFS_files.zip`) | 765 | Not stated. data.gov.hr: licence field empty. The description invites the public to use the data "for making applications or other research". A public list says CC0; no source for that found | **Not cleared** |
-| ZET: Zagreb trams and buses | 13,556 | Croatian Open Licence ("Otvorena dozvola") according to a public list. ZET's own page (`https://www.zet.hr/odredbe/datoteke-u-gtfs-formatu/669`) refuses automated reading | **Not cleared until a person has read the page** |
-| Rijeka: Autotrolej buses | 1,922 | The city's own timetable data is CC BY 4.0 (data.gov.hr, dataset `at-vozni-redovi`). Its server does not answer. The file we have was made by someone else from Autotrolej's data and states no licence itself | **Not cleared** |
-| Jadrolinija: ferries, incl. Italy; Pula, Osijek (all from `b2b.promet-info.hr`) | | Not stated | Not cleared |
-| Split, Zadar, Dubrovnik, Karlovac, Sisak | | Not stated | Not cleared |
-| Šibenik, Rab buses, Crikvenica, Poreč, Vela Luka, Zagreb additions | | Not stated | Not cleared |
+| File | Licence, and where we read it | State |
+|---|---|---|
+| HŽ Putnički prijevoz: all trains (`https://www.hzpp.hr/GTFS_files.zip`) | Not stated. data.gov.hr: licence field empty. The description invites the public to use the data "for making applications or other research". A public list says CC0; no source for that found | **Not cleared** |
+| ZET: Zagreb trams and buses | Croatian Open Licence ("Otvorena dozvola") according to a public list. ZET's own page (`https://www.zet.hr/odredbe/datoteke-u-gtfs-formatu/669`) refuses automated reading | **Not cleared until a person has read the page** |
+| Rijeka: Autotrolej buses | The city's own timetable data is CC BY 4.0 (data.gov.hr, dataset `at-vozni-redovi`). Its server does not answer. The file we have was made by someone else from Autotrolej's data and states no licence itself | **Not cleared** |
+| Jadrolinija: ferries, incl. Italy; Pula, Osijek (all from `b2b.promet-info.hr`) | Not stated | Not cleared |
+| Split, Zadar, Dubrovnik, Karlovac, Sisak | Not stated | Not cleared |
+| Šibenik, Rab buses, Crikvenica, Poreč, Vela Luka, Zagreb additions | Not stated | Not cleared |
 
 **These forbid commercial use, and changed versions must carry the same licence (CC BY-NC-SA 4.0). Left out:** Opatija, Sveta Nedelja, Slavonski Brod, and the ferries of Rapska plovidba (Rab).
 
@@ -24,7 +24,7 @@ In this order: the first two answers make a useful map.
 | Whom | Where | What it brings | What to send |
 |---|---|---|---|
 | **HŽ Putnički prijevoz** (trains) | https://www.hzpp.hr/en/contact | All trains. Already built: publishing takes minutes after a yes | The text below |
-| **ZET** (Zagreb) | https://www.zet.hr/odredbe/datoteke-u-gtfs-formatu/669 | Trams and buses of Zagreb, the largest part of all trips | First only open the page in a normal browser. If it names "Otvorena dozvola" for the GTFS file, nothing has to be sent. Otherwise the text below |
+| **ZET** (Zagreb) | https://www.zet.hr/odredbe/datoteke-u-gtfs-formatu/669 | Trams and buses of Zagreb | First only open the page in a normal browser. If it names "Otvorena dozvola" for the GTFS file, nothing has to be sent. Otherwise the text below |
 | **Autotrolej** (Rijeka) | https://www.autotrolej.hr/kontakti/ | Buses of Rijeka | First open http://e-usluge2.rijeka.hr/OpenData/ATvoznired-tjedan.csv. If it loads, the original can be used under CC BY 4.0. Otherwise the text below |
 | **Promet Split** | https://www.promet-split.hr/kontakt | Buses of Split | The text below |
 | **Jadrolinija** | https://www.jadrolinija.hr/hr/kontakti | Ferries: without them no island can be reached | The text below |
@@ -80,25 +80,20 @@ The Croatian text was not read by a native speaker. "Želio/željela": keep the 
 
 Private work with the HŽ file is within what its page offers: "koristiti ih za izradu aplikacija ili ostala istraživanja" (use it for making applications or other research). The file is HŽ's own of 23 December 2026, read from its website. The other operators' files were not used.
 
-| | Mon–Thu | Fri | Sat | Sun |
-|---|---|---|---|---|
-| Date | 7 Jan 2027 | 8 Jan | 2 Jan | 3 Jan |
-| Trips | 765 | 770 | 432 | 349 |
+No figures here: whatever is calculated from this file stays out of the public repository until the licence is cleared.
 
-460 stations. 73,414 tiles with their centre on land and 1,300 on the shore with homes; 209 left out as water; 149,646 small ones. 3.87 million residents; Kontur counts 45,000 more (1.2 %) in tiles whose centre lies beyond the border.
-
-- **No walk leads over the sea:** 35,368 such walks were left out. 137,000 residents, nearly all on islands, therefore have no way to a stop until ferries are in.
+- **No walk leads over the sea.** Nearly all islands therefore have no way to a stop until ferries are in.
 - **Change times:** the file names no platforms, so every station has the smallest class. Zagreb Glavni kolodvor should get its number of platforms in `countries.json` before publishing.
-- **Checks:** all 2,316 trips compared with HŽ's file by separate code, no difference; walking tables against their rules, no problem; 25 tiles by a plain search, no difference; the page on laptop size against the native program, all 24 hourly values of 202,773 tiles the same. The same on phone size without the native comparison.
-- Not joined to any country yet. The file has no station outside Croatia: trains that go on abroad end at the last Croatian station, and the rest has to come from the neighbour's file. One pair of trains (1472, 1475) runs from Zaprešić to Buzet without a stop, for five hours: the way through Slovenia is missing in it.
+- **Checks:** every trip compared with HŽ's file by separate code; the walking tables against their rules and, for samples, a plain search; the page against the native program. No difference.
+- **Trains abroad:** the file has no station outside Croatia. Trains that go on end at the last Croatian station; the rest comes from the neighbour's file.
 
-Build it again: `./build_country_from_sources.sh croatia complete`, about three minutes.
+Build it again: `./build_country_from_sources.sh croatia complete`.
 
 ### After the OK for the trains
 
 1. In `croatia-sources.json`: `cleared` to true, the licence and the credit HŽ asks for. The licence in `countries.json` too.
 2. `./build_country_from_sources.sh croatia cleared timetable walking`, the two checks of `countries/README.md`.
-3. Join with Slovenia first (and Hungary, once that is published).
+3. Join: see "Joining before publishing" in `countries/README.md`.
 
 ## Gaps even with everything
 

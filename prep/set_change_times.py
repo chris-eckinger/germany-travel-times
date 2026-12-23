@@ -7,6 +7,7 @@ country gives a change time for a station (the station to itself in change-times
 holds, unless it is below a minute. Otherwise the scheme in change_scheme.py does. A country can have at most 200 different rows.
 Prints the stations with an extra, largest first: read them, a wrong size shows there (a closed station, a split one).
 """
+import json
 import os
 import sys
 
@@ -36,7 +37,10 @@ sizes = connection.execute(
         WHERE {mode_sql(country)} = {TRAIN} GROUP BY i.station_index""").fetchall()
 station_rows = [row_of(0, 0)] * station_count
 # Some timetables name no platforms, or never say which one a train uses. Then the numbers of platforms stand in countries.json.
-known = country_settings(country).get("platform_counts", {})
+# Counts taken from a timetable that is not cleared stay out of the repository: data/<country>/platform-counts.json.
+known, private = country_settings(country).get("platform_counts", {}), f"data/{country}/platform-counts.json"
+if not known and os.path.exists(private):
+    known = json.load(open(private, encoding="utf-8"))
 sizes = [(index, name, max(platforms, known.get(name, 0)), trains) for index, name, platforms, trains in sizes]
 for index, name, platforms, trains in sizes:
     station_rows[index] = row_of(platforms, trains)
