@@ -5,6 +5,7 @@
 //      { type: "work", place, region, classes: ["a", ...], profiles: [{ region, counts, pairs } or { region, packed }, ...] }   of the regions in needs, in their order
 //      { type: "pack", place, region, counts, pairs }   answered by { type: "packed", place, region, bytes }
 //      { type: "forget", place }
+//      a region of profiles without counts, pairs and packed: the worker still has it; { type: "forgetProfiles" } empties what it keeps
 //      { type: "findKept", name, version }   answered by { type: "kept", name, found }: what keptsearches.js holds of a search, or null
 // Out: { type: "started" }, { type: "tiles", region, name, ... } once per region and class, { type: "minutes", place, region, parts: { a: Uint16Array of 24 per tile } }
 import { fetchDataFile, readContainerDirectory, unpackStream } from "./data.js";
@@ -157,12 +158,17 @@ async function unpack(packed) {
   }
   return { counts, pairs };
 }
-// The profiles of a place at the stations of several regions, behind each other. What was unpacked lately is kept: neighbours need it too.
+// The profiles of a place at the stations of several regions, behind each other. The latest are kept, as neighbours need them too; the page
+// sends one without its times when it is still here (heldBy in regionmap.js follows the same rule).
 const unpacked = new Map();
 async function joinProfiles(place, given) {
-  const pieces = await Promise.all(given.map((one) => { if (one.counts) return one; const key = place + "/" + one.region; let piece = unpacked.get(key); if (piece) unpacked.delete(key); else piece = unpack(one.packed); unpacked.set(key, piece); return piece; }));
+  const pieces = given.map((one) => {
+    const key = place + "/" + one.region; let piece = unpacked.get(key);
+    if (piece) unpacked.delete(key); else if (one.counts) piece = one; else if (one.packed) piece = unpack(one.packed); else throw new Error("the times of a place are missing");
+    unpacked.set(key, piece); return piece;
+  });
   while (unpacked.size > settings.unpackedMost) unpacked.delete(unpacked.keys().next().value);
-  return pieces;
+  return Promise.all(pieces);
 }
 async function work({ place: name, region, classes, profiles }) {
   const place = places.get(name), blocks = await Promise.all(classes.map((one) => blockOf(region, one))), shape = await shapeOf(region), walks = await walksOf(name).ready, parts = {};
@@ -214,6 +220,7 @@ async function handle(message) {
   else if (message.type === "work") await work(message);
   else if (message.type === "pack") await pack(message);
   else if (message.type === "drop") { const shape = regions.get(message.region); if (shape) { delete (await shape).blocks[message.name]; letGo(message.region); } }
+  else if (message.type === "forgetProfiles") unpacked.clear();
   else if (message.type === "forget") { places.delete(message.place); walksKnown.delete(message.place); }
 }
 // For measuring: what this worker holds, in megabytes.
