@@ -82,8 +82,10 @@ In `data/built/native/`, under fixed names:
 - **Hop:** two consecutive stops of a trip, by `stop_sequence`. Dropped: hops between two platforms of one station, hops that arrive before they leave, hops leaving at 72:00:00 or later.
 - **Boarding and alighting:** `pickup_type` 1 at the departure forbids boarding. `drop_off_type` 1 at the arrival forbids alighting.
 - **Train station:** a station touched by at least one hop of a route with `route_type` 2 on any of the four days. The feed uses only the basic route types 0, 1, 2, 3, 4, 6 and 7, no extended types.
-- **Fill date:** a kind of day written `<date>+<fill_date>` takes all trips of `<date>`. A route with no trip there, or at most half as many as on `<fill_date>`, takes its trips from `<fill_date>` INSTEAD, when its pairs of neighbouring stops have less than half of their rides left, all lines together. Otherwise the network changed and nothing is filled. All conditions are in `thinned_lines.py`; they hold for every country with a fill date. A filled trip that repeats a trip of `<date>` hop for hop is left out.
+- **Fill date:** a kind of day written `<date>+<fill_date>` takes all trips of `<date>`. A line (a part of a route that hangs together: some feeds give one route to the lines "1" of ten towns) with no trip there, or at most half as many as on `<fill_date>`, takes its trips from `<fill_date>` INSTEAD, when its pairs of neighbouring stops have at most half of their rides left, all lines together. Otherwise the network changed and nothing is filled. All conditions are in `thinned_lines.py`; they hold for every country with a fill date. A filled trip that repeats a trip of `<date>` hop for hop is left out.
+- **A country without a fill day** (its file has one ordinary week that holds everything) gives plain dates, `weekday=20270113`; then no line is filled, and the rules for places, times, on-demand lists and cut trips run all the same. A country whose file loses lines on another day than New Year names an ordinary day before the loss as the fill date; if its trains need no date of their own, leave `/<train_date>` out: then lost trains are filled too. The rule against Christmas specials only acts on weekend fill dates from 1 to 24 December.
 - **Cut trips:** a trip that ends where nobody may get off and one of the same line that starts there within 15 minutes, where nobody may get on, become one, unless the second turns back (`cut_trips.py`).
+- **Repairs by hand:** `countries/germany-repairs.json` holds five stops whose right position is known from OpenStreetMap.
 - **Wrong places and times:** a stop 5 km or more from its parent station is a station of its own (or the one that stands there). A visit that no vehicle can reach moves to the station of the same name on the way, or is left out: nobody gets on or off there. A trip on demand that lists a whole area at one minute gets times that can be driven, and is split where it would take more than 90 minutes. Two distant stops at one minute get the time the way takes, and what follows is late until the timetable catches up. All limits are in `wrong_places.py`; the rules hold for every country. Afterwards `checks/wrong_stations_live.py` must end with nothing open; single stops the rules cannot settle go into `countries/<country>-repairs.json`.
 - **Footpaths (stand-in):** two stations are joined when straight-line distance × 1.25 is at most 500 m. Walking seconds = straight-line metres × 1.25 ÷ (4.8 km/h), rounded up. Every footpath is stored in both directions.
 
@@ -363,14 +365,14 @@ So each kind of day takes the cleanest date it has, and routes missing on that d
 |---|---|---|---|---|
 | Monday–Thursday | Wed 13 Jan 2027 | First Monday-to-Thursday date with no public or school holiday in any state. | Tue 22 Dec 2026 | Last weekday before the feed thins out. School holidays have started in five states (MV, HH, SL, ST, SH), so filled routes there run their holiday timetable. |
 | Friday | Fri 15 Jan 2027 | The only Friday without a public or school holiday. | Tue 22 Dec 2026 | No clean Friday exists before the thinning, so a Tuesday stands in for the missing routes. |
-| Saturday | Sat 19 Dec 2026 | First day of the feed, before any thinning. | Sat 16 Jan 2027 | Brings back routes missing at the start of the feed (city buses of Oldenburg). |
-| Sunday | Sun 20 Dec 2026 | As Saturday. | Sun 17 Jan 2027 | As Saturday. |
+| Saturday | Sat 16 Jan 2027 | Shows the networks that hold from New Year on (Ulm). | Sat 19 Dec 2026 | Brings back the lines that the feed loses at New Year. With it the day has 98.7% of the rides that it had with 19 December as the base; no tile loses its last departure. |
+| Sunday | Sun 17 Jan 2027 | As Saturday. | Sun 20 Dec 2026 | As Saturday (98.5%). |
 
 What is compromised:
 
 - The four days come from two different weeks.
-- About 4.6% of the weekday and Friday trips come from 22 December. For Friday these are Tuesday trips. In the five states named above they follow the school-holiday timetable.
-- Routes that thinned out without vanishing completely are not repaired.
+- The filled weekday and Friday trips come from 22 December. For Friday these are Tuesday trips. In the five states named above they follow the school-holiday timetable.
+- About 4.3% of the weekday and Friday trips, 6.2% of the Saturday and 7.3% of the Sunday trips come from the fill date. Lines that lost less than half of their trips are not repaired.
 - A route that changed its id between the two dates could appear twice. Trips that repeat hop for hop are removed (660 on the weekday). About 250 further filled weekday trips have a near twin (same ends, same number of hops, start within 2 minutes), which is 0.03% of the day.
 
 To build from plain dates instead, leave out the `+<fill_date>` parts.

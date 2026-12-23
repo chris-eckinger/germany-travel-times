@@ -5,7 +5,9 @@ Usage: python3 -I prep/repair_stops.py <database_file> <repairs.json> [<more rep
 A repairs file is {"repairs": [...]}. checks/wrong_stations_live.py finds the cases. Each repair names stops by name, not by number, as
 numbers change between timetables, and gives a "why". Without "beside", every stop of that name counts; with it, only the calls right
 before or after a stop called "beside" and at most "within_seconds" from it. Then one of:
-  "position": [latitude, longitude]     the right place is known: every stop of that name moves there (without "beside")
+  "position": [latitude, longitude]     the right place is known: every stop of that name moves there (without "beside").
+                                        With "stands_at": [latitude, longitude] only those within 1 km of that wrong place: other towns
+                                        have a stop of the same name
   "arrival_plus": seconds               the arrival is wrong: moved, on trips coming from "beside"
   "later_plus": seconds                 this call and all later ones of the trip are too early, on trips coming from "beside": moved. The
                                         seconds come from other trips of the same file over the same way, never from a guess
@@ -34,9 +36,11 @@ for repair in repairs:
     if "position" in repair:
         assert not beside, "a position holds for every stop of the name"
         latitude, longitude = repair["position"]
-        connection.execute("""INSERT INTO repaired_positions SELECT stop_id, stop_lat::DOUBLE, stop_lon::DOUBLE FROM stops
-            WHERE stop_name = ? AND stop_id NOT IN (SELECT stop_id FROM repaired_positions)""", [name])
-        count = len(connection.execute("UPDATE stops SET stop_lat = ?, stop_lon = ? WHERE stop_name = ? RETURNING stop_id", [str(latitude), str(longitude), name]).fetchall())
+        wrong = repair.get("stands_at")
+        only = f" AND abs(stop_lat::DOUBLE - {float(wrong[0])}) < 0.009 AND abs(stop_lon::DOUBLE - {float(wrong[1])}) < 0.014" if wrong else ""
+        connection.execute(f"""INSERT INTO repaired_positions SELECT stop_id, stop_lat::DOUBLE, stop_lon::DOUBLE FROM stops
+            WHERE stop_name = ? AND stop_id NOT IN (SELECT stop_id FROM repaired_positions){only}""", [name])
+        count = len(connection.execute(f"UPDATE stops SET stop_lat = ?, stop_lon = ? WHERE stop_name = ?{only} RETURNING stop_id", [str(latitude), str(longitude), name]).fetchall())
         print(f"  {name}: {count} stops moved")
         if not count:
             print(f"  NOTHING FOUND for {name}: is the repair still needed?")

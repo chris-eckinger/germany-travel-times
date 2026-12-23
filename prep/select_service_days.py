@@ -93,6 +93,7 @@ connection.execute(
         HAVING count(DISTINCT b.stop_id) FILTER (WHERE r.stop_id IS NOT NULL) >= 0.3 * count(DISTINCT b.stop_id)"""
 )
 print("bus routes that stand in for a train:", connection.execute("SELECT count(*) FROM replacement_routes").fetchone()[0])
+connection.execute("DELETE FROM trips WHERE contains(trip_id, '#') AND trip_id NOT IN (SELECT trip_id FROM stop_times)")      # trips split by an earlier run (wrong_places.py)
 connection.execute(
     f"""CREATE OR REPLACE TEMP TABLE date_trips AS
        SELECT a.date, t.trip_id, t.route_id, r.route_type::INTEGER AS route_type, r.agency_id,
