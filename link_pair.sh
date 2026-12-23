@@ -11,6 +11,9 @@ python3 -I -c "
 import json, sys
 names = ['germany', *json.load(open('countries.json'))['neighbours']]; first, second = sys.argv[1:]
 assert names.index(first) < names.index(second), f'the other way round: {second} stands before {first}'" "$first" "$second"
+# one pair at a time in one checkout: pairs share the work folder of their second country, and Germany's paths are changed for every pair
+mkdir -p data; exec 9> data/link_pair.lock
+flock -n 9 || { echo "another pair is running in this checkout, waiting for it"; flock 9; }
 unpack() {        # days, stations, own walks, outline and paths, once
   [ ! -e "data/$1/work/unpacked" ] || [ -n "$(find "country-data/$1/built" "country-data/$1/tiles" -newer "data/$1/work/unpacked" -type f | head -1)" ] || return 0
   [ -e "country-data/$1/built/trip-facts-weekday.tsv.gz" ] && [ -e "country-data/$1/tiles/tiles.json" ] || { echo "country-data/$1 is not complete"; exit 1; }
@@ -26,7 +29,8 @@ if [ "$first" = germany ]; then
   # another neighbour's paths may lie there from the pair before
   [ "$(cat data/germany/work/walk_graph/of 2>/dev/null)" = "$strip" ] || python3 -I walking/border_strip.py unpack "country-data/germany/paths/$strip.bin" data/germany/work/walk_graph
   echo "$strip" > data/germany/work/walk_graph/of
-  mkdir -p data/built; [ -e data/built/native ] || ln -s ../germany/built data/built/native
+  mkdir -p data/built data/walking/work; [ -e data/built/native ] || ln -s ../germany/built data/built/native
+  [ -e data/walking/work/germany_land.geojson ] || ln -s ../../germany/work/land.geojson data/walking/work/germany_land.geojson        # the checks look there
 else
   unpack "$first" border-strip.bin
 fi
@@ -36,16 +40,22 @@ for other in germany $(python3 -I -c "import json; print(*json.load(open('countr
   [ -e "data/$other/work/land.geojson" ] || [ -z "$(ls "country-data/$other"/land.geojson* 2>/dev/null)" ] || python3 -I walking/unpack_country.py --outline "country-data/$other" "data/$other/work"
 done
 export JOIN_WITH=$first PARTNERS=$first
-# What the walks and the ticket walks were calculated for: the stations and the trips. If the second pass leaves both as they are, everything of the first pass
-# stays. The step "ticket" must never run alone then: joint_graph and walk/ in the second country's folder belong to the pair made there last.
-state() { cat "data/$second/link-$first"/link-{stations,weekday,friday,saturday,sunday}.bin 2>/dev/null | sha256sum; }
-before=""; [ -z "$again" ] || before=$(state)
+before=$(sha256sum "data/$second/link-$first/link-stations.bin" 2>/dev/null | cut -d" " -f1 || true)
 ./build_country.sh "$second" joining
-if [ -n "$again" ] && [ "$before" = "$(state)" ]; then echo "second pass: the same stations and trips as before, the walks stay"
-else
-  ./build_country.sh "$second" walking
-  [ "$first" != germany ] || ./build_country.sh "$second" ticket
-fi
+./build_country.sh "$second" walking        # always: the working files of the walks belong to the pair calculated last
+./build_country.sh "$second" ticket         # Luxembourg, the Netherlands and others count for the ticket too, not only Germany
+python3 -I - "data/$second/link-$first" <<'PYTHON'
+import os, sys
+sys.path.insert(0, "prep")
+from container import read_container
+files = [f"{sys.argv[1]}/link-ticket-{size}.bin" for size in ("coarse", "fine")]
+if all(os.path.exists(path) for path in files) and not any(len(read_container(path)[1]["access_seconds"]) for path in files):
+    print("no station with the ticket can be reached on foot across this border: no ticket files")
+    for path in files:
+        os.remove(path)
+PYTHON
 rm -rf "country-data/$second/link-$first"; cp -r "data/$second/link-$first" "country-data/$second/link-$first"
 ls -l "country-data/$second/link-$first"
+if [ -n "$again" ]; then [ "$before" = "$(sha256sum "data/$second/link-$first/link-stations.bin" | cut -d" " -f1)" ] && echo "second pass: the same stations as before" || echo "second pass: STATIONS CHANGED, compare link-report.txt"; fi
+python3 -I checks/link_against_live.py "$first" "$second"
 echo "READY: country-data/$second/link-$first"

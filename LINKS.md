@@ -15,11 +15,13 @@ For the common update of 23 December 2026: several sessions make the links, one 
 ./link_pair.sh <first> <second>
 ```
 
-First and second as in `countries.json`, Germany before all; the second one holds the link (the script stops if it is the other way round). It unpacks both countries into `data/`, pairs stations and trips, calculates the walks across the border and, with Germany, the walks to stations with the Deutschlandticket.
+First and second as in `countries.json`, Germany before all; the second one holds the link (the script stops if it is the other way round). It unpacks both countries into `data/`, pairs stations and trips, calculates the walks across the border and the walks to stations with the Deutschlandticket (there is no file for them where none can be reached).
+
+Pairs run one after the other: they share working files, so a second call in the same checkout waits for the first. For pairs side by side use a second checkout.
 
 **Result:** `country-data/<second>/link-<first>/`, for example `country-data/belgium/link-germany/`. Hand over the whole folder, including `built-for.json`.
 
-The same by hand: `prep/unpack_built.py`, `walking/unpack_country.py`, then `JOIN_WITH=<first> PARTNERS=<first> ./build_country.sh <second> joining walking ticket` (`ticket` only with Germany).
+The same by hand: `prep/unpack_built.py`, `walking/unpack_country.py`, then `JOIN_WITH=<first> PARTNERS=<first> ./build_country.sh <second> joining walking ticket`.
 
 ## Second pass
 
@@ -29,7 +31,7 @@ When all your pairs are there, run each pair once more that has a third country 
 ./link_pair.sh <first> <second> again
 ```
 
-Only now does the program know that a coach stop beside a station of a third country is a stop of its own (Malmö C between Germany and Norway). If the stations stay the same, it keeps the walks. If the links with the third country are made by another session, say so when you hand over; the second pass is then done where everything comes together.
+Only now does the program know that a coach stop beside a station of a third country is a stop of its own (Malmö C between Germany and Norway). At the end it says whether the stations changed. If the links with the third country are made by another session, say so when you hand over; the second pass is then done where everything comes together.
 
 ## Checks
 
@@ -37,7 +39,7 @@ Only now does the program know that a coach stop beside a station of a third cou
 2. `python3 -I checks/countries_seams.py <first> <second>`: read every line marked as a failure.
 3. `python3 -I checks/countries_doubles.py weekday <first> <second>`, and the same with `saturday`: trains and buses still there twice.
 4. `python3 -I checks/countries_lost.py <first> <second>` has to end with 0. Known remainder: Germany with the Netherlands and Belgium.
-5. If the pair is live already: compare the number of stations taken for one with the live link. A large difference needs a reason.
+5. The last lines of the command compare the link with the live one (`checks/link_against_live.py`). "LESS THAN LIVE" needs a reason, written down when you hand over. Known harmless reasons: walks of hours to stations in a third country, which that country's own link brings; stops that are now one station with a stop of the other country and stand in its own list.
 
 ## Rules
 
