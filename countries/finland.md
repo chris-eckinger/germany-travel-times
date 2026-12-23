@@ -108,11 +108,11 @@ Tallink writes of a bus stop 150 m from its terminal in Stockholm; the stop in t
 **Checked (23 December):**
 - Nothing lost (`countries_lost.py`, both pairs, four days): 0 rides lost or slower. No train or bus twice (`countries_doubles.py`, four days). Seams: 0 faults.
 - No trip had to be put together, so no group of three countries is needed: the ships Finland - Åland - Sweden run whole in Finland's file, and `link_groups.py` finds none for Finland, Estonia, Latvia and Sweden.
-- No tile slower (`slower_tiles.js` with `SITE_BEFORE`, equal tile sizes), Monday to Thursday: from Helsinki, Tampere, Tallinn, Tartu and Rīga with Finland - Estonia; from Helsinki, Turku, Mariehamn, Tornio, Haparanda, Stockholm, Göteborg and Hamburg with Finland - Sweden; from Helsinki, Tallinn and Rīga with all four countries.
+- No tile slower (`slower_tiles.js` with `SITE_BEFORE`, equal tile sizes), Monday to Thursday: from Helsinki, Tampere, Tallinn, Tartu and Rīga with Finland - Estonia; from Helsinki, Turku, Mariehamn, Tornio, Haparanda, Stockholm, Göteborg and Hamburg with Finland - Sweden; from Helsinki, Tallinn and Rīga with all four countries. Also on Friday, Saturday and Sunday, and in the direction to the places on all four kinds of day: Helsinki, Tallinn and Rīga with Finland - Estonia; Helsinki, Stockholm and Haparanda with Finland - Sweden.
 - `country_check.js` for Finland and Estonia, laptop and phone, with the link to Estonia alone and with both links; for Sweden with both. With the link to Estonia alone all 24 hourly values from Tallinn and from Helsinki, each country switched on by itself, are those of the native program on every tile.
 - The page at laptop and phone size (large tiles far away, small ones nearby). Averages over the day with waiting, from the places: Helsinki - Tallinn 5 h 20, Tallinn - Helsinki 4 h 56, Helsinki - Stockholm 21 h, Stockholm - Helsinki 19 h 26, Haparanda - Tornio 35 minutes.
 
-**Not checked:** the two joins together with Denmark or Norway switched on; slower tiles on Friday, Saturday and Sunday; the walks at the terminals on the spot.
+**Not checked:** the two joins together with Denmark or Norway switched on; the walks at the terminals on the spot.
 
 **To know:**
 - **Finland now brings Sweden along**, the way to Germany, and Estonia brings Finland and Sweden, Latvia all three. The page then expects 3.0 to 3.2 GB of memory instead of 1.9 to 2.4, so it warns on phones (limit 2.6) and on computers with up to 8 GB (limit 3.0). With the link to Estonia alone nothing is brought along.
