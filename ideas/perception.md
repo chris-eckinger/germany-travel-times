@@ -30,6 +30,7 @@ Working note, 23 December 2026. `SPEC.md` ranks above it. Nothing here is on the
 | 23 | **The exchanged card:** another place of the same name (section 21) | inspiration, found a fault | without the address search 30 stations and 98,787 stops are hidden behind a namesake; Lens in France could not be found | ready as a patch, rare case |
 | 24 | **Playing together without a conductor:** do the parallel helpers finish together? (section 22) | inspiration, became a measure | the last helper ends 0.02 to 0.22 s after the first, in 8 maps | nothing to build |
 | 25 | **The queue:** is the first place served first? (section 23) | inspiration, found a fault | nobody is overtaken; but the legend says "To your places" 0.8 to 2.4 s before every region holds all places | ready as a patch, 3 lines |
+| 26 | **Did anything change?** What a press on "Sunday" leaves to be seen (section 24) | inspiration, became a measure | 22 to 42% of the tiles get another shade, nearly all slower | nothing to build; supports the outline from before |
 | 5 | **Fewer, larger beats** (conductor) | inspiration | no difference | dropped |
 
 All times: cloud computer with 4 cores, browser without a window, files from the same computer. So no real network, no phone, no visitors. How something *feels* was not measured anywhere here.
@@ -627,6 +628,27 @@ Eleven questions take as long as before (21 to 64 instead of 39 to 69 ms); Frank
 **Not covered:** while comparing with a spot the legend has other words and does not say "so far" at all. Not tested: slow lines, Safari, Firefox, real devices. The words were not read by anybody yet.
 
 **Would a visitor notice it, and miss it?** Seldom. But for a second or two the page says something wrong, and it can be avoided with three lines.
+
+## 24. Did anything change? What a press on "Sunday" leaves to be seen (a finding; nothing to build)
+
+**In magic.** Spectators miss large changes when nothing draws their eye there. Research calls it change blindness ([Simons and Ambinder 2005](https://doi.org/10.1111/j.0963-7214.2005.00332.x), abstract). It also happens without any interruption when the change comes gradually ([Simons and others 2000](https://doi.org/10.1068/p3104), abstract).
+
+**Here.** A new day comes region by region, so gradually. If hardly a tile changed its colour, a visitor could think the press had failed.
+
+**Measured** (`measure/step_change.py`, files of this repository): 16 cities, "from the place", average of 6 to 22 h, Mon-Thu against Sunday. Middle of the cities, share of the tiles:
+
+| Time on Mon-Thu | Another shade | Another colour | Slower | Quicker |
+|---|---|---|---|---|
+| up to 1 h | 42% | 24% | 41% | 0% |
+| 1 to 2 h | 34% | 23% | 34% | 0% |
+| 2 to 3 h | 22% | 0% | 21% | 0% |
+| 3 to 6 h | 26% | 10% | 23% | 1% |
+
+- (All figures are shares of all tiles in the row.) Near the place it differs a lot: 19% in Berlin, 76% in Passau.
+- **So something can be seen:** in every row a fifth or more of the tiles change, nearly all in the same direction. The press does not look as if it had failed.
+- **What cannot be seen easily** is where and by how much; the changed tiles lie along the edges of the shades. The outline from before (`ideas/games-film.md`, section 25) and holding to see before (`ideas/astro-physics.md`, section 20) are made for that. This is one more reason for them, no idea of its own.
+
+**Where it breaks down.** Small tiles count as much as large ones, so towns weigh more than on the screen. Only one direction, and no Friday or Saturday. Whether people notice it was not tested.
 
 ## Reading map
 
