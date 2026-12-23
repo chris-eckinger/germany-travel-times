@@ -1,20 +1,20 @@
 // The page: places, switches, dayparts, search, and the wiring between the map, the calculations and the colours.
-import { settings, KINDS_OF_DAY, DIRECTIONS, TICKET_MODES, TRIALS, ACROSS_PLACES } from "./settings.js?v=00bd4465e3";
-import { createPlaceTimes } from "./several.js?v=00bd4465e3";
-import { compareNumbersOf, COMPARE_BORDERS, COMPARE_COLOURS } from "./compare.js?v=00bd4465e3";
-import { DOWNLOAD_FAILED, downloadJson, downloadReadyMade, fetchDataFile, loadManifest, onTrickling, removeOutdatedDataFiles } from "./data.js?v=00bd4465e3";
-import { loadCountryIndex, countryFilesOf, countryAt, loadOutlinesAt, describeCountries, loadCanonicalStations, partOfTile, areApart, countriesApart, withCountriesBetween, withoutCountry, expectedMegabytes, setThatFailed } from "./countries.js?v=00bd4465e3";
-import { readCountryChoice, keepCountryChoice, keepForNextStart, markCountriesBusy } from "./countrychoice.js?v=00bd4465e3";
-import { loadTiles, addCountryTiles, refineCountryTiles, parentIdentifier, tileAt, tileAtAsInMixedSet, outlineOf, cornersOf, parentCornersOf, tilesInBox, tileHeights, tileIdentifierText, tileOfIdentifierText } from "./tiles.js?v=00bd4465e3";
-import { hourShares, minutesOfTile, createAccumulator, colourOf, colourNumbersOf, COLOUR_LIST as ALL_COLOURS, FIELD_ENDS, COLOUR_RANGES, minutesText, NO_CONNECTION_COLOUR } from "./combine.js?v=00bd4465e3";
-import { asLargeTiles, smallTilesOf } from "./refine.js?v=00bd4465e3";
-import { createCalculations, isPhoneDevice } from "./calculations.js?v=00bd4465e3";
-import { openResultStore, dataVersionOf, shortHash, listKeyOf } from "./storage.js?v=00bd4465e3";
-import { decodeSums } from "./compact.js?v=00bd4465e3";
-import { decodeListFile, isListFile } from "./listfile.js?v=00bd4465e3";
-import { createMapView, CREDITS, GERMAN_CREDITS } from "./mapview.js?v=00bd4465e3";
-import { search, loadStations } from "./search.js?v=00bd4465e3";
-import { KNOWN_GAPS, TICKET_COUNTRIES } from "./coverage.js?v=00bd4465e3";
+import { settings, KINDS_OF_DAY, DIRECTIONS, TICKET_MODES, TRIALS, ACROSS_PLACES } from "./settings.js?v=8434962d5c";
+import { createPlaceTimes } from "./several.js?v=8434962d5c";
+import { compareNumbersOf, COMPARE_BORDERS, COMPARE_COLOURS } from "./compare.js?v=8434962d5c";
+import { DOWNLOAD_FAILED, downloadJson, downloadReadyMade, fetchDataFile, loadManifest, onTrickling, removeOutdatedDataFiles } from "./data.js?v=8434962d5c";
+import { loadCountryIndex, countryFilesOf, countryAt, loadOutlinesAt, describeCountries, loadCanonicalStations, partOfTile, areApart, countriesApart, withCountriesBetween, withoutCountry, expectedMegabytes, setThatFailed } from "./countries.js?v=8434962d5c";
+import { readCountryChoice, keepCountryChoice, keepForNextStart, markCountriesBusy } from "./countrychoice.js?v=8434962d5c";
+import { loadTiles, addCountryTiles, refineCountryTiles, parentIdentifier, tileAt, tileAtAsInMixedSet, outlineOf, cornersOf, parentCornersOf, tilesInBox, tileHeights, tileIdentifierText, tileOfIdentifierText } from "./tiles.js?v=8434962d5c";
+import { hourShares, minutesOfTile, createAccumulator, colourOf, colourNumbersOf, COLOUR_LIST as ALL_COLOURS, FIELD_ENDS, COLOUR_RANGES, minutesText, NO_CONNECTION_COLOUR } from "./combine.js?v=8434962d5c";
+import { asLargeTiles, smallTilesOf } from "./refine.js?v=8434962d5c";
+import { createCalculations, isPhoneDevice } from "./calculations.js?v=8434962d5c";
+import { openResultStore, dataVersionOf, shortHash, listKeyOf } from "./storage.js?v=8434962d5c";
+import { decodeSums } from "./compact.js?v=8434962d5c";
+import { decodeListFile, isListFile } from "./listfile.js?v=8434962d5c";
+import { createMapView, CREDITS, GERMAN_CREDITS } from "./mapview.js?v=8434962d5c";
+import { search, loadStations } from "./search.js?v=8434962d5c";
+import { KNOWN_GAPS, TICKET_COUNTRIES } from "./coverage.js?v=8434962d5c";
 
 const element = (identifier) => document.getElementById(identifier);
 const DEFAULT_DAYPARTS = [
@@ -187,6 +187,7 @@ function timesToCalculate(target) {
 }
 // Collects what is missing from this browser's storage, for example after a reload, and keeps there what is new.
 async function collectPlaceTimes() {
+  if (calculations && !isSeveralOn(wantedJobs().length) && !refinement) { placeTimes.clear(); return; }      // switched off, or too many places: nothing is held
   if (collectingTimes || combining || !severalIsWhole()) return;
   const keys = countedKeys(), parts = allPartsOfDay(), count = tiles.count;
   collectingTimes = true;
@@ -1858,7 +1859,7 @@ async function start() {
   globalThis.germanyTravelTimes = { countries: () => countries, countryIndex: () => countryIndex, switchCountries, homePreviewShown, state, settings, get tiles() { return tiles; }, isRefining: () => refining || Boolean(refinement), manifest, calculations, colourOf, preparation: () => preparation, allKept: () => !store || (store.singlesOpen() === 0 && !sumWaiting && (accumulator.placeCount < 2 || accumulator.isFromFile || (sumKept === sumsSignature() && store.has(sumNameOf(sumKept))))), sumsAreKept: () => Boolean(store && accumulator.placeCount && sumKept === sumsSignature() && store.has(sumNameOf(sumKept))), viewsReady: () => ALL_VIEWS.filter(viewIsReady).length, isComplete: () => foregroundComplete, tileAt: (latitude, longitude) => tileAt(tiles, latitude, longitude),
     valueOfTile: (tile) => (tileValues ? tileValues[tile] : null), hourlyMinutes: (placeNumber, tile) => { const job = countedJobs[placeNumber], hours = job && (calculations.hoursInMemory(job, tile) || (calculations.watched.tile === tile && calculations.watched.hours.get(calculations.keyOf(job)))); return hours ? Array.from(hours) : null; },
     store, allValues: () => tileValues, colouring: () => ({ numbers: filteredTiles(), colours: shownColours() }), tilesAhead: () => tilesAheadCount, tilesNotYet: () => (tilesNotYet ? tilesNotYet.reduce((sum, mark) => sum + mark, 0) : 0), tilesInViewFirst,
-    countedPlaces: () => countedJobs.length, shares: () => Array.from(shares || []), isCombining: () => combining,
+    placeTimesHeld: () => placeTimes.count, countedPlaces: () => countedJobs.length, shares: () => Array.from(shares || []), isCombining: () => combining,
     drawn: () => drawn, map: mapView.map, linkToShownList, tileAtPoint: (latitude, longitude) => tileAt(tiles, latitude, longitude), trialChoice, tileSetOfVisit: () => tileSetOfVisit, lastPaintMilliseconds: () => lastPaintMilliseconds,
     // names the picture as it is painted: equal texts mean equal pixels
     pictureMark: () => { const canvas = mapView.hexagonCanvas, pixels = new Uint32Array(canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height).data.buffer); let mark = 7; for (let at = 0; at < pixels.length; at++) mark = Math.imul(mark ^ pixels[at], 16777619); return canvas.width + "x" + canvas.height + ":" + (mark >>> 0); },

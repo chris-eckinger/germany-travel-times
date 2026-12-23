@@ -20,9 +20,9 @@
 //                { type: "partial", identifier, stage, tiles, minutes, seconds }     minutes: 24 per tile of tiles, in their order; seconds: since the calculation began
 //                { type: "result", identifier, minutes, searchSeconds, tilesSeconds, memoryBytes }
 //                { type: "failed", identifier, text }
-import { settings } from "./settings.js?v=00bd4465e3";
-import { fetchDataFile, noteUsualSpeed, onTrickling, readContainerDirectory, unpackStream, unpackStreamInto } from "./data.js?v=00bd4465e3";
-import { addTicketLists, loadCanonicalStations, loadJoinedFootpaths, loadJoinedChangeTimes, openJoinedTimetable } from "./countries.js?v=00bd4465e3";
+import { settings } from "./settings.js?v=8434962d5c";
+import { fetchDataFile, noteUsualSpeed, onTrickling, readContainerDirectory, unpackStream, unpackStreamInto } from "./data.js?v=8434962d5c";
+import { addTicketLists, loadCanonicalStations, loadJoinedFootpaths, loadJoinedChangeTimes, openJoinedTimetable } from "./countries.js?v=8434962d5c";
 
 const NEVER = 0x3fffffff, DAY_SECONDS = 86400, CLOCK_LIMIT = 262144, HOURS = 24;
 const TO_PLACE = 0, FROM_PLACE = 1, EXACT_RULE = 0, LONGEST_ACCESS_LIST = 4096;
