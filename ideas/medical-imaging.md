@@ -36,6 +36,7 @@
 | 5x | **Trips you know on the time scale:** "Hamburg" and "Berlin" stand at the colour of their time | suggestion, picture | 5 to 8 known towns find a place on the scale for each of 47 places, without a further search |
 | 5y | **Ten people instead of a curve:** ten residents of Germany, each in the colour of their trip | suggestion, picture | two of 47 places differ in 6 of the 10 people on average, only 2% of the pairs look alike; no further search |
 | 5z | **Which way out?** Germany coloured by the line on which one leaves the place, as doctors colour the brain by its arteries | method, new picture, suggestion | picture for three places; three ways serve nearly all of Germany from Göttingen; one quick search per hour of start |
+| 5za | **Where does the time go?** The way in tenths, and the minutes each tenth takes, as heart doctors look for the narrow spot in an artery | method, for the card, suggestion | picture; on trips of 3 to 4 hours the first 10 km are 3% of the way and 14% of the time |
 | 6 | Few hours, few numbers, average body, double reading | methods | four failures or near misses, below |
 
 Unless noted: Germany, Monday-Thursday, "Overall" without the night, colours = the page's steps, every 81st tile (19,989).
@@ -1103,6 +1104,39 @@ The search takes practically as long as before. In dense countries 60 km bring i
 - With several places each has its own ways; then the picture stands for one place only.
 - Every change 2 minutes, no waiting before the start in the picture.
 
+## 5za. Where does the time go?
+
+**Principle.** A heart doctor pulls a pressure sensor slowly back through an artery and sees where the pressure is lost: at one narrow spot, or a little everywhere. Only the first can be helped with a small metal tube.
+
+**Sources.** From PubMed, abstracts only: [review of the measure "one spot or everywhere", 2024](https://doi.org/10.31083/j.rcm2508278); [the loss drawn onto the picture of the artery, 2023](https://doi.org/10.1002/ccd.30635): treating only the part with the steep loss promised the same result with 14 instead of 35 mm of tube; [the same in 70 patients, 2021](https://doi.org/10.1007/s12928-020-00668-0): over a third of the narrow spots looked different once the loss was measured. In Chinese: [a comparison from 2014](https://doi.org/10.14725/gjccd.v2n3a501) (abstract): of 82 side branches that looked badly narrowed, only 20 really held the blood back.
+
+**Here (a method, a suggestion for the card).** One trip as two bars: above the way in ten equal parts, below the same parts as wide as the minutes they take.
+
+![Where does the time go?](medical-imaging/where_time_goes.png)
+
+**Tried** (`whole_trip.c` with `POINTS`, `where_time_goes.py`, `where_time_goes_picture.py`): 600 homes drawn by residents, to Göttingen, Frankfurt and Berlin, there by 12 and by 18 h, Monday to Thursday; 3,481 trips over 20 km and 30 minutes. In brackets: every tenth trip below / above.
+
+| Trip | Half of the time goes into ... of the way | The first 10 km are ... of the way | ... and take ... of the time |
+|---|---|---|---|
+| 1 to 2 h | 12% (6 / 26) | 11% | 33% (20 / 53) |
+| 2 to 3 h | 21% (11 / 31) | 5% | 18% (12 / 26) |
+| 3 to 4 h | 25% (13 / 34) | 3% | 14% (9 / 21) |
+| 4 to 6 h | 28% (18 / 38) | 2% | 10% (6 / 16) |
+
+- **The slowest part is nearly always at home.** The slowest tenth of the way takes about a quarter of the time, and in 93 to 96% of the trips it starts in the first fifth. The goals here are tiles in the middle of large towns; a village as the goal would have a second such spot at its end.
+- **Two homes with the same total differ:** the time until one is 15 km away from home differs by 12 minutes in the middle, by more than 36 in every tenth pair.
+- **This start belongs to the home more than to the goal:** towards two different goals it is within 5 minutes for 55% of the homes and within 10 for 74% (order agreement 0.72).
+- **What it is good for:** it shows what could be changed. A long first part can shrink with a lift to the station or a bicycle; a trip that is slow everywhere cannot.
+
+**Known already.** `ideas/living-navigation.md` (7) fits a "climb" to every place, the minutes to get away from there; here it is read off real trips. `ideas/games-film.md` (17) splits off the wait before setting out, which is left out here.
+
+**Where it breaks down**
+- The page keeps no ways, only times. The card would have to search the one trip when it is opened.
+- Whether a lift or a bicycle would really catch an earlier train was not worked out.
+- It is one trip at one hour, while the page shows averages. It would have to say so.
+- The way is measured straight from stop to stop; waiting at a change counts for the part of the way where it happens.
+- Every change 2 minutes.
+
 ## 6. Tried and dropped
 
 - **One number between average and longest trip** (`equal_dose.py`; "equivalent uniform dose" in radiotherapy, the power mean). Works, but is no news: `ideas/fair-division.md` (section 3) has shown that squaring leads to nearly the same places as "Short and fair". Left over: for large groups squaring does little (20 people: 10% of what is possible for the longest trip), the fourth power more (58%, for 15 minutes on average).
@@ -1227,6 +1261,11 @@ Searched in English, Chinese (few-view CT with an earlier picture as the base: f
 | Moving pictures from a rarely renewed fine part and an often renewed coarse one ("keyhole") | one search, no abstract read | the same as keeping the finished detail, worked on elsewhere |
 | Skin marks: the "ugly duckling" | one search, no abstract read | the tile unlike its neighbours: ideas 1 and 5l |
 | Rehabilitation; maps of the way to emergency rooms | one search each, nothing | open |
+| Narrow spots in the arteries of the heart (pullback) | three short searches, one in Chinese; six abstracts | idea 5za |
+| Microscopes that choose what to look at | two abstracts from PubMed ([2025](https://doi.org/10.1038/s41467-025-67848-5), [2026](https://doi.org/10.1038/s41467-025-68168-4)) | watch gently, look closely only when something happens. Here: `ideas/games-film.md` (3, 10) already sharpens only where a colour could change |
+| Seeing with few points of light (implants) | two abstracts from PubMed ([2026](https://doi.org/10.1088/1741-2552/aec048), [2020](https://doi.org/10.1088/1741-2552/abaf2e)) | the thing looked at drawn in full, the rest as faint edges: a small gain with eight people. Nothing to test yet |
+| How fast an illness arrives (effective distance) | one abstract from PubMed ([2020](https://doi.org/10.1103/PhysRevE.102.042301)) | nothing new: distance measured by traffic, which the map already is; forecasts were worse than first reported |
+| Several ultrasound views laid on top of each other | one abstract from PubMed ([1997](https://doi.org/10.1016/s1361-8415(97)85009-8)) | averaging helps only once the views are lined up exactly. Nothing to test yet |
 | Window settings at the CT | one round, two abstracts, one search in Chinese (nothing) | idea 5p |
 | Colour maps of blood flow | one search | hint only: [narrowing the colour range](https://doi.org/10.1179/016164107x158956) until the healthy half looks even (2007, abstract) |
 | Preliminary reports that change later | one search | hint only: [a program that shows trainees what changed](https://doi.org/10.1007/s10278-015-9840-2) between first and final report (2015, title only) |

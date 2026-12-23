@@ -89,3 +89,7 @@ gcc -O2 -w -o whole_trip $OLDPWD/ideas/medical-imaging/whole_trip.c -lm; mkdir -
 # idea 5z (W/strip of 5t)
 gcc -O2 -w -o which_way $OLDPWD/ideas/medical-imaging/which_way.c -lm; for x in goe:415836 fra:1606450 ber:774886; do ./which_way $W ${x#*:} 25 7 8 9 10 11 12 13 14 15 16 17 18 > way.${x%:*}; done
 python3 $OLDPWD/ideas/medical-imaging/which_way_picture.py $W $W/strip which_way.png Göttingen:415836:way.goe Frankfurt:1606450:way.fra Berlin:774886:way.ber
+# idea 5za (W/whole.tiles, whole_trip and W/strip from above)
+mkdir -p pull; for x in goe:415836 fra:1606450 ber:774886; do POINTS=pull/${x%:*}.pts ./whole_trip $W ${x#*:} pull/${x%:*}.0 0 4 12 18 < whole.tiles; done
+python3 $OLDPWD/ideas/medical-imaging/where_time_goes.py $W $W/strip whole.tiles 415836 pull/goe.pts 1606450 pull/fra.pts 774886 pull/ber.pts
+python3 $OLDPWD/ideas/medical-imaging/where_time_goes_picture.py $W $W/strip whole.tiles 415836 pull/goe.pts Göttingen where_time_goes.png
