@@ -2,7 +2,7 @@
 // new rides as possible. Only rides at whose start one boards or at whose end one gets off count; those in between are only sat through (the trip carries on).
 // Usage: choose <dump> <regions.i4> <kind> <ticket> <marks folder>    reads <regions>.pairs-<kind><ticket>; reads, if there, and writes marks-<kind>[-ticket]: one byte
 // per ride of that kind of day (0 not in the table, 1 chosen, 2 crossing), for all kinds of day the window looks at.
-// Lane k of the sixteen: the earliest arrival with at most k new rides.
+// Lane k of the sixteen: the earliest arrival with at most k new rides; the last one with any number, so that every pair "needed" found has a way here.
 #include "local.h"
 int main(int count, char **a) {
     setvbuf(stdout, 0, _IOLBF, 0); double t = now(); const Window w = load_window(a[1], a[2], atoi(a[3]), atoi(a[4])); const string end = string(a[3]) + a[4];
@@ -32,7 +32,7 @@ int main(int count, char **a) {
         struct Parents { int32_t ride[LANES]; }; vector<Parents> came(3 * region.stations.size()), boarded(s.segments);              // per station row: the ride one got off; per segment: the ride one boarded
         const Lanes never = _mm512_set1_epi32(NEVER); vector<int32_t> touched, touched_segments; vector<uint8_t> is_touched(region.stations.size(), 0);
         auto touch = [&](int32_t station) { if (!is_touched[station]) { is_touched[station] = 1; touched.push_back(station); } };
-        auto shifted = [&](Lanes x) { return _mm512_alignr_epi32(x, never, 15); };                                     // lane k gets what lane k - 1 has: one more new ride
+        auto shifted = [&](Lanes x) { const Lanes y = _mm512_alignr_epi32(x, never, 15); return _mm512_mask_min_epi32(y, 0x8000, y, x); };   // lane k gets what lane k - 1 has: one more new ride; the last lane keeps its own, it stands for fifteen and more
         vector<int32_t> quick(3 * region.stations.size(), NEVER), quick_touched; vector<uint8_t> quick_seat(s.segments, 0); vector<int32_t> quick_segments;
         auto drop_reached = [&](int32_t c, vector<int32_t> &wanted) {                              // takes away the exits one catches with the rides of the table
             for (int32_t x : quick_touched) quick[x] = NEVER; quick_touched.clear(); for (int32_t x : quick_segments) quick_seat[x] = 0; quick_segments.clear();
@@ -98,6 +98,7 @@ int main(int count, char **a) {
         }
         all_failed += failed; all_legs += legs; passes = std::max<size_t>(passes, pass);
         if (!failed && !legs && free_pairs == wanted_here) break;
+        if (pass > 1) printf("region %d, pass %d: %zu of %zu pairs with the table alone, %zu failed, %zu rides added\n", number, pass, free_pairs, wanted_here, failed, legs);
         if (pass == 8) { fprintf(stderr, "region %d: pairs are still missing after eight passes\n", number); exit(1); }
         }
     }
