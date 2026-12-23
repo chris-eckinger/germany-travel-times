@@ -101,17 +101,19 @@ Marks: `marks-20-countries-ticket/` (made after `ticket_abroad.py`), for all con
 **Vehicles on their third day** (found on 23 December): the shared table looked at yesterday's vehicles only up to clock 48:00, today's search follows them. About ten coaches a day run longer. From places between Basel and Luxembourg
 0.1 to 0.2% of the values came out too late, by 32 to 38 minutes in the middle and at most 5 hours; `check_places.txt` had no such place, and `check.c` read the same shortened window. Since then compare also at Strasbourg, Metz, Basel and abroad.
 
-## The next common state in one go (plan of 23 December, four machines, one kind of day each)
+## A new common state in one go (four machines, one kind of day each; done on 23 December with 22 countries and 32 links)
 
 All machines need the same commit; nothing in `docs/` may change until the end.
+0. On the packaged site, after the D-Ticket marking and before the cut: `trials/useless-walks/thin_site.sh` (branch claude/common-rebuild) leaves out walks from tiles to stations that can never be of use. **Forgotten on 23 December** and made up for afterwards on the finished site, while the region files stayed;
+   `begin_state.sh` does not call it yet, and the two together have not been run in this order. Until then: mark the D-Ticket, thin, then `begin_state.sh`, which skips a marking that is done.
 1. One machine: `begin_state.sh` on the packaged `docs/` with every link: D-Ticket marking (1.5 minutes), export and carried-over cut (16 seconds). Commit `docs/` and the cut. Marking before the cut and the marks makes `carry_marks.py` unnecessary.
    Not earlier than the last link: each link adds walks between two countries, which a cut must not separate, and changes the joined trips.
    Rehearsed on 23 December with the final country files of 4994d170 (22 countries with Romania, five links): 48 regions, Romania one of its own, 925,369 stations of at most 1,048,576, 3 stations moved because of walks.
    The rest of the chain on the same rehearsal, weekday only, one machine: rides of the shared table 25 minutes for both tickets, `prepare.sh` without the comparison 2 minutes. Compared with today's search to and from Basel, Bucharest and Paris, both tickets: 12 comparisons, no value different.
-2. Each machine: `share_marks.sh <work> <cut> <result> <its kind of day>` for both tickets. Measured from nothing: weekday 25 minutes for both, Saturday with the D-Ticket alone 14; Friday and Sunday not measured.
-3. One machine: `prepare.sh` with `MARKS`, `REGIONS`, `COMPARE_LAST=yes`, all kinds, `all,deutschlandticket`: 1.5 minutes to the finished files. Commit them.
-4. Each machine: the same command with `COMPARE_KINDS=<its kind of day>` and `CHECK_PLACES=check_places_long.txt` (16 places): about 15 minutes. Publish only when all four have passed.
-Together 50 minutes by these figures, with handing over about 75. Where only few countries changed, `update_table.sh` of the regions session is meant to shorten step 2.
+2. Each machine: `share_marks.sh <work> <cut> <result> <its kind of day>` for both tickets. Measured from nothing: both tickets together: weekday 27 minutes, Friday 34, Saturday 29, Sunday 20. Result: `marks-22-countries`.
+3. One machine: `prepare.sh` with `MARKS`, `REGIONS`, `COMPARE_LAST=yes`, all kinds, `all,deutschlandticket`: 2 minutes to the finished files. Commit them.
+4. Each machine: the same command with `COMPARE_KINDS=<its kind of day>` and `CHECK_PLACES=check_places_22.txt` (16 places): 10 to 17 minutes. Also compare the checksum of the region files, so that every machine has tested the same ones. Publish only when all four have passed.
+On 23 December: 60 minutes from the packaged site to the finished files, 20 of them because one machine started later; three of the four comparisons took until 22:52, another 18 minutes. Where only few countries changed, `update_table.sh` of the regions session is meant to shorten step 2.
 
 **A set whose trips cross regions (FlixBus):** not built yet. A second file of the shared table would not keep it apart: half of every crossing ride lies in the region files (`put(reg, ...)` in `build.cpp`). So it goes in as one more country without tiles: stations, four days,
 **FlixBus in files of its own (plan of 23 December, not built; ODbL):** cut and marks are made with FlixBus as one more country, but `build.cpp` writes its rides, region part and shared part alike, into one side file with a section for each region and one for the shared table. The four days are about 80 KB on the branch.
