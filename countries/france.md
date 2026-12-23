@@ -94,7 +94,7 @@ The town networks came in (see "Gaps"), the days follow the common rules (`prep/
 
 ### Version of 23 December 2026, evening
 
-In `country-data/france/` without links: the links with the neighbours are made again for these days, and older ones must never be used with them. Every station keeps its number (135,416; 286 of them no longer served), 1,518 new ones follow at the end.
+In `country-data/france/` with links made for exactly these days ("Joining"); older ones must never be used with them. Every station keeps its number (135,416; 286 of them no longer served), 1,518 new ones follow at the end.
 
 - **Stops that tiles lack** (`walking/missing_stops.sh`, ten rounds, with the small-island option the tables were made with): 5,889,904 walks added. Residents (of 64.8 million) who were 10 minutes or more slower than a neighbouring tile plus the way there, for an average place: 6,521,000 before, 114,000 after.
 - **Looked for walks over the sea** (`walking/check_sea_walks.py`): it lists 129 walks at 92 tiles. Those looked at one by one lie at the border, which it counts as sea, or lead around a bay (Gulf of Fos, Antibes, Lorient) and are as long as the way around it.
@@ -570,21 +570,23 @@ The last column counts the published version; "–" means that the file is not i
 4. Read the reports, then `checks/countries_lost.py` and `checks/countries_walks.py`. Six rides are lost or slower with the five countries, none of them because of France: a Trier train by 60 seconds (Mon-Thu, Friday) and the sleeper Koblenz - Wien (every kind of day).
 5. The set goes to `data/france/set-paris-lyon/`; then `package_countries.py` with every country of the site. To package without it, take `additional_sets` out of `countries.json` and correct the note.
 
-**Links of 23 December 2026, afternoon**, for the days with the town networks, made with `link_pair.sh` in two passes (`LINKS.md`); the second changed no station. Then `walking/keep_live_link_walks.py` put back walks of the published links that new stops with few trips had pushed out. They hold only for exactly these days and tiles (`built-for.json`).
+**Links of 23 December 2026, evening**, for the days and tiles of this version, made with `link_pair.sh` in two passes (`LINKS.md`; the pair with Spain in one); the second changed no station. Then `walking/keep_live_link_walks.py` put back walks of the published links that new stops with few trips had pushed out. They hold only for exactly these days and tiles (`built-for.json`). "Before" is the published link.
 
-| Pair | Joined trips Mon-Thu, before and now | Walks from tiles, before and now | Of them put back |
-|---|---|---|---|
-| Germany | 38, 16 | 41,560, 55,878 | 4,446 |
-| Belgium | 43, 43 | 89,739, 110,900 | 17,220 |
-| Luxembourg | 12, 12 | 10,572, 14,739 | 6 |
-| Netherlands | 7, 6 | 11,480, 12,834 | 0 |
-| Spain | 0, 0 | 37,975, 40,695 | 2,234 |
+| Pair | Joined trips Mon-Thu, before and now | Changes on foot, before and now | Walks from tiles, before and now | Of them put back |
+|---|---|---|---|---|
+| Germany | 16, 20 | 1,334, 2,506 | 53,415, 141,606 | 4,379 |
+| Belgium | 43, 43 | 912, 994 | 99,243, 256,700 | 14,000 |
+| Luxembourg | 12, 12 | 994, 1,012 | 14,166, 35,452 | 5 |
+| Netherlands | 6, 7 | 78, 94 | 12,685, 22,888 | 0 |
+| Spain | 0, 0 | 160, 232 | 37,600, 93,601 | 1,017 |
 
-Walks to stations with the Deutschlandticket put back: Germany 11,336, Belgium 477, Luxembourg 12,448, the Netherlands 6,668 (all it has).
-
-- **Germany, fewer joined trips:** the trains Offenburg - Strasbourg run through in the German file now; trains over the border there: 214 before and now. 24 coaches a day fewer come from the German days.
-- **Netherlands, one fewer:** the ten Eurostars Amsterdam - London stand in the Dutch file without the check-in, so both files' trains are kept. London with Amsterdam, Rotterdam and Brussels is 30 minutes too short on them until the Dutch days get the same rule.
-- **Marks of `countries_seams.py` at Germany (44), all read:** 31 trains that stand 5 to 8 minutes in Strasbourg, 7 that turn round in Köln, 6 Offenburg - Strasbourg; none joins two different trains.
+- **No ride inside a country is lost or slower** in any of the five pairs (`checks/countries_lost.py`), and `checks/links_fit.py` passes.
+- **Walks of the published link that are missing:** none with Luxembourg, the Netherlands and Spain. Germany 236, all from tiles that neither country has now, and 2 that are slower; Belgium 2, slower or gone. Eight changes on foot at Marseille-Saint-Charles had become one to two minutes slower and have their published times again; one change more than 250 m long is slower.
+- **Spain, by hand:** the pair was walked with the north and the south path strip together. Santander and Barcelona-Sants lie outside the path strip, so their walks are taken over from a Spanish stop beside. At Santander that made a home 6 minutes from the ferry 33 minutes away. The published times were put back for 35 walks (`Santander`, `Barcelone-Sants`); each is long enough for the distance.
+- **Fewer walks to stations with the Deutschlandticket** (Germany 40,007 to 37,785 for the large tiles, Luxembourg 18,885 to 16,560, Belgium 18,415 to 18,309, the Netherlands 1,151 to none): nearly all lead to stations where no trip in the pair's files counts for the ticket now (Perl in the file of Luxembourg, Howald, Bettembourg, the tram stop in Kehl; with the Netherlands no station near France at all). They were not put back; about 700 of some 23,000 lead to a station that still counts.
+- **London:** every train in the French and Dutch files has the check-in now; the 75 that stand in both have the same length within 12 minutes, but one (11:34 to Amsterdam, 15 minutes later in the Dutch file).
+- **Marks of `countries_seams.py`, all read:** Germany 57 (through trains that stand 4 to 12 minutes in Strasbourg, Forbach or Köln or turn round in Köln, and trains Offenburg - Strasbourg), Belgium 39 (Lille - Tournai and Lille - Kortrijk trains, buses that turn into Mouscron station), Luxembourg 22 (Metz - Luxembourg trains and a TGV under two names), the Netherlands 1 (Bourg-Saint-Maurice - Amsterdam, 13 minutes in Brussels), Spain none.
+- **Kept twice:** a few long-distance trains whose times differ between two files (6 a day with Germany, 3 with the Netherlands, 1 each with Luxembourg and Spain).
 
 **What France costs inside Germany.** Two rules make some German tiles slower for places around Kehl; with both undone in a test copy no tile was slower from Kehl, from Offenburg or to Berlin.
 - *Strasbourg's change time:* the fast way from Kehl to Karlsruhe and Frankfurt is by Strasbourg, with 5 to 7 minutes to change (arrive 13:04, ICE 13:09). With France on, Strasbourg has the change time of a very large French station, and that change no longer counts: from Kehl up to 16.7 minutes more on the average of a weekday, to Berlin up to 3.2 minutes from 383 tiles around Kehl.
