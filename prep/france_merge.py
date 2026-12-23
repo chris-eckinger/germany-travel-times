@@ -8,7 +8,8 @@ timetable as GTFS, on the four dates of our days. Ids are "<file>:<the file's ow
 walking/france_platforms.py: the numbers of the platforms on the map, for the size of the train stations; no French file has them.
 
  1. Days. Every file gives its trips of the four main days. A file that has no trips in that week, or far fewer than on the same
-    weekday in the weeks around, gives those of another date instead (settings, "days"; listed in sources.json). The trains of SNCF
+    weekday in the weeks around, gives those of another date instead (settings, "days"; listed in sources.json). A file with trips
+    in the Christmas holidays only gives those (settings, "days", "holiday"; no Friday there is a working day, so a Wednesday stands in). The trains of SNCF
     are compared with the other files on the main days and then exchanged for those of other dates ("exchange").
  2. Double trips. The files stand in an order (settings, "first", then those with January dates, then by size). A trip goes if a file further up has a trip that calls
     near the same places (350 m) within a minute for at least 80% of its stops. If half the trips of a line go that way, or a file
@@ -72,6 +73,8 @@ for feed in sorted(os.listdir(loaded)):
             dates[kind] = MAIN[kind]
         elif enough:
             dates[kind] = enough[0]
+    if not dates:                                            # the file holds nothing but the Christmas holidays: their timetable is better than none
+        dates = {kind: date for kind in KINDS for date in [next((date for date in settings["days"]["holiday"][kind] if counts.get(date)), None)] if date}
     if dates:
         chosen_dates[feed], sizes[feed] = dates, max(counts.get(date, 0) for date in dates.values())
     else:
