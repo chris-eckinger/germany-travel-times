@@ -24,7 +24,7 @@ Pictures: [phone](difference/phone.jpg), [laptop](difference/laptop.jpg) (own sc
 The present form follows from that: "On average 2 min more than Erfurt, your last tap", directly below the average. This last step was not tested again. All six chose the same town, with or without the difference, so the gain is less remembering and calculating, not another choice.
 
 **Open**
-- Readers would also like words ("1 h 18 longer") instead of signs. On a phone they do not fit beside name, bar and time.
+- Readers would also like words ("1 h 18 longer") instead of signs. Probably too wide for a phone beside name, bar and time; not tried.
 - All six stumbled over "by day" beside "Day", "tile", and "Add as place", which some took for "remember this spot". That is not part of this trial.
 - With more places than the page keeps each place's own times for, the card says nothing about the tile before.
 
