@@ -7,6 +7,7 @@ Not part of the website. It shows that all countries can stay switched on and wh
 1. The network is cut into **regions** where few vehicles cross (29 for the 14 countries in use), without regard to borders.
 2. A **shared table** holds the rides that cross a cut and the rides that good journeys use to pass through a region.
    They are found beforehand by calculating many sample journeys over the whole network.
+   Rides one only sits through are replaced by one long ride without boarding or getting off.
 3. A search runs in the place's own region first (colours for the surroundings), then in the shared table, then in every
    region by itself. Arrival times are handed over at the crossings. Regions do not depend on each other, so several
    workers can share them, and an engine forgets one region before it takes the next.
@@ -23,7 +24,7 @@ change times are in the same file. The engine writes the sorted rides straight f
 
 | | today, Germany alone | prototype, 14 countries |
 |---|---|---|
-| timetables, four kinds of day | 16.9 MB | 11.6 MB (with footpaths and change times) |
+| timetables, four kinds of day | 16.9 MB | 11.7 MB (with footpaths and change times) |
 | laptop size: first colours / finished | 9.6 s / 14.9 s | 1.0 s / 6.9 s (3 workers) |
 | phone size at a quarter of the speed | 34.7 s / 57.3 s | 3.4 s / 37.7 s (2 workers) |
 | loaded before the first colours | about 62 to 66 MB | 3.1 MB |
@@ -40,13 +41,15 @@ Ten random calculations not used for the samples: none to four decimals. In the 
 
 ## Open
 
-- The shared table needs samples for every kind of day and ticket choice. **Only weekday with all connections has them so
-  far; the others are not accurate yet** (4 to 7% of the values have another colour on Saturday, up to 16% with "D-Ticket only").
-- On Saturday 13 values were one minute faster than with the present engine. The 10 of them on the way from Frankfurt come
-  from one stop (the 3 from Emmerich were not looked at): the present engine drops an earlier arrival when a later trip is just as good for changing, and Saturday's shared
-  table still lacks that later trip. The earlier arrival is a real journey.
-- A list of places gives the same values as the single places added up (checked with 3 places of equal
-  weight on all 6.3 million tiles; other weights are built in but not checked). The time for a list of 49 is still being measured.
+- The shared table needs samples for every kind of day and ticket choice. Weekday (all connections) has the most. Saturday has 174
+  sample calculations so far: at Emmerich, Zittau, Frankfurt and Prague at most 0.15% of the hourly values have another colour (4 to 7%
+  before it had any). **Friday, Sunday and "D-Ticket only" are not accurate yet** (D-Ticket: up to 16%). An exact way to find
+  these rides, without samples, is being worked on separately.
+- 13 Saturday values were one minute faster than with the present engine while Saturday had no samples of its own. With the samples there is none. The 10 from
+  Frankfurt came from one stop: the present engine drops an earlier arrival when a later trip is just as good for
+  changing, and the table lacked that later trip. The 3 from Emmerich went away as well, but were not traced one by one.
+- A list of places gives the same values as the single places added up (checked with 3 places of equal weight on all 6.3
+  million tiles; other weights are built in but not checked). A list of 49 takes 170 s with 3 workers (first region after 24 s, 1.7 GB).
 - Not done: dayparts, ready-made lists, kept results, the rule for walks across open water, licences that
   need a file of their own, all of Europe (only estimated so far).
 

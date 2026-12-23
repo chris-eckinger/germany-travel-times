@@ -69,17 +69,18 @@ int main(int c,char**v){setvbuf(stdout,0,_IOLBF,0);string base=v[1];size_t n;i32
   auto flush=[&](Seg&g,int r){if(g.ride.empty())return;bool live=false;for(uint8_t f:g.fl)live|=f!=0;if(live)R[r].add(g);g.ride.clear();g.dwell.clear();g.fl.clear();g.node.clear();};
   if(!pass){for(int q=0;q<L;q++)for(int m=0;m<2;m++)if((nm[q]>>m&1)||part[na[q]]!=part[nz[q]]){MARK(m,na[q]);MARK(m,nz[q]);}continue;}
   // the last alighting ahead decides nothing here: all rides are kept
-  int gapr=0,gapo[2]={0,0};
+  int gapr[2]={0,0},gapn[2]={0,0};
   auto put=[&](Seg&g,bool isnew,int r,int from,int to,int rd_,int dw_,int f){if(isnew){flush(g,r);g.node.push_back(from);g.start=clock;g.mode=x.mode[o.trip];g.mask=o.mask;dw_=0;}g.node.push_back(to);g.ride.push_back(rd_);g.dwell.push_back(dw_);g.fl.push_back(f);};
-  for(int q=0;q<L;q++){clock+=nw[q];int A=na[q],Z=nz[q],ra=part[A],rz=part[Z],f=nf[q];int prevr=openr;
+  int q=0;auto bridge=[&](int m,int A){if(openo[m]&&gapn[m]){put(over[m],false,K+m,0,ov[m][A],gapr[m]+nw[q],0,0);gapr[m]=0;}};
+  for(;q<L;q++){clock+=nw[q];int A=na[q],Z=nz[q],ra=part[A],rz=part[Z],f=nf[q];int prevr=openr;
    if(ra==rz){if(openr!=ra){if(openr>=0)flush(reg,openr);}put(reg,openr!=ra,ra,loc[A],loc[Z],nr[q],nw[q],f);openr=ra;
-    for(int m=0;m<2;m++){if(nm[q]>>m&1){put(over[m],!openo[m],K+m,ov[m][A],ov[m][Z],nr[q],nw[q],m?f>>2:f&3);openo[m]=true;}else{if(openo[m])flush(over[m],K+m);openo[m]=false;}}}
+    for(int m=0;m<2;m++){if(nm[q]>>m&1){bridge(m,A);put(over[m],!openo[m],K+m,ov[m][A],ov[m][Z],nr[q],gapn[m]?0:nw[q],m?f>>2:f&3);gapn[m]=0;openo[m]=true;}else if(openo[m]){gapr[m]+=nw[q]+nr[q];gapn[m]=1;}}}
    else{u64 key=((u64)A*n+Z)*400000+clock;auto&us=used[key];int k=0;while(k<(int)us.size()&&(us[k]&o.mask))k++;if(k==(int)us.size())us.push_back(0);us[k]|=o.mask;
     array<i32,3> pk{glob[A],glob[Z],k};static map<array<i32,3>,i32> pn;auto it=pn.find(pk);i32 G;if(it==pn.end()){G=pairs.size();pn[pk]=G;pairs.push_back(pk);}else G=it->second;
     auto P=[&](int r){auto j=lp[r].find(G);if(j!=lp[r].end())return j->second;i32 z=lpl[r].size();lp[r][G]=z;lpl[r].push_back(G);return z;};
     const int PB=1<<28;int fa=(f&5)|liveb<<1,fz=(f&10)|liveb;
     if(openr!=ra&&openr>=0)flush(reg,openr);put(reg,openr!=ra,ra,loc[A],PB+P(ra),0,nw[q],fa);flush(reg,ra);put(reg,true,rz,PB+P(rz),loc[Z],nr[q],0,fz);openr=rz;
-    for(int m=0;m<2;m++){int f1=m?fa>>2:fa&3,f2=m?fz>>2:fz&3;put(over[m],!openo[m],K+m,ov[m][A],PB+P(K+m),0,nw[q],f1);put(over[m],false,K+m,0,ov[m][Z],nr[q],0,f2);openo[m]=true;}}
+    for(int m=0;m<2;m++){int f1=m?fa>>2:fa&3,f2=m?fz>>2:fz&3;bridge(m,A);put(over[m],!openo[m],K+m,ov[m][A],PB+P(K+m),0,gapn[m]?0:nw[q],f1);gapn[m]=0;put(over[m],false,K+m,0,ov[m][Z],nr[q],0,f2);openo[m]=true;}}
    clock+=nr[q];}
   if(openr>=0)flush(reg,openr);for(int m=0;m<2;m++)flush(over[m],K+m);}
  }
