@@ -18,8 +18,8 @@ if(kinds.includes("base")){
   for(let i=0;i<la.length;i++){lat[offset+i]=Number(la[i]);lon[offset+i]=Number(lo[i]);}
  }
  save("lat.f8",lat);save("lon.f8",lon);
- fs.writeFileSync(out+"/meta.json",JSON.stringify({stationCount:countries.stationCount,parts:[{key:"germany",offset:0},...countries.parts.map(p=>({key:p.key,offset:p.offset}))],kept:countries.stationsKeptApart}));
  const t=await T.loadTiles(manifest,()=>{}, "mixed"); const all=T.addCountryTiles? await T.addCountryTiles(t,countries,canonical,()=>{}):t;
+ fs.writeFileSync(out+"/meta.json",JSON.stringify({stationCount:countries.stationCount,parts:[{key:"germany",offset:0},...countries.parts.map(p=>({key:p.key,offset:p.offset}))],homeTiles:all.homeCount,kept:countries.stationsKeptApart}));
  console.log("tiles",all.count,all.homeCount,Object.keys(all).join());
  for(const n of ["high","low","latitudeE7","longitudeE7","population","accessOffsets","accessStations","accessSeconds","isSmall"]) if(all[n]) save("tile_"+n+"."+all[n].constructor.name,all[n]);
 }
