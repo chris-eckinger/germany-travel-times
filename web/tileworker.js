@@ -9,6 +9,7 @@
 //      a region of profiles without counts, pairs and packed: the worker still has it; counts and pairs may hold only some stations and are added to what it has
 //      { type: "rest" }                   nothing to do for now: the times kept for neighbours are let go
 //      { type: "findKept", name, version }   answered by { type: "kept", name, found }: what keptsearches.js holds of a search, or null
+//      { type: "outline", region, classes }   answered by { type: "outline", region, name, ... } per class: "tiles" without what comes from the walks
 // Out: { type: "started" }, { type: "tiles", region, name, ... } once per region and class, { type: "minutes", place, region, parts: { a: Uint16Array of 24 per tile } }
 import { createListWork } from "./listwork.js";
 import { fetchDataFile, readContainerDirectory, release, unpackStream } from "./data.js";
@@ -92,18 +93,31 @@ async function loadBlock(region, name) {
   shape.blocks[name] = loading; loading.then((block) => { shape.blocks[name] = block; });
   return loading;
 }
-function sendTiles(region, name, shape, block) {
-  const { count, positions } = block, small = block.small.slice(), population = block.population.slice(), high = new Uint32Array(count), low = new Uint32Array(count), { needs } = index.regions[region];
+// Where the tiles of a class lie and which size they have needs only shapes.bin: the page can draw them long before their walks are here.
+async function sendOutline(region, name) {
+  const shape = await shapeOf(region); if (sent.has(region + name)) return;
+  const numbers = shape.numbers[name], count = numbers.length, positions = new Uint32Array(count), small = new Uint8Array(count);
+  for (let tile = 0; tile < count; tile++) { positions[tile] = shape.positions[numbers[tile]]; small[tile] = shape.kinds[numbers[tile]] & 1; }
+  const outline = outlineOf(name, shape, { count, positions, small, ...middlesOf(shape, positions, (tile) => 8 + small[tile]) });
+  postMessage({ type: "outline", region, name, count, ...outline }, buffersOf(outline));
+}
+const buffersOf = ({ small, high, low, drawn }) => [small.buffer, high.buffer, low.buffer, ...Object.values(drawn).flatMap((one) => [one.latitudeE7.buffer, one.longitudeE7.buffer])];
+function outlineOf(name, shape, { count, positions, small: isSmall, latitudeE7, longitudeE7 }) {
+  const small = isSmall.slice(), high = new Uint32Array(count), low = new Uint32Array(count);
   for (let tile = 0; tile < count; tile++) { high[tile] = highOf(shape, positions[tile], 8 + small[tile]); low[tile] = lowOf(positions[tile], 8 + small[tile]); }
   // What the page draws: the tile itself, or the cell of resolution 8 or 7 around it, whose first tile it is.
-  const drawn = { 9: { latitudeE7: block.latitudeE7.slice(), longitudeE7: block.longitudeE7.slice() } };
+  const drawn = { 9: { latitudeE7: latitudeE7.slice(), longitudeE7: longitudeE7.slice() } };
   if (name !== "c") drawn[8] = middlesOf(shape, positions, () => 8);
   if (name === "a") drawn[7] = middlesOf(shape, positions, () => 7);
+  return { small, high, low, drawn };
+}
+function sendTiles(region, name, shape, block) {
+  const { count } = block, population = block.population.slice(), { needs } = index.regions[region], outline = outlineOf(name, shape, block);
   // The nearest station of every tile, by its number in the index (-1: none within reach), for the name of a point.
   const firstStation = new Int32Array(count).fill(-1), stationOf = (local) => { for (let at = 0; at < needs.length; at++) { const { stations, firstStation: first } = index.regions[needs[at]]; if (local < stations) return first + local; local -= stations; } return -1; };
   for (let tile = 0; tile < count; tile++) if (block.offsets[tile + 1] > block.offsets[tile]) firstStation[tile] = stationOf(block.stations[block.offsets[tile]]);
   const reached = Int32Array.from(new Set(block.stations), stationOf).sort();      // every station its tiles walk to, in the order of their numbers
-  postMessage({ type: "tiles", region, name, count, population, small, high, low, firstStation, reached, drawn }, [firstStation.buffer, reached.buffer, population.buffer, small.buffer, high.buffer, low.buffer, ...Object.values(drawn).flatMap((one) => [one.latitudeE7.buffer, one.longitudeE7.buffer])]);
+  postMessage({ type: "tiles", region, name, count, population, firstStation, reached, ...outline }, [firstStation.buffer, reached.buffer, population.buffer, ...buffersOf(outline)]);
 }
 
 // How far one can walk from the place in every direction without crossing open water (web/worker.js, lookForGaps).
@@ -232,6 +246,7 @@ self.onmessage = (event) => { const { type, region, classes } = event.data;
   if (type === "walks") { walksOf(event.data.place).resolve(event.data.walks); return; }
   if (type === "place" && event.data.worksOutWalks) { const { place, position, isHome } = event.data; engineReady.then(() => walksFrom(position, isHome)).then((walks) => { walksOf(place).resolve(walks); postMessage({ type: "walks", place, walks }); }, (error) => { walksOf(place).reject(error); postMessage({ type: "failed", text: String(error && error.message || error) }); }); }
   if (type === "findKept") { const { name, version } = event.data; kept = kept || openKeptSearches({ version, megabytes: 0 }); kept.find(name).then((found) => postMessage({ type: "kept", name, found })); return; }
+  if (type === "outline") { for (const name of classes) sendOutline(region, name).catch((error) => postMessage({ type: "failed", text: String(error && error.message || error) })); return; }
   if (type === "start") ({ index, folder } = event.data); if (type === "listRegion") for (const name of classes) blockOf(region, name, !event.data.isOwner).catch(() => {});
   if (type === "work" || type === "load") for (const name of classes) blockOf(region, name).catch(() => {}); earlier = earlier.then(() => handle(event.data)).catch((error) => postMessage({ type: "failed", text: String(error && error.stack || error) })); };
 async function handle(message) {

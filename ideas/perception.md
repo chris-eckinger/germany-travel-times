@@ -276,25 +276,31 @@ Refused automated access and left alone: the thesis by Fish (Michigan State), Re
 
 ## 4. The first colours on a slow line
 
-**Finding.** Without a place the page asks for the walks of the whole view at once, 10 MB for Germany at phone size. A place chosen meanwhile has its timetables wait behind them.
+**Finding.** Without a place the page asks for the walks of the whole view at once, 10 MB at phone size, where the page opens on the whole of Europe. A place chosen meanwhile has its timetables wait behind them.
 
 **Change** (`mayLoad` in `web/regionmap.js`, `slowLineBytesPerSecond` in `web/settings.js`), only where the first large file came slower than 1.5 MB/s:
 - without a place, the walks come one file at a time;
 - the timetable that every search needs is loaded early;
 - with a place, the finer walks wait until the region's times are there.
 
-**Measured** with a server that shares one slow line among the page and all workers. Phone size, first visit, 19 countries, no street map. Place: Frankfurt, chosen 8 s after opening. Seconds from the choice to the first colours / to the whole view, one run each:
+**Measured** with a server that shares one slow line among the page and all workers. Phone size, first visit, 19 countries; the street map came past the brake. Place: Frankfurt, chosen 8 s after opening. Seconds from the choice to the first colours / to the whole view, one run each:
 
 | line | map | rule off | rule on |
 |---|---|---|---|
 | 4 Mbit/s | goes to the place | 31.6 / 38.9 | 7.3 / 33.5 |
-| 4 Mbit/s | stays on Germany | 24.7 / 61.0 | 7.2 / 59.4 |
+| 4 Mbit/s | stays on Europe | 24.7 / 61.0 | 7.2 / 59.4 |
 | 10 Mbit/s | goes to the place | 8.6 / 11.8 | 2.7 / 13.6 |
-| 10 Mbit/s | stays on Germany | 6.1 / 21.3 | 2.0 / 20.8 |
+| 10 Mbit/s | stays on Europe | 6.1 / 21.3 | 2.0 / 20.8 |
 
 - The values are the same in every tile.
-- **The price:** the grey map without a place is complete later, 14.3 s instead of 10.8 (10 Mbit/s) and 30.2 instead of 25.1 (4 Mbit/s). In one of the four cases the whole view is complete 1.8 s later.
+- The grey map without a place was complete later through this, 14.3 s instead of 10.8 (10 Mbit/s) and 30.2 instead of 25.1 (4 Mbit/s); the outlines below more than make up for it. In one of the four cases the whole view is complete 1.8 s later.
 - On a fast line (200 Mbit/s) the rule does not apply.
 - Long lists only gain from the first two points. A real phone was not tried.
+
+**The grey map without the walks.** Where the tiles lie is in `shapes.bin`. The workers now send that first (`sendOutline` in `web/tileworker.js`); residents, nearest stop and the stops within walking distance follow with the walks. Grey map complete, seconds after opening: 3.2 instead of 14.3 (10 Mbit/s), 5.8 instead of 30.2 (4 Mbit/s), with 2.2 MB instead of 13.2 loaded by then. The walks are still loaded afterwards, so the visit as a whole is not smaller. The first colours are as fast as before (three alternating runs at 10 and 200 Mbit/s each, differences of up to 0.3 s in both directions), same values. Until the walks of a region are there, a tapped tile shows its coordinates instead of the nearest stop, and no residents.
+
+**The shared timetable early on every line**, not only on slow ones (idea and figures: `ideas/networks.md`), except with data saving on.
+
+**A search that never started.** With a place chosen in the very first moments, before the station files were there, the page could stay at "Working out the tiles…" for good: the search worker was started twice, and the second start cleared away the search waiting for the first. Seen in most tries at 200 Mbit/s, also in the state before these changes; a visitor coming back with a kept place was not affected (6 of 6 tries). After the repair (`searchStarting`) 8 of 8 tries finished.
 
 **The estimate with 19 countries.** 12 of its 78 regions have other tiles now. `perception/repack-estimate.py` carries the numbers over by hexagon; new or changed hexagons get no estimate (8% of all). ESN list: 93.5% of the estimated tiles in the final colour, the rest one step off, 4% of the tiles in view without an estimate.

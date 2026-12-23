@@ -1081,7 +1081,7 @@ async function start() {
     getRegions: async () => { await described; return loadRegions(countries, manifest); },
     onChange(what) {
       if (!regionMap) return;
-      if (what === "tiles") { drawSoon(); return; }
+      if (what === "tiles") { drawSoon(); if (state.selection) { nameSelection(); renderSelection(); } return; }
       if (what === "values" || what === "done") showValuesSoon();
       if (what === "guesses") { drawSoon(); return; }
       if (what === "failed") { renderLegend(); renderSelection(); }
