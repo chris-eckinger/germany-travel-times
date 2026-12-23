@@ -38,6 +38,7 @@ Working note, 23 December 2026. All figures: Germany alone, Monday to Thursday, 
 | 30 | **The troop goes at the pace of its small ones:** is the map still right for somebody who walks slowly? | check | yes: at 3.4 instead of 4.8 km/h half of the trips take 3 minutes longer, and the order of homes stays |
 | 31 | **Asleep on the way** (frigatebirds): which far places can be reached overnight in one vehicle? | check | about one far pair in three, with a stop up to 30 km away; noted for a map of more countries |
 | 32 | **When to stop looking** (animals leave a patch that no longer pays): how much quicker could any other place still be? | one line in the tile's card, no tile named | within the best colour a tile is typically 15 to 20 minutes behind the best for groups across the country, 6 for two workplaces; suggestion for the owner |
+| 33 | **Bats call rarely while the prey is far:** search exactly nearby and more coarsely for long trips | method | no: 2 to 7% fewer entries, no faster; dropped |
 
 ## 1. A map in the head
 
@@ -563,6 +564,7 @@ Europe PMC (about 60 searches in titles and abstracts, each once for the most ci
 | Swarms choosing a home | two abstracts used, one more read | idea 28 |
 | Groups of unequal walkers (baboons), walking speed by age | two abstracts | idea 30 |
 | Sleep in flight (frigatebirds) | one abstract | idea 31 |
+| How often bats call on approach | one abstract | idea 33 |
 | When to leave a patch (gerbils, people) | four abstracts | idea 32 |
 | Taxi drivers plan by neighbourhoods; bees misled by a third flower | two abstracts | nothing new: regions are in the search already; the decoys lead to no trial |
 | Planning for a time (chimpanzees) | one abstract | idea 29 |
@@ -1140,3 +1142,23 @@ What would knowing it change? Without the line the visitor stops after three tap
 **Suggestion for the owner,** kept as a note: the window (section 5p there) is tried first. If the owner likes it, this line can go with it for two workplaces.
 
 Program: `measure/words/enough.py`.
+
+## 33. Bats call rarely while the prey is far (tried and dropped)
+
+**What animals do.** The closer the prey, the faster a bat calls. According to PubMed (abstract only), a model of 2026 describes the rate as falling with distance, in broad agreement with recordings ([2026](https://doi.org/10.1186/s12915-026-02774-6)).
+
+**For the search.** On a trip of ten hours, one connection more that arrives two minutes earlier hardly matters; on a trip of twenty minutes it does. So: note a boarding only if it arrives earlier than the last one noted there by more than a share of the travel time.
+
+**Trial.** The page's engine (b27e2551) compiled for this computer, Germany alone, Mon-Thu, 3 stations as places, 20,000 homes, average 8:00 to 20:00. First line: as today.
+
+| Share of the travel time | To: search, entries kept | same colour | From: search, entries kept | same colour |
+|---|---|---|---|---|
+| none | 2.8 to 3.2 s, 9.19 million | | 1.6 s, 5.14 million | |
+| 1/64 | 3.1 s, 9.04 million | 99.9% | 1.7 s, 4.97 million | 99.4% |
+| 1/32 | 3.1 s, 8.83 million | 99.8% | 2.0 s, 4.79 million | 99.2% |
+
+**Why it brings nothing.** The test catches about three in four boardings, but nearly all of these the engine drops anyway a moment later, exactly and as cheaply. What is left are real departures with real gaps between them: there is little that is almost the same. The largest error "from the places" was 50 minutes in one home; not looked into, because the idea is dropped.
+
+**Limits.** Not tried in the page's search by region, nor in WebAssembly. The change is the same there, but the reason above does not depend on it.
+
+Program: `measure/words/bat.c`.
