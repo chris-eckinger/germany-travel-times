@@ -323,6 +323,7 @@ A step is finished when its checks pass and a reviewer who did not do the work h
 
 ## 9. Ranking (steps 3 and 4)
 
+- **A closure in the data:** Berlin-Lehrte is closed from 2 October 2026 to 11 December 2027. Results between Berlin and the west get better when the line reopens, so a ranking made before then has to be made again.
 - **Ranked tiles:** those with residents or with a stop within 800 m. On 19 Dec the count was about 292,000 using straight-line distances, which is slightly too high.
 - **Work per tile:** one "from the tile" calculation, turned straight into the results below. The travel times themselves are not kept.
 - **What is kept, per tile and hour:** the reach curve. It is the number of residents reachable within each travel-time step: 5-minute steps up to 3 hours, 15-minute steps up to 8 hours, hourly steps up to 24 hours, and the residents who cannot be reached within 24 hours. Next to it, keep the exact sums that the Frankfurt measures need (the gravity sum with a 20-minute half-life, and the sum of residents times travel time), so those measures do not depend on the step width. The step widths are working values.
