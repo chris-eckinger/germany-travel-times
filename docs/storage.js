@@ -1,10 +1,10 @@
 // Results kept in this browser between visits, so that a reload does not calculate again: compressed files in the
 // browser's Cache storage, under a name that carries the version of the site's data. Nothing here leaves the device.
 // Everything fails softly: without storage, or when the browser has cleared it, the page calculates as before.
-import { settings } from "./settings.js?v=4beb258973";
-import { dataFilesOf } from "./data.js?v=4beb258973";
-import { isPhoneDevice } from "./calculations.js?v=4beb258973";
-import { encodeSums, encodeSingle, decodeSingle } from "./compact.js?v=4beb258973";
+import { settings } from "./settings.js?v=f9171bedef";
+import { dataFilesOf } from "./data.js?v=f9171bedef";
+import { isPhoneDevice } from "./calculations.js?v=f9171bedef";
+import { encodeSums, encodeSingle, decodeSingle } from "./compact.js?v=f9171bedef";
 
 // A short text for a long one (cyrb53, public domain); used for names only, never to tell two contents apart.
 export function shortHash(text) {
@@ -41,7 +41,7 @@ function createHelper() {
     let best = null;
     for (const entry of workers) if (!best || entry.busy < best.busy) best = entry;
     if ((!best || best.busy > 0) && workers.length < wanted) {
-      const entry = { worker: new Worker(new URL("storageworker.js?v=4beb258973", import.meta.url), { type: "module" }), busy: 0 };
+      const entry = { worker: new Worker(new URL("storageworker.js?v=f9171bedef", import.meta.url), { type: "module" }), busy: 0 };
       entry.worker.onmessage = (event) => { const answer = waiting.get(event.data.call); waiting.delete(event.data.call); if (answer) { answer.entry.busy--; answer.resolve(event.data); endIdleSoon(); } };
       entry.worker.onerror = giveUp;
       workers.push(entry); best = entry;
