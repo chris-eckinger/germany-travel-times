@@ -9,6 +9,7 @@
   "explained": [
     {"stops": ["Centralv/Sjövägen Vittangi", "Merasjärvi"], "why": "Both stops lie in line on the road. One bus has 4 minutes for 17.8 km, the others 8 or 9; its 30 km from stop before to stop after take 25 minutes."},
     {"stops": ["Kengis väg 99", "Kassa väg 99"], "why": "Both stops lie in line on the road. One bus has 5 minutes for 17.1 km, the others 7 to 15; 24 km around it take 17 minutes."},
+    {"stops": ["Mertapalo", "Kengis väg 99"], "why": "Both stops lie in line on the road. One bus has the same minute at both, 3.4 km apart, the others 3 to 5; it reaches Pajala, 1.9 km on, 5 minutes later."},
     {"stops": ["Koskats väg 97", "Vuollerim Folkets Hus"], "why": "Both stops lie in line on the road. One bus has 5 minutes for 16.6 km, others 6, 18 or 22; 53 km around it take 48 minutes."},
     {"stops": ["Mertajärvi väg 45", "Karesuando Södra"], "why": "Both stops lie in line on the road. One evening bus has the same minute at both, 14.5 km apart, the other way takes 12; it is shown up to 12 minutes early at Karesuando Södra and Arctic Grill, and is right again at Karesuando Dosan."},
     {"stops": ["Slagnäs bensinstation", "Gasa"], "why": "Both stops lie in line on the road. One bus has 3 minutes for 13.2 km, the other way 16; 30 km around it take 35 minutes."},
