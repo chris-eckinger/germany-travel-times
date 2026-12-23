@@ -1,6 +1,6 @@
 # FlixBus and FlixTrain, for all countries
 
-State: days and links with 19 countries ready (23 December 2026, on the country files of 4994d17, Romania new), not on the site. Whether the rides may stand in one published file with the countries' (share-alike) is open.
+State: days and links with 19 countries ready (23 December 2026, on the country files of 4994d17, Romania new), not on the site. FlixBus is ODbL, so it stays in published files of its own, loaded beside the regions like the Paris/Lyon set, never written into a country's or region's file.
 
 - **Source:** [Horaires théoriques du réseau européen FlixBus et FlixTrain](https://transport.data.gouv.fr/datasets/flixbus-horaires-theoriques-du-reseau-europeen-1), Flixbus France, file of 20 December 2026, valid to 20 June 2027. Licence ODbL 1.0 (share-alike), so these files stay apart from every country's (`country-data/set-flixbus/`, credit in `set.json`).
 - **Made by** `python3 -I prep/flixbus_set.py <unpacked file> country-data country-data/set-flixbus` (about a minute). Its head gives the rules. Run it anew at every update: what a country's file has already is worked out each time.
