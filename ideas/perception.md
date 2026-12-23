@@ -119,9 +119,19 @@ Pictures of the built-in list "ESN Germany" (49 places): [stripes, laptop](perce
 - With 25 places every region changed once, from stripes to exact, and none went back. Not counted with 49.
 - With the 49 places the page also moves the map, and this test browser redraws the street map without a graphics card. That costs about a second before the stripes.
 
+**Slowed phone size** (Germany in view, one run each). Only the page itself was slowed four times. The browser does not slow the workers, which do the searching, so a slow phone will need longer than this:
+
+| places | trial | stripes everywhere | first regions exact | all exact | memory |
+|---|---|---|---|---|---|
+| 1 | off / on | – (no estimate for short lists) | 1.3 / 1.4 | 2.9 / 3.1 | 1.1 / 1.2 GB |
+| 12 | off | – | 4.3 | 8.6 | 1.4 GB |
+| 12 | on | 2.1 | 4.4 | 8.9 | 1.5 GB |
+| 49 | off | – | 7.5 | 19.4 | 1.4 GB |
+| 49 | on | 3.9 | 8.0 | 20.5 | 1.4 GB |
+
 **Long lists: which search?** The same 25 places on a laptop with the older joint search (section 6b): 29.3 s and 2.2 GB, against 11.8 s and 1.9 GB with the long lists by regions, same values. With 49 places 46.2 s against 15.5 to 16.2 s. So the joint search is not needed above 12 places.
 
-**Not there or not tested.** The estimate knows only Monday to Thursday, all connections and the usual hours, and only lists whose places all lie in its 14 countries; otherwise the page is as without the trial. No file for D-Ticket yet. A tile without any connection can get a time until the exact one comes (0.01% of the tiles for one place, by the weather session's count). A slowed or real phone and people were not tried.
+**Not there or not tested.** The estimate knows only Monday to Thursday, all connections and the usual hours, and only lists whose places all lie in its 14 countries; otherwise the page is as without the trial. No file for D-Ticket yet. A tile without any connection can get a time until the exact one comes (0.01% of the tiles for one place, by the weather session's count). A real phone and people were not tried. The full site check (`checks/site/site_check.js`) does not run on the page by regions, with or without this trial: it calls a function the page no longer has.
 
 ## 4. Failed: colour only what is already certain
 
