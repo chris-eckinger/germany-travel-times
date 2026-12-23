@@ -36,6 +36,8 @@ Thursday 7, Friday 8, Saturday 2, Sunday 3 January 2027 for all three. `prep/che
 - 20,743 tiles have neither residents nor a stop within an hour's walk. 63,953 people live more than an hour's walk from any stop in these files.
 - **42 stops on land**, the train station Āraiši among them, lay 500 m to 1.7 km from the path network and could not be reached on foot. Since 23 December they have a link of 1.25 times the straight line. All stops are reachable now.
 - Latvia has no islands with homes. 12 tiles at the Russian and Belarusian border (2 residents) lost a wrong walk on 23 December; 16 tiles (27 residents) have no walk to a stop.
+- **Walks chosen by line** (23 December, `walking/README.md`). Besides the nearest stops, a tile now also has walks to farther stops where other lines call: 1,031,100 walks instead of 977,059. Changes on foot between stops: 8,876 instead of 3,282. No walk to a stop in use is gone, none is longer.
+- **Impossible times** (repaired on 23 December): one bus had 2 minutes for the 9.7 km from Sārnate to Vecarāji. The minutes are now shared by distance between the stops around them (`even_out.py`): 2 trips on Monday to Friday and on Sunday, 1 on Saturday. All arrive at their last stop when the file says.
 - Together 24 MB, of which `border-strip.bin` 16 MB.
 
 **Clock.** The sources use Latvian time (Europe/Riga); the finished files use the German clock, one hour earlier. One or two trips per kind of day start before 01:00 and moved to the day before. `timetable.zip` keeps Latvian times.
@@ -54,6 +56,15 @@ Thursday 7, Friday 8, Saturday 2, Sunday 3 January 2027 for all three. `prep/che
 - Every trip was compared with the published files by a separate program (`check_trips.py`): all are there with the same times. 16 trips of Riga's file that stood twice are in once.
 - Trains against the operator's announcement of the winter timetable (vivi.lv, 9 December 2026): Rīga 07:01–Daugavpils 09:47, Rīga 18:20 to Liepāja, Rīga 11:45–Valga 14:05, and the trains to Aizkraukle at minutes 9 and 39 all agree.
 - Trips near 14 towns are plausible and fewer at weekends (Rīga 9,078 on a weekday, Ogre 349, Cēsis 253, Kuldīga 117).
-- `walking/check_tables.py`: no problems.
+- `checks/wrong_stations_live.py`: 0 open. `walking/check_tables.py`: no problems. New walks against the plain search in Python: 200 tiles with 961 walks and 200 stations with 260 changes on foot, no difference.
+- No tile can get slower through the new walks: every old walk to a stop in use is still there with the same time. Not measured on the page itself.
 
 Not checked: buses against an official planner.
+
+## Links
+
+**To make the links of the Baltic states again** (`LINKS.md`):
+
+- **Germany with Latvia and with Estonia** need the whole Baltic path network, not the border strip: the coach stops of Germany's file in Rīga, Tallinn and Pärnu lie far from any border and would get no walks. It is `country-data/latvia/paths/baltic.bin` on the branch `claude/country-finland-baltics` (64bbb03). Unpack it with `walking/border_strip.py unpack` into `data/<country>/work/walk_graph` after the first run, add the empty file `strip_only`, and run the pair again.
+- **Estonia with Latvia and Latvia with Lithuania:** nearer stops push 849 and 342 walks of the old link out (50 minutes to 17 hours long). `countries/finland-baltics/keep_link_walks.py <old link> <new link>` puts them back; run it last. This holds only while station numbers stay.
+- Estonia with Lithuania: no station, walk or trip in common, so there is no link.

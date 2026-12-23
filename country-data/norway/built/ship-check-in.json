@@ -1,0 +1,46 @@
+{
+ "rules": [
+  {
+   "operator": "Fjord Line",
+   "minutes": 60,
+   "source": "https://customerservice.fjordline.com/en/support/solutions/articles/103000263639-opening-and-closingtimes-for-check-in",
+   "at": {
+    "Bergen Jektevik terminal": 30,
+    "Risavika utenriksterminal": 30
+   }
+  },
+  {
+   "operator": "Hurtigruten",
+   "minutes": 15,
+   "at": {
+    "Bergen Jektevik terminal": 30
+   },
+   "source": "https://www.hurtigruten.com/en-gb/help/check-in-embarkation"
+  },
+  {
+   "operator": "Havila",
+   "minutes": 15,
+   "source": "https://www.havilavoyages.com/faq/check-in-and-boarding/check-in-and-embarkation"
+  }
+ ],
+ "found": {
+  "Fjord Line": {
+   "ships": 5,
+   "stops on the way": 12,
+   "of them cut short by the stay": 2,
+   "starts cut short by midnight": 0
+  },
+  "Hurtigruten": {
+   "ships": 9,
+   "stops on the way": 143,
+   "of them cut short by the stay": 27,
+   "starts cut short by midnight": 0
+  },
+  "Havila": {
+   "ships": 7,
+   "stops on the way": 101,
+   "of them cut short by the stay": 21,
+   "starts cut short by midnight": 0
+  }
+ }
+}

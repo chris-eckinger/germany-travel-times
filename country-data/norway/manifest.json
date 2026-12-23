@@ -1,0 +1,102 @@
+{
+ "country": "norway",
+ "days": {
+  "weekday": "20270107",
+  "friday": "20270108",
+  "saturday": "20270109/20270102",
+  "sunday": "20270103"
+ },
+ "timetable": {
+  "url": "https://developer.entur.org/stops-and-timetable-data",
+  "publisher": "Entur AS",
+  "licence": "NLOD 2.0",
+  "licence_url": "https://data.norge.no/nlod/no/2.0"
+ },
+ "bytes": 130767925,
+ "files": {
+  "border-strip.bin": {
+   "bytes": 37338367,
+   "sha256": "45c4865b51465048c9605da58799556fde0c424798580a896079452002651df1"
+  },
+  "built/change-times.bin": {
+   "bytes": 766091,
+   "sha256": "765ac9c52a9d6a868834a1b81c7e37807b3f63091733d97716507f8b4ad5f956"
+  },
+  "built/service-day-friday.bin": {
+   "bytes": 707494,
+   "sha256": "2da9b9abebe10a9ceb7dcdda93af9e3486d1eefa9b0ab04ad7a58710d77199dd"
+  },
+  "built/service-day-saturday.bin": {
+   "bytes": 249743,
+   "sha256": "70c03253300ed40f4f5555f66602490a2bf4ec7e0d9257e56211b5bc043c002e"
+  },
+  "built/service-day-sunday.bin": {
+   "bytes": 219902,
+   "sha256": "d15f97399b9c611dfa80fd8e038bb6e227e8df8e86a257727a14ba63069ae8e6"
+  },
+  "built/service-day-weekday.bin": {
+   "bytes": 693014,
+   "sha256": "6294ece9c004a261fd3030c5ce3a4ab9cb9302874b13f125b76d1e7b29888dea"
+  },
+  "built/station-ids.txt.gz": {
+   "bytes": 137499,
+   "sha256": "06209207a7c713e1225db4e343fb8c6b6cc9d5f88d90d01ed9bede6aa5e1f6e7"
+  },
+  "built/stations.bin": {
+   "bytes": 657473,
+   "sha256": "4503381f0de87a0d73d7022194b39ba2a512ac2cef091bff0469a3a98eba6362"
+  },
+  "built/trip-facts-friday.tsv.gz": {
+   "bytes": 743421,
+   "sha256": "910e3ac09f079e6c9e60a002b59cd0bc312da57538db6439d1a99dff78780036"
+  },
+  "built/trip-facts-saturday.tsv.gz": {
+   "bytes": 427540,
+   "sha256": "731541595cb680ac0c0fba4c0db7a081fdb54505ec98493e4ef8f02fdebda217"
+  },
+  "built/trip-facts-sunday.tsv.gz": {
+   "bytes": 347053,
+   "sha256": "224d9ae6bad79c10b93359b59955ddcb8b6397fce9e33017b3b5495327fe5296"
+  },
+  "built/trip-facts-weekday.tsv.gz": {
+   "bytes": 736407,
+   "sha256": "7bb567fb4bc9cb9bd88fb0ee711c9cc540fa5d9906e43a1dc1ce21bb45b62a7b"
+  },
+  "land.geojson.gz": {
+   "bytes": 8248256,
+   "sha256": "e9bc66e11c936a5a6d686c5e70cea9f8870d33bb32c78c5aa415b9033a363911"
+  },
+  "tiles/coarse-000.bin": {
+   "bytes": 8603008,
+   "sha256": "47946bad488067ea4638b3ec339a41358cc4ed98928d48ba3a8e8a082570930d"
+  },
+  "tiles/coarse-001.bin": {
+   "bytes": 5374503,
+   "sha256": "2bd1fe172eadf9f0a3bacbbbdc9b507fe2ee4e423cc64c9e0ca583ead4006858"
+  },
+  "tiles/footpaths.bin": {
+   "bytes": 334121,
+   "sha256": "243dab854e4685d30ec6885dbe24488acc5f3b348cac586a96cf2d3d59376873"
+  },
+  "tiles/split-000.bin": {
+   "bytes": 5952090,
+   "sha256": "d70ad97118a2a57c456206275bea02f6f033c40298c5d88e03c3b7f8abf443d2"
+  },
+  "tiles/tiles.json": {
+   "bytes": 802,
+   "sha256": "5f5381a844017fa84ad39138f477e7fa0467ec17fe579cbc918310698ecea3f3"
+  },
+  "tiles_on_land.tar.xz": {
+   "bytes": 10605924,
+   "sha256": "d5dd9538b119ddb292bc89cf706585a64b62d0c2f7723e7564ad26394f730819"
+  },
+  "timetable.zip": {
+   "bytes": 49925488,
+   "sha256": "06e64154e100a5abb5fa5fd7fa1c27706f04d7e106ea421684650a217ae6eb32"
+  },
+  "built/ship-check-in.json": {
+   "bytes": 1067,
+   "sha256": "89ff9cca4b73e4d74f7f570910fa386c8b44773612f7f88ac9f5cc3c40f6a4ea"
+  }
+ }
+}

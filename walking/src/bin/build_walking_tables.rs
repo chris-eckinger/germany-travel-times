@@ -1,7 +1,8 @@
 //! Builds the walking tables on real paths (TECHNICAL-NOTES.md, section 4.6):
 //!   1. for every tile its access list: all stations within 800 m and, for each kind of day among the stations served on it,
 //!      the 3 nearest beyond and the nearest train station (walking/README.md);
-//!   2. for every station its footpath neighbours within 500 m.
+//!   2. for every station its footpath neighbours within 500 m;
+//!   3. with <stations.bin>.lines beside the stations (station_lines): farther stops and footpaths where a line calls that calls at no nearer one.
 //!
 //! Usage: build_walking_tables <graph folder> <tiles.bin> <stations.bin> <output folder> [--option value ...]
 //!
@@ -15,12 +16,15 @@ use std::collections::{BinaryHeap, HashMap};
 use std::io::Write;
 use std::path::Path;
 use std::time::Instant;
-use walking::{distance_centimetres, read_array, write_array, PointGrid, WalkGraph, MISSING_COORDINATE};
+use walking::{distance_centimetres, read_array, write_array, PointGrid, SeenLines, StationLines, WalkGraph, MISSING_COORDINATE};
 
 const KIND_WITHIN: u8 = 1; // within the access distance (800 m)
 const KIND_NEAREST_BEYOND: u8 = 2; // one of the nearest few beyond it
 const KIND_NEAREST_TRAIN: u8 = 4; // the nearest train station
 const KIND_STRAIGHT_LINE: u8 = 8; // straight line times detour factor, not a real path
+const KIND_BY_LINE: u8 = 16; // farther, but a line calls there that calls at no nearer station of the list
+const KIND_AROUND_POINT: u8 = 32; // a stop near a point where nobody may get on or off, which the old list had as a way there
+const POINT_LIMIT_CENTIMETRES: u32 = 1_000_000; // how far around a point where nobody may get on or off its tiles are looked for
 const NOT_SNAPPED: u16 = u16::MAX;
 const UNREACHED: u32 = u32::MAX;
 const KINDS_OF_DAY: usize = 4; // Monday–Thursday, Friday, Saturday, Sunday: the bits of `served_days` (prep/README.md)
@@ -40,7 +44,14 @@ struct Settings {
     tiles_per_part: usize,
     tile_pair_limit_centimetres: f64,
     ticket_lists: bool,
+    search_nodes: usize,
     island_component_nodes: u32,
+    without_lines: bool,
+    line_centimetres: u32,
+    line_train_centimetres: u32,
+    line_footpath_centimetres: u32,
+    line_far_centimetres: u32,
+    few_lines: usize,
 }
 
 fn read_settings(arguments: &[String]) -> Settings {
@@ -48,7 +59,7 @@ fn read_settings(arguments: &[String]) -> Settings {
     let mut position = 0;
     while position < arguments.len() {
         let name = arguments[position].strip_prefix("--").expect("options start with --").to_string();
-        if name == "old-limit-rule" || name == "one-list-for-all-days" || name == "ticket-lists" {
+        if name == "old-limit-rule" || name == "one-list-for-all-days" || name == "ticket-lists" || name == "without-lines" {
             options.insert(name, "1".to_string());
             position += 1;
         } else {
@@ -72,7 +83,14 @@ fn read_settings(arguments: &[String]) -> Settings {
         tiles_per_part: number("tiles-per-part", 60_000.0) as usize,
         tile_pair_limit_centimetres: number("tile-pair-metres", 0.0) * 100.0,
         ticket_lists: number("ticket-lists", 0.0) != 0.0,
+        search_nodes: number("search-nodes", 100_000.0) as usize,
         island_component_nodes: number("island-component-nodes", 0.0) as u32,
+        without_lines: number("without-lines", 0.0) != 0.0,
+        line_centimetres: (number("line-metres", 2_000.0) * 100.0) as u32,
+        line_train_centimetres: (number("line-train-metres", 4_000.0) * 100.0) as u32,
+        line_footpath_centimetres: (number("line-footpath-metres", 1_000.0) * 100.0) as u32,
+        line_far_centimetres: (number("line-far-metres", 4_000.0) * 100.0) as u32,
+        few_lines: number("few-lines", 20.0) as usize,
     };
     assert!(options.is_empty(), "unknown options: {:?}", options.keys());
     settings
@@ -118,6 +136,75 @@ fn components(graph: &WalkGraph) -> (Vec<u32>, Vec<u32>) {
     }
     let sizes = (0..node_count).map(|node| root_size[parent[node] as usize]).collect();
     (parent, sizes)
+}
+
+/// The same network with fewer nodes: dead ends without a station or tile are cut off, and the bends of a path become one edge.
+/// All distances between the `keep` nodes (bits) stay exactly the same. Returns the graph and the new number of every node (UNREACHED: gone).
+fn without_bends(graph: &WalkGraph, keep: &[u64]) -> (WalkGraph, Vec<u32>) {
+    let node_count = graph.node_count();
+    let slots = |node: usize| graph.edge_offsets[node] as usize..graph.edge_offsets[node + 1] as usize;
+    let is_kept = |node: usize| keep[node / 64] >> (node % 64) & 1 == 1;
+    let mut degree: Vec<u32> = (0..node_count).into_par_iter().map(|node| slots(node).filter(|&slot| graph.edge_targets[slot] as usize != node).count() as u32).collect();
+    let mut dead_ends: Vec<u32> = (0..node_count as u32).filter(|&node| degree[node as usize] == 1 && !is_kept(node as usize)).collect();
+    while let Some(node) = dead_ends.pop() {
+        if degree[node as usize] != 1 {
+            continue;
+        }
+        degree[node as usize] = 0;
+        for slot in slots(node as usize) {
+            let other = graph.edge_targets[slot] as usize;
+            if other != node as usize && degree[other] > 0 {
+                degree[other] -= 1;
+                if degree[other] == 1 && !is_kept(other) {
+                    dead_ends.push(other as u32);
+                }
+            }
+        }
+    }
+    let stays = |node: usize| is_kept(node) || degree[node] > 2;
+    let mut number = vec![UNREACHED; node_count];
+    let old: Vec<u32> = (0..node_count as u32).filter(|&node| stays(node as usize)).collect();
+    for (new, &node) in old.iter().enumerate() {
+        number[node as usize] = new as u32;
+    }
+    let edges: Vec<Vec<(u32, u32)>> = old
+        .par_iter()
+        .map(|&start| {
+            let mut found = Vec::new();
+            for first in slots(start as usize) {
+                let (mut before, mut node, mut centimetres) = (start as usize, graph.edge_targets[first] as usize, graph.edge_centimetres[first]);
+                while node != start as usize && !stays(node) && degree[node] == 2 {
+                    let open = |slot: &usize| { let other = graph.edge_targets[*slot] as usize; other != node && (degree[other] > 0 || is_kept(other)) };
+                    let Some(next) = slots(node).filter(open).find(|&slot| graph.edge_targets[slot] as usize != before) else { node = start as usize; break };
+                    centimetres += graph.edge_centimetres[next];
+                    before = node;
+                    node = graph.edge_targets[next] as usize;
+                }
+                if node != start as usize && stays(node) {
+                    found.push((number[node], centimetres));
+                }
+            }
+            found.sort_unstable();
+            found.dedup_by_key(|edge| edge.0);                    // of two ways between the same two nodes the shorter one
+            found
+        })
+        .collect();
+    let mut edge_offsets = Vec::with_capacity(old.len() + 1);
+    edge_offsets.push(0u32);
+    let (mut edge_targets, mut edge_centimetres) = (Vec::new(), Vec::new());
+    for list in &edges {
+        edge_targets.extend(list.iter().map(|edge| edge.0));
+        edge_centimetres.extend(list.iter().map(|edge| edge.1));
+        edge_offsets.push(edge_targets.len() as u32);
+    }
+    let smaller = WalkGraph {
+        node_latitude: old.iter().map(|&node| graph.node_latitude[node as usize]).collect(),
+        node_longitude: old.iter().map(|&node| graph.node_longitude[node as usize]).collect(),
+        edge_offsets,
+        edge_targets,
+        edge_centimetres,
+    };
+    (smaller, number)
 }
 
 /// Which stations (or tiles) sit on which graph node.
@@ -338,6 +425,18 @@ fn main() {
     // Bit d: the station has a hop on kind of day d. With --one-list-for-all-days every station counts as served on every day.
     let station_served: Vec<u8> = station_records.iter().map(|record| if settings.one_list_for_all_days { 15 } else { (record[2] >> 1 & 15) as u8 }).collect();
 
+    // Chosen by line: needs the file that station_lines writes beside the stations. Without it nothing is silently built the old way.
+    let lines_path = StationLines::path_beside(Path::new(&arguments[3]));
+    let lines = if settings.without_lines || settings.ticket_lists {
+        None
+    } else {
+        assert!(lines_path.exists(), "{} is missing: walking/make_station_input.py writes it (or --without-lines for the old lists)", lines_path.display());
+        let lines = StationLines::read(&lines_path);
+        assert!(lines.offsets.len() == station_count + 1, "{} belongs to other stations", lines_path.display());
+        Some(lines)
+    };
+    let line_count = lines.as_ref().map_or(0, |lines| lines.line_count());
+
     let graph = WalkGraph::read(graph_folder);
     let node_count = graph.node_count();
     eprintln!("{:.0} s: graph read, {} nodes, {} directed edges", start.elapsed().as_secs_f64(), node_count, graph.edge_targets.len());
@@ -385,6 +484,22 @@ fn main() {
         "{:.0} s: snapped {} of {} stations and {} of {} tiles; {} nodes not used for snapping",
         start.elapsed().as_secs_f64(), snapped_station_count, station_count, snapped_tile_count, tile_count, unusable_node_count
     );
+
+    write_array(&output_folder.join("tile_nodes.bin"), &tile_node); // u32 per tile: its node in the graph as read, 4294967295 = none (for sea_walks.py, pack_own_tables.py)
+    let mut keep = vec![0u64; node_count / 64 + 1];
+    for &node in station_node.iter().chain(&tile_node).filter(|&&node| node != UNREACHED) {
+        keep[node as usize / 64] |= 1 << (node % 64);
+    }
+    let all_node_count = node_count;
+    let full_graph = graph;
+    let (graph, number) = without_bends(&full_graph, &keep);
+    drop(full_graph);
+    let node_count = graph.node_count();
+    let renumbered = |nodes: Vec<u32>| -> Vec<u32> { nodes.into_iter().map(|node| if node == UNREACHED { UNREACHED } else { number[node as usize] }).collect() };
+    let (station_node, tile_node) = (renumbered(station_node), renumbered(tile_node));
+    drop(number);
+    drop(keep);
+    eprintln!("{:.0} s: {} nodes and {} directed edges without the bends and the empty dead ends", start.elapsed().as_secs_f64(), node_count, graph.edge_targets.len());
 
     // --ticket-lists: only the walks to stations served with the Deutschlandticket (bits 5 to 8 of the flags, by kind of day), however far
     // up to 24 hours: the nearest few beyond the access distance and the nearest train station. Written: ticket.bin, records of
@@ -435,29 +550,47 @@ fn main() {
     let added_snap = |centimetres: u32| if settings.old_limit_rule { centimetres } else { 0 };
 
     // Footpaths between stations.
-    let footpaths: Vec<Vec<(u32, u32)>> = (0..station_count)
+    let footpath_limit = if lines.is_some() { settings.footpath_centimetres.max(settings.line_footpath_centimetres) } else { settings.footpath_centimetres };
+    let mut footpaths: Vec<Vec<(u32, u32)>> = (0..station_count)
         .into_par_iter()
         .map_init(
-            || Search::new(node_count),
-            |search, station| {
+            || (Search::new(node_count), SeenLines::new(line_count)),
+            |(search, seen), station| {
                 let mut neighbours = Vec::new();
                 if station_node[station] == UNREACHED {
                     return neighbours;
                 }
-                search.run(&graph, station_node[station], counted_snap(station_snap[station]), settings.footpath_centimetres, |node, centimetres| {
+                search.run(&graph, station_node[station], counted_snap(station_snap[station]), footpath_limit, |node, centimetres| {
                     for &(_, other) in stations_at_node.at(node) {
                         let total = centimetres + counted_snap(station_snap[other as usize]);
-                        if other as usize != station && total <= settings.footpath_centimetres {
+                        if other as usize != station && total <= footpath_limit {
                             neighbours.push((total + added_snap(station_snap[station]) + added_snap(station_snap[other as usize]), other));
                         }
                     }
                     true
                 });
                 neighbours.sort_unstable();
+                if let Some(lines) = &lines {
+                    // Beyond the ordinary limit only where a line calls that calls neither here nor at a nearer stop of the list.
+                    seen.clear();
+                    seen.add(lines, station);
+                    neighbours.retain(|&(centimetres, other)| seen.add(lines, other as usize) || centimetres <= settings.footpath_centimetres);
+                }
                 neighbours
             },
         )
         .collect();
+    if lines.is_some() {
+        // A footpath that one end needs leads both ways.
+        let back: Vec<(u32, u32, u32)> = footpaths.iter().enumerate().flat_map(|(station, neighbours)| neighbours.iter().filter(|entry| entry.0 > settings.footpath_centimetres).map(move |&(centimetres, other)| (other, centimetres, station as u32))).collect();
+        for (station, centimetres, other) in back {
+            footpaths[station as usize].push((centimetres, other));
+        }
+        footpaths.par_iter_mut().for_each(|neighbours| {
+            neighbours.sort_unstable();
+            neighbours.dedup();
+        });
+    }
     let mut footpath_offsets = vec![0u32];
     let mut footpath_station = Vec::new();
     let mut footpath_seconds = Vec::new();
@@ -477,7 +610,6 @@ fn main() {
     );
     let stations_with_footpath = footpaths.iter().filter(|neighbours| !neighbours.is_empty()).count();
     eprintln!("{:.0} s: footpaths done, {} directed pairs, {} stations have at least one", start.elapsed().as_secs_f64(), footpath_station.len(), stations_with_footpath);
-    drop(footpaths);
 
     // Nearest train station for every node, for each kind of day among the train stations served on it.
     let station_counted_snap: Vec<u32> = station_snap.iter().map(|&centimetres| counted_snap(centimetres)).collect();
@@ -520,18 +652,17 @@ fn main() {
         }
         entries.sort_unstable();
     };
-    let access_lists: Vec<Vec<(u32, u32, u8)>> = (0..tile_count)
-        .into_par_iter()
-        .map_init(
-            || Search::new(node_count),
-            |search, tile| {
+    // One search per tile. With `most_nodes` it gives up (None) once it has seen that many nodes, and `known` may hold stations found another way:
+    // the nearest FOUND_PER_DAY of the tile's node for every kind of day, complete unless marked.
+    let search_from_tile = |search: &mut Search, tile: usize, most_nodes: usize, known: Option<&Vec<(u32, u32)>>| -> Option<Vec<(u32, u32, u8)>> {
                 let mut entries: Vec<(u32, u32, u8)> = Vec::new();
                 if tile_node[tile] == UNREACHED {
                     straight_line_entries(tile, 15, &mut entries);
-                    return entries;
+                    return Some(entries);
                 }
                 let own_snap = tile_snap[tile];
-                let mut candidates: Vec<(u32, u32)> = Vec::new();
+                let mut candidates: Vec<(u32, u32)> = known.cloned().unwrap_or_default();
+                let (mut seen, mut given_up) = (0usize, false);
                 let mut nearest_beyond: [Vec<u32>; KINDS_OF_DAY] = Default::default();
                 // No distance limit: the search ends when, for every kind of day, the nearest few beyond the access distance are found, or the network ends.
                 search.run(&graph, tile_node[tile], counted_snap(own_snap), UNREACHED - 1, |node, centimetres| {
@@ -539,7 +670,15 @@ fn main() {
                     if centimetres > settings.access_centimetres && nearest_beyond.iter().all(|found| found.len() >= settings.nearest_beyond_count && found[settings.nearest_beyond_count - 1] <= centimetres) {
                         return false;
                     }
+                    seen += 1;
+                    if centimetres > settings.access_centimetres && (known.is_some() || seen > most_nodes) {
+                        given_up = known.is_none();
+                        return false;
+                    }
                     for &(_, station) in stations_at_node.at(node) {
+                        if lines.is_some() && station_served[station as usize] == 0 {
+                            continue; // nobody can get on or off there
+                        }
                         let total = centimetres + counted_snap(station_snap[station as usize]);
                         candidates.push((total, station));
                         if total > settings.access_centimetres {
@@ -552,6 +691,9 @@ fn main() {
                     }
                     true
                 });
+                if given_up {
+                    return None;
+                }
                 entries = apply_access_rule(candidates, &station_served, 15, &settings);
                 for entry in entries.iter_mut() {
                     entry.0 += added_snap(own_snap) + added_snap(station_snap[entry.1 as usize]);
@@ -569,11 +711,205 @@ fn main() {
                 if served_days != 15 {
                     straight_line_entries(tile, 15 & !served_days, &mut entries);
                 }
-                entries
-            },
-        )
+                Some(entries)
+    };
+    let first_try: Vec<Option<Vec<(u32, u32, u8)>>> = (0..tile_count)
+        .into_par_iter()
+        .map_init(|| Search::new(node_count), |search, tile| search_from_tile(search, tile, settings.search_nodes, None))
         .collect();
+    let open_tiles: Vec<usize> = (0..tile_count).filter(|&tile| first_try[tile].is_none()).collect();
+    eprintln!("{:.0} s: {} tiles need a longer search", start.elapsed().as_secs_f64(), open_tiles.len());
+    // Far from the next stations (no service on Sundays, an area without timetables) every search would cross half the country. For these tiles one
+    // search from all stations at once, per kind of day, gives the same stations.
+    let mut access_lists: Vec<Vec<(u32, u32, u8)>> = first_try.into_iter().map(Option::unwrap_or_default).collect();
+    if !open_tiles.is_empty() {
+        let wanted = settings.nearest_beyond_count + 1;                  // one more than wanted: a station within the access distance does not count
+        let mut known: Vec<Vec<(u32, u32)>> = vec![Vec::new(); open_tiles.len()];
+        let mut incomplete = vec![false; open_tiles.len()];
+        for day in 0..KINDS_OF_DAY {
+            let served: Vec<u8> = station_served.iter().map(|days| days >> day & 1).collect();
+            let (first_label, labels) = nearest_stations_per_node(&graph, &station_node, &station_counted_snap, &served, wanted as u8, UNREACHED - 1);
+            for (place, &tile) in open_tiles.iter().enumerate() {
+                let (mut label, mut found, mut beyond) = (first_label[tile_node[tile] as usize], 0, 0);
+                while label != UNREACHED {
+                    let (station, centimetres, next) = labels[label as usize];
+                    let total = centimetres + counted_snap(tile_snap[tile]);
+                    known[place].push((total, station));
+                    found += 1;
+                    beyond += (total > settings.access_centimetres) as usize;
+                    label = next;
+                }
+                incomplete[place] |= found >= wanted && beyond < settings.nearest_beyond_count;
+            }
+            eprintln!("{:.0} s: kind of day {} done, {} walks", start.elapsed().as_secs_f64(), day, labels.len());
+        }
+        let lists: Vec<Vec<(u32, u32, u8)>> = open_tiles
+            .par_iter()
+            .enumerate()
+            .map_init(|| Search::new(node_count), |search, (place, &tile)| search_from_tile(search, tile, usize::MAX, if incomplete[place] { None } else { Some(&known[place]) }).unwrap())
+            .collect();
+        eprintln!("{:.0} s: {} of them had to be searched one by one after all", start.elapsed().as_secs_f64(), incomplete.iter().filter(|&&open| open).count());
+        for (tile, list) in open_tiles.into_iter().zip(lists) {
+            access_lists[tile] = list;
+        }
+    }
     eprintln!("{:.0} s: access lists done", start.elapsed().as_secs_f64());
+
+    // Farther stops by line: up to line-metres every stop, up to line-train-metres train stations, if a line calls there that calls at no nearer
+    // stop of the list. While a list has fewer than few-lines lines, every stop up to line-far-metres. One search from every stop, as there are
+    // fewer of them than tiles.
+    if let Some(lines) = &lines {
+        let tiles_at_node = NodeOccupants::build(node_count, &tile_node);
+        // Per tile the walks (centimetres, station) longer than `from` and at most `limit_of(station)`, for the tiles that take part.
+        let collect = |takes_part: &(dyn Fn(usize) -> bool + Sync), from: u32, limit_of: &(dyn Fn(usize) -> u32 + Sync)| -> (Vec<usize>, Vec<(u32, u32)>) {
+            let reached: Vec<Vec<(u32, u32)>> = (0..station_count)
+                .into_par_iter()
+                .map_init(
+                    || Search::new(node_count),
+                    |search, station| {
+                        let (mut tiles, limit) = (Vec::new(), limit_of(station));
+                        if station_node[station] == UNREACHED || station_served[station] == 0 || limit <= from {
+                            return tiles;
+                        }
+                        search.run(&graph, station_node[station], station_snap[station], limit, |node, centimetres| {
+                            for &(_, tile) in tiles_at_node.at(node) {
+                                let total = centimetres.saturating_add(tile_snap[tile as usize]);
+                                if total > from && total <= limit && takes_part(tile as usize) {
+                                    tiles.push((tile, total));
+                                }
+                            }
+                            true
+                        });
+                        tiles.shrink_to_fit();
+                        tiles
+                    },
+                )
+                .collect();
+            let mut offsets = vec![0usize; tile_count + 1];
+            for &(tile, _) in reached.iter().flatten() {
+                offsets[tile as usize + 1] += 1;
+            }
+            for tile in 0..tile_count {
+                offsets[tile + 1] += offsets[tile];
+            }
+            let (mut next, mut candidates) = (offsets.clone(), vec![(0u32, 0u32); offsets[tile_count]]);
+            for (station, tiles) in reached.into_iter().enumerate() {
+                for (tile, centimetres) in tiles {
+                    candidates[next[tile as usize]] = (centimetres, station as u32);
+                    next[tile as usize] += 1;
+                }
+            }
+            (offsets, candidates)
+        };
+        let near_limit = |station: usize| if station_is_train[station] { settings.line_train_centimetres } else { settings.line_centimetres };
+        let (offsets, candidates) = collect(&|_| true, settings.access_centimetres, &near_limit);
+        let has_few: Vec<bool> = (0..tile_count)
+            .into_par_iter()
+            .map_init(
+                || SeenLines::new(line_count),
+                |seen, tile| {
+                    if settings.few_lines == 0 {
+                        return false;
+                    }
+                    seen.clear();
+                    // Only what is nearer than the far stops counts: a train station far away may have many lines.
+                    for &(centimetres, station) in access_lists[tile].iter().map(|entry| (entry.0, entry.1)).collect::<Vec<_>>().iter().chain(&candidates[offsets[tile]..offsets[tile + 1]]) {
+                        if centimetres <= settings.line_centimetres {
+                            seen.add(lines, station as usize);
+                        }
+                    }
+                    seen.count() < settings.few_lines
+                },
+            )
+            .collect();
+        let (far_offsets, far_candidates) = if settings.few_lines > 0 {
+            collect(&|tile| has_few[tile], settings.line_centimetres, &|station| if station_is_train[station] { 0 } else { settings.line_far_centimetres })
+        } else {
+            (vec![0; tile_count + 1], Vec::new())
+        };
+        // A point where nobody may get on or off was still a way: a walk from the list may go on along one footpath. Where the old rule would have
+        // listed such a point, the stops around it come into the list themselves, or a time could get longer without it.
+        let mut around_points: Vec<(u32, u32, u32)> = (0..station_count)
+            .into_par_iter()
+            .filter(|&point| station_served[point] == 0 && station_node[point] != UNREACHED)
+            .map_init(
+                || Search::new(node_count),
+                |search, point| {
+                    let mut found = Vec::new();
+                    let stops: Vec<(u32, u32)> = footpaths[point].iter().copied().filter(|&(centimetres, stop)| centimetres <= settings.footpath_centimetres && station_served[stop as usize] != 0).collect();
+                    search.run(&graph, station_node[point], station_snap[point], if stops.is_empty() { 0 } else { POINT_LIMIT_CENTIMETRES }, |node, centimetres| {
+                        for &(_, tile) in tiles_at_node.at(node) {
+                            let total = centimetres.saturating_add(tile_snap[tile as usize]);
+                            let nearer_than = |kind: u8| access_lists[tile as usize].iter().any(|entry| entry.2 & kind != 0 && entry.0 >= total);
+                            if total <= settings.access_centimetres || nearer_than(KIND_NEAREST_BEYOND) || station_is_train[point] && nearer_than(KIND_NEAREST_TRAIN) {
+                                found.extend(stops.iter().map(|&(centimetres, stop)| (tile, stop, total + centimetres)));
+                            }
+                        }
+                        true
+                    });
+                    found
+                },
+            )
+            .flatten()
+            .collect();
+        around_points.par_sort_unstable();
+        around_points.dedup_by_key(|entry| (entry.0, entry.1));
+        let before: usize = access_lists.iter().map(|entries| entries.len()).sum();
+        access_lists.par_iter_mut().enumerate().for_each_init(
+            || SeenLines::new(line_count),
+            |seen, (tile, entries)| {
+                let mut found = candidates[offsets[tile]..offsets[tile + 1]].to_vec();
+                let far = &far_candidates[far_offsets[tile]..far_offsets[tile + 1]];
+                let around = &around_points[around_points.partition_point(|entry| (entry.0 as usize) < tile)..];
+                let around = &around[..around.partition_point(|entry| entry.0 as usize == tile)];
+                for &(_, stop, centimetres) in around {
+                    if !found.iter().any(|entry| entry.1 == stop) {
+                        // Farther than the limits by line. The way itself where it was looked for, else the way past the point.
+                        found.push((far.iter().find(|entry| entry.1 == stop).map_or(centimetres, |entry| entry.0), stop));
+                    }
+                }
+                // From near to far through the list and the stops found: `choose` says as what a stop comes in, if at all.
+                let mut merge = |mut found: Vec<(u32, u32)>, choose: &dyn Fn(&mut SeenLines, u32, u32) -> Option<u8>| {
+                    if found.is_empty() {
+                        return;
+                    }
+                    found.sort_unstable();
+                    seen.clear();
+                    let (own, mut at) = (std::mem::take(entries), 0);
+                    for (centimetres, station) in found {
+                        while at < own.len() && (own[at].0, own[at].1) <= (centimetres, station) {
+                            seen.add(lines, own[at].1 as usize);
+                            entries.push(own[at]);
+                            at += 1;
+                        }
+                        if !own.iter().any(|entry| entry.1 == station) {
+                            if let Some(kind) = choose(seen, centimetres, station) {
+                                entries.push((centimetres, station, kind));
+                            }
+                        }
+                    }
+                    entries.extend_from_slice(&own[at..]);
+                };
+                merge(found, &|seen, centimetres, station| {
+                    if centimetres <= near_limit(station as usize) && seen.add(lines, station as usize) {
+                        Some(KIND_BY_LINE)
+                    } else if around.iter().any(|entry| entry.1 == station) {
+                        Some(KIND_AROUND_POINT)
+                    } else {
+                        None
+                    }
+                });
+                // Only then the farther stops of a list with few lines: they come on top and take no other stop's place.
+                merge(far.to_vec(), &|seen, _, station| {
+                    (seen.count() < settings.few_lines && seen.add(lines, station as usize)).then_some(KIND_BY_LINE)
+                });
+            },
+        );
+        eprintln!(
+            "{:.0} s: {} walks to farther stops looked at, {} chosen by line, {} before; longest list {}",
+            start.elapsed().as_secs_f64(), candidates.len() + far_candidates.len(), access_lists.iter().map(|entries| entries.len()).sum::<usize>() - before, before, access_lists.iter().map(|entries| entries.len()).max().unwrap_or(0)
+        );
+    }
 
     // Tile files, in parts.
     let mut part_summaries = Vec::new();
@@ -620,7 +956,6 @@ fn main() {
         }
     }
     write_array(&output_folder.join("measure_tile_station.bin"), &detour_rows);
-    write_array(&output_folder.join("tile_nodes.bin"), &tile_node); // u32 per tile: its graph node, 4294967295 = none (for pack_own_tables.py)
 
     // Optional measurement: real path distance against straight-line distance, tile to tile.
     if settings.tile_pair_limit_centimetres > 0.0 {
@@ -661,11 +996,12 @@ fn main() {
     let entry_count: usize = access_lists.iter().map(|entries| entries.len()).sum();
     let count_tiles = |test: &dyn Fn(&Vec<(u32, u32, u8)>) -> bool| access_lists.iter().filter(|entries| test(entries)).count();
     let summary = format!(
-        "{{\n  \"settings\": {{\"access_metres\": {}, \"nearest_beyond_count\": {}, \"train_station_limit_metres\": {}, \"footpath_metres\": {}, \"walking_kilometres_per_hour\": {}, \"detour_factor_for_straight_line\": {}, \"minimum_component_nodes\": {}, \"tile_snap_limit_metres\": {}, \"station_snap_limit_metres\": {}, \"old_limit_rule\": {}, \"one_list_for_all_days\": {}, \"island_component_nodes\": {}}},\n  \"graph_nodes\": {},\n  \"graph_nodes_not_used_for_snapping\": {},\n  \"stations\": {},\n  \"stations_snapped\": {},\n  \"train_stations\": {},\n  \"footpath_directed_pairs\": {},\n  \"stations_with_footpath\": {},\n  \"tiles\": {},\n  \"tiles_snapped\": {},\n  \"access_entries\": {},\n  \"tiles_with_station_within_access_distance\": {},\n  \"tiles_with_train_station\": {},\n  \"tiles_straight_line\": {},\n  \"tiles_without_entries\": {},\n  \"seconds\": {:.0},\n  \"tile_parts\": [\n    {}\n  ]\n}}\n",
+        "{{\n  \"settings\": {{\"access_metres\": {}, \"nearest_beyond_count\": {}, \"train_station_limit_metres\": {}, \"footpath_metres\": {}, \"walking_kilometres_per_hour\": {}, \"detour_factor_for_straight_line\": {}, \"minimum_component_nodes\": {}, \"tile_snap_limit_metres\": {}, \"station_snap_limit_metres\": {}, \"old_limit_rule\": {}, \"one_list_for_all_days\": {}, \"island_component_nodes\": {}, \"by_line\": {}, \"line_metres\": {}, \"line_train_metres\": {}, \"line_footpath_metres\": {}, \"line_far_metres\": {}, \"few_lines\": {}}},\n  \"graph_nodes\": {},\n  \"graph_nodes_not_used_for_snapping\": {},\n  \"stations\": {},\n  \"stations_snapped\": {},\n  \"train_stations\": {},\n  \"footpath_directed_pairs\": {},\n  \"stations_with_footpath\": {},\n  \"tiles\": {},\n  \"tiles_snapped\": {},\n  \"access_entries\": {},\n  \"tiles_with_station_within_access_distance\": {},\n  \"tiles_with_train_station\": {},\n  \"tiles_straight_line\": {},\n  \"tiles_without_entries\": {},\n  \"seconds\": {:.0},\n  \"tile_parts\": [\n    {}\n  ]\n}}\n",
         settings.access_centimetres / 100, settings.nearest_beyond_count, settings.train_limit_centimetres / 100, settings.footpath_centimetres / 100,
         settings.walking_centimetres_per_second * 3600.0 / 100_000.0, settings.detour_factor, settings.minimum_component_nodes,
         settings.tile_snap_limit_centimetres / 100.0, settings.station_snap_limit_centimetres / 100.0, settings.old_limit_rule, settings.one_list_for_all_days, settings.island_component_nodes,
-        node_count, unusable_node_count, station_count, snapped_station_count, station_is_train.iter().filter(|&&train| train).count(),
+        lines.is_some(), settings.line_centimetres / 100, settings.line_train_centimetres / 100, settings.line_footpath_centimetres / 100, settings.line_far_centimetres / 100, settings.few_lines,
+        all_node_count, unusable_node_count, station_count, snapped_station_count, station_is_train.iter().filter(|&&train| train).count(),
         footpath_station.len(), stations_with_footpath, tile_count, snapped_tile_count, entry_count,
         count_tiles(&|entries| entries.iter().any(|entry| entry.2 & KIND_WITHIN != 0)),
         count_tiles(&|entries| entries.iter().any(|entry| entry.2 & KIND_NEAREST_TRAIN != 0)),

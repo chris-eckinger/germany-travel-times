@@ -1,0 +1,313 @@
+{
+ "country": "cyprus",
+ "stations": 4310,
+ "train_stations": 0,
+ "days": {
+  "weekday": {
+   "date": 20270107,
+   "trips": 5679,
+   "hops": 151286
+  },
+  "friday": {
+   "date": 20270108,
+   "trips": 5722,
+   "hops": 153264
+  },
+  "saturday": {
+   "date": 20270102,
+   "trips": 4345,
+   "hops": 120587
+  },
+  "sunday": {
+   "date": 20270103,
+   "trips": 3372,
+   "hops": 92355
+  }
+ },
+ "tiles": {
+  "coarse": 11382,
+  "fine": 31115,
+  "least_residents": 20,
+  "shared_with_first": 0,
+  "centre_in_the_sea": 246,
+  "residents": 1271405,
+  "residents_outside_the_tiles": 0,
+  "left_out_as_water": 7,
+  "coarse_without_residents_or_stop_within_800_m": 2904,
+  "coarse_with_stop_within_800_m": 1153,
+  "tiles_without_any_station": 277,
+  "residents_of_fine_tiles": 1244586,
+  "residents_of_fine_tiles_with_stop_within_800_m": 698084
+ },
+ "walking_paths": {
+  "source": "OpenStreetMap, cut out of the Europe extract of Geofabrik (GWDG mirror)",
+  "licence": "ODbL, © OpenStreetMap contributors",
+  "walkable_ways": 191559,
+  "nodes": 1786732,
+  "undirected_edges": 1869024,
+  "total_kilometres": 48049
+ },
+ "residents": {
+  "source": "Kontur Population, release of 1 November 2023",
+  "licence": "CC BY 4.0"
+ },
+ "sources": [
+  {
+   "id": "nicosia",
+   "name": "Nicosia (NPT)",
+   "file": "nicosia.zip",
+   "url": "https://motionbuscard.org.cy/opendata/downloadfile?file=GTFS%5C9_google_transit.zip&rel=True",
+   "page": "https://traffic4cyprus.org.cy/dataset/publictransportstatic",
+   "cleared": true,
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+   "stops_without_walks": [
+    "9152"
+   ],
+   "days": {
+    "weekday": "20261229",
+    "friday": "20270108",
+    "saturday": "20270102",
+    "sunday": "20270103"
+   },
+   "in_this_build": {
+    "stops": 1791,
+    "trips": {
+     "weekday": 2256,
+     "friday": 2270,
+     "saturday": 1368,
+     "sunday": 1123
+    },
+    "stop events at stops without walks": 12
+   }
+  },
+  {
+   "id": "limassol",
+   "name": "Limassol (EMEL)",
+   "file": "limassol.zip",
+   "url": "https://motionbuscard.org.cy/opendata/downloadfile?file=GTFS%5C6_google_transit.zip&rel=True",
+   "page": "https://traffic4cyprus.org.cy/dataset/publictransportstatic",
+   "cleared": true,
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+   "days": {
+    "weekday": "20270107",
+    "friday": "20270108",
+    "saturday": "20270102",
+    "sunday": "20270103"
+   },
+   "in_this_build": {
+    "stops": 1409,
+    "trips": {
+     "weekday": 1244,
+     "friday": 1244,
+     "saturday": 1238,
+     "sunday": 664
+    }
+   }
+  },
+  {
+   "id": "larnaca",
+   "name": "Larnaca (LPT)",
+   "file": "larnaca.zip",
+   "url": "https://motionbuscard.org.cy/opendata/downloadfile?file=GTFS%5C10_google_transit.zip&rel=True",
+   "page": "https://traffic4cyprus.org.cy/dataset/publictransportstatic",
+   "cleared": true,
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+   "days": {
+    "weekday": "20270107",
+    "friday": "20270108",
+    "saturday": "20270102",
+    "sunday": "20270103"
+   },
+   "in_this_build": {
+    "stops": 1044,
+    "trips": {
+     "weekday": 618,
+     "friday": 647,
+     "saturday": 434,
+     "sunday": 405
+    }
+   }
+  },
+  {
+   "id": "famagusta",
+   "name": "Famagusta district (OSEA)",
+   "file": "famagusta.zip",
+   "url": "https://motionbuscard.org.cy/opendata/downloadfile?file=GTFS%5C4_google_transit.zip&rel=True",
+   "page": "https://traffic4cyprus.org.cy/dataset/publictransportstatic",
+   "cleared": true,
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+   "days": {
+    "weekday": "20270107",
+    "friday": "20270108",
+    "saturday": "20270102",
+    "sunday": "20270103"
+   },
+   "in_this_build": {
+    "stops": 450,
+    "trips": {
+     "weekday": 312,
+     "friday": 312,
+     "saturday": 289,
+     "sunday": 287
+    }
+   }
+  },
+  {
+   "id": "pafos",
+   "name": "Pafos (OSYPA)",
+   "file": "pafos.zip",
+   "url": "https://motionbuscard.org.cy/opendata/downloadfile?file=GTFS%5C2_google_transit.zip&rel=True",
+   "page": "https://traffic4cyprus.org.cy/dataset/publictransportstatic",
+   "cleared": true,
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+   "days": {
+    "weekday": "20270107",
+    "friday": "20270108",
+    "saturday": "20270102",
+    "sunday": "20270103"
+   },
+   "in_this_build": {
+    "stops": 884,
+    "trips": {
+     "weekday": 879,
+     "friday": 879,
+     "saturday": 805,
+     "sunday": 678
+    }
+   }
+  },
+  {
+   "id": "intercity",
+   "name": "Coaches between the cities (Intercity Buses)",
+   "file": "intercity.zip",
+   "url": "https://motionbuscard.org.cy/opendata/downloadfile?file=GTFS%5C5_google_transit.zip&rel=True",
+   "page": "https://traffic4cyprus.org.cy/dataset/publictransportstatic",
+   "cleared": true,
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+   "days": {
+    "weekday": "20270107",
+    "friday": "20270108",
+    "saturday": "20270102",
+    "sunday": "20270103"
+   },
+   "in_this_build": {
+    "stops": 124,
+    "trips": {
+     "weekday": 290,
+     "friday": 290,
+     "saturday": 211,
+     "sunday": 215
+    }
+   }
+  },
+  {
+   "id": "pame-express",
+   "name": "Park and ride in Nicosia (Pame Express)",
+   "file": "pame-express.zip",
+   "url": "https://motionbuscard.org.cy/opendata/downloadfile?file=GTFS%5C11_google_transit.zip&rel=True",
+   "page": "https://traffic4cyprus.org.cy/dataset/publictransportstatic",
+   "cleared": true,
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+   "days": {
+    "weekday": "20270107",
+    "friday": "20270108",
+    "saturday": "20270102",
+    "sunday": "20270103"
+   },
+   "in_this_build": {
+    "stops": 23,
+    "trips": {
+     "weekday": 80,
+     "friday": 80,
+     "saturday": 0,
+     "sunday": 0
+    }
+   }
+  }
+ ],
+ "files": {
+  "LICENCES.txt": {
+   "bytes": 617,
+   "sha256": "93e5fd958d67ce4985bb69cc7fc0185a494ef169cc38d47a76cf8731f2b2032c"
+  },
+  "built/change-times.bin": {
+   "bytes": 448,
+   "sha256": "43d89617b04b778b5accd88f015381ade582545e61a5eceb7a4367bedee7871a"
+  },
+  "built/service-day-friday.bin": {
+   "bytes": 57235,
+   "sha256": "81883859e694398d3c8d478f7615a9f560c2ba6476f906a68d3ec3ba0c722482"
+  },
+  "built/service-day-saturday.bin": {
+   "bytes": 45380,
+   "sha256": "e3e637834b98db15daf1a6caba11c73a0d683de597e3388fa3e637d5c0fcbd93"
+  },
+  "built/service-day-sunday.bin": {
+   "bytes": 35447,
+   "sha256": "366285cded24f849fd5f59ea516594a87b9f5b205e4f2e85ba48c418244b2bcc"
+  },
+  "built/service-day-weekday.bin": {
+   "bytes": 55705,
+   "sha256": "bda9b2c807e7ce4d62b3349a5dbbf645d201f0a50e4af46f72a5481f1c9d876d"
+  },
+  "built/station-ids.txt.gz": {
+   "bytes": 10814,
+   "sha256": "ceffb069748e9937137e3d74d77d48c5b50983eac64160816326eba0fdd882f3"
+  },
+  "built/stations.bin": {
+   "bytes": 66674,
+   "sha256": "89648624bc4d979f3b4a5377b5c8e6495f746fdf9c74ca427f7d84f3a28d4748"
+  },
+  "built/trip-facts-friday.tsv.gz": {
+   "bytes": 19293,
+   "sha256": "92e39cb36cc0094e25830f0f7c706769a75e6a4625260d99b7e5e0695101b02a"
+  },
+  "built/trip-facts-saturday.tsv.gz": {
+   "bytes": 14451,
+   "sha256": "4c8bef128bb3bb349018d2bac78c4154121493d6c9e1a8a7497e8aaaf80d5052"
+  },
+  "built/trip-facts-sunday.tsv.gz": {
+   "bytes": 11101,
+   "sha256": "d8c1eb10ed2533b4e1f27322d2b08b55b9a9f94e597858b2e07347bc404f7e41"
+  },
+  "built/trip-facts-weekday.tsv.gz": {
+   "bytes": 19071,
+   "sha256": "087e3ca751debe003a96878de4af1f867e54b9e4bdc6f146def6ebfd2c99138c"
+  },
+  "built/trip-sources.bin": {
+   "bytes": 823,
+   "sha256": "29f83a2e8698265f9f75348ce0d6a605361139965612028c438acaacefc21518"
+  },
+  "land.geojson": {
+   "bytes": 723079,
+   "sha256": "a293ff289ea448fc7321650a4c6f9db3a470b8419d49d81742295772685352be"
+  },
+  "tiles/coarse-000.bin": {
+   "bytes": 252101,
+   "sha256": "ca939820ff9b27395f25a34626327338bac6d195ee98c3e1212361915f711627"
+  },
+  "tiles/footpaths.bin": {
+   "bytes": 78882,
+   "sha256": "0326c8febf27b7ff32d51e323e95bac37bf44b2cf6f1f0671fc20384003036cd"
+  },
+  "tiles/split-000.bin": {
+   "bytes": 737064,
+   "sha256": "f24c0ae9ca74a9ac219ed7467659183caa18a2b952af62d19d7efa83cf0a4c73"
+  },
+  "tiles/tiles.json": {
+   "bytes": 889,
+   "sha256": "af6a09c83c89b2cc3321decbdcf56b2e082f491f191b6d97fc881d45374135f3"
+  },
+  "timetable.zip": {
+   "bytes": 3398583,
+   "sha256": "ee3fd209f1e10f4a4cb967cf019096f92474d305ea24d481eb98002db16fea57"
+  }
+ }
+}

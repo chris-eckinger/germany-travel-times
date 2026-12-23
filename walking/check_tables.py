@@ -18,7 +18,7 @@ summary = json.load(open(f"{folder}/summary.json"))
 settings = summary["settings"]
 speed = settings["walking_kilometres_per_hour"] / 3.6
 access_seconds_limit = int(np.ceil(settings["access_metres"] / speed))
-footpath_seconds_limit = int(np.ceil(settings["footpath_metres"] / speed))
+footpath_seconds_limit = int(np.ceil((max(settings["footpath_metres"], settings["line_footpath_metres"]) if settings.get("by_line") else settings["footpath_metres"]) / speed))
 train_seconds_limit = int(np.ceil(settings["train_station_limit_metres"] / speed))
 stations = np.fromfile(stations_path, dtype=[("latitude", "<f8"), ("longitude", "<f8"), ("flag", "<u8")])
 station_count = len(stations)
@@ -52,6 +52,10 @@ for path in sorted(glob.glob(f"{folder}/tiles-*.bin")):
     expect(len(np.unique(pairs)) == len(pairs), f"{path}: a station twice in one list")
     within, beyond, train, straight = (kind & 1) > 0, (kind & 2) > 0, (kind & 4) > 0, (kind & 8) > 0
     expect(np.all(seconds[within] <= access_seconds_limit), f"{path}: 'within' entry beyond the access distance")
+    chosen_by_line = (kind & 16) > 0
+    expect(not chosen_by_line.any() or settings.get("by_line"), f"{path}: entries by line in tables without lines")
+    expect(np.all(seconds[chosen_by_line] >= access_seconds_limit) and np.all(served[station[chosen_by_line]] > 0), f"{path}: an entry by line within the access distance or where nobody can get on or off")
+    expect(np.all(seconds[chosen_by_line] <= np.ceil(max(settings.get("line_metres", 0), settings.get("line_train_metres", 0), settings.get("line_far_metres", 0) if settings.get("few_lines") else 0) / speed)), f"{path}: an entry by line beyond its limit")
     expect(np.all(seconds[beyond] >= access_seconds_limit), f"{path}: 'beyond' entry inside the access distance")
     expect(np.all(seconds[train & ~within & ~beyond & ~straight] <= train_seconds_limit), f"{path}: nearest train station beyond its search limit")
     expect(np.all(np.bincount(tile_of_entry[beyond], minlength=tile_count) <= settings["nearest_beyond_count"] * day_count), f"{path}: too many 'beyond'")
@@ -118,6 +122,9 @@ print(f"stations {station_count:,} | snapped to the network {int(snapped.sum()):
 
 # Detour: real path distance divided by straight-line distance.
 def describe(label, straight, path):
+    if not len(path):                       # Cyprus has no train station
+        print(f"  {label:<46} none")
+        return
     ratio = path / straight
     print(f"  {label:<46} pairs {len(ratio):>9,} | sum of paths / sum of straight lines {path.sum() / straight.sum():.3f} | "
           f"median {np.median(ratio):.3f} | mean {ratio.mean():.3f} | 10th to 90th percentile {np.percentile(ratio, 10):.2f} to {np.percentile(ratio, 90):.2f}")

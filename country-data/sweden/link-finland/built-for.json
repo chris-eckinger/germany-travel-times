@@ -1,20 +1,20 @@
 {
  "finland": {
-  "stations": "a2ff7e20e852f14bbade6de75910af6f38d4db1ce9e679ffab9e9446e443fd09",
+  "stations": "a121a43e8b690a9ea242f23154b85232c08b5f51127d869a5fde4ee3fee335de",
   "days": {
-   "weekday": "0776387969",
-   "friday": "7a5e279e82",
-   "saturday": "70a25d09b2",
-   "sunday": "2faa1f9bf6"
+   "weekday": "7dacced6ca",
+   "friday": "fce2f52450",
+   "saturday": "497a721aa4",
+   "sunday": "422ef108c0"
   }
  },
  "sweden": {
-  "stations": "e6a02c0cf3fd20238394aeccfc2657c519088f9b07daf197f485103a9ba935f2",
+  "stations": "580ffad74c4d79804db8ad309ff464e00d1a143bace9335482b5330cdb099d38",
   "days": {
-   "weekday": "592e5cabbb",
-   "friday": "3b9eb41542",
-   "saturday": "4185ad079a",
-   "sunday": "f1bd9b2495"
+   "weekday": "abbf4e8738",
+   "friday": "89f25be08d",
+   "saturday": "5e86d39700",
+   "sunday": "41c5ca7ce5"
   }
  }
 }

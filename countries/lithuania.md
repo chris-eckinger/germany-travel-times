@@ -33,9 +33,12 @@ Thursday 7, Friday 8, Saturday 2, Sunday 3 January 2027. For the local buses of 
 | Ferries | 118 | 118 | 118 | 118 |
 
 - 11,276 stations, 122 of them with trains. 211,815 tiles on the map (84,681 large, 127,134 small), 2,719,223 residents.
-- 10,844 tiles have neither residents nor a stop within an hour's walk. 84,309 people live more than an hour's walk from any stop. 104 tiles (719 residents) have no walk to a stop.
+- 10,846 tiles have neither residents nor a stop within an hour's walk. 84,418 people live more than an hour's walk from any stop. 104 tiles (719 residents) have no walk to a stop.
 - 11 stops far from the path network have a link of their own. Homes on the shore whose tile has its centre in the sea are included.
-- Together 32 MB, of which `border-strip.bin` 17 MB and `timetable.zip` 8 MB.
+- **Stops in the wrong town** (repaired on 23 December, `countries/lithuania-repairs.json`). For some stops around Kuršėnai and in Radviliškis the file gives the stop of the same name in Šiauliai, 22 to 23 km away: Turgus, Tilžės st., Tilžės g., Vaidoto st. and Odos gamykla Tilžė, on lines M1, M6, M8, M10, 310 and R39. These calls are left out: 57 on 40 trips Monday to Friday, 35 on Saturday, 33 on Sunday. The right places are not in the file.
+- **Impossible times:** three more buses (lines 66, 25A and M-015) had no time at all for 4 to 8 km. Their minutes are shared by distance (`even_out.py`); all arrive at their last stop when the file says.
+- **Walks chosen by line** (23 December, `walking/README.md`). Besides the nearest stops, a tile now also has walks to farther stops where other lines call: 1,592,028 walks instead of 1,455,703. Changes on foot between stops: 24,628 instead of 10,166. No walk to a stop in use is gone, none is longer.
+- Together 33 MB, of which `border-strip.bin` 17 MB and `timetable.zip` 8 MB.
 
 **Clock.** The source uses Lithuanian time; the finished files use the German clock, one hour earlier. Trips that start before 01:00 moved to the kind of day before. `timetable.zip` keeps Lithuanian times.
 
@@ -69,6 +72,8 @@ Then `PARTNERS=latvia ./build_country.sh lithuania joining walking` (or `PARTNER
 
 ## Checks
 
+- `checks/wrong_stations_live.py`: 0 open. `walking/check_tables.py`: no problems. New walks against the plain search in Python: 200 tiles with 1,248 walks and 200 stations with 480 changes on foot, no difference.
+- No tile can get slower through the new walks: every old walk to a stop in use is still there with the same time. Not measured on the page itself.
 - `check_trips.py`: all trips of the four kinds of day are in the published file with the same times. 565 trips that stood twice are in once.
 - Page, on the published version 5e383b7: `country_check.js lithuania` laptop 22 of 22, phone 20 of 20. All 24 hourly values of 211,815 tiles equal the native program's (402 of them without the walk across water). The check needs this line in `COUNTRIES`, and `lithuania: "LT"` among its country codes:
   `lithuania: { name: "Lithuania", apart: true, main: [54.6705, 25.2846, "Vilnius"], near: [49.7567, 6.6518, "Trier Hbf"], inside: [54.8867, 23.9306, "Kaunas"], minutes: [60, 200], search: "Vilnius" },`

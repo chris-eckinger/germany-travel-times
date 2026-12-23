@@ -1,0 +1,3060 @@
+[
+ {
+  "id": "trains",
+  "name": "All trains, and their replacement buses",
+  "file": "trains-mkuran/main",
+  "url": "https://mkuran.pl/gtfs/polish_trains.zip",
+  "licence": "PKP PLK terms for public sector information",
+  "status": "cleared",
+  "licence_read_at": "https://bip.plk-sa.pl/ponowne-wykorzystywanie",
+  "credit": "Data: PKP Polskie Linie Kolejowe S.A.; Koleje Mazowieckie - KM sp. z o.o. (made and fetched 22 December 2026, processed); GTFS: Mikołaj Kuranowski (mkuran.pl/gtfs)",
+  "valid": [
+   "20261220",
+   "20270121"
+  ],
+  "days": {
+   "weekday": "20270107",
+   "friday": "20270108",
+   "saturday": "20270102",
+   "sunday": "20270103"
+  },
+  "trips": {
+   "weekday": 7759,
+   "friday": 7774,
+   "saturday": 6249,
+   "sunday": 6201
+  }
+ },
+ {
+  "id": "wkd",
+  "name": "WKD light railway, Warsaw",
+  "file": "warszawska-kolej-dojazdowa/main",
+  "url": "https://mkuran.pl/gtfs/wkd.zip",
+  "licence": "CC0 1.0",
+  "status": "cleared",
+  "licence_read_at": "https://mkuran.pl/gtfs/",
+  "credit": "Mikołaj Kuranowski (mkuran.pl/gtfs)",
+  "valid": [
+   "20261213",
+   "20270628"
+  ],
+  "days": {
+   "weekday": "20270107",
+   "friday": "20270108",
+   "saturday": "20270102",
+   "sunday": "20270103"
+  },
+  "trips": {
+   "weekday": 191,
+   "friday": 190,
+   "saturday": 122,
+   "sunday": 122
+  }
+ },
+ {
+  "id": "warszawa",
+  "name": "Warsaw",
+  "file": "warszawa-mkuran/main",
+  "url": "https://mkuran.pl/gtfs/warsaw.zip",
+  "licence": "ZTM Warszawa terms (own page)",
+  "status": "not cleared",
+  "licence_read_at": "https://www.ztm.waw.pl/pliki-do-pobrania/dane-rozkladowe/ (refuses automated access)",
+  "credit": "Data: Zarząd Transportu Miejskiego w Warszawie; GTFS: Mikołaj Kuranowski (mkuran.pl/gtfs); © OpenStreetMap contributors",
+  "drop_route_types": [
+   2
+  ],
+  "valid": [
+   "20261222",
+   "20270121"
+  ],
+  "days": {
+   "weekday": "20261222",
+   "friday": "20261222",
+   "saturday": "20270102",
+   "sunday": "20270103"
+  }
+ },
+ {
+  "id": "krakow-bus",
+  "name": "Kraków, buses",
+  "file": "ztp-krakow-a/main",
+  "url": "https://gtfs.ztp.krakow.pl/GTFS_KRK_A.zip",
+  "licence": "CC BY 4.0",
+  "status": "cleared",
+  "licence_read_at": "https://gtfs.ztp.krakow.pl/",
+  "credit": "ZTP w Krakowie - www.ztp.krakow.pl",
+  "valid": [
+   "20261221",
+   "20280131"
+  ],
+  "days": {
+   "weekday": "20270107",
+   "friday": "20270108",
+   "saturday": "20270102",
+   "sunday": "20270103"
+  },
+  "trips": {
+   "weekday": 10288,
+   "friday": 10293,
+   "saturday": 6140,
+   "sunday": 5318
+  }
+ },
+ {
+  "id": "krakow-mobilis",
+  "name": "Kraków, buses of Mobilis",
+  "file": "ztp-krakow-m/main",
+  "url": "https://gtfs.ztp.krakow.pl/GTFS_KRK_M.zip",
+  "licence": "CC BY 4.0",
+  "status": "cleared",
+  "licence_read_at": "https://gtfs.ztp.krakow.pl/",
+  "credit": "ZTP w Krakowie - www.ztp.krakow.pl",
+  "valid": [
+   "20261221",
+   "20280131"
+  ],
+  "days": {
+   "weekday": "20270107",
+   "friday": "20270108",
+   "saturday": "20270102",
+   "sunday": "20270103"
+  },
+  "trips": {
+   "weekday": 2590,
+   "friday": 2594,
+   "saturday": 1791,
+   "sunday": 1517
+  }
+ },
+ {
+  "id": "krakow-tram",
+  "name": "Kraków, trams",
+  "file": "ztp-krakow-t/main",
+  "url": "https://gtfs.ztp.krakow.pl/GTFS_KRK_T.zip",
+  "licence": "CC BY 4.0",
+  "status": "cleared",
+  "licence_read_at": "https://gtfs.ztp.krakow.pl/",
+  "credit": "ZTP w Krakowie - www.ztp.krakow.pl",
+  "valid": [
+   "20261221",
+   "20270321"
+  ],
+  "days": {
+   "weekday": "20270107",
+   "friday": "20270108",
+   "saturday": "20270102",
+   "sunday": "20270103"
+  },
+  "trips": {
+   "weekday": 3690,
+   "friday": 3730,
+   "saturday": 2359,
+   "sunday": 2104
+  }
+ },
+ {
+  "id": "gzm",
+  "name": "Upper Silesia (GZM)",
+  "file": "gzm-mkuran/main",
+  "url": "https://mkuran.pl/gtfs/gzm.zip",
+  "licence": "CC BY 4.0",
+  "status": "cleared",
+  "licence_read_at": "https://otwartedane.metropoliagzm.pl/dataset/rozklady-jazdy-i-lokalizacja-przystankow-gtfs-wersja-rozszerzona",
+  "credit": "Data: Zarząd Transportu Metropolitalnego (fetched 22 December 2026); GTFS: Mikołaj Kuranowski (mkuran.pl/gtfs)",
+  "valid": [
+   "20261222",
+   "20270121"
+  ],
+  "days": {
+   "weekday": "20270107",
+   "friday": "20270108",
+   "saturday": "20270102",
+   "sunday": "20270103"
+  },
+  "trips": {
+   "weekday": 22246,
+   "friday": 22246,
+   "saturday": 13526,
+   "sunday": 12166
+  }
+ },
+ {
+  "id": "gdansk",
+  "name": "Gdańsk",
+  "file": "gdansk/main",
+  "url": "https://ckan.multimediagdansk.pl/dataset/tristar",
+  "licence": "CC BY 4.0",
+  "status": "cleared",
+  "licence_read_at": "https://ckan.multimediagdansk.pl/dataset/tristar",
+  "credit": "ZTM w Gdańsku",
+  "valid": [
+   "20261222",
+   "20270105"
+  ],
+  "days": {
+   "weekday": "20261222",
+   "friday": "20261222",
+   "saturday": "20270102",
+   "sunday": "20270103"
+  },
+  "trips": {
+   "weekday": 7037,
+   "friday": 7037,
+   "saturday": 4617,
+   "sunday": 4287
+  }
+ },
+ {
+  "id": "gdynia",
+  "name": "Gdynia",
+  "file": "gdynia-official/main",
+  "url": "https://api.zdiz.gdynia.pl/pt/gdynia-gtfs.zip",
+  "licence": "CC BY 4.0",
+  "status": "cleared",
+  "licence_read_at": "https://otwartedane.gdynia.pl/pl/dataset/informacje-o-rozkladach-jazdy-i-lokalizacji-przystankow",
+  "credit": "ZKM Gdynia; Gdynia - Otwarte Dane",
+  "valid": [
+   "20261222",
+   "20270219"
+  ],
+  "days": {
+   "weekday": "20270107",
+   "friday": "20270108",
+   "saturday": "20270102",
+   "sunday": "20270103"
+  },
+  "trips": {
+   "weekday": 4904,
+   "friday": 4908,
+   "saturday": 3029,
+   "sunday": 2093
+  }
+ },
+ {
+  "id": "poznan",
+  "name": "Poznań",
+  "file": "poznan/main",
+  "url": "https://www.ztm.poznan.pl/pl/dla-deweloperow/getGTFSFile/?file=20261215_20261223.zip",
+  "licence": "ZTM Poznań terms",
+  "status": "cleared",
+  "licence_read_at": "https://www.ztm.poznan.pl/otwarte-dane/",
+  "credit": "ZTM w Poznaniu (timetable of 15 December 2026, processed)",
+  "valid": [
+   "20261215",
+   "20261223"
+  ],
+  "days": {
+   "weekday": "20261217",
+   "friday": "20261218",
+   "saturday": "20261219",
+   "sunday": "20261220"
+  },
+  "trips": {
+   "weekday": 12103,
+   "friday": 12116,
+   "saturday": 8013,
+   "sunday": 6942
+  }
+ },
+ {
+  "id": "szczecin",
+  "name": "Szczecin",
+  "file": "szczecin/main",
+  "url": "https://www.zditm.szczecin.pl/storage/gtfs/gtfs.zip",
+  "licence": "CC0 1.0",
+  "status": "cleared",
+  "licence_read_at": "https://www.zditm.szczecin.pl/pl/zditm/dla-programistow/gtfs",
+  "credit": "ZDiTM Szczecin",
+  "valid": [
+   "20260926",
+   "20270331"
+  ],
+  "days": {
+   "weekday": "20270107",
+   "friday": "20270108",
+   "saturday": "20270102",
+   "sunday": "20270103"
+  },
+  "trips": {
+   "weekday": 7653,
+   "friday": 7661,
+   "saturday": 5241,
+   "sunday": 4457
+  }
+ },
+ {
+  "id": "lodz",
+  "name": "Łódź",
+  "file": "lodz-official/main",
+  "url": "https://otwarte.miasto.lodz.pl/wp-content/uploads/2025/06/GTFS.zip",
+  "licence": "open licence: free use, also commercial, name the source (FAQ of the city portal)",
+  "status": "cleared",
+  "licence_read_at": "https://otwarte.miasto.lodz.pl/transport_komunikacja/",
+  "credit": "Urząd Miasta Łodzi",
+  "valid": [
+   "20261220",
+   "20271231"
+  ],
+  "days": {
+   "weekday": "20270107",
+   "friday": "20270108",
+   "saturday": "20270102",
+   "sunday": "20270103"
+  },
+  "trips": {
+   "weekday": 9924,
+   "friday": 9924,
+   "saturday": 8307,
+   "sunday": 6441
+  }
+ },
+ {
+  "id": "wroclaw",
+  "name": "Wrocław",
+  "file": "wroclaw-official/main",
+  "url": "https://open-data.cui.wroclaw.pl/hdb/download/182/",
+  "licence": "CC0 1.0",
+  "status": "cleared",
+  "licence_read_at": "https://open-data.cui.wroclaw.pl/hdb/metadane/13/",
+  "credit": "Urząd Miejski Wrocławia",
+  "valid": [
+   "20261228",
+   "20270110"
+  ],
+  "days": {
+   "weekday": "20270107",
+   "friday": "20270108",
+   "saturday": "20270102",
+   "sunday": "20270103"
+  },
+  "trips": {
+   "weekday": 12861,
+   "friday": 12861,
+   "saturday": 8524,
+   "sunday": 8213
+  }
+ },
+ {
+  "id": "bydgoszcz",
+  "name": "Bydgoszcz",
+  "file": "bydgoszcz/main",
+  "url": "https://mkuran.pl/gtfs/bydgoszcz.zip",
+  "licence": "CC0 1.0",
+  "status": "cleared",
+  "licence_read_at": "https://mkuran.pl/gtfs/",
+  "credit": "Mikołaj Kuranowski (mkuran.pl/gtfs)",
+  "valid": [
+   "20261215",
+   "20270615"
+  ],
+  "days": {
+   "weekday": "20270107",
+   "friday": "20270108",
+   "saturday": "20270102",
+   "sunday": "20270103"
+  },
+  "trips": {
+   "weekday": 4618,
+   "friday": 4618,
+   "saturday": 3178,
+   "sunday": 2906
+  }
+ },
+ {
+  "id": "torun",
+  "name": "Toruń",
+  "file": "torun/main",
+  "url": "https://mkuran.pl/gtfs/torun.zip",
+  "licence": "CC0 1.0",
+  "status": "cleared",
+  "licence_read_at": "https://mkuran.pl/gtfs/",
+  "credit": "Mikołaj Kuranowski (mkuran.pl/gtfs)",
+  "valid": [
+   "20261221",
+   "20270131"
+  ],
+  "days": {
+   "weekday": "20270107",
+   "friday": "20270108",
+   "saturday": "20270102",
+   "sunday": "20270103"
+  },
+  "trips": {
+   "weekday": 2852,
+   "friday": 2864,
+   "saturday": 1699,
+   "sunday": 1688
+  }
+ },
+ {
+  "id": "wejherowo",
+  "name": "Wejherowo",
+  "file": "wejherowo/main",
+  "url": "https://mkuran.pl/gtfs/wejherowo.zip",
+  "licence": "CC0 1.0",
+  "status": "cleared",
+  "licence_read_at": "https://mkuran.pl/gtfs/",
+  "credit": "Mikołaj Kuranowski (mkuran.pl/gtfs)",
+  "valid": [
+   "20261217",
+   "20271231"
+  ],
+  "days": {
+   "weekday": "20261217",
+   "friday": "20261218",
+   "saturday": "20261219",
+   "sunday": "20261227"
+  },
+  "trips": {
+   "weekday": 677,
+   "friday": 677,
+   "saturday": 425,
+   "sunday": 335
+  }
+ },
+ {
+  "id": "elk",
+  "name": "Ełk",
+  "file": "mzk-elk/main",
+  "url": "https://mkuran.pl/gtfs/elk.zip",
+  "licence": "CC0 1.0",
+  "status": "cleared",
+  "licence_read_at": "https://mkuran.pl/gtfs/",
+  "credit": "Mikołaj Kuranowski (mkuran.pl/gtfs)",
+  "valid": [
+   "20261222",
+   "20270319"
+  ],
+  "days": {
+   "weekday": "20270107",
+   "friday": "20270108",
+   "saturday": "20270102",
+   "sunday": "20270103"
+  },
+  "trips": {
+   "weekday": 360,
+   "friday": 362,
+   "saturday": 212,
+   "sunday": 165
+  }
+ },
+ {
+  "id": "radom",
+  "name": "Radom",
+  "file": "radom-mkuran/main",
+  "url": "https://mkuran.pl/gtfs/radom.zip",
+  "licence": "CC0 1.0",
+  "status": "cleared",
+  "licence_read_at": "https://mkuran.pl/gtfs/",
+  "credit": "Mikołaj Kuranowski (mkuran.pl/gtfs)",
+  "valid": [
+   "20261212",
+   "20261231"
+  ],
+  "days": {
+   "weekday": "20261217",
+   "friday": "20261218",
+   "saturday": "20261219",
+   "sunday": "20261220"
+  },
+  "trips": {
+   "weekday": 2384,
+   "friday": 2384,
+   "saturday": 1320,
+   "sunday": 1232
+  }
+ },
+ {
+  "id": "lublin",
+  "name": "Lublin",
+  "file": "lublin-mkuran/main",
+  "url": "https://mkuran.pl/gtfs/lublin.zip",
+  "licence": "CC0 1.0",
+  "status": "cleared",
+  "licence_read_at": "https://mkuran.pl/gtfs/",
+  "credit": "Mikołaj Kuranowski (mkuran.pl/gtfs)",
+  "valid": [
+   "20261031",
+   "20270301"
+  ],
+  "days": {
+   "weekday": "20270107",
+   "friday": "20270108",
+   "saturday": "20270102",
+   "sunday": "20270103"
+  },
+  "trips": {
+   "weekday": 5099,
+   "friday": 5146,
+   "saturday": 3006,
+   "sunday": 2202
+  }
+ },
+ {
+  "id": "elblag",
+  "name": "Elbląg",
+  "file": "elblag-mkuran/main",
+  "url": "https://mkuran.pl/gtfs/elblag.zip",
+  "licence": "CC0 1.0",
+  "status": "cleared",
+  "licence_read_at": "https://mkuran.pl/gtfs/",
+  "credit": "Mikołaj Kuranowski (mkuran.pl/gtfs)",
+  "valid": [
+   "20260101",
+   "20261231"
+  ],
+  "days": {
+   "weekday": "20261217",
+   "friday": "20261218",
+   "saturday": "20261219",
+   "sunday": "20261220"
+  },
+  "trips": {
+   "weekday": 1147,
+   "friday": 1147,
+   "saturday": 751,
+   "sunday": 621
+  }
+ },
+ {
+  "id": "gorzow",
+  "name": "Gorzów Wielkopolski",
+  "file": "gorzow_wlkp-mkuran/main",
+  "url": "https://mkuran.pl/gtfs/gorzow_wlkp.zip",
+  "licence": "CC0 1.0",
+  "status": "cleared",
+  "licence_read_at": "https://mkuran.pl/gtfs/",
+  "credit": "Mikołaj Kuranowski (mkuran.pl/gtfs)",
+  "valid": [
+   "20261001",
+   "20261230"
+  ],
+  "days": {
+   "weekday": "20261217",
+   "friday": "20261218",
+   "saturday": "20261219",
+   "sunday": "20261220"
+  },
+  "trips": {
+   "weekday": 1619,
+   "friday": 1619,
+   "saturday": 1205,
+   "sunday": 935
+  }
+ },
+ {
+  "id": "kielce",
+  "name": "Kielce",
+  "file": "kielce-mkuran/main",
+  "url": "https://mkuran.pl/gtfs/kielce.zip",
+  "licence": "Kielce city terms; CC BY 4.0 on dane.gov.pl",
+  "status": "cleared",
+  "licence_read_at": "https://bipum.kielce.eu/udostepnianie-informacji-publicznych/ponowne-wykorzystywanie-informacji-sektora-publicznego.html",
+  "credit": "Data: Urząd Miasta Kielce - Zarząd Transportu Miejskiego (fetched 22 December 2026, processed); GTFS: Mikołaj Kuranowski (mkuran.pl/gtfs)",
+  "valid": [
+   "20261219",
+   "20271231"
+  ],
+  "days": {
+   "weekday": "20270107",
+   "friday": "20270108",
+   "saturday": "20270102",
+   "sunday": "20270103"
+  },
+  "trips": {
+   "weekday": 2650,
+   "friday": 2650,
+   "saturday": 1490,
+   "sunday": 1238
+  }
+ },
+ {
+  "id": "rzeszow",
+  "name": "Rzeszów",
+  "file": "rzeszow-mkuran/main",
+  "url": "https://mkuran.pl/gtfs/rzeszow.zip",
+  "licence": "Rzeszów city terms",
+  "status": "cleared",
+  "licence_read_at": "https://bip.erzeszow.pl/pl/319-informacja-publiczna-ponowne-wykorzystywanie-informacji-sektora-publicznego/4570-zasady-dostepu-do-informacji-publicznej.html",
+  "credit": "Data: ZTM Rzeszów, otwartedane.erzeszow.pl (fetched 18 December 2026, processed); GTFS: Mikołaj Kuranowski (mkuran.pl/gtfs)",
+  "valid": [
+   "20261107",
+   "20271231"
+  ],
+  "days": {
+   "weekday": "20270107",
+   "friday": "20270108",
+   "saturday": "20270102",
+   "sunday": "20270103"
+  },
+  "trips": {
+   "weekday": 2695,
+   "friday": 2695,
+   "saturday": 1407,
+   "sunday": 1175
+  }
+ },
+ {
+  "id": "legnica",
+  "name": "Legnica",
+  "file": "legnica-official/main",
+  "url": "https://gtfs.legnica.eu/static/GTFS.zip",
+  "licence": "CC BY 4.0",
+  "status": "cleared",
+  "licence_read_at": "https://api.dane.gov.pl/1.4/datasets/35442",
+  "credit": "Miasto Legnica",
+  "valid": [
+   "20261111",
+   "20261231"
+  ],
+  "days": {
+   "weekday": "20261217",
+   "friday": "20261218",
+   "saturday": "20261219",
+   "sunday": "20261220"
+  },
+  "trips": {
+   "weekday": 975,
+   "friday": 975,
+   "saturday": 671,
+   "sunday": 510
+  }
+ },
+ {
+  "id": "zielona-gora",
+  "name": "Zielona Góra",
+  "file": "zg-a/main",
+  "url": "https://mzk.zgora.pl/dla-deweloperow",
+  "licence": "MZK Zielona Góra terms",
+  "status": "cleared",
+  "licence_read_at": "https://mzk.zgora.pl/dla-deweloperow",
+  "credit": "MZK Zielona Góra",
+  "valid": [
+   "20261116",
+   "20261231"
+  ],
+  "days": {
+   "weekday": "20261217",
+   "friday": "20261218",
+   "saturday": "20261219",
+   "sunday": "20261220"
+  },
+  "trips": {
+   "weekday": 1498,
+   "friday": 1498,
+   "saturday": 927,
+   "sunday": 812
+  }
+ },
+ {
+  "id": "polsca",
+  "name": "POLSCA ferries to Sweden",
+  "file": "polsca-baltic-ferries/main",
+  "url": "https://mkuran.pl/gtfs/polsca_ferries.zip",
+  "licence": "CC BY 4.0",
+  "status": "cleared",
+  "licence_read_at": "https://mkuran.pl/gtfs/",
+  "credit": "GTFS: Mikołaj Kuranowski (mkuran.pl/gtfs), CC BY 4.0",
+  "valid": [
+   "20261201",
+   "20280111"
+  ],
+  "days": {
+   "weekday": "20261217",
+   "friday": "20270108",
+   "saturday": "20270109",
+   "sunday": "20270103"
+  },
+  "trips": {
+   "weekday": 16,
+   "friday": 15,
+   "saturday": 10,
+   "sunday": 10
+  }
+ },
+ {
+  "id": "lka-bus",
+  "name": "ŁKA buses",
+  "file": "lodzka-kolej-aglomeracyjna-bus/main",
+  "url": "https://gtfs.kasznia.net/static/sanitized/lka_bus.zip",
+  "licence": "CC BY 4.0",
+  "status": "cleared",
+  "licence_read_at": "https://gtfs.kasznia.net/",
+  "credit": "Łódzka Kolej Aglomeracyjna; Marcin Kasznia (gtfs.kasznia.net); platform locations © OpenStreetMap contributors",
+  "valid": [
+   "20261213",
+   "20270313"
+  ],
+  "days": {
+   "weekday": "20270107",
+   "friday": "20270108",
+   "saturday": "20270102",
+   "sunday": "20270103"
+  },
+  "trips": {
+   "weekday": 293,
+   "friday": 293,
+   "saturday": 237,
+   "sunday": 237
+  }
+ },
+ {
+  "id": "kalisz",
+  "name": "Kalisz",
+  "file": "kla-kalisz/main",
+  "url": "https://gtfs.kasznia.net/static/kalisz.zip",
+  "licence": "CC BY 4.0",
+  "status": "cleared",
+  "licence_read_at": "https://gtfs.kasznia.net/",
+  "credit": "Marcin Kasznia (gtfs.kasznia.net); Kaliskie Linie Autobusowe",
+  "valid": [
+   "20251223",
+   "20300101"
+  ],
+  "days": {
+   "weekday": "20270107",
+   "friday": "20270108",
+   "saturday": "20270102",
+   "sunday": "20270103"
+  },
+  "trips": {
+   "weekday": 777,
+   "friday": 777,
+   "saturday": 356,
+   "sunday": 299
+  }
+ },
+ {
+  "id": "kalisz-pks",
+  "name": "PKS Kalisz",
+  "file": "pks-kalisz/main",
+  "url": "https://gtfs.kasznia.net/static/kalisz-pks.zip",
+  "licence": "CC BY 4.0",
+  "status": "cleared",
+  "licence_read_at": "https://gtfs.kasznia.net/",
+  "credit": "Marcin Kasznia (gtfs.kasznia.net); PKS Kalisz",
+  "valid": [
+   "20260102",
+   "20261231"
+  ],
+  "days": {
+   "weekday": "20261217",
+   "friday": "20261218",
+   "saturday": "20261219",
+   "sunday": null
+  },
+  "trips": {
+   "weekday": 194,
+   "friday": 195,
+   "saturday": 23,
+   "sunday": 0
+  }
+ },
+ {
+  "id": "kalisz-others",
+  "name": "Other operators around Kalisz",
+  "file": "kalisz-localbuses/main",
+  "url": "https://gtfs.kasznia.net/static/kalisz-others.zip",
+  "licence": "CC BY 4.0",
+  "status": "cleared",
+  "licence_read_at": "https://gtfs.kasznia.net/",
+  "credit": "Marcin Kasznia (gtfs.kasznia.net)",
+  "drop_agencies": [
+   "PKS w Kaliszu Sp. z o.o."
+  ],
+  "valid": [
+   "20260101",
+   "20280701"
+  ],
+  "days": {
+   "weekday": "20261217",
+   "friday": "20261218",
+   "saturday": "20261219",
+   "sunday": "20270103"
+  },
+  "trips": {
+   "weekday": 475,
+   "friday": 476,
+   "saturday": 87,
+   "sunday": 24
+  }
+ },
+ {
+  "id": "sroda",
+  "name": "Środa Wielkopolska",
+  "file": "kombus-sroda-wielkopolska/main",
+  "url": "https://kasmar00.github.io/gtfs-sroda-wlkp/latest.zip",
+  "licence": "CC BY 4.0",
+  "status": "cleared",
+  "licence_read_at": "https://gtfs.kasznia.net/",
+  "credit": "Marcin Kasznia (gtfs.kasznia.net)",
+  "valid": [
+   "20260901",
+   "20270630"
+  ],
+  "days": {
+   "weekday": "20270107",
+   "friday": "20270108",
+   "saturday": "20270102",
+   "sunday": "20270103"
+  },
+  "trips": {
+   "weekday": 190,
+   "friday": 180,
+   "saturday": 8,
+   "sunday": 8
+  }
+ },
+ {
+  "id": "kornik",
+  "name": "Kórnik (Kombus)",
+  "file": "kombus-kornik/main",
+  "url": "https://api.zbiorkom.live/api6-open/poznan/gtfs/KOMBUS",
+  "licence": "Kombus terms; converted file MIT by the collection's list",
+  "status": "not cleared",
+  "licence_read_at": "https://www.kombus.pl/deweloperzy/",
+  "credit": "Kombus Kórnik; GTFS: zbiorkom.live",
+  "valid": [
+   "20260830",
+   "20270630"
+  ],
+  "days": {
+   "weekday": "20270107",
+   "friday": "20270108",
+   "saturday": "20270102",
+   "sunday": "20270103"
+  }
+ },
+ {
+  "id": "leszno",
+  "name": "Leszno",
+  "file": "leszno/main",
+  "url": "https://api.zbiorkom.live/api6-open/leszno/gtfs/default",
+  "licence": "MZK Leszno terms; converted file MIT by the collection's list",
+  "status": "not cleared",
+  "licence_read_at": "https://mzk.leszno.pl/otwarte-dane",
+  "credit": "Źródło danych: Miejski Zakład Komunikacji w Lesznie; GTFS: zbiorkom.live",
+  "valid": [
+   "20261221",
+   "20270430"
+  ],
+  "days": {
+   "weekday": "20270107",
+   "friday": "20270108",
+   "saturday": "20270102",
+   "sunday": "20270103"
+  }
+ },
+ {
+  "id": "bialystok",
+  "name": "Białystok",
+  "file": "bialystok-official/main",
+  "url": "https://komunikacja.bialystok.pl/cms/File/download/gtfs/google_transit.zip",
+  "licence": "CC0 1.0 by the collection's list only",
+  "status": "not cleared",
+  "licence_read_at": "https://github.com/public-transport/transitous/blob/main/feeds/pl.json",
+  "credit": "Białostocka Komunikacja Miejska",
+  "valid": [
+   "20261222",
+   "20270321"
+  ],
+  "days": {
+   "weekday": "20270107",
+   "friday": "20270108",
+   "saturday": "20270102",
+   "sunday": "20270103"
+  }
+ },
+ {
+  "id": "pabianice",
+  "name": "Pabianice",
+  "file": "pabianice-official/main",
+  "url": "https://gtfs.mzkpabianice.pl/GTFS.zip",
+  "licence": "MIT by the collection's list only",
+  "status": "not cleared",
+  "licence_read_at": "https://github.com/public-transport/transitous/blob/main/feeds/pl.json",
+  "credit": "MZK Pabianice",
+  "valid": [
+   "20261214",
+   "20271231"
+  ],
+  "days": {
+   "weekday": "20270107",
+   "friday": "20270108",
+   "saturday": "20270102",
+   "sunday": "20270103"
+  }
+ },
+ {
+  "id": "olsztyn",
+  "name": "Olsztyn",
+  "file": "olsztyn/main",
+  "url": "https://api.zbiorkom.live/api6-open/olsztyn/gtfs/default",
+  "licence": "MIT by the collection's list only",
+  "status": "not cleared",
+  "licence_read_at": "https://github.com/public-transport/transitous/blob/main/feeds/pl.json",
+  "credit": "zbiorkom.live",
+  "valid": [
+   "20261201",
+   "20261231"
+  ],
+  "days": {
+   "weekday": "20261217",
+   "friday": "20261218",
+   "saturday": "20261227",
+   "sunday": "20261227"
+  }
+ },
+ {
+  "id": "swinoujscie",
+  "name": "Świnoujście",
+  "file": "swinoujscie/mirror",
+  "url": "https://api.zbiorkom.live/api6-open/swinoujscie/gtfs/default",
+  "licence": "MIT by the collection's list only",
+  "status": "not cleared",
+  "licence_read_at": "https://github.com/public-transport/transitous/blob/main/feeds/pl.json",
+  "credit": "zbiorkom.live",
+  "valid": [
+   "20261222",
+   "20271231"
+  ],
+  "days": {
+   "weekday": "20270107",
+   "friday": "20270108",
+   "saturday": "20270102",
+   "sunday": "20270103"
+  }
+ },
+ {
+  "id": "malopolska-bus",
+  "name": "Koleje Małopolskie buses",
+  "file": "koleje-malopolskie-ald/main",
+  "url": "https://api.zbiorkom.live/api6-open/mld/gtfs/MLD",
+  "licence": "MIT by the collection's list only",
+  "status": "not cleared",
+  "licence_read_at": "https://github.com/public-transport/transitous/blob/main/feeds/pl.json",
+  "credit": "zbiorkom.live",
+  "valid": [
+   "20261214",
+   "20270831"
+  ],
+  "days": {
+   "weekday": "20270107",
+   "friday": "20270108",
+   "saturday": "20270102",
+   "sunday": "20270103"
+  }
+ },
+ {
+  "id": "jastrzebie",
+  "name": "Jastrzębie-Zdrój",
+  "file": "jastrzebie-zdroj/main",
+  "url": "https://api.zbiorkom.live/api6-open/rybnik/gtfs/JASTRZEBIE",
+  "licence": "MIT by the collection's list only",
+  "status": "not cleared",
+  "licence_read_at": "https://github.com/public-transport/transitous/blob/main/feeds/pl.json",
+  "credit": "zbiorkom.live",
+  "valid": [
+   "20261216",
+   "20991231"
+  ],
+  "days": {
+   "weekday": "20261217",
+   "friday": "20261218",
+   "saturday": "20261219",
+   "sunday": "20261220"
+  }
+ },
+ {
+  "id": "rybnik",
+  "name": "Rybnik",
+  "file": "rybnik/main",
+  "url": "https://api.zbiorkom.live/api6-open/rybnik/gtfs/default",
+  "licence": "MIT by the collection's list only",
+  "status": "not cleared",
+  "licence_read_at": "https://github.com/public-transport/transitous/blob/main/feeds/pl.json",
+  "credit": "zbiorkom.live",
+  "valid": [
+   "20261214",
+   "20271231"
+  ],
+  "days": {
+   "weekday": "20270107",
+   "friday": "20270108",
+   "saturday": "20270102",
+   "sunday": "20270103"
+  }
+ },
+ {
+  "id": "kutno",
+  "name": "Kutno",
+  "file": "kutno/main",
+  "url": "https://api.zbiorkom.live/api6-open/kutno/gtfs/default",
+  "licence": "MIT by the collection's list only",
+  "status": "not cleared",
+  "licence_read_at": "https://github.com/public-transport/transitous/blob/main/feeds/pl.json",
+  "credit": "zbiorkom.live",
+  "valid": [
+   "20261201",
+   "20271231"
+  ],
+  "days": {
+   "weekday": "20270107",
+   "friday": "20270108",
+   "saturday": "20270102",
+   "sunday": "20270103"
+  }
+ },
+ {
+  "id": "minsk-mazowiecki",
+  "name": "Mińsk Mazowiecki",
+  "file": "minsk-mazowiecki/main",
+  "url": "https://api.zbiorkom.live/api6-open/warsaw/gtfs/MINSK",
+  "licence": "MIT by the collection's list only",
+  "status": "not cleared",
+  "licence_read_at": "https://github.com/public-transport/transitous/blob/main/feeds/pl.json",
+  "credit": "zbiorkom.live",
+  "valid": [
+   "20261221",
+   "20270120"
+  ],
+  "days": {
+   "weekday": "20270107",
+   "friday": "20270108",
+   "saturday": "20270102",
+   "sunday": "20270103"
+  }
+ },
+ {
+  "id": "slupsk",
+  "name": "Słupsk",
+  "file": "slupsk/main",
+  "url": "https://api.zbiorkom.live/api6-open/slupsk/gtfs/default",
+  "licence": "MIT by the collection's list only",
+  "status": "not cleared",
+  "licence_read_at": "https://github.com/public-transport/transitous/blob/main/feeds/pl.json",
+  "credit": "zbiorkom.live",
+  "valid": [
+   "20261218",
+   "20270228"
+  ],
+  "days": {
+   "weekday": "20270107",
+   "friday": "20270108",
+   "saturday": "20270102",
+   "sunday": "20270103"
+  }
+ },
+ {
+  "id": "grodzisk",
+  "name": "Grodzisk Mazowiecki buses (GPA)",
+  "file": "grodziskie-przewozy-autobusowe/main",
+  "url": "https://api.zbiorkom.live/api6-open/warsaw/gtfs/GPA",
+  "licence": "MIT by the collection's list only",
+  "status": "not cleared",
+  "licence_read_at": "https://github.com/public-transport/transitous/blob/main/feeds/pl.json",
+  "credit": "zbiorkom.live",
+  "valid": [
+   "20261222",
+   "20271231"
+  ],
+  "days": {
+   "weekday": "20270107",
+   "friday": "20270108",
+   "saturday": "20270102",
+   "sunday": "20270103"
+  }
+ },
+ {
+  "id": "przemysl",
+  "name": "Przemyśl",
+  "file": "przemysl/main",
+  "url": "https://api.zbiorkom.live/api6-open/przemysl/gtfs/default",
+  "licence": "MIT by the collection's list only",
+  "status": "not cleared",
+  "licence_read_at": "https://github.com/public-transport/transitous/blob/main/feeds/pl.json",
+  "credit": "zbiorkom.live",
+  "valid": [
+   "20261116",
+   "20261231"
+  ],
+  "days": {
+   "weekday": "20261217",
+   "friday": "20261218",
+   "saturday": "20261220",
+   "sunday": "20261220"
+  }
+ },
+ {
+  "id": "suwalki",
+  "name": "Suwałki",
+  "file": "suwalki/main",
+  "url": "https://api.zbiorkom.live/api6-open/suwalki/gtfs/default",
+  "licence": "MIT by the collection's list only",
+  "status": "not cleared",
+  "licence_read_at": "https://github.com/public-transport/transitous/blob/main/feeds/pl.json",
+  "credit": "zbiorkom.live",
+  "valid": [
+   "20261215",
+   "20270131"
+  ],
+  "days": {
+   "weekday": "20270107",
+   "friday": "20270108",
+   "saturday": "20270102",
+   "sunday": "20270103"
+  }
+ },
+ {
+  "id": "pruszkow",
+  "name": "Pruszków",
+  "file": "pruszkow/main",
+  "url": "https://api.zbiorkom.live/api6-open/warsaw/gtfs/PRUSZKOW",
+  "licence": "MIT by the collection's list only",
+  "status": "not cleared",
+  "licence_read_at": "https://github.com/public-transport/transitous/blob/main/feeds/pl.json",
+  "credit": "zbiorkom.live",
+  "valid": [
+   "20261222",
+   "20271231"
+  ],
+  "days": {
+   "weekday": "20270107",
+   "friday": "20270108",
+   "saturday": "20270102",
+   "sunday": "20270103"
+  }
+ },
+ {
+  "id": "czestochowa",
+  "name": "Częstochowa",
+  "file": "czestochowa/main",
+  "url": "https://api.zbiorkom.live/api6-open/czestochowa/gtfs/default",
+  "licence": "MIT by the collection's list only",
+  "status": "not cleared",
+  "licence_read_at": "https://github.com/public-transport/transitous/blob/main/feeds/pl.json",
+  "credit": "zbiorkom.live",
+  "valid": [
+   "20261201",
+   "20261231"
+  ],
+  "days": {
+   "weekday": "20261217",
+   "friday": "20261218",
+   "saturday": "20261219",
+   "sunday": "20261220"
+  }
+ },
+ {
+  "id": "kolobrzeg",
+  "name": "Kołobrzeg",
+  "file": "kolobrzeg/main",
+  "url": "https://api.zbiorkom.live/api6-open/kolobrzeg/gtfs/default",
+  "licence": "MIT by the collection's list only",
+  "status": "not cleared",
+  "licence_read_at": "https://github.com/public-transport/transitous/blob/main/feeds/pl.json",
+  "credit": "zbiorkom.live",
+  "valid": [
+   "20261212",
+   "20270131"
+  ],
+  "days": {
+   "weekday": "20270107",
+   "friday": "20270108",
+   "saturday": "20270102",
+   "sunday": "20270103"
+  }
+ },
+ {
+  "id": "starachowice",
+  "name": "Starachowice",
+  "file": "starachowice/main",
+  "url": "https://api.zbiorkom.live/api6-open/starachowice/gtfs/default",
+  "licence": "MIT by the collection's list only",
+  "status": "not cleared",
+  "licence_read_at": "https://github.com/public-transport/transitous/blob/main/feeds/pl.json",
+  "credit": "zbiorkom.live",
+  "valid": [
+   "20261211",
+   "20271231"
+  ],
+  "days": {
+   "weekday": "20270107",
+   "friday": "20270108",
+   "saturday": "20270102",
+   "sunday": "20270103"
+  }
+ },
+ {
+  "id": "piotrkow",
+  "name": "Piotrków Trybunalski",
+  "file": "piotrkow-trybunalski/main",
+  "url": "https://api.zbiorkom.live/api6-open/piotrkowTrybunalski/gtfs/default",
+  "licence": "MIT by the collection's list only",
+  "status": "not cleared",
+  "licence_read_at": "https://github.com/public-transport/transitous/blob/main/feeds/pl.json",
+  "credit": "zbiorkom.live",
+  "valid": [
+   "20261222",
+   "20271231"
+  ],
+  "days": {
+   "weekday": "20270107",
+   "friday": "20270108",
+   "saturday": "20270102",
+   "sunday": "20270103"
+  }
+ },
+ {
+  "id": "niepolomice",
+  "name": "Niepołomice",
+  "file": "niepolomice/main",
+  "url": "https://api.zbiorkom.live/api6-open/krakow/gtfs/NIEPOLOMICE",
+  "licence": "MIT by the collection's list only",
+  "status": "not cleared",
+  "licence_read_at": "https://github.com/public-transport/transitous/blob/main/feeds/pl.json",
+  "credit": "zbiorkom.live",
+  "valid": [
+   "20261222",
+   "20270122"
+  ],
+  "days": {
+   "weekday": "20270107",
+   "friday": "20270108",
+   "saturday": "20270103",
+   "sunday": "20270103"
+  }
+ },
+ {
+  "id": "chelm",
+  "name": "Chełm",
+  "file": "chelm/main",
+  "url": "https://api.zbiorkom.live/api6-open/chelm/gtfs/default",
+  "licence": "MIT by the collection's list only",
+  "status": "not cleared",
+  "licence_read_at": "https://github.com/public-transport/transitous/blob/main/feeds/pl.json",
+  "credit": "zbiorkom.live",
+  "valid": [
+   "20261219",
+   "20271231"
+  ],
+  "days": {
+   "weekday": "20270107",
+   "friday": "20270108",
+   "saturday": "20270102",
+   "sunday": "20270103"
+  }
+ },
+ {
+  "id": "cieszyn",
+  "name": "Cieszyn",
+  "file": "cieszyn/main",
+  "url": "https://api.zbiorkom.live/api6-open/cieszyn/gtfs/default",
+  "licence": "MIT by the collection's list only",
+  "status": "not cleared",
+  "licence_read_at": "https://github.com/public-transport/transitous/blob/main/feeds/pl.json",
+  "credit": "zbiorkom.live",
+  "valid": [
+   "20261213",
+   "20271231"
+  ],
+  "days": {
+   "weekday": "20270107",
+   "friday": "20270108",
+   "saturday": "20270102",
+   "sunday": "20270103"
+  }
+ },
+ {
+  "id": "krasnik",
+  "name": "Kraśnik",
+  "file": "krasnik/main",
+  "url": "https://api.zbiorkom.live/api6-open/krasnik/gtfs/default",
+  "licence": "MIT by the collection's list only",
+  "status": "not cleared",
+  "licence_read_at": "https://github.com/public-transport/transitous/blob/main/feeds/pl.json",
+  "credit": "zbiorkom.live",
+  "valid": [
+   "20261102",
+   "20261231"
+  ],
+  "days": {
+   "weekday": "20261217",
+   "friday": "20261218",
+   "saturday": "20261219",
+   "sunday": "20261220"
+  }
+ },
+ {
+  "id": "mielec",
+  "name": "Mielec",
+  "file": "mielec/main",
+  "url": "https://api.zbiorkom.live/api6-open/mielec/gtfs/default",
+  "licence": "MIT by the collection's list only",
+  "status": "not cleared",
+  "licence_read_at": "https://github.com/public-transport/transitous/blob/main/feeds/pl.json",
+  "credit": "zbiorkom.live",
+  "valid": [
+   "20261222",
+   "20270131"
+  ],
+  "days": {
+   "weekday": "20270107",
+   "friday": "20270108",
+   "saturday": "20270102",
+   "sunday": "20270103"
+  }
+ },
+ {
+  "id": "ostroleka",
+  "name": "Ostrołęka",
+  "file": "ostroleka/main",
+  "url": "https://api.zbiorkom.live/api6-open/ostroleka/gtfs/default",
+  "licence": "MIT by the collection's list only",
+  "status": "not cleared",
+  "licence_read_at": "https://github.com/public-transport/transitous/blob/main/feeds/pl.json",
+  "credit": "zbiorkom.live",
+  "valid": [
+   "20261222",
+   "20270120"
+  ],
+  "days": {
+   "weekday": "20270107",
+   "friday": "20270108",
+   "saturday": "20270102",
+   "sunday": "20270103"
+  }
+ },
+ {
+  "id": "plock",
+  "name": "Płock",
+  "file": "plock/main",
+  "url": "https://api.zbiorkom.live/api6-open/plock/gtfs/default",
+  "licence": "MIT by the collection's list only",
+  "status": "not cleared",
+  "licence_read_at": "https://github.com/public-transport/transitous/blob/main/feeds/pl.json",
+  "credit": "zbiorkom.live",
+  "valid": [
+   "20261221",
+   "20271231"
+  ],
+  "days": {
+   "weekday": "20270107",
+   "friday": "20270108",
+   "saturday": "20270102",
+   "sunday": "20270103"
+  }
+ },
+ {
+  "id": "tarnow",
+  "name": "Tarnów",
+  "file": "tarnow/main",
+  "url": "https://api.zbiorkom.live/api6-open/tarnow/gtfs/default",
+  "licence": "MIT by the collection's list only",
+  "status": "not cleared",
+  "licence_read_at": "https://github.com/public-transport/transitous/blob/main/feeds/pl.json",
+  "credit": "zbiorkom.live",
+  "valid": [
+   "20261207",
+   "20271231"
+  ],
+  "days": {
+   "weekday": "20270107",
+   "friday": "20270108",
+   "saturday": "20270102",
+   "sunday": "20270103"
+  }
+ },
+ {
+  "id": "boleslawiec",
+  "name": "Bolesławiec",
+  "file": "boleslawiec/main",
+  "url": "https://api.zbiorkom.live/api6-open/boleslawiec/gtfs/default",
+  "licence": "MIT by the collection's list only",
+  "status": "not cleared",
+  "licence_read_at": "https://github.com/public-transport/transitous/blob/main/feeds/pl.json",
+  "credit": "zbiorkom.live",
+  "valid": [
+   "20261017",
+   "20261231"
+  ],
+  "days": {
+   "weekday": "20261217",
+   "friday": "20261218",
+   "saturday": "20261219",
+   "sunday": "20261220"
+  }
+ },
+ {
+  "id": "gmina-tczew",
+  "name": "Tczew district",
+  "file": "gmina-tczew/main",
+  "url": "https://api.zbiorkom.live/api6-open/tczew/gtfs/GMINATCZEW",
+  "licence": "MIT by the collection's list only",
+  "status": "not cleared",
+  "licence_read_at": "https://github.com/public-transport/transitous/blob/main/feeds/pl.json",
+  "credit": "zbiorkom.live",
+  "valid": [
+   "20261222",
+   "20270117"
+  ],
+  "days": {
+   "weekday": "20261222",
+   "friday": "20261222",
+   "saturday": "20270102",
+   "sunday": "20270103"
+  }
+ },
+ {
+  "id": "gryfino",
+  "name": "Gryfino",
+  "file": "gryfino/main",
+  "url": "https://api.zbiorkom.live/api6-open/szczecin/gtfs/GRYFINO",
+  "licence": "MIT by the collection's list only",
+  "status": "not cleared",
+  "licence_read_at": "https://github.com/public-transport/transitous/blob/main/feeds/pl.json",
+  "credit": "zbiorkom.live",
+  "valid": [
+   "20261222",
+   "20270120"
+  ],
+  "days": {
+   "weekday": "20270107",
+   "friday": "20270108",
+   "saturday": "20270102",
+   "sunday": "20270103"
+  }
+ },
+ {
+  "id": "ostrowiec",
+  "name": "Ostrowiec Świętokrzyski",
+  "file": "ostrowiec-swietokrzyski/main",
+  "url": "https://api.zbiorkom.live/api6-open/ostrowiecSwietokrzyski/gtfs/default",
+  "licence": "MIT by the collection's list only",
+  "status": "not cleared",
+  "licence_read_at": "https://github.com/public-transport/transitous/blob/main/feeds/pl.json",
+  "credit": "zbiorkom.live",
+  "valid": [
+   "20261222",
+   "20270120"
+  ],
+  "days": {
+   "weekday": "20270107",
+   "friday": "20270108",
+   "saturday": "20270102",
+   "sunday": "20270103"
+  }
+ },
+ {
+  "id": "stalowa-wola",
+  "name": "Stalowa Wola",
+  "file": "stalowa-wola/main",
+  "url": "https://api.zbiorkom.live/api6-open/stalowaWola/gtfs/default",
+  "licence": "MIT by the collection's list only",
+  "status": "not cleared",
+  "licence_read_at": "https://github.com/public-transport/transitous/blob/main/feeds/pl.json",
+  "credit": "zbiorkom.live",
+  "valid": [
+   "20261221",
+   "20271231"
+  ],
+  "days": {
+   "weekday": "20270107",
+   "friday": "20270108",
+   "saturday": "20270102",
+   "sunday": "20270102"
+  }
+ },
+ {
+  "id": "zgierz",
+  "name": "Zgierz",
+  "file": "zgierz/main",
+  "url": "https://api.zbiorkom.live/api6-open/lodz/gtfs/ZGIERZ",
+  "licence": "MIT by the collection's list only",
+  "status": "not cleared",
+  "licence_read_at": "https://github.com/public-transport/transitous/blob/main/feeds/pl.json",
+  "credit": "zbiorkom.live",
+  "valid": [
+   "20261222",
+   "20270120"
+  ],
+  "days": {
+   "weekday": "20270107",
+   "friday": "20270108",
+   "saturday": null,
+   "sunday": null
+  }
+ },
+ {
+  "id": "zakopane",
+  "name": "Zakopane",
+  "file": "zakopane/main",
+  "url": "https://api.zbiorkom.live/api6-open/zakopane/gtfs/default",
+  "licence": "MIT by the collection's list only",
+  "status": "not cleared",
+  "licence_read_at": "https://github.com/public-transport/transitous/blob/main/feeds/pl.json",
+  "credit": "zbiorkom.live",
+  "valid": [
+   "20261222",
+   "20270120"
+  ],
+  "days": {
+   "weekday": "20270107",
+   "friday": "20270108",
+   "saturday": "20270102",
+   "sunday": "20270103"
+  }
+ },
+ {
+  "id": "pkl",
+  "name": "Cable railways (PKL)",
+  "file": "polskie-koleje-linowe/main",
+  "url": "https://api.zbiorkom.live/api6-open/zakopane/gtfs/PKL",
+  "licence": "MIT by the collection's list only",
+  "status": "not cleared",
+  "licence_read_at": "https://github.com/public-transport/transitous/blob/main/feeds/pl.json",
+  "credit": "zbiorkom.live",
+  "valid": [
+   "20261221",
+   "20270120"
+  ],
+  "days": {
+   "weekday": "20270107",
+   "friday": "20270108",
+   "saturday": "20270102",
+   "sunday": "20270103"
+  }
+ },
+ {
+  "id": "polinka",
+  "name": "Polinka cable car, Wrocław",
+  "file": "polinka/main",
+  "url": "https://api.zbiorkom.live/api6-open/wroclaw/gtfs/PWR",
+  "licence": "MIT by the collection's list only",
+  "status": "not cleared",
+  "licence_read_at": "https://github.com/public-transport/transitous/blob/main/feeds/pl.json",
+  "credit": "zbiorkom.live",
+  "valid": [
+   "20261221",
+   "20270120"
+  ],
+  "days": {
+   "weekday": "20270107",
+   "friday": "20270108",
+   "saturday": null,
+   "sunday": null
+  }
+ },
+ {
+  "id": "radomsko",
+  "name": "Radomsko",
+  "file": "radomsko/main",
+  "url": "https://api.zbiorkom.live/api6-open/radomsko/gtfs/default",
+  "licence": "MIT by the collection's list only",
+  "status": "not cleared",
+  "licence_read_at": "https://github.com/public-transport/transitous/blob/main/feeds/pl.json",
+  "credit": "zbiorkom.live",
+  "valid": [
+   "20261215",
+   "20270131"
+  ],
+  "days": {
+   "weekday": "20270107",
+   "friday": "20270108",
+   "saturday": "20270102",
+   "sunday": "20270103"
+  }
+ },
+ {
+  "id": "krosno",
+  "name": "Krosno",
+  "file": "krosno/mirror",
+  "url": "https://api.zbiorkom.live/api6-open/krosno/gtfs/default",
+  "licence": "MIT by the collection's list only",
+  "status": "not cleared",
+  "licence_read_at": "https://github.com/public-transport/transitous/blob/main/feeds/pl.json",
+  "credit": "zbiorkom.live",
+  "valid": [
+   "20261221",
+   "20271231"
+  ],
+  "days": {
+   "weekday": "20270107",
+   "friday": "20270108",
+   "saturday": "20270102",
+   "sunday": "20270103"
+  }
+ },
+ {
+  "id": "wschod-express",
+  "name": "Wschód Express",
+  "file": "wschod-express/mirror",
+  "url": "https://api.zbiorkom.live/api6-open/bialystok/gtfs/WSCHODEXPRESS",
+  "licence": "MIT by the collection's list only",
+  "status": "not cleared",
+  "licence_read_at": "https://github.com/public-transport/transitous/blob/main/feeds/pl.json",
+  "credit": "zbiorkom.live",
+  "valid": [
+   "20261222",
+   "20270120"
+  ],
+  "days": {
+   "weekday": "20270107",
+   "friday": "20270108",
+   "saturday": "20270102",
+   "sunday": "20270103"
+  }
+ },
+ {
+  "id": "turosn",
+  "name": "Turośń Kościelna",
+  "file": "turosn-koscielna/mirror",
+  "url": "https://api.zbiorkom.live/api6-open/bialystok/gtfs/TUROSN",
+  "licence": "MIT by the collection's list only",
+  "status": "not cleared",
+  "licence_read_at": "https://github.com/public-transport/transitous/blob/main/feeds/pl.json",
+  "credit": "zbiorkom.live",
+  "valid": [
+   "20261222",
+   "20270120"
+  ],
+  "days": {
+   "weekday": "20270107",
+   "friday": "20270108",
+   "saturday": "20270102",
+   "sunday": "20270103"
+  }
+ },
+ {
+  "id": "sochaczew",
+  "name": "Sochaczew",
+  "file": "sochaczew/mirror",
+  "url": "https://api.zbiorkom.live/api6-open/warsaw/gtfs/SOCHACZEW",
+  "licence": "MIT by the collection's list only",
+  "status": "not cleared",
+  "licence_read_at": "https://github.com/public-transport/transitous/blob/main/feeds/pl.json",
+  "credit": "zbiorkom.live",
+  "valid": [
+   "20261222",
+   "20270120"
+  ],
+  "days": {
+   "weekday": "20270107",
+   "friday": "20270108",
+   "saturday": "20270102",
+   "sunday": "20270103"
+  }
+ },
+ {
+  "id": "otwock",
+  "name": "Otwock",
+  "file": "otwock/mirror",
+  "url": "https://api.zbiorkom.live/api6-open/warsaw/gtfs/OTWOCK",
+  "licence": "MIT by the collection's list only",
+  "status": "not cleared",
+  "licence_read_at": "https://github.com/public-transport/transitous/blob/main/feeds/pl.json",
+  "credit": "zbiorkom.live",
+  "valid": [
+   "20261222",
+   "20270120"
+  ],
+  "days": {
+   "weekday": "20270107",
+   "friday": "20270108",
+   "saturday": "20270102",
+   "sunday": "20270103"
+  }
+ },
+ {
+  "id": "dabrowka",
+  "name": "Dąbrówka",
+  "file": "dabrowka/mirror",
+  "url": "https://api.zbiorkom.live/api6-open/warsaw/gtfs/DABROWKA",
+  "licence": "MIT by the collection's list only",
+  "status": "not cleared",
+  "licence_read_at": "https://github.com/public-transport/transitous/blob/main/feeds/pl.json",
+  "credit": "zbiorkom.live",
+  "valid": [
+   "20261222",
+   "20270120"
+  ],
+  "days": {
+   "weekday": "20270107",
+   "friday": "20270108",
+   "saturday": "20270102",
+   "sunday": "20270103"
+  }
+ },
+ {
+  "id": "olesnica",
+  "name": "Oleśnica district",
+  "file": "gmina-olesnica/mirror",
+  "url": "https://api.zbiorkom.live/api6-open/wroclaw/gtfs/OLESNICA",
+  "licence": "MIT by the collection's list only",
+  "status": "not cleared",
+  "licence_read_at": "https://github.com/public-transport/transitous/blob/main/feeds/pl.json",
+  "credit": "zbiorkom.live",
+  "valid": [
+   "20261222",
+   "20270120"
+  ],
+  "days": {
+   "weekday": "20261222",
+   "friday": "20270108",
+   "saturday": null,
+   "sunday": null
+  }
+ },
+ {
+  "id": "zabki",
+  "name": "Ząbki",
+  "file": "zabki/mirror",
+  "url": "https://api.zbiorkom.live/api6-open/warsaw/gtfs/ZABKI",
+  "licence": "MIT by the collection's list only",
+  "status": "not cleared",
+  "licence_read_at": "https://github.com/public-transport/transitous/blob/main/feeds/pl.json",
+  "credit": "zbiorkom.live",
+  "valid": [
+   "20261222",
+   "20270120"
+  ],
+  "days": {
+   "weekday": "20270107",
+   "friday": "20270108",
+   "saturday": "20270102",
+   "sunday": "20270103"
+  }
+ },
+ {
+  "id": "nowy-dwor",
+  "name": "Nowy Dwór Mazowiecki",
+  "file": "nowy-dwor-mazowiecki/mirror",
+  "url": "https://api.zbiorkom.live/api6-open/warsaw/gtfs/NDM",
+  "licence": "MIT by the collection's list only",
+  "status": "not cleared",
+  "licence_read_at": "https://github.com/public-transport/transitous/blob/main/feeds/pl.json",
+  "credit": "zbiorkom.live",
+  "valid": [
+   "20261222",
+   "20270120"
+  ],
+  "days": {
+   "weekday": "20270107",
+   "friday": "20270108",
+   "saturday": "20270102",
+   "sunday": "20270103"
+  }
+ },
+ {
+  "id": "polbus",
+  "name": "Polbus PKS (Wrocław)",
+  "file": "polbus/mirror",
+  "url": "https://api.zbiorkom.live/api6-open/wroclaw/gtfs/POLBUS",
+  "licence": "MIT by the collection's list only",
+  "status": "not cleared",
+  "licence_read_at": "https://github.com/public-transport/transitous/blob/main/feeds/pl.json",
+  "credit": "zbiorkom.live",
+  "valid": [
+   "20261222",
+   "20270120"
+  ],
+  "days": {
+   "weekday": "20261222",
+   "friday": "20270108",
+   "saturday": "20270102",
+   "sunday": "20270103"
+  }
+ },
+ {
+  "id": "tczew",
+  "name": "Tczew",
+  "file": "tczew/mirror",
+  "url": "https://api.zbiorkom.live/api6-open/tczew/gtfs/default",
+  "licence": "MIT by the collection's list only",
+  "status": "not cleared",
+  "licence_read_at": "https://github.com/public-transport/transitous/blob/main/feeds/pl.json",
+  "credit": "zbiorkom.live",
+  "valid": [
+   "20261222",
+   "20270202"
+  ],
+  "days": {
+   "weekday": "20270107",
+   "friday": "20270108",
+   "saturday": "20270102",
+   "sunday": "20270103"
+  }
+ },
+ {
+  "id": "radzymin",
+  "name": "Radzymin",
+  "file": "radzymin/mirror",
+  "url": "https://api.zbiorkom.live/api6-open/warsaw/gtfs/RADZYMIN",
+  "licence": "MIT by the collection's list only",
+  "status": "not cleared",
+  "licence_read_at": "https://github.com/public-transport/transitous/blob/main/feeds/pl.json",
+  "credit": "zbiorkom.live",
+  "valid": [
+   "20261222",
+   "20270120"
+  ],
+  "days": {
+   "weekday": "20270107",
+   "friday": "20270108",
+   "saturday": "20270102",
+   "sunday": "20270103"
+  }
+ },
+ {
+  "id": "lomianki",
+  "name": "Łomianki",
+  "file": "lomianki/mirror",
+  "url": "https://api.zbiorkom.live/api6-open/warsaw/gtfs/LOMIANKI",
+  "licence": "MIT by the collection's list only",
+  "status": "not cleared",
+  "licence_read_at": "https://github.com/public-transport/transitous/blob/main/feeds/pl.json",
+  "credit": "zbiorkom.live",
+  "valid": [
+   "20261222",
+   "20270120"
+  ],
+  "days": {
+   "weekday": "20270107",
+   "friday": "20270108",
+   "saturday": null,
+   "sunday": null
+  }
+ },
+ {
+  "id": "czosnow",
+  "name": "Czosnów",
+  "file": "czosnow/mirror",
+  "url": "https://api.zbiorkom.live/api6-open/warsaw/gtfs/CZOSNOW",
+  "licence": "MIT by the collection's list only",
+  "status": "not cleared",
+  "licence_read_at": "https://github.com/public-transport/transitous/blob/main/feeds/pl.json",
+  "credit": "zbiorkom.live",
+  "valid": [
+   "20261222",
+   "20270120"
+  ],
+  "days": {
+   "weekday": "20270107",
+   "friday": "20270108",
+   "saturday": "20270102",
+   "sunday": "20270103"
+  }
+ },
+ {
+  "id": "oborniki-slaskie",
+  "name": "Oborniki Śląskie",
+  "file": "oborniki-slaskie/mirror",
+  "url": "https://api.zbiorkom.live/api6-open/wroclaw/gtfs/OBORNIKI",
+  "licence": "MIT by the collection's list only",
+  "status": "not cleared",
+  "licence_read_at": "https://github.com/public-transport/transitous/blob/main/feeds/pl.json",
+  "credit": "zbiorkom.live",
+  "valid": [
+   "20261222",
+   "20270120"
+  ],
+  "days": {
+   "weekday": "20270107",
+   "friday": "20270108",
+   "saturday": null,
+   "sunday": null
+  }
+ },
+ {
+  "id": "goleniow",
+  "name": "Goleniów",
+  "file": "goleniow/mirror",
+  "url": "https://api.zbiorkom.live/api6-open/szczecin/gtfs/GOLENIOW",
+  "licence": "MIT by the collection's list only",
+  "status": "not cleared",
+  "licence_read_at": "https://github.com/public-transport/transitous/blob/main/feeds/pl.json",
+  "credit": "zbiorkom.live",
+  "valid": [
+   "20261222",
+   "20270120"
+  ],
+  "days": {
+   "weekday": "20270107",
+   "friday": "20270108",
+   "saturday": null,
+   "sunday": null
+  }
+ },
+ {
+  "id": "aleksandrow",
+  "name": "Aleksandrów Łódzki",
+  "file": "aleksandrow-lodzki/mirror",
+  "url": "https://api.zbiorkom.live/api6-open/lodz/gtfs/ALEKSANDROW",
+  "licence": "MIT by the collection's list only",
+  "status": "not cleared",
+  "licence_read_at": "https://github.com/public-transport/transitous/blob/main/feeds/pl.json",
+  "credit": "zbiorkom.live",
+  "valid": [
+   "20261222",
+   "20270120"
+  ],
+  "days": {
+   "weekday": "20270107",
+   "friday": "20270108",
+   "saturday": "20270102",
+   "sunday": "20270103"
+  }
+ },
+ {
+  "id": "sulejowek",
+  "name": "Sulejówek",
+  "file": "sulejowek/mirror",
+  "url": "https://api.zbiorkom.live/api6-open/warsaw/gtfs/SULEJOWEK",
+  "licence": "MIT by the collection's list only",
+  "status": "not cleared",
+  "licence_read_at": "https://github.com/public-transport/transitous/blob/main/feeds/pl.json",
+  "credit": "zbiorkom.live",
+  "valid": [
+   "20261222",
+   "20270120"
+  ],
+  "days": {
+   "weekday": "20270107",
+   "friday": "20270108",
+   "saturday": null,
+   "sunday": null
+  }
+ },
+ {
+  "id": "powiat-minski",
+  "name": "Mińsk county",
+  "file": "powiat-minski/mirror",
+  "url": "https://api.zbiorkom.live/api6-open/warsaw/gtfs/MINSKI",
+  "licence": "MIT by the collection's list only",
+  "status": "not cleared",
+  "licence_read_at": "https://github.com/public-transport/transitous/blob/main/feeds/pl.json",
+  "credit": "zbiorkom.live",
+  "valid": [
+   "20261222",
+   "20270120"
+  ],
+  "days": {
+   "weekday": "20270107",
+   "friday": "20270108",
+   "saturday": "20270102",
+   "sunday": "20270103"
+  }
+ },
+ {
+  "id": "halinow",
+  "name": "Halinów",
+  "file": "halinow/mirror",
+  "url": "https://api.zbiorkom.live/api6-open/warsaw/gtfs/HALINOW",
+  "licence": "MIT by the collection's list only",
+  "status": "not cleared",
+  "licence_read_at": "https://github.com/public-transport/transitous/blob/main/feeds/pl.json",
+  "credit": "zbiorkom.live",
+  "valid": [
+   "20261222",
+   "20270120"
+  ],
+  "days": {
+   "weekday": "20270107",
+   "friday": "20270108",
+   "saturday": null,
+   "sunday": null
+  }
+ },
+ {
+  "id": "wieliszew",
+  "name": "Wieliszew",
+  "file": "wieliszew/mirror",
+  "url": "https://api.zbiorkom.live/api6-open/warsaw/gtfs/WIELISZEW",
+  "licence": "MIT by the collection's list only",
+  "status": "not cleared",
+  "licence_read_at": "https://github.com/public-transport/transitous/blob/main/feeds/pl.json",
+  "credit": "zbiorkom.live",
+  "valid": [
+   "20261222",
+   "20270120"
+  ],
+  "days": {
+   "weekday": "20270107",
+   "friday": "20270108",
+   "saturday": "20261226",
+   "sunday": "20261226"
+  }
+ },
+ {
+  "id": "powiat-nowodworski",
+  "name": "Nowy Dwór county",
+  "file": "powiat-nowodworski/mirror",
+  "url": "https://api.zbiorkom.live/api6-open/warsaw/gtfs/NOWODWORSKI",
+  "licence": "MIT by the collection's list only",
+  "status": "not cleared",
+  "licence_read_at": "https://github.com/public-transport/transitous/blob/main/feeds/pl.json",
+  "credit": "zbiorkom.live",
+  "valid": [
+   "20261222",
+   "20270120"
+  ],
+  "days": {
+   "weekday": "20270107",
+   "friday": "20270108",
+   "saturday": "20270102",
+   "sunday": "20270103"
+  }
+ },
+ {
+  "id": "skawina",
+  "name": "Skawina",
+  "file": "skawina/mirror",
+  "url": "https://api.zbiorkom.live/api6-open/krakow/gtfs/SKAWINA",
+  "licence": "MIT by the collection's list only",
+  "status": "not cleared",
+  "licence_read_at": "https://github.com/public-transport/transitous/blob/main/feeds/pl.json",
+  "credit": "zbiorkom.live",
+  "valid": [
+   "20261222",
+   "20270120"
+  ],
+  "days": {
+   "weekday": "20270107",
+   "friday": "20270108",
+   "saturday": "20270102",
+   "sunday": "20270103"
+  }
+ },
+ {
+  "id": "strykow",
+  "name": "Stryków",
+  "file": "strykow/mirror",
+  "url": "https://api.zbiorkom.live/api6-open/lodz/gtfs/STRYKOW",
+  "licence": "MIT by the collection's list only",
+  "status": "not cleared",
+  "licence_read_at": "https://github.com/public-transport/transitous/blob/main/feeds/pl.json",
+  "credit": "zbiorkom.live",
+  "valid": [
+   "20261222",
+   "20270120"
+  ],
+  "days": {
+   "weekday": "20270107",
+   "friday": "20270108",
+   "saturday": null,
+   "sunday": null
+  }
+ },
+ {
+  "id": "bielsko-biala",
+  "name": "Bielsko-Biała",
+  "file": "bielsko-biala/main",
+  "url": "https://files.girlc.at/gtfs/bielsko_biala.zip",
+  "licence": "CC0 1.0 by the collection's list only",
+  "status": "not cleared",
+  "licence_read_at": "https://github.com/public-transport/transitous/blob/main/feeds/pl.json",
+  "credit": "files.girlc.at/gtfs",
+  "valid": [
+   "20261210",
+   "20270228"
+  ],
+  "days": {
+   "weekday": "20270107",
+   "friday": "20270108",
+   "saturday": "20270102",
+   "sunday": "20270103"
+  }
+ },
+ {
+  "id": "opole",
+  "name": "Opole",
+  "file": "opole/main",
+  "url": "https://files.girlc.at/gtfs/opole.zip",
+  "licence": "CC0 1.0 by the collection's list only",
+  "status": "not cleared",
+  "licence_read_at": "https://github.com/public-transport/transitous/blob/main/feeds/pl.json",
+  "credit": "files.girlc.at/gtfs",
+  "valid": [
+   "20261204",
+   "20261231"
+  ],
+  "days": {
+   "weekday": "20261217",
+   "friday": "20261218",
+   "saturday": "20261219",
+   "sunday": "20261220"
+  }
+ },
+ {
+  "id": "konin",
+  "name": "Konin",
+  "file": "konin/main",
+  "url": "https://files.girlc.at/gtfs/konin.zip",
+  "licence": "CC0 1.0 by the collection's list only",
+  "status": "not cleared",
+  "licence_read_at": "https://github.com/public-transport/transitous/blob/main/feeds/pl.json",
+  "credit": "files.girlc.at/gtfs",
+  "valid": [
+   "20261030",
+   "20261231"
+  ],
+  "days": {
+   "weekday": "20261217",
+   "friday": "20261218",
+   "saturday": "20261219",
+   "sunday": "20261227"
+  }
+ },
+ {
+  "id": "pila",
+  "name": "Piła",
+  "file": "pila/main",
+  "url": "https://files.girlc.at/gtfs/pila.zip",
+  "licence": "CC0 1.0 by the collection's list only",
+  "status": "not cleared",
+  "licence_read_at": "https://github.com/public-transport/transitous/blob/main/feeds/pl.json",
+  "credit": "files.girlc.at/gtfs",
+  "valid": [
+   "20261205",
+   "20261231"
+  ],
+  "days": {
+   "weekday": "20261217",
+   "friday": "20261218",
+   "saturday": "20261219",
+   "sunday": "20261220"
+  }
+ },
+ {
+  "id": "oswiecim",
+  "name": "Oświęcim",
+  "file": "oswiecim/main",
+  "url": "https://files.girlc.at/gtfs/oswiecim.zip",
+  "licence": "CC0 1.0 by the collection's list only",
+  "status": "not cleared",
+  "licence_read_at": "https://github.com/public-transport/transitous/blob/main/feeds/pl.json",
+  "credit": "files.girlc.at/gtfs",
+  "valid": [
+   "20261211",
+   "20261231"
+  ],
+  "days": {
+   "weekday": "20261217",
+   "friday": "20261218",
+   "saturday": "20261219",
+   "sunday": "20261220"
+  }
+ },
+ {
+  "id": "skarzysko-kamienna",
+  "name": "Skarżysko-Kamienna",
+  "file": "skarzysko-kamienna/main",
+  "url": "https://files.girlc.at/gtfs/skarzysko_kamienna.zip",
+  "licence": "CC0 1.0 by the collection's list only",
+  "status": "not cleared",
+  "licence_read_at": "https://github.com/public-transport/transitous/blob/main/feeds/pl.json",
+  "credit": "files.girlc.at/gtfs",
+  "valid": [
+   "20261202",
+   "20270301"
+  ],
+  "days": {
+   "weekday": "20270107",
+   "friday": "20270108",
+   "saturday": "20270102",
+   "sunday": "20270103"
+  }
+ },
+ {
+  "id": "tomaszow-mazowiecki",
+  "name": "Tomaszów Mazowiecki",
+  "file": "tomaszow-mazowiecki/main",
+  "url": "https://files.girlc.at/gtfs/tomaszow_mazowiecki.zip",
+  "licence": "CC0 1.0 by the collection's list only",
+  "status": "not cleared",
+  "licence_read_at": "https://github.com/public-transport/transitous/blob/main/feeds/pl.json",
+  "credit": "files.girlc.at/gtfs",
+  "valid": [
+   "20261211",
+   "20270131"
+  ],
+  "days": {
+   "weekday": "20270107",
+   "friday": "20270108",
+   "saturday": "20270102",
+   "sunday": "20270103"
+  }
+ },
+ {
+  "id": "zywiec",
+  "name": "Żywiec",
+  "file": "zywiec/main",
+  "url": "https://files.girlc.at/gtfs/zywiec.zip",
+  "licence": "CC0 1.0 by the collection's list only",
+  "status": "not cleared",
+  "licence_read_at": "https://github.com/public-transport/transitous/blob/main/feeds/pl.json",
+  "credit": "files.girlc.at/gtfs",
+  "valid": [
+   "20261211",
+   "20261231"
+  ],
+  "days": {
+   "weekday": "20261217",
+   "friday": "20261218",
+   "saturday": "20261219",
+   "sunday": "20261220"
+  }
+ },
+ {
+  "id": "koszalin",
+  "name": "Koszalin",
+  "file": "koszalin/main",
+  "url": "https://files.girlc.at/gtfs/koszalin.zip",
+  "licence": "CC0 1.0 by the collection's list only",
+  "status": "not cleared",
+  "licence_read_at": "https://github.com/public-transport/transitous/blob/main/feeds/pl.json",
+  "credit": "files.girlc.at/gtfs",
+  "valid": [
+   "20261221",
+   "20270103"
+  ],
+  "days": {
+   "weekday": "20261222",
+   "friday": "20261222",
+   "saturday": "20270102",
+   "sunday": "20270103"
+  }
+ },
+ {
+  "id": "tribus",
+  "name": "Tribus buses (Warmia-Masuria)",
+  "file": "tribus/main",
+  "url": "https://files.girlc.at/gtfs/tribus.zip",
+  "licence": "CC0 1.0 by the collection's list only",
+  "status": "not cleared",
+  "licence_read_at": "https://github.com/public-transport/transitous/blob/main/feeds/pl.json",
+  "credit": "files.girlc.at/gtfs",
+  "valid": [
+   "20261118",
+   "20261231"
+  ],
+  "days": {
+   "weekday": "20261217",
+   "friday": "20261218",
+   "saturday": "20261219",
+   "sunday": "20261220"
+  }
+ },
+ {
+  "id": "pks-nova-suprasl",
+  "name": "PKS Nova (Supraśl)",
+  "file": "pks-nova-suprasl/main",
+  "url": "https://files.girlc.at/gtfs/pks_nova_suprasl.zip",
+  "licence": "CC0 1.0 by the collection's list only",
+  "status": "not cleared",
+  "licence_read_at": "https://github.com/public-transport/transitous/blob/main/feeds/pl.json",
+  "credit": "files.girlc.at/gtfs",
+  "valid": [
+   "20261222",
+   "20270104"
+  ],
+  "days": {
+   "weekday": "20261222",
+   "friday": "20261222",
+   "saturday": null,
+   "sunday": null
+  }
+ },
+ {
+  "id": "ciechanow",
+  "name": "Ciechanów",
+  "file": "ciechanow/main",
+  "url": "https://files.girlc.at/gtfs/ciechanow.zip",
+  "licence": "CC0 1.0 by the collection's list only",
+  "status": "not cleared",
+  "licence_read_at": "https://github.com/public-transport/transitous/blob/main/feeds/pl.json",
+  "credit": "files.girlc.at/gtfs",
+  "valid": [
+   "20261211",
+   "20261224"
+  ],
+  "days": {
+   "weekday": "20261217",
+   "friday": "20261218",
+   "saturday": "20261219",
+   "sunday": "20261220"
+  }
+ },
+ {
+  "id": "powiat-olecki",
+  "name": "Olecko county",
+  "file": "powiat-olecki/main",
+  "url": "https://files.girlc.at/gtfs/powiat_olecki.zip",
+  "licence": "CC0 1.0 by the collection's list only",
+  "status": "not cleared",
+  "licence_read_at": "https://github.com/public-transport/transitous/blob/main/feeds/pl.json",
+  "credit": "files.girlc.at/gtfs",
+  "valid": [
+   "20261211",
+   "20261224"
+  ],
+  "days": {
+   "weekday": "20261217",
+   "friday": "20261218",
+   "saturday": "20261219",
+   "sunday": null
+  }
+ },
+ {
+  "id": "pks-opoczno",
+  "name": "PKS Opoczno",
+  "file": "pks-opoczno/main",
+  "url": "https://files.girlc.at/gtfs/pks_opoczno.zip",
+  "licence": "CC0 1.0 by the collection's list only",
+  "status": "not cleared",
+  "licence_read_at": "https://github.com/public-transport/transitous/blob/main/feeds/pl.json",
+  "credit": "files.girlc.at/gtfs",
+  "valid": [
+   "20261220",
+   "20270102"
+  ],
+  "days": {
+   "weekday": "20261222",
+   "friday": "20261222",
+   "saturday": "20270102",
+   "sunday": "20261220"
+  }
+ },
+ {
+  "id": "opoczno",
+  "name": "Opoczno",
+  "file": "opoczno/main",
+  "url": "https://files.girlc.at/gtfs/opoczno.zip",
+  "licence": "CC0 1.0 by the collection's list only",
+  "status": "not cleared",
+  "licence_read_at": "https://github.com/public-transport/transitous/blob/main/feeds/pl.json",
+  "credit": "files.girlc.at/gtfs",
+  "valid": [
+   "20261221",
+   "20270103"
+  ],
+  "days": {
+   "weekday": "20261222",
+   "friday": "20261222",
+   "saturday": "20270102",
+   "sunday": "20270103"
+  }
+ },
+ {
+  "id": "swiecie",
+  "name": "Świecie",
+  "file": "swiecie/main",
+  "url": "https://files.girlc.at/gtfs/swiecie.zip",
+  "licence": "CC0 1.0 by the collection's list only",
+  "status": "not cleared",
+  "licence_read_at": "https://github.com/public-transport/transitous/blob/main/feeds/pl.json",
+  "credit": "files.girlc.at/gtfs",
+  "valid": [
+   "20261217",
+   "20261230"
+  ],
+  "days": {
+   "weekday": "20261217",
+   "friday": "20261218",
+   "saturday": "20261219",
+   "sunday": "20261220"
+  }
+ },
+ {
+  "id": "powiat-swiecki",
+  "name": "Świecie county",
+  "file": "powiat-swiecki/main",
+  "url": "https://files.girlc.at/gtfs/powiat_swiecki.zip",
+  "licence": "CC0 1.0 by the collection's list only",
+  "status": "not cleared",
+  "licence_read_at": "https://github.com/public-transport/transitous/blob/main/feeds/pl.json",
+  "credit": "files.girlc.at/gtfs",
+  "valid": [
+   "20261217",
+   "20261230"
+  ],
+  "days": {
+   "weekday": "20261217",
+   "friday": "20261218",
+   "saturday": "20261219",
+   "sunday": "20261220"
+  }
+ },
+ {
+  "id": "komunikacja-beskidzka",
+  "name": "Komunikacja Beskidzka",
+  "file": "komunikacja-beskidzka/main",
+  "url": "https://files.girlc.at/gtfs/komunikacja_beskidzka.zip",
+  "licence": "CC0 1.0 by the collection's list only",
+  "status": "not cleared",
+  "licence_read_at": "https://github.com/public-transport/transitous/blob/main/feeds/pl.json",
+  "credit": "files.girlc.at/gtfs",
+  "valid": [
+   "20261217",
+   "20261230"
+  ],
+  "days": {
+   "weekday": "20261217",
+   "friday": "20261218",
+   "saturday": "20261219",
+   "sunday": "20261220"
+  }
+ },
+ {
+  "id": "bielsk-podlaski",
+  "name": "Bielsk Podlaski",
+  "file": "bielsk-podlaski/main",
+  "url": "https://files.girlc.at/gtfs/bielsk_podlaski.zip",
+  "licence": "CC0 1.0 by the collection's list only",
+  "status": "not cleared",
+  "licence_read_at": "https://github.com/public-transport/transitous/blob/main/feeds/pl.json",
+  "credit": "files.girlc.at/gtfs",
+  "valid": [
+   "20261217",
+   "20261230"
+  ],
+  "days": {
+   "weekday": "20261217",
+   "friday": "20261218",
+   "saturday": "20261219",
+   "sunday": "20261220"
+  }
+ },
+ {
+  "id": "augustow",
+  "name": "Augustów",
+  "file": "augustow/main",
+  "url": "https://files.girlc.at/gtfs/augustow.zip",
+  "licence": "CC0 1.0 by the collection's list only",
+  "status": "not cleared",
+  "licence_read_at": "https://github.com/public-transport/transitous/blob/main/feeds/pl.json",
+  "credit": "files.girlc.at/gtfs",
+  "valid": [
+   "20261217",
+   "20261230"
+  ],
+  "days": {
+   "weekday": "20261217",
+   "friday": "20261218",
+   "saturday": "20261219",
+   "sunday": "20261220"
+  }
+ },
+ {
+  "id": "plusbus",
+  "name": "Plusbus",
+  "file": "plusbus/main",
+  "url": "https://files.girlc.at/gtfs/plusbus.zip",
+  "licence": "CC0 1.0 by the collection's list only",
+  "status": "not cleared",
+  "licence_read_at": "https://github.com/public-transport/transitous/blob/main/feeds/pl.json",
+  "credit": "files.girlc.at/gtfs",
+  "valid": [
+   "20261211",
+   "20261224"
+  ],
+  "days": {
+   "weekday": "20261217",
+   "friday": "20261218",
+   "saturday": "20261219",
+   "sunday": "20261220"
+  }
+ },
+ {
+  "id": "jeziorany",
+  "name": "Jeziorany",
+  "file": "jeziorany/main",
+  "url": "https://files.girlc.at/gtfs/jeziorany.zip",
+  "licence": "CC0 1.0 by the collection's list only",
+  "status": "not cleared",
+  "licence_read_at": "https://github.com/public-transport/transitous/blob/main/feeds/pl.json",
+  "credit": "files.girlc.at/gtfs",
+  "valid": [
+   "20261211",
+   "20261224"
+  ],
+  "days": {
+   "weekday": "20261217",
+   "friday": "20261218",
+   "saturday": "20261219",
+   "sunday": "20261220"
+  }
+ },
+ {
+  "id": "szczytno",
+  "name": "Szczytno",
+  "file": "szczytno/main",
+  "url": "https://files.girlc.at/gtfs/szczytno.zip",
+  "licence": "CC0 1.0 by the collection's list only",
+  "status": "not cleared",
+  "licence_read_at": "https://github.com/public-transport/transitous/blob/main/feeds/pl.json",
+  "credit": "files.girlc.at/gtfs",
+  "valid": [
+   "20261028",
+   "20261231"
+  ],
+  "days": {
+   "weekday": "20261217",
+   "friday": "20261218",
+   "saturday": "20261219",
+   "sunday": null
+  }
+ },
+ {
+  "id": "pleszew",
+  "name": "Pleszew",
+  "file": "pleszew/main",
+  "url": "https://files.girlc.at/gtfs/pleszew.zip",
+  "licence": "CC0 1.0 by the collection's list only",
+  "status": "not cleared",
+  "licence_read_at": "https://github.com/public-transport/transitous/blob/main/feeds/pl.json",
+  "credit": "files.girlc.at/gtfs",
+  "valid": [
+   "20261211",
+   "20261224"
+  ],
+  "days": {
+   "weekday": "20261217",
+   "friday": "20261218",
+   "saturday": "20261219",
+   "sunday": null
+  }
+ },
+ {
+  "id": "powiat-wodzislawski",
+  "name": "Wodzisław county",
+  "file": "powiat-wodzislawski/main",
+  "url": "https://files.girlc.at/gtfs/powiat_wodzislawski.zip",
+  "licence": "CC0 1.0 by the collection's list only",
+  "status": "not cleared",
+  "licence_read_at": "https://github.com/public-transport/transitous/blob/main/feeds/pl.json",
+  "credit": "files.girlc.at/gtfs",
+  "valid": [
+   "20261214",
+   "20261227"
+  ],
+  "days": {
+   "weekday": "20261217",
+   "friday": "20261218",
+   "saturday": "20261219",
+   "sunday": "20261220"
+  }
+ },
+ {
+  "id": "zamosc",
+  "name": "Zamość",
+  "file": "zamosc/main",
+  "url": "https://files.girlc.at/gtfs/zamosc.zip",
+  "licence": "CC0 1.0 by the collection's list only",
+  "status": "not cleared",
+  "licence_read_at": "https://github.com/public-transport/transitous/blob/main/feeds/pl.json",
+  "credit": "files.girlc.at/gtfs",
+  "valid": [
+   "20261214",
+   "20261227"
+  ],
+  "days": {
+   "weekday": "20261217",
+   "friday": "20261218",
+   "saturday": "20261219",
+   "sunday": "20261220"
+  }
+ },
+ {
+  "id": "bardo",
+  "name": "Bardo",
+  "file": "bardo/main",
+  "url": "https://files.girlc.at/gtfs/bardo.zip",
+  "licence": "CC0 1.0 by the collection's list only",
+  "status": "not cleared",
+  "licence_read_at": "https://github.com/public-transport/transitous/blob/main/feeds/pl.json",
+  "credit": "files.girlc.at/gtfs",
+  "valid": [
+   "20261211",
+   "20261224"
+  ],
+  "days": {
+   "weekday": "20261217",
+   "friday": "20261218",
+   "saturday": "20261219",
+   "sunday": null
+  }
+ },
+ {
+  "id": "rozprza",
+  "name": "Rozprza",
+  "file": "rozprza/main",
+  "url": "https://files.girlc.at/gtfs/rozprza.zip",
+  "licence": "CC0 1.0 by the collection's list only",
+  "status": "not cleared",
+  "licence_read_at": "https://github.com/public-transport/transitous/blob/main/feeds/pl.json",
+  "credit": "files.girlc.at/gtfs",
+  "valid": [
+   "20261213",
+   "20261226"
+  ],
+  "days": {
+   "weekday": "20261217",
+   "friday": "20261218",
+   "saturday": null,
+   "sunday": null
+  }
+ },
+ {
+  "id": "bytow",
+  "name": "Bytów",
+  "file": "bytow/main",
+  "url": "https://files.girlc.at/gtfs/bytow.zip",
+  "licence": "CC0 1.0 by the collection's list only",
+  "status": "not cleared",
+  "licence_read_at": "https://github.com/public-transport/transitous/blob/main/feeds/pl.json",
+  "credit": "files.girlc.at/gtfs",
+  "valid": [
+   "20261211",
+   "20261224"
+  ],
+  "days": {
+   "weekday": "20261217",
+   "friday": "20261218",
+   "saturday": "20261219",
+   "sunday": "20261220"
+  }
+ },
+ {
+  "id": "miastkowo",
+  "name": "Miastkowo",
+  "file": "miastkowo/main",
+  "url": "https://files.girlc.at/gtfs/miastkowo.zip",
+  "licence": "CC0 1.0 by the collection's list only",
+  "status": "not cleared",
+  "licence_read_at": "https://github.com/public-transport/transitous/blob/main/feeds/pl.json",
+  "credit": "files.girlc.at/gtfs",
+  "valid": [
+   "20261213",
+   "20261226"
+  ],
+  "days": {
+   "weekday": "20261217",
+   "friday": "20261218",
+   "saturday": null,
+   "sunday": null
+  }
+ },
+ {
+  "id": "mlawa",
+  "name": "Mława",
+  "file": "mlawa/main",
+  "url": "https://files.girlc.at/gtfs/mlawa.zip",
+  "licence": "CC0 1.0 by the collection's list only",
+  "status": "not cleared",
+  "licence_read_at": "https://github.com/public-transport/transitous/blob/main/feeds/pl.json",
+  "credit": "files.girlc.at/gtfs",
+  "valid": [
+   "20261211",
+   "20261224"
+  ],
+  "days": {
+   "weekday": "20261217",
+   "friday": "20261218",
+   "saturday": "20261219",
+   "sunday": "20261220"
+  }
+ },
+ {
+  "id": "wojewodztwo-swietokrzyskie",
+  "name": "Świętokrzyskie region",
+  "file": "wojewodztwo-swietokrzyskie/main",
+  "url": "https://files.girlc.at/gtfs/swietokrzyskie.zip",
+  "licence": "CC0 1.0 by the collection's list only",
+  "status": "not cleared",
+  "licence_read_at": "https://github.com/public-transport/transitous/blob/main/feeds/pl.json",
+  "credit": "files.girlc.at/gtfs",
+  "valid": [
+   "20261211",
+   "20261224"
+  ],
+  "days": {
+   "weekday": "20261217",
+   "friday": "20261218",
+   "saturday": "20261219",
+   "sunday": "20261220"
+  }
+ },
+ {
+  "id": "wolsztyn",
+  "name": "Wolsztyn",
+  "file": "wolsztyn/main",
+  "url": "https://files.girlc.at/gtfs/wolsztyn.zip",
+  "licence": "CC0 1.0 by the collection's list only",
+  "status": "not cleared",
+  "licence_read_at": "https://github.com/public-transport/transitous/blob/main/feeds/pl.json",
+  "credit": "files.girlc.at/gtfs",
+  "valid": [
+   "20261211",
+   "20261224"
+  ],
+  "days": {
+   "weekday": "20261217",
+   "friday": "20261218",
+   "saturday": "20261219",
+   "sunday": "20261220"
+  }
+ },
+ {
+  "id": "jaroslaw",
+  "name": "Jarosław",
+  "file": "jaroslaw/main",
+  "url": "https://github.com/rozkladnik/gtfs-pwik-jaroslaw/releases/latest/download/gtfs.zip",
+  "licence": "CC BY 4.0 by the collection's list only",
+  "status": "not cleared",
+  "licence_read_at": "https://github.com/public-transport/transitous/blob/main/feeds/pl.json",
+  "credit": "PWiK Jarosław; Rozkładnik; © OpenStreetMap contributors",
+  "valid": [
+   "20260102",
+   "20270930"
+  ],
+  "days": {
+   "weekday": "20270107",
+   "friday": "20270108",
+   "saturday": "20270102",
+   "sunday": "20270103"
+  }
+ },
+ {
+  "id": "pks-jaroslaw",
+  "name": "PKS Jarosław",
+  "file": "pks-jaroslaw/main",
+  "url": "https://czyprzyjedzie.eu/api/open-data/getGTFSStatic/jaroslaw/pksjaroslaw",
+  "licence": "MIT by the collection's list only",
+  "status": "not cleared",
+  "licence_read_at": "https://github.com/public-transport/transitous/blob/main/feeds/pl.json",
+  "credit": "czyprzyjedzie.eu",
+  "valid": [
+   "20261222",
+   "20270120"
+  ],
+  "days": {
+   "weekday": "20270107",
+   "friday": "20270108",
+   "saturday": "20270102",
+   "sunday": "20270103"
+  }
+ },
+ {
+  "id": "pks-nova",
+  "name": "PKS Nova (Białystok region)",
+  "file": "pks-nova/main",
+  "url": "https://czyprzyjedzie.eu/api/open-data/getGTFSStatic/pksnova/pksnova",
+  "licence": "MIT by the collection's list only",
+  "status": "not cleared",
+  "licence_read_at": "https://github.com/public-transport/transitous/blob/main/feeds/pl.json",
+  "credit": "czyprzyjedzie.eu",
+  "valid": [
+   "20261218",
+   "20270101"
+  ],
+  "days": {
+   "weekday": "20261222",
+   "friday": "20261218",
+   "saturday": "20261219",
+   "sunday": "20261220"
+  }
+ },
+ {
+  "id": "lomza",
+  "name": "Łomża",
+  "file": "lomza/main",
+  "url": "https://mpklomza.pl/dane-otwarte/GTFS-static.zip",
+  "licence": "CC0 1.0 by the collection's list only",
+  "status": "not cleared",
+  "licence_read_at": "https://github.com/public-transport/transitous/blob/main/feeds/pl.json",
+  "credit": "MPK Łomża",
+  "valid": [
+   "20261104",
+   "20261231"
+  ],
+  "days": {
+   "weekday": "20261217",
+   "friday": "20261218",
+   "saturday": "20261219",
+   "sunday": "20261220"
+  }
+ },
+ {
+  "id": "pks-poznan",
+  "name": "PKS Poznań",
+  "file": "pks-poznan/main",
+  "url": "http://pksonline.pl/download/pkspoznan.zip",
+  "licence": "CC0 1.0 by the collection's list only",
+  "status": "not cleared",
+  "licence_read_at": "https://github.com/public-transport/transitous/blob/main/feeds/pl.json",
+  "credit": "PKS Poznań",
+  "valid": [
+   "20261201",
+   "20270831"
+  ],
+  "days": {
+   "weekday": "20270107",
+   "friday": "20270108",
+   "saturday": "20270102",
+   "sunday": "20270103"
+  }
+ },
+ {
+  "id": "ornontowice",
+  "name": "Ornontowice",
+  "file": "ornontowice/main",
+  "url": "https://feed.gtfs.cc/ornontowice/gtfs.zip",
+  "licence": "MIT by the collection's list only",
+  "status": "not cleared",
+  "licence_read_at": "https://github.com/public-transport/transitous/blob/main/feeds/pl.json",
+  "credit": "gtfs.cc",
+  "valid": [
+   "20260101",
+   "20261231"
+  ],
+  "days": {
+   "weekday": "20261217",
+   "friday": "20261218",
+   "saturday": null,
+   "sunday": null
+  }
+ },
+ {
+  "id": "zakroczym",
+  "name": "Zakroczym",
+  "file": "zakroczym/main",
+  "url": "https://feed.gtfs.cc/zakroczym/gtfs.zip",
+  "licence": "MIT by the collection's list only",
+  "status": "not cleared",
+  "licence_read_at": "https://github.com/public-transport/transitous/blob/main/feeds/pl.json",
+  "credit": "gtfs.cc",
+  "valid": [
+   "20250101",
+   "20261231"
+  ],
+  "days": {
+   "weekday": "20261217",
+   "friday": "20261218",
+   "saturday": "20261219",
+   "sunday": "20261220"
+  }
+ },
+ {
+  "id": "bochnia",
+  "name": "RPK Bochnia",
+  "file": "rpk-bochnia/main",
+  "url": "https://api.odt.org.pl/feed/21/GTFS_RPKBochnia.zip",
+  "licence": "MIT by the collection's list only",
+  "status": "not cleared",
+  "licence_read_at": "https://github.com/public-transport/transitous/blob/main/feeds/pl.json",
+  "credit": "odt.org.pl",
+  "valid": [
+   "20260401",
+   "20280401"
+  ],
+  "days": {
+   "weekday": "20270107",
+   "friday": "20270108",
+   "saturday": null,
+   "sunday": null
+  }
+ },
+ {
+  "id": "walbrzych-region",
+  "name": "Wałbrzych region (SKA)",
+  "file": "walbrzych-ska/main",
+  "url": "https://api.odt.org.pl/feed/20/SKA.zip",
+  "licence": "CC0 1.0 by the collection's list only",
+  "status": "not cleared",
+  "licence_read_at": "https://github.com/public-transport/transitous/blob/main/feeds/pl.json",
+  "credit": "odt.org.pl",
+  "valid": [
+   "20260713",
+   "20261231"
+  ],
+  "days": {
+   "weekday": "20261217",
+   "friday": "20261218",
+   "saturday": "20261219",
+   "sunday": "20261220"
+  }
+ },
+ {
+  "id": "walbrzych",
+  "name": "Wałbrzych",
+  "file": "walbrzych-muzk/main",
+  "url": "https://api.odt.org.pl/feed/19/MUZK.zip",
+  "licence": "CC0 1.0 by the collection's list only",
+  "status": "not cleared",
+  "licence_read_at": "https://github.com/public-transport/transitous/blob/main/feeds/pl.json",
+  "credit": "odt.org.pl",
+  "valid": [
+   "20260713",
+   "20261231"
+  ],
+  "days": {
+   "weekday": "20261217",
+   "friday": "20261218",
+   "saturday": "20261219",
+   "sunday": "20261220"
+  }
+ },
+ {
+  "id": "jaslo",
+  "name": "Jasło",
+  "file": "mks-jaslo/main",
+  "url": "https://data.odt.org.pl/gtfs/jaslo-gtfs.zip",
+  "licence": "MIT by the collection's list only",
+  "status": "not cleared",
+  "licence_read_at": "https://github.com/public-transport/transitous/blob/main/feeds/pl.json",
+  "credit": "odt.org.pl",
+  "valid": [
+   "20260311",
+   "20270312"
+  ],
+  "days": {
+   "weekday": "20270107",
+   "friday": "20270108",
+   "saturday": "20270102",
+   "sunday": "20270103"
+  }
+ },
+ {
+  "id": "chrzanow",
+  "name": "Chrzanów",
+  "file": "chrzanow/main",
+  "url": "https://data.odt.org.pl/gtfs/zkkm-gtfs.zip",
+  "licence": "MIT by the collection's list only",
+  "status": "not cleared",
+  "licence_read_at": "https://github.com/public-transport/transitous/blob/main/feeds/pl.json",
+  "credit": "odt.org.pl",
+  "valid": [
+   "20260624",
+   "20261231"
+  ],
+  "days": {
+   "weekday": "20261217",
+   "friday": "20261218",
+   "saturday": "20261219",
+   "sunday": "20261220"
+  }
+ },
+ {
+  "id": "olkusz",
+  "name": "Olkusz",
+  "file": "olkusz/main",
+  "url": "https://data.odt.org.pl/gtfs/olkusz-gtfs.zip",
+  "licence": "MIT by the collection's list only",
+  "status": "not cleared",
+  "licence_read_at": "https://github.com/public-transport/transitous/blob/main/feeds/pl.json",
+  "credit": "odt.org.pl",
+  "valid": [
+   "20261221",
+   "20271231"
+  ],
+  "days": {
+   "weekday": "20270107",
+   "friday": "20270108",
+   "saturday": "20270102",
+   "sunday": "20270103"
+  }
+ },
+ {
+  "id": "siedlce",
+  "name": "Siedlce",
+  "file": "siedlce/main",
+  "url": "https://ftp.mpk.siedlce.pl/GTFS-ST/GTFS.zip",
+  "licence": "MIT by the collection's list only",
+  "status": "not cleared",
+  "licence_read_at": "https://github.com/public-transport/transitous/blob/main/feeds/pl.json",
+  "credit": "MPK Siedlce",
+  "valid": [
+   "20261207",
+   "20261231"
+  ],
+  "days": {
+   "weekday": "20261217",
+   "friday": "20261218",
+   "saturday": "20261219",
+   "sunday": "20261220"
+  }
+ },
+ {
+  "id": "wloclawek",
+  "name": "Włocławek",
+  "file": "wloclawek/main",
+  "url": "http://mzdiz.pl/gtfs/ITSWloclawek.zip",
+  "licence": "CC0 1.0 by the collection's list only",
+  "status": "not cleared",
+  "licence_read_at": "https://github.com/public-transport/transitous/blob/main/feeds/pl.json",
+  "credit": "MZDiZ Włocławek",
+  "valid": [
+   "20261028",
+   "20270630"
+  ],
+  "days": {
+   "weekday": "20270107",
+   "friday": "20270108",
+   "saturday": "20270102",
+   "sunday": "20270103"
+  }
+ },
+ {
+  "id": "pks-rzeszow",
+  "name": "PKS Rzeszów",
+  "file": "pks-rzeszow/main",
+  "url": "https://www.mpkrzeszow.pl/gtfs-pks/latest.zip",
+  "licence": "CC BY 4.0",
+  "status": "cleared",
+  "licence_read_at": "https://www.mpkrzeszow.pl/otwartedane",
+  "credit": "Rafał Sądek (kmrzeszow.live); PKS w Rzeszowie S.A.",
+  "valid": [
+   "20261201",
+   "20261231"
+  ],
+  "days": {
+   "weekday": "20261217",
+   "friday": "20261218",
+   "saturday": "20261219",
+   "sunday": "20261220"
+  },
+  "trips": {
+   "weekday": 1430,
+   "friday": 1430,
+   "saturday": 425,
+   "sunday": 330
+  }
+ },
+ {
+  "id": "lodz-suburban",
+  "name": "Buses around Łódź",
+  "file": "lodz-suburban/main",
+  "url": "https://raw.githubusercontent.com/qbx-tt/gtfs-lodz-suburban/main/gtfs-lodz-suburban.zip",
+  "licence": "CC BY 4.0",
+  "status": "cleared",
+  "licence_read_at": "https://github.com/qbx-tt/gtfs-lodz-suburban (LICENSE file)",
+  "credit": "QBX Timetables, GTFS Łódź Suburban (github.com/qbx-tt/gtfs-lodz-suburban)",
+  "valid": [
+   "20261201",
+   "20271231"
+  ],
+  "days": {
+   "weekday": "20270107",
+   "friday": "20270108",
+   "saturday": "20270102",
+   "sunday": "20270103"
+  },
+  "trips": {
+   "weekday": 604,
+   "friday": 604,
+   "saturday": 246,
+   "sunday": 139
+  }
+ }
+]

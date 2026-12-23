@@ -1,0 +1,1171 @@
+stations of denmark within 500 m of one of sweden: 190; of sweden: 229
+
+== weekday: trips touching the common stations: denmark 16,047, sweden 39,026
+  matched trips by line (denmark, sweden): trips, fewest shared stops, most stops of the shorter trip not shared, largest difference in seconds
+    one kept, rail 083 = 300: 1, 4, 0, 0  *
+    one kept, rail 083 = 306: 1, 15, 0, 0  *
+    one kept, rail 083 = 307: 1, 15, 0, 0  *
+    one kept, rail 802 = 1004: 1, 23, 0, 0  *
+    one kept, rail 802 = 1005: 1, 11, 0, 0  *
+    one kept, rail 802 = 1012: 1, 23, 0, 0  *
+    one kept, rail 802 = 1013: 1, 11, 0, 0  *
+    one kept, rail 802 = 1020: 1, 23, 0, 0  *
+    one kept, rail 802 = 1021: 1, 15, 0, 0  *
+    one kept, rail 802 = 1028: 1, 23, 0, 0  *
+    one kept, rail 802 = 1029: 1, 23, 0, 0  *
+    one kept, rail 802 = 1036: 1, 23, 0, 0  *
+    one kept, rail 802 = 1037: 1, 23, 0, 0  *
+    one kept, rail 802 = 1044: 1, 23, 0, 0  *
+    one kept, rail 802 = 1045: 1, 23, 0, 0  *
+    one kept, rail 802 = 1052: 1, 23, 0, 0  *
+    one kept, rail 802 = 1053: 1, 23, 0, 0  *
+    one kept, rail 802 = 1060: 1, 23, 0, 0  *
+    one kept, rail 802 = 1061: 1, 23, 0, 0  *
+    one kept, rail 802 = 1068: 1, 23, 0, 0  *
+    one kept, rail 802 = 1069: 1, 23, 0, 0  *
+    one kept, rail 802 = 1076: 1, 23, 0, 0  *
+    one kept, rail 802 = 1077: 1, 23, 0, 0  *
+    one kept, rail 802 = 1084: 1, 23, 0, 0  *
+    one kept, rail 802 = 1085: 1, 23, 0, 0  *
+    one kept, rail 802 = 1092: 1, 23, 0, 0  *
+    one kept, rail 802 = 1093: 1, 23, 0, 0  *
+    one kept, rail 802 = 1100: 1, 23, 0, 0  *
+    one kept, rail 802 = 11000: 1, 10, 0, 0  *
+    one kept, rail 802 = 1101: 1, 23, 0, 0  *
+    one kept, rail 802 = 1108: 1, 23, 0, 0  *
+    one kept, rail 802 = 1109: 1, 23, 0, 0  *
+    one kept, rail 802 = 1116: 1, 23, 0, 0  *
+    one kept, rail 802 = 1117: 1, 23, 0, 0  *
+    one kept, rail 802 = 1124: 1, 23, 0, 0  *
+    one kept, rail 802 = 1125: 1, 23, 0, 0  *
+    one kept, rail 802 = 1132: 1, 23, 0, 0  *
+    one kept, rail 802 = 1133: 1, 23, 0, 0  *
+    one kept, rail 802 = 1140: 1, 15, 0, 0  *
+    one kept, rail 802 = 1141: 1, 23, 0, 0  *
+    one kept, rail 802 = 1148: 1, 15, 0, 0  *
+    one kept, rail 802 = 1149: 1, 23, 0, 0  *
+    one kept, rail 802 = 1156: 1, 9, 0, 0  *
+    one kept, rail 802 = 1157: 1, 21, 0, 0  *
+    one kept, rail 802 = 1164: 1, 11, 0, 0  *
+    one kept, rail 802 = 1165: 1, 23, 0, 0  *
+    one kept, rail 802 = 1172: 1, 11, 0, 0  *
+    one kept, rail 802 = 1173: 1, 11, 0, 0  *
+    one kept, rail 802 = 1180: 1, 11, 0, 0  *
+    one kept, rail 802 = 1181: 1, 11, 0, 0  *
+    one kept, rail 802 = 1188: 1, 11, 0, 0  *
+    one kept, rail 802 = 1189: 1, 11, 0, 0  *
+    one kept, rail 803 = 1001: 1, 11, 0, 0  *
+    one kept, rail 803 = 1008: 1, 23, 0, 0  *
+    one kept, rail 803 = 1009: 1, 11, 0, 0  *
+    one kept, rail 803 = 1016: 1, 18, 0, 0  *
+    one kept, rail 803 = 1017: 1, 11, 0, 0  *
+    one kept, rail 803 = 1024: 1, 23, 0, 0  *
+    one kept, rail 803 = 1025: 1, 18, 0, 0  *
+    one kept, rail 803 = 1032: 1, 23, 0, 0  *
+    one kept, rail 803 = 1033: 1, 18, 0, 0  *
+    one kept, rail 803 = 1040: 1, 23, 0, 0  *
+    one kept, rail 803 = 1041: 1, 23, 0, 0  *
+    one kept, rail 803 = 1048: 1, 18, 0, 0  *
+    one kept, rail 803 = 1049: 1, 23, 0, 0  *
+    one kept, rail 803 = 1056: 1, 23, 0, 0  *
+    one kept, rail 803 = 1057: 1, 23, 0, 0  *
+    one kept, rail 803 = 1064: 1, 23, 0, 0  *
+    one kept, rail 803 = 1065: 1, 23, 0, 0  *
+    one kept, rail 803 = 1072: 1, 23, 0, 0  *
+    one kept, rail 803 = 1073: 1, 18, 0, 0  *
+    one kept, rail 803 = 1080: 1, 23, 0, 0  *
+    one kept, rail 803 = 1081: 1, 23, 0, 0  *
+    one kept, rail 803 = 1088: 1, 23, 0, 0  *
+    one kept, rail 803 = 1089: 1, 18, 0, 0  *
+    one kept, rail 803 = 1096: 1, 18, 0, 0  *
+    one kept, rail 803 = 1097: 1, 23, 0, 0  *
+    one kept, rail 803 = 1104: 1, 23, 0, 0  *
+    one kept, rail 803 = 1105: 1, 23, 0, 0  *
+    one kept, rail 803 = 1112: 1, 18, 0, 0  *
+    one kept, rail 803 = 1113: 1, 23, 0, 0  *
+    one kept, rail 803 = 1120: 1, 23, 0, 0  *
+    one kept, rail 803 = 1121: 1, 18, 0, 0  *
+    one kept, rail 803 = 1128: 1, 18, 0, 0  *
+    one kept, rail 803 = 1129: 1, 23, 0, 0  *
+    one kept, rail 803 = 1136: 1, 18, 0, 0  *
+    one kept, rail 803 = 1137: 1, 23, 0, 0  *
+    one kept, rail 803 = 1144: 1, 14, 0, 0  *
+    one kept, rail 803 = 1145: 1, 23, 0, 0  *
+    one kept, rail 803 = 1152: 1, 11, 0, 0  *
+    one kept, rail 803 = 1153: 1, 21, 0, 0  *
+    one kept, rail 803 = 1160: 1, 9, 0, 0  *
+    one kept, rail 804 = 1007: 1, 10, 0, 0  *
+    one kept, rail 804 = 1010: 1, 20, 1, 0  *
+    one kept, rail 804 = 1015: 1, 11, 1, 0  *
+    one kept, rail 804 = 1018: 1, 20, 1, 0  *
+    one kept, rail 804 = 1022: 1, 15, 1, 0  *
+    one kept, rail 804 = 1023: 1, 15, 1, 0  *
+    one kept, rail 804 = 1026: 1, 20, 1, 0  *
+    one kept, rail 804 = 1027: 1, 15, 1, 0  *
+    one kept, rail 804 = 1031: 1, 20, 1, 0  *
+    one kept, rail 804 = 1034: 1, 20, 1, 0  *
+    one kept, rail 804 = 1035: 1, 21, 1, 0  *
+    one kept, rail 804 = 1039: 1, 20, 1, 0  *
+    one kept, rail 804 = 1042: 1, 20, 1, 0  *
+    one kept, rail 804 = 1043: 1, 21, 1, 0  *
+    one kept, rail 804 = 1047: 1, 20, 1, 0  *
+    one kept, rail 804 = 1050: 1, 20, 1, 0  *
+    one kept, rail 804 = 1051: 1, 21, 1, 0  *
+    one kept, rail 804 = 1055: 1, 20, 1, 0  *
+    one kept, rail 804 = 1058: 1, 20, 1, 0  *
+    one kept, rail 804 = 1063: 1, 20, 1, 0  *
+    one kept, rail 804 = 1066: 1, 20, 1, 0  *
+    one kept, rail 804 = 1070: 1, 21, 1, 0  *
+    one kept, rail 804 = 1071: 1, 20, 1, 0  *
+    one kept, rail 804 = 1074: 1, 20, 1, 0  *
+    one kept, rail 804 = 1078: 1, 21, 1, 0  *
+    one kept, rail 804 = 1079: 1, 20, 1, 0  *
+    one kept, rail 804 = 1082: 1, 20, 1, 0  *
+    one kept, rail 804 = 1086: 1, 21, 1, 0  *
+    one kept, rail 804 = 1087: 1, 20, 1, 0  *
+    one kept, rail 804 = 1090: 1, 20, 1, 0  *
+    one kept, rail 804 = 1094: 1, 20, 1, 0  *
+    one kept, rail 804 = 1095: 1, 20, 1, 0  *
+    one kept, rail 804 = 1098: 1, 20, 1, 0  *
+    one kept, rail 804 = 1099: 1, 15, 1, 0  *
+    one kept, rail 804 = 11002: 1, 14, 1, 0  *
+    one kept, rail 804 = 11014: 1, 12, 1, 0  *
+    one kept, rail 804 = 1103: 1, 20, 1, 0  *
+    one kept, rail 804 = 1106: 1, 20, 1, 0  *
+    one kept, rail 804 = 1107: 1, 21, 1, 0  *
+    one kept, rail 804 = 1111: 1, 20, 1, 0  *
+    one kept, rail 804 = 1114: 1, 20, 1, 0  *
+    one kept, rail 804 = 1115: 1, 21, 1, 0  *
+    one kept, rail 804 = 11159: 1, 14, 1, 0  *
+    one kept, rail 804 = 11167: 1, 11, 0, 0  *
+    one kept, rail 804 = 1119: 1, 20, 1, 0  *
+    one kept, rail 804 = 1122: 1, 20, 1, 0  *
+    one kept, rail 804 = 1127: 1, 20, 1, 0  *
+    one kept, rail 804 = 1130: 1, 20, 1, 0  *
+    one kept, rail 804 = 1135: 1, 20, 1, 0  *
+    one kept, rail 804 = 1138: 1, 15, 1, 0  *
+    one kept, rail 804 = 1143: 1, 20, 1, 0  *
+    one kept, rail 804 = 1146: 1, 15, 1, 0  *
+    one kept, rail 804 = 1151: 1, 18, 1, 0  *
+    one kept, rail 804 = 1154: 1, 11, 1, 0  *
+    one kept, rail 804 = 1162: 1, 8, 0, 0  *
+    one kept, rail 804 = 20154: 1, 11, 0, 0  *
+    one kept, rail 804 = 20156: 1, 11, 0, 0  *
+    one kept, rail 804 = 20158: 1, 11, 0, 0  *
+    one kept, rail 804 = 20175: 1, 11, 0, 0  *
+    one kept, rail 805 = 1019: 1, 12, 1, 0  *
+    one kept, rail 805 = 1030: 1, 12, 1, 0  *
+    one kept, rail 805 = 1038: 1, 12, 1, 0  *
+    one kept, rail 805 = 1046: 1, 12, 1, 0  *
+    one kept, rail 805 = 1054: 1, 12, 1, 0  *
+    one kept, rail 805 = 1059: 1, 12, 1, 0  *
+    one kept, rail 805 = 1062: 1, 12, 1, 0  *
+    one kept, rail 805 = 1067: 1, 12, 1, 0  *
+    one kept, rail 805 = 1075: 1, 12, 1, 0  *
+    one kept, rail 805 = 1083: 1, 12, 1, 0  *
+    one kept, rail 805 = 1091: 1, 12, 1, 0  *
+    one kept, rail 805 = 1102: 1, 12, 1, 0  *
+    one kept, rail 805 = 1110: 1, 12, 1, 0  *
+    one kept, rail 805 = 1118: 1, 12, 1, 0  *
+    one kept, rail 806 = 11316: 1, 8, 1, 0  *
+    one kept, rail 806 = 11366: 1, 8, 1, 0  *
+    one kept, rail 806 = 11389: 1, 8, 1, 0  *
+    one kept, rail 806 = 1318: 1, 14, 1, 0  *
+    one kept, rail 806 = 1322: 1, 14, 1, 0  *
+    one kept, rail 806 = 1323: 1, 14, 1, 0  *
+    one kept, rail 806 = 1324: 1, 14, 1, 0  *
+    one kept, rail 806 = 1325: 1, 14, 1, 0  *
+    one kept, rail 806 = 1329: 1, 14, 1, 0  *
+    one kept, rail 806 = 1331: 1, 14, 1, 0  *
+    one kept, rail 806 = 1372: 1, 14, 1, 0  *
+    one kept, rail 806 = 1373: 1, 14, 1, 0  *
+    one kept, rail 806 = 1376: 1, 14, 1, 0  *
+    one kept, rail 806 = 1377: 1, 14, 1, 0  *
+    one kept, rail 806 = 1378: 1, 14, 1, 0  *
+    one kept, rail 806 = 1379: 1, 14, 1, 0  *
+    one kept, rail 806 = 1382: 1, 14, 1, 0  *
+    one kept, rail 806 = 1383: 1, 14, 1, 0  *
+  seams put together: 0
+  in both feeds, denmark's kept: 93
+  in both feeds, sweden's kept: 6
+  inside the other country and unknown to its own feed, dropped: 3
+  overlapping, put together: 84
+  dropped, because the country's own feed does not know them: 3
+       3  denmark's feed, inside sweden: rail 803 (Skånetrafiken)
+  kept, though the other feed does not know them (the trip crosses the border): 28
+       9  sweden's feed, partly inside denmark: bus 613 (Flixbus)
+       4  sweden's feed, partly inside denmark: bus 602 (Flixbus)
+       2  sweden's feed, partly inside denmark: bus 620C (Flixbus)
+       2  sweden's feed, partly inside denmark: bus N1376 (Flixbus)
+       2  sweden's feed, partly inside denmark: bus 032 (Flixbus)
+       1  sweden's feed, partly inside denmark: bus 173 (Flixbus)
+       1  sweden's feed, partly inside denmark: bus 657 (Vy bus4you)
+       1  sweden's feed, partly inside denmark: bus 675 (Vy bus4you)
+       1  sweden's feed, partly inside denmark: bus 653 (Vy bus4you)
+       1  sweden's feed, partly inside denmark: bus N132 (Flixbus)
+       1  sweden's feed, partly inside denmark: bus 1340 (Flixbus)
+       1  sweden's feed, partly inside denmark: bus 654 (Vy bus4you)
+       1  sweden's feed, partly inside denmark: bus 676 (Vy bus4you)
+       1  sweden's feed, partly inside denmark: bus 604 (Vy bus4you)
+
+== friday: trips touching the common stations: denmark 16,283, sweden 40,341
+  matched trips by line (denmark, sweden): trips, fewest shared stops, most stops of the shorter trip not shared, largest difference in seconds
+    one kept, rail 083 = 305: 1, 12, 0, 0  *
+    one kept, rail 083 = 306: 1, 6, 0, 0  *
+    one kept, rail 083 = 311: 1, 10, 0, 0  *
+    one kept, rail 083 = 312: 1, 9, 0, 0  *
+    one kept, rail 802 = 1004: 1, 23, 0, 0  *
+    one kept, rail 802 = 1005: 1, 11, 0, 0  *
+    one kept, rail 802 = 1012: 1, 23, 0, 0  *
+    one kept, rail 802 = 1013: 1, 11, 0, 0  *
+    one kept, rail 802 = 1020: 1, 23, 0, 0  *
+    one kept, rail 802 = 1021: 1, 15, 0, 0  *
+    one kept, rail 802 = 1028: 1, 23, 0, 0  *
+    one kept, rail 802 = 1029: 1, 23, 0, 0  *
+    one kept, rail 802 = 1036: 1, 23, 0, 0  *
+    one kept, rail 802 = 1037: 1, 23, 0, 0  *
+    one kept, rail 802 = 1044: 1, 23, 0, 0  *
+    one kept, rail 802 = 1045: 1, 23, 0, 0  *
+    one kept, rail 802 = 1052: 1, 23, 0, 0  *
+    one kept, rail 802 = 1053: 1, 23, 0, 0  *
+    one kept, rail 802 = 1060: 1, 23, 0, 0  *
+    one kept, rail 802 = 1061: 1, 23, 0, 0  *
+    one kept, rail 802 = 1068: 1, 23, 0, 0  *
+    one kept, rail 802 = 1069: 1, 23, 0, 0  *
+    one kept, rail 802 = 1076: 1, 23, 0, 0  *
+    one kept, rail 802 = 1077: 1, 23, 0, 0  *
+    one kept, rail 802 = 1084: 1, 23, 0, 0  *
+    one kept, rail 802 = 1085: 1, 23, 0, 0  *
+    one kept, rail 802 = 1092: 1, 23, 0, 0  *
+    one kept, rail 802 = 1093: 1, 23, 0, 0  *
+    one kept, rail 802 = 1100: 1, 23, 0, 0  *
+    one kept, rail 802 = 11000: 1, 10, 0, 0  *
+    one kept, rail 802 = 1101: 1, 23, 0, 0  *
+    one kept, rail 802 = 1108: 1, 23, 0, 0  *
+    one kept, rail 802 = 1109: 1, 23, 0, 0  *
+    one kept, rail 802 = 1116: 1, 23, 0, 0  *
+    one kept, rail 802 = 1117: 1, 23, 0, 0  *
+    one kept, rail 802 = 1124: 1, 23, 0, 0  *
+    one kept, rail 802 = 1125: 1, 23, 0, 0  *
+    one kept, rail 802 = 1132: 1, 23, 0, 0  *
+    one kept, rail 802 = 1133: 1, 23, 0, 0  *
+    one kept, rail 802 = 1140: 1, 15, 0, 0  *
+    one kept, rail 802 = 1141: 1, 23, 0, 0  *
+    one kept, rail 802 = 1148: 1, 15, 0, 0  *
+    one kept, rail 802 = 1149: 1, 23, 0, 0  *
+    one kept, rail 802 = 1156: 1, 9, 0, 0  *
+    one kept, rail 802 = 1157: 1, 21, 0, 0  *
+    one kept, rail 802 = 1164: 1, 11, 0, 0  *
+    one kept, rail 802 = 1165: 1, 23, 0, 0  *
+    one kept, rail 802 = 1172: 1, 11, 0, 0  *
+    one kept, rail 802 = 1173: 1, 11, 0, 0  *
+    one kept, rail 802 = 1180: 1, 11, 0, 0  *
+    one kept, rail 802 = 1181: 1, 11, 0, 0  *
+    one kept, rail 802 = 1188: 1, 11, 0, 0  *
+    one kept, rail 802 = 1189: 1, 11, 0, 0  *
+    one kept, rail 803 = 1001: 1, 11, 0, 0  *
+    one kept, rail 803 = 1008: 1, 23, 0, 0  *
+    one kept, rail 803 = 1009: 1, 11, 0, 0  *
+    one kept, rail 803 = 1016: 1, 18, 0, 0  *
+    one kept, rail 803 = 1017: 1, 11, 0, 0  *
+    one kept, rail 803 = 1024: 1, 23, 0, 0  *
+    one kept, rail 803 = 1025: 1, 18, 0, 0  *
+    one kept, rail 803 = 1032: 1, 23, 0, 0  *
+    one kept, rail 803 = 1033: 1, 18, 0, 0  *
+    one kept, rail 803 = 1040: 1, 23, 0, 0  *
+    one kept, rail 803 = 1041: 1, 23, 0, 0  *
+    one kept, rail 803 = 1048: 1, 18, 0, 0  *
+    one kept, rail 803 = 1049: 1, 23, 0, 0  *
+    one kept, rail 803 = 1056: 1, 23, 0, 0  *
+    one kept, rail 803 = 1057: 1, 23, 0, 0  *
+    one kept, rail 803 = 1064: 1, 23, 0, 0  *
+    one kept, rail 803 = 1065: 1, 23, 0, 0  *
+    one kept, rail 803 = 1072: 1, 23, 0, 0  *
+    one kept, rail 803 = 1073: 1, 18, 0, 0  *
+    one kept, rail 803 = 1080: 1, 23, 0, 0  *
+    one kept, rail 803 = 1081: 1, 23, 0, 0  *
+    one kept, rail 803 = 1088: 1, 23, 0, 0  *
+    one kept, rail 803 = 1089: 1, 18, 0, 0  *
+    one kept, rail 803 = 1096: 1, 18, 0, 0  *
+    one kept, rail 803 = 1097: 1, 23, 0, 0  *
+    one kept, rail 803 = 1104: 1, 23, 0, 0  *
+    one kept, rail 803 = 1105: 1, 23, 0, 0  *
+    one kept, rail 803 = 1112: 1, 18, 0, 0  *
+    one kept, rail 803 = 1113: 1, 23, 0, 0  *
+    one kept, rail 803 = 1120: 1, 23, 0, 0  *
+    one kept, rail 803 = 1121: 1, 18, 0, 0  *
+    one kept, rail 803 = 1128: 1, 18, 0, 0  *
+    one kept, rail 803 = 1129: 1, 23, 0, 0  *
+    one kept, rail 803 = 1136: 1, 18, 0, 0  *
+    one kept, rail 803 = 1137: 1, 23, 0, 0  *
+    one kept, rail 803 = 1144: 1, 14, 0, 0  *
+    one kept, rail 803 = 1145: 1, 23, 0, 0  *
+    one kept, rail 803 = 1152: 1, 11, 0, 0  *
+    one kept, rail 803 = 1153: 1, 21, 0, 0  *
+    one kept, rail 803 = 1160: 1, 9, 0, 0  *
+    one kept, rail 804 = 1007: 1, 10, 0, 0  *
+    one kept, rail 804 = 1010: 1, 20, 1, 0  *
+    one kept, rail 804 = 1015: 1, 11, 1, 0  *
+    one kept, rail 804 = 1018: 1, 20, 1, 0  *
+    one kept, rail 804 = 1022: 1, 15, 1, 0  *
+    one kept, rail 804 = 1023: 1, 15, 1, 0  *
+    one kept, rail 804 = 1026: 1, 20, 1, 0  *
+    one kept, rail 804 = 1027: 1, 15, 1, 0  *
+    one kept, rail 804 = 1031: 1, 20, 1, 0  *
+    one kept, rail 804 = 1034: 1, 20, 1, 0  *
+    one kept, rail 804 = 1035: 1, 21, 1, 0  *
+    one kept, rail 804 = 1039: 1, 20, 1, 0  *
+    one kept, rail 804 = 1042: 1, 20, 1, 0  *
+    one kept, rail 804 = 1043: 1, 21, 1, 0  *
+    one kept, rail 804 = 1047: 1, 20, 1, 0  *
+    one kept, rail 804 = 1050: 1, 20, 1, 0  *
+    one kept, rail 804 = 1051: 1, 21, 1, 0  *
+    one kept, rail 804 = 1055: 1, 20, 1, 0  *
+    one kept, rail 804 = 1058: 1, 20, 1, 0  *
+    one kept, rail 804 = 1063: 1, 20, 1, 0  *
+    one kept, rail 804 = 1066: 1, 20, 1, 0  *
+    one kept, rail 804 = 1070: 1, 21, 1, 0  *
+    one kept, rail 804 = 1071: 1, 20, 1, 0  *
+    one kept, rail 804 = 1074: 1, 20, 1, 0  *
+    one kept, rail 804 = 1078: 1, 21, 1, 0  *
+    one kept, rail 804 = 1079: 1, 20, 1, 0  *
+    one kept, rail 804 = 1082: 1, 20, 1, 0  *
+    one kept, rail 804 = 1086: 1, 21, 1, 0  *
+    one kept, rail 804 = 1087: 1, 20, 1, 0  *
+    one kept, rail 804 = 1090: 1, 20, 1, 0  *
+    one kept, rail 804 = 1094: 1, 20, 1, 0  *
+    one kept, rail 804 = 1095: 1, 20, 1, 0  *
+    one kept, rail 804 = 1098: 1, 20, 1, 0  *
+    one kept, rail 804 = 1099: 1, 15, 1, 0  *
+    one kept, rail 804 = 11002: 1, 14, 1, 0  *
+    one kept, rail 804 = 11014: 1, 12, 1, 0  *
+    one kept, rail 804 = 1103: 1, 20, 1, 0  *
+    one kept, rail 804 = 1106: 1, 20, 1, 0  *
+    one kept, rail 804 = 1107: 1, 21, 1, 0  *
+    one kept, rail 804 = 1111: 1, 20, 1, 0  *
+    one kept, rail 804 = 1114: 1, 20, 1, 0  *
+    one kept, rail 804 = 1115: 1, 21, 1, 0  *
+    one kept, rail 804 = 11159: 1, 14, 1, 0  *
+    one kept, rail 804 = 11167: 1, 11, 0, 0  *
+    one kept, rail 804 = 1119: 1, 20, 1, 0  *
+    one kept, rail 804 = 1122: 1, 20, 1, 0  *
+    one kept, rail 804 = 1127: 1, 20, 1, 0  *
+    one kept, rail 804 = 1130: 1, 20, 1, 0  *
+    one kept, rail 804 = 1135: 1, 20, 1, 0  *
+    one kept, rail 804 = 1138: 1, 20, 1, 0  *
+    one kept, rail 804 = 1143: 1, 20, 1, 0  *
+    one kept, rail 804 = 1146: 1, 15, 1, 0  *
+    one kept, rail 804 = 1151: 1, 18, 1, 0  *
+    one kept, rail 804 = 1154: 1, 11, 1, 0  *
+    one kept, rail 804 = 1162: 1, 8, 0, 0  *
+    one kept, rail 804 = 20154: 1, 11, 0, 0  *
+    one kept, rail 804 = 20156: 1, 11, 0, 0  *
+    one kept, rail 804 = 20158: 1, 11, 0, 0  *
+    one kept, rail 804 = 20175: 1, 11, 0, 0  *
+    one kept, rail 805 = 1019: 1, 12, 1, 0  *
+    one kept, rail 805 = 1030: 1, 12, 1, 0  *
+    one kept, rail 805 = 1038: 1, 12, 1, 0  *
+    one kept, rail 805 = 1046: 1, 12, 1, 0  *
+    one kept, rail 805 = 1054: 1, 12, 1, 0  *
+    one kept, rail 805 = 1059: 1, 12, 1, 0  *
+    one kept, rail 805 = 1062: 1, 12, 1, 0  *
+    one kept, rail 805 = 1067: 1, 12, 1, 0  *
+    one kept, rail 805 = 1075: 1, 12, 1, 0  *
+    one kept, rail 805 = 1083: 1, 12, 1, 0  *
+    one kept, rail 805 = 1091: 1, 12, 1, 0  *
+    one kept, rail 805 = 1102: 1, 12, 1, 0  *
+    one kept, rail 805 = 1110: 1, 12, 1, 0  *
+    one kept, rail 805 = 1118: 1, 12, 1, 0  *
+    one kept, rail 806 = 11316: 1, 8, 1, 0  *
+    one kept, rail 806 = 11366: 1, 8, 1, 0  *
+    one kept, rail 806 = 11389: 1, 8, 1, 0  *
+    one kept, rail 806 = 1318: 1, 14, 1, 0  *
+    one kept, rail 806 = 1322: 1, 14, 1, 0  *
+    one kept, rail 806 = 1323: 1, 14, 1, 0  *
+    one kept, rail 806 = 1324: 1, 14, 1, 0  *
+    one kept, rail 806 = 1325: 1, 14, 1, 0  *
+    one kept, rail 806 = 1329: 1, 14, 1, 0  *
+    one kept, rail 806 = 1331: 1, 14, 1, 0  *
+    one kept, rail 806 = 1372: 1, 14, 1, 0  *
+    one kept, rail 806 = 1373: 1, 14, 1, 0  *
+    one kept, rail 806 = 1376: 1, 14, 1, 0  *
+    one kept, rail 806 = 1377: 1, 14, 1, 0  *
+    one kept, rail 806 = 1378: 1, 14, 1, 0  *
+    one kept, rail 806 = 1379: 1, 14, 1, 0  *
+    one kept, rail 806 = 1382: 1, 14, 1, 0  *
+    one kept, rail 806 = 1383: 1, 14, 1, 0  *
+    repeats a part, dropped, rail 083 = 3941: 1, 9, 1, 0  *
+  seams put together: 0
+  in both feeds, denmark's kept: 94
+  in both feeds, sweden's kept: 6
+  inside the other country and unknown to its own feed, dropped: 3
+  overlapping, put together: 84
+  repeats a part of a trip already matched, sweden's dropped: 1
+  dropped, because the country's own feed does not know them: 3
+       3  denmark's feed, inside sweden: rail 803 (Skånetrafiken)
+  kept, though the other feed does not know them (the trip crosses the border): 45
+      18  sweden's feed, partly inside denmark: bus 613 (Flixbus)
+       4  sweden's feed, partly inside denmark: bus 602 (Flixbus)
+       4  sweden's feed, partly inside denmark: bus 032 (Flixbus)
+       3  sweden's feed, partly inside denmark: bus 173 (Flixbus)
+       2  sweden's feed, partly inside denmark: bus 620C (Flixbus)
+       2  sweden's feed, partly inside denmark: bus 1340 (Flixbus)
+       2  sweden's feed, partly inside denmark: bus N1376 (Flixbus)
+       2  sweden's feed, partly inside denmark: bus N132 (Flixbus)
+       1  sweden's feed, partly inside denmark: bus 649 (Vy bus4you)
+       1  sweden's feed, partly inside denmark: bus 657 (Vy bus4you)
+       1  sweden's feed, partly inside denmark: bus 675 (Vy bus4you)
+       1  sweden's feed, partly inside denmark: bus 653 (Vy bus4you)
+       1  sweden's feed, partly inside denmark: bus 654 (Vy bus4you)
+       1  sweden's feed, partly inside denmark: bus 676 (Vy bus4you)
+       1  sweden's feed, partly inside denmark: bus 666 (Vy bus4you)
+       1  sweden's feed, partly inside denmark: bus 604 (Vy bus4you)
+
+== saturday: trips touching the common stations: denmark 11,798, sweden 24,596
+  matched trips by line (denmark, sweden): trips, fewest shared stops, most stops of the shorter trip not shared, largest difference in seconds
+    one kept, rail 083 = 30: 1, 12, 0, 0  *
+    one kept, rail 083 = 304: 1, 12, 0, 0  *
+    one kept, rail 083 = 31: 1, 12, 0, 0  *
+    one kept, rail 083 = 311: 1, 10, 0, 0  *
+    one kept, rail 083 = 312: 1, 9, 0, 0  *
+    one kept, rail 802 = 1004: 1, 11, 0, 0  *
+    one kept, rail 802 = 1005: 1, 11, 0, 0  *
+    one kept, rail 802 = 1012: 1, 23, 0, 0  *
+    one kept, rail 802 = 1013: 1, 11, 0, 0  *
+    one kept, rail 802 = 1020: 1, 23, 0, 0  *
+    one kept, rail 802 = 1021: 1, 15, 0, 0  *
+    one kept, rail 802 = 1028: 1, 23, 0, 0  *
+    one kept, rail 802 = 1029: 1, 15, 0, 0  *
+    one kept, rail 802 = 1036: 1, 23, 0, 0  *
+    one kept, rail 802 = 1037: 1, 23, 0, 0  *
+    one kept, rail 802 = 1044: 1, 23, 0, 0  *
+    one kept, rail 802 = 1045: 1, 23, 0, 0  *
+    one kept, rail 802 = 1052: 1, 23, 0, 0  *
+    one kept, rail 802 = 1053: 1, 23, 0, 0  *
+    one kept, rail 802 = 1060: 1, 23, 0, 0  *
+    one kept, rail 802 = 1061: 1, 23, 0, 0  *
+    one kept, rail 802 = 1068: 1, 23, 0, 0  *
+    one kept, rail 802 = 1069: 1, 23, 0, 0  *
+    one kept, rail 802 = 1076: 1, 23, 0, 0  *
+    one kept, rail 802 = 1077: 1, 23, 0, 0  *
+    one kept, rail 802 = 1084: 1, 23, 0, 0  *
+    one kept, rail 802 = 1085: 1, 23, 0, 0  *
+    one kept, rail 802 = 1092: 1, 23, 0, 0  *
+    one kept, rail 802 = 1093: 1, 23, 0, 0  *
+    one kept, rail 802 = 1100: 1, 23, 0, 0  *
+    one kept, rail 802 = 1101: 1, 23, 0, 0  *
+    one kept, rail 802 = 1108: 1, 23, 0, 0  *
+    one kept, rail 802 = 1109: 1, 23, 0, 0  *
+    one kept, rail 802 = 1116: 1, 23, 0, 0  *
+    one kept, rail 802 = 1117: 1, 23, 0, 0  *
+    one kept, rail 802 = 1124: 1, 23, 0, 0  *
+    one kept, rail 802 = 1125: 1, 23, 0, 0  *
+    one kept, rail 802 = 1132: 1, 23, 0, 0  *
+    one kept, rail 802 = 1133: 1, 23, 0, 0  *
+    one kept, rail 802 = 1140: 1, 15, 0, 0  *
+    one kept, rail 802 = 1141: 1, 23, 0, 0  *
+    one kept, rail 802 = 1148: 1, 15, 0, 0  *
+    one kept, rail 802 = 1149: 1, 23, 0, 0  *
+    one kept, rail 802 = 1156: 1, 9, 0, 0  *
+    one kept, rail 802 = 1157: 1, 21, 0, 0  *
+    one kept, rail 802 = 1164: 1, 11, 0, 0  *
+    one kept, rail 802 = 1165: 1, 23, 0, 0  *
+    one kept, rail 802 = 1172: 1, 11, 0, 0  *
+    one kept, rail 802 = 1173: 1, 11, 0, 0  *
+    one kept, rail 802 = 1180: 1, 11, 0, 0  *
+    one kept, rail 802 = 1181: 1, 11, 0, 0  *
+    one kept, rail 802 = 1188: 1, 11, 0, 0  *
+    one kept, rail 802 = 1189: 1, 11, 0, 0  *
+    one kept, rail 803 = 1001: 1, 11, 0, 0  *
+    one kept, rail 803 = 1008: 1, 11, 0, 0  *
+    one kept, rail 803 = 1009: 1, 11, 0, 0  *
+    one kept, rail 803 = 1016: 1, 14, 0, 0  *
+    one kept, rail 803 = 1017: 1, 11, 0, 0  *
+    one kept, rail 803 = 1024: 1, 23, 0, 0  *
+    one kept, rail 803 = 1025: 1, 14, 0, 0  *
+    one kept, rail 803 = 1032: 1, 14, 0, 0  *
+    one kept, rail 803 = 1033: 1, 14, 0, 0  *
+    one kept, rail 803 = 1040: 1, 23, 0, 0  *
+    one kept, rail 803 = 1041: 1, 18, 0, 0  *
+    one kept, rail 803 = 1048: 1, 14, 0, 0  *
+    one kept, rail 803 = 1049: 1, 23, 0, 0  *
+    one kept, rail 803 = 1056: 1, 23, 0, 0  *
+    one kept, rail 803 = 1057: 1, 18, 0, 0  *
+    one kept, rail 803 = 1064: 1, 18, 0, 0  *
+    one kept, rail 803 = 1065: 1, 23, 0, 0  *
+    one kept, rail 803 = 1072: 1, 23, 0, 0  *
+    one kept, rail 803 = 1073: 1, 18, 0, 0  *
+    one kept, rail 803 = 1080: 1, 18, 0, 0  *
+    one kept, rail 803 = 1081: 1, 23, 0, 0  *
+    one kept, rail 803 = 1088: 1, 23, 0, 0  *
+    one kept, rail 803 = 1089: 1, 14, 0, 0  *
+    one kept, rail 803 = 1096: 1, 18, 0, 0  *
+    one kept, rail 803 = 1097: 1, 23, 0, 0  *
+    one kept, rail 803 = 1104: 1, 23, 0, 0  *
+    one kept, rail 803 = 1105: 1, 18, 0, 0  *
+    one kept, rail 803 = 1112: 1, 18, 0, 0  *
+    one kept, rail 803 = 1113: 1, 23, 0, 0  *
+    one kept, rail 803 = 1120: 1, 23, 0, 0  *
+    one kept, rail 803 = 1121: 1, 14, 0, 0  *
+    one kept, rail 803 = 1128: 1, 14, 0, 0  *
+    one kept, rail 803 = 1129: 1, 23, 0, 0  *
+    one kept, rail 803 = 1136: 1, 18, 0, 0  *
+    one kept, rail 803 = 1137: 1, 18, 0, 0  *
+    one kept, rail 803 = 1144: 1, 11, 0, 0  *
+    one kept, rail 803 = 1145: 1, 23, 0, 0  *
+    one kept, rail 803 = 1152: 1, 11, 0, 0  *
+    one kept, rail 803 = 1153: 1, 16, 0, 0  *
+    one kept, rail 803 = 1160: 1, 9, 0, 0  *
+    one kept, rail 804 = 1007: 1, 10, 0, 0  *
+    one kept, rail 804 = 1010: 1, 20, 1, 0  *
+    one kept, rail 804 = 1015: 1, 10, 0, 0  *
+    one kept, rail 804 = 1018: 1, 20, 1, 0  *
+    one kept, rail 804 = 1023: 1, 11, 1, 0  *
+    one kept, rail 804 = 1026: 1, 20, 1, 0  *
+    one kept, rail 804 = 1031: 1, 15, 1, 0  *
+    one kept, rail 804 = 1034: 1, 20, 1, 0  *
+    one kept, rail 804 = 1039: 1, 15, 1, 0  *
+    one kept, rail 804 = 1042: 1, 20, 1, 0  *
+    one kept, rail 804 = 1047: 1, 20, 1, 0  *
+    one kept, rail 804 = 1050: 1, 20, 1, 0  *
+    one kept, rail 804 = 1051: 1, 11, 1, 0  *
+    one kept, rail 804 = 1055: 1, 20, 1, 0  *
+    one kept, rail 804 = 1058: 1, 20, 1, 0  *
+    one kept, rail 804 = 1063: 1, 20, 1, 0  *
+    one kept, rail 804 = 1066: 1, 20, 1, 0  *
+    one kept, rail 804 = 1070: 1, 11, 1, 0  *
+    one kept, rail 804 = 1071: 1, 20, 1, 0  *
+    one kept, rail 804 = 1074: 1, 20, 1, 0  *
+    one kept, rail 804 = 1078: 1, 11, 1, 0  *
+    one kept, rail 804 = 1079: 1, 20, 1, 0  *
+    one kept, rail 804 = 1082: 1, 20, 1, 0  *
+    one kept, rail 804 = 1086: 1, 11, 1, 0  *
+    one kept, rail 804 = 1087: 1, 20, 1, 0  *
+    one kept, rail 804 = 1090: 1, 20, 1, 0  *
+    one kept, rail 804 = 1094: 1, 11, 1, 0  *
+    one kept, rail 804 = 1095: 1, 20, 1, 0  *
+    one kept, rail 804 = 1098: 1, 20, 1, 0  *
+    one kept, rail 804 = 1099: 1, 11, 1, 0  *
+    one kept, rail 804 = 11002: 1, 10, 0, 0  *
+    one kept, rail 804 = 1103: 1, 20, 1, 0  *
+    one kept, rail 804 = 1106: 1, 20, 1, 0  *
+    one kept, rail 804 = 1107: 1, 11, 1, 0  *
+    one kept, rail 804 = 1111: 1, 20, 1, 0  *
+    one kept, rail 804 = 1114: 1, 20, 1, 0  *
+    one kept, rail 804 = 1115: 1, 11, 1, 0  *
+    one kept, rail 804 = 11159: 1, 14, 1, 0  *
+    one kept, rail 804 = 11167: 1, 11, 0, 0  *
+    one kept, rail 804 = 1119: 1, 20, 1, 0  *
+    one kept, rail 804 = 1122: 1, 20, 1, 0  *
+    one kept, rail 804 = 1127: 1, 20, 1, 0  *
+    one kept, rail 804 = 1130: 1, 20, 1, 0  *
+    one kept, rail 804 = 1135: 1, 20, 1, 0  *
+    one kept, rail 804 = 1138: 1, 20, 1, 0  *
+    one kept, rail 804 = 1143: 1, 20, 1, 0  *
+    one kept, rail 804 = 1146: 1, 15, 1, 0  *
+    one kept, rail 804 = 1151: 1, 18, 1, 0  *
+    one kept, rail 804 = 1154: 1, 11, 1, 0  *
+    one kept, rail 804 = 1162: 1, 8, 0, 0  *
+    one kept, rail 804 = 20154: 1, 7, 0, 0  *
+    one kept, rail 805 = 1054: 1, 11, 1, 0  *
+    one kept, rail 805 = 1059: 1, 11, 1, 0  *
+    one kept, rail 805 = 1062: 1, 11, 1, 0  *
+    one kept, rail 805 = 1067: 1, 11, 1, 0  *
+    one kept, rail 805 = 1075: 1, 11, 1, 0  *
+    one kept, rail 805 = 1083: 1, 11, 1, 0  *
+    one kept, rail 805 = 1091: 1, 11, 1, 0  *
+    one kept, rail 805 = 1102: 1, 11, 1, 0  *
+    one kept, rail 805 = 1110: 1, 11, 1, 0  *
+    repeats a part, dropped, rail 083 = 3941: 1, 9, 1, 0  *
+  seams put together: 0
+  in both feeds, denmark's kept: 96
+  in both feeds, sweden's kept: 3
+  inside the other country and unknown to its own feed, dropped: 0
+  overlapping, put together: 54
+  repeats a part of a trip already matched, sweden's dropped: 1
+  dropped, because the country's own feed does not know them: 0
+  kept, though the other feed does not know them (the trip crosses the border): 44
+      16  sweden's feed, partly inside denmark: bus 613 (Flixbus)
+       4  sweden's feed, partly inside denmark: bus 602 (Flixbus)
+       4  sweden's feed, partly inside denmark: bus 032 (Flixbus)
+       2  sweden's feed, partly inside denmark: bus N770 (Flixbus)
+       2  sweden's feed, partly inside denmark: bus 173 (Flixbus)
+       2  sweden's feed, partly inside denmark: bus 620C (Flixbus)
+       2  sweden's feed, partly inside denmark: bus 1340 (Flixbus)
+       2  sweden's feed, partly inside denmark: bus N1376 (Flixbus)
+       2  sweden's feed, partly inside denmark: bus N132 (Flixbus)
+       1  sweden's feed, partly inside denmark: bus 649 (Vy bus4you)
+       1  sweden's feed, partly inside denmark: bus 657 (Vy bus4you)
+       1  sweden's feed, partly inside denmark: bus 675 (Vy bus4you)
+       1  sweden's feed, partly inside denmark: bus 653 (Vy bus4you)
+       1  sweden's feed, partly inside denmark: bus 654 (Vy bus4you)
+       1  sweden's feed, partly inside denmark: bus 676 (Vy bus4you)
+       1  sweden's feed, partly inside denmark: bus 666 (Vy bus4you)
+       1  sweden's feed, partly inside denmark: bus 604 (Vy bus4you)
+
+== sunday: trips touching the common stations: denmark 10,730, sweden 21,234
+  matched trips by line (denmark, sweden): trips, fewest shared stops, most stops of the shorter trip not shared, largest difference in seconds
+    one kept, rail 083 = 301: 1, 4, 0, 0  *
+    one kept, rail 083 = 307: 1, 6, 0, 0  *
+    one kept, rail 083 = 311: 1, 10, 0, 0  *
+    one kept, rail 083 = 312: 1, 9, 0, 0  *
+    one kept, rail 802 = 1004: 1, 11, 0, 0  *
+    one kept, rail 802 = 1005: 1, 11, 0, 0  *
+    one kept, rail 802 = 1012: 1, 15, 0, 0  *
+    one kept, rail 802 = 1013: 1, 11, 0, 0  *
+    one kept, rail 802 = 1020: 1, 23, 0, 0  *
+    one kept, rail 802 = 1021: 1, 15, 0, 0  *
+    one kept, rail 802 = 1028: 1, 23, 0, 0  *
+    one kept, rail 802 = 1029: 1, 15, 0, 0  *
+    one kept, rail 802 = 1036: 1, 23, 0, 0  *
+    one kept, rail 802 = 1037: 1, 15, 0, 0  *
+    one kept, rail 802 = 1044: 1, 23, 0, 0  *
+    one kept, rail 802 = 1045: 1, 15, 0, 0  *
+    one kept, rail 802 = 1052: 1, 23, 0, 0  *
+    one kept, rail 802 = 1053: 1, 23, 0, 0  *
+    one kept, rail 802 = 1060: 1, 23, 0, 0  *
+    one kept, rail 802 = 1061: 1, 23, 0, 0  *
+    one kept, rail 802 = 1068: 1, 23, 0, 0  *
+    one kept, rail 802 = 1069: 1, 23, 0, 0  *
+    one kept, rail 802 = 1076: 1, 23, 0, 0  *
+    one kept, rail 802 = 1077: 1, 23, 0, 0  *
+    one kept, rail 802 = 1084: 1, 23, 0, 0  *
+    one kept, rail 802 = 1085: 1, 23, 0, 0  *
+    one kept, rail 802 = 1092: 1, 23, 0, 0  *
+    one kept, rail 802 = 1093: 1, 23, 0, 0  *
+    one kept, rail 802 = 1100: 1, 23, 0, 0  *
+    one kept, rail 802 = 1101: 1, 23, 0, 0  *
+    one kept, rail 802 = 1108: 1, 23, 0, 0  *
+    one kept, rail 802 = 1109: 1, 23, 0, 0  *
+    one kept, rail 802 = 1116: 1, 23, 0, 0  *
+    one kept, rail 802 = 1117: 1, 23, 0, 0  *
+    one kept, rail 802 = 1124: 1, 23, 0, 0  *
+    one kept, rail 802 = 1125: 1, 23, 0, 0  *
+    one kept, rail 802 = 1132: 1, 23, 0, 0  *
+    one kept, rail 802 = 1133: 1, 23, 0, 0  *
+    one kept, rail 802 = 1140: 1, 15, 0, 0  *
+    one kept, rail 802 = 1141: 1, 23, 0, 0  *
+    one kept, rail 802 = 1148: 1, 15, 0, 0  *
+    one kept, rail 802 = 1149: 1, 23, 0, 0  *
+    one kept, rail 802 = 1156: 1, 9, 0, 0  *
+    one kept, rail 802 = 1157: 1, 21, 0, 0  *
+    one kept, rail 802 = 1164: 1, 11, 0, 0  *
+    one kept, rail 802 = 1165: 1, 23, 0, 0  *
+    one kept, rail 802 = 1172: 1, 11, 0, 0  *
+    one kept, rail 802 = 1173: 1, 11, 0, 0  *
+    one kept, rail 802 = 1180: 1, 11, 0, 0  *
+    one kept, rail 802 = 1181: 1, 11, 0, 0  *
+    one kept, rail 802 = 1188: 1, 11, 0, 0  *
+    one kept, rail 802 = 1189: 1, 11, 0, 0  *
+    one kept, rail 803 = 1001: 1, 11, 0, 0  *
+    one kept, rail 803 = 1008: 1, 11, 0, 0  *
+    one kept, rail 803 = 1009: 1, 11, 0, 0  *
+    one kept, rail 803 = 1016: 1, 14, 0, 0  *
+    one kept, rail 803 = 1017: 1, 11, 0, 0  *
+    one kept, rail 803 = 1024: 1, 23, 0, 0  *
+    one kept, rail 803 = 1025: 1, 14, 0, 0  *
+    one kept, rail 803 = 1032: 1, 14, 0, 0  *
+    one kept, rail 803 = 1033: 1, 14, 0, 0  *
+    one kept, rail 803 = 1040: 1, 23, 0, 0  *
+    one kept, rail 803 = 1041: 1, 14, 0, 0  *
+    one kept, rail 803 = 1048: 1, 14, 0, 0  *
+    one kept, rail 803 = 1049: 1, 23, 0, 0  *
+    one kept, rail 803 = 1056: 1, 23, 0, 0  *
+    one kept, rail 803 = 1057: 1, 14, 0, 0  *
+    one kept, rail 803 = 1064: 1, 18, 0, 0  *
+    one kept, rail 803 = 1065: 1, 23, 0, 0  *
+    one kept, rail 803 = 1072: 1, 23, 0, 0  *
+    one kept, rail 803 = 1073: 1, 14, 0, 0  *
+    one kept, rail 803 = 1080: 1, 18, 0, 0  *
+    one kept, rail 803 = 1081: 1, 23, 0, 0  *
+    one kept, rail 803 = 1088: 1, 23, 0, 0  *
+    one kept, rail 803 = 1089: 1, 14, 0, 0  *
+    one kept, rail 803 = 1096: 1, 18, 0, 0  *
+    one kept, rail 803 = 1097: 1, 23, 0, 0  *
+    one kept, rail 803 = 1104: 1, 23, 0, 0  *
+    one kept, rail 803 = 1105: 1, 18, 0, 0  *
+    one kept, rail 803 = 1112: 1, 18, 0, 0  *
+    one kept, rail 803 = 1113: 1, 23, 0, 0  *
+    one kept, rail 803 = 1120: 1, 23, 0, 0  *
+    one kept, rail 803 = 1121: 1, 14, 0, 0  *
+    one kept, rail 803 = 1128: 1, 18, 0, 0  *
+    one kept, rail 803 = 1129: 1, 23, 0, 0  *
+    one kept, rail 803 = 1136: 1, 18, 0, 0  *
+    one kept, rail 803 = 1137: 1, 18, 0, 0  *
+    one kept, rail 803 = 1144: 1, 11, 0, 0  *
+    one kept, rail 803 = 1145: 1, 23, 0, 0  *
+    one kept, rail 803 = 1152: 1, 11, 0, 0  *
+    one kept, rail 803 = 1153: 1, 16, 0, 0  *
+    one kept, rail 803 = 1160: 1, 9, 0, 0  *
+    one kept, rail 804 = 1007: 1, 10, 0, 0  *
+    one kept, rail 804 = 1010: 1, 20, 1, 0  *
+    one kept, rail 804 = 1015: 1, 10, 0, 0  *
+    one kept, rail 804 = 1018: 1, 20, 1, 0  *
+    one kept, rail 804 = 1023: 1, 11, 1, 0  *
+    one kept, rail 804 = 1026: 1, 20, 1, 0  *
+    one kept, rail 804 = 1031: 1, 15, 1, 0  *
+    one kept, rail 804 = 1034: 1, 20, 1, 0  *
+    one kept, rail 804 = 1039: 1, 15, 1, 0  *
+    one kept, rail 804 = 1042: 1, 20, 1, 0  *
+    one kept, rail 804 = 1047: 1, 20, 1, 0  *
+    one kept, rail 804 = 1050: 1, 20, 1, 0  *
+    one kept, rail 804 = 1051: 1, 11, 1, 0  *
+    one kept, rail 804 = 1055: 1, 20, 1, 0  *
+    one kept, rail 804 = 1058: 1, 20, 1, 0  *
+    one kept, rail 804 = 1063: 1, 20, 1, 0  *
+    one kept, rail 804 = 1066: 1, 20, 1, 0  *
+    one kept, rail 804 = 1070: 1, 11, 1, 0  *
+    one kept, rail 804 = 1071: 1, 20, 1, 0  *
+    one kept, rail 804 = 1074: 1, 20, 1, 0  *
+    one kept, rail 804 = 1078: 1, 11, 1, 0  *
+    one kept, rail 804 = 1079: 1, 20, 1, 0  *
+    one kept, rail 804 = 1082: 1, 20, 1, 0  *
+    one kept, rail 804 = 1086: 1, 11, 1, 0  *
+    one kept, rail 804 = 1087: 1, 20, 1, 0  *
+    one kept, rail 804 = 1090: 1, 20, 1, 0  *
+    one kept, rail 804 = 1094: 1, 11, 1, 0  *
+    one kept, rail 804 = 1095: 1, 20, 1, 0  *
+    one kept, rail 804 = 1098: 1, 20, 1, 0  *
+    one kept, rail 804 = 1099: 1, 11, 1, 0  *
+    one kept, rail 804 = 11002: 1, 10, 0, 0  *
+    one kept, rail 804 = 1103: 1, 20, 1, 0  *
+    one kept, rail 804 = 1106: 1, 20, 1, 0  *
+    one kept, rail 804 = 1107: 1, 11, 1, 0  *
+    one kept, rail 804 = 1111: 1, 20, 1, 0  *
+    one kept, rail 804 = 1114: 1, 20, 1, 0  *
+    one kept, rail 804 = 1115: 1, 11, 1, 0  *
+    one kept, rail 804 = 11159: 1, 14, 1, 0  *
+    one kept, rail 804 = 11167: 1, 11, 0, 0  *
+    one kept, rail 804 = 1119: 1, 20, 1, 0  *
+    one kept, rail 804 = 1122: 1, 20, 1, 0  *
+    one kept, rail 804 = 1127: 1, 20, 1, 0  *
+    one kept, rail 804 = 1130: 1, 20, 1, 0  *
+    one kept, rail 804 = 1135: 1, 20, 1, 0  *
+    one kept, rail 804 = 1138: 1, 15, 1, 0  *
+    one kept, rail 804 = 1143: 1, 20, 1, 0  *
+    one kept, rail 804 = 1146: 1, 15, 1, 0  *
+    one kept, rail 804 = 1151: 1, 18, 1, 0  *
+    one kept, rail 804 = 1154: 1, 11, 1, 0  *
+    one kept, rail 804 = 1162: 1, 8, 0, 0  *
+    one kept, rail 804 = 20154: 1, 7, 0, 0  *
+    one kept, rail 805 = 1054: 1, 11, 1, 0  *
+    one kept, rail 805 = 1059: 1, 11, 1, 0  *
+    one kept, rail 805 = 1062: 1, 11, 1, 0  *
+    one kept, rail 805 = 1067: 1, 11, 1, 0  *
+    one kept, rail 805 = 1075: 1, 11, 1, 0  *
+    one kept, rail 805 = 1083: 1, 11, 1, 0  *
+    one kept, rail 805 = 1091: 1, 11, 1, 0  *
+    one kept, rail 805 = 1102: 1, 11, 1, 0  *
+    one kept, rail 805 = 1110: 1, 11, 1, 0  *
+    repeats a part, dropped, rail 083 = 3941: 1, 9, 1, 0  *
+  seams put together: 0
+  in both feeds, denmark's kept: 95
+  in both feeds, sweden's kept: 3
+  inside the other country and unknown to its own feed, dropped: 0
+  overlapping, put together: 54
+  repeats a part of a trip already matched, sweden's dropped: 1
+  dropped, because the country's own feed does not know them: 0
+  kept, though the other feed does not know them (the trip crosses the border): 46
+      18  sweden's feed, partly inside denmark: bus 613 (Flixbus)
+       4  sweden's feed, partly inside denmark: bus 602 (Flixbus)
+       4  sweden's feed, partly inside denmark: bus 032 (Flixbus)
+       2  sweden's feed, partly inside denmark: bus N770 (Flixbus)
+       2  sweden's feed, partly inside denmark: bus 173 (Flixbus)
+       2  sweden's feed, partly inside denmark: bus 620C (Flixbus)
+       2  sweden's feed, partly inside denmark: bus 1340 (Flixbus)
+       2  sweden's feed, partly inside denmark: bus N1376 (Flixbus)
+       2  sweden's feed, partly inside denmark: bus N132 (Flixbus)
+       1  sweden's feed, partly inside denmark: bus 649 (Vy bus4you)
+       1  sweden's feed, partly inside denmark: bus 657 (Vy bus4you)
+       1  sweden's feed, partly inside denmark: bus 675 (Vy bus4you)
+       1  sweden's feed, partly inside denmark: bus 653 (Vy bus4you)
+       1  sweden's feed, partly inside denmark: bus 654 (Vy bus4you)
+       1  sweden's feed, partly inside denmark: bus 676 (Vy bus4you)
+       1  sweden's feed, partly inside denmark: bus 666 (Vy bus4you)
+       1  sweden's feed, partly inside denmark: bus 604 (Vy bus4you)
+
+seconds between the two halves at a seam: 
+  184 m apart, kept as a station of its own beside Stockholm Centralstation: Stockholm C | Stockholm City station
+
+the same station in both countries: 75
+  2581 m  Kalmar S St.  =  Kalmar Centralstation  (74 trips in common)
+   212 m  Varberg St.  =  Varberg station  (168 trips in common)
+   157 m  Københavns Lufthavn St.  =  Copenhagen Airport  (624 trips in common)
+   156 m  Triangeln St.  =  Malmö Triangeln station  (636 trips in common)
+   151 m  Østerport St.  =  Köpenhamn Österport  (600 trips in common)
+   136 m  Ramlösa St.  =  Ramlösa station  (64 trips in common)
+   127 m  Oslo S  =  Oslo S  (name and place)
+   123 m  Nørreport St.  =  Köpenhamn Nörreport  (600 trips in common)
+   119 m  Gedser Færge (Jernbanevejen)  =  Gedser faerge  (name and place)
+   108 m  Aarhus H (Letbane)  =  Århus H  (name and place)
+    91 m  Hamburg Hbf  =  Hamburg Hbf  (8 trips in common)
+    88 m  Lessebo St.  =  Lessebo station  (74 trips in common)
+    84 m  Helsingborg C  =  Helsingborg Centralstation  (292 trips in common)
+    83 m  Hyllie St.  =  Malmö Hyllie station  (636 trips in common)
+    79 m  Bromölla St.  =  Bromölla station  (135 trips in common)
+    74 m  Mörrum St.  =  Mörrum station  (135 trips in common)
+    73 m  Berlin Hbf  =  Berlin Hbf  (name and place)
+    68 m  Ørestad St.  =  Örestad  (624 trips in common)
+    66 m  Ängelholm St.  =  Ängelholm station  (184 trips in common)
+    66 m  Salzburg Hbf  =  Salzburg Hbf  (name and place)
+    65 m  København H  =  Köpenhamn H  (632 trips in common)
+    64 m  Padborg St.  =  Padborg  (4 trips in common)
+    64 m  Hässleholm C  =  Hässleholm Centralstation  (299 trips in common)
+    61 m  Jenbach  =  Jenbach  (name and place)
+    60 m  Sölvesborg St.  =  Sölvesborg Resecentrum  (135 trips in common)
+    60 m  Norrköping C  =  Norrköping Centralstation  (11 trips in common)
+    56 m  St. Johann Im Pongau  =  St Johann im Pongau  (name and place)
+    55 m  Rødby Færge St. (Færgestationsvej)  =  Rödby Faerge  (name and place)
+    55 m  Moss  =  Moss stasjon  (name and place)
+    55 m  St. Johann In Tirol  =  St Johann in Tirol  (name and place)
+    54 m  Hovmantorp St.  =  Hovmantorp station  (74 trips in common)
+    53 m  Växjö C  =  Växjö station  (116 trips in common)
+    51 m  Karlshamn St.  =  Karlshamn Resecentrum  (135 trips in common)
+    51 m  Stockholm C  =  Stockholm Centralstation  (11 trips in common)
+    50 m  København Syd St.  =  Köpenhamn Syd  (6 trips in common)
+    50 m  Laholm St.  =  Laholm station  (184 trips in common)
+    46 m  Kitzbühel  =  Kitzbühel  (name and place)
+    46 m  Ronneby St.  =  Ronneby Resecentrum  (135 trips in common)
+    45 m  Karlskrona C  =  Karlskrona Centralstation  (135 trips in common)
+    43 m  Kungsbacka St.  =  Kungsbacka station  (168 trips in common)
+    43 m  Göteborg C  =  Göteborg Centralstation  (168 trips in common)
+    39 m  Emmaboda St.  =  Emmaboda station  (74 trips in common)
+    36 m  Tårnby St.  =  Tårnby  (624 trips in common)
+    34 m  Höör St.  =  Höör station  (286 trips in common)
+    33 m  Gamlestaden station  =  Gamlestaden station  (name and place)
+    32 m  Kolding St.  =  Kolding  (6 trips in common)
+    32 m  Burlöv St.  =  Burlöv station  (388 trips in common)
+    31 m  Linköping C  =  Linköping Centralstation  (11 trips in common)
+    30 m  Høje Taastrup St.  =  Höje Taastrup  (name and place)
+    26 m  Södertälje Syd St.  =  Södertälje Syd station  (11 trips in common)
+    25 m  Nassjö C  =  Nässjö Centralstation  (11 trips in common)
+    24 m  Bräkne-Hoby St.  =  Bräkne-Hoby station  (135 trips in common)
+    23 m  Sarpsborg  =  Sarpsborg stasjon  (name and place)
+    23 m  Falkenberg  =  Falkenberg station  (168 trips in common)
+    23 m  Alvesta St.  =  Alvesta station  (127 trips in common)
+    21 m  Osby St.  =  Osby station  (116 trips in common)
+    21 m  Eslöv St.  =  Eslöv station  (294 trips in common)
+    20 m  Båstad St.  =  Båstad station  (184 trips in common)
+    18 m  Halmstad Centralstation  =  Halmstad Centralstation  (188 trips in common)
+    17 m  Flensburg  =  Flensburg  (name and place)
+    17 m  Kristiansstad C  =  Kristianstad Centralstation  (152 trips in common)
+    15 m  Lund C  =  Lund Centralstation  (651 trips in common)
+    13 m  Nybro St.  =  Nybro station  (74 trips in common)
+    13 m  Fredrikstad  =  Fredrikstad stasjon  (name and place)
+    12 m  Kävlinge St.  =  Kävlinge station  (36 trips in common)
+     9 m  Zell Am See  =  Zell am See  (name and place)
+     9 m  Trollhättan Centralstation  =  Trollhättan Centralstation  (name and place)
+     9 m  Mölndal St.  =  Mölndal station  (170 trips in common)
+     9 m  Åsa St.  =  Åsa station  (30 trips in common)
+     6 m  Innsbruck Hbf  =  Innsbruck Hbf  (name and place)
+     5 m  Älmhult St.  =  Älmhult station  (116 trips in common)
+     5 m  Malmö C  =  Malmö Centralstation  (648 trips in common)
+     5 m  Nykøbing Falster St. (Banegårdspladsen)  =  Nyköbing (Falster) Banegården  (name and place)
+     2 m  Odense St.  =  Odense  (6 trips in common)
+     2 m  Bergåsa St.  =  Bergåsa station  (135 trips in common)
+  2.1 km from the stop of that name in sweden, no walks estimated: Landskrona St.
+
+stops without a partner, inside the other country or in one without a file, with stops of the other file near them: 2
+
+== weekday: stays although the other file has it too, because a ride inside its own country would be lost: 0
+
+== friday: stays although the other file has it too, because a ride inside its own country would be lost: 1
+     1  sweden's feed: rail 3941 (Snälltåget)
+        for example 3941: Stockholm C 9:05 > Linköping C 11:00
+
+== saturday: stays although the other file has it too, because a ride inside its own country would be lost: 1
+     1  sweden's feed: rail 3941 (Snälltåget)
+        for example 3941: Stockholm C 9:05 > Linköping C 11:00
+
+== sunday: stays although the other file has it too, because a ride inside its own country would be lost: 1
+     1  sweden's feed: rail 3941 (Snälltåget)
+        for example 3941: Stockholm C 9:05 > Linköping C 11:00
+
+== weekday: trips per border section, both directions (denmark's feed, sweden's feed, joined)
+  bus      0    2     2   Hyllie St. - Københavns Lufthavn St.
+  bus      0    3     3   Köpenhamn Dybbölsbro busterm - Malmö C
+  bus      0   17    17   Københavns Lufthavn St. - Malmö C
+  bus      0    6     6   Københavns Lufthavn St. - Malmö C Norra Vallgatan
+  bus      8    0     8   Rønne Havn (færge) - Ystad Havn (færge)
+  rail   168  168   168   Hyllie St. - Københavns Lufthavn St.
+  rail     3    3     3   København Syd St. - Malmö C
+== weekday: doubtful, 254
+  run apart beyond the shared part, kept apart: denmark 803 (Skånetrafiken) Alvesta St. 6:40 > Kalmar S St. 7:59 | sweden 20003 (Öresundståg) Alvesta station 6:40 > Kalmar Centralstation 7:59
+  run apart beyond the shared part, kept apart: denmark 803 (Skånetrafiken) Kalmar S St. 21:00 > Växjö C 22:07 | sweden 20124 (Öresundståg) Kalmar Centralstation 21:00 > Växjö station 22:07
+  run apart beyond the shared part, kept apart: denmark 803 (Skånetrafiken) Växjö C 5:52 > Kalmar S St. 6:59 | sweden 20001 (Öresundståg) Växjö station 5:52 > Kalmar Centralstation 6:59
+  run apart beyond the shared part, not added to a trip put together: denmark E (DSB S-tog) Køge St. 7:35 > Holte St. 8:44 | denmark 806 (Skånetrafiken) Helsingborg Centralstation 6:40 > Østerport St. 8:19
+  run apart beyond the shared part, not added to a trip put together: denmark E (DSB S-tog) Køge St. 8:35 > Holte St. 9:44 | denmark 806 (Skånetrafiken) Helsingborg Centralstation 7:40 > Østerport St. 9:19
+  run apart beyond the shared part, not added to a trip put together: denmark E (DSB S-tog) Køge St. 15:35 > Holte St. 16:44 | denmark 806 (Skånetrafiken) Helsingborg Centralstation 14:40 > Østerport St. 16:19
+  run apart beyond the shared part, not added to a trip put together: denmark E (DSB S-tog) Køge St. 16:35 > Holte St. 17:44 | denmark 806 (Skånetrafiken) Helsingborg Centralstation 15:40 > Østerport St. 17:19
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Hundige St. 6:37 > Hillerød St. 7:41 | denmark 805 (Skånetrafiken) Helsingborg Centralstation 5:36 > Østerport St. 7:07
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Hundige St. 7:37 > Hillerød St. 8:41 | denmark 804 (Skånetrafiken) Halmstad Centralstation 5:39 > Østerport St. 8:07
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Hundige St. 7:47 > Hillerød St. 8:51 | denmark 806 (Skånetrafiken) Helsingborg Centralstation 6:40 > Østerport St. 8:19
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Hundige St. 8:07 > Hillerød St. 9:11 | denmark 804 (Skånetrafiken) Göteborg Centralstation 4:55 > Østerport St. 8:37
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Hundige St. 8:37 > Hillerød St. 9:41 | denmark 804 (Skånetrafiken) Göteborg Centralstation 5:25 > Østerport St. 9:07
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Hundige St. 8:47 > Hillerød St. 9:51 | denmark 806 (Skånetrafiken) Helsingborg Centralstation 7:40 > Østerport St. 9:19
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Hundige St. 9:07 > Hillerød St. 10:11 | denmark 804 (Skånetrafiken) Göteborg Centralstation 5:55 > Østerport St. 9:37
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Hundige St. 9:37 > Hillerød St. 10:41 | denmark 804 (Skånetrafiken) Göteborg Centralstation 6:25 > Østerport St. 10:07
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Hundige St. 10:07 > Hillerød St. 11:11 | denmark 804 (Skånetrafiken) Göteborg Centralstation 6:55 > Østerport St. 10:37
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Hundige St. 10:37 > Hillerød St. 11:41 | denmark 804 (Skånetrafiken) Göteborg Centralstation 7:25 > Østerport St. 11:07
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Hundige St. 11:07 > Hillerød St. 12:11 | denmark 804 (Skånetrafiken) Göteborg Centralstation 7:55 > Østerport St. 11:37
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Hundige St. 11:37 > Hillerød St. 12:41 | denmark 805 (Skånetrafiken) Helsingborg Centralstation 10:36 > Østerport St. 12:07
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Hundige St. 12:07 > Hillerød St. 13:11 | denmark 804 (Skånetrafiken) Göteborg Centralstation 8:55 > Østerport St. 12:37
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Hundige St. 12:37 > Hillerød St. 13:41 | denmark 805 (Skånetrafiken) Helsingborg Centralstation 11:36 > Østerport St. 13:07
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Hundige St. 13:07 > Hillerød St. 14:11 | denmark 804 (Skånetrafiken) Göteborg Centralstation 9:55 > Østerport St. 13:37
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Hundige St. 13:37 > Hillerød St. 14:41 | denmark 805 (Skånetrafiken) Helsingborg Centralstation 12:36 > Østerport St. 14:07
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Hundige St. 14:07 > Hillerød St. 15:11 | denmark 804 (Skånetrafiken) Göteborg Centralstation 10:55 > Østerport St. 14:37
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Hundige St. 14:37 > Hillerød St. 15:41 | denmark 805 (Skånetrafiken) Helsingborg Centralstation 13:36 > Østerport St. 15:07
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Hundige St. 15:07 > Hillerød St. 16:11 | denmark 804 (Skånetrafiken) Göteborg Centralstation 11:55 > Østerport St. 15:37
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Hundige St. 15:37 > Hillerød St. 16:41 | denmark 805 (Skånetrafiken) Helsingborg Centralstation 14:36 > Østerport St. 16:07
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Hundige St. 15:47 > Hillerød St. 16:51 | denmark 806 (Skånetrafiken) Helsingborg Centralstation 14:40 > Østerport St. 16:19
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Hundige St. 16:07 > Hillerød St. 17:11 | denmark 804 (Skånetrafiken) Göteborg Centralstation 12:55 > Østerport St. 16:37
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Hundige St. 16:37 > Hillerød St. 17:41 | denmark 804 (Skånetrafiken) Halmstad Centralstation 14:44 > Østerport St. 17:07
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Hundige St. 16:47 > Hillerød St. 17:51 | denmark 806 (Skånetrafiken) Helsingborg Centralstation 15:40 > Østerport St. 17:19
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Hundige St. 17:07 > Hillerød St. 18:11 | denmark 804 (Skånetrafiken) Göteborg Centralstation 13:55 > Østerport St. 17:37
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Hundige St. 17:37 > Hillerød St. 18:41 | denmark 804 (Skånetrafiken) Göteborg Centralstation 14:25 > Østerport St. 18:07
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Hundige St. 18:37 > Hillerød St. 19:41 | denmark 804 (Skånetrafiken) Göteborg Centralstation 15:25 > Østerport St. 19:07
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Hundige St. 6:07 > Hillerød St. 7:11 | denmark 804 (Skånetrafiken) Helsingborg Centralstation 5:06 > Østerport St. 6:37
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Hundige St. 7:07 > Hillerød St. 8:11 | denmark 804 (Skånetrafiken) Halmstad Centralstation 5:13 > Østerport St. 7:37
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Hundige St. 18:07 > Hillerød St. 19:15 | denmark 804 (Skånetrafiken) Göteborg Centralstation 14:55 > Østerport St. 18:37
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Hundige St. 19:07 > Hillerød St. 20:15 | denmark 804 (Skånetrafiken) Göteborg Centralstation 15:55 > Østerport St. 19:37
+  run apart beyond the shared part, not added to a trip put together: denmark B (DSB S-tog) Høje Taastrup St. 7:10 > Farum St. 8:15 | denmark 806 (Skånetrafiken) Helsingborg Centralstation 6:10 > Østerport St. 7:43
+  run apart beyond the shared part, not added to a trip put together: denmark B (DSB S-tog) Høje Taastrup St. 8:10 > Farum St. 9:15 | denmark 806 (Skånetrafiken) Helsingborg Centralstation 7:10 > Østerport St. 8:43
+  run apart beyond the shared part, not added to a trip put together: denmark B (DSB S-tog) Høje Taastrup St. 16:10 > Farum St. 17:15 | denmark 806 (Skånetrafiken) Helsingborg Centralstation 15:10 > Østerport St. 16:43
+  run apart beyond the shared part, not added to a trip put together: denmark B (DSB S-tog) Høje Taastrup St. 17:10 > Farum St. 18:15 | denmark 806 (Skånetrafiken) Helsingborg Centralstation 16:10 > Østerport St. 17:43
+  run apart beyond the shared part, kept apart: denmark 803 (Skånetrafiken) Østerport St. 22:04 > Hässleholm C 23:44 | sweden 1288 (Skånetrafiken) Trelleborg Centralstation 22:20 > Lund Centralstation 23:11
+  run apart beyond the shared part, not added to a trip put together: denmark H (DSB S-tog) Østerport St. 6:51 > Ballerup St. 7:26 | denmark 804 (Skånetrafiken) Østerport St. 6:49 > Halmstad Centralstation 9:18
+  run apart beyond the shared part, not added to a trip put together: denmark H (DSB S-tog) Østerport St. 7:11 > Ballerup St. 7:46 | denmark 806 (Skånetrafiken) Østerport St. 7:10 > Helsingborg Centralstation 8:49
+  run apart beyond the shared part, not added to a trip put together: denmark H (DSB S-tog) Østerport St. 7:51 > Ballerup St. 8:26 | denmark 805 (Skånetrafiken) Østerport St. 7:49 > Helsingborg Centralstation 9:24
+  run apart beyond the shared part, not added to a trip put together: denmark H (DSB S-tog) Østerport St. 8:11 > Ballerup St. 8:46 | denmark 806 (Skånetrafiken) Østerport St. 8:10 > Helsingborg Centralstation 9:49
+  run apart beyond the shared part, not added to a trip put together: denmark H (DSB S-tog) Østerport St. 8:51 > Ballerup St. 9:26 | denmark 805 (Skånetrafiken) Østerport St. 8:49 > Helsingborg Centralstation 10:24
+  run apart beyond the shared part, not added to a trip put together: denmark H (DSB S-tog) Østerport St. 9:51 > Ballerup St. 10:26 | denmark 805 (Skånetrafiken) Østerport St. 9:49 > Helsingborg Centralstation 11:24
+  run apart beyond the shared part, not added to a trip put together: denmark H (DSB S-tog) Østerport St. 10:51 > Ballerup St. 11:26 | denmark 805 (Skånetrafiken) Østerport St. 10:49 > Helsingborg Centralstation 12:24
+  run apart beyond the shared part, not added to a trip put together: denmark H (DSB S-tog) Østerport St. 11:51 > Ballerup St. 12:26 | denmark 805 (Skånetrafiken) Østerport St. 11:49 > Helsingborg Centralstation 13:24
+  run apart beyond the shared part, not added to a trip put together: denmark H (DSB S-tog) Østerport St. 12:51 > Ballerup St. 13:26 | denmark 804 (Skånetrafiken) Østerport St. 12:49 > Göteborg Centralstation 16:35
+  run apart beyond the shared part, not added to a trip put together: denmark H (DSB S-tog) Østerport St. 13:51 > Ballerup St. 14:26 | denmark 804 (Skånetrafiken) Østerport St. 13:49 > Göteborg Centralstation 17:35
+  run apart beyond the shared part, not added to a trip put together: denmark H (DSB S-tog) Østerport St. 14:51 > Ballerup St. 15:26 | denmark 804 (Skånetrafiken) Østerport St. 14:49 > Göteborg Centralstation 18:35
+  run apart beyond the shared part, not added to a trip put together: denmark H (DSB S-tog) Østerport St. 15:51 > Ballerup St. 16:26 | denmark 804 (Skånetrafiken) Østerport St. 15:49 > Göteborg Centralstation 19:35
+  run apart beyond the shared part, not added to a trip put together: denmark H (DSB S-tog) Østerport St. 16:11 > Ballerup St. 16:46 | denmark 806 (Skånetrafiken) Østerport St. 16:10 > Helsingborg Centralstation 17:50
+  run apart beyond the shared part, not added to a trip put together: denmark H (DSB S-tog) Østerport St. 16:51 > Ballerup St. 17:26 | denmark 805 (Skånetrafiken) Østerport St. 16:49 > Helsingborg Centralstation 18:24
+  run apart beyond the shared part, not added to a trip put together: denmark H (DSB S-tog) Østerport St. 17:11 > Ballerup St. 17:46 | denmark 806 (Skånetrafiken) Østerport St. 17:10 > Helsingborg Centralstation 18:49
+  run apart beyond the shared part, not added to a trip put together: denmark H (DSB S-tog) Østerport St. 17:51 > Ballerup St. 18:26 | denmark 805 (Skånetrafiken) Østerport St. 17:49 > Helsingborg Centralstation 19:24
+  run apart beyond the shared part, not added to a trip put together: denmark H (DSB S-tog) Ballerup St. 6:30 > Østerport St. 7:05 | denmark 805 (Skånetrafiken) Helsingborg Centralstation 5:36 > Østerport St. 7:07
+== weekday: 84 joined trips with 1,380 hops take the place of 93 trips of denmark and 177 of sweden; 0 hops not covered; places where the joined trip changes station 0; 2,344 bytes
+
+== friday: trips per border section, both directions (denmark's feed, sweden's feed, joined)
+  bus      0    2     2   Hyllie St. - Københavns Lufthavn St.
+  bus      0    7     7   Köpenhamn Dybbölsbro busterm - Malmö C
+  bus      0   28    28   Københavns Lufthavn St. - Malmö C
+  bus      0    8     8   Københavns Lufthavn St. - Malmö C Norra Vallgatan
+  bus      6    0     6   Rønne Havn (færge) - Ystad Havn (færge)
+  rail   168  168   168   Hyllie St. - Københavns Lufthavn St.
+  rail     1    1     1   Høje Taastrup St. - Malmö C
+  rail     2    2     2   København H - Lund C
+  rail     1    1     1   København Syd St. - Malmö C
+== friday: doubtful, 270
+  run apart beyond the shared part, kept apart: denmark 083 (Snälltåget AB) København H 16:04 > Stockholm C 22:17 | sweden 3942 (Snälltåget) Malmö Centralstation 17:18 > Stockholm Centralstation 22:17
+  run apart beyond the shared part, kept apart: denmark 803 (Skånetrafiken) Alvesta St. 6:40 > Kalmar S St. 7:59 | sweden 20003 (Öresundståg) Alvesta station 6:40 > Kalmar Centralstation 7:59
+  run apart beyond the shared part, kept apart: denmark 803 (Skånetrafiken) Kalmar S St. 21:00 > Växjö C 22:07 | sweden 20124 (Öresundståg) Kalmar Centralstation 21:00 > Växjö station 22:07
+  run apart beyond the shared part, kept apart: denmark 803 (Skånetrafiken) Växjö C 5:52 > Kalmar S St. 6:59 | sweden 20001 (Öresundståg) Växjö station 5:52 > Kalmar Centralstation 6:59
+  run apart beyond the shared part, not added to a trip put together: denmark E (DSB S-tog) Køge St. 7:35 > Holte St. 8:44 | denmark 806 (Skånetrafiken) Helsingborg Centralstation 6:40 > Østerport St. 8:19
+  run apart beyond the shared part, not added to a trip put together: denmark E (DSB S-tog) Køge St. 8:35 > Holte St. 9:44 | denmark 806 (Skånetrafiken) Helsingborg Centralstation 7:40 > Østerport St. 9:19
+  run apart beyond the shared part, not added to a trip put together: denmark E (DSB S-tog) Køge St. 15:35 > Holte St. 16:44 | denmark 806 (Skånetrafiken) Helsingborg Centralstation 14:40 > Østerport St. 16:19
+  run apart beyond the shared part, not added to a trip put together: denmark E (DSB S-tog) Køge St. 16:35 > Holte St. 17:44 | denmark 806 (Skånetrafiken) Helsingborg Centralstation 15:40 > Østerport St. 17:19
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Køge St. 18:18 > Hillerød St. 19:45 | denmark 804 (Skånetrafiken) Göteborg Centralstation 15:25 > Østerport St. 19:07
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Køge St. 19:48 > Hillerød St. 21:15 | denmark 804 (Skånetrafiken) Göteborg Centralstation 16:55 > Østerport St. 20:37
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Køge St. 20:48 > Hillerød St. 22:15 | denmark 804 (Skånetrafiken) Göteborg Centralstation 17:55 > Østerport St. 21:37
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Køge St. 21:48 > Hillerød St. 23:15 | denmark 804 (Skånetrafiken) Göteborg Centralstation 18:55 > Østerport St. 22:37
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Hundige St. 6:37 > Hillerød St. 7:41 | denmark 805 (Skånetrafiken) Helsingborg Centralstation 5:36 > Østerport St. 7:07
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Hundige St. 7:37 > Hillerød St. 8:41 | denmark 804 (Skånetrafiken) Halmstad Centralstation 5:39 > Østerport St. 8:07
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Hundige St. 7:47 > Hillerød St. 8:51 | denmark 806 (Skånetrafiken) Helsingborg Centralstation 6:40 > Østerport St. 8:19
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Hundige St. 8:07 > Hillerød St. 9:11 | denmark 804 (Skånetrafiken) Göteborg Centralstation 4:55 > Østerport St. 8:37
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Hundige St. 8:37 > Hillerød St. 9:41 | denmark 804 (Skånetrafiken) Göteborg Centralstation 5:25 > Østerport St. 9:07
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Hundige St. 8:47 > Hillerød St. 9:51 | denmark 806 (Skånetrafiken) Helsingborg Centralstation 7:40 > Østerport St. 9:19
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Hundige St. 9:07 > Hillerød St. 10:11 | denmark 804 (Skånetrafiken) Göteborg Centralstation 5:55 > Østerport St. 9:37
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Hundige St. 9:37 > Hillerød St. 10:41 | denmark 804 (Skånetrafiken) Göteborg Centralstation 6:25 > Østerport St. 10:07
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Hundige St. 10:07 > Hillerød St. 11:11 | denmark 804 (Skånetrafiken) Göteborg Centralstation 6:55 > Østerport St. 10:37
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Hundige St. 10:37 > Hillerød St. 11:41 | denmark 804 (Skånetrafiken) Göteborg Centralstation 7:25 > Østerport St. 11:07
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Hundige St. 11:07 > Hillerød St. 12:11 | denmark 804 (Skånetrafiken) Göteborg Centralstation 7:55 > Østerport St. 11:37
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Hundige St. 11:37 > Hillerød St. 12:41 | denmark 805 (Skånetrafiken) Helsingborg Centralstation 10:36 > Østerport St. 12:07
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Hundige St. 12:07 > Hillerød St. 13:11 | denmark 804 (Skånetrafiken) Göteborg Centralstation 8:55 > Østerport St. 12:37
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Hundige St. 12:37 > Hillerød St. 13:41 | denmark 805 (Skånetrafiken) Helsingborg Centralstation 11:36 > Østerport St. 13:07
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Hundige St. 13:07 > Hillerød St. 14:11 | denmark 804 (Skånetrafiken) Göteborg Centralstation 9:55 > Østerport St. 13:37
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Hundige St. 13:37 > Hillerød St. 14:41 | denmark 805 (Skånetrafiken) Helsingborg Centralstation 12:36 > Østerport St. 14:07
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Hundige St. 14:07 > Hillerød St. 15:11 | denmark 804 (Skånetrafiken) Göteborg Centralstation 10:55 > Østerport St. 14:37
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Hundige St. 14:37 > Hillerød St. 15:41 | denmark 805 (Skånetrafiken) Helsingborg Centralstation 13:36 > Østerport St. 15:07
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Hundige St. 15:07 > Hillerød St. 16:11 | denmark 804 (Skånetrafiken) Göteborg Centralstation 11:55 > Østerport St. 15:37
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Hundige St. 15:37 > Hillerød St. 16:41 | denmark 805 (Skånetrafiken) Helsingborg Centralstation 14:36 > Østerport St. 16:07
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Hundige St. 15:47 > Hillerød St. 16:51 | denmark 806 (Skånetrafiken) Helsingborg Centralstation 14:40 > Østerport St. 16:19
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Hundige St. 16:07 > Hillerød St. 17:11 | denmark 804 (Skånetrafiken) Göteborg Centralstation 12:55 > Østerport St. 16:37
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Hundige St. 16:37 > Hillerød St. 17:41 | denmark 804 (Skånetrafiken) Halmstad Centralstation 14:44 > Østerport St. 17:07
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Hundige St. 16:47 > Hillerød St. 17:51 | denmark 806 (Skånetrafiken) Helsingborg Centralstation 15:40 > Østerport St. 17:19
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Hundige St. 17:07 > Hillerød St. 18:11 | denmark 804 (Skånetrafiken) Göteborg Centralstation 13:55 > Østerport St. 17:37
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Hundige St. 17:37 > Hillerød St. 18:41 | denmark 804 (Skånetrafiken) Göteborg Centralstation 14:25 > Østerport St. 18:07
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Hundige St. 18:07 > Hillerød St. 19:11 | denmark 804 (Skånetrafiken) Göteborg Centralstation 14:55 > Østerport St. 18:37
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Hundige St. 6:07 > Hillerød St. 7:11 | denmark 804 (Skånetrafiken) Helsingborg Centralstation 5:06 > Østerport St. 6:37
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Hundige St. 7:07 > Hillerød St. 8:11 | denmark 804 (Skånetrafiken) Halmstad Centralstation 5:13 > Østerport St. 7:37
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Hundige St. 19:07 > Hillerød St. 20:15 | denmark 804 (Skånetrafiken) Göteborg Centralstation 15:55 > Østerport St. 19:37
+  run apart beyond the shared part, not added to a trip put together: denmark B (DSB S-tog) Høje Taastrup St. 7:10 > Farum St. 8:15 | denmark 806 (Skånetrafiken) Helsingborg Centralstation 6:10 > Østerport St. 7:43
+  run apart beyond the shared part, not added to a trip put together: denmark B (DSB S-tog) Høje Taastrup St. 8:10 > Farum St. 9:15 | denmark 806 (Skånetrafiken) Helsingborg Centralstation 7:10 > Østerport St. 8:43
+  run apart beyond the shared part, not added to a trip put together: denmark B (DSB S-tog) Høje Taastrup St. 16:10 > Farum St. 17:15 | denmark 806 (Skånetrafiken) Helsingborg Centralstation 15:10 > Østerport St. 16:43
+  run apart beyond the shared part, not added to a trip put together: denmark B (DSB S-tog) Høje Taastrup St. 17:10 > Farum St. 18:15 | denmark 806 (Skånetrafiken) Helsingborg Centralstation 16:10 > Østerport St. 17:43
+  run apart beyond the shared part, kept apart: denmark 804 (Skånetrafiken) København H 24:26 > Lund C 25:22 | sweden 1740 (Skånetrafiken) Simrishamn station 23:35 > Helsingborg Centralstation 26:06
+  run apart beyond the shared part, not added to a trip put together: sweden 1738 (Skånetrafiken) Simrishamn station 22:35 > Helsingborg Centralstation 25:06 | denmark 804 (Skånetrafiken) Østerport St. 23:16 > Helsingborg Centralstation 24:54
+  run apart beyond the shared part, kept apart: denmark 803 (Skånetrafiken) Østerport St. 22:04 > Hässleholm C 23:44 | sweden 1288 (Skånetrafiken) Trelleborg Centralstation 22:20 > Lund Centralstation 23:11
+  run apart beyond the shared part, not added to a trip put together: sweden 1736 (Skånetrafiken) Simrishamn station 21:35 > Helsingborg Centralstation 24:06 | denmark 804 (Skånetrafiken) Østerport St. 22:16 > Halmstad Centralstation 24:47
+  run apart beyond the shared part, not added to a trip put together: denmark H (DSB S-tog) Østerport St. 6:51 > Ballerup St. 7:26 | denmark 804 (Skånetrafiken) Østerport St. 6:49 > Halmstad Centralstation 9:18
+  run apart beyond the shared part, not added to a trip put together: denmark H (DSB S-tog) Østerport St. 7:11 > Ballerup St. 7:46 | denmark 806 (Skånetrafiken) Østerport St. 7:10 > Helsingborg Centralstation 8:49
+  run apart beyond the shared part, not added to a trip put together: denmark H (DSB S-tog) Østerport St. 7:51 > Ballerup St. 8:26 | denmark 805 (Skånetrafiken) Østerport St. 7:49 > Helsingborg Centralstation 9:24
+  run apart beyond the shared part, not added to a trip put together: denmark H (DSB S-tog) Østerport St. 8:11 > Ballerup St. 8:46 | denmark 806 (Skånetrafiken) Østerport St. 8:10 > Helsingborg Centralstation 9:49
+  run apart beyond the shared part, not added to a trip put together: denmark H (DSB S-tog) Østerport St. 8:51 > Ballerup St. 9:26 | denmark 805 (Skånetrafiken) Østerport St. 8:49 > Helsingborg Centralstation 10:24
+  run apart beyond the shared part, not added to a trip put together: denmark H (DSB S-tog) Østerport St. 9:51 > Ballerup St. 10:26 | denmark 805 (Skånetrafiken) Østerport St. 9:49 > Helsingborg Centralstation 11:24
+  run apart beyond the shared part, not added to a trip put together: denmark H (DSB S-tog) Østerport St. 10:51 > Ballerup St. 11:26 | denmark 805 (Skånetrafiken) Østerport St. 10:49 > Helsingborg Centralstation 12:24
+  run apart beyond the shared part, not added to a trip put together: denmark H (DSB S-tog) Østerport St. 11:51 > Ballerup St. 12:26 | denmark 805 (Skånetrafiken) Østerport St. 11:49 > Helsingborg Centralstation 13:24
+  run apart beyond the shared part, not added to a trip put together: denmark H (DSB S-tog) Østerport St. 12:51 > Ballerup St. 13:26 | denmark 804 (Skånetrafiken) Østerport St. 12:49 > Göteborg Centralstation 16:35
+  run apart beyond the shared part, not added to a trip put together: denmark H (DSB S-tog) Østerport St. 13:51 > Ballerup St. 14:26 | denmark 804 (Skånetrafiken) Østerport St. 13:49 > Göteborg Centralstation 17:35
+== friday: 84 joined trips with 1,385 hops take the place of 93 trips of denmark and 178 of sweden; 0 hops not covered; places where the joined trip changes station 0; 2,328 bytes
+
+== saturday: trips per border section, both directions (denmark's feed, sweden's feed, joined)
+  bus      0    2     2   Hyllie St. - Københavns Lufthavn St.
+  bus      0   12    12   Köpenhamn Dybbölsbro busterm - Malmö C
+  bus      0   26    26   Københavns Lufthavn St. - Malmö C
+  bus      0    8     8   Københavns Lufthavn St. - Malmö C Norra Vallgatan
+  bus      6    0     6   Rønne Havn (færge) - Ystad Havn (færge)
+  rail   144  144   144   Hyllie St. - Københavns Lufthavn St.
+  rail     1    1     1   Høje Taastrup St. - Malmö C
+  rail     2    2     2   København H - Lund C
+  rail     2    2     2   København H - Malmö C
+== saturday: doubtful, 140
+  run apart beyond the shared part, kept apart: denmark 083 (Snälltåget AB) København H 16:04 > Stockholm C 22:17 | sweden 3942 (Snälltåget) Malmö Centralstation 17:18 > Stockholm Centralstation 22:17
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Køge St. 6:48 > Hillerød St. 8:15 | denmark 804 (Skånetrafiken) Helsingborg Centralstation 6:06 > Østerport St. 7:37
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Køge St. 7:48 > Hillerød St. 9:15 | denmark 804 (Skånetrafiken) Halmstad Centralstation 6:13 > Østerport St. 8:37
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Køge St. 8:48 > Hillerød St. 10:15 | denmark 804 (Skånetrafiken) Halmstad Centralstation 7:13 > Østerport St. 9:37
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Køge St. 9:48 > Hillerød St. 11:15 | denmark 804 (Skånetrafiken) Göteborg Centralstation 6:55 > Østerport St. 10:37
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Køge St. 10:18 > Hillerød St. 11:45 | denmark 804 (Skånetrafiken) Helsingborg Centralstation 9:36 > Østerport St. 11:07
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Køge St. 10:48 > Hillerød St. 12:15 | denmark 804 (Skånetrafiken) Göteborg Centralstation 7:55 > Østerport St. 11:37
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Køge St. 11:18 > Hillerød St. 12:45 | denmark 805 (Skånetrafiken) Helsingborg Centralstation 10:36 > Østerport St. 12:07
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Køge St. 11:48 > Hillerød St. 13:15 | denmark 804 (Skånetrafiken) Göteborg Centralstation 8:55 > Østerport St. 12:37
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Køge St. 12:18 > Hillerød St. 13:45 | denmark 805 (Skånetrafiken) Helsingborg Centralstation 11:36 > Østerport St. 13:07
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Køge St. 12:48 > Hillerød St. 14:15 | denmark 804 (Skånetrafiken) Göteborg Centralstation 9:55 > Østerport St. 13:37
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Køge St. 13:18 > Hillerød St. 14:45 | denmark 805 (Skånetrafiken) Helsingborg Centralstation 12:36 > Østerport St. 14:07
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Køge St. 13:48 > Hillerød St. 15:15 | denmark 804 (Skånetrafiken) Göteborg Centralstation 10:55 > Østerport St. 14:37
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Køge St. 14:18 > Hillerød St. 15:45 | denmark 805 (Skånetrafiken) Helsingborg Centralstation 13:36 > Østerport St. 15:07
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Køge St. 14:48 > Hillerød St. 16:15 | denmark 804 (Skånetrafiken) Göteborg Centralstation 11:55 > Østerport St. 15:37
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Køge St. 15:18 > Hillerød St. 16:45 | denmark 805 (Skånetrafiken) Helsingborg Centralstation 14:36 > Østerport St. 16:07
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Køge St. 16:18 > Hillerød St. 17:45 | denmark 804 (Skånetrafiken) Helsingborg Centralstation 15:36 > Østerport St. 17:07
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Køge St. 17:18 > Hillerød St. 18:45 | denmark 804 (Skånetrafiken) Helsingborg Centralstation 16:36 > Østerport St. 18:07
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Køge St. 18:18 > Hillerød St. 19:45 | denmark 804 (Skånetrafiken) Helsingborg Centralstation 17:36 > Østerport St. 19:07
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Køge St. 21:48 > Hillerød St. 23:15 | denmark 804 (Skånetrafiken) Göteborg Centralstation 18:55 > Østerport St. 22:37
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Køge St. 15:48 > Hillerød St. 17:15 | denmark 804 (Skånetrafiken) Göteborg Centralstation 12:55 > Østerport St. 16:37
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Køge St. 16:48 > Hillerød St. 18:15 | denmark 804 (Skånetrafiken) Göteborg Centralstation 13:55 > Østerport St. 17:37
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Køge St. 17:48 > Hillerød St. 19:15 | denmark 804 (Skånetrafiken) Göteborg Centralstation 14:55 > Østerport St. 18:37
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Køge St. 18:48 > Hillerød St. 20:15 | denmark 804 (Skånetrafiken) Göteborg Centralstation 15:55 > Østerport St. 19:37
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Køge St. 19:48 > Hillerød St. 21:15 | denmark 804 (Skånetrafiken) Göteborg Centralstation 16:55 > Østerport St. 20:37
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Køge St. 20:48 > Hillerød St. 22:15 | denmark 804 (Skånetrafiken) Göteborg Centralstation 17:55 > Østerport St. 21:37
+  run apart beyond the shared part, kept apart: denmark 804 (Skånetrafiken) København H 24:26 > Lund C 25:22 | sweden 1740 (Skånetrafiken) Simrishamn station 23:35 > Helsingborg Centralstation 26:06
+  run apart beyond the shared part, kept apart: denmark 803 (Skånetrafiken) Østerport St. 22:04 > Lund C 23:09 | sweden 1288 (Skånetrafiken) Trelleborg Centralstation 22:20 > Lund Centralstation 23:11
+  run apart beyond the shared part, not added to a trip put together: sweden 1738 (Skånetrafiken) Simrishamn station 22:35 > Helsingborg Centralstation 25:06 | denmark 804 (Skånetrafiken) Østerport St. 23:16 > Helsingborg Centralstation 24:54
+  run apart beyond the shared part, not added to a trip put together: sweden 1736 (Skånetrafiken) Simrishamn station 21:35 > Helsingborg Centralstation 24:06 | denmark 804 (Skånetrafiken) Østerport St. 22:16 > Halmstad Centralstation 24:47
+  run apart beyond the shared part, not added to a trip put together: denmark C (DSB S-tog) Klampenborg St. 5:06 > Frederikssund St. 6:17 | denmark 804 (Skånetrafiken) Østerport St. 5:19 > Göteborg Centralstation 9:05
+  run apart beyond the shared part, not added to a trip put together: denmark C (DSB S-tog) Klampenborg St. 6:06 > Frederikssund St. 7:17 | denmark 804 (Skånetrafiken) Østerport St. 6:19 > Göteborg Centralstation 10:05
+  run apart beyond the shared part, not added to a trip put together: denmark C (DSB S-tog) Klampenborg St. 7:06 > Frederikssund St. 8:17 | denmark 804 (Skånetrafiken) Østerport St. 7:19 > Göteborg Centralstation 11:05
+  run apart beyond the shared part, not added to a trip put together: denmark C (DSB S-tog) Klampenborg St. 8:06 > Frederikssund St. 9:17 | denmark 804 (Skånetrafiken) Østerport St. 8:19 > Göteborg Centralstation 12:05
+  run apart beyond the shared part, not added to a trip put together: denmark C (DSB S-tog) Klampenborg St. 9:06 > Frederikssund St. 10:17 | denmark 804 (Skånetrafiken) Østerport St. 9:19 > Göteborg Centralstation 13:05
+  run apart beyond the shared part, not added to a trip put together: denmark C (DSB S-tog) Klampenborg St. 10:06 > Frederikssund St. 11:17 | denmark 804 (Skånetrafiken) Østerport St. 10:19 > Göteborg Centralstation 14:05
+  run apart beyond the shared part, not added to a trip put together: denmark C (DSB S-tog) Klampenborg St. 10:36 > Frederikssund St. 11:47 | denmark 805 (Skånetrafiken) Østerport St. 10:49 > Helsingborg Centralstation 12:24
+  run apart beyond the shared part, not added to a trip put together: denmark C (DSB S-tog) Klampenborg St. 11:06 > Frederikssund St. 12:17 | denmark 804 (Skånetrafiken) Østerport St. 11:19 > Göteborg Centralstation 15:05
+  run apart beyond the shared part, not added to a trip put together: denmark C (DSB S-tog) Klampenborg St. 11:36 > Frederikssund St. 12:47 | denmark 805 (Skånetrafiken) Østerport St. 11:49 > Helsingborg Centralstation 13:24
+  run apart beyond the shared part, not added to a trip put together: denmark C (DSB S-tog) Klampenborg St. 12:06 > Frederikssund St. 13:17 | denmark 804 (Skånetrafiken) Østerport St. 12:19 > Göteborg Centralstation 16:05
+  run apart beyond the shared part, not added to a trip put together: denmark C (DSB S-tog) Klampenborg St. 12:36 > Frederikssund St. 13:47 | denmark 804 (Skånetrafiken) Østerport St. 12:49 > Helsingborg Centralstation 14:24
+  run apart beyond the shared part, not added to a trip put together: denmark C (DSB S-tog) Klampenborg St. 13:06 > Frederikssund St. 14:17 | denmark 804 (Skånetrafiken) Østerport St. 13:19 > Göteborg Centralstation 17:05
+  run apart beyond the shared part, not added to a trip put together: denmark C (DSB S-tog) Klampenborg St. 13:36 > Frederikssund St. 14:47 | denmark 804 (Skånetrafiken) Østerport St. 13:49 > Helsingborg Centralstation 15:24
+  run apart beyond the shared part, not added to a trip put together: denmark C (DSB S-tog) Klampenborg St. 14:36 > Frederikssund St. 15:47 | denmark 804 (Skånetrafiken) Østerport St. 14:49 > Helsingborg Centralstation 16:24
+  run apart beyond the shared part, not added to a trip put together: denmark C (DSB S-tog) Klampenborg St. 15:36 > Frederikssund St. 16:47 | denmark 804 (Skånetrafiken) Østerport St. 15:49 > Helsingborg Centralstation 17:24
+  run apart beyond the shared part, not added to a trip put together: denmark C (DSB S-tog) Klampenborg St. 16:36 > Frederikssund St. 17:47 | denmark 805 (Skånetrafiken) Østerport St. 16:49 > Helsingborg Centralstation 18:24
+  run apart beyond the shared part, not added to a trip put together: denmark C (DSB S-tog) Klampenborg St. 17:06 > Frederikssund St. 18:17 | denmark 804 (Skånetrafiken) Østerport St. 17:19 > Göteborg Centralstation 21:05
+  run apart beyond the shared part, not added to a trip put together: denmark C (DSB S-tog) Klampenborg St. 17:36 > Frederikssund St. 18:47 | denmark 805 (Skånetrafiken) Østerport St. 17:49 > Helsingborg Centralstation 19:24
+  run apart beyond the shared part, not added to a trip put together: denmark C (DSB S-tog) Klampenborg St. 18:06 > Frederikssund St. 19:17 | denmark 804 (Skånetrafiken) Østerport St. 18:19 > Göteborg Centralstation 22:05
+  run apart beyond the shared part, not added to a trip put together: denmark C (DSB S-tog) Klampenborg St. 19:06 > Frederikssund St. 20:17 | denmark 804 (Skånetrafiken) Østerport St. 19:19 > Göteborg Centralstation 23:05
+  run apart beyond the shared part, not added to a trip put together: denmark C (DSB S-tog) Klampenborg St. 20:06 > Frederikssund St. 21:17 | denmark 804 (Skånetrafiken) Østerport St. 20:19 > Göteborg Centralstation 24:05
+  run apart beyond the shared part, not added to a trip put together: denmark C (DSB S-tog) Klampenborg St. 21:06 > Frederikssund St. 22:17 | denmark 804 (Skånetrafiken) Østerport St. 21:19 > Göteborg Centralstation 25:05
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Hillerød St. 13:41 > Køge St. 15:08 | denmark 804 (Skånetrafiken) Østerport St. 14:16 > Göteborg Centralstation 18:05
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Hillerød St. 14:41 > Køge St. 16:08 | denmark 804 (Skånetrafiken) Østerport St. 15:16 > Göteborg Centralstation 19:05
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Hillerød St. 15:41 > Køge St. 17:08 | denmark 804 (Skånetrafiken) Østerport St. 16:16 > Göteborg Centralstation 20:05
+  few shared stops, kept apart: denmark 802 (Skånetrafiken) København H 23:44 > Lund C 24:39 | sweden 1242 (Skånetrafiken) Trelleborg Centralstation 23:50 > Hässleholm Centralstation 25:32
+  run apart beyond the shared part, kept apart: denmark 083 (Snälltåget AB) København H 6:18 > Oslo S 13:16 | sweden 526 (SJ) Malmö Centralstation 7:07 > Stockholm Centralstation 11:38
+  few shared stops, kept apart: denmark 803 (Skånetrafiken) Østerport St. 23:03 > Lund C 24:13 | sweden 1290 (Skånetrafiken) Trelleborg Centralstation 23:20 > Lund Centralstation 24:11
+  few shared stops, kept apart: denmark 803 (Skånetrafiken) Østerport St. 6:04 > Hässleholm C 7:44 | sweden 1256 (Skånetrafiken) Trelleborg Centralstation 6:20 > Lund Centralstation 7:11
+  few shared stops, kept apart: denmark 803 (Skånetrafiken) Østerport St. 8:01 > Hässleholm C 9:44 | sweden 1260 (Skånetrafiken) Trelleborg Centralstation 8:20 > Lund Centralstation 9:11
+== saturday: 54 joined trips with 886 hops take the place of 57 trips of denmark and 150 of sweden; 0 hops not covered; places where the joined trip changes station 0; 1,832 bytes
+
+== sunday: trips per border section, both directions (denmark's feed, sweden's feed, joined)
+  bus      0    2     2   Hyllie St. - Københavns Lufthavn St.
+  bus      0   11    11   Köpenhamn Dybbölsbro busterm - Malmö C
+  bus      0   28    28   Københavns Lufthavn St. - Malmö C
+  bus      0    8     8   Københavns Lufthavn St. - Malmö C Norra Vallgatan
+  bus      6    0     6   Rønne Havn (færge) - Ystad Havn (færge)
+  rail   144  144   144   Hyllie St. - Københavns Lufthavn St.
+  rail     2    2     2   København H - Lund C
+  rail     2    2     2   København Syd St. - Malmö C
+== sunday: doubtful, 133
+  run apart beyond the shared part, kept apart: denmark 083 (Snälltåget AB) København H 16:04 > Stockholm C 22:17 | sweden 3942 (Snälltåget) Malmö Centralstation 17:18 > Stockholm Centralstation 22:17
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Køge St. 6:48 > Hillerød St. 8:15 | denmark 804 (Skånetrafiken) Helsingborg Centralstation 6:06 > Østerport St. 7:37
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Køge St. 7:48 > Hillerød St. 9:15 | denmark 804 (Skånetrafiken) Halmstad Centralstation 6:13 > Østerport St. 8:37
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Køge St. 8:48 > Hillerød St. 10:15 | denmark 804 (Skånetrafiken) Halmstad Centralstation 7:13 > Østerport St. 9:37
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Køge St. 9:48 > Hillerød St. 11:15 | denmark 804 (Skånetrafiken) Göteborg Centralstation 6:55 > Østerport St. 10:37
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Køge St. 10:18 > Hillerød St. 11:45 | denmark 804 (Skånetrafiken) Helsingborg Centralstation 9:36 > Østerport St. 11:07
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Køge St. 10:48 > Hillerød St. 12:15 | denmark 804 (Skånetrafiken) Göteborg Centralstation 7:55 > Østerport St. 11:37
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Køge St. 11:18 > Hillerød St. 12:45 | denmark 805 (Skånetrafiken) Helsingborg Centralstation 10:36 > Østerport St. 12:07
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Køge St. 11:48 > Hillerød St. 13:15 | denmark 804 (Skånetrafiken) Göteborg Centralstation 8:55 > Østerport St. 12:37
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Køge St. 12:18 > Hillerød St. 13:45 | denmark 805 (Skånetrafiken) Helsingborg Centralstation 11:36 > Østerport St. 13:07
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Køge St. 12:48 > Hillerød St. 14:15 | denmark 804 (Skånetrafiken) Göteborg Centralstation 9:55 > Østerport St. 13:37
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Køge St. 13:18 > Hillerød St. 14:45 | denmark 805 (Skånetrafiken) Helsingborg Centralstation 12:36 > Østerport St. 14:07
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Køge St. 13:48 > Hillerød St. 15:15 | denmark 804 (Skånetrafiken) Göteborg Centralstation 10:55 > Østerport St. 14:37
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Køge St. 14:18 > Hillerød St. 15:45 | denmark 805 (Skånetrafiken) Helsingborg Centralstation 13:36 > Østerport St. 15:07
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Køge St. 14:48 > Hillerød St. 16:15 | denmark 804 (Skånetrafiken) Göteborg Centralstation 11:55 > Østerport St. 15:37
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Køge St. 15:18 > Hillerød St. 16:45 | denmark 805 (Skånetrafiken) Helsingborg Centralstation 14:36 > Østerport St. 16:07
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Køge St. 16:18 > Hillerød St. 17:45 | denmark 804 (Skånetrafiken) Helsingborg Centralstation 15:36 > Østerport St. 17:07
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Køge St. 17:18 > Hillerød St. 18:45 | denmark 804 (Skånetrafiken) Helsingborg Centralstation 16:36 > Østerport St. 18:07
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Køge St. 21:48 > Hillerød St. 23:15 | denmark 804 (Skånetrafiken) Göteborg Centralstation 18:55 > Østerport St. 22:37
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Køge St. 15:48 > Hillerød St. 17:15 | denmark 804 (Skånetrafiken) Göteborg Centralstation 12:55 > Østerport St. 16:37
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Køge St. 16:48 > Hillerød St. 18:15 | denmark 804 (Skånetrafiken) Göteborg Centralstation 13:55 > Østerport St. 17:37
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Køge St. 17:48 > Hillerød St. 19:15 | denmark 804 (Skånetrafiken) Göteborg Centralstation 14:55 > Østerport St. 18:37
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Køge St. 18:48 > Hillerød St. 20:15 | denmark 804 (Skånetrafiken) Göteborg Centralstation 15:55 > Østerport St. 19:37
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Køge St. 19:48 > Hillerød St. 21:15 | denmark 804 (Skånetrafiken) Göteborg Centralstation 16:55 > Østerport St. 20:37
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Køge St. 20:48 > Hillerød St. 22:15 | denmark 804 (Skånetrafiken) Göteborg Centralstation 17:55 > Østerport St. 21:37
+  run apart beyond the shared part, kept apart: denmark 803 (Skånetrafiken) Østerport St. 22:04 > Lund C 23:09 | sweden 1288 (Skånetrafiken) Trelleborg Centralstation 22:20 > Lund Centralstation 23:11
+  run apart beyond the shared part, not added to a trip put together: denmark C (DSB S-tog) Klampenborg St. 8:06 > Frederikssund St. 9:17 | denmark 804 (Skånetrafiken) Østerport St. 8:19 > Göteborg Centralstation 12:05
+  run apart beyond the shared part, not added to a trip put together: denmark C (DSB S-tog) Klampenborg St. 9:06 > Frederikssund St. 10:17 | denmark 804 (Skånetrafiken) Østerport St. 9:19 > Göteborg Centralstation 13:05
+  run apart beyond the shared part, not added to a trip put together: denmark C (DSB S-tog) Klampenborg St. 10:06 > Frederikssund St. 11:17 | denmark 804 (Skånetrafiken) Østerport St. 10:19 > Göteborg Centralstation 14:05
+  run apart beyond the shared part, not added to a trip put together: denmark C (DSB S-tog) Klampenborg St. 10:36 > Frederikssund St. 11:47 | denmark 805 (Skånetrafiken) Østerport St. 10:49 > Helsingborg Centralstation 12:24
+  run apart beyond the shared part, not added to a trip put together: denmark C (DSB S-tog) Klampenborg St. 11:06 > Frederikssund St. 12:17 | denmark 804 (Skånetrafiken) Østerport St. 11:19 > Göteborg Centralstation 15:05
+  run apart beyond the shared part, not added to a trip put together: denmark C (DSB S-tog) Klampenborg St. 11:36 > Frederikssund St. 12:47 | denmark 805 (Skånetrafiken) Østerport St. 11:49 > Helsingborg Centralstation 13:24
+  run apart beyond the shared part, not added to a trip put together: denmark C (DSB S-tog) Klampenborg St. 12:06 > Frederikssund St. 13:17 | denmark 804 (Skånetrafiken) Østerport St. 12:19 > Göteborg Centralstation 16:05
+  run apart beyond the shared part, not added to a trip put together: denmark C (DSB S-tog) Klampenborg St. 12:36 > Frederikssund St. 13:47 | denmark 804 (Skånetrafiken) Østerport St. 12:49 > Helsingborg Centralstation 14:24
+  run apart beyond the shared part, not added to a trip put together: denmark C (DSB S-tog) Klampenborg St. 13:06 > Frederikssund St. 14:17 | denmark 804 (Skånetrafiken) Østerport St. 13:19 > Göteborg Centralstation 17:05
+  run apart beyond the shared part, not added to a trip put together: denmark C (DSB S-tog) Klampenborg St. 13:36 > Frederikssund St. 14:47 | denmark 804 (Skånetrafiken) Østerport St. 13:49 > Helsingborg Centralstation 15:24
+  run apart beyond the shared part, not added to a trip put together: denmark C (DSB S-tog) Klampenborg St. 14:36 > Frederikssund St. 15:47 | denmark 804 (Skånetrafiken) Østerport St. 14:49 > Helsingborg Centralstation 16:24
+  run apart beyond the shared part, not added to a trip put together: denmark C (DSB S-tog) Klampenborg St. 15:36 > Frederikssund St. 16:47 | denmark 804 (Skånetrafiken) Østerport St. 15:49 > Helsingborg Centralstation 17:24
+  run apart beyond the shared part, not added to a trip put together: denmark C (DSB S-tog) Klampenborg St. 16:36 > Frederikssund St. 17:47 | denmark 805 (Skånetrafiken) Østerport St. 16:49 > Helsingborg Centralstation 18:24
+  run apart beyond the shared part, not added to a trip put together: denmark C (DSB S-tog) Klampenborg St. 17:06 > Frederikssund St. 18:17 | denmark 804 (Skånetrafiken) Østerport St. 17:19 > Göteborg Centralstation 21:05
+  run apart beyond the shared part, not added to a trip put together: denmark C (DSB S-tog) Klampenborg St. 17:36 > Frederikssund St. 18:47 | denmark 805 (Skånetrafiken) Østerport St. 17:49 > Helsingborg Centralstation 19:24
+  run apart beyond the shared part, not added to a trip put together: denmark C (DSB S-tog) Klampenborg St. 18:06 > Frederikssund St. 19:17 | denmark 804 (Skånetrafiken) Østerport St. 18:19 > Göteborg Centralstation 22:05
+  run apart beyond the shared part, not added to a trip put together: denmark C (DSB S-tog) Klampenborg St. 19:06 > Frederikssund St. 20:17 | denmark 804 (Skånetrafiken) Østerport St. 19:19 > Göteborg Centralstation 23:05
+  run apart beyond the shared part, not added to a trip put together: denmark C (DSB S-tog) Klampenborg St. 20:06 > Frederikssund St. 21:17 | denmark 804 (Skånetrafiken) Østerport St. 20:19 > Göteborg Centralstation 24:05
+  run apart beyond the shared part, not added to a trip put together: denmark C (DSB S-tog) Klampenborg St. 21:06 > Frederikssund St. 22:17 | denmark 804 (Skånetrafiken) Østerport St. 21:19 > Halmstad Centralstation 23:47
+  begins or ends here in both feeds, not made longer: denmark A (DSB S-tog) Hillerød St. 18:41 > København H 19:24 | denmark 804 (Skånetrafiken) Østerport St. 19:19 > Göteborg Centralstation 23:05
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Hillerød St. 13:41 > Køge St. 15:08 | denmark 804 (Skånetrafiken) Østerport St. 14:16 > Göteborg Centralstation 18:05
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Hillerød St. 14:41 > Køge St. 16:08 | denmark 804 (Skånetrafiken) Østerport St. 15:16 > Göteborg Centralstation 19:05
+  run apart beyond the shared part, not added to a trip put together: denmark A (DSB S-tog) Hillerød St. 15:41 > Køge St. 17:08 | denmark 804 (Skånetrafiken) Østerport St. 16:16 > Göteborg Centralstation 20:05
+  run apart beyond the shared part, not added to a trip put together: denmark C (DSB S-tog) København H 9:29 > Klampenborg St. 9:49 | denmark 804 (Skånetrafiken) Halmstad Centralstation 7:13 > Østerport St. 9:37
+  few shared stops, kept apart: denmark 803 (Skånetrafiken) Østerport St. 6:04 > Hässleholm C 7:44 | sweden 1256 (Skånetrafiken) Trelleborg Centralstation 6:20 > Lund Centralstation 7:11
+  few shared stops, kept apart: denmark 803 (Skånetrafiken) Østerport St. 8:01 > Hässleholm C 9:44 | sweden 1260 (Skånetrafiken) Trelleborg Centralstation 8:20 > Lund Centralstation 9:11
+  few shared stops, kept apart: denmark 803 (Skånetrafiken) Østerport St. 10:04 > Hässleholm C 11:44 | sweden 1264 (Skånetrafiken) Trelleborg Centralstation 10:20 > Lund Centralstation 11:11
+  few shared stops, kept apart: denmark 802 (Skånetrafiken) Østerport St. 5:34 > Kristiansstad C 7:33 | sweden 1206 (Skånetrafiken) Trelleborg Centralstation 5:50 > Kristianstad Centralstation 7:56
+  few shared stops, kept apart: denmark 802 (Skånetrafiken) Østerport St. 21:34 > Kristiansstad C 23:33 | sweden 1238 (Skånetrafiken) Trelleborg Centralstation 21:50 > Kristianstad Centralstation 23:56
+  few shared stops, kept apart: denmark 803 (Skånetrafiken) Østerport St. 12:04 > Växjö C 14:50 | sweden 1268 (Skånetrafiken) Trelleborg Centralstation 12:20 > Lund Centralstation 13:11
+  few shared stops, kept apart: denmark 803 (Skånetrafiken) Østerport St. 14:04 > Växjö C 16:51 | sweden 1272 (Skånetrafiken) Trelleborg Centralstation 14:20 > Lund Centralstation 15:11
+  few shared stops, kept apart: denmark 803 (Skånetrafiken) Østerport St. 16:01 > Växjö C 18:55 | sweden 1276 (Skånetrafiken) Trelleborg Centralstation 16:20 > Lund Centralstation 17:11
+  few shared stops, kept apart: denmark 803 (Skånetrafiken) Østerport St. 18:01 > Växjö C 20:51 | sweden 1280 (Skånetrafiken) Trelleborg Centralstation 18:20 > Lund Centralstation 19:11
+  few shared stops, kept apart: denmark 803 (Skånetrafiken) Østerport St. 20:04 > Växjö C 22:50 | sweden 1284 (Skånetrafiken) Trelleborg Centralstation 20:20 > Lund Centralstation 21:11
+== sunday: 54 joined trips with 881 hops take the place of 57 trips of denmark and 149 of sweden; 0 hops not covered; places where the joined trip changes station 0; 1,832 bytes

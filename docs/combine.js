@@ -4,7 +4,9 @@
 //   An hour without a usable connection counts as 24 hours, as the Frankfurt map counted its cut-off. A tile that has no
 //   usable connection to one of the places in any counted hour gets no value at all ("no connection").
 //   Two places on the same tile share one calculation; their weights add up.
-import { settings } from "./settings.js?v=d2ba1b5cc0";
+import { settings } from "./settings.js?v=427c06294e";
+import { release } from "./data.js?v=427c06294e";
+import { spreadValues } from "./refine.js?v=427c06294e";
 
 const HOURS = 24;
 export const NO_CONNECTION_COLOUR = settings.noConnectionColour;
@@ -38,7 +40,13 @@ export function minutesOfTile(minutes, tile, shares) {
 // the site's ready-made results for the prestored lists come in.
 export function createAccumulator(tileCount) {
   const noConnection = settings.noConnectionMinutes, places = new Map();   // key -> { weight, gapTiles, gapHours: bit h set = hour h has no connection }
-  let sums = null, weightSum = 0, version = 0, isFromFile = false, carriesLoss = false;
+  let sums = null, unit = 1, weightSum = 0, version = 0, isFromFile = false, carriesLoss = false;
+  // One place alone needs no sums of its own: sums is then its result itself, not a copy (half the size, and the same array the
+  // page holds anyway), and onlyWeight its weight. It is never written to. 0: sums are sums.
+  let onlyWeight = 0;
+  // A ready-made file comes as 16-bit means in 1/16 minutes, which take half the memory of sums. They stay like that
+  // (unit: what one step of them is as a sum) until a place is changed.
+  const toSums = () => { if (onlyWeight) { const wide = new Float32Array(sums.length); for (let at = 0; at < wide.length; at++) wide[at] = onlyWeight * sums[at]; sums = wide; onlyWeight = 0; } if (unit !== 1) { const wide = new Float32Array(sums.length); for (let at = 0; at < wide.length; at++) wide[at] = sums[at] * unit; release(sums); sums = wide; unit = 1; } return sums; };
   return {
     tileCount,
     // Counts every change of the sums: equal numbers mean the values are still the same.
@@ -51,12 +59,18 @@ export function createAccumulator(tileCount) {
     jobOf: (key) => (places.has(key) ? places.get(key).job : null),
     keys: () => [...places.keys()],
     get placeCount() { return places.size; },
-    reset() { if (sums) sums.fill(0); places.clear(); weightSum = 0; version++; isFromFile = carriesLoss = false; },
+    // Whether these minutes are what the sums stand on (one place alone).
+    holds: (minutes) => onlyWeight > 0 && sums.buffer === minutes.buffer,
+    // When another one takes its place: the memory of the sums goes back at once. Nothing can be asked afterwards.
+    release() { if (!onlyWeight) release(sums); sums = null; onlyWeight = 0; places.clear(); },
+    reset() { if (unit !== 1 || onlyWeight) { if (!onlyWeight) release(sums); sums = null; unit = 1; onlyWeight = 0; } if (sums) sums.fill(0); places.clear(); weightSum = 0; version++; isFromFile = carriesLoss = false; },
     // minutes: Uint16Array of 24 values per tile. weight 0 takes the place out.
     // job: what the page needs to calculate the place again, kept with it.
     setWeight(key, minutes, weight, job) {
-      if (!sums) sums = new Float32Array(tileCount * HOURS);
       let place = places.get(key);
+      const isAlone = !place && !places.size && weight > 0;
+      if (place && places.size === 1 && !(weight > 0)) { this.reset(); return; }
+      if (isAlone) { if (!onlyWeight) release(sums); sums = minutes; unit = 1; onlyWeight = weight; } else if (!sums) sums = new Float32Array(tileCount * HOURS); else toSums();
       version++;
       const change = weight - (place ? place.weight : 0);
       if (change !== 0) isFromFile = false;
@@ -64,7 +78,8 @@ export function createAccumulator(tileCount) {
         const gapTiles = [], gapHours = [];
         for (let tile = 0, at = 0; tile < tileCount; tile++) {
           let gaps = 0;
-          for (let hour = 0; hour < HOURS; hour++, at++) { const value = minutes[at]; sums[at] += change * value; if (value >= noConnection) gaps |= 1 << hour; }
+          if (isAlone) { for (let hour = 0; hour < HOURS; hour++, at++) if (minutes[at] >= noConnection) gaps |= 1 << hour; }
+          else for (let hour = 0; hour < HOURS; hour++, at++) { const value = minutes[at]; sums[at] += change * value; if (value >= noConnection) gaps |= 1 << hour; }
           if (gaps) { gapTiles.push(tile); gapHours.push(gaps); }
         }
         places.set(key, (place = { weight: 0, job, gapTiles: Uint32Array.from(gapTiles), gapHours: Uint32Array.from(gapHours) }));
@@ -74,14 +89,53 @@ export function createAccumulator(tileCount) {
       if (!(weight > 0)) places.delete(key);
       if (!places.size) this.reset();              // also clears what rounding left behind
     },
+    // The same sums for other tiles, when a country got its small ones (refine.js): keyOf and jobFor give each place's new key and job.
+    withTiles(newStart, keyFor, jobFor) {
+      const spreadGaps = (place) => {
+        const gapTiles = [], gapHours = [];
+        place.gapTiles.forEach((tile, index) => { for (let own = newStart[tile]; own < newStart[tile + 1]; own++) { gapTiles.push(own); gapHours.push(place.gapHours[index]); } });
+        return { gapTiles: Uint32Array.from(gapTiles), gapHours: Uint32Array.from(gapHours) };
+      };
+      const next = createAccumulator(newStart[newStart.length - 1]);
+      if (places.size) next.takeState({ sums: spreadValues(sums, HOURS, newStart), unit, onlyWeight, weightSum, isFromFile, carriesLoss, places: [...places].map(([key, place]) => [keyFor(key), Object.assign({ weight: place.weight, job: jobFor(place.job) }, spreadGaps(place))]) }, version);
+      return next;
+    },
+    takeState(state, versionBefore) { sums = state.sums; unit = state.unit; onlyWeight = state.onlyWeight; weightSum = state.weightSum; isFromFile = state.isFromFile; carriesLoss = state.carriesLoss; version = versionBefore + 1; for (const [key, place] of state.places) places.set(key, place); },
+    // Puts the sums of the same places over some tiles in the place of what stood there, all at once. tileNumbers: which tile each
+    // tile of the other accumulator is, in rising order.
+    takeTiles(tileNumbers, other) {
+      const from = other.content();
+      toSums();
+      for (let index = 0; index < tileNumbers.length; index++) sums.set(from.sums.subarray(index * HOURS, index * HOURS + HOURS), tileNumbers[index] * HOURS);
+      const isReplaced = new Uint8Array(tileCount);
+      for (const tile of tileNumbers) isReplaced[tile] = 1;
+      for (const [key, place] of places) {
+        const gaps = [], given = from.places.get(key);
+        place.gapTiles.forEach((tile, index) => { if (!isReplaced[tile]) gaps.push([tile, place.gapHours[index]]); });
+        given.gapTiles.forEach((tile, index) => gaps.push([tileNumbers[tile], given.gapHours[index]]));
+        gaps.sort((first, second) => first[0] - second[0]);
+        place.gapTiles = Uint32Array.from(gaps, (gap) => gap[0]); place.gapHours = Uint32Array.from(gaps, (gap) => gap[1]);
+      }
+      version++; isFromFile = false;
+    },
+    content: () => ({ sums: toSums(), places }),
     // Everything above for the compact layout (compact.js): the sums, and per place what names it and its gaps.
-    toCompact: () => ({ tileCount, sums, weightSum, places: [...places.values()].map((place) => ({ identifierText: place.job.identifierText, weight: place.weight })),
+    toCompact: () => ({ tileCount, sums: toSums(), weightSum, places: [...places.values()].map((place) => ({ identifierText: place.job.identifierText, weight: place.weight })),
       gaps: [...places.values()].map((place) => ({ tiles: place.gapTiles, hours: place.gapHours })) }),
-    // Takes over what compact.js read: decoded.sums, decoded.weightSum, decoded.gaps, and per place its key, weight and job.
+    // Takes over what compact.js or listfile.js read: decoded.sums or decoded.sixteenths, decoded.weightSum, decoded.gaps, and per place its key, weight and job.
     fromCompact(decoded, placesOfFile) {
       this.reset();
-      sums = decoded.sums; weightSum = decoded.weightSum; version++; isFromFile = carriesLoss = true;
+      if (!onlyWeight) release(sums);
+      onlyWeight = 0; sums = decoded.sums || decoded.sixteenths; unit = decoded.sums ? 1 : decoded.weightSum / 16; weightSum = decoded.weightSum; version++; isFromFile = carriesLoss = true;
       placesOfFile.forEach((place, index) => places.set(place.key, { weight: place.weight, job: place.job, gapTiles: decoded.gaps[index].tiles, gapHours: decoded.gaps[index].hours }));
+    },
+    // The value of one tile for the given hour shares, as values() below has it without places ahead.
+    valueAt(tile, shares) {
+      let sum = 0, counted = 0;
+      if (!places.size) return NaN;
+      for (let hour = 0; hour < HOURS; hour++) if (shares[hour] > 0) { const held = sums[tile * HOURS + hour]; sum += shares[hour] * unit / weightSum * (onlyWeight ? Math.fround(onlyWeight * held) : held); counted |= 1 << hour; }
+      for (const place of places.values()) { const index = place.gapTiles.indexOf(tile); if (index >= 0 && (place.gapHours[index] & counted) === counted) return NaN; }
+      return sum;
     },
     // One value per tile for the given hour shares; NaN = no connection: one of the places has none in any counted hour.
     // ahead (optional, view first): places that are not in the sums yet but whose minutes are known for some tiles:
@@ -92,8 +146,13 @@ export function createAccumulator(tileCount) {
       const values = new Float32Array(tileCount), hours = [];
       let counted = 0;
       for (let hour = 0; hour < HOURS; hour++) if (shares[hour] > 0) { hours.push(hour); counted |= 1 << hour; }
-      const factors = hours.map((hour) => shares[hour] / weightSum);
-      for (let tile = 0, base = 0; places.size && tile < tileCount; tile++, base += HOURS) {
+      const factors = hours.map((hour) => shares[hour] * unit / weightSum), sumAt = onlyWeight ? (at) => Math.fround(onlyWeight * sums[at]) : (at) => sums[at];       // as toSums would have it
+      if (onlyWeight) for (let tile = 0, base = 0; tile < tileCount; tile++, base += HOURS) {
+        let sum = 0;
+        for (let index = 0; index < hours.length; index++) sum += factors[index] * Math.fround(onlyWeight * sums[base + hours[index]]);
+        values[tile] = sum;
+      }
+      else for (let tile = 0, base = 0; places.size && tile < tileCount; tile++, base += HOURS) {
         let sum = 0;
         for (let index = 0; index < hours.length; index++) sum += factors[index] * sums[base + hours[index]];
         values[tile] = sum;
@@ -103,7 +162,7 @@ export function createAccumulator(tileCount) {
           const weight = ahead.weights[tile];
           if (!(weight > 0)) { if (!places.size) values[tile] = NaN; continue; }
           let sum = ahead.sums[tile];
-          if (places.size) for (let index = 0; index < hours.length; index++) sum += shares[hours[index]] * sums[base + hours[index]];
+          if (places.size) for (let index = 0; index < hours.length; index++) sum += shares[hours[index]] * unit * sumAt(base + hours[index]);
           values[tile] = sum / (weightSum + weight);
         }
       }
@@ -148,7 +207,7 @@ export function colourNumbersOf(values) {
   return numbers;
 }
 export function minutesText(value) {
-  if (value !== value) return "no connection";
+  if (value !== value) return "more than " + settings.noConnectionMinutes / 60 + " h";
   const rounded = Math.round(value);
-  return rounded < 100 ? rounded + " min" : Math.floor(rounded / 60) + " h " + String(rounded % 60).padStart(2, "0");
+  return rounded < 60 ? rounded + " min" : Math.floor(rounded / 60) + " h " + String(rounded % 60).padStart(2, "0");
 }

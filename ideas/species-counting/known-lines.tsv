@@ -1,0 +1,37 @@
+country	town	latitude	longitude	line	least_trips	source	what_the_page_shows	checked
+germany	Fulda	50.5558	9.6808	1	40	https://www.rmv.de/c/de/fahrplan/fahrplaene/linienfahrplaene/fahrplantabellen	timetable from 13 December 2026	2026-12-23
+germany	Wiesbaden	50.0826	8.2400	14	106	https://www.eswe-verkehr.de/fileadmin/mobilitaet/bus/fahrplaene/gueltig_ab_20251214/Fahrplan_Linie_14_ESWE-Verkehr_20251214.pdf	timetable from 14 December 2025	2026-12-23
+france	Poitiers	46.5802	0.3404	3	64	https://www.vitalis-poitiers.fr/lignes-et-horaires/	winter timetable 30 August 2026 to 2 July 2027	2026-12-23
+france	Besançon	47.2380	6.0243	L3	137	https://www.ginko.voyage/	line described, every day	2026-12-23
+netherlands	Dordrecht	51.8133	4.6901	5	60	https://dmg.qbuzz.nl/nieuws/nieuwe-dienstregeling-qbuzz-dmg-vanaf-14-december-2025	timetable from 14 December 2025	2026-12-23
+netherlands	Zwolle	52.5168	6.0830	1	62	https://www.rrreis.nl/nieuws/2026/nieuwe-dienstregeling-vanaf-13-december-2026/	route change from 13 December 2026	2026-12-23
+belgium	Brussels	50.8330	4.3700	71	222	https://www.stib-mivb.be/home/travel/realtime/lines?line=71&direction=v	line page with notices up to January 2027	2026-12-23
+belgium	Ghent	51.0543	3.7174	5a	134	https://www.delijn.be/nl/lijnen/2057/?richtingCode=0	line page; changes from 1 July 2026	2026-12-23
+luxembourg	Esch-sur-Alzette	49.4958	5.9806	7	65	https://www.tice.lu/en/bus-routes-2026/	timetable from 4 January 2026	2026-12-23
+luxembourg	Luxembourg	49.6117	6.1300	18	102	https://www.vdl.lu/fr/se-deplacer/en-bus/horaires-et-depart-en-temps-reel/lignes/18/1/1616912	stop page; works up to February 2027 mention the line	2026-12-23
+czechia	Pardubice	50.0408	15.7766	13	81	https://www.dpmp.cz/cestovani-mhd/jizdni-rady/13-32.html	timetable from 1 September 2026	2026-12-23
+czechia	Opava	49.9387	17.9026	201	82	https://www.mdpo.cz/jizdni-rady	in the list of timetables	2026-12-23
+denmark	Horsens	55.8607	9.8503	1	20	https://midttrafik.dk/rejsemuligheder/aendringer-fra-28-juni-2026/	route from 28 June 2026	2026-12-23
+denmark	Esbjerg	55.4670	8.4520	3A	66	https://sydtrafik.dk/alle-koereplaner/3a-esbjerg-groenlandsparken-gjesing-spangsbjerg-busterminalen	line page with notices for December	2026-12-23
+sweden	Västerås	59.6162	16.5528	3	105	https://vl.se/innehall/sokresultat/?query=linje+3	line map; no date seen	2026-12-23
+norway	Drammen	59.7439	10.2045	3	87	https://brakar.no/rutetabeller/	timetables from 5 October 2026 and from 2 January 2027	2026-12-23
+norway	Kristiansand	58.1467	7.9956	15	80	https://www.akt.no/planlegg-reisen/rutetabeller-agder/kristiansandsomradet/	timetable from 22 June 2026	2026-12-23
+finland	Lahti	60.9827	25.6612	5	43	https://www.lsl.fi/ajankohtaista/kesan-2026-bussireitit/	timetable of summer 2026	2026-12-23
+finland	Turku	60.4515	22.2687	33	68	https://www.foli.fi/fi/peruskauden-aikataulut-2026-2027	timetable 10 August 2026 to 6 June 2027	2026-12-23
+estonia	Tartu	58.3806	26.7251	4	71	https://www.tartu.ee/et/buss	night service of the line since autumn 2025	2026-12-23
+estonia	Tallinn	59.4370	24.7535	72	103	https://www.tallinn.ee/et/mustamae/uudis/uhistranspordi-liinivork-uueneb-augustist	changed on 1 August 2026, now a trolleybus	2026-12-23
+latvia	Riga	56.9460	24.1059	15	204	https://www.rigassatiksme.lv/files/a15_bd_66497.pdf	weekend timetable from 4 October 2025	2026-12-23
+lithuania	Kaunas	54.9027	23.9096	37	81	https://www.stops.lt/kaunas/#bus/37/c-b/489	timetable page of the city; no date seen	2026-12-23
+lithuania	Panevėžys	55.7333	24.3500	16	59	https://www.stops.lt/panevezys/#bus/16/b-d/0207	timetable page named by the city; no date seen	2026-12-23
+slovenia	Ljubljana	46.0511	14.5051	25	42	https://www.lpp.si/sites/default/files/lpp_vozniredi/iskalnik/tmp/files/1838/25_M_204101.pdf	timetable from 1 September 2026	2026-12-23
+slovakia	Prešov	48.9984	21.2339	22	37	https://www.dpmp.sk/cestovne-poriadky	timetables from 13 and from 19 December 2026	2026-12-23
+spain	Bilbao	43.2627	-2.9253	72	103	https://www.bilbao.eus/cs/Satellite/bilbobus/es/linea?codLinea=72	winter hours, Monday to Friday	2026-12-23
+spain	Valencia	39.4698	-0.3774	C3	295	https://www.emtvalencia.es/wp/ultima-hora/modificacion-de-recorridos-por-el-maraton-valencia-2026/	named in a notice of December 2026	2026-12-23
+great-britain	Nottingham	52.9536	-1.1505	43	89	https://www.nctx.co.uk/services/NCT/43	diversion from 2 December 2026	2026-12-23
+great-britain	Brighton and Hove	50.8284	-0.1395	7	147	https://www.buses.co.uk/services/BH/7	timetable page; no date seen	2026-12-23
+ireland	Galway	53.2720	-9.0489	409	96	https://www.buseireann.ie/routes-and-timetables/409	route page; no date seen	2026-12-23
+ireland	Limerick	52.6647	-8.6231	304	66	https://www.buseireann.ie/routes-and-timetables/304	route page; only Saturday times seen	2026-12-23
+iceland	Reykjavík	64.1355	-21.8954	3	68	https://www.straeto.is/skipuleggja-ferd/timatoflur/hofudborgarsvaedid/leid-3	route page; no date seen	2026-12-23
+iceland	Reykjavík	64.1355	-21.8954	1	75	https://www.straeto.is/en/route-planner/timetables/capital-area/route-1	weekday times on the page	2026-12-23
+south-tyrol-trentino	Trento	46.0679	11.1211	5	67	https://www.trentinotrasporti.it/it/viaggia-con-noi/urbano/trento	line page; no date seen	2026-12-23
+south-tyrol-trentino	Bolzano	46.4927	11.3336	3	95	https://www.suedtirolmobil.info/it/il-mio-viaggio/orari	timetable 13 December 2026 to 11 December 2027	2026-12-23

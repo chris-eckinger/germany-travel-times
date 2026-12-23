@@ -1,6 +1,6 @@
 # Finland
 
-State: 23 December 2026. Ready, standing alone, Åland included. Built with `countries/finland-baltics/build.sh finland`; files in `country-data/finland/`.
+State: 23 December 2026. Ready, Åland included; joined with Estonia and with Sweden (see "Joined with Estonia and Sweden"). Built with `countries/finland-baltics/build.sh finland`; files in `country-data/finland/`.
 
 ## Sources
 
@@ -23,7 +23,6 @@ Credit to show for the timetable, after Fintraffic's own example: "Source: Fintr
 
 - Buses are 3% fewer on 7 and 8 January, right after Epiphany, so they come from a week later.
 - The file ends the calendars of Åland and of the two bus operators on 31 December. 22 December is in the school holidays, so school trips of these two operators are missing.
-- **Calendars that end at New Year** (repaired on 23 December): 61 trips on Monday to Thursday, 56 on Friday, 15 on Saturday and 11 on Sunday, the ferry Kasnäs–Hiittinen among them, run in December and had nothing after it. They are shown with their December times, the ferry with its departures of January. What was added, left out and checked: `countries/finland-baltics/YEAR-END.md`. The old station numbers stay; new stops stand at the end.
 - **Long works on the railway at Espoo.** `prep/check_closures.py` finds 5.9% of the train calls missing on 7 January, 5.8% on the 8th, 5.5% on the 2nd and 8.4% on the 3rd: it is the coast line west of Helsinki. Trains on Thursday 7 January, against the fullest days in the file: Espoo 170 of 356, Kauniainen 151 of 356, Koivuhovi, Kilo, Kera and Tuomarila 151 of 224 each, Kirkkonummi 107 of 172, Masala 101 of 142, Tolsa and Jorvas 82 of 142. On Sundays the stops from Ilmala to Leppävaara have fewer too (Ilmala 306 of 390). This lasts until August 2027. No earlier date is better, so the map shows the timetable with the works, as it is this winter.
 
 - **Stops in the wrong place and impossible times** (repaired on 23 December). `checks/wrong_stations_live.py` found 61 pairs of stops with a ride between them that no vehicle can make, 0 now; the days before that already had the lines 140, 122B and 78B mended.
@@ -36,12 +35,12 @@ Credit to show for the timetable, after Fintraffic's own example: "Source: Fintr
 
 | | Mon–Thu | Fri | Sat | Sun |
 |---|---|---|---|---|
-| Trips | 59,136 | 60,097 | 38,273 | 32,055 |
+| Trips | 59,075 | 60,041 | 38,258 | 32,044 |
 | Trains | 1,226 | 1,257 | 1,049 | 971 |
 | Metro | 623 | 583 | 503 | 383 |
 | Trams | 3,750 | 3,816 | 2,988 | 2,755 |
-| Buses | 46,992 | 47,882 | 27,380 | 21,604 |
-| Ferries | 6,545 | 6,559 | 6,353 | 6,342 |
+| Buses | 46,945 | 47,842 | 27,377 | 21,601 |
+| Ferries | 6,531 | 6,543 | 6,341 | 6,334 |
 
 About 6,000 of the ferry trips are the small road ferries (Finferries, 47 lines), up to 272 a day on one line. Many run around the clock.
 
@@ -64,26 +63,77 @@ About 6,000 of the ferry trips are the small road ferries (Finferries, 47 lines)
 
 582,054 people (11%) live more than an hour's walk from any stop. They are spread over the countryside: no small tile with 150 or more residents is among them.
 
-**No walks over the sea** (corrected on 23 December). Before, 3,520 tiles (10,162 residents) "walked" across the water. Now 8,139 tiles on the map with 6,093 residents have no walk to a stop at all: islands without a served quay, and places more than 18.2 hours on foot from every stop their list names. Where an island has a quay but no path that counts, its tiles get a straight walk over land to stops within 5 km (557 tiles). 126 stops on 111 small pieces of path, mostly islands, use the paths there.
+**No walks over the sea** (corrected on 23 December). Before, 3,520 tiles (10,162 residents) "walked" across the water. Now 8,185 tiles on the map with 6,485 residents have no walk to a stop at all: islands without a served quay, and places more than 18.2 hours on foot from every stop their list names. Where an island has a quay but no path that counts, its tiles get a straight walk over land to stops within 5 km (557 tiles). 126 stops on 111 small pieces of path, mostly islands, use the paths there.
 
-**455 stops on land** (none with trains) lay 500 m to 2 km from the path network and could not be reached on foot. Since 23 December they have a link of 1.25 times the straight line. 37 of the 49,149 stops of that time still have no path.
+**455 stops on land** (none with trains) lay 500 m to 2 km from the path network and could not be reached on foot. Since 23 December they have a link of 1.25 times the straight line. 37 of the 49,149 stops still have no path.
 
 What larger tiles would save, only where a whole larger tile has no residents. Nothing is decided; the files have the usual sizes.
 
 | Larger tile | Where no residents | Only where also no stop within an hour |
 |---|---|---|
-| 7 tiles in one (resolution 7) | 133,656 fewer tiles (18%) | 117,144 fewer (16%) |
+| 7 tiles in one (resolution 7) | 133,656 fewer tiles (18%) | 117,150 fewer (16%) |
 | 49 tiles in one (resolution 6) | 44,448 fewer (6%) | 40,800 fewer (5%) |
 
 All tiles together are only 20 MB, so the gain in size is small, about 3 MB. It would mostly be fewer tiles to compute and draw.
 
 ## For the joining
 
-- Ships abroad are in the file, whole: Helsinki, Turku and Mariehamn to Stockholm and Tallinn. The stops in Tallinn and Stockholm lie at the right harbours. Two harbours have several stops with the plain names "Helsinki", "Stockholm" and "Tallinn".
+- Ships abroad are in the file, whole: Helsinki, Turku and Mariehamn to Stockholm and Tallinn. The stops in Tallinn and Stockholm lie at the right berths. Several stops have the plain names "Helsinki", "Stockholm" and "Tallinn"; which is which stands below.
 - Not in the file: Eckerö Line and Eckerö Linjen, Vaasa–Umeå, Helsinki–Travemünde, Hanko and Naantali ships, international coaches.
 - FlixBus's lines inside Finland come with this official file and are in. Do not add them a second time from FlixBus's own file.
 - Overnight ships ride up to 18.25 hours, just over the 16-bit limit of the time files (65,535 seconds); the format lists the true value apart.
 - Two trains a day go on from Tornio to Haparanda in Sweden ("Haaparanta pohjoinen"); the station lies at the right place.
+
+## Joined with Estonia and Sweden
+
+The links lie in `country-data/estonia/link-finland` and `country-data/sweden/link-finland`. Build again: `PARTNERS=finland ./build_country.sh estonia joining walking`, the same with `sweden`.
+
+**Which quay is which** (station numbers of Finland's file; the positions are the ships' berths and agree with OpenStreetMap):
+
+| Station | Quay |
+|---|---|
+| 0 | Stockholm, Viking Line, Stadsgården |
+| 1 | Stockholm, Tallink Silja, Värtahamnen |
+| 18283, 18284 | Tallinn, Terminal A (Viking Line) |
+| 18285 | Tallinn, Terminal D (Tallink) |
+| 18450, 19939, 19941 | Helsinki: West Terminal 2, Olympia, Katajanokka |
+| 1772, 1774 | Turku: Viking Line, Tallink Silja |
+| 57; 255, 256 | Mariehamn; Långnäs |
+
+**Why nobody could change in Stockholm:** walks between stations end at 500 m of path, and from a berth the way leads through the terminal building, which the paths of the map do not cross. The nearest Swedish stops were 524 m and 733 m away. The same held for Tallinn's Terminal D (952 m) and for Turku's Silja berth, which had no footpath at all. Helsinki, Turku's Viking berth, Mariehamn and Långnäs were right.
+
+**Solved** with `walking/add_terminals.py` and the table `countries/terminals.json`: a passage from the berth to the building's street door, and up to 1,000 m on real paths to the stops. Minutes at 4.8 km/h:
+
+| From | To |
+|---|---|
+| Stockholm, Viking Line | Danvikstull 6.6, Londonviadukten 6.7, Masthamnen 6.8 |
+| Stockholm, Silja | Värtahamnen färjeterminal and Stockholm Värtahamnen 9.2, Hangövägen 11.6 |
+| Tallinn, Terminal A | Vanasadam 4.3, bus stop at Terminal D 6.5 |
+| Tallinn, Terminal D | bus stop at Terminal D 5.6, Uus-Sadama 7.7, Vanasadam 11.8 |
+
+Tallink writes of a bus stop 150 m from its terminal in Stockholm; the stop in the Swedish file lies farther off, so that walk is rather a few minutes too long. Turku's own footpaths (14) are in `country-data/finland/tiles/footpaths.bin`.
+
+**Checked (23 December):**
+- Nothing lost (`countries_lost.py`, both pairs, four days): 0 rides lost or slower. No train or bus twice (`countries_doubles.py`, four days). Seams: 0 faults.
+- No trip had to be put together, so no group of three countries is needed: the ships Finland - Åland - Sweden run whole in Finland's file, and `link_groups.py` finds none for Finland, Estonia, Latvia and Sweden.
+- No tile slower (`slower_tiles.js` with `SITE_BEFORE`, equal tile sizes), Monday to Thursday: from Helsinki, Tampere, Tallinn, Tartu and Rīga with Finland - Estonia; from Helsinki, Turku, Mariehamn, Tornio, Haparanda, Stockholm, Göteborg and Hamburg with Finland - Sweden; from Helsinki, Tallinn and Rīga with all four countries. Also on Friday, Saturday and Sunday, and in the direction to the places on all four kinds of day: Helsinki, Tallinn and Rīga with Finland - Estonia; Helsinki, Stockholm and Haparanda with Finland - Sweden.
+- `country_check.js` for Finland and Estonia, laptop and phone, with the link to Estonia alone and with both links; for Sweden with both. With the link to Estonia alone all 24 hourly values from Tallinn and from Helsinki, each country switched on by itself, are those of the native program on every tile.
+- The page at laptop and phone size (large tiles far away, small ones nearby). Averages over the day with waiting, from the places: Helsinki - Tallinn 5 h 20, Tallinn - Helsinki 4 h 56, Helsinki - Stockholm 21 h, Stockholm - Helsinki 19 h 26, Haparanda - Tornio 35 minutes.
+
+**Not checked:** the two joins together with Denmark or Norway switched on; the walks at the terminals on the spot.
+
+**To know:**
+- **Finland now brings Sweden along**, the way to Germany, and Estonia brings Finland and Sweden, Latvia all three. The page then expects 3.0 to 3.2 GB of memory instead of 1.9 to 2.4, so it warns on phones (limit 2.6) and on computers with up to 8 GB (limit 3.0). With the link to Estonia alone nothing is brought along.
+- From Germany Finland is mostly beyond 24 hours; from Hamburg about 1,600 large tiles are reached, around Mariehamn.
+- Check-in before a ship is counted since the common update of 23 December (`built/ship-check-in.json`).
+- **Germany - Finland is not joined directly.** Germany's file has one stop in Helsinki (Harbour Terminal 2) with 2 coach trips on a weekday and none on a Saturday. With a direct link the page takes Finland for joined and no longer brings Sweden along, the real way there: from Hamburg no Finnish tile was then within 24 hours, against 1,557 with Sweden and Denmark. The finished link is in commit f688e57. It can come in once the page can tell such a side link from a real way.
+- Turku is building a joint terminal: Silja is to move in March 2027, Viking Line about 2028. Then look at the berths and the table again.
+
+**Missing ships, looked for on 23 December** in Finland's national catalogue (finap.fi, service search):
+- Vaasa - Umeå (Wasaline): listed as GTFS under CC BY 4.0, but the download asks for a login (401). Not loaded.
+- Eckerö Line: listed as an interface under CC BY 4.0, which wants a key from an account (401); its departures without a licence. Not loaded.
+- Paldiski - Kapellskär (DFDS): no open timetable found.
+- Finnlines: also listed (GTFS, CC BY 4.0); not tried.
 
 ## Checks
 
@@ -96,3 +146,5 @@ All tiles together are only 20 MB, so the gain in size is small, about 3 MB. It 
 - `slower_tiles.js`, the same days with the walks of before and of now, seven runs from or to five places on all kinds of day but Friday: no tile slower.
 
 Not checked: buses against an official planner; which towns run buses by phone order only (such trips are not in the file).
+
+**Joined with Norway** (23 December 2026): the link lies in `country-data/norway/link-finland`, the notes in `countries/norway.md`, "Joined with Finland".

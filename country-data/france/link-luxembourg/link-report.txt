@@ -1,0 +1,512 @@
+stations of luxembourg within 500 m of one of france: 198; of france: 293
+
+== weekday: trips touching the common stations: luxembourg 7,834, france 2,096
+  matched trips by line (luxembourg, france): trips, fewest shared stops, most stops of the shorter trip not shared, largest difference in seconds
+    one kept, rail RE = K59: 34, 7, 0, 120  *
+    one kept, rail TER = C40+: 22, 4, 0, 60  *
+    one kept, rail TER = C50: 55, 4, 0, 60  *
+    one kept, rail TER = C50+: 30, 4, 0, 120  *
+    one kept, rail TGV = 071B: 2, 2, 0, 0  *
+    one kept, rail TGV = 803B: 11, 2, 0, 120  *
+  seams put together: 0
+  in both feeds, france's kept: 101
+  in both feeds, luxembourg's kept: 41
+  inside the other country and unknown to its own feed, dropped: 0
+  overlapping, put together: 12
+  dropped, because the country's own feed does not know them: 0
+  kept, though the other feed does not know them (the trip crosses the border): 825
+      84  luxembourg's feed, partly inside france: bus 604 (Régime Général des Transports Routiers)
+      76  luxembourg's feed, partly inside france: bus 504 (Régime Général des Transports Routiers)
+      73  luxembourg's feed, partly inside france: bus 605 (Régime Général des Transports Routiers)
+      51  luxembourg's feed, partly inside france: bus 508 (Régime Général des Transports Routiers)
+      50  luxembourg's feed, partly inside france: bus 606 (Régime Général des Transports Routiers)
+      49  luxembourg's feed, partly inside france: bus 503 (Régime Général des Transports Routiers)
+      48  luxembourg's feed, partly inside france: bus 505 (Régime Général des Transports Routiers)
+      44  luxembourg's feed, partly inside france: bus 551 (Régime Général des Transports Routiers)
+      44  luxembourg's feed, partly inside france: bus 501 (Régime Général des Transports Routiers)
+      43  luxembourg's feed, partly inside france: bus 601 (Régime Général des Transports Routiers)
+      42  luxembourg's feed, partly inside france: bus 732 (Régime Général des Transports Routiers)
+      41  luxembourg's feed, partly inside france: bus 731 (Régime Général des Transports Routiers)
+      40  luxembourg's feed, partly inside france: bus 502 (Régime Général des Transports Routiers)
+      36  luxembourg's feed, partly inside france: bus 642 (Régime Général des Transports Routiers)
+      35  luxembourg's feed, partly inside france: bus 703 (Régime Général des Transports Routiers)
+      33  luxembourg's feed, partly inside france: bus 603 (Régime Général des Transports Routiers)
+      30  luxembourg's feed, partly inside france: bus 602 (Régime Général des Transports Routiers)
+       2  luxembourg's feed, partly inside france: bus D16 (Régime Général des Transports Routiers)
+       2  luxembourg's feed, partly inside france: bus R07 (Régime Général des Transports Routiers)
+       2  luxembourg's feed, partly inside france: bus E13 (Régime Général des Transports Routiers)
+
+== friday: trips touching the common stations: luxembourg 7,933, france 2,101
+  matched trips by line (luxembourg, france): trips, fewest shared stops, most stops of the shorter trip not shared, largest difference in seconds
+    one kept, rail RE = K59: 34, 7, 0, 120  *
+    one kept, rail TER = C40+: 22, 4, 0, 60  *
+    one kept, rail TER = C50: 56, 4, 0, 120  *
+    one kept, rail TER = C50+: 30, 4, 0, 120  *
+    one kept, rail TGV = 071A: 2, 2, 0, 60  *
+    one kept, rail TGV = 071B: 2, 2, 0, 0  *
+    one kept, rail TGV = 803B: 11, 2, 0, 120  *
+  seams put together: 0
+  in both feeds, france's kept: 104
+  in both feeds, luxembourg's kept: 41
+  inside the other country and unknown to its own feed, dropped: 0
+  overlapping, put together: 12
+  dropped, because the country's own feed does not know them: 0
+  kept, though the other feed does not know them (the trip crosses the border): 825
+      84  luxembourg's feed, partly inside france: bus 604 (Régime Général des Transports Routiers)
+      76  luxembourg's feed, partly inside france: bus 504 (Régime Général des Transports Routiers)
+      73  luxembourg's feed, partly inside france: bus 605 (Régime Général des Transports Routiers)
+      51  luxembourg's feed, partly inside france: bus 508 (Régime Général des Transports Routiers)
+      50  luxembourg's feed, partly inside france: bus 606 (Régime Général des Transports Routiers)
+      49  luxembourg's feed, partly inside france: bus 503 (Régime Général des Transports Routiers)
+      48  luxembourg's feed, partly inside france: bus 505 (Régime Général des Transports Routiers)
+      44  luxembourg's feed, partly inside france: bus 551 (Régime Général des Transports Routiers)
+      44  luxembourg's feed, partly inside france: bus 501 (Régime Général des Transports Routiers)
+      43  luxembourg's feed, partly inside france: bus 601 (Régime Général des Transports Routiers)
+      42  luxembourg's feed, partly inside france: bus 732 (Régime Général des Transports Routiers)
+      41  luxembourg's feed, partly inside france: bus 731 (Régime Général des Transports Routiers)
+      40  luxembourg's feed, partly inside france: bus 502 (Régime Général des Transports Routiers)
+      36  luxembourg's feed, partly inside france: bus 642 (Régime Général des Transports Routiers)
+      35  luxembourg's feed, partly inside france: bus 703 (Régime Général des Transports Routiers)
+      33  luxembourg's feed, partly inside france: bus 603 (Régime Général des Transports Routiers)
+      30  luxembourg's feed, partly inside france: bus 602 (Régime Général des Transports Routiers)
+       3  luxembourg's feed, partly inside france: bus E13 (Régime Général des Transports Routiers)
+       2  luxembourg's feed, partly inside france: bus D16 (Régime Général des Transports Routiers)
+       1  luxembourg's feed, partly inside france: bus R07 (Régime Général des Transports Routiers)
+
+== saturday: trips touching the common stations: luxembourg 5,402, france 1,232
+  matched trips by line (luxembourg, france): trips, fewest shared stops, most stops of the shorter trip not shared, largest difference in seconds
+    one kept, rail RE = K59: 8, 7, 0, 60  *
+    one kept, rail TER = C40+: 29, 4, 0, 60  *
+    one kept, rail TER = C50: 13, 4, 0, 240  *
+    one kept, rail TER = C50+: 1, 4, 0, 120  *
+    one kept, rail TGV = 071A: 2, 2, 0, 0  *
+    one kept, rail TGV = 071B: 2, 2, 0, 0  *
+    one kept, rail TGV = 803B: 11, 2, 0, 120  *
+  seams put together: 0
+  in both feeds, france's kept: 56
+  in both feeds, luxembourg's kept: 8
+  inside the other country and unknown to its own feed, dropped: 0
+  overlapping, put together: 2
+  dropped, because the country's own feed does not know them: 0
+  kept, though the other feed does not know them (the trip crosses the border): 429
+      77  luxembourg's feed, partly inside france: bus 604 (Régime Général des Transports Routiers)
+      67  luxembourg's feed, partly inside france: bus 504 (Régime Général des Transports Routiers)
+      38  luxembourg's feed, partly inside france: bus 605 (Régime Général des Transports Routiers)
+      38  luxembourg's feed, partly inside france: bus 551 (Régime Général des Transports Routiers)
+      36  luxembourg's feed, partly inside france: bus 508 (Régime Général des Transports Routiers)
+      36  luxembourg's feed, partly inside france: bus 642 (Régime Général des Transports Routiers)
+      34  luxembourg's feed, partly inside france: bus 731 (Régime Général des Transports Routiers)
+      34  luxembourg's feed, partly inside france: bus 703 (Régime Général des Transports Routiers)
+      33  luxembourg's feed, partly inside france: bus 606 (Régime Général des Transports Routiers)
+      31  luxembourg's feed, partly inside france: bus 732 (Régime Général des Transports Routiers)
+       5  luxembourg's feed, partly inside france: bus 503 (Régime Général des Transports Routiers)
+
+== sunday: trips touching the common stations: luxembourg 2,564, france 256
+  matched trips by line (luxembourg, france): trips, fewest shared stops, most stops of the shorter trip not shared, largest difference in seconds
+    one kept, rail TER = C40+: 22, 4, 0, 60  *
+    one kept, rail TER = C50: 10, 4, 0, 60  *
+    one kept, rail TGV = 071A: 2, 2, 0, 0  *
+    one kept, rail TGV = 071B: 2, 2, 0, 0  *
+    one kept, rail TGV = 803B: 11, 2, 0, 60  *
+  seams put together: 0
+  in both feeds, france's kept: 47
+  inside the other country and unknown to its own feed, dropped: 0
+  dropped, because the country's own feed does not know them: 0
+  kept, though the other feed does not know them (the trip crosses the border): 37
+      36  luxembourg's feed, partly inside france: bus 508 (Régime Général des Transports Routiers)
+       1  france's feed, partly inside luxembourg: rail C50 (SNCF VOYAGEURS)
+
+seconds between the two halves at a seam: 
+
+the same station in both countries: 81
+   159 m  Hollerich, Gare  =  Luxembourg secteur Hollerich  (76 trips in common)
+   118 m  Metzange, P+R Metzange  =  PARKING METZANGE P+R  (name and place)
+    86 m  Howald, Gare  =  Howald  (143 trips in common)
+    82 m  Val de Briey, Albert 1er  =  VAL DE BRIEY Albert 1er Dunant  (name and place)
+    79 m  Thionville, Gare  =  Thionville  (348 trips in common)
+    69 m  Cantebonne, Libération  =  Cantebonne / Libération  (name and place)
+    69 m  Audun-le-Tiche, Résidence Vian  =  Résidence Vian  (name and place)
+    66 m  Villerupt, Piscine  =  Piscine - Villerupt  (name and place)
+    61 m  Bettembourg, Gare  =  Bettembourg  (290 trips in common)
+    59 m  Thionville, Esch  =  THIONVILLE - Esch  (name and place)
+    57 m  Saulnes, Auguste Rase  =  Auguste Rase  (name and place)
+    57 m  Aumetz, Poste  =  Poste - Aumetz  (name and place)
+    51 m  Thionville, Arlon  =  THIONVILLE - Arlon  (name and place)
+    49 m  Pétange, Gare  =  Petange  (76 trips in common)
+    44 m  Luxembourg, Gare Centrale  =  Luxembourg  (424 trips in common)
+    43 m  Trieux, Mairie  =  TRIEUX - Mairie  (name and place)
+    41 m  Hussigny, Mairie Hussigny  =  Mairie de Hussigny  (name and place)
+    41 m  Mexy, La Grotte  =  La Grotte  (name and place)
+    36 m  Audun-le-Roman, Eglise  =  AUDUN-LE-ROMAN - Eglise  (name and place)
+    34 m  St. Charles, Eglise  =  Eglise (St Charles)  (name and place)
+    28 m  Audun-le-Tiche, Place du Château  =  AUDUN-LE-TICHE - Place Du Chateau  (name and place)
+    26 m  Longwy, Bas/Espace Bus  =  Longwy Espace Bus  (name and place)
+    24 m  Trier, Hauptbahnhof  =  Trèves  (name and place)
+    24 m  Bascharage/Sanem, Gare  =  Bascharage secteur Sanem  (76 trips in common)
+    23 m  Ludelange, Carrefour  =  TRESSANGE - TRESSANGE Ludelange Carrefour  (name and place)
+    23 m  Hettange-Grande, Gare SNCF  =  Hettange-Grande  (156 trips in common)
+    22 m  Beuvillers, Centre  =  BEUVILLERS - Centre  (name and place)
+    20 m  Hettange Grande, Cité des Jardins  =  CITÉ DES JARDINS  (name and place)
+    17 m  Piennes, Place  =  PIENNES - PLACE DU MARCHE  (name and place)
+    16 m  Aumetz, Poste  =  AUMETZ - AUMETZ Poste  (name and place)
+    16 m  Longwy, rue de Metz  =  Rue de Metz  (name and place)
+    15 m  Ludelange, Carrefour  =  LUDELANGE CARREFOUR  (name and place)
+    13 m  Longwy, Gare  =  Longwy  (76 trips in common)
+    13 m  Herserange, Mairie  =  Mairie de Herserange  (name and place)
+    13 m  Ottange, Cité St. Paul  =  Cité St Paul  (name and place)
+    13 m  Landres, Gare  =  Gare de Landres  (name and place)
+    12 m  Mt.St.Martin, Centre  =  Mont St Martin Centre  (name and place)
+    12 m  Mexy, La Forchette  =  La Forchette  (name and place)
+    12 m  Rédange, Douane  =  Douane - Rédange  (name and place)
+    12 m  Herserange, Quatre Vents  =  Quatre vents  (name and place)
+    12 m  Rodange, Gare  =  Rodange  (76 trips in common)
+    11 m  Longwy, rue de Metz  =  Longwy Route de Metz  (name and place)
+    11 m  Longlaville, Elsa Triolet  =  Elsa Triolet  (name and place)
+    11 m  Longwy, Espace Saintignon Lidl  =  Espace Saintignon  (name and place)
+    11 m  Thionville, Porte Saarlouis  =  Thionville Porte Saarlouis  (name and place)
+    11 m  Saulnes, Les Pierrettes  =  Les Pierrettes  (name and place)
+    10 m  Ottange, Cité St. Paul  =  OTTANGE - OTTANGE Cité St Paul  (name and place)
+    10 m  Hettange Grande, Place Schuman  =  PLACE SCHUMAN  (name and place)
+    10 m  Dippach-Reckange, Gare  =  Dippach secteur Reckange  (76 trips in common)
+     8 m  Longlaville, Mairie  =  Mairie de Longlaville  (name and place)
+     8 m  Ottange, Transformateur  =  Transformateur - Ottange  (name and place)
+     8 m  Landres, Croisette  =  LANDRES CITES - CROISETTE  (name and place)
+     7 m  Herserange, La Folie  =  La Folie  (name and place)
+     7 m  Beyren-lès-Sierck, Église  =  Beyren-les-Sierck, Église  (name and place)
+     7 m  Audun-le-Tiche, Mairie  =  Mairie - Audun le Tiche  (name and place)
+     7 m  Longlaville, Rue des Fleurs  =  Rue des Fleurs  (name and place)
+     7 m  Ottange, Pl. de Montcontour  =  OTTANGE - Place De Moncontour  (name and place)
+     6 m  St. Charles, Château d'Eau  =  Château d eau  (name and place)
+     6 m  Thionville, Porte Saarlouis  =  Porte Saarlouis  (name and place)
+     6 m  Ottange, Transformateur  =  OTTANGE - OTTANGE Transformateur  (name and place)
+     5 m  Longwy, Saintignon Peugeot  =  Saintignon Peugeot  (name and place)
+     5 m  Audun-le-Tiche, Résidence Vian  =  AUDUN-LE-TICHE - Residence Vian  (name and place)
+     5 m  Longwy, Home City  =  Home City  (name and place)
+     5 m  Longlaville, Maison du Peuple  =  Maison du Peuple  (name and place)
+     5 m  Hettange Grande, Tilleuls  =  Tilleuls - Hettange Grande  (name and place)
+     5 m  Saulnes, Allée des Roses  =  Allée des Roses  (name and place)
+     4 m  Rédange, Mairie  =  Mairie - Rédange  (name and place)
+     4 m  Garche, Route de Mondorf  =  Route de Mondorff  (name and place)
+     4 m  Audun-Le-Roman, Brassens  =  AUDUN-LE-ROMAN - BRASSENS  (name and place)
+     3 m  Piennes, Place  =  PIENNES - Place  (name and place)
+     3 m  Longwy, Kinépolis Cabinet Médical  =  Cabinet médical Kinépolis  (name and place)
+     3 m  Longwy, Lebrun Bessemer  =  Lebrun Bessemer  (name and place)
+     3 m  Saulnes, Salvador Allende  =  Salvador Allende  (name and place)
+     3 m  Mt.St.Martin, Jean Jaurès  =  Jean Jaures  (name and place)
+     3 m  Rédange, rue de Belvaux  =  REDANGE - Rue De Belvaux  (name and place)
+     3 m  Manom, Centre Commercial  =  CENTRE COMMERCIAL - MANOM  (name and place)
+     3 m  Villerupt, Piscine  =  VILLERUPT - Piscine  (name and place)
+     2 m  Audun-le-Tiche, Saint Nicolas  =  St Nicolas - Audun le Tiche  (name and place)
+     2 m  Yutz, Arc en Ciel  =  ARC EN CIEL  (name and place)
+     1 m  Yutz, Foyer AMLI  =  FOYER AMLI  (name and place)
+     1 m  Sentzich, Cimetière  =  Cimetiere - Sentzch  (name and place)
+  54.6 km from the stop of that name in france, no walks estimated: Longwy, 8 mai 45
+  513.1 km from the stop of that name in france, no walks estimated: Volmerange-les-Mines, Gare routière
+  513.2 km from the stop of that name in france, no walks estimated: Volmerange-les-Mines, Gare
+
+stops without a partner, inside the other country or in one without a file, with stops of the other file near them: 45
+
+== weekday: stays although the other file has it too, because a ride inside its own country would be lost: 0
+
+== friday: stays although the other file has it too, because a ride inside its own country would be lost: 0
+
+== saturday: stays although the other file has it too, because a ride inside its own country would be lost: 0
+
+== sunday: stays although the other file has it too, because a ride inside its own country would be lost: 0
+
+== weekday: trips per border section, both directions (luxembourg's feed, france's feed, joined)
+  bus     44    0    44   Audun-le-Tiche, Cimetière - Belval (Université), Gare routière
+  bus     14    0    14   Audun-le-Tiche, Gare routière - Esch-sur-Alzette, Auberge de Jeunesse
+  bus     16    0    16   Audun-le-Tiche, Gare routière - Esch-sur-Alzette, Gare routière
+  bus     84    0    84   Audun-le-Tiche, Gare routière - Esch-sur-Alzette, Terres Rouges
+  bus     16    0    16   Audun-le-Tiche, Mairie - Esch-sur-Alzette, Auberge de Jeunesse
+  bus     17    0    17   Audun-le-Tiche, Mairie - Esch-sur-Alzette, Gare routière
+  bus     73    0    73   Audun-le-Tiche, Résidence Vian - Belval (Université), Gare routière
+  bus     36    0    36   Belvaux, Grenz - Rédange, Douane
+  bus     44    0    44   Beyren-lès-Sierck, Église - Mondorf-les-Bains, Christophorus
+  bus      0   21    21   CLOS DE VALER - Ottange, Cité St. Paul
+  bus     50    0    50   Differdange, Vesquenhaff - Hussigny, Mines
+  bus     66    0    66   Dudelange, Greisendall - Volmerange-les-Mines, Gare routière
+  bus    142    0   142   Dudelange, Schlakemillen - Volmerange-les-Mines, Gare routière
+  bus      0    4     4   ESCH SUR ALZETTE - Gare Belval Université - Gare - Audun le Tiche
+  bus     40    0    40   Frisange, Park & Ride - Roussy-le-Village, P&R
+  bus     76    0    76   Gasperich, Gerhard Mercator - Metzange, P+R Metzange
+  bus     97    0    97   Kirchberg, Hôpital - Metzange, P+R Metzange
+  bus     41    0    41   Longlaville, Rue des Fleurs - Rodange, Frontière
+  bus     10    0    10   Louvigny (F), Gare routière TGV Lorraine - Luxembourg, Gare Centrale routière
+  bus     47    0    47   Luxembourg, Gare Rocade - Metzange, P+R Metzange
+  bus     42    0    42   Mt.St.Martin, Auchan - Rodange, Fonderie
+  bus     53    0    53   Ottange, Cité St. Paul - Rumelange, Märtyrerstrooss
+  bus     47    0    47   Ottange, Transformateur - Rumelange, A Wiendelen
+  rail    63    0    63   Audun-le-Tiche, Gare - Esch-sur-Alzette, Gare
+  rail    64   64    64   Bettembourg, Gare - Hettange-Grande, Gare SNCF
+  rail    43   43    43   Bettembourg, Gare - Thionville, Gare
+  rail    78    0    78   Dudelange (Usines), Gare - Volmerange-les-Mines, Gare
+  rail    34   34    34   Longwy, Gare - Rodange, Gare
+  rail     0    1     1   Luxembourg, Gare Centrale - Metz
+  rail    14   13    14   Luxembourg, Gare Centrale - Thionville, Gare
+== weekday: doubtful, 430
+  other bus number, kept apart: luxembourg 731 (Régime Général des Transports Routiers) Rodange, Gare routière 15:59 > Saulnes, Place 16:28 | france LMZ6 (TGL) Parking Lycée Mézieres 16:12 > Carnot 16:41
+  other bus number, kept apart: luxembourg 731 (Régime Général des Transports Routiers) Saulnes, Place 13:32 > Rodange, Gare routière 13:58 | france C (TGL) Bertin 12:52 > Europe 13:53
+  other bus number, kept apart: luxembourg 732 (Régime Général des Transports Routiers) Rodange, Gare routière 17:56 > St. Charles, Eglise 18:33 | france B (TGL) I.U.T. - Plaine de Jeux 18:10 > Gare de Longwy 18:48
+  other bus number, kept apart: luxembourg 732 (Régime Général des Transports Routiers) Rodange, Gare routière 13:56 > St. Charles, Eglise 14:29 | france B (TGL) I.U.T. - Plaine de Jeux 14:07 > Gare de Longwy 14:44
+  other bus number, kept apart: luxembourg 731 (Régime Général des Transports Routiers) Rodange, Gare routière 16:59 > Saulnes, Place 17:28 | france LMZ6 (TGL) Parking Lycée Mézieres 17:12 > Carnot 17:44
+  other bus number, kept apart: luxembourg 731 (Régime Général des Transports Routiers) Rodange, Gare routière 17:59 > Saulnes, Place 18:28 | france LMZ6 (TGL) Parking Lycée Mézieres 18:12 > Carnot 18:44
+  other bus number, kept apart: luxembourg 732 (Régime Général des Transports Routiers) Rodange, Gare routière 11:56 > St. Charles, Eglise 12:29 | france B (TGL) I.U.T. - Plaine de Jeux 12:08 > Gare de Longwy 13:00
+  other bus number, kept apart: luxembourg 731 (Régime Général des Transports Routiers) Rodange, Gare routière 18:29 > Saulnes, Place 18:58 | france D (TGL) Haut Place Darche 18:07 > Gare de Longwy 18:49
+  other bus number, kept apart: luxembourg 732 (Régime Général des Transports Routiers) St. Charles, Eglise 6:16 > Rodange, Gare routière 6:54 | france SN (TGL) Gare de Longwy 6:31 > Pôle Europe 6:48
+  other bus number, kept apart: luxembourg 732 (Régime Général des Transports Routiers) St. Charles, Eglise 8:46 > Rodange, Gare routière 9:24 | france D (TGL) Haut Place Darche 9:02 > Gare de Longwy 9:39
+  other bus number, kept apart: luxembourg 731 (Régime Général des Transports Routiers) Rodange, Gare routière 17:29 > Saulnes, Place 17:58 | france D (TGL) Haut Place Darche 17:07 > Gare de Longwy 17:50
+  other bus number, kept apart: luxembourg 732 (Régime Général des Transports Routiers) Rodange, Gare routière 10:56 > St. Charles, Eglise 11:29 | france C (TGL) Europe 11:10 > Bertin 12:11
+  other bus number, kept apart: luxembourg 732 (Régime Général des Transports Routiers) Rodange, Gare routière 15:56 > St. Charles, Eglise 16:33 | france SN (TGL) Pôle Europe 16:00 > Pôle Europe 16:38
+  other bus number, kept apart: luxembourg 732 (Régime Général des Transports Routiers) Rodange, Gare routière 17:56 > St. Charles, Eglise 18:33 | france C (TGL) Bel Arbre 18:15 > Bertin 19:13
+  other bus number, kept apart: luxembourg 732 (Régime Général des Transports Routiers) St. Charles, Eglise 7:16 > Rodange, Gare routière 7:54 | france C (TGL) Bertin 6:35 > Europe 7:41
+  other bus number, kept apart: luxembourg 732 (Régime Général des Transports Routiers) St. Charles, Eglise 9:51 > Rodange, Gare routière 10:26 | france C (TGL) Bertin 9:10 > Europe 10:11
+  other bus number, kept apart: luxembourg 732 (Régime Général des Transports Routiers) St. Charles, Eglise 16:46 > Rodange, Gare routière 17:24 | france C (TGL) Bertin 16:05 > Europe 17:10
+  other bus number, kept apart: luxembourg 732 (Régime Général des Transports Routiers) St. Charles, Eglise 16:46 > Rodange, Gare routière 17:24 | france SN (TGL) Pôle Europe 16:43 > Pôle Europe 17:19
+  other bus number, kept apart: luxembourg 732 (Régime Général des Transports Routiers) St. Charles, Eglise 17:46 > Rodange, Gare routière 18:24 | france B (TGL) I.U.T. - Plaine de Jeux 17:08 > Gare de Longwy 18:00
+  other bus number, kept apart: luxembourg 732 (Régime Général des Transports Routiers) St. Charles, Eglise 18:51 > Rodange, Gare routière 19:26 | france SN (TGL) Pôle Europe 18:47 > Pôle Europe 19:23
+  other bus number, kept apart: luxembourg 731 (Régime Général des Transports Routiers) Rodange, Gare routière 14:29 > Saulnes, Place 14:54 | france A (TGL) Pôle Europe 14:32 > Rte de Chénieres 15:06
+  other bus number, kept apart: luxembourg 731 (Régime Général des Transports Routiers) Rodange, Gare routière 16:29 > Saulnes, Place 16:58 | france D (TGL) Haut Place Darche 16:07 > Gare de Longwy 16:46
+  other bus number, kept apart: luxembourg 731 (Régime Général des Transports Routiers) Rodange, Gare routière 17:59 > Saulnes, Place 18:28 | france C (TGL) Bel Arbre 18:15 > Bertin 19:13
+  other bus number, kept apart: luxembourg 732 (Régime Général des Transports Routiers) Rodange, Gare routière 6:56 > St. Charles, Eglise 7:33 | france C (TGL) Europe 7:09 > Bertin 8:15
+  other bus number, kept apart: luxembourg 732 (Régime Général des Transports Routiers) Rodange, Gare routière 6:56 > St. Charles, Eglise 7:33 | france B (TGL) Condé 7:24 > Gare de Longwy 7:49
+  other bus number, kept apart: luxembourg 604 (Régime Général des Transports Routiers) Cantebonne, Libération 7:03 > Luxembourg/Centre, Monterey 8:13 | france 57R052 (Fluo Grand Est 57) FOCH 6:30 > ESCH SUR ALZETTE - Gare Belval Université 7:35
+  other bus number, kept apart: luxembourg 732 (Régime Général des Transports Routiers) St. Charles, Eglise 7:16 > Rodange, Gare routière 7:54 | france A (TGL) LE FAIL 7:06 > Pôle Europe 7:46
+  other bus number, kept apart: luxembourg 732 (Régime Général des Transports Routiers) St. Charles, Eglise 7:16 > Rodange, Gare routière 7:54 | france LD1 (TGL) Moulaine 7:10 > Parking Lycée Mézieres 7:40
+  other bus number, kept apart: luxembourg 732 (Régime Général des Transports Routiers) St. Charles, Eglise 7:16 > Rodange, Gare routière 7:54 | france R3F1 (TGL) Moulaine 6:55 > College Léodile Bera 7:38
+  other bus number, kept apart: luxembourg 732 (Régime Général des Transports Routiers) St. Charles, Eglise 8:16 > Rodange, Gare routière 8:54 | france C (TGL) Bertin 7:30 > Europe 8:40
+  other bus number, kept apart: luxembourg 732 (Régime Général des Transports Routiers) St. Charles, Eglise 10:51 > Rodange, Gare routière 11:26 | france E (TGL) Haut Place Darche 11:07 > Gare de Longwy 11:44
+  other bus number, kept apart: luxembourg 732 (Régime Général des Transports Routiers) St. Charles, Eglise 11:51 > Rodange, Gare routière 12:26 | france E (TGL) Haut Place Darche 12:07 > Gare de Longwy 12:44
+  other bus number, kept apart: luxembourg 732 (Régime Général des Transports Routiers) St. Charles, Eglise 17:46 > Rodange, Gare routière 18:24 | france C (TGL) Bertin 17:05 > Bel Arbre 18:07
+  other bus number, kept apart: luxembourg 732 (Régime Général des Transports Routiers) St. Charles, Eglise 17:46 > Rodange, Gare routière 18:24 | france E (TGL) Gare de Longwy 18:01 > Haut Place Darche 18:38
+  other bus number, kept apart: luxembourg 731 (Régime Général des Transports Routiers) Rodange, Gare routière 12:29 > Saulnes, Place 12:54 | france D (TGL) Haut Place Darche 12:07 > Gare de Longwy 12:48
+  other bus number, kept apart: luxembourg 731 (Régime Général des Transports Routiers) Rodange, Gare routière 15:29 > Saulnes, Place 15:54 | france A (TGL) Pôle Europe 15:33 > Rte de Chénieres 16:07
+  other bus number, kept apart: luxembourg 731 (Régime Général des Transports Routiers) Rodange, Gare routière 15:59 > Saulnes, Place 16:28 | france R3F4 (TGL) College Léodile Bera 16:00 > Villers RN 16:40
+  other bus number, kept apart: luxembourg 732 (Régime Général des Transports Routiers) Rodange, Gare routière 10:56 > St. Charles, Eglise 11:29 | france B (TGL) I.U.T. - Plaine de Jeux 11:12 > Gare de Longwy 11:54
+  other bus number, kept apart: luxembourg 732 (Régime Général des Transports Routiers) Rodange, Gare routière 11:56 > St. Charles, Eglise 12:29 | france R3F1 (TGL) College Léodile Bera 12:05 > HAUCOURT-MOULAINE - Lamartine 12:49
+  other bus number, kept apart: luxembourg 732 (Régime Général des Transports Routiers) Rodange, Gare routière 12:56 > St. Charles, Eglise 13:29 | france B (TGL) Gare de Longwy 13:16 > I.U.T. - Plaine de Jeux 13:54
+  other bus number, kept apart: luxembourg 732 (Régime Général des Transports Routiers) Rodange, Gare routière 16:26 > St. Charles, Eglise 17:03 | france SN (TGL) Pôle Europe 16:29 > Pôle Europe 17:07
+  other bus number, kept apart: luxembourg 732 (Régime Général des Transports Routiers) Rodange, Gare routière 16:56 > St. Charles, Eglise 17:33 | france B (TGL) I.U.T. - Plaine de Jeux 17:08 > Gare de Longwy 18:00
+  other bus number, kept apart: luxembourg 732 (Régime Général des Transports Routiers) Rodange, Gare routière 16:56 > St. Charles, Eglise 17:33 | france B (TGL) Gare de Longwy 17:05 > I.U.T. - Plaine de Jeux 17:43
+  other bus number, kept apart: luxembourg 732 (Régime Général des Transports Routiers) Rodange, Gare routière 16:56 > St. Charles, Eglise 17:33 | france R3F1 (TGL) College Léodile Bera 17:05 > Moulaine 17:53
+  other bus number, kept apart: luxembourg 732 (Régime Général des Transports Routiers) Rodange, Gare routière 16:56 > St. Charles, Eglise 17:33 | france SN (TGL) Pôle Europe 16:59 > Pôle Europe 17:37
+  other bus number, kept apart: luxembourg 732 (Régime Général des Transports Routiers) Rodange, Gare routière 17:26 > St. Charles, Eglise 18:03 | france E (TGL) Haut Place Darche 17:10 > Gare de Longwy 17:47
+  other bus number, kept apart: luxembourg 732 (Régime Général des Transports Routiers) Rodange, Gare routière 17:56 > St. Charles, Eglise 18:33 | france SN (TGL) Pôle Europe 17:59 > Pôle Europe 18:37
+  other bus number, kept apart: luxembourg 732 (Régime Général des Transports Routiers) Rodange, Gare routière 18:26 > St. Charles, Eglise 19:03 | france SN (TGL) Pôle Europe 18:28 > Pôle Europe 19:06
+  other bus number, kept apart: luxembourg 604 (Régime Général des Transports Routiers) Cantebonne, Libération 8:48 > Luxembourg/Centre, Monterey 9:58 | france 57R046 (Fluo Grand Est 57) METZ - Gare Routiere 7:00 > AUDUN-LE-TICHE - Place Du Chateau 9:02
+  other bus number, kept apart: luxembourg 508 (Régime Général des Transports Routiers) Ottange, Pl. de Montcontour 6:55 > Luxembourg, Gare Rocade 7:43 | france 53 (Keolis Thionville Fensch) College Marie Curie 6:23 > Cité St Paul 7:00
+  other bus number, kept apart: luxembourg 601 (Régime Général des Transports Routiers) Ottange, Pl. de Montcontour 8:10 > Luxembourg/Centre, Monterey 8:56 | france 51 (Keolis Thionville Fensch) Foch Liberté E 7:33 > Cité St Paul 8:14
+  other bus number, kept apart: luxembourg 732 (Régime Général des Transports Routiers) St. Charles, Eglise 6:16 > Rodange, Gare routière 6:54 | france A (TGL) Rte de Chénieres 6:18 > Pôle Europe 6:52
+  other bus number, kept apart: luxembourg 732 (Régime Général des Transports Routiers) St. Charles, Eglise 7:16 > Rodange, Gare routière 7:54 | france SN (TGL) Pôle Europe 7:10 > Pôle Europe 7:48
+  other bus number, kept apart: luxembourg 732 (Régime Général des Transports Routiers) St. Charles, Eglise 7:46 > Rodange, Gare routière 8:24 | france SN (TGL) Pôle Europe 7:40 > Pôle Europe 8:18
+  other bus number, kept apart: luxembourg 732 (Régime Général des Transports Routiers) St. Charles, Eglise 8:46 > Rodange, Gare routière 9:24 | france SN (TGL) Pôle Europe 8:40 > Pôle Europe 9:18
+  other bus number, kept apart: luxembourg 732 (Régime Général des Transports Routiers) St. Charles, Eglise 9:51 > Rodange, Gare routière 10:26 | france D (TGL) Haut Place Darche 10:02 > Gare de Longwy 10:39
+  other bus number, kept apart: luxembourg 732 (Régime Général des Transports Routiers) St. Charles, Eglise 10:51 > Rodange, Gare routière 11:26 | france D (TGL) Haut Place Darche 11:02 > Gare de Longwy 11:39
+  other bus number, kept apart: luxembourg 732 (Régime Général des Transports Routiers) St. Charles, Eglise 11:51 > Rodange, Gare routière 12:26 | france D (TGL) Haut Place Darche 12:07 > Gare de Longwy 12:48
+  other bus number, kept apart: luxembourg 732 (Régime Général des Transports Routiers) St. Charles, Eglise 12:51 > Rodange, Gare routière 13:26 | france A (TGL) Rte de Chénieres 12:50 > Pôle Europe 13:24
+  other bus number, kept apart: luxembourg 732 (Régime Général des Transports Routiers) St. Charles, Eglise 12:51 > Rodange, Gare routière 13:26 | france E (TGL) Gare de Longwy 13:06 > Haut Place Darche 13:43
+== weekday: 12 joined trips with 57 hops take the place of 113 trips of luxembourg and 53 of france; 0 hops not covered; places where the joined trip changes station 0; 1,408 bytes
+
+== friday: trips per border section, both directions (luxembourg's feed, france's feed, joined)
+  bus     44    0    44   Audun-le-Tiche, Cimetière - Belval (Université), Gare routière
+  bus     14    0    14   Audun-le-Tiche, Gare routière - Esch-sur-Alzette, Auberge de Jeunesse
+  bus     16    0    16   Audun-le-Tiche, Gare routière - Esch-sur-Alzette, Gare routière
+  bus     84    0    84   Audun-le-Tiche, Gare routière - Esch-sur-Alzette, Terres Rouges
+  bus     16    0    16   Audun-le-Tiche, Mairie - Esch-sur-Alzette, Auberge de Jeunesse
+  bus     17    0    17   Audun-le-Tiche, Mairie - Esch-sur-Alzette, Gare routière
+  bus     73    0    73   Audun-le-Tiche, Résidence Vian - Belval (Université), Gare routière
+  bus     36    0    36   Belvaux, Grenz - Rédange, Douane
+  bus     44    0    44   Beyren-lès-Sierck, Église - Mondorf-les-Bains, Christophorus
+  bus      0   21    21   CLOS DE VALER - Ottange, Cité St. Paul
+  bus     50    0    50   Differdange, Vesquenhaff - Hussigny, Mines
+  bus     66    0    66   Dudelange, Greisendall - Volmerange-les-Mines, Gare routière
+  bus    142    0   142   Dudelange, Schlakemillen - Volmerange-les-Mines, Gare routière
+  bus      0    4     4   ESCH SUR ALZETTE - Gare Belval Université - Gare - Audun le Tiche
+  bus     40    0    40   Frisange, Park & Ride - Roussy-le-Village, P&R
+  bus     76    0    76   Gasperich, Gerhard Mercator - Metzange, P+R Metzange
+  bus     97    0    97   Kirchberg, Hôpital - Metzange, P+R Metzange
+  bus     41    0    41   Longlaville, Rue des Fleurs - Rodange, Frontière
+  bus     10    0    10   Louvigny (F), Gare routière TGV Lorraine - Luxembourg, Gare Centrale routière
+  bus     47    0    47   Luxembourg, Gare Rocade - Metzange, P+R Metzange
+  bus     42    0    42   Mt.St.Martin, Auchan - Rodange, Fonderie
+  bus     53    0    53   Ottange, Cité St. Paul - Rumelange, Märtyrerstrooss
+  bus     47    0    47   Ottange, Transformateur - Rumelange, A Wiendelen
+  rail    63    0    63   Audun-le-Tiche, Gare - Esch-sur-Alzette, Gare
+  rail    65   65    65   Bettembourg, Gare - Hettange-Grande, Gare SNCF
+  rail    43   43    43   Bettembourg, Gare - Thionville, Gare
+  rail    78    0    78   Dudelange (Usines), Gare - Volmerange-les-Mines, Gare
+  rail    34   34    34   Longwy, Gare - Rodange, Gare
+  rail     0    1     1   Luxembourg, Gare Centrale - Metz
+  rail    16   15    16   Luxembourg, Gare Centrale - Thionville, Gare
+== friday: doubtful, 432
+  other bus number, kept apart: luxembourg 731 (Régime Général des Transports Routiers) Rodange, Gare routière 15:59 > Saulnes, Place 16:28 | france LMZ6 (TGL) Parking Lycée Mézieres 16:12 > Carnot 16:41
+  other bus number, kept apart: luxembourg 731 (Régime Général des Transports Routiers) Saulnes, Place 13:32 > Rodange, Gare routière 13:58 | france C (TGL) Bertin 12:52 > Europe 13:53
+  other bus number, kept apart: luxembourg 732 (Régime Général des Transports Routiers) Rodange, Gare routière 17:56 > St. Charles, Eglise 18:33 | france B (TGL) I.U.T. - Plaine de Jeux 18:10 > Gare de Longwy 18:48
+  other bus number, kept apart: luxembourg 732 (Régime Général des Transports Routiers) Rodange, Gare routière 13:56 > St. Charles, Eglise 14:29 | france B (TGL) I.U.T. - Plaine de Jeux 14:07 > Gare de Longwy 14:44
+  other bus number, kept apart: luxembourg 731 (Régime Général des Transports Routiers) Rodange, Gare routière 16:59 > Saulnes, Place 17:28 | france LMZ6 (TGL) Parking Lycée Mézieres 17:12 > Carnot 17:44
+  other bus number, kept apart: luxembourg 731 (Régime Général des Transports Routiers) Rodange, Gare routière 17:59 > Saulnes, Place 18:28 | france LMZ6 (TGL) Parking Lycée Mézieres 18:12 > Carnot 18:44
+  other bus number, kept apart: luxembourg 732 (Régime Général des Transports Routiers) Rodange, Gare routière 11:56 > St. Charles, Eglise 12:29 | france B (TGL) I.U.T. - Plaine de Jeux 12:08 > Gare de Longwy 13:00
+  other bus number, kept apart: luxembourg 731 (Régime Général des Transports Routiers) Rodange, Gare routière 18:29 > Saulnes, Place 18:58 | france D (TGL) Haut Place Darche 18:07 > Gare de Longwy 18:49
+  other bus number, kept apart: luxembourg 732 (Régime Général des Transports Routiers) St. Charles, Eglise 6:16 > Rodange, Gare routière 6:54 | france SN (TGL) Gare de Longwy 6:31 > Pôle Europe 6:48
+  other bus number, kept apart: luxembourg 732 (Régime Général des Transports Routiers) St. Charles, Eglise 8:46 > Rodange, Gare routière 9:24 | france D (TGL) Haut Place Darche 9:02 > Gare de Longwy 9:39
+  other bus number, kept apart: luxembourg 731 (Régime Général des Transports Routiers) Rodange, Gare routière 17:29 > Saulnes, Place 17:58 | france D (TGL) Haut Place Darche 17:07 > Gare de Longwy 17:50
+  other bus number, kept apart: luxembourg 732 (Régime Général des Transports Routiers) Rodange, Gare routière 10:56 > St. Charles, Eglise 11:29 | france C (TGL) Europe 11:10 > Bertin 12:11
+  other bus number, kept apart: luxembourg 732 (Régime Général des Transports Routiers) Rodange, Gare routière 15:56 > St. Charles, Eglise 16:33 | france SN (TGL) Pôle Europe 16:00 > Pôle Europe 16:38
+  other bus number, kept apart: luxembourg 732 (Régime Général des Transports Routiers) Rodange, Gare routière 17:56 > St. Charles, Eglise 18:33 | france C (TGL) Bel Arbre 18:15 > Bertin 19:13
+  other bus number, kept apart: luxembourg 732 (Régime Général des Transports Routiers) St. Charles, Eglise 7:16 > Rodange, Gare routière 7:54 | france C (TGL) Bertin 6:35 > Europe 7:41
+  other bus number, kept apart: luxembourg 732 (Régime Général des Transports Routiers) St. Charles, Eglise 9:51 > Rodange, Gare routière 10:26 | france C (TGL) Bertin 9:10 > Europe 10:11
+  other bus number, kept apart: luxembourg 732 (Régime Général des Transports Routiers) St. Charles, Eglise 16:46 > Rodange, Gare routière 17:24 | france C (TGL) Bertin 16:05 > Europe 17:10
+  other bus number, kept apart: luxembourg 732 (Régime Général des Transports Routiers) St. Charles, Eglise 16:46 > Rodange, Gare routière 17:24 | france SN (TGL) Pôle Europe 16:43 > Pôle Europe 17:19
+  other bus number, kept apart: luxembourg 732 (Régime Général des Transports Routiers) St. Charles, Eglise 17:46 > Rodange, Gare routière 18:24 | france B (TGL) I.U.T. - Plaine de Jeux 17:08 > Gare de Longwy 18:00
+  other bus number, kept apart: luxembourg 732 (Régime Général des Transports Routiers) St. Charles, Eglise 18:51 > Rodange, Gare routière 19:26 | france SN (TGL) Pôle Europe 18:47 > Pôle Europe 19:23
+  other bus number, kept apart: luxembourg 731 (Régime Général des Transports Routiers) Rodange, Gare routière 14:29 > Saulnes, Place 14:54 | france A (TGL) Pôle Europe 14:32 > Rte de Chénieres 15:06
+  other bus number, kept apart: luxembourg 731 (Régime Général des Transports Routiers) Rodange, Gare routière 16:29 > Saulnes, Place 16:58 | france D (TGL) Haut Place Darche 16:07 > Gare de Longwy 16:46
+  other bus number, kept apart: luxembourg 731 (Régime Général des Transports Routiers) Rodange, Gare routière 17:59 > Saulnes, Place 18:28 | france C (TGL) Bel Arbre 18:15 > Bertin 19:13
+  other bus number, kept apart: luxembourg 732 (Régime Général des Transports Routiers) Rodange, Gare routière 6:56 > St. Charles, Eglise 7:33 | france C (TGL) Europe 7:09 > Bertin 8:15
+  other bus number, kept apart: luxembourg 732 (Régime Général des Transports Routiers) Rodange, Gare routière 6:56 > St. Charles, Eglise 7:33 | france B (TGL) Condé 7:24 > Gare de Longwy 7:49
+  other bus number, kept apart: luxembourg 604 (Régime Général des Transports Routiers) Cantebonne, Libération 7:03 > Luxembourg/Centre, Monterey 8:13 | france 57R052 (Fluo Grand Est 57) FOCH 6:30 > ESCH SUR ALZETTE - Gare Belval Université 7:35
+  other bus number, kept apart: luxembourg 732 (Régime Général des Transports Routiers) St. Charles, Eglise 7:16 > Rodange, Gare routière 7:54 | france A (TGL) LE FAIL 7:06 > Pôle Europe 7:46
+  other bus number, kept apart: luxembourg 732 (Régime Général des Transports Routiers) St. Charles, Eglise 7:16 > Rodange, Gare routière 7:54 | france LD1 (TGL) Moulaine 7:10 > Parking Lycée Mézieres 7:40
+  other bus number, kept apart: luxembourg 732 (Régime Général des Transports Routiers) St. Charles, Eglise 7:16 > Rodange, Gare routière 7:54 | france R3F1 (TGL) Moulaine 6:55 > College Léodile Bera 7:38
+  other bus number, kept apart: luxembourg 732 (Régime Général des Transports Routiers) St. Charles, Eglise 8:16 > Rodange, Gare routière 8:54 | france C (TGL) Bertin 7:30 > Europe 8:40
+  other bus number, kept apart: luxembourg 732 (Régime Général des Transports Routiers) St. Charles, Eglise 10:51 > Rodange, Gare routière 11:26 | france E (TGL) Haut Place Darche 11:07 > Gare de Longwy 11:44
+  other bus number, kept apart: luxembourg 732 (Régime Général des Transports Routiers) St. Charles, Eglise 11:51 > Rodange, Gare routière 12:26 | france E (TGL) Haut Place Darche 12:07 > Gare de Longwy 12:44
+  other bus number, kept apart: luxembourg 732 (Régime Général des Transports Routiers) St. Charles, Eglise 17:46 > Rodange, Gare routière 18:24 | france C (TGL) Bertin 17:05 > Bel Arbre 18:07
+  other bus number, kept apart: luxembourg 732 (Régime Général des Transports Routiers) St. Charles, Eglise 17:46 > Rodange, Gare routière 18:24 | france E (TGL) Gare de Longwy 18:01 > Haut Place Darche 18:38
+  other bus number, kept apart: luxembourg 731 (Régime Général des Transports Routiers) Rodange, Gare routière 12:29 > Saulnes, Place 12:54 | france D (TGL) Haut Place Darche 12:07 > Gare de Longwy 12:48
+  other bus number, kept apart: luxembourg 731 (Régime Général des Transports Routiers) Rodange, Gare routière 15:29 > Saulnes, Place 15:54 | france A (TGL) Pôle Europe 15:33 > Rte de Chénieres 16:07
+  other bus number, kept apart: luxembourg 731 (Régime Général des Transports Routiers) Rodange, Gare routière 15:59 > Saulnes, Place 16:28 | france R3F4 (TGL) College Léodile Bera 16:00 > Villers RN 16:40
+  other bus number, kept apart: luxembourg 732 (Régime Général des Transports Routiers) Rodange, Gare routière 10:56 > St. Charles, Eglise 11:29 | france B (TGL) I.U.T. - Plaine de Jeux 11:12 > Gare de Longwy 11:54
+  other bus number, kept apart: luxembourg 732 (Régime Général des Transports Routiers) Rodange, Gare routière 11:56 > St. Charles, Eglise 12:29 | france R3F1 (TGL) College Léodile Bera 12:05 > HAUCOURT-MOULAINE - Lamartine 12:49
+  other bus number, kept apart: luxembourg 732 (Régime Général des Transports Routiers) Rodange, Gare routière 12:56 > St. Charles, Eglise 13:29 | france B (TGL) Gare de Longwy 13:16 > I.U.T. - Plaine de Jeux 13:54
+  other bus number, kept apart: luxembourg 732 (Régime Général des Transports Routiers) Rodange, Gare routière 16:26 > St. Charles, Eglise 17:03 | france SN (TGL) Pôle Europe 16:29 > Pôle Europe 17:07
+  other bus number, kept apart: luxembourg 732 (Régime Général des Transports Routiers) Rodange, Gare routière 16:56 > St. Charles, Eglise 17:33 | france B (TGL) I.U.T. - Plaine de Jeux 17:08 > Gare de Longwy 18:00
+  other bus number, kept apart: luxembourg 732 (Régime Général des Transports Routiers) Rodange, Gare routière 16:56 > St. Charles, Eglise 17:33 | france B (TGL) Gare de Longwy 17:05 > I.U.T. - Plaine de Jeux 17:43
+  other bus number, kept apart: luxembourg 732 (Régime Général des Transports Routiers) Rodange, Gare routière 16:56 > St. Charles, Eglise 17:33 | france R3F1 (TGL) College Léodile Bera 17:05 > Moulaine 17:53
+  other bus number, kept apart: luxembourg 732 (Régime Général des Transports Routiers) Rodange, Gare routière 16:56 > St. Charles, Eglise 17:33 | france SN (TGL) Pôle Europe 16:59 > Pôle Europe 17:37
+  other bus number, kept apart: luxembourg 732 (Régime Général des Transports Routiers) Rodange, Gare routière 17:26 > St. Charles, Eglise 18:03 | france E (TGL) Haut Place Darche 17:10 > Gare de Longwy 17:47
+  other bus number, kept apart: luxembourg 732 (Régime Général des Transports Routiers) Rodange, Gare routière 17:56 > St. Charles, Eglise 18:33 | france SN (TGL) Pôle Europe 17:59 > Pôle Europe 18:37
+  other bus number, kept apart: luxembourg 732 (Régime Général des Transports Routiers) Rodange, Gare routière 18:26 > St. Charles, Eglise 19:03 | france SN (TGL) Pôle Europe 18:28 > Pôle Europe 19:06
+  other bus number, kept apart: luxembourg 604 (Régime Général des Transports Routiers) Cantebonne, Libération 8:48 > Luxembourg/Centre, Monterey 9:58 | france 57R046 (Fluo Grand Est 57) METZ - Gare Routiere 7:00 > AUDUN-LE-TICHE - Place Du Chateau 9:02
+  other bus number, kept apart: luxembourg 508 (Régime Général des Transports Routiers) Ottange, Pl. de Montcontour 6:55 > Luxembourg, Gare Rocade 7:43 | france 53 (Keolis Thionville Fensch) College Marie Curie 6:23 > Cité St Paul 7:00
+  other bus number, kept apart: luxembourg 601 (Régime Général des Transports Routiers) Ottange, Pl. de Montcontour 8:10 > Luxembourg/Centre, Monterey 8:56 | france 51 (Keolis Thionville Fensch) Foch Liberté E 7:33 > Cité St Paul 8:14
+  other bus number, kept apart: luxembourg 732 (Régime Général des Transports Routiers) St. Charles, Eglise 6:16 > Rodange, Gare routière 6:54 | france A (TGL) Rte de Chénieres 6:18 > Pôle Europe 6:52
+  other bus number, kept apart: luxembourg 732 (Régime Général des Transports Routiers) St. Charles, Eglise 7:16 > Rodange, Gare routière 7:54 | france SN (TGL) Pôle Europe 7:10 > Pôle Europe 7:48
+  other bus number, kept apart: luxembourg 732 (Régime Général des Transports Routiers) St. Charles, Eglise 7:46 > Rodange, Gare routière 8:24 | france SN (TGL) Pôle Europe 7:40 > Pôle Europe 8:18
+  other bus number, kept apart: luxembourg 732 (Régime Général des Transports Routiers) St. Charles, Eglise 8:46 > Rodange, Gare routière 9:24 | france SN (TGL) Pôle Europe 8:40 > Pôle Europe 9:18
+  other bus number, kept apart: luxembourg 732 (Régime Général des Transports Routiers) St. Charles, Eglise 9:51 > Rodange, Gare routière 10:26 | france D (TGL) Haut Place Darche 10:02 > Gare de Longwy 10:39
+  other bus number, kept apart: luxembourg 732 (Régime Général des Transports Routiers) St. Charles, Eglise 10:51 > Rodange, Gare routière 11:26 | france D (TGL) Haut Place Darche 11:02 > Gare de Longwy 11:39
+  other bus number, kept apart: luxembourg 732 (Régime Général des Transports Routiers) St. Charles, Eglise 11:51 > Rodange, Gare routière 12:26 | france D (TGL) Haut Place Darche 12:07 > Gare de Longwy 12:48
+  other bus number, kept apart: luxembourg 732 (Régime Général des Transports Routiers) St. Charles, Eglise 12:51 > Rodange, Gare routière 13:26 | france A (TGL) Rte de Chénieres 12:50 > Pôle Europe 13:24
+  other bus number, kept apart: luxembourg 732 (Régime Général des Transports Routiers) St. Charles, Eglise 12:51 > Rodange, Gare routière 13:26 | france E (TGL) Gare de Longwy 13:06 > Haut Place Darche 13:43
+== friday: 12 joined trips with 57 hops take the place of 116 trips of luxembourg and 53 of france; 0 hops not covered; places where the joined trip changes station 0; 1,392 bytes
+
+== saturday: trips per border section, both directions (luxembourg's feed, france's feed, joined)
+  bus     38    0    38   Audun-le-Tiche, Cimetière - Belval (Université), Gare routière
+  bus     77    0    77   Audun-le-Tiche, Gare routière - Esch-sur-Alzette, Terres Rouges
+  bus     38    0    38   Audun-le-Tiche, Résidence Vian - Belval (Université), Gare routière
+  bus     36    0    36   Belvaux, Grenz - Rédange, Douane
+  bus      0    8     8   CLOS DE VALER - Ottange, Cité St. Paul
+  bus     33    0    33   Differdange, Vesquenhaff - Hussigny, Mines
+  bus     66    0    66   Dudelange, Greisendall - Volmerange-les-Mines, Gare routière
+  bus     94    0    94   Dudelange, Schlakemillen - Volmerange-les-Mines, Gare routière
+  bus     67    0    67   Gasperich, Gerhard Mercator - Metzange, P+R Metzange
+  bus      5    0     5   Kirchberg, Hôpital - Metzange, P+R Metzange
+  bus     34    0    34   Longlaville, Rue des Fleurs - Rodange, Frontière
+  bus     10    0    10   Louvigny (F), Gare routière TGV Lorraine - Luxembourg, Gare Centrale routière
+  bus     47    0    47   Luxembourg, Gare Rocade - Metzange, P+R Metzange
+  bus     31    0    31   Mt.St.Martin, Auchan - Rodange, Fonderie
+  bus     18    0    18   Ottange, Cité St. Paul - Rumelange, Märtyrerstrooss
+  bus     18    0    18   Ottange, Transformateur - Rumelange, A Wiendelen
+  rail    18    0    18   Audun-le-Tiche, Gare - Esch-sur-Alzette, Gare
+  rail    16   16    16   Bettembourg, Gare - Hettange-Grande, Gare SNCF
+  rail    27   27    27   Bettembourg, Gare - Thionville, Gare
+  rail    78    0    78   Dudelange (Usines), Gare - Volmerange-les-Mines, Gare
+  rail     8    8     8   Longwy, Gare - Rodange, Gare
+  rail    15   15    15   Luxembourg, Gare Centrale - Thionville, Gare
+== saturday: doubtful, 166
+  other bus number, kept apart: luxembourg 731 (Régime Général des Transports Routiers) Saulnes, Place 7:32 > Rodange, Gare routière 8:01 | france C (TGL) Bertin 6:50 > Europe 7:51
+  other bus number, kept apart: luxembourg 731 (Régime Général des Transports Routiers) Rodange, Gare routière 17:29 > Saulnes, Place 17:58 | france C (TGL) Europe 17:40 > Bertin 18:41
+  other bus number, kept apart: luxembourg 732 (Régime Général des Transports Routiers) Rodange, Gare routière 11:56 > St. Charles, Eglise 12:29 | france B (TGL) I.U.T. - Plaine de Jeux 12:08 > Gare de Longwy 12:45
+  other bus number, kept apart: luxembourg 731 (Régime Général des Transports Routiers) Saulnes, Place 8:32 > Rodange, Gare routière 9:01 | france C (TGL) Bertin 7:47 > Europe 8:53
+  other bus number, kept apart: luxembourg 731 (Régime Général des Transports Routiers) Rodange, Gare routière 16:29 > Saulnes, Place 16:58 | france D (TGL) Haut Place Darche 16:10 > Gare de Longwy 16:49
+  other bus number, kept apart: luxembourg 732 (Régime Général des Transports Routiers) Rodange, Gare routière 14:56 > St. Charles, Eglise 15:29 | france E (TGL) Haut Place Darche 14:43 > Gare de Longwy 15:20
+  other bus number, kept apart: luxembourg 732 (Régime Général des Transports Routiers) Rodange, Gare routière 15:56 > St. Charles, Eglise 16:33 | france C (TGL) Europe 16:10 > Bertin 17:16
+  other bus number, kept apart: luxembourg 732 (Régime Général des Transports Routiers) Rodange, Gare routière 15:56 > St. Charles, Eglise 16:33 | france SN (TGL) Pôle Europe 16:00 > Pôle Europe 16:38
+  other bus number, kept apart: luxembourg 732 (Régime Général des Transports Routiers) St. Charles, Eglise 9:51 > Rodange, Gare routière 10:26 | france C (TGL) Bertin 9:10 > Europe 10:11
+  other bus number, kept apart: luxembourg 732 (Régime Général des Transports Routiers) St. Charles, Eglise 16:46 > Rodange, Gare routière 17:24 | france SN (TGL) Pôle Europe 16:43 > Pôle Europe 17:19
+  other bus number, kept apart: luxembourg 732 (Régime Général des Transports Routiers) St. Charles, Eglise 18:51 > Rodange, Gare routière 19:26 | france SN (TGL) Pôle Europe 18:47 > Pôle Europe 19:23
+  other bus number, kept apart: luxembourg 731 (Régime Général des Transports Routiers) Saulnes, Place 13:32 > Rodange, Gare routière 13:58 | france A (TGL) Rte de Chénieres 13:20 > Pôle Europe 13:55
+  other bus number, kept apart: luxembourg 732 (Régime Général des Transports Routiers) Rodange, Gare routière 10:56 > St. Charles, Eglise 11:29 | france B (TGL) I.U.T. - Plaine de Jeux 11:12 > Gare de Longwy 11:49
+  other bus number, kept apart: luxembourg 732 (Régime Général des Transports Routiers) Rodange, Gare routière 14:56 > St. Charles, Eglise 15:29 | france B (TGL) I.U.T. - Plaine de Jeux 15:05 > Gare de Longwy 15:42
+  other bus number, kept apart: luxembourg 732 (Régime Général des Transports Routiers) Rodange, Gare routière 16:56 > St. Charles, Eglise 17:33 | france SN (TGL) Pôle Europe 16:59 > Pôle Europe 17:37
+  other bus number, kept apart: luxembourg 732 (Régime Général des Transports Routiers) Rodange, Gare routière 17:56 > St. Charles, Eglise 18:33 | france SN (TGL) Pôle Europe 17:59 > Pôle Europe 18:37
+  other bus number, kept apart: luxembourg 604 (Régime Général des Transports Routiers) Cantebonne, Libération 16:18 > Luxembourg/Centre, Monterey 17:11 | france 052 (Keolis Thionville Fensch) Foch Fluo 15:45 > Douane - Rédange 16:45
+  other bus number, kept apart: luxembourg 606 (Régime Général des Transports Routiers) Luxembourg/Centre, Monterey 17:14 > Hussigny, Place de l'Eglise 18:11 | france C (TGL) Europe 17:40 > Bertin 18:41
+  other bus number, kept apart: luxembourg 508 (Régime Général des Transports Routiers) Ottange, Pl. de Montcontour 11:55 > Luxembourg, Gare Rocade 12:32 | france 53 (Keolis Thionville Fensch) College Marie Curie 11:30 > Cité St Paul 12:00
+  other bus number, kept apart: luxembourg 732 (Régime Général des Transports Routiers) St. Charles, Eglise 7:46 > Rodange, Gare routière 8:24 | france D (TGL) Haut Place Darche 7:55 > Gare de Longwy 8:32
+  other bus number, kept apart: luxembourg 732 (Régime Général des Transports Routiers) St. Charles, Eglise 7:46 > Rodange, Gare routière 8:24 | france SN (TGL) Pôle Europe 7:40 > Pôle Europe 8:18
+  other bus number, kept apart: luxembourg 732 (Régime Général des Transports Routiers) St. Charles, Eglise 8:46 > Rodange, Gare routière 9:24 | france SN (TGL) Pôle Europe 8:40 > Pôle Europe 9:18
+  other bus number, kept apart: luxembourg 732 (Régime Général des Transports Routiers) St. Charles, Eglise 12:51 > Rodange, Gare routière 13:26 | france E (TGL) Haut Place Darche 13:08 > Gare de Longwy 13:45
+  other bus number, kept apart: luxembourg 732 (Régime Général des Transports Routiers) St. Charles, Eglise 17:46 > Rodange, Gare routière 18:24 | france E (TGL) Haut Place Darche 18:05 > Gare de Longwy 18:42
+  other bus number, kept apart: luxembourg 731 (Régime Général des Transports Routiers) Saulnes, Place 9:32 > Rodange, Gare routière 9:58 | france SN (TGL) Pôle Europe 9:23 > Pôle Europe 9:59
+  other bus number, kept apart: luxembourg 731 (Régime Général des Transports Routiers) Saulnes, Place 10:32 > Rodange, Gare routière 10:58 | france SN (TGL) Pôle Europe 10:23 > Pôle Europe 10:59
+  other bus number, kept apart: luxembourg 731 (Régime Général des Transports Routiers) Rodange, Gare routière 16:29 > Saulnes, Place 16:58 | france SN (TGL) Pôle Europe 16:29 > Pôle Europe 17:07
+  other bus number, kept apart: luxembourg 731 (Régime Général des Transports Routiers) Rodange, Gare routière 18:29 > Saulnes, Place 18:58 | france SN (TGL) Pôle Europe 18:28 > Pôle Europe 19:06
+  other bus number, kept apart: luxembourg 732 (Régime Général des Transports Routiers) Rodange, Gare routière 6:56 > St. Charles, Eglise 7:33 | france B (TGL) Gare de Longwy 7:16 > I.U.T. - Plaine de Jeux 7:53
+  other bus number, kept apart: luxembourg 732 (Régime Général des Transports Routiers) Rodange, Gare routière 8:56 > St. Charles, Eglise 9:33 | france D (TGL) Gare de Longwy 8:40 > Haut Place Darche 9:19
+  other bus number, kept apart: luxembourg 732 (Régime Général des Transports Routiers) Rodange, Gare routière 10:56 > St. Charles, Eglise 11:29 | france SN (TGL) Pôle Europe 11:01 > Pôle Europe 11:37
+  other bus number, kept apart: luxembourg 732 (Régime Général des Transports Routiers) Rodange, Gare routière 11:56 > St. Charles, Eglise 12:29 | france A (TGL) Rte de Chénieres 12:00 > Pôle Europe 12:35
+  other bus number, kept apart: luxembourg 732 (Régime Général des Transports Routiers) Rodange, Gare routière 13:56 > St. Charles, Eglise 14:29 | france A (TGL) Pôle Europe 14:00 > Rte de Chénieres 14:35
+  other bus number, kept apart: luxembourg 732 (Régime Général des Transports Routiers) Rodange, Gare routière 16:56 > St. Charles, Eglise 17:33 | france B (TGL) Gare de Longwy 17:21 > I.U.T. - Plaine de Jeux 17:58
+  other bus number, kept apart: luxembourg 642 (Régime Général des Transports Routiers) Esch-sur-Alzette, Gare routière 12:50 > Rédange, Mairie 13:08 | france 052 (Keolis Thionville Fensch) Douane - Rédange 13:06 > Foch Fluo 14:04
+  other bus number, kept apart: luxembourg 642 (Régime Général des Transports Routiers) Esch-sur-Alzette, Gare routière 12:50 > Rédange, Mairie 13:08 | france 57R052 (Fluo Grand Est 57) Douane - Rédange 13:06 > FOCH 14:01
+  other bus number, kept apart: luxembourg 551 (Régime Général des Transports Routiers) Foetz, Am Butterbrill 13:01 > Thionville, Foch Kiosque 14:01 | france 57R052 (Fluo Grand Est 57) Douane - Rédange 13:06 > FOCH 14:01
+  other bus number, kept apart: luxembourg 732 (Régime Général des Transports Routiers) St. Charles, Eglise 9:51 > Rodange, Gare routière 10:26 | france A (TGL) Pôle Europe 9:45 > Rte de Chénieres 10:20
+  other bus number, kept apart: luxembourg 732 (Régime Général des Transports Routiers) St. Charles, Eglise 11:51 > Rodange, Gare routière 12:26 | france E (TGL) Gare de Longwy 12:02 > Haut Place Darche 12:38
+  other bus number, kept apart: luxembourg 732 (Régime Général des Transports Routiers) St. Charles, Eglise 12:51 > Rodange, Gare routière 13:26 | france B (TGL) Gare de Longwy 12:46 > I.U.T. - Plaine de Jeux 13:23
+  other bus number, kept apart: luxembourg 732 (Régime Général des Transports Routiers) St. Charles, Eglise 12:51 > Rodange, Gare routière 13:26 | france D (TGL) Haut Place Darche 12:55 > Gare de Longwy 13:34
+  other bus number, kept apart: luxembourg 732 (Régime Général des Transports Routiers) St. Charles, Eglise 14:51 > Rodange, Gare routière 15:26 | france SN (TGL) Pôle Europe 14:49 > Pôle Europe 15:25
+  other bus number, kept apart: luxembourg 732 (Régime Général des Transports Routiers) St. Charles, Eglise 16:46 > Rodange, Gare routière 17:24 | france B (TGL) I.U.T. - Plaine de Jeux 16:35 > Gare de Longwy 17:12
+  other bus number, kept apart: luxembourg 732 (Régime Général des Transports Routiers) St. Charles, Eglise 17:46 > Rodange, Gare routière 18:24 | france A (TGL) Pôle Europe 18:10 > Rte de Chénieres 18:45
+  other bus number, kept apart: luxembourg 731 (Régime Général des Transports Routiers) Saulnes, Place 11:32 > Rodange, Gare routière 11:58 | france C (TGL) Europe 11:25 > Bertin 12:26
+  other bus number, kept apart: luxembourg 703 (Régime Général des Transports Routiers) Mt.St.Martin, Auchan PED 12:30 > Luxembourg/Centre, Monterey 13:15 | france D (TGL) Gare de Longwy 12:10 > Haut Place Darche 12:49
+  other bus number, kept apart: luxembourg 732 (Régime Général des Transports Routiers) Rodange, Gare routière 6:56 > St. Charles, Eglise 7:33 | france SN (TGL) Pôle Europe 6:59 > Pôle Europe 7:35
+  other bus number, kept apart: luxembourg 732 (Régime Général des Transports Routiers) Rodange, Gare routière 7:56 > St. Charles, Eglise 8:33 | france A (TGL) Rte de Chénieres 7:36 > Pôle Europe 8:11
+  other bus number, kept apart: luxembourg 732 (Régime Général des Transports Routiers) Rodange, Gare routière 7:56 > St. Charles, Eglise 8:33 | france E (TGL) Haut Place Darche 7:47 > Gare de Longwy 8:24
+  other bus number, kept apart: luxembourg 732 (Régime Général des Transports Routiers) Rodange, Gare routière 7:56 > St. Charles, Eglise 8:33 | france SN (TGL) Pôle Europe 7:59 > Pôle Europe 8:35
+  other bus number, kept apart: luxembourg 732 (Régime Général des Transports Routiers) Rodange, Gare routière 8:56 > St. Charles, Eglise 9:33 | france SN (TGL) Pôle Europe 9:06 > Pôle Europe 9:44
+  other bus number, kept apart: luxembourg 732 (Régime Général des Transports Routiers) Rodange, Gare routière 10:56 > St. Charles, Eglise 11:29 | france C (TGL) Bertin 10:10 > Europe 11:16
+  other bus number, kept apart: luxembourg 732 (Régime Général des Transports Routiers) Rodange, Gare routière 10:56 > St. Charles, Eglise 11:29 | france D (TGL) Haut Place Darche 11:10 > Gare de Longwy 11:49
+  other bus number, kept apart: luxembourg 732 (Régime Général des Transports Routiers) Rodange, Gare routière 11:56 > St. Charles, Eglise 12:29 | france SN (TGL) Pôle Europe 12:03 > Pôle Europe 12:39
+  other bus number, kept apart: luxembourg 732 (Régime Général des Transports Routiers) Rodange, Gare routière 13:56 > St. Charles, Eglise 14:29 | france B (TGL) Gare de Longwy 14:21 > I.U.T. - Plaine de Jeux 14:58
+  other bus number, kept apart: luxembourg 732 (Régime Général des Transports Routiers) Rodange, Gare routière 14:56 > St. Charles, Eglise 15:29 | france SN (TGL) Pôle Europe 15:05 > Pôle Europe 15:43
+  other bus number, kept apart: luxembourg 732 (Régime Général des Transports Routiers) Rodange, Gare routière 15:56 > St. Charles, Eglise 16:33 | france D (TGL) Haut Place Darche 16:10 > Gare de Longwy 16:49
+  other bus number, kept apart: luxembourg 732 (Régime Général des Transports Routiers) Rodange, Gare routière 17:56 > St. Charles, Eglise 18:33 | france B (TGL) I.U.T. - Plaine de Jeux 18:05 > Gare de Longwy 18:42
+  other bus number, kept apart: luxembourg 604 (Régime Général des Transports Routiers) Cantebonne, Libération 5:48 > Luxembourg/Centre, Monterey 6:41 | france 57R046 (Fluo Grand Est 57) AUDUN-LE-TICHE - Place Du Chateau 6:00 > METZ - Gare Routiere 8:16
+  other bus number, kept apart: luxembourg 604 (Régime Général des Transports Routiers) Cantebonne, Libération 9:18 > Luxembourg/Centre, Monterey 10:11 | france C (TGL) Bertin 9:10 > Europe 10:11
+== saturday: 2 joined trips with 9 hops take the place of 58 trips of luxembourg and 10 of france; 0 hops not covered; places where the joined trip changes station 0; 1,040 bytes
+
+== sunday: trips per border section, both directions (luxembourg's feed, france's feed, joined)
+  bus     31    0    31   Dudelange, Greisendall - Volmerange-les-Mines, Gare routière
+  bus     31    0    31   Dudelange, Schlakemillen - Volmerange-les-Mines, Gare routière
+  bus     11    0    11   Louvigny (F), Gare routière TGV Lorraine - Luxembourg, Gare Centrale routière
+  bus     18    0    18   Ottange, Cité St. Paul - Rumelange, Märtyrerstrooss
+  bus     18    0    18   Ottange, Transformateur - Rumelange, A Wiendelen
+  rail    11   12    12   Bettembourg, Gare - Hettange-Grande, Gare SNCF
+  rail    21   21    21   Bettembourg, Gare - Thionville, Gare
+  rail     2    0     2   Dudelange (Usines), Gare - Volmerange-les-Mines, Gare
+  rail     0    2     2   Luxembourg, Gare Centrale - Metz
+  rail    17   15    17   Luxembourg, Gare Centrale - Thionville, Gare
+== sunday: doubtful, 9
+  660 s between, longer than a seam: luxembourg RB (Chemins de Fer Luxembourgeois) Athus, Gare 15:35 > Luxembourg, Gare Centrale 16:10 | france 803B (SNCF VOYAGEURS) Luxembourg 16:21 > Paris Est 18:44
+  360 s between, longer than a seam: luxembourg RE (Chemins de Fer Luxembourgeois) Troisvierges, Gare 15:05 > Luxembourg, Gare Centrale 16:15 | france 803B (SNCF VOYAGEURS) Luxembourg 16:21 > Paris Est 18:44
+  240 s between, longer than a seam: luxembourg RB (Chemins de Fer Luxembourgeois) Wasserbillig, Gare 15:35 > Luxembourg, Gare Centrale 16:17 | france 803B (SNCF VOYAGEURS) Luxembourg 16:21 > Paris Est 18:44
+  480 s between, longer than a seam: france 803B (SNCF VOYAGEURS) Paris Est 15:24 > Luxembourg 17:37 | luxembourg RB (Chemins de Fer Luxembourgeois) Luxembourg, Gare Centrale 17:45 > Kleinbettingen, Gare 18:04
+  300 s between, longer than a seam: france 803B (SNCF VOYAGEURS) Paris Est 15:24 > Luxembourg 17:37 | luxembourg RB (Chemins de Fer Luxembourgeois) Luxembourg, Gare Centrale 17:42 > Wasserbillig, Gare 18:24
+  420 s between, longer than a seam: france 803B (SNCF VOYAGEURS) Paris Est 15:24 > Luxembourg 17:37 | luxembourg RE (Chemins de Fer Luxembourgeois) Luxembourg, Gare Centrale 17:44 > Troisvierges, Gare 18:54
+  300 s between, longer than a seam: france C50 (SNCF VOYAGEURS) Metz 11:44 > Luxembourg 12:45 | luxembourg RB (Chemins de Fer Luxembourgeois) Luxembourg, Gare Centrale 12:50 > Athus, Gare 13:25
+  480 s between, longer than a seam: france C50 (SNCF VOYAGEURS) Metz 11:44 > Luxembourg 12:45 | luxembourg RB (Chemins de Fer Luxembourgeois) Luxembourg, Gare Centrale 12:53 > Diekirch, Gare 13:40
+  other kind of train, 0 s between, not joined: france C50 (SNCF VOYAGEURS) Metz 11:44 > Luxembourg 12:45 | luxembourg RB (Chemins de Fer Luxembourgeois) Luxembourg, Gare Centrale 12:45 > Kleinbettingen, Gare 13:04
+== sunday: 0 joined trips with 0 hops take the place of 47 trips of luxembourg and 0 of france; 0 hops not covered; places where the joined trip changes station 0; 872 bytes

@@ -2,12 +2,15 @@
 
 Usage:
   python3 -I prep/select_service_days.py <database_file> <temporary_folder> \
-      weekday=<days> friday=<days> saturday=<days> sunday=<days>      with <days> = <date>[+<fill_date>][/<train_date>]
+      weekday=<days> friday=<days> saturday=<days> sunday=<days>      with <days> = <date>[+<fill_date>[:<operator>]][/<train_date>]
 
 Dates are written YYYYMMDD. A kind of day takes every trip that starts on <date>.
-With +<fill_date>, the trips of <fill_date> are added for every route that has no trip at all
-on <date> (the feed loses whole routes and operators towards its end, and a few are missing at
-its start). A filled trip that repeats a trip of <date> hop for hop is left out.
+With +<fill_date>, a route that has no trip or only a few leftovers on <date> takes the trips of <fill_date> instead,
+unless its stops are still served about as often: then the network changed (thinned_lines.py; the feed loses whole routes
+and operators towards its end). A filled trip that repeats a trip of <date> hop for hop is left out.
+With :<operator>, a name as in agency.txt, only the routes of that operator are filled: a Saturday can then stand in for a
+working day of an operator that runs the same on both, without the night buses of others. Filled are all routes of the operator without
+any trip on <date>; the comparison of thinned_lines.py is left out, because it needs a fill date of the same kind of day.
 
 Creates in the database:
   service_day_choice(kind, service_date, fill_date, train_date)
@@ -26,14 +29,23 @@ A hop is one ride of one trip from a station to the next station it serves. A st
 parent station, or the stop itself if it has none. Rules, as in the starter:
   - flags bit 0 (value 1): boarding allowed at the departure (pickup_type is not 1);
     flags bit 1 (value 2): alighting allowed at the arrival (drop_off_type is not 1);
+  - two trips that are one vehicle, cut where nobody gets on or off, become one (cut_trips.py);
+  - a stop that the feed puts in a wrong place counts where it belongs, or is left out (wrong_places.py);
   - hops between two platforms of the same station are dropped;
   - hops that arrive before they leave are dropped;
   - hops leaving at 72:00:00 or later are dropped.
 """
+import os
 import sys
 import time
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
 import duckdb
+
+from cut_trips import join
+from thinned_lines import fill
+from wrong_places import correct
 
 KINDS = ["weekday", "friday", "saturday", "sunday"]
 LATEST_DEPARTURE_SECONDS = 72 * 3600
@@ -41,17 +53,19 @@ RAIL, BUS = 2, 3
 RAIL_LINE_NAME = "^(S|RE|RB|RS|IRE|MEX|R|RT|IC|ICE|FEX)[0-9]+[A-Z]?$"
 
 database_file, temporary_folder = sys.argv[1:3]
-choices = {}
+choices, fill_operators = {}, {}
 for argument in sys.argv[3:]:
     kind, dates = argument.split("=")
     local_dates, _, train_date = dates.partition("/")
     service_date, _, fill_date = local_dates.partition("+")
+    fill_date, _, fill_operator = fill_date.partition(":")
     choices[kind] = (service_date, fill_date or None, train_date or None)
+    fill_operators[kind] = fill_operator
 assert sorted(choices) == sorted(KINDS), f"give exactly these kinds: {KINDS}"
 
 started = time.time()
 connection = duckdb.connect(database_file)
-connection.execute("PRAGMA memory_limit='5GB'")
+connection.execute(f"PRAGMA memory_limit='{os.environ.get('PREP_MEMORY', '5GB')}'")
 connection.execute("PRAGMA threads=2")
 connection.execute(f"PRAGMA temp_directory='{temporary_folder}'")
 connection.execute("PRAGMA preserve_insertion_order=false")
@@ -84,6 +98,7 @@ connection.execute(
         HAVING count(DISTINCT b.stop_id) FILTER (WHERE r.stop_id IS NOT NULL) >= 0.3 * count(DISTINCT b.stop_id)"""
 )
 print("bus routes that stand in for a train:", connection.execute("SELECT count(*) FROM replacement_routes").fetchone()[0])
+connection.execute("DELETE FROM trips WHERE contains(trip_id, '#') AND trip_id NOT IN (SELECT trip_id FROM stop_times)")      # trips split by an earlier run (wrong_places.py)
 connection.execute(
     f"""CREATE OR REPLACE TEMP TABLE date_trips AS
        SELECT a.date, t.trip_id, t.route_id, r.route_type::INTEGER AS route_type, r.agency_id,
@@ -103,25 +118,25 @@ for kind in KINDS:
             f"""INSERT INTO service_day_trips
                 SELECT '{kind}', trip_id, route_type, agency_id, false FROM date_trips WHERE date = '{train_date}' AND with_trains"""
         )
-    if fill_date:
-        connection.execute(
-            f"""INSERT INTO service_day_trips
-                SELECT '{kind}', trip_id, route_type, agency_id, true FROM date_trips
-                WHERE date = '{fill_date}' {local}
-                  AND route_id NOT IN (SELECT route_id FROM date_trips WHERE date = '{service_date}')"""
-        )
 
 connection.execute(
     "CREATE OR REPLACE TABLE stop_station AS "
     "SELECT stop_id, coalesce(nullif(parent_station,''), stop_id) AS station_id FROM stops"
 )
+fill(connection, choices, fill_operators)                   # lines that the feed loses although nothing replaces them take the fill day's trips
+join(connection)                            # trips cut in two where nobody gets on or off: table joined_trips
+correct(connection)                         # stops in a wrong place: table visit_corrections, and corrected rows of stop_station
 connection.execute(
     f"""
 CREATE OR REPLACE TABLE service_day_hops AS
 WITH events AS (
-  SELECT d.kind, d.trip_id, d.route_type, st.stop_sequence, ss.station_id,
-         st.arrival_seconds, st.departure_seconds, st.can_board, st.can_alight
-  FROM stop_times st JOIN service_day_trips d USING(trip_id) JOIN stop_station ss USING(stop_id)),
+  SELECT d.kind, coalesce(c.new_trip_id, j.into_trip_id, d.trip_id) AS trip_id, d.route_type, st.stop_sequence + coalesce(j.later, 0) AS stop_sequence, coalesce(c.station_id, ss.station_id) AS station_id,
+         coalesce(c.arrival_seconds, st.arrival_seconds) AS arrival_seconds, coalesce(c.departure_seconds, st.departure_seconds) AS departure_seconds,
+         st.can_board, st.can_alight
+  FROM stop_times st JOIN service_day_trips d USING(trip_id) JOIN stop_station ss USING(stop_id)
+       LEFT JOIN visit_corrections c ON c.kind = d.kind AND c.trip_id = d.trip_id AND c.stop_sequence = st.stop_sequence
+       LEFT JOIN joined_trips j ON j.kind = d.kind AND j.trip_id = d.trip_id
+  WHERE c.trip_id IS NULL OR c.station_id IS NOT NULL),
 pairs AS (
   SELECT kind, trip_id, route_type, stop_sequence, station_id AS departure_station_id, departure_seconds, can_board,
          lead(station_id) OVER trip_order AS arrival_station_id,
@@ -136,6 +151,7 @@ WHERE arrival_station_id IS NOT NULL AND arrival_seconds >= departure_seconds
   AND departure_seconds >= 0 AND departure_seconds < {LATEST_DEPARTURE_SECONDS}
 """
 )
+connection.execute("DELETE FROM service_day_trips WHERE (kind, trip_id) IN (SELECT kind, trip_id FROM joined_trips)")
 print("hops cut,", round(time.time() - started), "s", flush=True)
 
 # filled trips that repeat a trip of the service date hop for hop are left out

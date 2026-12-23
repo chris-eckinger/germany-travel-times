@@ -1,0 +1,20 @@
+{
+ "finland": {
+  "stations": "a121a43e8b690a9ea242f23154b85232c08b5f51127d869a5fde4ee3fee335de",
+  "days": {
+   "weekday": "7dacced6ca",
+   "friday": "fce2f52450",
+   "saturday": "497a721aa4",
+   "sunday": "422ef108c0"
+  }
+ },
+ "norway": {
+  "stations": "8c9695478bffe3e120df770e90f0bc220ccc1152c25db4d7ba33249d9522936a",
+  "days": {
+   "weekday": "6294ece9c0",
+   "friday": "2da9b9abeb",
+   "saturday": "70c0325330",
+   "sunday": "d15f97399b"
+  }
+ }
+}

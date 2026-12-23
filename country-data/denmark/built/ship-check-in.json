@@ -1,0 +1,17 @@
+{
+ "rules": [
+  {
+   "operator": "Mols-Linien",
+   "minutes": 10,
+   "source": "https://bornholmslinjen.com/practical-information/getting-on-board"
+  }
+ ],
+ "found": {
+  "Mols-Linien": {
+   "ships": 26,
+   "stops on the way": 0,
+   "of them cut short by the stay": 0,
+   "starts cut short by midnight": 0
+  }
+ }
+}
