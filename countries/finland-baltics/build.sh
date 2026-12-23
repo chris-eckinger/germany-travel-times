@@ -5,7 +5,8 @@
 # Only a build from cleared sources goes to country-data/ (CLEARED_ONLY=1 where a country has others too); a build with any
 # source that is not cleared stays in data/<country>/package-complete, because this repository is public.
 #
-# Needs the programs of the published branch (tried on 5ab3ea4: walking/connect_stops.py, pack_own_tables.py with the whole outline),
+# Needs the programs of the published branch (tried on 8a52ab0 with the join of Finland, f398d01, merged in: walking/connect_stops.py, pack_own_tables.py with the whole outline);
+# Lithuania's station numbers stay only with the steps of prep/ of that version too,
 # Needs data/sources (the files named in sources.json), data/<country>/raw/openstreetmap.osm.pbf and kontur_population.gpkg.
 # The OpenStreetMap file may cover more than the country (the three Baltic states share one): walks then also use paths across
 # the border. CLEARED_ONLY=1 leaves out the timetable files whose licence is not settled.
@@ -24,11 +25,14 @@ for step in $steps; do
   case $step in
     timetable)
       python3 -I $here/merge_sources.py "$country" data/sources "$work/feed.duckdb" ${CLEARED_ONLY:+--cleared-only}
+      python3 -I $here/keep_numbers.py aside "$work/feed.duckdb"
       python3 -I prep/prepare_country.py "$country" "$work/feed.duckdb"
+      python3 -I $here/keep_numbers.py back "$work/feed.duckdb" "$country"
       python3 -I prep/select_service_days.py "$work/feed.duckdb" "$work/tmp" $(setting "' '.join(f'{kind}={day}' for kind, day in value['days'].items())")
       python3 -I $here/drop_doubles.py "$work/feed.duckdb"
+      python3 -I $here/keep_numbers.py mark "$work/feed.duckdb"
       python3 -I $here/german_clock.py "$work/feed.duckdb"
-      python3 -I prep/build_stations.py "$work/feed.duckdb" "$work/tmp" "$data/built"
+      python3 -I $here/keep_numbers.py build "$work/feed.duckdb" "$work/tmp" "$data/built"
       python3 -I prep/build_change_times.py "$work/timetable.zip" "$work/feed.duckdb" "$data/built/change-times.bin"
       python3 -I prep/set_change_times.py "$country" "$work/feed.duckdb" "$data/built" "$data/built/change-times.bin" ;;
     tiles)       # the walking graph, the outline, the tiles in both sizes with their residents, without open water
@@ -45,7 +49,16 @@ for step in $steps; do
       python3 -I $here/land_around.py "$work/land_around.geojson" $(printf '%s/work/land.geojson ' $lands)
       python3 -I walking/connect_stops.py "$work/walk_graph" "$work/own_stations.bin" "$work/land_around.geojson" "$work/connected_graph"
       ${WALKING_TOOL:-walking/target/release/build_walking_tables} "$work/connected_graph" "$work/tiles_on_land/tiles.bin" "$work/own_stations.bin" "$work/walk" --island-component-nodes 10
-      python3 -I walking/check_tables.py "$work/walk" "$work/own_stations.bin" ;;
+      python3 -I walking/check_tables.py "$work/walk" "$work/own_stations.bin"
+      python3 -I walking/make_station_input.py stations "$data/built/stations-before.raw.bin" "$work/own_stations_before.bin"
+      if ! cmp -s "$work/own_stations_before.bin" "$work/own_stations.bin"; then      # trips of year_end/ push no walk out
+        rm -rf "$work/walk_before"
+        python3 -I walking/connect_stops.py "$work/walk_graph" "$work/own_stations_before.bin" "$work/land_around.geojson" "$work/graph_before"
+        ${WALKING_TOOL:-walking/target/release/build_walking_tables} "$work/graph_before" "$work/tiles_on_land/tiles.bin" "$work/own_stations_before.bin" "$work/walk_before" --island-component-nodes 10
+        python3 -I walking/check_tables.py "$work/walk_before" "$work/own_stations_before.bin"
+        python3 -I $here/keep_walks.py "$work/walk" "$work/walk_before"
+        rm -r "$work/graph_before"
+      fi ;;
     pack)        # the four kinds of day need the outline, so they come after the tiles
       for kind in weekday friday saturday sunday; do
         python3 -I prep/build_service_day.py "$work/feed.duckdb" "$work/tmp" $kind "$data/built" "$country" "$country=$work/land.geojson" > "$work/day-$kind.log" 2>&1 &
@@ -55,7 +68,13 @@ for step in $steps; do
       cat "$work"/day-*.log
       ports=$(python3 -I -c "import json; print(' '.join(f'{a},{b}' for a, b in json.load(open('$here/sources.json'))['$country']['ports'].values()))")
       python3 -I walking/border_strip.py pack "$work/walk_graph" "$work/land.geojson" "$work/border-strip.bin" $ports
-      python3 -I $here/pack.py "$country" "$data" ;;
+      python3 -I $here/pack.py "$country" "$data"
+      if [ -e walking/add_terminals.py ] && [ -d "country-data/$country/tiles" ]; then      # from a ship's berth through the terminal to the stops around it
+        rm -rf "$work/terminal_graph"; cp -r "$work/connected_graph" "$work/terminal_graph"
+        python3 -I walking/add_terminals.py passages "$work/terminal_graph" countries/terminals.json
+        python3 -I walking/add_terminals.py own "$work/terminal_graph" countries/terminals.json "country-data/$country/tiles/footpaths.bin" "country-data/$country/built/stations.bin"
+        rm -rf "$work/terminal_graph"
+      fi ;;
     *) echo "unknown step $step"; exit 1 ;;
   esac
 done

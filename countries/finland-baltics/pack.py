@@ -45,8 +45,11 @@ for name in ("border-strip.bin", "timetable.zip"):
     shutil.copy(f"{work}/{name}", package)
 
 # tiles with their walks, without walks over the sea or of 18.2 hours and more
+# Without the whole outline a path on the other bank of a border river counts as sea, so a tile that was joined to it gets straight walks to the
+# stops on its own side. On the Torne and Muonio rivers that is right: with it, 1.4 km to a stop became a day's walk through Sweden and over a bridge.
+outline = [] if country in ("finland", "estonia") else [f"{work}/outline.geojson"]
 subprocess.run([sys.executable, "-I", os.path.join(HERE, "..", "..", "walking", "pack_own_tables.py"), f"{work}/tiles_on_land", f"{work}/walk", output,
-                f"{work}/connected_graph", f"{work}/land_around.geojson", f"{work}/outline.geojson"], check=True)
+                f"{work}/connected_graph", f"{work}/land_around.geojson", *outline], check=True)
 counts = json.load(open(f"{output}/tiles.json"))["counts"]
 parts = [read_container(path)[1] for name in ("coarse", "split") for path in sorted(glob.glob(f"{output}/{name}-*.bin"))]
 before = np.cumsum([0] + [len(part["access_stations"]) for part in parts])
