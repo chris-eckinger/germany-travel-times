@@ -36,10 +36,16 @@ for other in germany $(python3 -I -c "import json; print(*json.load(open('countr
   [ -e "data/$other/work/land.geojson" ] || [ -z "$(ls "country-data/$other"/land.geojson* 2>/dev/null)" ] || python3 -I walking/unpack_country.py --outline "country-data/$other" "data/$other/work"
 done
 export JOIN_WITH=$first PARTNERS=$first
-before=""; [ -z "$again" ] || [ ! -e "data/$second/link-$first/link-stations.bin" ] || before=$(sha256sum < "data/$second/link-$first/link-stations.bin")
+# What the walks and the ticket walks were calculated for: the stations and the trips. If the second pass leaves both as they are, everything of the first pass
+# stays. The step "ticket" must never run alone then: joint_graph and walk/ in the second country's folder belong to the pair made there last.
+state() { cat "data/$second/link-$first"/link-{stations,weekday,friday,saturday,sunday}.bin 2>/dev/null | sha256sum; }
+before=""; [ -z "$again" ] || before=$(state)
 ./build_country.sh "$second" joining
-if [ -n "$again" ] && [ "$before" = "$(sha256sum < "data/$second/link-$first/link-stations.bin")" ]; then echo "second pass: the same stations as before, the walks stay"; else ./build_country.sh "$second" walking; fi
-[ "$first" != germany ] || ./build_country.sh "$second" ticket
+if [ -n "$again" ] && [ "$before" = "$(state)" ]; then echo "second pass: the same stations and trips as before, the walks stay"
+else
+  ./build_country.sh "$second" walking
+  [ "$first" != germany ] || ./build_country.sh "$second" ticket
+fi
 rm -rf "country-data/$second/link-$first"; cp -r "data/$second/link-$first" "country-data/$second/link-$first"
 ls -l "country-data/$second/link-$first"
 echo "READY: country-data/$second/link-$first"
