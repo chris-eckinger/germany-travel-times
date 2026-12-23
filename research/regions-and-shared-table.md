@@ -93,6 +93,11 @@ crossing ride still reaches the same ones, so every value stays the same, also w
 of memory for it, 3.3 GB of its own in all. 177 million values at ten places, no difference. New days, walks, links or change times count as a change for the regions they lie in; moved station numbers
 do not, as long as the order inside the region stays. Another cut changes everything.
 
+**All four days, 20 countries, repaired window, all connections (23 December, site of bb928afe, 47 regions).** One table made on one machine, Friday first, then Saturday, Sunday, weekday; the
+later days start from the rides already chosen. One run each: 1,090, 410, 660 and 730 seconds. The window holds exactly the rides today's search reads on all four days (`check_window.c`). At 14 places, to
+and from (Flensburg, Frankfurt, Aachen, Zittau, London, Paris, Madrid, Barcelona, Oslo, Stockholm, Strasbourg, Freiburg, Basel, Metz): weekday 403, Friday 379, Saturday 318, Sunday 349 million values, no
+difference. The kept results of all four days take 24 GB.
+
 **Dividing London.** 10,739 stations there are joined by walks, so they stay in one region of 5.1 million rides a day. Cut into two halves, walks included, 44,838 more rides would cross,
 and 25,918 arrivals a day could walk across. Each of these would have to be treated as a crossing ride, since the change time depends on the vehicle one arrives with. The method
 allows that; the programs do not have it.
