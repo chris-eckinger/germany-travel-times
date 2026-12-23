@@ -24,6 +24,7 @@
 | 5l | **Late for its distance:** what is surprisingly near, what surprisingly far? | method, suggestion | from Göttingen München is reached 2 h 44 sooner than usual for its distance, Prüm in the Eifel 3 h 42 later; 71% of this belongs to the region, whatever the start; not tried with visitors |
 | 5m | **A map to hold in the hand:** each colour a terrace, the start is the summit | method, suggestion | printable model made and checked by program (closed, 114 x 150 x 18 mm); not printed yet |
 | 5n | **The ranking from 256 searches** instead of about a million | method, for "average time to everybody" only | 160 tiles checked against the full count: off by 1.1 minutes in the middle case, order practically the same (0.9998). Local measures need a search from each tile, but one that stops after two hours: 6 to 7 times cheaper and practically exact |
+| 5o | **A growth chart for places:** how quickly the country opens up from here, against bands of all homes | method, suggestion | picture for four cities made; needs no extra search for the chosen place, only a small stored table |
 | 6 | Few hours, few numbers, average body, double reading | methods | four failures or near misses, below |
 
 Unless noted: Germany, Monday-Thursday, "Overall" without the night, colours = the page's steps, every 81st tile (19,989).
@@ -664,6 +665,32 @@ Hours are projected from random blocks of 128 neighbouring tiles, Monday to Thur
 
 **Sources** (OpenAlex, abstracts): [balanced samples in space](https://doi.org/10.1002/env.606) (2003), where spreading cut the uncertainty by 22 to 58%; [a program for it](https://doi.org/10.18637/jss.v105.i03) (2023). The sentence on children's growth charts and counting cells is common knowledge; one search on growth charts gave nothing useful. Related: `ideas/fair-division.md`, "residents within an hour" for a single home.
 
+## 5o. A growth chart for places
+
+**Principle.** On a child's growth chart, one line runs through shaded bands made from many children. One look shows whether the child is tall or small for its age, and also whether it is catching up.
+
+**Here (a method, a suggestion).** One line for the chosen place: how many of Germany's residents are reached after so many hours. The bands come from the homes of all residents (the 256 searches of 5n). `growth_chart.py`, Monday to Thursday, "Overall".
+
+![How quickly does the country open up from here?](medical-imaging/growth.png)
+
+| From the main station of | Half of Germany after | Within 2 hours | Within 4 hours |
+|---|---|---|---|
+| Frankfurt | 4 h 20 | 9% | 44% |
+| Göttingen | 4 h 34 | 3% | 32% |
+| Berlin | 6 h 16 | 6% | 21% |
+| Greifswald | 10 h 05 | 0.3% | 5% |
+| the middle home of all residents | 6 h 45 | | |
+
+- **The line says more than one number.** Göttingen has few people nearby, leaves the bands behind after about three hours and then keeps up with Frankfurt. Berlin is strong nearby, then only somewhat better than the middle.
+- **Cost:** the line comes from the map that is already calculated for the place, if the residents of each tile are loaded. The bands are a table of some hundred numbers, the same for everybody, worked out once for each timetable. Neither was built into the page.
+
+**Where it breaks down**
+- The four places are main stations, the bands are homes. So city stations look better than most people in that city have it. A visitor's own address would be a fair comparison.
+- A good line is no judgement about a place, just as a short child is not ill. Neutral words are needed (as in 5l).
+- Bands from every 81st tile and 256 destinations; steps of 5 minutes. For other countries the bands would have to be made from their own residents.
+
+**Related:** `ideas/living-navigation.md` ("Connected like …") uses such curves to find twin towns; `ideas/earth-weather.md` (section 5) compares with what is usual for the distance. **Source:** the growth chart is common knowledge; nothing read in full.
+
 ## 6. Tried and dropped
 
 - **One number between average and longest trip** (`equal_dose.py`; "equivalent uniform dose" in radiotherapy, the power mean). Works, but is no news: `ideas/fair-division.md` (section 3) has shown that squaring leads to nearly the same places as "Short and fair". Left over: for large groups squaring does little (20 people: 10% of what is possible for the longest trip), the fourth power more (58%, for 15 minutes on average).
@@ -737,7 +764,9 @@ Searched in English, Chinese (few-view CT with an earlier picture as the base: f
 | Perfusion, stroke | one review, two Chinese abstracts | idea 5l |
 | Sounds of devices | first round, abstracts | idea 5k |
 | Printed models, touch | first round, abstracts | idea 5m |
-| Growth charts, counting cells (stereology), balanced samples | first round, two abstracts | idea 5n |
+| Growth charts, counting cells (stereology), balanced samples | first round, two abstracts | ideas 5n and 5o |
+| Part of the body only (interior tomography) | one search each in English and Chinese, one on preprints; abstracts | exact inside from part of the rays, if a little is known beforehand ([2011](https://doi.org/10.1118/1.3549763)). Our search by region already does this: everything within 100 km after 0.4 s (`ideas/astro-physics.md`, section 1) |
+| Testing the field of vision with few points | one round, abstracts | guessing from neighbouring points saves 20 to 38% of the questions in healthy eyes and nothing in ill ones ([2016](https://doi.org/10.1167/tvst.5.2.7)); a quick method that leans on neighbours smears small defects ([2016](https://doi.org/10.1097/ijg.0000000000000456)). The same as in our own failures: neighbours help where nothing special happens. "Kept detail" in `ideas/games-film.md` is the better way |
 | Capsule endoscopy | one round, abstracts; one search in Chinese without a hit | few hours do not stand for the day (6) |
 | Nerve paths (tractography) | abstracts | ideas 5g and 5h |
 | Nuclear medicine (partial volume) | abstracts | idea 5f, not wanted |

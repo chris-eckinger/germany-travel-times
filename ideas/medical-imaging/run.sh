@@ -48,3 +48,5 @@ seq 0 81 1619097 > rank/map_tiles; head -256 rank/golden > rank/g256; for i in 0
 (cd $OLDPWD && clang -O3 -msse4.1 -Wno-psabi -I. -I$T/../.. -o $W/rank_local ideas/medical-imaging/rank_local.c -lm); for i in 0 1 2 3; do ./rank_local in 0 rank/judged rank/l120.$i $i 4 120 1 & done; wait; python3 $OLDPWD/ideas/medical-imaging/rank_local_check.py $W $W/rank l120
 python3 $OLDPWD/ideas/medical-imaging/rank_lists.py $W; for l in 120 45; do for i in 0 1 2 3; do ./rank_local in 0 rank/blocks_in rank/b.$i $i 4 $l 128 & done; wait; ./rank_local all 0 rank/blocks_all rank/b 0 1 $l 128; done
 for i in 0 1 2; do (./rank_truth all 0 rank/judged_all rank/at.$i $i 3; ./rank_sample all 0 rank/judged_all rank/golden_all rank/ag.$i $i 3) & done; wait; python3 $OLDPWD/ideas/medical-imaging/rank_check_all.py $W/rank
+# idea 5o (after 5n: rank/map.0..3)
+(cd $OLDPWD/ideas/medical-imaging; python3 growth_chart.py $W $W/rank growth.png 1606450=Frankfurt 415836=Göttingen 774886=Berlin 174531=Greifswald)
