@@ -132,6 +132,9 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
     waitsFor = index.regions.map((region) => [...new Set((region.needs || []).flatMap((need) => partsOf[need]))]); partOfStation = parts;
     return regions;
   };
+  // Small files and tables every first place needs, fetched once the map stands: after the click each step of it would wait for the map's painting.
+  let isReadied = false;
+  const readyForPlaces = () => { if (isReadied) return; isReadied = true; stationsReady().then(openKept).catch(() => {}); };   // a failure is reported when a place needs them
   // One search worker at a time, for one kind of day and ticket. It goes when it has had nothing to do for a while.
   async function searchWorkerFor(job) {
     clearTimeout(idleTimer);
@@ -384,7 +387,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
   }
   const isUpToDate = (chunk) => Boolean(chunk && chunk.geometry && (!target.size || chunk.sums && chunk.sums.placeCount === target.size && [...target].every(([key, job]) => chunk.sums.weightOf(key) === job.weight)));
   function isComplete() { for (const [region, name] of neededChunks()) { const held = chunks.get(region); if (!isUpToDate(held && held[name])) return false; } return true; }
-  function checkDone() { if (state.isDone || !isComplete()) return; state.isDone = true; state.marks.settled.push(performance.now() - state.marks.movedAt); if (state.marks.settled.length > 100) state.marks.settled.shift(); packWhenQuiet(); onChange("done"); }
+  function checkDone() { if (state.isDone || !isComplete()) return; state.isDone = true; state.marks.settled.push(performance.now() - state.marks.movedAt); if (state.marks.settled.length > 100) state.marks.settled.shift(); packWhenQuiet(); onChange("done"); readyForPlaces(); }
   // What is out of view goes when much is held, the oldest first: the times at the stations stay, so coming back needs no search.
   const bytesOf = (chunk) => (chunk.geometry ? 40 * chunk.geometry.count : 0) + [...chunk.minutes.values()].reduce((sum, own) => sum + own.byteLength, 0) + (chunk.sums && chunk.sums.placeCount > 1 ? 96 * chunk.sums.tileCount : 0);
   function forgetFarChunks(now) {
