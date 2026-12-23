@@ -17,7 +17,7 @@ import { download, fetchDataFile, readContainerDirectory, release, unpackStream 
 import { facesOf, middles, planeOf } from "./middles.js";
 import { openKeptSearches } from "./keptsearches.js";
 import { openKeptPicture } from "./keptpicture.js";
-import { joinSets, withSetWalks } from "./regionsets.js";
+import { joinSets, joinSummits, withSetWalks } from "./regionsets.js";
 const NEVER = 0x3fffffff, DAY_SECONDS = 86400, EARTH_RADIUS_METRES = 6371008.8;
 // The H3 library is no module; it is run as a plain script.
 let h3 = null;
@@ -35,6 +35,12 @@ const containerOf = (file) => { if (!containers.has(file)) { const loading = fet
 let unpacking = 0; const turns = [];
 const myTurn = () => (unpacking < 3 ? (unpacking++, Promise.resolve()) : new Promise((resolve) => turns.push(resolve)));
 const turnOver = () => { const next = turns.shift(); if (next) next(); else unpacking--; };
+// The places of a region's summits in its list of tiles; both lists rise.
+function summitNumbers(region, positions, kinds) {
+  const list = index.regions[region].summits, numbers = new Uint32Array(list.length); let tile = 0;
+  list.forEach(([key], at) => { while (tile < positions.length && positions[tile] * 2 + (kinds[tile] & 1) < key) tile++; if (tile === positions.length || positions[tile] * 2 + (kinds[tile] & 1) !== key) throw new Error("The list of summits does not fit the tiles"); numbers[at] = tile; });
+  return numbers;
+}
 const SHAPES_KEPT = 8, blocksOf = new Map();           // region -> { a, b, c }: blocks, or the promises of them
 async function shapeOf(region) {
   if (regions.has(region)) { const known = regions.get(region); regions.delete(region); regions.set(region, known); return known; }
@@ -52,7 +58,7 @@ async function shapeOf(region) {
       const lists = counts.map((length) => new Uint32Array(length)), filled = [0, 0, 0];
       for (let tile = 0; tile < count; tile++) { const own = classOf[tile]; lists[own][filled[own]++] = tile; }
       release(bytes, classOf);
-      return { positions, kinds, numbers: { a: lists[0], b: lists[1], c: lists[2] }, high: parseInt(index.regions[region].cell.slice(0, 7), 16), blocks: blocksOf.get(region) };
+      return { positions, kinds, numbers: { a: lists[0], b: lists[1], c: lists[2], get s() { return summitNumbers(region, positions, kinds); } }, high: parseInt(index.regions[region].cell.slice(0, 7), 16), blocks: blocksOf.get(region) };
     } finally { turnOver(); }
   })();
   regions.set(region, loading); while (regions.size > SHAPES_KEPT) regions.delete(regions.keys().next().value);
@@ -102,8 +108,8 @@ async function loadBlock(region, name) {
   const shape = await shapeOf(region), { blocks } = shape;
   if (blocks[name]) return blocks[name];
   const loading = (async () => {
-    const container = await containerOf(index.regions[region][name]), bytes = await unpackStream(container, name === "a" ? String(region) : "block"), number = (at) => bytes[at] | (bytes[at + 3] << 8) | (bytes[at + 6] << 16) | (bytes[at + 9] << 24);
-    if (name !== "a") containers.delete(index.regions[region][name]);
+    const container = await containerOf(index.regions[region][name]), bytes = await unpackStream(container, name === "a" || name === "s" ? String(region) : "block"), number = (at) => bytes[at] | (bytes[at + 3] << 8) | (bytes[at + 6] << 16) | (bytes[at + 9] << 24);
+    if (name !== "a" && name !== "s") containers.delete(index.regions[region][name]);
     const count = number(0), entryCount = number(1), numbers = shape.numbers[name];
     if (count !== numbers.length) throw new Error("The files of a region do not belong together");
     await engineReady;
@@ -283,6 +289,7 @@ self.onmessage = (event) => { const { type, region, classes } = event.data;
   // Packing needs no engine and does not wait for its turn: behind the work of the next place, the unpacked times of several places would pile up.
   if (type === "pack") { pack(event.data).catch((error) => postMessage({ type: "failed", text: String(error && error.message || error) })); return; }
   if (type === "findKept") { const { name, version } = event.data; kept = kept || openKeptSearches({ version, megabytes: 0 }); kept.find(name).then((found) => postMessage({ type: "kept", name, found })); return; }
+  if (type === "summits") { joinSummits(index, event.data.found); return; }
   if (type === "sets") { joinSets(index, event.data.tileSets); setsAreKnown(); return; }
   if (type === "start") ({ index, folder } = event.data); if (type === "listRegion") for (const name of classes) blockOf(region, name, !event.data.isOwner).catch(() => {});
   if (type === "work" || type === "load") for (const name of classes) blockOf(region, name).catch(() => {}); earlier = earlier.then(() => handle(event.data)).catch((error) => { console.error(error); postMessage({ type: "failed", text: String(error && error.message || error) }); }); };
