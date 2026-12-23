@@ -25,6 +25,12 @@
     {"stops": ["Hästkullen", "Kroktorp"], "why": "Both stops lie in line on the road. One bus has 1 minute for 5.1 km, others 3 or 5; 11 km around it take 10 minutes."},
     {"stops": ["Båröd", "Sörgård"], "why": "Both stops lie in line on the road. The only bus has the same minute at both, 4.1 km apart; it reaches the next stop, 0.6 km on, 6 minutes later."},
     {"stops": ["Granö Tegsnäset E12", "Hednäs E12"], "why": "Both stops lie in line on the road. One bus has the same minute at both, 3.9 km apart, the others 2 to 6; 10 km around it take 7 minutes."},
-    {"stops": ["Grohed", "Bratteröds bro"], "why": "Both stops lie in line on the road. Two buses have the same minute at both, 3.1 km apart, the others 1 to 6; 7 km around it take 5 minutes."}
+    {"stops": ["Grohed", "Bratteröds bro"], "why": "Both stops lie in line on the road. Two buses have the same minute at both, 3.1 km apart, the others 1 to 6; 7 km around it take 5 minutes."},
+    {"stops": ["Idre Idrebua", "Flexområde Åsen/Brunnsberg"], "why": "The second is a whole pick-up area with a single point on the map, not a stop. One Friday bus has 35 minutes for the 90 km between the points, the others 60 or more."},
+    {"stops": ["Skaulo E10", "Nilivaara Konsum"], "why": "Both places are right. One Friday taxi trip has 9 minutes for 30 km and 30 minutes for its whole way; the way back has 24 and 60. A single ride a week, left as published."},
+    {"stops": ["Anumark E4", "Sävar E4"], "why": "Both stops lie in line on the road. One Sunday bus has 3 minutes for 10.3 km, all others 7 or more; 38 km around it take 24 minutes."},
+    {"stops": ["Kukkolaforsen väg 99", "Karungi väg 99"], "why": "Both stops lie in line on the road. One Sunday bus has 3 minutes for 10.2 km, the others 4 to 10; 32 km around it take 23 minutes."},
+    {"stops": ["Grans", "Piteå Industrigatan"], "why": "One Sunday bus turns off to Grans and has the same minute at three stops in a row; 8 km around it take 12 minutes."},
+    {"stops": ["N Vojakkala väg 99", "Ö Vojakkala väg 99"], "why": "Both stops lie in line on the road. Two weekend buses have the same minute at both, 4.3 km apart, the others 2 to 6; 23 km around it take 22 minutes."}
   ]
 }

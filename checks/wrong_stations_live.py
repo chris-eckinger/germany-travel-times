@@ -7,7 +7,7 @@ A ride between two neighbouring stops is impossible if even the straight line is
 else, a minute added as times are full minutes, from 3 km on; the shortest time of the four sample days counts. On-demand trips (more
 than half of at least three rides take no time at all: they list a whole area at one minute) are left out. The station with most
 impossible neighbours is named, its pairs are taken away, and so on: so each wrong station counts once. Of two stations with one pair
-only, nobody can tell from this which one is wrong; the second is given in brackets. "open": rides of the weekday file, over such a pair,
+only, nobody can tell from this which one is wrong; the second is given in brackets. "open": rides on the four sample days, over such a pair,
 of trips that a passenger can use across it (gets on before, off after it): these change the map. checks/wrong_stations.py
 says more about a single file.
 
@@ -70,9 +70,8 @@ def check(country, stations_path, days):
         for hop in np.flatnonzero(~on_demand & (kilometres > KILOMETRES) & (kilometres / (seconds + 60) * 3600 > limit)).tolist():
             pair = tuple(sorted((int(start[hop]), int(end[hop]))))
             shortest[pair] = min(shortest.get(pair, (1e9, 0)), (int(seconds[hop]), float(kilometres[hop])))
-            if kind == "weekday":
-                begin, last = first[trip[hop]], first[trip[hop]] + hops_of[trip[hop]]
-                usable[pair] += bool((flags[begin:hop + 1] & 1).any() and (flags[hop:last] & 2).any())
+            begin, last = first[trip[hop]], first[trip[hop]] + hops_of[trip[hop]]
+            usable[pair] += bool((flags[begin:hop + 1] & 1).any() and (flags[hop:last] & 2).any())
     unexplained = sum(1 for pair in shortest if usable[pair] and frozenset(map(name, pair)) not in explained)
     found, left = [], dict(shortest)
     while left:
@@ -88,7 +87,7 @@ def check(country, stations_path, days):
             del left[pair]
     found.sort(reverse=True)
     visible = [entry for entry in found if entry[5]]
-    print(f"{country}: {len(found)} of {count:,} stations, {len(visible)} of them open to passengers on the weekday ({len(shortest)} pairs; {left_out:,} on-demand trips left out)")
+    print(f"{country}: {len(found)} of {count:,} stations, {len(visible)} of them open to passengers ({len(shortest)} pairs; {left_out:,} on-demand trips left out)")
     for kilometres, seconds, station, other, pairs, rides in found[:int(os.environ.get('SHOW', 6))]:
         where = f"{np.degrees(latitude[station]):.4f}, {np.degrees(longitude[station]):.4f}"
         print(f"    {kilometres:6.1f} km in {seconds / 60:.0f} min: {name(station)} ({where}) - " + (f"{name(other)}" if pairs > 1 else f"[{name(other)}]") + f"; {pairs} neighbours, {rides} open rides")
