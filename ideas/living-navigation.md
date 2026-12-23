@@ -27,6 +27,8 @@ Working note, 23 December 2026. All figures: Germany alone, Monday to Thursday, 
 | 19 | **Travelling together:** animals in loose groups join up on the way, not only at the goal. How much of the way do people share? | a note beside a tapped tile, not a new rule | 5 minutes more on the way buy an average of 12 minutes more together, 20 or more in one group out of four; a few groups gain well over an hour; not enough to colour the map differently |
 | 20 | **Birds wait for the wind:** nobody leaves the house at a random minute | a sentence beside the minutes; the colours stay | the wait for the first departure is about 30 of the minutes shown, and up to an hour at rarely served stops; trips under 2 hours show 90 minutes on average where the timetable says 70 |
 | 21 | **Who travels far stays long** (foraging): colours that say what a trip is good for | words beside the legend | up to 1½ hours works for an evening, up to 3 hours for a day out; true for one place and for the "longest trip" view, wrong for a group's average |
+| 22 | **A step to the side** (bacteria climb towards food): does a home nearby have shorter trips? | figure in the tile card | 11.8 min within 2 km, but "nearer to the station or the busiest stop" already gives 9.4; dropped |
+| 23 | **The map in words** (how blind people learn a space) | text for screen readers, made from the finished map | eight directions and twelve towns: right colour range for 78 to 79% of residents; suggestion |
 
 ## 1. A map in the head
 
@@ -557,6 +559,8 @@ Europe PMC (about 60 searches in titles and abstracts, each once for the most ci
 | Birds that rest on the way | two abstracts | idea 19, second part: changes of train |
 | When birds set off; when passengers go to the stop | four abstracts | idea 20 |
 | How long to stay after a long way | about 25 titles, six abstracts | idea 21 |
+| Climbing towards food (bacteria, snails) | one abstract | idea 22, dropped |
+| How blind people learn a space, maps as text | two papers in full text (one of them only in its main parts), two abstracts | idea 23 |
 | Pacific sailors | titles | idea 11 |
 | Full texts, second half of the reading | read in full | [Ullah 2016](https://doi.org/10.1515/geo-2016-0035) and [Moser 2023](https://doi.org/10.1007/s42489-023-00151-9): idea 11. [Pot 2023](https://doi.org/10.1016/j.jtrangeo.2023.103555) (main text): the felt gap between town and country is 62 % smaller than it would be if people lived anywhere at random, because those who mind less, or have a car, live there. More choice helps less and less. So one ranking cannot fit everybody. [Baumann and Mallot 2023](https://doi.org/10.1371/journal.pcbi.1011748): a bent flat map explains how people take short cuts as well as a network without a map does; supports redrawing a country at all, no new method. [L'Hostis 2017](https://doi.org/10.4000/belgeo.19584): counts cities one can visit in a day with 6 hours there, between 5 and 23 h; the same thought as idea 9, proposed in 1970 already |
 | Full texts, the last six (read by a helper, not by me) | done as far as reachable | [Swarms, flies and locusts 2021](https://doi.org/10.1073/pnas.2102157118): animals split a choice between many goals into choices between two. [Meat ants 2025](https://doi.org/10.1093/beheco/araf062): badly placed nests never catch up; six nests watched closely. [Pot 2021](https://doi.org/10.1016/j.jtrangeo.2021.103090): a framework without data; a sixth choice probably adds less than a second. That matters for scores that count choices; ours average travel times. [Mondschein 2009](https://doi.org/10.1177/0042098009351186), a 2007 manuscript: car passengers misjudge distances most (13 people). [Bonn 2024](https://doi.org/10.1007/s42489-024-00167-9): one map of the difference between two networks, not tried with readers. **None gives a new idea.** |
@@ -790,3 +794,49 @@ With the average the words would promise too much, because somebody has further 
 **What to make of it.** Three short words beside the legend, or in the card of a tapped tile: "up to 1½ h: works for an evening; up to 3 h: for a day out; over 4 h: stay the night." They cost no calculation. Only with one place, or in the view of the longest trip. A suggestion for the owner after the first trial. It fits "the goal is the feeling, not the literal time" better than another figure. The idea "An evening together" of the session on fair division answers the question exactly for one group; this is the rough and free version.
 
 Programs: `measure/together/stay.c`, `stay-judge.py`.
+
+## 22. A step to the side (dropped)
+
+**Where it comes from.** A bacterium does not know where the food is. It only notices whether the last step made things better. Water snails follow smells in a similar way ([Wyeth 2019](https://doi.org/10.1242/jeb.185843), abstract, found through PubMed). For somebody choosing a home: would a short step to the side make the trips shorter?
+
+**Trial.** Germany, weekday, average from 8:00 to 20:00, walks included. 57 random sets of four destinations, for each 400 homes drawn by residents, average trip up to 2½ hours. How much shorter is the average trip from the best tile nearby?
+
+| Within | Typical gain | More than 10 min |
+|---|---|---|
+| 0.5 km | 4 min | 1% |
+| 1 km | 8 min | 28% |
+| 2 km | 11 min | 59% |
+| 5 km | 18 min | 83% |
+
+For half of the homes that gain over 10 minutes within 2 km, the better tile has the same colour, so the map does not show it.
+
+**Why dropped.** Everybody knows the rule "live nearer to the station". The best of three simple choices (nearest train station, busiest stop, stay) already gives 9.4 of the 11.8 minutes within 2 km. Only 19% miss more than 5 minutes by it, 5% more than 10. It would also point to a single best tile, which the owner does not want.
+
+Programs: `measure/words/all.c`, `grad.py`, `step-aside.py`.
+
+## 23. The map in words
+
+**Where it comes from.** People who cannot see build a map in their head from descriptions, touch and movement. Description alone is the weaker way for finding things on the spot ([Papadopoulos 2018](https://doi.org/10.1080/10400435.2017.1307879); [Santoro 2020](https://doi.org/10.1163/22134808-20191431), abstracts, found through PubMed). For coloured maps on a screen it helps clearly:
+- 20 blind or low-vision people answered 44% of the questions correctly with a map made of text, 23% with a table. Sighted people: 82% with the picture, 72% with the text map, 32% with the table ([Biggs 2026](https://arxiv.org/abs/2605.07849), main parts read). So a table is not a substitute.
+- A summary by a grid of nine fields, made anew for every view, worked for four of five screen-reader users. They missed a search and comparisons ([AltGeoViz 2024](https://arxiv.org/abs/2406.13853), full text).
+
+**Today.** The page announces its status and names its buttons. The map itself is only called "Map". What it shows is not said anywhere in words; single places can be searched.
+
+**Trial.** How much of the map fits into a few sentences? 30 maps for one place and 30 for the average of three, tiles with residents within 200 km, Germany. The words are turned back into colours and compared with the real map, in the ranges 1, 2, 3 and 6 hours.
+
+| Said in words | Right range, one place | Right range, three places |
+|---|---|---|
+| Only the distance ("1 hour reaches 15 km") | 69% | 68% |
+| Reach in eight directions | 73% | 74% |
+| The same and 12 towns with their times | 78% | 79% |
+| The same and 25 towns | 79% | 80% |
+
+With 12 towns, 0.3 to 0.6% of residents are two or more ranges off. More towns bring almost nothing.
+
+**Example** (Osnabrück, one place): "One hour reaches about 10 to 15 km. Two hours reach furthest to the southwest (60 km), east (55 km) and west (50 km), and only 20 to 25 km to the north and south. Münster 1 h 32, Hannover 2 h 30, Bremen 2 h 37, Düsseldorf 3 h 12, Cologne 3 h 40."
+
+**Reservations.** The simplest sentence already gets two thirds, so the directions add less than one would hope. "Right range" is measured on a calculation, not on people: nobody who uses a screen reader has tried it. The towns must be chosen by size, never by how quickly they are reached, or it becomes the shortlist the owner does not want.
+
+**What to make of it.** A hidden text at the map, renewed with every result, for screen readers. No sighted visitor sees it and nothing on the page changes. The times are there already, so it needs no new data. A suggestion for the owner after the first trial.
+
+Program: `measure/words/words.py`.
