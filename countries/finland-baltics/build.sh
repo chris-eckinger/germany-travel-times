@@ -32,7 +32,8 @@ for step in $steps; do
       python3 -I $here/drop_doubles.py "$work/feed.duckdb"
       python3 -I $here/keep_numbers.py mark "$work/feed.duckdb"
       python3 -I $here/german_clock.py "$work/feed.duckdb"
-      [ ! -e "$data/built/station-ids.txt" ] || cp "$data/built/station-ids.txt" "$work/published-ids.txt"      # of the build before
+      # the numbers of the published build; kept as they are when this step runs again. Take the file away once a newer build is published
+      [ -e "$work/published-ids.txt" ] || [ ! -e "$data/built/station-ids.txt" ] || cp "$data/built/station-ids.txt" "$work/published-ids.txt"
       python3 -I $here/keep_numbers.py build "$work/feed.duckdb" "$work/tmp" "$data/built" $([ ! -e "$work/published-ids.txt" ] || echo "$work/published-ids.txt")
       python3 -I prep/build_change_times.py "$work/timetable.zip" "$work/feed.duckdb" "$data/built/change-times.bin"
       python3 -I prep/set_change_times.py "$country" "$work/feed.duckdb" "$data/built" "$data/built/change-times.bin" ;;
