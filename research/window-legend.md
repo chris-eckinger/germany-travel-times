@@ -5,9 +5,13 @@ The view is an idea of another session (`ideas/medical-imaging.md`, section 5p, 
 **Recommendation: write the real averages on the scale, not the difference.** Then there is nothing to mistake, and the numbers match the card of a tapped tile.
 
 > **Average from 5 places, Mon–Thu, except nights**
-> shortest 3 h 25 · 3 h 40 · 3 h 55 · 4 h 25 · over 5 h 25
+> shortest 3 h 25 · 3 h 55 · 4 h 25 · over 5 h 25
 
-![Left: the three forms tested first and the recommended one; right: the recommended one on the map](window-legend/four-forms.jpg)
+![The row at the true width of the phone legend, with short and with long times](window-legend/true-width.jpg)
+
+**Corrected:** the first version of this note had a fifth number, 3 h 40. My pictures showed the legend 374 points wide, but on the phone it is 296, and there the second number ran into the first. With four numbers it fits, also with times over ten hours; the smallest gap is then 4 points (measured in a mock-up). The numbers follow the best place of the group, so the row has to be tried with long times.
+
+![Left: the three forms tested first and, below, the recommended one still with five numbers; right: that one on the map. Drawn wider than the real legend](window-legend/four-forms.jpg)
 
 The map is the picture of that session with other colours, a mock-up at phone size.
 
@@ -22,7 +26,7 @@ Five fresh language-model helpers, **not people**. Three began with one form eac
 | 3. "… coloured from the best", 3:30, 3:35 … | quickest for "how long do we travel?"; "3:30" looks like a time of day, "coloured from the best" puzzled all three |
 | 4. "Average travel time from 5 places", best 3 h 25, 3 h 40 … | both read it rightly at once; "best" was read twice, grey looked like "no data" |
 
-The recommended words are form 4 with the last two points mended ("shortest", "over 5 h 25" below the grey). **This last version was not read again.**
+The recommended words are form 4 with the last two points mended ("shortest", "over 5 h 25" below the grey). **This last version, and the row with four numbers, were not read again.**
 
 ## Three things beside the words
 
