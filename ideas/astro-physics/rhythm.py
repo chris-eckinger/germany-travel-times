@@ -80,7 +80,7 @@ function rhythmLineOf(tile) {
   if (!kept) return count + (count === 1 ? " trip" : " trips") + " from " + time + ", <b>no fixed minutes</b>";
   if (period === 60 && kept.length > 4) return set + "<b>about every " + Math.round(60 / (count / 14)) + " min</b> (" + time + ")";
   const first = [0, 120].flatMap((more) => kept.map((minute) => (minute < 0 ? minute + period : minute) + RHYTHM_FROM + more)).map((minute) => Math.floor(minute / 60) + two(minute));
-  return set + "<b>" + (isWhole ? "" : "almost ") + (period === 60 ? "every hour at " + many(kept.map(two)) : "every two hours: " + first.join(", ") + ", …") + "</b> (" + time + (others >= 3 ? ", and " + others + " other trips)" : ")");
+  return set + "<b>" + (isWhole ? "" : "almost ") + (period === 60 ? "every hour at " + many(kept.map(two)) : (kept.length > 1 ? "the same minutes every two hours: " : "every two hours: ") + first.join(", ") + ", …") + "</b> (" + time + (others >= 3 ? ", and " + others + " other trips)" : ")");
 }
 // The tile's time in each part of the day, once every place is in.'''),
   ('  if (tiles.residents(selection.tile)) lines.push(', '  const rhythmLine = rhythmLineOf(selection.tile); if (rhythmLine) lines.push(rhythmLine);\n  if (tiles.residents(selection.tile)) lines.push('),

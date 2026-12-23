@@ -37,6 +37,7 @@ Written on 23 December 2026 for the travel-time map. All trials: Germany, a week
 | **31. As many back as there** | Missing energy: what flies off to one side must be balanced on the other | **Works as a check** of a new timetable, 20 seconds for Germany. 17 countries are nearly clean; one known fault found again, two new questions (Zarrentin on Sundays, Lithuania) |
 | **32. Where is "London End"?** | Finding a faint star from a bright one | **Works, trial ready.** The card names a known town: "27 km south-east of Coventry". In Great Britain 39% of the stops share their name with a stop far away |
 | **33. Lights down** | The dark observatory, screens that spare the night vision | **Works, trial ready.** A dark version of the page for the evening; map and legend are dimmed alike, the colours of the time ranges stay |
+| **34. Now** | The planisphere, turned to date and hour | **Works, trial ready.** One press shows the trips that set out in this hour. By day it changes little; at 22:00 it changes the colour range of 43% of the tiles that are within 3 h by day |
 | 6. How firm is the best place? | Look-elsewhere effect | Firm for 4 and more places, shaky for two |
 | 7. Stop where all is settled | Particle triggers | True but no gain yet: a third of the rides can change nothing, skipping them saved no measurable time |
 | 8. Tolerance that grows with distance | Tree codes (Barnes-Hut) | Failed: 7% fewer pairs, no time gained |
@@ -1051,6 +1052,43 @@ A tile where nobody loses at all existed in 97 to 100% of the cases. Where "here
 
 **Kind:** inspiration; a dark version is common on other pages, the matching legend is the part to keep in mind.
 
+## 34. "Now": turn the chart to this hour
+
+![Leipzig on a weekday: the average by day, "Now" at 22:10, and the button](astro-physics/now.jpg)
+
+**In the sky.** A planisphere is a star map with a disc on top. Before anything else one turns it to today's date and the hour, and it shows what is up now (general knowledge of the hobby; a short search for papers found nothing usable).
+
+**Here.** The map opens with an average over the day. Whoever wonders "how far do I still get tonight?" has to choose the kind of day, make a new part of the day, take its eight hours out and put one in.
+
+**Trial.** `#trials=1&now=on` puts "Now" in front of "Mon–Thu". One press shows the trips that set out in the hour that runs (from a quarter to, the next one), on today's kind of day. Heading, card and a line under the button say so: "Trips that set out between 22:00 and 23:00 on an ordinary day (Mon–Thu). Delays, closures and holidays are not in it." It is not kept: another kind of day or a reload brings back what was set before. Whoever returns to the page later gets the hour that runs then.
+
+**How much it changes** (`now_or_average.py`; 47 places, 19,989 tiles in Germany, a weekday; only tiles within 3 hours by day):
+
+| Setting out at | Other colour range than by day | More than 6 hours | Longer by (median) |
+|---|---|---|---|
+| 8:00, 12:00, 17:00 | 4% | 0% | 0 to 1 min shorter |
+| 20:00 | 10% | 2% | 11 min |
+| 21:00 | 21% | 10% | 28 min |
+| 22:00 | 43% | 29% | 1 h 30 |
+| 23:00 | 63% | 44% | 3 h 21 |
+
+So by day the button says little new; in the evening it shows what the average leaves out.
+
+**Fast.** All 24 hours are in the results already. On the same kind of day the map only changes its colours, nothing is calculated; on another one it is calculated as after a press on "Saturday".
+
+**Checked** on a simulated phone with the clock set to a Tuesday 22:10 and a Friday 23:50 (which gives Saturday, 0:00 to 1:00): heading, card, what is kept, the way back, the return after three hours, the reload; the five buttons fit at 390, 360 and 320 pixels (at 320 "Mon–Thu" takes two lines); also with ten of my other trials.
+
+**Limits**
+- It is a timetable for an ordinary day, not live. On 25 December it would show an ordinary Friday or Saturday. A list of holidays is not built.
+- One average for the whole hour: at 22:40 it still counts trips from 22:05.
+- The clock is Central European Time, as everywhere on the page, also for a visitor in London.
+- Whoever presses "Morning" while "Now" is on stays on today's kind of day.
+- Not on a real phone.
+
+**Kind:** inspiration.
+
+**Repaired beside it** in idea 27: "every two hours: 6:46, 6:59, 7:51" contradicted itself; it now says "the same minutes every two hours".
+
 ## What did not help
 
 - **Stop where all is settled.** A particle detector throws an event away as soon as nothing more can come of it. Here a ride can change nothing once its passengers already have the latest departure that counts. That is true for 36, 28 and 37% of the rides (3 places), and for 9 of 10 rides after 38 hours. A one-line check gave the same values but no measurable gain in time. A gain would need whole regions that stop at once. Not built.
@@ -1199,6 +1237,7 @@ The programs are in `ideas/astro-physics/`. They need the Germany inputs that `t
 | `there_and_back.py` | Idea 31: `python3 -I there_and_back.py <folder>` with `stations.bin`, `weekday.bin` and so on (the files `service-day-*.bin` of `country-data/<country>/built`) and the matching `weekday.tsv.gz` (`trip-facts-*`) |
 | `star_hop.py`, `towns.py`, `towns.json`, `ambiguous_names.py` | Idea 32: the trial, `#trials=1&where=on`, after `for_everybody.py` and before `blink.py`, with `towns.json` copied into the page folder; the list of towns; how many names say nothing |
 | `night.py` | Idea 33: the trial, `#trials=1&night=auto` or `&night=on`, after `star_hop.py` and before `blink.py` |
+| `planisphere.py`, `now_or_average.py` | Idea 34: the trial, `#trials=1&now=on`, after `night.py` and before `blink.py`; how far the hour changes the map |
 | `quickest_place.py`, `quickest_place_check.js`, `whose.py` | Idea 28: the trial, `#trials=1&nearest=on`, after the others and before `blink.py`; the check; the table |
 | `rhythm.py`, `rhythm_check.js` | Idea 27: the trial, `#trials=1&rhythm=on`, before `blink.py`; the check against the page's averages needs two lines more in main.js (`lastJourneys`, `lastHours`) |
 | `blink.py`, `blink_check.js` | Idea 20: the trial, `#trials=1&blink=on`; goes in last |
