@@ -77,7 +77,7 @@ Largest single program 6.8 GB including file pages (version `786c705`; `a12722a`
 **A better cut** (`part2.py`, from the session on regions, `e563d49`): stations joined by walks count as one point before the cut, and Great Britain and Ireland are cut by themselves. 17 countries: 27,109 crossing rides on a
 weekday instead of 43,851, largest region 2.35 million rides instead of 2.64, still 29 regions. The files above were made with the earlier cut (`regions-weekday-17-countries.bin`); the marks fit only the cut they were made with.
 
-Limits: at most 65,535 stations per region (now 50,666) and 255 regions, checked by `part2.py` and `build.cpp`. The engine's limit of 1,048,576 stations does not matter here, since an engine
+Limits: at most 1,000,000 stations per region (now 50,666, with 19 countries 64,521 in Finland; the page numbers them with 16 bits up to 65,536 and with 32 above) and 255 regions, checked by `part2.py` and `build.cpp`. The engine's limit of 1,048,576 stations does not matter here, since an engine
 holds one region. No walk may cross a cut: stations connected by walks form a group, and a group that is cut moves as a whole into the region with most of its rides (now 6 groups, 6 stations).
 
 ## A list of places in one search

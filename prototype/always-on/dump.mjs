@@ -2,6 +2,7 @@ import "./shim.mjs"; import fs from "node:fs";
 const R=new URL("../../docs/",import.meta.url).pathname, out=process.argv[2], kinds=process.argv[3].split(","), ticket=process.argv[4]||"all";
 const C=await import(R+"countries.js"), D=await import(R+"data.js"), T=await import(R+"tiles.js");
 const manifest=await D.loadManifest(), index=await C.loadCountryIndex(manifest);
+index.sets=[];                                                     // the general files are made as if the additional sets did not exist
 const keys=Object.keys(index.countries), countries=C.describeCountries(index,keys,manifest,true);
 const canonical=await C.loadCanonicalStations(countries);
 const save=(n,a)=>fs.writeFileSync(out+"/"+n,new Uint8Array(a.buffer,a.byteOffset,a.byteLength));

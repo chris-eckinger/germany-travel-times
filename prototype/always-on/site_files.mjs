@@ -2,7 +2,7 @@
 // node site_files.mjs <folder written by build.cpp> <folder written by dump.mjs> <site folder> <engine .wasm> <kinds of day> <tickets>
 import "./shim.mjs"; import * as R from "../../web/regions.js"; import fs from "node:fs"; import zlib from "node:zlib"; import { createHash } from "node:crypto"; import path from "node:path"; import { pathToFileURL } from "node:url";
 const [cut, dump, site, engine, kinds = "weekday", tickets = "all"] = process.argv.slice(2), page = (name) => import(pathToFileURL(path.resolve(site, name)).href);
-const C = await page("countries.js"), D = await page("data.js"), manifest = await D.loadManifest(), index = await C.loadCountryIndex(manifest), countries = C.describeCountries(index, Object.keys(index.countries), manifest, false);
+const C = await page("countries.js"), D = await page("data.js"), manifest = await D.loadManifest(), index = Object.assign(await C.loadCountryIndex(manifest), { sets: [] }), countries = C.describeCountries(index, Object.keys(index.countries), manifest, false);
 const read = (folder, name, type) => { const bytes = fs.readFileSync(path.join(folder, name)); return new type(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength)); };
 const part = read(cut, "part.i4", Int32Array), offsets = read(cut, "offsets.i4", Int32Array), pairs = read(cut, "pairs.i4", Int32Array), latitudes = read(dump, "lat.f8", Float64Array), longitudes = read(dump, "lon.f8", Float64Array), rows = read(dump, "change_rows.i4", Int32Array), count = offsets.length - 1;
 if (part.length !== countries.stationCount) throw new Error(`the cut has ${part.length} stations, the site ${countries.stationCount}`);

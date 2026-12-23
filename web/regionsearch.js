@@ -60,7 +60,7 @@ function sortTiles() {
   // With the D-Ticket the walk to the nearest station that is served can take up to a day: more seconds than 16 bits hold.
   const Seconds = ticketMode === "deutschlandticket" ? Int32Array : Uint16Array;
   groups = Array.from(tileCounts, (tileCount, region) => ({ count: 0, entries: 0, numbers: new Int32Array(tileCount), latitudeE7: new Int32Array(tileCount), longitudeE7: new Int32Array(tileCount), isAbroad: new Uint8Array(tileCount),
-    offsets: new Uint32Array(tileCount + 1), stations: region === between ? new Int32Array(entryCounts[region]) : new Uint16Array(entryCounts[region]), seconds: new Seconds(entryCounts[region]) }));
+    offsets: new Uint32Array(tileCount + 1), stations: region === between ? new Int32Array(entryCounts[region]) : new numberInRegion.constructor(entryCounts[region]), seconds: new Seconds(entryCounts[region]) }));
   for (let tile = 0; tile < count; tile++) {
     const region = regionOfTile[tile], group = groups[region], at = group.count++;
     group.numbers[at] = tile; group.latitudeE7[at] = tiles.latitudeE7[tile]; group.longitudeE7[at] = tiles.longitudeE7[tile]; group.isAbroad[at] = tile >= tiles.homeCount ? 1 : 0;
@@ -103,8 +103,10 @@ async function start(message) {
   const packed = new Blob([await fetchDataFile(regions.partOfStation)]).stream().pipeThrough(new DecompressionStream("deflate"));
   regionOfStation = new Uint8Array(await new Response(packed).arrayBuffer());
   if (countries && regionOfStation.length !== countries.stationCount) throw new Error("The regions do not fit the stations");
-  numberInRegion = new Uint16Array(regionOfStation.length);
   const counts = new Uint32Array(regions.regions.length);
+  for (const region of regionOfStation) counts[region]++;
+  numberInRegion = new (Math.max(...counts) > 65536 ? Uint32Array : Uint16Array)(regionOfStation.length);
+  counts.fill(0);
   for (let station = 0; station < regionOfStation.length; station++) numberInRegion[station] = counts[regionOfStation[station]]++;
   if (tiles) {
     if (ticketMode === "deutschlandticket") { canonicalStations = await loadCanonicalStations(countries); await addTicketLists(tiles, countries, canonicalStations); }
