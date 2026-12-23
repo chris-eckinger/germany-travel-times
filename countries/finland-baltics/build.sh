@@ -37,10 +37,10 @@ for step in $steps; do
       python3 -I walking/make_country_tiles.py "$work/tiles_coarse.bin" "$work/no_tiles.bin" "$data/raw/kontur_population.gpkg" 20 "$work/tiles"
       python3 -I walking/leave_out_water.py "$data/raw/openstreetmap.osm.pbf" "$work/walk_graph" "$work/land.geojson" "$work/tiles" "$work/tiles_on_land" "$data/built/stations.raw.bin" ;;
     walking)
-      python3 -I walking/make_station_input.py stations "$data/built/stations.raw.bin" "$work/stations_input.bin"
+      python3 -I walking/make_station_input.py stations "$data/built/stations.raw.bin" "$work/own_stations.bin"
       rm -rf "$work/walk"
-      walking/target/release/build_walking_tables "$work/walk_graph" "$work/tiles_on_land/tiles.bin" "$work/stations_input.bin" "$work/walk"
-      python3 -I walking/check_tables.py "$work/walk" "$work/stations_input.bin" ;;
+      walking/target/release/build_walking_tables "$work/walk_graph" "$work/tiles_on_land/tiles.bin" "$work/own_stations.bin" "$work/walk" --island-component-nodes 10
+      python3 -I walking/check_tables.py "$work/walk" "$work/own_stations.bin" ;;
     pack)        # the four kinds of day need the outline, so they come after the tiles
       for kind in weekday friday saturday sunday; do
         python3 -I prep/build_service_day.py "$work/feed.duckdb" "$work/tmp" $kind "$data/built" "$country" "$country=$work/land.geojson" > "$work/day-$kind.log" 2>&1 &

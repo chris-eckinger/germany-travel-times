@@ -5,7 +5,7 @@
 Goes to country-data/<country> if every trip comes from a cleared source, otherwise to <data/country folder>/package-complete:
   built/   stations.bin, change-times.bin, service-day-<kind>.bin, trip-facts-<kind>.tsv.gz   from prep/, times by the German clock
   built/trip-sources.bin   one number per trip and kind of day, in trip order: which entry of sources.json it comes from (several sources only)
-  tiles/   coarse-NNN.bin, split-NNN.bin, footpaths.bin, tiles.json   as walking/link_walking.py writes them for a neighbour
+  tiles/   coarse-NNN.bin, split-NNN.bin, footpaths.bin, tiles.json   from walking/pack_own_tables.py
   tiles/water-tiles.json   the tiles left out as open water
   border-strip.bin, land.geojson (shore thinned to about 5 m), timetable.zip (merge_sources.py), report.json (the figures)
 """
@@ -13,6 +13,7 @@ import glob
 import json
 import os
 import shutil
+import subprocess
 import sys
 
 import h3
@@ -24,10 +25,8 @@ sys.path[:0] = [os.path.join(HERE, "..", "..", "prep"), os.path.join(HERE, "..",
 import duckdb
 from container import read_container, write_container
 from country_outlines import mark_countries
-from read_tables import read_footpaths, read_tiles_part
 
 KINDS = ["weekday", "friday", "saturday", "sunday"]
-TILES_PER_PART = 400_000
 country, data = sys.argv[1:3]
 work = f"{data}/work"
 db = duckdb.connect(f"{work}/feed.duckdb", read_only=True)
@@ -45,34 +44,23 @@ shutil.copy(f"{work}/tiles_on_land/water-tiles.json", output)
 for name in ("border-strip.bin", "timetable.zip"):
     shutil.copy(f"{work}/{name}", package)
 
-# tiles with their walks
-parts = [read_tiles_part(path) for path in sorted(glob.glob(f"{work}/walk/tiles-*.bin"))]
-before = np.cumsum([0] + [len(part["access_station"]) for part in parts])
+# tiles with their walks, without walks over the sea or of 18.2 hours and more
+# The three Baltic states share one path network, so the neighbours count as land too: a path beyond the border is not one across the sea.
+baltic = ["estonia", "latvia", "lithuania"]
+lands = [f"{data}/../{name}/work/land.geojson" for name in (baltic if country in baltic else [country])]
+shapes = [shapely.from_geojson(json.dumps(json.load(open(path))["geometry"])) for path in lands]
+open(f"{work}/land_around.geojson", "w").write('{"type":"Feature","properties":{},"geometry":' + shapely.to_geojson(shapely.multipolygons(np.concatenate([shapely.get_parts(shape) for shape in shapes]))) + "}")
+subprocess.run([sys.executable, "-I", os.path.join(HERE, "..", "..", "walking", "pack_own_tables.py"), f"{work}/tiles_on_land", f"{work}/walk", output,
+                f"{work}/walk_graph", f"{work}/land_around.geojson"], check=True)
+counts = json.load(open(f"{output}/tiles.json"))["counts"]
+parts = [read_container(path)[1] for name in ("coarse", "split") for path in sorted(glob.glob(f"{output}/{name}-*.bin"))]
+before = np.cumsum([0] + [len(part["access_stations"]) for part in parts])
 offsets = np.concatenate([part["access_offsets"][:-1].astype(np.int64) + start for part, start in zip(parts, before)] + [before[-1:]])
-own = {name: np.concatenate([part[name] for part in parts]) for name in ("h3", "latitude_e7", "longitude_e7", "access_station", "access_seconds")}
-counts, population = json.load(open(f"{work}/tiles_on_land/counts.json")), np.fromfile(f"{work}/tiles_on_land/population.bin", dtype="<u4")
-assert len(population) == len(own["h3"]) == counts["coarse"] + counts["fine"]
+own = {"h3": np.concatenate([part["h3_low"].astype(np.uint64) | part["h3_high"].astype(np.uint64) << np.uint64(32) for part in parts]),
+       "access_seconds": np.concatenate([part["access_seconds"] for part in parts])}
+population = np.concatenate([part["population"] for part in parts])
 assert np.array_equal(own["h3"], np.fromfile(f"{work}/tiles_on_land/tiles.bin", dtype=[("h3", "<u8"), ("latitude", "<f8"), ("longitude", "<f8")])["h3"])
-summary = {"counts": counts, "least_residents": counts["least_residents"], "groups": {}}
-for name, start, count in (("coarse", 0, counts["coarse"]), ("split", counts["coarse"], counts["fine"])):
-    group = {"tiles": count, "access_entries": 0, "parts": []}
-    for low in range(start, start + count, TILES_PER_PART):
-        high = min(low + TILES_PER_PART, start + count)
-        entries, cells, file = slice(offsets[low], offsets[high]), own["h3"][low:high], f"{name}-{len(group['parts']):03d}.bin"
-        size = write_container(f"{output}/{file}", "tiles", {
-            "h3_low": (cells & np.uint64(0xFFFFFFFF)).astype("<u4"), "h3_high": (cells >> np.uint64(32)).astype("<u4"),
-            "latitude_e7": own["latitude_e7"][low:high], "longitude_e7": own["longitude_e7"][low:high],
-            "access_offsets": (offsets[low:high + 1] - offsets[low]).astype("<u4"),
-            "access_stations": own["access_station"][entries].astype("<i4"), "access_seconds": own["access_seconds"][entries],
-            "population": population[low:high]}, True)
-        group["parts"].append({"file": file, "tiles": high - low, "access_entries": int(entries.stop - entries.start), "bytes": size})
-        group["access_entries"] += int(entries.stop - entries.start)
-    summary["groups"][name] = group
-paths = read_footpaths(f"{work}/walk/station_footpaths.bin")
 stations = read_container(f"{data}/built/stations.raw.bin")[1]
-write_container(f"{output}/footpaths.bin", "footpaths", {"footpath_offsets": paths["footpath_offsets"], "footpath_targets": paths["footpath_station"].astype("<i4"),
-                "footpath_seconds": paths["footpath_seconds"]}, True, station_count=len(stations["latitude_e7"]))
-json.dump(summary, open(f"{output}/tiles.json", "w"), indent=1)
 feature = json.load(open(f"{work}/land.geojson"))
 # island by island: all at once takes Finland's 87,000 islands more than ten minutes
 parts = shapely.simplify(shapely.get_parts(shapely.from_geojson(json.dumps(feature["geometry"]))), 5e-5)
@@ -117,6 +105,7 @@ inside = mark_countries(f"{country}={work}/land.geojson", stations["latitude_e7"
 report = {"trips": trips, "trips_by_vehicle": vehicles, "stations": len(inside), "stations_outside_the_country_or_on_water": int((~inside).sum()), "train_stations": int(stations["train_station"].sum()),
           "tiles_shown": int(shown.sum()), "tiles_shown_coarse": int(shown[coarse].sum()), "tiles_shown_fine": counts["fine"], "residents": int(population[coarse].sum()),
           "tiles_without_residents": int((shown & nobody).sum()), "tiles_without_station_within_an_hour": int((shown & ~has_stop).sum()),
+          "tiles_without_any_walk": int((shown & (np.diff(offsets) == 0)).sum()), "residents_without_any_walk": int(population[shown & (np.diff(offsets) == 0)].sum()),
           "tiles_with_neither": int((shown & nobody & ~has_stop).sum()), "residents_without_station_within_an_hour": int(population[shown & ~has_stop].sum()), "larger_tiles_on_empty_land": parents}
 report["bytes"] = {os.path.relpath(path, package): os.path.getsize(path) for path in sorted(glob.glob(f"{package}/**", recursive=True)) if os.path.isfile(path)}
 report["bytes"]["all"] = sum(report["bytes"].values())
