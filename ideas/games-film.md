@@ -75,6 +75,8 @@ Flights lasted 0.6 s.
 
 Simulated on finished values, not built into the page.
 
+**On lists too.** The session on genetics and web search tested it with 49 places, station sums as the rough picture and blocks of 128 tiles. Wrong colours left after half of the blocks, from / to: around Berlin 79 / 77% with the middle first, 28 / 23% by doubt with a fixed error of 2 minutes, 18 / 16% with the error measured on 4 exact tiles per block (their time not counted), 5 / 7% at best; around Hamburg 70 / 73%, 34 / 15%, 12 / 11% and 4 / 5%. Its figures, in `ideas/genetics-search.md`, idea 6.
+
 **Where it breaks down.** Visitors look at the middle, a rule for games with a moving camera does not know that. A mix would be sensible. And if the whole view takes 0.3 s, order hardly matters; it matters for long lists.
 
 **Source.** [Nanite, SIGGRAPH 2021](https://advances.realtimerendering.com/s2021/Karis_Nanite_SIGGRAPH_Advances_2021_final.pdf), part on streaming read.
