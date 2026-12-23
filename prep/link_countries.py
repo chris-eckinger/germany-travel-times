@@ -50,6 +50,7 @@ SAME_NAME_METRES = 1500             # two train stations with exactly the same w
 LAST_STOP_SECONDS = 600             # the first or last stop of the same train or bus line may differ this much (one feed rounds the last leg up)
 ROUNDING_SECONDS = 0                # how much a trip may be off in the country its file is from; 60 would allow for files that round differently
 LONG_TRAIN_STOPS, LONG_TRAIN_SECONDS = 8, 1800      # see end_on_the_way()
+MISPLACED_METRES = 3000             # see misplaced_end()
 BORDER_POINT = re.compile(r"\((Gr|fr|Grenze)\)$")
 CONFIRMING_TRIPS = 4                # this many repeated trips make two stops SAME_EVENT_METRES apart the same station
 
@@ -293,6 +294,21 @@ def end_on_the_way(pairs, a, b):
     return pairs
 
 
+def misplaced_end(pairs, a, b):
+    """One feed has a poor position for the station where a train begins or ends (Kalmar, 2.6 km off in the Danish one): for two trains with many shared
+    stops, if beyond them each has just one more, in the same minute, and both names begin with the same word."""
+    if len(pairs) < LONG_TRAIN_STOPS:
+        return pairs
+    for index, moment in ((0, 2), (-1, 1)):
+        left = [[at for at in stops_of(trip) if (at < pairs[0][side] if index == 0 else at > pairs[-1][side])] for side, trip in enumerate((a, b))]
+        if len(left[0]) != 1 or len(left[1]) != 1:
+            continue
+        mine, theirs = a.events[left[0][0]], b.events[left[1][0]]
+        if mine[moment] == theirs[moment] and metres_between(mine[0], theirs[0]) <= MISPLACED_METRES and words(name_of(mine[0]))[:1] == words(name_of(theirs[0]))[:1]:
+            pairs = [(left[0][0], left[1][0])] + pairs if index == 0 else pairs + [(left[0][0], left[1][0])]
+    return pairs
+
+
 def other_times_at_home(trip, side, home, other, pairs):
     """Whether the two trips differ by more than a minute at a stop inside the country the first one's file is from."""
     for pair in pairs:
@@ -469,6 +485,7 @@ def join_kind(kind):
                     pairs = with_ends(pairs, trip, partner)
                 if rail(trip):
                     pairs = end_on_the_way(pairs, trip, partner)
+                    pairs = misplaced_end(pairs, trip, partner)
                 matches.append((len(pairs), same_line, number, other, pairs))
     matches.sort(key=lambda match: (-match[0], not match[1], match[2], match[3]))
     taken = [set(), set()]                  # put together or dropped

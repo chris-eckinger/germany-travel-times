@@ -17,20 +17,22 @@ import json
 every = json.load(open('countries.json'))['neighbours']; names = list(every)
 print(*[name for name in ['germany'] + names[:names.index('$country')] if name in every['$country'].get('links', ['germany'])])")
 built_of() { [ "$1" = germany ] && echo data/built/native || echo "data/$1/built"; }
-feed_of() { [ "$1" = germany ] && echo data/work/feed.duckdb || echo "data/$1/work/feed.duckdb"; }
+feed_of() { local feed=data/$1/work/feed.duckdb; [ "$1" != germany ] || feed=data/work/feed.duckdb; [ -e "$feed" ] && echo "$feed" || echo -; }     # -: delivered finished, with its trip facts
 graph_of() { [ "$1" = germany ] && echo data/osm/walk_graph || echo "data/$1/work/walk_graph"; }
 walk_of() { [ "$1" = germany ] && echo "$work/walk" || echo "$work/walk-$1"; }
 # the arguments of link_walking.py for the border with one of them
 files_of() {
   if [ "$1" = germany ]; then first="data/walking/work/tiles_germany.bin data/walking/germany/plain"; land=$germany
   else first="data/$1/work/tiles_on_land/tiles.bin data/$1/work/walk/own"; land=data/$1/work/land.geojson; fi
-  echo "$(built_of "$1")/stations.raw.bin $data/built/stations.raw.bin $data/link-$1 $work/tiles_on_land $first $(walk_of "$1") $land $data/tiles"
+  echo "$(built_of "$1")/stations.raw.bin $data/built/stations.raw.bin $data/link-$1 $work/tiles_on_land $first $(walk_of "$1") $land $data/tiles $lands"
 }
 outlines=germany=$germany
 for other in $partners; do [ "$other" = germany ] || [ ! -e "data/$other/work/land.geojson" ] || outlines=$outlines,$other=data/$other/work/land.geojson; done
 outlines=$outlines,$country=$work/land.geojson
 setting() { python3 -I -c "import json,sys; value=json.load(open('countries.json'))['neighbours']['$country']; print($1)"; }
 mkdir -p "$work/tmp" "$data/raw"
+# a country with ferries abroad ("sea_border"): no walk of its links may lead over the sea, for which the outlines of all countries around are needed
+lands=""; [ "$(setting "value.get('sea_border', '')")" != True ] || lands=$(sed -E 's/(^|,)[a-z]+=/\1/g' <<< "$outlines")
 # a country of several timetable files: <name>=<file>,<name>=<file>
 timetable=$(setting "','.join(f'{name}=$data/raw/{file}' for name, file in value.get('timetable_files', {}).items())"); timetable=${timetable:-$data/raw/timetable.zip}
 # the countries before this one in countries.json: a tile on a shared river belongs to the first of them
@@ -74,7 +76,7 @@ for step in $steps; do
     joining)     # the links to the countries before it; every report (link-report.txt) has to be read, see prep/README.md
       for other in $partners; do
         [ -e "$(built_of "$other")/stations.raw.bin" ] || { echo "$other is not built, no link"; continue; }
-        python3 -I prep/link_countries.py "$other" "$country" "$(built_of "$other")" "$data/built" "$(feed_of "$other")" "$work/feed.duckdb" "$outlines" "$data/link-$other" > "$work/link-output-$other.txt"
+        python3 -I prep/link_countries.py "$other" "$country" "$(built_of "$other")" "$data/built" "$(feed_of "$other")" "$(feed_of "$country")" "$outlines" "$data/link-$other" > "$work/link-output-$other.txt"
         tail -1 "$work/link-output-$other.txt"
       done ;;
     walking)     # the country's walking tables, and what crosses each of its borders
@@ -95,7 +97,9 @@ for step in $steps; do
         [ "$other" = germany ] || ln -sfn "$(realpath "$work/walk/own")" "$(walk_of "$other")/own"
         python3 -I walking/link_walking.py prepare $(files_of "$other")
         [ -e "$work/walk/own/station_footpaths.bin" ] || walking/target/release/build_walking_tables "$work/joint_graph" "$work/tiles_on_land/tiles.bin" "$(walk_of "$other")/own_stations.bin" "$work/walk/own"
-        walking/target/release/build_walking_tables "$work/joint_graph" "$(walk_of "$other")/joint_tiles.bin" "$(walk_of "$other")/joint_stations.bin" "$(walk_of "$other")/joint"
+        graph=$work/joint_graph; rm -rf "$(walk_of "$other")/joint_graph"
+        if [ -n "$lands" ]; then graph=$(walk_of "$other")/joint_graph; python3 -I walking/connect_stops.py "$work/joint_graph" "$(walk_of "$other")/joint_stations.bin" "$lands" "$graph"; fi
+        walking/target/release/build_walking_tables "$graph" "$(walk_of "$other")/joint_tiles.bin" "$(walk_of "$other")/joint_stations.bin" "$(walk_of "$other")/joint" $(setting "value.get('walking_options', '')")
         python3 -I walking/link_walking.py finish $(files_of "$other")
       done
       python3 -I walking/add_timetable_walks.py "$data/tiles/footpaths.bin" "$data/built" ;;

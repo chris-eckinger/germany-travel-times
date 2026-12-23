@@ -318,6 +318,7 @@
     "licence_url": "https://creativecommons.org/licenses/by/4.0/"
    },
    "walking_paths_url": "https://download.openstreetmap.fr/extracts/europe/finland-latest.osm.pbf",
+   "sea_border": true,
    "ticket_rule": "nowhere",
    "links": [
     "sweden",
@@ -351,6 +352,7 @@
     "licence_url": "https://www.agri.ee/regionaalareng-uhistransport/uhistransport-ja-reisimine/uhistranspordiregistri-avaandmed"
    },
    "walking_paths_url": "https://ftp5.gwdg.de/pub/misc/openstreetmap/download.geofabrik.de/europe-latest.osm.pbf",
+   "sea_border": true,
    "ticket_rule": "nowhere",
    "links": [
     "latvia",
@@ -383,6 +385,7 @@
     "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
    },
    "walking_paths_url": "https://ftp5.gwdg.de/pub/misc/openstreetmap/download.geofabrik.de/europe-latest.osm.pbf",
+   "sea_border": true,
    "ticket_rule": "nowhere",
    "links": [
     "estonia",
@@ -417,6 +420,7 @@
     "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
    },
    "walking_paths_url": "https://download.openstreetmap.fr/extracts/europe/sweden-latest.osm.pbf",
+   "sea_border": true,
    "ticket_rule": "nowhere",
    "links": [
     "germany",
@@ -456,6 +460,7 @@
     "licence_url": "https://data.norge.no/nlod/no/2.0"
    },
    "walking_paths_url": "https://download.openstreetmap.fr/extracts/europe/norway-latest.osm.pbf",
+   "sea_border": true,
    "ticket_rule": "nowhere",
    "links": [
     "sweden",
