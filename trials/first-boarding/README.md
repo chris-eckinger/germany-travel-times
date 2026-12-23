@@ -49,7 +49,7 @@ Checked with 17 countries:
 |---|---|
 | Against `make_engine.py`, 32 places, both directions, every 25th tile: weekday, Friday, Sunday, Friday with D-Ticket; one place at a time and eight at once | none of 419 million values per run differ |
 | Search by regions against the search over everything, 8 places, both directions: weekday, Sunday, Friday, Friday with D-Ticket | no difference; Sunday and Friday with D-Ticket printed to nine decimals, the others to three |
-| The same against today's engine | up to 0.002% of the values of a search differ, some values faster, no colour of a single hour in the printed four decimals |
+| The same against today's engine | up to 0.002% of the values of a search differ, some of them faster; other colours in at most 0.0002% |
 | `lost_departure.c` and `lost_minute.c` | both right (they call the parts of the engine without a search, so `merge_apart();` has to be added before the answer is asked) |
 | `trials/rules/rules.mjs` of claude/ideas-genetics-search, Germany, weekday, 12 places | seeds 1 and 2: passed. Today's engine breaks a rule with seed 2 |
 
