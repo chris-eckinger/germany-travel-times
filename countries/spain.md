@@ -131,12 +131,14 @@ Some publishers list trips without any stop time; they cannot be used: Bilbobus 
 
 What is left of a trip after a ride of over 12 hours starts on its own day again.
 
-Counted in the table `repairs` of the build. In the cleared package: 733 trips cut in two at a ride faster than any bus (720 of them in Catalonia's file, mostly wrong minutes or positions), 32 cut at a ride of over 12 hours, 12 left out as too fast throughout.
+Counted in the table `repairs` of the build. In the cleared package: 673 trips cut in two at a ride faster than any bus (660 of them in Catalonia's file, mostly wrong minutes or positions), 32 cut at a ride of over 12 hours, 10 left out as too fast throughout.
+
+389 trips of Catalan country buses have a time only every few stops and repeat it at the stops between, so a passenger would cross a town in no time. The minutes are shared out by distance (`prep/spread_times.py`); the published times that begin a new minute stay. They are ordinary buses, so they are not closed like on-demand trips. This is done before trips are cut, since the repeated times had caused some of the cuts. `checks/wrong_stations_live.py country-data/spain/built`: open and unexplained 0. Station numbers did not change.
 
 ## Checked
 
 - Four days: packed files, full tables and database agree (`prep/verify_outputs.py`; its lines on the German ticket and on straight-line footpaths do not apply here).
-- Random trips looked up in the publishers' own files with a separate small script: all 264 trips from 18 files of the cleared package were found, ride by ride, with the same minutes.
+- Random trips looked up in the publishers' own files with a separate small script: all 264 trips from 18 files of the cleared package were found, ride by ride, with the same minutes (before the minutes of the 389 Catalan trips were shared out).
 - Joining with France and Portugal (cleared and private): no ride inside a country lost or slower; the joined timetable equals one put together independently, ride by ride, on all four days (with Germany and France); no walk in a link is shorter than the straight line. The trains Paris/Lyon/Marseille to Barcelona and Madrid are there once each.
 - Trains that stand in both countries' files count once. `checks/countries_doubles.py` still names one pair a day between Figueres and Barcelona: the AVE from Marseille (11:36) and Avant 08316 (11:30). They are two trains: Renfe's own file lists the Avant under its own number with other times.
 - Madrid's main hall and its commuter station stay two stations, each with its own change times.

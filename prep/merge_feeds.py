@@ -17,11 +17,13 @@ Creates agency, routes, trips, stops, stop_times, active, dates and feed_info as
   - Times that cannot be true. A stop timed before the one ahead of it: up to two minutes, it is moved up; after midnight, a day is
     added (and taken off where one ride would last over 24 hours); otherwise the stop is left out of the trip. A stop reached and left faster than any vehicle drives (a wrong position)
     is left out; a single such ride cuts the trip in two there, as does one of over 12 hours that is no ship. A trip too fast as a whole is left out. Table repairs counts all of it.
+  - Buses with a time only every few stops, repeated at the stops between: the minutes are shared out by distance (spread_times.py).
   - Trips that touch the islands in the Atlantic (west of 10 degrees west) are left out, as are operators named in the list.
 """
 import csv
 import glob
 import io
+import itertools
 import json
 import os
 import re
@@ -31,6 +33,9 @@ import time
 import zipfile
 
 import duckdb
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from spread_times import spread as share_out
 
 JANUARY = {"weekday": ["20270107", "20270113", "20270114", "20270112", "20270120"], "friday": ["20270108", "20270115", "20270122"],
            "saturday": ["20270102", "20270116", "20270109", "20270123"], "sunday": ["20270103", "20270117", "20270110", "20270124"]}
@@ -241,6 +246,27 @@ run("""CREATE TEMP TABLE too_late AS SELECT trip_id, stop_sequence, sum(greatest
 note("a day taken off where one ride lasted over 24 hours", "days > 0", "too_late")
 run("""UPDATE clean SET arrival_seconds = arrival_seconds - 86400 * days, departure_seconds = departure_seconds - 86400 * days FROM too_late l
        WHERE l.days > 0 AND l.trip_id = clean.trip_id AND l.stop_sequence = clean.stop_sequence""")
+# Buses whose file has a time only every few stops and repeats it at the stops between: the minutes are shared out by distance (spread_times.py), before
+# anything is judged by its speed. Done for the lines on which such a trip covers 3 km or more in no time; a trip that stands at one minute as a whole stays.
+rows = run(f"""WITH rides AS (SELECT trip_id, stop_sequence, arrival_seconds, departure_seconds, route_id, coalesce({KILOMETRES}, 0) AS km, arrival_seconds = lag(departure_seconds) OVER w AS still
+                   FROM clean JOIN trips USING (trip_id) JOIN routes USING (route_id) WHERE route_type = '3' WINDOW w AS (PARTITION BY trip_id ORDER BY stop_sequence)),
+               coarse AS (SELECT trip_id, any_value(route_id) AS route_id FROM rides GROUP BY 1 HAVING count(*) > 3 AND count(*) FILTER (still) > (count(*) - 1) / 2.0 AND min(departure_seconds) < max(arrival_seconds)),
+               stretches AS (SELECT trip_id, sum(km) AS km FROM (SELECT *, count(*) FILTER (NOT coalesce(still, false)) OVER (PARTITION BY trip_id ORDER BY stop_sequence) AS stretch FROM rides) WHERE still GROUP BY trip_id, stretch)
+               SELECT trip_id, stop_sequence, arrival_seconds, departure_seconds, km FROM rides JOIN coarse USING (trip_id)
+               WHERE coarse.route_id IN (SELECT route_id FROM coarse JOIN stretches USING (trip_id) WHERE stretches.km >= 3) ORDER BY 1, 2""").fetchall()
+changed = []
+for trip_id, calls in itertools.groupby(rows, key=lambda row: row[0]):
+    calls = list(calls)
+    try:
+        times = share_out([call[2] for call in calls], [call[3] for call in calls], [call[4] for call in calls[1:]])
+    except (ValueError, ZeroDivisionError):      # a wait inside a stretch, or all of them at one place
+        continue
+    changed += [(trip_id, call[1], arrival, departure) for call, arrival, departure in zip(calls, *times)]
+run("CREATE TEMP TABLE spread_out (trip_id VARCHAR, stop_sequence INTEGER, arrives INTEGER, leaves INTEGER)")
+if changed:
+    run("INSERT INTO spread_out SELECT unnest(?), unnest(?), unnest(?), unnest(?)", [list(column) for column in zip(*changed)])
+note("time only every few stops, minutes shared out by distance", "true", "spread_out")
+run("""UPDATE clean SET arrival_seconds = arrives, departure_seconds = leaves FROM spread_out p WHERE p.trip_id = clean.trip_id AND p.stop_sequence = clean.stop_sequence""")
 RIDES = f"""SELECT *, coalesce(km > 3 AND km / (greatest(s, 0) + 60) * 3600 > top_speed, false) AS too_fast FROM
             (SELECT *, {KILOMETRES} AS km, arrival_seconds - lag(departure_seconds) OVER w AS s FROM clean WINDOW w AS (PARTITION BY trip_id ORDER BY stop_sequence))"""
 for _ in range(3):
