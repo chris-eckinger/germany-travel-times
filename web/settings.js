@@ -89,9 +89,9 @@ export const settings = {
   // Before a country is switched on, the page says so when the choice would probably take more memory than this. Measured on
   // 23 Dec 2026 in WebKit for Linux at phone size: Germany alone 1.6 to 1.7 GB at its peak, with Denmark and Sweden (0.89 million
   // large tiles) 2.2 GB; Chromium stays below. The limits are chosen, not measured;
-  // the first two ask at the same size of countries as before this measurement. iPhones are said to close a page at 1.5 to
+  // the first asks at the same size of countries as before this measurement, the second so that France or Sweden alone (2.1 to 2.2 GB) is asked about. iPhones are said to close a page at 1.5 to
   // 2 GB; they report no memory, so a phone without that figure has a limit of its own. A computer that reports more than 8 GB is not asked.
-  germanyMegabytes: 1650, megabytesPerMillionTilesAbroad: 600, countriesUpToMegabytes: 2500, countriesUpToMegabytesOnPhones: 2200, countriesUpToMegabytesOnPhonesWithoutMemoryFigure: 1900,
+  germanyMegabytes: 1650, megabytesPerMillionTilesAbroad: 600, countriesUpToMegabytes: 2500, countriesUpToMegabytesOnPhones: 2040, countriesUpToMegabytesOnPhonesWithoutMemoryFigure: 1900,
   // A list is calculated starting with the place nearest the weighted middle of its places (false: in list order).
   centralPlaceFirst: true,
   // Memory.
@@ -137,13 +137,16 @@ export const settings = {
   enginesAtTheStart: 2,                              // so many load at once; the others start when the first place has its colours in view
   enginesSideBySideWithoutMemoryFigure: 2,           // browsers that do not report the device's memory
   // With other countries an engine takes more, so fewer run side by side: as many as stay within this together on a device
-  // that reports 8 GB; with 16 GB twice as much, with 32 four times (engineLimitOf). Measured
+  // that reports 8 GB; with 16 GB twice as much, from 24 GB three times (engineLimitOf). Measured
   // on Fridays, the largest day: 0.47 GB for Germany (three engines), 0.57 with three small countries (two), 0.87 with about seven (one).
-  enginesMegabytes: 1500, engineBytesPerHop: 30,
+  // At most three with all countries: with four and eight places the page took 10.1 GB (23 Dec 2026, 19 countries, Chromium).
+  enginesMegabytes: 1500, enginesMegabytesAtMost: 4500, engineBytesPerHop: 30,
   enginesSideBySideInBackground: 2,                  // the other views of a saved list are prepared with at most this many
   // Other countries: one without a place of the visitor has the large tiles only (about 800 m apart), until one of its tiles
   // is this wide in view and the map has rested this long; then it gets the small ones for the rest of the visit.
   largeTilePixelsThatAskForSmall: 12, millisecondsBeforeSmallTiles: 500,
+  // How often an open page looks whether the last day of a country has passed (countries.json: shown_until).
+  millisecondsBetweenExpiryLooks: 600000,
   extraEngineIdleMillisecondsBeforeRelease: 15000,   // the engines beyond the first give their memory back soon
   storageKey: "germany-travel-times-v1",
   // Downloads: when no bytes arrive for this long, the one file is asked for again, after these pauses.
@@ -176,6 +179,8 @@ export const TRIALS = [
     look: "Every country is on the map from the start, without choosing. The page starts again for it; the fast loading is still being built." },
   { key: "drawing", label: "Hexagons drawn by", options: [{ key: "canvas", label: "As now" }, { key: "graphics", label: "Graphics processor" }], default: "canvas",
     look: "Move and zoom the map: it should run more smoothly. The colours stay the same. Where the device cannot do it, the page draws as before." },
+  { key: "engines", label: "Several places at once", options: [{ key: "off", label: "As now" }, { key: "place", label: "One each" }, { key: "together", label: "One each, at once" }], default: "off", restarts: true,
+    look: "From three places on, each place is calculated on its own, where the computer has the cores and the memory. Is the first place still as fast, and are all finished sooner?" },
 ];
 export const ACROSS_PLACES = [{ key: "average", label: "On average" }, { key: "longest", label: "Longest trip" }];
 export const DIRECTIONS = [{ key: "from", label: "← from the places" }, { key: "to", label: "→ to the places" }];

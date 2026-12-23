@@ -20,12 +20,12 @@ const megabytes = (bytes) => Math.round(bytes / 1048576);
 //   A phone (as recognised below): one.
 //   Less than 8 GB reported: one. Otherwise as many as half the cores, up to settings.enginesSideBySide, that together stay within
 //   settings.enginesMegabytes on a device that reports 8 GB (the most that older browsers report), in proportion more on one
-//   that reports more. Small devices: up to settings.enginesOnFewCores also on all cores but one, within settings.enginesMegabytes.
+//   that reports more, up to settings.enginesMegabytesAtMost. Small devices: up to settings.enginesOnFewCores also on all cores but one, within settings.enginesMegabytes.
 //   No memory reported at all (Firefox, Safari): at most settings.enginesSideBySideWithoutMemoryFigure.
 export function engineLimitOf(isPhone, cores, reportedGigabytes, hops) {
   if (isPhone || reportedGigabytes < 8) return 1;
   const within = (megabytesTogether) => Math.floor(megabytesTogether / (hops * settings.engineBytesPerHop / 1048576));
-  const onHalf = Math.min(settings.enginesSideBySide, Math.floor((cores || 1) / 2), within(settings.enginesMegabytes * (reportedGigabytes || 8) / 8));
+  const onHalf = Math.min(settings.enginesSideBySide, Math.floor((cores || 1) / 2), within(Math.min(settings.enginesMegabytesAtMost, settings.enginesMegabytes * (reportedGigabytes || 8) / 8)));
   const onFew = Math.min(settings.enginesOnFewCores, (cores || 1) - 1, within(settings.enginesMegabytes));
   return Math.max(1, Math.min(Math.max(onHalf, onFew), reportedGigabytes === undefined ? settings.enginesSideBySideWithoutMemoryFigure : Infinity));
 }
@@ -62,7 +62,8 @@ export function prepareEngine(manifest, kindOfDay, ticketMode, countries) {
 }
 
 // engineAhead: null, or an engine that prepareEngine has started while the page was still loading its tiles.
-export function createCalculations(manifest, tiles, store, onChange, countries = null, engineAhead = null) {
+// enginesTrial: tells the choice of the trial "engines" (settings.js).
+export function createCalculations(manifest, tiles, store, onChange, countries = null, engineAhead = null, enginesTrial = () => "off") {
   // key -> { minutes, usedAt }: the results in memory. When a country got its small tiles while the page runs (refine.js), a
   // result of before has the values of the large tiles there: isSpread. ownOfSmall: the minutes of those tiles, once calculated.
   const results = new Map();
@@ -227,11 +228,13 @@ export function createCalculations(manifest, tiles, store, onChange, countries =
       const busyInView = engines.filter((engine) => engine.running && fits(engine, lead)).length;
       // An engine more only pays when at least two calculations are left for it: loading a timetable takes about as long as one calculation's search.
       const limit = isBackground ? Math.min(state.engineLimit, settings.enginesSideBySideInBackground) : state.engineLimit;
-      const enginesWanted = Math.max(1, Math.min(limit, Math.ceil((queue.length + busyInView) / 2)));
+      // On trial: from three calculations on, an engine for each of the visitor's places, as far as the limit allows.
+      const calculationsLeft = queue.length + busyInView, isOnePerPlace = enginesTrial() !== "off" && open.length > 0 && calculationsLeft >= 3;
+      const enginesWanted = Math.max(1, Math.min(limit, isOnePerPlace ? calculationsLeft : Math.ceil(calculationsLeft / 2)));
       // Engines that hold another timetable and have nothing to do make room.
       for (const engine of [...engines]) if (!fits(engine, lead) && !engine.running) release(engine);
       // Two engines may load side by side from the start; more would make the first place later, so they wait until it has its colours in view.
-      const inView = engines.filter((engine) => fits(engine, lead)), wantedNow = inView.some((engine) => engine.othersMayStart) ? enginesWanted : Math.min(enginesWanted, settings.enginesAtTheStart);
+      const inView = engines.filter((engine) => fits(engine, lead)), wantedNow = inView.some((engine) => engine.othersMayStart) ? enginesWanted : Math.min(enginesWanted, isOnePerPlace && enginesTrial() === "together" ? enginesWanted : settings.enginesAtTheStart);
       for (let count = inView.length; count < wantedNow && engines.length < state.engineLimit; count++) startEngine(lead.kindOfDay, lead.ticketMode);
       for (const engine of engines.filter((candidate) => candidate.ready && fits(candidate, lead)).slice(0, limit)) {
         if (!queue.length) break;
