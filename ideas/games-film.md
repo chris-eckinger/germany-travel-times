@@ -9,7 +9,7 @@ Working note, 23 December 2026. `SPEC.md` ranks above it. Nothing here is on the
 | 1 | **Kept detail:** move the coarse picture, keep the fine structure of the old one | method | 93 to 100% right colours from 3 to 6% of the tiles, for another place, day or direction; for a list of six 98 to 99.9%, for 49 places 98.5 to 99.4% |
 | 2 | **Load the place where the jump will land, when the jump begins** | method | complete 0.27 s after landing instead of 0.8 s, never an empty landing; about 15 lines |
 | 3 | **Sharpen first where a colour could still change** | method | after half the work 1 to 35% of the wrong colours are left, instead of 39 to 67% |
-| 8 | **Kept winners:** look only at the walks that were best for an earlier place | method | 99.8 to 99.95% right with half of the walks; saves 11 to 40% of the time for the tiles |
+| 8 | **Kept winners:** look only at the walks that were best for an earlier place | method | found once and stored: 58% of the walks, 99.98% right, 99.8 to 99.9% on Saturday and Sunday; the tiles take roughly a quarter less time |
 | 9 | **Several old pictures, and in every area the one that fits** | method | one new place with 0.7% of the tiles: 97% right instead of 95% |
 | 4 | **Who holds the memory** | measurement | not our tiles: the street map's library fills up to a level and stays there |
 | 5 | A coarse picture of everything, always held | method | works, but adds nothing once idea 2 is there |
@@ -161,7 +161,19 @@ Not found: what exactly the library holds. A computer's browser is no phone; the
 
 Six new places each, all of Germany; no tile was more than one colour off. The earlier places are from the same list of 49 and spread over the country. Times come from single runs on a shared computer.
 
-**Where it breaks down.** An error is always in one direction: a time can only be too long, never too short. The winners have to be found first, an extra step whose time I did not measure, so it probably pays only for long lists or if the winners are stored with the data. Half of the walks also means half of that part of the memory. Not tested: winners of a weekday used on a Sunday, other countries, the browser.
+**Found once and stored.** Games also work out beforehand what can be seen from a whole area and store it. So: winners of 8 places, weekday, used for 5 other places.
+
+| Winners stored | Walks kept | Used for | Right colour | More than one colour off | 99 of 100 below |
+|---|---|---|---|---|---|
+| **from and to** | 3.9 of 6.7 | weekday, from / to | **99.98 / 99.98%** | none | 0.3 / 0.5 min |
+| **from and to** | 3.9 | Sunday, from / to | 99.86 / 99.87% | 0.003 / 0.007% | 2.4 / 2.9 min |
+| **from and to** | 3.9 | Saturday, from | 99.78% | 0.005% | 5.6 min |
+| only the same direction | 3.2 / 3.7 | Sunday, from / to | 99.5 / 99.8% | 0.015 / 0.020% | 16 / 6.6 min |
+| only from | 3.2 | weekday, to | 99.7% | none | 5.2 min |
+
+Finding them took 0.45 s per place besides the search, once, before the data is published. With the winners of both directions the tiles took 16 to 28% less time. Single times vary much: in one run the shorter list was 7% slower. The surer gain is that 42% of the walks need not be loaded or held.
+
+**Where it breaks down.** An error is always in one direction: a time can only be too long, never too short. Winners should also be collected on Saturday and Sunday, otherwise a few tiles that depend on a weekend line are off. It stays an estimate, although a very good one; for exact values on tapping the full list is needed. Not tested: single hours, other countries, the browser, how much smaller the files get.
 
 **Source.** [Spatiotemporal reservoir resampling, 2020](https://doi.org/10.1145/3386569.3392481) (abstract only). A relative from path finding in games: store for every step which goals it was ever best for, and skip it for all others ([Regarding Goal Bounding and Jump Point Search, 2021](https://doi.org/10.1613/jair.1.12255), abstract only).
 
@@ -194,12 +206,14 @@ Second round, 23 December 2026. "Read" means the paper itself, at least in large
 | Level of detail | | [C-BDAM 2006](https://doi.org/10.1111/j.1467-8659.2006.00952.x), [terrain decompression 2010](https://doi.org/10.1145/1730804.1730815): both store only the difference to a value guessed from the coarser level | progressive meshes, geometry clipmaps |
 | Sharp only where one looks | | [foveated graphics 2012](https://doi.org/10.1145/2366145.2366183) | |
 | Loading large worlds | | [streaming of animations 1999](https://doi.org/10.1145/311535.311564); one Chinese paper of 2009 on loading ahead with priorities | who cites them |
-| Path finding | | [compressed path databases 2015](https://doi.org/10.1613/jair.4931), [as estimates 2019](https://doi.org/10.24963/ijcai.2019/167), goal bounding 2021 | flow fields, continuum crowds, many units |
-| Waiting | parts of [Counting the Wait 2026](https://arxiv.org/abs/2602.04138) | [progress bars 2009](https://doi.org/10.1177/0018720809345684) | patience of players; Japanese work on waiting for video (titles only) |
+| Path finding | | [compressed path databases 2015](https://doi.org/10.1613/jair.4931), [as estimates 2019](https://doi.org/10.24963/ijcai.2019/167), goal bounding 2021, [FastMap 2018](https://doi.org/10.24963/ijcai.2018/198) | flow fields, continuum crowds, many units |
+| Waiting | parts of [Counting the Wait 2026](https://arxiv.org/abs/2602.04138) | [progress bars 2009](https://doi.org/10.1177/0018720809345684); players: [Waiting to Play 2024](https://doi.org/10.1145/3649921.3649937) (loading time clearly lowers the rating, differently for each game), [waiting in games 2024](https://doi.org/10.1145/3665463.3678791), [loading screens 2023](https://doi.org/10.26503/dl.v2023i1.1928) | Japanese work on waiting for video (titles only) |
 | Half-finished pictures | | [review of progressive analysis 2018](https://doi.org/10.3390/informatics5030031), [the human user 2019](https://doi.org/10.2312/evs.20191164) | what people wrongly conclude from early results |
 | Film cutting | | [attentional theory of continuity 2012](https://doi.org/10.3167/proj.2012.060102) | |
 | Compression between pictures | | long-term memory prediction 1999 | who cites it; maps between days |
-| Visibility, film restoration, colour | | | all of it |
+| Visibility | | [stored visible sets 1990](https://doi.org/10.1145/91385.91416), [portals 1995](https://doi.org/10.1145/199404.199422), [large occluders 1997](https://doi.org/10.1145/253284.253312), [visible from a whole area 2000](https://doi.org/10.1145/344779.344891); led to the stored winners of idea 8 | a selection that is proven to miss nothing, as in the last two |
+| Film restoration | | [video restoration 2024](https://doi.org/10.1109/tip.2024.3372454) and two more: learned methods, nothing to take over | the older methods for scratches and missing pieces |
+| Colour | | | all of it |
 | Chinese, Japanese, Korean | | few hits so far: general word searches mostly bring other subjects; one Korean paper of 2025 on [level of detail for map tiles](https://doi.org/10.23019/kingpc.21.6.202512.010) | search by authors and journals |
 
 **From the reading on waiting, for whoever designs it:** in a test with 425 people and waits of 10 to 60 seconds, a display of the time **left** frustrated more than one of the time **passed**; with no display the wait felt longest. Our waits are mostly shorter, so this concerns long lists only.
