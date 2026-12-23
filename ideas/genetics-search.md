@@ -1,0 +1,119 @@
+# Ideas from genetics and web search
+
+Working note, 23 December 2026. `SPEC.md` ranks above it. Nothing here is on the page. Programs: `trials/quick-list/`.
+
+**In short**
+- **A changed weight in about 0.13 s instead of a new calculation** (idea 1). Finished picture + a quick estimate of the difference: 99.6 to 99.9% of the tiles in the right colour, for all 17 countries at once, 49 places, 56 MB kept.
+- **A first complete picture of a list without working out the tiles for every place** (idea 2): 92 to 98% in the right colour for most lists, the best meeting tile exactly right in 13 of 14 trials.
+- **Which tile is the best can be proven** by working out 16 to 256 tiles exactly instead of 1.6 million (idea 3). Only needed if the ranking of best places is wanted.
+- Several ideas failed, among them the ones that looked most obvious. They are listed below.
+
+Measured on Germany (1.62 million tiles, 246,884 stations), Monday-Thursday unless noted, mean of the hours 6 to 22, all places weighted alike unless noted. "Right colour": the same of the page's 15 fields as the exact value; tiles with 10 hours and more are left out. Each figure is one run on a shared 4-core machine. Times "in WebAssembly" were taken in Node, not in the page or on a phone.
+
+## How the two fields think
+
+- **Genetics:** two people's genomes hardly differ. So one reference is kept, and of everybody else only the difference; and the work is done once on what is common.
+- **Web search:** nobody looks at everything. A cheap estimate orders the candidates, exact work goes only where it can still change the answer, and a bound says when one may stop.
+
+## Idea 1: the finished picture is the reference, a change is only a difference (genetics; a literal method)
+
+**Principle.** The exact picture of the list is there already. When a weight changes, only the change is estimated, so the estimate's error nearly cancels out.
+
+**Here.** For every place and station one number is kept (mean travel time over the hours that count, 2 bytes). New picture = finished picture + quick picture with the new weights - quick picture with the old ones. "Quick picture" is idea 2. No result of a single place is needed; today's page holds 3 single results on a laptop and 1 on a phone (78 MB each), and beyond that a changed weight can mean calculating the place again.
+
+| What changes | Old picture left as it is | Quick picture alone | Finished picture + difference |
+|---|---|---|---|
+| | tiles in another colour, from / to | | |
+| 49 places, 8 of them count double | 1.5 / 1.7% | 11.3 / 5.5% | **0.1 / 0.1%** |
+| 49 places, 3 count five times | 10.7 / 10.5% | 10.9 / 5.3% | **0.3 / 0.3%** |
+| 8 of 49 leave | 2.1 / 2.3% | 11.3 / 5.5% | **0.1 / 0.1%** |
+| only 8 of 49 stay | 10.8 / 12.1% | 11.5 / 5.7% | **0.6 / 0.6%** |
+| only 3 of 49 stay | 48.8 / 49.8% | 9.6 / 5.5% | 1.4 / 1.7% |
+| 8 places within 40 km, 3 count double (two such lists) | 1.3 to 2.9% | 4.9 to 11.0% | **0.3 to 0.4%** |
+| the same, 3 of 8 leave | 2.8 to 6.2% | 4.9 to 10.7% | 0.6 to 0.8% |
+
+With 8 of 49 counting double the values are off by 0.05 minutes in the middle, nine of ten by at most 0.3.
+
+Time in WebAssembly, one thread, 49 places: Germany 6 + 54 ms; 17 countries (4.61 million tiles, 572,883 stations) 14 + 115 ms (stations + tiles). Kept: 24 and 56 MB. So the map could follow a slider.
+
+**Where it breaks down.** It is an estimate; the exact values have to follow when there is time, or errors add up over many changes. Always start from the last exact picture, not from the last estimate. A place that comes in should work the same way after its search, but that was not run by itself. Another choice of hours needs the 24 numbers per station of the sums (idea 2). Direct walks are left out of the quick part, so tiles next to a place are the least certain. How it feels in the page is untested.
+
+## Idea 2: add up at the stations first, then one step to the tiles (web search; a literal method)
+
+**Principle.** Search engines first give every document a cheap score and look closely only afterwards. Here the cheap score comes from assuming that everybody uses the same stop.
+
+**Here.** Exact is: for each place the best stop of the tile, then add up. Quick is: add up the travel times of all places per station, then the tile takes the best stop once. From the places the walk is simply added at the end, so the quick value is never too fast except for rounding. To the places it is read between two hours and can miss either way.
+
+| List | Direction | Other colour | Off, middle / 9 of 10 below |
+|---|---|---|---|
+| 49 places | from / to | 5.7 / 2.4% | 4.7 / 17.9 and 1.8 / 6.8 min |
+| 14 places, Friday | from / to | 5.8 / 2.6% | 5.6 / 22.0 and 2.3 / 8.3 min |
+| 8 places | from / to | 5.0 / 2.5% | 4.3 / 16.6 and 1.8 / 6.8 min |
+| 3 places | from / to | 4.6 / 2.6% | 4.1 / 16.6 and 1.9 / 7.5 min |
+| 8 random places, Sunday | from / to | 0.0 / 0.5% (nearly everything is one colour) | 1.8 / 11.2 and 0.5 / 4.0 min |
+| 8 places within 40 km | from / to | 7.5 / 4.5% | 2.5 / 12.2 and 1.4 / 8.5 min |
+
+- More than one colour step off: at most 0.04% of the tiles.
+- The session for ideas from earthquakes and weather built it again with a program of its own on 20,000 other tiles: 93.7% in the right colour (49 places, to). So 94 to 98% is not a promise for every part of the map.
+- **Best tile:** in 13 of 14 trials the quick picture's best tile is the exact best one; in the other it has 0.3 minutes more.
+- **Time in WebAssembly per place:** about 0.19 s (0.13 to 0.23) for the station sums instead of 0.45 to 0.93 s for the tiles, then once 0.09 to 0.2 s for the whole list. For 49 places in Germany that is roughly 9 instead of 35 s of one engine's time. The search itself is not touched.
+- **What has to be handed over.** The list of 49 now hands over 2.5 to 4.2 GB of profiles (`prototype/always-on/README.md` of the timetables session). The station sums of 17 countries are 57 MB for all places together, and each helper can add up its own.
+
+**Where it breaks down.** The error is largest where different places need different stops, or where two stops take turns by the minute. Tiles close to the border of a colour change once when the exact value comes.
+
+## Idea 3: a bound that proves the best meeting place (web search; a literal method)
+
+**Principle.** Per block the best value that anything in it could reach is known. Blocks that cannot beat what has been found are never opened.
+
+**Here.** A made-up tile holds every station of 16 neighbouring tiles at its shortest walk. No tile of the 16 can be quicker. In 10 trials the bound was never broken. The best tile was proven with 16 to 256 exact tiles, the best 100 with about 400 to 1,000, the best 1,000 with about 3,000 to 5,000 (blocks of 16; with blocks of 128 two to four times as many).
+
+**Where it breaks down.** The spec wants every tile coloured, not a shortlist, and for that the bound is too weak: it settles the colour of only 78% of the tiles. In today's code it costs more than the exact step (0.8 to 0.9 against about 0.5 s per place). Cheaper for the last step: one search in the opposite direction gives a tile's exact value for all places at once (idea of the earthquakes and weather session). Not to be built without the owner's word.
+
+**Beside it: which region first.** Sorted by the summed straight-line distance to the places, the best tile lay in the 2nd to 5th of 47 boxes of about 110 km, the best 1,000 within the first 5 to 11 (four lists). So a list could start with the regions where the good meeting places are, instead of the nearest to the first place. Not tried in the regions of the search.
+
+## Idea 4: begin while the finger is still moving (web search; an inspiration)
+
+Google's result page loads the first two results in advance. Here: when the address search shows its suggestions, the first one can already be searched. With the regions the surroundings are ready 0.15 s and all countries 1.2 s after the start (figures of the timetables session, without tiles). Whoever takes a second to tap would find the colours waiting. **Only thought through, not tried.** Breaks down on phones with little battery, and if a wrong guess holds up the right one; it must be possible to break off. In Google's own test the gain was small (67 ms), because there only the loading was saved, not a calculation.
+
+## Tried and dropped
+
+| Idea | Outcome |
+|---|---|
+| Correct the quick picture with every 16th tile worked out exactly (genetics: filling in what was not measured) | 98.0% (from) and 98.6% (to) in the right colour. But the scattered tiles cost 0.16 s per place, a third of all tiles, so most of the gain is gone. |
+| Then exact only where a colour border is near | 99.4 to 99.6% right with 11 to 15% of the tiles, but natively 0.42 instead of 0.45 s per place: scattered tiles share no work. |
+| Monday-Thursday as the reference for the other days, in the picture | Only 2% of Friday's trips differ, yet 6% (list of 6) and up to 17% (one village) of the tiles have another colour. Sunday 9 to 14%, single places up to 26%. With the quick difference on top: Friday 1.2 and 2.9%, Sunday no better than the quick picture alone or little (3.7 and 3.9%). |
+| The same in the files | Friday's new trips are 0.3 of 4.6 MB. The storage format already keeps a trip once with a mark for its days, so nothing is left to gain. |
+| A new timetable as a difference to the last one | Not measurable yet: the only two versions in the history were made from the same dates (0.3% new trips). At most 11 MB per release to save. |
+| Similar trips found by short common pieces (stop, next stop, minute) without comparing all pairs | Works: 1.3 to 1.5 s for 1.65 million trips. But little is left to find: 323 exact copies in all 17 countries (0.02% of the rides). 105 pairs of alike trains between the Norwegian file and those of Denmark (94) and Germany (11), for example Berlin-Malmö; Norway was not joined with them in this state. Copies do not change a travel time. |
+| Groups of places that use the same stops, one sum per group | 4 groups instead of 1 for 49 places: 4.6 instead of 5.7% wrong. Not worth it. |
+| Station sums as the form for ready-made lists | 3.4 to 3.7 MB, no smaller than today's files, which already keep values by station. |
+
+## Sources
+
+| Work | Read | What it gave |
+|---|---|---|
+| Mackenzie, Petri, Moffat: [Anytime ranking on document-ordered indexes](https://arxiv.org/abs/2104.08976) (2021) | the parts on order, bounds and stopping | Ranges in the order of their bound; stop safely when no bound can beat the worst kept result |
+| Ding, Suel: [Block-max indexes](https://research.engineering.nyu.edu/~suel/papers/bmw.pdf) (2011) | introduction and method in part | One bound per block instead of one for the whole list |
+| Yiu, Mamoulis, Papadias: [Aggregate nearest neighbor queries in road networks](https://cse.hkust.edu.hk/~dimitris/PAPERS/TKDE05-ANN.pdf) (2005) | introduction, method in part | Our meeting place, as a question about roads; bounds from straight-line distance |
+| 孙未未 and others: [aggregate nearest neighbour on roads](https://jcst.ict.ac.cn/en/article/pdf/preview/10.1007/s11390-015-1560-z.pdf) (2015, China) | only a search engine's summary; the page asked for a check against robots | Many starting points replaced by a few centres |
+| Fagin, Lotem, Naor: [Optimal aggregation](https://arxiv.org/abs/cs/0204046) (2002) | abstract | The best of several sorted lists without reading them to the end |
+| Loh, Baym, Berger: [Compressive genomics](https://www.nature.com/articles/nbt.2241) (2012) | excerpts | Work in proportion to what is new, not to all data |
+| Browning and others: [Imputation with Beagle 5](https://pmc.ncbi.nlm.nih.gov/articles/PMC6128308/) (2018) | method and results in summary | A few measured places, the rest filled in between |
+| Carlson and others: [tag SNPs](https://pubmed.ncbi.nlm.nih.gov/14681826/) (2004) | only through later papers' summaries | A few that stand for many, chosen greedily |
+| Li: [minimap2](https://arxiv.org/abs/1708.01492) (2018) | excerpts | Short common pieces first, then chains of them |
+| Liu and others: [Cascade ranking](https://arxiv.org/abs/1706.02093) (2017, China) | excerpts | Cheap stage, then exact stage |
+| Chrome team: [How Google Search uses speculation rules](https://developer.chrome.com/blog/search-speculation-rules) | excerpts | Loading in advance, with measured gain |
+
+No work was found that adds up timetable results at the stations before going to the tiles; only a few searches in English and Chinese were made.
+
+## Running it
+
+`export_inputs.mjs` and `inputs.h` come from `trials/search` of the branch `claude/research-search`. For all countries `loadJoinedChangeTimes` there needs `canonical` as its third argument now.
+
+```
+clang -O3 -msse4.1 -Wno-psabi -I<folder of inputs.h> -o check_quick trials/quick-list/check_quick.c -lm
+./check_quick <inputs> 0 178395,813770,941037
+clang --target=wasm32 -O3 -nostdlib -ffreestanding -fno-builtin -msimd128 -mbulk-memory -Wl,--no-entry -Wl,--strip-all -o engine_quick.wasm trials/quick-list/engine_quick.c
+node trials/quick-list/bench_weights.mjs <inputs> engine_quick.wasm 49
+```
+`station_sums.c` holds all functions: `add_station_sums` after each search, `quick_tiles` once per list (24 hours), `weigh_stations` and `quick_values` for a changed weight. The table of idea 1 was worked out in Python with the same formula; `check_quick.c` covers ideas 2 and 3.
