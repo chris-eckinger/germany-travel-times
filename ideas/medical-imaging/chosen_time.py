@@ -4,6 +4,8 @@ import numpy as np, sys, matplotlib; matplotlib.use('Agg'); import matplotlib.py
 from common import *; from matplotlib.colors import ListedColormap
 H = field('wf')[:, :, 6:20]; xy = tiles()[::81]; people = np.fromfile(S + '/in/population.bin', '<i4', offset=104)[::81].astype(float); at = np.array([float(x) for x in sys.argv[2].split(',')])
 place = np.argmin(np.hypot(*(tiles()[P] - [at[0] * 110.6, at[1] * 111.3 * np.cos(np.radians(51))]).T)); print('place', place, 'residents in the sample', int(people.sum()))
+off = np.hypot(*(tiles()[P[place]] - [at[0] * 110.6, at[1] * 111.3 * np.cos(np.radians(51))])); print(f'place {place}, {off:.1f} km from the coordinates')
+if off > 3: sys.exit('none of the places is there')
 print('share of tiles by limit, all places: whenever / chosen time only / never; hours within the limit where the time matters (middle)')
 for limit in (60, 90, 120, 180, 240):
     k = (H <= limit).sum(2); w, n = k >= 12, k == 0; c = ~w & ~n; per = c.mean(1)

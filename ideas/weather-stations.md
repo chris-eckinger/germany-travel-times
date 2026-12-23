@@ -25,6 +25,8 @@ At 3 km it finds more than the simple limit in nearly every country, at 6 km mos
 
 **Where the comparison breaks down.** A weather station has neighbours all round. A stop has only the one before and the one after, and the first and last stop of a line cannot be checked at all.
 
+**Confirmed at the source so far:** Czechia, line 207 in Česká Lípa: the stop had the place of another one with nearly the same name, repaired. Spain, Segart: the place is right, the time is wrong; the bus turns off to the village only on request, and the file gives it one minute. So a stop served on request ("a demanda") on a detour looks like a wrong place.
+
 ## 2. Two days added up (works; it found an error nobody knew)
 
 **Principle.** Stations with two observers sometimes report the sum of both. It is seen by comparing with the days on which only one of them reported.

@@ -3,6 +3,8 @@ import numpy as np, sys, matplotlib; matplotlib.use('Agg'); import matplotlib.py
 from common import *; from matplotlib.colors import ListedColormap, BoundaryNorm
 H = field('wf')[:, :, 6:20].astype('f4'); all_xy = tiles(); xy = all_xy[::81]; at = np.array([float(x) for x in sys.argv[2].split(',')])
 place = np.argmin(np.hypot(*(all_xy[P] - [at[0] * 110.6, at[1] * 111.3 * np.cos(np.radians(51))]).T)); ok = (H < 1440).all(2)
+off = np.hypot(*(all_xy[P[place]] - [at[0] * 110.6, at[1] * 111.3 * np.cos(np.radians(51))])); print(f'place {place}, {off:.1f} km from the coordinates')
+if off > 3: sys.exit('none of the places is there')
 usual, best = np.median(H, 2), H.min(2); gain, share = usual - best, (usual - best) / np.maximum(usual, 1); rank = lambda v: np.argsort(np.argsort(v))
 def report(name, v):   # follows the length of the trip? smooth on the map (nearest other sampled tile alike)?
     from scipy.spatial import cKDTree

@@ -14,6 +14,7 @@
 | 5b | **Golden order:** calculate the places of a long list in an order in which every stage is already a balanced picture | method | after 4 places 89% the same colour and next to nothing off by two; 20 places in any order do not reach that (87%) |
 | 5c | **Shared day shapes:** a tile keeps its mean and the number of a shape that its neighbours share | method | all 24 hours of a place in about 2 to 3.6 bytes a tile instead of 48, never more than one colour step off; another part of the day 4 to 18 times as fast as today |
 | 5d | **Three areas instead of one number:** within the limit whenever you leave, only at a well-chosen time, never | inspiration, became a view | two pictures made, one with a limit, one without (what a well-chosen time gains); with a limit "well-chosen time" adds about half as many tiles again to what is always within 2 or 3 hours; not tried with visitors |
+| 5e | **Supply areas:** block one main station after the other and see which tiles lose time | method, new view | picture made; from Göttingen 16 stations feed 78% of the tiles, 18% of those hang on two; 1.5 to 2 seconds per station here; not tried with visitors |
 | 6 | Few hours, few numbers, average body, double reading | methods | four failures or near misses, below |
 
 Unless noted: Germany, Monday-Thursday, "Overall" without the night, colours = the page's steps, every 81st tile (19,989).
@@ -321,7 +322,7 @@ Limits used below: an hour at most 3 minutes or 4% off, a part of the day at mos
 
 **Here (inspiration).** With a limit such as 2 or 3 hours, the map has the same three areas: within the limit **whenever you leave**, only **at a well-chosen time**, or **never**. The mean hides the middle one: a village with three good trains a day and one with a slow bus every hour can have the same colour.
 
-![From Kassel: green whenever you leave, orange at a well-chosen time](medical-imaging/chosen_time.png)
+![From Göttingen: green whenever you leave, orange at a well-chosen time](medical-imaging/chosen_time.png)
 
 Measured from the 96 places, Monday-Thursday, leaving between 6 and 20 h (`chosen_time.py`). "Whenever" = in at least 12 of the 14 hours, "well-chosen" = in at least one.
 
@@ -338,7 +339,7 @@ Measured from the 96 places, Monday-Thursday, leaving between 6 and 20 h (`chose
 
 **Without a limit: what a well-chosen time gains** (`gain_picture.py`). The limit is a rigid edge, so here is a form without one: at each tile, how much quicker the best hour is than the middle hour of the day (half are quicker, half slower).
 
-![From Kassel: minutes and share of the trip that a well-chosen time saves](medical-imaging/gain_picture.png)
+![From Göttingen: minutes and share of the trip that a well-chosen time saves](medical-imaging/gain_picture.png)
 
 - Pale = no need to plan (Hamburg, Berlin, Hanover, the Ruhr). Dark = look at the timetable first (Lower Bavaria, the north-east, the Emsland).
 - The middle tile gains 32 minutes or 8% of the trip; one in ten gains more than 93 minutes or 17%.
@@ -357,6 +358,44 @@ Measured from the 96 places, Monday-Thursday, leaving between 6 and 20 h (`chose
 - [Refining the mismatch concept in acute stroke](https://doi.org/10.1038/jcbfm.2012.54) (2012): what the three areas mean, and why single limits are a problem.
 - [The ischemic penumbra: the location rather than the volume](https://doi.org/10.1097/WCO.0000000000000047) (2014): trials negative; where the saved area lies matters more than how large it is. Here: residents rather than tiles.
 - [Imaging evaluation of acute ischemic stroke](https://doi.org/10.1161/STROKEAHA.110.599555) (2011).
+
+## 5e. Supply areas: which main station feeds which area
+
+**Principle.** To see which artery feeds which part of the brain, doctors can mark the blood in one artery, or block it for a moment, and look where something changes. Some areas hang on one artery, others have a second one that takes over.
+
+**Here (a literal method).** Changing at one main station takes an hour, everything else stays, and the search runs again (`block_station.py`, `supply_areas.py`). Tiles that lose time are fed by this station; how much they lose says how good the way around is.
+
+![From Göttingen: which main station feeds which area](medical-imaging/supply_areas.png)
+
+From Göttingen, Monday-Thursday, leaving 6 to 20 h, 16 main stations, 19,989 tiles:
+
+| Blocked | Tiles more than 5 min slower | Their mean loss | Residents |
+|---|---|---|---|
+| Hanover | 26.6% | 29 min | 31.7% |
+| Frankfurt | 10.3% | 18 min | 15.8% |
+| Nuremberg | 8.3% | 42 min | 4.9% |
+| Hamburg | 8.1% | 19 min | 6.2% |
+| Munich | 7.0% | 33 min | 6.6% |
+| Würzburg | 5.6% | 36 min | 4.4% |
+
+- 78% of the tiles hang on at least one of the 16, 18% of those on two.
+- The areas are clear pieces of land, although nothing in the method asks for that.
+- **Nuremberg and Frankfurt differ in kind:** without Nuremberg an area loses 42 minutes, without Frankfurt 18, because there are ways around.
+- Checks: no tile gets quicker in any run, and blocking Göttingen itself changes nothing, as nobody changes at the start.
+
+**What it could be good for:** a picture of "where you change" for one place; where a missed connection hurts; for a meeting place, how much hangs on one station.
+
+**Where it breaks down**
+- Blood does not wait for a connection. The loss is an hour of changing at most turned into the next best way; late in the day it can mean the next morning, which pulls the mean up.
+- Only one station at a time. Two stations that can replace each other both look unimportant (light grey between Hamburg and Berlin may be that, not checked).
+- The choice of the 16 stations is mine; another choice gives other grey areas.
+- One place, one direction, one kind of day. For a list of places it would need a run per place and station.
+
+**Two mistakes on the way:** the first run blocked the bus stops at the stations instead of the trains, as I had read the kinds of vehicle the wrong way round. And the pictures of 5d were first labelled "from Kassel": Kassel is not among the 96 places, and the program took the nearest one, Göttingen, without saying so. The zero for Göttingen gave it away. It now stops if the place is more than 3 km off.
+
+**Sources** (from PubMed, abstracts only)
+- [Vertebral artery territories](https://doi.org/10.1002/jmri.21462) (2008): each area gets a share from each artery, not one owner.
+- [Planning-free territory mapping in patients](https://doi.org/10.1177/0271678X16657573) (2017) and [its reproducibility](https://doi.org/10.3174/ajnr.A2410) (2012): a fixed set of measurements for everybody works. Here: the same 16 stations for every place.
 
 ## 6. Tried and dropped
 
