@@ -1,0 +1,10 @@
+// which a-cells the regions have, in the order region by region, and which of my fitted cells each is
+import fs from "node:fs";import vm from "node:vm";import zlib from "node:zlib";
+const m={exports:{}};vm.runInThisContext("(function(exports,module){"+fs.readFileSync("tn/docs/vendor/h3-js.umd.js","utf8")+"\n;return typeof h3!=='undefined'?h3:module.exports})")(m.exports,m);const h=m.exports.latLngToCell?m.exports:globalThis.h3;
+const dir="tn/docs/trial/regions/",index=JSON.parse(fs.readFileSync(dir+"index.json")),b=fs.readFileSync(dir+"shapes.bin"),n=b.readUInt32LE(12),s=new Map();
+for(let e=0;e<n;e++){const at=64+40*e,name=b.toString("latin1",at,at+24).replace(/\0.*$/,"");s.set(name,zlib.inflateSync(b.subarray(b.readUInt32LE(at+32),b.readUInt32LE(at+32)+b.readUInt32LE(at+36))));}
+const tb=fs.readFileSync("all/tiles.bin"),N=4395813,la=new Int32Array(tb.buffer.slice(tb.byteOffset+264,tb.byteOffset+264+4*N)),lo=new Int32Array(tb.buffer.slice(tb.byteOffset+17583520,tb.byteOffset+17583520+4*N));
+const own=new Map();const cb=fs.readFileSync("eofeu/cell7.bin"),cell7=new Int32Array(cb.buffer.slice(cb.byteOffset,cb.byteOffset+cb.length)),seen=new Set();for(let i=0;i<N;i++)if(!seen.has(cell7[i])){seen.add(cell7[i]);own.set(h.latLngToCell(la[i]/1e7,lo[i]/1e7,7),cell7[i]);}
+const out=[],reg=[];let miss=0;index.regions.forEach((r,q)=>{const y=s.get(String(q));if(!r.tiles)return;const c=y.length/4;let p=0,last=-1;const high=parseInt(r.cell.slice(0,7),16);
+ for(let t=0;t<c;t++){p+=y[c+t]|(y[2*c+t]<<8)|(y[3*c+t]<<16);if(p>>>6!==last){last=p>>>6;const H=((high&0x000FFFF0)|0x08000000|(7<<20)|(p>>>14))>>>0,L=(((p&0x3FFF)<<18)|0x3FFFF|(7<<18)|(7<<21))>>>0,id=H.toString(16)+L.toString(16).padStart(8,"0"),o=own.get(id);if(o===undefined)miss++;out.push(o??-1);reg.push(q);}}});
+console.log("a cells",out.length,"not in the export",miss,"export cells",own.size);fs.writeFileSync("cellmap.bin",Buffer.from(Int32Array.from(out).buffer));fs.writeFileSync("cellreg.bin",Buffer.from(Int32Array.from(reg).buffer));
