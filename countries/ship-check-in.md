@@ -27,6 +27,7 @@ Rather slightly too long than too short; marked `"assumed": true` in the setting
 |---|---|---|---|---|
 | Helsinki–Tallinn | Viking Line | 2/3/2/2 | 30 min | as Tallink; site refuses automated reading |
 | Stockholm–Åland–Turku/Helsinki | Viking Line | 1 to 3 per route | 30 min, Mariehamn 15 | the same |
+| Marseille–Ajaccio, Bastia, L'Île-Rousse, Propriano, Tunis | Corsica Linea | about 1 per route every other night | 90 min | the operator's [guide for travellers with reduced mobility](https://www.corsicalinea.com/app/uploads/2026/03/2023_Guide_PersonnesAMobiliteReduite.pdf): on foot at the latest 1 h 30 before (international 2 h); for all others the time on the ticket counts |
 | Caen, Cherbourg, Saint-Malo, Bilbao, Santander to Portsmouth, Poole, Rosslare | Brittany Ferries | about 1 per route, Caen up to 3 | 45 min | as Dieppe–Newhaven; page gives no readable text |
 
 ## Only asked to come early: unchanged
