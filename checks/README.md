@@ -44,6 +44,7 @@ sh engine/build.sh
 | `node checks/site/small_tiles_check.js` | A country with large tiles gets its small ones in the page: the picture stays until their values are there, changes once, equals a page that starts with them, nothing calculated twice, also after a reload; a place added there. Needs Luxembourg and the Netherlands in the site | 8 to 9 min on a busy machine |
 | `node checks/site/capacity_check.js laptop\|phone [near\|everywhere]` | How many countries a page can hold: seconds and memory with more and more countries on | half an hour |
 | `node checks/site/limit_check.js` | The page asks before it switches on more countries than a device probably holds | five minutes |
+| `node checks/site/slower_tiles.js <countries> <latitude> <longitude> …` | No tile of Germany gets slower when countries are switched on, for each starting place given; areas accepted by name stand in the file and in `DECISIONS.md` | 2-4 minutes a place |
 
 The starter's own regression check stays as it is: `cd starter && node checks/engine_regression.mjs`.
 
