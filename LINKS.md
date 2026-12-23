@@ -48,3 +48,10 @@ Only now does the program know that a coach stop beside a station of a third cou
 - Old links never go together with new country files.
 - Germany already contains its joined border trains; they are not joined a second time.
 - Commit only `country-data/<second>/link-<first>/` and repairs to the program. No data from sources that are not cleared.
+
+## Across the sea
+
+The paths of the first country are cut off 0.35 degrees around those of the second. Between Great Britain and Ireland that left Dublin and Belfast without any path, and 58 live walks were lost, those to the ferry terminals of Dublin among them. So:
+
+    MERGE_MARGIN=4 ./link_pair.sh ireland great-britain
+    MERGE_MARGIN=4 SECOND_STRIP=border-strip-ports.bin MORE_STRIPS="country-data/france/border-strip-north.bin country-data/great-britain/border-strip-paris.bin" ./link_pair.sh great-britain france

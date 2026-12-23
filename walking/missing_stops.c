@@ -6,6 +6,7 @@
 //     OUTPUT: the stops that tiles lack by MINUTES or more (mean of the day), as records (tile, station) for build_walking_tables --wanted-walks
 //   A tile without any trip all day is no example for others: its 1440 minutes are only the cap.
 //   Environment: KINDS=0,3 (Monday to Thursday and Sunday, taken in turn over the places), JOBS=4
+//   PLACE_LIST=<file>: these tiles (i32) are the places, SEED counts for nothing
 // It always prints how many residents live in tiles that are too slow. For an honest check take a SEED that played no part in choosing the stops.
 #include "page_engine.c"
 #include "../trials/walks/inputs.h"
@@ -42,6 +43,7 @@ int main(int count, char **arguments) {
         if (at / kind_count % 2 == 0) { places[at] = (int32_t)(chance() * total); continue; }
         double wanted = chance() * residents; int32_t tile = 0; while (tile < total - 1 && (wanted -= people[tile]) >= 0) tile++; places[at] = tile;
     }
+    if (getenv("PLACE_LIST")) { FILE *list = fopen(getenv("PLACE_LIST"), "rb"); if (!list || fread(places, 4, place_count, list) != (size_t)place_count) stop("could not read", getenv("PLACE_LIST")); fclose(list); }
     FILE *file = fopen(arguments[2], "rb"); uint32_t *snap = malloc(4 * (size_t)total), *ways = malloc(8 * (size_t)WAYS * total);
     if (!file || fread(snap, 4, total, file) != (size_t)total || fread(ways, 8 * WAYS, total, file) != (size_t)total || fgetc(file) != EOF) stop("could not read", arguments[2]);
     fclose(file);

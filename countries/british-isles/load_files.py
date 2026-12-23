@@ -7,6 +7,8 @@ is not read again: the regional files of the British bus service repeat trips th
 Tables: agency, routes, stops, trips(t, trip_id, route_id, service_id, bits, ...), stop_times(t, stop_id, s, a, d, cb, ca).
 With @<operator> only the trips of that operator are read. "services=<file.csv>" as the last argument: for the files without @<operator>
 and other than "rail", that list (route_id, service_id, bits, from choose_services.py) says what runs, not the calendar. Flights and trips on demand (TFI Anseo) are always left out.
+"other_weekdays=<date>,<date>,..." as the last argument: a line without any trip on the chosen weekday takes those of the first of these days on which
+it runs (lines that run on Tuesdays only, or begin a week later). Wednesdays do not count, nor lines that run on no other Monday, Tuesday or Thursday.
 "bits": 1 weekday, 2 Friday, 4 Saturday, 8 Sunday. All ids start with "<name>:", except stop ids, which are national.
 """
 import os
@@ -22,6 +24,7 @@ database, work = sys.argv[1:3]
 days = dict(argument.split("=") for argument in sys.argv[3:7])
 files = [argument.split("=", 1) for argument in sys.argv[7:]]
 chosen = files.pop()[1] if files[-1][0] == "services" else None
+others = files.pop()[1].split(",") if files[-1][0] == "other_weekdays" else []
 assert list(days) == KINDS
 if os.path.exists(database):
     os.remove(database)
@@ -59,13 +62,21 @@ for name, path in files:
     else:
         repeated = []
     active = []
-    for bit, date in enumerate(days.values()):
+    for bit, date in [*enumerate(days.values()), *((4 + number, date) for number, date in enumerate(others))]:
         weekday = connection.execute(f"SELECT lower(dayname(strptime('{date}', '%Y%m%d')))").fetchone()[0]
         regular = f"SELECT service_id FROM {source('calendar')} WHERE start_date<='{date}' AND end_date>='{date}' AND {weekday}='1' UNION " if "calendar.txt" in members else ""
         active.append(f"""SELECT {1 << bit} AS bit, service_id FROM ({regular}SELECT service_id FROM {source('calendar_dates')} WHERE date='{date}' AND exception_type='1')
                           WHERE service_id NOT IN (SELECT service_id FROM {source('calendar_dates')} WHERE date='{date}' AND exception_type='2')""")
     connection.execute("CREATE OR REPLACE TEMP TABLE active AS SELECT service_id, sum(bit)::INTEGER AS bits FROM (" + " UNION ALL ".join(active) + ") GROUP BY service_id")
     runs = "JOIN active USING (service_id)"
+    if others:                  # bits 16, 32, ...: the other weekdays, taken by the lines that need them
+        connection.execute(f"""CREATE OR REPLACE TEMP TABLE by_line AS SELECT DISTINCT route_id, service_id, bits FROM {source('trips')} JOIN active USING (service_id);
+CREATE OR REPLACE TEMP TABLE needy AS SELECT route_id, min(bit) AS bit FROM (SELECT route_id, unnest([{', '.join(str(16 << number) for number in range(len(others)))}]) AS bit, bits FROM by_line)
+    WHERE bits & bit > 0 AND route_id NOT IN (SELECT route_id FROM by_line WHERE bits & 1 > 0) GROUP BY 1;
+CREATE OR REPLACE TEMP TABLE active AS SELECT * FROM (SELECT route_id, service_id, (bits & 15) + CASE WHEN bits & coalesce(bit, 0) > 0 THEN 1 ELSE 0 END AS bits FROM by_line LEFT JOIN needy USING (route_id)) WHERE bits > 0""")
+        runs = "JOIN active USING (route_id, service_id)"
+        lines = connection.execute(f"SELECT agency_name, route_short_name FROM needy JOIN {source('routes')} USING (route_id) JOIN {source('agency')} USING (agency_id) ORDER BY 1, 2").fetchall()
+        print(f"{name}: weekday trips from another Monday, Tuesday or Thursday for {len(lines)} lines:", ", ".join(f"{company} {line}" for company, line in lines))
     if chosen and not operator and name != "rail":
         connection.execute(f"CREATE OR REPLACE TEMP TABLE active AS SELECT route_id, service_id, bits::INTEGER AS bits FROM read_csv('{chosen}', header=true, all_varchar=true)")
         runs = "JOIN active USING (route_id, service_id)"

@@ -35,10 +35,10 @@
     "sunday": "20270110/20270103"
    },
    "trips": {
-    "weekday": 150416,
-    "friday": 150589,
-    "saturday": 67374,
-    "sunday": 67659
+    "weekday": 151792,
+    "friday": 151965,
+    "saturday": 68064,
+    "sunday": 68349
    },
    "trips_left_out_by_kind_or_operator": 0,
    "times_filled_in": 0,
@@ -51,12 +51,12 @@
   "bus": 85
  },
  "copies_between_files": {},
- "stations_in_the_files": 38210,
- "stations": 38133,
+ "stations_in_the_files": 38336,
+ "stations": 38259,
  "trips": {
-  "weekday": 159160,
-  "friday": 159350,
-  "saturday": 73857,
-  "sunday": 74166
+  "weekday": 160536,
+  "friday": 160726,
+  "saturday": 74547,
+  "sunday": 74856
  }
 }

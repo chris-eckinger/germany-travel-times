@@ -45,8 +45,13 @@ def prepare(built, plain, population, work):
     tiles, walks = write_inputs(plain, work)
     if len(residents) != tiles:
         sys.exit(f"STOPPED: {population} has {len(residents)} tiles, the tables have {tiles}")
+    # A country's list holds the coarse tiles that are split beside their seven fine ones: nobody may count twice.
+    cells = np.concatenate([read_tiles_part(path)["h3"] for path in sorted(glob.glob(f"{plain}/tiles-*.bin"))])
+    fine = cells[(cells >> np.uint64(52) & np.uint64(15)) == 9]
+    parents = np.unique((fine & ~(np.uint64(15) << np.uint64(52))) | (np.uint64(8) << np.uint64(52)) | (np.uint64(7) << np.uint64(18)))
+    residents = np.where(np.isin(cells, parents), 0, residents).astype("<u4")
     residents.tofile(f"{work}/residents.bin")
-    print(f"{tiles:,} tiles, {walks:,} walks")
+    print(f"{tiles:,} tiles with {int(residents.sum()):,} residents, {walks:,} walks")
 
 
 def add(plain, work):

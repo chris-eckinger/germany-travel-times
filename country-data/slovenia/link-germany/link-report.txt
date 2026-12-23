@@ -1,6 +1,6 @@
 stations of germany within 500 m of one of slovenia: 11; of slovenia: 31
 
-== weekday: trips touching the common stations: germany 38, slovenia 3,742
+== weekday: trips touching the common stations: germany 42, slovenia 3,742
   matched trips by line (germany, slovenia): trips, fewest shared stops, most stops of the shorter trip not shared, largest difference in seconds
     one kept, rail EC 62 = Ž115: 1, 7, 0, 0  *
     one kept, rail EC EC = Ž114: 1, 7, 0, 0  *
@@ -9,10 +9,10 @@ stations of germany within 500 m of one of slovenia: 11; of slovenia: 31
   in both feeds, germany's kept: 3
   inside the other country and unknown to its own feed, dropped: 0
   dropped, because the country's own feed does not know them: 0
-  kept, though the other feed does not know them (the trip crosses the border): 4
+  kept, though the other feed does not know them (the trip crosses the border): 5
+       2  germany's feed, partly inside slovenia: bus N160 (Flixbus)
        2  germany's feed, partly inside slovenia: bus N950 (Flixbus)
        1  germany's feed, partly inside slovenia: rail EN (ÖBB)
-       1  germany's feed, partly inside slovenia: bus N160 (Flixbus)
 
 == friday: trips touching the common stations: germany 44, slovenia 3,801
   matched trips by line (germany, slovenia): trips, fewest shared stops, most stops of the shorter trip not shared, largest difference in seconds

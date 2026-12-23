@@ -73,7 +73,7 @@ for step in $steps; do
         # names in the language of the place, where a country needs a script of its own for it
         [ ! -e "prep/names_$country.py" ] || python3 -I "prep/names_$country.py" "$data/raw/openstreetmap.osm.pbf" "$work/feed.duckdb" "$data/raw"
       fi
-      python3 -I prep/select_service_days.py "$work/feed.duckdb" "$work/tmp" $(setting "' '.join(f'{kind}={day}' for kind, day in value['days'].items())")
+      python3 -I prep/select_service_days.py "$work/feed.duckdb" "$work/tmp" $(setting "' '.join([*(f'{kind}={day}' for kind, day in value['days'].items()), *(['line_days=$country'] if 'line_days' in value else [])])")
       python3 -I prep/build_stations.py "$work/feed.duckdb" "$work/tmp" "$data/built"
       [ -z "$(setting "value.get('ended_operators', '')")" ] || python3 -I prep/add_ended_operators.py stations "$country" "$work/feed.duckdb" "$data/built"      # operators whose calendar ends before the sample days
       python3 -I prep/build_change_times.py "$timetable" "$work/feed.duckdb" "$data/built/change-times.bin"
@@ -107,14 +107,35 @@ for step in $steps; do
         mkdir -p "$(walk_of "$other")"
         [ "$other" = germany ] || ln -sfn "$(realpath "$work/walk/own")" "$(walk_of "$other")/own"
         python3 -I walking/link_walking.py prepare $(files_of "$other")
-        [ -e "$work/walk/own/station_footpaths.bin" ] || walking/target/release/build_walking_tables "$work/joint_graph" "$work/tiles_on_land/tiles.bin" "$(walk_of "$other")/own_stations.bin" "$work/walk/own"
+        if [ ! -e "$work/walk/own/station_footpaths.bin" ]; then
+          walking/target/release/build_walking_tables "$work/joint_graph" "$work/tiles_on_land/tiles.bin" "$(walk_of "$other")/own_stations.bin" "$work/walk/own" $(setting "value.get('walking_options', '')")
+          rm -rf "$work/missing_stops"
+          WALK_OPTIONS="$(setting "value.get('walking_options', '')")" STATIONS="$(walk_of "$other")/own_stations.bin" walking/missing_stops.sh "$data/built" "$work/joint_graph" "$work/tiles_on_land/tiles.bin" "$work/walk/own" "$work/tiles_on_land/population.bin" "$work/missing_stops"
+        fi
         graph=$work/joint_graph; rm -rf "$(walk_of "$other")/joint_graph"
         if [ -n "$lands" ]; then graph=$(walk_of "$other")/joint_graph; python3 -I walking/connect_stops.py "$work/joint_graph" "$(walk_of "$other")/joint_stations.bin" "$lands" "$graph"; fi
         walking/target/release/build_walking_tables "$graph" "$(walk_of "$other")/joint_tiles.bin" "$(walk_of "$other")/joint_stations.bin" "$(walk_of "$other")/joint" $(setting "value.get('walking_options', '')")
         python3 -I walking/link_walking.py finish $(files_of "$other")
         python3 -I walking/add_terminals.py link "$graph" countries/terminals.json "$data/link-$other" "$(built_of "$other")/stations.raw.bin" "$data/built/stations.raw.bin"
       done
-      python3 -I walking/add_timetable_walks.py "$data/tiles/footpaths.bin" "$data/built" ;;
+      python3 -I walking/add_timetable_walks.py "$data/tiles/footpaths.bin" "$data/built"
+      for other in $partners; do         # a stop beside one of the other country takes over the changes on foot which that country's timetable names
+        [ -e "$data/link-$other/link-footpaths.bin" ] || continue
+        paths=data/$other/tiles/footpaths.bin; [ -e "$paths" ] || paths=country-data/$other/tiles/footpaths.bin
+        [ -e "$paths" ] || { echo "$other: no footpaths.bin, no changes on foot taken over"; continue; }
+        python3 -I walking/share_timetable_walks.py "$data/link-$other" "$(built_of "$other")" "$paths" "$data/built" "$data/tiles/footpaths.bin"
+      done
+      # last, because every walk changes what a tile still lacks: the stops that tiles along each border lack. The packed tiles of the other country have to be there (link_pair.sh puts them there)
+      for other in $partners; do
+        [ -e "$data/link-$other/link-tiles.bin" ] || continue
+        if [ ! -e "data/$other/tiles/footpaths.bin" ]; then echo "missing stops along the border with $other: skipped, no data/$other/tiles"; continue; fi
+        # stops of one country's file deep inside the other one, beyond the paths of the border strip: walks from the stop beside them
+        [ "$other$delivered" = germany ] && first_land=$germany || first_land=data/$other/work/land.geojson
+        python3 -I walking/stops_beyond.py "$data/link-$other" "$work/joint_graph" "$(built_of "$other")" "data/$other/tiles" "$first_land" "$data/built" "$data/tiles" "$data/work/land.geojson"
+        graph=$work/joint_graph; [ -z "$lands" ] || graph=$(walk_of "$other")/joint_graph
+        rm -rf "$work/missing_stops_link"
+        WALK_OPTIONS="$(setting "value.get('walking_options', '')")" walking/missing_stops_link.sh "$(built_of "$other")" "data/$other/tiles" "$data/built" "$data/tiles" "$data/link-$other" "$(walk_of "$other")" "$graph" "$work/missing_stops_link" ${lands:+"$lands"}
+      done ;;
     ticket)      # the walks to the stations the Deutschlandticket covers; after "walking" and whenever the joining changed
       for other in $partners; do
         [ -e "$data/link-$other/link-tiles.bin" ] || continue

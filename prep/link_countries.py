@@ -53,13 +53,16 @@ ROUNDING_SECONDS = 0                # how much a trip may be off in the country 
 THIRD_COUNTRY_SECONDS = 300         # the same for a ride that begins or ends in a third country, where neither file is the one that counts
 LONG_TRAIN_STOPS, LONG_TRAIN_SECONDS = 8, 1800      # see end_on_the_way()
 MISPLACED_METRES = 3000             # see misplaced_end()
-BORDER_POINT = re.compile(r"\((Gr|fr|Grenze)\)$")
+BORDER_POINT = re.compile(r"(\((Gr|fr|Grenze)\)|\[Grenze\])$")
+ACROSS_METRES, ACROSS_SECONDS, ACROSS_SPEED = 40_000, 2700, 45      # see across_the_border(); metres per second
 CONFIRMING_TRIPS = 4                # this many repeated trips make two stops SAME_EVENT_METRES apart the same station
 
 first, second, built_first, built_second, database_first, database_second, outlines, output_folder = sys.argv[1:9]
 os.makedirs(output_folder, exist_ok=True)
 # trains the operator's own timetable runs through under one number, though each feed ends or renames them at the border; every entry names its source
 through_trains = [entry for entry in country_settings(second).get("through_trains", []) if entry["with"] == first]
+# neighbours whose file and this one both end a train at their own last station before the border, under one number, so that they share no station
+numbers_across = first in country_settings(second).get("same_number_across", [])
 # lines the first country's file has with another timetable than the operator, whose own file is the second country's: they count there alone
 operators_file_counts = [entry for entry in country_settings(second).get("operators_file_counts", []) if entry["with"] == first]
 # trains inside the second country that its own feed is known to leave out, though the first one's has them; every entry says why
@@ -86,12 +89,13 @@ class Side:
         self.names = [names[offsets[index]:offsets[index + 1]].decode() for index in range(self.count)]
         self.train = streams["train_station"].astype(bool)
         self.where = mark_countries(outlines, self.latitude, self.longitude)
+        self.train_numbers = {}
         self.connection = None if database == "-" else duckdb.connect(database, read_only=True)
         if self.connection:
             self.connection.execute("PRAGMA threads=1")
 
     def facts_of(self, kind, numbers, identifiers):
-        """Trip number -> (line, operator, route type)."""
+        """Trip number -> (line, operator, route type); train numbers go to self.train_numbers, where the folder names them."""
         path = f"{self.built}/trip-facts-{kind}.tsv.gz"
         if os.path.exists(path):
             wanted, found = set(numbers), {}
@@ -99,7 +103,8 @@ class Side:
                 next(lines)
                 for number, text in enumerate(lines):
                     if number in wanted:
-                        _, line, _, operator, route_type, _ = text.rstrip("\n").split("\t")
+                        _, line, train_number, operator, route_type, _ = text.rstrip("\n").split("\t")
+                        self.train_numbers[kind, number] = train_number
                         found[number] = (line, operator, int(route_type))
             return found
         found = {row[0]: row[1:] for row in self.connection.execute(
@@ -107,8 +112,23 @@ class Side:
                LEFT JOIN agency USING(agency_id) WHERE trip_id IN (SELECT unnest(?))""", [[identifiers[number] for number in numbers]]).fetchall()}
         return {number: found[identifiers[number]] for number in numbers}
 
-    def load_day(self, kind, near):
-        """Reads the trips that touch one of the stations marked in near (a boolean per station)."""
+    def train_ends(self, kind):
+        """Train number -> [(trip, first station, departure, last station, arrival)]."""
+        hops = np.memmap(f"{self.built}/hops-{kind}.bin", dtype="<i4", mode="r", offset=32).reshape(-1, 6)
+        starts = np.flatnonzero(np.r_[True, np.diff(np.asarray(hops[:, 4])) != 0])
+        lasts = np.r_[starts[1:], len(hops)] - 1
+        found = collections.defaultdict(list)
+        with gzip.open(f"{self.built}/trip-facts-{kind}.tsv.gz", "rt", encoding="utf-8") as lines:
+            next(lines)
+            for trip, text in enumerate(lines):
+                _, line, train_number, _, route_type, _ = text.rstrip("\n").split("\t")
+                number = re.fullmatch(r"\D*0*(\d+)", train_number or line)
+                if number and int(route_type) == RAIL:
+                    found[number[1]].append((trip, int(hops[starts[trip], 0]), int(hops[starts[trip], 2]), int(hops[lasts[trip], 1]), int(hops[lasts[trip], 3])))
+        return found
+
+    def load_day(self, kind, near, more=()):
+        """Reads the trips that touch one of the stations marked in near (a boolean per station), and those numbered in more."""
         hops = np.memmap(f"{self.built}/hops-{kind}.bin", dtype="<i4", mode="r", offset=32).reshape(-1, 6)
         pieces, step = [], 2_000_000
         for start in range(0, len(hops), step):
@@ -117,6 +137,7 @@ class Side:
             pieces.append(np.unique(piece[near[piece[:, 0]] | near[piece[:, 1]], 4]))
         wanted = np.zeros(int(hops[-1, 4]) + 1, dtype=bool)
         wanted[np.concatenate(pieces)] = True
+        wanted[list(more)] = True
         kept, places = [], []
         for start in range(0, len(hops), step):
             piece = np.asarray(hops[start:start + step])
@@ -137,12 +158,13 @@ class Side:
         for position, number in enumerate(numbers):
             line, operator, route_type = facts[number]
             here = slice(starts[position], starts[position + 1])
-            trips[number] = Trip(self, number, kept[here], line, operator, route_type, bool(covered[number]), int(modes[number]), hop_covered[here])
+            trips[number] = Trip(self, number, kept[here], line, operator, route_type, bool(covered[number]), int(modes[number]), hop_covered[here], self.train_numbers.get((kind, number), ""))
         return trips
 
 
 class Trip:
-    def __init__(self, side, number, hops, line, operator, route_type, covered, mode, hop_covered):
+    def __init__(self, side, number, hops, line, operator, route_type, covered, mode, hop_covered, train_number=""):
+        self.train_number = train_number
         self.mode = mode                                    # kind of vehicle, for the change times
         self.side, self.number, self.line, self.operator, self.route_type, self.covered = side, number, line, operator, route_type, covered
         code = (lambda station: int(station)) if side is FIRST else (lambda station: -int(station) - 1)
@@ -180,8 +202,14 @@ def metres_between(a, b):
                       (side_a.longitude[station_a] - side_b.longitude[station_b]) * 111195 * math.cos(math.radians(latitude)))
 
 
+# Bulgarian and Greek letters as Latin ones; without this a name in another script has no words at all, and Ruse is not Русе
+LETTERS = str.maketrans(dict(pair.split(":") for pair in (
+    "а:a б:b в:v г:g д:d е:e ж:zh з:z и:i й:y к:k л:l м:m н:n о:o п:p р:r с:s т:t у:u ф:f х:h ц:ts ч:ch ш:sh щ:sht ъ:a ы:y ь: э:e ю:yu я:ya ё:e і:i ї:yi є:ye ґ:g "
+    "α:a ά:a β:v γ:g δ:d ε:e έ:e ζ:z η:i ή:i θ:th ι:i ί:i ϊ:i ΐ:i κ:k λ:l μ:m ν:n ξ:x ο:o ό:o π:p ρ:r σ:s ς:s τ:t υ:y ύ:y ϋ:y φ:f χ:ch ψ:ps ω:o ώ:o").split(" ")))
+
+
 def words(name):
-    plain = unicodedata.normalize("NFKD", name.lower().replace("ß", "ss")).encode("ascii", "ignore").decode()
+    plain = unicodedata.normalize("NFKD", unicodedata.normalize("NFC", name.lower().replace("ß", "ss")).translate(LETTERS)).encode("ascii", "ignore").decode()
     plain = re.sub(r"strasse\b|str\b", "str", re.sub(r"[^a-z0-9]+", " ", plain))
     return [word for word in plain.split() if word not in ("bahnhof", "bf", "hbf", "hauptbahnhof", "gare", "station", "stasjon", "bus", "zob", "st", "lux", "luxembourg", "luxemburg", "nl", "dk", "f", "be")]
 
@@ -346,6 +374,28 @@ def other_times_at_home(trip, side, home, other, pairs):
     return False
 
 
+def at_the_border(theirs, leaves, enters):
+    """A stretch between two shared stops that crosses the border, with stops of its own in each file: the hops of the country it leaves up to that file's
+    last stop there, those of the other from its first stop there on, and one ride between the two. None if a stop in a third country would be lost, a
+    stop lets fewer people on or off than the other file does, or the times do not fit."""
+    if len(leaves) != 1 or len(enters) != 1 or max(map(len, theirs)) == 1:
+        return None
+    side, other = min(leaves), min(enters)
+    homes = (first, second)
+    out, back = theirs[side], theirs[other]
+    left = [where_is(hop[1]) == homes[side] for _, hop in out[:-1]]
+    entered = [where_is(hop[0]) == homes[other] for _, hop in back[1:]]
+    until, since = sum(left), len(back) - 1 - sum(entered)
+    if left != sorted(left, reverse=True) or entered != sorted(entered) or any(
+            where_is(station) not in homes for part in theirs for _, hop in part for station in hop[:2]):
+        return None
+    leaving, entering = out[until][1], back[since][1]
+    if not 0 <= entering[3] - leaving[2] or any(hop[4] & 3 != 3 for _, hop in out[:until] + back[since + 1:]) or leaving[4] & 1 == 0 or entering[4] & 2 == 0:
+        return None
+    ride = (leaving[0], entering[1], leaving[2], entering[3], leaving[4] & 1 | entering[4] & 2, *leaving[5:])
+    return out[:until] + [(out[until][0], ride)] + back[since + 1:]
+
+
 def by_country(a, b, pairs):
     """One trip out of two: each file's hops inside its own country, None if the times do not fit. On the way across the border the file with more
     stops counts, but it leaves by the file of the country it leaves and arrives by the file of the one it enters. A station on the border that each
@@ -361,6 +411,10 @@ def by_country(a, b, pairs):
         if not leaves & enters:                             # across the border, or to a third country, where the fuller file counts
             departs = theirs[min(leaves)][0][1] if leaves else piece[0][1]
             arrives = theirs[min(enters)][-1][1] if enters else piece[-1][1]
+            split = at_the_border(theirs, leaves, enters)
+            if split:
+                pieces += split
+                continue
             changed = list(piece)
             hop = changed[0][1]
             changed[0] = (changed[0][0], (departs[0], hop[1], departs[2], hop[3], hop[4] & 2 | departs[4] & 1, *hop[5:]))
@@ -385,7 +439,8 @@ def drifting_train(a, b, pairs):
         return pairs
     differences = lambda i, j: [abs(x - y) for x, y in zip(a.events[i][1:], b.events[j][1:]) if x is not None and y is not None] or [DRIFT_SECONDS]
     apart = [min(differences(*pair)) for pair in (loose[0], loose[-1])]
-    return loose if min(apart) < 60 or a.line.replace(" ", "").upper() == b.line.replace(" ", "").upper() else pairs
+    same_number = rail(a) and rail(b) and a.train_number and a.train_number == b.train_number        # IR 1095 is only called МБВ in Bulgaria
+    return loose if min(apart) < 60 or same_number or a.line.replace(" ", "").upper() == b.line.replace(" ", "").upper() else pairs
 
 
 def from_end_to_end(pairs, trip, side):
@@ -483,8 +538,9 @@ given_up = collections.defaultdict(set)  # per kind of day: the first country's 
 
 
 def join_kind(kind):
+    across = across_the_border(kind) if numbers_across else []
     cut_at = np.array([any(entry.get("cut_by_first") and re.search(entry["station"], name) for entry in through_trains) for name in FIRST.names])
-    trips = [FIRST.load_day(kind, near_first | cut_at), SECOND.load_day(kind, near_second)]
+    trips = [FIRST.load_day(kind, near_first | cut_at, {entry[2 + entry[1]] for entry in across}), SECOND.load_day(kind, near_second, {entry[3 - entry[1]] for entry in across})]
     report(f"\n== {kind}: trips touching the common stations: {first} {len(trips[0]):,}, {second} {len(trips[1]):,}")
     dropped, joined, doubtful = [set(), set()], [], []
     for entry in operators_file_counts:
@@ -500,6 +556,7 @@ def join_kind(kind):
         gaps = [abs(x - y) for i, j in pairs for x, y in ((a.events[i][2], b.events[j][2]), (a.events[i][1], b.events[j][1])) if x is not None and y is not None]
         matched_lines[what, "rail" if rail(a) else "bus", a.line, b.line].append((len(pairs), min(len(a.events), len(b.events)), max(gaps, default=0)))
     matched_lines = collections.defaultdict(list)
+    relations_across = []               # [number of the first country's trip, number of the second's, which of the two comes first]: see across_the_border()
     relations = []                      # [number of the first country's trip, number of the second's, pairs of stops that are the same]
 
     # 1. the same trip in both feeds
@@ -550,7 +607,10 @@ def join_kind(kind):
             repeated, side, name, key = (b, 1, second, other) if number in taken[0] or number in kept[0] and other not in taken[1] else (a, 0, first, number)
             # a train with both ends in common is the same one, even where a stop between them is missing or timed differently
             both_ends = rail(a) and from_end_to_end(pairs, repeated, side) and (len(pairs) >= 3 or len(stops_of(repeated)) <= 4)
-            if (rail(a) or same_line) and len(pairs) >= (0 if both_ends and len(stops_of(repeated)) <= 4 else 0.6 if both_ends else 0.8 if same_line else 0.9) * len(stops_of(repeated)):
+            # a train cut in two at the border, whose other half has found its train already: the times inside the piece's own country still count (ECE 75
+            # Hamburg - Padborg - København), so it is put together below instead of dropped
+            own_times = rail(a) and number not in taken[0] and other not in taken[1] and other_times_at_home(repeated, side, name, (b, a)[side], pairs)
+            if not own_times and (rail(a) or same_line) and len(pairs) >= (0 if both_ends and len(stops_of(repeated)) <= 4 else 0.6 if both_ends else 0.8 if same_line else 0.9) * len(stops_of(repeated)):
                 note_pair("repeats a part, dropped", a, b, pairs)
                 dropped[side].add(key)
                 taken[side].add(key)
@@ -740,6 +800,25 @@ def join_kind(kind):
             relations.append([starting.number, ending.number, [[0, len(ending.events) - 1]]])
         seams.append(f"{wait:3} s: {item.text()} | {following.text()}")
         waits[wait] += 1
+    # the same train number on both sides, without a common station: the way between the two is one ride, from the arrival here to the departure there
+    halves, bridges = {}, {}
+    for side, item in items:
+        for original in (item.originals if isinstance(item, Joined) else [item]):
+            halves[0 if original.side is FIRST else 1, original.number] = item
+    for seconds, side, number, other in across:
+        item, following = halves.get((side, number)), halves.get((1 - side, other))
+        if item is None or following is None or id(item) in used_end or id(following) in used_beginning:
+            continue
+        ending, starting = trips[side][number], trips[1 - side][other]
+        if item.events[-1] != ending.events[-1] or following.events[0] != starting.events[0]:
+            continue
+        used_end.add(id(item))
+        used_beginning.add(id(following))
+        next_of[id(item)], previous_of[id(following)] = following, item
+        bridges[id(item)] = (ending, (ending.events[-1][0], starting.events[0][0], ending.events[-1][1], starting.events[0][2], 3, False))
+        relations_across.append([number, other, 0] if side == 0 else [other, number, 1])
+        handled["one number, no common station, put together"] += 1
+        seams.append(f"{seconds:3} s, {metres_between(ending.events[-1][0], starting.events[0][0]) / 1000:.0f} km between: {item.text()} | {following.text()}")
     report(f"  seams put together: {len(seams)}")
     for text in sorted(seams, key=lambda text: text[4:]):
         report(f"    {text}")
@@ -753,7 +832,7 @@ def join_kind(kind):
             for part in chain:
                 if part in joined:
                     joined.remove(part)
-            joined.append(Joined([piece for part in chain for piece in pieces_of(part)], originals))
+            joined.append(Joined([piece for part in chain for piece in pieces_of(part) + ([bridges[id(part)]] if id(part) in bridges else [])], originals))
             for original in originals:
                 dropped[0 if original.side is FIRST else 1].add(original.number)
 
@@ -782,7 +861,23 @@ def join_kind(kind):
         report(f"  {title}: {sum(lines.values()):,}")
         for text, count in sorted(lines.items(), key=lambda line: -line[1])[:40]:
             report(f"    {count:4}  {text}")
-    return trips, dropped, joined, doubtful, evidence, relations
+    return trips, dropped, joined, doubtful, evidence, (relations, relations_across)
+
+
+def across_the_border(kind):
+    """Trains that both files let end at their own last station before the border: [(seconds, side of the first half, its trip, the other half's)].
+    It is one train if the number is the same, one half ends in its file's country and the other begins in the other one, near enough and with time
+    enough for the way. The number alone does not do: local trains far apart may share one. Only for neighbours named in "same_number_across"."""
+    ends, found = [side.train_ends(kind) for side in (FIRST, SECOND)], []
+    for number in set(ends[0]) & set(ends[1]):
+        for side in (0, 1):
+            for trip, _, _, station, arrival in ends[side][number]:
+                for following, beginning, departure, _, _ in ends[1 - side][number]:
+                    code, other = (station, -beginning - 1) if side == 0 else (-station - 1, beginning)
+                    metres, seconds = metres_between(code, other), departure - arrival
+                    if (where_is(code), where_is(other)) == ((first, second) if side == 0 else (second, first)) and SAME_NAME_METRES < metres <= min(ACROSS_METRES, seconds * ACROSS_SPEED) and 0 < seconds <= ACROSS_SECONDS:
+                        found.append((seconds, side, trip, following))
+    return sorted(found)
 
 
 def in_order(pieces):
@@ -989,7 +1084,7 @@ def bring_back(kind):
 for kind in KINDS:
     bring_back(kind)
 for kind in KINDS:
-    trips, dropped, joined, doubtful, _, relations = results[kind]
+    trips, dropped, joined, doubtful, _, (relations, relations_across) = results[kind]
     before, after = [collections.Counter(), collections.Counter()], collections.Counter()
 
     def count_borders(counter, hops, mode):
@@ -1018,7 +1113,7 @@ for kind in KINDS:
     joined.sort(key=lambda item: ([canonical(hop[0]) for _, hop in item.pieces], item.events[0][2]))
     rows = [(index, position, canonical(hop[0]), canonical(hop[1]), *hop[2:5], hop_covered(trip, hop))
             for index, item in enumerate(joined) for position, (trip, hop) in enumerate(item.pieces)]
-    json.dump({"relations": relations, "joined": [[[0 if original.side is FIRST else 1, original.number] for original in item.originals] for item in joined]},
+    json.dump({"relations": relations, "joined": [[[0 if original.side is FIRST else 1, original.number] for original in item.originals] for item in joined], **({"across": relations_across} if relations_across else {})},
               open(f"{output_folder}/link-relations-{kind}.json", "w"), separators=(",", ":"))
     rows = [row for row in rows if row[2] != row[3]]        # the place of joining: one station under two numbers
     table = np.array(rows, dtype=np.int64).reshape(-1, 8)
