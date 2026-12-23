@@ -507,8 +507,9 @@ def join_kind(kind):
         if not rail(a) and not same_line and len(pairs) < 4:
             continue                                        # two bus lines that share a few stops
         # inside a country its own feed counts alone: a piece from the other one that never leaves it makes none of its trains longer
-        if (wholly_in(a, second) and (a_before or a_after) and (b_before or b_after)) or (wholly_in(b, first) and (b_before or b_after) and (a_before or a_after)):
-            doubtful.append(("a piece inside the other country would make its train longer, not added", a, b))
+        # and takes the place of none of them
+        if wholly_in(a, second) and (a_before or a_after) or wholly_in(b, first) and (b_before or b_after):
+            doubtful.append(("a piece inside the other country would make its train longer or take its place, not used", a, b))
             continue
         # both feeds already let one of the two begin (end) here: the other is another train that shares the last stops with it, as an S-Bahn
         # through Brussels leaves in the same minute as the EuroCity that ends there
@@ -521,7 +522,7 @@ def join_kind(kind):
         starts_here.update((id(a), id(b)) if not a_before and not b_before else ())
         ends_here.update((id(a), id(b)) if not a_after and not b_after else ())
         note_pair("put together" if (b_before or b_after) and (a_before or a_after) else "one kept", a, b, pairs)
-        if not b_before and not b_after and len(pairs) == len(b_stops):
+        if not b_before and not b_after and len(pairs) == len(b_stops) and not (wholly_in(a, second) and len(pairs) == len(a_stops)):
             dropped[1].add(other)
             taken[1].add(other)
             kept[0].add(number)
