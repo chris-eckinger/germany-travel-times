@@ -55,10 +55,11 @@ for step in ${*:-download graph tiles timetable days walking check pack}; do
       walking/walks_by_line.sh "$own/final" "$own/work/connected_graph" "$own/work/tiles_on_land/tiles.bin" "$own/work/own" --tiles-per-part 400000 --island-component-nodes 10
       # stops that matter to a tile and that its list lacks (walking/README.md, "Missing stops")
       rm -rf "$own/work/missing"
-      walking/missing_stops.sh "$own/final" "$own/work/connected_graph" "$own/work/tiles_on_land/tiles.bin" "$own/work/own" "$own/work/tiles_on_land/population.bin" "$own/work/missing"
+      ROUNDS=10 walking/missing_stops.sh "$own/final" "$own/work/connected_graph" "$own/work/tiles_on_land/tiles.bin" "$own/work/own" "$own/work/tiles_on_land/population.bin" "$own/work/missing"
       python3 -I walking/france_waters.py "$work/walk_graph" $relation "$work/waters.geojson"
       python3 -I walking/pack_own_tables.py "$own/work/tiles_on_land" "$own/work/own" "$own/tiles" "$own/work/connected_graph" "$work/land.geojson" "$work/waters.geojson"
       python3 -I walking/add_timetable_walks.py "$own/tiles/footpaths.bin" "$own/final"
+      python3 -I walking/harbour_walks.py "$own/tiles/footpaths.bin" "$own/pack" "$own/work/connected_graph" "$own/work/own_stations.bin"
       # EARLIER=<folder of the published version, with tiles/ and final/>: its walks that new stops pushed out come back
       [ -z "${EARLIER:-}" ] || python3 -I walking/keep_earlier_walks.py "$EARLIER/tiles" "$EARLIER/final/stations.bin" "$own/tiles" "$own/final/stations.bin"
       for part in north south; do [ -e "$work/border-strip-$part.bin" ] || python3 -I walking/border_strip.py pack "$work/walk_graph" "$work/land.geojson" "$work/border-strip-$part.bin" $part; done
