@@ -5,7 +5,7 @@
 //      { type: "work", place, region, classes: ["a", ...], profiles: [{ region, counts, pairs } or { region, packed }, ...] }   of the regions in needs, in their order
 //      { type: "pack", place, region, counts, pairs }   answered by { type: "packed", place, region, bytes }
 //      { type: "forget", place }
-//      a region of profiles without counts, pairs and packed: the worker still has it; { type: "forgetProfiles" } empties what it keeps
+//      a region of profiles without counts, pairs and packed: the worker still has it; counts and pairs may hold only some stations and are added to what it has; { type: "forgetProfiles" } empties what it keeps
 //      { type: "findKept", name, version }   answered by { type: "kept", name, found }: what keptsearches.js holds of a search, or null
 // Out: { type: "started" }, { type: "tiles", region, name, ... } once per region and class, { type: "minutes", place, region, parts: { a: Uint16Array of 24 per tile } }
 import { fetchDataFile, readContainerDirectory, unpackStream } from "./data.js";
@@ -79,7 +79,8 @@ async function blockOf(region, name) {
     // The nearest station of every tile, by its number in the index (-1: none within reach), for the name of a point.
     const firstStation = new Int32Array(count).fill(-1), stationOf = (local) => { for (const need of needs) { if (local < index.regions[need].stations) return index.regions[need].firstStation + local; local -= index.regions[need].stations; } return -1; };
     for (let tile = 0; tile < count; tile++) if (block.offsets[tile + 1] > block.offsets[tile]) firstStation[tile] = stationOf(block.stations[block.offsets[tile]]);
-    postMessage({ type: "tiles", region, name, count, population, small, high, low, firstStation, drawn }, [firstStation.buffer, population.buffer, small.buffer, high.buffer, low.buffer, ...Object.values(drawn).flatMap((one) => [one.latitudeE7.buffer, one.longitudeE7.buffer])]);
+    const reached = Int32Array.from(new Set(block.stations), stationOf).sort();      // every station its tiles walk to, in the order of their numbers
+    postMessage({ type: "tiles", region, name, count, population, small, high, low, firstStation, reached, drawn }, [firstStation.buffer, reached.buffer, population.buffer, small.buffer, high.buffer, low.buffer, ...Object.values(drawn).flatMap((one) => [one.latitudeE7.buffer, one.longitudeE7.buffer])]);
     return block;
   })();
   shape.blocks[name] = loading; loading.then((block) => { shape.blocks[name] = block; });
@@ -164,11 +165,21 @@ const unpacked = new Map();
 async function joinProfiles(place, given) {
   const pieces = given.map((one) => {
     const key = place + "/" + one.region; let piece = unpacked.get(key);
-    if (piece) unpacked.delete(key); else if (one.counts) piece = one; else if (one.packed) piece = unpack(one.packed); else throw new Error("the times of a place are missing");
-    unpacked.set(key, piece); return piece;
+    if (one.packed) piece = unpack(one.packed); else if (one.counts) piece = piece ? Promise.resolve(piece).then((had) => together(had, one)) : one; else if (!piece) throw new Error("the times of a place are missing");
+    unpacked.delete(key); unpacked.set(key, piece); return piece;
   });
   while (unpacked.size > settings.unpackedMost) unpacked.delete(unpacked.keys().next().value);
   return Promise.all(pieces);
+}
+// Two pieces of one region with the times of different stations, as one.
+function together(one, other) {
+  if (!other.pairs.length) return one; if (!one.pairs.length) return other;
+  const counts = new Uint32Array(one.counts.length), pairs = new Int32Array(one.pairs.length + other.pairs.length), from = [0, 0];
+  for (let station = 0, at = 0; station < counts.length; station++) {
+    const side = one.counts[station] ? 0 : 1, { counts: theirs, pairs: list } = side ? other : one, count = theirs[station], length = 2 * (count + (count & 1)); if (!count) continue;
+    counts[station] = count; pairs.set(list.subarray(from[side], from[side] + length), at); from[side] += length; at += length;
+  }
+  return { counts, pairs };
 }
 async function work({ place: name, region, classes, profiles }) {
   const place = places.get(name), blocks = await Promise.all(classes.map((one) => blockOf(region, one))), shape = await shapeOf(region), walks = await walksOf(name).ready, parts = {};
