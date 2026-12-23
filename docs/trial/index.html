@@ -41,7 +41,7 @@
     </button>
     <div id="progressBar"><div id="progressFill"></div></div>
     <div id="panelBody">
-      <section><div class="note" id="trialNote"><b>Trial.</b> This is a trial of the new page, with all 19 countries always on. Still missing: “D-Ticket only”, and the city networks of Paris and Lyon (times in those two cities are too long).</div></section>
+      <section><div class="note" id="trialNote"><b>Trial.</b> This is a trial of the new page, with all 19 countries always on. Still missing: “D-Ticket only”.</div></section>
       <section id="placesSection">
         <h2>Places</h2>
         <div id="listsRow">
@@ -54,6 +54,7 @@
         </div>
         <div id="meetingHint" class="note" hidden>Looking for a place to meet? Then the trip from the places to each tile counts: <button id="meetingButton" type="button" class="quiet">← from the places</button></div>
         <div id="heldBackNote" class="failure" hidden>The device closed this page while it was calculating these places, probably because its memory ran out. They are not calculated again by themselves. Load a shorter list, or <button id="heldBackButton" type="button" class="quiet">calculate anyway</button></div>
+        <div id="weightsHint" hidden>How many people, or how many trips, for each place? Only the ratio counts.</div>
         <div id="placesList"></div>
         <div id="awayNote" class="note" hidden><span id="awayText"></span></div>
         <div id="placesHint" class="note"></div>
@@ -64,6 +65,7 @@
         <div class="segments" id="kindOfDaySwitch" role="group" aria-label="Kind of day"></div>
         <div class="segments" id="acrossSwitch" role="group" aria-label="Several places" hidden></div>
         <div class="segments" id="ticketSwitch" role="group" aria-label="Ticket"></div>
+        <div id="ticketNote" class="note" role="status" hidden>“D‑Ticket only” isn’t here yet, so this map shows <b>all connections</b>. <a id="ticketLink" href="./">Use it on the previous version</a> · <button id="ticketNoteClose" type="button" class="quiet">All connections are fine</button></div>
         <label class="filterRow isEmpty"><span>Show tiles</span> <input type="range" id="filterSlider" aria-label="Show only tiles within a travel time"> <span id="filterValue" class="quietText"></span></label>
       </section>
       <section id="countriesSection" hidden>
