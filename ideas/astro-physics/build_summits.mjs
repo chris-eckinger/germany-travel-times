@@ -69,6 +69,8 @@ ranked.forEach(({ one }, at) => { let nearest = 0.6; for (let other = 0; other <
 // The same name twice within 12 km: only the more important one stays.
 const twice = new Set(), byName = new Map(); ranked.forEach(({ one }, at) => { const same = byName.get(one[4]) || []; if (same.some((other) => Math.hypot(...spots[at].map((value, axis) => value - spots[other][axis])) * 6371 < 12)) twice.add(one); else byName.set(one[4], [...same, at]); });
 for (const region of Object.keys(points)) points[region] = points[region].filter((one) => !twice.has(one)); console.log("left out as a second one of the same name:", twice.size);
+// From zoom 6 on they come later, by up to 0.7: with 70 points between them the map was too full there.
+for (const { one } of ranked) one[3] = Math.round(10 * (one[3] + 0.7 * Math.max(0, Math.min(1, one[3] - 6)))) / 10;
 console.log("shown at zoom 4 to 10:", [4, 5, 6, 7, 8, 9, 10].map((zoom) => ranked.filter(({ one }) => one[3] <= zoom).length).join(", "));
 const sets = fs.readdirSync(folder).filter((name) => /^set-.*\.json$/.test(name)).map((name) => ({ ...JSON.parse(fs.readFileSync(path.join(folder, name))), streams: {} }));
 const shapes = open("shapes.bin"), streams = {}, list = {}, coarse = new Map(); let total = 0;

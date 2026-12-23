@@ -65,10 +65,10 @@ const SHAPES_KEPT = 8,'''),
   ("  // After a lost graphics context the map library puts everything back", '''  // Minutes at places that stand out: below the names in the order of the layers, so that a name goes before a number, and the number
   // stands on the spot itself or, where a name stands there, under or above the name.
   let summitData = EMPTY, summitRows = [];
-  // The dot on the exact tile, in that tile's own colour: white edge, thin dark line.
+  // The dot on the exact tile, in that tile's own colour as the land shows it, that is over the pale land of the background map: white edge, thin dark line.
   function dotImage(colour) {
     const size = 24, canvas = document.createElement("canvas"); canvas.width = canvas.height = size; const context = canvas.getContext("2d");
-    for (const [radius, fill] of [[11, "#222"], [9.6, "#fff"], [6.8, colour]]) { context.beginPath(); context.arc(size / 2, size / 2, radius, 0, 7); context.fillStyle = fill; context.fill(); }
+    for (const [radius, fill] of [[11, "#222"], [9.6, "#fff"], [6.8, "#e8e7e3"], [6.8, colour]]) { context.beginPath(); context.arc(size / 2, size / 2, radius, 0, 7); context.fillStyle = fill; context.globalAlpha = fill === colour ? pictureOpacity : 1; context.fill(); }
     return context.getImageData(0, 0, size, size);
   }
   function drawSummits() {
