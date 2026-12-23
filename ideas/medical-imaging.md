@@ -971,6 +971,7 @@ Then the full search replaces the picture. The scout must look unfinished, like 
 - **Single places stay bad** in Sweden and Spain, unlike in Germany. Not looked into.
 - **Search with 21 countries loaded:** to 0.10 to 0.14 instead of 3.3 s, from 0.06 to 0.09 instead of 2.7 s (Sweden; Spain a little less). Bones: 1.16 million of 57.1 million rides with trains only, 1.56 million with the long-distance buses.
 - Lists of 4 places: 96 to 97% (all tiles).
+- Data: only the country files published in this repository, in the version of midday on 23 December 2026; newer timetables have been published since.
 
 **Where it breaks down**
 - **It must not name a best place.** The tile it calls best is on average 43 to 82 minutes behind the true best one. Small errors add up when one picks the luckiest of many tiles.
