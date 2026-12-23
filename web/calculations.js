@@ -10,7 +10,7 @@
 // is decided from what the device reports (engineLimitOf below); one is always possible. A second engine is only
 // started when there is enough to do for it, and the extra engines are released soon after the work is done.
 import { settings } from "./settings.js";
-import { usualSpeed } from "./data.js";
+import { DOWNLOAD_FAILED, usualSpeed } from "./data.js";
 import { minutesOfSmall, spreadPartial, spreadValues } from "./refine.js";
 
 const megabytes = (bytes) => Math.round(bytes / 1048576);
@@ -39,14 +39,21 @@ export const isPhoneDevice = () => Boolean((globalThis.matchMedia && matchMedia(
 export const resultSuffix = (tileSet, countries) => (tileSet === "mixed" ? "" : "|" + tileSet) + (countries ? countries.resultMark : "");
 export const resultKey = (job, suffix) => job.identifierText + "|" + job.direction + "|" + job.kindOfDay + "|" + job.ticketMode + suffix;
 
-const textOfWorkerError = (event) => "The calculation stopped: " + (event.message || "the background worker could not run") + ". The device may have too little free memory.";
+// Tells why a worker stopped. The browser does not say why one did not start: without a connection its program cannot be fetched either.
+function explainWorkerError(event, tell) {
+  const short = "The device may have too little free memory.";
+  if (event.message) { tell(event.message + ". " + short); return; }
+  const lacksConnection = () => tell(DOWNLOAD_FAILED + " (worker.js: no connection)");
+  if (navigator.onLine === false) lacksConnection(); else fetch(new URL("worker.js", import.meta.url), { method: "HEAD", cache: "no-store" }).then(() => tell("the background worker could not run. " + short), lacksConnection);
+}
 // Starts an engine that loads its timetable. The timetable does not depend on the tiles, so this can happen while the page still
 // loads them; the engine is ready once it has got them too (takeOver). Until then its messages are collected in received.
 export function prepareEngine(manifest, kindOfDay, ticketMode, countries) {
   const engine = { worker: null, kindOfDay, ticketMode, ready: false, running: null, loadingText: "Starting", loadSeconds: 0, loadSecondsNotYetShown: 0, memoryMegabytes: 0, idleTimer: null, received: [] };
   engine.worker = new Worker(new URL("worker.js", import.meta.url), { type: "module" });
   engine.worker.onmessage = (event) => engine.received.push(event.data);
-  engine.worker.onerror = (event) => engine.received.push({ type: "failed", text: textOfWorkerError(event) });
+  engine.tellFailure = (text) => engine.received.push({ type: "failed", text });
+  engine.worker.onerror = (event) => explainWorkerError(event, (text) => engine.tellFailure(text));       // the explanation may come after takeOver
   const day = manifest.days[kindOfDay], kinds = [day.tables.yesterday, day.tables.today, day.tables.tomorrow];
   engine.worker.postMessage({ type: "start", usualSpeed: usualSpeed(), kindOfDay, ticketMode, engineFile: manifest.engine.file, stationsFile: manifest.stations.file.file, footpathsFile: manifest.footpaths.file.file,
     tableFiles: kinds.map((kind) => manifest.days[kind].file.file), tableKinds: kinds, countries });
@@ -127,7 +134,7 @@ export function createCalculations(manifest, tiles, store, onChange, countries =
     engines.push(engine);
     engine.worker.postMessage({ type: "tiles", tiles: tilesForWorker(), countries });
     engine.worker.onmessage = (event) => receive(engine, event.data);
-    engine.worker.onerror = (event) => fail(engine, textOfWorkerError(event));
+    engine.tellFailure = (text) => fail(engine, text);
     queueMicrotask(() => { for (const message of early) receive(engine, message); });       // not at once: the caller does not have these calculations yet
     return engine;
   }

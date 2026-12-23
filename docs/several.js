@@ -1,7 +1,7 @@
-// Trial "several": the time of each place for every tile. The sums of combine.js do not know the single places any more. These
+// The time of each place for every tile. The sums of combine.js do not know the single places any more. These
 // do, with one 16-bit number per tile, place and part of the day (3.2 MB each for Germany's tiles), so that another part of the
 // day or another weight needs no calculation.
-import { spreadValues } from "./refine.js?v=f190bda996";
+import { spreadValues } from "./refine.js?v=586bed6c5b";
 
 const HOURS = 24, STEPS = 16, NONE = 65535;          // kept in 1/16 minutes; NONE: no connection in any hour of that part
 
@@ -42,6 +42,7 @@ export function createPlaceTimes(noConnection) {
       for (const [text, all] of places.get(key) || []) { const own = timesOf(minutes, text); for (let index = 0; index < own.length; index++) all[tileNumbers[index]] = own[index]; }
     },
     clear() { places.clear(); },
+    get count() { return places.size; },
     has: (key, parts) => places.has(key) && parts.every((part) => places.get(key).has(part.text)),
     keepOnly(keys, parts) { for (const [key, lists] of places) if (!keys.includes(key)) places.delete(key); else for (const text of [...lists.keys()]) if (!parts.some((part) => part.text === text)) lists.delete(text); },
     // For the browser's storage: the lists of one place behind each other, and back.

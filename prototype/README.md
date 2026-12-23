@@ -43,12 +43,18 @@ Size with 14 countries, 6,365,859 tiles and 38,501,461 entries: shapes 0.9 MB, a
 
 Per place and region: for every station the number of pairs, then per pair the step in the leaving time and in the arrival, in numbers of seven bits a byte, and the change time taken off where it differs from the pair before; then compressed. Berlin, all countries, a weekday: 6.6 million pairs, 52 MB as they lie in the engine, 10.4 MB packed; a village in the Prignitz: 5.6 MB.
 
+## The search
+
+The search runs over timetables cut into search regions (branch `claude/always-on-timetables`, `web/regionsearch.js`). These have nothing to do with the regions of the tiles: `stations-map.bin` gives today's number of each station here, `partOfStation` of the search gives its search region, and from both the page puts together the profiles of a tile region. A tile region waits only for the search regions in which stations of its `needs` lie; those in view are asked for first. The surroundings of the place, which the search hands over early and which can still improve, are not shown, so no value changes on the screen. After the last search the engines are ended.
+
+Checked on 23 December 2026 with the 14 countries, weekday, all connections: 6,365,859 tiles x 24 hours the same as on today's page, for Berlin "from" and Malmö "to". That was before the faster reader below was built in. Memory of the page in Chromium with one place, peak over a tour of zooming and moving, one run each: phone size 939 MB, laptop size 1,177 MB. Not tested: Safari, a real phone, several places, other kinds of day.
+
 ## Files of the prototype
 
-`build_regions.mjs` writes the region files from the site's present data. `assemble.py` puts the page together. `page.js` is the page, `tileworker.js` works out tiles, `searchworker_part.js` is added to today's `web/worker.js`. `stations-map.bin` and that addition exist only because the search still uses today's timetables.
+`build_regions.mjs` writes the region files from the site's data. `assemble.py` puts the page together, with the search from a checkout of the timetables branch; both must come from the same data (`docs/` of commit bfde2e3), and the page refuses to mix them. `page.js` is the page, `tileworker.js` works out tiles. `middles.js` and `unpack_walks.c` are the fast reader of the region files from branch `claude/storage-format` (trials/tile-regions, with its measurements): middles of the tiles without a library call each, and the lists of walks unpacked in compiled code.
 
 ## To be decided
 
-- **Walks across water.** Today a walk straight to a tile does not count when it crosses open water, but only where the place or the tile lies outside Germany, because Germany's ready-made lists were calculated without this rule. Equal rank asks for one rule everywhere; then the lists have to be calculated again. Until then the prototype keeps the exception (bit 1 of the shapes).
+- **Walks across water.** Decided: one rule everywhere, Germany included, together with the next German timetable, because the ready-made lists are calculated again only once. Until then the prototype keeps the exception (bit 1 of the shapes). Open: countries that have no tiles yet count as water, for example the Austrian and Swiss shore of Lake Constance.
 - **The ready-made lists** (272 MB, tiles of Germany only) need a form that holds for all countries, for example the kept searches of their places, or sums per region.
-- **Results kept between visits:** the packed searches could take the place of the packed results. They are smaller and lose nothing.
+- **Results kept between visits:** allowed by the owner (DECISIONS.md), not built. The packed searches take the place of the packed results. They are smaller and lose nothing.

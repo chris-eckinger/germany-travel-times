@@ -95,7 +95,7 @@ for (const [number, region] of regions.entries()) {
 }
 for (const [name, streams] of Object.entries(coarseFiles)) bytes.a += writeContainer(`a-${name}.bin`, streams);
 bytes.shapes = writeContainer("shapes.bin", shapes);
-const changes = await countriesModule.loadJoinedChangeTimes(countries, manifest.stations.file.file);
+const changes = await countriesModule.loadJoinedChangeTimes(countries, manifest.stations.file.file, canonical);
 for (let row = 0; row < changes.rows.length; row += 4) for (let mode = 0; mode < 3; mode++) index.mostTakenOff = Math.max(index.mostTakenOff, changes.rows[row + mode] + (mode === 2 ? changes.rows[row + 3] : 0));
 fs.writeFileSync(path.join(target, "stations-map.bin"), new Uint8Array(stationsInOrder.buffer)); fs.writeFileSync(path.join(target, "index.json"), JSON.stringify(index));
 if (process.argv[4]) fs.writeFileSync(process.argv[4], new Uint8Array(order.buffer));                       // for the comparison: the page's number of every tile
