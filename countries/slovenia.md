@@ -34,6 +34,7 @@ Saturday is 9 January because 2 January is a public holiday there. 5,335 station
 - The paths were taken from `country-data/slovenia/osm-walking.osm.pbf` of the branch `claude/country-romania-bulgaria-greece`, with the Italian ones near the border.
 - Impossible times (`checks/wrong_stations_live.py`): none.
 - `link-germany` was built with the walks before and is not in `country-data/slovenia/`; join again.
+- Missing stops (`walking/README.md`), 23 December 2026, for the next update: 768,387 walks from tiles before, 960,462 now, none lost, none with another time; tiles 2.84 MB before, 3.31 MB now. Residents 10 minutes or more too slow against another tile plus the way there (12 random places, both directions): for an average place 169,000 before, 8,700 now; for at least one place 695,000 before, 119,000 now. The program counts everyone twice, in the coarse and in the fine tiles; these figures are halved. Not thinned yet. 25 of the added walks calculated again by another program: no difference. The link with Germany has to be made again.
 
 ## Gaps and limits
 
