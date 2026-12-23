@@ -1,7 +1,7 @@
 // No tile may become slower when a country is switched on, whichever countries were on before. From the repository folder, with site/ packaged:
 //     node checks/site/slower_tiles.js <countries,with,commas> <latitude> <longitude> [<latitude> <longitude> ...]
-// For each starting place the page calculates with all these countries and with each smaller selection of them: Germany alone, and
-// all but one (Germany is always on). From the place on a weekday (DIRECTION=to, KIND=friday, saturday or sunday for the others), at phone size, because there every country
+// For each starting place the page calculates with all these countries and with smaller selections of them: the country of the place
+// alone, and all but one (Germany is always on; a place abroad needs its own country, so selections without it are left out). From the place on a weekday (DIRECTION=to, KIND=friday, saturday or sunday for the others), at phone size, because there every country
 // keeps its large tiles: at laptop size a country's tiles get smaller as one looks at it, and other tiles cannot be compared.
 // A new link cannot be judged this way when it brings a country along (Finland brings Sweden, the way to Germany). Then name a second
 // site folder, the same without the link: SITE_BEFORE=<folder> compares all these countries there with all of them here.
@@ -34,7 +34,7 @@ async function values(browser, chosen, [latitude, longitude]) {
   const found = await page.evaluate(() => { const page = germanyTravelTimes, { tiles } = page, on = page.countries() ? page.countries().parts : [];
     let end = tiles.homeCount || tiles.count; const starts = [["germany", 0]];                    // where the tiles of each country begin
     for (const part of on) { starts.push([part.key, end]); end += part.isFine ? NaN : part.tiles.coarse.tiles; }
-    return { on: on.map((part) => part.key), starts, end, count: tiles.count }; });
+    return { on: on.map((part) => part.key), place: (page.state.places[0] || {}).tile, starts, end, count: tiles.count }; });
   const column = async (name, Kind) => { const bytes = Buffer.from(await page.evaluate(async (name) => { const page = germanyTravelTimes, { tiles } = page;
     const list = name === "values" ? Float64Array.from(page.allValues().subarray(0, tiles.count)) : tiles[name].slice(0, tiles.count);
     return new Promise((resolve) => { const reader = new FileReader(); reader.onload = () => resolve(reader.result.slice(reader.result.indexOf(",") + 1)); reader.readAsDataURL(new Blob([list])); }); }, name), "base64");
@@ -67,7 +67,10 @@ const SAME = (one, other) => one.length === other.length && one.every((key) => o
     if (!joined) { console.log("FAILED: the place lies in none of the countries", place.join(", ")); wrong++; continue; }
     if (!SAME(keys, joined.on)) { console.log("FAILED: the countries were not switched as asked", joined.on); wrong++; continue; }
     const now = new Map(Array.from(joined.values, (value, tile) => [joined.countryOf(tile) + joined.high[tile] + ":" + joined.low[tile], value]));
-    for (const chosen of smaller) {
+    const home = joined.countryOf(joined.place), alone = home === "germany" ? [] : [home];
+    const selections = folderBefore ? smaller : [alone, ...smaller.filter((chosen) => chosen.length && !SAME(chosen, alone))].filter((chosen) => !SAME(chosen, keys));
+    if (!selections.length) { console.log(`FAILED: from ${place.join(", ")} in ${home} there is nothing to compare; name another country with it`); wrong++; continue; }
+    for (const chosen of selections) {
       const fewer = folderBefore ? earlier.get(place) : await values(browser, chosen, place);
       if (!fewer) { console.log(`left out: the place lies in none of ${["germany", ...chosen].join(", ")}`); continue; }
       const added = folderBefore ? ["the new link"] : keys.filter((key) => !fewer.on.includes(key));

@@ -421,13 +421,15 @@ Each country is a package with numbers of its own; each pair of neighbours has a
 
 | Country | Timetable | Licence | Kinds of day (Mon–Thu, Fri, Sat, Sun) | D-Ticket view |
 |---|---|---|---|---|
-| Luxembourg | Administration des transports publics | CC BY 4.0, checked | 13 Jan 2027, 15 Jan 2027, 19 Dec 2026, 20 Dec 2026 | everything second class inside the country (free, checked on guichet.public.lu), trains to and from Germany |
+| Luxembourg | Administration des transports publics | CC BY 4.0, checked | 7, 8, 2, 3 Jan 2027 (TICE filled, see below) | everything second class inside the country (free, checked on guichet.public.lu), trains to and from Germany |
 | Netherlands | OVapi | CC0, checked | 13, 15, 16, 17 Jan 2027 | regional trains from Germany as far as Venlo, Arnhem, Hengelo, Enschede |
 | Denmark | Rejseplan | CC BY 4.0, read by the owner on the official page on 22 Dec 2026 | 13, 15, 16, 17 Jan 2027 | regional trains from Germany as far as Tønder |
 
 The ticket sections abroad are those named in the tariff conditions of June 2025. Buses across a border follow regional rules that no list covers; they count up to the last stop in Germany.
 
-**None of these dates is a public holiday** in the country concerned (the nearest are Christmas and 1 January). The Luxembourg feed changes its route numbers in January, so its Saturday and Sunday are the December ones Germany also uses. The Dutch feed starts on 21 December, so its weekend is the January one. School holidays are not covered, as in Germany; the Saturday of 19 December 2026 is the first day of them in Luxembourg [own knowledge].
+**Luxembourg's bus operator TICE** (Esch, Differdange, Dudelange) has no trip on Monday to Friday from 4 January 2027 in the national file of 17 December. Its 928 trips a day are taken from Saturday 2 January, the first working day of TICE's 2027 timetable in the file (TICE runs the same Monday to Saturday). First and last times of all 928 agree with the operator's own timetables valid from 1 January 2027 (tice.lu, read 23 December 2026); December's trips differ on line 3, about 4 minutes longer. No other operator or line is empty in that way. Remove the fill date when a newer file holds TICE on weekdays.
+
+**None of these dates is a public holiday** in the country concerned (the nearest are Christmas and 1 January).  The Dutch feed starts on 21 December, so its weekend is the January one. School holidays are not covered, as in Germany; the Saturday of 19 December 2026 is the first day of them in Luxembourg [own knowledge].
 
 **Rejseplan's conditions** (page read on 22 December 2026; static data also for commercial use): the data must not be changed so that it deviates from the original nor shown so that it can be misread; access may be closed if the servers are overloaded; the API is separate and not covered. So: Danish departure and arrival times stay exactly as published, only duplicate trips across the border are joined or dropped, the credit names Rejseplan and the licence and says that travel times are calculated from the data, and the file is downloaded only for a refresh. The API is not used.
 
@@ -547,3 +549,32 @@ A change = the getting-off part of the first vehicle + the boarding part of the 
 - **The country's own values** (transfers.txt) rank above the table: `prep/build_change_times.py` reads them, half goes to each part, rounded up to 15 seconds, without an extra. Luxembourg's 5 minutes hold at bus stops too. A value below 60 seconds (some feeds write 0 everywhere) is not used; the script says how many there are. In use below 2 minutes: 128 Danish stops with 1 minute, first of all the tram in Odense, and one bus stop in Luxembourg. Values for certain pairs of lines (guaranteed connections) are not used.
 - **To check for a new country:** whether lines called S and a number are S-Bahn there; only then add it to `SUBURBAN_COUNTRIES` (Dutch "S48" is an ordinary local train). And whether platforms are given at all: without them no station counts as large.
 - **When in doubt** slightly too long is better than too short.
+
+### 14.8 Additional sets: timetables that may not be mixed with a country's others
+
+Built on 23 December 2026 for Paris and Lyon (Licence Mobilités beside ODbL), for any other special licence too. The two are published in separate files and meet only in the visitor's browser.
+
+- **Switch:** `"additional_sets": ["<key>"]` in the country's entry of `countries.json` (repository folder). Take the name out and package again: the set, and nothing else, is off the site. In the page it has no box; it is on whenever its country is.
+- **Files:** folder `set-<key>/` in the country's folder. `stations.bin` and `service-day-<kind>.bin` as for a country, with `trip_source` (u8, position in `sources`) for every trip; `walks-coarse.bin` and `walks-split.bin` (`tiles`, `access_offsets`, `access_stations`, `access_seconds`: tile numbers of the country's own files); `footpaths.bin` if there is one; `set.json` with sources, licences, notices and the tile files it was `built_for`. `package_set` in `package_countries.py` checks them and writes the entry under `sets` in the site's index. No tiles, no residents, no link with another country, no ready-made lists.
+- **In the page:** `describeCountries` (`web/countries.js`) gives `parts` (countries, with tiles), `sets`, and `feeds` (both: everything with stations and trips). Whoever goes through stations or trips uses `feeds`, whoever goes through tiles uses `parts`. The stations of sets stand behind those of all countries.
+- **Changes on foot between a set and its country:** 30 seconds plus 1.2 times the straight line at 4.8 km/h, up to 500 m of path (383 m in a straight line); 0 seconds at the very same point. Not worked out: walks from a set to stops of Germany or of a neighbour of its country.
+- **Why these numbers:** measured on 23 December 2026 on the published walks on real paths of all 15 live countries: 652,678 pairs of served stops up to 500 m apart in a straight line; a pair without a published walk counts as longer than 500 m. Real walks have a fixed part: the median detour is 28 seconds at 50 to 100 m and 63 at 300 to 350 m. Against 1.25 without a fixed part: walks that come out too short 29% instead of 48%, by more than 30 seconds 12% instead of 22%; walks given that are really longer than 500 m or not there 13% instead of 15%; on average 16 seconds too long instead of 3 too short; real walks left out 17% instead of 12%. Similar in every country. No rule from the straight line can see a railway or a river in between: only real paths can.
+- **Trains in both:** harmless, the two copies run at the same second and stand 0 m apart. A train that a link joins across a border stays whole in the country's file.
+- **A set that does not load:** the page goes on without it and says so, with "Try again". The next visit tries again by itself. Names of kept results carry key and version of the set, so nothing is mixed up.
+
+**Checked with a stand-in** (Amsterdam and Utrecht cut out of the Netherlands: 2,371 stops, 28,589 trips on a weekday; `checks/additional_set_standin.py`, never published):
+
+- *Exact:* with the real walks between the stops of the two, the whole country and the country with its set give the same value for every tile and hour: 7 places, both directions; weekday, Saturday and Sunday with the large tiles, weekday with the small tiles: 0 of 1.2 billion values differ. The same with D-Ticket only (weekday, large tiles), but no trip of the stand-in counts for that ticket, so this shows only that a set does not disturb the country. Not run: Friday, and the small tiles on other days.
+- *What the straight line changes* (weekday, large tiles): of 1,362 walks by the rule and 1,417 real ones, 1,242 are in both lists: 550 equal, most of them stops that stand in both, 242 shorter and 450 longer by the rule, on average 7 seconds longer. To Amsterdam, Dam 60,089 of the 592,492 tiles change by a minute or more over the day, nearly all of them slower; from there and for the five places outside Utrecht at most 2,408. Utrecht Kanaleneiland is the exception, nearly every tile gets faster: leaving from there up to 24 minutes in the hourly mean at night. That night gain comes from a single walk: Utrecht Centraal to Jaarbeurszijde, on the other side of the railway, takes 334 seconds in reality and 154 by the rule.
+- *Memory and seconds* (measured with the first rule for walks, 1.25 without the fixed seconds; Berlin and Utrecht as places, two runs each, cloud machine with 4 cores, a phone's screen but not a phone's speed):
+
+| | Coloured after | Everything done | Engine, weekday / Friday | Browser at most |
+|---|---|---|---|---|
+| Laptop, whole country | 9 s | 20–22 s | 428 / 501 MB | 2,852–2,885 MB |
+| Laptop, country with set | 10 s | 22–23 s | 428 / 501 MB | 2,883–2,952 MB |
+| Laptop, set left out | 9–10 s | 21 s | 418 / 487 MB | 2,912–2,939 MB |
+| Phone, whole country | 9–11 s | 19–24 s | 428 / 501 MB | 2,121–2,143 MB |
+| Phone, country with set | 9 s | 19 s | 428 / 501 MB | 2,055–2,103 MB |
+| Phone, set left out | 10 s | 19–22 s | 418 / 487 MB | 2,026–2,041 MB |
+
+So keeping a set apart costs nothing that can be told from the spread of the runs; its trips cost what they would cost in the country's file.

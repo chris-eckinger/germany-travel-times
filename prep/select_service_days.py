@@ -2,12 +2,14 @@
 
 Usage:
   python3 -I prep/select_service_days.py <database_file> <temporary_folder> \
-      weekday=<days> friday=<days> saturday=<days> sunday=<days>      with <days> = <date>[+<fill_date>][/<train_date>]
+      weekday=<days> friday=<days> saturday=<days> sunday=<days>      with <days> = <date>[+<fill_date>[:<operator>]][/<train_date>]
 
 Dates are written YYYYMMDD. A kind of day takes every trip that starts on <date>.
 With +<fill_date>, the trips of <fill_date> are added for every route that has no trip at all
 on <date> (the feed loses whole routes and operators towards its end, and a few are missing at
 its start). A filled trip that repeats a trip of <date> hop for hop is left out.
+With :<operator>, a name as in agency.txt, only the routes of that operator are filled: a Saturday can then stand in for a
+working day of an operator that runs the same on both, without the night buses of others.
 
 Creates in the database:
   service_day_choice(kind, service_date, fill_date, train_date)
@@ -42,12 +44,14 @@ RAIL, BUS = 2, 3
 RAIL_LINE_NAME = "^(S|RE|RB|RS|IRE|MEX|R|RT|IC|ICE|FEX)[0-9]+[A-Z]?$"
 
 database_file, temporary_folder = sys.argv[1:3]
-choices = {}
+choices, fill_operators = {}, {}
 for argument in sys.argv[3:]:
     kind, dates = argument.split("=")
     local_dates, _, train_date = dates.partition("/")
     service_date, _, fill_date = local_dates.partition("+")
+    fill_date, _, fill_operator = fill_date.partition(":")
     choices[kind] = (service_date, fill_date or None, train_date or None)
+    fill_operators[kind] = fill_operator
 assert sorted(choices) == sorted(KINDS), f"give exactly these kinds: {KINDS}"
 
 started = time.time()
@@ -109,7 +113,9 @@ for kind in KINDS:
             f"""INSERT INTO service_day_trips
                 SELECT '{kind}', trip_id, route_type, agency_id, true FROM date_trips
                 WHERE date = '{fill_date}' {local}
-                  AND route_id NOT IN (SELECT route_id FROM date_trips WHERE date = '{service_date}')"""
+                  AND (? = '' OR agency_id IN (SELECT agency_id FROM agency WHERE agency_name = ?))
+                  AND route_id NOT IN (SELECT route_id FROM date_trips WHERE date = '{service_date}')""",
+            [fill_operators[kind], fill_operators[kind]],
         )
 
 connection.execute(
