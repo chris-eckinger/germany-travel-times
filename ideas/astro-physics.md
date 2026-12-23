@@ -8,7 +8,7 @@ Written on 23 December 2026 for the travel-time map. All trials: Germany, a week
 
 | Idea | Taken from | Result |
 |---|---|---|
-| **1. Ready-made far maps** | Fast multipole method, adaptive optics | **Works.** 279 stored maps give 92% of the tiles the right colour before any search for city centres, 82 to 85% for random points. With the area within 100 km exact: 98.6% and 96% |
+| **1. Ready-made far maps** | Fast multipole method, adaptive optics | **Works.** 279 stored maps give 92% of the tiles the right colour before any search for city centres, 82 to 85% for random points (90 to 91% with smaller cells). With the area within 100 km exact: 98.6% and 96% |
 | **2. A few hours with weights** | Numerical integration | **Works as a first picture.** 4 hours instead of 16: search 38% shorter, a third of the data, 92% right for one place, 95 to 97% for lists |
 | **3. One byte per value, limits on the colour steps** | Histograms that fit the analysis | **Works.** Half the memory; no wrong colour for one place, at most 0.6% for lists |
 | **4. Error budget** | Every physics measurement | **A yardstick.** Walking 10% faster or slower changes 3.4% of the colours, one minute of change time 4 to 5% |
@@ -59,7 +59,17 @@ With the second row, one more number is used: the middle difference at 64 tiles 
 
  Lists, exact within 100 km: 98.0% for 3 places, 98.5% for 8, 98.8 to 99.3% for 47. With stored maps alone: 92, 95 and 95%.
 
-**The ESN places have it easy:** 32 of 47 lie less than 1 km from an anchor, because both are city centres. The random tiles (12 km away in the middle) show what a freely chosen point gets. Many of them probably lie in villages, where the walk to the stop and rare buses differ within the cell. Smaller cells, or numbers per station instead of per cell, are the obvious next step (not tried).
+**The ESN places have it easy:** 32 of 47 lie less than 1 km from an anchor, because both are city centres. The random tiles (12 km away in the middle) show what a freely chosen point gets. Many of them probably lie in villages, where the walk to the stop and rare buses differ within the cell.
+
+**Third test: smaller cells.** The same with 77,891 cells of about 5 km² instead of 11,452 of about 36 km²:
+
+| | ESN places | Random tiles | Worst random tile | List of 47 |
+|---|---|---|---|---|
+| Stored maps alone, no search | 93 to 94% | **90 to 91%** | 63 to 66% | 98% |
+| Exact within 100 km, stored maps beyond | 98.7 to 98.9% | 96.5 to 96.6% | 90 to 91% | 99.3 to 99.4% |
+
+So smaller cells help most where there is no search yet. The price: about 156,000 searches to build Germany (reckoned: 11 to 19 hours on 4 cores) and about 1.3 MB of numbers before compression, which can be split by region.
+
 
 **Size.** One map with one value per hexagon of about 5 km² (77,779 in Germany): 48 kB compressed with 256 levels, 27 kB with 64 (average of 4 anchors). The numbers for all cells would be roughly 200 kB before compression (reckoned, not built). For comparison, the "map in the head" of `ideas/living-navigation.md` had 78 to 80% right with 193 kB. The two cannot be compared directly: that trial used other places and weighed its cells by residents.
 
@@ -166,4 +176,4 @@ The programs are in `ideas/astro-physics/`. They need the Germany inputs that `t
 | `evaluate.py` | Error budget, hours, plain storage |
 | `storage.py` | One byte with limits on the colour steps |
 | `evaluate2.py` | Neighbour maps |
-| `anchors.py`, `anchorsize.py` | Ready-made maps: the test and the size |
+| `anchors.py`, `anchorsize.py` | Ready-made maps: the test (`CELL=7` for the smaller cells) and the size |

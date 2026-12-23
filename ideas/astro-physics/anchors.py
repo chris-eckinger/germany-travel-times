@@ -1,5 +1,5 @@
 # anchors.py FOLDER plan|test DIRECTION [LOW HIGH] : one ready-made map per hexagon of about 1,770 km2 (H3 4), and 16 numbers per small cell around it
-import numpy as np,sys,struct,h3
+import numpy as np,sys,struct,h3,os
 S=sys.argv[1]+'/';what=sys.argv[2]
 B=np.array([15,30,40,50,60,90,120,180,240,300,360,480,720,1080,1440.]);step=lambda v:np.searchsorted(B,v,'left')
 DAY=np.zeros(24);DAY[6:22]=1/16
@@ -10,7 +10,7 @@ def read(f,want):
         if nm in want:o[nm]=np.frombuffer(b,{'access_seconds':'<u2'}.get(nm,'<i4'),c,f)
     return o
 t=read('tiles.bin',('latitude_e7','longitude_e7','access_offsets','access_stations','access_seconds'));la,lo=t['latitude_e7']/1e7,t['longitude_e7']/1e7
-places=list(map(int,open(S+'esn').read().split()+open(S+'rnd').read().split()));CELL=6
+places=list(map(int,open(S+'esn').read().split()+open(S+'rnd').read().split()));CELL=int(os.environ.get('CELL',6));C='' if CELL==6 else str(CELL)   # CELL=7: small cells of about 5 km2
 if what=='plan':
     rides=np.bincount(read('weekday.bin',('hop_arrival_station',))['hop_arrival_station'],minlength=t['access_stations'].max()+1)
     # how well a tile is served: rides at its stops within 10 minutes' walk
@@ -21,14 +21,14 @@ if what=='plan':
     rep=[]
     for p in places:
         i=np.where((c6==c6[p])&(np.arange(len(la))!=p))[0];rep.append(i[served[i].argmax()] if len(i) else p)
-    np.save(S+'rep.npy',np.array(rep));print(len(anchor),'anchors',len(set(c6)),'small cells')
+    np.save(S+f'rep{C}.npy',np.array(rep));print(len(anchor),'anchors',len(set(c6)),'small cells')
     for k in range(3):open(S+f'an{k}','w').write(' '.join(map(str,anchor[k::3])))
-    open(S+'repl','w').write(' '.join(map(str,rep)))
+    open(S+f'repl{C}','w').write(' '.join(map(str,rep)))
 else:
     d=sys.argv[3];LOW,HIGH=map(float,sys.argv[4:6] or (0,1e5))      # LOW HIGH: the exact tiles lie only so far away (km), and are used themselves up to HIGH
-    anchor=np.load(S+'anchors.npy');rep=np.load(S+'rep.npy');L=lambda f:np.fromfile(S+'out/'+f,'<u2').reshape(-1,19989,24).astype('f4')@DAY
+    anchor=np.load(S+'anchors.npy');rep=np.load(S+f'rep{C}.npy');L=lambda f:np.fromfile(S+'out/'+f,'<u2').reshape(-1,19989,24).astype('f4')@DAY
     A=np.empty((len(anchor),19989));[A.__setitem__(slice(k,None,3),L(f'an{d}{k}')) for k in range(3)]
-    X=np.concatenate([L(f'ref{d}e'),L(f'ref{d}r')]);R=L(f'rep{d}');T=np.arange(0,len(la),81);rng=np.random.default_rng(1);res=[]
+    X=np.concatenate([L(f'ref{d}e'),L(f'ref{d}r')]);R=L(f'rep{C}{d}');T=np.arange(0,len(la),81);rng=np.random.default_rng(1);res=[]
     for i,p in enumerate(places):
         km=lambda q:np.hypot((la[q]-la[p])*110.6,(lo[q]-lo[p])*111.3*np.cos(np.radians(la[p])))
         dx,dy=(lo[T]-lo[p]),(la[T]-la[p]);r=km(T);sec=((np.arctan2(dy,dx*.63)+np.pi)/(np.pi/4)).astype(int)%8+8*(r>150)
