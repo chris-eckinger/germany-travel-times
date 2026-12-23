@@ -16,6 +16,7 @@ Working note, 23 December 2026. `SPEC.md` ranks above it. Nothing here is on the
 | 8 | **Large groups:** "Could most of you be quicker elsewhere?" | method | sharp at every size, but leads to the same place as the average | dropped as a map of its own |
 | 9 | **Two meeting places at once** for a large group | method | list of 49: average 202 → 152 min, longest trip 497 → 337 | works; needs a decision whether it is wanted |
 | 10 | **Visiting each other in turn** instead of meeting between | finding | two people: as quick and as fair as the best place between; from three on 18 to 32% slower | no map; says when a map for a meeting place is worth it |
+| 11 | **A year of meetings**, planned at once or one by one | finding, sharpens idea 2 | deciding one by one with a look back is as good as planning the whole year; the memory pays off for a large network that meets in its members' cities, little for a group that can meet anywhere | no planner needed; "We met here" is mainly for networks |
 
 **How the field thinks.** First take away what nobody wants. What is left is a matter of opinion, and there people should see who gains and who loses. Fairness is judged over a series of meetings rather than one.
 
@@ -105,6 +106,8 @@ Around Frankfurt (3 places): 31 / 44, 31 / 44, 32 / 39.
 The four cities would meet in Fulda, then Erfurt, then Fulda again. After one meeting in Berlin the fair area moves west and south, away from Berlin (fourth map).
 
 **On the page:** a button in the tile card, "We met here", and the map then shows the fair places for next time. It needs the times of one tile per past meeting, kept on the device.
+
+**Who it is for** (section 11): mainly large networks that meet in their members' own cities. A group that can meet anywhere gains little.
 
 **Against it.** Another thing to understand, useful only to groups that return. Attendance changes from month to month; the one paper found on that ([Shah and others 2025](https://arxiv.org/abs/2506.21186), relevant pages read) shows that rules with a memory become less fair when absent people are left out of the count. It does nothing for a single distant person (section 7). The gain over a fair place each time is moderate; the big step is from "average" to "fair".
 
@@ -240,6 +243,34 @@ No rule for one place comes near this: in section 8 they shift minutes from one 
 
 **Kind:** finding, no map of its own. Good examples and tests for a meeting place should use three or more places.
 
+## 11. A year of meetings
+
+**Principle.** Sports leagues do not ask whether one trip is fair but whether the season is. For the Korean baseball league a schedule was searched in which all teams travel equally far: the gap between the most and the least travelled team fell from 66% to about 6%, and the total became shorter as well ([Jeong and others 2012](https://arxiv.org/abs/1205.1299), whole paper; compared with the official schedule of 2012). Argentina's youth football leagues have been scheduled with balanced travel since 2018 ([Durán and others 2020](https://doi.org/10.1287/inte.2020.1048), abstract).
+
+**Test** (`season.py`). Must a group plan its year at once, or is it enough to look back each time (idea 2)? Minutes per meeting: average / person with the most over the year. Tiles: 40,000 drawn by residents. Hosts do not travel, and each hosts at most once.
+
+| Four meetings | 4 cities (40 groups) | 12 cities (40 groups) | the list of 49 |
+|---|---|---|---|
+| Anywhere, always "short and fair" | 219 / 289 | 226 / 366 | 218 / 450 |
+| Anywhere, one by one looking back | 221 / 275 | 228 / 359 | 214 / 461 |
+| Anywhere, planned at once | 221 / 273 | 228 / 360 | 215 / 448 |
+| Hosts drawn by lot | all four host: 268 / 330 | 314 / 478 | 315 / 565 |
+| The four best hosts by "short and fair", no memory | | 253 / 399 | 223 / 516 |
+| Hosts, one by one looking back | | 254 / 392 | 230 / 443 |
+| Hosts, planned at once | | 255 / 391 | 230 / 443 |
+
+For two and three meetings of the list the search for hosts was checked against every possible choice: same result.
+
+**What it means here**
+- **No planner is needed.** Looking back one meeting at a time comes within a few minutes of planning everything, in all cases with hosts and for the smaller groups.
+- **The memory matters most for a network that meets in its members' cities.** For the list of 49 it takes 73 minutes per meeting off the person who travels most, for 7 minutes more on average (over two meetings 113 for 19, over three 57 for 6). The four hosts are then Frankfurt, Halle, Mannheim and Hannover. With 12 cities it is only 7 minutes.
+- **For a group that can meet anywhere it does little:** 14 minutes with 4 cities, 7 with 12, and for the list of 49 the longest total even rises a little, because the rule weighs everybody and not only the last one.
+- **Choosing the host by the map at all is the big step:** 85 to 92 minutes less per person and meeting than by lot, for the list of 49.
+
+**Where the comparison breaks.** Teams must play; members can stay at home. At six European congresses of regional scientists (2,588 participations) three quarters of the people came only once, and distance lowered attendance ([van Dijk and Maier 2006](https://doi.org/10.1111/j.1435-5957.2006.00102.x), whole paper). So a memory should count places, not persons. The authors see no need to meet always in the centre: a core comes anyway, and going round may bring new people. The map cannot show that. One network only, so these minutes are one case.
+
+**Kind:** finding. It says for whom idea 2 is worth building.
+
 ## Looked at and dropped
 
 - **A home for two jobs that keeps other cities in reach.** Couples in Britain with two careers chose well connected places near a motorway junction so as not to have to move again ([Green 1997](https://doi.org/10.1080/00343409750130731), abstract, 30 households). Test (`two_jobs.py`): 55 cities, 120 pairs of jobs 30 to 120 minutes apart; how many *other* cities lie within an hour of the home. At the lowest average 1.08, at the best place up to 5 minutes slower 1.75. But in 95% of pairs the lowest average lies at one of the two jobs, and simply living in the better connected of the two cities already gives 1.65; only 12% of pairs gain anything beyond that. A map for it would say "take the better connected city". Counted are cities of one list, not jobs.
@@ -275,8 +306,12 @@ Only 23 stations, mostly of large cities, five of them around Frankfurt; places 
 | Mediation | two searches; [Wall 1984](https://doi.org/10.1177/014920638401000303) (abstract): proposals by a mediator improve the outcome, more so when few points are open | the classics | nothing for the map |
 | Sharing travel costs | one search: only taxis and runways ([Amano and others 2025](https://doi.org/10.1145/3708491), abstract) | trips to one common place | nothing yet; the page has no prices. A second search found only shared taxis ([Fielbaum and others 2021](https://doi.org/10.1016/j.ejor.2021.11.041), abstract) and nothing on making up for a longer trip to a meeting |
 | Groups choosing a site with maps | Abstracts: [Jankowski and Nyerges 2001](https://doi.org/10.1111/0004-5608.00233): 22 groups, 109 people, chose sites for restoring habitats; they used maps mainly to look at results and little to work out what the question was. [Armstrong and Densham 2008](https://doi.org/10.1080/13658810701602252): maps that lay several proposed solutions over each other and show what they have in common. [Liu and others 2018](https://doi.org/10.1145/3159649): 87 people; showing where a group disagrees brought ratings closer together, partly only to keep the peace | the full texts; the first two are not open | supports a map that answers one plain question. None is about people travelling to a common place |
+| Seasons and rotating meetings | whole: Jeong and others 2012; van Dijk and Maier 2006; [Lockstone-Binney and others 2024](https://doi.org/10.3727/152599523x17025088793829) (236 meetings of 43 legal associations: how far they move, nothing on fairness between members). Abstracts: Durán and others 2020, [Osička and Guajardo 2023](https://doi.org/10.1016/j.serev.2023.100011) (fair shares of travel by cooperative game theory), [Wenner and others 2019](https://doi.org/10.1080/02513625.2019.1598106) (rotation as fairness between hosts) | Osička and Guajardo, whole (open, could not be fetched); Goossens and others 2020 | idea 11 |
+| Conferences with several sites | abstracts: [van Ewijk and Hoekman 2020](https://doi.org/10.1111/jiec.13079) (two linked sites cut travel emissions by 25 to 50%), [Bousema and others 2020](https://doi.org/10.4269/ajtmh.20-1013) (several sites, up to 64% less distance) | Orsi 2012; Stroud and Feeley 2014 | the same thought as idea 9, for world congresses |
+| Touring orchestras and theatres | one search, nothing on fair travel | | nothing |
+| Time geography | abstracts: [Neutens and others 2010](https://doi.org/10.1111/j.1538-4632.2010.00792.x) (time of day and synchronising change what a group gains from meeting), [Miller 2005](https://doi.org/10.1068/b31154) | Neutens and others 2007 (review, open); Fu and others 2021 (public transport, uncertain times) | open; builds on section 4 |
 
-**How dry is the field?** The last searches (mediation, sharing costs, families, meeting points in Chinese and English) brought back known works or nothing on the subject. What stays open is mostly full texts of works whose abstracts point the same way. The one exception was how people who live far apart really meet, which gave idea 10.
+**How dry is the field of fair division?** Before section 11 was added, the last searches (mediation, sharing costs, families, meeting points in Chinese and English) brought back known works or nothing on the subject. What stays open is mostly full texts of works whose abstracts point the same way. The one exception was how people who live far apart really meet, which gave idea 10.
 
 ## Running it
 
@@ -287,4 +322,4 @@ In `fair-division/`; needs `numpy`, `matplotlib`, a C compiler and Playwright.
 3. `cc -O3 -march=native -fopenmp groups.c -lm -o groups`, then `./groups <numbers>/times.f32 <numbers>/residents.u32 23 785379 80 7 0 18` and, around Frankfurt, `... 20 7 18 22` (ideas 1 to 3, about a minute)
 4. `python3 together.py <folder>` (idea 4), `python3 pictures.py <numbers> four-cities.jpg` (pictures, the four cities, idea 6)
 5. `cc -O3 -march=native -fopenmp large.c -lm -o large`, then `./large <numbers>/times.f32 <numbers>/residents.u32 23 785379 12000 9 12 12` (12 groups of 12; section 8)
-6. The list: `LIST=1 node collect_times.js ../../docs <list> Aachen_0 Augsburg_1 ...`, then `python3 cases.py <numbers> <list> <list>/residents.u32` (sections 7 and 8); `python3 connected.py <numbers>` (badly connected places); `python3 quicker_for_all.py <numbers>` (examples of idea 1); `python3 hubs.py <numbers>` (idea 9, about 40 s; needs `list.f32` from `cases.py`); `python3 visits.py <numbers>` (idea 10); `python3 two_jobs.py <numbers> ../../docs/lists.json` (a home for two jobs); `./large <numbers>/list.f32 <numbers>/residents.u32 49 785379 20000 1 49 1 $(seq 0 48)`
+6. The list: `LIST=1 node collect_times.js ../../docs <list> Aachen_0 Augsburg_1 ...`, then `python3 cases.py <numbers> <list> <list>/residents.u32` (sections 7 and 8); `python3 connected.py <numbers>` (badly connected places); `python3 quicker_for_all.py <numbers>` (examples of idea 1); `python3 hubs.py <numbers>` (idea 9, about 40 s; needs `list.f32` from `cases.py`); `python3 visits.py <numbers>` (idea 10); `python3 season.py <numbers> ../../docs/lists.json` (idea 11, about 45 s; needs `list.f32`); `python3 two_jobs.py <numbers> ../../docs/lists.json` (a home for two jobs); `./large <numbers>/list.f32 <numbers>/residents.u32 49 785379 20000 1 49 1 $(seq 0 48)`
