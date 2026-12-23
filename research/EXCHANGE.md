@@ -9,8 +9,14 @@ Idea, from whom, answer, outcome. Newest last. "Interface" is the session "Map: 
 | 23 Dec 2026 | Hide the switch until every place is in | Interface | Reading: better than a hint in the legend | Built that way |
 | 23 Dec 2026 | Script and table behind the measurement, to check the build | Interface | [`reading-maps/measure/`](reading-maps/measure/), table in [`reading-maps.md`](reading-maps.md) | Handed over |
 | 23 Dec 2026 | Tones that colour-blind readers can tell apart | Reading | Interface: a real fault, but the scale is the owner's decision | Proposed to the lead, with pictures and differences; nothing built |
-| 23 Dec 2026 | "Compare with here" | Reading | Interface: a picture first; a trial if it is understood at first sight | Pictures in [`reading-maps.md`](reading-maps.md); open |
+| 23 Dec 2026 | "Compare with here" | Reading | Interface: a picture first; a trial if it is understood at first sight | Asked for by the lead: built as trial `compare=on` on `claude/research-reading-maps`; to be reviewed |
 | 23 Dec 2026 | (a) Smallest average or smallest longest trip? | Interface | Real choices lean to the average, one Japanese paper finds both equal, asked directly people want equal shares: offer both, average first. Whether the switch is understood: not tested anywhere | Switch, average first |
 | 23 Dec 2026 | (b) Do people read an average with nights as their journey time? | Interface | Not tested directly; averages are taken for a typical case. Rather change the default than add words | For the owner to decide |
 | 23 Dec 2026 | (c) Fixed colours or colours fitted to the values? | Interface | Keep them fixed: one legend for all maps made comparing more accurate, and people judge times by what they know | Agreed |
 | 23 Dec 2026 | (d) Is the edge of the time filter taken for a hard limit? | Interface | No test on such maps found; hotel guests who filter by price see and choose less beyond it. Start at "all", grey the rest | As the page does now |
+| 23 Dec 2026 | Tap on a phone opens card and hover box at once | Reading | Interface: cause confirmed | Corrected there |
+| 23 Dec 2026 | Compare the trial's longest-trip map with a separate calculation | Interface | Same on all 1,619,098 German tiles, "Overall" and "Evening" (largest difference 0.008 min) | Confirmed for one group of four places |
+| 23 Dec 2026 | Is "Longest trip" the right name, or "Fairest"? | Interface | "Longest trip": it says what is measured; what is fair differs between people. The words were not tested | Name stays |
+| 23 Dec 2026 | Should weights count for the longest trip? | Interface | No; a place with weight 0 is left out, which was checked | Stays as built |
+| 23 Dec 2026 | Night out of "Overall", with a line of its own | Reading | Lead: a trial, built by the interface session; the owner decides afterwards | Open |
+| 23 Dec 2026 | Tones for colour-blind readers | Reading | Lead: dropped for now | Stays in the note |

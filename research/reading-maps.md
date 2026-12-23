@@ -22,7 +22,7 @@ Research and design note, 23 December 2026. Everything here is a proposal; nothi
 
 **Proposals 1 and 2 can be tried:** the interface session has built them on the branch `claude/equal-countries-ui` (link part `#trials=1&several=each`).
 
-The pictures here come from a separate working copy with real timetable data (Mon–Thu, from the places). They are not drawings, but the copy is not published and has not been through the site checks.
+All pictures show real timetable data (Mon–Thu, from the places). Those for 4 show the trial itself; the others come from a separate working copy that is not published and has not been through the site checks.
 
 ### 1. Each person's own time, for any number of places
 
@@ -51,6 +51,7 @@ The pictures here come from a separate working copy with real timetable data (Mo
   Example Hamburg, Berlin, Köln, München: the best average is Berlin's main station, with 6 h 19 for the traveller from Köln. Fulda costs 17 minutes more on average, and the longest trip falls to 4 h 06.
   How to repeat it: [`collect_times.js`](reading-maps/measure/collect_times.js), then [`average_or_longest.py`](reading-maps/measure/average_or_longest.py).
 - **Limits:** mostly big cities, overlapping groups, Germany only, all tiles counted including empty ones.
+  The interface session's trial was compared with a calculation of its own: the four cities above, Mon–Thu, "Overall" and "Evening", all 1,619,098 tiles. The largest difference is 0.008 minutes.
 - **Evidence for the average as default:** real restaurant trips in Tokyo (57 people, 101 groups) fit the average best and the longest trip worst ([Han et al. 2023](https://arxiv.org/pdf/2302.11400), English, main tables read); habitual meeting places of pairs in Zurich point the same way ([Ji et al. 2024](https://doi.org/10.3929/ethz-b-000689219), English, partly read).
 - **Evidence against that:** a Japanese paper on 216 groups finds both rules equally good ([都市計画論文集 59(3), 2024](https://www.jstage.jst.go.jp/article/journalcpij/59/3/59_6010/_article/-char/ja/), Japanese, main tables read). Asked directly, 315 people preferred equal shares even at a higher total ([Arentze 2015](https://ideas.repec.org/a/eee/jotrge/v48y2015icp76-84.html), English, abstract only).
 - **Calculated elsewhere:** in a study of ride-sharing meeting points the two rules chose the same place in only 29–59% of cases ([Czioska et al. 2017](https://arxiv.org/pdf/1709.08489), English, relevant parts read).
@@ -71,10 +72,12 @@ The pictures here come from a separate working copy with real timetable data (Mo
 ![Laptop: compared with Darmstadt](reading-maps/compare-laptop.jpg)
 ![Phone: compared with Darmstadt](reading-maps/compare-phone.jpg)
 
-- **What:** tap the present home, press "Compare with here", and the map shows how many minutes shorter or longer every other tile is. Blue is shorter, orange longer, near white about the same.
+- **What:** tap the present home, press "Compare with here", and the map shows how many minutes shorter or longer every other tile is. Blue is shorter, orange longer, near white about the same. A badge "here" marks the tile; the legend names it and its time.
+- **To try:** built on this branch, link part `#trials=1&compare=on`; described in `web/README.md`.
+- **Colours:** nine steps with borders at 10, 30, 60 and 120 minutes. In simulated red-blind, green-blind and blue-blind vision the smallest difference between two steps is 11.5, and 23 between any shorter and any longer step. Teal against brown was tried and dropped: a red-blind reader could hardly tell it from the grey for "no connection" (3.8).
 - **Why (judgement):** someone moving house asks "better or worse than now?". None of the tools looked at offers this.
 - **Evidence, indirect:** movers judge a commute by the one they are used to ([Simonsohn 2006](https://repository.upenn.edu/oid_papers/268/), English, abstract only). In a randomised trial with about 280 real movers, a personal reach map went with shorter trips afterwards ([Guo & Peeta](https://www.purdue.edu/discoverypark/cav/nextrans/completed-projects/docs/159PUY2.2_Summary%20and%20Final%20Technical%20Report.pdf), English, partly read), but that map did not compare.
-- **Against:** a second colour scale, which can be confused with the first; around a well-connected home nearly everything turns orange, as the phone picture shows; no direct test exists.
+- **Against:** a second colour scale, which can be confused with the first; around a well-connected home most of the map is orange, though the steps up to two hours still show where the good places are; blue and orange also occur in the scale of travel times; no direct test exists.
 
 ### 5. Tones that colour-blind readers can tell apart
 
@@ -94,7 +97,7 @@ The pictures here come from a separate working copy with real timetable data (Mo
 - **Time filter.** Sliders beat bar charts for simple range questions on a map, and lost to them for comparing and weighing up ([Li & North 2003](https://doi.org/10.1109/infvis.2003.1249020), English, abstract only). In a booking experiment with 1,492 people, those who filtered by price chose cheaper rooms and reacted less to higher prices, because they saw fewer of them; they also more often chose nothing ([Loosschilder et al. 2016](https://doi.org/10.1057/s41272-016-0074-9), English, main results read; people chose for themselves whether to filter, so this is no proof of cause). Whether readers of a travel-time map take the edge of a filter for a hard limit was not tested in anything found. Judgement: "all" as the start, as now, and tiles beyond the edge greyed rather than gone, are the careful choices.
 - **Zoomed out.** Small areas with extreme values were missed by 30–40% of 260 readers without a legend ([Schiewe 2019](https://link.springer.com/article/10.1007/s42489-019-00026-y), read in full). In our own check, the way hexagons are painted when zoomed out never moved a pixel by two or more colour steps from the typical resident's value.
 
-**Seen along the way:** in an emulated phone, a tap opens the tile card and also the small hover box with the same text. Worth a look on a real phone.
+**Seen along the way:** in an emulated phone, a tap opened the tile card and also the small hover box with the same text. The interface session has corrected it since.
 
 ## Dropped, and why
 
