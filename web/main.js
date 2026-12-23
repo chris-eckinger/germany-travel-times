@@ -487,9 +487,13 @@ function renderCoverage() {
     "<p><b>No known gaps:</b> " + list(whole) + ".</p><p><b>With gaps</b>, so real journeys can be shorter:</p><ul>" + withGaps.map((key) => "<li><b>" + escapeText(nameWithCapital(key)) + ":</b> " + escapeText(KNOWN_GAPS[key]) + "</li>").join("") + "</ul>" +
     (apart.length ? "<p><b>No journeys across the border yet:</b> " + list(apart) + ".</p>" : "") + "<p>Other countries are not on the map yet.</p></details>";
 }
-// "D-Ticket only" shows when a place lies where the ticket counts, and stays while it is switched on.
+// Whether "D-Ticket only" leaves everything abroad as it is (countries.json: ticket_abroad "all"). Files without that mark count only the
+// stretches abroad where the ticket itself is good. The notes on where that is go when it no longer matters.
+const isTicketFreeAbroad = () => Boolean(countryIndex && countryIndex.ticket_abroad === "all");
+const notesThatCount = (notes) => (isTicketFreeAbroad() ? notes.filter((note) => !/D.Ticket|Deutschlandticket/.test(note)) : notes);
+// "D-Ticket only" shows when a place lies where it makes sense, and stays while it is switched on.
 function renderTicketSwitch() {
-  element("ticketSwitch").hidden = TICKET_MODES.length < 2 || state.ticketMode === TICKET_MODES[0].key && !(tiles && state.places.some((place) => place.weight > 0 && TICKET_COUNTRIES.includes(keyOfTile(place.tile))));
+  element("ticketSwitch").hidden = TICKET_MODES.length < 2 || state.ticketMode === TICKET_MODES[0].key && !(tiles && state.places.some((place) => place.weight > 0 && (isTicketFreeAbroad() || TICKET_COUNTRIES.includes(keyOfTile(place.tile)))));
 }
 const gapLineOf = (tile) => { const key = keyOfTile(tile); return KNOWN_GAPS[key] ? "<span class=\"quietText\">" + escapeText(nameWithCapital(key) + ": " + KNOWN_GAPS[key]) + "</span>" : ""; };
 // Places that wait because they lie outside the countries of this map.
@@ -1025,14 +1029,14 @@ function allCredits() {
   return CREDITS + ofCountries.map(([name, text]) => "<br><b>" + escapeText(name) + "</b>: " + text).join("");
 }
 const aboutSets = (key) => setsOf(key).map((set) => "<b>" + escapeText(set.name) + "</b>: an additional set under a licence of its own. It is kept in files of its own and brought together with the timetable of " + escapeText(countryNames([key])) + " only in this browser. " +
-  set.sources.map((source) => escapeText(source.notice) + " (" + linkText(source) + (source.updated ? ", updated " + escapeText(source.updated) : "") + ").").join(" ") + " Timetable of " + KINDS_OF_DAY.map((kind) => dateText(set.days[kind.key].date) + " (" + kind.label + ")").join(", ") + ". " + [...set.notes, "Changes on foot between its stops and the others are estimated from the straight line."].map(escapeText).join(" ") + "<br><br>").join("");
+  set.sources.map((source) => escapeText(source.notice) + " (" + linkText(source) + (source.updated ? ", updated " + escapeText(source.updated) : "") + ").").join(" ") + " Timetable of " + KINDS_OF_DAY.map((kind) => dateText(set.days[kind.key].date) + " (" + kind.label + ")").join(", ") + ". " + [...notesThatCount(set.notes), "Changes on foot between its stops and the others are estimated from the straight line."].map(escapeText).join(" ") + "<br><br>").join("");
 // Every country in use, Germany among them, in alphabetical order: its timetable days and what is special there.
 function aboutCountries() {
   const dayText = (key, kind) => {
     const day = (key === HOME_KEY ? manifest : countryIndex.countries[key]).days[kind.key];
     return dateText(day.date) + (day.train_date && day.train_date !== day.date ? ", trains " + dateText(day.train_date) : "") + (day.fill_date ? ", routes without a trip that day " + dateText(day.fill_date) : "");
   };
-  const notesOf = (key) => (key === HOME_KEY ? (manifest.days.weekday.train_date ? ["Trains and other transport come from different days, so that neither large closures of the railway nor school holidays distort the map."] : []).concat("Version of the timetable: " + manifest.feed.version + ".") : countryIndex.countries[key].notes).map(escapeText).join(" ");
+  const notesOf = (key) => (key === HOME_KEY ? (manifest.days.weekday.train_date ? ["Trains and other transport come from different days, so that neither large closures of the railway nor school holidays distort the map."] : []).concat("Version of the timetable: " + manifest.feed.version + ".") : notesThatCount(countryIndex.countries[key].notes)).map(escapeText).join(" ");
   const keys = [HOME_KEY, ...(countries ? countries.keys : [])].sort((one, other) => nameWithCapital(one).replace(/^The /, "").localeCompare(nameWithCapital(other).replace(/^The /, ""), "en"));
   return "<b>Timetable days</b><br>" + keys.map((key) => "<b>" + escapeText(nameWithCapital(key)) + "</b>: " + KINDS_OF_DAY.map((kind) => dayText(key, kind)).join("; ") + ". " + notesOf(key)).join("<br>") + "<br><br>" + keys.map(aboutSets).join("") +
     "<b>School holidays are not covered</b> by any kind of day. Delays, disruptions and on-demand booking rules are not either." +
@@ -1042,9 +1046,9 @@ function renderAbout() {
   element("aboutText").innerHTML = "<b>" + PAGE_TITLE + "</b> shows travel times by public transport and on foot, door to door, between your places and every tile of the map (" + tiles.count.toLocaleString("en") + " hexagons: about 0.1 km² where people live, 0.7 km² elsewhere). " +
     "Each value is the average over the departures within an hour, waiting included; walking is at " + manifest.walking.kilometres_per_hour + " km/h on real paths. A change takes at least 3 minutes between buses or trams and 5 between trains, and up to 10 between trains at the largest stations; where a country publishes its own change times, those count.<br><br>" +
     aboutCountries() +
-    "<b>D-Ticket only</b> leaves out every trip the Deutschlandticket does not cover: long-distance trains (such as ICE, IC, EC, RJ, night trains, TGV, FlixTrain) and long-distance coaches (" +
+    (TICKET_MODES.length < 2 ? "" : "<b>D-Ticket only</b>" + (isTicketFreeAbroad() ? ": in Germany only what the Deutschlandticket covers; abroad all public transport. Left out in Germany are long-distance" : " leaves out every trip the Deutschlandticket does not cover: long-distance") + " trains (such as ICE, IC, EC, RJ, night trains, TGV, FlixTrain) and long-distance coaches (" +
     manifest.days.weekday.trips_not_covered_by_deutschlandticket.toLocaleString("en") + " of " + manifest.days.weekday.trips.toLocaleString("en") + " trips on Mon–Thu). The feed has no fares, so trips are sorted by operator and train category; single exceptions are possible, " +
-    "for example a tourist railway, a ferry or a stretch abroad that the ticket does not cover.<br><br>" +
+    "for example a tourist railway" + (isTicketFreeAbroad() ? " or a ferry" : ", a ferry or a stretch abroad that the ticket does not cover") + ".<br><br>") +
     "Everything is calculated on this device. Your places and lists are kept in this browser only and are never sent anywhere; so are the results of the calculations, which are kept in this browser's storage so that the next visit starts faster (the Calculations section says how much and can delete them). The address search sends what you type to the search service; the background map is loaded from the map service.";
   element("creditsText").innerHTML = "<b>Credits.</b> Background map: OpenFreeMap © OpenMapTiles, data from OpenStreetMap · Libraries: MapLibre GL JS (BSD 3-Clause), h3-js (Apache 2.0) · " + allCredits();
 }
