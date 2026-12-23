@@ -39,7 +39,9 @@ Buses, trams, metros: Thursday 7, Friday 8, Saturday 9 and Sunday 10 January 202
 
 ## Stations and change times
 
-- No French file names platforms. Every stop a file has is kept with its `parent_station`; for the size of the train stations the platform numbers of OpenStreetMap are counted (`walking/france_platforms.py`, table `platform_counts`). So the size of the large stations rests on the map: Strasbourg 14 and Lille Flandres 17 are "largest"; Lyon Part-Dieu (12), Marseille (16), Bordeaux (15), Montparnasse (24) and 25 others "large", because they have fewer than 500 trains a day.
+- No French file names platforms. Every stop a file has is kept with its `parent_station`; for the size of the train stations the platform numbers of OpenStreetMap are counted (`walking/france_platforms.py`), and the 84 stations with at least 8 stand in `countries.json` as `platform_counts`. So the size of the large stations rests on the map. Open: Strasbourg (14 platforms, 650 trains) is "largest"; Nancy, Metz, Marseille, Mulhouse, Nice, Reims, Sélestat and Gare de l'Est are "large". Full: Strasbourg again, and 28 "large" ones such as Lyon Part-Dieu (12), Bordeaux (15), Rennes (10) and Montparnasse (24), because they have fewer than 500 trains a day. Lille Flandres (17 platforms, 567 trains) keeps the 5 minutes its file gives.
+- Change times below a minute in the files (mostly 0) are not used: 539 stations in open, 878 in full; the ordinary times hold there.
+- London St Pancras is on the French clock, like the rest of the Eurostar file (both directions take 138 to 148 minutes). The same holds for Rosslare as far as the length of the crossings shows.
 - The RER lines A to E count as S-Bahn (`prep/change_scheme.py`), Transilien as trains. There is no line called S plus a number.
 - Own values: the Paris region gives a time for every way between two platforms (about 2 to 15 minutes); each station gets the middle one, for example Gare Saint-Lazare 8.4 minutes. Elsewhere values under five minutes at a train station come from bus operators and are not used there. Nantes gives 10 minutes.
 - One station can stand in two files under two names ("Strasbourg", "Gare de Strasbourg"); if so, both stay, with a walk between them. In Paris the halls of the main-line stations are stations of their own in the SNCF file.
@@ -547,13 +549,20 @@ The last column counts the published version; "–" means that the file is not i
 
 - Paths and coastline: OpenStreetMap, ODbL, `https://download.openstreetmap.fr/extracts/europe/france-latest.osm.pbf` (5.9 GB, checksum compared). The graph has 101 million points and was made in one piece (4.2 GB of memory). The walking tables were made in one piece too, after the walking program became faster (`walking/README.md`). No split by region was needed, so no walk is lost at a seam.
 - Outline: the boundary relation is cut off at sea in this extract, so `walking/france_outline.py` builds the land from border and coastline. Monaco, Llívia and the Channel Islands are out, Corsica and 5,460 islands and islets are in: 548,095 km².
-- Residents: Kontur Population, CC BY 4.0, `kontur_population_FR_20231101`. 64.5 million of the file's 68.1 million live in our tiles; the rest are overseas or in coastal and border cells whose centre is not on French land.
+- Residents: Kontur Population, CC BY 4.0, `kontur_population_FR_20231101`. 64.8 million of the file's 68.1 million live in our tiles; the rest are overseas (3.1 million) or in cells along the land border whose centre is abroad (about 0.2 million).
+- Homes on the shore: 2,617 tiles with 215,000 residents have their centre in the sea (Toulon, Marseille, Nice, Bastia and others) and are kept. `walking/france_outline.py` finds them with the nearest piece of coastline.
 - Border strips: `border-strip-north.bin` and `border-strip-south.bin` (25 km along the land border, cut at latitude 46.5) and `border-strip-ports.bin` (25 km around 18 ports with ferries abroad or to Corsica, `france-ports.txt`); one file would have been 122 MB. `timetable.zip` is packed with bzip2, which `unzip` and Python read; `land.geojson` is rounded to about a metre. Each is read by itself; they overlap where they meet, so no walk is lost.
 
 ## For the owner
 
-1. **ODbL timetables** (SNCF and six regions): yes or no to publishing them, with our joined timetable offered under ODbL. Nothing to click.
-2. **Paris** under Licence Mobilités: yes or no, and if yes, joined or as a file of its own.
+1. **ODbL timetables** (SNCF and six regions): yes or no to publishing them. Nothing to click. What it would oblige us to:
+   - We name every publisher and the licence on the site; the list in this file is enough.
+   - Our joined timetable and the files made from it are offered to everybody under the same licence, ODbL, and the site says where to get them.
+   - If we correct a timetable or add missing lines to it, we give that correction back at the national access point. We need not refresh by a certain date.
+2. **Paris** under Licence Mobilités: yes or no. It is prepared as a file of its own beside the rest (`prep/france_paris_apart.py`), because the licence allows that more clearly than one joined file. What it would oblige us to:
+   - We name the Paris data and the licence with a link to both, and whoever asks gets our Paris file or the description of how it was made (these scripts).
+   - We "refresh as much as possible": load Paris again with every new timetable round and show the dates on the map. The licence makes no exception for a map of sample days.
+   - The use must fit the aim of more public transport, which a transit map does. If we break a rule the licence ends, and it comes back when the breach is put right within 30 days.
 3. **Lyon (TCL)** needs an account and acceptance of the Licence Mobilités: sign-in page https://data.grandlyon.com/portail/fr/connexion, open a free account there, accept the licence, then request the GTFS file of the TCL network (the page behind the sign-in was not seen).
 4. **Châteaubriant (C'Bus)** states no licence: ask the publisher through https://transport.data.gouv.fr/.
 
@@ -571,6 +580,8 @@ The last column counts the published version; "–" means that the file is not i
 - The packed `timetable.zip`, built again with the ordinary scripts of `prep/`: stations, change times of the files, and the two kinds of day tried (Monday–Thursday, Sunday) are the same byte for byte. Only the station sizes need the platform numbers as well.
 - Every tile has at least one station in its list; 12,974 coarse tiles have neither residents nor a stop or path in them; 1,089 on open water are left out.
 - Every trip of the published version comes from a file under Licence Ouverte 1.0 or 2.0 (counted from the finished files).
+
+- Trips lost while loading: for the 313 files of the versions open and full, all trips running on our days were counted line by line in the text files, 1,212,627 in all. None is missing after loading and none has fewer stops.
 
 **Not checked:**
 

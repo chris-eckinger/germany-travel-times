@@ -1,6 +1,6 @@
 // Finding a place by its name: the address search of Photon, and the site's own station names when Photon does not answer.
-import { settings } from "./settings.js?v=d2ba1b5cc0";
-import { fetchDataFile, readContainerDirectory, unpackStream } from "./data.js?v=d2ba1b5cc0";
+import { settings } from "./settings.js?v=0bab366ea3";
+import { fetchDataFile, readContainerDirectory, unpackStream } from "./data.js?v=0bab366ea3";
 
 const earlierAnswers = new Map();          // question -> results, so that no question is sent twice
 let lastRequestAt = -Infinity, runningRequest = null, photonFailedAt = -Infinity;

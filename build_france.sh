@@ -22,9 +22,9 @@ for step in ${*:-download graph tiles timetable days walking check pack}; do
     graph)
       [ -e "$work/walk_graph" ] || walking/target/release/extract_walk_graph "$data/raw/openstreetmap.osm.pbf" "$work/walk_graph" $relation ;;
     tiles)
-      python3 -I walking/france_outline.py "$work/walk_graph" $relation "$work/tiles_coarse.bin" "$work/land.geojson"
+      python3 -I walking/france_outline.py "$work/walk_graph" $relation "$work/tiles_coarse.bin" "$work/land.geojson" "$work/outline.geojson"
       : > "$work/none.bin"
-      python3 -I walking/make_country_tiles.py "$work/tiles_coarse.bin" "$work/none.bin" "$data/raw/kontur_population.gpkg" 20 "$work/tiles" ;;
+      python3 -I walking/make_country_tiles.py "$work/tiles_coarse.bin" "$work/none.bin" "$data/raw/kontur_population.gpkg" 20 "$work/tiles" "$work/outline.geojson" ;;
     timetable)
       python3 -I prep/france_load.py "$data/raw/feeds" "$work/feeds"
       [ -e "$work/platforms.json" ] || python3 -I walking/france_platforms.py "$data/raw/openstreetmap.osm.pbf" "$work/platforms.json"
@@ -40,7 +40,7 @@ for step in ${*:-download graph tiles timetable days walking check pack}; do
       python3 -I walking/leave_out_water.py "$data/raw/openstreetmap.osm.pbf" "$work/walk_graph" "$work/land.geojson" "$work/tiles" "$own/work/tiles_on_land" "$own/built/stations.raw.bin"
       python3 -I walking/pack_country.py prepare "$own/built/stations.raw.bin" "$own/work/own_stations.bin"
       rm -rf "$own/work/walk"
-      walking/target/release/build_walking_tables "$work/walk_graph" "$own/work/tiles_on_land/tiles.bin" "$own/work/own_stations.bin" "$own/work/walk"
+      python3 walking/run_measured.py walking/target/release/build_walking_tables "$work/walk_graph" "$own/work/tiles_on_land/tiles.bin" "$own/work/own_stations.bin" "$own/work/walk"
       python3 -I walking/pack_country.py finish "$own/work/tiles_on_land" "$own/work/walk" "$own/tiles"
       for part in north south; do [ -e "$work/border-strip-$part.bin" ] || python3 -I walking/border_strip.py pack "$work/walk_graph" "$work/land.geojson" "$work/border-strip-$part.bin" $part; done
       [ -e "$work/border-strip-ports.bin" ] || python3 -I walking/border_strip.py pack "$work/walk_graph" - "$work/border-strip-ports.bin" $(cat countries/france-ports.txt) ;;

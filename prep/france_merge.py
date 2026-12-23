@@ -234,6 +234,7 @@ if platforms_path:
         if distance <= closest[number] + 300:                         # a large station can stand in two files under two names
             found[stations[station][0]].add(numbers[number][2])
     connection.register("platform_view", pandas.DataFrame([(station, len(names)) for station, names in found.items()], columns=["station_id", "platforms"]))
+    # those of 8 and more stand in countries.json as platform_counts, which prep/set_change_times.py reads: compare after a new build
     connection.execute("CREATE TABLE platform_counts AS SELECT station_id, platforms::INTEGER AS platforms FROM platform_view")
     say(f"platforms on the map at {len(found):,} of {len(stations):,} train stations")
 

@@ -1,10 +1,11 @@
 """The land of metropolitan France (Corsica included) and its coarse tiles.
 
-  python3 -I walking/france_outline.py <graph folder> <relation id> <tiles.bin> <land.geojson>
+  python3 -I walking/france_outline.py <graph folder> <relation id> <tiles.bin> <land.geojson> <outline.geojson>
 
 make_tiles.py needs a closed outline. The French extract cuts the boundary off at sea and overseas, so here the land border and
 the coastline together are cut into faces, and the land among them is kept: the mainland, Corsica and every island whose
-coastline has the land on its left. Left out by position: Monaco, Llívia, the Channel Islands and the islands of Spain and Italy.
+coastline has the land on its left. <outline.geojson> is the land and, along the coast, the middle of every tile that lies in the sea
+but has French land in it: make_country_tiles.py keeps such a tile when people live there. Left out by position: Monaco, Llívia, the Channel Islands and the islands of Spain and Italy.
 """
 import json
 import sys
@@ -15,7 +16,7 @@ import shapely
 from shapely.ops import polygonize, unary_union
 
 RECORD = np.dtype([("h3", "<u8"), ("latitude", "<f8"), ("longitude", "<f8")])
-graph_folder, relation, tiles_path, land_path = sys.argv[1:5]
+graph_folder, relation, tiles_path, land_path, outline_path = sys.argv[1:6]
 read = lambda name: [shapely.LineString(way["points"]) for way in json.load(open(f"{graph_folder}/{name}.json")) if len(way["points"]) >= 2]
 border, coast = read(f"outline_relation_{relation}"), read("coastline")
 faces = list(polygonize(unary_union(border + coast)))
@@ -61,3 +62,21 @@ records["h3"] = [int(cell, 16) for cell in cells[inside]]
 records["latitude"], records["longitude"] = centres[inside].T
 records.tofile(tiles_path)
 print(f"{len(faces):,} faces, {len(kept):,} of them French land; {len(records):,} tiles")
+
+# the middle of a tile is in the sea when the nearest piece of coastline has it on its right (across a land border it is on land)
+near = {cell for x, y in np.concatenate(points) for cell in [h3.latlng_to_cell(y, x, 8)]}
+near = np.array(sorted({other for cell in near for other in h3.grid_disk(cell, 1)} - set(cells[inside].tolist())))
+shapes = shapely.polygons([[(x, y) for y, x in h3.cell_to_boundary(cell)] for cell in near])
+parts = shapely.get_parts(land)
+touching = np.unique(shapely.STRtree(shapes).query(parts, predicate="intersects")[1])
+start, end = np.concatenate([line[:-1] for line in points]), np.concatenate([line[1:] for line in points])
+tree = shapely.STRtree(shapely.linestrings(np.stack([start, end], axis=1)))
+centre = np.array([h3.cell_to_latlng(cell)[::-1] for cell in near[touching]])
+votes = np.zeros(len(centre))
+asked, piece = tree.query_nearest(shapely.points(centre), all_matches=True)      # at a corner two pieces are equally near: their sides count together
+a, b, c = start[piece], end[piece], centre[asked]
+np.add.at(votes, asked, ((b[:, 0] - a[:, 0]) * (c[:, 1] - a[:, 1]) - (b[:, 1] - a[:, 1]) * (c[:, 0] - a[:, 0])) / np.hypot(*(b - a).T).clip(1e-12))
+shore = centre[votes < 0]
+outline = shapely.multipolygons(np.concatenate([parts, shapely.buffer(shapely.points(shore), 1e-5)]))
+json.dump({"type": "Feature", "properties": {}, "geometry": shapely.geometry.mapping(outline)}, open(outline_path, "w"))
+print(f"{len(shore):,} more tiles have French land and their middle in the sea")
