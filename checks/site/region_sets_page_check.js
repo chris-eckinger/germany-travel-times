@@ -2,13 +2,15 @@
 //     node checks/site/region_sets_page_check.js <site as in region_sets_check.js> [laptop|phone]
 const path = require("node:path"), { chromium } = require("playwright"), { address, serve } = require("./serve.js");
 const size = process.argv[3] || "laptop", SIZES = { laptop: { viewport: { width: 1366, height: 800 } }, phone: { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true } };
+// The region files serve all countries of the site together, so all are switched on.
+const countries = Object.keys(JSON.parse(require("node:fs").readFileSync(path.join(process.argv[2], "countries.json"), "utf8")).countries);
 let allRight = true; const check = (name, passed, detail = "") => { allRight = allRight && Boolean(passed); console.log((passed ? "ok      " : "FAILED  ") + name + (detail === "" ? "" : ": " + detail)); };
 (async () => {
   const server = await serve(path.resolve(process.argv[2])), browser = await chromium.launch();
   const open = async (regions, breakFile) => {
     const context = await browser.newContext(SIZES[size]), page = await context.newPage(), asked = [], errors = []; let broken = 0;
     page.on("request", (request) => asked.push(new URL(request.url()).pathname)); page.on("pageerror", (error) => errors.push(error.message)); page.on("dialog", (dialog) => dialog.accept());
-    await context.addInitScript(() => { if (localStorage.getItem("germany-travel-times-v1")) return; localStorage.setItem("germany-travel-times-v1", JSON.stringify({ places: [{ identifierText: "", name: "Inside", weight: 1, point: [488586000, 23470000] }] })); localStorage.setItem("germany-travel-times-v1-countries", JSON.stringify(["france"])); });
+    await context.addInitScript((countries) => { if (localStorage.getItem("germany-travel-times-v1")) return; localStorage.setItem("germany-travel-times-v1", JSON.stringify({ places: [{ identifierText: "", name: "Inside", weight: 1, point: [488586000, 23470000] }] })); localStorage.setItem("germany-travel-times-v1-countries", JSON.stringify(countries)); }, countries);
     if (breakFile) await context.route(breakFile, (route) => { broken++; return route.fulfill({ status: 404, body: "" }); });
     const begun = Date.now(); await page.goto(address + (regions ? "#trials=1&regions=on" : ""));
     await page.waitForFunction(() => globalThis.germanyTravelTimes && germanyTravelTimes.isComplete() && !germanyTravelTimes.isRefining() && !germanyTravelTimes.calculations.state.running, null, { timeout: 180000, polling: 200 });
