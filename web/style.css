@@ -128,7 +128,7 @@ body.comparing #legendScale, body.comparing .filterRow { display: none; }
   #finder > * { pointer-events: auto; }
   #searchInput, #locateButton, #searchResults, #selectionCard { box-shadow: 0 1px 6px rgba(0, 0, 0, 0.22); }
   #finderNote { background: rgba(252, 252, 251, 0.95); border-radius: 8px; padding: 6px 10px; box-shadow: 0 1px 6px rgba(0, 0, 0, 0.18); }
-  #panel { position: absolute; left: 0; right: 0; bottom: 0; z-index: 5; max-height: 72%; background: var(--surface); border-top: 1px solid var(--grid); border-radius: 14px 14px 0 0; box-shadow: 0 -2px 12px rgba(0, 0, 0, 0.16); }
+  #panel { position: absolute; left: 0; right: 0; bottom: 0; z-index: 5; max-height: 44%; background: var(--surface); border-top: 1px solid var(--grid); border-radius: 14px 14px 0 0; box-shadow: 0 -2px 12px rgba(0, 0, 0, 0.16); }
   #panelHeader { min-height: 43px; cursor: pointer; }
   #panelArrow { display: block; font-size: 15px; transition: transform 0.2s; }
   #panel:not(.collapsed) #panelArrow { transform: rotate(180deg); }
@@ -171,18 +171,18 @@ body.comparing #legendScale, body.comparing .filterRow { display: none; }
 @media (prefers-reduced-motion: reduce) { #progressBar.unknown #progressFill { animation: none; width: 100% !important; opacity: 0.5; } #progressFill, #panelArrow { transition: none !important; } }
 #prepareLabel { display: block; margin: 6px 0; }
 #prepareLabel input { vertical-align: -2px; }
-/* Trial "panel": the map stays in view above the open panel. */
-@media (max-width: 700px) { .lowPanel #panel { max-height: 44%; } .lowPanel #placesList { max-height: 160px; } }
+/* On phones the map stays in view above the open panel. */
+@media (max-width: 700px) { #placesList { max-height: 160px; } }
 /* Trial "everywhere": what the timetables hold, country by country. */
 #coverage summary { cursor: pointer; padding: 6px 0; }
 #coverage p { margin: 6px 0; }
 #coverage ul { margin: 4px 0; padding-left: 16px; }
-/* Trial "card". */
+/* The parts of the day in the card. */
 .daypartTimes { display: flex; flex-wrap: wrap; gap: 0 12px; }
 .daypartTimes + br { display: none; }
 .daypartTime { white-space: nowrap; }
 .daypartTime b { font-weight: 600; }
-/* Trial "add": a button beside each search result. */
+/* A button beside each search result. */
 .resultRow { display: flex; border-bottom: 1px solid var(--grid); }
 .resultRow:last-child { border-bottom: 0; }
 .resultRow .searchResult { flex: 1; min-width: 0; border-bottom: 0; }
@@ -191,7 +191,7 @@ body.comparing #legendScale, body.comparing .filterRow { display: none; }
 /* On phones the time filter stands under the colours it filters; without values there is nothing to filter. */
 #legend .filterRow { margin: 6px 0 4px; font-size: 11.5px; }
 #legend .filterRow.isEmpty { display: none; }
-/* Trial "several": one row per place, with a bar in the colour of its time. */
+/* One row per place, with a bar in the colour of its time. */
 .eachTime { display: grid; grid-template-columns: minmax(0, 1fr) 72px auto; gap: 3px 8px; align-items: center; margin: 3px 0; }
 .eachTime + br { display: none; }
 .eachName { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
