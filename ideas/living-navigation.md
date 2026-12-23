@@ -266,6 +266,30 @@ Examples among 60 towns: Emden and Hof; Karlsruhe and Bielefeld; Schwerin and Ke
 
 Found while checking that picture. Berlin to Hannover takes at least 2 h 49 in our data, to Wolfsburg 2 h 51, to Köln 5 h 20 (`measure/pair.c`, Monday to Thursday, door to door from the station's tile). That is no mistake: the line between Berlin and Lehrte is [closed from October 2026 to mid-December 2027](https://www.volksstimme.de/deutschland-und-welt/wirtschaft/berlin-hannover-80-minuten-mehr-fahrzeit-bis-ende-2027-4316523); Berlin to Hannover rises from about 100 to about 180 minutes (press reports, search excerpts).
 
+### Other long closures in the example week
+
+Searched on 23 December 2026 for all 21 countries and regions on the live page: closed for more than three months, covering the train dates (7 January 2027; Sweden and Slovakia 14 January), trips at least 30 minutes longer. "Read" means the page was read by an automatic reader, "excerpt" only search results.
+
+| Line | From – to | How much longer | Source |
+|---|---|---|---|
+| **Germany:** Berlin – Lehrte (Hannover) | 2 Oct 2026 – 11 Dec 2027 | about 80 minutes (press); our data: Hannover 2 h 49 at best | [overview, read](https://bahnpedia.de/bahn-baustellen-2027/) |
+| **Germany:** Lübbenau – Cottbus | 13 Dec 2026 – 11 Dec 2027 | no figure given; our data: Berlin – Cottbus 1 h 57 at best, by my estimate about half an hour more than usual | [transport association, read](https://www.vbb.de/unterwegs-im-vbb/baustellen-bei-regional-und-s-bahn/sperrung-der-teilstrecke-luebbenau-cottbus/) |
+| **Germany:** Aulendorf – Kißlegg | 14 Aug 2026 – 30 Mar 2027 | "about twice as long" by bus; our data 1 h 05 at best, so about half an hour | [local press, read](https://diebildschirmzeitung.de/aulendorf/sperrung-der-bahnstrecke-aulendorf-kisslegg-erneut-verlaengert-3-261332/) |
+| **Czechia/Slovakia:** Vsetín – Horní Lideč (– Púchov) | 16 Feb 2026 – 8 Apr 2027 | not stated; buses replace the Praha – Žilina trains of this line | [trade press, read](https://zdopravy.cz/zpozdeni-pet-mesicu-mezinarodni-trat-z-valasska-na-slovensko-se-otevre-jeste-pozdeji-306841/) |
+| **Sweden:** Göteborg – Stenungsund | 2 Apr 2026 – 14 Mar 2027 | "longer", no figure | [trade press, read](https://www.jarnvagsnyheter.se/20260327/18490/bohusbanan-stangs-i-ett-ar) |
+| **France:** Limoges – Montmorillon (– Poitiers) | 3 Aug 2026 – 25 June 2027 | not stated; coaches | [region, excerpt](https://transports.nouvelle-aquitaine.fr/toute-lactualite-des-transports/la-ligne-poitiers-montmorillon-limoges-en-travaux-deuxieme-phase) |
+| **Spain:** Soria – Torralba (– Madrid) | 1 Apr 2025 – January 2027 at the earliest | not stated; buses | [press, read](https://www.eldebate.com/espana/castilla-y-leon/20260720/soria-tren-no-llega-historia-aislamiento-durara-hasta-2027_440005_amp.html) |
+
+**Only the first row has a published figure of 30 minutes or more.** The two other German rows rest on our data and my estimate of the usual time; the rest are long closures whose effect nobody states.
+
+**Left out.** Córdoba – Jaén, closed until autumn 2027: the bus takes about as long as the train did (excerpt). Ljubljana – Logatec, buses until 14 March 2027: start not found. Too short: Vordingborg – Nykøbing Falster (December and January), the North Wales coast (from 9 January, four weeks).
+
+**Nothing found** for Luxembourg, Belgium, the Netherlands, Ireland, Finland, Estonia, Latvia, Lithuania, Norway and South Tyrol. That is one or two searches each, not proof. Small lines in France and Spain are the likeliest gap. Cyprus and Iceland have no trains.
+
+**The opposite case:** the map is too good from February to July 2027 where lines close after the example week: Rosenheim – Freilassing (7 February – 9 July, [operator, read](https://korridorsanierung.db-ersatzverkehr.de/ersatzverkehr/Korridorsanierungen)) and the Tauern line in Austria (8 February – 9 July, excerpt).
+
+### What follows
+
 `prep/check_closures.py` cannot see it: it compares a date with what is usual in the same feed, and here the whole feed lies inside the closure. For a meeting next month the map is right. For the choice of a home it shows a state that ends in a year. At least the page should say so.
 
 ## Squared average beside "short and fair"
