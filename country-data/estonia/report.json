@@ -16,15 +16,9 @@
  "trips_by_vehicle": {
   "bus": {
    "weekday": 15012,
+   "saturday": 9683,
    "friday": 15087,
-   "sunday": 9188,
-   "saturday": 9683
-  },
-  "ferry": {
-   "weekday": 71,
-   "sunday": 72,
-   "friday": 87,
-   "saturday": 56
+   "sunday": 9188
   },
   "tram": {
    "saturday": 721,
@@ -32,11 +26,17 @@
    "sunday": 721,
    "weekday": 961
   },
+  "ferry": {
+   "weekday": 71,
+   "saturday": 56,
+   "friday": 87,
+   "sunday": 72
+  },
   "rail": {
-   "saturday": 195,
    "weekday": 219,
+   "friday": 219,
    "sunday": 195,
-   "friday": 219
+   "saturday": 195
   }
  },
  "stations": 9035,
@@ -69,22 +69,22 @@
  "bytes": {
   "border-strip.bin": 8414837,
   "built/change-times.bin": 448,
-  "built/service-day-friday.bin": 190223,
-  "built/service-day-saturday.bin": 118403,
-  "built/service-day-sunday.bin": 110942,
-  "built/service-day-weekday.bin": 188215,
+  "built/service-day-friday.bin": 190567,
+  "built/service-day-saturday.bin": 118515,
+  "built/service-day-sunday.bin": 111046,
+  "built/service-day-weekday.bin": 188583,
   "built/stations.bin": 111898,
   "built/trip-facts-friday.tsv.gz": 156947,
   "built/trip-facts-saturday.tsv.gz": 96440,
   "built/trip-facts-sunday.tsv.gz": 90040,
   "built/trip-facts-weekday.tsv.gz": 154733,
-  "land.geojson": 2324766,
-  "tiles/coarse-000.bin": 1570190,
-  "tiles/footpaths.bin": 18951,
-  "tiles/split-000.bin": 605707,
+  "land.geojson": 2324937,
+  "tiles/coarse-000.bin": 1628470,
+  "tiles/footpaths.bin": 46088,
+  "tiles/split-000.bin": 707371,
   "tiles/tiles.json": 641,
   "tiles/water-tiles.json": 57030,
   "timetable.zip": 8985284,
-  "all": 23195695
+  "all": 23383875
  }
 }
