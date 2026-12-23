@@ -1,6 +1,6 @@
 # Latvia
 
-State: 22 December 2026. Ready with the cleared sources, standing alone; the city buses of eight cities are missing (see Gaps). Built with `CLEARED_ONLY=1 countries/finland-baltics/build.sh latvia`; files in `country-data/latvia/`.
+State: 23 December 2026. Ready with the cleared sources, standing alone; the city buses of eight cities are missing (see Gaps). Built with `CLEARED_ONLY=1 countries/finland-baltics/build.sh latvia`; files in `country-data/latvia/`.
 
 ## Sources
 
@@ -20,19 +20,22 @@ Thursday 7, Friday 8, Saturday 2, Sunday 3 January 2027 for all three. `prep/che
 
 **The line Rīga–Jelgava closes from 14 January** (works, announced by the operator). In the published file 55 of 332 trains a day then disappear: all trains Rīga–Jelgava and the one to Liepāja. The map shows the normal timetable, with these trains.
 
+**Calendars that end at New Year** (repaired on 23 December): the narrow-gauge train Gulbene–Alūksne, two trips each way every day, is shown with its December times. What was added, left out and checked: `countries/finland-baltics/YEAR-END.md`. The old station numbers stay; new stops stand at the end.
+
 ## Result
 
 | | Mon–Thu | Fri | Sat | Sun |
 |---|---|---|---|---|
-| Trips | 12,999 | 13,103 | 7,953 | 7,376 |
+| Trips | 13,003 | 13,107 | 7,957 | 7,380 |
 | Trains | 332 | 334 | 270 | 272 |
 | Regional buses | 4,719 | 4,821 | 3,002 | 2,423 |
+| Narrow-gauge train | 4 | 4 | 4 | 4 |
 | Riga city | 7,948 | 7,948 | 4,681 | 4,681 |
 
-- 6,386 stations, 138 of them with trains. 173,997 tiles on the map (95,163 large, 78,834 small), 1,824,408 residents.
-- 20,751 tiles have neither residents nor a stop within an hour's walk. 64,038 people live more than an hour's walk from any stop in these files.
+- 6,395 stations, 147 of them with trains. 173,997 tiles on the map (95,163 large, 78,834 small), 1,824,408 residents.
+- 20,743 tiles have neither residents nor a stop within an hour's walk. 63,953 people live more than an hour's walk from any stop in these files.
 - **42 stops on land**, the train station Āraiši among them, lay 500 m to 1.7 km from the path network and could not be reached on foot. Since 23 December they have a link of 1.25 times the straight line. All stops are reachable now.
-- Latvia has no islands with homes. 12 tiles at the Russian and Belarusian border (2 residents) lost a wrong walk on 23 December; 28 tiles (29 residents) have no walk to a stop.
+- Latvia has no islands with homes. 12 tiles at the Russian and Belarusian border (2 residents) lost a wrong walk on 23 December; 16 tiles (27 residents) have no walk to a stop.
 - Together 24 MB, of which `border-strip.bin` 16 MB.
 
 **Clock.** The sources use Latvian time (Europe/Riga); the finished files use the German clock, one hour earlier. One or two trips per kind of day start before 01:00 and moved to the day before. `timetable.zip` keeps Latvian times.

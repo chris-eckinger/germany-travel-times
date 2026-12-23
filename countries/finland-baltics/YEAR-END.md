@@ -1,0 +1,57 @@
+# Trips whose calendar ends at New Year
+
+State: 23 December 2026. The map shows days in January. Some calendars in the files end around 31 December although the line runs on, so these trips were missing. They are now shown with their December times, but only where January has no successor, so nothing runs twice.
+
+## Before and after
+
+`calendar_end.py` counts trips that end without a successor. "Missing" are those that are neither a timetable for the holidays nor a line with a new timetable. Each figure: Monday to Thursday / Friday / Saturday / Sunday.
+
+| | Missing before | Missing after | Trips added | Stations |
+|---|---|---|---|---|
+| Finland | 77 / 42 / 2 / 16 | 16 / 2 / 2 / 13 | 61 / 56 / 15 / 11 | 49,149 to 49,216 |
+| Estonia | 4 / 4 / 4 / 3 | 0 / 0 / 0 / 0 | 4 / 4 / 4 / 3 | 9,035, same |
+| Latvia (cleared files) | 13 / 11 / 8 / 8 | 9 / 7 / 4 / 4 | 4 / 4 / 4 / 4 | 6,386 to 6,395 |
+| Lithuania | 349 / 344 / 132 / 50 | 0 / 0 / 16 / 16 | 366 / 362 / 234 / 65 | 10,972 to 11,276 |
+
+What is still "missing" was looked at and left out on purpose (below). In Lithuania more was added than counted as missing, because Jonava and four lines of Kėdainiai were taken whole. The check of the independent tester (`calendar_end.mjs`, Finland, Monday to Thursday) went from 88 trips without a counterpart to 35. Most of these 35 have a new timetable. Kuusamo 04:30, Kajaani 06:00 and Utajärvi 14:20 to Oulu are in, and so is the stop Hiittinen.
+
+The tester's check still lists two Finferries trips, 09:45 and 10:15: they run in December only. The operator's timetable of January to March has other times, and those are shown.
+
+## Left out on purpose
+
+| Line | Why |
+|---|---|
+| Finland: airport and station buses of Eskelinen and Rundgren in Lapland | follow flights and trains, a new timetable every month; January was not out |
+| Finland: FlixBus Vaasa–Warsaw | FlixBus's other lines run until June in the same file, so this end looks meant; not confirmed by the operator |
+| Finland: one extra trip of Savonlinja, one holiday train of VR | only for the holidays |
+| Latvia: E7 Ikla–Salacgrīva, 3 Valga–Valka | trial across the border, ends with 2026; not decided whether it goes on |
+| Latvia: two lines of VTU Valmiera; Lithuania: Vilnius district 108, 110, 118, Ukmergė M 1 | run on in January at other times |
+
+The reason and the page read for every operator stand in `year_end.json`. For many small operators no page speaks of January; there the reason is "no notice of an end found".
+
+## What stays the same
+
+- **No published trip is gone**, on any kind of day. `check_trips.py` finds every trip of the finished files in the published ones.
+- **Station numbers.** Every old station keeps its number, place and name. New stops stand at the end (`keep_numbers.py`).
+- **Walks.** A new stop would push older ones out of a tile's list of the nearest. The old ones stay as well (`keep_walks.py`, for the links `keep_link_walks.py`), so no walk is lost.
+- Tiles, residents and `border-strip.bin` are unchanged.
+
+## Links
+
+Made again for the new files: `estonia/link-finland`, `latvia/link-estonia`, `lithuania/link-latvia`, and `sweden/link-finland`, which lies in this branch under `country-data/sweden/`. The old links do not fit the new files. **Take the countries and these four links together.** `link-report.txt` is the same as before in all four.
+
+Checked on the published version 8a52ab0 with the join of Finland (f398d01):
+
+- `countries_doubles.py` (four kinds of day), `countries_lost.py` and `countries_changes.mjs`: 0.
+- `countries_walks.py`, four pairs: no walk shorter than the straight line.
+- `countries_join`: Sweden, Finland, Estonia, Latvia and Lithuania with Germany, identical hop by hop on all four kinds of day.
+- `slower_tiles.js`, 12 runs from or to eight places, over the four kinds of day: no tile slower than before.
+- `country_check.js` for all four countries, laptop and phone: passed.
+
+Not checked: the added trips of small operators against a timetable of January, because none was found.
+
+## To build again
+
+1. `calendar_end.py` with the new files, then `year_end.py`. It stops at an operator that `year_end.json` does not know.
+2. `build.sh <country>`. It needs the finished files of before in `country-data/<country>/` to keep their numbers.
+3. Join, then `keep_link_walks.py` for each link.

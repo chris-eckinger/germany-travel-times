@@ -1,6 +1,6 @@
 # Estonia
 
-State: 22 December 2026. Ready, standing alone. Built with `countries/finland-baltics/build.sh estonia`; files in `country-data/estonia/`.
+State: 23 December 2026. Ready, standing alone. Built with `countries/finland-baltics/build.sh estonia`; files in `country-data/estonia/`.
 
 ## Sources
 
@@ -28,11 +28,13 @@ Two groups of lines use other dates, because the file ends their calendars altho
 | Virtsu–Kuivastu | 24 | 25 | 17 | 21 |
 | Rohuküla–Heltermaa | 6 | 8 | 6 | 9 |
 
+**Calendars that end at New Year** (repaired on 23 December): lines 329, 755 and 6412, four trips on Monday to Friday and on Saturday, three on Sunday, are shown with their December times. What was added, left out and checked: `countries/finland-baltics/YEAR-END.md`. The old station numbers stay; new stops stand at the end.
+
 ## Result
 
 | | Mon–Thu | Fri | Sat | Sun |
 |---|---|---|---|---|
-| Trips | 16,259 | 16,350 | 10,651 | 10,173 |
+| Trips | 16,263 | 16,354 | 10,655 | 10,176 |
 | of these trains | 219 | 219 | 195 | 195 |
 | trams | 961 | 961 | 721 | 721 |
 | ferries | 71 | 87 | 56 | 72 |

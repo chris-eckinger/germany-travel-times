@@ -1,6 +1,6 @@
 # Finland
 
-State: 22 December 2026. Ready, standing alone, Åland included. Built with `countries/finland-baltics/build.sh finland`; files in `country-data/finland/`.
+State: 23 December 2026. Ready, standing alone, Åland included. Built with `countries/finland-baltics/build.sh finland`; files in `country-data/finland/`.
 
 ## Sources
 
@@ -23,22 +23,23 @@ Credit to show for the timetable, after Fintraffic's own example: "Source: Fintr
 
 - Buses are 3% fewer on 7 and 8 January, right after Epiphany, so they come from a week later.
 - The file ends the calendars of Åland and of the two bus operators on 31 December. 22 December is in the school holidays, so school trips of these two operators are missing.
+- **Calendars that end at New Year** (repaired on 23 December): 61 trips on Monday to Thursday, 56 on Friday, 15 on Saturday and 11 on Sunday, the ferry Kasnäs–Hiittinen among them, run in December and had nothing after it. They are shown with their December times, the ferry with its departures of January. What was added, left out and checked: `countries/finland-baltics/YEAR-END.md`. The old station numbers stay; new stops stand at the end.
 - **Long works on the railway at Espoo.** `prep/check_closures.py` finds 5.9% of the train calls missing on 7 January, 5.8% on the 8th, 5.5% on the 2nd and 8.4% on the 3rd: it is the coast line west of Helsinki. Trains on Thursday 7 January, against the fullest days in the file: Espoo 170 of 356, Kauniainen 151 of 356, Koivuhovi, Kilo, Kera and Tuomarila 151 of 224 each, Kirkkonummi 107 of 172, Masala 101 of 142, Tolsa and Jorvas 82 of 142. On Sundays the stops from Ilmala to Leppävaara have fewer too (Ilmala 306 of 390). This lasts until August 2027. No earlier date is better, so the map shows the timetable with the works, as it is this winter.
 
 ## Result
 
 | | Mon–Thu | Fri | Sat | Sun |
 |---|---|---|---|---|
-| Trips | 59,075 | 60,041 | 38,258 | 32,044 |
+| Trips | 59,136 | 60,097 | 38,273 | 32,055 |
 | Trains | 1,226 | 1,257 | 1,049 | 971 |
 | Metro | 623 | 583 | 503 | 383 |
 | Trams | 3,750 | 3,816 | 2,988 | 2,755 |
-| Buses | 46,945 | 47,842 | 27,377 | 21,601 |
-| Ferries | 6,531 | 6,543 | 6,341 | 6,334 |
+| Buses | 46,992 | 47,882 | 27,380 | 21,604 |
+| Ferries | 6,545 | 6,559 | 6,353 | 6,342 |
 
 About 6,000 of the ferry trips are the small road ferries (Finferries, 47 lines), up to 272 a day on one line. Many run around the clock.
 
-- 49,149 stations, 196 of them with trains. 744,523 tiles on the map (540,830 large, 203,693 small), 5,458,335 residents. 24,793 tiles of open water left out.
+- 49,216 stations, 196 of them with trains. 744,523 tiles on the map (540,830 large, 203,693 small), 5,458,335 residents. 24,793 tiles of open water left out.
 - Together 155 MB: `timetable.zip` 65 MB, `land.geojson` 32 MB, `border-strip.bin` 28 MB, tiles 19 MB, trip facts 8 MB. The shore in `land.geojson` is thinned to about 5 m; it has 87,000 islands.
 
 **Clock.** The file uses Finnish time (Europe/Helsinki); the finished files use the German clock, one hour earlier. About 200 trips per kind of day start before 01:00 and moved to the day before. The 198 of Friday are left out, because the table Monday to Thursday already has its own for that night. `timetable.zip` keeps Finnish times.
@@ -50,20 +51,20 @@ About 6,000 of the ferry trips are the small road ferries (Finferries, 47 lines)
 | | Tiles |
 |---|---|
 | No residents | 315,208 |
-| No stop within an hour's walk | 408,637 |
-| Neither | 263,457 (35% of all) |
+| No stop within an hour's walk | 408,437 |
+| Neither | 263,411 (35% of all) |
 
-582,699 people (11%) live more than an hour's walk from any stop. They are spread over the countryside: no small tile with 150 or more residents is among them.
+581,920 people (11%) live more than an hour's walk from any stop. They are spread over the countryside: no small tile with 150 or more residents is among them.
 
-**No walks over the sea** (corrected on 23 December). Before, 3,520 tiles (10,162 residents) "walked" across the water. Now 8,185 tiles on the map with 6,485 residents have no walk to a stop at all: islands without a served quay, and places more than 18.2 hours on foot from every stop their list names. Where an island has a quay but no path that counts, its tiles get a straight walk over land to stops within 5 km (557 tiles). 126 stops on 111 small pieces of path, mostly islands, use the paths there.
+**No walks over the sea** (corrected on 23 December). Before, 3,520 tiles (10,162 residents) "walked" across the water. Now 8,139 tiles on the map with 6,093 residents have no walk to a stop at all: islands without a served quay, and places more than 18.2 hours on foot from every stop their list names. Where an island has a quay but no path that counts, its tiles get a straight walk over land to stops within 5 km (557 tiles). 126 stops on 111 small pieces of path, mostly islands, use the paths there.
 
-**455 stops on land** (none with trains) lay 500 m to 2 km from the path network and could not be reached on foot. Since 23 December they have a link of 1.25 times the straight line. 37 of the 49,149 stops still have no path.
+**455 stops on land** (none with trains) lay 500 m to 2 km from the path network and could not be reached on foot. Since 23 December they have a link of 1.25 times the straight line. 37 of the 49,149 stops of that time still have no path.
 
 What larger tiles would save, only where a whole larger tile has no residents. Nothing is decided; the files have the usual sizes.
 
 | Larger tile | Where no residents | Only where also no stop within an hour |
 |---|---|---|
-| 7 tiles in one (resolution 7) | 133,656 fewer tiles (18%) | 117,150 fewer (16%) |
+| 7 tiles in one (resolution 7) | 133,656 fewer tiles (18%) | 117,144 fewer (16%) |
 | 49 tiles in one (resolution 6) | 44,448 fewer (6%) | 40,800 fewer (5%) |
 
 All tiles together are only 19 MB, so the gain in size is small, about 3 MB. It would mostly be fewer tiles to compute and draw.
