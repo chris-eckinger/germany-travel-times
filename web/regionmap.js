@@ -440,6 +440,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
   function setShown(next) { shown = next; lookForGuesses(); }
   const timesOf = (chunk, parts) => { if (!chunk.times) chunk.times = createPlaceTimes(settings.noConnectionMinutes); for (const key of chunk.sums ? chunk.sums.keys() : []) if (chunk.minutes.has(key) && !chunk.times.has(key, parts)) chunk.times.put(key, chunk.minutes.get(key), parts); return chunk.times; };
   function valuesOf(chunk) {
+    if (isPartOnly(chunk)) return null;
     if (!chunk.sums || !shown.shares || !chunk.sums.placeCount) return chunk.values;
     const mark = shown.mark + "\n" + chunk.placesMark;
     if (chunk.valuesFor === mark) return chunk.values;
@@ -468,7 +469,10 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
   // tiles of its chunk are worked out. A list that has changed by a few places only keeps its old picture, which is nearer to the new one.
   let guessesFor = "", guessesReady = false;
   const guessMark = () => viewName + "\n" + (shown.shares ? shown.shares.join() : "") + "\n" + [...target].map(([key, job]) => key + "*" + job.weight).join("\n");
-  const isNearlyRight = ({ sums }) => { if (!sums || !sums.placeCount) return false; let same = 0, all = 0; for (const [key, { weight }] of target) { same += Math.min(weight, sums.weightOf(key)); all += Math.max(weight, sums.weightOf(key)); } for (const key of sums.keys()) if (!target.has(key)) all += sums.weightOf(key); return same >= settings.pictureKeptFromShare * all; };
+  // With the trial on, solid colours mean finished: an average over the places that are in so far shows nowhere, neither on the map nor in the card.
+  // An earlier picture that was whole (wholeFor) may stay.
+  const isPartOnly = (chunk) => { if (!estimate || !estimate.isOn() || !target.size || !chunk.sums) return false; if (isUpToDate(chunk)) { chunk.wholeFor = chunk.placesMark; return false; } return guessesReady && guessesFor === guessMark() && !isNearlyRight(chunk); };
+  const isNearlyRight = ({ sums, wholeFor, placesMark }) => { if (!sums || !sums.placeCount || wholeFor !== placesMark) return false; let same = 0, all = 0; for (const [key, { weight }] of target) { same += Math.min(weight, sums.weightOf(key)); all += Math.max(weight, sums.weightOf(key)); } for (const key of sums.keys()) if (!target.has(key)) all += sums.weightOf(key); return same >= settings.pictureKeptFromShare * all; };
   async function whereabouts(job) {
     const region = regionOf(job.tile); if (!shapeAt(region)) await loadShape(region);
     const [latitudeE7, longitudeE7] = tiles.point(job.tile), own = positionOf(job.tile) >>> 6; let cell = -1, last = -1;
