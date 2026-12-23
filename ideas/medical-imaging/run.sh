@@ -10,3 +10,8 @@ python3 $OLDPWD/ideas/medical-imaging/legs_by_day.py $W/in $W/all@49.8,-11,61,1.
 for f in wf wt; do python3 $OLDPWD/ideas/medical-imaging/golden_order.py $W $f & python3 $OLDPWD/ideas/medical-imaging/settled.py $W $f & done; wait       # idea 5b
 # population.bin for residents_without.py: export_inputs.mjs without its timetable part, writing { population: Int32Array.from(tiles.population) } of the loaded tiles
 python3 $OLDPWD/ideas/medical-imaging/residents_without.py $W/in --plant; python3 $OLDPWD/ideas/medical-imaging/residents_without.py $W/all 49.8,-8.2,61,1.9
+# small-tiles (idea 5c): blocks of neighbouring tiles, 8 places in Germany and 7 of all countries, from (1) and to (0)
+for d in 0 1; do ./sample in 0 $d 13 g$d p 0 12 1 0 4096; ./sample all 0 $d 37 w$d all/p 0 5 1 0 4096; done
+clang -O3 -msse4.1 -o trial $OLDPWD/ideas/medical-imaging/small-tiles/trial.c -lm; ./trial g1 8 3 0.04 1.5 0.015 each; ./trial w1 7 3 0.04 1.5 0.015 each
+clang --target=wasm32 -O3 -nostdlib -ffreestanding -msimd128 -mbulk-memory -Wl,--no-entry -Wl,--strip-all -o small.wasm $OLDPWD/ideas/medical-imaging/small-tiles/small.c
+node $OLDPWD/ideas/medical-imaging/small-tiles/page_check.mjs small.wasm g1 8

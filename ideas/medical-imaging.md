@@ -12,6 +12,7 @@
 | 4 | **How exact is exact enough:** compare with how unsure the walking speed is | yardstick | walking 4.2 instead of 4.8 km/h changes 6% of the colours |
 | 5 | **Motion correction:** a finished picture moved to a neighbouring place | method | 1 km away 98%, 3 km 96 to 97%, 10 km 90 to 93% the same colour |
 | 5b | **Golden order:** calculate the places of a long list in an order in which every stage is already a balanced picture | method | after 4 places 89% the same colour and next to nothing off by two; 20 places in any order do not reach that (87%) |
+| 5c | **Shared day shapes:** a tile keeps its mean and the number of a shape that its neighbours share | method | all 24 hours of a place in about 2 to 3.6 bytes a tile instead of 48, never more than one colour step off; another part of the day 4 to 18 times as fast as today |
 | 6 | Few hours, few numbers, average body, double reading | methods | four failures or near misses, below |
 
 Unless noted: Germany, Monday-Thursday, "Overall" without the night, colours = the page's steps, every 81st tile (19,989).
@@ -244,6 +245,61 @@ Middle place of 20; tiles in the surroundings are counted as exact (1 to 5% of a
 - **Which tiles are settled?** Limits set on 15 lists, judged on 15 others. By the distance to the next colour border alone, 43 to 51% of the tiles count as settled after 4 places and are 99.1 to 99.3% right (worst list 97.3%); after 8 places 78 to 81%, 99.6% right (worst 98.6%). How much a tile still moves from stage to stage, which newer MRI work uses as a warning sign, adds nothing here.
 
 **Where it breaks down.** A patient's directions are all alike; the places of a list are not, so the order must be worked out for each list. Settled is not certain: 1 tile in 250 is wrong, so the picture must still look unfinished until all is done. Germany only, Monday to Thursday, every 81st tile, control values taken from the finished results instead of real opposite searches. Programs: `golden_order.py`, `settled.py`.
+
+## 5c. Shared day shapes: the whole map in a phone's memory
+
+**Question** (from the lead session): 12 million tiles in a phone's memory, and a change of the hours, weights or direction stays fast. A far tile takes 24 bytes today and has let go of its hours.
+
+**Principle.** In a film of the heart, neighbouring points brighten and fade in the same rhythm, only one is brighter than the other. So the rhythm is stored once for all of them. And doctors accept a smaller picture only if a limit is guaranteed for every single point, not just a good average.
+
+**Here (a literal method).** Neighbouring tiles use the same stop, so their 24 hours differ mostly by the walk. Per tile: the mean (2 bytes, practically exact) and the number of a shape (1 byte). A shape may be shared only while every hour and every part of the day stays within a limit; otherwise the tile gets a new one, whole (26 bytes) or as small steps from a similar one (14 bytes). Changing the hours costs one sum per shape and one addition per tile; nothing is unpacked.
+
+Limits used below: an hour at most 3 minutes or 4% off, a part of the day at most 1.5 minutes or 1.5%.
+
+| | Bytes a tile, from the place | Bytes a tile, to the place |
+|---|---|---|
+| Today, with hours | 48 | 48 |
+| 7 places across the live map, average | **1.3** | **2.1** |
+| the best connected of them (half of all tiles reached) | 2.2 | 3.6 |
+| Germany, every tile reached, 8 places | 4.0 | 6.4 |
+| Germany, a list of 8 packed once as its mean | 3.4 | 5.2 |
+
+| Germany, tiles in another colour | From | To |
+|---|---|---|
+| Overall | 0.2% | 0.2-0.3% |
+| 6 to 9 | 1.5% | 1.1% |
+| A single hour | 2.2% | 2.9% |
+| List of 8, places packed one by one, 6 to 9 | 0.9% | 0.6% |
+
+**Largest error: one colour step, in every view, for single places and lists, at all four settings tried.** In minutes a single hour can be up to 57 off, on trips of about a day.
+
+| Milliseconds per million tiles (Node, this computer) | From | To |
+|---|---|---|
+| Another part of the day, today's way (24 numbers a tile) | 34-37 | 34-37 |
+| The same with shapes | 2-5 | 4-9 |
+| Packing (WebAssembly), live map to Germany alone | 160-750 | 670-2,500 |
+
+**For 12 million tiles (calculated, not run):** a well-connected place about 27 MB from and 43 MB to, both together 70 MB, every hour included. Tile positions: neighbouring numbers differ by less than 128 in 99% of the cases, so about 1 byte a tile, once for all places. So about 80 MB instead of the 288 MB that 24 bytes a tile would take without any hours. The positions on the map and the colours then have to be worked out when a region is drawn.
+
+**Tighter or looser** (Germany, from / to): 1 minute or 1%: 7.3 / 14.0 bytes, 6 to 9 other colour 0.4 / 0.3%. 2 minutes or 2%: 5.2 / 10.1 bytes, 0.8 / 0.5%. 5 minutes or 6%: 3.6 / 4.9 bytes, 2.1 / 1.6%.
+
+**Where it breaks down**
+- *To* the place costs more: whoever lives farther from the stop has to leave for an earlier bus, so the waiting changes too, not only the walk.
+- Several places cost their bytes each. A long list should be packed once as its mean; then the hours can change, but a changed weight needs the places again.
+- The hours are estimates within a limit. The tile card and the tiles in close view should keep the exact numbers, and the small form is for what is far or out of view.
+- Tiles far apart (every 30th only, roughly as sparse as the coarsest class) take 3.6 / 5.1 bytes.
+- Not measured: a phone, the page itself, the 12 million tiles, the page's own order by classes.
+
+**Tried on the way:** plain compression of the 24 hours (deflate): 22 bytes, differences between the hours 14, and it has to be unpacked. Idea 6 (a few basic shapes for the whole map) had 87 to 94% right for single hours at 8 numbers a tile: shapes have to be local.
+
+**Programs:** `small-tiles/`: `shapes.h` (the method), `trial.c` (all views, lists, largest errors), `small.c` and `small.wasm` (packer for a worker, 4 KB), `reader.mjs` (20 lines), `page_check.mjs` (packs in WebAssembly, reads in JavaScript, compares with the exact values). Input: `sample.c` with whole blocks of 4,096 neighbouring tiles.
+
+**Sources**
+- [Near-lossless coding of CT and MRI](https://doi.org/10.1109/tip.2012.2186147) (2012), abstract only: a limit for every point instead of a good average.
+- [Cluster globally, reduce locally](https://arxiv.org/abs/2411.07415) (2024), full text: signals sorted into groups, each with its own few shapes, lose far less than one common set of the same size (error 0.03 instead of 0.33).
+- [HoSZp](https://arxiv.org/abs/2408.11971) (2024), abstract: adding and averaging on the compressed numbers without unpacking them.
+- [TOPIQ](https://arxiv.org/abs/2608.26912) (2026), abstract: a limit for each number does not say how far an average is off. Hence the second limit for the parts of the day.
+- [Near-lossless compression for a hospital archive](https://doi.org/10.11834/jig.20130612) (2013, in Chinese), abstract: the diseased area exact, the background rougher; the same split as close view and far tiles here.
 
 ## 6. Tried and dropped
 
