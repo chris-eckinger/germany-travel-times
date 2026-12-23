@@ -29,6 +29,7 @@ Working note, 23 December 2026. `SPEC.md` ranks above it. Nothing here is on the
 | 19 | **When is everybody there?** (groups in several countries) | method, with a picture | for a weekend, the place with the best average misses "all there on Friday" in 8 to 41% of the groups although another place makes it | suggestion for the owner; needs real arrival times, not the hourly values |
 | 19b | **"Leave at 6: 8 h 24"** beside the average | finding, easy to understand | on long trips the average is 1 to 2 hours above a well chosen departure | suggestion: one more figure per person in the card; the meeting place stays the same |
 | 20 | **How late can you all leave?** (groups in several countries) | method, with a picture | idea 19 without asking for a leaving time: in the middle everybody may leave 43 to 126 minutes later than at the place with the best average | suggestion for the owner, instead of the choice of leaving time in 19 |
+| 21 | **Meet where everybody knows the way** (a known city instead of the best tile) | finding | further apart than about 60 km the best tile usually lies at the main station of a known city anyway; close together it does not | nothing to build |
 
 **How the field thinks.** First take away what nobody wants. What is left is a matter of opinion, and there people should see who gains and who loses. Fairness is judged over a series of meetings rather than one.
 
@@ -663,6 +664,30 @@ Eight minutes on the average decide between a day off and half a day off.
 
 **Sources.** The turn itself is mine, not from a paper. Around it (abstracts only): in 1.5 million Doodle polls the way groups agree on a time differs between countries ([Reinecke and others 2013](https://doi.org/10.1145/2441776.2441784)); early answers steer the result ([Romero and others 2017](https://doi.org/10.1145/3018661.3018725)); those who see earlier answers tick mostly the very popular and the very unpopular times ([Zou and others 2015](https://doi.org/10.1145/2675133.2675273)). To me they speak for not starting with a question to everyone; none of them tested that. **Kind:** method.
 
+## 21. Meet where everybody knows the way
+
+**Principle.** People who may not talk to each other still meet, because they pick the place that stands out (Schelling's focal point). With equal gains such labels work well, with even slightly unequal ones they lose much of their force ([Crawford and others 2008](https://doi.org/10.1257/aer.98.4.1443), abstract). In talks, people first look for a good and nearly equal division and use the label to choose between equals ([Isoni and others 2014](https://doi.org/10.1257/aer.104.10.3256), abstract). And phone and check-in data show that larger groups tend to meet in places they know, two friends rather in new ones ([Brown and others 2014](https://doi.org/10.1371/journal.pone.0105816), abstract).
+
+**Question here.** What does it cost to take a city everybody knows instead of the best tile?
+
+**Test** (`known_places.py`). 1,200 people drawn by residents over the whole country, 60,000 possible meeting tiles, Mon-Thu average, up to 1,500 groups per row. "Known" = within 1 km of one of the 49 stations of the list; that is a stand-in, nobody was asked what they know.
+
+| Group | Furthest apart | Known city costs (middle) | At most 5 min | Over 20 min |
+|---|---|---|---|---|
+| 2 people | under 60 km | 6.6 min | 45% | 30% |
+| 3 | under 60 km | 3.7 min | 54% | 22% |
+| 5 | under 60 km | 0.7 min | 73% | 12% |
+| 2 | 60 to 150 km | 2.4 min | 64% | 11% |
+| 3 | 60 to 150 km | 0.0 min | 68% | 12% |
+| 3 | 150 to 400 km | 0.0 min | 81% | 4% |
+| 5 | 150 to 400 km | 0.0 min | 91% | 1% |
+
+- **For groups spread over the country the best tile is already a known place.** Trains meet in cities. The longest trip does not change either (middle 0 minutes).
+- **There is seldom a choice between known cities:** within 10 minutes of the best tile lie 1 or 2 of the 49, so a label cannot choose "between equals" here.
+- **Close together it is different:** the good places are small stations between the homes, and the big city costs two people over 20 minutes in 30% of the cases. There the map tells something people would not guess.
+
+**Would a visitor notice it, and miss it?** No. The colours already lead to the city, and a mark for "known places" would only repeat it. **Kind:** finding, nothing to build. It does say where the map surprises: groups within about 60 km.
+
 ## Looked at and dropped
 
 - **A home for two jobs that keeps other cities in reach.** Couples in Britain with two careers chose well connected places near a motorway junction so as not to have to move again ([Green 1997](https://doi.org/10.1080/00343409750130731), abstract, 30 households). Test (`two_jobs.py`): 55 cities, 120 pairs of jobs 30 to 120 minutes apart; how many *other* cities lie within an hour of the home. At the lowest average 1.08, at the best place up to 5 minutes slower 1.75. But in 95% of pairs the lowest average lies at one of the two jobs, and simply living in the better connected of the two cities already gives 1.65; only 12% of pairs gain anything beyond that. A map for it would say "take the better connected city". Counted are cities of one list, not jobs.
@@ -707,6 +732,7 @@ Sections 1 to 7 and 10 use 18 to 23 stations, mostly of large cities, five of th
 | Choosing between treatments; unknown weights | three abstracts and one method (section 16); three searches | full text of Witteman 2021 (open); "Even swaps" (Hammond and others 1998), trading one good against another | section 16 |
 | Opinion polls, election nights (first colours of long lists) | nothing: three other sessions have tried the same methods (`astro-physics.md` 5, `earth-weather.md` 1 and 1d, `medical-imaging.md` 5b) | | dropped before starting |
 | Bargaining, vetoes, tacit agreement | abstracts: [Heckathorn 1978](https://doi.org/10.1002/bs.3830230204) (two people bargaining end nearer to "equal share of what each could have had" than to the best product), [Filzmoser and Gettinger 2018](https://doi.org/10.1007/s40070-018-0093-4) (crossing out options instead of making offers: in complex cases fewer but better agreements, and less satisfied people), [Barberà and Coelho 2022](https://doi.org/10.1111/1756-2171.12401) (one side names a few, the other picks) | full text of Filzmoser (open, the page did not load for the reader used); Mehta and others 1994, where people meet without talking | "cross out where you do not want to go" is not worth a trial: people liked it less |
+| Focal points | abstracts: Crawford 2008, Isoni 2014, Brown 2014 (section 21), [Parravano and Poulsen 2015](https://doi.org/10.1016/j.geb.2015.05.001) (higher stakes help only when gains are equal) | Mehta and others 1994 (closed), Schelling 1960 | section 21 |
 | Agreeing on a time | abstracts: the three Doodle studies of section 20 | Alrawi and others 2016 | section 20 |
 
 **How dry is the field of fair division?** Before section 11 was added, the last searches (mediation, sharing costs, families, meeting points in Chinese and English) brought back known works or nothing on the subject. What stays open is mostly full texts of works whose abstracts point the same way. The one exception was how people who live far apart really meet, which gave idea 10. Seasons and time geography (sections 11 to 13) sharpened older ideas and gave no new map, so this field counts as dry now.
@@ -727,3 +753,4 @@ In `fair-division/`; needs `numpy`, `matplotlib`, a C compiler and Playwright.
 10. People within an hour (section 18): `people_homes.py`, then `people.c` (built like `workplaces.c`, 6 minutes on 4 processors), then `people_read.py`; the usage is in the first lines of each.
 11. A weekend together (section 19): `dump.mjs` and `wide_engine.py` from `prototype/always-on` (branch `claude/always-on-timetables`) for the timetables, then `weekend_places.py`, `weekend.c` (5 minutes with 3 processes on a computer with 15 GB of memory), `weekend_read.py`, `weekend_formula.py`, `weekend_best_hour.py`, `weekend_picture.py`; the usage is in the first lines of each.
 12. How late can you all leave (section 20): `weekend.c` again with `FRIDAY_ONLY=1` (about a minute; the runs of step 11 write the same file), then `leave_by.py`, and `LEAVE_BY=1` for `weekend_picture.py`.
+13. Known places (section 21): `python3 known_places.py <folder of step 9> <numbers> ../../docs/lists.json` (a few minutes).
