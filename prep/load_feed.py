@@ -33,7 +33,7 @@ for name in ["agency", "routes", "trips", "stops", "calendar", "calendar_dates",
         continue
     connection.execute(
         f"CREATE OR REPLACE TABLE {name} AS "
-        f"SELECT * FROM read_csv('{feed_folder}/{name}.txt', header=true, all_varchar=true)"
+        f"""SELECT * FROM read_csv('{feed_folder}/{name}.txt', header=true, all_varchar=true, delim=',', quote='"', escape='"', comment='')"""
     )
     print(name, connection.execute(f"SELECT count(*) FROM {name}").fetchone()[0], "rows", flush=True)
 
@@ -51,7 +51,7 @@ CREATE OR REPLACE TABLE stop_times AS
 SELECT trip_id, stop_id, stop_sequence::INTEGER AS stop_sequence,
        {seconds('arrival_time')} AS arrival_seconds, {seconds('departure_time')} AS departure_seconds,
        coalesce(pickup_type,'0') <> '1' AS can_board, coalesce(drop_off_type,'0') <> '1' AS can_alight
-FROM read_csv('{feed_folder}/stop_times.txt', header=true, all_varchar=true)
+FROM read_csv('{feed_folder}/stop_times.txt', header=true, all_varchar=true, delim=',', quote='"', escape='"', comment='')
 """
 )
 print("stop_times", connection.execute("SELECT count(*) FROM stop_times").fetchone()[0], "rows",
