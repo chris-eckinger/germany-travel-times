@@ -12,7 +12,7 @@ Working note, 23 December 2026. `SPEC.md` ranks above it. Nothing here is on the
 | 8 | **Kept winners:** look only at the walks that were best for an earlier place | method | found once and stored: 58% of the walks, 99.98% right in the mean of the day, **but single hours up to 4 hours too long, unnoticed**; not used for the published lists, at most for a first quick picture |
 | 9 | **Several old pictures, and in every area the one that fits** | method | one new place with 0.7% of the tiles: 97% right instead of 95% |
 | 10 | **Find the places where the old picture is no longer true,** and work out only those exactly | method | of the times more than an hour off, 79 to 95% are gone after 20% of the areas (chosen at random: about 20%); a rest stays |
-| 11 | Which colour a hexagon shows when zoomed out | check | today's mean is within 0.2 to 4 points of the best any rule can reach: keep it |
+| 11 | **Zoomed out: paint the tiles with more residents last** | method | all of Germany: 94% instead of 88% of residents see their own tile's colour, same time, no new data |
 | 4 | **Who holds the memory** | measurement | not our tiles: the street map's library fills up to a level and stays there |
 | 5 | A coarse picture of everything, always held | method | works, but adds nothing once idea 2 is there |
 | 6 | Swap the picture while it moves | inspiration | not tested with people |
@@ -247,20 +247,29 @@ The first picture is 97.7 to 98.2% right after 0.10 to 0.14 s. But the search be
 
 **Fewer hours instead** (`few-hours.py`): work out only 4 of the 16 hours and take the rest from old pictures. Only 79 to 90% right, with 8 hours 91 to 95%. Dropped; the session on physics has a better version with fitted weights (92% from 4 hours).
 
-## 11. Which colour a hexagon shows when zoomed out (games; a check)
+## 11. Zoomed out: paint the tiles with more residents last (games; a literal method)
 
-**The principle.** Games prepare small versions of every picture for the distance, and it matters whether one averages first and colours then, or the other way round.
+**The principle.** When many small things fall into one pixel, a game engine decides on purpose which of them is seen. Without a decision it is chance, and fine lines break up.
 
-**Here.** Zoomed out, a hexagon shows the mean of its tiles, weighted by residents, and "no connection" counts as 24 hours. Could a few cut-off residents spoil the colour? Share of residents who see the colour of their own tile, four places, both directions (`zoomed-colour.py`):
+**Here.** The page draws every tile at every zoom, one after the other in file order. Zoomed out, several tiles share a pixel, and the last one painted is seen, no matter whether anybody lives there. Painting in order of residents costs nothing in data. Share of residents who see the colour of their own tile (`paint-order.py`, with the stamps of `paintStamps`; mean of the day, one place, from / to):
 
-| Hexagons | mean, as now | median | most common colour (the best possible) |
-|---|---|---|---|
-| resolution 7, mean of the day | 94.3 / 93.9% | 94.6 / 94.2% | 94.6 / 94.2% |
-| resolution 6, mean of the day | 88.4 / 88.1% | 89.0 / 88.5% | 89.0 / 88.5% |
-| resolution 5, mean of the day | 78.6 / 79.0% | 79.5 / 79.7% | 79.6 / 79.8% |
-| resolution 5, 20 h | 77.4 / 75.6% | 80.5 / 79.0% | 81.3 / 79.6% |
+| View | as now | four passes by residents | fully sorted | best possible with one colour per pixel |
+|---|---|---|---|---|
+| all of Germany on a computer, 1.1 km per pixel | 88.8 / 87.7% | **94.2 / 93.9%** | 94.5 / 94.3% | 96.6 / 96.5% |
+| all of Germany on a phone with a fine screen, 0.6 km | 91.6 / 90.8% | **94.5 / 94.2%** | 94.8 / 94.5% | 98.1 / 97.9% |
+| Germany in a view of Europe, 3 km | 79.8 / 78.2% | **86.6 / 86.4%** | 87.1 / 87.0% | 92.2 / 92.0% |
 
-Only single evening and night hours at the coarsest level gain 2 to 4 points, and there the median is a little more often two steps off. **The mean can stay.** What does count is the size of the hexagons: one level finer brings 6 to 10 points in the mean of the day, far more than any rule.
+![Left as now, right with more residents painted later](../trials/games-film/paint-order-detail.png)
+
+Around the starting place, enlarged four times: the lines that lead out of the city join up better.
+
+**Time** (`paint-order-time.cjs`, loop of the page in Node, 1.6 million tiles): file order 79 and 101 ms, fully sorted 191 and 214 ms because it jumps about in memory, **four passes (fewer than 20, 100, 300 residents, and the rest), each in file order, 77 and 92 ms**. The list for it is made once and takes 6.5 MB; without a list one can go over the tiles four times.
+
+**How to build it.** In `paintStamps` the found tiles in four passes; in the layer drawn by the graphics processor the same order inside each group of tiles when the buffer is filled, then drawing itself costs nothing extra (thought through, not tried).
+
+**Where it breaks down.** Empty land loses a little in very wide views: tiles with fewer than 20 residents show their own colour in 80% instead of 84% of the cases in the view of Europe, the same as before (91%) in the view of Germany (fully sorted). The map becomes a map of where people live. Zoomed in nothing changes. One place in Germany; not tried in the page itself.
+
+**A mistake on the way.** This idea first looked at the coarser hexagons that `web/README.md` describes. They were dropped on 20 December; the figures only support that decision: with the coarsest ones 79% of residents would see their own colour (`zoomed-colour.py`).
 
 ## Reading: what is read and what is open
 
