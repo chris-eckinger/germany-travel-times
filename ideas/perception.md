@@ -19,6 +19,7 @@ Working note, 23 December 2026. `SPEC.md` ranks above it. Nothing here is on the
 | 12 | **The spectator completes the picture:** with the filter on, an unfinished map looked finished (section 10) | inspiration, found a fault | two greys nearly alike, about 11 s on a slow line | small patch ready |
 | 13 | **The same for lists:** the heading says how many places the map already counts (section 11) | inspiration, found a gap | at phone size nothing says that the map shows 2 of 6 places; it is then about an hour off | small patch ready |
 | 14 | **A dish sent back:** a list nobody wants any more is no longer prepared (section 12) | inspiration, found a waste | one place after a long list that was broken off: first colours after 4 to 5 s instead of 16 to 29 | patch ready |
+| 15 | **"Too perfect":** is a single minute worth showing? (section 13) | inspiration, became a measure | next-door tiles differ by about 3 minutes, so rounding would hide what matters | leave as it is; one small wording suggestion |
 | 5 | **Fewer, larger beats** (conductor) | inspiration | no difference | dropped |
 
 All times: cloud computer with 4 cores, browser without a window, files from the same computer. So no real network, no phone, no visitors. How something *feels* was not measured anywhere here.
@@ -352,6 +353,27 @@ One place without any list before it took 5.1 to 5.5 s (an earlier page version)
 **The price is small.** Whoever goes back to the list within about a second waits for its preparation again (about 43 instead of 21 s, first trial). After 5 s the old page needs 44 s as well, because at phone size it lets go of the search worker after 1.5 s of rest. At laptop size it keeps it for three minutes, so there the way back is slower for longer (not measured). Letting the old list go on quietly in the background was therefore not built.
 
 **Limits.** Phone size is a window, not a phone. Not tried: a change from one long list to another (the first is still prepared to the end), Safari and Firefox, a slow line. Program: `perception/measure/change_of_mind.mjs`.
+
+## 13. "Too perfect": how much is one minute worth?
+
+**Picture.** Magicians speak of the trick that is too perfect: what looks more exact than it can be makes people doubt. **On the map:** "24 min" and "1 min quicker" sound like a measurement, though they are an average for a whole tile over many departures. Should the page round?
+
+**From the sources.** [Pena-Marin and Wu 2019](https://doi.org/10.1002/jcpy.1117), abstract, four studies: when an estimate turns out wrong, the source is trusted less if the number was exact (417) than if it was round (400), even where the round one was further off. [Tenney and others 2007](https://doi.org/10.1111/j.1467-9280.2007.01847.x), abstract: the same for witnesses who were sure and wrong. [Schindler and Yalch 2006](https://openalex.org/W2095729955), abstract: exact numbers are taken for facts, round ones for estimates. People themselves round: 85 to 95% of the times in the Dutch travel survey are round ([Rietveld 2001](https://www.econstor.eu/bitstream/10419/85888/1/01110.pdf), abstract); in Japan often to 10 minutes, in the Netherlands and the United States to 15 ([Sato and Maruyama 2020](https://doi.org/10.1177/0361198120935435), abstract).
+
+**Measured** (one place each, to Frankfurt and to Göttingen, about 45 by 50 km around it, version b27e2551; tiles counted alike, not by residents). How far apart are two tiles next to each other?
+
+| time to the place | middle difference, Frankfurt / Göttingen | less than 1 min apart |
+|---|---|---|
+| up to 30 min | 2.7 / 2.3 min | 17 / 22% |
+| 30 to 60 | 3.0 / 3.3 | 16 / 15% |
+| 60 to 120 | 3.4 / 4.1 | 15 / 12% |
+| 120 to 300 | 4.8 / 5.1 | 11 / 10% |
+
+The same tile on Friday instead of Monday to Thursday: the same to the minute for most tiles, at most 3 minutes apart for 95% of them.
+
+**What follows.** Rounding to 5 minutes would hide the usual difference between neighbours, which is what people look for when they choose a home. So **no rounding up to two hours**; beyond, the last digit says little. The page's words "on average" already mark the number as no promise. One small thing remains: a difference of 1 or 2 minutes ("1 min quicker than here") is less than the step to the next tile, so "About as quick as here" would be truer there. A suggestion, nothing built.
+
+**Limits.** Neighbours differ because they are different spots; how much the time varies inside one tile was not measured, only that it must be of the same order. Delays are not in it. The studies are about other numbers than travel times.
 
 ## Reading map
 
