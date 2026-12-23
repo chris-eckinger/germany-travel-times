@@ -104,7 +104,9 @@ Marks: `marks-20-countries-ticket/` (made after `ticket_abroad.py`), for all con
 ## The next common state in one go (plan of 23 December, four machines, one kind of day each)
 
 All machines need the same commit; nothing in `docs/` may change until the end.
-1. One machine: join the timetables, `prep/ticket_abroad.py` (1.5 minutes; region files out of `docs/` first), carry the cut over with `extend_cut.py` of the regions session, commit. Marking before the cut and the marks makes `carry_marks.py` unnecessary.
+1. One machine: `begin_state.sh` on the packaged `docs/` with every link: D-Ticket marking (1.5 minutes), export and carried-over cut (16 seconds). Commit `docs/` and the cut. Marking before the cut and the marks makes `carry_marks.py` unnecessary.
+   Not earlier than the last link: each link adds walks between two countries, which a cut must not separate, and changes the joined trips.
+   Rehearsed on 23 December with the final country files of 4994d170 (22 countries with Romania, five links): 48 regions, Romania one of its own, 925,369 stations of at most 1,048,576, 3 stations moved because of walks.
 2. Each machine: `share_marks.sh <work> <cut> <result> <its kind of day>` for both tickets. Measured from nothing: Saturday with the D-Ticket 14 minutes; so about half an hour for both, not measured for the other days.
 3. One machine: `prepare.sh` with `MARKS`, `REGIONS`, `COMPARE_LAST=yes`, all kinds, `all,deutschlandticket`: 1.5 minutes to the finished files. Commit them.
 4. Each machine: the same command with `COMPARE_KINDS=<its kind of day>` and `CHECK_PLACES=check_places_long.txt` (16 places): about 15 minutes. Publish only when all four have passed.
