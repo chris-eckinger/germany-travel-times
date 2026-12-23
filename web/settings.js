@@ -170,6 +170,8 @@ export const TICKET_MODES = [{ key: "all", label: "All connections" }, { key: "d
 export const TRIALS = [
   { key: "everywhere", label: "All countries", options: [{ key: "off", label: "Chosen by hand" }, { key: "on", label: "Always on" }], default: "on", restarts: true,
     look: "The way back to choosing countries, for one round." },
+  { key: "quicker", label: "Quicker for everybody", options: [{ key: "off", label: "As now" }, { key: "on", label: "Show it" }], default: "off",
+    look: "With several places, tap a tile that is none of them: the card says whether another spot is quicker from every place. Tap that sentence to see those spots framed on the map." },
   { key: "fairness", label: "Fairness", options: [{ key: "off", label: "As now" }, { key: "on", label: "Show it" }], default: "off",
     look: "With several places: the card of a tile says how equally long the trips are, and under Show the map can be coloured by it. In a ready-made list, tap a tile first. “Longest trip” is away meanwhile." },
 ];

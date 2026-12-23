@@ -10,6 +10,8 @@ node checks/site/site_check.js order    # only: a list starts with its central p
 node checks/site/site_check.js phone    # one size only (works with every mode)
 ```
 
+`node checks/site/quicker_check.js [site folder] [folder for pictures]` checks the trial "Quicker for everybody" at both sizes, 1 to 2 minutes.
+
 `node checks/site/fairness_check.js [site folder] [folder for pictures]` checks the trial "Fairness" at both sizes, 1 to 2 minutes.
 
 Times are from runs on the build machine (4 cores) with nothing else running; with other heavy work on the machine the same full check took 75 minutes. Every line starts with the minutes and seconds since the start, so a slow step shows.

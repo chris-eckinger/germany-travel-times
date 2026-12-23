@@ -101,6 +101,9 @@ h2 { margin: 0; font-size: 13px; font-weight: 600; }
 .legendBar { display: flex; height: 12px; border-radius: 3px; overflow: hidden; border: 1px solid var(--border); }
 .legendBar span { flex: 1; }
 .legendEnds { display: flex; justify-content: space-between; font-size: 10.5px; margin-top: 1px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.savingButton { border: 0; padding: 4px 0; background: none; color: var(--accent); font: inherit; text-align: left; text-decoration: underline; cursor: pointer; }
+#compareFramed { margin-top: 5px; line-height: 1.35; }
+.frameSwatch { display: inline-block; width: 14px; height: 10px; margin-right: 3px; border: 2px solid #111; border-radius: 2px; }
 body.showsFairness #legendScale { display: none; }
 #acrossSentence { line-height: 1.35; margin-bottom: 5px; }
 #fairnessScale { display: flex; gap: 6px; }

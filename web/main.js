@@ -1,4 +1,5 @@
 // The page: places, switches, dayparts, search, and the wiring between the map, the calculations and the colours.
+import { LEAST_SAVING, framedSentence, savingForAll, savingSentence, tilesQuickerForAll } from "./quicker.js";
 import { FAIRNESS_BORDERS, FAIRNESS_CHOICES, FAIRNESS_COLOURS, FAIRNESS_SENTENCES, NO_FAIRNESS, averageOf, fairnessNumbersOf, fairnessOf, fairToAllOf } from "./fairness.js";
 import { settings, KINDS_OF_DAY, DIRECTIONS, TICKET_MODES, TRIALS, ACROSS_PLACES } from "./settings.js";
 import { createPlaceTimes } from "./several.js";
@@ -279,13 +280,26 @@ function renderCompareLegend() {
   if (!box.childElementCount) {
     const border = (minutes) => "<span>" + (Math.abs(minutes) < 60 ? Math.abs(minutes) : Math.abs(minutes) / 60 + " h") + "</span>";
     box.innerHTML = "<div id=\"compareSentence\"></div><div id=\"compareScale\"><div class=\"compareWords\"><span>quicker</span><span>about the same</span><span>slower</span></div><div class=\"legendBar\">" + COMPARE_COLOURS.map((colour) => "<span style=\"background:" + colour + "\"></span>").join("") +
-      "</div><div class=\"legendEnds\" style=\"justify-content:space-evenly\">" + COMPARE_BORDERS.map(border).join("") + "</div></div><button id=\"compareEnd\" type=\"button\" class=\"quiet\">" + COMPARE_END + "</button>";
+      "</div><div class=\"legendEnds\" style=\"justify-content:space-evenly\">" + COMPARE_BORDERS.map(border).join("") + "</div></div><div id=\"compareFramed\"></div><button id=\"compareEnd\" type=\"button\" class=\"quiet\">" + COMPARE_END + "</button>";
     element("compareEnd").onclick = () => compareWith(null);
   }
-  element("compareScale").hidden = !isComparing();
+  element("compareScale").hidden = !isComparing(); element("compareFramed").hidden = !framed;
+  element("compareFramed").innerHTML = framed ? "<span class=\"frameSwatch\"></span>" + framedSentence(state.direction === "to") : "";
   element("compareSentence").innerHTML = isComparing() ? compareSentence(escapeText(here.name), countedJobs.map((job) => escapeText(job.name)), state.direction === "to", longestShown())
     : !tileValues || (tilesNotYet && tilesNotYet[here.tile]) ? "Calculating…" : escapeText(here.name) + " takes more than 24 h, so there is nothing to compare with.";
 }
+// Trial "quicker": what another spot saves every place at least, compared with a tile. NaN: nothing to say (one place, one of
+// the places itself, a place without a connection, or the places' own times are not there).
+const isQuickerOn = () => trialChoice("quicker") === "on" && placeTimesReady() && countedKeys().length > 1;
+let savingKnown = { name: "", saving: NaN }, framed = null, framedFor = "";       // framed: per tile 1 inside the frame
+const placeReaders = () => { const parts = partsThatCount(); return countedKeys().map((key) => placeTimes.reader(key, parts)); };
+function savingAt(tile) {
+  if (!isQuickerOn() || state.places.some((place) => place.tile === tile)) return NaN;
+  const name = shownAs + "|" + countedKeys().join() + "|" + tile + "|" + tiles.count;
+  if (savingKnown.name !== name) savingKnown = { name, saving: savingForAll(placeReaders(), tile, tiles.count, (other) => tiles.population[other] > 0) };
+  return savingKnown.saving;
+}
+const framedNameOf = (showAs) => (here && showAs && isQuickerOn() ? showAs + "|" + here.tile + "|" + tiles.count : "");
 // quietly: nothing in view has changed (a preview of the rest of the map has come in), so the map is not painted again now.
 function showValues(quietly) {
   if (here && !state.places.length) { here = null; mapView.setHere(null); }
@@ -299,7 +313,7 @@ function showValues(quietly) {
   const showAs = preview ? "ready-made for Germany|" + homePreview.signature + "|" + homePreview.sharesText : shares && (countedJobs.length || ahead) ? accumulator.version + "|" + shares.join(",") + (ahead ? "|" + ahead.keys : "") + "|" + acrossShown() : "";
   const comparedAs = here ? here.tile : -1;
   if (!combining) collectPlaceTimes();
-  if (showAs === shownAs && comparedAs === shownComparedAs && Boolean(tileValues) === Boolean(showAs)) { renderSelection(); return; }
+  if (showAs === shownAs && comparedAs === shownComparedAs && Boolean(tileValues) === Boolean(showAs) && framedNameOf(showAs) === framedFor) { renderSelection(); return; }
   shownAs = showAs; shownComparedAs = comparedAs;
   tilesNotYet = null; tilesAheadCount = 0; fairnessValues = null;
   if (showAs) {
@@ -318,6 +332,8 @@ function showValues(quietly) {
   } else tileValues = null;
   colouredTiles = !tileValues ? null : isComparing() ? compareNumbersOf(tileValues, hereValue(), NOT_YET_NUMBER + 1 + FAIRNESS_COLOURS.length) : fairnessValues ? fairnessNumbersOf(fairnessValues, NOT_YET_NUMBER + 1, ALL_COLOURS.length - 1) : colourNumbersOf(tileValues);
   if (tilesNotYet) for (let tile = 0; tile < tiles.count; tile++) if (tilesNotYet[tile]) colouredTiles[tile] = NOT_YET_NUMBER;
+  framedFor = framedNameOf(showAs);
+  framed = framedFor && isComparing() && savingAt(here.tile) >= LEAST_SAVING ? tilesQuickerForAll(placeReaders(), here.tile, tiles.count) : null;
   drawHexagons(!quietly); renderSelection();
 }
 // The tiles a calculation starting now should do first: those in view and a margin around it, when the visitor has
@@ -698,6 +714,7 @@ function drawHexagons(evenIfUnmoved, whileMoving) {
     mapView.paintHexagons(box, layers, zoom >= settings.tileLines.fromZoom ? settings.tileLines : false);
     count = found.length;
   }
+  if (framed) mapView.paintFrame(box, framed, tiles.longitudeE7, tileHeights(tiles), (tile) => cornersOf(tiles.levels[0], tile), tiles.isFine, tiles.resolution);
   drawn = { box, zoom, levelNumber: 0, count };
   lastPaintEnd = performance.now(); lastPaintMilliseconds = lastPaintEnd - start;
   renderLegend();
@@ -1522,6 +1539,8 @@ function renderSelection() {
   element("selectionName").textContent = placeNumber >= 0 ? state.places[placeNumber].name : selection.name;
   const lines = valueLines(selection.tile, true);
   if (placeNumber < 0 && lines.length && !isComparing()) lines[0] += daypartLineOf(selection.tile);
+  const saving = savingAt(selection.tile);
+  if (saving === saving) { const sentence = savingSentence(saving, state.direction === "to"); lines.push(saving >= LEAST_SAVING && !isFairnessChosen() && !(here && here.tile === selection.tile) ? "<button type=\"button\" class=\"savingButton\">" + sentence + "</button>" : sentence); }
   lines.push(residentsText(selection.tile) + " residents in this tile");
   if (gapLineOf(selection.tile)) lines.push(gapLineOf(selection.tile));
   element("selectionValues").innerHTML = lines.join("<br>");
@@ -1818,6 +1837,7 @@ async function start() {
   addEventListener("visibilitychange", () => markFineBusy(fineIsBusy));
   element("panelHeader").onclick = () => { const collapsed = element("panel").classList.toggle("collapsed"); element("panelHeader").setAttribute("aria-expanded", String(!collapsed)); };
   element("compareButton").onclick = () => { compareWith(state.selection); const end = document.getElementById("compareEnd"); if (end) end.focus({ preventScroll: true }); };
+  element("selectionValues").onclick = (event) => { if (event.target.closest(".savingButton")) element("compareButton").click(); };
   element("selectionClose").onclick = () => { state.selection = null; renderSelection(); };
   // With the keyboard (detail 0) the next step after adding a place is the next search.
   element("addPlaceButton").onclick = async (event) => { await addSelectionAsPlace(); if (!event.detail) element("searchInput").focus(); };
@@ -1966,7 +1986,7 @@ async function start() {
   }
   globalThis.germanyTravelTimes = { countries: () => countries, countryIndex: () => countryIndex, switchCountries, homePreviewShown, state, settings, get tiles() { return tiles; }, isRefining: () => refining || Boolean(refinement), manifest, calculations, colourOf, preparation: () => preparation, allKept: () => !store || (store.singlesOpen() === 0 && !sumWaiting && (accumulator.placeCount < 2 || accumulator.isFromFile || (sumKept === sumsSignature() && store.has(sumNameOf(sumKept))))), sumsAreKept: () => Boolean(store && accumulator.placeCount && sumKept === sumsSignature() && store.has(sumNameOf(sumKept))), viewsReady: () => ALL_VIEWS.filter(viewIsReady).length, isComplete: () => foregroundComplete, tileAt: (latitude, longitude) => tileAt(tiles, latitude, longitude),
     valueOfTile: (tile) => (tileValues ? tileValues[tile] : null), hourlyMinutes: (placeNumber, tile) => { const job = countedJobs[placeNumber], hours = job && (calculations.hoursInMemory(job, tile) || (calculations.watched.tile === tile && calculations.watched.hours.get(calculations.keyOf(job)))); return hours ? Array.from(hours) : null; },
-    store, allValues: () => tileValues, fairnessValues: () => fairnessValues, acrossShown, colouring: () => ({ numbers: filteredTiles(), colours: shownColours() }), tilesAhead: () => tilesAheadCount, tilesNotYet: () => (tilesNotYet ? tilesNotYet.reduce((sum, mark) => sum + mark, 0) : 0), tilesInViewFirst,
+    store, allValues: () => tileValues, fairnessValues: () => fairnessValues, acrossShown, savingAt, framed: () => framed, colouring: () => ({ numbers: filteredTiles(), colours: shownColours() }), tilesAhead: () => tilesAheadCount, tilesNotYet: () => (tilesNotYet ? tilesNotYet.reduce((sum, mark) => sum + mark, 0) : 0), tilesInViewFirst,
     placeTimesHeld: () => placeTimes.count, countedPlaces: () => countedJobs.length, shares: () => Array.from(shares || []), isCombining: () => combining,
     drawn: () => drawn, map: mapView.map, linkToShownList, tileAtPoint: (latitude, longitude) => tileAt(tiles, latitude, longitude), isReady: () => searchIsReady, trialChoice, tileSetOfVisit: () => tileSetOfVisit, lastPaintMilliseconds: () => lastPaintMilliseconds,
     // names the picture as it is painted: equal texts mean equal pixels

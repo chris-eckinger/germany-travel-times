@@ -53,6 +53,8 @@ export function createPlaceTimes(noConnection) {
       places.set(key, new Map(parts.map((part, index) => [part.text, all.subarray(index * count, (index + 1) * count)])));
       return true;
     },
+    // tile -> the time of this place, for many tiles in a row.
+    reader(key, parts) { const lists = listsOf(key, parts); return (tile) => timeAt(lists, parts, tile); },
     at: (key, tile, parts) => timeAt(listsOf(key, parts), parts, tile),
     // Per tile the time of the place that has the longest one; NaN = one of them has no connection, as in the average. Weights do not count here.
     longest(keys, parts) {
