@@ -423,7 +423,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
     else if (message.type === "access") accessArrived(message).catch((error) => fail(error.message || error));
     else if (message.type === "packed") { const one = byIdentifier(message.place); if (!one) return; one.packed[message.region] = message.bytes; if (!--one.open) { one.raw = []; keepSearch(one); } }
     else if (message.type === "tiles") {
-      const held = chunks.get(message.region), chunk = held && held[message.name]; if (!chunk) return;
+      const chunk = chunkOf(message.region, message.name);     // a worker can send tiles before they are asked for: it reads those of a place by itself
       message.positions = new Uint32Array(message.count); for (let tile = 0; tile < message.count; tile++) message.positions[tile] = positionOfId(message.high[tile], message.low[tile]);
       chunk.geometry = message; onChange("tiles"); if (!target.size) checkDone();
     } else if (message.type === "minutes") {
