@@ -4,6 +4,7 @@
 # 1. exports the timetables as the page joins them (from docs/)   2. cuts the network into regions   3. finds the rides of the shared table
 # 4. writes the files   5. compares with today's search at the places of CHECK_PLACES   6. only then puts the files into the site folder.
 # 7. makes the files of the additional sets of the site (Paris and Lyon), which stay apart from the others.
+# The timetables come from docs/ of the checkout this script lies in, not from the site folder: both must hold the same data (the start checks manifest.json).
 # A step that is done is not done again in the same work folder, unless its programs changed; for new timetables take a new folder.
 # Settings (environment):
 #   MARKS_COMMAND   finds the rides of step 3; called once as: <command> <dump folder> <regions file, int32 per station> <output folder> <kind of day> ...
@@ -17,9 +18,10 @@
 #   LARGEST_SHARE   most hourly values in percent that may have another colour (0.001); values quicker than today's search always stop the run
 #   CHECK_PLACES    a file with lines "name latitude longitude" (check_places.txt)
 set -euo pipefail
-here=$(cd "$(dirname "$0")" && pwd); [ $# -ge 2 ] || { sed -n 2,20p "$0"; exit 2; }
+here=$(cd "$(dirname "$0")" && pwd); [ $# -ge 2 ] || { sed -n 2,21p "$0"; exit 2; }
 mkdir -p "$1"; work=$(cd "$1" && pwd); site=$(cd "$2" && pwd); kinds=${3:-weekday}; tickets=${4:-all}; python=${PYTHON:-python3}
 [ -f "$here/../../web/regions.js" ] || { echo "web/regions.js is missing in this checkout"; exit 2; }
+cmp -s "$here/../../docs/manifest.json" "$site/manifest.json" || { echo "$site does not hold the same timetables as docs/ of this checkout"; exit 2; }
 dump=$work/europe; lab=$work/lab; new=$work/files; mkdir -p "$dump" "$lab" "$new"
 say() { echo "$(date +%H:%M:%S) $*"; }
 step() { local name=$1; shift; if [ -f "$work/done-$name" ]; then say "$name: done before"; return; fi; say "$name"; local begin=$SECONDS code
