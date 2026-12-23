@@ -52,14 +52,16 @@ The published times are local time (`agency_timezone` says Europe/London, the sa
 
 - 118,860 coarse tiles (resolution 8) and 312,522 fine ones (resolution 9, where at least 20 people live in the coarse tile). 6,970,107 residents.
 - 1,513 tiles of open water left out, Lough Neagh with them.
-- **35,721 coarse tiles have no residents, 34,397 of them also no stop within 15 minutes on foot (1.2 km).** No tile is without any reachable stop in its list.
+- **35,721 coarse tiles have no residents, 34,379 of them also no stop within 15 minutes on foot (1.2 km).**
 - 72.7% of the residents of the fine tiles live within 15 minutes on foot of a stop.
-- Walks to the nearest train station have no limit in distance, but the file holds at most 65,535 seconds (18.2 hours). In 27,559 tiles, in the north, the true walk is longer than that; the number is then too small, which matters for no journey.
+- **Islands** (tables renewed on 23 December 2026; station numbers unchanged): walks over the sea are left out. 123 coarse tiles with 640 residents now have no walk to any stop, because their island has none. Long Island, Whiddy Island, Inishturk and Inis Bigil have small path networks of their own, which now count, so their people reach the ferry quay.
+- **45 inland stops**, Limerick Junction and Edgeworthstown stations among them, lay 500 m to 1.8 km from the nearest large piece of the path network, because the road beside them is not open to walkers in OpenStreetMap. No path led to them. They now have a link of 1.25 times the straight line (`countries/british-isles/connect_stops.py`).
+- Walks to the nearest train station have no limit in distance. Those of 18.2 hours or more, which the file cannot hold, are left out (27,562).
 
 ## Checks
 
 - 180 random trips for each kind of day (60 from each file), 720 in all, compared call by call with the published files by a separate reader (`countries/british-isles/check_trips.py`): station, arrival, departure and day of operation agree in all 720.
-- Walking tables: `walking/check_tables.py` finds no problem; an independent search on 60 random tiles gives the same 363 entries, no mismatch.
+- Walking tables: `walking/check_tables.py` finds no problem; an independent search on 60 random tiles gives the same 425 entries, no mismatch.
 - Every service day fits its trip facts and the station numbers; the border strip unpacks again (2,266,238 nodes).
 - Not checked: against a journey planner; whether single published times are right.
 

@@ -10,4 +10,4 @@ Left out here because the page does not need them, and still on the branch each 
 | Finland, Estonia, Latvia | `claude/country-finland-baltics` |
 | Cyprus | `claude/country-romania-bulgaria-greece` |
 | Sweden | `claude/country-sweden` |
-| Norway | `claude/country-norway-sweden` |
+| Norway, Iceland | `claude/country-norway-sweden` |

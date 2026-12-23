@@ -1,0 +1,94 @@
+{
+ "country": "iceland",
+ "days": {
+  "weekday": "20270107",
+  "friday": "20270108",
+  "saturday": "20270102",
+  "sunday": "20270103"
+ },
+ "timetable": {
+  "url": "https://www.straeto.is/en/open-data",
+  "publisher": "ASHB (Strætó)",
+  "licence": "Open data licence of ASHB",
+  "licence_url": "https://www.straeto.is/en/open-data#terms-and-conditions"
+ },
+ "bytes": 6941005,
+ "files": {
+  "border-strip.bin": {
+   "bytes": 223517,
+   "sha256": "e1a5e0b2493a479fa45cb1570bc7ded411dc106d535c7c763f2e195564c3050b"
+  },
+  "built/change-times.bin": {
+   "bytes": 448,
+   "sha256": "43d89617b04b778b5accd88f015381ade582545e61a5eceb7a4367bedee7871a"
+  },
+  "built/service-day-friday.bin": {
+   "bytes": 15992,
+   "sha256": "f8f42175ba507c15bf5b98584f50a9d9304675e3dc5bafc8f913573b5569e9ec"
+  },
+  "built/service-day-saturday.bin": {
+   "bytes": 9574,
+   "sha256": "5180bc7ab2f48c0f0d2a391b7dfd06f4d6bf6d86e3c38a7055c64766f023fbbe"
+  },
+  "built/service-day-sunday.bin": {
+   "bytes": 9160,
+   "sha256": "2f78aec715f849b2f762c62227bcb0299750444123454ae19a4c359f0bc1c3df"
+  },
+  "built/service-day-weekday.bin": {
+   "bytes": 15431,
+   "sha256": "dc0542a50e3c75d55f8ab4d2958e9fce7dd51d0f9b255ce3091cf5d7c410587b"
+  },
+  "built/station-ids.txt.gz": {
+   "bytes": 1799,
+   "sha256": "5ce37814c5d50a4a2cb66cd8d82677d17b5a715e60d9df7c1bf40bb51b7545e0"
+  },
+  "built/stations.bin": {
+   "bytes": 11930,
+   "sha256": "7efced1133209cefacdf3a20a9ce0d55549054b5aa79f4aca20f3e57c3d4be15"
+  },
+  "built/trip-facts-friday.tsv.gz": {
+   "bytes": 9895,
+   "sha256": "24698e2c4aaf142e60f1bb60a00717932df1a6a19a0be5562493bc3a4ffa2867"
+  },
+  "built/trip-facts-saturday.tsv.gz": {
+   "bytes": 4443,
+   "sha256": "fdc5e29ca20d6133680dc8a9df81507c6c3dd669efc27ba3da00400926960915"
+  },
+  "built/trip-facts-sunday.tsv.gz": {
+   "bytes": 4591,
+   "sha256": "a0d0a6c5ea33fde801125e06b262051e4149da75582fea5c53a63c0753fae5f4"
+  },
+  "built/trip-facts-weekday.tsv.gz": {
+   "bytes": 9765,
+   "sha256": "930a1ca3d222c000b5393f7ec896dd394eb8f5ac804609d1f4f042fea4efcb76"
+  },
+  "land.geojson.gz": {
+   "bytes": 595906,
+   "sha256": "3f9e8d1a76fae3af604d5a02f1ab358c3e1b0e071e478f65acd9cafb1aa2797b"
+  },
+  "tiles/coarse-000.bin": {
+   "bytes": 2064696,
+   "sha256": "7c98b641e6815a3954a2ab9c0b5d9f39d2001518529a7d378a3c5f745e815c19"
+  },
+  "tiles/footpaths.bin": {
+   "bytes": 6866,
+   "sha256": "e203a13ce65bf2d41d74d6e8f6b0c2571e360a17d10eeb3c7105a0143e408112"
+  },
+  "tiles/split-000.bin": {
+   "bytes": 164334,
+   "sha256": "17387345424c4985505eee8f68214bb864dab9b6941b26df2c20c58b398d9f08"
+  },
+  "tiles/tiles.json": {
+   "bytes": 662,
+   "sha256": "7351bf9c87d508d110ba165ebcab06c48ef75c72561997970e73a9e03f3d8d6e"
+  },
+  "tiles_on_land.tar.xz": {
+   "bytes": 2149740,
+   "sha256": "c84ac0fa67a8f522db12e6499ab2cb7a0ff59375f62a77d7430a9ef8a0d149bb"
+  },
+  "timetable.zip": {
+   "bytes": 1642256,
+   "sha256": "a6094ec58243852fd363b4ff96342fe10f0e45ca55484b4e0003a43bcb4dc974"
+  }
+ }
+}
