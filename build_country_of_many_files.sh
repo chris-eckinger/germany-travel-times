@@ -32,7 +32,13 @@ for step in $steps; do
       python3 -I prep/build_stations.py "$work/feed.duckdb" "$work/tmp" "$built"
       python3 -I prep/build_change_times.py "$zip" "$work/feed.duckdb" "$built/change-times.bin"
       python3 -I prep/set_change_times.py "$country" "$work/feed.duckdb" "$built" "$built/change-times.bin"
-      for kind in weekday friday saturday sunday; do python3 -I prep/build_service_day.py "$work/feed.duckdb" "$work/tmp" $kind "$built" "$country" "$country=$data/work/land.geojson"; done ;;
+      for kind in weekday friday saturday sunday; do python3 -I prep/build_service_day.py "$work/feed.duckdb" "$work/tmp" $kind "$built" "$country" "$country=$data/work/land.geojson"; done
+      # impossible times (checks/wrong_stations_live.py); data/<country>/repairs.json is for a file that may not be published
+      for repairs in "countries/$country-repairs.json" "data/$country/repairs.json"; do
+        [ -e "$repairs" ] || continue
+        rm -rf "$work/repaired"; python3 -I prep/repair_built.py "$built" "$repairs" "$work/repaired"
+        python3 -I prep/unpack_built.py "$work/repaired" "$built"; rm -r "$work/repaired"
+      done ;;
     walking)     # hours for a large country are possible: each part that is finished is skipped the next time (delete $work/walk to start again)
       walk=$work/walk; mkdir -p "$walk"
       part() { if [ -e "$walk/$1.done" ]; then echo "$1: done before"; else shift_name=$1; shift; "$@"; touch "$walk/$shift_name.done"; fi; }

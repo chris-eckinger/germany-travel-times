@@ -66,6 +66,8 @@ The tiles were made again with the rule for tiles whose centre lies in the sea: 
 
 The cleared sources are not enough for a map of the whole country: Trenitalia's trains and most of the north-east and south are missing. South Tyrol (STA, CC0) and Trentino (Trentino trasporti, CC BY 4.0) are the areas where the cleared files hold local buses and trains. They are an entry of their own now: `south-tyrol-trentino.md`.
 
+Walks chosen by line and the repair of impossible times are done for the private files too (23 December 2026).
+
 ## After the licence is given
 
 1. Read which files the answer covers, which source line it asks for and whether a reworked timetable may be offered for download.
