@@ -1,0 +1,79 @@
+diff --git a/trials/regions/needed.cpp b/trials/regions/needed.cpp
+index 4eb3f2a..e73f26b 100644
+--- a/trials/regions/needed.cpp
++++ b/trials/regions/needed.cpp
+@@ -2,6 +2,7 @@
+ // graph), then forwards from the crossing rides that a journey may start with. Usage: needed <dump> <regions.i4> <kind> <ticket>      writes <regions>.pairs-<kind><ticket>
+ // Memory: one region at a time, its arrivals in portions of at most PORTION bytes; rides and arrivals lie in nameless files beside the region file.
+ #include "graph.h"
++#include "reach.h"
+ #include <memory>
+ // Thirty-two targets at once: only the order of the arrivals at a target matters, so each arrival is replaced by its rank among those of that target.
+ typedef __m512i Ranks; typedef __mmask32 Mask32; static const int WIDE = 32; static const uint16_t NO_RANK = 0xFFFF; static const size_t PORTION = (size_t)1 << 30;
+@@ -70,8 +71,9 @@ int main(int, char **a) {
+         }
+         close(blocked); reduce_time += now() - began;
+     }
+-    const Edges next = packed(arrows[0]), other = packed(arrows[1]);
++    Edges next = packed(arrows[0]), other = packed(arrows[1]);
+     printf("regions: arrows next %.1f M, other %.1f M; %zu of %d stations as targets; searches %.1f s, arrivals %.1f s, %.1f GB on disk\n", next.to.size() / 1e6, other.to.size() / 1e6, distinct, w.station_count, search_time, reduce_time, ranked_bytes / 1e9);
++    leave_out_detours(next, other, n);
+     // Then every batch of targets over the whole graph.
+     vector<uint8_t> marked(next.to.size(), 0); double value_time = 0, mark_time = 0, began = now(); size_t pairs_needed = 0, sources = 0, batches_done = 0;
+     vector<int32_t> slot_in(n), slot_out(n); for (const auto &region : w.regions) { for (size_t i = 0; i < region.entries.size(); i++) slot_in[region.entries[i]] = (int32_t)i; for (size_t i = 0; i < region.exits.size(); i++) slot_out[region.exits[i]] = (int32_t)(region.entries.size() + i); }
+diff --git a/trials/regions/needed_keep.cpp b/trials/regions/needed_keep.cpp
+index 2b75fd6..ef4e30f 100644
+--- a/trials/regions/needed_keep.cpp
++++ b/trials/regions/needed_keep.cpp
+@@ -4,6 +4,7 @@
+ // With KEEP_REGIONS=<folder> the results of every region are kept there and taken over when nothing in the region has changed (then only the calculation over all regions is new).
+ // Memory: one region at a time, its arrivals in portions of at most PORTION bytes; rides and arrivals lie in nameless files beside the region file.
+ #include "graph.h"
++#include "reach.h"
+ #include "keep.h"
+ #include <dirent.h>
+ #include <memory>
+@@ -103,8 +104,9 @@ int main(int, char **a) {
+     // Kept results of this kind of day that fit no region any more are of no use.
+     if (!folder.empty()) { remove_others(folder, mark, in_use); printf("regions taken over: %d of %zu with crossing rides\n", reused, in_use.size()); }
+     size_t ranked_bytes = 0; for (const auto &f : files) ranked_bytes += f.bytes;
+-    const Edges next = packed(arrows[0]), other = packed(arrows[1]);
++    Edges next = packed(arrows[0]), other = packed(arrows[1]);
+     printf("regions: arrows next %.1f M, other %.1f M; %zu of %d stations as targets; searches %.1f s, arrivals %.1f s, %.1f GB on disk\n", next.to.size() / 1e6, other.to.size() / 1e6, distinct, w.station_count, search_time, reduce_time, ranked_bytes / 1e9);
++    leave_out_detours(next, other, n);
+     // Then every batch of targets over the whole graph.
+     vector<uint8_t> marked(next.to.size(), 0); double value_time = 0, mark_time = 0, began = now(); size_t pairs_needed = 0, sources = 0, batches_done = 0;
+     vector<int32_t> slot_in(n), slot_out(n); for (const auto &region : w.regions) { for (size_t i = 0; i < region.entries.size(); i++) slot_in[region.entries[i]] = (int32_t)i; for (size_t i = 0; i < region.exits.size(); i++) slot_out[region.exits[i]] = (int32_t)(region.entries.size() + i); }
+diff --git a/trials/regions/reach.h b/trials/regions/reach.h
+new file mode 100644
+index 0000000..be7e12d
+--- /dev/null
++++ b/trials/regions/reach.h
+@@ -0,0 +1,27 @@
++// Leaves out the arrows that a detour replaces, before the calculation over all regions. Every value and every possible first crossing stays the same.
++#pragma once
++#include "graph.h"
++// Values ask only which crossing rides can still be reached. An arrow c -> x is left out when another arrow of c leads to x as well (transitive reduction):
++// every crossing ride still reaches exactly the same ones, so every value stays as it is. "other" asks whether any of its rides is at least as good; a ride that
++// another one of the list reaches is never better than that one, so it can go too. Arrows only lead to later numbers.
++struct Reach {
++    size_t n, words; vector<uint64_t> bits; bool ordered = true;
++    Reach(const Edges &next, size_t count) : n(count), words((count + 511) / 512 * 8), bits(n * words, 0) {
++        for (size_t c = n; c-- > 0;) { uint64_t *own = &bits[c * words]; own[c >> 6] |= 1ull << (c & 63); vector<int32_t> to(next.to.begin() + next.first[c], next.to.begin() + next.first[c + 1]); std::sort(to.begin(), to.end());
++            for (int32_t x : to) { if (x <= (int32_t)c) { ordered = false; continue; } if (own[x >> 6] >> (x & 63) & 1) continue; const uint64_t *of = &bits[x * words]; for (size_t k = c >> 6; k < words; k++) own[k] |= of[k]; } }
++    }
++};
++static Edges reduced(const Edges &all, const Reach &reach) {
++    vector<vector<int32_t>> lists(reach.n);
++    #pragma omp parallel
++    { vector<uint64_t> seen(reach.words);
++      #pragma omp for schedule(dynamic, 64)
++      for (size_t c = 0; c < reach.n; c++) { vector<int32_t> to; for (uint32_t e = all.first[c]; e < all.first[c + 1]; e++) if (all.to[e] > (int32_t)c) to.push_back(all.to[e]);          // earlier ones never count
++        std::sort(to.begin(), to.end()); std::fill(seen.begin(), seen.end(), 0);
++        for (int32_t x : to) { if (seen[x >> 6] >> (x & 63) & 1) continue; lists[c].push_back(x); const uint64_t *of = &reach.bits[x * reach.words]; for (size_t k = x >> 6; k < reach.words; k++) seen[k] |= of[k]; } } }
++    return packed(lists);
++}
++static void leave_out_detours(Edges &next, Edges &other, size_t n) {
++    const double x = now(); const Reach reach(next, n); if (!reach.ordered) { fprintf(stderr, "an arrow leads back\n"); exit(1); } const double y = now(); next = reduced(next, reach); other = reduced(other, reach);
++    printf("arrows that no detour replaces: next %.2f M, other %.2f M; reach %.1f s, leaving out %.1f s, %.2f GB\n", next.to.size() / 1e6, other.to.size() / 1e6, y - x, now() - y, reach.bits.size() * 8 / 1e9);
++}
