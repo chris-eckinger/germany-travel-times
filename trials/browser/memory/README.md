@@ -52,6 +52,36 @@ So it costs memory: about as much as the first visit reaches anyway (1.9-2.0 GB 
 
 **The first visit is higher here than in the tables above** (1.49-1.59 GB with one place). Not comparable directly: Paris is in view instead of Germany, and the browser is run by hand instead of by the test driver. But it lies close to the 2 GB at which some iPhones close a page.
 
+### Can the return be fast without the extra memory? Not in the ways tried
+
+Phone mode, Paris, Lyon and Berlin, WebKit, highest memory of the page's process on return:
+
+| Way | Until all is done | Highest memory |
+|---|---|---|
+| As published: each piece read by itself | 58 s | 1.40 GB |
+| All read once (`kept-read-at-once.patch`) | 20-24 s | 1.85-1.96 GB |
+| 20 bundles of 32 pieces a search, the last 12 held in each worker (3 runs) | 59-66 s | 1.71-2.12 GB |
+| All read once, unpacked by our own code in one buffer that is used again (3 runs) | 22-25 s | 1.85-1.96 GB |
+
+*Why bundles do not help:* neighbours on the map lie far apart in the list, so each bundle was read 7 to 9 times, and a read takes about 0.2 s whatever its size. *Why the memory stays high* is open: neither the packed pieces (68 MB for three places) nor what unpacking leaves behind explains it.
+
+## The first visit with Paris in view (4fb4a0823a)
+
+One place, phone mode, highest memory of every 2 s, typical run: 0.9 GB at the start, 1.6 after 10 s, 1.7 when all is done at 18-20 s, **1.92-1.97 for 2 to 4 s right after that**, 1.4 at rest.
+
+| Left out or changed | Highest memory |
+|---|---|
+| Nothing (12 runs) | 1.91-1.97 GB |
+| No packing of the finished search | **1.75 and 1.79** |
+| The search is packed but not kept for the next visit | 1.84 and 1.85 |
+| No start picture stored; no working ahead | 1.93-1.97 |
+| Packing: one region at a time per worker; no `Blob`; one buffer used again | 1.87-1.98, no reliable gain |
+| WebKit told that the device has 512 MB instead of 1.5 GB | 1.90 and 1.93, so it is not waste waiting to be cleared |
+
+The peak comes from packing all times at the end. The tiles session found the same on its own and packs in portions, giving back the raw times as it goes; that is the way that gets built. The two search engines are not the cause here: 101 and 66 MB (one run). The plateau of 1.6-1.7 GB before the end stays unexplained; an empty map takes about 0.7 of it.
+
+These figures leave out WebKit's network process, which holds what is kept as `Blob`s.
+
 ## What the memory consists of with no place chosen (0eefa60)
 
 Middle values 30 s after opening, mostly 2 to 6 runs, scatter about 40 MB either way. Found by leaving parts out, so the shares are approximate.
