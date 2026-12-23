@@ -31,3 +31,23 @@ The new page of 29edef6 (`docs/page`) against the state of f4af225. Berlin, Hamb
 So of 4.2 s more, about 2.2 come from the set, 1.8 from the larger files and 0.2 from the code, which is within what two runs differ. What the page itself does around the map (interface, painting) is not in these figures.
 
 Tried and dropped: while the table and the joined regions take turns, helpers that wait work ahead on other regions, and the answer counts if nothing has changed at the end. 17 to 45 of 47 regions a place were ready early and nearly all could be used, the values were the same, but the map was not complete sooner (10.3 to 13.9 s against 10.6 to 13.8) and the first tiles came later: the processor's cores are busy anyway.
+
+## The helper's queue
+
+The search helper began every job at once. While one waited for its files, another could put its own region into the engine, and the first then searched the wrong one. Repaired by a queue (`trials/browser/memory/helper-queue.patch` on `claude/research-browser`). Tested on 29edef6 in Chromium, three places, all of Germany, two visits with four views: with the critical moment forced and no queue, 96 searches on the wrong region and a wrong map without any error; with the queue 0, and the same values as the live page. Without force it was not seen in 16 views. `side-by-side.patch` needs the queue.
+
+## Long lists: queue, "only news" and side by side together
+
+"Only news" (`prototype/set-rounds-only-news.patch` on `claude/additional-sets`): later rounds search only with the values that got better. `side-by-side-after-only-news.patch` is the side-by-side trial for on top of it. Measured on `docs/page` of 29edef6 with the list of 49 places (47 calculations), four views in one page, laptop size, Chromium, one run each. Seconds until complete, mean of the four views; megabytes: the page's process at its highest.
+
+| | Berlin area | Alsace and Lorraine | Memory |
+|---|---|---|---|
+| As published | 34.7 s | 42.0 s | 1,837 and 1,757 MB |
+| Queue and only news | 30.8 s | 36.7 s | 1,765 and 1,757 MB |
+| The same and side by side | 27.4 s | 32.2 s | 2,170 and 2,400 MB |
+
+The values are the same in every tile and hour in all three. So "only news" costs no memory and can always be used; side by side costs 400 to 650 MB and should not be used on phones. Not tested: phone size, Firefox, Safari, the D-Ticket, views near Paris and Lyon.
+
+## Show first, correct afterwards: tried here, finished elsewhere
+
+With one place and all of Germany in view the first tiles came after 1.5 instead of 2.4 s, but the map was complete after 5.5 instead of 3.9 s; with three places 7.4 instead of 9.8 s and 11 to 17 instead of 11.3 s. Same final values. Stopped because the session for tiles has its own version.
