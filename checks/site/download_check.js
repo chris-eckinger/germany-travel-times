@@ -29,7 +29,7 @@ const check = (size, name, passed, detail) => { outcomes.push(Boolean(passed)); 
 const timesOf = (part) => requests.filter((name) => name.includes(part)).length;
 
 async function run(size, browser) {
-  const address = `http://localhost:${server.address().port}/`, tilePart = "trial-tiles-split-001", country = "luxembourg";
+  const address = `http://localhost:${server.address().port}/`, tilePart = JSON.parse(fs.readFileSync(path.join(folder, "manifest.json"))).finer_tiles.groups.split.parts[1].file.file.split("/").pop().split(".")[0], country = "luxembourg";
   const visit = async (task) => { const context = await browser.newContext(SIZES[size]), page = await context.newPage(); try { await task(page, context); } catch (error) { check(size, "the run", false, error.message.slice(0, 300)); } finally { rule = null; await context.close(); } };
   const ready = (page) => page.waitForFunction(() => globalThis.germanyTravelTimes, null, { timeout: 120000 });
   const isOn = (page) => page.evaluate(() => Boolean(germanyTravelTimes.countries()));

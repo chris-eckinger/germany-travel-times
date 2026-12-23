@@ -998,7 +998,7 @@ function checkFiles() {
   results.files = { count, totalMegabytes: Number((total / 1e6).toFixed(1)), largestFile: largest.file, largestFileMegabytes: Number((largest.bytes / 1e6).toFixed(1)) };
   check("no file above 25 MB", largest.bytes <= LARGEST_FILE_BYTES, largest.file + " " + results.files.largestFileMegabytes + " MB; site " + results.files.totalMegabytes + " MB in " + count + " files");
   const manifest = JSON.parse(fs.readFileSync(path.join(siteFolder, "manifest.json"), "utf8"));
-  const named = [manifest.engine.file, manifest.stations.file.file, manifest.footpaths.file.file, manifest.tiles.population.file.file, ...Object.values(manifest.days).map((day) => day.file.file), ...manifest.tiles.parts.map((part) => part.file.file)];
+  const named = [manifest.engine.file, manifest.stations.file.file, manifest.footpaths.file.file, ...(manifest.tiles.population.file ? [manifest.tiles.population.file.file] : []), ...Object.values(manifest.days).map((day) => day.file.file), ...manifest.tiles.parts.map((part) => part.file.file)];
   check("manifest.json names feed version, dates with fill dates, and data files that exist under names with a content hash",
     manifest.feed.version && Object.values(manifest.days).every((day) => day.date && day.fill_date) && named.every((file) => /\.[0-9a-f]{10}\.(bin|wasm)$/.test(file) && fs.statSync(path.join(siteFolder, file)).size > 0), named.length + " files, feed " + manifest.feed.version);
   check("footpaths and tiles were built for the stations file of this timetable", manifest.tiles.stations_identifier === manifest.stations.identifier && manifest.footpaths.stations_identifier === manifest.stations.identifier);
@@ -1232,7 +1232,7 @@ async function runTileSets(sizeName, browser) {
     if (reports) await context.addInitScript((gigabytes) => Object.defineProperty(Navigator.prototype, "deviceMemory", { get: () => gigabytes }), reports);
     if (withTrial) await context.route("**/settings.js*", async (route) => { const response = await route.fetch(), text = await response.text(); await route.fulfill({ response, body: text.replace("export const TRIALS = [", "export const TRIALS = [" + MADE_UP_TRIAL + ", ") }); });
     page.bytesOfFineTiles = 0;
-    page.on("response", (response) => { if (response.url().includes("/data/trial-tiles-")) page.bytesOfFineTiles += Number(response.headers()["content-length"] || 0); });
+    page.on("response", (response) => { if (/\/data\/(trial-tiles|germany-split)-/.test(response.url())) page.bytesOfFineTiles += Number(response.headers()["content-length"] || 0); });
     return { context, page };
   };
   const open = async (page, fragment) => { await page.goto("about:blank"); await page.goto(address + fragment); await page.waitForFunction(() => globalThis.germanyTravelTimes && germanyTravelTimes.calculations && document.querySelectorAll("#listSelect option").length > 1, null, { timeout: 300000 }); };
@@ -1255,7 +1255,7 @@ async function runTileSets(sizeName, browser) {
   const ofPage = await page.evaluate(async () => { const tiles = germanyTravelTimes.tiles, lengths = new Uint32Array(tiles.count); for (let tile = 0; tile < tiles.count; tile++) lengths[tile] = tiles.accessOffsets[tile + 1] - tiles.accessOffsets[tile];
     const hex = async (array) => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new Uint8Array(array.buffer, array.byteOffset, array.byteLength)))].map((byte) => byte.toString(16).padStart(2, "0")).join("");
     return { count: tiles.count, hashes: { h3_high: await hex(tiles.high), h3_low: await hex(tiles.low), latitude_e7: await hex(tiles.latitudeE7), longitude_e7: await hex(tiles.longitudeE7), access_stations: await hex(tiles.accessStations), access_seconds: await hex(tiles.accessSeconds), lengths: await hex(lengths) } }; });
-  check("tile sets: the page's own tiles are the mixed set (coarse tiles, fine where people live), and no trial section shows", opened.set === "mixed" && opened.tiles > 2.5 * opened.coarse && !opened.trialsShown && !opened.note && page.bytesOfFineTiles > 20e6,
+  check("tile sets: the page's own tiles are the mixed set (coarse tiles, fine where people live), and no trial section shows", opened.set === "mixed" && opened.tiles > 2.5 * opened.coarse && !opened.trialsShown && !opened.note && page.bytesOfFineTiles > 10e6,
     opened.tiles + " tiles (" + (opened.tiles / opened.coarse).toFixed(2) + " times the coarse tiles), " + (page.bytesOfFineTiles / 1e6).toFixed(1) + " MB of fine tile files");
   if (native) check("tile sets: the page's tiles are exactly the mixed set built from the walking tables (order, ids, points, walks to stations), for which the ready-made results are calculated",
     native.count === ofPage.count && Object.keys(native.hashes).every((name) => native.hashes[name] === ofPage.hashes[name]), ofPage.count + " tiles; SHA-256 of the walks' seconds " + ofPage.hashes.access_seconds.slice(0, 16) + "… (tables: " + native.hashes.access_seconds.slice(0, 16) + "…)");

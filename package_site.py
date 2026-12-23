@@ -35,6 +35,7 @@ import h3
 import numpy as np
 
 from container import content_hash, read_container, write_container
+from pack_tiles import pack_germany
 
 LARGEST_SITE_FILE_BYTES = 25 * 1000 * 1000
 LARGEST_PRESTORED_BYTES = 600 * 1000 * 1000      # all ready-made results together: the site is committed, and GitHub Pages holds about 1 GB (300 MB until the fine tiles came: the same 96 files are 2.3 times as large for three times the tiles)
@@ -263,6 +264,8 @@ def main():
             groups[name] = {"tiles": group["tiles"], "access_entries": group["access_entries"], "parts": parts}
             trial_bytes += group["bytes"]
         manifest["finer_tiles"] = {"resolution": trial["resolution"], "least_residents": trial["least_residents"], "bytes": trial_bytes, "groups": groups}
+        pack_germany(site_folder, manifest, lambda source, name: publish(source, name, "bin"))
+        trial_bytes = manifest["finer_tiles"]["bytes"]
         print(f"finer tiles: {sum(len(group['parts']) for group in groups.values())} files, {trial_bytes / 1e6:.1f} MB")
 
     # 5. ready-made results of the prestored lists

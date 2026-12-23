@@ -27,6 +27,7 @@ import shapely.geometry
 
 from container import content_hash, read_container, write_container
 from country_settings import country_settings
+from pack_tiles import pack_groups
 
 KINDS = ["weekday", "friday", "saturday", "sunday"]
 OUTLINE_TOLERANCE_DEGREES = 0.002           # doubled for an outline of more than MOST_OUTLINE_POINTS
@@ -229,6 +230,7 @@ def main():
                     os.remove(path)
                     print(f"{country}, {part['file']}: {part['access_entries'] - len(shorter['access_seconds']):,} walks of 18.2 hours or more left out, {int((np.diff(shorter['access_offsets'].astype(np.int64)) == 0).sum()):,} tiles without any walk")
             files["tiles"][group] = {"tiles": described["tiles"], "access_entries": sum(part["access_entries"] for part in parts), "parts": parts}
+        files["tiles"].update(pack_groups(site_folder, country, files["tiles"], publish))
         area, outline = outline_of(folder)
         outline_path = os.path.join(target, "outline.tmp")
         with open(outline_path, "w", encoding="utf-8") as handle:

@@ -18,7 +18,7 @@ Memory and speed are in the section "In memory".
 
 What came out of the work beside it:
 
-- `trials/tile-files`: Germany's tiles in 22.3 instead of 48.9 MB for today's page, the same tiles. Not built in; waits for a decision.
+- **Packed tile files** (`engine/TILE-FILE.md`): 76.5 instead of 175.7 MB for all countries, the same tiles. The page can read them; the files themselves are written together with the longer walks.
 - `trials/tile-regions`: the tile files of the always-on prototype unpacked 2.7 times as fast.
 - Each footpath stored once instead of in both directions: 0.9 MB less for the region files.
 

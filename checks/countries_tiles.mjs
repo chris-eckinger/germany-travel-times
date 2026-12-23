@@ -5,7 +5,7 @@ import fs from "node:fs"; import path from "node:path"; import { fileURLToPath, 
 import os from "node:os"; import { projectFolder } from "./engine_host.mjs";
 const S = path.resolve(process.argv[2]) + "/", W = path.join(projectFolder, "web") + "/", T = fs.mkdtempSync(path.join(os.tmpdir(), "countries-tiles-")) + "/";
 process.on("exit", () => fs.rmSync(T, { recursive: true, force: true }));
-for (const f of ["countries.js","tiles.js","data.js","settings.js"]) fs.copyFileSync(W+f,T+f); fs.symlinkSync(S+"data",T+"data"); for (const f of ["countries.json","manifest.json"]) fs.copyFileSync(S+f,T+f);
+for (const f of ["countries.js","tiles.js","data.js","settings.js","packed_tiles.js","tile_middles.js","unpack_tiles.js"]) fs.copyFileSync(W+f,T+f); fs.symlinkSync(S+"data",T+"data"); for (const f of ["countries.json","manifest.json"]) fs.copyFileSync(S+f,T+f);
 globalThis.fetch = async (a) => new Response(fs.readFileSync(fileURLToPath(String(a)))); globalThis.self = globalThis;
 const h=fs.readdirSync(S+"vendor").find((f)=>/^h3.*js$/.test(f) && !/LICEN/i.test(f)); const module_={exports:{}}; vm.runInThisContext("(function(exports,module){"+fs.readFileSync(S+"vendor/"+h,"utf8")+"\n;return typeof h3!=='undefined'?h3:module.exports})")(module_.exports,module_); globalThis.h3=module_.exports.latLngToCell?module_.exports:globalThis.h3;
 const C=await import(pathToFileURL(T+"countries.js").href), X=await import(pathToFileURL(T+"tiles.js").href);

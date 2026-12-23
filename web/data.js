@@ -121,7 +121,8 @@ export const loadManifest = () => downloadJson("manifest.json");
 
 // Every data file named in the manifest, as paths relative to the site.
 export function dataFilesOf(manifest) {
-  const files = [manifest.engine.file, manifest.stations.file.file, manifest.footpaths.file.file, manifest.tiles.population.file.file];
+  const files = [manifest.engine.file, manifest.stations.file.file, manifest.footpaths.file.file];
+  if (manifest.tiles.population.file) files.push(manifest.tiles.population.file.file);              // packed tiles hold the residents themselves
   for (const day of Object.values(manifest.days)) files.push(day.file.file);
   for (const part of manifest.tiles.parts) files.push(part.file.file);
   for (const part of manifest.finer_tiles.groups.split.parts) files.push(part.file.file);
