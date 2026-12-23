@@ -17,6 +17,7 @@ Working note, 23 December 2026. `SPEC.md` ranks above it. Nothing here is on the
 | 9 | **Two meeting places at once** for a large group | method | list of 49: average 202 → 152 min, longest trip 497 → 337 | works; needs a decision whether it is wanted |
 | 10 | **Visiting each other in turn** instead of meeting between | finding | two people: as quick and as fair as the best place between; from three on 18 to 32% slower | no map; says when a map for a meeting place is worth it |
 | 11 | **A year of meetings**, planned at once or one by one | finding, sharpens idea 2 | deciding one by one with a look back is as good as planning the whole year; the memory pays off for a large network that meets in its members' cities, little for a group that can meet anywhere | no planner needed; "We met here" is mainly for networks |
+| 12 | **Meeting on the way home** from work | finding | entering work and home as two places gives practically the same result as a proper calculation per person; for two people it saves about 10 min each against entering the homes only | no new function; at most a tip |
 
 **How the field thinks.** First take away what nobody wants. What is left is a matter of opinion, and there people should see who gains and who loses. Fairness is judged over a series of meetings rather than one.
 
@@ -271,6 +272,24 @@ For two and three meetings of the list the search for hosts was checked against 
 
 **Kind:** finding. It says for whom idea 2 is worth building.
 
+## 12. Meeting on the way home
+
+**Principle.** Time geography does not start from one place per person but from two fixed points, for example the end of work and being home again, and asks what fits between them ([Neutens and others 2007](https://doi.org/10.18757/ejtir.2007.7.4.3403), review, whole).
+
+**Test** (`on_the_way.py`). Work and home are two places of the list of 49, at most 75 minutes apart (86 such pairs, 55 minutes on average). 300 random groups per size, homes within two hours of the first person's home. Minutes per person from work to the meeting and on to the home: average / longest. The meeting place is the best by "short and fair".
+
+| Entered on the map | 2 people | 3 | 4 | 6 |
+|---|---|---|---|---|
+| Homes only | 95 / 118 | 101 / 157 | 108 / 176 | 111 / 192 |
+| Work and home, as if they were different people | 85 / 105 | 98 / 149 | 105 / 174 | 110 / 192 |
+| Worked out properly per person | 85 / 102 | 97 / 149 | 105 / 174 | 110 / 192 |
+
+**What it means here.** The map can do this already: enter both places of each person. That is worth it for two people, little from four on. A function of its own would add at most three minutes. For the average it is exactly the same sum anyway. The fairness per cent, however, then compares places and not people.
+
+**Limits.** Work and home are cities here, not streets. The times of day are not looked at: how late the last train goes may matter more than all of this. Travel times are taken as equal in both directions.
+
+**Kind:** finding; at most one sentence of help on the page.
+
 ## Looked at and dropped
 
 - **A home for two jobs that keeps other cities in reach.** Couples in Britain with two careers chose well connected places near a motorway junction so as not to have to move again ([Green 1997](https://doi.org/10.1080/00343409750130731), abstract, 30 households). Test (`two_jobs.py`): 55 cities, 120 pairs of jobs 30 to 120 minutes apart; how many *other* cities lie within an hour of the home. At the lowest average 1.08, at the best place up to 5 minutes slower 1.75. But in 95% of pairs the lowest average lies at one of the two jobs, and simply living in the better connected of the two cities already gives 1.65; only 12% of pairs gain anything beyond that. A map for it would say "take the better connected city". Counted are cities of one list, not jobs.
@@ -309,7 +328,7 @@ Only 23 stations, mostly of large cities, five of them around Frankfurt; places 
 | Seasons and rotating meetings | whole: Jeong and others 2012; van Dijk and Maier 2006; [Lockstone-Binney and others 2024](https://doi.org/10.3727/152599523x17025088793829) (236 meetings of 43 legal associations: how far they move, nothing on fairness between members). Abstracts: Durán and others 2020, [Osička and Guajardo 2023](https://doi.org/10.1016/j.serev.2023.100011) (fair shares of travel by cooperative game theory), [Wenner and others 2019](https://doi.org/10.1080/02513625.2019.1598106) (rotation as fairness between hosts) | Osička and Guajardo, whole (open, could not be fetched); Goossens and others 2020 | idea 11 |
 | Conferences with several sites | abstracts: [van Ewijk and Hoekman 2020](https://doi.org/10.1111/jiec.13079) (two linked sites cut travel emissions by 25 to 50%), [Bousema and others 2020](https://doi.org/10.4269/ajtmh.20-1013) (several sites, up to 64% less distance) | Orsi 2012; Stroud and Feeley 2014 | the same thought as idea 9, for world congresses |
 | Touring orchestras and theatres | one search, nothing on fair travel | | nothing |
-| Time geography | abstracts: [Neutens and others 2010](https://doi.org/10.1111/j.1538-4632.2010.00792.x) (time of day and synchronising change what a group gains from meeting), [Miller 2005](https://doi.org/10.1068/b31154) | Neutens and others 2007 (review, open); Fu and others 2021 (public transport, uncertain times) | open; builds on section 4 |
+| Time geography | whole: Neutens and others 2007 (review). Abstracts: [Neutens and others 2010](https://doi.org/10.1111/j.1538-4632.2010.00792.x) (time of day and synchronising change what a group gains from meeting), [Miller 2005](https://doi.org/10.1068/b31154) | Fu and others 2021 (public transport, uncertain times) | idea 12 |
 
 **How dry is the field of fair division?** Before section 11 was added, the last searches (mediation, sharing costs, families, meeting points in Chinese and English) brought back known works or nothing on the subject. What stays open is mostly full texts of works whose abstracts point the same way. The one exception was how people who live far apart really meet, which gave idea 10.
 
@@ -322,4 +341,4 @@ In `fair-division/`; needs `numpy`, `matplotlib`, a C compiler and Playwright.
 3. `cc -O3 -march=native -fopenmp groups.c -lm -o groups`, then `./groups <numbers>/times.f32 <numbers>/residents.u32 23 785379 80 7 0 18` and, around Frankfurt, `... 20 7 18 22` (ideas 1 to 3, about a minute)
 4. `python3 together.py <folder>` (idea 4), `python3 pictures.py <numbers> four-cities.jpg` (pictures, the four cities, idea 6)
 5. `cc -O3 -march=native -fopenmp large.c -lm -o large`, then `./large <numbers>/times.f32 <numbers>/residents.u32 23 785379 12000 9 12 12` (12 groups of 12; section 8)
-6. The list: `LIST=1 node collect_times.js ../../docs <list> Aachen_0 Augsburg_1 ...`, then `python3 cases.py <numbers> <list> <list>/residents.u32` (sections 7 and 8); `python3 connected.py <numbers>` (badly connected places); `python3 quicker_for_all.py <numbers>` (examples of idea 1); `python3 hubs.py <numbers>` (idea 9, about 40 s; needs `list.f32` from `cases.py`); `python3 visits.py <numbers>` (idea 10); `python3 season.py <numbers> ../../docs/lists.json` (idea 11, about 45 s; needs `list.f32`); `python3 two_jobs.py <numbers> ../../docs/lists.json` (a home for two jobs); `./large <numbers>/list.f32 <numbers>/residents.u32 49 785379 20000 1 49 1 $(seq 0 48)`
+6. The list: `LIST=1 node collect_times.js ../../docs <list> Aachen_0 Augsburg_1 ...`, then `python3 cases.py <numbers> <list> <list>/residents.u32` (sections 7 and 8); `python3 connected.py <numbers>` (badly connected places); `python3 quicker_for_all.py <numbers>` (examples of idea 1); `python3 hubs.py <numbers>` (idea 9, about 40 s; needs `list.f32` from `cases.py`); `python3 visits.py <numbers>` (idea 10); `python3 season.py <numbers> ../../docs/lists.json` (idea 11, about 45 s; needs `list.f32`); `python3 on_the_way.py <numbers> ../../docs/lists.json` (idea 12, about 40 s); `python3 two_jobs.py <numbers> ../../docs/lists.json` (a home for two jobs); `./large <numbers>/list.f32 <numbers>/residents.u32 49 785379 20000 1 49 1 $(seq 0 48)`
