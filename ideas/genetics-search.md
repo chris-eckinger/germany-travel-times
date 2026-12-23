@@ -294,6 +294,6 @@ SAME_CHANGE=120 WALK_ON=1 ./check <inputs> 0 1 keep.u8 948708,1173927
 
 **Rank lookup** (from web search): `ideas/rank-lookup.md`. The step from stations to tiles up to 1.35 times as fast with the same values, by a change of about ten lines.
 
-**Planned changes** (from "essential genes", counting what is missing): `ideas/planned-changes.md`. The timetable shows which change times it was planned for. Czechia's are too long on our map, and the railway's own printed minutes confirm it.
+**Planned changes** (from "essential genes", counting what is missing): `ideas/planned-changes.md`. The timetable shows which change times it was planned for. Czechia's are too long on our map, and the railway's own printed minutes confirm it. With a table of all countries: official minutes also found for Great Britain (our big stations are too short) and Austria.
 
 **Smaller timetable files** (from genome compression): not tried. The storage session's pattern format already does what genome files do: each chain of stops is written as "like that earlier one, except", each trip as a start time only.

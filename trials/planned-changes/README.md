@@ -10,6 +10,8 @@ The result: `ideas/planned-changes.md`. All scripts read the environment variabl
 | `examples.py COUNTRY ...` | short changes that come back at least four times a day, for reading |
 | `marks.py FOLDER OUT.json` | the minimum change times out of the Czech line timetables (PDF files, not kept here); needs pypdf |
 | `match.py` | these minutes against our stations |
+| `verdict.py COUNTRY ...` | too long, too short or fitting, per country and value, with ranges |
+| `britain.py TEXT` | the minutes out of the British national timetable (all tables as text, `pdftotext -raw`) against ours |
 | `plan.py`, `shorter_changes.mjs` | travel times with other change times, on the real engine. Put `shorter_changes.mjs` into `trials/tile-step/` of a copy of the new version; it takes the unpacked files that `trials/rank-lookup/data.py` makes, with the coarse tiles as `mixed.raw.bin` and `plan.py`'s output as last argument |
 
 Paths inside `match.py` and `plan.py` (`ct/...`) are those of the trial; `plan.py` expects the unpacked Czech stations in `ct/copy/data/czechia/`.
