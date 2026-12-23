@@ -100,3 +100,5 @@ mkdir -p way; head -49 p | awk '!x[$0]++' > way/p47; ./sample in 0 1 0 way/hours
 (cd $OLDPWD/ideas/medical-imaging; python3 stop_on_the_way.py $W $W/way/hours; python3 stop_on_the_way_picture.py $W $W/way/hours $W/strip $W/way stop_on_the_way.png)
 # idea 5zd (needs out/wf of idea 2)
 (cd $OLDPWD/ideas/medical-imaging; python3 thumb.py $W; python3 thumb_picture.py $W thumb.png)
+# a place as a disc (dropped; needs every/from.0 to .2 of 5s)
+(cd $OLDPWD/ideas/medical-imaging; python3 discs.py $W $W/discs.png)
