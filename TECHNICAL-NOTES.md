@@ -53,6 +53,8 @@ For one hop from station A (departure time) to station B (arrival time):
 
 The change time has two parts (section 14.7): the getting-off part is added to the arrival time in step 2, the boarding part is taken off in step 4. The first boarding is free: each pair remembers how much was taken off it, and the tile step adds that back. Stations where trains take longer keep a second profile ("twin") for people who arrive by something else than a train.
 
+**A known exception: the first boarding is not always free.** A station's list is sorted by the leaving time *minus* the boarding part. A train at 14:20:00 with 3:30 taken off is therefore dropped when a bus at 14:19:00 with 2:00 taken off arrives earlier, although somebody who comes at 14:20 can still catch the train and not the bus. The value is then too slow, never too fast. In the direction from the place the same happens at the last getting off. Counted on 23 December 2026 (32 places, 18 countries, both directions, weekday and Sunday): 0.0012% and 0.0025% of the hourly values differ, by 1.2 to 1.3 minutes on average, and about 1 in 3 million changes its colour step; the worst place is Stockholm C (12 minutes in one hour). A correction was tried in a copy: dropped pairs go into a small second list per station that only the tile step reads. Price: 0.04% more pairs, 32 bytes per station, no measurable time. It is to be put in when `engine.c`, `packed.h`, `places.h` and `walks.c` are opened anyway; the search regions would have to hand over the second lists as well. Figures and program: `trials/first-boarding`.
+
 Two definitions:
 
 - **Useful pairs only:** a pair is dropped when another pair leaves no earlier and arrives no later.
