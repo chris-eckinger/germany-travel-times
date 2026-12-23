@@ -23,6 +23,7 @@ Working note, 23 December 2026. `SPEC.md` ranks above it. Nothing here is on the
 | 16 | **The upbeat:** a press shows at once (section 14) | inspiration, found a fault | taps were lost when the map finished under the finger; a pressed look answers after about 0.02 s instead of 0.4 to 1.1 s in 46 of 64 presses | two small patches ready |
 | 17 | **The false solution:** "let's meet in the middle" (section 15) | inspiration, became a measure | even the best tile around the middle costs 41 to 54 minutes more per person than the best place | nothing to build; an example of what the map is for |
 | 18 | **The false cadence:** the page says "finished" too early after the map was moved (section 16) | inspiration, found a fault | up to 6.8 s "at rest" with unfinished tiles; with one more call 0 s in 12 moves | patch ready |
+| 19 | **The filled pause:** the map is ready, the page goes on calculating out of view (section 17) | inspiration, found a waste | on a phone 22 of 54 MB are loaded after the view is finished; the page says "Calculating" for 6 to 34 s more | wording ready as a patch; loading less is a suggestion |
 | 5 | **Fewer, larger beats** (conductor) | inspiration | no difference | dropped |
 
 All times: cloud computer with 4 cores, browser without a window, files from the same computer. So no real network, no phone, no visitors. How something *feels* was not measured anywhere here.
@@ -449,6 +450,25 @@ The map is finished just as soon as before. The bar does not flash on small step
 **Limits.** One browser, moves by the program instead of a finger, no real phone. Programs: `measure/cadence.mjs`, `measure/ending_after_moves.mjs`.
 
 **Looked at beside it and dropped: should an estimate lean to the long side?** Waiting less than expected pleases more than waiting longer annoys, but not when the expectation comes from outside, such as an estimate by the shop ([Caruelle and others 2023](https://doi.org/10.1016/j.jretai.2023.03.003), abstract). Ours comes from outside, and leaning on purpose would be a wrong value. Shifting the estimate by its average error was already tried by the weather session and made it worse.
+
+## 17. The filled pause: the map is ready, the page goes on
+
+**Picture.** Whoever says "er…" in a pause is thought to signal: I have not finished. Whether listeners take it so was in dispute ([Cook and Lalljee 1970](https://doi.org/10.1111/j.2044-8260.1970.tb00988.x), abstract, which states the question and not the answer). Silence after a proper ending is recognised sooner and feels less tense ([Margulis 2007](https://doi.org/10.1525/mp.2007.24.5.485), abstract). **On the map** it is the reverse of section 16: the view is finished, and the page goes on saying "Calculating 1 of 1".
+
+**Measured** (with the repair of section 16, Chromium at phone size, one place, first visit, the area around Frankfurt in view):
+
+| line | view finished | page at rest |
+|---|---|---|
+| 4 Mbit/s, two runs | 51 s | 85 s |
+| 25 Mbit/s, three runs | 9 to 10 s | 15 s |
+
+It is on purpose: the page goes on to the regions out of view, so that moving the map is quick later. **It also costs data.** Each file counted once, a first visit with one place loads 54 MB, 22 MB of them only after the view is finished: about 11 MB timetables and walks of regions, 6 MB names of stations, 5 MB other files. (About 4 MB of the 54 are the street map.)
+
+**Two ways**
+1. **Say it** (`perception/patches/ready-here.patch`, one line in main.js, visible, needs a yes): as soon as the view is finished, "Ready here · still calculating farther away". It fits on a phone. With three places it stood for the last second only. In one of two runs it came 0.35 s before the last tiles were painted; not looked into.
+2. **Do not do it unasked on phones** (not built): stop after the regions the view needs and search the others when the map is moved. The search already knows an order for only some regions (`onlyRegions`), long lists use it. Moving far would then take longer. That is a decision for those who build the search.
+
+**Limits.** One browser, simulated lines, no real phone. Programs: `measure/after_the_view.mjs`, `measure/ready_here.mjs`.
 
 ## Reading map
 

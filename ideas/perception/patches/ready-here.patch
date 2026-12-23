@@ -1,0 +1,12 @@
+diff --git a/web/main.js b/web/main.js
+index 438954c4..ad5e174a 100644
+--- a/web/main.js
++++ b/web/main.js
+@@ -322,6 +322,7 @@ function renderStatus() {
+     if (failure) text = "Stopped";
+     else if (heldBack) text = state.places.length + " places · not calculated (see the note under Places)";
+     else if (!state.places.length) text = "Search or tap the map to choose a place";
++    else if (open && isDone) { text = "Ready here · still calculating farther away"; busy = true; fraction = null; }      // the view is finished, the search goes on beyond it
+     else if (open) {
+       // Two places on one tile share a calculation, so there can be fewer calculations than places.
+       batchTotal = Math.max(batchTotal, open);
