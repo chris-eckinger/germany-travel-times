@@ -8,6 +8,7 @@
 //      { type: "rest" }                   nothing to do for now: what only saves work is let go
 //      { type: "findKept", name, version }   answered by { type: "kept", name, found }: what keptsearches.js holds of a search, or null
 // Out: { type: "started" }, { type: "tiles", region, name, ... } once per region and class, { type: "minutes", place, region, parts: { a: Uint16Array of 24 per tile } }
+import { createListWork } from "./listwork.js";
 import { fetchDataFile, readContainerDirectory, release, unpackStream } from "./data.js";
 import { facesOf, middles, planeOf } from "./middles.js";
 import { openKeptSearches } from "./keptsearches.js";
@@ -56,7 +57,15 @@ function middlesOf(shape, positions, resolutionOf) {
 const smallest = (values) => { let all = 0; for (let at = 0; at < values.length; at++) all |= values[at]; return all >= 0 && all < 65536 ? new Uint16Array(values) : values.slice(); };
 // Forgets which tiles a region has, once none of its blocks is held any more.
 function letGo(region) { const shape = regions.get(region); if (shape && shape.blocks && !Object.keys(shape.blocks).length) regions.delete(region); }
-async function blockOf(region, name) {
+// The page gets the tiles of a block to draw them, once, until it lets go of them. isQuiet: only this worker needs the block.
+const sent = new Set();
+async function blockOf(region, name, isQuiet) {
+  const shape = await shapeOf(region), block = await loadBlock(region, name);
+  // At once, without another wait: a long list lets go of its blocks as soon as it has sorted them.
+  if (!isQuiet && !sent.has(region + name)) { sent.add(region + name); sendTiles(region, name, shape, block); }
+  return block;
+}
+async function loadBlock(region, name) {
   const shape = await shapeOf(region);
   if (shape.blocks[name]) return shape.blocks[name];
   const loading = (async () => {
@@ -65,9 +74,9 @@ async function blockOf(region, name) {
     const count = number(0), entryCount = number(1), numbers = shape.numbers[name];
     if (count !== numbers.length) throw new Error("The files of a region do not belong together");
     await engineReady;
-    const residents = 12, positions = new Uint32Array(count), small = new Uint8Array(count), population = new Uint32Array(count), high = new Uint32Array(count), low = new Uint32Array(count);
+    const residents = 12, positions = new Uint32Array(count), small = new Uint8Array(count), population = new Uint32Array(count);
     for (let tile = 0; tile < count; tile++) { positions[tile] = shape.positions[numbers[tile]]; small[tile] = shape.kinds[numbers[tile]] & 1; }
-    for (let tile = 0; tile < count; tile++) { high[tile] = highOf(shape, positions[tile], 8 + small[tile]); low[tile] = lowOf(positions[tile], 8 + small[tile]); population[tile] = bytes[residents + tile] | (bytes[residents + count + tile] << 8) | (bytes[residents + 2 * count + tile] << 16); }
+    for (let tile = 0; tile < count; tile++) { population[tile] = bytes[residents + tile] | (bytes[residents + count + tile] << 8) | (bytes[residents + 2 * count + tile] << 16); }
     // Station numbers become positions in the row of all stations of the regions in needs. From here to the end nothing waits, so the engine's room is free.
     const { needs } = index.regions[region], starts = []; let before = 0; for (const need of needs) { starts.push(index.regions[need].firstStation - before); before += index.regions[need].stations; }
     engine.release_from(floor);
@@ -75,19 +84,23 @@ async function blockOf(region, name) {
     new Uint8Array(buffer, blockAt, bytes.length).set(bytes); new Int32Array(buffer, startsAt, needs.length).set(starts); new Int32Array(buffer, endsAt, needs.length).set(needs.map((need) => index.regions[need].firstStation + index.regions[need].stations));
     if (engine.unpack_walks(blockAt, bytes.length, needs.length, endsAt, startsAt, offsetsAt, stationsAt, secondsAt) !== count) throw new Error("A tile file is damaged");
     release(bytes);
-    const block = { count, numbers, ...middlesOf(shape, positions, (tile) => 8 + small[tile]), offsets: new Int32Array(buffer, offsetsAt, count + 1).slice(), stations: smallest(new Int32Array(buffer, stationsAt, entryCount)), seconds: smallest(new Int32Array(buffer, secondsAt, entryCount)) };
-    // What the page draws: the tile itself, or the cell of resolution 8 or 7 around it, whose first tile it is.
-    const drawn = { 9: { latitudeE7: block.latitudeE7.slice(), longitudeE7: block.longitudeE7.slice() } };
-    if (name !== "c") drawn[8] = middlesOf(shape, positions, () => 8);
-    if (name === "a") drawn[7] = middlesOf(shape, positions, () => 7);
-    // The nearest station of every tile, by its number in the index (-1: none within reach), for the name of a point.
-    const firstStation = new Int32Array(count).fill(-1), stationOf = (local) => { for (let at = 0; at < needs.length; at++) { const { stations, firstStation: first } = index.regions[needs[at]]; if (local < stations) return first + local; local -= stations; } return -1; };
-    for (let tile = 0; tile < count; tile++) if (block.offsets[tile + 1] > block.offsets[tile]) firstStation[tile] = stationOf(block.stations[block.offsets[tile]]);
-    postMessage({ type: "tiles", region, name, count, population, small, high, low, firstStation, drawn }, [firstStation.buffer, population.buffer, small.buffer, high.buffer, low.buffer, ...Object.values(drawn).flatMap((one) => [one.latitudeE7.buffer, one.longitudeE7.buffer])]);
+    const block = { count, numbers, positions, small, population, ...middlesOf(shape, positions, (tile) => 8 + small[tile]), offsets: new Int32Array(buffer, offsetsAt, count + 1).slice(), stations: smallest(new Int32Array(buffer, stationsAt, entryCount)), seconds: smallest(new Int32Array(buffer, secondsAt, entryCount)) };
     return block;
   })();
   shape.blocks[name] = loading; loading.then((block) => { shape.blocks[name] = block; });
   return loading;
+}
+function sendTiles(region, name, shape, block) {
+  const { count, positions } = block, small = block.small.slice(), population = block.population.slice(), high = new Uint32Array(count), low = new Uint32Array(count), { needs } = index.regions[region];
+  for (let tile = 0; tile < count; tile++) { high[tile] = highOf(shape, positions[tile], 8 + small[tile]); low[tile] = lowOf(positions[tile], 8 + small[tile]); }
+  // What the page draws: the tile itself, or the cell of resolution 8 or 7 around it, whose first tile it is.
+  const drawn = { 9: { latitudeE7: block.latitudeE7.slice(), longitudeE7: block.longitudeE7.slice() } };
+  if (name !== "c") drawn[8] = middlesOf(shape, positions, () => 8);
+  if (name === "a") drawn[7] = middlesOf(shape, positions, () => 7);
+  // The nearest station of every tile, by its number in the index (-1: none within reach), for the name of a point.
+  const firstStation = new Int32Array(count).fill(-1), stationOf = (local) => { for (let at = 0; at < needs.length; at++) { const { stations, firstStation: first } = index.regions[needs[at]]; if (local < stations) return first + local; local -= stations; } return -1; };
+  for (let tile = 0; tile < count; tile++) if (block.offsets[tile + 1] > block.offsets[tile]) firstStation[tile] = stationOf(block.stations[block.offsets[tile]]);
+  postMessage({ type: "tiles", region, name, count, population, small, high, low, firstStation, drawn }, [firstStation.buffer, population.buffer, small.buffer, high.buffer, low.buffer, ...Object.values(drawn).flatMap((one) => [one.latitudeE7.buffer, one.longitudeE7.buffer])]);
 }
 
 // How far one can walk from the place in every direction without crossing open water (web/worker.js, lookForGaps).
@@ -191,6 +204,7 @@ async function work({ place: name, region, classes, profiles }) {
   });
   postMessage({ type: "minutes", place: name, region, parts }, Object.values(parts).map((part) => part.buffer));
 }
+const listWork = createListWork({ blockOf, shapeOf, letGo, walksOf: (place) => walksOf(place), places, fillDirectWalk, room, never: NEVER, engine: () => engine, clearRoom: () => engine.release_from(floor), index: () => index, noConnection: () => settings.noConnection });
 let earlier = h3Ready;
 // Downloads begin at once; the calculations go one after the other.
 let kept = null;
@@ -202,7 +216,8 @@ self.onmessage = (event) => { const { type, region, classes } = event.data;
   if (type === "walks") { walksOf(event.data.place).resolve(event.data.walks); return; }
   if (type === "place" && event.data.worksOutWalks) { const { place, position, isHome } = event.data; engineReady.then(() => walksFrom(position, isHome)).then((walks) => { walksOf(place).resolve(walks); postMessage({ type: "walks", place, walks }); }, (error) => { walksOf(place).reject(error); postMessage({ type: "failed", text: String(error && error.message || error) }); }); }
   if (type === "findKept") { const { name, version } = event.data; kept = kept || openKeptSearches({ version, megabytes: 0 }); kept.find(name).then((found) => postMessage({ type: "kept", name, found })); return; }
-  if (type === "start") ({ index, folder } = event.data); if (type === "work" || type === "load") for (const name of classes) blockOf(region, name).catch(() => {}); earlier = earlier.then(() => handle(event.data)).catch((error) => postMessage({ type: "failed", text: String(error && error.stack || error) })); };
+  if (type === "start") ({ index, folder } = event.data); if (type === "listRegion") for (const name of classes) blockOf(region, name, !event.data.isOwner).catch(() => {});
+  if (type === "work" || type === "load") for (const name of classes) blockOf(region, name).catch(() => {}); earlier = earlier.then(() => handle(event.data)).catch((error) => postMessage({ type: "failed", text: String(error && error.stack || error) })); };
 async function handle(message) {
   if (message.type === "start") {
     settings = message;
@@ -212,17 +227,18 @@ async function handle(message) {
     const shape = await shapeOf(message.region); let found = null;
     for (const [position, resolution] of message.candidates) {
       const number = shape.positions.indexOf(position); if (number < 0 || (shape.kinds[number] & 1 ? 9 : 8) !== resolution) continue;
-      const name = ["a", "b", "c"].find((one) => shape.numbers[one].includes(number)), block = await blockOf(message.region, name), tile = shape.numbers[name].indexOf(number), { needs } = index.regions[message.region];
+      const name = ["a", "b", "c"].find((one) => shape.numbers[one].includes(number)), block = await blockOf(message.region, name, true), tile = shape.numbers[name].indexOf(number), { needs } = index.regions[message.region];
       const stationOf = (local) => { for (const need of needs) { if (local < index.regions[need].stations) return index.regions[need].firstStation + local; local -= index.regions[need].stations; } return -1; };
       found = { stations: Array.from(block.stations.subarray(block.offsets[tile], block.offsets[tile + 1]), stationOf), seconds: Array.from(block.seconds.subarray(block.offsets[tile], block.offsets[tile + 1])), position: [block.latitudeE7[tile], block.longitudeE7[tile]], isHome: Boolean(shape.kinds[number] & 2) };
       break;
     }
     postMessage({ type: "access", place: message.place, found });
-  } else if (message.type === "place") places.set(message.place, message);
+  } else if (message.type.startsWith("list")) await listWork(message);
+  else if (message.type === "place") places.set(message.place, message);
   else if (message.type === "load") for (const name of message.classes) await blockOf(message.region, name);
   else if (message.type === "work") await work(message);
   else if (message.type === "pack") await pack(message);
-  else if (message.type === "drop") { const shape = regions.get(message.region); if (shape) { const { blocks } = await shape, block = blocks[message.name]; delete blocks[message.name]; letGo(message.region); if (block) { const own = { ...await block, numbers: null }; release(...Object.values(own).filter(ArrayBuffer.isView)); } } }                   // the numbers belong to the region
+  else if (message.type === "drop") { sent.delete(message.region + message.name); const shape = regions.get(message.region); if (shape) { const { blocks } = await shape, block = blocks[message.name]; delete blocks[message.name]; letGo(message.region); if (block) { const own = { ...await block, numbers: null }; release(...Object.values(own).filter(ArrayBuffer.isView)); } } }                   // the numbers belong to the region
   else if (message.type === "forget") { places.delete(message.place); walksKnown.delete(message.place); }
 }
 // For measuring: what this worker holds, in megabytes.
