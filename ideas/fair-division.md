@@ -21,6 +21,7 @@ Working note, 23 December 2026. `SPEC.md` ranks above it. Nothing here is on the
 | 13 | **An evening together** | finding | the place from the usual average is almost always as good as one chosen for the evening; an evening works within about 100 km, hardly within 200 | no map of its own |
 | 13b | **How late can we stay?** Friday and Saturday nights | method, joins "hours together" | about one group in eight could stay over an hour longer elsewhere, for a few minutes more on the way | one picture with "hours together"; first as a line in the card |
 | 14 | **A frequent short trip and a rare long one** (where to live) | finding and proposal | adding up "how often × how long" is the best supported meaning of the weights we found; it needs no new calculation | proposal, needs the owner |
+| 15 | **What people get wrong when they choose a home** | finding, supports 14 | mostly known already in `research/reading-maps`; new is a reason to be careful with "hours a week" | nothing to build |
 
 **How the field thinks.** First take away what nobody wants. What is left is a matter of opinion, and there people should see who gains and who loses. Fairness is judged over a series of meetings rather than one.
 
@@ -384,6 +385,20 @@ Leaving between 0 and 1 h with at most 30 minutes more than by day works for 33%
 
 **Kind:** finding; the word on the page would be a small change.
 
+## 15. What people get wrong when they choose a home
+
+**Principle.** People look at what differs between the homes on offer and forget what is much alike in all of them, even if they know that it matters more. Students who were given a house by lot expected their happiness to depend on the building, although they said themselves that the people in it matter more ([Dunn and others 2003](https://doi.org/10.1177/0146167203256867), abstract).
+
+**What is known** (abstracts; more in `sources-living-tools-phones-loading.md`, branch `claude/research-reading-maps`, which had covered most of this before)
+- Students who were told about reach before choosing a flat lived closer to the university and drove less, but at only one of two universities ([Rodríguez and Rogers 2014](https://doi.org/10.1068/b120032p)).
+- In Beijing, people with over 45 minutes in the metro moved so as to shorten the trip, those below accepted longer ones for a better job or home ([Huang and others 2018](https://doi.org/10.1073/pnas.1815928115), seven years of ticket data). It fits the 13 km found in Seattle (see the reading map): short is good enough.
+- The same number written on a larger scale counts for more: "per year" separates two offers more strongly than "per month" ([Burson and others 2009](https://doi.org/10.1111/j.1467-9280.2009.02394.x), two studies).
+- The often quoted claim that people buy the extra room and forget the daily trip has weak support: the experiments behind it did not hold up in others ([Newell and others 2009](https://doi.org/10.1080/17470210802215202)). Not used here.
+
+**What it means here.** Leaving all weights equal (section 14) is the same mistake on our page: the rare trip gets as much attention as the daily one. "How often" answers it. "Hours a week" would make differences look larger than "minutes a trip": 6 minutes more on a daily trip are an hour a week. That is true, but it pushes. So minutes per trip stay first, and hours a week at most stand beside them.
+
+**Limits.** No test with our data, and no person has tried it. **Kind:** finding.
+
 ## Looked at and dropped
 
 - **A home for two jobs that keeps other cities in reach.** Couples in Britain with two careers chose well connected places near a motorway junction so as not to have to move again ([Green 1997](https://doi.org/10.1080/00343409750130731), abstract, 30 households). Test (`two_jobs.py`): 55 cities, 120 pairs of jobs 30 to 120 minutes apart; how many *other* cities lie within an hour of the home. At the lowest average 1.08, at the best place up to 5 minutes slower 1.75. But in 95% of pairs the lowest average lies at one of the two jobs, and simply living in the better connected of the two cities already gives 1.65; only 12% of pairs gain anything beyond that. A map for it would say "take the better connected city". Counted are cities of one list, not jobs.
@@ -424,6 +439,7 @@ Sections 1 to 7 and 10 use 18 to 23 stations, mostly of large cities, five of th
 | Touring orchestras and theatres | one search, nothing on fair travel | | nothing |
 | Time geography | whole: Neutens and others 2007 (review). Abstracts: [Neutens and others 2010](https://doi.org/10.1111/j.1538-4632.2010.00792.x) (time of day and synchronising change what a group gains from meeting), [Miller 2005](https://doi.org/10.1068/b31154) | Fu and others 2021 (public transport, uncertain times) | ideas 12 and 13 |
 | Living in two places | whole or main text: de Vos and others 2018, Skora and others 2024, Schläpfer and others 2021 (preprint). Abstracts: Mokhtarian and others 2004, [Reuschke 2010](https://doi.org/10.12765/cpos-2010-04) (four German cities: commuters between two homes are partly young and childless, partly older married men with children), [Green and others 1999](https://doi.org/10.1002/(sici)1099-1220(199901/02)5:1%3C49::aid-ijpg124%3E3.0.co;2-o) (weekly commuting in Britain: gains for the commuter, costs mostly for the partner), [Ravalet and Rérat 2019](https://doi.org/10.2148/benv.45.4.582) (Swiss teleworkers live 25 instead of 16 km from work) | Guidon and others 2018, [Helminen and Ristimäki 2007](https://doi.org/10.1016/j.jtrangeo.2006.12.004), [Johansson and others 2003](https://doi.org/10.1007/s10109-003-0111-2) (none open); Redmond and Mokhtarian 2001 | section 14 |
+| Mistakes in choosing a home | five abstracts (section 15); four searches | Guo and Peeta 2020 (read in part by the session on reading maps); [Busse and others 2012](https://doi.org/10.3386/w18212) (homes with a pool sell for more in summer) | section 15; mostly known already, so this branch is closed |
 
 **How dry is the field of fair division?** Before section 11 was added, the last searches (mediation, sharing costs, families, meeting points in Chinese and English) brought back known works or nothing on the subject. What stays open is mostly full texts of works whose abstracts point the same way. The one exception was how people who live far apart really meet, which gave idea 10. Seasons and time geography (sections 11 to 13) sharpened older ideas and gave no new map, so this field counts as dry now.
 
