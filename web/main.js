@@ -1,7 +1,7 @@
 // The page: places, switches, dayparts, search, and the wiring between the map, the calculations and the colours.
 import { settings, KINDS_OF_DAY, DIRECTIONS, TICKET_MODES, TRIALS } from "./settings.js";
 import { DOWNLOAD_FAILED, downloadJson, downloadReadyMade, fetchDataFile, loadManifest, onTrickling, removeOutdatedDataFiles } from "./data.js";
-import { loadCountryIndex, countryFilesOf, countryAt, loadOutlinesAt, describeCountries, loadCanonicalStations, partOfTile, areApart, countriesApart, withCountriesBetween, withoutCountry, expectedMegabytes } from "./countries.js";
+import { loadCountryIndex, takeOutExpired, countryFilesOf, countryAt, loadOutlinesAt, describeCountries, loadCanonicalStations, partOfTile, areApart, countriesApart, withCountriesBetween, withoutCountry, expectedMegabytes } from "./countries.js";
 import { readCountryChoice, keepCountryChoice, keepForNextStart, markCountriesBusy } from "./countrychoice.js";
 import { loadTiles, addCountryTiles, refineCountryTiles, parentIdentifier, tileAt, tileAtAsInMixedSet, outlineOf, cornersOf, parentCornersOf, tilesInBox, tileHeights, tileIdentifierText, tileOfIdentifierText } from "./tiles.js";
 import { hourShares, minutesOfTile, createAccumulator, colourOf, colourNumbersOf, COLOUR_LIST as ALL_COLOURS, FIELD_ENDS, COLOUR_RANGES, minutesText, NO_CONNECTION_COLOUR } from "./combine.js";
@@ -798,6 +798,13 @@ function chooseTileSet() {
   return "mixed";
 }
 // ---- the other countries ----
+// A page left open past the last day of a country: it goes from the list, and a page that uses it starts again without it.
+function lookForExpiredCountries() {
+  if (!countryIndex || keysOfNextStart || !takeOutExpired(countryIndex).length) return;
+  const inUse = countries ? countries.keys : [], left = inUse.filter((key) => countryIndex.countries[key]);
+  if (left.length < inUse.length) switchCountries(left); else renderCountries();
+}
+const expiredText = () => { const texts = Object.values((countryIndex && countryIndex.expired) || {}).map((country) => " " + country.name.replace(/^./, (letter) => letter.toUpperCase()) + " is not shown any more: its timetable could be used until " + dateText(Number(country.shownUntil.replaceAll("-", ""))) + "."); return texts.join(""); };
 const countryNames = (keys) => { const names = keys.map((key) => (countryIndex && countryIndex.countries[key] ? countryIndex.countries[key].name : key[0].toUpperCase() + key.slice(1))); return names.length > 1 ? names.slice(0, -1).join(", ") + " and " + names[names.length - 1] : names.join(""); };
 const areaText = () => (countries ? countryNames(countries.keys).replace(/^/, countries.keys.length > 1 ? "Germany, " : "Germany and ") : "Germany");
 const countriesAreFine = () => tileSetOfVisit === "mixed" && !isPhoneDevice();
@@ -836,7 +843,7 @@ const countriesByName = () => Object.keys(countryIndex.countries).sort(byName);
 const hasOtherClock = (key) => { const hourIn = (timeZone) => new Intl.DateTimeFormat("en", { timeZone, hour: "numeric", hour12: false }).format(new Date("2027-01-07T12:00:00Z")); try { return hourIn(countryIndex.countries[key].time_zone) !== hourIn("Europe/Berlin"); } catch (error) { return false; } };
 function renderCountries() {
   const offered = countryIndex ? countriesByName() : [], apart = countryIndex ? countriesApart(countryIndex).sort(byName) : [], rows = element("countryRows");
-  element("countriesSection").hidden = !offered.length && !countriesClosed.length;
+  element("countriesSection").hidden = !offered.length && !countriesClosed.length && !expiredText();
   showNote(element("countriesWarning"), "");
   rows.textContent = "";
   for (const key of offered) {
@@ -848,7 +855,7 @@ function renderCountries() {
   }
   element("countriesNote").textContent = (countriesClosed.length ? "This device closed the page while it worked with " + countryNames(countriesClosed) + ", probably because its memory ran out. The page now runs with Germany alone. " : "") +
     (offered.length ? "Germany is always loaded. With another country the page starts again, trips and walks cross the border, and results are calculated afresh with it; that takes more memory and time." + (offered.some((key) => withCountriesBetween(countryIndex, [key]).length > 1) ? " A country without a border to Germany brings those in between along, and goes when they are switched off." : "") + (countries && !countriesAreFine() ? " On this device tiles outside Germany are about 800 m apart everywhere." : countries ? " A country without a place of yours has tiles about 800 m apart until you zoom in or add one." : "") : "") +
-    (apart.length ? " " + countryNames(apart).replace(/^./, (letter) => letter.toUpperCase()) + (countryNames(apart).includes(" and ") ? " are" : " is") + " not connected with the other countries yet." : "") + (countries && countries.keys.some(hasOtherClock) ? " All hours are German time, also in countries with another clock." : "");
+    (apart.length ? " " + countryNames(apart).replace(/^./, (letter) => letter.toUpperCase()) + (countryNames(apart).includes(" and ") ? " are" : " is") + " not connected with the other countries yet." : "") + (countries && countries.keys.some(hasOtherClock) ? " All hours are German time, also in countries with another clock." : "") + expiredText();
   renderAwayNote();
 }
 // Places that wait because their country is not switched on.
@@ -1012,6 +1019,7 @@ function setUpLists() {
   prepareSwitch.checked = preparesByItself();
   prepareSwitch.onchange = () => { state.prepareViews = prepareSwitch.checked; preparationAsked = false; persist(); updatePreparation(); };
   document.addEventListener("visibilitychange", () => calculations.visibilityChanged());
+  document.addEventListener("visibilitychange", lookForExpiredCountries); setInterval(lookForExpiredCountries, settings.millisecondsBetweenExpiryLooks);
 }
 // The prestored lists give each place as a point; the place is the tile that contains it.
 async function loadPrestoredLists() {

@@ -7,6 +7,7 @@ into site/data/countries/ under names with a content hash, and writes site/count
 Germany's results and ready-made lists stay valid whatever happens here. The page lists the countries by name. A country
 without a link folder stands alone: the page says that it is not connected yet. Stops if a link was built for other German files than the ones in site/manifest.json.
 """
+import datetime
 import glob
 import gzip
 import hashlib
@@ -84,6 +85,20 @@ def outline_of(folder):
     return area, outline
 
 
+def shown_until(country, settings):
+    """The last day (German time) the page may show the country, where countries.json names one: "shown_until": "2027-03-31".
+    Not part of the version: another date changes no result."""
+    if "shown_until" not in settings:
+        return {}
+    last = datetime.date.fromisoformat(settings["shown_until"])
+    if last.isoformat() != settings["shown_until"]:
+        sys.exit(f"STOPPED: shown_until of {country} must look like 2027-03-31")
+    if last < datetime.date.today():
+        sys.exit(f"STOPPED: {country} may only be shown until {last}. Leave it out or give it a new timetable.")
+    print(f"{country}: the page stops showing it after {last}")
+    return {"shown_until": settings["shown_until"]}
+
+
 def main():
     arguments = sys.argv[1:]
     site_folder = os.path.join(REPOSITORY, "site")
@@ -141,7 +156,7 @@ def main():
         os.remove(outline_path)
         countries[country] = {"name": settings["name"], "version": version_of(files), "time_zone": settings["time_zone"], "search_code": settings["search_code"],
                               "bounds": [round(value, 3) for value in area.bounds], "outline": outline_file, "residents": tiles["counts"]["residents"],
-                              "timetable": settings["timetable"], "residents_source": RESIDENTS_SOURCE, "notes": settings["notes"], **files}
+                              "timetable": settings["timetable"], **shown_until(country, settings), "residents_source": RESIDENTS_SOURCE, "notes": settings["notes"], **files}
         for neighbour in settings["links"]:
             if neighbour != "germany" and neighbour not in arguments:
                 continue
