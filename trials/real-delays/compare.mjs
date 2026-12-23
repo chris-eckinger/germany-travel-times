@@ -1,0 +1,19 @@
+// Pairs of neighbouring places (5 to 20 km apart), drawn by residents, day mean 6 to 21 h to the place, one file of results per table.
+//   node compare.mjs <inputs> <residents per tile, float32> <built stations.bin with positions, unpacked: latitude, longitude per station, float64> <engine.wasm> <engine_host.mjs> <seed> <pairs> <out prefix> <table.bin ...>
+import fs from "node:fs"; import path from "node:path"; import { pathToFileURL } from "node:url";
+const [inputs, residents, positions, engineFile, hostFile, seed, pairCount, output, ...tables] = process.argv.slice(2), { startEngine, randomSource, NEVER } = await import(pathToFileURL(path.resolve(hostFile)).href);
+const TYPES = { 1: Uint8Array, 2: Uint16Array, 4: Int32Array };
+function read(file) { const bytes = fs.readFileSync(file), streams = {}; for (let number = 0; number < bytes.readUInt32LE(12); number++) { const at = 64 + 40 * number, from = bytes.readUInt32LE(at + 32), copy = new Uint8Array(bytes.readUInt32LE(at + 36)); copy.set(bytes.subarray(from, from + copy.length)); streams[bytes.toString("latin1", at, at + 24).replace(/\0.*/s, "")] = new TYPES[bytes[at + 24]](copy.buffer); } return streams; }
+const paths = read(inputs + "/footpaths.bin"), changes = read(inputs + "/stations.bin"), tiles = read(inputs + "/tiles.bin"), offsets = tiles.access_offsets, count = offsets.length - 1, random = randomSource(Number(seed)), res = new Float32Array(new Uint8Array(fs.readFileSync(residents)).buffer);
+const position = new Float64Array(fs.readFileSync(positions).buffer.slice(0)); // station lat, lon
+const walks = (tile) => { const list = []; for (let entry = offsets[tile]; entry < offsets[tile + 1]; entry++) list.push([tiles.access_stations[entry], tiles.access_seconds[entry]]); return list; };
+const cumulative = new Float64Array(count + 1); for (let tile = 0; tile < count; tile++) cumulative[tile + 1] = cumulative[tile] + (offsets[tile + 1] > offsets[tile] ? res[tile] : 0);
+const draw = () => { const goal = random() * cumulative[count]; let low = 0, high = count; while (low + 1 < high) { const middle = (low + high) >> 1; if (cumulative[middle] <= goal) low = middle; else high = middle; } return low; };
+const where = (tile) => { const station = tiles.access_stations[offsets[tile]]; return [position[2 * station], position[2 * station + 1]]; };
+const km = (a, b) => Math.hypot((a[0] - b[0]) * 111.2, (a[1] - b[1]) * 111.2 * Math.cos(a[0] * Math.PI / 180));
+const places = []; while (places.length < 2 * pairCount) { const one = draw(); for (let trial = 0; trial < 6000; trial++) { const two = draw(), far = km(where(one), where(two)); if (far >= 5 && far <= 20) { places.push(one, two); break; } } }
+const targets = Array.from({ length: 600 }, draw).map((tile) => ({ tile, access: walks(tile), directWalkSeconds: NEVER })), files = {};
+fs.writeFileSync(output + ".json", JSON.stringify({ places, where: places.map(where), targets: targets.map((t) => where(t.tile)) }));
+for (const file of tables) { const host = await startEngine({ count: paths.footpath_offsets.length - 1, footpath_offsets: paths.footpath_offsets, footpath_targets: paths.footpath_targets, footpath_seconds: Int32Array.from(paths.footpath_seconds), change_row: changes.change_row, change_rows: changes.change_rows }, 65536, path.resolve(engineFile)); const table = host.loadTable(read(file)); host.chooseDays(table, table, table);
+  const all = new Float32Array(places.length * 600); places.forEach((place, index) => { host.scan(0, walks(place), true); const values = host.evaluateTiles(targets, 0); for (let t = 0; t < 600; t++) { let sum = 0; for (let hour = 6; hour < 21; hour++) sum += Math.min(1440, values[24 * t + hour]); all[index * 600 + t] = sum / 15; } });
+  fs.writeFileSync(output + "." + path.basename(file, ".bin") + ".f32", all); console.log(file, (all.reduce((a, b) => a + b, 0) / all.length).toFixed(2)); }
