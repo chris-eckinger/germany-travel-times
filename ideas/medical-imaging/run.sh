@@ -93,3 +93,5 @@ python3 $OLDPWD/ideas/medical-imaging/which_way_picture.py $W $W/strip which_way
 mkdir -p pull; for x in goe:415836 fra:1606450 ber:774886; do POINTS=pull/${x%:*}.pts ./whole_trip $W ${x#*:} pull/${x%:*}.0 0 4 12 18 < whole.tiles; done
 python3 $OLDPWD/ideas/medical-imaging/where_time_goes.py $W $W/strip whole.tiles 415836 pull/goe.pts 1606450 pull/fra.pts 774886 pull/ber.pts
 python3 $OLDPWD/ideas/medical-imaging/where_time_goes_picture.py $W $W/strip whole.tiles 415836 pull/goe.pts Göttingen where_time_goes.png
+# idea 5zb (needs every/from.0 to .2 of 5s, W/strip of 5t)
+(cd $OLDPWD/ideas/medical-imaging; python3 picked_up.py $W $W/strip; python3 picked_up_picture.py $W $W/strip picked_up.png)

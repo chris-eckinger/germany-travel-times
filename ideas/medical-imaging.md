@@ -37,6 +37,7 @@
 | 5y | **Ten people instead of a curve:** ten residents of Germany, each in the colour of their trip | suggestion, picture | two of 47 places differ in 6 of the 10 people on average, only 2% of the pairs look alike; no further search |
 | 5z | **Which way out?** Germany coloured by the line on which one leaves the place, as doctors colour the brain by its arteries | method, new picture, suggestion | picture for three places; three ways serve nearly all of Germany from Göttingen; one quick search per hour of start |
 | 5za | **Where does the time go?** The way in tenths, and the minutes each tenth takes, as heart doctors look for the narrow spot in an artery | method, for the card, suggestion | picture; on trips of 3 to 4 hours the first 10 km are 3% of the way and 14% of the time |
+| 5zb | **Where should I pick you up?** The best station for guests to a place, a short drive included, as a doctor tries out beforehand which narrow spot is worth opening | method, new answer for the card, suggestion | with 15 minutes at the wheel every third longer trip gets at least 10 minutes shorter, typically 22; the nearest station gives 17 minutes on average, the best one 28 |
 | 6 | Few hours, few numbers, average body, double reading | methods | four failures or near misses, below |
 
 Unless noted: Germany, Monday-Thursday, "Overall" without the night, colours = the page's steps, every 81st tile (19,989).
@@ -1132,10 +1133,43 @@ The search takes practically as long as before. In dense countries 60 km bring i
 
 **Where it breaks down**
 - The page keeps no ways, only times. The card would have to search the one trip when it is opened.
-- Whether a lift or a bicycle would really catch an earlier train was not worked out.
+- Whether a lift would really help is worked out in 5zb; the bicycle is in `ideas/earth-weather.md` (12).
 - It is one trip at one hour, while the page shows averages. It would have to say so.
 - The way is measured straight from stop to stop; waiting at a change counts for the part of the way where it happens.
 - Every change 2 minutes.
+
+## 5zb. Where should I pick you up?
+
+**Principle.** Before a heart doctor widens an artery, a program tries it out on the picture: if this narrow spot were open, how much would arrive? Often a short piece in the right place does as much as a long one.
+
+**Source.** From PubMed, abstract only: [Dai and others 2023](https://doi.org/10.1002/ccd.30635), 329 arteries; the forecast agreed well with what was measured afterwards. See also 5za, which finds the narrow spot: it is nearly always at the village end.
+
+**Here (a method, a suggestion).** Friends come to visit, and somebody has a car. At which station should they be picked up? For every station within a short drive: the time there, plus the drive. The smallest sum wins.
+
+![Where to pick up five guests](medical-imaging/picked_up.png)
+
+**Tried** (`picked_up.py`, `picked_up_picture.py`): 47 places, 4,000 homes drawn by residents, all trips of an hour and more, average "Overall", Monday to Thursday. Drive: straight line x 1.3 at 45 km/h, and 3 minutes. Stations: at least 12 trains a day.
+
+| Drive at most | Trips that get at least 10 min shorter | By how much (every tenth less / middle / every tenth more) | Average gain: best station | Nearest station |
+|---|---|---|---|---|
+| 10 min | 20% | 11 / 18 / 38 min | 22 min | 16 min |
+| 15 min | 36% | 12 / 22 / 51 min | 28 min | 17 min |
+| 20 min | 48% | 12 / 24 / 62 min | 32 min | 18 min |
+| 30 min | 62% | 13 / 28 / 78 min | 39 min | 18 min |
+
+- **The nearest station is often the wrong one.** That is what one would ask for by habit, and it leaves a third to a half of the gain behind. A little farther lies the line with the fast or frequent trains.
+- **One station does for everybody.** Five guests from five directions, all picked up at the same station, gain only a minute less on average than each at their own best one. So one name is enough as an answer.
+- **Example:** Gerbershausen, five guests from Berlin, München, Köln, Frankfurt and Hamburg: 5 h 52 on average without a lift. The nearest station, Arenshausen, 5 h 03; Eichenberg, three minutes farther by car, 4 h 26.
+- **It works without new data.** The times from the places to every tile are there already; only the stations around the chosen tile are compared. One line on the card would do: "With a lift from Eichenberg (13 min drive): 4 h 26".
+- The other way round it answers "to which station should I drive?" for whoever lives in the village; the times "from" the tile were not tried.
+
+**Where it breaks down**
+- The drive is a rough guess without roads. A river or a mountain in between makes it wrong; the card must say "about".
+- The driver spends the drive twice, there and back, and that is not counted.
+- Averages include the wait for a next bus. Guests who plan by the timetable gain less.
+- The guests arrive at different times; one lift for all works only if they come together.
+- Some buses are marked as trains in the timetables (seen in Dinkelsbühl). Without the check "at least 12 trains, and more trains than buses" they appear as stations.
+- The map is about bus and train. Whether a car belongs on it at all is for the owner to say.
 
 ## 6. Tried and dropped
 
@@ -1261,7 +1295,9 @@ Searched in English, Chinese (few-view CT with an earlier picture as the base: f
 | Moving pictures from a rarely renewed fine part and an often renewed coarse one ("keyhole") | one search, no abstract read | the same as keeping the finished detail, worked on elsewhere |
 | Skin marks: the "ugly duckling" | one search, no abstract read | the tile unlike its neighbours: ideas 1 and 5l |
 | Rehabilitation; maps of the way to emergency rooms | one search each, nothing | open |
-| Narrow spots in the arteries of the heart (pullback) | three short searches, one in Chinese; six abstracts | idea 5za |
+| Narrow spots in the arteries of the heart (pullback; trying the repair out beforehand) | three short searches, one in Chinese; seven abstracts | ideas 5za and 5zb |
+| Showing blood flow as a film (view sharing) | three abstracts from PubMed ([2011](https://doi.org/10.1016/j.ejrad.2010.04.020), [2012](https://doi.org/10.1002/jmri.23640), [2024](https://doi.org/10.1016/j.mri.2024.02.011)) | nothing new: neighbouring moments share their measurements, here the hours do so already |
+| Walking again (rehabilitation), slides under the scanner, in Chinese | one search each | no usable hit |
 | Microscopes that choose what to look at | two abstracts from PubMed ([2025](https://doi.org/10.1038/s41467-025-67848-5), [2026](https://doi.org/10.1038/s41467-025-68168-4)) | watch gently, look closely only when something happens. Here: `ideas/games-film.md` (3, 10) already sharpens only where a colour could change |
 | Seeing with few points of light (implants) | two abstracts from PubMed ([2026](https://doi.org/10.1088/1741-2552/aec048), [2020](https://doi.org/10.1088/1741-2552/abaf2e)) | the thing looked at drawn in full, the rest as faint edges: a small gain with eight people. Nothing to test yet |
 | How fast an illness arrives (effective distance) | one abstract from PubMed ([2020](https://doi.org/10.1103/PhysRevE.102.042301)) | nothing new: distance measured by traffic, which the map already is; forecasts were worse than first reported |
