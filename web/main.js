@@ -1,7 +1,7 @@
 // The page: places, switches, dayparts, search, and the wiring between the map, the calculations and the colours.
 import { settings, KINDS_OF_DAY, DIRECTIONS, TICKET_MODES, TRIALS, ACROSS_PLACES } from "./settings.js";
 import { createPlaceTimes } from "./several.js";
-import { compareNumbersOf, COMPARE_BORDERS, COMPARE_COLOURS } from "./compare.js";
+import { compareNumbersOf, COMPARE_BEYOND_COLOUR, COMPARE_BORDERS, COMPARE_COLOURS } from "./compare.js";
 import { DOWNLOAD_FAILED, downloadJson, downloadReadyMade, fetchDataFile, loadManifest, onTrickling, removeOutdatedDataFiles } from "./data.js";
 import { loadCountryIndex, countryFilesOf, countryAt, loadOutlinesAt, describeCountries, loadCanonicalStations, partOfTile, areApart, countriesApart, withCountriesBetween, withoutCountry, expectedMegabytes } from "./countries.js";
 import { readCountryChoice, keepCountryChoice, keepForNextStart, markCountriesBusy } from "./countrychoice.js";
@@ -229,8 +229,8 @@ function renderCompareLegend() {
   if (!here) { box.textContent = ""; return; }
   if (!box.childElementCount) {
     const border = (minutes) => "<span>" + (Math.abs(minutes) < 60 ? Math.abs(minutes) : Math.abs(minutes) / 60 + " h") + "</span>";
-    box.innerHTML = "<div id=\"compareScale\"><div class=\"compareWords\"><span>shorter</span><span>about the same</span><span>longer</span></div><div class=\"legendBar\">" + COMPARE_COLOURS.map((colour) => "<span style=\"background:" + colour + "\"></span>").join("") +
-      "</div><div class=\"legendEnds\" style=\"justify-content:space-evenly\">" + COMPARE_BORDERS.map(border).join("") + "</div></div><button id=\"compareEnd\" type=\"button\" class=\"quiet\">End comparison</button>";
+    box.innerHTML = "<div id=\"compareScale\"><div class=\"compareSteps\"><div class=\"compareWords\"><span>shorter</span><span>about the same</span><span>longer</span></div><div class=\"legendBar\">" + COMPARE_COLOURS.map((colour) => "<span style=\"background:" + colour + "\"></span>").join("") +
+      "</div><div class=\"legendEnds\" style=\"justify-content:space-evenly\">" + COMPARE_BORDERS.map(border).join("") + "</div></div><div class=\"compareBeyond\"><div class=\"compareWords\"><span>" + settings.noConnectionLabel + "</span></div><div class=\"legendBar\"><span style=\"background:" + COMPARE_BEYOND_COLOUR + "\"></span></div></div></div><button id=\"compareEnd\" type=\"button\" class=\"quiet\">End comparison</button>";
     element("compareEnd").onclick = () => compareWith(null);
   }
   element("compareScale").hidden = !isComparing();
@@ -260,7 +260,7 @@ function showValues(quietly) {
     }
     for (let tile = 0; tile < tileValues.length; tile++) { const value = tileValues[tile]; if (value !== value) { if (!tilesNotYet || !tilesNotYet[tile]) tilesWithoutConnection++; } else { if (value < smallestValue) smallestValue = value; if (value > largestValue) largestValue = value; } }
   } else tileValues = null;
-  colouredTiles = !tileValues ? null : isComparing() ? compareNumbersOf(tileValues, hereValue(), NOT_YET_NUMBER + 1, ALL_COLOURS.length - 1) : colourNumbersOf(tileValues);
+  colouredTiles = !tileValues ? null : isComparing() ? compareNumbersOf(tileValues, hereValue(), NOT_YET_NUMBER + 1) : colourNumbersOf(tileValues);
   if (tilesNotYet) for (let tile = 0; tile < tiles.count; tile++) if (tilesNotYet[tile]) colouredTiles[tile] = NOT_YET_NUMBER;
   drawHexagons(!quietly); renderSelection();
 }
@@ -677,8 +677,9 @@ function filteredTiles() {
   filteredFor = { values: tileValues, within, numbers };
   return numbers;
 }
-// The colours behind the numbers: the scale, "no connection", the grey beyond the filter, "not calculated yet", the steps of a comparison.
-const SHOWN_COLOURS = [...ALL_COLOURS, settings.filterRestColour, settings.notCalculatedYetColour, ...COMPARE_COLOURS];
+// The colours behind the numbers: the scale, "> 24 h", the grey beyond the filter, "not calculated yet"; then those of a
+// comparison: "> 24 h" there, and its steps.
+const SHOWN_COLOURS = [...ALL_COLOURS, settings.filterRestColour, settings.notCalculatedYetColour, COMPARE_BEYOND_COLOUR, ...COMPARE_COLOURS];
 function shownColours() { return SHOWN_COLOURS; }
 const timeText = (minutes) => (minutes < 60 ? minutes + " min" : minutes % 60 ? Math.floor(minutes / 60) + " h " + (minutes % 60) + " min" : minutes / 60 + " h");
 // While the map moves: at most once per frame, and with a pause twice as long as the last painting took.
@@ -700,7 +701,7 @@ function renderLegend() {
   title.textContent = (isComparing() ? "Compared with " + here.name + " (" + minutesText(hereValue()) + ") · " : "") + (longestShown() ? "Longest trip · " : "") + (state.direction === "to" ? "To your places" : "From your places") + " · " + kindLabel(state.kindOfDay) + " · " + daypartText + ticketText(state.ticketMode);
   // The scale is fixed, so it is drawn once: one bar per range with its shades, the end values underneath.
   if (!scale.childElementCount) {
-    for (const range of COLOUR_RANGES) {
+    for (const range of [...COLOUR_RANGES, { name: "beyond", label: settings.noConnectionLabel, borders: [], colours: [NO_CONNECTION_COLOUR] }]) {
       const part = document.createElement("div"); part.className = "legendRange"; part.dataset.range = range.name;
       const bar = document.createElement("div"); bar.className = "legendBar";
       for (const colour of range.colours) { const field = document.createElement("span"); field.style.background = colour; bar.append(field); }
@@ -724,7 +725,6 @@ function renderLegend() {
   if (filterInForce()) parts.unshift("<b>Within " + timeText(filterInForce()) + ".</b> <span class=\"swatch\" style=\"background:" + settings.filterRestColour + "\"></span> everything beyond.");
   if (homePreviewShown()) parts.push("Germany shows the ready-made result, which leaves out trips through " + (isEverywhere() ? "other countries" : countryNames(countries.keys)) + "; the values with them are being calculated. <span class=\"swatch\" style=\"background:" + settings.notCalculatedYetColour + "\"></span> not calculated yet.");
   if (countedJobs.length < wanted) parts.push("So far " + countedJobs.length + " of " + wanted + " places are in.");
-  if (tilesWithoutConnection) parts.push("<span class=\"swatch\" style=\"background:" + NO_CONNECTION_COLOUR + "\"></span> no connection within 24 hours.");
   note.innerHTML = parts.join(" ");
 }
 
@@ -1070,12 +1070,13 @@ function keepTrials() {
 }
 const trialChoice = (key) => trial.choices[key];
 const trialFragmentPart = () => (trial.on ? "trials=1" + trialsChosen().map((entry) => "&" + entry.key + "=" + trial.choices[entry.key]).join("") : "");
-// After a choice, a link or a reset. before: the choices until now.
-function trialsChanged(before) {
+// After a choice, a link or a reset. before: the choices until now. byLink: the address may also name a list or countries;
+// it is left alone here, and rewritten by the one who opens those (setUpLists).
+function trialsChanged(before, byLink = false) {
   const changed = TRIALS.filter((entry) => trial.choices[entry.key] !== before[entry.key]);
-  keepTrials(); followAddress();
+  keepTrials(); if (!byLink) followAddress();
   // While the page loads the address does not follow yet; an older choice in it would win over this one after the reload.
-  if (!addressFollows) {
+  if (!addressFollows && !byLink) {
     const parts = new URLSearchParams(location.hash.slice(1)); for (const entry of TRIALS) parts.delete(entry.key);
     try { history.replaceState(null, "", location.pathname + location.search + (parts.size ? "#" + parts : "")); } catch (error) { /* the address stays as it is */ }
   }
@@ -1377,7 +1378,7 @@ function valueLines(tile, detailed) {
   if (tilesNotYet && tilesNotYet[tile]) return ["calculating…"];
   const value = tileValues[tile], many = countedJobs.length > settings.placesNamedPerTile;
   // The number is a mean over many departures, not one journey: the card and the tooltip say so beside it.
-  lines.push("<b>" + minutesText(value) + "</b>" + (value === value ? (longestShown() ? " for the longest trip, on average" : " on average") + (nightCounts() ? ", nights included" : nightIsApart() ? " by day" : "") : " within 24 hours"));
+  lines.push("<b>" + minutesText(value) + "</b>" + (value === value ? (longestShown() ? " for the longest trip, on average" : " on average") + (nightCounts() ? ", nights included" : nightIsApart() ? " by day" : "") : ""));
   if (differenceLine(tile)) lines.push(differenceLine(tile));
   if (detailed && nightLineOf(tile)) lines.push(nightLineOf(tile));
   if (placeTimesReady() && (!many || detailed)) {
@@ -1588,7 +1589,7 @@ function renderFilter() {
   const runs = [];                                                                   // neighbouring stops of one colour form one stretch of the track
   choices.forEach((end, number) => { const colour = colourOfEnd(end), last = runs[runs.length - 1]; if (last && last.colour === colour) last.to = number + 1; else runs.push({ colour, from: number, to: number + 1 }); });
   slider.style.setProperty("--track", choices.length < 2 ? settings.notCalculatedYetColour : "linear-gradient(to right, " + runs.map((run) => run.colour + " " + (100 * run.from / choices.length).toFixed(2) + "% " + (100 * run.to / choices.length).toFixed(2) + "%").join(", ") + ")");
-  element("filterValue").textContent = choices.length < 2 ? "" : within ? "within " + timeText(within) : "all (up to " + timeText(choices[choices.length - 1]) + ")";
+  element("filterValue").textContent = choices.length < 2 ? "" : within ? "within " + timeText(within) : tilesWithoutConnection ? "all" : "all (up to " + timeText(choices[choices.length - 1]) + ")";
   slider.oninput = () => { const chosen = filterChoices()[Number(slider.value)]; state.filterMinutes = Number(slider.value) >= Number(slider.max) ? 0 : chosen; persist(); renderFilter(); drawHexagons(true); };
 }
 // Complete sums that are still waiting to be kept are kept before the view changes: the visitor may well come back to them.
@@ -1725,7 +1726,7 @@ async function start() {
   });
 
   renderTrials(); renderCoarseNote(); placePanelParts(); narrowScreen.addEventListener("change", placePanelParts);
-  addEventListener("hashchange", () => { const before = trial.choices; readTrials(); trialsChanged(before); if (searchIsReady && new URLSearchParams(location.hash.slice(1)).has("trials")) tellTrials(); });
+  addEventListener("hashchange", () => { const before = trial.choices; readTrials(); trialsChanged(before, true); if (searchIsReady && new URLSearchParams(location.hash.slice(1)).has("trials")) tellTrials(); });
   if (isEverywhere()) {
     mapView.map.setMinZoom(settings.everywhereLeastZoom);
     if (!choice.afterStart) showAllCountries();

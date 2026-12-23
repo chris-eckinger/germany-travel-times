@@ -20,14 +20,14 @@ async function run(browser, size) {
   // What the page shows, and the same worked out here from the values alone.
   const look = () => page.evaluate(([lat, lon]) => {
     const { allValues, colouring, tileAtPoint } = window.germanyTravelTimes, list = allValues(), numbers = colouring().numbers, shown = colouring().colours, here = list[tileAtPoint(lat, lon)], borders = [-120, -60, -30, -10, 10, 30, 60, 120], steps = shown.slice(-9);
-    let wrong = 0, shorter = 0, longer = 0;
+    let wrong = 0, shorter = 0, longer = 0, beyond = 0;
     for (let tile = 0; tile < list.length; tile++) {
-      const difference = list[tile] - here; if (difference !== difference) continue;
+      const difference = list[tile] - here; if (difference !== difference) { if (shown[numbers[tile]] !== "#a3a29c") wrong++; beyond++; continue; }
       if (difference < 0) shorter++; else if (difference > 0) longer++;
       if (shown[numbers[tile]] !== steps[borders.filter((border) => difference >= border).length]) wrong++;
     }
     const visible = (id) => { const box = document.getElementById(id); return Boolean(box && box.offsetParent); };
-    return { wrong, shorter, longer, here, title: document.getElementById("legendTitle").textContent, card: document.getElementById("selectionValues").innerText, button: visible("compareButton"), scale: visible("legendScale"), compareScale: visible("compareScale"), end: visible("compareEnd"), filter: Boolean(document.querySelector(".filterRow").offsetParent), marks: document.querySelectorAll(".hereBadge").length };
+    return { wrong, beyond, shorter, longer, here, title: document.getElementById("legendTitle").textContent, card: document.getElementById("selectionValues").innerText, button: visible("compareButton"), scale: visible("legendScale"), compareScale: visible("compareScale"), end: visible("compareEnd"), filter: Boolean(document.querySelector(".filterRow").offsetParent), marks: document.querySelectorAll(".hereBadge").length };
   }, HERE);
   const picture = (name) => (pictures ? page.screenshot({ path: path.join(pictures, "compare-" + size + "-" + name + ".png") }) : null);
 
@@ -39,7 +39,7 @@ async function run(browser, size) {
   await page.waitForTimeout(500); const offered = await look(); await picture("before");
   check(size, "with the trial the card offers it, the map is as before", offered.button && offered.scale && !offered.end);
   await page.click("#compareButton"); await page.waitForTimeout(1200); const on = await look(); await picture("on");
-  check(size, "every tile has the step of its difference", on.wrong === 0 && on.shorter > 0 && on.longer > 0, on.shorter + " shorter, " + on.longer + " longer, " + on.wrong + " wrong");
+  check(size, "every tile has the step of its difference", on.wrong === 0 && on.shorter > 0 && on.longer > 0, on.shorter + " shorter, " + on.longer + " longer, " + on.beyond + " beyond 24 h, " + on.wrong + " wrong");
   check(size, "the legend names the tile and its time, with a scale of its own", /^Compared with .+ \(.+\) · /.test(on.title) && on.compareScale && !on.scale && !on.filter && on.marks === 1, on.title);
   check(size, "the button is gone while its own tile is selected", !on.button && on.end);
   await tap(OTHER); const other = await look(); await picture("other");
