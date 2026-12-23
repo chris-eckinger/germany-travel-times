@@ -79,10 +79,12 @@ weekday instead of 43,851, largest region 2.35 million rides instead of 2.64, st
 
 **19 countries with Great Britain and France** (`docs/` of `3d0e065`, 875,623 stations, 56,065,969 rides on a weekday, 10,531,087 tiles): 45 regions, 14.3 MB for the weekday, 297,836 rides in the shared table. Every 40th tile, both directions, 24 hours,
 no value different: Emmerich, Frankfurt, London, Paris, Zittau. London is a region of 5.1 million rides, because 10,739 stations there hang together by walks; one search in it takes 0.5 to 1.0 s instead of 0.1 to 0.2 s.
-From the marks in `marks-19-countries/` (weekday, all connections) the files are made and checked in about four minutes, in a checkout with that `docs/`:
+**All four kinds of day, with and without D-Ticket**, shared between two machines and put together: 20.7 MB (shared tables 1.10 MB and, for the ticket, 0.30 MB). The same five places, both directions, all eight combinations: 80 comparisons, no value different.
+From the marks in `marks-19-countries/` the files are made and checked in about ten minutes (weekday alone: about three), in a checkout with that `docs/`:
 
-    MARKS=$PWD/marks-19-countries REGIONS=$PWD/regions-19-countries.bin ./prepare.sh <new work folder> <site folder> weekday all
+    MARKS=$PWD/marks-19-countries REGIONS=$PWD/regions-19-countries.bin ./prepare.sh <new work folder> <site folder> weekday,friday,saturday,sunday all,deutschlandticket
 
+Time on one machine with 4 cores: one kind of day 10 to 14 minutes for all connections, 2 to 4 with the ticket. Not tested with 19 countries: the real page with all tiles, a phone.
 The longest step, shared between machines: `share_marks.sh`, one kind of day each; its results go into `MARKS`.
 
 Limits: at most 1,000,000 stations per region (now 50,666, with 19 countries 64,521 in Finland; the page numbers them with 16 bits up to 65,536 and with 32 above) and 255 regions, checked by `part2.py` and `build.cpp`. The engine's limit of 1,048,576 stations does not matter here, since an engine
