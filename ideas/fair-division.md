@@ -578,7 +578,7 @@ Leaving between 0 and 1 h with at most 30 minutes more than by day works for 33%
 
 Eight minutes on the average, almost eight hours for the last to arrive. Leaving at 16:00 it is Saturday 5:42 against Friday 23:24.
 
-**Test** (`weekend.c`, `weekend_places.py`, `weekend_read.py`). Timetables of 21 countries (without Austria, Switzerland, Italy south of Trento, Poland), real departures of Friday, Saturday and Sunday, 30 cities, 60,000 sampled tiles; up to 300 different groups per row, at least three countries each. "All there" = by Friday midnight:
+**Test** (`weekend.c`, `weekend_places.py`, `weekend_read.py`). Timetables of Germany and 19 other countries, South Tyrol and Trentino (without Austria, Switzerland, Poland and the rest of Italy), real departures of Friday, Saturday and Sunday, 30 cities, 60,000 sampled tiles; up to 300 different groups per row, at least three countries each. "All there" = by Friday midnight:
 
 | Group | Leaves at | Possible somewhere | At the best average | At "Short and fair" | At the shortest longest trip |
 |---|---|---|---|---|---|
@@ -618,7 +618,7 @@ Between the 30 cities, average (leaving at any time from 6:00 to 20:00, morning 
 
 Berlin to Paris: 10.8 h on average, 8.4 h when leaving between 6:00 and 7:00, 14.9 h between 15:00 and 16:00, because one then waits for the next morning somewhere. Nobody plans a long trip for "any time of day", so a visitor who compares the figure with a booking site will think the map is wrong.
 
-- **The meeting place hardly changes:** with best hours instead of averages, the place chosen by the average loses over 15 minutes in 0 to 8% of the groups, over 30 minutes in none. So the colours may stay.
+- **The meeting place hardly changes:** with best hours instead of averages, the place chosen by the average loses over 15 minutes in 1 to 4% of the groups, over 30 minutes in under 1%. So the colours may stay.
 - **Suggestion:** from about 4 hours on, one more figure per person in the card: "Berlin 10 h 48, leaving at 6: 8 h 24". It comes from the hourly values the page has. No new calculation.
 
 ## Looked at and dropped
@@ -681,4 +681,4 @@ In `fair-division/`; needs `numpy`, `matplotlib`, a C compiler and Playwright.
 8. The shorter search (section 17): `node --max-old-space-size=12000 day-only/bench.mjs <inputs of step 7> ../../docs/data/<engine>.wasm weekday 5 34,36 <tile>,<tile>` (about 10 minutes with four cuts and four places).
 9. The next job (section 18): build `workplaces.c` like `last_way.c`, draw homes and workplaces with `draw_jobs.py`, run it with the output name `m` (7 minutes on 4 processors), then `python3 next_job.py <folder>`.
 10. People within an hour (section 18): `people_homes.py`, then `people.c` (built like `workplaces.c`, 6 minutes on 4 processors), then `people_read.py`; the usage is in the first lines of each.
-11. A weekend together (section 19): `dump.mjs` and `wide_engine.py` from `prototype/always-on` (branch `claude/always-on-timetables`) for the timetables, then `weekend_places.py`, `weekend.c` (5 minutes with 3 processes, about 12 GB), `weekend_read.py`, `weekend_formula.py`, `weekend_picture.py`; the usage is in the first lines of each.
+11. A weekend together (section 19): `dump.mjs` and `wide_engine.py` from `prototype/always-on` (branch `claude/always-on-timetables`) for the timetables, then `weekend_places.py`, `weekend.c` (5 minutes with 3 processes on a computer with 15 GB of memory), `weekend_read.py`, `weekend_formula.py`, `weekend_best_hour.py`, `weekend_picture.py`; the usage is in the first lines of each.
