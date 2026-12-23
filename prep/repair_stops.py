@@ -12,6 +12,8 @@ before or after a stop called "beside" and at most "within_seconds" from it. The
   "calls": {name: seconds, ...}         single calls are too early or too late, on trips coming from "beside": each named call of the trip moves,
                                         of "stop" itself only the one found. For minutes that are missing on one ride and too many
                                         on the next: the calls around stay. A trip without room for it stays as it is, and is counted
+  "spread_to": name                     on trips coming from "beside": the minutes between "beside" and the next call at this stop are shared
+                                        out by distance over the calls between. The two ends keep their times
   "leave_out": "this call" or [name, ...]   no right place or time is known: those trips no longer make this call, or no longer call at
                                         these stops, so nobody can get on or off there; the vehicle still runs through. Without "beside"
                                         only "this call": no trip calls at the stop any more
@@ -19,13 +21,19 @@ The repairs are done in the order of the file, each on what the ones before have
 Station numbers stay as they were without the repairs, so that finished links still fit: build_stations.py keeps a station that has lost its
 last call (it is in the file, nothing stops there) and puts a moved one in its old place in the order. For that the tables repaired_calls
 (calls left out) and repaired_positions (positions before) are left in the database.
+"spread": [{"line", "operator", "why"}] beside "repairs" is for lines with a time only every few stops: spread_times.py.
 A repair that finds nothing is said aloud: the publisher may have corrected it, then it can go.
 """
 import json
+import math
 import os
 import sys
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
 import duckdb
+
+from spread_times import concerns, share_out, spread
 
 connection = duckdb.connect(sys.argv[1])
 connection.execute(f"PRAGMA memory_limit='{os.environ.get('PREP_MEMORY', '4GB')}'")
@@ -79,6 +87,22 @@ for repair in repairs:
         changed = connection.execute("""UPDATE stop_times SET arrival_seconds = m.arrives, departure_seconds = m.leaves FROM moved m
             WHERE m.moves AND stop_times.trip_id = m.trip_id AND stop_times.stop_sequence = m.stop_sequence RETURNING stop_times.trip_id""").fetchall()
         done = f"{len(changed)} calls moved on {len(set(changed))} trips" + (f"; {len(set(tight))} trips have no room for it and stay" if tight else "")
+    elif "spread_to" in repair:
+        trips, changed = {}, []
+        for trip, *call in connection.execute("""SELECT t.trip_id, t.stop_sequence, t.arrival_seconds, t.departure_seconds, s.stop_lat::DOUBLE, s.stop_lon::DOUBLE, s.stop_name,
+                (t.trip_id, t.stop_sequence) IN (SELECT trip_id, stop_sequence FROM found WHERE comes_from) FROM stop_times t JOIN stops s USING(stop_id)
+                WHERE t.trip_id IN (SELECT trip_id FROM found WHERE comes_from) ORDER BY 1, 2""").fetchall():
+            trips.setdefault(trip, []).append(call)
+        for trip, calls in trips.items():
+            for index in [index for index, call in enumerate(calls) if call[6]]:
+                last = next(later for later in range(index + 1, len(calls)) if calls[later][5] == repair["spread_to"])
+                assert all(call[1] == call[2] for call in calls[index:last]), f"{name}: a wait inside the stretch"
+                stretch, start = calls[index - 1:last + 1], calls[index - 1][2]
+                kilometres = [math.hypot((b[3] - a[3]) * 111.195, (b[4] - a[4]) * 111.195 * math.cos(math.radians(a[3]))) for a, b in zip(stretch, stretch[1:])]
+                changed += [(start + seconds, start + seconds, trip, call[0]) for call, seconds in zip(calls[index:last], share_out(calls[last][1] - start, kilometres))]
+        if changed:
+            connection.executemany("UPDATE stop_times SET arrival_seconds = ?, departure_seconds = ? WHERE trip_id = ? AND stop_sequence = ?", changed)
+        done = f"{len(changed)} calls spread on {len(trips)} trips"
     else:
         if repair["leave_out"] == "this call":
             changed = connection.execute("DELETE FROM stop_times WHERE (trip_id, stop_sequence) IN (SELECT trip_id, stop_sequence FROM found) RETURNING trip_id, stop_id").fetchall()
@@ -93,3 +117,19 @@ for repair in repairs:
     print(f"  {name}{f' beside {beside}' if beside else ''}: {done}")
     if not changed:
         print(f"  NOTHING FOUND for {name}: is the repair still needed?")
+for entry in [entry for path in sys.argv[2:] if os.path.exists(path) for entry in json.load(open(path, encoding="utf-8")).get("spread", [])]:
+    rows = connection.execute("""SELECT t.trip_id, t.stop_sequence, t.arrival_seconds, t.departure_seconds, s.stop_lat::DOUBLE, s.stop_lon::DOUBLE FROM stop_times t JOIN stops s USING(stop_id)
+        WHERE t.trip_id IN (SELECT trip_id FROM trips JOIN routes USING(route_id) JOIN agency USING(agency_id) WHERE route_short_name = ? AND agency_name = ?) ORDER BY 1, 2""", [entry["line"], entry["operator"]]).fetchall()
+    trips, changed = {}, []
+    for row in rows:
+        trips.setdefault(row[0], []).append(row)
+    for calls in trips.values():
+        arrives, leaves = [row[2] for row in calls], [row[3] for row in calls]
+        if concerns(arrives, leaves):
+            kilometres = [math.hypot((b[4] - a[4]) * 111.195, (b[5] - a[5]) * 111.195 * math.cos(math.radians(a[4]))) for a, b in zip(calls, calls[1:])]
+            changed.append([(arrive, leave, row[0], row[1]) for row, arrive, leave in zip(calls, *spread(arrives, leaves, kilometres))])
+    if changed:
+        connection.executemany("UPDATE stop_times SET arrival_seconds = ?, departure_seconds = ? WHERE trip_id = ? AND stop_sequence = ?", [row for trip in changed for row in trip])
+        print(f"  line {entry['line']} of {entry['operator']}: {len(changed)} trips spread")
+    else:
+        print(f"  NOTHING FOUND for line {entry['line']} of {entry['operator']}: is it still needed?")
