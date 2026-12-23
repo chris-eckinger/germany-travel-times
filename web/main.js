@@ -12,6 +12,7 @@ import { openResultStore, dataVersionOf, shortHash, listKeyOf } from "./storage.
 import { decodeSums } from "./compact.js";
 import { decodeListFile, isListFile } from "./listfile.js";
 import { createMapView, CREDITS, GERMAN_CREDITS } from "./mapview.js";
+import { createHexagonLayer } from "./hexagonlayer.js";
 import { search, loadStations } from "./search.js";
 import { KNOWN_GAPS, TICKET_COUNTRIES } from "./coverage.js";
 
@@ -580,21 +581,47 @@ function lookForLargeTiles() {
 // Paints the tiles of the visible part of the map and a margin around it. whileMoving: the map is still being dragged or
 // zoomed; then a small change of zoom alone is no reason to paint again, as the picture is stretched with the map.
 let waitingColours = null, lastPaintEnd = 0, lastPaintMilliseconds = 0;
-function drawHexagons(evenIfUnmoved, whileMoving) {
-  if (!mapView || !tiles) return;
-  const visible = mapView.box(0), zoom = mapView.map.getZoom();
-  const zoomFits = drawn && (whileMoving ? Math.abs(drawn.zoom - zoom) < settings.zoomChangeThatRepaintsWhileMoving : drawn.zoom === zoom);
-  if (!evenIfUnmoved && zoomFits && visible.west >= drawn.box.west && visible.east <= drawn.box.east && visible.south >= drawn.box.south && visible.north <= drawn.box.north) return;
-  const box = mapView.box(settings.paintedMarginShare), start = performance.now();
+// What to paint now: a colour number per tile, the colours behind the numbers, and which tiles wait for values of their own.
+function coloursNow() {
   // Without values (no place chosen yet, or the first result still being calculated): every tile in a pale grey.
   // Until the values are there, the colours of the last visit stand in for them if they were kept for this very view.
   const kept = pictureOfLastVisit(), waiting = !tileValues && !kept;
   if (waiting && !waitingColours) waitingColours = new Uint8Array(tiles.count);
-  const tileColours = waiting ? waitingColours : kept || filteredTiles(), COLOUR_LIST = waiting ? [settings.notCalculatedYetColour] : shownColours();
+  return { numbers: waiting ? waitingColours : kept || filteredTiles(), colourList: waiting ? [settings.notCalculatedYetColour] : shownColours(), waitsForValues: refinement ? refinement.isWaiting : null };
+}
+// The graphics processor holds the tiles and draws them for every picture of the map: moving the map then needs no work from
+// the page, and new colours are one byte per tile. Where that fails, the canvas below takes over for the rest of the visit.
+let graphics = null, graphicsTiles = null, graphicsShown = null, graphicsFailure = "";
+function drawByGraphics(evenIfUnmoved) {
+  const start = performance.now();
+  if (graphicsTiles !== tiles) {
+    const made = createHexagonLayer(mapView.map, tiles, tileHeights(tiles), (tile) => cornersOf(tiles.levels[0], tile), (tile) => parentCornersOf(tiles, tile), { opacity: mapView.pictureOpacity(),
+      lines: { fromZoom: settings.tileLines.fromZoom, cssWidth: settings.tileLines.cssWidth, rgba: settings.tileLines.colour.match(/[\d.]+/g).map((part, index) => (index < 3 ? part / 255 : Number(part))) },
+      onFailure: (reason) => { if (graphics !== made) return; graphicsFailure = reason; leaveGraphics(); drawHexagons(true); } });
+    graphics = made; graphicsTiles = tiles; graphicsShown = null;
+    mapView.useGraphicsLayer(made.layer);
+  }
+  const now = coloursNow(), box = mapView.box(0), tilesNow = tiles;
+  drawn = { box, zoom: mapView.map.getZoom(), levelNumber: 0, get count() { return tilesInBox(tilesNow, box.west, box.south, box.east, box.north).length; } };
+  if (!evenIfUnmoved && graphicsShown === now.numbers) return;
+  graphics.setColours(now.numbers, now.colourList, now.waitsForValues); graphicsShown = now.numbers;
+  lastPaintEnd = performance.now(); lastPaintMilliseconds = lastPaintEnd - start;
+  renderLegend();
+}
+function leaveGraphics() { graphics = graphicsTiles = graphicsShown = null; mapView.useGraphicsLayer(null); }
+function drawHexagons(evenIfUnmoved, whileMoving) {
+  if (!mapView || !tiles) return;
+  if (!graphicsFailure && trialChoice("drawing") === "graphics") { drawByGraphics(evenIfUnmoved); return; }
+  if (graphics) leaveGraphics();
+  const visible = mapView.box(0), zoom = mapView.map.getZoom();
+  const zoomFits = drawn && (whileMoving ? Math.abs(drawn.zoom - zoom) < settings.zoomChangeThatRepaintsWhileMoving : drawn.zoom === zoom);
+  if (!evenIfUnmoved && zoomFits && visible.west >= drawn.box.west && visible.east <= drawn.box.east && visible.south >= drawn.box.south && visible.north <= drawn.box.north) return;
+  const box = mapView.box(settings.paintedMarginShare), start = performance.now();
+  const { numbers: tileColours, colourList: COLOUR_LIST, waitsForValues } = coloursNow();
   let count;
   // Small tiles are stamped into the picture; larger ones are drawn as hexagons, with outlines when zoomed in far.
   // Small tiles without values of their own yet are painted as the large tile they come from, whose middle the first of the seven has.
-  const waitsForValues = refinement && refinement.isWaiting, isFirstOfSeven = (tile) => ((tiles.low[tile] >>> 18) & 7) === 0;
+  const isFirstOfSeven = (tile) => ((tiles.low[tile] >>> 18) & 7) === 0;
   if (mapView.hexagonPixels(box, tiles.resolution) < settings.narrowestHexagonPixels) {
     let numbers = tileColours, kinds = tiles.isFine, colours = COLOUR_LIST;
     if (waitsForValues) {
@@ -632,6 +659,12 @@ function drawHexagons(evenIfUnmoved, whileMoving) {
   drawn = { box, zoom, levelNumber: 0, count };
   lastPaintEnd = performance.now(); lastPaintMilliseconds = lastPaintEnd - start;
   renderLegend();
+}
+// The hexagons as they are painted, without the map around them (for the checks): { width, height, data }.
+function shownPicture() {
+  if (graphics) { const { width, height, all } = graphics.pixels(); return { width, height, data: new Uint8ClampedArray(all.buffer) }; }
+  const canvas = mapView.hexagonCanvas;
+  return canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height);
 }
 // All times the filter slider could stop at (finer than the borders of the colour steps).
 function filterStops() {
@@ -1732,12 +1765,13 @@ async function start() {
     valueOfTile: (tile) => (tileValues ? tileValues[tile] : null), hourlyMinutes: (placeNumber, tile) => { const job = countedJobs[placeNumber], hours = job && (calculations.hoursInMemory(job, tile) || (calculations.watched.tile === tile && calculations.watched.hours.get(calculations.keyOf(job)))); return hours ? Array.from(hours) : null; },
     store, allValues: () => tileValues, tilesAhead: () => tilesAheadCount, tilesNotYet: () => (tilesNotYet ? tilesNotYet.reduce((sum, mark) => sum + mark, 0) : 0), tilesInViewFirst,
     countedPlaces: () => countedJobs.length, shares: () => Array.from(shares || []), isCombining: () => combining,
+    drawsBy: () => (graphics ? "graphics" : "canvas"), graphicsFailure: () => graphicsFailure, graphicsStatistics: () => graphics && graphics.statistics, shownPicture,
     showsLastPicture: () => Boolean(pictureOfLastVisit()), pictureIsKept: () => Boolean(pictureKeptAs) && pictureKeptAs === pictureName(),
     drawn: () => drawn, map: mapView.map, linkToShownList, tileAtPoint: (latitude, longitude) => tileAt(tiles, latitude, longitude), trialChoice, tileSetOfVisit: () => tileSetOfVisit, lastPaintMilliseconds: () => lastPaintMilliseconds,
     // names the picture as it is painted: equal texts mean equal pixels
-    pictureMark: () => { const canvas = mapView.hexagonCanvas, pixels = new Uint32Array(canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height).data.buffer); let mark = 7; for (let at = 0; at < pixels.length; at++) mark = Math.imul(mark ^ pixels[at], 16777619); return canvas.width + "x" + canvas.height + ":" + (mark >>> 0); },
+    pictureMark: () => { const canvas = shownPicture(), pixels = new Uint32Array(canvas.data.buffer); let mark = 7; for (let at = 0; at < pixels.length; at++) mark = Math.imul(mark ^ pixels[at], 16777619); return canvas.width + "x" + canvas.height + ":" + (mark >>> 0); },
     // share of the hexagon picture that is painted (for the checks)
-    paintedShare: () => { const canvas = mapView.hexagonCanvas, pixels = canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height).data; let painted = 0, looked = 0; for (let at = 3; at < pixels.length; at += 4 * 97) { looked++; if (pixels[at] > 0) painted++; } return painted / looked; }, backgroundAvailable: () => backgroundAvailable };
+    paintedShare: () => { const pixels = shownPicture().data; let painted = 0, looked = 0; for (let at = 3; at < pixels.length; at += 4 * 97) { looked++; if (pixels[at] > 0) painted++; } return painted / looked; }, backgroundAvailable: () => backgroundAvailable };
   // The list of countries is asked for only now when none is in use, so that it holds nothing up.
   (countryIndex ? Promise.resolve(countryIndex) : loadCountryIndex(manifest)).then((index) => {
     countryIndex = index; renderCountries();
