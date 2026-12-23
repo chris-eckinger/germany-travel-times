@@ -83,7 +83,12 @@ the stages the train itself was found with the right time, and in the other dire
 crossings only. These results are kept under a fingerprint of exactly that, in numbers that hold inside the region, and taken over when it is the same. The old cut is carried over; a new country
 gets regions of its own. Tested on a weekday, all connections, from 19 countries to 20: Spain new, Norway joined with its neighbours. 26 of 46 regions taken over, all kept results identical to a
 full run; 648 instead of 966 seconds (one run each). The table: 279 million values at 16 places (among them Madrid, Barcelona, San Sebastian, Oslo, Trondheim, Stockholm), no difference.
-The calculation over all regions and the choice of rides run again after every change. New days, walks, links or change times count as a change for the regions they lie in; moved station numbers
+The rides chosen inside unchanged regions are kept as well and are in the table from the start; only what is missing is added. That took the choice from 311 to 90 seconds (one run each), with a
+table of the same size (304,088 rides). Rides that are no longer needed stay in, so the table may grow a little over many updates, until a full run. This version compared again: weekday, 8 places,
+131 million values, and Saturday with the D-Ticket, 4 places, 34 million values, no difference. Cut-off or overwritten files in the store were noticed or did no harm; a single wrong
+byte in a stored file would not be noticed. The command is `trials/regions/update_table.sh`, the way back is an empty store.
+The calculation over all regions (about 340 seconds) runs in full after every change. It starts from every destination, and a changed ride can alter the values of all of them; no cheaper exact way was
+tried. New days, walks, links or change times count as a change for the regions they lie in; moved station numbers
 do not, as long as the order inside the region stays. Another cut changes everything.
 
 **Dividing London.** 10,739 stations there are joined by walks, so they stay in one region of 5.1 million rides a day. Cut into two halves, walks included, 44,838 more rides would cross,

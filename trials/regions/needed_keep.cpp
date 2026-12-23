@@ -4,6 +4,7 @@
 // With KEEP_REGIONS=<folder> the results of every region are kept there and taken over when nothing in the region has changed (then only the calculation over all regions is new).
 // Memory: one region at a time, its arrivals in portions of at most PORTION bytes; rides and arrivals lie in nameless files beside the region file.
 #include "graph.h"
+#include "keep.h"
 #include <dirent.h>
 #include <memory>
 #include <set>
@@ -15,23 +16,6 @@ static void read_at(int file, void *to, size_t bytes, size_t place) { for (size_
 static void write_at(int file, const void *from, size_t bytes, size_t place) { for (size_t done = 0; done < bytes;) { const ssize_t put = pwrite(file, (const char *)from + done, bytes - done, place + done); if (put <= 0) { perror("writing to disk"); exit(1); } done += put; } }
 struct Batch { size_t place; int32_t region, sizes[WIDE]; };                    // in the region's file: the 32 sorted lists of arrivals, then per entry and exit of the region 32 ranks
 
-// Everything the results of a region depend on, in numbers that mean something inside the region only: if this is as it was, so are the arrows and the arrivals.
-struct Fingerprint {
-    uint64_t a = 0x9E3779B97F4A7C15ull, b = 0xC2B2AE3D27D4EB4Full; size_t count = 0;
-    void add(uint64_t x) { count++; a = (a ^ x) * 0xFF51AFD7ED558CCDull; a ^= a >> 32; b = (b + x) * 0x9FB21C651E98DF25ull; b ^= b >> 29; }
-    void add(uint32_t x, uint32_t y) { add((uint64_t)x << 32 | y); }
-    string text() { add(count); char t[40]; snprintf(t, sizeof t, "%016llx%016llx", (unsigned long long)a, (unsigned long long)b); return t; }
-};
-static string fingerprint(const RegionRides &in, const vector<int32_t> &before) {
-    const Window &w = in.w; const Region &region = in.region; Fingerprint f; f.add(2); f.add(region.stations.size(), region.entries.size()); f.add(region.exits.size(), in.rides.size());          // 2: version of the files and rules
-    for (size_t i = 0; i < region.stations.size(); i++) { for (int mode = 0; mode < 4; mode++) f.add(w.change_rows[4 * w.change_row[region.stations[i]] + mode]); f.add(in.walk_first[i + 1]); }
-    for (size_t i = 0; i < in.walk_to.size(); i++) f.add(in.walk_to[i], in.walk_seconds[i]);
-    std::unordered_map<int32_t, int32_t> behind;                                                                                     // stations behind the border: only which are the same, and how long a change takes there
-    for (size_t i = 0; i < in.rides.size(); i++) { const Ride &r = in.rides[i]; int32_t to = r.to; if (in.exit_at[i] >= 0) to = -1 - behind.emplace(r.to, (int32_t)behind.size()).first->second; f.add(r.from, to); f.add(r.departure, r.arrival); f.add(r.segment, r.board | r.alight << 1 | r.mode << 2); }
-    for (int32_t e : region.exits) { const Crossing &c = w.crossings[e]; f.add(before[e], c.next_departure); f.add(w.off(c.ride.to, c.ride.mode), w.extra(c.ride.to)); f.add(in.map[c.ride.segment], behind[c.ride.to]); }
-    for (int32_t e : region.entries) { const Crossing &c = w.crossings[e]; f.add(c.ride.departure, c.ride.arrival); f.add(w.local_number[c.ride.to], in.map[c.next_segment]); f.add(c.ride.alight, c.ride.mode); }
-    return f.text();
-}
 // The file of a region: ranks and lists, then arrows (as places among the region's exits) and the table of batches, at the end where these begin.
 struct RegionFile { int file = -1; size_t bytes = 0; };
 static void append(RegionFile &f, const void *from, size_t bytes) { write_at(f.file, from, bytes, f.bytes); f.bytes += bytes; }
@@ -117,7 +101,7 @@ int main(int, char **a) {
         reduce_time += now() - began;
     }
     // Kept results of this kind of day that fit no region any more are of no use.
-    if (!folder.empty()) if (DIR *d = opendir(folder.c_str())) { vector<string> old; while (const dirent *e = readdir(d)) if (!strncmp(e->d_name, mark.c_str(), mark.size()) && !in_use.count(e->d_name)) old.push_back(e->d_name); closedir(d); for (const string &x : old) unlink((folder + "/" + x).c_str()); printf("regions taken over: %d\n", reused); }
+    if (!folder.empty()) { remove_others(folder, mark, in_use); printf("regions taken over: %d of %zu with crossing rides\n", reused, in_use.size()); }
     size_t ranked_bytes = 0; for (const auto &f : files) ranked_bytes += f.bytes;
     const Edges next = packed(arrows[0]), other = packed(arrows[1]);
     printf("regions: arrows next %.1f M, other %.1f M; %zu of %d stations as targets; searches %.1f s, arrivals %.1f s, %.1f GB on disk\n", next.to.size() / 1e6, other.to.size() / 1e6, distinct, w.station_count, search_time, reduce_time, ranked_bytes / 1e9);
