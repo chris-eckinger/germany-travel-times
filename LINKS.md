@@ -5,7 +5,7 @@ For the common update of 23 December 2026: several sessions make the links, one 
 ## What the machine needs
 
 - This branch. `docs/` is not needed: `git sparse-checkout set --no-cone '/*' '!/docs/'` saves over 700 MB. Of `country-data/` you need the countries of your pairs and `germany`.
-- Python with `numpy`, `duckdb`, `shapely`, `h3`; Rust (`cargo`), the walking programs are built at the first run.
+- Python with `numpy`, `scipy`, `duckdb`, `shapely`, `h3`; Rust (`cargo`), the walking programs are built at the first run.
 - Nothing else: **no `feed.duckdb`, no timetable file, no OpenStreetMap file.** Lines, operators and trip ids come from the trip facts, walks from `border-strip.bin`, Germany's from `country-data/germany/paths/<country>.bin`.
 - Germany with Luxembourg took 72 seconds with three cores, programs already built. Larger pairs take longer; not measured yet.
 
