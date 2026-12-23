@@ -62,7 +62,7 @@ globalThis.Worker = class {
   }
 };
 Object.defineProperty(globalThis, "navigator", { value: { hardwareConcurrency: 2, deviceMemory: 8 }, configurable: true });
-const tilesOf = (names) => ({ count: names.length, homeCount: 3, tileSet: "mixed", names, accessOffsets: new Uint32Array(names.length + 1), accessStations: new Int32Array(0), accessSeconds: new Uint16Array(0), latitudeE7: new Int32Array(names.length), longitudeE7: new Int32Array(names.length) });
+const tilesOf = (names) => ({ count: names.length, high: new Uint32Array(names.length), homeCount: 3, tileSet: "mixed", names, accessOffsets: new Uint32Array(names.length + 1), accessStations: new Int32Array(0), accessSeconds: new Uint16Array(0), latitudeE7: new Int32Array(names.length), longitudeE7: new Int32Array(names.length) });
 const kept = new Map(), store = { has: (key) => kept.has(key), writeSingle: (key, minutes) => kept.set(key, minutes.slice()), read: async (key) => kept.get(key).slice().buffer, remove: async (key) => kept.delete(key), setSinglesHeldBack() {} };
 const day = { file: { file: "" }, tables: { yesterday: "weekday", today: "weekday", tomorrow: "weekday" } }, manifest = { days: { weekday: day }, tiles: { count: 34 }, engine: { file: "" }, stations: { file: { file: "" } }, footpaths: { file: { file: "" } } };
 // the page's tiles go to the worker without their names: they are added here
