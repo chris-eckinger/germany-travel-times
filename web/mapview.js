@@ -30,8 +30,15 @@ export function createMapView(container, handlers) {
   hexagonCanvas.width = hexagonCanvas.height = 2;
   let hexagonCorners = [[0, 1], [1, 1], [1, 0], [0, 0]];
   const markers = [];
+  let overviewData = null, overviewFilter = null;                    // trial "everywhere": the rough outlines of the countries
   let markerPlaces = [], badgesOnPointing = false, pictureOpacity = settings.hexagonOpacity;
 
+  // The countries as grey shapes, under the tiles: pale while a country is still to come, in the grey of the tiles once it is there.
+  function addOverview(below) {
+    if (!overviewData || map.getSource("overview") || !map.getSource("hexagons")) return;
+    map.addSource("overview", { type: "geojson", data: overviewData });
+    map.addLayer({ id: "overview", type: "fill", source: "overview", filter: overviewFilter.shown, paint: { "fill-color": settings.notCalculatedYetColour, "fill-antialias": false, "fill-opacity": overviewFilter.opacity } }, below);
+  }
   // Our layers have to be put back whenever the style changes.
   function addOwnLayers() {
     if (map.getSource("hexagons")) return;
@@ -52,6 +59,7 @@ export function createMapView(container, handlers) {
     map.addLayer({ id: "place-outlines", type: "line", source: "place-outlines", paint: { "line-color": markerColour,
       "line-width": ["interpolate", ["exponential", 2], ["zoom"], 0, widthAtZoom0, zoomOfLargest, settings.markerOutlineLargestPixels, 24, settings.markerOutlineLargestPixels] } });
     map.addSource("selection", { type: "geojson", data: selectionData });
+    addOverview(below);
     map.addLayer({ id: "hexagon-fill", type: "raster", source: "hexagons", paint: { "raster-opacity": pictureOpacity, "raster-fade-duration": 0 } }, below);
     map.addLayer({ id: "selection-halo", type: "line", source: "selection", paint: { "line-color": "#ffffff", "line-width": 5.5 } });
     map.addLayer({ id: "selection-line", type: "line", source: "selection", paint: { "line-color": "#0b0b0b", "line-width": 2.5 } });
@@ -81,12 +89,20 @@ export function createMapView(container, handlers) {
 
   return {
     map,
+    // outlines: country -> rings; states: country -> "waiting", "ready" (its tiles are loaded) or "drawn" (they are on the map, the shape goes).
+    showOverview(outlines, states) {
+      const keysIn = (wanted) => Object.keys(outlines).filter((key) => wanted.includes(states[key]));
+      overviewData = overviewData || { type: "FeatureCollection", features: Object.entries(outlines).map(([key, rings]) => ({ type: "Feature", properties: { key }, geometry: { type: "MultiPolygon", coordinates: rings.map((ring) => [[...ring, ring[0]]]) } })) };
+      overviewFilter = { shown: ["in", ["get", "key"], ["literal", keysIn(["waiting", "ready"])]], opacity: ["case", ["in", ["get", "key"], ["literal", keysIn(["ready"])]], pictureOpacity, pictureOpacity * 0.7] };
+      if (map.getLayer("overview")) { map.setFilter("overview", overviewFilter.shown); map.setPaintProperty("overview", "fill-opacity", overviewFilter.opacity); }
+      else if (map.getLayer("hexagon-fill")) addOverview("hexagon-fill");
+    },
     showCredits,                                       // the whole text of the credits
     openCredits() { const box = map.getContainer().querySelector(".maplibregl-ctrl-attrib"); if (!box) return; box.classList.add("maplibregl-compact-show"); box.setAttribute("open", ""); const button = box.querySelector(".maplibregl-ctrl-attrib-button"); if (button) button.focus(); },
     // The box to fill with hexagons: the visible part of the map and a margin around it, so that small moves need no redraw.
     box(marginShare) {
       const bounds = map.getBounds(), width = bounds.getEast() - bounds.getWest(), height = bounds.getNorth() - bounds.getSouth();
-      return { west: bounds.getWest() - marginShare * width, east: bounds.getEast() + marginShare * width, south: bounds.getSouth() - marginShare * height, north: bounds.getNorth() + marginShare * height };
+      return { west: bounds.getWest() - marginShare * width, east: bounds.getEast() + marginShare * width, south: Math.max(-85, bounds.getSouth() - marginShare * height), north: Math.min(85, bounds.getNorth() + marginShare * height) };
     },
     // Paints the hexagons into the box. groups: colour -> list of corner lists (longitude and Mercator height in turn).
     // The size of the picture for a box, and its pixels per degree of longitude.

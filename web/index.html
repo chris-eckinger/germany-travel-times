@@ -21,9 +21,9 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div id="map" aria-label="Map of Germany"></div>
+<div id="map" aria-label="Map"></div>
 
-<h1 class="onlyRead">Germany Travel Times</h1>
+<h1 id="pageName" class="onlyRead">Germany Travel Times</h1>
 <div id="announcer" class="onlyRead" role="status"></div>
 <div id="side">
   <div id="finder" role="search">
@@ -76,6 +76,7 @@
       <section id="countriesSection" hidden>
         <h2>Countries</h2>
         <div id="countryRows"></div>
+        <div id="coverage" class="note" hidden></div>
         <div id="countriesWarning" class="note" role="status" hidden></div>
         <div id="countriesNote" class="note"></div>
       </section>

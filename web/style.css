@@ -163,3 +163,7 @@ h2 { margin: 0; font-size: 13px; font-weight: 600; }
 @media (prefers-reduced-motion: reduce) { #progressBar.unknown #progressFill { animation: none; width: 100% !important; opacity: 0.5; } #progressFill, #panelArrow { transition: none !important; } }
 #prepareLabel { display: block; margin: 6px 0; }
 #prepareLabel input { vertical-align: -2px; }
+/* Trial "everywhere": what the timetables hold, country by country. */
+#coverage summary { cursor: pointer; padding: 6px 0; }
+#coverage p { margin: 6px 0; }
+#coverage ul { margin: 4px 0; padding-left: 16px; }

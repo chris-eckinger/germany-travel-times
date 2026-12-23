@@ -54,6 +54,8 @@ export const settings = {
   largestCanvasSide: 2048,                           // pixels of the picture the hexagons are painted on
   firstView: { centre: [10.4, 51.2], zoom: 5.3 },
   germanyBounds: [[5.5, 47.0], [15.5, 55.3]],
+  // Trial "everywhere": all countries in view at the start (west, south, east, north), and the farthest the map zooms out.
+  everywhereBounds: [[-24.6, 34.5], [34.7, 71.2]], everywhereLeastZoom: 1,
   selectionZoom: 12.5,
   // Travel times.
   walkingKilometresPerHour: 4.8,
@@ -145,7 +147,9 @@ export const TICKET_MODES = [{ key: "all", label: "All connections" }, { key: "d
 // Trials: what the owner wants to compare before deciding (main.js: readTrials). One entry per trial:
 //   { key: "strength", label: "Tile strength", options: [{ key: "68", label: "68%" }, { key: "80", label: "80%" }], default: "68" }
 // key is the part of the address (&strength=80), default the option that is the page's own setting. The code the trial
-// changes asks trialChoice(key). None is running at the moment.
-export const TRIALS = [];
+// changes asks trialChoice(key). restarts: true for one that the page has to start again for.
+export const TRIALS = [
+  { key: "everywhere", label: "Countries", options: [{ key: "off", label: "As now" }, { key: "on", label: "All, always on" }], default: "off", restarts: true },
+];
 export const DIRECTIONS = [{ key: "from", label: "← from the places" }, { key: "to", label: "→ to the places" }];
 
