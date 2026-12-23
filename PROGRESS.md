@@ -2,6 +2,8 @@
 
 **`docs/` of the branch `claude/common-rebuild` is only for making the region files; never merge it into the live branch: `classic/` keeps today's timetables.**
 
+Since 23 December 2026, 21:30 UTC, `docs/` here holds the new timetables of all countries, packaged with `package_all.sh`: 21 countries beside Germany (Romania new), 32 links, 5 groups, 529 MB. Region files are made from this state.
+
 **Step:** 2 of 4 finished: the places view is live at https://chris-eckinger.github.io/germany-travel-times/ since 20 Dec 2026 (GitHub Pages, this branch, folder `docs/`). Step 1 finished and reviewed 20 Dec 2026.
 
 **Live since 23 December 2026, evening (b231db8):** the new page at the root with "D-Ticket only", for Safari and iPhones too, with a net that leads to the previous version at `classic/` if the page stops there; quicker first colours. Next: new timetables for all countries on the branch `claude/common-rebuild`.
