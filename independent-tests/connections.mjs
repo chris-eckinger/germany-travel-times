@@ -36,7 +36,7 @@ export async function load(names, kind) {
     stationCount = countries.stationCount;
     canonical = await loadCanonicalStations(countries);
     footpaths = await loadJoinedFootpaths(countries, manifest.footpaths.file.file, canonical);
-    changes = await loadJoinedChangeTimes(countries, manifest.stations.file.file);
+    changes = await loadJoinedChangeTimes(countries, manifest.stations.file.file, canonical);
     sources = [{ file: manifest.stations.file.file, offset: 0 }, ...countries.parts.map((part) => ({ file: part.stations.file, offset: part.offset }))];
     for (const each of kinds) {
       const joined = await openJoinedTimetable(countries, dayFiles(manifest.days[each]), each, canonical, "all"), arrays = {};
