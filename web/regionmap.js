@@ -29,7 +29,7 @@ export const isPhoneDevice = () => Boolean((globalThis.matchMedia && matchMedia(
 
 // getRegions(): resolves to what regions.js read (the timetables cut into regions).
 // onChange(what): "tiles", "values" (new values somewhere), "done" (everything in view is there), "search" (progress), "failed".
-export async function createRegionMap({ mapView, isPhone, getRegions, onChange, isTogether = () => false, estimate = null, folder = "regions/" }) {
+export async function createRegionMap({ mapView, isPhone, getRegions, onChange, ticketNow = () => "all", isTogether = () => false, estimate = null, folder = "regions/" }) {
   const limits = isPhone ? { isPhone, workers: 2, helpers: 2, tiles: 300000, megabytes: 90, searches: 6, idleMilliseconds: 20000, unpacked: 40, keptMegabytes: 200 }
     : { isPhone, workers: Math.max(1, Math.min(4, (navigator.hardwareConcurrency || 2) - 1)), helpers: 3, tiles: 700000, megabytes: 180, searches: 40, idleMilliseconds: 180000, unpacked: 40, keptMegabytes: 600 };
   const orderLoading = fetchDataFile(folder + "stations-map.bin").then(numbersOfSteps), shapesLoading = fetchDataFile(folder + "shapes.bin").then(readContainerDirectory), index = await downloadJson(folder + "index.json");
@@ -139,7 +139,20 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
   };
   // Small files and tables every first place needs, fetched once the map stands: after the click each step of it would wait for the map's painting.
   let isReadied = false;
-  const readyForPlaces = () => { if (isReadied) return; isReadied = true; stationsReady().then(openKept).catch(() => {}); };   // a failure is reported when a place needs them
+  const readyForPlaces = () => { if (isReadied) return; isReadied = true; stationsReady().then(async (regions) => { openKept(); if (isSlowLine()) for (const file of [regions.engine, regions.shared[ticketNow()]]) await fetchDataFile(file); }).catch(() => {}); };
+  // On a slow line every file that is not needed yet stands in the way of those a new place needs. So there the walks of the view come one file
+  // at a time while nothing is searched, and with a place the finer ones wait until its times for their region are there.
+  // The first large file tells the speed. Nothing can be drawn before it is there, so waiting for it costs nothing.
+  let isSpeedKnown = false; shapesLoading.then(() => { isSpeedKnown = true; look(); }).catch(() => {});
+  const isSlowLine = () => { const speed = usualSpeed(); return speed > 0 && speed < settings.slowLineBytesPerSecond; };
+  function mayLoad(region, name) {
+    if (!isSpeedKnown) return false;
+    if (!isSlowLine()) return true;
+    if (target.size && name !== classesOfLevel(level)[0]) return false;
+    const file = index.regions[region][name];
+    for (const chunk of everyChunk()) if (chunk.isAsked && !chunk.geometry && index.regions[chunk.region][chunk.name] !== file) return false;
+    return true;
+  }   // a failure is reported when a place needs them
   // One search worker at a time, for one kind of day and ticket. It goes when it has had nothing to do for a while.
   async function searchWorkerFor(job) {
     clearTimeout(idleTimer);
@@ -358,7 +371,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
     for (const [region, name] of neededChunks()) {
       if (group && (group.region !== region || group.isCoarsest !== (name === "a"))) sendGroup();
       const chunk = chunkOf(region, name); chunk.seenAt = now; loadShape(region);
-      if (!chunk.geometry && !chunk.isAsked && !([...target.keys()].some((key) => isAtHand(searches.get(key), chunk)))) { chunk.isAsked = true; workerFor(region).postMessage({ type: "load", region, classes: [name] }); }
+      if (!chunk.geometry && !chunk.isAsked && !([...target.keys()].some((key) => isAtHand(searches.get(key), chunk))) && mayLoad(region, name)) { chunk.isAsked = true; workerFor(region).postMessage({ type: "load", region, classes: [name] }); }
       for (const key of target.keys()) {
         const one = searches.get(key); if (chunk.asked.has(key) || !needsMinutes(chunk, key) || !isAtHand(one, chunk)) continue;
         chunk.asked.add(key);
@@ -367,7 +380,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
       }
       bringUpToDate(chunk);
     }
-    sendGroup();
+    sendGroup(); if (isSlowLine() && wantedRegions.length) readyForPlaces();
     forgetFarChunks(now); checkDone(); workAhead();
   }
   // jobs: what is likely to be asked for next, the likeliest first, in the kind of day and ticket of the view. It is worked out while
@@ -578,7 +591,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
     else if (message.type === "tiles") {
       const chunk = chunkOf(message.region, message.name);     // a worker can send tiles before they are asked for: it reads those of a place by itself
       message.positions = new Uint32Array(message.count); for (let tile = 0; tile < message.count; tile++) message.positions[tile] = positionOfId(message.high[tile], message.low[tile]);
-      chunk.geometry = message; lookForGuesses(); onChange("tiles"); if (!target.size) checkDone();
+      chunk.geometry = message; lookForGuesses(); onChange("tiles"); if (isSlowLine()) look(); else if (!target.size) checkDone();
     } else if (message.type === "minutes") {
       const one = byIdentifier(message.place), held = chunks.get(message.region); if (!one || !held) return;
       for (const [name, minutes] of Object.entries(message.parts)) { const chunk = held[name]; if (!chunk || !chunk.asked.has(one.key)) continue; chunk.asked.delete(one.key); chunk.minutes.set(one.key, minutes); if (bringUpToDate(chunk)) onChange("values"); }

@@ -1077,7 +1077,7 @@ async function start() {
   addEventListener("pagehide", () => markLongRun(false));
 
   const made = await createRegionMap({
-    mapView, isPhone: isPhoneDevice(), isTogether: () => trialChoice("together") === "on", estimate: createEstimateFirst({ isOn: () => trialChoice("estimate") === "on" }),
+    mapView, isPhone: isPhoneDevice(), ticketNow: () => state.ticketMode, isTogether: () => trialChoice("together") === "on", estimate: createEstimateFirst({ isOn: () => trialChoice("estimate") === "on" }),
     getRegions: async () => { await described; return loadRegions(countries, manifest); },
     onChange(what) {
       if (!regionMap) return;

@@ -273,3 +273,28 @@ Published trial data, 14 countries, Mon-Thu, headless Chromium, 4 cores. "As now
 | Sound coding in steps | [Yu and others 2006](https://doi.org/10.1109/tsa.2005.860841), abstract: one file that can be cut anywhere, from coarse to exact, at almost no extra size | same thought as idea 4, which failed here because almost nothing is certain early. Not tried for the size of the data files |
 
 Refused automated access and left alone: the thesis by Fish (Michigan State), Rensink's review of 2002 at Cogprints, the Utah copies of the toggling papers.
+
+## 4. The first colours on a slow line
+
+**Finding.** Without a place the page asks for the walks of the whole view at once, 10 MB for Germany at phone size. A place chosen meanwhile has its timetables wait behind them.
+
+**Change** (`mayLoad` in `web/regionmap.js`, `slowLineBytesPerSecond` in `web/settings.js`), only where the first large file came slower than 1.5 MB/s:
+- without a place, the walks come one file at a time;
+- the timetable that every search needs is loaded early;
+- with a place, the finer walks wait until the region's times are there.
+
+**Measured** with a server that shares one slow line among the page and all workers. Phone size, first visit, 19 countries, no street map. Place: Frankfurt, chosen 8 s after opening. Seconds from the choice to the first colours / to the whole view, one run each:
+
+| line | map | rule off | rule on |
+|---|---|---|---|
+| 4 Mbit/s | goes to the place | 31.6 / 38.9 | 7.3 / 33.5 |
+| 4 Mbit/s | stays on Germany | 24.7 / 61.0 | 7.2 / 59.4 |
+| 10 Mbit/s | goes to the place | 8.6 / 11.8 | 2.7 / 13.6 |
+| 10 Mbit/s | stays on Germany | 6.1 / 21.3 | 2.0 / 20.8 |
+
+- The values are the same in every tile.
+- **The price:** the grey map without a place is complete later, 14.3 s instead of 10.8 (10 Mbit/s) and 30.2 instead of 25.1 (4 Mbit/s). In one of the four cases the whole view is complete 1.8 s later.
+- On a fast line (200 Mbit/s) the rule does not apply.
+- Long lists only gain from the first two points. A real phone was not tried.
+
+**The estimate with 19 countries.** 12 of its 78 regions have other tiles now. `perception/repack-estimate.py` carries the numbers over by hexagon; new or changed hexagons get no estimate (8% of all). ESN list: 93.5% of the estimated tiles in the final colour, the rest one step off, 4% of the tiles in view without an estimate.
