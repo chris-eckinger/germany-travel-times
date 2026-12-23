@@ -2,7 +2,48 @@
 
 "Overall" counts only the hours of leaving from 6:00 to 20:00. The search can therefore leave out all rides before 6:00 and those after a stop time on the next day. The idea and the test with Germany alone are in `ideas/fair-division.md`, section 17, on claude/ideas-fair-division. Here it is tried with the search by regions and 17 countries.
 
-**Recommendation: rides from 6:00 until 12:00 of the next day (36 h) for the first picture.** The search then takes 28 to 39% less time. 94 to 100% of the tiles within 300 km are final at once, on Saturday 89 to 100%. Far tiles are mostly not: beyond 700 km only about 2%.
+**Result: don't build it into the page.** In the browser the first colours come a little sooner, but the finished map comes later (next section). The function itself is safe and useful to have if the night is ever left out for good. The best stop time is 12:00 of the next day (36 h).
+
+## In the browser, on the live page
+
+State of 23 December, 17:28 UTC (614c4410), Chromium without a graphics card on the cloud machine, files from the same machine, "to" on Mon-Thu, `page_times.js`. Milliseconds, middle of 5 runs (one place) or 4 (three), smallest and largest in brackets. Phone means the size of the window and the page's phone settings, not a slower processor.
+
+- **live:** the page as it is.
+- **short only:** the whole search never comes. This is the most that can be gained.
+- **short and whole:** both in every region while it is loaded. This is the price for the finished map. Its first colours are not those of a finished version, which would lie near "short only".
+
+| Opening the page | First colours, live | short only | View finished, live | short only | short and whole |
+|---|---|---|---|---|---|
+| Laptop, 1 place | 5240 (4151-6387) | 4982 (4020-5688) | 7553 (5633-8853) | 7175 (5569-8119) | 8271 (7315-10664) |
+| Laptop, 3 places | 7339 (6681-7437) | 6141 (4940-7025) | 20459 (16787-22657) | 16186 (13081-18814) | 24321 (21908-25959) |
+| Phone, 1 place | 6322 (5375-6781) | 5160 (5059-5436) | 7901 (6813-8222) | 6747 (6486-7050) | 9230 (8369-9449) |
+| Phone, 3 places | 6821 (6457-6857) | 6009 (5358-6385) | 28725 (25048-29245) | 22409 (19890-24079) | 33157 (32065-35606) |
+
+| Changing "to" into "from" | First colours, live | short only | View finished, live | short only | short and whole |
+|---|---|---|---|---|---|
+| Laptop, 1 place | 2715 (2123-3042) | 2379 (1875-3320) | 4654 (3525-5117) | 3969 (3172-5268) | 4814 (4472-7333) |
+| Laptop, 3 places | 3125 (2794-3552) | 2766 (2396-3313) | 12551 (12400-16652) | 10486 (9908-14496) | 16831 (14261-19291) |
+| Phone, 1 place | 3451 (2926-3718) | 3002 (2482-3256) | 4924 (4320-5036) | 4428 (3592-4690) | 5784 (4762-6810) |
+| Phone, 3 places | 3319 (2774-4017) | 3174 (1803-3343) | 19450 (18652-21147) | 18633 (14495-19010) | 25664 (22804-26272) |
+
+- First colours come at most 0.1 to 1.2 s sooner, and most ranges overlap.
+- The finished view comes 0.2 to 6 s later.
+- **Why so little:** the helpers forget a region before they take the next. Of their time about 40 to 45% goes into loading regions, which a shorter search does not change.
+
+## What helps with a few places: search them together
+
+With three places the page loads every region three times, 144 loads instead of 48. It also finishes the regions out of view for the first place before it begins the second. The way for long lists does neither. Tried with three places by lowering `severalMostPlaces` to 2, 4 runs each, taking turns:
+
+| 3 places | First colours, live | together | View finished, live | together |
+|---|---|---|---|---|
+| Laptop, opening | 7663 (6963-7952) | 11577 (10624-11886) | 20634 (20089-21800) | 16554 (15545-16751) |
+| Laptop, "from" | 3008 (2930-3818) | 5293 (4573-5768) | 14404 (12960-15373) | 8810 (8132-9021) |
+| Phone, opening | 6821 (6457-6857) | 5270 (4868-5361) | 28725 (25048-29245) | 17181 (16157-18076) |
+| Phone, "from" | 3319 (2774-4017) | 2397 (2252-2734) | 19450 (18652-21147) | 10081 (9724-12063) |
+
+- The view is finished 20 to 48% sooner, with one search and final values.
+- On the laptop the first colours come 2 to 4 s later. The live page's first colours belong to the first place alone and change when the others arrive; that is how I read its order of searches, I did not check it on the picture.
+- The two reasons (one load per region, only regions in view) were not measured apart. The way for long lists keeps less per place, so lowering the limit is a trial and no finished solution. The values of the two ways were not compared here.
 
 ## How it works
 
@@ -44,11 +85,17 @@ Final at once, in percent of the tiles, all connections:
 
 ## What it costs
 
-The short search and then the whole one take 1.6 to 1.7 times as long as the whole one alone. It pays when the first picture counts and the rest can wait: for one place, or for a list if the night is worked out only when somebody asks. For a list that needs every far tile exact it is a loss.
+The short search and then the whole one take 1.6 to 1.7 times as long as the whole one alone, counting only the search.
+
+## The new D-Ticket files (c5d14fff)
+
+- The 54 region files were made again from the marks: byte for byte the same.
+- Search by regions against the search over everything, 6 places at borders (Salzburg, Strasbourg, Kleve, Flensburg, Prague, Liège), both directions, all four kinds of day, with and without D-Ticket, 384,478 tiles: 96 comparisons, no difference in the printed three decimals of a percent, no value faster.
+- This shows that the region files give what the marked timetables say. Whether the marking itself follows the rule was not checked.
 
 ## Not tested
 
-Phones and browsers; memory in megabytes (only the number of pairs); tiles whose stations lie in several regions (3,731 of the asked ones, left out); Friday and Sunday; more than 17 countries; starting later than 6:00.
+Real phones, Firefox, Safari, a slow line; memory in megabytes (only the number of pairs); tiles whose stations lie in several regions (3,731 of the asked ones, left out); Friday and Sunday; more than 17 countries; starting later than 6:00.
 
 ## Running it
 
