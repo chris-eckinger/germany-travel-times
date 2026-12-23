@@ -1,13 +1,13 @@
 # What today's browsers can do that the page does not use yet
 
-State: 23 December 2026. Prototypes, and one part that is in the page's code: the picture of the last visit (`web/main.js`, `web/storage.js`). Measured in headless Chromium 159 on a computer with 4 cores **and without a graphics card**; the figures of one real phone stand under "The first real phone". "Phone size" means a small screen and a processor slowed four times. The machine's timings moved by about a third from run to run, so ranges are given.
+State: 23 December 2026. Prototypes, and two parts that are in the page's code on this branch: the picture of the last visit (`web/main.js`, `web/storage.js`) and the drawing by the graphics processor (`web/hexagonlayer.js`). Measured in headless Chromium 159 on a computer with 4 cores **and without a graphics card**; the figures of two real phones stand under "Two real phones". "Phone size" means a small screen and a processor slowed four times. The machine's timings moved by about a third from run to run, so ranges are given.
 
 ## In short
 
 | Idea | Gain measured here | Browsers | Advice |
 |---|---|---|---|
-| 1. Hexagons drawn by the graphics processor (WebGL 2) | The page's own work per step of a moving map, 14 countries, phone size: 101-862 ms become 2-16 ms | all current ones | Build it: a recent Android phone drew it without a missed frame. Weak phones are open |
-| 2. Stations to tiles on three helpers, without shared memory | 2.6 s become 0.9 s | all | Worth it; join it with the block method of the walks session |
+| 1. Hexagons drawn by the graphics processor (WebGL 2) | The page's own work per step of a moving map, 14 countries, phone size: 101-862 ms become 2-16 ms | all current ones | Built (`web/hexagonlayer.js`), with the canvas as the way back. A recent Android phone drew the prototype without a missed frame, an iPhone nearly so. Weak phones are open |
+| 2. Stations to tiles on three helpers, without shared memory | Old step: 2.6 s become 0.9 s. **Block step: 0.40-0.58 s become 0.26-0.43 s with two helpers** | all | Not worth it any more: the block step alone brings most of the gain, two helpers cost 150 MB (section 2) |
 | 3. The last picture kept, one byte per tile | Colours on a return visit: Germany 5.4-5.9 s become 1.7-1.8 s, 14 countries 11.0-12.2 s become 3.8-5.1 s | all | Built; measured in the page itself: Germany 5.0-5.9 s become 2.3-2.6 s, with 14 more countries at phone size 9.2-9.7 s become 3.9-4.2 s |
 | 4. New colours from a small calculation core (SIMD) | Calculation alone, 4.5 million tiles: 252-475 ms become 61-150 ms (middle values) | Chrome 91, Firefox 89, Safari 16.4 | Good, but the hourly sums have to move into the core's memory |
 | 5. Stations to tiles on the graphics processor (WebGPU) | Values identical; 0.8-0.9 s on a recent Android phone | see below | Leave it for now: four helpers are nearly as fast |
@@ -64,6 +64,20 @@ One search with shared-out tiles against one search per helper, six places "from
 
 So sharing out the tiles is as fast for a list, twice as fast for the first place and needs 470 MB less. The compiler's own SIMD changed nothing. In the walks session the same step on blocks of neighbouring tiles is about four times as fast natively (its figure); both together are the next test.
 
+### The block step shared out
+
+The block step (`engine/walks.c`, from the study of walks and tiles) does the same work on one thread several times as fast. `page/blocks.html` measures what helpers still add: the engine's worker keeps one share, each helper gets another, all shares are whole blocks with equally many walks. Packing the search result (29 to 43 MB) and handing it over is counted, the straight walks (22-26 ms) are not. Middle of five runs, Germany, all connections, six searches (Berlin, Frankfurt, Leer, from and to); every value agrees with the old step.
+
+| Helpers besides the engine's worker | Tile step | Memory of the helpers |
+|---|---|---|
+| none | 398-577 ms | 0 |
+| 1 | 290-482 ms | 82 MB |
+| 2 | 257-434 ms | 152 MB |
+| 3 | 292-444 ms | 218 MB |
+| 4 | 301-490 ms | 284 MB |
+
+The old step took 2,138-2,986 ms in the same run. More than two helpers bring nothing here: packing (43-80 ms), copying and joining do not shrink with the number, and this computer has four cores. So helpers save about 0.14 to 0.2 s at 150 MB. Not measured: phones with the block step, other countries, the lists for the Deutschlandticket abroad.
+
 ## 3. The last picture
 
 `page/last-picture.js`. What takes long on a return visit is unpacking 24 values per tile. The picture is one byte per tile. It is kept under a name made of everything it depends on (data version, tiles, countries, places, view), and painted as soon as the tiles are there. The values follow about when they did (Germany 5.7-6.1 against 5.4-5.9 s, 14 countries 11.2-12.9 against 11.0-12.2 s: perhaps slightly later). When they arrive, 0.6% of Germany's tiles (0.3% with 14 countries) change their colour: the stored values are rounded, the picture is not. In Germany none changed by more than one step. Until the values are there, pointing at a tile gives no time.
@@ -87,9 +101,11 @@ The core has to hold the sums (430 MB for 4.5 million tiles), in place of the pa
 
 *Against it:* a study on five mobile devices and one headset found that WebAssembly with WebGPU takes work off the processor but does not reliably give smoother pictures, because the cost moves elsewhere [11]. In speech recognition on a laptop WebGPU gave small models little or no gain over four processor threads [12]. Of both only the summary was read.
 
-## The first real phone
+## Two real phones
 
-A recent Android phone with much memory, Chrome 159, 23 December 2026, one run of the test page. One phone says nothing about cheap or old ones, nor about iPhones.
+### The first: a recent Android phone
+
+With much memory, Chrome 159, 23 December 2026, one run of the test page. It says nothing about cheap or old phones.
 
 | Step | Result |
 |---|---|
@@ -105,7 +121,32 @@ A recent Android phone with much memory, Chrome 159, 23 December 2026, one run o
 | The same with WebGL 2 | 12-27 / 22-40 ms |
 | Memory | 3,000 MB more were given without trouble |
 
-What follows: the WebGL 2 drawing goes into the page, with the canvas as the way back. The tiles are shared out among up to four helpers. WebGPU is left out for now: four helpers are nearly as fast, and it runs on fewer devices.
+### The second: an iPhone with Safari 27
+
+23 December 2026, one run of the test page.
+
+| Step | Result |
+|---|---|
+| Loading and building the 1,619,098 tiles, download of 48 MB included | 12 s |
+| Timetable, then one search | 3.8 s, then 0.36-0.38 s |
+| Tile step as today | 1.87 s |
+| The same on 1 / 2 / 3 / 4 helpers | 1.82-1.85 / 0.96-0.98 / 0.86-0.89 / 0.76-0.77 s |
+| The same on the graphics processor (WebGPU) | 0.27-0.32 s, identical values |
+| Moving the map, 1.6 million tiles, canvas: middle / slowest frame (two views) | 17 / 221 and 17 / 35 ms |
+| The same with WebGL 2 | 17 / 24 and 17 / 52 ms |
+| Moving the map, 4.9 million tiles, canvas | 17 / 100 and 17 / 48 ms |
+| The same with WebGL 2 | 17 / 25 and 17 / 18 ms |
+| New colours for 1.6 / 4.9 million tiles, canvas | 29-119 / 35-105 ms |
+| The same with WebGL 2 | 8-12 / 18-21 ms |
+| Memory | page closed after 1,800 MB more |
+
+In Chromium the test page itself held about 280 MB when the filling began, and about 580 MB at most before that. If Safari needs about as much, this iPhone closed the page at about 2.1 GB. Safari's own figure is not measured.
+
+What follows from both: the WebGL 2 drawing goes into the page, with the canvas as the way back. WebGPU is left out for now, since it runs on fewer devices. Helpers were planned as well, until the block step took most of their gain (section 2).
+
+### Why loading the tiles takes so long
+
+`page/loading.html`, on the computer, with the server on the same machine, three runs: 14 files, 48.9 MB; download 0.19-0.21 s, storing 0.20-0.21 s, reading 0.05-0.06 s, unpacking 123 streams one after another 0.46-0.52 s, side by side 0.40-0.42 s, putting the tiles together about 0.26-0.29 s. So all work apart from the download is about one second here. In the tile step the phones took about 0.7 and 1.6 times as long as this computer. If that holds for loading too, most of their 9.4 and 12 s was the download. That is a conclusion, not a measurement: the test page now reports the parts one by one, and the next run on a phone decides. If it holds, fewer bytes help far more than faster unpacking.
 
 ## The test for a real phone
 

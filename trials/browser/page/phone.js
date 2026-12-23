@@ -6,6 +6,7 @@ import { loadTiles, tileAt, cornersOf, parentCornersOf, tileHeights } from "../t
 import { colourNumbersOf, COLOUR_LIST } from "../combine.js";
 import { once, differences, startHelpers, withHelpers } from "./lab.js";
 import { createGraphics } from "./lab-graphics.js";
+import { splitOfLoading } from "./loading.js";
 import { createHexagonLayer } from "./hexagon-layer.js";
 
 const asked = new URLSearchParams(location.search), element = (id) => document.getElementById(id), KEY = "speed-test-1", results = globalThis.labResults = { lines: [], done: false };
@@ -31,11 +32,11 @@ function deviceText() {
 }
 
 async function start(tileSet) {
-  run = { parts: ["T1", new Date().toISOString().slice(0, 16), deviceText()], step: "", tiles: tileSet }; keep(); element("go").hidden = true; element("line").hidden = true;
+  run = { parts: ["T2", new Date().toISOString().slice(0, 16), deviceText()], step: "", tiles: tileSet }; keep(); element("go").hidden = true; element("line").hidden = true;
   let awake = null; try { awake = await navigator.wakeLock.request("screen"); } catch { /* not every browser */ }
   let hidden = false; document.addEventListener("visibilitychange", () => { if (document.hidden) hidden = true; });
   let tiles = null, engine = null, stationCount = 0, found = null, today = null;
-  await step("load", "1 of 6: loading the tiles…", async () => { const started = performance.now(); tiles = await loadTiles(await loadManifest(), () => {}, tileSet); note(`${tileSet} ${tiles.count} tiles in ${round((performance.now() - started) / 1000)} s`); });
+  await step("load", "1 of 6: loading the tiles…", async () => { const started = performance.now(); if (tileSet === "mixed") ({ tiles } = await splitOfLoading(note)); else tiles = await loadTiles(await loadManifest(), () => {}, tileSet); note(`${tileSet} ${tiles.count} tiles in ${round((performance.now() - started) / 1000)} s`); });
   if (tiles) await step("engine", "2 of 6: loading the timetable and searching from Berlin…", async () => {
     const started = performance.now(); engine = new Worker(new URL("lab-engine.js", import.meta.url), { type: "module" });
     ({ stationCount } = await once(engine, { type: "start", tiles: { count: tiles.count, latitudeE7: tiles.latitudeE7, longitudeE7: tiles.longitudeE7, accessOffsets: tiles.accessOffsets, accessStations: tiles.accessStations, accessSeconds: tiles.accessSeconds } }));

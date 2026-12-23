@@ -18,7 +18,7 @@ const open = async (file) => readContainerDirectory(await fetchDataFile(file));
 
 async function start(message) {
   const manifest = await loadManifest(); tiles = message.tiles;
-  engine = (await WebAssembly.instantiate(await (await fetch(new URL("engine-timelines.wasm", import.meta.url))).arrayBuffer(), {})).instance.exports;
+  engine = (await WebAssembly.instantiate(await (await fetch(new URL(message.blocks ? "engine-blocks.wasm" : "engine-timelines.wasm", import.meta.url))).arrayBuffer(), {})).instance.exports;
   const footpaths = await open(manifest.footpaths.file.file); stationCount = footpaths.streams.footpath_offsets.count - 1;
   const lists = []; for (const name of ["footpath_offsets", "footpath_targets", "footpath_seconds"]) lists.push((await stream(footpaths, name, true))[0]);
   if (engine.set_stations(stationCount, ...lists)) throw new Error("stations");
@@ -35,6 +35,7 @@ async function start(message) {
   for (const name of ["trip_first_station", "trip_start_time", "trip_hops", "trip_mode", "hop_arrival_station", "hop_ride", "hop_dwell", "hop_flags"]) streams.push((await stream(file, name))[0]);
   for (const [one, other] of [["mismatch_hop", "mismatch_station"], ["long_ride_hop", "long_ride_seconds"], ["long_dwell_hop", "long_dwell_seconds"]]) { const [at, count] = await stream(file, one); streams.push(count, at, (await stream(file, other))[0]); }
   if (engine.finish_table(table, ...streams, 0, 262144) < 0 || engine.choose_days(table, table, table)) throw new Error("timetable");
+  if (message.blocks) packWalks();
   return { type: "started", stationCount, memoryMegabytes: engine.memory_bytes() >>> 20 };
 }
 let room = null;
@@ -62,6 +63,27 @@ function search({ place, direction }) {
   const answer = { type: "searched", starts, pairs, direct: direct.slice(), pairsOfSearch: engine.profile_pairs(), searchMilliseconds: searched - started, walkMilliseconds: walked - searched, packMilliseconds: packed - walked, copyMilliseconds: performance.now() - packed, memoryMegabytes: engine.memory_bytes() >>> 20 };
   return [answer, [starts.buffer, pairs.buffer, answer.direct.buffer]];
 }
+// The block step (engine/walks.c): hands the walks over once; then a share of the tiles, from first to end, on this thread.
+function packWalks() {
+  const step = settings.tilesPerEvaluationStep;
+  if (engine.begin_walks(tiles.count, tiles.accessStations.length)) throw new Error("no memory for the walks");
+  for (let first = 0; first < tiles.count; first += step) {
+    const count = Math.min(step, tiles.count - first), from = tiles.accessOffsets[first], entries = tiles.accessOffsets[first + count] - from, offsets = new Int32Array(engine.memory.buffer, room.offsets, count + 1);
+    for (let index = 0; index <= count; index++) offsets[index] = tiles.accessOffsets[first + index] - from;
+    new Int32Array(engine.memory.buffer, room.stations, entries).set(tiles.accessStations.subarray(from, from + entries)); new Int32Array(engine.memory.buffer, room.seconds, entries).set(tiles.accessSeconds.subarray(from, from + entries));
+    if (engine.add_walks(count, room.offsets, room.stations, room.seconds)) throw new Error("walks");
+  }
+}
+function share({ first, end }) {
+  const started = performance.now(), minutes = new Uint16Array((end - first) * HOURS), step = settings.tilesPerEvaluationStep;
+  for (let at = first; at < end; at += step) {
+    const count = Math.min(step, end - at);
+    new Int32Array(engine.memory.buffer, room.direct, count).set(direct.subarray(at, at + count));
+    if (engine.evaluate_walks(count, 0, at, room.direct, room.minutes)) throw new Error("tiles");
+    minutes.set(new Uint16Array(engine.memory.buffer, room.minutes, count * HOURS), (at - first) * HOURS);
+  }
+  return [{ type: "tiles", minutes, milliseconds: performance.now() - started, memoryMegabytes: engine.memory_bytes() >>> 20 }, [minutes.buffer]];
+}
 // The way of today: evaluate_tiles in steps, on one thread.
 function today() {
   const minutes = new Uint16Array(tiles.count * HOURS), step = settings.tilesPerEvaluationStep, started = performance.now();
@@ -77,7 +99,7 @@ function today() {
 }
 self.onmessage = async ({ data }) => {
   try {
-    const answer = data.type === "start" ? [await start(data), []] : data.type === "search" ? search(data) : today();
+    const answer = data.type === "start" ? [await start(data), []] : data.type === "search" ? search(data) : data.type === "share" ? share(data) : today();
     self.postMessage(answer[0], answer[1]);
   } catch (error) { self.postMessage({ type: "failed", text: String((error && error.message) || error) }); }
 };
