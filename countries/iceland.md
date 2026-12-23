@@ -65,3 +65,12 @@ State: 23 December 2026. Ready, standing alone. Buses only. Files: `country-data
 - `check_tables.py`: no problems. Plain search: 60 tiles, 416 entries, no mismatch (tiles whose list reaches beyond 3 km are skipped there, so mostly towns were compared).
 - The engine on the finished files: Mjódd to Vík, ready at 14:00 local time, 3 h 00 (bus 14:18 to 17:00, as published).
 - Not checked: a journey planner, stop positions, residents of single tiles.
+
+## Walks chosen by line, 23 December 2026
+
+Made with `walking/walks_by_line.sh` (branch `claude/research-reader`, b704f7d) with its default limits and `--island-component-nodes 10`, on the same path network and tiles as before.
+
+- 399,988 walks from tiles became 413,260, 2,144 footpaths 4,220; 2.24 MB became 2.28 MB.
+- **Nothing lost:** every walk and footpath of the version before is still there. None has another time.
+- **Independent program** (`check_against_plain_search.py`): 20 random tiles and 20 random stations, no difference. It looks 4 km around a tile, so tiles with farther lists were skipped (1,149).
+- **Open water:** measured again by exact geometry, no straight piece of a walk crosses more than the rule allows (100 m; 600 m from a tile whose centre lies in the sea).

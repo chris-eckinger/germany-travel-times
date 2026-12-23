@@ -95,3 +95,12 @@ The links are calculated and lie in `country-data/norway/links-to-check/`; `coun
 - **Still twice, harmless:** bus 111 Halden - Strömstad (15 on a weekday; the Norwegian file knows more streets), coaches Oslo - København, 9 trains.
 - **Kongsvinger, Muonio and other places far from any border station** gain long walks of many hours; walks of 18.2 hours or more are left out.
 - **D-Ticket:** covers nothing.
+
+## Walks chosen by line, 23 December 2026
+
+Made with `walking/walks_by_line.sh` (branch `claude/research-reader`, b704f7d) with its default limits and `--island-component-nodes 10`, on the same path network and tiles as before.
+
+- 5,027,094 walks from tiles became 5,507,494, 53,314 footpaths 105,472; 19.0 MB became 20.3 MB.
+- **Nothing lost:** every walk and footpath of the version before is still there. 46 have another time: a straight estimate gave way to a real path, up to 24 minutes longer.
+- **Independent program** (`check_against_plain_search.py`): 20 random tiles and 20 random stations, no difference. It looks 4 km around a tile, so tiles with farther lists were skipped (49).
+- **Open water:** measured again by exact geometry, no straight piece of a walk crosses more than the rule allows (100 m; 600 m from a tile whose centre lies in the sea).
