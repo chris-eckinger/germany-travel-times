@@ -5,9 +5,10 @@
 # All machines need the same docs/ and the same cut. The result, marks-<kind>[-ticket].from-<kinds done here>.zz, also holds rides of the days beside it.
 # Then, on one machine: python3 merge_marks.py <work folder of prepare.sh>/europe <result folder> ... and prepare.sh with REGIONS=<the cut>.
 # PYTHON: a Python with numpy.   TICKETS=all leaves the D-Ticket out, TICKETS=ticket does only the D-Ticket (a few minutes: good for trying out a machine).
+# SEED=<result folder>: starts from marks made earlier for the same docs/ and cut; what they hold stays in the table and only what is missing is added.
 # Needs node, g++ and a processor with AVX-512 (grep -c avx512f /proc/cpuinfo).
 set -euo pipefail
-here=$(cd "$(dirname "$0")" && pwd); [ $# -ge 4 ] || { sed -n 3,9p "$0"; exit 2; }
+here=$(cd "$(dirname "$0")" && pwd); [ $# -ge 4 ] || { sed -n 3,10p "$0"; exit 2; }
 mkdir -p "$1/europe" "$3"; dump=$(cd "$1/europe" && pwd); cut=$(realpath "$2"); result=$(cd "$3" && pwd); shift 3; python=${PYTHON:-python3}; begin=$SECONDS
 declare -A window=([weekday]=weekday [friday]="weekday friday saturday" [saturday]="friday saturday sunday" [sunday]="saturday sunday weekday")
 needed=$(for kind in "$@"; do printf '%s\n' ${window[$kind]:?unknown kind of day}; done | sort -u)
@@ -21,6 +22,18 @@ for kind in $needed; do node --max-old-space-size=9000 "$here/dump.mjs" "$dump" 
   [ "${TICKETS:-}" = all ] || node --max-old-space-size=9000 "$here/dump.mjs" "$dump" "$kind" deutschlandticket > "$dump/../export-$kind-ticket.log"; done
 "$python" -I "$here/take_cut.py" "$cut" "$dump"; touch "$dump/../done-export"
 fi
+if [ -n "${SEED:-}" ] && [ ! -f "$dump/../done-seed" ]; then "$python" -I - "$dump" "$SEED" <<'SEEDS'
+import glob, os, sys, zlib, numpy as np
+dump, seed = sys.argv[1:3]
+for kind in ("weekday", "friday", "saturday", "sunday"):
+    for ticket in ("", "-ticket"):
+        files = glob.glob(f"{seed}/marks-{kind}{ticket}.from-*.zz"); flags = f"{dump}/{kind}{ticket}/hop_flags.Uint8Array"
+        if not files or not os.path.exists(flags): continue
+        marks = np.max([np.frombuffer(zlib.decompress(open(file, "rb").read()), "u1") for file in files], axis=0)
+        if len(marks) != os.path.getsize(flags): raise SystemExit(f"{seed}: marks-{kind}{ticket} were made from other timetables")
+        marks.tofile(f"{dump}/marks-{kind}{ticket}"); print(f"start with marks-{kind}{ticket}: {int((marks > 0).sum())} rides", flush=True)
+SEEDS
+touch "$dump/../done-seed"; fi
 for kind in "$@"; do for ticket in $(case ${TICKETS:-both} in all) echo all;; ticket) echo ticket;; both) echo all ticket;; esac); do
   [ ! -f "$dump/../done-$kind-$ticket" ] || continue
   say "shared table: $kind, $ticket"
