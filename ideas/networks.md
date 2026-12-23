@@ -96,6 +96,41 @@ Choosing a place in Frankfurt 5 s after opening (phone size, 8 Mbit/s, two runs 
 **Checked.** All 873,120 names are the same as from the large files. Same minutes in all tiles of the view. The check of kept searches passes, laptop and phone size. **Not tested:** a real phone, other browsers.
 **Upkeep:** the files belong to the tiles and are made anew with them. 527 more files per set of tiles.
 
+## 1d. After an update, load only what changed (works)
+
+Software updates and telephone networks send only what is new. SPEC.md asks the same: "returning visitors do not download unchanged data again".
+
+**Finding.** An ordinary second visit is fine: 0.07 instead of 13.3 MB. After an update of the tiles it is not, for two reasons:
+- The tile files hold station numbers counted over all countries. One stop more in Norway moves the numbers behind it, so files change where nothing has changed.
+- All tile files lie in a folder named after the whole set. One changed file gives all of them a new address.
+
+And nothing removes the old files any more: they stay on the visitor's device after every update.
+
+**Change** (`networks/only-what-changed/only_what_changed.patch`, on `claude/ideas-perception` at `4c8c5628` with `names_by_region.patch` applied first):
+- a station goes by its place in its own region (two numbers differ in the reader, nothing in the C code);
+- every tile file is named after its own content, and `index.json` names the current ones; the folder keeps its name;
+- once a visit, when the first picture is complete, files of earlier versions leave the browser.
+
+Older tile files still work with the new page.
+
+**Tile data that stays usable,** tiles rebuilt from published versions of this site:
+
+| update | numbers over all countries | numbers by region |
+|---|---|---|
+| new timetables for Cyprus, stops and walks unchanged | 100% | 100% |
+| Norway's joins made again, 209 stations fewer (143 MB) | 2% | **92%** |
+| Great Britain added, joins of three other countries made again (98 MB) | 18% | **66%** |
+
+These shares count files with the same content. With the folder name of today all of them are loaded again whenever a stop or walk changes.
+
+**A returning visitor** after five stops in five regions were closed (made-up update, 19 countries; phone size, 8 Mbit/s, one place in Frankfurt, one run each): tiles loaded 7.9 MB before, **3.7 MB** after. Kept on the device 59 MB before (growing with every update), 48 MB after, 36 MB together with the small name files.
+The time until the map is complete is not comparable here: the "before" run could use a kept search, the other had to search again.
+
+**Checked.** Same minutes in all tiles of the view (Frankfurt, Stockholm), same values for a list of 49 places, first visit as fast as before, check of kept searches in laptop and phone size. Chromium only.
+**Not tested:** other browsers, a real phone; how much of the timetable files stays the same after a small update. They are named after their content already, but if the regions are cut anew all of them change (19 to 20 countries: none of the 52 timetable files stayed).
+
+**To do when building it in:** the folder of the tiles needs a fixed name (`prototype/pack_trial.py` names it after the mark). `index.json` grows from 98 to 134 kB before packing.
+
 ## 2. Prefer the arrows chosen last time (no gain)
 
 So that the new choice stays close to the old one. Together with keeping all rides chosen before, the choice of rides took 13 to 15 s instead of 53 to 77 s, and after seven changes in a row the table

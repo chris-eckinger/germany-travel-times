@@ -1,0 +1,177 @@
+diff --git a/prototype/build_regions.mjs b/prototype/build_regions.mjs
+index b792331e..a2b0c602 100644
+--- a/prototype/build_regions.mjs
++++ b/prototype/build_regions.mjs
+@@ -56,6 +56,10 @@ const zigzag = (value) => ((value << 1) ^ (value >> 31)) >>> 0;
+ const positionWithin = (tile) => { const digits = Math.floor(((tiles.high[tile] & 0xF) * 4294967296 + tiles.low[tile]) / 262144); return digits; };   // 18 bits: digits 4 to 9
+ const isSmall = (tile) => ((tiles.high[tile] >>> 20) & 0xF) === 9;
+ 
++// In a stream a station goes by its place in its own region, plus 2^17 for each region before that one in needs (numbersByRegion in index.json; web/tileworker.js
++// reads it). So a stop added in one region leaves the files of all regions as they are that do not walk there.
++function numberFor(station, needs) { const region = regionOfStation[station], within = station - firstStation[region]; if (within >= 1 << 17) throw new Error("a region has too many stations"); return (needs.indexOf(region) << 17) + within; }
++function needsOf(list) { const found = new Set(); for (const tile of list) for (let entry = tiles.accessOffsets[tile]; entry < tiles.accessOffsets[tile + 1]; entry++) found.add(regionOfStation[newNumber[tiles.accessStations[entry]]]); return [...found].sort((one, other) => one - other); }
+ function blockOf(list, needs) {
+   const residents = [], counts = [], codes = [], added = [], seconds = [], recent = [];
+   let lastAdded = 0;
+@@ -63,8 +67,7 @@ function blockOf(list, needs) {
+     residents.push(tiles.population[tile]); counts.push(tiles.accessOffsets[tile + 1] - tiles.accessOffsets[tile]);
+     let before = 0;
+     for (let entry = tiles.accessOffsets[tile]; entry < tiles.accessOffsets[tile + 1]; entry++) {
+-      const station = newNumber[tiles.accessStations[entry]], at = recent.indexOf(station);
+-      needs.add(regionOfStation[station]);
++      const station = numberFor(newNumber[tiles.accessStations[entry]], needs), at = recent.indexOf(station);
+       if (at >= 0) { codes.push(at); recent.splice(at, 1); } else { codes.push(255); added.push(zigzag(station - lastAdded)); lastAdded = station; }
+       recent.unshift(station); if (recent.length > 250) recent.pop();
+       seconds.push(zigzag(tiles.accessSeconds[entry] - before)); before = tiles.accessSeconds[entry];
+@@ -72,10 +75,10 @@ function blockOf(list, needs) {
+   }
+   return Buffer.concat([planes([list.length, codes.length, added.length], 4), planes(residents, 3), planes(counts, 1), planes(codes, 1), planes(added, 3), planes(seconds, 3)]);
+ }
+-const shapes = {}, coarseFiles = {}, index = { regions: [], stations: stationsInOrder.length, tiles: tiles.count, mostTakenOff: 0 }, order = new Int32Array(tiles.count), bytes = { shapes: 0, a: 0, b: 0, c: 0 };
++const shapes = {}, coarseFiles = {}, index = { regions: [], stations: stationsInOrder.length, tiles: tiles.count, mostTakenOff: 0, numbersByRegion: true, shapes: "shapes.bin", stationsMap: "" }, order = new Int32Array(tiles.count), bytes = { shapes: 0, a: 0, b: 0, c: 0 };
+ let firstTile = 0;
+ for (const [number, region] of regions.entries()) {
+-  const list = (tilesOfRegion.get(region) || []).sort((one, other) => positionWithin(one) - positionWithin(other)), cell = cellOfRegion(region), needs = new Set(), classes = { a: [], b: [], c: [] };
++  const list = (tilesOfRegion.get(region) || []).sort((one, other) => positionWithin(one) - positionWithin(other)), cell = cellOfRegion(region), needs = needsOf(list), classes = { a: [], b: [], c: [] };
+   let last7 = -1, last8 = -1, before = 0;
+   const kinds = [], steps = [];
+   for (const tile of list) {
+@@ -91,7 +94,7 @@ for (const [number, region] of regions.entries()) {
+     coarse[number] = blockOf(classes.a, needs); entry.a = `a-${of1}.bin`;
+     for (const name of ["b", "c"]) if (classes[name].length) { entry[name] = `${name}-${cell.slice(0, 7)}.bin`; bytes[name] += writeContainer(entry[name], { block: blockOf(classes[name], needs) }); }
+   }
+-  entry.needs = [...needs].sort((one, other) => one - other); firstTile += list.length; index.regions.push(entry);
++  entry.needs = needs; firstTile += list.length; index.regions.push(entry);
+ }
+ for (const [name, streams] of Object.entries(coarseFiles)) bytes.a += writeContainer(`a-${name}.bin`, streams);
+ bytes.shapes = writeContainer("shapes.bin", shapes);
+@@ -104,6 +107,10 @@ index.mark = hash.digest("hex").slice(0, 16);
+ const steps = new Uint8Array(4 * stationsInOrder.length);                                                  // read by numbersOfSteps in web/data.js
+ for (let at = 0; at < stationsInOrder.length; at++) { const step = stationsInOrder[at] - (at ? stationsInOrder[at - 1] : 0), folded = step << 1 ^ step >> 31; for (let byte = 0; byte < 4; byte++) steps[byte * stationsInOrder.length + at] = folded >>> 8 * byte; }
+ fs.writeFileSync(path.join(target, "stations-map.bin"), zlib.deflateSync(steps, { level: 9 }));
++// Every file is named after its content: a browser that has it from an earlier version does not load it again. index.json names the current ones.
++const named = (file) => { const name = file.replace(/\.bin$/, "." + createHash("sha256").update(fs.readFileSync(path.join(target, file))).digest("hex").slice(0, 10) + ".bin"); fs.renameSync(path.join(target, file), path.join(target, name)); return name; }, newNames = new Map();
++for (const file of [...names, "stations-map.bin"]) newNames.set(file, named(file));
++index.shapes = newNames.get("shapes.bin"); index.stationsMap = newNames.get("stations-map.bin"); for (const region of index.regions) for (const name of ["a", "b", "c"]) if (region[name]) region[name] = newNames.get(region[name]);
+ fs.writeFileSync(path.join(target, "index.json"), JSON.stringify(index));
+ if (process.argv[4]) fs.writeFileSync(process.argv[4], new Uint8Array(order.buffer));                       // for the comparison: the page's number of every tile
+ console.log(`${regions.length} regions, ${Object.keys(coarseFiles).length} files of class a; megabytes: ` + Object.entries(bytes).map(([name, size]) => `${name} ${(size / 1e6).toFixed(1)}`).join(", "));
+diff --git a/web/data.js b/web/data.js
+index c00bfa7c..00ee8a14 100644
+--- a/web/data.js
++++ b/web/data.js
+@@ -161,6 +161,14 @@ export async function removeOutdatedDataFiles(manifest, countryFiles) {
+   try { for (const request of await cache.keys()) if (!current.has(request.url) && (countryFiles || !request.url.includes("/data/countries/"))) await cache.delete(request); } catch (error) { /* not important */ }
+ }
+ 
++// The same for the map by regions: keeps only the files named here (paths relative to the page). What lies in estimate/ is left alone.
++export async function keepOnlyDataFiles(files) {
++  const cache = await openDataCache(); if (!cache) return 0;
++  const current = new Set(files.map((file) => new URL(file, import.meta.url).href)); let removed = 0;
++  try { for (const request of await cache.keys()) if (!current.has(request.url) && !request.url.includes("/estimate/")) { await cache.delete(request); removed++; } } catch (error) { /* not important */ }
++  return removed;
++}
++
+ // Reads the header and the directory of a container. Returns { header, streams: name -> { type, count, offset, storedBytes } }.
+ export function readContainerDirectory(buffer) {
+   const bytes = new Uint8Array(buffer), view = new DataView(buffer);
+diff --git a/web/main.js b/web/main.js
+index 018f0c95..ac360b45 100644
+--- a/web/main.js
++++ b/web/main.js
+@@ -1,8 +1,8 @@
+ // The page: places, switches, dayparts, search, and the wiring between the map, the calculations and the colours.
+ import { settings, KINDS_OF_DAY, DIRECTIONS, TICKET_MODES, TRIALS, ACROSS_PLACES } from "./settings.js";
+ import { compareNumbersOf, COMPARE_BORDERS, COMPARE_BUTTON, COMPARE_BUTTON_AGAIN, COMPARE_END, compareSentence, COMPARE_COLOURS } from "./compare.js";
+-import { DOWNLOAD_FAILED, downloadJson, loadManifest, onTrickling } from "./data.js";
+-import { loadCountryIndex, countryAt, loadOutlinesAt, describeCountries, loadCanonicalStations, areApart, countriesApart, groupOfStations } from "./countries.js";
++import { DOWNLOAD_FAILED, dataFilesOf, downloadJson, keepOnlyDataFiles, loadManifest, onTrickling } from "./data.js";
++import { loadCountryIndex, countryFilesOf, countryAt, loadOutlinesAt, describeCountries, loadCanonicalStations, areApart, countriesApart, groupOfStations } from "./countries.js";
+ import { createEstimateFirst } from "./estimatefirst.js";
+ import { hourShares, minutesOfTile, colourOf, colourNumbersOf, COLOUR_LIST as ALL_COLOURS, FIELD_ENDS, COLOUR_RANGES, minutesText, NO_CONNECTION_COLOUR } from "./combine.js";
+ import { createRegionMap, isPhoneDevice } from "./regionmap.js";
+@@ -1088,7 +1088,7 @@ async function start() {
+       if (what === "guesses") { drawSoon(); return; }
+       if (what === "failed") { renderLegend(); renderSelection(); }
+       if (what === "failed" || what === "search") { renderStartNote(); renderCalculations(); markLongRun(regionMap.searchesLeft() > settings.placesNamedPerTile || Boolean(regionMap.listProgress())); }
+-      if (what === "done") { offerOtherDirection(); renderSwitches(); setTimeout(renderStoredNote, 1500); if (state.places.length && tiles.stationName(state.places[0].tile) === undefined) loadStationNames(); }
++      if (what === "done") { setTimeout(forgetOutdatedFiles, 5000); offerOtherDirection(); renderSwitches(); setTimeout(renderStoredNote, 1500); if (state.places.length && tiles.stationName(state.places[0].tile) === undefined) loadStationNames(); }
+       renderStatus();
+     },
+   });
+@@ -1125,6 +1125,12 @@ async function start() {
+   mapView.showCredits(allCredits()); renderAbout(); renderCountries(); renderPlaces(); renderSelection();
+   searchCanStart();
+ }
++// Once a visit, when the first picture is complete: files of an earlier version of the site leave this browser.
++let isTidied = false;
++async function forgetOutdatedFiles() {
++  if (isTidied || !countryIndex) return; isTidied = true;
++  const files = await regionMap.currentFiles(); if (files) await keepOnlyDataFiles([...files, ...dataFilesOf(manifest), ...countryFilesOf(countryIndex)]);
++}
+ // The names of the stations: for tiles chosen on the map, and for the search when the address search does not answer.
+ let namesLoading = null;
+ function loadStationNames() {
+diff --git a/web/regionmap.js b/web/regionmap.js
+index d9650a8b..1143990d 100644
+--- a/web/regionmap.js
++++ b/web/regionmap.js
+@@ -32,7 +32,7 @@ export const isPhoneDevice = () => Boolean((globalThis.matchMedia && matchMedia(
+ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, ticketNow = () => "all", isTogether = () => false, estimate = null, folder = "regions/" }) {
+   const limits = isPhone ? { isPhone, workers: 2, helpers: 2, tiles: 300000, megabytes: 90, searches: 6, idleMilliseconds: 20000, unpacked: 40, keptMegabytes: 200 }
+     : { isPhone, workers: Math.max(1, Math.min(4, (navigator.hardwareConcurrency || 2) - 1)), helpers: 3, tiles: 700000, megabytes: 180, searches: 40, idleMilliseconds: 180000, unpacked: 40, keptMegabytes: 600 };
+-  const orderLoading = fetchDataFile(folder + "stations-map.bin").then(numbersOfSteps), shapesLoading = fetchDataFile(folder + "shapes.bin").then(readContainerDirectory), index = await downloadJson(folder + "index.json");
++  const index = await downloadJson(folder + "index.json"), shapesLoading = fetchDataFile(folder + (index.shapes || "shapes.bin")).then(readContainerDirectory), orderLoading = fetchDataFile(folder + (index.stationsMap || "stations-map.bin")).then(numbersOfSteps);
+   if (estimate) estimate.knowRegions(index.regions);
+   for (const region of index.regions) {
+     const ring = h3.cellToBoundary(region.cell); region.middle = h3.cellToLatLng(region.cell); region.high = idNumbers(region.cell)[0];
+@@ -100,7 +100,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+   function namesOf(region) {
+     if (names.has(region)) { const list = names.get(region); names.delete(region); names.set(region, list); return list; }
+     names.set(region, null); if (names.size > 30) names.delete(names.keys().next().value);
+-    fetchDataFile(folder + "names-" + index.regions[region].cell.slice(0, 7) + ".bin").then((bytes) => new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream("deflate"))).text())
++    fetchDataFile(folder + (index.regions[region].names || "names-" + index.regions[region].cell.slice(0, 7) + ".bin")).then((bytes) => new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream("deflate"))).text())
+       .then((text) => { names.set(region, text.split("\n")); onChange("names"); }).catch(() => { /* names are a convenience: asked for again when the region is out of the latest few */ });
+     return null;
+   }
+@@ -668,6 +668,13 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+     searchesLeft: () => state.waitingSearches + (state.searching ? running.members.filter((one) => target.has(one.key)).length : 0),
+     drawn: () => drawn, limits,
+     // What is kept in this browser. After clear() nothing of it is left, and searches begun before are not kept any more.
++    // Every file of the tiles and of the timetables in this version, or null when the timetables' list could not be read: what is kept besides them is outdated.
++    async currentFiles() {
++      const regions = await getRegions().catch(() => null); if (!regions) return null;
++      const found = [], collect = (value) => { if (typeof value === "string") { if (value.startsWith("data/")) found.push(value); } else if (value && typeof value === "object") Object.values(value).forEach(collect); }; collect(regions);
++      for (const region of index.regions) for (const name of ["a", "b", "c", "names"]) if (region[name]) found.push(folder + region[name]);
++      return [...found, folder + (index.shapes || "shapes.bin"), folder + (index.stationsMap || "stations-map.bin")];
++    },
+     usageOfKept: async () => (await openKept()).usage(),
+     clearKept: async () => { clears++; return (await openKept()).clear(); },
+   };
+diff --git a/web/tileworker.js b/web/tileworker.js
+index 1edbddd2..1f2476aa 100644
+--- a/web/tileworker.js
++++ b/web/tileworker.js
+@@ -29,7 +29,7 @@ async function shapeOf(region) {
+   if (regions.has(region)) return regions.get(region);
+   const loading = (async () => {
+     await h3Ready;
+-    const bytes = await unpackStream(await containerOf("shapes.bin"), String(region)), count = bytes.length / 4, positions = new Uint32Array(count), kinds = bytes.slice(0, count), classOf = new Uint8Array(count), counts = [0, 0, 0];
++    const bytes = await unpackStream(await containerOf(index.shapes || "shapes.bin"), String(region)), count = bytes.length / 4, positions = new Uint32Array(count), kinds = bytes.slice(0, count), classOf = new Uint8Array(count), counts = [0, 0, 0];
+     let position = 0, last7 = -1, last8 = -1;
+     for (let tile = 0; tile < count; tile++) {
+       position += bytes[count + tile] | (bytes[2 * count + tile] << 8) | (bytes[3 * count + tile] << 16); positions[tile] = position;
+@@ -81,10 +81,11 @@ async function loadBlock(region, name) {
+     for (let tile = 0; tile < count; tile++) { positions[tile] = shape.positions[numbers[tile]]; small[tile] = shape.kinds[numbers[tile]] & 1; }
+     for (let tile = 0; tile < count; tile++) { population[tile] = bytes[residents + tile] | (bytes[residents + count + tile] << 8) | (bytes[residents + 2 * count + tile] << 16); }
+     // Station numbers become positions in the row of all stations of the regions in needs. From here to the end nothing waits, so the engine's room is free.
+-    const { needs } = index.regions[region], starts = []; let before = 0; for (const need of needs) { starts.push(index.regions[need].firstStation - before); before += index.regions[need].stations; }
++    // numbersByRegion: a station goes by its place in its region, plus 2^17 for each region before that one in needs; without it by its number among all.
++    const { needs } = index.regions[region], firstOf = (need, at) => (index.numbersByRegion ? at << 17 : index.regions[need].firstStation), starts = []; let before = 0; for (const [at, need] of needs.entries()) { starts.push(firstOf(need, at) - before); before += index.regions[need].stations; }
+     engine.release_from(floor);
+     const blockAt = room(bytes.length), endsAt = room(4 * needs.length), startsAt = room(4 * needs.length), offsetsAt = room(4 * count + 4), stationsAt = room(4 * entryCount), secondsAt = room(4 * entryCount), { buffer } = engine.memory;
+-    new Uint8Array(buffer, blockAt, bytes.length).set(bytes); new Int32Array(buffer, startsAt, needs.length).set(starts); new Int32Array(buffer, endsAt, needs.length).set(needs.map((need) => index.regions[need].firstStation + index.regions[need].stations));
++    new Uint8Array(buffer, blockAt, bytes.length).set(bytes); new Int32Array(buffer, startsAt, needs.length).set(starts); new Int32Array(buffer, endsAt, needs.length).set(needs.map((need, at) => firstOf(need, at) + index.regions[need].stations));
+     if (engine.unpack_walks(blockAt, bytes.length, needs.length, endsAt, startsAt, offsetsAt, stationsAt, secondsAt) !== count) throw new Error("A tile file is damaged");
+     release(bytes);
+     const block = { count, numbers, positions, small, population, ...middlesOf(shape, positions, (tile) => 8 + small[tile]), offsets: new Int32Array(buffer, offsetsAt, count + 1).slice(), stations: smallest(new Int32Array(buffer, stationsAt, entryCount)), seconds: smallest(new Int32Array(buffer, secondsAt, entryCount)) };
