@@ -289,6 +289,18 @@ function renderCompareLegend() {
   element("compareSentence").innerHTML = isComparing() ? compareSentence(escapeText(here.name), countedJobs.map((job) => escapeText(job.name)), state.direction === "to", longestShown())
     : !tileValues || (tilesNotYet && tilesNotYet[here.tile]) ? "Calculating…" : escapeText(here.name) + " takes more than 24 h, so there is nothing to compare with.";
 }
+// Trial "quicker": what another spot saves every place at least, compared with a tile. NaN: nothing to say (one place, one of
+// the places itself, a place without a connection, or the places' own times are not there).
+const isQuickerOn = () => trialChoice("quicker") === "on" && placeTimesReady() && countedKeys().length > 1;
+let savingKnown = { name: "", saving: NaN }, framed = null, framedFor = "";       // framed: per tile 1 inside the frame
+const placeReaders = () => { const parts = partsThatCount(); return countedKeys().map((key) => placeTimes.reader(key, parts)); };
+function savingAt(tile) {
+  if (!isQuickerOn() || state.places.some((place) => place.tile === tile)) return NaN;
+  const name = shownAs + "|" + countedKeys().join() + "|" + tile + "|" + tiles.count;
+  if (savingKnown.name !== name) savingKnown = { name, saving: savingForAll(placeReaders(), tile, tiles.count, (other) => tiles.population[other] > 0) };
+  return savingKnown.saving;
+}
+const framedNameOf = (showAs) => (here && showAs && isQuickerOn() ? showAs + "|" + here.tile + "|" + tiles.count : "");
 // The picture of the last visit. The values behind the colours take seconds to read back; the colours alone are one byte per
 // tile. They are kept when a view is complete, and painted at the next visit until the values are there. The name holds
 // everything the colours depend on: under any other name the picture is not shown.
@@ -320,7 +332,7 @@ function dropPictureOfOtherView() {
 // The colours of the views looked at last, by their names. Going back to one of them shows its colours at once, also where its values have to
 // be read back first (a phone holds the values of one view only).
 const recentPictures = new Map();
-const pictureIsWhole = () => foregroundComplete && !combining && !refinement && tileValues && !tilesNotYet && !longestShown() && !homePreviewShown() && !isComparing() && !isFairnessChosen();
+const pictureIsWhole = () => foregroundComplete && !combining && !refinement && tileValues && !tilesNotYet && acrossShown() === "average" && !homePreviewShown() && !isComparing();
 function rememberPicture() {
   const name = pictureIsWhole() ? pictureName() : "";
   if (!name) return;
@@ -328,7 +340,7 @@ function rememberPicture() {
   while (recentPictures.size > settings.recentPictures) recentPictures.delete(recentPictures.keys().next().value);
 }
 function showRecentPicture() {
-  if (here || isFairnessChosen() || acrossPlaces === "longest") return;   // the map then shows differences, fairness or the longest trip, not these colours
+  if (here || acrossPlaces !== "average") return;                         // compared with a tile, by the longest trip or by fairness, the map shows other colours than these
   const name = calculations && recentPictures.size ? pictureName() : "", numbers = recentPictures.get(name);
   if (!numbers || numbers.length !== tiles.count || [...targetOfPlaces().keys()].every((key) => calculations.isInMemory(key))) return;
   lastPicture = { name, numbers, isRecent: true };
@@ -345,18 +357,6 @@ function keepPictureSoon() {
     if (name && name !== pictureKeptAs && await store.keepPicture(name, filteredTiles())) pictureKeptAs = name;
   }, settings.millisecondsBeforePictureIsKept);
 }
-// Trial "quicker": what another spot saves every place at least, compared with a tile. NaN: nothing to say (one place, one of
-// the places itself, a place without a connection, or the places' own times are not there).
-const isQuickerOn = () => trialChoice("quicker") === "on" && placeTimesReady() && countedKeys().length > 1;
-let savingKnown = { name: "", saving: NaN }, framed = null, framedFor = "";       // framed: per tile 1 inside the frame
-const placeReaders = () => { const parts = partsThatCount(); return countedKeys().map((key) => placeTimes.reader(key, parts)); };
-function savingAt(tile) {
-  if (!isQuickerOn() || state.places.some((place) => place.tile === tile)) return NaN;
-  const name = shownAs + "|" + countedKeys().join() + "|" + tile + "|" + tiles.count;
-  if (savingKnown.name !== name) savingKnown = { name, saving: savingForAll(placeReaders(), tile, tiles.count, (other) => tiles.population[other] > 0) };
-  return savingKnown.saving;
-}
-const framedNameOf = (showAs) => (here && showAs && isQuickerOn() ? showAs + "|" + here.tile + "|" + tiles.count : "");
 // quietly: nothing in view has changed (a preview of the rest of the map has come in), so the map is not painted again now.
 // The countries in use that no chain of links joins to any place that counts, with their tiles: [{ key, from, to }].
 const keysOfCountedPlaces = () => [...new Set(state.places.filter((place) => place.weight > 0).map((place) => keyOfTile(place.tile)))];
@@ -768,8 +768,7 @@ function drawByGraphics(evenIfUnmoved) {
 function leaveGraphics() { graphics = graphicsTiles = graphicsShown = null; mapView.useGraphicsLayer(null); }
 function drawHexagons(evenIfUnmoved, whileMoving) {
   if (!mapView || !tiles) return;
-  // The frame of the trial "quicker" is painted on the canvas.
-  if (!graphicsFailure && !framed && trialChoice("drawing") === "graphics") { drawByGraphics(evenIfUnmoved); return; }
+  if (!graphicsFailure && !framed && trialChoice("drawing") === "graphics") { drawByGraphics(evenIfUnmoved); return; }       // the frame of the trial "quicker" needs the usual drawing
   if (graphics) leaveGraphics();
   const visible = mapView.box(0), zoom = mapView.map.getZoom();
   const zoomFits = drawn && (whileMoving ? Math.abs(drawn.zoom - zoom) < settings.zoomChangeThatRepaintsWhileMoving : drawn.zoom === zoom);

@@ -183,12 +183,12 @@ export const TICKET_MODES = [{ key: "all", label: "All connections" }, { key: "d
 export const TRIALS = [
   { key: "everywhere", label: "All countries", options: [{ key: "off", label: "Chosen by hand" }, { key: "on", label: "Always on" }], default: "on", restarts: true,
     look: "The way back to choosing countries, for one round." },
-  { key: "drawing", label: "Hexagons drawn by", options: [{ key: "canvas", label: "As now" }, { key: "graphics", label: "Graphics processor" }], default: "canvas",
-    look: "Move and zoom the map: it should run more smoothly. The colours stay the same. Where the device cannot do it, the page draws as before." },
   { key: "quicker", label: "Quicker for everybody", options: [{ key: "off", label: "As now" }, { key: "on", label: "Show it" }], default: "off",
     look: "With several places, tap a tile that is none of them: the card says whether another spot is quicker from every place. Tap that sentence to see those spots framed on the map." },
   { key: "fairness", label: "Fairness", options: [{ key: "off", label: "As now" }, { key: "on", label: "Show it" }], default: "off",
     look: "With several places: the card of a tile says how equally long the trips are, and under Show the map can be coloured by it. In a ready-made list, tap a tile first. “Longest trip” is away meanwhile." },
+  { key: "drawing", label: "Hexagons drawn by", options: [{ key: "canvas", label: "As now" }, { key: "graphics", label: "Graphics processor" }], default: "canvas",
+    look: "Move and zoom the map: it should run more smoothly. The colours stay the same. Where the device cannot do it, the page draws as before." },
   { key: "engines", label: "Several places at once", options: [{ key: "off", label: "As now" }, { key: "place", label: "One each" }, { key: "together", label: "One each, at once" }], default: "off", restarts: true,
     look: "From three places on, each place is calculated on its own, where the computer has the cores and the memory. Is the first place still as fast, and are all finished sooner?" },
 ];

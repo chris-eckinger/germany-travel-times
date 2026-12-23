@@ -10,12 +10,14 @@
 // Messages out:  { call, bytes }                                          written: the size of the stored file
 //                { call, buffer }                                         read: the unpacked bytes (a single result: its minutes), or null when the file is gone or damaged
 //                { call, failed: true }
-import { encodeSums, encodeSingle, decodeSingle } from "./compact.js?v=5b3e51423e";
+import { encodeSums, encodeSingle, decodeSingle } from "./compact.js?v=f9171bedef";
 
 const throughStream = async (parts, stream) => new Response(new Blob(parts).stream().pipeThrough(stream)).arrayBuffer();
 
-self.onmessage = async (event) => {
-  const message = event.data;
+// One message after the other: packing would otherwise begin while a reading before it waits for its file, and hold that up until it ends.
+let earlier = Promise.resolve();
+self.onmessage = (event) => { earlier = earlier.then(() => handle(event.data)); };
+async function handle(message) {
   try {
     const cache = await caches.open(message.cacheName);
     if (message.type === "write") {
@@ -30,4 +32,4 @@ self.onmessage = async (event) => {
       self.postMessage({ call: message.call, buffer }, buffer ? [buffer] : []);
     }
   } catch (error) { self.postMessage({ call: message.call, failed: true }); }
-};
+}
