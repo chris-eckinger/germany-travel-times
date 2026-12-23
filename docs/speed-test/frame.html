@@ -1,0 +1,13 @@
+<!doctype html>
+<!-- The page itself inside the timing test (all.html): it sees places of the test, and never the visitor's own places or results. -->
+<script>
+{
+  const memory = (first) => { const kept = new Map(Object.entries(first)); return { getItem: (key) => (kept.has(key) ? kept.get(key) : null), setItem: (key, value) => { kept.set(String(key), String(value)); }, removeItem: (key) => { kept.delete(key); }, clear: () => kept.clear(), key: (at) => [...kept.keys()][at] ?? null, get length() { return kept.size; } }; };
+  const real = self.caches, dataCache = parent.testCacheName;
+  Object.defineProperty(self, "localStorage", { value: memory(parent.testKept || {}), configurable: true });
+  Object.defineProperty(self, "sessionStorage", { value: memory({}), configurable: true });
+  // The site's data files may come from the browser's store as on every visit; results are neither read nor kept.
+  if (real) Object.defineProperty(self, "caches", { value: { open: (name) => (name === dataCache ? real.open(name) : Promise.reject(new Error("not in the test"))), keys: async () => [], has: async () => false, delete: async () => false, match: async () => undefined }, configurable: true });
+  fetch("../index.html", { cache: "no-cache" }).then((answer) => answer.text()).then((text) => { document.open(); document.write(text.replace(/<head>/i, '<head><base href="../">')); document.close(); });
+}
+</script>

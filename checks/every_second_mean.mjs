@@ -7,6 +7,7 @@
 // Places, directions, kinds of day and ticket modes as in compare_with_before.mjs (64 calculations).
 // Usage: node --max-old-space-size=8000 checks/every_second_mean.mjs [--kinds weekday,friday,saturday,sunday] [--places 6] [--every 499]
 import { prepare } from "./real_data.mjs";
+import { arrivalOfPair, takenOff } from "./engine_host.mjs";
 import { readTiles, tileNearest, reserveRoom, calculate, HOURS } from "./tiles_host.mjs";
 import { PLACES } from "./search_timing.mjs";
 

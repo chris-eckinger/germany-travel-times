@@ -1,20 +1,20 @@
 // The page: places, switches, dayparts, search, and the wiring between the map, the calculations and the colours.
-import { settings, KINDS_OF_DAY, DIRECTIONS, TICKET_MODES, TRIALS, ACROSS_PLACES } from "./settings.js?v=b4733d6ca4";
-import { createPlaceTimes } from "./several.js?v=b4733d6ca4";
-import { compareNumbersOf, COMPARE_BORDERS, COMPARE_COLOURS } from "./compare.js?v=b4733d6ca4";
-import { DOWNLOAD_FAILED, downloadJson, downloadReadyMade, fetchDataFile, loadManifest, onTrickling, removeOutdatedDataFiles } from "./data.js?v=b4733d6ca4";
-import { loadCountryIndex, countryFilesOf, countryAt, loadOutlinesAt, describeCountries, loadCanonicalStations, partOfTile, areApart, countriesApart, withCountriesBetween, withoutCountry, expectedMegabytes, setThatFailed } from "./countries.js?v=b4733d6ca4";
-import { readCountryChoice, keepCountryChoice, keepForNextStart, markCountriesBusy } from "./countrychoice.js?v=b4733d6ca4";
-import { loadTiles, addCountryTiles, refineCountryTiles, parentIdentifier, tileAt, tileAtAsInMixedSet, outlineOf, cornersOf, parentCornersOf, tilesInBox, tileHeights, tileIdentifierText, tileOfIdentifierText } from "./tiles.js?v=b4733d6ca4";
-import { hourShares, minutesOfTile, createAccumulator, colourOf, colourNumbersOf, COLOUR_LIST as ALL_COLOURS, FIELD_ENDS, COLOUR_RANGES, minutesText, NO_CONNECTION_COLOUR } from "./combine.js?v=b4733d6ca4";
-import { asLargeTiles, smallTilesOf } from "./refine.js?v=b4733d6ca4";
-import { createCalculations, isPhoneDevice } from "./calculations.js?v=b4733d6ca4";
-import { openResultStore, dataVersionOf, shortHash, listKeyOf } from "./storage.js?v=b4733d6ca4";
-import { decodeSums } from "./compact.js?v=b4733d6ca4";
-import { decodeListFile, isListFile } from "./listfile.js?v=b4733d6ca4";
-import { createMapView, CREDITS, GERMAN_CREDITS } from "./mapview.js?v=b4733d6ca4";
-import { search, loadStations } from "./search.js?v=b4733d6ca4";
-import { KNOWN_GAPS, TICKET_COUNTRIES } from "./coverage.js?v=b4733d6ca4";
+import { settings, KINDS_OF_DAY, DIRECTIONS, TICKET_MODES, TRIALS, ACROSS_PLACES } from "./settings.js?v=985e7d21a9";
+import { createPlaceTimes } from "./several.js?v=985e7d21a9";
+import { compareNumbersOf, COMPARE_BORDERS, COMPARE_COLOURS } from "./compare.js?v=985e7d21a9";
+import { DOWNLOAD_FAILED, downloadJson, downloadReadyMade, fetchDataFile, loadManifest, onTrickling, removeOutdatedDataFiles } from "./data.js?v=985e7d21a9";
+import { loadCountryIndex, countryFilesOf, countryAt, loadOutlinesAt, describeCountries, loadCanonicalStations, partOfTile, areApart, countriesApart, withCountriesBetween, withoutCountry, expectedMegabytes, setThatFailed } from "./countries.js?v=985e7d21a9";
+import { readCountryChoice, keepCountryChoice, keepForNextStart, markCountriesBusy } from "./countrychoice.js?v=985e7d21a9";
+import { loadTiles, addCountryTiles, refineCountryTiles, parentIdentifier, tileAt, tileAtAsInMixedSet, outlineOf, cornersOf, parentCornersOf, tilesInBox, tileHeights, tileIdentifierText, tileOfIdentifierText } from "./tiles.js?v=985e7d21a9";
+import { hourShares, minutesOfTile, createAccumulator, colourOf, colourNumbersOf, COLOUR_LIST as ALL_COLOURS, FIELD_ENDS, COLOUR_RANGES, minutesText, NO_CONNECTION_COLOUR } from "./combine.js?v=985e7d21a9";
+import { asLargeTiles, smallTilesOf } from "./refine.js?v=985e7d21a9";
+import { createCalculations, isPhoneDevice } from "./calculations.js?v=985e7d21a9";
+import { openResultStore, dataVersionOf, shortHash, listKeyOf } from "./storage.js?v=985e7d21a9";
+import { decodeSums } from "./compact.js?v=985e7d21a9";
+import { decodeListFile, isListFile } from "./listfile.js?v=985e7d21a9";
+import { createMapView, CREDITS, GERMAN_CREDITS } from "./mapview.js?v=985e7d21a9";
+import { search, loadStations } from "./search.js?v=985e7d21a9";
+import { KNOWN_GAPS, TICKET_COUNTRIES } from "./coverage.js?v=985e7d21a9";
 
 const element = (identifier) => document.getElementById(identifier);
 const DEFAULT_DAYPARTS = [
@@ -705,7 +705,7 @@ function drawWhileMoving() {
 function renderLegend() {
   renderFilter();
   const title = element("legendTitle"), scale = element("legendScale"), note = element("legendNote");
-  const daypartText = state.activeDaypart < 0 ? (nightIsApart() ? "Overall without the night" : "Overall") : state.dayparts[state.activeDaypart].name;
+  const daypartText = state.activeDaypart < 0 ? (nightIsApart() ? "without the night" : "Overall") : state.dayparts[state.activeDaypart].name;
   renderCompareLegend();
   title.textContent = (isComparing() ? "Compared with " + here.name + " (" + minutesText(hereValue()) + ") · " : "") + (longestShown() ? "Longest trip · " : "") + (state.direction === "to" ? "To your places" : "From your places") + " · " + kindLabel(state.kindOfDay) + " · " + daypartText + ticketText(state.ticketMode);
   // The scale is fixed, so it is drawn once: one bar per range with its shades, the end values underneath.

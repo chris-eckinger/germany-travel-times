@@ -4,8 +4,8 @@
 //   An hour without a usable connection counts as 24 hours, as the Frankfurt map counted its cut-off. A tile that has no
 //   usable connection to one of the places in any counted hour gets no value at all ("no connection").
 //   Two places on the same tile share one calculation; their weights add up.
-import { settings } from "./settings.js?v=b4733d6ca4";
-import { spreadValues } from "./refine.js?v=b4733d6ca4";
+import { settings } from "./settings.js?v=985e7d21a9";
+import { spreadValues } from "./refine.js?v=985e7d21a9";
 
 const HOURS = 24;
 export const NO_CONNECTION_COLOUR = settings.noConnectionColour;
