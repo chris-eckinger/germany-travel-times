@@ -759,7 +759,7 @@ At 2 hours the picture cuts off a part of the area around Münster.
 
 **Today on our page.** Before the first place is chosen, the page shows 20 controls on the phone (panel open) and 21 on a laptop, without the + and − of the map. 14 and 15 of them change nothing on the map yet: direction, kind of day, the time slider, the hours, "Clear" and "Save as…". On the phone the panel even begins with direction and day, above the places.
 
-**Trial** (`level.patch`, for fa0cb389, off by default, `#trials=1&level=first`; `level.js`). Until the first place these are kept back; 6 controls remain. With the first place all appear, and they stay for the rest of the visit, even if all places are removed. Whoever comes back with places, or by a link with places, sees everything at once.
+**Trial** (`level.patch`, for fa0cb389, off by default, `#trials=1&level=first`; `level.js`). Until the first place these are kept back; 6 controls remain, and one line says what comes: "Then you can choose direction, day and hours." (Leaving the buttons for direction and day in view would take two rows.) With the first place all appear, and they stay for the rest of the visit, even if all places are removed. Whoever comes back with places, or by a link with places, sees everything at once.
 
 ![Phone and laptop, each today and in the trial](../trials/games-film/level.jpg)
 
@@ -779,7 +779,7 @@ The line "On trial" and the section "Trials" would not be there in the real page
 - On the phone the panel is closed at the start, so there it matters only to those who open it first. The gain is mostly on laptops.
 - Whoever wants to choose "to the places" or Sunday first, cannot.
 - On the phone nobody sees the new controls arrive, because the panel is closed then. The change of a familiar page is also the weak point in the study of 2010.
-- The controls also say what the page can do. Without them a visitor may not guess that days and hours can be chosen.
+- The controls also say what the page can do. The one line has to make up for that.
 - `level.patch` and `before-line.patch` both add a line to the list of trials; the second one has to be joined there by hand.
 
 **Dropped before it: the match cut** (joining two pictures so that the eye keeps its place). For jumps on the map that is idea 20, with the answer that hardly anybody would miss it.

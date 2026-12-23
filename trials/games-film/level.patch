@@ -1,8 +1,16 @@
 diff --git a/docs/trial/index.html b/docs/trial/index.html
-index 889adae..f185f80 100644
+index 889adae..07ec9fd 100644
 --- a/docs/trial/index.html
 +++ b/docs/trial/index.html
-@@ -74,7 +74,7 @@
+@@ -59,6 +59,7 @@
+         <div id="placesList"></div>
+         <div id="awayNote" class="note" hidden><span id="awayText"></span></div>
+         <div id="placesHint" class="note"></div>
++        <div id="levelHint" class="note">Then you can choose direction, day and hours.</div>
+       </section>
+       <section id="showSection">
+         <h2>Show</h2>
+@@ -74,7 +75,7 @@
          <div id="coverage" class="note" hidden></div>
          <div id="countriesNote" class="note"></div>
        </section>
@@ -49,7 +57,7 @@ index 3d20ece..8c33477 100644
  export const ACROSS_PLACES = [{ key: "average", label: "On average" }, { key: "longest", label: "Longest trip" }];
  export const DIRECTIONS = [{ key: "from", label: "← from the places" }, { key: "to", label: "→ to the places" }];
 diff --git a/docs/trial/style.css b/docs/trial/style.css
-index 725cd27..3340c94 100644
+index 725cd27..c3d6370 100644
 --- a/docs/trial/style.css
 +++ b/docs/trial/style.css
 @@ -221,3 +221,5 @@ body.legendAsOnMap .legendBar span { opacity: var(--tileStrength); }
@@ -57,4 +65,4 @@ index 725cd27..3340c94 100644
  
  #playSpread { width: 30px; height: 26px; padding: 0; font-size: 12px; line-height: 1; border: 1px solid var(--border); border-radius: 6px; background: #fff; color: var(--ink); }
 +/* ON TRIAL (level): what does nothing before the first place. */
-+body.firstLevel :is(#showSection, #hoursSection, #placesClear, #listSave) { display: none; }
++body:not(.firstLevel) #levelHint, body.firstLevel :is(#showSection, #hoursSection, #placesClear, #listSave) { display: none; }
