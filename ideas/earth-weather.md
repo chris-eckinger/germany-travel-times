@@ -312,7 +312,7 @@ Usual door-to-door time at a distance: 10 km 54 min, 50 km 2:34 h, 100 km 4 h, 2
 ![Four maps for Görlitz](earth-weather/leftover/goerlitz.jpg)
 
 **What it could give a visitor (suggestions for the owner)**
-1. In the card of a tile: "3:10 h. That is a quarter quicker than usual for 250 km." A number alone does not tell whether it is good.
+1. In the card of a tile: "4:50 h. That is a quarter quicker than usual for 250 km." A number alone does not tell whether it is good.
 2. A switch "compared with the distance": map 2. It shows pockets that are badly connected although they are near, which the ordinary map hides.
 3. For "where to live" before any place is chosen: map 3, one number per tile, the same for every visitor, from few searches.
 
