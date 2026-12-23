@@ -21,3 +21,6 @@ times as the search over everything. It uses no sample journeys. The method, why
 | `export.cpp`, `check.c` | the comparison |
 
 `marks-17-countries/`: results for the 17 countries and the cut `regions-weekday-17-countries.bin` of `prototype/always-on`, packed with zlib. All connections and D-Ticket only (`-ticket`): complete and compared.
+
+`cut_groups.patch`: a proposal for `prototype/always-on/part2.py` (apply with `patch -p1`). Stations joined by walks count as one point before the cut is made, and the
+British Isles are cut by themselves with room for a larger London region. With 18 countries, Great Britain included: 45,634 crossing rides on a weekday instead of 192,518.

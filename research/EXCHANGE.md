@@ -11,3 +11,5 @@
 | Windows of twice the smallest change part instead of sorted rides | "storage format" (its code) | may speed up the searches inside regions | not tried yet |
 | Longer walks will cross the cuts | "reader" | measured here, passed to "timetables" | groups of stations joined by walks move as a whole; crossing rides 0.135% to 0.147% |
 | Small differences at Weil near Basel | "timetables" | compared here: the marks are right | cause found by "timetables" in its own hand-over (a wrong longest change time), fixed |
+| Stations joined by walks as one point before the cut; the British Isles cut by themselves | this session to "timetables" | - | with Great Britain 45,634 crossing rides a day instead of 192,518; proposed as `trials/regions/cut_groups.patch` |
+| Less memory for the exact choice of the shared rides | lead, "timetables" | rides and arrivals on disk, one region at a time | 1.4 GB for the weekday with 17 countries, same accuracy |
