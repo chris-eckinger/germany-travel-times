@@ -10,9 +10,8 @@ def changed(name, pairs):
     return name, text
 results = [
  changed("settings.js", [
-  ("export const TRIALS = [];", '''export const TRIALS = [
-  { key: "waiting", label: "While another direction or day is calculated", options: [{ key: "grey", label: "Grey" }, { key: "faded", label: "Old colours, faded" }], default: "grey", look: "Switch the direction or the day and watch the map until it is finished." },
-];'''),
+  ("export const TRIALS = [", '''export const TRIALS = [
+  { key: "waiting", label: "While another direction or day is calculated", options: [{ key: "grey", label: "Grey" }, { key: "faded", label: "Old colours, faded" }], default: "grey", look: "Switch the direction or the day and watch the map until it is finished." },'''),
   ('  notCalculatedYetColour: "#d3d2cc",', '  oldColourShare: 0.4,                               // how much of its colour a tile keeps while another direction or day is calculated; the rest is grey\n  notCalculatedYetColour: "#d3d2cc",')]),
  changed("regionmap.js", [
   ("  function want(jobs) {\n", '  // oldColours: with shown.keepsOld the colours of the direction or day before stay, faded, until those of the new one are there.\n  let placesBefore = "";\n  function want(jobs) {\n'),

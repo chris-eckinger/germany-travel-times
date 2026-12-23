@@ -618,7 +618,7 @@ As a film: [spread.gif](astro-physics/spread.gif) (put together from single pict
 
 **In the sky.** Before a night, observers draw for each target how high it stands hour by hour. The hours in which it stands well are dark, the others pale, so one sees at a glance when to look. [Visplot](https://arxiv.org/abs/2604.14151) (read in part: model, drawing, use) has done this for ten years at the Nordic Optical Telescope, in the browser.
 
-**Here.** The card of a tapped tile shows 24 bars: how long the trip takes when one leaves in that hour, in the colours of the map. Hours that do not count in the value are pale. One sentence names the window: "Good hours to leave: 5:00 to 19:00, about 7 h 09. Otherwise up to 10 h 24." It replaces the line with the parts of the day. Trial: `#trials=1&hours=on`, off by default. It needs no new calculation and no download.
+**Here.** The card of a tapped tile shows 24 bars: how long the trip takes when one leaves in that hour, in the colours of the map. Hours that do not count in the value are pale. One sentence names the window: "Good hours to leave Frankfurt: 5:00 to 19:00, about 7 h 09. Otherwise up to 10 h 24." The hour is always the one of leaving; "to your places" therefore says "to leave here". The sentence is left out where every hour that counts is good and no other costs an hour more, as within a city. Screen readers get all 24 times in words. It replaces the line with the parts of the day. Trial: `#trials=1&hours=on`, off by default. It needs no new calculation and no download.
 
 **What it shows (all from Frankfurt, Mon-Thu, except where said).**
 
@@ -639,7 +639,7 @@ Helgoland is the clearest: one boat in the morning, and every hour one leaves la
 **Where it breaks down.**
 - A bar is the average over one hour. The last train may go in the middle of an hour that already counts as bad, so the window can end too early, by an hour or more. For the last way home the real departures are needed (see 13c of the notes on fair division).
 - One slow hour ends the window although later hours are good again (Sunday above: 16 to 17 is slow, 17 to 18 is good). The bars show it, the sentence does not.
-- On a phone the card grows from 283 to 356 of 844 points. If that is too much, the sentence alone would do.
+- On a phone the card grows from 283 to 356 of 844 points ([picture](astro-physics/hours_phone.jpg)). With two places and the line "if everyone checks the timetable" of the games and film notes it is 399. The order proposed: time, bars, places, that line, "Best stop" (not built yet), residents. If that is too much, the sentence alone would do.
 - Not shown for "longest trip" and in a comparison. Not tested on a real phone, nor read by anybody.
 
 **Neighbours.** The notes on earth and weather (6) and on fair division suggested one sentence for long trips; this is the picture to it, with the same message.
