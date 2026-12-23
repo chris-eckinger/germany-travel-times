@@ -575,6 +575,7 @@ The last column counts the published version; "–" means that the file is not i
   - Cherbourg–Rosslare ferry: it is in, from the Normandy file, with other minutes.
   - One bus of Rouen line 530: that line comes from the Normandy file, whose edition differs.
   - Two trains on the Riviera, in "open" only: the Marseille file, which ranks higher, lists 112 trains in Menton on 10 January, the region's own file 129. The extra ones are lost. With the SNCF file this does not arise.
+- The version with ODbL, checked the same way: 268 of 268 as published, 270 of 275 found. The five: the ferry and the bus of Rouen as above, and three Sunday buses in Haguenau. Those stand in the network's own file for 13 December; the newer Grand Est file has these lines from Thursday to Saturday only, and it ranks higher.
 - Packed day files equal the uncompressed ones, all four kinds of day.
 - Earliest arrival on a Thursday from 8:00, by a search of our own on the full version, against the earliest direct train in the text files of SNCF, for eleven pairs (Paris to Marseille, Lyon, Dijon, Nice, Bordeaux, Rennes, Nantes, Brest, Toulouse, Strasbourg, Lille): nine times the same, twice earlier by changing trains (Lyon 10:26 instead of 10:56, Nantes 11:19 instead of 11:54), never later.
 - The packed `timetable.zip`, built again with the ordinary scripts of `prep/`: stations, change times of the files, and the two kinds of day tried (Monday–Thursday, Sunday) are the same byte for byte. Only the station sizes need the platform numbers as well.
@@ -597,5 +598,7 @@ The last column counts the published version; "–" means that the file is not i
 | Stations | 60,537 | 138,797 |
 | Tiles, coarse and fine | 2,868,203 | 2,868,203 |
 | Walks from tiles to stations | 18,818,359 | 19,600,576 |
+
+The version with ODbL has 116,340 stations and 18,707,230 walks. Both unpublished versions are packed in the same form (`prep/france_pack.py`, only inside the data folder): 305 MB with ODbL, 353 MB in full, where Paris is a file of its own (`timetable-paris.zip`); no file above 78 MB. More than two thirds of the ODbL package are border strips, tiles and outline.
 
 `country-data/france/` holds 265 MB: 130 MB border strips, 64 MB tiles, 50 MB timetable, 14 MB outline, 7 MB stations and days; the largest file has 50 MB. The site itself needs about 71 MB of it. The walking tables took 9 minutes and 5 GB of memory, the search for water about 9 minutes.
