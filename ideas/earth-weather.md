@@ -510,8 +510,34 @@ Prague, one run each: 13.7 to 0.2 s, and on a laptop at 8 Mbit/s 8.9 to 0.4 s. T
 | over 10 | 12 | 66% | 50% |
 
 So the build knows the poor ones before anyone sees them (correlation -0.89). **If only estimates up to 10 minutes are shown, 90% are right instead of 85%, and the worst place has 74% instead of 50%.** The other 14% of the places wait as today.
-By residents of the areas that is 0 to 3% around Leeds, Göteborg and Frankfurt, 11% Prague, 26% Toulouse, 48% Tartu: thin timetables lose most. Better than leaving them out would be more prepared starts just there; not tried.
-Not built in yet; it needs one reserved value in the files and one line in the page. The limit of 10 was chosen on these same places. (`spread.py`)
+By residents of the areas that is 0 to 3% around Leeds, Göteborg and Frankfurt, 11% Prague, 26% Toulouse, 48% Tartu: thin timetables lose most. The next part makes that share smaller.
+The limit of 10 was chosen on these same places. (`spread.py`)
+
+### Better placed starts, at the same price (built in)
+
+So far a start was the tile with most residents of a small cell, and every tile of that cell had to use the same one. Now the spread decides: the build places the 14 starts where they bring most residents a small spread, and **every tile names the start that fits it best**.
+Tried first with new searches from 30 such starts per area, on the same 84 places, all estimates shown (`better.py`, `free.js`, `better_test.py`):
+
+| Starts per area | as before | better placed |
+|---|---|---|
+| 14 | 85% | **88%** |
+| 20 | 86% | 90% |
+| 30 | 87% | 91% |
+
+Then built into `build.js`, `surroundings.js` and the patch, with 14 starts and without the estimates over 10 minutes. The six files, read with the page's own code:
+
+| | before | now |
+|---|---|---|
+| Right colour, places with an estimate | 85% | **87%** |
+| Worst tenth of places | 72% | 81% |
+| Worst place | 47% | **76%** |
+| Places left without an estimate | 0 of 84 | 7 of 84 |
+| Six files together | 131 KB | 127 KB |
+
+- By country 85% (Tartu) to 90% (Göteborg); before 80 to 90%.
+- Residents without an estimate: about 1% around Leeds, Göteborg, Frankfurt and Prague, 12% Toulouse, 31% Tartu (before, with the same limit, 48%). For them the page waits as today. Thinly served areas still lose most; more starts there would help (30 starts: 21% around Tartu).
+- In the page: a place near Toulouse has colours after 0.3 s at 4 Mbit/s; a place near Tartu that is left out behaves as in the launch state. The finished picture is the same to the last pixel (Tartu, Prague).
+- The number of searches is the same. The tables further up on time and size belong to the version before.
 
 ## 9. Wind roses: how far one gets in each direction (dropped)
 
@@ -565,4 +591,4 @@ English, Chinese and Japanese: travel-time tables and their compression, swappin
 
 ## Running it
 
-Needs the folder written by `trials/search/export_inputs.mjs` (branch `claude/research-search`) as `in/`, `places.txt` with the tile numbers of the list, and the three C programs compiled from the project folder with `trials/search/inputs.h` on the include path. `run.sh KIND DIRECTION` makes the full comparison (kind 0 to 3; 0 to, 1 from); `plan.py` holds the method; `many_draws.py` reads the output of `sample.c`; `combo.c` and `combo.py` belong to 1b, `night_later.py` to 2. `inputs2.h` is the search session's `inputs.h` with switches for D-Ticket only (`DT`) and the limit into tomorrow (`TOM`). `prepared-surroundings/` belongs to 8 (first trial: `clusters.js` for the times, then `packet.py`, `packet2.py`; the latter needs the files of section 5. Second: `collect.js` for the times of an area, `judge.py`, `share.py` (fewer starts), `coarse_counts.py` and `price.py` (all countries), `pack.js` (the files), `check.js` (reads them with the page's code), `see.js` (times and pictures in the browser); `build.js` is the build step). `wind-roses/` belongs to 9 and uses the times of `collect.js`. `fronts/` belongs to 7. `two-scenarios/` belongs to 6: `hours.js` (times by hour from the trial page), `range.py`, `scenarios.py`, `lastday.py`. `leftover/` belongs to 5: `get.js` (times from the trial page), `leftover.py`, `picture.py`. `regions/` belongs to 1c: `places.py`, `bands.c` (every place once per direction), `plan.py` (choice, colours, and `plan.json` for the browser), `timing.js` (seconds, on the trial page's folder), `few_controls.py`, `no_connection.py`, `swap.py`; `WORK` names the work folder, `TRIAL` the trial page's folder. The scripts are trial code, as they were run. `patterns/` belongs to 1d: `cells.mjs`, `pop.mjs` (cells, residents), `rows.c` and `searches.sh` (the searches), `fit.py` (the method), `same_test.py` (trial 1; needs the published file of living navigation as `hub.bin`), `file_size.py` (trial 2), `offsets.py`, `mixed.py`, `multiplied.py`, `parts_of_day.py`, `nested.py`, `two_levels.py`, `other_day.py` with `searches_day.sh` (for D-Ticket after `ticket.py`, with the folders changed), `speed.mjs`, `countries.py` (trial 3). The draws of places and tiles were typed by hand and are not in a file.
+Needs the folder written by `trials/search/export_inputs.mjs` (branch `claude/research-search`) as `in/`, `places.txt` with the tile numbers of the list, and the three C programs compiled from the project folder with `trials/search/inputs.h` on the include path. `run.sh KIND DIRECTION` makes the full comparison (kind 0 to 3; 0 to, 1 from); `plan.py` holds the method; `many_draws.py` reads the output of `sample.c`; `combo.c` and `combo.py` belong to 1b, `night_later.py` to 2. `inputs2.h` is the search session's `inputs.h` with switches for D-Ticket only (`DT`) and the limit into tomorrow (`TOM`). `prepared-surroundings/` belongs to 8 (first trial: `clusters.js` for the times, then `packet.py`, `packet2.py`; the latter needs the files of section 5. Second: `collect.js` for the times of an area, `judge.py`, `share.py` (fewer starts), `coarse_counts.py` and `price.py` (all countries), `check.js` (reads them with the page's code), `see.js` (times and pictures in the browser); `build.js` is the build step, which also replaces the first version's packing program). `wind-roses/` belongs to 9 and uses the times of `collect.js`. `fronts/` belongs to 7. `two-scenarios/` belongs to 6: `hours.js` (times by hour from the trial page), `range.py`, `scenarios.py`, `lastday.py`. `leftover/` belongs to 5: `get.js` (times from the trial page), `leftover.py`, `picture.py`. `regions/` belongs to 1c: `places.py`, `bands.c` (every place once per direction), `plan.py` (choice, colours, and `plan.json` for the browser), `timing.js` (seconds, on the trial page's folder), `few_controls.py`, `no_connection.py`, `swap.py`; `WORK` names the work folder, `TRIAL` the trial page's folder. The scripts are trial code, as they were run. `patterns/` belongs to 1d: `cells.mjs`, `pop.mjs` (cells, residents), `rows.c` and `searches.sh` (the searches), `fit.py` (the method), `same_test.py` (trial 1; needs the published file of living navigation as `hub.bin`), `file_size.py` (trial 2), `offsets.py`, `mixed.py`, `multiplied.py`, `parts_of_day.py`, `nested.py`, `two_levels.py`, `other_day.py` with `searches_day.sh` (for D-Ticket after `ticket.py`, with the folders changed), `speed.mjs`, `countries.py` (trial 3). The draws of places and tiles were typed by hand and are not in a file.

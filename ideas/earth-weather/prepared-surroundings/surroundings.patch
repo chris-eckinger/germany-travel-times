@@ -42,7 +42,7 @@ index 5011afa4..262812a5 100644
    bar.classList.toggle("busy", busy); bar.classList.toggle("unknown", busy && fraction === null);
    fill.style.width = fraction === null ? "" : Math.round(fraction * 100) + "%";
 diff --git a/web/regionmap.js b/web/regionmap.js
-index b0bc0e47..92a4e3f5 100644
+index b0bc0e47..51c2cac7 100644
 --- a/web/regionmap.js
 +++ b/web/regionmap.js
 @@ -15,6 +15,7 @@ import { fetchDataFile, downloadJson, numbersOfSteps, readContainerDirectory, re
@@ -72,7 +72,7 @@ index b0bc0e47..92a4e3f5 100644
 +    const [key, job] = target.size === 1 ? [...target][0] : ["", null], shape = job && shapeAt(regionOf(job.tile));
 +    if (!shape || job.direction !== "from" || job.kindOfDay !== "weekday" || job.ticketMode !== "all") { surroundings.ask(""); return; }
 +    const position = positionOf(job.tile), { positions } = shape, first = (position >>> 15) << 15; let low = 0, high = positions.length; while (low < high) { const middle = (low + high) >> 1; if (positions[middle] < first) low = middle + 1; else high = middle; }
-+    surroundings.ask(key, h3.cellToParent(cellOf(job.tile), 4), position); surroundings.tileIs(key, findIn(positions, position) - low);
++    surroundings.ask(key, h3.cellToParent(cellOf(job.tile), 4)); surroundings.tileIs(key, findIn(positions, position) - low);
 +  }
 +  function estimateOf(chunk, waitingNumber) {
 +    if (chunk.name !== "a" || target.size !== 1 || !shown.pictureMark || !shown.shares || isUpToDate(chunk) && valuesOf(chunk)) return null;
@@ -116,25 +116,29 @@ index b017740c..0183c6ff 100644
    footpathMetres: 500, footpathDetourFactor: 1.2, footpathExtraSeconds: 30,   // walks between stops that no file holds (countries.js: walksBetween): the seconds plus the straight line times the factor, fitted to the real ones
 diff --git a/web/surroundings.js b/web/surroundings.js
 new file mode 100644
-index 00000000..f84bea5b
+index 00000000..0b5d888d
 --- /dev/null
 +++ b/web/surroundings.js
-@@ -0,0 +1,45 @@
+@@ -0,0 +1,49 @@
 +// A first estimate of the colours around a place that has just been chosen, looked up instead of calculated: it stands on the map until
-+// the values themselves are there. For every area of H3 size 4 there is one small file (written by pack.js) with up to 14 prepared starts:
-+// the minutes from there to the coarsest tiles 50 km and more around, in rough steps. A tile of the area takes the start
-+// that its small cell (size 6) uses and adds one number of its own: how many minutes more it typically is from here.
++// the values themselves are there. For every area of H3 size 4 there is one small file (written by the build step) with up to 14 prepared starts:
++// the minutes from there to the coarsest tiles 50 km and more around, in rough steps. Every tile of the area names the start that fits it best and
++// adds one number of its own: how many minutes more it typically is from here. A tile that no start fits has no estimate.
++// The file: the length of the header (4 bytes), the header (JSON), and a deflate stream of bytes: for every region of the header one bit per coarsest
++// tile (whether it is among the T of the file); per start one byte for each of the T: up to an hour the minutes in fives, beyond it steps of 8%, 254:
++// more than 24 h, written as the difference to an earlier start (header.before) and that as the difference to the tile before; for every tile of the
++// area, by position, its start; and for every tile its own minutes in twos, plus 128 (255: no estimate).
 +//     const surroundings = createSurroundings({ folder, onArrival })
-+//     surroundings.ask(name, area, position)          name: of the place and view; area: its cell of size 4; position: of its tile in its region
++//     surroundings.ask(name, area)                    name: of the place and view; area: its cell of size 4
 +//     surroundings.tileIs(name, at)                   at: which tile of the area it is, counted by position
 +//     surroundings.valuesOf(name, region, count, walkTo)  walkTo(tile): the minutes on foot, which no estimate exceeds; a Float32Array for the coarsest tiles of a region (NaN: more than 24 h, -1: not in the file), or null
 +// It never fails: without a file, or with one that does not fit these tiles, there is just no estimate.
 +export function createSurroundings({ folder, onArrival }) {
-+  const areas = new Map(), wanted = { name: "", area: "", position: -1, at: -1 }, MOST = 6; let made = null;
++  const areas = new Map(), wanted = { name: "", area: "", at: -1 }, MOST = 6; let made = null;
 +  async function read(area) {
 +    const response = await fetch(folder + area + ".bin"); if (!response.ok) return null;
 +    const file = await response.arrayBuffer(), length = new DataView(file).getUint32(0, true), header = JSON.parse(new TextDecoder().decode(new Uint8Array(file, 4, length)));
-+    if (header.format !== 1) return null;
++    if (header.format !== 2) return null;
 +    const bytes = new Uint8Array(await new Response(new Blob([new Uint8Array(file, 4 + length)]).stream().pipeThrough(new DecompressionStream("deflate"))).arrayBuffer());
 +    let from = 0; const take = (count) => bytes.subarray(from, from += count);
 +    const regions = new Map(); let first = 0;
@@ -144,11 +148,11 @@ index 00000000..f84bea5b
 +    }
 +    if (first !== header.coarse) return null;
 +    const rows = header.before.map(() => take(first)); rows.forEach((row, at) => { for (let tile = 1; tile < first; tile++) row[tile] += row[tile - 1]; const before = header.before[at]; if (before >= 0) for (let tile = 0; tile < first; tile++) row[tile] += rows[before][tile]; });
-+    const more = take(header.tiles); return more.length === header.tiles ? { ...header, regions, rows, more } : null;
++    const use = take(header.tiles), more = take(header.tiles); return more.length === header.tiles ? { ...header, regions, rows, use, more } : null;
 +  }
-+  function ask(name, area, position) {
++  function ask(name, area) {
 +    if (wanted.name === name) return;
-+    Object.assign(wanted, { name, area, position, at: -1 }); made = null; if (!name) return;
++    Object.assign(wanted, { name, area, at: -1 }); made = null; if (!name) return;
 +    if (areas.has(area)) return;
 +    if (areas.size >= MOST) areas.delete(areas.keys().next().value);
 +    areas.set(area, null); read(area).then((found) => { if (areas.has(area)) areas.set(area, found); if (found && wanted.area === area) onArrival(); }).catch(() => { areas.delete(area); });
@@ -158,8 +162,8 @@ index 00000000..f84bea5b
 +    const found = wanted.name === name && name ? areas.get(wanted.area) : null; if (!found || wanted.at < 0 || wanted.at >= found.tiles) return null;
 +    const own = found.regions.get(region); if (!own || own.count !== count) return null;
 +    if (!made) made = new Map(); if (made.has(region)) return made.get(region);
-+    const small = found.small.indexOf(wanted.position >> 9); if (small < 0) return null;
-+    const row = found.rows[found.use[small]], more = 2 * (found.more[wanted.at] - 128), values = new Float32Array(count).fill(-1);
++    if (found.more[wanted.at] === 255) return null;     // the build found no start that fits
++    const row = found.rows[found.use[wanted.at]], more = 2 * (found.more[wanted.at] - 128), values = new Float32Array(count).fill(-1);
 +    own.tiles.forEach((tile, at) => { const step = row[own.first + at]; values[tile] = step === 254 ? NaN : Math.max(1, Math.min(walkTo(tile), (step < 12 ? 5 * step : 60 * Math.exp(0.08 * (step - 12))) + more)); });
 +    made.set(region, values); return values;
 +  }

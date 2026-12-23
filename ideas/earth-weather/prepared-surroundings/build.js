@@ -7,7 +7,7 @@
 // Not in the key: the table shared by all regions, which changes with every update. It only matters here for journeys through other regions.
 // --plan: only says what would be made.
 const fs = require("fs"), path = require("path"), zlib = require("zlib"), http = require("http"), crypto = require("crypto"), { chromium } = require("playwright");
-const VERSION = 1, STARTS = 14, CONTROLS = 12, REACH = 50, HOP = 0.08;       // starts and control places per area, kilometres, the steps beyond an hour
+const VERSION = 2, STARTS = 14, CONTROLS = 12, TRUSTED = 10, REACH = 50, HOP = 0.08;       // starts and control places per area, kilometres, the steps beyond an hour; TRUSTED: a tile whose controls differ by more minutes gets no estimate
 const [, , SITE, OUT, ...rest] = process.argv, option = (name, usual) => (rest.includes("--" + name) ? rest[rest.indexOf("--" + name) + 1] : usual);
 const h3 = require(fs.existsSync(path.join(SITE, "vendor/h3-js.umd.js")) ? path.resolve(SITE, "vendor/h3-js.umd.js") : path.resolve(SITE, "../vendor/h3-js.umd.js"));
 const read = (name) => fs.readFileSync(path.join(SITE, name)), inflate = (name) => zlib.inflateSync(read(name)), group = (list, of) => { const found = new Map(); for (const one of list) { const key = of(one); if (!found.has(key)) found.set(key, []); found.get(key).push(one); } return found; };
@@ -84,21 +84,28 @@ async function makeArea(area, areas, { page, shares }) {
   let tiles = null; for (const zoom of [9.4, 8.5]) { const all = await look(area.middle, zoom, [[area.region, "abc"]]); tiles = all && inOrder(all.filter((one) => h3.cellToParent(one[3], 4) === area.cell)); if (tiles && tiles.length === area.tiles) break; }
   if (!tiles || tiles.length !== area.tiles) throw new Error("tiles " + (tiles && tiles.length) + " of " + area.tiles);
   const toControls = []; for (const control of controls) { const row = await search(control, "to", asWanted(tiles)); if (row) toControls.push(row.map((one) => (one === 65535 ? NaN : one))); }
-  // small cells that see the control places alike share a start; the candidates are the tiles with most residents
-  const cells = [...group(tiles.map((one, at) => [...one, at]), (one) => one[7] >> 9)].sort((a, b) => a[0] - b[0]).map(([small, list]) => ({ small, best: list.reduce((a, b) => (b[6] > a[6] ? b : a)), residents: list.reduce((sum, one) => sum + one[6], 20) }));
-  const differ = (one, other) => toControls.map((row) => row[one] - row[other]), alike = cells.map((a, i) => cells.map((b, j) => { const found = differ(a.best[8], b.best[8]).filter((x) => x === x); if (!found.length) return i === j ? 1 : 0; const usual = middle(found); return 1 / (1 + found.reduce((sum, x) => sum + Math.abs(x - usual), 0) / found.length / 10); }));
-  const kept = []; while (kept.length < Math.min(STARTS, cells.length)) { let best = -1, most = -1; cells.forEach((_, j) => { if (kept.includes(j)) return; const sum = cells.reduce((all, one, i) => all + one.residents * Math.max(alike[i][j], ...kept.map((k) => alike[i][k])), 0); if (sum > most) { most = sum; best = j; } }); kept.push(best); }
-  kept.sort((a, b) => a - b); const starts = kept.map((k) => cells[k].best), use = cells.map((_, i) => kept.reduce((best, k, at) => (alike[i][k] > alike[i][kept[best]] ? at : best), 0));
+  // Starts are chosen where most residents gain, among the tiles with most residents of every small cell and others drawn by residents. How well a
+  // start fits a tile the control places tell: all of them should see the same difference in minutes (like the runs of a weather forecast that agree).
+  const candidates = new Set([...group(tiles.map((one, at) => [one, at]), ([one]) => one[7] >> 9).values()].map((list) => list.reduce((a, b) => (b[0][6] > a[0][6] ? b : a))[1])), sums = []; let people = 0; for (const one of tiles) sums.push(people += one[6]);
+  if (people) for (let draw = 0; draw < 300; draw++) { const wanted = chance() * people; let low = 0, high = sums.length - 1; while (low < high) { const half = (low + high) >> 1; if (sums[half] < wanted) low = half + 1; else high = half; } candidates.add(low); }
+  const list = [...candidates], used = new Float64Array(toControls.length), usualOf = (one, other) => { let count = 0; for (const row of toControls) { const more = row[one] - row[other]; if (more === more) { let at = count++; while (at && used[at - 1] > more) { used[at] = used[at - 1]; at--; } used[at] = more; } } return count ? { count, usual: count % 2 ? used[count >> 1] : (used[count / 2 - 1] + used[count / 2]) / 2 } : null; };
+  const spreadOf = (one, other) => { const found = usualOf(one, other); if (!found) return one === other ? 0 : 99; let sum = 0; for (let at = 0; at < found.count; at++) sum += Math.abs(used[at] - found.usual); return sum / found.count; };
+  const spreads = list.map((other) => Float32Array.from(tiles, (_, one) => spreadOf(one, other))), least = new Float32Array(tiles.length).fill(99), use = new Uint8Array(tiles.length), chosen = [];
+  while (chosen.length < Math.min(STARTS, list.length)) {
+    let best = -1, most = -1; spreads.forEach((spread, j) => { if (chosen.includes(j)) return; let gain = 0; for (let one = 0; one < tiles.length; one++) if (spread[one] < least[one]) gain += (tiles[one][6] + 0.1) * (Math.min(25, least[one]) - Math.min(25, spread[one])); if (gain > most) { most = gain; best = j; } });
+    const spread = spreads[best]; for (let one = 0; one < tiles.length; one++) if (spread[one] < least[one]) { least[one] = spread[one]; use[one] = chosen.length; } chosen.push(best);
+  }
+  const starts = chosen.map((j) => tiles[list[j]]);
   if (!(await look(area.middle, 6.5, wide.map((region) => [region, "a"])))) throw new Error("the wide view did not come back");
-  const around = inOrder(coarse.filter((one) => cells.some(({ best }) => kilometres([best[4], best[5]], [one[4], one[5]]) < REACH)).sort((a, b) => a[0] - b[0] || a[2] - b[2])), rows = [];
+  const corners = [...group(tiles, (one) => one[7] >> 9).values()].map((list) => list[0]), around = inOrder(coarse.filter((one) => corners.some((best) => kilometres([best[4], best[5]], [one[4], one[5]]) < REACH)).sort((a, b) => a[0] - b[0] || a[2] - b[2])), rows = [];
   for (const start of starts) { const row = await search(start, "from", asWanted(around)); if (!row) throw new Error("no answer for " + start[3]); rows.push(Uint8Array.from(row, (one) => (one === 65535 ? 254 : one < 60 ? Math.max(1, Math.round(one / 5)) : Math.min(253, 12 + Math.round(Math.log(one / 60) / HOP))))); }
-  // the file; its layout is described in web/surroundings.js and pack.js
+  // the file; its layout is described in web/surroundings.js
   const parts = [], before = [], regions = [...new Set(around.map((one) => one[0]))];
   for (const region of regions) { const bits = new Uint8Array(Math.ceil(index.regions[region].coarse / 8)); for (const one of around) if (one[0] === region) bits[one[2] >> 3] |= 1 << (one[2] & 7); parts.push(bits); }
   starts.forEach((start, at) => { let nearest = -1, least = Infinity; for (let other = 0; other < at; other++) { const far = kilometres([start[4], start[5]], [starts[other][4], starts[other][5]]); if (far < least) { least = far; nearest = other; } } before.push(nearest); const own = nearest < 0 ? rows[at] : rows[at].map((one, tile) => one - rows[nearest][tile]); parts.push(own.map((one, tile) => one - (tile ? own[tile - 1] : 0))); });
-  const cellAt = new Map(cells.map((cell, at) => [cell.small, at]));
-  parts.push(Uint8Array.from(tiles.map((one, at) => [one[7], at]).sort((a, b) => a[0] - b[0]), ([position, at]) => Math.max(0, Math.min(255, 128 + Math.round(middle(differ(at, starts[use[cellAt.get(position >> 9)]][8])) / 2)))));
-  const header = Buffer.from(JSON.stringify({ format: 1, cell: area.cell, shares: shares.map((one) => +one.toFixed(6)), regions: regions.map((region) => [region, index.regions[region].coarse]), coarse: around.length, small: cells.map((one) => one.small), use, before, tiles: tiles.length })), length = Buffer.alloc(4); length.writeUInt32LE(header.length);
+  const byPosition = tiles.map((one, at) => [one[7], at]).sort((a, b) => a[0] - b[0]).map(([, at]) => at);
+  parts.push(Uint8Array.from(byPosition, (at) => use[at]), Uint8Array.from(byPosition, (at) => { const found = least[at] <= TRUSTED && usualOf(at, list[chosen[use[at]]]); return found ? Math.max(0, Math.min(254, 128 + Math.round(found.usual / 2))) : 255; }));
+  const header = Buffer.from(JSON.stringify({ format: 2, cell: area.cell, shares: shares.map((one) => +one.toFixed(6)), regions: regions.map((region) => [region, index.regions[region].coarse]), coarse: around.length, before, tiles: tiles.length })), length = Buffer.alloc(4); length.writeUInt32LE(header.length);
   return { bytes: Buffer.concat([length, header, zlib.deflateSync(Buffer.concat(parts.map((one) => Buffer.from(one))), { level: 9 })]), searches: controls.length + starts.length };
 }
 
