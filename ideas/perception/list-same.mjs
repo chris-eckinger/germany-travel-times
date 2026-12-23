@@ -1,0 +1,13 @@
+// Compares the travel times of all stations, five places one after the other and together. Usage: node list-same.mjs.
+// Needs a local server on port 8131 with docs/, whose trial/page.js hands out globalThis.probe = { search (the search worker), asks (its search messages), first() (regions in view) }.
+import pw from "playwright"; const b=await pw.chromium.launch(); const p=await (await b.newContext({viewport:{width:1366,height:768}})).newPage(); p.on("console",m=>{if(m.text().startsWith("T "))console.log(m.text())});
+await p.goto("http://localhost:8131/trial/index.html?probe=1&places=51.3184,9.4896;51.3455,12.3821;53.553,10.006;48.784,9.182;50.943,6.959"); await p.waitForTimeout(5000);
+console.log(JSON.stringify(await p.evaluate(async()=>{const {search,asks}=probe;search.onmessage=null;let id=100;const store=[new Map(),new Map(),new Map()];
+ const go=(msg,k,st)=>new Promise(r=>{const n=id++;const h=({data})=>{if(data.identifier!==n)return;if(data.type==="profiles"){if(msg.places)search.postMessage({type:"taken",identifier:n});if(data.isFinal)st.set(data.region+"/"+(data.place??k),{c:data.counts.slice(),p:data.pairs.slice()})}if(data.type==="searched"||data.type==="failed"){search.removeEventListener("message",h);r()}};search.addEventListener("message",h);search.postMessage({...msg,identifier:n})});
+ for(let k=0;k<asks.length;k++){await go(asks[k],k,store[0]);await go(asks[k],k,store[1]);}
+ await go({type:"search",direction:"from",places:asks.map(a=>({stations:a.stations,seconds:a.seconds}))},0,store[2]);
+ 
+ // effective departure = leave + taken off (15 s steps, 123 - low 7 bits); keep only entries nothing else beats
+ const hull=(p,from,n)=>{const e=[];for(let i=0;i<n;i++){const l=p[from+2*i],q=p[from+2*i+1];e.push([l+(123-(q&127))*15,q>>7])}e.sort((x,y)=>y[0]-x[0]||x[1]-y[1]);const out=[];let best=Infinity;for(const [d,a] of e)if(a<best){best=a;out.push(d,a)}return out};
+ const cmp=(A,B)=>{const o={files:0,sumsFit:0,stations:0,same:0,differ:0,entriesA:0,entriesB:0,ex:[]};for(const [key,a] of A){const b=B.get(key);o.files++;const sum=x=>x.reduce((s,v)=>s+v+(v&1),0),sa=sum(a.c),sb=sum(b.c);if(sa*2===a.p.length&&sb*2===b.p.length)o.sumsFit++;o.entriesA+=sa;o.entriesB+=sb;let i=0,j=0;for(let s=0;s<a.c.length;s++){const h=hull(a.p,i,a.c[s]),g=hull(b.p,j,b.c[s]);i+=2*(a.c[s]+(a.c[s]&1));j+=2*(b.c[s]+(b.c[s]&1));o.stations++;if(h.length===g.length&&h.every((x,k)=>x===g[k]))o.same++;else{o.differ++;if(o.ex.length<3)o.ex.push({key,s,h:h.slice(0,12),g:g.slice(0,12)})}}}return o};
+ return {singleTwice:cmp(store[0],store[1]),singleVsList:cmp(store[0],store[2])};}),null,1).replace(/\n\s+/g," ")); await b.close();
