@@ -704,3 +704,31 @@ Program: `trials/home-by-hour/`.
 **Verdict.** For Chrome in a normal window hardly any gain. Worth building only if Safari on the iPhone starts from zero. **To find out:** load the page on an iPhone, switch to flight mode in the middle of a large file and back, and look whether the server is asked for a `Range`.
 
 **Limits.** The tunnels are invented, not measured. What has arrived is lost when the page is closed. The first visit's files are those of the manifest for one kind of day, not a recording of the page.
+
+## There and back: does the direction matter? (genetics; 23 December, night)
+
+**Principle.** Wind, rivers and currents carry genes more easily one way than the other, but most methods only say how closely two populations are connected, not which way. "Genetic Gravity: Extracting the Direction of Gene Flow from Population Graphs" (bioRxiv [10.64898/2026.11.28.769910](https://doi.org/10.64898/2026.11.28.769910), abstract only) looks for the direction. Every visitor of the page has to choose one: to the places, or from them. How much hangs on that?
+
+**Trial.** Germany, page engine, 89 places drawn by residents, for each 1,200 homes drawn by residents within 60 km. The hour is that of the departure in both directions.
+
+| Hours | Travel time, middle | There and back differ by: middle | 1 in 10 over | Another of the five colour ranges | Another shade |
+|---|---|---|---|---|---|
+| Mon-Thu 6-22 | 139 min | 4 min | 23 min | 4% | 16% |
+| Mon-Thu 6-9 | 134 | 5 | 20 | 5% | 16% |
+| Mon-Thu 9-15 | 134 | 4 | 16 | 4% | 13% |
+| Mon-Thu 15-19 | 134 | 5 | 23 | 5% | 17% |
+| Saturday 8-19 | 143 | 4 | 19 | 4% | 14% |
+| Sunday 8-19 | 146 | 4 | 21 | 5% | 15% |
+| Mon-Thu 19-24 | 206 | 18 | 72 | 11% | 37% |
+| Saturday 19-24 | 181 | 13 | 94 | 12% | 35% |
+| Sunday 19-24 | 211 | 18 | 75 | 11% | 38% |
+
+- **By day the choice hardly matters.** The order of the homes is nearly the same, too (rank agreement 0.99, lowest place 0.93). Whoever looks at the wrong direction by mistake is hardly misled.
+- **In the evening it does.** Over the whole country no direction is slower, but single places are "uphill": near Dinkelsbühl the way home, leaving between 19 and 20 h, takes 5 hours longer than the way out, because the last bus has gone. This fits "Home before dawn" of the living-navigation session.
+- **There in the morning and back in the afternoon** is about 8 minutes shorter for both ways together than twice the daily average from 6 to 22 h.
+
+**What follows.** Nothing to build. Two sentences for the help, if wanted: "By day it hardly matters which direction you choose. In the evening it does: for the way home choose 'from the places'."
+
+**Limits.** Only homes within 60 km, Germany only. An hour is an average over its minutes, waiting included. The timetables of the weekend and of Friday were not compared with each other.
+
+**Looked at on the way, nothing to gain: what should the browser keep between visits?** Search engines know that the rule "throw out what was not used for longest" fails when one long pass flushes out everything else. Our page is safe from that: long lists are never put into the store. "When Fancy Eviction Fails" ([2609.28870](https://arxiv.org/abs/2609.28870), about half) compares 14 rules on real records of use: hardly any beats the simple one, and those that count how often something was used do much worse. So the page's rule stays.
