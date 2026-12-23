@@ -22,7 +22,7 @@ Values stay everywhere: where a bus is missing, a time is an upper limit.
 
 `country-data/france/set-paris-lyon/`, published since 23 December 2026 by the owner's decision, beside France's own files and never joined with them; only the visitor's browser brings the two together.
 
-**Licences.** Timetable files: Mobility Data Licence (Licence Mobilités); `walks-*.bin` and `footpaths.bin`: ODbL 1.0, © OpenStreetMap contributors. The site has to show, with links to both the database and the licence: "Contains information from [Réseaux urbains et interurbains d'Île-de-France Mobilités (IDFM)](https://transport.data.gouv.fr/datasets/reseau-urbain-et-interurbain-dile-de-france-mobilites), currently made available under the terms of the [Mobility Data Licence](https://data.grandlyon.com/portail/fr/assets/licences/Licence_mobilites_V_02_2021_EN.pdf)." and the same for [Réseau urbain TCL](https://transport.data.gouv.fr/datasets/horaires-theoriques-du-reseau-transports-en-commun-lyonnais). It also shows the dates (5.7), the data are refreshed with every timetable round (5.7), and the scripts that change the data stay public (5.8 b).
+**Licences.** Timetable files: Mobility Data Licence (Licence Mobilités); `walks-*.bin` (also between their stops and France's) and `footpaths.bin`: ODbL 1.0, © OpenStreetMap contributors. The site has to show, with links to both the database and the licence: "Contains information from [Réseaux urbains et interurbains d'Île-de-France Mobilités (IDFM)](https://transport.data.gouv.fr/datasets/reseau-urbain-et-interurbain-dile-de-france-mobilites), currently made available under the terms of the [Mobility Data Licence](https://data.grandlyon.com/portail/fr/assets/licences/Licence_mobilites_V_02_2021_EN.pdf)." and the same for [Réseau urbain TCL](https://transport.data.gouv.fr/datasets/horaires-theoriques-du-reseau-transports-en-commun-lyonnais). It also shows the dates (5.7), the data are refreshed with every timetable round (5.7), and the scripts that change the data stay public (5.8 b).
 
 **File format** (containers of `prep/README.md`):
 
@@ -34,7 +34,7 @@ Values stay everywhere: where a bus is missing, a time is an upper limit.
 6. `footpaths.bin`: walks between two stops of the set, as a country's.
 7. `set.json`: key, name, sources with notices, source of the walks, notes.
 8. `built_for` in it: the content hashes of France's tile parts. If France's tiles change, the set has to be built again.
-9. Walks between a stop of the set and one of France are worked out in the browser, in a straight line x 1.25.
+9. `walks-france.bin`: walks on real paths, up to 500 m, between a stop of the set and one of France: `footpath_offsets` (u32, by the set's stops, plus 1), `footpath_targets` (i32, France's station numbers), `footpath_seconds` (u16); as long in either direction, stored once. A pair that is not listed has no walk within the limit: no straight line in its place (of 2,731 pairs within 400 m in a straight line, 407 have none, mostly because of railways, rivers or walls [the cause was not looked at one by one]). `built_for.stations` is the content hash of France's `built/stations.bin`.
 10. The switch is "additional_sets" in France's entry of `countries.json`.
 
 **How to undo it.** Everything: take the name out of "additional_sets" and delete the folder. Only the walks: delete `walks-*.bin` and `footpaths.bin` and let the browser work the walks out in a straight line; the page needs that way built first.

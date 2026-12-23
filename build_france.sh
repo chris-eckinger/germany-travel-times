@@ -54,7 +54,10 @@ for step in ${*:-download graph tiles timetable days walking check pack}; do
       python3 -I walking/connect_stops.py "$work/walk_graph" "$own/work/own_stations.bin" "$work/land.geojson" "$own/work/connected_graph"
       rm -rf "$own/work/own"
       python3 walking/run_measured.py walking/target/release/build_walking_tables "$own/work/connected_graph" "$own/work/tiles.bin" "$own/work/own_stations.bin" "$own/work/own" --tiles-per-part 400000
-      python3 -I prep/france_set.py finish "$own/built" "$own/work/own" "$own/work/numbers.npy" "$france/built/stations.bin" "$france/tiles" "$data/raw/feeds/index.json" country-data/france/set-paris-lyon ;;
+      python3 -I prep/france_set.py finish "$own/built" "$own/work/own" "$own/work/numbers.npy" "$france/built/stations.bin" "$france/tiles" "$data/raw/feeds/index.json" country-data/france/set-paris-lyon
+      python3 -I prep/france_set.py stops "$france/work/own_stations.bin" "$own/work/own_stations.bin" "$own/work/tiles.bin" "$own/work/cross"
+      walking/target/release/build_walking_tables "$france/work/connected_graph" "$own/work/cross/tile.bin" "$own/work/cross/stations.bin" "$own/work/cross/out"
+      python3 -I prep/france_set.py changes "$own/work/cross/out/station_footpaths.bin" "$france/built/stations.bin" country-data/france/set-paris-lyon ;;
     check)
       python3 -I prep/france_check.py "$data/raw/feeds" "$own/built" "$own/work" ;;
     pack)

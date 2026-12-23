@@ -2,11 +2,15 @@
 
   python3 -I prep/france_set.py tiles <set's own_stations.bin> <France's stations.bin> <France's tiles folder> <tiles.bin of France> <output tiles.bin> <output numbers.npy>
   python3 -I prep/france_set.py finish <set's built folder> <set's walking tables> <numbers.npy> <France's stations.bin> <France's tiles folder> <index.json> <output folder>
+  python3 -I prep/france_set.py stops <France's own_stations.bin> <set's own_stations.bin> <tiles.bin> <output folder>
+  python3 -I prep/france_set.py changes <station_footpaths.bin of both together> <France's stations.bin> <set folder>
 
 tiles: the tiles for which a stop of the set can matter: within 800 m, or nearer than the third stop of France on some kind of day, or
 nearer than France's nearest train station. A straight line is never longer than the path, so nothing is lost.
 finish: keeps, by the same rule but with the real walks, what matters (France's own files stay as they are) and writes the set.
 Straight-line stand-ins and walks of 18.2 hours or more are left out.
+stops, changes: the walks on real paths (up to 500 m) between a stop of the set and a stop of France, numbers and seconds only. "stops" puts
+the stops of both into one list, France's first, with a single tile, since build_walking_tables wants one; "changes" keeps the walks between the two.
 """
 import glob
 import gzip
@@ -72,6 +76,29 @@ if sys.argv[1] == "tiles":
     tiles[wanted].tofile(output)
     np.save(numbers, np.flatnonzero(wanted))
     print(f"{int(wanted.sum()):,} of {len(tiles):,} tiles can need a stop of the set")
+    sys.exit()
+
+if sys.argv[1] == "stops":
+    os.makedirs(sys.argv[5], exist_ok=True)
+    np.concatenate([np.fromfile(path, dtype="V24") for path in sys.argv[2:4]]).tofile(f"{sys.argv[5]}/stations.bin")
+    np.fromfile(sys.argv[4], dtype="V24", count=1).tofile(f"{sys.argv[5]}/tile.bin")
+    sys.exit()
+
+if sys.argv[1] == "changes":
+    paths, stations_path, output = read_footpaths(sys.argv[2]), *sys.argv[3:5]
+    border, own = (read_container(path)[0]["station_count"] for path in (stations_path, f"{output}/stations.bin"))
+    offsets = paths["footpath_offsets"].astype(np.int64)
+    assert len(offsets) == border + own + 1
+    start, finish, seconds = np.repeat(np.arange(border + own), np.diff(offsets)), paths["footpath_station"].astype(np.int64), paths["footpath_seconds"]
+    out, back = (start >= border) & (finish < border), (start < border) & (finish >= border)
+    pairs = lambda a, b, chosen: sorted(zip(a[chosen].tolist(), b[chosen].tolist(), seconds[chosen].tolist()))
+    assert pairs(start, finish, out) == pairs(finish, start, back)      # as long in either direction, so one is stored
+    size = write_container(f"{output}/walks-france.bin", "footpaths", {"footpath_offsets": np.append(0, np.cumsum(np.bincount(start[out] - border, minlength=own))).astype("<u4"),
+                           "footpath_targets": finish[out].astype("<i4"), "footpath_seconds": seconds[out].astype("<u2")}, True, station_count=own)
+    facts = json.load(open(f"{output}/set.json", encoding="utf-8"))
+    facts["built_for"]["stations"] = content_hash(stations_path)
+    json.dump(facts, open(f"{output}/set.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    print(f"walks-france.bin: {int(out.sum()):,} pairs, {size:,} bytes")
     sys.exit()
 
 built, walk, numbers, stations_path, tiles_folder, index_path, output = sys.argv[2:9]
