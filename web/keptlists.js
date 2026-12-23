@@ -82,17 +82,40 @@ export function createKeptLists(page) {
         own.pieces.set(id, { region, name, packed: new Blob([packed]) }); own.isChanged = true;
       }
       if (!own.isChanged || !isCurrent()) return;
-      // What was in view last stays; what was seen longest ago goes when the entry gets too large.
-      for (const id of seen.reverse()) { const piece = own.pieces.get(id); if (piece) { own.pieces.delete(id); own.pieces.set(id, piece); } }
-      let bytes = 0; const chosen = []; for (const piece of [...own.pieces.values()].reverse()) { bytes += piece.packed.size; if (bytes > limit) break; chosen.push(piece); } chosen.reverse();
-      if (!own.known && own.keys.some((key) => !(page.searches.get(key) || {}).access)) return;
-      const places = own.known || own.keys.map((key) => { const { access, position, isHome } = page.searches.get(key); return { key, access, position, isHome }; });
-      own.isChanged = false;
-      if (chosen.length) await page.store().keep(own.name, chosen.map((piece) => piece.packed), { signature: own.signature, chunks: chosen.map(({ region, name }) => [region, name]), places });
+      await store(own, seen);
     } finally { own.isKeeping = false; }
   }
+  // Another list, day or direction comes, or the page is hidden, before the map is complete or quiet: what is ready by then is kept all the same.
+  // The copies are taken at once, while the sums still belong to this list.
+  async function keepPart() {
+    const own = list; if (!own || !own.isOpen || !own.name || !page.store() || own.clears !== page.clears()) return;
+    const copies = [];
+    for (const [region, name] of page.heldChunks()) {
+      const chunk = page.chunkAt(region, name); if (own.pieces.has(idOf(region, name)) || !chunk || !chunk.geometry || !page.hasSums(chunk)) continue;
+      const { sums, places } = chunk.sums.content(); copies.push({ region, name, sums: sums.slice(), gaps: own.keys.map((key) => ({ tiles: places.get(key).gapTiles, hours: places.get(key).gapHours })) });
+    }
+    if (!copies.length && !own.isChanged) return;
+    const places = placesOf(own); if (!places) return;
+    for (const { region, name, sums, gaps } of copies) {
+      const { packed } = await ask({ type: "packSums", sums, gaps }, [sums.buffer]); if (own.clears !== page.clears()) return;
+      own.pieces.set(idOf(region, name), { region, name, packed: new Blob([packed]) }); own.isChanged = true;
+    }
+    await store(own, [], places);
+  }
+  const placesOf = (own) => own.known || (own.keys.some((key) => !(page.searches.get(key) || {}).access) ? null : own.keys.map((key) => { const { access, position, isHome } = page.searches.get(key); return { key, access, position, isHome }; }));
+  async function store(own, seen, places = placesOf(own)) {
+    // What was in view last stays; what was seen longest ago goes when the entry gets too large.
+    for (const id of seen.reverse()) { const piece = own.pieces.get(id); if (piece) { own.pieces.delete(id); own.pieces.set(id, piece); } }
+    let bytes = 0; const chosen = []; for (const piece of [...own.pieces.values()].reverse()) { bytes += piece.packed.size; if (bytes > limit) break; chosen.push(piece); } chosen.reverse();
+    if (!places) return;
+    own.isChanged = false;
+    if (chosen.length) await page.store().keep(own.name, chosen.map((piece) => piece.packed), { signature: own.signature, chunks: chosen.map(({ region, name }) => [region, name]), places });
+  }
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") keepPart().catch(() => {}); });
   return {
     want, look, done,
+    // Before the places, the day or the direction change.
+    leave(jobs) { if (list && signatureOf(jobs) !== list.signature) keepPart().catch(() => {}); },
     isWaiting: () => Boolean(list && !list.isOpen),
     isComing: (region, name) => Boolean(list && list.coming.has(idOf(region, name))),
     names: () => (list && list.name ? [list.name] : []),

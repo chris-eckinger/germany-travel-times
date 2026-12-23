@@ -30,11 +30,12 @@ const GERMANY = { zoom: 5.6, box: { south: 46.5, north: 55.5, west: 3, east: 18 
       const getRegions = async (mark, folder) => { const manifest = await loadManifest(), index = await loadCountryIndex(manifest, true); if (globalThis.withoutSets) for (const { key } of index.sets) index.setsLeftOut.add(key); const regions = await openRegions(index, manifest, mark, folder); return globalThis.otherMark ? { ...regions, mark: globalThis.otherMark } : regions; };
       const map = globalThis.map = await createRegionMap({ folder: regionFolder, mapView, isPhone, getRegions, onChange() {} }); await map.tiles.bring(places);
       const usageNow = () => Promise.race([map.usageOfKept(), pause(2000).then(() => ({ count: 0, lists: 0, bytes: 0 }))]);
-      for (const { view: next, day: [direction, kindOfDay, ticketMode] = ["from", "weekday", "all"], weights = {}, watch, clear, wait, leaveAfter } of steps) {
+      for (const { view: next, day: [direction, kindOfDay, ticketMode] = ["from", "weekday", "all"], weights = {}, watch, clear, wait, leaveAfter, leaveWhenReady } of steps) {
         if (answers.length) started = performance.now(); view = next; const jobs = new Map();
         places.forEach((place, number) => { const tile = map.tiles.at(...place), key = [map.tiles.idText(tile), direction, kindOfDay, ticketMode].join("|"), weight = weights[number] === undefined ? 1 : weights[number]; if (weight) jobs.set(key, { key, tile, direction, kindOfDay, ticketMode, weight: weight + (jobs.has(key) ? jobs.get(key).weight : 0), name: "place" }); });
         const bytesBefore = (await usageNow()).bytes;
         map.want([...jobs.values()]); if (watch !== undefined) map.watch([map.tiles.at(...places[watch])]);
+        if (leaveWhenReady) { while (!map.state.failure && [...map.chunks.values()].flatMap((held) => ["a", "b", "c"].filter((name) => held[name] && held[name].sums)).length < leaveWhenReady) await pause(20); answers.push({ seconds: Math.round(performance.now() - started) / 1000, chunks: 1, isDone: map.state.isDone, failure: map.state.failure }); continue; }
         if (leaveAfter) { await pause(leaveAfter); answers.push({ seconds: leaveAfter / 1000, chunks: 1, failure: map.state.failure }); continue; }
         const end = performance.now() + 100000, isLate = () => performance.now() > end; while (!map.state.failure && !isLate() && !(map.state.isDone && map.isComplete())) await pause(10);
         const seconds = Math.round(performance.now() - started) / 1000, pieces = [], onlySums = []; let chunks = 0;
@@ -99,6 +100,8 @@ const GERMANY = { zoom: 5.6, box: { south: 46.5, north: 55.5, west: 3, east: 18 
     check("with other timetables nothing kept is used and the old lists go", isGood(other) && other.searchFiles > 0 && other.usage.lists === 0, brief(other));
     const withoutSets = await visit(context, [{ view: GERMANY }], () => { globalThis.withoutSets = true; });
     check("without the additional timetables nothing kept with them is used", isGood(withoutSets) && withoutSets.searchFiles > 0 && withoutSets.digest !== first.digest, brief(withoutSets));
+    const left = await newContext(), half = await visit(left, [{ view: GERMANY, leaveWhenReady: 20 }, { view: BERLIN, day: ["to", "weekday", "all"], wait: true }]), back = await visit(left, [{ view: GERMANY, leaveWhenReady: 20 }, { view: GERMANY }]);
+    check("a list left before it is complete: its finished part is kept and there at once, the rest is worked out, the same sums", half.answers[0].isDone === false && isGood(half) && half.usage.lists > 0 && isGood(back) && back.answers[0].isDone === false && back.answers[0].seconds < 5 && back.digest === first.digest && back.searchFiles > 0, { firstPart: half.answers[0].seconds, again: back.answers[0].seconds, half: brief(half), back: brief(back) });
     const cleared = await visit(context, [{ view: GERMANY, wait: true }, { view: BERLIN, clear: true }]);
     check("after clearing nothing is left, and this list is not kept again", cleared.cleared === true && cleared.usage.count === 0, brief(cleared));
     const without = await visit(await newContext(), [{ view: GERMANY }], () => { Object.defineProperty(globalThis, "caches", { value: undefined }); });
