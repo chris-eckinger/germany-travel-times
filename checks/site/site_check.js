@@ -154,8 +154,8 @@ async function runSize(sizeName, browser, memory) {
   await page.evaluate((tile) => { germanyTravelTimes.calculations.watched.tile = tile; }, oberurselTile);   // with the mixed tiles a phone holds one single result: the tile's hours are noted as each result comes in
   const coarseOf = (tile) => page.evaluate((number) => { const tiles = germanyTravelTimes.tiles; return globalThis.h3.cellToParent(tiles.high[number].toString(16) + tiles.low[number].toString(16).padStart(8, "0"), 8); }, tile);
   const photon = await searchAndPick(page, "Oberursel Bahnhof", isPhone);
-  check("search \"Oberursel Bahnhof\" through the Photon code path (answer supplied by the check)", photon.source === "photon" && photon.labels[0] === "Oberursel Bahnhof" && photon.labels.length === 1, photon.source + ": " + photon.labels.join(" | "));
-  check("the search marks the tile that contains 50.1990 N, 8.5871 E", (await selectedTile(page)) === oberurselTile && oberurselTile >= 0, "tile " + oberurselTile);
+  check("search \"Oberursel Bahnhof\" through the Photon code path (answer supplied by the check): the page's own station stands for the same station of the address search", photon.source === "photon" && photon.labels[0] === "Oberursel (Taunus) Bahnhof" && photon.labels.length === 1, photon.source + ": " + photon.labels.join(" | "));
+  check("the search marks a tile in the same coarse hexagon as 50.1990 N, 8.5871 E (the station's own point may lie in another fine tile)", oberurselTile >= 0 && (await coarseOf(await selectedTile(page))) === (await coarseOf(oberurselTile)), "tile " + oberurselTile);
   const selectionDrawn = await page.evaluate(() => germanyTravelTimes.map.getSource("selection").serialize().data.features.length);
   check("the selected tile is outlined on the map", selectionDrawn === 1);
   await page.screenshot({ path: path.join(screenshotFolder, sizeName + "-1-search-selected.jpg"), type: "jpeg", quality: 80 });
@@ -351,9 +351,14 @@ async function runSize(sizeName, browser, memory) {
   await page.waitForTimeout(300);
   await page.screenshot({ path: path.join(screenshotFolder, sizeName + "-10-deutschlandticket-map.jpg"), type: "jpeg", quality: 80 });
   await page.evaluate(() => document.querySelector("#ticketSwitch button[data-value=all]").click());
-  await page.waitForTimeout(1500);
-  const backToAll = await allTileValues();
-  check("back to \"All connections\": the earlier result is shown again without a new calculation", (await finishedCount(page)) === 9 && backToAll.every((value, tile) => value === withAll[tile]) && !(await page.evaluate(() => Boolean(germanyTravelTimes.calculations.state.running))));
+  const switchedBack = Date.now();
+  await page.waitForTimeout(100);
+  await page.waitForFunction(() => germanyTravelTimes.allValues() && germanyTravelTimes.isComplete() && !germanyTravelTimes.isCombining(), null, { timeout: 60000, polling: 50 });
+  record.backToAllSeconds = (Date.now() - switchedBack) / 1000;
+  // A phone holds one result in memory: the earlier one is read back from the browser's storage, within the tolerance of the compact layout.
+  const backToAll = compareValues(withAll, await allTileValues()), finishedAfterBack = await finishedCount(page);
+  check("back to \"All connections\": the earlier result is shown again without a new calculation (exactly on a laptop, on a phone within the tolerance of the compact layout)", finishedAfterBack === 9 && (isPhone ? backToAll.withinTolerance && backToAll.sameStep >= 0.95 : backToAll.exact) && !(await page.evaluate(() => Boolean(germanyTravelTimes.calculations.state.running))),
+    `${record.backToAllSeconds.toFixed(1)} s; ${finishedAfterBack} calculations; ${backToAll.text}`);
 
   // --- credits, privacy by design ---
   const credits = await page.evaluate(() => document.querySelector(".maplibregl-ctrl-attrib").textContent);
@@ -371,10 +376,15 @@ async function runSize(sizeName, browser, memory) {
   const session = await context.newCDPSession(page); await session.send("Network.enable");
   session.on("Network.loadingFinished", (event) => { transferred += event.encodedDataLength; });
   await waitUntilSumsKept(page);
+  await page.waitForFunction(() => germanyTravelTimes.pictureIsKept(), null, { timeout: 30000, polling: 100 });
   const valuesBeforeReload = await valuesOf(page), firstCalculation = record.calculations[0], reloadStarted = Date.now();
   await page.reload();
   await page.waitForFunction(() => globalThis.germanyTravelTimes, null, { timeout: 120000 });
-  await page.waitForFunction(() => germanyTravelTimes.countedPlaces() === 1 && !germanyTravelTimes.isCombining(), null, { timeout: 120000, polling: 50 });
+  await page.waitForFunction(() => germanyTravelTimes.showsLastPicture() || germanyTravelTimes.allValues(), null, { timeout: 120000, polling: 20 });
+  record.secondVisitSecondsUntilLastPicture = (Date.now() - reloadStarted) / 1000;
+  const lastPicture = await page.evaluate(() => ({ isShown: germanyTravelTimes.showsLastPicture(), share: germanyTravelTimes.paintedShare(), note: document.getElementById("legendNote").textContent }));
+  await page.waitForFunction(() => germanyTravelTimes.allValues() && germanyTravelTimes.countedPlaces() === 1 && !germanyTravelTimes.isCombining(), null, { timeout: 120000, polling: 50 });
+  check("second visit: the colours of the last visit stand on the map before the values are read back, and the legend says so", lastPicture.isShown && lastPicture.share > 0.01 && /colours of your last visit/.test(lastPicture.note) && !(await page.evaluate(() => germanyTravelTimes.showsLastPicture())), record.secondVisitSecondsUntilLastPicture.toFixed(1) + " s from the reload; shown: " + lastPicture.isShown + ", painted share " + lastPicture.share.toFixed(2) + ", note: " + lastPicture.note);
   record.secondVisitSecondsUntilColoured = (Date.now() - reloadStarted) / 1000;
   await page.waitForTimeout(600);
   const secondVisit = await page.evaluate(() => ({ finished: germanyTravelTimes.calculations.state.finishedCount, engine: Boolean(germanyTravelTimes.calculations.state.engine), running: Boolean(germanyTravelTimes.calculations.state.running), note: document.getElementById("storedText").textContent }));
@@ -1408,7 +1418,7 @@ async function runOrder(sizeName, browser) {
 
 // node site_check.js [quick | thorough | order | links | tiles | view] [laptop | phone]      the last four: only that part (order: the order of calculating a list)
 (async () => {
-  const words = process.argv.slice(2), isQuick = words.includes("quick") || words.includes("order") || words.includes("links") || words.includes("tiles") || words.includes("view"), sizeNames = ["laptop", "phone"].filter((name) => !words.some((word) => word in SIZES) || words.includes(name));
+  const words = process.argv.slice(2), isQuick = words.includes("quick") || words.includes("lists") || words.includes("order") || words.includes("links") || words.includes("tiles") || words.includes("view"), sizeNames = ["laptop", "phone"].filter((name) => !words.some((word) => word in SIZES) || words.includes(name));
   fs.mkdirSync(screenshotFolder, { recursive: true });
   checkFiles();
   const server = await serve(siteFolder);
@@ -1419,6 +1429,7 @@ async function runOrder(sizeName, browser) {
     const browserServer = await chromium.launchServer(), browser = loadingOnDemand(await chromium.connect(browserServer.wsEndpoint())), memory = watchMemory(browserServer.process().pid);
     try {
       if (words.includes("order")) await runOrder(sizeName, browser);
+      else if (words.includes("lists")) { results.sizes[sizeName] = { calculations: [] }; await runLists(sizeName, browser, memory); await runReadyMade(sizeName, browser, memory); }
       else if (words.includes("links")) await runLinks(sizeName, browser);
       else if (words.includes("view")) await runViewFirst(sizeName, browser);
       else if (words.includes("tiles")) await runTileSets(sizeName, browser);
