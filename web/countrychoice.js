@@ -24,7 +24,7 @@ export function readCountryChoice(keysOfLink) {
 }
 export function keepCountryChoice(keys) { try { localStorage.setItem(CHOICE, JSON.stringify(keys)); } catch (error) { /* no storage */ } }
 export function forgetCountryChoice() { try { localStorage.removeItem(CHOICE); } catch (error) { /* no storage */ } }
-// The memory the visitor agreed to on this device, so that the page asks once; it ends when the device closes the page.
+// The memory the visitor agreed to on this device, so that the page asks again only for more than that; it ends when the device closes the page.
 export function agreedMegabytes() { try { return Number(localStorage.getItem(AGREED)) || 0; } catch (error) { return 0; } }
 export function keepAgreedMegabytes(megabytes) { try { localStorage.setItem(AGREED, String(Math.max(agreedMegabytes(), Math.ceil(megabytes)))); } catch (error) { /* no storage */ } }
 export function keepForNextStart(content) { try { sessionStorage.setItem(AFTER_START, JSON.stringify(content)); } catch (error) { /* no storage */ } }

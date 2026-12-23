@@ -554,6 +554,17 @@ A change = the getting-off part of the first vehicle + the boarding part of the 
 - **To check for a new country:** whether lines called S and a number are S-Bahn there; only then add it to `SUBURBAN_LINE` (Dutch "S48" is an ordinary local train). And whether platforms are given at all: without them no station counts as large.
 - **When in doubt** slightly too long is better than too short.
 
+**The common update of 23 December 2026, in this order** (a rebuild of all countries follows the same one):
+
+1. Every country's final files (days, then walks). A country with `built/ship-check-in.json` has the check-in of its ships in its days already: `prep/ship_check_in.py` must not run on it again.
+2. Every link anew with `link_pair.sh`, because it is tied to exactly these files (`built-for.json`); then `walking/keep_live_link_walks.py` once per pair. It puts back live walks that new, nearer stops pushed out of a tile's list.
+3. When only a country's day files get new names (no trip or stop number changes), the names in the links' `built-for.json` are renewed; the groups are not renamed but made again.
+4. Groups with `prep/link_groups.py`, then `package_countries.py`.
+5. `trials/useless-walks/thin_site.sh` on a copy of the packaged site: leaves out walks that can never be of use (18.7% of 98.5 million in the rehearsal, 355.5 to 313.0 MB). `check_site.sh` compares with the full site: by the rule no value may differ; as published a few do (19 of 617 million, at most 3 minutes, none quicker), where a change on foot is at least as quick.
+6. Checks: `countries_lost.py`, `countries_doubles.py`, `countries_seams.py`, `countries_near_stops.py`, known lines, memory with all countries.
+
+A link that looks poorer than the live one is not always worse. Border points where nobody may get on ("Jesenice(Gr)") have no walks any more, and a train that one file now holds whole no longer needs putting together (Saarbrücken's RS4).
+
 ### 14.8 Additional sets: timetables that may not be mixed with a country's others
 
 Built on 23 December 2026 for Paris and Lyon (Licence Mobilités beside ODbL), for any other special licence too. The two are published in separate files and meet only in the visitor's browser.

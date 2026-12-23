@@ -18,6 +18,10 @@ Ships a day: Monday to Thursday / Friday / Saturday / Sunday, one direction.
 | Bergen–Stavanger–Kristiansand | Fjord Line | 1/0/1/1 | 60 min; Bergen–Stavanger 30 with a ticket bought before. The data takes 30 in Bergen and Stavanger (Risavika), 60 in Kristiansand and Hirtshals | [Fjord Line](https://customerservice.fjordline.com/en/support/solutions/articles/103000263639-opening-and-closingtimes-for-check-in) |
 | Coastal route Bergen–Bodø–Båtsfjord | Hurtigruten | with Havila 1 a day | be ready 15 min before, Bergen 30 | [Hurtigruten](https://www.hurtigruten.com/en-gb/help/check-in-embarkation) |
 | the same | Havila | see above | "generally" 15 min | [Havila](https://www.havilavoyages.com/faq/check-in-and-boarding/check-in-and-embarkation) |
+| Holyhead–Dublin | Stena Line; Irish Ferries assumed the same (one name in the file) | 6 | 40 min | [Stena Line](https://www.stenaline.co.uk/customer-service/at-the-port/how-long-before-departure-do-i-need-to-check-in) |
+| Fishguard–Rosslare, Cairnryan–Belfast | Stena Line | 2 and 1 | 30 min | the same page |
+| Harwich–Hoek van Holland | Stena Line | 2 | 45 min | the same page |
+| Eurostar trains across the Channel | Eurostar | 20 | 30 min | [Eurostar](https://www.eurostar.com/uk-en/travel-info/your-trip/check-in): gates close, Standard and Plus. The page refuses automated reading; the time is from a search engine's excerpt |
 
 ## Assumed, not stated by the operator: put in as well
 
@@ -43,7 +47,7 @@ Rather slightly too long than too short; marked `"assumed": true` in the setting
 ## No check-in time for people on foot found: unchanged
 
 Dagebüll–Föhr/Amrum (W.D.R.: 15 min for cars and bicycles only), Norderney and Juist (Frisia), Yeu, Ouessant/Molène/Sein (Penn ar Bed, site refuses), Læsø, Ærø, Samsø (page not reachable), Heltermaa–Rohuküla (site refuses), Finferries. Not looked up: Wangerooge, Hiddensee, Konstanz–Friedrichshafen, the Danish isles off Svendborg, Ireland's islands, Waxholmsbolaget, Norway's public ferries and fast boats.
-No such ships in the files of Spain (Bilbao and Santander are in France's), Portugal, Iceland, Latvia and Lithuania. Ships in Great Britain's own file are not part of this table.
+No such ships in the files of Spain (Bilbao and Santander are in France's), Portugal, Iceland, Latvia and Lithuania.
 
 ## Trains and buses timed for a ship
 

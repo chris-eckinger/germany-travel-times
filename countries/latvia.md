@@ -60,3 +60,11 @@ Thursday 7, Friday 8, Saturday 2, Sunday 3 January 2027 for all three. `prep/che
 - No tile can get slower through the new walks: every old walk to a stop in use is still there with the same time. Not measured on the page itself.
 
 Not checked: buses against an official planner.
+
+## Links
+
+**To make the links of the Baltic states again** (`LINKS.md`):
+
+- **Germany with Latvia and with Estonia** need the whole Baltic path network, not the border strip: the coach stops of Germany's file in Rīga, Tallinn and Pärnu lie far from any border and would get no walks. It is `country-data/latvia/paths/baltic.bin` on the branch `claude/country-finland-baltics` (64bbb03). Unpack it with `walking/border_strip.py unpack` into `data/<country>/work/walk_graph` after the first run, add the empty file `strip_only`, and run the pair again.
+- **Estonia with Latvia and Latvia with Lithuania:** nearer stops push 849 and 342 walks of the old link out (50 minutes to 17 hours long). `countries/finland-baltics/keep_link_walks.py <old link> <new link>` puts them back; run it last. This holds only while station numbers stay.
+- Estonia with Lithuania: no station, walk or trip in common, so there is no link.

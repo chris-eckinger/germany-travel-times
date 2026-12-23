@@ -38,6 +38,9 @@
   "instead": {
    "80921": {
     "sunday": "20270117"
+   },
+   "83202": {
+    "sunday": "20261213"
    }
   },
   "exchange": {
@@ -45,6 +48,26 @@
     "saturday": "20270102",
     "sunday": "20270103"
    }
+  },
+  "holiday": {
+   "weekday": [
+    "20261223",
+    "20261222",
+    "20261229"
+   ],
+   "friday": [
+    "20261223",
+    "20261222",
+    "20261229"
+   ],
+   "saturday": [
+    "20270102",
+    "20261226"
+   ],
+   "sunday": [
+    "20270103",
+    "20261227"
+   ]
   }
  },
  "first": [
@@ -74,7 +97,22 @@
   "84110": "lines for pupils only: whether everyone may ride is not said, so they are left out",
   "83631": "lines for pupils only: whether everyone may ride is not said, so they are left out",
   "84251": "lines for pupils only: whether everyone may ride is not said, so they are left out",
-  "11681": "FlixBus: joined once for all countries, not here"
+  "11681": "FlixBus: joined once for all countries, not here",
+  "83821": "lines for pupils only: whether everyone may ride is not said",
+  "83872": "lines for pupils only: whether everyone may ride is not said",
+  "83126": "lines for pupils only: whether everyone may ride is not said",
+  "84189": "lines for pupils only: whether everyone may ride is not said",
+  "84357": "lines for pupils only: whether everyone may ride is not said",
+  "84358": "lines for pupils only: whether everyone may ride is not said",
+  "82094": "lines for pupils only: whether everyone may ride is not said",
+  "84271": "lines for pupils only: whether everyone may ride is not said",
+  "82178": "lines for pupils only: whether everyone may ride is not said",
+  "79821": "lines for pupils only: whether everyone may ride is not said",
+  "83734": "lines for pupils only: whether everyone may ride is not said",
+  "81342": "lines for pupils only: whether everyone may ride is not said",
+  "83746": "lines for pupils only: whether everyone may ride is not said",
+  "83282": "an edition that ended on 7 December; the one in force is in another file",
+  "83203": "runs in the school holidays only"
  },
  "versions": {
   "open": [

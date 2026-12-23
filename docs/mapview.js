@@ -1,6 +1,6 @@
 // The map: a street map in the background (if its service answers), the hexagons underneath its labels, the outline of
 // the selected tile and the markers of the places.
-import { settings } from "./settings.js?v=4beb258973";
+import { settings } from "./settings.js?v=427c06294e";
 
 const maplibregl = globalThis.maplibregl;
 const EMPTY = { type: "FeatureCollection", features: [] };
@@ -241,6 +241,42 @@ export function createMapView(container, handlers) {
         }
       }
       this.showPicture(box);
+    },
+    // Draws a line around the marked tiles as one area, over the picture just painted. isSmall: per tile 1 for the smaller size, or null.
+    paintFrame(box, marks, longitudesE7, heights, cornersOfTile, isSmall, resolution) {
+      const mercator = (latitude) => Math.log(Math.tan(Math.PI / 4 + Math.max(-85, Math.min(85, latitude)) * Math.PI / 360));
+      const top = mercator(box.north), bottom = mercator(box.south), { width, height, acrossFactor, perScreenPoint } = this.pictureOf(box), downFactor = height / (top - bottom), found = [];
+      for (let tile = 0; tile < marks.length; tile++) if (marks[tile] && longitudesE7[tile] >= box.west * 1e7 && longitudesE7[tile] <= box.east * 1e7 && heights[tile] >= bottom && heights[tile] <= top) found.push(tile);
+      if (!found.length) return 0;
+      const areaCanvas = document.createElement("canvas"); areaCanvas.width = width; areaCanvas.height = height;
+      const area = areaCanvas.getContext("2d", { willReadFrequently: true }); area.lineWidth = 1.5;
+      // Zoomed out, rectangles of the size of a tile do: as hexagons, so many would take seconds.
+      const asRectangles = found.length > 20000, halfOf = (level) => 0.0066 * Math.pow(7, (8 - level) / 2) * acrossFactor + 0.75, large = halfOf(isSmall ? resolution - 1 : resolution), small = halfOf(resolution);
+      for (let first = 0; first < found.length; first += 300) {
+        area.beginPath();
+        for (const tile of found.slice(first, first + 300)) {
+          if (asRectangles) { const half = isSmall && isSmall[tile] ? small : large; area.rect((longitudesE7[tile] / 1e7 - box.west) * acrossFactor - half, (top - heights[tile]) * downFactor - half, 2 * half, 2 * half); continue; }
+          const corners = cornersOfTile(tile);
+          for (let corner = 0; corner < corners.length; corner += 2) area[corner ? "lineTo" : "moveTo"]((corners[corner] - box.west) * acrossFactor, (top - corners[corner + 1]) * downFactor);
+          area.closePath();
+        }
+        area.fill(); if (!asRectangles) area.stroke();
+      }
+      const filled = area.getImageData(0, 0, width, height).data, inside = new Uint8Array(width * height);
+      for (let at = 0; at < inside.length; at++) inside[at] = filled[4 * at + 3] > 127 ? 1 : 0;
+      // The area made wider by so many pixels on every side, first along the rows, then along the columns.
+      const wider = (from, by) => {
+        const along = new Uint8Array(from.length), all = new Uint8Array(from.length);
+        for (let row = 0; row < height; row++) for (let step = 0, until = -1; step < width + by; step++) { if (step < width && from[row * width + step]) until = step + 2 * by; if (step >= by && step <= until) along[row * width + step - by] = 1; }
+        for (let column = 0; column < width; column++) for (let step = 0, until = -1; step < height + by; step++) { if (step < height && along[step * width + column]) until = step + 2 * by; if (step >= by && step <= until) all[(step - by) * width + column] = 1; }
+        return all;
+      };
+      const line = Math.max(1, Math.round(1.5 * perScreenPoint)), dark = wider(inside, line), light = wider(dark, Math.max(1, Math.round(perScreenPoint)));
+      const context = hexagonCanvas.getContext("2d"), image = context.getImageData(0, 0, width, height), pixels = new Uint32Array(image.data.buffer);
+      for (let at = 0; at < pixels.length; at++) if (!inside[at] && light[at]) pixels[at] = dark[at] ? 0xFF000000 : 0xFFFFFFFF;
+      context.putImageData(image, 0, 0);
+      this.showPicture(box);
+      return found.length;
     },
     // Puts the painted picture on the map at the place of the box.
     showPicture(box) {

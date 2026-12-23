@@ -15,9 +15,9 @@ unpack() { python3 -I walking/border_strip.py unpack "$1" "$2"; }
 deliver() {       # <country> <its border strip>: built/ and work/ as after a build
   python3 -I prep/unpack_built.py country-data/$1/built data/$1/built
   python3 -I walking/unpack_country.py country-data/$1 data/$1/work "$2"
-  [ -e data/$1/work/land.geojson ] || python3 -I walking/unpack_country.py --outline country-data/$1 data/$1/work
+  [ -e data/$1/work/land.geojson ] || cp country-data/$1/built/land.geojson data/$1/work/land.geojson
 }
-[ -e $gb/work/tiles_on_land ] || deliver great-britain border-strip.bin
+[ -e $gb/work/tiles_on_land ] || deliver great-britain built/border-strip.bin
 if [ "$first" = france ]; then
   rm -rf $one/built $one/work
   deliver france border-strip-ports.bin
@@ -25,12 +25,12 @@ if [ "$first" = france ]; then
   unpack country-data/france/border-strip-north.bin $strips/north
   unpack country-data/great-britain/border-strip-paris.bin $strips/paris
 else
-  [ -e $one/work/tiles_on_land ] || deliver "$first" border-strip.bin
+  [ -e $one/work/tiles_on_land ] || deliver "$first" built/border-strip.bin
   graphs=$strips/$first
-  unpack country-data/$first/border-strip.bin "$graphs"
+  unpack $one/built/border-strip.bin "$graphs"
 fi
 python3 -I prep/link_countries.py "$first" great-britain $one/built $gb/built - - "$first=$one/work/land.geojson,great-britain=$gb/work/land.geojson" "$link"
-unpack country-data/great-britain/border-strip.bin "$join/walk_graph"
+unpack $gb/built/border-strip.bin "$join/walk_graph"
 touch "$join/walk_graph/strip_only"
 python3 -I walking/merge_walk_graphs.py "$join/walk_graph" "$graphs" 4 "$join/joint_graph"
 own_walks() { [ -e data/$1/work/walk/own ] && echo data/$1/work/walk/own || echo data/$1/work/walk; }        # unpacked, or built here
