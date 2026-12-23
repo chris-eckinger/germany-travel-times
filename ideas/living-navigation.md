@@ -19,6 +19,7 @@ Working note, 23 December 2026. All figures: Germany alone, Monday to Thursday, 
 | 11 | **Around you:** you stay in the middle, every place keeps its direction and moves to its real travel time | inspiration with a trial page; a second view for one start | exact, unlike idea 7; hour rings can be read without a legend; readers did well with such maps in two studies | sent to the lead session |
 | 12 | **When trains are late** (second field: siting of ambulances and warehouses): is the best meeting place still best? | check | yes, nearly always; trusting the timetable costs under a minute on average for ESN cities | nothing to build |
 | 13 | **A home with a second way:** how much longer trips get when trains skip the nearest station | check | homes differ a lot (0 to 26 minutes), but a safer home costs more every day than it saves | not proposed |
+| 14 | **Equally good, but for whom?** (third field: choosing between nearly equal designs) Say what changes for each person between two tapped tiles | small addition to the tile card | in about half the groups of 3 to 5 a second area of nearly always the same colour makes one trip an hour or more longer and another as much shorter | proposed in its small form; no reader has tried it |
 
 ## 1. A map in the head
 
@@ -390,6 +391,49 @@ Two checks and no feature. Both say the same: with trips this long, the everyday
 | Expected arrival when trains are late | 1 section in full; [Sweden 2025](https://arxiv.org/abs/2504.17479) looked through: 5% of the changes in its data were missed |
 | Travel-time maps from real instead of planned times | [United Kingdom 2026](https://arxiv.org/abs/2603.11477), overview read: studies disagree, planned times flatter reach by 5 to 15% in four North American cities, but hardly in Fortaleza |
 | Open | warehouses and stock; moving ambulances during the day; full texts of the abstracts |
+
+# Third field: how engineers and architects choose between nearly equal designs
+
+## 14. Equally good, but for whom?
+
+**Principle.** Planners noticed early that many plans score almost the same and are still very different on the ground. The score cannot decide between them, because what matters there is not in it. So they show several good plans that differ as much as possible.
+
+**Sources**
+- [Brill and others 1982](https://doi.org/10.1287/mnsc.28.3.221), abstract: solutions "nearly the same with respect to modeled issues" can be "drastically different".
+- [den Hertog and others 2026](https://arxiv.org/abs/2612.13213), first seven pages read. Fairness is one of their reasons: people often cannot say beforehand what is fair, but may recognise it when they see the choices.
+- A warning: [Eerlings and others 2026](https://arxiv.org/abs/2612.37433), abstract, 53 people, a different task (credit decisions): showing how equal alternatives disagree gave more work, without clear evidence of better decisions.
+
+**Trial** (`measure/equal.py`): 300 random groups per row, by "Short and fair", average by day. How often is there a second area over 50 km from the best one and at most 10 minutes worse, and what changes for the people there?
+
+| Group | Second area exists | It has the same colour | One person travels longer by | Another shorter by |
+|---|---|---|---|---|
+| 2 homes anywhere | 38% | 92% | 45 min | 46 min |
+| 3 homes anywhere | 47% | 87% | 76 min | 73 min |
+| 5 homes anywhere | 52% | 90% | 86 min | 80 min |
+| 2 big stations | 36% | 94% | 45 min | 42 min |
+| 3 big stations | 59% | 91% | 62 min | 59 min |
+| 5 big stations | 55% | 94% | 71 min | 72 min |
+
+By plain average it is stronger still for two people: a second area in 83 to 88% of groups, and there one person's trip differs by about four hours. "Longest trip" leaves the least open: 22 to 31% of groups.
+
+**Example.** Berlin, Munich and Freiburg meet. Fulda (4 h 09) and Erfurt (4 h 16) have the same colour. In Erfurt, Berlin travels 1 h 53 less, Munich 51 minutes less and Freiburg 1 h 14 more.
+
+![Left the map by "Short and fair", right the areas of the same colour or better than Fulda, coloured by who gains most](living-navigation/equal.jpg)
+
+**What is missing on the page.** The colours already show several areas as equally good, as the owner wants. The bars per person in the tile card, on trial elsewhere, show how one tile treats everyone. Neither shows what changes **between** two areas; the visitor has to remember the first card.
+
+**Proposal, two sizes**
+- **Small:** the card of the next tapped tile also says the difference from the tile tapped before, per person: "Berlin 1 h 53 less, Munich 51 min less, Freiburg 1 h 14 more". No new colour, no shortlist, no new calculation: all times are already there.
+- **Large:** the picture on the right. After a tap, only areas of the same colour or better stay, tinted by who gains most. It needs one colour per person, and the coloured spots are small. A first version with a limit of 10 minutes left the map almost empty; the page's own colour steps work better.
+
+I recommend the small one first. The same line would serve "where to live", with places to reach instead of people.
+
+**Limits.** No reader has tried either. Calculated for cells coarser than the page's tiles. "Over 50 km" and "10 minutes" are my limits.
+
+| Literature of the third field | State |
+|---|---|
+| Showing several nearly equal solutions | 1 text in part, 2 abstracts, some 40 titles from three searches |
+| Open | whether seeing differences helps people choose; how architects compare variants; the appendix of den Hertog and others |
 
 ## Map of the reading
 
