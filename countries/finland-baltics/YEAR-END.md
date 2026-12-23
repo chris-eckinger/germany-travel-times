@@ -66,7 +66,26 @@ Checked on the finished days, against the published ones:
 - `wrong_stations_live.py`: 0 open in all three. In Latvia that mends one ride of line 7699 (Vecarāji to Sārnate, 9.7 km in 2 minutes); times there move by up to five minutes, those at both ends of the line stay.
 - Published stations keep their numbers; 226, 8 and 10 new ones stand behind them. `keep_numbers.py` stops if one would move.
 
-**Still to do before this goes out:** the walks with the new step for the walking lists, then the links to the neighbours, then the checks on the site.
+**Walks with the missing stops** (`walking/missing_stops.sh`, ten rounds). Residents in tiles 10 minutes or more too slow against another tile plus the way there, for an average place, on the new days:
+
+| | before | after | walks in the files |
+|---|---|---|---|
+| Finland | 351,000 | 34,000 | 6,586,641 |
+| Estonia | 98,000 | 1,900 | 884,394 |
+| Latvia | 332,000 | 6,000 | 1,510,607 |
+
+- **Nothing thinned yet**; that comes at the end for all countries.
+- **Every walk of the published build is still there.** In 14 tiles on Finland's border with Sweden (4 residents) it is longer, by 24 minutes at most: a real path took the place of a straight-line estimate.
+- `walking/check_tables.py` names Finland: in four tiles by the Swedish border the new step added a stop nearer than one the first run took for the nearest. More walks than needed, none wrong. `build.sh` stops there; go on by hand with `keep_walks.py` and `pack`.
+- `check_against_plain_search.py`: 120 tiles with 803 walks and 120 stations with 302 changes on foot, no difference.
+
+**Against the published state 8d2cfcd:**
+
+- `prep/check_update.py`: nothing to look at in all three.
+- `slower_tiles.js`, 19 runs: none slower in Estonia and Latvia. In Finland 7 of 8 runs have 5 to 39 slower tiles, at most 1.2 minutes: around the bus Tampere to Rauma, whose minutes between two stated times are shared out anew, and at the border river.
+- `country_check.js`: passed for all three, laptop and phone.
+
+**Still to do:** the links to the neighbours. Those in `country-data/*/link-*` belong to the published files, not to these.
 
 ## What stays the same
 
@@ -93,4 +112,5 @@ Not checked: the added trips of small operators against a timetable of January, 
 
 1. `merge_sources.py ... --without-year-end` into a database of its own, `calendar_end.py` with it and the new files, then `year_end.py`. It stops at an operator that `year_end.json` does not know.
 2. `build.sh <country>`. It needs `built/station-ids.txt` of the published build in `data/<country>/` to keep the numbers (kept as `work/published-ids.txt`), `work/walk_before` (a copy of or link to the published `work/walk`) to keep the walks, and the shared tools for the repairs (`prep/repair_built.py`) and for the walks chosen by line (`walking/walks_by_line.sh`, `walking/add_timetable_walks.py`).
-3. Join, then `keep_link_walks.py` for each link.
+3. After `pack`: `walking/keep_earlier_walks.py` and `keep_footpaths.py` with the published files, so that no walk is lost.
+4. Join, then `keep_link_walks.py` for each link.

@@ -70,6 +70,9 @@ for step in $steps; do
       python3 -I walking/connect_stops.py "$work/walk_graph" "$work/own_stations.bin" "$work/land_around.geojson" "$work/connected_graph"
       rm -rf "$work/walk"
       walking/walks_by_line.sh "$data/built" "$work/connected_graph" "$work/tiles_on_land/tiles.bin" "$work/walk" --island-component-nodes 10
+      rm -rf "$work/missing"      # stops that a list lacks; many rounds, as the countries are thinly settled
+      ROUNDS=${ROUNDS:-10} walking/missing_stops.sh "$data/built" "$work/connected_graph" "$work/tiles_on_land/tiles.bin" "$work/walk" "$work/tiles_on_land/population.bin" "$work/missing"
+      rm -rf "$work/missing"
       # "walk_before": the walks of the published build (work/walk), so that a new stop pushes none of them out
       [ ! -d "$work/walk_before" ] || python3 -I $here/keep_walks.py "$work/walk" "$work/walk_before" "$work/own_stations.bin" ;;
     pack)
