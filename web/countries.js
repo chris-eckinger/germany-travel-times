@@ -187,10 +187,10 @@ export const stationOfLink = (link, canonical, code) => canonical[code >= 0 ? li
 // ---------------------------------------------------------------------------------------------------------------------
 // For the worker
 
-// The walks from every stop of one list to the stops of another near it, [from, to, seconds] each: the straight line times the detour
-// factor between stops, as long as that is within the limit (as prep/build_footpaths.py). Positions: [latitudes, longitudes] in degrees x 10^7.
+// The walks from every stop of one list to the stops of another near it, [from, to, seconds] each: the straight line times a factor plus some
+// seconds, as long as that is within the limit; fitted to the real walks (TECHNICAL-NOTES 14.8). At the very same point: 0 seconds. Positions: [latitudes, longitudes] in degrees x 10^7.
 export function walksBetween([latitudes, longitudes], [otherLatitudes, otherLongitudes]) {
-  const radians = Math.PI / 180e7, diameter = 2 * 6371008.8, reach = settings.footpathMetres / settings.footpathDetourFactor, metresPerSecond = settings.walkingKilometresPerHour / 3.6, walks = [];
+  const radians = Math.PI / 180e7, diameter = 2 * 6371008.8, metresPerSecond = settings.walkingKilometresPerHour / 3.6, reach = (settings.footpathMetres - settings.footpathExtraSeconds * metresPerSecond) / settings.footpathDetourFactor, walks = [];
   // A grid whose cells are nowhere narrower than the reach: whatever is near lies in the same cell or one beside it.
   const height = reach / (diameter / 2 * radians) * 1.001, width = height / Math.cos(latitudes.reduce((most, latitude) => Math.max(most, Math.abs(latitude)), 0) * radians + 0.001), cells = new Map();
   const cellOf = (latitude, longitude) => Math.floor(latitude / height) * 1e6 + Math.floor(longitude / width);
@@ -200,7 +200,7 @@ export function walksBetween([latitudes, longitudes], [otherLatitudes, otherLong
     for (const row of [-1e6, 0, 1e6]) for (const column of [-1, 0, 1]) for (const stop of cells.get(middle + row + column) || []) {
       const sineLatitude = Math.sin((latitudes[stop] - latitude) * radians / 2), sineLongitude = Math.sin((longitudes[stop] - longitude) * radians / 2);
       const metres = diameter * Math.asin(Math.sqrt(sineLatitude * sineLatitude + Math.cos(latitude * radians) * Math.cos(latitudes[stop] * radians) * sineLongitude * sineLongitude));
-      if (metres <= reach) walks.push([stop, other, Math.ceil(metres * settings.footpathDetourFactor / metresPerSecond - 1e-9)]);
+      if (metres <= reach) walks.push([stop, other, metres < 1 ? 0 : Math.ceil(settings.footpathExtraSeconds + metres * settings.footpathDetourFactor / metresPerSecond - 1e-9)]);
     }
   }
   return walks;
