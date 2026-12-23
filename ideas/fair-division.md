@@ -41,6 +41,7 @@ Working note, 23 December 2026. `SPEC.md` ranks above it. Nothing here is on the
 | 30 | **Voting goes round in a circle** | finding and picture, easy to understand | with three people a vote between cities often has no real winner, and the city proposed last wins | a picture or two sentences that explain what the map is for; no function |
 | 31 | **Pulling the place closer by a false entry** | finding, better decisions | from three people on, the average is the hardest to cheat with a false home and the easiest with a double weight | nothing to build while one person enters everything; to remember if groups ever enter their places themselves |
 | 32 | **Members in two regions: take turns in proportion** | finding and picture, better decisions | 10 minutes more per trip than always meeting in the middle, and nearly everybody has meetings close to home; with three regions it costs 40 minutes and more | a picture or a sentence; no function: the map shows each region's place already |
+| 33 | **Does the meeting move away from somebody who joins?** | check of the views on trial | practically never: 0% with the average, at most 0.6% with "Short and fair" | nothing to do; one doubt less |
 
 **How the field thinks.** First take away what nobody wants. What is left is a matter of opinion, and there people should see who gains and who loses. Fairness is judged over a series of meetings rather than one.
 
@@ -247,6 +248,25 @@ No rule for one place comes near this: in section 8 they shift minutes from one 
 **On the page** it would not need a "best place" button: with one meeting place chosen, colour every tile by the average if it were the *second* place (for each person the quicker of the two). Same arithmetic as the average, plus one "smaller of two". The same picture answers "where should our club open a second branch?".
 
 **Where it breaks.** The group is split; for friends that defeats the purpose. It fits regional groups, trainings, a firm with two offices.
+
+### More than two: how many regional meetings?
+
+`regional.py`, the list of 49, Mon-Thu average, everybody goes to the quickest place ("free"), or no place takes more than its even share ("even"). Every ninth tile, best of 40 starts, not proven to be the best; the figures differ a little from the table above for that reason.
+
+| Meetings | Free: average / longest | Trips over 3 h | Near | Even: average / longest |
+|---|---|---|---|---|
+| 1 | 206 / 501 | 53% | Frankfurt | 206 / 501 |
+| 2 | 154 / 337 | 47% | Mannheim, Berlin | 159 / 391 |
+| 3 | 128 / 307 | 24% | Mannheim, Hamburg, Nürnberg | 134 / 436 |
+| 4 | 107 / 261 | 12% | Mannheim, Hannover, Nürnberg, Berlin | 110 / 307 |
+| 5 | 92 / 261 | 8% | the same and Köln | 98 / 284 |
+| 6 | 86 / 261 | 6% | | 90 / 235 |
+| 8 | 76 / 202 | 4% | | 81 / 252 |
+
+- **The second meeting saves 52 minutes per person, the third 26, the fourth 21, the fifth 15; after that at most 6 each.** For this list four or five are a sensible end.
+- **Even groups cost only 3 to 6 minutes on average**, but single people are sent far: up to 2 h 09 longer for the longest trip.
+
+One list only. **Kind:** finding. It needs an automatic choice of places, which the page does not have and the owner does not want as "best tile"; the form named above (colour by the second place) would do it step by step.
 
 ## 10. Visiting each other in turn
 
@@ -1118,6 +1138,17 @@ Counting a vote only from 10 minutes' difference on: no unbeaten city in 17 to 1
 
 **Where it breaks down.** Who stays at home when it is far away does not travel at all, so turns may split a club instead of joining it. The two hours are my limit for "close". Each city in the 49 counts the same.
 
+## 33. Does the meeting move away from somebody who joins?
+
+**Principle.** Some voting rules have an odd flaw: a person gets a worse result by turning up than by staying at home (the "no-show paradox"; general knowledge of the field, no paper read for this). For a map it would mean: I add myself, and the best place moves away from me.
+
+**Test** (`no_show.py`, 49 cities, every ninth tile, 500 random groups of 2, 3, 4, 6 and 9, one more person joins).
+
+- **Average and longest trip: never.** This also follows from the rule: if the old place was best for the others and is quicker for the new one too, it stays best.
+- **"Short and fair": moved away by over 10 minutes in 0 to 0.6% of the groups,** over 30 in at most 0.2%. The clearest case: Dortmund and Freiburg meet near Frankfurt; a person from Frankfurt joins, and the place goes to Mannheim (56 instead of 6 minutes for the new one), because now nobody should have it much shorter than the others either.
+
+**What it means.** The flaw exists in "Short and fair" but is too rare to matter. **Kind:** check, nothing to build.
+
 ## Looked at and dropped
 
 - **Gains against the usual place** (the "status quo" of bargaining): colours for minutes saved against where one always meets. The page has it already: tap the usual place, then "Compare with here". Only abstracts read; not tried.
@@ -1212,3 +1243,4 @@ In `fair-division/`; needs `numpy`, `matplotlib`, a C compiler and Playwright.
 25. Voting (section 30): `python3 put_to_vote.py <numbers> ../../docs/lists.json`, `vote_example.py` the same way (seconds to a few minutes); `vote_picture.py` draws the picture.
 26. False entries (section 31): `python3 false_home.py <numbers>` (several minutes).
 27. Turns (section 32): `python3 turns.py <numbers>` (a few minutes); `python3 turns_picture.py <numbers> ../../docs/lists.json turns.png` draws the picture.
+28. Regional meetings (section 9) and joining (section 33): `python3 regional.py <numbers> ../../docs/lists.json`, `no_show.py` the same way (a few minutes each).
