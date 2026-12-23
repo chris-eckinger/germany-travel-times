@@ -36,7 +36,7 @@ import zipfile
 import duckdb
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from line_days import calls_of, choose, entries  # noqa: E402
+from line_days import calls_of, choose, entries, twins  # noqa: E402
 
 KINDS = ["weekday", "friday", "saturday", "sunday"]
 MATCHED_SHARE, MATCHED_STOPS, MATCHED_METRES = 0.7, 3, 400
@@ -169,6 +169,12 @@ def main():
                 connection.execute("DELETE FROM new_running WHERE kind = ? AND list_contains(?::VARCHAR[], trip_id)", [kind, list(away)])
                 connection.execute("INSERT INTO new_running SELECT ?, unnest(?::VARCHAR[])", [kind, list(more)])
                 print(f"  {name}, {kind}: line {route}: {said}")
+                running_then = " UNION ".join(f"SELECT trip_id FROM new_trips WHERE service_id IN ({services_on(date)})" for date, _ in entries(what))
+                others = calls(f"""SELECT trip_id FROM new_running JOIN new_trips USING(trip_id) WHERE kind = ? AND route_id <> ? AND trip_id NOT IN ({running_then})
+                                   AND trip_id IN (SELECT trip_id FROM {times} WHERE station IN (SELECT station FROM {times} WHERE list_contains(?::VARCHAR[], trip_id)))""", [kind, route, list(more)])
+                route_of = dict(connection.execute("SELECT trip_id, route_id FROM new_trips").fetchall())
+                for warning in twins(route, calls("SELECT unnest(?::VARCHAR[])", [list(more)]), others, route_of.get):
+                    print(warning)
         if source.get("only_agencies"):
             before = connection.execute("SELECT count(*) FROM new_trips").fetchone()[0]
             connection.execute("DELETE FROM new_trips WHERE route_id NOT IN (SELECT route_id FROM new_routes WHERE agency_id IN (SELECT unnest(?)))", [source["only_agencies"]])

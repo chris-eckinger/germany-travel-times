@@ -29,7 +29,7 @@ import duckdb
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, f"{HERE}/../../prep")
-from line_days import calls_of, choose, entries  # noqa: E402
+from line_days import calls_of, choose, entries, twins  # noqa: E402
 
 KINDS = ["weekday", "friday", "saturday", "sunday"]
 WEEKDAYS = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"]
@@ -142,6 +142,12 @@ for source in sources:
                            WHERE list_contains(?::VARCHAR[], trip_id) AND trip_id NOT IN (SELECT trip_id FROM own_trips)""", [list(more)])
             db.execute("DELETE FROM own_trips WHERE kinds = 0")
             print(f"{kind}: line {route}: {said}")
+            running_then = f"SELECT trip_id FROM {table('trips', ['trip_id', 'service_id'])} JOIN running USING(service_id) WHERE list_contains(?::INTEGER[], rule)"
+            others = calls(f"""SELECT trip_id FROM own_trips WHERE kinds & {bit} > 0 AND '{prefix}' || route_id <> ? AND trip_id NOT IN ({running_then})
+                               AND trip_id IN (SELECT trip_id FROM {times} WHERE station IN (SELECT station FROM {times} WHERE list_contains(?::VARCHAR[], trip_id)))""", [route, [int(date) for date, _ in entries(what)], list(more)])
+            route_of = dict(db.execute("SELECT trip_id, route_id FROM own_trips").fetchall())
+            for warning in twins(route, calls("SELECT unnest(?::VARCHAR[])", [list(more)]), others, route_of.get):
+                print(warning)
             lines_found.add(route)
     db.execute(f"INSERT INTO agency SELECT DISTINCT '{prefix}' || coalesce(agency_id, ''), agency_name FROM {table('agency', ['agency_id', 'agency_name'])}")
     db.execute(f"""INSERT INTO routes SELECT '{prefix}' || route_id, '{prefix}' || coalesce(agency_id, (SELECT any_value(agency_id) FROM {table('agency', ['agency_id'])}), ''),

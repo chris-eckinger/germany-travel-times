@@ -7,9 +7,11 @@
 (checks/other_days.py finds and writes them.) What is done with a date:
   1. The line has no trip on our day: it takes all trips of the date.
   2. It has trips: they stay, and only those trips of the date are added that call at the place (without "stops": at a station without any trip on our day).
-     An added trip that is the same tour as one of our day (the same times at all stations both call at, two or more) replaces it, so that nothing runs
-     twice. The trip of our day stays beside it only where a station would lose its last trip.
+     An added trip that is the same tour as one of our day (the same times at all stations both call at, two or more) and calls at all its stations
+     replaces it, so that nothing runs twice. If the trip of our day has a further station, both stay: that station would lose service.
   3. No station that has a trip on our day may be without one afterwards: checked at the end, and the build stops.
+Compared are only trips of the same route_id. Some files give one line several of them, one per variant or day: twins() names the added trips that seem
+to be the tour of another route_id. Nothing is changed for them; read the warning and decide by hand.
 """
 
 
@@ -53,18 +55,26 @@ def choose(line, what, own, on_date, elsewhere):
         assert place, f"line_days: line {line} runs on our day and serves no further station on {date}; name the stops of the place"
         wanted = {trip: stations for trip, stations in there.items() if stations.keys() & place and trip not in now}
         assert wanted or any(stations.keys() & place for stations in now.values()), f"line_days: line {line} has no trip on {date} that calls at the place"
-        doubles = {old: next((new for new, stations in wanted.items() if same_tour(now[old], stations)), None) for old in now}
+        doubles = {old: [new for new, stations in wanted.items() if same_tour(now[old], stations)] for old in now}
         now.update(wanted)
         gone = kept = 0
         for old, new in doubles.items():
-            if new is None:
+            if not new:
                 continue
-            if all(served(station) > 1 for station in now[old]):
+            if any(now[old].keys() <= wanted[one].keys() for one in new):
                 del now[old]
                 gone += 1
             else:
                 kept += 1
-        said.append(f"{len(wanted)} trips of {date} added to the {len(own)} of our day, {gone} of which they replace" + (f"; {kept} stay beside their double, the last trip of a station" if kept else ""))
+        said.append(f"{len(wanted)} trips of {date} added to the {len(own)} of our day, {gone} of which they replace" + (f"; {kept} stay beside their double, as they have further stations" if kept else ""))
     lost = {station for stations in own.values() for station in stations} - {station for stations in now.values() for station in stations} - {station for station, trips in elsewhere.items() if trips}
     assert not lost, f"line_days: by moving line {line} these stations lose their only service: {sorted(lost)[:10]}"
     return own.keys() - now.keys(), now.keys() - own.keys(), "; ".join(said)
+
+
+def twins(line, added, others, name=str):
+    """Warnings, one per pair: an added trip that is the same tour as a trip of another route_id on our day, with three stations or more in common.
+    added and others: {trip: {station: times}}; others without those that run on the added date too, because then both are real."""
+    return [f"  WARNING, perhaps twice: line {line}, trip {new}, and {name(old)}, trip {old}: the same times at {len(stations.keys() & theirs.keys())} stations; "
+            + ("the added trip calls at all stations of the other" if theirs.keys() <= stations.keys() else f"the other has {len(theirs.keys() - stations.keys())} further ones")
+            for new, stations in sorted(added.items()) for old, theirs in sorted(others.items()) if len(stations.keys() & theirs.keys()) >= 3 and same_tour(stations, theirs)]

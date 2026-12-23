@@ -48,7 +48,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import duckdb
 
 from cut_trips import join
-from line_days import calls_of, choose, entries
+from line_days import calls_of, choose, entries, twins
 from thinned_lines import fill
 from wrong_places import correct
 
@@ -149,6 +149,12 @@ for kind, lines in line_days.items():       # single lines with trips of another
         connection.execute("DELETE FROM service_day_trips WHERE kind = ? AND list_contains(?::VARCHAR[], trip_id)", [kind, list(away)])
         connection.execute("""INSERT INTO service_day_trips SELECT DISTINCT ?, trip_id, route_type, agency_id, true FROM date_trips WHERE list_contains(?::VARCHAR[], trip_id)""", [kind, list(more)])
         print(f"{kind}: line {name[0]} ({route}): {said}")
+        others = calls("""SELECT trip_id FROM service_day_trips JOIN trips USING(trip_id) WHERE kind = ? AND route_id <> ? AND trip_id NOT IN (SELECT trip_id FROM date_trips WHERE list_contains(?::VARCHAR[], date))
+            AND trip_id IN (SELECT trip_id FROM stop_times JOIN stop_station USING(stop_id) WHERE station_id IN (SELECT station_id FROM stop_times JOIN stop_station USING(stop_id) WHERE list_contains(?::VARCHAR[], trip_id)))""",
+            [kind, route, [date for date, _ in entries(what)], list(more)])
+        route_of = dict(connection.execute("SELECT trip_id, route_id FROM trips WHERE list_contains(?::VARCHAR[], trip_id)", [list(others)]).fetchall())
+        for warning in twins(route, calls("SELECT unnest(?::VARCHAR[])", [list(more)]), others, route_of.get):
+            print(warning)
 if line_days:
     print("AFTER the walks: compare them with the earlier build; stops with their first trips push better ones out of the tiles' lists. walking/keep_earlier_walks.py puts them back")
 join(connection)                            # trips cut in two where nobody gets on or off: table joined_trips
