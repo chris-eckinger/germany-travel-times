@@ -9,13 +9,15 @@ walking/france_platforms.py: the numbers of the platforms on the map, for the si
 
  1. Days. Every file gives its trips of the four main days. A file that has no trips in that week, or far fewer than on the same
     weekday in the weeks around, gives those of another date instead (settings, "days"; listed in sources.json). A file with trips
-    in the Christmas holidays only gives those (settings, "days", "holiday"; no Friday there is a working day, so a Wednesday stands in). The trains of SNCF
+    in the Christmas holidays only gives those (settings, "days", "holiday"; no Friday there is a working day, so a Wednesday stands in). Lines
+    that stop at New Year are carried on ("carried_on"), some places get their Monday trips ("also"). The trains of SNCF
     are compared with the other files on the main days and then exchanged for those of other dates ("exchange").
  2. Double trips. The files stand in an order (settings, "first", then those with January dates, then by size). A trip goes if a file further up has a trip that calls
     near the same places (350 m) within a minute for at least 80% of its stops. If half the trips of a line go that way, or a file
     further up has a line of the same name with the same stops, it is the same line in another edition, and the rest goes too.
  3. Stations. Stops with the same name within 200 m (400 m between train stations) become one station, across files; platforms stay with
-    the station their file gives, unless that lies far away. Two trips alike in every stop and time are one.
+    the station their file gives, unless that lies far away. Two trips alike in every stop and time are one; so is a trip of which
+    another company in the same file has at least 80% of the calls, within 200 m and a minute.
     Paris gives a time for every way from platform to platform; a station has one change time here, so it gets the middle one. Elsewhere
     values under five minutes at a train station come from a bus operator and are left out: the scheme in change_scheme.py holds there.
  4. Times that run backwards are set right: a jump of more than 12 hours is midnight, everything else waits for the time before.
@@ -111,6 +113,33 @@ for number, feed in enumerate(order):
     connection.execute(f"""INSERT INTO all_transfers SELECT DISTINCT {p('from_stop_id')}, {p('to_stop_id')}, coalesce(transfer_type,'0'), try_cast(try_cast(min_transfer_time AS DOUBLE) AS INTEGER), {p('from_route_id')}, {p('to_route_id')}, {p('from_trip_id')}, {p('to_trip_id')}
         FROM '{folder}/transfers.parquet' WHERE from_stop_id IS NOT NULL AND to_stop_id IS NOT NULL""")
     count = connection.execute("SELECT coalesce(max(n),0) FROM runs").fetchone()[0]
+    # lines that stop at New Year while the file goes on, most likely because the company has not entered them yet: those of an ordinary December day (settings, "carried_on")
+    for rule in settings["days"].get("carried_on", {}).get(feed, []):
+        names = {key: ", ".join("'" + name.replace("'", "''") + "'" for name in rule.get(key, [])) for key in ("operators", "without")}
+        connection.execute(f"""CREATE OR REPLACE TEMP TABLE more AS WITH dates(date, bit) AS (VALUES {", ".join(f"('{date}', {1 << KINDS.index(kind)})" for kind, date in rule["dates"].items())}),
+              ended AS (SELECT t.route_id FROM '{folder}/trips.parquet' t JOIN '{folder}/active.parquet' USING(service_id) JOIN '{folder}/routes.parquet' r USING(route_id)
+                WHERE r.operator IN ({names["operators"]}) {f"AND r.line NOT IN ({names['without']})" if names["without"] else ""} GROUP BY 1 HAVING max(date) < '20270104')
+            SELECT '{feed}:'||t.trip_id AS trip, '{feed}:'||t.route_id AS route, bit_or(d.bit)::UTINYINT AS days FROM '{folder}/trips.parquet' t SEMI JOIN ended USING(route_id) JOIN '{folder}/active.parquet' USING(service_id) JOIN dates d USING(date) GROUP BY 1, 2""")
+        connection.execute(f"INSERT INTO runs SELECT {count} + row_number() OVER (ORDER BY trip), {number}, '{feed}', trip, route, days, '' FROM more WHERE trip NOT IN (SELECT trip FROM runs)")
+        connection.execute(f"INSERT INTO events SELECT r.n, e.place, '{feed}:'||e.stop_id, e.arrival, e.departure, e.pickup<>'1', e.dropoff<>'1' FROM '{folder}/times.parquet' e JOIN runs r ON r.trip='{feed}:'||e.trip_id WHERE r.n>{count}")
+        for operator in rule["operators"]:
+            found = connection.execute(f"SELECT count(*), count(*) FILTER (WHERE (days & 1)>0), count(DISTINCT route) FROM more JOIN '{folder}/routes.parquet' r ON '{feed}:'||r.route_id=route WHERE r.operator=?", [operator]).fetchone()
+            assert found[0], f"{feed}: nothing of {operator} to carry on: has the file been loaded again? Then the rule can go"
+            say(f"{feed}: {operator}: {found[2]} lines that end before 4 January are carried on, {found[1]} trips Monday to Thursday")
+        count = connection.execute("SELECT coalesce(max(n),0) FROM runs").fetchone()[0]
+    # places with buses on Friday, at the weekend and on a Monday or Tuesday, but none on our day: that day's trips to them come along (settings, "also")
+    for kind, (date, lines) in settings["days"].get("also", {}).get(feed, {}).items():
+        bit, listed = 1 << KINDS.index(kind), ", ".join(f"'{line}'" for line in lines)
+        connection.execute(f"""CREATE OR REPLACE TEMP TABLE more AS WITH served AS (SELECT DISTINCT stop FROM events JOIN runs USING(n) WHERE place_in_order={number} AND (days & {bit}) > 0)
+            SELECT DISTINCT '{feed}:'||t.trip_id AS trip, '{feed}:'||t.route_id AS route FROM '{folder}/trips.parquet' t JOIN '{folder}/routes.parquet' r USING(route_id) JOIN '{folder}/times.parquet' e USING(trip_id)
+            WHERE r.line IN ({listed}) AND t.service_id IN (SELECT service_id FROM '{folder}/active.parquet' WHERE date='{date}') AND '{feed}:'||e.stop_id NOT IN (SELECT stop FROM served)""")
+        connection.execute(f"UPDATE runs SET days=(days | {bit})::UTINYINT WHERE trip IN (SELECT trip FROM more)")
+        connection.execute(f"INSERT INTO runs SELECT {count} + row_number() OVER (ORDER BY trip), {number}, '{feed}', trip, route, {bit}, '' FROM more WHERE trip NOT IN (SELECT trip FROM runs)")
+        connection.execute(f"INSERT INTO events SELECT r.n, e.place, '{feed}:'||e.stop_id, e.arrival, e.departure, e.pickup<>'1', e.dropoff<>'1' FROM '{folder}/times.parquet' e JOIN runs r ON r.trip='{feed}:'||e.trip_id WHERE r.n>{count}")
+        added = connection.execute("SELECT count(*) FROM more").fetchone()[0]
+        assert added, f"{feed}: no trips of {date} on {lines} to places without any"
+        say(f"{feed}: {kind} gets {added} trips of {date} on the lines {', '.join(lines)}, to places without any on the main day")
+        count = connection.execute("SELECT coalesce(max(n),0) FROM runs").fetchone()[0]
 one = lambda query: connection.execute(query).fetchone()[0]
 say(f"{one('SELECT count(*) FROM runs'):,} trips and {one('SELECT count(*) FROM events'):,} stop events read")
 
@@ -214,6 +243,16 @@ connection.execute("CREATE TABLE stops AS SELECT stop_id, stop_name, lat::VARCHA
 # trips alike in every station, time and permission: one stays
 connection.execute("""CREATE TEMP TABLE alike AS SELECT k.n, k.days, hash(list((coalesce(s.parent_station, s.stop_id), e.arrival, e.departure, e.can_board, e.can_alight) ORDER BY e.place)) AS signature FROM kept k JOIN events e USING(n) JOIN stops s ON s.stop_id=e.stop GROUP BY k.n, k.days;
     CREATE TEMP TABLE final AS SELECT n, sum(bit)::UTINYINT AS days FROM (SELECT min(n) AS n, bit FROM alike, (SELECT unnest([1,2,4,8]) AS bit) WHERE (days & bit)>0 GROUP BY signature, bit) GROUP BY n""")
+# a bus that two companies list in the same regional file: at least 80% of its calls stand in a trip of the other one, within 200 m and a minute; the trip with fewer calls goes
+connection.execute("""CREATE TEMP TABLE calls AS SELECT p.n, p.f, f.days, p.place, p.x, p.y, p.m, r.operator, count(*) OVER (PARTITION BY p.n) AS stops FROM points p JOIN final f USING(n) JOIN kept k USING(n) JOIN all_routes r USING(route) WHERE r.route_type<>2;
+    CREATE TEMP TABLE near AS SELECT n, other FROM (SELECT a.n, a.place, p.n AS other FROM (SELECT *, x//200+dx AS cx, y//200+dy AS cy, m+dm AS cm FROM calls, (SELECT unnest([-1,0,1]) AS dx), (SELECT unnest([-1,0,1]) AS dy), (SELECT unnest([-1,0,1]) AS dm)
+        WHERE stops>=4 AND place IN (1, 2, stops-1, stops, 1+stops//2)) a JOIN (SELECT *, x//200 AS cx, y//200 AS cy FROM calls) p ON p.cx=a.cx AND p.cy=a.cy AND p.m=a.cm AND p.f=a.f
+        WHERE p.operator<>a.operator AND (p.days & a.days)>0 AND (p.stops>a.stops OR (p.stops=a.stops AND p.n<a.n)) AND (p.x-a.x)*(p.x-a.x)+(p.y-a.y)*(p.y-a.y)<=40000) GROUP BY n, other HAVING count(DISTINCT place)>=2;
+    CREATE TABLE listed_twice AS SELECT n, other, k.trip, o.trip AS stands_in, any_value(a.days & b.days)::UTINYINT AS days, count(DISTINCT a.place)/any_value(a.stops) AS share, any_value(a.stops) AS calls
+      FROM near JOIN calls a USING(n) JOIN calls b ON b.n=other AND abs(a.m-b.m)<=1 AND (b.x-a.x)*(b.x-a.x)+(b.y-a.y)*(b.y-a.y)<=40000 JOIN kept k USING(n) JOIN kept o ON o.n=other GROUP BY 1, 2, 3, 4 HAVING count(DISTINCT a.place)>=0.8*any_value(a.stops)""")
+say(f"{one('SELECT count(DISTINCT n) FROM listed_twice'):,} trips stand in a trip of another company in the same file and go")
+connection.execute("""UPDATE final SET days=(final.days & ~i.days)::UTINYINT FROM (SELECT n, bit_or(days) AS days FROM listed_twice GROUP BY n) i WHERE i.n=final.n;
+    DELETE FROM final WHERE days=0""")
 connection.execute(f"""CREATE TABLE trips AS SELECT k.trip AS trip_id, k.route AS route_id, k.trip AS service_id, r.number AS trip_short_name FROM kept k JOIN runs r USING(n) SEMI JOIN final USING(n);
     CREATE TABLE active AS SELECT date, k.trip AS service_id FROM final f JOIN kept k USING(n) JOIN (SELECT unnest([1,2,4,8]) AS bit, unnest({[MAIN[kind] for kind in KINDS]}) AS date) b ON (f.days & b.bit)>0;
     CREATE TABLE stop_times AS SELECT k.trip AS trip_id, e.stop AS stop_id, e.place AS stop_sequence, e.arrival AS arrival_seconds, e.departure AS departure_seconds, e.can_board, e.can_alight FROM events e JOIN kept k USING(n) SEMI JOIN final USING(n) ORDER BY trip_id, stop_sequence;
