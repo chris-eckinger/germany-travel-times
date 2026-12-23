@@ -1,0 +1,25 @@
+// A list is calculated while the map is moved and the direction changed back and forth; at the end the values must be those of a calm run.
+//   SITES=<folder with base/ and first/, each a served site with the page in trial/> node map_moves.js <laptop|phone> <places> <to|from>     KIND=friday TICKET=deutschlandticket in the environment
+const fs=require("node:fs"),path=require("node:path"),http=require("node:http"),{chromium}=require("playwright");
+const [size,count,direction,only]=process.argv.slice(2),BASE=path.resolve(process.env.SITES),KIND=process.env.KIND||"weekday",TICKET=process.env.TICKET||"all";
+const TYPES={".js":"text/javascript",".html":"text/html",".css":"text/css",".json":"application/json",".svg":"image/svg+xml",".png":"image/png",".wasm":"application/wasm"};let variant="base";
+const server=http.createServer((q,r)=>{let f=path.join(BASE,variant,decodeURIComponent(new URL(q.url,"http://x").pathname));try{if(fs.statSync(f).isDirectory())f=path.join(f,"index.html");const d=fs.readFileSync(f);r.writeHead(200,{"content-type":TYPES[path.extname(f)]||"application/octet-stream","content-length":d.length});r.end(d);}catch(e){r.writeHead(404).end();}});
+const SIZES={laptop:{viewport:{width:1366,height:800}},phone:{viewport:{width:390,height:844},deviceScaleFactor:2,isMobile:true,hasTouch:true}};
+const lists=JSON.parse(fs.readFileSync(path.join(BASE,"base/trial/lists.json"))).lists,longest=lists.map(l=>l.places).sort((a,b)=>b.length-a.length)[0];
+const PLACES=longest.slice(0,+count).map((p)=>({identifierText:"",name:p.name,weight:p.weight||1,point:(p.point||[p.latitude*1e7,p.longitude*1e7]).map(x=>Math.round(x))}));
+if(!PLACES.every(p=>p.point.every(Number.isFinite))){console.log("list format",JSON.stringify(longest[0]));process.exit(1);}
+const VIEWS=[[51.3,9.5,6.2],[48.2,11.5,8],[48.6,7.7,8],[48.85,2.35,9],[45.76,4.86,9],[47.4,8.5,8]];
+(async()=>{await new Promise(d=>server.listen(0,"127.0.0.1",d));const home=`http://127.0.0.1:${server.address().port}/trial/`,values={};
+ for(const [v,calm] of [["base",true],["first",true],["first",false]]){if(only&&!(only.split(",").includes(v+(calm?"":"-moved"))))continue;variant=v;const name=v+(calm?" calm":" moved"),browser=await chromium.launch(),context=await browser.newContext(SIZES[size]),page=await context.newPage(),errors=[];page.on("pageerror",e=>errors.push(e.message));page.on("console",m=>{if(m.type()==="error"&&!/ERR_|Failed to load/.test(m.text()))errors.push(m.text())});
+  await page.addInitScript(([places,direction,KIND,TICKET])=>{if(!localStorage.getItem("travel-times-trial-v1"))localStorage.setItem("travel-times-trial-v1",JSON.stringify({places,direction,kindOfDay:KIND,ticketMode:TICKET}));},[PLACES,direction,KIND,TICKET]);
+  const go=(a,b,z)=>page.evaluate(([a,b,z])=>germanyTravelTimes.map.jumpTo({center:[b,a],zoom:z}),[a,b,z]),turn=(to)=>page.evaluate((to)=>document.querySelector(`#directionSwitch button[data-value="${to}"]`).click(),to),pause=(ms)=>page.waitForTimeout(ms);
+  const done=()=>page.waitForFunction(()=>germanyTravelTimes.isComplete()&&!germanyTravelTimes.regionMap.searchesLeft(),null,{timeout:240000,polling:100});
+  try{const t0=Date.now();await page.goto(home);await page.waitForFunction(()=>globalThis.germanyTravelTimes&&germanyTravelTimes.isReady()&&germanyTravelTimes.countedPlaces()>0,null,{timeout:90000});
+   if(!calm){const other=direction==="from"?"to":"from";for(const [ms,a,b,z] of [[700,48.2,11.5,8],[900,53.5,10,8],[400,48.85,2.35,9],[1500,45.76,4.86,9],[2500,51.3,9.5,6.2],[3000,48.85,2.35,9],[4000,48.2,16.4,8]]){await pause(ms);await go(a,b,z);}
+    await turn(other);await pause(1200);await go(47.4,8.5,8);await pause(300);await turn(direction);await pause(2500);await turn(other);await pause(100);await turn(direction);await go(51.3,9.5,6.2);await pause(5000);await go(48.85,2.35,8);await pause(6000);}
+   const own=values[name]={};for(const [a,b,z] of VIEWS){await go(a,b,z);await pause(700);await done();if(a===51.3)console.log(name,"first of the views complete after",((Date.now()-t0)/1000).toFixed(1),"s from opening");await pause(300);
+     Object.assign(own,await page.evaluate(([a,b])=>{const g=germanyTravelTimes,r={};for(let i=-30;i<=30;i++)for(let j=-30;j<=30;j++){const t=g.tileAtPoint(a+i*.02,b+j*.03);if(t===null||t===undefined||t<0)continue;const x=g.valueOfTile(t);r[t]=x===null?"none":Number.isNaN(x)?"nan":x;}return r;},[a,b]));}
+  }catch(e){errors.push(e.message.slice(0,150)+await page.evaluate(()=>JSON.stringify([germanyTravelTimes.regionMap.state.failure,germanyTravelTimes.regionMap.listProgress(),germanyTravelTimes.map.getCenter()])).catch(()=>""));}
+  if(errors.length)console.log(name,"ERRORS",[...new Set(errors)].slice(0,4));await browser.close();}
+ const [reference,...others]=Object.keys(values);for(const o of others){const a=values[reference],b=values[o],k=Object.keys(a),n=k.filter(x=>typeof a[x]==="number");console.log(size,count,direction,KIND,TICKET,o,"against",reference+":",k.length,"tiles,",n.length,"with a number; different",k.filter(x=>a[x]!==b[x]).length,"largest",Math.max(0,...n.map(x=>Math.abs(a[x]-(typeof b[x]==="number"?b[x]:1e9)))));}
+ server.close();})();
