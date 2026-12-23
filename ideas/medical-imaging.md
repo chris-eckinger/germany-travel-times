@@ -90,7 +90,34 @@ With Friday missing as well, half gaps are found in 32 / 25 / 29 of 40. A gap on
 
 Nothing here was checked against a company's own timetable.
 
-**Proposal.** Run `legs_by_day.py` before every publish and read the list, and `two_timetables.py` for countries with trip facts.
+### Missing on every day: measured by where people live
+
+**Principle.** An organ that is missing from every picture is not noticed by comparing the pictures. It takes an outside idea of what should be there.
+
+`residents_without.py` takes the residents per tile that the page has anyway. Per square of about 5 km it compares the departures within 15 minutes' walk with those in squares of about as many residents within 80 km. Named is what has less than a fifth. About a minute per region, no outside source.
+
+**Planted** (60 squares each in Germany / the British Isles, all four kinds of day): everything gone 60 / 60 found, 80% gone 26 / 18, half gone 2 / 3. So it finds towns whose buses are missing, not thinned ones.
+
+**Published state. Where company names could be looked at, they are from the coming state:**
+
+| Where | What | Reading |
+|---|---|---|
+| Telford (52.68, -2.46), about 106,000 residents in two squares | 61 and 92% without any departure; our data has 139 trips there, 115 of them trains and none by Arriva | **Gap.** Arriva and "Travel Telford" run there by their own pages |
+| North Wales: Wrexham, Rhyl, Colwyn Bay, Llandudno, Mold, about 317,000 residents | "Arriva Wales" has 3 trips around Llandudno, none in the other places | **Very probably a gap** |
+| Ipswich and around, 166,000 | no company "Ipswich Buses" in the data | **Very probably a gap** |
+| High Wycombe, Chesham, Amersham, Beaconsfield | few town buses; no company "Carousel" | Probably a gap |
+| Tamworth, Cannock, Stafford, the south of Derby | thin | Open |
+| Delmenhorst (53.05, 8.62), 93,000 with surroundings | 38 and 124 departures against 1,100 in like places | **Gap:** the town buses. A public notice names Delbus as their operator since June 2025 |
+| Emsland and northern Cloppenburg (Meppen, Haren, Papenburg, Friesoythe), 184,000 | 0 to 32 departures against 90 to 280 | Probably a gap |
+| Westerwald (around Montabaur), 150,000 | the same | Probably a gap |
+| Ostallgäu (Füssen, Marktoberdorf, Buchloe), 83,000; Nördlingen; Mühldorf am Inn; around Sömmerda; Osterode; Kevelaer | the same | Open; a list for the German session |
+| Žilina and around, Slovakia | nothing | Known: listed as missing in `countries/slovakia.md`. The gauge found it unaided |
+| Northern Cyprus | nothing | Expected |
+| Netherlands, Belgium, Ireland, Nordic and Baltic countries | 149 squares in the Netherlands, Belgium and the German border strip | Not usable as they stand: Zaandam and Spijkenisse are flagged although well served. Large tiles blur who can walk to a stop |
+
+**Stops in OpenStreetMap** whose line no trip of ours serves would be the sharper gauge, because they name the line. Not tried: the OpenStreetMap servers cannot be reached from this working environment.
+
+**Proposal.** Run `legs_by_day.py` before every publish and read the list, `two_timetables.py` for countries with trip facts, and `residents_without.py` once per new country or source.
 
 **Where it breaks down.** A body is nearly symmetrical and hardly changes. A timetable may really be one-sided (school buses, tides), so the list needs a reader and must not block anything by itself.
 
