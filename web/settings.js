@@ -165,6 +165,8 @@ export const TRIALS = [
     look: "“Overall” leaves out the night; the card gives it in a line of its own." },
   { key: "several", label: "Several places", options: [{ key: "average", label: "As now" }, { key: "each", label: "Each one’s time" }], default: "average",
     look: "The card names each place’s time, longest first. “Longest trip” under Show colours the map by whoever travels longest." },
+  { key: "compare", label: "Compare", options: [{ key: "off", label: "As now" }, { key: "on", label: "With a tile" }], default: "off",
+    look: "Tap a tile and press “Compare with here”: the map shows minutes shorter (blue) or longer (orange) than there." },
 ];
 export const ACROSS_PLACES = [{ key: "average", label: "On average" }, { key: "longest", label: "Longest trip" }];
 export const DIRECTIONS = [{ key: "from", label: "← from the places" }, { key: "to", label: "→ to the places" }];

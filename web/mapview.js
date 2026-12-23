@@ -87,7 +87,7 @@ export function createMapView(container, handlers) {
   map.on("mousemove", (event) => { if (performance.now() - touchedAt > 1000) handlers.onPoint(event.lngLat.lat, event.lngLat.lng, event.point.x, event.point.y); });
   map.on("mouseout", () => handlers.onPointLeft());
   // Whether the page itself brought the map to a point (showPoint) and the visitor has not moved it since: by hand, wheel, key or button.
-  let broughtByPage = false;
+  let broughtByPage = false, hereMarker = null;
   map.on("movestart", (event) => { if (event.originalEvent) broughtByPage = false; handlers.onPointLeft(); });
   map.on("moveend", () => handlers.onMoved());
   map.on("move", () => handlers.onMoving());
@@ -240,6 +240,15 @@ export function createMapView(container, handlers) {
     setSelection(ring) {
       selectionData = ring ? { type: "FeatureCollection", features: [{ type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: ring } }] } : EMPTY;
       const source = map.getSource("selection"); if (source) source.setData(selectionData);
+    },
+    // Trial "compare": the badge "here" under the tile everything is compared with; null takes it away.
+    setHere(spot) {
+      if (hereMarker) { hereMarker.remove(); hereMarker = null; }
+      if (!spot) return;
+      const element = document.createElement("div"), stem = document.createElement("div"), badge = document.createElement("div");
+      element.className = "hereMarker"; stem.className = "hereStem"; badge.className = "hereBadge"; badge.textContent = "here";
+      element.append(stem, badge);
+      hereMarker = new maplibregl.Marker({ element, anchor: "top" }).setLngLat([spot.longitude, spot.latitude]).addTo(map);
     },
     // places: [{ latitude, longitude, label }]
     // rings: the closed outlines of the places' tiles, or none.
