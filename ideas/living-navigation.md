@@ -479,6 +479,12 @@ The nationwide figures are middle cases. The last fault also shows without a sea
 
 Lists 1 and 2 take about a second per timetable to count, list 3 about 25 seconds with the usual engine. The nationwide total is no substitute: losing every bus around Fulda moves it by 0.1%, around Düsseldorf by 3.9%, while an ordinary Friday moves it by 1.0%.
 
+**Not only invented.** `DECISIONS.md` of 20 December records that plain dates would have left Siegen, Hildesheim, Neuss, Flensburg or Oldenburg without buses, because some operators drop out of the source. List 1 is made for that kind of loss.
+
+**Gaps that are already there** cannot show in a comparison with the last edition, since both lack the same buses. They need an outside expectation, such as how many buses places with as many residents usually have.
+I tried this on squares of 10 and 20 km and got Meppen, Papenburg and Sömmerda at the top. `ideas/medical-imaging.md` and `ideas/species-counting.md` (branch `claude/ideas-medical-imaging`) had found the same places before, with better methods and proof
+from town timetables, so I stopped. The two checks complete each other: theirs for what is missing now, this one for what goes missing next.
+
 **Limits.** The faults are invented and rather large; a single missing line will not stand out. Lost walks were missed in 2 of 6 places, where they change little.
 The evening was left out of list 3 after a first look, because the searches of a Friday evening already run into the Saturday timetable; with it, list 3 found 13 instead of 20 of the 24 bus faults and 3 instead of 4 of the 6 lost walks.
 What a normal change from one edition to the next looks like must be seen with two real editions first; the ten lines are a start, not a tested limit.
@@ -493,7 +499,10 @@ Programs: `measure/faults*`.
 | [Testing by relations, 2022](https://doi.org/10.1109/tr.2022.3193070) | abstract | Where nobody knows the right answer, compare two runs that should be related. Found over 88% of planted faults with at most 4% false alarms. The pattern of this test |
 | [Local outbreaks in the Netherlands, 2010](https://doi.org/10.1371/journal.pone.0010406) (found through PubMed) | abstract | National data searched by small area found two known local outbreaks, with about five alarms a year: look by area, not at the total |
 | [Clusters of any shape, 2014](https://doi.org/10.1186/1476-072X-13-20) and [grouping in levels, 2008](https://pubmed.ncbi.nlm.nih.gov/18999304/) (PubMed) | abstracts | Finer ways to find the area. Not needed, plain squares were enough |
-| Sampling plans, control charts | not yet | Open: how to set the limit once several editions exist |
+| [What a passed data test shows, 2026](https://arxiv.org/abs/2612.23535) (preprint) | the pages on kinds of tests, planted cases and conclusions | Two copies that share a mistake from further up agree and pass: the gap described above. Remedy: an independent expectation. Rules learned from few samples raise many false alarms, one tool on over 90% of text columns |
+| [Checking the Gaia star catalogue, 2026](https://arxiv.org/abs/2612.02792) (preprint) | six of its many pages | Before release, the sky is looked at by area, against a model and against other catalogues. Known weaknesses are published with the data |
+| Control charts with little history | 11 titles, five abstracts | Limits from little data give more false alarms and should be updated as data arrives ([2017](https://doi.org/10.1002/qre.2122), [2017](https://doi.org/10.1002/stc.2036)). So: a list to look at first, a limit only after several editions |
+| Sampling plans | not yet | Open, little hope: we can count everything in a second, so nothing needs to be sampled |
 
 ## Map of the reading
 
