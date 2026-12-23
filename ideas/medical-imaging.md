@@ -28,6 +28,7 @@
 | 5p | **The window:** all colours for the few minutes that decide, counted from the best place | method, suggestion as a second view | picture for five places made; within an hour of the best place 7 colours instead of 2; no new calculation |
 | 5q | **Every resident the same room:** the map stretched the way the brain draws the body | method, a picture beside the map | from Göttingen 19% of the land but 31% of the residents are within 4 hours; the stretched picture shows 27%; 3 seconds of work once for all places; the shape takes getting used to |
 | 5r | **A peephole through the colours:** hold a spot, and the streets below stand clear | method, suggestion | mock-up from the real page: street names of the background nearly vanish under the colours, inside the hole they are as clear as on a street map; no calculation |
+| 5s | **The best-connected tile stands for its group:** zoomed out, good spots are no longer overlooked | method, measured | of the areas with a really good tile the zoomed-out map shows 13 to 23% today, 92 to 100% with a stand-in fixed beforehand; price: land within an hour of one place looks 1.6 times its size (today 0.96) |
 | 6 | Few hours, few numbers, average body, double reading | methods | four failures or near misses, below |
 
 Unless noted: Germany, Monday-Thursday, "Overall" without the night, colours = the page's steps, every 81st tile (19,989).
@@ -780,6 +781,48 @@ Mock-up: two pictures of the public page (from Göttingen, Monday to Thursday), 
 
 **Seen on the way:** in the page of 23 December short pieces of main roads lie bright yellow *on top of* the colours (left picture, on the B 27 and the B 3). They are the bridges. `web/mapview.js` puts the colours below the first label layer, which in this street map is the arrow for one-way streets; 20 bridge layers, the buildings and the borders come after it. Putting the colours below the layer that follows the last `bridge_` layer would cover the bridges and leave buildings and borders as they are. Not tried. Passed on.
 
+## 5s. The best-connected tile stands for its group
+
+**Principle.** A lung scan is hundreds of thin slices, and small spots are easily overlooked. So several slices are laid together, and each point shows the *brightest* value of the pile, not the middle one or the mean. The small spot survives.
+
+**Sources (from PubMed, abstracts only)**
+- [Gruden and others 2002](https://doi.org/10.2214/ajr.179.1.1790149): 25 patients, 122 small spots, five readers. With the brightest-value pictures added they found clearly more of them, and experience mattered less.
+- [Kawel and others 2009](https://doi.org/10.2214/AJR.08.1689): 88 patients. Piles of 8 mm were best (81 and 84% found); thicker and thinner ones were worse.
+
+**Here (a method).** Zoomed out, the page that loads by region holds one tile for each hexagon of about 5 km2 (class "a": the first in the numbering, which is the middle one where it exists). A good spot is usually a few tiles around a station, and the middle tile often misses it. Taking the best tile of each group needs all tiles. But *which* tile of a group is best hardly depends on who asks: it is the one with the best connection. So it can be fixed beforehand.
+
+![Middle tile and best-connected tile](medical-imaging/stand_in.png)
+
+*Aachen, Berlin, Munich, Hamburg and Dresden together, zoomed out. The colours are for this picture only, not those of the page.*
+
+**Test** (`every_tile.c`, `stand_in.py`): all 1,619,098 tiles in 77,779 groups, from 47 places, Monday to Thursday, "Overall"; 30 random sets of people per size. "Known" = the best tile of the group as seen from *other* places than those asked. An area is good if one of its tiles is within 15 minutes of the best tile of all.
+
+| Stand-in | good areas shown as good: 1 / 2 / 3 / 5 / 10 people | best tile shown is behind the real best, usual case |
+|---|---|---|
+| middle tile (today) | 23 / 15 / 15 / 16 / 13% | 6 to 11 min |
+| tile with most residents | 47 / 24 / 22 / 17 / 14% | 7 to 14 min |
+| known, from 1 other place | 92 / 95 / 97 / 98 / 99% | 0 min |
+| known, from 16 other places | 95 / 97 / 98 / 99 / 100% | 0 min |
+
+There are few such areas per map (usually 4 to 25), which is why they are so easily missed.
+
+**The price**
+
+| Land within ... of one place looks | 1 h | 2 h | 4 h |
+|---|---|---|---|
+| middle tile (today) | 0.96 times its size | 0.98 | 0.99 |
+| tile with most residents | 1.29 | 1.15 | 1.07 |
+| known, from 1 other place | 1.64 | 1.32 | 1.15 |
+
+And against the average of the residents of the group the stand-in is 9 to 10 minutes too quick (middle tile: 4 too slow); 88% instead of 93% of the residents see the same colour.
+
+**So:** right for "where should we meet?", wrong for "how far do I get?". Three ways, none built:
+1. The stand-in for several places only; one place keeps the middle tile. Needs both tiles of a group in the first file.
+2. Colours stay as they are, and the known tiles serve only to *find* the best place: the mark for the best place and the start of the window (5p) could then come from the first, coarse stage. Today the page loads all tiles of the 4 most promising regions for that. How much time this saves is not measured.
+3. The stand-in everywhere, with the words "best spot in each area". The land then looks too large, so I advise against it.
+
+**Where it breaks down.** Only Germany, only trips *from* the places, only Monday to Thursday; other countries, nights and the way *to* the places are open. The value shown is a true value of a real tile, but not the one in the middle of the hexagon. The region files would have to be built again. The session on games and film looked at the tile with most residents for another goal (residents see their own colour), and there it is the better choice.
+
 ## 6. Tried and dropped
 
 - **One number between average and longest trip** (`equal_dose.py`; "equivalent uniform dose" in radiotherapy, the power mean). Works, but is no news: `ideas/fair-division.md` (section 3) has shown that squaring leads to nearly the same places as "Short and fair". Left over: for large groups squaring does little (20 people: 10% of what is possible for the longest trip), the fourth power more (58%, for 15 minutes on average).
@@ -872,6 +915,7 @@ Searched in English, Chinese (few-view CT with an earlier picture as the base: f
 | Heart traces made small | one abstract ([2004](https://doi.org/10.1016/S0169-2607(03)00022-1)) | nothing new: store the usual beat once and only the difference for each beat. The file by line patterns (`engine/PATTERN-FILE.md`) does this with trips |
 | Hearing tests that choose the next tone | one abstract ([2018](https://doi.org/10.3758/s13414-017-1460-0)) | nothing new: ask next where the answer is least certain, here "sharpen where a colour could still change" (`ideas/games-film.md`, section 3) |
 | Two scans on top of each other (fusion, registration) | five short searches, one distant hit | idea 5r |
+| Finding small spots in lung scans (brightest value of a pile of slices) | two searches, three abstracts | idea 5s |
 | Window settings at the CT | one round, two abstracts, one search in Chinese (nothing) | idea 5p |
 | Colour maps of blood flow | one search | hint only: [narrowing the colour range](https://doi.org/10.1179/016164107x158956) until the healthy half looks even (2007, abstract) |
 | Preliminary reports that change later | one search | hint only: [a program that shows trainees what changed](https://doi.org/10.1007/s10278-015-9840-2) between first and final report (2015, title only) |

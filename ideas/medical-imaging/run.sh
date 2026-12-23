@@ -56,3 +56,5 @@ for i in 0 1 2; do (./rank_truth all 0 rank/judged_all rank/at.$i $i 3; ./rank_s
 (cd $OLDPWD/ideas/medical-imaging; python3 homunculus.py $W 415836 Göttingen homunculus.png 774886 Berlin 1056262 Munich 527915 Hamburg 1606450 Frankfurt 704341 Dresden 174531 Greifswald; python3 bedtime.py $W 415836 Göttingen $W/bedtime.png)
 # fewer trips on frequent lines (dropped): thin INPUT GAP_IN_SECONDS OUT LIST_OF_TILES, built like rank_truth; gaps tried 0, 420, 720, 960, 1260, 2460
 # one test for a whole pool (dropped), built like rank_truth: ./pooled in 415836 774886 1606450 174531
+# idea 5s: every_tile INPUT 1 OUT TILE..., built like rank_truth; the 49 places in three parts: every/from.0 = places 0, 3, 6 ..., from.1 = 1, 4, 7 ..., from.2 = 2, 5, 8 ...; needs the Python package h3
+(cd $OLDPWD/ideas/medical-imaging; python3 stand_in.py $W; python3 stand_in.py $W stand_in.png)
