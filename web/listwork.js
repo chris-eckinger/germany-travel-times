@@ -44,7 +44,8 @@ export function createListWork(base) {
       group.waiting = own.places.map(() => new Map());
       for (const { part } of group.partsOfStations) { if (!own.groupsOfPart.has(part)) own.groupsOfPart.set(part, []); own.groupsOfPart.get(part).push(group); }
     }
-    // The groups hold all that is needed now. The blocks are forgotten, not released: another pass may be waiting for the same one.
+    // The groups hold all that is needed now. (The numbers of the tiles belong to the region.)
+    // Not released: another pass may be waiting for the same block, and would find no stations in it.
     blocks.forEach((block, number) => { delete shape.blocks[classes[number]]; }); base.letGo(region);
     work.left = groups.size * own.places.length;
     if (tellsParts) postMessage({ type: "listParts", pass, region, parts: [...parts] });

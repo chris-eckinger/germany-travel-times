@@ -479,7 +479,7 @@ function renderCoverage() {
   if (!all.length) return;
   const wasOpen = Boolean(box.querySelector("details[open]")), withGaps = all.filter((key) => KNOWN_GAPS[key]), whole = all.filter((key) => !KNOWN_GAPS[key]), apart = all.filter((key) => key !== HOME_KEY && countriesApart(countryIndex).includes(key));
   const list = (keys) => keys.map(nameWithCapital).map(escapeText).join(", ");
-  box.innerHTML = "<details" + (wasOpen ? " open" : "") + "><summary>" + all.length + " countries, " + withGaps.length + " of them with gaps in the timetables</summary>" +
+  box.innerHTML = "<details" + (wasOpen ? " open" : "") + "><summary>" + all.length + " countries on the map</summary>" +
     "<p><b>No known gaps:</b> " + list(whole) + ".</p><p><b>With gaps</b>, so real journeys can be shorter:</p><ul>" + withGaps.map((key) => "<li><b>" + escapeText(nameWithCapital(key)) + ":</b> " + escapeText(KNOWN_GAPS[key]) + "</li>").join("") + "</ul>" +
     (apart.length ? "<p><b>No journeys across the border yet:</b> " + list(apart) + ".</p>" : "") + "<p>Other countries are not on the map yet.</p></details>";
 }
