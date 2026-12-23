@@ -74,6 +74,14 @@
 
 Limits: small towns may really have no town bus, so the lower a town's size the weaker the sign. Smaller countries are compared with towns of all countries. A town beside a country whose timetables are not given (Switzerland, Austria, Italy) looks emptier than it is.
 
+### Lines known to run
+
+`species-counting/known_lines.py` looks up 36 town bus lines in 20 countries after every rebuild (`known-lines.tsv`: town, line, source, what the source shows). Each line was confirmed on 23 December 2026 through a web search of the company's, the transport association's or the city's own site; the pages were not opened one by one, and seven show no date. It reports a line that is gone or has less than half its trips of that day.
+
+All 36 are there in the files of 23 December. In a copy of Finland with one line taken out and three quarters of another removed, it reported exactly these two. It takes a few seconds.
+
+Limits: one or two lines per country say nothing about the other towns, so this guards against losing a company or a whole file, not against gaps that are there already. Lines were picked among those in our files. A failure may also be a new line number. Sweden, Latvia, Slovenia and Slovakia have one line each, because no second one was confirmed on an official page. Cyprus has none: its files carry no line names.
+
 ## 2. A second observer
 
 **Principle.** Two people walk the same wood with separate lists. What one has and the other lacks tells how much each overlooks.
@@ -143,7 +151,7 @@ Adding both did not beat the better one. Use: the register needs no healthy neig
 
 **Tried and dropped: silent stops in our own files.** Stops that are listed but never served could betray a missing company without a second source. In 14 countries the share is 0%: our files keep only stops with service. Towns with known gaps look no different.
 
-**Tried and dropped: the station as a control.** Laboratories that look for traces of fish in water also test for a fish that is certainly there; if that fails, the test failed, not the fish. For us: a railway station in a town should have buses at its door. Counted were bus and tram calls within 400 m of stations with 15,000 residents or more within 3 km, Monday to Thursday, in nine countries. Sweden, Finland and Denmark: no station without buses. Germany: 18 of 1,182 places without, 10 more with under 20 calls. Sömmerda and Marktoberdorf are among them, but Delmenhorst and Köping, both known gaps, are not: regional buses call at the station even when the town buses are missing. Others on the list may simply have their stop further away. The comparison with similar towns finds more. A better control would be a short list of town bus lines known to run, looked up after every rebuild; not built.
+**Tried and dropped: the station as a control.** Laboratories that look for traces of fish in water also test for a fish that is certainly there; if that fails, the test failed, not the fish. For us: a railway station in a town should have buses at its door. Counted were bus and tram calls within 400 m of stations with 15,000 residents or more within 3 km, Monday to Thursday, in nine countries. Sweden, Finland and Denmark: no station without buses. Germany: 18 of 1,182 places without, 10 more with under 20 calls. Sömmerda and Marktoberdorf are among them, but Delmenhorst and Köping, both known gaps, are not: regional buses call at the station even when the town buses are missing. Others on the list may simply have their stop further away. The comparison with similar towns finds more. A better control is a short list of town bus lines known to run; see "Lines known to run".
 
 **Not possible for now: OpenStreetMap as second observer in every country.** Its stops could be compared with ours. Two download services could not be reached from here, and the statistics service [ohsome](https://docs.ohsome.org/ohsome-api/v2/migration_guide.html) now asks for an account. Île-de-France publishes [such a comparison](https://www.data.gouv.fr/datasets/ecarts-arrets-transporteurs-referentiel-arrets-arrets-openstreetmap) for its own region.
 
