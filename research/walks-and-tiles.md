@@ -46,7 +46,7 @@ All values agree, so three separately written forms confirm each other. (Compile
 
 **Without a timetable.** The step needs only the search's results per station (`trials/tile-step/profiles_only.c`: 0 different values in both directions). `station_count` has to be set before `add_walks`.
 
-**What is left.** Reading and preparing the stations' connections takes about 19% (from) and 34% (to) of the step in Germany. If the search handed them over ready sorted, at most that much could go.
+**What is left.** Reading and preparing the stations' connections takes about 19% (from) and 34% (to) of the step in Germany. The search session tried handing them over ready sorted (Germany, WebAssembly, middle of 5): village 0.46 to 0.40 s (to) and 0.44 to 0.40 s (from), Berlin 1.05 to 0.69 s and 0.97 to 0.84 s with overlapping spreads. Writing the lists costs 0.05 to 0.15 s, so little is left and it was dropped.
 
 ## How it works
 
