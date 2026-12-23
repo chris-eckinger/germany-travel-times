@@ -191,3 +191,5 @@ h2 { margin: 0; font-size: 13px; font-weight: 600; }
 .eachBar { height: 9px; } .eachBar i { display: block; height: 100%; border-radius: 2px; }
 .eachMinutes { text-align: right; color: var(--ink); }
 #tooltip .eachTime { grid-template-columns: minmax(0, 150px) 50px auto; }
+.trialName { margin: 12px 0 4px; font-size: 13px; font-weight: 600; }
+.trialNeeds { color: var(--accent); }

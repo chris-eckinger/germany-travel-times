@@ -1345,10 +1345,14 @@ async function runTileSets(sizeName, browser) {
   await triedPage.reload(); await triedPage.waitForFunction(() => globalThis.germanyTravelTimes && germanyTravelTimes.calculations && document.querySelectorAll("#listSelect option").length > 1, null, { timeout: 300000 });
   const reloaded = await trialLook();
   await open(triedPage, "#list=esn-east&trials=1&sample=nothing"); const unknown = await trialLook();
-  check("trials: a trial entered in settings.js shows its switch only with \"trials\" in the address; a choice stands in the address, survives a reload and reaches the code that asks for it; \"Copy link\" never carries it; an unknown option is the default",
+  // In the open tab: a link that names no choice of this trial leaves it, a link with the other option changes it at once, "Reset trials" sets all back.
+  await triedPage.evaluate(() => { location.hash = "#trials=1&card=dayparts"; }); await triedPage.waitForTimeout(500); const added = await trialLook();
+  await triedPage.evaluate(() => document.querySelector("#trialReset").click()); await triedPage.waitForTimeout(500); const reset = await trialLook();
+  check("trials: a trial entered in settings.js shows its switch only with \"trials\" in the address; a choice stands in the address, survives a reload and reaches the code that asks for it; \"Copy link\" never carries it; an unknown option changes nothing; links add up in the open tab; \"Reset trials\" sets all back",
     !withoutWord.shown && withoutWord.choice === "one" && withoutWord.hash === "#list=esn-east" && withWord.shown && withWord.buttons === "One* Two" && withWord.choice === "one" && withWord.hash === "#list=esn-east&trials=1"
-      && chosen.choice === "two" && chosen.hash === "#list=esn-east&trials=1&sample=two" && chosen.buttons === "One Two*" && chosen.link === address + "#list=esn-east" && reloaded.choice === "two" && reloaded.hash === chosen.hash && reloaded.shown && unknown.choice === "one" && unknown.hash === "#list=esn-east&trials=1",
-    JSON.stringify({ withoutWord, withWord, chosen, reloaded, unknown }));
+      && chosen.choice === "two" && chosen.hash === "#list=esn-east&trials=1&sample=two" && chosen.buttons === "One Two*" && chosen.link === address + "#list=esn-east" && reloaded.choice === "two" && reloaded.hash === chosen.hash && reloaded.shown && unknown.choice === "two" && unknown.hash === chosen.hash
+      && added.choice === "two" && added.hash.includes("sample=two") && added.hash.includes("card=dayparts") && reset.choice === "one" && !reset.hash.includes("=two") && !reset.hash.includes("dayparts"),
+    JSON.stringify({ withoutWord, withWord, chosen, reloaded, unknown, added, reset }));
   await tried.context.close();
   check("tile sets: no script errors on the page", pageErrors.length === 0, pageErrors.join(" | "));
 }
