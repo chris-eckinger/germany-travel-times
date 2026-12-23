@@ -53,7 +53,7 @@ if (isMainThread) {
   const room = { offsets: take(4 * STEP + 4), stations: take(4 * most), seconds: take(4 * most), direct: take(4 * STEP), minutes: take(48 * STEP) }, radians = Math.PI / 180e7;
   const fill = (at, values) => new Int32Array(engine.memory.buffer, at, values.length).set(values);
   const metres = (a, b, c, d) => { const x = Math.sin((c - a) / 2), y = Math.sin((d - b) / 2); return 12742017.6 * Math.asin(Math.sqrt(x * x + Math.cos(a) * Math.cos(c) * y * y)); };
-  const columns = engine.columns ? engine.columns() : 1;
+  const columns = engine.places_at_once ? engine.places_at_once() : 1;
   parentPort.on("message", ({ direction, places }) => {
     const hashes = []; let begun = performance.now(), search = 0;
     if (columns > 1) {                                         // a short last group is filled up with its last place

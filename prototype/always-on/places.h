@@ -1,11 +1,16 @@
-// Prototype: one search for several places at once. Included after engine/engine.c, whose tables, stations and change times it uses.
+// One search for several places at once. Goes behind engine.c, whose tables, stations and change times it uses, and in front of packed.h.
+//   seed_places    what is known at some stations beforehand, per place (like set_seeds, for the next search only)
+//   scan_places    the search for COLUMNS places; it always extends their lists by the footpaths. A short last group: name its last place again.
+//   take_place     makes one of them the place that evaluate_tiles, crossing_values, gather_profiles, profile_length and the like answer for
+//   forget_places  belongs into reset_engine, and in front of begin_table when a table is loaded after a search
 // Every ride and every station is visited once for all places; the arrivals of the places ("columns") lie side by side.
-//   Row: "leave at", and per column the earliest arrival when leaving at that time or later. So going up a station's list the times
-//   fall and no column ever rises; a row is kept when it is better than the row before it in at least one column.
-//   All memory comes from the engine's own region, in front of the profiles of the place that is read last (wide_column).
-//   Reading one column and keeping the rows where it falls gives exactly the pairs the engine keeps for that place alone.
+//   Row: "leave at", and per column the earliest arrival when leaving at that time or later. Going up a station's list the times fall
+//   and no column ever rises; a row is kept when it is better than the row before it in at least one column. Reading one column and
+//   keeping the rows where it falls gives the pairs the engine keeps for that place alone, except that here and there one of two
+//   pairs with the same arrival is missing or added. No answer changes by that.
+// The rows lie in the engine's memory, in front of the profiles of the place taken last. Rules and names follow scan_hops in engine.c.
 #ifndef COLUMNS
-#define COLUMNS 4
+#define COLUMNS 8                              /* 4, 8 or 16. research and figures: trials/search/README.md */
 #endif
 typedef int32_t Wide __attribute__((vector_size(4 * COLUMNS), aligned(4)));
 typedef int32_t WideFast __attribute__((vector_size(4 * COLUMNS), aligned(16)));
@@ -14,7 +19,7 @@ typedef struct { int32_t leave; Wide arrive; } Row;
 typedef struct { WideFast newest, second, boarding; int32_t newest_leave, second_leave, boarding_leave; uint32_t block, count : 24, room : 8; } WideState;
 #define WIDE_WALK_LIMIT 4096                   /* stations near the places of one search */
 static WideState *wide_states; static WideFast *wide_seats[3], *wide_walks; static uint16_t *wide_walk_number;
-static size_t wide_start; static uint32_t wide_free[32];
+static size_t wide_start, wide_end; static uint32_t wide_free[32]; static int32_t wide_station_room, wide_trip_room[3];
 #define wide_min(a, b) __builtin_elementwise_min((WideFast)(a), (WideFast)(b))
 #define wide_max(a, b) __builtin_elementwise_max((WideFast)(a), (WideFast)(b))
 #define wide_all(value) ((WideFast){ 0 } + (value))
@@ -69,7 +74,6 @@ static __attribute__((noinline)) void wide_insert_anywhere(WideState *state, int
 }
 static inline __attribute__((always_inline)) void wide_insert(WideState *state, int32_t leave, WideFast arrive) {
     if (state->newest_leave >= leave) { if (!wide_any(arrive < state->newest)) return; }
-    else if (0) return;
     const uint32_t count = state->count;
     if (leave < state->newest_leave && count >> state->room == 0) {
         arrive = wide_min(arrive, state->newest);
@@ -144,31 +148,38 @@ static inline __attribute__((always_inline)) void wide_scan_hops(const int32_t r
 }
 static __attribute__((noinline)) void wide_scan_to(void) { wide_scan_hops(0); }
 static __attribute__((noinline)) void wide_scan_from(void) { wide_scan_hops(1); }
-// Values known from another part of the timetable (see set_seeds in the regions design): seed_offsets[p] .. seed_offsets[p+1] are those
-// of place p. At this station, whoever is there by "leave" (time of the scan) reaches the end at "arrival". For the next search only.
 static const int32_t *wide_seed_offsets, *wide_seed_stations, *wide_seed_leave, *wide_seed_arrival;
-// The search for COLUMNS places, each a list of stations with walking seconds, extended by the footpaths as scan() does it.
-// Returns 0, -1 without enough memory, -3 with too many stations near the places (then search one by one).
-static int32_t wide_scan(int32_t direction, const int32_t *counts, const int32_t *const *stations, const int32_t *const *seconds) {
-    const int32_t states = station_count + twin_count;
+// At this station, whoever is there by "leave" (time of the scan) reaches the end at "arrival". Entries offsets[p] .. offsets[p+1] belong
+// to place p. The arrays are the caller's and must stay until the search is over.
+EXPORT(seed_places) void seed_places(const int32_t *offsets, const int32_t *stations, const int32_t *leave, const int32_t *arrival) { wide_seed_offsets = offsets; wide_seed_stations = stations; wide_seed_leave = leave; wide_seed_arrival = arrival; }
+EXPORT(forget_places) void forget_places(void) { wide_states = 0; wide_seed_offsets = 0; }
+EXPORT(places_at_once) int32_t places_at_once(void) { return COLUMNS; }
+
+// Place p has the stations offsets[p] .. offsets[p+1] with their walking seconds (none is allowed).
+// Returns 0, -1 (no memory left), -2 (setup incomplete or a number out of range) or -3 (too many stations near the places: search them one by one).
+EXPORT(scan_places) int32_t scan_places(int32_t direction, const int32_t *offsets, const int32_t *stations, const int32_t *seconds) {
+    if (!days_chosen || station_count == 0 || (direction != DIRECTION_TO_PLACE && direction != DIRECTION_FROM_PLACE)) return -2;
+    const int32_t states = station_count + twin_count; int32_t fits = wide_states != 0 && states <= wide_station_room;
+    for (int32_t day = 0; day < 3; day++) fits = fits && day_copies[day].trip_count <= wide_trip_room[day];
     if (!profile_memory_start) profile_memory_start = heap_top;
-    if (!wide_states) {
-        discard_profiles();
-        wide_states = allocate_for_engine(sizeof(WideState) * (size_t)states); wide_walks = allocate_for_engine(sizeof(WideFast) * WIDE_WALK_LIMIT); wide_walk_number = allocate_for_engine(sizeof(uint16_t) * (size_t)station_count);
-        for (int32_t day = 0; day < 3; day++) wide_seats[day] = allocate_for_engine(sizeof(WideFast) * (size_t)day_copies[day].trip_count);
-        if (!wide_states || !wide_walks || !wide_walk_number || !wide_seats[0] || !wide_seats[1] || !wide_seats[2]) return -1;
-        wide_start = heap_top;
-    }
+    if (!fits) {
+        wide_states = 0; discard_profiles();
+        WideState *room = allocate_for_engine(sizeof(WideState) * (size_t)states); wide_walks = allocate_for_engine(sizeof(WideFast) * WIDE_WALK_LIMIT); wide_walk_number = allocate_for_engine(sizeof(uint16_t) * (size_t)states);
+        for (int32_t day = 0; day < 3; day++) { wide_trip_room[day] = day_copies[day].trip_count; wide_seats[day] = allocate_for_engine(sizeof(WideFast) * (size_t)wide_trip_room[day]); }
+        if (!room || !wide_walks || !wide_walk_number || !wide_seats[0] || !wide_seats[1] || !wide_seats[2]) return -1;
+        wide_states = room; wide_station_room = states; wide_start = heap_top;
+    } else if (profile_memory_start != wide_end) wide_start = profile_memory_start;      // the caller has taken memory since: stay behind it
     profile_memory_start = wide_start; discard_profiles(); out_of_memory = 0; for (int32_t at = 0; at < 32; at++) wide_free[at] = 0;
     for (int32_t at = 0; at < states; at++) { WideState *state = &wide_states[at]; state->newest = state->second = state->boarding = wide_all(0x7fffffff); state->newest_leave = state->second_leave = state->boarding_leave = EXHAUSTED; state->count = 0; state->room = 0; state->block = 0; }
     for (int32_t day = 0; day < 3; day++) for (int32_t trip = 0; trip < day_copies[day].trip_count; trip++) wide_seats[day][trip] = wide_all(WIDE_NEVER);
     for (int32_t word = 0; word < (station_count + 31) / 32; word++) walk_marks[word] = 0;
     int32_t numbers = 0;
 #define WALK(station, value) do { const int32_t s_ = (station), v_ = (value); \
-        if (!(walk_marks[s_ >> 5] >> (s_ & 31) & 1)) { if (numbers == WIDE_WALK_LIMIT) return -3; walk_marks[s_ >> 5] |= 1u << (s_ & 31); wide_walk_number[s_] = (uint16_t)numbers; wide_walks[numbers++] = wide_all(WIDE_NEVER); } \
+        if (!(walk_marks[s_ >> 5] >> (s_ & 31) & 1)) { if (numbers == WIDE_WALK_LIMIT) { profile_memory_start = wide_end = heap_top; wide_seed_offsets = 0; return -3; } walk_marks[s_ >> 5] |= 1u << (s_ & 31); wide_walk_number[s_] = (uint16_t)numbers; wide_walks[numbers++] = wide_all(WIDE_NEVER); } \
         WideFast *w_ = &wide_walks[wide_walk_number[s_]]; if (v_ < (*w_)[column]) (*w_)[column] = v_; } while (0)
-    for (int32_t column = 0; column < COLUMNS; column++) for (int32_t at = 0; at < counts[column]; at++) {
-        const int32_t station = stations[column][at], walk = seconds[column][at]; WALK(station, walk);
+    for (int32_t column = 0; column < COLUMNS; column++) for (int32_t at = offsets[column]; at < offsets[column + 1]; at++) {
+        const int32_t station = stations[at], walk = seconds[at]; if (station < 0 || station >= station_count || walk < 0) { profile_memory_start = wide_end = heap_top; wide_seed_offsets = 0; return -2; }
+        WALK(station, walk);
         for (int32_t footpath = footpath_offsets[station]; footpath < footpath_offsets[station + 1]; footpath++) WALK(footpath_targets[footpath], walk + footpath_seconds[footpath]);
     }
 #undef WALK
@@ -178,13 +189,15 @@ static int32_t wide_scan(int32_t direction, const int32_t *counts, const int32_t
     }
     wide_seed_offsets = 0;
     if (direction == DIRECTION_TO_PLACE) wide_scan_to(); else wide_scan_from();
-    profile_memory_start = release_floor = heap_top;       // the rows stay; the profiles of one place at a time lie behind them
+    profile_memory_start = release_floor = wide_end = heap_top;       // the rows stay; the profiles of one place at a time lie behind them
     return out_of_memory ? -1 : 0;
 }
-// Puts one column into the engine's own profiles, as if scan() had been called for that place.
-static int32_t wide_column(int32_t column, int32_t direction) {
+// Puts one column into the engine's own profiles, as if scan had been called for that place. Returns 0, -1 or -2.
+EXPORT(take_place) int32_t take_place(int32_t column, int32_t direction) {
+    if (!wide_states || column < 0 || column >= COLUMNS) return -2;
     scan_direction = direction; hourly_minutes_ready = 0; discard_profiles();
     for (int32_t at = 0; at < station_count; at++) {
+        walk_to_place[at] = walk_marks[at >> 5] >> (at & 31) & 1 && wide_walks[wide_walk_number[at]][column] != WIDE_NEVER ? wide_walks[wide_walk_number[at]][column] : NEVER;
         const WideState *wide = &wide_states[at]; if (!wide->count) continue;
         const Row *rows = rows_of(wide); int32_t count = 0, last = WIDE_NEVER << CHANGE_UNIT_BITS;
         Pair *pairs = take_memory(sizeof(Pair) * (size_t)(wide->count + 1)); if (!pairs) return -1;

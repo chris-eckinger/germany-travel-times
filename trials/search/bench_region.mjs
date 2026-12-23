@@ -16,7 +16,7 @@ async function open(file, { offsets, targets, seconds, rows, trips }) {
   const table = engine.begin_table(trips.trip_hops.length, trips.hop_ride.length), mark = take(4);
   const kept = engine.finish_table(table, ...["trip_first_station", "trip_start_time", "trip_hops", "trip_mode", "hop_arrival_station", "hop_ride", "hop_dwell", "hop_flags"].map((name) => put(trips[name])), 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 262144); if (kept < 0) throw new Error("finish_table " + kept);
   engine.release_from(mark); if (engine.choose_days(table, table, table) < 0) throw new Error("choose_days");
-  return { engine, take, put, file: file.split("/").pop(), columns: engine.columns() };
+  return { engine, take, put, file: file.split("/").pop(), columns: engine.places_at_once() };
 }
 // Where a station is: at the tile that is nearest on foot.
 const near = new Uint16Array(stationCount).fill(65535), at = new Int32Array(stationCount).fill(-1);
