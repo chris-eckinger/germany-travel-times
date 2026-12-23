@@ -1,10 +1,10 @@
 """Prepares the walks of a country that was delivered finished: its own lists stay as they are, only what crosses a border is calculated.
 
-  python3 -I walking/unpack_country.py <country-data/<country>> <data/<country>/work>
+  python3 -I walking/unpack_country.py <country-data/<country>> <data/<country>/work> [<border strip file>]
 
 Reads tiles/ (tiles.json, coarse-*.bin, split-*.bin, footpaths.bin), border-strip.bin and the outline of the delivery and writes them in the formats of the
 steps before: tiles_on_land/, walk/own/, tiles_coarse.bin, land.geojson and walk_graph/ (only the paths near the border; the file strip_only in it tells
-link_walking.py so). After this build_country.sh <country> walking ticket works as for any country, without its OpenStreetMap file.
+link_walking.py so). A country with several strips (France: north, south, ports) names the one its joined neighbours lie at. After this build_country.sh <country> walking ticket works as for any country, without its OpenStreetMap file.
 """
 import glob
 import json
@@ -21,6 +21,7 @@ from container import read_container
 
 TILE = np.dtype([("h3", "<u8"), ("latitude", "<f8"), ("longitude", "<f8")])
 delivered, work = sys.argv[1:3]
+strip = sys.argv[3] if len(sys.argv) > 3 else "border-strip.bin"
 for folder in ("tiles_on_land", "walk/own", "walk_graph"):
     os.makedirs(f"{work}/{folder}", exist_ok=True)
 summary = json.load(open(f"{delivered}/tiles/tiles.json"))
@@ -33,7 +34,7 @@ for group in ("coarse", "split"):
         piece["h3"] = streams["h3_low"].astype(np.uint64) | streams["h3_high"].astype(np.uint64) << np.uint64(32)
         piece["latitude"], piece["longitude"] = streams["latitude_e7"] / 1e7, streams["longitude_e7"] / 1e7
         tiles.append(piece)
-        population.append(streams["population"])
+        population.append(streams.get("population", np.zeros(len(piece), dtype="<u4")))          # Germany's large tiles come without
         counts.append(np.diff(streams["access_offsets"].astype(np.int64)))
         stations.append(streams["access_stations"])
         seconds.append(streams["access_seconds"])
@@ -68,6 +69,6 @@ if outline:                             # rounded for the delivery, so that some
     land["geometry"] = json.loads(shapely.to_geojson(whole))
     json.dump(land, open(f"{work}/land.geojson", "w"))
     print(f"outline: {len(shapely.get_parts(whole)):,} pieces, valid: {shapely.is_valid(whole)}")
-subprocess.run([sys.executable, "-I", os.path.join(HERE, "border_strip.py"), "unpack", f"{delivered}/border-strip.bin", f"{work}/walk_graph"], check=True)
+subprocess.run([sys.executable, "-I", os.path.join(HERE, "border_strip.py"), "unpack", f"{delivered}/{strip}", f"{work}/walk_graph"], check=True)
 open(f"{work}/walk_graph/strip_only", "w").close()
 print(f"{len(tiles):,} tiles, {len(stations):,} walks to stations, {len(paths['footpath_targets']):,} footpaths")

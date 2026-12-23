@@ -39,5 +39,11 @@
     {"stop": "Høgli", "beside": "Solstad", "within_seconds": 60, "calls": {"Solstad": -60}, "why": "The last coach: 3.2 km in 0 minutes, after 2 minutes for the 1.4 km before."},
     {"stop": "Vikhamn kryss", "beside": "Bogøy skole", "within_seconds": 60, "calls": {"Bogøy skole": -60}, "why": "3.2 km in 0 minutes, after 4 minutes for the 1.7 km before; others take 3 there."},
     {"stop": "Jarenvegen", "beside": "Bjørkåsen", "within_seconds": 60, "later_plus": 180, "why": "3.1 km in 0 minutes; others take 3."}
+  ],
+  "spread": [
+    {"line": "434", "operator": "Ruter", "why": "A time only every few stops, repeated at all the stops between: 5 to 12 km in 0 minutes, then 5 to 20 minutes for one short ride."},
+    {"line": "447", "operator": "Ruter", "why": "A time only every few stops, repeated at all the stops between: 5 to 12 km in 0 minutes, then 5 to 20 minutes for one short ride."},
+    {"line": "449", "operator": "Ruter", "why": "A time only every few stops, repeated at all the stops between: 5 to 12 km in 0 minutes, then 5 to 20 minutes for one short ride."},
+    {"line": "589", "operator": "Agder Kollektivtrafikk AS", "why": "A time only every few stops, repeated at all the stops between: 5 to 12 km in 0 minutes, then 5 to 20 minutes for one short ride."}
   ]
 }

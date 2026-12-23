@@ -44,6 +44,7 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(HERE, "..", "prep"))
+from apart_walks import add_apart_walks
 from container import read_container, write_container
 from read_tables import read_footpaths, read_tiles_part
 
@@ -418,5 +419,6 @@ if strip_only:
     new &= only_first(source) | only_first(target)
 write_container(f"{link_folder}/link-footpaths.bin", "link-footpaths", {
     "source": source[new].astype("<i4"), "target": target[new].astype("<i4"), "seconds": joint_paths["footpath_seconds"][new]}, True)
+add_apart_walks(link_folder)
 print(json.dumps(summary, indent=1))
 print(f"link: {int(more.sum()):,} more stations for the neighbour's tiles, {int(news.sum()):,} for the first country's; {len(tiles):,} tiles in all; {int(new.sum()):,} more footpaths (directed)")

@@ -1,0 +1,1375 @@
+denmark, sweden, norway: weekday 80 trips in place of 380, friday 82 trips in place of 385, saturday 57 trips in place of 260, sunday 56 trips in place of 257
+
+weekday: Østerport St. 12:49 > Göteborg Centralstation 16:35, 22 stops, from: denmark 804 + sweden 1070
+    Østerport St. 12:49 > Göteborg C 16:35, 22 stops, from: denmark 804
+    Østerport stasjon 12:49 > Göteborg Centralstation 16:35, 22 stops, from: norway ?
+    Köpenhamn Österport 12:49 > Göteborg Centralstation 16:35, 22 stops, from: sweden 1070
+
+weekday: Østerport St. 13:49 > Göteborg Centralstation 17:35, 22 stops, from: denmark 804 + sweden 1078
+    Østerport St. 13:49 > Göteborg C 17:35, 22 stops, from: denmark 804
+    Østerport stasjon 13:49 > Göteborg Centralstation 17:35, 22 stops, from: norway ?
+    Köpenhamn Österport 13:49 > Göteborg Centralstation 17:35, 22 stops, from: sweden 1078
+
+weekday: Østerport St. 14:49 > Göteborg Centralstation 18:35, 22 stops, from: denmark 804 + sweden 1086
+    Østerport St. 14:49 > Göteborg C 18:35, 22 stops, from: denmark 804
+    Østerport stasjon 14:49 > Göteborg Centralstation 18:35, 22 stops, from: norway ?
+    Köpenhamn Österport 14:49 > Göteborg Centralstation 18:35, 22 stops, from: sweden 1086
+
+weekday: Göteborg Centralstation 5:25 > Østerport St. 9:07, 22 stops, from: sweden 1035 + denmark 804
+    Göteborg C 5:25 > Østerport St. 9:07, 22 stops, from: denmark 804
+    Göteborg Centralstation 5:25 > Østerport stasjon 9:07, 22 stops, from: norway ?
+    Göteborg Centralstation 5:25 > Köpenhamn Österport 9:07, 22 stops, from: sweden 1035
+
+weekday: Göteborg Centralstation 6:25 > Østerport St. 10:07, 22 stops, from: sweden 1043 + denmark 804
+    Göteborg C 6:25 > Østerport St. 10:07, 22 stops, from: denmark 804
+    Göteborg Centralstation 6:25 > Østerport stasjon 10:07, 22 stops, from: norway ?
+    Göteborg Centralstation 6:25 > Köpenhamn Österport 10:07, 22 stops, from: sweden 1043
+
+weekday: Göteborg Centralstation 7:25 > Østerport St. 11:07, 22 stops, from: sweden 1051 + denmark 804
+    Göteborg C 7:25 > Østerport St. 11:07, 22 stops, from: denmark 804
+    Göteborg Centralstation 7:25 > Østerport stasjon 11:07, 22 stops, from: norway ?
+    Göteborg Centralstation 7:25 > Köpenhamn Österport 11:07, 22 stops, from: sweden 1051
+
+weekday: Göteborg Centralstation 14:25 > Østerport St. 18:07, 22 stops, from: sweden 1107 + denmark 804
+    Göteborg C 14:25 > Østerport St. 18:07, 22 stops, from: denmark 804
+    Göteborg Centralstation 14:25 > Østerport stasjon 18:07, 22 stops, from: norway ?
+    Göteborg Centralstation 14:25 > Köpenhamn Österport 18:07, 22 stops, from: sweden 1107
+
+weekday: Göteborg Centralstation 15:25 > Østerport St. 19:07, 22 stops, from: sweden 1115 + denmark 804
+    Göteborg C 15:25 > Østerport St. 19:07, 22 stops, from: denmark 804
+    Göteborg Centralstation 15:25 > Østerport stasjon 19:07, 22 stops, from: norway ?
+    Göteborg Centralstation 15:25 > Köpenhamn Österport 19:07, 22 stops, from: sweden 1115
+
+weekday: Østerport St. 5:19 > Göteborg Centralstation 9:05, 21 stops, from: denmark 804 + sweden 1010
+    Østerport St. 5:19 > Göteborg C 9:05, 21 stops, from: denmark 804
+    Østerport stasjon 5:19 > Göteborg Centralstation 9:05, 21 stops, from: norway ?
+    Köpenhamn Österport 5:19 > Göteborg Centralstation 9:05, 21 stops, from: sweden 1010
+
+weekday: Østerport St. 6:19 > Göteborg Centralstation 10:05, 21 stops, from: denmark 804 + sweden 1018
+    Østerport St. 6:19 > Göteborg C 10:05, 21 stops, from: denmark 804
+    Østerport stasjon 6:19 > Göteborg Centralstation 10:05, 21 stops, from: norway ?
+    Köpenhamn Österport 6:19 > Göteborg Centralstation 10:05, 21 stops, from: sweden 1018
+
+weekday: Østerport St. 7:19 > Göteborg Centralstation 11:05, 21 stops, from: denmark 804 + sweden 1026
+    Østerport St. 7:19 > Göteborg C 11:05, 21 stops, from: denmark 804
+    Østerport stasjon 7:19 > Göteborg Centralstation 11:05, 21 stops, from: norway ?
+    Köpenhamn Österport 7:19 > Göteborg Centralstation 11:05, 21 stops, from: sweden 1026
+
+weekday: Østerport St. 8:19 > Göteborg Centralstation 12:05, 21 stops, from: denmark 804 + sweden 1034
+    Østerport St. 8:19 > Göteborg C 12:05, 21 stops, from: denmark 804
+    Østerport stasjon 8:19 > Göteborg Centralstation 12:05, 21 stops, from: norway ?
+    Köpenhamn Österport 8:19 > Göteborg Centralstation 12:05, 21 stops, from: sweden 1034
+
+weekday: Østerport St. 9:19 > Göteborg Centralstation 13:05, 21 stops, from: denmark 804 + sweden 1042
+    Østerport St. 9:19 > Göteborg C 13:05, 21 stops, from: denmark 804
+    Østerport stasjon 9:19 > Göteborg Centralstation 13:05, 21 stops, from: norway ?
+    Köpenhamn Österport 9:19 > Göteborg Centralstation 13:05, 21 stops, from: sweden 1042
+
+weekday: Østerport St. 10:19 > Göteborg Centralstation 14:05, 21 stops, from: denmark 804 + sweden 1050
+    Østerport St. 10:19 > Göteborg C 14:05, 21 stops, from: denmark 804
+    Østerport stasjon 10:19 > Göteborg Centralstation 14:05, 21 stops, from: norway ?
+    Köpenhamn Österport 10:19 > Göteborg Centralstation 14:05, 21 stops, from: sweden 1050
+
+weekday: Østerport St. 11:19 > Göteborg Centralstation 15:05, 21 stops, from: denmark 804 + sweden 1058
+    Østerport St. 11:19 > Göteborg C 15:05, 21 stops, from: denmark 804
+    Østerport stasjon 11:19 > Göteborg Centralstation 15:05, 21 stops, from: norway ?
+    Köpenhamn Österport 11:19 > Göteborg Centralstation 15:05, 21 stops, from: sweden 1058
+
+weekday: Østerport St. 12:19 > Göteborg Centralstation 16:05, 21 stops, from: denmark 804 + sweden 1066
+    Østerport St. 12:19 > Göteborg C 16:05, 21 stops, from: denmark 804
+    Østerport stasjon 12:19 > Göteborg Centralstation 16:05, 21 stops, from: norway ?
+    Köpenhamn Österport 12:19 > Göteborg Centralstation 16:05, 21 stops, from: sweden 1066
+
+weekday: Østerport St. 13:19 > Göteborg Centralstation 17:05, 21 stops, from: denmark 804 + sweden 1074
+    Østerport St. 13:19 > Göteborg C 17:05, 21 stops, from: denmark 804
+    Østerport stasjon 13:19 > Göteborg Centralstation 17:05, 21 stops, from: norway ?
+    Köpenhamn Österport 13:19 > Göteborg Centralstation 17:05, 21 stops, from: sweden 1074
+
+weekday: Østerport St. 14:16 > Göteborg Centralstation 18:05, 21 stops, from: denmark 804 + sweden 1082
+    Østerport St. 14:16 > Göteborg C 18:05, 21 stops, from: denmark 804
+    Østerport stasjon 14:16 > Göteborg Centralstation 18:05, 21 stops, from: norway ?
+    Köpenhamn Österport 14:16 > Göteborg Centralstation 18:05, 21 stops, from: sweden 1082
+
+weekday: Østerport St. 15:16 > Göteborg Centralstation 19:05, 21 stops, from: denmark 804 + sweden 1090
+    Østerport St. 15:16 > Göteborg C 19:05, 21 stops, from: denmark 804
+    Østerport stasjon 15:16 > Göteborg Centralstation 19:05, 21 stops, from: norway ?
+    Köpenhamn Österport 15:16 > Göteborg Centralstation 19:05, 21 stops, from: sweden 1090
+
+weekday: Østerport St. 15:49 > Göteborg Centralstation 19:35, 21 stops, from: denmark 804 + sweden 1094
+    Østerport St. 15:49 > Göteborg C 19:35, 21 stops, from: denmark 804
+    Østerport stasjon 15:49 > Göteborg Centralstation 19:35, 21 stops, from: norway ?
+    Köpenhamn Österport 15:49 > Göteborg Centralstation 19:35, 21 stops, from: sweden 1094
+
+weekday: Østerport St. 16:16 > Göteborg Centralstation 20:05, 21 stops, from: denmark 804 + sweden 1098
+    Østerport St. 16:16 > Göteborg C 20:05, 21 stops, from: denmark 804
+    Østerport stasjon 16:16 > Göteborg Centralstation 20:05, 21 stops, from: norway ?
+    Köpenhamn Österport 16:16 > Göteborg Centralstation 20:05, 21 stops, from: sweden 1098
+
+weekday: Østerport St. 17:19 > Göteborg Centralstation 21:05, 21 stops, from: denmark 804 + sweden 1106
+    Østerport St. 17:19 > Göteborg C 21:05, 21 stops, from: denmark 804
+    Østerport stasjon 17:19 > Göteborg Centralstation 21:05, 21 stops, from: norway ?
+    Köpenhamn Österport 17:19 > Göteborg Centralstation 21:05, 21 stops, from: sweden 1106
+
+weekday: Østerport St. 18:19 > Göteborg Centralstation 22:05, 21 stops, from: denmark 804 + sweden 1114
+    Østerport St. 18:19 > Göteborg C 22:05, 21 stops, from: denmark 804
+    Østerport stasjon 18:19 > Göteborg Centralstation 22:05, 21 stops, from: norway ?
+    Köpenhamn Österport 18:19 > Göteborg Centralstation 22:05, 21 stops, from: sweden 1114
+
+weekday: Østerport St. 19:19 > Göteborg Centralstation 23:05, 21 stops, from: denmark 804 + sweden 1122
+    Østerport St. 19:19 > Göteborg C 23:05, 21 stops, from: denmark 804
+    Østerport stasjon 19:19 > Göteborg Centralstation 23:05, 21 stops, from: norway ?
+    Köpenhamn Österport 19:19 > Göteborg Centralstation 23:05, 21 stops, from: sweden 1122
+
+weekday: Østerport St. 20:19 > Göteborg Centralstation 24:05, 21 stops, from: denmark 804 + sweden 1130
+    Østerport St. 20:19 > Göteborg C 24:05, 21 stops, from: denmark 804
+    Østerport stasjon 20:19 > Göteborg Centralstation 24:05, 21 stops, from: norway ?
+    Köpenhamn Österport 20:19 > Göteborg Centralstation 24:05, 21 stops, from: sweden 1130
+
+weekday: Göteborg Centralstation 4:55 > Østerport St. 8:37, 21 stops, from: sweden 1031 + denmark 804
+    Göteborg C 4:55 > Østerport St. 8:37, 21 stops, from: denmark 804
+    Göteborg Centralstation 4:55 > Østerport stasjon 8:37, 21 stops, from: norway ?
+    Göteborg Centralstation 4:55 > Köpenhamn Österport 8:37, 21 stops, from: sweden 1031
+
+weekday: Göteborg Centralstation 5:55 > Østerport St. 9:37, 21 stops, from: sweden 1039 + denmark 804
+    Göteborg C 5:55 > Østerport St. 9:37, 21 stops, from: denmark 804
+    Göteborg Centralstation 5:55 > Østerport stasjon 9:37, 21 stops, from: norway ?
+    Göteborg Centralstation 5:55 > Köpenhamn Österport 9:37, 21 stops, from: sweden 1039
+
+weekday: Göteborg Centralstation 6:55 > Østerport St. 10:37, 21 stops, from: sweden 1047 + denmark 804
+    Göteborg C 6:55 > Østerport St. 10:37, 21 stops, from: denmark 804
+    Göteborg Centralstation 6:55 > Østerport stasjon 10:37, 21 stops, from: norway ?
+    Göteborg Centralstation 6:55 > Köpenhamn Österport 10:37, 21 stops, from: sweden 1047
+
+weekday: Göteborg Centralstation 7:55 > Østerport St. 11:37, 21 stops, from: sweden 1055 + denmark 804
+    Göteborg C 7:55 > Østerport St. 11:37, 21 stops, from: denmark 804
+    Göteborg Centralstation 7:55 > Østerport stasjon 11:37, 21 stops, from: norway ?
+    Göteborg Centralstation 7:55 > Köpenhamn Österport 11:37, 21 stops, from: sweden 1055
+
+weekday: Göteborg Centralstation 8:55 > Østerport St. 12:37, 21 stops, from: sweden 1063 + denmark 804
+    Göteborg C 8:55 > Østerport St. 12:37, 21 stops, from: denmark 804
+    Göteborg Centralstation 8:55 > Østerport stasjon 12:37, 21 stops, from: norway ?
+    Göteborg Centralstation 8:55 > Köpenhamn Österport 12:37, 21 stops, from: sweden 1063
+
+weekday: Göteborg Centralstation 9:55 > Østerport St. 13:37, 21 stops, from: sweden 1071 + denmark 804
+    Göteborg C 9:55 > Østerport St. 13:37, 21 stops, from: denmark 804
+    Göteborg Centralstation 9:55 > Østerport stasjon 13:37, 21 stops, from: norway ?
+    Göteborg Centralstation 9:55 > Köpenhamn Österport 13:37, 21 stops, from: sweden 1071
+
+weekday: Göteborg Centralstation 10:55 > Østerport St. 14:37, 21 stops, from: sweden 1079 + denmark 804
+    Göteborg C 10:55 > Østerport St. 14:37, 21 stops, from: denmark 804
+    Göteborg Centralstation 10:55 > Østerport stasjon 14:37, 21 stops, from: norway ?
+    Göteborg Centralstation 10:55 > Köpenhamn Österport 14:37, 21 stops, from: sweden 1079
+
+weekday: Göteborg Centralstation 11:55 > Østerport St. 15:37, 21 stops, from: sweden 1087 + denmark 804
+    Göteborg C 11:55 > Østerport St. 15:37, 21 stops, from: denmark 804
+    Göteborg Centralstation 11:55 > Østerport stasjon 15:37, 21 stops, from: norway ?
+    Göteborg Centralstation 11:55 > Köpenhamn Österport 15:37, 21 stops, from: sweden 1087
+
+weekday: Göteborg Centralstation 12:55 > Østerport St. 16:37, 21 stops, from: sweden 1095 + denmark 804
+    Göteborg C 12:55 > Østerport St. 16:37, 21 stops, from: denmark 804
+    Göteborg Centralstation 12:55 > Østerport stasjon 16:37, 21 stops, from: norway ?
+    Göteborg Centralstation 12:55 > Köpenhamn Österport 16:37, 21 stops, from: sweden 1095
+
+weekday: Göteborg Centralstation 13:55 > Østerport St. 17:37, 21 stops, from: sweden 1103 + denmark 804
+    Göteborg C 13:55 > Østerport St. 17:37, 21 stops, from: denmark 804
+    Göteborg Centralstation 13:55 > Østerport stasjon 17:37, 21 stops, from: norway ?
+    Göteborg Centralstation 13:55 > Köpenhamn Österport 17:37, 21 stops, from: sweden 1103
+
+weekday: Göteborg Centralstation 14:55 > Østerport St. 18:37, 21 stops, from: sweden 1111 + denmark 804
+    Göteborg C 14:55 > Østerport St. 18:37, 21 stops, from: denmark 804
+    Göteborg Centralstation 14:55 > Østerport stasjon 18:37, 21 stops, from: norway ?
+    Göteborg Centralstation 14:55 > Köpenhamn Österport 18:37, 21 stops, from: sweden 1111
+
+weekday: Göteborg Centralstation 15:55 > Østerport St. 19:37, 21 stops, from: sweden 1119 + denmark 804
+    Göteborg C 15:55 > Østerport St. 19:37, 21 stops, from: denmark 804
+    Göteborg Centralstation 15:55 > Østerport stasjon 19:37, 21 stops, from: norway ?
+    Göteborg Centralstation 15:55 > Köpenhamn Österport 19:37, 21 stops, from: sweden 1119
+
+weekday: Göteborg Centralstation 16:55 > Østerport St. 20:37, 21 stops, from: sweden 1127 + denmark 804
+    Göteborg C 16:55 > Østerport St. 20:37, 21 stops, from: denmark 804
+    Göteborg Centralstation 16:55 > Østerport stasjon 20:37, 21 stops, from: norway ?
+    Göteborg Centralstation 16:55 > Köpenhamn Österport 20:37, 21 stops, from: sweden 1127
+
+weekday: Göteborg Centralstation 17:55 > Østerport St. 21:37, 21 stops, from: sweden 1135 + denmark 804
+    Göteborg C 17:55 > Østerport St. 21:37, 21 stops, from: denmark 804
+    Göteborg Centralstation 17:55 > Østerport stasjon 21:37, 21 stops, from: norway ?
+    Göteborg Centralstation 17:55 > Köpenhamn Österport 21:37, 21 stops, from: sweden 1135
+
+weekday: Göteborg Centralstation 18:55 > Østerport St. 22:37, 21 stops, from: sweden 1143 + denmark 804
+    Göteborg C 18:55 > Østerport St. 22:37, 21 stops, from: denmark 804
+    Göteborg Centralstation 18:55 > Østerport stasjon 22:37, 21 stops, from: norway ?
+    Göteborg Centralstation 18:55 > Köpenhamn Österport 22:37, 21 stops, from: sweden 1143
+
+weekday: Göteborg Centralstation 19:55 > København H 23:28, 19 stops, from: sweden 1151 + denmark 804
+    Göteborg C 19:55 > København H 23:28, 19 stops, from: denmark 804
+    Göteborg Centralstation 19:55 > København H 23:28, 19 stops, from: norway ?
+    Göteborg Centralstation 19:55 > Köpenhamn H 23:28, 19 stops, from: sweden 1151
+
+weekday: Hamburg Hbf 9:48 > Stockholm Centralstation 21:17, 15 stops, from: denmark 083 + sweden 306
+    Hamburg Hbf 9:48 > Stockholm C 21:17, 15 stops, from: denmark 083
+    Hamburg Hauptbahnhof 9:48 > Stockholm Centralstation 21:17, 15 stops, from: norway IC
+    Hamburg Hbf 9:48 > Stockholm Centralstation 21:17, 15 stops, from: sweden 306
+
+weekday: Østerport St. 6:49 > Halmstad Centralstation 9:18, 16 stops, from: denmark 804 + sweden 1022
+    Østerport St. 6:49 > Halmstad Centralstation 9:18, 16 stops, from: denmark 804
+    Østerport stasjon 6:49 > Halmstad Centralstation 9:18, 16 stops, from: norway ?
+    Köpenhamn Österport 6:49 > Halmstad Centralstation 9:18, 16 stops, from: sweden 1022
+
+weekday: Østerport St. 21:19 > Halmstad Centralstation 23:47, 16 stops, from: denmark 804 + sweden 1138
+    Østerport St. 21:19 > Halmstad Centralstation 23:47, 16 stops, from: denmark 804
+    Østerport stasjon 21:19 > Halmstad Centralstation 23:47, 16 stops, from: norway ?
+    Köpenhamn Österport 21:19 > Halmstad Centralstation 23:47, 16 stops, from: sweden 1138
+
+weekday: Østerport St. 22:16 > Halmstad Centralstation 24:47, 16 stops, from: denmark 804 + sweden 1146
+    Østerport St. 22:16 > Halmstad Centralstation 24:47, 16 stops, from: denmark 804
+    Østerport stasjon 22:16 > Halmstad Centralstation 24:47, 16 stops, from: norway ?
+    Köpenhamn Österport 22:16 > Halmstad Centralstation 24:47, 16 stops, from: sweden 1146
+
+weekday: Halmstad Centralstation 5:13 > Østerport St. 7:37, 16 stops, from: sweden 1023 + denmark 804
+    Halmstad Centralstation 5:13 > Østerport St. 7:37, 16 stops, from: denmark 804
+    Halmstad Centralstation 5:13 > Østerport stasjon 7:37, 16 stops, from: norway ?
+    Halmstad Centralstation 5:13 > Köpenhamn Österport 7:37, 16 stops, from: sweden 1023
+
+weekday: Halmstad Centralstation 5:39 > Østerport St. 8:07, 16 stops, from: sweden 1027 + denmark 804
+    Halmstad Centralstation 5:39 > Østerport St. 8:07, 16 stops, from: denmark 804
+    Halmstad Centralstation 5:39 > Østerport stasjon 8:07, 16 stops, from: norway ?
+    Halmstad Centralstation 5:39 > Köpenhamn Österport 8:07, 16 stops, from: sweden 1027
+
+weekday: Halmstad Centralstation 14:44 > Østerport St. 17:07, 16 stops, from: sweden 1099 + denmark 804
+    Halmstad Centralstation 14:44 > Østerport St. 17:07, 16 stops, from: denmark 804
+    Halmstad Centralstation 14:44 > Østerport stasjon 17:07, 16 stops, from: norway ?
+    Halmstad Centralstation 14:44 > Köpenhamn Österport 17:07, 16 stops, from: sweden 1099
+
+weekday: Stockholm Centralstation 10:45 > Hamburg Hbf 21:55, 15 stops, from: sweden 307 + denmark 083
+    Stockholm C 10:45 > Hamburg Hbf 21:55, 15 stops, from: denmark 083
+    Stockholm Centralstation 10:45 > Hamburg Hauptbahnhof 21:55, 15 stops, from: norway IC
+    Stockholm Centralstation 10:45 > Hamburg Hbf 21:55, 15 stops, from: sweden 307
+
+weekday: Østerport St. 7:10 > Helsingborg Centralstation 8:49, 15 stops, from: denmark 806 + sweden 1318
+    Østerport St. 7:10 > Helsingborg C 8:49, 15 stops, from: denmark 806
+    Østerport stasjon 7:10 > Helsingborg Centralstation 8:49, 15 stops, from: norway ?
+    Köpenhamn Österport 7:10 > Helsingborg Centralstation 8:49, 15 stops, from: sweden 1318
+
+weekday: Østerport St. 7:40 > Helsingborg Centralstation 9:19, 15 stops, from: denmark 806 + sweden 1322
+    Østerport St. 7:40 > Helsingborg C 9:19, 15 stops, from: denmark 806
+    Østerport stasjon 7:40 > Helsingborg Centralstation 9:19, 15 stops, from: norway ?
+    Köpenhamn Österport 7:40 > Helsingborg Centralstation 9:19, 15 stops, from: sweden 1322
+
+weekday: Østerport St. 8:10 > Helsingborg Centralstation 9:49, 15 stops, from: denmark 806 + sweden 1324
+    Østerport St. 8:10 > Helsingborg C 9:49, 15 stops, from: denmark 806
+    Østerport stasjon 8:10 > Helsingborg Centralstation 9:49, 15 stops, from: norway ?
+    Köpenhamn Österport 8:10 > Helsingborg Centralstation 9:49, 15 stops, from: sweden 1324
+
+weekday: Østerport St. 16:10 > Helsingborg Centralstation 17:50, 15 stops, from: denmark 806 + sweden 1372
+    Østerport St. 16:10 > Helsingborg C 17:50, 15 stops, from: denmark 806
+    Østerport stasjon 16:10 > Helsingborg Centralstation 17:50, 15 stops, from: norway ?
+    Köpenhamn Österport 16:10 > Helsingborg Centralstation 17:50, 15 stops, from: sweden 1372
+
+weekday: Østerport St. 16:40 > Helsingborg Centralstation 18:19, 15 stops, from: denmark 806 + sweden 1376
+    Østerport St. 16:40 > Helsingborg C 18:19, 15 stops, from: denmark 806
+    Østerport stasjon 16:40 > Helsingborg Centralstation 18:19, 15 stops, from: norway ?
+    Köpenhamn Österport 16:40 > Helsingborg Centralstation 18:19, 15 stops, from: sweden 1376
+
+weekday: Østerport St. 17:10 > Helsingborg Centralstation 18:49, 15 stops, from: denmark 806 + sweden 1378
+    Østerport St. 17:10 > Helsingborg C 18:49, 15 stops, from: denmark 806
+    Østerport stasjon 17:10 > Helsingborg Centralstation 18:49, 15 stops, from: norway ?
+    Köpenhamn Österport 17:10 > Helsingborg Centralstation 18:49, 15 stops, from: sweden 1378
+
+weekday: Østerport St. 17:40 > Helsingborg Centralstation 19:19, 15 stops, from: denmark 806 + sweden 1382
+    Østerport St. 17:40 > Helsingborg C 19:19, 15 stops, from: denmark 806
+    Østerport stasjon 17:40 > Helsingborg Centralstation 19:19, 15 stops, from: norway ?
+    Köpenhamn Österport 17:40 > Helsingborg Centralstation 19:19, 15 stops, from: sweden 1382
+
+weekday: Malmö Hyllie station 5:03 > Göteborg Centralstation 8:05, 15 stops, from: sweden 11002
+    Hyllie St. 5:03 > Göteborg C 8:05, 15 stops, from: denmark 804
+    Hyllie station 5:03 > Göteborg Centralstation 8:05, 15 stops, from: norway ?
+    Malmö Hyllie station 5:03 > Göteborg Centralstation 8:05, 15 stops, from: sweden 11002
+
+weekday: Helsingborg Centralstation 6:10 > Østerport St. 7:43, 15 stops, from: sweden 1323 + denmark 806
+    Helsingborg C 6:10 > Østerport St. 7:43, 15 stops, from: denmark 806
+    Helsingborg Centralstation 6:10 > Østerport stasjon 7:43, 15 stops, from: norway ?
+    Helsingborg Centralstation 6:10 > Köpenhamn Österport 7:43, 15 stops, from: sweden 1323
+
+weekday: Helsingborg Centralstation 6:40 > Østerport St. 8:19, 15 stops, from: sweden 1325 + denmark 806
+    Helsingborg C 6:40 > Østerport St. 8:19, 15 stops, from: denmark 806
+    Helsingborg Centralstation 6:40 > Østerport stasjon 8:19, 15 stops, from: norway ?
+    Helsingborg Centralstation 6:40 > Köpenhamn Österport 8:19, 15 stops, from: sweden 1325
+
+weekday: Helsingborg Centralstation 7:10 > Østerport St. 8:43, 15 stops, from: sweden 1329 + denmark 806
+    Helsingborg C 7:10 > Østerport St. 8:43, 15 stops, from: denmark 806
+    Helsingborg Centralstation 7:10 > Østerport stasjon 8:43, 15 stops, from: norway ?
+    Helsingborg Centralstation 7:10 > Köpenhamn Österport 8:43, 15 stops, from: sweden 1329
+
+weekday: Helsingborg Centralstation 7:40 > Østerport St. 9:19, 15 stops, from: sweden 1331 + denmark 806
+    Helsingborg C 7:40 > Østerport St. 9:19, 15 stops, from: denmark 806
+    Helsingborg Centralstation 7:40 > Østerport stasjon 9:19, 15 stops, from: norway ?
+    Helsingborg Centralstation 7:40 > Köpenhamn Österport 9:19, 15 stops, from: sweden 1331
+
+weekday: Helsingborg Centralstation 14:40 > Østerport St. 16:19, 15 stops, from: sweden 1373 + denmark 806
+    Helsingborg C 14:40 > Østerport St. 16:19, 15 stops, from: denmark 806
+    Helsingborg Centralstation 14:40 > Østerport stasjon 16:19, 15 stops, from: norway ?
+    Helsingborg Centralstation 14:40 > Köpenhamn Österport 16:19, 15 stops, from: sweden 1373
+
+weekday: Helsingborg Centralstation 15:10 > Østerport St. 16:43, 15 stops, from: sweden 1377 + denmark 806
+    Helsingborg C 15:10 > Østerport St. 16:43, 15 stops, from: denmark 806
+    Helsingborg Centralstation 15:10 > Østerport stasjon 16:43, 15 stops, from: norway ?
+    Helsingborg Centralstation 15:10 > Köpenhamn Österport 16:43, 15 stops, from: sweden 1377
+
+weekday: Helsingborg Centralstation 15:40 > Østerport St. 17:19, 15 stops, from: sweden 1379 + denmark 806
+    Helsingborg C 15:40 > Østerport St. 17:19, 15 stops, from: denmark 806
+    Helsingborg Centralstation 15:40 > Østerport stasjon 17:19, 15 stops, from: norway ?
+    Helsingborg Centralstation 15:40 > Köpenhamn Österport 17:19, 15 stops, from: sweden 1379
+
+weekday: Helsingborg Centralstation 16:10 > Østerport St. 17:43, 15 stops, from: sweden 1383 + denmark 806
+    Helsingborg C 16:10 > Østerport St. 17:43, 15 stops, from: denmark 806
+    Helsingborg Centralstation 16:10 > Østerport stasjon 17:43, 15 stops, from: norway ?
+    Helsingborg Centralstation 16:10 > Köpenhamn Österport 17:43, 15 stops, from: sweden 1383
+
+weekday: Göteborg Centralstation 20:55 > Malmö Hyllie station 24:01, 15 stops, from: sweden 11159
+    Göteborg C 20:55 > Hyllie St. 24:01, 15 stops, from: denmark 804
+    Göteborg Centralstation 20:55 > Hyllie station 24:01, 15 stops, from: norway ?
+    Göteborg Centralstation 20:55 > Malmö Hyllie station 24:01, 15 stops, from: sweden 11159
+
+weekday: Malmö Centralstation 6:42 > Göteborg Centralstation 9:35, 13 stops, from: sweden 11014
+    Malmö C 6:42 > Göteborg C 9:35, 13 stops, from: denmark 804
+    Malmö Centralstation 6:42 > Göteborg Centralstation 9:35, 13 stops, from: norway ?
+    Malmö Centralstation 6:42 > Göteborg Centralstation 9:35, 13 stops, from: sweden 11014
+
+weekday: Østerport St. 23:16 > Helsingborg Centralstation 24:54, 12 stops, from: denmark 804 + sweden 1154
+    Østerport St. 23:16 > Helsingborg C 24:54, 12 stops, from: denmark 804
+    Østerport stasjon 23:16 > Helsingborg Centralstation 24:54, 12 stops, from: norway ?
+    Köpenhamn Österport 23:16 > Helsingborg Centralstation 24:54, 12 stops, from: sweden 1154
+
+weekday: Helsingborg Centralstation 5:01 > Göteborg Centralstation 7:05, 11 stops, from: sweden 20154
+    Helsingborg C 5:01 > Göteborg C 7:05, 11 stops, from: denmark 804
+    Helsingborg Centralstation 5:01 > Göteborg Centralstation 7:05, 11 stops, from: norway ?
+    Helsingborg Centralstation 5:01 > Göteborg Centralstation 7:05, 11 stops, from: sweden 20154
+
+weekday: Helsingborg Centralstation 5:31 > Göteborg Centralstation 7:35, 11 stops, from: sweden 20156
+    Helsingborg C 5:31 > Göteborg C 7:35, 11 stops, from: denmark 804
+    Helsingborg Centralstation 5:31 > Göteborg Centralstation 7:35, 11 stops, from: norway ?
+    Helsingborg Centralstation 5:31 > Göteborg Centralstation 7:35, 11 stops, from: sweden 20156
+
+weekday: Helsingborg Centralstation 6:31 > Göteborg Centralstation 8:35, 11 stops, from: sweden 20158
+    Helsingborg C 6:31 > Göteborg C 8:35, 11 stops, from: denmark 804
+    Helsingborg Centralstation 6:31 > Göteborg Centralstation 8:35, 11 stops, from: norway ?
+    Helsingborg Centralstation 6:31 > Göteborg Centralstation 8:35, 11 stops, from: sweden 20158
+
+weekday: Helsingborg Centralstation 5:06 > Østerport St. 6:37, 12 stops, from: sweden 1015 + denmark 804
+    Helsingborg C 5:06 > Østerport St. 6:37, 12 stops, from: denmark 804
+    Helsingborg Centralstation 5:06 > Østerport stasjon 6:37, 12 stops, from: norway ?
+    Helsingborg Centralstation 5:06 > Köpenhamn Österport 6:37, 12 stops, from: sweden 1015
+
+weekday: Göteborg Centralstation 16:25 > Helsingborg Centralstation 18:29, 11 stops, from: sweden 20175
+    Göteborg C 16:25 > Helsingborg C 18:29, 11 stops, from: denmark 804
+    Göteborg Centralstation 16:25 > Helsingborg Centralstation 18:29, 11 stops, from: norway ?
+    Göteborg Centralstation 16:25 > Helsingborg Centralstation 18:29, 11 stops, from: sweden 20175
+
+weekday: Göteborg Centralstation 21:55 > Helsingborg Centralstation 23:59, 11 stops, from: sweden 11167
+    Göteborg C 21:55 > Helsingborg C 23:59, 11 stops, from: denmark 804
+    Göteborg Centralstation 21:55 > Helsingborg Centralstation 23:59, 11 stops, from: norway ?
+    Göteborg Centralstation 21:55 > Helsingborg Centralstation 23:59, 11 stops, from: sweden 11167
+
+weekday: Lund Centralstation 4:38 > Østerport St. 5:37, 10 stops, from: sweden 1007 + denmark 804
+    Lund C 4:38 > Østerport St. 5:37, 10 stops, from: denmark 804
+    Lund Centralstation 4:38 > Østerport stasjon 5:37, 10 stops, from: norway ?
+    Lund Centralstation 4:38 > Köpenhamn Österport 5:37, 10 stops, from: sweden 1007
+
+weekday: København H 24:26 > Lund Centralstation 25:22, 8 stops, from: denmark 804 + sweden 1162
+    København H 24:26 > Lund C 25:22, 8 stops, from: denmark 804
+    København H 24:26 > Lund Centralstation 25:22, 8 stops, from: norway ?
+    Köpenhamn H 24:26 > Lund Centralstation 25:22, 8 stops, from: sweden 1162
+
+weekday: Malmö Hyllie station 7:25 > Helsingborg Centralstation 8:19, 9 stops, from: sweden 11316
+    Hyllie St. 7:25 > Helsingborg C 8:19, 9 stops, from: denmark 806
+    Hyllie station 7:25 > Helsingborg Centralstation 8:19, 9 stops, from: norway ?
+    Malmö Hyllie station 7:25 > Helsingborg Centralstation 8:19, 9 stops, from: sweden 11316
+
+weekday: Malmö Hyllie station 15:55 > Helsingborg Centralstation 16:49, 9 stops, from: sweden 11366
+    Hyllie St. 15:55 > Helsingborg C 16:49, 9 stops, from: denmark 806
+    Hyllie station 15:55 > Helsingborg Centralstation 16:49, 9 stops, from: norway ?
+    Malmö Hyllie station 15:55 > Helsingborg Centralstation 16:49, 9 stops, from: sweden 11366
+
+weekday: Helsingborg Centralstation 17:10 > Malmö Hyllie station 18:06, 9 stops, from: sweden 11389
+    Helsingborg C 17:10 > Hyllie St. 18:06, 9 stops, from: denmark 806
+    Helsingborg Centralstation 17:10 > Hyllie station 18:06, 9 stops, from: norway ?
+    Helsingborg Centralstation 17:10 > Malmö Hyllie station 18:06, 9 stops, from: sweden 11389
+
+weekday: Berlin Hbf 20:52 > Malmö C 30:45, 4 stops, from: denmark 083
+    Berlin Hbf 20:52 > Malmö C 30:45, 4 stops, from: denmark 083
+    Berlin Hauptbahnhof 20:52 > Malmö Centralstation 30:45, 4 stops, from: norway NT
+    Berlin Hbf 20:52 > Malmö Centralstation 30:45, 4 stops, from: sweden 300
+
+friday: Østerport St. 12:49 > Göteborg Centralstation 16:35, 22 stops, from: denmark 804 + sweden 1070
+    Østerport St. 12:49 > Göteborg C 16:35, 22 stops, from: denmark 804
+    Østerport stasjon 12:49 > Göteborg Centralstation 16:35, 22 stops, from: norway ?
+    Köpenhamn Österport 12:49 > Göteborg Centralstation 16:35, 22 stops, from: sweden 1070
+
+friday: Østerport St. 13:49 > Göteborg Centralstation 17:35, 22 stops, from: denmark 804 + sweden 1078
+    Østerport St. 13:49 > Göteborg C 17:35, 22 stops, from: denmark 804
+    Østerport stasjon 13:49 > Göteborg Centralstation 17:35, 22 stops, from: norway ?
+    Köpenhamn Österport 13:49 > Göteborg Centralstation 17:35, 22 stops, from: sweden 1078
+
+friday: Østerport St. 14:49 > Göteborg Centralstation 18:35, 22 stops, from: denmark 804 + sweden 1086
+    Østerport St. 14:49 > Göteborg C 18:35, 22 stops, from: denmark 804
+    Østerport stasjon 14:49 > Göteborg Centralstation 18:35, 22 stops, from: norway ?
+    Köpenhamn Österport 14:49 > Göteborg Centralstation 18:35, 22 stops, from: sweden 1086
+
+friday: Göteborg Centralstation 5:25 > Østerport St. 9:07, 22 stops, from: sweden 1035 + denmark 804
+    Göteborg C 5:25 > Østerport St. 9:07, 22 stops, from: denmark 804
+    Göteborg Centralstation 5:25 > Østerport stasjon 9:07, 22 stops, from: norway ?
+    Göteborg Centralstation 5:25 > Köpenhamn Österport 9:07, 22 stops, from: sweden 1035
+
+friday: Göteborg Centralstation 6:25 > Østerport St. 10:07, 22 stops, from: sweden 1043 + denmark 804
+    Göteborg C 6:25 > Østerport St. 10:07, 22 stops, from: denmark 804
+    Göteborg Centralstation 6:25 > Østerport stasjon 10:07, 22 stops, from: norway ?
+    Göteborg Centralstation 6:25 > Köpenhamn Österport 10:07, 22 stops, from: sweden 1043
+
+friday: Göteborg Centralstation 7:25 > Østerport St. 11:07, 22 stops, from: sweden 1051 + denmark 804
+    Göteborg C 7:25 > Østerport St. 11:07, 22 stops, from: denmark 804
+    Göteborg Centralstation 7:25 > Østerport stasjon 11:07, 22 stops, from: norway ?
+    Göteborg Centralstation 7:25 > Köpenhamn Österport 11:07, 22 stops, from: sweden 1051
+
+friday: Göteborg Centralstation 14:25 > Østerport St. 18:07, 22 stops, from: sweden 1107 + denmark 804
+    Göteborg C 14:25 > Østerport St. 18:07, 22 stops, from: denmark 804
+    Göteborg Centralstation 14:25 > Østerport stasjon 18:07, 22 stops, from: norway ?
+    Göteborg Centralstation 14:25 > Köpenhamn Österport 18:07, 22 stops, from: sweden 1107
+
+friday: Göteborg Centralstation 15:25 > Østerport St. 19:07, 22 stops, from: sweden 1115 + denmark 804
+    Göteborg C 15:25 > Østerport St. 19:07, 22 stops, from: denmark 804
+    Göteborg Centralstation 15:25 > Østerport stasjon 19:07, 22 stops, from: norway ?
+    Göteborg Centralstation 15:25 > Köpenhamn Österport 19:07, 22 stops, from: sweden 1115
+
+friday: Østerport St. 5:19 > Göteborg Centralstation 9:05, 21 stops, from: denmark 804 + sweden 1010
+    Østerport St. 5:19 > Göteborg C 9:05, 21 stops, from: denmark 804
+    Østerport stasjon 5:19 > Göteborg Centralstation 9:05, 21 stops, from: norway ?
+    Köpenhamn Österport 5:19 > Göteborg Centralstation 9:05, 21 stops, from: sweden 1010
+
+friday: Østerport St. 6:19 > Göteborg Centralstation 10:05, 21 stops, from: denmark 804 + sweden 1018
+    Østerport St. 6:19 > Göteborg C 10:05, 21 stops, from: denmark 804
+    Østerport stasjon 6:19 > Göteborg Centralstation 10:05, 21 stops, from: norway ?
+    Köpenhamn Österport 6:19 > Göteborg Centralstation 10:05, 21 stops, from: sweden 1018
+
+friday: Østerport St. 7:19 > Göteborg Centralstation 11:05, 21 stops, from: denmark 804 + sweden 1026
+    Østerport St. 7:19 > Göteborg C 11:05, 21 stops, from: denmark 804
+    Østerport stasjon 7:19 > Göteborg Centralstation 11:05, 21 stops, from: norway ?
+    Köpenhamn Österport 7:19 > Göteborg Centralstation 11:05, 21 stops, from: sweden 1026
+
+friday: Østerport St. 8:19 > Göteborg Centralstation 12:05, 21 stops, from: denmark 804 + sweden 1034
+    Østerport St. 8:19 > Göteborg C 12:05, 21 stops, from: denmark 804
+    Østerport stasjon 8:19 > Göteborg Centralstation 12:05, 21 stops, from: norway ?
+    Köpenhamn Österport 8:19 > Göteborg Centralstation 12:05, 21 stops, from: sweden 1034
+
+friday: Østerport St. 9:19 > Göteborg Centralstation 13:05, 21 stops, from: denmark 804 + sweden 1042
+    Østerport St. 9:19 > Göteborg C 13:05, 21 stops, from: denmark 804
+    Østerport stasjon 9:19 > Göteborg Centralstation 13:05, 21 stops, from: norway ?
+    Köpenhamn Österport 9:19 > Göteborg Centralstation 13:05, 21 stops, from: sweden 1042
+
+friday: Østerport St. 10:19 > Göteborg Centralstation 14:05, 21 stops, from: denmark 804 + sweden 1050
+    Østerport St. 10:19 > Göteborg C 14:05, 21 stops, from: denmark 804
+    Østerport stasjon 10:19 > Göteborg Centralstation 14:05, 21 stops, from: norway ?
+    Köpenhamn Österport 10:19 > Göteborg Centralstation 14:05, 21 stops, from: sweden 1050
+
+friday: Østerport St. 11:19 > Göteborg Centralstation 15:05, 21 stops, from: denmark 804 + sweden 1058
+    Østerport St. 11:19 > Göteborg C 15:05, 21 stops, from: denmark 804
+    Østerport stasjon 11:19 > Göteborg Centralstation 15:05, 21 stops, from: norway ?
+    Köpenhamn Österport 11:19 > Göteborg Centralstation 15:05, 21 stops, from: sweden 1058
+
+friday: Østerport St. 12:19 > Göteborg Centralstation 16:05, 21 stops, from: denmark 804 + sweden 1066
+    Østerport St. 12:19 > Göteborg C 16:05, 21 stops, from: denmark 804
+    Østerport stasjon 12:19 > Göteborg Centralstation 16:05, 21 stops, from: norway ?
+    Köpenhamn Österport 12:19 > Göteborg Centralstation 16:05, 21 stops, from: sweden 1066
+
+friday: Østerport St. 13:19 > Göteborg Centralstation 17:05, 21 stops, from: denmark 804 + sweden 1074
+    Østerport St. 13:19 > Göteborg C 17:05, 21 stops, from: denmark 804
+    Østerport stasjon 13:19 > Göteborg Centralstation 17:05, 21 stops, from: norway ?
+    Köpenhamn Österport 13:19 > Göteborg Centralstation 17:05, 21 stops, from: sweden 1074
+
+friday: Østerport St. 14:16 > Göteborg Centralstation 18:05, 21 stops, from: denmark 804 + sweden 1082
+    Østerport St. 14:16 > Göteborg C 18:05, 21 stops, from: denmark 804
+    Østerport stasjon 14:16 > Göteborg Centralstation 18:05, 21 stops, from: norway ?
+    Köpenhamn Österport 14:16 > Göteborg Centralstation 18:05, 21 stops, from: sweden 1082
+
+friday: Østerport St. 15:16 > Göteborg Centralstation 19:05, 21 stops, from: denmark 804 + sweden 1090
+    Østerport St. 15:16 > Göteborg C 19:05, 21 stops, from: denmark 804
+    Østerport stasjon 15:16 > Göteborg Centralstation 19:05, 21 stops, from: norway ?
+    Köpenhamn Österport 15:16 > Göteborg Centralstation 19:05, 21 stops, from: sweden 1090
+
+friday: Østerport St. 15:49 > Göteborg Centralstation 19:35, 21 stops, from: denmark 804 + sweden 1094
+    Østerport St. 15:49 > Göteborg C 19:35, 21 stops, from: denmark 804
+    Østerport stasjon 15:49 > Göteborg Centralstation 19:35, 21 stops, from: norway ?
+    Köpenhamn Österport 15:49 > Göteborg Centralstation 19:35, 21 stops, from: sweden 1094
+
+friday: Østerport St. 16:16 > Göteborg Centralstation 20:05, 21 stops, from: denmark 804 + sweden 1098
+    Østerport St. 16:16 > Göteborg C 20:05, 21 stops, from: denmark 804
+    Østerport stasjon 16:16 > Göteborg Centralstation 20:05, 21 stops, from: norway ?
+    Köpenhamn Österport 16:16 > Göteborg Centralstation 20:05, 21 stops, from: sweden 1098
+
+friday: Østerport St. 17:19 > Göteborg Centralstation 21:05, 21 stops, from: denmark 804 + sweden 1106
+    Østerport St. 17:19 > Göteborg C 21:05, 21 stops, from: denmark 804
+    Østerport stasjon 17:19 > Göteborg Centralstation 21:05, 21 stops, from: norway ?
+    Köpenhamn Österport 17:19 > Göteborg Centralstation 21:05, 21 stops, from: sweden 1106
+
+friday: Østerport St. 18:19 > Göteborg Centralstation 22:05, 21 stops, from: denmark 804 + sweden 1114
+    Østerport St. 18:19 > Göteborg C 22:05, 21 stops, from: denmark 804
+    Østerport stasjon 18:19 > Göteborg Centralstation 22:05, 21 stops, from: norway ?
+    Köpenhamn Österport 18:19 > Göteborg Centralstation 22:05, 21 stops, from: sweden 1114
+
+friday: Østerport St. 19:19 > Göteborg Centralstation 23:05, 21 stops, from: denmark 804 + sweden 1122
+    Østerport St. 19:19 > Göteborg C 23:05, 21 stops, from: denmark 804
+    Østerport stasjon 19:19 > Göteborg Centralstation 23:05, 21 stops, from: norway ?
+    Köpenhamn Österport 19:19 > Göteborg Centralstation 23:05, 21 stops, from: sweden 1122
+
+friday: Østerport St. 20:19 > Göteborg Centralstation 24:05, 21 stops, from: denmark 804 + sweden 1130
+    Østerport St. 20:19 > Göteborg C 24:05, 21 stops, from: denmark 804
+    Østerport stasjon 20:19 > Göteborg Centralstation 24:05, 21 stops, from: norway ?
+    Köpenhamn Österport 20:19 > Göteborg Centralstation 24:05, 21 stops, from: sweden 1130
+
+friday: Østerport St. 21:19 > Göteborg Centralstation 25:05, 21 stops, from: denmark 804 + sweden 1138
+    Østerport St. 21:19 > Göteborg C 25:05, 21 stops, from: denmark 804
+    Østerport stasjon 21:19 > Göteborg Centralstation 25:05, 21 stops, from: norway ?
+    Köpenhamn Österport 21:19 > Göteborg Centralstation 25:05, 21 stops, from: sweden 1138
+
+friday: Göteborg Centralstation 4:55 > Østerport St. 8:37, 21 stops, from: sweden 1031 + denmark 804
+    Göteborg C 4:55 > Østerport St. 8:37, 21 stops, from: denmark 804
+    Göteborg Centralstation 4:55 > Østerport stasjon 8:37, 21 stops, from: norway ?
+    Göteborg Centralstation 4:55 > Köpenhamn Österport 8:37, 21 stops, from: sweden 1031
+
+friday: Göteborg Centralstation 5:55 > Østerport St. 9:37, 21 stops, from: sweden 1039 + denmark 804
+    Göteborg C 5:55 > Østerport St. 9:37, 21 stops, from: denmark 804
+    Göteborg Centralstation 5:55 > Østerport stasjon 9:37, 21 stops, from: norway ?
+    Göteborg Centralstation 5:55 > Köpenhamn Österport 9:37, 21 stops, from: sweden 1039
+
+friday: Göteborg Centralstation 6:55 > Østerport St. 10:37, 21 stops, from: sweden 1047 + denmark 804
+    Göteborg C 6:55 > Østerport St. 10:37, 21 stops, from: denmark 804
+    Göteborg Centralstation 6:55 > Østerport stasjon 10:37, 21 stops, from: norway ?
+    Göteborg Centralstation 6:55 > Köpenhamn Österport 10:37, 21 stops, from: sweden 1047
+
+friday: Göteborg Centralstation 7:55 > Østerport St. 11:37, 21 stops, from: sweden 1055 + denmark 804
+    Göteborg C 7:55 > Østerport St. 11:37, 21 stops, from: denmark 804
+    Göteborg Centralstation 7:55 > Østerport stasjon 11:37, 21 stops, from: norway ?
+    Göteborg Centralstation 7:55 > Köpenhamn Österport 11:37, 21 stops, from: sweden 1055
+
+friday: Göteborg Centralstation 8:55 > Østerport St. 12:37, 21 stops, from: sweden 1063 + denmark 804
+    Göteborg C 8:55 > Østerport St. 12:37, 21 stops, from: denmark 804
+    Göteborg Centralstation 8:55 > Østerport stasjon 12:37, 21 stops, from: norway ?
+    Göteborg Centralstation 8:55 > Köpenhamn Österport 12:37, 21 stops, from: sweden 1063
+
+friday: Göteborg Centralstation 9:55 > Østerport St. 13:37, 21 stops, from: sweden 1071 + denmark 804
+    Göteborg C 9:55 > Østerport St. 13:37, 21 stops, from: denmark 804
+    Göteborg Centralstation 9:55 > Østerport stasjon 13:37, 21 stops, from: norway ?
+    Göteborg Centralstation 9:55 > Köpenhamn Österport 13:37, 21 stops, from: sweden 1071
+
+friday: Göteborg Centralstation 10:55 > Østerport St. 14:37, 21 stops, from: sweden 1079 + denmark 804
+    Göteborg C 10:55 > Østerport St. 14:37, 21 stops, from: denmark 804
+    Göteborg Centralstation 10:55 > Østerport stasjon 14:37, 21 stops, from: norway ?
+    Göteborg Centralstation 10:55 > Köpenhamn Österport 14:37, 21 stops, from: sweden 1079
+
+friday: Göteborg Centralstation 11:55 > Østerport St. 15:37, 21 stops, from: sweden 1087 + denmark 804
+    Göteborg C 11:55 > Østerport St. 15:37, 21 stops, from: denmark 804
+    Göteborg Centralstation 11:55 > Østerport stasjon 15:37, 21 stops, from: norway ?
+    Göteborg Centralstation 11:55 > Köpenhamn Österport 15:37, 21 stops, from: sweden 1087
+
+friday: Göteborg Centralstation 12:55 > Østerport St. 16:37, 21 stops, from: sweden 1095 + denmark 804
+    Göteborg C 12:55 > Østerport St. 16:37, 21 stops, from: denmark 804
+    Göteborg Centralstation 12:55 > Østerport stasjon 16:37, 21 stops, from: norway ?
+    Göteborg Centralstation 12:55 > Köpenhamn Österport 16:37, 21 stops, from: sweden 1095
+
+friday: Göteborg Centralstation 13:55 > Østerport St. 17:37, 21 stops, from: sweden 1103 + denmark 804
+    Göteborg C 13:55 > Østerport St. 17:37, 21 stops, from: denmark 804
+    Göteborg Centralstation 13:55 > Østerport stasjon 17:37, 21 stops, from: norway ?
+    Göteborg Centralstation 13:55 > Köpenhamn Österport 17:37, 21 stops, from: sweden 1103
+
+friday: Göteborg Centralstation 14:55 > Østerport St. 18:37, 21 stops, from: sweden 1111 + denmark 804
+    Göteborg C 14:55 > Østerport St. 18:37, 21 stops, from: denmark 804
+    Göteborg Centralstation 14:55 > Østerport stasjon 18:37, 21 stops, from: norway ?
+    Göteborg Centralstation 14:55 > Köpenhamn Österport 18:37, 21 stops, from: sweden 1111
+
+friday: Göteborg Centralstation 15:55 > Østerport St. 19:37, 21 stops, from: sweden 1119 + denmark 804
+    Göteborg C 15:55 > Østerport St. 19:37, 21 stops, from: denmark 804
+    Göteborg Centralstation 15:55 > Østerport stasjon 19:37, 21 stops, from: norway ?
+    Göteborg Centralstation 15:55 > Köpenhamn Österport 19:37, 21 stops, from: sweden 1119
+
+friday: Göteborg Centralstation 16:55 > Østerport St. 20:37, 21 stops, from: sweden 1127 + denmark 804
+    Göteborg C 16:55 > Østerport St. 20:37, 21 stops, from: denmark 804
+    Göteborg Centralstation 16:55 > Østerport stasjon 20:37, 21 stops, from: norway ?
+    Göteborg Centralstation 16:55 > Köpenhamn Österport 20:37, 21 stops, from: sweden 1127
+
+friday: Göteborg Centralstation 17:55 > Østerport St. 21:37, 21 stops, from: sweden 1135 + denmark 804
+    Göteborg C 17:55 > Østerport St. 21:37, 21 stops, from: denmark 804
+    Göteborg Centralstation 17:55 > Østerport stasjon 21:37, 21 stops, from: norway ?
+    Göteborg Centralstation 17:55 > Köpenhamn Österport 21:37, 21 stops, from: sweden 1135
+
+friday: Göteborg Centralstation 18:55 > Østerport St. 22:37, 21 stops, from: sweden 1143 + denmark 804
+    Göteborg C 18:55 > Østerport St. 22:37, 21 stops, from: denmark 804
+    Göteborg Centralstation 18:55 > Østerport stasjon 22:37, 21 stops, from: norway ?
+    Göteborg Centralstation 18:55 > Köpenhamn Österport 22:37, 21 stops, from: sweden 1143
+
+friday: Göteborg Centralstation 19:55 > København H 23:28, 19 stops, from: sweden 1151 + denmark 804
+    Göteborg C 19:55 > København H 23:28, 19 stops, from: denmark 804
+    Göteborg Centralstation 19:55 > København H 23:28, 19 stops, from: norway ?
+    Göteborg Centralstation 19:55 > Köpenhamn H 23:28, 19 stops, from: sweden 1151
+
+friday: Østerport St. 6:49 > Halmstad Centralstation 9:18, 16 stops, from: denmark 804 + sweden 1022
+    Østerport St. 6:49 > Halmstad Centralstation 9:18, 16 stops, from: denmark 804
+    Østerport stasjon 6:49 > Halmstad Centralstation 9:18, 16 stops, from: norway ?
+    Köpenhamn Österport 6:49 > Halmstad Centralstation 9:18, 16 stops, from: sweden 1022
+
+friday: Østerport St. 22:16 > Halmstad Centralstation 24:47, 16 stops, from: denmark 804 + sweden 1146
+    Østerport St. 22:16 > Halmstad Centralstation 24:47, 16 stops, from: denmark 804
+    Østerport stasjon 22:16 > Halmstad Centralstation 24:47, 16 stops, from: norway ?
+    Köpenhamn Österport 22:16 > Halmstad Centralstation 24:47, 16 stops, from: sweden 1146
+
+friday: Halmstad Centralstation 5:13 > Østerport St. 7:37, 16 stops, from: sweden 1023 + denmark 804
+    Halmstad Centralstation 5:13 > Østerport St. 7:37, 16 stops, from: denmark 804
+    Halmstad Centralstation 5:13 > Østerport stasjon 7:37, 16 stops, from: norway ?
+    Halmstad Centralstation 5:13 > Köpenhamn Österport 7:37, 16 stops, from: sweden 1023
+
+friday: Halmstad Centralstation 5:39 > Østerport St. 8:07, 16 stops, from: sweden 1027 + denmark 804
+    Halmstad Centralstation 5:39 > Østerport St. 8:07, 16 stops, from: denmark 804
+    Halmstad Centralstation 5:39 > Østerport stasjon 8:07, 16 stops, from: norway ?
+    Halmstad Centralstation 5:39 > Köpenhamn Österport 8:07, 16 stops, from: sweden 1027
+
+friday: Halmstad Centralstation 14:44 > Østerport St. 17:07, 16 stops, from: sweden 1099 + denmark 804
+    Halmstad Centralstation 14:44 > Østerport St. 17:07, 16 stops, from: denmark 804
+    Halmstad Centralstation 14:44 > Østerport stasjon 17:07, 16 stops, from: norway ?
+    Halmstad Centralstation 14:44 > Köpenhamn Österport 17:07, 16 stops, from: sweden 1099
+
+friday: Østerport St. 7:10 > Helsingborg Centralstation 8:49, 15 stops, from: denmark 806 + sweden 1318
+    Østerport St. 7:10 > Helsingborg C 8:49, 15 stops, from: denmark 806
+    Østerport stasjon 7:10 > Helsingborg Centralstation 8:49, 15 stops, from: norway ?
+    Köpenhamn Österport 7:10 > Helsingborg Centralstation 8:49, 15 stops, from: sweden 1318
+
+friday: Østerport St. 7:40 > Helsingborg Centralstation 9:19, 15 stops, from: denmark 806 + sweden 1322
+    Østerport St. 7:40 > Helsingborg C 9:19, 15 stops, from: denmark 806
+    Østerport stasjon 7:40 > Helsingborg Centralstation 9:19, 15 stops, from: norway ?
+    Köpenhamn Österport 7:40 > Helsingborg Centralstation 9:19, 15 stops, from: sweden 1322
+
+friday: Østerport St. 8:10 > Helsingborg Centralstation 9:49, 15 stops, from: denmark 806 + sweden 1324
+    Østerport St. 8:10 > Helsingborg C 9:49, 15 stops, from: denmark 806
+    Østerport stasjon 8:10 > Helsingborg Centralstation 9:49, 15 stops, from: norway ?
+    Köpenhamn Österport 8:10 > Helsingborg Centralstation 9:49, 15 stops, from: sweden 1324
+
+friday: Østerport St. 16:10 > Helsingborg Centralstation 17:50, 15 stops, from: denmark 806 + sweden 1372
+    Østerport St. 16:10 > Helsingborg C 17:50, 15 stops, from: denmark 806
+    Østerport stasjon 16:10 > Helsingborg Centralstation 17:50, 15 stops, from: norway ?
+    Köpenhamn Österport 16:10 > Helsingborg Centralstation 17:50, 15 stops, from: sweden 1372
+
+friday: Østerport St. 16:40 > Helsingborg Centralstation 18:19, 15 stops, from: denmark 806 + sweden 1376
+    Østerport St. 16:40 > Helsingborg C 18:19, 15 stops, from: denmark 806
+    Østerport stasjon 16:40 > Helsingborg Centralstation 18:19, 15 stops, from: norway ?
+    Köpenhamn Österport 16:40 > Helsingborg Centralstation 18:19, 15 stops, from: sweden 1376
+
+friday: Østerport St. 17:10 > Helsingborg Centralstation 18:49, 15 stops, from: denmark 806 + sweden 1378
+    Østerport St. 17:10 > Helsingborg C 18:49, 15 stops, from: denmark 806
+    Østerport stasjon 17:10 > Helsingborg Centralstation 18:49, 15 stops, from: norway ?
+    Köpenhamn Österport 17:10 > Helsingborg Centralstation 18:49, 15 stops, from: sweden 1378
+
+friday: Østerport St. 17:40 > Helsingborg Centralstation 19:19, 15 stops, from: denmark 806 + sweden 1382
+    Østerport St. 17:40 > Helsingborg C 19:19, 15 stops, from: denmark 806
+    Østerport stasjon 17:40 > Helsingborg Centralstation 19:19, 15 stops, from: norway ?
+    Köpenhamn Österport 17:40 > Helsingborg Centralstation 19:19, 15 stops, from: sweden 1382
+
+friday: Malmö Hyllie station 5:03 > Göteborg Centralstation 8:05, 15 stops, from: sweden 11002
+    Hyllie St. 5:03 > Göteborg C 8:05, 15 stops, from: denmark 804
+    Hyllie station 5:03 > Göteborg Centralstation 8:05, 15 stops, from: norway ?
+    Malmö Hyllie station 5:03 > Göteborg Centralstation 8:05, 15 stops, from: sweden 11002
+
+friday: Helsingborg Centralstation 6:10 > Østerport St. 7:43, 15 stops, from: sweden 1323 + denmark 806
+    Helsingborg C 6:10 > Østerport St. 7:43, 15 stops, from: denmark 806
+    Helsingborg Centralstation 6:10 > Østerport stasjon 7:43, 15 stops, from: norway ?
+    Helsingborg Centralstation 6:10 > Köpenhamn Österport 7:43, 15 stops, from: sweden 1323
+
+friday: Helsingborg Centralstation 6:40 > Østerport St. 8:19, 15 stops, from: sweden 1325 + denmark 806
+    Helsingborg C 6:40 > Østerport St. 8:19, 15 stops, from: denmark 806
+    Helsingborg Centralstation 6:40 > Østerport stasjon 8:19, 15 stops, from: norway ?
+    Helsingborg Centralstation 6:40 > Köpenhamn Österport 8:19, 15 stops, from: sweden 1325
+
+friday: Helsingborg Centralstation 7:10 > Østerport St. 8:43, 15 stops, from: sweden 1329 + denmark 806
+    Helsingborg C 7:10 > Østerport St. 8:43, 15 stops, from: denmark 806
+    Helsingborg Centralstation 7:10 > Østerport stasjon 8:43, 15 stops, from: norway ?
+    Helsingborg Centralstation 7:10 > Köpenhamn Österport 8:43, 15 stops, from: sweden 1329
+
+friday: Helsingborg Centralstation 7:40 > Østerport St. 9:19, 15 stops, from: sweden 1331 + denmark 806
+    Helsingborg C 7:40 > Østerport St. 9:19, 15 stops, from: denmark 806
+    Helsingborg Centralstation 7:40 > Østerport stasjon 9:19, 15 stops, from: norway ?
+    Helsingborg Centralstation 7:40 > Köpenhamn Österport 9:19, 15 stops, from: sweden 1331
+
+friday: Helsingborg Centralstation 14:40 > Østerport St. 16:19, 15 stops, from: sweden 1373 + denmark 806
+    Helsingborg C 14:40 > Østerport St. 16:19, 15 stops, from: denmark 806
+    Helsingborg Centralstation 14:40 > Østerport stasjon 16:19, 15 stops, from: norway ?
+    Helsingborg Centralstation 14:40 > Köpenhamn Österport 16:19, 15 stops, from: sweden 1373
+
+friday: Helsingborg Centralstation 15:10 > Østerport St. 16:43, 15 stops, from: sweden 1377 + denmark 806
+    Helsingborg C 15:10 > Østerport St. 16:43, 15 stops, from: denmark 806
+    Helsingborg Centralstation 15:10 > Østerport stasjon 16:43, 15 stops, from: norway ?
+    Helsingborg Centralstation 15:10 > Köpenhamn Österport 16:43, 15 stops, from: sweden 1377
+
+friday: Helsingborg Centralstation 15:40 > Østerport St. 17:19, 15 stops, from: sweden 1379 + denmark 806
+    Helsingborg C 15:40 > Østerport St. 17:19, 15 stops, from: denmark 806
+    Helsingborg Centralstation 15:40 > Østerport stasjon 17:19, 15 stops, from: norway ?
+    Helsingborg Centralstation 15:40 > Köpenhamn Österport 17:19, 15 stops, from: sweden 1379
+
+friday: Helsingborg Centralstation 16:10 > Østerport St. 17:43, 15 stops, from: sweden 1383 + denmark 806
+    Helsingborg C 16:10 > Østerport St. 17:43, 15 stops, from: denmark 806
+    Helsingborg Centralstation 16:10 > Østerport stasjon 17:43, 15 stops, from: norway ?
+    Helsingborg Centralstation 16:10 > Köpenhamn Österport 17:43, 15 stops, from: sweden 1383
+
+friday: Göteborg Centralstation 20:55 > Malmö Hyllie station 23:57, 15 stops, from: sweden 11159
+    Göteborg C 20:55 > Hyllie St. 23:57, 15 stops, from: denmark 804
+    Göteborg Centralstation 20:55 > Hyllie station 23:57, 15 stops, from: norway ?
+    Göteborg Centralstation 20:55 > Malmö Hyllie station 23:57, 15 stops, from: sweden 11159
+
+friday: Malmö C 14:40 > Innsbruck Hbf 35:30, 12 stops, from: denmark 083
+    Malmö C 14:40 > Innsbruck Hbf 35:30, 12 stops, from: denmark 083
+    Malmö Centralstation 14:40 > Innsbruck Hauptbahnhof 35:30, 12 stops, from: norway NT
+    Malmö Centralstation 14:40 > Innsbruck Hbf 35:30, 12 stops, from: sweden 305
+
+friday: Malmö Centralstation 6:42 > Göteborg Centralstation 9:35, 13 stops, from: sweden 11014
+    Malmö C 6:42 > Göteborg C 9:35, 13 stops, from: denmark 804
+    Malmö Centralstation 6:42 > Göteborg Centralstation 9:35, 13 stops, from: norway ?
+    Malmö Centralstation 6:42 > Göteborg Centralstation 9:35, 13 stops, from: sweden 11014
+
+friday: Østerport St. 23:16 > Helsingborg Centralstation 24:54, 12 stops, from: denmark 804 + sweden 1154
+    Østerport St. 23:16 > Helsingborg C 24:54, 12 stops, from: denmark 804
+    Østerport stasjon 23:16 > Helsingborg Centralstation 24:54, 12 stops, from: norway ?
+    Köpenhamn Österport 23:16 > Helsingborg Centralstation 24:54, 12 stops, from: sweden 1154
+
+friday: Helsingborg Centralstation 5:01 > Göteborg Centralstation 7:05, 11 stops, from: sweden 20154
+    Helsingborg C 5:01 > Göteborg C 7:05, 11 stops, from: denmark 804
+    Helsingborg Centralstation 5:01 > Göteborg Centralstation 7:05, 11 stops, from: norway ?
+    Helsingborg Centralstation 5:01 > Göteborg Centralstation 7:05, 11 stops, from: sweden 20154
+
+friday: Helsingborg Centralstation 5:31 > Göteborg Centralstation 7:35, 11 stops, from: sweden 20156
+    Helsingborg C 5:31 > Göteborg C 7:35, 11 stops, from: denmark 804
+    Helsingborg Centralstation 5:31 > Göteborg Centralstation 7:35, 11 stops, from: norway ?
+    Helsingborg Centralstation 5:31 > Göteborg Centralstation 7:35, 11 stops, from: sweden 20156
+
+friday: Helsingborg Centralstation 6:31 > Göteborg Centralstation 8:35, 11 stops, from: sweden 20158
+    Helsingborg C 6:31 > Göteborg C 8:35, 11 stops, from: denmark 804
+    Helsingborg Centralstation 6:31 > Göteborg Centralstation 8:35, 11 stops, from: norway ?
+    Helsingborg Centralstation 6:31 > Göteborg Centralstation 8:35, 11 stops, from: sweden 20158
+
+friday: Helsingborg Centralstation 5:06 > Østerport St. 6:37, 12 stops, from: sweden 1015 + denmark 804
+    Helsingborg C 5:06 > Østerport St. 6:37, 12 stops, from: denmark 804
+    Helsingborg Centralstation 5:06 > Østerport stasjon 6:37, 12 stops, from: norway ?
+    Helsingborg Centralstation 5:06 > Köpenhamn Österport 6:37, 12 stops, from: sweden 1015
+
+friday: Göteborg Centralstation 16:25 > Helsingborg Centralstation 18:29, 11 stops, from: sweden 20175
+    Göteborg C 16:25 > Helsingborg C 18:29, 11 stops, from: denmark 804
+    Göteborg Centralstation 16:25 > Helsingborg Centralstation 18:29, 11 stops, from: norway ?
+    Göteborg Centralstation 16:25 > Helsingborg Centralstation 18:29, 11 stops, from: sweden 20175
+
+friday: Göteborg Centralstation 21:55 > Helsingborg Centralstation 23:59, 11 stops, from: sweden 11167
+    Göteborg C 21:55 > Helsingborg C 23:59, 11 stops, from: denmark 804
+    Göteborg Centralstation 21:55 > Helsingborg Centralstation 23:59, 11 stops, from: norway ?
+    Göteborg Centralstation 21:55 > Helsingborg Centralstation 23:59, 11 stops, from: sweden 11167
+
+friday: Lund Centralstation 4:38 > Østerport St. 5:37, 10 stops, from: sweden 1007 + denmark 804
+    Lund C 4:38 > Østerport St. 5:37, 10 stops, from: denmark 804
+    Lund Centralstation 4:38 > Østerport stasjon 5:37, 10 stops, from: norway ?
+    Lund Centralstation 4:38 > Köpenhamn Österport 5:37, 10 stops, from: sweden 1007
+
+friday: Stockholm Centralstation 9:05 > København H 15:07, 10 stops, from: sweden 311 + denmark 083 | Stockholm Centralstation 9:05 > Malmö Centralstation 14:10, 10 stops, from: sweden 3941
+    NOT JOINED, run apart: Stockholm Centralstation 9:05 > Malmö Centralstation 14:10, 10 stops, from: sweden 3941
+    NOT JOINED, run apart: Stockholm Centralstation 9:05 > Malmö Centralstation 14:10, 10 stops, from: norway IC
+    Stockholm C 9:05 > København H 15:07, 10 stops, from: denmark 083
+    Stockholm Centralstation 9:05 > København H 15:07, 10 stops, from: norway IC
+    Stockholm Centralstation 9:05 > Malmö Centralstation 14:10, 10 stops, from: norway IC
+    Stockholm Centralstation 9:05 > Köpenhamn H 15:07, 10 stops, from: sweden 311
+    Stockholm Centralstation 9:05 > Malmö Centralstation 14:10, 10 stops, from: sweden 3941
+
+friday: København H 16:04 > Stockholm Centralstation 22:17, 9 stops, from: denmark 083 + sweden 312
+    København H 16:04 > Stockholm C 22:17, 9 stops, from: denmark 083
+    København H 16:04 > Stockholm Centralstation 22:17, 9 stops, from: norway IC
+    Köpenhamn H 16:04 > Stockholm Centralstation 22:17, 9 stops, from: sweden 312
+
+friday: København H 24:26 > Lund Centralstation 25:22, 8 stops, from: denmark 804 + sweden 1162
+    København H 24:26 > Lund C 25:22, 8 stops, from: denmark 804
+    København H 24:26 > Lund Centralstation 25:22, 8 stops, from: norway ?
+    Köpenhamn H 24:26 > Lund Centralstation 25:22, 8 stops, from: sweden 1162
+
+friday: Malmö Hyllie station 7:25 > Helsingborg Centralstation 8:19, 9 stops, from: sweden 11316
+    Hyllie St. 7:25 > Helsingborg C 8:19, 9 stops, from: denmark 806
+    Hyllie station 7:25 > Helsingborg Centralstation 8:19, 9 stops, from: norway ?
+    Malmö Hyllie station 7:25 > Helsingborg Centralstation 8:19, 9 stops, from: sweden 11316
+
+friday: Malmö Hyllie station 15:55 > Helsingborg Centralstation 16:49, 9 stops, from: sweden 11366
+    Hyllie St. 15:55 > Helsingborg C 16:49, 9 stops, from: denmark 806
+    Hyllie station 15:55 > Helsingborg Centralstation 16:49, 9 stops, from: norway ?
+    Malmö Hyllie station 15:55 > Helsingborg Centralstation 16:49, 9 stops, from: sweden 11366
+
+friday: Helsingborg Centralstation 17:10 > Malmö Hyllie station 18:06, 9 stops, from: sweden 11389
+    Helsingborg C 17:10 > Hyllie St. 18:06, 9 stops, from: denmark 806
+    Helsingborg Centralstation 17:10 > Hyllie station 18:06, 9 stops, from: norway ?
+    Helsingborg Centralstation 17:10 > Malmö Hyllie station 18:06, 9 stops, from: sweden 11389
+
+friday: Hamburg Hbf 9:48 > Malmö C 15:50, 6 stops, from: denmark 083
+    Hamburg Hbf 9:48 > Malmö C 15:50, 6 stops, from: denmark 083
+    Hamburg Hauptbahnhof 9:48 > Malmö Centralstation 15:50, 6 stops, from: norway IC
+    Hamburg Hbf 9:48 > Malmö Centralstation 15:50, 6 stops, from: sweden 306
+
+saturday: Østerport St. 5:19 > Göteborg Centralstation 9:05, 21 stops, from: denmark 804 + sweden 1010
+    Østerport St. 5:19 > Göteborg C 9:05, 21 stops, from: denmark 804
+    Østerport stasjon 5:19 > Göteborg Centralstation 9:05, 21 stops, from: norway ?
+    Köpenhamn Österport 5:19 > Göteborg Centralstation 9:05, 21 stops, from: sweden 1010
+
+saturday: Østerport St. 6:19 > Göteborg Centralstation 10:05, 21 stops, from: denmark 804 + sweden 1018
+    Østerport St. 6:19 > Göteborg C 10:05, 21 stops, from: denmark 804
+    Østerport stasjon 6:19 > Göteborg Centralstation 10:05, 21 stops, from: norway ?
+    Köpenhamn Österport 6:19 > Göteborg Centralstation 10:05, 21 stops, from: sweden 1018
+
+saturday: Østerport St. 7:19 > Göteborg Centralstation 11:05, 21 stops, from: denmark 804 + sweden 1026
+    Østerport St. 7:19 > Göteborg C 11:05, 21 stops, from: denmark 804
+    Østerport stasjon 7:19 > Göteborg Centralstation 11:05, 21 stops, from: norway ?
+    Köpenhamn Österport 7:19 > Göteborg Centralstation 11:05, 21 stops, from: sweden 1026
+
+saturday: Østerport St. 8:19 > Göteborg Centralstation 12:05, 21 stops, from: denmark 804 + sweden 1034
+    Østerport St. 8:19 > Göteborg C 12:05, 21 stops, from: denmark 804
+    Østerport stasjon 8:19 > Göteborg Centralstation 12:05, 21 stops, from: norway ?
+    Köpenhamn Österport 8:19 > Göteborg Centralstation 12:05, 21 stops, from: sweden 1034
+
+saturday: Østerport St. 9:19 > Göteborg Centralstation 13:05, 21 stops, from: denmark 804 + sweden 1042
+    Østerport St. 9:19 > Göteborg C 13:05, 21 stops, from: denmark 804
+    Østerport stasjon 9:19 > Göteborg Centralstation 13:05, 21 stops, from: norway ?
+    Köpenhamn Österport 9:19 > Göteborg Centralstation 13:05, 21 stops, from: sweden 1042
+
+saturday: Østerport St. 10:19 > Göteborg Centralstation 14:05, 21 stops, from: denmark 804 + sweden 1050
+    Østerport St. 10:19 > Göteborg C 14:05, 21 stops, from: denmark 804
+    Østerport stasjon 10:19 > Göteborg Centralstation 14:05, 21 stops, from: norway ?
+    Köpenhamn Österport 10:19 > Göteborg Centralstation 14:05, 21 stops, from: sweden 1050
+
+saturday: Østerport St. 11:19 > Göteborg Centralstation 15:05, 21 stops, from: denmark 804 + sweden 1058
+    Østerport St. 11:19 > Göteborg C 15:05, 21 stops, from: denmark 804
+    Østerport stasjon 11:19 > Göteborg Centralstation 15:05, 21 stops, from: norway ?
+    Köpenhamn Österport 11:19 > Göteborg Centralstation 15:05, 21 stops, from: sweden 1058
+
+saturday: Østerport St. 12:19 > Göteborg Centralstation 16:05, 21 stops, from: denmark 804 + sweden 1066
+    Østerport St. 12:19 > Göteborg C 16:05, 21 stops, from: denmark 804
+    Østerport stasjon 12:19 > Göteborg Centralstation 16:05, 21 stops, from: norway ?
+    Köpenhamn Österport 12:19 > Göteborg Centralstation 16:05, 21 stops, from: sweden 1066
+
+saturday: Østerport St. 13:19 > Göteborg Centralstation 17:05, 21 stops, from: denmark 804 + sweden 1074
+    Østerport St. 13:19 > Göteborg C 17:05, 21 stops, from: denmark 804
+    Østerport stasjon 13:19 > Göteborg Centralstation 17:05, 21 stops, from: norway ?
+    Köpenhamn Österport 13:19 > Göteborg Centralstation 17:05, 21 stops, from: sweden 1074
+
+saturday: Østerport St. 14:16 > Göteborg Centralstation 18:05, 21 stops, from: denmark 804 + sweden 1082
+    Østerport St. 14:16 > Göteborg C 18:05, 21 stops, from: denmark 804
+    Østerport stasjon 14:16 > Göteborg Centralstation 18:05, 21 stops, from: norway ?
+    Köpenhamn Österport 14:16 > Göteborg Centralstation 18:05, 21 stops, from: sweden 1082
+
+saturday: Østerport St. 15:16 > Göteborg Centralstation 19:05, 21 stops, from: denmark 804 + sweden 1090
+    Østerport St. 15:16 > Göteborg C 19:05, 21 stops, from: denmark 804
+    Østerport stasjon 15:16 > Göteborg Centralstation 19:05, 21 stops, from: norway ?
+    Köpenhamn Österport 15:16 > Göteborg Centralstation 19:05, 21 stops, from: sweden 1090
+
+saturday: Østerport St. 16:16 > Göteborg Centralstation 20:05, 21 stops, from: denmark 804 + sweden 1098
+    Østerport St. 16:16 > Göteborg C 20:05, 21 stops, from: denmark 804
+    Østerport stasjon 16:16 > Göteborg Centralstation 20:05, 21 stops, from: norway ?
+    Köpenhamn Österport 16:16 > Göteborg Centralstation 20:05, 21 stops, from: sweden 1098
+
+saturday: Østerport St. 17:19 > Göteborg Centralstation 21:05, 21 stops, from: denmark 804 + sweden 1106
+    Østerport St. 17:19 > Göteborg C 21:05, 21 stops, from: denmark 804
+    Østerport stasjon 17:19 > Göteborg Centralstation 21:05, 21 stops, from: norway ?
+    Köpenhamn Österport 17:19 > Göteborg Centralstation 21:05, 21 stops, from: sweden 1106
+
+saturday: Østerport St. 18:19 > Göteborg Centralstation 22:05, 21 stops, from: denmark 804 + sweden 1114
+    Østerport St. 18:19 > Göteborg C 22:05, 21 stops, from: denmark 804
+    Østerport stasjon 18:19 > Göteborg Centralstation 22:05, 21 stops, from: norway ?
+    Köpenhamn Österport 18:19 > Göteborg Centralstation 22:05, 21 stops, from: sweden 1114
+
+saturday: Østerport St. 19:19 > Göteborg Centralstation 23:05, 21 stops, from: denmark 804 + sweden 1122
+    Østerport St. 19:19 > Göteborg C 23:05, 21 stops, from: denmark 804
+    Østerport stasjon 19:19 > Göteborg Centralstation 23:05, 21 stops, from: norway ?
+    Köpenhamn Österport 19:19 > Göteborg Centralstation 23:05, 21 stops, from: sweden 1122
+
+saturday: Østerport St. 20:19 > Göteborg Centralstation 24:05, 21 stops, from: denmark 804 + sweden 1130
+    Østerport St. 20:19 > Göteborg C 24:05, 21 stops, from: denmark 804
+    Østerport stasjon 20:19 > Göteborg Centralstation 24:05, 21 stops, from: norway ?
+    Köpenhamn Österport 20:19 > Göteborg Centralstation 24:05, 21 stops, from: sweden 1130
+
+saturday: Østerport St. 21:19 > Göteborg Centralstation 25:05, 21 stops, from: denmark 804 + sweden 1138
+    Østerport St. 21:19 > Göteborg C 25:05, 21 stops, from: denmark 804
+    Østerport stasjon 21:19 > Göteborg Centralstation 25:05, 21 stops, from: norway ?
+    Köpenhamn Österport 21:19 > Göteborg Centralstation 25:05, 21 stops, from: sweden 1138
+
+saturday: Göteborg Centralstation 6:55 > Østerport St. 10:37, 21 stops, from: sweden 1047 + denmark 804
+    Göteborg C 6:55 > Østerport St. 10:37, 21 stops, from: denmark 804
+    Göteborg Centralstation 6:55 > Østerport stasjon 10:37, 21 stops, from: norway ?
+    Göteborg Centralstation 6:55 > Köpenhamn Österport 10:37, 21 stops, from: sweden 1047
+
+saturday: Göteborg Centralstation 7:55 > Østerport St. 11:37, 21 stops, from: sweden 1055 + denmark 804
+    Göteborg C 7:55 > Østerport St. 11:37, 21 stops, from: denmark 804
+    Göteborg Centralstation 7:55 > Østerport stasjon 11:37, 21 stops, from: norway ?
+    Göteborg Centralstation 7:55 > Köpenhamn Österport 11:37, 21 stops, from: sweden 1055
+
+saturday: Göteborg Centralstation 8:55 > Østerport St. 12:37, 21 stops, from: sweden 1063 + denmark 804
+    Göteborg C 8:55 > Østerport St. 12:37, 21 stops, from: denmark 804
+    Göteborg Centralstation 8:55 > Østerport stasjon 12:37, 21 stops, from: norway ?
+    Göteborg Centralstation 8:55 > Köpenhamn Österport 12:37, 21 stops, from: sweden 1063
+
+saturday: Göteborg Centralstation 9:55 > Østerport St. 13:37, 21 stops, from: sweden 1071 + denmark 804
+    Göteborg C 9:55 > Østerport St. 13:37, 21 stops, from: denmark 804
+    Göteborg Centralstation 9:55 > Østerport stasjon 13:37, 21 stops, from: norway ?
+    Göteborg Centralstation 9:55 > Köpenhamn Österport 13:37, 21 stops, from: sweden 1071
+
+saturday: Göteborg Centralstation 10:55 > Østerport St. 14:37, 21 stops, from: sweden 1079 + denmark 804
+    Göteborg C 10:55 > Østerport St. 14:37, 21 stops, from: denmark 804
+    Göteborg Centralstation 10:55 > Østerport stasjon 14:37, 21 stops, from: norway ?
+    Göteborg Centralstation 10:55 > Köpenhamn Österport 14:37, 21 stops, from: sweden 1079
+
+saturday: Göteborg Centralstation 11:55 > Østerport St. 15:37, 21 stops, from: sweden 1087 + denmark 804
+    Göteborg C 11:55 > Østerport St. 15:37, 21 stops, from: denmark 804
+    Göteborg Centralstation 11:55 > Østerport stasjon 15:37, 21 stops, from: norway ?
+    Göteborg Centralstation 11:55 > Köpenhamn Österport 15:37, 21 stops, from: sweden 1087
+
+saturday: Göteborg Centralstation 12:55 > Østerport St. 16:37, 21 stops, from: sweden 1095 + denmark 804
+    Göteborg C 12:55 > Østerport St. 16:37, 21 stops, from: denmark 804
+    Göteborg Centralstation 12:55 > Østerport stasjon 16:37, 21 stops, from: norway ?
+    Göteborg Centralstation 12:55 > Köpenhamn Österport 16:37, 21 stops, from: sweden 1095
+
+saturday: Göteborg Centralstation 13:55 > Østerport St. 17:37, 21 stops, from: sweden 1103 + denmark 804
+    Göteborg C 13:55 > Østerport St. 17:37, 21 stops, from: denmark 804
+    Göteborg Centralstation 13:55 > Østerport stasjon 17:37, 21 stops, from: norway ?
+    Göteborg Centralstation 13:55 > Köpenhamn Österport 17:37, 21 stops, from: sweden 1103
+
+saturday: Göteborg Centralstation 14:55 > Østerport St. 18:37, 21 stops, from: sweden 1111 + denmark 804
+    Göteborg C 14:55 > Østerport St. 18:37, 21 stops, from: denmark 804
+    Göteborg Centralstation 14:55 > Østerport stasjon 18:37, 21 stops, from: norway ?
+    Göteborg Centralstation 14:55 > Köpenhamn Österport 18:37, 21 stops, from: sweden 1111
+
+saturday: Göteborg Centralstation 15:55 > Østerport St. 19:37, 21 stops, from: sweden 1119 + denmark 804
+    Göteborg C 15:55 > Østerport St. 19:37, 21 stops, from: denmark 804
+    Göteborg Centralstation 15:55 > Østerport stasjon 19:37, 21 stops, from: norway ?
+    Göteborg Centralstation 15:55 > Köpenhamn Österport 19:37, 21 stops, from: sweden 1119
+
+saturday: Göteborg Centralstation 16:55 > Østerport St. 20:37, 21 stops, from: sweden 1127 + denmark 804
+    Göteborg C 16:55 > Østerport St. 20:37, 21 stops, from: denmark 804
+    Göteborg Centralstation 16:55 > Østerport stasjon 20:37, 21 stops, from: norway ?
+    Göteborg Centralstation 16:55 > Köpenhamn Österport 20:37, 21 stops, from: sweden 1127
+
+saturday: Göteborg Centralstation 17:55 > Østerport St. 21:37, 21 stops, from: sweden 1135 + denmark 804
+    Göteborg C 17:55 > Østerport St. 21:37, 21 stops, from: denmark 804
+    Göteborg Centralstation 17:55 > Østerport stasjon 21:37, 21 stops, from: norway ?
+    Göteborg Centralstation 17:55 > Köpenhamn Österport 21:37, 21 stops, from: sweden 1135
+
+saturday: Göteborg Centralstation 18:55 > Østerport St. 22:37, 21 stops, from: sweden 1143 + denmark 804
+    Göteborg C 18:55 > Østerport St. 22:37, 21 stops, from: denmark 804
+    Göteborg Centralstation 18:55 > Østerport stasjon 22:37, 21 stops, from: norway ?
+    Göteborg Centralstation 18:55 > Köpenhamn Österport 22:37, 21 stops, from: sweden 1143
+
+saturday: Göteborg Centralstation 19:55 > København H 23:28, 19 stops, from: sweden 1151 + denmark 804
+    Göteborg C 19:55 > København H 23:28, 19 stops, from: denmark 804
+    Göteborg Centralstation 19:55 > København H 23:28, 19 stops, from: norway ?
+    Göteborg Centralstation 19:55 > Köpenhamn H 23:28, 19 stops, from: sweden 1151
+
+saturday: Østerport St. 22:16 > Halmstad Centralstation 24:47, 16 stops, from: denmark 804 + sweden 1146
+    Østerport St. 22:16 > Halmstad Centralstation 24:47, 16 stops, from: denmark 804
+    Østerport stasjon 22:16 > Halmstad Centralstation 24:47, 16 stops, from: norway ?
+    Köpenhamn Österport 22:16 > Halmstad Centralstation 24:47, 16 stops, from: sweden 1146
+
+saturday: Halmstad Centralstation 6:13 > Østerport St. 8:37, 16 stops, from: sweden 1031 + denmark 804
+    Halmstad Centralstation 6:13 > Østerport St. 8:37, 16 stops, from: denmark 804
+    Halmstad Centralstation 6:13 > Østerport stasjon 8:37, 16 stops, from: norway ?
+    Halmstad Centralstation 6:13 > Köpenhamn Österport 8:37, 16 stops, from: sweden 1031
+
+saturday: Halmstad Centralstation 7:13 > Østerport St. 9:37, 16 stops, from: sweden 1039 + denmark 804
+    Halmstad Centralstation 7:13 > Østerport St. 9:37, 16 stops, from: denmark 804
+    Halmstad Centralstation 7:13 > Østerport stasjon 9:37, 16 stops, from: norway ?
+    Halmstad Centralstation 7:13 > Köpenhamn Österport 9:37, 16 stops, from: sweden 1039
+
+saturday: Göteborg Centralstation 20:55 > Malmö Hyllie station 23:57, 15 stops, from: sweden 11159
+    Göteborg C 20:55 > Hyllie St. 23:57, 15 stops, from: denmark 804
+    Göteborg Centralstation 20:55 > Hyllie station 23:57, 15 stops, from: norway ?
+    Göteborg Centralstation 20:55 > Malmö Hyllie station 23:57, 15 stops, from: sweden 11159
+
+saturday: Innsbruck Hbf 18:31 > Malmö C 40:15, 12 stops, from: denmark 083
+    Innsbruck Hbf 18:31 > Malmö C 40:15, 12 stops, from: denmark 083
+    Innsbruck Hauptbahnhof 18:31 > Malmö Centralstation 40:15, 12 stops, from: norway NT
+    Innsbruck Hbf 18:31 > Malmö Centralstation 40:15, 12 stops, from: sweden 304
+
+saturday: København H 6:18 > Oslo S 13:16, 12 stops, from: denmark 083 + sweden 30 + denmark 083 + norway IC
+    København H 6:18 > Oslo S 13:16, 12 stops, from: denmark 083
+    København H 6:18 > Oslo S 13:16, 12 stops, from: norway IC
+    Köpenhamn H 6:18 > Oslo S 13:16, 12 stops, from: sweden 30
+
+saturday: Oslo S 14:49 > København H 21:47, 12 stops, from: norway IC + denmark 083 + sweden 31 + denmark 083
+    Oslo S 14:49 > København H 21:47, 12 stops, from: denmark 083
+    Oslo S 14:49 > København H 21:47, 12 stops, from: norway IC
+    Oslo S 14:49 > Köpenhamn H 21:47, 12 stops, from: sweden 31
+
+saturday: Østerport St. 12:49 > Helsingborg Centralstation 14:24, 12 stops, from: denmark 804 + sweden 1070
+    Østerport St. 12:49 > Helsingborg C 14:24, 12 stops, from: denmark 804
+    Østerport stasjon 12:49 > Helsingborg Centralstation 14:24, 12 stops, from: norway ?
+    Köpenhamn Österport 12:49 > Helsingborg Centralstation 14:24, 12 stops, from: sweden 1070
+
+saturday: Østerport St. 13:49 > Helsingborg Centralstation 15:24, 12 stops, from: denmark 804 + sweden 1078
+    Østerport St. 13:49 > Helsingborg C 15:24, 12 stops, from: denmark 804
+    Østerport stasjon 13:49 > Helsingborg Centralstation 15:24, 12 stops, from: norway ?
+    Köpenhamn Österport 13:49 > Helsingborg Centralstation 15:24, 12 stops, from: sweden 1078
+
+saturday: Østerport St. 14:49 > Helsingborg Centralstation 16:24, 12 stops, from: denmark 804 + sweden 1086
+    Østerport St. 14:49 > Helsingborg C 16:24, 12 stops, from: denmark 804
+    Østerport stasjon 14:49 > Helsingborg Centralstation 16:24, 12 stops, from: norway ?
+    Köpenhamn Österport 14:49 > Helsingborg Centralstation 16:24, 12 stops, from: sweden 1086
+
+saturday: Østerport St. 15:49 > Helsingborg Centralstation 17:24, 12 stops, from: denmark 804 + sweden 1094
+    Østerport St. 15:49 > Helsingborg C 17:24, 12 stops, from: denmark 804
+    Østerport stasjon 15:49 > Helsingborg Centralstation 17:24, 12 stops, from: norway ?
+    Köpenhamn Österport 15:49 > Helsingborg Centralstation 17:24, 12 stops, from: sweden 1094
+
+saturday: Østerport St. 23:16 > Helsingborg Centralstation 24:54, 12 stops, from: denmark 804 + sweden 1154
+    Østerport St. 23:16 > Helsingborg C 24:54, 12 stops, from: denmark 804
+    Østerport stasjon 23:16 > Helsingborg Centralstation 24:54, 12 stops, from: norway ?
+    Köpenhamn Österport 23:16 > Helsingborg Centralstation 24:54, 12 stops, from: sweden 1154
+
+saturday: Helsingborg Centralstation 6:06 > Østerport St. 7:37, 12 stops, from: sweden 1023 + denmark 804
+    Helsingborg C 6:06 > Østerport St. 7:37, 12 stops, from: denmark 804
+    Helsingborg Centralstation 6:06 > Østerport stasjon 7:37, 12 stops, from: norway ?
+    Helsingborg Centralstation 6:06 > Köpenhamn Österport 7:37, 12 stops, from: sweden 1023
+
+saturday: Helsingborg Centralstation 9:36 > Østerport St. 11:07, 12 stops, from: sweden 1051 + denmark 804
+    Helsingborg C 9:36 > Østerport St. 11:07, 12 stops, from: denmark 804
+    Helsingborg Centralstation 9:36 > Østerport stasjon 11:07, 12 stops, from: norway ?
+    Helsingborg Centralstation 9:36 > Köpenhamn Österport 11:07, 12 stops, from: sweden 1051
+
+saturday: Helsingborg Centralstation 15:36 > Østerport St. 17:07, 12 stops, from: sweden 1099 + denmark 804
+    Helsingborg C 15:36 > Østerport St. 17:07, 12 stops, from: denmark 804
+    Helsingborg Centralstation 15:36 > Østerport stasjon 17:07, 12 stops, from: norway ?
+    Helsingborg Centralstation 15:36 > Köpenhamn Österport 17:07, 12 stops, from: sweden 1099
+
+saturday: Helsingborg Centralstation 16:36 > Østerport St. 18:07, 12 stops, from: sweden 1107 + denmark 804
+    Helsingborg C 16:36 > Østerport St. 18:07, 12 stops, from: denmark 804
+    Helsingborg Centralstation 16:36 > Østerport stasjon 18:07, 12 stops, from: norway ?
+    Helsingborg Centralstation 16:36 > Köpenhamn Österport 18:07, 12 stops, from: sweden 1107
+
+saturday: Helsingborg Centralstation 17:36 > Østerport St. 19:07, 12 stops, from: sweden 1115 + denmark 804
+    Helsingborg C 17:36 > Østerport St. 19:07, 12 stops, from: denmark 804
+    Helsingborg Centralstation 17:36 > Østerport stasjon 19:07, 12 stops, from: norway ?
+    Helsingborg Centralstation 17:36 > Köpenhamn Österport 19:07, 12 stops, from: sweden 1115
+
+saturday: Göteborg Centralstation 21:55 > Helsingborg Centralstation 23:59, 11 stops, from: sweden 11167
+    Göteborg C 21:55 > Helsingborg C 23:59, 11 stops, from: denmark 804
+    Göteborg Centralstation 21:55 > Helsingborg Centralstation 23:59, 11 stops, from: norway ?
+    Göteborg Centralstation 21:55 > Helsingborg Centralstation 23:59, 11 stops, from: sweden 11167
+
+saturday: Lund Centralstation 4:38 > Østerport St. 5:37, 10 stops, from: sweden 1007 + denmark 804
+    Lund C 4:38 > Østerport St. 5:37, 10 stops, from: denmark 804
+    Lund Centralstation 4:38 > Østerport stasjon 5:37, 10 stops, from: norway ?
+    Lund Centralstation 4:38 > Köpenhamn Österport 5:37, 10 stops, from: sweden 1007
+
+saturday: Lund Centralstation 5:38 > Østerport St. 6:37, 10 stops, from: sweden 1015 + denmark 804
+    Lund C 5:38 > Østerport St. 6:37, 10 stops, from: denmark 804
+    Lund Centralstation 5:38 > Østerport stasjon 6:37, 10 stops, from: norway ?
+    Lund Centralstation 5:38 > Köpenhamn Österport 6:37, 10 stops, from: sweden 1015
+
+saturday: Helsingborg Centralstation 6:01 > Göteborg Centralstation 8:05, 10 stops, from: sweden 11002
+    Helsingborg C 6:01 > Göteborg C 8:05, 10 stops, from: denmark 804
+    Helsingborg Centralstation 6:01 > Göteborg Centralstation 8:05, 10 stops, from: norway ?
+    Helsingborg Centralstation 6:01 > Göteborg Centralstation 8:05, 10 stops, from: sweden 11002
+
+saturday: Stockholm Centralstation 9:05 > København H 15:07, 10 stops, from: sweden 311 + denmark 083 | Stockholm Centralstation 9:05 > Malmö Centralstation 14:10, 10 stops, from: sweden 3941
+    NOT JOINED, run apart: Stockholm Centralstation 9:05 > Malmö Centralstation 14:10, 10 stops, from: sweden 3941
+    NOT JOINED, run apart: Stockholm Centralstation 9:05 > Malmö Centralstation 14:10, 10 stops, from: norway IC
+    Stockholm C 9:05 > København H 15:07, 10 stops, from: denmark 083
+    Stockholm Centralstation 9:05 > København H 15:07, 10 stops, from: norway IC
+    Stockholm Centralstation 9:05 > Malmö Centralstation 14:10, 10 stops, from: norway IC
+    Stockholm Centralstation 9:05 > Köpenhamn H 15:07, 10 stops, from: sweden 311
+    Stockholm Centralstation 9:05 > Malmö Centralstation 14:10, 10 stops, from: sweden 3941
+
+saturday: København H 16:04 > Stockholm Centralstation 22:17, 9 stops, from: denmark 083 + sweden 312
+    København H 16:04 > Stockholm C 22:17, 9 stops, from: denmark 083
+    København H 16:04 > Stockholm Centralstation 22:17, 9 stops, from: norway IC
+    Köpenhamn H 16:04 > Stockholm Centralstation 22:17, 9 stops, from: sweden 312
+
+saturday: København H 24:26 > Lund Centralstation 25:22, 8 stops, from: denmark 804 + sweden 1162
+    København H 24:26 > Lund C 25:22, 8 stops, from: denmark 804
+    København H 24:26 > Lund Centralstation 25:22, 8 stops, from: norway ?
+    Köpenhamn H 24:26 > Lund Centralstation 25:22, 8 stops, from: sweden 1162
+
+saturday: Halmstad Centralstation 5:54 > Göteborg Centralstation 7:05, 7 stops, from: sweden 20154
+    Halmstad Centralstation 5:54 > Göteborg C 7:05, 7 stops, from: denmark 804
+    Halmstad Centralstation 5:54 > Göteborg Centralstation 7:05, 7 stops, from: norway ?
+    Halmstad Centralstation 5:54 > Göteborg Centralstation 7:05, 7 stops, from: sweden 20154
+
+sunday: Østerport St. 5:19 > Göteborg Centralstation 9:05, 21 stops, from: denmark 804 + sweden 1010
+    Østerport St. 5:19 > Göteborg C 9:05, 21 stops, from: denmark 804
+    Østerport stasjon 5:19 > Göteborg Centralstation 9:05, 21 stops, from: norway ?
+    Köpenhamn Österport 5:19 > Göteborg Centralstation 9:05, 21 stops, from: sweden 1010
+
+sunday: Østerport St. 6:19 > Göteborg Centralstation 10:05, 21 stops, from: denmark 804 + sweden 1018
+    Østerport St. 6:19 > Göteborg C 10:05, 21 stops, from: denmark 804
+    Østerport stasjon 6:19 > Göteborg Centralstation 10:05, 21 stops, from: norway ?
+    Köpenhamn Österport 6:19 > Göteborg Centralstation 10:05, 21 stops, from: sweden 1018
+
+sunday: Østerport St. 7:19 > Göteborg Centralstation 11:05, 21 stops, from: denmark 804 + sweden 1026
+    Østerport St. 7:19 > Göteborg C 11:05, 21 stops, from: denmark 804
+    Østerport stasjon 7:19 > Göteborg Centralstation 11:05, 21 stops, from: norway ?
+    Köpenhamn Österport 7:19 > Göteborg Centralstation 11:05, 21 stops, from: sweden 1026
+
+sunday: Østerport St. 8:19 > Göteborg Centralstation 12:05, 21 stops, from: denmark 804 + sweden 1034
+    Østerport St. 8:19 > Göteborg C 12:05, 21 stops, from: denmark 804
+    Østerport stasjon 8:19 > Göteborg Centralstation 12:05, 21 stops, from: norway ?
+    Köpenhamn Österport 8:19 > Göteborg Centralstation 12:05, 21 stops, from: sweden 1034
+
+sunday: Østerport St. 9:19 > Göteborg Centralstation 13:05, 21 stops, from: denmark 804 + sweden 1042
+    Østerport St. 9:19 > Göteborg C 13:05, 21 stops, from: denmark 804
+    Østerport stasjon 9:19 > Göteborg Centralstation 13:05, 21 stops, from: norway ?
+    Köpenhamn Österport 9:19 > Göteborg Centralstation 13:05, 21 stops, from: sweden 1042
+
+sunday: Østerport St. 10:19 > Göteborg Centralstation 14:05, 21 stops, from: denmark 804 + sweden 1050
+    Østerport St. 10:19 > Göteborg C 14:05, 21 stops, from: denmark 804
+    Østerport stasjon 10:19 > Göteborg Centralstation 14:05, 21 stops, from: norway ?
+    Köpenhamn Österport 10:19 > Göteborg Centralstation 14:05, 21 stops, from: sweden 1050
+
+sunday: Østerport St. 11:19 > Göteborg Centralstation 15:05, 21 stops, from: denmark 804 + sweden 1058
+    Østerport St. 11:19 > Göteborg C 15:05, 21 stops, from: denmark 804
+    Østerport stasjon 11:19 > Göteborg Centralstation 15:05, 21 stops, from: norway ?
+    Köpenhamn Österport 11:19 > Göteborg Centralstation 15:05, 21 stops, from: sweden 1058
+
+sunday: Østerport St. 12:19 > Göteborg Centralstation 16:05, 21 stops, from: denmark 804 + sweden 1066
+    Østerport St. 12:19 > Göteborg C 16:05, 21 stops, from: denmark 804
+    Østerport stasjon 12:19 > Göteborg Centralstation 16:05, 21 stops, from: norway ?
+    Köpenhamn Österport 12:19 > Göteborg Centralstation 16:05, 21 stops, from: sweden 1066
+
+sunday: Østerport St. 13:19 > Göteborg Centralstation 17:05, 21 stops, from: denmark 804 + sweden 1074
+    Østerport St. 13:19 > Göteborg C 17:05, 21 stops, from: denmark 804
+    Østerport stasjon 13:19 > Göteborg Centralstation 17:05, 21 stops, from: norway ?
+    Köpenhamn Österport 13:19 > Göteborg Centralstation 17:05, 21 stops, from: sweden 1074
+
+sunday: Østerport St. 14:16 > Göteborg Centralstation 18:05, 21 stops, from: denmark 804 + sweden 1082
+    Østerport St. 14:16 > Göteborg C 18:05, 21 stops, from: denmark 804
+    Østerport stasjon 14:16 > Göteborg Centralstation 18:05, 21 stops, from: norway ?
+    Köpenhamn Österport 14:16 > Göteborg Centralstation 18:05, 21 stops, from: sweden 1082
+
+sunday: Østerport St. 15:16 > Göteborg Centralstation 19:05, 21 stops, from: denmark 804 + sweden 1090
+    Østerport St. 15:16 > Göteborg C 19:05, 21 stops, from: denmark 804
+    Østerport stasjon 15:16 > Göteborg Centralstation 19:05, 21 stops, from: norway ?
+    Köpenhamn Österport 15:16 > Göteborg Centralstation 19:05, 21 stops, from: sweden 1090
+
+sunday: Østerport St. 16:16 > Göteborg Centralstation 20:05, 21 stops, from: denmark 804 + sweden 1098
+    Østerport St. 16:16 > Göteborg C 20:05, 21 stops, from: denmark 804
+    Østerport stasjon 16:16 > Göteborg Centralstation 20:05, 21 stops, from: norway ?
+    Köpenhamn Österport 16:16 > Göteborg Centralstation 20:05, 21 stops, from: sweden 1098
+
+sunday: Østerport St. 17:19 > Göteborg Centralstation 21:05, 21 stops, from: denmark 804 + sweden 1106
+    Østerport St. 17:19 > Göteborg C 21:05, 21 stops, from: denmark 804
+    Østerport stasjon 17:19 > Göteborg Centralstation 21:05, 21 stops, from: norway ?
+    Köpenhamn Österport 17:19 > Göteborg Centralstation 21:05, 21 stops, from: sweden 1106
+
+sunday: Østerport St. 18:19 > Göteborg Centralstation 22:05, 21 stops, from: denmark 804 + sweden 1114
+    Østerport St. 18:19 > Göteborg C 22:05, 21 stops, from: denmark 804
+    Østerport stasjon 18:19 > Göteborg Centralstation 22:05, 21 stops, from: norway ?
+    Köpenhamn Österport 18:19 > Göteborg Centralstation 22:05, 21 stops, from: sweden 1114
+
+sunday: Østerport St. 19:19 > Göteborg Centralstation 23:05, 21 stops, from: denmark 804 + sweden 1122
+    Østerport St. 19:19 > Göteborg C 23:05, 21 stops, from: denmark 804
+    Østerport stasjon 19:19 > Göteborg Centralstation 23:05, 21 stops, from: norway ?
+    Köpenhamn Österport 19:19 > Göteborg Centralstation 23:05, 21 stops, from: sweden 1122
+
+sunday: Østerport St. 20:19 > Göteborg Centralstation 24:05, 21 stops, from: denmark 804 + sweden 1130
+    Østerport St. 20:19 > Göteborg C 24:05, 21 stops, from: denmark 804
+    Østerport stasjon 20:19 > Göteborg Centralstation 24:05, 21 stops, from: norway ?
+    Köpenhamn Österport 20:19 > Göteborg Centralstation 24:05, 21 stops, from: sweden 1130
+
+sunday: Göteborg Centralstation 6:55 > Østerport St. 10:37, 21 stops, from: sweden 1047 + denmark 804
+    Göteborg C 6:55 > Østerport St. 10:37, 21 stops, from: denmark 804
+    Göteborg Centralstation 6:55 > Østerport stasjon 10:37, 21 stops, from: norway ?
+    Göteborg Centralstation 6:55 > Köpenhamn Österport 10:37, 21 stops, from: sweden 1047
+
+sunday: Göteborg Centralstation 7:55 > Østerport St. 11:37, 21 stops, from: sweden 1055 + denmark 804
+    Göteborg C 7:55 > Østerport St. 11:37, 21 stops, from: denmark 804
+    Göteborg Centralstation 7:55 > Østerport stasjon 11:37, 21 stops, from: norway ?
+    Göteborg Centralstation 7:55 > Köpenhamn Österport 11:37, 21 stops, from: sweden 1055
+
+sunday: Göteborg Centralstation 8:55 > Østerport St. 12:37, 21 stops, from: sweden 1063 + denmark 804
+    Göteborg C 8:55 > Østerport St. 12:37, 21 stops, from: denmark 804
+    Göteborg Centralstation 8:55 > Østerport stasjon 12:37, 21 stops, from: norway ?
+    Göteborg Centralstation 8:55 > Köpenhamn Österport 12:37, 21 stops, from: sweden 1063
+
+sunday: Göteborg Centralstation 9:55 > Østerport St. 13:37, 21 stops, from: sweden 1071 + denmark 804
+    Göteborg C 9:55 > Østerport St. 13:37, 21 stops, from: denmark 804
+    Göteborg Centralstation 9:55 > Østerport stasjon 13:37, 21 stops, from: norway ?
+    Göteborg Centralstation 9:55 > Köpenhamn Österport 13:37, 21 stops, from: sweden 1071
+
+sunday: Göteborg Centralstation 10:55 > Østerport St. 14:37, 21 stops, from: sweden 1079 + denmark 804
+    Göteborg C 10:55 > Østerport St. 14:37, 21 stops, from: denmark 804
+    Göteborg Centralstation 10:55 > Østerport stasjon 14:37, 21 stops, from: norway ?
+    Göteborg Centralstation 10:55 > Köpenhamn Österport 14:37, 21 stops, from: sweden 1079
+
+sunday: Göteborg Centralstation 11:55 > Østerport St. 15:37, 21 stops, from: sweden 1087 + denmark 804
+    Göteborg C 11:55 > Østerport St. 15:37, 21 stops, from: denmark 804
+    Göteborg Centralstation 11:55 > Østerport stasjon 15:37, 21 stops, from: norway ?
+    Göteborg Centralstation 11:55 > Köpenhamn Österport 15:37, 21 stops, from: sweden 1087
+
+sunday: Göteborg Centralstation 12:55 > Østerport St. 16:37, 21 stops, from: sweden 1095 + denmark 804
+    Göteborg C 12:55 > Østerport St. 16:37, 21 stops, from: denmark 804
+    Göteborg Centralstation 12:55 > Østerport stasjon 16:37, 21 stops, from: norway ?
+    Göteborg Centralstation 12:55 > Köpenhamn Österport 16:37, 21 stops, from: sweden 1095
+
+sunday: Göteborg Centralstation 13:55 > Østerport St. 17:37, 21 stops, from: sweden 1103 + denmark 804
+    Göteborg C 13:55 > Østerport St. 17:37, 21 stops, from: denmark 804
+    Göteborg Centralstation 13:55 > Østerport stasjon 17:37, 21 stops, from: norway ?
+    Göteborg Centralstation 13:55 > Köpenhamn Österport 17:37, 21 stops, from: sweden 1103
+
+sunday: Göteborg Centralstation 14:55 > Østerport St. 18:37, 21 stops, from: sweden 1111 + denmark 804
+    Göteborg C 14:55 > Østerport St. 18:37, 21 stops, from: denmark 804
+    Göteborg Centralstation 14:55 > Østerport stasjon 18:37, 21 stops, from: norway ?
+    Göteborg Centralstation 14:55 > Köpenhamn Österport 18:37, 21 stops, from: sweden 1111
+
+sunday: Göteborg Centralstation 15:55 > Østerport St. 19:37, 21 stops, from: sweden 1119 + denmark 804
+    Göteborg C 15:55 > Østerport St. 19:37, 21 stops, from: denmark 804
+    Göteborg Centralstation 15:55 > Østerport stasjon 19:37, 21 stops, from: norway ?
+    Göteborg Centralstation 15:55 > Köpenhamn Österport 19:37, 21 stops, from: sweden 1119
+
+sunday: Göteborg Centralstation 16:55 > Østerport St. 20:37, 21 stops, from: sweden 1127 + denmark 804
+    Göteborg C 16:55 > Østerport St. 20:37, 21 stops, from: denmark 804
+    Göteborg Centralstation 16:55 > Østerport stasjon 20:37, 21 stops, from: norway ?
+    Göteborg Centralstation 16:55 > Köpenhamn Österport 20:37, 21 stops, from: sweden 1127
+
+sunday: Göteborg Centralstation 17:55 > Østerport St. 21:37, 21 stops, from: sweden 1135 + denmark 804
+    Göteborg C 17:55 > Østerport St. 21:37, 21 stops, from: denmark 804
+    Göteborg Centralstation 17:55 > Østerport stasjon 21:37, 21 stops, from: norway ?
+    Göteborg Centralstation 17:55 > Köpenhamn Österport 21:37, 21 stops, from: sweden 1135
+
+sunday: Göteborg Centralstation 18:55 > Østerport St. 22:37, 21 stops, from: sweden 1143 + denmark 804
+    Göteborg C 18:55 > Østerport St. 22:37, 21 stops, from: denmark 804
+    Göteborg Centralstation 18:55 > Østerport stasjon 22:37, 21 stops, from: norway ?
+    Göteborg Centralstation 18:55 > Köpenhamn Österport 22:37, 21 stops, from: sweden 1143
+
+sunday: Göteborg Centralstation 19:55 > København H 23:28, 19 stops, from: sweden 1151 + denmark 804
+    Göteborg C 19:55 > København H 23:28, 19 stops, from: denmark 804
+    Göteborg Centralstation 19:55 > København H 23:28, 19 stops, from: norway ?
+    Göteborg Centralstation 19:55 > Köpenhamn H 23:28, 19 stops, from: sweden 1151
+
+sunday: Østerport St. 21:19 > Halmstad Centralstation 23:47, 16 stops, from: denmark 804 + sweden 1138
+    Østerport St. 21:19 > Halmstad Centralstation 23:47, 16 stops, from: denmark 804
+    Østerport stasjon 21:19 > Halmstad Centralstation 23:47, 16 stops, from: norway ?
+    Köpenhamn Österport 21:19 > Halmstad Centralstation 23:47, 16 stops, from: sweden 1138
+
+sunday: Østerport St. 22:16 > Halmstad Centralstation 24:56, 16 stops, from: denmark 804 + sweden 1146
+    Østerport St. 22:16 > Halmstad Centralstation 24:56, 16 stops, from: denmark 804
+    Østerport stasjon 22:16 > Halmstad Centralstation 24:56, 16 stops, from: norway ?
+    Köpenhamn Österport 22:16 > Halmstad Centralstation 24:56, 16 stops, from: sweden 1146
+
+sunday: Halmstad Centralstation 6:13 > Østerport St. 8:37, 16 stops, from: sweden 1031 + denmark 804
+    Halmstad Centralstation 6:13 > Østerport St. 8:37, 16 stops, from: denmark 804
+    Halmstad Centralstation 6:13 > Østerport stasjon 8:37, 16 stops, from: norway ?
+    Halmstad Centralstation 6:13 > Köpenhamn Österport 8:37, 16 stops, from: sweden 1031
+
+sunday: Halmstad Centralstation 7:13 > Østerport St. 9:37, 16 stops, from: sweden 1039 + denmark 804
+    Halmstad Centralstation 7:13 > Østerport St. 9:37, 16 stops, from: denmark 804
+    Halmstad Centralstation 7:13 > Østerport stasjon 9:37, 16 stops, from: norway ?
+    Halmstad Centralstation 7:13 > Köpenhamn Österport 9:37, 16 stops, from: sweden 1039
+
+sunday: Göteborg Centralstation 20:55 > Malmö Hyllie station 24:02, 15 stops, from: sweden 11159
+    Göteborg C 20:55 > Hyllie St. 24:02, 15 stops, from: denmark 804
+    Göteborg Centralstation 20:55 > Hyllie station 24:02, 15 stops, from: norway ?
+    Göteborg Centralstation 20:55 > Malmö Hyllie station 24:02, 15 stops, from: sweden 11159
+
+sunday: Østerport St. 12:49 > Helsingborg Centralstation 14:24, 12 stops, from: denmark 804 + sweden 1070
+    Østerport St. 12:49 > Helsingborg C 14:24, 12 stops, from: denmark 804
+    Østerport stasjon 12:49 > Helsingborg Centralstation 14:24, 12 stops, from: norway ?
+    Köpenhamn Österport 12:49 > Helsingborg Centralstation 14:24, 12 stops, from: sweden 1070
+
+sunday: Østerport St. 13:49 > Helsingborg Centralstation 15:24, 12 stops, from: denmark 804 + sweden 1078
+    Østerport St. 13:49 > Helsingborg C 15:24, 12 stops, from: denmark 804
+    Østerport stasjon 13:49 > Helsingborg Centralstation 15:24, 12 stops, from: norway ?
+    Köpenhamn Österport 13:49 > Helsingborg Centralstation 15:24, 12 stops, from: sweden 1078
+
+sunday: Østerport St. 14:49 > Helsingborg Centralstation 16:24, 12 stops, from: denmark 804 + sweden 1086
+    Østerport St. 14:49 > Helsingborg C 16:24, 12 stops, from: denmark 804
+    Østerport stasjon 14:49 > Helsingborg Centralstation 16:24, 12 stops, from: norway ?
+    Köpenhamn Österport 14:49 > Helsingborg Centralstation 16:24, 12 stops, from: sweden 1086
+
+sunday: Østerport St. 15:49 > Helsingborg Centralstation 17:24, 12 stops, from: denmark 804 + sweden 1094
+    Østerport St. 15:49 > Helsingborg C 17:24, 12 stops, from: denmark 804
+    Østerport stasjon 15:49 > Helsingborg Centralstation 17:24, 12 stops, from: norway ?
+    Köpenhamn Österport 15:49 > Helsingborg Centralstation 17:24, 12 stops, from: sweden 1094
+
+sunday: Østerport St. 23:16 > Helsingborg Centralstation 24:54, 12 stops, from: denmark 804 + sweden 1154
+    Østerport St. 23:16 > Helsingborg C 24:54, 12 stops, from: denmark 804
+    Østerport stasjon 23:16 > Helsingborg Centralstation 24:54, 12 stops, from: norway ?
+    Köpenhamn Österport 23:16 > Helsingborg Centralstation 24:54, 12 stops, from: sweden 1154
+
+sunday: Helsingborg Centralstation 6:06 > Østerport St. 7:37, 12 stops, from: sweden 1023 + denmark 804
+    Helsingborg C 6:06 > Østerport St. 7:37, 12 stops, from: denmark 804
+    Helsingborg Centralstation 6:06 > Østerport stasjon 7:37, 12 stops, from: norway ?
+    Helsingborg Centralstation 6:06 > Köpenhamn Österport 7:37, 12 stops, from: sweden 1023
+
+sunday: Helsingborg Centralstation 9:36 > Østerport St. 11:07, 12 stops, from: sweden 1051 + denmark 804
+    Helsingborg C 9:36 > Østerport St. 11:07, 12 stops, from: denmark 804
+    Helsingborg Centralstation 9:36 > Østerport stasjon 11:07, 12 stops, from: norway ?
+    Helsingborg Centralstation 9:36 > Köpenhamn Österport 11:07, 12 stops, from: sweden 1051
+
+sunday: Helsingborg Centralstation 15:36 > Østerport St. 17:07, 12 stops, from: sweden 1099 + denmark 804
+    Helsingborg C 15:36 > Østerport St. 17:07, 12 stops, from: denmark 804
+    Helsingborg Centralstation 15:36 > Østerport stasjon 17:07, 12 stops, from: norway ?
+    Helsingborg Centralstation 15:36 > Köpenhamn Österport 17:07, 12 stops, from: sweden 1099
+
+sunday: Helsingborg Centralstation 16:36 > Østerport St. 18:07, 12 stops, from: sweden 1107 + denmark 804
+    Helsingborg C 16:36 > Østerport St. 18:07, 12 stops, from: denmark 804
+    Helsingborg Centralstation 16:36 > Østerport stasjon 18:07, 12 stops, from: norway ?
+    Helsingborg Centralstation 16:36 > Köpenhamn Österport 18:07, 12 stops, from: sweden 1107
+
+sunday: Helsingborg Centralstation 17:36 > Østerport St. 19:07, 12 stops, from: sweden 1115 + denmark 804
+    Helsingborg C 17:36 > Østerport St. 19:07, 12 stops, from: denmark 804
+    Helsingborg Centralstation 17:36 > Østerport stasjon 19:07, 12 stops, from: norway ?
+    Helsingborg Centralstation 17:36 > Köpenhamn Österport 19:07, 12 stops, from: sweden 1115
+
+sunday: Göteborg Centralstation 21:55 > Helsingborg Centralstation 23:59, 11 stops, from: sweden 11167
+    Göteborg C 21:55 > Helsingborg C 23:59, 11 stops, from: denmark 804
+    Göteborg Centralstation 21:55 > Helsingborg Centralstation 23:59, 11 stops, from: norway ?
+    Göteborg Centralstation 21:55 > Helsingborg Centralstation 23:59, 11 stops, from: sweden 11167
+
+sunday: Lund Centralstation 4:38 > Østerport St. 5:37, 10 stops, from: sweden 1007 + denmark 804
+    Lund C 4:38 > Østerport St. 5:37, 10 stops, from: denmark 804
+    Lund Centralstation 4:38 > Østerport stasjon 5:37, 10 stops, from: norway ?
+    Lund Centralstation 4:38 > Köpenhamn Österport 5:37, 10 stops, from: sweden 1007
+
+sunday: Lund Centralstation 5:38 > Østerport St. 6:37, 10 stops, from: sweden 1015 + denmark 804
+    Lund C 5:38 > Østerport St. 6:37, 10 stops, from: denmark 804
+    Lund Centralstation 5:38 > Østerport stasjon 6:37, 10 stops, from: norway ?
+    Lund Centralstation 5:38 > Köpenhamn Österport 6:37, 10 stops, from: sweden 1015
+
+sunday: Helsingborg Centralstation 6:01 > Göteborg Centralstation 8:05, 10 stops, from: sweden 11002
+    Helsingborg C 6:01 > Göteborg C 8:05, 10 stops, from: denmark 804
+    Helsingborg Centralstation 6:01 > Göteborg Centralstation 8:05, 10 stops, from: norway ?
+    Helsingborg Centralstation 6:01 > Göteborg Centralstation 8:05, 10 stops, from: sweden 11002
+
+sunday: Stockholm Centralstation 9:05 > København H 15:07, 10 stops, from: sweden 311 + denmark 083 | Stockholm Centralstation 9:05 > Malmö Centralstation 14:10, 10 stops, from: sweden 3941
+    NOT JOINED, run apart: Stockholm Centralstation 9:05 > Malmö Centralstation 14:10, 10 stops, from: sweden 3941
+    NOT JOINED, run apart: Stockholm Centralstation 9:05 > Malmö Centralstation 14:10, 10 stops, from: norway IC
+    Stockholm C 9:05 > København H 15:07, 10 stops, from: denmark 083
+    Stockholm Centralstation 9:05 > København H 15:07, 10 stops, from: norway IC
+    Stockholm Centralstation 9:05 > Malmö Centralstation 14:10, 10 stops, from: norway IC
+    Stockholm Centralstation 9:05 > Köpenhamn H 15:07, 10 stops, from: sweden 311
+    Stockholm Centralstation 9:05 > Malmö Centralstation 14:10, 10 stops, from: sweden 3941
+
+sunday: København H 16:04 > Stockholm Centralstation 22:17, 9 stops, from: denmark 083 + sweden 312
+    København H 16:04 > Stockholm C 22:17, 9 stops, from: denmark 083
+    København H 16:04 > Stockholm Centralstation 22:17, 9 stops, from: norway IC
+    Köpenhamn H 16:04 > Stockholm Centralstation 22:17, 9 stops, from: sweden 312
+
+sunday: København H 24:26 > Lund Centralstation 25:22, 8 stops, from: denmark 804 + sweden 1162
+    København H 24:26 > Lund C 25:22, 8 stops, from: denmark 804
+    København H 24:26 > Lund Centralstation 25:22, 8 stops, from: norway ?
+    Köpenhamn H 24:26 > Lund Centralstation 25:22, 8 stops, from: sweden 1162
+
+sunday: Halmstad Centralstation 5:54 > Göteborg Centralstation 7:05, 7 stops, from: sweden 20154
+    Halmstad Centralstation 5:54 > Göteborg C 7:05, 7 stops, from: denmark 804
+    Halmstad Centralstation 5:54 > Göteborg Centralstation 7:05, 7 stops, from: norway ?
+    Halmstad Centralstation 5:54 > Göteborg Centralstation 7:05, 7 stops, from: sweden 20154
+
+sunday: Malmö C 15:55 > Hamburg Hbf 21:55, 6 stops, from: denmark 083
+    Malmö C 15:55 > Hamburg Hbf 21:55, 6 stops, from: denmark 083
+    Malmö Centralstation 15:55 > Hamburg Hauptbahnhof 21:55, 6 stops, from: norway IC
+    Malmö Centralstation 15:55 > Hamburg Hbf 21:55, 6 stops, from: sweden 307
+
+sunday: Malmö C 21:55 > Berlin Hbf 31:51, 4 stops, from: denmark 083
+    Malmö C 21:55 > Berlin Hbf 31:51, 4 stops, from: denmark 083
+    Malmö Centralstation 21:55 > Berlin Hauptbahnhof 31:51, 4 stops, from: norway NT
+    Malmö Centralstation 21:55 > Berlin Hbf 31:51, 4 stops, from: sweden 301
+
+Stays open beside the whole trip, because this ride would be lost: 0

@@ -17,12 +17,28 @@ import { downloadJson, fetchDataFile, readContainerDirectory, unpackStream } fro
 const HOME = "germany";
 const LARGEST_TRIP_COUNT = 8388608;              // the engine stores trip numbers in 23 bits (engine.c: TRIP_LIMIT)
 
+// The day it is in Germany, as "2027-01-31": such texts can be compared.
+const today = () => new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Berlin" }).format(new Date());
+// A country may carry shown_until, the last day its timetable may be shown (countries.json). Afterwards the page treats it as if the site
+// had never offered it: no files are loaded, its links and groups go, and a country that was joined through it alone stands by itself.
+// Returns the keys that were taken out; index.expired keeps their names and dates for the note.
+export function takeOutExpired(index, day = today()) {
+  const gone = Object.keys(index.countries).filter((key) => index.countries[key].shown_until && index.countries[key].shown_until < day);
+  index.expired = Object.assign({}, index.expired);
+  for (const key of gone) { index.expired[key] = { name: index.countries[key].name, shownUntil: index.countries[key].shown_until }; delete index.countries[key]; }
+  const isLeft = (joined) => !joined.countries.some((key) => gone.includes(key));
+  index.links = index.links.filter(isLeft); index.groups = (index.groups || []).filter(isLeft);
+  index.sets = (index.sets || []).filter((set) => !gone.includes(set.country));
+  return gone;
+}
+
 // Reads the list of countries. Resolves to null when the site has none or it cannot be read: the page is then the German one.
 // Links and groups are only good for exactly the files they were built from. Those that do not fit are left out, and so is a
 // country that is thereby cut off from Germany. A country that never had a chain of links to Germany is offered as it is.
 export async function loadCountryIndex(manifest) {
   try {
     const index = await downloadJson("countries.json"), fitting = {};
+    takeOutExpired(index);
     // Everything but Germany's own files is packaged together with the index; only those can have changed since.
     const fits = (joined) => !joined.countries.includes(HOME) || (joined.built_for.stations === manifest.stations.identifier && Object.keys(manifest.days).every((kind) => joined.built_for.days[kind] === manifest.days[kind].file.file));
     const meant = chainsFrom(index);
@@ -120,7 +136,7 @@ export function describeCountries(index, keys, manifest, isFine) {
   const offsets = { [HOME]: 0 };
   let stationCount = manifest.stations.count;
   const parts = chosen.map((key) => { const country = index.countries[key], offset = stationCount; offsets[key] = offset; stationCount += country.stations.count; return { key, offset, stationCount: country.stations.count, stations: country.stations.file, footpaths: country.footpaths.file, days: country.days, tiles: country.tiles, isFine: typeof isFine === "function" ? Boolean(isFine(key)) : isFine }; });
-  const sets = index.sets.filter((set) => set.country in offsets && !index.setsLeftOut.has(set.key)).map((set) => { const offset = stationCount; stationCount += set.stations.count; return { key: set.key, country: set.country, offset, stationCount: set.stations.count, stations: set.stations.file, footpaths: set.footpaths ? set.footpaths.file : null, days: set.days, walks: set.walks, version: set.version }; });
+  const sets = index.sets.filter((set) => set.country in offsets && !index.setsLeftOut.has(set.key)).map((set) => { const offset = stationCount; stationCount += set.stations.count; return { key: set.key, country: set.country, offset, stationCount: set.stations.count, stations: set.stations.file, footpaths: set.footpaths ? set.footpaths.file : null, between: set.between ? set.between.file : null, days: set.days, walks: set.walks, version: set.version }; });
   const feeds = [...parts, ...sets];                 // everything with stations and trips of its own; only parts have tiles
   const areFine = parts.every((part) => part.isFine), areCoarse = !parts.some((part) => part.isFine);
   const links = index.links.filter((link) => link.countries.every((key) => key in offsets)).map((link) => Object.assign({}, link, { firstOffset: offsets[link.countries[0]], secondOffset: offsets[link.countries[1]] }));
@@ -217,11 +233,17 @@ export async function loadJoinedFootpaths(countries, homeFile, canonical) {
     const container = await containerOf(link.footpaths), from = await unpackStream(container, "source"), to = await unpackStream(container, "target"), seconds = await unpackStream(container, "seconds");
     sources.push((use) => { for (let at = 0; at < from.length; at++) use(stationOfLink(link, canonical, from[at]), stationOfLink(link, canonical, to[at]), seconds[at]); });
   }
-  // Between a set and its country, and between two sets of one country, no file may hold the walks: they are worked out here.
+  // Between a set and its country the set brings the real walks in a file of its own (each once, for both ways). Without that file,
+  // between two sets of one country, and inside a set without footpaths, they are worked out here from the positions.
   const positionsOf = async (feed) => { const container = await ofFeed(feed, containerOf(feed.stations)); return ofFeed(feed, Promise.all(["latitude_e7", "longitude_e7"].map((name) => unpackStream(container, name)))); };
   for (const [number, set] of countries.sets.entries()) {
-    const own = await positionsOf(set), others = [countries.parts.find((part) => part.key === set.country), ...countries.sets.slice(0, number).filter((other) => other.country === set.country)];
+    const part = countries.parts.find((part) => part.key === set.country), others = [...(set.between ? [] : [part]), ...countries.sets.slice(0, number).filter((other) => other.country === set.country)];
     if (!set.footpaths) others.push(set);
+    if (set.between) {
+      const container = await ofFeed(set, containerOf(set.between)), [offsets, targets, seconds] = await ofFeed(set, Promise.all(["footpath_offsets", "footpath_targets", "footpath_seconds"].map((name) => unpackStream(container, name))));
+      sources.push((use) => { for (let stop = 0; stop + 1 < offsets.length; stop++) for (let at = offsets[stop]; at < offsets[stop + 1]; at++) { const one = canonical[set.offset + stop], two = canonical[part.offset + targets[at]]; use(one, two, seconds[at]); use(two, one, seconds[at]); } });
+    }
+    const own = others.length ? await positionsOf(set) : null;
     for (const other of others) {
       const walks = walksBetween(own, other === set ? own : await positionsOf(other));
       sources.push((use) => { for (const [from, to, walk] of walks) { const one = canonical[set.offset + from], two = canonical[other.offset + to]; use(one, two, walk); if (other !== set) use(two, one, walk); } });
