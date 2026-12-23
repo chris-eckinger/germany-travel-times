@@ -43,6 +43,7 @@ After changing the dates in `select_service_days.py`, run every later command ag
 | `ticket_coverage.py` | The rule for the Deutschlandticket marker; run by itself it prints the tables of the section below. |
 | `build_service_day.py` | Packs one kind of day, for the website and for native programs. |
 | `verify_outputs.py` | Unpacks every file again and compares it with the full tables and the database. |
+| `check_update.py` | Before publishing: `python3 prep/check_update.py OLD NEW` compares a new edition of all countries with the published files and prints at most one screen: clear losses by area, and what the lost trips have in common. |
 | `write_manifest.py` | Copies the website files under names with a content hash and writes the manifest. |
 | `container.py` | Reads and writes the container format below. |
 | `examples/read_service_day.c`, `examples/read_service_day.mjs` | Read a service day from C and from JavaScript and print the same checksum as `verify_outputs.py`. |

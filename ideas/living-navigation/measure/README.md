@@ -21,3 +21,5 @@
 18. `homes.py FOLDER TILES.npz LIVE_BRANCH`: whose service gets clearly worse with a new German edition, by residents and real walks.
 19. `common.py OLD NEW [weekday ...]` (folders made by `editions.py extract`; `LAND=france` for another country): what the lost trips have in common. `STEP=5` also counts trips that only got other times; `SHOW='trait'` lists the places.
 20. `score.py LIVE FAULTY REPAIRED TILES.npz`: the list by suspicion and residents, which did not work.
+
+For updates use `prep/check_update.py`: it does the work of `editions.py compare` and `common.py` in one command.

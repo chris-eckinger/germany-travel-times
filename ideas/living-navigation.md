@@ -654,4 +654,10 @@ The trait is exactly the kind of trip the faulty rule took apart, and the places
 
 **Limits.** One known fault, in one country; the traits were chosen after the fault was known, so a new kind of fault may have a trait that is not on the list.
 
-**Open.** How map makers match objects between two editions; a ledger in which every trip of the source is either in the result or listed with the reason.
+**Accepted on 23 December and made one command.** `python3 prep/check_update.py OLD NEW` (branches, commits or folders) compares all countries and all four kinds of day with the published files, by area and by cause, and prints at most one screen. 21 countries take 101 seconds on 4 cores. For every place it says how much is really gone: Great Britain, whose doubles were taken out, loses up to 38% of the stop calls in a place with 0 to 2% gone; Straubing on Saturday evening loses 55%, 32% gone.
+
+Faults planted in the weekday of Czechia, the Netherlands and Sweden: found were all circular trips missing, half of the late trips missing and 70% of the trips of an area missing, in all three. Silent, as wanted, when nothing changed or 1% of the trips at random were missing. Missed: all trips with a ride over 90 minutes, in two of three countries (29 and 148 trips). So a fault with few trips can slip through.
+
+**Open.** How map makers match objects between two editions.
+
+**Not built: a ledger** in which every trip of the source is either in the result or listed with the reason. Trips can be left out in about ten preparation programs (in `link_countries.py` alone some 69 lines look like it), so it would need far more than a few new lines. The programs already print most of their own totals, and `check_update.py` looks at the end result.
