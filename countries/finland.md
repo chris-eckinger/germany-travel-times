@@ -125,7 +125,8 @@ Tallink writes of a bus stop 150 m from its terminal in Stockholm; the stop in t
 **To know:**
 - **Finland now brings Sweden along**, the way to Germany, and Estonia brings Finland and Sweden, Latvia all three. The page then expects 3.0 to 3.2 GB of memory instead of 1.9 to 2.4, so it warns on phones (limit 2.6) and on computers with up to 8 GB (limit 3.0). With the link to Estonia alone nothing is brought along.
 - From Germany Finland is mostly beyond 24 hours; from Hamburg about 1,600 large tiles are reached, around Mariehamn.
-- Check-in before a ship is not counted.
+- Check-in before a ship is counted since the common update of 23 December (`built/ship-check-in.json`).
+- **Germany - Finland is not joined directly.** Germany's file has one stop in Helsinki (Harbour Terminal 2) with 2 coach trips on a weekday and none on a Saturday. With a direct link the page takes Finland for joined and no longer brings Sweden along, the real way there: from Hamburg no Finnish tile was then within 24 hours, against 1,557 with Sweden and Denmark. The finished link is in commit f688e57. It can come in once the page can tell such a side link from a real way.
 - Turku is building a joint terminal: Silja is to move in March 2027, Viking Line about 2028. Then look at the berths and the table again.
 
 **Missing ships, looked for on 23 December** in Finland's national catalogue (finap.fi, service search):
