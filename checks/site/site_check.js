@@ -864,12 +864,14 @@ async function runReadyMade(sizeName, browser, memory) {
   await page.waitForTimeout(3000);
   memory.reset();
   record.packing = await page.evaluate(async (fileName) => {
-    const { encodeSums, decodeSums } = await import("./compact.js"), { settings } = await import("./settings.js");
+    const { encodeSums } = await import("./compact.js"), { decodeListFile } = await import("./listfile.js"), { settings } = await import("./settings.js");
     const bytes = await (await fetch("data/" + fileName)).arrayBuffer(), seconds = async (work) => { const from = performance.now(); const result = await work(); return [result, Number(((performance.now() - from) / 1000).toFixed(2))]; };
-    const [decoded, decodeSeconds] = await seconds(() => decodeSums(bytes, false)), [, decodeSecondsSmooth] = await seconds(() => decodeSums(bytes, true));
-    const content = { tileCount: decoded.tileCount, sums: decoded.sums, weightSum: decoded.weightSum, gaps: decoded.gaps, tolerance: settings.keptSumToleranceMinutes, toleranceShare: settings.keptSumToleranceShare, referenceCount: settings.keptSumReferenceCount, description: decoded.description };
+    const reader = await WebAssembly.compile(await (await fetch(germanyTravelTimes.manifest.prestored.reader.file)).arrayBuffer()), read = (slow) => decodeListFile(bytes, reader, germanyTravelTimes.tiles, germanyTravelTimes.tiles.mixedCount, slow);
+    const [decoded, decodeSeconds] = await seconds(() => read(false)), [, decodeSecondsSmooth] = await seconds(() => read(true));
+    const sums = Float32Array.from(decoded.sixteenths, (value) => value * decoded.weightSum / 16);
+    const content = { tileCount: decoded.tileCount, sums, weightSum: decoded.weightSum, gaps: decoded.gaps, tolerance: settings.keptSumToleranceMinutes, toleranceShare: settings.keptSumToleranceShare, referenceCount: settings.keptSumReferenceCount, description: decoded.description };
     const [packed, encodeSeconds] = await seconds(() => encodeSums(content, false)), [, encodeSecondsSmooth] = await seconds(() => encodeSums(content, true));
-    const [lossless, losslessSeconds] = await seconds(async () => new Uint8Array(await new Response(new Blob([decoded.sums]).stream().pipeThrough(new CompressionStream("deflate-raw"))).arrayBuffer()).length);
+    const [lossless, losslessSeconds] = await seconds(async () => new Uint8Array(await new Response(new Blob([sums]).stream().pipeThrough(new CompressionStream("deflate-raw"))).arrayBuffer()).length);
     return { file: fileName, readyMadeMegabytes: bytes.byteLength / 1e6, decodeSeconds, decodeSecondsSmooth, encodeSeconds, encodeSecondsSmooth, packedInThePageMegabytes: packed.length / 1e6, losslessMegabytes: lossless / 1e6, losslessSeconds };
   }, record.eastFile);
   record.packing.largestPageProcessMegabytes = memory.peak.largestPageProcessMegabytes;
@@ -1003,7 +1005,7 @@ function checkFiles() {
   // the ready-made results of the prestored lists
   const prestored = manifest.prestored || { lists: {} }, readyMadeFiles = Object.values(prestored.lists).flatMap((list) => Object.values(list.files)), readyMadeBytes = readyMadeFiles.reduce((sum, file) => sum + file.bytes, 0);
   const prestoredLists = JSON.parse(fs.readFileSync(path.join(siteFolder, "lists.json"), "utf8")).lists;
-  results.readyMade = { files: readyMadeFiles.length, megabytes: Number((readyMadeBytes / 1e6).toFixed(1)), largestMegabytes: Number((Math.max(0, ...readyMadeFiles.map((file) => file.bytes)) / 1e6).toFixed(2)), smallestMegabytes: Number((Math.min(...readyMadeFiles.map((file) => file.bytes)) / 1e6).toFixed(2)), toleranceMinutes: prestored.tolerance_minutes, toleranceShare: prestored.tolerance_share };
+  results.readyMade = { files: readyMadeFiles.length, megabytes: Number((readyMadeBytes / 1e6).toFixed(1)), largestMegabytes: Number((Math.max(0, ...readyMadeFiles.map((file) => file.bytes)) / 1e6).toFixed(2)), smallestMegabytes: Number((Math.min(...readyMadeFiles.map((file) => file.bytes)) / 1e6).toFixed(2)) };
   if (!manifest.prestored) console.log("  --      no ready-made results on this site: their checks are left out");
   else check("ready-made results: every prestored list has all 16 views (2 directions, 4 kinds of day, 2 ticket settings) under names with a content hash; together at most 600 MB",
     Object.keys(prestored.lists).length === prestoredLists.length && Object.values(prestored.lists).every((list) => Object.keys(list.files).length === 16) && readyMadeFiles.every((file) => /prestored-[0-9a-f]{16}-(from|to)-[a-z]+-[a-z]+\.[0-9a-f]{10}\.bin$/.test(file.file) && fs.statSync(path.join(siteFolder, file.file)).size === file.bytes) && readyMadeBytes <= 600e6,

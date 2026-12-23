@@ -1,6 +1,6 @@
 # A smaller file for the ready-made lists
 
-The site does not use it yet: decoder and page reader are ready, writing the lists with the engine and the page itself come next. Today's layout is `web/compact.js`. It is not deflate but already an adaptive range coder with a prediction from nearby tiles, so a better coder alone gains little. What is new is the prediction and the rounding.
+In use: `prestore_lists.mjs` writes the lists this way and the page reads them. The layout before, still used for what the browser keeps of the visitor's own lists, is `web/compact.js` ("today" below). It is not deflate but already an adaptive range coder with a prediction from nearby tiles, so a better coder alone gains little. What is new is the prediction and the rounding.
 
 ## The layout
 
