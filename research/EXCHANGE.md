@@ -33,3 +33,32 @@ What was passed between the storage format and the others, and what came of it. 
 | A browser without SIMD must get a plain sentence | lead | built in, with a check | done |
 | More walks at once in the innermost loop; smaller lists; earlier publications | reader | its measurements and reading taken over into the note | no gain, not worth it, none found |
 | The tile lists hold points nobody can board at, and sometimes a minor station instead of the main one | reader | a matter of the data, not of this step; the step takes up to 255 stations per tile, so 18% more entries fit | with the lead, undecided |
+| With every country only one engine runs, whatever the device; let the limit follow the reported memory, the first place must not get slower | lead | built in: up to 6 engines, two load at once, the others after the first colours in view | on 4 cores three places 20.0 -> 15.7 s, seven 33.2 -> 22.9 s, first place unchanged |
+| One engine per place from three places on, where cores and memory allow | lead | built in as a trial with two variants (the third engine after the first colours, or all at once), both in the speed test | on 4 cores that pretended to be 12, one run: 20.1 -> 19.1 s with either; for the owner's laptop to decide |
+
+## 23 December, afternoon: second builder of the new page
+
+| Idea | From | What came of it |
+|---|---|---|
+| Tiles that arrive before they were asked for were thrown away | perception (8aa8ab1) | in: eea6fa9 |
+| A place's station times put together about nine times over | perception (c54d6d1) | in: 0194d30, joined with the workers' rest and the giving back of memory from the tiles session |
+| Small files of the first place fetched once the map stands | perception (3e50389) | in: bf7f998 |
+| Load the landing place when a jump begins | games and film (5fc8117) | in: b799bea, with the exact end view, also for zooming around a point |
+| Keep the times of fewer regions | own | in: 2541aee; 40 instead of 150 |
+| Wait only for the stations that are walked to | perception (692af39) | not in yet; replaces the rule of 0194d30 |
+| Long lists | tiles session (ed997de) | built there already, so not built a second time here |
+
+Measured in Chromium without a window, 4 cores, 14 countries of the trial, 7a74967 against ed997de; middle (least to most):
+
+| | before | after |
+|---|---|---|
+| 5 places, all in view | 12.2 s (10.8-13.3) | 10.8 s (10.2-11.0), 3 runs |
+| 12 places, all in view | 28.2 and 30.3 s | 21.9 and 23.5 s, 2 runs |
+| 12 places, first colours | 3.35 and 3.45 s | 3.54 and 3.91 s, 2 runs |
+| 12 places, memory of the page | 1.50 GB | 1.41 GB |
+| Jumps, complete after landing (one place) | about 370 ms | 0 ms (12 movements; zooming out to the least zoom 405-417 instead of 818-825) |
+
+Same values: 1 place (from and to), 3 at phone size, 5 and 12; after the workers' rest, moved while resting, after a place was removed.
+The landing and the phone times were measured before the merge with ed997de. Not tested: lists above 12 places (the search for them is
+not in the branch), adding a place after a rest, Firefox and Safari, real devices.
+On this branch web/ is the new page as in 7a74967. Merge that commit, not the branch: the branch lacks later changes of the published web/.

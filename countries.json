@@ -543,6 +543,7 @@
    "notes": [
     "Inneholder data under Norsk lisens for offentlige data (NLOD) tilgjengeliggjort av Entur AS. The data was changed: double trips are left out and travel times are calculated from it.",
     "Svalbard and Jan Mayen are left out.",
+    "Ferries from Norway to Denmark, Germany and Sweden do not count yet, for example Kristiansand to Hirtshals and Oslo to Kiel.",
     "“D-Ticket only” counts nothing in Norway."
    ],
    "walking_options": "--island-component-nodes 10",
@@ -671,6 +672,228 @@
      "source": "https://www.oebb.at/de/reiseplanung-services/im-zug/unsere-zuege/railjet names the Railjet line München - Innsbruck - Bozen - Verona. Not confirmed by a page: that the trains to Venezia and Bologna run through as well; Germany's file has them as the same line, continuing 2 minutes later at Kufstein and 10 to 12 minutes later at Brenner, where the operator changes"
     }
    ]
+  },
+  "great-britain": {
+   "name": "Great Britain",
+   "outline_relation": 62149,
+   "time_zone": "Europe/London",
+   "search_code": "gb",
+   "days": {
+    "weekday": "20270107",
+    "friday": "20270108",
+    "saturday": "20270109",
+    "sunday": "20270103"
+   },
+   "platforms_metres": 200,
+   "train_platforms_metres": 400,
+   "ticket_rule": "nowhere",
+   "links": [
+    "ireland",
+    "france",
+    "belgium",
+    "netherlands",
+    "spain"
+   ],
+   "walking_paths_url": "https://download.openstreetmap.fr/extracts/europe/united_kingdom-latest.osm.pbf",
+   "timetable": {
+    "url": "https://findtransportdata.dft.gov.uk/dataset/bus-open-data---download-all-timetable-data--18335fb19c4",
+    "publisher": "Department for Transport (Bus Open Data Service, NaPTAN) and Network Rail Infrastructure Limited (train schedules); contains public sector information licensed under the Open Government Licence v3.0; put together and modified",
+    "licence": "Open Government Licence v3.0",
+    "licence_url": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/"
+   },
+   "notes": [
+    "The timetables come from the Bus Open Data Service and from Network Rail’s data feeds; this is not an official service of either.",
+    "Saturday is 9 January 2027, because many trains do not run on 2 January.",
+    "Missing: Eurostar, part of FlixBus, ships to the Isle of Man, the Isles of Scilly, the Channel Islands and France, and most ships between Cairnryan or Liverpool and Belfast. Times there can be too long.",
+    "“D-Ticket only” counts nothing in Great Britain."
+   ],
+   "positions_from_platforms": true
+  },
+  "france": {
+   "name": "France",
+   "outline_relation": 2202162,
+   "time_zone": "Europe/Paris",
+   "search_code": "fr",
+   "days": {
+    "weekday": "20270107",
+    "friday": "20270108",
+    "saturday": "20270109",
+    "sunday": "20270110"
+   },
+   "platforms_metres": 0,
+   "train_platforms_metres": 0,
+   "timetable": {
+    "url": "https://transport.data.gouv.fr/",
+    "publisher": "Regions, cities and operators of France, via transport.data.gouv.fr",
+    "licence": "ODbL 1.0",
+    "licence_url": "https://opendatacommons.org/licenses/odbl/1-0/"
+   },
+   "walking_paths_url": "https://download.openstreetmap.fr/extracts/europe/france-latest.osm.pbf",
+   "ticket_rule": "france",
+   "links": [
+    "germany",
+    "luxembourg",
+    "belgium",
+    "switzerland",
+    "italy",
+    "spain",
+    "andorra",
+    "monaco",
+    "great-britain",
+    "ireland",
+    "netherlands"
+   ],
+   "notes": [
+    "The joined timetable of France is offered under ODbL 1.0; the publishers, their licences and dates stand in countries/france.md. The timetables of Paris and Lyon are a set of their own under the Mobility Data Licence.",
+    "Corsica cannot be reached: no ferry is in the timetables, and its trains and city buses are missing.",
+    "Some on-demand buses, among them most of those around Tours, are not on the map, because the timetable gives no real times for them."
+   ],
+   "platform_counts": {
+    "Amiens": 12,
+    "Arras": 8,
+    "Asnières-sur-Seine": 8,
+    "Basel SBB": 22,
+    "Besançon Viotte": 8,
+    "Bordeaux Saint-Jean": 15,
+    "Brive-la-Gaillarde": 9,
+    "Chalon-sur-Saône": 8,
+    "Châtelet - Les Halles": 8,
+    "Clermont-Ferrand": 8,
+    "Dijon": 11,
+    "Douai": 9,
+    "Ermont - Eaubonne": 8,
+    "Estación de tren Lyon Part Dieu": 12,
+    "Estación de tren Marseille St Charles": 16,
+    "Gare Montparnasse": 24,
+    "Gare Routière": 15,
+    "Gare SNCF et Routière Le Mans": 8,
+    "Gare Saint-Lazare": 31,
+    "Gare d'Austerlitz": 15,
+    "Gare de Bâle": 22,
+    "Gare de Le Mans": 8,
+    "Gare de Lyon": 26,
+    "Gare de Metz": 10,
+    "Gare de Mulhouse": 9,
+    "Gare de Nancy": 11,
+    "Gare de Nice-Ville": 8,
+    "Gare de Paris Montparnasse Hall 1 - 2": 24,
+    "Gare de Paris Saint-Lazare": 31,
+    "Gare de Reims - Centre": 8,
+    "Gare de Sarrebruck": 10,
+    "Gare de Strasbourg": 14,
+    "Gare de Sélestat": 8,
+    "Gare de Tours": 12,
+    "Gare de Versailles Chantiers": 8,
+    "Gare de l'Est": 33,
+    "Gare du Nord": 34,
+    "Genève Cornavin": 8,
+    "Haussmann Saint-Lazare": 31,
+    "Juvisy": 12,
+    "Laroche - Migennes": 8,
+    "Le Mans": 8,
+    "Lens": 8,
+    "Les Aubrais": 9,
+    "Les Aubrais Gare Routière": 9,
+    "Lille Flandres": 17,
+    "Lille-Europe": 11,
+    "Limoges Bénédictins": 10,
+    "Lyon Perrache": 17,
+    "Lyon-Part-Dieu": 12,
+    "Lyon-Part-Dieu Gare Routière": 12,
+    "Lyon-Perrache-Voyageurs": 17,
+    "Magenta": 43,
+    "Mantes-la-Jolie": 8,
+    "Marseille Saint-Charles": 16,
+    "Marseille-St-Charles": 16,
+    "Metz": 10,
+    "Mulhouse": 9,
+    "Nancy": 11,
+    "Nantes": 15,
+    "Nice-Ville": 8,
+    "Noisy-le-Sec": 8,
+    "Paris Austerlitz": 15,
+    "Paris Est": 29,
+    "Paris Gare de Lyon Hall 1 - 2": 26,
+    "Paris Gare du Nord": 34,
+    "Paris Montparnasse Hall 1 - 2": 24,
+    "Paris Montparnasse Vaugirard": 24,
+    "Paris Saint-Lazare": 31,
+    "Paris-Gare-de-Lyon": 26,
+    "Paris-Nord": 35,
+    "Persan - Beaumont": 9,
+    "Poitiers": 8,
+    "Pontoise": 10,
+    "Reims": 8,
+    "Rennes": 10,
+    "Sarrebruck": 10,
+    "Strasbourg": 14,
+    "Sélestat": 8,
+    "Tergnier": 8,
+    "Toulouse Matabiau": 14,
+    "Tours": 12,
+    "Versailles Chantiers": 8,
+    "Vierzon": 9
+   },
+   "additional_sets": [
+    "paris-lyon"
+   ],
+   "operators_file_counts": [
+    {
+     "with": "germany",
+     "line": "^D$",
+     "operator": "^SWEG",
+     "operator_there": "CTS",
+     "source": "Tram D Strasbourg - Kehl belongs to the CTS. On 7 January 2027 its own file has a tram every 16 minutes with every stop, the German file one every 15 minutes with 5 stops."
+    }
+   ]
+  },
+  "spain": {
+   "name": "Spain",
+   "outline_relation": 1311341,
+   "time_zone": "Europe/Madrid",
+   "search_code": "es",
+   "days": {
+    "weekday": "20270107",
+    "friday": "20270108",
+    "saturday": "20270102",
+    "sunday": "20270103"
+   },
+   "platforms_metres": 200,
+   "train_platforms_metres": 400,
+   "timetable": {
+    "url": "https://data.renfe.com/",
+    "publisher": "Renfe, FGC, Generalitat de Catalunya, Open Data Euskadi, Generalitat Valenciana and others (merged and changed)",
+    "licence": "CC BY 4.0, open licence of Catalonia",
+    "licence_url": "licences-spain.txt"
+   },
+   "walking_paths_url": "https://download.openstreetmap.fr/extracts/europe/spain-latest.osm.pbf",
+   "ticket_rule": "nowhere",
+   "links": [
+    "france",
+    "portugal",
+    "andorra",
+    "united-kingdom",
+    "morocco",
+    "italy"
+   ],
+   "notes": [
+    "City transport is included in the Basque Country, Valencia and Málaga only. In Madrid, Barcelona, Seville and most other cities the metro, trams and city buses are missing, so many places look much farther away than they are."
+   ],
+   "platform_counts": {
+    "Madrid-Chamartín-Clara Campoamor": 25,
+    "Madrid-Puerta de Atocha-Almudena Grandes": 15,
+    "Madrid-Atocha Cercanías": 10,
+    "Madrid-Nuevos Ministerios": 8,
+    "Barcelona-Sants": 14,
+    "Barcelona Estació de França": 12,
+    "València-Estació del Nord": 8,
+    "Sevilla-Santa Justa": 12,
+    "Zaragoza Delicias": 10,
+    "Bilbao-Intermod. Abando Indalecio Prieto": 8,
+    "Sant Vicenç de Calders": 8,
+    "BARCELONA-SANTS": 14,
+    "SEVILLA-SANTA JUSTA": 12
+   }
   }
  }
 }

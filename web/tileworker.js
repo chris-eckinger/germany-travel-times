@@ -3,10 +3,11 @@
 //      { type: "place", place, position: [latitudeE7, longitudeE7], direction, isHome, worksOutWalks }      a place; one worker finds its walks across land
 //      { type: "walks", place, walks }                          and answers with the same message, which goes to the others
 //      { type: "work", place, region, classes: ["a", ...], profiles: [{ region, counts, pairs } or { region, packed }, ...] }   of the regions in needs, in their order
+//          a region of profiles without its times: the worker still has them
 //      { type: "pack", place, region, counts, pairs }   answered by { type: "packed", place, region, bytes }
 //      { type: "forget", place }
-//      a region of profiles without counts, pairs and packed: the worker still has it; counts and pairs may hold only some stations and are added to what it has; { type: "forgetProfiles" } empties what it keeps
-//      { type: "rest" }                   nothing to do for now: what only saves work is let go
+//      a region of profiles without counts, pairs and packed: the worker still has it; counts and pairs may hold only some stations and are added to what it has
+//      { type: "rest" }                   nothing to do for now: the times kept for neighbours are let go
 //      { type: "findKept", name, version }   answered by { type: "kept", name, found }: what keptsearches.js holds of a search, or null
 // Out: { type: "started" }, { type: "tiles", region, name, ... } once per region and class, { type: "minutes", place, region, parts: { a: Uint16Array of 24 per tile } }
 import { createListWork } from "./listwork.js";
@@ -254,7 +255,6 @@ async function handle(message) {
   else if (message.type === "work") await work(message);
   else if (message.type === "pack") await pack(message);
   else if (message.type === "drop") { sent.delete(message.region + message.name); const shape = regions.get(message.region); if (shape) { const { blocks } = await shape, block = blocks[message.name]; delete blocks[message.name]; letGo(message.region); if (block) { const own = { ...await block, numbers: null }; release(...Object.values(own).filter(ArrayBuffer.isView)); } } }                   // the numbers belong to the region
-  else if (message.type === "forgetProfiles") unpacked.clear();
   else if (message.type === "rest") unpacked.clear();
   else if (message.type === "forget") { places.delete(message.place); walksKnown.delete(message.place); }
 }

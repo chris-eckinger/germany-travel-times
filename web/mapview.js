@@ -1,6 +1,7 @@
 // The map: a street map in the background (if its service answers), the hexagons underneath its labels, the outline of
 // the selected tile and the markers of the places.
 import { settings } from "./settings.js";
+import { mercatorHeight } from "./tiles.js";
 
 const maplibregl = globalThis.maplibregl;
 const EMPTY = { type: "FeatureCollection", features: [] };
@@ -21,7 +22,7 @@ function stripedPattern(context, colour, perScreenPoint) {
   return context.createPattern(piece, "repeat");
 }
 
-// handlers: { onSelect(latitude, longitude), onPoint(latitude, longitude, x, y), onPointLeft(), onMoved(), onBackground(isAvailable) }
+// handlers: { onSelect(latitude, longitude), onPoint(latitude, longitude, x, y), onPointLeft(), onMoved(), onHeading({ zoom, west, east, south, north }), onBackground(isAvailable) }
 export function createMapView(container, handlers) {
   // The map is drawn with WebGL; without it the library only throws a piece of JSON.
   const probe = document.createElement("canvas");
@@ -106,7 +107,22 @@ export function createMapView(container, handlers) {
   let broughtByPage = false, hereMarker = null;
   map.on("movestart", (event) => { if (event.originalEvent) broughtByPage = false; handlers.onPointLeft(); });
   map.on("moveend", () => handlers.onMoved());
-  map.on("move", () => handlers.onMoving());
+  // A flight, a zoom by button and the run-out of a swipe know their end when they begin: handlers.onHeading gets that view at once.
+  for (const name of ["easeTo", "flyTo"]) {
+    const plain = map[name];
+    map[name] = function (options, data) {
+      const before = map.getZoom(), zoom = options.zoom === undefined ? before : Math.max(map.getMinZoom(), Math.min(map.getMaxZoom(), +options.zoom)), size = 512 * 2 ** zoom;
+      const centre = maplibregl.LngLat.convert(options.center || map.getCenter()), offset = options.offset ? maplibregl.Point.convert(options.offset) : { x: 0, y: 0 };
+      let longitude = centre.lng - 360 * offset.x / size, middle = mercatorHeight(centre.lat) + 2 * Math.PI * offset.y / size;
+      if (options.around) { const around = maplibregl.LngLat.convert(options.around), height = mercatorHeight(around.lat), share = 2 ** (before - zoom); longitude = around.lng + (longitude - around.lng) * share; middle = height + (middle - height) * share; }
+      const answer = plain.call(map, options, data);
+      if (handlers.onHeading && map.isMoving()) {
+        const { clientWidth, clientHeight } = map.getContainer(), width = 180 * clientWidth / size, height = Math.PI * clientHeight / size, latitudeAt = (at) => 360 / Math.PI * Math.atan(Math.exp(at)) - 90;
+        handlers.onHeading({ zoom, west: longitude - width, east: longitude + width, south: latitudeAt(middle - height), north: latitudeAt(middle + height) });
+      }
+      return answer;
+    };
+  }
 
   return {
     map,
@@ -121,9 +137,9 @@ export function createMapView(container, handlers) {
     showCredits,                                       // the whole text of the credits
     openCredits() { const box = map.getContainer().querySelector(".maplibregl-ctrl-attrib"); if (!box) return; box.classList.add("maplibregl-compact-show"); box.setAttribute("open", ""); const button = box.querySelector(".maplibregl-ctrl-attrib-button"); if (button) button.focus(); },
     // The box to fill with hexagons: the visible part of the map and a margin around it, so that small moves need no redraw.
-    box(marginShare) {
-      const bounds = map.getBounds(), width = bounds.getEast() - bounds.getWest(), height = bounds.getNorth() - bounds.getSouth();
-      return { west: bounds.getWest() - marginShare * width, east: bounds.getEast() + marginShare * width, south: Math.max(-85, bounds.getSouth() - marginShare * height), north: Math.min(85, bounds.getNorth() + marginShare * height) };
+    box(marginShare, view) {                       // view: another one than that of now, as onHeading gives it
+      const bounds = map.getBounds(), { west, east, south, north } = view || { west: bounds.getWest(), east: bounds.getEast(), south: bounds.getSouth(), north: bounds.getNorth() }, width = east - west, height = north - south;
+      return { west: west - marginShare * width, east: east + marginShare * width, south: Math.max(-85, south - marginShare * height), north: Math.min(85, north + marginShare * height) };
     },
     // Paints the hexagons into the box. groups: colour -> list of corner lists (longitude and Mercator height in turn).
     // The size of the picture for a box, and its pixels per degree of longitude.
