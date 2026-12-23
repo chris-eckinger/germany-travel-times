@@ -83,3 +83,6 @@ No official timetable open to automated access was found for these, so nothing h
 | Madrid–Barcelona, –Valencia, –Sevilla, –Toledo; Barcelona–Perpignan–Paris | plausible; Renfe and SNCF only, no Iryo or Ouigo in Spain |
 | Barcelona–Olot, Barcelona–Berga, Figueres–Cadaqués, La Seu d'Urgell–Barcelona | plausible |
 | Santiago–Fisterra | no bus on the map |
+| Spain alone against Germany, France and Spain together, six pairs of places in Spain | no connection later with France than without |
+| Friday and Sunday, six pairs each in France and Spain | plausible; Mende–Florac has no bus on Sunday |
+| Le Mans, 2,551 trips Mon–Thu and 4,357 on Friday | explained: 1,794 of the Friday trips are the evening buses "Flex Soir" |
