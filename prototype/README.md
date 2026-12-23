@@ -49,6 +49,8 @@ The search runs over timetables cut into search regions (branch `claude/always-o
 
 Checked on 23 December 2026 with the 14 countries, weekday, all connections, one place, with the fast reader below: 6,365,859 tiles x 24 hours the same as on today's page, for Berlin "from" and Malmö "to".
 
+The values shown (average over the counted hours) were wrong in the first published trial: it counted all 24 hours alike and showed "no connection" as soon as one hour had none; up to 121 minutes off from Berlin. Now it uses the page's own `combine.js`, and all 6,365,859 values from Berlin are right, compared with averages worked out separately from the page's minutes.
+
 Measured on this computer (4 cores, local server, Berlin), from opening the page: first colours after 4.7 to 5.6 s at laptop size and 3.0 to 3.7 s at phone size, first view complete after 5.1 to 6.0 s and 4.0 to 4.9 s (three runs each). Later views after jumps across Europe: mostly 0.1 to 2.7 s.
 
 Memory of the page's process, in megabytes:
