@@ -588,6 +588,7 @@ That page already leaves the coordinates out (`prototype/README.md` of its branc
 | **10 s** | **22.9 MB (-23%)** | 16.1 MB (-46%) |
 
 - **Walks in steps of 10 s are the cheap gain there:** its region files for 19 countries go from 129 to 103 MB, with the same reader and one multiplication. 99.97% of the hours keep their colour step (12 places, 69,642 tiles, 24 hours, "from", weekday; worst place 99.95%; trips under an hour 99.5%); 4% of the hours change by one minute, none by more. The walks themselves are estimates from one walking speed.
+- **Decided on 23 December: not for now.** A first visitor loads only 1 MB of tiles for the view, and the exact comparison with today's page would be lost. Kept for the day the site runs short of space.
 - **The prediction is probably not worth it there for time:** it needs about 130 ns per walk against about 20, so on a slow phone the work eats up most of what the shorter download saves. It saves storage and data volume.
 - `trials/tile-regions` (branch `claude/storage-format`) found "little left to gain". That holds for single predictions; several neighbours together with the correction by near stops do gain.
 
