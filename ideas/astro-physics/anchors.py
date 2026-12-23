@@ -50,6 +50,7 @@ else:
         res.append(row+[np.mean(step(R[i])!=step(t_))]);
         if i==0:keep=[]
         keep.append((e_cell,e_live))
+    if os.environ.get('SAVE'):np.save(S+f'live{d}.npy',np.array([k[0] for k in keep],'f4'))   # for best.py
     z=np.array(res);print('dir',d,'distance to the anchor used, middle km',np.median(z[:,0]))
     for g,n in ((slice(0,47),'ESN places'),(slice(47,96),'random tiles')):
         for k,name in enumerate(('numbers of the cell','+ one number from 64 exact tiles','numbers of the tile itself')):

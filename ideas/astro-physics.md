@@ -12,12 +12,14 @@ Written on 23 December 2026 for the travel-time map. All trials: Germany, a week
 | **2. A few hours with weights** | Numerical integration | **Works as a first picture.** 4 hours instead of 16: search 38% shorter, a third of the data, 92% right for one place, 95 to 97% for lists |
 | **3. One byte per value, limits on the colour steps** | Histograms that fit the analysis | **Works.** Half the memory; no wrong colour for one place, at most 0.6% for lists |
 | **4. Error budget** | Every physics measurement | **A yardstick.** Walking 10% faster or slower changes 3.4% of the colours, one minute of change time 4 to 5% |
-| 5. Stop where all is settled | Particle triggers | True but no gain yet: a third of the rides can change nothing, skipping them saved no measurable time |
-| 6. Tolerance that grows with distance | Tree codes (Barnes-Hut) | Failed: 7% fewer pairs, no time gained |
-| 7. Noise added before rounding | Sky image compression (fpack) | Failed: no better than plain rounding |
-| 8. Merging stops without a choice | Renormalisation | Failed: only 6.6% of the rides end at such stops |
-| 9. Another order in memory | Peano-Hilbert curve (GADGET-2) | Failed: today's order is already as good |
-| 10. Position from the tile's name | Sky maps in hexagon-like trees | Already built on `claude/always-on-tiles` |
+| **5. Lists: fill in and correct** | Control variates in cosmology | **Works.** 2 of 8 places finished: 98 to 99% right for ESN places instead of 52% |
+| 6. How firm is the best place? | Look-elsewhere effect | Firm for 4 and more places, shaky for two |
+| 7. Stop where all is settled | Particle triggers | True but no gain yet: a third of the rides can change nothing, skipping them saved no measurable time |
+| 8. Tolerance that grows with distance | Tree codes (Barnes-Hut) | Failed: 7% fewer pairs, no time gained |
+| 9. Noise added before rounding | Sky image compression (fpack) | Failed: no better than plain rounding |
+| 10. Merging stops without a choice | Renormalisation | Failed: only 6.6% of the rides end at such stops |
+| 11. Another order in memory | Peano-Hilbert curve (GADGET-2) | Failed: today's order is already as good |
+| 12. Position from the tile's name | Sky maps in hexagon-like trees | Already built on `claude/always-on-tiles` |
 
 ## 1. Ready-made far maps
 
@@ -147,6 +149,42 @@ This holds for the finished average. The 24 hours of a place were not tested thi
 
 So "95% the same colour" is about as exact as our own assumptions. One difference matters: these shifts all go in one direction, so the picture stays consistent, while a short cut can put wrong patches in single regions.
 
+## 5. Lists: estimate the missing places, and take out the common error
+
+**The principle.** Cosmologists run a few exact simulations and many cheap ones. The difference between the two, seen where both exist, corrects the cheap ones ("control variates").
+
+**Here.** While a list is being worked out, the finished places are exact, and the others come from the stored maps of idea 1. The finished places show how far the stored maps are off. Right colour, all of Germany, 20 lists each; the range covers both directions:
+
+| Finished | Places | Finished ones alone | + stored maps | + one correction from the finished | + a fixed correction known beforehand |
+|---|---|---|---|---|---|
+| 2 of 8 | ESN | 51 to 52% | 95 to 96% | 98.1% | **98.6 to 98.7%** |
+| 4 of 8 | ESN | 70 to 71% | 96 to 97% | 98.6% | **98.9%** |
+| 2 of 8 | random | 70% | 91 to 92% | 95.2 to 95.4% | **96.7 to 97.1%** |
+| 4 of 8 | random | 83% | 94 to 95% | 96.6 to 97.3% | **97.5 to 97.8%** |
+| 8 of 47 | ESN | 67% | 94 to 95% | 98.7 to 98.8% | not testable here |
+| 8 of 47 | random | 81 to 82% | 90 to 91% | 97.2 to 97.5% | not testable here |
+
+- One correction for the whole country is slightly better than one per tile.
+- The simplest way wins for lists of 8: a fixed correction, taken from places outside the list. The reason: the stored map of a cell is made for its best served tile, so it is nearly always a little too fast. For lists of 47 too few places were left over to test that.
+- This should work for any quick estimate that errs in one direction, also for the small file of `ideas/living-navigation.md` (not tried).
+
+## 6. How firmly is the best meeting place known?
+
+**The principle.** Whoever searches many places for the largest signal finds one by chance alone. Particle physics calls this the look-elsewhere effect and demands more proof the more places were searched. We pick the best of 1.6 million tiles.
+
+**Here.** The fear was not confirmed. 200 random lists from 16 places, "from", best of the 19,989 sample tiles. How often the best tile stays the same when one assumption changes:
+
+| Change | List of 2 | List of 4 | List of 8 |
+|---|---|---|---|
+| Walking 10% faster or slower | 95% | 97 to 98% | 98 to 100% |
+| Changes 1 minute shorter | 68% | 92% | 96% |
+| Changes 1 minute longer | 93% | 91% | 94% |
+| 4 weighted hours instead of 16 (idea 2) | 76% | 90% | 94% |
+
+- Where it changes for lists of 4 and 8, the new one costs at most 0.7 minutes more in 95% of the lists, and it was always among the ten best before.
+- Only two places are shaky: there the new best tile can be up to 11 minutes worse (95% of the lists), and tiles within 10 minutes of the best lie up to 192 km away in the middle case. For two people, showing several equally good places is worth more than one winner.
+- Limit: with every 81st tile, close neighbours of the best tile are missing. In the full map the exact tile will change more often, probably to one nearby.
+
 ## What did not help
 
 - **Stop where all is settled.** A particle detector throws an event away as soon as nothing more can come of it. Here a ride can change nothing once its passengers already have the latest departure that counts. That is true for 36, 28 and 37% of the rides (3 places), and for 9 of 10 rides after 38 hours. A one-line check gave the same values but no measurable gain in time. A gain would need whole regions that stop at once. Not built.
@@ -161,20 +199,35 @@ So "95% the same colour" is about as exact as our own assumptions. One differenc
 - After a quick picture, work out only those blocks of tiles that lie near a colour limit.
 - For lists: work out different tiles for each place, so that the errors do not add up.
 - Always work out a few tiles exactly beside a quick picture and compare. The CMS detector does this with its fast data path.
-- Show the area of equally good meeting places instead of one best tile.
 
 ## Sources
 
 | Source | Read | Used as |
 |---|---|---|
 | [Dehnen 2002, a hierarchical force calculation](https://arxiv.org/abs/astro-ph/0202512) | Most of it | Method for idea 1 in spirit, principle for idea 4 |
-| [Springel 2005, GADGET-2](https://arxiv.org/abs/astro-ph/0505010) | The parts on the tree and the memory order | Method for ideas 6 and 9. There, the curve made the code nearly twice as fast as random order |
-| [Pence and others 2010, fpack](https://arxiv.org/abs/1007.1179) | In part | Method for idea 7 |
-| [CMS, data scouting](https://arxiv.org/abs/1808.00902) | Nearly all | Inspiration for idea 5 and the comparison stream |
+| [Springel 2005, GADGET-2](https://arxiv.org/abs/astro-ph/0505010) | The parts on the tree and the memory order | Method for ideas 8 and 11. There, the curve made the code nearly twice as fast as random order |
+| [Pence and others 2010, fpack](https://arxiv.org/abs/1007.1179) | In part | Method for idea 9 |
+| [CMS, data scouting](https://arxiv.org/abs/1808.00902) | Nearly all | Inspiration for idea 7 and the comparison stream |
+| [Doytcheva and others 2024, control variates](https://arxiv.org/abs/2410.14546) | Most of it | Method for idea 5 |
+| [Grosso and others 2026, the look-elsewhere effect](https://arxiv.org/abs/2611.34888) | In part | Inspiration for idea 6 |
 | Adaptive optics, for example [Britton 2006](https://arxiv.org/abs/astro-ph/0603170) | Search summary only | Inspiration for idea 1 |
 | Renormalisation, numerical integration | General knowledge, no paper read | Inspiration |
 
 **Where the comparison breaks down.** Gravity falls off smoothly with distance, so its errors have a proven limit. A timetable has none: a neighbour can have a direct train that the place lacks. The numbers above are measured, not guaranteed.
+
+## Map of the reading
+
+| Branch | State | What it gave |
+|---|---|---|
+| Gravity codes, trees | two classics read | ideas 1, 4, 8, 11 |
+| Triggers and data reduction | two papers read | ideas 3, 7, 9 |
+| Few exact, many cheap simulations | one read, ten more found | idea 5 |
+| Best of many, blind analysis | one read in part | idea 6 |
+| Emulators from a few well chosen runs (reduced basis, greedy choice) | found, not read | open: choose the anchor places of idea 1 this way instead of one per hexagon |
+| Planning of sky surveys (which field next) | found, not read | open: order of the regions and places |
+| Display of sky surveys in the browser (HiPS) | summaries only | the tiles session has a similar scheme already |
+| Pictures from few telescopes, adaptive meshes, track finding | titles and summaries only | open |
+| Literature in Chinese and other languages | not begun | open |
 
 ## How to run it
 
@@ -189,5 +242,6 @@ The programs are in `ideas/astro-physics/`. They need the Germany inputs that `t
 | `evaluate.py` | Error budget, hours, plain storage |
 | `storage.py` | One byte with limits on the colour steps |
 | `evaluate2.py` | Neighbour maps |
+| `best.py` | Ideas 5 and 6 |
 | `region_times.js` | When everything near a place is final in the search by region. Needs a copy of the page from commit `bfde2e3` with the region files for 14 countries |
 | `anchors.py`, `anchorsize.py` | Ready-made maps: the test (`CELL=7` for the smaller cells) and the size |
