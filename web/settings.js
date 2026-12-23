@@ -135,9 +135,10 @@ export const settings = {
   enginesAtTheStart: 2,                              // so many load at once; the others start when the first place has its colours in view
   enginesSideBySideWithoutMemoryFigure: 2,           // browsers that do not report the device's memory
   // With other countries an engine takes more, so fewer run side by side: as many as stay within this together on a device
-  // that reports 8 GB; with 16 GB twice as much, with 32 four times (engineLimitOf). Measured
+  // that reports 8 GB; with 16 GB twice as much, from 24 GB three times (engineLimitOf). Measured
   // on Fridays, the largest day: 0.47 GB for Germany (three engines), 0.57 with three small countries (two), 0.87 with about seven (one).
-  enginesMegabytes: 1500, engineBytesPerHop: 30,
+  // At most three with all countries: with four and eight places the page took 10.1 GB (23 Dec 2026, 19 countries, Chromium).
+  enginesMegabytes: 1500, enginesMegabytesAtMost: 4500, engineBytesPerHop: 30,
   enginesSideBySideInBackground: 2,                  // the other views of a saved list are prepared with at most this many
   // Other countries: one without a place of the visitor has the large tiles only (about 800 m apart), until one of its tiles
   // is this wide in view and the map has rested this long; then it gets the small ones for the rest of the visit.

@@ -20,12 +20,12 @@ const megabytes = (bytes) => Math.round(bytes / 1048576);
 //   A phone (as recognised below): one.
 //   Less than 8 GB reported: one. Otherwise as many as half the cores, up to settings.enginesSideBySide, that together stay within
 //   settings.enginesMegabytes on a device that reports 8 GB (the most that older browsers report), in proportion more on one
-//   that reports more. Small devices: up to settings.enginesOnFewCores also on all cores but one, within settings.enginesMegabytes.
+//   that reports more, up to settings.enginesMegabytesAtMost. Small devices: up to settings.enginesOnFewCores also on all cores but one, within settings.enginesMegabytes.
 //   No memory reported at all (Firefox, Safari): at most settings.enginesSideBySideWithoutMemoryFigure.
 export function engineLimitOf(isPhone, cores, reportedGigabytes, hops) {
   if (isPhone || reportedGigabytes < 8) return 1;
   const within = (megabytesTogether) => Math.floor(megabytesTogether / (hops * settings.engineBytesPerHop / 1048576));
-  const onHalf = Math.min(settings.enginesSideBySide, Math.floor((cores || 1) / 2), within(settings.enginesMegabytes * (reportedGigabytes || 8) / 8));
+  const onHalf = Math.min(settings.enginesSideBySide, Math.floor((cores || 1) / 2), within(Math.min(settings.enginesMegabytesAtMost, settings.enginesMegabytes * (reportedGigabytes || 8) / 8)));
   const onFew = Math.min(settings.enginesOnFewCores, (cores || 1) - 1, within(settings.enginesMegabytes));
   return Math.max(1, Math.min(Math.max(onHalf, onFew), reportedGigabytes === undefined ? settings.enginesSideBySideWithoutMemoryFigure : Infinity));
 }

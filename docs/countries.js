@@ -11,11 +11,26 @@
 // (Ireland) stands by itself: its trips and walks work, but nothing crosses to it.
 // An additional set holds timetables of a country whose licence does not allow them in one file with the others (TECHNICAL-NOTES
 // 14.8). It has stations and days like a country but no tiles; it is on whenever its country is, and only here do the two meet.
-import { settings } from "./settings.js?v=b475ee133c";
-import { downloadJson, fetchDataFile, readContainerDirectory, unpackStream } from "./data.js?v=b475ee133c";
+import { settings } from "./settings.js?v=9b6c039b0e";
+import { downloadJson, fetchDataFile, readContainerDirectory, unpackStream } from "./data.js?v=9b6c039b0e";
 
 const HOME = "germany";
 const LARGEST_TRIP_COUNT = 8388608;              // the engine stores trip numbers in 23 bits (engine.c: TRIP_LIMIT)
+
+// The day it is in Germany, as "2027-01-31": such texts can be compared.
+const today = () => new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Berlin" }).format(new Date());
+// A country may carry shown_until, the last day its timetable may be shown (countries.json). Afterwards the page treats it as if the site
+// had never offered it: no files are loaded, its links and groups go, and a country that was joined through it alone stands by itself.
+// Returns the keys that were taken out; index.expired keeps their names and dates for the note.
+export function takeOutExpired(index, day = today()) {
+  const gone = Object.keys(index.countries).filter((key) => index.countries[key].shown_until && index.countries[key].shown_until < day);
+  index.expired = Object.assign({}, index.expired);
+  for (const key of gone) { index.expired[key] = { name: index.countries[key].name, shownUntil: index.countries[key].shown_until }; delete index.countries[key]; }
+  const isLeft = (joined) => !joined.countries.some((key) => gone.includes(key));
+  index.links = index.links.filter(isLeft); index.groups = (index.groups || []).filter(isLeft);
+  index.sets = (index.sets || []).filter((set) => !gone.includes(set.country));
+  return gone;
+}
 
 // Reads the list of countries. Resolves to null when the site has none or it cannot be read: the page is then the German one.
 // Links and groups are only good for exactly the files they were built from. Those that do not fit are left out, and so is a
@@ -23,6 +38,7 @@ const LARGEST_TRIP_COUNT = 8388608;              // the engine stores trip numbe
 export async function loadCountryIndex(manifest) {
   try {
     const index = await downloadJson("countries.json"), fitting = {};
+    takeOutExpired(index);
     // Everything but Germany's own files is packaged together with the index; only those can have changed since.
     const fits = (joined) => !joined.countries.includes(HOME) || (joined.built_for.stations === manifest.stations.identifier && Object.keys(manifest.days).every((kind) => joined.built_for.days[kind] === manifest.days[kind].file.file));
     const meant = chainsFrom(index);
