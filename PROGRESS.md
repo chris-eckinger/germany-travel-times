@@ -58,9 +58,11 @@
 - **Country checks on the corrected links:** the Netherlands 41 of 41; Luxembourg 41 of 41 with the separate outlines.
 
 - **Quick check on the live version (23 December 2026): 83 of 89.** The six failures are known (view first, coarse first); every value they compare is identical.
+- **Czechia is on the map, joined with Germany (23 December 2026):** 13.3 MB with small tiles, 6.8 MB with large ones. Checked before publishing: Germany alone unchanged; Praha, Brno, Dresden and Zittau at both sizes; once with the Netherlands and Belgium on; no lost ride of any train or bus (`checks/countries_lost.py`). Up to 18 German tiles near Zittau are up to 1.6 minutes slower (accepted, see `DECISIONS.md`).
+- **Country checks at laptop size on the version before: all ten passed** (Belgium, Denmark, Sweden, Norway, Finland, Ireland, Iceland, Estonia, Latvia, Cyprus).
 
 **Next**
-- To publish again: `python3 -I package_site.py`, `python3 -I package_countries.py luxembourg netherlands denmark belgium ireland finland estonia latvia cyprus sweden norway iceland` (all countries that are live, in this order), `python3 -I checks/countries_lost.py germany <country> …` after any new joining, `node checks/site/site_check.js quick` (about two minutes; the full check takes about 12 minutes), copy `site/` to `docs/` (keep `docs/.nojekyll`), commit, push; then check the public address, not only the local copy (the first publish missed `docs/data` because of an ignore rule).
+- To publish again: `python3 -I package_site.py`, `python3 -I package_countries.py luxembourg netherlands denmark belgium czechia ireland finland estonia latvia cyprus sweden norway iceland` (all countries that are live, in this order), `python3 -I checks/countries_lost.py germany <country> …` after any new joining, `node checks/site/site_check.js quick` (about two minutes; the full check takes about 12 minutes), copy `site/` to `docs/` (keep `docs/.nojekyll`), commit, push; then check the public address, not only the local copy (the first publish missed `docs/data` because of an ignore rule).
 - Untested on the live site: the Photon address search (unreachable from the build machine), "my location", a real phone.
 - Only the owner can do: fill in the legal notice and privacy pages before passing the address on; try phone and laptop.
 - Ranking (steps 3 and 4): nice-to-have, after the site is live.
