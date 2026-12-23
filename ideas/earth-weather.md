@@ -688,6 +688,37 @@ Tried with one country's data whose terms are not cleared.
 
 Programs: `ideas/earth-weather/yearly-change/` (first trial: `prep.py`, `look.py`, `robust.py`; for the update: `run.sh` starts `two.py` and `csa.c`, `loss.py` lists the losses, `near.py` compares the trips around a place; `container.py` comes from `prep/`).
 
+## 14. How far is the D-Ticket just as quick? (works as a picture; a suggestion)
+
+**From the field:** near an earthquake the wave that runs straight through the upper rock arrives first. Farther away a wave overtakes it that first goes down into faster rock and runs along there. The distance where the lead changes is the *crossover distance*. With us the slow layer is local and regional transport, the fast layer is the ICE and IC, and the way down is the trip to their station.
+
+**Question for a visitor:** "Is my D-Ticket enough, or is the ICE worth it?" Today one has to switch "D-Ticket only" on and off and compare by eye.
+
+**Trial:** the live timetable of 23 December (`b231db81`), Monday to Thursday, 6:00 to 20:00, 60 starting places drawn by residents, all 1.6 million tiles, once with everything and once with the D-Ticket only.
+
+| Distance as the crow flies | Extra time with the D-Ticket (middle resident, middle place) |
+|---|---|
+| up to 60 km | none |
+| 80 to 100 km | 8 minutes |
+| 100 to 120 km | 13 minutes |
+| 140 to 160 km | 38 minutes |
+| 200 to 220 km | about 1½ hours |
+| 300 to 350 km | about 3½ hours |
+
+- **The lead changes at about 100 km** (at least 10 minutes slower from there on; between 60 and 140 km for 8 in 10 places). An hour is lost from about 180 km on.
+- **It is not a circle, and that is why the picture is worth having.** From Berlin the whole way to Rügen costs under 10 minutes; from Frankfurt it already costs more towards the south-west within 100 km.
+- Residents within reach, average of the 60 places: 1.7 million against 1.6 in 2 hours, 5.4 against 4.5 in 3 hours, 12.1 against 8.5 in 4 hours.
+
+![Extra time with the D-Ticket, from Frankfurt, Berlin and Cologne](earth-weather/d-ticket/ticket.jpg)
+
+**Suggestion:** with "D-Ticket only" switched on, a line in the card of a place: "with all trains 1 h 10 min quicker", or "all trains are no quicker". It needs one more calculation of the same place, or none if both pictures are already kept. The whole map in these colours would be the larger form.
+
+**Found on the way:** the difference picture shows errors at a glance. On this morning's timetable Schleswig-Holstein was as quick from Cologne with the D-Ticket as with the ICE: the stop "Kleve Feuerwehr" lay in the wrong Kleve, more than 300 km away. The live page no longer has this error.
+
+**Limits:** one kind of day; no prices; distances in steps of 20 km. Of the seismology only search results were read, no paper.
+
+Programs: `ideas/earth-weather/d-ticket/` (`cut.py` takes the uncovered trips out, `times.c` calculates, `cross.py` counts, `draw.py` draws).
+
 ## Searched
 
 English, Chinese and Japanese: travel-time tables and their compression, swapping source and station, choosing representatives, correcting a cheap model with few expensive runs, coarse inner loops in weather analysis, how many bits of a weather field are real. In Chinese, a summary of a paper on packing travel-time tables with a guaranteed error was found, but its page did not open. In Japanese, nothing usable on these questions.
