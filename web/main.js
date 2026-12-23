@@ -1,7 +1,12 @@
 // The page: places, switches, dayparts, search, and the wiring between the map, the calculations and the colours.
 import { settings, KINDS_OF_DAY, DIRECTIONS, TICKET_MODES, TRIALS } from "./settings.js";
+<<<<<<< HEAD
 import { DOWNLOAD_FAILED, downloadJson, downloadReadyMade, loadManifest, onTrickling, removeOutdatedDataFiles } from "./data.js";
 import { loadCountryIndex, countryFilesOf, countryAt, describeCountries, loadCanonicalStations, partOfTile, areApart, countriesApart, withCountriesBetween, withoutCountry } from "./countries.js";
+=======
+import { DOWNLOAD_FAILED, downloadJson, downloadReadyMade, fetchDataFile, loadManifest, onTrickling, removeOutdatedDataFiles } from "./data.js";
+import { loadCountryIndex, countryFilesOf, countryAt, describeCountries, loadCanonicalStations, withCountriesBetween, withoutCountry } from "./countries.js";
+>>>>>>> cf70e2d
 import { readCountryChoice, keepCountryChoice, keepForNextStart, markCountriesBusy } from "./countrychoice.js";
 import { loadTiles, addCountryTiles, refineCountryTiles, parentIdentifier, tileAt, tileAtAsInMixedSet, outlineOf, cornersOf, parentCornersOf, tilesInBox, tileHeights, tileIdentifierText, tileOfIdentifierText } from "./tiles.js";
 import { hourShares, minutesOfTile, createAccumulator, colourOf, colourNumbersOf, COLOUR_LIST as ALL_COLOURS, FIELD_ENDS, COLOUR_RANGES, minutesText, NO_CONNECTION_COLOUR } from "./combine.js";
@@ -9,6 +14,7 @@ import { asLargeTiles, smallTilesOf } from "./refine.js";
 import { createCalculations, isPhoneDevice } from "./calculations.js";
 import { openResultStore, dataVersionOf, shortHash, listKeyOf } from "./storage.js";
 import { decodeSums } from "./compact.js";
+import { decodeListFile, isListFile } from "./listfile.js";
 import { createMapView, CREDITS } from "./mapview.js";
 import { search, loadStations } from "./search.js";
 
@@ -244,7 +250,7 @@ const sumNameOf = (signature) => "sum-" + shortHash(signature);
 const readyMadeOf = (target) => (countries ? null : readyMadeForGermany(target));
 function readyMadeForGermany(target) {
   const entries = [...target.values()], prestored = manifest.prestored;
-  if (!prestored || !entries.length) return null;
+  if (!prestored || !prestored.reader || !entries.length) return null;
   // They are made for the mixed tile set. The coarse set reads them too (its tiles are part of the mixed ones) and finds
   // them by the lists of lists.json, whose places it holds as coarse tiles (coarseReadyMade, filled when the lists are loaded).
   const key = listKeyOf(entries.map((entry) => ({ identifierText: entry.job.identifierText, weight: entry.weight })));
@@ -253,14 +259,23 @@ function readyMadeForGermany(target) {
   return file && !readyMadeThatFailed.has(file.file) ? file : null;
 }
 const readyMadeThatFailed = new Set(), coarseReadyMade = new Map();
-// Puts sums in the compact layout into the accumulator given, if they are the sums of exactly the target's places.
+// Reads what was kept in this browser (compact.js) or made ready by the site (listfile.js). null: it cannot be used.
+let listReader = null;             // the compiled reader of the ready-made lists, once one is needed
+async function readKeptOrReadyMade(bytes) {
+  if (!isListFile(bytes)) return decodeSums(bytes, true);
+  try {
+    listReader = listReader || fetchDataFile(manifest.prestored.reader.file).then((code) => WebAssembly.compile(code));
+    return await decodeListFile(bytes, await listReader, tiles, tiles.mixedCount, true);
+  } catch (error) { listReader = null; return null; }
+}
+// Puts the sums of a file into the accumulator given, if they are the sums of exactly the target's places.
 async function takeOverCompact(bytes, target, into) {
-  // In the coarse tile set a file made for the mixed set gives its coarse tiles, and its places are the coarse tiles around them.
-  const decoded = bytes ? await decodeSums(bytes, true, tiles.mixedNumbers ? { numbers: tiles.mixedNumbers, ofCount: tiles.mixedCount } : null) : null, description = decoded && decoded.description;
+  // In the coarse tile set a ready-made file gives its coarse tiles, and its places are the coarse tiles around them.
+  const decoded = bytes ? await readKeptOrReadyMade(bytes) : null, description = decoded && decoded.description;
   if (!decoded || decoded.tileCount !== into.tileCount || !description || !Array.isArray(description.places) || description.places.length !== target.size || decoded.gaps.length !== target.size) return false;
   const placesOfFile = [], coarseTextOf = (text) => { const [high, low] = parentIdentifier(parseInt(text.slice(0, -8), 16), parseInt(text.slice(-8), 16), 8); return high.toString(16) + low.toString(16).padStart(8, "0"); };
   for (const place of description.places) {
-    const key = calculations.keyOf({ identifierText: decoded.picked ? coarseTextOf(place.identifierText) : place.identifierText, direction: description.direction, kindOfDay: description.kindOfDay, ticketMode: description.ticketMode }), entry = target.get(key);
+    const key = calculations.keyOf({ identifierText: decoded.isCoarse ? coarseTextOf(place.identifierText) : place.identifierText, direction: description.direction, kindOfDay: description.kindOfDay, ticketMode: description.ticketMode }), entry = target.get(key);
     if (!entry || entry.weight !== place.weight || placesOfFile.some((taken) => taken.key === key)) return false;
     placesOfFile.push({ key, weight: entry.weight, job: entry.job });
   }
@@ -1317,7 +1332,7 @@ function renderAbout() {
     manifest.days.weekday.trips_not_covered_by_deutschlandticket.toLocaleString("en") + " of " + manifest.days.weekday.trips.toLocaleString("en") + " trips on Mon–Thu). The feed has no fares, so trips are sorted by operator and train category; single exceptions are possible, " +
     "for example a tourist railway, a ferry or a stretch abroad that the ticket does not cover.<br><br>" + aboutCountries() +
     "Everything is calculated on this device, except the prestored lists: their results were calculated the same way when the site was built and are downloaded ready-made. " +
-    "These, and everything the page keeps in this browser of your own places and lists, are packed with a tolerance of about " + (0.5 + settings.keptSumToleranceMinutes).toLocaleString("en") + " minutes (" + Math.round(settings.keptSumToleranceShare * 100) + "% for long times). Your places and lists are kept in this browser only and are never sent anywhere; so are the results of the calculations, which are kept in this browser's storage so that the next visit starts faster (the Calculations section says how much and can delete them). The address search sends what you type to the search service; the background map is loaded from the map service.";
+    "To keep them small they are rounded: nearly all values keep their colour, but some are a few minutes off, and a single hour of a very long journey can be up to about a quarter of an hour off. Everything the page keeps in this browser of your own places and lists is packed with a tolerance of about " + (0.5 + settings.keptSumToleranceMinutes).toLocaleString("en") + " minutes (" + Math.round(settings.keptSumToleranceShare * 100) + "% for long times). Your places and lists are kept in this browser only and are never sent anywhere; so are the results of the calculations, which are kept in this browser's storage so that the next visit starts faster (the Calculations section says how much and can delete them). The address search sends what you type to the search service; the background map is loaded from the map service.";
   element("creditsText").innerHTML = "<b>Credits.</b> " + CREDITS + countryCredits() + " · Background map: OpenFreeMap © OpenMapTiles, data from OpenStreetMap · Libraries: MapLibre GL JS (BSD 3-Clause), h3-js (Apache 2.0).";
 }
 

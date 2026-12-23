@@ -36,16 +36,15 @@ function findIdentifier(level, high, low) {
 // by their seven fine children (resolution 9), see loadMixedTiles; "coarse": the coarse tiles alone, for devices short
 // of memory.
 // The coarse set is an exact part of the mixed one: the middle child of a tile has the tile's own point and its walks
-// to the stations. tiles.mixedNumbers says for each coarse tile which tile of the mixed set it is.
+// to the stations. tiles.mixedCount: how many tiles the mixed set of Germany has, in both sets.
 export async function loadTiles(manifest, reportProgress, tileSet) {
-  if (tileSet !== "coarse") return loadMixedTiles(manifest, reportProgress);
+  if (tileSet !== "coarse") { const mixed = await loadMixedTiles(manifest, reportProgress); mixed.mixedCount = mixed.count; return mixed; }
   const tiles = await loadCoarseTiles(manifest, reportProgress), finer = manifest.finer_tiles;
   tiles.tileSet = "coarse";
   if (finer) {
-    tiles.mixedNumbers = new Uint32Array(tiles.count);
-    let childrenBefore = 0;
-    for (let tile = 0; tile < tiles.count; tile++) { tiles.mixedNumbers[tile] = tile + childrenBefore; if (tiles.population[tile] >= finer.least_residents) childrenBefore += 6; }
-    tiles.mixedCount = tiles.count + childrenBefore; tiles.splitFromResidents = finer.least_residents;
+    let splitTiles = 0;
+    for (let tile = 0; tile < tiles.count; tile++) if (tiles.population[tile] >= finer.least_residents) splitTiles++;
+    tiles.mixedCount = tiles.count + 6 * splitTiles; tiles.splitFromResidents = finer.least_residents;
     if (tiles.mixedCount !== tiles.count + finer.groups.split.tiles / 7 * 6) throw new Error("The residents file does not fit the finer tiles");
   }
   return tiles;
@@ -169,7 +168,8 @@ async function loadMixedTiles(manifest, reportProgress) {
 
 // ---------------------------------------------------------------------------------------------------------------------
 // Other countries (countries.js): their tiles stand behind Germany's, which keep their numbers, and tiles near a border
-// gain the neighbour's stations. Returns a new tiles object; tiles.homeCount says how many of its tiles are Germany's.
+// gain the neighbour's stations. Returns a new tiles object; tiles.homeCount says how many of its tiles are Germany's, and
+// tiles.homeAccess holds the access lists that those of them that gained stations had before: tile -> { stations, seconds }.
 export async function addCountryTiles(home, countries, canonical, reportProgress) {
   return joinTiles(home, countries, canonical, reportProgress, [{ tiles: home, stationOffset: -1 }, ...countries.parts.map((part) => ({ part }))]);
 }
@@ -220,7 +220,7 @@ async function joinTiles(home, countries, canonical, reportProgress, pieces) {
     piece.tiles = tiles; piece.stationOffset = part.offset;
   }
   const count = pieces.reduce((sum, piece) => sum + piece.tiles.count, 0);
-  const joined = { count, homeCount: pieces[0].tiles.count, resolution: home.resolution, resolutions: home.resolutions, tileSet: home.tileSet, mixedNumbers: home.mixedNumbers, mixedCount: home.mixedCount,
+  const joined = { count, homeCount: pieces[0].tiles.count, resolution: home.resolution, resolutions: home.resolutions, tileSet: home.tileSet, homeAccess: home.homeAccess || new Map(), mixedNumbers: home.mixedNumbers, mixedCount: home.mixedCount,
     high: new Uint32Array(count), low: new Uint32Array(count), latitudeE7: new Int32Array(count), longitudeE7: new Int32Array(count), population: new Uint32Array(count), accessOffsets: new Uint32Array(count + 1) };
   let first = 0;
   for (const piece of pieces) { piece.first = first; for (const name of ["high", "low", "latitudeE7", "longitudeE7", "population"]) joined[name].set(piece.tiles[name], first); first += piece.tiles.count; }
@@ -257,6 +257,7 @@ async function joinTiles(home, countries, canonical, reportProgress, pieces) {
     joined.accessOffsets[firstTile + tile] = at;
     const from = tiles.accessOffsets[tile], to = tiles.accessOffsets[tile + 1], more = added.get(firstTile + tile);
     if (!more) { for (let entry = from; entry < to; entry++, at++) { joined.accessStations[at] = isJoined || stationOffset < 0 ? tiles.accessStations[entry] : canonical[stationOffset + tiles.accessStations[entry]]; joined.accessSeconds[at] = tiles.accessSeconds[entry]; } continue; }
+    if (stationOffset < 0) joined.homeAccess.set(tile, { stations: tiles.accessStations.slice(from, to), seconds: tiles.accessSeconds.slice(from, to) });
     // The nearest station stays first: it gives the tile its name.
     for (let entry = from; entry < to; entry++) more.push([stationOffset < 0 ? tiles.accessStations[entry] : canonical[stationOffset + tiles.accessStations[entry]], tiles.accessSeconds[entry]]);
     more.sort((one, other) => one[1] - other[1]);
