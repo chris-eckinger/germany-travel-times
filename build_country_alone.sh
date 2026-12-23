@@ -36,8 +36,9 @@ for step in $steps; do
       python3 -I walking/leave_out_water.py "$data/raw/openstreetmap.osm.pbf" "$work/walk_graph" "$work/land.geojson" "$work/tiles" "$work/tiles_on_land" "$data/built/stations.raw.bin"
       python3 -I walking/make_station_input.py stations "$data/built/stations.raw.bin" "$work/own_stations.bin"
       rm -rf "$work/own"
-      walking/target/release/build_walking_tables "$work/walk_graph" "$work/tiles_on_land/tiles.bin" "$work/own_stations.bin" "$work/own" --tiles-per-part 400000 $(setting "value.get('walking_options', '')")
-      python3 -I walking/pack_own_tables.py "$work/tiles_on_land" "$work/own" "$data/tiles" "$work/walk_graph" "$work/land.geojson" ;;
+      python3 -I walking/connect_stops.py "$work/walk_graph" "$work/own_stations.bin" "$work/land.geojson" "$work/connected_graph"
+      walking/target/release/build_walking_tables "$work/connected_graph" "$work/tiles_on_land/tiles.bin" "$work/own_stations.bin" "$work/own" --tiles-per-part 400000 $(setting "value.get('walking_options', '')")
+      python3 -I walking/pack_own_tables.py "$work/tiles_on_land" "$work/own" "$data/tiles" "$work/connected_graph" "$work/land.geojson" ;;
     facts)       # country-data/<country>: what countries/BRIEF.md asks for
       python3 -I walking/border_strip.py pack "$work/walk_graph" "$work/land.geojson" "$work/border-strip.bin" $(setting "' '.join(value.get('ferry_ports_abroad', []))")
       python3 -I prep/shorten_timetable.py "$country" "$work/feed.duckdb" "$data/raw/timetable.zip" "$work/timetable.zip"
