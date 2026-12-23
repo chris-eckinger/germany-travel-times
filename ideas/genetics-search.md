@@ -329,3 +329,24 @@ Read for it: [Recurring Public Transit Schedules](https://arxiv.org/abs/2606.147
 - **What for.** Every check or trial of ours that samples start times should draw them by chance within each stretch. The page is not concerned, it counts all minutes. For a ranking (only if the owner wants one) 144 such starts a day from 1.03 million tiles would be about 2 to 3 hours on one core for "within 45 minutes", against about 9 hours for the full count in `ideas/medical-imaging.md`. That is extrapolated from the simplified network; walks from tiles to several stops come on top.
 
 Read: [All-Distances Sketches, Revisited](https://arxiv.org/abs/1306.3284) (2013, the introduction and the passages on this estimator), and the abstract of [City-Scale Visibility Graph Analysis via HyperBall](https://arxiv.org/abs/2604.08374) (2026).
+
+**The way between street and platform: missing at both ends of the trip, small on average.** From Chinese and French work with ticket-gate data. When changing, our map counts getting off and boarding. At the first boarding and after the last ride it counts neither: the walk ends at the station's point on the map. For a bus stop that is right. For an underground station the stairs and passages are missing.
+
+What others measured between gate and platform:
+
+- Nanjing, four stations: most people take 2 to 5 minutes. The authors cite 20 to 70 seconds for Singapore and explain the gap with how the stations are built.
+- Paris, RER A: on average about 55 m at Vincennes and 439 m at La Défense, at about 1 m/s. That is about 1 and 7 minutes.
+
+Trial (`trials/station-ways/`): Germany, weekday, 1,000 starting stations, 15 starts by chance between 6 and 21 h, every destination within 60 minutes, weighted with residents. Simplified network, not our engine. A way is added at the first boarding and after the last ride, for rail only:
+
+| Added at each end | All starting stations | Stations from which over 30% of the destinations are reached with rail last (91 of 1,000) |
+|---|---|---|
+| 1 minute | 0.3 min | 0.8 min |
+| 1.5 minutes | 0.4 min | 1.1 min |
+| S-Bahn and underground 2, train 2.5 | 0.5 min | 1.4 min |
+
+- **Meaning.** On a trip of 44 minutes on average this is about 1%, for the rail-heavy starting points about 2 to 3%. The error always goes the same way: rail looks slightly too fast against the bus. Single starting points gain up to 10 minutes, because a train is just missed.
+- **Not known:** how much of the way our walk already contains. It ends at a point that may lie over the platforms, so part of the distance is counted; stairs are not. The three values are assumptions, not measurements for Germany.
+- **Suggestion for the owner, not a repair:** charge the existing boarding and getting-off part for S-Bahn and underground at the ends of the trip too, perhaps half of it. The rule "first boarding is free" is written down on purpose. Before any change, 20 underground stations should be compared by hand: our walk against the way from the entrance to the platform in the open map.
+
+Read: [Estimate Passengers' Walking and Waiting Time in Metro Station Using Smart Card Data](https://doi.org/10.1109/access.2020.2965155) (2020, full text) and [Exploiting smartcard data to estimate distributions of passengers' walking speed and distances along an urban rail transit line](https://doi.org/10.1016/j.trpro.2017.03.006) (2017, full text). Searches in Chinese and Japanese brought mostly other subjects; only abstracts were seen there.
