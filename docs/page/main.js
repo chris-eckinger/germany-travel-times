@@ -1,15 +1,15 @@
 // The page: places, switches, dayparts, search, and the wiring between the map, the calculations and the colours.
-import { settings, KINDS_OF_DAY, DIRECTIONS, TICKET_MODES, TICKET_PAGE, TRIALS, ACROSS_PLACES } from "./settings.js?v=5407a1acfe";
-import { compareNumbersOf, COMPARE_BORDERS, COMPARE_BUTTON, COMPARE_BUTTON_AGAIN, COMPARE_END, compareSentence, COMPARE_COLOURS } from "./compare.js?v=5407a1acfe";
-import { DOWNLOAD_FAILED, download, downloadJson, loadManifest, onTrickling } from "./data.js?v=5407a1acfe";
-import { loadCountryIndex, expiredCountries, countryAt, loadOutlinesAt, describeCountries, loadCanonicalStations, countriesApart, groupOfStations } from "./countries.js?v=5407a1acfe";
-import { hourShares, minutesOfTile, colourOf, colourNumbersOf, COLOUR_LIST as ALL_COLOURS, FIELD_ENDS, COLOUR_RANGES, minutesText, NO_CONNECTION_COLOUR } from "./combine.js?v=5407a1acfe";
-import { createRegionMap, isPhoneDevice } from "./regionmap.js?v=5407a1acfe";
-import { timetableMark } from "./regions.js?v=5407a1acfe";
-import { openRegions, setsInFailure, startWithoutSets, takeStartWithout } from "./regionsets.js?v=5407a1acfe";
-import { createMapView, CREDITS, GERMAN_CREDITS } from "./mapview.js?v=5407a1acfe";
-import { search, loadStations } from "./search.js?v=5407a1acfe";
-import { KNOWN_GAPS, TICKET_COUNTRIES } from "./coverage.js?v=5407a1acfe";
+import { settings, KINDS_OF_DAY, DIRECTIONS, TICKET_MODES, TICKET_PAGE, TRIALS, ACROSS_PLACES } from "./settings-5e8e21d635.js?v=5e8e21d635";
+import { compareNumbersOf, COMPARE_BORDERS, COMPARE_BUTTON, COMPARE_BUTTON_AGAIN, COMPARE_END, compareSentence, COMPARE_COLOURS } from "./compare-5e8e21d635.js?v=5e8e21d635";
+import { DOWNLOAD_FAILED, download, downloadJson, loadManifest, onTrickling } from "./data-5e8e21d635.js?v=5e8e21d635";
+import { loadCountryIndex, expiredCountries, countryAt, loadOutlinesAt, describeCountries, loadCanonicalStations, countriesApart, groupOfStations } from "./countries-5e8e21d635.js?v=5e8e21d635";
+import { hourShares, minutesOfTile, colourOf, colourNumbersOf, COLOUR_LIST as ALL_COLOURS, FIELD_ENDS, COLOUR_RANGES, minutesText, NO_CONNECTION_COLOUR } from "./combine-5e8e21d635.js?v=5e8e21d635";
+import { createRegionMap, isPhoneDevice } from "./regionmap-5e8e21d635.js?v=5e8e21d635";
+import { timetableMark } from "./regions-5e8e21d635.js?v=5e8e21d635";
+import { openRegions, setsInFailure, startWithoutSets, takeStartWithout } from "./regionsets-5e8e21d635.js?v=5e8e21d635";
+import { createMapView, CREDITS, GERMAN_CREDITS } from "./mapview-5e8e21d635.js?v=5e8e21d635";
+import { search, loadStations } from "./search-5e8e21d635.js?v=5e8e21d635";
+import { KNOWN_GAPS, TICKET_COUNTRIES } from "./coverage-5e8e21d635.js?v=5e8e21d635";
 
 const element = (identifier) => document.getElementById(identifier);
 const DEFAULT_DAYPARTS = [

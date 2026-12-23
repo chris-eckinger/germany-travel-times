@@ -1,0 +1,223 @@
+// Downloading the site's data files and reading the container format (prep/README.md). Used by the page and by the worker.
+import { settings } from "./settings-5e8e21d635.js?v=5e8e21d635";
+
+const ARRAY_TYPES = { "1,0": Uint8Array, "2,0": Uint16Array, "4,0": Uint32Array, "4,1": Int32Array };
+
+// Thrown when a file did not arrive after every try. The page then offers to try again (main.js).
+export class DownloadError extends Error {
+  constructor(file, reason) { super(DOWNLOAD_FAILED + " (" + file.split("/").pop() + ": " + reason + ")"); this.name = "DownloadError"; }
+}
+export const DOWNLOAD_FAILED = "A file could not be downloaded";      // the worker reports failures as text; the page knows them by this
+
+// Speeds in bytes per second. visitSpeeds: of the larger files that have arrived in this visit, to tell a single file that
+// trickles from a connection that is slow as a whole. running: the requests under way.
+const visitSpeeds = [], running = new Set();
+let extraRequests = 0, tricklingSince = 0, isTrickling = false, tellTrickling = null, watch = null;
+export const usualSpeed = () => (visitSpeeds.length ? [...visitSpeeds].sort((a, b) => a - b)[visitSpeeds.length >> 1] : 0);
+export function noteUsualSpeed(speed) { if (speed > 0) visitSpeeds.push(speed); }                  // the worker is told what the page has seen
+// listener(true) when everything under way has only trickled for long, listener(false) when that is over.
+export function onTrickling(listener) { tellTrickling = listener; }
+// The speed over the last seconds, or null while the request is younger than that.
+function recentSpeed(run) {
+  const span = settings.downloadSlowMilliseconds, from = performance.now() - span;
+  if (run.started > from) return null;
+  while (run.arrivals.length && run.arrivals[0].time < from) run.arrivals.shift();
+  return run.arrivals.reduce((sum, arrival) => sum + arrival.bytes, 0) / (span / 1000);
+}
+function watchTrickling() {
+  const speeds = [...running].map(recentSpeed), now = performance.now();
+  const allSlow = speeds.length > 0 && speeds.every((speed) => speed !== null && speed < settings.downloadSlowBytesPerSecond) && speeds.some((speed) => speed > 0);
+  if (!allSlow) tricklingSince = 0; else if (!tricklingSince) tricklingSince = now;
+  const isNow = allSlow && now - tricklingSince > settings.downloadTrickleMillisecondsBeforeNote;
+  if (isNow !== isTrickling) { isTrickling = isNow; if (tellTrickling) tellTrickling(isNow); }
+  if (!running.size) { clearInterval(watch); watch = null; }
+}
+
+// One request. Its clock starts afresh with every piece that arrives; only silence ends it.
+function request(address, options) {
+  const control = new AbortController(), wait = settings.downloadMillisecondsWithoutBytes, run = { started: performance.now(), arrivals: [], stop: () => control.abort() };
+  let timer = null, due = 0, stalled = false;
+  const restartClock = () => { clearTimeout(timer); due = Date.now() + wait; timer = setTimeout(expired, wait); };
+  // Much later than due: the device slept meanwhile, which says nothing about the connection.
+  const expired = () => { if (Date.now() > due + wait) { restartClock(); return; } stalled = true; control.abort(); };
+  const receive = async () => {
+    restartClock(); running.add(run); if (!watch) watch = setInterval(watchTrickling, 1000);
+    try {
+      const response = await fetch(address, { ...options, signal: control.signal });
+      if (!response.ok) { control.abort(); return { status: response.status }; }
+      const pieces = [], reader = response.body.getReader();
+      let length = 0;
+      for (;;) {
+        restartClock();
+        const { done, value } = await reader.read();
+        if (done) break;
+        pieces.push(value); length += value.length; run.arrivals.push({ time: performance.now(), bytes: value.length });
+      }
+      if (length >= settings.downloadBytesThatTellSpeed) visitSpeeds.push(length / Math.max(0.05, (performance.now() - run.started) / 1000));
+      const bytes = new Uint8Array(length);
+      let position = 0;
+      for (const piece of pieces) { bytes.set(piece, position); position += piece.length; }
+      return { status: response.status, buffer: bytes.buffer, contentType: response.headers.get("content-type") || "application/octet-stream" };
+    } catch (error) {
+      return { status: 0, reason: stalled ? "the connection stopped answering" : String((error && error.message) || error) };
+    } finally { clearTimeout(timer); running.delete(run); }
+  };
+  run.result = receive();
+  return run;
+}
+
+// One try. While the file comes far slower than the others of this visit did, a second request for it runs beside the
+// first, which goes on: what is complete first counts. A second request that trickles too is replaced a few times.
+function downloadOnce(address, options) {
+  return new Promise((resolve) => {
+    const first = request(address, options);
+    let extra = null, extrasLeft = settings.downloadExtraRequests, openCount = 1, failure = null;
+    // Silence (no byte at all) is left to the clock of the request.
+    const isFarTooSlow = (run) => { const speed = recentSpeed(run); return speed > 0 && speed < settings.downloadSlowBytesPerSecond && usualSpeed() >= 10 * Math.max(1, speed); };
+    const settle = (run) => run.result.then((result) => {
+      openCount--;
+      if (run === extra) { extra = null; extraRequests--; }
+      if (result.buffer) { finish(result); return; }
+      if (run === first || !failure) failure = result;
+      if (!openCount) finish(failure);
+    });
+    const look = setInterval(() => {
+      if (extra && isFarTooSlow(extra) && extrasLeft) { extra.stop(); return; }              // the next look starts another
+      if (extra || !extrasLeft || extraRequests >= settings.downloadExtraRequestsAtOnce || !isFarTooSlow(first)) return;
+      // Past the browser's cache: there a second request for the same address would wait for the first.
+      extrasLeft--; extraRequests++; openCount++; extra = request(address, { ...options, cache: "no-store" }); settle(extra);
+    }, 1000);
+    const finish = (result) => { clearInterval(look); first.stop(); if (extra) extra.stop(); resolve(result); };
+    settle(first);
+  });
+}
+
+// At most settings.downloadsSideBySide at a time in one thread. A browser opens about six connections to a server without HTTP/2;
+// a request beyond them would wait there unseen, and its silence would be taken for a dead connection.
+let downloadsUnderWay = 0;
+const downloadsWaiting = [];
+async function inTurn(work) {
+  if (downloadsUnderWay >= settings.downloadsSideBySide) await new Promise((resolve) => downloadsWaiting.push(resolve)); else downloadsUnderWay++;
+  try { return await work(); } finally { if (downloadsWaiting.length) downloadsWaiting.shift()(); else downloadsUnderWay--; }
+}
+
+// Downloads one file of the site and tries again when the connection breaks off or goes silent, each file by itself.
+// A file the site does not have (status 404 and the like) is not asked for twice.
+export async function download(file, { fetchOptions = {}, pauses = settings.downloadPauses } = {}) {
+  const address = new URL(file, import.meta.url).href;
+  for (let attempt = 0; ; attempt++) {
+    const result = await inTurn(() => downloadOnce(address, fetchOptions));
+    if (result.buffer) return result;
+    const reason = result.status ? "status " + result.status : result.reason, mayPass = !result.status || result.status >= 500 || result.status === 429 || result.status === 408;
+    if (!mayPass || attempt >= pauses.length) throw new DownloadError(file, reason);
+    await new Promise((resolve) => setTimeout(resolve, pauses[attempt]));
+  }
+}
+export async function downloadJson(file) { return JSON.parse(new TextDecoder().decode((await download(file, { fetchOptions: { cache: "no-cache" } })).buffer)); }
+// A ready-made list result: the page can calculate it instead, so it gives up a little earlier.
+export const downloadReadyMade = async (file) => (await download(settings.readyMadeAddress + file, { pauses: settings.downloadPauses.slice(0, -1) })).buffer;
+
+export const loadManifest = () => downloadJson("manifest.json");
+
+// Every data file named in the manifest, as paths relative to the site.
+export function dataFilesOf(manifest) {
+  const files = [manifest.engine.file, manifest.stations.file.file, manifest.footpaths.file.file, manifest.tiles.population.file.file];
+  for (const day of Object.values(manifest.days)) files.push(day.file.file);
+  for (const part of manifest.tiles.parts) files.push(part.file.file);
+  for (const part of manifest.finer_tiles.groups.split.parts) files.push(part.file.file);
+  return files;
+}
+
+async function openDataCache() {
+  try { return self.caches ? await self.caches.open(settings.dataCacheName) : null; } catch (error) { return null; }
+}
+
+// Downloads one data file. File names carry a content hash, so a file kept from an earlier visit is still right and is
+// not downloaded again. The browser's Cache storage holds them; where that is not available, the browser's ordinary cache does.
+// The file is handed over as soon as it is here; it is written into the storage meanwhile (beingKept: until that is done, a
+// second request for it in the same thread gets the same bytes and does not download it again).
+const beingKept = new Map();
+export async function fetchDataFile(file) {
+  if (beingKept.has(file)) return beingKept.get(file);
+  const address = new URL(file, import.meta.url).href;
+  const cache = await openDataCache();
+  if (cache) {
+    try { const kept = await cache.match(address); if (kept) return await kept.arrayBuffer(); } catch (error) { /* fall through to the download */ }
+  }
+  const { buffer, contentType } = await download(file);
+  if (cache) {
+    beingKept.set(file, buffer);
+    cache.put(address, new Response(buffer, { headers: { "content-type": contentType } })).catch(() => { /* no room: carry on without keeping it */ }).finally(() => beingKept.delete(file));
+  }
+  return buffer;
+}
+
+// Removes kept files that the current manifest no longer names. countryFiles: the files of the other countries, or null
+// when their list could not be read; those files are then left alone.
+export async function removeOutdatedDataFiles(manifest, countryFiles) {
+  const cache = await openDataCache();
+  if (!cache) return;
+  const reader = manifest.prestored && manifest.prestored.reader, current = new Set([...dataFilesOf(manifest), ...(reader ? [reader.file] : []), ...(countryFiles || [])].map((file) => new URL(file, import.meta.url).href));
+  try { for (const request of await cache.keys()) if (!current.has(request.url) && (countryFiles || !request.url.includes("/data/countries/"))) await cache.delete(request); } catch (error) { /* not important */ }
+}
+
+// Reads the header and the directory of a container. Returns { header, streams: name -> { type, count, offset, storedBytes } }.
+export function readContainerDirectory(buffer) {
+  const bytes = new Uint8Array(buffer), view = new DataView(buffer);
+  const text = (start, length) => { let result = ""; for (let index = start; index < start + length && bytes[index]; index++) result += String.fromCharCode(bytes[index]); return result; };
+  if (text(0, 8) !== "GTTDATA1") throw new Error("A data file is not in the expected format");
+  const header = { compressed: view.getUint32(16, true) === 1, content: text(20, 16), serviceDate: view.getUint32(36, true),
+    stationCount: view.getUint32(40, true), tripCount: view.getUint32(44, true), hopCount: view.getUint32(48, true) };
+  const streams = {};
+  for (let entry = 0, count = view.getUint32(12, true); entry < count; entry++) {
+    const at = 64 + 40 * entry, type = ARRAY_TYPES[bytes[at + 24] + "," + bytes[at + 25]];
+    if (!type) throw new Error("A data file holds a number type this page does not know");
+    streams[text(at, 24)] = { type, count: view.getUint32(at + 28, true), offset: view.getUint32(at + 32, true), storedBytes: view.getUint32(at + 36, true) };
+  }
+  return { header, streams, buffer };
+}
+
+function storedBytesOf(container, stream) { return new Uint8Array(container.buffer, stream.offset, stream.storedBytes); }
+
+// Unpacks one stream piece by piece and hands each piece to write(bytes, position). Keeps no second copy of the stream.
+export async function unpackStreamInto(container, name, write) {
+  const stream = container.streams[name];
+  if (!stream) throw new Error("A data file lacks the stream " + name);
+  const stored = storedBytesOf(container, stream), expectedBytes = stream.count * stream.type.BYTES_PER_ELEMENT;
+  if (!container.header.compressed) { write(stored, 0); return expectedBytes; }
+  const reader = new Blob([stored]).stream().pipeThrough(new DecompressionStream("deflate")).getReader();
+  let position = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    if (position + value.length > expectedBytes) throw new Error("The stream " + name + " is longer than announced");
+    const { length } = value; write(value, position); position += length; release(value);    // write must copy what it wants to keep
+  }
+  if (position !== expectedBytes) throw new Error("The stream " + name + " is shorter than announced");
+  return expectedBytes;
+}
+
+// Gives the memory of arrays back at once. Otherwise they wait until the browser cleans up, which on a computer with much memory it
+// puts off for hundreds of megabytes. Only for arrays that nothing uses any more; older browsers leave them to the clean-up.
+export function release(...arrays) {
+  for (const array of arrays) if (array && array.byteLength && array.buffer.transfer) try { array.buffer.transfer(0); } catch (error) { /* memory of an engine cannot be handed on */ }
+}
+
+// Unpacks one stream into a new array of its number type.
+export async function unpackStream(container, name) {
+  const stream = container.streams[name];
+  if (!stream) throw new Error("A data file lacks the stream " + name);
+  const result = new stream.type(stream.count), bytes = new Uint8Array(result.buffer);
+  await unpackStreamInto(container, name, (piece, position) => bytes.set(piece, position));
+  return result;
+}
+
+// A list of whole numbers in which most are the one before plus 1 (regions/stations-map.bin): the file holds the steps (zigzag, the four
+// bytes of all numbers apart, deflate at level 9), 31 KB instead of 2.2 MB. Older files hold the numbers themselves.
+export async function numbersOfSteps(file) {
+  const start = new Uint8Array(file, 0, 2);
+  if (start[0] !== 0x78 || start[1] !== 0xDA) return new Int32Array(file);
+  const bytes = new Uint8Array(await new Response(new Blob([file]).stream().pipeThrough(new DecompressionStream("deflate"))).arrayBuffer()), count = bytes.length / 4, numbers = new Int32Array(count);
+  for (let at = 0, number = 0; at < count; at++) { const step = bytes[at] | (bytes[count + at] << 8) | (bytes[2 * count + at] << 16) | (bytes[3 * count + at] << 24); numbers[at] = number += (step >>> 1) ^ -(step & 1); }
+  return numbers;
+}

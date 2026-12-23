@@ -15,12 +15,12 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <script>
-// A view with "D-Ticket only" opens on the previous version of the page, which has it.
 (function () {
   var staysNew = /(^|[#&])new=1(&|$)/.test(location.hash);
   try { if (staysNew) sessionStorage.setItem("new-page", "1"); else staysNew = sessionStorage.getItem("new-page") === "1"; } catch (error) { /* no storage */ }
   var isWebKit = /^Apple/.test(navigator.vendor || "") && !("userAgentData" in navigator) && !(window.CSS && CSS.supports("-moz-appearance", "none"));
   if (isWebKit && !staysNew) { location.replace("classic/" + location.search + location.hash); return; }
+  // A view with "D-Ticket only" opens on the previous version of the page, which has it.
   function goOn() { if (/(^|[#&])ticket=deutschlandticket(&|$)/.test(location.hash)) location.replace("classic/" + location.search + location.hash); }
   goOn(); addEventListener("hashchange", goOn);
   // The places, lists and settings kept by the previous version are taken over once; its own copy stays.
@@ -31,7 +31,7 @@
 <link rel="icon" href="icon-1-48.png" type="image/png" sizes="48x48">
 <link rel="apple-touch-icon" href="icon-1-180.png">
 <link rel="stylesheet" href="vendor/maplibre-gl.css">
-<link rel="stylesheet" href="page/style.css?v=5407a1acfe">
+<link rel="stylesheet" href="page/style.css?v=5e8e21d635">
 <style>
 #ticketNote:not([hidden]) { background: rgba(252, 252, 251, 0.95); border-radius: 8px; }
 @media (max-width: 700px) { #ticketNote { padding: 6px 10px; box-shadow: 0 1px 6px rgba(0, 0, 0, 0.18); } }
@@ -149,6 +149,6 @@ body:has(#ticketNote:not([hidden])) #classicNote { display: none; }
 
 <script src="vendor/maplibre-gl.js"></script>
 <script src="vendor/h3-js.umd.js"></script>
-<script type="module" src="page/main.js?v=5407a1acfe"></script>
+<script type="module" src="page/main.js?v=5e8e21d635"></script>
 </body>
 </html>
