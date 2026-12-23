@@ -142,6 +142,8 @@ Counted in the table `repairs` of the build. In the cleared package: 673 trips c
 
 Left as they are, because they change no travel time: EMT València lists lines 62, 73 and 98 twice on 7 January, once for the old and once for the new version of the route, and some Catalan lines and Bilbobus 22 have similar doubles. They only make the number of departures look higher.
 
+**Segart (Valencia region), looked at and left:** lines L375a and L375b call at "Pl. Castell (a demanda)" on request only. The stop is in the right place (the village lies at 39.683, -0.374, and the line's name says "Segart y Sot de Ferrer a demanda"). Its time is not: the file gives one minute for 3.7 km from the stop before, as if the bus had not turned off. Segart therefore looks a few minutes too near. Without the call the village would have no bus at all.
+
 ## Checked
 
 - Four days: packed files, full tables and database agree (`prep/verify_outputs.py`; its lines on the German ticket and on straight-line footpaths do not apply here).
