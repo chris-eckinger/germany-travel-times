@@ -1,0 +1,138 @@
+# All countries always on: prototype for the timetables
+
+Not part of the website. It shows that all countries can stay switched on and what that costs. Nothing here is loaded by `docs/`.
+
+## The idea
+
+1. The network is cut into **regions** where few vehicles cross (29 for the 14 countries in use), without regard to borders.
+2. A **shared table** holds the rides that cross a cut and the rides that good journeys use to pass through a region.
+   They are found beforehand by calculating many sample journeys over the whole network.
+   Rides one only sits through are replaced by one long ride without boarding or getting off.
+3. A search runs in the place's own region first (colours for the surroundings), then in the shared table, then in every
+   region by itself. Arrival times are handed over at the crossings. Regions do not depend on each other, so several
+   workers can share them, and an engine forgets one region before it takes the next.
+4. Tiles with stations in several regions (2.4%) are worked out at the end from the stations' connections of all of them.
+
+## The files
+
+One file per region for all four kinds of day, packed with "deflate", which browsers unpack themselves. A line's stops are
+stored once, its running times as differences, and a trip that runs on several kinds of day once, with a mark for the days.
+Per stop it says where one may board and alight, once for all connections and once for "D-Ticket only". Footpaths and
+change times are in the same file. The engine writes the sorted rides straight from it (`packed.h`).
+
+## Measured (weekday, all connections, unless noted; 4 cores; one place, Frankfurt)
+
+| | today, Germany alone | prototype, 14 countries |
+|---|---|---|
+| timetables, four kinds of day | 16.9 MB | 11.7 MB (with footpaths and change times) |
+| laptop size: first colours / finished | 9.6 s / 14.9 s | 1.0 s / 6.9 s (3 workers) |
+| phone size at a quarter of the speed | 34.7 s / 57.3 s | 3.4 s / 37.7 s (2 workers) |
+| loaded before the first colours | about 62 to 66 MB | 3.1 MB |
+| most memory of the page's process, laptop / slowed phone | 1.8 GB / 1.7 GB | 0.9 GB / 0.8 GB |
+
+The comparison favours the prototype: it paints plain dots, without background map, controls or stored results, and keeps
+one value per tile instead of 24. The files came from a server on the same machine, so download time is not in the figures.
+The slowed run stops and continues the page's process; no real phone was tested. The tile files of the prototype (103 MB
+for everything) are provisional.
+
+Accuracy against the present engine with all countries, at eight places near borders, both directions: at most 0.007% of the
+hourly values of the tiles have another colour, 0.05% for tiles with several regions. The differences found were always too slow.
+Ten random calculations not used for the samples: none to four decimals. In the browser: at most 26 of 3 million values differ.
+
+## Open
+
+- The shared table needs samples for every kind of day and ticket choice. Weekday (all connections) has the most. Saturday has 174
+  sample calculations so far: at Emmerich, Zittau, Frankfurt and Prague at most 0.15% of the hourly values have another colour (4 to 7%
+  before it had any). **Friday, Sunday and "D-Ticket only" are not accurate yet** (D-Ticket: up to 16%). An exact way to find
+  these rides, without samples, is being worked on separately.
+- 13 Saturday values were one minute faster than with the present engine while Saturday had no samples of its own. With the samples there is none. The 10 from
+  Frankfurt came from one stop: the present engine drops an earlier arrival when a later trip is just as good for
+  changing, and the table lacked that later trip. The 3 from Emmerich went away as well, but were not traced one by one.
+- A list of places gives the same values as the single places added up (checked with 3 places of equal weight on all 6.3
+  million tiles; other weights are built in but not checked). A list of 49 takes 170 s with 3 workers (first region after 24 s, 1.7 GB).
+- Not done: dayparts, ready-made lists, kept results, the rule for walks across open water, licences that
+  need a file of their own, all of Europe (only estimated so far).
+
+## Today's 17 countries, weekday, with the exact rides (23 December)
+
+29 regions, 237,092 rides in the shared table (0.71% of all), region files 8.6 MB (9.5 MB before every walk was stored once instead of in both directions; reading takes about 10 ms longer over all regions).
+Real page, all 4,611,261 tiles and 24 hours against today's search: Zittau "to", Weil near Basel "from" and Emmerich "from" without a single difference.
+Every 8th tile, both directions, Weil near Basel, Monschau, Tonder, Stockholm, Emmerich: no difference. Aachen, Flensburg, Kehl near Strasbourg, Prague, Frankfurt (every 40th tile):
+only a few hours on tiles between regions differed, before this mistake was found: whoever works out tiles from handed-over profiles must give the engine the real change times
+(`rows` of `regions.json`) in `set_change_times`, since their longest says how far it looks for an earlier arrival. With 60 seconds in their place some values "from" came out 1 to 3 minutes too slow.
+Calculation there 4.8 instead of 9.3 s and 4.0 instead of 8.9 s (laptop size, one run each).
+
+**All four kinds of day**, all connections (final marks, commit `f6f70c2` of `claude/research-regions`): region files 11.2 MB, shared table 0.71 MB of it. Every 40th tile, both directions, 24 hours, no value
+different: Emmerich, Zittau, Frankfurt on all four kinds; Aachen, Weil near Basel, Tonder, Kiruna on Friday, Saturday and Sunday. In the real page with all 4,611,261 tiles, no value different either
+(laptop size, one run each, calculation new / as today): Friday Aachen "from" 6.2 / 11.1 s, Saturday Kehl near Strasbourg "to" 5.0 / 8.0 s, Sunday Flensburg "from" 4.3 / 9.0 s.
+Not tested: D-Ticket with exact rides (on their way), a phone.
+
+Limits: at most 65,535 stations per region (now 50,666) and 255 regions, checked by `part2.py` and `build.cpp`. The engine's limit of 1,048,576 stations does not matter here, since an engine
+holds one region. No walk may cross a cut: stations connected by walks form a group, and a group that is cut moves as a whole into the region with most of its rides (now 6 groups, 6 stations).
+
+## A list of places in one search
+
+`places.h` (from the session on faster search) searches 8 places at a time; `web/regionsearch.js` takes a list in the message "search" with `places` and hands over the profiles
+region by region for all places. The list of 49, 14 countries, weekday, without tiles, 3 helpers (`profiles_list.js`, one run each):
+
+| | One by one (estimated from the places compared) | Together | First region ready | Engine memory |
+|---|---|---|---|---|
+| to | 80 to 83 s | 22 s | 5.3 s | 745 MB |
+| from | 67 s | 19 s | 4.8 s | not measured again |
+| from, 2 helpers | 94 s | 23 s | 5.1 s | 357 MB |
+
+5 of the places in both directions, every station and hour: 132 million hourly means, none different. The page has to answer each delivery with "taken"; a list hands over 2.5 to 4.2 GB in all, so
+it must be used up as it comes. Not tested: other weights than equal, the page itself, a phone.
+
+## Making the files: one command
+
+`./prepare.sh <work folder> <site folder> [kinds of day] [tickets]` does everything without attention: export, cut, rides of the shared table, files,
+comparison with today's search at three places, and only when that is good enough the files go into the site. A run that stops goes on where it stopped.
+Its settings are described at its top. Run on the 17 countries of 23 December (weekday, 4 cores): programs 5 s, export 10 s, cut about 60 s, files 14 s,
+comparison 46 s. The rides of the shared table come from `MARKS_COMMAND`: the exact program is `trials/regions/shared_table.sh`
+of the branch `claude/research-regions`; `sample_marks.sh` is a stand-in with samples. An error, or a comparison that is not good enough, stops the run and leaves the site alone.
+The comparison (`compare_large.mjs`, from the session on faster search) answers today's search natively with a wider copy of the engine (`reference.c`, `wide_engine.py`), so it is not bound to 1,048,576 stations;
+`multi.mjs` does the same in one browser engine. Both agree on the 17 countries. The site folder may be a plain copy of `docs/`.
+The command for the shared table is called once with all kinds of day it needs, because a Saturday is also the day after a Friday. A work folder keeps to the kinds of day it was begun for.
+To exchange the file format, change the steps `files`, `compare` and `site` of `prepare.sh`; the steps before them do not know it.
+**Not tested: other kinds of day, tickets, and the cut as part of the run (it was given).**
+
+Its parts: `dump.mjs`, `hop_dep.py`, `part2.py` (regions), `build.cpp` (files; `engq.c` is the engine with `seeds.patch` and `packed.h`), `tilesplit.py` and
+`multi.mjs` (comparison), `site_files.mjs`. For samples: `sample2.c` (needs `engp.c`, the engine with `trace.patch`), `savemarks.c`. Measuring in the browser:
+`bench.js`, `baseline.js`, `real.js`, `slow.c` (slows the test browser down).
+
+## In the real page (trial, not published)
+
+The page has a trial "Search: region by region" (`#trials=1&everywhere=on&regions=on`). `web/regionsearch.js` takes the place of `web/worker.js`
+with the same messages; `web/regionhelper.js` is one of its engines; `web/regions.js` checks that the region files belong to exactly the timetables
+the site has (otherwise the page calculates as before); `web/directwalk.js` holds the walking rule, open water included, for both ways of calculating.
+It serves the kinds of day and tickets that `regions.json` names (now: weekday, all connections); the others are calculated as before.
+To publish, `node package_regions.mjs <folder with regions.json> <site>` is the last step, after `package_site.py` and `package_countries.py`: it takes only files made for exactly the site's timetables, else the site stays without.
+`site-files-14-countries/` holds those for the 14 countries that were live until 23 December
+(weekday, all connections), for the first joined page: they work only with the timetable files of commit `bfde2e3` (`docs/`), else the page says no.
+
+Checked with `real.js` and `compare_results.py`, all 24 hours of every tile against today's search with the same 14 countries (weekday, all connections):
+
+| Place | Direction | Tiles | Hours with another value | Another colour |
+|---|---|---|---|---|
+| Frankfurt | to | 4,395,813 | 0 | 0 |
+| Emmerich | from | 4,395,813 | 118, each 1 minute slower | 0 |
+| Helsingor (walks end at the water) | to | 4,562,943 | 0 | 0 |
+
+Seconds from opening the page, laptop size, one run each, files from a server on the same machine (Frankfurt):
+
+| | tiles loaded | first colours | finished | calculation alone | most memory |
+|---|---|---|---|---|---|
+| 14 countries, region by region | 13.1 | 15.8 | 23.1 | 5.7 | 3.4 GB |
+| 14 countries, as today | 13.2 | 23.4 | 32.9 | 13.3 | 3.4 GB |
+| Germany alone, as today | 2.9 | 7.9 | 13.2 | 7.9 | 1.5 GB |
+
+So the calculation with 14 countries is quicker than today's with Germany alone; what is left is loading and holding all tiles in the page, and adding up and
+painting them. **On a phone the trial does nothing yet:** there the page loads only the countries that have places, and the region files serve all countries together.
+
+### Profiles instead of tiles
+
+For a page that works out only the tiles in view (`claude/always-on-tiles`), `web/regionsearch.js` can hand over the profiles of all stations, region by region: start it with
+`tiles: null`, then send `search` (the messages are described at the top of the file). Emmerich, from, weekday, laptop with 3 helpers, files at hand: the
+surroundings after 0.15 s, the first finished region after 0.42 s, all 14 countries after 1.23 s (45.5 MB of profiles, 191 MB in the engines). Compared with the full
+search on 126,900 tiles: of 3 million hourly values none is quicker, 166 are 1 or 2 minutes slower, 1 has another colour (`profiles.js`, `profiles_check.mjs`).

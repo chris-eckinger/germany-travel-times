@@ -220,6 +220,7 @@ async function joinTiles(home, countries, canonical, reportProgress, pieces) {
       if (setsOf(part).length) piece.groups = { split, coarse };
     } else tiles = await loadFinerGroup(part.tiles.coarse, step);
     piece.tiles = tiles; piece.stationOffset = part.offset;
+    reportProgress(done / partCount, part.key);                    // this country is there
   }
   const count = pieces.reduce((sum, piece) => sum + piece.tiles.count, 0);
   const joined = { count, homeCount: pieces[0].tiles.count, resolution: home.resolution, resolutions: home.resolutions, tileSet: home.tileSet, homeAccess: home.homeAccess || new Map(), mixedNumbers: home.mixedNumbers, mixedCount: home.mixedCount,

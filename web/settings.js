@@ -5,13 +5,16 @@ export const settings = {
   mapStyleWaitMilliseconds: 8000,
   // Address search (Photon by komoot).
   searchAddress: "https://photon.komoot.io/api/",
-  searchLanguage: "de",
+  searchLanguage: "en",                              // as the page and the names on the map; a place is found by its own name too
   searchBoundingBox: "5.8,47.2,15.1,55.1",          // west, south, east, north: Germany
+  // Names in Latin letters that stand on road signs but that Photon does not know: asked for by the name it knows.
+  searchOtherNames: { lefkosia: "Nicosia", lemesos: "Limassol", athina: "Athens" },
   searchTypingPauseMilliseconds: 400,
   searchSpacingMilliseconds: 1000,                   // at most one request per second
   searchWaitMilliseconds: 5000,
-  searchRetryAfterFailureMilliseconds: 60000,
-  searchResultCount: 7,
+  searchSecondTryMilliseconds: 500,                  // a request that fails is sent once more after this pause
+  searchRetryAfterFailureMilliseconds: 15000,        // after two failures the stops of the timetable answer for so long
+  searchResultCount: 7, searchAskCount: 20,          // shown, and asked for: places in countries that are not on the map fall away
   // Map drawing.
   // Tiles narrower than this many pixels of the picture are stamped into it instead of drawn as hexagons one by one.
   narrowestHexagonPixels: 9,
@@ -51,7 +54,9 @@ export const settings = {
   largestCanvasSide: 2048,                           // pixels of the picture the hexagons are painted on
   firstView: { centre: [10.4, 51.2], zoom: 5.3 },
   germanyBounds: [[5.5, 47.0], [15.5, 55.3]],
-  selectionZoom: 12.5,
+  // Trial "everywhere": all countries in view at the start (west, south, east, north), and the farthest the map zooms out.
+  everywhereBounds: [[-24.6, 34.5], [34.7, 71.2]], everywhereLeastZoom: 1,
+  selectionZoom: 12.5, zoomAfterAdding: 9,           // the second: after a searched place is added
   // Travel times.
   walkingKilometresPerHour: 4.8,
   directWalkDetourFactor: 1.33,
@@ -61,7 +66,7 @@ export const settings = {
   // View first: when the visitor has zoomed in, a calculation works out the tiles in view (and viewFirstMarginShare of
   // the view's width and height around it on every side) before all the others, and the page paints them at once. Only
   // when those are fewer than this share of all tiles; otherwise it would save nothing.
-  viewFirstLargestShareOfTiles: 0.2,
+  viewFirstLargestShareOfTiles: 0.05,                // about as many as the coarse preview: a wider view is seen sooner through that
   viewFirstMarginShare: 0.2,                         // 0.2 on every side: the view times 1.4
   // Coarse first: a sharpening preview. Right after its search a calculation works out one tile of every hexagon of
   // this coarser resolution (7: one tile in seven), and the page paints the map from those: every tile takes the value
@@ -115,6 +120,8 @@ export const settings = {
   // With other countries an engine takes more, so fewer run side by side: as many as stay within this together. Measured
   // on Fridays, the largest day: 0.47 GB for Germany (three engines), 0.57 with three small countries (two), 0.87 with about seven (one).
   enginesMegabytes: 1500, engineBytesPerHop: 30,
+  regionHelpers: 3,                                  // with the timetables cut into regions: engines that work on one calculation together, each with one region at a time
+  regionHelpersOnPhones: 2,
   enginesSideBySideInBackground: 2,                  // the other views of a saved list are prepared with at most this many
   // Other countries: one without a place of the visitor has the large tiles only (about 800 m apart), until one of its tiles
   // is this wide in view and the map has rested this long; then it gets the small ones for the rest of the visit.
@@ -143,7 +150,14 @@ export const TICKET_MODES = [{ key: "all", label: "All connections" }, { key: "d
 // Trials: what the owner wants to compare before deciding (main.js: readTrials). One entry per trial:
 //   { key: "strength", label: "Tile strength", options: [{ key: "68", label: "68%" }, { key: "80", label: "80%" }], default: "68" }
 // key is the part of the address (&strength=80), default the option that is the page's own setting. The code the trial
-// changes asks trialChoice(key). None is running at the moment.
-export const TRIALS = [];
+// changes asks trialChoice(key). restarts: true for one that the page has to start again for.
+export const TRIALS = [
+  { key: "everywhere", label: "Countries", options: [{ key: "off", label: "As now" }, { key: "on", label: "All, always on" }], default: "off", restarts: true },
+  { key: "regions", label: "Search", options: [{ key: "off", label: "As now" }, { key: "on", label: "Region by region" }], default: "off", restarts: true },
+  { key: "panel", label: "Panel on phones", options: [{ key: "high", label: "As now" }, { key: "low", label: "Lower, switches first" }], default: "high", restarts: true },
+  { key: "card", label: "Tile card", options: [{ key: "average", label: "As now" }, { key: "dayparts", label: "With parts of the day" }], default: "average" },
+  { key: "filter", label: "Time filter", options: [{ key: "panel", label: "As now" }, { key: "map", label: "On the map" }], default: "panel", restarts: true },
+  { key: "add", label: "Search results", options: [{ key: "card", label: "As now" }, { key: "direct", label: "Add with one tap" }], default: "card" },
+];
 export const DIRECTIONS = [{ key: "from", label: "← from the places" }, { key: "to", label: "→ to the places" }];
 

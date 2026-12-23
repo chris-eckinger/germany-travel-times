@@ -400,4 +400,6 @@ Files (container format above). Station numbers: 0 and up are the first country'
 - `link-tiles.bin`, `link-footpaths.bin`: from `walking/link_walking.py`.
 - `built-for.json`: the German files the link belongs to. Packaging stops, and the page leaves the country out, when they do not fit: **after every new German timetable all links have to be built again.**
 
+**Delivered countries:** `python3 -I prep/unpack_built.py country-data/<country>/built data/<country>/built` writes the raw files that joining needs out of the packed ones. Finished links of such a country are kept in `country-data/<later country>/link-<earlier country>/`; `PARTNERS="..." ./build_country.sh <country> joining walking` builds only some of them.
+
 `node checks/countries_join.mjs` with `checks/countries_join.py` compares the timetable the page puts together with one joined independently from the unpacked hops.
