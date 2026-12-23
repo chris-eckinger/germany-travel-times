@@ -24,11 +24,46 @@ The map calculates with the timetable: every vehicle on time, every change caugh
 | Order of the tiles for one place (1 = the same) | 0.991 to 0.996 | 0.980 to 0.992 |
 | Which of two places is quicker for a tile changes in | 2.4% of the cases | 3.4% |
 
-**So the times are optimistic, but the picture holds.** Which area is better off and which of two places is closer hardly depends on tight connections. For comparing places the timetable is good enough; as a promise for one journey it is not.
+**So the times are optimistic, but the picture holds.** (First trial, equal extra time for all; the next section uses real delays.) Which area is better off and which of two places is closer hardly depends on tight connections. For comparing places the timetable is good enough; as a promise for one journey it is not.
+
+## Trial: with the real delays of the railway and of buses
+
+`trials/real-delays/`: every trip of an ordinary weekday got the whole delay history of a real trip: same kind of transport, nearby, about as long (trains: also at a similar hour), cancelled trips included. Then the unchanged engine calculated. Control: with zero delay for everyone the result is the timetable's, to the last value.
+
+**Open sources, no account needed**
+
+| Source | Licence | Used |
+|---|---|---|
+| Archive of all train stops of Deutsche Bahn's open interface (`piebro/deutsche-bahn-data`, Hugging Face) | CC BY 4.0 | Mondays to Thursdays of November 2026, 433,000 rides |
+| Live feed of gtfs.de, buses and trams of most regions | CC BY-SA 4.0 | One afternoon, 23 December 2026, 29,000 trips |
+
+There is no open archive for buses that I found; the live feed would have to be collected over weeks.
+
+**How late they are at the end of the trip**
+
+| | Middle | 1 in 10 at least | Cancelled |
+|---|---|---|---|
+| Long-distance trains | 9 min | 53 min | 2.7% |
+| Regional trains | 1 min | 13 min | 2.4% |
+| S-Bahn | 1 min | 10 min | 2.9% |
+| Buses and trams | 1 min | 5 min | 1.3% |
+
+**What that does to the map** (300 places in 150 pairs 5 to 20 km apart, 600 destinations, all drawn by residents, 6 to 21 h, mean of three such days)
+
+- Journeys take 14 minutes longer in the middle, 3.6%. 1 in 10 takes at least 34 minutes longer.
+- **Which of two neighbouring places is quicker on average changes in 8 of 150 pairs. In all 8 the timetable had them at most 5 minutes apart.** Of the 128 pairs with 5 minutes or more between them, one changed.
+- For a single destination the quicker of the two places changes in 5.3% of the cases, 1.4% where the timetable gap was 10 minutes or more.
+- The order of all 300 places stays nearly the same (0.997, where 1 is unchanged).
+- Places differ all the same: 9 minutes longer for the best tenth, 25 for the worst, 71 at most. These hang on one tight connection; when it breaks, every destination gets later at once. One pair that was equal by timetable (1 minute) ends up 31 minutes apart.
+- By region: 4% longer in the west and south, under 3% in the north and east.
+- Late alone, each kind adds: long-distance trains 9 minutes, regional trains 7, buses and trams 1, S-Bahn 1. The few long-distance trains matter most, because most destinations of a place are far away.
+
+**Answer: yes, the choice between two places holds with real, uneven delays too. Under about 5 minutes the map's difference is a tie.**
 
 ## What could come of it
 
-- **A sentence on the page** (suggestion, for the owner to decide): "Times are by timetable. With delays journeys take longer, but the comparison between places hardly changes."
-- **Not worth it now:** a switch "with a reserve for changes". It would need a second set of all prepared results, for a picture that looks nearly the same.
+- **A sentence on the page** (suggestion, for the owner to decide): "Times are by timetable. With delays journeys take a little longer; which place is quicker hardly ever changes. Differences under 5 minutes are a tie."
+- **Not worth it now:** a switch "with delays". It would need a second set of all prepared results, for a picture that looks nearly the same.
+- **Perhaps later:** a mark for places that hang on one tight connection. That is where the timetable misleads.
 
-**Limits.** One seed, one direction, 8 places, mostly long journeys. The same extra time everywhere; real delays differ by region and operator, and that could shift the picture more. Cancelled trips are not in it. Real German delays would need live data, not looked for yet.
+**Limits.** To the place only, not from it. The traveller of the trial knows all delays beforehand and takes the best way; real people lose more. Delays of different trips are independent here; in reality a disturbed line delays many at once. Buses from one afternoon before Christmas. For trams and the U-Bahn the delays of buses and the S-Bahn stand in part. The archive names train stops without positions; only the 60 to 80% of rides with at least one stop found by name could be used.
