@@ -172,6 +172,8 @@ export const TICKET_MODES = [{ key: "all", label: "All connections" }, { key: "d
 export const TRIALS = [
   { key: "everywhere", label: "All countries", options: [{ key: "off", label: "As now" }, { key: "on", label: "Always on" }], default: "off", restarts: true,
     look: "Every country is on the map from the start, without choosing. The page starts again for it; the fast loading is still being built." },
+  { key: "engines", label: "Several places at once", options: [{ key: "off", label: "As now" }, { key: "place", label: "One each" }, { key: "together", label: "One each, at once" }], default: "off", restarts: true,
+    look: "From three places on, each place is calculated on its own, where the computer has the cores and the memory. Is the first place still as fast, and are all finished sooner?" },
 ];
 export const ACROSS_PLACES = [{ key: "average", label: "On average" }, { key: "longest", label: "Longest trip" }];
 export const DIRECTIONS = [{ key: "from", label: "← from the places" }, { key: "to", label: "→ to the places" }];
