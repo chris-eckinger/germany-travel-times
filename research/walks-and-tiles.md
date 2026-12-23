@@ -31,6 +31,23 @@ In WebAssembly under Node the factors are 4 to 5.5. The speed of the machine dri
 
 **Where it is not faster:** when only every 49th tile is asked for (the page's first rough picture), the new form is 5 to 20% slower: 0.074 instead of 0.062 s for Germany from Berlin. For every 7th tile it is 1.4 to 2.2 times as fast.
 
+**Against the other new form.** The session on the search made `evaluate_tiles` itself faster, with eight tiles at a time (its commit 84a88b5). Both in one WebAssembly program, taking turns, 3 rounds, the whole step in ms:
+
+| Place, direction | Eight at a time | Blocks of 128 | Times as fast |
+|---|---|---|---|
+| Berlin, from / to | 1,337 / 1,806 | 702 / 554 | 1.9 / 3.3 |
+| Eifel, from / to | 1,049 / 1,597 | 562 / 615 | 1.9 / 2.6 |
+| Stockholm, from / to | 591 / 802 | 401 / 335 | 1.5 / 2.4 |
+| Utrecht, from / to | 388 / 413 | 171 / 205 | 2.3 / 2.0 |
+
+All values agree, so three separately written forms confirm each other. (Compiled natively with gcc the eight-at-a-time form is slower than the old one; it was built for WebAssembly, so that says nothing against it.)
+
+**Thin tile lists.** With only one tile per hexagon of resolution 7, neighbours share fewer stations: 1.4 (from) and 2.1 (to) times as fast in Germany, 2.5 and 3.4 in Sweden; 33 and 22 bytes per tile (native, against the old form).
+
+**Without a timetable.** The step needs only the search's results per station (`trials/tile-step/profiles_only.c`: 0 different values in both directions). `station_count` has to be set before `add_walks`.
+
+**What is left.** Reading and preparing the stations' connections takes about 19% (from) and 34% (to) of the step in Germany. If the search handed them over ready sorted, at most that much could go.
+
 ## How it works
 
 1. **Neighbours together.** Up to 128 tiles that follow each other in the tile list share a block. A block names its stations once: half a station per tile in Germany instead of nearly seven.
@@ -79,6 +96,7 @@ Worked out from the page's arrays, not measured: a tile costs about 69 bytes in 
 **Useful**
 - [PHAST](https://www.microsoft.com/en-us/research/wp-content/uploads/2010/09/phastTR.pdf): one sweep for all targets, many sources side by side in SIMD; order in memory counts more than arithmetic. The model for the blocks.
 - [Zippo, thesis, chapter 14](https://flore.unifi.it/bitstream/2158/1320671/1/Raffaele%20Zippo%27s%20PhD%20Thesis.pdf): envelopes of staircases, and swapping the axes. The model for the direction to the place.
+- [ULTRA-PHAST](https://doi.org/10.4230/OASIcs.ATMOS.2020.1): also a separate last walk to all points, in one sweep in a fixed order; about a seventh of the plain way's time for the whole query in Germany (figures from another session's reading).
 - [Kujala et al. 2017](https://doi.org/10.1016/j.compenvurbsys.2017.08.012): travel times as exact profiles over the day instead of samples.
 - [Hub Labels, technical report](https://microsoft.com/en-us/research/wp-content/uploads/2010/12/HL-TR.pdf): small numbers of 8 bits inside a group make lists smaller and faster at once. The model for the walks.
 - [Conveyal R5](https://github.com/conveyal/r5) (MIT licence, code read, nothing taken over): also goes from stops to points in a step of its own, but with sampled minutes.
@@ -86,7 +104,7 @@ Worked out from the page's arrays, not measured: a tile costs about 69 bytes in 
 
 **Against, or not fitting**
 - [Geisberger and Sanders 2010](https://drops.dagstuhl.de/entities/document/10.4230/OASIcs.ATMOS.2010.74): bounds do not pay for short functions. Our count agrees.
-- [CATCHUp](https://arxiv.org/pdf/1910.12726), [Baum et al., isochrones](https://arxiv.org/abs/1512.09090), [ULTRA-PHAST](https://doi.org/10.4230/OASIcs.ATMOS.2020.1): for roads or for the search, not for this step.
+- [CATCHUp](https://arxiv.org/pdf/1910.12726), [Baum et al., isochrones](https://arxiv.org/abs/1512.09090): for roads, not for this step.
 - [QUAD](https://doi.org/10.1145/3318464.3380561), [tKDC](https://doi.org/10.1145/3035918.3064035) (abstract only): whole groups of pixels decided by bounds; see "dropped".
 - [PALMA](https://arxiv.org/pdf/2601.17028) and an [Aizu report](https://u-aizu.ac.jp/files/page/research/techreport/2010-002.pdf): smallest-of-sums kernels in SIMD gain less when the data does not fit the near memory.
 - Theory of min-plus products: [Chi, Duan, Xie, Zhang](https://arxiv.org/pdf/2204.04500), an [implementation that is slower in practice](https://arxiv.org/pdf/2603.25449), [Blauth](https://arxiv.org/pdf/2205.00889). For sizes far beyond ours.
