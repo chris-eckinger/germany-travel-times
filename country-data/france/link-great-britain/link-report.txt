@@ -1,0 +1,384 @@
+stations of great-britain within 500 m of one of france: 48; of france: 26
+
+== weekday: trips touching the common stations: great-britain 8,193, france 4,354
+  matched trips by line (great-britain, france): trips, fewest shared stops, most stops of the shorter trip not shared, largest difference in seconds
+  seams put together: 0
+  inside the other country and unknown to its own feed, dropped: 0
+  dropped, because the country's own feed does not know them: 0
+  kept, though the other feed does not know them (the trip crosses the border): 31
+       7  great-britain's feed, partly inside france: bus N700 (FlixBus)
+       5  great-britain's feed, partly inside france: bus N1700 (FlixBus)
+       4  great-britain's feed, partly inside france: bus 1700 (FlixBus)
+       4  great-britain's feed, partly inside france: bus N380 (FlixBus)
+       3  great-britain's feed, partly inside france: bus 700 (FlixBus)
+       3  great-britain's feed, partly inside france: bus N870 (FlixBus)
+       2  great-britain's feed, partly inside france: bus N280 (FlixBus)
+       1  great-britain's feed, partly inside france: bus N824 (FlixBus)
+       1  great-britain's feed, partly inside france: bus N814 (FlixBus)
+       1  great-britain's feed, partly inside france: bus N1328 (FlixBus)
+
+== friday: trips touching the common stations: great-britain 8,315, france 4,372
+  matched trips by line (great-britain, france): trips, fewest shared stops, most stops of the shorter trip not shared, largest difference in seconds
+  seams put together: 0
+  inside the other country and unknown to its own feed, dropped: 0
+  dropped, because the country's own feed does not know them: 0
+  kept, though the other feed does not know them (the trip crosses the border): 33
+       8  great-britain's feed, partly inside france: bus N700 (FlixBus)
+       5  great-britain's feed, partly inside france: bus N1700 (FlixBus)
+       4  great-britain's feed, partly inside france: bus 1700 (FlixBus)
+       4  great-britain's feed, partly inside france: bus N380 (FlixBus)
+       4  great-britain's feed, partly inside france: bus N870 (FlixBus)
+       3  great-britain's feed, partly inside france: bus 700 (FlixBus)
+       2  great-britain's feed, partly inside france: bus N280 (FlixBus)
+       1  great-britain's feed, partly inside france: bus N824 (FlixBus)
+       1  great-britain's feed, partly inside france: bus N814 (FlixBus)
+       1  great-britain's feed, partly inside france: bus N1328 (FlixBus)
+
+== saturday: trips touching the common stations: great-britain 7,824, france 3,387
+  matched trips by line (great-britain, france): trips, fewest shared stops, most stops of the shorter trip not shared, largest difference in seconds
+  seams put together: 0
+  inside the other country and unknown to its own feed, dropped: 0
+  dropped, because the country's own feed does not know them: 0
+  kept, though the other feed does not know them (the trip crosses the border): 31
+       6  great-britain's feed, partly inside france: bus N700 (FlixBus)
+       4  great-britain's feed, partly inside france: bus 1700 (FlixBus)
+       4  great-britain's feed, partly inside france: bus 700 (FlixBus)
+       4  great-britain's feed, partly inside france: bus N1700 (FlixBus)
+       4  great-britain's feed, partly inside france: bus N380 (FlixBus)
+       3  great-britain's feed, partly inside france: bus N870 (FlixBus)
+       2  great-britain's feed, partly inside france: bus N280 (FlixBus)
+       2  great-britain's feed, partly inside france: bus N824 (FlixBus)
+       1  great-britain's feed, partly inside france: bus N814 (FlixBus)
+       1  great-britain's feed, partly inside france: bus N1328 (FlixBus)
+
+== sunday: trips touching the common stations: great-britain 6,468, france 2,050
+  matched trips by line (great-britain, france): trips, fewest shared stops, most stops of the shorter trip not shared, largest difference in seconds
+  seams put together: 0
+  inside the other country and unknown to its own feed, dropped: 0
+  dropped, because the country's own feed does not know them: 0
+  kept, though the other feed does not know them (the trip crosses the border): 42
+       8  great-britain's feed, partly inside france: bus N700 (FlixBus)
+       5  great-britain's feed, partly inside france: bus 700 (FlixBus)
+       5  great-britain's feed, partly inside france: bus 1700 (FlixBus)
+       5  great-britain's feed, partly inside france: bus N1700 (FlixBus)
+       4  great-britain's feed, partly inside france: bus N380 (FlixBus)
+       4  great-britain's feed, partly inside france: bus N870 (FlixBus)
+       2  great-britain's feed, partly inside france: bus 1710 (FlixBus)
+       2  great-britain's feed, partly inside france: bus N280 (FlixBus)
+       2  great-britain's feed, partly inside france: bus N824 (FlixBus)
+       2  great-britain's feed, partly inside france: bus N814 (FlixBus)
+       2  great-britain's feed, partly inside france: bus N1328 (FlixBus)
+       1  great-britain's feed, partly inside france: bus N1710 (FlixBus)
+
+seconds between the two halves at a seam: 
+
+the same station in both countries: 2
+   117 m  London St Pancras International LL  =  St-Pancras-International  (name and place)
+    66 m  Lille  =  Lille  (name and place)
+  333.1 km from the stop of that name in great-britain, no walks estimated: Portsmouth
+
+stops without a partner, inside the other country or in one without a file, with stops of the other file near them: 8
+
+== weekday: stays although the other file has it too, because a ride inside its own country would be lost: 0
+
+== friday: stays although the other file has it too, because a ride inside its own country would be lost: 0
+
+== saturday: stays although the other file has it too, because a ride inside its own country would be lost: 0
+
+== sunday: stays although the other file has it too, because a ride inside its own country would be lost: 0
+
+== weekday: trips per border section, both directions (great-britain's feed, france's feed, joined)
+  bus      0    6     6   Caen - Ouistreham - Portsmouth
+  bus      8    0     8   Calais (DFDS Ferry) - Dover Eastern Docks Ferry Terminal
+  bus      4    0     4   Calais (Eurotunnel) - Victoria Coach Station
+  bus      6    0     6   Calais (Irish Ferries) - Dover Eastern Docks Ferry Terminal
+  bus     16    0    16   Calais (P&O Ferry) - Dover Eastern Docks Ferry Terminal
+  bus      0    2     2   Cherbourg - Poole
+  bus      0    2     2   Cherbourg - Portsmouth
+  bus      0    1     1   Portsmouth - Saint-Malo
+  rail     0   13    13   Lille-Europe - London St Pancras International LL
+  rail     0   24    24   London St Pancras International LL - Paris-Nord
+== weekday: doubtful, 293
+  420 s between, longer than a seam: great-britain Southeastern (Southeastern) Dover Priory 9:48 > St Pancras International 10:54 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 11:01 > Paris-Nord 13:49
+  420 s between, longer than a seam: great-britain Southeastern (Southeastern) Dover Priory 16:45 > St Pancras International 17:54 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 18:01 > Paris-Nord 20:49
+  600 s between, longer than a seam: great-britain Southeastern (Southeastern) Dover Priory 18:48 > St Pancras International 19:54 | france GBSPX -> BEBMI (Eurostar) St-Pancras-International 20:04 > Bruxelles-Midi 22:35
+  420 s between, longer than a seam: great-britain Southeastern (Southeastern) Sandwich 6:54 > St Pancras International 8:24 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 8:31 > Paris-Nord 11:19
+  600 s between, longer than a seam: great-britain Southeastern (Southeastern) Sandwich 7:50 > St Pancras International 9:24 | france GBSPX -> BEBMI (Eurostar) St-Pancras-International 9:34 > Bruxelles-Midi 12:05
+  420 s between, longer than a seam: great-britain EMR (EMR) Corby 7:10 > London St Pancras International 8:24 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 8:31 > Paris-Nord 11:19
+  600 s between, longer than a seam: great-britain EMR (EMR) Corby 8:09 > London St Pancras International 9:24 | france GBSPX -> BEBMI (Eurostar) St-Pancras-International 9:34 > Bruxelles-Midi 12:05
+  600 s between, longer than a seam: great-britain EMR (EMR) Corby 8:39 > London St Pancras International 9:51 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 10:01 > Paris-Nord 12:49
+  480 s between, longer than a seam: great-britain EMR (EMR) Corby 9:39 > London St Pancras International 10:53 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 11:01 > Paris-Nord 13:49
+  540 s between, longer than a seam: great-britain EMR (EMR) Corby 11:40 > London St Pancras International 12:52 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 13:01 > Paris-Nord 15:49
+  600 s between, longer than a seam: great-britain EMR (EMR) Corby 13:40 > London St Pancras International 14:51 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 15:01 > Paris-Nord 17:49
+  540 s between, longer than a seam: great-britain EMR (EMR) Corby 14:40 > London St Pancras International 15:52 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 16:01 > Paris-Nord 18:49
+  600 s between, longer than a seam: great-britain EMR (EMR) Corby 15:40 > London St Pancras International 16:51 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 17:01 > Paris-Nord 19:49
+  480 s between, longer than a seam: great-britain EMR (EMR) Corby 16:40 > London St Pancras International 17:53 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 18:01 > Paris-Nord 20:49
+  480 s between, longer than a seam: great-britain EMR (EMR) Corby 17:10 > London St Pancras International 18:23 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 18:31 > Paris-Nord 21:19
+  660 s between, longer than a seam: great-britain EMR (EMR) Corby 17:10 > London St Pancras International 18:23 | france GBSPX -> NLAMA (Eurostar) St-Pancras-International 18:34 > Amsterdam-Centraal 23:20
+  480 s between, longer than a seam: great-britain EMR (EMR) Corby 19:09 > London St Pancras International 20:23 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 20:31 > Paris-Nord 23:19
+  420 s between, longer than a seam: great-britain EMR (EMR) Nottingham 9:50 > London St Pancras International 11:27 | france GBSPX -> NLAMA (Eurostar) St-Pancras-International 11:34 > Amsterdam-Centraal 16:06
+  420 s between, longer than a seam: great-britain EMR (EMR) Nottingham 11:50 > London St Pancras International 13:27 | france GBSPX -> BEBMI (Eurostar) St-Pancras-International 13:34 > Bruxelles-Midi 16:06
+  420 s between, longer than a seam: great-britain EMR (EMR) Nottingham 13:50 > London St Pancras International 15:27 | france GBSPX -> NLAMA (Eurostar) St-Pancras-International 15:34 > Amsterdam-Centraal 20:22
+  180 s between, longer than a seam: great-britain EMR (EMR) Nottingham 16:50 > London St Pancras International 18:28 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 18:31 > Paris-Nord 21:19
+  360 s between, longer than a seam: great-britain EMR (EMR) Nottingham 16:50 > London St Pancras International 18:28 | france GBSPX -> NLAMA (Eurostar) St-Pancras-International 18:34 > Amsterdam-Centraal 23:20
+  300 s between, longer than a seam: great-britain EMR (EMR) Nottingham 18:50 > London St Pancras International 20:26 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 20:31 > Paris-Nord 23:19
+  420 s between, longer than a seam: great-britain EMR (EMR) Nottingham 7:46 > London St Pancras International 9:27 | france GBSPX -> BEBMI (Eurostar) St-Pancras-International 9:34 > Bruxelles-Midi 12:05
+  360 s between, longer than a seam: great-britain EMR (EMR) Nottingham 11:12 > London St Pancras International 12:55 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 13:01 > Paris-Nord 15:49
+  420 s between, longer than a seam: great-britain EMR (EMR) Nottingham 13:12 > London St Pancras International 14:54 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 15:01 > Paris-Nord 17:49
+  360 s between, longer than a seam: great-britain EMR (EMR) Nottingham 14:12 > London St Pancras International 15:55 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 16:01 > Paris-Nord 18:49
+  420 s between, longer than a seam: great-britain EMR (EMR) Nottingham 15:12 > London St Pancras International 16:54 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 17:01 > Paris-Nord 19:49
+  300 s between, longer than a seam: great-britain EMR (EMR) Nottingham 16:12 > London St Pancras International 17:56 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 18:01 > Paris-Nord 20:49
+  240 s between, longer than a seam: great-britain EMR (EMR) Lincoln Central 7:09 > London St Pancras International 9:57 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 10:01 > Paris-Nord 12:49
+  420 s between, longer than a seam: great-britain EMR (EMR) Sheffield 6:30 > London St Pancras International 8:39 | france GBSPX -> NLAMA (Eurostar) St-Pancras-International 8:46 > Amsterdam-Centraal 13:20
+  660 s between, longer than a seam: great-britain LNER (LNER) Doncaster 6:30 > London Kings Cross 8:20 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 8:31 > Paris-Nord 11:19
+  120 s between, longer than a seam: great-britain LNER (LNER) Bradford Forster Square 7:30 > London Kings Cross 9:59 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 10:01 > Paris-Nord 12:49
+  660 s between, longer than a seam: great-britain LNER (LNER) Bradford Forster Square 12:37 > London Kings Cross 15:23 | france GBSPX -> NLAMA (Eurostar) St-Pancras-International 15:34 > Amsterdam-Centraal 20:22
+  480 s between, longer than a seam: great-britain LNER (LNER) Leeds 7:40 > London Kings Cross 9:53 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 10:01 > Paris-Nord 12:49
+  480 s between, longer than a seam: great-britain LNER (LNER) Leeds 10:40 > London Kings Cross 12:53 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 13:01 > Paris-Nord 15:49
+  420 s between, longer than a seam: great-britain LNER (LNER) Leeds 12:40 > London Kings Cross 14:54 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 15:01 > Paris-Nord 17:49
+  480 s between, longer than a seam: great-britain LNER (LNER) Leeds 13:40 > London Kings Cross 15:53 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 16:01 > Paris-Nord 18:49
+  360 s between, longer than a seam: great-britain LNER (LNER) Leeds 14:40 > London Kings Cross 16:55 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 17:01 > Paris-Nord 19:49
+  480 s between, longer than a seam: great-britain LNER (LNER) Leeds 15:40 > London Kings Cross 17:53 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 18:01 > Paris-Nord 20:49
+  240 s between, longer than a seam: great-britain LNER (LNER) Leeds 7:05 > London Kings Cross 9:30 | france GBSPX -> BEBMI (Eurostar) St-Pancras-International 9:34 > Bruxelles-Midi 12:05
+  120 s between, longer than a seam: great-britain LNER (LNER) Skipton 7:56 > London Kings Cross 10:59 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 11:01 > Paris-Nord 13:49
+  600 s between, longer than a seam: great-britain LNER (LNER) Harrogate 15:33 > London Kings Cross 18:21 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 18:31 > Paris-Nord 21:19
+  540 s between, longer than a seam: great-britain LNER (LNER) Harrogate 17:33 > London Kings Cross 20:22 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 20:31 > Paris-Nord 23:19
+  660 s between, longer than a seam: great-britain Southeastern (Southeastern) Faversham 7:28 > St Pancras International 8:35 | france GBSPX -> NLAMA (Eurostar) St-Pancras-International 8:46 > Amsterdam-Centraal 13:20
+  420 s between, longer than a seam: great-britain Southeastern (Southeastern) Faversham 7:22 > St Pancras International 9:54 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 10:01 > Paris-Nord 12:49
+  420 s between, longer than a seam: great-britain Southeastern (Southeastern) Canterbury West 11:54 > St Pancras International 12:54 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 13:01 > Paris-Nord 15:49
+  300 s between, longer than a seam: great-britain Great Northern (Great Northern) Welwyn Garden City 6:00 > London Kings Cross 6:41 | france GBSPX -> NLAMA (Eurostar) St-Pancras-International 6:46 > Amsterdam-Centraal 11:20
+  660 s between, longer than a seam: great-britain Great Northern (Great Northern) Letchworth Garden City 14:27 > London Kings Cross 15:23 | france GBSPX -> NLAMA (Eurostar) St-Pancras-International 15:34 > Amsterdam-Centraal 20:22
+  360 s between, longer than a seam: great-britain Great Northern (Great Northern) Letchworth Garden City 7:45 > London Kings Cross 8:40 | france GBSPX -> NLAMA (Eurostar) St-Pancras-International 8:46 > Amsterdam-Centraal 13:20
+  540 s between, longer than a seam: great-britain Great Northern (Great Northern) Royston 6:15 > London Kings Cross 7:22 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 7:31 > Paris-Nord 10:19
+  420 s between, longer than a seam: great-britain Southeastern (Southeastern) Ramsgate 11:08 > St Pancras International 12:54 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 13:01 > Paris-Nord 15:49
+  420 s between, longer than a seam: great-britain Southeastern (Southeastern) Ramsgate 13:08 > St Pancras International 14:54 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 15:01 > Paris-Nord 17:49
+  420 s between, longer than a seam: great-britain Southeastern (Southeastern) Ramsgate 14:08 > St Pancras International 15:54 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 16:01 > Paris-Nord 18:49
+  420 s between, longer than a seam: great-britain Southeastern (Southeastern) Ramsgate 15:08 > St Pancras International 16:54 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 17:01 > Paris-Nord 19:49
+  480 s between, longer than a seam: great-britain Southeastern (Southeastern) Ramsgate 5:55 > St Pancras International 7:23 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 7:31 > Paris-Nord 10:19
+  240 s between, longer than a seam: great-britain Southeastern (Southeastern) Margate 7:15 > St Pancras International 8:42 | france GBSPX -> NLAMA (Eurostar) St-Pancras-International 8:46 > Amsterdam-Centraal 13:20
+  480 s between, longer than a seam: great-britain Great Northern (Great Northern) Cambridge 16:57 > London Kings Cross 18:23 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 18:31 > Paris-Nord 21:19
+  660 s between, longer than a seam: great-britain Great Northern (Great Northern) Cambridge 16:57 > London Kings Cross 18:23 | france GBSPX -> NLAMA (Eurostar) St-Pancras-International 18:34 > Amsterdam-Centraal 23:20
+  540 s between, longer than a seam: great-britain Great Northern (Great Northern) Cambridge 11:24 > London Kings Cross 12:52 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 13:01 > Paris-Nord 15:49
+== weekday: 0 joined trips with 0 hops take the place of 0 trips of great-britain and 0 of france; 0 hops not covered; places where the joined trip changes station 0; 784 bytes
+
+== friday: trips per border section, both directions (great-britain's feed, france's feed, joined)
+  bus      0    4     4   Caen - Ouistreham - Portsmouth
+  bus      8    0     8   Calais (DFDS Ferry) - Dover Eastern Docks Ferry Terminal
+  bus      6    0     6   Calais (Eurotunnel) - Victoria Coach Station
+  bus      6    0     6   Calais (Irish Ferries) - Dover Eastern Docks Ferry Terminal
+  bus     17    0    17   Calais (P&O Ferry) - Dover Eastern Docks Ferry Terminal
+  bus      0    2     2   Cherbourg - Poole
+  bus      0    2     2   Cherbourg - Portsmouth
+  bus      0    1     1   Portsmouth - Saint-Malo
+  rail     0   13    13   Lille-Europe - London St Pancras International LL
+  rail     0   27    27   London St Pancras International LL - Paris-Nord
+== friday: doubtful, 308
+  600 s between, longer than a seam: great-britain Southeastern (Southeastern) Dover Priory 6:45 > St Pancras International 7:51 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 8:01 > Paris-Nord 10:59
+  420 s between, longer than a seam: great-britain Southeastern (Southeastern) Dover Priory 9:48 > St Pancras International 10:54 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 11:01 > Paris-Nord 13:49
+  420 s between, longer than a seam: great-britain Southeastern (Southeastern) Dover Priory 16:45 > St Pancras International 17:54 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 18:01 > Paris-Nord 20:49
+  600 s between, longer than a seam: great-britain Southeastern (Southeastern) Dover Priory 18:48 > St Pancras International 19:54 | france GBSPX -> BEBMI (Eurostar) St-Pancras-International 20:04 > Bruxelles-Midi 22:35
+  420 s between, longer than a seam: great-britain Southeastern (Southeastern) Sandwich 6:54 > St Pancras International 8:24 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 8:31 > Paris-Nord 11:19
+  600 s between, longer than a seam: great-britain Southeastern (Southeastern) Sandwich 7:50 > St Pancras International 9:24 | france GBSPX -> BEBMI (Eurostar) St-Pancras-International 9:34 > Bruxelles-Midi 12:05
+  540 s between, longer than a seam: great-britain EMR (EMR) Corby 6:40 > London St Pancras International 7:52 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 8:01 > Paris-Nord 10:59
+  420 s between, longer than a seam: great-britain EMR (EMR) Corby 7:10 > London St Pancras International 8:24 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 8:31 > Paris-Nord 11:19
+  600 s between, longer than a seam: great-britain EMR (EMR) Corby 8:09 > London St Pancras International 9:24 | france GBSPX -> BEBMI (Eurostar) St-Pancras-International 9:34 > Bruxelles-Midi 12:05
+  600 s between, longer than a seam: great-britain EMR (EMR) Corby 8:39 > London St Pancras International 9:51 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 10:01 > Paris-Nord 12:49
+  480 s between, longer than a seam: great-britain EMR (EMR) Corby 9:39 > London St Pancras International 10:53 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 11:01 > Paris-Nord 13:49
+  540 s between, longer than a seam: great-britain EMR (EMR) Corby 11:40 > London St Pancras International 12:52 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 13:01 > Paris-Nord 15:49
+  600 s between, longer than a seam: great-britain EMR (EMR) Corby 13:40 > London St Pancras International 14:51 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 15:01 > Paris-Nord 17:49
+  540 s between, longer than a seam: great-britain EMR (EMR) Corby 14:40 > London St Pancras International 15:52 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 16:01 > Paris-Nord 18:49
+  540 s between, longer than a seam: great-britain EMR (EMR) Corby 15:06 > London St Pancras International 16:22 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 16:31 > Paris-Nord 19:19
+  600 s between, longer than a seam: great-britain EMR (EMR) Corby 15:40 > London St Pancras International 16:51 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 17:01 > Paris-Nord 19:49
+  480 s between, longer than a seam: great-britain EMR (EMR) Corby 16:40 > London St Pancras International 17:53 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 18:01 > Paris-Nord 20:49
+  480 s between, longer than a seam: great-britain EMR (EMR) Corby 17:10 > London St Pancras International 18:23 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 18:31 > Paris-Nord 21:19
+  660 s between, longer than a seam: great-britain EMR (EMR) Corby 17:10 > London St Pancras International 18:23 | france GBSPX -> NLAMA (Eurostar) St-Pancras-International 18:34 > Amsterdam-Centraal 23:20
+  480 s between, longer than a seam: great-britain EMR (EMR) Corby 19:09 > London St Pancras International 20:23 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 20:31 > Paris-Nord 23:19
+  420 s between, longer than a seam: great-britain EMR (EMR) Nottingham 9:50 > London St Pancras International 11:27 | france GBSPX -> NLAMA (Eurostar) St-Pancras-International 11:34 > Amsterdam-Centraal 16:22
+  420 s between, longer than a seam: great-britain EMR (EMR) Nottingham 11:50 > London St Pancras International 13:27 | france GBSPX -> BEBMI (Eurostar) St-Pancras-International 13:34 > Bruxelles-Midi 16:06
+  420 s between, longer than a seam: great-britain EMR (EMR) Nottingham 13:50 > London St Pancras International 15:27 | france GBSPX -> NLAMA (Eurostar) St-Pancras-International 15:34 > Amsterdam-Centraal 20:22
+  300 s between, longer than a seam: great-britain EMR (EMR) Nottingham 14:50 > London St Pancras International 16:26 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 16:31 > Paris-Nord 19:19
+  180 s between, longer than a seam: great-britain EMR (EMR) Nottingham 16:50 > London St Pancras International 18:28 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 18:31 > Paris-Nord 21:19
+  360 s between, longer than a seam: great-britain EMR (EMR) Nottingham 16:50 > London St Pancras International 18:28 | france GBSPX -> NLAMA (Eurostar) St-Pancras-International 18:34 > Amsterdam-Centraal 23:20
+  300 s between, longer than a seam: great-britain EMR (EMR) Nottingham 18:50 > London St Pancras International 20:26 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 20:31 > Paris-Nord 23:19
+  420 s between, longer than a seam: great-britain EMR (EMR) Nottingham 7:46 > London St Pancras International 9:27 | france GBSPX -> BEBMI (Eurostar) St-Pancras-International 9:34 > Bruxelles-Midi 12:05
+  360 s between, longer than a seam: great-britain EMR (EMR) Nottingham 11:12 > London St Pancras International 12:55 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 13:01 > Paris-Nord 15:49
+  420 s between, longer than a seam: great-britain EMR (EMR) Nottingham 13:12 > London St Pancras International 14:54 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 15:01 > Paris-Nord 17:49
+  360 s between, longer than a seam: great-britain EMR (EMR) Nottingham 14:12 > London St Pancras International 15:55 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 16:01 > Paris-Nord 18:49
+  420 s between, longer than a seam: great-britain EMR (EMR) Nottingham 15:12 > London St Pancras International 16:54 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 17:01 > Paris-Nord 19:49
+  300 s between, longer than a seam: great-britain EMR (EMR) Nottingham 16:12 > London St Pancras International 17:56 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 18:01 > Paris-Nord 20:49
+  240 s between, longer than a seam: great-britain EMR (EMR) Lincoln Central 7:09 > London St Pancras International 9:57 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 10:01 > Paris-Nord 12:49
+  420 s between, longer than a seam: great-britain EMR (EMR) Sheffield 6:30 > London St Pancras International 8:39 | france GBSPX -> NLAMA (Eurostar) St-Pancras-International 8:46 > Amsterdam-Centraal 13:20
+  660 s between, longer than a seam: great-britain LNER (LNER) Doncaster 6:30 > London Kings Cross 8:20 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 8:31 > Paris-Nord 11:19
+  120 s between, longer than a seam: great-britain LNER (LNER) Bradford Forster Square 7:30 > London Kings Cross 9:59 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 10:01 > Paris-Nord 12:49
+  660 s between, longer than a seam: great-britain LNER (LNER) Bradford Forster Square 12:37 > London Kings Cross 15:23 | france GBSPX -> NLAMA (Eurostar) St-Pancras-International 15:34 > Amsterdam-Centraal 20:22
+  480 s between, longer than a seam: great-britain LNER (LNER) Leeds 7:40 > London Kings Cross 9:53 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 10:01 > Paris-Nord 12:49
+  480 s between, longer than a seam: great-britain LNER (LNER) Leeds 10:40 > London Kings Cross 12:53 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 13:01 > Paris-Nord 15:49
+  420 s between, longer than a seam: great-britain LNER (LNER) Leeds 12:40 > London Kings Cross 14:54 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 15:01 > Paris-Nord 17:49
+  480 s between, longer than a seam: great-britain LNER (LNER) Leeds 13:40 > London Kings Cross 15:53 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 16:01 > Paris-Nord 18:49
+  360 s between, longer than a seam: great-britain LNER (LNER) Leeds 14:40 > London Kings Cross 16:55 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 17:01 > Paris-Nord 19:49
+  480 s between, longer than a seam: great-britain LNER (LNER) Leeds 15:40 > London Kings Cross 17:53 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 18:01 > Paris-Nord 20:49
+  240 s between, longer than a seam: great-britain LNER (LNER) Leeds 7:05 > London Kings Cross 9:30 | france GBSPX -> BEBMI (Eurostar) St-Pancras-International 9:34 > Bruxelles-Midi 12:05
+  120 s between, longer than a seam: great-britain LNER (LNER) Skipton 7:56 > London Kings Cross 10:59 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 11:01 > Paris-Nord 13:49
+  480 s between, longer than a seam: great-britain LNER (LNER) Harrogate 13:33 > London Kings Cross 16:23 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 16:31 > Paris-Nord 19:19
+  600 s between, longer than a seam: great-britain LNER (LNER) Harrogate 15:33 > London Kings Cross 18:21 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 18:31 > Paris-Nord 21:19
+  540 s between, longer than a seam: great-britain LNER (LNER) Harrogate 17:33 > London Kings Cross 20:22 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 20:31 > Paris-Nord 23:19
+  660 s between, longer than a seam: great-britain Southeastern (Southeastern) Faversham 7:28 > St Pancras International 8:35 | france GBSPX -> NLAMA (Eurostar) St-Pancras-International 8:46 > Amsterdam-Centraal 13:20
+  420 s between, longer than a seam: great-britain Southeastern (Southeastern) Faversham 7:22 > St Pancras International 9:54 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 10:01 > Paris-Nord 12:49
+  420 s between, longer than a seam: great-britain Southeastern (Southeastern) Canterbury West 11:54 > St Pancras International 12:54 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 13:01 > Paris-Nord 15:49
+  300 s between, longer than a seam: great-britain Great Northern (Great Northern) Welwyn Garden City 6:00 > London Kings Cross 6:41 | france GBSPX -> NLAMA (Eurostar) St-Pancras-International 6:46 > Amsterdam-Centraal 11:20
+  660 s between, longer than a seam: great-britain Great Northern (Great Northern) Letchworth Garden City 14:27 > London Kings Cross 15:23 | france GBSPX -> NLAMA (Eurostar) St-Pancras-International 15:34 > Amsterdam-Centraal 20:22
+  540 s between, longer than a seam: great-britain Great Northern (Great Northern) Letchworth Garden City 15:25 > London Kings Cross 16:22 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 16:31 > Paris-Nord 19:19
+  360 s between, longer than a seam: great-britain Great Northern (Great Northern) Letchworth Garden City 7:45 > London Kings Cross 8:40 | france GBSPX -> NLAMA (Eurostar) St-Pancras-International 8:46 > Amsterdam-Centraal 13:20
+  540 s between, longer than a seam: great-britain Great Northern (Great Northern) Royston 6:15 > London Kings Cross 7:22 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 7:31 > Paris-Nord 10:19
+  420 s between, longer than a seam: great-britain Southeastern (Southeastern) Ramsgate 11:08 > St Pancras International 12:54 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 13:01 > Paris-Nord 15:49
+  420 s between, longer than a seam: great-britain Southeastern (Southeastern) Ramsgate 13:08 > St Pancras International 14:54 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 15:01 > Paris-Nord 17:49
+  420 s between, longer than a seam: great-britain Southeastern (Southeastern) Ramsgate 14:08 > St Pancras International 15:54 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 16:01 > Paris-Nord 18:49
+== friday: 0 joined trips with 0 hops take the place of 0 trips of great-britain and 0 of france; 0 hops not covered; places where the joined trip changes station 0; 784 bytes
+
+== saturday: trips per border section, both directions (great-britain's feed, france's feed, joined)
+  bus      0    6     6   Caen - Ouistreham - Portsmouth
+  bus      5    0     5   Calais (DFDS Ferry) - Dover Eastern Docks Ferry Terminal
+  bus     10    0    10   Calais (Eurotunnel) - Victoria Coach Station
+  bus      7    0     7   Calais (Irish Ferries) - Dover Eastern Docks Ferry Terminal
+  bus     14    0    14   Calais (P&O Ferry) - Dover Eastern Docks Ferry Terminal
+  bus      0    2     2   Cherbourg - Poole
+  bus      0    2     2   Cherbourg - Portsmouth
+  bus      0    1     1   Portsmouth - Saint-Malo
+  rail     0   14    14   Lille-Europe - London St Pancras International LL
+  rail     0   21    21   London St Pancras International LL - Paris-Nord
+== saturday: doubtful, 258
+  660 s between, longer than a seam: great-britain EMR (EMR) Corby 6:10 > London St Pancras International 7:23 | france GBSPX -> BEBMI (Eurostar) St-Pancras-International 7:34 > Bruxelles-Midi 10:05
+  540 s between, longer than a seam: great-britain EMR (EMR) Corby 6:40 > London St Pancras International 7:52 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 8:01 > Paris-Nord 10:49
+  540 s between, longer than a seam: great-britain EMR (EMR) Corby 7:10 > London St Pancras International 8:22 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 8:31 > Paris-Nord 11:19
+  540 s between, longer than a seam: great-britain EMR (EMR) Corby 8:40 > London St Pancras International 9:52 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 10:01 > Paris-Nord 12:49
+  540 s between, longer than a seam: great-britain EMR (EMR) Corby 9:40 > London St Pancras International 10:52 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 11:01 > Paris-Nord 13:49
+  540 s between, longer than a seam: great-britain EMR (EMR) Corby 11:40 > London St Pancras International 12:52 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 13:01 > Paris-Nord 15:49
+  540 s between, longer than a seam: great-britain EMR (EMR) Corby 13:40 > London St Pancras International 14:52 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 15:01 > Paris-Nord 17:49
+  540 s between, longer than a seam: great-britain EMR (EMR) Corby 14:40 > London St Pancras International 15:52 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 16:01 > Paris-Nord 18:49
+  540 s between, longer than a seam: great-britain EMR (EMR) Corby 15:40 > London St Pancras International 16:52 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 17:01 > Paris-Nord 19:49
+  540 s between, longer than a seam: great-britain EMR (EMR) Corby 17:10 > London St Pancras International 18:22 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 18:31 > Paris-Nord 21:19
+  540 s between, longer than a seam: great-britain EMR (EMR) Corby 19:10 > London St Pancras International 20:22 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 20:31 > Paris-Nord 23:19
+  420 s between, longer than a seam: great-britain EMR (EMR) Derby 5:47 > London St Pancras International 7:27 | france GBSPX -> BEBMI (Eurostar) St-Pancras-International 7:34 > Bruxelles-Midi 10:05
+  420 s between, longer than a seam: great-britain EMR (EMR) Nottingham 8:46 > London St Pancras International 10:27 | france GBSPX -> BEBMI (Eurostar) St-Pancras-International 10:34 > Bruxelles-Midi 13:05
+  420 s between, longer than a seam: great-britain EMR (EMR) Nottingham 9:50 > London St Pancras International 11:27 | france GBSPX -> NLAMA (Eurostar) St-Pancras-International 11:34 > Amsterdam-Centraal 16:20
+  420 s between, longer than a seam: great-britain EMR (EMR) Nottingham 11:50 > London St Pancras International 13:27 | france GBSPX -> BEBMI (Eurostar) St-Pancras-International 13:34 > Bruxelles-Midi 16:06
+  420 s between, longer than a seam: great-britain EMR (EMR) Nottingham 13:50 > London St Pancras International 15:27 | france GBSPX -> NLAMA (Eurostar) St-Pancras-International 15:34 > Amsterdam-Centraal 20:20
+  240 s between, longer than a seam: great-britain EMR (EMR) Nottingham 16:50 > London St Pancras International 18:27 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 18:31 > Paris-Nord 21:19
+  240 s between, longer than a seam: great-britain EMR (EMR) Nottingham 18:50 > London St Pancras International 20:27 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 20:31 > Paris-Nord 23:19
+  420 s between, longer than a seam: great-britain EMR (EMR) Nottingham 7:46 > London St Pancras International 9:27 | france GBSPX -> BEBMI (Eurostar) St-Pancras-International 9:34 > Bruxelles-Midi 12:05
+  360 s between, longer than a seam: great-britain EMR (EMR) Nottingham 8:12 > London St Pancras International 9:55 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 10:01 > Paris-Nord 12:49
+  360 s between, longer than a seam: great-britain EMR (EMR) Nottingham 9:12 > London St Pancras International 10:55 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 11:01 > Paris-Nord 13:49
+  360 s between, longer than a seam: great-britain EMR (EMR) Nottingham 11:12 > London St Pancras International 12:55 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 13:01 > Paris-Nord 15:49
+  360 s between, longer than a seam: great-britain EMR (EMR) Nottingham 13:12 > London St Pancras International 14:55 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 15:01 > Paris-Nord 17:49
+  360 s between, longer than a seam: great-britain EMR (EMR) Nottingham 14:12 > London St Pancras International 15:55 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 16:01 > Paris-Nord 18:49
+  360 s between, longer than a seam: great-britain EMR (EMR) Nottingham 15:12 > London St Pancras International 16:55 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 17:01 > Paris-Nord 19:49
+  540 s between, longer than a seam: great-britain EMR (EMR) Nottingham 18:12 > London St Pancras International 19:55 | france GBSPX -> BEBMI (Eurostar) St-Pancras-International 20:04 > Bruxelles-Midi 22:35
+  600 s between, longer than a seam: great-britain EMR (EMR) Sheffield 6:30 > London St Pancras International 8:36 | france GBSPX -> NLAMA (Eurostar) St-Pancras-International 8:46 > Amsterdam-Centraal 13:20
+  120 s between, longer than a seam: great-britain LNER (LNER) Bradford Forster Square 7:30 > London Kings Cross 9:59 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 10:01 > Paris-Nord 12:49
+  660 s between, longer than a seam: great-britain LNER (LNER) Bradford Forster Square 8:37 > London Kings Cross 11:23 | france GBSPX -> NLAMA (Eurostar) St-Pancras-International 11:34 > Amsterdam-Centraal 16:20
+  660 s between, longer than a seam: great-britain LNER (LNER) Bradford Forster Square 12:37 > London Kings Cross 15:23 | france GBSPX -> NLAMA (Eurostar) St-Pancras-International 15:34 > Amsterdam-Centraal 20:20
+  600 s between, longer than a seam: great-britain LNER (LNER) Leeds 7:40 > London Kings Cross 9:51 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 10:01 > Paris-Nord 12:49
+  540 s between, longer than a seam: great-britain LNER (LNER) Leeds 10:40 > London Kings Cross 12:52 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 13:01 > Paris-Nord 15:49
+  480 s between, longer than a seam: great-britain LNER (LNER) Leeds 12:40 > London Kings Cross 14:53 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 15:01 > Paris-Nord 17:49
+  480 s between, longer than a seam: great-britain LNER (LNER) Leeds 13:40 > London Kings Cross 15:53 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 16:01 > Paris-Nord 18:49
+  480 s between, longer than a seam: great-britain LNER (LNER) Leeds 14:40 > London Kings Cross 16:53 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 17:01 > Paris-Nord 19:49
+  180 s between, longer than a seam: great-britain LNER (LNER) Leeds 7:05 > London Kings Cross 9:31 | france GBSPX -> BEBMI (Eurostar) St-Pancras-International 9:34 > Bruxelles-Midi 12:05
+  120 s between, longer than a seam: great-britain LNER (LNER) Skipton 7:56 > London Kings Cross 10:59 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 11:01 > Paris-Nord 13:49
+  180 s between, longer than a seam: great-britain LNER (LNER) Harrogate 7:35 > London Kings Cross 10:31 | france GBSPX -> BEBMI (Eurostar) St-Pancras-International 10:34 > Bruxelles-Midi 13:05
+  600 s between, longer than a seam: great-britain LNER (LNER) Harrogate 15:33 > London Kings Cross 18:21 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 18:31 > Paris-Nord 21:19
+  600 s between, longer than a seam: great-britain LNER (LNER) Harrogate 17:33 > London Kings Cross 20:21 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 20:31 > Paris-Nord 23:19
+  420 s between, longer than a seam: great-britain Southeastern (Southeastern) Canterbury West 11:54 > St Pancras International 12:54 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 13:01 > Paris-Nord 15:49
+  540 s between, longer than a seam: great-britain Great Northern (Great Northern) Letchworth Garden City 7:27 > London Kings Cross 8:22 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 8:31 > Paris-Nord 11:19
+  540 s between, longer than a seam: great-britain Great Northern (Great Northern) Letchworth Garden City 17:27 > London Kings Cross 18:22 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 18:31 > Paris-Nord 21:19
+  420 s between, longer than a seam: great-britain Great Northern (Great Northern) Letchworth Garden City 19:27 > London Kings Cross 20:24 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 20:31 > Paris-Nord 23:19
+  420 s between, longer than a seam: great-britain Southeastern (Southeastern) Ramsgate 8:08 > St Pancras International 9:54 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 10:01 > Paris-Nord 12:49
+  420 s between, longer than a seam: great-britain Southeastern (Southeastern) Ramsgate 9:08 > St Pancras International 10:54 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 11:01 > Paris-Nord 13:49
+  420 s between, longer than a seam: great-britain Southeastern (Southeastern) Ramsgate 11:08 > St Pancras International 12:54 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 13:01 > Paris-Nord 15:49
+  420 s between, longer than a seam: great-britain Southeastern (Southeastern) Ramsgate 13:08 > St Pancras International 14:54 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 15:01 > Paris-Nord 17:49
+  420 s between, longer than a seam: great-britain Southeastern (Southeastern) Ramsgate 14:08 > St Pancras International 15:54 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 16:01 > Paris-Nord 18:49
+  420 s between, longer than a seam: great-britain Southeastern (Southeastern) Ramsgate 15:08 > St Pancras International 16:54 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 17:01 > Paris-Nord 19:49
+  600 s between, longer than a seam: great-britain Southeastern (Southeastern) Ramsgate 18:08 > St Pancras International 19:54 | france GBSPX -> BEBMI (Eurostar) St-Pancras-International 20:04 > Bruxelles-Midi 22:35
+  540 s between, longer than a seam: great-britain Great Northern (Great Northern) Cambridge 6:24 > London Kings Cross 7:52 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 8:01 > Paris-Nord 10:49
+  540 s between, longer than a seam: great-britain Great Northern (Great Northern) Cambridge 8:24 > London Kings Cross 9:52 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 10:01 > Paris-Nord 12:49
+  540 s between, longer than a seam: great-britain Great Northern (Great Northern) Cambridge 9:24 > London Kings Cross 10:52 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 11:01 > Paris-Nord 13:49
+  540 s between, longer than a seam: great-britain Great Northern (Great Northern) Cambridge 11:24 > London Kings Cross 12:52 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 13:01 > Paris-Nord 15:49
+  540 s between, longer than a seam: great-britain Great Northern (Great Northern) Cambridge 13:24 > London Kings Cross 14:52 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 15:01 > Paris-Nord 17:49
+  540 s between, longer than a seam: great-britain Great Northern (Great Northern) Cambridge 14:24 > London Kings Cross 15:52 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 16:01 > Paris-Nord 18:49
+  540 s between, longer than a seam: great-britain Great Northern (Great Northern) Cambridge 15:24 > London Kings Cross 16:52 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 17:01 > Paris-Nord 19:49
+  120 s between, longer than a seam: great-britain Great Northern (Great Northern) Ely 18:47 > London Kings Cross 20:02 | france GBSPX -> BEBMI (Eurostar) St-Pancras-International 20:04 > Bruxelles-Midi 22:35
+  660 s between, longer than a seam: great-britain Great Northern (Great Northern) Kings Lynn 6:45 > London Kings Cross 8:35 | france GBSPX -> NLAMA (Eurostar) St-Pancras-International 8:46 > Amsterdam-Centraal 13:20
+== saturday: 0 joined trips with 0 hops take the place of 0 trips of great-britain and 0 of france; 0 hops not covered; places where the joined trip changes station 0; 784 bytes
+
+== sunday: trips per border section, both directions (great-britain's feed, france's feed, joined)
+  bus      0    6     6   Caen - Ouistreham - Portsmouth
+  bus     11    0    11   Calais (DFDS Ferry) - Dover Eastern Docks Ferry Terminal
+  bus      9    0     9   Calais (Eurotunnel) - Victoria Coach Station
+  bus      7    0     7   Calais (Irish Ferries) - Dover Eastern Docks Ferry Terminal
+  bus     20    0    20   Calais (P&O Ferry) - Dover Eastern Docks Ferry Terminal
+  bus      0    2     2   Cherbourg - Poole
+  bus      0    2     2   Cherbourg - Portsmouth
+  bus      0    1     1   Portsmouth - Saint-Malo
+  rail     0   14    14   Lille-Europe - London St Pancras International LL
+  rail     0   25    25   London St Pancras International LL - Paris-Nord
+== sunday: doubtful, 274
+  540 s between, longer than a seam: great-britain Thameslink (Thameslink) Bedford 8:42 > London St Pancras International LL 9:52 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 10:01 > Paris-Nord 12:49
+  180 s between, longer than a seam: great-britain Thameslink (Thameslink) Bedford 7:26 > London St Pancras International LL 8:43 | france GBSPX -> NLAMA (Eurostar) St-Pancras-International 8:46 > Amsterdam-Centraal 13:20
+  600 s between, longer than a seam: great-britain EMR (EMR) Corby 12:39 > London St Pancras International 13:51 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 14:01 > Paris-Nord 16:49
+  540 s between, longer than a seam: great-britain EMR (EMR) Corby 14:39 > London St Pancras International 15:52 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 16:01 > Paris-Nord 18:49
+  540 s between, longer than a seam: great-britain EMR (EMR) Corby 15:40 > London St Pancras International 16:52 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 17:01 > Paris-Nord 19:49
+  540 s between, longer than a seam: great-britain EMR (EMR) Corby 16:40 > London St Pancras International 17:52 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 18:01 > Paris-Nord 20:49
+  540 s between, longer than a seam: great-britain EMR (EMR) Corby 17:10 > London St Pancras International 18:22 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 18:31 > Paris-Nord 21:19
+  540 s between, longer than a seam: great-britain EMR (EMR) Corby 18:10 > London St Pancras International 19:22 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 19:31 > Paris-Nord 22:19
+  540 s between, longer than a seam: great-britain EMR (EMR) Corby 19:10 > London St Pancras International 20:22 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 20:31 > Paris-Nord 23:19
+  600 s between, longer than a seam: great-britain EMR (EMR) Derby 8:57 > London St Pancras International 10:51 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 11:01 > Paris-Nord 13:49
+  240 s between, longer than a seam: great-britain EMR (EMR) Nottingham 17:47 > London St Pancras International 19:27 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 19:31 > Paris-Nord 22:19
+  240 s between, longer than a seam: great-britain EMR (EMR) Nottingham 18:47 > London St Pancras International 20:27 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 20:31 > Paris-Nord 23:19
+  420 s between, longer than a seam: great-britain EMR (EMR) Nottingham 12:10 > London St Pancras International 13:54 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 14:01 > Paris-Nord 16:49
+  420 s between, longer than a seam: great-britain EMR (EMR) Nottingham 13:10 > London St Pancras International 14:54 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 15:01 > Paris-Nord 17:49
+  420 s between, longer than a seam: great-britain EMR (EMR) Nottingham 14:10 > London St Pancras International 15:54 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 16:01 > Paris-Nord 18:49
+  300 s between, longer than a seam: great-britain EMR (EMR) Nottingham 15:10 > London St Pancras International 16:56 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 17:01 > Paris-Nord 19:49
+  360 s between, longer than a seam: great-britain EMR (EMR) Nottingham 16:06 > London St Pancras International 17:55 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 18:01 > Paris-Nord 20:49
+  540 s between, longer than a seam: great-britain EMR (EMR) Nottingham 18:10 > London St Pancras International 19:55 | france GBSPX -> BEBMI (Eurostar) St-Pancras-International 20:04 > Bruxelles-Midi 22:35
+  660 s between, longer than a seam: great-britain EMR (EMR) Sheffield 10:22 > London St Pancras International 12:50 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 13:01 > Paris-Nord 15:49
+  360 s between, longer than a seam: great-britain LNER (LNER) Doncaster 9:15 > London Kings Cross 10:55 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 11:01 > Paris-Nord 13:49
+  600 s between, longer than a seam: great-britain LNER (LNER) Bradford Forster Square 10:35 > London Kings Cross 13:24 | france GBSPX -> BEBMI (Eurostar) St-Pancras-International 13:34 > Bruxelles-Midi 16:06
+  600 s between, longer than a seam: great-britain LNER (LNER) Bradford Forster Square 12:34 > London Kings Cross 15:24 | france GBSPX -> NLAMA (Eurostar) St-Pancras-International 15:34 > Amsterdam-Centraal 20:20
+  180 s between, longer than a seam: great-britain LNER (LNER) Bradford Forster Square 16:34 > London Kings Cross 19:28 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 19:31 > Paris-Nord 22:19
+  600 s between, longer than a seam: great-britain LNER (LNER) Leeds 9:10 > London Kings Cross 11:24 | france GBSPX -> NLAMA (Eurostar) St-Pancras-International 11:34 > Amsterdam-Centraal 16:20
+  360 s between, longer than a seam: great-britain LNER (LNER) Leeds 10:40 > London Kings Cross 12:55 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 13:01 > Paris-Nord 15:49
+  480 s between, longer than a seam: great-britain LNER (LNER) Leeds 11:40 > London Kings Cross 13:53 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 14:01 > Paris-Nord 16:49
+  480 s between, longer than a seam: great-britain LNER (LNER) Leeds 12:40 > London Kings Cross 14:53 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 15:01 > Paris-Nord 17:49
+  480 s between, longer than a seam: great-britain LNER (LNER) Leeds 13:40 > London Kings Cross 15:53 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 16:01 > Paris-Nord 18:49
+  480 s between, longer than a seam: great-britain LNER (LNER) Leeds 14:40 > London Kings Cross 16:53 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 17:01 > Paris-Nord 19:49
+  420 s between, longer than a seam: great-britain LNER (LNER) Leeds 15:40 > London Kings Cross 17:54 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 18:01 > Paris-Nord 20:49
+  660 s between, longer than a seam: great-britain LNER (LNER) Leeds 17:40 > London Kings Cross 19:53 | france GBSPX -> BEBMI (Eurostar) St-Pancras-International 20:04 > Bruxelles-Midi 22:35
+  420 s between, longer than a seam: great-britain LNER (LNER) Harrogate 15:35 > London Kings Cross 18:24 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 18:31 > Paris-Nord 21:19
+  600 s between, longer than a seam: great-britain LNER (LNER) Harrogate 15:35 > London Kings Cross 18:24 | france GBSPX -> NLAMA (Eurostar) St-Pancras-International 18:34 > Amsterdam-Centraal 23:20
+  420 s between, longer than a seam: great-britain LNER (LNER) Harrogate 17:35 > London Kings Cross 20:24 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 20:31 > Paris-Nord 23:19
+  180 s between, longer than a seam: great-britain LNER (LNER) York 8:58 > London Kings Cross 10:58 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 11:01 > Paris-Nord 13:49
+  420 s between, longer than a seam: great-britain Thameslink (Thameslink) Welwyn Garden City 7:52 > London Kings Cross 8:24 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 8:31 > Paris-Nord 11:19
+  600 s between, longer than a seam: great-britain Great Northern (Great Northern) Welwyn Garden City 8:51 > London Kings Cross 9:24 | france GBSPX -> BEBMI (Eurostar) St-Pancras-International 9:34 > Bruxelles-Midi 12:05
+  540 s between, longer than a seam: great-britain Great Northern (Great Northern) Hitchin 10:03 > London Kings Cross 10:52 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 11:01 > Paris-Nord 13:49
+  540 s between, longer than a seam: great-britain Great Northern (Great Northern) Letchworth Garden City 11:57 > London Kings Cross 12:52 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 13:01 > Paris-Nord 15:49
+  420 s between, longer than a seam: great-britain Southeastern (Southeastern) Ramsgate 8:08 > St Pancras International 9:54 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 10:01 > Paris-Nord 12:49
+  420 s between, longer than a seam: great-britain Southeastern (Southeastern) Ramsgate 9:08 > St Pancras International 10:54 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 11:01 > Paris-Nord 13:49
+  420 s between, longer than a seam: great-britain Southeastern (Southeastern) Ramsgate 11:08 > St Pancras International 12:54 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 13:01 > Paris-Nord 15:49
+  420 s between, longer than a seam: great-britain Southeastern (Southeastern) Ramsgate 12:08 > St Pancras International 13:54 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 14:01 > Paris-Nord 16:49
+  420 s between, longer than a seam: great-britain Southeastern (Southeastern) Ramsgate 13:08 > St Pancras International 14:54 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 15:01 > Paris-Nord 17:49
+  420 s between, longer than a seam: great-britain Southeastern (Southeastern) Ramsgate 14:08 > St Pancras International 15:54 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 16:01 > Paris-Nord 18:49
+  420 s between, longer than a seam: great-britain Southeastern (Southeastern) Ramsgate 15:08 > St Pancras International 16:54 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 17:01 > Paris-Nord 19:49
+  420 s between, longer than a seam: great-britain Southeastern (Southeastern) Ramsgate 16:08 > St Pancras International 17:54 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 18:01 > Paris-Nord 20:49
+  600 s between, longer than a seam: great-britain Southeastern (Southeastern) Ramsgate 18:08 > St Pancras International 19:54 | france GBSPX -> BEBMI (Eurostar) St-Pancras-International 20:04 > Bruxelles-Midi 22:35
+  540 s between, longer than a seam: great-britain Great Northern (Great Northern) Cambridge 16:51 > London Kings Cross 18:22 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 18:31 > Paris-Nord 21:19
+  540 s between, longer than a seam: great-britain Great Northern (Great Northern) Cambridge 17:51 > London Kings Cross 19:22 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 19:31 > Paris-Nord 22:19
+  540 s between, longer than a seam: great-britain Great Northern (Great Northern) Cambridge 18:51 > London Kings Cross 20:22 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 20:31 > Paris-Nord 23:19
+  120 s between, longer than a seam: great-britain Thameslink (Thameslink) Peterborough 11:40 > London Kings Cross 12:59 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 13:01 > Paris-Nord 15:49
+  120 s between, longer than a seam: great-britain Thameslink (Thameslink) Peterborough 12:40 > London Kings Cross 13:59 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 14:01 > Paris-Nord 16:49
+  120 s between, longer than a seam: great-britain Thameslink (Thameslink) Peterborough 13:40 > London Kings Cross 14:59 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 15:01 > Paris-Nord 17:49
+  120 s between, longer than a seam: great-britain Thameslink (Thameslink) Peterborough 15:40 > London Kings Cross 16:59 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 17:01 > Paris-Nord 19:49
+  120 s between, longer than a seam: great-britain Thameslink (Thameslink) Peterborough 16:40 > London Kings Cross 17:59 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 18:01 > Paris-Nord 20:49
+  300 s between, longer than a seam: great-britain Thameslink (Thameslink) Peterborough 18:40 > London Kings Cross 19:59 | france GBSPX -> BEBMI (Eurostar) St-Pancras-International 20:04 > Bruxelles-Midi 22:35
+  120 s between, longer than a seam: great-britain Great Northern (Great Northern) Kings Lynn 9:45 > London Kings Cross 11:32 | france GBSPX -> NLAMA (Eurostar) St-Pancras-International 11:34 > Amsterdam-Centraal 16:20
+  120 s between, longer than a seam: great-britain LNER (LNER) Edinburgh 12:30 > London Kings Cross 16:59 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 17:01 > Paris-Nord 19:49
+  300 s between, longer than a seam: great-britain LNER (LNER) Aberdeen 12:47 > London Kings Cross 19:59 | france GBSPX -> BEBMI (Eurostar) St-Pancras-International 20:04 > Bruxelles-Midi 22:35
+== sunday: 0 joined trips with 0 hops take the place of 0 trips of great-britain and 0 of france; 0 hops not covered; places where the joined trip changes station 0; 784 bytes
