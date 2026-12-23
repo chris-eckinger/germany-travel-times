@@ -43,7 +43,7 @@ Still open: nobody could say what the 78% is a share of, and that lower is bette
 
 ## Limits
 
-- **Up to 12 places on laptops and 6 on phones** (Germany alone): the page holds each place's own times only up to there. Memory sets a second limit, 165 and 85 MB, so with more countries on it can be fewer places. Above the limit neither the switch nor the fairness appears.
+- **Up to 12 places on laptops and 6 on phones** with Germany alone: the page holds each place's own times only up to there. Memory sets a second limit, 165 and 85 MB. **With all 18 countries on (5 million tiles) a laptop comes down to 4 places.** Above the limit neither the switch nor the fairness appears; "Longest trip" has the same limit. The phone in the test showed Germany alone.
 - **Ready-made lists** arrive as sums. A list within the limit offers the switch once a tile has been tapped and its places have been calculated (20 s for eight places here).
 - **49 places** would need 635 MB the way the times are kept now (2 bytes for each tile, place and each of four parts of the day), 159 MB with one number per place for "Overall" only, about 80 MB if that is rounded to one byte. Ready-made lists would also need every place's times as files. The calculation would take 3 to 4 seconds per change here instead of 0.7 s for 12 places; it could run beside the page. Not tried.
 
