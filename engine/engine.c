@@ -11,8 +11,8 @@
 // All numbers handed over are 32-bit little-endian integers unless a function says otherwise. Pointers come from allocate.
 // Negative results: -1 no memory left, -2 wrong call or wrong order of calls, -3 the streams of a day do not fit together,
 // -4 a station number or a time in the streams is out of range.
-// Limits of the hop table: 1,048,576 stations, 1,048,576 trips per service day, departures before 72:49:04.
-// Rides of 65,535 s or longer are kept in a short list next to the table (at most 64 per service day).
+// Limits of the hop table: 1,048,576 stations, 8,388,608 trips per service day, departures before 72:49:04.
+// Rides of 8,191 s (2 h 16 min) or longer are kept in a list next to the table (at most 32,768 per service day; Germany has about 1,200).
 #ifdef __wasm__
 typedef unsigned char uint8_t; typedef unsigned short uint16_t; typedef int int32_t; typedef unsigned int uint32_t; typedef __SIZE_TYPE__ size_t;
 #define EXPORT(name) __attribute__((export_name(#name)))
@@ -28,7 +28,8 @@ typedef unsigned char uint8_t; typedef unsigned short uint16_t; typedef int int3
 #define EXHAUSTED (-0x7fffffff - 1)
 #define DEFAULT_CHANGE_PART_SECONDS 60    /* each half of a change, as long as set_change_times has not been called */
 #define CHANGE_UNIT_SECONDS 15            /* the free first boarding is kept in a pair in steps of this */
-#define CHANGE_UNIT_LIMIT 27               /* and holds from -4 to 27 of these steps, in 5 bits */
+#define CHANGE_UNIT_BITS 7                /* and holds from -4 to 123 of these steps, in 7 bits: each half of a change up to 30:45 */
+#define CHANGE_UNIT_LIMIT 123
 #define CHANGE_UNIT_LEAST (-4)
 #define CHANGE_CLASS_LIMIT 256
 #define MODE_TRAIN 2                      /* kinds of vehicle: 0 bus, tram and all others, 1 underground and suburban rail, 2 train */
@@ -41,10 +42,11 @@ typedef unsigned char uint8_t; typedef unsigned short uint16_t; typedef int int3
 #define TWENTY_BITS 0xFFFFFu
 #define CLOCK_LIMIT 262144               /* departure seconds are stored in 18 bits */
 #define STATION_LIMIT 1048576            /* station numbers are stored in 20 bits */
-#define TRIP_LIMIT 1048576               /* trip numbers are stored in 20 bits */
+#define TRIP_LIMIT 8388608               /* trip numbers are stored in 23 bits */
 #define TABLE_LIMIT 8
-#define LONG_RIDE_MARK 0xFFFF             /* in the ride field of a hop: the true ride is in the table's list of long rides */
-#define LONG_RIDE_LIMIT 64
+#define LISTED_APART 0xFFFF               /* in the ride and dwell streams of the data files: the true seconds are in a list of their own */
+#define LONG_RIDE_MARK 0x1FFF             /* in the ride field of a hop: the true ride is in the table's list of long rides */
+#define LONG_RIDE_LIMIT 32768
 #define DIRECTION_TO_PLACE 0
 #define DIRECTION_FROM_PLACE 1
 #define YESTERDAY 0
@@ -126,12 +128,12 @@ EXPORT(memory_bytes) uint32_t memory_bytes(void) {
 // A change takes the getting-off part of the one vehicle and the boarding part of the other (TECHNICAL-NOTES 3.3). "leave" has
 // the boarding part taken off already; a question to a profile adds the getting-off part. The first boarding of a
 // journey needs no change time, so every pair also remembers what was taken off for it: "arrive" holds the arrival in its upper
-// 27 bits and, in the lower 5, 27 minus the steps of 15 seconds taken off. Comparing the packed numbers compares the arrivals; among
+// 25 bits and, in the lower 7, 123 minus the steps of 15 seconds taken off. Comparing the packed numbers compares the arrivals; among
 // equal ones the pair with more taken off is the better one, because it can be reached later as a first boarding.
 typedef struct { int32_t leave, arrive; } Pair;
-static inline int32_t pack_arrival(int32_t arrival, int32_t taken_off_units) { return arrival * 32 + (CHANGE_UNIT_LIMIT - taken_off_units); }
-static inline int32_t arrival_of(int32_t packed) { return packed >> 5; }
-static inline int32_t taken_off(int32_t packed) { return (CHANGE_UNIT_LIMIT - (packed & 31)) * CHANGE_UNIT_SECONDS; }
+static inline int32_t pack_arrival(int32_t arrival, int32_t taken_off_units) { return arrival * (1 << CHANGE_UNIT_BITS) + (CHANGE_UNIT_LIMIT - taken_off_units); }
+static inline int32_t arrival_of(int32_t packed) { return packed >> CHANGE_UNIT_BITS; }
+static inline int32_t taken_off(int32_t packed) { return (CHANGE_UNIT_LIMIT - (packed & ((1 << CHANGE_UNIT_BITS) - 1))) * CHANGE_UNIT_SECONDS; }
 // What the scan needs of a station at every hop, in one piece of 32 bytes, so that a hop costs one visit to memory for the
 // station where it sets down and one for the station where it picks up. The full list of pairs lies elsewhere and is
 // visited only when a pair is really added.
@@ -306,11 +308,11 @@ static void discard_profiles(void) {
 // inside one second, later hops of a trip come first.
 //   word 0: departure station (20 bits) | ride seconds, low 12 bits
 //   word 1: arrival station (20 bits) | may board (1) | may alight (1) | trip number, low 10 bits
-//   word 2: departure second of the service day (18 bits) | trip number, high 10 bits | ride seconds, high 4 bits
+//   word 2: departure second of the service day (18 bits) | trip number, high 13 bits | ride seconds, high bit
 
 typedef struct {
     uint32_t *hops; uint8_t *trip_modes; int32_t hop_count, trip_count, hop_capacity;
-    int32_t long_ride_count, long_ride_position[LONG_RIDE_LIMIT], long_ride_seconds[LONG_RIDE_LIMIT];   // hops whose ride does not fit into 16 bits
+    int32_t long_ride_count, long_ride_position[LONG_RIDE_LIMIT], long_ride_seconds[LONG_RIDE_LIMIT];   // hops whose ride does not fit into 13 bits, by position
 } Table;
 static Table tables[TABLE_LIMIT];
 
@@ -328,6 +330,16 @@ EXPORT(begin_table) int32_t begin_table(int32_t trips, int32_t hops) {
     if (!table->hops || !table->trip_modes) return -1;
     table->hop_capacity = hops; table->hop_count = 0; table->trip_count = trips; table->long_ride_count = 0;
     return table_count++;
+}
+
+// Puts the list of long rides in the order of the positions, for long_ride_of. (A shell sort: the list is short.)
+static void sort_long_rides(Table *table) {
+    int32_t *positions = table->long_ride_position, *seconds = table->long_ride_seconds;
+    for (int32_t gap = table->long_ride_count / 2; gap > 0; gap /= 2) for (int32_t index = gap; index < table->long_ride_count; index++) {
+        const int32_t position = positions[index], ride = seconds[index]; int32_t at = index;
+        for (; at >= gap && positions[at - gap] > position; at -= gap) { positions[at] = positions[at - gap]; seconds[at] = seconds[at - gap]; }
+        positions[at] = position; seconds[at] = ride;
+    }
 }
 
 // Step 2: builds the sorted hop table from the streams of prep (the layout of starter/prep/build_service_day.py):
@@ -374,16 +386,16 @@ EXPORT(finish_table) int32_t finish_table(int32_t table_number, const int32_t *t
         for (int32_t step = 0, steps = trip_hops[trip]; step < steps; step++, hop++) {
             if (hop >= table->hop_capacity) return -3;
             int32_t ride = hop_ride[hop], dwell = hop_dwell[hop];
-            if (ride == LONG_RIDE_MARK) {
+            if (ride == LISTED_APART) {
                 while (long_ride < long_ride_count && long_ride_hop[long_ride] < hop) long_ride++;
-                if (long_ride >= long_ride_count || long_ride_hop[long_ride] != hop || long_ride_seconds[long_ride] < LONG_RIDE_MARK) return -3;
+                if (long_ride >= long_ride_count || long_ride_hop[long_ride] != hop || long_ride_seconds[long_ride] < LISTED_APART) return -3;
             }
-            if (dwell == LONG_RIDE_MARK) {
+            if (dwell == LISTED_APART) {
                 while (long_dwell < long_dwell_count && long_dwell_hop[long_dwell] < hop) long_dwell++;
                 if (long_dwell >= long_dwell_count || long_dwell_hop[long_dwell] != hop || long_dwell_seconds[long_dwell] < 0) return -3;
                 dwell = long_dwell_seconds[long_dwell];
             }
-            if (ride == LONG_RIDE_MARK) ride = long_ride_seconds[long_ride];
+            if (ride == LISTED_APART) ride = long_ride_seconds[long_ride];
             if (step > 0) clock += dwell;
             if (clock < 0 || clock > NEVER / 2) return -4;
             if (clock >= earliest_departure && clock < departure_limit) position_of_second[clock]++;
@@ -400,8 +412,8 @@ EXPORT(finish_table) int32_t finish_table(int32_t table_number, const int32_t *t
         uint32_t trip_low = ((uint32_t)trip_number[trip] & 0x3FF) << 22, trip_high = ((uint32_t)trip_number[trip] >> 10) << 18;
         for (int32_t step = 0, steps = trip_hops[trip]; step < steps; step++, hop++) {
             int32_t dwell = hop_dwell[hop], true_ride = hop_ride[hop];
-            if (dwell == LONG_RIDE_MARK) { while (long_dwell_hop[long_dwell] < hop) long_dwell++; dwell = long_dwell_seconds[long_dwell]; }   // pass 1 has checked the lists
-            if (true_ride == LONG_RIDE_MARK) { while (long_ride_hop[long_ride] < hop) long_ride++; true_ride = long_ride_seconds[long_ride]; }
+            if (dwell == LISTED_APART) { while (long_dwell_hop[long_dwell] < hop) long_dwell++; dwell = long_dwell_seconds[long_dwell]; }   // pass 1 has checked the lists
+            if (true_ride == LISTED_APART) { while (long_ride_hop[long_ride] < hop) long_ride++; true_ride = long_ride_seconds[long_ride]; }
             if (step > 0) clock += dwell;
             if (mismatch < mismatch_count && mismatch_hop[mismatch] == hop) departure_station = mismatch_station[mismatch++];
             uint32_t ride = true_ride >= LONG_RIDE_MARK ? LONG_RIDE_MARK : (uint32_t)true_ride; int32_t arrival_station = hop_arrival_station[hop];
@@ -414,12 +426,13 @@ EXPORT(finish_table) int32_t finish_table(int32_t table_number, const int32_t *t
                 }
                 words[base] = (uint32_t)departure_station | ((ride & 0xFFF) << 20);
                 words[base + 1] = (uint32_t)arrival_station | (((uint32_t)hop_flags[hop] & 3) << 20) | trip_low;
-                words[base + 2] = (uint32_t)clock | trip_high | ((ride >> 12) << 28);
+                words[base + 2] = (uint32_t)clock | trip_high | ((ride >> 12) << 31);
             }
             clock += true_ride;
             departure_station = arrival_station;
         }
     }
+    sort_long_rides(table);
     table->hop_count = kept;
     if (release_floor == table_end) {
         heap_top = release_floor = ((size_t)table->hops + 12 * (size_t)kept + 15) & ~(size_t)15;
@@ -463,10 +476,11 @@ EXPORT(choose_days) int32_t choose_days(int32_t yesterday_table, int32_t today_t
     return 0;
 }
 
-// The true ride of a hop whose ride field holds the mark. Such hops are rare (one in the four service days of December 2026).
+// The true ride of a hop whose ride field holds the mark (about one hop in 13,000). finish_table has listed every such hop.
 static int32_t long_ride_of(const Table *table, int32_t position) {
-    for (int32_t index = 0; index < table->long_ride_count; index++) if (table->long_ride_position[index] == position) return table->long_ride_seconds[index];
-    return LONG_RIDE_MARK;
+    int32_t low = 0, high = table->long_ride_count - 1;
+    while (low < high) { const int32_t middle = low + (high - low) / 2; if (table->long_ride_position[middle] < position) low = middle + 1; else high = middle; }
+    return table->long_ride_seconds[low];
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -666,9 +680,9 @@ static inline __attribute__((always_inline)) void scan_hops(const int32_t revers
             const uint32_t word0 = hop[0], word1 = hop[1], word2 = hop[2];
             const int32_t departure_seconds = (int32_t)(word2 & EIGHTEEN_BITS) + shift;
             if (sign * departure_seconds < threshold) break;                                             // another copy comes first
-            int32_t ride = (int32_t)((word0 >> 20) | ((word2 >> 28) << 12));
+            int32_t ride = (int32_t)((word0 >> 20) | ((word2 >> 31) << 12));
             if (ride == LONG_RIDE_MARK) ride = long_ride_of(copy->table, position);
-            const int32_t trip = (int32_t)((word1 >> 22) | (((word2 >> 18) & 0x3FF) << 10));
+            const int32_t trip = (int32_t)((word1 >> 22) | (((word2 >> 18) & 0x1FFF) << 10));
             const int32_t arrival_seconds = departure_seconds + ride;
             int32_t board_station, alight_station, board_time, alight_time, may_board, may_alight;       // in the time of the scan
             if (!reversed) {
@@ -707,7 +721,7 @@ static inline __attribute__((always_inline)) void scan_hops(const int32_t revers
                     // The last boarding here beats this one when it left late enough even for the shortest boarding part and arrives
                     // no later: then it does so as a first boarding too, because at least that part was taken off it.
                     StationState *state = &station_states[board_station];
-                    if (!(state->boarding.leave >= board_time - least_part && state->boarding.arrive <= best * 32 + 31))
+                    if (!(state->boarding.leave >= board_time - least_part && state->boarding.arrive <= best * (1 << CHANGE_UNIT_BITS) + (1 << CHANGE_UNIT_BITS) - 1))
                         board(state, board_station, board_time, trip_modes[trip], best);
                 }
             }

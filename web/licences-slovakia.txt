@@ -1,0 +1,40 @@
+Timetables of Slovakia on this map: sources and licences
+
+The files were merged and changed: four sample days, trips and stops put together, travel times calculated from them.
+
+- All passenger trains in Slovakia: Železnice Slovenskej republiky
+  Source: https://data.slovensko.sk/datasety/ebeeedf1-aca2-451a-bdc0-35d536714888
+  Licence: CC BY 1.0, https://creativecommons.org/licenses/by/1.0/
+- Bratislava: tram, trolleybus and bus: Dopravný podnik Bratislava, a. s.
+  Source: https://www.arcgis.com/home/item.html?id=aba12fd2cbac4843bc7406151bc66106
+  Licence: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+- Prešov: trolleybus and bus: Dopravný podnik mesta Prešov, akciová spoločnosť
+  Source: https://www.arcgis.com/home/item.html?id=f1033ca6c2f4461d9aba285e1c7cb079
+  Licence: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+- Danube ferry Vojka–Kyselica: gtfs.sk
+  Source: https://gtfs.sk
+  Licence: MIT, https://opensource.org/license/mit
+
+Licence text of the ferry timetable (gtfs.sk):
+
+MIT License
+
+Copyright (c) 2026 gtfs.sk
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
