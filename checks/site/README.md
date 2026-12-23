@@ -73,3 +73,5 @@ Some checks hold a time limit (for example "the visitor's own starts within 5 s"
 `launch_saved_check.js <published folder> <folder of launch.py> [laptop|phone]`: a visitor's saved data and the D-Ticket note through the launch.
 
 `update_check.js <published folder> <updated folder> <way back folder> [laptop|phone]`: an update of the live new page, run by `prototype/update_page.sh`.
+
+`old_results_check.js <folder of the earlier page> <folder of the new page>`: wrong results planted where an earlier page kept its own must not be shown; the control shows that the check would notice.

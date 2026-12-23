@@ -17,6 +17,8 @@ For the common update of 23 December 2026: several sessions make the links, one 
 
 First and second as in `countries.json`, Germany before all; the second one holds the link (the script stops if it is the other way round). It unpacks both countries into `data/`, pairs stations and trips, calculates the walks across the border and the walks to stations with the Deutschlandticket (there is no file for them where none can be reached).
 
+Then, once per pair, `python3 -I walking/keep_live_link_walks.py <first> <second>`: it puts back live walks that new, nearer stops pushed out of a tile's list.
+
 Pairs run one after the other: they share working files, so a second call in the same checkout waits for the first. For pairs side by side use a second checkout.
 
 **Result:** `country-data/<second>/link-<first>/`, for example `country-data/belgium/link-germany/`. Hand over the whole folder, including `built-for.json`.
