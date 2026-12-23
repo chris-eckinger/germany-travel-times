@@ -13,6 +13,9 @@ before or after a stop called "beside" and at most "within_seconds" from it. The
                                         these stops, so nobody can get on or off there; the vehicle still runs through. Without "beside"
                                         only "this call": no trip calls at the stop any more
 The repairs are done in the order of the file, each on what the ones before have left.
+Station numbers stay as they were without the repairs, so that finished links still fit: build_stations.py keeps a station that has lost its
+last call (it is in the file, nothing stops there) and puts a moved one in its old place in the order. For that the tables repaired_calls
+(calls left out) and repaired_positions (positions before) are left in the database.
 A repair that finds nothing is said aloud: the publisher may have corrected it, then it can go.
 """
 import json
@@ -23,12 +26,16 @@ import duckdb
 
 connection = duckdb.connect(sys.argv[1])
 connection.execute(f"PRAGMA memory_limit='{os.environ.get('PREP_MEMORY', '4GB')}'")
+connection.execute("CREATE OR REPLACE TABLE repaired_calls (trip_id VARCHAR, stop_id VARCHAR)")
+connection.execute("CREATE OR REPLACE TABLE repaired_positions (stop_id VARCHAR, latitude DOUBLE, longitude DOUBLE)")
 repairs = [repair for path in sys.argv[2:] if os.path.exists(path) for repair in json.load(open(path, encoding="utf-8"))["repairs"]]
 for repair in repairs:
     name, beside = repair["stop"], repair.get("beside")
     if "position" in repair:
         assert not beside, "a position holds for every stop of the name"
         latitude, longitude = repair["position"]
+        connection.execute("""INSERT INTO repaired_positions SELECT stop_id, stop_lat::DOUBLE, stop_lon::DOUBLE FROM stops
+            WHERE stop_name = ? AND stop_id NOT IN (SELECT stop_id FROM repaired_positions)""", [name])
         count = len(connection.execute("UPDATE stops SET stop_lat = ?, stop_lon = ? WHERE stop_name = ? RETURNING stop_id", [str(latitude), str(longitude), name]).fetchall())
         print(f"  {name}: {count} stops moved")
         if not count:
@@ -58,11 +65,13 @@ for repair in repairs:
         done = f"{len(changed)} calls moved by {repair['later_plus'] // 60} minutes on {len(set(changed))} trips"
     else:
         if repair["leave_out"] == "this call":
-            changed = connection.execute("DELETE FROM stop_times WHERE (trip_id, stop_sequence) IN (SELECT trip_id, stop_sequence FROM found) RETURNING trip_id").fetchall()
+            changed = connection.execute("DELETE FROM stop_times WHERE (trip_id, stop_sequence) IN (SELECT trip_id, stop_sequence FROM found) RETURNING trip_id, stop_id").fetchall()
         else:
             changed = connection.execute("""DELETE FROM stop_times WHERE trip_id IN (SELECT trip_id FROM found)
-                AND stop_id IN (SELECT stop_id FROM stops WHERE list_contains(?, stop_name)) RETURNING trip_id""", [repair["leave_out"]]).fetchall()
-        done = f"{len(changed)} calls left out on {len(set(changed))} trips"
+                AND stop_id IN (SELECT stop_id FROM stops WHERE list_contains(?, stop_name)) RETURNING trip_id, stop_id""", [repair["leave_out"]]).fetchall()
+        if changed:
+            connection.execute("INSERT INTO repaired_calls SELECT unnest(?), unnest(?)", [list(column) for column in zip(*changed)])
+        done = f"{len(changed)} calls left out on {len({trip for trip, _ in changed})} trips"
         short = connection.execute("SELECT count(*) FROM (SELECT trip_id FROM stop_times WHERE trip_id IN (SELECT trip_id FROM found) GROUP BY 1 HAVING count(*) < 2)").fetchone()[0]
         assert not short, f"{name}: {short} trips would have a single stop left"
     print(f"  {name}{f' beside {beside}' if beside else ''}: {done}")
