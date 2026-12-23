@@ -42,6 +42,7 @@ Written on 23 December 2026 for the travel-time map. All trials: Germany, a week
 | **36. How far to the Milky Way?** | City light can be estimated from residents and distance alone | **Works, trial ready, a question for the owner.** Two fitted numbers reproduce the light atlas for Germany closely. From 47 German places: typically 2 h 24 to a dark sky in the evening, but 7 h home at 23:00 |
 | **37. From your front door** | A map of the universe shows the Moon and the farthest galaxies on one sheet, because every step outwards multiplies the distance | **Works, trial ready, an extra for the owner to judge.** One picture from the doorstep to 600 km, drawn in about 13 to 20 seconds. Says little for places far apart; nobody has tried to read it yet |
 | **38. Walking the map without seeing it** | Astronomers also turn measurements into sound, partly for blind colleagues | **Works, trial ready, a question for the owner.** Arrow keys walk over the map, and a line for screen readers says time and place. Today no key does that. Not tried with a real screen reader |
+| **39. "Is this time wrong?"** | Volunteers of Galaxy Zoo found what no program had looked for | **Works, trial ready, a question for the owner.** The card first tells the quickest and slowest hour, then helps to write a report that can be checked. Nothing is sent; where reports should go is open |
 | 6. How firm is the best place? | Look-elsewhere effect | Firm for 4 and more places, shaky for two |
 | 7. Stop where all is settled | Particle triggers | True but no gain yet: a third of the rides can change nothing, skipping them saved no measurable time |
 | 8. Tolerance that grows with distance | Tree codes (Barnes-Hut) | Failed: 7% fewer pairs, no time gained |
@@ -1186,6 +1187,35 @@ The middle of large towns comes out too bright; that does not matter here. Known
 
 **Verdict.** Closes a real gap for few people, and helps everybody who works with the keyboard. A suggestion for the owner; without the tones, unless somebody asks for them.
 
+## 39. "Is this time wrong?" Visitors as observers
+
+**In astronomy.** Galaxy Zoo asked the public to sort a million galaxies ([twelve years of it](https://arxiv.org/abs/1910.08177), full text). Two things came of it. Many answers to one simple question, about 40 people for each picture in the first round, gave a result that could be used. And volunteers met objects nobody had asked about, such as [Hanny's Voorwerp](https://arxiv.org/abs/0906.5304) (summary), a cloud of gas that may be a light echo.
+
+**Here.** Whoever lives in a village knows its bus better than any check of ours. If a line is missing, they see it at once, and today they cannot tell anybody: the page has no such place. The other half is false alarms. The map shows an average with walking and waiting; people remember their best train.
+
+**The trial.** `#trials=1&report=on`. The card gets a quiet line "Is this time wrong?".
+
+- First it answers the likely misunderstanding: "It is 1 h 38 if you leave between 11:00 and 12:00, and 1 h 52 between 18:00 and 19:00." In Winterberg the same line says 3 h 57 and 12 h 48, where the card says 7 h 08.
+- Then it asks for one trip: when, with which line, how long.
+- Below stands the whole report, with the state of the timetables, so that it can be checked. Places appear as their nearest stop, never with the visitor's own name for them, the address or coordinates. Where there is no stop, the position is rounded to a tenth of a degree.
+- The button copies the report. Nothing is sent.
+
+![The card, and the form that takes its place](astro-physics/wrong_time.jpg)
+
+**Checked** with one place, two destinations, three screen sizes in an automatic browser, and together with other trials. There the browser refused the clipboard; then the text is marked, to be copied by hand. The copying itself was not seen to work.
+
+**Where the comparison breaks down.** Galaxy Zoo asked everybody about everything. Here people write only when something annoys them, and only about places they know. So reports find single faults; they do not say how good the map is.
+
+**Limits.**
+
+- **A report needs an address to go to, and that is the owner's decision.** The legal notice still has an empty field for the contact.
+- Somebody has to read the reports. Two or three about the same town are a stronger sign than one.
+- Two stops together can still say much about a person. That is why every word is shown first.
+- Only with one place on the map; with several, nobody knows which trip is meant.
+- On a very small phone the line "Nothing is sent from here" lies under the lower panel. Not tried on a real phone with its keyboard open.
+
+**Verdict.** The sentence with the quickest and the slowest hour is useful even without reports. The rest waits for the owner.
+
 ## What did not help
 
 - **Travel time as a landscape** (idea 37, shaded relief as on maps of Mars). Minutes as height, light from the north-north-west, which is read more surely than north-west ([Biland and Çöltekin 2017](https://doi.org/10.1080/15230406.2016.1185647), search summary only), nine steps of light per colour. Tried on the page at three zooms from Frankfurt. With mild light the colours look smudged and are harder to match with the legend. With strong light and no colours there is relief, but no valleys along the railways: one sees hills where there are none, on a map where people expect real ones. Dropped.
@@ -1296,6 +1326,7 @@ The middle of large towns comes out too bright; that does not matter here. Known
 | Light pollution | [Light atlas 2016](https://arxiv.org/abs/1609.01041) and [Bará and others 2021](https://arxiv.org/abs/2109.05310) (full text, except some pages); Walker 1977 (search summary); 17 more found, summaries only | idea 36 |
 | Showing huge ranges of distance | [Map of the Universe](https://arxiv.org/abs/astro-ph/0310571) (parts of the full text); 13 more found, summaries only | idea 37 |
 | Data as sound, maps for screen readers | [Sound against pictures 2024](https://arxiv.org/abs/2402.09953) (full text), [charts for screen readers 2022](https://arxiv.org/abs/2205.04917) (parts of the full text), [speech as a mark 2024](https://arxiv.org/abs/2408.06942) (full text, no test with people); 11 more found, summaries only | idea 38 |
+| The public as observers | [Twelve years of Galaxy Zoo](https://arxiv.org/abs/1910.08177) (full text); 13 more found, summaries only | idea 39 |
 | Shaded relief | 13 found on arXiv and a web search, summaries only | idea 37, dropped |
 | A colour scale that keeps its order in black and white | [Green 2011](https://arxiv.org/abs/1108.5083) (full text) | nothing tried: the colours of the map are settled |
 | Deviations from the expansion of space | 15 found, summaries only | the same thought is on other branches |
@@ -1351,6 +1382,7 @@ The programs are in `ideas/astro-physics/`. They need the Germany inputs that `t
 | `dark_sky.py`, `sky.bin` | Idea 36: the trial, `#trials=1&stars=on`, after `names_follow.py` and before `blink.py`; copy `sky.bin` beside `main.js` |
 | `front_door.py`, `front_door.js` | Idea 37: the trial, `#trials=1&front=on`, before `blink.py`; needs `towns.json` beside `main.js` |
 | `walk_keys.py` | Idea 38: the trial, `#trials=1&walk=on` or `walk=tones`, before `blink.py` |
+| `wrong_time.py` | Idea 39: the trial, `#trials=1&report=on`, before `blink.py` |
 | `quickest_place.py`, `quickest_place_check.js`, `whose.py` | Idea 28: the trial, `#trials=1&nearest=on`, after the others and before `blink.py`; the check; the table |
 | `rhythm.py`, `rhythm_check.js` | Idea 27: the trial, `#trials=1&rhythm=on`, before `blink.py`; the check against the page's averages needs two lines more in main.js (`lastJourneys`, `lastHours`) |
 | `blink.py`, `blink_check.js` | Idea 20: the trial, `#trials=1&blink=on`; goes in last |
