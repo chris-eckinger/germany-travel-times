@@ -18,7 +18,7 @@
 #   LARGEST_SHARE   most hourly values in percent that may have another colour (0.001); values quicker than today's search always stop the run
 #   CHECK_PLACES    a file with lines "name latitude longitude" (check_places.txt)
 set -euo pipefail
-here=$(cd "$(dirname "$0")" && pwd); [ $# -ge 2 ] || { sed -n 2,21p "$0"; exit 2; }
+here=$(cd "$(dirname "$0")" && pwd); [ $# -ge 2 ] || { sed -n 2,19p "$0"; exit 2; }
 mkdir -p "$1"; work=$(cd "$1" && pwd); site=$(cd "$2" && pwd); kinds=${3:-weekday}; tickets=${4:-all}; python=${PYTHON:-python3}
 [ -f "$here/../../web/regions.js" ] || { echo "web/regions.js is missing in this checkout"; exit 2; }
 cmp -s "$here/../../docs/manifest.json" "$site/manifest.json" || { echo "$site does not hold the same timetables as docs/ of this checkout"; exit 2; }
