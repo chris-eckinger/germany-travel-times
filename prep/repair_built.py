@@ -17,13 +17,14 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
 
 from container import read_container, write_container
-from spread_times import concerns, spread
+from spread_times import share_out, spread_line
 
 KINDS = ["weekday", "friday", "saturday", "sunday"]
 STATION, ARRIVES, LEAVES, ON, OFF, TICKET = range(6)      # one call; TICKET belongs to the ride that ends here
 built, repairs_file, output = sys.argv[1:4]
 settings = json.load(open(repairs_file, encoding="utf-8"))
-repairs, spread_lines = settings["repairs"], {(entry["line"], entry["operator"]): 0 for entry in settings.get("spread", [])}
+repairs, spread_entries = settings["repairs"], {(entry["line"], entry["operator"]): entry for entry in settings.get("spread", [])}
+spread_lines = {(entry["line"], entry["operator"]): 0 for entry in settings.get("spread", [])}
 assert not any("position" in repair for repair in repairs), "a moved station needs new walks: build the country again"
 station_header, stations = read_container(f"{built}/stations.bin")
 text, offsets = stations["names_utf8"].tobytes(), stations["name_offsets"].tolist()
@@ -68,7 +69,16 @@ def repaired(calls, repair):
     if not found:
         return calls
     changed = [[*call] for call in calls]
-    if "arrival_plus" in repair:
+    if "spread_to" in repair:
+        for index in found:
+            last = next(later for later in range(index + 1, len(calls)) if names[calls[later][STATION]] == repair["spread_to"])
+            assert all(call[ARRIVES] == call[LEAVES] for call in calls[index:last]), f"{repair['stop']}: a wait inside the stretch"
+            places = [call[STATION] for call in calls[index - 1:last + 1]]
+            kilometres = np.hypot(np.diff(north[places]), np.diff(east[places])).tolist()
+            start = calls[index - 1][LEAVES]
+            for call, seconds in zip(changed[index:last], share_out(calls[last][ARRIVES] - start, kilometres)):
+                call[ARRIVES] = call[LEAVES] = start + seconds
+    elif "arrival_plus" in repair:
         for index in found:
             changed[index][ARRIVES] += repair["arrival_plus"]
     elif "later_plus" in repair:
@@ -124,12 +134,13 @@ for bit, kind in enumerate(KINDS):
             elif after is not calls:
                 calls = after
                 done[number] += 1
-        if line_of[trip] in spread_lines and concerns([call[ARRIVES] for call in calls], [call[LEAVES] for call in calls]):
+        if line_of[trip] in spread_lines:
             places = [call[STATION] for call in calls]
             kilometres = np.hypot(np.diff(north[places]), np.diff(east[places])).tolist()
-            arrives, leaves = spread([call[ARRIVES] for call in calls], [call[LEAVES] for call in calls], kilometres)
-            calls = [[call[STATION], arrive, leave, *call[ON:]] for call, arrive, leave in zip(calls, arrives, leaves)]
-            spread_lines[line_of[trip]] += 1
+            times = spread_line(spread_entries[line_of[trip]], [call[ARRIVES] for call in calls], [call[LEAVES] for call in calls], kilometres)
+            if times:
+                calls = [[call[STATION], arrive, leave, *call[ON:]] for call, arrive, leave in zip(calls, *times)]
+                spread_lines[line_of[trip]] += 1
         if calls is not before:
             assert trip not in odd, "a trip with a gap between two stations cannot be repaired here"
             new[trip] = calls

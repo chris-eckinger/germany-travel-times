@@ -36,8 +36,10 @@ for step in $steps; do
       # impossible times (checks/wrong_stations_live.py); data/<country>/repairs.json is for a file that may not be published
       for repairs in "countries/$country-repairs.json" "data/$country/repairs.json"; do
         [ -e "$repairs" ] || continue
-        rm -rf "$work/repaired"; python3 -I prep/repair_built.py "$built" "$repairs" "$work/repaired"
-        python3 -I prep/unpack_built.py "$work/repaired" "$built"; rm -r "$work/repaired"
+        rm -rf "$work/spread" "$work/repaired"; from=$built
+        if python3 -I -c "import json, sys; sys.exit(not json.load(open('$repairs')).get('spread_repeated_times'))"; then from=$work/spread; python3 -I prep/spread_repeated_times.py "$built" "$from"; fi
+        python3 -I prep/repair_built.py "$from" "$repairs" "$work/repaired"
+        python3 -I prep/unpack_built.py "$work/repaired" "$built"; rm -rf "$work/spread" "$work/repaired"
       done ;;
     walking)     # hours for a large country are possible: each part that is finished is skipped the next time (delete $work/walk to start again)
       walk=$work/walk; mkdir -p "$walk"

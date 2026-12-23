@@ -378,7 +378,7 @@ Fields of an entry: `additional_sets` (only where needed: keys of timetables und
 
 **A country prepared before its licence is clear** is packaged into a folder outside the repository (`package_countries.py --site-folder <copy of docs>`) and checked there. Once it may be published, `python3 -I add_prepared_country.py <folder> docs <country>` puts it into the site without building anything: it checks that everything its links and groups were built on is in the site with the same files, leaves out links to countries the site does not have, and writes nothing if a check fails.
 
-**Known mistakes of a timetable** (impossible times, wrong places) are in `countries/<country>-repairs.json`. `repair_stops.py` repairs them while a country is built; `repair_built.py` does the same on finished files, changes only the trips concerned and renumbers nothing.
+**Known mistakes of a timetable** (impossible times, wrong places) are in `countries/<country>-repairs.json`. `repair_stops.py` repairs them while a country is built; `repair_built.py` does the same on finished files, changes only the trips concerned and renumbers nothing. `"spread_repeated_times": true` in such a file makes `build_country_of_many_files.sh` run `spread_repeated_times.py` first, for buses with a time at some stops only.
 
 **A country delivered finished, without its raw files:** `prep/unpack_built.py` (timetable) and `walking/unpack_country.py` (tiles, walks, paths near the border) restore what the joining needs. It then has no `feed.duckdb`; its trip facts take that place.
 
