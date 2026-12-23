@@ -72,6 +72,7 @@ The calendar runs from 17 December 2026 to 17 December 2027 and thins out from t
 - **Bornholm:** the ferry Rønne – Ystad is not in Sweden's file but in Denmark's ("Ystad Havn (færge)", 55.42683, 13.82475), four each way on a Monday to Thursday. That stop is about 55 metres from Sweden's "Ystad station" (740000028). Joining Denmark and Sweden there connects Bornholm by train through Malmö.
 - **In the file:** Gotland (Nynäshamn and Oskarshamn – Visby) and the boats of the archipelagos.
 - **Missing in Sweden's and Denmark's file:** Helsingborg – Helsingør and Göteborg – Frederikshavn. Also not in Sweden's: every other ferry abroad (Trelleborg, Malmö, Karlskrona, Karlshamn, Nynäshamn – Poland and Latvia, Stockholm, Kapellskär, Grisslehamn, Strömstad, Umeå, Halmstad). Their ports are in the border strip, with positions given by hand to about a kilometre; the strip reaches 25 km.
+- **To Finland and Åland:** the ships of Viking Line and Tallink Silja are in Finland's file; the link `country-data/sweden/link-finland` joins them to Stockholm's stops. Quays, walks and checks: `countries/finland.md`.
 
 ## Tiles and walks
 

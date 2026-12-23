@@ -1,6 +1,6 @@
 # Finland
 
-State: 22 December 2026. Ready, standing alone, Åland included. Built with `countries/finland-baltics/build.sh finland`; files in `country-data/finland/`.
+State: 23 December 2026. Ready, Åland included; joined with Estonia and with Sweden (see "Joined with Estonia and Sweden"). Built with `countries/finland-baltics/build.sh finland`; files in `country-data/finland/`.
 
 ## Sources
 
@@ -70,11 +70,61 @@ All tiles together are only 19 MB, so the gain in size is small, about 3 MB. It 
 
 ## For the joining
 
-- Ships abroad are in the file, whole: Helsinki, Turku and Mariehamn to Stockholm and Tallinn. The stops in Tallinn and Stockholm lie at the right harbours. Two harbours have several stops with the plain names "Helsinki", "Stockholm" and "Tallinn".
+- Ships abroad are in the file, whole: Helsinki, Turku and Mariehamn to Stockholm and Tallinn. The stops in Tallinn and Stockholm lie at the right berths. Several stops have the plain names "Helsinki", "Stockholm" and "Tallinn"; which is which stands below.
 - Not in the file: Eckerö Line and Eckerö Linjen, Vaasa–Umeå, Helsinki–Travemünde, Hanko and Naantali ships, international coaches.
 - FlixBus's lines inside Finland come with this official file and are in. Do not add them a second time from FlixBus's own file.
 - Overnight ships ride up to 18.25 hours, just over the 16-bit limit of the time files (65,535 seconds); the format lists the true value apart.
 - Two trains a day go on from Tornio to Haparanda in Sweden ("Haaparanta pohjoinen"); the station lies at the right place.
+
+## Joined with Estonia and Sweden
+
+The links lie in `country-data/estonia/link-finland` and `country-data/sweden/link-finland`. Build again: `PARTNERS=finland ./build_country.sh estonia joining walking`, the same with `sweden`.
+
+**Which quay is which** (station numbers of Finland's file; the positions are the ships' berths and agree with OpenStreetMap):
+
+| Station | Quay |
+|---|---|
+| 0 | Stockholm, Viking Line, Stadsgården |
+| 1 | Stockholm, Tallink Silja, Värtahamnen |
+| 18283, 18284 | Tallinn, Terminal A (Viking Line) |
+| 18285 | Tallinn, Terminal D (Tallink) |
+| 18450, 19939, 19941 | Helsinki: West Terminal 2, Olympia, Katajanokka |
+| 1772, 1774 | Turku: Viking Line, Tallink Silja |
+| 57; 255, 256 | Mariehamn; Långnäs |
+
+**Why nobody could change in Stockholm:** walks between stations end at 500 m of path, and from a berth the way leads through the terminal building, which the paths of the map do not cross. The nearest Swedish stops were 524 m and 733 m away. The same held for Tallinn's Terminal D (952 m) and for Turku's Silja berth, which had no footpath at all. Helsinki, Turku's Viking berth, Mariehamn and Långnäs were right.
+
+**Solved** with `walking/add_terminals.py` and the table `countries/terminals.json`: a passage from the berth to the building's street door, and up to 1,000 m on real paths to the stops. Minutes at 4.8 km/h:
+
+| From | To |
+|---|---|
+| Stockholm, Viking Line | Danvikstull 6.6, Londonviadukten 6.7, Masthamnen 6.8 |
+| Stockholm, Silja | Värtahamnen färjeterminal and Stockholm Värtahamnen 9.2, Hangövägen 11.6 |
+| Tallinn, Terminal A | Vanasadam 4.3, bus stop at Terminal D 6.5 |
+| Tallinn, Terminal D | bus stop at Terminal D 5.6, Uus-Sadama 7.7, Vanasadam 11.8 |
+
+Tallink writes of a bus stop 150 m from its terminal in Stockholm; the stop in the Swedish file lies farther off, so that walk is rather a few minutes too long. Turku's own footpaths (14) are in `country-data/finland/tiles/footpaths.bin`.
+
+**Checked (23 December):**
+- Nothing lost (`countries_lost.py`, both pairs, four days): 0 rides lost or slower. No train or bus twice (`countries_doubles.py`, four days). Seams: 0 faults.
+- No trip had to be put together, so no group of three countries is needed: the ships Finland - Åland - Sweden run whole in Finland's file, and `link_groups.py` finds none for Finland, Estonia, Latvia and Sweden.
+- No tile slower (`slower_tiles.js` with `SITE_BEFORE`, equal tile sizes), Monday to Thursday: from Helsinki, Tampere, Tallinn, Tartu and Rīga with Finland - Estonia; from Helsinki, Turku, Mariehamn, Tornio, Haparanda, Stockholm, Göteborg and Hamburg with Finland - Sweden; from Helsinki, Tallinn and Rīga with all four countries.
+- `country_check.js` for Finland and Estonia, laptop and phone, with the link to Estonia alone and with both links; for Sweden with both. With the link to Estonia alone all 24 hourly values from Tallinn and from Helsinki, each country switched on by itself, are those of the native program on every tile.
+- The page at laptop and phone size (large tiles far away, small ones nearby). Averages over the day with waiting, from the places: Helsinki - Tallinn 5 h 20, Tallinn - Helsinki 4 h 56, Helsinki - Stockholm 21 h, Stockholm - Helsinki 19 h 26, Haparanda - Tornio 35 minutes.
+
+**Not checked:** the two joins together with Denmark or Norway switched on; slower tiles on Friday, Saturday and Sunday; the walks at the terminals on the spot.
+
+**To know:**
+- **Finland now brings Sweden along**, the way to Germany, and Estonia brings Finland and Sweden, Latvia all three. The page then expects 3.0 to 3.2 GB of memory instead of 1.9 to 2.4, so it warns on phones (limit 2.6) and on computers with up to 8 GB (limit 3.0). With the link to Estonia alone nothing is brought along.
+- From Germany Finland is mostly beyond 24 hours; from Hamburg about 1,600 large tiles are reached, around Mariehamn.
+- Check-in before a ship is not counted.
+- Turku is building a joint terminal: Silja is to move in March 2027, Viking Line about 2028. Then look at the berths and the table again.
+
+**Missing ships, looked for on 23 December** in Finland's national catalogue (finap.fi, service search):
+- Vaasa - Umeå (Wasaline): listed as GTFS under CC BY 4.0, but the download asks for a login (401). Not loaded.
+- Eckerö Line: listed as an interface under CC BY 4.0, which wants a key from an account (401); its departures without a licence. Not loaded.
+- Paldiski - Kapellskär (DFDS): no open timetable found.
+- Finnlines: also listed (GTFS, CC BY 4.0); not tried.
 
 ## Checks
 
