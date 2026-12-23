@@ -34,7 +34,7 @@ export function createMapView(container, handlers) {
   hexagonCanvas.width = hexagonCanvas.height = 2;
   let hexagonCorners = [[0, 1], [1, 1], [1, 0], [0, 0]];
   const markers = [];
-  let overviewData = null, overviewFilter = null;                    // trial "everywhere": the rough outlines of the countries
+  let overviewData = null, overviewFilter = null;                    // the rough outlines of the countries
   let markerPlaces = [], badgesOnPointing = false, pictureOpacity = settings.hexagonOpacity;
 
   // The countries as grey shapes, under the tiles: pale while a country is still to come, in the grey of the tiles once it is there.
