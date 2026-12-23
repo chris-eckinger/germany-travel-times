@@ -72,6 +72,22 @@ A file is used only if its check sum is right, the walking tables are the ones i
 - In the map colours no seam and no pattern is to be seen, neither for the shown value nor for a single hour (8 to 9).
 - The error maps differ. Today's errors are fine grain, tile by tile. The new ones form patches a few kilometres wide in which all tiles are a few minutes too long or too short, since the error of a station carries over to the tiles around it. Full colour stands for 6 minutes or 4% of the value. In the map this can move a colour border by a tile or so over such a patch.
 
+## All 96 files
+
+A complete run of `prestore_lists.mjs --tile-set mixed --processes 2` on the data published on 22 December 2026, before the engine with wider trip numbers: 29 minutes on 4 cores, 272.4 MB (546 MB before), largest file 4.39 MB. Worst file: 97.7% of the hours and 99.5% of the values as first shown in the right colour step; no hour more than 15 minutes off.
+
+## In the browser
+
+`browser_test.mjs`, Chromium at phone size, first visit, connection of 20 Mbit/s with 50 ms delay, all Germany "to the places", three runs each, median. Both on the data before 22 December; the new files still without the 15-minute limit.
+
+| Until the map is coloured | Before | New |
+|---|---|---|
+| Processor at full speed | 32.2 s | 30.9 s |
+| Processor slowed four times | 48.5 s | 46.5 s |
+| Of that, loading the list file | 5.5 to 5.7 s | 3.3 to 3.9 s |
+
+Most of the wait is the tiles and the walking tables, which every visit needs. Without a slowed connection the new files take about a second longer than the old ones on the slowed processor.
+
 ## Open
 
-- Not tried on a real phone or in the page yet.
+- Not tried on a real phone.
