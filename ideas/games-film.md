@@ -1045,7 +1045,7 @@ These seconds come from a slow test computer without a graphics chip; how long i
 | Second place added | 111 | 167 |
 
 - **On the phone** the first screen holds one instruction, "Search or tap the map to choose a place". Nothing to cut.
-- **On a laptop** 62 of the 201 words are two notes under "Hours that count": on time zones and on how the parts of the day are weighed. Before the first place they mean nothing. The trial `level` (section 26) hides that part until there is a place, and with it both notes.
+- **On a laptop** 65 of the 201 words are two notes under "Hours that count": on time zones and on how the parts of the day are weighed. Before the first place they mean nothing. The trial `level` (section 26) hides that part until there is a place, and with it both notes.
 - **On the card** the longest text is the warning about missing buses, the same at every tap. The astronomy session has a proposal for it (`ideas/astro-physics.md`, 29).
 
 **Result:** no new trial. The count is one more reason for `level`. Together with the example (section 31) the first screen would show instead of explain.
