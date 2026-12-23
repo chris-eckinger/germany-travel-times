@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<title>Speed test</title>
+<link rel="stylesheet" href="../vendor/maplibre-gl.css">
+<style>
+  body { margin: 0; font: 17px/1.4 system-ui, sans-serif; color: #1d1d1f; }
+  #map { position: fixed; inset: 0; background: #f3f2ee; }
+  #sheet { position: fixed; left: 0; right: 0; bottom: 0; background: #fff; padding: 16px 16px 28px; box-shadow: 0 -2px 12px #0003; max-height: 60vh; overflow: auto; }
+  button { font: inherit; font-weight: 600; padding: 14px 20px; border: 0; border-radius: 10px; background: #0a2f6e; color: #fff; width: 100%; }
+  #line { font: 13px/1.45 ui-monospace, monospace; background: #f3f2ee; padding: 10px; border-radius: 8px; overflow-wrap: anywhere; user-select: all; -webkit-user-select: all; }
+  p { margin: 0 0 12px; } [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<div id="map"></div>
+<div id="sheet">
+  <p id="text">This takes about two minutes. Keep the page open and in front. It loads about 60 MB (once). At the end it fills the memory on purpose: the page may then reload by itself, that is part of the test, and other open apps may have to load again. Nothing is sent anywhere.</p>
+  <p id="line" hidden></p>
+  <button id="go">Start the test</button>
+</div>
+<script src="../vendor/h3-js.umd.js"></script>
+<script src="../vendor/maplibre-gl.js"></script>
+<script type="module" src="phone.js"></script>
+</body>
+</html>

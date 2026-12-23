@@ -16,6 +16,7 @@ export const settings = {
   mainStationsWithoutTown: [{ town: "Stuttgart", latitude: 48.784, longitude: 9.1815 }, { town: "München", latitude: 48.14, longitude: 11.561 }],
   searchTypingPauseMilliseconds: 400,
   searchWaitForStationsMilliseconds: 4000,           // the site's own station names are waited for so long when the address search has answered
+  searchOwnStationsAfterMilliseconds: 500, searchOwnStationsFirst: 4,   // address search slower than this: so many of the site's own train stations are shown meanwhile
   searchSpacingMilliseconds: 1000,                   // at most one request per second
   searchWaitMilliseconds: 5000,
   searchSecondTryMilliseconds: 500,                  // a request that fails is sent once more after this pause
@@ -62,7 +63,8 @@ export const settings = {
   largestCanvasSide: 2048,                           // pixels of the picture the hexagons are painted on
   firstView: { centre: [10.4, 51.2], zoom: 5.3 },
   germanyBounds: [[5.5, 47.0], [15.5, 55.3]],
-  // Trial "everywhere": all countries in view at the start (west, south, east, north), and the farthest the map zooms out.
+  // All countries in view at the start (west, south, east, north), and the farthest the map zooms out.
+  nearbyKilometres: [25, 50], nearbyUpToPlaces: 6,   // short of memory: a country this near to a place is loaded too, as its trips can change the values there; not for longer lists
   everywhereBounds: [[-24.6, 34.5], [34.7, 71.2]], everywhereLeastZoom: 1,
   selectionZoom: 12.5, zoomAfterAdding: 9,           // the second: after a searched place is added
   // Travel times.
@@ -90,8 +92,12 @@ export const settings = {
   // 23 Dec 2026 in WebKit for Linux at phone size: Germany alone 1.6 to 1.7 GB at its peak, with Denmark and Sweden (0.89 million
   // large tiles) 2.2 GB; Chromium stays below. The limits are chosen, not measured;
   // the first asks at the same size of countries as before this measurement, the second so that France or Sweden alone (2.1 to 2.2 GB) is asked about. iPhones are said to close a page at 1.5 to
-  // 2 GB; they report no memory, so a phone without that figure has a limit of its own. A computer that reports more than 8 GB is not asked.
-  germanyMegabytes: 1650, megabytesPerMillionTilesAbroad: 600, countriesUpToMegabytes: 2500, countriesUpToMegabytesOnPhones: 2040, countriesUpToMegabytesOnPhonesWithoutMemoryFigure: 1900,
+  // 2 GB; they report no memory, so a phone without that figure has a limit of its own. A computer that reports 32 GB is not asked.
+  // Tiles and timetable are counted apart since Great Britain, which has few tiles and more rides than Germany.
+  // allCountriesFromGigabytes: a computer that reports so much loads every country at the start, the others as they are needed. Measured on
+  // 23 Dec 2026 with 20 countries and one engine, all processes of the browser: 6.2 GB with three places, 8.0 GB after zooming out.
+  allCountriesFromGigabytes: 32, countriesUpToMegabytesFrom16Gigabytes: 4000,
+  germanyMegabytes: 1650, megabytesPerMillionTilesAbroad: 490, countriesUpToMegabytes: 2500, countriesUpToMegabytesOnPhones: 2040, countriesUpToMegabytesOnPhonesWithoutMemoryFigure: 1900,
   // A list is calculated starting with the place nearest the weighted middle of its places (false: in list order).
   centralPlaceFirst: true,
   // Memory.
@@ -108,6 +114,8 @@ export const settings = {
   // has looked at.
   resultStorageName: "germany-travel-times-results-v1",
   resultStorageMegabytes: 600,
+  recentPictures: 4,                                 // the colours of so many views are held in memory, one byte per tile each, to be shown at once when the visitor goes back
+  millisecondsBeforePictureIsKept: 1000,             // how long a complete view must stand before its colours are kept for the next visit
   resultFormat: 3,                                   // raise when the stored files change their layout
   keptSumToleranceMinutes: 1,
   keptSumToleranceShare: 0.01,                       // for long times: this share of the value, when that is more
@@ -173,8 +181,14 @@ export const TICKET_MODES = [{ key: "all", label: "All connections" }, { key: "d
 // changes asks trialChoice(key). restarts: true for one that the page has to start again for.
 // look: what to look for, one short sentence.
 export const TRIALS = [
-  { key: "everywhere", label: "All countries", options: [{ key: "off", label: "As now" }, { key: "on", label: "Always on" }], default: "off", restarts: true,
-    look: "Every country is on the map from the start, without choosing. The page starts again for it; the fast loading is still being built." },
+  { key: "everywhere", label: "All countries", options: [{ key: "off", label: "Chosen by hand" }, { key: "on", label: "Always on" }], default: "on", restarts: true,
+    look: "The way back to choosing countries, for one round." },
+  { key: "quicker", label: "Quicker for everybody", options: [{ key: "off", label: "As now" }, { key: "on", label: "Show it" }], default: "off",
+    look: "With several places, tap a tile that is none of them: the card says whether another spot is quicker from every place. Tap that sentence to see those spots framed on the map." },
+  { key: "fairness", label: "Fairness", options: [{ key: "off", label: "As now" }, { key: "on", label: "Show it" }], default: "off",
+    look: "With several places: the card of a tile says how equally long the trips are, and under Show the map can be coloured by it. In a ready-made list, tap a tile first. “Longest trip” is away meanwhile." },
+  { key: "drawing", label: "Hexagons drawn by", options: [{ key: "canvas", label: "As now" }, { key: "graphics", label: "Graphics processor" }], default: "canvas",
+    look: "Move and zoom the map: it should run more smoothly. The colours stay the same. Where the device cannot do it, the page draws as before." },
   { key: "engines", label: "Several places at once", options: [{ key: "off", label: "As now" }, { key: "place", label: "One each" }, { key: "together", label: "One each, at once" }], default: "off", restarts: true,
     look: "From three places on, each place is calculated on its own, where the computer has the cores and the memory. Is the first place still as fast, and are all finished sooner?" },
 ];

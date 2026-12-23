@@ -11,10 +11,11 @@
 // (Ireland) stands by itself: its trips and walks work, but nothing crosses to it.
 // An additional set holds timetables of a country whose licence does not allow them in one file with the others (TECHNICAL-NOTES
 // 14.8). It has stations and days like a country but no tiles; it is on whenever its country is, and only here do the two meet.
-import { settings } from "./settings.js?v=639889f095";
-import { downloadJson, fetchDataFile, readContainerDirectory, unpackStream } from "./data.js?v=639889f095";
+import { settings } from "./settings.js?v=f9171bedef";
+import { downloadJson, fetchDataFile, readContainerDirectory, unpackStream } from "./data.js?v=f9171bedef";
 
 const HOME = "germany";
+const LARGEST_STATION_COUNT = 1048576;               // station numbers have 20 bits in the engine
 const LARGEST_TRIP_COUNT = 8388608;              // the engine stores trip numbers in 23 bits (engine.c: TRIP_LIMIT)
 
 // The day it is in Germany, as "2027-01-31": such texts can be compared.
@@ -123,7 +124,8 @@ export function countryAt(index, latitude, longitude) {
 }
 
 // The page's memory at its peak with these countries, roughly: it grows with the tiles, hardly with the trips.
-export const expectedMegabytes = (index, keys) => settings.germanyMegabytes + settings.megabytesPerMillionTilesAbroad * keys.reduce((sum, key) => sum + index.countries[key].tiles.coarse.tiles, 0) / 1e6;
+export const expectedMegabytes = (index, keys) => settings.germanyMegabytes + keys.reduce((sum, key) => { const { tiles, days } = index.countries[key];
+  return sum + settings.megabytesPerMillionTilesAbroad * tiles.coarse.tiles / 1e6 + settings.engineBytesPerHop * Math.max(...Object.values(days).map((day) => day.hops)) / 1048576; }, 0);
 
 // What the tiles and the worker need to know about the countries in use, or null for Germany alone.
 // WALK_RULE: raised when results with countries change without their data changing (2: no direct walks across open water; 3: a station has the change times of the country it lies in).
@@ -145,7 +147,7 @@ export function describeCountries(index, keys, manifest, isFine) {
   // The engine holds a limited number of trips in one kind of day. Beyond it the page must say so instead of trying.
   const largest = (field) => Math.max(...Object.keys(manifest.days).map((kind) => manifest.days[kind][field] + feeds.reduce((sum, part) => sum + part.days[kind][field], 0) + (field === "trips" ? [...links, ...groups].reduce((sum, joined) => sum + joined.days[kind].trips, 0) : 0)));
   const resultMark = "|+" + WALK_RULE + parts.map((part) => part.key + "." + index.countries[part.key].version + (part.isFine || areCoarse ? "" : ".coarse")).concat(links.map((link) => link.version), groups.map((group) => group.version), sets.map((set) => set.key + "." + set.version)).join("+") + (areCoarse ? "+coarse" : "");
-  return { keys: chosen, stationCount, homeStationCount: manifest.stations.count, parts, sets, feeds, links, groups, offsets, isFine: areFine, resultMark, fitsEngine: largest("trips") <= LARGEST_TRIP_COUNT, mostHops: largest("hops") };
+  return { keys: chosen, stationCount, homeStationCount: manifest.stations.count, parts, sets, feeds, links, groups, offsets, isFine: areFine, resultMark, fitsEngine: largest("trips") <= LARGEST_TRIP_COUNT && stationCount < LARGEST_STATION_COUNT, mostHops: largest("hops") };
 }
 
 // How many tiles a country has, and which country (its part) a tile of the page lies in, or null for Germany. Germany's tiles come first.
@@ -155,6 +157,14 @@ export function areApart(countries, keys) {
   const wanted = [...new Set(keys)].map((key) => key || HOME), reached = new Set(wanted.slice(0, 1));
   for (let size = -1; size !== reached.size;) { size = reached.size; for (const link of countries.links) if (link.countries.some((key) => reached.has(key))) link.countries.forEach((key) => reached.add(key)); }
   return wanted.some((key) => !reached.has(key));
+}
+// The tiles of the countries in use (Germany included) that no chain of links joins to any of these: [{ key, from, to }].
+export function tileRangesApart(countries, homeCount, keys) {
+  const reached = new Set(keys), joints = [...countries.links, ...(countries.groups || [])], found = [];
+  for (let size = -1; size !== reached.size;) { size = reached.size; for (const joint of joints) if (joint.countries.some((key) => reached.has(key))) joint.countries.forEach((key) => reached.add(key)); }
+  let from = 0;
+  for (const [key, count] of [[HOME, homeCount], ...countries.parts.map((part) => [part.key, tileCountOf(part)])]) { if (!reached.has(key)) found.push({ key, from, to: from + count }); from += count; }
+  return found;
 }
 export function partOfTile(countries, homeCount, tile) {
   let end = homeCount;

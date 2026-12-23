@@ -4,7 +4,7 @@
 // Uses the published trial's data and search (docs/trial) with the modules of web/. Prints the times as well.
 const fs = require("fs"), os = require("os"), path = require("path"), playwright = require("playwright"), { serve, address } = require("./serve.js");
 const engine = process.argv[2] || "chromium", isPhone = process.argv[3] === "phone", root = path.join(__dirname, "../.."), trial = path.join(root, "docs/trial"), web = path.join(root, "web"), folder = fs.mkdtempSync(path.join(os.tmpdir(), "kept-region-map-"));
-for (const name of fs.readdirSync(trial)) if (!name.endsWith(".js") || !fs.existsSync(path.join(web, name))) fs.symlinkSync(path.join(trial, name), path.join(folder, name));
+for (const name of fs.readdirSync(trial)) if (!name.endsWith(".js") || !fs.existsSync(path.join(web, name))) fs.symlinkSync(path.join(trial, name), path.join(folder, name.startsWith("regions-") ? "regions" : name));
 for (const name of fs.readdirSync(web)) if (name.endsWith(".js")) fs.symlinkSync(path.join(web, name), path.join(folder, name));
 fs.symlinkSync(path.join(root, "docs/vendor"), path.join(folder, "vendor"));
 fs.writeFileSync(path.join(folder, "check.html"), "<!doctype html><title>check</title><script src=\"vendor/h3-js.umd.js\"></script>");
