@@ -35,6 +35,9 @@ After changing the dates in `select_service_days.py`, run every later command ag
 | Script | What it does |
 |---|---|
 | `load_feed.py` | Loads the feed into a DuckDB file and works out which service runs on which date. |
+| `add_lines.py` | On finished days: lines that a transport association's file has and the country's file lacks, for the districts or lines in `countries/<country>-lines-<name>.json`. Without an output folder it only prints the table of lines. The page has to show the credit named there. Run it with the newest `wrong_places.py` and `spread_times.py` (at the time of writing those of the common rebuild). |
+| `coach_days.py` | On finished days: the real Wednesday's coaches, and a coach for places that have none on Wednesday but on two of the days Monday to Thursday. Last step before walks, links and groups. |
+| `built_trips.py` | Part of the two above: reads finished days and a timetable file, places and corrects the new trips, writes the days anew. |
 | `repair_stops.py` | Repairs of single stops by hand, from `countries/<country>-repairs.json`. What `wrong_places.py` finds by itself needs no entry. |
 | `inspect_dates.py` | Trips, hops and operators per date, and the operators that differ strongly between two dates. Used to choose the dates. |
 | `check_closures.py` | Finds dates on which closures or works take trains away; run it before choosing dates (TECHNICAL-NOTES 14.7). |
