@@ -90,6 +90,34 @@ Limits: two helpers per pair, language models and not people, text only. The per
 
 So the ordinary scale does well here, a point in favour of its changing colours. The new view promises 15 minutes but shows them least clearly where they matter most, near the best places.
 
-**Proposal:** four steps of 15 minutes for the first hour, one step for the second hour, one for everything beyond. Colours from light to dark: `#a8ffe9`, `#4ed4bd`, `#15a291`, `#07756b`, `#03504b`, `#0a3231`. The numbers under the bar can stay (shortest, +30 min, +1 h, over +2 h). This replaces my earlier advice of eight even steps.
+**Proposal:** four steps of 15 minutes for the first hour, one step for the second hour, one for everything beyond. This replaces my earlier advice of eight even steps. The first colours (`#a8ffe9`, `#4ed4bd`, `#15a291`, `#07756b`, `#03504b`, `#0a3231`) were changed after a look at the map, see the next section.
 
-**What speaks against it:** the steps are no longer even, and within the second hour nothing can be told apart. Six shades stay just under 10. Five shades would be above it, but with steps of 30 minutes or without the second hour. The proposal is calculated only; nobody has seen it yet. The study asked "same colour or not", not "which time is this".
+**What speaks against it:** the steps are no longer even, and within the second hour nothing can be told apart. Six shades stay just under 10. Five shades would be above it, but with steps of 30 minutes or without the second hour. The study asked "same colour or not", not "which time is this".
+
+## Six steps, built and shown to fresh readers
+
+![Left: the view as built first, nine shades. Middle and right: six steps, phone and laptop](window-legend/six-steps.jpg)
+
+**How to try it:** [window-legend/six-steps.patch](window-legend/six-steps.patch) changes the view on `claude/equal-countries-ui` (state `bae0c14`), with the new words for the switch and the view's own check. That check passes, 12 of 12, on laptop and phone.
+
+Seven fresh language-model helpers, **not people**, saw one still phone picture each. The questions did not mention steps of different width.
+
+| Version | Readers | Result |
+|---|---|---|
+| Six fields of equal width, two sets of colours | 3 | All fields and the three trips asked for (Frankfurt, Nuremberg, Munich) read rightly. All three noticed that the fifth field covers a whole hour, but only by comparing the numbers. All three found fields 4 and 5 hard to tell apart |
+| Fields as wide as their time, clearer gap between 4 and 5 | 2 | All right again. Nobody mixed up fields 4 and 5 any more. "over 5 h 21" still seemed to stand under two fields, as for two of the three before |
+| **The same, "5 h 21" under its border, "longer" above the dark end** | 2 | All right again, and nobody was unsure where the number belongs. Both missed a "more than" at the dark end, but read it rightly |
+
+**Recommended:**
+
+- Colours `#a8ffe9`, `#52d6bf`, `#18a695`, `#087b70`, `#054a45`, `#041414`. On the map the neighbours are 8.6, 8.7, 8.5, 11.9 and 15.8 apart. With the colours calculated first, the second hour hardly stood out from the far land.
+- Every field as wide as the time it covers. So the bar itself shows that the fifth step is an hour.
+- Every number under its border, "shortest" and "longer" above the two ends.
+
+**What speaks against it:**
+
+- The far land is darker and greyer than before. All seven read it rightly as "over 5 h 21", but all seven also said that at first it looked like missing data, a shadow or a night map.
+- The first three gaps stay a little below the safe distance of 10.
+- In the second hour all places look alike. In the nine-shade picture the stars around the good cities look livelier.
+
+**Not solved by this:** land without colour is not explained in the legend, the visitor's own places are not marked at this zoom, and Leipzig, the best place here, has no name on the map. All seven mentioned each of these. All took the land without colour for missing data, but only by its edge along the borders.
