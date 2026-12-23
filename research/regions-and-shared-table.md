@@ -110,7 +110,8 @@ Each of these gave wrong or possibly wrong tables. The comparison with the full 
 - Counting new rides in 16 lanes needs a last lane for "fifteen and more". With 19 countries some pairs needed more and were never found; the program stopped, it wrote no wrong table (found by the timetable session's run).
 - A vehicle that set out yesterday may still run after midnight today (clock 48:00 and later). The window ended there and lost about 47 rides of a weekday; from Strasbourg to western France arrivals were up
   to 85 minutes late. The timetable session found it by comparing with the real search. `check.c` could not: it reads the window written by the same code. So every comparison in this note made before
-  this fix shows only that the table is exact within that window.
+  this fix shows only that the table is exact within that window. Since then `check_window.c` rebuilds
+  the window on its own, straight from the dump and by the clock limits of `engine/engine.c`, and compares every ride. On the old window it reports 39 missing rides of a Saturday, on the new one none.
 
 ## Fewer destinations
 

@@ -16,6 +16,7 @@ The store is filled by a run with `KEEP_REGIONS=<store>` before `shared_table.sh
   file pages, which the system can take back at any time) and about 6 GB on disk beside the output while it runs.
 - Since `reach.h` one step needs more: 3.3 GB of its own at most with 20 countries. It grows with the square of the crossing rides (104,073 there).
 - Needs regions without walks between them, and stops otherwise.
+- `check_window.c` first: does the window hold exactly the rides that today's search reads? It uses none of `window.h`. `check.c` alone cannot see a fault in the window.
 - `check.c` compares the stages with the full search (rules and profiles of `engine/engine.c`) at every station and hour, in both directions. It reads the file written by `export.cpp`.
 
 | File | What it does |
