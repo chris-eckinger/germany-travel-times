@@ -656,6 +656,30 @@ With a ride all the way where that is quicker, 0.29 instead of 0.19 million resi
 
 Programs: `ideas/earth-weather/bicycle/` (`pick.py`, `blind.py`; `bikeaccess.py`, `bikefull.c`, `gain.py`, `bikedraw.py`).
 
+## 13. What has changed since last year? (works as a check, weak as a feature)
+
+**Principle.** Climate research asks whether a change is larger than the usual fluctuation, and whether it is real or only comes from a moved station or a new instrument ([Lindau and Venema 2018](https://ascmo.copernicus.org/articles/4/1/2018/), search extract). Carried over: what does the new yearly timetable change for a place, and is that more than the difference between two ordinary Tuesdays?
+
+**Trial.** Switzerland, which leaves last year's edition open beside the new one. Two Tuesdays each from the timetables 2026 and 2027 (March and May). A simple search of its own from 60 stations to all others, leaving every 20 minutes from 6 to 20 h, waiting included, 3 minutes per change. Not the page's engine and no tiles; 26 seconds for all four days.
+
+| Trips of 30 to 300 minutes | At least 5 min different | Other colour step |
+|---|---|---|
+| Two Tuesdays in the same year | 2 to 4% | 1 to 2% |
+| **One year apart** | **15%** | **5 to 6%** |
+
+- The middle trip does not change at all. March and May agree on which places changed (correlation 0.84).
+- Of the stops counted as Swiss, 1.8% are at least 5 minutes better from everywhere and 1.4% worse, in both comparisons.
+- **An example that can be checked:** Aristau, Birri (Aargau), 15 to 16 minutes better. The canton's [plan for the timetable](https://www.ag.ch/fahrplan-L217) gives the reason: two bus lines no longer run at the same time, so there are more connections in Muri (search extract).
+- **Counting departures misses most of it.** At 61% of the changed stops the number of calls is within 10% of the year before.
+
+**The catch, as in climate research:** many of the largest "changes" lie abroad (Vorarlberg, around Annemasse, Lörrach), where the Swiss file probably just contains other lines than before. The filter for Swiss stops still lets some of them through. Around Riehen (over an hour better with an unchanged number of calls) I did not find the reason.
+
+**As a feature for visitors:** no recommendation. Nearly everybody would read "unchanged", and data errors would look like news.
+
+**As a check at every update:** useful, together with the count per company (medical imaging, "delta check"). Calculate old and new edition from about 60 places, two dates each, and list the places that are 10 minutes better or worse in both. It finds lost connections although all buses are still there. The page's own search could do it from the finished files; that is not tried.
+
+Programs: `ideas/earth-weather/yearly-change/` (`read.py`, `prep.py`, `csa.c`, `look.py`, `swiss.py`). Source of the timetables: opentransportdata.swiss. Its archive of older years asks for a robot check and was left alone.
+
 ## Searched
 
 English, Chinese and Japanese: travel-time tables and their compression, swapping source and station, choosing representatives, correcting a cheap model with few expensive runs, coarse inner loops in weather analysis, how many bits of a weather field are real. In Chinese, a summary of a paper on packing travel-time tables with a guaranteed error was found, but its page did not open. In Japanese, nothing usable on these questions.
