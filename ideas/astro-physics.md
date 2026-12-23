@@ -45,6 +45,7 @@ Written on 23 December 2026 for the travel-time map. All trials: Germany, a week
 | **39. "Is this time wrong?"** | Volunteers of Galaxy Zoo found what no program had looked for | **Works, trial ready, a question for the owner.** The card first tells the quickest and slowest hour, then helps to write a report that can be checked. Nothing is sent; where reports should go is open |
 | **40. Towns between two places** | The diagram in which every star is a dot | **Works, trial ready, a suggestion for the owner.** Every town by its time from both places: one sees what each of the two gives up, which the average hides |
 | **41. Worth seeing** | Messier's list of objects worth a look | **Works, trial ready, a question for the owner.** World Heritage sites carry a star and their time; with the slider at 2 h 50 the day trips remain |
+| **42. Your places at the same scale** | The planets side by side | **Works, trial ready, a suggestion for the owner.** One picture per place, all at one scale: within one hour Berlin reaches the most of three cities, within two the least |
 | 6. How firm is the best place? | Look-elsewhere effect | Firm for 4 and more places, shaky for two |
 | 7. Stop where all is settled | Particle triggers | True but no gain yet: a third of the rides can change nothing, skipping them saved no measurable time |
 | 8. Tolerance that grows with distance | Tree codes (Barnes-Hut) | Failed: 7% fewer pairs, no time gained |
@@ -1268,6 +1269,31 @@ The middle of large towns comes out too bright; that does not matter here. Known
 
 **Verdict.** Works, and the first trial here that gives a visitor an idea where to go. Whether the page should know sights at all is for the owner.
 
+## 42. Your places at the same scale, like the planets in a row
+
+**In astronomy.** Everybody knows the picture in which the planets stand side by side at the same scale. Nobody ever sees them like that, but only then does one grasp how large Jupiter is. (General knowledge; a search for papers on how well such pictures work found nothing that fits.)
+
+**Here.** With several places the map shows one common colour for each tile. How far each place reaches by itself is lost. Whoever hesitates between two flats, or wants to show friends "from us one gets nowhere", needs the places next to each other.
+
+**The trial.** `#trials=1&scale=on`, with two to six places. A button under "Show" opens one picture per place, all at the same scale, each with its place in the middle: what is reached within 1, 2 or 3 hours, in the colours of the map, with a thin circle for the distance and the area below.
+
+![Frankfurt, Berlin and Munich within one hour and within two](astro-physics/to_scale.jpg)
+
+**What one sees.** Within one hour the three city centres reach about the same: Berlin 630 km², Munich 610, Frankfurt 520. Within two hours Berlin is the smallest, 3,900 km² against 5,100 and 5,800: around Berlin there are few other cities, while from Frankfurt fast trains open Mannheim and an island near Bonn. On a phone, Kassel (180 km²) beside Münster (260 km²).
+
+**Checked** in an automatic browser: three places at laptop size in 9 to 12 seconds, two at phone size in 3 to 4, together with four other trials, and the map's view returns on closing. If more than one percent of a picture has no times yet, it says "not complete" instead of an area.
+
+**Where the comparison breaks down.** A planet has an edge. A reach frays into islands around stations, and its size depends on the hour chosen.
+
+**Limits.**
+
+- Area is not what counts for people: a small area full of shops and friends beats a large forest. The curve of residents reached (`medical-imaging.md`, 5o) measures that; this is the picture for it.
+- Only what lies inside the picture is counted. Within two hours Cologne lies outside that of Frankfurt.
+- Far out one tile stands for its neighbours, so the areas are rounded. They were not compared with the exact tiles.
+- The view shows where the places are, so there is no button to save it. Not tried on a real phone.
+
+**Verdict.** Works and is understood without a legend, so I believe; nobody else has looked at it yet. A suggestion for the owner.
+
 ## What did not help
 
 - **Travel time as a landscape** (idea 37, shaded relief as on maps of Mars). Minutes as height, light from the north-north-west, which is read more surely than north-west ([Biland and Çöltekin 2017](https://doi.org/10.1080/15230406.2016.1185647), search summary only), nine steps of light per colour. Tried on the page at three zooms from Frankfurt. With mild light the colours look smudged and are harder to match with the legend. With strong light and no colours there is relief, but no valleys along the railways: one sees hills where there are none, on a map where people expect real ones. Dropped.
@@ -1439,6 +1465,7 @@ The programs are in `ideas/astro-physics/`. They need the Germany inputs that `t
 | `wrong_time.py` | Idea 39: the trial, `#trials=1&report=on`, before `blink.py` |
 | `two_axes.py`, `two_axes.js` | Idea 40: the trial, `#trials=1&between=on`, before `blink.py`; needs `towns.json` beside `main.js` |
 | `worth_seeing.py`, `heritage.py`, `heritage.json` | Idea 41: the trial, `#trials=1&sights=on`, before `blink.py`; the program that makes the list; the list (from Wikidata, CC0) |
+| `to_scale.py`, `to_scale.js` | Idea 42: the trial, `#trials=1&scale=on`, after `two_axes.py` and before `blink.py`; needs `towns.json` beside `main.js` |
 | `quickest_place.py`, `quickest_place_check.js`, `whose.py` | Idea 28: the trial, `#trials=1&nearest=on`, after the others and before `blink.py`; the check; the table |
 | `rhythm.py`, `rhythm_check.js` | Idea 27: the trial, `#trials=1&rhythm=on`, before `blink.py`; the check against the page's averages needs two lines more in main.js (`lastJourneys`, `lastHours`) |
 | `blink.py`, `blink_check.js` | Idea 20: the trial, `#trials=1&blink=on`; goes in last |
