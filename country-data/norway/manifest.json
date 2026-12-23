@@ -23,20 +23,20 @@
    "sha256": "765ac9c52a9d6a868834a1b81c7e37807b3f63091733d97716507f8b4ad5f956"
   },
   "built/service-day-friday.bin": {
-   "bytes": 707302,
-   "sha256": "95c9897d3b5f3eb78aca803e2f22b2bb6b217a0e20c499947485a6198435acdb"
+   "bytes": 707542,
+   "sha256": "2ac42848ccd99e196bb709c3c345c8acec943bfb957d2f15bba241abd6058e5b"
   },
   "built/service-day-saturday.bin": {
    "bytes": 249767,
-   "sha256": "c0487f0f6f574f75a48d89728aecb770b5c852eaf1cbefe077600e97fc70eb40"
+   "sha256": "05c59a4b2abeb6162b061a25ba9b42eaa6c4d27896a44af9261a025591d8bbcb"
   },
   "built/service-day-sunday.bin": {
-   "bytes": 219966,
-   "sha256": "b6369c48c221edeb5ad62bc7004be035d23158d368b65e327e9cb05ee92826b1"
+   "bytes": 219950,
+   "sha256": "225b019a68e0ba2d1002025ca0e17b11b0fb3763632a2a70a6f1795d5fbc5b61"
   },
   "built/service-day-weekday.bin": {
-   "bytes": 692806,
-   "sha256": "387f3b771aac045908cecb660068681f6b16397c9e2a6e63a1e413ad9f483938"
+   "bytes": 693046,
+   "sha256": "9d8653ef8dd09c3e930d32d5cbb7cc7b50eac4091e4af353489c15d0fbe32be4"
   },
   "built/station-ids.txt.gz": {
    "bytes": 137499,
@@ -67,24 +67,24 @@
    "sha256": "e9bc66e11c936a5a6d686c5e70cea9f8870d33bb32c78c5aa415b9033a363911"
   },
   "tiles/coarse-000.bin": {
-   "bytes": 8443560,
-   "sha256": "1f1c629db06d97e88daf20a3e10fd0ba70694d354c2b018e7b85bc91e974aed8"
+   "bytes": 8603008,
+   "sha256": "47946bad488067ea4638b3ec339a41358cc4ed98928d48ba3a8e8a082570930d"
   },
   "tiles/coarse-001.bin": {
-   "bytes": 5191399,
-   "sha256": "8d83b71391ff3bcb80adde45344a2093827d8fd0446b3f0aa86415d6d294d153"
+   "bytes": 5374503,
+   "sha256": "2bd1fe172eadf9f0a3bacbbbdc9b507fe2ee4e423cc64c9e0ca583ead4006858"
   },
   "tiles/footpaths.bin": {
-   "bytes": 183186,
-   "sha256": "3d6a124ccb5ca16c7f5cb9531283eb1b2ee11317330c6407cd1fc86e7ebb17f4"
+   "bytes": 334121,
+   "sha256": "243dab854e4685d30ec6885dbe24488acc5f3b348cac586a96cf2d3d59376873"
   },
   "tiles/split-000.bin": {
-   "bytes": 5145618,
-   "sha256": "0e6fdceddc46c0af84c30b314b76d7fae1907561c85854374a2fcc49375cddf0"
+   "bytes": 5952090,
+   "sha256": "d70ad97118a2a57c456206275bea02f6f033c40298c5d88e03c3b7f8abf443d2"
   },
   "tiles/tiles.json": {
    "bytes": 802,
-   "sha256": "833b0d895fbd02a314f300ff7a3c6aacb29a5effdcf119e0f84b3457ad09309f"
+   "sha256": "5f5381a844017fa84ad39138f477e7fa0467ec17fe579cbc918310698ecea3f3"
   },
   "tiles_on_land.tar.xz": {
    "bytes": 10605924,
