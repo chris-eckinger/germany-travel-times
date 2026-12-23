@@ -1,0 +1,11 @@
+{
+ "first": "great-britain",
+ "first_stations": "526fbbf28a",
+ "set_stations": "4558a559f0",
+ "tiles": {
+  "coarse-000.bin": "3708db241e",
+  "split-000.bin": "9a3e9d3b97",
+  "split-001.bin": "bcb6395112",
+  "split-002.bin": "183348cf3b"
+ }
+}

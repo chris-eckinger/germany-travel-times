@@ -1,0 +1,9 @@
+{
+ "first": "south-tyrol-trentino",
+ "first_stations": "80db36535e",
+ "set_stations": "4558a559f0",
+ "tiles": {
+  "coarse-000.bin": "194bc8aa9d",
+  "split-000.bin": "6ec8d27bcd"
+ }
+}

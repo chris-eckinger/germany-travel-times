@@ -1,0 +1,10 @@
+{
+ "first": "finland",
+ "first_stations": "8ea86f3e89",
+ "set_stations": "4558a559f0",
+ "tiles": {
+  "coarse-000.bin": "46c61fe1aa",
+  "coarse-001.bin": "992d8c11c4",
+  "split-000.bin": "74d6b65d96"
+ }
+}

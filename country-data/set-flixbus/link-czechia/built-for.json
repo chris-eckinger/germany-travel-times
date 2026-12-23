@@ -1,0 +1,9 @@
+{
+ "first": "czechia",
+ "first_stations": "284db9669e",
+ "set_stations": "4558a559f0",
+ "tiles": {
+  "coarse-000.bin": "dc6b198c4e",
+  "split-000.bin": "db56448335"
+ }
+}

@@ -1,0 +1,15 @@
+{
+ "first": "france",
+ "first_stations": "de75834a32",
+ "set_stations": "4558a559f0",
+ "tiles": {
+  "coarse-000.bin": "5f5b07df3d",
+  "coarse-001.bin": "c2cce0a3eb",
+  "split-000.bin": "60f725dea4",
+  "split-001.bin": "a0c63a1961",
+  "split-002.bin": "a81a3e0014",
+  "split-003.bin": "bfd0e6d321",
+  "split-004.bin": "fec6db9f68",
+  "split-005.bin": "b5ee34ff90"
+ }
+}

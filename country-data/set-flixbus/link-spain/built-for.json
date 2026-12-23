@@ -1,0 +1,12 @@
+{
+ "first": "spain",
+ "first_stations": "101f153c52",
+ "set_stations": "4558a559f0",
+ "tiles": {
+  "coarse-000.bin": "cc937377b8",
+  "coarse-001.bin": "e55f698eaf",
+  "split-000.bin": "e9447c6434",
+  "split-001.bin": "8ff54e230e",
+  "split-002.bin": "3aa9a4eab9"
+ }
+}

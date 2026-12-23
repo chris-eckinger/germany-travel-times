@@ -1,0 +1,12 @@
+{
+ "first": "sweden",
+ "first_stations": "e742a02a62",
+ "set_stations": "4558a559f0",
+ "tiles": {
+  "coarse-000.bin": "6640df47e6",
+  "coarse-001.bin": "d9e77e31f4",
+  "coarse-002.bin": "cbf47aa52b",
+  "split-000.bin": "7f8a22cd7f",
+  "split-001.bin": "22e203c7d3"
+ }
+}
