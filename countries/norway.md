@@ -1,0 +1,73 @@
+# Norway
+
+State: 22 December 2026. Ready, standing alone. Not joined to any neighbour. Files: `country-data/norway/`.
+
+## Sources
+
+| What | Address | Licence |
+|---|---|---|
+| Timetable, all of Norway (Entur, GTFS "basic", 113 MB, 22 Dec 2026, no key) | <https://storage.googleapis.com/marduk-production/outbound/gtfs/rb_norway-aggregated-gtfs-basic.zip>, described at <https://developer.entur.org/stops-and-timetable-data> | NLOD 2.0, <https://data.norge.no/nlod/no/2.0>, stated at <https://developer.entur.no/terms-of-service> |
+| Walking paths, 21 Dec 2026 | <https://download.openstreetmap.fr/extracts/europe/norway-latest.osm.pbf> | ODbL, © OpenStreetMap contributors |
+| Residents, edition 1 Nov 2023 | Kontur population | CC BY 4.0 |
+
+**Credit:** "Inneholder data under Norsk lisens for offentlige data (NLOD) tilgjengeliggjort av Entur AS." Duties: link the licence, say that the data was changed, do not suggest that Entur endorses the site, do not mislead. The sentences are in `countries.json`. Entur asks for at most one download in 24 hours.
+
+## Dates
+
+| | Buses, trams, underground, boats | Trains |
+|---|---|---|
+| Monday–Thursday | 7 Jan 2027 | 7 Jan |
+| Friday | 8 Jan | 8 Jan |
+| Saturday | **9 Jan** | 2 Jan |
+| Sunday | 3 Jan | 3 Jan |
+
+- `prep/check_closures.py`: 0.00% of the train calls missing on all four train dates.
+- From 9 to 25 January the line Oslo–Lillestrøm is largely closed, so trains must not come from those days.
+- On Saturday 2 January Oslo runs 14% fewer trams and 12% fewer underground trains than usual; on 9 January it is normal.
+
+## Result
+
+| | Trips | Hops | of these trains |
+|---|---|---|---|
+| Monday–Thursday | 73,747 | 1,765,407 | 1,597 |
+| Friday | 74,843 | 1,792,331 | 1,610 |
+| Saturday | 38,132 | 942,221 | 1,053 |
+| Sunday | 28,141 | 659,274 | 1,054 |
+
+- 50,681 stations, 401 of them with trains. A weekday also has 1,959 tram, 1,023 underground, 6,147 boat and 198 funicular trips.
+- 131 MB in all, largest file 50 MB (`timetable.zip`).
+- **Change times:** the file gives none for whole stations, only 78,679 entries for certain trips or lines, which are not used. Platforms are named. Largest class: Oslo S (1,066 trains, 18 platforms); large: Lillestrøm (512, 8). The next busiest are Nationaltheatret, Skøyen, Lysaker (about 750 trains each) and Asker (526), but they really have only 4 to 6 platforms, so they stay ordinary. `BRIEF.md` expects the five largest in the top classes; here that would be wrong.
+- `trip-facts`: the file has no train numbers (`trip_short_name` is empty). Lines are RE10, F4, R12 and so on.
+- 3,065 trips listed under railway lines are replacement buses and count as buses. They follow the train date.
+- The coastal steamer runs for up to 11 days. Everything after 72 hours is a trip of its own that starts three days later; its id ends in `#3`, `#6` or `#9`.
+
+## Abroad
+
+- Trips abroad are whole, also those that never touch Norway: trains and coaches in Sweden, to Copenhagen, Hamburg, Berlin, Prague and Austria (Öresundståg, Snälltåget, VY Bus4You, FlixBus and others).
+- **Twice when joined:** these trips are also in the files of Sweden, Denmark and Germany. FlixBus (39 trips on a weekday) comes with Entur's file under NLOD; the European FlixBus file has them too.
+- No foreign stop with a missing position; the positions south of 57.7° were read through and look right. The others abroad were not checked.
+- **Ferries abroad:** only Fjord Line, Bergen–Stavanger–Hirtshals–Kristiansand and back. Missing: Color Line (Oslo–Kiel, Larvik–Hirtshals, Sandefjord–Strömstad), Oslo–Denmark, and whatever else its operators do not give to Entur. The border strip has the ports of Oslo, Sandefjord, Larvik, Kristiansand, Stavanger and Bergen, so these ferries can be joined later. The positions of Sandefjord, Larvik, Kristiansand and Bergen are approximate.
+- `links` names Sweden, Finland, Denmark and Germany. Russia is left out: no trips in the file.
+
+## Tiles and walks
+
+- 626,708 coarse and 200,543 fine tiles, 5,471,098 residents (5,028 more lie outside the tiles). 14,323 tiles left out as water. Svalbard and Jan Mayen left out.
+- **Empty land:** 440,768 coarse tiles (70%) have neither residents nor a stop. Resolution 7 where all of them are empty: 29% fewer tiles in all (798,602 to 566,322). Resolution 6: 13% fewer. Not decided.
+- 1,086 small pieces of the path network count, because 1,298 stops lie there and no large piece is within 500 m.
+- 37,254 tiles have a straight line times a factor instead of a path for at least one kind of day. 212 stations have no path within 500 m.
+
+## Checks
+
+- **Published times:** 2,500 random trips of each kind of day, read from the published file by a separate reader: all times equal. Two parts of the coastal steamer were not compared. For Saturday the times were compared, but not separately whether every trip runs on the date meant for it.
+- **Built again** from the shortened `timetable.zip`: every timetable file is identical.
+- **Entur's planner,** 7 January, 10 connections, flights excluded: six arrivals equal (Oslo–Bergen 15:00, Stavanger–Kristiansand 13:31, Lillestrøm–Drammen, Molde–Ålesund, Geilo–Hamar, Oslo underground). Bergen–Voss and Tromsø–Narvik equal to the minute or one minute apart in a first query, later in the second. Oslo–Trondheim 6 and Trondheim–Bodø 12 minutes earlier in ours. That comparison used 2 minutes per change, not the change times of the site.
+- **Tiles:** the version of the Swedish branch gives exactly the same 625,140 tiles before the shore tiles are added.
+- **Walks:** `check_tables.py` without problems; `check_against_plain_search.py` on 120 tiles, 698 entries, no difference.
+
+## Not checked, known limits
+
+- The land area was not compared with official figures.
+- Islands without a served stop are still tied to the nearest large piece of paths, straight across the water. A quay within 500 m of paths on the other side of a sound is tied to that side.
+- Walks longer than about 18 hours are cut to that value.
+- 132 weekday trips have the same ends and times as another trip but other stops on the way; they stay.
+- Works that last as long as the timetable cannot be seen by the closure check.
