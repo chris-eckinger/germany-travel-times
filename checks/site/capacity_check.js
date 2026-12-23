@@ -4,7 +4,7 @@
 // Ends before the machine runs out: when less than 2 GB are available, the browser is closed and no further step is tried.
 // The countries are added group by group (groups separated by semicolons). Browser: the resident memory of the page's own process at its peak.
 const fs = require("node:fs"), path = require("node:path"), { execSync } = require("node:child_process"), { chromium } = require("playwright");
-const siteFolder = process.env.SITE_FOLDER || path.resolve(__dirname, "..", "..", "site"), { address, serve } = require("./serve.js");
+const siteFolder = process.env.SITE_FOLDER || path.resolve(__dirname, "..", "..", "site"), { address, serve, chosenByHand } = require("./serve.js");
 const [size = "laptop", where = "near", list = ";luxembourg,netherlands,belgium,denmark;sweden;norway;finland;ireland,estonia,latvia;cyprus,iceland"] = process.argv.slice(2);
 const SIZES = { laptop: { viewport: { width: 1366, height: 800 } }, phone: { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true } };
 const POINTS = { france: [48.8586, 2.3470], luxembourg: [49.6, 6.1343], netherlands: [52.0894, 5.1101], denmark: [55.6727, 12.5646], belgium: [50.8457, 4.3570], ireland: [53.3466, -6.2930], estonia: [59.44, 24.737], latvia: [56.947, 24.12], cyprus: [35.1725, 33.3617], iceland: [64.144, -21.941], finland: [60.1719, 24.9414], norway: [59.911, 10.753], sweden: [59.3303, 18.0586] };
@@ -18,7 +18,7 @@ const LEAST_AVAILABLE_MEGABYTES = 2048, availableMegabytes = () => Number(fs.rea
   try {
     for (const group of list.split(";")) {
       on.push(...group.split(",").filter(Boolean));
-      const browser = await chromium.launch(), context = await browser.newContext(SIZES[size]), page = await context.newPage(), errors = []; let peak = 0, crashed = false, machineIsFull = false;
+      const browser = chosenByHand(await chromium.launch()), context = await browser.newContext(SIZES[size]), page = await context.newPage(), errors = []; let peak = 0, crashed = false, machineIsFull = false;
       page.on("pageerror", (error) => errors.push(error.message)); page.on("crash", () => { crashed = true; });
       const watch = setInterval(() => { if (!machineIsFull && availableMegabytes() < LEAST_AVAILABLE_MEGABYTES) { machineIsFull = true; browser.close().catch(() => {}); return; } peak = Math.max(peak, largestRenderer()); }, 400);
       const places = [kept([52.525, 13.369], "Berlin"), ...(where === "everywhere" ? on.map((key) => kept(POINTS[key], key)) : [])];

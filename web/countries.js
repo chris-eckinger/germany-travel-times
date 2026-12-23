@@ -15,6 +15,7 @@ import { settings } from "./settings.js";
 import { downloadJson, fetchDataFile, readContainerDirectory, unpackStream } from "./data.js";
 
 const HOME = "germany";
+const LARGEST_STATION_COUNT = 1048576;               // station numbers have 20 bits in the engine
 const LARGEST_TRIP_COUNT = 8388608;              // the engine stores trip numbers in 23 bits (engine.c: TRIP_LIMIT)
 
 // Reads the list of countries. Resolves to null when the site has none or it cannot be read: the page is then the German one.
@@ -129,7 +130,7 @@ export function describeCountries(index, keys, manifest, isFine) {
   // The engine holds a limited number of trips in one kind of day. Beyond it the page must say so instead of trying.
   const largest = (field) => Math.max(...Object.keys(manifest.days).map((kind) => manifest.days[kind][field] + feeds.reduce((sum, part) => sum + part.days[kind][field], 0) + (field === "trips" ? [...links, ...groups].reduce((sum, joined) => sum + joined.days[kind].trips, 0) : 0)));
   const resultMark = "|+" + WALK_RULE + parts.map((part) => part.key + "." + index.countries[part.key].version + (part.isFine || areCoarse ? "" : ".coarse")).concat(links.map((link) => link.version), groups.map((group) => group.version), sets.map((set) => set.key + "." + set.version)).join("+") + (areCoarse ? "+coarse" : "");
-  return { keys: chosen, stationCount, homeStationCount: manifest.stations.count, parts, sets, feeds, links, groups, offsets, isFine: areFine, resultMark, fitsEngine: largest("trips") <= LARGEST_TRIP_COUNT, mostHops: largest("hops") };
+  return { keys: chosen, stationCount, homeStationCount: manifest.stations.count, parts, sets, feeds, links, groups, offsets, isFine: areFine, resultMark, fitsEngine: largest("trips") <= LARGEST_TRIP_COUNT && stationCount < LARGEST_STATION_COUNT, mostHops: largest("hops") };
 }
 
 // How many tiles a country has, and which country (its part) a tile of the page lies in, or null for Germany. Germany's tiles come first.

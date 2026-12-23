@@ -26,6 +26,17 @@ const PHOTON_ANSWER = { type: "FeatureCollection", features: [
   { type: "Feature", geometry: { type: "Point", coordinates: [8.4, 47.4] }, properties: { osm_key: "place", osm_value: "village", type: "city", name: "Oberursel (not in Germany)", country: "Schweiz", countrycode: "CH" } },
 ] };
 
+// A computer with enough memory loads every country (everywhere_check.js). These checks are about Germany and its values, so
+// their browser is one that names no memory and has no mouse pointer: there countries come one by one, as on a phone.
+const loadingOnDemand = (browser) => {
+  const open = browser.newContext.bind(browser);
+  browser.newContext = async (options) => {
+    const context = await open(options);
+    await context.addInitScript(() => { Object.defineProperty(Navigator.prototype, "deviceMemory", { get: () => undefined, configurable: true }); const ask = window.matchMedia.bind(window); window.matchMedia = (question) => ask(question === "(pointer: fine)" ? "not all" : question); });
+    return context;
+  };
+  return browser;
+};
 const isThorough = process.argv.includes("thorough");            // also the list of all 49 sections calculated in the page (47 calculations)
 const outcomes = [], results = { date: new Date().toISOString(), sizes: {} }, exactValues = {};
 // Minutes and seconds since the start, in front of every line: shows where a run spends its time.
@@ -896,12 +907,15 @@ async function runQuick(sizeName, browser) {
     painted: germanyTravelTimes.paintedShare(), counted: germanyTravelTimes.countedPlaces(), withValue: germanyTravelTimes.allValues() ? germanyTravelTimes.allValues().reduce((count, value) => count + (value === value ? 1 : 0), 0) : 0, failure: germanyTravelTimes.calculations.state.failure }));
   const choose = async (switchName, value) => { await page.evaluate(([name, key]) => document.querySelector("#" + name + " button[data-value=" + key + "]").click(), [switchName, value]); await page.waitForTimeout(100); await complete(); };
 
-  const loadStarted = Date.now();
   await page.goto(address);
   await page.waitForFunction(() => globalThis.germanyTravelTimes && document.querySelectorAll("#listSelect option").length > 1, null, { timeout: 120000 });
   await page.waitForTimeout(1500);
-  const start = await page.evaluate(() => ({ painted: germanyTravelTimes.paintedShare(), direction: germanyTravelTimes.state.direction, legend: document.getElementById("legendNote").textContent }));
-  check("the page starts: tiles loaded and painted pale grey, \"from the places\" chosen", start.painted > 0.08 && start.direction === "from" && /Choose a place/.test(start.legend), ((Date.now() - loadStarted) / 1000).toFixed(1) + " s");
+  // The start view holds all countries; Germany's own tiles are looked at from nearer, and the view is put back.
+  const startView = await page.evaluate(() => { const map = germanyTravelTimes.map, view = { center: map.getCenter().toArray(), zoom: map.getZoom() }; map.jumpTo({ center: [10.2, 51.2], zoom: 5 }); return view; });
+  await page.waitForTimeout(2500);
+  const start = await page.evaluate(() => ({ painted: germanyTravelTimes.paintedShare(), direction: germanyTravelTimes.state.direction, legend: document.getElementById("legendNote").textContent, title: document.getElementById("legendTitle").textContent }));
+  check("the page starts: tiles loaded and painted pale grey, \"from the places\" chosen", start.painted > 0.08 && start.direction === "from" && /Choose a place/.test(start.legend) && start.title === "Travel times by public transport", "painted share " + start.painted.toFixed(3));
+  await page.evaluate((view) => germanyTravelTimes.map.jumpTo(view), startView);
   // --- one place: search, selection, calculation, coloured map, a known value ---
   const found = await searchAndPick(page, "Frankfurt Hauptbahnhof", isPhone);
   const frankfurtTile = await selectedTile(page), selectionName = await page.textContent("#selectionName");
@@ -1349,7 +1363,7 @@ async function runTileSets(sizeName, browser) {
   const reloaded = await trialLook();
   await open(triedPage, "#list=esn-east&trials=1&sample=nothing"); const unknown = await trialLook();
   // In the open tab: a link that names no choice of this trial leaves it, a link with the other option changes it at once, "Reset trials" sets all back.
-  await triedPage.evaluate(() => { location.hash = "#trials=1&everywhere=off&card=average"; }); await triedPage.waitForTimeout(500); const added = await trialLook();
+  await triedPage.evaluate(() => { location.hash = "#trials=1&everywhere=on&card=average"; }); await triedPage.waitForTimeout(500); const added = await trialLook();
   await triedPage.evaluate(() => document.querySelector("#trialReset").click()); await triedPage.waitForTimeout(500); const reset = await trialLook();
   check("trials: a trial entered in settings.js shows its switch only with \"trials\" in the address; a choice stands in the address, survives a reload and reaches the code that asks for it; \"Copy link\" never carries it; an unknown option changes nothing; links add up in the open tab; a trial that has ended changes nothing; \"Reset trials\" sets all back",
     !withoutWord.shown && withoutWord.choice === "one" && withoutWord.hash === "#list=esn-east" && withWord.shown && withWord.buttons === "One* Two" && withWord.choice === "one" && withWord.hash === "#list=esn-east&trials=1"
@@ -1400,7 +1414,7 @@ async function runOrder(sizeName, browser) {
   let failure = null;
   // Each size has a browser of its own, so that the memory figures stay apart, and both run at the same time.
   const runOneSize = (sizeName) => runningSize.run(sizeName, async () => {
-    const browserServer = await chromium.launchServer(), browser = await chromium.connect(browserServer.wsEndpoint()), memory = watchMemory(browserServer.process().pid);
+    const browserServer = await chromium.launchServer(), browser = loadingOnDemand(await chromium.connect(browserServer.wsEndpoint())), memory = watchMemory(browserServer.process().pid);
     try {
       if (words.includes("order")) await runOrder(sizeName, browser);
       else if (words.includes("links")) await runLinks(sizeName, browser);
@@ -1413,7 +1427,7 @@ async function runOrder(sizeName, browser) {
   });
   try {
     await Promise.all(sizeNames.map(runOneSize));
-    if (!isQuick) { const browser = await chromium.launch(); try { await runWithoutServices(browser); } finally { await browser.close(); } }
+    if (!isQuick) { const browser = loadingOnDemand(await chromium.launch()); try { await runWithoutServices(browser); } finally { await browser.close(); } }
   } catch (error) { failure = failure || error; console.log("\nThe check stopped: " + (error && error.stack || error)); } finally { server.kill(); }
   results.checks = outcomes; results.minutes = Number(((Date.now() - startedAt) / 60000).toFixed(1));
   if (!isQuick) fs.writeFileSync(path.join(__dirname, "results.json"), JSON.stringify(results, null, 1));      // the quick check leaves the full check's record alone
