@@ -6,7 +6,7 @@ Working note, 23 December 2026. `SPEC.md` ranks above it. Nothing here is on the
 
 | | Idea | Kind | Trial | State |
 |---|---|---|---|---|
-| 1 | **"Is there a place that is quicker for everybody?"** Colour each tile by that, without any rule for what is fair | method, bold | leaves about 1% of the residents' homes as sensible meeting places | works; proposed as a trial |
+| 1 | **"Is there a place that is quicker for everybody?"** Colour each tile by that, without any rule for what is fair | method, bold | leaves about 1% of the residents' homes as sensible meeting places | approved as a trial in its small form; hand-over below |
 | 2 | **Next time:** the map remembers where the group met last and evens it out | method | with 3 or 4 places, the longest trip falls by another 20 min for 2 to 5 min more on average | works; proposed for later |
 | 3 | **What "Fairness %" and "Short and fair" really say** | advice to the running trial | three weak points of the per cent, none of "Short and fair" | sent to the session that builds it |
 | 4 | **Hours together** on a day out instead of minutes on the way | inspiration | leads to the same places as "Longest trip" | no new map; perhaps a line in the card |
@@ -49,7 +49,36 @@ For the four cities, 58 of the 785,379 tiles are beaten by none. Allowing 10 min
 - a map of its own: "Quicker for everybody elsewhere? no / by up to 30 min / by up to 1 h / by more";
 - smaller: in the card of a tile, "Everybody could be at least 25 min quicker elsewhere", and in "Compare with here" a frame around the tiles that are quicker for everybody.
 
-**Against it.** It knows travel time only: a friend's garden may be worth the 25 minutes. Every member's own station always counts as sensible, because that person cannot do better, so it does not replace a fairness figure. With more places more tiles pass (section 8). It needs each place's own times, which the page holds for up to 12 places (6 on phones). The test program needs about a quarter of a second per group for everything in this note together (two threads, native); in the browser it was not tried. The words were not tried on readers.
+**Against it.** It knows travel time only: a friend's garden may be worth the 25 minutes. Every member's own station always counts as sensible, because that person cannot do better, so it does not replace a fairness figure. With more places more tiles pass (section 8). It needs each place's own times, which the page holds for up to 12 places (6 on phones). The test program needs about a quarter of a second per group for everything in this note together (two threads, native); in the browser it was not tried. The words were tried on eight stand-in readers (language models without prior knowledge), not on people.
+
+### Hand-over for the trial (small form)
+
+**Rule.** Let *t* be the tapped tile. For every other inhabited tile *o*, take the smallest saving over all places: min over the places of (time at *t* − time at *o*). X is the largest of these values. So one single tile saves *every* place at least X. Use the unrounded minutes of the hours and the direction chosen, round X down to 5 minutes; weights play no part, except that places of weight 0 are left out.
+
+**Words** (trips from the places; "to" in the other direction)
+- X of 10 min or more: "Another spot is at least 1 h 15 min quicker from each of your places."
+- otherwise: "No other spot is 10 min quicker from each of your places."
+- in the legend of "Compare with here": "Framed: at least 10 min quicker from each of your places."
+
+Tapping the first sentence should do what the button "Where is it quicker than here?" does: every reader asked at once which spot is meant, and the frames answer that without singling out one tile.
+
+**No sentence** with one place, on a tile that is itself one of the places (nobody can beat staying at home), without a connection from every place, or while the places' own times are not in memory (over 12 places, 6 on phones).
+
+**Examples** (Mon–Thu, whole minutes, inhabited German tiles)
+
+| Places | Tapped | Their times | X | One such tile, its times |
+|---|---|---|---|---|
+| Berlin, Dresden, Nürnberg, Köln, Bremen | Meschede | 438 568 382 154 297 | 77 | near Essen: 360 477 305 70 220 |
+| the same | Kassel | 270 310 162 212 166 | 0 | none |
+| Köln, München | Kassel | 212 249 | 56 | Mannheim: 118 193 |
+| Köln, München | Frankfurt | 89 239 | 0 | none |
+| Hamburg, Stuttgart | Leipzig | 239 306 | 80 | Kassel: 159 222 |
+| Hamburg, Berlin, Köln, München | Oberursel | 293 316 120 276 | 31 | Frankfurt: 255 273 89 239 |
+| the same | Leipzig | 239 109 311 232 | 3 | Halle: 224 91 308 200, so "No other spot" |
+
+**Cost.** One pass over Germany's 1.6 million tiles: 11 ms for 2 places, 22 for 5, 37 for 12 (plain JavaScript in Node on random numbers in the page's format, three parts of the day; not tried in a browser or on a phone).
+
+**Readers.** First round, six readers, three wordings: all understood that everybody saves at least that much; all missed the name of the spot; where the sentence was simply absent, nobody could say why, hence the second sentence. Second round, two readers, friends and a home for two: both right on every question, also that "No other spot ..." does not mean "best spot". They read "every one of your places"; "each" is shorter and was proposed by one of them, not tried again. Both noticed the two thresholds (X in the card, 10 min on the map).
 
 ## 2. Next time
 
@@ -95,7 +124,7 @@ For the session that builds "Fairness %" and "Short and fair". The formulas are 
 | Longest trip | 159 / 168 | 192 / 225 | 201 / 252 | 215 / 280 |
 
 **The per cent has three weak points**
-1. **Far away looks fair.** 5 h and 6 h give the same per cent as 50 and 60 min. For the four cities, 92% of the residents with a fairness of 90% or more live over one hour above the best average. The literature names exactly this fault of the Gini coefficient ([Horton and others](https://arxiv.org/abs/2401.15452), section 2.2). *Advice:* on the fairness map, fade what is far above the best average, or what fails idea 1.
+1. **Far away looks fair.** 5 h and 6 h give the same per cent as 50 and 60 min. For the four cities, 92% of the residents with a fairness of 90% or more live over one hour above the best average. The literature names exactly this fault of the Gini coefficient ([Horton and others](https://arxiv.org/abs/2401.15452), section 2.2). Fading such places was my advice; the owner decided against it, because equally far *is* fair. The page says "It can still be far", which is enough.
 2. **The scale starts elsewhere for each group.** The lowest possible value is the smallest share of the weights: 50% for two equal places, 25% for four, 17% if one place counts five times and the other once. So changing a weight moves the per cent even where no trip changes. *Advice:* no comparison between groups, and no word like "good" at a fixed per cent.
 3. **For two places the per cent says less than the difference.** *Advice:* "38 min apart" in the card. For more places, too, the longest and the shortest trip are easier to argue about.
 
@@ -147,6 +176,8 @@ The one example tried (jobs in Frankfurt and Darmstadt, family in Hamburg) gave 
 
 **What follows.** No figure settles this; it is a question for the group. *Advice to the trial:* do not write that "Short and fair" protects whoever lives far away. For such a group the card should simply show every person's own time, and "Longest trip" stays the switch that does move the place. The name is not wrong, but it promises more than it does here.
 
+**People from badly connected places** are the same case in small. 400 groups of four out of 18 cities, mean trip in minutes under average / short and fair / longest trip: Görlitz 279 / 272 / 274, Rostock 281 / 256 / 275, Passau 274 / 253 / 254, but Kassel 93 / 124 / 132 and Hannover 92 / 128 / 143. A fair rule costs the well connected about half an hour or more and gives the badly connected 7 to 25 minutes. Nobody's place on the network is made good by the choice of a rule; the map can only show it.
+
 ## 8. Large groups: 5, 12 and 49
 
 **The list of 49** (first list of `docs/lists.json`), minutes:
@@ -173,7 +204,7 @@ Compared were 12,000 to 20,000 tiles drawn by residents, so the true shares are 
 
 ## Looked at and dropped
 
-- **The place must stand if someone cancels.** With 3 people it matters (35 min lost on average if the place stays, over 30 min in 42% of cases), but then people simply choose again. With 5 it is 8 min, with 12 one.
+- **The place must stand if someone cancels.** With 3 people it matters (34 min lost on average if the place stays, over 30 min in 39% of cases), but then people simply choose again. With 5 it is 10 min, with 12 one.
 
 - **Asking for resistance instead of approval** ([systemic consensing](https://www.wb-web.de/file/download/c93b2a9c-d8c4-b634-d7ca-d29580be9617/methoden_top_ha_systemischeskonsensieren_final_20151014.pdf), excerpt): everyone rates each proposal from 0 to 10 and the least total resistance wins. It needs input from every person; our times already say most of it.
 - **Several equally good offers at once** ([Leonardelli and others 2019](https://ideas.repec.org/a/eee/jobhdp/v152y2019icp64-83.html), search excerpt: six experiments, better results for both sides). It speaks for a map and against a single best tile, and changes nothing.
@@ -191,7 +222,8 @@ Only 23 stations, mostly of large cities, five of them around Frankfurt; places 
 | Fair places for facilities | [Kong and others 2024](https://arxiv.org/abs/2312.14408), China (relevant pages): 2.7% more distance buys 12% less spread. [Yoshida and others 2024](https://arxiv.org/abs/2410.12884) (relevant pages): averages positions, not times, so no use on a rail map | Karsu and Morton 2015, Ogryczak 2009, Barbati and Piccolo 2016; [2602.01048](https://arxiv.org/abs/2602.01048), [2607.02330](https://arxiv.org/abs/2607.02330), [2111.01566](https://arxiv.org/abs/2111.01566) | the same rules under other names |
 | Votes with a memory | Shah and others 2025 (relevant pages), Lackner (abstract) | [2605.19844](https://arxiv.org/abs/2605.19844), [2605.11157](https://arxiv.org/abs/2605.11157), [2312.04417](https://arxiv.org/abs/2312.04417), [2408.13208](https://arxiv.org/abs/2408.13208) | idea 2 and its limit |
 | Clear majorities | Caplin and Nalebuff 1988 and [1991](https://doi.org/10.2307/2938238) (abstracts) | – | section 8 |
-| Couples choosing a home | search results only; a small tool draws the line of equal commutes for two jobs ([Equal Commute Finder](https://doi.org/10.5281/zenodo.19520780), description), close to idea 5 | Picard, de Palma and Inoa 2014 (site has a robot check, left alone); Green 1997; Singell and Lillydahl 1986 | nothing yet |
+| Couples choosing a home | [Clark, Huang and Withers 2003](https://doi.org/10.1016/s0166-0462(02)00012-1) (most pages): in Seattle, people who move shorten their way to work mainly if it was over about 13 km; below that they hardly care. Couples with two jobs shorten it less often. [Gu and others 2021](https://doi.org/10.3368/jhr.1020-11263r2) (abstract): couples in Beijing buy homes nearer to the wife's work, her way is 11% shorter. A small tool draws the line of equal commutes for two jobs ([Equal Commute Finder](https://doi.org/10.5281/zenodo.19520780), description), close to idea 5 | Picard, de Palma and Inoa 2014 (site has a robot check, left alone); Green 1997; Singell and Lillydahl 1986 | real couples do not aim at equal trips; a short trip is "good enough" and not improved further |
+| How friends decide | [Parady and others 2023](https://doi.org/10.1007/s11116-023-10426-9) (most pages): 217 groups in Tokyo chose a restaurant in a chat and went there. Good access for the *group* mattered to 77%, access for oneself to 59%; in 15 to 20% of the groups the place chosen was nobody's first choice. More in `research/reading-maps/sources-meeting.md` | their published chats | supports "each of your places" in idea 1 |
 | Taking turns, experiments | search results only | [Brocas and Carrillo 2025](https://doi.org/10.1007/s00199-025-01644-6) | nothing yet |
 | Where conferences and firms meet | one search, nothing fitting | other words, other languages | nothing yet |
 | Chinese literature | one search: public facilities only | meeting places | Kong and others |
@@ -206,4 +238,4 @@ In `fair-division/`; needs `numpy`, `matplotlib`, a C compiler and Playwright.
 3. `cc -O3 -march=native -fopenmp groups.c -lm -o groups`, then `./groups <numbers>/times.f32 <numbers>/residents.u32 23 785379 80 7 0 18` and, around Frankfurt, `... 20 7 18 22` (ideas 1 to 3, about a minute)
 4. `python3 together.py <folder>` (idea 4), `python3 pictures.py <numbers> four-cities.jpg` (pictures, the four cities, idea 6)
 5. `cc -O3 -march=native -fopenmp large.c -lm -o large`, then `./large <numbers>/times.f32 <numbers>/residents.u32 23 785379 12000 9 12 12` (12 groups of 12; section 8)
-6. The list: `LIST=1 node collect_times.js ../../docs <list> Aachen_0 Augsburg_1 ...`, then `python3 cases.py <numbers> <list> <list>/residents.u32` (sections 7 and 8); `./large <numbers>/list.f32 <numbers>/residents.u32 49 785379 20000 1 49 1 $(seq 0 48)`
+6. The list: `LIST=1 node collect_times.js ../../docs <list> Aachen_0 Augsburg_1 ...`, then `python3 cases.py <numbers> <list> <list>/residents.u32` (sections 7 and 8); `python3 connected.py <numbers>` (badly connected places); `python3 quicker_for_all.py <numbers>` (examples of idea 1); `./large <numbers>/list.f32 <numbers>/residents.u32 49 785379 20000 1 49 1 $(seq 0 48)`
