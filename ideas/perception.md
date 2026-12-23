@@ -26,6 +26,7 @@ Working note, 23 December 2026. `SPEC.md` ranks above it. Nothing here is on the
 | 19 | **The filled pause:** the map is ready, the page goes on calculating out of view (section 17) | inspiration, found a waste | on a phone 22 of 54 MB are loaded after the view is finished; the page says "Calculating" for 6 to 34 s more | wording ready as a patch; loading less is a suggestion |
 | 20 | **A true reason:** the page says "Calculating" while it is loading (section 18) | inspiration, found a fault | on a slow line 38 of 42 s before the first colours are loading, the bar stands at 50% | "Loading timetables · 12 MB so far" ready as a patch |
 | 21 | **Back at the same bar:** after a reload the view and the open card are gone (section 19) | inspiration, found a gap | from zoom 11.5 with a card back to the overview at 7.1; with the patch the same view and card | ready as a patch, visible, needs a yes |
+| 22 | **The force:** does the preset "Mon-Thu" choose for the visitor? (section 20) | inspiration, became a measure | up to two hours away Sunday takes 2 to 5 minutes longer in the middle; over 30 minutes for 4% or fewer | nothing to build |
 | 5 | **Fewer, larger beats** (conductor) | inspiration | no difference | dropped |
 
 All times: cloud computer with 4 cores, browser without a window, files from the same computer. So no real network, no phone, no visitors. How something *feels* was not measured anywhere here.
@@ -533,6 +534,27 @@ The first colours come no later (41.4 instead of 41.6 s; 8.0 to 8.1 instead of 7
 The browser's storage for one tab is used (`sessionStorage`): it ends with the tab, and nothing is sent anywhere. The last line is on purpose: after days the overview is the better beginning. The privacy page gets half a sentence about it.
 
 **Limits.** Not tried: Safari and Firefox, a real phone that throws the page out of memory (here only reloads), a list opened by a link. The open panel and its scroll position do not come back. The patch fits fa0cb389 alone and together with `say-loading.patch`. Program: `measure/come_back.mjs`.
+
+## 20. The force: does the preset "Mon-Thu" choose for the visitor?
+
+**Picture.** A magician lets you pick any card, and you take the one that was meant for you. In a study on stage, people whose card had been forced felt just as free as the others ([Shalom and others 2013](https://doi.org/10.1371/journal.pone.0058254), abstract). When four cards lie in a row, 52% take the one that is easiest to reach; told plainly that they are making a decision, fewer do ([Pailhes and Kuhn 2020](https://doi.org/10.1007/s00426-020-01350-z), abstract).
+
+**Here.** A preset lies easiest to reach. The page starts with "Mon-Thu"; whoever looks for a home and never touches the switch does not learn how the same place does on a Sunday. Does that lead anybody wrong?
+
+**Measured** (the published page's own values for 16 cities as the place, "from", average over the hours 6 to 19 weighted as on the page; Sunday is Sunday 20 December 2026). Residents of Germany by their way to the quickest of the 16 cities:
+
+| way Mon-Thu, minutes | residents, million | longer on Sunday, middle (8 of 10) | over 30 min longer |
+|---|---|---|---|
+| under 30 | 5.9 | 2 (0 to 4) | 0.0% |
+| 30 to 60 | 13.1 | 3 (1 to 10) | 0.5% |
+| 60 to 120 | 31.8 | 5 (0 to 19) | 4.2% |
+| 120 to 240 | 29.9 | 8 (0 to 37) | 14.3% |
+
+Two homes that are equally good Mon-Thu (40 to 45 minutes) are more than 30 minutes apart on Sunday in 0% of the pairs around 13 of the 16 cities; Passau 19%, Rostock and Münster 4%.
+
+**What follows: nothing to build.** Around large cities the preset is harmless, so a Sunday line in every card would cost one more search per place and mostly repeat the same number. Where it does matter is the country around small towns: around Passau, 29% of the residents 60 to 120 minutes away need over half an hour more. The switch for the day is there for them.
+
+**Limits.** One Sunday, one direction, Germany, only ways to larger cities; the way to the next small town or a visit in the evening is not in it. That the evening and the night differ far more is in `ideas/living-navigation.md`, section 8. How many visitors never touch the switch is not known. Programs: `measure/other_day.py`, `measure/other_day_nearest.py`; the times come from `collect_times.js` of the session on fair division.
 
 ## Reading map
 
