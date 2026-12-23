@@ -72,3 +72,7 @@ node ideas/medical-imaging/read_list.mjs $U/docs/trial/regions-0b75b1a2bafd101b-
 # idea 5v (built like sample.c; $W/p lists the 96 places)
 for i in 0 1 2; do $W/scoutb $W/in 1 30 $W/scout/f.$i $W/p $i 3 $W/strip & done; wait
 (cd $OLDPWD/ideas/medical-imaging; python3 scout.py $W $W/scout/f $W/strip)
+# idea 5v, both ways and other countries (scoutc = scout_country.c, built like sample.c; F as in 5s, with ranges.json; C.xy.npy = km north and km east of the tiles in C.tiles, then of the places)
+python3 $OLDPWD/ideas/medical-imaging/scout_places.py $F sweden scout/c/sweden.places     # first and last tile, every 59th: 4732021 5903062 59; Spain 10531087 11980711 73; Germany (W/in, places W/p) 0 1619098 81
+for i in 0 1 2; do ./scoutc $F 4732021 5903062 59 30 scout/c/sweden.places scout/c/sweden $i 3 & done; wait            # BONES=60 in front: with the long-distance buses
+python3 $OLDPWD/ideas/medical-imaging/scout_country.py scout/c/sweden

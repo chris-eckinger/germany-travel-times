@@ -31,7 +31,7 @@
 | 5s | **The best-connected tile stands for its group:** zoomed out, good spots are no longer overlooked | method, measured | of the areas with a really good tile the zoomed-out map shows 13 to 23% today, 92 to 100% with a stand-in fixed beforehand; price: land within an hour of one place looks 1.6 times its size (today 0.96) |
 | 5t | **A railway line pulled straight:** the travel time as a mountain profile, every station a valley | method, picture, suggestion | Göttingen to Basel, 570 km: 33% of the way is over half an hour slower than some point farther on; one sees at once that farther can be quicker |
 | 5u | **"Better like this, or like this?"** One question between two towns instead of a setting for fairness | method, tested by calculation, suggestion | between "only the average" and "only the longest trip" there are usually just 2 places to choose from; showing both, the better one is on average 0.5 to 2 minutes from the best for the group's wish, the best average alone 5 to 32 |
-| 5v | **The scout view first:** all trains plus the buses within 30 km, the rest by a stored extra time | method, tested by calculation | a search in 0.04 instead of 1.0 s; right colour for 92% of the tiles (worst place 89%), 0.4% two steps off; useless for naming the best tile |
+| 5v | **The scout view first:** all trains plus the buses within 30 km, the rest by a stored extra time | method, tested by calculation | Germany: a search in 0.04 instead of 1.0 s (to the places 0.07 instead of 1.5); right colour for 92 to 93% of the tiles, both ways; Sweden 91% and Spain 92 to 93% if long-distance buses count too, but single places clearly worse; useless for naming the best tile |
 | 6 | Few hours, few numbers, average body, double reading | methods | four failures or near misses, below |
 
 Unless noted: Germany, Monday-Thursday, "Overall" without the night, colours = the page's steps, every 81st tile (19,989).
@@ -955,11 +955,28 @@ Then the full search replaces the picture. The scout must look unfinished, like 
 - **Lists** (average time): 94% right for 2 places, 96% for 4, 97% for 8, 98% for 20.
 - **Near the place** it is strong, where ready-made patterns are weak (`earth-weather`, 1d: 21% under 1 h; other places and tiles, so only roughly comparable).
 
+**Second test: to the places, and other countries** (`scout_country.c`, `scout_country.py`). 96 places each (49 cities, 47 random tiles with a stop), about 20,000 tiles of the same country, the timetable of all 21 countries. Only tiles that the full search reaches (Germany practically all, Sweden 76 to 77%, Spain 83 to 84%). "Long-distance buses": every bus or tram that gets 60 km or more away from its first stop belongs to the bones too, and the busiest of their stops per square of 5 km may serve as a station for the extra times.
+
+| right colour, to / from | scout alone | with extra times | worst place | two steps off | error: middle, 9 in 10 under |
+|---|---|---|---|---|---|
+| Germany, trains | 60 / 64% | **92 / 93%** | 89 / 90% | 0.3 / 0.2% | 6, 22 / 5, 20 min |
+| Sweden, trains | 46 / 46% | 83 / 83% | 27 / 18% | 1.6 / 1.7% | 13, 73 / 11, 69 min |
+| Sweden, and long-distance buses | 70 / 71% | **91 / 91%** | 73 / 59% | 0.6 / 0.6% | 7, 41 / 6, 39 min |
+| Spain, trains | 87 / 87% | 90 / 91% | 57 / 42% | 0.7 / 0.7% | 11, 85 / 6, 74 min |
+| Spain, and long-distance buses | 92 / 92% | **92 / 93%** | 75 / 78% | 0.4 / 0.4% | 9, 72 / 5, 61 min |
+
+- **To the places it works as well as from them.**
+- **Where trains are few, the long-distance buses are needed.** In Sweden half of the tiles are 20 km or more from a train station. The random places gain most: 72 to 73% become 89%.
+- **In Spain the extra times hardly help;** the scout alone is as good. Probably because the timetable we have there holds few local buses. An easy case, no proof for countries with dense buses.
+- **Single places stay bad** in Sweden and Spain, unlike in Germany. Not looked into.
+- **Search with 21 countries loaded:** to 0.10 to 0.14 instead of 3.3 s, from 0.06 to 0.09 instead of 2.7 s (Sweden; Spain a little less). Bones: 1.16 million of 57.1 million rides with trains only, 1.56 million with the long-distance buses.
+- Lists of 4 places: 96 to 97% (all tiles).
+
 **Where it breaks down**
 - **It must not name a best place.** The tile it calls best is on average 43 to 82 minutes behind the true best one. Small errors add up when one picks the luckiest of many tiles.
 - **Data.** The trains alone take about 0.3 MB (simply packed). The two numbers per tile take up to 2.0 MB for Germany (each tile coded by itself; neighbours would save some). The buses around a place have to come from somewhere: that needs the timetable in pieces by region, which is the hard part. Not built.
 - Only the search was timed, not loading, not colouring the tiles, nothing in the page.
-- Only Germany, one kind of day, one direction. Whether the extra times also hold for Sundays or single hours is open. In countries with few trains the long-distance buses would have to count as bones.
+- One kind of day only. Whether the extra times also hold for Sundays or single hours is open. In the second test places and tiles always lie in the same country; trips across borders were not judged. The 60 km are a first guess, no other value was tried.
 - Learnt from only 48 places; more would probably help.
 
 **Use:** if the timetable is ever loaded in pieces, trains first, then the pieces near the place, then the rest: the first picture could come after the second step.
