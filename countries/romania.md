@@ -15,7 +15,7 @@ What is clear, what waits and for whom: `countries/licence-question.md`.
 | Residents within 1 km of a stop, straight line | 14% |
 | Residents within 3 km of a railway station, straight line | 49% |
 
-**Missing trains: Ferotrafic-TFI**, 20 a day: București to Constanța, Iași, Ungheni and Suceava, Brașov to Constanța and Ploiești. The page of its dataset names no licence. No station is lost, but some trips are slower on the map than in reality. The question is in `countries/licence-question.md`; after an OK take the company out of `companies_not_cleared` in the sources file and build again.
+**Missing trains: Ferotrafic-TFI**, București to Constanța, Iași, Ungheni and Suceava, Brașov to Constanța and Ploiești. The page of its dataset names no licence. No station is lost, but some trips are slower on the map than in reality. The question is in `countries/licence-question.md`; after an OK take the company out of `companies_not_cleared` in the sources file and build again.
 
 ## Build
 
