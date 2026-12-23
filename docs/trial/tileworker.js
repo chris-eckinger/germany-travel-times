@@ -50,7 +50,7 @@ async function shapeOf(region) {
   const loading = (async () => {
     await h3Ready; await myTurn();
     try {
-      const bytes = await unpackStream(await containerOf("shapes.bin"), String(region)), count = bytes.length / 4, positions = new Uint32Array(count), kinds = bytes.slice(0, count), classOf = new Uint8Array(count), counts = [0, 0, 0];
+      const bytes = await unpackStream(await containerOf(index.shapes || "shapes.bin"), String(region)), count = bytes.length / 4, positions = new Uint32Array(count), kinds = bytes.slice(0, count), classOf = new Uint8Array(count), counts = [0, 0, 0];
       let position = 0, last7 = -1, last8 = -1;
       for (let tile = 0; tile < count; tile++) {
         position += bytes[count + tile] | (bytes[2 * count + tile] << 8) | (bytes[3 * count + tile] << 16); positions[tile] = position;
@@ -119,10 +119,11 @@ async function loadBlock(region, name) {
     for (let tile = 0; tile < count; tile++) { positions[tile] = shape.positions[numbers[tile]]; kinds[tile] = shape.kinds[numbers[tile]]; small[tile] = kinds[tile] & 1; }
     for (let tile = 0; tile < count; tile++) { population[tile] = bytes[residents + tile] | (bytes[residents + count + tile] << 8) | (bytes[residents + 2 * count + tile] << 16); }
     // Station numbers become positions in the row of all stations of the regions in needs. From here to the end nothing waits, so the engine's room is free.
-    const { needs } = index.regions[region], starts = []; let before = 0; for (const need of needs) { starts.push(index.regions[need].firstStation - before); before += index.regions[need].stations; }
+    // numbersByRegion: a station goes by its place in its region, plus 2^17 for each region before that one in needs; without it by its number among all.
+    const { needs } = index.regions[region], firstOf = (need, at) => (index.numbersByRegion ? at << 17 : index.regions[need].firstStation), starts = []; let before = 0; for (const [at, need] of needs.entries()) { starts.push(firstOf(need, at) - before); before += index.regions[need].stations; }
     engine.release_from(floor);
     const blockAt = room(bytes.length), endsAt = room(4 * needs.length), startsAt = room(4 * needs.length), offsetsAt = room(4 * count + 4), stationsAt = room(4 * entryCount), secondsAt = room(4 * entryCount), { buffer } = engine.memory;
-    new Uint8Array(buffer, blockAt, bytes.length).set(bytes); new Int32Array(buffer, startsAt, needs.length).set(starts); new Int32Array(buffer, endsAt, needs.length).set(needs.map((need) => index.regions[need].firstStation + index.regions[need].stations));
+    new Uint8Array(buffer, blockAt, bytes.length).set(bytes); new Int32Array(buffer, startsAt, needs.length).set(starts); new Int32Array(buffer, endsAt, needs.length).set(needs.map((need, at) => firstOf(need, at) + index.regions[need].stations));
     if (engine.unpack_walks(blockAt, bytes.length, needs.length, endsAt, startsAt, offsetsAt, stationsAt, secondsAt) !== count) throw new Error("A tile file is damaged");
     release(bytes);
     const block = { count, numbers, positions, small, kinds, population, ...middlesOf(shape, positions, (tile) => 8 + small[tile]), offsets: new Int32Array(buffer, offsetsAt, count + 1).slice(), stations: smallest(new Int32Array(buffer, stationsAt, entryCount)), seconds: smallest(new Int32Array(buffer, secondsAt, entryCount)) };

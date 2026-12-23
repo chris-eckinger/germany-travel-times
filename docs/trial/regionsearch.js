@@ -20,6 +20,8 @@
 //   With list (a number) the preparation of the list is kept: a later search with the same list needs no places and goes straight to the
 //        regions asked for. selected: only these places, by their positions.
 //   in:  { type: "forgetList", list }
+//   With restWaits all regions but firstRegions wait:
+//   in:  { type: "theRest", identifier, regions }    these are wanted now; without regions all
 //   in:  { type: "rest" }    ends the helpers and gives their memory back; the next search starts them again, and kept lists stay
 //   in:  { type: "stop", identifier }    no further region is begun for this search; those under way still come, then "searched"
 // This worker holds the tiles, sorted by region; helpers (regionhelper.js) hold an engine each and one region at a time.
@@ -246,6 +248,8 @@ async function start(message) {
   }
   await ready;
   helpers[helpers.length - 1].ask({ job: "prepare", part: sharedPart() }).catch(() => {});      // it is needed soon; a failure shows when it is
+  // Started before there is a place: the regions with additional timetables can be made ready too.
+  if (message.isAhead) for (const unit of joins.keys()) if (helperOfUnit(unit) !== tableHelper()) helperOfUnit(unit).ask({ job: "prepare", part: partOf(unit) }).catch(() => {});
   report({ type: "ready", loadSeconds: (performance.now() - started) / 1000, memoryBytes: memoryBytes() });
 }
 async function changeTiles(message) {
@@ -425,6 +429,8 @@ async function searchList(message) {
   report({ type: "searched", identifier, seconds: seconds(), memoryBytes: memoryBytes(), isStopped: stopped.delete(identifier), ...(joins.size ? { rounds } : {}) });
 }
 
+const askedLater = new Map();                                             // search -> { isAll, regions }: what the page wants of the regions that wait
+function askLater({ identifier, regions: some }) { const asked = askedLater.get(identifier) || { isAll: false, regions: new Set() }; if (some) for (const region of some) asked.regions.add(region); else asked.isAll = true; askedLater.set(identifier, asked); wakeAll(); }
 const stopped = new Set();                                              // the searches the page wants no more of
 async function searchProfiles(message) {
   const { identifier } = message, started = performance.now(), seconds = () => (performance.now() - started) / 1000, direction = message.direction === "from" ? FROM_PLACE : TO_PLACE, access = accessByRegion(message);
@@ -435,9 +441,14 @@ async function searchProfiles(message) {
     return answer.values;
   }));
   const order = regionsInOrder(message, homes);
+  // message.restWaits: the regions beyond message.firstRegions wait until the page asks for them (theRest), for some or for all.
+  const later = new Set(order); for (const region of message.restWaits ? regionsInOrder({ ...message, onlyRegions: true }, []) : order) later.delete(region);
+  const takeAsked = () => { const asked = askedLater.get(identifier), taken = !asked ? [] : asked.isAll ? [...later] : regionsInOrder({ firstRegions: [...asked.regions], onlyRegions: true }, []).filter((region) => later.has(region)); for (const region of taken) later.delete(region); return taken; };
+  const untilAsked = async (begin) => { while (later.size && !stopped.has(identifier)) { const taken = takeAsked(); if (taken.length) await begin(taken); else await new Promise((resolve) => goOn.push(resolve)); } };
   let ofRegion = joins.size ? null : await afterTable(direction, access, given);
   const doRegion = async (helper, region, isWanted = () => true) => { if (stopped.has(identifier)) return; const answer = await helper.ask({ job: "profiles", part: partOf(region), direction, access: access.get(region) || null, given: ofRegion.get(region) || null, ...(tokens.has(region) ? { token: tokens.get(region) } : {}) }); if (isWanted()) send(region, true, answer); };
-  if (joins.size) await aroundSets(); else await spread(order.slice(), doRegion);
+  if (joins.size) await aroundSets(); else { await spread(order.filter((region) => !later.has(region)), doRegion); await untilAsked((regions) => spread(regions, doRegion)); }
+  askedLater.delete(identifier);
 
   // With sets the table is asked several times, a second or two in all, but hardly any region outside their country gets anything better from
   // the later answers. So the others begin with the first one, and a region that does get better is searched and sent again (the page takes the
@@ -447,13 +458,14 @@ async function searchProfiles(message) {
   async function aroundSets() {
     const late = new Set(message.lateRegions || []), inOrder = (regions) => new Set(regionsInOrder({ firstRegions: regions, onlyRegions: true }, [])), inView = inOrder(message.firstRegions || []), foremost = inOrder((message.firstRegions || []).slice(0, message.foremost || 0)), viewWaits = [...inView].some((region) => joins.has(region) || late.has(region)), waiting = order.filter((region) => !joins.has(region)), used = new Map(), running = new Set(), working = new Map(), improved = new Map();
     const owners = new Set(helpers.length > 1 ? [...joins.keys()].map(helperOfUnit) : []); let isLast = false, failure = null;
-    const isNow = (helper, region) => (isLast ? !owners.has(helper) : !late.has(region) && (foremost.has(region) || !owners.has(helper) && (!viewWaits || inView.has(region))));
+    const failed = (error) => { failure = failure || error; later.clear(); wakeAll(); };                        // nothing waits any longer, so the page is told
+    const isNow = (helper, region) => !later.has(region) && (isLast ? !owners.has(helper) : !late.has(region) && (foremost.has(region) || !owners.has(helper) && (!viewWaits || inView.has(region))));
     const next = (helper) => {
       const at = failure ? -1 : waiting.findIndex((region) => !running.has(region) && isNow(helper, region)); if (at < 0) return;
       const [region] = waiting.splice(at, 1), values = ofRegion.get(region); running.add(region);
       if (!used.has(region)) used.set(region, new Map());
       if (values) keepBetter(used.get(region), values, direction);
-      working.set(helper, doRegion(helper, region, () => !waiting.includes(region)).catch((error) => { failure = failure || error; }).then(() => { running.delete(region); working.delete(helper); fill(); }));
+      working.set(helper, doRegion(helper, region, () => !waiting.includes(region)).catch(failed).then(() => { running.delete(region); working.delete(helper); fill(); }));
     };
     const fill = () => { for (const helper of helpers) if (!working.has(helper)) next(helper); };
     const onTable = (values) => {
@@ -461,13 +473,18 @@ async function searchProfiles(message) {
       for (const [region, list] of values) if (used.has(region)) { const count = keepBetter(new Map(used.get(region)), list, direction); if (count) { improved.set(region, count); if (!waiting.includes(region)) waiting.push(region); } }
       waiting.sort((one, other) => order.indexOf(one) - order.indexOf(other)); fill();
     };
+    // A region asked for while the table is still being asked begins like the others; a joined one after the last answer.
+    const doOwn = (regions) => Promise.all(regions.map((region) => doRegion(helperOfUnit(region), region))), own = order.filter((region) => joins.has(region)), firstOwn = own.filter((region) => !later.has(region)), laterOwn = [];
+    const rest = untilAsked((regions) => { laterOwn.push(...regions.filter((region) => joins.has(region))); fill(); if (isLast) return doOwn(laterOwn.splice(0)); }).catch(failed);
     try {
       const last = await afterTable(direction, access, given, { onTable }); if (!ofRegion) ofRegion = last;             // no station near the place: nothing was asked
       isLast = true;
-      const own = order.filter((region) => joins.has(region)), ofHelper = (helper) => own.filter((region) => helperOfUnit(region) === helper).map((region) => doRegion(helper, region)); fill();
-      await Promise.all([...new Set(own.map(helperOfUnit))].map(async (helper) => { await Promise.all(ofHelper(helper)); owners.delete(helper); fill(); }));
-    } catch (error) { failure = failure || error; }
-    isLast = true; owners.clear(); fill();
+      for (const helper of [...owners]) if (!firstOwn.some((region) => helperOfUnit(region) === helper)) owners.delete(helper);
+      const ofHelper = (helper) => doOwn(firstOwn.filter((region) => helperOfUnit(region) === helper)); fill();
+      await Promise.all([...new Set(firstOwn.map(helperOfUnit))].map(async (helper) => { await ofHelper(helper); owners.delete(helper); fill(); }));
+      await doOwn(laterOwn.splice(0));
+    } catch (error) { failed(error); }
+    isLast = true; owners.clear(); fill(); await rest; fill();
     while (working.size) await Promise.all(working.values());
     if (failure) throw failure;
     if (improved.size) report({ type: "improved", identifier, regions: [...improved].filter(([, count]) => count >= 5).map(([region]) => region) });
@@ -477,7 +494,7 @@ async function searchProfiles(message) {
 }
 
 let earlier = Promise.resolve();
-self.onmessage = (event) => { if (event.data.type === "continue") { if (endPause) endPause(); } else if (event.data.type === "stop") { stopped.add(event.data.identifier); wakeAll(); } else if (event.data.type === "taken") { if (event.data.identifier === currentList) { untaken--; wakeAll(); } } else earlier = earlier.then(() => handle(event.data)); };
+self.onmessage = (event) => { if (event.data.type === "continue") { if (endPause) endPause(); } else if (event.data.type === "theRest") askLater(event.data); else if (event.data.type === "stop") { stopped.add(event.data.identifier); wakeAll(); } else if (event.data.type === "taken") { if (event.data.identifier === currentList) { untaken--; wakeAll(); } } else earlier = earlier.then(() => handle(event.data)); };
 async function handle(message) {
   try { if (message.type === "start") await start(message); else if (message.type === "tiles") await changeTiles(message); else if (message.type === "rest") { for (const helper of helpers) helper.end(); helpers = []; } else if (message.type === "forgetList") lists.delete(message.list); else if (message.type === "calculate") { await wakeHelpers(); await calculate(message); } else if (message.type === "search") { await wakeHelpers(); await (message.places || message.list ? searchList(message) : searchProfiles(message)); } }
   catch (error) { report({ type: "failed", identifier: message.identifier, text: String((error && error.message) || error) }); }
