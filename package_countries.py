@@ -66,9 +66,13 @@ def check_days(folder, built_for, kept=()):
 
 
 def folder_of(country):
-    """A country built here lies in data/; one that was built elsewhere comes with the repository in country-data/."""
+    """A country built here lies in data/; one that was built elsewhere comes with the repository in country-data/. On a published
+    site the delivered folder counts first: what lies in data/ may be an older trial build."""
+    delivered = os.path.join(REPOSITORY, "country-data", country)
+    if "--on-published" in sys.argv and os.path.exists(f"{delivered}/built/stations.bin"):
+        return delivered
     built_here = os.path.join(REPOSITORY, "data", country)
-    return built_here if os.path.exists(f"{built_here}/built/stations.bin") else os.path.join(REPOSITORY, "country-data", country)
+    return built_here if os.path.exists(f"{built_here}/built/stations.bin") else delivered
 
 
 def without_endless_walks(streams):
