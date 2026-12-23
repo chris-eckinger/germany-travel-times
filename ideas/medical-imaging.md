@@ -15,7 +15,7 @@
 | 5c | **Shared day shapes:** a tile keeps its mean and the number of a shape that its neighbours share | method | all 24 hours of a place in about 2 to 3.6 bytes a tile instead of 48, never more than one colour step off; another part of the day 4 to 18 times as fast as today |
 | 5d | **Three areas instead of one number:** within the limit whenever you leave, only at a well-chosen time, never | inspiration, became a view | two pictures made, one with a limit, one without (what a well-chosen time gains); with a limit "well-chosen time" adds about half as many tiles again to what is always within 2 or 3 hours; not tried with visitors |
 | 5e | **Supply areas:** block one main station after the other and see which tiles lose time | method, new view | picture made; from Göttingen 16 stations feed 78% of the tiles, 18% of those hang on two; 1.5 to 2 seconds per station here; not tried with visitors |
-| 5f | **A small town in a large tile:** start the walk of a large tile where its residents are, not at its centre | method | middle error 0.8 to 1.1 instead of 2.2 to 2.8 minutes, 9 of 10 tiles within 3 instead of 7 to 8; costs the visitor nothing; needs new walks for the large tiles |
+| 5f | **A small town in a large tile:** start the walk of a large tile where its residents are, not at its centre | method | middle error 0.8 to 1.1 instead of 2.2 to 2.8 minutes, 9 of 10 tiles within 3 instead of 7 to 8; costs the visitor nothing. **Dropped by the owner**, who sees no gain in it |
 | 6 | Few hours, few numbers, average body, double reading | methods | four failures or near misses, below |
 
 Unless noted: Germany, Monday-Thursday, "Overall" without the night, colours = the page's steps, every 81st tile (19,989).
@@ -402,6 +402,8 @@ From Göttingen, Monday-Thursday, leaving 6 to 20 h, 16 main stations, 19,989 ti
 - [Planning-free territory mapping in patients](https://doi.org/10.1177/0271678X16657573) (2017) and [its reproducibility](https://doi.org/10.3174/ajnr.A2410) (2012): a fixed set of measurements for everybody works. Here: the same 16 stations for every place.
 
 ## 5f. A small town in a large tile
+
+**Decided: not wanted.** The owner had looked at the start of the walk before and sees no gain in moving it. Kept as a measurement only.
 
 **Principle.** In a PET scan a small tumour is blurred with the healthy tissue around it when it is not much larger than a picture point, so its value comes out wrong ("partial volume"). The cure is to use a second, sharper picture that shows where the small thing sits.
 
