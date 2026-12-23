@@ -7,7 +7,7 @@ Programs: `trials/rules/`. All figures: published site of 23 December 2026, Germ
 ## Results in short
 
 1. **Neighbouring tiles: a real gap in the lists of walks.** Many tiles take far longer than the tile beside them plus the walk there. A remedy was tried and removes about 60% of it.
-2. **Both directions: two rare weaknesses of the search**, one known, one new. Small effect.
+2. **Both directions: the rule finds a rare weakness of the search**, already known and counted. Small effect.
 3. **Three more rules hold** everywhere they were tried.
 
 ## 1. No tile may take longer than its neighbour plus the walk there
@@ -51,13 +51,13 @@ A tile takes over stops of the tiles beside it, by the walk over the common stop
 "From here to B" and "to B from here" must give the same time. `checks/symmetry.mjs` tests this with 24,000 values and finds nothing. With 1.6 million values (pairs of stations, six samples, two of them with the D-Ticket only) 40 differ, 39 of them by 1 minute and one by 2. 31 of the 40 end at the same stop. A plain search that shares no code with the engine says who is wrong:
 
 - **"From the place", known:** an arrival can be some seconds late, because arrivals are sorted by the moment one is ready to change. The rule finds this kind on the published site as well.
-- **"To the place", new:** whoever starts at a stop can lose a departure. Departures are sorted by the moment one must be ready to *change*. A tram that leaves 30 seconds after a bus needs 30 seconds more for changing, so both have the same moment, and only the bus is kept if it arrives earlier. But whoever starts at the stop needs no change and would still catch the tram.
+- **"To the place", the same weakness at the other end:** whoever starts at a stop can lose a departure. Departures are sorted by the moment one must be ready to *change*. A tram that leaves 30 seconds after a bus needs 30 seconds more for changing, so both have the same moment, and only the bus is kept if it arrives earlier. But whoever starts at the stop needs no change and would still catch the tram.
   - Real case, Monday to Thursday: station 22658 to station 22726, start at 3:40. Right is arrival 4:18:30, the engine says 4:41:50. The hour's mean is 44 instead of 42 minutes.
   - Made-up case: `trials/rules/lost_departure.c`, right 2000, the engine says 5600.
   - The loss lasts only for the seconds between the two departures, but then costs the wait for the next vehicle. So it matters most where little runs.
 - Both only make times longer, never shorter.
 
-**A cure would be** to drop a departure only when another one is at least as good for changing *and* for starting. That keeps more departures, so it costs time in the search; not tried. At 40 of 1.6 million values it is not urgent.
+**Already known.** `trials/first-boarding/` (branch claude/research-search) described this weakness earlier the same day, counted it over 18 countries (0.0012 to 0.0025% of the hourly values, 1 in 3 million in another colour) and tried a cure in both directions: dropped departures go into a small second list that only the tile step reads. Price there: 0.04% more pairs, no measurable time. So nothing new here, but a good test of the rule: it finds the weakness without knowing of it, in 6 of 6 samples. After the cure this rule should be run between tiles; between stations it only passes if the second lists are read there too.
 
 ## 3. Rules that hold
 
