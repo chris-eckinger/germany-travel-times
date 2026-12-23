@@ -113,8 +113,11 @@ Together 50 minutes by these figures, with handing over about 75. Where only few
 **A set whose trips cross regions (FlixBus):** not built yet. A second file of the shared table would not keep it apart: half of every crossing ride lies in the region files (`put(reg, ...)` in `build.cpp`). So it goes in as one more country without tiles: stations, four days,
 and a link with each country (station pairs, walks). The shared table and the search then carry it as they are. Its rides then lie in the same files as those of the countries.
 
-**Licences, open:** a region file holds timetables and walks (ODbL) together, and the shared table holds all countries. Slovenia's timetable is CC BY-SA 4.0 and by the decision of 23 December stays in files apart from the walking tables. Region 5 of the cut
-(5,335 Slovenian stations, about 30,900 others) and the shared tables do not keep to that.
+**Licences, open:** the region files hold timetables and walks (OpenStreetMap, ODbL) together. That goes against two decisions of 23 December:
+- Slovenia (CC BY-SA 4.0, to stay apart from the walking tables): lies wholly in region 5, together with German and other stations, walks and 3 to 6 rides a day of the French timetable (ODbL). The shared tables hold no ride of the Slovenian timetable (counted for both tickets, all four days).
+- Paris and Lyon (Licence Mobilites, never in one file with ODbL data): their two region files (`regions-set-paris-lyon-00`, `-01`) hold the walks between their stops as well.
+Way out, not built: the three walk sections (`foot_n`, `foot_to`, `foot_sec`) in a file of their own per region file, put together in the browser before the engine gets them. About 4.3 of 25 MB move, the sum stays about the same, and there is one request more per region file. The marks stay as they are.
+What it leaves: the few French rides in region 5.
 
 Limits: at most 1,000,000 stations per region (now 50,666, with 19 countries 64,521 in Finland; the page numbers them with 16 bits up to 65,536 and with 32 above) and 255 regions, checked by `part2.py` and `build.cpp`. The engine's limit of 1,048,576 stations does not matter here, since an engine
 holds one region. No walk may cross a cut: stations connected by walks form a group, and a group that is cut moves as a whole into the region with most of its rides (now 6 groups, 6 stations).
