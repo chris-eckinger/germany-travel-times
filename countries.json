@@ -563,6 +563,7 @@
    "notes": [
     "Inneholder data under Norsk lisens for offentlige data (NLOD) tilgjengeliggjort av Entur AS. The data was changed: double trips are left out, a few impossible times are corrected and travel times are calculated from it.",
     "Svalbard and Jan Mayen are left out.",
+    "Some buses and boats run only when booked in advance.",
     "“D-Ticket only” counts nothing in Norway."
    ],
    "walking_options": "--island-component-nodes 10",
