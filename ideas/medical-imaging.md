@@ -778,7 +778,7 @@ Mock-up: two pictures of the public page (from Göttingen, Monday to Thursday), 
 - It helps only close up; far out there are no streets to see.
 - Shown to nobody.
 
-**Seen on the way:** in the page of 23 December short pieces of main roads lie bright yellow *on top of* the colours (left picture, on the B 27 and the B 3). They look like the bridges: the colours are put below the first label layer, and the street map seems to draw its bridges after that one. Passed on.
+**Seen on the way:** in the page of 23 December short pieces of main roads lie bright yellow *on top of* the colours (left picture, on the B 27 and the B 3). They are the bridges. `web/mapview.js` puts the colours below the first label layer, which in this street map is the arrow for one-way streets; 20 bridge layers, the buildings and the borders come after it. Putting the colours below the layer that follows the last `bridge_` layer would cover the bridges and leave buildings and borders as they are. Not tried. Passed on.
 
 ## 6. Tried and dropped
 
