@@ -605,7 +605,8 @@ As a film: [spread.gif](astro-physics/spread.gif) (put together from single pict
 - **It cannot mislead:** only finished maps are kept. The button is there only when the old picture covers the whole view; it goes away when the map is moved too far and comes back with it. While it is held, the minutes of idea 16 and the marks of the places are hidden, because they belong to the present map.
 - Steps of a dragged slider do not count as a change.
 - **Checked** at phone size: day, direction, filter, dragged slider, moving away and back, keyboard; the map after letting go is equal pixel for pixel. With ideas 15, 16, 17 and 19 switched on at the same time.
-- **Not checked:** a change of places, laptop size, a real phone. The swap took 0.2 to 0.4 s here without a graphics chip; it should be quicker with one.
+- Also a place added, at laptop size ("Before: 1 place").
+- **Not checked:** a real phone. The swap took 0.2 to 0.4 s here without a graphics chip; it should be quicker with one.
 
 **Where the comparison breaks down.** On the photographic plates one dot moves before a still background. Here whole areas change at once, so the eye gets "less everywhere" at a glance, but not how many minutes. That is what the comparison with a tile is for.
 
