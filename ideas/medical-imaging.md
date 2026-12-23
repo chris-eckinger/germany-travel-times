@@ -30,6 +30,7 @@
 | 5r | **A peephole through the colours:** hold a spot, and the streets below stand clear | method, suggestion | mock-up from the real page: street names of the background nearly vanish under the colours, inside the hole they are as clear as on a street map; no calculation |
 | 5s | **The best-connected tile stands for its group:** zoomed out, good spots are no longer overlooked | method, measured | of the areas with a really good tile the zoomed-out map shows 13 to 23% today, 92 to 100% with a stand-in fixed beforehand; price: land within an hour of one place looks 1.6 times its size (today 0.96) |
 | 5t | **A railway line pulled straight:** the travel time as a mountain profile, every station a valley | method, picture, suggestion | Göttingen to Basel, 570 km: 33% of the way is over half an hour slower than some point farther on; one sees at once that farther can be quicker |
+| 5u | **"Better like this, or like this?"** One question between two towns instead of a setting for fairness | method, tested by calculation, suggestion | between "only the average" and "only the longest trip" there are usually just 2 places to choose from; showing both, the better one is on average 0.5 to 2 minutes from the best for the group's wish, the best average alone 5 to 32 |
 | 6 | Few hours, few numbers, average body, double reading | methods | four failures or near misses, below |
 
 Unless noted: Germany, Monday-Thursday, "Overall" without the night, colours = the page's steps, every 81st tile (19,989).
@@ -884,6 +885,45 @@ The lower strip (the same map, 20 km to each side) adds little and is hard to re
 
 **Where it breaks down.** One line, one place. The profile takes the best tile within 1 km of the track, so it is a little kinder than the map. The way follows the stops of slow trains; fast lines with tunnels of their own (Kassel to Fulda) are not what is drawn, though the times use them. Shown to nobody.
 
+## 5u. "Better like this, or like this?"
+
+**Principle.** The optician never asks how many dioptres you want. You look through two lenses and say which is better, and after a few such questions the glasses fit. Nobody has to know what a dioptre is.
+
+**Sources (from PubMed, abstracts only)**
+- [King-Smith and others 1994](https://doi.org/10.1016/0042-6989(94)90039-6): eyesight thresholds found with few questions, each chosen from all answers so far.
+- [Vaisberg and others 2021](https://doi.org/10.1177/2331216521989900): 22 people set their hearing aid by comparing pairs, each question following from the answer before. Their wishes differed considerably from person to person, and from the standard setting for music.
+- [Herrlin and others 2026](https://doi.org/10.1080/14992027.2025.2588295): 27 people, two hearing-aid programs in real conversations. For a single person only the comparison of pairs showed a difference, marks did not.
+
+**Here (a method, a suggestion).** How much fairness does a group want? Today's trials answer with a second map and a figure in per cent. The optician's way: show the two towns and what each person gets, and let the group say which.
+
+| Aachen, Berlin, Munich, Hamburg | average | Aachen | Berlin | Munich | Hamburg |
+|---|---|---|---|---|---|
+| Erfurt | 3:35 | **5:27** | 2:00 | 2:47 | 4:06 |
+| Fulda | 3:43 | 4:06 | 3:49 | 3:33 | 3:25 |
+
+| Berlin, Hamburg, Munich | average | Berlin | Hamburg | Munich |
+|---|---|---|---|---|
+| Berlin | 2:16 | 0:06 | 2:12 | **4:31** |
+| Halle (Saale) | 2:52 | 1:31 | **3:44** | 3:20 |
+
+**Test** (`this_or_that.py`). 1,000 random groups each of 3, 4 and 6 from 47 cities; 4,000 possible places; from the cities, Monday to Thursday, "Overall".
+
+- **There is little to choose.** Slide from "only the average counts" to "only the longest trip counts": in 13 to 17% of the groups the best place never changes, in 46 to 52% there are two, in 26 to 30% three, in 8 to 10% more.
+- **The two are really different:** about 120 km apart. The second one costs 23 to 27 minutes more on average and takes 46 to 52 off the longest trip.
+- **One question is nearly enough.** Minutes worse than the best place for the group's own wish, on average (in brackets: 9 in 10 groups stay under). The wishes are of kinds the question knows nothing about:
+
+| The group's wish | best average | best longest trip | the better of the two |
+|---|---|---|---|
+| long trips count more (squares) | 5 to 8 (up to 26) | 9 to 15 (up to 37) | 1 (up to 5) |
+| "Short and fair" | 8 to 11 (up to 33) | 4 to 13 (up to 35) | 1 (up to 5) |
+| the two longest trips count | 11 to 32 (up to 74) | 5 to 6 (up to 18) | 2 (up to 8) |
+
+- With mistakes in the answers (a difference of 10 minutes is judged the wrong way round once in five times) a second question helps a little, a third hardly.
+
+**What it would be:** no new map and no new setting. For several places, two lines in the card: "Quickest on average: Erfurt. Shortest longest trip: Fulda", with each person's time. Tapping one goes there. No new search; the list of well-connected tiles (5s) would find both at once.
+
+**Where it breaks down.** Hard limits ("nobody over 4 hours") are not served: there the better of the two could still be far off (`fair-division`, section 27, does that). The wishes are invented, nobody was asked. Where one person has to agree, a comparison may feel like a vote against somebody. Only squares of 5 km with many residents were possible places. For homes the question would be a different one.
+
 ## 6. Tried and dropped
 
 - **One number between average and longest trip** (`equal_dose.py`; "equivalent uniform dose" in radiotherapy, the power mean). Works, but is no news: `ideas/fair-division.md` (section 3) has shown that squaring leads to nearly the same places as "Short and fair". Left over: for large groups squaring does little (20 people: 10% of what is possible for the longest trip), the fourth power more (58%, for 15 minutes on average).
@@ -981,6 +1021,8 @@ Searched in English, Chinese (few-view CT with an earlier picture as the base: f
 | Scans that decide while they run what to measure next | 15 titles of 2025 and 2026 (list) | nothing new: "stop when it is enough" is with the session on fair division, the order of a long list with astronomy and in 5b |
 | Remembered pain (the worst moment and the end count) | one search, no hit | open; the engine does not know the parts of a trip |
 | Timing of contrast agents (a small test shot first) | one search, no hit used | open |
+| Eye tests and hearing aids: finding a setting by comparing pairs | three searches, six abstracts | idea 5u |
+| Remembered pain, second search; bottlenecks in vessels; keyhole pictures in MRI | one search each, no hit used | nothing new; speed by order in memory is done elsewhere (no gain) |
 | Window settings at the CT | one round, two abstracts, one search in Chinese (nothing) | idea 5p |
 | Colour maps of blood flow | one search | hint only: [narrowing the colour range](https://doi.org/10.1179/016164107x158956) until the healthy half looks even (2007, abstract) |
 | Preliminary reports that change later | one search | hint only: [a program that shows trainees what changed](https://doi.org/10.1007/s10278-015-9840-2) between first and final report (2015, title only) |
