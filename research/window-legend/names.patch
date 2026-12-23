@@ -65,6 +65,15 @@
  }
  function placesChanged() { heldBack = false; persist(); renderPlaces(); renderLists(); renderMarkers(); refreshValues(); outlinesOfPlaces().then(() => { renderPlaces(); renderSelection(); }).catch(() => { /* without outlines a place has no country */ }); }
  
+@@ -795,7 +816,7 @@
+     return lines.concat("<span class=\"eachTime\">" + each.map((entry) => { const isKnown = entry.minutes === entry.minutes;
+       const own = isComparing() && tile !== here.tile ? entry.minutes - regionMap.timeAt(keyOf(entry.job), here.tile, parts) : NaN;
+       if (own === own) return "<span class=\"eachName\">" + escapeText(nameOfJob(entry.job)) + "</span> <span class=\"eachMinutes\">" + minutesText(entry.minutes) + "</span> <span class=\"eachDifference\">" + quickerOrSlower(own) + "</span>";
+-      return "<span class=\"eachName\">" + escapeText(nameOfJob(entry.job)) + (entry.job.weight !== 1 ? " · weight " + entry.job.weight : "") + "</span> <span class=\"eachBar\"><i style=\"width:" + (isKnown ? Math.max(2, 100 * entry.minutes / most) : 100).toFixed(0) + "%;background:" + (isKnown ? colourOf(entry.minutes) : NO_CONNECTION_COLOUR) + "\"></i></span> <span class=\"eachMinutes\">" + minutesText(entry.minutes) + "</span>"; }).join(" ") + "</span>");
++      return "<span class=\"eachName\">" + escapeText(nameOfJob(entry.job)) + (entry.job.weight !== 1 ? " · weight " + entry.job.weight : "") + "</span> <span class=\"eachBar\"><i style=\"width:" + (isKnown ? Math.max(2, 100 * entry.minutes / most) : 100).toFixed(0) + "%;background:" + (!isKnown ? NO_CONNECTION_COLOUR : showsWindow() ? "var(--muted)" : colourOf(entry.minutes)) + "\"></i></span> <span class=\"eachMinutes\">" + minutesText(entry.minutes) + "</span>"; }).join(" ") + "</span>");
+   }
+   const hours = many && !detailed ? null : counted.map((job) => regionMap.hoursAt(keyOf(job), tile, !detailed));
+   if (!hours || hours.some((hoursOfPlace) => !hoursOfPlace)) { if (counted.length > 1) lines.push("weighted mean over " + counted.length + " places"); return lines; }
 @@ -1186,7 +1207,7 @@
      onSelect: (latitude, longitude) => { if (tiles) selectPoint(latitude, longitude, "", false); },
      onPoint: (latitude, longitude, x, y) => { if (tiles) showTooltip(latitude, longitude, x, y); },
@@ -102,7 +111,7 @@
 +  function drawSummits() {
 +    for (const { colour } of summitRows) if (!map.hasImage("summit-" + colour)) map.addImage("summit-" + colour, dotImage(colour), { pixelRatio: 2 });
 +    const places = markerPlaces.map((place) => map.project([place.longitude, place.latitude]));
-+    summitData = { type: "FeatureCollection", features: summitRows.filter((row) => { const at = map.project([row.longitude, row.latitude]); return !places.some((place) => Math.hypot(place.x - at.x, place.y - at.y) < 24); }).map(({ latitude, longitude, text, rank, name, colour }) => ({ type: "Feature", properties: { text, rank, name, dot: "summit-" + colour }, geometry: { type: "Point", coordinates: [longitude, latitude] } })) };
++    summitData = { type: "FeatureCollection", features: summitRows.filter((row) => { const at = map.project([row.longitude, row.latitude]); return !places.some((place) => Math.hypot(place.x - at.x, place.y - at.y) < 24); }).map(({ latitude, longitude, text, rank, name, colour }) => ({ type: "Feature", properties: { text, rank, name, latitude, longitude, dot: "summit-" + colour }, geometry: { type: "Point", coordinates: [longitude, latitude] } })) };
 +    const source = map.getSource("summits"); if (source) source.setData(summitData);
 +  }
 +  // Above the background map's names of towns, below those of countries: dot, name and minutes come as one, and the background's own name of that town gives way.
@@ -121,7 +130,26 @@
    map.once("load", foldCredits);
  
    // The background map. The page works without it, so a failure only switches the note on.
-@@ -364,6 +388,14 @@
+@@ -136,7 +160,17 @@
+     } catch (error) { handlers.onBackground(false); } finally { clearTimeout(timer); }
+   })();
+ 
+-  map.on("click", (event) => handlers.onSelect(event.lngLat.lat, event.lngLat.lng));
++  // While the map is zoomed out, a tap on a town with its time, or on the ring of a place of the visitor, means exactly that one: a finger covers many
++  // tiles there, and the card of a neighbour would tell another time than the one that was tapped.
++  function namedAt(point) {
++    if (!point || !map.getLayer("summit-minutes") || map.getZoom() >= settings.placeDotZoom) return null;
++    // Of the visitor's places only the ring counts: with all of Europe in view its name can lie over another town.
++    const [ring] = placeDotData.features.map(({ properties }) => { const at = map.project([properties.longitude, properties.latitude]); return { properties, away: Math.hypot(at.x - point.x, at.y - point.y) }; }).filter(({ away }) => away <= 14).sort((one, other) => one.away - other.away);
++    if (ring) return ring.properties;
++    const [found] = map.queryRenderedFeatures(point, { layers: ["summit-minutes"] });
++    return found ? found.properties : null;
++  }
++  map.on("click", (event) => { const named = namedAt(event.point); if (named) handlers.onSelect(named.latitude, named.longitude); else handlers.onSelect(event.lngLat.lat, event.lngLat.lng); });
+   // After a tap the browser also sends a mousemove, which does not say that it comes from a finger: the card of the tile is enough there.
+   let touchedAt = -Infinity;
+   for (const name of ["touchstart", "touchend"]) map.getContainer().addEventListener(name, () => { touchedAt = performance.now(); }, { capture: true, passive: true });
+@@ -364,6 +398,14 @@
        const source = map.getSource("selection"); if (source) source.setData(selectionData);
      },
      // The name under the tile everything is compared with; null takes it away.
@@ -136,14 +164,14 @@
      setHere(spot) {
        if (hereMarker) { hereMarker.remove(); hereMarker = null; }
        if (!spot) return;
-@@ -382,8 +414,8 @@
+@@ -382,8 +424,8 @@
      setGroundIsGrey(isGrey) { if (groundIsGrey === isGrey) return; groundIsGrey = isGrey; if (map.getSource("hexagons")) paintGround(); },
      setPlaceDots(places) {
        const isMany = places.length > 12;
 -      placeDotData = { type: "FeatureCollection", features: places.map(({ point: [latitude, longitude], name }) => ({ type: "Feature", geometry: { type: "Point", coordinates: [longitude, latitude] },
 -        properties: { name: name.length > 24 ? name.slice(0, 23).trimEnd() + "…" : name, size: isMany ? 0.5 : 1, room: isMany ? 2 : 14, letters: isMany ? 11 : 13 } })) };
 +      placeDotData = { type: "FeatureCollection", features: places.map(({ point: [latitude, longitude], name, time = "" }) => ({ type: "Feature", geometry: { type: "Point", coordinates: [longitude, latitude] },
-+        properties: { name: name.length > 24 ? name.slice(0, 23).trimEnd() + "…" : name, time: time && "\n" + time, size: isMany ? 0.5 : 1, room: isMany ? 2 : 14, letters: isMany ? 11 : 13 } })) };
++        properties: { name: name.length > 24 ? name.slice(0, 23).trimEnd() + "…" : name, time: time && "\n" + time, latitude, longitude, size: isMany ? 0.5 : 1, room: isMany ? 2 : 14, letters: isMany ? 11 : 13 } })) };
        const source = map.getSource("place-dots"); if (source) source.setData(placeDotData);
      },
      // The colour of ring, stem, badge and traced outline.
@@ -278,6 +306,17 @@
    { key: "dots", label: "Your places when zoomed out", options: [{ key: "off", label: "No mark" }, { key: "on", label: "A dot" }], default: "off", look: "Zoom out until all of Germany is in view: can you see where your places are?" },
    { key: "legendwords", label: "Words of the legend", options: [{ key: "now", label: "As now" }, { key: "clearer", label: "Clearer" }], default: "now", look: "Does the legend say whose time the colours show, and what land without colour means?" },
    { key: "ground", label: "Land when zoomed out", options: [{ key: "green", label: "As now" }, { key: "grey", label: "Grey" }], default: "green", look: "Zoom out: do countries without travel times still look as if they had a colour?" },
+--- a/web/style.css
++++ b/web/style.css
+@@ -208,7 +208,7 @@
+ /* On phones the time filter stands under the colours it filters; without values there is nothing to filter. */
+ #legend .filterRow { margin: 6px 0 4px; font-size: 11.5px; }
+ #legend .filterRow.isEmpty { display: none; }
+-/* One row per place, with a bar in the colour of its time. */
++/* One row per place, with a bar in the colour of its time; grey while the map has the colours of trial "window", which mean something else. */
+ .eachTime { display: grid; grid-template-columns: minmax(0, 1fr) 72px auto; gap: 3px 8px; align-items: center; margin: 3px 0; }
+ .eachTime + br { display: none; }
+ .eachName { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 --- a/web/tileworker.js
 +++ b/web/tileworker.js
 @@ -16,7 +16,7 @@

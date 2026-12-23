@@ -214,12 +214,33 @@ It appears with two to twelve places. With one place it would only say "0 min". 
 
 Eight fresh readers (language-model helpers, not people):
 
-- **Found:** two saw the laptop page on "On average" and were told that nobody should have a terribly long journey. Both would press "Longest trip", about 85% sure, and explained it rightly. Small doubt of both: it could mean "show the places with the longest trips". On the phone the switch sits in the closed panel; not tested.
+- **Found:** two saw the laptop page on "On average" and were told that nobody should have a terribly long journey. Both would press "Longest trip", about 85% sure, and explained it rightly. Small doubt of both: it could mean "show the places with the longest trips". For the phone see the next section.
 - **Understood:** all five who saw the map with "Longest trip" read it rightly and proposed Fulda. All say that the heading of the legend made the difference; at first glance they took the number for an ordinary travel time.
 - **Changed: the words over the bar.** "shortest" right under "Longest trip" read like a contradiction (both readers). "best … longer" was no pair of opposites (both). **"best … worse"** was read without trouble (one reader). "On average" keeps "shortest … longer".
 - **Tried and taken back:** no time at an own place that is out of the question, such as Berlin's 7 h 38. The first wrong guess stayed, and both readers missed the times ("I can't tell how much worse").
 
 **Still open:** the first glance. Every number on the map could be taken for one journey until the heading is read.
+
+## On the phone, and the card after a tap
+
+![Phone: the closed panel, the open panel, the card after a tap on Fulda on average and with the longest trip](window-legend/phone-steps.jpg)
+
+Five fresh readers (language-model helpers, not people).
+
+- **Found on the phone too** (two readers). Both would first press the bar at the bottom (75 to 80% sure) and there "Longest trip" (90%). Both note that the closed bar names only places and days, nothing about average or longest.
+- **The card is understood** (three readers). All explain its lines rightly and name who travels longest and shortest: Dresden 4 h 18, Hamburg 3 h 25. This answers the question almost every reader had asked: who travels how long?
+
+**Two faults found and repaired in the patch:**
+
+- **The tapped town and its card did not agree.** A tap on "Fulda 3 h 50" opened a neighbouring tile with 3 h 59, because a finger covers many tiles there. While zoomed out, a tap on a town with its time now opens exactly that tile. Of the visitor's own places only the ring counts: with all of Europe in view, the name "Berlin" lay over Hamburg and caught its taps.
+- **The bars in the card contradicted the map.** They kept the ordinary colours, so Fulda was "best" on the map and dark red in the card. In this view they are now grey; one reader read them rightly by their length.
+
+**For whoever decides on the card (its words were not touched):**
+
+- "Add as place" is the big button, but someone who has found a meeting place does not want a sixth start. All three say so.
+- "3 h 50 by day" stands over "Day 3 h 44" (one reader).
+- The residents of the tile and the note about Delmenhorst seem out of place to all three.
+- With "Longest trip", Dresden has 4 h 18 in the card (from Dresden to Fulda) and 8 h 48 on the map (the longest trip to Dresden). Right, but one reader found it contradictory.
 
 ## How to try it
 
