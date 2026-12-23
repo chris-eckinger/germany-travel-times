@@ -1,4 +1,4 @@
-"""Puts the trial "minutes at places that stand out" into a folder of the page: python3 -I summit_minutes.py <folder with main.js>.
+"""Puts the trial "minutes at places that stand out" into a folder of the page: python3 -I summit_minutes.py <folder with main.js> [without-dots].
 The files s.bin, s-set-*.bin and summits.json come from build_summits.mjs. Fits docs/trial of 527a2ae and docs/page of 29edef6, with or without waiting_colours.py."""
 import sys, os
 folder = sys.argv[1]
@@ -107,5 +107,9 @@ function renderSummits() {
 }
 '''),
   ("regionMap.moved(); drawHexagons(false); }", "regionMap.moved(); drawHexagons(false); renderSummits(); }")])]
+if "without-dots" in sys.argv[2:]:      # name and minutes alone, in the middle of the spot
+    for old, new in [('"icon-image": ["get", "dot"], "icon-padding": 1, ', ""), ('["bottom", [0, -0.55], "top", [0, 0.55], "left", [0.7, 0], "right", [-0.7, 0]]', '["center", [0, 0]]')]:
+        assert sum(text.count(old) for _, text in results) == 1, old
+        results = [(name, text.replace(old, new)) for name, text in results]
 for name, text in results: open(os.path.join(folder, name), "w", encoding="utf-8").write(text)
 print("changed:", ", ".join(name for name, _ in results))
