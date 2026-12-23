@@ -41,7 +41,7 @@ Thursday 7, Friday 8, Saturday 2, Sunday 3 January 2027 for all three. `prep/che
 
 ## Gaps
 
-- **City buses and trams of Daugavpils, Liepāja, Rēzekne, Jelgava, Jūrmala, Jēkabpils, Valmiera and Ventspils.** Their timetable files exist, but none states a licence, so nothing made from them is here. About 4,000 trips on a weekday. Trains and regional buses serve these cities. When the licences are clear: set `cleared` in `countries/finland-baltics/sources.json` and build again.
+- **City buses and trams of Daugavpils, Liepāja, Rēzekne, Jelgava, Jūrmala, Jēkabpils, Valmiera and Ventspils.** Their timetable files exist, but none states a licence, so nothing made from them is here. Trains and regional buses serve these cities. When the licences are clear: set `cleared` in `countries/finland-baltics/sources.json` and build again.
 - **Beyond the border.** The trains to Vilnius end at the border station Turmantas ("Turmanta"), those to Tallinn and Tartu at Valga, because the operator's file ends there. The rest must come from the neighbours' files. Estonia's file has the Tartu–Rīga train right through, so the joining must not count it twice.
 - Buses to the border have points named "Lietuvas robeža" and "Igaunijas robeža" (border), which are no real stops. They lie at the border, where they should.
 - International coaches and ferries (Ventspils–Nynäshamn, Liepāja–Travemünde) are in no cleared source.
