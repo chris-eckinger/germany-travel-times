@@ -55,4 +55,17 @@ Trips of a December weekday against the sample day in January, then against the 
 | Night trains Aberdeen and Fort William to London | operator's description | not whole: the through coaches end in Edinburgh |
 | Holyhead–Dublin | Stena Line's check-in rule (40 minutes) | the map changes from train to ship in 5 minutes |
 
-Not compared: ScotRail and LNER (both refuse automated access), CalMac, London, bus lines against printed timetables.
+| Victoria line, Brixton–Walthamstow Central | Transport for London, open timetable | Mon–Thu 500 on the map, 499 published; Saturday 493 of 493; Sunday 405 and 402 (three after midnight) |
+
+Not compared: ScotRail and LNER (both refuse automated access), CalMac, bus lines against printed timetables.
+
+## France (weekday 7 January 2027)
+
+| Trips | Source | Result |
+|---|---|---|
+| Trenitalia Paris–Lyon–Marseille and Paris–Modane | the operator's open file, times in UTC | 18 trains; the times looked at are on the French clock |
+| All trains and coaches of SNCF's file | the open file | 10,859 of 10,859 on the map; no line thinner than on 21 January |
+| Paris–Nice, Strasbourg–Colmar, Nice–Tende | none, plausibility only | plausible |
+
+Not compared: Trenitalia France and the regional rail sheets (both refuse automated access).
+`connections.mjs` does not load the additional set of Paris and Lyon; inside Paris only the page itself can be tested.
