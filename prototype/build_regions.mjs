@@ -53,9 +53,7 @@ function writeContainer(file, streams) {
 }
 const planes = (values, bytes) => { const out = Buffer.alloc(values.length * bytes); for (let plane = 0; plane < bytes; plane++) for (let at = 0; at < values.length; at++) out[plane * values.length + at] = (values[at] >>> (8 * plane)) & 255; return out; };
 const zigzag = (value) => ((value << 1) ^ (value >> 31)) >>> 0;
-const positionOf = (tile) => ((tiles.high[tile] & 0xF) * 4294967296 + tiles.low[tile]) / 32768 / 8;                // digits 4 to 9 (below them 6 unused digits); a tile of resolution 8 has 7 as digit 9
 const positionWithin = (tile) => { const digits = Math.floor(((tiles.high[tile] & 0xF) * 4294967296 + tiles.low[tile]) / 262144); return digits; };   // 18 bits: digits 4 to 9
-void positionOf;
 const isSmall = (tile) => ((tiles.high[tile] >>> 20) & 0xF) === 9;
 
 function blockOf(list, needs) {
