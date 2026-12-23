@@ -152,18 +152,17 @@ export function describeCountries(index, keys, manifest, isFine) {
 
 // How many tiles a country has, and which country (its part) a tile of the page lies in, or null for Germany. Germany's tiles come first.
 export const tileCountOf = ({ isFine, tiles: { coarse, split } }) => (isFine ? coarse.tiles - split.tiles / 7 + split.tiles : coarse.tiles);
-// Whether nothing goes between some of these countries in use (Germany: ""): no chain of links joins them.
-export function areApart(countries, keys) {
-  const wanted = [...new Set(keys)].map((key) => key || HOME), reached = new Set(wanted.slice(0, 1));
-  for (let size = -1; size !== reached.size;) { size = reached.size; for (const link of countries.links) if (link.countries.some((key) => reached.has(key))) link.countries.forEach((key) => reached.add(key)); }
-  return wanted.some((key) => !reached.has(key));
-}
-// The tiles of the countries in use (Germany included) that no chain of links joins to any of these: [{ key, from, to }].
+// The tiles of the countries in use (Germany included) that no chain of links joins to every one of these: [{ key, from, to, others }],
+// others: those of keys they are not joined to.
 export function tileRangesApart(countries, homeCount, keys) {
-  const reached = new Set(keys), joints = [...countries.links, ...(countries.groups || [])], found = [];
-  for (let size = -1; size !== reached.size;) { size = reached.size; for (const joint of joints) if (joint.countries.some((key) => reached.has(key))) joint.countries.forEach((key) => reached.add(key)); }
+  const joints = [...countries.links, ...(countries.groups || [])], found = [];
+  const reachedFrom = new Map(keys.map((key) => {
+    const reached = new Set([key]);
+    for (let size = -1; size !== reached.size;) { size = reached.size; for (const joint of joints) if (joint.countries.some((other) => reached.has(other))) joint.countries.forEach((other) => reached.add(other)); }
+    return [key, reached];
+  }));
   let from = 0;
-  for (const [key, count] of [[HOME, homeCount], ...countries.parts.map((part) => [part.key, tileCountOf(part)])]) { if (!reached.has(key)) found.push({ key, from, to: from + count }); from += count; }
+  for (const [key, count] of [[HOME, homeCount], ...countries.parts.map((part) => [part.key, tileCountOf(part)])]) { const others = keys.filter((other) => !reachedFrom.get(other).has(key)); if (others.length) found.push({ key, from, to: from + count, others }); from += count; }
   return found;
 }
 export function partOfTile(countries, homeCount, tile) {
