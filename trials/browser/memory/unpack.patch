@@ -1,0 +1,14 @@
+diff --git a/web/tileworker.js b/web/tileworker.js
+index c65af0c..98d2a33 100644
+--- a/web/tileworker.js
++++ b/web/tileworker.js
+@@ -182,7 +182,8 @@ async function pack({ place, region, counts, pairs }) {
+   postMessage({ type: "packed", place, region, bytes }, [bytes.buffer]);
+ }
+ async function unpack(packed) {
+-  const buffer = await new Response(new Blob([packed]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).arrayBuffer(), [stations, numbers] = new Uint32Array(buffer, 0, 2), bytes = new Uint8Array(buffer, 8), counts = new Uint32Array(stations), pairs = new Int32Array(numbers);
++  const stream = new DecompressionStream("deflate-raw"), writer = stream.writable.getWriter(); writer.write(packed).catch(() => {}); writer.close().catch(() => {});
++  const buffer = await new Response(stream.readable).arrayBuffer(), [stations, numbers] = new Uint32Array(buffer, 0, 2), bytes = new Uint8Array(buffer, 8), counts = new Uint32Array(stations), pairs = new Int32Array(numbers);
+   release(packed);                                                   // a copy of the page's, made for this message
+   let at = 0, pair = 0;
+   // Numbers of up to 32 bits, seven a byte; the last of five bytes can go beyond the sign bit, which >>> puts right.

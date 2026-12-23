@@ -19,10 +19,18 @@ State: 23 December 2026. No iPhone was at hand. The figures come from WebKit for
 | New page, a945bf6 | 1559-1578-1594 | 1744-1745-1760 |
 
 An empty page takes 281 of that. With three places, 12 s after the change of direction, the three hold 1311, 1159 and 1283 MB (middle values).
-The two pages do not hold the same: the old one has all 1.6 million tiles of its countries, the new one what is in view.
+The two pages do not hold the same: the old one has all 1.6 million tiles of Germany and no other country (seen in the page's state), the new one what is in view, with all 19 countries on. With more countries the old page can only need more; that was not measured.
 Until everything is finished after a change of direction with three places: 18 s (before), 26 and 28 s (new). The first colours come earlier; they were not timed here.
 
 The state before these (0eefa60) reached 1575 with one place and 2213 with three, one round each. The step from 2.2 to 1.65 GB was made in the tiles' own work: searches are packed one after the other, the search is let go early, the workers keep only a few exact tile lists.
+
+## Going back to a view already calculated (1880fc5)
+
+This state lets go of the hours of the view before. Two rounds: highest memory 1485-1504 with one place, 1695-1764 with three. The gain is within the scatter with three places. But going back from Friday to Mon-Thu with three places took 29-31 s instead of 1.3, longer than a new search needs for the tiles in view.
+
+*Cause:* the kept hours are unpacked again, seven regions for each region and place, 50 to 240 ms, while the calculation takes 5 to 10. The packed bytes went through a `Blob`. In WebKit that is slow while the page is busy; alone it costs 1 ms instead of 0.2. That the way leads over the page's main thread is our guess, not checked in WebKit's source.
+
+*Repair:* `unpack.patch` writes the bytes directly into the `DecompressionStream`. Until everything is there again, three places, WebKit: 25-27 s before, **5.4 and 5.7 s** after. Peak unchanged. In Chromium all values of the 84 blocks held by both states are the same, over five steps (open, Friday, back, other direction, back). Holding 40 or 80 unpacked regions instead of 16 did not help.
 
 ## What the memory consists of with no place chosen (0eefa60)
 
