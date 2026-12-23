@@ -73,6 +73,20 @@ So smaller cells help most where there is no search yet. The price: about 156,00
 
 **Size.** One map with one value per hexagon of about 5 km² (77,779 in Germany): 48 kB compressed with 256 levels, 27 kB with 64 (average of 4 anchors). The numbers for all cells would be roughly 200 kB before compression (reckoned, not built). For comparison, the "map in the head" of `ideas/living-navigation.md` had 78 to 80% right with 193 kB. The two cannot be compared directly: that trial used other places and weighed its cells by residents.
 
+**Fourth test: are the values within 100 km ready early?** Yes. In the search by region (`claude/always-on-timetables`) a region is final once it is worked out, whatever is still missing elsewhere: the trips through other regions are already in the shared table. Measured in a browser with 3 helpers, 14 countries, 29 search regions, weekday, 8 ESN places and 8 random points, regions nearest first, files already loaded. Middle of the 16 places, seconds after the start of the search:
+
+| | First region | All within 60 km | All within 100 km | All within 150 km | Everything |
+|---|---|---|---|---|---|
+| "From" | 0.27 | 0.37 | **0.39** | 0.44 | 0.78 |
+| "To" | 0.34 | 0.44 | **0.48** | 0.56 | 0.91 |
+
+The search is only one part of the wait: loading files and working out and drawing tiles are not in these times. The values were compared with the search over the whole timetable for 2 of the 16 places: none too fast, 83 ("to") and 44 ("from") of 79.5 million tile hours slower for one place, none for the other.
+
+**What that means.** The method fits, but once the files are there it bridges only about 0.4 seconds per place on this computer. It would be worth more:
+- on a first visit with a slow connection. The region files are 10.8 MB, the shared table 0.8 MB; the 3 to 9 regions within 100 km are a small part of that. The time saved was not measured;
+- on slow phones (not measured);
+- for lists with many places, where the time adds up (not measured).
+
 **How it could be used**
 - The first colours on opening the page: load one or two maps, show them at once, replace them as the search goes on.
 - Additional places and lists: a rough colouring for each place at once.
@@ -80,7 +94,6 @@ So smaller cells help most where there is no search yet. The price: about 156,00
 
 **What speaks against it**
 - A stored map holds for one kind of day, one set of hours, one ticket choice and one walking speed. Each further combination needs its own maps, or the plain wait of today.
-- "Exact within 100 km" was taken from the full search. Whether a search that only knows the near regions gives these values was not tested. A trip within 100 km can lead through a region farther away.
 - Building: one search per small cell and direction, about 23,000 for Germany. From 1 to 1.8 seconds each with four running at once, that is roughly 2 to 3 hours. For all countries it is far more.
 - Every new timetable makes all maps out of date.
 - It is an approximation. SPEC.md decides whether it may stay on the screen or only bridge the wait.
@@ -176,4 +189,5 @@ The programs are in `ideas/astro-physics/`. They need the Germany inputs that `t
 | `evaluate.py` | Error budget, hours, plain storage |
 | `storage.py` | One byte with limits on the colour steps |
 | `evaluate2.py` | Neighbour maps |
+| `region_times.js` | When everything near a place is final in the search by region. Needs a copy of the page from commit `bfde2e3` with the region files for 14 countries |
 | `anchors.py`, `anchorsize.py` | Ready-made maps: the test (`CELL=7` for the smaller cells) and the size |
