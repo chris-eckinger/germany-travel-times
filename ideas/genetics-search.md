@@ -63,6 +63,17 @@ Time in WebAssembly, one thread, 49 places: Germany 6 + 54 ms; 17 countries (4.6
 
 **How to show ideas 1 and 2** (advice of the session for ideas from music, magic and waiting, from sources, not tried with people; `ideas/perception.md` on `claude/ideas-perception`): show the estimate visibly unfinished, say that exact values follow, give no minutes for a tapped tile until then, and correct once per region instead of place by place.
 
+**If long trips should weigh more** (proposal of the session for ideas from living things: colour by the root of the average squared time): ideas 1 and 2 carry it with one more number per station. With S1 the weighted sum of the times, S2 of their squares, W of the weights and g the walk, a tile's quick value is the smallest S2 + 2 g S1 + W g g. Here each place's time is first averaged over the hours 6 to 22, then squared. One number per station and place; first 3, first 8 and all of the 49 places:
+
+| Tiles in another colour, from / to | Average | Root of squares |
+|---|---|---|
+| Quick picture, 3 places | 9.5 / 5.5% | 8.4 / 5.0% |
+| Quick picture, 8 places | 11.4 / 5.7% | 9.9 / 5.1% |
+| Quick picture, 49 places | 11.3 / 5.5% | 9.7 / 4.9% |
+| 49 places, 8 count double: finished picture + difference (of the squares) | 0.1 / 0.1% | 0.1 / 0.1% |
+
+The best tile was exactly right in all of these quick pictures. The finished picture must then keep its squared sum. Not tried: squaring each hour by itself, places close together, speed.
+
 ## Idea 3: a bound that proves the best meeting place (web search; a literal method)
 
 **Principle.** Per block the best value that anything in it could reach is known. Blocks that cannot beat what has been found are never opened.
