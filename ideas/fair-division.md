@@ -28,6 +28,7 @@ Working note, 23 December 2026. `SPEC.md` ranks above it. Nothing here is on the
 | 18 | **A home that also suits the next job** (better decisions) | method | two people working: 2 minutes more now, 4 to 5 minutes less after one of them changes jobs, next job within an hour 19 to 33% -> 28 to 47%; one person working: hardly anything | suggestion only: one line in the card, "how many people live within an hour" |
 | 19 | **When is everybody there?** (groups in several countries) | method, with a picture | for a weekend, the place with the best average misses "all there on Friday" in 8 to 41% of the groups although another place makes it | suggestion for the owner; needs real arrival times, not the hourly values |
 | 19b | **"Leave at 6: 8 h 24"** beside the average | finding, easy to understand | on long trips the average is 1 to 2 hours above a well chosen departure | suggestion: one more figure per person in the card; the meeting place stays the same |
+| 20 | **How late can you all leave?** (groups in several countries) | method, with a picture | idea 19 without asking for a leaving time: in the middle everybody may leave 43 to 126 minutes later than at the place with the best average | suggestion for the owner, instead of the choice of leaving time in 19 |
 
 **How the field thinks.** First take away what nobody wants. What is left is a matter of opinion, and there people should see who gains and who loses. Fairness is judged over a series of meetings rather than one.
 
@@ -621,6 +622,47 @@ Berlin to Paris: 10.8 h on average, 8.4 h when leaving between 6:00 and 7:00, 14
 - **The meeting place hardly changes:** with best hours instead of averages, the place chosen by the average loses over 15 minutes in 1 to 4% of the groups, over 30 minutes in under 1%. So the colours may stay.
 - **Suggestion:** from about 4 hours on, one more figure per person in the card: "Berlin 10 h 48, leaving at 6: 8 h 24". It comes from the hourly values the page has. No new calculation.
 
+## 20. How late can you all leave?
+
+**Principle.** Section 19 has to ask "when do you leave?", and everyone in a group has a different answer. Turned round, nobody has to be asked: the goal is the same for all ("there on Friday evening"), and the map says how much of the Friday each place leaves. The time shown is that of the person who has to leave first, so it is again the rule of the worst off, but in words people use.
+
+![Left the average, right how late everybody can leave](fair-division/leave_by.jpg)
+
+**Example.** Frankfurt, Amsterdam, Malmö, all there on Friday by 22:00:
+
+| Meeting in | Average (as the map shows it) | Everybody leaves by | Frankfurt | Amsterdam | Malmö |
+|---|---|---|---|---|---|
+| Frankfurt (best average) | 5 h 50 | **11:17** | – | 16:32 | 11:17 |
+| Hamburg | 5 h 58 | **15:26** | 17:59 | 16:02 | 15:26 |
+| Cologne | 6 h 04 | 10:02 | 20:06 | 18:32 | 10:02 |
+
+Eight minutes on the average decide between a day off and half a day off.
+
+**Test** (`weekend.c`, `leave_by.py`; same timetables, 30 cities and 60,000 tiles as section 19, 300 different groups per row, at least three countries each). Middle of the groups, all there by 22:00:
+
+| Group | Best average: leave by | Best place for this: leave by | Later by over 1 h | Costs on the average |
+|---|---|---|---|---|
+| 3 cities within 700 km | 16:10 | 16:53 | 35% | 27 min |
+| 3 within 900 km | 14:17 | 15:26 | 54% | 35 min |
+| 3 within 1,200 km | 12:11 | 14:17 | 61% | 44 min |
+| 5 within 900 km | 13:15 | 14:20 | 55% | 23 min |
+| 5 within 1,200 km | 11:47 | 13:28 | 64% | 36 min |
+
+- **The hour of arrival hardly matters for the choice.** The place chosen for 22:00 is over an hour worse than the best one in 2 to 6% of the groups if they wanted 20:00, and in 7 to 18% if they wanted midnight. So a fixed "Friday by 22:00" may do, with no control at all. The leaving time of section 19 matters more: a place chosen for 16:00 has everybody there over an hour later than need be in 6 to 39% of the groups when they leave at 12:00, and in 20 to 62% when they leave at 18:00.
+- **It says the same as section 19:** "arrives by 22:00 when leaving at 12, 14, 16, 17 or 18" and "can leave at that hour or later" agreed for every city and tile.
+- **"Shortest longest trip" gets close** (middle 14:12 instead of 14:17 for 3 within 1,200 km). For the choice alone that known rule is nearly enough. What is new is the figure: a time of day instead of hours.
+- **In a quarter of the groups, roughly, nothing changes** (20 to 30%): the best average is also the best place for this.
+
+**Would a visitor notice it, and miss it?** My judgement: a group that plans a weekend across borders, yes, because it answers "do I need the day off?". For groups close together no: nearly any time works.
+
+**How small it could be.** One line in the card: "All there Friday by 22:00: leave by 15:26 (first: Malmö)". Or the right-hand picture as one more way to colour the map. No best tile, no list, no question to the visitor.
+
+**What the page would need.** The latest departure from each home that still arrives by 22:00, on the Friday timetable. One number per place and tile. The search meets these departures on its way, but whether they can be kept without slowing it is not measured. The 24 hourly averages are probably not good enough, as in section 19 (not tried here).
+
+**Limits.** As in section 19: main stations as homes, no flights, no Austria, Switzerland, Poland or most of Italy. "Leave by" is the last possible connection, without a spare one if a train is late; the page would have to say "at the latest". The way back is not in it. Shown to nobody yet.
+
+**Sources.** The turn itself is mine, not from a paper. Around it (abstracts only): in 1.5 million Doodle polls the way groups agree on a time differs between countries ([Reinecke and others 2013](https://doi.org/10.1145/2441776.2441784)); early answers steer the result ([Romero and others 2017](https://doi.org/10.1145/3018661.3018725)); those who see earlier answers tick mostly the very popular and the very unpopular times ([Zou and others 2015](https://doi.org/10.1145/2675133.2675273)). To me they speak for not starting with a question to everyone; none of them tested that. **Kind:** method.
+
 ## Looked at and dropped
 
 - **A home for two jobs that keeps other cities in reach.** Couples in Britain with two careers chose well connected places near a motorway junction so as not to have to move again ([Green 1997](https://doi.org/10.1080/00343409750130731), abstract, 30 households). Test (`two_jobs.py`): 55 cities, 120 pairs of jobs 30 to 120 minutes apart; how many *other* cities lie within an hour of the home. At the lowest average 1.08, at the best place up to 5 minutes slower 1.75. But in 95% of pairs the lowest average lies at one of the two jobs, and simply living in the better connected of the two cities already gives 1.65; only 12% of pairs gain anything beyond that. A map for it would say "take the better connected city". Counted are cities of one list, not jobs.
@@ -664,6 +706,8 @@ Sections 1 to 7 and 10 use 18 to 23 stations, mostly of large cities, five of th
 | Mistakes in choosing a home | five abstracts (section 15); four searches | Guo and Peeta 2020 (read in part by the session on reading maps); [Busse and others 2012](https://doi.org/10.3386/w18212) (homes with a pool sell for more in summer) | section 15; mostly known already, so this branch is closed |
 | Choosing between treatments; unknown weights | three abstracts and one method (section 16); three searches | full text of Witteman 2021 (open); "Even swaps" (Hammond and others 1998), trading one good against another | section 16 |
 | Opinion polls, election nights (first colours of long lists) | nothing: three other sessions have tried the same methods (`astro-physics.md` 5, `earth-weather.md` 1 and 1d, `medical-imaging.md` 5b) | | dropped before starting |
+| Bargaining, vetoes, tacit agreement | abstracts: [Heckathorn 1978](https://doi.org/10.1002/bs.3830230204) (two people bargaining end nearer to "equal share of what each could have had" than to the best product), [Filzmoser and Gettinger 2018](https://doi.org/10.1007/s40070-018-0093-4) (crossing out options instead of making offers: in complex cases fewer but better agreements, and less satisfied people), [Barberà and Coelho 2022](https://doi.org/10.1111/1756-2171.12401) (one side names a few, the other picks) | full text of Filzmoser (open, the page did not load for the reader used); Mehta and others 1994, where people meet without talking | "cross out where you do not want to go" is not worth a trial: people liked it less |
+| Agreeing on a time | abstracts: the three Doodle studies of section 20 | Alrawi and others 2016 | section 20 |
 
 **How dry is the field of fair division?** Before section 11 was added, the last searches (mediation, sharing costs, families, meeting points in Chinese and English) brought back known works or nothing on the subject. What stays open is mostly full texts of works whose abstracts point the same way. The one exception was how people who live far apart really meet, which gave idea 10. Seasons and time geography (sections 11 to 13) sharpened older ideas and gave no new map, so this field counts as dry now.
 
@@ -682,3 +726,4 @@ In `fair-division/`; needs `numpy`, `matplotlib`, a C compiler and Playwright.
 9. The next job (section 18): build `workplaces.c` like `last_way.c`, draw homes and workplaces with `draw_jobs.py`, run it with the output name `m` (7 minutes on 4 processors), then `python3 next_job.py <folder>`.
 10. People within an hour (section 18): `people_homes.py`, then `people.c` (built like `workplaces.c`, 6 minutes on 4 processors), then `people_read.py`; the usage is in the first lines of each.
 11. A weekend together (section 19): `dump.mjs` and `wide_engine.py` from `prototype/always-on` (branch `claude/always-on-timetables`) for the timetables, then `weekend_places.py`, `weekend.c` (5 minutes with 3 processes on a computer with 15 GB of memory), `weekend_read.py`, `weekend_formula.py`, `weekend_best_hour.py`, `weekend_picture.py`; the usage is in the first lines of each.
+12. How late can you all leave (section 20): `weekend.c` again with `FRIDAY_ONLY=1` (about a minute; the runs of step 11 write the same file), then `leave_by.py`, and `LEAVE_BY=1` for `weekend_picture.py`.

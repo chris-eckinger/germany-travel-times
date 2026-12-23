@@ -1,4 +1,4 @@
-# Picture: the usual average beside "when is everybody there?". python3 weekend_picture.py <folder of weekend_places.py> <prefix of weekend.c> <folder with the country outlines> <picture> City City City
+# Picture: the usual average beside "when is everybody there?"; with LEAVE_BY=1 beside "how late can you all leave?". python3 weekend_picture.py <folder of weekend_places.py> <prefix of weekend.c> <folder with the country outlines> <picture> City City City
 import sys, json, glob, os; TARGET, WHO, OUT, HOUR = sys.argv[4], sys.argv[5:], sys.argv[3], int(os.environ.get('LEAVE', 16))      # LEAVE: 12, 14, 16, 17 or 18; sys.argv = sys.argv[:3]
 from weekend_read import *
 from scipy.spatial import cKDTree
@@ -26,5 +26,11 @@ def paint(a, v, borders, colours, labels, title, under):
 import matplotlib.patheffects
 fig, ax = plt.subplots(1, 2, figsize=(14, 10.4), facecolor='white')
 paint(ax[0], avg, [300, 360, 420, 480, 600, 720], ['#08306b', '#1f5fa8', '#4f93cf', '#8dbfe6', '#c3dcf1', '#dfe6ec', '#eeeeec'], ['up to 5 h', 'up to 6 h', 'up to 7 h', 'up to 8 h', 'up to 10 h', 'up to 12 h', 'more'], 'Average time for the group', 'As the map shows it today: Monday to Thursday, all times of day')
-paint(ax[1], there, [22, 24, 30, 36], ['#08306b', '#4f93cf', '#f6c67f', '#fbe3bf', '#eeeeec'], ['Friday by 22:00', 'Friday by midnight', 'in the night, by 6:00', 'Saturday by noon', 'later'], 'When is everybody there?', f'Everyone leaves on Friday at {HOUR}:00 or after')
+if os.environ.get('LEAVE_BY'):                         # the picture of section 20: how late can everybody leave?
+    L = load('leave', 3, np.int32)[g][:, :, 1] / 3600; last = L.min(0); hm = lambda h: 'not possible' if h < 0 else f'{int(h)}:{int(h % 1 * 60):02d}'
+    for n in ('Frankfurt', 'Hamburg', 'Berlin', 'Cologne', 'Amsterdam', 'Copenhagen'): i = names.index(n); print(f'{n:11s} all there by 22:00 if everybody leaves by {hm(last[i])}: ' + ', '.join(f'{a} {hm(L[k, i])}' for k, a in enumerate(WHO)))
+    i = last.argmax(); print('latest of all', W[i], hm(last[i]), 'average', round(float(avg[i])))
+    paint(ax[1], -last, [-16, -14, -12, -9, -6], ['#08306b', '#1f5fa8', '#4f93cf', '#8dbfe6', '#c3dcf1', '#eeeeec'], ['16:00 or later', '14:00', '12:00', '9:00', '6:00', 'earlier'], 'How late can you all leave?', 'and still all be there on Friday by 22:00')
+else:
+    paint(ax[1], there, [22, 24, 30, 36], ['#08306b', '#4f93cf', '#f6c67f', '#fbe3bf', '#eeeeec'], ['Friday by 22:00', 'Friday by midnight', 'in the night, by 6:00', 'Saturday by noon', 'later'], 'When is everybody there?', f'Everyone leaves on Friday at {HOUR}:00 or after')
 fig.tight_layout(w_pad=2); fig.savefig(TARGET, dpi=100, pil_kwargs={'quality': 86})
