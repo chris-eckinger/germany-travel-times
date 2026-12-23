@@ -2,7 +2,7 @@
 
 Working note, 23 December 2026. `SPEC.md` ranks above it. Nothing here is on the page. Programs: `trials/quick-list/`, `trials/useless-walks/` and `trials/typing-errors/`.
 
-The second field, testing without knowing the right answer, has its own note: `testing-rules.md`.
+The second field, testing without knowing the right answer, has its own note: `testing-rules.md`. The third, planned against real travel times: `planned-and-real.md`.
 
 **In short**
 - **A changed weight in about 0.13 s instead of a new calculation** (idea 1). Finished picture + a quick estimate of the difference: 99.6 to 99.9% of the tiles in the right colour, for all 17 countries at once, 49 places, 56 MB kept.
