@@ -21,12 +21,14 @@ Written on 23 December 2026 for the travel-time map. All trials: Germany, a week
 | **14. Another day or direction from the map that is there** | Flat field of a camera | **Works for lists.** 0.3 MB per change turn the weekday map of 8 cities into Sunday with 96% right colours instead of 85 to 89%, into the other direction with 95% instead of 88%, without a search |
 | **15. The last picture stays, faded** | Reference pictures of telescopes | **Works, trial ready.** After a change of direction or day the map is no longer empty for 2 to 6 s; the finished picture is the same |
 | **16. Minutes at the summits** | Basins of attraction, prominence | **Works, trial ready.** 9,986 fixed points in all countries carry the exact minutes; tested for Germany, such a list holds 95 to 99% of the places that stand out, from any starting place tried |
+| **17. Press play** | Light echoes of exploding stars | **Works, trial ready.** The time filter runs by itself for six seconds: railway lines shoot ahead, the land between them follows |
 | 6. How firm is the best place? | Look-elsewhere effect | Firm for 4 and more places, shaky for two |
 | 7. Stop where all is settled | Particle triggers | True but no gain yet: a third of the rides can change nothing, skipping them saved no measurable time |
 | 8. Tolerance that grows with distance | Tree codes (Barnes-Hut) | Failed: 7% fewer pairs, no time gained |
 | 9. Noise added before rounding | Sky image compression (fpack) | Failed: no better than plain rounding |
 | 10. Merging stops without a choice | Renormalisation | Failed: only 6.6% of the rides end at such stops |
 | 11. Another order in memory | Peano-Hilbert curve (GADGET-2) | Failed: today's order is already as good |
+| 18. Shared partial results only once | Search for radio bursts | 30% fewer steps, still exact, but far too little time to notice: dropped |
 | 12. Position from the tile's name | Sky maps in hexagon-like trees | Already built on `claude/always-on-tiles` |
 
 ## 1. Ready-made far maps
@@ -525,6 +527,35 @@ To put it in: copy the three files of `astro-physics/summits/` into the folder `
 
 **Limits.** The number is that of the best tile, usually the one at the station; the town around it takes longer. **Long lists show no numbers yet** (seen with 30 places; they are worked out another way). Far out a number can stand without a name, because the background map does not name that town there. New tiles need a new list, made by three programs in about ten minutes; new timetables alone only make it a little less apt, the minutes stay right. "Short and fair" is not on this page, so not tested. No real phone.
 
+## 17. Press play: the map spreads from your place, like a light echo
+
+**In the sky.** When a star explodes, its light runs outwards and lights up dust clouds one after another. A series of pictures shows how far the light has come, and so also the shape of what lies in between.
+
+**Here.** A small play button beside "Show tiles" lets the time filter run by itself, in six seconds from the shortest time to all. Lines of railway shoot ahead, Brussels and Lyon light up long before the villages near Paris, and only then the land in between fills.
+
+![Paris: after 2 h 15, 4 h 45, 9 h, and all](astro-physics/spread.jpg)
+
+As a film: [spread.gif](astro-physics/spread.gif) (put together from single pictures with the times the trial showed them).
+
+- **Nothing new is calculated.** It is today's filter, moved by the page instead of the finger. Every picture is one that the slider can show too, and the time stands beside it.
+- **The clock runs evenly in minutes.** The first version went from slider step to slider step; zoomed out, nothing seemed to happen for half of the time. Now it runs to the time that covers 95% of the regions in view, the rest comes at once.
+- **It ends where it began:** pressing again, a change of direction, or the end brings back the filter as it was; dragging the slider takes over. Pictures before and after are equal pixel for pixel. The half-way state is never stored.
+- **Speed:** the page needs 20 ms per picture at phone size, 88 ms with the processor slowed four times, 49 ms at laptop size. On the test machine, which draws without a graphics chip, that made only 3 to 5 pictures a second. No real phone was tried.
+
+**Where the comparison breaks down.** Light spreads once, from one moment. The times here are means over the hours of the day, so the film is not one journey; it says "within 2 h 15 on average".
+
+**Trial:** `#trials=1&spread=on`. To put it in: `python3 -I spread_play.py <folder of the page>` (29edef6, `docs/page`), also after ideas 15 and 16; run it last. **Inspiration**, and a suggestion for the owner: whether it helps anybody or is only nice to look at was not tested with people. In a [study of an interactive map of the past](https://minds.wisc.edu/bitstreams/ee67a01d-e16f-41e8-9365-73fc8e0f6249/download) (2020, summary only) play and pause were among the controls users found most useful; there the film ran through real time.
+
+## 18. Work out shared partial results only once (not worth building)
+
+**In the sky.** A radio burst arrives later at lower frequencies, by an unknown amount, so thousands of delays are tried. Neighbouring trials add up mostly the same numbers; [ESAM](https://arxiv.org/abs/2412.10678) (2024, full text) keeps every partial sum that occurs twice, for any pattern, and needs about a tenth of the additions with the same result.
+
+**Here.** A tile takes the smallest of "time at the stop + walk" over seven stops. If two stops differ by exactly the same walk for several tiles, because all of them walk through the same junction, the smaller of the two needs to be found only once.
+
+**Counted** (Germany, every 200th block of 128 tiles): 6.95 steps per tile one by one, 4.84 with sharing: 30% fewer, still exact to the second. Rounding the walks to a minute gives hardly more (35%). Radio trials share far more, because they are regular.
+
+**Dropped:** the steps are only a part of the tile step, and that takes about half a second for all of Germany; each block would hold about 100 additional rows (about 70 come from the stops today). A visitor would not notice. Time was not measured, only steps. (`shared_minima.c`)
+
 ## What did not help
 
 - **Stop where all is settled.** A particle detector throws an event away as soon as nothing more can come of it. Here a ride can change nothing once its passengers already have the latest departure that counts. That is true for 36, 28 and 37% of the rides (3 places), and for 9 of 10 rides after 38 hours. A one-line check gave the same values but no measurable gain in time. A gain would need whole regions that stop at once. Not built.
@@ -598,6 +629,10 @@ To put it in: copy the three files of `astro-physics/summits/` into the folder `
 | Flat fields | 18 works with it in the title and 12 found by content, short summaries only, except [dark-sky flats](https://arxiv.org/abs/2504.14914) (main parts) and [surveys that calibrate themselves](https://arxiv.org/abs/1203.6255) (full text); of the work on changing skies 14 short summaries, for example [ZAP](https://arxiv.org/abs/1602.08037). Their references are not followed yet | idea 14; the templates failed. The paper takes the middle value of 90 pictures and shows the trap: if the pictures do not differ enough, their own light ends up in the pattern |
 | Planning of sky surveys | two read (the second on [short-term planning at Paranal](https://arxiv.org/abs/2407.16049)), about 25 found, among them three on survey planning from China (2301.07860, 2312.03421, 2410.09881, short summaries only) | order of work: confirmed, known already. The rest is about weather forecasts and time windows, which we do not have |
 | Adaptive meshes | one read, 11 found | nothing new |
+| Search for radio bursts, shared partial sums | ESAM (full text); 18 more found, among them the classic [FDMT](https://arxiv.org/abs/1411.5373) | idea 18, dropped |
+| Reuse in detector simulation | [ReDecay](https://arxiv.org/abs/1810.10362) (full text): keeps the rest of the event, simulates only the decay again, 10 to 20 times as fast; 12 more found | nothing new: the page already keeps each place's search when another one moves |
+| Aligning detectors by the tracks | 13 found, summaries only | misplaced stops: five checks exist already |
+| First alerts of gravitational waves, large data in the browser, light echoes and films for the public | 47 found, summaries only | idea 17 comes from the light echo itself, not from a paper |
 | Track finding | one read, 10 found | nothing usable |
 | Display of sky surveys in the browser (HiPS) | summaries only | the tiles session has a similar scheme already |
 | Pictures from few telescopes, real or artefact | round 1 of references: five read, the 25 newest of 81 works citing a key paper looked through; round 2: 15 of 52 references of a 2025 paper on dark matter maps, one read; round 3: the 12 newest of 75 works citing the test that removes a feature (BUQO, abstracts only). Nearly all are about noise or learned pictures, which we do not have, and the removal test comes down to 5c for us: can the tile be the other colour within the error? **The last round brought nothing new, so this branch is dry** | idea 5c |
@@ -630,6 +665,8 @@ The programs are in `ideas/astro-physics/`. They need the Germany inputs that `t
 | `labels_ticket.py`, `labels_pin.py`, `labels_country.py` | Idea 13: evaluation; run in `FOLDER`, with the results of `labels` in `FOLDER/lab` |
 | `waiting_colours.py`, `page_blank.js`, `page_same_end.js`, `keep_near.py` | Idea 15: the trial; seconds without colours; same finished picture; how right the old one is |
 | `page_hang.js` | Forced test: the search is released just before it is needed (needs a cut in `regionmap.js`, see its first lines) |
+| `spread_play.py`, `spread_check.js` | Idea 17: the trial; stop, change of direction, dragging, together with ideas 15 and 16 |
+| `shared_minima.c` | Idea 18: how many steps tiles could share |
 | `summit_minutes.py`, `summits/` | Idea 16: the trial and its files |
 | `summit_dump.js` with `summit_views.txt`, then `summit_all.py`, `build_summits.mjs` | Idea 16: how those files are made. The first needs a copy of the page with `narrowestCellPoints: 1e-9` in `settings.js`, higher memory limits and `everyChunk, index, shapeAt` given out by `regionmap.js` |
 | `summit_views_check.js` | Idea 16: numbers against tiles in five views, same picture without the trial |
