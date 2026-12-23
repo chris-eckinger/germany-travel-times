@@ -33,3 +33,5 @@ Ferry lines are not taken as paths, and the option for small islands is not a ca
 A side effect: on the mainland, too, a stand-in line across a fjord is left out. On days without a bus such a place may have no walk to a stop.
 
 `--island-component-nodes` also took bus stops on the mainland for islands when they stand on a small piece of path. `walking/connect_stops.py` (from the British Isles branch) now links such stops to the network first, if the way is at most 2 km and over land.
+
+A tile that loses walks over the sea gets straight lines (× 1.25) to the nearest stops within 5 km that it reaches over land, three for each kind of day (idea of the Swedish branch): some islands have a quay but no path that counts.
