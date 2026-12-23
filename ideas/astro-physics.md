@@ -33,6 +33,7 @@ Written on 23 December 2026 for the travel-time map. All trials: Germany, a week
 | **27. The rhythm of a connection** | Folding the light of a star | **Works, trial ready.** The card says "every hour at :43" or "no fixed minutes"; idea of the music session, now built |
 | **28. "Quickest place"** | Basins of galaxies: where does everything flow? | **Works, trial ready.** Third position of a switch that exists; for airports, offices, clinics |
 | **29. Missing town buses** | Every survey has a map of how deep was looked | **Works, trial ready.** The warning only in the towns concerned; shorter card everywhere else |
+| **30. Quicker for everybody?** | A twin of the Sun is like it in every value, not on average | **Works, trial ready.** Comparing with "here" for several places: grey where the average hides that somebody loses over 10 minutes |
 | 6. How firm is the best place? | Look-elsewhere effect | Firm for 4 and more places, shaky for two |
 | 7. Stop where all is settled | Particle triggers | True but no gain yet: a third of the rides can change nothing, skipping them saved no measurable time |
 | 8. Tolerance that grows with distance | Tree codes (Barnes-Hut) | Failed: 7% fewer pairs, no time gained |
@@ -917,6 +918,35 @@ So yes: much firmer than in the sky. Only a narrow strip between two basins chan
 - Leeds has too many buses, not too few; that is not in the trial.
 - The list has to be kept: a town goes when its timetable comes in.
 
+## 30. Quicker for everybody? Grey where somebody loses
+
+![Hamburg and Berlin compared with a home in Schwerin: today and in the trial](astro-physics/for_everybody.jpg)
+
+**In the sky.** A star counts as a twin of the Sun only if temperature, gravity and metal content each lie within a limit of the Sun's ([Taniguchi and others 2026](https://arxiv.org/abs/2601.15387), read in parts). An average of the three would let a star through that is far off in one of them.
+
+**Here.** With several places, "Where is it quicker than here?" compares averages. Example: a couple lives in Schwerin, one works in Hamburg, the other in Berlin. Today all of Hamburg is blue, "quicker". From most of Hamburg the way to Berlin is longer than from Schwerin, though. In the trial (`#trials=1&whom=on`) those tiles are **grey: "quicker on average, but over 10 min longer for one of the two"**. What stays blue is good for both. In Hamburg that is the middle of the city.
+
+**How often it matters.** Average of 6 to 22 o'clock, places and "here" drawn by chance within Germany (`for_whom.py`), share of the quicker tiles on which somebody loses more than 10 minutes:
+
+| Places | All within 2 h of here | Up to 10 h |
+|---|---|---|
+| 2 | 29% | 42% |
+| 3 | 45% | 58% |
+| 5 | 58% (only 77 cases) | 77% |
+
+A tile where nobody loses at all existed in 97 to 100% of the cases. Where "here" already lies well between the places there is hardly any grey: near Hanau, for Frankfurt and Mannheim, almost nothing changes.
+
+**Checked.** Colour of the map against the times on the card, 24 taps in three runs at phone size, both directions, two and three places, alone and with seven other trials: all right. Before that one tap was wrong: phones let go of the hours behind a value when an area is out of view, and such an area came back blue. The grey is now kept with the value. Not on a real phone; the extra time for painting was not measured.
+
+**Where it breaks down.**
+- Ten minutes is set by hand, the same step as the first blue.
+- One more sentence in a legend that already has two. Fresh readers have not seen it.
+- Grey is also the colour of "not calculated yet" in other places of the page; the two could be mixed up.
+- It does not say who loses; the card does, after a tap.
+- Only for "On average", not for "Longest trip", and not for long lists.
+
+**Kind:** inspiration; a suggestion for the owner.
+
 ## What did not help
 
 - **Stop where all is settled.** A particle detector throws an event away as soon as nothing more can come of it. Here a ride can change nothing once its passengers already have the latest departure that counts. That is true for 36, 28 and 37% of the rides (3 places), and for 9 of 10 rides after 38 hours. A one-line check gave the same values but no measurable gain in time. A gain would need whole regions that stop at once. Not built.
@@ -956,6 +986,7 @@ So yes: much firmer than in the sky. Only a narrow strip between two basins chan
 | [Rykoff and others 2015, maps of depth](https://arxiv.org/abs/1509.00870) | Main parts | Idea 29 |
 | [Valade and others 2024, basins of attraction](https://arxiv.org/abs/2409.17261) | Read | Idea 28 |
 | [Nederlander and others 2026, moving through sky images](https://arxiv.org/abs/2603.17337) | Read | Nothing new: zoom without jumps, keep the surroundings in view; no study with users |
+| [Taniguchi and others 2026, twins of the Sun](https://arxiv.org/abs/2601.15387) | Read in parts | Alike means within a limit in every value: idea 30 |
 | [Stellingwerf 1978, finding periods](https://doi.org/10.1086/156444) | Summary | Principle for idea 27 |
 | [Lacroix and others 2026, planning with uncertain nights](https://arxiv.org/abs/2603.18730) | Main parts | Nothing new: put what is worth most first and plan again after every night. The order of long lists (5e) does the first already |
 | [Soto and others 2016, taking out the light of the night sky](https://arxiv.org/abs/1602.08037) | Main parts | Nothing new: what all measurements share is estimated and taken out, as in 5 and 14 |
@@ -1050,6 +1081,7 @@ The programs are in `ideas/astro-physics/`. They need the Germany inputs that `t
 | `surprise.py` | Idea 25: the trial, `#trials=1&surprise=on`; needs `summit_minutes.py` before it |
 | `which_limit.py`, `which_limit_example.py` | Idea 26: whose limit to loosen, test and example; need the times of `run.c` |
 | `gaps_near.py` | Idea 29: the trial, `#trials=1&gaps=near`, before `blink.py` |
+| `for_everybody.py`, `for_whom.py` | Idea 30: the trial, `#trials=1&whom=on`, after `gaps_near.py` and before `blink.py`; how often the average hides a loser |
 | `quickest_place.py`, `quickest_place_check.js`, `whose.py` | Idea 28: the trial, `#trials=1&nearest=on`, after the others and before `blink.py`; the check; the table |
 | `rhythm.py`, `rhythm_check.js` | Idea 27: the trial, `#trials=1&rhythm=on`, before `blink.py`; the check against the page's averages needs two lines more in main.js (`lastJourneys`, `lastHours`) |
 | `blink.py`, `blink_check.js` | Idea 20: the trial, `#trials=1&blink=on`; goes in last |
