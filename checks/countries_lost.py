@@ -10,6 +10,7 @@ A ride that begins or ends in a country not given may be up to five minutes off:
 """
 import collections
 import glob
+import gzip
 import json
 import os
 import re
@@ -88,6 +89,13 @@ def given_up(country, kind, numbers):
     entries = [entry for other in countries if other in every for entry in every[other].get("operators_file_counts", []) if entry["with"] == country]
     if not entries:
         return set()
+    facts_file = f"{built[country]}/trip-facts-{kind}.tsv.gz"
+    if not os.path.exists(f"{built[country]}/trip-ids-{kind}.txt") and not os.path.exists(facts_file):
+        facts_file = f"country-data/{country}/built/trip-facts-{kind}.tsv.gz"                  # finished folders: line and operator stand in the trip facts
+    if os.path.exists(facts_file) and not os.path.exists(f"{built[country]}/trip-ids-{kind}.txt"):
+        with gzip.open(facts_file, "rt", encoding="utf-8") as handle:
+            rows = [row.split("\t") for row in handle.read().rstrip("\n").split("\n")[1:]]
+        return {number for number in numbers if any(re.search(entry["line"], rows[number][1]) and re.search(entry["operator"], rows[number][3]) for entry in entries)}
     import duckdb
     names = [line.rstrip("\n").rsplit(",", 3)[0] for line in open(f"{built[country]}/trip-ids-{kind}.txt", encoding="utf-8")][1:]
     database = duckdb.connect(f"{data}/work/feed.duckdb" if country == "germany" else f"{data}/{country}/work/feed.duckdb", read_only=True)
