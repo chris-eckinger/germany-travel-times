@@ -20,6 +20,7 @@ Working note, 23 December 2026. `SPEC.md` ranks above it. Nothing here is on the
 | 13 | **Load the medium tiles unnoticed:** in a worker, four at a time, pausing while the visitor needs the line | method | on a slow line six jumps wait 10.8 s in all instead of 19.0 s (9.9 s without any loading); no frame disturbed while the map stands still |
 | 14 | **Farther, but quicker:** a guessing question from the map's own numbers | method (guessing game) | every one of 49 cities has at least 2 such surprises, the middle one 19; 95% also hold on Sundays; not tested with people |
 | 15 | **Signs at the edge** for chosen places out of view | method (games) | with a few places calm and clear, about 1 ms each time; with 49 places clutter, so only for short lists; not tested with people |
+| 16 | **Where does the eye go first?** Film light, measured on our colours | measurement | seen as all of Germany the quick areas catch the eye, as they should; closer in, rather the slow ones, because pale violet shines beside dark red; a deeper violet helps only a little |
 | 7 | Request queue, smoothing, small fixed-size packing | methods | no gain, or too small |
 
 Measured on the trial page (14 countries) in Chromium at phone size on a shared 4-core computer with a local server. **No real phone.** "Right colour": the same of the page's colour fields as the exact value. "Coarse": one real tile for each cell of about 5 km².
@@ -419,6 +420,32 @@ Pausing means: no new file while the map moves, while the view is unfinished and
 **Where it breaks down.** In a game one walks towards the target; here the direction alone says nothing about the travel time, and a sign could be read as "leave in this direction". A tap on a sign could bring the place into view; not built.
 
 **Film, looked at on the way.** Films show the wider surroundings before a new scene; in [a study of 2019](https://doi.org/10.3389/fnhum.2019.00003) (abstract) such a picture lowered one sign of mental effort (pupil size). For maps: gliding to a new view helped people rebuild the layout from memory, at no cost in time ([1999](https://doi.org/10.1109/infvis.1999.801854), abstract), and was preferred to abrupt steps ([2007](https://doi.org/10.1179/000870407x241845), abstract). The page already glides, so there is nothing to add.
+
+## 16. Where does the eye go first? (film and games; a measurement)
+
+**The principle.** Film makers light a scene so that the eye lands on what matters: it goes first to what is brighter or more colourful than its surroundings. On this map that should be the short times.
+
+**Sources, abstracts only.** [Weather maps 2009](https://doi.org/10.1080/00045600903362378): making the important things stand out changed where beginners looked and how fast they answered, but not how often they were right. The reading-maps note has the evidence on colour scales; its five simulated readers (language models, not people) first took pale violet (6 to 8 h) for nearer than dark red (4 to 6 h).
+
+**Trial** (`eye-catch.js`, `eye-catch.py`): one starting place each (Berlin, Munich, Frankfurt, Leipzig), three views, phone-like width. Two simple estimates of what catches the eye: contrast with the surroundings at several sizes, and distance from the picture's mean colour. Of the tenth of the picture that catches the eye most, this share lies in the quickest and in the slowest quarter (25% would be no preference):
+
+| View | Quickest, now | Slowest, now | Quickest, deeper violet | Slowest, deeper violet |
+|---|---|---|---|---|
+| all of Germany | 49 and 71% | 15 and 4% | 58 and 89% | 17 and 3% |
+| central Germany | 11 and 26% | 43 and 51% | 13 and 44% | 41 and 32% |
+| around Göttingen | 29 and 43% | 38 and 47% | 32 and 42% | 36 and 47% |
+
+(First figure: contrast; second: distance from the mean colour.)
+
+![Central Germany from Berlin: colours of today, and violet that begins deeper](../trials/games-film/eye-catch.jpg)
+
+- **Seen as a whole, the map does what it should.** Under 2 hours catches the eye most, although nothing was designed for it.
+- **Closer in and far from the place it turns round.** There the palest violet shines beside the darkest red.
+- **A deeper violet** (from #a78bd0 instead of #dcc6f7; lighter still means shorter) makes the picture calmer to my eye, but by the contrast estimate it changes almost nothing. The jump from dark to pale at 6 hours is the cause, and it belongs to the chosen scale.
+
+**So:** no change proposed. The slider "Show tiles" already takes the slow areas away for whoever wants that. If the colours are ever looked at again, the start of the violet is the first thing to try.
+
+**Limits.** Computed estimates, no eyes tracked. In the view of all Germany only about one point in eight could be read, because only the first tile of each cell is loaded there. Not checked: whether the deeper violet stays apart from blue for colour-blind people.
 
 ## Reading: what is read and what is open
 
