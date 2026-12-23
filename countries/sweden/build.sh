@@ -18,8 +18,7 @@ for step in ${*:-graph tiles timetable water walking strip pack}; do
     tiles)       # an empty list stands for "tiles a neighbour already has"
       python3 -I walking/make_tiles.py germany "$work/walk_graph" $relation "$work/tiles_coarse.bin" "$work/land.geojson" "$work/outline.geojson"
       : > "$work/no_tiles.bin"
-      python3 -I walking/make_country_tiles.py "$work/tiles_coarse.bin" "$work/no_tiles.bin" "$data/raw/kontur_population.gpkg" 20 "$work/tiles" "$work/outline.geojson"
-      python3 -I walking/find_island_paths.py "$work/walk_graph" "$work/land.geojson" "$work/island_pieces.bin" ;;
+      python3 -I walking/make_country_tiles.py "$work/tiles_coarse.bin" "$work/no_tiles.bin" "$data/raw/kontur_population.gpkg" 20 "$work/tiles" "$work/outline.geojson" ;;
     timetable)
       rm -rf "$data/raw/feed" "$work/feed.duckdb"; mkdir -p "$data/raw/feed"; unzip -qo "$data/raw/timetable.zip" -d "$data/raw/feed"
       python3 -I prep/load_feed.py "$data/raw/feed" "$work/feed.duckdb" "$work"
@@ -28,7 +27,7 @@ for step in ${*:-graph tiles timetable water walking strip pack}; do
       python3 -I prep/prepare_country.py sweden "$work/feed.duckdb"
       python3 -I prep/select_service_days.py "$work/feed.duckdb" "$work/tmp" \
         $(python3 -I -c "import json; print(' '.join(f'{kind}={day}' for kind, day in json.load(open('countries.json'))['neighbours']['sweden']['days'].items()))")
-      python3 -I prep/tidy_service_days.py sweden "$work/feed.duckdb"
+      python3 -I countries/sweden/tidy_service_days.py sweden "$work/feed.duckdb"
       python3 -I prep/build_stations.py "$work/feed.duckdb" "$work/tmp" "$data/built"
       python3 -I prep/build_change_times.py "$data/raw/timetable.zip" "$work/feed.duckdb" "$data/built/change-times.bin"
       python3 -I prep/set_change_times.py sweden "$work/feed.duckdb" "$data/built" "$data/built/change-times.bin"
@@ -41,9 +40,10 @@ for step in ${*:-graph tiles timetable water walking strip pack}; do
       python3 -I walking/leave_out_water.py "$data/raw/openstreetmap.osm.pbf" "$work/walk_graph" "$work/land.geojson" "$work/tiles" "$work/tiles_on_land" "$data/built/stations.raw.bin" ;;
     walking)
       python3 -I walking/make_station_input.py stations "$data/built/stations.raw.bin" "$work/own_stations.bin"
-      python3 -I countries/british-isles/connect_stops.py "$work/walk_graph" "$work/own_stations.bin" "$work/land.geojson" "$work/connected_graph"
-      rm -rf "$work/walk"
-      walking/target/release/build_walking_tables "$work/connected_graph" "$work/tiles_on_land/tiles.bin" "$work/own_stations.bin" "$work/walk" --tiles-per-part 400000 --small-pieces "$work/island_pieces.bin" ;;
+      python3 -I walking/connect_stops.py "$work/walk_graph" "$work/own_stations.bin" "$work/land.geojson" "$work/connected_graph"
+      python3 -I countries/sweden/count_island_paths.py "$work/connected_graph" "$work/land.geojson" "$work/island_graph"
+      # farther stops and changes on foot are chosen by line, so the service days come first; writes $work/lines/own_stations.bin beside the tables
+      walking/walks_by_line.sh "$data/built" "$work/island_graph" "$work/tiles_on_land/tiles.bin" "$work/lines/walk" ;;
     strip)       # the paths near the land border and around every port with a ferry abroad (Ystad, Trelleborg, Malmö, Helsingborg, Halmstad,
                  # Göteborg, Strömstad, Karlshamn, Karlskrona, Nynäshamn, Stockholm, Kapellskär, Grisslehamn, Umeå)
       python3 -I walking/border_strip.py pack "$work/walk_graph" "$work/land.geojson" "$work/border-strip.bin" 55.427,13.826 55.372,13.156 55.619,13.000 \
@@ -51,8 +51,8 @@ for step in ${*:-graph tiles timetable water walking strip pack}; do
     pack)        # the finished files, for the repository
       # Norway and Finland are land too; Denmark is only reached over water
       python3 -I countries/sweden/land_around.py "$work/land.geojson" "$work/land_around.geojson" country-data/norway/land.geojson.gz country-data/finland/land.geojson
-      python3 -I walking/pack_own_tables.py "$work/tiles_on_land" "$work/walk" "$data/tiles" "$work/connected_graph" "$work/land_around.geojson"
-      python3 -I countries/sweden/add_timetable_walks.py "$work/walk" "$data/tiles" "$data/built"
+      python3 -I walking/pack_own_tables.py "$work/tiles_on_land" "$work/lines/walk" "$data/tiles" "$work/island_graph" "$work/land_around.geojson"
+      python3 -I countries/sweden/add_timetable_walks.py "$work/lines/walk" "$data/tiles" "$data/built"
       mkdir -p country-data/sweden/built country-data/sweden/tiles
       cp "$data"/built/{stations,change-times,service-day-weekday,service-day-friday,service-day-saturday,service-day-sunday}.bin "$data"/built/trip-facts-*.tsv.gz country-data/sweden/built/
       cp "$data"/tiles/* country-data/sweden/tiles/

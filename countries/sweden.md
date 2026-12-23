@@ -50,7 +50,7 @@ The calendar runs from 17 December 2026 to 17 December 2027 and thins out from t
 - **"S" plus a number** does not occur. Stockholm's commuter trains have plain numbers and count as trains.
 - **Route types:** the source uses extended ones. 1501 (taxis run to a timetable, usually to be booked) was decided here: they count as buses. The original number is in the trip facts.
 - **Train numbers:** the source leaves `trip_short_name` empty, so the column `train_number` is empty everywhere. For long-distance and regional trains the column `line` holds the train number instead (Öresundståg 1162, Snälltåget 306).
-- **Walks between stations** the source names itself and that are longer than our 500 metres were added to `footpaths.bin`, such as Nynäshamn station – ferry terminal and Visby harbour – bus station. Sweden's own files stay as they were delivered when it is joined; only the folders `link-…` are new.
+- **Walks between stations** the source names itself and that are longer than our 500 metres were added to `footpaths.bin`, such as Nynäshamn station – ferry terminal and Visby harbour – bus station. Where our own walk is longer than 500 metres and the published one shorter, the published one counts (118 walks). Sweden's own files stay as they were delivered when it is joined; only the folders `link-…` are new.
 
 ## Abroad
 
@@ -76,11 +76,12 @@ The calendar runs from 17 December 2026 to 17 December 2027 and thins out from t
 - **816,519 coarse tiles** and 413,609 fine ones (59,087 coarse tiles are split); 1,171,041 on the map. 40,983 were left out as open water. 10,587,215 residents, 495 outside all tiles.
 - **Sea around Gotland:** a ring of territorial sea has no coastline of its own. A version of `make_tiles.py` that takes islands as closed rings only counts that sea as land: 20,575 tiles too many. The version here lets the islands vote for the sea around them; its result is byte for byte that of the original slow method.
 - **Homes on the shore:** 5,850 tiles have their centre in the water but residents, 162,000 in all. They are kept (`make_country_tiles.py` with the whole outline).
-- **Small islands:** 271 small pieces of the path network on 270 islands count although they have under 1,000 nodes (`find_island_paths.py`). Otherwise about 13,000 residents and 84 stops would be tied to the next shore across the water.
+- **Small islands:** 271 small pieces of the path network on 270 islands count although they have under 1,000 nodes (`countries/sweden/count_island_paths.py`). Otherwise about 13,000 residents and 84 stops would be tied to the next shore across the water.
 - 219,243 tiles have a stop within 800 metres. 31,919 have no path within reach and use straight lines (islands without paths, the empty north). 530,974 walks of 18.2 hours or more were left out.
 - **No walks over the sea** (`walking/pack_own_tables.py`): before, 7,055 tiles with 27,626 residents walked across water, because their island has no path that counts. Those walks are gone. Norway and Finland count as land (`land_around.py`); without them 2,800 tiles near the border would have lost their walks wrongly. A tile that lost walks gets straight lines to the three nearest stops within 5 km that it reaches over land, mostly the island's own quay (1,046 tiles).
+- **Farther stops, chosen by line** (23 December 2026, `walking/README.md`, "Chosen by line", default options): 54,768 coarse tiles gain 125,591 walks to stops and 166,178 fine ones 475,782, up to 4 km; 99,368 walks between stations instead of 46,974, up to 1,000 metres. Compared with the tables before: no walk got longer, and only those to "Plutonsvägen endast för förare" are gone (28), a stop where only drivers may get on. The walks over the sea left out are the same tiles as before. Tile files 28.99 MB instead of 27.41.
 - **Without any walk to a stop:** 14,667 tiles, 18,991 residents (before: 9,729 tiles, 697 residents). Most are islands without a stop. On some a ferry runs that the source does not contain: Fårö, Rörö, Hyppeln. A few lie on an island with a quay, but across a bay.
-- **124 country bus stops**, no train station, stood 500 metres to 2 km from the path network and could not be reached. They now have a link over land (`countries/british-isles/connect_stops.py`).
+- **124 country bus stops**, no train station, stood 500 metres to 2 km from the path network and could not be reached. They now have a link over land (`walking/connect_stops.py`).
 - 183 stations have no walking path: 113 lie abroad, most others stand in the sea or on islands without paths.
 
 **Empty tiles (nothing decided).** 519,725 coarse tiles (64%) have neither residents nor a stop within 800 metres, 44% of the tiles on the map.
@@ -103,7 +104,7 @@ The calendar runs from 17 December 2026 to 17 December 2027 and thins out from t
 | Stations left double by the merging (same name within 200 metres) | none |
 | Packed, full and database tables of all four days (`verify_outputs.py` without its two lines for the German ticket rule) | equal |
 | The engine with Sweden's files against the plain search (`independent.mjs`, three places, weekday and Saturday) | 240 of 240 samples equal |
-| Walking tables against their rules (`check_tables.py`), and 40 tiles by a plain search | no problem; 0 of 153 entries differ |
+| Walking tables against their rules (`check_tables.py`), and 120 tiles and 120 stations by a plain search | no problem; 0 of 817 walks to stops and 0 of 234 walks between stations differ |
 | Stations and trips in each of the 21 counties | plausible; Gotland has no trains, which is right |
 | Earliest arrivals between known places, all four days, read by eye | plausible: Stockholm 07:00 – Göteborg 10:47, Malmö 12:42, Kiruna 09:13 the next day, Visby 15:00 |
 
