@@ -78,8 +78,11 @@ for step in $steps; do
         [ ! -e "$data/link-$other/link-stations.bin" ] || { graphs=$graphs,$(graph_of "$other"); stations="$stations $(built_of "$other")/stations.raw.bin"; }
       done
       python3 -I walking/merge_walk_graphs.py "$work/walk_graph" "${graphs#,}" 0.35 "$work/joint_graph"
+      if [ ! -e "$work/walk_graph/strip_only" ]; then    # a country delivered finished keeps its own tiles and walks (walking/unpack_country.py)
       python3 -I walking/leave_out_water.py "$data/raw/openstreetmap.osm.pbf" "$work/walk_graph" "$work/land.geojson" "$work/tiles" "$work/tiles_on_land" "$data/built/stations.raw.bin" $stations
       rm -rf "$work/walk" "$work"/walk-*          # part files of an earlier, larger build must not stay behind
+      else rm -rf "$work/walk/joint" "$work/walk/ticket" "$work"/walk-*
+      fi
       mkdir -p "$work/walk/own"
       for other in $partners; do
         [ -e "$data/link-$other/link-stations.bin" ] || continue
@@ -95,7 +98,7 @@ for step in $steps; do
       for other in $partners; do
         [ -e "$data/link-$other/link-tiles.bin" ] || continue
         python3 -I walking/link_walking.py ticket-prepare $(files_of "$other")
-        walking/target/release/build_walking_tables "$work/joint_graph" "$work/tiles_on_land/tiles.bin" "$(walk_of "$other")/ticket_stations.bin" "$(walk_of "$other")/ticket" --ticket-lists
+        walking/target/release/build_walking_tables "$work/joint_graph" "$(walk_of "$other")/ticket_tiles.bin" "$(walk_of "$other")/ticket_stations.bin" "$(walk_of "$other")/ticket" --ticket-lists
         python3 -I walking/link_walking.py ticket-finish $(files_of "$other")
       done ;;
     *) echo "unknown step $step"; exit 1 ;;
