@@ -5,7 +5,9 @@
 <delivered folder>/<country>/ holds what a country's own session finished: built/ (stations, the four days, change times, trip facts), and when its walks are
 new: tiles/, border-strip.bin, land.geojson or land.geojson.gz. A country without a folder there is taken as it lies in the data folder.
 
-  days     unpacks the delivery (prep/unpack_built.py; walking/unpack_country.py when it brings walks)     per country
+  days     check-in of long ferries (prep/ship_check_in.py, countries/ship-check-in.json) put into a copy    per country
+           of the delivery, which has its repairs already; then unpacks it (prep/unpack_built.py;
+           walking/unpack_country.py when it brings walks). The delivery itself is not changed
   links    pairs stations and trips with every country before it (build_country.sh <country> joining)      per country, after the days of both
   walks    what crosses its borders, and its own walks where they are not delivered (... walking)          per country, after its links and the walks of the countries before it
   again    the pairing a second time, now that the links with third countries are there: a coach stop    per country with two neighbours or more, after all walks
@@ -37,6 +39,7 @@ have = lambda key: os.path.exists(f"{options.data}/{key}/built/stations.bin") or
 countries = [key for key in settings if have(key)]
 chosen = set(options.only.split(",")) if options.only else set(countries)
 assert chosen <= set(countries), f"not there: {chosen - set(countries)}"
+ships = json.load(open("countries/ship-check-in.json", encoding="utf-8"))
 partners = {key: [other for other in ["germany"] + countries[:countries.index(key)] if other in settings[key].get("links", ["germany"])] for key in countries}
 
 
@@ -90,12 +93,18 @@ steps, wanted = {}, options.steps.split(",")
 for key in countries:
     delivery, work = f"{options.delivered}/{key}", f"{options.data}/{key}/work"
     if os.path.exists(f"{delivery}/built/trip-facts-weekday.tsv.gz"):              # without trip facts it cannot be joined, and is taken as it lies in country-data/
-        parts = [["python3", "-I", "prep/unpack_built.py", f"{delivery}/built", built(key)]]
+        shipped, parts, rules = f"{delivery}/built", [], []
+        if key in ships and not os.path.exists(f"{delivery}/built/ship-check-in.json"):                # with that file the check-in is in the delivery already
+            shipped, rules = f"{work}/built-with-check-in", ["countries/ship-check-in.json", "prep/ship_check_in.py"]
+            parts = [["python3", "-I", "prep/ship_check_in.py", key, f"{delivery}/built", shipped]]
+        parts += [["python3", "-I", "prep/unpack_built.py", shipped, built(key)]]
         if os.path.isdir(f"{delivery}/tiles"):
             parts += [["cp", "-rT", f"{delivery}/tiles", f"{options.data}/{key}/tiles"]]
         if os.path.exists(f"{delivery}/border-strip.bin"):                         # its own walks stay; otherwise the whole path network has to lie in work/walk_graph
             parts += [["python3", "-I", "walking/unpack_country.py", delivery, work]]
-        steps["days", key] = Step("days", key, parts, [], [delivery])
+        steps["days", key] = Step("days", key, parts, [], [delivery] + rules)
+    elif key in ships and not os.path.exists(f"{built(key)}/ship-check-in.json"):
+        print(f"WARNING: {key} has long ferries, but no trip facts in {delivery}/built: nobody has to check in there", flush=True)
     if partners[key]:
         steps["links", key] = Step("links", key, [["./build_country.sh", key, "joining"]], [("days", other) for other in [key] + partners[key]], [path for other in [key] + partners[key] for path in days_of(other)])
         if len(partners[key]) > 1:
