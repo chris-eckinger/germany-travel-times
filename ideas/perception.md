@@ -21,6 +21,7 @@ Working note, 23 December 2026. `SPEC.md` ranks above it. Nothing here is on the
 | 14 | **A dish sent back:** a list nobody wants any more is no longer prepared (section 12) | inspiration, found a waste | one place after a long list that was broken off: first colours after 4 to 5 s instead of 16 to 29 | patch ready |
 | 15 | **"Too perfect":** is a single minute worth showing? (section 13) | inspiration, became a measure | next-door tiles differ by about 3 minutes, so rounding would hide what matters | leave as it is; one small wording suggestion |
 | 16 | **The upbeat:** a press shows at once (section 14) | inspiration, found a fault | taps were lost when the map finished under the finger; a pressed look answers after about 0.02 s instead of 0.4 to 1.1 s in 46 of 64 presses | two small patches ready |
+| 17 | **The false solution:** "let's meet in the middle" (section 15) | inspiration, became a measure | even the best tile around the middle costs 41 to 54 minutes more per person than the best place | nothing to build; an example of what the map is for |
 | 5 | **Fewer, larger beats** (conductor) | inspiration | no difference | dropped |
 
 All times: cloud computer with 4 cores, browser without a window, files from the same computer. So no real network, no phone, no visitors. How something *feels* was not measured anywhere here.
@@ -403,6 +404,27 @@ These numbers are too high for a real phone in one way: this computer draws the 
 **Cutting the pieces smaller: tried, dropped.** The largest one in the page's own code hands the times at the stations to the workers (`profileOf` in regionmap.js; up to 0.2 s in a row, slowed processor). It copies station by station, although the stations lie next to each other in long rows: about 250 copies would do instead of 16,500. Copying whole rows gave exactly the same data (some 1,400 calls compared) and took a third less time in total (1.7 to 1.8 instead of 2.6 to 2.7 s, spread over two changes), but the longest single call hardly got shorter (45 to 55 instead of 35 to 63 ms), and that is what a tap waits for. Much of the other work is drawing the map, which this computer does without a graphics chip; how long it takes on a real device cannot be judged here. What is left for the ✕ of a place (finding the colours, painting, the filter's range) was measured by the session on games and film.
 
 **Limits.** Slowing the processor imitates a slow phone only roughly. Not tried: a real phone, Safari, Firefox. Programs: `measure/upbeat.mjs`, `press.mjs`, `hold.mjs`.
+
+## 15. The false solution: "let's meet in the middle"
+
+**Picture.** A magician lets the audience think of a wrong explanation, and it keeps them from finding the right one, even after it has been shown to be impossible ([Thomas, Didierjean and Kuhn 2018](https://doi.org/10.1177/1747021817743439), abstract). Chess players go on looking at what fits their first idea while they believe they are looking for others ([Bilalić, McLeod and Gobet 2010](https://doi.org/10.1177/0963721410363571), abstract). **On the map:** the first idea for a meeting is the middle. How wrong is it?
+
+**Trial** (`measure/obvious.py`; times from the tools of the fair-division branch, average from Monday to Thursday): groups drawn from 18 cities, everybody starting at the main station; all 153 pairs, 200 groups each of 3 to 5. Extra minutes per person against the tile with the best average, middle case (8 of 10 groups lie between):
+
+| people | exact middle | best tile around the middle | listed city nearest the middle | best of the homes |
+|---|---|---|---|---|
+| 2 | 139 (70 to 249) | 41 (10 to 96) | 11 (0 to 81) | 0 (0 to 15) |
+| 3 | 145 (84 to 233) | 44 (14 to 93) | 17 (0 to 61) | 2 (0 to 36) |
+| 4 | 153 (87 to 246) | 54 (11 to 97) | 12 (0 to 58) | 2 (0 to 24) |
+| 5 | 150 (92 to 244) | 47 (11 to 82) | 12 (0 to 35) | 4 (0 to 34) |
+
+"Around the middle" means within 25 km of it, or of the nearest inhabited tile if the middle lies abroad.
+
+**Result.** The middle on the paper map is a false solution: even the best tile around it costs everybody about three quarters of an hour more, and the best place lies some 90 to 135 km away. "A big city near the middle" is much better, but still over 35 to 80 minutes worse in one group of ten.
+
+**What follows for the page: nothing to build.** The map shows the answer itself, and a mark at the middle would only plant the false solution. It is a good example for explaining what the map is for.
+
+**Limits.** Starting at main stations flatters the homes and the cities. Only the average counts here; by the longest trip, a home is a poor meeting place. That a second area is often nearly as good is not new: section 14 of the branch on living things has it, with "Short and fair".
 
 ## Reading map
 
