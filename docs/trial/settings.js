@@ -15,6 +15,7 @@ export const settings = {
   // Main stations whose name in the timetable leaves out the town.
   mainStationsWithoutTown: [{ town: "Stuttgart", latitude: 48.784, longitude: 9.1815 }, { town: "München", latitude: 48.14, longitude: 11.561 }],
   searchTypingPauseMilliseconds: 400,
+  searchWaitForStationsMilliseconds: 4000,           // the site's own station names are waited for so long when the address search has answered
   searchSpacingMilliseconds: 1000,                   // at most one request per second
   searchWaitMilliseconds: 5000,
   searchSecondTryMilliseconds: 500,                  // a request that fails is sent once more after this pause
@@ -61,8 +62,8 @@ export const settings = {
   largestCanvasSide: 2048,                           // pixels of the picture the hexagons are painted on
   firstView: { centre: [10.4, 51.2], zoom: 5.3 },
   germanyBounds: [[5.5, 47.0], [15.5, 55.3]],
-  // Trial "everywhere": all countries in view at the start (west, south, east, north), and the farthest the map zooms out.
-  everywhereBounds: [[-24.6, 34.5], [34.7, 71.2]], everywhereLeastZoom: 1,
+  // All countries in view at the start (west, south, east, north), and the farthest the map zooms out.
+  boundsOfAllCountries: [[-24.6, 34.5], [34.7, 71.2]], leastZoom: 1,
   selectionZoom: 12.5, zoomAfterAdding: 9,           // the second: after a searched place is added
   // Travel times.
   walkingKilometresPerHour: 4.8,
@@ -105,7 +106,7 @@ export const settings = {
   // sums of a list 2 to 4 MB whatever the number of places. All 16 views of a saved list are prepared in the
   // background and kept as sums: 30 to 60 MB a list. Views prepared in the background never push out what the visitor
   // has looked at.
-  resultStorageName: "germany-travel-times-results-v1",
+  resultStorageName: "travel-times-trial-results-v1",
   resultStorageMegabytes: 600,
   resultFormat: 3,                                   // raise when the stored files change their layout
   keptSumToleranceMinutes: 1,
@@ -129,6 +130,8 @@ export const settings = {
   engineIdleMillisecondsBeforeReleaseOnPhones: 1000, // iPhones close a page at about 1.5 to 2 GB; the next place loads the timetable again from the browser's store
   // Calculations side by side, each in an engine of its own with its own timetable (about 0.4 GB each). The device
   // decides how many (engineLimitOf in calculations.js); these are the ceilings.
+  // Which kinds of day stand before and after each: trips run past midnight.
+  daysAround: { weekday: {}, friday: { yesterday: "weekday", tomorrow: "saturday" }, saturday: { yesterday: "friday", tomorrow: "sunday" }, sunday: { yesterday: "saturday", tomorrow: "weekday" } },
   enginesSideBySide: 3,                              // at most, on a device that reports 8 GB of memory or more; a fourth gained nothing on 4 cores and was not tried on more
   enginesSideBySideWithoutMemoryFigure: 2,           // browsers that do not report the device's memory
   // With other countries an engine takes more, so fewer run side by side: as many as stay within this together. Measured
@@ -139,7 +142,7 @@ export const settings = {
   // is this wide in view and the map has rested this long; then it gets the small ones for the rest of the visit.
   largeTilePixelsThatAskForSmall: 12, millisecondsBeforeSmallTiles: 500,
   extraEngineIdleMillisecondsBeforeRelease: 15000,   // the engines beyond the first give their memory back soon
-  storageKey: "germany-travel-times-v1",
+  storageKey: "travel-times-trial-v1",
   // Downloads: when no bytes arrive for this long, the one file is asked for again, after these pauses.
   downloadMillisecondsWithoutBytes: 9000,
   downloadPauses: [1000, 2000, 4000],                // so four tries; a ready-made list, which can be calculated instead, gets one fewer
@@ -150,7 +153,7 @@ export const settings = {
   downloadExtraRequests: 4,                          // for one file and try, one at a time
   downloadExtraRequestsAtOnce: 2,                    // for all files together, so that a connection that turns slow is not loaded twice over
   downloadTrickleMillisecondsBeforeNote: 20000,
-  dataCacheName: "germany-travel-times-data-v1",
+  dataCacheName: "travel-times-trial-data-v1",
 };
 
 export const KINDS_OF_DAY = [
@@ -158,19 +161,14 @@ export const KINDS_OF_DAY = [
   { key: "saturday", label: "Saturday" }, { key: "sunday", label: "Sunday" },
 ];
 // "deutschlandticket": only trips the Deutschlandticket covers (the marker of prep/ticket_coverage.py) may be used.
-export const TICKET_MODES = [{ key: "all", label: "All connections" }, { key: "deutschlandticket", label: "D-Ticket only" }];
+export const TICKET_MODES = [{ key: "all", label: "All connections" }];
 // "from" comes first and is where the page starts: people looking for a place to meet travel from their places.
 // Trials: what the owner wants to compare before deciding (main.js: readTrials). One entry per trial:
 //   { key: "strength", label: "Tile strength", options: [{ key: "68", label: "68%" }, { key: "80", label: "80%" }], default: "68" }
 // key is the part of the address (&strength=80), default the option that is the page's own setting. The code the trial
 // changes asks trialChoice(key). restarts: true for one that the page has to start again for.
-// look: what to look for, one short sentence. What a trial needs before it shows anything stands in trialNeeds (main.js).
-export const TRIALS = [
-  { key: "everywhere", label: "All countries", options: [{ key: "off", label: "As now" }, { key: "on", label: "Always on" }], default: "off", restarts: true,
-    look: "Every country is on the map from the start, without choosing. The page starts again for it; the fast loading is still being built." },
-  { key: "compare", label: "Compare", options: [{ key: "off", label: "As now" }, { key: "on", label: "With a tile" }], default: "off",
-    look: "Tap a tile and press “Compare with here”: the map shows minutes shorter (blue) or longer (orange) than there." },
-];
+// look: what to look for, one short sentence.
+export const TRIALS = [];
 export const ACROSS_PLACES = [{ key: "average", label: "On average" }, { key: "longest", label: "Longest trip" }];
 export const DIRECTIONS = [{ key: "from", label: "← from the places" }, { key: "to", label: "→ to the places" }];
 

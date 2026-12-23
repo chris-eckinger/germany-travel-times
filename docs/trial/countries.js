@@ -140,6 +140,13 @@ export function areApart(countries, keys) {
   for (let size = -1; size !== reached.size;) { size = reached.size; for (const link of countries.links) if (link.countries.some((key) => reached.has(key))) link.countries.forEach((key) => reached.add(key)); }
   return wanted.some((key) => !reached.has(key));
 }
+// Which countries hang together, by station: a function that gives a station's group. Nothing in the timetables goes from one group to another.
+export function groupOfStations(countries) {
+  const groupOf = new Map([[HOME, 0], ...countries.parts.map((part, number) => [part.key, number + 1])]);
+  for (const { countries: joined } of [...countries.links, ...countries.groups]) { const [first, ...others] = joined.map((key) => groupOf.get(key)); for (const other of others) for (const [key, group] of groupOf) if (group === other) groupOf.set(key, first); }
+  const feeds = [{ offset: 0, group: groupOf.get(HOME) }, ...countries.feeds.map((feed) => ({ offset: feed.offset, group: groupOf.get(feed.country || feed.key) }))];
+  return (station) => { let at = feeds.length - 1; while (feeds[at].offset > station) at--; return feeds[at].group; };
+}
 export function partOfTile(countries, homeCount, tile) {
   let end = homeCount;
   if (countries && tile >= end) for (const part of countries.parts) if (tile < (end += tileCountOf(part))) return part;
