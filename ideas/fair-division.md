@@ -18,6 +18,7 @@ Working note, 23 December 2026. `SPEC.md` ranks above it. Nothing here is on the
 | 10 | **Visiting each other in turn** instead of meeting between | finding | two people: as quick and as fair as the best place between; from three on 18 to 32% slower | no map; says when a map for a meeting place is worth it |
 | 11 | **A year of meetings**, planned at once or one by one | finding, sharpens idea 2 | deciding one by one with a look back is as good as planning the whole year; the memory pays off for a large network that meets in its members' cities, little for a group that can meet anywhere | no planner needed; "We met here" is mainly for networks |
 | 12 | **Meeting on the way home** from work | finding | entering work and home as two places gives practically the same result as a proper calculation per person; for two people it saves about 10 min each against entering the homes only | no new function; at most a tip |
+| 13 | **An evening together** | finding | the place from the usual average is almost always as good as one chosen for the evening; an evening works within about 100 km, hardly within 200 | no map of its own |
 
 **How the field thinks.** First take away what nobody wants. What is left is a matter of opinion, and there people should see who gains and who loses. Fairness is judged over a series of meetings rather than one.
 
@@ -290,6 +291,30 @@ For two and three meetings of the list the search for hosts was checked against 
 
 **Kind:** finding; at most one sentence of help on the page.
 
+## 13. An evening together
+
+**Question.** Whoever meets after work must also get home. Does the usual average, which leaves the night out, lead to places where the last train goes too early?
+
+**Test** (`evening.py`). The list of 49, both directions, hourly values. Everybody leaves at 18:00 and is home by midnight; hours together as in section 4. 200 random groups per row, all within the given distance of one city of the list. In small circles there are few different groups, so many repeat.
+
+| Group | Hours together at the place of "short and fair" (usual average) | At the best place for the evening | Over 1 h lost | Under 2 h even at the best place |
+|---|---|---|---|---|
+| 2, within 60 km | 4.0 | 4.2 | 0% | 0% |
+| 4, within 60 km | 3.3 | 3.4 | 2% | 0% |
+| 2, within 100 km | 3.5 | 3.5 | 2% | 8% |
+| 4, within 100 km | 2.8 | 2.9 | 2% | 19% |
+| 6, within 100 km | 1.9 | 1.9 | 0% | 62% |
+| 2, within 200 km | 2.4 | 2.5 | 0% | 44% |
+| 4, within 200 km | 0.1 | 0.2 | 2% | 87% |
+
+(Hours: middle of the groups. Three people within 200 km are the worst case of all rows: 4% lose over an hour.)
+
+**What it says.** The usual average is good enough for choosing. Weights for the evening hours change nothing that matters. What does change is the way home itself: compared with the average of the day it takes 3 minutes longer at 20 h, 7 at 21 h, 14 at 22 h and 41 at 23 h (middle of all tiles within two hours of a place).
+
+**Limits.** All homes are cities with a big station; from a village the last bus goes earlier. Hourly averages, Monday to Thursday, and the best place is judged by the same averages. By day they were checked against real connections (section 4), in the evening they were not.
+
+**Kind:** finding, against a map of its own.
+
 ## Looked at and dropped
 
 - **A home for two jobs that keeps other cities in reach.** Couples in Britain with two careers chose well connected places near a motorway junction so as not to have to move again ([Green 1997](https://doi.org/10.1080/00343409750130731), abstract, 30 households). Test (`two_jobs.py`): 55 cities, 120 pairs of jobs 30 to 120 minutes apart; how many *other* cities lie within an hour of the home. At the lowest average 1.08, at the best place up to 5 minutes slower 1.75. But in 95% of pairs the lowest average lies at one of the two jobs, and simply living in the better connected of the two cities already gives 1.65; only 12% of pairs gain anything beyond that. A map for it would say "take the better connected city". Counted are cities of one list, not jobs.
@@ -328,7 +353,7 @@ Only 23 stations, mostly of large cities, five of them around Frankfurt; places 
 | Seasons and rotating meetings | whole: Jeong and others 2012; van Dijk and Maier 2006; [Lockstone-Binney and others 2024](https://doi.org/10.3727/152599523x17025088793829) (236 meetings of 43 legal associations: how far they move, nothing on fairness between members). Abstracts: Durán and others 2020, [Osička and Guajardo 2023](https://doi.org/10.1016/j.serev.2023.100011) (fair shares of travel by cooperative game theory), [Wenner and others 2019](https://doi.org/10.1080/02513625.2019.1598106) (rotation as fairness between hosts) | Osička and Guajardo, whole (open, could not be fetched); Goossens and others 2020 | idea 11 |
 | Conferences with several sites | abstracts: [van Ewijk and Hoekman 2020](https://doi.org/10.1111/jiec.13079) (two linked sites cut travel emissions by 25 to 50%), [Bousema and others 2020](https://doi.org/10.4269/ajtmh.20-1013) (several sites, up to 64% less distance) | Orsi 2012; Stroud and Feeley 2014 | the same thought as idea 9, for world congresses |
 | Touring orchestras and theatres | one search, nothing on fair travel | | nothing |
-| Time geography | whole: Neutens and others 2007 (review). Abstracts: [Neutens and others 2010](https://doi.org/10.1111/j.1538-4632.2010.00792.x) (time of day and synchronising change what a group gains from meeting), [Miller 2005](https://doi.org/10.1068/b31154) | Fu and others 2021 (public transport, uncertain times) | idea 12 |
+| Time geography | whole: Neutens and others 2007 (review). Abstracts: [Neutens and others 2010](https://doi.org/10.1111/j.1538-4632.2010.00792.x) (time of day and synchronising change what a group gains from meeting), [Miller 2005](https://doi.org/10.1068/b31154) | Fu and others 2021 (public transport, uncertain times) | ideas 12 and 13 |
 
 **How dry is the field of fair division?** Before section 11 was added, the last searches (mediation, sharing costs, families, meeting points in Chinese and English) brought back known works or nothing on the subject. What stays open is mostly full texts of works whose abstracts point the same way. The one exception was how people who live far apart really meet, which gave idea 10.
 
@@ -341,4 +366,4 @@ In `fair-division/`; needs `numpy`, `matplotlib`, a C compiler and Playwright.
 3. `cc -O3 -march=native -fopenmp groups.c -lm -o groups`, then `./groups <numbers>/times.f32 <numbers>/residents.u32 23 785379 80 7 0 18` and, around Frankfurt, `... 20 7 18 22` (ideas 1 to 3, about a minute)
 4. `python3 together.py <folder>` (idea 4), `python3 pictures.py <numbers> four-cities.jpg` (pictures, the four cities, idea 6)
 5. `cc -O3 -march=native -fopenmp large.c -lm -o large`, then `./large <numbers>/times.f32 <numbers>/residents.u32 23 785379 12000 9 12 12` (12 groups of 12; section 8)
-6. The list: `LIST=1 node collect_times.js ../../docs <list> Aachen_0 Augsburg_1 ...`, then `python3 cases.py <numbers> <list> <list>/residents.u32` (sections 7 and 8); `python3 connected.py <numbers>` (badly connected places); `python3 quicker_for_all.py <numbers>` (examples of idea 1); `python3 hubs.py <numbers>` (idea 9, about 40 s; needs `list.f32` from `cases.py`); `python3 visits.py <numbers>` (idea 10); `python3 season.py <numbers> ../../docs/lists.json` (idea 11, about 45 s; needs `list.f32`); `python3 on_the_way.py <numbers> ../../docs/lists.json` (idea 12, about 40 s); `python3 two_jobs.py <numbers> ../../docs/lists.json` (a home for two jobs); `./large <numbers>/list.f32 <numbers>/residents.u32 49 785379 20000 1 49 1 $(seq 0 48)`
+6. The list: `LIST=1 node collect_times.js ../../docs <list> Aachen_0 Augsburg_1 ...`, then `python3 cases.py <numbers> <list> <list>/residents.u32` (sections 7 and 8); `python3 connected.py <numbers>` (badly connected places); `python3 quicker_for_all.py <numbers>` (examples of idea 1); `python3 hubs.py <numbers>` (idea 9, about 40 s; needs `list.f32` from `cases.py`); `python3 visits.py <numbers>` (idea 10); `python3 season.py <numbers> ../../docs/lists.json` (idea 11, about 45 s; needs `list.f32`); `python3 on_the_way.py <numbers> ../../docs/lists.json` (idea 12, about 40 s); `python3 evening.py <folder with from/ and to/ of the list> ../../docs/lists.json` (section 13; the other direction with `LIST=1 DIRECTION=to node collect_times.js ...`); `python3 two_jobs.py <numbers> ../../docs/lists.json` (a home for two jobs); `./large <numbers>/list.f32 <numbers>/residents.u32 49 785379 20000 1 49 1 $(seq 0 48)`
