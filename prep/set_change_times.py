@@ -17,6 +17,7 @@ import numpy as np
 
 from change_scheme import BUS, LARGE_EXTRA, LARGEST_EXTRA, PARTS, TRAIN, mode_sql, own_row, row_of
 from container import read_container, write_container
+from country_settings import country_settings
 
 NO_NUMBER = 65535
 MOST_OWN_SECONDS = 3600     # a larger value is a slip in the file (Roveredo, Switzerland: 99 minutes at a bus stop)
@@ -35,6 +36,9 @@ sizes = connection.execute(
         JOIN stop_station p ON p.stop_id = s.stop_id JOIN stations i USING(station_id)
         WHERE {mode_sql(country)} = {TRAIN} GROUP BY i.station_index""").fetchall()
 station_rows = [row_of(0, 0)] * station_count
+# Some timetables name no platforms, or never say which one a train uses. Then the numbers of platforms stand in countries.json.
+known = country_settings(country).get("platform_counts", {})
+sizes = [(index, name, max(platforms, known.get(name, 0)), trains) for index, name, platforms, trains in sizes]
 for index, name, platforms, trains in sizes:
     station_rows[index] = row_of(platforms, trains)
 own = too_small = 0

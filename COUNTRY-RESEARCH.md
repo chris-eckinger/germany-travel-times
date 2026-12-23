@@ -306,6 +306,8 @@ Belgium comes early because it lies between the Netherlands, Luxembourg and Fran
 | Engine memory, everything loaded | 450 to 555 MB | 690 to 855 MB | 2.1 to 2.6 GB |
 | Extra page memory for tiles, against Germany | 0.2 to 0.3 GB | 0.8 to 1.2 GB | 8 to 11 GB |
 
+**Correction, 22 December 2026: the tile estimates are about 40% too low.** Built since then: the Netherlands 305,000 tiles (estimate 204,000), Denmark 235,000 (172,000), Luxembourg 15,000 (11,000); the residents of Kontur are spread wider than the census grid the estimate used. Everything below and above that follows from tiles (files, page memory, lists) grows with it. A tile takes about 25 bytes on the site.
+
 Derived with the per-tile and per-event factors of section 5. Good to perhaps 15% for group 1 and 25 to 30% for everything.
 
 **Build time on one machine** [estimate from the project's own runs: Germany's graph 2 minutes, 3.76 million fine tiles 13 minutes]: walking tables for all of Europe about 1.5 to 2 hours, timetables about an hour, plus downloads of roughly 35 GB of map data [own knowledge]. The walking step needs 9 GB of memory for Germany alone, so countries must be built one after another with an overlap at the borders. This machine has 25 GB of free disk, so map data has to be deleted country by country.
@@ -313,7 +315,7 @@ Derived with the per-tile and per-event factors of section 5. Good to perhaps 15
 **Refresh work.** The shortest files set the rhythm: Barcelona ends 25 December, Bucharest 5 January, Brussels 17 January, Germany 18 January, Paris 19 January, Polish rail 21 January, Rome 27 January. So a full map needs a monthly refresh, by an automatic job. No single normal week suits every country; each country should use its own normal week, and cross-border trips come from one side only. Around 800 to 1,000 source files means some fail every month: the job must keep the last good version, drop expired files and report. That steady upkeep, not computing, is the real running cost.
 
 **Where the present way stops carrying**
-1. **Trip limit in the engine: already now.** A day table holds at most 1,048,576 trips. Germany's Friday (835,715) plus Luxembourg, the Netherlands and Denmark (181,400) makes about 1,017,000, 97% of the limit. It fits, but Switzerland no longer does. One table per country is the simplest cure, at most 8 tables in one engine; or wider numbers.
+1. **Trip limit in the engine: lifted on 22 December 2026** (8.4 million trips, `TECHNICAL-NOTES.md` 14.3). Before that: A day table holds at most 1,048,576 trips. Germany's Friday (835,715) plus Luxembourg, the Netherlands and Denmark (181,400) makes about 1,017,000, 97% of the limit. It fits, but Switzerland no longer does. One table per country is the simplest cure, at most 8 tables in one engine; or wider numbers.
 2. **Phones: at about the four countries being built,** and only if Germany's mixed tiles already run well there.
 3. **Laptops: at about group 1.** The page used up to 2.5 GB for Germany with mixed tiles; group 1 brings it to 3.5 to 4 GB, near what browsers allow one page [limit: own knowledge]. France alone would exceed it.
 4. **GitHub Pages:** the data for all of Europe, about 570 MB, would fit into one site of 1 GB. It does not fit beside 550 MB of ready-made lists. The free traffic limit of 100 GB a month is reached sooner the more each visitor downloads.
@@ -325,7 +327,8 @@ Derived with the per-tile and per-event factors of section 5. Good to perhaps 15
 - Every trip that crosses a region border, and all long-distance trains, coaches and ferries, go into one shared table that is always loaded. Everything else stays in its region's table.
 - A calculation runs in the place's region, then over the shared table, then in the regions the visitor is looking at. Other regions follow in the background and are released again.
 - Changes inside a region passed through (Gare du Nord to Gare de Lyon in Paris) need local connections as well. They are prepared as a small table of transfers between that region's main stations.
-- If that table misses a rare detour through local buses, the time is a little too long, never too short. That fits the map's upper limit.
+- If that table misses a detour through local buses, the time is too long, never too short.
+- **Measured on 22 December 2026, and worse than thought here ("a little too long"):** with Germany cut down to long-distance trips, times between Utrecht and Denmark (6 to 22 h) grew by a median of 183 minutes towards Utrecht and 104 minutes towards Denmark with trains and city rail only, 143 and 20 with every trip of 60 km or more as well, 40 and 0 with every trip of 25 km or more (but a tenth of those values by 66 minutes or more). Much of it is the local transport at the borders and in the evening. So a country or region that a trip passes through has to be loaded in full; a shared table alone does not carry it. Side countries hardly matter: with only trains left in the Netherlands, Berlin–Denmark and Berlin–Luxembourg did not change at all.
 - Memory depends on what is in view, not on the size of Europe. Phones and laptops use the same way.
 - Price: a real rebuild of engine flow and data preparation, with a check against the present full calculation for Germany. The size of the shared table is not measured.
 

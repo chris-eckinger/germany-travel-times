@@ -1,6 +1,6 @@
 // The map: a street map in the background (if its service answers), the hexagons underneath its labels, the outline of
 // the selected tile and the markers of the places.
-import { settings } from "./settings.js?v=0bab366ea3";
+import { settings } from "./settings.js?v=07e4f6147a";
 
 const maplibregl = globalThis.maplibregl;
 const EMPTY = { type: "FeatureCollection", features: [] };
@@ -106,7 +106,9 @@ export function createMapView(container, handlers) {
     // heights: Mercator height per tile; colourNumbers: per tile, a number in colourList; cornersOfTile(tile): longitude
     // and Mercator height of its corners in turn.
     // kinds (the mixed tile set): per tile 0 or 1 for its size; each size gets a stamp of its own.
-    paintStamps(box, longitudesE7, heights, colourNumbers, colourList, cornersOfTile, kinds) {
+    // isMiddleOfSeven(tile): seven small tiles do not cover exactly the large one they come from, which left dots open beside
+    // large neighbours. So the large one is stamped first, under everything, in the colour of the middle one of its seven.
+    paintStamps(box, longitudesE7, heights, colourNumbers, colourList, cornersOfTile, kinds, isMiddleOfSeven) {
       const mercator = (latitude) => Math.log(Math.tan(Math.PI / 4 + Math.max(-85, Math.min(85, latitude)) * Math.PI / 360));
       const top = mercator(box.north), bottom = mercator(box.south), { width, height, acrossFactor } = this.pictureOf(box), downFactor = height / (top - bottom);
       hexagonCanvas.width = width; hexagonCanvas.height = height;
@@ -130,22 +132,24 @@ export function createMapView(container, handlers) {
         for (let corner = 0; corner < corners.length; corner += 2) { across.push((corners[corner] * 1e7 - longitudesE7[nearest]) * acrossE7); down.push((heights[nearest] - corners[corner + 1]) * downFactor); }
         const highest = Math.min(...down), lowest = Math.max(...down), rows = [];
         for (let row = Math.ceil(highest - widened); row <= Math.floor(lowest + widened); row++) {
-          const at = Math.min(lowest - 1e-6, Math.max(highest + 1e-6, row));
+          // The widest the tile gets within half a pixel above and below: an edge that lies nearly level would otherwise end in a point.
           let from = Infinity, to = -Infinity;
-          for (let corner = 0, count = across.length; corner < count; corner++) {
+          const reach = (place) => { if (place < from) from = place; if (place > to) to = place; };
+          for (const line of [row - 0.5, row + 0.5]) for (let corner = 0, count = across.length, at = Math.min(lowest - 1e-6, Math.max(highest + 1e-6, line)); corner < count; corner++) {
             const next = (corner + 1) % count;
+            if (Math.abs(down[corner] - row) <= 0.5) reach(across[corner]);
             if ((down[corner] - at) * (down[next] - at) > 0 || down[corner] === down[next]) continue;
-            const crossing = across[corner] + (across[next] - across[corner]) * (at - down[corner]) / (down[next] - down[corner]);
-            if (crossing < from) from = crossing; if (crossing > to) to = crossing;
+            reach(across[corner] + (across[next] - across[corner]) * (at - down[corner]) / (down[next] - down[corner]));
           }
           if (to >= from) rows.push(row, Math.round(from - widened), Math.max(Math.round(from - widened) + 1, Math.round(to + widened)));
         }
         if (!rows.length) rows.push(0, 0, 1);
         return rows;
       });
-      {
-        for (const tile of found) {
-          const rows = rowsOfKind[kinds ? kinds[tile] : 0], middleAcross = Math.round((longitudesE7[tile] - westE7) * acrossE7), middleDown = Math.round((top - heights[tile]) * downFactor), ink = inks[colourNumbers[tile]];
+      const under = kinds && isMiddleOfSeven && rowsOfKind[0] ? found.filter((tile) => kinds[tile] && isMiddleOfSeven(tile)) : [];
+      for (const [tilesNow, isUnder] of [[under, true], [found, false]]) {
+        for (const tile of tilesNow) {
+          const rows = rowsOfKind[kinds && !isUnder ? kinds[tile] : 0], middleAcross = Math.round((longitudesE7[tile] - westE7) * acrossE7), middleDown = Math.round((top - heights[tile]) * downFactor), ink = inks[colourNumbers[tile]];
           if (!ink) continue;
           for (let part = 0; part < rows.length; part += 3) {
             const row = middleDown + rows[part];
