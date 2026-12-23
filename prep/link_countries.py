@@ -49,6 +49,7 @@ SEAM_SECONDS = 119                  # longest stand at a border station where on
 SAME_NAME_METRES = 1500             # two train stations with exactly the same words in their names: one feed may have a poor position (Hergenrath)
 LAST_STOP_SECONDS = 600             # the first or last stop of the same train or bus line may differ this much (one feed rounds the last leg up)
 ROUNDING_SECONDS = 0                # how much a trip may be off in the country its file is from; 60 would allow for files that round differently
+THIRD_COUNTRY_SECONDS = 300         # the same for a ride that begins or ends in a third country, where neither file is the one that counts
 LONG_TRAIN_STOPS, LONG_TRAIN_SECONDS = 8, 1800      # see end_on_the_way()
 BORDER_POINT = re.compile(r"\((Gr|fr|Grenze)\)$")
 CONFIRMING_TRIPS = 4                # this many repeated trips make two stops SAME_EVENT_METRES apart the same station
@@ -309,13 +310,14 @@ def by_country(a, b, pairs):
     (a_start, b_start), (a_end, b_end) = pairs[0], pairs[-1]
     a_before, a_after = any(at < a_start for at in stops_of(a)), any(at > a_end for at in stops_of(a))
     pieces = [(a, hop) for hop in a.hops[:a_start]] if a_before else [(b, hop) for hop in b.hops[:b_start]]
-    owners = [{side for side, (event, home) in enumerate(((a.events[i], first), (b.events[k], second))) if where_is(event[0]) == home} or {0, 1} for i, k in pairs]
+    owners = [{side for side, (event, home) in enumerate(((a.events[i], first), (b.events[k], second))) if where_is(event[0]) == home} for i, k in pairs]
     for (i, k), (next_i, next_k), leaves, enters in zip(pairs, pairs[1:], owners, owners[1:]):
         theirs = [(a, hop) for hop in a.hops[i:next_i]], [(b, hop) for hop in b.hops[k:next_k]]
         inside = leaves & enters
         piece = theirs[inside.pop()] if len(inside) == 1 else theirs[0 if len(theirs[0]) >= len(theirs[1]) else 1]
-        if not leaves & enters:
-            departs, arrives = theirs[min(leaves)][0][1], theirs[min(enters)][-1][1]
+        if not leaves & enters:                             # across the border, or to a third country, where the fuller file counts
+            departs = theirs[min(leaves)][0][1] if leaves else piece[0][1]
+            arrives = theirs[min(enters)][-1][1] if enters else piece[-1][1]
             changed = list(piece)
             hop = changed[0][1]
             changed[0] = (changed[0][0], (departs[0], hop[1], departs[2], hop[3], hop[4] & 2 | departs[4] & 1, *hop[5:]))
@@ -777,7 +779,7 @@ clock = lambda seconds: f"{seconds // 3600}:{seconds % 3600 // 60:02d}"
 
 
 def bring_back(kind):
-    """A trip is left out only if every ride between two of its stops inside its own country is still there on one trip that is left, leaving no
+    """A trip is left out only if every ride between two of its stops that are not in the other country is still there on one trip that is left, leaving no
     earlier and arriving no later (up to ROUNDING_SECONDS): the other file's trip may stop at a station that is not taken for the same one. A trip
     that is there twice does no harm, a lost stop does. (checks/countries_lost.py looks at the same without this code.)"""
     trips, dropped, joined, _, _, _ = results[kind]
@@ -795,15 +797,19 @@ def bring_back(kind):
         leaves.append(reached)
     for hops, _ in lists:
         add(hops)
-    for side, home in ((0, first), (1, second)):
+    for side, home, away in ((0, first, second), (1, second, first)):       # a stop in a third country is as good as one at home
         for number in sorted(dropped[side]):
             trip = trips[side][number]
-            on = [(place, canonical(hop[0]), hop[2]) for place, hop in enumerate(trip.hops) if hop[4] & 1 and where_is(hop[0]) == home]
-            off = [(place + 1, canonical(hop[1]), hop[3]) for place, hop in enumerate(trip.hops) if hop[4] & 2 and where_is(hop[1]) == home]
+            on = [(place, canonical(hop[0]), hop[2]) for place, hop in enumerate(trip.hops) if hop[4] & 1 and where_is(hop[0]) != away]
+            off = [(place + 1, canonical(hop[1]), hop[3]) for place, hop in enumerate(trip.hops) if hop[4] & 2 and where_is(hop[1]) != away]
             for place, station, departure in on:
-                options = [(other, at) for moment, other, at in boards[station] if departure - ROUNDING_SECONDS <= moment <= departure + 3600]
-                gone = next((f"{name_of(station)} {clock(departure)} > {name_of(target)} {clock(arrival)}" for end, target, arrival in off if end > place and target != station and not any(
-                    stop > at and moment <= arrival + ROUNDING_SECONDS for other, at in options for stop, moment in leaves[other].get(target, ()))), None)
+                options = [(departure - moment, other, at) for moment, other, at in boards[station] if departure - THIRD_COUNTRY_SECONDS <= moment <= departure + 3600]
+
+                def still_there(end, target, arrival):
+                    most = ROUNDING_SECONDS if where_is(trip.hops[place][0]) == where_is(trip.hops[end - 1][1]) == home else THIRD_COUNTRY_SECONDS
+                    return any(early <= most and stop > at and moment <= arrival + most for early, other, at in options for stop, moment in leaves[other].get(target, ()))
+                gone = next((f"{name_of(station)} {clock(departure)} > {name_of(target)} {clock(arrival)}" for end, target, arrival in off
+                             if end > place and target != station and not still_there(end, target, arrival)), None)
                 if gone:
                     examples.setdefault((home, trip.line), gone)
                     dropped[side].discard(number)
