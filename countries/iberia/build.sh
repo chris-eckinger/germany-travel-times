@@ -50,7 +50,7 @@ joining() {   # <first> <second>
 }
 walking() {   # <first> <second>: the walks of the second country, and what crosses its border with the first
   local a d; a=$(folder_of "$1"); d=$(folder_of "$2")
-  local files="$a/built/stations.raw.bin $d/built/stations.raw.bin $d/link-$1 $d/work/tiles_on_land $a/work/tiles_on_land/tiles.bin $a/work/walk/own $d/work/walk-$1 data/$1/work/land.geojson $d/tiles"
+  local files="$a/built/stations.raw.bin $d/built/stations.raw.bin $d/link-$1 $d/work/tiles_on_land $a/work/tiles_on_land/tiles.bin $a/work/walk/own $d/work/walk-$1 data/$1/work/land.geojson $d/tiles data/france/work/land.geojson,data/spain/work/land.geojson,data/portugal/work/land.geojson"
   if [ -n "$tail" ]; then      # paths and outline are the same in every version
     ln -sfn "$(realpath "data/$2/work/joint_graph")" "$d/work/joint_graph"; ln -sfn "$(realpath "data/$2/work/land.geojson")" "$d/work/land.geojson"
   fi

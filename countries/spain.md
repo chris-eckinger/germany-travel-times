@@ -146,6 +146,15 @@ Counted in the table `repairs` of the build. In the cleared package: 733 trips c
 
 - Tiles: 660,540 large and 920,598 small. Walks that led over the sea are left out. 5,007 tiles with about 182,600 residents have no walk to a stop because of that, mostly Ceuta, Melilla and islands without a timetable.
 - Spain and Portugal: no trip crosses the border in either version, only walks. The trains Vigo–Porto and Lisbon's connections need a yes for CP's file.
-- The link with France is not in this repository; it is made by `countries/iberia/build.sh`.
+- The link with France is in `country-data/spain/link-france`, made with the French files of commit be96f70. It holds times of both countries, so it is offered under ODbL 1.0 like the French timetable.
+
+## Publishing, in this order
+
+1. France first, from its own branch (its entry in `countries.json`, `country-data/france` with `set-paris-lyon`). `package_countries.py` stops there until it knows the key "stations" in "built_for" of `set.json`.
+2. From this branch: `country-data/spain`, the entry "spain" in `countries.json` (after "france"), `countries/iberia/licences-spain.txt` into the site folder, `checks/site/slower_tiles.js`. Not the entry "portugal" yet.
+3. `package_countries.py` with France and Spain. It repairs France's outline by itself; `countries/iberia/valid_outline.py` is only needed for joining again.
+4. `checks/countries_lost.py france spain`, `checks/site/slower_tiles.js france,spain 41.3790 2.1400 43.6112 1.4537 48.8443 2.3730 50.1069 8.6621`, `checks/site/site_check.js quick`.
+
+If the French stations, days or tiles change again, the link has to be made again: `countries/iberia/build.sh cleared joining walking`.
 - The walking tables are a derived database of OpenStreetMap, offered under the ODbL 1.0.
 - Building the timetable again can swap the numbers of a few stations at the same spot (Herrera, Puigcerdà). Build the links again afterwards.
