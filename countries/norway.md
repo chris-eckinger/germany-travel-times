@@ -82,7 +82,8 @@ State: 22 December 2026. Links with Sweden, Denmark and Germany calculated, not 
 - **Line 106 Rovaniemi - Tromsø** has its stops in Finland in Finnish time, an hour ahead. They are now an hour earlier.
 - **A few trips run 3 to 6 minutes later** from the impossible ride on (boat 395, coach NW431, buses 792 and 806): nothing in the trip could give the time.
 - **Left out:** the calls of express boat 2080 at Møkster and Litlakalsøy on Sunday evening; there was no room for right times.
-- 35, 34, 15 and 25 trips changed (Monday to Thursday, Friday, Saturday, Sunday). Station and trip numbers stay, and no link uses one of these trips. Not compared with Entur's planner.
+- **Spread out:** 6 trips a day from Monday to Friday (Ruter 434, 447 and 449, Agder 589) have a time only every few stops, repeated at all the stops between. The minutes are now shared out by distance (`prep/spread_times.py`), so that these buses need not be closed. After the last given time they run on at their average speed.
+- 41, 40, 15 and 25 trips changed (Monday to Thursday, Friday, Saturday, Sunday). Station and trip numbers stay, and no link uses one of these trips. Not compared with Entur's planner.
 
 ## Joined with Sweden, Denmark and Germany
 

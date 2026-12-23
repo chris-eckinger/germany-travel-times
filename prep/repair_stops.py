@@ -19,13 +19,19 @@ The repairs are done in the order of the file, each on what the ones before have
 Station numbers stay as they were without the repairs, so that finished links still fit: build_stations.py keeps a station that has lost its
 last call (it is in the file, nothing stops there) and puts a moved one in its old place in the order. For that the tables repaired_calls
 (calls left out) and repaired_positions (positions before) are left in the database.
+"spread": [{"line", "operator", "why"}] beside "repairs" is for lines with a time only every few stops: spread_times.py.
 A repair that finds nothing is said aloud: the publisher may have corrected it, then it can go.
 """
 import json
+import math
 import os
 import sys
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
 import duckdb
+
+from spread_times import concerns, spread
 
 connection = duckdb.connect(sys.argv[1])
 connection.execute(f"PRAGMA memory_limit='{os.environ.get('PREP_MEMORY', '4GB')}'")
@@ -93,3 +99,19 @@ for repair in repairs:
     print(f"  {name}{f' beside {beside}' if beside else ''}: {done}")
     if not changed:
         print(f"  NOTHING FOUND for {name}: is the repair still needed?")
+for entry in [entry for path in sys.argv[2:] if os.path.exists(path) for entry in json.load(open(path, encoding="utf-8")).get("spread", [])]:
+    rows = connection.execute("""SELECT t.trip_id, t.stop_sequence, t.arrival_seconds, t.departure_seconds, s.stop_lat::DOUBLE, s.stop_lon::DOUBLE FROM stop_times t JOIN stops s USING(stop_id)
+        WHERE t.trip_id IN (SELECT trip_id FROM trips JOIN routes USING(route_id) JOIN agency USING(agency_id) WHERE route_short_name = ? AND agency_name = ?) ORDER BY 1, 2""", [entry["line"], entry["operator"]]).fetchall()
+    trips, changed = {}, []
+    for row in rows:
+        trips.setdefault(row[0], []).append(row)
+    for calls in trips.values():
+        arrives, leaves = [row[2] for row in calls], [row[3] for row in calls]
+        if concerns(arrives, leaves):
+            kilometres = [math.hypot((b[4] - a[4]) * 111.195, (b[5] - a[5]) * 111.195 * math.cos(math.radians(a[4]))) for a, b in zip(calls, calls[1:])]
+            changed.append([(arrive, leave, row[0], row[1]) for row, arrive, leave in zip(calls, *spread(arrives, leaves, kilometres))])
+    if changed:
+        connection.executemany("UPDATE stop_times SET arrival_seconds = ?, departure_seconds = ? WHERE trip_id = ? AND stop_sequence = ?", [row for trip in changed for row in trip])
+        print(f"  line {entry['line']} of {entry['operator']}: {len(changed)} trips spread")
+    else:
+        print(f"  NOTHING FOUND for line {entry['line']} of {entry['operator']}: is it still needed?")

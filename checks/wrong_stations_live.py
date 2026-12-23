@@ -5,7 +5,8 @@
 
 A ride between two neighbouring stops is impossible if even the straight line is too fast: above 400 km/h by train, 150 km/h by anything
 else, a minute added as times are full minutes, from 3 km on; the shortest time of the four sample days counts. On-demand trips (more
-than half of at least three rides take no time at all: they list a whole area at one minute) are left out. The station with most
+than half of at least three rides take no time at all: they list a whole area at one minute) have no pairs of their own; those on
+which a passenger crosses 5 km or more at such a speed, on any of the four days, are counted as "areas crossed in no time" and must go (prep/invented_times.py closes them). The station with most
 impossible neighbours is named, its pairs are taken away, and so on: so each wrong station counts once. Of two stations with one pair
 only, nobody can tell from this which one is wrong; the second is given in brackets. "open": rides on the four sample days, over such a pair,
 of trips that a passenger can use across it (gets on before, off after it): these change the map. checks/wrong_stations.py
@@ -51,6 +52,19 @@ def rides_of(path):
     return start, end, seconds, trip, day["hop_flags"].astype(np.int64), np.repeat(day["trip_mode"], hops_of), on_demand[trip], first, hops_of
 
 
+def areas_crossed(day, on_demand, start, end, seconds, trip, flags, first, hops_of, north, east):
+    """On-demand trips on which someone may get on, and off again 5 km or more on, faster than OTHER_SPEED."""
+    dwell, crossed = day["hop_dwell"].astype(np.int64), 0
+    for number in np.unique(trip[on_demand]).tolist():
+        begin, last = first[number], first[number] + hops_of[number]
+        calls = np.r_[start[begin], end[begin:last]]
+        time = np.r_[0, np.cumsum(seconds[begin:last] + np.r_[0, dwell[begin + 1:last]])]      # arrivals; the wait at the first of two stops counts as riding
+        on, off = np.flatnonzero(flags[begin:last] & 1), np.flatnonzero(flags[begin:last] & 2) + 1
+        way = np.hypot(north[calls[off]][None] - north[calls[on]][:, None], east[calls[off]][None] - east[calls[on]][:, None])
+        crossed += bool(((off[None] > on[:, None]) & (way >= 5) & (way * 3600 > OTHER_SPEED * (time[off][None] - time[on][:, None] + 60))).any())
+    return crossed
+
+
 def check(country, stations_path, days):
     explained = set()
     for path in (os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "countries", f"{country}-repairs.json"), f"data/{country}/repairs.json"):
@@ -60,10 +74,12 @@ def check(country, stations_path, days):
     text, offsets = stations["names_utf8"].tobytes(), stations["name_offsets"]
     name = lambda index: text[offsets[index]:offsets[index + 1]].decode()
     latitude, longitude = np.radians(stations["latitude_e7"] / 1e7), np.radians(stations["longitude_e7"] / 1e7)
-    count, shortest, usable, left_out = len(latitude), {}, collections.Counter(), 0
+    count, shortest, usable, left_out, crossed = len(latitude), {}, collections.Counter(), 0, 0
     for kind in KINDS:
         start, end, seconds, trip, flags, mode, on_demand, first, hops_of = rides_of(days[kind])
         left_out = max(left_out, len(np.unique(trip[on_demand])))
+        crossed = max(crossed, areas_crossed(read_container(days[kind])[1], on_demand, start, end, seconds, trip, flags, first, hops_of,
+                                             np.degrees(latitude) * 111.195, np.degrees(longitude) * 111.195 * np.cos(latitude)))
         part = np.sin((latitude[end] - latitude[start]) / 2) ** 2 + np.cos(latitude[start]) * np.cos(latitude[end]) * np.sin((longitude[end] - longitude[start]) / 2) ** 2
         kilometres = 2 * 6371 * np.arcsin(np.sqrt(part))
         limit = np.where(mode == TRAIN, TRAIN_SPEED, OTHER_SPEED)
@@ -87,12 +103,12 @@ def check(country, stations_path, days):
             del left[pair]
     found.sort(reverse=True)
     visible = [entry for entry in found if entry[5]]
-    print(f"{country}: {len(found)} of {count:,} stations, {len(visible)} of them open to passengers ({len(shortest)} pairs; {left_out:,} on-demand trips left out)")
+    print(f"{country}: {len(found)} of {count:,} stations, {len(visible)} of them open to passengers ({len(shortest)} pairs; {left_out:,} on-demand trips, areas crossed in no time by {crossed:,})")
     for kilometres, seconds, station, other, pairs, rides in found[:int(os.environ.get('SHOW', 6))]:
         where = f"{np.degrees(latitude[station]):.4f}, {np.degrees(longitude[station]):.4f}"
         print(f"    {kilometres:6.1f} km in {seconds / 60:.0f} min: {name(station)} ({where}) - " + (f"{name(other)}" if pairs > 1 else f"[{name(other)}]") + f"; {pairs} neighbours, {rides} open rides")
-    print(f"    {country}, pairs of stops open and unexplained: {unexplained}")
-    return unexplained
+    print(f"    {country}, pairs of stops open and unexplained: {unexplained}, on-demand trips that cross an area in no time: {crossed}")
+    return unexplained + crossed
 
 
 folder, wanted, total = sys.argv[1], sys.argv[2:], 0

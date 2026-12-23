@@ -6,6 +6,7 @@ Reads and writes stations.bin, service-day-<kind>.bin and copies the rest; with 
 output. Same repairs file, same rules, same order; "position" is not done here. Trips and stations keep their numbers: a station
 that has lost its last call stays, with fewer served_days. Trips without a repair keep every byte of theirs.
 """
+import gzip
 import json
 import os
 import shutil
@@ -16,14 +17,17 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
 
 from container import read_container, write_container
+from spread_times import concerns, spread
 
 KINDS = ["weekday", "friday", "saturday", "sunday"]
 STATION, ARRIVES, LEAVES, ON, OFF, TICKET = range(6)      # one call; TICKET belongs to the ride that ends here
 built, repairs_file, output = sys.argv[1:4]
-repairs = [repair for repair in json.load(open(repairs_file, encoding="utf-8"))["repairs"]]
+settings = json.load(open(repairs_file, encoding="utf-8"))
+repairs, spread_lines = settings["repairs"], {(entry["line"], entry["operator"]): 0 for entry in settings.get("spread", [])}
 assert not any("position" in repair for repair in repairs), "a moved station needs new walks: build the country again"
 station_header, stations = read_container(f"{built}/stations.bin")
 text, offsets = stations["names_utf8"].tobytes(), stations["name_offsets"].tolist()
+north, east = stations["latitude_e7"] / 1e7 * 111.195, stations["longitude_e7"] / 1e7 * 111.195 * np.cos(np.radians(stations["latitude_e7"] / 1e7))
 names = [text[start:end].decode() for start, end in zip(offsets[:-1], offsets[1:])]
 
 
@@ -99,8 +103,11 @@ for bit, kind in enumerate(KINDS):
     wanted = np.isin(np.array(names, dtype=object), [repair["stop"] for repair in repairs])
     trip_of = np.repeat(np.arange(len(hops_of)), hops_of)
     concerned = np.unique(np.r_[trip_of[wanted[arrival_station]], np.flatnonzero(wanted[day["trip_first_station"]])])
+    with gzip.open(f"{built}/trip-facts-{kind}.tsv.gz", "rt", encoding="utf-8") as handle:
+        line_of = [tuple(row.split("\t")[1:4:2]) for row in handle.read().rstrip("\n").split("\n")[1:]]
+    concerned = np.union1d(concerned, [trip for trip, line in enumerate(line_of) if line in spread_lines])
     new = {}
-    for trip in concerned.tolist():
+    for trip in concerned.astype(np.int64).tolist():
         begin, end, now = starts[trip], starts[trip] + hops_of[trip], int(day["trip_start_time"][trip])
         calls = [[int(day["trip_first_station"][trip]), now, now, int(flags[begin] & 1), 0, 1]]
         for hop in range(begin, end):
@@ -117,6 +124,12 @@ for bit, kind in enumerate(KINDS):
             elif after is not calls:
                 calls = after
                 done[number] += 1
+        if line_of[trip] in spread_lines and concerns([call[ARRIVES] for call in calls], [call[LEAVES] for call in calls]):
+            places = [call[STATION] for call in calls]
+            kilometres = np.hypot(np.diff(north[places]), np.diff(east[places])).tolist()
+            arrives, leaves = spread([call[ARRIVES] for call in calls], [call[LEAVES] for call in calls], kilometres)
+            calls = [[call[STATION], arrive, leave, *call[ON:]] for call, arrive, leave in zip(calls, arrives, leaves)]
+            spread_lines[line_of[trip]] += 1
         if calls is not before:
             assert trip not in odd, "a trip with a gap between two stations cannot be repaired here"
             new[trip] = calls
@@ -154,3 +167,5 @@ for repair, count, tight in zip(repairs, done, no_room):
     if tight:
         print(f"  {where}: {tight} trips have no room for these times and stay")
     print(f"  {where}: {count} trips" if count else f"  NOTHING FOUND for {where}: is the repair still needed?")
+for (line, operator), count in spread_lines.items():
+    print(f"  line {line} of {operator}: {count} trips spread" if count else f"  NOTHING FOUND for line {line} of {operator}: is it still needed?")
