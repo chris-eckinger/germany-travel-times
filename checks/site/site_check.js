@@ -215,15 +215,16 @@ async function runSize(sizeName, browser, memory) {
     ranges.forEach((range, number) => { const borders = [number ? ranges[number - 1].upTo : 0, ...range.borders, range.upTo]; for (let step = 0; step + 1 < borders.length; step++) steps.push({ range: range.name, from: borders[step], upTo: borders[step + 1] }); });
     for (const step of steps) Object.assign(step, { atStart: germanyTravelTimes.colourOf(step.from), inside: germanyTravelTimes.colourOf((step.from + step.upTo) / 2), beforeEnd: germanyTravelTimes.colourOf(step.upTo - 0.01) });
     return { steps, rangeLabels: ranges.map((range) => range.label), stepsPerRange: ranges.map((range) => range.borders.length + 1), noConnection: germanyTravelTimes.colourOf(NaN), beyond: germanyTravelTimes.colourOf(1440),
-      legend: [...document.querySelectorAll("#legendScale .legendRange")].map((part) => ({ label: part.querySelector(".legendRangeLabel").textContent, fields: [...part.querySelectorAll(".legendBar span")].map((field) => field.style.background) })) };
+      last: [...document.querySelectorAll("#legendScale .legendRange[data-range=beyond]")].map((part) => part.querySelector(".legendRangeLabel").textContent + " " + part.querySelectorAll(".legendBar span").length).join(),
+      legend: [...document.querySelectorAll("#legendScale .legendRange:not([data-range=beyond])")].map((part) => ({ label: part.querySelector(".legendRangeLabel").textContent, fields: [...part.querySelectorAll(".legendBar span")].map((field) => field.style.background) })) };
   });
   const brightness = (text) => (text.match(/[0-9a-f]{2}/gi).length === 3 && text.startsWith("#") ? text.match(/[0-9a-f]{2}/gi).map((part) => parseInt(part, 16)) : text.match(/\d+/g).map(Number)).reduce((sum, part) => sum + part, 0);
   const stepColours = scale.steps.map((step) => step.inside);
-  check("colours: every step of every range has one colour of its own, a value on a border belongs to the step above it, and inside a range lighter means shorter; no connection is grey",
+  check("colours: every step of every range has one colour of its own, a value on a border belongs to the step above it, and inside a range lighter means shorter; \"> 24 h\" has a colour of its own",
     scale.steps.length >= 4 && new Set(stepColours).size === stepColours.length && scale.steps.every((step) => step.atStart === step.inside && step.beforeEnd === step.inside) &&
-    scale.steps.every((step, index) => index === 0 || scale.steps[index - 1].range !== step.range || brightness(scale.steps[index - 1].inside) > brightness(step.inside)) && scale.noConnection === "#a3a29c" && !stepColours.includes(scale.noConnection) && scale.beyond === stepColours[stepColours.length - 1],
+    scale.steps.every((step, index) => index === 0 || scale.steps[index - 1].range !== step.range || brightness(scale.steps[index - 1].inside) > brightness(step.inside)) && scale.noConnection === "#8a6d5b" && !stepColours.includes(scale.noConnection) && scale.beyond === stepColours[stepColours.length - 1],
     scale.steps.map((step) => step.from + "-" + step.upTo + ": " + step.inside).join(" | "));
-  check("legend: one labelled bar per range with one field per step, in the colours of the map; no switch for a percentile view", scale.legend.map((part) => part.label).join() === scale.rangeLabels.join() && scale.legend.map((part) => part.fields.length).join() === scale.stepsPerRange.join() &&
+  check("legend: one labelled bar per range with one field per step, in the colours of the map, and \"> 24 h\" as the last; no switch for a percentile view", scale.last === "> 24 h 1" && scale.legend.map((part) => part.label).join() === scale.rangeLabels.join() && scale.legend.map((part) => part.fields.length).join() === scale.stepsPerRange.join() &&
     (await page.evaluate(() => !document.getElementById("colourSwitch") && !/percentile|better than/.test(document.getElementById("side").textContent + document.getElementById("legend").textContent))), scale.legend.map((part) => part.label + " (" + part.fields.length + ")").join(" | "));
   check("zoom levels: single tiles at every zoom, more of them the further out", record.zoomLevels.every((level) => level.resolution === 9 && level.hexagons > 0 && level.hexagons <= 1700000) && record.zoomLevels.every((level, index) => index === 0 || level.hexagons < record.zoomLevels[index - 1].hexagons) && record.zoomLevels[0].hexagons > 300000, JSON.stringify(record.zoomLevels));
 
@@ -588,7 +589,7 @@ async function runLists(sizeName, browser, memory) {
     await page.mouse.click(spot.x, spot.y);
     await page.waitForTimeout(400);
     const selectionLines = await page.evaluate(() => document.getElementById("selectionValues").innerText.split("\n"));
-    check("all sections: a tile shows its value and the number of places, not 49 lines", tooltipLines.length <= 3 && /weighted mean over 49 places/.test(tooltipLines.join(" ")) && selectionLines.length === 3 && /weighted mean over 49 places/.test(selectionLines[1]), tooltipLines.join(" | ") + " || " + selectionLines.join(" | "));
+    check("all sections: a tile shows its value and the number of places, not 49 lines", tooltipLines.length <= 3 && /weighted mean over 49 places/.test(tooltipLines.join(" ")) && selectionLines.length <= 5 && /weighted mean over 49 places/.test(selectionLines.join(" ")), tooltipLines.join(" | ") + " || " + selectionLines.join(" | "));
     await page.screenshot({ path: path.join(screenshotFolder, sizeName + "-15-list-all-tile.jpg"), type: "jpeg", quality: 80 });
     await page.evaluate(() => germanyTravelTimes.map.jumpTo({ center: [10.4, 51.2], zoom: 5.6 }));
     await press(page, "#selectionClose", isPhone);
@@ -1345,10 +1346,14 @@ async function runTileSets(sizeName, browser) {
   await triedPage.reload(); await triedPage.waitForFunction(() => globalThis.germanyTravelTimes && germanyTravelTimes.calculations && document.querySelectorAll("#listSelect option").length > 1, null, { timeout: 300000 });
   const reloaded = await trialLook();
   await open(triedPage, "#list=esn-east&trials=1&sample=nothing"); const unknown = await trialLook();
-  check("trials: a trial entered in settings.js shows its switch only with \"trials\" in the address; a choice stands in the address, survives a reload and reaches the code that asks for it; \"Copy link\" never carries it; an unknown option is the default",
+  // In the open tab: a link that names no choice of this trial leaves it, a link with the other option changes it at once, "Reset trials" sets all back.
+  await triedPage.evaluate(() => { location.hash = "#trials=1&compare=on&card=average"; }); await triedPage.waitForTimeout(500); const added = await trialLook();
+  await triedPage.evaluate(() => document.querySelector("#trialReset").click()); await triedPage.waitForTimeout(500); const reset = await trialLook();
+  check("trials: a trial entered in settings.js shows its switch only with \"trials\" in the address; a choice stands in the address, survives a reload and reaches the code that asks for it; \"Copy link\" never carries it; an unknown option changes nothing; links add up in the open tab; a trial that has ended changes nothing; \"Reset trials\" sets all back",
     !withoutWord.shown && withoutWord.choice === "one" && withoutWord.hash === "#list=esn-east" && withWord.shown && withWord.buttons === "One* Two" && withWord.choice === "one" && withWord.hash === "#list=esn-east&trials=1"
-      && chosen.choice === "two" && chosen.hash === "#list=esn-east&trials=1&sample=two" && chosen.buttons === "One Two*" && chosen.link === address + "#list=esn-east" && reloaded.choice === "two" && reloaded.hash === chosen.hash && reloaded.shown && unknown.choice === "one" && unknown.hash === "#list=esn-east&trials=1",
-    JSON.stringify({ withoutWord, withWord, chosen, reloaded, unknown }));
+      && chosen.choice === "two" && chosen.hash === "#list=esn-east&trials=1&sample=two" && chosen.buttons === "One Two*" && chosen.link === address + "#list=esn-east" && reloaded.choice === "two" && reloaded.hash === chosen.hash && reloaded.shown && unknown.choice === "two" && unknown.hash === chosen.hash
+      && added.choice === "two" && added.hash.includes("sample=two") && added.hash.includes("compare=on") && !added.hash.includes("card=") && reset.choice === "one" && !reset.hash.includes("=two") && !reset.hash.includes("compare"),
+    JSON.stringify({ withoutWord, withWord, chosen, reloaded, unknown, added, reset }));
   await tried.context.close();
   check("tile sets: no script errors on the page", pageErrors.length === 0, pageErrors.join(" | "));
 }

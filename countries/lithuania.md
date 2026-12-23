@@ -18,6 +18,8 @@ State: 23 December 2026. Ready, complete, cleared (CC BY 4.0). Files in `country
 
 Thursday 7, Friday 8, Saturday 2, Sunday 3 January 2027. For the local buses of the districts Tauragė, Šilutė and Jurbarkas 17, 18, 19 and 20 December, because their calendars end on 31 December. `prep/check_closures.py`: 0.00% of the train calls missing on all four.
 
+**Known gap: the trains are those of before 13 December 2026.** The national file holds the timetable of 23 May 2026 only, although the operator has announced a new one from 13 December. Look again for a newer file at the next rebuild; the page says so.
+
 ## Result
 
 | | Mon–Thu | Fri | Sat | Sun |

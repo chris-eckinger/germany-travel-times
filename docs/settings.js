@@ -9,6 +9,11 @@ export const settings = {
   searchBoundingBox: "5.8,47.2,15.1,55.1",          // west, south, east, north: Germany
   // Names in Latin letters that stand on road signs but that Photon does not know: asked for by the name it knows.
   searchOtherNames: { lefkosia: "Nicosia", lemesos: "Limassol", athina: "Athens" },
+  // For the site's own station names, which carry each town's own name: the English (and for some towns the German) one, simplified.
+  searchTownNames: { munich: "München", cologne: "Köln", nuremberg: "Nürnberg", hanover: "Hannover", brunswick: "Braunschweig", vienna: "Wien", brussels: "Bruxelles", antwerp: "Antwerpen", ghent: "Gent", bruges: "Brugge", liege: "Liège", luttich: "Liège",
+    prague: "Praha", prag: "Praha", pilsen: "Plzeň", copenhagen: "København", kopenhagen: "København", gothenburg: "Göteborg", hague: "Haag", warsaw: "Warszawa", zurich: "Zürich", geneva: "Genève", basle: "Basel", milan: "Milano" },
+  // Main stations whose name in the timetable leaves out the town.
+  mainStationsWithoutTown: [{ town: "Stuttgart", latitude: 48.784, longitude: 9.1815 }, { town: "München", latitude: 48.14, longitude: 11.561 }],
   searchTypingPauseMilliseconds: 400,
   searchSpacingMilliseconds: 1000,                   // at most one request per second
   searchWaitMilliseconds: 5000,
@@ -35,7 +40,9 @@ export const settings = {
     { name: "far", label: "2\u20136 h", upTo: 360, borders: [180, 240, 300], palest: "#ffbdb3", strongest: "#42000b" },
     { name: "veryFar", label: "6\u201324 h", upTo: 1440, borders: [480, 720, 1080], palest: "#dcc6f7", strongest: "#2c0a58" },
   ],
-  noConnectionColour: "#a3a29c",
+  // The step after the scale: tiles that cannot be reached within 24 hours ("no connection" in the code).
+  noConnectionColour: "#8a6d5b",
+  noConnectionLabel: "> 24 h",
   // The traced border of a place's tile: the line is at most this wide, and thinner when zoomed out, so that at every
   // zoom at least this share of the tile's area stays free of it.
   markerOutlineVisibleShare: 0.6,
@@ -86,6 +93,7 @@ export const settings = {
   centralPlaceFirst: true,
   // Memory.
   tilesPerEvaluationStep: 16384,
+  placesThatTakeAWhile: 15,                          // from here on the page says that the first calculation takes a while
   resultsKeptInMemory: 12,                           // single results held in memory, 26 MB each; with more places the page keeps only their sums
   resultsKeptInMemoryOnPhones: 4,                    // phones have less memory to spare while the timetable is loaded
   // Results kept in the browser between visits (storage.js), in the compact layout (compact.js; ready-made lists stay in
@@ -104,7 +112,8 @@ export const settings = {
   millisecondsBeforeSumsAreKept: 1500,
   storageWorkers: 3,                                 // workers that pack and unpack kept results side by side; never more than the cores less one
   singleResultsWaitingAtMost: 12,                    // single results wait to be packed while calculations run; beyond this many, one is packed at a time all the same
-  severalMostPlaces: 12, severalMostPlacesOnPhones: 6,      // trial "several": with more places the single times are not kept
+  // Up to so many places a tile names each one's time and the map can show the longest trip: 2 bytes per tile, place and part of the day.
+  severalMostPlaces: 12, severalMostPlacesOnPhones: 6, severalMostMegabytes: 165, severalMostMegabytesOnPhones: 85,
   placesNamedPerTile: 6,                             // with more places, a tile names only the nearest and the farthest three
   prestoredListsFile: "lists.json",
   // Where the ready-made results of the lists lie: "" on this site, or the address of another one that holds the same
@@ -150,12 +159,12 @@ export const TICKET_MODES = [{ key: "all", label: "All connections" }, { key: "d
 //   { key: "strength", label: "Tile strength", options: [{ key: "68", label: "68%" }, { key: "80", label: "80%" }], default: "68" }
 // key is the part of the address (&strength=80), default the option that is the page's own setting. The code the trial
 // changes asks trialChoice(key). restarts: true for one that the page has to start again for.
+// look: what to look for, one short sentence. What a trial needs before it shows anything stands in trialNeeds (main.js).
 export const TRIALS = [
-  { key: "everywhere", label: "Countries", options: [{ key: "off", label: "As now" }, { key: "on", label: "All, always on" }], default: "off", restarts: true },
-  { key: "panel", label: "Panel on phones", options: [{ key: "high", label: "As now" }, { key: "low", label: "Lower, switches first" }], default: "high", restarts: true },
-  { key: "card", label: "Tile card", options: [{ key: "average", label: "As now" }, { key: "dayparts", label: "With parts of the day" }], default: "average" },
-  { key: "add", label: "Search results", options: [{ key: "card", label: "As now" }, { key: "direct", label: "Add with one tap" }], default: "card" },
-  { key: "several", label: "Several places", options: [{ key: "average", label: "As now" }, { key: "each", label: "Each one's time, longest trip" }], default: "average", restarts: true },
+  { key: "everywhere", label: "All countries", options: [{ key: "off", label: "As now" }, { key: "on", label: "Always on" }], default: "off", restarts: true,
+    look: "Every country is on the map from the start, without choosing. The page starts again for it; the fast loading is still being built." },
+  { key: "compare", label: "Compare", options: [{ key: "off", label: "As now" }, { key: "on", label: "With a tile" }], default: "off",
+    look: "Tap a tile and press “Compare with here”: the map shows minutes shorter (blue) or longer (orange) than there." },
 ];
 export const ACROSS_PLACES = [{ key: "average", label: "On average" }, { key: "longest", label: "Longest trip" }];
 export const DIRECTIONS = [{ key: "from", label: "← from the places" }, { key: "to", label: "→ to the places" }];

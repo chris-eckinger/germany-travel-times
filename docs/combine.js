@@ -4,8 +4,8 @@
 //   An hour without a usable connection counts as 24 hours, as the Frankfurt map counted its cut-off. A tile that has no
 //   usable connection to one of the places in any counted hour gets no value at all ("no connection").
 //   Two places on the same tile share one calculation; their weights add up.
-import { settings } from "./settings.js?v=d3a78dd530";
-import { spreadValues } from "./refine.js?v=d3a78dd530";
+import { settings } from "./settings.js?v=b4733d6ca4";
+import { spreadValues } from "./refine.js?v=b4733d6ca4";
 
 const HOURS = 24;
 export const NO_CONNECTION_COLOUR = settings.noConnectionColour;
@@ -189,7 +189,7 @@ export function colourNumbersOf(values) {
   return numbers;
 }
 export function minutesText(value) {
-  if (value !== value) return "no connection";
+  if (value !== value) return "more than " + settings.noConnectionMinutes / 60 + " h";
   const rounded = Math.round(value);
   return rounded < 100 ? rounded + " min" : Math.floor(rounded / 60) + " h " + String(rounded % 60).padStart(2, "0");
 }

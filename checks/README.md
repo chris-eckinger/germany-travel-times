@@ -48,7 +48,7 @@ sh engine/build.sh
 | `node checks/site/additional_set_check.js <stand-in> [laptop\|phone]` | One box for both, licence and credits apart, every file of the set missing or broken, names of kept results, small tiles while the page runs | about 5 minutes a size |
 | `node checks/site/limit_check.js` | The page asks before it switches on more countries than a device probably holds | five minutes |
 | `node checks/countries_changes.mjs <site folder> [<country>,<country>,… …]` | Every station that several countries know has the change times of the country it lies in, whatever is switched on. Without a selection: each country alone, each two and all | under a minute |
-| `node checks/site/slower_tiles.js <countries> <latitude> <longitude> …` | No tile of any country on the map gets slower when another country is switched on: against Germany alone and against all but one of the countries, for each starting place given; areas accepted by name stand in the file and in `DECISIONS.md` | 2-4 minutes a place |
+| `node checks/site/slower_tiles.js <countries> <latitude> <longitude> …` | No tile of any country on the map gets slower when another country is switched on: against the country of the starting place alone and against all but one of the countries, for each starting place given, in Germany or in any of the countries; areas accepted by name stand in the file and in `DECISIONS.md` | 1-2 minutes a place |
 
 The starter's own regression check stays as it is: `cd starter && node checks/engine_regression.mjs`.
 
