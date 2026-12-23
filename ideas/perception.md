@@ -309,7 +309,7 @@ Published trial data, 14 countries, Mon-Thu, headless Chromium, 4 cores. "As now
 
 Left: today, unfinished. Middle: the same moment with the patch. Right: finished.
 
-**Repair** (`perception/patches/filter-grey.patch`, for 527a2ae1, also on top of `first-colours.patch`): while a filter is on, tiles not calculated yet get a darker, bluish grey, and the note under the legend names it as long as any are in view. At phone size the page hides that note, so there the grey stays unexplained. Without a filter the pale grey stays, as the owner wished it. The finished map is the same, pixel for pixel.
+**Repair** (`perception/patches/filter-grey.patch`, for 527a2ae1, also on top of `first-colours.patch`): while a filter is on, tiles not calculated yet get a darker, bluish grey, and a line under the colour scale names it as long as any are in view: "▪ not calculated yet." It is the line that already says "not connected yet", because the note below it is hidden at phone size ([picture](perception/filter-grey-phone.png)). Without a filter the pale grey stays, as the owner wished it. The finished map is the same, pixel for pixel.
 
 **Limits.** One place, one size, one run each; the shade is my choice; not looked at in other browsers. How long it lasts depends on the line: on a fast one it is short.
 
@@ -329,7 +329,7 @@ The page has a sentence for it, "So far 2 of 6 places are in.", but hides it at 
 
 **Repair** (`perception/patches/title-count.patch`, for 527a2ae1, also on top of the other patches here): the heading says "To 2 of your 6 places so far" until all are in. Tried at 20 Mbit/s: it counted from 1 to 5 and said "To your places" once the values were final. [Picture](perception/title-count.png).
 
-**Limits.** One list, one run, Chromium. At phone size the heading takes a second line while it counts. Not tried: laptop size, "longest trip", a comparison with "here" (its heading stays as it is).
+**Limits.** One list, one run, Chromium. At phone size the heading takes a second line while it counts. The wording also fits the other direction ("From 1 of your 2 places so far"), the longest trip ("Longest trip to 3 of your 4 places so far") and one place ("To your places"). Not tried: laptop size, a comparison with "here" (its heading stays as it is).
 
 ## 12. A dish sent back: whoever changes their mind waits for the old order
 

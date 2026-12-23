@@ -1,5 +1,5 @@
 diff --git a/web/main.js b/web/main.js
-index 5011afa4..1cb3a6fc 100644
+index 5011afa4..55050926 100644
 --- a/web/main.js
 +++ b/web/main.js
 @@ -239,7 +239,7 @@ let lastPaintEnd = 0, lastPaintMilliseconds = 0;
@@ -20,15 +20,21 @@ index 5011afa4..1cb3a6fc 100644
  const timeText = (minutes) => (minutes >= 60 && minutes % 60 === 0 ? minutes / 60 + " h" : minutesText(minutes));
  // While the map moves, called once per frame before the map is drawn, so that new tiles stand in that same frame: with a pause twice as
  // long as the last painting took, except when the view has left the painted picture.
-@@ -309,7 +309,7 @@ function renderLegend() {
+@@ -298,8 +298,12 @@ function renderLegend() {
    }
-   const parts = [nightCounts() ? "Average travel time from door to door, with walking and waiting, nights included. A journey by day is often shorter." : "Average travel time from door to door, with walking and waiting."];
-   if (longestShown()) parts.unshift("Each tile shows the time of whoever travels longest.");
--  if (filterInForce()) parts.unshift("<b>Within " + timeText(filterInForce()) + ".</b> <span class=\"swatch\" style=\"background:" + settings.filterRestColour + "\"></span> everything beyond.");
-+  if (filterInForce()) parts.unshift("<b>Within " + timeText(filterInForce()) + ".</b> <span class=\"swatch\" style=\"background:" + settings.filterRestColour + "\"></span> everything beyond." + (drawn && drawn.coloured < drawn.count ? " <span class=\"swatch\" style=\"background:" + settings.notYetWithFilterColour + "\"></span> not calculated yet." : ""));
-   if (countedJobs.length < wanted) parts.push("So far " + countedJobs.length + " of " + wanted + " places are in.");
-   note.innerHTML = parts.join(" ");
- }
+   const wanted = wantedJobs().length, apart = element("legendApart"), isApart = placesAreApart();
+   // What the grey of tiles that nothing joins to the places means.
+-  apart.hidden = !isApart && !(hasValues() && regionMap.hasApart());
+-  if (!apart.hidden) apart.innerHTML = isApart ? "<b>" + APART_TEXT + "</b>" : "<span class=\"swatch\" style=\"background:" + settings.notCalculatedYetColour + "\"></span> not connected yet.";
++  // With a filter on, the same line names the darker grey while tiles are missing: a phone has no room for the note below.
++  const greys = [], grey = (colour, text) => greys.push("<span class=\"swatch\" style=\"background:" + colour + "\"></span> " + text);
++  if (hasValues() && regionMap.hasApart()) grey(settings.notCalculatedYetColour, "not connected yet.");
++  if (hasValues() && filterInForce() && drawn && drawn.coloured < drawn.count) grey(settings.notYetWithFilterColour, "not calculated yet.");
++  apart.hidden = !isApart && !greys.length;
++  if (!apart.hidden) apart.innerHTML = isApart ? "<b>" + APART_TEXT + "</b>" : greys.join(" ");
+   if (isApart) { note.textContent = ""; return; }
+   if (!hasValues()) {
+     note.textContent = !state.places.length ? "Choose a place to colour the map. " : !wanted ? (heldBack ? "Not calculated: see the note under Places." : "Every place has weight 0.") : !shares ? "No hour counts: give a daypart hours and a weight." : "Calculating…";
 diff --git a/web/settings.js b/web/settings.js
 index b017740c..2543e74c 100644
 --- a/web/settings.js
