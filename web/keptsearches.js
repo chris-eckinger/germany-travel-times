@@ -18,7 +18,7 @@ const SHARE_OF_FREE_ROOM = 0.5;                    // never more than this part 
 
 // One entry: mark, format, number of pieces, length of the text; the length of each piece (0xFFFFFFFF: none); the text (about, as JSON); the pieces.
 const NONE = 0xFFFFFFFF;
-const sizeOf = (piece) => (piece instanceof Blob ? piece.size : piece.byteLength);
+export const sizeOf = (piece) => (piece instanceof Blob ? piece.size : piece.byteLength);
 export function joinPieces(pieces, about) {
   const text = new TextEncoder().encode(JSON.stringify(about ?? null)), lengths = Uint32Array.from({ length: pieces.length }, (nothing, number) => (pieces[number] ? sizeOf(pieces[number]) : NONE));
   return new Blob([new Uint32Array([MARK, FORMAT, pieces.length, text.length]), lengths, text, ...Array.from(pieces).filter(Boolean)]);
@@ -33,6 +33,21 @@ export async function splitPieces(entry) {
   if (lengths.reduce((sum, length) => sum + (length === NONE ? 0 : length), at) !== entry.size) return null;
   const pieces = Array.from(lengths, (length) => (length === NONE ? null : entry.slice(at, at += length)));
   try { return { pieces, about: JSON.parse(new TextDecoder().decode(new Uint8Array(head, 4 * count))) }; } catch (error) { return null; }
+}
+
+// The pieces of what find() gave, read in one go: as Uint8Arrays instead of Blobs. WebKit (Safari, every browser on an iPhone) takes about
+// 0.2 s for each single piece it reads from the storage, and a search has hundreds. All pieces are in memory afterwards.
+export async function readAtOnce(found) {
+  if (!found || !found.pieces.some((piece) => piece instanceof Blob)) return found;
+  const whole = await new Blob(found.pieces.filter(Boolean)).arrayBuffer();
+  let at = 0;
+  return { ...found, pieces: found.pieces.map((piece) => (piece ? new Uint8Array(whole.slice(at, at += sizeOf(piece))) : null)) };
+}
+// Unpacks a deflated piece, a Blob or bytes, to an ArrayBuffer. Written straight into the stream: by way of a Blob WebKit takes about ten times as long.
+export async function inflate(packed) {
+  const bytes = packed instanceof Blob ? new Uint8Array(await packed.arrayBuffer()) : packed, stream = new DecompressionStream("deflate-raw"), writer = stream.writable.getWriter();
+  writer.write(bytes).catch(() => {}); writer.close().catch(() => {});            // a failure shows where it is read
+  return new Response(stream.readable).arrayBuffer();
 }
 
 // version: a text that changes with everything a search depends on: timetables, walks, rules, the form of the pieces. What was kept

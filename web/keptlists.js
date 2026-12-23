@@ -2,11 +2,12 @@
 // searching anything. They lie in the same store as finished searches (keptsearches.js), with the same limit, version and clear().
 //
 // One entry per list: places with their weights, direction, day and ticket together make its name. Its pieces are the sums of one class of
-// one region each, packed by a tile worker (packSums), without any loss. They stay in the storage until they come into view. What is
+// one region each, packed by a tile worker (packSums), without any loss. They are read in one go (a few MB) and unpacked when they come into view. What is
 // worked out later in the same list is added to the entry once the map has been quiet for a moment.
+import { inflate, sizeOf } from "./keptsearches.js";
 const LARGEST_ENTRY = 40e6, LARGEST_ENTRY_ON_PHONES = 15e6, QUIET_MILLISECONDS = 1500, PATIENCE_MILLISECONDS = 800;
 // Names that begin like this are lists; keptsearches.js counts them apart.
-const LIST_MARK = "list|";
+export const LIST_MARK = "list|";
 
 // page: what regionmap.js lends:
 //   workers, isPhone, target(): Map key -> job, searches: Map key -> { access, position, isHome }, neededChunks(), heldChunks(): all it holds, chunkAt(region, name)
@@ -79,7 +80,7 @@ export function createKeptLists(page) {
         const { sums, places } = chunk.sums.content(), copy = sums.slice(), gaps = own.keys.map((key) => ({ tiles: places.get(key).gapTiles, hours: places.get(key).gapHours }));
         const { packed } = await ask({ type: "packSums", sums: copy, gaps }, [copy.buffer]);
         if (list !== own || own.clears !== page.clears()) return;
-        own.pieces.set(id, { region, name, packed: new Blob([packed]) }); own.isChanged = true;
+        own.pieces.set(id, { region, name, packed }); own.isChanged = true;
       }
       if (!own.isChanged || !isCurrent()) return;
       await store(own, seen);
@@ -98,7 +99,7 @@ export function createKeptLists(page) {
     const places = placesOf(own); if (!places) return;
     for (const { region, name, sums, gaps } of copies) {
       const { packed } = await ask({ type: "packSums", sums, gaps }, [sums.buffer]); if (own.clears !== page.clears()) return;
-      own.pieces.set(idOf(region, name), { region, name, packed: new Blob([packed]) }); own.isChanged = true;
+      own.pieces.set(idOf(region, name), { region, name, packed }); own.isChanged = true;
     }
     await store(own, [], places);
   }
@@ -106,7 +107,7 @@ export function createKeptLists(page) {
   async function store(own, seen, places = placesOf(own)) {
     // What was in view last stays; what was seen longest ago goes when the entry gets too large.
     for (const id of seen.reverse()) { const piece = own.pieces.get(id); if (piece) { own.pieces.delete(id); own.pieces.set(id, piece); } }
-    let bytes = 0; const chosen = []; for (const piece of [...own.pieces.values()].reverse()) { bytes += piece.packed.size; if (bytes > limit) break; chosen.push(piece); } chosen.reverse();
+    let bytes = 0; const chosen = []; for (const piece of [...own.pieces.values()].reverse()) { bytes += sizeOf(piece.packed); if (bytes > limit) break; chosen.push(piece); } chosen.reverse();
     if (!places) return;
     own.isChanged = false;
     if (chosen.length) await page.store().keep(own.name, chosen.map((piece) => piece.packed), { signature: own.signature, chunks: chosen.map(({ region, name }) => [region, name]), places });
@@ -142,7 +143,7 @@ export async function packSums({ sums, gaps }) {
   return new Uint8Array(await new Response(new Blob([head, planes]).stream().pipeThrough(new CompressionStream("deflate-raw"))).arrayBuffer());
 }
 export async function unpackSums(packed) {
-  const buffer = await new Response(new Blob([packed]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).arrayBuffer(), [tiles, places, total, isWhole] = new Uint32Array(buffer, 0, 4), head = 4 * (4 + places + 2 * total), count = tiles * HOURS;
+  const buffer = await inflate(packed), [tiles, places, total, isWhole] = new Uint32Array(buffer, 0, 4), head = 4 * (4 + places + 2 * total), count = tiles * HOURS;
   if (buffer.byteLength !== head + 4 * count) throw new Error("not whole");
   const numbers = new Uint32Array(buffer, 16, places + 2 * total), planes = new Uint8Array(buffer, head), sums = new Float32Array(count), bits = new Uint32Array(sums.buffer), gaps = [];
   for (let place = 0, at = places; place < places; place++) { const length = numbers[place]; gaps.push({ gapTiles: numbers.slice(at, at + length), gapHours: numbers.slice(at + total, at + total + length) }); at += length; }

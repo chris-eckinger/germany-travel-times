@@ -191,3 +191,5 @@ Stored: 5.5 MB for all of Germany from far away, 8.3 MB with the Berlin area. Li
 When it is out of date: the marks of the map's files, of the timetables and of the additional sets decide, as for kept searches; the lists have no mark of their own. If an additional set cannot be loaded in a visit, that visit has another version, and what was kept before is removed.
 
 A list that is left before it is complete keeps its finished part, also when the page is hidden: of all of Germany the first 20 of 96 pieces were there after 31 s, and after 0.5 s when coming back. If the browser is closed at once, that part can be lost.
+
+Reading: a kept list is read in one go and unpacked by writing the bytes straight into the browser's unpacking stream (`readAtOnce()` and `inflate()` in `web/keptsearches.js`, both from the measurements of the browser technology research in WebKit, where every single Blob takes about 0.2 s). For a list these are 5 to 8 MB in memory, at most 40 (15 on phones). In Chromium the times stay the same (0.6 s, phone size 0.9 s). For lists not yet measured in WebKit.
