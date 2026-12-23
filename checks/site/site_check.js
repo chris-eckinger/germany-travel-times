@@ -1168,12 +1168,12 @@ async function runLinks(sizeName, browser) {
   answer = true;
   await page.evaluate(() => { location.hash = "#list=esn-germany"; });
   await page.waitForFunction(() => germanyTravelTimes.state.places.length === 49, null, { timeout: 20000 });
-  await settled();
+  if (hasFiles) await settled();       // without files 47 places would be calculated: many minutes
   const pasted = await look();
   check("link: a link put into the open page's address opens that list (short name esn-germany), in the standard view where the link names none", pasted.places === 49 && pasted.direction === "from" && pasted.kindOfDay === "weekday" && pasted.daypart === -1 && pasted.hash === "#list=esn-germany", JSON.stringify({ places: pasted.places, hash: pasted.hash, chosen: pasted.chosen, dialogs: dialogs.length }));
 
   // An unknown name: the page as it was, with a note.
-  await openFresh("#list=no-such-list"); await settled();
+  await openFresh("#list=no-such-list"); await (hasFiles ? settled() : loaded());
   const unknown = await look();
   check("link: an unknown list name leaves the page as it was and says so in a note", unknown.places === 49 && /does not have/.test(unknown.note) && unknown.hash === "#list=esn-germany", unknown.note + " (address part now \"" + unknown.hash + "\")");
   // No trial is running: "trials" in the address shows nothing, and the parts of earlier trials are ignored and taken out

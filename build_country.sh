@@ -16,6 +16,13 @@ setting() { python3 -I -c "import json,sys; value=json.load(open('countries.json
 mkdir -p "$work/tmp" "$data/raw"
 [ -z "${THREADS:-}" ] || export RAYON_NUM_THREADS=$THREADS
 
+# the compiled programs must not be older than their source: an old one runs without a word and gives other walks
+for program in extract_walk_graph build_walking_tables; do
+  for source in "walking/src/bin/$program.rs" walking/src/lib.rs walking/Cargo.toml; do
+    [ "walking/target/release/$program" -nt "$source" ] || { echo "STOPPED: walking/target/release/$program is missing or older than $source. Run: cargo build --release (in walking/)"; exit 1; }
+  done
+done
+
 for step in $steps; do
   echo "== $country: $step"
   case $step in
