@@ -45,7 +45,8 @@ What was passed between the storage format and the others, and what came of it. 
 | Small files of the first place fetched once the map stands | perception (3e50389) | in: bf7f998 |
 | Load the landing place when a jump begins | games and film (5fc8117) | in: b799bea, with the exact end view, also for zooming around a point |
 | Keep the times of fewer regions | own | in: 2541aee; 40 instead of 150 |
-| Wait only for the stations that are walked to | perception (692af39) | not in yet; replaces the rule of 0194d30 |
+| Wait only for the stations that are walked to | perception (692af39) | in: f509c52. A place added after a rest, first colours: Frankfurt 1.34 -> 1.07 s, Hessen 1.67 -> 1.46 s (3 runs each); wide view with 5 places no clear gain |
+| Fewer stations per kept region, so 40 may be too few | perception | right: 5 places 10.7 s with 40, 10.0 with 80, 9.6 with 150 (3 runs each, scatter about 1 s); 80 chosen, about 50 MB less than 150 with 5 places |
 | Long lists | tiles session (ed997de) | built there already, so not built a second time here |
 
 Measured in Chromium without a window, 4 cores, 14 countries of the trial, 7a74967 against ed997de; middle (least to most):
@@ -59,6 +60,6 @@ Measured in Chromium without a window, 4 cores, 14 countries of the trial, 7a749
 | Jumps, complete after landing (one place) | about 370 ms | 0 ms (12 movements; zooming out to the least zoom 405-417 instead of 818-825) |
 
 Same values: 1 place (from and to), 3 at phone size, 5 and 12; after the workers' rest, moved while resting, after a place was removed.
-The landing and the phone times were measured before the merge with ed997de. Not tested: lists above 12 places (the search for them is
-not in the branch), adding a place after a rest, Firefox and Safari, real devices.
+The landing and the phone times were measured before the merge with ed997de. Not tested: lists above 12 places (their
+search came later), Firefox and Safari, real devices.
 On this branch web/ is the new page as in 7a74967. Merge that commit, not the branch: the branch lacks later changes of the published web/.
