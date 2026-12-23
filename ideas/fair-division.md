@@ -54,6 +54,7 @@ Working note, 23 December 2026. `SPEC.md` ranks above it. Nothing here is on the
 | 43 | **Your place, my place, or a third one?** Moving in together | example text or picture; the views exist | workplaces 30 to 60 km apart: in the better of the two homes one person travels 79 minutes longer (one way), in the best shared third place 40, with no more travel together; "Short and fair" comes to 42 | works in the trial; a suggestion for an example |
 | 44 | **Are the state capitals in the right place?** | picture, second page of "the middle of Germany" | 11 of 13 are the best place for their residents or level with it; Frankfurt beats Wiesbaden by 38 minutes on average, Rostock beats Schwerin by 29 | a picture, nothing to build; belongs to 42 |
 | 45 | **Parents move: near one child, or in the middle?** | example text with picture; the weights exist | the middle leaves nobody close by: with "Short and fair" a child within 30 minutes for only 2 to 8% of the families; near the right child the average is 7 to 21 minutes above the best; counting one child 3 times finds it for 95 to 98% | works in the trial; a suggestion for an example, and a limit of "Short and fair" |
+| 46 | **Two sides of a wedding:** does every guest count, or every family? | example text; the weights and views exist | sizes 3 to 2: with every guest counted the larger side travels 99 minutes, the smaller 308; both sides counted the same with "Short and fair": 201 and 202 | works in the trial; an example for groups with two camps |
 
 **How the field thinks.** First take away what nobody wants. What is left is a matter of opinion, and there people should see who gains and who loses. Fairness is judged over a series of meetings rather than one.
 
@@ -1490,7 +1491,7 @@ Laslier's objection shows in minutes: the middle person gains 23 to 34 minutes, 
 - **Which child matters more:** the third-best one costs another 35, 49 and 76 minutes on average.
 - **The price** is paid by the child farthest away: about 50, 70 and 140 minutes more than with "Short and fair".
 
-**Why three times.** By the rule of section 23 a place that counts more than all others together draws the best average to itself: three against one and one. So the general sentence is "count the place that must be close more often than all the others together": 2 times with two places, 3 with three, 5 with five.
+**Why three times.** By the rule of section 23 a place that counts more than all others together draws the best average to itself: three against one and one. So the general sentence is "count the place that must be close as many times as you have places". Tried with places anywhere in Germany (`two_sides.py`, 300 groups each; middle of the minutes to that place): 2 places, counted 1 / 2 times: 185 / 13; 3 places, 1 / 2 / 3 times: 191 / 71 / 15; 4 places, 1 / 3 / 4 times: 217 / 58 / 15; 5 places, 1 / 4 / 5 times: 215 / 50 / 16; 8 places, 1 / 7 / 8 times: 228 / 56 / 26.
 
 **The same with a school** (`second_home.py`, 1,500 cases per column). After a separation one parent looks for a second home; the child's school and the parent's work stay. In British data most of the variation in distance between separated parents arises in about the first year ([Thomas, Mulder and Cooke 2017](https://doi.org/10.1007/s10680-017-9437-1), abstract); children of mothers asked in Geneva had fewer difficulties where the father lived nearby ([Viry 2014](https://doi.org/10.1080/10502556.2014.950900), abstract; no proof of a cause). Child to school / parent to work against today, minutes one way, and how many children need more than 30:
 
@@ -1508,6 +1509,29 @@ Laslier's objection shows in minutes: the middle person gains 23 to 34 minutes, 
 **Would a visitor notice it, and miss it?** Whoever has this question will find the middle useless at once. That one can count a child three times is not obvious; the sentence would help. Not tried on readers.
 
 **Where it breaks down.** Friends, doctor, rent and the home left behind weigh more than minutes; the child one gets on with best is not in the table. "Within 30 minutes" is my own limit. In some places "Short and fair" lies beside a child anyway (children in Bremen, Hannover and Göttingen: Hannover). **Kind:** example, with existing means; next to sections 6, 14 and 25.
+
+## 46. Two sides of a wedding
+
+**Principle.** Fairness between groups is not fairness between persons. Work on choosing a site for several groups asks for the smallest average of the worst-off *group*, whatever its size ([Zhou, Li and Chan 2022](https://doi.org/10.24963/ijcai.2022/87), abstract). Two families, two merged clubs or two offices are such groups.
+
+**Test** (`two_sides.py`, 400 cases per row). Two sides 150 to 450 km apart, each with six places within 60 km. Middle of the average trips, minutes, larger side / smaller side; and how often one side travels at least twice as long as the other:
+
+| Guests | Every guest counts, average | Every guest counts, "Short and fair" | Both sides count the same, average | Both sides the same, "Short and fair" |
+|---|---|---|---|---|
+| 3 to 2 | **99 / 308**, 76% | 185 / 225, 7% | 208 / 206, 45% | |
+| 2 to 1 | 90 / 312, 84% | 157 / 248, 30% | 197 / 186, 47% | |
+| 4 to 1 | 85 / 327, 93% | 90 / 315, 87% | 202 / 193, 50% | |
+| any | | | | **201 / 202**, 2% |
+
+- **A few guests more decide everything:** 30 against 20 already takes the party to the larger family.
+- **Counting both sides the same is not enough** with the average: in about half the cases it still lands with one of them, only that chance decides which (section 25).
+- **Both together do it:** the same total for both sides, and "Short and fair". The larger side then travels twice as long as before; with 4 to 1 that is a lot of travel for many people, and the plain average is the better answer.
+
+**Smallest form.** Nothing to build. "Two families? Give both the same total and choose "Short and fair"."
+
+**Would a visitor notice it, and miss it?** Somebody planning a wedding or a joint meeting of two clubs, yes. Such people often have a place already. Not tried on readers.
+
+**Where it breaks down.** Weddings end late, most guests stay overnight or come by car; the families' home towns matter more than minutes. Giving two sides the same total by hand is arithmetic (20 and 30 guests: factors 3 and 2). **Kind:** example, with existing means; next to 23, 25, 28 and 32.
 
 ## Looked at and dropped
 
@@ -1619,3 +1643,4 @@ In `fair-division/`; needs `numpy`, `matplotlib`, a C compiler and Playwright.
 38. State capitals (section 44): `capitals_draw.py` (needs pyshp and the Natural Earth states), `workplaces` with its two lists (half an hour on 4 processors), `capitals.py`, `capitals_picture.py`; the usage is in the first lines.
 39. Parents and three children (section 45): with the folder of the workplaces `python3 near_one_child.py <folder>` (a few minutes); the picture `python3 near_one_child_picture.py <folder of prepare.py> ../../docs/lists.json near_one_child.png`.
 40. Second home after a separation (section 45): `python3 second_home.py <folder of the workplaces>` (a minute).
+41. Two sides, and the rule for a place that must be close (sections 45 and 46): `python3 two_sides.py <folder of the workplaces>` (a few minutes).
