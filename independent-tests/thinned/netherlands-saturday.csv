@@ -1,0 +1,4 @@
+agency_id,agency_name,line,route_id,route_type,trips_december,trips_sample_day,line_december,line_sample_day
+GVB,GVB,54,152364,1,379,185,379,185
+NS,NS,Snelbus ipv trein,166079,3,37,0,37,2
+NS,NS,Snelbus ipv trein,166080,3,0,2,37,2

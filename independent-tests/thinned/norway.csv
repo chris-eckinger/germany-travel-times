@@ -1,0 +1,4 @@
+agency_id,agency_name,line,route_id,route_type,trips_december,trips_sample_day,line_december,line_sample_day
+MOR:Authority:MOR,FRAM,1149,MOR:Line:1149,4,24,10,24,10
+NWY:Authority:d1ea7af1-3c2a-4825-893f-21408ef08480,NOR-WAY Bussekspress,FB81,NWY:Line:f37158a6-53fa-5f01-b32a-65c5b49068b2,3,10,4,10,4
+VYX:Authority:1,Vy Buss,VY710,VYX:Line:125,3,10,4,10,4

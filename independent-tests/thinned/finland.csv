@@ -1,0 +1,43 @@
+agency_id,agency_name,line,route_id,route_type,trips_december,trips_sample_day,line_december,line_sample_day
+1039,Vekka Group Oy,7K,21307,3,73,25,73,25
+1176,Ventoniemi Oy,999,27329,3,16,0,32,8
+1176,Ventoniemi Oy,999,29519,3,8,4,32,8
+1176,Ventoniemi Oy,999,29520,3,8,4,32,8
+1084,Nysse/Koiviston Auto Tampere Oy,40B,22067,3,31,8,31,8
+1071,Koiviston Auto Lahti Oy,28,21347,3,24,7,24,7
+1022,Valkeakosken Liikenne Oy,95,22639,3,15,1,18,4
+1022,Valkeakosken Liikenne Oy,95,22650,3,3,3,18,4
+1281,OnniBus,OB3,24555,3,6,3,16,6
+1281,OnniBus,OB3,24556,3,2,0,16,6
+1281,OnniBus,OB3,24557,3,2,1,16,6
+1281,OnniBus,OB3,24558,3,6,2,16,6
+1281,OnniBus,OB2,24564,3,9,4,17,8
+1281,OnniBus,OB2,24568,3,8,4,17,8
+1281,OnniBus,OB5,24518,3,3,3,15,6
+1281,OnniBus,OB5,24538,3,3,3,15,6
+1281,OnniBus,OB5,24539,3,1,0,15,6
+1281,OnniBus,OB5,24540,3,1,0,15,6
+1281,OnniBus,OB5,24541,3,2,0,15,6
+1281,OnniBus,OB5,24542,3,1,0,15,6
+1281,OnniBus,OB5,24626,3,2,0,15,6
+1281,OnniBus,OB5,24627,3,2,0,15,6
+1000,Helsingin seudun liikenne,349BK,20221,701,15,7,15,7
+1035,Rautalammin Auto Oy,Varkaus - Pieksämäki,23904,3,3,3,11,3
+1035,Rautalammin Auto Oy,Varkaus - Pieksämäki,27650,3,8,0,11,3
+1186,Möllärin linjat Oy,3,23410,3,4,3,11,5
+1186,Möllärin linjat Oy,3,23415,3,2,1,11,5
+1186,Möllärin linjat Oy,3,23423,3,1,1,11,5
+1186,Möllärin linjat Oy,3,23424,3,3,0,11,5
+1186,Möllärin linjat Oy,3,23428,3,1,0,11,5
+1281,OnniBus,OB9,24546,3,2,0,10,4
+1281,OnniBus,OB9,24548,3,3,1,10,4
+1281,OnniBus,OB9,24551,3,3,1,10,4
+1281,OnniBus,OB9,24554,3,1,0,10,4
+1281,OnniBus,OB9,24618,3,1,0,10,4
+1281,OnniBus,OB9,24632,3,0,1,10,4
+1281,OnniBus,OB9,24635,3,0,1,10,4
+1281,OnniBus,OB54,24507,3,3,2,9,4
+1281,OnniBus,OB54,24604,3,4,1,9,4
+1281,OnniBus,OB54,24613,3,1,0,9,4
+1281,OnniBus,OB54,24614,3,1,0,9,4
+1281,OnniBus,OB54,24631,3,0,1,9,4

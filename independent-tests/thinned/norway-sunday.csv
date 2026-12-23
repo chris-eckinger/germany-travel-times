@@ -1,0 +1,3 @@
+agency_id,agency_name,line,route_id,route_type,trips_december,trips_sample_day,line_december,line_sample_day
+VYG:Authority:VY,Vy,L1,VYG:Line:L1,2,226,74,226,74
+VYG:Authority:VY,Vy,R14,VYG:Line:R14,2,102,34,102,34

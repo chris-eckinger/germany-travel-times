@@ -1,0 +1,11 @@
+agency_id,agency_name,line,route_id,route_type,trips_december,trips_sample_day,line_december,line_sample_day
+jdf:agency:48364282:3,"Dopravní podnik Karlovy Vary, a.s.",202,jdf:route:480202,701,51,0,63,13
+jdf:agency:48364282:2,"Dopravní podnik Karlovy Vary, a.s.",202,jdf:route:480202:9a0a9e2d,701,0,10,63,13
+jdf:agency:48364282:3,"Dopravní podnik Karlovy Vary, a.s.",202,jdf:route:480202:9a0a9e2d:operator:48364282:3,701,0,3,63,13
+jdf:agency:48364282:2,"Dopravní podnik Karlovy Vary, a.s.",202,jdf:route:480202:operator:48364282:2,701,12,0,63,13
+jdf:agency:48364282:2,"Dopravní podnik Karlovy Vary, a.s.",218,jdf:route:480218,701,88,0,88,38
+jdf:agency:48364282:2,"Dopravní podnik Karlovy Vary, a.s.",218,jdf:route:480218:6ffde408,701,0,38,88,38
+jdf:agency:15036278:1,Zlatovánek spol. s r.o.,1,jdf:route:685001,704,7,7,42,7
+jdf:agency:15036278:1,Zlatovánek spol. s r.o.,1,jdf:route:846001,704,35,0,42,7
+jdf:agency:27616347:2,"ČSAD Střední Čechy , a.s.",667,jdf:route:280667,701,30,0,30,8
+jdf:agency:27616347:2,"ČSAD Střední Čechy , a.s.",667,jdf:route:280667:60507f39,701,0,8,30,8

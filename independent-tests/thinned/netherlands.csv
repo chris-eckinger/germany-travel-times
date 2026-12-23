@@ -1,0 +1,24 @@
+agency_id,agency_name,line,route_id,route_type,trips_december,trips_sample_day,line_december,line_sample_day
+NS,NS,Stopbus ipv trein,166101,3,0,1,214,21
+NS,NS,Stopbus ipv trein,166105,3,2,0,214,21
+NS,NS,Stopbus ipv trein,166106,3,2,0,214,21
+NS,NS,Stopbus ipv trein,166107,3,1,0,214,21
+NS,NS,Stopbus ipv trein,166113,3,0,16,214,21
+NS,NS,Stopbus ipv trein,166120,3,0,2,214,21
+NS,NS,Stopbus ipv trein,166121,3,0,1,214,21
+NS,NS,Stopbus ipv trein,166127,3,208,0,214,21
+NS,NS,Stopbus ipv trein,166129,3,1,0,214,21
+NS,NS,Stopbus ipv trein,166136,3,0,1,214,21
+UOV,U-OV,302,143762,3,127,0,127,17
+UOV,U-OV,302,167944,3,0,17,127,17
+NS,NS,S68,166310,2,69,22,69,22
+NS,NS,IC17,166190,2,40,7,40,7
+QBUZZ,Qbuzz,6624,161802,3,30,14,30,14
+QBUZZ,Qbuzz,8183,161984,3,17,7,17,7
+QBUZZ,Qbuzz,8191,161985,3,18,8,18,8
+QBUZZ,Qbuzz,8352,162002,3,17,7,17,7
+QBUZZ,Qbuzz,8362,162003,3,17,7,17,7
+QBUZZ,Qbuzz,8372,162004,3,17,7,17,7
+QBUZZ,Qbuzz,8961,162067,3,18,8,18,8
+QBUZZ,Qbuzz,8941,162065,3,17,8,17,8
+QBUZZ,Qbuzz,8951,162066,3,15,7,15,7
