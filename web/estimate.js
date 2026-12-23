@@ -1,0 +1,79 @@
+// The estimate without a search: every travel time as a curve over the distance plus a few patterns, which were fitted to exact searches
+// from some hundred places (ideas/earth-weather.md, 1d). For the usual hours, Monday to Thursday, all connections. It only fills the
+// time until the exact values are there: nothing exact is ever replaced by it.
+//   minutes(place, tile's cell) = curve(distance) + mean(cell) + sum over the patterns of side(place) * side(cell)
+// From the places the cell brings from.bin and the place its region's place-from; to the places the two sides change roles.
+import { downloadJson, fetchDataFile, readContainerDirectory, unpackStream } from "./data.js";
+
+const EARTH_KILOMETRES = 6371, toRadians = Math.PI / 180e7;
+// Differences to the cell before, zigzag, first all low bytes, then all high ones.
+function numbersOf(bytes, from, count) { const numbers = new Int16Array(count); let last = 0; for (let at = 0; at < count; at++) { const one = bytes[from + at] | (bytes[from + count + at] << 8); numbers[at] = last += (one >>> 1) ^ -(one & 1); } return numbers; }
+// By cell instead of by pattern, so that one cell's numbers lie together.
+function sideOf(bytes, patterns) { const count = bytes.length / patterns / 2, side = new Float32Array(count * patterns); for (let pattern = 0; pattern < patterns; pattern++) { const numbers = numbersOf(bytes, 2 * count * pattern, count); for (let cell = 0; cell < count; cell++) side[cell * patterns + pattern] = numbers[cell]; } return side; }
+
+export function createEstimate({ folder = "estimate/", nearKilometres = 100, onReady }) {
+  const about = downloadJson(folder + "about.json").then((found) => { found.startOf = new Map(found.regions.map((region, at) => [region, at])); found.curve = curveOf(found); return found; });
+  const running = new Map(), tileSides = new Map(), placeSides = new Map(), places = new Map(), failed = () => { /* without it the map waits for the exact values */ };
+  let known = null; about.then((found) => { known = found; }, failed);
+  // One number per half kilometre.
+  function curveOf({ curveKilometres, curveMinutes }) { const last = curveKilometres.length - 1, curve = new Float32Array(2 * curveKilometres[last] + 2); for (let at = 0, part = 0; at < curve.length; at++) { const distance = Math.min(at / 2, curveKilometres[last]); while (part < last - 1 && distance > curveKilometres[part + 1]) part++; curve[at] = curveMinutes[part] + (curveMinutes[part + 1] - curveMinutes[part]) * (distance - curveKilometres[part]) / (curveKilometres[part + 1] - curveKilometres[part]); } return curve; }
+  const pointOf = (latitudeE7, longitudeE7) => { const latitude = latitudeE7 * toRadians, longitude = longitudeE7 * toRadians; return [EARTH_KILOMETRES * Math.cos(latitude) * Math.cos(longitude), EARTH_KILOMETRES * Math.cos(latitude) * Math.sin(longitude), EARTH_KILOMETRES * Math.sin(latitude)]; };
+  function bringTileSide(direction) {
+    if (!tileSides.has(direction)) { tileSides.set(direction, null); Promise.all([about, fetchDataFile(folder + direction + ".bin").then(readContainerDirectory)]).then(async ([{ patterns }, container]) => {
+      const has = await unpackStream(container, "has"), side = sideOf(await unpackStream(container, "side"), patterns), mean = direction === "from" ? numbersOf(await unpackStream(container, "mean"), 0, has.length) : null;
+      tileSides.set(direction, { has, side, mean }); onReady();
+    }).catch(failed); }
+    return tileSides.get(direction);
+  }
+  function bringPlaceSide(direction, region) {
+    const name = direction + "-" + region;
+    if (!placeSides.has(name)) { placeSides.set(name, null); about.then(async ({ patterns, startOf }) => {
+      if (!startOf.has(region)) return;
+      const container = readContainerDirectory(await fetchDataFile(folder + "place-" + name + ".bin")), side = sideOf(await unpackStream(container, "side"), patterns);
+      placeSides.set(name, { side, mean: direction === "to" ? numbersOf(await unpackStream(container, "mean"), 0, side.length / patterns) : null }); onReady();
+    }).catch(failed); }
+    return placeSides.get(name);
+  }
+  return {
+    loaded: about,
+    // Whether everything for a place is loaded.
+    isHere(key) { const place = places.get(key); return Boolean(place && placeSides.get(place.direction + "-" + place.region) && tileSides.get(place.direction)); },
+    // Whether the hours are the ones the patterns were made for.
+    fits: ({ kindOfDay, ticketMode }, shares) => Boolean(known && shares && kindOfDay === "weekday" && ticketMode === "all" && known.hours.every((share, at) => Math.abs(share - shares[6 + at]) < 1e-6)),
+    // ask: begins the downloads for a place. region, cell: where it lies, cell counted among the cells of its region.
+    ask(key, { direction, region, cell, latitudeE7, longitudeE7 }) { bringTileSide(direction); bringPlaceSide(direction, region); if (!places.has(key)) places.set(key, { direction, region, cell, point: pointOf(latitudeE7, longitudeE7) }); },
+    forget(keep) { running.clear(); for (const key of places.keys()) if (!keep(key)) places.delete(key); },
+    // As sumOver, but only what changed since the last call for the region is worked out: while a list is searched, place after place drops out.
+    sumFor(wanted, region, latitudeE7, longitudeE7) {
+      const now = new Map(wanted), last = running.get(region); let start = last;
+      if (!last || last.direction !== places.get(wanted[0][0])?.direction || [...now].some(([key, own]) => last.wanted.get(key) !== own)) start = null;
+      if (!start) { const whole = this.sumOver(wanted, region, latitudeE7, longitudeE7); if (whole) running.set(region, Object.assign(whole, { wanted: now, direction: places.get(wanted[0][0]).direction })); else running.delete(region); return whole; }
+      const gone = [...last.wanted].filter(([key]) => !now.has(key)); if (!gone.length) return last;
+      const less = this.sumOver(gone, region, latitudeE7, longitudeE7); if (!less) { running.delete(region); return this.sumFor(wanted, region, latitudeE7, longitudeE7); }
+      for (let cell = 0; cell < last.sums.length; cell++) { last.sums[cell] -= less.sums[cell]; last.near[cell] -= less.near[cell]; }
+      last.weight -= less.weight; last.wanted = now; return last;
+    },
+    // The weighted sum over some places for the cells of a region: { sums, weight, near }, or null while something is missing.
+    // near: the weight of the places so close that the estimate is not good enough. latitudeE7, longitudeE7: the cells' tiles.
+    sumOver(wanted, region, latitudeE7, longitudeE7) {
+      if (!known || !known.startOf.has(region) || !wanted.length) return null;
+      const { patterns, scale, meanStep, curve, startOf, starts } = known, count = latitudeE7.length, sums = new Float64Array(count), near = new Float64Array(count), mixed = new Float32Array(patterns); let weight = 0, constant = 0, tileSide = null;
+      const points = [];
+      for (const [key, own] of wanted) {
+        const place = places.get(key), side = place && placeSides.get(place.direction + "-" + place.region); tileSide = place && tileSides.get(place.direction); if (!side || !tileSide) return null;
+        for (let pattern = 0; pattern < patterns; pattern++) mixed[pattern] += own * scale[pattern] * side.side[place.cell * patterns + pattern];
+        if (side.mean) constant += own * meanStep * side.mean[place.cell];
+        weight += own; points.push([place.point, own]);
+      }
+      const start = starts[startOf.get(region)], { has, side, mean } = tileSide;
+      for (let cell = 0, at = start * patterns; cell < count; cell++) {
+        if (!has[start + cell]) { sums[cell] = NaN; at += patterns; continue; }
+        let sum = constant + (mean ? weight * meanStep * mean[start + cell] : 0); for (let pattern = 0; pattern < patterns; pattern++) sum += mixed[pattern] * side[at++];
+        const [x, y, z] = pointOf(latitudeE7[cell], longitudeE7[cell]);
+        for (const [point, own] of points) { const distance = Math.sqrt((point[0] - x) ** 2 + (point[1] - y) ** 2 + (point[2] - z) ** 2); sum += own * curve[Math.min(curve.length - 1, Math.round(2 * distance))]; if (distance < nearKilometres) near[cell] += own; }
+        sums[cell] = sum;
+      }
+      return { sums, weight, near };
+    },
+  };
+}

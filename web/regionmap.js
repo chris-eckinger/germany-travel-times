@@ -463,22 +463,29 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
   function valueAt(tile, orShown) { const place = orShown ? shownPlaceOf(tile) : placeOf(tile), values = place && valuesOf(place.chunk); return values ? values[place.at] : null; }
 
   // ---- estimates first (long lists) ------------------------------------------------------------------------------------
-  // estimate: { isOn(), canSay(jobs, shares), ready(jobs): promise, valuesOf(jobs, region, geometry): Float32Array of minutes }. An estimate is held apart from
+  // estimate: see estimatefirst.js. An estimate is held apart from
   // the values: only the painting and guessAt() know it, so nothing that ranks, compares or filters can take it for a value. It goes as soon as the
   // tiles of its chunk are worked out. A list that has changed by a few places only keeps its old picture, which is nearer to the new one.
   let guessesFor = "", guessesReady = false;
   const guessMark = () => viewName + "\n" + (shown.shares ? shown.shares.join() : "") + "\n" + [...target].map(([key, job]) => key + "*" + job.weight).join("\n");
   const isNearlyRight = ({ sums }) => { if (!sums || !sums.placeCount) return false; let same = 0, all = 0; for (const [key, { weight }] of target) { same += Math.min(weight, sums.weightOf(key)); all += Math.max(weight, sums.weightOf(key)); } for (const key of sums.keys()) if (!target.has(key)) all += sums.weightOf(key); return same >= settings.pictureKeptFromShare * all; };
+  async function whereabouts(job) {
+    const region = regionOf(job.tile); if (!shapeAt(region)) await loadShape(region);
+    const [latitudeE7, longitudeE7] = tiles.point(job.tile), own = positionOf(job.tile) >>> 6; let cell = -1, last = -1;
+    for (const position of shapeAt(region).positions) { if (position >>> 6 === last) continue; last = position >>> 6; if (last > own) break; cell++; }
+    return { ...job, region, cell, latitudeE7, longitudeE7 };
+  }
   function lookForGuesses() {
     if (!estimate || !estimate.isOn() || !isLong() || !shown.shares || shown.longest) return;
-    const jobs = [...target.values()]; if (!estimate.canSay(jobs, shown.shares)) return;
+    const jobs = [...target.values()]; if (!estimate.canSay(jobs)) return;
     const mark = guessMark();
-    if (guessesFor !== mark) { guessesFor = mark; guessesReady = false; estimate.ready(jobs).then(() => { if (guessesFor === mark) { guessesReady = true; lookForGuesses(); } }, () => {}); return; }    // without an estimate the page is as before
+    if (guessesFor !== mark) { guessesFor = mark; guessesReady = false; const { shares } = shown; Promise.all(jobs.map(whereabouts)).then((known) => (guessesFor === mark ? estimate.ready(known, shares) : null)).then(() => { if (guessesFor === mark) { guessesReady = true; lookForGuesses(); } }, () => {}); return; }    // without an estimate the page is as before
     if (!guessesReady) return;
     let isNew = false;
     for (const [region, name] of neededChunks()) {
       const chunk = chunkOf(region, name); if (!chunk.geometry || isUpToDate(chunk) || isNearlyRight(chunk) || chunk.guess && chunk.guess.mark === mark) continue;
-      const values = estimate.valuesOf(jobs, region, chunk.geometry); if (values) { chunk.guess = { mark, values, colours: null, coloursFor: "" }; isNew = true; }
+      const coarsest = chunks.get(region).a; if (!coarsest || !coarsest.geometry) continue;
+      const values = estimate.valuesOf(jobs, region, chunk.geometry, coarsest.geometry); if (values) { chunk.guess = { mark, values, colours: null, coloursFor: "" }; isNew = true; }
     }
     if (isNew) { if (!state.marks.firstGuess) state.marks.firstGuess = performance.now(); onChange("guesses"); }
   }
@@ -513,7 +520,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
       if (!own.heights) { own.heights = new Float64Array(length); for (let tile = 0; tile < length; tile++) own.heights[tile] = mercatorHeight(own.latitudeE7[tile] / 1e7); }
       longitudes.set(own.longitudeE7, at); heights.set(own.heights, at);
       const guess = target.size ? guessOf(chunk) : null, ofChunk = target.size && !guess ? coloursOf(chunk) : null;
-      if (guess) { const own = guessedColours(guess); for (let tile = 0; tile < length; tile++) numbers[at + tile] = own[tile] + plainCount; guessed += length; } else if (ofChunk) { numbers.set(ofChunk, at); coloured += length; } else numbers.fill(waitingNumber, at, at + length);
+      if (guess) { const own = guessedColours(guess); for (let tile = 0; tile < length; tile++) numbers[at + tile] = guess.values[tile] === guess.values[tile] ? own[tile] + plainCount : waitingNumber; guessed += length; } else if (ofChunk) { numbers.set(ofChunk, at); coloured += length; } else numbers.fill(waitingNumber, at, at + length);
       if (ready < 9) kinds.fill(ready - 7, at, at + length); else for (let tile = 0; tile < length; tile++) kinds[at + tile] = 1 + geometry.small[tile];
       owners.push([at, chunk, ready]); at += length;
     }

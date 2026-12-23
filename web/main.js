@@ -3,6 +3,7 @@ import { settings, KINDS_OF_DAY, DIRECTIONS, TICKET_MODES, TRIALS, ACROSS_PLACES
 import { compareNumbersOf, COMPARE_BORDERS, COMPARE_BUTTON, COMPARE_BUTTON_AGAIN, COMPARE_END, compareSentence, COMPARE_COLOURS } from "./compare.js";
 import { DOWNLOAD_FAILED, downloadJson, loadManifest, onTrickling } from "./data.js";
 import { loadCountryIndex, countryAt, loadOutlinesAt, describeCountries, loadCanonicalStations, areApart, countriesApart } from "./countries.js";
+import { createEstimateFirst } from "./estimatefirst.js";
 import { hourShares, minutesOfTile, colourOf, colourNumbersOf, COLOUR_LIST as ALL_COLOURS, FIELD_ENDS, COLOUR_RANGES, minutesText, NO_CONNECTION_COLOUR } from "./combine.js";
 import { createRegionMap, isPhoneDevice } from "./regionmap.js";
 import { loadRegions } from "./regions.js";
@@ -1063,7 +1064,7 @@ async function start() {
   addEventListener("pagehide", () => markLongRun(false));
 
   const made = await createRegionMap({
-    mapView, isPhone: isPhoneDevice(), isTogether: () => trialChoice("together") === "on",
+    mapView, isPhone: isPhoneDevice(), isTogether: () => trialChoice("together") === "on", estimate: createEstimateFirst({ isOn: () => trialChoice("estimate") === "on" }),
     getRegions: async () => { await described; return loadRegions(countries, manifest); },
     onChange(what) {
       if (!regionMap) return;

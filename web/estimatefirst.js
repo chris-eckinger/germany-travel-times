@@ -1,0 +1,31 @@
+// Trial "Estimate first": what the region map asks for while the exact times of a long list are not there yet (regionmap.js, "estimates first").
+// It ties estimate.js, which knows places and size-7 hexagons, to the map, which knows places and tiles.
+import { createEstimate } from "./estimate.js";
+
+const MOST_NEAR = 0.25;                                    // a tile with more of the weight than this nearer than 100 km gets no estimate: there it is often wrong
+export function createEstimateFirst({ isOn, folder = "estimate/" }) {
+  let estimate = null, waiting = [];
+  const lookAgain = () => { waiting = waiting.filter(({ jobs, resolve }) => { if (!jobs.every(({ key }) => estimate.isHere(key))) return true; resolve(); return false; }); };
+  return {
+    isOn,
+    canSay: (jobs) => jobs.every((job) => job.kindOfDay === "weekday" && job.ticketMode === "all"),
+    // jobs: also with region, cell (which size-7 hexagon of the region), latitudeE7 and longitudeE7. Rejected when there is no estimate for these hours.
+    async ready(jobs, shares) {
+      if (!estimate) estimate = createEstimate({ folder, onReady: lookAgain });
+      await estimate.loaded; if (!estimate.fits(jobs[0], shares)) throw new Error("no estimate for these hours");
+      const keys = new Set(jobs.map(({ key }) => key)); estimate.forget((key) => keys.has(key)); waiting = [];
+      for (const job of jobs) estimate.ask(job.key, job);
+      return new Promise((resolve) => { waiting.push({ jobs, resolve }); lookAgain(); });
+    },
+    // The weighted mean in minutes for every tile of a chunk (NaN: no estimate), or null. coarsest: the region's class "a", which has one tile per size-7 hexagon.
+    valuesOf(jobs, region, geometry, coarsest) {
+      const { latitudeE7, longitudeE7 } = coarsest.drawn[9], found = estimate.sumFor(jobs.map(({ key, weight }) => [key, weight]), region, latitudeE7, longitudeE7); if (!found) return null;
+      const { sums, near, weight } = found, cells = coarsest.positions, { positions, count } = geometry, values = new Float32Array(count);
+      for (let tile = 0, cell = 0; tile < count; tile++) {
+        while (cell < cells.length - 1 && cells[cell] >>> 6 < positions[tile] >>> 6) cell++;
+        values[tile] = cells[cell] >>> 6 === positions[tile] >>> 6 && near[cell] <= MOST_NEAR * weight ? Math.max(0, sums[cell] / weight) : NaN;
+      }
+      return values;
+    },
+  };
+}
