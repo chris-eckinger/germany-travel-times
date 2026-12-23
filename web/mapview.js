@@ -31,6 +31,7 @@ export function createMapView(container, handlers) {
   let selectionData = EMPTY, placeOutlineData = EMPTY, placeDotData = EMPTY, markerColour = settings.markerColour;
   // The hexagons are painted on a canvas of our own, which the map shows as a picture stretched over a box of the map.
   // (Handing some 20,000 hexagons to the map library as shapes cost several hundred megabytes of memory.)
+  let lineBeforeData = { type: "Feature", properties: {}, geometry: { type: "MultiLineString", coordinates: [] } };
   const hexagonCanvas = document.createElement("canvas");
   hexagonCanvas.width = hexagonCanvas.height = 2;
   let hexagonCorners = [[0, 1], [1, 1], [1, 0], [0, 0]];
@@ -90,6 +91,13 @@ export function createMapView(container, handlers) {
     }
   }
   let aboveColours;                                          // the layer of the map style that follows the colours
+  // Trial "before": its layers come with the first line, below the chosen tile.
+  function addLineBefore() {
+    if (!lineBeforeData.geometry.coordinates.length || !map.getLayer("selection-halo") || map.getSource("line-before")) return;
+    map.addSource("line-before", { type: "geojson", data: lineBeforeData, tolerance: 0 });
+    map.addLayer({ id: "line-before-edge", type: "line", source: "line-before", layout: { "line-cap": "round" }, paint: { "line-color": "#ffffff", "line-width": 3.4 } }, "selection-halo");
+    map.addLayer({ id: "line-before", type: "line", source: "line-before", layout: { "line-cap": "round" }, paint: { "line-color": "#0b0b0b", "line-width": 1.4 } }, "selection-halo");
+  }
   // Our layers have to be put back whenever the style changes.
   function addOwnLayers() {
     if (map.getSource("hexagons")) return;
@@ -153,8 +161,8 @@ export function createMapView(container, handlers) {
       "text-variable-anchor-offset": ["bottom", [0, -0.55], "top", [0, 0.55], "left", [0.7, 0], "right", [-0.7, 0], "bottom-right", [-0.3, -0.4], "top-right", [-0.3, 0.4], "bottom-left", [0.3, -0.4], "top-left", [0.3, 0.4]], "text-justify": "auto" }, paint: { "text-color": "#0b0b0b", "text-halo-color": "rgba(255,255,255,0.92)", "text-halo-width": 1.8 } }, countries && countries.id);
   }
   // After a lost graphics context the map library puts everything back by itself but such a layer.
-  map.on("style.load", () => { addOwnLayers(); addSummits(); addGraphicsLayer(); addCover(); groundBefore.clear(); paintGround(); });
-  map.on("load", () => { addOwnLayers(); addSummits(); addGraphicsLayer(); addCover(); });
+  map.on("style.load", () => { addOwnLayers(); addLineBefore(); addSummits(); addGraphicsLayer(); addCover(); groundBefore.clear(); paintGround(); });
+  map.on("load", () => { addOwnLayers(); addLineBefore(); addSummits(); addGraphicsLayer(); addCover(); });
   map.once("load", foldCredits);
 
   // The background map. The page works without it, so a failure only switches the note on.
@@ -426,6 +434,10 @@ export function createMapView(container, handlers) {
     },
     // places: [{ latitude, longitude, label }]
     // rings: the closed outlines of the places' tiles, or none.
+    setLineBefore(lines) {
+      lineBeforeData = { type: "Feature", properties: {}, geometry: { type: "MultiLineString", coordinates: lines } };
+      const source = map.getSource("line-before"); if (source) source.setData(lineBeforeData); else addLineBefore();
+    },
     setPlaceOutlines(rings) {
       placeOutlineData = { type: "FeatureCollection", features: rings.map((ring) => ({ type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: ring } })) };
       const source = map.getSource("place-outlines"); if (source) source.setData(placeOutlineData);
