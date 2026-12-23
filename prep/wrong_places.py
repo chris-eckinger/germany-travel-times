@@ -12,7 +12,9 @@ a minute, and whole regions look too fast. The rules, in this order:
    one; the stop's own name counts as well as its station's: "Lautlingen Kirche" hangs on "Bad Waldsee, Freibad"), or, if at least half of all visits to
    its station are reached or left by a jump and the detour is above DETOUR_KM, or the detour is above AREA_KM, is left out: nobody gets on or off there. Otherwise the place is right and the time wrong.
 4. On demand: a trip lists a whole area and is no journey anybody could make as written, if more than half of its rides (at least three) take no
-   time (NO_TIME seconds at most: some lists count on by a second), one minute covers more than JUMP_KM, and the way through all stops would need more than LISTED_KMH. It keeps its first departure
+   time (NO_TIME seconds at most: some lists count on by a second), one minute covers more than JUMP_KM, and the way through all stops would need more than LISTED_KMH. The same holds
+   if EVEN_SHARE of its rides (at least EVEN_RIDES) take the same one or two minutes and the way needs more than LISTED_KMH, or if CROWD stops in a row
+   have one and the same second and lie CROWD_KM or more apart (from LARGE_CROWD stops on: LARGE_CROWD_KM). It keeps its first departure
    and drives through its stops at LISTED_DRIVES_KMH, never earlier than written: slightly too long is better than too short, and no place loses its bus.
    Where that takes more than LISTED_LONGEST, the trip is split at the minutes of the timetable: the groups of stops with one minute follow each other
    as long as they fit; the next group starts a trip of its own, at its own minute, and the trip before still drives to its first stop, so that every
@@ -35,6 +37,8 @@ PARENT_LIMIT_KM, NEAR_KM = 5, 0.1
 JUMP_KM, DETOUR_KM, AREA_KM, SAME_NAME_KM, SPARE_SECONDS, LONGEST_SHIFT, RAIL = 3, 6, 20, 10, 60, 20 * 60, 2
 FASTEST_KMH, FASTEST_TRAIN_KMH, LISTED_KMH = 150, 400, 60
 NO_TIME, LISTED_DRIVES_KMH, LISTED_LONGEST = 10, 40, 90 * 60
+EVEN_RIDES, EVEN_SHARE = 4, 0.8
+CROWD, CROWD_KM, LARGE_CROWD, LARGE_CROWD_KM = 8, 5, 15, 1
 USUAL_KMH, USUAL_TRAIN_KMH = 100, 250
 KM = "111.195 * sqrt(pow({0}.latitude - {1}.latitude, 2) + pow(({0}.longitude - {1}.longitude) * cos(radians({0}.latitude)), 2))"
 SEQUENCE, STATION, ARRIVES, LEAVES, NAME, PIECE = range(6)
@@ -67,9 +71,30 @@ class Places:
         return self.same_name[own]
 
 
+def even_pace(rides, visits):
+    """Rule 4, second form: the stops count on by the same one or two minutes however far they are apart, faster than LISTED_KMH in straight lines."""
+    if len(rides) < EVEN_RIDES or sum(km for _, km in rides) * 3600 <= (visits[-1][ARRIVES] - visits[0][LEAVES]) * LISTED_KMH:
+        return False
+    return any(sum(ride == step for ride, _ in rides) >= EVEN_SHARE * len(rides) for step in (60, 120))
+
+
+def crowded(places, visits):
+    """Rule 4, third form: CROWD stops or more in a row have one and the same second and lie too far apart for one place."""
+    start = 0
+    for end in range(1, len(visits) + 1):
+        if end == len(visits) or visits[end][ARRIVES] != visits[start][LEAVES]:
+            group = visits[start:end]
+            if len(group) >= CROWD and max(places.distance(a[STATION], b[STATION]) for a in group for b in group) >= (CROWD_KM if len(group) < LARGE_CROWD else LARGE_CROWD_KM):
+                return True
+            start = end
+    return False
+
+
 def listed(places, visits):
     """Rule 4: whether the trip is a list of stops and no journey."""
     rides = [(b[ARRIVES] - a[LEAVES], places.distance(a[STATION], b[STATION])) for a, b in zip(visits, visits[1:]) if a[STATION] != b[STATION]]
+    if even_pace(rides, visits) or crowded(places, visits):
+        return True
     if len(rides) < 3 or 2 * sum(ride <= NO_TIME for ride, _ in rides) <= len(rides) or sum(km for _, km in rides) * 3600 <= (visits[-1][ARRIVES] - visits[0][LEAVES]) * LISTED_KMH:
         return False
     minutes = collections.defaultdict(set)
@@ -248,7 +273,11 @@ def correct(connection):
                       FROM events WINDOW o AS (PARTITION BY trip_id ORDER BY stop_sequence)),
             minutes AS (SELECT DISTINCT trip_id FROM events, (VALUES (0), (1)) two(later) GROUP BY trip_id, arrival_seconds // 60 + later     -- any two minutes in a row
                         HAVING 111.195 * sqrt(pow(max(latitude) - min(latitude), 2) + pow((max(longitude) - min(longitude)) * cos(radians(min(latitude))), 2)) > {JUMP_KM}),
-            jumps AS (SELECT trip_id FROM minutes UNION SELECT trip_id FROM (SELECT *, 111.195 * sqrt(pow(latitude - latitude_2, 2) + pow((longitude - longitude_2) * cos(radians(latitude)), 2)) AS km FROM pairs)
+            hasty AS (SELECT trip_id FROM pairs WHERE route_type <> {RAIL} GROUP BY trip_id     -- the other two forms of rule 4; listed() looks closely
+                      HAVING count(arrives) >= {EVEN_RIDES} AND count(*) FILTER (WHERE arrives - departure_seconds IN (60, 120)) >= {EVEN_SHARE} * count(arrives)
+                         AND sum(111.195 * sqrt(pow(latitude - latitude_2, 2) + pow((longitude - longitude_2) * cos(radians(latitude)), 2))) * 3600 > sum(arrives - departure_seconds) * {LISTED_KMH}
+                      UNION SELECT DISTINCT trip_id FROM (SELECT trip_id FROM events WHERE route_type <> {RAIL} GROUP BY trip_id, arrival_seconds HAVING count(*) >= {CROWD})),
+            jumps AS (SELECT trip_id FROM minutes UNION SELECT trip_id FROM hasty UNION SELECT trip_id FROM (SELECT *, 111.195 * sqrt(pow(latitude - latitude_2, 2) + pow((longitude - longitude_2) * cos(radians(latitude)), 2)) AS km FROM pairs)
                       WHERE km > {JUMP_KM} AND km * 3600 > (arrives - departure_seconds + {SPARE_SECONDS}) * CASE WHEN route_type = {RAIL} THEN {FASTEST_TRAIN_KMH} ELSE {FASTEST_KMH} END)
             SELECT trip_id, route_type, stop_sequence, station_id, arrival_seconds, departure_seconds, name FROM events JOIN jumps USING(trip_id) ORDER BY trip_id, stop_sequence""").fetchall()
         found, train, close, jumped = collections.defaultdict(list), {}, set(), collections.defaultdict(lambda: (set(), set()))
