@@ -64,6 +64,8 @@ text = (target / "regionmap.js").read_text()
 if text.count('"tiles.wasm"') != 1: sys.exit("regionmap.js has changed: tiles.wasm")
 (target / "regionmap.js").write_text(text.replace('"tiles.wasm"', f'"{engine}"'))
 for name in ("manifest.json", "countries.json", "regions.json"): shutil.copyfile(site / name, target / name)
+# The licences kept on this site, which the credits lead to: a notice like the MIT licence has to come along. A missing one stops here.
+for name in sorted(set(re.findall(r'"licence_url": ?"(?!https?:)([^"]+)"', (site / "countries.json").read_text()))): shutil.copyfile(site / name, target / name)
 for key in sets: shutil.copyfile(site / f"regions-set-{key}.json", target / f"regions-set-{key}.json")
 (target / folder).mkdir()
 # What is named after its content lies in one folder that all versions share, so a returning visitor loads only what has changed. The lists that name those

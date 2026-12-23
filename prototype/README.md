@@ -97,6 +97,8 @@ One command does everything between a site with new timetables and the packed pa
 
 **Paris and Lyon** can no longer vanish silently: `pack_all.sh` ends with `checks/sets_are_in.mjs`, which asks the page's own code whether it would use every additional set, and stops if not.
 
+**Publishing new timetables:** `update_page.sh` with `WITH_LEGAL_NOTICE=1`, because the credits change with the timetables; it stops if the MVV is not named. Licences kept on the site (`licences-*.txt`) come with the packed page, and the credits lead to them there.
+
 **Size of the site.** Until the next update the files of the version before stay, for pages that are open. Changed tiles therefore count twice; look at the size before publishing.
 
 ## To be decided
