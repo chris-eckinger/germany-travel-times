@@ -27,6 +27,7 @@ Working note, 23 December 2026. `SPEC.md` ranks above it. Nothing here is on the
 | 20 | **A true reason:** the page says "Calculating" while it is loading (section 18) | inspiration, found a fault | on a slow line 38 of 42 s before the first colours are loading, the bar stands at 50% | "Loading timetables · 12 MB so far" ready as a patch |
 | 21 | **Back at the same bar:** after a reload the view and the open card are gone (section 19) | inspiration, found a gap | from zoom 11.5 with a card back to the overview at 7.1; with the patch the same view and card | ready as a patch, visible, needs a yes |
 | 22 | **The force:** does the preset "Mon-Thu" choose for the visitor? (section 20) | inspiration, became a measure | up to two hours away Sunday takes 2 to 5 minutes longer in the middle; over 30 minutes for 4% or fewer | nothing to build |
+| 23 | **The exchanged card:** another place of the same name (section 21) | inspiration, found a fault | without the address search 30 stations and 98,787 stops are hidden behind a namesake; Lens in France could not be found | ready as a patch, rare case |
 | 5 | **Fewer, larger beats** (conductor) | inspiration | no difference | dropped |
 
 All times: cloud computer with 4 cores, browser without a window, files from the same computer. So no real network, no phone, no visitors. How something *feels* was not measured anywhere here.
@@ -555,6 +556,28 @@ Two homes that are equally good Mon-Thu (40 to 45 minutes) are more than 30 minu
 **What follows: nothing to build.** Around large cities the preset is harmless, so a Sunday line in every card would cost one more search per place and mostly repeat the same number. Where it does matter is the country around small towns: around Passau, 29% of the residents 60 to 120 minutes away need over half an hour more. The switch for the day is there for them.
 
 **Limits.** One Sunday, one direction, Germany, only ways to larger cities; the way to the next small town or a visit in the evening is not in it. That the evening and the night differ far more is in `ideas/living-navigation.md`, section 8. How many visitors never touch the switch is not known. Programs: `measure/other_day.py`, `measure/other_day_nearest.py`; the times come from `collect_times.js` of the session on fair division.
+
+## 21. The exchanged card: another place of the same name
+
+**Picture.** A magician lets somebody choose one of two photographs and hands over the other one. No more than a third of the exchanges are noticed, and people then explain why they chose what they never chose ([Johansson and others 2005](https://doi.org/10.1126/science.1111709), [2013](https://doi.org/10.1002/bdm.1807), abstracts). So a wrong card must be recognisable **while** choosing; afterwards hardly anybody looks.
+
+**Here.** The exchange could happen in the search: another town of the same name.
+- **The address search answers (the usual case): no trap.** Every entry names its state and country, mostly the town too.
+- **It does not answer, and the page's own stop names step in: a trap.** Of several entries with exactly the same name only the first was kept, however far apart they are, and it said only "train station · Belgium". Lens in France and Dole in France did not appear at all; the Belgian and the Latvian one stood there instead.
+
+**Counted** in the 940,788 stops of fa0cb389 (more than 20 km apart, same kind, exactly the same name): 27 names of train stations with 30 hidden stations; 35,068 names of stops with 98,787 hidden ones, mostly of the kind "Mairie", "Post Office" and "Village Hall".
+
+**Trial** (`perception/patches/namesakes.patch`, 17 lines added in `search.js`, visible): entries of the same name count as one only within about 5 km, and where a name stands there more than once each says where it is.
+
+| asked | before | with the patch |
+|---|---|---|
+| Lens | Lens (Belgium) | Lens near Jurbise; Lens near Sallaumines (France); Lens near Nanterre |
+| Walheim | Walheim (Württemberg) | near Heilbronn Hbf; near Lörrach Hauptbahnhof (Alsace); near Bleiken stasjon (Norway) |
+| Rathaus | one, in Stuttgart | near Stuttgart; near Berchtesgaden; near Hof |
+
+Eleven questions take as long as before (21 to 64 instead of 39 to 69 ms); Frankfurt Hbf, Berlin, Neustadt and Oberursel Bahnhof give the same list. `checks/search_order.mjs` passes with the same output.
+
+**Limits.** Rare: it needs the address search to be silent and two places of one name. For a name found everywhere ("Mairie") the seven entries are still seven of hundreds. "Near" names the closest main station within 40 km, across a border too, otherwise the closest train station. Fits fa0cb389 alone and with `say-loading.patch` and `come-back.patch`. Programs: `measure/namesakes_count.mjs`, `measure/namesakes.mjs`.
 
 ## Reading map
 
