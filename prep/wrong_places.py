@@ -20,6 +20,9 @@ a minute, and whole regions look too fast. The rules, in this order:
    Where that takes more than LISTED_LONGEST, the trip is split at the minutes of the timetable: the groups of stops with one minute follow each other
    as long as they fit; the next group starts a trip of its own, at its own minute, and the trip before still drives to its first stop, so that every
    stop can be reached and left. A group that is too long by itself is left out.
+   A trip with CROWD stops at one second is an ordinary bus with a time at some stops only if no way above JUMP_KM
+   between two stated times asks for more than STATED_KMH: it keeps
+   them all, and the stops between get their share of the minutes by distance.
 5. Wrong time: every other jump, also from one stop to a later one than the next, gets the time that other trips of the day take between the two stops
    (their median), or, if none goes there, the time the way takes at USUAL_KMH. What follows is late until the timetable has caught up; before the
    first ride the start is earlier instead. Nothing ever gets faster by this. Where that would shift a trip by more than LONGEST_SHIFT, the
@@ -35,12 +38,15 @@ import math
 import os
 import re
 
+from spread_times import spread_between
+
 PARENT_LIMIT_KM, NEAR_KM = 5, 0.1
 JUMP_KM, DETOUR_KM, AREA_KM, SAME_NAME_KM, SPARE_SECONDS, LONGEST_SHIFT, RAIL = 3, 6, 20, 10, 60, 20 * 60, 2
 FASTEST_KMH, FASTEST_TRAIN_KMH, LISTED_KMH = 150, 400, 60
 NO_TIME, LISTED_DRIVES_KMH, LISTED_LONGEST = 10, 40, 90 * 60
 EVEN_RIDES, EVEN_SHARE = 4, 0.8
 CROWD, CROWD_KM, LARGE_CROWD, LARGE_CROWD_KM = 8, 5, 15, 1
+STATED_KMH = 80                                              # in straight lines, on average between two stated times
 USUAL_KMH, USUAL_TRAIN_KMH = 100, 250
 KM = "111.195 * sqrt(pow({0}.latitude - {1}.latitude, 2) + pow(({0}.longitude - {1}.longitude) * cos(radians({0}.latitude)), 2))"
 SEQUENCE, STATION, ARRIVES, LEAVES, NAME, PIECE = range(6)
@@ -128,7 +134,12 @@ def blamed(jumps, all_visits):
 
 
 def drive_through(places, visits):
-    """A listed trip as one or more trips that can be driven: rule 4."""
+    """A listed trip as one or more trips that can be driven: rule 4. An ordinary bus with a time at some stops only is no list: if it can keep its
+    stated times, it does, and the stops between get their share."""
+    if crowded(places, visits):
+        arrives, leaves, fastest, after = spread_between([visit[ARRIVES] for visit in visits], [visit[LEAVES] for visit in visits], [places.distance(a[STATION], b[STATION]) for a, b in zip(visits, visits[1:])], JUMP_KM)
+        if fastest <= STATED_KMH and after <= NEAR_KM:
+            return [[*visit[:ARRIVES], arrive, leave, visit[NAME], 0] for visit, arrive, leave in zip(visits, arrives, leaves)], [("listed: spread between the stated times", visits[0], visits[-1])]
     def driven(piece, number):
         now, way, result = piece[0][LEAVES], 0, []
         for before, visit in zip([None, *piece], piece):
