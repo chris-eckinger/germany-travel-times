@@ -330,7 +330,7 @@ Read for it: [Recurring Public Transit Schedules](https://arxiv.org/abs/2606.147
 
 Read: [All-Distances Sketches, Revisited](https://arxiv.org/abs/1306.3284) (2013, the introduction and the passages on this estimator), and the abstract of [City-Scale Visibility Graph Analysis via HyperBall](https://arxiv.org/abs/2604.08374) (2026).
 
-**The way between street and platform: missing at both ends of the trip, small on average.** From Chinese and French work with ticket-gate data. When changing, our map counts getting off and boarding. At the first boarding and after the last ride it counts neither: the walk ends at the station's point on the map. For a bus stop that is right. For an underground station the stairs and passages are missing.
+**The way between street and platform: looked missing, is mostly counted already.** From Chinese and French work with ticket-gate data. When changing, our map counts getting off and boarding. At the first boarding and after the last ride it counts neither: the walk ends at the station's point on the map. For a bus stop that is right. For an underground station the stairs and passages are missing.
 
 What others measured between gate and platform:
 
@@ -346,7 +346,18 @@ Trial (`trials/station-ways/`): Germany, weekday, 1,000 starting stations, 15 st
 | S-Bahn and underground 2, train 2.5 | 0.5 min | 1.4 min |
 
 - **Meaning.** On a trip of 44 minutes on average this is about 1%, for the rail-heavy starting points about 2 to 3%. The error always goes the same way: rail looks slightly too fast against the bus. Single starting points gain up to 10 minutes, because a train is just missed.
-- **Not known:** how much of the way our walk already contains. It ends at a point that may lie over the platforms, so part of the distance is counted; stairs are not. The three values are assumptions, not measurements for Germany.
-- **Suggestion for the owner, not a repair:** charge the existing boarding and getting-off part for S-Bahn and underground at the ends of the trip too, perhaps half of it. The rule "first boarding is free" is written down on purpose. Before any change, 20 underground stations should be compared by hand: our walk against the way from the entrance to the platform in the open map.
+- The three values are assumptions, not measurements for Germany. So the next step was to check them.
+
+**Checked: our walk already contains most of it.** 60 S-Bahn and underground stations drawn by chance in Berlin, Hamburg, Munich, Nuremberg and Frankfurt, 58 usable. For each, up to 150 street points 200 to 380 m away: the walk to our station point against the walk to the platform (average over its corners), on the same open map paths, which include stairs and passages.
+
+| Missing per end | Average | Middle | 8 of 10 stations between |
+|---|---|---|---|
+| Distance only | 0.5 min | 0.5 min | -0.2 and 1.0 min |
+| Stairs 2.5 times slower (assumed) | 0.6 min | 0.7 min | 0.0 and 1.2 min |
+| The same, platform below ground (37 stations) | 0.7 min | 0.7 min | 0.1 and 1.2 min |
+
+- **Verdict: no change needed.** About 40 seconds are missing at each end, less than the smallest row of the first table. That row makes trips 0.3 minutes longer on average, so the real effect is smaller still. My first suggestion, to charge part of the change time at the ends too, is withdrawn.
+- Two of the 58 stations miss 3 minutes or more (one each in Berlin and Munich). Not looked at; it can be our station point or a gap in the open map.
+- Not covered: ticket gates (Germany has none), queues, waiting for lifts, large train stations, other countries. Where gates and deep stations are common (London, Paris) the gap may be larger.
 
 Read: [Estimate Passengers' Walking and Waiting Time in Metro Station Using Smart Card Data](https://doi.org/10.1109/access.2020.2965155) (2020, full text) and [Exploiting smartcard data to estimate distributions of passengers' walking speed and distances along an urban rail transit line](https://doi.org/10.1016/j.trpro.2017.03.006) (2017, full text). Searches in Chinese and Japanese brought mostly other subjects; only abstracts were seen there.
