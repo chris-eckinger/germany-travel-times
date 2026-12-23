@@ -43,7 +43,7 @@ How the data of Cyprus was put together, and what is missing. Addresses, licence
 
 Made with `walking/walks_by_line.sh`, default options, on the same path data as before (extract of 22 December, 1,786,732 nodes): 247,644 walks to stops instead of 183,856, 29,172 between stops instead of 15,752. 138 walks are gone where the list has nearer stops for the same days, and 888 of 18.2 hours or more, as in every country: 277 tiles in the far north-east (6,900 residents) had only those and now have none. Where a walk got longer it is by at most 7 seconds. The rule against walks over the sea is not used: Cyprus has no inhabited island, and the rule would only take the walks from about 60 tiles whose homes stand on the shore and whose centre lies in the water. Checked: 120 tiles and 120 stops by a plain search, no difference.
 
-**Missing stops** (`walking/missing_stops.sh`, 10 rounds, added to the published walks, none taken out): 394,679 walks to stops instead of 247,644. Residents in tiles 10 minutes or more too slow, on 12 places that chose nothing: 234,000 to 4,000 for an average place, 625,000 to 57,000 for at least one.
+**Missing stops** (`walking/missing_stops.sh`, 10 rounds, added to the published walks, none taken out): 394,601 walks to stops instead of 247,644. Residents in tiles 10 minutes or more too slow, on 12 places that chose nothing: 234,000 to 4,000 for an average place, 625,000 to 57,000 for at least one.
 
 ## Build
 

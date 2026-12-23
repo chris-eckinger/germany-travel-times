@@ -12,13 +12,13 @@
  "groups": {
   "coarse": {
    "tiles": 47709,
-   "access_entries": 501824,
+   "access_entries": 501822,
    "parts": [
     {
      "file": "coarse-000.bin",
      "tiles": 47709,
-     "access_entries": 501824,
-     "bytes": 1860580
+     "access_entries": 501822,
+     "bytes": 1860572
     }
    ]
   },
