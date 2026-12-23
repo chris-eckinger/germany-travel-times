@@ -1,6 +1,6 @@
-# Residents per tile: what is wrong, and a proposal
+# Residents per tile: what was wrong, and the step that repairs it
 
-23 December 2026. A proposal: no country's files are changed yet. `SPEC.md` ranks above this note.
+23 December 2026. Approved as the next update after the common rebuild; until it has run on the page, "now" below is what the page shows. `SPEC.md` ranks above this note.
 
 **In short:** the residents abroad come from an estimate, Kontur Population, and it puts people into harbours, airports and industrial areas. In the 20 countries abroad about 9.2 million people stand in neighbourhoods that have a third as many or fewer. Spain is the worst. Germany is not affected: its figures are a census count. The repair takes the official census per square kilometre. Every country keeps its total.
 
@@ -54,7 +54,7 @@ The three rectangles in which the fault was noticed (`ideas/medical-imaging.md`;
 
 ## Repair
 
-`repair_residents.py`: the census says how many live in each square kilometre. Inside the square Kontur decides which tile they belong to. Then every country is scaled to today's total, in whole numbers. It takes about a minute and a half for all countries.
+`repair_residents.py` (used by the step below): the census says how many live in each square kilometre. Inside the square Kontur decides which tile they belong to. Then every country is scaled to today's total, in whole numbers. It takes about a minute and a half for all countries.
 
 **Tested on Germany**, where the truth is known from the census in squares of 100 m (`test_on_germany.py`):
 
@@ -78,9 +78,48 @@ The three rectangles in which the fault was noticed (`ideas/medical-imaging.md`;
 | [UK gridded population 2021, 1 km](https://doi.org/10.5285/7beefde9-c520-4ddf-897a-0167e8918595) (Carnell, Tomlinson, Reis 2025) | Open Government Licence 3.0 | "Contains data supplied by UK Centre for Ecology & Hydrology.", and the citation |
 | [Kontur Population](https://data.humdata.org/dataset/kontur-population-dataset), as before | CC BY 4.0 | as before |
 
-## If the answer is yes
+### Conditions of single countries
 
-1. Run it on the page as it then is: `python3 -I residents/repair_residents.py docs <Eurostat parquet> <UK tif> <output>`.
-2. Write the new `population` into the coarse and split files. The walks, stops and timetables in them stay byte for byte the same. The links hold no residents.
-3. Add the sources to the credits, and "about" to the figure in a tile's card, as it stays an estimate below a square kilometre.
-4. New countries: the same program, once they are on the page.
+Every statistical office handed in a sheet of its own with its part of the grid (30 sheets in Eurostat's metadata file). All were read for conditions of use:
+
+- 29 offices: "no conditions apply" to access and use. Sweden adds CC0.
+- Portugal: "No limitations".
+- "Restricted for publication" stands in every sheet, but only at the contact person's name, telephone and address.
+- The grid comes without borders of countries, so the terms for Eurostat's boundary files do not apply.
+
+So no country has to stay with Kontur because of its licence. If one ever has to: `LEFT_AT_KONTUR` in `repair_residents.py`.
+
+## The step
+
+```
+python3 -I residents/replace_residents.py docs            # --dry-run: calculates and checks, changes nothing
+```
+
+One command for all countries, about two minutes. `package_countries.py` runs it at its end, so a new country gets it by itself; its code in the census is the one it has for the address search.
+
+| Changed | How |
+|---|---|
+| `<country>-coarse-*`, `<country>-split-*` | the residents; the name follows the content |
+| Region files of the page with all countries (`a-*`, `b-*`, `c-*`) | the residents; **the name stays**, as those names carry no content hash |
+| Every `countries.json` | names and sizes of these files, source of the residents |
+| `licences-residents.txt` | new: all three sources with the texts they ask for; the credits link to it |
+
+Border strips, links, stops, walks, timetables and Germany's files hold no residents of other countries and are not touched.
+
+**Checks, before anything is put in place:** each new file against the old one, stream by stream; the total of every country; small tiles against their large one. If one fails, the site stays as it was. At the end every file of the site is compared with its content before; only the files in the table may differ.
+
+**Tried on a copy of the rebuild branch (20 countries)**
+- 54 tile files and 540 region files got new residents, 732 files stayed byte for byte.
+- A second run changes nothing. With two countries packaged again with Kontur's figures, the next run gives the same site, byte for byte.
+- The page's own program (`prototype/build_regions.mjs`), run on the repaired site, gives the same content in every region file as this step.
+- In the browser the page's code loads the tiles, and the credits name the sources.
+
+**Good to know**
+- `kontur/<country>.bin` keeps Kontur's figures, as they are needed again when a neighbour is added. Commit it together with the site. Not for a country whose data may not be public.
+- The versions in `countries.json` stay: they mark travel times, and kept searches remain valid.
+- Iceland and the north of Cyprus stay with Kontur: no census grid covers them.
+- `tiles-to-split.tsv`: the 32,494 large tiles that would now deserve small ones, for the next time walks are calculated (`--list <file>` writes it again).
+- `census-squares.bin` holds both census grids in small (made by `make_squares.py`), so nothing has to be downloaded.
+- **For the page's code:** `tileAtAsInMixedSet` in `web/tiles.js` takes "20 residents or more" as the sign that a large tile is split. Abroad that is no longer true for every tile. It is used only for the ready-made lists, whose 99 places all lie in Germany, so nothing changes today.
+
+Pictures: [Amsterdam](before-after-amsterdam.png), [Copenhagen](before-after-copenhagen.png), [Barcelona](before-after-barcelona.png).

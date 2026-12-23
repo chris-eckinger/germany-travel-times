@@ -1,30 +1,28 @@
-"""Residents per tile for every country on the page, counted by the census instead of estimated. Changes nothing: it writes a proposal.
-
-  python3 -I residents/repair_residents.py <site folder, e.g. docs> <ESTAT_Census_2021_V3.parquet> <uk_residential_population_2021.tif> <output folder>
+"""Residents per tile, counted by the census instead of estimated. A library: replace_residents.py writes the result into the page.
 
 Why: Kontur Population, the source so far, puts people into harbours, airports and industrial areas next to dense towns.
 How: the census says how many people live in each square of 1 km. Within a square they are shared out among our tiles by what Kontur says there
 (by area where Kontur has nobody). Then each country is scaled to the total it has today, so that totals stay and nobody is lost.
-A tile that no census covers keeps its figure (Iceland, the north of Cyprus). Germany is not touched: it has its census in squares of 100 m.
-Written: <country>.npz (coarse_h3, coarse, split_h3, split: residents in whole numbers, in the order of the page's files), sizes.json.
-Needs numpy, h3, duckdb, pillow; two minutes on four processors. Sources and licences: residents/README.md.
+A country no census covers keeps its figures (Iceland), and so does the north of Cyprus. Germany is not touched: it has its census in squares of 100 m.
+Sources and licences: residents/README.md.
 """
-import json
 import multiprocessing
 import os
 import sys
 
-import duckdb
 import h3.api.basic_int as h3
 import numpy as np
-from PIL import Image
 
 REPOSITORY = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 sys.path.insert(0, os.path.join(REPOSITORY, "prep"))
 from container import read_container
 
-CODES = {"luxembourg": "LU", "netherlands": "NL", "denmark": "DK", "belgium": "BE", "czechia": "CZ", "slovakia": "SK", "slovenia": "SI", "ireland": "IE", "finland": "FI", "estonia": "EE",
-         "latvia": "LV", "lithuania": "LT", "cyprus": "CY", "sweden": "SE", "norway": "NO", "france": "FR", "spain": "ES", "great-britain": "UK", "south-tyrol-trentino": "IT", "iceland": "IS"}
+# A country's code in the census is the code countries.json gives it for the address search, apart from these. "Ireland" on the page is the whole island.
+OTHER_CODES = {"gb": {"UK"}, "gr": {"EL"}, "ie": {"IE", "UK"}}
+# Countries whose offices tie their part of the census to conditions of their own stay with Kontur. None does (README.md, "Conditions of single countries").
+LEFT_AT_KONTUR = set()
+PARTLY_COUNTED = {"cy"}                  # the census left out a part of the country: tiles outside its squares keep their figure
+WHOLE_COUNTRY = 0.8                      # less of a country's residents than this on our tiles: only a region of it is on the page
 POINTS = np.arange(10) * 100 + 50.0      # ten by ten points stand for the area of a square
 
 
@@ -89,16 +87,21 @@ def whole(values, total):
     return down
 
 
-def main(site, census_path, british_path, output):
-    os.makedirs(output, exist_ok=True)
-    countries, page = json.load(open(f"{site}/countries.json"))["countries"], {}
-    for country, entry in countries.items():
-        for group in ("coarse", "split"):
-            parts = [read_container(f"{site}/{part['file']['file']}")[1] for part in entry["tiles"][group]["parts"]]
-            page[country, group] = [np.concatenate(column) for column in zip(*((part["h3_high"].astype(np.uint64) << np.uint64(32) | part["h3_low"].astype(np.uint64), part["population"].astype(np.int64)) for part in parts))]
-    names = list(countries)
-    tiles, now = (np.concatenate([page[country, "coarse"][column] for country in names]) for column in (0, 1))
-    owner = np.repeat(np.arange(len(names)), [len(page[country, "coarse"][0]) for country in names])
+def read_squares(path):
+    streams = read_container(path)[1]
+    whole_numbers = {name: np.cumsum(streams[name].astype(np.int64)) for name in ("north_km", "east_km", "uk_north_km", "uk_east_km")}
+    codes = np.array(bytes(streams["codes"]).decode().split(" "))
+    return {"code": np.r_[codes[streams["code"]], np.full(len(streams["uk_people"]), "UK")], "british": np.r_[np.zeros(len(streams["code"]), bool), np.ones(len(streams["uk_people"]), bool)],
+            "people": np.r_[streams["people"].astype(float), streams["uk_people"].astype(float)],
+            "north": 1000.0 * np.r_[whole_numbers["north_km"], whole_numbers["uk_north_km"]], "east": 1000.0 * np.r_[whole_numbers["east_km"], whole_numbers["uk_east_km"]]}
+
+
+def repair(page, search_codes, squares):
+    """page: country -> (ids of its large tiles, residents by Kontur). Returns country -> residents by the census in the same order, and country -> facts."""
+    names = list(page)
+    codes = {country: OTHER_CODES.get(search_codes[country], {search_codes[country].upper()}) for country in names}
+    tiles, now = (np.concatenate([page[country][column] for country in names]) for column in (0, 1))
+    owner = np.repeat(np.arange(len(names)), [len(page[country][0]) for country in names])
     order = np.argsort(tiles)
     tiles, now, owner = tiles[order], now[order].astype(float), owner[order]
     assert (tiles[1:] > tiles[:-1]).all(), "a tile belongs to two countries"
@@ -107,36 +110,33 @@ def main(site, census_path, british_path, output):
         at = np.minimum(np.searchsorted(tiles, wanted), len(tiles) - 1)
         return np.where(tiles[at] == wanted, at, -1)
 
-    # --- the squares ---
-    live = {CODES[country] for country in names}
-    rows = duckdb.connect().execute("select GRD_ID, CNTR_ID, T from read_parquet(?) where GRD_ID like 'CRS%' and (T > 0 or CNTR_ID = 'CY')", [census_path]).fetchnumpy()
-    code = rows["CNTR_ID"].astype(str)
-    kinds, kind = np.unique(code, return_inverse=True)
-    ours, all_ours = (np.array([test(set(value.split("-"))) for value in kinds])[kind] for test in (lambda parts: bool(parts & live), lambda parts: parts <= live - {"IT"}))      # of Italy only one region is on the page
-    name, people = rows["GRD_ID"].astype(str)[ours], rows["T"].astype(float)[ours]
-    corner = np.array([value.rsplit("N", 1)[1].split("E") for value in name.tolist()], dtype=float)
-    image = Image.open(british_path)
-    grid, (size, _, _), (_, _, _, west, north, _) = np.array(image).astype(float), image.tag_v2[33550], image.tag_v2[33922]
-    assert size == 1000
-    line, column = np.nonzero(np.where(np.isfinite(grid), grid, 0) > 0) if "great-britain" in names else (np.zeros(0, int),) * 2
-    european = len(people)
-    jobs = [(False, start, corner[start:start + 5000, 1], corner[start:start + 5000, 0]) for start in range(0, european, 5000)]
-    jobs += [(True, european + start, west + 1000 * column[start:start + 5000], north - 1000 * (line[start:start + 5000] + 1)) for start in range(0, len(line), 5000)]
-    people, complete = np.r_[people, grid[line, column]], np.r_[all_ours[ours], np.ones(len(line), bool)]
+    # --- the squares of our countries, and which part of each lies in which tile ---
+    live = set().union(*(codes[country] for country in names if search_codes[country] not in LEFT_AT_KONTUR))
+    kinds, kind = np.unique(squares["code"], return_inverse=True)
+    ours = np.array([bool(set(value.split("-")) & live) for value in kinds])[kind]
+    chosen = {name: values[ours] for name, values in squares.items()}
+    people, kind, count = chosen["people"], kind[ours], int(ours.sum())
+    jobs = []
+    for british in (False, True):
+        of_grid = np.flatnonzero(chosen["british"] == british)              # one unbroken row for each grid
+        jobs += [(british, int(part[0]), chosen["east"][part], chosen["north"][part]) for part in (of_grid[start:start + 5000] for start in range(0, len(of_grid), 5000))]
     with multiprocessing.Pool() as pool:
         square, cell, share = (np.concatenate(part) for part in zip(*pool.imap(overlaps, jobs)))
         near = place(np.concatenate(pool.map(neighbours, np.array_split(tiles, 200))).ravel()).reshape(-1, 7)
     near[near < 0] = len(tiles)
     at = place(cell)
     here = at >= 0
+    # Of which countries is the whole on the page? (Of Italy only a region is, so its squares at the border give us only the part of their area that is ours.)
+    touched = np.bincount(square, here, count) > 0
+    on_page, in_census = (np.bincount(kind, people * chosen_squares, len(kinds)) for chosen_squares in (touched, 1))
+    whole_ones = {code for code in live if code in kinds and on_page[kinds == code][0] >= WHOLE_COUNTRY * in_census[kinds == code][0]}
+    complete = np.array([set(value.split("-")) <= whole_ones for value in kinds])[kind]
 
     # --- share out ---
-    count = len(people)
     weight = np.where(here, share * now[at], 0)
     empty = np.bincount(square, weight, count)[square] == 0
     weight = np.where(empty & here, share, weight)
     total = np.bincount(square, weight, count)
-    # a square shared with a country (or a region of Italy) that is not on the page: only the part of its area that is ours
     part = np.where(complete, 1, np.bincount(square, np.where(here, share, 0), count))
     fits = here & (weight > 0)
     counted = np.bincount(at[fits], weight[fits] / total[square[fits]] * (people * part)[square[fits]], len(tiles))
@@ -156,44 +156,27 @@ def main(site, census_path, british_path, output):
         else:
             left += people[index]
     print(f"squares {count:,}; people of squares without a tile: {moved:,.0f} moved to the nearest tile, {left:,.0f} in areas that are not on the page (Canaries, Svalbard, ...)")
+    print("only a region on the page: " + (", ".join(sorted(code for code in live - whole_ones if code in kinds)) or "none") + "; not in the census: " + (", ".join(sorted(live - set(kinds))) or "none"))
 
     # --- to today's totals, in whole numbers ---
-    repaired, sizes = np.zeros(len(tiles)), {}
+    repaired, facts = np.zeros(len(tiles), dtype=np.int64), {}
     for number, country in enumerate(names):
-        mine, today = owner == number, int(now[owner == number].sum())
-        keep = mine & ~covered if country == "cyprus" else mine if counted[mine].sum() == 0 else np.zeros(len(tiles), bool)
+        mine = owner == number
+        today, stays = int(now[mine].sum()), counted[mine].sum() == 0 or search_codes[country] in LEFT_AT_KONTUR
+        keep = mine if stays else mine & ~covered if search_codes[country] in PARTLY_COUNTED else np.zeros(len(tiles), bool)
         repaired[keep] = now[keep]
-        if not keep[mine].all():
-            change = mine & ~keep
-            wanted = today - int(now[keep].sum())
+        if not stays:
+            change, wanted = mine & ~keep, today - int(now[keep].sum())
             repaired[change] = whole(counted[change] * (wanted / counted[change].sum()), wanted)
-        sizes[country] = {"residents": today, "census": round(counted[mine].sum()), "kept_without_census": int(now[keep].sum())}
         assert repaired[mine].sum() == today
+        facts[country] = {"residents": today, "census": round(counted[mine].sum()), "kept": int(now[keep].sum()), "by_census": not stays, "british": bool("UK" in codes[country])}
     around = lambda values: np.r_[values, 0][near].sum(1)      # a tile and its six neighbours, about 5 km²
     before, after = around(now), around(repaired)
     print(f"{'':22}{'residents':>12} {'census':>12} {'misplaced':>9}   {'far too many':>12} {'far too few':>12}   (neighbourhoods of 5 km²: three times too many or too few, and off by more than 1,500)")
     for number, country in enumerate(names):
-        mine, size = owner == number, sizes[country]
+        mine, size = owner == number, facts[country]
         hot = mine & (before > 3 * after) & (before - after > 1500) & (now > repaired)
         cold = mine & (after > 3 * before) & (after - before > 1500) & (repaired > now)
         size.update(misplaced_share=round(float(np.abs(before - after)[mine & (near < len(tiles)).all(1)].sum() / 14 / now[mine].sum()), 4), far_too_many=int((now - repaired)[hot].sum()), far_too_few=int((repaired - now)[cold].sum()))
-        print(f"{country:22}{size['residents']:12,} {size['census']:12,} {size['misplaced_share']:9.1%}   {size['far_too_many']:12,} {size['far_too_few']:12,}")
-        coarse, split = page[country, "coarse"][0], page[country, "split"][0]
-        new = repaired[place(coarse)].astype(np.int64)
-        parents = np.fromiter((h3.cell_to_parent(int(tile), 8) for tile in split), dtype=np.uint64, count=len(split))
-        middle = np.fromiter((h3.cell_to_center_child(int(tile), 9) for tile in np.unique(parents)), dtype=np.uint64)
-        # shared out as make_country_tiles.py does: evenly, what is left over first to the middle, then in the order of the ids
-        ranking = np.lexsort((split, ~np.isin(split, middle), parents))
-        rank = np.zeros(len(split), dtype=np.int64)
-        rank[ranking] = np.arange(len(split)) - np.searchsorted(parents[ranking], parents[ranking])
-        people_there = repaired[place(parents)].astype(np.int64)
-        fine = people_there // 7 + (rank < people_there % 7)
-        old, had = page[country, "split"][1], now[place(parents)].astype(np.int64)
-        same = float((had // 7 + (rank < had % 7) == old).mean())      # the same rule must give today's files from today's figures
-        assert same > .999, (country, same)
-        np.savez_compressed(f"{output}/{country}.npz", coarse_h3=coarse, coarse=new.astype("<u4"), split_h3=split, split=fine.astype("<u4"))
-    json.dump(sizes, open(f"{output}/sizes.json", "w"), indent=1)
-
-
-if __name__ == "__main__":
-    main(*sys.argv[1:5])
+        print(f"{country:22}{size['residents']:12,} {size['census']:12,} {size['misplaced_share']:9.1%}   {size['far_too_many']:12,} {size['far_too_few']:12,}" + ("" if size["by_census"] else "   stays with Kontur"))
+    return {country: repaired[place(page[country][0])] for country in names}, facts
