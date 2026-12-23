@@ -163,6 +163,24 @@ Germany alone (246,884 names, 250 stations each): 0 to 16% today, 86 to 94% forg
 - **What it is worth.** Photon, the address search, forgives errors itself: it answered three of eight such questions, all three rightly. The other five got no answer in this trial; one tried again also broke off after 5 seconds, so it may be the connection of the test machine. The gain is therefore for the moments when Photon does not answer.
 - **Not tested:** real typing by people, a phone, the order of results beyond "train stations first".
 
+### Second trial: a slow processor, in the browser's own page
+
+Chromium with the processor slowed four times, as a stand-in for a phone; the page's newest search code, names of the site before the rebuild. "Stands still" is the longest time in which the page could not react.
+
+| | Germany | All countries |
+|---|---|---|
+| Typing errors forgiven, in one go | 0.2 to 1.4 s, page stands still all that time | 0.9 to 2.5 s, page stands still all that time |
+| The same in steps, a pause after every 8 ms | 0.2 to 1.8 s, page stands still at most 0.03 s | 1.0 to 2.2 s, page stands still at most 0.02 s |
+| Another letter typed after 0.1 s | old search given up at once | old search given up at once |
+| Today's search among all stops, first time | 2 to 3 s, page stands still all that time | 10 s, page stands still all that time |
+| The names prepared in steps instead (`namesInSteps`) | 0.9 s, at most 0.02 s | 2.2 s, at most 0.06 s |
+
+- So the search has to run in steps (`tolerantSearchInSteps`); it finds the same as in one go.
+- The 10 seconds are in the page already, without this idea. They come only when the address search fails: otherwise the page looks at the train stations alone. The time goes into decoding and simplifying each name by itself; a thousand at a time is about four times quicker.
+- `namesInSteps` gives the same names but for 21 main stations, to which the page adds their town. That has to be added when it is built in.
+- With the page's newest search code the hits stay the same in kind: today 0 to 8% with an error, with the idea 72 to 100% (60 stations for each kind of error).
+- Not tried: a real phone, its memory, other browsers.
+
 ## Tried and dropped
 
 | Idea | Outcome |
@@ -252,4 +270,4 @@ SAME_CHANGE=120 WALK_ON=1 ./check <inputs> 0 1 keep.u8 948708,1173927
 ```
 `trials/quick-list/block_order.py` works out the table of idea 6 from two files with the quick and the exact values.
 
-`trials/typing-errors/`: `node --max-old-space-size=8000 trials/typing-errors/try.mjs <site folder> all 120` (or `home 250` for Germany alone) runs the test of idea 7.
+`trials/typing-errors/`: `node --max-old-space-size=8000 trials/typing-errors/try.mjs <site folder> all 120` (or `home 250` for Germany alone) runs the test of idea 7. `node trials/typing-errors/page.mjs <site folder> 4` runs the second trial in Chromium (needs Playwright).
