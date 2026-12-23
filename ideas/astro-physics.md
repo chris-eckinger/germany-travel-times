@@ -22,6 +22,7 @@ Written on 23 December 2026 for the travel-time map. All trials: Germany, a week
 | **15. The last picture stays, faded** | Reference pictures of telescopes | **Works, trial ready.** After a change of direction or day the map is no longer empty for 2 to 6 s; the finished picture is the same |
 | **16. Minutes at the summits** | Basins of attraction, prominence | **Works, trial ready.** 9,334 fixed points in all countries carry the exact minutes; tested for Germany, such a list holds 95 to 99% of the places that stand out, from any starting place tried |
 | **17. Press play** | Light echoes of exploding stars | **Works, trial ready.** The time filter runs by itself for six seconds: railway lines shoot ahead, the land between them follows |
+| **19. Save as picture** | Finding charts for telescopes | **Works, trial ready.** One button makes a picture that says itself what it shows: from where, which day, legend, places, date, address |
 | 6. How firm is the best place? | Look-elsewhere effect | Firm for 4 and more places, shaky for two |
 | 7. Stop where all is settled | Particle triggers | True but no gain yet: a third of the rides can change nothing, skipping them saved no measurable time |
 | 8. Tolerance that grows with distance | Tree codes (Barnes-Hut) | Failed: 7% fewer pairs, no time gained |
@@ -560,6 +561,23 @@ As a film: [spread.gif](astro-physics/spread.gif) (put together from single pict
 
 **Dropped:** the steps are only a part of the tile step, and that takes about half a second for all of Germany; each block would hold about 100 additional rows (about 70 come from the stops today). A visitor would not notice. Time was not measured, only steps. (`shared_minima.c`)
 
+## 19. Save as picture: a map that explains itself, like a finding chart
+
+**In the sky.** Whoever asks a large telescope for an observation sends a finding chart along. The night team was not there when it was planned, so the chart must say everything itself: whose it is, the target marked, scale, directions, which light it shows ([Vogt 2018](https://arxiv.org/abs/1807.02114), full text, with the observatory's list of rules). If a program makes it from the plan itself, mistakes in the plan show up in the chart.
+
+**Here.** The map goes round in chat groups as a screenshot. There the legend may be cut off or hidden, and nobody can tell which day, which direction or which places are meant. The trial adds a button "Save as picture" under "Show". The picture holds the visible map and around it: from where, kind of day and hours, average or longest trip, filter, the places with number and name, the colour scale, date, address and credits.
+
+![The picture from Berlin; from Hamburg, Cologne and Munich with the minutes of idea 16; and the button](astro-physics/picture.jpg)
+
+- **All text comes from the page's own settings,** so heading and map cannot disagree.
+- **No half-finished picture:** while the page is still calculating, the button says so and makes none.
+- **Tried:** 1, 2, 3 and 14 places, phone and laptop size, longest trip, filter, different weights; with the minutes of idea 16 switched on, and with ideas 15 and 17 built in but not switched on. Made in 0.2 to 0.5 s, 1.1 to 1.8 MB. Nothing is loaded until the button is pressed (6 KB), and without the trial the page shows no button.
+- **Not tried:** a real phone and its share menu, Safari and Firefox, the comparison with a tile (the button refuses there), other dayparts. Whether people use it is open: a screenshot costs them nothing.
+
+**Where the comparison breaks down.** A chart is made for one trained reader, ours for friends who have never seen the page. So the picture must also say what the numbers mean, not only what is shown.
+
+**To decide.** The names are those the visitor sees in the list, so a home address is in the picture in full. The words beside the button say that names are included; leaving out house numbers would be a careful alternative.
+
 ## What did not help
 
 - **Stop where all is settled.** A particle detector throws an event away as soon as nothing more can come of it. Here a ride can change nothing once its passengers already have the latest departure that counts. That is true for 36, 28 and 37% of the rides (3 places), and for 9 of 10 rides after 38 hours. A one-line check gave the same values but no measurable gain in time. A gain would need whole regions that stop at once. Not built.
@@ -589,6 +607,7 @@ As a film: [spread.gif](astro-physics/spread.gif) (put together from single pict
 
 | Source | Read | Used as |
 |---|---|---|
+| [Vogt 2018, fcmaker: finding charts for the VLT](https://arxiv.org/abs/1807.02114) | Full text | Principle for idea 19: what a picture must say when its maker is not there |
 | [Dehnen 2002, a hierarchical force calculation](https://arxiv.org/abs/astro-ph/0202512) | Most of it | Method for idea 1 in spirit, principle for idea 4 |
 | [Springel 2005, GADGET-2](https://arxiv.org/abs/astro-ph/0505010) | The parts on the tree and the memory order | Method for ideas 8 and 11. There, the curve made the code nearly twice as fast as random order |
 | [Pence and others 2010, fpack](https://arxiv.org/abs/1007.1179) | In part | Method for idea 9 |
@@ -669,6 +688,7 @@ The programs are in `ideas/astro-physics/`. They need the Germany inputs that `t
 | `labels_ticket.py`, `labels_pin.py`, `labels_country.py` | Idea 13: evaluation; run in `FOLDER`, with the results of `labels` in `FOLDER/lab` |
 | `waiting_colours.py`, `page_blank.js`, `page_same_end.js`, `keep_near.py` | Idea 15: the trial; seconds without colours; same finished picture; how right the old one is |
 | `page_hang.js` | Forced test: the search is released just before it is needed (needs a cut in `regionmap.js`, see its first lines) |
+| `save_picture.py`, `picture.js` | Idea 19: the trial; `#trials=1&picture=on`. Goes in after `summit_minutes.py` and before `spread_play.py` |
 | `spread_play.py`, `spread_check.js` | Idea 17: the trial; stop, change of direction, dragging, together with ideas 15 and 16 |
 | `shared_minima.c` | Idea 18: how many steps tiles could share |
 | `summit_minutes.py`, `summits/` | Idea 16: the trial and its files |
