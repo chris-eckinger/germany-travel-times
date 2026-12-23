@@ -1,0 +1,9 @@
+{
+ "stations": "1780ae8d1e00411e57e6db39812dbaf23004f5d4981b5ac147f1b5b93a0e0933",
+ "days": {
+  "weekday": "data/service-day-weekday.b2fe3607ef.bin",
+  "friday": "data/service-day-friday.ac7be4d40d.bin",
+  "saturday": "data/service-day-saturday.8e3805303a.bin",
+  "sunday": "data/service-day-sunday.65b34022fe.bin"
+ }
+}
