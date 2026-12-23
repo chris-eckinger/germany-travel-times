@@ -19,6 +19,7 @@ Written on 23 December 2026 for the travel-time map. All trials: Germany, a week
 | **5e. In which order to search the rest of a long list?** | Sequential Bayesian quadrature; the principle was found before by the imaging session | **Works, costs no search.** 16 of 40 places in a good order are about as good as 24 in a random one |
 | **13. Keep what a change does not touch** | Timing analysis in chip design | **Works for switching countries.** The old picture has 99.9 to 100% right colours at once for places in Germany, 97% for Antwerp without the Netherlands; the unchanged values can be proved. Near the place only for the D-Ticket, failed for a moved pin |
 | **14. Another day or direction from the map that is there** | Flat field of a camera | **Works for lists.** 0.3 MB per change turn the weekday map of 8 cities into Sunday with 96% right colours instead of 85 to 89%, into the other direction with 95% instead of 88%, without a search |
+| **15. The last picture stays, faded** | Reference pictures of telescopes | **Works, trial ready.** After a change of direction or day the map is no longer empty for 2 to 6 s; the finished picture is the same |
 | 6. How firm is the best place? | Look-elsewhere effect | Firm for 4 and more places, shaky for two |
 | 7. Stop where all is settled | Particle triggers | True but no gain yet: a third of the rides can change nothing, skipping them saved no measurable time |
 | 8. Tolerance that grows with distance | Tree codes (Barnes-Hut) | Failed: 7% fewer pairs, no time gained |
@@ -469,6 +470,25 @@ Expected: 93 to 96% right colours with 2 of 8 places, 96 to 98% with 4 of 8, 94 
 - Not when two things change at once (for example pin and day).
 - Not tested: other countries, a changed choice of hours, phones, the page itself. Whether the change from estimate to exact is visible as flicker has to be looked at in the page.
 
+## 15. The last picture stays, faded, until the next one is there
+
+**The principle.** A telescope keeps showing its reference picture and replaces it field by field as new exposures come in. Nobody looks at an empty sky while waiting.
+
+**Here.** When the direction or the day changes, the new page wipes the map and stays grey: first colours after 2.1 to 2.8 s at laptop size and 3 to 6 s at phone size (state for the launch, 527a2ae; phone size with the page's own thread slowed four times, no real phone). Of all the changes looked at here this is the one a visitor sees.
+
+**The trial.** The old colours stay, at 40% of their strength over grey, and each region changes to the new colours as soon as they are there. The wait is not shorter, but the map is never empty.
+
+![Before the change, today while waiting, and with the trial while waiting](astro-physics/waiting_colours.jpg)
+
+- **How right is the old picture?** 47 cities in Germany, one place or lists of three, tiles by their new time: 82 to 99% have the same colour. Only within 60 minutes after the change to Sunday it is 72%. The others are one colour step off; more than one step is 1% at most.
+- **It cannot be mistaken for the result.** Every faded colour differs from every full one, except the grey beyond the filter, which is grey in both. A tapped tile still says "Calculating…", no old minutes are shown. A first version of the trial did not fade most colours; the screenshot showed it.
+- **The end is the same.** 5 finished pictures each with one place at phone size and three places at laptop size, also after quick switching and moving the map: equal pixel for pixel.
+- **It goes at once** when the places or their weights change together with the view.
+- **To try it:** `python3 -I waiting_colours.py <folder of the page>`, then open the page with `#trials=1&waiting=faded`. Without the address nothing changes. It fits `docs/trial` of 527a2ae.
+- **Not tested:** real phones, long lists (they go another way), the comparison with a tile, memory.
+
+**A moved pin (idea 14) has no use at present:** the new page has no pins that can be moved.
+
 ## What did not help
 
 - **Stop where all is settled.** A particle detector throws an event away as soon as nothing more can come of it. Here a ride can change nothing once its passengers already have the latest departure that counts. That is true for 36, 28 and 37% of the rides (3 places), and for 9 of 10 rides after 38 hours. A one-line check gave the same values but no measurable gain in time. A gain would need whole regions that stop at once. Not built.
@@ -572,6 +592,8 @@ The programs are in `ideas/astro-physics/`. They need the Germany inputs that `t
 | `make_labels.py`, `labels.c` | Idea 13: the engine with marks, and the program for pin, D-Ticket and country |
 | `country_marks.py` | Idea 13: which trips stay inside a country |
 | `labels_ticket.py`, `labels_pin.py`, `labels_country.py` | Idea 13: evaluation; run in `FOLDER`, with the results of `labels` in `FOLDER/lab` |
+| `waiting_colours.py`, `page_blank.js`, `page_same_end.js`, `keep_near.py` | Idea 15: the trial; seconds without colours; same finished picture; how right the old one is |
+| `page_hang.js` | Forced test: the search is released just before it is needed (needs a cut in `regionmap.js`, see its first lines) |
 | `labels_near.py`, `labels_pin_rule.py` | Idea 14: the pin moved by 0.5 to 10 km, and when the shifted map may be shown |
 | `flat_field.py`, `flat_field_lists.py`, `flat_field_rounded.py`, `flat_field_size.py`, `flat_field_templates.py` | Idea 14: single places, lists, rounding, size, templates. Run in `FOLDER` after `flat_field_maps.sh`, which makes the maps in `FOLDER/lab` |
 | `place_gaps.py` | Idea 5d: do the 8 show the tiles that some place cannot reach? |
