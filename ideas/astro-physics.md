@@ -14,6 +14,7 @@ Written on 23 December 2026 for the travel-time map. All trials: Germany, a week
 | **4. Error budget** | Every physics measurement | **A yardstick.** Walking 10% faster or slower changes 3.4% of the colours, one minute of change time 4 to 5% |
 | **5. Lists: fill in and correct** | Control variates in cosmology | **Works.** 2 of 8 places finished: 98 to 99% right for ESN places instead of 52% |
 | **5b. A long list changes** | Reduced basis for gravitational waves | **Works, also with regions.** Up to 8 of 49 places changed: old sum + estimate of the change is 98 to 99.9% right after 0.03 s; exact takes 1 to 6 s |
+| **5c. Which tiles of a quick picture can be trusted?** | Black hole pictures from few telescopes | **Can be told beforehand.** The wrong tiles sit at the colour borders, one step off. The most doubtful tenth holds 74 to 100% of them |
 | 6. How firm is the best place? | Look-elsewhere effect | Firm for 4 and more places, shaky for two |
 | 7. Stop where all is settled | Particle triggers | True but no gain yet: a third of the rides can change nothing, skipping them saved no measurable time |
 | 8. Tolerance that grows with distance | Tree codes (Barnes-Hut) | Failed: 7% fewer pairs, no time gained |
@@ -226,6 +227,32 @@ The exact times end at the stations; the step to the tiles comes on top. The est
 - **An added place** needs its values at the control tiles too. Here they were taken as known. In the page the 8 control searches would have to be kept for the stations around that place, or be repeated for its region.
 - **Limits:** only tiles that every place reaches were compared; the places are cities; the accuracy comes from the native engine and the seconds from the region search; the native engine walks straight across water. In the time test the arithmetic was real but the 8 maps were filled with made-up numbers. Not tried on the page or on a phone.
 
+**In five lines, for the comparison on the page**
+
+1. **Needs, kept from before the change:** the exact sum of the old list per tile. The page has it already.
+2. **Needs, kept as well:** the maps of 8 places as one number per tile (27 MB Germany, 70 MB all 14 countries), and the values of all places at 8 control tiles in the view. New control tiles when the view moves far.
+3. **Needs for an added place:** its values at the control tiles, from 8 searches in the opposite direction, or from those kept earlier.
+4. **Helps:** when several places of a long list change at once and their own maps are not kept. For 4 to 16 changed places the exact search takes 2 to 4 seconds with 3 helpers and 4 to 11 with one; the estimate takes 0.03 (plus the control values).
+5. **Does not help:** with one changed place (the old picture is 98% right and exact takes 1 to 2 seconds), with short lists, for places whose map is still kept, and less the more of the list changes: with 16 of 49 the worst draw was 93.6% right. More than 16 was not tested.
+
+## 5c. Which tiles of a quick picture can be trusted?
+
+**The principle.** The picture of a black hole comes from a handful of telescopes, so many pictures fit the same data. The teams therefore make many of them, and trust only what stays the same in all. Newer work adds a check: the limit of doubt is set on examples with a known answer, because computed error bars alone turned out far too narrow.
+
+**Here.** Lists of 25 of the 49 cities, estimated from 8 places and 8 control tiles, 12 draws, every 41st tile. For each tile four measures of doubt were tried: how near its value is to a colour step, that nearness divided by the value, the spread when each control tile is left out once, and the spread between the places.
+
+| View | Wrong colour (from / to) | Share of the wrong tiles in the most doubtful tenth | Tiles that can be called sure, with 1% wrong among them on average |
+|---|---|---|---|
+| 14 countries | 4.0 / 4.1% | 74 to 78% | 87 to 92% |
+| Germany | 3.4 / 3.9% | 78 to 84% | 87 to 92% |
+| Benelux | 2.2 / 1.8% | 94 to 98% | 96 to 98% |
+| Berlin, 100 km | 0.8 / 1.5% | 99 to 100% | 99 to 100% |
+
+- **The simplest measure is as good as the others:** the distance to the nearest colour step. Repeating the estimate in several ways, the heart of the astronomers' method, adds nothing here.
+- **A wrong tile is one step off, never two.** In a second set of draws no tile was off by two steps or more. So the quick picture is wrong only in where exactly a border runs.
+- **Limits:** the 1% is an average. In the worst draw 2 to 5% of the tiles called sure were wrong. Cities only, one weekday.
+- **Use:** if only part of the exact work can be done at first, do the tiles near a colour border. As single scattered tiles share little work, this is worth something only in blocks. Not tried in the page.
+
 ## 6. How firmly is the best meeting place known?
 
 **The principle.** Whoever searches many places for the largest signal finds one by chance alone. Particle physics calls this the look-elsewhere effect and demands more proof the more places were searched. We pick the best of 1.6 million tiles.
@@ -252,6 +279,9 @@ The exact times end at the stations; the step to the tiles comes on top. The est
 - **Order in memory.** Along a Peano-Hilbert curve and by number of rides: no fewer cache misses. Random order is a third worse, so order matters, but ours is good already.
 - **Positions from names.** The position of a tile follows exactly from its H3 id (20,000 of 20,000 tested). `claude/always-on-tiles` does this already.
 
+- **Weights that change across the map.** Gravitational-wave models split a wide range into parts with their own references, and gain up to four times shorter lists of references. Our 8 places with 8 or 16 control tiles: a separate set of weights around each control tile gave the same as one set for the whole view (within 0.3 points). Spreading the error left at the control tiles over their surroundings gave 0 to 0.3 points. With so few control tiles there is not enough to fit several sets.
+- **Cleverly chosen control tiles.** The same field picks its measuring points step by step, each where the ones before explain least. Tried with straight-line distances, with maps of other cities, and even with the true maps of the list: no better than tiles that are simply far apart (16 draws, mostly within 1 point, the clever ones up to 2.5 points worse). Random tiles do nearly as well too, except from 14 countries (95.0 against 96.4%). Keep "far apart".
+
 ## Not tried
 
 - After a quick picture, work out only those blocks of tiles that lie near a colour limit.
@@ -263,7 +293,7 @@ The exact times end at the stations; the step to the tiles comes on top. The est
 - **Finer only where the picture changes** (adaptive meshes). The simulation codes flag whole blocks, not single cells, and the gain fades when there is detail everywhere. The session on genetics and web search found the same for us: single scattered tiles share no work, blocks do. Nothing to add.
 - **Schedules for nights that may be cut short.** Planning for an unknown end beats "best first" there. Here the end is unknown as well, but the best order (5b) already gets most of it. Not tested further.
 - **Track finding.** Rough paths first, then narrow windows around them. For timetables that is the known method of stored transfer patterns, already looked at by the storage and search research. Its trick against near-duplicates would suit a list of best places, but `SPEC.md` rules such a list out.
-- **Pictures from few telescopes.** They use sums in which the error of each single station cancels. Our counterpart is idea 1: near neighbours share the far field, and only the way to the station differs. Read as summaries only.
+- **Pictures from few telescopes.** They use sums in which the error of each single station cancels. Our counterpart is idea 1: near neighbours share the far field, and only the way to the station differs. How they tell real features from artefacts is idea 5c.
 
 ## Sources
 
@@ -276,6 +306,14 @@ The exact times end at the stations; the step to the tiles comes on top. The est
 | [Doytcheva and others 2024, control variates](https://arxiv.org/abs/2410.14546) | Most of it | Method for idea 5 |
 | [Grosso and others 2026, the look-elsewhere effect](https://arxiv.org/abs/2611.34888) | In part | Inspiration for idea 6 |
 | [Antil and others 2013, two-step greedy](https://arxiv.org/abs/1210.0577) | In part | Method for idea 5b |
+| [Cerino and others 2023, local reference sets](https://arxiv.org/abs/2212.08554) | Most of it | Method, failed: weights that change across the map |
+| [Morrás and others 2023, better measuring points](https://arxiv.org/abs/2307.16610) | In part | Method, failed: choice of control tiles |
+| [Tiglio and Villanueva 2021, what the step-by-step choice really optimises](https://arxiv.org/abs/2009.06151) | Nearly all | Explains the failure: three different goals gave them nearly the same points and errors |
+| [Event Horizon Telescope 2019, paper IV](https://arxiv.org/abs/1906.11241) | In part | Inspiration for 5c: blind teams, then many pictures |
+| [Cai and others 2017, error bars for radio pictures](https://arxiv.org/abs/1711.04819) | In part | Inspiration for 5c: borders are least sure, large patches surest |
+| [2410.23178, repeated pictures with a calibrated limit](https://arxiv.org/abs/2410.23178) | In part | Method for the limit in 5c. Plain repetition covered 0% there, calibrated 91% |
+| [2405.08179, are computed probabilities of pictures right?](https://arxiv.org/abs/2405.08179) | In part | Mostly not; the same remedy |
+| [2510.12093, many reconstructions, median and spread](https://arxiv.org/abs/2510.12093) | In part | Inspiration for 5c |
 | [Solod and others 2026, where to refine a mesh](https://arxiv.org/abs/2611.23627) | Most of it | Principle found again by others here |
 | [Lacroix and others 2026, uncertain nights](https://arxiv.org/abs/2603.18730) | Nearly all | Inspiration, not tested |
 | [LHCb 2026, seeding and matching](https://arxiv.org/abs/2606.14480) | Most of it | Inspiration, nothing usable |
@@ -292,12 +330,12 @@ The exact times end at the stations; the step to the tiles comes on top. The est
 | Triggers and data reduction | two papers read | ideas 3, 7, 9 |
 | Few exact, many cheap simulations | one read, ten more found | idea 5 |
 | Best of many, blind analysis | one read in part | idea 6 |
-| Emulators from a few well chosen runs | one read in part, about ten found | idea 5b |
+| Emulators from a few well chosen runs (reduced basis) | round 1 of references: four read, the 40 newest of 60 works citing the key paper looked through; open: greedy choice in many dimensions (2014, the journal refused access), weights that stay positive (2020) | idea 5b; two refinements failed |
 | Planning of sky surveys | one read, about 18 found | order of work: confirmed, known already |
 | Adaptive meshes | one read, 11 found | nothing new |
 | Track finding | one read, 10 found | nothing usable |
 | Display of sky surveys in the browser (HiPS) | summaries only | the tiles session has a similar scheme already |
-| Pictures from few telescopes | 13 summaries | nothing new; the most promising to read next: how to tell real features from artefacts |
+| Pictures from few telescopes, real or artefact | round 1 of references: five read, the 25 newest of 81 works citing a key paper looked through; open: tests that remove a feature, limits without assumptions | idea 5c |
 | Literature in Chinese | two searches in OpenAlex: 5 and 145 hits, the first 5 and 15 looked at | nearly all about building telescopes, none on our questions; Chinese groups publish the planning work in English (sky survey schedules of 2023 and 2025, not read) |
 
 ## How to run it
@@ -316,5 +354,8 @@ The programs are in `ideas/astro-physics/`. They need the Germany inputs that `t
 | `best.py` | Ideas 5 and 6 |
 | `basis.py`, `order_places.py` | Idea 5b, Germany |
 | `list_changes.py`, `change_plan.py`, `change_times.js` | Idea 5b with regions; they use `eulib.py`, `places.py` and `bands.c` of `ideas/earth-weather/regions` |
+| `list_changes_core.py` | Choice of places and fit of the weights, shared by the programs below and `list_changes.py` |
+| `doubt.py` | Idea 5c |
+| `local_weights.py`, `control_choice.py` | Weights that change across the map (and how many steps wrong tiles are off); choice of control tiles |
 | `region_times.js` | When everything near a place is final in the search by region. Needs a copy of the page from commit `bfde2e3` with the region files for 14 countries |
 | `anchors.py`, `anchorsize.py` | Ready-made maps: the test (`CELL=7` for the smaller cells) and the size |

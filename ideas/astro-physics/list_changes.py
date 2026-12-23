@@ -2,22 +2,9 @@
 #   WORK=<folder> PYTHONPATH=<ideas/earth-weather/regions of claude/ideas-earth-weather> python3 list_changes.py      WORK holds eu49, eunames, eula.npy, eulo.npy and eu/ (places.py, bands.c there)
 # 8 of the places stand for the list (2 of them remote), chosen at 8 control tiles in the view, before the change. Every 41st tile. Compared with the exact values of the changed list:
 #   weights: the same 8 with new weights      sum: the exact sum of the old list is known, and only the changed places are estimated from the 8      old: the picture of the old list left as it is
-import sys;from eulib import *;from scipy.optimize import nnls
+from eulib import *;from list_changes_core import solve,choose
 sub=np.arange(0,len(la),41);q=xy[sub];out={}
-import struct
 buf=open(S+'all/tiles.bin','rb').read();of=np.frombuffer(buf,'<i4',len(la)+1,35166776);stops=np.diff(of)[sub]
-def solve(Z,Y,c,share,k,places,lam=32):                 # their estimator: the weight of each place goes to its nearest representative, then a fit that stays close to it
-    a=np.linalg.norm(places[:,None]-places[c][None],axis=2).argmin(1);w0=np.bincount(a,share,k);A=Z[:,c];R=np.eye(k)*(lam*k)**2
-    K=np.linalg.solve(A.T@A+R,A.T);w=w0+K@(Y-A@w0);e=(Y-A@w)/(1-np.einsum('ij,ji->i',A,K));return np.sqrt((e**2).mean()),w
-def choose(Z,share,rng,forced,places,k=8):
-    Y=Z@share;c=np.r_[forced,[i for i in medoids(places,k,rng) if i not in forced]][:k].astype(int);b=solve(Z,Y,c,share,k,places)
-    for _ in range(2):
-        for i in range(len(forced),k):
-            for o in np.where(share>0)[0]:
-                if o in c:continue
-                t=c.copy();t[i]=o;x=solve(Z,Y,t,share,k,places)
-                if x[0]<b[0]:b=x;c=t
-    return c
 for d in 'ft':
     b,g=load(d,sub);val=b@W3;places=xy[L];n=len(L)
     for v in ('all','germany','benelux','berlin 100km'):
