@@ -1,0 +1,56 @@
+# Ideas from the checking of weather stations
+
+Weather services receive readings from thousands of stations, some of them wrong. Before use, each reading is compared with what is physically possible, with the same station a little earlier, and with its neighbours. Our bus stops and timetables can be checked the same way. Tried on the timetable files of 23 December 2026.
+
+## 1. There and back: a stop in the wrong place (works, adds to the existing check)
+
+**Principle.** A thermometer that jumps up by ten degrees and back down within minutes is broken, even if ten degrees more would be possible. So one looks at the way there and back together, not at one step.
+
+**Here.** A bus goes A, B, C. If A-B-C needs more than 100 km/h, A-C directly less than 60, and the way by B is more than 2 km longer, then B probably stands in the wrong place. `weather-stations/there_and_back.py`, seconds to half a minute per country.
+
+**Test.** Up to 1,000 stops per country were moved on purpose. Found by this test / by a simple limit of 150 km/h between two stops from 3 km on (the main rule of `checks/wrong_stations_live.py`, rebuilt here, not that program itself) / by one of the two:
+
+| Country | moved by 3 km | moved by 6 km |
+|---|---|---|
+| Finland | 62 / 30 / 74% | 87 / 95 / 96% |
+| Portugal | 58 / 28 / 69% | 88 / 98 / 100% |
+| Denmark | 35 / 8 / 40% | 73 / 82 / 88% |
+| Netherlands | 34 / 19 / 41% | 78 / 91 / 95% |
+| Czechia | 12 / 3 / 14% | 74 / 71 / 87% |
+| Latvia | 5 / 2 / 7% | 32 / 32 / 44% |
+
+At 3 km it finds more than the simple limit in nearly every country, at 6 km mostly fewer. It belongs beside the limit, not in its place. Stops moved by 1.5 km are hardly found by either.
+
+**Real suspects.** 64 stops: Germany 33, France 17, Great Britain and Estonia 3 each, Lithuania and the Netherlands 2, Finland, Spain, Ireland and Czechia 1, none in the other countries tried. France's own note already knows two of them. None was looked up at the source. A time that is rounded or set wrongly looks the same, so this is a list to look through.
+
+**Where the comparison breaks down.** A weather station has neighbours all round. A stop has only the one before and the one after, and the first and last stop of a line cannot be checked at all.
+
+## 2. Two days added up (works; it found an error nobody knew)
+
+**Principle.** Stations with two observers sometimes report the sum of both. It is seen by comparing with the days on which only one of them reported.
+
+**Here.** A holiday or Saturday timetable that is marked valid on a normal day lies on top of the normal one, and buses seem to come more often than they do. `medical-imaging/summed_days.py` looks for lines whose timetable on one kind of day is that of two other kinds of day together.
+
+**Result.** 23 countries with company names. Great Britain, where the fault was known: 141 lines. In the other 22: none in 19, one line in Finland, two in Germany, seven in Spain. The three single lines are 10 to 12 trips each and may be chance.
+
+**Spain, Friday.** Three Basque companies carry the weekend on top of the weekday timetable: Ekialdebus 1,178 trips Monday to Thursday and 1,535 on Friday, Bilman 300 and 425, Tolosa Buruntzaldea 700 and 843. Of the extra trips between 6 and 22 h, 93 to 100% are in the weekend timetable to the minute. Looked up for one line: the [timetable of BI02](https://ekialdebus.eus/es/linea-bi02-hondarribia-donostia/) is one and the same from Monday to Friday, with 24 and 21 trips. Our Friday has 32 and 29, and the additional ones are the weekend's times. The published page has the same file. The other two companies were not looked up.
+
+**Limits.** It misses a holiday timetable that is on none of the other three days, and one that is on all four. For the first, the program also names companies whose week and Friday differ by more than a fifth. In Great Britain it named lines with 4,368 trips too many; the company totals point to about 13,000. So it says that something is wrong, not how much. Cyprus and part of France have no company names, and South Tyrol was left out; they were not checked.
+
+**Where the comparison breaks down.** A Friday with extra late trips is normal. That is why both timetables have to be in the day whole.
+
+## Open
+
+- **A break in the series.** When a station is moved, its readings jump and its neighbours' do not; pairs of stations are compared to find out which one moved ([Menne and Williams 2009](https://doi.org/10.1175/2008jcli2263.1), abstract). For us: each new build against the last one, company by company, beside the neighbouring companies.
+- **Coordinates against several sources.** A world collection of rain stations found wrong or incomplete places or heights for 12% of its stations with the help of height maps and neighbours ([Castellanos-Acuña and Hamann 2020](https://doi.org/10.1002/gdj3.88), abstract).
+
+## Map of the reading
+
+| Branch | Read | What it gave |
+|---|---|---|
+| Checks against neighbours | [TITAN, Norway 2020](https://doi.org/10.5194/asr-17-153-2020) (search summary only) | a row of tests, several of them by neighbours: idea 1 |
+| German practice | [description of the daily station data](https://opendata.dwd.de/climate_environment/CDC/observations_germany/climate/daily/kl/BESCHREIBUNG_obsgermany-climate-daily-kl_de.pdf) (search summary only) | automatic tests, then people look; each value carries the level of checking it has passed |
+| Chinese practice | [three levels of checks, Jilin 2021](https://xuebao.jlu.edu.cn/xxb/CN/Y2021/V39/I4/470) (search summary only) | possible, then steady in time, then in line with the neighbours |
+| Breaks in long series | [blind test of 25 contributions 2012](https://doi.org/10.5194/cp-8-89-2012) (abstract) | automatic methods can be as good as people; training the users mattered |
+| Private stations | [Bell and others 2015](https://doi.org/10.1002/wea.2316) (abstract) | not yet used |
+| Not yet looked at | full texts of all rows; French, Japanese, Russian; radar and rain gauges; how doubtful values are shown | |
