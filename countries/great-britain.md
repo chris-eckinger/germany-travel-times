@@ -1,13 +1,14 @@
 # Great Britain
 
-State on 22 December 2026: the scripts, dates and notes are here. The outline, the tiles and the border strip are in `country-data/great-britain/`; they come from OpenStreetMap and Kontur alone. **No timetable and nothing calculated from one is published**, because the sources are not cleared: the bus service did not let us read its own terms, and the rail file forbids passing on. Both can be built locally (last section). A version without trains is not put on the map.
+State on 23 December 2026: **the bus data is cleared, the trains are not**, and without trains Great Britain does not go on the map. The scripts, dates and notes are here, and the program for Network Rail's schedule file is ready; only the file is missing. The outline, the tiles and the border strip are in `country-data/great-britain/`; they come from OpenStreetMap and Kontur alone. No timetable has been published so far.
 
 ## Sources (read on 22 December 2026)
 
 | What | File | Licence | State |
 |---|---|---|---|
-| Buses, coaches, London Underground, Docklands Light Railway, trams, Tyne and Wear Metro, ferries, cable car | Bus Open Data Service (Department for Transport); description at `https://findtransportdata.dft.gov.uk/dataset/bus-open-data---download-all-timetable-data--18335fb19c4` | Open Government Licence v3.0, stated there. Credit: "Contains public sector information licensed under the Open Government Licence v3.0" | **Waits for the owner.** The service's own pages refused our client (error 403), and its download page leads to a sign-in. Its own terms are unread |
+| Buses, coaches, London Underground, Docklands Light Railway, trams, Tyne and Wear Metro, ferries, cable car | Bus Open Data Service (Department for Transport); description at `https://findtransportdata.dft.gov.uk/dataset/bus-open-data---download-all-timetable-data--18335fb19c4` | Open Government Licence v3.0. The service's page says: "All content is available under the Open Government Licence v3.0, except where otherwise stated" (read by the owner on 23 December 2026). Credit: "Contains public sector information licensed under the Open Government Licence v3.0." | **cleared** |
 | National Rail | `gtfs-national-rail-only.zip` of Planar Network, 17 December 2026 to 17 March 2027, made from the data of the Rail Delivery Group | "Rail Settlement Plan data licence": for the licensee alone, no passing on without written consent, no additions or deletions, a prescribed notice, audits, a fee clause | **Not cleared.** Replace it, see below |
+| Positions and names of rail stations | NaPTAN (Department for Transport), rail stops only, 23 December 2026: `https://naptan.api.dft.gov.uk/v1/access-nodes?dataFormat=csv&atcoAreaCodes=910` | Open Government Licence v3.0, same credit | cleared |
 | Walking paths, outline, water | openstreetmap.fr, United Kingdom, 21 December 2026 | ODbL | cleared |
 | Residents | Kontur Population GB | CC BY 4.0 | cleared |
 
@@ -61,7 +62,24 @@ Many operators appear in several files or twice in one. `remove_copies.py` takes
 - **Not in it:** public names of stations in good spelling (take NaPTAN's), minimum change times per station, fares.
 - **Overlays:** permanent plans, changes and cancellations for single dates must be applied in order. This is the part most easily done wrong.
 
-**The converter:** about 300 to 400 lines: read the fixed columns, choose for each of the four dates the plan that holds, keep passenger trains and replacement buses, public times only, boarding rights from the activity codes, join associations as already done in `merge.py`, write GTFS. The check is at hand: the result can be compared locally, train by train, with the file of Planar Network.
+### The program (`countries/british-isles/read_network_rail.py`)
+
+It writes a GTFS file with the four dates, which `load_files.py` and `merge.py` take in place of the uncleared rail file. Put the two files at `data/great-britain/raw/network-rail/{schedule.cif.gz,naptan.csv}`; `build.sh` then uses them by itself. `test_network_rail.py` tests it with a made-up timetable of eleven trains.
+
+**No real schedule file has been read yet.** The official format description lies on the wiki that refuses our client. The columns therefore come from an openly licensed reader (Ruby package `rail_feeds` 0.0.3, BSD licence); the meanings marked * are our own knowledge, without a source we could open. Check them on the first real file:
+
+- **Which plan holds:** for one train and date the indicator that comes first in the alphabet: C cancelled, N new, O changed, P permanent*.
+- **Passengers:** status P, B, S, 1, 4, 5 and the categories in the program*. Unknown categories are printed, not guessed.
+- **Boarding and alighting:** T both, U boarding only, D alighting only, R on request, TB start, TF end, N not advertised*.
+- **Times:** public times only; 0000 means none*. Whether a train that starts at 00:30 is filed under the new or the old day is open: Planar Network's file writes 24:30 of the day before for 140 trains on the Thursday. `compare_rail.py` shows it at once as different times.
+- **Joins and divisions:** dates are those of the main train*. Those over midnight stay two trips. "Next working" (NP) is not linked.
+- **Bank holiday mark:** not read; none of our four dates is a bank holiday.
+- **Left out:** London Underground and Tyne and Wear Metro, which the bus file has.
+- **Missing in this source:** minimum change times per station, so the general change times apply; ferries and buses that only the Rail Delivery Group lists.
+
+**Practice run (local, 23 December 2026):** Planar Network's Thursday and Sunday, rewritten as an 80-column file, read back in 7 seconds. All differences found have a known cause: calls without boarding or alighting are left out, 14 places (mostly bus stops for replacement buses) have no position in NaPTAN, the 140 trains after midnight, and 86 trains whose closed first or last call the rewriting itself had opened. This tests size, positions and columns against each other, not the meanings marked *.
+
+**First steps with the real file:** run the program, read its list of unknown categories and points without position, then `python3 -I countries/british-isles/compare_rail.py data/great-britain/raw/rail/rail.zip data/great-britain/work/rail.zip 20270107 LT,TW`. The comparison stays on the own machine.
 
 ## Steps for the owner
 
@@ -73,15 +91,9 @@ Many operators appear in several files or twice in one. `remove_copies.py` takes
 
 Unusual conditions known so far: a limit of 1,000 users, so there may be a wait; the terms can change; no logo, and never "official".
 
-**2. Bus Open Data Service** (free)
-1. Open `https://data.bus-data.dft.gov.uk/` in a browser and read its terms (link at the foot of the page) and the text beside "Download timetable data".
-2. Confirm: Open Government Licence v3.0 without further conditions, passing on allowed, and whether automated downloads are allowed.
-3. If a sign-in is asked for, create the account only if its terms add nothing to that.
-4. Tell the service that the stop times in the national GTFS file end early, or use its regional files.
+**2. Bus Open Data Service:** done on 23 December 2026, see Sources. Still useful: tell the service that the stop times in its national GTFS file end early.
 
-Unusual conditions: none known, but its own terms are unread.
-
-## Building it (locally, nothing of it may be pushed)
+## Building it (nothing made from the file of Planar Network may be pushed)
 
 Raw files in `data/great-britain/raw/{regions/<region>/feed.zip, bus/all.zip, rail/rail.zip}` and `data/osmraw/{uk.osm.pbf, kontur_GB.gpkg, kontur_IE.gpkg, ireland.osm.pbf}`. Then `countries/british-isles/build.sh ireland outline`, `countries/british-isles/build.sh great-britain`, and with `COMPLETE=1` in front the version with trains. It needs about 9 GB of memory.
 

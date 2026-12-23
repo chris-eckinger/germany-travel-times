@@ -2,7 +2,8 @@
 # Builds Ireland with Northern Ireland, or Great Britain, from the raw files. build_country.sh cannot: several timetable files, no German border.
 #   countries/british-isles/build.sh <ireland|great-britain> [timetable|tiles|walking] ...     without a step: all, in this order
 # "tiles" of Ireland needs data/great-britain/work/{land_uk.geojson,tiles_uk.bin} (step "outline" of great-britain) for Northern Ireland.
-# Raw files: countries/ireland.md and countries/great-britain.md. COMPLETE=1 builds Great Britain with rail into built-complete (never to be pushed).
+# Raw files: countries/ireland.md and countries/great-britain.md. COMPLETE=1 builds Great Britain with rail into built-complete.
+# Rail comes from raw/network-rail/{schedule.cif.gz,naptan.csv} if they are there, else from raw/rail/rail.zip, and then the result must never be pushed.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 country=$1; shift; steps=${*:-outline timetable tiles walking}
@@ -24,12 +25,17 @@ for step in $steps; do
         feed=$work/feed.duckdb; built=$data/built; transfers=; publisher="National Transport Authority"; address=https://www.transportforireland.ie/
       else
         regions=; for region in london scotland south-east south-west wales east-anglia east-midlands west-midlands yorkshire north-east north-west; do regions="$regions $region=$raw/regions/$region/feed.zip"; done
-        python3 -I $here/load_files.py "$work/parts.duckdb" "$work" $days rail=$raw/rail/rail.zip $regions "national=$raw/bus/all.zip@FlixBus"
+        rail=$raw/rail/rail.zip
+        if [ -e "$raw/network-rail/schedule.cif.gz" ]; then
+          rail=$work/rail.zip
+          python3 -I $here/read_network_rail.py "$raw/network-rail/schedule.cif.gz" "$raw/network-rail/naptan.csv" "$rail" "$dates"
+        fi
+        python3 -I $here/load_files.py "$work/parts.duckdb" "$work" $days rail=$rail $regions "national=$raw/bus/all.zip@FlixBus"
         export PREP_MEMORY=9GB
         publisher="Department for Transport"; address=https://www.gov.uk/guidance/find-and-use-bus-open-data; transfers=
         if [ -n "${COMPLETE:-}" ]; then
           feed=$work/complete.duckdb; built=$data/built-complete; transfers=$work/transfers.zip
-          python3 -I $here/merge.py "$work/parts.duckdb" "$feed" 20261222 days=$dates rail=$raw/rail/rail.zip transfers="$transfers"
+          python3 -I $here/merge.py "$work/parts.duckdb" "$feed" 20261222 days=$dates rail=$rail transfers="$transfers"
         else
           feed=$work/feed.duckdb; built=$data/built
           python3 -I $here/merge.py "$work/parts.duckdb" "$feed" 20261222 days=$dates without=rail

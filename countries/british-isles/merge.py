@@ -98,7 +98,8 @@ if "rail" in options and options.get("without") != "rail":
             new_trips.append((next_number, source_id + "+", "rail", route, headsign, bits, short_name))
             new_events += [(str(next_number), event[0], place, *event[1:]) for place, event in enumerate(line)]
             next_number += 1
-    connection.executemany("INSERT INTO trip_source VALUES (?,?,?,?,?,?,?)", new_trips)
+    if new_trips:
+        connection.executemany("INSERT INTO trip_source VALUES (?,?,?,?,?,?,?)", new_trips)
     columns = list(zip(*new_events))
     for start in range(0, len(new_events), 20000):
         connection.execute("INSERT INTO stop_times SELECT unnest(?::VARCHAR[]), unnest(?::VARCHAR[]), unnest(?::INTEGER[]), unnest(?::INTEGER[]), unnest(?::INTEGER[]), unnest(?::BOOLEAN[]), unnest(?::BOOLEAN[])", [list(column[start:start + 20000]) for column in columns])
