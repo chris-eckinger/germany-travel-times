@@ -29,6 +29,7 @@ Written on 23 December 2026 for the travel-time map. All trials: Germany, a week
 | **23. Quickest round trip** | Planning a telescope's night | **Works, trial ready.** With 3 to 16 places a button finds the order with the least time on the way, exactly, and draws it |
 | **24. One colour alone** | Narrow filters of telescopes | **Works, trial ready.** A tap on the legend leaves only that range in colour: "not too near and not too far" |
 | **25. "Surprise me"** | Tour button of telescopes | **Works, trial ready.** One tap picks a random town within the times in colour |
+| **26. Which limit is in the way?** | Leaving out one cut at a time | **Works on numbers, no trial.** When nobody's limits fit together: whose half hour helps. The shortest limit is the right guess in only 55 to 64% |
 | 6. How firm is the best place? | Look-elsewhere effect | Firm for 4 and more places, shaky for two |
 | 7. Stop where all is settled | Particle triggers | True but no gain yet: a third of the rides can change nothing, skipping them saved no measurable time |
 | 8. Tolerance that grows with distance | Tree codes (Barnes-Hut) | Failed: 7% fewer pairs, no time gained |
@@ -786,6 +787,48 @@ The orders of the lists were mine and not sensible ones, so the hours saved say 
 - It loads the list of towns (about 100 kB packed) as soon as the trial is on; a finished version should do so at the first tap.
 - One more row in the legend, about 36 px.
 
+## 26. Which limit is in the way? Leave out one at a time
+
+An addition to "How many can manage it?" (fair-division note, section 27, branch `claude/ideas-fair-division`), where everybody names the longest trip they accept.
+
+**In physics.** A collision counts only if it passes every one of a list of conditions, called cuts. To see what each cut does, physicists switch off one at a time and look at what the others let through; they call it an "N−1" plot. (Cuts and how they are tuned: [Hance and Robles 2025](https://arxiv.org/abs/2502.08615), read in main parts. The paper says that tuning is commonly done by hand or skipped. The one-at-a-time view is common knowledge of the field, not from this paper.)
+
+**Here.** Loosen one person's limit at a time and leave the others alone. The answer is a sentence: **"No place keeps all three limits. It works if Munich allows 38 min more."**
+
+**Example.** Hamburg at most 3 h, Cologne and Munich at most 4 h each: no place fits.
+
+| Who gives way alone | How much |
+|---|---|
+| Munich | 38 min |
+| Hamburg | 1 h 40 |
+| Cologne | does not help, however much |
+
+Hamburg has the shortest limit, so most would ask Hamburg first. Asking Munich costs less than half as much.
+
+**Test** (`which_limit.py`: 47 German places, 1,000 random groups per row, averages from 6:00 to 22:00, every 81st tile):
+
+| Places, limits | Nothing fits | Then one limit alone solves it | With at most 1 h more | The cheapest one is the shortest limit | If something fits: half an hour more makes the area larger, best / worst choice |
+|---|---|---|---|---|---|
+| 3, 3 to 6 h at random | 39% | 97% | 44% | 63% | 1.9 × / 1.0 × |
+| 3, one 2 h 30, others 5 h | 49% | 98% | 49% | 59% | 2.3 × / 1.0 × |
+| 4, at random | 57% | 83% | 34% | 64% | 2.3 × / 1.0 × |
+| 4, one short | 63% | 93% | 45% | 57% | 2.5 × / 1.0 × |
+| 6, at random | 81% | 54% | 22% | 55% | 2.5 × / 1.0 × |
+| 6, one short | 80% | 69% | 27% | 56% | 2.9 × / 1.0 × |
+
+- **Guessing goes wrong often.** The shortest limit is the one to loosen in only 55 to 64% of the cases where one alone is enough. With 3 or 4 places the second cheapest costs 42 to 72 minutes more (middle).
+- **The wrong person's half hour is wasted:** in the middle case it adds nothing at all.
+- **Often it is no small step.** An hour from one person is enough in only a quarter to a half of the cases. The sentence must give the minutes and not promise "nearly".
+
+**How it differs from section 27.** There the closest place spreads the excess over several people ("Hamburg 20 min over, Cologne 5 min over"). Here one person gives way and the others keep their word. Both are one pass over times already in memory.
+
+**Where it breaks down.**
+- It needs limits per place, which the page does not have; the owner has not decided on them. So no trial, only the sentence for that case.
+- It can read as pressure on one person. "It works if ..." is meant as an answer, not a demand.
+- Limits and groups are made up. Every 81st tile only: with all tiles somewhat more groups fit, and the minutes come out a little smaller.
+
+**Kind:** method, taken over literally.
+
 ## What did not help
 
 - **Stop where all is settled.** A particle detector throws an event away as soon as nothing more can come of it. Here a ride can change nothing once its passengers already have the latest departure that counts. That is true for 36, 28 and 37% of the rides (3 places), and for 9 of 10 rides after 38 hours. A one-line check gave the same values but no measurable gain in time. A gain would need whole regions that stop at once. Not built.
@@ -821,6 +864,7 @@ The orders of the lists were mine and not sensible ones, so the hours saved say 
 | [Handley and others 2023, travelling telescope](https://arxiv.org/abs/2310.18497) | Most pages | Idea 23: the best order of several goals |
 | [Aftab and others 2025, sky survey in hydrogen light](https://arxiv.org/abs/2510.22900) | In part | Principle for idea 24 |
 | [Celestron, help page on the Sky Tour button](https://www.celestron.com/blogs/knowledgebase/why-is-the-sky-tour-button-on-my-hand-control-not-working-when-i-want-to-see-best-of-tonight) | Search result only | Principle for idea 25 |
+| [Hance and Robles 2025, learning selection cuts](https://arxiv.org/abs/2502.08615) | Main parts | Background for idea 26 |
 | [Gafton and Losada 2026, Visplot](https://arxiv.org/abs/2604.14151) | In part | Principle for idea 21: the hours in which a target stands well |
 | [Infante-Sainz and Akhlaghi 2024, Gnuastro colour pictures](https://arxiv.org/abs/2401.03814) | Full text | No use found |
 | [Vogt 2018, fcmaker: finding charts for the VLT](https://arxiv.org/abs/1807.02114) | Full text | Principle for idea 19: what a picture must say when its maker is not there |
@@ -910,6 +954,7 @@ The programs are in `ideas/astro-physics/`. They need the Germany inputs that `t
 | `round_trip.py` | Idea 23: the trial, `#trials=1&round=on`; before `blink.py`. `node round_trip_check.mjs <changed main.js>` compares the order with every possible one |
 | `colour_band.py` | Idea 24: the trial, `#trials=1&band=on`; after `spread_play.py`, before `blink.py` |
 | `surprise.py` | Idea 25: the trial, `#trials=1&surprise=on`; needs `summit_minutes.py` before it |
+| `which_limit.py`, `which_limit_example.py` | Idea 26: whose limit to loosen, test and example; need the times of `run.c` |
 | `blink.py`, `blink_check.js` | Idea 20: the trial, `#trials=1&blink=on`; goes in last |
 | `spread_play.py`, `spread_check.js` | Idea 17: the trial; stop, change of direction, dragging, together with ideas 15 and 16 |
 | `shared_minima.c` | Idea 18: how many steps tiles could share |
