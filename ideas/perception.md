@@ -162,6 +162,9 @@ Pictures of the built-in list "ESN Germany" (49 places): [stripes, laptop](perce
 - **A progress bar that feels shorter.** The studies contradict each other: speeding-up bars felt shortest in [one](https://jps.ecnu.edu.cn/CN/Y2014/V37/I2/289) (Chinese, abstract), steady ones as quick as speeding-up ones in [another](https://arxiv.org/abs/2211.13909). A bar that lies about its pace would also be against the rule.
 - **Something to do while waiting.** Mixed evidence; the waits are becoming too short for it.
 
+- **How evenly the departures lie over the day** (rhythms drawn on a circle). Uneven gaps make the average wait longer, and the map's average already contains the wait. Nothing new to show.
+- **The coda: how does the day end?** The last good way home is already worked out, to the minute, in `ideas/fair-division.md`.
+
 ## 6. Switch without a blank
 
 **Principle.** If two pictures follow each other without a gap, the eye jumps to what is different. Put a short blank between them, and even large differences go unnoticed.
@@ -294,6 +297,7 @@ Published trial data, 14 countries, Mon-Thu, headless Chromium, 4 cores. "As now
 | Stage magic | [Kuhn and others 2014](https://doi.org/10.3389/fpsyg.2014.01392), first half of the full text: one of the strongest means is to do the work before the effect begins or after it has ended; attention drops right after a climax | idea 1 is the first; packing and preparing once the picture stands is the second, and the page does it already. The rest is deception and does not fit our rule |
 | Changes too slow to see | [Simons, Franconeri and Reimer 2000](https://doi.org/10.1068/p3104), abstract: a change that comes gradually is often missed, even without any interruption | when the colours change their meaning (other direction, other day), the map must not fade from one to the other. It switches at once already, which is right |
 | How long people think public transport takes | [Van Exel and Rietveld 2010](https://doi.org/10.5198/jtlu.v2i3.15), abstract, drivers around Amsterdam: they put it at 2.3 times the car journey; about half of the difference was misjudged | shows what a map with real times is good for. Nothing to build |
+| Endings in music | [Svanås-Hoh and others 2023](https://doi.org/10.1037/aca0000474), abstract, 123 people: the verdict on a recital of six pieces followed the average of the pieces, not the strongest moment and the end | fits showing an average over the day; it is about music, not journeys |
 | Sound and picture coding | first look | idea 4 failed; order by gain per effort still open |
 | Time perception | [Wearden and others 2007](https://doi.org/10.1037/0096-1523.33.3.716), abstract: a tone seems longer than an empty gap of the same length; the gap is judged at about 55 to 65% of it | short laboratory intervals with sounds, not a wait at a map. Still a warning: a busy animation does not by itself make a short wait feel shorter. Nothing to build |
 | Working ahead on a forecast | [Delana and others 2020](https://doi.org/10.1287/msom.2019.0811), abstract: serving in advance shortens waits even with occasional wrong guesses. [Xu and Chan 2016](https://doi.org/10.1287/msom.2015.0573), abstract: noisy forecasts still help, but below a certain quality it is better to ignore them | supports idea 1 and its brake: prepare only the likely next step, stop at once when something is asked |
