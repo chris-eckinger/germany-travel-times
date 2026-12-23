@@ -779,9 +779,19 @@ for (station, code), count in evidence_of_all_days.items():
         else:                               # two stops one after the other, served within SAME_EVENT_SECONDS; the footpath between them stays
             report(f"  {metres:.0f} m apart with other names, kept as two stations: {FIRST.names[station]} | {SECOND.names[-code - 1]} ({count} trips in common)")
 same, reason = {}, {}
-for _, metres, station, code, why in sorted(candidates):
+# A feed may hold one train station twice (Basel Bad Bf, and a second one 60 m away for FlixTrain alone): the one where the same trains stop
+# counts, not the nearest
+trains_in_common = {pair: count for pair, count in evidence_of_all_days.items() if count >= CONFIRMING_TRIPS and FIRST.train[pair[0]] and SECOND.train[-pair[1] - 1]
+                    and not border_point(pair[0]) and not border_point(pair[1])}
+for _, metres, station, code, why in sorted(candidates, key=lambda entry: (entry[0], -trains_in_common.get(entry[2:4], 0), *entry[1:])):
     # each station of the second country gets one of the first; two of the second may be one of the first (platforms of one station)
+    # But never two train stations that go by different names there and that no trip confirms: Stockholm Centralstation (20 minutes for a change) and the
+    # commuter trains' Stockholm City (9) are not one station because the Danish file has a single "Stockholm C" nearby.
     if code not in same:
+        others = [other for other, partner in same.items() if partner == station] if why == "name and place" and SECOND.train[-code - 1] else []
+        if any(SECOND.train[-other - 1] and set(words(name_of(other))) != set(words(name_of(code))) for other in others):
+            report(f"  {metres:.0f} m apart, kept as a station of its own beside {name_of(others[0])}: {FIRST.names[station]} | {name_of(code)}")
+            continue
         same[code], reason[code] = station, (metres, why)
 report(f"\nthe same station in both countries: {len(same):,}")
 for code, station in sorted(same.items(), key=lambda pair: -reason[pair[0]][0]):
