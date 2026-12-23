@@ -40,6 +40,8 @@ os.makedirs(output)
 os.makedirs(built)
 for name in ["stations.bin", "change-times.bin"] + [f"service-day-{kind}.bin" for kind in KINDS] + [f"trip-facts-{kind}.tsv.gz" for kind in KINDS]:
     shutil.copy(f"{data}/built/{name}", built)
+if os.path.exists(f"{data}/built/ship-check-in.json"):      # says that ships leave when their check-in closes
+    shutil.copy(f"{data}/built/ship-check-in.json", built)
 shutil.copy(f"{work}/tiles_on_land/water-tiles.json", output)
 for name in ("border-strip.bin", "timetable.zip"):
     shutil.copy(f"{work}/{name}", package)

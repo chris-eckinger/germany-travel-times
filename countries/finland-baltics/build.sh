@@ -32,7 +32,8 @@ for step in $steps; do
       python3 -I $here/drop_doubles.py "$work/feed.duckdb"
       python3 -I $here/keep_numbers.py mark "$work/feed.duckdb"
       python3 -I $here/german_clock.py "$work/feed.duckdb"
-      python3 -I $here/keep_numbers.py build "$work/feed.duckdb" "$work/tmp" "$data/built"
+      [ ! -e "$data/built/station-ids.txt" ] || cp "$data/built/station-ids.txt" "$work/published-ids.txt"      # of the build before
+      python3 -I $here/keep_numbers.py build "$work/feed.duckdb" "$work/tmp" "$data/built" $([ ! -e "$work/published-ids.txt" ] || echo "$work/published-ids.txt")
       python3 -I prep/build_change_times.py "$work/timetable.zip" "$work/feed.duckdb" "$data/built/change-times.bin"
       python3 -I prep/set_change_times.py "$country" "$work/feed.duckdb" "$data/built" "$data/built/change-times.bin" ;;
     tiles)       # the walking graph, the outline, the tiles in both sizes with their residents, without open water
@@ -42,6 +43,7 @@ for step in $steps; do
       python3 -I walking/make_country_tiles.py "$work/tiles_coarse.bin" "$work/no_tiles.bin" "$data/raw/kontur_population.gpkg" 20 "$work/tiles" "$work/outline.geojson"
       python3 -I walking/leave_out_water.py "$data/raw/openstreetmap.osm.pbf" "$work/walk_graph" "$work/land.geojson" "$work/tiles" "$work/tiles_on_land" "$data/built/stations.raw.bin" ;;
     days)        # the four kinds of day need the outline, so they come after the tiles; the walks need the days
+      rm -f "$data/built/ship-check-in.json"      # of an earlier run
       for kind in weekday friday saturday sunday; do
         python3 -I prep/build_service_day.py "$work/feed.duckdb" "$work/tmp" $kind "$data/built" "$country" "$country=$work/land.geojson" > "$work/day-$kind.log" 2>&1 &
         jobs[${#jobs[@]}]=$!
@@ -53,9 +55,13 @@ for step in $steps; do
       from=$data/built
       if [ -e "countries/$country-repairs.json" ]; then python3 -I prep/repair_built.py "$data/built" "countries/$country-repairs.json" "$work/repaired"; from=$work/repaired; fi
       python3 -I $here/even_out.py "$from" "$work/evened"
+      if [ -e countries/ship-check-in.json ] && python3 -I -c "import json, sys; sys.exit('$country' not in json.load(open('countries/ship-check-in.json')))"; then
+        python3 -I prep/ship_check_in.py "$country" "$work/evened" "$work/checked-in"; rm -rf "$work/evened"; mv "$work/checked-in" "$work/evened"      # ships leave when their check-in closes
+        cp "$work/evened/ship-check-in.json" "$data/built/"
+      fi
       python3 -I prep/unpack_built.py "$work/evened" "$data/built"
       cp "$work/evened"/service-day-*.bin "$work/evened/stations.bin" "$data/built/"
-      rm -rf "$work/repaired" "$work/evened" ;;
+      rm -rf "$work/repaired" "$work/evened" "$work/checked-in" ;;
     walking)     # the walks chosen by line (walking/README.md)
       case $country in estonia|latvia|lithuania) lands="data/estonia data/latvia data/lithuania" ;; *) lands=$data ;; esac
       python3 -I $here/land_around.py "$work/land_around.geojson" $(printf '%s/work/land.geojson ' $lands)
@@ -63,7 +69,7 @@ for step in $steps; do
       python3 -I walking/connect_stops.py "$work/walk_graph" "$work/own_stations.bin" "$work/land_around.geojson" "$work/connected_graph"
       rm -rf "$work/walk"
       walking/walks_by_line.sh "$data/built" "$work/connected_graph" "$work/tiles_on_land/tiles.bin" "$work/walk" --island-component-nodes 10
-      # with trips of year_end/: "walk_before", a run of build_walking_tables for the stations from before alone, so that they push no walk out
+      # "walk_before": the walks of the published build (work/walk), so that a new stop pushes none of them out
       [ ! -d "$work/walk_before" ] || python3 -I $here/keep_walks.py "$work/walk" "$work/walk_before" "$work/own_stations.bin" ;;
     pack)
       ports=$(python3 -I -c "import json; print(' '.join(f'{a},{b}' for a, b in json.load(open('$here/sources.json'))['$country']['ports'].values()))")

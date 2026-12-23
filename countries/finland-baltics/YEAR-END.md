@@ -36,7 +36,7 @@ The table above looks only at calendars that end from 29 December on. Some end w
 | Line | Trips carried on |
 |---|---|
 | Finland: 540A around Rääkkylä | 6 |
-| Finland: 82K, 83, 84, 86 around Vehmersalmi and Riistavesi (Kuopio) | 10 |
+| Finland: 82K, 83, 84, 85, 86 around Vehmersalmi and Riistavesi (Kuopio) | 14 |
 | Finland: 68UB Hämeenlinna–Uskila–Valkeakoski | 8 |
 | Estonia: 6541 and 6291 on Hiiumaa | 2 |
 | Latvia: E7 Ikla–Salacgrīva | 4 |
@@ -44,6 +44,29 @@ The table above looks only at calendars that end from 29 December on. Some end w
 - All but E7 run Monday to Friday. Only for Kuopio a page says that the winter timetable runs until June; for the others no timetable of January was found.
 - Finland's file begins on 22 December, so an ordinary week before it cannot be looked at. The calendars themselves say Monday to Friday.
 - **Not carried on:** Finland's 400 Rovaniemi–Ylitornio and 730 Ivalo–Näätämö. Both run on in January at about the same times under a line without a number; the December trips would show the same bus twice.
+
+## Added for the next update: lines that run on another weekday only
+
+Our weekday is Thursday 7 January. Some small lines do not run on Thursdays, and a place has no other way out. They take the trips of 11, 12 or 13 January (`"line_days"` in `countries.json`, rules in `prep/line_days.py`, search with `checks/other_days.py`). `merge_sources.py` follows the entries; `prep/select_service_days.py` must not be given them as well.
+
+| Country | Lines | Among them |
+|---|---|---|
+| Finland | 11 | five ship routes: Haapasaari off Kotka, Nauvo transverse, Houtskär, Tunnhamn and Vänö, Berghamn |
+| Estonia | 10 | four ferry routes to Abruka and Vilsandi, bus 11 to Haeska |
+| Latvia | 17 | regional buses only |
+
+- **Where a line runs on our day as well**, its trips stay and only those that serve the place are added. A trip of our day that is the same tour goes, so that nothing runs twice: 2 in Finland, 1 in Estonia, 30 in Latvia.
+- **Trips on request with fixed times count as scheduled.**
+- **Left out:** Pallastunturi. Valga county in Estonia keeps its own December days, so its line 76C (Wednesday only) does not fit the rule.
+
+Checked on the finished days, against the published ones:
+
+- No station loses its last departure or arrival on any kind of day. On Monday to Thursday 341 stations in Finland, 41 in Estonia and 49 in Latvia have service for the first time (lines that end before Christmas included).
+- `check_trips.py`: every added trip is in the published file on its date. The trips it does not find are those with mended times or with the ships' check-in.
+- `wrong_stations_live.py`: 0 open in all three. In Latvia that mends one ride of line 7699 (Vecarāji to Sārnate, 9.7 km in 2 minutes); times there move by up to five minutes, those at both ends of the line stay.
+- Published stations keep their numbers; 226, 8 and 10 new ones stand behind them. `keep_numbers.py` stops if one would move.
+
+**Still to do before this goes out:** the walks with the new step for the walking lists, then the links to the neighbours, then the checks on the site.
 
 ## What stays the same
 
@@ -69,5 +92,5 @@ Not checked: the added trips of small operators against a timetable of January, 
 ## To build again
 
 1. `merge_sources.py ... --without-year-end` into a database of its own, `calendar_end.py` with it and the new files, then `year_end.py`. It stops at an operator that `year_end.json` does not know.
-2. `build.sh <country>`. It needs the finished files of before in `country-data/<country>/` to keep their numbers, and the shared tools for the repairs (`prep/repair_built.py`) and for the walks chosen by line (`walking/walks_by_line.sh`, `walking/add_timetable_walks.py`).
+2. `build.sh <country>`. It needs `built/station-ids.txt` of the published build in `data/<country>/` to keep the numbers (kept as `work/published-ids.txt`), `work/walk_before` (a copy of or link to the published `work/walk`) to keep the walks, and the shared tools for the repairs (`prep/repair_built.py`) and for the walks chosen by line (`walking/walks_by_line.sh`, `walking/add_timetable_walks.py`).
 3. Join, then `keep_link_walks.py` for each link.
