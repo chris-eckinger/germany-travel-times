@@ -19,7 +19,10 @@ for step in ${*:-download graph tiles timetable days walking check pack}; do
   case $step in
     download)    # about 560 files from the addresses in the national catalogue, one connection per site
       [ -e "$data/raw/catalogue/datasets.json" ] || curl -sSfL -A transit-map-data-prep/1.0 -o "$data/raw/catalogue/datasets.json" https://transport.data.gouv.fr/api/datasets
-      python3 -I prep/france_download.py "$data/raw/catalogue/datasets.json" "$data/raw/feeds" ;;
+      python3 -I prep/france_download.py "$data/raw/catalogue/datasets.json" "$data/raw/feeds"
+      # what did not come from its own address: the copies the national access point links on its pages
+      python3 -I -c "import json; print(json.dumps([entry['resource'] for entry in json.load(open('$data/raw/feeds/index.json')) if entry['status'] != '200' and entry['kind'] != 'other']))" > "$data/raw/feeds/not-received.json"
+      python3 -I prep/france_copies.py "$data/raw/feeds" "$data/raw/feeds/not-received.json" ;;
     graph)
       [ -e "$work/walk_graph" ] || walking/target/release/extract_walk_graph "$data/raw/openstreetmap.osm.pbf" "$work/walk_graph" $relation ;;
     tiles)
@@ -38,29 +41,35 @@ for step in ${*:-download graph tiles timetable days walking check pack}; do
       python3 -I prep/build_change_times.py "$own/timetable.zip" "$own/work/feed.duckdb" "$own/built/change-times.bin"
       python3 -I prep/set_change_times.py france "$own/work/feed.duckdb" "$own/built" "$own/built/change-times.bin"
       for kind in weekday friday saturday sunday; do python3 -I prep/build_service_day.py "$own/work/feed.duckdb" "$own/work/tmp" $kind "$own/built" france "france=$work/land.geojson"; done
-      python3 -I prep/invented_times.py "$own/built" "$own/built" countries/france-repairs.json ;;
+      python3 -I prep/invented_times.py "$own/built" "$own/built" countries/france-repairs.json
+      # finished files beside the raw ones with the same marks: "final" for the walks; "pack" with the check-in of long ferries for the delivery
+      rm -rf "$own/finished" "$own/pack" "$own/final"; mkdir -p "$own/finished"
+      for file in "$own"/built/*; do case $file in *.raw.bin|*/hops-*|*/trip-ids-*) ;; *) cp "$file" "$own/finished/" ;; esac; done
+      python3 -I prep/unpack_built.py "$own/finished" "$own/final"
+      python3 -I prep/ship_check_in.py france "$own/finished" "$own/pack" ;;
     walking)
       python3 -I walking/leave_out_water.py "$data/raw/openstreetmap.osm.pbf" "$work/walk_graph" "$work/land.geojson" "$work/tiles" "$own/work/tiles_on_land" "$own/built/stations.raw.bin"
       python3 -I walking/make_station_input.py stations "$own/built/stations.raw.bin" "$own/work/own_stations.bin"
       rm -rf "$own/work/own" "$own/tiles"
       python3 -I walking/connect_stops.py "$work/walk_graph" "$own/work/own_stations.bin" "$work/land.geojson" "$own/work/connected_graph"
-      python3 walking/run_measured.py walking/target/release/build_walking_tables "$own/work/connected_graph" "$own/work/tiles_on_land/tiles.bin" "$own/work/own_stations.bin" "$own/work/own" --tiles-per-part 400000 --island-component-nodes 10
+      walking/walks_by_line.sh "$own/final" "$own/work/connected_graph" "$own/work/tiles_on_land/tiles.bin" "$own/work/own" --tiles-per-part 400000 --island-component-nodes 10
       python3 -I walking/france_waters.py "$work/walk_graph" $relation "$work/waters.geojson"
       python3 -I walking/pack_own_tables.py "$own/work/tiles_on_land" "$own/work/own" "$own/tiles" "$own/work/connected_graph" "$work/land.geojson" "$work/waters.geojson"
+      python3 -I walking/add_timetable_walks.py "$own/tiles/footpaths.bin" "$own/final"
       for part in north south; do [ -e "$work/border-strip-$part.bin" ] || python3 -I walking/border_strip.py pack "$work/walk_graph" "$work/land.geojson" "$work/border-strip-$part.bin" $part; done
       [ -e "$work/border-strip-ports.bin" ] || python3 -I walking/border_strip.py pack "$work/walk_graph" - "$work/border-strip-ports.bin" $(cat countries/france-ports.txt) ;;
     set)         # VERSION=paris only: Paris and Lyon as an additional set beside the published version, never joined with it
       [ "$version" = paris ] || { echo "the step set is for VERSION=paris"; exit 1; }
       france=$data/odbl
-      python3 -I walking/make_station_input.py stations "$own/built/stations.raw.bin" "$own/work/own_stations.bin"
-      python3 -I prep/france_set.py tiles "$own/work/own_stations.bin" "$france/built/stations.bin" "$france/tiles" "$france/work/tiles_on_land/tiles.bin" "$own/work/tiles.bin" "$own/work/numbers.npy"
+      python3 -I walking/make_station_input.py stations "$own/final/stations.raw.bin" "$own/work/own_stations.bin"
+      python3 -I prep/france_set.py tiles "$own/work/own_stations.bin" "$france/final/stations.bin" "$france/tiles" "$france/work/tiles_on_land/tiles.bin" "$own/work/tiles.bin" "$own/work/numbers.npy"
       python3 -I walking/connect_stops.py "$work/walk_graph" "$own/work/own_stations.bin" "$work/land.geojson" "$own/work/connected_graph"
       rm -rf "$own/work/own"
-      python3 walking/run_measured.py walking/target/release/build_walking_tables "$own/work/connected_graph" "$own/work/tiles.bin" "$own/work/own_stations.bin" "$own/work/own" --tiles-per-part 400000
-      python3 -I prep/france_set.py finish "$own/built" "$own/work/own" "$own/work/numbers.npy" "$france/built/stations.bin" "$france/tiles" "$data/raw/feeds/index.json" country-data/france/set-paris-lyon
+      walking/walks_by_line.sh "$own/final" "$own/work/connected_graph" "$own/work/tiles.bin" "$own/work/own" --tiles-per-part 400000
+      python3 -I prep/france_set.py finish "$own/final" "$own/work/own" "$own/work/numbers.npy" "$france/final/stations.bin" "$france/tiles" "$data/raw/feeds/index.json" country-data/france/set-paris-lyon
       python3 -I prep/france_set.py stops "$france/work/own_stations.bin" "$own/work/own_stations.bin" "$own/work/tiles.bin" "$own/work/cross"
       walking/target/release/build_walking_tables "$france/work/connected_graph" "$own/work/cross/tile.bin" "$own/work/cross/stations.bin" "$own/work/cross/out"
-      python3 -I prep/france_set.py changes "$own/work/cross/out/station_footpaths.bin" "$france/built/stations.bin" country-data/france/set-paris-lyon ;;
+      python3 -I prep/france_set.py changes "$own/work/cross/out/station_footpaths.bin" "$france/final/stations.bin" country-data/france/set-paris-lyon ;;
     check)
       python3 -I prep/france_check.py "$data/raw/feeds" "$own/built" "$own/work" ;;
     pack)

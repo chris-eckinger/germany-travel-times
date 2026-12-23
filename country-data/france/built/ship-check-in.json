@@ -1,0 +1,41 @@
+{
+ "rules": [
+  {
+   "operator": "Transmanche Ferries",
+   "minutes": 45,
+   "source": "https://www.dfds.com/en-gb/passenger-ferries/passenger-information/check-in-and-boarding"
+  },
+  {
+   "operator": "Brittany Ferries",
+   "minutes": 45,
+   "assumed": true,
+   "source": "as Dieppe-Newhaven; the operator's page gives no readable text"
+  },
+  {
+   "operator": "Corsica Linea",
+   "minutes": 90,
+   "assumed": true,
+   "source": "https://www.corsicalinea.com/app/uploads/2026/03/2023_Guide_PersonnesAMobiliteReduite.pdf (advice for travellers with reduced mobility: on foot at the latest 1 h 30 before; else the time on the ticket counts)"
+  }
+ ],
+ "found": {
+  "Transmanche Ferries": {
+   "ships": 14,
+   "stops on the way": 0,
+   "of them cut short by the stay": 0,
+   "starts cut short by midnight": 0
+  },
+  "Brittany Ferries": {
+   "ships": 55,
+   "stops on the way": 0,
+   "of them cut short by the stay": 0,
+   "starts cut short by midnight": 5
+  },
+  "Corsica Linea": {
+   "ships": 18,
+   "stops on the way": 0,
+   "of them cut short by the stay": 0,
+   "starts cut short by midnight": 0
+  }
+ }
+}
