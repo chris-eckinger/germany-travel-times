@@ -26,6 +26,7 @@ Working note, 23 December 2026. `SPEC.md` ranks above it. Nothing here is on the
 | 19 | **The first tap comes closer:** far out a tap zooms in, near it chooses | method (strategy games), suggestion | choosing one's town by tapping only: 84 km beside it today, 1.5 km with the trial (middle of 24 simulated tries); 3 taps instead of 1; not tried with people |
 | 20 | **Out, across and in:** the way to a searched place as an establishing shot | method (film), suggestion | on far ways start and destination are both out of sight for 60 to 80% of the time today, 0 to 9% with the trial; takes 0.5 to 1.8 s instead of 0.6 s; not tried with people |
 | 21 | **"Look here":** a link that shows one spot of the map to others | method (games), suggestion | works on the page: the link holds only the spot, and whoever opens it sees their own time to it; not tried with people |
+| 22 | **Undo** instead of a question | method (games), suggestion | today a place taken away by its ✕ is gone without a question; with the trial everything came back in all five cases; not tried with people |
 | 7 | Request queue, smoothing, small fixed-size packing | methods | no gain, or too small |
 
 Measured on the trial page (14 countries) in Chromium at phone size on a shared 4-core computer with a local server. **No real phone.** "Right colour": the same of the page's colour fields as the exact value. "Coarse": one real tile for each cell of about 5 km².
@@ -604,6 +605,36 @@ The pictures were painted in peace afterwards; in the movement itself the colour
 - A third button makes the card longer.
 - If a list travels along and the receiver has places in no list, the page asks before it replaces them; the page has done so before, but it was not tried here.
 - The patch was run on 29edef6; on the newest state it was only checked to apply. Its line in `TRIALS` must be joined by hand with those of the other patches.
+
+## 22. Undo: trying out without fear (games; a literal method)
+
+**The principle.** Some games let the player turn time back after a mistake. Mistakes then cost little, and people try more.
+
+**Today on our page.** The ✕ beside a place takes it away at once, with its name and weight, without a question and without a way back; it stands close to "show on the map". The bigger steps (clear all, load a list over places that are in no list, write over or delete an own list) stop with a question box, and after "OK" there is no way back either.
+
+**Trial** (`undo.patch`, off by default, `#trials=1&undo=undo`; `undo.js`). The page does it at once and says "Removed Grandma. [Undo]" for 15 seconds. The question boxes for these steps go away. A link that would replace places still asks, because there the visitor has not chosen the step on the page.
+
+![On a phone: Grandma was removed, the note offers Undo](../trials/games-film/undo.jpg)
+
+**Tried** at phone and laptop size, without errors:
+
+| step | question today | with the trial | map complete again (phone size) |
+|---|---|---|---|
+| one place, by its ✕ | none | everything back | 1.1 s |
+| clear all | one | everything back | 1.4 s |
+| ready-made list over the places | one | everything back | 5.2 s |
+| own list written over | one | everything back | 1.2 s |
+| own list deleted | one | everything back | 0.6 s |
+
+"Everything" is places, names, weights, order and own lists; the view of the map is set back too. The column "question today" is read from the code, only the first line was tried. On the laptop it took 2 to 6 s, and 19 to 23 s after "own list deleted"; there the list had been loaded just before, so its calculation was probably still running (not looked into).
+
+**A trap found on the way.** Whoever removes one place, changes something else and then presses Undo would lose the later change. So the offer ends with the next change of the places or lists.
+
+**Sources.** [Never use a warning when you mean undo](https://alistapart.com/article/neveruseawarning) (an essay; search summary read): people press "OK" out of habit, so a question protects less than it seems. [A study of rewinding in a story game](https://researchdiscovery.drexel.edu/esploro/outputs/journalArticle/From-immersion-to-metagaming-Understanding-rewind/991019168052804721) (60 people; search summary read): turning back did not harm engagement. I found no measurement of undo against question boxes.
+
+**Would a visitor notice it, and miss it?** Notice: only after a wrong tap. Miss: then yes, above all the ✕, where nothing helps today. How often it happens is not known.
+
+**Where it breaks down.** One step back only, for 15 seconds; whoever notices later is too late, and a reload ends the offer. Another note of the page can take its place. Wrong weights and changed parts of the day do not come back. Without a question, somebody who misses the note loses more than today; the smallest version would be Undo for the ✕ alone and the question boxes as they are. Run on 29edef6; on the newest state only checked to apply; the line in `TRIALS` must be joined by hand.
 
 ## Reading: what is read and what is open
 

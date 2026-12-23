@@ -1,0 +1,101 @@
+diff --git a/docs/page/main.js b/docs/page/main.js
+index e1ecdf0..7b8a9a8 100644
+--- a/docs/page/main.js
++++ b/docs/page/main.js
+@@ -46,6 +46,7 @@ function persist() {
+     localStorage.setItem(settings.storageKey, JSON.stringify({ places: state.places.map(keptPlace).concat(state.awayPlaces),
+       direction: state.direction, kindOfDay: setAside.kindOfDay || state.kindOfDay, ticketMode: setAside.ticketMode || state.ticketMode, filterMinutes: state.filterMinutes, prepareViews: state.prepareViews, dayparts: state.dayparts, nightApart: true, activeDaypart: state.activeDaypart, lists: tiles ? state.ownLists.map((list) => ({ name: list.name, places: list.isAway ? list.places : list.places.map(keptPlace) })) : state.ownLists }));
+   } catch (error) { /* storage is switched off: the page works, it only forgets */ }
++  if (undoable && undoable !== listsAndPlaces()) { undoable = null; showFinderNote(""); }
+   followAddress();
+ }
+ // A place as it is kept in the browser: the id of the cell of resolution 8 around it, its name, its weight and its point (the
+@@ -377,7 +378,7 @@ function renderPlaces() {
+     const show = document.createElement("button"); show.type = "button"; show.textContent = "⌖"; show.title = "Show on the map"; show.setAttribute("aria-label", "Show place " + (index + 1) + " on the map");
+     show.onclick = () => showTile(place.tile);
+     const remove = document.createElement("button"); remove.type = "button"; remove.textContent = "✕"; remove.title = "Remove"; remove.setAttribute("aria-label", "Remove place " + (index + 1));
+-    remove.onclick = () => { state.places.splice(index, 1); placesChanged(); };
++    remove.onclick = () => withUndo("Removed " + place.name + ".", () => { state.places.splice(index, 1); placesChanged(); });
+     row.append(badge, name, weight, show, remove); list.append(row);
+   });
+   const placeCount = wantedJobs().length;
+@@ -634,6 +635,19 @@ async function copyLink() {
+   if (!isCopied) { prompt("Copy this link:", link); return; }
+   button.textContent = "Link copied"; clearTimeout(copyLink.timer); copyLink.timer = setTimeout(() => { button.textContent = "Copy link"; }, 2500);
+ }
++// Trial "undo": what takes places or lists away is done at once, and the note offers the way back for a while.
++let undoable = null;                                 // what the places and lists were just after; any other change ends the offer
++const listsAndPlaces = () => JSON.stringify([state.places.map(keptPlace), state.awayPlaces, state.ownLists]);
++const offersUndo = () => trialChoice("undo") === "undo";
++function withUndo(text, change) {
++  if (!offersUndo()) { change(); return; }
++  const copyOf = (places) => places.map((place) => Object.assign({}, place)), map = mapView.map;
++  const before = { places: copyOf(state.places), awayPlaces: copyOf(state.awayPlaces), ownLists: structuredClone(state.ownLists), selection: state.selection }, view = { center: map.getCenter(), zoom: map.getZoom() };
++  undoable = null; change();
++  undoable = listsAndPlaces();
++  showFinderNote(text, true, { label: "Undo", run: () => { undoable = null; showFinderNote(""); Object.assign(state, before); placesChanged(); map.jumpTo(view); } });
++  finderNoteTimer = setTimeout(() => { element("finderNote").hidden = true; }, 15000);
++}
+ function loadList(list) {
+   const away = list.isAway ? list.places.filter((place) => tileOfKept(place) < 0) : [];
+   if (list.isAway) list = { places: list.places.filter((place) => tileOfKept(place) >= 0).map((place) => ({ identifierText: tiles.idText(tileOfKept(place)), name: String(place.name || "Place").slice(0, 80), weight: Number(place.weight) >= 0 ? Number(place.weight) : 1 })) };
+@@ -648,8 +662,8 @@ function setUpLists() {
+   select.onchange = () => {
+     const [kind, index] = select.value.split("-"), list = (kind === "own" ? state.ownLists : prestoredLists)[Number(index)];
+     if (!list) return;
+-    if (state.places.length && !currentList() && !confirm("Replace the " + state.places.length + " current place" + (state.places.length === 1 ? "" : "s") + " with \u201c" + list.name + "\u201d (" + list.places.length + " places)? The current ones are not saved as a list.")) { renderLists(); return; }
+-    loadList(list);
++    if (!offersUndo() && state.places.length && !currentList() && !confirm("Replace the " + state.places.length + " current place" + (state.places.length === 1 ? "" : "s") + " with \u201c" + list.name + "\u201d (" + list.places.length + " places)? The current ones are not saved as a list.")) { renderLists(); return; }
++    if (state.places.length) withUndo("Loaded " + list.name + ".", () => loadList(list)); else loadList(list);
+   };
+   element("listLink").onclick = copyLink;
+   // An address typed or pasted into the open page.
+@@ -657,17 +671,16 @@ function setUpLists() {
+   const askName = (question, suggestion) => { const name = (prompt(question, suggestion) || "").trim().slice(0, 60); return name; };
+   // Clearing asks first only when the places would be lost: several of them that are in no list.
+   element("placesClear").onclick = () => {
+-    if (state.places.length > 1 && !currentList() && !confirm("Remove all " + state.places.length + " places?")) return;
+-    state.places = []; state.awayPlaces = [];
+-    placesChanged();
++    if (!offersUndo() && state.places.length > 1 && !currentList() && !confirm("Remove all " + state.places.length + " places?")) return;
++    withUndo("Removed " + (state.places.length === 1 ? "1 place" : "all " + state.places.length + " places") + ".", () => { state.places = []; state.awayPlaces = []; placesChanged(); });
+   };
+   element("listSave").onclick = () => {
+     const current = currentList(), name = askName("Save the current " + state.places.length + " places as a list. It is kept in this browser only.\nName of the list:", current && current.own ? state.ownLists[current.index].name : "");
+     if (!name) return;
+     const places = state.places.map(({ identifierText, name: placeName, weight }) => ({ identifierText, name: placeName, weight })), existing = state.ownLists.findIndex((list) => list.name === name);
+-    if (existing >= 0 && !confirm("Replace your list \u201c" + name + "\u201d?")) return;
+-    if (existing >= 0) state.ownLists[existing].places = places; else state.ownLists.push({ name, places });
+-    persist(); renderLists();
++    if (existing >= 0 && !offersUndo() && !confirm("Replace your list \u201c" + name + "\u201d?")) return;
++    const save = () => { if (existing >= 0) state.ownLists[existing].places = places; else state.ownLists.push({ name, places }); persist(); renderLists(); };
++    if (existing >= 0) withUndo("Replaced your list " + name + ".", save); else save();
+   };
+   element("listRename").onclick = () => {
+     const current = currentList();
+@@ -678,8 +691,8 @@ function setUpLists() {
+   };
+   element("listDelete").onclick = () => {
+     const current = currentList();
+-    if (!current || !current.own || !confirm("Delete your list \u201c" + state.ownLists[current.index].name + "\u201d? The places on the map stay.")) return;
+-    state.ownLists.splice(current.index, 1); persist(); renderLists();
++    if (!current || !current.own || !offersUndo() && !confirm("Delete your list \u201c" + state.ownLists[current.index].name + "\u201d? The places on the map stay.")) return;
++    withUndo("Deleted your list " + state.ownLists[current.index].name + ".", () => { state.ownLists.splice(current.index, 1); persist(); renderLists(); });
+   };
+   element("heldBackButton").onclick = () => { heldBack = false; placesChanged(); };
+   element("meetingButton").onclick = () => { state.direction = "from"; switchesChanged(); };
+diff --git a/docs/page/settings.js b/docs/page/settings.js
+index cbbd136..bd5880a 100644
+--- a/docs/page/settings.js
++++ b/docs/page/settings.js
+@@ -182,7 +182,9 @@ export const TICKET_MODES = [{ key: "all", label: "All connections" }].filter(({
+ // key is the part of the address (&strength=80), default the option that is the page's own setting. The code the trial
+ // changes asks trialChoice(key). restarts: true for one that the page has to start again for.
+ // look: what to look for, one short sentence.
+-export const TRIALS = [];
++export const TRIALS = [
++  { key: "undo", label: "When places are taken away", options: [{ key: "ask", label: "As today" }, { key: "undo", label: "Do it, offer Undo" }], default: "ask", look: "Remove a place, clear all, load a list. Do you get everything back?" },
++];
+ export const ACROSS_PLACES = [{ key: "average", label: "On average" }, { key: "longest", label: "Longest trip" }];
+ export const DIRECTIONS = [{ key: "from", label: "← from the places" }, { key: "to", label: "→ to the places" }];
+ 
