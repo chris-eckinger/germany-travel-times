@@ -11,7 +11,7 @@ const HOURS = 24;
 // page: what regionmap.js lends:
 //   workers, target(): Map key -> job, searches: Map key -> { identifier, access }, neededChunks(), chunkAt(region, name), workerNumberFor(region)
 //   rowsOf(region): { partOfRow, numberOfRow }, searchWorkerFor(job): Promise of the search worker, stationsReady(), placeOf(tile) -> { chunk, at }
-//   isNeeded(region, name), watchedTiles(), checkDone()
+//   isNeeded(region, name), isComing(region, name): its sums are on their way from the storage (keptlists.js), watchedTiles(), checkDone()
 //   accessFor(one): { stations, seconds } with the numbers of the timetables, onChange(what), fail(error), restMilliseconds
 export function createListMap(page) {
   let running = null, nextPass = 1, nextList = 1, restTimer = 0, worker = null;
@@ -40,7 +40,7 @@ export function createListMap(page) {
     }
     let changes = null, signature = ""; const chunks = [];
     for (const [region, name] of page.neededChunks()) {
-      const chunk = page.chunkAt(region, name); if (!chunk || isUpToDate(chunk, jobs) || chunks.some((one) => one.chunk === chunk)) continue;
+      const chunk = page.chunkAt(region, name); if (!chunk || page.isComing(region, name) || isUpToDate(chunk, jobs) || chunks.some((one) => one.chunk === chunk)) continue;
       let own = changesOf(chunk, jobs); if (!own) { chunk.sums = null; own = changesOf(chunk, jobs); }
       const ownSignature = own.map(({ key, change }) => key + "*" + change).join("\n");
       if (!changes) { changes = own; signature = ownSignature; } else if (signature !== ownSignature) continue;

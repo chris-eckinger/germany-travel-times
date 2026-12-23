@@ -7,7 +7,7 @@
 //     await store.keep(name, pieces, about)   true when it is kept; pieces: Uint8Arrays or Blobs; about: a small object that comes back with them
 //     store.setInUse(names)                   searches the page shows now: they are never thrown out for another one
 //     await store.clear()                     true when nothing is left
-//     await store.usage()                     { count, bytes }
+//     await store.usage()                     { count, bytes, lists: how many of them are lists (keptlists.js) }
 //     await store.cleaned                     what other versions had left is gone; nothing has to wait for it
 // Every call answers, also without storage: then nothing is found and nothing kept, and the page calculates as on a first visit.
 // Several tabs may use the store at once: nothing is remembered here about its content, every call looks at the storage itself, and
@@ -97,6 +97,6 @@ export function openKeptSearches({ version, megabytes, replaces = [] }) {
       }
     }), false); },
     clear: () => softly(() => inTurn(async () => { await caches.delete(STORAGE_NAME); return !(await caches.has(STORAGE_NAME)); }), !globalThis.caches),
-    usage: () => softly(async () => { if (!(await caches.has(STORAGE_NAME))) return { count: 0, bytes: 0 }; const held = [...(await list(await open())).values()]; return { count: held.length, bytes: held.reduce((sum, one) => sum + one.bytes, 0) }; }, { count: 0, bytes: 0 }),
+    usage: () => softly(async () => { if (!(await caches.has(STORAGE_NAME))) return { count: 0, lists: 0, bytes: 0 }; const held = [...await list(await open())]; return { count: held.length, lists: held.filter(([name]) => name.startsWith("list|")).length, bytes: held.reduce((sum, [, one]) => sum + one.bytes, 0) }; }, { count: 0, lists: 0, bytes: 0 }),
   };
 }
