@@ -18,6 +18,8 @@ Read on 23 December 2026. The map's single connections come from `connections.mj
 | Estonia | Tallinn–Narva, Tallinn–Tartu and back; Sunday Tallinn–Viljandi, Tallinn–Tartu | Elron tables | Agree, except weekday and Friday Tallinn 14:43: Tartu 16:56 in the map, 17:07 in the table (Saturday and Sunday 17:07). Weekday arrivals in Tartu are otherwise up to 6 minutes later |
 | Latvia | Valga–Riga and back on four days, Riga–Daugavpils 21:01, Riga–Liepāja 18:20 | Elron table Tallinn–Riga from 13 December 2026 | Agree. The direct Tallinn–Riga train (Tallinn 14:43–Riga 20:48, back Riga 07:45–Tallinn 13:35) is missing with Latvia alone; with Estonia also on it is there, once, at these times |
 | Ireland | Dublin–Galway, –Waterford (Sunday), –Sligo, –Belfast both ways on three kinds of day, departures Dublin–Cork | Irish Rail tables (Cork: the older one) | Agree, Belfast 76 same trains. Cork Sunday: first train 08:25 in the map, 08:30 in the older table |
+| Lithuania | Vilnius–Kaunas, weekday and Sunday | Announcement of LTG Link for 13 December 2026 (departures at :50 every hour) | Does not agree: the national file holds the train timetable of 23 May 2026 only. Buses not compared |
+| South Tyrol and Trentino | Trains Trento–Bolzano–Brenner both ways, weekday and Sunday; buses 120 Salorno–Laives and 110 Bolzano–Laives, weekday | südtirolmobil tables 100, 110, 120 from 13 December 2026 | Agree. Departures 1 minute apart on bus 110 at Bolzano station |
 | Cyprus | Village lines 56, 59, 70, 81, 84, 85, 86 | Notices of the operator, valid from 26 and 28 December 2026 | Line 81 agrees. 56, 59, 70, 84, 85 and 86 differ: the map holds other, probably earlier, times |
 | Iceland | none of our own | | The builder compared ten lines with straeto.is |
 
