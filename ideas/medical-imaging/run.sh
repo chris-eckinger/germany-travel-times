@@ -69,3 +69,6 @@ node ideas/medical-imaging/read_list.mjs $U/docs/trial/regions-0b75b1a2bafd101b-
 (cd $OLDPWD/ideas/medical-imaging; python3 straight_strip.py $W $W/strip $W/strip/goe Göttingen straight_strip.png "Göttingen" "Kassel Bahnhof Wilhelmshöhe" "Fulda Bahnhof" "Frankfurt (Main) Hauptbahnhof" "Karlsruhe Hauptbahnhof" "Offenburg Bahnhof" "Freiburg Hauptbahnhof" "Basel Bad Bf")
 # idea 5u (needs every/from.0 to .2 of 5s and W/strip of 5t)
 (cd $OLDPWD/ideas/medical-imaging; python3 this_or_that.py $W $W/strip)
+# idea 5v (built like sample.c; $W/p lists the 96 places)
+for i in 0 1 2; do $W/scoutb $W/in 1 30 $W/scout/f.$i $W/p $i 3 $W/strip & done; wait
+(cd $OLDPWD/ideas/medical-imaging; python3 scout.py $W $W/scout/f $W/strip)

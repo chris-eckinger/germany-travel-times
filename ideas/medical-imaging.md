@@ -31,6 +31,7 @@
 | 5s | **The best-connected tile stands for its group:** zoomed out, good spots are no longer overlooked | method, measured | of the areas with a really good tile the zoomed-out map shows 13 to 23% today, 92 to 100% with a stand-in fixed beforehand; price: land within an hour of one place looks 1.6 times its size (today 0.96) |
 | 5t | **A railway line pulled straight:** the travel time as a mountain profile, every station a valley | method, picture, suggestion | Göttingen to Basel, 570 km: 33% of the way is over half an hour slower than some point farther on; one sees at once that farther can be quicker |
 | 5u | **"Better like this, or like this?"** One question between two towns instead of a setting for fairness | method, tested by calculation, suggestion | between "only the average" and "only the longest trip" there are usually just 2 places to choose from; showing both, the better one is on average 0.5 to 2 minutes from the best for the group's wish, the best average alone 5 to 32 |
+| 5v | **The scout view first:** all trains plus the buses within 30 km, the rest by a stored extra time | method, tested by calculation | a search in 0.04 instead of 1.0 s; right colour for 92% of the tiles (worst place 89%), 0.4% two steps off; useless for naming the best tile |
 | 6 | Few hours, few numbers, average body, double reading | methods | four failures or near misses, below |
 
 Unless noted: Germany, Monday-Thursday, "Overall" without the night, colours = the page's steps, every 81st tile (19,989).
@@ -924,6 +925,45 @@ The lower strip (the same map, 20 km to each side) adds little and is hard to re
 
 **Where it breaks down.** Hard limits ("nobody over 4 hours") are not served: there the better of the two could still be far off (`fair-division`, section 27, does that). The wishes are invented, nobody was asked. Where one person has to agree, a comparison may feel like a vote against somebody. Only squares of 5 km with many residents were possible places. For homes the question would be a different one.
 
+## 5v. The scout view first
+
+**Principle.** Before a CT scan the machine takes one quick, flat picture with very little radiation, the scout view. It is not for the diagnosis. It shows where everything lies, and the real scan is planned on it.
+
+**Sources (from PubMed, abstracts only)**
+- [Montoya and others 2022](https://doi.org/10.1002/mp.15414): from two scout views and what was learnt from 4,214 earlier scans, a rough three-dimensional model of the patient; 95% of the points in the dose maps made from it were within the tolerance.
+- [Peng and others 2017](https://doi.org/10.1097/MD.0000000000007324): a second scout view from the side (410 patients, drawn by lot) about halved the radiation of the scan after it, with similar picture quality.
+- [Corwin and others 2014](https://doi.org/10.1097/RCT.0b013e3182ab5f35): bones on the scout view tell where the scan may begin and end; 18% less length.
+
+**Here (a method).** The trains are the bones of the timetable: 308,000 of 15.9 million rides, 2%. Two steps:
+1. Search with **all trains, and of the buses and trams only trips that stop within 30 km of the place**: on average 593,000 rides, 4%.
+2. Far away, the last leg by bus is missing. Each tile therefore has two stored numbers: which of its 12 nearest train stations counts, and how many minutes longer the tile takes than that station. They are the same for every place.
+
+Then the full search replaces the picture. The scout must look unfinished, like every estimate.
+
+**Test** (`scout.c`, `scout.py`). 96 places in Germany (49 cities, 47 random ones), from the place, Monday to Thursday, "Overall", every 81st tile. The extra times are learnt from 48 places and judged on the other 48, six times over.
+
+| | right colour: tiles | worst place | residents | two steps off | error: middle, 9 in 10 under |
+|---|---|---|---|---|---|
+| scout without the extra times | 63% | 56% | 57% | 14% | 37, 690 min |
+| **with them** (gliding over from 15 to 35 km) | **92%** | 89% | 91% | 0.4% | 5, 23 min |
+
+| true time | under 1 h | 1 to 2 h | 2 to 4 h | 4 to 6 h | over 6 h |
+|---|---|---|---|---|---|
+| right colour | 96% | 82% | 85% | 85% | 95% |
+
+- **Search:** 0.04 instead of 1.0 seconds (this engine outside the browser, one core). With every trip in, the program gives exactly the known values.
+- **Lists** (average time): 94% right for 2 places, 96% for 4, 97% for 8, 98% for 20.
+- **Near the place** it is strong, where ready-made patterns are weak (`earth-weather`, 1d: 21% under 1 h; other places and tiles, so only roughly comparable).
+
+**Where it breaks down**
+- **It must not name a best place.** The tile it calls best is on average 43 to 82 minutes behind the true best one. Small errors add up when one picks the luckiest of many tiles.
+- **Data.** The trains alone take about 0.3 MB (simply packed). The two numbers per tile take up to 2.0 MB for Germany (each tile coded by itself; neighbours would save some). The buses around a place have to come from somewhere: that needs the timetable in pieces by region, which is the hard part. Not built.
+- Only the search was timed, not loading, not colouring the tiles, nothing in the page.
+- Only Germany, one kind of day, one direction. Whether the extra times also hold for Sundays or single hours is open. In countries with few trains the long-distance buses would have to count as bones.
+- Learnt from only 48 places; more would probably help.
+
+**Use:** if the timetable is ever loaded in pieces, trains first, then the pieces near the place, then the rest: the first picture could come after the second step.
+
 ## 6. Tried and dropped
 
 - **One number between average and longest trip** (`equal_dose.py`; "equivalent uniform dose" in radiotherapy, the power mean). Works, but is no news: `ideas/fair-division.md` (section 3) has shown that squaring leads to nearly the same places as "Short and fair". Left over: for large groups squaring does little (20 people: 10% of what is possible for the longest trip), the fourth power more (58%, for 15 minutes on average).
@@ -1023,6 +1063,7 @@ Searched in English, Chinese (few-view CT with an earlier picture as the base: f
 | Timing of contrast agents (a small test shot first) | one search, no hit used | open |
 | Eye tests and hearing aids: finding a setting by comparing pairs | three searches, six abstracts | idea 5u |
 | Remembered pain, second search; bottlenecks in vessels; keyhole pictures in MRI | one search each, no hit used | nothing new; speed by order in memory is done elsewhere (no gain) |
+| Scout views before a CT scan | six searches, six abstracts | idea 5v |
 | Window settings at the CT | one round, two abstracts, one search in Chinese (nothing) | idea 5p |
 | Colour maps of blood flow | one search | hint only: [narrowing the colour range](https://doi.org/10.1179/016164107x158956) until the healthy half looks even (2007, abstract) |
 | Preliminary reports that change later | one search | hint only: [a program that shows trainees what changed](https://doi.org/10.1007/s10278-015-9840-2) between first and final report (2015, title only) |
