@@ -14,6 +14,7 @@ Working note, 23 December 2026. All figures: Germany alone, Monday to Thursday, 
 | 6 | **"About as long as to X":** name a known city as a yardstick | inspiration | fails where it matters most, under 2 hours | not passed on |
 | 7 | **The country redrawn by travel time:** places move as close together as the train brings them | inspiration, bold, with a trial page | the picture holds: three numbers per cell predict 76% of the colour steps | shown to the lead session |
 | 8 | **What the night takes away:** beside a place's score, how much slower it gets after 8 pm | small addition to the ranking | differs from 20 to 97 minutes between places and hardly follows from the daytime figure | sent to the lead session as a suggestion |
+| 9 | **Hours together:** for a meeting place, say how long everyone would have there on one day | a figure beside the result, not a new rule | shows what the averages hide: for two random homes in Germany, every second pair has no place with four hours together | sent to the lead session |
 
 ## 1. A map in the head
 
@@ -178,6 +179,31 @@ Meeting and living are mostly decided under 2 hours, where it fails. And it help
 
 **Limits.** 8 pm to 6 am is one block here, so a late evening and the dead of night are mixed; the hourly values would separate them. Where hardly anyone is in reach, a small extra is no praise. Visitors can already choose the hours that count; this would only show the difference unasked.
 
+## 9. Hours together
+
+**Principle.** Animals weigh the way against the time they gain at the place. For travellers the same thought is old: not "how long is the way" but "how long can I stay".
+
+**Sources**
+- [Hirota 2018](http://hdl.handle.net/2324/2235322) (Japanese, abstract): a map of the longest possible stay on day trips between the 47 Japanese prefectural capitals. 2,161 of 2,162 pairs work, but the length differs a lot.
+- [L'Hostis and others 2017](https://doi.org/10.4000/belgeo.19584) (abstract): a "contact potential" for the line from Tours to Bordeaux, after Törnqvist 1970: can one get there and back within a day?
+
+**Trial** (`measure/together.py`). 240 random homes, 300 random groups per row, 12,000 cells. Everyone leaves from 8 am and is home by 10 pm. Hours together = 14 hours minus the longest way there (morning average) minus the longest way back (4 to 8 pm average).
+
+| Group | Most hours possible | At the place of "short and fair" | At the place of the lowest average | No place gives 4 hours |
+|---|---|---|---|---|
+| 2, anywhere | 3.9 | 3.6 | 0.5 | 52% |
+| 2, within 200 km | 6.9 | 6.9 | 4.7 | 12% |
+| 3, anywhere | 1.4 | 0.4 | 0.0 | 81% |
+| 3, within 200 km | 5.3 | 4.7 | 3.5 | 29% |
+| 5, within 200 km | 3.8 | 3.0 | 2.5 | 54% |
+| 5, within 100 km | 5.8 | 5.5 | 5.1 | 10% |
+
+(Hours: middle of the 300 groups. "Within": of a random centre.)
+
+**What it says.** As a rule it is not needed: "short and fair" loses more than an hour in 6 to 25% of the groups, the plain average in 13 to 68%. As a figure it tells something new: "about 5 hours together", or "too far for one day, plan a night". That is easier to feel than an average of 3 h 40.
+
+**Limits.** The averages include the wait for a random departure; who plans gets more time, so these are low values. Homes are random tiles, therefore more rural than real groups. The hours 8 am and 10 pm are my assumption. It needs the way back as well as the way there.
+
 ## Squared average beside "short and fair"
 
 `measure/fair.py`, 300 random groups per row. Minutes more on average / longest trip above the best possible:
@@ -222,5 +248,6 @@ Europe PMC (about 60 searches in titles and abstracts, each once for the most ci
 | Pedestrians, sense of direction | abstracts | People head for the goal's direction and take another way back ([2021](https://doi.org/10.1038/s43588-021-00130-y)); those who grew up outside cities find their way better ([2022](https://doi.org/10.1038/s41586-022-04486-7)). No use found |
 | Felt time | search excerpts, Chinese and English | Waiting without shelter or information feels longer than it is ([Nanjing](https://trid.trb.org/View/1437824)). Open: a "felt time" with waiting counted more. Needs waiting and riding apart, which the engine does not give; and the specification asks for real time |
 | Reading transit maps | one eye-tracking study ([2017](https://doi.org/10.1007/s00426-016-0792-z)) | belongs to the session on reading maps |
-| Japanese | one search | Works on felt distance in towns ([2013](https://www.jstage.jst.go.jp/article/jjhg/65/1/65_47/_article/-char/ja)); none found on felt rail time |
-| Still open | | Chinese and Japanese beyond one search each; references both ways from the key works; full texts |
+| Japanese and Chinese | two rounds, titles; two abstracts | idea 9. Most results have nothing to do with the question; the Chinese journals are thinly covered in open catalogues |
+| References both ways | six key works done | [Expert drivers](https://doi.org/10.1073/pnas.2407814122) settle the hard decisions of a route first (abstract, 2025): fits "calculate ahead"; idea 9 came from this round |
+| Still open | | references of further key works; full texts |
