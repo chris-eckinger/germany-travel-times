@@ -10,6 +10,9 @@ Files that serve the same area belong in one call: a successor may stand in anot
 "lost" compares all calls at a place (squares of about 200 m) in the December week with the fullest January week, and gives the share of the line's calls
 that is missing. "nothing within 500 m": places where no line of these files stops within 500 m in January; the most serious gaps. Marks: "new in December": began after 24 November although the file goes back further, perhaps a Christmas service;
 "in place of trains": the name looks like a replacement service. Both usually must NOT be carried on.
+"run on": the same bus goes on under another line or without a number; carrying it on would show it twice.
+Lines of which at least 80% of the trips run on are only counted (--all lists them).
+A timetable with far fewer trips on 15 and 16 December than on 23 December begins too late; then 22 and 23 December, or the 23rd alone, are used, and the output says so.
 The list is a question, not an answer: look at the operator's page before a line is carried on. It does not see lines that keep a few trips
 (prep/thinned_lines.py does), nor trips given only as a frequency beyond the first one (frequencies.txt; said when present).
 """
@@ -19,6 +22,11 @@ import duckdb
 D = datetime.date
 DECEMBER, LAST, NEW = (D(2026, 12, 14), D(2026, 12, 20)), D(2027, 1, 6), D(2026, 11, 24)
 JANUARY = [(D(2027, 1, d), D(2027, 1, d + 6)) for d in (7, 11, 18, 25)]
+# files that begin later: Tuesday and Wednesday, 22 and 23 December, or the Wednesday alone, against the same days of the week in January
+WEDNESDAYS = [D(2027, 1, 13), D(2027, 1, 20), D(2027, 1, 27), D(2027, 2, 3)]
+CHOICES = [(DECEMBER, JANUARY, "in the week"), ((D(2026, 12, 22), D(2026, 12, 23)), [(w - datetime.timedelta(1), w) for w in WEDNESDAYS], "on the two days"),
+           ((D(2026, 12, 23), D(2026, 12, 23)), [(w, w) for w in WEDNESDAYS], "on the day")]
+FEWER, SAME_BUS, SAME_TIME = 0.7, 0.5, 15 * 60
 FILES = ("agency", "routes", "trips", "stops", "stop_times", "calendar", "calendar_dates", "frequencies")
 
 
@@ -36,7 +44,7 @@ def table(con, number, folder, name, columns):
 def load(con, paths, scratch):
     columns = {"agency": ("agency_id", "agency_name"), "routes": ("route_id", "agency_id", "route_short_name", "route_long_name", "route_type"),
                "trips": ("trip_id", "route_id", "service_id"), "stops": ("stop_id", "stop_name", "stop_lat", "stop_lon"),
-               "stop_times": ("trip_id", "stop_id"), "calendar": ("service_id", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday", "start_date", "end_date"),
+               "stop_times": ("trip_id", "stop_id", "arrival_time", "departure_time"), "calendar": ("service_id", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday", "start_date", "end_date"),
                "calendar_dates": ("service_id", "date", "exception_type"), "frequencies": ("trip_id",)}
     for name in FILES:
         con.execute(f"CREATE TABLE {name} ({', '.join(c + ' VARCHAR' for c in columns[name])})")
@@ -84,7 +92,22 @@ def main(paths, everything):
         days = {s: d for s, d in running_days(con).items() if d}
         inside = lambda d, week: sum(week[0] <= x <= week[1] for x in d)
         con.execute("CREATE TABLE services (service_id VARCHAR, first DATE, last DATE, december INT, january0 INT, january1 INT, january2 INT, january3 INT)")
-        rows = [(s, min(d), max(d), inside(d, DECEMBER), *(inside(d, w) for w in JANUARY)) for s, d in days.items()]
+        trips_of = dict(con.execute("SELECT service_id, count(*) FROM trips GROUP BY service_id").fetchall())
+        def begins(prefix):                              # 0: the week of 14 December will do; 1: 22 and 23 December; 2: the 23rd alone
+            on = [sum(trips_of.get(s, 0) for s, x in days.items() if s.startswith(prefix) and D(2026, 12, d) in x) for d in (15, 16, 22, 23)]
+            return (0 if min(on[:2]) >= FEWER * on[3] else 1 if on[2] >= FEWER * on[3] else 2), on
+        late, on = begins("")
+        december, januaries, span = CHOICES[late]
+        for number in range(len(paths)):
+            need, mine = begins(f"{number}:")
+            if not any(mine):
+                print(f"WARNING: file {number} has no trip on 15, 16, 22 or 23 December; its lines cannot be judged")
+            elif need > late:
+                print(f"WARNING: file {number} begins too late for the days compared here (trips on 15, 16, 22 and 23 December: {', '.join(map(str, mine))}); run it once more alone")
+        if late:
+            print(f"NOTE: trips on 15, 16, 22 and 23 December: {', '.join(map(str, on))}. The timetable begins too late for the week of 14 December, so {' and '.join(str(d) for d in sorted(set(december)))} "
+                  "is compared with the same days of the week in January. Lines that ended earlier are missing here, and a holiday timetable may already apply.")
+        rows = [(s, min(d), max(d), inside(d, december), *(inside(d, w) for w in januaries)) for s, d in days.items()]
         if not rows:
             sys.exit("no running days found")
         fill(con, scratch, "services", rows)
@@ -123,28 +146,42 @@ def main(paths, everything):
         con.execute("""CREATE TABLE alone AS WITH g AS (SELECT DISTINCT a.y, a.x, a.lat, a.lon FROM at_place a JOIN gone_calls USING(y, x)), around AS (SELECT * FROM range(-3, 4) dy(dy), range(-4, 5) dx(dx))
                        SELECT y, x FROM g EXCEPT SELECT g.y, g.x FROM g, around JOIN at_place b ON b.y = g.y + dy AND b.x = g.x + dx
                        WHERE b.january > 0 AND sqrt(((b.lat - g.lat) * 111200) ** 2 + ((b.lon - g.lon) * 111200 * cos(radians(g.lat))) ** 2) <= 500""")
+        # does the same bus run on under another name? a January trip that calls at half or more of the trip's places within 15 minutes
+        seconds = "coalesce(nullif(departure_time, ''), nullif(arrival_time, ''))"
+        con.execute(f"""CREATE TABLE timed AS SELECT trip_id, y, x, min(split_part({seconds}, ':', 1)::INT * 3600 + split_part({seconds}, ':', 2)::INT * 60) AS clock FROM stop_times JOIN place USING(stop_id)
+                        JOIN t USING(trip_id) WHERE {seconds} IS NOT NULL AND (y, x) IN (SELECT (y, x) FROM gone_calls) AND (january > 0 OR trip_id IN (SELECT trip_id FROM trip_part JOIN gone USING(part))) GROUP BY ALL""")
+        con.execute(f"""CREATE TABLE runs_on AS WITH ended AS (SELECT trip_id, part, y, x, clock, count(*) OVER (PARTITION BY trip_id) AS places FROM timed JOIN trip_part USING(trip_id) JOIN gone USING(part) JOIN t USING(trip_id) WHERE december > 0),
+              pairs AS (SELECT e.part, e.trip_id, o.trip_id AS other, any_value(places) AS places, count(*) AS same FROM ended e JOIN timed o ON o.y = e.y AND o.x = e.x AND abs(o.clock - e.clock) <= {SAME_TIME}
+                        JOIN t ON t.trip_id = o.trip_id AND t.january > 0 GROUP BY ALL HAVING count(*) >= greatest(2, {SAME_BUS} * any_value(places)))
+              SELECT part, trip_id, arg_max(other, same) AS other FROM pairs GROUP BY part, trip_id""")
+        again = {part: (n, name) for part, n, name in con.execute("""SELECT part, count(*), mode(coalesce(nullif(route_short_name, ''), nullif(route_long_name, ''), 'without a number'))
+                                                                    FROM runs_on JOIN trips ON trips.trip_id = other JOIN routes USING(route_id) GROUP BY part""").fetchall()}
         found = con.execute("""WITH g AS (SELECT y, x, sum(n) AS n FROM gone_calls GROUP BY y, x),
               s AS (SELECT y, x, least(1, greatest(0, (december - january) / nullif(g.n, 0))) AS lost, january FROM at_place JOIN g USING(y, x))
               SELECT coalesce(agency_name, '(no name)'), coalesce(nullif(route_short_name, ''), route_long_name, '?'), coalesce(route_type, ''), trips, runs, count(*) AS stops, count(*) FILTER (s.january = 0) AS empty,
-                     sum(c.n * lost) / nullif(sum(c.n), 0) AS share, first, last, arg_max(stop_name, c.n), arg_max(lat, c.n), arg_max(lon, c.n), split_part(gone.route_id, ':', 1), count(alone.y)
+                     sum(c.n * lost) / nullif(sum(c.n), 0) AS share, first, last, arg_max(stop_name, c.n), arg_max(lat, c.n), arg_max(lon, c.n), split_part(gone.route_id, ':', 1), count(alone.y), gone.part
               FROM gone JOIN gone_calls c USING(part) JOIN s USING(y, x) LEFT JOIN alone ON alone.y = c.y AND alone.x = c.x JOIN routes USING(route_id) LEFT JOIN (SELECT agency_id, any_value(agency_name) AS agency_name FROM agency GROUP BY agency_id) a ON a.agency_id = routes.agency_id
               GROUP BY ALL ORDER BY runs DESC""").fetchall()
         single = {str(i): r[0] for i in range(len(paths)) for r in con.execute(f"SELECT any_value(agency_name) FROM agency WHERE agency_name IS NOT NULL AND (agency_id LIKE '{i}:%' OR agency_id IS NULL) HAVING count(*) = 1").fetchall()}
         starts = {str(i): min((min(d) for s, d in days.items() if s.startswith(f"{i}:")), default=NEW) for i in range(len(paths))}
-        companies = collections.defaultdict(list); replaced = 0
+        companies = collections.defaultdict(list); replaced = renamed = 0
         for r in found:
-            if (r[7] or 0) >= .5 or everything:
+            if r[15] in again and again[r[15]][0] >= .8 * r[3] and not everything:
+                renamed += 1
+            elif (r[7] or 0) >= .5 or everything:
                 companies[single.get(r[13], r[0]) if r[0] == "(no name)" else r[0]].append(r)
             else:
                 replaced += 1
         shown = [r for v in companies.values() for r in v]
-        print(f"compared: 14 to 20 December with {JANUARY[week][0]} to {JANUARY[week][1]}")
-        print(f"{len(shown)} lines end without a successor, {sum(r[4] for r in shown):.0f} trips in that week, at {len(companies)} companies; {replaced} more end and are replaced")
+        print(f"compared: {december[0]} to {december[1]} with {januaries[week][0]} to {januaries[week][1]}")
+        print(f"{len(shown)} lines end without a successor, {sum(r[4] for r in shown):.0f} trips {span}, at {len(companies)} companies; {replaced} more end and are replaced, {renamed} run on under another line at about the same times")
         for name, lines in sorted(companies.items(), key=lambda v: -sum(r[4] for r in v[1])):
-            print(f"\n{name}: {len(lines)} lines, {sum(r[4] for r in lines):.0f} trips in the week, {sum(r[6] for r in lines)} places without any trip in January, {sum(r[14] for r in lines)} with nothing within 500 m")
-            for _, line, kind, trips, runs, stops, empty, share, first, last, stop, y, x, file, alone in lines:
-                marks = (["new in December"] if first > NEW and starts[file] <= NEW - datetime.timedelta(14) else []) + (["in place of trains"] if any(w in line.upper() for w in ("SEV", "BUS TIL TOG", "ERSATZ", "RAIL REPLACEMENT", "NAD")) else [])
-                print(f"  {line[:40]} (type {kind}): {runs:.0f} trips a week, {stops} places, {empty} of them empty in January, {alone} with nothing within 500 m, lost {share or 0:.0%}, last day {last}; most calls at {stop} {y:.3f},{x:.3f}" + (f"  [{', '.join(marks)}]" if marks else ""))
+            print(f"\n{name}: {len(lines)} lines, {sum(r[4] for r in lines):.0f} trips {span}, {sum(r[6] for r in lines)} places without any trip in January, {sum(r[14] for r in lines)} with nothing within 500 m")
+            for _, line, kind, trips, runs, stops, empty, share, first, last, stop, y, x, file, alone, part in lines:
+                marks = (["new in December"] if not late and first > NEW and starts[file] <= NEW - datetime.timedelta(14) else []) + (["in place of trains"] if any(w in line.upper() for w in ("SEV", "BUS TIL TOG", "ERSATZ", "RAIL REPLACEMENT", "NAD")) else [])
+                if part in again:
+                    marks.append(f"{again[part][0]} of {trips} trips run on in January within 15 minutes, mostly as line {again[part][1][:40]}: do NOT carry these on")
+                print(f"  {line[:40]} (type {kind}): {runs:.0f} trips {span}, {stops} places, {empty} of them empty in January, {alone} with nothing within 500 m, lost {share or 0:.0%}, last day {last}; most calls at {stop} {y:.3f},{x:.3f}" + (f"  [{', '.join(marks)}]" if marks else ""))
 
 
 if __name__ == "__main__":
