@@ -1,7 +1,7 @@
 # Does a browser go on by itself with a download that broke off? And does the page code with data.js.patch (trial "go-on-loading")?
 #     python3 trials/browser/resume.py webkit|chromium FOLDER
-# FOLDER holds the modules of the page without version marks in their names: old/ as published, new/ with that patch, weak/ with
-# go-on-despite-gzip.patch on top. The server cuts a 15 MB file twice and answers like GitHub Pages: compressed with a weak ETag when the
+# FOLDER holds the modules of the page without version marks in their names: old/ as published, new/ with the first version of that patch
+# (23521009), weak/ with the present one (eb18897c). The server cuts a 15 MB file twice and answers like GitHub Pages: compressed with a weak ETag when the
 # browser accepts gzip, and then no ranges; else as it is, with a strong ETag and ranges. With STRONG=1 it never compresses. Chromium runs as a normal window, with its cache on disk.
 import gzip,http.server,threading,os,sys,hashlib,socket,struct,subprocess,tempfile,time,re
 sys.path.insert(0,os.path.join(os.path.dirname(os.path.abspath(__file__)),"memory"));import webkit_memory as m
