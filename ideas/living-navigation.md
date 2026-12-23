@@ -15,6 +15,7 @@ Working note, 23 December 2026. All figures: Germany alone, Monday to Thursday, 
 | 7 | **The country redrawn by travel time:** places move as close together as the train brings them | inspiration, bold, with a trial page | the picture holds: three numbers per cell predict 76% of the colour steps | shown to the lead session |
 | 8 | **What the night takes away:** beside a place's score, how much slower it gets after 8 pm | small addition to the ranking | differs from 20 to 97 minutes between places and hardly follows from the daytime figure | sent to the lead session as a suggestion |
 | 9 | **Hours together:** for a meeting place, say how long everyone would have there on one day | a figure beside the result, not a new rule | shows what the averages hide: for two random homes in Germany, two pairs in five have no place with four hours together | handed to the session on reading maps for a trial |
+| 10 | **Connected like …:** describe a place by naming a known one, "connected about as well as Göttingen" | a second way to read a ranking | works between towns: twins also match at night, which was not used to find them; fails for villages named after big towns | sent to the lead session |
 
 ## 1. A map in the head
 
@@ -216,6 +217,34 @@ Meeting and living are mostly decided under 2 hours, where it fails. And it help
 
 **Limits.** Random homes are more rural than real groups. 8 am and 10 pm are my assumption. Monday to Thursday only, while day trips are mostly made on weekends. It needs both directions, so twice the calculation.
 
+## 10. Connected like …
+
+**Principle.** Many animals that leave home settle where it looks like the place they grew up in ("natal habitat preference induction"). People seem to do something similar: movers judge a commute by the one they are used to.
+
+**Sources**
+- [Davis and Stamps 2004](https://doi.org/10.1016/j.tree.2004.04.006), a review; the catalogue holds no abstract, so only the title is known to me. Later studies partly doubt it in wolves and other large mammals ([2018](https://doi.org/10.1098/rsos.181379), title only).
+- [Simonsohn 2006](https://repository.upenn.edu/oid_papers/268/), found and read as abstract by the session on reading maps.
+
+**Here.** A score such as 47 says little. "Connected about as well as Göttingen" says something to whoever knows Göttingen. Two places are called alike when nearly as many residents are within 30, 45, 60, 90, 120, 180, 240 and 300 minutes of each. Twins must be at least 50 km apart.
+
+**Trial** (`measure/likehome.py`, `likehome_names.py`), daytime hours used for the choice:
+
+| Whose twin, among whom | Residents in reach differ by | At night (not used for the choice) | Good twin (under 25%) |
+|---|---|---|---|
+| big station, among 512 big stations | 17% | 42% (any other: 216%) | 88% |
+| random tile, among 751 mixed places | 24% | 57% (any other: 536%) | 56% |
+| random tile, among 512 big stations | 55% | 92% | 12% |
+
+A twin chosen by one score alone is clearly worse. For the big stations it differs at night by 77 to 105% with the residents within 45 minutes, gravity or the residents within two hours.
+
+Examples among 60 towns: Emden and Hof; Karlsruhe and Bielefeld; Schwerin and Kempten; Hannover and Nürnberg; Leipzig and Bremen; Göttingen and Würzburg.
+
+**What it could be**
+- in the ranking: "connected about as well as …", with a town the visitor picks or knows;
+- for a move: "show me places connected like my home", or "like my home or better".
+
+**Limits.** A village needs a village as its twin, and few people know a fitting one, so the second use is the stronger one. For 60 towns the best twin is over 40% off in a few cases (Fulda, Rostock, Dresden): then say nothing. Like in reach only, not in rent, landscape or work. Residents abroad are missing, which makes border towns look worse than they are. It needs eight numbers per tile instead of one score; the ranking run keeps that curve anyway, but the site would have to load them.
+
 ## Squared average beside "short and fair"
 
 `measure/fair.py`, 300 random groups per row. Minutes more on average / longest trip above the best possible:
@@ -261,5 +290,8 @@ Europe PMC (about 60 searches in titles and abstracts, each once for the most ci
 | Felt time | search excerpts, Chinese and English | Waiting without shelter or information feels longer than it is ([Nanjing](https://trid.trb.org/View/1437824)). Open: a "felt time" with waiting counted more. Needs waiting and riding apart, which the engine does not give; and the specification asks for real time |
 | Reading transit maps | one eye-tracking study ([2017](https://doi.org/10.1007/s00426-016-0792-z)) | belongs to the session on reading maps |
 | Japanese and Chinese | two rounds, titles; two abstracts | idea 9. Most results have nothing to do with the question; the Chinese journals are thinly covered in open catalogues |
-| References both ways | six key works done | [Expert drivers](https://doi.org/10.1073/pnas.2407814122) settle the hard decisions of a route first (abstract, 2025): fits "calculate ahead"; idea 9 came from this round |
-| Still open | | references of further key works; full texts |
+| References both ways | twelve key works done | Idea 9. [Expert drivers](https://doi.org/10.1073/pnas.2407814122) think first about streets that are both likely and full of choices (2025; introduction and first results read in full text): supports "calculate ahead", no new method |
+| Choosing a home: habitat, nests, settlements | titles, few abstracts | idea 10. Meat ants with a badly placed nest never make up for it ([2025](https://doi.org/10.1093/beheco/araf062)) |
+| Nomads, sailors, delivery riders | titles, two abstracts | Traditional navigators combine many cues ([2023](https://doi.org/10.1016/j.tics.2023.09.004)); herders in Mongolia decide where to go largely by talking ([2021](https://doi.org/10.1007/s10745-021-00268-3)). No use found yet |
+| Newcomers to a city | one search | Off target; open |
+| Still open | | newcomers; reference frames of Pacific sailors; full texts |
