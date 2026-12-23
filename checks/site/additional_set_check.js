@@ -6,7 +6,7 @@
 // files it is, leaves the country working and the page says so; kept results name the set; small tiles come while the page runs.
 const fs = require("node:fs"), path = require("node:path"), { chromium } = require("playwright");
 const standin = path.resolve(process.argv[2]), size = process.argv[3] || "laptop";
-const siteFolder = path.join(standin, "with-set"), { address, serve } = require("./serve.js");
+const siteFolder = path.join(standin, "with-set"), { address, serve, chosenByHand } = require("./serve.js");
 const SIZES = { laptop: { viewport: { width: 1366, height: 800 } }, phone: { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true } };
 const index = JSON.parse(fs.readFileSync(path.join(siteFolder, "countries.json"), "utf8")), set = index.sets[0], country = set.country;
 const BERLIN = [52.525, 13.369], INSIDE = { netherlands: [52.3731, 4.8926], france: [48.8586, 2.3470] }[country], startedAt = Date.now(), outcomes = [];
@@ -29,7 +29,7 @@ async function open(browser, places, countries, prepare) {
   return { context, page, errors, requested };
 }
 (async () => {
-  const server = await serve(siteFolder), browser = await chromium.launch();
+  const server = await serve(siteFolder), browser = chosenByHand(await chromium.launch());
   try {
     const setFiles = []; const collect = (value) => { if (value && typeof value === "object") { if (typeof value.file === "string") setFiles.push(value.file); else Object.values(value).forEach(collect); } }; collect(set);
 
@@ -39,9 +39,10 @@ async function open(browser, places, countries, prepare) {
     await complete(page);
     check("without the country nothing of the set is downloaded", asksFor(setFiles) === 0);
     const boxes = await page.evaluate(() => Array.from(document.querySelectorAll("#countryRows input"), (box) => box.dataset.country));
-    check("the list has one box for the country and none for the set", boxes.length === 1 && boxes[0] === country, boxes.join());
+    check("the list has one box for the country and none for the set", boxes.filter((name) => name === country).length === 1 && !boxes.includes(set.key), boxes.join());
     if (await page.evaluate(() => document.getElementById("panel").classList.contains("collapsed"))) { await page.evaluate(() => document.getElementById("panelHeader").click()); }
-    await Promise.all([page.waitForNavigation({ timeout: 60000 }), page.evaluate(() => document.querySelector("#countryRows input").click())]);
+    await Promise.all([page.waitForNavigation({ timeout: 60000 }), page.evaluate((key) => document.querySelector(`#countryRows input[data-country=${key}]`).click(), country)
+      .then(() => page.waitForTimeout(700)).then(() => page.evaluate(() => { const note = document.querySelector("#countriesWarning"); if (note && note.textContent.includes("GB of memory")) note.querySelector("button").click(); })).catch(() => {})]);      // a phone asks first
     await ready(page); await complete(page);
     let now = await inUse(page);
     check("the box switches on both", now && now.keys.join() === country && now.sets.join() === set.key, now && now.keys.concat(now.sets).join());

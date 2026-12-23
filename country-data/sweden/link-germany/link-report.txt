@@ -98,9 +98,9 @@ seconds between the two halves at a seam:
   152 m apart with other names, kept as two stations: Arlanda Airport Terminal 2 | Arlanda terminal 2 och 3 buss (14 trips in common)
   479 m apart with other names, kept as two stations: Nykøbing Falster | Nyköbing (Falster) Banegården (23 trips in common)
   160 m apart with other names, kept as two stations: Krakow, MDA Bus Station | Krakow Gl (8 trips in common)
+  474 m apart, kept as two stations as in the country they lie in: Copenhagen Airport | Copenhagen Airport
 
-the same station in both countries: 63
-   474 m  Copenhagen Airport  =  Copenhagen Airport  (31 trips in common)
+the same station in both countries: 62
    148 m  Moss (Mosseporten senter)  =  Moss, Mosseporten  (name and place)
    136 m  Hannover Hauptbahnhof/ZOB  =  Hannover Hbf  (8 trips in common)
    128 m  Oslo (Busterminalen Galleriet)  =  Oslo Bussterminal  (14 trips in common)
@@ -164,52 +164,60 @@ the same station in both countries: 63
      0 m  Ljubljana bus station  =  Ljubljana bus station  (name and place)
      0 m  Poznan, Bus Station  =  Poznan  (name and place)
 
-== weekday: stays although the other file has it too, because a ride inside its own country would be lost: 5
+== weekday: stays although the other file has it too, because a ride inside its own country would be lost: 6
      2  sweden's feed: bus 613 (Flixbus)
      2  sweden's feed: bus N1376 (Flixbus)
+     1  sweden's feed: bus 602 (Flixbus)
      1  sweden's feed: bus 032 (Flixbus)
-        for example 613: Rødbyhavn (Ferry) Waypoint 21:35 > Sarpsborg Alvim 31:50
+        for example 613: Rødbyhavn (Ferry) Waypoint 21:35 > Copenhagen Airport 24:10
+        for example 602: Rødbyhavn (Ferry) Waypoint 19:40 > Copenhagen Airport 22:25
         for example N1376: Lund (Centralen) 19:10 > Nyköbing (Falster) Banegården 22:30
         for example 032: Gedser (Ferry) Waypoint 15:31 > Nyköbing (Falster) Banegården 16:00
 
-== friday: stays although the other file has it too, because a ride inside its own country would be lost: 12
+== friday: stays although the other file has it too, because a ride inside its own country would be lost: 14
      2  sweden's feed: bus 173 (Flixbus)
      2  sweden's feed: bus 613 (Flixbus)
+     2  sweden's feed: bus 602 (Flixbus)
      2  sweden's feed: bus 032 (Flixbus)
      2  sweden's feed: bus 1340 (Flixbus)
      2  sweden's feed: bus N1376 (Flixbus)
      2  sweden's feed: bus N132 (Flixbus)
         for example 173: Kolding st 12:55 > Copenhagen Busterminal 15:40
-        for example 613: Rødbyhavn (Ferry) Waypoint 21:35 > Sarpsborg Alvim 31:50
+        for example 613: Rødbyhavn (Ferry) Waypoint 21:35 > Copenhagen Airport 24:10
+        for example 602: Rødbyhavn (Ferry) Waypoint 19:40 > Copenhagen Airport 22:25
         for example 032: Malmö Centralstation 12:00 > Nyköbing (Falster) Banegården 14:40
         for example 1340: Lund (Centralen) 16:50 > Nyköbing (Falster) Banegården 20:20
         for example N1376: Lund (Centralen) 19:10 > Nyköbing (Falster) Banegården 22:30
         for example N132: Prague (Central Bus Station Florenc) 7:00 > Nyköbing (Falster) Banegården 18:45
 
-== saturday: stays although the other file has it too, because a ride inside its own country would be lost: 12
+== saturday: stays although the other file has it too, because a ride inside its own country would be lost: 14
      2  sweden's feed: bus N770 (Flixbus)
      2  sweden's feed: bus 173 (Flixbus)
      2  sweden's feed: bus 613 (Flixbus)
+     2  sweden's feed: bus 602 (Flixbus)
      2  sweden's feed: bus 032 (Flixbus)
      2  sweden's feed: bus N1376 (Flixbus)
      2  sweden's feed: bus N132 (Flixbus)
         for example N770: Paris (Bercy Seine) 10:50 > Malmö Centralstation 31:50
         for example 173: Rødbyhavn (Ferry) Waypoint 13:31 > Malmö Centralstation 17:00
-        for example 613: Rødbyhavn (Ferry) Waypoint 21:35 > Sarpsborg Alvim 31:50
+        for example 613: Rødbyhavn (Ferry) Waypoint 21:35 > Copenhagen Airport 24:10
+        for example 602: Rødbyhavn (Ferry) Waypoint 19:40 > Copenhagen Airport 22:25
         for example 032: Malmö Centralstation 12:00 > Nyköbing (Falster) Banegården 14:40
         for example N1376: Lund (Centralen) 19:10 > Nyköbing (Falster) Banegården 22:30
         for example N132: Prague (Central Bus Station Florenc) 7:00 > Nyköbing (Falster) Banegården 18:45
 
-== sunday: stays although the other file has it too, because a ride inside its own country would be lost: 12
+== sunday: stays although the other file has it too, because a ride inside its own country would be lost: 14
      2  sweden's feed: bus N770 (Flixbus)
      2  sweden's feed: bus 173 (Flixbus)
      2  sweden's feed: bus 613 (Flixbus)
+     2  sweden's feed: bus 602 (Flixbus)
      2  sweden's feed: bus 032 (Flixbus)
      2  sweden's feed: bus N1376 (Flixbus)
      2  sweden's feed: bus N132 (Flixbus)
         for example N770: Paris (Bercy Seine) 10:50 > Malmö Centralstation 31:50
         for example 173: Rødbyhavn (Ferry) Waypoint 13:31 > Malmö Centralstation 17:00
-        for example 613: Rødbyhavn (Ferry) Waypoint 21:35 > Sarpsborg Alvim 31:50
+        for example 613: Rødbyhavn (Ferry) Waypoint 21:35 > Copenhagen Airport 24:10
+        for example 602: Rødbyhavn (Ferry) Waypoint 19:40 > Copenhagen Airport 22:25
         for example 032: Malmö Centralstation 12:00 > Nyköbing (Falster) Banegården 14:40
         for example N1376: Lund (Centralen) 19:10 > Nyköbing (Falster) Banegården 22:30
         for example N132: Prague (Central Bus Station Florenc) 7:00 > Nyköbing (Falster) Banegården 18:45
@@ -229,7 +237,7 @@ the same station in both countries: 63
   240 s between, longer than a seam: sweden 7777 (Arlanda Express) Arlanda Norra/ Arlanda Express 16:11 > Stockholm Centralstation 16:30 | germany BTE (BahnTouristikExpress) Stockholm Central 16:34 > S+U Berlin Hauptbahnhof 33:18
   other kind of train, 0 s between, not joined: germany RB81 (800293 DB Regio AG Nord) Bargteheide 9:16 > Hamburg, Hamburg Hbf 9:48 | sweden 306 (Snälltåget) Hamburg Hbf 9:48 > Stockholm Centralstation 21:17
   other kind of train, 60 s between, not joined: sweden 307 (Snälltåget) Stockholm Centralstation 10:45 > Hamburg Hbf 21:55 | germany RE3 (metronom) Hamburg, Hamburg Hbf 21:56 > Uelzen 22:57
-== weekday: 7 joined trips with 93 hops take the place of 7 trips of germany and 2 of sweden; 0 hops not covered; places where the joined trip changes station 0; 1,368 bytes
+== weekday: 7 joined trips with 93 hops take the place of 7 trips of germany and 1 of sweden; 0 hops not covered; places where the joined trip changes station 0; 1,368 bytes
 
 == friday: trips per border section, both directions (germany's feed, sweden's feed, joined)
 == friday: doubtful, 4
@@ -237,13 +245,13 @@ the same station in both countries: 63
   600 s between, longer than a seam: germany RE1 (800155 DB Regio AG Nordost) Büchen, Büchen 9:06 > Hamburg, Hamburg Hbf 9:38 | sweden 306 (Snälltåget) Hamburg Hbf 9:48 > Malmö Centralstation 15:50
   420 s between, longer than a seam: germany RB71 (Nordbahn Eisenbahngesellschaft) Wrist 8:53 > Hamburg, Hamburg Hbf 9:41 | sweden 306 (Snälltåget) Hamburg Hbf 9:48 > Malmö Centralstation 15:50
   other kind of train, 0 s between, not joined: germany RB81 (800293 DB Regio AG Nord) Bargteheide 9:16 > Hamburg, Hamburg Hbf 9:48 | sweden 306 (Snälltåget) Hamburg Hbf 9:48 > Malmö Centralstation 15:50
-== friday: 12 joined trips with 154 hops take the place of 12 trips of germany and 4 of sweden; 0 hops not covered; places where the joined trip changes station 0; 1,608 bytes
+== friday: 12 joined trips with 154 hops take the place of 12 trips of germany and 2 of sweden; 0 hops not covered; places where the joined trip changes station 0; 1,600 bytes
 
 == saturday: trips per border section, both directions (germany's feed, sweden's feed, joined)
 == saturday: doubtful, 2
   run apart beyond the shared part, kept apart: germany N73 (Flixbus) Zagreb (Bus Station) 2:10 > Lund (Centralen) 32:45 | sweden N73 (Flixbus) Zagreb Autobusni Kolodvor 2:10 > Lund Centralstation 32:45
   360 s between, longer than a seam: sweden 7841 (Arlanda Express) Arlanda Norra/ Arlanda Express 14:35 > Stockholm Centralstation 14:54 | germany BTE (BahnTouristikExpress) Stockholm Central 15:00 > S+U Berlin Hauptbahnhof 33:18
-== saturday: 13 joined trips with 170 hops take the place of 13 trips of germany and 6 of sweden; 0 hops not covered; places where the joined trip changes station 0; 1,704 bytes
+== saturday: 13 joined trips with 170 hops take the place of 13 trips of germany and 4 of sweden; 0 hops not covered; places where the joined trip changes station 0; 1,696 bytes
 
 == sunday: trips per border section, both directions (germany's feed, sweden's feed, joined)
 == sunday: doubtful, 6
@@ -253,4 +261,4 @@ the same station in both countries: 63
   180 s between, longer than a seam: sweden 307 (Snälltåget) Malmö Centralstation 15:55 > Hamburg Hbf 21:55 | germany RB61 (Nordbahn Eisenbahngesellschaft) Hamburg, Hamburg Hbf 21:58 > Itzehoe 22:57
   660 s between, longer than a seam: sweden 307 (Snälltåget) Malmö Centralstation 15:55 > Hamburg Hbf 21:55 | germany RE5 (DB Regio AG Nord) Hamburg, Hamburg Hbf 22:06 > Cuxhaven 23:50
   other kind of train, 60 s between, not joined: sweden 307 (Snälltåget) Malmö Centralstation 15:55 > Hamburg Hbf 21:55 | germany RE3 (metronom) Hamburg, Hamburg Hbf 21:56 > Uelzen 22:57
-== sunday: 13 joined trips with 170 hops take the place of 13 trips of germany and 6 of sweden; 0 hops not covered; places where the joined trip changes station 0; 1,712 bytes
+== sunday: 13 joined trips with 170 hops take the place of 13 trips of germany and 4 of sweden; 0 hops not covered; places where the joined trip changes station 0; 1,704 bytes

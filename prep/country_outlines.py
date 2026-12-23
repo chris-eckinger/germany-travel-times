@@ -15,7 +15,7 @@ def read_outlines(outlines):
         country, path = entry.split("=", 1)
         content = json.load(open(path, encoding="utf-8"))
         shapes = [feature["geometry"] for feature in content["features"]] if content["type"] == "FeatureCollection" else [content.get("geometry", content)]
-        area = shapely.union_all([shapely.geometry.shape(shape) for shape in shapes])
+        area = shapely.union_all([shapely.make_valid(shapely.geometry.shape(shape)) for shape in shapes])      # an outline rounded for the delivery can cross itself
         shapely.prepare(area)
         found[country] = area
     return found

@@ -7,21 +7,24 @@
 //      { type: "pack", place, region, counts, pairs }   answered by { type: "packed", place, region, bytes }
 //      { type: "forget", place }
 //      { type: "rest" }                   nothing to do for now: the times kept for neighbours are let go
+//      { type: "findPicture", version }      answered by { type: "picture", found }: the colours of the last visit (keptpicture.js), or null
 //      { type: "findKept", name, version }   answered by { type: "kept", name, found }: what keptsearches.js holds of a search, or null
 // Out: { type: "started" }, { type: "tiles", region, name, ... } once per region and class, { type: "minutes", place, region, parts: { a: Uint16Array of 24 per tile } }
 import { createListWork } from "./listwork.js";
-import { fetchDataFile, readContainerDirectory, release, unpackStream } from "./data.js";
+import { download, fetchDataFile, readContainerDirectory, release, unpackStream } from "./data.js";
 import { facesOf, middles, planeOf } from "./middles.js";
 import { openKeptSearches } from "./keptsearches.js";
+import { openKeptPicture } from "./keptpicture.js";
 const NEVER = 0x3fffffff, DAY_SECONDS = 86400, EARTH_RADIUS_METRES = 6371008.8;
 // The H3 library is no module; it is run as a plain script.
 let h3 = null;
-const h3Ready = fetch("vendor/h3-js.umd.js").then((answer) => answer.text()).then((text) => { (0, eval)(text); h3 = globalThis.h3; });
+const h3Ready = download("vendor/h3-js.umd.js").then(({ buffer }) => new TextDecoder().decode(buffer)).then((text) => { (0, eval)(text); h3 = globalThis.h3; });
 let engineIsReady = null; const engineReady = new Promise((resolve) => { engineIsReady = resolve; });
 let faces = null, engine = null, index = null, folder = "", settings = null;
 const regions = new Map(), places = new Map(), containers = new Map();
 
-const containerOf = (file) => { if (!containers.has(file)) containers.set(file, fetchDataFile(folder + file).then(readContainerDirectory)); return containers.get(file); };
+// What could not be loaded is not remembered: "Try again" asks for it afresh.
+const containerOf = (file) => { if (!containers.has(file)) { const loading = fetchDataFile(folder + file).then(readContainerDirectory); containers.set(file, loading); loading.catch(() => containers.delete(file)); } return containers.get(file); };
 // Which tiles a region has: position (18 bits: the digits 4 to 9 of the H3 id), kind (bit 0: small, bit 1: German), and the class of each.
 // The whole list of a region is only needed to read its blocks: the last few are kept (with all of Europe in view it would be 70 MB a
 // worker). What a region's blocks are stays in blocksOf, which all its shapes share.
@@ -50,6 +53,7 @@ async function shapeOf(region) {
     } finally { turnOver(); }
   })();
   regions.set(region, loading); while (regions.size > SHAPES_KEPT) regions.delete(regions.keys().next().value);
+  loading.catch(() => { if (regions.get(region) === loading) regions.delete(region); });
   return loading;
 }
 // The H3 id of a tile: the region's first digits, its own six, and 7 for every digit it does not have.
@@ -101,7 +105,7 @@ async function loadBlock(region, name) {
     block.frame = { high: shape.high, plane: shape.plane };         // all of the shape that sending its tiles needs
     return block;
   })();
-  blocks[name] = loading; loading.then((block) => { if (blocks[name] === loading) blocks[name] = block; }, () => {});
+  blocks[name] = loading; loading.then((block) => { if (blocks[name] === loading) blocks[name] = block; }, () => { if (blocks[name] === loading) delete blocks[name]; });
   return loading;
 }
 function sendTiles(region, name, block) {
@@ -229,20 +233,22 @@ function walksOf(place) { if (!walksKnown.has(place)) { const one = {}; one.read
 self.onmessage = (event) => { const { type, region, classes } = event.data;
   if (type === "walks") { walksOf(event.data.place).resolve(event.data.walks); return; }
   if (type === "place" && event.data.worksOutWalks) { const { place, position, isHome } = event.data; engineReady.then(() => walksFrom(position, isHome)).then((walks) => { walksOf(place).resolve(walks); postMessage({ type: "walks", place, walks }); }, (error) => { walksOf(place).reject(error); postMessage({ type: "failed", text: String(error && error.message || error) }); }); }
+  if (type === "findPicture") { openKeptPicture(openKeptSearches({ version: event.data.version, megabytes: 0 })).read().then((found) => postMessage({ type: "picture", found }, found ? [found.colours.buffer] : [])); return; }
   // Packing needs no engine and does not wait for its turn: behind the work of the next place, the unpacked times of several places would pile up.
   if (type === "pack") { pack(event.data).catch((error) => postMessage({ type: "failed", text: String(error && error.message || error) })); return; }
   if (type === "findKept") { const { name, version } = event.data; kept = kept || openKeptSearches({ version, megabytes: 0 }); kept.find(name).then((found) => postMessage({ type: "kept", name, found })); return; }
   if (type === "start") ({ index, folder } = event.data); if (type === "listRegion") for (const name of classes) blockOf(region, name, !event.data.isOwner).catch(() => {});
-  if (type === "work" || type === "load") for (const name of classes) blockOf(region, name).catch(() => {}); earlier = earlier.then(() => handle(event.data)).catch((error) => postMessage({ type: "failed", text: String(error && error.stack || error) })); };
+  if (type === "work" || type === "load") for (const name of classes) blockOf(region, name).catch(() => {}); earlier = earlier.then(() => handle(event.data)).catch((error) => { console.error(error); postMessage({ type: "failed", text: String(error && error.message || error) }); }); };
+// Asked for again with the next message when it could not be loaded ("Try again" sends one).
+async function startEngine() { engineModule = await WebAssembly.compile((await download(settings.engineFile)).buffer); await freshEngine(); engineIsReady(); postMessage({ type: "started" }); }
 // The memory of an engine only ever grows, up to what the largest file needed: at rest a new one takes its place.
 let engineModule = null;
 async function freshEngine() { engine = (await WebAssembly.instantiate(engineModule, {})).exports; floor = room(16); }
 async function handle(message) {
-  if (message.type === "start") {
-    settings = message;
-    engineModule = await WebAssembly.compile(await (await fetch(message.engineFile)).arrayBuffer()); await freshEngine(); engineIsReady();
-    postMessage({ type: "started" });
-  } else if (message.type === "accessOf") {                          // the walks of one tile, for the search: { region, position, resolution }
+  if (message.type === "start") settings = message;
+  if (!engine) await startEngine();
+  if (message.type === "start") return;
+  if (message.type === "accessOf") {                          // the walks of one tile, for the search: { region, position, resolution }
     const shape = await shapeOf(message.region); let found = null;
     for (const [position, resolution] of message.candidates) {
       const number = shape.positions.indexOf(position); if (number < 0 || (shape.kinds[number] & 1 ? 9 : 8) !== resolution) continue;

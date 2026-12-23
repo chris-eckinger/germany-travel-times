@@ -1,0 +1,129 @@
+Timetables of Spain on this map: sources and licences
+
+The files were merged and changed: four sample days (7, 8, 2 and 3 January 2027, some operators on another day nearby or in December 2026), trips given twice
+removed, times that cannot be true repaired, stops put together, travel times calculated from them. The publishers do not endorse this map.
+
+- Renfe Operadora
+  Source: https://ssl.renfe.com/gtransit/Fichero_AV_LD/google_transit.zip
+  Licence: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+- Renfe Operadora
+  Source: https://ssl.renfe.com/ftransit/Fichero_CER_FOMENTO/fomento_transit.zip
+  Licence: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+- Metro Bilbao / Open Data Euskadi
+  Source: https://opendata.euskadi.eus/transport/moveuskadi/metro_bilbao/gtfs_metro_bilbao.zip
+  Licence: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+- Euskotren / Open Data Euskadi
+  Source: https://opendata.euskadi.eus/transport/moveuskadi/euskotren/gtfs_euskotren.zip
+  Licence: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+- Funicular de Artxanda / Open Data Euskadi
+  Source: https://opendata.euskadi.eus/transport/moveuskadi/funicular_artxanda/gtfs_funicular_artxanda.zip
+  Licence: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+- Ferrocarrils de la Generalitat de Catalunya (FGC)
+  Source: https://www.fgc.cat/google/google_transit.zip
+  Licence: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+- Generalitat de Catalunya. Departament de Territori, Habitatge i Transició Ecològica
+  Source: https://analisi.transparenciacatalunya.cat/download/bca2-b4i3/application%2Fzip
+  Licence: Open licence of Catalonia (Llicència oberta d'ús d'informació - Catalunya), https://administraciodigital.gencat.cat/ca/dades/dades-obertes/informacio-practica/llicencies/
+  Last update of the data: 21 December 2026
+- Bizkaibus / Open Data Euskadi
+  Source: https://opendata.euskadi.eus/transport/moveuskadi/bizkaibus/gtfs_bizkaibus.zip
+  Licence: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+- Bilbobus / Open Data Euskadi
+  Source: https://opendata.euskadi.eus/transport/moveuskadi/bilbobus/gtfs_bilbobus.zip
+  Licence: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+- Kbus / Open Data Euskadi
+  Source: https://opendata.euskadi.eus/transport/moveuskadi/kbus/gtfs_kbus.zip
+  Licence: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+- EtxeBarriBus / Open Data Euskadi
+  Source: https://opendata.euskadi.eus/transport/moveuskadi/etxebarribus/gtfs_etxebarribus.zip
+  Licence: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+- Bermibusa / Open Data Euskadi
+  Source: https://opendata.euskadi.eus/transport/moveuskadi/bermibusa/gtfs_bermibusa.zip
+  Licence: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+- Ayuntamiento de Erandio / Open Data Euskadi
+  Source: https://opendata.euskadi.eus/transport/moveuskadi/erandio_busa/gtfs_erandio_busa.zip
+  Licence: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+- Ayuntamiento de Leioa / Open Data Euskadi
+  Source: https://opendata.euskadi.eus/transport/moveuskadi/lejoan_busa/gtfs_lejoan_busa.zip
+  Licence: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+- Autobuses La Unión / Open Data Euskadi
+  Source: https://opendata.euskadi.eus/transport/moveuskadi/la_union/gtfs_la_union.zip
+  Licence: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+- Alavabus / Open Data Euskadi
+  Source: https://opendata.euskadi.eus/transport/moveuskadi/alavabus/gtfs_alavabus.zip
+  Licence: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+- TUVISA (Transportes Urbanos de Vitoria) / Open Data Euskadi
+  Source: https://opendata.euskadi.eus/transport/moveuskadi/tuvisa/gtfs_tuvisa.zip
+  Licence: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+- Dbus (Donostiabus) / Open Data Euskadi
+  Source: https://opendata.euskadi.eus/transport/moveuskadi/dbus/gtfs_dbus.zip
+  Licence: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+- Auif Irunbus / Open Data Euskadi
+  Source: https://opendata.euskadi.eus/transport/moveuskadi/irunbus/gtfs_irunbus.zip
+  Licence: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+- Xorrola / Open Data Euskadi
+  Source: https://opendata.euskadi.eus/transport/moveuskadi/oiartzun/gtfs_xorrola_oiartzun.zip
+  Licence: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+- Tolosaldea / Open Data Euskadi
+  Source: https://opendata.euskadi.eus/transport/moveuskadi/lurraldebus/tolosaldea/gtfs_tolosaldea.zip
+  Licence: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+- Lurraldebus / Open Data Euskadi
+  Source: https://opendata.euskadi.eus/transport/moveuskadi/zarauzko_hiribusa/gtfs_zarauzko_hiribusa.zip
+  Licence: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+- Ekialdebus / Open Data Euskadi
+  Source: https://opendata.euskadi.eus/transport/moveuskadi/lurraldebus/ekialdebus/gtfs_ekialdebus.zip
+  Licence: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+- Goierrialdea / Open Data Euskadi
+  Source: https://opendata.euskadi.eus/transport/moveuskadi/lurraldebus/goierrialdea/gtfs_goierrialdea.zip
+  Licence: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+- Lurraldebus / Open Data Euskadi
+  Source: https://opendata.euskadi.eus/transport/moveuskadi/arrasate/gtfs_arrasate.zip
+  Licence: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+- Lurraldebus / Open Data Euskadi
+  Source: https://opendata.euskadi.eus/transport/moveuskadi/hernaniko_hiribusa/gtfs_hernaniko_hiribusa.zip
+  Licence: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+- Lurraldebus / Open Data Euskadi
+  Source: https://opendata.euskadi.eus/transport/moveuskadi/eibar/gtfs_udalbus_eibar.zip
+  Licence: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+- La Guipuzcoana / Open Data Euskadi
+  Source: https://opendata.euskadi.eus/transport/moveuskadi/lurraldebus/guipuzkoana/gtfs_guipuzkoana.zip
+  Licence: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+- Ayuntamiento de Oñati / Open Data Euskadi
+  Source: https://opendata.euskadi.eus/transport/moveuskadi/onati/gtfs_onati.zip
+  Licence: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+- Euskotren / Open Data Euskadi
+  Source: https://opendata.euskadi.eus/transport/moveuskadi/lurraldebus/euskotren_bus/gtfs_euskotren_bus.zip
+  Licence: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+- Lurraldebus / Open Data Euskadi
+  Source: https://opendata.euskadi.eus/transport/moveuskadi/lurraldebus/tbh/gtfs_tbh.zip
+  Licence: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+- Ayuntamiento de Tolosa / Open Data Euskadi
+  Source: https://opendata.euskadi.eus/transport/moveuskadi/lurraldebus/tolosa/gtfs_tolosa.zip
+  Licence: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+- Lurraldebus / Open Data Euskadi
+  Source: https://opendata.euskadi.eus/transport/moveuskadi/errenteria/gtfs_errenteriako_urbanoa.zip
+  Licence: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+- Lurraldebus / Open Data Euskadi
+  Source: https://opendata.euskadi.eus/transport/moveuskadi/muittu_manttangorri_lasarte/gtfs_muittu_manttangorri_lasarte.zip
+  Licence: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+- Transportes Pesa / Open Data Euskadi
+  Source: https://opendata.euskadi.eus/transport/moveuskadi/lurraldebus/pesa/gtfs_pesa.zip
+  Licence: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+- Gobierno de Navarra
+  Source: https://administracionelectronica.navarra.es/AccesoFicheros/DownloadFile.aspx?codigoAcceso=OpenData&fichero=TransporteInterurbano/gtfs.zip
+  Licence: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+- Empresa Malagueña de Transportes (EMT Málaga)
+  Source: https://gtfs.emtmalaga.es/GTFS/google_transit.zip
+  Licence: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+- EMT Ayuntamiento Valencia
+  Source: https://opendata.vlci.valencia.es/dataset/ab058cf8-ad3e-4d9c-ac89-0c6367ecf351/resource/c81b69e6-c082-44dc-acc6-66fc417b4e66/download/google_transit.zip
+  Licence: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+- Generalitat Valenciana
+  Source: https://gvinterbus.gva.es/estatico/gtfs.zip
+  Licence: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+- TIB Transports de les Illes Balears - CTM Consorcio de Transportes de Mallorca
+  Source: https://www.tib.org/documents/20124/478141/ctm-mallorca-es.zip
+  Licence: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+
+Large stations: numbers of platforms from OpenStreetMap, © OpenStreetMap contributors, ODbL 1.0, https://www.openstreetmap.org/copyright
+Walking paths: OpenStreetMap, as above. The walking tables are a derived database, offered under the ODbL 1.0, https://opendatacommons.org/licenses/odbl/1-0/
