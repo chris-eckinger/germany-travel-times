@@ -53,15 +53,14 @@ The country stands in 111,715 larger tiles and 288,953 finer ones (where at leas
 - **Rules of the walking tables** (`walking/check_tables.py`): the only complaint is "centre of tile", because that check expects the larger tiles and the finer ones are smaller.
 - **Service days** (`prep/verify_outputs.py`): times and numbers agree with the database on all four days. Its comparison of the German ticket was left out, because it does not apply to another country.
 - **Trip facts:** one row per trip on all four days. **Border strip:** unpacks again (6.0 million nodes, 6.3 million edges).
+- **D-Ticket stops**, read in the tariff on 23 December 2026: the conditions of the Deutschlandtarifverbund (June 2025, section 3.2, the edition the page of Deutsche Bahn links on that day) name Zittau – Hradek nad Nisou, Bärenstein – Vejprty and Seifhennersdorf – Varnsdorf – Zittau, regional trains, and nothing else in Czechia. For the last two sections the column with the operator is empty.
+- **Joined border trains** (`checks/countries_seams.py germany czechia`): all of the final links read, four days; no two different trains joined. The night train Berlin–Wien stands 117 minutes at Břeclav; the German timetable says so itself.
 
 ## Gaps and limits
 
 - **The rail file itself ends every train at or near the border station.** Nothing was cut here, but trains to Berlin, Vienna or Bratislava have no stops abroad. They can only be joined at the border station, by train number and time.
 - Many bus trips run only when ordered in advance; they count as normal trips.
 - Some German lines near the border are in the bus file (from DELFI). When Germany is joined they are there twice, and one copy has to go.
-
-- **D-Ticket stops**, read in the tariff on 23 December 2026: the conditions of the Deutschlandtarifverbund (June 2025, section 3.2, the edition the page of Deutsche Bahn links on that day) name Zittau – Hradek nad Nisou, Bärenstein – Vejprty and Seifhennersdorf – Varnsdorf – Zittau, regional trains, and nothing else in Czechia. For the last two sections the column with the operator is empty.
-- **Joined border trains** (`checks/countries_seams.py germany czechia`): all of the final links read, four days; no two different trains joined. The night train Berlin–Wien stands 117 minutes at Břeclav; the German timetable says so itself.
 
 ## Not checked
 
