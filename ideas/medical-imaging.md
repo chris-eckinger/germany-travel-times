@@ -21,6 +21,7 @@
 | 5i | **The way home, minute by minute:** one row per person, across it the minute the meeting ends | method, suggestion | the right minute saves the group of 47 in Göttingen 14 to 21 minutes a head against ending on the full hour, for nothing; in six towns 0 to 41; not tried with visitors |
 | 5j | **"Half an hour less for this one":** a direct wish instead of a weight | method, suggestion | counting one person double changes nothing for them in 44% of groups of 5, 70% of 10, 91% of 20; the wish does what it says and names its price; not tried with visitors |
 | 5k | **Hear the map:** a pulse that is high and quick where it is near, low and slow where it is far | method, trial page | runs by finger, mouse and arrow keys, no errors; nobody has listened yet |
+| 5l | **Late for its distance:** what is surprisingly near, what surprisingly far? | method, suggestion | from Göttingen München is reached 2 h 44 sooner than usual for its distance, Prüm in the Eifel 3 h 42 later; 71% of this belongs to the region, whatever the start; not tried with visitors |
 | 6 | Few hours, few numbers, average body, double reading | methods | four failures or near misses, below |
 
 Unless noted: Germany, Monday-Thursday, "Overall" without the night, colours = the page's steps, every 81st tile (19,989).
@@ -559,8 +560,43 @@ People who cannot see got a good picture of simple maps by sound: 20 blind and 1
 
 **Sources:** the two on oxygen from PubMed, abstracts; the one on maps from OpenAlex, abstract.
 
+## 5l. Late for its distance
+
+**Principle.** After a stroke it says little when the blood arrives at a spot; everything far from the heart gets it later. What counts is where it arrives *later than it should*. So the scan is shown as a map of delay.
+
+**Here (method, a suggestion).** "Should" is what is usual: the middle time of all inhabited tiles at about the same distance from the start (`late_for_distance.py`; "Overall", Monday-Thursday, every 81st tile).
+
+![From Göttingen: minutes, and minutes later or sooner than usual for the distance](medical-imaging/late.png)
+
+| From Göttingen to (tiles within 8 km) | Minutes | Against usual for the distance |
+|---|---|---|
+| München | 287 | **164 sooner** |
+| Hamburg | 165 | 127 sooner |
+| Frankfurt | 165 | 98 sooner |
+| Berlin | 265 | 63 sooner |
+| Köln | 259 | 34 sooner |
+| Dresden | 312 | 24 sooner |
+| Trier | 418 | 44 later |
+| Freyung (Bavarian Forest) | 523 | 70 later |
+| Prüm (Eifel) | 578 | 222 later |
+
+- The ordinary map mostly says "far is far": distance alone explains 55% of the differences. This one takes that away and leaves the surprise.
+- **The surprise belongs mostly to the region, not to the start** (`late_everywhere.py`, 94 starts): 71% of it is the same from everywhere, and any one start agrees with the mean of the others at 0.85 (0.70 to 0.91). So one single picture of Germany, good for every start, shows most of it.
+- 17% of the inhabited tiles are more than an hour late from everywhere; 6% of the residents live there. Tiles with 200 residents or more are 45 minutes early, those under 10 residents 25 late.
+
+**In the page** the small form is a sentence on the card, from values that are there already: "2 h 44 nearer than usual at this distance". A map of its own could be a switch, but it needs explaining.
+
+**Where it breaks down**
+- "Usual" counts tiles, not people, so cities look good by themselves: most tiles are country. Counted by residents they would stand out less.
+- Usual for Germany is not usual elsewhere; near a border or the sea the ring of equal distance is cut short.
+- In medicine the borders between "late" and "too late" [differ from program to program](https://doi.org/10.3390/diagnostics16121831). Here too any limit such as "one hour" is our choice.
+- Red can hurt: nobody likes to read that their home is badly served. Neutral words and colours.
+
+**Source** (from PubMed, abstract): the review of 2026 linked above. One search in Chinese found two clinical studies that use the same delay maps, nothing new for us.
+
 ## 6. Tried and dropped
 
+- **One number between average and longest trip** (`equal_dose.py`; "equivalent uniform dose" in radiotherapy, the power mean). Works, but is no news: `ideas/fair-division.md` (section 3) has shown that squaring leads to nearly the same places as "Short and fair". Left over: for large groups squaring does little (20 people: 10% of what is possible for the longest trip), the fourth power more (58%, for 15 minutes on average).
 - **The few hours that differ** (`hours_that_differ.py`). Films of a swallowed camera are condensed to the few pictures that matter: 10 instead of 58 minutes, with 93% of the findings kept ([2025](https://doi.org/10.1016/j.ijmedinf.2025.105792), PubMed, abstract). Are there a few hours that stand for the whole day? No: two hours (7 and 20 h) still leave 28% of the tiles in another colour, five hours 19%. From one hour to the next 16 to 33% change, least from 6 to 11 h, most in the evening and at night. Left over: the map has a day face and an evening face, and the change lies between 16 and 19 h.
 
 - **A line laid out straight** (`straight_line.py`). Radiologists lay a winding vessel out straight to see its whole length at once. Tried with Göttingen-Munich, 70 km on both sides: nothing is seen that the map hides, and every bend tears a hole on the outside and presses whole regions into one stripe on the inside. A vessel lies in tissue nobody needs to look at; here the land beside the line is the point. Left over: 5 km beside the line cost about 20 minutes, 10 to 20 km about 50. Sources (PubMed, abstracts): [Curved surface reformation](https://doi.org/10.1109/TVCG.2013.215), [two linked views](https://doi.org/10.1007/s11548-010-0534-4).
@@ -627,7 +663,8 @@ Searched in English, Chinese (few-view CT with an earlier picture as the base: f
 | Doubt shown to doctors; wording | second round, three full texts or their main parts, rest abstracts | one plain mark rather than shading; doubt maps mislead |
 | Ultrasound | second round, abstracts | M-mode: idea 5i. Laying several views on top of each other is what corrected idea 5g |
 | Triage | one search | hints only |
-| Radiotherapy planning | first round, titles and abstracts, English and one German thesis | idea 5j. Open: equivalent uniform dose (one number between mean and longest) |
+| Radiotherapy planning | first round, titles and abstracts, English and one German thesis | idea 5j; equivalent uniform dose known already (6) |
+| Perfusion, stroke | one review, two Chinese abstracts | idea 5l |
 | Sounds of devices | first round, abstracts | idea 5k |
 | Capsule endoscopy | one round, abstracts; one search in Chinese without a hit | few hours do not stand for the day (6) |
 | Nerve paths (tractography) | abstracts | ideas 5g and 5h |
