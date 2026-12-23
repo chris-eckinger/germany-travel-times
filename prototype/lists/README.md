@@ -56,7 +56,7 @@ At a phone's speed, imitated: the whole browser on a quarter of one processor co
 ## Checked
 
 - The sums and the hours without a connection against the page's own calculation, for the list of 7, all tiles: "to" on a weekday, "to" on Friday, "from" on Saturday, and with the D-Ticket "from" on a weekday and "to" on Friday; and for the list of 49 "from" on a weekday. 165,675,096 sums each, none different.
-- The values shown, for the list of 49 ("from", weekday) and the list of 7 (the same with the D-Ticket), five choices of hours, all tiles: no tile wrongly blank or wrongly not blank. When only one hour is counted, 96.2 to 98.3% of the values are in the right colour step, the largest error is 64 minutes.
+- The values shown, for the list of 49 ("from", weekday) and the list of 7 (the same with the D-Ticket), five choices of hours, all tiles: no tile wrongly blank or wrongly not blank. When only one hour is counted, 96.2 to 98.3% of the values are in the right colour step, the largest error is 64 minutes. Wish of the lead for the page: when a visitor counts one single hour, show the file's values and then calculate the list exactly, if that is simple to build.
 - Two runs made the same files, byte for byte (12 files, weekday, all trains, before the walks of the D-Ticket were added).
 - Chromium: five views, every region and class came back. A file with one changed bit is refused. Walks that were changed are refused, or change nothing because the tiles are blank or the walks are longer than 4.5 hours, which is where the file stops counting them.
 
