@@ -105,6 +105,9 @@ matched_first[link["same_first"]] = True
 
 def read_all(folder):
     parts = [read_tiles_part(path) for path in sorted(glob.glob(f"{folder}/tiles-*.bin"))]
+    if not parts:                       # two countries across the sea: no tile takes part
+        empty = {name: np.zeros(0, dtype=kind) for name, kind in (("h3", "<u8"), ("latitude_e7", "<i4"), ("longitude_e7", "<i4"), ("access_station", "<u4"), ("access_seconds", "<u2"), ("access_kind", "<u1"), ("snap_metres", "<u2"), ("tile", "<i8"))}
+        return dict(empty, offsets=np.zeros(1, dtype=np.int64))
     before = np.cumsum([0] + [len(part["access_station"]) for part in parts])
     offsets = np.concatenate([part["access_offsets"][:-1].astype(np.int64) + start for part, start in zip(parts, before)] + [before[-1:]])
     joined = {name: np.concatenate([part[name] for part in parts]) for name in ("h3", "latitude_e7", "longitude_e7", "access_station", "access_seconds", "access_kind", "snap_metres")}

@@ -16,6 +16,7 @@ partners=$(python3 -I -c "
 import json
 every = json.load(open('countries.json'))['neighbours']; names = list(every)
 print(*[name for name in ['germany'] + names[:names.index('$country')] if name in every['$country'].get('links', ['germany'])])")
+partners=${PARTNERS:-$partners}          # to build only some of its links anew
 built_of() { [ "$1" = germany ] && echo data/built/native || echo "data/$1/built"; }
 feed_of() { local feed=data/$1/work/feed.duckdb; [ "$1" != germany ] || feed=data/work/feed.duckdb; [ -e "$feed" ] && echo "$feed" || echo -; }     # -: delivered finished, with its trip facts
 graph_of() { [ "$1" = germany ] && echo data/osm/walk_graph || echo "data/$1/work/walk_graph"; }
