@@ -127,7 +127,7 @@ def compare(task):
     with tempfile.TemporaryDirectory() as folder:
         a = load(folder, old, paths, country, kind); b = load(folder, new, {"stations": f"country-data/{country}/built/stations.bin", kind: f"country-data/{country}/built/service-day-{kind}.bin"}, country, kind)
     if a is None or b is None: return country, kind, None
-    return country, kind, (len(once(a)), len(once(b)), odd_dates(kind, b["dates"]), *(lambda kept: (by_area(a, b, kept), by_cause(a, kept)))(still_served(a, b)))
+    return country, kind, (len(once(a)), len(once(b)), odd_dates(kind, b["dates"]), a["dates"], b["dates"], *(lambda kept: (by_area(a, b, kept), by_cause(a, kept)))(still_served(a, b)))
 
 
 def main(old, new, *only):
@@ -137,10 +137,10 @@ def main(old, new, *only):
     if unknown: sys.exit("not among the published countries: " + ", ".join(sorted(unknown)))
     tasks = [(c, k, old, new, files[c]) for c in files if not only or c in only for k in KINDS]
     with Pool(min(3, os.cpu_count() or 1)) as pool: results = pool.map(compare, sorted(tasks, key=lambda t: t[0] != "germany"), chunksize=1)
-    missing, places, causes, change, odd = {}, {}, {}, {}, {}
+    missing, places, causes, change, odd, days = {}, {}, {}, {}, {}, {}
     for country, kind, r in results:
         if r is None: missing.setdefault(country, []).append(kind); continue
-        before, now, dates, area, (trips, calls, cause) = r; change.setdefault(country, []).append((100 * (now / max(1, before) - 1), kind, trips))
+        before, now, dates, was, will, area, (trips, calls, cause) = r; days[country, kind] = was, will; change.setdefault(country, []).append((100 * (now / max(1, before) - 1), kind, trips))
         for lost, x, y, empty, place, what in area: places.setdefault((country, place), []).append((lost, x, y, empty, kind, what))
         for day in dates: odd.setdefault((country, day), []).append(kind)
         if cause: causes.setdefault(country, []).append((calls, kind, cause))
@@ -149,14 +149,15 @@ def main(old, new, *only):
     for i in range(0, len(line), 5): print("  " + "; ".join(line[i:i + 5]))
     if len(change) > len(line): print(f"  {len(change) - len(line)} others: less than 0.05%")
     if missing: print("MISSING in one of the two editions: " + "; ".join(f"{c} ({', '.join(k)})" for c, k in sorted(missing.items())))
-    for (country, day), l in sorted(odd.items()): print(f"WRONG SORT OF DAY, {country}: {' and '.join(l)} takes trips from {day}")
+    for (country, day), l in sorted(odd.items()): print(f"ANOTHER SORT OF DAY, {country}: {' and '.join(l)} with trips from {day}. Fine only if those lines run the same on both")
     for country, l in sorted(causes.items()):
         calls, kind, words = max(l); print(f"LIKELY ONE CAUSE, {country} ({', '.join(k for _, k, _ in sorted(l, key=lambda x: KINDS.index(x[1])))}). Lost most, {kind}: {words}")
     ranked = sorted(places.items(), key=lambda x: -max(v[0] * v[3] for v in x[1]))             # what is really gone first
+    short = lambda dates: "+".join(f"{n // 100 % 100:02d}-{n % 100:02d}" for n in dates)
     if ranked: print(f"PLACES with a clear loss: {len(ranked)}" + (", 14 of them" if len(ranked) > 14 else "") + ". Gone: nothing runs there around that time any more; few gone means fewer trips, or doubles taken out:")
     for (country, place), l in ranked[:14]:
-        lost, x, y, empty, kind, what = max(l); print(f"  {country}, {place}: {x} -> {y} stop calls ({100 * empty:.0f}% gone), {kind}, {what}" + (f"; also {', '.join(k for *_, k, _ in l if k != kind)}" if len(l) > 1 else ""))
-    print("Result: " + ("look at the lines above before publishing. They are hints: a line can also really have ended." if missing or odd or causes or ranked else "nothing to look at."))
+        lost, x, y, empty, kind, what = max(l); print(f"  {country}, {place}: {x} -> {y} stop calls ({100 * empty:.0f}% gone), {kind}, {what}" + (f"; also {', '.join(k for *_, k, _ in l if k != kind)}" if len(l) > 1 else "") + (f"; days {short(days[country, kind][0])} -> {short(days[country, kind][1])}" if days[country, kind][0] != days[country, kind][1] else ""))
+    print("Result: " + ("look at the lines above before publishing. They are hints: a line can really have ended, or the old day was special (Christmas market, football). Look at two or three other days of the source." if missing or odd or causes or ranked else "nothing to look at."))
     return 1 if missing or odd or causes or ranked else 0
 
 

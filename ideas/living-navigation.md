@@ -563,7 +563,7 @@ Europe PMC (about 60 searches in titles and abstracts, each once for the most ci
 
 `measure/homes.py` asks it for homes instead of squares: the best-served stop within 15 minutes on foot, with the real walks of both editions, weighted by residents. At least 90% of the departures are kept by 99.2% of the residents on a weekday and Friday, 98.1% on Saturday, 98.4% on Sunday. No town loses its service unexpectedly.
 
-- Clearly worse and known: Vlotho; the weekend line of Pouch, which also served Holzweißig, Zscherndorf, Mühlbeck and Friedersdorf (about 8,400 residents).
+- Clearly worse and known: Vlotho; the weekend line of Pouch, which also served Holzweißig, Zscherndorf, Mühlbeck and Friedersdorf (about 8,400 residents; later found to have run on 19 and 20 December only, so no loss).
 - New: Bad Grönenbach has no bus on Friday (about 6,100 residents), though the new weekday and both days of the live data have 8. Cause not found.
 - A loss that is a repair: the live data has Bremen's stop "Am Wall" 9 km too far south, in Brinkum.
 
@@ -658,7 +658,9 @@ The trait is exactly the kind of trip the faulty rule took apart, and the places
 
 Faults planted in the weekday of Czechia, the Netherlands and Sweden: found were all circular trips missing, half of the late trips missing and 70% of the trips of an area missing, in all three. Silent, as wanted, when nothing changed or 1% of the trips at random were missing. Missed: all trips with a ride over 90 minutes, in two of three countries (29 and 148 trips). So a fault with few trips can slip through.
 
-**Gains deserve a look too.** France's 14% more on Saturday is real: new towns, and trips that run together with another one are 1.7% of all before and after. Luxembourg's 928 new weekday trips (buses of Esch, Dudelange, Differdange, Rodange) are Saturday's timetable to the minute: weekday and Friday are filled from Saturday, 2 January 2027. Better than none, but no true weekday. No other country fills a weekday from a weekend; the command now says so by itself.
+**Gains deserve a look too.** France's 14% more on Saturday is real: new towns, and trips that run together with another one are 1.7% of all before and after. Luxembourg's 928 new weekday trips (buses of Esch, Dudelange, Differdange, Rodange) are Saturday's timetable to the minute: weekday and Friday are filled from Saturday, 2 January 2027. That looked wrong and is right: the operator runs the same timetable on Saturdays and working days. No other country fills a weekday from a weekend; the command now says so by itself.
+
+**What became of the marks** (looked up in the source by the sessions that build the data). False alarms: Straubing (evening trips on 19 December only), the weekend line of Pouch (19 and 20 December only, probably a Christmas market), Luxembourg. Real: Vlotho (town buses S2, S3 and S5 taken for replacements of S-Bahn trains because of their names) and Bad Grönenbach (missing in the source on one date only; the same fault hit 34 lines on weekdays). So the commonest false alarm is a special day in the OLD edition. The check cannot know that without the source; it now prints the days compared beside each place. Comparing the old day with two or three others of the source would settle it.
 
 **Open.** How map makers match objects between two editions.
 
