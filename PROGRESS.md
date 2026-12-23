@@ -1,8 +1,10 @@
 # Progress
 
+**`docs/` of the branch `claude/common-rebuild` is only for making the region files; never merge it into the live branch: `classic/` keeps today's timetables.**
+
 **Step:** 2 of 4 finished: the places view is live at https://chris-eckinger.github.io/germany-travel-times/ since 20 Dec 2026 (GitHub Pages, this branch, folder `docs/`). Step 1 finished and reviewed 20 Dec 2026.
 
-**Live since 23 December 2026, 19:02 UTC (2e0a2f2):** the new page at the root with "D-Ticket only"; the previous version at `classic/`, which Safari and iPhones get for now. Next: the common state of all countries on the branch `claude/common-rebuild` (timetables done except Finland, Estonia, Latvia and France; links come in one by one).
+**Live since 23 December 2026, evening (b231db8):** the new page at the root with "D-Ticket only", for Safari and iPhones too, with a net that leads to the previous version at `classic/` if the page stops there; quicker first colours. Next: new timetables for all countries on the branch `claude/common-rebuild`.
 
 **Done**
 - Starter unpacked, committed, pushed. Regression check passes here (`cd starter && node checks/engine_regression.mjs`).

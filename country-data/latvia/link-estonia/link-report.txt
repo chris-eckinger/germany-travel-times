@@ -1,0 +1,174 @@
+stations of estonia within 500 m of one of latvia: 44; of latvia: 69
+
+== weekday: trips touching the common stations: estonia 127, latvia 7,267
+  matched trips by line (estonia, latvia): trips, fewest shared stops, most stops of the shorter trip not shared, largest difference in seconds
+    one kept, bus EL74-1 = E7: 4, 9, 0, 0  *
+  seams put together: 0
+  in both feeds, estonia's kept: 4
+  inside the other country and unknown to its own feed, dropped: 0
+  dropped, because the country's own feed does not know them: 0
+  kept, though the other feed does not know them (the trip crosses the border): 16
+       4  estonia's feed, partly inside latvia: bus EL74-1 (Aktsiaselts MK Autobuss)
+       4  estonia's feed, partly inside latvia: bus EL74 (Aktsiaselts MK Autobuss)
+       3  estonia's feed, partly inside latvia: bus 3 (ATG Bussiliinid OÜ)
+       2  estonia's feed, partly inside latvia: rail RE37 (ELRON)
+       2  estonia's feed, partly inside latvia: bus EL76 (Aktsiaselts MK Autobuss)
+       1  estonia's feed, partly inside latvia: bus EL79 (Aktsiaselts MK Autobuss)
+
+== friday: trips touching the common stations: estonia 127, latvia 7,274
+  matched trips by line (estonia, latvia): trips, fewest shared stops, most stops of the shorter trip not shared, largest difference in seconds
+    one kept, bus EL74-1 = E7: 4, 9, 0, 0  *
+  seams put together: 0
+  in both feeds, estonia's kept: 4
+  inside the other country and unknown to its own feed, dropped: 0
+  dropped, because the country's own feed does not know them: 0
+  kept, though the other feed does not know them (the trip crosses the border): 16
+       4  estonia's feed, partly inside latvia: bus EL74-1 (Aktsiaselts MK Autobuss)
+       4  estonia's feed, partly inside latvia: bus EL74 (Aktsiaselts MK Autobuss)
+       3  estonia's feed, partly inside latvia: bus 3 (ATG Bussiliinid OÜ)
+       2  estonia's feed, partly inside latvia: rail RE37 (ELRON)
+       2  estonia's feed, partly inside latvia: bus EL76 (Aktsiaselts MK Autobuss)
+       1  estonia's feed, partly inside latvia: bus EL79 (Aktsiaselts MK Autobuss)
+
+== saturday: trips touching the common stations: estonia 114, latvia 4,421
+  matched trips by line (estonia, latvia): trips, fewest shared stops, most stops of the shorter trip not shared, largest difference in seconds
+    one kept, bus EL74-1 = E7: 4, 9, 0, 0  *
+  seams put together: 0
+  in both feeds, estonia's kept: 4
+  inside the other country and unknown to its own feed, dropped: 0
+  dropped, because the country's own feed does not know them: 0
+  kept, though the other feed does not know them (the trip crosses the border): 16
+       4  estonia's feed, partly inside latvia: bus EL74-1 (Aktsiaselts MK Autobuss)
+       4  estonia's feed, partly inside latvia: bus EL74 (Aktsiaselts MK Autobuss)
+       3  estonia's feed, partly inside latvia: bus 3 (ATG Bussiliinid OÜ)
+       2  estonia's feed, partly inside latvia: rail RE37 (ELRON)
+       2  estonia's feed, partly inside latvia: bus EL76 (Aktsiaselts MK Autobuss)
+       1  estonia's feed, partly inside latvia: bus EL79 (Aktsiaselts MK Autobuss)
+
+== sunday: trips touching the common stations: estonia 92, latvia 4,282
+  matched trips by line (estonia, latvia): trips, fewest shared stops, most stops of the shorter trip not shared, largest difference in seconds
+    one kept, bus EL74-1 = E7: 4, 9, 0, 0  *
+  seams put together: 0
+  in both feeds, estonia's kept: 4
+  inside the other country and unknown to its own feed, dropped: 0
+  dropped, because the country's own feed does not know them: 0
+  kept, though the other feed does not know them (the trip crosses the border): 15
+       4  estonia's feed, partly inside latvia: bus EL74-1 (Aktsiaselts MK Autobuss)
+       3  estonia's feed, partly inside latvia: bus 3 (ATG Bussiliinid OÜ)
+       3  estonia's feed, partly inside latvia: bus EL74 (Aktsiaselts MK Autobuss)
+       2  estonia's feed, partly inside latvia: rail RE37 (ELRON)
+       2  estonia's feed, partly inside latvia: bus EL76 (Aktsiaselts MK Autobuss)
+       1  estonia's feed, partly inside latvia: bus EL79 (Aktsiaselts MK Autobuss)
+
+seconds between the two halves at a seam: 
+
+the same station in both countries: 30
+   154 m  Tirdzniecibas centrs  =  Tirdzniecības centrs  (8 trips in common)
+   113 m  Cesis  =  Cēsis  (name and place)
+   113 m  Darznieciba  =  Dārzniecība  (16 trips in common)
+    84 m  Vidusskola  =  Vidusskola  (8 trips in common)
+    73 m  Plavas  =  Pļavas  (8 trips in common)
+    62 m  Stacija  =  Stacija  (16 trips in common)
+    61 m  Riia raudteejaam  =  Rīga  (name and place)
+    58 m  Meža kapi  =  Meža kapi  (name and place)
+    55 m  Tirdzniecibas centrs  =  Tirdzniecības centrs  (8 trips in common)
+    55 m  Sigulda  =  Sigulda  (name and place)
+    53 m  Valmiera  =  Valmiera  (name and place)
+    43 m  Parka iela  =  Parka iela  (name and place)
+    42 m  Kultūras nams  =  Kultūras nams  (name and place)
+    39 m  Stadions  =  Stadions  (name and place)
+    35 m  Lauktehnika  =  Lauktehnika  (name and place)
+    35 m  Mikrorajons  =  Mikrorajons  (name and place)
+    33 m  Zemitāni  =  Zemitāni  (name and place)
+    27 m  Burtnieku iela  =  Burtnieku iela  (name and place)
+    22 m  Slimnīca  =  Slimnīca  (name and place)
+    21 m  Raina iela  =  Raiņa iela  (name and place)
+    15 m  Kuiviži  =  Kuiviži  (16 trips in common)
+    11 m  Škunmeži  =  Šķūņmeži  (8 trips in common)
+    10 m  Pamatskola  =  Pamatskola  (name and place)
+    10 m  Blaumaņa iela  =  Blaumaņa iela  (name and place)
+    10 m  Valga  =  Valga  (name and place)
+     8 m  Ainaži  =  Ainaži  (16 trips in common)
+     7 m  Zemgales iela  =  Zemgales iela  (name and place)
+     6 m  SEB banka  =  SEB banka  (name and place)
+     4 m  Beverīnas iela  =  Beverīnas iela  (name and place)
+     2 m  Salacgriva  =  Salacgrīva  (16 trips in common)
+
+stops without a partner, inside the other country or in one without a file, with stops of the other file near them: 4
+
+== weekday: stays although the other file has it too, because a ride inside its own country would be lost: 4
+     4  latvia's feed: bus E7 (AS MK Autobuss)
+        for example E7: Salacgriva 9:30 > Plavas 9:40
+
+== friday: stays although the other file has it too, because a ride inside its own country would be lost: 4
+     4  latvia's feed: bus E7 (AS MK Autobuss)
+        for example E7: Salacgriva 9:30 > Plavas 9:40
+
+== saturday: stays although the other file has it too, because a ride inside its own country would be lost: 4
+     4  latvia's feed: bus E7 (AS MK Autobuss)
+        for example E7: Salacgriva 9:30 > Plavas 9:40
+
+== sunday: stays although the other file has it too, because a ride inside its own country would be lost: 4
+     4  latvia's feed: bus E7 (AS MK Autobuss)
+        for example E7: Salacgriva 9:30 > Plavas 9:40
+
+== weekday: trips per border section, both directions (estonia's feed, latvia's feed, joined)
+  bus      6    0     6   Brivibas Iela - Ikla piiripunkt
+  bus     14    0    14   Ikla - Stacija
+  bus      6    0     6   Konnaoja - Valkas autoosta (Rigas tänaval)
+  rail     0    4     4   Lugaži - Valga
+  rail     2    0     2   Valga - Valmiera
+== weekday: doubtful, 10
+  other bus number, kept apart: estonia 3 (ATG Bussiliinid OÜ) Jaama 13:10 > Jaama 14:10 | latvia 3034 (SIA VTU Valmiera) Valkas AO 12:50 > Valkas AO 13:40
+  other bus number, kept apart: estonia 20K (GoBus AS) Valga bussijaam 14:10 > Tõrva 16:15 | latvia 3033 (SIA VTU Valmiera) Valkas AO 13:45 > Valkas AO 14:12
+  other bus number, kept apart: estonia 3 (ATG Bussiliinid OÜ) Jaama 13:10 > Jaama 14:10 | latvia 3033 (SIA VTU Valmiera) Valkas AO 13:45 > Valkas AO 14:12
+  other bus number, kept apart: estonia 2 (ATG Bussiliinid OÜ) Tolli 16:48 > Tolli 17:59 | latvia 3033 (SIA VTU Valmiera) Valkas AO 16:35 > Valkas AO 16:56
+  other bus number, kept apart: estonia 1 (ATG Bussiliinid OÜ) Tolli 16:01 > Rükkeli 17:04 | latvia 3033 (SIA VTU Valmiera) Valkas AO 16:35 > Valkas AO 16:56
+  other bus number, kept apart: estonia 2 (ATG Bussiliinid OÜ) Tolli 5:53 > Rükkeli 7:09 | latvia 3033 (SIA VTU Valmiera) Valkas AO 6:15 > Valkas AO 6:36
+  other bus number, kept apart: estonia 1 (ATG Bussiliinid OÜ) Tolli 8:39 > Rükkeli 9:43 | latvia 3033 (SIA VTU Valmiera) Valkas AO 8:50 > Valkas AO 9:37
+  other bus number, kept apart: estonia 20B (GoBus AS) Taagepera 7:00 > Valga bussijaam 8:15 | latvia 3033 (SIA VTU Valmiera) Valkas AO 7:50 > Valkas AO 8:11
+  300 s between, longer than a seam: latvia ? (Vivi) Ogre 6:00 > Rīga 6:40 | estonia RE37 (ELRON) Riia raudteejaam 6:45 > Tallinn 12:35
+  other kind of train, 60 s between, not joined: latvia ? (Vivi) Tukums I 5:40 > Rīga 6:44 | estonia RE37 (ELRON) Riia raudteejaam 6:45 > Tallinn 12:35
+== weekday: 0 joined trips with 0 hops take the place of 0 trips of estonia and 0 of latvia; 0 hops not covered; places where the joined trip changes station 0; 784 bytes
+
+== friday: trips per border section, both directions (estonia's feed, latvia's feed, joined)
+  bus      6    0     6   Brivibas Iela - Ikla piiripunkt
+  bus     14    0    14   Ikla - Stacija
+  bus      6    0     6   Konnaoja - Valkas autoosta (Rigas tänaval)
+  rail     0    4     4   Lugaži - Valga
+  rail     2    0     2   Valga - Valmiera
+== friday: doubtful, 8
+  other bus number, kept apart: estonia 3 (ATG Bussiliinid OÜ) Jaama 13:10 > Jaama 14:10 | latvia 3034 (SIA VTU Valmiera) Valkas AO 12:50 > Valkas AO 13:40
+  other bus number, kept apart: estonia 20K (GoBus AS) Valga bussijaam 14:10 > Tõrva 16:15 | latvia 3033 (SIA VTU Valmiera) Valkas AO 13:45 > Valkas AO 14:12
+  other bus number, kept apart: estonia 3 (ATG Bussiliinid OÜ) Jaama 13:10 > Jaama 14:10 | latvia 3033 (SIA VTU Valmiera) Valkas AO 13:45 > Valkas AO 14:12
+  other bus number, kept apart: estonia 2 (ATG Bussiliinid OÜ) Tolli 5:53 > Rükkeli 7:09 | latvia 3033 (SIA VTU Valmiera) Valkas AO 6:15 > Valkas AO 6:36
+  other bus number, kept apart: estonia 1 (ATG Bussiliinid OÜ) Tolli 8:39 > Rükkeli 9:43 | latvia 3033 (SIA VTU Valmiera) Valkas AO 8:50 > Valkas AO 9:37
+  other bus number, kept apart: estonia 20B (GoBus AS) Taagepera 7:00 > Valga bussijaam 8:15 | latvia 3033 (SIA VTU Valmiera) Valkas AO 7:50 > Valkas AO 8:11
+  300 s between, longer than a seam: latvia ? (Vivi) Ogre 6:00 > Rīga 6:40 | estonia RE37 (ELRON) Riia raudteejaam 6:45 > Tallinn 12:35
+  other kind of train, 60 s between, not joined: latvia ? (Vivi) Tukums I 5:40 > Rīga 6:44 | estonia RE37 (ELRON) Riia raudteejaam 6:45 > Tallinn 12:35
+== friday: 0 joined trips with 0 hops take the place of 0 trips of estonia and 0 of latvia; 0 hops not covered; places where the joined trip changes station 0; 784 bytes
+
+== saturday: trips per border section, both directions (estonia's feed, latvia's feed, joined)
+  bus      6    0     6   Brivibas Iela - Ikla piiripunkt
+  bus     14    0    14   Ikla - Stacija
+  bus      6    0     6   Konnaoja - Valkas autoosta (Rigas tänaval)
+  rail     0    6     6   Lugaži - Valga
+  rail     2    0     2   Valga - Valmiera
+== saturday: doubtful, 3
+  other bus number, kept apart: estonia 3 (ATG Bussiliinid OÜ) Jaama 13:10 > Jaama 14:10 | latvia 3034 (SIA VTU Valmiera) Valkas AO 12:50 > Valkas AO 13:40
+  other bus number, kept apart: estonia 1 (ATG Bussiliinid OÜ) Tolli 8:39 > Rükkeli 9:43 | latvia 3033 (SIA VTU Valmiera) Valkas AO 8:50 > Valkas AO 9:37
+  other kind of train, 60 s between, not joined: latvia ? (Vivi) Tukums I 5:40 > Rīga 6:44 | estonia RE37 (ELRON) Riia raudteejaam 6:45 > Tallinn 12:35
+== saturday: 0 joined trips with 0 hops take the place of 0 trips of estonia and 0 of latvia; 0 hops not covered; places where the joined trip changes station 0; 784 bytes
+
+== sunday: trips per border section, both directions (estonia's feed, latvia's feed, joined)
+  bus      5    0     5   Brivibas Iela - Ikla piiripunkt
+  bus     13    0    13   Ikla - Stacija
+  bus      6    0     6   Konnaoja - Valkas autoosta (Rigas tänaval)
+  rail     0    6     6   Lugaži - Valga
+  rail     2    0     2   Valga - Valmiera
+== sunday: doubtful, 4
+  other bus number, kept apart: estonia 3 (ATG Bussiliinid OÜ) Jaama 13:10 > Jaama 14:10 | latvia 3034 (SIA VTU Valmiera) Valkas AO 12:50 > Valkas AO 13:40
+  other bus number, kept apart: estonia 1 (ATG Bussiliinid OÜ) Tolli 8:39 > Rükkeli 9:43 | latvia 3033 (SIA VTU Valmiera) Valkas AO 8:50 > Valkas AO 9:37
+  other bus number, kept apart: estonia 20E (GoBus AS) Tõrva 7:00 > Valga bussijaam 8:15 | latvia 3033 (SIA VTU Valmiera) Valkas AO 7:50 > Valkas AO 8:11
+  other kind of train, 60 s between, not joined: latvia ? (Vivi) Tukums I 5:40 > Rīga 6:44 | estonia RE37 (ELRON) Riia raudteejaam 6:45 > Tallinn 12:35
+== sunday: 0 joined trips with 0 hops take the place of 0 trips of estonia and 0 of latvia; 0 hops not covered; places where the joined trip changes station 0; 784 bytes

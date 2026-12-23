@@ -1,0 +1,1409 @@
+stations of sweden within 500 m of one of norway: 458; of norway: 332
+
+== weekday: trips touching the common stations: sweden 54,916, norway 14,631
+  matched trips by line (sweden, norway): trips, fewest shared stops, most stops of the shorter trip not shared, largest difference in seconds
+    one kept, bus 111 = 111: 16, 9, 2, 120
+    one kept, bus 13011 = R71: 1, 8, 0, 0  *
+    one kept, bus 13013 = R71: 1, 5, 0, 0  *
+    one kept, bus 13021 = R71: 1, 8, 0, 0  *
+    one kept, bus 13023 = R71: 1, 5, 0, 0  *
+    one kept, bus 13051 = R71: 1, 8, 0, 0  *
+    one kept, bus 13053 = R71: 1, 5, 0, 0  *
+    one kept, bus 13061 = R71: 1, 8, 0, 0  *
+    one kept, bus 13063 = R71: 1, 5, 0, 0  *
+    one kept, bus 201 = 200: 1, 8, 0, 0  *
+    one kept, bus 202 = 200: 1, 8, 0, 0  *
+    one kept, bus 203 = 200: 1, 8, 0, 0  *
+    one kept, bus 204 = 200: 1, 8, 0, 0  *
+    one kept, bus 205 = 200: 1, 8, 0, 0  *
+    one kept, bus 206 = 200: 1, 8, 0, 0  *
+    one kept, bus 401 = 400: 1, 6, 0, 0  *
+    one kept, bus 402 = 400: 1, 4, 0, 0  *
+    one kept, bus 403 = 400: 1, 6, 0, 0  *
+    one kept, bus 404 = 400: 1, 4, 0, 0  *
+    one kept, bus 405 = 400: 1, 8, 0, 0  *
+    one kept, bus 406 = 400: 1, 4, 0, 0  *
+    one kept, bus 407 = 400: 1, 9, 0, 0  *
+    one kept, bus 408 = 400: 1, 8, 0, 0  *
+    one kept, bus 409 = 400: 1, 8, 0, 0  *
+    one kept, bus 410 = 400: 1, 8, 0, 0  *
+    one kept, bus 411 = 400: 1, 8, 0, 0  *
+    one kept, bus 412 = 400: 1, 8, 0, 0  *
+    one kept, bus 413 = 400: 1, 7, 0, 0  *
+    one kept, bus 414 = 400: 1, 9, 0, 0  *
+    one kept, bus 415 = 400: 1, 4, 0, 0  *
+    one kept, bus 416 = 400: 1, 9, 0, 0  *
+    one kept, bus 417 = 400: 1, 4, 0, 0  *
+    one kept, bus 418 = 400: 1, 6, 0, 0  *
+    one kept, bus 420 = 400: 1, 6, 0, 0  *
+    one kept, bus 421 = 400: 1, 4, 0, 0  *
+    one kept, bus 600 = 600: 3, 10, 0, 60
+    one kept, bus 602 = 600: 1, 7, 0, 0  *
+    one kept, bus 603 = 600: 1, 10, 0, 0  *
+    one kept, bus 604 = 600: 1, 11, 0, 0  *
+    one kept, bus 605 = 600: 1, 10, 0, 0  *
+    one kept, bus 606 = 600: 1, 5, 0, 0  *
+    one kept, bus 613 = 600: 1, 5, 0, 0  *
+    one kept, bus 613 = 613: 7, 4, 3, 300
+    one kept, bus 619 = 600: 1, 5, 0, 0  *
+    one kept, bus 622 = 600: 1, 5, 0, 0  *
+    one kept, bus 627 = 600: 1, 5, 0, 0  *
+    one kept, bus 628 = 600: 1, 5, 0, 0  *
+    one kept, bus 630 = 600: 1, 7, 0, 0  *
+    one kept, bus 633 = 600: 1, 4, 0, 0  *
+    one kept, bus 642 = 600: 1, 8, 0, 0  *
+    one kept, bus 653 = 600: 1, 9, 0, 0  *
+    one kept, bus 654 = 600: 1, 5, 0, 0  *
+    one kept, bus 657 = 600: 1, 8, 0, 0  *
+    one kept, bus 666 = 600: 1, 7, 0, 0  *
+    one kept, bus 675 = 600: 1, 9, 0, 0  *
+    one kept, bus 676 = 600: 1, 11, 0, 0  *
+    one kept, bus 801 = 850: 1, 4, 0, 0  *
+    one kept, bus 803 = 850: 1, 6, 0, 0  *
+    one kept, bus 804 = 850: 1, 5, 0, 0  *
+    one kept, bus 805 = 850: 1, 7, 0, 0  *
+    one kept, bus 809 = 850: 1, 6, 0, 0  *
+    one kept, bus 810 = 850: 1, 8, 0, 0  *
+    one kept, bus 814 = 850: 1, 5, 0, 0  *
+    one kept, bus 820 = 800: 1, 25, 0, 0  *
+    one kept, bus 821 = 800: 1, 25, 0, 0  *
+    one kept, bus 829 = 850: 1, 4, 0, 0  *
+    one kept, bus 830 = 850: 1, 5, 0, 0  *
+    one kept, bus 831 = 850: 1, 5, 0, 0  *
+    one kept, bus 832 = 850: 1, 5, 0, 0  *
+    one kept, bus 842 = 850: 1, 8, 0, 0  *
+    one kept, bus 843 = 850: 1, 6, 0, 0  *
+    one kept, bus 844 = 850: 1, 7, 0, 0  *
+    one kept, bus 847 = 850: 1, 5, 0, 0  *
+    one kept, bus 848 = 850: 1, 5, 0, 0  *
+    one kept, bus 851 = 850: 1, 7, 0, 0  *
+    one kept, bus 852 = 850: 1, 7, 0, 0  *
+    one kept, bus 855 = 850: 1, 5, 0, 0  *
+    one kept, bus 857 = 850: 1, 7, 0, 0  *
+    one kept, bus 858 = 850: 1, 7, 0, 0  *
+    one kept, bus 860 = 850: 1, 7, 0, 0  *
+    one kept, bus 867 = 850: 1, 6, 0, 0  *
+    one kept, bus 868 = 850: 1, 7, 0, 0  *
+    one kept, bus 870 = 850: 1, 4, 0, 0  *
+    one kept, bus 877 = 850: 1, 8, 0, 0  *
+    one kept, bus 883 = 850: 1, 7, 0, 0  *
+    one kept, bus 884 = 850: 1, 6, 0, 0  *
+    one kept, bus 889 = 850: 1, 10, 0, 0  *
+    one kept, bus 890 = 850: 1, 7, 0, 0  *
+    one kept, bus 891 = 850: 1, 8, 0, 0  *
+    one kept, bus 892 = 850: 1, 9, 0, 0  *
+    one kept, bus 895 = 850: 1, 6, 0, 0  *
+    one kept, bus 896 = 850: 1, 5, 0, 0  *
+    one kept, bus 898 = 850: 1, 4, 0, 0  *
+    one kept, bus 9003 = 900: 1, 4, 0, 0  *
+    one kept, bus 9004 = 900: 1, 4, 0, 0  *
+    one kept, bus 9007 = 900: 1, 4, 0, 0  *
+    one kept, bus 9008 = 900: 1, 4, 0, 0  *
+    one kept, bus 9027 = 900: 1, 4, 0, 0  *
+    one kept, bus 9028 = 900: 1, 4, 0, 0  *
+    one kept, rail 1007 = ?: 1, 10, 0, 0  *
+    one kept, rail 1010 = ?: 1, 21, 0, 0  *
+    one kept, rail 1015 = ?: 1, 12, 0, 0  *
+    one kept, rail 1018 = ?: 1, 21, 0, 0  *
+    one kept, rail 1022 = ?: 1, 16, 0, 0  *
+    one kept, rail 1023 = ?: 1, 16, 0, 0  *
+    one kept, rail 1026 = ?: 1, 21, 0, 0  *
+    one kept, rail 1027 = ?: 1, 16, 0, 0  *
+    one kept, rail 1031 = ?: 1, 21, 0, 0  *
+    one kept, rail 1034 = ?: 1, 21, 0, 0  *
+    one kept, rail 1035 = ?: 1, 22, 0, 0  *
+    one kept, rail 1039 = ?: 1, 21, 0, 0  *
+    one kept, rail 1042 = ?: 1, 21, 0, 0  *
+    one kept, rail 1043 = ?: 1, 22, 0, 0  *
+    one kept, rail 1047 = ?: 1, 21, 0, 0  *
+    one kept, rail 1050 = ?: 1, 21, 0, 0  *
+    one kept, rail 1051 = ?: 1, 22, 0, 0  *
+    one kept, rail 1055 = ?: 1, 21, 0, 0  *
+    one kept, rail 1058 = ?: 1, 21, 0, 0  *
+    one kept, rail 1063 = ?: 1, 21, 0, 0  *
+    one kept, rail 1066 = ?: 1, 21, 0, 0  *
+    one kept, rail 1070 = ?: 1, 22, 0, 0  *
+    one kept, rail 1071 = ?: 1, 21, 0, 0  *
+    one kept, rail 1074 = ?: 1, 21, 0, 0  *
+    one kept, rail 1078 = ?: 1, 22, 0, 0  *
+    one kept, rail 1079 = ?: 1, 21, 0, 0  *
+    one kept, rail 1082 = ?: 1, 21, 0, 0  *
+    one kept, rail 1086 = ?: 1, 22, 0, 0  *
+    one kept, rail 1087 = ?: 1, 21, 0, 0  *
+    one kept, rail 1090 = ?: 1, 21, 0, 0  *
+    one kept, rail 1094 = ?: 1, 21, 0, 0  *
+    one kept, rail 1095 = ?: 1, 21, 0, 0  *
+    one kept, rail 1098 = ?: 1, 21, 0, 0  *
+    one kept, rail 1099 = ?: 1, 16, 0, 0  *
+    one kept, rail 11002 = ?: 1, 15, 0, 0  *
+    one kept, rail 11014 = ?: 1, 13, 0, 0  *
+    one kept, rail 1103 = ?: 1, 21, 0, 0  *
+    one kept, rail 1106 = ?: 1, 21, 0, 0  *
+    one kept, rail 1107 = ?: 1, 22, 0, 0  *
+    one kept, rail 1111 = ?: 1, 21, 0, 0  *
+    one kept, rail 1114 = ?: 1, 21, 0, 0  *
+    one kept, rail 1115 = ?: 1, 22, 0, 0  *
+    one kept, rail 11159 = ?: 1, 15, 0, 0  *
+    one kept, rail 11167 = ?: 1, 11, 0, 0  *
+    one kept, rail 1119 = ?: 1, 21, 0, 0  *
+    one kept, rail 1122 = ?: 1, 21, 0, 0  *
+    one kept, rail 1127 = ?: 1, 21, 0, 0  *
+    one kept, rail 1130 = ?: 1, 21, 0, 0  *
+    one kept, rail 11316 = ?: 1, 9, 0, 0  *
+    one kept, rail 1135 = ?: 1, 21, 0, 0  *
+    one kept, rail 11366 = ?: 1, 9, 0, 0  *
+    one kept, rail 1138 = ?: 1, 16, 0, 0  *
+    one kept, rail 11389 = ?: 1, 9, 0, 0  *
+    one kept, rail 1143 = ?: 1, 21, 0, 0  *
+    one kept, rail 1146 = ?: 1, 16, 0, 0  *
+    one kept, rail 1151 = ?: 1, 19, 0, 0  *
+    one kept, rail 1154 = ?: 1, 12, 0, 0  *
+    one kept, rail 1162 = ?: 1, 8, 0, 0  *
+    one kept, rail 1318 = ?: 1, 15, 0, 0  *
+    one kept, rail 1322 = ?: 1, 15, 0, 0  *
+    one kept, rail 1323 = ?: 1, 15, 0, 0  *
+    one kept, rail 1324 = ?: 1, 15, 0, 0  *
+    one kept, rail 1325 = ?: 1, 15, 0, 0  *
+    one kept, rail 1329 = ?: 1, 15, 0, 0  *
+    one kept, rail 1331 = ?: 1, 15, 0, 0  *
+    one kept, rail 1372 = ?: 1, 15, 0, 0  *
+    one kept, rail 1373 = ?: 1, 15, 0, 0  *
+    one kept, rail 1376 = ?: 1, 15, 0, 0  *
+    one kept, rail 1377 = ?: 1, 15, 0, 0  *
+    one kept, rail 1378 = ?: 1, 15, 0, 0  *
+    one kept, rail 1379 = ?: 1, 15, 0, 0  *
+    one kept, rail 1382 = ?: 1, 15, 0, 0  *
+    one kept, rail 1383 = ?: 1, 15, 0, 0  *
+    one kept, rail 20150 = ?: 1, 7, 0, 0  *
+    one kept, rail 20152 = ?: 1, 7, 0, 0  *
+    one kept, rail 20154 = ?: 1, 11, 0, 0  *
+    one kept, rail 20156 = ?: 1, 11, 0, 0  *
+    one kept, rail 20158 = ?: 1, 11, 0, 0  *
+    one kept, rail 20172 = ?: 1, 7, 0, 0  *
+    one kept, rail 20175 = ?: 1, 11, 0, 0  *
+    one kept, rail 20177 = ?: 1, 7, 0, 0  *
+    one kept, rail 20179 = ?: 1, 7, 0, 0  *
+    one kept, rail 20181 = ?: 1, 7, 0, 0  *
+    one kept, rail 20187 = ?: 1, 7, 0, 0  *
+    one kept, rail 20189 = ?: 1, 7, 0, 0  *
+    one kept, rail 30 = IC: 1, 11, 0, 0  *
+    one kept, rail 300 = NT: 1, 4, 0, 0  *
+    one kept, rail 306 = IC: 1, 15, 0, 0  *
+    one kept, rail 307 = IC: 1, 15, 0, 0  *
+    one kept, rail 31 = IC: 1, 11, 0, 0  *
+    one kept, rail 385 = RE20: 1, 11, 0, 0  *
+    one kept, rail 388 = RE20: 1, 11, 0, 0  *
+    one kept, rail 3901 = NT: 1, 15, 0, 0  *
+    one kept, rail 393 = RE20: 1, 11, 0, 0  *
+    one kept, rail 3943 = IC: 1, 10, 0, 0  *
+    one kept, rail 398 = RE20: 1, 11, 0, 0  *
+    one kept, rail 3992 = Luleå-Boden: 1, 3, 0, 180  *
+    one kept, rail 3994 = Luleå-Boden: 1, 3, 0, 120  *
+    one kept, rail 621 = 70: 1, 10, 0, 0  *
+    one kept, rail 626 = 70: 1, 10, 0, 0  *
+    one kept, rail 629 = 70: 1, 10, 0, 0  *
+    one kept, rail 638 = 70: 1, 10, 0, 0  *
+    one kept, rail 645 = 70: 1, 10, 0, 0  *
+    one kept, rail 648 = 70: 1, 10, 0, 0  *
+    one kept, rail 653 = 70: 1, 10, 0, 0  *
+    one kept, rail 660 = 70: 1, 10, 0, 0  *
+    one kept, rail 669 = 70: 1, 10, 0, 0  *
+    one kept, rail 674 = 70: 1, 10, 0, 0  *
+    one kept, rail 93 = Boden-Luleå: 1, 3, 0, 60  *
+  seams put together: 0
+  in both feeds, norway's kept: 4
+  in both feeds, sweden's kept: 204
+  inside the other country and unknown to its own feed, dropped: 12
+  overlapping, put together: 23
+  dropped, because the country's own feed does not know them: 12
+       4  norway's feed, inside sweden: bus 850 (VY Bus4You)
+       1  sweden's feed, inside norway: bus 70638 (SJ)
+       1  sweden's feed, inside norway: bus 70621 (SJ)
+       1  sweden's feed, inside norway: bus 13012 (SJ Nord)
+       1  sweden's feed, inside norway: bus 13022 (SJ Nord)
+       1  sweden's feed, inside norway: bus 13052 (SJ Nord)
+       1  sweden's feed, inside norway: bus 13062 (SJ Nord)
+       1  norway's feed, inside sweden: rail  (Öresundståg)
+       1  norway's feed, inside sweden: rail Boden-Luleå (SJ)
+  kept, though the other feed does not know them (the trip crosses the border): 75
+      28  norway's feed, partly inside sweden: bus 120 (Innlandstrafikk)
+      16  sweden's feed, partly inside norway: bus 111 (Västtrafik)
+      16  norway's feed, partly inside sweden: bus 111 (Västtrafik AB)
+       4  sweden's feed, partly inside norway: bus 613 (Flixbus)
+       4  sweden's feed, partly inside norway: bus 950 (Kiruna Buss)
+       2  norway's feed, partly inside sweden: bus N613 (FlixBus)
+       2  norway's feed, partly inside sweden: bus 613 (FlixBus)
+       1  sweden's feed, partly inside norway: rail 94 (SJ)
+       1  sweden's feed, partly inside norway: rail 93 (SJ)
+       1  norway's feed, partly inside sweden: bus N132 (FlixBus)
+
+== friday: trips touching the common stations: sweden 56,806, norway 14,700
+  matched trips by line (sweden, norway): trips, fewest shared stops, most stops of the shorter trip not shared, largest difference in seconds
+    one kept, bus 111 = 111: 16, 9, 2, 120
+    one kept, bus 13011 = R71: 1, 8, 0, 0  *
+    one kept, bus 13013 = R71: 1, 5, 0, 0  *
+    one kept, bus 13021 = R71: 1, 8, 0, 0  *
+    one kept, bus 13023 = R71: 1, 5, 0, 0  *
+    one kept, bus 13051 = R71: 1, 8, 0, 0  *
+    one kept, bus 13053 = R71: 1, 5, 0, 0  *
+    one kept, bus 13061 = R71: 1, 8, 0, 0  *
+    one kept, bus 13063 = R71: 1, 5, 0, 0  *
+    one kept, bus 201 = 200: 1, 8, 0, 0  *
+    one kept, bus 202 = 200: 1, 8, 0, 0  *
+    one kept, bus 203 = 200: 1, 8, 0, 0  *
+    one kept, bus 204 = 200: 1, 8, 0, 0  *
+    one kept, bus 205 = 200: 1, 8, 0, 0  *
+    one kept, bus 206 = 200: 1, 8, 0, 0  *
+    one kept, bus 401 = 400: 1, 6, 0, 0  *
+    one kept, bus 402 = 400: 1, 4, 0, 0  *
+    one kept, bus 403 = 400: 1, 9, 0, 0  *
+    one kept, bus 404 = 400: 1, 4, 0, 0  *
+    one kept, bus 405 = 400: 1, 9, 0, 0  *
+    one kept, bus 406 = 400: 1, 8, 0, 0  *
+    one kept, bus 407 = 400: 1, 9, 0, 0  *
+    one kept, bus 408 = 400: 1, 9, 0, 0  *
+    one kept, bus 409 = 400: 1, 8, 0, 0  *
+    one kept, bus 410 = 400: 1, 9, 0, 0  *
+    one kept, bus 411 = 400: 1, 7, 0, 0  *
+    one kept, bus 412 = 400: 1, 8, 0, 0  *
+    one kept, bus 413 = 400: 1, 7, 0, 0  *
+    one kept, bus 414 = 400: 1, 9, 0, 0  *
+    one kept, bus 415 = 400: 1, 7, 0, 0  *
+    one kept, bus 417 = 400: 1, 9, 0, 0  *
+    one kept, bus 419 = 400: 1, 4, 0, 0  *
+    one kept, bus 420 = 400: 1, 4, 0, 0  *
+    one kept, bus 421 = 400: 1, 9, 0, 0  *
+    one kept, bus 422 = 400: 1, 9, 0, 0  *
+    one kept, bus 424 = 400: 1, 9, 0, 0  *
+    one kept, bus 426 = 400: 1, 6, 0, 0  *
+    one kept, bus 430 = 400: 1, 9, 0, 0  *
+    one kept, bus 431 = 400: 1, 4, 0, 0  *
+    one kept, bus 432 = 400: 1, 8, 0, 0  *
+    one kept, bus 433 = 400: 1, 6, 0, 0  *
+    one kept, bus 600 = 600: 4, 10, 0, 60
+    one kept, bus 602 = 600: 1, 7, 0, 0  *
+    one kept, bus 603 = 600: 1, 10, 0, 0  *
+    one kept, bus 604 = 600: 1, 11, 0, 0  *
+    one kept, bus 605 = 600: 1, 10, 0, 0  *
+    one kept, bus 606 = 600: 1, 8, 0, 0  *
+    one kept, bus 607 = 600: 1, 4, 0, 0  *
+    one kept, bus 613 = 613: 13, 4, 3, 300
+    one kept, bus 619 = 600: 1, 5, 0, 0  *
+    one kept, bus 627 = 600: 1, 5, 0, 0  *
+    one kept, bus 628 = 600: 1, 5, 0, 0  *
+    one kept, bus 630 = 600: 1, 7, 0, 0  *
+    one kept, bus 633 = 600: 1, 4, 0, 0  *
+    one kept, bus 642 = 600: 1, 8, 0, 0  *
+    one kept, bus 649 = 600: 1, 5, 0, 0  *
+    one kept, bus 653 = 600: 1, 9, 0, 0  *
+    one kept, bus 654 = 600: 1, 5, 0, 0  *
+    one kept, bus 657 = 600: 1, 8, 0, 0  *
+    one kept, bus 666 = 600: 1, 11, 0, 0  *
+    one kept, bus 675 = 600: 1, 9, 0, 0  *
+    one kept, bus 676 = 600: 1, 11, 0, 0  *
+    one kept, bus 801 = 850: 1, 4, 0, 0  *
+    one kept, bus 803 = 850: 1, 6, 0, 0  *
+    one kept, bus 804 = 850: 1, 5, 0, 0  *
+    one kept, bus 805 = 850: 1, 7, 0, 0  *
+    one kept, bus 809 = 850: 1, 6, 0, 0  *
+    one kept, bus 810 = 850: 1, 8, 0, 0  *
+    one kept, bus 814 = 850: 1, 5, 0, 0  *
+    one kept, bus 829 = 850: 1, 4, 0, 0  *
+    one kept, bus 830 = 850: 1, 5, 0, 0  *
+    one kept, bus 831 = 850: 1, 5, 0, 0  *
+    one kept, bus 832 = 850: 1, 5, 0, 0  *
+    one kept, bus 842 = 850: 1, 8, 0, 0  *
+    one kept, bus 843 = 850: 1, 6, 0, 0  *
+    one kept, bus 844 = 850: 1, 7, 0, 0  *
+    one kept, bus 847 = 850: 1, 5, 0, 0  *
+    one kept, bus 848 = 850: 1, 5, 0, 0  *
+    one kept, bus 851 = 850: 1, 7, 0, 0  *
+    one kept, bus 852 = 850: 1, 7, 0, 0  *
+    one kept, bus 853 = 850: 1, 11, 0, 0  *
+    one kept, bus 855 = 850: 1, 5, 0, 0  *
+    one kept, bus 857 = 850: 1, 7, 0, 0  *
+    one kept, bus 858 = 850: 1, 7, 0, 0  *
+    one kept, bus 860 = 850: 1, 7, 0, 0  *
+    one kept, bus 867 = 850: 1, 6, 0, 0  *
+    one kept, bus 868 = 850: 1, 7, 0, 0  *
+    one kept, bus 870 = 850: 1, 4, 0, 0  *
+    one kept, bus 877 = 850: 1, 8, 0, 0  *
+    one kept, bus 883 = 850: 1, 7, 0, 0  *
+    one kept, bus 884 = 850: 1, 6, 0, 0  *
+    one kept, bus 889 = 850: 1, 9, 0, 0  *
+    one kept, bus 890 = 850: 1, 7, 0, 0  *
+    one kept, bus 891 = 850: 1, 8, 0, 0  *
+    one kept, bus 892 = 850: 1, 9, 0, 0  *
+    one kept, bus 895 = 850: 1, 6, 0, 0  *
+    one kept, bus 896 = 850: 1, 5, 0, 0  *
+    one kept, bus 898 = 850: 1, 4, 0, 0  *
+    one kept, bus 9003 = 900: 1, 4, 0, 0  *
+    one kept, bus 9004 = 900: 1, 4, 0, 0  *
+    one kept, bus 9007 = 900: 1, 4, 0, 0  *
+    one kept, bus 9008 = 900: 1, 4, 0, 0  *
+    one kept, bus 9027 = 900: 1, 4, 0, 0  *
+    one kept, bus 9028 = 900: 1, 4, 0, 0  *
+    one kept, rail 1007 = ?: 1, 10, 0, 0  *
+    one kept, rail 1010 = ?: 1, 21, 0, 0  *
+    one kept, rail 1015 = ?: 1, 12, 0, 0  *
+    one kept, rail 1018 = ?: 1, 21, 0, 0  *
+    one kept, rail 1022 = ?: 1, 16, 0, 0  *
+    one kept, rail 1023 = ?: 1, 16, 0, 0  *
+    one kept, rail 1026 = ?: 1, 21, 0, 0  *
+    one kept, rail 1027 = ?: 1, 16, 0, 0  *
+    one kept, rail 1031 = ?: 1, 21, 0, 0  *
+    one kept, rail 1034 = ?: 1, 21, 0, 0  *
+    one kept, rail 1035 = ?: 1, 22, 0, 0  *
+    one kept, rail 1039 = ?: 1, 21, 0, 0  *
+    one kept, rail 1042 = ?: 1, 21, 0, 0  *
+    one kept, rail 1043 = ?: 1, 22, 0, 0  *
+    one kept, rail 1047 = ?: 1, 21, 0, 0  *
+    one kept, rail 1050 = ?: 1, 21, 0, 0  *
+    one kept, rail 1051 = ?: 1, 22, 0, 0  *
+    one kept, rail 1055 = ?: 1, 21, 0, 0  *
+    one kept, rail 1058 = ?: 1, 21, 0, 0  *
+    one kept, rail 1063 = ?: 1, 21, 0, 0  *
+    one kept, rail 1066 = ?: 1, 21, 0, 0  *
+    one kept, rail 1070 = ?: 1, 22, 0, 0  *
+    one kept, rail 1071 = ?: 1, 21, 0, 0  *
+    one kept, rail 1074 = ?: 1, 21, 0, 0  *
+    one kept, rail 1078 = ?: 1, 22, 0, 0  *
+    one kept, rail 1079 = ?: 1, 21, 0, 0  *
+    one kept, rail 1082 = ?: 1, 21, 0, 0  *
+    one kept, rail 1086 = ?: 1, 22, 0, 0  *
+    one kept, rail 1087 = ?: 1, 21, 0, 0  *
+    one kept, rail 1090 = ?: 1, 21, 0, 0  *
+    one kept, rail 1094 = ?: 1, 21, 0, 0  *
+    one kept, rail 1095 = ?: 1, 21, 0, 0  *
+    one kept, rail 1098 = ?: 1, 21, 0, 0  *
+    one kept, rail 1099 = ?: 1, 16, 0, 0  *
+    one kept, rail 11002 = ?: 1, 15, 0, 0  *
+    one kept, rail 11014 = ?: 1, 13, 0, 0  *
+    one kept, rail 1103 = ?: 1, 21, 0, 0  *
+    one kept, rail 1106 = ?: 1, 21, 0, 0  *
+    one kept, rail 1107 = ?: 1, 22, 0, 0  *
+    one kept, rail 1111 = ?: 1, 21, 0, 0  *
+    one kept, rail 1114 = ?: 1, 21, 0, 0  *
+    one kept, rail 1115 = ?: 1, 22, 0, 0  *
+    one kept, rail 11159 = ?: 1, 15, 0, 0  *
+    one kept, rail 11167 = ?: 1, 11, 0, 0  *
+    one kept, rail 1119 = ?: 1, 21, 0, 0  *
+    one kept, rail 1122 = ?: 1, 21, 0, 0  *
+    one kept, rail 1127 = ?: 1, 21, 0, 0  *
+    one kept, rail 1130 = ?: 1, 21, 0, 0  *
+    one kept, rail 11316 = ?: 1, 9, 0, 0  *
+    one kept, rail 1135 = ?: 1, 21, 0, 0  *
+    one kept, rail 11366 = ?: 1, 9, 0, 0  *
+    one kept, rail 1138 = ?: 1, 21, 0, 0  *
+    one kept, rail 11389 = ?: 1, 9, 0, 0  *
+    one kept, rail 1143 = ?: 1, 21, 0, 0  *
+    one kept, rail 1146 = ?: 1, 16, 0, 0  *
+    one kept, rail 1151 = ?: 1, 19, 0, 0  *
+    one kept, rail 1154 = ?: 1, 12, 0, 0  *
+    one kept, rail 1162 = ?: 1, 8, 0, 0  *
+    one kept, rail 1318 = ?: 1, 15, 0, 0  *
+    one kept, rail 1322 = ?: 1, 15, 0, 0  *
+    one kept, rail 1323 = ?: 1, 15, 0, 0  *
+    one kept, rail 1324 = ?: 1, 15, 0, 0  *
+    one kept, rail 1325 = ?: 1, 15, 0, 0  *
+    one kept, rail 1329 = ?: 1, 15, 0, 0  *
+    one kept, rail 1331 = ?: 1, 15, 0, 0  *
+    one kept, rail 1372 = ?: 1, 15, 0, 0  *
+    one kept, rail 1373 = ?: 1, 15, 0, 0  *
+    one kept, rail 1376 = ?: 1, 15, 0, 0  *
+    one kept, rail 1377 = ?: 1, 15, 0, 0  *
+    one kept, rail 1378 = ?: 1, 15, 0, 0  *
+    one kept, rail 1379 = ?: 1, 15, 0, 0  *
+    one kept, rail 1382 = ?: 1, 15, 0, 0  *
+    one kept, rail 1383 = ?: 1, 15, 0, 0  *
+    one kept, rail 20150 = ?: 1, 7, 0, 0  *
+    one kept, rail 20152 = ?: 1, 7, 0, 0  *
+    one kept, rail 20154 = ?: 1, 11, 0, 0  *
+    one kept, rail 20156 = ?: 1, 11, 0, 0  *
+    one kept, rail 20158 = ?: 1, 11, 0, 0  *
+    one kept, rail 20172 = ?: 1, 7, 0, 0  *
+    one kept, rail 20175 = ?: 1, 11, 0, 0  *
+    one kept, rail 20177 = ?: 1, 7, 0, 0  *
+    one kept, rail 20179 = ?: 1, 7, 0, 0  *
+    one kept, rail 20181 = ?: 1, 7, 0, 0  *
+    one kept, rail 20187 = ?: 1, 7, 0, 0  *
+    one kept, rail 20189 = ?: 1, 7, 0, 0  *
+    one kept, rail 30 = IC: 1, 11, 0, 0  *
+    one kept, rail 305 = NT: 1, 12, 0, 0  *
+    one kept, rail 306 = IC: 1, 6, 0, 0  *
+    one kept, rail 31 = IC: 1, 11, 0, 0  *
+    one kept, rail 311 = IC: 1, 10, 0, 0  *
+    one kept, rail 312 = IC: 1, 9, 0, 0  *
+    one kept, rail 385 = RE20: 1, 11, 0, 0  *
+    one kept, rail 388 = RE20: 1, 11, 0, 0  *
+    one kept, rail 3904 = NT: 1, 11, 0, 0  *
+    one kept, rail 393 = RE20: 1, 11, 0, 0  *
+    one kept, rail 3941 = IC: 1, 10, 0, 0  *
+    one kept, rail 3942 = IC: 1, 9, 0, 0  *
+    one kept, rail 3943 = IC: 1, 10, 0, 0  *
+    one kept, rail 398 = RE20: 1, 11, 0, 0  *
+    one kept, rail 3992 = Luleå-Boden: 1, 3, 0, 180  *
+    one kept, rail 3994 = Luleå-Boden: 1, 3, 0, 120  *
+    one kept, rail 621 = 70: 1, 10, 0, 0  *
+    one kept, rail 626 = 70: 1, 10, 0, 0  *
+    one kept, rail 629 = 70: 1, 10, 0, 0  *
+    one kept, rail 638 = 70: 1, 10, 0, 0  *
+    one kept, rail 645 = 70: 1, 10, 0, 0  *
+    one kept, rail 648 = 70: 1, 10, 0, 0  *
+    one kept, rail 653 = 70: 1, 10, 0, 0  *
+    one kept, rail 660 = 70: 1, 10, 0, 0  *
+    one kept, rail 669 = 70: 1, 10, 0, 0  *
+    one kept, rail 674 = 70: 1, 10, 0, 0  *
+    one kept, rail 8937 = F1: 1, 22, 0, 0  *
+    one kept, rail 93 = Boden-Luleå: 1, 3, 0, 60  *
+    repeats a part, dropped, rail 311 = IC: 1, 9, 1, 0  *
+    repeats a part, dropped, rail 3941 = IC: 1, 9, 1, 0  *
+    repeats a part, dropped, rail 70 = F1: 1, 14, 0, 120  *
+  seams put together: 0
+  in both feeds, norway's kept: 4
+  in both feeds, sweden's kept: 214
+  inside the other country and unknown to its own feed, dropped: 14
+  overlapping, put together: 29
+  repeats a part of a trip already matched, sweden's dropped: 3
+  dropped, because the country's own feed does not know them: 14
+       4  norway's feed, inside sweden: bus 850 (VY Bus4You)
+       2  norway's feed, inside sweden: rail  (Öresundståg)
+       1  sweden's feed, inside norway: bus 70638 (SJ)
+       1  sweden's feed, inside norway: bus 830 (Snälltåget)
+       1  sweden's feed, inside norway: bus 70621 (SJ)
+       1  sweden's feed, inside norway: bus 13012 (SJ Nord)
+       1  sweden's feed, inside norway: bus 13022 (SJ Nord)
+       1  sweden's feed, inside norway: bus 13052 (SJ Nord)
+       1  sweden's feed, inside norway: bus 13062 (SJ Nord)
+       1  norway's feed, inside sweden: rail Boden-Luleå (SJ)
+  kept, though the other feed does not know them (the trip crosses the border): 77
+      28  norway's feed, partly inside sweden: bus 120 (Innlandstrafikk)
+      16  sweden's feed, partly inside norway: bus 111 (Västtrafik)
+      16  norway's feed, partly inside sweden: bus 111 (Västtrafik AB)
+       5  sweden's feed, partly inside norway: bus 613 (Flixbus)
+       4  sweden's feed, partly inside norway: bus 950 (Kiruna Buss)
+       2  norway's feed, partly inside sweden: bus N132 (FlixBus)
+       2  norway's feed, partly inside sweden: bus N613 (FlixBus)
+       1  sweden's feed, partly inside norway: rail 397 (Vy Norge)
+       1  sweden's feed, partly inside norway: rail 94 (SJ)
+       1  sweden's feed, partly inside norway: rail 93 (SJ)
+       1  norway's feed, partly inside sweden: bus 613 (FlixBus)
+
+== saturday: trips touching the common stations: sweden 33,678, norway 10,029
+  matched trips by line (sweden, norway): trips, fewest shared stops, most stops of the shorter trip not shared, largest difference in seconds
+    one kept, bus 111 = 111: 8, 2, 2, 120
+    one kept, bus 13011 = R71: 1, 8, 0, 0  *
+    one kept, bus 13013 = R71: 1, 5, 0, 0  *
+    one kept, bus 13021 = R71: 1, 8, 0, 0  *
+    one kept, bus 13023 = R71: 1, 5, 0, 0  *
+    one kept, bus 13051 = R71: 1, 8, 0, 0  *
+    one kept, bus 13053 = R71: 1, 5, 0, 0  *
+    one kept, bus 13061 = R71: 1, 8, 0, 0  *
+    one kept, bus 13063 = R71: 1, 5, 0, 0  *
+    one kept, bus 402 = 400: 1, 4, 0, 0  *
+    one kept, bus 416 = 400: 1, 6, 0, 0  *
+    one kept, bus 600 = 600: 4, 10, 0, 60
+    one kept, bus 602 = 600: 1, 7, 0, 0  *
+    one kept, bus 603 = 600: 1, 10, 0, 0  *
+    one kept, bus 604 = 600: 1, 11, 0, 0  *
+    one kept, bus 605 = 600: 1, 10, 0, 0  *
+    one kept, bus 606 = 600: 1, 5, 0, 0  *
+    one kept, bus 613 = 600: 1, 5, 0, 0  *
+    one kept, bus 613 = 613: 10, 3, 3, 60
+    one kept, bus 613 = N613: 2, 12, 3, 60  *
+    one kept, bus 619 = 600: 1, 5, 0, 0  *
+    one kept, bus 622 = 600: 1, 5, 0, 0  *
+    one kept, bus 630 = 600: 1, 7, 0, 0  *
+    one kept, bus 633 = 600: 1, 4, 0, 0  *
+    one kept, bus 642 = 600: 1, 8, 0, 0  *
+    one kept, bus 653 = 600: 1, 9, 0, 0  *
+    one kept, bus 654 = 600: 1, 5, 0, 0  *
+    one kept, bus 657 = 600: 1, 8, 0, 0  *
+    one kept, bus 666 = 600: 1, 7, 0, 0  *
+    one kept, bus 675 = 600: 1, 9, 0, 0  *
+    one kept, bus 676 = 600: 1, 11, 0, 0  *
+    one kept, bus 730 = Skibuss: 1, 4, 0, 0  *
+    one kept, bus 731 = Skibuss: 1, 4, 0, 0  *
+    one kept, bus 801 = 850: 1, 4, 0, 0  *
+    one kept, bus 803 = 850: 1, 6, 0, 0  *
+    one kept, bus 805 = 850: 1, 7, 0, 0  *
+    one kept, bus 806 = 850: 1, 4, 0, 0  *
+    one kept, bus 809 = 850: 1, 6, 0, 0  *
+    one kept, bus 810 = 850: 1, 8, 0, 0  *
+    one kept, bus 812 = 850: 1, 4, 0, 0  *
+    one kept, bus 814 = 850: 1, 5, 0, 0  *
+    one kept, bus 820 = 800: 1, 25, 0, 0  *
+    one kept, bus 821 = 800: 1, 25, 0, 0  *
+    one kept, bus 829 = 850: 1, 4, 0, 0  *
+    one kept, bus 830 = 850: 1, 5, 0, 0  *
+    one kept, bus 832 = 850: 1, 7, 0, 0  *
+    one kept, bus 842 = 850: 1, 8, 0, 0  *
+    one kept, bus 843 = 850: 1, 6, 0, 0  *
+    one kept, bus 844 = 850: 1, 5, 0, 0  *
+    one kept, bus 845 = 850: 1, 4, 0, 0  *
+    one kept, bus 847 = 850: 1, 4, 0, 0  *
+    one kept, bus 851 = 850: 1, 7, 0, 0  *
+    one kept, bus 852 = 850: 1, 7, 0, 0  *
+    one kept, bus 855 = 850: 1, 5, 0, 0  *
+    one kept, bus 857 = 850: 1, 7, 0, 0  *
+    one kept, bus 858 = 850: 1, 7, 0, 0  *
+    one kept, bus 867 = 850: 1, 6, 0, 0  *
+    one kept, bus 868 = 850: 1, 7, 0, 0  *
+    one kept, bus 870 = 850: 1, 4, 0, 0  *
+    one kept, bus 877 = 850: 1, 8, 0, 0  *
+    one kept, bus 883 = 850: 1, 7, 0, 0  *
+    one kept, bus 884 = 850: 1, 6, 0, 0  *
+    one kept, bus 889 = 850: 1, 10, 0, 0  *
+    one kept, bus 890 = 850: 1, 7, 0, 0  *
+    one kept, bus 892 = 850: 1, 9, 0, 0  *
+    one kept, bus 895 = 850: 1, 6, 0, 0  *
+    one kept, bus 896 = 850: 1, 5, 0, 0  *
+    one kept, bus 9003 = 900: 1, 4, 0, 0  *
+    one kept, bus 9004 = 900: 1, 4, 0, 0  *
+    one kept, bus 9007 = 900: 1, 4, 0, 0  *
+    one kept, bus 9008 = 900: 1, 4, 0, 0  *
+    one kept, bus 9027 = 900: 1, 4, 0, 0  *
+    one kept, bus 9028 = 900: 1, 4, 0, 0  *
+    one kept, bus N132 = N132: 2, 12, 1, 60
+    one kept, rail 1007 = ?: 1, 10, 0, 0  *
+    one kept, rail 1010 = ?: 1, 21, 0, 0  *
+    one kept, rail 1015 = ?: 1, 10, 0, 0  *
+    one kept, rail 1018 = ?: 1, 21, 0, 0  *
+    one kept, rail 1023 = ?: 1, 12, 0, 0  *
+    one kept, rail 1026 = ?: 1, 21, 0, 0  *
+    one kept, rail 1031 = ?: 1, 16, 0, 0  *
+    one kept, rail 1034 = ?: 1, 21, 0, 0  *
+    one kept, rail 1039 = ?: 1, 16, 0, 0  *
+    one kept, rail 1042 = ?: 1, 21, 0, 0  *
+    one kept, rail 1047 = ?: 1, 21, 0, 0  *
+    one kept, rail 1050 = ?: 1, 21, 0, 0  *
+    one kept, rail 1051 = ?: 1, 12, 0, 0  *
+    one kept, rail 1055 = ?: 1, 21, 0, 0  *
+    one kept, rail 1058 = ?: 1, 21, 0, 0  *
+    one kept, rail 1063 = ?: 1, 21, 0, 0  *
+    one kept, rail 1066 = ?: 1, 21, 0, 0  *
+    one kept, rail 1070 = ?: 1, 12, 0, 0  *
+    one kept, rail 1071 = ?: 1, 21, 0, 0  *
+    one kept, rail 1074 = ?: 1, 21, 0, 0  *
+    one kept, rail 1078 = ?: 1, 12, 0, 0  *
+    one kept, rail 1079 = ?: 1, 21, 0, 0  *
+    one kept, rail 1082 = ?: 1, 21, 0, 0  *
+    one kept, rail 1086 = ?: 1, 12, 0, 0  *
+    one kept, rail 1087 = ?: 1, 21, 0, 0  *
+    one kept, rail 1090 = ?: 1, 21, 0, 0  *
+    one kept, rail 1094 = ?: 1, 12, 0, 0  *
+    one kept, rail 1095 = ?: 1, 21, 0, 0  *
+    one kept, rail 1098 = ?: 1, 21, 0, 0  *
+    one kept, rail 1099 = ?: 1, 12, 0, 0  *
+    one kept, rail 11002 = ?: 1, 10, 0, 0  *
+    one kept, rail 1103 = ?: 1, 21, 0, 0  *
+    one kept, rail 1106 = ?: 1, 21, 0, 0  *
+    one kept, rail 1107 = ?: 1, 12, 0, 0  *
+    one kept, rail 1111 = ?: 1, 21, 0, 0  *
+    one kept, rail 1114 = ?: 1, 21, 0, 0  *
+    one kept, rail 1115 = ?: 1, 12, 0, 0  *
+    one kept, rail 11159 = ?: 1, 15, 0, 0  *
+    one kept, rail 11167 = ?: 1, 11, 0, 0  *
+    one kept, rail 1119 = ?: 1, 21, 0, 0  *
+    one kept, rail 1122 = ?: 1, 21, 0, 0  *
+    one kept, rail 1127 = ?: 1, 21, 0, 0  *
+    one kept, rail 1130 = ?: 1, 21, 0, 0  *
+    one kept, rail 1135 = ?: 1, 21, 0, 0  *
+    one kept, rail 1138 = ?: 1, 21, 0, 0  *
+    one kept, rail 1143 = ?: 1, 21, 0, 0  *
+    one kept, rail 1146 = ?: 1, 16, 0, 0  *
+    one kept, rail 1151 = ?: 1, 19, 0, 0  *
+    one kept, rail 1154 = ?: 1, 12, 0, 0  *
+    one kept, rail 1162 = ?: 1, 8, 0, 0  *
+    one kept, rail 20154 = ?: 1, 7, 0, 0  *
+    one kept, rail 20187 = ?: 1, 7, 0, 0  *
+    one kept, rail 20189 = ?: 1, 7, 0, 0  *
+    one kept, rail 30 = IC: 1, 12, 0, 0  *
+    one kept, rail 304 = NT: 1, 12, 0, 0  *
+    one kept, rail 31 = IC: 1, 12, 0, 0  *
+    one kept, rail 311 = IC: 1, 10, 0, 0  *
+    one kept, rail 312 = IC: 1, 9, 0, 0  *
+    one kept, rail 384 = RE20: 1, 11, 0, 0  *
+    one kept, rail 385 = RE20: 1, 11, 0, 0  *
+    one kept, rail 386 = RE20: 1, 11, 0, 0  *
+    one kept, rail 387 = RE20: 1, 16, 0, 0  *
+    one kept, rail 388 = RE20: 1, 11, 0, 0  *
+    one kept, rail 389 = RE20: 1, 11, 0, 0  *
+    one kept, rail 390 = RE20: 1, 16, 0, 0  *
+    one kept, rail 3900 = NT: 1, 15, 0, 0  *
+    one kept, rail 3905 = NT: 1, 11, 0, 0  *
+    one kept, rail 391 = RE20: 1, 11, 0, 0  *
+    one kept, rail 392 = RE20: 1, 11, 0, 0  *
+    one kept, rail 394 = RE20: 1, 11, 0, 0  *
+    one kept, rail 3940 = IC: 1, 10, 0, 0  *
+    one kept, rail 3941 = IC: 1, 10, 0, 0  *
+    one kept, rail 3942 = IC: 1, 9, 0, 0  *
+    one kept, rail 3943 = IC: 1, 10, 0, 0  *
+    one kept, rail 395 = RE20: 1, 11, 0, 0  *
+    one kept, rail 397 = RE20: 1, 11, 0, 0  *
+    one kept, rail 398 = RE20: 1, 11, 0, 0  *
+    one kept, rail 3992 = Luleå-Boden: 1, 3, 0, 180  *
+    one kept, rail 3994 = Luleå-Boden: 1, 3, 0, 120  *
+    one kept, rail 629 = 70: 1, 10, 0, 0  *
+    one kept, rail 638 = 70: 1, 10, 0, 0  *
+    one kept, rail 639 = 70: 1, 10, 0, 0  *
+    one kept, rail 648 = 70: 1, 10, 0, 0  *
+    one kept, rail 653 = 70: 1, 10, 0, 0  *
+    one kept, rail 660 = 70: 1, 10, 0, 0  *
+    one kept, rail 8943 = F1: 1, 25, 0, 0  *
+    one kept, rail 93 = Boden-Luleå: 1, 3, 0, 60  *
+    repeats a part, dropped, rail 311 = IC: 1, 9, 1, 0  *
+    repeats a part, dropped, rail 3941 = IC: 1, 9, 1, 0  *
+    repeats a part, dropped, rail 70 = F1: 1, 14, 0, 60  *
+  seams put together: 0
+  in both feeds, norway's kept: 6
+  in both feeds, sweden's kept: 158
+  inside the other country and unknown to its own feed, dropped: 34
+  overlapping, put together: 18
+  repeats a part of a trip already matched, sweden's dropped: 3
+  dropped, because the country's own feed does not know them: 34
+      18  norway's feed, inside sweden: bus 400 (VY Bus4You)
+       4  norway's feed, inside sweden: bus 200 (VY Bus4You)
+       4  norway's feed, inside sweden: bus 850 (VY Bus4You)
+       1  sweden's feed, inside norway: bus 830 (Snälltåget)
+       1  sweden's feed, inside norway: bus 831 (Snälltåget)
+       1  sweden's feed, inside norway: bus 13012 (SJ Nord)
+       1  sweden's feed, inside norway: bus 13022 (SJ Nord)
+       1  sweden's feed, inside norway: bus 13052 (SJ Nord)
+       1  sweden's feed, inside norway: bus 13062 (SJ Nord)
+       1  norway's feed, inside sweden: rail  (Öresundståg)
+       1  norway's feed, inside sweden: rail Boden-Luleå (SJ)
+  kept, though the other feed does not know them (the trip crosses the border): 22
+       8  norway's feed, partly inside sweden: bus 120 (Innlandstrafikk)
+       6  sweden's feed, partly inside norway: bus 111 (Västtrafik)
+       6  norway's feed, partly inside sweden: bus 111 (Västtrafik AB)
+       1  sweden's feed, partly inside norway: rail 94 (SJ)
+       1  sweden's feed, partly inside norway: rail 93 (SJ)
+
+== sunday: trips touching the common stations: sweden 29,517, norway 8,093
+  matched trips by line (sweden, norway): trips, fewest shared stops, most stops of the shorter trip not shared, largest difference in seconds
+    one kept, bus 111 = 111: 8, 2, 2, 120
+    one kept, bus 13011 = R71: 1, 8, 0, 0  *
+    one kept, bus 13013 = R71: 1, 5, 0, 0  *
+    one kept, bus 13021 = R71: 1, 8, 0, 0  *
+    one kept, bus 13023 = R71: 1, 5, 0, 0  *
+    one kept, bus 13051 = R71: 1, 8, 0, 0  *
+    one kept, bus 13053 = R71: 1, 5, 0, 0  *
+    one kept, bus 13061 = R71: 1, 8, 0, 0  *
+    one kept, bus 13063 = R71: 1, 5, 0, 0  *
+    one kept, bus 201 = 200: 1, 8, 0, 0  *
+    one kept, bus 202 = 200: 1, 8, 0, 0  *
+    one kept, bus 203 = 200: 1, 8, 0, 0  *
+    one kept, bus 204 = 200: 1, 8, 0, 0  *
+    one kept, bus 205 = 200: 1, 8, 0, 0  *
+    one kept, bus 206 = 200: 1, 8, 0, 0  *
+    one kept, bus 401 = 400: 1, 6, 0, 0  *
+    one kept, bus 402 = 400: 1, 4, 0, 0  *
+    one kept, bus 403 = 400: 1, 7, 0, 0  *
+    one kept, bus 404 = 400: 1, 4, 0, 0  *
+    one kept, bus 405 = 400: 1, 8, 0, 0  *
+    one kept, bus 406 = 400: 1, 4, 0, 0  *
+    one kept, bus 407 = 400: 1, 9, 0, 0  *
+    one kept, bus 408 = 400: 1, 8, 0, 0  *
+    one kept, bus 409 = 400: 1, 8, 0, 0  *
+    one kept, bus 410 = 400: 1, 9, 0, 0  *
+    one kept, bus 411 = 400: 1, 9, 0, 0  *
+    one kept, bus 412 = 400: 1, 8, 0, 0  *
+    one kept, bus 413 = 400: 1, 8, 0, 0  *
+    one kept, bus 414 = 400: 1, 8, 0, 0  *
+    one kept, bus 416 = 400: 1, 8, 0, 0  *
+    one kept, bus 417 = 400: 1, 9, 0, 0  *
+    one kept, bus 418 = 400: 1, 8, 0, 0  *
+    one kept, bus 419 = 400: 1, 4, 0, 0  *
+    one kept, bus 420 = 400: 1, 9, 0, 0  *
+    one kept, bus 421 = 400: 1, 4, 0, 0  *
+    one kept, bus 423 = 400: 1, 9, 0, 0  *
+    one kept, bus 426 = 400: 1, 6, 0, 0  *
+    one kept, bus 428 = 400: 1, 6, 0, 0  *
+    one kept, bus 429 = 400: 1, 6, 0, 0  *
+    one kept, bus 430 = 400: 1, 8, 0, 0  *
+    one kept, bus 432 = 400: 1, 6, 0, 0  *
+    one kept, bus 433 = 400: 1, 6, 0, 0  *
+    one kept, bus 600 = 600: 4, 10, 0, 60
+    one kept, bus 602 = 600: 1, 7, 0, 0  *
+    one kept, bus 603 = 600: 1, 10, 0, 0  *
+    one kept, bus 604 = 600: 1, 11, 0, 0  *
+    one kept, bus 605 = 600: 1, 10, 0, 0  *
+    one kept, bus 606 = 600: 1, 8, 0, 0  *
+    one kept, bus 607 = 600: 1, 4, 0, 0  *
+    one kept, bus 613 = 613: 14, 3, 3, 60
+    one kept, bus 613 = N613: 2, 12, 3, 60  *
+    one kept, bus 617 = 600: 1, 5, 0, 0  *
+    one kept, bus 618 = 600: 1, 5, 0, 0  *
+    one kept, bus 619 = 600: 1, 5, 0, 0  *
+    one kept, bus 630 = 600: 1, 7, 0, 0  *
+    one kept, bus 633 = 600: 1, 4, 0, 0  *
+    one kept, bus 642 = 600: 1, 8, 0, 0  *
+    one kept, bus 649 = 600: 1, 5, 0, 0  *
+    one kept, bus 653 = 600: 1, 9, 0, 0  *
+    one kept, bus 654 = 600: 1, 5, 0, 0  *
+    one kept, bus 657 = 600: 1, 8, 0, 0  *
+    one kept, bus 666 = 600: 1, 11, 0, 0  *
+    one kept, bus 675 = 600: 1, 9, 0, 0  *
+    one kept, bus 676 = 600: 1, 11, 0, 0  *
+    one kept, bus 730 = Skibuss: 1, 4, 0, 0  *
+    one kept, bus 731 = Skibuss: 1, 4, 0, 0  *
+    one kept, bus 801 = 850: 1, 4, 0, 0  *
+    one kept, bus 803 = 850: 1, 5, 0, 0  *
+    one kept, bus 805 = 850: 1, 7, 0, 0  *
+    one kept, bus 806 = 850: 1, 4, 0, 0  *
+    one kept, bus 808 = 850: 1, 6, 0, 0  *
+    one kept, bus 809 = 850: 1, 6, 0, 0  *
+    one kept, bus 810 = 850: 1, 8, 0, 0  *
+    one kept, bus 814 = 850: 1, 7, 0, 0  *
+    one kept, bus 820 = 800: 1, 25, 0, 0  *
+    one kept, bus 821 = 800: 1, 25, 0, 0  *
+    one kept, bus 829 = 850: 1, 4, 0, 0  *
+    one kept, bus 830 = 850: 1, 5, 0, 0  *
+    one kept, bus 831 = 850: 1, 5, 0, 0  *
+    one kept, bus 832 = 850: 1, 5, 0, 0  *
+    one kept, bus 842 = 850: 1, 6, 0, 0  *
+    one kept, bus 843 = 850: 1, 8, 0, 0  *
+    one kept, bus 844 = 850: 1, 5, 0, 0  *
+    one kept, bus 845 = 850: 1, 4, 0, 0  *
+    one kept, bus 847 = 850: 1, 5, 0, 0  *
+    one kept, bus 848 = 850: 1, 5, 0, 0  *
+    one kept, bus 851 = 850: 1, 7, 0, 0  *
+    one kept, bus 852 = 850: 1, 7, 0, 0  *
+    one kept, bus 855 = 850: 1, 5, 0, 0  *
+    one kept, bus 857 = 850: 1, 7, 0, 0  *
+    one kept, bus 858 = 850: 1, 7, 0, 0  *
+    one kept, bus 860 = 850: 1, 7, 0, 0  *
+    one kept, bus 867 = 850: 1, 5, 0, 0  *
+    one kept, bus 868 = 850: 1, 8, 0, 0  *
+    one kept, bus 870 = 850: 1, 4, 0, 0  *
+    one kept, bus 877 = 850: 1, 8, 0, 0  *
+    one kept, bus 880 = 850: 1, 7, 0, 0  *
+    one kept, bus 882 = 850: 1, 5, 0, 0  *
+    one kept, bus 883 = 850: 1, 7, 0, 0  *
+    one kept, bus 884 = 850: 1, 6, 0, 0  *
+    one kept, bus 889 = 850: 1, 7, 0, 0  *
+    one kept, bus 890 = 850: 1, 7, 0, 0  *
+    one kept, bus 891 = 850: 1, 8, 0, 0  *
+    one kept, bus 892 = 850: 1, 9, 0, 0  *
+    one kept, bus 895 = 850: 1, 6, 0, 0  *
+    one kept, bus 896 = 850: 1, 5, 0, 0  *
+    one kept, bus 9003 = 900: 1, 4, 0, 0  *
+    one kept, bus 9004 = 900: 1, 4, 0, 0  *
+    one kept, bus 9007 = 900: 1, 4, 0, 0  *
+    one kept, bus 9008 = 900: 1, 4, 0, 0  *
+    one kept, bus 9027 = 900: 1, 4, 0, 0  *
+    one kept, bus 9028 = 900: 1, 4, 0, 0  *
+    one kept, bus N132 = N132: 2, 12, 1, 60
+    one kept, rail 1007 = ?: 1, 10, 0, 0  *
+    one kept, rail 1010 = ?: 1, 21, 0, 0  *
+    one kept, rail 1015 = ?: 1, 10, 0, 0  *
+    one kept, rail 1018 = ?: 1, 21, 0, 0  *
+    one kept, rail 1023 = ?: 1, 12, 0, 0  *
+    one kept, rail 1026 = ?: 1, 21, 0, 0  *
+    one kept, rail 1031 = ?: 1, 16, 0, 0  *
+    one kept, rail 1034 = ?: 1, 21, 0, 0  *
+    one kept, rail 1039 = ?: 1, 16, 0, 0  *
+    one kept, rail 1042 = ?: 1, 21, 0, 0  *
+    one kept, rail 1047 = ?: 1, 21, 0, 0  *
+    one kept, rail 1050 = ?: 1, 21, 0, 0  *
+    one kept, rail 1051 = ?: 1, 12, 0, 0  *
+    one kept, rail 1055 = ?: 1, 21, 0, 0  *
+    one kept, rail 1058 = ?: 1, 21, 0, 0  *
+    one kept, rail 1063 = ?: 1, 21, 0, 0  *
+    one kept, rail 1066 = ?: 1, 21, 0, 0  *
+    one kept, rail 1070 = ?: 1, 12, 0, 0  *
+    one kept, rail 1071 = ?: 1, 21, 0, 0  *
+    one kept, rail 1074 = ?: 1, 21, 0, 0  *
+    one kept, rail 1078 = ?: 1, 12, 0, 0  *
+    one kept, rail 1079 = ?: 1, 21, 0, 0  *
+    one kept, rail 1082 = ?: 1, 21, 0, 0  *
+    one kept, rail 1086 = ?: 1, 12, 0, 0  *
+    one kept, rail 1087 = ?: 1, 21, 0, 0  *
+    one kept, rail 1090 = ?: 1, 21, 0, 0  *
+    one kept, rail 1094 = ?: 1, 12, 0, 0  *
+    one kept, rail 1095 = ?: 1, 21, 0, 0  *
+    one kept, rail 1098 = ?: 1, 21, 0, 0  *
+    one kept, rail 1099 = ?: 1, 12, 0, 0  *
+    one kept, rail 11002 = ?: 1, 10, 0, 0  *
+    one kept, rail 1103 = ?: 1, 21, 0, 0  *
+    one kept, rail 1106 = ?: 1, 21, 0, 0  *
+    one kept, rail 1107 = ?: 1, 12, 0, 0  *
+    one kept, rail 1111 = ?: 1, 21, 0, 0  *
+    one kept, rail 1114 = ?: 1, 21, 0, 0  *
+    one kept, rail 1115 = ?: 1, 12, 0, 0  *
+    one kept, rail 11159 = ?: 1, 15, 0, 0  *
+    one kept, rail 11167 = ?: 1, 11, 0, 0  *
+    one kept, rail 1119 = ?: 1, 21, 0, 0  *
+    one kept, rail 1122 = ?: 1, 21, 0, 0  *
+    one kept, rail 1127 = ?: 1, 21, 0, 0  *
+    one kept, rail 1130 = ?: 1, 21, 0, 0  *
+    one kept, rail 1135 = ?: 1, 21, 0, 0  *
+    one kept, rail 1138 = ?: 1, 16, 0, 0  *
+    one kept, rail 1143 = ?: 1, 21, 0, 0  *
+    one kept, rail 1146 = ?: 1, 16, 0, 0  *
+    one kept, rail 1151 = ?: 1, 19, 0, 0  *
+    one kept, rail 1154 = ?: 1, 12, 0, 0  *
+    one kept, rail 1162 = ?: 1, 8, 0, 0  *
+    one kept, rail 20154 = ?: 1, 7, 0, 0  *
+    one kept, rail 20187 = ?: 1, 7, 0, 0  *
+    one kept, rail 20189 = ?: 1, 7, 0, 0  *
+    one kept, rail 30 = IC: 1, 11, 0, 0  *
+    one kept, rail 301 = NT: 1, 4, 0, 0  *
+    one kept, rail 307 = IC: 1, 6, 0, 0  *
+    one kept, rail 31 = IC: 1, 11, 0, 0  *
+    one kept, rail 311 = IC: 1, 10, 0, 0  *
+    one kept, rail 312 = IC: 1, 9, 0, 0  *
+    one kept, rail 385 = RE20: 1, 11, 0, 0  *
+    one kept, rail 386 = RE20: 1, 11, 0, 0  *
+    one kept, rail 387 = RE20: 1, 11, 0, 0  *
+    one kept, rail 388 = RE20: 1, 11, 0, 0  *
+    one kept, rail 389 = RE20: 1, 11, 0, 0  *
+    one kept, rail 390 = RE20: 1, 11, 0, 0  *
+    one kept, rail 3901 = NT: 1, 15, 0, 0  *
+    one kept, rail 3902 = NT: 1, 13, 0, 0  *
+    one kept, rail 391 = RE20: 1, 11, 0, 0  *
+    one kept, rail 392 = RE20: 1, 11, 0, 0  *
+    one kept, rail 394 = RE20: 1, 16, 0, 0  *
+    one kept, rail 3940 = IC: 1, 10, 0, 0  *
+    one kept, rail 3941 = IC: 1, 10, 0, 0  *
+    one kept, rail 3942 = IC: 1, 9, 0, 0  *
+    one kept, rail 3943 = IC: 1, 10, 0, 0  *
+    one kept, rail 395 = RE20: 1, 11, 0, 0  *
+    one kept, rail 398 = RE20: 1, 11, 0, 0  *
+    one kept, rail 3992 = Luleå-Boden: 1, 3, 0, 180  *
+    one kept, rail 3994 = Luleå-Boden: 1, 3, 0, 120  *
+    one kept, rail 629 = 70: 1, 10, 0, 0  *
+    one kept, rail 638 = 70: 1, 10, 0, 0  *
+    one kept, rail 645 = 70: 1, 10, 0, 0  *
+    one kept, rail 648 = 70: 1, 10, 0, 0  *
+    one kept, rail 653 = 70: 1, 10, 0, 0  *
+    one kept, rail 660 = 70: 1, 10, 0, 0  *
+    one kept, rail 669 = 70: 1, 10, 0, 0  *
+    one kept, rail 674 = 70: 1, 10, 0, 0  *
+    one kept, rail 8946 = F1: 1, 23, 0, 0  *
+    one kept, rail 8947 = F1: 1, 25, 0, 0  *
+    one kept, rail 8948 = F1: 1, 19, 0, 0  *
+    one kept, rail 93 = Boden-Luleå: 1, 3, 0, 60  *
+    repeats a part, dropped, rail 311 = IC: 1, 9, 1, 0  *
+    repeats a part, dropped, rail 3941 = IC: 1, 9, 1, 0  *
+    repeats a part, dropped, rail 70 = F1: 3, 14, 0, 60  *
+    repeats a part, dropped, rail 8948 = F1: 1, 14, 0, 0  *
+  seams put together: 0
+  in both feeds, norway's kept: 6
+  in both feeds, sweden's kept: 200
+  inside the other country and unknown to its own feed, dropped: 10
+  overlapping, put together: 22
+  repeats a part of a trip already matched, sweden's dropped: 6
+  dropped, because the country's own feed does not know them: 10
+       3  norway's feed, inside sweden: bus 850 (VY Bus4You)
+       1  sweden's feed, inside norway: bus 830 (Snälltåget)
+       1  sweden's feed, inside norway: bus 831 (Snälltåget)
+       1  sweden's feed, inside norway: bus 13012 (SJ Nord)
+       1  sweden's feed, inside norway: bus 13022 (SJ Nord)
+       1  sweden's feed, inside norway: bus 13052 (SJ Nord)
+       1  sweden's feed, inside norway: bus 13062 (SJ Nord)
+       1  norway's feed, inside sweden: rail Boden-Luleå (SJ)
+  kept, though the other feed does not know them (the trip crosses the border): 26
+       8  norway's feed, partly inside sweden: bus 120 (Innlandstrafikk)
+       6  sweden's feed, partly inside norway: bus 111 (Västtrafik)
+       6  norway's feed, partly inside sweden: bus 111 (Västtrafik AB)
+       4  sweden's feed, partly inside norway: bus 950 (Kiruna Buss)
+       1  sweden's feed, partly inside norway: rail 94 (SJ)
+       1  sweden's feed, partly inside norway: rail 93 (SJ)
+
+seconds between the two halves at a seam: 
+  266 m apart with other names, kept as two stations: Copenhagen Airport | København lufthavn (58 trips in common)
+  153 m apart with other names, kept as two stations: Moss, Mosseporten | Mosseporten (24 trips in common)
+  177 m apart with other names, kept as two stations: Malmö C Norra Vallgatan | Malmö Centralstation (48 trips in common)
+  165 m apart with other names, kept as two stations: Örebro Centralstation | Örebro Resecentrum (165 trips in common)
+  227 m apart with other names, kept as two stations: Norrköping Centralstation | Norrköping Resecentrum (79 trips in common)
+  240 m apart with other names, kept as two stations: Vikhammar | Vikhammer (16 trips in common)
+  479 m apart with other names, kept as two stations: Nyköbing (Falster) Banegården | Nykøbing Falster (4 trips in common)
+
+the same station in both countries: 202
+   260 m  Copenhagen Airport  =  København lufthavn stasjon  (226 trips in common)
+   210 m  Gamlestaden station  =  Gamlestaden  (8 trips in common)
+   194 m  Enköping station  =  Enköping station  (112 trips in common)
+   191 m  Sunderby sjukhus station  =  Sunderby sjukhus station  (12 trips in common)
+   189 m  Rostock Hbf  =  Rostock ZOB  (4 trips in common)
+   182 m  Oslo S  =  Oslo S Trelastgata  (4 trips in common)
+   167 m  Köpenhamn Nörreport  =  Nørreport stasjon  (218 trips in common)
+   163 m  Gudå  =  Gudå  (16 trips in common)
+   150 m  Hell  =  Hell stasjon  (16 trips in common)
+   142 m  Trondheim Sentral  =  Trondheim S Fosenkaia  (16 trips in common)
+   128 m  Båstad station  =  Båstad station  (184 trips in common)
+   127 m  Varberg station  =  Varberg station  (191 trips in common)
+   126 m  Lund Centralstation  =  Lund Centralstation  (24 trips in common)
+   126 m  Helsingborg Centralstation  =  Helsingborg Centralstation  (56 trips in common)
+   124 m  Västerås Centralstation  =  Västerås Resecentrum  (180 trips in common)
+   119 m  Gedser faerge  =  Gedser Færge  (4 trips in common)
+   118 m  Lübeck Hbf/ZOB  =  Lübeck Beim Retteich  (4 trips in common)
+   114 m  Hell  =  Hell stasjon  (name and place)
+   113 m  Lund Centralstation  =  Lund Centralstation  (283 trips in common)
+   105 m  Berlin Suedkreuz  =  Berlin Südkreuz  (name and place)
+   105 m  Tandådalen Fjällkyrkan  =  Tandådalen Fjällkyrkan  (6 trips in common)
+   105 m  Landskrona station  =  Landskrona station  (name and place)
+   103 m  Malmö Centralstation  =  Malmö Centralstation  (30 trips in common)
+   103 m  Oskarshamn station  =  Oskarshamn Resecentrum  (18 trips in common)
+    98 m  Charlottenberg station  =  Charlottenberg station  (name and place)
+    96 m  Väse station  =  Väse station  (11 trips in common)
+    95 m  Mjölby station  =  Mjölby Resecentrum  (42 trips in common)
+    95 m  Trollhättan Centralstation  =  Trollhättan Resecentrum  (6 trips in common)
+    93 m  Lene station  =  Lene station  (11 trips in common)
+    91 m  Köpenhamn Dybbölsbro busterm  =  Dybbølsbro fjernbussterminal  (58 trips in common)
+    91 m  Kalmar Centralstation  =  Kalmar Centralstation  (18 trips in common)
+    91 m  Ski stasjon  =  Ski stasjon  (32 trips in common)
+    83 m  Borås Centralstation  =  Borås Centralstation  (58 trips in common)
+    82 m  Berlin Hbf  =  Berlin Hauptbahnhof  (name and place)
+    81 m  Värnäs bytespunkt  =  Värnäs bytespunkt  (6 trips in common)
+    80 m  Malmö Hyllie station  =  Hyllie station  (238 trips in common)
+    79 m  Arlanda terminal 5 buss  =  Stockholm-Arlanda Terminal 5  (221 trips in common)
+    77 m  Malmö Centralstation  =  Malmö Centralstation  (277 trips in common)
+    76 m  Sälfjällstorget  =  Sälfjällstorget  (6 trips in common)
+    75 m  Sørumsand  =  Sørumsand stasjon  (name and place)
+    74 m  Malmö Triangeln station  =  Triangeln station  (238 trips in common)
+    74 m  Kongsvinger  =  Kongsvinger stasjon  (name and place)
+    70 m  Storlien station  =  Storlien station  (16 trips in common)
+    70 m  Lekevollkrysset E6  =  Lekevollkrysset E6  (24 trips in common)
+    70 m  Kopperå  =  Kopperå stasjon  (32 trips in common)
+    66 m  Örebro Centralstation  =  Örebro Centralstation  (15 trips in common)
+    66 m  Berlin ZOB  =  Berlin ZOB  (4 trips in common)
+    66 m  Sälen Lindvallen Snöcentret  =  Lindvallen Experiumtorget  (6 trips in common)
+    65 m  Rygge stasjon  =  Rygge stasjon  (name and place)
+    65 m  Hamburg ZOB/Bus-Port  =  Hamburg ZOB  (4 trips in common)
+    65 m  Storlien station  =  Storlien station  (4 trips in common)
+    64 m  Rödsveien  =  Rødsveien  (44 trips in common)
+    64 m  Årnes  =  Årnes stasjon  (name and place)
+    60 m  Högboda station  =  Högboda station  (11 trips in common)
+    59 m  St Johann in Tirol  =  St. Johann in Tirol  (name and place)
+    59 m  Stöten hotellet  =  Stötentorget  (6 trips in common)
+    58 m  Helsingborg Centralstation  =  Helsingborg Centralstation  (258 trips in common)
+    58 m  Fredrikstad stasjon  =  Fredrikstad stasjon  (name and place)
+    57 m  Kungsbacka station  =  Kungsbacka station  (188 trips in common)
+    57 m  Åsa station  =  Åsa station  (50 trips in common)
+    56 m  Jönköping Centralstation  =  Jönköping Resecentrum  (58 trips in common)
+    55 m  Ramlösa station  =  Ramlösa station  (36 trips in common)
+    54 m  Salzburg Hbf  =  Salzburg Hauptbahnhof  (name and place)
+    53 m  Oslo Bussterminal  =  Oslo bussterminal  (154 trips in common)
+    53 m  Mönsterås norra  =  Mönsterås norra  (18 trips in common)
+    52 m  Laholm station  =  Laholm station  (184 trips in common)
+    51 m  Sarpsborg stasjon  =  Sarpsborg stasjon  (name and place)
+    51 m  Snapparp E6 Circle K  =  Snapparp E6  (7 trips in common)
+    51 m  Nässjö Centralstation  =  Nässjö Centralstation  (29 trips in common)
+    51 m  Linköping Centralstation  =  Linköping Centralstation  (29 trips in common)
+    50 m  Köpenhamn Syd  =  København syd station  (6 trips in common)
+    50 m  Köpenhamn Österport  =  Østerport stasjon  (218 trips in common)
+    50 m  Landvetter Airport  =  Landvetter flygplats  (45 trips in common)
+    49 m  Ängelholm station  =  Ängelholm station  (184 trips in common)
+    49 m  Alvesta station  =  Alvesta station  (29 trips in common)
+    49 m  Rödby Faerge  =  Rødbyhavn Færgestasjonsvej  (4 trips in common)
+    49 m  Strömstad station  =  Strömstad station  (48 trips in common)
+    49 m  Hallsberg station  =  Hallsberg station  (38 trips in common)
+    48 m  Örestad  =  Ørestad stasjon  (226 trips in common)
+    48 m  Landskrona station  =  Landskrona station  (230 trips in common)
+    48 m  Kolding  =  Kolding station  (6 trips in common)
+    47 m  Jenbach  =  Jenbach  (name and place)
+    46 m  St Johann im Pongau  =  St. Johann im Pongau  (name and place)
+    45 m  Moss stasjon  =  Moss stasjon  (name and place)
+    45 m  Puttgarden  =  Puttgarten Fährbahnhof  (4 trips in common)
+    45 m  Padborg  =  Padborg station  (4 trips in common)
+    45 m  Uppsala Centralstation  =  Uppsala Centralstation  (6 trips in common)
+    45 m  Östersund Centralstation  =  Östersund Centralstation  (6 trips in common)
+    45 m  Undersåker station  =  Undersåker station  (6 trips in common)
+    45 m  Göteborg Centralstation  =  Göteborg Centralstation  (220 trips in common)
+    44 m  Tårnby  =  Tårnby stasjon  (226 trips in common)
+    43 m  Narvik busstation  =  Narvik bussterminal  (name and place)
+    43 m  Kil station  =  Kil station  (11 trips in common)
+    42 m  Torsby Coop Toriarondellen  =  Torsby Coop Toriarondellen  (6 trips in common)
+    41 m  Köpenhamn H  =  København H  (234 trips in common)
+    41 m  Transtrand Stinas kiosk  =  Transtrand Stinas Kiosk  (6 trips in common)
+    40 m  Hommelvik  =  Hommelvik stasjon  (16 trips in common)
+    40 m  Mölndal station  =  Mölndal station  (199 trips in common)
+    40 m  Narvik station  =  Narvik stasjon  (name and place)
+    39 m  Falkenberg station  =  Falkenberg station  (188 trips in common)
+    39 m  Eslöv station  =  Eslöv station  (20 trips in common)
+    39 m  Linköping Fjärrbussterminal  =  Linköping fjärrbussterminal  (75 trips in common)
+    38 m  Gamleby Flisvägen  =  Gamleby Flisvägen  (18 trips in common)
+    38 m  Kitzbühel  =  Kitzbühel  (name and place)
+    36 m  Sponvikakrysset  =  Sponvikakrysset  (name and place)
+    36 m  Mellerud Brandt Personbilar  =  Mellerud Brandt Bil  (6 trips in common)
+    35 m  Skarnes  =  Skarnes stasjon  (name and place)
+    35 m  Trollhättan Centralstation  =  Trollhättan Centralstation  (40 trips in common)
+    34 m  Tanumshede Rasta  =  Tanum Preem  (40 trips in common)
+    33 m  Välsviken station  =  Välsviken station  (11 trips in common)
+    33 m  Öxnered station  =  Öxnered station  (6 trips in common)
+    33 m  Charlottenberg station  =  Charlottenberg station  (11 trips in common)
+    32 m  Kongsvinger  =  Kongsvinger stasjon  (39 trips in common)
+    32 m  Edane station  =  Edane station  (11 trips in common)
+    32 m  Ed station  =  Ed station  (32 trips in common)
+    31 m  Kristinehamn station  =  Kristinehamn Resecentrum  (83 trips in common)
+    31 m  Åmotfors station  =  Åmotfors station  (11 trips in common)
+    31 m  Katrineholm Centralstation  =  Katrineholm Centralstation  (38 trips in common)
+    31 m  Praha UAN Florenc  =  Prague ÚAN Florenc  (name and place)
+    31 m  Moss stasjon  =  Moss stasjon  (name and place)
+    31 m  Boden C/Resecentrum  =  Boden Centralstation  (12 trips in common)
+    30 m  Kävlinge station  =  Kävlinge station  (36 trips in common)
+    30 m  Charlottenbergs shoppingcenter  =  Charlottenbergs Shoppingcenter  (name and place)
+    30 m  Fangeveien  =  Fangeveien  (44 trips in common)
+    29 m  Degerfors station  =  Degerfors station  (38 trips in common)
+    28 m  Råde stasjon  =  Råde stasjon  (name and place)
+    28 m  Södertälje Syd station  =  Södertälje syd station  (64 trips in common)
+    28 m  Halden bussterminal  =  Halden bussterminal  (44 trips in common)
+    27 m  Kläppen  =  Kläppen Ski Resort  (6 trips in common)
+    26 m  Åre station  =  Åre station  (6 trips in common)
+    25 m  Rygge stasjon  =  Rygge stasjon  (32 trips in common)
+    24 m  Göteborg Nils Ericsonterminal  =  Göteborg Nils Ericsonterminalen  (174 trips in common)
+    24 m  Trysil Skistar Lodge  =  Skistar Lodge Trysil  (4 trips in common)
+    24 m  Halden stasjon  =  Halden stasjon  (name and place)
+    23 m  Hässleholm Centralstation  =  Hässleholm Centralstation  (29 trips in common)
+    22 m  Sørumsand  =  Sørumsand stasjon  (4 trips in common)
+    21 m  Hegra  =  Hegra stasjon  (name and place)
+    21 m  Västervik station  =  Västervik Resecentrum  (18 trips in common)
+    21 m  Halmstad C Resecentrum  =  Halmstad Resecentrum  (30 trips in common)
+    21 m  Karlstad Centralstation  =  Karlstad Centralstation  (45 trips in common)
+    21 m  Årnes  =  Årnes stasjon  (name and place)
+    21 m  Ottebol station  =  Ottebol station  (11 trips in common)
+    20 m  Halden stasjon  =  Halden stasjon  (32 trips in common)
+    19 m  Halmstad Centralstation  =  Halmstad Centralstation  (220 trips in common)
+    19 m  Karlskoga busstation  =  Karlskoga busstation  (109 trips in common)
+    19 m  Zell am See  =  Zell am See  (name and place)
+    18 m  Stockholm Centralstation  =  Stockholm Centralstation  (70 trips in common)
+    18 m  Burlöv station  =  Burlöv station  (36 trips in common)
+    17 m  Enafors station  =  Enafors station  (4 trips in common)
+    16 m  Kungälv resecentrum  =  Kungälv resecentrum  (66 trips in common)
+    16 m  Fredrikstad stasjon  =  Fredrikstad stasjon  (40 trips in common)
+    15 m  Karlstad busstation  =  Karlstad busstation  (146 trips in common)
+    15 m  Göteborg Åkareplatsen  =  Göteborg Åkareplatsen  (16 trips in common)
+    15 m  Meråker  =  Meråker stasjon  (32 trips in common)
+    14 m  Oslo S  =  Oslo S  (79 trips in common)
+    13 m  Arvika station  =  Arvika station  (45 trips in common)
+    13 m  Moss stasjon  =  Moss stasjon  (40 trips in common)
+    13 m  Hommelvik  =  Hommelvik stasjon  (name and place)
+    13 m  Trysil Höyfjellssenter  =  Trysil Høyfjellssenter  (4 trips in common)
+    13 m  Norrköping Centralstation  =  Norrköping Centralstation  (29 trips in common)
+    12 m  Sarpsborg stasjon  =  Sarpsborg stasjon  (40 trips in common)
+    11 m  Svinesundsparken  =  Svinesundsparken  (42 trips in common)
+    11 m  Årjäng busstation  =  Årjäng busstation  (35 trips in common)
+    11 m  Hamburg Hbf  =  Hamburg Hauptbahnhof  (8 trips in common)
+    11 m  Brålanda Rasta  =  Brålanda Rasta  (6 trips in common)
+    11 m  Nordby köpcenter  =  Nordby köpcenter  (48 trips in common)
+    10 m  Blomsholmsmotet  =  Blomsholmsmotet  (40 trips in common)
+    10 m  Innsbruck Hbf  =  Innsbruck Hauptbahnhof  (name and place)
+     9 m  Hellekleiva  =  Hellekleiva  (42 trips in common)
+     9 m  Höje Taastrup  =  Høje Taastrup station  (name and place)
+     8 m  Fagerås station  =  Fagerås station  (11 trips in common)
+     8 m  Råde stasjon  =  Råde stasjon  (32 trips in common)
+     7 m  Kristinehamn station  =  Kristinehamn station  (45 trips in common)
+     6 m  Töcksfors busstation  =  Töcksfors Centralen  (15 trips in common)
+     6 m  Tanum Shoppingcenter  =  Tanum shoppingcenter  (54 trips in common)
+     5 m  Båt Holm  =  Båt Holm  (44 trips in common)
+     5 m  Duved station  =  Duved station  (6 trips in common)
+     5 m  Sälen Hundfjället hotellet  =  Hundfjällstorget  (6 trips in common)
+     5 m  Sälen centrum  =  Sälen centrum  (6 trips in common)
+     5 m  Skarnes  =  Skarnes stasjon  (name and place)
+     5 m  Torp Terminalen Uddevalla  =  Torp terminal  (114 trips in common)
+     4 m  Luleå Centralstation  =  Luleå Centralstation  (12 trips in common)
+     4 m  Sunne väg 45 OKQ8  =  Sunne väg 45 OKQ8  (6 trips in common)
+     3 m  Odense  =  Odense station  (6 trips in common)
+     3 m  Sälen Tandådalen, Tandådalstorget  =  Tandådalstorget  (6 trips in common)
+     2 m  Brunsberg station  =  Brunsberg station  (11 trips in common)
+     2 m  Åmål Dalhall  =  Åmål Dalhall  (6 trips in common)
+     2 m  Sälen Högfjällscenter  =  Högfjällscenter  (6 trips in common)
+     2 m  Sälen Högfjällshotellet  =  Högfjällshotellet  (6 trips in common)
+     1 m  Trysil Turistcentret  =  Trysil Turistsenter  (4 trips in common)
+     1 m  Lillestrøm  =  Lillestrøm stasjon  (5 trips in common)
+     1 m  Remmen  =  Remmen  (name and place)
+     1 m  Sporthälla, Säffle  =  Säffle Sporthälla  (6 trips in common)
+     1 m  Meråker sentrum  =  Meråker sentrum  (32 trips in common)
+     0 m  Hegramo  =  Hegramo  (16 trips in common)
+     0 m  Malung Frendo  =  Malung Frendo  (6 trips in common)
+     0 m  Grums Nyängen  =  Grums Nyängen  (6 trips in common)
+     0 m  Sörli  =  Sørli  (44 trips in common)
+     0 m  Knöstad bytespunkt  =  Knöstad bytespunkt  (35 trips in common)
+     0 m  Stockholm Cityterminalen  =  Stockholm Cityterminalen  (124 trips in common)
+     0 m  Hovfjället Överbyn Ingo  =  Vägsjöfors Ingo Överbyn  (6 trips in common)
+     0 m  Sälsätern  =  Sälsätern  (6 trips in common)
+
+stops without a partner, inside the other country or in one without a file, with stops of the other file near them: 8
+
+== weekday: stays although the other file has it too, because a ride inside its own country would be lost: 16
+     6  norway's feed: bus 600 (VY Bus4You)
+     6  norway's feed: bus 613 (FlixBus)
+     4  norway's feed: bus R71 (SJ Nord)
+        for example 600: Köpenhamn Dybbölsbro busterm 13:15 > København lufthavn 13:33
+        for example 613: Köpenhamn Dybbölsbro busterm 7:25 > København lufthavn 7:40
+        for example R71: Trondheim Sentral 7:06 > Vikhammer 7:23
+
+== friday: stays although the other file has it too, because a ride inside its own country would be lost: 26
+    12  norway's feed: bus 613 (FlixBus)
+     8  norway's feed: bus 600 (VY Bus4You)
+     4  norway's feed: bus R71 (SJ Nord)
+     1  sweden's feed: rail 311 (Snälltåget)
+     1  sweden's feed: rail 3941 (Snälltåget)
+        for example 311: Stockholm Centralstation 9:05 > Köpenhamn H 15:07
+        for example 3941: Stockholm Centralstation 9:05 > Linköping Centralstation 11:00
+        for example 600: Köpenhamn Dybbölsbro busterm 17:15 > København lufthavn 17:33
+        for example 613: Köpenhamn Dybbölsbro busterm 7:25 > København lufthavn 7:40
+        for example R71: Trondheim Sentral 7:06 > Vikhammer 7:23
+
+== saturday: stays although the other file has it too, because a ride inside its own country would be lost: 24
+     8  norway's feed: bus 613 (FlixBus)
+     6  norway's feed: bus 600 (VY Bus4You)
+     4  norway's feed: bus R71 (SJ Nord)
+     2  norway's feed: bus N132 (FlixBus)
+     2  norway's feed: bus N613 (FlixBus)
+     1  sweden's feed: rail 311 (Snälltåget)
+     1  sweden's feed: rail 3941 (Snälltåget)
+        for example 311: Stockholm Centralstation 9:05 > Köpenhamn H 15:07
+        for example 3941: Stockholm Centralstation 9:05 > Linköping Centralstation 11:00
+        for example N132: Rostock Überseehafen 15:45 > Oslo Bussterminal 30:05
+        for example N613: Hamburg ZOB/Bus-Port 18:00 > København lufthavn 24:10
+        for example 600: Köpenhamn Dybbölsbro busterm 13:15 > København lufthavn 13:33
+        for example 613: Köpenhamn Dybbölsbro busterm 7:25 > København lufthavn 7:40
+        for example R71: Trondheim Sentral 7:06 > Vikhammer 7:23
+
+== sunday: stays although the other file has it too, because a ride inside its own country would be lost: 32
+    12  norway's feed: bus 613 (FlixBus)
+     8  norway's feed: bus 600 (VY Bus4You)
+     4  norway's feed: bus R71 (SJ Nord)
+     2  norway's feed: bus N132 (FlixBus)
+     2  norway's feed: bus N613 (FlixBus)
+     1  sweden's feed: rail 70 (Värmlandstrafik)
+     1  sweden's feed: rail 8948 (Värmlandstrafik)
+     1  sweden's feed: rail 311 (Snälltåget)
+     1  sweden's feed: rail 3941 (Snälltåget)
+        for example 70: Charlottenberg station 21:21 > Åmotfors station 21:30
+        for example 8948: Charlottenberg station 21:21 > Högboda station 22:10
+        for example 311: Stockholm Centralstation 9:05 > Köpenhamn H 15:07
+        for example 3941: Stockholm Centralstation 9:05 > Linköping Centralstation 11:00
+        for example N132: Rostock Überseehafen 15:45 > Oslo Bussterminal 30:05
+        for example N613: Hamburg ZOB/Bus-Port 18:00 > København lufthavn 24:10
+        for example 600: Köpenhamn Dybbölsbro busterm 17:15 > København lufthavn 17:33
+        for example 613: Köpenhamn Dybbölsbro busterm 7:25 > København lufthavn 7:40
+        for example R71: Trondheim Sentral 7:06 > Vikhammer 7:23
+
+== weekday: trips per border section, both directions (sweden's feed, norway's feed, joined)
+  bus      0    7     7   Blomsholmsmotet - Lekevollkrysset E6
+  bus      0    1     1   Blomsholmsmotet - Oslo Bussterminal
+  bus      9    0     8   Blomsholmsmotet - Sarpsborg Alvim
+  bus      0   16     0   Gamle Kongevei - Nordby köpcenter
+  bus      0    0    16   Gamle Kongevei - Svinesund syd
+  bus      1    1     2   Göteborg Åkareplatsen - Oslo Bussterminal
+  bus     16    0     0   Hellekleiva - Svinesund syd
+  bus      6    6     8   Lekevollkrysset E6 - Tanum Shoppingcenter
+  bus      0    2     2   Lekevollkrysset E6 - Torp Terminalen Uddevalla
+  bus      4    4     8   Meråker sentrum - Storlien station
+  bus      0   28    28   Montebello - Morokulien
+  bus      4    0     4   Narvik station - Riksgränsen vändplan
+  bus      0   16    16   Nordby köpcenter - Sponvikakrysset
+  bus      9    9    11   Oslo Bussterminal - Tanum Shoppingcenter
+  bus      3    4     5   Oslo Bussterminal - Torp Terminalen Uddevalla
+  bus      3    3     3   Oslo Bussterminal - Töcksfors busstation
+  bus      4    4     4   Oslo Bussterminal - Årjäng busstation
+  bus      2    0     2   Sarpsborg Alvim - Torp Terminalen Uddevalla
+  bus     16    0    16   Sponvikakrysset - Svinesund syd
+  bus      2    0     2   Stöten hotellet - Trysil Turistcentret
+  rail    10   10    10   Arvika station - Kongsvinger
+  rail     4    0     4   Björnfjell station - Riksgränsen station
+  rail     4    4     4   Ed station - Halden stasjon
+  rail     2    2     2   Sarpsborg stasjon - Trollhättan Centralstation
+== weekday: doubtful, 34
+  few shared stops, kept apart: sweden 111 (Västtrafik) Strömstad station 5:20 > Halden bussterminal 6:15 | norway 111 (Västtrafik AB) Strömstad station 5:20 > Halden bussterminal 6:15
+  few shared stops, kept apart: sweden 111 (Västtrafik) Strömstad station 6:20 > Halden bussterminal 7:15 | norway 111 (Västtrafik AB) Strömstad station 6:20 > Halden bussterminal 7:15
+  few shared stops, kept apart: sweden 111 (Västtrafik) Strömstad station 7:20 > Halden bussterminal 8:15 | norway 111 (Västtrafik AB) Strömstad station 7:20 > Halden bussterminal 8:15
+  few shared stops, kept apart: sweden 111 (Västtrafik) Strömstad station 8:20 > Halden bussterminal 9:15 | norway 111 (Västtrafik AB) Strömstad station 8:20 > Halden bussterminal 9:15
+  few shared stops, kept apart: sweden 111 (Västtrafik) Strömstad station 8:50 > Halden bussterminal 9:45 | norway 111 (Västtrafik AB) Strömstad station 8:50 > Halden bussterminal 9:45
+  few shared stops, kept apart: sweden 111 (Västtrafik) Strömstad station 9:20 > Halden bussterminal 10:15 | norway 111 (Västtrafik AB) Strömstad station 9:20 > Halden bussterminal 10:15
+  few shared stops, kept apart: sweden 111 (Västtrafik) Strömstad station 10:20 > Halden bussterminal 11:15 | norway 111 (Västtrafik AB) Strömstad station 10:20 > Halden bussterminal 11:15
+  few shared stops, kept apart: sweden 111 (Västtrafik) Strömstad station 11:20 > Halden bussterminal 12:15 | norway 111 (Västtrafik AB) Strömstad station 11:20 > Halden bussterminal 12:15
+  few shared stops, kept apart: sweden 111 (Västtrafik) Strömstad station 12:20 > Halden bussterminal 13:15 | norway 111 (Västtrafik AB) Strömstad station 12:20 > Halden bussterminal 13:15
+  few shared stops, kept apart: sweden 111 (Västtrafik) Strömstad station 13:50 > Halden bussterminal 14:45 | norway 111 (Västtrafik AB) Strömstad station 13:50 > Halden bussterminal 14:45
+  few shared stops, kept apart: sweden 111 (Västtrafik) Strömstad station 14:50 > Halden bussterminal 15:45 | norway 111 (Västtrafik AB) Strömstad station 14:50 > Halden bussterminal 15:45
+  few shared stops, kept apart: sweden 111 (Västtrafik) Strömstad station 15:50 > Halden bussterminal 16:45 | norway 111 (Västtrafik AB) Strömstad station 15:50 > Halden bussterminal 16:45
+  few shared stops, kept apart: sweden 111 (Västtrafik) Strömstad station 16:50 > Halden bussterminal 17:45 | norway 111 (Västtrafik AB) Strömstad station 16:50 > Halden bussterminal 17:45
+  few shared stops, kept apart: sweden 111 (Västtrafik) Strömstad station 17:50 > Halden bussterminal 18:45 | norway 111 (Västtrafik AB) Strömstad station 17:50 > Halden bussterminal 18:45
+  few shared stops, kept apart: sweden 111 (Västtrafik) Strömstad station 18:50 > Halden bussterminal 19:45 | norway 111 (Västtrafik AB) Strömstad station 18:50 > Halden bussterminal 19:45
+  few shared stops, kept apart: sweden 111 (Västtrafik) Strömstad station 19:50 > Halden bussterminal 20:45 | norway 111 (Västtrafik AB) Strömstad station 19:50 > Halden bussterminal 20:45
+  run apart beyond the shared part, kept apart: sweden N132 (Flixbus) Praha UAN Florenc 7:00 > Oslo Bussterminal 29:10 | norway N132 (FlixBus) Prague ÚAN Florenc 7:00 > Oslo bussterminal 30:05
+  other bus number, kept apart: sweden 111 (Västtrafik) Strömstad station 7:20 > Halden bussterminal 8:15 | norway 355 (Østfold kollektivtrafikk) Rahaugen 7:30 > Rødsberg skole 8:17
+  other bus number, kept apart: sweden 111 (Västtrafik) Strömstad station 7:20 > Halden bussterminal 8:15 | norway 633 (Østfold kollektivtrafikk) Moss bussterminal 6:35 > Halden bussterminal 8:27
+  other bus number, kept apart: sweden 111 (Västtrafik) Strömstad station 8:50 > Halden bussterminal 9:45 | norway 34 (Østfold kollektivtrafikk) Halden bussterminal 9:25 > Halden bussterminal 9:55
+  other bus number, kept apart: sweden 111 (Västtrafik) Strömstad station 13:50 > Halden bussterminal 14:45 | norway 34 (Østfold kollektivtrafikk) Halden bussterminal 14:25 > Halden bussterminal 14:55
+  other bus number, kept apart: sweden 111 (Västtrafik) Strömstad station 14:50 > Halden bussterminal 15:45 | norway 34 (Østfold kollektivtrafikk) Halden bussterminal 15:25 > Halden bussterminal 15:55
+  other bus number, kept apart: sweden 111 (Västtrafik) Strömstad station 15:50 > Halden bussterminal 16:45 | norway 34 (Østfold kollektivtrafikk) Halden bussterminal 16:25 > Halden bussterminal 16:55
+  other bus number, kept apart: sweden 111 (Västtrafik) Strömstad station 16:50 > Halden bussterminal 17:45 | norway 34 (Østfold kollektivtrafikk) Halden bussterminal 17:25 > Halden bussterminal 17:55
+  other bus number, kept apart: sweden 111 (Västtrafik) Strömstad station 18:50 > Halden bussterminal 19:45 | norway 34 (Østfold kollektivtrafikk) Halden bussterminal 19:25 > Halden bussterminal 19:55
+  other bus number, kept apart: sweden 13021 (SJ Nord) Storlien station 9:34 > Trondheim Sentral 11:30 | norway 70 (AtB) Stjørdal stasjon 10:39 > Marienborg stasjon 11:49
+  other bus number, kept apart: sweden 950 (Kiruna Buss) Kiruna flygplats 15:10 > Narvik busstation 18:00 | norway 1 (Nordland fylkeskommune) UNN Narvik 17:50 > Håkvik skole 18:14
+  other bus number, kept apart: sweden 111 (Västtrafik) Strömstad station 7:20 > Halden bussterminal 8:15 | norway 305 (Østfold kollektivtrafikk) Sponvika 7:50 > Halden bussterminal 8:25
+  other bus number, kept apart: sweden 111 (Västtrafik) Strömstad station 7:20 > Halden bussterminal 8:15 | norway 630 (Østfold kollektivtrafikk) Fredrikstad bussterminal 7:37 > Halden bussterminal 8:22
+  other bus number, kept apart: sweden 111 (Västtrafik) Strömstad station 17:50 > Halden bussterminal 18:45 | norway 34 (Østfold kollektivtrafikk) Halden bussterminal 18:25 > Halden bussterminal 18:55
+  other bus number, kept apart: sweden 111 (Västtrafik) Strömstad station 19:50 > Halden bussterminal 20:45 | norway 34 (Østfold kollektivtrafikk) Halden bussterminal 20:25 > Halden bussterminal 20:55
+  other bus number, kept apart: sweden 106 (Värmlandstrafik) Vårdcentralen Charlottenberg 13:25 > Koppom Torget 14:20 | norway 120 (Innlandstrafikk) Charlottenberg station 13:30 > Kongsvinger stasjon 14:21
+  other bus number, kept apart: sweden 13012 (SJ Nord) Hegra 7:48 > Hegra 8:14 | norway 7710 (AtB) Hegra stasjon 7:42 > Halsen ungdomsskole 8:15
+  other bus number, kept apart: sweden 950 (Kiruna Buss) Kiruna flygplats 15:10 > Narvik busstation 18:00 | norway 2 (Nordland fylkeskommune) Bregnetunet 17:48 > Idrettens hus 17:57
+== weekday: 23 joined trips with 598 hops take the place of 33 trips of sweden and 217 of norway; 0 hops not covered; places where the joined trip changes station 0; 1,728 bytes
+
+== friday: trips per border section, both directions (sweden's feed, norway's feed, joined)
+  bus      0   12    12   Blomsholmsmotet - Lekevollkrysset E6
+  bus      0    1     1   Blomsholmsmotet - Oslo Bussterminal
+  bus     16    0    15   Blomsholmsmotet - Sarpsborg Alvim
+  bus      0   16     0   Gamle Kongevei - Nordby köpcenter
+  bus      0    0    16   Gamle Kongevei - Svinesund syd
+  bus      2    2     4   Göteborg Åkareplatsen - Oslo Bussterminal
+  bus     16    0     0   Hellekleiva - Svinesund syd
+  bus      6    6     9   Lekevollkrysset E6 - Tanum Shoppingcenter
+  bus      0    2     2   Lekevollkrysset E6 - Torp Terminalen Uddevalla
+  bus      4    4     8   Meråker sentrum - Storlien station
+  bus      0   28    28   Montebello - Morokulien
+  bus      4    0     4   Narvik station - Riksgränsen vändplan
+  bus      0   16    16   Nordby köpcenter - Sponvikakrysset
+  bus      7    7     9   Oslo Bussterminal - Tanum Shoppingcenter
+  bus      3    4     5   Oslo Bussterminal - Torp Terminalen Uddevalla
+  bus      5    4     5   Oslo Bussterminal - Töcksfors busstation
+  bus      6    6     6   Oslo Bussterminal - Årjäng busstation
+  bus      2    0     2   Sarpsborg Alvim - Torp Terminalen Uddevalla
+  bus     16    0    16   Sponvikakrysset - Svinesund syd
+  rail    10   10    10   Arvika station - Kongsvinger
+  rail     4    0     4   Björnfjell station - Riksgränsen station
+  rail     1    1     1   Charlottenberg station - Kongsvinger
+  rail     5    4     5   Ed station - Halden stasjon
+  rail     2    2     2   Sarpsborg stasjon - Trollhättan Centralstation
+== friday: doubtful, 37
+  few shared stops, kept apart: sweden 111 (Västtrafik) Strömstad station 5:20 > Halden bussterminal 6:15 | norway 111 (Västtrafik AB) Strömstad station 5:20 > Halden bussterminal 6:15
+  few shared stops, kept apart: sweden 111 (Västtrafik) Strömstad station 6:20 > Halden bussterminal 7:15 | norway 111 (Västtrafik AB) Strömstad station 6:20 > Halden bussterminal 7:15
+  few shared stops, kept apart: sweden 111 (Västtrafik) Strömstad station 7:20 > Halden bussterminal 8:15 | norway 111 (Västtrafik AB) Strömstad station 7:20 > Halden bussterminal 8:15
+  few shared stops, kept apart: sweden 111 (Västtrafik) Strömstad station 8:20 > Halden bussterminal 9:15 | norway 111 (Västtrafik AB) Strömstad station 8:20 > Halden bussterminal 9:15
+  few shared stops, kept apart: sweden 111 (Västtrafik) Strömstad station 8:50 > Halden bussterminal 9:45 | norway 111 (Västtrafik AB) Strömstad station 8:50 > Halden bussterminal 9:45
+  few shared stops, kept apart: sweden 111 (Västtrafik) Strömstad station 9:20 > Halden bussterminal 10:15 | norway 111 (Västtrafik AB) Strömstad station 9:20 > Halden bussterminal 10:15
+  few shared stops, kept apart: sweden 111 (Västtrafik) Strömstad station 10:20 > Halden bussterminal 11:15 | norway 111 (Västtrafik AB) Strömstad station 10:20 > Halden bussterminal 11:15
+  few shared stops, kept apart: sweden 111 (Västtrafik) Strömstad station 11:20 > Halden bussterminal 12:15 | norway 111 (Västtrafik AB) Strömstad station 11:20 > Halden bussterminal 12:15
+  few shared stops, kept apart: sweden 111 (Västtrafik) Strömstad station 12:20 > Halden bussterminal 13:15 | norway 111 (Västtrafik AB) Strömstad station 12:20 > Halden bussterminal 13:15
+  few shared stops, kept apart: sweden 111 (Västtrafik) Strömstad station 13:50 > Halden bussterminal 14:45 | norway 111 (Västtrafik AB) Strömstad station 13:50 > Halden bussterminal 14:45
+  few shared stops, kept apart: sweden 111 (Västtrafik) Strömstad station 14:50 > Halden bussterminal 15:45 | norway 111 (Västtrafik AB) Strömstad station 14:50 > Halden bussterminal 15:45
+  few shared stops, kept apart: sweden 111 (Västtrafik) Strömstad station 15:50 > Halden bussterminal 16:45 | norway 111 (Västtrafik AB) Strömstad station 15:50 > Halden bussterminal 16:45
+  few shared stops, kept apart: sweden 111 (Västtrafik) Strömstad station 16:50 > Halden bussterminal 17:45 | norway 111 (Västtrafik AB) Strömstad station 16:50 > Halden bussterminal 17:45
+  few shared stops, kept apart: sweden 111 (Västtrafik) Strömstad station 17:50 > Halden bussterminal 18:45 | norway 111 (Västtrafik AB) Strömstad station 17:50 > Halden bussterminal 18:45
+  few shared stops, kept apart: sweden 111 (Västtrafik) Strömstad station 18:50 > Halden bussterminal 19:45 | norway 111 (Västtrafik AB) Strömstad station 18:50 > Halden bussterminal 19:45
+  few shared stops, kept apart: sweden 111 (Västtrafik) Strömstad station 19:50 > Halden bussterminal 20:45 | norway 111 (Västtrafik AB) Strömstad station 19:50 > Halden bussterminal 20:45
+  run apart beyond the shared part, kept apart: sweden N132 (Flixbus) Praha UAN Florenc 7:00 > Oslo Bussterminal 29:10 | norway N132 (FlixBus) Prague ÚAN Florenc 7:00 > Oslo bussterminal 30:05
+  other bus number, kept apart: sweden 111 (Västtrafik) Strömstad station 7:20 > Halden bussterminal 8:15 | norway 355 (Østfold kollektivtrafikk) Rahaugen 7:30 > Rødsberg skole 8:17
+  other bus number, kept apart: sweden 111 (Västtrafik) Strömstad station 7:20 > Halden bussterminal 8:15 | norway 633 (Østfold kollektivtrafikk) Moss bussterminal 6:35 > Halden bussterminal 8:27
+  other bus number, kept apart: sweden 111 (Västtrafik) Strömstad station 8:50 > Halden bussterminal 9:45 | norway 34 (Østfold kollektivtrafikk) Halden bussterminal 9:25 > Halden bussterminal 9:55
+  other bus number, kept apart: sweden 111 (Västtrafik) Strömstad station 13:50 > Halden bussterminal 14:45 | norway 34 (Østfold kollektivtrafikk) Halden bussterminal 14:25 > Halden bussterminal 14:55
+  other bus number, kept apart: sweden 111 (Västtrafik) Strömstad station 14:50 > Halden bussterminal 15:45 | norway 34 (Østfold kollektivtrafikk) Halden bussterminal 15:25 > Halden bussterminal 15:55
+  other bus number, kept apart: sweden 111 (Västtrafik) Strömstad station 15:50 > Halden bussterminal 16:45 | norway 34 (Østfold kollektivtrafikk) Halden bussterminal 16:25 > Halden bussterminal 16:55
+  other bus number, kept apart: sweden 111 (Västtrafik) Strömstad station 16:50 > Halden bussterminal 17:45 | norway 34 (Østfold kollektivtrafikk) Halden bussterminal 17:25 > Halden bussterminal 17:55
+  other bus number, kept apart: sweden 111 (Västtrafik) Strömstad station 18:50 > Halden bussterminal 19:45 | norway 34 (Østfold kollektivtrafikk) Halden bussterminal 19:25 > Halden bussterminal 19:55
+  other bus number, kept apart: sweden 13021 (SJ Nord) Storlien station 9:34 > Trondheim Sentral 11:30 | norway 70 (AtB) Stjørdal stasjon 10:39 > Marienborg stasjon 11:49
+  other bus number, kept apart: sweden 950 (Kiruna Buss) Kiruna flygplats 15:10 > Narvik busstation 18:00 | norway 1 (Nordland fylkeskommune) UNN Narvik 17:50 > Håkvik skole 18:14
+  other bus number, kept apart: sweden 111 (Västtrafik) Strömstad station 7:20 > Halden bussterminal 8:15 | norway 305 (Østfold kollektivtrafikk) Sponvika 7:50 > Halden bussterminal 8:25
+  other bus number, kept apart: sweden 111 (Västtrafik) Strömstad station 7:20 > Halden bussterminal 8:15 | norway 630 (Østfold kollektivtrafikk) Fredrikstad bussterminal 7:37 > Halden bussterminal 8:22
+  other bus number, kept apart: sweden 111 (Västtrafik) Strömstad station 17:50 > Halden bussterminal 18:45 | norway 34 (Østfold kollektivtrafikk) Halden bussterminal 18:25 > Halden bussterminal 18:55
+  other bus number, kept apart: sweden 111 (Västtrafik) Strömstad station 19:50 > Halden bussterminal 20:45 | norway 34 (Østfold kollektivtrafikk) Halden bussterminal 20:25 > Halden bussterminal 20:55
+  other bus number, kept apart: sweden 106 (Värmlandstrafik) Vårdcentralen Charlottenberg 13:25 > Koppom Torget 14:20 | norway 120 (Innlandstrafikk) Charlottenberg station 13:30 > Kongsvinger stasjon 14:21
+  other bus number, kept apart: sweden 13012 (SJ Nord) Hegra 7:48 > Hegra 8:14 | norway 7710 (AtB) Hegra stasjon 7:42 > Halsen ungdomsskole 8:15
+  other bus number, kept apart: sweden 950 (Kiruna Buss) Kiruna flygplats 15:10 > Narvik busstation 18:00 | norway 2 (Nordland fylkeskommune) Bregnetunet 17:48 > Idrettens hus 17:57
+  other bus number, kept apart: sweden 950 (Kiruna Buss) Kiruna flygplats 21:30 > Narvik busstation 23:59 | norway FB82 (NOR-WAY Bussekspress) Harstad/Narvik lufthavn 23:05 > Scandic Narvik 24:00
+  660 s between, longer than a seam: norway L2 (Vy) Ski stasjon 17:24 > Oslo S 17:59 | sweden 397 (Vy Norge) Oslo S 18:10 > Göteborg Centralstation 21:41
+  660 s between, longer than a seam: norway R22 (Vy) Rakkestad stasjon 16:47 > Oslo S 17:59 | sweden 397 (Vy Norge) Oslo S 18:10 > Göteborg Centralstation 21:41
+== friday: 29 joined trips with 659 hops take the place of 41 trips of sweden and 226 of norway; 0 hops not covered; places where the joined trip changes station 0; 1,816 bytes
+
+== saturday: trips per border section, both directions (sweden's feed, norway's feed, joined)
+  bus      0    8     8   Blomsholmsmotet - Lekevollkrysset E6
+  bus      1    1     1   Blomsholmsmotet - Oslo Bussterminal
+  bus      8    0     8   Blomsholmsmotet - Sarpsborg Alvim
+  bus      0    6     0   Gamle Kongevei - Nordby köpcenter
+  bus      0    0     6   Gamle Kongevei - Svinesund syd
+  bus      2    0     2   Göteborg Nils Ericsonterminal - Oslo Bussterminal
+  bus      2    2     4   Göteborg Åkareplatsen - Oslo Bussterminal
+  bus      6    0     0   Hellekleiva - Svinesund syd
+  bus      6    6     8   Lekevollkrysset E6 - Tanum Shoppingcenter
+  bus      0    2     2   Lekevollkrysset E6 - Torp Terminalen Uddevalla
+  bus      4    4     8   Meråker sentrum - Storlien station
+  bus      0    8     8   Montebello - Morokulien
+  bus      0    6     6   Nordby köpcenter - Sponvikakrysset
+  bus      7    7     9   Oslo Bussterminal - Tanum Shoppingcenter
+  bus      4    4     5   Oslo Bussterminal - Torp Terminalen Uddevalla
+  bus      4    4     4   Oslo Bussterminal - Töcksfors busstation
+  bus      4    4     4   Oslo Bussterminal - Årjäng busstation
+  bus      2    0     2   Sarpsborg Alvim - Torp Terminalen Uddevalla
+  bus      6    0     6   Sponvikakrysset - Svinesund syd
+  bus      2    0     2   Stöten hotellet - Trysil Turistcentret
+  rail     6    6     6   Arvika station - Kongsvinger
+  rail     4    0     4   Björnfjell station - Riksgränsen station
+  rail     1    1     1   Charlottenberg station - Kongsvinger
+  rail    13   13    13   Ed station - Halden stasjon
+  rail     2    2     2   Sarpsborg stasjon - Trollhättan Centralstation
+== saturday: doubtful, 27
+  few shared stops, kept apart: sweden 111 (Västtrafik) Strömstad station 7:20 > Halden bussterminal 8:15 | norway 111 (Västtrafik AB) Strömstad station 7:20 > Halden bussterminal 8:15
+  few shared stops, kept apart: sweden 111 (Västtrafik) Strömstad station 9:20 > Halden bussterminal 10:15 | norway 111 (Västtrafik AB) Strömstad station 9:20 > Halden bussterminal 10:15
+  few shared stops, kept apart: sweden 111 (Västtrafik) Strömstad station 11:20 > Halden bussterminal 12:15 | norway 111 (Västtrafik AB) Strömstad station 11:20 > Halden bussterminal 12:15
+  few shared stops, kept apart: sweden 111 (Västtrafik) Strömstad station 15:50 > Halden bussterminal 16:45 | norway 111 (Västtrafik AB) Strömstad station 15:50 > Halden bussterminal 16:45
+  few shared stops, kept apart: sweden 111 (Västtrafik) Strömstad station 17:50 > Halden bussterminal 18:45 | norway 111 (Västtrafik AB) Strömstad station 17:50 > Halden bussterminal 18:45
+  few shared stops, kept apart: sweden 111 (Västtrafik) Strömstad station 19:50 > Halden bussterminal 20:45 | norway 111 (Västtrafik AB) Strömstad station 19:50 > Halden bussterminal 20:45
+  other bus number, kept apart: sweden 412 (Vy bus4you) Göteborg Nils Ericsonterminal 14:15 > Arlanda terminal 5 buss 21:45 | norway 400 (VY Bus4You) Göteborg Nils Ericsonterminalen 14:15 > Stockholm-Arlanda Terminal 5 21:45
+  other bus number, kept apart: sweden 404 (Vy bus4you) Göteborg Nils Ericsonterminal 6:15 > Arlanda terminal 5 buss 13:40 | norway 400 (VY Bus4You) Göteborg Nils Ericsonterminalen 6:15 > Stockholm-Arlanda Terminal 5 13:40
+  other bus number, kept apart: sweden 410 (Vy bus4you) Göteborg Nils Ericsonterminal 12:30 > Arlanda terminal 5 buss 20:15 | norway 400 (VY Bus4You) Göteborg Nils Ericsonterminalen 12:30 > Stockholm-Arlanda Terminal 5 20:10
+  other bus number, kept apart: sweden 417 (Vy bus4you) Arlanda terminal 5 buss 13:30 > Göteborg Nils Ericsonterminal 21:00 | norway 400 (VY Bus4You) Stockholm-Arlanda Terminal 5 13:30 > Göteborg Nils Ericsonterminalen 21:00
+  other bus number, kept apart: sweden 409 (Vy bus4you) Arlanda terminal 5 buss 15:45 > Göteborg Nils Ericsonterminal 23:15 | norway 400 (VY Bus4You) Stockholm-Arlanda Terminal 5 15:45 > Göteborg Nils Ericsonterminalen 23:05
+  other bus number, kept apart: sweden 407 (Vy bus4you) Arlanda terminal 5 buss 11:30 > Göteborg Nils Ericsonterminal 19:10 | norway 400 (VY Bus4You) Stockholm-Arlanda Terminal 5 11:30 > Göteborg Nils Ericsonterminalen 19:15
+  other bus number, kept apart: sweden 420 (Vy bus4you) Göteborg Nils Ericsonterminal 13:30 > Linköping Fjärrbussterminal 17:25 | norway 400 (VY Bus4You) Göteborg Nils Ericsonterminalen 13:30 > Linköping fjärrbussterminal 17:35
+  other bus number, kept apart: sweden 405 (Vy bus4you) Arlanda terminal 5 buss 8:45 > Göteborg Nils Ericsonterminal 16:00 | norway 400 (VY Bus4You) Stockholm-Arlanda Terminal 5 8:45 > Göteborg Nils Ericsonterminalen 16:30
+  other bus number, kept apart: sweden 403 (Vy bus4you) Arlanda terminal 5 buss 6:00 > Göteborg Nils Ericsonterminal 13:30 | norway 400 (VY Bus4You) Stockholm-Arlanda Terminal 5 6:00 > Göteborg Nils Ericsonterminalen 13:45
+  other bus number, kept apart: sweden 111 (Västtrafik) Strömstad station 15:50 > Halden bussterminal 16:45 | norway 34 (Østfold kollektivtrafikk) Halden bussterminal 16:25 > Halden bussterminal 16:55
+  other bus number, kept apart: sweden 111 (Västtrafik) Strömstad station 17:50 > Halden bussterminal 18:45 | norway 34 (Østfold kollektivtrafikk) Halden bussterminal 18:25 > Halden bussterminal 18:55
+  other bus number, kept apart: sweden 111 (Västtrafik) Strömstad station 19:50 > Halden bussterminal 20:45 | norway 34 (Østfold kollektivtrafikk) Halden bussterminal 20:25 > Halden bussterminal 20:55
+  other bus number, kept apart: sweden 202 (Vy bus4you) Arlanda terminal 5 buss 8:45 > Kalmar Centralstation 15:40 | norway 400 (VY Bus4You) Stockholm-Arlanda Terminal 5 8:45 > Göteborg Nils Ericsonterminalen 16:30
+  other bus number, kept apart: sweden 204 (Vy bus4you) Arlanda terminal 5 buss 11:30 > Kalmar Centralstation 18:25 | norway 400 (VY Bus4You) Stockholm-Arlanda Terminal 5 11:30 > Göteborg Nils Ericsonterminalen 19:15
+  other bus number, kept apart: sweden 601 (Flixbus) Göteborg Nils Ericsonterminal 12:20 > Arlanda terminal 2 och 3 buss 20:10 | norway 400 (VY Bus4You) Göteborg Nils Ericsonterminalen 12:30 > Stockholm-Arlanda Terminal 5 20:10
+  other bus number, kept apart: sweden 401 (Vy bus4you) Linköping Fjärrbussterminal 6:45 > Göteborg Nils Ericsonterminal 10:45 | norway 400 (VY Bus4You) Linköping fjärrbussterminal 6:45 > Göteborg Nils Ericsonterminalen 10:50
+  other bus number, kept apart: sweden 419 (Vy bus4you) Linköping Fjärrbussterminal 7:45 > Göteborg Nils Ericsonterminal 11:45 | norway 400 (VY Bus4You) Linköping fjärrbussterminal 7:45 > Göteborg Nils Ericsonterminalen 11:50
+  other bus number, kept apart: sweden 601 (Flixbus) Linköping Fjärrbussterminal 8:00 > Göteborg Nils Ericsonterminal 11:55 | norway 400 (VY Bus4You) Linköping fjärrbussterminal 7:45 > Göteborg Nils Ericsonterminalen 11:50
+  run apart beyond the shared part, kept apart: sweden 8943 (Vy Tåg) Stockholm Centralstation 11:04 > Oslo S 17:04 | norway R12 (Vy) Eidsvoll stasjon 16:31 > Kongsberg stasjon 18:29
+  other bus number, kept apart: sweden 413 (Vy bus4you) Arlanda terminal 5 buss 21:45 > Linköping Fjärrbussterminal 25:20 | norway 400 (VY Bus4You) Stockholm-Arlanda Terminal 5 21:45 > Linköping fjärrbussterminal 25:25
+  other bus number, kept apart: sweden 415 (Vy bus4you) Arlanda terminal 5 buss 23:30 > Linköping Fjärrbussterminal 27:05 | norway 400 (VY Bus4You) Stockholm-Arlanda Terminal 5 23:30 > Linköping fjärrbussterminal 27:10
+== saturday: 18 joined trips with 342 hops take the place of 31 trips of sweden and 182 of norway; 0 hops not covered; places where the joined trip changes station 0; 1,888 bytes
+
+== sunday: trips per border section, both directions (sweden's feed, norway's feed, joined)
+  bus      0   12    12   Blomsholmsmotet - Lekevollkrysset E6
+  bus      1    1     1   Blomsholmsmotet - Oslo Bussterminal
+  bus     12    0    12   Blomsholmsmotet - Sarpsborg Alvim
+  bus      0    6     0   Gamle Kongevei - Nordby köpcenter
+  bus      0    0     6   Gamle Kongevei - Svinesund syd
+  bus      2    2     4   Göteborg Åkareplatsen - Oslo Bussterminal
+  bus      6    0     0   Hellekleiva - Svinesund syd
+  bus      1    1     1   Karlstad busstation - Oslo Bussterminal
+  bus      6    6     9   Lekevollkrysset E6 - Tanum Shoppingcenter
+  bus      0    2     2   Lekevollkrysset E6 - Torp Terminalen Uddevalla
+  bus      4    4     8   Meråker sentrum - Storlien station
+  bus      0    8     8   Montebello - Morokulien
+  bus      4    0     4   Narvik station - Riksgränsen vändplan
+  bus      0    6     6   Nordby köpcenter - Sponvikakrysset
+  bus      7    7     9   Oslo Bussterminal - Tanum Shoppingcenter
+  bus      4    4     5   Oslo Bussterminal - Torp Terminalen Uddevalla
+  bus      4    4     4   Oslo Bussterminal - Töcksfors busstation
+  bus      6    6     6   Oslo Bussterminal - Årjäng busstation
+  bus      2    0     2   Sarpsborg Alvim - Torp Terminalen Uddevalla
+  bus      6    0     6   Sponvikakrysset - Svinesund syd
+  bus      2    0     2   Stöten hotellet - Trysil Turistcentret
+  rail     8    8     8   Arvika station - Kongsvinger
+  rail     4    0     4   Björnfjell station - Riksgränsen station
+  rail     3    3     3   Charlottenberg station - Kongsvinger
+  rail    11   11    11   Ed station - Halden stasjon
+  rail     2    2     2   Sarpsborg stasjon - Trollhättan Centralstation
+== sunday: doubtful, 12
+  few shared stops, kept apart: sweden 111 (Västtrafik) Strömstad station 7:20 > Halden bussterminal 8:15 | norway 111 (Västtrafik AB) Strömstad station 7:20 > Halden bussterminal 8:15
+  few shared stops, kept apart: sweden 111 (Västtrafik) Strömstad station 9:20 > Halden bussterminal 10:15 | norway 111 (Västtrafik AB) Strömstad station 9:20 > Halden bussterminal 10:15
+  few shared stops, kept apart: sweden 111 (Västtrafik) Strömstad station 11:20 > Halden bussterminal 12:15 | norway 111 (Västtrafik AB) Strömstad station 11:20 > Halden bussterminal 12:15
+  few shared stops, kept apart: sweden 111 (Västtrafik) Strömstad station 15:50 > Halden bussterminal 16:45 | norway 111 (Västtrafik AB) Strömstad station 15:50 > Halden bussterminal 16:45
+  few shared stops, kept apart: sweden 111 (Västtrafik) Strömstad station 17:50 > Halden bussterminal 18:45 | norway 111 (Västtrafik AB) Strömstad station 17:50 > Halden bussterminal 18:45
+  few shared stops, kept apart: sweden 111 (Västtrafik) Strömstad station 19:50 > Halden bussterminal 20:45 | norway 111 (Västtrafik AB) Strömstad station 19:50 > Halden bussterminal 20:45
+  other bus number, kept apart: sweden 111 (Västtrafik) Strömstad station 15:50 > Halden bussterminal 16:45 | norway 34 (Østfold kollektivtrafikk) Halden bussterminal 16:25 > Halden bussterminal 16:55
+  other bus number, kept apart: sweden 111 (Västtrafik) Strömstad station 17:50 > Halden bussterminal 18:45 | norway 34 (Østfold kollektivtrafikk) Halden bussterminal 18:25 > Halden bussterminal 18:55
+  other bus number, kept apart: sweden 111 (Västtrafik) Strömstad station 19:50 > Halden bussterminal 20:45 | norway 34 (Østfold kollektivtrafikk) Halden bussterminal 20:25 > Halden bussterminal 20:55
+  other bus number, kept apart: sweden 13051 (SJ Nord) Trondheim Sentral 16:28 > Storlien station 18:24 | norway 70 (AtB) St. Olavs hospital vest 16:15 > Muruvik rundkjøringen 17:04
+  other bus number, kept apart: sweden 950 (Kiruna Buss) Kiruna flygplats 15:10 > Narvik busstation 18:00 | norway 1 (Nordland fylkeskommune) UNN Narvik 17:50 > Håkvik skole 18:14
+  other bus number, kept apart: sweden 950 (Kiruna Buss) Kiruna flygplats 15:10 > Narvik busstation 18:00 | norway FB82 (NOR-WAY Bussekspress) Harstad/Narvik lufthavn 17:05 > Scandic Narvik 18:00
+== sunday: 22 joined trips with 372 hops take the place of 36 trips of sweden and 198 of norway; 0 hops not covered; places where the joined trip changes station 0; 1,960 bytes

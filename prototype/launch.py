@@ -12,7 +12,7 @@ Every later update of the new page (prototype/update_page.sh does all of it):
     launch.py --update <published folder> <folder of pack_trial.py> <target folder>
     launch.py --return <published folder> <earlier published folder> <target folder>      the way back to an earlier state of the new page
 With --without-old-trial the files of the trial before the launch go, all but trial/index.html.
-Only page/ and index.html change, and Germany's line in legal-notice.html when the German timetable is a new one (see MVV below). Scripts get names with the stamp, and the files of the version before stay for one more update, so that a page
+Only page/ and index.html change, once classic/index.html (NOTE), and Germany's line in legal-notice.html when the German timetable is a new one (see MVV below). Scripts get names with the stamp, and the files of the version before stay for one more update, so that a page
 that is open during the switch goes on with its own. Whether the page has "D-Ticket only" is read from its settings (TICKET_PAGE)."""
 import hashlib, json, os, pathlib, re, shutil, sys
 
@@ -65,6 +65,41 @@ WEBKIT = """  var staysNew = /(^|[#&])new=1(&|$)/.test(location.hash);
   try { if (staysNew) sessionStorage.setItem("new-page", "1"); else staysNew = sessionStorage.getItem("new-page") === "1"; } catch (error) { /* no storage */ }
   var isWebKit = /^Apple/.test(navigator.vendor || "") && !("userAgentData" in navigator) && !(window.CSS && CSS.supports("-moz-appearance", "none"));
   if (isWebKit && !staysNew) { location.replace("classic/" + location.search + location.hash); return; }
+"""
+# Without that forwarding, a net for the same browsers (no one could try the page on a real iPhone, which has less memory): a mark in the tab while the page calculates. A page that is left,
+# hidden or reloaded takes it away; if it is there at the start, the browser had ended the page, and this visitor goes on in the previous version, with the same view. "#new=1" is the way back.
+NET = """  // Safari and iPhones: if the browser ended this page while it was calculating, the visitor goes on in the previous version (classic/), which leads back here with "#new=1".
+  var MARK = "travel-times-v1-calculating", STOPPED = "travel-times-v1-stopped", tab = null;
+  try { if (/^Apple/.test(navigator.vendor || "") && !("userAgentData" in navigator) && !(window.CSS && CSS.supports("-moz-appearance", "none"))) tab = sessionStorage; } catch (error) { /* no storage */ }
+  if (tab) try {
+    if (/(^#|&)new=1(?=&|$)/.test(location.hash)) {
+      tab.removeItem(MARK); var rest = location.hash.replace(/(^#|&)new=1(?=&|$)/, "").replace(/^[#&]+/, "");
+      history.replaceState(null, "", location.pathname + location.search + (rest ? "#" + rest : ""));
+    }
+    if (tab.getItem(MARK)) {
+      tab.removeItem(MARK); tab.setItem(STOPPED, "1");
+      try {
+        var view = localStorage.getItem("travel-times-v1"), old = localStorage.getItem("germany-travel-times-v1");
+        if (view && view !== old) { if (old && !localStorage.getItem("germany-travel-times-v1-before")) localStorage.setItem("germany-travel-times-v1-before", old); localStorage.setItem("germany-travel-times-v1", view); }
+        if (tab.getItem("travel-times-v1-long-run")) tab.setItem("germany-travel-times-v1-long-run", "yes");
+      } catch (error) { /* full: the previous version opens with what it has */ }
+      location.replace("classic/" + location.search + location.hash); return;
+    }
+    tab.removeItem(STOPPED);
+    var look = function () { try { if (!document.hidden && document.body && document.body.dataset.busy === "yes") tab.setItem(MARK, "1"); else tab.removeItem(MARK); } catch (error) { /* full */ } };
+    document.addEventListener("readystatechange", function watch() { if (!document.body) return; document.removeEventListener("readystatechange", watch); new MutationObserver(look).observe(document.body, { attributes: true, attributeFilter: ["data-busy"] }); look(); });
+    document.addEventListener("visibilitychange", look); addEventListener("pageshow", look); addEventListener("pagehide", function () { tab.removeItem(MARK); });
+  } catch (error) { /* no storage */ }
+"""
+# What the previous version then says on top of its map.
+NOTE = """    <div id="stoppedNote" class="note" style="background: rgba(252, 252, 251, 0.95); border-radius: 8px; padding: 6px 10px" hidden>The new version stopped on this device, so this is the previous one. <a href="../#new=1">Try the new one again</a>.</div>
+    <script>
+    (function () {
+      try { if (!sessionStorage.getItem("travel-times-v1-stopped")) return; } catch (error) { return; }
+      var note = document.getElementById("stoppedNote"); note.hidden = false;
+      note.querySelector("a").addEventListener("click", function () { this.href = "../" + location.search + (location.hash ? location.hash + "&" : "#") + "new=1"; });
+    })();
+    </script>
 """
 if "--front" in sys.argv:                         # launch.py --front <published folder> <target folder>: only this forwarding, put into the page that is live
     text = replaced((published / "index.html").read_text(), r"<script>\n(// [^\n]*\n)?\(function \(\) \{\n", lambda found: found[0] + WEBKIT, 1)
@@ -124,6 +159,8 @@ for name, text in scripts.items():
 if update: write(f"{PAGE}/files.json", json.dumps(sorted([*files, "files.json"])))
 
 allowed = {"index.html"}
+if update and 'id="stoppedNote"' not in (published / CLASSIC / "index.html").read_text():
+    write(CLASSIC + "/index.html", replaced((published / CLASSIC / "index.html").read_text(), r'( *<div id="finderNote"[^\n]*\n)', lambda found: found[1] + NOTE, 1)); allowed.add(CLASSIC + "/index.html")
 notice = next((one.split("=", 1)[1] for one in sys.argv if one.startswith("--legal-notice=")), "")
 if update and notice:                              # this text instead of the published one; the mark of its style sheet stays
     mark = re.search(r'"notice\.css\?v=[0-9a-f]+"', (published / "legal-notice.html").read_text())
@@ -145,7 +182,7 @@ GO_ON = """  // A view with "D-Ticket only" opens on the previous version of the
 """
 START = """<script>
 (function () {
-""" + (WEBKIT if "isWebKit" in present and "--with-webkit" not in sys.argv else "") + (GO_ON if isMissing else "") + """  // The places, lists and settings kept by the previous version are taken over once; its own copy stays.
+""" + (WEBKIT if "isWebKit" in present and "--with-webkit" not in sys.argv else NET) + (GO_ON if isMissing else "") + """  // The places, lists and settings kept by the previous version are taken over once; its own copy stays.
   try { if (!localStorage.getItem("travel-times-v1") && localStorage.getItem("germany-travel-times-v1")) localStorage.setItem("travel-times-v1", localStorage.getItem("germany-travel-times-v1")); } catch (error) { /* no storage */ }
 })();
 </script>

@@ -1,5 +1,7 @@
 # Making the links of one pair of countries
 
+**`docs/` of this branch is only for making the region files; never merge it into the live branch: `classic/` keeps today's timetables.**
+
 For the common update of 23 December 2026: several sessions make the links, one puts them together. Work on the newest `claude/common-rebuild`, on a branch of your own.
 
 ## What the machine needs
@@ -35,6 +37,8 @@ When all your pairs are there, run each pair once more that has a third country 
 
 Only now does the program know that a coach stop beside a station of a third country is a stop of its own (Malmö C between Germany and Norway). At the end it says whether the stations changed. If the links with the third country are made by another session, say so when you hand over; the second pass is then done where everything comes together.
 
+When all links have come together, once: `walking/keep_all_live_link_walks.sh` runs `keep_live_link_walks.py` over every pair that has a published link. Then `checks/links_fit.py` and `./package_all.sh`.
+
 ## Checks
 
 1. Read `link-report.txt` in the result: stations taken for one far apart, trips "doubtful", stops without a partner.
@@ -50,6 +54,14 @@ Only now does the program know that a coach stop beside a station of a third cou
 - Old links never go together with new country files.
 - Germany already contains its joined border trains; they are not joined a second time.
 - Commit only `country-data/<second>/link-<first>/` and repairs to the program. No data from sources that are not cleared.
+
+## Coach stops deep inside the other country
+
+Germany's file has coach stops in 29 Romanian towns, most of them far from the border, where `border-strip.bin` has no paths. `country-data/romania/paths/german-stops.bin` holds the paths 25 km around each:
+
+    MORE_STRIPS=country-data/romania/paths/german-stops.bin ./link_pair.sh germany romania
+
+To make it again for new stops: cut circles of 25 km out of the OpenStreetMap file (`osmium extract -s simple`), then `extract_walk_graph` and `walking/border_strip.py pack <graph folder> - <output file> <latitude,longitude of every stop>`.
 
 ## Across the sea
 
