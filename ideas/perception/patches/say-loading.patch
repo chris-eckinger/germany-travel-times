@@ -23,17 +23,42 @@ index c00bfa7c..056f53e2 100644
        if (length >= settings.downloadBytesThatTellSpeed) visitSpeeds.push(length / Math.max(0.05, (performance.now() - run.started) / 1000));
        const bytes = new Uint8Array(length);
 diff --git a/web/main.js b/web/main.js
-index 01c921de..311057eb 100644
+index 5cfb9291..24f4f08e 100644
 --- a/web/main.js
 +++ b/web/main.js
-@@ -330,6 +330,7 @@ function renderStatus() {
+@@ -343,7 +343,7 @@ function renderLegend() {
+ let isPainted = true;
+ function renderStatus() {
+   const line = element("statusLine"), fill = element("progressFill"), bar = element("progressBar");
+-  let text = loadingText, fraction = loadingText ? loadingShare : null, busy = Boolean(loadingText);
++  let text = loadingText, fraction = loadingText ? loadingShare : null, busy = Boolean(loadingText), heard = "Calculating";
+   if (!loadingText && regionMap) {
+     const wanted = wantedJobs().length, { failure, searching, searchSeconds, isDone } = regionMap.state, open = regionMap.searchesLeft();
+     if (!isDone) isPainted = false;
+@@ -352,6 +352,7 @@ function renderStatus() {
      else if (heldBack) text = state.places.length + " places · not calculated (see the note under Places)";
      else if (!state.places.length) text = "Search or tap the map to choose a place";
-     else if (open && isDone) { text = "Ready here · still calculating farther away"; busy = true; fraction = null; }      // the view is finished, the search goes on beyond it
-+    else if (open && !countedJobs.length && regionMap.bytesLoading() > 1e6) { text = "Loading timetables · " + Math.round(regionMap.bytesLoading() / 1e6) + " MB so far"; busy = true; fraction = null; }
+     else if (open && isReady) { text = "Ready here · still calculating farther away"; busy = true; fraction = null; }      // the view is finished, the search goes on beyond it
++    else if (open && !countedJobs.length && regionMap.bytesLoading() > 1e6) { heard = "Loading timetables"; text = heard + " · " + Math.round(regionMap.bytesLoading() / 1e6) + " MB so far"; busy = true; fraction = null; }
      else if (open) {
        // Two places on one tile share a calculation, so there can be fewer calculations than places.
        batchTotal = Math.max(batchTotal, open);
+@@ -366,13 +367,13 @@ function renderStatus() {
+   bar.classList.toggle("busy", busy); bar.classList.toggle("unknown", busy && fraction === null);
+   fill.style.width = fraction === null ? "" : Math.round(fraction * 100) + "%";
+   document.body.dataset.busy = busy ? "yes" : "no";
+-  if (!loadingText) announceStatus(text, busy);
++  if (!loadingText) announceStatus(text, busy, heard);
+ }
+ 
+ // For screen readers: what has changed, once, not every step of a calculation.
+ let announced = "";
+ function announce(text) { if (text && text !== announced) element("announcer").textContent = announced = text; }
+-function announceStatus(text, busy) { announce(busy ? "Calculating" : text); }
++function announceStatus(text, busy, heard) { announce(busy ? heard : text); }
+ 
+ function renderCalculations() {
+   const { failure, searching, finished, searchMegabytes } = regionMap.state, note = element("failureNote"), list = element("calculationList");
 diff --git a/web/regionhelper.js b/web/regionhelper.js
 index 25dc856c..81d9f5af 100644
 --- a/web/regionhelper.js
@@ -56,7 +81,7 @@ index 25dc856c..81d9f5af 100644
  async function work(data) {
    try {
 diff --git a/web/regionmap.js b/web/regionmap.js
-index 73938233..13bee8c5 100644
+index 6059aaea..42ff5703 100644
 --- a/web/regionmap.js
 +++ b/web/regionmap.js
 @@ -41,6 +41,13 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
@@ -73,24 +98,24 @@ index 73938233..13bee8c5 100644
    const fail = (text) => { if (!state.failure) { state.failure = String(text); console.error(state.failure); onChange("failed"); } };
  
    // ---- tiles by number -----------------------------------------------------------------------------------------------
-@@ -216,6 +223,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
-   }
+@@ -218,6 +225,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
    function fromSearch(data) {
      if (data.type === "failed") { fail(data.text); return; }
+     if (data.type === "canonical") { canonical = data.canonical; return; }
 +    if (data.type === "arrived") { noteLoading(data.bytes); return; }
      if (data.type === "trickling") { state.isTrickling = data.isTrickling; onChange("search"); return; }
      if (typeof data.identifier === "string") { lists.fromSearch(data); return; }
      const one = state.searching; if (!one || data.identifier !== one.identifier) return;
-@@ -289,7 +297,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+@@ -332,7 +340,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
        for (const one of searches.values()) if (!one.isSearched) { one.isBegun = false; if (!one.access && one.isLookedUp) askAccess(one); }
        for (const chunk of everyChunk()) { chunk.asked.clear(); if (!hasWalks(chunk)) chunk.isAsked = chunk.isOutlineAsked = false; }
      }
 -    const nextView = jobs.length ? jobs[0].direction + "|" + viewOf(jobs[0]) : "", now = performance.now(); state.marks.movedAt = now; state.isDone = false;
 +    const nextView = jobs.length ? jobs[0].direction + "|" + viewOf(jobs[0]) : "", now = performance.now(); state.marks.movedAt = now; state.isDone = false; loadedBytes = 0;
+     const placesNow = jobs.map((job) => job.tile + "*" + job.weight).sort().join(), isSamePlaces = placesNow === placesBefore; placesBefore = placesNow;
+     if (!isSamePlaces) for (const chunk of everyChunk()) chunk.oldColours = null;
      target = new Map(jobs.map((job) => [job.key, job]));
-     // Another direction, day or ticket: what stands on the map would be wrong, so it goes; a changed list keeps its picture until the new one is there.
-     if (nextView !== viewName) { viewName = nextView; for (const chunk of everyChunk()) { chunk.values = chunk.colours = null; chunk.valuesFor = ""; if (chunk.sums) chunk.sums = null; } }
-@@ -655,6 +663,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+@@ -724,6 +732,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
    const isOnMap = (region) => !drawn || liesIn(region, drawn.box) || Boolean(box) && liesIn(region, box);
    function receive(message, number) {
      if (message.type === "failed") fail(message.text);
@@ -98,17 +123,17 @@ index 73938233..13bee8c5 100644
      else if (message.type.startsWith("list")) lists.fromWorker(message, number);
      else if (message.type === "walks") workers.forEach((worker, number) => { if (number !== message.place % workers.length && byIdentifier(message.place)) worker.postMessage(message); });
      else if (message.type === "picture") pictureArrived(message.found);
-@@ -697,7 +706,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+@@ -767,7 +776,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
    return {
      index, folder, tiles, state, chunks, isApartAt,
      stationOfPlace: (key) => { const one = searches.get(key), first = one && one.access ? one.access.stations[0] : undefined; return first === undefined || !stationNames ? -1 : stationNames[first]; },
--    hasApart: () => [...everyChunk()].some((chunk) => chunk.colours && chunk.hasApart), want, moved, moving, isMoving: () => track.length > 0, isOverEdge: () => Boolean(drawn) && !contains(drawn.box, mapView.box(0)), headsFor, look, setShown, paint, range, valueAt, valuesOf, isComplete,
-+    bytesLoading, hasApart: () => [...everyChunk()].some((chunk) => chunk.colours && chunk.hasApart), want, moved, moving, isMoving: () => track.length > 0, isOverEdge: () => Boolean(drawn) && !contains(drawn.box, mapView.box(0)), headsFor, look, setShown, paint, range, valueAt, valuesOf, isComplete,
+-    hasOld: () => !isComplete() && [...everyChunk()].some((chunk) => chunk.oldColours && isOnMap(chunk.region)), hasApart: () => [...everyChunk()].some((chunk) => chunk.colours && chunk.hasApart), want, useSummits, hasSummits: () => Boolean(summits), summitsInView, moved, moving, isMoving: () => track.length > 0, isOverEdge: () => Boolean(drawn) && !contains(drawn.box, mapView.box(0)), headsFor, look, setShown, paint, timeForShare, range, valueAt, valuesOf, isComplete,
++    hasOld: () => !isComplete() && [...everyChunk()].some((chunk) => chunk.oldColours && isOnMap(chunk.region)), bytesLoading, hasApart: () => [...everyChunk()].some((chunk) => chunk.colours && chunk.hasApart), want, useSummits, hasSummits: () => Boolean(summits), summitsInView, moved, moving, isMoving: () => track.length > 0, isOverEdge: () => Boolean(drawn) && !contains(drawn.box, mapView.box(0)), headsFor, look, setShown, paint, timeForShare, range, valueAt, valuesOf, isComplete,
      // The tiles whose own values are needed wherever the map is: the chosen one, the one of a comparison.
      watch(wanted) { const next = wanted.filter((tile) => tile >= 0); if (next.join() === watchedTiles.join()) return; watchedTiles = next; state.isDone = false; look(); },
-     // The places counted in the value of a tile now, and what each has there. orShown as in valueAt.
+     // Whether the map shows this tile with the time of another one of its group, as it does zoomed out.
 diff --git a/web/regionsearch.js b/web/regionsearch.js
-index 509c5388..f1073a58 100644
+index 0eddc4c4..ae048554 100644
 --- a/web/regionsearch.js
 +++ b/web/regionsearch.js
 @@ -24,7 +24,7 @@
@@ -134,7 +159,7 @@ index 509c5388..f1073a58 100644
      const { resolve, reject } = waiting.get(data.id); waiting.delete(data.id);
      if (data.error) reject(new Error(data.error)); else { helper.memoryBytes = data.memoryBytes; resolve(data); }
 diff --git a/web/tileworker.js b/web/tileworker.js
-index c4ce48d0..081395ec 100644
+index f7a757ad..5898b4d7 100644
 --- a/web/tileworker.js
 +++ b/web/tileworker.js
 @@ -13,7 +13,7 @@
@@ -146,7 +171,7 @@ index c4ce48d0..081395ec 100644
  import { facesOf, middles, planeOf } from "./middles.js";
  import { openKeptSearches } from "./keptsearches.js";
  import { openKeptPicture } from "./keptpicture.js";
-@@ -275,6 +275,7 @@ let kept = null;
+@@ -296,6 +296,7 @@ let kept = null;
  // The walks around a place are worked out by one of the workers and handed to the others. That does not wait for its turn.
  const walksKnown = new Map();
  function walksOf(place) { if (!walksKnown.has(place)) { const one = {}; one.ready = new Promise((resolve, reject) => { one.resolve = resolve; one.reject = reject; }); one.ready.catch(() => {}); walksKnown.set(place, one); } return walksKnown.get(place); }

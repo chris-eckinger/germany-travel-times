@@ -499,7 +499,15 @@ The first colours come no later (41.4 instead of 41.6 s; 8.0 to 8.1 instead of 7
 
 **A mistake on the way:** a first version also said "Loading" on a quick line while the page was really calculating. That would have been the opposite untruth; hence the rule "without a gap".
 
-**Limits.** The megabytes also hold walks between stops and names, not only timetables. Not tried: lists, Safari, Firefox, a real phone, a screen reader (it still hears "Calculating"). The patch goes on top of all the others in the folder, in the order of the sections; with `ready-here.patch` alone it does not fit. Program: `measure/loading_or_calculating.mjs`.
+**Limits.** The megabytes also hold walks between stops and names, not only timetables. Not tried: lists, Safari, Firefox, a real phone, a real screen reader. The patch in the folder is the later version below. Program: `measure/loading_or_calculating.mjs`.
+
+**Again on the next page (fa0cb389, on 23 December).** The patch now fits this state alone. A screen reader is told "Loading timetables" once, without the changing number; read from the page's element for it, not heard. That page loads less, so the waits are shorter. One place, first visit, seconds:
+
+| line | first colours before / with | loading (measured) | the page says "Loading" |
+|---|---|---|---|
+| 4 Mbit/s | 18.7 / 18.6 | 18.0 | 17.2 |
+| 25 Mbit/s, two runs | 4.6, 4.7 / 4.5, 4.6 | 3.9 | 4.3, 4.4 |
+| very quick | 2.3 / 2.0 | 0.7 | never |
 
 **Looked at beside it and dropped: waiting at changes of train.** Waiting there feels worse in steps: some unease from 2 to 5 minutes, sharp refusal over 10 ([Walther 1975](https://openalex.org/W192038581), German, abstract). Air passengers may even prefer a longer change to a hasty one ([Theis and others 2006](https://doi.org/10.1177/0361198106195100104), abstract). The page does not know the changes, and the session on living things has tried counting them and dropped it.
 
