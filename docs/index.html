@@ -17,6 +17,10 @@
 <script>
 // A view with "D-Ticket only" opens on the previous version of the page, which has it.
 (function () {
+  var staysNew = /(^|[#&])new=1(&|$)/.test(location.hash);
+  try { if (staysNew) sessionStorage.setItem("new-page", "1"); else staysNew = sessionStorage.getItem("new-page") === "1"; } catch (error) { /* no storage */ }
+  var isWebKit = /^Apple/.test(navigator.vendor || "") && !("userAgentData" in navigator) && !(window.CSS && CSS.supports("-moz-appearance", "none"));
+  if (isWebKit && !staysNew) { location.replace("classic/" + location.search + location.hash); return; }
   function goOn() { if (/(^|[#&])ticket=deutschlandticket(&|$)/.test(location.hash)) location.replace("classic/" + location.search + location.hash); }
   goOn(); addEventListener("hashchange", goOn);
   // The places, lists and settings kept by the previous version are taken over once; its own copy stays.
