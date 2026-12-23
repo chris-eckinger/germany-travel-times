@@ -112,13 +112,16 @@ for step in $steps; do
         walking/target/release/build_walking_tables "$graph" "$(walk_of "$other")/joint_tiles.bin" "$(walk_of "$other")/joint_stations.bin" "$(walk_of "$other")/joint" $(setting "value.get('walking_options', '')")
         python3 -I walking/link_walking.py finish $(files_of "$other")
         python3 -I walking/add_terminals.py link "$graph" countries/terminals.json "$data/link-$other" "$(built_of "$other")/stations.raw.bin" "$data/built/stations.raw.bin"
-        # the stops that tiles along the border lack; for this the packed tiles of the other country have to be there (link_pair.sh puts them there)
-        if [ -e "data/$other/tiles/footpaths.bin" ]; then
-          rm -rf "$work/missing_stops_link"
-          walking/missing_stops_link.sh "$(built_of "$other")" "data/$other/tiles" "$data/built" "$data/tiles" "$data/link-$other" "$(walk_of "$other")" "$graph" "$work/missing_stops_link" ${lands:+sea}
-        else echo "missing stops along the border with $other: skipped, no data/$other/tiles"; fi
       done
-      python3 -I walking/add_timetable_walks.py "$data/tiles/footpaths.bin" "$data/built" ;;
+      python3 -I walking/add_timetable_walks.py "$data/tiles/footpaths.bin" "$data/built"
+      # last, because every walk changes what a tile still lacks: the stops that tiles along each border lack. The packed tiles of the other country have to be there (link_pair.sh puts them there)
+      for other in $partners; do
+        [ -e "$data/link-$other/link-tiles.bin" ] || continue
+        if [ ! -e "data/$other/tiles/footpaths.bin" ]; then echo "missing stops along the border with $other: skipped, no data/$other/tiles"; continue; fi
+        graph=$work/joint_graph; [ -z "$lands" ] || graph=$(walk_of "$other")/joint_graph
+        rm -rf "$work/missing_stops_link"
+        walking/missing_stops_link.sh "$(built_of "$other")" "data/$other/tiles" "$data/built" "$data/tiles" "$data/link-$other" "$(walk_of "$other")" "$graph" "$work/missing_stops_link" ${lands:+"$lands"}
+      done ;;
     ticket)      # the walks to the stations the Deutschlandticket covers; after "walking" and whenever the joining changed
       for other in $partners; do
         [ -e "$data/link-$other/link-tiles.bin" ] || continue

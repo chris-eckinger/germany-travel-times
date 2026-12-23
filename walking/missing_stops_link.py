@@ -1,25 +1,29 @@
 """Helper of missing_stops_link.sh: the walks of the tiles along a border as inputs for missing_stops.c, and what was found into the link.
 
   python3 -I walking/missing_stops_link.py prepare <first tiles> <second tiles> <link folder> <walk folder> <work folder> <rounds> <places> <seed>
-  python3 -I walking/missing_stops_link.py ways|ask|add <the same first five> [sea]
+  python3 -I walking/missing_stops_link.py ways <the same first five> <walk graph folder> [<land.geojson>,<land.geojson>,...]
+  python3 -I walking/missing_stops_link.py ask|add <the same first five>
 
 prepare  tiles.bin: the tiles of the run "joint" that the countries really have, with their own walks and the link's; behind them the random places
-ways     the places get no ways to neighbours: they only stand for themselves
+ways     the places get no ways to neighbours: they only stand for themselves. With outlines of all land around: which tiles are joined to their path across
+         the sea (the rule of pack_own_tables.py); they get no walks
 ask      the page's station numbers in wanted.bin become those of the run "joint"
-add      the walks found go into link-tiles.bin. sea: not for tiles more than 500 m from their path, which may lie across water (sea_walks.py)
+add      the walks found go into link-tiles.bin
 """
 import glob
+import json
 import os
 import sys
 
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(HERE, "..", "prep"))
 from container import read_container, write_container
 
 TILE = np.dtype([("h3", "<u8"), ("latitude", "<f8"), ("longitude", "<f8")])
-NONE, WAYS, METRES_PER_SECOND, TOO_LONG, OWN_TILE_CENTIMETRES, CHECK_PLACES = 0xFFFFFFFF, 10, 4.8 / 3.6, 65535, 50_000, 12
+NONE, WAYS, METRES_PER_SECOND, TOO_LONG, CHECK_PLACES = 0xFFFFFFFF, 10, 4.8 / 3.6, 65535, 12
 mode, first_tiles, second_tiles, link, walk, work = sys.argv[1:7]
 canonical = read_container(f"{work}/canonical.bin")[1]["canonical"].astype(np.int64)
 codes = np.fromfile(f"{walk}/joint_codes.bin", dtype="<i8")          # per station of the run "joint": its number in the link's files
@@ -94,7 +98,18 @@ elif mode == "ways":
     here, tiles = os.path.getsize(f"{work}/asked_tiles.bin") // TILE.itemsize, os.path.getsize(f"{work}/residents.bin") // 4
     data = np.fromfile(f"{work}/tile_ways.bin", dtype="<u4")
     assert len(data) == here * (1 + 2 * WAYS)
-    data[:here].tofile(f"{work}/own_way.bin")
+    over = np.zeros(here, dtype=bool)
+    if len(sys.argv) > 8:
+        import shapely
+        from sea_walks import OWN_TILE_METRES, over_the_sea, small_pieces
+
+        tree = shapely.STRtree([piece for path in sys.argv[8].split(",") for piece in small_pieces(shapely.from_geojson(json.dumps(json.load(open(path))["geometry"])))])
+        asked, node = np.fromfile(f"{work}/asked_tiles.bin", dtype=TILE), np.fromfile(f"{work}/tile_nodes.bin", dtype="<u4")
+        far = np.flatnonzero((node != NONE) & (data[:here] > 100 * OWN_TILE_METRES))
+        at = np.array(np.memmap(f"{sys.argv[7]}/node_latitude_longitude.bin", dtype="<i4", mode="r").reshape(-1, 2)[node[far]]) / 1e7
+        over[far] = over_the_sea(tree, None, asked["latitude"][far], asked["longitude"][far], at[:, 0], at[:, 1])
+        print(f"{int(over.sum()):,} tiles are joined to their path across the sea: no walks for them")
+    over.tofile(f"{work}/over_the_sea.bin")
     np.concatenate([data[:here], np.zeros(tiles - here, dtype="<u4"), data[here:], np.full((tiles - here) * 2 * WAYS, NONE, dtype="<u4")]).tofile(f"{work}/tile_ways.bin")
 elif mode == "ask":
     number = np.full(len(canonical), -1, dtype=np.int64)
@@ -109,8 +124,7 @@ elif mode == "add":
     wanted, centimetres = np.fromfile(f"{work}/wanted.bin", dtype="<u4").reshape(-1, 2), np.fromfile(f"{work}/walks_wanted.bin", dtype="<u4")
     walk_seconds = np.ceil(centimetres / 100 / METRES_PER_SECOND).astype(np.int64)
     usable = (centimetres != NONE) & (walk_seconds < TOO_LONG)
-    if "sea" in sys.argv[7:]:
-        usable &= np.fromfile(f"{work}/own_way.bin", dtype="<u4")[wanted[:, 0]] <= OWN_TILE_CENTIMETRES
+    usable &= ~np.fromfile(f"{work}/over_the_sea.bin", dtype=bool)[wanted[:, 0]]
     header, streams = read_container(f"{link}/link-tiles.bin")
     row, code, seconds = lists_of(streams, streams["access_stations"].astype(np.int64))
     cells = np.r_[wide(streams)[row], np.fromfile(f"{work}/asked_tiles.bin", dtype=TILE)["h3"][wanted[usable, 0]]]

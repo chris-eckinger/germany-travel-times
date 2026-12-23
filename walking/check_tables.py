@@ -52,7 +52,7 @@ for path in sorted(glob.glob(f"{folder}/tiles-*.bin")):
     expect(len(np.unique(pairs)) == len(pairs), f"{path}: a station twice in one list")
     within, beyond, train, straight = (kind & 1) > 0, (kind & 2) > 0, (kind & 4) > 0, (kind & 8) > 0
     expect(np.all(seconds[within] <= access_seconds_limit), f"{path}: 'within' entry beyond the access distance")
-    chosen_by_line = (kind & 16) > 0
+    chosen_by_line, missing = (kind & 16) > 0, (kind & 64) > 0          # missing: added by missing_stops.sh, may be nearer than what the first search chose
     expect(not chosen_by_line.any() or settings.get("by_line"), f"{path}: entries by line in tables without lines")
     expect(np.all(seconds[chosen_by_line] >= access_seconds_limit) and np.all(served[station[chosen_by_line]] > 0), f"{path}: an entry by line within the access distance or where nobody can get on or off")
     expect(np.all(seconds[chosen_by_line] <= np.ceil(max(settings.get("line_metres", 0), settings.get("line_train_metres", 0), settings.get("line_far_metres", 0) if settings.get("few_lines") else 0) / speed)), f"{path}: an entry by line beyond its limit")
@@ -77,7 +77,7 @@ for path in sorted(glob.glob(f"{folder}/tiles-*.bin")):
     beyond_explained, train_explained = np.zeros(len(station), dtype=bool), np.zeros(len(station), dtype=bool)
     for day in range(4):
         on_day = (served[station] >> day & 1) == 1
-        beyond_explained |= on_day & (nearer_in_tile(on_day & ~within) < settings["nearest_beyond_count"])
+        beyond_explained |= on_day & (nearer_in_tile(on_day & ~within & ~missing) < settings["nearest_beyond_count"])
         train_explained |= on_day & (nearer_in_tile(on_day & train) == 0)
         expect(np.all(np.bincount(tile_of_entry[on_day], minlength=tile_count) > 0), f"{path}: a tile without a station served on kind of day {day}")
     expect(np.all(beyond_explained[beyond & real_tile]), f"{path}: a 'beyond' entry is not among the nearest few of any kind of day")
