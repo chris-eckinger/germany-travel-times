@@ -45,7 +45,8 @@ export function createListWork(base) {
       for (const { part } of group.partsOfStations) { if (!own.groupsOfPart.has(part)) own.groupsOfPart.set(part, []); own.groupsOfPart.get(part).push(group); }
     }
     // The groups hold all that is needed now. (The numbers of the tiles belong to the region.)
-    blocks.forEach((block, number) => { delete shape.blocks[classes[number]]; release(...Object.values({ ...block, numbers: null }).filter(ArrayBuffer.isView)); }); base.letGo(region);
+    // Not released: another pass may be waiting for the same block, and would find no stations in it.
+    blocks.forEach((block, number) => { delete shape.blocks[classes[number]]; }); base.letGo(region);
     work.left = groups.size * own.places.length;
     if (tellsParts) postMessage({ type: "listParts", pass, region, parts: [...parts] });
     // Tiles without any station can only be walked to.

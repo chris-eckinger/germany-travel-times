@@ -30,6 +30,12 @@ Saturday is 9 January because 2 January is a public holiday there. 5,335 station
 - 40 walking lists against a plain search: 162 entries, no difference. Every tile has a train station in its list.
 - With Germany: no ride lost, no walk across the border shorter than the straight line, no German tile slower starting from München.
 
+- Walks chosen by line (`walking/README.md`), 23 December 2026, files in `country-data/slovenia/`: 693,975 walks from tiles before, 768,387 now, none with another time; 2,004 walks between stops before, 4,830 now. Tiles 2.65 MB before, 2.84 MB now. Left out: 77 walks across the water near Koper, from 17 tiles; 12 of these have walks over land instead, the other five have no residents. 40 tiles and 40 stations calculated again independently: no difference.
+- The paths were taken from `country-data/slovenia/osm-walking.osm.pbf` of the branch `claude/country-romania-bulgaria-greece`, with the Italian ones near the border.
+- Impossible times (`checks/wrong_stations_live.py`): none.
+- `link-germany` was built with the walks before and is not in `country-data/slovenia/`; join again.
+- Missing stops (`walking/README.md`), 23 December 2026, for the next update: 768,387 walks from tiles before, 960,462 now, none lost, none with another time; tiles 2.84 MB before, 3.31 MB now. Residents 10 minutes or more too slow against another tile plus the way there (12 random places, both directions): for an average place 169,000 before, 8,700 now; for at least one place 695,000 before, 119,000 now. The program counts everyone twice, in the coarse and in the fine tiles; these figures are halved. Not thinned yet. 25 of the added walks calculated again by another program: no difference. The link with Germany has to be made again.
+
 ## Gaps and limits
 
 - **No way from Germany by train yet:** in the German file the international trains through Slovenia begin and end at the border near Jesenice; beyond it is Austria, which is not on the map. The coaches from Ljubljana to Rosenheim and further into Germany are there.

@@ -17,7 +17,10 @@
   {"operator": "Transmanche Ferries", "minutes": 45, "source": "https://www.dfds.com/en-gb/passenger-ferries/passenger-information/check-in-and-boarding"},
   {"operator": "Brittany Ferries", "minutes": 45, "assumed": true, "source": "as Dieppe-Newhaven; the operator's page gives no readable text"},
   {"operator": "Corsica Linea", "minutes": 90, "assumed": true, "source": "https://www.corsicalinea.com/app/uploads/2026/03/2023_Guide_PersonnesAMobiliteReduite.pdf (advice for travellers with reduced mobility: on foot at the latest 1 h 30 before; for others the time on the ticket counts)"},
-  {"operator": "Eurostar", "type": "2", "across": ["St-Pancras-International"], "minutes": 30, "source": "https://www.eurostar.com (search results of the operator's pages: the gates close 30 minutes before departure in Standard)"}
+  {"operator": "Eurostar", "across": ["St-Pancras-International"], "minutes": 30, "source": "https://www.eurostar.com (search results of the operator's pages: the gates close 30 minutes before departure in Standard)"}
+ ],
+ "netherlands": [
+  {"operator": "NS International", "minutes": 30, "across": ["London St. Pancras Int."], "source": "https://www.eurostar.com/uk-en/travel-info/your-trip/check-in", "note": "Eurostar, under this name in the Dutch file; as in France: gates close 30 minutes before departure for Standard and Plus"}
  ],
  "norway": [
   {"operator": "Fjord Line", "minutes": 60, "source": "https://customerservice.fjordline.com/en/support/solutions/articles/103000263639-opening-and-closingtimes-for-check-in", "at": {"Bergen Jektevik terminal": 30, "Risavika utenriksterminal": 30}},
