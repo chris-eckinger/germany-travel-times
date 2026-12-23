@@ -12,7 +12,8 @@
 //        this order; onlyRegions: true to leave out the others
 //   out: { type: "profiles", identifier, region, isFinal, counts, pairs, seconds }    all stations of the region, in the order of their numbers in the page (regions.partOfStation says which); isFinal: false for
 //        the surroundings alone, which come again. counts, pairs: see regionhelper.js
-//        { type: "searched", identifier, seconds, memoryBytes }
+//        { type: "searched", identifier, seconds, memoryBytes, isStopped }
+//   in:  { type: "stop", identifier }    no further region is begun for this search; those under way still come, then "searched"
 // This worker holds the tiles, sorted by region; helpers (regionhelper.js) hold an engine each and one region at a time.
 import { settings } from "./settings.js";
 import { fetchDataFile } from "./data.js";
@@ -192,6 +193,7 @@ async function calculate(message) {
   report({ type: "result", identifier, minutes, searchSeconds: all * share, tilesSeconds: all * (1 - share), memoryBytes: memoryBytes() }, [minutes.buffer]);
 }
 
+const stopped = new Set();                                              // the searches the page wants no more of
 async function searchProfiles(message) {
   const { identifier } = message, started = performance.now(), seconds = () => (performance.now() - started) / 1000, direction = message.direction === "from" ? FROM_PLACE : TO_PLACE, access = new Map();
   message.stations.forEach((station, index) => { const region = regionOfStation[station]; if (!access.has(region)) access.set(region, { stations: [], seconds: [] }); access.get(region).stations.push(numberInRegion[station]); access.get(region).seconds.push(message.seconds[index]); });
@@ -203,13 +205,13 @@ async function searchProfiles(message) {
   }));
   const { ofRegion } = homes.length ? await helpers[helpers.length - 1].ask({ job: "shared", part: sharedPart(), direction, given, regionsOfPairs: regions.pairs }) : { ofRegion: new Map() };
   const order = [...new Set([...(message.firstRegions || []), ...(message.onlyRegions ? [] : [...homes, ...regions.regions.keys()])])];
-  await Promise.all(helpers.map(async (helper) => { for (let region = order.shift(); region !== undefined; region = order.shift()) send(region, true, await helper.ask({ job: "profiles", part: partOf(region), direction, access: access.get(region) || null, given: ofRegion.get(region) || null })); }));
+  await Promise.all(helpers.map(async (helper) => { for (let region = order.shift(); region !== undefined && !stopped.has(identifier); region = order.shift()) send(region, true, await helper.ask({ job: "profiles", part: partOf(region), direction, access: access.get(region) || null, given: ofRegion.get(region) || null })); }));
   helpers[helpers.length - 1].ask({ job: "prepare", part: sharedPart() }).catch(() => {});
-  report({ type: "searched", identifier, seconds: seconds(), memoryBytes: memoryBytes() });
+  report({ type: "searched", identifier, seconds: seconds(), memoryBytes: memoryBytes(), isStopped: stopped.delete(identifier) });
 }
 
 let earlier = Promise.resolve();
-self.onmessage = (event) => { if (event.data.type === "continue") { if (endPause) endPause(); } else earlier = earlier.then(() => handle(event.data)); };
+self.onmessage = (event) => { if (event.data.type === "continue") { if (endPause) endPause(); } else if (event.data.type === "stop") stopped.add(event.data.identifier); else earlier = earlier.then(() => handle(event.data)); };
 async function handle(message) {
   try { if (message.type === "start") await start(message); else if (message.type === "tiles") await changeTiles(message); else if (message.type === "calculate") await calculate(message); else if (message.type === "search") await searchProfiles(message); }
   catch (error) { report({ type: "failed", identifier: message.identifier, text: String((error && error.message) || error) }); }
