@@ -37,6 +37,20 @@ This covers all starts, all hours, all targets and both directions of the map, b
 
 **What it does not say:** that the table is the smallest possible. It is a good choice among many.
 
+## Results so far (23 December 2026)
+
+17 countries, 29 regions of the timetable session (572,883 stations, 33.6 million rides on a weekday, 43,848 of them crossing). Weekday, all connections, every station as a destination.
+
+| | calculated | sampled (timetable session, an earlier state with 14 countries) |
+|---|---|---|
+| rides in the table | 237,092 (0.71%) | about 2.45% |
+| station-hours that differ from the full search | 0 of 164.7 million | 0.038%, at Zittau 0.26% |
+| marks file, packed | 0.21 MB | - |
+
+Compared at every station and hour, to and from: Zittau, Emmerich, Aachen, Flensburg, Monschau, Tønder, Frankfurt, Prague, Stockholm, Kiruna. None slower, none faster.
+Time: 18.5 minutes for the links and 3 for the rides, 4 cores, one run, while other programs ran beside it. Not measured on a quiet machine yet.
+**Not tested yet:** the other kinds of day, "D-Ticket only", other cuts, and how much larger the finished file gets than its marks.
+
 ## Traps found on the way
 
 Each of these gave wrong or possibly wrong tables. The comparison with the full search at every station and hour found the first one; reading the rules again found the others.

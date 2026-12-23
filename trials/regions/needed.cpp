@@ -2,6 +2,8 @@
 // the graph), then forwards from the crossing rides that a journey may start with. Usage: needed <dump> <regions.i4> <kind> <ticket> <batches of 16 targets per region, 0 = all> [region]
 #include "graph.h"
 #include <memory>
+#include <fcntl.h>
+#include <unistd.h>
 using std::unique_ptr;
 // Thirty-two targets at once: only the order of the arrivals at a target matters, so each arrival is replaced by its rank among those of that target.
 typedef __m512i Ranks; typedef __mmask32 Mask32; static const int WIDE = 32; static const uint16_t NO_RANK = 0xFFFF;
@@ -9,9 +11,9 @@ int main(int count, char **a) {
     setvbuf(stdout, 0, _IOLBF, 0);
     double t = now(); const Window w = load_window(a[1], a[2], atoi(a[3]), atoi(a[4])); const int batches = atoi(a[5]), only = count > 6 ? atoi(a[6]) : -1;
     printf("window: %zu rides, %zu crossing, %.1f s\n", w.rides_total, w.crossings.size(), now() - t); t = now();
-    // KEEP_GRAPH: for trials on an unchanged timetable
-    const Graph g = getenv("KEEP_GRAPH") ? graph_of(w, string(a[2]) + ".graph3-" + a[3] + a[4]) : build_graph(w); const size_t n = w.crossings.size(); printf("graph: next %.1f M, other %.1f M, %.1f s\n", g.next.to.size() / 1e6, g.other.to.size() / 1e6, now() - t); fflush(stdout);
-    const auto before = arrivals_before(w); vector<uint8_t> marked(g.next.to.size(), 0); size_t marks = 0; double arrivals_time = 0, reduce_time = 0, value_time = 0, mark_time = 0; size_t batches_done = 0, pairs_needed = 0, sources = 0;
+    // KEEP_GRAPH: keeps the graph and the arrivals on disk, for trials on an unchanged timetable
+    const string base = string(a[2]) + ".work-" + a[3] + a[4]; const bool keep = getenv("KEEP_GRAPH"); const Graph g = keep ? graph_of(w, base + ".graph", base) : build_graph(w, base); const size_t n = w.crossings.size(); printf("graph: next %.1f M, other %.1f M, %.1f s\n", g.next.to.size() / 1e6, g.other.to.size() / 1e6, now() - t); fflush(stdout);
+    vector<uint8_t> marked(g.next.to.size(), 0); size_t marks = 0; double arrivals_time = 0, reduce_time = 0, value_time = 0, mark_time = 0; size_t batches_done = 0, pairs_needed = 0, sources = 0;
     for (int target = 0; target < w.region_count; target++) {
         if (only >= 0 && target != only) continue;
         const Region &region = w.regions[target]; const size_t width = region.stations.size(); double began = now();
@@ -19,14 +21,15 @@ int main(int count, char **a) {
         vector<int32_t> slot(n, -1); for (size_t i = 0; i < region.entries.size(); i++) slot[region.entries[i]] = (int32_t)i; vector<int32_t> slot_exit(n, -1); for (size_t i = 0; i < region.exits.size(); i++) slot_exit[region.exits[i]] = (int32_t)i;
         vector<int32_t> stations; { uint32_t seed = 12345 + target; vector<int32_t> all(width); std::iota(all.begin(), all.end(), 0); if (batches) { for (size_t i = width; i > 1; i--) { seed = seed * 1664525u + 1013904223u; std::swap(all[i - 1], all[(seed >> 8) % i]); } all.resize(std::min<size_t>(width, 16 * batches)); } stations = all; }
         const size_t arrived_at = stations.size(), ways = region.entries.size(), rows = ways + region.exits.size(); unique_ptr<int32_t[]> table(new int32_t[arrived_at * rows]);        // per station: from every entry, then for every exit
-        #pragma omp parallel
-        {
-            vector<int32_t> map(w.segment_count, -1); LocalSearch search(w, target, map); alignas(64) int32_t row[LANES];
-            for (int side = 0; side < 2; side++) { const auto &starts = side ? region.exits : region.entries; const size_t shift = side ? ways : 0;
-                #pragma omp for schedule(dynamic)
-                for (size_t s = 0; s < starts.size(); s += LANES) { const int lanes = (int)std::min<size_t>(LANES, starts.size() - s);
-                    if (side) run_other(search, &starts[s], lanes, before, [](int32_t, Mask) {}); else search.run(&starts[s], lanes, map, 2 * DAY, [](int32_t, Mask) {});
-                    for (size_t i = 0; i < arrived_at; i++) { _mm512_store_si512(row, search.state[3 * stations[i] + 2]); memcpy(&table[i * rows + shift + s], row, 4 * lanes); } } }
+        for (int side = 0; side < 2; side++) {
+            const size_t starts = side ? region.exits.size() : ways, shift = side ? ways : 0, block = width * sizeof(Lanes); const string name = arrivals_file(base, target, side); const int file = open(name.c_str(), O_RDONLY); if (file < 0) { perror(name.c_str()); exit(1); }
+            #pragma omp parallel
+            { vector<Lanes> arrived(width);
+              #pragma omp for schedule(dynamic)
+              for (size_t s = 0; s < starts; s += LANES) {
+                for (size_t done = 0; done < block;) { const ssize_t got = pread(file, (char *)arrived.data() + done, block - done, s / LANES * block + done); if (got <= 0) { perror(name.c_str()); exit(1); } done += got; }
+                const size_t lanes = std::min<size_t>(LANES, starts - s); for (size_t i = 0; i < arrived_at; i++) memcpy(&table[i * rows + shift + s], &arrived[stations[i]], 4 * lanes); } }
+            close(file); if (!keep) remove(name.c_str());
         }
         arrivals_time += now() - began; began = now();
         // A station whose arrivals are a rising function of another station's (typically the next stop of a line) needs no link the other one does not need.

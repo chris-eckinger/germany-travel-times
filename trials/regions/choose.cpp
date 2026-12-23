@@ -13,22 +13,26 @@ int main(int count, char **a) {
     for (int c = 0; c < 3; c++) if (day_of_copy[c] == c) { auto old = read_file<uint8_t>(marks_file(c), true); if (old.empty()) continue; if (old.size() != chosen[c].size()) { fprintf(stderr, "%s does not fit the timetable\n", marks_file(c).c_str()); exit(1); } chosen[c].swap(old); }      // go on from the marks there are, of other kinds of day or of an earlier run
     size_t crossing = 0; for (const auto &c : w.crossings) { uint8_t &m = chosen[day_of_copy[c.ride.copy]][c.ride.source]; crossing += !m; m = 2; }
     vector<int> order(w.region_count); std::iota(order.begin(), order.end(), 0); vector<size_t> work(w.region_count, 0); for (size_t i = 0; i < pairs.size(); i += 2) work[w.crossings[pairs[i]].to_region]++; std::sort(order.begin(), order.end(), [&](int x, int y) { return work[x] > work[y]; });
-    // Threads mark rides while others look, so a way counted as there may be missing a ride. Passes go on until one finds every pair with the rides of the table alone.
-    for (int pass = 1;; pass++) {
-    size_t scanned = 0, free_pairs = 0, legs = 0, failed = 0; t = now();
-    #pragma omp parallel for schedule(dynamic) reduction(+ : scanned, free_pairs, legs, failed)
+    size_t scanned = 0, all_failed = 0, passes = 0, all_legs = 0; t = now();
     for (int i = 0; i < w.region_count; i++) {
         const int number = order[i]; vector<int32_t> map(w.segment_count, -1); LocalSearch s(w, number, map); const auto &region = w.regions[number];
-        struct Parents { int32_t ride[LANES]; }; vector<Parents> came(3 * region.stations.size()), boarded(s.segments);              // per station row: the ride one got off; per segment: the ride one boarded
-        const Lanes never = _mm512_set1_epi32(NEVER); vector<int32_t> touched, touched_segments; vector<uint8_t> is_touched(region.stations.size(), 0);
-        auto touch = [&](int32_t station) { if (!is_touched[station]) { is_touched[station] = 1; touched.push_back(station); } };
-        auto shifted = [&](Lanes x) { return _mm512_alignr_epi32(x, never, 15); };                                     // lane k gets what lane k - 1 has: one more new ride
         auto mark_of = [&](const Ride &r) -> uint8_t & { return chosen[day_of_copy[r.copy]][r.source]; };
         // The rides that are in the table already, as bits in the order of departure, so that a pair which needs nothing new is recognised quickly.
         vector<uint64_t> present(s.rides.size() / 64 + 1, 0); vector<int32_t> same(s.rides.size()); { vector<int32_t> by(s.rides.size()); std::iota(by.begin(), by.end(), 0); auto key = [&](int32_t x) { return std::make_pair(day_of_copy[s.rides[x].copy], s.rides[x].source); }; std::sort(by.begin(), by.end(), [&](int32_t x, int32_t y) { return key(x) < key(y); });
             for (size_t x = 0; x < by.size();) { size_t y = x; while (y < by.size() && key(by[y]) == key(by[x])) y++; for (size_t z = x; z < y; z++) same[by[z]] = by[z + 1 < y ? z + 1 : x]; x = y; } }
-        auto set_present = [&](int32_t x) { int32_t y = x; do { present[y >> 6] |= 1ull << (y & 63); y = same[y]; } while (y != x); };
+        auto set_present = [&](int32_t x) { int32_t y = x; do { __atomic_fetch_or(&present[y >> 6], 1ull << (y & 63), __ATOMIC_RELAXED); y = same[y]; } while (y != x); };
         for (size_t x = 0; x < s.rides.size(); x++) if (s.exit_at[x] >= 0 || mark_of(s.rides[x])) present[x >> 6] |= 1ull << (x & 63);
+        size_t wanted_here = 0; for (int32_t c : region.entries) wanted_here += first[c + 1] - first[c];
+        // Threads mark rides while others look, so a way counted as there may be missing a ride. Passes go on until one finds every pair with the rides of the table alone.
+        for (int pass = 1; wanted_here; pass++) {
+        size_t free_pairs = 0, legs = 0, failed = 0;
+        #pragma omp parallel reduction(+ : scanned, free_pairs, legs, failed)
+        {
+        vector<Lanes> state(s.state.size(), _mm512_set1_epi32(NEVER)); vector<Mask> seated(s.segments, 0);        // the region's rides are shared, the state of the search is each thread's own
+        struct Parents { int32_t ride[LANES]; }; vector<Parents> came(3 * region.stations.size()), boarded(s.segments);              // per station row: the ride one got off; per segment: the ride one boarded
+        const Lanes never = _mm512_set1_epi32(NEVER); vector<int32_t> touched, touched_segments; vector<uint8_t> is_touched(region.stations.size(), 0);
+        auto touch = [&](int32_t station) { if (!is_touched[station]) { is_touched[station] = 1; touched.push_back(station); } };
+        auto shifted = [&](Lanes x) { return _mm512_alignr_epi32(x, never, 15); };                                     // lane k gets what lane k - 1 has: one more new ride
         vector<int32_t> quick(3 * region.stations.size(), NEVER), quick_touched; vector<uint8_t> quick_seat(s.segments, 0); vector<int32_t> quick_segments;
         auto drop_reached = [&](int32_t c, vector<int32_t> &wanted) {                              // takes away the exits one catches with the rides of the table
             for (int32_t x : quick_touched) quick[x] = NEVER; quick_touched.clear(); for (int32_t x : quick_segments) quick_seat[x] = 0; quick_segments.clear();
@@ -47,26 +51,27 @@ int main(int count, char **a) {
             while (next < wanted.size()) left.push_back(wanted[next++]);
             wanted.swap(left);
         };
-        for (int32_t c : region.entries) {
+        #pragma omp for schedule(dynamic, 16)
+        for (size_t place = 0; place < region.entries.size(); place++) {
+            const int32_t c = region.entries[place];
             if (first[c] == first[c + 1]) continue;
             vector<int32_t> wanted; for (uint32_t p = first[c]; p < first[c + 1]; p++) wanted.push_back(pairs[2 * p + 1]); std::sort(wanted.begin(), wanted.end()); drop_reached(c, wanted); if (wanted.empty()) continue;
-            for (int32_t x : touched) { is_touched[x] = 0; for (int row = 0; row < 3; row++) s.state[3 * x + row] = never; } touched.clear(); for (int32_t x : touched_segments) s.seated[x] = 0; touched_segments.clear();
-            if (s.steps == 0) { s.clear(); s.steps = 1; }
+            for (int32_t x : touched) { is_touched[x] = 0; for (int row = 0; row < 3; row++) state[3 * x + row] = never; } touched.clear(); for (int32_t x : touched_segments) seated[x] = 0; touched_segments.clear();
             const Crossing &entry = w.crossings[c]; const int32_t last = w.crossings[wanted.back()].ride.departure;
             auto get_off = [&](const Ride &r, int32_t station, int32_t global, Lanes arrival, int32_t from) {
                 const int part = w.off(global, r.mode), x = r.mode == 2 ? s.extra[station] : 0;
-                auto put = [&](int32_t where, int row, int more) { const Lanes v = _mm512_mask_add_epi32(never, _mm512_cmplt_epi32_mask(arrival, never), arrival, _mm512_set1_epi32(more)); Lanes &old = s.state[3 * where + row]; const Mask better = _mm512_cmplt_epi32_mask(v, old); if (!better) return; touch(where); old = _mm512_mask_mov_epi32(old, better, v); _mm512_mask_storeu_epi32(came[3 * where + row].ride, better, _mm512_set1_epi32(from)); };
+                auto put = [&](int32_t where, int row, int more) { const Lanes v = _mm512_mask_add_epi32(never, _mm512_cmplt_epi32_mask(arrival, never), arrival, _mm512_set1_epi32(more)); Lanes &old = state[3 * where + row]; const Mask better = _mm512_cmplt_epi32_mask(v, old); if (!better) return; touch(where); old = _mm512_mask_mov_epi32(old, better, v); _mm512_mask_storeu_epi32(came[3 * where + row].ride, better, _mm512_set1_epi32(from)); };
                 put(station, 0, part + x + s.extra[station]); put(station, 1, part + x);
                 for (int32_t f = s.walk_first[station]; f < s.walk_first[station + 1]; f++) { const int walk = s.walk_seconds[f], xn = s.extra[s.walk_to[f]]; put(s.walk_to[f], 0, part + std::max(walk, x + xn)); put(s.walk_to[f], 1, part + std::max(walk, x)); }
             };
-            const int32_t start = map[entry.next_segment]; s.seated[start] = 0xFFFF; touched_segments.push_back(start); _mm512_storeu_si512(boarded[start].ride, _mm512_set1_epi32(-1));
+            const int32_t start = map[entry.next_segment]; seated[start] = 0xFFFF; touched_segments.push_back(start); _mm512_storeu_si512(boarded[start].ride, _mm512_set1_epi32(-1));
             if (entry.ride.alight) get_off(entry.ride, w.local_number[entry.ride.to], entry.ride.to, _mm512_set1_epi32(entry.ride.arrival), -1);
             size_t at = std::lower_bound(s.rides.begin(), s.rides.end(), entry.ride.arrival, [](const Ride &r, int32_t x) { return r.departure < x; }) - s.rides.begin(), next = 0; vector<std::pair<int32_t, int>> exits;     // position of the exit, lane
             for (; at < s.rides.size() && next < wanted.size(); at++) {
                 const Ride &r = s.rides[at]; if (r.departure > last) break; scanned++;
-                const bool exit = s.exit_at[at] >= 0, has = exit || mark_of(r); Mask who = s.seated[r.segment];
-                if (r.board && who != 0xFFFF) { Lanes ready = s.state[3 * r.from + (r.mode == 2 ? 0 : 1)]; if (!has) ready = shifted(ready); const Mask on = _mm512_cmple_epi32_mask(_mm512_add_epi32(ready, _mm512_set1_epi32(w.off(region.stations[r.from], r.mode))), _mm512_set1_epi32(r.departure)) & ~who;
-                    if (on) { if (!who) touched_segments.push_back(r.segment); _mm512_mask_storeu_epi32(boarded[r.segment].ride, on, _mm512_set1_epi32((int32_t)at)); who |= on; s.seated[r.segment] = who; } }
+                const bool exit = s.exit_at[at] >= 0, has = exit || mark_of(r); Mask who = seated[r.segment];
+                if (r.board && who != 0xFFFF) { Lanes ready = state[3 * r.from + (r.mode == 2 ? 0 : 1)]; if (!has) ready = shifted(ready); const Mask on = _mm512_cmple_epi32_mask(_mm512_add_epi32(ready, _mm512_set1_epi32(w.off(region.stations[r.from], r.mode))), _mm512_set1_epi32(r.departure)) & ~who;
+                    if (on) { if (!who) touched_segments.push_back(r.segment); _mm512_mask_storeu_epi32(boarded[r.segment].ride, on, _mm512_set1_epi32((int32_t)at)); who |= on; seated[r.segment] = who; } }
                 if (exit) { while (next < wanted.size() && wanted[next] < s.exit_at[at]) { failed++; next++; } if (next < wanted.size() && wanted[next] == s.exit_at[at]) { if (who) exits.push_back({(int32_t)at, __builtin_ctz(who)}); else failed++; next++; } continue; }
                 if (who && r.alight) {                                                          // getting off costs a new ride, unless the ride is there already or was boarded right here
                     Lanes arrival = _mm512_mask_mov_epi32(never, who, _mm512_set1_epi32(r.arrival));
@@ -81,20 +86,22 @@ int main(int count, char **a) {
                 for (int guard = 0; guard < 64; guard++) {
                     const int32_t on = boarded[segment].ride[k]; if (on < 0) break; const Ride &r = s.rides[on]; const bool has = s.exit_at[on] >= 0 || mark_of(r);
                     // the lane the boarding came from: the lowest lane whose state still allows it (marks only grow, so this never asks for more than was counted)
-                    const Lanes ready = _mm512_add_epi32(s.state[3 * r.from + (r.mode == 2 ? 0 : 1)], _mm512_set1_epi32(w.off(region.stations[r.from], r.mode))); const Mask fits = _mm512_cmple_epi32_mask(ready, _mm512_set1_epi32(r.departure)); k = __builtin_ctz(fits | 0x10000);
+                    const Lanes ready = _mm512_add_epi32(state[3 * r.from + (r.mode == 2 ? 0 : 1)], _mm512_set1_epi32(w.off(region.stations[r.from], r.mode))); const Mask fits = _mm512_cmple_epi32_mask(ready, _mm512_set1_epi32(r.departure)); k = __builtin_ctz(fits | 0x10000);
                     if (k > 15) { failed++; break; }
                     if (!has) { mark_of(r) = 1; set_present(on); legs++; }
                     const int32_t off = came[3 * r.from + (r.mode == 2 ? 0 : 1)].ride[k]; if (off < 0) break; const Ride &o = s.rides[off]; if (!mark_of(o)) { mark_of(o) = 1; set_present(off); legs++; }
                     // in which lane was one seated there? the lowest that is seated and boarded no later
-                    segment = o.segment; k = 0; while (k < 15 && (!(s.seated[segment] >> k & 1) || boarded[segment].ride[k] > off)) k++;
+                    segment = o.segment; k = 0; while (k < 15 && (!(seated[segment] >> k & 1) || boarded[segment].ride[k] > off)) k++;
                 }
             }
         }
+        }
+        all_failed += failed; all_legs += legs; passes = std::max<size_t>(passes, pass);
+        if (!failed && !legs && free_pairs == wanted_here) break;
+        if (pass == 8) { fprintf(stderr, "region %d: pairs are still missing after eight passes\n", number); exit(1); }
+        }
     }
-    printf("pass %d: %zu pairs, %zu without a new ride, %zu failed, %zu rides added; %.2f G steps, %.1f s\n", pass, pairs.size() / 2, free_pairs, failed, legs, scanned / 1e9, now() - t);
-    if (!failed && !legs && free_pairs == pairs.size() / 2) break;
-    if (pass == 6) { fprintf(stderr, "pairs are still missing after six passes\n"); exit(1); }
-    }
+    printf("%zu pairs, %zu rides added, %zu pairs missed at first, at most %zu passes; %.2f G steps, %.1f s\n", pairs.size() / 2, all_legs, all_failed, passes, scanned / 1e9, now() - t);
     size_t total = 0, all = 0; for (int c = 0; c < 3; c++) if (day_of_copy[c] == c) { for (uint8_t m : chosen[c]) total += m > 0; all += chosen[c].size(); FILE *f = fopen(marks_file(c).c_str(), "wb"); if (!f) { perror(marks_file(c).c_str()); exit(1); } fwrite(chosen[c].data(), 1, chosen[c].size(), f); fclose(f); }
     printf("checked: every pair is there; rides in the table %zu (%zu of them crossing, new) = %.3f%% of %zu\n", total, crossing, 100.0 * total / all, all);
 }
