@@ -167,7 +167,7 @@ function renderCompareLegend() {
     element("compareEnd").onclick = () => compareWith(null);
   }
   element("compareScale").hidden = !isComparing();
-  element("compareSentence").innerHTML = isComparing() ? compareSentence(escapeText(here.name), countedJobs.map((job) => escapeText(job.name)), state.direction === "to", longestShown())
+  element("compareSentence").innerHTML = isComparing() ? compareSentence(escapeText(here.name), countedJobs.map((job) => escapeText(nameOfJob(job))), state.direction === "to", longestShown())
     : valueAt(here.tile) === null ? "Calculating…" : escapeText(here.name) + " takes more than 24 h, so there is nothing to compare with.";
 }
 // Tells the region map how the hours and places become one value and how values become colours, and paints.
@@ -346,10 +346,10 @@ function renderStatus() {
       // Two places on one tile share a calculation, so there can be fewer calculations than places.
       batchTotal = Math.max(batchTotal, open);
       const number = batchTotal - open + 1, secondsLeft = searchSeconds.length ? open * searchSeconds.reduce((sum, seconds) => sum + seconds, 0) / searchSeconds.length : 0;
-      text = "Calculating " + number + " of " + batchTotal + (batchTotal > settings.placesNamedPerTile && secondsLeft ? " · " + (secondsLeft < 50 ? "under a minute" : "about " + Math.round(secondsLeft / 60) + " min") + " left" : "") + (searching ? ": " + arrow(searching.job.direction) + " " + searching.job.name : "");
+      text = "Calculating " + number + " of " + batchTotal + (batchTotal > settings.placesNamedPerTile && secondsLeft ? " · " + (secondsLeft < 50 ? "under a minute" : "about " + Math.round(secondsLeft / 60) + " min") + " left" : "") + (searching ? ": " + arrow(searching.job.direction) + " " + nameOfJob(searching.job) : "");
       fraction = (number - 0.5) / batchTotal; busy = true;
     } else if (regionMap.listProgress()) { const { places, fraction: done } = regionMap.listProgress(); text = "Calculating " + places + " places together"; fraction = done; busy = true;
-    } else if (wanted && shares && !isDone) { text = "Working out the tiles in view…"; busy = true; fraction = null; }
+    } else if (wanted && shares && !isDone) { text = countedJobs.length < wanted && wanted > 1 ? "Calculating " + wanted + " places" : "Working out the tiles in view…"; busy = true; fraction = null; }
     else text = (state.direction === "to" ? "To " : "From ") + (wanted < state.places.length ? wanted + " of " : "") + state.places.length + (state.places.length === 1 ? " place" : " places") + (wanted < state.places.length ? " (the others have weight 0)" : "") + ", " + kindLabel(state.kindOfDay) + ticketText(state.ticketMode).replace(" · ", ", ");
   }
   line.textContent = text;
@@ -368,12 +368,12 @@ function renderCalculations() {
   const { failure, searching, finished, searchMegabytes } = regionMap.state, note = element("failureNote"), list = element("calculationList");
   note.hidden = !failure; note.textContent = failure ? plainFailure(failure) + " " : "";
   if (failure) note.append(tryAgainButton());
-  element("calculationNow").textContent = searching ? "Running: " + arrow(searching.job.direction) + " " + searching.job.name + ", " + kindLabel(searching.job.kindOfDay) + ticketText(searching.job.ticketMode) + " · " + regionMap.state.waitingSearches + " waiting"
+  element("calculationNow").textContent = searching ? "Running: " + arrow(searching.job.direction) + " " + nameOfJob(searching.job) + ", " + kindLabel(searching.job.kindOfDay) + ticketText(searching.job.ticketMode) + " · " + regionMap.state.waitingSearches + " waiting"
     : finished.length ? "" : "Nothing calculated yet. One search of the timetable covers one place, one direction, one kind of day and one of \"all connections\" or \"D-Ticket only\". The tiles are worked out from it as they come into view.";
   list.textContent = "";
   for (const { job, seconds } of finished) {
     const row = document.createElement("div"); row.className = "calculationRow";
-    const name = document.createElement("span"); name.textContent = arrow(job.direction) + " " + job.name + " · " + kindLabel(job.kindOfDay) + ticketText(job.ticketMode);
+    const name = document.createElement("span"); name.textContent = arrow(job.direction) + " " + nameOfJob(job) + " · " + kindLabel(job.kindOfDay) + ticketText(job.ticketMode);
     const time = document.createElement("span"); time.className = "seconds"; time.textContent = seconds.toFixed(1) + " s";
     row.append(name, time); list.append(row);
   }
@@ -476,7 +476,7 @@ function linkFragment() {
   if (daypart) parts.push("daypart=" + daypart);
   return "#" + parts.join("&");
 }
-const countryNames = (keys) => { const names = keys.map((key) => (countryIndex && countryIndex.countries[key] ? countryIndex.countries[key].name : key[0].toUpperCase() + key.slice(1).replace(/-/g, " "))); return names.length > 1 ? names.slice(0, -1).join(", ") + " and " + names[names.length - 1] : names.join(""); };
+const countryNames = (keys) => { const names = keys.map((key) => (countryIndex && countryIndex.countries[key] ? countryIndex.countries[key].name : key[0].toUpperCase() + key.slice(1).replace(/-/g, " "))); return names.length > 1 ? names.slice(0, -1).join(", ") + (names.some((name) => name.includes(" and ")) ? ", and " : " and ") + names[names.length - 1] : names.join(""); };
 // The country of a point or tile. The outlines of the countries around it have to be loaded (loadOutlinesAt); without them it is "".
 const HOME_KEY = "germany";
 const keyOfTile = (tile) => { if (!countryIndex) return ""; if (tiles.isHome(tile)) return HOME_KEY; const [latitude, longitude] = tiles.point(tile); return countryAt(countryIndex, latitude / 1e7, longitude / 1e7) || ""; };
@@ -729,8 +729,18 @@ function placesChanged() { heldBack = false; persist(); renderPlaces(); renderLi
 
 function nameOfTile(tile) {
   const station = tiles.firstStation(tile), [latitude, longitude] = tiles.point(tile);
-  return stations && station >= 0 ? "Near " + stations.nameOf(station) : (latitude / 1e7).toFixed(4) + "° N, " + (longitude / 1e7).toFixed(4) + "° E";
+  return stations && station >= 0 ? "Near " + stations.nameOf(station) : (latitude / 1e7).toFixed(4) + "° N, " + Math.abs(longitude / 1e7).toFixed(4) + (longitude < 0 ? "° W" : "° E");
 }
+// A place added before the names of the stations were there is called by its coordinates; it gets the name of its station when that is known.
+const isCoordinates = (name) => /^\d+\.\d{4}° N, -?\d+\.\d{4}° [EW]$/.test(name);
+function namePlaces() {
+  let isChanged = false;
+  const rename = (place, tile) => { if (!stations || !isCoordinates(place.name) || tile < 0) return; const station = tiles.firstStation(tile); if (station >= 0) { place.name = stations.nameOf(station).slice(0, 80); isChanged = true; } };
+  for (const place of state.places) rename(place, place.tile);
+  for (const list of state.ownLists) if (!list.isAway) for (const place of list.places) if (isCoordinates(place.name)) rename(place, tiles.ofIdText(place.identifierText));
+  if (isChanged) { persist(); renderPlaces(); renderLists(); renderMarkers(); renderCalculations(); renderStatus(); renderLegend(); renderSelection(); }
+}
+const nameOfJob = (job) => { const place = state.places.find((one) => one.tile === job.tile); return place ? place.name : job.name; };
 // The name of a chosen point comes with its tile and with the names of the stations.
 function nameSelection() { const { selection } = state; if (selection && !selection.named) selection.name = nameOfTile(selection.tile); }
 let latestPoint = null;
@@ -771,13 +781,13 @@ function valueLines(tile, detailed) {
     const most = Math.max(1, ...each.map((entry) => entry.minutes || 0));
     return lines.concat("<span class=\"eachTime\">" + each.map((entry) => { const isKnown = entry.minutes === entry.minutes;
       const own = isComparing() && tile !== here.tile ? entry.minutes - regionMap.timeAt(keyOf(entry.job), here.tile, parts) : NaN;
-      if (own === own) return "<span class=\"eachName\">" + escapeText(entry.job.name) + "</span> <span class=\"eachMinutes\">" + minutesText(entry.minutes) + "</span> <span class=\"eachDifference\">" + quickerOrSlower(own) + "</span>";
-      return "<span class=\"eachName\">" + escapeText(entry.job.name) + (entry.job.weight !== 1 ? " · weight " + entry.job.weight : "") + "</span> <span class=\"eachBar\"><i style=\"width:" + (isKnown ? Math.max(2, 100 * entry.minutes / most) : 100).toFixed(0) + "%;background:" + (isKnown ? colourOf(entry.minutes) : NO_CONNECTION_COLOUR) + "\"></i></span> <span class=\"eachMinutes\">" + minutesText(entry.minutes) + "</span>"; }).join(" ") + "</span>");
+      if (own === own) return "<span class=\"eachName\">" + escapeText(nameOfJob(entry.job)) + "</span> <span class=\"eachMinutes\">" + minutesText(entry.minutes) + "</span> <span class=\"eachDifference\">" + quickerOrSlower(own) + "</span>";
+      return "<span class=\"eachName\">" + escapeText(nameOfJob(entry.job)) + (entry.job.weight !== 1 ? " · weight " + entry.job.weight : "") + "</span> <span class=\"eachBar\"><i style=\"width:" + (isKnown ? Math.max(2, 100 * entry.minutes / most) : 100).toFixed(0) + "%;background:" + (isKnown ? colourOf(entry.minutes) : NO_CONNECTION_COLOUR) + "\"></i></span> <span class=\"eachMinutes\">" + minutesText(entry.minutes) + "</span>"; }).join(" ") + "</span>");
   }
   const hours = many && !detailed ? null : counted.map((job) => regionMap.hoursAt(keyOf(job), tile, !detailed));
   if (!hours || hours.some((hoursOfPlace) => !hoursOfPlace)) { if (counted.length > 1) lines.push("weighted mean over " + counted.length + " places"); return lines; }
   const entries = counted.map((job, index) => ({ job, minutes: minutesOfTile(hours[index], 0, shares) }));
-  const line = (entry) => arrow(entry.job.direction) + " " + escapeText(entry.job.name) + ": " + minutesText(entry.minutes >= settings.noConnectionMinutes ? NaN : entry.minutes) + (counted.length > 1 && (!many || entry.job.weight !== 1) ? " · weight " + entry.job.weight : "");
+  const line = (entry) => arrow(entry.job.direction) + " " + escapeText(nameOfJob(entry.job)) + ": " + minutesText(entry.minutes >= settings.noConnectionMinutes ? NaN : entry.minutes) + (counted.length > 1 && (!many || entry.job.weight !== 1) ? " · weight " + entry.job.weight : "");
   if (!many) return lines.concat(entries.map(line));
   entries.sort((first, second) => first.minutes - second.minutes);
   return lines.concat("weighted mean over " + entries.length + " places", "<span class=\"quietText\">nearest</span>", entries.slice(0, 3).map(line), "<span class=\"quietText\">farthest</span>", entries.slice(-3).reverse().map(line)).flat();
@@ -1199,7 +1209,7 @@ async function start() {
       if (what === "tiles") { drawSoon(); if (state.selection) { nameSelection(); renderSelection(); } return; }
       if (what === "values" || what === "done") showValuesSoon();
       if (what === "failed" || what === "search") { renderStartNote(); renderCalculations(); markLongRun(regionMap.searchesLeft() > settings.placesNamedPerTile || Boolean(regionMap.listProgress())); }
-      if (what === "done") { triedAgain = false; renderSwitches(); setTimeout(renderStoredNote, 1500); if (state.places.length) loadStationNames(); }
+      if (what === "done") { triedAgain = false; renderSwitches(); setTimeout(renderStoredNote, 1500); if (state.places.length) loadStationNames().then(namePlaces); }
       renderStatus();
     },
   });
@@ -1240,7 +1250,7 @@ async function start() {
 // The names of the stations: for tiles chosen on the map, and for the search when the address search does not answer.
 let namesLoading = null;
 function loadStationNames() {
-  if (!namesLoading) namesLoading = (async () => { canonicalStations = await loadCanonicalStations(countries); stations = await loadStations(manifest, countries, canonicalStations); nameSelection(); renderSelection(); })().catch(() => { namesLoading = null; /* names are a convenience */ });
+  if (!namesLoading) namesLoading = (async () => { canonicalStations = await loadCanonicalStations(countries); stations = await loadStations(manifest, countries, canonicalStations); nameSelection(); renderSelection(); namePlaces(); })().catch(() => { namesLoading = null; /* names are a convenience */ });
   return namesLoading;
 }
 // All countries between the panels.
