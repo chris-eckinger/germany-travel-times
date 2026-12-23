@@ -42,6 +42,7 @@ export function createPlaceTimes(noConnection) {
       for (const [text, all] of places.get(key) || []) { const own = timesOf(minutes, text); for (let index = 0; index < own.length; index++) all[tileNumbers[index]] = own[index]; }
     },
     clear() { places.clear(); },
+    get count() { return places.size; },
     has: (key, parts) => places.has(key) && parts.every((part) => places.get(key).has(part.text)),
     keepOnly(keys, parts) { for (const [key, lists] of places) if (!keys.includes(key)) places.delete(key); else for (const text of [...lists.keys()]) if (!parts.some((part) => part.text === text)) lists.delete(text); },
     // For the browser's storage: the lists of one place behind each other, and back.
