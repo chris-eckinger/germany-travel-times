@@ -1,0 +1,31 @@
+diff --git a/web/regionmap.js b/web/regionmap.js
+index 61cddaf..165bb45 100644
+--- a/web/regionmap.js
++++ b/web/regionmap.js
+@@ -138,17 +138,23 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+   let isReadied = false;
+   const readyForPlaces = () => { if (isReadied) return; isReadied = true; stationsReady().then(openKept).catch(() => {}); };   // a failure is reported when a place needs them
+   // One search worker at a time, for one kind of day and ticket. It goes when it has had nothing to do for a while.
+-  async function searchWorkerFor(job) {
++  // Asked for again while it still waits for its files, it is the same start: a second one would clear away the search that waits for the first.
++  let searchStarting = null;
++  function searchWorkerFor(job) {
+     clearTimeout(idleTimer);
+-    if (search && searchFor === viewOf(job)) return search;
++    if (searchFor === viewOf(job) && (search || searchStarting)) return Promise.resolve(search || searchStarting);
+     endSearch(); searchFor = viewOf(job);
++    const starting = searchStarting = startSearch(job); starting.catch(() => {}).then(() => { if (searchStarting === starting) searchStarting = null; });
++    return starting;
++  }
++  async function startSearch(job) {
+     const wanted = searchFor, regions = await stationsReady(); if (searchFor !== wanted || search) return search;
+     const worker = search = new Worker(new URL("regionsearch.js", import.meta.url), { type: "module" }), { yesterday = job.kindOfDay, tomorrow = job.kindOfDay } = settings.daysAround[job.kindOfDay] || {};
+     worker.onmessage = ({ data }) => { if (worker === search) fromSearch(data); }; worker.onerror = (event) => fail(event.message || "the search stopped");
+     worker.postMessage({ type: "start", regions, countries: null, tiles: null, ticketMode: job.ticketMode, tableKinds: [yesterday, job.kindOfDay, tomorrow], helperCount: limits.helpers, usualSpeed: usualSpeed() });
+     return worker;
+   }
+-  function endSearch() { clearTimeout(idleTimer); lists.forget(); if (search) search.terminate(); search = null; searchFor = ""; if (state.searching) { state.searching.raw = []; state.searching.packed = []; state.searching.isBegun = false; state.searching = null; } }
++  function endSearch() { clearTimeout(idleTimer); lists.forget(); if (search) search.terminate(); search = searchStarting = null; searchFor = ""; if (state.searching) { state.searching.raw = []; state.searching.packed = []; state.searching.isBegun = false; state.searching = null; } }
+   function searchNext() {
+     if (isLong()) {
+       if (state.searching) { const one = state.searching; if (search) search.postMessage({ type: "stop", identifier: one.identifier }); one.raw = []; one.isBegun = false; state.searching = null; }
