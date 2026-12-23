@@ -33,6 +33,7 @@ Working note, 23 December 2026. `SPEC.md` ranks above it. Nothing here is on the
 | 22 | **Whom does it suit best?** One colour per person, paler where the trips are more equal | method, with a picture | makes idea 5 readable: each colour surrounds its own city, the pale middle is the fair area | suggestion: compare with "Fair to all" on readers; for 2 to 4 places |
 | 23 | **Half the group in one place decides everything** | finding, easy to understand | with more than half of the weight in one city the best average lay in that city in 98 to 100% of the groups; "Short and fair" helps up to about 70% | suggestion: one sentence in the legend when a place has more than half of the weight |
 | 24 | **Two people: the average finds no middle, "Short and fair" does** | check, nothing to build | average: one of the two travels under 10% of the time in 58% of 153 pairs; "Short and fair": 2%, for 15 minutes more together | an argument for keeping "Short and fair" |
+| 25 | **Two jobs, one home: the average puts the whole way on one person** | finding, better decisions | jobs 15 to 30 km apart: 6 and 88 min at the best average, 48 and 64 at "Short and fair", for 5 min more on average | suggestion: with two people's jobs, point to "Short and fair" |
 
 **How the field thinks.** First take away what nobody wants. What is left is a matter of opinion, and there people should see who gains and who loses. Fairness is judged over a series of meetings rather than one.
 
@@ -777,6 +778,33 @@ Eight minutes on the average decide between a day off and half a day off.
 
 **Where it breaks down.** Big cities only; whoever may stay at home does not travel at all, and some pairs take turns instead (section 2). **Kind:** inspiration from bargaining, used as a check.
 
+## 25. Two jobs, one home: the average puts the whole way on one person
+
+**Principle.** The rule of sections 23 and 24 also holds for a home: between two workplaces the sum of both ways hardly changes, so the lowest average mostly lies right beside one of them. One person walks to work, the other carries everything.
+
+**Test** (`two_jobs.py`, the numbers of section 18: the page's engine, Mon-Thu, waiting included, 60,000 homes and 1,200 workplaces drawn by residents). 600 couples per row, equal weights, only couples with a home of at most 75 minutes on average. Middle of the couples, shorter and longer way:
+
+| Jobs apart | Best average | "Short and fair" | Costs on average | One has at least twice the other's way: average / "Short and fair" |
+|---|---|---|---|---|
+| under 15 km | 5 and 59 min | 28 and 43 | 2 min | 88 / 23% |
+| 15 to 30 km | 6 and 88 min | 48 and 64 | 5 min | 90 / 14% |
+| 30 to 60 km | 6 and 112 min | 59 and 77 | 6 min | 93 / 13% |
+| 60 to 100 km | 6 and 124 min | 63 and 85 | 7 min | 97 / 20% |
+
+(Costs: difference of the two middles, per person.)
+
+- **It is not a matter of a few homes.** A home chosen at random within 5 minutes of the best average is nearly as lopsided (15 and 86 minutes in the second row): the whole darkest area of the map leans to one side.
+- **In 74 to 86% of the couples** homes within 5 minutes of the best favour each of the two: which person gets the short way is then close to chance. The map shows one tile as best and does not say that.
+- Taking the most equal home within 5 minutes of the best average shortens the longer way by 8 to 19 minutes (middle).
+
+**What is known.** In US census data of 1980, moves of couples with two earners favoured the man's way to work; the advantage disappeared as the two incomes came closer ([Singell and Lillydahl 1986](https://doi.org/10.1080/00420988620080111), abstract). In 30 interviews with British couples, one person's sacrifice for the household was a usual pattern ([Green 1997](https://doi.org/10.1080/00343409750130731), abstract). So a map that quietly favours one side meets a question that is already delicate.
+
+**Would a visitor notice it, and miss it?** Yes: two people who enter their two workplaces are a main use of the page, and the best area lies on one job.
+
+**Smallest form.** Nothing to calculate. Where two places have equal weights and the map shows the average, the sentence of section 23 in other words: "With two places the best average is often right beside one of them. "Short and fair" looks for a middle." It could replace the one of section 23 for two places. Words not tried.
+
+**Where it breaks down.** Whoever *wants* to live beside one job (small children, shift work, one person at home most days) is served well by the average, or by different weights. Workplaces are drawn by residents, not by jobs; real couples more often have both jobs in one direction. Rents are left out, and only homes from a sample were looked at, so beside a workplace there may be a slightly better one still. **Kind:** method, with an existing view.
+
 ## Looked at and dropped
 
 - **Gains against the usual place** (the "status quo" of bargaining): colours for minutes saved against where one always meets. The page has it already: tap the usual place, then "Compare with here". Only abstracts read; not tried.
@@ -823,6 +851,8 @@ Sections 1 to 7 and 10 use 18 to 23 stations, mostly of large cities, five of th
 | Choosing between treatments; unknown weights | three abstracts and one method (section 16); three searches | full text of Witteman 2021 (open); "Even swaps" (Hammond and others 1998), trading one good against another | section 16 |
 | Opinion polls, election nights (first colours of long lists) | nothing: three other sessions have tried the same methods (`astro-physics.md` 5, `earth-weather.md` 1 and 1d, `medical-imaging.md` 5b) | | dropped before starting |
 | Bargaining, vetoes, tacit agreement | abstracts: [Heckathorn 1978](https://doi.org/10.1002/bs.3830230204) (two people bargaining end nearer to "equal share of what each could have had" than to the best product), [Filzmoser and Gettinger 2018](https://doi.org/10.1007/s40070-018-0093-4) (crossing out options instead of making offers: in complex cases fewer but better agreements, and less satisfied people), [Barberà and Coelho 2022](https://doi.org/10.1111/1756-2171.12401) (one side names a few, the other picks) | full text of Filzmoser (open, the page did not load for the reader used); Mehta and others 1994, where people meet without talking | "cross out where you do not want to go" is not worth a trial: people liked it less |
+| Voting for a meeting point | [Dennisen 2021](https://doi.org/10.21268/20211124-1) (German thesis, abstract; its server could not be reached): in simulations, points chosen by adding up ratings leave small groups with a much longer longest trip than points chosen by the worst-off; with larger groups the gap shrinks. For small groups the thesis therefore advises the worst-off rule if fairness counts | the chapter itself | agrees with sections 23 to 25 |
+| French literature | search only: group decisions in companies, public debate about tram routes; nothing on meeting places of private groups | Spanish | nothing taken over |
 | Majorities and minorities | abstracts: Goldman and Witzgall 1970, Azzi 1992 and [1993](https://doi.org/10.1006/jesp.1993.1009), [McGann 2004](https://doi.org/10.1177/0951629804038902) | weights between "per head" and "per place" (square root rule, seats in the European Parliament) | section 23 |
 | Election maps | Furrer 2023 (main text), Rutchick 2009, [Gao and others 2018](https://doi.org/10.1080/14498596.2018.1440649) (abstracts) | mixed colours for three parties: Schöley 2021 | section 22 |
 | Focal points | abstracts: Crawford 2008, Isoni 2014, Brown 2014 (section 21), [Parravano and Poulsen 2015](https://doi.org/10.1016/j.geb.2015.05.001) (higher stakes help only when gains are equal) | Mehta and others 1994 (closed), Schelling 1960 | section 21 |
@@ -850,3 +880,4 @@ In `fair-division/`; needs `numpy`, `matplotlib`, a C compiler and Playwright.
 14. Whom does it suit best (section 22): `python3 who_longest.py <numbers> who_longest.jpg Hamburg Koeln Muenchen`.
 15. Half the group in one place (section 23): `python3 majority.py <numbers>` (a few minutes).
 16. Two people (section 24): `python3 two_people.py <numbers>` (a few minutes).
+17. Two jobs, one home (section 25): `python3 two_jobs.py <folder>` with the folder of point 9 (a few minutes at most).
