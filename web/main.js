@@ -785,7 +785,6 @@ function valueLines(tile, detailed) {
   if (value !== value && regionMap.isApartAt(tile)) { lines.push("Not connected with " + (countedJobs.length > 1 ? "all your places" : "your place") + " yet."); return lines; }
   lines.push((!detailed && value === value && regionMap.isStandIn(tile) ? "about " : "") + "<b>" + minutesText(value) + "</b>" + (value === value ? (longestShown() ? " for the longest trip, on average" : " on average") + (nightCounts() ? ", nights included" : nightIsApart() ? " by day" : "") : ""));
   if (differenceLine(tile, value)) lines.unshift(differenceLine(tile, value));
-  if (detailed && waitLineOf(tile)) lines[lines.length - 1] += "<br><span class=\"quietText\">" + waitLineOf(tile) + "</span>";
   if (detailed && nightLineOf(tile)) lines.push(nightLineOf(tile));
   if (placeTimesReady() && isSeveralOn(counted.length) && (!many || detailed)) {
     const parts = partsThatCount(), each = counted.map((job) => ({ job, minutes: regionMap.timeAt(keyOf(job), tile, parts, !detailed) }));
@@ -813,7 +812,8 @@ function waitLineOf(tile) {
   let wait = 0, all = 0;
   if (longestShown()) { const times = counted.map((job) => regionMap.timeAt(keyOf(job), tile, partsThatCount())); wait = waits[times.indexOf(Math.max(...times))]; }
   else { counted.forEach((job, index) => { wait += job.weight * waits[index]; all += job.weight; }); wait /= all; }
-  return wait >= 0.5 ? "about " + minutesText(value - wait) + " if " + (counted.length > 1 && state.direction === "from" ? "everyone checks" : "you check") + " the timetable first" : "";
+  const time = "about " + minutesText(value - wait), isGroup = counted.length > 1 && state.direction === "from";
+  return wait >= 0.5 ? isGroup ? time + " if everyone checks the timetable" : "on average " + time + " if you check the timetable" : "";
 }
 // The tile's time in each part of the day, once every place is in.
 function daypartLineOf(tile) {
@@ -842,6 +842,7 @@ function renderSelection() {
   element("selectionName").textContent = placeNumber >= 0 ? state.places[placeNumber].name : selection.name;
   const lines = valueLines(selection.tile, true);
   if (placeNumber < 0 && lines.length && !isComparing()) lines[0] += daypartLineOf(selection.tile);
+  if (waitLineOf(selection.tile)) lines.push("<span class=\"quietText\">" + waitLineOf(selection.tile) + "</span>");
   if (tiles.residents(selection.tile)) lines.push(residentsText(selection.tile) + " residents in this tile");
   if (gapLineOf(selection.tile)) lines.push(gapLineOf(selection.tile));
   element("selectionValues").innerHTML = lines.join("<br>");
