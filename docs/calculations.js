@@ -9,8 +9,9 @@
 // cannot share the timetable: that needs memory shared between threads, which the site's host does not allow). How many
 // is decided from what the device reports (engineLimitOf below); one is always possible. A second engine is only
 // started when there is enough to do for it, and the extra engines are released soon after the work is done.
-import { settings } from "./settings.js?v=359b226f75";
-import { usualSpeed } from "./data.js?v=359b226f75";
+import { settings } from "./settings.js?v=4b6931b298";
+import { usualSpeed } from "./data.js?v=4b6931b298";
+import { minutesOfSmall, spreadPartial, spreadValues } from "./refine.js?v=4b6931b298";
 
 const megabytes = (bytes) => Math.round(bytes / 1048576);
 
@@ -35,7 +36,11 @@ export const isPhoneDevice = () => Boolean((globalThis.matchMedia && matchMedia(
 // store: the result store of storage.js, or null.
 // countries: null, or the countries in use besides Germany (countries.js).
 export function createCalculations(manifest, tiles, store, onChange, countries = null) {
-  const results = new Map();          // key -> { minutes, usedAt }: the results in memory
+  // key -> { minutes, usedAt }: the results in memory. When a country got its small tiles while the page runs (refine.js), a
+  // result of before has the values of the large tiles there: isSpread. ownOfSmall: the minutes of those tiles, once calculated.
+  const results = new Map();
+  // Calculations that lack the small tiles alone: { jobs, tiles, onResult(job, minutes), onFailure }.
+  const finer = { jobs: [], tiles: null, onResult: null, onFailure: null };
   const watched = { tile: -1, hours: new Map() };   // for the checks: the hourly minutes of one tile from every result that comes in
   let keepSingleResults = false;
   // View first: the tiles in view of a calculation under way or just finished, sent ahead by the worker.
@@ -53,19 +58,21 @@ export function createCalculations(manifest, tiles, store, onChange, countries =
 
   const isPhone = isPhoneDevice();
   // The numbers in the settings are for the coarse tiles (26 MB a result); a set with more tiles holds fewer, that much larger, results.
-  const resultsKeptInMemory = Math.max(1, Math.floor((isPhone ? settings.resultsKeptInMemoryOnPhones : settings.resultsKeptInMemory) * manifest.tiles.count / tiles.count));
+  const countKeptInMemory = () => Math.max(1, Math.floor((isPhone ? settings.resultsKeptInMemoryOnPhones : settings.resultsKeptInMemory) * manifest.tiles.count / tiles.count));
+  let resultsKeptInMemory = countKeptInMemory();
   state.engineLimit = engineLimitOf(isPhone, navigator.hardwareConcurrency, navigator.deviceMemory, countries ? countries.mostHops : 0);
   // Results of another tile set than the page's own (mixed) carry its name, so that they never mix.
   // So do results with other countries: a trip may pass through them, so even German tiles can have other values. The mark
   // names the countries with the versions of their data; Germany's own results carry none and stay valid.
-  const keySuffix = (tiles.tileSet === "mixed" ? "" : "|" + tiles.tileSet) + (countries ? countries.resultMark : "");
+  const suffix = () => (tiles.tileSet === "mixed" ? "" : "|" + tiles.tileSet) + (countries ? countries.resultMark : "");
+  let keySuffix = suffix();
   const keyOf = (job) => job.identifierText + "|" + job.direction + "|" + job.kindOfDay + "|" + job.ticketMode + keySuffix;
   const keyFrom = (jobOrKey) => (typeof jobOrKey === "string" ? jobOrKey : keyOf(jobOrKey));
   // A timetable in memory serves one kind of day in one ticket mode.
   const fits = (engine, job) => job.kindOfDay === engine.kindOfDay && job.ticketMode === engine.ticketMode;
   const sameView = (first, second) => first.kindOfDay === second.kindOfDay && first.ticketMode === second.ticketMode;
 
-  const expectedBytes = tiles.count * 24 * 2;
+  const tilesForWorker = () => ({ count: tiles.count, homeCount: tiles.homeCount, latitudeE7: tiles.latitudeE7, longitudeE7: tiles.longitudeE7, accessOffsets: tiles.accessOffsets, accessStations: tiles.accessStations, accessSeconds: tiles.accessSeconds });
   const isStored = (key) => Boolean(store && store.has(key));
   const hasResult = (job) => results.has(keyOf(job)) || isStored(keyOf(job));
   // Keeps at most resultsKeptInMemory results in memory: the least recently used go, those not wanted first.
@@ -94,25 +101,27 @@ export function createCalculations(manifest, tiles, store, onChange, countries =
   function startEngine(kindOfDay, ticketMode) {
     const engine = { worker: null, kindOfDay, ticketMode, ready: false, running: null, loadingText: "Starting", loadSeconds: 0, loadSecondsNotYetShown: 0, memoryMegabytes: 0, idleTimer: null };
     state.failure = "";
-    engine.worker = new Worker(new URL("worker.js?v=359b226f75", import.meta.url), { type: "module" });
+    engine.worker = new Worker(new URL("worker.js?v=4b6931b298", import.meta.url), { type: "module" });
     engine.worker.onmessage = (event) => receive(engine, event.data);
     engine.worker.onerror = (event) => fail(engine, "The calculation stopped: " + (event.message || "the background worker could not run") + ". The device may have too little free memory.");
     const day = manifest.days[kindOfDay];
     engine.worker.postMessage({ type: "start", usualSpeed: usualSpeed(), kindOfDay, ticketMode, engineFile: manifest.engine.file, stationsFile: manifest.stations.file.file, footpathsFile: manifest.footpaths.file.file,
       tableFiles: [day.tables.yesterday, day.tables.today, day.tables.tomorrow].map((kind) => manifest.days[kind].file.file),
-      tableKinds: [day.tables.yesterday, day.tables.today, day.tables.tomorrow], countries,
-      tiles: { count: tiles.count, homeCount: tiles.homeCount, latitudeE7: tiles.latitudeE7, longitudeE7: tiles.longitudeE7, accessOffsets: tiles.accessOffsets, accessStations: tiles.accessStations, accessSeconds: tiles.accessSeconds } });
+      tableKinds: [day.tables.yesterday, day.tables.today, day.tables.tomorrow], countries, tiles: tilesForWorker() });
     engines.push(engine);
     return engine;
   }
   function fail(engine, text) {
     if (!engines.includes(engine)) return;                    // released meanwhile
+    const wasFiner = engine.running ? engine.running.finer : !wanted.some((job) => !hasResult(job)) && finer.jobs.length > 0;
     const wasBackground = engine.running ? engine.running.background : !wanted.some((job) => !hasResult(job)) && background.jobs.length > 0;
     release(engine);
     // One of several engines failed (most likely the device has no memory for it): the others carry on, and from now on
     // the page does with as many as are left. What it was calculating is given to another engine.
     if (engines.length) { state.engineLimit = engines.length; advance(); return; }
     state.engineLimit = 1;
+    // Without the small tiles' own values the page keeps showing those of the large ones.
+    if (wasFiner) { const { onFailure } = finer; finer.jobs = []; if (onFailure) onFailure(text); advance(); return; }
     // A background calculation that fails ends the background work quietly; what the visitor sees stays as it is.
     if (wasBackground) { state.backgroundFailure = text; background.jobs = []; advance(); return; }
     state.failure = text; wanted = []; state.waiting = 0;
@@ -126,16 +135,29 @@ export function createCalculations(manifest, tiles, store, onChange, countries =
     else if (message.type === "progress" && engine.running && engine.running.identifier === message.identifier) { engine.running.step = message.step; engine.running.fraction = message.fraction; }
     else if (message.type === "partial" && engine.running && engine.running.identifier === message.identifier) {
       if (!message.stage) engine.running.firstSeconds = message.seconds;
-      if (!engine.running.background) {
+      if (!engine.running.background && !engine.running.finer) {
         const key = keyOf(engine.running), parts = message.stage ? partials.get(key) || [] : [];
-        parts.push({ tiles: message.tiles, minutes: message.minutes, standsFor: engine.running.stagesStandFor[message.stage] });
+        let part = { tiles: message.tiles, minutes: message.minutes, standsFor: engine.running.stagesStandFor[message.stage] };
+        for (const newStart of engine.running.tilesChanged) part = spreadPartial(part, newStart);
+        parts.push(part);
         partials.set(key, parts); state.partialCount++; state.partialStage = message.stage;
         state.partialAfterView = message.stage > 0 && !engine.running.stagesStandFor[0];        // a preview that follows the tiles in view changes nothing in view
       }
     }
     else if (message.type === "result" && engine.running && engine.running.identifier === message.identifier) {
       const job = engine.running;
+      let minutes = message.minutes;
+      for (const newStart of job.tilesChanged) minutes = spreadValues(minutes, 24, newStart);         // begun before a country got its small tiles
       engine.running = null; engine.memoryMegabytes = megabytes(message.memoryBytes);
+      if (job.finer) {
+        finer.jobs = finer.jobs.filter((other) => keyOf(other) !== keyOf(job));
+        const entry = results.get(keyOf(job));
+        if (entry && entry.isSpread) entry.ownOfSmall = message.minutes;
+        const { onResult } = finer;
+        advance();
+        if (onResult) onResult(job, message.minutes);
+        return;
+      }
       if (job.background) {
         // Handed over and not held here, so that it cannot push out a result the visitor is looking at.
         background.jobs = background.jobs.filter((other) => keyOf(other) !== keyOf(job));
@@ -144,9 +166,9 @@ export function createCalculations(manifest, tiles, store, onChange, countries =
         if (background.onResult) background.onResult(job, message.minutes);
         return;
       }
-      results.set(keyOf(job), { minutes: message.minutes, usedAt: ++useCounter });
-      if (keepSingleResults && store) store.writeSingle(keyOf(job), message.minutes);
-      if (watched.tile >= 0) watched.hours.set(keyOf(job), Array.from(message.minutes.subarray(watched.tile * 24, watched.tile * 24 + 24)));
+      results.set(keyOf(job), { minutes, usedAt: ++useCounter, isSpread: job.tilesChanged.length > 0, keepSingle: keepSingleResults });
+      if (keepSingleResults && store && !job.tilesChanged.length) store.writeSingle(keyOf(job), minutes);
+      if (watched.tile >= 0) watched.hours.set(keyOf(job), Array.from(minutes.subarray(watched.tile * 24, watched.tile * 24 + 24)));
       state.finishedCount++;
       state.finished.unshift({ name: job.name, direction: job.direction, kindOfDay: job.kindOfDay, ticketMode: job.ticketMode, searchSeconds: message.searchSeconds, tilesSeconds: message.tilesSeconds,
         seconds: message.searchSeconds + message.tilesSeconds, firstSeconds: job.firstSeconds || 0, firstTileCount: job.firstTileCount || 0, stageCount: job.stageCount || 0, loadSeconds: engine.loadSecondsNotYetShown, memoryMegabytes: engine.memoryMegabytes });
@@ -159,14 +181,15 @@ export function createCalculations(manifest, tiles, store, onChange, countries =
   }
   // Gives every free engine its next calculation, and starts or releases engines as the work at hand asks.
   function advance() {
-    const underWay = new Set(engines.filter((engine) => engine.running).map((engine) => keyOf(engine.running)));
+    const underWay = new Set(engines.filter((engine) => engine.running).map((engine) => (engine.running.finer ? "finer|" : "") + keyOf(engine.running)));
     const open = wanted.filter((job) => !hasResult(job)), openToStart = open.filter((job) => !underWay.has(keyOf(job)));
+    const isFiner = !open.length && finer.jobs.length > 0, isForeground = open.length > 0 || isFiner;
     state.waiting = openToStart.length;
-    if (store) store.setSinglesHeldBack(open.length > 0);                 // results are packed for keeping once the visitor's calculations are through
+    if (store) store.setSinglesHeldBack(isForeground);                 // results are packed for keeping once the visitor's calculations are through
     // What the visitor needs now comes first; the background list only when nothing of that is open.
-    const backgroundAllowed = !open.length && !background.paused && !pageIsHidden() && background.jobs.length > 0;
-    const candidates = open.length ? openToStart : backgroundAllowed ? background.jobs.filter((job) => !underWay.has(keyOf(job))) : [];
-    const isBackground = !open.length;
+    const backgroundAllowed = !isForeground && !background.paused && !pageIsHidden() && background.jobs.length > 0;
+    const candidates = open.length ? openToStart : isFiner ? finer.jobs.filter((job) => !underWay.has("finer|" + keyOf(job))) : backgroundAllowed ? background.jobs.filter((job) => !underWay.has(keyOf(job))) : [];
+    const isBackground = !isForeground;
     if (candidates.length) {
       // One view at a time: the one an engine is already loaded for, else the first in the list.
       const lead = candidates.find((job) => engines.some((engine) => fits(engine, job))) || candidates[0];
@@ -183,9 +206,9 @@ export function createCalculations(manifest, tiles, store, onChange, countries =
         if (engine.running) continue;
         const next = queue.shift();
         // What the visitor needs now starts with the tiles in view, when the page names some (view first).
-        const stages = (!isBackground && firstTilesSource && firstTilesSource(engines.filter((other) => other.running && !other.running.background).length)) || [];
-        engine.running = Object.assign({}, next, { identifier: nextIdentifier++, step: "search", fraction: 0, startedAt: performance.now(), background: isBackground, firstTileCount: stages.length ? stages[0].tiles.length : 0, stageCount: stages.length, stagesStandFor: stages.map((stage) => stage.standsFor) });
-        engine.worker.postMessage({ type: "calculate", identifier: engine.running.identifier, tile: next.tile, direction: next.direction, stages: stages.map((stage) => ({ tiles: stage.tiles })), pauseBeforeTheRest: stages.length ? pauseBeforeTheRest : 0 });
+        const stages = (!isBackground && !isFiner && firstTilesSource && firstTilesSource(engines.filter((other) => other.running && !other.running.background).length)) || [];
+        engine.running = Object.assign({}, next, { identifier: nextIdentifier++, step: "search", fraction: 0, startedAt: performance.now(), background: isBackground, finer: isFiner, tilesChanged: [], firstTileCount: stages.length ? stages[0].tiles.length : 0, stageCount: stages.length, stagesStandFor: stages.map((stage) => stage.standsFor) });
+        engine.worker.postMessage({ type: "calculate", identifier: engine.running.identifier, tile: next.tile, direction: next.direction, stages: stages.map((stage) => ({ tiles: stage.tiles })), onlyTiles: isFiner ? finer.tiles : null, pauseBeforeTheRest: stages.length ? pauseBeforeTheRest : 0 });
         // For the checks: how long a calculation the visitor needs had to wait for the background to give way.
         if (!isBackground && waitingSince) { state.gaveWay.unshift({ seconds: (performance.now() - waitingSince) / 1000, waitedFor }); state.gaveWay.length = Math.min(state.gaveWay.length, 20); }
         if (!isBackground) waitingSince = 0;
@@ -220,7 +243,7 @@ export function createCalculations(manifest, tiles, store, onChange, countries =
           inTheWay = "the timetable to load again (the background calculation was dropped)"; release(engine);
         }
         // A calculation for another kind of day or ticket mode than the wanted ones is not worth finishing: its result is not what is shown now.
-        else if (!wanted.some((job) => fits(engine, job))) release(engine);
+        else if (![...wanted, ...finer.jobs].some((job) => fits(engine, job))) release(engine);
       }
       if (inTheWay) waitedFor = inTheWay;
       trimMemory();
@@ -229,9 +252,10 @@ export function createCalculations(manifest, tiles, store, onChange, countries =
     keyOf,
     // How many calculations are still to come, the running ones included.
     openCount: () => wanted.filter((job) => !hasResult(job)).length,
+    finerOpenCount: () => finer.jobs.length,
     // Below, a result is named by its job or by the job's key.
     has(job) { return results.has(keyFrom(job)) || isStored(keyFrom(job)); },
-    isPhone, resultsKeptInMemory,
+    isPhone, get resultsKeptInMemory() { return resultsKeptInMemory; },
     resultsInMemory: () => results.size,
     // The 24 hourly minutes of every tile, straight from memory, or null when the result is not in memory.
     minutesInMemory(job) { const entry = results.get(keyFrom(job)); if (entry) entry.usedAt = ++useCounter; return entry ? entry.minutes : null; },
@@ -241,7 +265,7 @@ export function createCalculations(manifest, tiles, store, onChange, countries =
       if (entry) { entry.usedAt = ++useCounter; return entry.minutes; }
       if (!isStored(key)) return null;
       const unpacked = await store.read(key, false, true);
-      if (unpacked && unpacked.byteLength !== expectedBytes) { await store.remove(key); return null; }     // damaged: it will be calculated again
+      if (unpacked && unpacked.byteLength !== tiles.count * 24 * 2) { await store.remove(key); return null; }     // damaged: it will be calculated again
       if (!unpacked) return null;
       const minutes = new Uint16Array(unpacked);
       results.set(key, { minutes, usedAt: ++useCounter }); trimMemory();
@@ -266,6 +290,49 @@ export function createCalculations(manifest, tiles, store, onChange, countries =
     // For the checks: the worker waits this long between the tiles in view and the rest.
     // Setting it to 0 also ends a wait that is under way.
     setPauseBeforeTheRest(milliseconds) { pauseBeforeTheRest = Math.max(0, Number(milliseconds) || 0); if (!pauseBeforeTheRest) for (const engine of engines) engine.worker.postMessage({ type: "continue" }); },
+    // A country got its small tiles (refine.js). What is at hand and what is being calculated goes on with the values of the large
+    // ones there; the background work is dropped. keep(key): whether a result in memory is still of use. Returns the new name of a key.
+    changeTiles(newTiles, newCountries, newStart, keep) {
+      const suffixBefore = keySuffix;
+      tiles = newTiles; countries = newCountries; keySuffix = suffix(); resultsKeptInMemory = countKeptInMemory();
+      const renamed = (key) => key.slice(0, key.length - suffixBefore.length) + keySuffix, moved = (job) => Object.assign({}, job, { tile: newStart[job.tile] });
+      const before = [...results], partialsBefore = [...partials];
+      results.clear(); partials.clear(); watched.hours.clear(); finer.jobs = []; background.jobs = [];
+      for (const [key, entry] of before) if (keep(key)) results.set(renamed(key), { minutes: spreadValues(entry.minutes, 24, newStart), usedAt: entry.usedAt, isSpread: true, keepSingle: keepSingleResults });
+      for (const [key, parts] of partialsBefore) partials.set(renamed(key), parts.map((part) => spreadPartial(part, newStart)));
+      wanted = wanted.map(moved);
+      for (const engine of [...engines]) {
+        if (engine.running && (engine.running.background || engine.running.finer)) { release(engine); continue; }
+        if (engine.running) { Object.assign(engine.running, moved(engine.running)); engine.running.tilesChanged.push(newStart); }
+        engine.worker.postMessage({ type: "tiles", tiles: tilesForWorker(), countries });
+      }
+      return renamed;
+    },
+    isSpread: (key) => Boolean(results.has(key) && results.get(key).isSpread),
+    // The minutes the small tiles have themselves, for one place, or null when they have to be calculated.
+    async ownMinutesOfSmall(job, small) {
+      const key = keyFrom(job), entry = results.get(key);
+      if (entry && entry.ownOfSmall) return entry.ownOfSmall;
+      if (entry && !entry.isSpread) return minutesOfSmall(entry.minutes, small);
+      if (!isStored(key)) return null;
+      const unpacked = await store.read(key, false, true);
+      if (!unpacked || unpacked.byteLength !== tiles.count * 24 * 2) return null;
+      const own = minutesOfSmall(new Uint16Array(unpacked), small);
+      if (entry && results.get(key) === entry) entry.ownOfSmall = own;
+      return own;
+    },
+    // Calculates the small tiles alone, after what is wanted for itself and before the background.
+    wantFiner(jobs, small, onResult, onFailure) { Object.assign(finer, { jobs, tiles: small, onResult: onResult || null, onFailure: onFailure || null }); advance(); },
+    // The results in memory get the small tiles' own values. Those without are of no use any more.
+    takeOverFiner(small) {
+      for (const [key, entry] of [...results]) {
+        if (!entry.isSpread) continue;
+        if (!entry.ownOfSmall) { results.delete(key); continue; }
+        for (let index = 0; index < small.length; index++) entry.minutes.set(entry.ownOfSmall.subarray(index * 24, index * 24 + 24), small[index] * 24);
+        entry.isSpread = false; entry.ownOfSmall = null;
+        if (entry.keepSingle && store && !store.has(key)) store.writeSingle(key, entry.minutes);
+      }
+    },
     // The background list. jobs: as for want(); onResult(job, minutes) gets each result. An empty list ends the background
     // work; background calculations under way are then dropped.
     wantBackground(jobs, onResult) {

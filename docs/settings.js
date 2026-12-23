@@ -77,7 +77,8 @@ export const settings = {
   tilesPerEvaluationStep: 16384,
   resultsKeptInMemory: 12,                           // single results held in memory, 26 MB each; with more places the page keeps only their sums
   resultsKeptInMemoryOnPhones: 4,                    // phones have less memory to spare while the timetable is loaded
-  // Results kept in the browser between visits (storage.js), all in the compact layout (compact.js): hourly minutes in
+  // Results kept in the browser between visits (storage.js), in the compact layout (compact.js; ready-made lists stay in
+  // their own, listfile.js): hourly minutes in
   // whole numbers, off by at most keptSumToleranceMinutes more (keptSumToleranceShare of the value for long times); the
   // hours without a connection are kept exactly. One place's result takes 2 to 3 MB that way (13 MB without loss), the
   // sums of a list 2 to 4 MB whatever the number of places. All 16 views of a saved list are prepared in the
@@ -109,6 +110,9 @@ export const settings = {
   // on Fridays, the largest day: 0.47 GB for Germany (three engines), 0.57 with three small countries (two), 0.87 with about seven (one).
   enginesMegabytes: 1500, engineBytesPerHop: 30,
   enginesSideBySideInBackground: 2,                  // the other views of a saved list are prepared with at most this many
+  // Other countries: one without a place of the visitor has the large tiles only (about 800 m apart), until one of its tiles
+  // is this wide in view and the map has rested this long; then it gets the small ones for the rest of the visit.
+  largeTilePixelsThatAskForSmall: 12, millisecondsBeforeSmallTiles: 500,
   extraEngineIdleMillisecondsBeforeRelease: 15000,   // the engines beyond the first give their memory back soon
   storageKey: "germany-travel-times-v1",
   // Downloads: when no bytes arrive for this long, the one file is asked for again, after these pauses.
