@@ -1,5 +1,6 @@
 {
  "about": "Timetables of South Tyrol and Trentino, cleared sources only; the same files as in italy-sources.json, in order of precedence.",
+ "time_zone": "Europe/Rome",
  "dates": {
   "weekday": [
    "20270107",

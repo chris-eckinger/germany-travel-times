@@ -1,0 +1,7 @@
+[
+ {"operator": "Länstrafiken Västerbotten", "lines": ["204", "205", "207", "210", "211", "212", "217", "218", "220", "226", "229"], "only_if_gone_from": "20270107",
+  "days": {"weekday": "20261217", "friday": "20261218", "saturday": "20261219", "sunday": "20261220"},
+  "why": "The country lines around Skellefteå end between 18 and 31 December in the file, and nothing replaces them. The town's autumn timetable, which shows several of them, holds from 16 August until further notice."},
+ {"operator": "Waxholmsbolaget", "lines": ["19"], "days": {"weekday": "20270112"},
+  "why": "Kymmendö and Ornö's eastern quays: the ship sails on Monday and Tuesday but not on Wednesday or Thursday, and nothing else leads there."}
+]

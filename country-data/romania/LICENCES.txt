@@ -1,0 +1,17 @@
+Station positions of the Romanian railway stations: https://github.com/vasile/data.gov.ro-gtfs-exporter, folder cfr.webgis.ro, MIT licence:
+
+Copyright (c) 2007-2025 Vasile Coțovanu - http://www.vasile.ch
+ 
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+ 
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+ 
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+Positions of Ruse and Vidin: livetransport.eu, CC BY 4.0. https://gtfs.livetransport.eu/ https://creativecommons.org/licenses/by/4.0/
+
+Railway timetable: S.C. Informatică Feroviară S.A., "Mers tren" 2026-2027, one dataset per railway company at https://data.gov.ro/organization/sc-informatica-feroviara-sa, converted by Jonah Brüchert, https://jbb.ghsq.de/gtfs-feeds/; changed: four sample days, German clock, interchanged weekdays repaired. Not an official timetable. Conține informații publice în baza Licenței pentru Guvernare Deschisă v1.0. https://data.gov.ro/base/images/logoinst/OGL-ROU-1.0.pdf
+
+border-strip.bin, land.geojson and the walks in tiles/ and link-*/ (calculated from OpenStreetMap paths): © OpenStreetMap contributors, ODbL. https://www.openstreetmap.org/copyright
+
+Residents: Kontur Population, CC BY 4.0. https://data.humdata.org/dataset/kontur-population-dataset

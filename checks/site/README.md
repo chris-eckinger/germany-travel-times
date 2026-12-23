@@ -69,3 +69,7 @@ Some checks hold a time limit (for example "the visitor's own starts within 5 s"
 `node checks/site/site_check.js lists [laptop|phone]` runs only the parts about lists of places, ready-made results and the preparation in the background.
 
 `node checks/site/launch_check.js <published folder> <folder of launch.py> <folder of launch.py --back> [laptop|phone]` rehearses the launch of the new page at the root address: a page that is open during the switch, a start page still in the browser's cache, kept places and lists, `classic/`, shared links with and without D-Ticket, `trial/`, and the way back. 20 checks per size, about 2 minutes a size. The value of one tile is compared, not the whole map.
+
+`launch_saved_check.js <published folder> <folder of launch.py> [laptop|phone]`: a visitor's saved data and the D-Ticket note through the launch.
+
+`update_check.js <published folder> <updated folder> <way back folder> [laptop|phone]`: an update of the live new page, run by `prototype/update_page.sh`.

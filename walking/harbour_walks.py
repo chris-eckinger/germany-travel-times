@@ -116,5 +116,6 @@ own = list(zip(np.repeat(np.arange(count), np.diff(offsets)).tolist(), paths["fo
 every = sorted(own + [(*pair, seconds) for pair, seconds in added.items()], key=lambda entry: (entry[0], entry[2], entry[1]))
 write_container(path, "footpaths", {
     "footpath_offsets": np.r_[0, np.cumsum(np.bincount([entry[0] for entry in every], minlength=count))].astype("<u4"),
-    "footpath_targets": np.array([entry[1] for entry in every], dtype="<i4"), "footpath_seconds": np.array([entry[2] for entry in every], dtype="<u2")}, True, station_count=count)
+    "footpath_targets": np.array([entry[1] for entry in every], dtype="<i4"), "footpath_seconds": np.array([entry[2] for entry in every], dtype="<u2"),
+    **{name: values for name, values in paths.items() if name not in ("footpath_offsets", "footpath_targets", "footpath_seconds")}}, True, station_count=count)
 print(f"ship stops: {len(cut_off)} without a change to a stop on land; {len(added)} footpaths added to {len(own):,}")

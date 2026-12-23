@@ -57,6 +57,8 @@ Residents in tiles 10 minutes or more too slow (mean of the day; 12 other places
 | Sweden, `ROUNDS=10` | 287,000 → 26,000 | 1,252,000 → 213,000 | 8.36 → 9.52 million, 7.51 without | 7 minutes |
 | Finland, `ROUNDS=10` | 227,000 → 20,000 | 975,000 → 211,000 | 5.71 → 6.75 million | 5 minutes |
 | Luxembourg | 6,100 → 300 | 60,800 → 6,100 | 146,000 → 158,000 | 6 seconds |
+| Great Britain | 2,331,000 → 167,000 | 10,976,000 → 1,831,000 | 11.51 → 12.87 million | 11 minutes |
+| Ireland, 10 rounds | 769,000 → 9,000 | 1,793,000 → 159,000 | 2.66 → 3.47 million | 4 minutes |
 
 Netherlands and Sweden were tried with the country's own paths alone, from the published timetable files, not with the joint graph and without the ferries' connections (`connect_stops.py`).
 
@@ -156,6 +158,8 @@ After a new timetable feed, repeat steps 2 to 5 (the station numbers change). Af
 | `package_tables.py` | Containers and manifest. Uses `prep/container.py`. |
 | `read_tables.py` | Reads the plain files into numpy arrays. |
 | `check_tables.py` | Checks the tables against their rules (per kind of day, or one list for all days, as `summary.json` says) and prints the detour measurements. |
+| `check_sea_walks.py` | Finds walks over the sea in packed tiles; needs the path map of the whole country. |
+| `harbour_walks.py` | On finished footpaths: ship stops without a change to a stop on land get the walk to the nearest ones, up to 3 km. |
 | `check_against_plain_search.py` | Recomputes random access lists with an independent plain Python search. |
 | `run_measured.py` | Runs a command and prints wall time and peak memory. |
 
@@ -331,8 +335,17 @@ Germany's own tables stay as they are. Two neighbours that both border Germany a
 
 **Walks the timetable names.** `add_timetable_walks.py` (last part of the step "walking") adds the changes on foot between two stations that a feed's `transfers.txt` gives and that our own walks lack. Where our own walk is longer than 500 m (they reach 1,000 m where a line needs it) and the published one is shorter, the published one counts; without that, 118 changes in Sweden became slower.
 
+**The same across a border.** `share_timetable_walks.py` (right after it, for every link) lets a stop that only one file has, within 30 m of a stop of the other file, take over the changes on foot which the other timetable names for that stop, in both directions. The time is the other country's own plus the few metres between the two stops. Nothing gets longer and nothing is taken out; twice gives the same as once. Found at Aalborg: Germany's coach stop had 714 seconds to the railway station, now 197. Tried on copies of all 31 links of 23 December 2026: 28 walks added and 14 shortened between Germany and Denmark, 2 added between Denmark and Sweden, the other links unchanged. Only Denmark, France, Sweden, Spain and Belgium have such changes in their timetable files.
+
 **Ship terminals.** `add_terminals.py` with `countries/terminals.json`: from some berths the way leads through a building that the paths do not cross. `passages` joins such a berth to the building's street door in the graph (1.25 times the straight line); `link` and `own` add footpaths of up to 1,000 m between the berth and the stops around it, in a link or in a country's own table. Twice gives the same as once.
 
-**A country delivered finished** (`country-data/<country>/`, built elsewhere): `python3 -I walking/unpack_country.py <delivery> data/<country>/work` unpacks its tables and its `border-strip.bin`, the paths within 25 km of the border. `build_country.sh <country> joining walking ticket` then leaves its own tables as they are and calculates only what crosses the border, for its tiles within 15 km of a station of the neighbour. "D-Ticket only" there finds the nearest covered station only for those tiles.
+**A country delivered finished** (`country-data/<country>/`, built elsewhere): `python3 -I walking/unpack_country.py <delivery> data/<country>/work` unpacks its tables and its `border-strip.bin`, the paths within 25 km of the border. `build_country.sh <country> joining walking ticket` then leaves its own tables as they are and calculates only what crosses the border, for its tiles within 15 km of a station of the neighbour. "D-Ticket only" there finds the nearest covered station only for those tiles. As a test only: `python3 -I walking/keep_published_walks.py <first> <second>` counts the walks of the published link that the new one lacks or makes longer. It also writes them into `data/<second>/link-<first>/`, so do not deliver that folder afterwards.
 
 **Open water abroad.** `leave_out_water.py` (first part of the step "walking" of `build_country.sh`) takes out the coarse tiles that are mostly water and have no residents, stop or path, before the walking tables are built. It reads the water areas from the country's OpenStreetMap file and needs `pip install osmium shapely h3`; about 4 minutes for the Netherlands. For Germany the same script gives the list `web/water-tiles.json` of tiles that the page does not paint: `python3 -I walking/leave_out_water.py data/osm/germany-latest.osm.pbf data/osm/walk_graph data/walking/work/germany_land.geojson <folder with tiles.bin, population.bin, counts.json> <output> data/built/native/stations.raw.bin` (about 8 minutes).
+
+### Germany's tables of the full rebuild of 23 December 2026
+
+`walks_by_line.sh`, then `missing_stops.sh`, then `pack_germany.py` (Germany's list holds large and small tiles together; its large tiles keep what kind of walk each one is), then `keep_earlier_walks.py` against the published tables. Nothing was thinned. 18,710,390 walks, of them 71,626 earlier ones put back; no published walk is missing or longer. Luxembourg the same way with its days as they were: 158,226 walks. The links and the paths of both countries still belong to the tables before and have to be made again.
+## A country on its own
+
+`country_alone.py` prepares tiles and walking lists for a country without joining it to Germany (`cut` drops tiles west of a longitude, `prepare` and `finish` stand before and after `build_walking_tables`). Written for Spain and Portugal; `finish` has not run on a whole country yet.

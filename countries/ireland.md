@@ -28,11 +28,15 @@ Prepared on 22 December 2026. Complete but for the trains of Northern Ireland. A
 
 Thursday 7, Friday 8, Saturday 2 and Sunday 3 January 2027, the first choices. `prep/check_closures.py` on the full train timetable: 0.00% of the train calls missing on each of them, no station short. The Christmas school holidays should be over by the Thursday; the timetable shows no difference to later weeks. Saturday 30 and Sunday 31 January have works on the coast line in Dublin and must not be used.
 
+**Lines without a trip on that Thursday:** 24 lines run on another Monday, Tuesday or Thursday only, or begin a week later (Corduff Travel 945 and 947 in Mayo, Michael Moran 968, Local Link 468, 287b and AI06 to AI12, Bus Éireann 109D, 110D and 465, some extra buses in Belfast). The weekday takes their trips of 14, 11 or 12 January, the first of these days on which they run: 65 trips (`other_weekdays` in `load_files.py`). Lines that run only on Wednesdays (593) or only at the weekend (Kearns 844) stay out.
+
+**Towns with little service:** Letterkenny, Ballina, Castlebar, Mallow, Gorey, Dungarvan, Arklow, Midleton, Enniscorthy and Newbridge have between 88 and 297 trips on the weekday, and nearly as many on Friday. No line of the file ends at New Year without a successor. So nothing is lost on the way; the source simply has few stops there.
+
 ## Trips and stations
 
 | | Mon-Thu | Fri | Sat | Sun |
 |---|---|---|---|---|
-| Trips | 34,011 | 34,258 | 26,640 | 18,178 |
+| Trips | 34,076 | 34,258 | 26,640 | 18,178 |
 | Bus and coach | 31,087 | 31,317 | 24,865 | 16,764 |
 | Tram | 1,536 | 1,536 | 636 | 532 |
 | Train | 880 | 883 | 646 | 437 |
@@ -40,7 +44,7 @@ Thursday 7, Friday 8, Saturday 2 and Sunday 3 January 2027, the first choices. `
 | Cable car | 52 | 52 | 52 | 52 |
 | Hops | 1,058,320 | 1,063,175 | 837,788 | 573,501 |
 
-17,894 stations, 152 of them with trains. Copies taken out: 159, 161, 98 and 25 trips.
+17,938 stations, 152 of them with trains. Copies taken out: 159, 161, 98 and 25 trips.
 
 Trips that call in an area, weekday and Sunday: Dublin 15,280 / 9,632; Belfast 4,920 / 1,431; Cork 2,450 / 1,437; Galway 1,112 / 744; Limerick 1,082 / 783; Derry/Londonderry 977 / 278; Waterford 661 / 510; Mayo and Sligo 599 / 489; northern Donegal 452 / 251; Kerry and west Cork 385 / 304.
 
@@ -53,8 +57,9 @@ The published times are local time (`agency_timezone` says Europe/London, the sa
 - 120,547 coarse tiles (resolution 8) and 315,784 fine ones (resolution 9, where at least 20 people live in the coarse tile). 7,045,495 residents.
 - **Homes on the shore count** (added on 23 December 2026): 1,687 coarse tiles have their centre in the sea but residents on land, 75,388 of them, for example in Galway and on Dublin Bay.
 - 1,513 tiles of open water left out, Lough Neagh with them.
-- **35,721 coarse tiles have no residents, 34,379 of them also no stop within 15 minutes on foot (1.2 km).**
-- 72.7% of the residents of the fine tiles live within 15 minutes on foot of a stop.
+- **35,721 coarse tiles have no residents, 34,377 of them also no stop within 15 minutes on foot (1.2 km).**
+- **Stops a tile lacked** (`walking/missing_stops.sh`, 10 rounds) are added: residents in tiles 10 minutes or more slower than the next tile plus the way there, for an average place, 769,000 → 9,000. Walks 2.66 → 3.47 million, files 12 MB.
+- 72.8% of the residents of the fine tiles live within 15 minutes on foot of a stop.
 - **Islands** (tables renewed on 23 December 2026; station numbers unchanged): walks over the sea are left out. 232 coarse tiles with 1,206 residents have no walk to any stop, mostly because their island has none. Long Island, Whiddy Island, Inishturk and Inis Bigil have small path networks of their own, which now count, so their people reach the ferry quay.
 - **45 inland stops**, Limerick Junction and Edgeworthstown stations among them, lay 500 m to 1.8 km from the nearest large piece of the path network, because the road beside them is not open to walkers in OpenStreetMap. No path led to them. They now have a link of 1.25 times the straight line (`walking/connect_stops.py`).
 - Walks to the nearest train station have no limit in distance. Those of 18.2 hours or more, which the file cannot hold, are left out (28,171).
@@ -64,7 +69,7 @@ The published times are local time (`agency_timezone` says Europe/London, the sa
 - 180 random trips for each kind of day (60 from each file), 720 in all, compared call by call with the published files by a separate reader (`countries/british-isles/check_trips.py`): station, arrival, departure and day of operation agree in all 720. (Before the repairs named below.)
 - Walking tables: `walking/check_tables.py` finds no problem; an independent search on 60 random tiles gives the same 448 entries, no mismatch.
 - Every service day fits its trip facts and the station numbers; the border strip unpacks again (2,266,238 nodes).
-- **Wrong stops and impossible times:** `countries/ireland-repairs.json` corrects or leaves out 17 of them, on about 40 trips (`prep/repair_stops.py`), each with its reason. St Fanchea's College (Enniskillen), 77 km from its place in the source, and Tamlaght Road End keep their station numbers but nothing stops there any more. `checks/wrong_stations_live.py` then ends with 0 open and unexplained.
+- **Wrong stops and impossible times:** `countries/ireland-repairs.json` corrects or leaves out 18 of them, on about 40 trips (`prep/repair_stops.py`), each with its reason. St Fanchea's College (Enniskillen), 77 km from its place in the source, and Tamlaght Road End keep their station numbers but nothing stops there any more. `checks/wrong_stations_live.py` then ends with 0 open and unexplained.
 - Not checked: against a journey planner; whether single published times are right.
 
 ## Files
