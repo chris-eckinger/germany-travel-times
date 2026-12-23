@@ -1207,7 +1207,7 @@ Programs: `measure/words/felt.c`, `felt.py`.
 
 ## 35. Deer still stop at the Iron Curtain. Do trains?
 
-**What animals do.** Between 2005 and 2011 red deer in the Bohemian Forest wore transmitters. Czech deer turned round where the fence had stood, though it was long gone and no living deer had seen it: calves learn the ways from their mothers ([press report](https://phys.org/news/2014-04-iron-curtain-barrier-deer.html), search excerpt; the study itself was not found). That routes are learned is shown by bighorn sheep and moose: brought to new land, they needed decades until they migrated again (found through PubMed: [Jesmer 2018](https://doi.org/10.1126/science.aat0985), abstract).
+**What animals do.** Between 2005 and 2011 red deer in the Bohemian Forest wore transmitters. Czech deer turned round where the fence had stood, though it was long gone: calves learn the ways from their mothers ([press report](https://phys.org/news/2014-04-iron-curtain-barrier-deer.html), search excerpt; the study itself was not found). That routes are learned is shown by bighorn sheep and moose: brought to new land, they needed decades until they migrated again (found through PubMed: [Jesmer 2018](https://doi.org/10.1126/science.aat0985), abstract).
 
 **Question.** Timetables are habits too. Does a trip across the former inner German border take longer than one of the same length beside it?
 
