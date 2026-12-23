@@ -3,6 +3,8 @@
 // For each starting place the page calculates with all these countries and with each smaller selection of them: Germany alone, and
 // all but one (Germany is always on). Weekday, both directions as the page starts, at phone size, because there every country
 // keeps its large tiles: at laptop size a country's tiles get smaller as one looks at it, and other tiles cannot be compared.
+// A new link cannot be judged this way when it brings a country along (Finland brings Sweden, the way to Germany). Then name a second
+// site folder, the same without the link: SITE_BEFORE=<folder> compares all these countries there with all of them here.
 // Every slower tile counts, however little, except those accepted by name in ACCEPTED. Exit code 1 if one is left.
 const path = require("node:path");
 const { chromium } = require("playwright");
@@ -22,12 +24,20 @@ async function values(browser, chosen, [latitude, longitude]) {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true }), page = await context.newPage();
   await context.addInitScript((point) => { if (location.protocol !== "about:") localStorage.setItem("germany-travel-times-v1", JSON.stringify({ places: [{ identifierText: "", name: "x", weight: 1, point }], lists: [] })); }, [Math.round(latitude * 1e7), Math.round(longitude * 1e7)]);
   await page.goto(address + (chosen.length ? "#countries=" + chosen.join(",") : ""));
-  await page.waitForFunction(() => globalThis.germanyTravelTimes && germanyTravelTimes.calculations && germanyTravelTimes.state.places.length && germanyTravelTimes.isComplete() && !germanyTravelTimes.isCombining(), null, { timeout: 180000 });
-  const found = await page.evaluate(() => { const page = germanyTravelTimes, { tiles } = page, plain = (list) => Array.from(list.subarray(0, tiles.count)), on = page.countries() ? page.countries().parts : [];
+  // With countries the page starts a second time; what it shows before that is Germany alone, and far from Germany that is complete at once.
+  await page.waitForFunction((abroad) => globalThis.germanyTravelTimes && germanyTravelTimes.calculations && germanyTravelTimes.state.places.length && (!abroad || germanyTravelTimes.countries()) && germanyTravelTimes.isComplete() && !germanyTravelTimes.isCombining(), chosen.length > 0, { timeout: 180000 });
+  const found = await page.evaluate(() => { const page = germanyTravelTimes, { tiles } = page, on = page.countries() ? page.countries().parts : [];
     let end = tiles.homeCount || tiles.count; const starts = [["germany", 0]];                    // where the tiles of each country begin
     for (const part of on) { starts.push([part.key, end]); end += part.isFine ? NaN : part.tiles.coarse.tiles; }
-    return { on: on.map((part) => part.key), starts, end, count: tiles.count, high: plain(tiles.high), low: plain(tiles.low), values: Array.from(page.allValues().subarray(0, tiles.count), (value) => (value === value ? value : -1)),
-      latitude: plain(tiles.latitudeE7).map((value) => value / 1e7), longitude: plain(tiles.longitudeE7).map((value) => value / 1e7) }; });
+    return { on: on.map((part) => part.key), starts, end, count: tiles.count }; });
+  // One list at a time and as bytes: some million numbers as text in one answer are too much for the browser.
+  const list = async (name, type) => { const text = await page.evaluate(([name, type]) => new Promise((resolve) => {
+      const page = germanyTravelTimes, from = name === "values" ? page.allValues() : page.tiles[name], reader = new FileReader();
+      reader.onload = () => resolve(reader.result.slice(reader.result.indexOf(",") + 1)); reader.readAsDataURL(new Blob([globalThis[type].from(from.subarray(0, page.tiles.count))]));
+    }), [name, type]); const bytes = new Uint8Array(Buffer.from(text, "base64")); return new globalThis[type](bytes.buffer); };
+  found.high = await list("high", "Uint32Array"); found.low = await list("low", "Uint32Array");
+  found.values = (await list("values", "Float64Array")).map((value) => (value === value ? value : -1));
+  found.latitude = (await list("latitudeE7", "Float64Array")).map((value) => value / 1e7); found.longitude = (await list("longitudeE7", "Float64Array")).map((value) => value / 1e7);
   await context.close();
   if (found.end !== found.count) throw new Error("a country has small tiles, so its tiles cannot be compared");
   found.countryOf = (tile) => { let name = ""; for (const [key, start] of found.starts) if (tile >= start) name = key; return name; };
@@ -36,16 +46,23 @@ async function values(browser, chosen, [latitude, longitude]) {
 const SAME = (one, other) => one.length === other.length && one.every((key) => other.includes(key));
 
 (async () => {
-  const server = await serve(siteFolder), browser = await chromium.launch();
+  const browser = await chromium.launch(), earlier = new Map(), folderBefore = process.env.SITE_BEFORE;
+  if (folderBefore) {
+    const server = await serve(path.resolve(folderBefore));
+    for (const place of places) earlier.set(place, await values(browser, keys, place));
+    await new Promise((resolve) => { server.once("exit", resolve); server.kill(); });      // the same port serves the other folder next
+  }
+  const server = await serve(siteFolder);
   // Germany alone, and all but one of the countries.
-  const smaller = [[], ...(keys.length > 1 ? keys.map((key) => keys.filter((other) => other !== key)) : [])];
+  const smaller = folderBefore ? [keys] : [[], ...(keys.length > 1 ? keys.map((key) => keys.filter((other) => other !== key)) : [])];
   let wrong = 0;
   for (const place of places) {
     const joined = await values(browser, keys, place);
     if (!SAME(keys, joined.on)) { console.log("FAILED: the countries were not switched as asked", joined.on); wrong++; continue; }
-    const now = new Map(joined.values.map((value, tile) => [joined.countryOf(tile) + joined.high[tile] + ":" + joined.low[tile], value]));
+    const now = new Map(Array.from(joined.values, (value, tile) => [joined.countryOf(tile) + joined.high[tile] + ":" + joined.low[tile], value]));
     for (const chosen of smaller) {
-      const fewer = await values(browser, chosen, place), added = keys.filter((key) => !fewer.on.includes(key));
+      const fewer = earlier.get(place) || await values(browser, chosen, place), added = folderBefore ? ["the new link"] : keys.filter((key) => !fewer.on.includes(key));
+      if (folderBefore) console.log(`from ${place.join(", ")}: ${fewer.values.filter((value) => value >= 0).length} tiles have a value before, ${joined.values.filter((value) => value >= 0).length} now, of ${joined.count}`);
       if (!added.length) { console.log(`left out: ${chosen.join(", ")} switches on ${fewer.on.join(", ")} by itself`); continue; }
       const accepted = new Map(), left = new Map(); let missing = 0;
       fewer.values.forEach((before, tile) => {

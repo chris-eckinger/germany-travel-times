@@ -39,6 +39,13 @@ const COUNTRIES = {
 };
 const country = process.argv[2], facts = COUNTRIES[country], onlySize = process.argv[3];
 if (!facts) { console.error("which country?"); process.exit(1); }
+// apart: nothing leads to the country from Germany, or (joined) links lead there through others, but it lies beyond the 24 hours
+// from near, as Finland does through Sweden. Which of the two holds is read from the links that were packaged.
+const joinedWithGermany = (() => {
+  const { links } = JSON.parse(fs.readFileSync(path.join(siteFolder, "countries.json"), "utf8")), found = new Set(["germany"]);
+  for (let before = 0; before < found.size;) { before = found.size; for (const { countries } of links) if (countries.some((key) => found.has(key))) countries.forEach((key) => found.add(key)); }
+  return found;
+})();
 const startedAt = Date.now(), outcomes = [];
 let sizeNow = "";
 const check = (name, passed, detail) => { outcomes.push(Boolean(passed)); console.log(((Date.now() - startedAt) / 1000).toFixed(0).padStart(4) + " s " + sizeNow.padEnd(6) + (passed ? "  ok      " : "  FAILED  ") + name + (detail === undefined ? "" : ": " + detail)); };
@@ -60,6 +67,7 @@ const valueAt = (page, [latitude, longitude]) => page.evaluate(([at, along]) => 
 const text = (page, selector) => page.evaluate((wanted) => { const found = document.querySelector(wanted); return found && !found.hidden ? found.textContent : ""; }, selector);
 
 async function runSize(size, browser) {
+  const standsAlone = Boolean(facts.apart) && !joinedWithGermany.has(country);
   sizeNow = size;
   const context = await browser.newContext(SIZES[size]), page = await context.newPage(), errors = [], requested = [];
   page.on("pageerror", (error) => errors.push(error.message));
@@ -69,7 +77,9 @@ async function runSize(size, browser) {
     { type: "Feature", geometry: { type: "Point", coordinates: [facts.main[1], facts.main[0]] }, properties: { name: facts.main[2], countrycode: { luxembourg: "LU", netherlands: "NL", denmark: "DK", belgium: "BE", czechia: "CZ", slovakia: "SK", slovenia: "SI", ireland: "IE", finland: "FI", estonia: "EE", latvia: "LV", cyprus: "CY", sweden: "SE", norway: "NO" }[country] } }] }) }));
   const openPanel = async () => { if (size === "phone" && await page.evaluate(() => document.getElementById("panel").classList.contains("collapsed"))) { await page.tap("#panelHeader"); await page.waitForTimeout(300); } };
   const closePanel = async () => { if (size === "phone" && !(await page.evaluate(() => document.getElementById("panel").classList.contains("collapsed")))) { await page.tap("#panelHeader"); await page.waitForTimeout(300); } };
-  const restart = async (action) => { await Promise.all([page.waitForNavigation({ timeout: 60000 }), action()]); await ready(page); };
+  // Too much memory for this device: the page asks first, and the check goes ahead as a visitor would.
+  const goAhead = async () => { for (const note of ["#finderNote", "#countriesWarning"]) if ((await text(page, note)).includes("GB of memory")) { console.log("       " + size + "  warned   " + await text(page, note)); await page.evaluate((wanted) => document.querySelector(wanted + " button").click(), note); } };
+  const restart = async (action) => { await Promise.all([page.waitForNavigation({ timeout: 60000 }), action().then(() => page.waitForTimeout(700)).then(goAhead).catch(() => {})]); await ready(page); };
 
   // --- Germany alone ---
   await page.goto(address); await ready(page);
@@ -94,13 +104,14 @@ async function runSize(size, browser) {
   let slower = 0, faster = 0, farthest = 0;
   for (let tile = 0; tile < germanTiles; tile++) { const before = alone[tile] < 0 ? 1e9 : alone[tile], now = joined[tile] < 0 ? 1e9 : joined[tile]; if (now > before + 0.01) { slower++; farthest = Math.max(farthest, now - before); } else if (now < before - 0.01) faster++; }
   // Germany's own feed counts inside Germany, also in joined trips. A tile may only lose the minutes that are evened out where the feeds change over.
-  check(facts.apart ? "Germany's values stay as they are" : "with the country Germany's tiles get faster or stay as they are", facts.apart ? !slower && !faster : slower < 200 && farthest < 5, `${faster} faster, ${slower} slower, at most ${farthest.toFixed(1)} min`);
+  check(standsAlone ? "Germany's values stay as they are" : "with the country Germany's tiles get faster or stay as they are", standsAlone ? !slower && !faster : slower < 200 && farthest < 5, `${faster} faster, ${slower} slower, at most ${farthest.toFixed(1)} min`);
   const [without, known, abroadCount] = await page.evaluate((box) => {
     const { tiles } = germanyTravelTimes, values = germanyTravelTimes.allValues(); let without = 0, known = 0;
     for (let tile = tiles.homeCount; tile < tiles.count; tile++) if (values[tile] !== values[tile]) { const latitude = tiles.latitudeE7[tile] / 1e7, longitude = tiles.longitudeE7[tile] / 1e7; if (box && latitude > box.south && latitude < box.north && longitude > box.west && longitude < box.east) known++; else without++; }
     return [without, known, tiles.count - tiles.homeCount];
   }, facts.unreachable);
-  if (facts.apart) check("the country's tiles are shown as without a connection, and the page says why", without === abroadCount && (await text(page, "#countriesNote")).includes("not connected with the other countries yet"), `${without} of ${abroadCount}; ${await text(page, "#countriesNote")}`);
+  if (facts.apart && !standsAlone) check("the page does not call the country unconnected", known === 0 && !new RegExp(`${facts.name}[^.]*not connected`).test(await text(page, "#countriesNote")), `on: ${active.countries.keys.join(", ")}; ${without} of ${abroadCount} tiles beyond 24 hours; ${await text(page, "#countriesNote")}`);
+  else if (facts.apart) check("the country's tiles are shown as without a connection, and the page says why", without === abroadCount && (await text(page, "#countriesNote")).includes("not connected with the other countries yet"), `${without} of ${abroadCount}; ${await text(page, "#countriesNote")}`);
   else check("the country's tiles have travel times", without < abroadCount * (facts.empty || 0.01), `${without} of ${abroadCount} without a connection${facts.unreachable ? `, and ${known} on ${facts.unreachable.name}` : ""}`);
   const there = await valueAt(page, facts.main), inside = await valueAt(page, facts.inside);
   if (!facts.apart) check(`${facts.near[2]} to ${facts.main[2]} is plausible`, there > facts.minutes[0] && there < facts.minutes[1], `${there && there.toFixed(1)} min; ${facts.inside[2]} ${inside && inside.toFixed(1)} min`);
@@ -122,7 +133,7 @@ async function runSize(size, browser) {
   check("a place abroad counts together with the German one", (facts.apart || Number.isFinite(back)) && await page.evaluate(() => germanyTravelTimes.countedPlaces() === 2));
   await page.evaluate(([at, along]) => { germanyTravelTimes.calculations.watched.tile = germanyTravelTimes.tileAt(at, along); }, facts.main);   // a phone holds one single result: the tile's hours are noted as each comes in
   await openPanel(); await page.click("#ticketSwitch button[data-value=deutschlandticket]"); await complete(page);
-  if (facts.apart) check("the page says that nothing connects the two places", (await text(page, "#placesHint")).includes("Nothing connects these places"), await text(page, "#placesHint"));
+  if (facts.apart) check(standsAlone ? "the page says that nothing connects the two places" : "the page does not say that nothing connects the two places", (await text(page, "#placesHint")).includes("Nothing connects these places") === standsAlone, await text(page, "#placesHint"));
   if (facts.apart) check("D-Ticket only shows the country without an error", await page.evaluate(() => germanyTravelTimes.isComplete()));
   const ticket = facts.apart ? [] : await page.evaluate(([at, along]) => germanyTravelTimes.hourlyMinutes(0, germanyTravelTimes.tileAt(at, along)), facts.main);
   const mean = ticket.reduce((sum, minutes) => sum + minutes, 0) / 24;
@@ -147,6 +158,8 @@ async function runSize(size, browser) {
 
   // --- switched off, and on again ---
   await openPanel(); await restart(() => page.click(`#countryRows input[data-country=${country}]`));
+  // Countries that came along (Sweden with Finland) stay on; each is switched off by itself.
+  for (let left; (left = await page.evaluate(() => germanyTravelTimes.countries() && germanyTravelTimes.countries().keys.at(-1)));) { await openPanel(); await restart(() => page.click(`#countryRows input[data-country=${left}]`)); }
   await page.waitForSelector("#awayNote:not([hidden])", { state: "attached", timeout: 15000 }).catch(() => {});      // it comes with the country's outline
   check("switched off: the place abroad waits and the page says so", (await text(page, "#awayNote")).includes(facts.name) && await page.evaluate(() => germanyTravelTimes.state.places.length === 1 && !germanyTravelTimes.countries()), await text(page, "#awayText"));
   await complete(page);
@@ -156,7 +169,7 @@ async function runSize(size, browser) {
   check("switched on again: both places are back", await page.evaluate(() => germanyTravelTimes.state.places.length === 2 && Boolean(germanyTravelTimes.countries())));
 
   // --- a place in a country that stands alone, compared with the native program ---
-  if (facts.apart && size === "laptop") {
+  if (standsAlone && size === "laptop") {
     await page.goto("about:blank");
     const context = await browser.newContext(SIZES[size]), only = await context.newPage(); only.on("pageerror", (error) => errors.push(error.message));
     await context.addInitScript(([place, key]) => { if (location.protocol === "about:") return; localStorage.setItem("germany-travel-times-v1", JSON.stringify({ places: [{ identifierText: "", name: place[2], weight: 1, point: [Math.round(place[0] * 1e7), Math.round(place[1] * 1e7)] }] })); localStorage.setItem("germany-travel-times-v1-countries", JSON.stringify([key])); }, [facts.main, country]);
