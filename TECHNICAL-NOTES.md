@@ -423,13 +423,15 @@ Each country is a package with numbers of its own; each pair of neighbours has a
 
 | Country | Timetable | Licence | Kinds of day (Mon–Thu, Fri, Sat, Sun) | D-Ticket view |
 |---|---|---|---|---|
-| Luxembourg | Administration des transports publics | CC BY 4.0, checked | 13 Jan 2027, 15 Jan 2027, 19 Dec 2026, 20 Dec 2026 | everything second class inside the country (free, checked on guichet.public.lu), trains to and from Germany |
+| Luxembourg | Administration des transports publics | CC BY 4.0, checked | 7, 8, 2, 3 Jan 2027 (TICE filled, see below) | everything second class inside the country (free, checked on guichet.public.lu), trains to and from Germany |
 | Netherlands | OVapi | CC0, checked | 13, 15, 16, 17 Jan 2027 | regional trains from Germany as far as Venlo, Arnhem, Hengelo, Enschede |
 | Denmark | Rejseplan | CC BY 4.0, read by the owner on the official page on 22 Dec 2026 | 13, 15, 16, 17 Jan 2027 | regional trains from Germany as far as Tønder |
 
 The ticket sections abroad are those named in the tariff conditions of June 2025. Buses across a border follow regional rules that no list covers; they count up to the last stop in Germany.
 
-**None of these dates is a public holiday** in the country concerned (the nearest are Christmas and 1 January). The Luxembourg feed changes its route numbers in January, so its Saturday and Sunday are the December ones Germany also uses. The Dutch feed starts on 21 December, so its weekend is the January one. School holidays are not covered, as in Germany; the Saturday of 19 December 2026 is the first day of them in Luxembourg [own knowledge].
+**Luxembourg's bus operator TICE** (Esch, Differdange, Dudelange) has no trip on Monday to Friday from 4 January 2027 in the national file of 17 December. Its 928 trips a day are taken from Saturday 2 January, the first working day of TICE's 2027 timetable in the file (TICE runs the same Monday to Saturday). First and last times of all 928 agree with the operator's own timetables valid from 1 January 2027 (tice.lu, read 23 December 2026); December's trips differ on line 3, about 4 minutes longer. No other operator or line is empty in that way. Remove the fill date when a newer file holds TICE on weekdays.
+
+**None of these dates is a public holiday** in the country concerned (the nearest are Christmas and 1 January). The Dutch feed starts on 21 December, so its weekend is the January one. School holidays are not covered, as in Germany; the Saturday of 19 December 2026 is the first day of them in Luxembourg [own knowledge].
 
 **Rejseplan's conditions** (page read on 22 December 2026; static data also for commercial use): the data must not be changed so that it deviates from the original nor shown so that it can be misread; access may be closed if the servers are overloaded; the API is separate and not covered. So: Danish departure and arrival times stay exactly as published, only duplicate trips across the border are joined or dropped, the credit names Rejseplan and the licence and says that travel times are calculated from the data, and the file is downloaded only for a refresh. The API is not used.
 
