@@ -3,6 +3,7 @@
 #     prototype/update_page.sh <commit with the packed page in docs/trial> <checkout of the published branch> <work folder> [laptop|phone]
 #     prototype/update_page.sh --publish <commit> <checkout> <work folder> "<commit message>"      only what was checked, on top of the state it was checked against
 #     prototype/update_page.sh --return <earlier commit of the published branch> <checkout> <work folder> "<commit message>"      the way back, at once
+# WITH_WEBKIT=1: Safari and iPhones get the new page again (else they stay on classic/ as long as the live page sends them there).
 # In the work folder: packed/ and new/ and back/ (the way back to the state before); all are made afresh.
 set -euo pipefail
 here=$(cd "$(dirname "$0")/.." && pwd); mode=check; case "$1" in --publish|--return) mode=${1#--}; shift;; esac
@@ -26,7 +27,7 @@ if [ $mode = return ]; then
   unpack "$commit" docs earlier; python3 -I "$here/prototype/launch.py" --return "$checkout/docs" "$work/earlier/docs" "$work/back"; publish "$work/back" "$4"; exit
 fi
 unpack "$commit" docs/trial packed
-python3 -I "$here/prototype/launch.py" --update "$checkout/docs" "$work/packed/docs/trial" "$work/new"
+python3 -I "$here/prototype/launch.py" --update "$checkout/docs" "$work/packed/docs/trial" "$work/new" ${WITH_WEBKIT:+--with-webkit}
 python3 -I "$here/prototype/launch.py" --return "$work/new" "$checkout/docs" "$work/back"
 cmp "$checkout/docs/index.html" "$work/back/index.html"; diff -rq "$checkout/docs/data" "$work/new/data"; diff -rq "$checkout/docs/classic" "$work/new/classic"
 node "$here/checks/site/update_check.js" "$checkout/docs" "$work/new" "$work/back" ${4:-}

@@ -57,6 +57,17 @@ def finish(allowed):
     if total > LIMIT: sys.exit(f"More than {LIMIT / 1e6:.0f} MB")
 
 
+# Safari, and every browser on iPhone and iPad, gets the previous version for now (put in with --front; every update keeps it until --with-webkit is given). Its maker's name alone does not decide: Chromium has userAgentData, Firefox its own styles.
+# "#new=1" opens the new page all the same, for tests; it holds for the tab, because the page rewrites its address.
+WEBKIT = """  var staysNew = /(^|[#&])new=1(&|$)/.test(location.hash);
+  try { if (staysNew) sessionStorage.setItem("new-page", "1"); else staysNew = sessionStorage.getItem("new-page") === "1"; } catch (error) { /* no storage */ }
+  var isWebKit = /^Apple/.test(navigator.vendor || "") && !("userAgentData" in navigator) && !(window.CSS && CSS.supports("-moz-appearance", "none"));
+  if (isWebKit && !staysNew) { location.replace("classic/" + location.search + location.hash); return; }
+"""
+if "--front" in sys.argv:                         # launch.py --front <published folder> <target folder>: only this forwarding, put into the page that is live
+    text = replaced((published / "index.html").read_text(), r"<script>\n(// [^\n]*\n)?\(function \(\) \{\n", lambda found: found[0] + WEBKIT, 1)
+    new = set(); write("index.html", text); finish({"index.html"}); sys.exit()
+
 new = {PAGE} if update or giveBack else {PAGE, CLASSIC}
 if giveBack:                                      # the files of the later version stay, for those who have it open
     earlier = paths[1]
@@ -111,7 +122,7 @@ GO_ON = """  // A view with "D-Ticket only" opens on the previous version of the
 """
 START = """<script>
 (function () {
-""" + (GO_ON if isMissing else "") + """  // The places, lists and settings kept by the previous version are taken over once; its own copy stays.
+""" + (WEBKIT if "isWebKit" in present and "--with-webkit" not in sys.argv else "") + (GO_ON if isMissing else "") + """  // The places, lists and settings kept by the previous version are taken over once; its own copy stays.
   try { if (!localStorage.getItem("travel-times-v1") && localStorage.getItem("germany-travel-times-v1")) localStorage.setItem("travel-times-v1", localStorage.getItem("germany-travel-times-v1")); } catch (error) { /* no storage */ }
 })();
 </script>
