@@ -1254,14 +1254,14 @@ The middle of large towns comes out too bright; that does not matter here. Known
 
 ![From Frankfurt: all, and within 2 h 50](astro-physics/worth_seeing.jpg)
 
-**Checked** from Frankfurt (laptop size), Leipzig (phone size), with the slider, and with the other trials built in and four of them on, the dark map among them. Without the trial link nothing is added to the map. Twelve times were compared with the map close up: eight within 10 minutes, three 13 to 15, and the Rhine Gorge 23 minutes too long (about 3 h instead of 2 h 37). Far out one tile stands for its neighbours, so the time is rounded and called "about". The exact tiles of idea 16 could mend this.
+**Checked** from Frankfurt (laptop size), Leipzig (phone size), with the slider, and with the other trials built in and four of them on, the dark map among them. Without the trial link nothing is added to the map. Twelve times were compared with the map close up: seven within 10 minutes, four 13 to 15, and the Rhine Gorge 23 minutes too long (about 3 h instead of 2 h 37). Far out one tile stands for its neighbours, so the time is rounded and called "about". The exact tiles of idea 16 could mend this.
 
 **Where the comparison breaks down.** Messier's objects stay where they are for everybody. How far a sight is depends on the visitor, and the best one may be a lake that is on nobody's list.
 
 **Limits.**
 
 - A large area is one point: the time to "Hainich National Park" holds for its middle.
-- Some names are stiff ("Zollverein Coal Mine Industrial Complex"), some are only in English.
+- Some names are stiff ("Zollverein Coal Mine Industrial Complex") or say little: "Jewish Cemetery" is the one in Worms, a town missing from the list of idea 32.
 - The World Heritage list has many churches and mines, and no beach, zoo or pretty small town.
 - The stars cover names of the background map; both together are a little crowded far out. Together with the minutes of idea 16 not tried.
 - Opening times are unknown. Not tried on a real phone.

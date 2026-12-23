@@ -22,13 +22,13 @@ towns = []
 for found in json.load(open(sys.argv[2], encoding="utf-8")).values():
     north = east = 0
     for at, town in enumerate(found["names"]): north += found["steps"][2 * at]; east += found["steps"][2 * at + 1]; towns.append((town, north / 1000, east / 1000))
-# Short names: "Town of Bamberg" -> "Bamberg"; "Old Synagogue" says nothing without its town.
+# Short names: "Town of Bamberg" -> "Bamberg"; "Old Synagogue" says nothing without its town. Only a town whose middle is within 3 km is named.
 GENERAL = set("collegiate liebfrauenkirche hanseatic old new great town city castle church synagogue cemetery jewish cathedral abbey palace royal medieval mikveh courtyard bridge tower gate basilica monastery museum island park garden gardens house villa roman theatre amphitheatre baths temple arena university library hall market square national historic the of and st st. saint our lady mary mary's peter's michael's chapel convent fort fortress".split())
 def short(name, north, east):
     name = re.split(r"[:,–]| and its | with its | with the | in the Style", re.sub(r"^(The )?((Historic|Old|Medieval|Hanseatic) )?(Town|City|Centre|Center|Centres|Site|Quarter) (Centre )?of (the )?(City of )?", "", name))[0].strip(); name = name[:1].upper() + name[1:]
     if all(word.lower() in GENERAL for word in name.split()):
         town, away = min(((town, ((north - a) * 111) ** 2 + ((east - b) * 70) ** 2) for town, a, b in towns), key=lambda one: one[1])
-        if away < 225 and town not in name: name += ", " + town
+        if away < 9 and town not in name: name += ", " + town
     return name
 points = {}
 for code, keys in sites.items():
