@@ -1,20 +1,20 @@
 // The page: places, switches, dayparts, search, and the wiring between the map, the calculations and the colours.
-import { settings, KINDS_OF_DAY, DIRECTIONS, TICKET_MODES, TRIALS, ACROSS_PLACES } from "./settings.js?v=8c90d0ee07";
-import { createPlaceTimes } from "./several.js?v=8c90d0ee07";
-import { compareNumbersOf, COMPARE_BORDERS, COMPARE_BUTTON, COMPARE_BUTTON_AGAIN, COMPARE_END, compareSentence, COMPARE_COLOURS } from "./compare.js?v=8c90d0ee07";
-import { DOWNLOAD_FAILED, downloadJson, downloadReadyMade, fetchDataFile, loadManifest, onTrickling, removeOutdatedDataFiles } from "./data.js?v=8c90d0ee07";
-import { loadCountryIndex, countryFilesOf, countryAt, loadOutlinesAt, describeCountries, loadCanonicalStations, partOfTile, areApart, countriesApart, withCountriesBetween, withoutCountry, expectedMegabytes, setThatFailed } from "./countries.js?v=8c90d0ee07";
-import { readCountryChoice, keepCountryChoice, keepForNextStart, markCountriesBusy } from "./countrychoice.js?v=8c90d0ee07";
-import { loadTiles, addCountryTiles, refineCountryTiles, parentIdentifier, tileAt, tileAtAsInMixedSet, outlineOf, cornersOf, parentCornersOf, tilesInBox, tileHeights, tileIdentifierText, tileOfIdentifierText } from "./tiles.js?v=8c90d0ee07";
-import { hourShares, minutesOfTile, createAccumulator, colourOf, colourNumbersOf, COLOUR_LIST as ALL_COLOURS, FIELD_ENDS, COLOUR_RANGES, minutesText, NO_CONNECTION_COLOUR } from "./combine.js?v=8c90d0ee07";
-import { asLargeTiles, smallTilesOf } from "./refine.js?v=8c90d0ee07";
-import { createCalculations, isPhoneDevice, prepareEngine, resultKey, resultSuffix } from "./calculations.js?v=8c90d0ee07";
-import { openResultStore, dataVersionOf, shortHash, listKeyOf } from "./storage.js?v=8c90d0ee07";
-import { decodeSums } from "./compact.js?v=8c90d0ee07";
-import { decodeListFile, isListFile } from "./listfile.js?v=8c90d0ee07";
-import { createMapView, CREDITS, GERMAN_CREDITS } from "./mapview.js?v=8c90d0ee07";
-import { search, loadStations } from "./search.js?v=8c90d0ee07";
-import { KNOWN_GAPS, TICKET_COUNTRIES } from "./coverage.js?v=8c90d0ee07";
+import { settings, KINDS_OF_DAY, DIRECTIONS, TICKET_MODES, TRIALS, ACROSS_PLACES } from "./settings.js?v=639889f095";
+import { createPlaceTimes } from "./several.js?v=639889f095";
+import { compareNumbersOf, COMPARE_BORDERS, COMPARE_BUTTON, COMPARE_BUTTON_AGAIN, COMPARE_END, compareSentence, COMPARE_COLOURS } from "./compare.js?v=639889f095";
+import { DOWNLOAD_FAILED, downloadJson, downloadReadyMade, fetchDataFile, loadManifest, onTrickling, removeOutdatedDataFiles } from "./data.js?v=639889f095";
+import { loadCountryIndex, takeOutExpired, countryFilesOf, countryAt, loadOutlinesAt, describeCountries, loadCanonicalStations, partOfTile, areApart, countriesApart, withCountriesBetween, withoutCountry, expectedMegabytes, setThatFailed } from "./countries.js?v=639889f095";
+import { readCountryChoice, keepCountryChoice, keepForNextStart, markCountriesBusy } from "./countrychoice.js?v=639889f095";
+import { loadTiles, addCountryTiles, refineCountryTiles, parentIdentifier, tileAt, tileAtAsInMixedSet, outlineOf, cornersOf, parentCornersOf, tilesInBox, tileHeights, tileIdentifierText, tileOfIdentifierText } from "./tiles.js?v=639889f095";
+import { hourShares, minutesOfTile, createAccumulator, colourOf, colourNumbersOf, COLOUR_LIST as ALL_COLOURS, FIELD_ENDS, COLOUR_RANGES, minutesText, NO_CONNECTION_COLOUR } from "./combine.js?v=639889f095";
+import { asLargeTiles, smallTilesOf } from "./refine.js?v=639889f095";
+import { createCalculations, isPhoneDevice, prepareEngine, resultKey, resultSuffix } from "./calculations.js?v=639889f095";
+import { openResultStore, dataVersionOf, shortHash, listKeyOf } from "./storage.js?v=639889f095";
+import { decodeSums } from "./compact.js?v=639889f095";
+import { decodeListFile, isListFile } from "./listfile.js?v=639889f095";
+import { createMapView, CREDITS, GERMAN_CREDITS } from "./mapview.js?v=639889f095";
+import { search, loadStations } from "./search.js?v=639889f095";
+import { KNOWN_GAPS, TICKET_COUNTRIES } from "./coverage.js?v=639889f095";
 
 const element = (identifier) => document.getElementById(identifier);
 const DEFAULT_DAYPARTS = [
@@ -952,6 +952,13 @@ const countryNames = (keys) => { const names = keys.map((key) => (countryIndex &
 const areaText = () => (isEverywhere() ? "this map" : countries ? countryNames(countries.keys).replace(/^/, countries.keys.length > 1 ? "Germany, " : "Germany and ") : "Germany");
 // The country a tile lies in, by name.
 const countryNameOfTile = (tile) => { const part = countries ? partOfTile(countries, tiles.homeCount, tile) : null; return part ? countryNames([part.key]) : "Germany"; };
+// A page left open past the last day of a country: it goes from the list, and a page that uses it starts again without it.
+function lookForExpiredCountries() {
+  if (!countryIndex || keysOfNextStart || !takeOutExpired(countryIndex).length) return;
+  const inUse = countries ? countries.keys : [], left = inUse.filter((key) => countryIndex.countries[key]);
+  if (left.length < inUse.length) switchCountries(left); else renderCountries();
+}
+const expiredText = () => { const texts = Object.values((countryIndex && countryIndex.expired) || {}).map((country) => " " + country.name.replace(/^./, (letter) => letter.toUpperCase()) + " is not shown any more: its timetable could be used until " + dateText(Number(country.shownUntil.replaceAll("-", ""))) + "."); return texts.join(""); };
 const countriesAreFine = () => tileSetOfVisit === "mixed" && !isPhoneDevice();
 // The download of a country with its additional sets: with the large tiles, and with the small ones too where the device uses them.
 const downloadText = (key) => { const bytes = { coarse: 0, fine: 0 }; for (const { download_bytes } of [countryIndex.countries[key], ...countryIndex.sets.filter((set) => set.country === key)]) { bytes.coarse += download_bytes.coarse; bytes.fine += download_bytes.fine; } return (bytes.coarse / 1e6).toFixed(1) + (countriesAreFine() ? "–" + (bytes.fine / 1e6).toFixed(1) : "") + " MB"; };
@@ -1013,7 +1020,7 @@ function renderClockNote() {
 }
 function renderCountries() {
   const offered = countryIndex ? countriesByName() : [], apart = countryIndex ? countriesApart(countryIndex).sort(byName) : [], rows = element("countryRows");
-  element("countriesSection").hidden = !offered.length && !countriesClosed.length;
+  element("countriesSection").hidden = !offered.length && !countriesClosed.length && !expiredText();
   showNote(element("countriesWarning"), "");
   rows.textContent = "";
   renderClockNote();
@@ -1027,7 +1034,7 @@ function renderCountries() {
   }
   element("countriesNote").textContent = (countriesClosed.length ? "This device closed the page while it worked with " + countryNames(countriesClosed) + ", probably because its memory ran out. The page now runs with Germany alone. " : "") +
     (offered.length ? "Germany is always loaded. With another country the page starts again, trips and walks cross the border, and results are calculated afresh with it; that takes more memory and time." + (offered.some((key) => withCountriesBetween(countryIndex, [key]).length > 1) ? " A country without a border to Germany brings those in between along, and goes when they are switched off." : "") + (countries && !countriesAreFine() ? " On this device tiles outside Germany are about 800 m apart everywhere." : countries ? " A country without a place of yours has tiles about 800 m apart until you zoom in or add one." : "") : "") +
-    (apart.length ? " " + countryNames(apart).replace(/^./, (letter) => letter.toUpperCase()) + (countryNames(apart).includes(" and ") ? " are" : " is") + " not connected with the other countries yet." : "");
+    (apart.length ? " " + countryNames(apart).replace(/^./, (letter) => letter.toUpperCase()) + (countryNames(apart).includes(" and ") ? " are" : " is") + " not connected with the other countries yet." : "") + expiredText();
   renderAwayNote();
 }
 // ---- trial "everywhere": every country is on, none has a switch ----
@@ -1272,6 +1279,7 @@ function setUpLists() {
   prepareSwitch.checked = preparesByItself();
   prepareSwitch.onchange = () => { state.prepareViews = prepareSwitch.checked; preparationAsked = false; persist(); updatePreparation(); };
   document.addEventListener("visibilitychange", () => calculations.visibilityChanged());
+  document.addEventListener("visibilitychange", lookForExpiredCountries); setInterval(lookForExpiredCountries, settings.millisecondsBetweenExpiryLooks);
 }
 // The prestored lists give each place as a point; the place is the tile that contains it.
 async function loadPrestoredLists() {
@@ -1878,7 +1886,7 @@ async function start() {
       // The coarse preview that follows the tiles in view changes nothing in view: it is taken in without painting.
       if (!combining && (!tileValues || calculations.openCount() <= 1)) showValues(Boolean(tileValues) && calculations.state.partialAfterView);
     }
-  }, countries, engineAhead);
+  }, countries, engineAhead, () => trialChoice("engines"));
   calculations.setFirstTilesSource(tilesToDoFirst);
   loadingText = ""; loadingShare = null; renderStartNote(); markFineBusy(false);
   setUpLists(); renderSwitches(); renderDayparts(); renderPlaces(); renderLists(); renderMarkers(); renderCalculations(); renderStoredNote(); renderStatus(); renderCountries();

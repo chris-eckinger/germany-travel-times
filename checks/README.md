@@ -38,6 +38,7 @@ sh engine/build.sh
 | `python3 -I checks/countries_ticket_lines.py <country> …` | The lines of a country's own files that count for the Deutschlandticket on at least one ride. No long-distance train may be among them; read it for every new country | seconds |
 | `python3 -I checks/countries_through.py <kind of day> <from> <to> <country> …` | The trains between two places (patterns of station names) without a change, each with its whole run and where it comes from | about 1 minute |
 | `python3 -I checks/countries_seams.py germany <country>` | Lists every trip put together at a border and marks those that turn back, change kind or line, or stand long; shares no code with the joining. RE11 stands in Trier are real and stay marked | a few seconds |
+| `node checks/engine_limit.mjs` | How many engines run side by side on phones, small and large computers, with Germany alone and with every country | 1 s |
 | `node checks/site/old_browser_check.js <site folder>` | A browser without WebAssembly SIMD, which the engine needs, gets a plain sentence instead of a page that waits | 10 s |
 | `node checks/site/unchanged_check.js <site before> <site after> [laptop\|phone]` | With no country on, all tiles and shown values of four views are the same as before | about 3 minutes a size |
 | `node checks/site/download_check.js [laptop\|phone]` | A file that goes silent in the middle, once or always, or comes slowly but steadily: retry, message with "Try again", an address that names only countries | about 4 minutes a size |
