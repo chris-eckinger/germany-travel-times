@@ -297,3 +297,5 @@ SAME_CHANGE=120 WALK_ON=1 ./check <inputs> 0 1 keep.u8 948708,1173927
 **Planned changes** (from "essential genes", counting what is missing): `ideas/planned-changes.md`. The timetable shows which change times it was planned for. Czechia's are too long on our map, and the railway's own printed minutes confirm it. With a table of all countries: official minutes also found for Great Britain (our big stations are too short) and Austria.
 
 **Smaller timetable files** (from genome compression): not tried. The storage session's pattern format already does what genome files do: each chain of stops is written as "like that earlier one, except", each trip as a start time only.
+
+**First letters** (web search; works in the trial). When the address search is slow or silent, the page's own stations are listed with the shortest name first: "lon" shows no London. One entry per town, the town with the most trains first, puts the right town into the list after three letters for 82 of 100 people instead of 71. See `ideas/first-letters.md`.
