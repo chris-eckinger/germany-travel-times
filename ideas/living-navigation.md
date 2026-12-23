@@ -20,6 +20,7 @@ Working note, 23 December 2026. All figures: Germany alone, Monday to Thursday, 
 | 12 | **When trains are late** (second field: siting of ambulances and warehouses): is the best meeting place still best? | check | yes, nearly always; trusting the timetable costs under a minute on average for ESN cities | nothing to build |
 | 13 | **A home with a second way:** how much longer trips get when trains skip the nearest station | check | homes differ a lot (0 to 26 minutes), but a safer home costs more every day than it saves | not proposed |
 | 14 | **Equally good, but for whom?** (third field: choosing between nearly equal designs) Say what changes for each person between two tapped tiles | small addition to the tile card | in about half the groups of 3 to 5 a second area of nearly always the same colour typically makes one trip over an hour longer and another about as much shorter | proposed in its small form; no reader has tried it |
+| 15 | **Has something silently gone missing?** (fourth field: quality control in factories) Compare every new timetable with the last one before it goes out | check while preparing the data | counting trips per small area takes a second and finds missing or shifted buses in all 24 tests; twelve searches are only needed for lost walks |
 
 ## 1. A map in the head
 
@@ -446,6 +447,53 @@ So the same line in the card serves both goals.
 | Showing several nearly equal solutions | 1 text in part, 2 abstracts, some 40 titles from three searches |
 | Differences instead of full values | 3 abstracts on travel time, some 30 titles from three searches; nothing found that tests a difference line in a card |
 | Open | whether seeing differences helps people choose (search again with other words); how architects compare variants; the appendix of den Hertog and others |
+
+## 15. Has something silently gone missing?
+
+Fourth field: quality control in factories, and its relative in medicine, the watch for local outbreaks. Both ask how little one has to look at to notice that something has broken.
+
+**Why it matters here.** Each new timetable is made from many sources. If the buses of one district are missing, nothing fails: the map is drawn, and it is wrong there.
+The present comparison in `prototype/always-on` checks the new files against today's search **with the same timetable**. A trip missing from the timetable is missing on both sides, so it cannot show up.
+Programs that check timetable files look for broken rules, not for things that are absent; the authors of the American survey below say that some severe errors are only found by hand.
+
+**Test.** 39 invented faults in the weekday timetable of Germany; the other countries were not tried. To be found, a fault must stand among the first ten lines of a list of the largest losses, mixed with the real changes
+between Monday to Thursday and Friday. Friday stands in for "the next timetable", because no second edition was at hand. It is a stricter stand-in than two ordinary weeks would probably be, but that is not tested.
+
+| Fault | Stops served nationwide | Counted per square of 25 km, part of the day, bus or train | Train calls per station | 12 searches | 1 search |
+|---|---|---|---|---|---|
+| All buses within 25 km missing (6 places) | 0.8% fewer | **6 of 6** | 0 | **6** | 3 |
+| Only those before 9 h (6) | 0.2% | **6** | 0 | **6** | 3 |
+| Every second bus missing (6) | 0.4% | **6** | 0 | **6** | 2 |
+| Buses one hour late (6) | 0.0% | **6** (5th or 6th line) | 0 | 2 | 0 |
+| Walks between stops missing (6) | 0.0% | 0 | 0 | **4** | 0 |
+| Trains skip one station (8) | 0.0% | 0 | **6**; the other two have fewer than 40 calls a day | 0 | 0 |
+| 1 in 10 long-distance trains missing, everywhere (1) | 0.0% | 0 | 0 | **1** | 1 |
+
+The nationwide figures are middle cases. The last fault also shows without a search if trips are counted **per kind of train**: 10% fewer, against 0.3% more on Friday.
+
+**What follows.** Three lists, each with the ten largest losses against the timetable now in use, to be looked at before a new one goes out:
+
+1. stops served per square of 25 km, part of the day (before 9, 9 to 16, after 16) and bus or train, plus trips per kind of train for the whole country;
+2. train calls per station, for stations with at least 40 a day; more than half gone never happened between the weekday and Friday at any of 4,981 stations;
+3. average travel time per square to twelve places far apart. This is the only one that notices lost walks.
+
+Lists 1 and 2 take about a second per timetable to count, list 3 about 25 seconds with the usual engine. The nationwide total is no substitute: losing every bus around Fulda moves it by 0.1%, around Düsseldorf by 3.9%, while an ordinary Friday moves it by 1.0%.
+
+**Limits.** The faults are invented and rather large; a single missing line will not stand out. Lost walks were missed in 2 of 6 places, where they change little.
+The evening was left out of list 3 after a first look, because the searches of a Friday evening already run into the Saturday timetable; with it, list 3 found 13 instead of 20 of the 24 bus faults and 3 instead of 4 of the 6 lost walks.
+What a normal change from one edition to the next looks like must be seen with two real editions first; the ten lines are a start, not a tested limit.
+
+Programs: `measure/faults*`.
+
+### Read for the fourth field
+
+| What | Read | What it gave |
+|---|---|---|
+| [Errors in 632 American timetable files, 2024](https://doi.org/10.32866/001c.116694) | full text | 21% break a rule, mostly in fields that we do not use. Severe errors can pass the checking program |
+| [Testing by relations, 2022](https://doi.org/10.1109/tr.2022.3193070) | abstract | Where nobody knows the right answer, compare two runs that should be related. Found over 88% of planted faults with at most 4% false alarms. The pattern of this test |
+| [Local outbreaks in the Netherlands, 2010](https://doi.org/10.1371/journal.pone.0010406) (found through PubMed) | abstract | National data searched by small area found two known local outbreaks, with about five alarms a year: look by area, not at the total |
+| [Clusters of any shape, 2014](https://doi.org/10.1186/1476-072X-13-20) and [grouping in levels, 2008](https://pubmed.ncbi.nlm.nih.gov/18999304/) (PubMed) | abstracts | Finer ways to find the area. Not needed, plain squares were enough |
+| Sampling plans, control charts | not yet | Open: how to set the limit once several editions exist |
 
 ## Map of the reading
 
