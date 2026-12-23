@@ -187,6 +187,10 @@ Searched: web search in English, Chinese (数值注记, 分级设色, 注记密�
 - Around zoom 7 the map is now full; fewer towns there would be better.
 - The dots have the full colour, the land 68% of it. So Korbach (5 h 04) seemed to contradict the land around it, although both are the same step. The legend has the same problem: [legend-colours.md](legend-colours.md).
 
+**Fourth version** (commit `80fd34e6`), built after these remarks: fewer towns from zoom 6 on, and dots as pale as the land. Measured again in the same way: all of Germany 16.5% as before, around Hannover at zoom 7 **12.3%** instead of 17.1%. Korbach's dot now has the colour of the land around it. It runs together with all four trials of this branch without script errors. This version has not been shown to a fresh reader.
+
+![Phone, minutes and dots together, legend in the colours of the map: all of Germany and zoom 7](europe-view/minutes-and-dots.jpg)
+
 ### Do the three trials slow the start?
 
 Hardly, if at all. Phone size, trials switched off, eight loads each with and without the patch, in alternation, on an otherwise idle machine without a graphics card, files from the same machine: first complete picture after 2.13 s (median) without and 2.31 s with; everything at rest after 2.34 and 2.31 s. The 0.6 to 0.7 s seen in the page check came from a single run each on a busy machine.
