@@ -998,7 +998,7 @@ Example, from Hannover Hbf, all about 65 minutes away by day: Nordstemmen until 
 - **No line** if no gap of 2 hours follows, if one is there within an hour at any time, if a place has no trip after noon, with long lists and while comparing.
 - **Friday to Sunday, "from the places":** the search joins everything that leaves after midnight. If one still gets there before 4:00, the line says "Last trip after midnight (timetable)", without a time. A time would need the search of the next day as well. "To the places" gives the time on every day.
 - **Below the buttons, in one line:** in 62 taps no button moved.
-- **Right?** The trips it reads give the page's own hourly minutes again: 300 tiles, 7,200 hours, 58 of them more than a minute apart. The 50 or so looked at are night hours in which the page is quicker, as it does when walking all the way beats waiting.
+- **Right?** The trips it reads give the page's own hourly minutes again: 300 tiles, 7,200 hours, 58 of them more than a minute apart. The 26 of them looked at are all between 23:00 and 3:00, and the page is quicker each time. That fits walking all the way, which the page allows and these trips leave out; it was not checked one by one.
 - **Speed:** 0.1 ms in the worker as a rule, 2.8 at most. No new file.
 - **Putting it together with the others:** the same places as "Best stop" (`sendWork` with the same change, the list of messages, `TRIALS`, `onChange`, after `work`). Keep both sides. It adds nothing to the lines of the card itself.
 - **Not tested:** outside Germany, a real phone, Firefox and Safari, the page's long checks, screen readers (the line is not read out when it arrives). On-demand buses missing in the data make a last trip look earlier than it is.
