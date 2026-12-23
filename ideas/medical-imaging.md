@@ -722,7 +722,7 @@ Average from Aachen, Berlin, Munich, Hamburg and Dresden, Monday to Thursday, "O
 - The best tile is often a single main station. Counting from the average of the best few would be steadier; not tried.
 - The pale grey beyond two hours is a hard edge; a soft fading would be better.
 
-**Better words for the scale** (from the session on how people read such maps, `research/window-legend.md` on branch `claude/research-reading-maps`; read by five language-model helpers, not by people): write the real averages below the colours, "shortest 3 h 25 · 3 h 40 · 3 h 55 · 4 h 25 · over 5 h 25". The colours still count from the best place. With "longer than at the best place: 5, 10, 15" some took 20 for a trip of 20 minutes. "Far behind" should be the palest step of the scale's own colour, not grey, which means "no data" to readers. This replaces the legend and the grey in the picture above.
+**Better words for the scale** (from the session on how people read such maps, `research/window-legend.md` on branch `claude/research-reading-maps`; read by five language-model helpers, not by people): write the real averages below the colours, "shortest 3 h 25 · 3 h 55 · 4 h 25 · over 5 h 25" (four numbers, more do not fit on a phone). The colours still count from the best place. With "longer than at the best place: 5, 10, 15" some took 20 for a trip of 20 minutes. "Far behind" should be the palest step of the scale's own colour, not grey, which means "no data" to readers. This replaces the legend and the grey in the picture above.
 
 **Related:** "Where is it quicker than here?" on the page compares with a tapped tile. Whoever taps the best tile gets something similar, but has to find it first. The difference between two tiles in words: `research/difference.md`.
 
