@@ -427,7 +427,7 @@ Each country is a package with numbers of its own; each pair of neighbours has a
 
 The ticket sections abroad are those named in the tariff conditions of June 2025. Buses across a border follow regional rules that no list covers; they count up to the last stop in Germany.
 
-**Luxembourg's bus operator TICE** (Esch, Differdange, Dudelange) has no trip on Monday to Friday from 4 January 2027 in the national file of 17 December. Its 928 trips a day are taken from 17 December (Monday to Thursday) and 18 December (Friday) as the fill date. No other operator or line is empty in that way.
+**Luxembourg's bus operator TICE** (Esch, Differdange, Dudelange) has no trip on Monday to Friday from 4 January 2027 in the national file of 17 December. Its 928 trips a day are taken from Saturday 2 January, the first working day of TICE's 2027 timetable in the file (TICE runs the same Monday to Saturday). First and last times of all 928 agree with the operator's own timetables valid from 1 January 2027 (tice.lu, read 23 December 2026); December's trips differ on line 3, about 4 minutes longer. No other operator or line is empty in that way. Remove the fill date when a newer file holds TICE on weekdays.
 
 **None of these dates is a public holiday** in the country concerned (the nearest are Christmas and 1 January).  The Dutch feed starts on 21 December, so its weekend is the January one. School holidays are not covered, as in Germany; the Saturday of 19 December 2026 is the first day of them in Luxembourg [own knowledge].
 

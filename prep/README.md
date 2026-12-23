@@ -77,7 +77,7 @@ In `data/built/native/`, under fixed names:
 - **Hop:** two consecutive stops of a trip, by `stop_sequence`. Dropped: hops between two platforms of one station, hops that arrive before they leave, hops leaving at 72:00:00 or later.
 - **Boarding and alighting:** `pickup_type` 1 at the departure forbids boarding. `drop_off_type` 1 at the arrival forbids alighting.
 - **Train station:** a station touched by at least one hop of a route with `route_type` 2 on any of the four days. The feed uses only the basic route types 0, 1, 2, 3, 4, 6 and 7, no extended types.
-- **Fill date:** a kind of day written `<date>+<fill_date>` takes all trips of `<date>`, plus the trips of `<fill_date>` on every route that has no trip at all on `<date>`. A filled trip that repeats a trip of `<date>` hop for hop is left out.
+- **Fill date:** a kind of day written `<date>+<fill_date>` takes all trips of `<date>`, plus the trips of `<fill_date>` on every route that has no trip at all on `<date>`. A filled trip that repeats a trip of `<date>` hop for hop is left out. With `+<fill_date>:<operator>` only that operator's routes are filled (Luxembourg's TICE).
 - **Footpaths (stand-in):** two stations are joined when straight-line distance × 1.25 is at most 500 m. Walking seconds = straight-line metres × 1.25 ÷ (4.8 km/h), rounded up. Every footpath is stored in both directions.
 
 ## Deutschlandticket marker

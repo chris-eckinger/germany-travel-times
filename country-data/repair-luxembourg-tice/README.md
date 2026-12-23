@@ -6,4 +6,4 @@
 - `luxembourg/link-germany/` over `data/luxembourg/link-germany/`
 - `belgium/link-luxembourg/` over `data/belgium/link-luxembourg/`
 
-Files not listed stay as they are: station numbers, tiles, walks, Saturday and Sunday are unchanged. TICE's trips come from 17 December (Monday to Thursday) and 18 December (Friday). In the link files only the numbers of Luxembourg's trips were moved.
+Files not listed stay as they are: station numbers, tiles, walks, Saturday and Sunday are unchanged. TICE's trips come from Saturday 2 January, the first working day of TICE's 2027 timetable in the file (TICE runs the same Monday to Saturday). In the link files only the numbers of Luxembourg's trips were moved.
