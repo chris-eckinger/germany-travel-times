@@ -150,3 +150,9 @@ Tallink writes of a bus stop 150 m from its terminal in Stockholm; the stop in t
 Not checked: buses against an official planner; which towns run buses by phone order only (such trips are not in the file).
 
 **Joined with Norway** (23 December 2026): the link lies in `country-data/norway/link-finland`, the notes in `countries/norway.md`, "Joined with Finland".
+
+**Links made anew for the common update** (23 December 2026, on 2ced6a2a): Finland - Sweden and Finland - Norway with `link_pair.sh`, then `walking/keep_live_link_walks.py`. Seams, doubles and lost rides: 0 on all four kinds of day.
+- **Finland - Norway:** 106,615 walks (published 95,732), 286 changes on foot (138), none lost.
+- **Finland - Sweden:** 104,709 walks (published 95,888), 194 changes on foot (192). Of the published walks 9,198 belong to small tiles whose large tile is shown whole, so the page never used them; 284 are slower now.
+- **494 published walks are left out on purpose** (`countries/link-walks-left-out.json`): they began at a small piece of paths of its own, and the old tables joined those tiles to a path on the other bank of the border river, for example Kihlanki to the Swedish stop Kihlangi in 8 minutes. 343 more begin at such pieces too, on the right bank, and were kept.
+- **Still to do where everything comes together:** the second pass (`link_pair.sh ... again`) with the link Sweden - Norway, then `keep_live_link_walks.py` once more.
