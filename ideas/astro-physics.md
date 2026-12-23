@@ -36,6 +36,7 @@ Written on 23 December 2026 for the travel-time map. All trials: Germany, a week
 | **30. Quicker for everybody?** | A twin of the Sun is like it in every value, not on average | **Works, trial ready.** Comparing with "here" for several places: grey where the average hides that somebody loses over 10 minutes |
 | **31. As many back as there** | Missing energy: what flies off to one side must be balanced on the other | **Works as a check** of a new timetable, 20 seconds for Germany. 17 countries are nearly clean; one known fault found again, two new questions (Zarrentin on Sundays, Lithuania) |
 | **32. Where is "London End"?** | Finding a faint star from a bright one | **Works, trial ready.** The card names a known town: "27 km south-east of Coventry". In Great Britain 39% of the stops share their name with a stop far away |
+| **33. Lights down** | The dark observatory, screens that spare the night vision | **Works, trial ready.** A dark version of the page for the evening; map and legend are dimmed alike, the colours of the time ranges stay |
 | 6. How firm is the best place? | Look-elsewhere effect | Firm for 4 and more places, shaky for two |
 | 7. Stop where all is settled | Particle triggers | True but no gain yet: a third of the rides can change nothing, skipping them saved no measurable time |
 | 8. Tolerance that grows with distance | Tree codes (Barnes-Hut) | Failed: 7% fewer pairs, no time gained |
@@ -1019,6 +1020,33 @@ A tile where nobody loses at all existed in 97 to 100% of the cases. Where "here
 
 **Kind:** inspiration; a small repair for every country but a few.
 
+## 33. Lights down: a dark version of the page
+
+![The same view on a phone set to dark: today and in the trial](astro-physics/night.jpg)
+
+**In the sky.** Eyes used to the dark lose that quickly when a bright light goes on, so observers keep lamps and screens low (general knowledge of the field). [Rempel, Mantiuk and Heidrich](https://web.uvic.ca/~agrempel/night_display.pdf) (read in full; their list of uses includes telescopes and phones at night) tested it in a dark room with 5 people: light text on dark was read faster, 2.71 instead of 3.08 seconds. In an earlier test they describe, people set maps brighter than text, probably because a map needs several shades told apart.
+
+**Here.** The page is white, also on a phone that is set to dark. Many people plan a trip in the evening.
+
+**Trial.** `#trials=1&night=auto` follows the device, `&night=on` is always dark. Text panels become dark; the map is only dimmed, to 72% of its brightness (my choice). The colour fields, the bars on the card and the slider are dimmed by the same share, so a colour on the map is still found in the legend. The colours of the time ranges are not changed in the settings.
+
+**Checked** on a simulated phone and a simulated laptop:
+- Light of the whole screen (1 = all white): map 0.63 before, 0.22 after; with an open card 0.74 and 0.14; with the panel open 0.80 and 0.09.
+- Map, legend and slider are all at 72% of today's brightness. The first version forgot the slider, which then showed other colours than the map.
+- A phone set to light looks as today with `night=auto`.
+- Text on the panels has a contrast of at least 4.9 to 1 (4.5 is the usual minimum), calculated from the colours.
+- It also runs with all my other trials switched on.
+
+**Does it help everybody?** No. [While and Sarvghad 2024](https://arxiv.org/abs/2409.10841) (full text, 104 people counted) gave charts in light and dark: about as many did better with one as with the other, at every age, and often not with the one they preferred. They advise offering both. So it is a choice, not a new look.
+
+**Limits**
+- Not seen on a real phone or in a dark room.
+- Dimming brings all colours about a fifth closer together (colour difference deltaE 1976, calculated from the colours in the settings). The closest pair I compared, the darkest blue (50 to 60 minutes) and the darkest violet (18 to 24 hours), goes from 22 to 18.
+- The background map stays the light one, dimmed. A truly dark map would need new tones for the time ranges, and those are the owner's decision.
+- The pages for sources and credits, and the comparison view, were not looked at in the dark.
+
+**Kind:** inspiration; a dark version is common on other pages, the matching legend is the part to keep in mind.
+
 ## What did not help
 
 - **Stop where all is settled.** A particle detector throws an event away as soon as nothing more can come of it. Here a ride can change nothing once its passengers already have the latest departure that counts. That is true for 36, 28 and 37% of the rides (3 places), and for 9 of 10 rides after 38 hours. A one-line check gave the same values but no measurable gain in time. A gain would need whole regions that stop at once. Not built.
@@ -1123,6 +1151,8 @@ A tile where nobody loses at all existed in 97 to 100% of the cases. Where "here
 | Watching the health of a detector | [Mondal 2026](https://arxiv.org/abs/2605.17381) (full text): follow a known track and ask at every wire whether the expected signal is there; finds failures that a count of all signals hides. 12 more on automatic checks and 10 on measuring efficiency found, summaries only | the leg by leg part of idea 31 |
 | Bundling particles into jets | [0802.1189](https://arxiv.org/abs/0802.1189) (full text); 16 more found on jets and triggers, summaries only | a bundle that one more place does not change; see "What did not help" |
 | Edge of a cluster (steepest slope, "splashback") | 15 found, summaries only | not tried: for homes "A step to the side" (`ideas/living-navigation.md`, section 22) was already dropped |
+| Screens in the dark | [Rempel and others](https://web.uvic.ca/~agrempel/night_display.pdf) and [While and Sarvghad 2024](https://arxiv.org/abs/2409.10841) (both full text); a 2023 study of light and dark web maps by day and night was found, but its page showed no text | idea 33 |
+| Choosing targets, planning a night | [Panek and others 2026](https://arxiv.org/abs/2601.21020) (main parts): the easiest targets are all alike, the odd ones miss the typical; a mix of number and variety is best. Six tools for planning a night (for example [astroplan](https://arxiv.org/abs/1712.09631)), summaries only | not tried; could guide the choice of test tiles |
 
 ## How to run it
 
@@ -1164,6 +1194,7 @@ The programs are in `ideas/astro-physics/`. They need the Germany inputs that `t
 | `jets.py` | Places of a long list bundled by the jet rule; reads `docs/lists.json` and a table of times |
 | `there_and_back.py` | Idea 31: `python3 -I there_and_back.py <folder>` with `stations.bin`, `weekday.bin` and so on (the files `service-day-*.bin` of `country-data/<country>/built`) and the matching `weekday.tsv.gz` (`trip-facts-*`) |
 | `star_hop.py`, `towns.py`, `towns.json`, `ambiguous_names.py` | Idea 32: the trial, `#trials=1&where=on`, after `for_everybody.py` and before `blink.py`, with `towns.json` copied into the page folder; the list of towns; how many names say nothing |
+| `night.py` | Idea 33: the trial, `#trials=1&night=auto` or `&night=on`, after `star_hop.py` and before `blink.py` |
 | `quickest_place.py`, `quickest_place_check.js`, `whose.py` | Idea 28: the trial, `#trials=1&nearest=on`, after the others and before `blink.py`; the check; the table |
 | `rhythm.py`, `rhythm_check.js` | Idea 27: the trial, `#trials=1&rhythm=on`, before `blink.py`; the check against the page's averages needs two lines more in main.js (`lastJourneys`, `lastHours`) |
 | `blink.py`, `blink_check.js` | Idea 20: the trial, `#trials=1&blink=on`; goes in last |
