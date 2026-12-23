@@ -1,6 +1,6 @@
 // The page: places, switches, dayparts, search, and the wiring between the map, the calculations and the colours.
 import { settings, KINDS_OF_DAY, DIRECTIONS, TICKET_MODES, TICKET_PAGE, TRIALS, ACROSS_PLACES } from "./settings.js";
-import { compareNumbersOf, COMPARE_BORDERS, COMPARE_BUTTON, COMPARE_BUTTON_AGAIN, COMPARE_END, compareSentence, COMPARE_COLOURS } from "./compare.js";
+import { compareNumbersOf, compareBordersAt, COMPARE_BUTTON, COMPARE_BUTTON_AGAIN, COMPARE_END, compareSentence, COMPARE_COLOURS } from "./compare.js";
 import { DOWNLOAD_FAILED, download, downloadJson, loadManifest, onTrickling } from "./data.js";
 import { loadCountryIndex, expiredCountries, countryAt, loadOutlinesAt, describeCountries, loadCanonicalStations, countriesApart, groupOfStations } from "./countries.js";
 import { hourShares, minutesOfTile, colourOf, colourNumbersOf, COLOUR_LIST as ALL_COLOURS, FIELD_ENDS, COLOUR_RANGES, minutesText, NO_CONNECTION_COLOUR } from "./combine.js";
@@ -161,12 +161,13 @@ function renderCompareLegend() {
   box.hidden = !here;
   if (!here) { box.textContent = ""; return; }
   if (!box.childElementCount) {
-    const border = (minutes) => "<span>" + (Math.abs(minutes) < 60 ? Math.abs(minutes) : Math.abs(minutes) / 60 + " h") + "</span>";
     box.innerHTML = "<div id=\"compareSentence\"></div><div id=\"compareScale\"><div class=\"compareWords\"><span>quicker</span><span>about the same</span><span>slower</span></div><div class=\"legendBar\">" + COMPARE_COLOURS.map((colour) => "<span style=\"background:" + colour + "\"></span>").join("") +
-      "</div><div class=\"legendEnds\" style=\"justify-content:space-evenly\">" + COMPARE_BORDERS.map(border).join("") + "</div></div><button id=\"compareEnd\" type=\"button\" class=\"quiet\">" + COMPARE_END + "</button>";
+      "</div><div id=\"compareBorders\" class=\"legendEnds\" style=\"justify-content:space-evenly\"></div></div><button id=\"compareEnd\" type=\"button\" class=\"quiet\">" + COMPARE_END + "</button>";
     element("compareEnd").onclick = () => compareWith(null);
   }
   element("compareScale").hidden = !isComparing();
+  const border = (minutes) => "<span>" + (Math.abs(minutes) < 60 ? Math.abs(minutes) : Math.abs(minutes) / 60 + " h") + "</span>";
+  element("compareBorders").innerHTML = compareBordersAt(hereValue()).map(border).join("");
   element("compareSentence").innerHTML = isComparing() ? compareSentence(escapeText(here.name), countedJobs.map((job) => escapeText(nameOfJob(job))), state.direction === "to", longestShown())
     : valueAt(here.tile) === null ? "Calculating…" : escapeText(here.name) + " takes more than 24 h, so there is nothing to compare with.";
 }
