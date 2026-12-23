@@ -106,6 +106,13 @@ const GERMANY = { zoom: 5.6, box: { south: 46.5, north: 55.5, west: 3, east: 18 
     check("after clearing nothing is left, and this list is not kept again", cleared.cleared === true && cleared.usage.count === 0, brief(cleared));
     const without = await visit(await newContext(), [{ view: GERMANY }], () => { Object.defineProperty(globalThis, "caches", { value: undefined }); });
     check("without storage the map is the same", isGood(without) && without.digest === first.digest && without.usage.count === 0, brief(without));
+    const late = [];
+    for (const wait of [5000, 25000]) {
+      const context = await newContext(); await visit(context, [{ view: GERMANY, wait: true }]);
+      const visited = await visit(context, [{ view: GERMANY }], `{ const real = Worker.prototype.postMessage; Worker.prototype.postMessage = function (message, ...rest) { if (message && message.type === "findKept") setTimeout(() => real.call(this, message, ...rest), ${wait}); else real.call(this, message, ...rest); }; }`);
+      late.push({ wait, isRight: isGood(visited) && visited.digest === first.digest, seconds: visited.seconds, lists: visited.usage.lists, bytes: visited.usage.bytes });
+    }
+    check("a storage that answers late: what it has is taken all the same, the same sums, and it stays kept", late.every((one) => one.isRight && one.lists === 1 && one.bytes > 0.9 * first.usage.bytes && one.seconds < one.wait / 1000 + (isPhone ? 6 : 3)), late);
     const stuck = await visit(await newContext(), [{ view: GERMANY }], () => { const real = Worker.prototype.postMessage; Worker.prototype.postMessage = function (message, ...rest) { if (!message || message.type !== "findKept") real.call(this, message, ...rest); }; });
     check("a storage that does not answer delays it by no more than a moment", isGood(stuck) && stuck.digest === first.digest, brief(stuck));
   }

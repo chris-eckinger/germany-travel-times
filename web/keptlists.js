@@ -11,7 +11,7 @@ export const LIST_MARK = "list|";
 
 // page: what regionmap.js lends:
 //   workers, isPhone, target(): Map key -> job, searches: Map key -> { access, position, isHome }, neededChunks(), heldChunks(): all it holds, chunkAt(region, name)
-//   find(name): Promise of what the store has, store(): the store or null, clears(): how often it was cleared, onNamed(): a new list has its name, look(), hasSums(chunk), isDone(),
+//   find(name): Promise of what the store has, store(): the store or null, clears(): how often it was cleared, onNamed(): a new list has its name, look(), stop(): ends the pass that works sums out, hasSums(chunk), isDone(),
 //   takeAccess(one, { access, position, isHome }), putSums(chunk, sums, [{ key, gapTiles, gapHours }]), onChange(what), checkDone()
 export function createKeptLists(page) {
   let list = null, quietTimer = 0, nextRequest = 1, nextWorker = 0;
@@ -25,16 +25,22 @@ export function createKeptLists(page) {
     const signature = jobs ? signatureOf(jobs) : "";
     if (jobs ? list && list.signature === signature : !list) return false;
     clearTimeout(quietTimer); const last = list; list = null; if (!jobs) return true;
-    const own = list = { signature, name: "", keys: jobs.map((job) => job.key).sort(), isOpen: false, pieces: new Map(), coming: new Set(), known: null, before: null, isChanged: false, clears: page.clears() };
+    const own = list = { signature, name: "", isAnswered: false, keys: jobs.map((job) => job.key).sort(), isOpen: false, pieces: new Map(), coming: new Set(), known: null, before: null, isChanged: false, clears: page.clears() };
     // The same list but for a place or a weight: the stations of the places that go are needed to subtract them. Not with another day, direction or ticket.
     if (last && own.keys.some((key) => last.keys.includes(key))) own.before = last.known ? last : last.before;
-    const open = (found) => {
-      if (own.isOpen) return; own.isOpen = true;
+    // A storage that takes longer than PATIENCE_MILLISECONDS must not hold the map up: working out begins. What comes later is taken all the same.
+    const open = (found, isAnswer = true) => {
+      if (!isAnswer && own.isOpen) return;
+      const isLate = own.isOpen; own.isOpen = true; if (isAnswer) own.isAnswered = true;
+      if (isLate && (list !== own || own.clears !== page.clears())) return;
       const about = found && found.about;
       if (about && about.signature === signature && about.chunks.length === found.pieces.length && found.pieces.every(Boolean)) { own.known = about.places; about.chunks.forEach(([region, name], at) => own.pieces.set(idOf(region, name), { region, name, packed: found.pieces[at] })); }
+      // The pass under way would add its sums to those that come now.
+      if (isLate && [...page.neededChunks()].some(([region, name]) => own.pieces.has(idOf(region, name)) && !page.hasSums(page.chunkAt(region, name) || {}))) page.stop();
       if (list === own) page.look();
+      if (isLate && page.isDone()) done();
     };
-    setTimeout(() => open(null), PATIENCE_MILLISECONDS);                   // a storage that does not answer must not hold the map up
+    setTimeout(() => open(null, false), PATIENCE_MILLISECONDS);
     (async () => {
       const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(signature)));
       own.name = LIST_MARK + [...digest].map((byte) => byte.toString(16).padStart(2, "0")).join(""); page.onNamed();
@@ -66,7 +72,8 @@ export function createKeptLists(page) {
   function takeKnown(own) { const { known, before } = own; own.known = own.before = null; if (before) takeKnown(before); for (const { key, ...about } of known || []) { const one = page.searches.get(key); if (one && !one.access) page.takeAccess(one, about); } }
 
   // Called when everything in view is there. Keeps what is new, unless the map moves again.
-  function done() { clearTimeout(quietTimer); if (list && list.isOpen && list.name) quietTimer = setTimeout(() => keep(list), QUIET_MILLISECONDS); }
+  function done() { clearTimeout(quietTimer); if (list && list.isAnswered && list.name) quietTimer = setTimeout(() => keep(list), QUIET_MILLISECONDS); }
+  // Before the storage has answered nothing is written: a small part would take the place of a whole list.
   async function keep(own) {
     const isCurrent = () => list === own && own.clears === page.clears() && page.isDone();
     if (own.isKeeping) { done(); return; }
@@ -89,7 +96,7 @@ export function createKeptLists(page) {
   // Another list, day or direction comes, or the page is hidden, before the map is complete or quiet: what is ready by then is kept all the same.
   // The copies are taken at once, while the sums still belong to this list.
   async function keepPart() {
-    const own = list; if (!own || !own.isOpen || !own.name || !page.store() || own.clears !== page.clears()) return;
+    const own = list; if (!own || !own.isAnswered || !own.name || !page.store() || own.clears !== page.clears()) return;
     const copies = [];
     for (const [region, name] of page.heldChunks()) {
       const chunk = page.chunkAt(region, name); if (own.pieces.has(idOf(region, name)) || !chunk || !chunk.geometry || !page.hasSums(chunk)) continue;
