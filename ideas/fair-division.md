@@ -45,6 +45,7 @@ Working note, 23 December 2026. `SPEC.md` ranks above it. Nothing here is on the
 | 34 | **The average only feels the direction** | finding, easy to understand | somebody lives an hour or two further out on the same line: the best average stays where it is in about 9 of 10 cases; "Short and fair" follows more often | a sentence that tells the two views apart; nothing to build |
 | 35 | **Strike out in turn** | method without the map, inspiration | a few cities are up for choice, each friend in turn strikes out the one furthest away: 13 to 17 min above the best average, but with 3 or more people the order changes the result in 67 to 94% | nothing to build; a majority vote does better from 3 people on |
 | 36 | **Would most of you rather meet somewhere else?** | finding, comparison of the views | from 6 people on, more than half would all save over 30 minutes at one other place in 1 to 2% of groups with the average, 11 to 13% with "Short and fair", 54 to 61% with the shortest longest trip | an argument for keeping the average as the first view; nothing to build |
+| 37 | **Where can we join up on the way?** | new question, suggestion with a picture | the destination is fixed, friends come from different places: with real departures 25% of pairs and 16% of groups of three ride the last hour or more together although nobody leaves earlier; at most 30 min earlier: 40 and 26% | a suggestion for later; needs real departures, the averages promise about twice as much |
 
 **How the field thinks.** First take away what nobody wants. What is left is a matter of opinion, and there people should see who gains and who loses. Fairness is judged over a series of meetings rather than one.
 
@@ -1226,6 +1227,35 @@ Counting a vote only from 10 minutes' difference on: no unbeaten city in 17 to 1
 
 **Where it breaks down.** Whoever makes the longest trip has a reason to complain too, and this count does not see it: it only asks what a majority wants. Random groups from all over Germany; groups with most people in one region were not looked at separately.
 
+## 37. Where can we join up on the way?
+
+**Principle.** Whoever has part of a way in common can share it; the theory of cooperative games asks how several people join their ways into one tree and who gains by it (general knowledge of the field, no paper read). Turned round for friends: not the cost is shared but the time. The meeting then begins in the train.
+
+**The question is a new one for the map.** So far everybody looks for the *place* to meet. Here the place is fixed (a concert, a wedding, a friend in Berlin), and the friends look for the station where they can join up. The note on medical imaging (5h) counted who sits in the same train by chance, on the way to the best meeting place; here the group looks for the joining place on purpose, and the destination is anywhere.
+
+![Three friends from Köln, Stuttgart and Freiburg join up in Frankfurt and ride to Berlin together](fair-division/together.png)
+
+**Test with averages** (`travel_together.py`): where is T(home to M) + T(M to destination) at most 30 minutes longer than the direct way, for everybody? Three friends: over an hour together in 50% of the groups.
+
+**Test with real departures** (`travel_together_real.py`; Monday to Thursday, arrival by 12, 14, 16 or 18 h, joining places are the 49 cities, everybody there 5 minutes before the common departure; random groups, at least about two hours from the destination). "Earlier" = how much earlier the unluckiest friend must leave than with the last connection of their own:
+
+| Friends | Nobody earlier: over 1 h / over 2 h together | At most 15 min | At most 30 min |
+|---|---|---|---|
+| 2 | 25 / 14% | 31 / 19% | 40 / 25% |
+| 3 | 16 / 6% | 20 / 8% | 26 / 11% |
+| 4 | 10 / 3% | 13 / 5% | 17 / 6% |
+| 5 | 10 / 2% | 12 / 3% | 15 / 4% |
+
+- **Often it costs nothing.** Köln, Stuttgart and Freiburg to Berlin by 14:00: join up in Frankfurt, 4 hours together, and only Stuttgart leaves 2 minutes earlier. Berlin, Dresden and Rostock to Stuttgart: from Nürnberg on, nobody earlier.
+- **Often it is not possible:** for Köln, Nürnberg and Stuttgart to Hamburg there is no such city.
+- **The averages promise about twice as much** (50 against 26% for three friends and 30 minutes). A connection either fits or it does not; the average hides that. So this needs the real departures.
+
+**Would a visitor notice it, and miss it?** Nobody expects it from the map, so nobody misses it. But it answers a question that groups really have, and journey planners answer it only for one person at a time (own impression, not looked up). Not tried on readers.
+
+**What it would need.** One search from every friend's home and one to the destination, all with an hour of arrival, and then a colour for "how long together". The page works with averages over hours, so this is a function of its own, not another view. **Kind:** suggestion for later, nothing to build now.
+
+**Where it breaks down.** One kind of day, one direction; no fares: a joint ticket or a train tied to a booking can speak for or against it. "Together" runs until the hour of arrival, so it includes a few minutes at the destination. Only the 49 cities as joining places: a small junction in between could be better, so the shares are rather too low. Groups in the first hour's ride of each other were not left out.
+
 ## Looked at and dropped
 
 - **Gains against the usual place** (the "status quo" of bargaining): colours for minutes saved against where one always meets. The page has it already: tap the usual place, then "Compare with here". Only abstracts read; not tried.
@@ -1324,3 +1354,4 @@ In `fair-division/`; needs `numpy`, `matplotlib`, a C compiler and Playwright.
 29. Further out (section 34): `python3 further_out.py <numbers> ../../docs/lists.json` (about a minute).
 30. Striking out (section 35): `python3 strike_out.py <numbers> ../../docs/lists.json` (a few minutes).
 31. Rather somewhere else (section 36): `python3 break_away.py <numbers> ../../docs/lists.json` (under a minute).
+32. Joining up (section 37): `python3 travel_together.py <numbers> ../../docs/lists.json`; with real departures `travel_together_real.py <folder with full0.i32 of step 7> ../../docs/lists.json`, then `together_picture.py`.
