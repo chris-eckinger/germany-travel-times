@@ -24,6 +24,7 @@ Working note, 23 December 2026. `SPEC.md` ranks above it. Nothing here is on the
 | 17 | **"Of it, about 20 min until the next departure"** on the card ("splits" of speedruns) | method | 10 to 18% of the average is waiting for the departure; the search already knows it; checked a second way; a suggestion for the owner |
 | 18 | **Time lapse:** press play and watch the reach grow from the place | method (film), suggestion | runs with the page's own slider; shows islands that are reached before the land in front of them; a step costs the page about 28 ms; not tried with people or on a real phone |
 | 19 | **The first tap comes closer:** far out a tap zooms in, near it chooses | method (strategy games), suggestion | choosing one's town by tapping only: 84 km beside it today, 1.5 km with the trial (middle of 24 simulated tries); 3 taps instead of 1; not tried with people |
+| 20 | **Out, across and in:** the way to a searched place as an establishing shot | method (film), suggestion | on far ways start and destination are both out of sight for 60 to 80% of the time today, 0 to 9% with the trial; takes 0.5 to 1.8 s instead of 0.6 s; not tried with people |
 | 7 | Request queue, smoothing, small fixed-size packing | methods | no gain, or too small |
 
 Measured on the trial page (14 countries) in Chromium at phone size on a shared 4-core computer with a local server. **No real phone.** "Right colour": the same of the page's colour fields as the exact value. "Coarse": one real tile for each cell of about 5 km².
@@ -544,6 +545,33 @@ Also tried: laptop size; with a place already chosen (a tap works as before); wi
 **Would a visitor notice it, and miss it?** Notice: yes, whoever taps first. Miss: whoever ends up far from their town, or in the sea, today. Whoever searches or zooms in by hand first meets nothing new.
 
 **Where it breaks down.** The simulated visitor knows where the town lies on a map without names; real ones may be farther off, and then have to move the map. How many tap before they zoom or search is not known. Whoever wants any tile far out needs two more taps. The page was run at 29edef6; for the newest state only the patch was checked to apply. Not tried on a real phone nor with people.
+
+## 20. Out, across and in (film; a literal method)
+
+**The principle.** Before a film goes into a house it shows the street: the establishing shot. Viewers then know where they are.
+
+**Here.** Whoever searches a place is taken there in a straight line, always in 0.6 s, however far it is. From Frankfurt to Berlin unknown villages rush past; at the end one is in Berlin without having seen where it lies. "Out, across and in" pulls back until both are nearly in sight, moves over, and goes in. The map library has this movement ready (`flyTo`).
+
+![Above the straight way, below out, across and in; Frankfurt to Berlin after 0, 10, 20, 40 and 100% of the time](../trials/games-film/flight.jpg)
+
+The pictures were painted in peace afterwards; in the movement itself the colours can lag behind.
+
+**Trial** (`flight.patch`, off by default, `#trials=1&flight=outandin`; `flight.js`; phone size). "Blind" is the share of the time with neither start nor destination in sight.
+
+| from | to | straight: blind | out and in: blind | out and in: time |
+|---|---|---|---|---|
+| all of Europe | Darmstadt / Berlin | 72 / 61% | 0 / 0% | 1.3 / 1.3 s |
+| Frankfurt, zoom 9 | Darmstadt / Berlin | 0 / 80% | 0 / 9% | 0.5 / 1.3 s |
+| Frankfurt, zoom 12.5 | Darmstadt / Berlin | 37 / 83% | 0 / 6% | 0.8 / 1.8 s |
+
+- The library's own speed takes 4 to 6 s for the far ways, too long; the trial goes more than three times as fast.
+- For devices that ask for less movement the library jumps at once, as today.
+
+**Sources, abstracts only.** [Bederson and Boltman 1999](https://doi.org/10.1109/infvis.1999.801854): with a moving instead of a jumping view people could better rebuild from memory where things lay, and were not slower. It does not compare two ways of moving. [Smith 2012](https://doi.org/10.3167/proj.2012.060102): cuts are followed when they meet what the viewer expects next.
+
+**Would a visitor notice it, and miss it?** Notice: a little, as a calmer way. Miss: hardly; whoever searches Berlin mostly knows where it lies, and after "Add" the page pulls back anyway and shows all places. It helps with places one does not know.
+
+**Where it breaks down.** Up to 1.2 s later at the goal, every time. Large movements make some people dizzy. Weaker phones may not show the movement smoothly. Not tried on a phone nor with people. The page was run at 29edef6; the patch was made for the state after it. A list or a link opens without movement and stays as it is.
 
 ## Reading: what is read and what is open
 
