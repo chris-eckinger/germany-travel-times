@@ -69,3 +69,17 @@ Not compared: ScotRail and LNER (both refuse automated access), CalMac, bus line
 
 Not compared: Trenitalia France and the regional rail sheets (both refuse automated access).
 `connections.mjs` does not load the additional set of Paris and Lyon; inside Paris only the page itself can be tested.
+
+## Borders, night trains and Spain (weekday, plausibility only)
+
+No official timetable open to automated access was found for these, so nothing here is confirmed by one.
+
+| Trips | Result |
+|---|---|
+| Strasbourg–Kehl, Lille–Brussels, Kortrijk and Tournai | plausible |
+| Night trains Paris–Nice, Paris–Gap, Paris–Toulouse, Paris–Bayonne | on the map, plausible |
+| Mende–Florac, Guéret–Aubusson, Guéret–Limoges | plausible |
+| Oslo–Stockholm, Oslo–Göteborg, Göteborg–Copenhagen, Copenhagen–Hamburg, Narvik–Kiruna | plausible |
+| Madrid–Barcelona, –Valencia, –Sevilla, –Toledo; Barcelona–Perpignan–Paris | plausible; Renfe and SNCF only, no Iryo or Ouigo in Spain |
+| Barcelona–Olot, Barcelona–Berga, Figueres–Cadaqués, La Seu d'Urgell–Barcelona | plausible |
+| Santiago–Fisterra | no bus on the map |
