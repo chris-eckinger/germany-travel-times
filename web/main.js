@@ -218,11 +218,29 @@ function dropPictureOfOtherView() {
   lastPicture = null;
   if (!tileValues) drawHexagons(true);
 }
+// The colours of the views looked at last, by their names. Going back to one of them shows its colours at once, also where its values have to
+// be read back first (a phone holds the values of one view only).
+const recentPictures = new Map();
+const pictureIsWhole = () => foregroundComplete && !combining && !refinement && tileValues && !tilesNotYet && !longestShown() && !homePreviewShown();
+function rememberPicture() {
+  const name = pictureIsWhole() ? pictureName() : "";
+  if (!name) return;
+  recentPictures.delete(name); recentPictures.set(name, filteredTiles());
+  while (recentPictures.size > settings.recentPictures) recentPictures.delete(recentPictures.keys().next().value);
+}
+function showRecentPicture() {
+  const name = calculations && recentPictures.size ? pictureName() : "", numbers = recentPictures.get(name);
+  if (!numbers || numbers.length !== tiles.count || [...targetOfPlaces().keys()].every((key) => calculations.isInMemory(key))) return;
+  lastPicture = { name, numbers, isRecent: true };
+  showValues();
+  if (lastPicture) drawHexagons(true);
+}
 // Kept once the view has stood complete for a moment. The map by the longest trip is not kept: every visit starts with the average.
 function keepPictureSoon() {
   clearTimeout(pictureTimer);
   if (store) pictureTimer = setTimeout(async () => {
-    if (!foregroundComplete || combining || refinement || !tileValues || tilesNotYet || longestShown() || homePreviewShown()) return;
+    if (!pictureIsWhole()) return;
+    rememberPicture();
     const name = pictureName();
     if (name && name !== pictureKeptAs && await store.keepPicture(name, filteredTiles())) pictureKeptAs = name;
   }, settings.millisecondsBeforePictureIsKept);
@@ -477,7 +495,7 @@ async function refreshValues() {
   showValues(); renderStatus();
   if (trialChoice("several") === "each") renderSwitches();
   foregroundComplete = complete;
-  if (complete) { keepSumsSoon(); keepPictureSoon(); }
+  if (complete) { keepSumsSoon(); rememberPicture(); keepPictureSoon(); }
   // A short list shown from its kept sums: its single results are brought into memory afterwards, so that a tile can
   // name the places and an edit finds them.
   if (complete && countedJobs.length <= calculations.resultsKeptInMemory) calculations.bringIntoMemory(countedJobs.map((job) => calculations.keyOf(job)));
@@ -734,7 +752,7 @@ function renderLegend() {
   if (!tileValues) {
     note.textContent = !state.places.length ? "Choose a place to colour the map. " : !wanted ? (heldBack ? "Not calculated: see the note under Places." : "Every place has weight 0.") : !shares ? "No hour counts: give a daypart hours and a weight." : "Calculating…";
     if (!state.places.length) note.innerHTML = "Choose a place to colour the map. <span class=\"swatch\" style=\"background:" + settings.notCalculatedYetColour + "\"></span> the tiles, without travel times yet.";
-    if (pictureOfLastVisit()) note.textContent = "These are the colours of your last visit. The travel times behind them follow in a moment.";
+    if (pictureOfLastVisit()) note.textContent = (lastPicture.isRecent ? "These are the colours from a moment ago." : "These are the colours of your last visit.") + " The travel times behind them follow in a moment.";
     if (note.textContent === "Calculating…") note.innerHTML = "Calculating… <span class=\"swatch\" style=\"background:" + settings.notCalculatedYetColour + "\"></span> not calculated yet.";
     return;
   }
@@ -1176,7 +1194,7 @@ function setUpLists() {
   };
   element("heldBackButton").onclick = () => { heldBack = false; placesChanged(); };
   element("meetingButton").onclick = () => { state.direction = "from"; switchesChanged(); };
-  element("storedDelete").onclick = async () => { sumKept = pictureKeptAs = ""; clearTimeout(pictureTimer); stopPreparation(); if (store) await store.clear(); updatePreparation(); };
+  element("storedDelete").onclick = async () => { sumKept = pictureKeptAs = ""; clearTimeout(pictureTimer); recentPictures.clear(); stopPreparation(); if (store) await store.clear(); updatePreparation(); };
   element("preparationButton").onclick = () => {
     if (preparationView().offer) preparationAsked = true; else { preparationPaused = !preparationPaused; calculations.setBackgroundPaused(preparationPaused); }
     updatePreparation();
@@ -1205,7 +1223,7 @@ function renderMarkers() {
   mapView.setMarkerColour(settings.markerColour);
   mapView.setPlaceOutlines(state.places.map((place) => outlineOf(tiles.levels[0], place.tile)));
 }
-function placesChanged() { heldBack = false; foregroundComplete = false; persist(); renderPlaces(); renderLists(); renderMarkers(); updatePreparation(); refreshValues(); }
+function placesChanged() { heldBack = false; foregroundComplete = false; persist(); showRecentPicture(); renderPlaces(); renderLists(); renderMarkers(); updatePreparation(); refreshValues(); }
 
 // ---------------------------------------------------------------------------------------------------------------------
 // The other views of a saved list, prepared in the background: every direction, kind of day and ticket setting that the
@@ -1521,7 +1539,7 @@ function renderFilter() {
   slider.oninput = () => { const chosen = filterChoices()[Number(slider.value)]; state.filterMinutes = Number(slider.value) >= Number(slider.max) ? 0 : chosen; persist(); renderFilter(); drawHexagons(true); };
 }
 // Complete sums that are still waiting to be kept are kept before the view changes: the visitor may well come back to them.
-function switchesChanged() { keepSumsNow(); foregroundComplete = false; persist(); renderSwitches(); renderLists(); refreshValues(); }
+function switchesChanged() { keepSumsNow(); foregroundComplete = false; persist(); showRecentPicture(); renderSwitches(); renderLists(); refreshValues(); }
 
 function renderDayparts() {
   const bar = element("daypartBar"); bar.textContent = "";

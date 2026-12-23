@@ -96,6 +96,7 @@ export const settings = {
   // has looked at.
   resultStorageName: "germany-travel-times-results-v1",
   resultStorageMegabytes: 600,
+  recentPictures: 4,                                 // the colours of so many views are held in memory, one byte per tile each, to be shown at once when the visitor goes back
   millisecondsBeforePictureIsKept: 1000,             // how long a complete view must stand before its colours are kept for the next visit
   resultFormat: 3,                                   // raise when the stored files change their layout
   keptSumToleranceMinutes: 1,
