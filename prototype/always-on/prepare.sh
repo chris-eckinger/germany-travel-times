@@ -79,9 +79,10 @@ sets_of_site() {
   for key in $keys; do rm -rf "../set-$key" "../set-$key-files"; mkdir -p "../set-$key" "../set-$key-files"
     node --max-old-space-size=9000 "$here/set_dump.mjs" "$site" "$key" "$work/set-$key" "$days"; ./build "../set-$key" part.i4 "../set-$key-files" 0
     node --max-old-space-size=6000 "$here/set_site_files.mjs" "$work/set-$key-files" "$work/set-$key" "$site" "$key" "$days"; done
+  node "$here/split_walks.mjs" "$site"                                  # the walks into files of their own
 }
 # Other programs than last time in this folder: what they made is made again (export, cut and marks stay).
-state=$(cat "$here"/{build.cpp,packed.h,places.h,seeds.patch,part.mjs,compare_large.mjs,reference.c,wide_engine.py,tilesplit.py,site_files.mjs,set_dump.mjs,set_site_files.mjs} "$here/../../engine/engine.c" | sha256sum | cut -c1-16)
+state=$(cat "$here"/{build.cpp,packed.h,places.h,seeds.patch,part.mjs,compare_large.mjs,reference.c,wide_engine.py,tilesplit.py,site_files.mjs,set_dump.mjs,set_site_files.mjs,split_walks.mjs} "$here/../../web/regions.js" "$here/../../engine/engine.c" | sha256sum | cut -c1-16)
 [ "$(cat "$work/state" 2>/dev/null)" = "$state" ] || { rm -f "$work"/done-{programs,files,compare,site,sets}; echo "$state" > "$work/state"; }
 step programs programs; step export export_all; step cut cut_regions; step marks find_marks; step files write_files
 if [ "${COMPARE_LAST:-}" = yes ]; then step site place_files; step sets sets_of_site; say "the files are in $site, not compared yet"; step compare compare

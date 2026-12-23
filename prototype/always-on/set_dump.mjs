@@ -33,12 +33,16 @@ for (const kind of kindList.split(",")) {
   write("trip_first_station", Int32Array, trips.map((trip) => first[trip] - begin)); write("trip_start_time", Int32Array, trips.map((trip) => all.trip_start_time[trip])); write("trip_hops", Uint16Array, trips.map((trip) => lengths[trip])); write("trip_mode", Uint8Array, trips.map((trip) => all.trip_mode[trip]));
   const some = (values, change = (value) => value) => { const picked = new values.constructor(wanted.length); for (let at = 0; at < wanted.length; at++) picked[at] = change(values[wanted[at]]); return picked; };
   write("hop_arrival_station", Int32Array, some(all.hop_arrival_station, (station) => station - begin)); write("hop_ride", Uint16Array, some(all.hop_ride)); write("hop_dwell", Uint16Array, some(all.hop_dwell)); write("hop_flags", Uint8Array, some(all.hop_flags));
+  // The same rides with the D-Ticket: only who may get on and off differs. Written where at least one ride of the set counts with it.
+  const withTicket = {}; await (await C.openJoinedTimetable(countries, manifest.days[kind].file.file, kind, canonical, "deutschlandticket")).fill((name, type, length) => { withTicket[name] = new type(length); return () => withTicket[name]; });
+  if (withTicket.hop_flags.length !== all.hop_flags.length) throw new Error("the timetable has other rides with the ticket");
+  const flags = some(withTicket.hop_flags), counted = flags.reduce((sum, one) => sum + (one ? 1 : 0), 0); if (counted) save(`${kind}-ticket/hop_flags.Uint8Array`, flags);
   for (let at = 0; at < wanted.length; at++) newHop.set(wanted[at], at);
   for (const [places, values, move] of [["mismatch_hop", "mismatch_station", begin], ["long_ride_hop", "long_ride_seconds", 0], ["long_dwell_hop", "long_dwell_seconds", 0]]) {
     const chosen = Array.from(lists[places] || [], (hop, at) => [newHop.get(hop), (lists[values][at]) - move]).filter(([hop]) => hop !== undefined);
     write(places, Int32Array, chosen.map(([hop]) => hop)); write(values, Int32Array, chosen.map(([, value]) => value));
   }
-  console.log(key, kind, trips.length, "trips", wanted.length, "rides");
+  console.log(key, kind, trips.length, "trips", wanted.length, "rides", counted, "with the ticket");
 }
 // Regions: what rides and walks connect stays together; a small piece goes with the nearest large one.
 const sizes = new Map(); for (let station = 0; station < count; station++) sizes.set(find(station), (sizes.get(find(station)) || 0) + 1);
