@@ -1,7 +1,7 @@
 #!/bin/bash
 # All files of the new page's map for a finished site, with its additional sets (Paris and Lyon), and a list of what the sets add:
 #   prototype/files_with_sets.sh <checkout of the new page> <site folder> <empty target folder>
-# <checkout>: the branch of the new page with additional-sets-new-page-after-ticket.patch in it.
+# <checkout>: the branch of the new page with new-page-2-additional-sets.patch in it (and new-page-1-ticket.patch before it).
 # <site folder>: the final site, after prepare.sh of the always-on timetables, whose last step makes the sets' files for the search.
 # Needs Node and up to 9 GB of memory; about a minute and a half with 19 countries. After it: pack_trial.py <site folder> <target folder> <trial folder> --other-days
 set -euo pipefail

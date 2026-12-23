@@ -1,12 +1,13 @@
 diff --git a/checks/README.md b/checks/README.md
-index 47d3d502..7f33fb73 100644
+index 4012d30a..38efec73 100644
 --- a/checks/README.md
 +++ b/checks/README.md
-@@ -50,6 +50,7 @@ sh engine/build.sh
- | `python3 -I checks/additional_set_whole.py <site with a set> <folder>`, then `additional_set.mjs <folder> <results> whole\|rule <kind> coarse\|fine` and `… compare …` | The same for a real set: country and set merged in Python, without the page's code, against what the page puts together. The merged country may not be published | 1 minute, then 1-3 minutes each |
- | `node checks/site/additional_set_check.js <stand-in> [laptop\|phone]` | One box for both, licence and credits apart, every file of the set missing or broken, names of kept results, small tiles while the page runs | about 5 minutes a size |
- | `node checks/site/kept_searches_check.js [chromium\|firefox\|webkit]` | The store for finished searches: every byte back, limit, oldest first, old versions, damaged entries, two tabs at once, clearing during a write, no storage, no room. |
+@@ -55,6 +55,8 @@ sh engine/build.sh
+ | `node checks/site/failed_files_check.js <site folder>` | Files that do not arrive on the page by regions: told in plain words, and "Try again" finishes the work. |
+ | `node checks/site/region_expiry_check.js <site folder>` | The page by regions: a country whose last day (`shown_until`) has passed is covered, cannot be chosen, and its places wait. |
+ | `node checks/site/switch_check.js <old site folder> <new site folder>` | That a visitor's places, lists, hours, switches and shared links survive the change from one page to the next at the same address, both ways; also “Try again” after a break in the connection. |
 +| `node checks/site/region_map_sets_check.js <folder with new/ and reference/> [laptop\|phone] [places] [views] [without]` | The region map with an additional set against today's search: every tile in view, 24 hours; also other kinds of day, long lists, and a file of the set that cannot be loaded (settings at the head of the file) |
++| `node checks/site/set_failure_check.js <folder above the packed page> <its folder> [laptop\|phone]` | A data file of an additional set fails while the page works: only the set drops out, the view and the places stay, and "Try again" brings it back; the whole site out of reach | two minutes |
  | `node checks/site/kept_region_map_check.js [chromium\|firefox\|webkit] [phone]` | The region map with kept searches, on the files of `docs/trial`: the same minutes in every tile as after a new search, no search loaded for a kept place, clearing, no storage, a storage that never answers. Prints times. |
  | `node checks/site/limit_check.js` | The page asks before it switches on more countries than a device probably holds | five minutes |
  | `node checks/countries_changes.mjs <site folder> [<country>,<country>,… …]` | Every station that several countries know has the change times of the country it lies in, whatever is switched on. Without a selection: each country alone, each two and all | under a minute |
@@ -94,6 +95,44 @@ index 00000000..8db2cae0
 +  if (errors.length) { passed = false; console.log("ERRORS", errors.slice(0, 5)); }
 +  await browser.close(); server.kill(); console.log(passed ? `PASSED: ${compared} values, none different` : "FAILED"); process.exit(passed ? 0 : 1);
 +})().catch((error) => { console.log("FAILED", String(error.stack || error).slice(0, 900)); process.exit(1); });
+diff --git a/checks/site/set_failure_check.js b/checks/site/set_failure_check.js
+new file mode 100644
+index 00000000..b911f501
+--- /dev/null
++++ b/checks/site/set_failure_check.js
+@@ -0,0 +1,32 @@
++// A data file of an additional set that fails while the page works: only the set drops out, the rest is calculated, and the page says so.
++//     node checks/site/set_failure_check.js <packed page of pack_trial.py, its folder above> <folder of the page in it> [laptop|phone]
++// Every kind of file, with a place in Paris and one in Berlin. Then "Try again" with the file back, and the case that the site no longer answers: then the page must not load itself again.
++const { chromium, devices } = require("playwright"), { address, serve } = require("./serve.js");
++const [root, folder, size = "laptop"] = process.argv.slice(2);
++(async () => {
++  const server = await serve(root), browser = await chromium.launch(); let passed = true;
++  const check = (name, isRight, facts) => { if (!isRight) passed = false; console.log((isRight ? "ok      " : "FAILED  ") + name + ": " + JSON.stringify(facts)); };
++  const cases = [["walks at large tiles", /set-paris-lyon-a\./], ["walks at small tiles", /set-paris-lyon-83/], ["order of the stops", /set-paris-lyon-order/], ["timetable", /regions-set-paris-lyon-0/], ["regions of the stops", /regions-set-paris-lyon-stations/], ["names of the stops", /countries\/set-paris-lyon-stations\./], ["the whole site", /set-paris-lyon|manifest\.json/]];
++  for (const [place, center] of [["Paris", [2.347, 48.8586]], ["Berlin", [13.369, 52.525]]]) for (const [name, file] of cases) {
++    if (place === "Berlin" && name !== "order of the stops" && name !== "timetable") continue;
++    const context = await browser.newContext(size === "phone" ? devices["Pixel 7"] : { viewport: { width: 1300, height: 850 } }), page = await context.newPage(); let isBroken = name !== "the whole site", loads = 0; const errors = [];
++    page.on("pageerror", (error) => errors.push(error.message)); page.on("load", () => loads++);
++    await context.route((url) => url.href.startsWith(address) && file.test(url.pathname), (route) => (isBroken ? (name === "the whole site" ? route.abort() : route.fulfill({ status: 404, body: "" })) : route.continue()));
++    const ready = () => page.waitForFunction(() => globalThis.germanyTravelTimes && germanyTravelTimes.regionMap, null, { timeout: 60000 });
++    const finished = async (seconds, wanted) => { for (const end = Date.now() + 1000 * seconds; Date.now() < end; await page.waitForTimeout(250)) { const now = await look().catch(() => null); if (now && wanted(now)) return now; } return look().catch((error) => ({ error: error.message })); };
++    const look = () => page.evaluate(() => { const { regionMap, map, state, countries } = germanyTravelTimes, center = map.getCenter(); return { isDone: regionMap.state.isDone && regionMap.isComplete() && regionMap.state.finished.length > 0, failure: regionMap.state.failure.slice(0, 60), sets: countries().sets.map((set) => set.key).join(), places: state.places.length, note: document.querySelector("#startNote").hidden ? "" : document.querySelector("#startNote").textContent, center: [center.lng, center.lat, map.getZoom()].map((one) => Number(one.toFixed(3))) }; });
++    await page.goto(address + folder + "/"); await ready(); await page.evaluate((view) => germanyTravelTimes.map.jumpTo(view), { center, zoom: 9.5 }); await page.waitForTimeout(2500);
++    const before = await look(); if (name === "the whole site") isBroken = true;
++    const box = await page.locator(".maplibregl-canvas").first().boundingBox(); await page.mouse.click(box.x + box.width * 0.6, box.y + box.height * 0.45); await page.waitForTimeout(1000);
++    const start = Date.now(); await page.locator("#addPlaceButton").click();
++    if (name === "the whole site") {
++      const now = await finished(90, (one) => one.failure && one.note); check("a file of the set fails and the site does not answer: the page stays and says so", loads === 1 && now.note.length > 20 && now.places === 1, { loads, ...now }); isBroken = false; await page.locator("#tryAgain").click(); const later = await finished(60, (one) => one.isDone); check("        Try again with the site back: finished, with the set", later.isDone && !later.failure && later.sets === "paris-lyon", later); await context.close(); continue;
++    }
++    if (name === "names of the stops") { const now = await finished(60, (one) => one.isDone); await page.waitForTimeout(3000); check("Paris, names of the stops: only names, so the set stays and is calculated", now.isDone && now.sets === "paris-lyon" && loads === 1 && !now.failure && !errors.length, { loads, sets: now.sets, errors }); await context.close(); continue; }
++    const now = await finished(60, (one) => one.isDone && loads > 1), sameView = now.center && now.center.every((one, at) => Math.abs(one - before.center[at]) < 0.02);
++    check(`${place}, ${name}: goes on without the set`, now.isDone && !now.failure && now.sets === "" && now.places === 1 && /Paris and Lyon could not be loaded/.test(now.note) && loads === 2 && sameView && !errors.length, { seconds: (Date.now() - start) / 1000, loads, sameView, ...now, errors });
++    if (place === "Paris") { isBroken = false; await page.locator("#tryAgain").click(); await page.waitForEvent("load").catch(() => {}); await ready(); const again = await finished(60, (one) => one.isDone && loads === 3); check("        Try again with the file back: the set is there again", again.isDone && again.sets === "paris-lyon" && !again.note, { loads, sets: again.sets, note: again.note }); }
++    await context.close();
++  }
++  await browser.close(); server.kill(); console.log(passed ? "PASSED" : "FAILED"); process.exit(passed ? 0 : 1);
++})().catch((error) => { console.log("FAILED", error.message); process.exit(1); });
 diff --git a/prototype/README.md b/prototype/README.md
 index ae6e3d71..7bce24f0 100644
 --- a/prototype/README.md
@@ -257,7 +296,7 @@ index 9dc87270..4a2c6e50 100644
  files = [path for path in target.rglob("*") if path.is_file()]
  print(f"{len(files)} files, {sum(path.stat().st_size for path in files) / 1e6:.1f} MB, regions {index['mark']}, {index['tiles']} tiles; modules: {' '.join(sorted(used))}")
 diff --git a/web/README.md b/web/README.md
-index c0eeea60..18d0eecd 100644
+index 15eaf24c..961e89d3 100644
 --- a/web/README.md
 +++ b/web/README.md
 @@ -38,6 +38,7 @@ Data file names carry a content hash. The page reads `manifest.json` afresh on e
@@ -266,57 +305,32 @@ index c0eeea60..18d0eecd 100644
  | `listmap.js`, `listwork.js` | Long lists on the region map: above 12 places (6 on phones) only sums per tile are kept. The first is the page's half, the second the tile worker's. Needs the kept lists of the search by regions |
 +| `regionsets.js` | Additional sets (Paris and Lyon) on the region map: opens their files and joins their stops and walks with the general ones in the browser. If a file of a set is missing or made for other files, the map goes on without the set and the page says so |
  | `keptsearches.js` | The store for finished searches of the region map (`regionmap.js`): each place's packed times at all stations, about 10 MB, exact. At most 600 MB (200 on phones, and never more than half of what the browser still gives), used longest ago goes first, other versions are removed at the start, several tabs at once are fine. |
+ | `keptpicture.js` | The colours of the map as it stood last, one entry of 20 to 50 KB in the store of `keptsearches.js`: at the next visit they stand on the map until the values are there. Shown only for exactly the same places, weights, day, direction and filter. |
  | `lists.json` | The prestored lists of places: per list a name, per place a name, the station it stands for and that station's coordinates (weight optional, 1 when absent). The page takes the tile that contains the point, so the file holds no station numbers and survives a new timetable. |
- | `worker.js` | The WebAssembly engine: loads the tables of one kind of day, runs a calculation, returns 24 hourly minutes per tile. The page may run several of these workers side by side. |
-diff --git a/web/countries.js b/web/countries.js
-index 14186f09..1d4861b5 100644
---- a/web/countries.js
-+++ b/web/countries.js
-@@ -120,7 +120,7 @@ export function describeCountries(index, keys, manifest, isFine) {
-   const offsets = { [HOME]: 0 };
-   let stationCount = manifest.stations.count;
-   const parts = chosen.map((key) => { const country = index.countries[key], offset = stationCount; offsets[key] = offset; stationCount += country.stations.count; return { key, offset, stationCount: country.stations.count, stations: country.stations.file, footpaths: country.footpaths.file, days: country.days, tiles: country.tiles, isFine: typeof isFine === "function" ? Boolean(isFine(key)) : isFine }; });
--  const sets = index.sets.filter((set) => set.country in offsets && !index.setsLeftOut.has(set.key)).map((set) => { const offset = stationCount; stationCount += set.stations.count; return { key: set.key, country: set.country, offset, stationCount: set.stations.count, stations: set.stations.file, footpaths: set.footpaths ? set.footpaths.file : null, days: set.days, walks: set.walks, version: set.version }; });
-+  const sets = index.sets.filter((set) => set.country in offsets && !index.setsLeftOut.has(set.key)).map((set) => { const offset = stationCount; stationCount += set.stations.count; return { key: set.key, country: set.country, offset, stationCount: set.stations.count, stations: set.stations.file, footpaths: set.footpaths ? set.footpaths.file : null, between: set.between ? set.between.file : null, days: set.days, walks: set.walks, version: set.version }; });
-   const feeds = [...parts, ...sets];                 // everything with stations and trips of its own; only parts have tiles
-   const areFine = parts.every((part) => part.isFine), areCoarse = !parts.some((part) => part.isFine);
-   const links = index.links.filter((link) => link.countries.every((key) => key in offsets)).map((link) => Object.assign({}, link, { firstOffset: offsets[link.countries[0]], secondOffset: offsets[link.countries[1]] }));
-@@ -224,11 +224,17 @@ export async function loadJoinedFootpaths(countries, homeFile, canonical) {
-     const container = await containerOf(link.footpaths), from = await unpackStream(container, "source"), to = await unpackStream(container, "target"), seconds = await unpackStream(container, "seconds");
-     sources.push((use) => { for (let at = 0; at < from.length; at++) use(stationOfLink(link, canonical, from[at]), stationOfLink(link, canonical, to[at]), seconds[at]); });
-   }
--  // Between a set and its country, and between two sets of one country, no file may hold the walks: they are worked out here.
-+  // Between a set and its country the set brings the real walks in a file of its own (each once, for both ways). Without that file,
-+  // between two sets of one country, and inside a set without footpaths, they are worked out here from the positions.
-   const positionsOf = async (feed) => { const container = await ofFeed(feed, containerOf(feed.stations)); return ofFeed(feed, Promise.all(["latitude_e7", "longitude_e7"].map((name) => unpackStream(container, name)))); };
-   for (const [number, set] of countries.sets.entries()) {
--    const own = await positionsOf(set), others = [countries.parts.find((part) => part.key === set.country), ...countries.sets.slice(0, number).filter((other) => other.country === set.country)];
-+    const part = countries.parts.find((part) => part.key === set.country), others = [...(set.between ? [] : [part]), ...countries.sets.slice(0, number).filter((other) => other.country === set.country)];
-     if (!set.footpaths) others.push(set);
-+    if (set.between) {
-+      const container = await ofFeed(set, containerOf(set.between)), [offsets, targets, seconds] = await ofFeed(set, Promise.all(["footpath_offsets", "footpath_targets", "footpath_seconds"].map((name) => unpackStream(container, name))));
-+      sources.push((use) => { for (let stop = 0; stop + 1 < offsets.length; stop++) for (let at = offsets[stop]; at < offsets[stop + 1]; at++) { const one = canonical[set.offset + stop], two = canonical[part.offset + targets[at]]; use(one, two, seconds[at]); use(two, one, seconds[at]); } });
-+    }
-+    const own = others.length ? await positionsOf(set) : null;
-     for (const other of others) {
-       const walks = walksBetween(own, other === set ? own : await positionsOf(other));
-       sources.push((use) => { for (const [from, to, walk] of walks) { const one = canonical[set.offset + from], two = canonical[other.offset + to]; use(one, two, walk); if (other !== set) use(two, one, walk); } });
 diff --git a/web/main.js b/web/main.js
-index 45f9b14f..80f04b00 100644
+index 758f3e50..817ca8cf 100644
 --- a/web/main.js
 +++ b/web/main.js
 @@ -5,7 +5,7 @@ import { DOWNLOAD_FAILED, downloadJson, loadManifest, onTrickling } from "./data
- import { loadCountryIndex, countryAt, loadOutlinesAt, describeCountries, loadCanonicalStations, areApart, countriesApart, groupOfStations } from "./countries.js";
+ import { loadCountryIndex, expiredCountries, countryAt, loadOutlinesAt, describeCountries, loadCanonicalStations, countriesApart, groupOfStations } from "./countries.js";
  import { hourShares, minutesOfTile, colourOf, colourNumbersOf, COLOUR_LIST as ALL_COLOURS, FIELD_ENDS, COLOUR_RANGES, minutesText, NO_CONNECTION_COLOUR } from "./combine.js";
  import { createRegionMap, isPhoneDevice } from "./regionmap.js";
 -import { loadRegions } from "./regions.js";
-+import { openRegions } from "./regionsets.js";
++import { openRegions, setsInFailure, startWithoutSets, takeStartWithout } from "./regionsets.js";
  import { createMapView, CREDITS, GERMAN_CREDITS } from "./mapview.js";
  import { search, loadStations } from "./search.js";
  import { KNOWN_GAPS, TICKET_COUNTRIES } from "./coverage.js";
-@@ -1003,8 +1003,10 @@ let pageTrickles = false;
+@@ -1063,11 +1063,18 @@ function showFailure(error) {
+ }
+ // While everything only trickles in, the page says so and goes on loading.
+ let pageTrickles = false;
++let startedAgain = null;                         // when the page has just started again without a set: { keys, view }
++let startingAgain = null;                        // the attempt to do so, once in the life of the page
  function renderStartNote() {
-   if (regionMap && regionMap.state.failure) { showFailure("The calculation stopped: ", regionMap.state.failure); return; }
++  const failed = regionMap && regionMap.state.failure ? setsInFailure(countryIndex, regionMap.state.failure) : [];
++  if (failed.length && !startingAgain) { persist(); const { lng, lat } = mapView.map.getCenter(); startingAgain = startWithoutSets(countryIndex, failed, { center: [lng, lat], zoom: mapView.map.getZoom() }).then((isStarting) => { if (!isStarting) { startingAgain = "not possible"; renderStartNote(); } }); }
++  if (failed.length && startingAgain !== "not possible") return;
+   if (regionMap && regionMap.state.failure) { showFailure(regionMap.state.failure); const again = tryAgainButton(); again.id = "tryAgain"; again.className = ""; document.getElementById("tryAgain").replaceWith(again); return; }
    const isSlow = pageTrickles || Boolean(regionMap && regionMap.state.isTrickling);
 -  showStartNote(isSlow ? "The connection is very slow at the moment. The page goes on loading." : "");
 -  if (isSlow) addTryAgain();
@@ -327,7 +341,34 @@ index 45f9b14f..80f04b00 100644
  }
  function addTryAgain() {
    const button = document.createElement("button");
-@@ -1066,7 +1068,7 @@ async function start() {
+@@ -1086,7 +1093,7 @@ function tryAgainButton() {
+ // Start
+ 
+ async function start() {
+-  readTrials();
++  readTrials(); startedAgain = takeStartWithout();
+   // The sizes in the settings are those of the tiles outside towns; the small ones are smaller by the square root of 7.
+   settings.tileInnerRadiusMetres /= Math.sqrt(7); settings.tileOuterRadiusMetres /= Math.sqrt(7);
+   element("panelHeader").onclick = () => { const collapsed = element("panel").classList.toggle("collapsed"); element("panelHeader").setAttribute("aria-expanded", String(!collapsed)); };
+@@ -1114,7 +1121,8 @@ async function start() {
+   // The map opens where the places are, or on all countries, so that the first tiles loaded are those in view.
+   mapView.map.setMinZoom(settings.leastZoom);
+   const places = keptPlacePoints(true);
+-  if (places.length) mapView.map.fitBounds(boundsAround(places), { padding: 80, maxZoom: 9, duration: 0 }); else showAllCountries();
++  if (startedAgain && startedAgain.view) mapView.map.jumpTo(startedAgain.view);
++  else if (places.length) mapView.map.fitBounds(boundsAround(places), { padding: 80, maxZoom: 9, duration: 0 }); else showAllCountries();
+   // Until the tiles are there, the countries show as rough grey shapes.
+   let shapes = null;
+   const showShapes = (countryState) => mapView.showOverview(shapes, Object.fromEntries(Object.keys(shapes).map((key) => [key, countryState])));
+@@ -1124,6 +1132,7 @@ async function start() {
+   const described = loadManifest().then(async (loaded) => {
+     manifest = loaded; countryIndex = await loadCountryIndex(manifest, true);
+     if (!countryIndex) throw new Error("The list of countries could not be loaded.");
++    if (startedAgain) for (const key of startedAgain.keys) countryIndex.setsLeftOut.add(key);
+     countries = describeCountries(countryIndex, Object.keys(countryIndex.countries), manifest, true);
+   });
+   described.catch(() => { /* told below */ });
+@@ -1136,7 +1145,7 @@ async function start() {
  
    const made = await createRegionMap({
      mapView, isPhone: isPhoneDevice(),
@@ -336,8 +377,17 @@ index 45f9b14f..80f04b00 100644
      onChange(what) {
        if (!regionMap) return;
        if (what === "tiles") { drawSoon(); return; }
+@@ -1160,7 +1169,7 @@ async function start() {
+   const linked = linkInAddress(), listsLoaded = loadPrestoredLists().catch(() => { /* the page works without them */ });
+   if (linked) {
+     await listsLoaded;
+-    if (openLinkedList(linked)) { persist(); renderSwitches(); renderDayparts(); renderPlaces(); renderMarkers(); if (state.places.length) mapView.map.fitBounds(placesBounds(), { padding: 80, maxZoom: 9, duration: 0 }); }
++    if (openLinkedList(linked)) { persist(); renderSwitches(); renderDayparts(); renderPlaces(); renderMarkers(); if (state.places.length && !startedAgain) mapView.map.fitBounds(placesBounds(), { padding: 80, maxZoom: 9, duration: 0 }); }
+   }
+   addressFollows = true; renderLists();
+   listsLoaded.then(() => renderLists());
 diff --git a/web/regionmap.js b/web/regionmap.js
-index bcd18272..6b97d9c6 100644
+index 9bfdce7a..65b4cf68 100644
 --- a/web/regionmap.js
 +++ b/web/regionmap.js
 @@ -10,6 +10,7 @@ import { settings } from "./settings.js";
@@ -348,7 +398,7 @@ index bcd18272..6b97d9c6 100644
  import { fetchDataFile, downloadJson, numbersOfSteps, readContainerDirectory, release, unpackStream, usualSpeed } from "./data.js";
  import { mercatorHeight } from "./tiles.js";
  import { openKeptSearches } from "./keptsearches.js";
-@@ -26,16 +27,17 @@ const classesOfLevel = (level) => CLASSES.slice(0, level - 6);
+@@ -27,16 +28,17 @@ const classesOfLevel = (level) => CLASSES.slice(0, level - 6);
  // A phone: a touch screen of phone width, or a device that reports 4 GB of memory or less.
  export const isPhoneDevice = () => Boolean((globalThis.matchMedia && matchMedia("(pointer: coarse) and (max-width: 700px)").matches) || (navigator.deviceMemory && navigator.deviceMemory <= 4));
  
@@ -368,8 +418,8 @@ index bcd18272..6b97d9c6 100644
 +  index.regions.forEach(placeRegion);
    const regionOfCell = new Map(index.regions.map((region, number) => [region.cell, number]));
    const state = { failure: "", searchSeconds: [], searching: null, waitingSearches: 0, finished: [], isDone: false, marks: { movedAt: 0, settled: [], paints: [] } };
-   const fail = (text) => { if (!state.failure) { state.failure = String(text); onChange("failed"); } };
-@@ -82,7 +84,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+   const fail = (text) => { if (!state.failure) { state.failure = String(text); console.error(state.failure); onChange("failed"); } };
+@@ -83,7 +85,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
      parentText: (tile) => cellOf(tile, 8),
      isHome: (tile) => { const { positions, kinds } = shapeAt(regionOf(tile)); return Boolean(kinds[findIn(positions, positionOf(tile))] & 2); },
      residents: (tile) => { const place = placeOf(tile); return place ? place.chunk.geometry.population[place.at] : null; },
@@ -378,7 +428,7 @@ index bcd18272..6b97d9c6 100644
    };
    // A cell of resolution 9 can lie just outside the resolution 3 cell of its point's own parent: the regions around are loaded with it.
    const neighbours = (region) => h3.gridDisk(index.regions[region].cell, 1).map((cell) => regionOfCell.get(cell)).filter((number) => number !== undefined && number !== region && index.regions[number].tiles);
-@@ -124,14 +126,32 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+@@ -125,14 +127,32 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
    // With the D-Ticket some regions abroad have further walks and so need the stations of more regions.
    const isTicket = (job) => Boolean(job && job.ticketMode === "deutschlandticket"), isTicketShown = () => isTicket([...target.values()][0]);
    const needsOf = (region, job) => (isTicket(job) && index.regions[region].ticket || index.regions[region]).needs || [];
@@ -415,7 +465,7 @@ index bcd18272..6b97d9c6 100644
      for (let station = 0; station < parts.length; station++) numberInPart[station] = inPart[parts[station]]++;
      const partsOf = index.regions.map(({ firstStation, stations }) => { const found = new Set(); for (let station = firstStation; station < firstStation + stations; station++) found.add(parts[order[station]]); return [...found]; });
      waitsFor = [null, { ticketMode: "deutschlandticket" }].map((job) => index.regions.map((region, number) => [...new Set(needsOf(number, job).flatMap((need) => partsOf[need]))])); partOfStation = parts;
-@@ -148,7 +168,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+@@ -150,7 +170,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
      const wanted = searchFor, regions = await stationsReady(); if (searchFor !== wanted || search) return search;
      const worker = search = new Worker(new URL("regionsearch.js", import.meta.url), { type: "module" }), { yesterday = job.kindOfDay, tomorrow = job.kindOfDay } = settings.daysAround[job.kindOfDay] || {};
      worker.onmessage = ({ data }) => { if (worker === search) fromSearch(data); }; worker.onerror = (event) => fail(event.message || "the search stopped");
@@ -424,16 +474,16 @@ index bcd18272..6b97d9c6 100644
      return worker;
    }
    function endSearch() { clearTimeout(idleTimer); lists.forget(); if (search) search.terminate(); search = null; searchFor = ""; if (state.searching) { state.searching.raw = []; state.searching.packed = []; state.searching.isBegun = false; state.searching = null; } }
-@@ -250,7 +270,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+@@ -252,7 +272,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
    // Whatever a search depends on is in the two marks: tiles, stations and walks in the one, timetables and change times in the other.
    let kept = null, keptOpening = null, clears = 0;
    let keptVersion = ""; const waitingForKept = new Map();
--  const openKept = () => keptOpening || (keptOpening = loadingRegions().then((regions) => { keptVersion = [index.mark || "", regions ? regions.mark : "", index.regions.length].join("_"); kept = openKeptSearches({ version: keptVersion, megabytes: limits.keptMegabytes }); kept.setInUse(target.keys()); return kept; }));
-+  const openKept = () => keptOpening || (keptOpening = loadingRegions().then((regions) => { keptVersion = [index.mark || "", regions ? regions.mark : "", ...(regions && regions.sets || []).map((set) => set.mark), ...tileSets.map((set) => set.mark), index.regions.length].join("_"); kept = openKeptSearches({ version: keptVersion, megabytes: limits.keptMegabytes }); kept.setInUse(target.keys()); return kept; }));
-   // A new place: what was kept of it, or else a search. The store gets 0.8 s; if it answers later, whichever is there first is taken.
-   // Places asked for together are worked out together, tile by tile: so their first tiles are complete soon.
-   let lookingUp = 0;
-@@ -277,7 +297,8 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+-  const openKept = () => keptOpening || (keptOpening = loadingRegions().then((regions) => { keptVersion = [index.mark || "", regions ? regions.mark : "", index.regions.length].join("_"); kept = openKeptSearches({ version: keptVersion, megabytes: limits.keptMegabytes }); kept.setInUse(target.keys()); keeper = openKeptPicture(kept); return kept; }));
++  const openKept = () => keptOpening || (keptOpening = loadingRegions().then((regions) => { keptVersion = [index.mark || "", regions ? regions.mark : "", ...(regions && regions.sets || []).map((set) => set.mark), ...tileSets.map((set) => set.mark), index.regions.length].join("_"); kept = openKeptSearches({ version: keptVersion, megabytes: limits.keptMegabytes }); kept.setInUse(target.keys()); keeper = openKeptPicture(kept); return kept; }));
+   // The colours of the last visit (keptpicture.js). picture: what was read, painted where the values are not complete yet, for exactly the
+   // view and places it was made of; given up once everything is there.
+   let keeper = null, picture = null, pictureTimer = 0, keptAs = "";
+@@ -296,7 +316,8 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
    function keepSearch(one) { if (kept && one.clears === clears) kept.keep(one.key, one.packed, { position: one.position, isHome: one.isHome, access: one.access }); }
    const announcePlace = (one) => workers.forEach((worker, number) => worker.postMessage({ type: "place", place: one.identifier, position: one.position, direction: one.job.direction, isHome: one.isHome, worksOutWalks: number === one.identifier % workers.length }));
  
@@ -443,7 +493,7 @@ index bcd18272..6b97d9c6 100644
    async function accessArrived({ place, found }) {
      const one = byIdentifier(place); if (!one || one.isKept) return;
      if (!found) { fail("There is no tile at " + one.job.name); return; }
-@@ -391,7 +412,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+@@ -410,7 +431,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
    // Tiles that nothing in the timetables joins to all places get a colour of their own (shown.apartNumber) instead of that of a long
    // journey. shown.isApart(station) says it; a tile counts with its nearest station, one without any with the tile before it.
    let stationNames = null;
@@ -452,7 +502,7 @@ index bcd18272..6b97d9c6 100644
    function markApart(chunk, values) {
      const { firstStation } = chunk.geometry, first = firstStation.find((station) => station >= 0), groups = new Map(); if (first === undefined) return;
      const isApart = (station) => { const today = stationNames[station], group = shown.groupOf(today); if (!groups.has(group)) groups.set(group, shown.isApart(group)); return groups.get(group); };
-@@ -478,6 +499,8 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+@@ -498,6 +519,8 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
        const chunk = chunkOf(message.region, message.name);     // a worker can send tiles before they are asked for: it reads those of a place by itself
        message.positions = new Uint32Array(message.count); for (let tile = 0; tile < message.count; tile++) message.positions[tile] = positionOfId(message.high[tile], message.low[tile]);
        chunk.geometry = message; onChange("tiles"); if (!target.size) checkDone();
@@ -461,7 +511,7 @@ index bcd18272..6b97d9c6 100644
      } else if (message.type === "minutes") {
        const one = byIdentifier(message.place), held = chunks.get(message.region); if (!one || !held) return;
        for (const [name, minutes] of Object.entries(message.parts)) { const chunk = held[name]; if (!chunk || !chunk.asked.has(one.key)) continue; chunk.asked.delete(one.key); chunk.minutes.set(one.key, minutes); if (bringUpToDate(chunk)) onChange("values"); }
-@@ -499,6 +522,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+@@ -519,6 +542,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
    for (let number = 0; number < limits.workers; number++) {
      const worker = new Worker(new URL("tileworker.js", import.meta.url), { type: "module" }); worker.onmessage = (event) => receive(event.data, number); worker.onerror = (event) => fail(event.message || "a worker stopped");
      worker.postMessage({ type: "start", index, folder, engineFile: "tiles.wasm", unpackedMost: limits.unpacked, widestGap: settings.widestGapOnFootMetres, walkingKilometresPerHour: settings.walkingKilometresPerHour, detourFactor: settings.directWalkDetourFactor, noConnection: settings.noConnectionMinutes });
@@ -471,10 +521,10 @@ index bcd18272..6b97d9c6 100644
    return {
 diff --git a/web/regionsets.js b/web/regionsets.js
 new file mode 100644
-index 00000000..d21145a1
+index 00000000..ed64980c
 --- /dev/null
 +++ b/web/regionsets.js
-@@ -0,0 +1,71 @@
+@@ -0,0 +1,89 @@
 +// Additional sets on the region map (web/regionmap.js): timetables of a country under a licence of their own, such as Paris and Lyon.
 +// The general files are made as if the sets did not exist. A set brings files of its own, and only here, in the browser, all meet:
 +//   regions/set-<key>.json   { key, general, version, mark, mostTakenOff, coarse, order, regions: [{ cell, stations }], walks: { cell: { file, needs, classes } } }
@@ -496,6 +546,24 @@ index 00000000..d21145a1
 +  let countries = describe(), regions = await loadRegions(countries, manifest);
 +  if (!regions && countries.sets.length) { for (const { key } of countries.sets) leaveOut(key); countries = describe(); regions = await loadRegions(countries, manifest); }
 +  return regions && { ...regions, countries, tileSets: countries.sets.map((set) => ({ ...found.get(set.key), offset: set.offset })), setsLeftOut: [...countryIndex.setsLeftOut] };
++}
++
++// A file of a set that fails while the page works: by then its stops are part of everything, so the page starts once more without the set, with the
++// same view. Only for that one start: whoever loads the page again, or presses "Try again", gets the set again.
++const START_WITHOUT = "travel-times-start-without-sets";
++// What the start before this one left: { keys, view } or null.
++export function takeStartWithout() {
++  try { const kept = JSON.parse(sessionStorage.getItem(START_WITHOUT) || "null"); sessionStorage.removeItem(START_WITHOUT); return kept && Array.isArray(kept.keys) ? kept : null; } catch (error) { return null; }
++}
++// Whether a failure comes from a file of a set in use, by its name in the text.
++export const setsInFailure = (countryIndex, text) => (countryIndex ? countryIndex.sets : []).map(({ key }) => key).filter((key) => !countryIndex.setsLeftOut.has(key) && (text.includes("set-" + key) || text.includes("additional set could not be loaded: " + key)));
++// Resolves to false if the page cannot start again: the site does not answer (then it is the connection), or the browser keeps nothing for the next start.
++export async function startWithoutSets(countryIndex, keys, view) {
++  try {
++    const answer = await fetch(new URL("manifest.json", import.meta.url), { method: "HEAD", cache: "no-store", signal: AbortSignal.timeout(10000) }); if (!answer.ok) return false;
++    sessionStorage.setItem(START_WITHOUT, JSON.stringify({ keys: [...countryIndex.setsLeftOut, ...keys], view }));
++  } catch (error) { return false; }
++  location.reload(); return true;
 +}
 +
 +// Adds the sets to the index, in the page and in every worker alike.
@@ -547,7 +615,7 @@ index 00000000..d21145a1
 +  return { offsets, nearCounts, stations, seconds };
 +}
 diff --git a/web/tileworker.js b/web/tileworker.js
-index a3564216..b9b9261b 100644
+index b3641bee..8332b005 100644
 --- a/web/tileworker.js
 +++ b/web/tileworker.js
 @@ -2,6 +2,7 @@
@@ -558,15 +626,15 @@ index a3564216..b9b9261b 100644
  //      { type: "work", place, region, classes: ["a", ...], profiles: [{ region, counts, pairs } or { region, packed }, ...] }   of the regions in needs, in their order
  //          a region of profiles without its times: the worker still has them
  //          isTicket (in work, load, accessOf and listRegion): with the further walks tiles abroad have with the D-Ticket
-@@ -14,6 +15,7 @@ import { createListWork } from "./listwork.js";
- import { fetchDataFile, readContainerDirectory, release, unpackStream } from "./data.js";
+@@ -16,6 +17,7 @@ import { download, fetchDataFile, readContainerDirectory, release, unpackStream
  import { facesOf, middles, planeOf } from "./middles.js";
  import { openKeptSearches } from "./keptsearches.js";
+ import { openKeptPicture } from "./keptpicture.js";
 +import { joinSets, withSetWalks } from "./regionsets.js";
  const NEVER = 0x3fffffff, DAY_SECONDS = 86400, EARTH_RADIUS_METRES = 6371008.8;
  // The H3 library is no module; it is run as a plain script.
  let h3 = null;
-@@ -67,6 +69,18 @@ async function blockOf(region, name, isQuiet, isTicket) {
+@@ -70,6 +72,19 @@ async function blockOf(region, name, isQuiet, isTicket) {
    if (!isQuiet && !sent.has(region + name)) { sent.add(region + name); sendTiles(region, name, shape, block, needsOf(region, isTicket)); }
    return block;
  }
@@ -580,12 +648,13 @@ index a3564216..b9b9261b 100644
 +    release(block.offsets, block.stations, block.seconds); Object.assign(block, { offsets: joined.offsets, nearCounts: joined.nearCounts, stations: smallest(joined.stations), seconds: smallest(joined.seconds) });
 +    if (sent.has(region + name)) { const firstStation = nearestOf(region, block, needs); postMessage({ type: "nearest", region, name, firstStation }, [firstStation.buffer]); }
 +  });
-+  await block.joining; return block;
++  try { await block.joining; } catch (error) { block.joining = null; throw error; }                 // "Try again" asks for it afresh
++  return block;
 +}
  // With the D-Ticket some regions have further walks, in files of their own, and then need more stations. Their blocks stand beside the ordinary ones.
  const needsOf = (region, isTicket) => (isTicket && index.regions[region].ticket || index.regions[region]).needs;
  const blockName = (region, name, isTicket) => (isTicket && index.regions[region].ticket ? name + "+" : name);
-@@ -110,16 +124,19 @@ function joinWalks(near, far) {
+@@ -113,16 +128,19 @@ function joinWalks(near, far) {
    release(...Object.values(near), ...Object.values(far));
    return { offsets, nearCounts, stations: smallest(stations), seconds: smallest(seconds) };
  }
@@ -609,7 +678,7 @@ index a3564216..b9b9261b 100644
    postMessage({ type: "tiles", region, name, count, population, small, high, low, firstStation, drawn }, [firstStation.buffer, population.buffer, small.buffer, high.buffer, low.buffer, ...Object.values(drawn).flatMap((one) => [one.latitudeE7.buffer, one.longitudeE7.buffer])]);
  }
  
-@@ -206,7 +223,7 @@ async function joinProfiles(place, given) {
+@@ -209,7 +227,7 @@ async function joinProfiles(place, given) {
    return pieces;
  }
  async function work({ place: name, region, classes, profiles, isTicket }) {
@@ -618,7 +687,7 @@ index a3564216..b9b9261b 100644
    const pieces = await joinProfiles(name, profiles), stationCount = pieces.reduce((sum, { counts }) => sum + counts.length, 0), numberCount = pieces.reduce((sum, { pairs }) => sum + pairs.length, 0);
    engine.release_from(floor);
    const countsAt = room(4 * stationCount), pairsAt = room(4 * numberCount), states = room(32 * stationCount);
-@@ -224,7 +241,7 @@ async function work({ place: name, region, classes, profiles, isTicket }) {
+@@ -227,7 +245,7 @@ async function work({ place: name, region, classes, profiles, isTicket }) {
    });
    postMessage({ type: "minutes", place: name, region, parts }, Object.values(parts).map((part) => part.buffer));
  }
@@ -627,15 +696,15 @@ index a3564216..b9b9261b 100644
  let earlier = h3Ready;
  // Downloads begin at once; the calculations go one after the other.
  let kept = null;
-@@ -235,6 +252,7 @@ self.onmessage = (event) => { const { type, region, classes } = event.data;
-   if (type === "walks") { walksOf(event.data.place).resolve(event.data.walks); return; }
+@@ -239,6 +257,7 @@ self.onmessage = (event) => { const { type, region, classes } = event.data;
    if (type === "place" && event.data.worksOutWalks) { const { place, position, isHome } = event.data; engineReady.then(() => walksFrom(position, isHome)).then((walks) => { walksOf(place).resolve(walks); postMessage({ type: "walks", place, walks }); }, (error) => { walksOf(place).reject(error); postMessage({ type: "failed", text: String(error && error.message || error) }); }); }
+   if (type === "findPicture") { openKeptPicture(openKeptSearches({ version: event.data.version, megabytes: 0 })).read().then((found) => postMessage({ type: "picture", found }, found ? [found.colours.buffer] : [])); return; }
    if (type === "findKept") { const { name, version } = event.data; kept = kept || openKeptSearches({ version, megabytes: 0 }); kept.find(name).then((found) => postMessage({ type: "kept", name, found })); return; }
 +  if (type === "sets") { joinSets(index, event.data.tileSets); setsAreKnown(); return; }
    if (type === "start") ({ index, folder } = event.data); if (type === "listRegion") for (const name of classes) blockOf(region, name, !event.data.isOwner, event.data.isTicket).catch(() => {});
-   if (type === "work" || type === "load") for (const name of classes) blockOf(region, name, false, event.data.isTicket).catch(() => {}); earlier = earlier.then(() => handle(event.data)).catch((error) => postMessage({ type: "failed", text: String(error && error.stack || error) })); };
- async function handle(message) {
-@@ -246,7 +264,7 @@ async function handle(message) {
+   if (type === "work" || type === "load") for (const name of classes) blockOf(region, name, false, event.data.isTicket).catch(() => {}); earlier = earlier.then(() => handle(event.data)).catch((error) => { console.error(error); postMessage({ type: "failed", text: String(error && error.message || error) }); }); };
+ // Asked for again with the next message when it could not be loaded ("Try again" sends one).
+@@ -251,7 +270,7 @@ async function handle(message) {
      const shape = await shapeOf(message.region); let found = null;
      for (const [position, resolution] of message.candidates) {
        const number = shape.positions.indexOf(position); if (number < 0 || (shape.kinds[number] & 1 ? 9 : 8) !== resolution) continue;
@@ -644,7 +713,7 @@ index a3564216..b9b9261b 100644
        const stationOf = (local) => { for (const need of needs) { if (local < index.regions[need].stations) return index.regions[need].firstStation + local; local -= index.regions[need].stations; } return -1; };
        found = { stations: Array.from(block.stations.subarray(block.offsets[tile], block.offsets[tile + 1]), stationOf), seconds: Array.from(block.seconds.subarray(block.offsets[tile], block.offsets[tile + 1])), position: [block.latitudeE7[tile], block.longitudeE7[tile]], isHome: Boolean(shape.kinds[number] & 2) };
        break;
-@@ -254,7 +272,7 @@ async function handle(message) {
+@@ -259,7 +278,7 @@ async function handle(message) {
      postMessage({ type: "access", place: message.place, found });
    } else if (message.type.startsWith("list")) await listWork(message);
    else if (message.type === "place") places.set(message.place, message);
