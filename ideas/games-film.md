@@ -474,7 +474,7 @@ Pausing means: no new file while the map moves, while the view is unfinished and
 - **The colours could stay.** Counting only the travelling, 2.6% of the pairs that lie 10 minutes or more apart would change places (1.5% "from").
 - Checked a second way for two cities, 300 tiles each, 6 to 16 h, minute by minute (`splits-check.c`): 0.2 min apart on average, 2.2 at most.
 
-**What it could look like.** On the card only: "2 h 41 on average by day, about 2 h 17 if you check the timetable first". The map stays as it is.
+**What it could look like.** On the card only: "2 h 41 on average by day, about 2 h 17 if you check the timetable". The map stays as it is.
 
 **Would a visitor notice it, and miss it?** Notice: only on the card. Miss: probably whoever compares with a journey planner and wonders why ours takes longer.
 
@@ -484,14 +484,15 @@ Pausing means: no new file while the map moves, while the view is unfinished and
 
 ![The card today; with the line for one place; for four places](../trials/games-film/wait-on-card.jpg)
 
-- One added line below the average. With several places it is the average with their weights, with "Longest trip" that of the longest trip. While comparing, with a long list or while times are missing the line is left out.
+- One added line below all times of the card. With several places it is the average with their weights, with "Longest trip" that of the longest trip. While comparing, with a long list or while times are missing the line is left out.
 - **It means the same in both directions:** the wait is always at the start of the journey. "From the places": at the place, before a person sets out. "To the places": in the chosen tile.
 - "To the places" with several places still says "you": one home, one person, several destinations.
 - Tried at phone size: one and four places "from the places", four places "to the places" and "Longest trip"; no errors.
 - The page works it out only for the chosen tile, from times it already holds; nothing is downloaded for it. The code for one tile was compared with the measurement above for 1,997 tiles, both directions, all 24 hours: no difference. About 0.01 ms a tile natively; not measured on a phone.
 - When it goes live, `tiles.wasm` needs a new address: with an older copy of it kept in the browser the line would end in an error.
 - **It also explains own limits** (fair-division note, section 27): whoever says "at most 45 minutes" usually means without this wait.
-- **Wording changed after a reading test** (`research/card-words.md` of the reading notes; four language-model helpers, not people). Now: "about 2 h 17 if you check the timetable first", and for several places "from the places" "if everyone checks the timetable first". It says what to do and gives the time to plan with. The first wording, "of it about 23 min until the next departure", came last: it was read as a live display. The new line has not been read yet by anybody who did not write it.
+- **Wording and spot changed after two reading tests** (`research/card-words.md` of the reading notes; four, then two fresh language-model helpers, not people). Now below the parts of the day and the bars: "on average about 2 h 17 if you check the timetable", for several places "from the places" "about 3 h 08 if everyone checks the timetable" (short, so that it stays one line on a phone). It gives the time to plan with. The first wording, "of it about 23 min until the next departure", came last: it was read as a live display. Directly below the average the line was understood, but readers then took "Morning 2 h 44 ..." at first for times with a timetable. In its present spot and wording it has not been read by anybody yet.
+- **Still open:** nowhere does the card say that the first time includes the wait; both last readers missed the reason.
 
 ## 18. Time lapse: watch the reach grow (film; a literal method)
 
