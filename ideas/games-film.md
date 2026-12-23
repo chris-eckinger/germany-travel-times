@@ -29,7 +29,7 @@ Working note, 23 December 2026. `SPEC.md` ranks above it. Nothing here is on the
 | 22 | **Undo** after a place is removed | method (games), suggestion | today a place taken away by its ✕ is gone, without a question; with the trial it comes back with name, weight and number; not tried with people |
 | 23 | **Answer first, then compute:** the tapped button changes before the map is worked out | method (games), suggestion | on a processor slowed four times the switches answer after 30 to 108 ms instead of 231 to 408 ms (five places); the map comes about as fast as before and is the same |
 | 24 | **To all places and back:** one button under + and − | method (games), suggestion | one tap instead of five or six to see all one's places, and a second tap leads back to exactly the view from before; not tried with people |
-| 25 | **Onion skin:** the border from before stays as a line when the day changes | method (animated film), suggestion, mock-up only | shows at a glance what gets lost on Sunday: 39 to 44% of the area within 1 hour, 26 to 27% within 2 hours (Kassel, Münster); not tried with people |
+| 25 | **Onion skin:** the border from before stays as a line when the day changes | method (animated film), suggestion, trial built | shows at a glance what gets lost on Sunday: 39 to 44% of the area within 1 hour, 26 to 27% within 2 hours (Kassel, Münster); not tried with people |
 | 7 | Request queue, smoothing, small fixed-size packing | methods | no gain, or too small |
 
 Measured on the trial page (14 countries) in Chromium at phone size on a shared 4-core computer with a local server. **No real phone.** "Right colour": the same of the page's colour fields as the exact value. "Coarse": one real tile for each cell of about 5 km².
@@ -727,6 +727,15 @@ At 2 hours the picture cuts off a part of the area around Münster.
 
 **Two attempts.** The first line, over the map with all its colours, was a tangle: up to 70 separate pieces. It became readable only with the slider set, and after leaving out pieces and holes under 60 samples (one sample is 2 by 2 pixels). So small islands are missing in the line: 2 to 15% of the area, counted against the Mon–Thu area.
 
+**The trial in the page** (`before-line.patch`, for b27e2551, off by default, `#trials=1&before=on`; `before-line.js`). The border is read from the finished picture of the view before, so no travel time is calculated for it. A sentence below the colours says what the line is: "Line: Mon–Thu, within 1 h".
+
+![Sunday within 1 hour from Münster; the same closer; two places, zoomed out, within 4 hours](../trials/games-film/before-line.jpg)
+
+- **It comes** when the day or the direction changes while the slider is set (the ticket is built in too, but was not tested). The next change replaces it.
+- **It goes** when the slider moves or a place is added. Also built in, not tested: another part of the day.
+- **Tried** on phone and laptop size, one and two places, near and zoomed out, without errors.
+- **Cost:** 26 to 129 ms once per switch, on the slowed processor (4 times) 92 to 192 ms on the phone size and 137 to 331 ms on the laptop size. Today that comes before the button answers; with "answer first" (23) it should come after it (the two were not tried together).
+
 **What is known.** [Gleicher and others 2011](https://doi.org/10.1177/1473871611416549) (abstract) sort all ways to compare pictures into side by side, one over the other, and showing the difference itself. This is the second way. [L'Yi and others 2020](https://doi.org/10.1109/tvcg.2020.3030419) (abstract) looked at 127 papers: the results on which way works best partly contradict each other. The difference itself is in `ideas/medical-imaging.md` (3), switching without a blank in `ideas/perception.md` (6); the line can go with both.
 
 **The same line would fit** other switches: "to" and "from", D-Ticket only, or before and after a further place. Not tried.
@@ -735,10 +744,10 @@ At 2 hours the picture cuts off a part of the area around Münster.
 
 **Where it breaks down.**
 
-- It is a mock-up: the test draws the line from outside, the page itself cannot do it yet. The line would have to be worked out again after each movement of the map.
-- It needs a sentence, for example "Line: Mon–Thu".
-- Without the slider set there is no single border, so no line.
-- With several places at once, or far zoomed out, not tried.
+- Without the slider set there is no single border, so no line. Whoever switches first and sets the slider afterwards sees none either.
+- The line covers the picture painted before the switch (the screen and a margin). Whoever then moves far away or zooms out finds no line there.
+- It follows small squares, not the edges of the tiles; close up that shows.
+- It passes over names of towns.
 - Where a timetable lacks its Sundays, the line would show a loss that is not there.
 
 **Dropped before it: the rough sketch.** Animated films go from a rough drawing to a clean line; the thought was to show in the same way what is still being calculated. `ideas/perception.md` (10) already has the problem and a repair.
