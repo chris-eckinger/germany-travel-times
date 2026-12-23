@@ -1350,7 +1350,7 @@ function aboutCountries() {
   if (!countries) return "";
   return countries.keys.map((key) => {
     const country = countryIndex.countries[key];
-    return "<b>" + escapeText(country.name) + "</b>: the timetable of " + KINDS_OF_DAY.map((kind) => dateText(country.days[kind.key].date) + " (" + kind.label + ")").join(", ") + ". " + country.notes.map(escapeText).join(" ") + " Residents are an estimate per 0.7 km², not a census count.<br><br>";
+    return "<b>" + escapeText(country.name) + "</b>: the timetable of " + KINDS_OF_DAY.map((kind) => dateText(country.days[kind.key].date) + " (" + kind.label + ")").join(", ") + ". " + country.notes.map(escapeText).join(" ") + " " + escapeText(country.residents_note || "Residents are an estimate per 0.7 km², not a census count.") + "<br><br>";
   }).join("") + "Across the border, stops that both timetables know are treated as one and trips they both hold as one trip. Where the two timetables do not fit together with certainty, the change is left out, so a time can be too long but not too short for that reason.<br><br>";
 }
 function renderAbout() {

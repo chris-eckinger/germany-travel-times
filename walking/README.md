@@ -102,7 +102,7 @@ After a new timetable feed, repeat steps 2 to 5 (the station numbers change). Af
 
 - every station within 800 m, served or not;
 - for each kind of day (Monday–Thursday, Friday, Saturday, Sunday): the 3 nearest stations beyond 800 m among the stations served on that kind of day, however far they are (the search has no cut-off);
-- for each kind of day: the nearest train station served on that kind of day, if it is within 10 km. If it is already in the list, it is only marked.
+- for each kind of day: the nearest train station served on that kind of day, however far. If it is already in the list, it is only marked.
 
 The list is the union over the four kinds of day; the file does not say which entry was chosen for which day. A station is served on a kind of day when a hop of that day's table touches it (`served_days` in the stations file, `prep/README.md`); yesterday's and tomorrow's tables, which the engine also reads, do not count. A station without service gives no connection in the engine, so the extra entries of other days do no harm.
 

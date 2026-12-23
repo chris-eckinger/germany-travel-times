@@ -14,6 +14,7 @@ look at: a train may really turn round in a station. The German feed has no trai
 Stations taken for one more than 150 m apart are listed too; they do not count as failures.
 """
 import collections
+import gzip
 import math
 import os
 import re
@@ -69,6 +70,11 @@ def replaced_trips(side, kind, numbers):
         for number, text in enumerate(lines):
             if number in wanted:
                 ids[number] = text.rstrip("\n").rsplit(",", 3)[0]
+    if not os.path.exists(databases[side]):        # a country delivered finished: its trip facts say the same
+        with gzip.open(f"{built[side]}/trip-facts-{kind}.tsv.gz", "rt", encoding="utf-8") as facts:
+            next(facts)
+            rows = {number: text.rstrip("\n").split("\t") for number, text in enumerate(facts) if number in wanted}
+        return arrivals, {(side, number): (row[1], int(row[4])) for number, row in rows.items()}
     connection = duckdb.connect(databases[side], read_only=True)
     connection.execute("PRAGMA threads=1")
     found = connection.execute("SELECT trip_id, coalesce(route_short_name, ''), route_type::INTEGER FROM trips JOIN routes USING (route_id) WHERE trip_id IN (SELECT unnest(?))",

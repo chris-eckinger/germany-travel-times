@@ -68,4 +68,3 @@ The country stands in 111,715 larger tiles and 288,953 finer ones (where at leas
 - No trip was compared with an official journey planner, only with the published timetable files.
 - Whether tiles at the border overlap with Germany's.
 - How complete the national bus file is for small operators.
-- "D-Ticket only" (Hrádek nad Nisou, Varnsdorf, Vejprty) comes from COUNTRY-RESEARCH.md; it was not read again in the tariff.

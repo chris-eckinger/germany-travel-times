@@ -156,7 +156,8 @@ def main():
         os.remove(outline_path)
         countries[country] = {"name": settings["name"], "version": version_of(files), "time_zone": settings["time_zone"], "search_code": settings["search_code"],
                               "bounds": [round(value, 3) for value in area.bounds], "outline": outline_file, "residents": tiles["counts"]["residents"],
-                              "timetable": settings["timetable"], **shown_until(country, settings), "residents_source": RESIDENTS_SOURCE, "notes": settings["notes"], **files}
+                              "timetable": settings["timetable"], **shown_until(country, settings), "residents_source": settings.get("residents_source", RESIDENTS_SOURCE),
+                              **({"residents_note": settings["residents_note"]} if "residents_note" in settings else {}), "notes": settings["notes"], **files}
         for neighbour in settings["links"]:
             if neighbour != "germany" and neighbour not in arguments:
                 continue

@@ -17,7 +17,8 @@ import json
 every = json.load(open('countries.json'))['neighbours']; names = list(every)
 print(*[name for name in ['germany'] + names[:names.index('$country')] if name in every['$country'].get('links', ['germany'])])")
 built_of() { [ "$1" = germany ] && echo data/built/native || echo "data/$1/built"; }
-feed_of() { [ "$1" = germany ] && echo data/work/feed.duckdb || echo "data/$1/work/feed.duckdb"; }
+# a country delivered finished (prep/unpack_built.py) has no database: "-", its trip facts take its place
+feed_of() { [ "$1" = germany ] && echo data/work/feed.duckdb || { [ -e "data/$1/work/feed.duckdb" ] && echo "data/$1/work/feed.duckdb" || echo -; }; }
 graph_of() { [ "$1" = germany ] && echo data/osm/walk_graph || echo "data/$1/work/walk_graph"; }
 walk_of() { [ "$1" = germany ] && echo "$work/walk" || echo "$work/walk-$1"; }
 # the arguments of link_walking.py for the border with one of them
@@ -74,7 +75,7 @@ for step in $steps; do
     joining)     # the links to the countries before it; every report (link-report.txt) has to be read, see prep/README.md
       for other in $partners; do
         [ -e "$(built_of "$other")/stations.raw.bin" ] || { echo "$other is not built, no link"; continue; }
-        python3 -I prep/link_countries.py "$other" "$country" "$(built_of "$other")" "$data/built" "$(feed_of "$other")" "$work/feed.duckdb" "$outlines" "$data/link-$other" > "$work/link-output-$other.txt"
+        python3 -I prep/link_countries.py "$other" "$country" "$(built_of "$other")" "$data/built" "$(feed_of "$other")" "$(feed_of "$country")" "$outlines" "$data/link-$other" > "$work/link-output-$other.txt"
         tail -1 "$work/link-output-$other.txt"
       done ;;
     walking)     # the country's walking tables, and what crosses each of its borders

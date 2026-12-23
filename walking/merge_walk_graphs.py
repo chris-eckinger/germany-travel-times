@@ -74,6 +74,10 @@ coordinates.astype("<i4").tofile(f"{output_folder}/node_latitude_longitude.bin")
 offsets.astype("<u4").tofile(f"{output_folder}/edge_offsets.bin")
 target[order].astype("<u4").tofile(f"{output_folder}/edge_targets.bin")
 both[order].astype("<u4").tofile(f"{output_folder}/edge_centimetres.bin")
-summary = {"made_from": [json.load(open(f"{folder}/graph.json"))["extract"] for folder in (second_folder, *first_folders)], "nodes": len(nodes), "undirected_edges": len(key), "total_kilometres": round(lengths.sum() / 1e5)}
+made_from = []
+for folder in (second_folder, *first_folders):
+    about = json.load(open(f"{folder}/graph.json"))
+    made_from += [about["extract"]] if "extract" in about else about["made_from"]      # a graph put together here is itself made of several
+summary = {"made_from": made_from, "nodes": len(nodes), "undirected_edges": len(key), "total_kilometres": round(lengths.sum() / 1e5)}
 json.dump(summary, open(f"{output_folder}/graph.json", "w"), indent=1)
 print(f"{len(nodes):,} nodes, {len(key):,} edges, {summary['total_kilometres']:,} km")

@@ -26,8 +26,13 @@ for step in $steps; do
       # Switzerland: residents per 100 m from its statistics office, for the fine tiles
       if [ -e "$data/raw/residents_100m.csv" ]; then python3 -I walking/swiss_residents.py "$data/raw/residents_100m.csv" "$data/raw/kontur_LI.gpkg" "$data/raw/kontur_population.gpkg"; fi
       python3 -I walking/make_tiles.py germany "$work/walk_graph" "$(setting "value['outline_relation']")" "$work/tiles_coarse.bin" "$work/land.geojson"
-      : > "$work/no_tiles.bin"       # no first country whose tiles would have to be left out
-      python3 -I walking/make_country_tiles.py "$work/tiles_coarse.bin" "$work/no_tiles.bin" "$data/raw/kontur_population.gpkg" 20 "$work/tiles" ;;
+      # tiles on a shared river belong to the country that stands first in countries.json; those that are not built here are not known
+      : > "$work/no_tiles.bin"; before=$work/no_tiles.bin
+      [ ! -e data/walking/work/tiles_germany.bin ] || before=$before,data/walking/work/tiles_germany.bin
+      for other in $(python3 -I -c "import json; names=list(json.load(open('countries.json'))['neighbours']); print(*names[:names.index('$country')])"); do
+        [ ! -e "data/$other/work/tiles_coarse.bin" ] || before=$before,data/$other/work/tiles_coarse.bin
+      done
+      python3 -I walking/make_country_tiles.py "$work/tiles_coarse.bin" "$before" "$data/raw/kontur_population.gpkg" 20 "$work/tiles" ;;
     merge)
       python3 -I prep/merge_feeds.py "countries/$country-sources.json" "$data/raw" "$(setting "','.join(f'{kind}={day}' for kind, day in value['days'].items())")" "$data/raw/timetable.zip" "$work/merge.json" ;;
     timetable)
