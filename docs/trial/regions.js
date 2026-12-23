@@ -16,7 +16,28 @@ export const timetableMark = (countries, manifest) => markOf([manifest.stations,
 // An additional set, its walks to the country, and the stations of the country they lead to.
 export const setMark = (set, countries) => markOf([set.stations, set.footpaths, set.between, set.days, countries.parts.find((part) => part.key === set.country).stations].map((value) => (typeof value === "string" ? { file: value } : value)));
 
-const upToDate = (regions, mark) => { if (regions.format !== 1 || regions.mark !== mark) throw new Error("made for other timetables"); return regions; };
+function upToDate(regions, mark) {
+  if (![1, 2].includes(regions.format) || regions.mark !== mark) throw new Error("made for other timetables");
+  if (regions.format === 1) return regions;
+  const both = (file, walks) => file + " " + walks;
+  return { ...regions, regions: regions.regions.map((region) => ({ ...region, file: both(region.file, region.walks) })), ...(regions.shared ? { shared: Object.fromEntries(Object.entries(regions.shared).map(([ticket, file]) => [ticket, both(file, regions.sharedWalks[ticket])])) } : {}) };
+}
+// A region file with its walks put back where the engine expects them (made by split_walks.mjs). pieces: the unpacked region file in parts, walks: the unpacked
+// file of walks (four numbers: stations, walks, and where the second and third list begin; then the lists). No two pieces of the result share memory: whoever takes them may free each at once.
+export function withWalks(pieces, walks) {
+  const HEAD_BYTES = 168, FOOTPATHS = 7, SECTIONS = 21; pieces = pieces.filter((piece) => piece.length);
+  while (pieces[0].length < HEAD_BYTES && pieces.length > 1) { const first = new Uint8Array(pieces[0].length + pieces[1].length); first.set(pieces[0]); first.set(pieces[1], pieces[0].length); pieces.splice(0, 2, first); }
+  const headBytes = pieces[0].slice(0, HEAD_BYTES), head = new Int32Array(headBytes.buffer), [stations, footpaths, second, third] = new Int32Array(walks.buffer, walks.byteOffset, 4), lists = walks.subarray(16), begin = head[SECTIONS + 1];
+  if (head[1] !== stations || head[FOOTPATHS]) throw new Error("The walks do not belong to this region");
+  head[FOOTPATHS] = footpaths; head[SECTIONS + 2] = begin + second; head[SECTIONS + 3] = begin + third; for (let section = 4; section < 21; section++) head[SECTIONS + section] += lists.length;
+  const joined = [headBytes]; let at = 0, length = lists.length, isIn = false;
+  for (const piece of pieces) {
+    const from = at ? 0 : HEAD_BYTES, cut = begin - at;
+    if (!isIn && cut <= piece.length) { joined.push(piece.subarray(from, cut), lists, piece.slice(cut)); isIn = true; } else joined.push(piece.subarray(from));
+    at += piece.length; length += piece.length;
+  }
+  return { pieces: joined, length };
+}
 // The region files of this site, or null when there are none for exactly these countries, their additional sets and timetables. sets: what regionsearch.js
 // needs of each set in use. A set without files of its own must not be left out silently: then the page calculates as without regions.
 export async function loadRegions(countries, manifest) {
