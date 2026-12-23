@@ -5,6 +5,7 @@ import { settings } from "./settings.js";
 import { fetchDataFile, noteUsualSpeed, onTrickling, release } from "./data.js";
 import { ofFeed } from "./countries.js";
 import { walkFrom } from "./directwalk.js";
+import { withWalks } from "./regions.js";
 
 const DAY_SECONDS = 86400, CLOCK_LIMIT = 262144, HOURS = 24, FROM_PLACE = 1, EXACT_RULE = 0, FEWEST_AT_ONCE = 4, PAIRS_AT_A_TIME = 262144, LONGEST_ACCESS_LIST = 4096, SEED_LEAD = 3600;
 let engine = null, rows = null, held = null, passed = 0;                    // held: the part of the network that is in the engine
@@ -15,10 +16,17 @@ function put(values) { const at = allocate(4 * values.length); integers(at, valu
 function putBytes(values) { const at = allocate(values.length); new Uint8Array(engine.memory.buffer, at, values.length).set(values); return at; }
 function check(result) { if (result < 0) throw new Error(result === -1 ? "The device has too little memory for this calculation" : "The timetable of a region could not be used (" + result + ")"); return result; }
 
-async function unpack(file) {
+async function unpackOne(file) {
   const reader = new Blob([await fetchDataFile(file)]).stream().pipeThrough(new DecompressionStream("deflate")).getReader(), pieces = [];
   let length = 0;
   for (;;) { const { done, value } = await reader.read(); if (done) return { pieces, length }; pieces.push(value); length += value.length; }
+}
+
+// A region whose walks lie in a file of their own has two names, "file walks" (regions.js).
+async function unpack(files) {
+  const [timetable, walks] = await Promise.all(files.split(" ").map(unpackOne)); if (!walks) return timetable;
+  const whole = new Uint8Array(walks.length); let at = 0; for (const piece of walks.pieces) { whole.set(piece, at); at += piece.length; }
+  return withWalks(timetable.pieces, whole);
 }
 
 // Puts a region (or the shared table) with the days of the search into the engine. days: the kinds of day (0 to 3) of yesterday, today and tomorrow.
