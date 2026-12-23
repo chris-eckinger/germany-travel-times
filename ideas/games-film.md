@@ -476,7 +476,19 @@ Pausing means: no new file while the map moves, while the view is unfinished and
 
 **Would a visitor notice it, and miss it?** Notice: only on the card. Miss: probably whoever compares with a journey planner and wonders why ours takes longer.
 
-**Where it breaks down.** Only the wait before setting out is counted; waits at changes stay in the travelling. The split into walking, riding and changing would need the search to remember more; not tried. Not built into the page, so what the card needs there (working it out again for one tile) is not measured. Not tested with people.
+**Where it breaks down.** Only the wait before setting out is counted; waits at changes stay in the travelling. The split into walking, riding and changing would need the search to remember more; not tried. Not tested with people.
+
+**Trial on the card** (`wait-on-card.patch` for the state 29edef6, off by default; switch: `#trials=1&wait=on`; tested with `wait-on-card.js`).
+
+![The card today; with the line for one place; for four places](../trials/games-film/wait-on-card.jpg)
+
+- One added line below the average. With several places it is the average with their weights, with "Longest trip" that of the longest trip. While comparing, with a long list or while times are missing the line is left out.
+- **It means the same in both directions:** the wait is always at the start of the journey. "From the places": at the place, before a person sets out. "To the places": in the chosen tile.
+- Tried at phone size: one and four places "from the places", four places "to the places" and "Longest trip"; no errors.
+- The page works it out only for the chosen tile, from times it already holds; nothing is downloaded for it. The code for one tile was compared with the measurement above for 1,997 tiles, both directions, all 24 hours: no difference. About 0.01 ms a tile natively; not measured on a phone.
+- When it goes live, `tiles.wasm` needs a new address: with an older copy of it kept in the browser the line would end in an error.
+- **It also explains own limits** (fair-division note, section 27): whoever says "at most 45 minutes" usually means without this wait.
+- **Wording is open.** Tried: "of it about 23 min until the next departure". Others: "2 h 18 on the way, plus about 23 min until the next departure"; "including about 23 min of waiting for the departure" (could be read as waiting on the platform).
 
 ## Reading: what is read and what is open
 

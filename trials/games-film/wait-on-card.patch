@@ -1,0 +1,216 @@
+diff --git a/docs/page/main.js b/docs/page/main.js
+index e1ecdf0..4d2ac91 100644
+--- a/docs/page/main.js
++++ b/docs/page/main.js
+@@ -740,6 +740,7 @@ function valueLines(tile, detailed) {
+   if (value !== value && regionMap.isApartAt(tile)) { lines.push("Not connected with " + (countedJobs.length > 1 ? "all your places" : "your place") + " yet."); return lines; }
+   lines.push("<b>" + minutesText(value) + "</b>" + (value === value ? (longestShown() ? " for the longest trip, on average" : " on average") + (nightCounts() ? ", nights included" : nightIsApart() ? " by day" : "") : ""));
+   if (differenceLine(tile, value)) lines.unshift(differenceLine(tile, value));
++  if (detailed && waitLineOf(tile)) lines[lines.length - 1] += "<br><span class=\"quietText\">" + waitLineOf(tile) + "</span>";
+   if (detailed && nightLineOf(tile)) lines.push(nightLineOf(tile));
+   if (placeTimesReady() && isSeveralOn(counted.length) && (!many || detailed)) {
+     const parts = partsThatCount(), each = counted.map((job) => ({ job, minutes: regionMap.timeAt(keyOf(job), tile, parts, !detailed) }));
+@@ -760,6 +761,15 @@ function valueLines(tile, detailed) {
+   entries.sort((first, second) => first.minutes - second.minutes);
+   return lines.concat("weighted mean over " + entries.length + " places", "<span class=\"quietText\">nearest</span>", entries.slice(0, 3).map(line), "<span class=\"quietText\">farthest</span>", entries.slice(-3).reverse().map(line)).flat();
+ }
++// Trial "wait": how much of the time passes before setting out. Whichever way the journeys go, that is at their start: at the place or in this tile.
++function waitLineOf(tile) {
++  const counted = jobsAt(tile), value = valueAt(tile); if (trialChoice("wait") !== "on" || !shares || !(value > 0) || isComparing() || !counted.length || counted.length < wantedJobs().length) return "";
++  const waits = counted.map((job) => { const seconds = regionMap.waitsAt(keyOf(job), tile); return seconds ? minutesOfTile(seconds, 0, shares) / 60 : NaN; });
++  let wait = 0, all = 0;
++  if (longestShown()) { const times = counted.map((job) => regionMap.timeAt(keyOf(job), tile, partsThatCount())); wait = waits[times.indexOf(Math.max(...times))]; }
++  else { counted.forEach((job, index) => { wait += job.weight * waits[index]; all += job.weight; }); wait /= all; }
++  return wait >= 0.5 ? "of it about " + timeText(Math.round(wait)) + " until the next departure" : "";
++}
+ // The tile's time in each part of the day, once every place is in.
+ function daypartLineOf(tile) {
+   if (longestShown() || state.activeDaypart >= 0 || valueAt(tile) === null || jobsAt(tile).length < wantedJobs().length || regionMap.isApartAt(tile)) return "";
+@@ -1175,6 +1185,7 @@ async function start() {
+     onChange(what) {
+       if (!regionMap) return;
+       if (what === "tiles") { drawSoon(); return; }
++      if (what === "waits") { renderSelection(); return; }
+       if (what === "values" || what === "done") showValuesSoon();
+       if (what === "failed" || what === "search") { renderStartNote(); renderCalculations(); markLongRun(regionMap.searchesLeft() > settings.placesNamedPerTile || Boolean(regionMap.listProgress())); }
+       if (what === "done") { triedAgain = false; renderSwitches(); setTimeout(renderStoredNote, 1500); if (state.places.length) loadStationNames(); }
+diff --git a/docs/page/regionmap.js b/docs/page/regionmap.js
+index 4389cb8..388b2f4 100644
+--- a/docs/page/regionmap.js
++++ b/docs/page/regionmap.js
+@@ -229,14 +229,23 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+   // Neighbouring regions need the same times: each worker gets them once and keeps the latest. heldBy[worker] is what it keeps now; both
+   // sides follow the same rule in the same order (joinProfiles in tileworker.js), so nothing has to be asked.
+   const heldBy = [];
+-  function sendWork(one, region, classes) {
++  function sendWork(one, region, classes, more = { type: "work" }) {
+     const worker = workerFor(region), number = chunks.get(region).worker, held = heldBy[number] || (heldBy[number] = new Set()), buffers = [];
+     const profiles = index.regions[region].needs.map((need) => {
+       const key = one.identifier + "/" + need; if (held.delete(key)) { held.add(key); return { region: need }; }
+       held.add(key); const profile = profileOf(one, need); if (profile.counts) buffers.push(profile.counts.buffer, profile.pairs.buffer); return profile;
+     });
+     while (held.size > limits.unpacked) held.delete(held.values().next().value);
+-    worker.postMessage({ type: "work", place: one.identifier, region, classes, profiles }, buffers);
++    worker.postMessage({ place: one.identifier, region, classes, profiles, ...more }, buffers);
++  }
++  // The waiting before setting out at one tile (trial "wait"): 24 numbers of seconds per place, or null while they are not known. Not for long lists.
++  const waitsOfTiles = new Map();                                       // place and tile -> the numbers, or null once asked for
++  function waitsAt(key, tile) {
++    const one = searches.get(key), place = placeOf(tile); if (!one || !place || isLong()) return null;
++    const name = one.identifier + "/" + tile; if (waitsOfTiles.has(name)) return waitsOfTiles.get(name);
++    if (!isAtHand(one, place.chunk.region) || !chunks.get(place.chunk.region)) return null;
++    if (waitsOfTiles.size > 500) waitsOfTiles.clear();
++    waitsOfTiles.set(name, null); sendWork(one, place.chunk.region, [place.chunk.name], { type: "waits", at: place.at, tile }); return null;
+   }
+   function restWorkers() { workers.forEach((worker, number) => { heldBy[number] = new Set(); worker.postMessage({ type: "rest" }); }); }
+   // Packed they take about a fifth. That waits until the view is complete, or until the next place's times come in.
+@@ -637,6 +646,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+     else if (message.type === "tiles") {
+       const chunk = chunkOf(message.region, message.name);     // a worker can send tiles before they are asked for: it reads those of a place by itself
+       chunk.geometry = message; if (isOnMap(message.region)) onChange("tiles"); if (!target.size) checkDone(); if (lead || state.isDone) goOnQuietly();
++    } else if (message.type === "waits") { waitsOfTiles.set(message.place + "/" + message.tile, message.seconds); onChange("waits");
+     } else if (message.type === "nearest") {           // a stop of an additional set can be the nearest one
+       const held = chunks.get(message.region), chunk = held && held[message.name]; if (chunk && chunk.geometry) chunk.geometry.firstStation = message.firstStation;
+     } else if (message.type === "minutes") {
+@@ -672,6 +682,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+     countedAt(tile, orShown) { const place = orShown ? shownPlaceOf(tile) : placeOf(tile); return place && place.chunk.sums ? place.chunk.sums.keys() : []; },
+     hoursAt(key, tile, orShown) { const place = orShown ? shownPlaceOf(tile) : placeOf(tile), own = place && place.chunk.minutes.get(key); return own ? own.subarray(HOURS * place.at, HOURS * place.at + HOURS) : isLong() ? lists.hoursAt(key, tile) : null; },
+     timeAt(key, tile, parts, orShown) { const place = orShown ? shownPlaceOf(tile) : placeOf(tile); if (!place) return NaN; const times = timesOf(place.chunk, parts); return times.has(key, parts) ? times.at(key, place.at, parts) : NaN; },
++    waitsAt,
+     valueForShares(tile, shares) { const place = placeOf(tile); return place && place.chunk.sums ? place.chunk.sums.valueAt(place.at, shares) : NaN; },
+     // The keys of the places that are in the values of the view, wherever they have arrived first.
+     countedInView() { const found = new Set(); for (const [region, name] of neededChunks()) { const held = chunks.get(region), sums = held && held[name] && held[name].sums; if (sums) for (const key of sums.keys()) if (target.has(key)) found.add(key); if (held && held[name] && hasOnlyValues(held[name])) return new Set(target.keys()); } return found; },
+diff --git a/docs/page/settings.js b/docs/page/settings.js
+index cbbd136..26f3dc6 100644
+--- a/docs/page/settings.js
++++ b/docs/page/settings.js
+@@ -182,7 +182,9 @@ export const TICKET_MODES = [{ key: "all", label: "All connections" }].filter(({
+ // key is the part of the address (&strength=80), default the option that is the page's own setting. The code the trial
+ // changes asks trialChoice(key). restarts: true for one that the page has to start again for.
+ // look: what to look for, one short sentence.
+-export const TRIALS = [];
++export const TRIALS = [
++  { key: "wait", label: "Waiting for the departure", options: [{ key: "off", label: "Not named" }, { key: "on", label: "Named on the card" }], default: "off", look: "Tap a tile. Is it clear why the time is longer than a journey planner says?" },
++];
+ export const ACROSS_PLACES = [{ key: "average", label: "On average" }, { key: "longest", label: "Longest trip" }];
+ export const DIRECTIONS = [{ key: "from", label: "← from the places" }, { key: "to", label: "→ to the places" }];
+ 
+diff --git a/docs/page/tiles.wasm b/docs/page/tiles.wasm
+index 580129247101c4ad47f9133b029168ab03dbfb84..db8093b0518c49f96715b675f8ad951f9f206050 100644
+GIT binary patch
+delta 1279
+zcmaKs&ubJ(6vykwj59smJ>ApY^TSQhSM6oIdGbe)Wh$_nAd3nrxO)kEP)JWif)mUk
+zq({6&Pl>rD8(3I&S(Z5{0YPNli+{z!UIYd2dJ@!cbxnp1hy&FRrs{p`z4!Tc51;b)
+zFZgCIjvw2)_s!PMw0tDuC(k%<`gea`9NbyBeRE;3xO9UZt^M(wAKU+jzdp@(wtqkS
+zAK%@+e{O^SvhB@0=DYiU&z$e%ud1bT&ewe`(GxvlnqBZ2m1fx)aovW?Hq6`5v*D}_
+zr)=ojKsI!22yLj^z&!4f)WhG(_BlVL%9`a}@$1HL$kY+h)2u7r{WZMDzVlH<S3LgH
+zY*aK;RV+vLW|^v?M2D)HXQ`_<r<YRiBC7Rto+;mK%bxy(pHy`{#BWsvNDU|d;{M{_
+z24s#9r!d!IkVaWoFkK#GY1|bZ2pnHd6BI#$iY?WoSWg#+N`q8tFH;dE=FS-EEotWF
+zXokK@=1|(!m6d+lz#R1lMs59xE%){E5=m_KmBi^58ldEo&vMyA8lwtDdaX!qW&Iy~
+zZW1F?)j@8npSDO676vDAx@wAuQA8U1%*AM_nJMWB_y2n;hB{74N{Tzv)*KFxM`VVP
+zn;A9S0==aAJeo$B^EovrKpoIkb!w=<rO*sLBxV#SARo({pF*r#JyRE2tLu*jfH4u2
+zsN7E@5W~7Kl}1)S>O*Rjb|@I->r`7KIihH^MxFK9^?Xg$j8AZv1O1}45`c?AMzz_^
+z>HJ&4$W>Kxb?19ucxW9A4CQ2Ekc0x0-z*GLF$Sp^SoK2&aSAKst13ip8yJiq+Qts?
+z#13*o-LM-wBhqq^=~Xk-2-kpupdv-VRfQKKLj`-ddF;3NVC066u|WZ*l&Ks*3oQe@
+zWz5sE$b%({snG{rO3W01ud<@#0V&5$(lMlB3df`zidE>M3v}NelL`SLqzXvYVbbE|
+z7?W~9DxaWoEUE;kk}seNM_(b8Kz~dsI83Uk0&41x@r>)fEDHzU8TdkEX<0AdqSC&1
+tWs2jw)V=xy&wsBz#MkM@wG(`A|G~9|65rc?`{PMG<DcGCcJbyy<uhcL5fuOc
+
+delta 111
+zcmeymkFjAJ<Ai!9IoXMgQWNJ$GdD2_ZQRAk$jWtS6Qk_r3ye?A7-vr2W^tEs*5oOc
+z9gMRl%UW$<oVEF!m5s#ayl_26p!nQ~jX=^rvI{7CD^i(p&gOrS@hpsUCdb8T0?CfJ
+NXY8{Y8X6e5xdB;sD*pfg
+
+diff --git a/docs/page/tileworker.js b/docs/page/tileworker.js
+index d12dc3d..dfb9780 100644
+--- a/docs/page/tileworker.js
++++ b/docs/page/tileworker.js
+@@ -241,6 +241,21 @@ async function work({ place: name, region, classes, profiles }) {
+   });
+   postMessage({ type: "minutes", place: name, region, parts }, Object.values(parts).map((part) => part.buffer));
+ }
++// The waiting before setting out, for one tile (trial "wait"): 24 numbers of seconds. at: its number in the block.
++async function waits({ place: name, region, classes: [own], at, tile, profiles }) {
++  const place = places.get(name), block = await wholeBlockOf(region, own), walks = await walksOf(name).ready, pieces = await joinProfiles(name, profiles);
++  const stationCount = pieces.reduce((sum, { counts }) => sum + counts.length, 0), numberCount = pieces.reduce((sum, { pairs }) => sum + pairs.length, 0), begin = block.offsets[at], entries = block.offsets[at + 1] - begin;
++  engine.release_from(floor);
++  const countsAt = room(4 * stationCount), pairsAt = room(4 * numberCount), states = room(32 * stationCount), stations = room(4 * entries), seconds = room(4 * entries), out = room(96), memory = engine.memory.buffer;
++  let countAt = 0, pairAt = 0;
++  for (const { counts, pairs } of pieces) { new Uint32Array(memory, countsAt + 4 * countAt, counts.length).set(counts); new Int32Array(memory, pairsAt + 4 * pairAt, pairs.length).set(pairs); countAt += counts.length; pairAt += pairs.length; }
++  new Int32Array(memory, stations, entries).set(block.stations.subarray(begin, begin + entries)); new Int32Array(memory, seconds, entries).set(block.seconds.subarray(begin, begin + entries));
++  engine.use_profiles(place.direction === "from" ? 1 : 0, index.mostTakenOff, stationCount, countsAt, pairsAt, states);
++  const directWalk = new Int32Array(1), one = (values) => values.subarray(at, at + 1);
++  fillDirectWalk(place, walks, { count: 1, latitudeE7: one(block.latitudeE7), longitudeE7: one(block.longitudeE7), kinds: one(block.kinds) }, null, directWalk);
++  engine.waits_of_tile(entries, stations, seconds, directWalk[0], out);
++  postMessage({ type: "waits", place: name, tile, seconds: new Int32Array(memory, out, 24).slice() });
++}
+ const listWork = createListWork({ blockOf: wholeBlockOf, shapeOf, letGo, walksOf: (place) => walksOf(place), places, fillDirectWalk, room, never: NEVER, engine: () => engine, clearRoom: () => engine.release_from(floor), index: () => index, noConnection: () => settings.noConnection });
+ let earlier = h3Ready;
+ // Downloads begin at once; the calculations go one after the other.
+@@ -278,6 +293,7 @@ async function handle(message) {
+   else if (message.type === "place") places.set(message.place, message);
+   else if (message.type === "load") for (const name of message.classes) { await blockOf(message.region, name); wholeBlockOf(message.region, name).catch(() => { /* told by the first work */ }); }
+   else if (message.type === "work") await work(message);
++  else if (message.type === "waits") await waits(message);
+   else if (message.type === "rest") { for (const piece of unpacked.values()) { const { counts, pairs } = await piece; release(counts, pairs); } unpacked.clear(); }      // in its turn: work asked for before still needs them
+   else if (message.type === "drop") { sent.delete(message.region + message.name); const blocks = blocksOf.get(message.region); if (blocks) { const block = blocks[message.name]; delete blocks[message.name]; letGo(message.region); if (block && !message.isLong) { const own = { ...await block, numbers: null }; release(...Object.values(own).filter(ArrayBuffer.isView)); } } }                   // the numbers belong to the region; with a long list a pass may be waiting for the block
+   else if (message.type === "forget") { places.delete(message.place); walksKnown.delete(message.place); }
+diff --git a/prototype/tiles.c b/prototype/tiles.c
+index 816a905..6d9d801 100644
+--- a/prototype/tiles.c
++++ b/prototype/tiles.c
+@@ -14,3 +14,28 @@ EXPORT(use_profiles) void use_profiles(int32_t direction, int32_t most_seconds_t
+         at += sizeof(Pair) * (size_t)((counts[station] + 1) & ~1u);
+     }
+ }
++
++// How long the traveller waits for the departure to set out for, before leaving the door: for one tile and each hour of the day the mean over
++// every starting second, in seconds. The same rule as evaluate_tiles (every_second_means in engine.c); a journey that is quicker on
++// foot, or takes 24 hours, waits for nothing. Asked for one tile at a time (the card), so it looks through whole lists.
++static void next_ride(int32_t station, int32_t walk, int32_t second, int32_t *arrival, int32_t *through) {
++    const StationState *state = &station_states[station]; const Pair *pairs = pairs_of(state); const int32_t count = (int32_t)state->count;
++    *arrival = NEVER; *through = EXHAUSTED;
++    if (scan_direction == DIRECTION_TO_PLACE) {
++        for (int32_t at = count - 1; at >= 0; at--) { const int32_t latest = pairs[at].leave - walk + taken_off(pairs[at].arrive); if (latest >= second) { *arrival = arrival_of(pairs[at].arrive); *through = latest; return; } }
++    } else for (int32_t at = 0; at < count; at++) if (-arrival_of(pairs[at].arrive) >= second) { *arrival = true_arrival(pairs, at, count) + walk; *through = -arrival_of(pairs[at].arrive); return; }
++}
++EXPORT(waits_of_tile) void waits_of_tile(int32_t entries, const int32_t *stations, const int32_t *walks, int32_t direct_walk_seconds, int32_t *seconds_out) {
++    const int32_t limit = direct_walk_seconds < CEILING_SECONDS ? direct_walk_seconds : CEILING_SECONDS;
++    for (int32_t hour = 0, second = 0; hour < 24; hour++) {
++        const int32_t hour_end = (hour + 1) * 3600; long long sum = 0;
++        while (second < hour_end) {
++            int32_t arrival = NEVER, through = EXHAUSTED;
++            for (int32_t entry = 0; entry < entries; entry++) { int32_t own, latest; next_ride(stations[entry], walks[entry], second, &own, &latest); if (own < arrival || (own == arrival && latest > through)) { arrival = own; through = latest; } }
++            const int32_t last = arrival < NEVER && through < hour_end ? through : hour_end - 1, from = arrival - limit > second ? arrival - limit : second;
++            if (arrival < NEVER && from <= last) { const long long count = last - from + 1; sum += count * through - (from + (long long)last) * count / 2; }
++            second = last + 1;
++        }
++        seconds_out[hour] = (int32_t)(sum / 3600);
++    }
++}
+diff --git a/prototype/tiles.wasm b/prototype/tiles.wasm
+index 580129247101c4ad47f9133b029168ab03dbfb84..db8093b0518c49f96715b675f8ad951f9f206050 100755
+GIT binary patch
+delta 1279
+zcmaKs&ubJ(6vykwj59smJ>ApY^TSQhSM6oIdGbe)Wh$_nAd3nrxO)kEP)JWif)mUk
+zq({6&Pl>rD8(3I&S(Z5{0YPNli+{z!UIYd2dJ@!cbxnp1hy&FRrs{p`z4!Tc51;b)
+zFZgCIjvw2)_s!PMw0tDuC(k%<`gea`9NbyBeRE;3xO9UZt^M(wAKU+jzdp@(wtqkS
+zAK%@+e{O^SvhB@0=DYiU&z$e%ud1bT&ewe`(GxvlnqBZ2m1fx)aovW?Hq6`5v*D}_
+zr)=ojKsI!22yLj^z&!4f)WhG(_BlVL%9`a}@$1HL$kY+h)2u7r{WZMDzVlH<S3LgH
+zY*aK;RV+vLW|^v?M2D)HXQ`_<r<YRiBC7Rto+;mK%bxy(pHy`{#BWsvNDU|d;{M{_
+z24s#9r!d!IkVaWoFkK#GY1|bZ2pnHd6BI#$iY?WoSWg#+N`q8tFH;dE=FS-EEotWF
+zXokK@=1|(!m6d+lz#R1lMs59xE%){E5=m_KmBi^58ldEo&vMyA8lwtDdaX!qW&Iy~
+zZW1F?)j@8npSDO676vDAx@wAuQA8U1%*AM_nJMWB_y2n;hB{74N{Tzv)*KFxM`VVP
+zn;A9S0==aAJeo$B^EovrKpoIkb!w=<rO*sLBxV#SARo({pF*r#JyRE2tLu*jfH4u2
+zsN7E@5W~7Kl}1)S>O*Rjb|@I->r`7KIihH^MxFK9^?Xg$j8AZv1O1}45`c?AMzz_^
+z>HJ&4$W>Kxb?19ucxW9A4CQ2Ekc0x0-z*GLF$Sp^SoK2&aSAKst13ip8yJiq+Qts?
+z#13*o-LM-wBhqq^=~Xk-2-kpupdv-VRfQKKLj`-ddF;3NVC066u|WZ*l&Ks*3oQe@
+zWz5sE$b%({snG{rO3W01ud<@#0V&5$(lMlB3df`zidE>M3v}NelL`SLqzXvYVbbE|
+z7?W~9DxaWoEUE;kk}seNM_(b8Kz~dsI83Uk0&41x@r>)fEDHzU8TdkEX<0AdqSC&1
+tWs2jw)V=xy&wsBz#MkM@wG(`A|G~9|65rc?`{PMG<DcGCcJbyy<uhcL5fuOc
+
+delta 111
+zcmeymkFjAJ<Ai!9IoXMgQWNJ$GdD2_ZQRAk$jWtS6Qk_r3ye?A7-vr2W^tEs*5oOc
+z9gMRl%UW$<oVEF!m5s#ayl_26p!nQ~jX=^rvI{7CD^i(p&gOrS@hpsUCdb8T0?CfJ
+NXY8{Y8X6e5xdB;sD*pfg
+
