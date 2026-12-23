@@ -13,6 +13,10 @@
 //   out: { type: "profiles", identifier, region, isFinal, counts, pairs, seconds }    all stations of the region, in the order of their numbers in the page (regions.partOfStation says which); isFinal: false for
 //        the surroundings alone, which come again. counts, pairs: see regionhelper.js
 //        { type: "searched", identifier, seconds, memoryBytes, isStopped }
+//   A list: { type: "search", identifier, direction, places: [{ stations, seconds }], firstRegions, onlyRegions }. "profiles" then also has place, the
+//        position in places; every region comes with all places before it is done with, and only final values are sent.
+//   in:  { type: "taken", identifier }    the page has used one "profiles" of a list and let go of it. Needed: without it the search waits, so that
+//        the profiles of many places do not pile up
 //   in:  { type: "stop", identifier }    no further region is begun for this search; those under way still come, then "searched"
 // This worker holds the tiles, sorted by region; helpers (regionhelper.js) hold an engine each and one region at a time.
 import { settings } from "./settings.js";
@@ -193,10 +197,48 @@ async function calculate(message) {
   report({ type: "result", identifier, minutes, searchSeconds: all * share, tilesSeconds: all * (1 - share), memoryBytes: memoryBytes() }, [minutes.buffer]);
 }
 
+const MOST_UNTAKEN_PER_HELPER = 16, PLACES_PER_JOB = 8;
+let untaken = 0, currentList = null, goOn = [];                                             // profiles of a list the page has not used yet, and who waits for that
+const wakeAll = () => { const waiting = goOn; goOn = []; for (const wake of waiting) wake(); };
+const groupsOf = (list, size) => Array.from({ length: Math.ceil(list.length / size) }, (nothing, index) => list.slice(index * size, (index + 1) * size));
+// Lets the helpers work through jobs, each taking the next one when it is free.
+const spread = (queue, work) => Promise.all(helpers.map(async (helper) => { for (let job = queue.shift(); job !== undefined; job = queue.shift()) await work(helper, job); }));
+function accessByRegion({ stations, seconds }) {
+  const access = new Map();
+  stations.forEach((station, index) => { const region = regionOfStation[station]; if (!access.has(region)) access.set(region, { stations: [], seconds: [] }); access.get(region).stations.push(numberInRegion[station]); access.get(region).seconds.push(seconds[index]); });
+  return access;
+}
+async function searchList(message) {
+  const { identifier } = message, started = performance.now(), seconds = () => (performance.now() - started) / 1000, direction = message.direction === "from" ? FROM_PLACE : TO_PLACE;
+  const accesses = message.places.map(accessByRegion), given = accesses.map(() => []), ofRegions = accesses.map(() => new Map()), homes = new Map(), isStopped = () => stopped.has(identifier);
+  untaken = 0; currentList = identifier;
+  accesses.forEach((access, place) => { for (const region of access.keys()) { if (!homes.has(region)) homes.set(region, []); homes.get(region).push(place); } });
+  await spread([...homes], async (helper, [region, places]) => {
+    if (isStopped()) return;
+    const { values } = await helper.ask({ job: "surroundingsOfPlaces", part: partOf(region), direction, places: places.map((place) => ({ access: accesses[place].get(region), given: [] })) });
+    places.forEach((place, index) => given[place].push(values[index]));
+  });
+  await spread(groupsOf([...accesses.keys()].filter((place) => given[place].length), PLACES_PER_JOB), async (helper, places) => {
+    if (isStopped()) return;
+    const answer = await helper.ask({ job: "sharedOfPlaces", part: sharedPart(), direction, places: places.map((place) => ({ access: null, given: given[place] })), regionsOfPairs: regions.pairs });
+    places.forEach((place, index) => { ofRegions[place] = answer.ofRegions[index]; });
+  });
+  const order = [...new Set([...(message.firstRegions || []), ...(message.onlyRegions ? [] : [...homes.keys(), ...regions.regions.keys()])])];
+  await spread(order, async (helper, region) => {
+    for (const places of groupsOf([...accesses.keys()], PLACES_PER_JOB)) {
+      while (untaken >= MOST_UNTAKEN_PER_HELPER * helpers.length && !isStopped()) await new Promise((resolve) => goOn.push(resolve));
+      if (isStopped()) return;
+      untaken += places.length;                                         // counted before the work, so that the helpers together keep to the limit
+      const { profiles } = await helper.ask({ job: "profilesOfPlaces", part: partOf(region), direction, places: places.map((place) => ({ access: accesses[place].get(region) || null, given: ofRegions[place].has(region) ? [ofRegions[place].get(region)] : [] })) });
+      profiles.forEach(({ counts, pairs }, index) => report({ type: "profiles", identifier, region, place: places[index], isFinal: true, counts, pairs, seconds: seconds() }, [counts.buffer, pairs.buffer]));
+    }
+  });
+  report({ type: "searched", identifier, seconds: seconds(), memoryBytes: memoryBytes(), isStopped: stopped.delete(identifier) });
+}
+
 const stopped = new Set();                                              // the searches the page wants no more of
 async function searchProfiles(message) {
-  const { identifier } = message, started = performance.now(), seconds = () => (performance.now() - started) / 1000, direction = message.direction === "from" ? FROM_PLACE : TO_PLACE, access = new Map();
-  message.stations.forEach((station, index) => { const region = regionOfStation[station]; if (!access.has(region)) access.set(region, { stations: [], seconds: [] }); access.get(region).stations.push(numberInRegion[station]); access.get(region).seconds.push(message.seconds[index]); });
+  const { identifier } = message, started = performance.now(), seconds = () => (performance.now() - started) / 1000, direction = message.direction === "from" ? FROM_PLACE : TO_PLACE, access = accessByRegion(message);
   const send = (region, isFinal, { counts, pairs }) => report({ type: "profiles", identifier, region, isFinal, counts, pairs, seconds: seconds() }, [counts.buffer, pairs.buffer]);
   const homes = [...access.keys()], given = await Promise.all(homes.map(async (region, number) => {
     const answer = await helpers[number % helpers.length].ask({ job: "profiles", part: partOf(region), direction, access: access.get(region), given: null, isSurroundings: true });
@@ -211,8 +253,8 @@ async function searchProfiles(message) {
 }
 
 let earlier = Promise.resolve();
-self.onmessage = (event) => { if (event.data.type === "continue") { if (endPause) endPause(); } else if (event.data.type === "stop") stopped.add(event.data.identifier); else earlier = earlier.then(() => handle(event.data)); };
+self.onmessage = (event) => { if (event.data.type === "continue") { if (endPause) endPause(); } else if (event.data.type === "stop") { stopped.add(event.data.identifier); wakeAll(); } else if (event.data.type === "taken") { if (event.data.identifier === currentList) { untaken--; wakeAll(); } } else earlier = earlier.then(() => handle(event.data)); };
 async function handle(message) {
-  try { if (message.type === "start") await start(message); else if (message.type === "tiles") await changeTiles(message); else if (message.type === "calculate") await calculate(message); else if (message.type === "search") await searchProfiles(message); }
+  try { if (message.type === "start") await start(message); else if (message.type === "tiles") await changeTiles(message); else if (message.type === "calculate") await calculate(message); else if (message.type === "search") await (message.places ? searchList(message) : searchProfiles(message)); }
   catch (error) { report({ type: "failed", identifier: message.identifier, text: String((error && error.message) || error) }); }
 }

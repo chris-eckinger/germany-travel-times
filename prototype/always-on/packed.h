@@ -139,6 +139,7 @@ EXPORT(put_profiles) int32_t put_profiles(int32_t first_station, int32_t count, 
 
 // Forgets everything, so that the same engine (and its memory) can take the next region.
 EXPORT(reset_engine) void reset_engine(void) {
+    forget_places();
 #ifdef __wasm__
     heap_top = 0;
 #else

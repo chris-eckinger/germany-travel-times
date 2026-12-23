@@ -53,13 +53,36 @@ Ten random calculations not used for the samples: none to four decimals. In the 
 - Not done: dayparts, ready-made lists, kept results, the rule for walks across open water, licences that
   need a file of their own, all of Europe (only estimated so far).
 
+## Today's 17 countries, weekday, with the exact rides (23 December)
+
+29 regions, 237,092 rides in the shared table (0.71% of all), region files 9.5 MB, shared table 0.54 MB of it.
+Ten places on every 40th tile (Emmerich, Aachen, Zittau, Flensburg, Weil near Basel, Kehl near Strasbourg, Monschau, Tonder, Stockholm, Prague) and Frankfurt, both directions:
+no value faster; other colours at most 0.0004% of the hours, and only on tiles between regions. In the real page with all 4,611,261 tiles and 24 hours: Zittau "to" no
+difference; Weil near Basel "from" 195 hours slower by 1 to 3 minutes, none with another colour, 2 tiles with another colour of the daily mean (not traced yet).
+Calculation there 4.8 instead of 9.3 s and 4.0 instead of 8.9 s (laptop size, one run each).
+These marks are complete for weekday searches only; the files go into the repository once all kinds of day are there.
+
+## A list of places in one search
+
+`places.h` (from the session on faster search) searches 8 places at a time; `web/regionsearch.js` takes a list in the message "search" with `places` and hands over the profiles
+region by region for all places. The list of 49, 14 countries, weekday, without tiles, 3 helpers (`profiles_list.js`, one run each):
+
+| | One by one (estimated from the places compared) | Together | First region ready | Engine memory |
+|---|---|---|---|---|
+| to | 80 to 83 s | 22 s | 5.3 s | 745 MB |
+| from | 67 s | 19 s | 4.8 s | not measured again |
+| from, 2 helpers | 94 s | 23 s | 5.1 s | 357 MB |
+
+5 of the places in both directions, every station and hour: 132 million hourly means, none different. The page has to answer each delivery with "taken"; a list hands over 2.5 to 4.2 GB in all, so
+it must be used up as it comes. Not tested: other weights than equal, the page itself, a phone.
+
 ## Making the files: one command
 
 `./prepare.sh <work folder> <site folder> [kinds of day] [tickets]` does everything without attention: export, cut, rides of the shared table, files,
 comparison with today's search at three places, and only when that is good enough the files go into the site. A run that stops goes on where it stopped.
 Its settings are described at its top. Run on the 17 countries of 23 December (weekday, 4 cores): programs 5 s, export 10 s, cut about 60 s, files 14 s,
-comparison 46 s. The rides of the shared table are the open part: `MARKS_COMMAND` names the program that finds them; `sample_marks.sh` is a stand-in with
-samples. Tested: with only 58 samples (89 s) the comparison stopped the run (up to 0.3% other colours at Zittau) and left the site alone; an error in a step stops it too.
+comparison 46 s. The rides of the shared table come from `MARKS_COMMAND`: the exact program is `trials/regions/shared_table.sh`
+of the branch `claude/research-regions`; `sample_marks.sh` is a stand-in with samples. An error, or a comparison that is not good enough, stops the run and leaves the site alone.
 The command for the shared table is called once with all kinds of day it needs, because a Saturday is also the day after a Friday. A work folder keeps to the kinds of day it was begun for.
 To exchange the file format, change the steps `files`, `compare` and `site` of `prepare.sh`; the steps before them do not know it.
 **Not tested: other kinds of day, tickets, and the cut as part of the run (it was given).**

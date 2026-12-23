@@ -11,7 +11,7 @@
 #   PYTHON          a Python with numpy, scipy and pymetis (python3)
 #   REGIONS         a cut made earlier (as regions-weekday-17-countries.bin), taken instead of step 2; it must have as many stations
 #   REGION_RIDES    rides a day per region aimed at (1500000)
-#   LARGEST_SHARE   most hourly values in percent that may have another colour (0.02); values quicker than today's search always stop the run
+#   LARGEST_SHARE   most hourly values in percent that may have another colour (0.001); values quicker than today's search always stop the run
 #   CHECK_PLACES    a file with lines "name latitude longitude" (check_places.txt)
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd); [ $# -ge 2 ] || { sed -n 2,18p "$0"; exit 2; }
@@ -30,8 +30,8 @@ echo "$wanted" > "$work/wanted"
 
 programs() {
   cp "$here"/*.{c,h,cpp,mjs,py,inc,patch} "$lab"/; cd "$lab"
-  cp "$here/../../engine/engine.c" engq.c; patch -s engq.c seeds.patch; grep -q '#include "packed.h"' engq.c || echo '#include "packed.h"' >> engq.c
-  clang --target=wasm32 -O3 -nostdlib -ffreestanding -fno-builtin -mbulk-memory -w -Wl,--no-entry -Wl,--strip-all -o engq.wasm engq.c
+  cp "$here/../../engine/engine.c" engq.c; patch -s engq.c seeds.patch; sed -i '/#include "packed.h"/d' engq.c; printf '#include "places.h"\n#include "packed.h"\n' >> engq.c
+  clang --target=wasm32 -O3 -nostdlib -ffreestanding -fno-builtin -mbulk-memory -msimd128 -w -Wl,--no-entry -Wl,--strip-all -o engq.wasm engq.c
   g++ -O2 -fopenmp -fpermissive -w -std=c++17 -include array -o build build.cpp -lz
 }
 export_one() { node --max-old-space-size=9000 "$here/dump.mjs" "$dump" "$1" "$2"; }
@@ -57,7 +57,7 @@ find_marks() {
 write_files() { cd "$lab"; ./build ../europe part_b.i4 ../files 0; "$python" -I tilesplit.py ../files; }      # build.cpp takes relative folders only
 compare() {
   cd "$lab"; local days ticket
-  for ticket in ${tickets//,/ }; do for days in $searches; do echo "days $days, $ticket"; LIMIT=${LARGEST_SHARE:-0.02} node --max-old-space-size=9000 multi.mjs "$new" "$days" "$([ "$ticket" = all ] && echo 0 || echo 1)" "${CHECK_PLACES:-$here/check_places.txt}" 40; done; done
+  for ticket in ${tickets//,/ }; do for days in $searches; do echo "days $days, $ticket"; LIMIT=${LARGEST_SHARE:-0.001} node --max-old-space-size=9000 multi.mjs "$new" "$days" "$([ "$ticket" = all ] && echo 0 || echo 1)" "${CHECK_PLACES:-$here/check_places.txt}" 40; done; done
 }
 place_files() { node --max-old-space-size=6000 "$here/site_files.mjs" "$new" "$dump" "$site" "$lab/engq.wasm" "$kinds" "$tickets"; }
 step programs programs; step export export_all; step cut cut_regions; step marks find_marks; step files write_files; step compare compare; step site place_files
