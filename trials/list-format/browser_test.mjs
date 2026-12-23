@@ -1,4 +1,5 @@
-// Opens ready-made lists in Chromium at phone size with a slowed processor.
+// Opens ready-made lists in Chromium at phone size with a slowed processor; MBIT=20 in the environment also slows the
+// connection (Mbit/s, 50 ms delay).
 // Usage: node browser_test.mjs SITE_FOLDER MODE [SLOWDOWN] [LIST_AND_VIEW]
 //   times    from the address to the coloured map, and how much of it is reading the list; again after a reload
 //   coarse   a device with little memory: the coarse tiles
@@ -18,6 +19,7 @@ if (mode === "coarse") await context.addInitScript(() => Object.defineProperty(n
 async function open(page, hash) {
   page.on("pageerror", (error) => { console.log("  PAGE ERROR", error.message); process.exit(1); }); page.on("request", (request) => { if (request.url().includes("prestored-")) page.asked = Date.now(); }); page.on("requestfinished", (request) => { if (request.url().includes("prestored-")) page.arrived = Date.now(); });
   const cdp = await context.newCDPSession(page); await cdp.send("Emulation.setCPUThrottlingRate", { rate: Number(slowdown) });
+  if (process.env.MBIT) { await cdp.send("Network.enable"); await cdp.send("Network.emulateNetworkConditions", { offline: false, latency: 50, downloadThroughput: Number(process.env.MBIT) * 125000, uploadThroughput: 625000 }); }
   await page.goto(address + "#" + hash); return page;
 }
 const coloured = async (page) => { await page.waitForFunction(() => globalThis.germanyTravelTimes && germanyTravelTimes.allValues() && germanyTravelTimes.countedPlaces() > 0, null, { timeout: 280000, polling: 50 }); return Date.now(); };
@@ -25,7 +27,7 @@ const digest = async (page) => crypto.createHash("sha256").update(Buffer.from(aw
 const page = await context.newPage();
 if (mode === "times" || mode === "coarse") {
   const from = Date.now(); await open(page, view); const done = await coloured(page);
-  console.log(`${path.basename(path.resolve(folder))} ${view} x${slowdown} ${mode}: coloured after ${((done - from) / 1000).toFixed(1)} s, of it ${((done - page.arrived) / 1000).toFixed(1)} s after the list file had arrived; tiles ${await page.evaluate(() => germanyTravelTimes.tiles.count + " " + germanyTravelTimes.tiles.tileSet)}, calculations ${await page.evaluate(() => germanyTravelTimes.calculations.state.finished.length)}, values ${await digest(page)}`);
+  console.log(`${path.basename(path.resolve(folder))} ${view} x${slowdown} ${mode}: coloured after ${((done - from) / 1000).toFixed(1)} s, list file loading ${((page.arrived - page.asked) / 1000).toFixed(1)} s, then ${((done - page.arrived) / 1000).toFixed(1)} s; tiles ${await page.evaluate(() => germanyTravelTimes.tiles.count + " " + germanyTravelTimes.tiles.tileSet)}, calculations ${await page.evaluate(() => germanyTravelTimes.calculations.state.finished.length)}, values ${await digest(page)}`);
   await page.waitForTimeout(4000); page.arrived = 0; const again = Date.now(); await page.reload(); const reloaded = await coloured(page);
   console.log(`  after a reload: ${((reloaded - again) / 1000).toFixed(1)} s, ${page.arrived ? "downloaded again" : "from the browser's store"}, values ${await digest(page)}`);
 }
