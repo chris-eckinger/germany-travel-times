@@ -57,10 +57,10 @@ function startHelper() {
 // joins: region that stands for others -> { members: all of them, files, setKeys (the set a file belongs to, or ""), changeMaps, walks }; members come in the order in which the engine numbers their stations.
 let joins = new Map(), unitOf = null, regionsOfPairs = null, stationCounts = null;
 const MOST_ROUNDS = 12;
-async function joinSets() {
+async function joinSets(known) {
   // A stop of the country can be one that a neighbour's timetable knows too (Paris Est, Lyon Part-Dieu); everything that departs there then stands under one number.
   if (!countries) throw new Error("With an additional set the search needs to know the countries");
-  const canonical = await loadCanonicalStations(countries);
+  const canonical = known || await loadCanonicalStations(countries); if (!known) report({ type: "canonical", canonical });          // the page gives it to the next search worker: a quarter of a second
   const generalCount = regions.regions.length, all = regions.regions.map((region) => ({ ...region, rowsOf: null })), rows = regions.rows.slice(), rowNumbers = new Map(), rowAt = (list, row) => list.slice(4 * row, 4 * row + 4).join();
   for (let row = 0; row < rows.length / 4; row++) if (!rowNumbers.has(rowAt(rows, row))) rowNumbers.set(rowAt(rows, row), row);
   const stationTotal = regions.sets.reduce((most, set) => Math.max(most, set.offset + set.stationCount), regionOfStation.length), wide = new Uint8Array(stationTotal), walks = [];
@@ -219,7 +219,7 @@ async function start(message) {
   const withSets = Boolean(regions.sets && regions.sets.length), early = withSets ? null : startHelpers();
   regionOfStation = new Uint8Array(await unpacked(regions.partOfStation));
   joins = new Map(); unitOf = null;
-  if (withSets) await joinSets();
+  if (withSets) await joinSets(message.canonical);
   const ready = early || startHelpers();                                 // with sets the change times are known only now
   if (countries && regionOfStation.length !== countries.stationCount) throw new Error("The regions do not fit the stations");
   const counts = new Uint32Array(regions.regions.length);
@@ -416,11 +416,44 @@ async function searchProfiles(message) {
     send(region, false, answer);
     return answer.values;
   }));
-  const ofRegion = await afterTable(direction, access, given);
   const order = regionsInOrder(message, homes);
-  const doRegion = async (helper, region) => { if (!stopped.has(identifier)) send(region, true, await helper.ask({ job: "profiles", part: partOf(region), direction, access: access.get(region) || null, given: ofRegion.get(region) || null, ...(tokens.has(region) ? { token: tokens.get(region) } : {}) })); };
-  const joined = order.filter((region) => joins.has(region)), others = order.filter((region) => !joins.has(region));      // a joined region goes to the helper that still holds its search
-  await Promise.all([...joined.map((region) => doRegion(helperOfUnit(region), region)), spread(others, doRegion)]);
+  let ofRegion = joins.size ? null : await afterTable(direction, access, given);
+  const doRegion = async (helper, region, isWanted = () => true) => { if (stopped.has(identifier)) return; const answer = await helper.ask({ job: "profiles", part: partOf(region), direction, access: access.get(region) || null, given: ofRegion.get(region) || null, ...(tokens.has(region) ? { token: tokens.get(region) } : {}) }); if (isWanted()) send(region, true, answer); };
+  if (joins.size) await aroundSets(); else await spread(order.slice(), doRegion);
+
+  // With sets the table is asked several times, a second or two in all, but hardly any region outside their country gets anything better from
+  // the later answers. So the others begin with the first one, and a region that does get better is searched and sent again (the page takes the
+  // later one). Those that got clearly better in an earlier search (message.lateRegions) wait for the last answer, so that no value jumps.
+  // If the view itself waits for the last answer, nothing outside it is begun before: it would only take the time of those the view needs.
+  // The helpers of the sets stay free for the table's questions, except for what the middle of the view needs (the first message.foremost regions).
+  async function aroundSets() {
+    const late = new Set(message.lateRegions || []), inOrder = (regions) => new Set(regionsInOrder({ firstRegions: regions, onlyRegions: true }, [])), inView = inOrder(message.firstRegions || []), foremost = inOrder((message.firstRegions || []).slice(0, message.foremost || 0)), viewWaits = [...inView].some((region) => joins.has(region) || late.has(region)), waiting = order.filter((region) => !joins.has(region)), used = new Map(), running = new Set(), working = new Map(), improved = new Map();
+    const owners = new Set(helpers.length > 1 ? [...joins.keys()].map(helperOfUnit) : []); let isLast = false, failure = null;
+    const isNow = (helper, region) => (isLast ? !owners.has(helper) : !late.has(region) && (foremost.has(region) || !owners.has(helper) && (!viewWaits || inView.has(region))));
+    const next = (helper) => {
+      const at = failure ? -1 : waiting.findIndex((region) => !running.has(region) && isNow(helper, region)); if (at < 0) return;
+      const [region] = waiting.splice(at, 1), values = ofRegion.get(region); running.add(region);
+      if (!used.has(region)) used.set(region, new Map());
+      if (values) keepBetter(used.get(region), values, direction);
+      working.set(helper, doRegion(helper, region, () => !waiting.includes(region)).catch((error) => { failure = failure || error; }).then(() => { running.delete(region); working.delete(helper); fill(); }));
+    };
+    const fill = () => { for (const helper of helpers) if (!working.has(helper)) next(helper); };
+    const onTable = (values) => {
+      ofRegion = values;
+      for (const [region, list] of values) if (used.has(region)) { const count = keepBetter(new Map(used.get(region)), list, direction); if (count) { improved.set(region, count); if (!waiting.includes(region)) waiting.push(region); } }
+      waiting.sort((one, other) => order.indexOf(one) - order.indexOf(other)); fill();
+    };
+    try {
+      const last = await afterTable(direction, access, given, { onTable }); if (!ofRegion) ofRegion = last;             // no station near the place: nothing was asked
+      isLast = true;
+      const own = order.filter((region) => joins.has(region)), ofHelper = (helper) => own.filter((region) => helperOfUnit(region) === helper).map((region) => doRegion(helper, region)); fill();
+      await Promise.all([...new Set(own.map(helperOfUnit))].map(async (helper) => { await Promise.all(ofHelper(helper)); owners.delete(helper); fill(); }));
+    } catch (error) { failure = failure || error; }
+    isLast = true; owners.clear(); fill();
+    while (working.size) await Promise.all(working.values());
+    if (failure) throw failure;
+    if (improved.size) report({ type: "improved", identifier, regions: [...improved].filter(([, count]) => count >= 5).map(([region]) => region) });
+  }
   helpers[helpers.length - 1].ask({ job: "prepare", part: sharedPart() }).catch(() => {});
   report({ type: "searched", identifier, seconds: seconds(), memoryBytes: memoryBytes(), isStopped: stopped.delete(identifier), ...(joins.size ? { rounds } : {}) });
 }
