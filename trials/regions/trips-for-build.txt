@@ -1,0 +1,4 @@
+  {vector<i32> q,ft,fs;size_t T=w.trips();q={ns,np,(i32)T,(i32)w.ride.size(),0};for(size_t t=0;t<T;t++)q.push_back(w.off[t+1]-w.off[t]);q.insert(q.end(),w.start.begin(),w.start.end());q.insert(q.end(),w.mode.begin(),w.mode.end());q.insert(q.end(),w.mask.begin(),w.mask.end());
+   q.insert(q.end(),w.node.begin(),w.node.end());q.insert(q.end(),w.ride.begin(),w.ride.end());q.insert(q.end(),w.dwell.begin(),w.dwell.end());q.insert(q.end(),w.fl.begin(),w.fl.end());for(int s=0;s<ns;s++)q.push_back(CR[old(s)]);for(i32 g:lpl[r])q.push_back(g);
+   for(int s=0;s<ns;s++){int o=old(s),k=0;for(i32 e=FO[o];e<FO[o+1];e++){int u=r<K?loc[FT[e]]:ov[r-K][FT[e]];if(u>=0){ft.push_back(u);fs.push_back(FS[e]);k++;}}q.push_back(k);}q[4]=ft.size();q.insert(q.end(),ft.begin(),ft.end());q.insert(q.end(),fs.begin(),fs.end());
+   char nm[300];snprintf(nm,300,"%s/%s%02d.trips",outd.c_str(),r<K?"region-":"shared-",r<K?r:r-K);FILE*g=fopen(nm,"wb");fwrite(q.data(),4,q.size(),g);fclose(g);}
