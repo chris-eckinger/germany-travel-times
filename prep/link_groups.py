@@ -117,6 +117,9 @@ class Whole:
 
     def station(self, index):
         owner, hop = self.pieces[min(index, len(self.pieces) - 1)]
+        if hop[0] is None and index < len(self.pieces):     # the way between two halves, see add_across()
+            owner, hop = self.pieces[index - 1]
+            return owner.country, hop[1]
         return owner.country, hop[0] if index < len(self.pieces) else hop[1]
 
     def stops(self, start, end):
@@ -200,6 +203,40 @@ def add(whole, trip, class_of):
     return None
 
 
+def add_across(whole, trip, class_of, across):
+    """For halves of a train that share no station (link_countries.py: across_the_border): puts trip before or after the one it belongs to. True if done."""
+    theirs, their_classes = [(trip, hop) for hop in trip.hops], [class_of(trip.key, index) for index in range(len(trip.stations))]
+    for before, after in across:
+        if trip.key not in (before, after):
+            continue
+        other, at_end = (before, True) if trip.key == after else (after, False)
+        partner = trips.get(other)
+        if partner is None:
+            continue
+        stop = len(partner.stations) - 1 if at_end else 0
+        place, name = (partner.country, partner.stations[stop]), class_of(other, stop)
+        found = [index for index in range(len(whole.classes)) if whole.station(index) == place or name is not None and whole.classes[index] == name]
+        if not found:
+            continue
+        if at_end and not whole.stops(found[-1] + 1, len(whole.classes)):
+            index = found[-1]
+            arrival, departure = whole.pieces[index - 1][1][3], trip.hops[0][2]
+            if arrival <= departure:
+                whole.pieces = whole.pieces[:index] + [(trip, (None, trip.stations[0], arrival, departure, 3, False))] + theirs
+                whole.classes = whole.classes[:index + 1] + their_classes
+                return True
+        if not at_end and not whole.stops(0, found[0]):
+            index = found[0]
+            arrival, departure = trip.hops[-1][3], whole.pieces[index][1][2]
+            if arrival <= departure:
+                country, station = whole.station(index)
+                owner = whole.pieces[index][0]
+                whole.pieces = theirs + [(owner, (None, station, arrival, departure, 3, False))] + whole.pieces[index:]
+                whole.classes = their_classes + whole.classes[index:]
+                return country == owner.country
+    return False
+
+
 def told(pieces):
     (first, start), (last, end) = pieces[0], pieces[-1]
     parts = [f"{owner.country} {owner.line or '?'}" for owner, _ in itertools.groupby(pieces, key=lambda piece: piece[0])]
@@ -246,7 +283,10 @@ def joined_by_link(pair, kind):
     return result
 
 
-hops_of_whole = lambda whole: [((owner.country, hop[0]), (owner.country, hop[1]), *hop[2:5]) for owner, hop in whole.pieces]
+def hops_of_whole(whole):
+    """The hops as ((country, station), (country, station), departure, arrival, who may get on and off); the way between two halves begins where the first one ends."""
+    return [((owner.country, hop[0]) if hop[0] is not None else (whole.pieces[index - 1][0].country, whole.pieces[index - 1][1][1]), (owner.country, hop[1]), *hop[2:5])
+            for index, (owner, hop) in enumerate(whole.pieces)]
 
 
 def lost_ride(hops, left, same, counts):
@@ -266,6 +306,8 @@ files, reports, stays = collections.defaultdict(dict), collections.defaultdict(l
 for kind in KINDS:
     relations = {pair: json.load(open(f"{link_folder(pair)}/link-relations-{kind}.json")) for pair in links}
     edges, parent = [((pair[0], one), (pair[1], other), stops) for pair, found in relations.items() for one, other, stops in found["relations"]], {}
+    across = [((pair[0], one), (pair[1], other))[::-1 if order_of else 1] for pair, found in relations.items() for one, other, order_of in found.get("across", [])]
+    edges += [(before, after, []) for before, after in across]
     for one, other, _ in edges:
         parent[root(one, parent)] = root(other, parent)
     components = collections.defaultdict(set)
@@ -323,6 +365,8 @@ for kind in KINDS:
                             progress, refused, known = False, [], set(whole.classes) - {None}
                             for trip in sorted(waiting, key=lambda trip: -sum(class_of(trip.key, stop) in known for stop in range(len(trip.stations)))):
                                 why = add(whole, trip, class_of)
+                                if why == "no common stop" and add_across(whole, trip, class_of, across):
+                                    why = None
                                 if why is None:
                                     waiting.remove(trip)
                                     progress = True
@@ -372,7 +416,7 @@ for chosen, days in files.items():
             starts.append((chosen.index(whole.pieces[0][0].country), whole.pieces[0][1][0], whole.pieces[0][1][2], len(whole.pieces), max(owner.mode for owner, _ in whole.pieces)))
             for owner, hop in whole.pieces:
                 country = chosen.index(owner.country)
-                if previous and previous[:2] != (country, hop[0]):
+                if previous and hop[0] is not None and previous[:2] != (country, hop[0]):
                     mismatches.append((len(rows), country, hop[0]))
                 rows.append((country, hop[1], hop[3] - hop[2], hop[2] - previous[2] if previous else 0, hop[4], hop[5]))
                 previous = (country, hop[1], hop[3])

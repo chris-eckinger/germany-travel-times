@@ -8,8 +8,8 @@ Three versions come from one list (`countries/spain-feeds.json`): **cleared** (i
 
 | | Mon–Thu | Fri | Sat | Sun |
 |---|---|---|---|---|
-| Trips, cleared | 64,042 | 65,091 | 40,445 | 33,107 |
-| Trains, cleared | 7,026 | 7,067 | 5,071 | 5,059 |
+| Trips, cleared | 64,992 | 65,453 | 41,048 | 33,609 |
+| Trains, cleared | 7,089 | 7,130 | 5,085 | 5,077 |
 
 - Nearly all trains (missing: Ouigo, iryo, the regional light railways that count as trains).
 - **Good:** Basque Country (98–99 % of the trips at Bilbao, San Sebastian and Vitoria), trains everywhere, country buses of Catalonia and the Valencia region, city buses of Valencia and Málaga, Mallorca's country buses and trains.
@@ -108,13 +108,14 @@ The official file ended on 26 May 2026 and was withdrawn; the address now refuse
 Thursday 7, Friday 8, Saturday 2 and Sunday 3 January 2027. 6 January is a holiday; schools start again on 7 or 8 January depending on the region.
 
 - **Trains (Renfe):** `prep/check_closures.py` finds 0.00 % of the train calls missing on all four days. The file repeats its January pattern, so works that last all month would not show. By station, Friday 8 January has fewer trains than 15 January on the line Lleida–Picamoixons (La Plana-Picamoixons 24 of 48).
-- **Buses:** each operator is looked at by itself. Where 7 January is thinner than a normal school day (under 95 %), a day from 12 to 14 January is taken instead: most of Catalonia's country buses.
+- **Catalonia's country buses:** 7 January is still a school holiday in their file (1,013 trips fewer than on the Thursdays after it), so Thursday 14 and Friday 15 January are taken (`first_dates`).
+- **Buses:** each operator is looked at by itself. Where 7 January is thinner than a normal school day (under 95 %), a day from 12 to 14 January is taken instead.
 - **From December, because the file ends with the year:** Valencia region on weekdays (22 December), Euskotren trains on weekdays (22 December: the January timetable has fewer trains), and the town buses of Arrasate, Bermeo, Eibar, Erandio, Etxebarri, Hernani, Barakaldo (Kbus), Leioa, Oiartzun, Tolosa, Errenteria, Zarautz, and two operators in Navarre.
 - `feed_days.txt` in `timetable.zip` names the date for every operator and kind of day.
 
 ## Stations and change times
 
-- 22,819 stations, 1,658 with trains (cleared).
+- 22,864 stations (cleared).
 - Renfe's files name no platforms, so the numbers of the large stations stand in `countries.json` (`platform_counts`), counted from the platform and track numbers in OpenStreetMap (© OpenStreetMap contributors, ODbL; extract of December 2026) for all stations with 150 or more trains a day. Entered are those with at least 8: Chamartín 25, Puerta de Atocha 15, Barcelona-Sants 14, Sevilla-Santa Justa and Barcelona Estació de França 12, Atocha Cercanías and Zaragoza Delicias 10, Nuevos Ministerios, València Nord, Abando and Sant Vicenç de Calders 8. **Largest** (8 minutes from train to train): Chamartín, Sants. **Large** (7 minutes): the others.
 - Weak spots: at Sevilla only the stopping points could be counted (no numbers); at Puerta de Atocha and Nuevos Ministerios the highest number was taken because some are missing. L'Hospitalet, Vilanova i la Geltrú and Gijón have high numbers in OpenStreetMap that probably belong to other lines or to sidings and were not entered. Córdoba, Santander and Alicante have too little there to count.
 - Complete package only: Ouigo's own change times (20 to 30 minutes at Sevilla and Sants) are ignored, because they would hold for every train there. iryo writes some names without the hyphen ("Barcelona Sants"), so its stations stand beside Renfe's and are linked on foot.
@@ -135,6 +136,12 @@ Counted in the table `repairs` of the build. In the cleared package: 673 trips c
 
 389 trips of Catalan country buses have a time only every few stops and repeat it at the stops between, so a passenger would cross a town in no time. The minutes are shared out by distance (`prep/spread_times.py`); the published times that begin a new minute stay. They are ordinary buses, so they are not closed like on-demand trips. This is done before trips are cut, since the repeated times had caused some of the cuts. `checks/wrong_stations_live.py country-data/spain/built`: open and unexplained 0. Station numbers did not change.
 
+**Trains that stand in both of Renfe's files.** The long-distance file forbids getting on or off at many suburban stops of trains that are open there in the suburban file. Only the long-distance copy had been kept, so 1,145 trains lost boardings or arrivals (Barcelona-Figueres, València-Castelló, Zaragoza, Reus, Tortosa). Up to commit f6699ba this was wrong. Now `prep/drop_double_trips.py` opens a stop at the kept train when either copy does (2,377 stops), and keeps 87 trips that have a stop the other copy lacks.
+
+**The Friday of three Basque companies** (Ekialdebus, Goierrialdea, Tolosa Buruntzaldea) held the weekend's timetable on top of that of Monday to Friday: 289, 113 and 92 trips between 6 and 22 h are taken out (`friday_holds_weekend`), namely those that the weekend has to the minute and Monday to Thursday does not. Night buses of Friday evening stay. For Ekialdebus the company's timetable pages support this (BI02: one timetable Monday to Friday; BI03: only Saturdays, Sundays and holidays). For the other two the companies' pages could not be read; there the finding rests on the file alone.
+
+Left as they are, because they change no travel time: EMT València lists lines 62, 73 and 98 twice on 7 January, once for the old and once for the new version of the route, and some Catalan lines and Bilbobus 22 have similar doubles. They only make the number of departures look higher.
+
 ## Checked
 
 - Four days: packed files, full tables and database agree (`prep/verify_outputs.py`; its lines on the German ticket and on straight-line footpaths do not apply here).
@@ -145,12 +152,31 @@ Counted in the table `repairs` of the build. In the cleared package: 673 trips c
 - Page, laptop and phone size: all checks passed; every tile has the values of the native program.
 - **Not checked:** an official planner.
 
+## Lines that do not run on 7 January
+
+The day for Monday to Thursday is Thursday 7 January 2027, for Friday 8 January. `other_days` in `countries/spain-feeds.json` names lines without service there that run on another ordinary day; their trips of that day are added. The build log says for each how many, and when an entry is no longer needed.
+
+- **To be replaced as soon as Renfe has January: Madrid / Calatayud / Móra la Nova - Zaragoza (old line).** Renfe publishes January line by line. The file of 22 December ended this line and Madrid-Soria on 6 January; the file of 23 December has Madrid-Soria. Until the other follows, 28 trips of Tuesday 5 January stand in on Monday to Thursday and on Friday.
+- Cáceres - Valencia de Alcántara runs Wednesday, Friday and Sunday: the Wednesday trips (2) count.
+- The rule: a line counts from its nearest ordinary day when it runs by a fixed timetable, open to everybody, on at least three days a week, one of them Monday to Thursday, at least twice within 14 days of ours, never from 21 December to 6 January. By it: Girona - Vallter 2000 (2 trips) and line E1 to the cemetery of Vitoria (2). Market-day lines with one or two days a week are out again, and Uzquita - Tafalla in Navarre, which the file has only until December. All files were searched for places more than 300 m from any stop served on the weekday; besides these, only the Catalan on-request line L1890 is left, whose 48 stops all carry the same minute.
+- **Lines that end in the file on 31 December although no end is announced** keep their trips of 17 to 20 December, on all four kinds of day: lines 6 and 60 of EMT València (the company's Christmas plan names line 6 until 6 January) and the Vallvidrera funicular of FGC (nothing found about a closure). To be taken out when a newer file has them; the company was not asked.
+- Looked at and left out: Bizkaibus A3538 (pauses from 23 December to 20 January) and Girona airport - Lloret de Mar L1891 (ends on 31 December). The other lines at their stops go on.
+- Left out on purpose, no service from Monday to Thursday: Zafra - Huelva (Friday to Sunday; Fregenal de la Sierra, Cumbres Mayores), and 43 stops more than 3 km from any other, mostly Friday, Saturday or on-demand lines in Catalonia and the Valencia region, ski and hiking buses, the station at the Cheste race track.
+- Renfe's new file lets the 8:00 from Madrid to Soria reach Alcalá in one minute; that one stop is left out (`leave_out_calls`).
+- Vigo - Porto stands in Renfe's file (CC BY 4.0) only up to 31 December. Look again in January: then these trains need no permission from CP.
+- The metro of Valencia is missing: its licence is not cleared (national access point). Torrent therefore looks empty.
+- **Station numbers:** the 22,819 stations of 5727bc9 keep their numbers (`countries/spain-station-ids.txt`), 45 new ones follow at the end.
+
 ## Walks
 
 - Since 23 December 2026 farther stops and changes on foot are chosen by line (`walking/walks_by_line.sh` of the shared walking tools, commit b704f7d, not yet on this branch): 5,990,129 walks became 6,434,707, footpaths between stops 97,252 became 193,942 (counted from both ends). Every earlier walk is still there with the same time. Size 27.6 → 28.9 MB.
 - Built on the days of 7db933c with `--search-nodes 5000`: many Spanish tiles lie far from any stop, and with the default of 100,000 the run was stopped unfinished after 19 minutes; with 5,000 the whole run took 13 minutes. The option decides only which of two searches finds a list.
 - Checks: an independent search repeated 20 random tiles (106 walks) and the footpaths of 20 stations (213) without a difference; it passed over 164 tiles it cannot judge, most because their list reaches beyond 4 km. No walk is faster than the straight line. From Barcelona, Madrid and Morella, both directions, weekday: no tile slower than with the earlier walks.
-- The link with France was made with the earlier walks and has to be made again.
+- Second build the same day, with the 26 stops that got service (next section): 6,437,960 walks, 193,948 footpaths, 28.9 MB. The new stops, some with two trips a day, had pushed 109,905 walks to better stops out of the lists of the three nearest; `walking/keep_earlier_walks.py` puts them back. After it, compared with 5727bc9 on a weekday: from Almazán no tile slower; from Barcelona and Madrid 1,868 and 1,903 tiles slower by at most 1.3 minutes, the largest near Zaragoza, where trains were added. The cause was found afterwards: three suburban trains near Zaragoza and Guadalajara had lost their boardings (see Repairs).
+- Third build (Catalonia's ordinary Thursday, the repairs above): 6,439,703 walks, 195,342 footpaths. No walk of 5727bc9 is missing or has another time. Compared with 5727bc9 on a weekday, from Barcelona, Madrid and Zaragoza: outside Catalonia no tile is slower. In Catalonia 2,000 to 2,800 tiles are, the most (up to 170 minutes) in the high Pyrenees, where two ski buses run only in the holidays and at weekends; the rest follows from the change of day and was not looked at one by one. To these cities: the same, and to Barcelona also 259 tiles just across the border in Aragon, by up to 8.6 minutes, not traced. The independent search (20 tiles with 171 walks, 20 stations with 230 footpaths, no difference) and the comparison with Barcelona ran on the build just before this one, which differs in six bus trips and in the order of the station numbers.
+- **Fourth build, with the missing stops** (`walking/missing_stops.sh` of commit fdf60f4, 10 rounds, not yet in this folder): 8,088,942 walks, 195,342 footpaths, 33 MB; not thinned. Residents in tiles that are 10 minutes or more too slow (mean of the day, 12 places that chose nothing, both directions): 4,383,000 before, 101,000 after for an average place; 16,785,000 before, 1,332,000 after for at least one place. All 6,434,707 walks of the live version are in it with the same time.
+- Compared with the live version (8d2cfcd), both without the link to France, weekday, from and to Barcelona, Madrid, Zaragoza and València: outside Catalonia 8 tiles are slower, by at most 3.8 minutes. In Catalonia 800 to 1,300 tiles are, by up to 70 minutes, mostly around Solsona and Berga: on ordinary Thursdays line L0696 does not call at Ogern and Bassella, and L0579 has no trip at 17:20. `prep/check_update.py` of commit 874668f: nothing to look at.
+- The link with France in this folder is the live one. It is made anew together with France's new version; the numbers of the live stations are unchanged.
 - Tiles: 660,540 large and 920,598 small. Walks that led over the sea are left out. 5,007 tiles with about 182,600 residents have no walk to a stop because of that, mostly Ceuta, Melilla and islands without a timetable.
 - Spain and Portugal: no trip crosses the border in either version, only walks. The trains Vigo–Porto and Lisbon's connections need a yes for CP's file.
 - The link with France is in `country-data/spain/link-france`, made with the French files of commit 651ae42 with those of 0732822 copied over. It holds times of both countries, so it is offered under ODbL 1.0 like the French timetable.

@@ -25,6 +25,7 @@ int main(int count, char **arguments) {
     load_inputs(arguments[1], count > 5 ? atoi(arguments[5]) : 0); load_stations(arguments[1]); int32_t places[64]; const int place_count = parse_places(arguments[4], places, 64);
     Container tiles = read_container(arguments[1], "tiles.bin"); int32_t number; residents = stream(&tiles, "population", &number); h3_high = stream(&tiles, "h3_high", &number);
     for (int value = 0; value <= 1440; value++) { while (step_of[value] < 15 && value >= BORDERS[step_of[value]]) step_of[value]++; }
+    int32_t show[64]; const int show_count = getenv("SHOW") ? parse_places(getenv("SHOW"), show, 64) : 0;      // SHOW=tile,tile: their 24 values as well
     const Tables tables[2] = { read_tables(arguments[2]), read_tables(arguments[3]) }; uint16_t *result[2]; for (int c = 0; c < 2; c++) result[c] = malloc(48 * (size_t)tile_count);
     for (int index = 0; index < place_count; index++) { const int32_t place = places[index]; walk_straight(place);
         for (int direction = 0; direction < 2; direction++) { double search[2], step[2];
@@ -33,6 +34,7 @@ int main(int count, char **arguments) {
                 evaluate_tiles(tile_count, t->offsets, t->stations, t->seconds, direct_walk, 0, result[c]); step[c] = now_seconds() - middle; search[c] = middle - started; }
             char label[200]; snprintf(label, sizeof label, "%d %s search %.2f > %.2f tiles %.2f > %.2f", place, direction ? "from" : "to", search[0], search[1], step[0], step[1]); compare(label, result[0], result[1]);
             int most = 0; for (size_t at = 0; at < 24 * (size_t)tile_count; at++) if (result[1][at] - result[0][at] > most) most = result[1][at] - result[0][at]; printf("    largest rise %d min\n", most);
+            for (int at = 0; at < show_count; at++) for (int c = 0; c < 2; c++) { printf("    tile %d %s, minutes per hour:", show[at], c ? "new" : "old"); for (int hour = 0; hour < 24; hour++) printf(" %d", result[c][24 * (size_t)show[at] + hour]); printf("\n"); }
             int shown = 0; for (int32_t tile = 0; tile < tile_count && shown < 3; tile++) for (int hour = 0; hour < 24 && shown < 3; hour++) { const size_t at = 24 * (size_t)tile + (size_t)hour; if (result[1][at] > result[0][at]) { printf("    WORSE tile %d hour %d: %d > %d\n", tile, hour, result[0][at], result[1][at]); shown++; } } } }
     return 0;
 }

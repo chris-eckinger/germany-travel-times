@@ -2,10 +2,11 @@
 
   python3 -I walking/make_tiles.py frankfurt <old map.html> <tiles.bin>
       The 948 tiles of the old Frankfurt map, in the order of the old map.
-  python3 -I walking/make_tiles.py germany <graph folder> <relation id> <tiles.bin> [<area.geojson> [<whole outline.geojson>]]
+  python3 -I walking/make_tiles.py germany <graph folder> <relation id> <tiles.bin> [<area.geojson> [<whole outline.geojson> [<south,west,north,east>]]]
       Every resolution-8 cell whose centre lies inside the outline (the member ways of the OpenStreetMap
       boundary relation, written into the graph folder by extract_walk_graph) and not in the sea
-      (coastline.json in the same folder). Sorted by H3 id.
+      (coastline.json in the same folder). Sorted by H3 id. With a box, only the pieces of the outline whose
+      middle lies in it count (Norway without Svalbard and Jan Mayen). Several relations: 51701+1155955.
 """
 import json
 import re
@@ -62,7 +63,7 @@ def land_inside(area, outline_lines, coastline_lines, node_latitude, node_longit
     shapely.prepare(faces)
     land_votes, sea_votes = np.zeros(len(faces)), np.zeros(len(faces))
     step = 2e-5  # about 2 m to either side of the coastline
-    points = [np.asarray(line.coords) for line in coastline_lines]
+    points = [np.asarray(line.coords) for line in coastline_lines] or [np.zeros((1, 2))]    # none: every coastline is closed (Cyprus)
     middle = np.concatenate([line[1:] + line[:-1] for line in points]) / 2
     direction = np.concatenate([line[1:] - line[:-1] for line in points])
     length = np.hypot(direction[:, 0], direction[:, 1])
@@ -92,7 +93,7 @@ def land_inside(area, outline_lines, coastline_lines, node_latitude, node_longit
     return land
 
 
-def outline_cells(graph_folder, outline_path, coastline_path, geojson_path=None, whole_path=None):
+def outline_cells(graph_folder, outline_path, coastline_path, geojson_path=None, whole_path=None, box_text=None):
     import shapely
     from shapely.ops import polygonize, unary_union
 
@@ -130,7 +131,7 @@ if mode == "frankfurt":
     write_tiles(frankfurt_cells(sys.argv[2]), sys.argv[3])
 elif mode == "germany":
     graph_folder, relation = sys.argv[2:4]
-    write_tiles(outline_cells(graph_folder, f"{graph_folder}/outline_relation_{relation}.json", f"{graph_folder}/coastline.json",
-                              *sys.argv[5:7]), sys.argv[4])
+    write_tiles(outline_cells(graph_folder, [f"{graph_folder}/outline_relation_{number}.json" for number in relation.split("+")], f"{graph_folder}/coastline.json",
+                              *sys.argv[5:8]), sys.argv[4])
 else:
     sys.exit(__doc__)

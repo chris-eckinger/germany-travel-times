@@ -1,6 +1,7 @@
 {
   "about": "Stops the timetable puts in the wrong place or at an impossible time; read by prep/repair_stops.py.",
   "repairs": [
+    {"stop": "An Tor Aonarach", "leave_out": "this call", "why": "VI01 at Bailieborough: the stop lies 11 km east of the line, between two stops west of the town. The right place is not in the file."},
     {"stop": "St Fanchea's College", "leave_out": "this call", "why": "One school bus in Enniskillen; the stop lies 77 km away. The right place is not in the file."},
     {"stop": "Tamlaght Road End", "leave_out": "this call", "why": "One bus; the stop lies 4 km beside its line, the stops before and after are 700 m apart."},
     {"stop": "Nelson Street Bus Lane", "beside": "Corrs Corner", "within_seconds": 150, "later_plus": 780, "why": "10 km in 2 minutes at the weekend; other trips take 15 to 16 minutes."},

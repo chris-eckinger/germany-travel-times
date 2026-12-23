@@ -8,6 +8,9 @@ A ship stop here is one where only ships call and that has no footpath to a stop
 stop where a line calls that calls at no nearer one. The same both ways, as every footpath. <footpaths.bin> is written anew; run twice it changes nothing.
 Small islands count with their own few paths, and a stop has to lie within 150 m of a path. Before, only pieces of 1,000 nodes counted, up to 500 m away: stops on
 islands were joined to the opposite shore and got walks across the sound (Härön, Kalvsund in Sweden).
+A stop on land within 100 m in a straight line gets its walk even without a path, at 1.25 times the straight line: no ship crosses so little water,
+and the map can lack the piece between (Sconser on Skye: a main road without a footpath, the bus stop 80 m from the ship).
+<walk graph folder>: the map before connect_stops.py, because its straight links are no paths (Mortavika in Norway got a farther stop, Kungshättan in Sweden one across a lake).
 <finished folder>: stations.bin, service-day-*.bin and trip-facts-*.tsv.gz (route_type_basic 4 is a ship). <plain stations input>: from make_station_input.py, with .lines beside it.
 """
 import gzip
@@ -21,7 +24,7 @@ import numpy as np
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "prep"))
 from container import read_container, write_container
 
-FARTHEST, SNAP, LEAST = 300_000, 150, 10                     # centimetres of path; metres; nodes of a piece of the network that counts
+FARTHEST, SNAP, LEAST, BESIDE = 300_000, 150, 10, 100                     # centimetres of path; metres; nodes of a piece of the network that counts
 CENTIMETRES_PER_SECOND = 4.8 * 100_000 / 3600
 path, built, graph, plain = sys.argv[1:5]
 paths = read_container(path)[1]
@@ -86,10 +89,12 @@ for station in cut_off:
     wide = margin / math.cos(math.radians(latitude[station]))
     box = np.flatnonzero((np.abs(nodes[:, 0] / 1e7 - latitude[station]) < margin) & (np.abs(nodes[:, 1] / 1e7 - longitude[station]) < wide))
     start = snap(station, box)
-    if start is None:
+    straight = metres(station, latitude, longitude)
+    found = [(int(straight[other] * 125), other) for other in np.flatnonzero(land & (straight <= BESIDE)).tolist()]
+    if start is None and not found:
         print(f"  {name(station)}: no path near")
         continue
-    distance, queue = {start[0]: start[1]}, [(start[1], start[0])]
+    distance, queue = ({start[0]: start[1]}, [(start[1], start[0])]) if start else ({}, [])
     while queue:
         so_far, node = heapq.heappop(queue)
         if so_far > distance[node] or so_far > FARTHEST:
@@ -98,9 +103,9 @@ for station in cut_off:
             if so_far + length < distance.get(other, FARTHEST + 1):
                 distance[other] = so_far + length
                 heapq.heappush(queue, (so_far + length, other))
-    found = []
+    beside = {other for _, other in found}
     for other in np.flatnonzero(land & (metres(station, latitude, longitude) * 100 < FARTHEST)).tolist():
-        end = snap(other, box)
+        end = None if other in beside else snap(other, box)
         if end and end[0] in distance and distance[end[0]] + end[1] <= FARTHEST:
             found.append((distance[end[0]] + end[1], other))
     seen, taken = set(), []
@@ -116,5 +121,6 @@ own = list(zip(np.repeat(np.arange(count), np.diff(offsets)).tolist(), paths["fo
 every = sorted(own + [(*pair, seconds) for pair, seconds in added.items()], key=lambda entry: (entry[0], entry[2], entry[1]))
 write_container(path, "footpaths", {
     "footpath_offsets": np.r_[0, np.cumsum(np.bincount([entry[0] for entry in every], minlength=count))].astype("<u4"),
-    "footpath_targets": np.array([entry[1] for entry in every], dtype="<i4"), "footpath_seconds": np.array([entry[2] for entry in every], dtype="<u2")}, True, station_count=count)
+    "footpath_targets": np.array([entry[1] for entry in every], dtype="<i4"), "footpath_seconds": np.array([entry[2] for entry in every], dtype="<u2"),
+    **{name: values for name, values in paths.items() if name not in ("footpath_offsets", "footpath_targets", "footpath_seconds")}}, True, station_count=count)
 print(f"ship stops: {len(cut_off)} without a change to a stop on land; {len(added)} footpaths added to {len(own):,}")
