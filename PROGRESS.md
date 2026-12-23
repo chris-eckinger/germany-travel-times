@@ -69,6 +69,9 @@
 - **Lithuania is on the map, joined with Latvia; South Tyrol and Trentino stand alone (23 December 2026).** The second is an entry of its own only until all of Italy comes: then it has to be taken out. Their large files for joining stay on their branches (`country-data/README.md`).
 - **Additional sets of files beside a country** are in the page's code (for Paris and Lyon); no such file is on the site yet.
 - **Quick check on the merged interface: 83 of 89**, the six known failures. Lost rides between Latvia and Estonia: none.
+- **Finland is joined with Estonia (23 December 2026)**, with walks through the ship terminals (`countries/terminals.json`). Finland with Sweden is ready on `claude/join-finland` and waits: switching on Finland would bring Sweden along, about 3 GB.
+- **Interface:** what is typed in the search while the page loads is kept; trials take effect at once, add up and stay until "Reset trials"; more than 24 hours has a colour of its own.
+- **New rules for pairs of stations** (`prep/link_countries.py`): of two entries for one train station the one where most of the same trains stop counts; two train stations of different names stay apart. Germany-Netherlands, Germany-Czechia and Czechia-Slovakia have to be rebuilt with them; the other published links keep their pairs.
 
 **Next**
 - To publish again: `python3 -I package_site.py`, `python3 -I package_countries.py luxembourg netherlands denmark belgium czechia slovakia slovenia ireland finland estonia latvia lithuania cyprus sweden norway iceland south-tyrol-trentino` (all countries that are live, in this order), `python3 -I checks/countries_lost.py germany <country> …` after any new joining, `node checks/site/site_check.js quick` (about two minutes; the full check takes about 12 minutes), copy `site/` to `docs/` (keep `docs/.nojekyll`), commit, push; then check the public address, not only the local copy (the first publish missed `docs/data` because of an ignore rule).
