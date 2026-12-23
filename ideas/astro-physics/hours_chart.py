@@ -8,7 +8,7 @@ def changed(name, pairs):
         if text.count(old) != 1: sys.exit(f"{name}: found {text.count(old)} times instead of once: {old[:70]}")
         text = text.replace(old, new)
     return name, text
-entry = '  { key: "hours", label: "Best hour to leave", options: [{ key: "off", label: "Off" }, { key: "on", label: "One chart, average" }, { key: "rows", label: "A row per place" }], default: "off", look: "Tap the map, best far away from your places: the card shows how long the trip takes for each hour of leaving. The two versions differ with two to six places." },'
+entry = '  { key: "hours", label: "Best hour to leave", options: [{ key: "off", label: "Off" }, { key: "on", label: "Chart, or a row per place" }, { key: "average", label: "Always one chart" }], default: "off", look: "Tap the map, best far away from your places: the card shows how long the trip takes for each hour of leaving. The two versions differ with two to six places." },'
 results = [
  changed("settings.js", [("export const TRIALS = [", "export const TRIALS = [\n" + entry)]),
  changed("main.js", [
@@ -17,8 +17,8 @@ results = [
   ("lines[0] += daypartLineOf(selection.tile);", "lines[0] += hoursChartOf(selection.tile) || daypartLineOf(selection.tile);"),
   ("minutesText(entry.minutes) + \"</span>\"; }).join(\" \") + \"</span>\");", "minutesText(entry.minutes) + \"</span>\"; }).join(\" \") + (detailed && hourRowsShown(tile) ? \"<span></span>\" + HOURS_AXIS + \"<span></span>\" : \"\") + \"</span>\");"),
   ("// The tile's time in each part of the day, once every place is in.\n", r'''// Trial "best hour to leave": the time for each hour of leaving, once every place is in. Hours that do not count in the value are pale.
-// "A row per place": each place's hours stand in its own line of the card, like the lines of a chart that tells observers when the sky is clear. A good hour is a column in which nobody has it bad.
-const hourRowsShown = (tile) => trialChoice("hours") === "rows" && !isComparing() && Boolean(shares) && wantedJobs().length > 1 && jobsAt(tile).length >= wantedJobs().length && jobsAt(tile).length <= settings.placesNamedPerTile && !regionMap.isApartAt(tile) && jobsAt(tile).every((job) => regionMap.hoursAt(keyOf(job), tile));
+// With two to six places each place's hours stand in its own line of the card, like the lines of a chart that tells observers when the sky is clear. A good hour is a column in which nobody has it bad.
+const hourRowsShown = (tile) => trialChoice("hours") === "on" && !isComparing() && Boolean(shares) && wantedJobs().length > 1 && jobsAt(tile).length >= wantedJobs().length && jobsAt(tile).length <= settings.placesNamedPerTile && !regionMap.isApartAt(tile) && jobsAt(tile).every((job) => regionMap.hoursAt(keyOf(job), tile));
 const hoursOfPlace = (job, tile) => Array.from(regionMap.hoursAt(keyOf(job), tile), (time) => (time >= settings.noConnectionMinutes ? NaN : time));
 const HOURS_AXIS = "<span class=\"hoursAxis\" aria-hidden=\"true\"><i data-hour=\"0\"></i><i data-hour=\"6\"></i><i data-hour=\"12\"></i><i data-hour=\"18\"></i><i data-hour=\"24 h\"></i></span>";
 const clockOf = (hour) => (hour % 24) + ":00";
