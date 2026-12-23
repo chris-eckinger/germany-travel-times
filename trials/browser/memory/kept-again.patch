@@ -1,0 +1,20 @@
+--- a/web/regionmap.js
++++ b/web/regionmap.js
+@@ -15,6 +15,8 @@
+ import { mercatorHeight } from "./tiles.js";
+ import { openKeptSearches } from "./keptsearches.js";
+ import { openKeptPicture, pictureFrom } from "./keptpicture.js";
++// Part of the version of the kept searches: raise it when a repair makes searches kept before it worthless. 2: before it, a search could run on another region's data.
++const KEPT_SINCE = 2;
+ 
+ const h3 = globalThis.h3, CLASSES = ["a", "b", "c"], HOURS = 24, SPAN = 2 ** 19;       // 18 bits for the place in the region, one for the size
+ const numberOf = (region, position, isSmall) => region * SPAN + position * 2 + (isSmall ? 1 : 0), regionOf = (tile) => Math.floor(tile / SPAN), positionOf = (tile) => (tile % SPAN) >> 1, isSmallTile = (tile) => tile % 2 === 1;
+@@ -285,7 +287,7 @@
+   // Whatever a search depends on is in the two marks: tiles, stations and walks in the one, timetables and change times in the other.
+   let kept = null, keptOpening = null, clears = 0;
+   let keptVersion = ""; const waitingForKept = new Map();
+-  const openKept = () => keptOpening || (keptOpening = loadingRegions().then((regions) => { keptVersion = [index.mark || "", regions ? regions.mark : "", ...(regions && regions.sets || []).map((set) => set.mark), ...tileSets.map((set) => set.mark), index.regions.length].join("_"); kept = openKeptSearches({ version: keptVersion, megabytes: limits.keptMegabytes }); kept.setInUse(target.keys()); keeper = openKeptPicture(kept); return kept; }));
++  const openKept = () => keptOpening || (keptOpening = loadingRegions().then((regions) => { keptVersion = [KEPT_SINCE, index.mark || "", regions ? regions.mark : "", ...(regions && regions.sets || []).map((set) => set.mark), ...tileSets.map((set) => set.mark), index.regions.length].join("_"); kept = openKeptSearches({ version: keptVersion, megabytes: limits.keptMegabytes }); kept.setInUse(target.keys()); keeper = openKeptPicture(kept); return kept; }));
+   // The colours of the last visit (keptpicture.js). picture: what was read, painted where the values are not complete yet, for exactly the
+   // view and places it was made of; given up once everything is there.
+   let keeper = null, picture = null, pictureTimer = 0, keptAs = "";
