@@ -40,6 +40,11 @@ for other in $(python3 -I -c "import json; names=list(json.load(open('countries.
 done
 [ -z "${THREADS:-}" ] || export RAYON_NUM_THREADS=$THREADS
 
+# the programs are never older than their sources: an old one silently left out train stations beyond 10 km
+if [ -n "$(find walking/src walking/Cargo.toml -newer walking/target/release/build_walking_tables 2>/dev/null)" ] || [ ! -e walking/target/release/build_walking_tables ]; then
+  (cd walking && cargo build --release && touch target/release/*_tables target/release/*_graph)
+fi
+
 for step in $steps; do
   echo "== $country: $step"
   case $step in
