@@ -727,14 +727,14 @@ At 2 hours the picture cuts off a part of the area around Münster.
 
 **Two attempts.** The first line, over the map with all its colours, was a tangle: up to 70 separate pieces. It became readable only with the slider set, and after leaving out pieces and holes under 60 samples (one sample is 2 by 2 pixels). So small islands are missing in the line: 2 to 15% of the area, counted against the Mon–Thu area.
 
-**The trial in the page** (`before-line.patch`, for b27e2551, off by default, `#trials=1&before=on`; `before-line.js`). The border is read from the finished picture of the view before, so no travel time is calculated for it. A sentence below the colours says what the line is: "Line: Mon–Thu, within 1 h".
+**The trial in the page** (`before-line.patch`, now for fa0cb389, off by default, `#trials=1&before=on`; `before-line.js`). The border is read from the finished picture of the view before, so no travel time is calculated for it. A sentence below the colours says what the line is: "Line: Mon–Thu, within 1 h".
 
 ![Sunday within 1 hour from Münster; the same closer; two places, zoomed out, within 4 hours](../trials/games-film/before-line.jpg)
 
-- **It comes** when the day or the direction changes while the slider is set (the ticket is built in too, but was not tested). The next change replaces it.
+- **It comes** when the day, the direction or the ticket changes while the slider is set. The next change replaces it.
 - **It goes** when the slider moves or a place is added. Also built in, not tested: another part of the day.
-- **Tried** on phone and laptop size, one and two places, near and zoomed out, without errors.
-- **Cost:** 26 to 129 ms once per switch, on the slowed processor (4 times) 92 to 192 ms on the phone size and 137 to 331 ms on the laptop size. Today that comes before the button answers; with "answer first" (23) it should come after it (the two were not tried together).
+- **Tried** on phone and laptop size, one and two places, near and zoomed out, without errors. Also together with two other trials, the faded old colours and the saved picture; the picture carries the sentence about the line.
+- **Cost:** 32 to 113 ms once per switch, on the slowed processor (4 times) 83 to 172 ms on the phone size and 144 to 241 ms on the laptop size. Today that comes before the button answers; with "answer first" (23) it should come after it (the two were not tried together).
 
 **What is known.** [Gleicher and others 2011](https://doi.org/10.1177/1473871611416549) (abstract) sort all ways to compare pictures into side by side, one over the other, and showing the difference itself. This is the second way. [L'Yi and others 2020](https://doi.org/10.1109/tvcg.2020.3030419) (abstract) looked at 127 papers: the results on which way works best partly contradict each other. The difference itself is in `ideas/medical-imaging.md` (3), switching without a blank in `ideas/perception.md` (6); the line can go with both.
 

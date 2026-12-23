@@ -43,10 +43,10 @@ index 0000000..e29b63d
 +  return lines;
 +}
 diff --git a/docs/trial/index.html b/docs/trial/index.html
-index 50c0b41..c32c503 100644
+index 889adae..2a05efb 100644
 --- a/docs/trial/index.html
 +++ b/docs/trial/index.html
-@@ -113,6 +113,7 @@
+@@ -114,6 +114,7 @@
  <div id="legend">
    <div id="legendTitle"></div>
    <div id="legendScale"></div>
@@ -55,16 +55,16 @@ index 50c0b41..c32c503 100644
    <div id="legendNote"></div>
    <div id="legendApart" hidden></div>
 diff --git a/docs/trial/main.js b/docs/trial/main.js
-index fbff524..b56bcd1 100644
+index 994b689..0e54ea7 100644
 --- a/docs/trial/main.js
 +++ b/docs/trial/main.js
 @@ -1,4 +1,5 @@
  // The page: places, switches, dayparts, search, and the wiring between the map, the calculations and the colours.
 +import { borderOfPicture } from "./beforeline.js";
  import { settings, KINDS_OF_DAY, DIRECTIONS, TICKET_MODES, TICKET_PAGE, TRIALS, ACROSS_PLACES } from "./settings.js";
- import { compareNumbersOf, COMPARE_BORDERS, COMPARE_BUTTON, COMPARE_BUTTON_AGAIN, COMPARE_END, compareSentence, COMPARE_COLOURS } from "./compare.js";
+ import { compareNumbersOf, compareBordersAt, COMPARE_BUTTON, COMPARE_BUTTON_AGAIN, COMPARE_END, compareSentence, COMPARE_COLOURS } from "./compare.js";
  import { DOWNLOAD_FAILED, download, downloadJson, loadManifest, onTrickling } from "./data.js";
-@@ -225,8 +226,28 @@ function middleFirst(entries) {
+@@ -238,8 +239,28 @@ function middleFirst(entries) {
    return [entries[nearest], ...entries.slice(0, nearest), ...entries.slice(nearest + 1)];
  }
  // Asks for what the places that count need now; the map keeps its picture until the new values are there.
@@ -93,71 +93,79 @@ index fbff524..b56bcd1 100644
    regionMap.want(middleFirst([...targetOfPlaces()]).map(([key, { weight, job }]) => Object.assign({}, job, { key, weight })));
    batchTotal = regionMap.searchesLeft(); showValues(); renderStatus(); renderSwitches();
  }
-@@ -968,7 +989,7 @@ function renderFilter() {
-   choices.forEach((end, number) => { const colour = colourOfEnd(end), last = runs[runs.length - 1]; if (last && last.colour === colour) last.to = number + 1; else runs.push({ colour, from: number, to: number + 1 }); });
+@@ -1097,7 +1118,7 @@ function renderFilter() {
    slider.style.setProperty("--track", choices.length < 2 ? settings.notCalculatedYetColour : "linear-gradient(to right, " + runs.map((run) => run.colour + " " + (100 * run.from / choices.length).toFixed(2) + "% " + (100 * run.to / choices.length).toFixed(2) + "%").join(", ") + ")");
    element("filterValue").textContent = choices.length < 2 ? "" : within ? "within " + timeText(within) : regionMap && regionMap.range().hasGaps ? "all" : "all (up to " + timeText(choices[choices.length - 1]) + ")";
--  slider.oninput = () => { const chosen = filterChoices()[Number(slider.value)]; state.filterMinutes = Number(slider.value) >= Number(slider.max) ? 0 : chosen; persist(); renderFilter(); showValues(true); drawHexagons(true); };
-+  slider.oninput = () => { const chosen = filterChoices()[Number(slider.value)]; state.filterMinutes = Number(slider.value) >= Number(slider.max) ? 0 : chosen; setLineBefore([], ""); persist(); renderFilter(); showValues(true); drawHexagons(true); };
+   renderPlay();
+-  slider.oninput = () => { if (playing) { cancelAnimationFrame(playing.frame); playing = null; } const chosen = filterChoices()[Number(slider.value)]; state.filterMinutes = Number(slider.value) >= Number(slider.max) ? 0 : chosen; persist(); renderFilter(); showValues(true); drawHexagons(true); };
++  slider.oninput = () => { if (playing) { cancelAnimationFrame(playing.frame); playing = null; } const chosen = filterChoices()[Number(slider.value)]; state.filterMinutes = Number(slider.value) >= Number(slider.max) ? 0 : chosen; setLineBefore([], ""); persist(); renderFilter(); showValues(true); drawHexagons(true); };
  }
- function switchesChanged() { persist(); renderSwitches(); renderLists(); refreshValues(); }
- 
+ // Trial "picture": a button under "Show". Only a finished map becomes a picture, so that none goes round with half of its colours.
+ function renderPictureButton() {
+@@ -1129,6 +1150,7 @@ async function savePicture() {
+     if (names.length > 1 && !longestShown()) lines.push(new Set(state.places.map((place) => place.weight)).size > 1 ? "Average of all places, some count more than others." : "Average of all places.");
+     if (longestShown()) lines.push("Each tile shows the time of whoever travels longest.");
+     if (filterInForce()) lines.push("Only tiles within " + timeText(filterInForce()) + ".");
++    if (lineBeforeText) lines.push(lineBeforeText + ".");
+     const ranges = [...COLOUR_RANGES, { label: settings.noConnectionLabel, borders: [], colours: [NO_CONNECTION_COLOUR] }], made = new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+     const blob = await makePicture({ map: mapView.map, places: state.places.map((place, number) => ({ ...spotToShare(place.tile), name: names[number] })), title, lines, ranges,
+       credits: ["Estimates from published timetables; made on " + made + " with " + location.host + location.pathname, "Map © OpenStreetMap contributors, OpenFreeMap © OpenMapTiles. Timetables: for Germany DELFI e.V. via gtfs.de (CC BY 4.0), changed for this map. Sources of all countries: " + new URL("legal-notice.html", location.href).href.replace(/^https?:\/\//, "")] });
 diff --git a/docs/trial/mapview.js b/docs/trial/mapview.js
-index a64f625..c41dfa6 100644
+index 1278d68..6fc759f 100644
 --- a/docs/trial/mapview.js
 +++ b/docs/trial/mapview.js
 @@ -31,6 +31,7 @@ export function createMapView(container, handlers) {
-   let selectionData = EMPTY, placeOutlineData = EMPTY, markerColour = settings.markerColour;
+   let selectionData = EMPTY, placeOutlineData = EMPTY, placeDotData = EMPTY, markerColour = settings.markerColour;
    // The hexagons are painted on a canvas of our own, which the map shows as a picture stretched over a box of the map.
    // (Handing some 20,000 hexagons to the map library as shapes cost several hundred megabytes of memory.)
 +  let lineBeforeData = { type: "Feature", properties: {}, geometry: { type: "MultiLineString", coordinates: [] } };
    const hexagonCanvas = document.createElement("canvas");
    hexagonCanvas.width = hexagonCanvas.height = 2;
    let hexagonCorners = [[0, 1], [1, 1], [1, 0], [0, 0]];
-@@ -80,6 +81,9 @@ export function createMapView(container, handlers) {
-     map.addSource("place-outlines", { type: "geojson", data: placeOutlineData });
-     map.addLayer({ id: "place-outlines", type: "line", source: "place-outlines", paint: { "line-color": markerColour,
-       "line-width": ["interpolate", ["exponential", 2], ["zoom"], 0, widthAtZoom0, zoomOfLargest, settings.markerOutlineLargestPixels, 24, settings.markerOutlineLargestPixels] } });
+@@ -113,6 +114,9 @@ export function createMapView(container, handlers) {
+       layout: { "icon-image": "place-dot", "icon-size": ["get", "size"], "icon-allow-overlap": true, "icon-padding": ["get", "room"],
+         "text-field": ["get", "name"], "text-font": ["Noto Sans Bold"], "text-size": ["get", "letters"], "text-variable-anchor": ["bottom", "top", "left", "right"], "text-radial-offset": 0.8, "text-optional": true },
+       paint: { "icon-opacity": fadingOut, "text-opacity": fadingOut, "text-color": markerColour, "text-halo-color": "#ffffff", "text-halo-width": 1.5 } });
 +    map.addSource("line-before", { type: "geojson", data: lineBeforeData, tolerance: 0 });
 +    map.addLayer({ id: "line-before-edge", type: "line", source: "line-before", layout: { "line-cap": "round" }, paint: { "line-color": "#ffffff", "line-width": 3.4 } });
 +    map.addLayer({ id: "line-before", type: "line", source: "line-before", layout: { "line-cap": "round" }, paint: { "line-color": "#0b0b0b", "line-width": 1.4 } });
      map.addSource("selection", { type: "geojson", data: selectionData });
      addOverview(below);
-     map.addLayer({ id: "hexagon-fill", type: "raster", source: "hexagons", paint: { "raster-opacity": pictureOpacity, "raster-fade-duration": 0 } }, below);
-@@ -345,6 +349,10 @@ export function createMapView(container, handlers) {
-       placeOutlineData = { type: "FeatureCollection", features: rings.map((ring) => ({ type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: ring } })) };
-       const source = map.getSource("place-outlines"); if (source) source.setData(placeOutlineData);
+     map.addSource("summits", { type: "geojson", data: summitData });
+@@ -400,6 +404,10 @@ export function createMapView(container, handlers) {
      },
+     // places: [{ latitude, longitude, label }]
+     // rings: the closed outlines of the places' tiles, or none.
 +    setLineBefore(lines) {
 +      lineBeforeData = { type: "Feature", properties: {}, geometry: { type: "MultiLineString", coordinates: lines } };
 +      const source = map.getSource("line-before"); if (source) source.setData(lineBeforeData);
 +    },
-     // The colour of ring, stem, badge and traced outline.
-     setMarkerColour(colour) {
-       map.getContainer().style.setProperty("--marker", colour);
+     setPlaceOutlines(rings) {
+       placeOutlineData = { type: "FeatureCollection", features: rings.map((ring) => ({ type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: ring } })) };
+       const source = map.getSource("place-outlines"); if (source) source.setData(placeOutlineData);
 diff --git a/docs/trial/settings.js b/docs/trial/settings.js
-index 31435ff..5db5c2b 100644
+index 3d20ece..d263b9c 100644
 --- a/docs/trial/settings.js
 +++ b/docs/trial/settings.js
-@@ -182,7 +182,9 @@ export const TICKET_MODES = [{ key: "all", label: "All connections" }, { key: "d
- // key is the part of the address (&strength=80), default the option that is the page's own setting. The code the trial
- // changes asks trialChoice(key). restarts: true for one that the page has to start again for.
- // look: what to look for, one short sentence.
--export const TRIALS = [];
-+export const TRIALS = [
-+  { key: "before", label: "A line for the view before", options: [{ key: "off", label: "None" }, { key: "on", label: "Shown" }], default: "off", look: "Set \u201cShow tiles\u201d to a time, for example 1 hour. Then change Mon–Thu to Sunday." },
-+];
+@@ -202,6 +202,7 @@ export const TRIALS = [
+   { key: "legendcolours", label: "Colours of the legend", options: [{ key: "full", label: "Full strength" }, { key: "map", label: "As on the map" }], default: "full", look: "Pick a spot on the map and find its colour in the legend: which step is it? Tap the spot to check." },
+   { key: "undo", label: "After a place is removed", options: [{ key: "off", label: "As today" }, { key: "on", label: "Offer Undo" }], default: "off", look: "Remove a place with its cross. Does Undo bring it back?" },
+   { key: "ground", label: "Land when zoomed out", options: [{ key: "green", label: "As now" }, { key: "grey", label: "Grey" }], default: "green", look: "Zoom out: do countries without travel times still look as if they had a colour?" },
++  { key: "before", label: "When the day or the direction changes", options: [{ key: "off", label: "As now" }, { key: "on", label: "A line shows the reach before" }], default: "off", look: "Set \u201cShow tiles\u201d to 1 hour, then change Mon–Thu to Sunday. Is it clear what the line means?" },
+ ];
  export const ACROSS_PLACES = [{ key: "average", label: "On average" }, { key: "longest", label: "Longest trip" }];
  export const DIRECTIONS = [{ key: "from", label: "← from the places" }, { key: "to", label: "→ to the places" }];
- 
 diff --git a/docs/trial/style.css b/docs/trial/style.css
-index a31f2ea..250c593 100644
+index 725cd27..3c45c6c 100644
 --- a/docs/trial/style.css
 +++ b/docs/trial/style.css
-@@ -213,4 +213,5 @@ body.comparing #legendScale, body.comparing .filterRow { display: none; }
+@@ -214,7 +214,8 @@ body.comparing #legendScale, body.comparing .filterRow { display: none; }
  .eachMinutes { text-align: right; color: var(--ink); }
  #tooltip .eachTime { grid-template-columns: minmax(0, 150px) 50px auto; }
  .trialName { margin: 12px 0 4px; font-size: 13px; font-weight: 600; }
 -#legendApart { font-size: 12px; margin-top: 4px; }
 +#legendApart, #legendBefore { font-size: 12px; margin-top: 4px; }
 +#legendBefore span { display: inline-block; width: 18px; height: 2px; vertical-align: middle; background: #0b0b0b; box-shadow: 0 0 0 1px #fff; margin-right: 3px; }
+ /* ON TRIAL (legendcolours): the legend and the slider show each colour as it looks on the map, at the strength of the tiles over the land. */
+ body.legendAsOnMap .legendBar { background: #e8e7e3; }
+ body.legendAsOnMap .legendBar span { opacity: var(--tileStrength); }
