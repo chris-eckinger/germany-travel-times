@@ -38,6 +38,7 @@ Working note, 23 December 2026. `SPEC.md` ranks above it. Nothing here is on the
 | 31 | **Example before the first place:** one button shows the map at work | method (arcade machines), suggestion, trial built | today the page opens as a plain map of Europe without a single travel time; with the trial one tap shows what it is for, and the first own place takes the seat of the example |
 | 32 | **Continuity:** what jumps although it should stand still? | method (film cutting), found a fault, repair ready | on a phone the slider of the legend vanishes at every first change of day or direction, here for 12 to 15 s with three places; five lines keep it in place |
 | 33 | **One voice in front:** the time on the card large, the rest quiet | method (film sound), suggestion, trial built | today six things on the card are bold and the main time is as small as the residents; with the trial two are, and the time carries its colour from the map |
+| 34 | **Save slots:** the page knows which list one is working on | method (saved games), small fault found, repair ready | after one place is added to a kept list its name is gone and has to be typed again, letter by letter, to update the list; now "“Friends”, changed" stands there and "Save as…" suggests the name |
 | 7 | Request queue, smoothing, small fixed-size packing | methods | no gain, or too small |
 
 Measured on the trial page (14 countries) in Chromium at phone size on a shared 4-core computer with a local server. **No real phone.** "Right colour": the same of the page's colour fields as the exact value. "Coarse": one real tile for each cell of about 5 km².
@@ -1000,6 +1001,33 @@ These seconds come from a slow test computer without a graphics chip; how long i
 **Would a visitor notice it, and miss it?** Notice: at every tap. Miss: whoever taps many tiles one after the other and reads only the time.
 
 **Limits.** Not tried with people. Not tried with "Longest trip", "Compare", "Best areas in detail" and the dark page. The blue button stays the loudest; that readers would rather have pressed "Where is it quicker than here?" is known (`research/card-words.md`, branch `claude/research-reading-maps`) and not touched here.
+
+## 34. Save slots: which list am I working on? (saved games; a literal method)
+
+**The principle.** A game remembers from which saved game one came. Whoever saves again is offered that one first, and is asked before it is written over. (General knowledge, no source read.)
+
+**Tried** (`list-in-use.js`, page state e61d6e95). Two places saved as "Friends", then a third added:
+
+| | Today | With the repair |
+|---|---|---|
+| The field above the places | "Load a list…", as if no list had ever been there | "“Friends”, changed" |
+| "Save as…" suggests | nothing | "Friends", then asks "Replace your list “Friends”?" |
+| Updating the list | only by typing exactly the same name; a slip makes a second list | Enter, yes |
+
+![Left today, right with the repair, after a third place was added](../trials/games-film/list-in-use.jpg)
+
+**Repair** (`list-in-use.patch`, about ten lines in `main.js`; also fits the interface state 4ab0d4b7, after `card-time.patch` and `steady-legend.patch`).
+
+- **A ready-made list that was changed** is named too, but its name is not suggested for saving.
+- **It ends** when none of the list's places is left, or when the list is deleted. The field then says "Load a list…" again.
+- **A way back comes with it:** choosing "Friends" in the field loads the kept state again, after the question that exists already.
+- Nothing is written over without the question. Nothing new is kept in the browser, so after a reload a changed list has no name again.
+
+**Would a visitor notice it, and miss it?** Only who keeps own lists and changes them. For them it is an annoyance every time.
+
+**Left out: a small picture and a date beside each list,** as games have them. The browser's own selection field cannot show pictures, and a name with the number of places does for a few lists.
+
+**Limits.** Laptop size only; the field is the same on the phone. Not tried with people, nor with lists in a country that is switched off.
 
 ## Reading: what is read and what is open
 
