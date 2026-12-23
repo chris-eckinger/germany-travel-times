@@ -61,12 +61,14 @@ for feed in sorted(os.listdir(loaded)):
         left_out[feed] = reason
         continue
     counts = json.load(open(f"{loaded}/{feed}/counts.json"))["trips_by_date"]
-    dates = {}
+    dates, january = {}, any(number for date, number in counts.items() if "20270104" <= date)
     for kind in KINDS:
         main = counts.get(MAIN[kind], 0)
         of_year = [[counts[date] for date in OTHER[kind] if date[:4] == year and counts.get(date)] for year in ("2027", "2026")]
         usual = statistics.median(of_year[0] or of_year[1] or [0])           # January if the file has any, else December
         enough = [date for date in OTHER[kind] if counts.get(date) and counts[date] >= 0.7 * usual]
+        if january:                                                          # buses on December Sundays only are Christmas shopping, no Sunday service
+            enough = [date for date in enough if date[:4] == "2027"]
         if kind in settings["days"]["instead"].get(feed, {}):                    # chosen by hand: a line closed on the main day
             dates[kind] = settings["days"]["instead"][feed][kind]
         elif main and main >= 0.7 * usual:
