@@ -1,0 +1,134 @@
+--- a/checks/README.md
++++ b/checks/README.md
+@@ -57,6 +57,7 @@
+ | `node checks/site/updated_site_check.js <site folder>` | The site is updated while the page by regions is open: it says so and offers to load afresh; a missing file or a failed connection is told as before. |
+ | `site/shortest_check.js` | The trial "window" (`#trials=1&window=on`): the switch, the ordinary colours until the shortest time is known, the legend, the value staying while the map moves; with `groups`, eight groups of places compared with the whole map; with `minutes`, the towns and own places with their times, exact and in the right colour, the tap on them, the card, and the view without those files |
+ | `site/tapped_check.js` | The trial "tapped" (`#trials=1&tapped=visible`): on a phone the tapped spot stays in view beside its card, in one move and with the same zoom, closing the card moves nothing, and the map stays put once the visitor has moved it |
++| `site/earlier_check.js` | The trial "earlier" (`#trials=1&earlier=on`): the card names the spot tapped before, with its time and longest trip in the view shown; a tap leads back to it; also with one place |
+ | `node checks/site/switch_check.js <old site folder> <new site folder>` | That a visitor's places, lists, hours, switches and shared links survive the change from one page to the next at the same address, both ways; also “Try again” after a break in the connection. |
+ | `node checks/site/region_map_sets_check.js <folder with new/ and reference/> [laptop\|phone] [places] [views] [without]` | The region map with an additional set against today's search: every tile in view, 24 hours; also other kinds of day, long lists, and a file of the set that cannot be loaded (settings at the head of the file) |
+ | `node checks/site/set_failure_check.js <folder above the packed page> <its folder> [laptop\|phone]` | A data file of an additional set fails while the page works: only the set drops out, the view and the places stay, and "Try again" brings it back; the whole site out of reach | two minutes |
+--- /dev/null
++++ b/checks/site/earlier_check.js
+@@ -0,0 +1,37 @@
++// The browser check of the trial "earlier" (earlierLineOf in web/main.js): the card names the spot tapped before, with its time, and leads back to it.
++//     node checks/site/earlier_check.js <served folder> <page in it, "" for its root> [folder for pictures]
++const playwright = require("playwright"), { serve, address } = require("./serve.js");
++const [folder, page, pictures] = process.argv.slice(2); if (page === undefined) { console.log("Usage: see the first lines of this file"); process.exit(2); }
++const outcomes = [], check = (name, isRight, more = "") => { outcomes.push(isRight); console.log((isRight ? "ok      " : "FAILED  ") + name + (more === "" ? "" : "  (" + more + ")")); };
++const FULDA = [9.684, 50.5547], ERFURT = [11.038, 50.9725], PLACES = [[6.0914, 50.7678], [13.3695, 52.525], [11.558, 48.1402], [10.0067, 53.5528], [13.732, 51.0403]];
++
++(async () => {
++  const server = await serve(folder), browser = await playwright.chromium.launch();
++  const tap = (tab, [lng, lat]) => tab.evaluate(([lng, lat]) => { const { map } = germanyTravelTimes, lngLat = { lng, lat }; map.fire("click", { lngLat, point: map.project(lngLat), originalEvent: new MouseEvent("click") }); }, [lng, lat]);
++  const card = async (tab) => { await tab.waitForTimeout(2000); return tab.evaluate(() => ({ name: document.getElementById("selectionName").textContent, time: (document.querySelector("#selectionValues b") || {}).textContent, line: (document.querySelector(".earlierSpot") || {}).innerText || "", longest: (document.querySelector(".eachMinutes") || {}).textContent })); };
++  const open = async (fragment, screen, places = PLACES) => {
++    const tab = await (await browser.newContext(screen)).newPage(); tab.on("pageerror", (error) => check("no script errors", false, error.message)); await tab.goto(address + page + fragment);
++    const settled = (count) => tab.waitForFunction((count) => globalThis.germanyTravelTimes && germanyTravelTimes.isReady() && germanyTravelTimes.countedPlaces() === count && germanyTravelTimes.isComplete(), count, { timeout: 120000 }); await settled(0);
++    for (const [number, spot] of places.entries()) {
++      await tap(tab, spot); await tab.waitForFunction(() => !document.getElementById("selectionCard").hidden && !document.getElementById("addPlaceButton").disabled, null, { timeout: 20000 });
++      await tab.evaluate(() => { document.getElementById("addPlaceButton").click(); document.getElementById("selectionClose").click(); }); await settled(number + 1);
++    }
++    await tab.evaluate(() => germanyTravelTimes.map.jumpTo({ center: [10.6, 51], zoom: 5.4 })); await tab.waitForTimeout(3000); return tab;
++  };
++  for (const [size, screen] of [["phone", { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 }], ["laptop", { viewport: { width: 1366, height: 768 } }]]) {
++    let tab = await open("#trials=1", screen); await tap(tab, FULDA); await card(tab); await tap(tab, ERFURT); check(size + ": without the trial no line", !(await card(tab)).line); await tab.context().close();
++    tab = await open("#trials=1&earlier=on&window=on&dots=on&legendwords=clearer&summits=on&tapped=visible", screen);
++    await tap(tab, FULDA); const first = await card(tab); check(size + ": first tap: no line, an own place is not named", !first.line, first.line);
++    await tap(tab, ERFURT); const second = await card(tab), short = first.name.replace(/^Near /, ""); check(size + ": the second card names the first spot with its time", second.line === "Before: " + short + " " + first.time + ", longest " + first.longest, second.line);
++    if (pictures) await tab.screenshot({ path: pictures + "/" + size + ".png" });
++    await tab.evaluate(() => document.querySelector(".earlierSpot").click()); const back = await card(tab); check(size + ": a tap leads back, and the two change roles", back.name === first.name && back.time === first.time && back.line.endsWith(" " + second.time + ", longest " + second.longest) && back.line.includes(second.name.replace(/^Near /, "")), back.line);
++    await tab.evaluate(() => document.getElementById("selectionClose").click()); await tap(tab, ERFURT); check(size + ": the line also comes after the card was closed", (await card(tab)).line === second.line);
++    await tab.evaluate(() => [...document.querySelectorAll(".segments button")].find((one) => one.textContent === "Longest trip").click()); const pairs = new Set(); for (let round = 0; round < 60; round++) { pairs.add(await tab.evaluate(() => (document.querySelector("#selectionValues b") || {}).textContent + " | " + (document.querySelector(".earlierSpot b") || {}).textContent)); await tab.waitForTimeout(100); }
++    check(size + ": both times change together", [...pairs].slice(0, -1).every((pair) => pair === second.time + " | " + first.time || /undefined/.test(pair)), [...pairs].join(", ")); const other = await card(tab);
++    await tab.evaluate(() => document.querySelector(".earlierSpot").click()); const same = await card(tab); check(size + ": another view: both times belong to it", other.line.endsWith(same.time) && same.time !== first.time, other.line + " / " + same.time); await tab.context().close();
++  }
++  const tab = await open("#trials=1&earlier=on", { viewport: { width: 1366, height: 768 } }, PLACES.slice(0, 1)); await tap(tab, FULDA); const first = await card(tab); await tap(tab, ERFURT); const line = (await card(tab)).line;
++  check("one place: the time alone", line === "Before: " + first.name.replace(/^Near /, "") + " " + first.time, line);
++  await browser.close(); server.kill();
++  console.log(outcomes.every(Boolean) ? "\nALL " + outcomes.length + " PASSED" : "\nFAILED: " + outcomes.filter((one) => !one).length + " of " + outcomes.length); process.exit(outcomes.every(Boolean) ? 0 : 1);
++})().catch((error) => { console.log("STOPPED: " + error.message); process.exit(1); });
+--- a/web/main.js
++++ b/web/main.js
+@@ -161,6 +161,7 @@
+   const counted = state.dayparts.filter((daypart) => daypart.weight > 0 && daypart.hours.length), sum = counted.reduce((total, daypart) => total + daypart.weight, 0);
+   return counted.map((daypart) => partOfHours(daypart.hours, daypart.weight / sum));
+ }
++let lastTapped = null, tappedBefore = null;                              // trial "earlier": the last two spots looked at
+ const countedKeys = () => [...new Set(countedJobs.map(keyOf))];
+ const placeTimesReady = () => isSeveralOn(wantedJobs().length) && Boolean(shares) && partsThatCount().length > 0;
+ // The places that are in the value of a tile now: while places come in, not every tile has them all.
+@@ -233,7 +234,7 @@
+   shown.summits = showsSummits();                              // their tiles only once the shortest time is known: they would hold up the search for it
+   regionMap.setShown(shown); if (wantsSummits()) loadSummits();
+   regionMap.time(timesOwnPlaces() ? state.places.map((place) => place.tile) : []);
+-  regionMap.watch([state.selection ? state.selection.tile : -1, here ? here.tile : -1]);
++  regionMap.watch([state.selection ? state.selection.tile : -1, here ? here.tile : -1, ...(trialChoice("earlier") === "on" && state.selection && tappedBefore && !isComparing() ? [tappedBefore.tile] : [])]);
+   regionMap.seekBest(wantsWindow() ? boxAroundPlaces() : null); const isWindow = showsWindow();
+   if (isWindow || isComparing()) setLineBefore([], "");                // these views know no filter, so the line would have no meaning
+   const comparedWith = hereValue(), within = filterInForce(), best = bestTime();
+@@ -921,6 +922,19 @@
+   selection.isTapped = true; selection.tappedAt = performance.now(); keepTappedInView();
+   for (const name of ["dragstart", "zoomstart"]) mapView.map.once(name, () => { selection.isTapped = false; });
+ }
++// Trial "earlier": the card names the spot looked at before this one, with its time in the view shown now, so that nobody has to keep it in mind. A tap goes back to it, and then this one is the earlier one.
++function earlierLineOf(tile) {
++  if (trialChoice("earlier") !== "on" || !tappedBefore || tappedBefore.tile === tile || isComparing() || state.places.some((place) => place.tile === tile || place.tile === tappedBefore.tile)) return "";
++  // From the single trips, not from the map's stored value: that one can still belong to the view before while the card already shows the new one.
++  const counted = shares ? jobsAt(tappedBefore.tile) : [], isEach = placeTimesReady(); if (!counted.length || counted.length < wantedJobs().length) return "";
++  const times = counted.map((job) => { if (isEach) return regionMap.timeAt(keyOf(job), tappedBefore.tile, partsThatCount()); const hours = regionMap.hoursAt(keyOf(job), tappedBefore.tile); return hours ? minutesOfTile(hours, 0, shares) : NaN; }), all = counted.reduce((sum, job) => sum + job.weight, 0);
++  const value = longestShown() ? Math.max(...times) : times.reduce((sum, time, at) => sum + time * counted[at].weight, 0) / all; if (!(value >= 0) || value >= settings.noConnectionMinutes) return "";
++  return "<button type=\"button\" class=\"earlierSpot\">Before: " + escapeText(tappedBefore.name.replace(/^Near /, "")) + " <b>" + minutesText(value) + "</b>" + (isEach && !longestShown() ? ", longest " + minutesText(Math.max(...times)) : "") + "</button>";
++}
++async function backToEarlier({ latitude, longitude, name, named }) {
++  if (!(await selectPoint(latitude, longitude, named ? name : "", false))) return;
++  if (!mapView.map.getBounds().contains([longitude, latitude])) mapView.map.panTo([longitude, latitude]);
++}
+ async function selectPoint(latitude, longitude, name, moveMap) {
+   const point = (latestPoint = {}), around = [[latitude, longitude]];
+   if (!tiles.isKnownAt(latitude, longitude)) await tiles.bring(around);
+@@ -928,6 +942,8 @@
+   const tile = tiles.at(latitude, longitude);
+   if (tile < 0) { showFinderNote("That point is outside this map."); return false; }
+   state.selection = { tile, name: name || nameOfTile(tile), named: Boolean(name), latitude, longitude };
++  if (lastTapped && lastTapped.tile !== tile) tappedBefore = lastTapped;
++  lastTapped = state.selection;
+   if (moveMap) showTile(tile);
+   showValues(true); loadStationNames();
+   loadOutlinesAt(countryIndex, around).then(() => { if (point === latestPoint) renderSelection(); }).catch(() => { /* the card then names no gaps */ });
+@@ -1005,6 +1021,7 @@
+   element("selectionName").textContent = placeNumber >= 0 ? state.places[placeNumber].name : selection.name;
+   const lines = valueLines(selection.tile, true);
+   if (placeNumber < 0 && lines.length && !isComparing()) lines[0] += daypartLineOf(selection.tile);
++  if (earlierLineOf(selection.tile)) lines.splice(1, 0, earlierLineOf(selection.tile));
+   if (waitLineOf(selection.tile)) lines.push("<span class=\"quietText\">" + waitLineOf(selection.tile) + "</span>");
+   // Trial "window": somebody looks for a place to meet there, so the residents come last, and the buttons change places (style.css).
+   const residents = tiles.residents(selection.tile) ? [residentsText(selection.tile) + " residents in this tile"] : [], gap = gapLineOf(selection.tile) ? [gapLineOf(selection.tile)] : [];
+@@ -1451,6 +1468,7 @@
+   settings.tileInnerRadiusMetres /= Math.sqrt(7); settings.tileOuterRadiusMetres /= Math.sqrt(7);
+   element("panelHeader").onclick = () => { const collapsed = element("panel").classList.toggle("collapsed"); element("panelHeader").setAttribute("aria-expanded", String(!collapsed)); };
+   element("compareButton").onclick = () => { compareWith(state.selection); const end = document.getElementById("compareEnd"); if (end) end.focus({ preventScroll: true }); };
++  element("selectionValues").onclick = (event) => { if (event.target.closest(".earlierSpot") && tappedBefore) backToEarlier(tappedBefore); };
+   element("selectionClose").onclick = () => { if (state.selection && spot && tiles.at(spot[0], spot[1]) === state.selection.tile) { spot = null; mapView.setHere(here); } state.selection = null; renderSelection(); };
+   element("spotButton").onclick = shareSpot;
+   // With the keyboard (detail 0) the next step after adding a place is the next search.
+--- a/web/settings.js
++++ b/web/settings.js
+@@ -204,6 +204,7 @@
+   { key: "spread", label: "Play the map", default: "off", options: [{ key: "off", label: "as today" }, { key: "on", label: "with a play button" }] },
+   { key: "firsttap", label: "First tap, far out", options: [{ key: "choose", label: "Chooses a tile" }, { key: "closer", label: "Comes closer" }], default: "choose", look: "Start without places and choose your town by tapping only." },
+   { key: "wait", label: "Waiting for the departure", options: [{ key: "off", label: "Not named" }, { key: "on", label: "Time without it on the card" }], default: "off", look: "Tap a tile. Is it clear what the second time means?" },
++  { key: "earlier", label: "The spot tapped before", options: [{ key: "off", label: "Not named" }, { key: "on", label: "A line on the card" }], default: "off", look: "Tap one town, then another. Can you compare them without keeping the first time in mind?" },
+   { key: "look", label: "Show a spot to others", options: [{ key: "off", label: "Not offered" }, { key: "on", label: "A link on the card" }], default: "off", look: "Tap a tile, send the link to somebody. Do they see their own time to it?" },
+   { key: "tapped", label: "The tapped spot on the phone", options: [{ key: "covered", label: "As now" }, { key: "visible", label: "Stays in view" }], default: "covered", look: "On a phone, tap a town in the upper half of the map. Can you still see it beside its card?" },
+   { key: "summits", label: "Minutes on the map", options: [{ key: "off", label: "Off" }, { key: "on", label: "At places that stand out" }], default: "off", look: "Places that are clearly quicker to reach than the land around them carry their time. Zoom in for more of them." },
+--- a/web/style.css
++++ b/web/style.css
+@@ -254,3 +254,7 @@
+ 
+ /* ON TRIAL (now): five buttons in the row. */
+ #kindOfDaySwitch:has(button:nth-child(5)) button { padding-left: 2px; padding-right: 2px; }
++
++/* ON TRIAL (earlier): the line that names the spot tapped before and leads back to it. */
++.earlierSpot { all: unset; cursor: pointer; color: var(--muted); text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--muted) 45%, transparent); text-underline-offset: 3px; }
++.earlierSpot:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
