@@ -39,6 +39,7 @@ Working note, 23 December 2026. `SPEC.md` ranks above it. Nothing here is on the
 | 32 | **Continuity:** what jumps although it should stand still? | method (film cutting), found a fault, repair ready | on a phone the slider of the legend vanishes at every first change of day or direction, here for 12 to 15 s with three places; five lines keep it in place |
 | 33 | **One voice in front:** the time on the card large, the rest quiet | method (film sound), suggestion, trial built | today six things on the card are bold and the main time is as small as the residents; with the trial two are, and the time carries its colour from the map |
 | 34 | **Save slots:** the page knows which list one is working on | method (saved games), small fault found, repair ready | after one place is added to a kept list its name is gone and has to be typed again, letter by letter, to update the list; now "“Friends”, changed" stands there and "Save as…" suggests the name |
+| 35 | **Taught by the level, not by text:** which sentences could go? | method, no new trial needed | phone: 51 words on the first screen, nothing to cut; laptop: 201, a third of them in two notes on hours that say nothing yet. The trial of 26 already removes both |
 | 7 | Request queue, smoothing, small fixed-size packing | methods | no gain, or too small |
 
 Measured on the trial page (14 countries) in Chromium at phone size on a shared 4-core computer with a local server. **No real phone.** "Right colour": the same of the page's colour fields as the exact value. "Coarse": one real tile for each cell of about 5 km².
@@ -1028,6 +1029,28 @@ These seconds come from a slow test computer without a graphics chip; how long i
 **Left out: a small picture and a date beside each list,** as games have them. The browser's own selection field cannot show pictures, and a name with the number of places does for a few lists.
 
 **Limits.** Laptop size only; the field is the same on the phone. Not tried with people, nor with lists in a country that is switched off.
+
+## 35. Taught by the level, not by text (games; no new trial needed)
+
+**The principle.** Good first levels teach by what one does in them; text comes only where trying does not help. [Andersen and others 2012](https://doi.org/10.1145/2207676.2207687) (abstract), over 45,000 players, three games: tutorials lengthened play by up to 29% in the most complex game and did nothing significant in the two simpler ones. Their conclusion: not worth it where the rules can be found by trying.
+
+**Counted** (`words.js`, interface state 4ab0d4b7): the words visible at each step up to the second place.
+
+| Step | Phone | Laptop |
+|---|---|---|
+| First screen | 51 | 201 |
+| A tile tapped | 84 | 169 |
+| First place added | 93 | 160 |
+| Another tile tapped | 121 | 173 |
+| Second place added | 111 | 167 |
+
+- **On the phone** the first screen holds one instruction, "Search or tap the map to choose a place". Nothing to cut.
+- **On a laptop** 62 of the 201 words are two notes under "Hours that count": on time zones and on how the parts of the day are weighed. Before the first place they mean nothing. The trial `level` (section 26) hides that part until there is a place, and with it both notes.
+- **On the card** the longest text is the warning about missing buses, the same at every tap. The astronomy session has a proposal for it (`ideas/astro-physics.md`, 29).
+
+**Result:** no new trial. The count is one more reason for `level`. Together with the example (section 31) the first screen would show instead of explain.
+
+**Limits.** Words were counted, not reading time or understanding. The study is about games, not about maps.
 
 ## Reading: what is read and what is open
 
