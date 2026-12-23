@@ -31,7 +31,7 @@ Trial `earlier` in "On trial", or `#trials=1&earlier=on`. Patch: [earlier.patch]
 - With one place, for example when looking for a home near work, it shows the time alone. With "Longest trip" on, there is only one number too: the longest.
 - No line for the visitor's own places, and none in "Where is it quicker than here?", which compares by itself.
 
-Checked: its own check, 15 of 15 (`checks/site/earlier_check.js`, about 4 minutes); the check of the tapped town, 10 of 10; the check of "Best areas in detail" with the trial off, 14 of 14 on the phone. The page's other checks have not been run with it.
+Checked: its own check, 17 of 17, also that no line appears during "Where is it quicker than here?" (`checks/site/earlier_check.js`, about 4 minutes); the check of the tapped town, 10 of 10; the check of "Best areas in detail" with the trial off, 14 of 14 on the phone. The page's other checks have not been run with it.
 
 **Found on the way:** the first form took the time from the map's stored values. After a change of view on the phone the card then showed the longest trip and the line still the average. Now the time comes from the single trips, and the check watches for it.
 

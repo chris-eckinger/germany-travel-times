@@ -1,0 +1,127 @@
+--- a/checks/README.md
++++ b/checks/README.md
+@@ -57,6 +57,7 @@
+ | `node checks/site/updated_site_check.js <site folder>` | The site is updated while the page by regions is open: it says so and offers to load afresh; a missing file or a failed connection is told as before. |
+ | `site/shortest_check.js` | The trial "window" (`#trials=1&window=on`): the switch, the ordinary colours until the shortest time is known, the legend, the value staying while the map moves; with `groups`, eight groups of places compared with the whole map; with `minutes`, the towns and own places with their times, exact and in the right colour, the tap on them, the card, and the view without those files |
+ | `site/tapped_check.js` | The trial "tapped" (`#trials=1&tapped=visible`): on a phone the tapped spot stays in view beside its card, in one move and with the same zoom, closing the card moves nothing, and the map stays put once the visitor has moved it |
++| `site/cities_check.js` | The trial "cities" (`#trials=1&cities=on`): a stop that does not name its city gets it in front, on the card and in the list of places; nothing is guessed between twin cities |
+ | `node checks/site/switch_check.js <old site folder> <new site folder>` | That a visitor's places, lists, hours, switches and shared links survive the change from one page to the next at the same address, both ways; also “Try again” after a break in the connection. |
+ | `node checks/site/region_map_sets_check.js <folder with new/ and reference/> [laptop\|phone] [places] [views] [without]` | The region map with an additional set against today's search: every tile in view, 24 hours; also other kinds of day, long lists, and a file of the set that cannot be loaded (settings at the head of the file) |
+ | `node checks/site/set_failure_check.js <folder above the packed page> <its folder> [laptop\|phone]` | A data file of an additional set fails while the page works: only the set drops out, the view and the places stay, and "Try again" brings it back; the whole site out of reach | two minutes |
+--- /dev/null
++++ b/checks/site/cities_check.js
+@@ -0,0 +1,35 @@
++// The browser check of the trial "cities" (withCity in web/main.js): a stop that does not name its city gets it in front, on the card and in the list of places.
++//     node checks/site/cities_check.js <served folder> <page in it, "" for its root> [folder for pictures]
++const playwright = require("playwright"), { serve, address } = require("./serve.js");
++const [folder, page, pictures] = process.argv.slice(2); if (page === undefined) { console.log("Usage: see the first lines of this file"); process.exit(2); }
++const outcomes = [], check = (name, isRight, more = "") => { outcomes.push(isRight); console.log((isRight ? "ok      " : "FAILED  ") + name + (more === "" ? "" : "  (" + more + ")")); };
++const SPOTS = { munich: [11.558, 48.1402], stuttgart: [9.182, 48.7839], berlin: [13.3695, 52.525], cologne: [6.9589, 50.943], mannheim: [8.4698, 49.4796], glienicke: [13.0945, 52.4135] }, FULDA = [9.684, 50.5547];
++
++(async () => {
++  const server = await serve(folder), browser = await playwright.chromium.launch();
++  const open = async (fragment, screen) => {
++    const tab = await (await browser.newContext(screen)).newPage(), asked = []; tab.on("pageerror", (error) => check("no script errors", false, error.message)); tab.on("request", (one) => asked.push(one.url())); await tab.goto(address + page + fragment);
++    const settled = (count) => tab.waitForFunction((count) => globalThis.germanyTravelTimes && germanyTravelTimes.isReady() && germanyTravelTimes.countedPlaces() === count && germanyTravelTimes.isComplete(), count, { timeout: 120000 }); await settled(0);
++    const tap = ([lng, lat]) => tab.evaluate(([lng, lat]) => { const { map } = germanyTravelTimes, lngLat = { lng, lat }; map.fire("click", { lngLat, point: map.project(lngLat), originalEvent: new MouseEvent("click") }); }, [lng, lat]);
++    const cards = {};
++    for (const [number, [name, spot]] of Object.entries(SPOTS).entries()) {
++      await tap(spot); await tab.waitForFunction(() => /^Near/.test(document.getElementById("selectionName").textContent) && !document.getElementById("addPlaceButton").disabled, null, { timeout: 20000 }); await tab.waitForTimeout(800);
++      cards[name] = await tab.evaluate(() => { const text = document.getElementById("selectionName").textContent; document.getElementById("addPlaceButton").click(); document.getElementById("selectionClose").click(); return text.replace(/^Near /, ""); }); await settled(number + 1);
++    }
++    await tab.evaluate(() => germanyTravelTimes.map.jumpTo({ center: [10.4, 51], zoom: 5.4 })); await tap(FULDA); await tab.waitForTimeout(3000);
++    return { tab, cards, places: await tab.evaluate(() => germanyTravelTimes.state.places.map((place) => place.name)), asked };
++  };
++  const PHONE = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 }, LAPTOP = { viewport: { width: 1366, height: 768 } };
++  const before = await open("#trials=1", LAPTOP); if (pictures) await before.tab.screenshot({ path: pictures + "/before.png" });
++  check("without the trial the stops keep their names, no list of towns is loaded", !/München/.test(before.cards.munich) && !before.asked.some((one) => /towns\.json/.test(one)), before.places.join(" | "));
++  for (const [size, screen] of [["phone", PHONE], ["laptop", LAPTOP]]) {
++    const { tab, cards, places } = await open("#trials=1&cities=on", screen); if (pictures) await tab.screenshot({ path: pictures + "/" + size + ".png" });
++    check(size + ": the city stands in front", cards.munich === "München, " + before.cards.munich && cards.stuttgart === "Stuttgart, " + before.cards.stuttgart, cards.munich + " | " + cards.stuttgart);
++    check(size + ": a stop that names its city keeps its name", cards.berlin === before.cards.berlin && cards.cologne === before.cards.cologne, cards.berlin + " | " + cards.cologne);
++    check(size + ": a stop of Berlin next to Potsdam stays one of Berlin", cards.glienicke === before.cards.glienicke, cards.glienicke);
++    check(size + ": between twin cities nothing is guessed", cards.mannheim === before.cards.mannheim, cards.mannheim);
++    check(size + ": the places are called like the cards", places.join() === Object.values(cards).join()); await tab.context().close();
++  }
++  await browser.close(); server.kill();
++  console.log(outcomes.every(Boolean) ? "\nALL " + outcomes.length + " PASSED" : "\nFAILED: " + outcomes.filter((one) => !one).length + " of " + outcomes.length); process.exit(outcomes.every(Boolean) ? 0 : 1);
++})().catch((error) => { console.log("STOPPED: " + error.message); process.exit(1); });
+--- a/web/main.js
++++ b/web/main.js
+@@ -870,13 +870,13 @@
+ 
+ function nameOfTile(tile) {
+   const station = tiles.firstStation(tile), [latitude, longitude] = tiles.point(tile);
+-  return stations && station >= 0 ? "Near " + stations.nameOf(station) : (latitude / 1e7).toFixed(4) + "° N, " + Math.abs(longitude / 1e7).toFixed(4) + (longitude < 0 ? "° W" : "° E");
++  return stations && station >= 0 ? "Near " + withCity(stations.nameOf(station), stations.latitudeE7[station] / 1e7, stations.longitudeE7[station] / 1e7) : (latitude / 1e7).toFixed(4) + "° N, " + Math.abs(longitude / 1e7).toFixed(4) + (longitude < 0 ? "° W" : "° E");
+ }
+ // A place added before the names of the stations were there is called by its coordinates; it gets the name of its station when that is known.
+ const isCoordinates = (name) => /^\d+\.\d{4}° N, -?\d+\.\d{4}° [EW]$/.test(name);
+ function namePlaces() {
+   let isChanged = false;
+-  const rename = (place, tile) => { if (!stations || !isCoordinates(place.name) || tile < 0) return; const station = tiles.firstStation(tile); if (station >= 0) { place.name = stations.nameOf(station).slice(0, 80); isChanged = true; } };
++  const rename = (place, tile) => { if (!stations || !isCoordinates(place.name) || tile < 0) return; const station = tiles.firstStation(tile); if (station >= 0) { place.name = nameOfTile(tile).replace(/^Near /, "").slice(0, 80); isChanged = true; } };
+   for (const place of state.places) rename(place, place.tile);
+   for (const list of state.ownLists) if (!list.isAway) for (const place of list.places) if (isCoordinates(place.name)) rename(place, tiles.ofIdText(place.identifierText));
+   if (isChanged) { persist(); renderPlaces(); renderLists(); renderMarkers(); renderCalculations(); renderStatus(); renderLegend(); renderSelection(); }
+@@ -888,17 +888,35 @@
+ function loadTowns() {
+   if (!townsLoading) townsLoading = downloadJson("towns.json").then((found) => {
+     towns = [found.cities, found.towns].map(({ names, steps }) => { let latitude = 0, longitude = 0; return names.map((name, at) => { latitude += steps[2 * at]; longitude += steps[2 * at + 1]; return { name, latitude: latitude / 1000, longitude: longitude / 1000 }; }); });
+-    renderSelection();
++    nameSelection(); renderSelection();
+   }).catch(() => { townsLoading = null; });
+ }
++function nearestTown(latitude, longitude) {
++  const narrower = Math.cos(latitude * Math.PI / 180);
++  const [city, town] = towns.map((list) => { let best = { distance: Infinity }; for (const one of list) { const north = (latitude - one.latitude) * 111.2, east = (longitude - one.longitude) * 111.2 * narrower, distance = Math.hypot(north, east); if (distance < best.distance) best = { name: one.name, north, east, distance }; } return best; });
++  return city.distance <= 40 || city.distance <= 3 * town.distance ? { ...city, isCity: true } : town;
++}
++// Trial "cities": many stops do not name their city ("Hauptbahnhof Nord" in Munich). Then it goes in front, in its own language like the stops and the search ("München"), for the card and for the places added from it.
++const plain = (text) => text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
++function withCity(name, latitude, longitude) {
++  if (trialChoice("cities") !== "on") return name;
++  if (!towns) { loadTowns(); return name; }
++  // If the name speaks of a town within 10 km, or begins with a city within 40, nothing is missing.
++  const chosen = nearestTown(latitude, longitude), own = plain(name), narrower = Math.cos(latitude * Math.PI / 180);
++  if (chosen.distance >= (chosen.isCity ? 8 : 3)) return name;
++  const isNamed = (town) => [town, ...(settings.ownCityNames[town] || [])].some((one) => own.includes(plain(one).split(/[ (/-]/).find((word) => word.length > 3 && word !== "sankt") || plain(one)));
++  // Between twin cities (Mannheim and Ludwigshafen) the nearer centre can be the wrong one, and a wrong city is worse than none.
++  const shownAs = (one) => settings.partOfCity[one.name] || (settings.ownCityNames[one.name] || [one.name])[0], away = (one) => Math.hypot((latitude - one.latitude) * 111.2, (longitude - one.longitude) * 111.2 * narrower);
++  const isTwin = towns[0].some((one) => shownAs(one) !== shownAs(chosen) && away(one) < Math.max(2 * chosen.distance, 3));
++  const beginsWithCity = towns[0].some((one) => away(one) < 40 && own.startsWith(plain(one.name)));
++  return isTwin || beginsWithCity || towns.flat().some((one) => away(one) < 10 && (isNamed(one.name) || isNamed(shownAs(one)))) ? name : shownAs(chosen) + ", " + name;
++}
+ function whereLineOf(tile) {
+   if (trialChoice("where") !== "on") return "";
+   if (!towns) { loadTowns(); return ""; }
+-  const [latitude, longitude] = tiles.point(tile).map((value) => value / 1e7), narrower = Math.cos(latitude * Math.PI / 180);
+-  const [city, town] = towns.map((list) => { let best = { distance: Infinity }; for (const one of list) { const north = (latitude - one.latitude) * 111.2, east = (longitude - one.longitude) * 111.2 * narrower, distance = Math.hypot(north, east); if (distance < best.distance) best = { name: one.name, north, east, distance }; } return best; });
+-  const chosen = city.distance <= 40 || city.distance <= 3 * town.distance ? city : town;
++  const [latitude, longitude] = tiles.point(tile), chosen = nearestTown(latitude / 1e7, longitude / 1e7);
+   if (chosen.distance > 100) return "";
+-  if (chosen.distance < (chosen === city ? 8 : 3)) return "in or near " + chosen.name;
++  if (chosen.distance < (chosen.isCity ? 8 : 3)) return "in or near " + chosen.name;
+   return Math.round(chosen.distance) + " km " + COMPASS[Math.round(Math.atan2(chosen.east, chosen.north) / (Math.PI / 4) + 8) % 8] + " of " + chosen.name;
+ }
+ // The name of a chosen point comes with its tile and with the names of the stations.
+--- a/web/settings.js
++++ b/web/settings.js
+@@ -49,6 +49,9 @@
+   // zoom at least this share of the tile's area stays free of it.
+   markerOutlineVisibleShare: 0.6,
+   markerOutlineLargestPixels: 3,
++  // ON TRIAL (cities): cities called differently in towns.json than by their stops. The first name is shown.
++  ownCityNames: { Munich: ["München"], Dusseldorf: ["Düsseldorf"], Cologne: ["Köln"], Nuremberg: ["Nürnberg"], Hanover: ["Hannover", "Hann."], Brunswick: ["Braunschweig"], Vienna: ["Wien"], Prague: ["Praha"], Geneva: ["Genève"], Brussels: ["Bruxelles", "Brussel"], "The Hague": ["Den Haag"], Copenhagen: ["København", "Koebenhavn"], Milan: ["Milano"], Rome: ["Roma"], Florence: ["Firenze"], Turin: ["Torino"], Venice: ["Venezia"], Naples: ["Napoli"], Genoa: ["Genova"], Lisbon: ["Lisboa"], Seville: ["Sevilla"], Gothenburg: ["Göteborg"], Antwerp: ["Antwerpen"], Ghent: ["Gent"], Warsaw: ["Warszawa"], Luxembourg: ["Lëtzebuerg"] },
++  partOfCity: { Westminster: "London", "City of London": "London" },
+   tappedRoom: 58,                                    // ON TRIAL: pixels between the card and the tapped spot on a phone: room for its name and time
+   tappedPause: 180,                                  // ON TRIAL: milliseconds the card must keep its height before the map moves
+   tappedPatience: 1500,                              // ON TRIAL: milliseconds after which the map moves although the time is not there yet
+@@ -199,6 +202,7 @@
+ export const TRIALS = [
+   { key: "now", label: "Now", options: [{ key: "off", label: "Off" }, { key: "on", label: "A button before Mon–Thu" }], default: "off", look: "Press Now: is it clear which trips the map then shows?" },
+   { key: "night", label: "Night", options: [{ key: "off", label: "Off" }, { key: "auto", label: "Like the device" }, { key: "on", label: "Always dark" }], default: "off", look: "In a dark room: is the page easier on the eyes, and can you still tell the colours apart?" },
++  { key: "cities", label: "City in the name of a stop", options: [{ key: "off", label: "As the stop is called" }, { key: "on", label: "City in front, if it is missing" }], default: "off", look: "Tap Munich or Stuttgart and add it as a place. Does the list say which city it is?" },
+   { key: "where", label: "Whereabouts", options: [{ key: "off", label: "Off" }, { key: "on", label: "Known town on the card" }], default: "off", look: "Tap somewhere in Great Britain or France: does the line under the name tell you where you are?" },
+   { key: "picture", label: "Save as picture", default: "off", options: [{ key: "off", label: "as today" }, { key: "on", label: "with a button" }] },
+   { key: "spread", label: "Play the map", default: "off", options: [{ key: "off", label: "as today" }, { key: "on", label: "with a play button" }] },

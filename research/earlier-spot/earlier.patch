@@ -10,7 +10,7 @@
  | `node checks/site/set_failure_check.js <folder above the packed page> <its folder> [laptop\|phone]` | A data file of an additional set fails while the page works: only the set drops out, the view and the places stay, and "Try again" brings it back; the whole site out of reach | two minutes |
 --- /dev/null
 +++ b/checks/site/earlier_check.js
-@@ -0,0 +1,37 @@
+@@ -0,0 +1,39 @@
 +// The browser check of the trial "earlier" (earlierLineOf in web/main.js): the card names the spot tapped before, with its time, and leads back to it.
 +//     node checks/site/earlier_check.js <served folder> <page in it, "" for its root> [folder for pictures]
 +const playwright = require("playwright"), { serve, address } = require("./serve.js");
@@ -38,6 +38,8 @@
 +    await tap(tab, ERFURT); const second = await card(tab), short = first.name.replace(/^Near /, ""); check(size + ": the second card names the first spot with its time", second.line === "Before: " + short + " " + first.time + ", longest " + first.longest, second.line);
 +    if (pictures) await tab.screenshot({ path: pictures + "/" + size + ".png" });
 +    await tab.evaluate(() => document.querySelector(".earlierSpot").click()); const back = await card(tab); check(size + ": a tap leads back, and the two change roles", back.name === first.name && back.time === first.time && back.line.endsWith(" " + second.time + ", longest " + second.longest) && back.line.includes(second.name.replace(/^Near /, "")), back.line);
++    await tab.evaluate(() => document.getElementById("compareButton").click()); await tap(tab, ERFURT); const compared = await tab.waitForFunction(() => /quicker|slower|same/.test(document.getElementById("selectionValues").innerText), null, { timeout: 20000 }).then(() => true, () => false);
++    check(size + ": no line while the map compares with a spot", compared && !(await card(tab)).line); await tab.evaluate(() => document.getElementById("compareEnd").click()); await tab.waitForTimeout(1500);
 +    await tab.evaluate(() => document.getElementById("selectionClose").click()); await tap(tab, ERFURT); check(size + ": the line also comes after the card was closed", (await card(tab)).line === second.line);
 +    await tab.evaluate(() => [...document.querySelectorAll(".segments button")].find((one) => one.textContent === "Longest trip").click()); const pairs = new Set(); for (let round = 0; round < 60; round++) { pairs.add(await tab.evaluate(() => (document.querySelector("#selectionValues b") || {}).textContent + " | " + (document.querySelector(".earlierSpot b") || {}).textContent)); await tab.waitForTimeout(100); }
 +    check(size + ": both times change together", [...pairs].slice(0, -1).every((pair) => pair === second.time + " | " + first.time || /undefined/.test(pair)), [...pairs].join(", ")); const other = await card(tab);
