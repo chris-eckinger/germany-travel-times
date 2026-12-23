@@ -30,6 +30,7 @@ Working note, 23 December 2026. All figures: Germany alone, Monday to Thursday, 
 | 22 | **A step to the side** (bacteria climb towards food): does a home nearby have shorter trips? | figure in the tile card | 11.8 min within 2 km, but "nearer to the station or the busiest stop" already gives 9.4; dropped |
 | 23 | **The map in words** (how blind people learn a space) | text for screen readers, made from the finished map | eight directions and twelve towns: right colour range for 78 to 79% of residents; patch prepared, off by default |
 | 24 | **The lean season** (animals need a home that also feeds them in the poor months): is a home that is good on a weekday also good on a Sunday? | check | yes, nearly always: Sunday is 3 minutes longer for half of the homes, over 15 for one in ten; dropped |
+| 25 | **The pigeon's one way home:** do our minutes hold for somebody who always uses the same stop? | check, and one line for the tile's card | yes: the same stop costs nothing for half of the homes, over 3 minutes for fewer than one in ten. But it must be the right stop: the nearest one, which the card names today, is over 10 minutes slower for 21%; suggestion |
 
 ## 1. A map in the head
 
@@ -872,3 +873,46 @@ Program: `measure/words/words.py`.
 **Limits.** Germany only; the times before 8:00 and after 20:00, where Sunday is thinner, are not in it. The minutes in the table leave out the homes without a connection. The goals are stations, not addresses.
 
 Program: `measure/words/lean.py` (it needs a weekday and a Sunday run of `all.c`; both were made from the same timetable with the same hours, 13.3 and 7.0 million hops).
+
+## 25. The pigeon's one way home
+
+**Principle.** Pigeons that know an area fly their own habitual route home, although it stays clearly longer than the shortest one. People with a daily trip are often like that too. Our minutes assume the opposite: at every moment the best stop within walking distance. Are they too good for somebody with a habit?
+
+**Sources** (found through PubMed, abstracts read, not the full texts)
+- Biro, Meade and Guilford 2004, [doi 10.1073/pnas.0406984101](https://doi.org/10.1073/pnas.0406984101): stereotyped, "surprisingly inefficient" routes; birds released off their route fly back to it.
+- Meade, Biro and Guilford 2005, [doi 10.1098/rspb.2004.2873](https://doi.org/10.1098/rspb.2004.2873): the same in the local area.
+- Guilford and Biro 2014, [doi 10.1242/jeb.092908](https://doi.org/10.1242/jeb.092908): review.
+
+That people behave like this on public transport is my assumption, not from these papers.
+
+**Trial.** Germany, weekday, 40 goals, 20,000 homes drawn by residents, leaving every 5 minutes from 8:00 to 20:00 with waiting. 80,653 pairs with 15 to 150 minutes. Stops within 200 m of each other count as one.
+
+| Longer than the page's minutes | Half of the pairs | One in ten more than | Other colour range |
+|---|---|---|---|
+| always the same, well-chosen stop | 0.0 min | 2.6 min | 3% |
+| two stops known, the better one each time | 0.0 min | 0.2 min | 0% |
+| always the nearest stop | 3.9 min | 26 min | 22% |
+
+- The habitual stop is as good as the best one (within 1 minute) at 95% of all moments.
+- The nearest stop is more than 3 minutes worse than the well-chosen one in 49% of the pairs, more than 10 in 21%. In 8% the nearest stop has no connection for part of the day.
+- The well-chosen stop belongs to the home more than to the goal: for 62% of the homes one stop is the best for all goals tried, two are enough for 92% (homes with 4 goals or more in reach).
+
+**Two results**
+1. The map is honest for people with habits. No change needed.
+2. The card of a tapped tile says "Near ..." with the nearest stop. For about half of the homes that is not the stop one would use. **Suggestion:** one more line, "Best stop: Barmen Bf, 14 min on foot".
+
+Examples (minutes to the goal, average with waiting):
+
+| Goal | Nearest stop | Best stop | Page |
+|---|---|---|---|
+| Berlin Hbf | Mittelbruchzeile, 3 min walk: 39 | U Franz-Neumann-Platz, 10 min walk: 27 | 27 |
+| Solingen Mühlenplatz | Wuppertal Rotter Platz, 1 min walk: 74 | Wuppertal Barmen Bf, 14 min walk: 64 | 64 |
+| Bochum Hbf | Essen Schultenkamp, 5 min walk: 48 | Essen Krankenhaus Stoppenberg, 7 min walk: 39 | 39 |
+
+They were drawn at random from pairs in which the nearest stop costs 8 to 20 minutes.
+
+**What it would take.** The page already has the walks of a tile and the kept search of a place; the stop with the smallest average falls out of the same calculation for one tapped tile. Not built, cost not measured.
+
+**Limits.** Germany and a weekday only. Direction "to the place" only. The stop is fixed, but from there the best connection is taken each time. Walks as in the data, everybody equally willing to walk 14 minutes. Goals within 150 minutes, so they are mostly in the same region, which makes "one stop for all" easier.
+
+Programs: `measure/words/habit.c` and `habit.py`; for the stop itself instead of the share of moments, write `w1` to `o[4]`.
