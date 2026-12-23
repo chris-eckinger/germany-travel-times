@@ -10,3 +10,4 @@ Run from the root of a checkout, with `D` a work folder that has `t/` (`coarse-*
 6. `rounded.c`: travel times with rounded walks (like `faults.c`, last argument the step).
 7. `first_visit.js PHONE MBIT FOLDER`: what a first visit to the always-on page downloads, by kind (`FOLDER` holds `docs/`). Do not intercept requests in the test browser: that switches its cache off and files seem to load twice.
 8. `names_loading.js FOLDER`: station names one by one or all at once. `names.py FILES`: smaller station files.
+9. `first_colours.js FOLDER PHONE MBIT PLACE`: when the first colours stand and what has arrived by then, with the line slowed at the server.

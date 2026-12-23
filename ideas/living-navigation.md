@@ -557,6 +557,17 @@ Europe PMC (about 60 searches in titles and abstracts, each once for the most ci
 
 **Next field, proposed:** how ambulances, fire brigades and warehouses choose their sites. They have planned for decades for the case that the nearest unit is busy or a road is closed. Our meeting places are chosen for the usual travel time only. Question to test first: how much later does a group arrive if everyone just misses the best connection, and does another place lose much less for a few minutes more?
 
+
+### Repeated after Germany's repair (commit `856919c`, 23 December)
+
+`measure/homes.py` asks it for homes instead of squares: the best-served stop within 15 minutes on foot, with the real walks of both editions, weighted by residents. At least 90% of the departures are kept by 99.2% of the residents on a weekday and Friday, 98.1% on Saturday, 98.4% on Sunday. No town loses its service unexpectedly.
+
+- Clearly worse and known: Vlotho; the weekend line of Pouch, which also served Holzweißig, Zscherndorf, Mühlbeck and Friedersdorf (about 8,400 residents).
+- New: Bad Grönenbach has no bus on Friday (about 6,100 residents), though the new weekday and both days of the live data have 8. Cause not found.
+- A loss that is a repair: the live data has Bremen's stop "Am Wall" 9 km too far south, in Brinkum.
+
+**What it teaches.** One number for the country hides such places, and a list of lost stops shows repairs as losses. Two cheap questions separate them: is the same stop name now served elsewhere (moved, not lost), and does the trip still run on the other kinds of day (then a gap on one day is suspicious)? 379 of 857,091 Friday trips are missing in this way, 156 on the weekday; most look like changed times in Hamburg and Frankfurt.
+
 ## 16. Predict each walk from the neighbours (laser scanning and image formats; a literal method)
 
 **The idea.** Laser scans and lossless images are packed by predicting each value from the points already known around it and storing only the error. The walks from the tiles to the stops are such a scan: a neighbouring tile walks to nearly the same stops, and stops close together share a detour.
@@ -600,10 +611,12 @@ Measured from an empty browser, street map left out, phone size (laptop nearly t
 |---|---|
 | Before a place is chosen: coarsest tiles of all countries 9.9, which tiles there are 1.6, programs 0.6 | 12.1 |
 | Station names and positions (when the address search does not answer, or for the names of chosen tiles) | 12.6 |
-| After the place: timetables of all 45 regions and the shared table | 20.3 |
+| After the place: timetables of all 45 regions and the shared table (the first colours need only part of it, see below) | 20.3 |
 | Tiles of the view | 1.1 |
 
 So the walks of the view are not what a first visitor waits for. Steps of 10 s still take the coarsest tiles from 9.9 to 8.3 MB.
+
+**The first colours do not wait for all of it.** With the line slowed at the server (one run each, seconds from choosing the place): at 20 Mbit/s the first colours stand after 3.9 s and the view is full after 4.4 s, at 8 Mbit/s 8.4 and 9.4 s. By the first colours 8 region files (5.5 MB), the shared table (1.1 MB) and the tiles (1.1 MB) have arrived. Stronger general packing would give little: region files 19.2 MB with deflate, 16.6 with LZMA. (The browser's own speed brake does not reach the page's workers: slow the server instead.)
 
 **The station names can be ready sooner.** `search.js` waits for each of the 41 files before it asks for the next. All asked for at once: 7.0 instead of 7.8 s at 20 Mbit/s, 3.2 instead of 4.8 s at 50 Mbit/s (50 ms delay, 2 runs each, the same files). It takes one line before the loop. They can also be a third smaller with the browser's own unpacking: steps from station to station and metres instead of centimetres (coordinates 6.0 to 2.8 MB), lengths instead of positions of the names (1.3 to 0.55 MB). Not built into the page; whether metres are enough for the joined stations of two countries has to be checked first.
 
