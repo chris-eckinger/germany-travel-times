@@ -299,3 +299,10 @@ SAME_CHANGE=120 WALK_ON=1 ./check <inputs> 0 1 keep.u8 948708,1173927
 **Smaller timetable files** (from genome compression): not tried. The storage session's pattern format already does what genome files do: each chain of stops is written as "like that earlier one, except", each trip as a start time only.
 
 **First letters** (web search; works in the trial). When the address search is slow or silent, the page's own stations are listed with the shortest name first: "lon" shows no London. One entry per town, the town with the most trains first, puts the right town into the list after three letters for 82 of 100 people instead of 71. See `ideas/first-letters.md`.
+
+**Single wrong times** (from genetics: a shift in reading that a second one makes good again; the idea is textbook knowledge, no paper was read for it). One mistyped time in a trip makes one ride too short and the next one too long by the same amount. The checks we have look for speeds no vehicle can reach; an error below that limit passes, and a search for the quickest way would pick just such a ride. **Finding: there is hardly anything to repair.** In 55 million pairs of rides in 19 countries, compared with other trips over the same three stops:
+
+- About 100 pairs look like one wrong time (at least 4 minutes off, at most half the usual fast ride, made good on the next ride): Great Britain 42, France 24, Spain 16, Germany 15, Ireland 2, Norway 1. The clearest are trains near Murcia: Totana to Lorca in 8 minutes instead of 18, and the 10 minutes come back on the next 1.3 km. Whether each is an error was not checked against the operators.
+- About 150 trips have a ride 5 minutes or more too short that nothing makes good, faster than 70 km/h in a straight line. Mostly single school and village buses.
+- The effect on the map was not measured. With so few trips it can only be a few places at a few hours. Not worth a repair of its own; the program (`trials/single-wrong-times/`) takes under two minutes per country and can be run once for a new one.
+- Blind for: stops with fewer than 8 trips in a row the same way (5 to 14% of the pairs), and errors that all trips of a line share.
