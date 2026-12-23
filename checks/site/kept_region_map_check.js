@@ -4,7 +4,7 @@
 // Uses the published trial's data and search (docs/trial) with the modules of web/. Prints the times as well.
 const fs = require("fs"), os = require("os"), path = require("path"), playwright = require("playwright"), { serve, address, linkRegionMap } = require("./serve.js");
 const engine = process.argv[2] || "chromium", isPhone = process.argv[3] === "phone", root = path.join(__dirname, "../.."), trial = path.join(root, "docs/trial"), web = path.join(root, "web"), folder = fs.mkdtempSync(path.join(os.tmpdir(), "kept-region-map-"));
-for (const name of fs.readdirSync(trial)) if (!name.endsWith(".js") || !fs.existsSync(path.join(web, name))) fs.symlinkSync(path.join(trial, name), path.join(folder, /^regions-[0-9a-f]{16}/.test(name) ? "regions" : name));
+for (const name of fs.readdirSync(trial)) if (!name.endsWith(".js") || !fs.existsSync(path.join(web, name))) fs.symlinkSync(path.join(trial, name), path.join(folder, /^regions-[^.]*$/.test(name) ? "regions" : name));
 for (const name of fs.readdirSync(web)) if (name.endsWith(".js")) fs.symlinkSync(path.join(web, name), path.join(folder, name));
 linkRegionMap(web, trial, folder);
 fs.symlinkSync(path.join(root, "docs/vendor"), path.join(folder, "vendor"));
@@ -21,9 +21,9 @@ const BERLIN = [52.525, 13.369], HAMBURG = [53.553, 10.006];
     if (isPhone && engine === "chromium") await (await context.newCDPSession(page)).send("Emulation.setCPUThrottlingRate", { rate: 4 });
     await page.goto(address + "check.html");
     const answer = await page.evaluate(async ({ places, direction, isPhone, act }) => {
-      const { createRegionMap } = await import("./regionmap.js"), { loadRegions } = await import("./regions.js"), { downloadJson } = await import("./data.js"), { loadCountryIndex, describeCountries } = await import("./countries.js"), started = performance.now(), pause = (milliseconds) => new Promise((resolve) => setTimeout(resolve, milliseconds));
+      const { createRegionMap } = await import("./regionmap.js"), { openRegions } = await import("./regionsets.js"), { loadManifest } = await import("./data.js"), { loadCountryIndex } = await import("./countries.js"), started = performance.now(), pause = (milliseconds) => new Promise((resolve) => setTimeout(resolve, milliseconds));
       const box = { south: 51.9, north: 53.9, west: 9.3, east: 14.2 }, mapView = { box: () => box, map: { getZoom: () => 8 } };
-      const getRegions = async (mark, folder) => { const manifest = await downloadJson("manifest.json"), { openRegions } = await import("./regionsets.js"); return openRegions(await loadCountryIndex(manifest), manifest, mark, folder); };
+      const getRegions = async (mark, folder) => globalThis.regionsOf(async () => { const manifest = await loadManifest(); return openRegions(await loadCountryIndex(manifest, true), manifest, mark, folder); });
       const until = async (reached, seconds) => { for (const end = performance.now() + 1000 * seconds; !reached() && performance.now() < end;) await pause(10); return reached(); };
       const map = await createRegionMap({ mapView, isPhone, getRegions, onChange() {} });
       await map.tiles.bring(places);
@@ -42,7 +42,7 @@ const BERLIN = [52.525, 13.369], HAMBURG = [53.553, 10.006];
     await page.close(); return { ...answer, errors, files: files.length, searchFiles: files.filter((name) => /^regionsearch|^regionhelper/.test(name)).length };
   };
   const brief = ({ seconds, searched, chunks, usage, files, searchFiles, failure, errors }) => ({ seconds, searched, chunks, usage, files, searchFiles, ...(failure ? { failure } : {}), ...(errors.length ? { errors } : {}) });
-  const setUp = () => { globalThis.regionsOf = async (manifest, { loadRegions, loadCountryIndex, describeCountries }) => { const index = await loadCountryIndex(manifest); return loadRegions(describeCountries(index, Object.keys(index.countries), manifest, true), manifest); }; };
+  const setUp = () => { globalThis.regionsOf = (open) => open(); };
   const newContext = async (extra) => { const context = await browser.newContext(isPhone ? { viewport: { width: 390, height: 844 } } : {}); await context.addInitScript(setUp); if (extra) await context.addInitScript(extra); return context; };
   try {
     const context = await newContext(), first = await visit(context, { places: [BERLIN], act: "wait until kept" });
