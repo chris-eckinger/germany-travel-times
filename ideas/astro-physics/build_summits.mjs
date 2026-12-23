@@ -1,8 +1,9 @@
 // Writes the summits as a fourth, tiny class "s" of the region files, so that their minutes are exact at every zoom:
-//     node build_summits.mjs <folder regions-*> <points.json of summit_all.py>      writes s.bin, s-set-<key>.bin and summits.json there
-// s.bin: a stream per region in the layout of a, b and c. summits.json: { region: [[position * 2 + small, zoom], ...] }
+//     node build_summits.mjs <folder regions-*> <points.json of summit_all.py> <names.json of summit_names.py>      writes s.bin, s-set-<key>.bin and summits.json there
+// s.bin: a stream per region in the layout of a, b and c. summits.json: { region: [[position * 2 + small, zoom, name], ...] }
 import fs from "node:fs"; import path from "node:path"; import zlib from "node:zlib"; import { createRequire } from "node:module";
 const folder = process.argv[2], points = JSON.parse(fs.readFileSync(process.argv[3])), index = JSON.parse(fs.readFileSync(path.join(folder, "index.json")));
+const names = JSON.parse(fs.readFileSync(process.argv[4])); for (const [region, all] of Object.entries(points)) points[region] = all.map((one, at) => [...one.slice(0, 4), names[region][at]]).filter((one) => one[4]);      // no name: nobody knows what the number belongs to
 const open = (file) => { const b = fs.readFileSync(path.join(folder, file)), found = new Map(); for (let e = 0; e < b.readUInt32LE(12); e++) { const at = 64 + 40 * e; found.set(b.toString("latin1", at, at + 24).replace(/\0+$/, ""), [b.readUInt32LE(at + 32), b.readUInt32LE(at + 36)]); } return (name) => found.has(name) ? zlib.inflateSync(b.subarray(found.get(name)[0], found.get(name)[0] + found.get(name)[1])) : null; };
 const planes = (values, bytes) => { const out = Buffer.alloc(values.length * bytes); for (let plane = 0; plane < bytes; plane++) for (let at = 0; at < values.length; at++) out[plane * values.length + at] = (values[at] >>> (8 * plane)) & 255; return out; };
 const zigzag = (value) => ((value << 1) ^ (value >> 31)) >>> 0, back = (step) => (step >>> 1) ^ -(step & 1);
@@ -46,13 +47,16 @@ const regionOfCell = new Map(index.regions.map((region, number) => [region.cell,
 const ranked = Object.values(points).flat().map((one) => { const around = h3.gridDisk(h3.latLngToCell(one[1], one[2], 7), 1).reduce((sum, cell) => sum + (people.get(nameOf7(cell)) || 0), 0); return { one, around, weight: one[3] * Math.sqrt(1 + around / 10000) }; }).sort((first, second) => second.weight - first.weight);
 const rad = Math.PI / 180, spots = ranked.map(({ one }) => [Math.cos(one[1] * rad) * Math.cos(one[2] * rad), Math.cos(one[1] * rad) * Math.sin(one[2] * rad), Math.sin(one[1] * rad)]);
 ranked.forEach(({ one }, at) => { let nearest = 0.6; for (let other = 0; other < at; other++) { const distance = Math.hypot(spots[at][0] - spots[other][0], spots[at][1] - spots[other][1], spots[at][2] - spots[other][2]); if (distance < nearest) nearest = distance; } one[3] = Math.round(10 * Math.max(3, Math.min(14, Math.log2(70 / (nearest * 6371) * 40075 * Math.cos(one[1] * rad) / 512)))) / 10; });
+// The same name twice within 12 km: only the more important one stays.
+const twice = new Set(), byName = new Map(); ranked.forEach(({ one }, at) => { const same = byName.get(one[4]) || []; if (same.some((other) => Math.hypot(...spots[at].map((value, axis) => value - spots[other][axis])) * 6371 < 12)) twice.add(one); else byName.set(one[4], [...same, at]); });
+for (const region of Object.keys(points)) points[region] = points[region].filter((one) => !twice.has(one)); console.log("left out as a second one of the same name:", twice.size);
 console.log("shown at zoom 4 to 10:", [4, 5, 6, 7, 8, 9, 10].map((zoom) => ranked.filter(({ one }) => one[3] <= zoom).length).join(", "));
 const sets = fs.readdirSync(folder).filter((name) => /^set-.*\.json$/.test(name)).map((name) => ({ ...JSON.parse(fs.readFileSync(path.join(folder, name))), streams: {} }));
 const shapes = open("shapes.bin"), streams = {}, list = {}, coarse = new Map(); let total = 0;
 for (const [region, all] of Object.entries(points)) {
   const info = index.regions[region], bytes = shapes(String(region)), count = bytes.length / 4, classes = { a: [], b: [], c: [] }, place = new Map(); let position = 0, last7 = -1, last8 = -1;
   for (let tile = 0; tile < count; tile++) { position += bytes[count + tile] | (bytes[2 * count + tile] << 8) | (bytes[3 * count + tile] << 16); const name = position >>> 6 !== last7 ? "a" : position >>> 3 !== last8 ? "b" : "c"; last7 = position >>> 6; last8 = position >>> 3; place.set(position * 2 + (bytes[tile] & 1), [name, classes[name].length]); classes[name].push(tile); }
-  const wanted = all.map((one) => [one[0], one[3]]).filter(([key]) => place.has(key)).sort((one, other) => one[0] - other[0]); if (wanted.length !== all.length) console.log("not found in region", region, all.length - wanted.length); if (!wanted.length) continue;
+  const wanted = all.map((one) => [one[0], one[3], one[4]]).filter(([key]) => place.has(key)).sort((one, other) => one[0] - other[0]); if (wanted.length !== all.length) console.log("not found in region", region, all.length - wanted.length); if (!wanted.length) continue;
   const rows = { a: new Set(), b: new Set(), c: new Set() }; for (const [key] of wanted) rows[place.get(key)[0]].add(place.get(key)[1]);
   const got = {}; for (const name of ["a", "b", "c"]) if (rows[name].size) { if (name === "a" && !coarse.has(info.a)) coarse.set(info.a, open(info.a)); got[name] = pick(name === "a" ? coarse.get(info.a)(String(region)) : open(info[name])("block"), rows[name]); }
   streams[region] = pack(wanted.map(([key]) => got[place.get(key)[0]].get(place.get(key)[1]))); list[region] = wanted; total += wanted.length;
