@@ -620,7 +620,7 @@ Eleven questions take as long as before (21 to 64 instead of 39 to 69 ms); Frank
 
 **The repair** (`patches/honest-legend.patch`, 3 lines): as long as any coloured region in view lacks a place, the legend says "To at least 1 of your 2 places so far". Afterwards the words came before the first mixed picture and went after the last one, in all four runs.
 
-**Checked** (`measure/stuck.mjs`): three places, longest trip, other direction, Sunday, zoomed in, moved to France, reloaded, laptop and phone size: the words never stay when the map is done, no script errors. Fits fa0cb389 together with the three other patches of this folder.
+**Checked** (`measure/stuck.mjs`): three places, longest trip, other direction, Sunday, zoomed in, moved to France, reloaded, laptop and phone size: the words never stay when the map is done, no script errors. Checked again on the newer state 1757ce92 (long lists) together with `say-loading`, `come-back` and `namesakes`: same result. `honest-legend.patch` and `say-loading.patch` are now made for 1757ce92; the other two fit both states.
 
 **Not covered:** while comparing with a spot the legend has other words and does not say "so far" at all. Not tested: slow lines, long lists, Safari, Firefox, real devices. The words were not read by anybody yet.
 

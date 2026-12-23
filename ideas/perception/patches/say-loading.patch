@@ -23,7 +23,7 @@ index c00bfa7c..056f53e2 100644
        if (length >= settings.downloadBytesThatTellSpeed) visitSpeeds.push(length / Math.max(0.05, (performance.now() - run.started) / 1000));
        const bytes = new Uint8Array(length);
 diff --git a/web/main.js b/web/main.js
-index 5cfb9291..24f4f08e 100644
+index e27222b6..bd0e748e 100644
 --- a/web/main.js
 +++ b/web/main.js
 @@ -343,7 +343,7 @@ function renderLegend() {
@@ -81,10 +81,10 @@ index 25dc856c..81d9f5af 100644
  async function work(data) {
    try {
 diff --git a/web/regionmap.js b/web/regionmap.js
-index 6059aaea..42ff5703 100644
+index 5a0d104f..7cef1972 100644
 --- a/web/regionmap.js
 +++ b/web/regionmap.js
-@@ -41,6 +41,13 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+@@ -42,6 +42,13 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
    index.regions.forEach(placeRegion);
    const regionOfCell = new Map(index.regions.map((region, number) => [region.cell, number]));
    const state = { failure: "", searchSeconds: [], searching: null, waitingSearches: 0, finished: [], isDone: false, marks: { movedAt: 0, settled: [], paints: [] } };
@@ -98,7 +98,7 @@ index 6059aaea..42ff5703 100644
    const fail = (text) => { if (!state.failure) { state.failure = String(text); console.error(state.failure); onChange("failed"); } };
  
    // ---- tiles by number -----------------------------------------------------------------------------------------------
-@@ -218,6 +225,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+@@ -219,6 +226,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
    function fromSearch(data) {
      if (data.type === "failed") { fail(data.text); return; }
      if (data.type === "canonical") { canonical = data.canonical; return; }
@@ -106,24 +106,24 @@ index 6059aaea..42ff5703 100644
      if (data.type === "trickling") { state.isTrickling = data.isTrickling; onChange("search"); return; }
      if (typeof data.identifier === "string") { lists.fromSearch(data); return; }
      const one = state.searching; if (!one || data.identifier !== one.identifier) return;
-@@ -332,7 +340,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
-       for (const one of searches.values()) if (!one.isSearched) { one.isBegun = false; if (!one.access && one.isLookedUp) askAccess(one); }
+@@ -343,7 +351,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+       for (const one of searches.values()) if (!one.isSearched) { one.isBegun = one.isAccessAsked = false; if (!one.access && one.isLookedUp) askAccess(one); }
        for (const chunk of everyChunk()) { chunk.asked.clear(); if (!hasWalks(chunk)) chunk.isAsked = chunk.isOutlineAsked = false; }
      }
 -    const nextView = jobs.length ? jobs[0].direction + "|" + viewOf(jobs[0]) : "", now = performance.now(); state.marks.movedAt = now; state.isDone = false;
 +    const nextView = jobs.length ? jobs[0].direction + "|" + viewOf(jobs[0]) : "", now = performance.now(); state.marks.movedAt = now; state.isDone = false; loadedBytes = 0;
      const placesNow = jobs.map((job) => job.tile + "*" + job.weight).sort().join(), isSamePlaces = placesNow === placesBefore; placesBefore = placesNow;
      if (!isSamePlaces) for (const chunk of everyChunk()) chunk.oldColours = null;
-     target = new Map(jobs.map((job) => [job.key, job]));
-@@ -724,6 +732,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
-   const isOnMap = (region) => !drawn || liesIn(region, drawn.box) || Boolean(box) && liesIn(region, box);
+     keptLists.leave(jobs); target = new Map(jobs.map((job) => [job.key, job]));
+@@ -756,6 +764,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
    function receive(message, number) {
      if (message.type === "failed") fail(message.text);
+     else if (message.type.startsWith("sums")) keptLists.fromWorker(message);
 +    else if (message.type === "arrived") noteLoading(message.bytes);
      else if (message.type.startsWith("list")) lists.fromWorker(message, number);
      else if (message.type === "walks") workers.forEach((worker, number) => { if (number !== message.place % workers.length && byIdentifier(message.place)) worker.postMessage(message); });
      else if (message.type === "picture") pictureArrived(message.found);
-@@ -767,7 +776,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+@@ -800,7 +809,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
    return {
      index, folder, tiles, state, chunks, isApartAt,
      stationOfPlace: (key) => { const one = searches.get(key), first = one && one.access ? one.access.stations[0] : undefined; return first === undefined || !stationNames ? -1 : stationNames[first]; },
@@ -133,7 +133,7 @@ index 6059aaea..42ff5703 100644
      watch(wanted) { const next = wanted.filter((tile) => tile >= 0); if (next.join() === watchedTiles.join()) return; watchedTiles = next; state.isDone = false; look(); },
      // Whether the map shows this tile with the time of another one of its group, as it does zoomed out.
 diff --git a/web/regionsearch.js b/web/regionsearch.js
-index 0eddc4c4..ae048554 100644
+index 13218abe..a2e944ee 100644
 --- a/web/regionsearch.js
 +++ b/web/regionsearch.js
 @@ -24,7 +24,7 @@
@@ -159,10 +159,10 @@ index 0eddc4c4..ae048554 100644
      const { resolve, reject } = waiting.get(data.id); waiting.delete(data.id);
      if (data.error) reject(new Error(data.error)); else { helper.memoryBytes = data.memoryBytes; resolve(data); }
 diff --git a/web/tileworker.js b/web/tileworker.js
-index f7a757ad..5898b4d7 100644
+index d43e2ca0..d6a7eeed 100644
 --- a/web/tileworker.js
 +++ b/web/tileworker.js
-@@ -13,7 +13,7 @@
+@@ -14,7 +14,7 @@
  //      { type: "outline", region, classes }   answered by { type: "outline", region, name, ... } per class: "tiles" without what comes from the walks
  // Out: { type: "started" }, { type: "tiles", region, name, ... } once per region and class, { type: "minutes", place, region, parts: { a: Uint16Array of 24 per tile } }
  import { createListWork } from "./listwork.js";
@@ -170,8 +170,8 @@ index f7a757ad..5898b4d7 100644
 +import { download, fetchDataFile, onLoading, readContainerDirectory, release, unpackStream } from "./data.js";
  import { facesOf, middles, planeOf } from "./middles.js";
  import { openKeptSearches } from "./keptsearches.js";
- import { openKeptPicture } from "./keptpicture.js";
-@@ -296,6 +296,7 @@ let kept = null;
+ import { packSums, unpackSums } from "./keptlists.js";
+@@ -298,6 +298,7 @@ let kept = null;
  // The walks around a place are worked out by one of the workers and handed to the others. That does not wait for its turn.
  const walksKnown = new Map();
  function walksOf(place) { if (!walksKnown.has(place)) { const one = {}; one.ready = new Promise((resolve, reject) => { one.resolve = resolve; one.reject = reject; }); one.ready.catch(() => {}); walksKnown.set(place, one); } return walksKnown.get(place); }
