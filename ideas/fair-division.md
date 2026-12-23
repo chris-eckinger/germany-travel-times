@@ -37,6 +37,7 @@ Working note, 23 December 2026. `SPEC.md` ranks above it. Nothing here is on the
 | 26 | **"Whose yes do you need first?"** What if one of the group cannot come? | method, bold | with 5 people under "Short and fair" the place hangs on exactly one person in 58% of the groups, on nobody in 28%; it is no more often than by chance the one with the longest trip | possible line for organisers, later; switching a place off shows the same by hand |
 | 27 | **"How many can manage it?"** Everybody names the longest trip they accept | method, with a picture | a place inside all limits often exists, but the best tile breaks somebody's limit in 21 to 77% of those groups; the best place inside costs 0 to 14 min more on average; homes: 0 to 4 min, but often no home keeps all limits | suggestion: a limit per place, for meetings and for homes |
 | 28 | **Must one enter how many come from each place?** | finding, easy to understand | long lists: no, unless the large groups come from one region. 3 to 5 places: only if one brings many more than the others; then a rough "many" is mostly enough | a help line at most; nothing to build |
+| 29 | **Where would most people come?** | finding, better decisions | the best average is nearly that place already, whatever we assume about how willing people are to travel; "Short and fair" costs guests if a long trip keeps people at home | nothing to build |
 
 **How the field thinks.** First take away what nobody wants. What is left is a matter of opinion, and there people should see who gains and who loses. Fairness is judged over a series of meetings rather than one.
 
@@ -988,6 +989,33 @@ So a long list is not safe by itself. The numbers matter when one region brings 
 
 **Where it breaks down.** Big cities only; numbers of people are invented, not taken from real groups. **Kind:** finding.
 
+## 29. Where would most people come?
+
+**Principle.** A vote is decided by those who turn up. A meeting place does the same: whoever has too far to go stays at home. So the place decides who is there, and an organiser may simply want as many as possible.
+
+**Sources.** Attendance does fall with distance: protests, from mobile phone data ([Traag and others 2016](https://doi.org/10.1016/j.physa.2016.10.054), introduction, model and conclusion searched and read in parts; it falls quickly at first and then ever more slowly); theatres and concerts, over 250,000 visitors ([Ostrower and Marti 2025](https://doi.org/10.1080/10632921.2025.2584124), abstract); congresses (van Dijk and Maier 2006, section 11). Nothing was found for clubs, friends or associations, so how fast willingness falls there is not known.
+
+**Test** (`who_stays_away.py`, places from the list of 49, every ninth tile, 200 random groups per size, one person per place). Because the real curve is unknown, four quite different ones were tried. Expected guests at the best tile of each view:
+
+| Group | Assumption | Most guests possible | Best average | "Short and fair" |
+|---|---|---|---|---|
+| 5 | half come at 3 h | 2.62 | 2.53 | 2.29 |
+| 5 | half come at 5 h | 3.99 | 3.89 | 3.96 |
+| 5 | falls evenly, a third left at 6 h | 3.03 | 3.00 | 2.87 |
+| 5 | falls fast, a third left at 3 h | 2.09 | 1.96 | 1.73 |
+| 10 | half come at 3 h | 4.71 | 4.60 | 4.22 |
+| 10 | half come at 5 h | 7.78 | 7.62 | 7.76 |
+| 49 | half come at 3 h | 21.66 | 21.66 | 18.24 |
+| 49 | half come at 5 h | 36.81 | 36.50 | 36.81 |
+
+- **The plain average is nearly the place with most guests under all four assumptions:** 0 to 8% fewer, over all group sizes including 3.
+- **"Short and fair" depends on how willing people are.** If most would still travel 4 hours, it brings as many guests as possible. If many give up at 3 hours, it brings up to 23% fewer: a middle that is too far for everybody.
+- **"Most guests" leaves out the one far away.** With 3 places and "falls fast" the longest trip is 50 minutes longer than at the best average. As a view of its own it would be unfair without saying so.
+
+**Would a visitor notice it, and miss it?** No: a separate view would look like the average, and would need a guess about people that nobody can make. **Kind:** finding, nothing to build. In words, for the choice between the two views: "Average: most people come. Short and fair: nobody has it much worse, as long as all are willing to travel."
+
+**Where it breaks down.** The curves are invented. Whoever has a reason to come travels further. Best tiles only.
+
 ## Looked at and dropped
 
 - **Gains against the usual place** (the "status quo" of bargaining): colours for minutes saved against where one always meets. The page has it already: tap the usual place, then "Compare with here". Only abstracts read; not tried.
@@ -1078,3 +1106,4 @@ In `fair-division/`; needs `numpy`, `matplotlib`, a C compiler and Playwright.
 21. The closest place (section 27): `python3 nearest_miss.py <numbers> <folder>` (a few minutes).
 22. How many come (section 28): `python3 how_many_come.py <numbers>` (over ten minutes for all rows; `... <numbers> 49 3` for one of them). The region case: `python3 corner.py <numbers>` (seconds).
 23. One friend more (section 14): `python3 one_more_place.py <folder of the workplaces>` (a few minutes).
+24. Who stays away (section 29): `python3 who_stays_away.py <numbers>` (a few minutes).
