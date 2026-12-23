@@ -1,5 +1,5 @@
 diff --git a/web/main.js b/web/main.js
-index 5011afa..eafdd38 100644
+index 5011afa..12980c5 100644
 --- a/web/main.js
 +++ b/web/main.js
 @@ -281,8 +281,12 @@ function renderLegend() {
@@ -37,16 +37,17 @@ index 5011afa..eafdd38 100644
  }
  function chooseTrials(choices) { const before = trial.choices; trial.choices = Object.assign({}, before, choices); trialsChanged(before); }
  function tellTrials() {
-@@ -699,6 +704,7 @@ function renderMarkers() {
+@@ -699,6 +704,8 @@ function renderMarkers() {
    mapView.setPlaceMarkers(state.places.map((place, index) => ({ latitude: tiles.point(place.tile)[0] / 1e7, longitude: tiles.point(place.tile)[1] / 1e7, label: String(index + 1), title: place.name })), "ring", "outline");
    mapView.setMarkerColour(settings.markerColour);
    mapView.setPlaceOutlines(state.places.map((place) => tiles.outline(place.tile)));
++  mapView.setGroundIsGrey(trialChoice("ground") === "grey");
 +  mapView.setPlaceDots(trialChoice("dots") === "on" ? state.places.map((place) => ({ point: tiles.point(place.tile).map((part) => part / 1e7), name: String(place.name || "") })) : []);
  }
  function placesChanged() { heldBack = false; persist(); renderPlaces(); renderLists(); renderMarkers(); refreshValues(); outlinesOfPlaces().then(() => { renderPlaces(); renderSelection(); }).catch(() => { /* without outlines a place has no country */ }); }
  
 diff --git a/web/mapview.js b/web/mapview.js
-index a64f625..4216a0f 100644
+index a64f625..f51923e 100644
 --- a/web/mapview.js
 +++ b/web/mapview.js
 @@ -28,7 +28,7 @@ export function createMapView(container, handlers) {
@@ -58,7 +59,7 @@ index a64f625..4216a0f 100644
    // The hexagons are painted on a canvas of our own, which the map shows as a picture stretched over a box of the map.
    // (Handing some 20,000 hexagons to the map library as shapes cost several hundred megabytes of memory.)
    const hexagonCanvas = document.createElement("canvas");
-@@ -61,6 +61,12 @@ export function createMapView(container, handlers) {
+@@ -61,6 +61,26 @@ export function createMapView(container, handlers) {
      map.addSource("cover", { type: "geojson", data: coveredShapes });
      map.addLayer({ id: "cover", type: "fill", source: "cover", paint: { "fill-color": (ground && ground.paint && ground.paint["background-color"]) || "#f2f3f0", "fill-antialias": false } }, labels ? labels.id : undefined);
    }
@@ -68,10 +69,24 @@ index a64f625..4216a0f 100644
 +    for (const [radius, fill] of [[21, "#ffffff"], [15, colour]]) { pen.fillStyle = fill; pen.beginPath(); pen.arc(21, 21, radius, 0, 2 * Math.PI); pen.fill(); }
 +    return pen.getImageData(0, 0, 42, 42);
 +  }
++  // ON TRIAL (ground): woods, parks and hills of the background map lose their green while whole countries are in view, where
++  // pale green beside the tiles reads as "very near". Each colour changes back over one step of zoom.
++  let groundIsGrey = false; const groundBefore = new Map();
++  function paintGround() {
++    if (!groundIsGrey && !groundBefore.size) return;
++    const far = settings.countriesInViewZoom, set = (layer, name, grey, usual) => {
++      const key = layer.id + " " + name; if (!groundBefore.has(key)) groundBefore.set(key, map.getPaintProperty(layer.id, name)); const before = groundBefore.get(key);
++      map.setPaintProperty(layer.id, name, groundIsGrey ? ["interpolate", ["linear"], ["zoom"], far, grey, far + 1, before === undefined ? usual : before] : before); };
++    for (const layer of map.getStyle().layers) {
++      if (layer.type === "background") set(layer, "background-color", settings.farGroundColour, "#f8f4f0");
++      else if (layer.type === "raster" && layer.source !== "hexagons") set(layer, "raster-saturation", -1, 0);
++      else if (layer.type === "fill" && ["park", "landcover"].includes(layer["source-layer"]) && !(layer.paint || {})["fill-pattern"]) { set(layer, "fill-color", settings.farGroundColour, "#f8f4f0"); if ((layer.paint || {})["fill-outline-color"]) set(layer, "fill-outline-color", settings.farGroundColour, "#f8f4f0"); }
++    }
++  }
    // Our layers have to be put back whenever the style changes.
    function addOwnLayers() {
      if (map.getSource("hexagons")) return;
-@@ -80,6 +86,15 @@ export function createMapView(container, handlers) {
+@@ -80,6 +100,15 @@ export function createMapView(container, handlers) {
      map.addSource("place-outlines", { type: "geojson", data: placeOutlineData });
      map.addLayer({ id: "place-outlines", type: "line", source: "place-outlines", paint: { "line-color": markerColour,
        "line-width": ["interpolate", ["exponential", 2], ["zoom"], 0, widthAtZoom0, zoomOfLargest, settings.markerOutlineLargestPixels, 24, settings.markerOutlineLargestPixels] } });
@@ -87,11 +102,21 @@ index a64f625..4216a0f 100644
      map.addSource("selection", { type: "geojson", data: selectionData });
      addOverview(below);
      map.addLayer({ id: "hexagon-fill", type: "raster", source: "hexagons", paint: { "raster-opacity": pictureOpacity, "raster-fade-duration": 0 } }, below);
-@@ -345,6 +360,13 @@ export function createMapView(container, handlers) {
+@@ -87,7 +116,7 @@ export function createMapView(container, handlers) {
+     map.addLayer({ id: "selection-line", type: "line", source: "selection", paint: { "line-color": "#0b0b0b", "line-width": 2.5 } });
+   }
+   // After a lost graphics context the map library puts everything back by itself but such a layer.
+-  map.on("style.load", () => { addOwnLayers(); addGraphicsLayer(); addCover(); });
++  map.on("style.load", () => { addOwnLayers(); addGraphicsLayer(); addCover(); groundBefore.clear(); paintGround(); });
+   map.on("load", () => { addOwnLayers(); addGraphicsLayer(); addCover(); });
+   map.once("load", foldCredits);
+ 
+@@ -345,6 +374,14 @@ export function createMapView(container, handlers) {
        placeOutlineData = { type: "FeatureCollection", features: rings.map((ring) => ({ type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: ring } })) };
        const source = map.getSource("place-outlines"); if (source) source.setData(placeOutlineData);
      },
 +    // ON TRIAL: a dot with its name at each place while the map is zoomed out. Many places get smaller ones; names without room are left out.
++    setGroundIsGrey(isGrey) { if (groundIsGrey === isGrey) return; groundIsGrey = isGrey; if (map.getSource("hexagons")) paintGround(); },
 +    setPlaceDots(places) {
 +      const isMany = places.length > 12;
 +      placeDotData = { type: "FeatureCollection", features: places.map(({ point: [latitude, longitude], name }) => ({ type: "Feature", geometry: { type: "Point", coordinates: [longitude, latitude] },
@@ -102,19 +127,20 @@ index a64f625..4216a0f 100644
      setMarkerColour(colour) {
        map.getContainer().style.setProperty("--marker", colour);
 diff --git a/web/settings.js b/web/settings.js
-index b017740..6aea49b 100644
+index b017740..eaccd0b 100644
 --- a/web/settings.js
 +++ b/web/settings.js
-@@ -49,6 +49,8 @@ export const settings = {
+@@ -49,6 +49,9 @@ export const settings = {
    // zoom at least this share of the tile's area stays free of it.
    markerOutlineVisibleShare: 0.6,
    markerOutlineLargestPixels: 3,
 +  placeDotZoom: 10,                                  // ON TRIAL: from this zoom outwards a dot marks each place, its traced tile being too small to see there
 +  countriesInViewZoom: 7,                                            // ON TRIAL (legendwords): below this zoom whole countries are in view, and the legend says what no colour means
++  farGroundColour: "#e9e8e4",                        // ON TRIAL (ground): land without tiles below that zoom
    // A place shows its badge and name when the pointer is this near to its spot: the larger of a number of pixels and
    // a number of tile radii (1 is the tile itself).
    markerPointing: { pixels: 36, tileRadii: 4.5 },
-@@ -182,7 +184,10 @@ export const TICKET_MODES = [{ key: "all", label: "All connections" }, { key: "d
+@@ -182,7 +185,11 @@ export const TICKET_MODES = [{ key: "all", label: "All connections" }, { key: "d
  // key is the part of the address (&strength=80), default the option that is the page's own setting. The code the trial
  // changes asks trialChoice(key). restarts: true for one that the page has to start again for.
  // look: what to look for, one short sentence.
@@ -122,6 +148,7 @@ index b017740..6aea49b 100644
 +export const TRIALS = [
 +  { key: "dots", label: "Your places when zoomed out", options: [{ key: "off", label: "No mark" }, { key: "on", label: "A dot" }], default: "off", look: "Zoom out until all of Germany is in view: can you see where your places are?" },
 +  { key: "legendwords", label: "Words of the legend", options: [{ key: "now", label: "As now" }, { key: "clearer", label: "Clearer" }], default: "now", look: "Does the legend say whose time the colours show, and what land without colour means?" },
++  { key: "ground", label: "Land when zoomed out", options: [{ key: "green", label: "As now" }, { key: "grey", label: "Grey" }], default: "green", look: "Zoom out: do countries without travel times still look as if they had a colour?" },
 +];
  export const ACROSS_PLACES = [{ key: "average", label: "On average" }, { key: "longest", label: "Longest trip" }];
  export const DIRECTIONS = [{ key: "from", label: "← from the places" }, { key: "to", label: "→ to the places" }];

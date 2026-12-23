@@ -2,11 +2,11 @@
 
 The page that draws by regions starts with every country coloured. What does that make easier or harder to read, and what would help? First seen on `claude/always-on-tiles` at `f4af225`; patch and pictures now fit the live page of 23 December (sources `527a2ae`). Seen with Berlin alone and with Berlin, Köln and München.
 
-Pictures, now and with the two trials: [phone](europe-view/phone.jpg), [laptop](europe-view/laptop.jpg) (own screenshots).
+Pictures, now and with the three trials: [phone](europe-view/phone.jpg), [laptop](europe-view/laptop.jpg) (own screenshots).
 
-## Two trials
+## Three trials
 
-Both are in [zoomed-out.patch](europe-view/zoomed-out.patch), which applies to `527a2ae` (`git apply research/europe-view/zoomed-out.patch`). Both are off by default. Link: `#trials=1&dots=on&legendwords=clearer`.
+All are in [zoomed-out.patch](europe-view/zoomed-out.patch), which applies to `527a2ae` (`git apply research/europe-view/zoomed-out.patch`). All are off by default and can be tried one by one. Link: `#trials=1&dots=on&legendwords=clearer&ground=grey`.
 
 **1. A dot at each of your places while the map is zoomed out.** The traced tile that marks a place is too small to see there, so nothing marks it at all.
 - Same dark colour as the traced tile, with a white edge. It fades out between zoom 10 and 10.5; from there the traced tile takes over.
@@ -27,9 +27,17 @@ The last row matters on phones: there the grey tiles are often not loaded, so no
 
 Not covered: a grey country that has times of its own but no link to the visitor's places is also "no travel times here yet". That is true for those places, but less exact than "not connected".
 
+**3. Grey land while the map is zoomed out.** The background map paints land pale green, and the legend has pale green for "up to 30 minutes". Beside coloured countries, Poland and Austria therefore look as if they had a colour, and a very good one.
+- Below zoom 7 the background's land, woods, parks and hills are grey; from zoom 7 to 8 their usual colours come back. Sea, borders, names and roads stay as they are.
+- Blank countries and the grey "not connected" tiles then look alike, so one line in the legend covers both.
+- Checked: switched off again, every colour of the background map is exactly what it was.
+- Against it: the map loses some of its friendly look, and hills are harder to see.
+
 ## What readers did
 
-**The table is about the first form of the dots, without names.** The third dot, which nobody could name on the phone, is why they now have names. One more fresh helper then saw the named dots on the phone: all three places at once and "sure", average "fairly sure". That helper still found no reason for the blank countries, which led to the last row of the table above. That row has not been shown to a reader yet.
+**The table is about the first form of the dots, without names.** The third dot, which nobody could name on the phone, is why they now have names. One more fresh helper then saw the named dots on the phone: all three places at once and "sure", average "fairly sure". That helper still found no reason for the blank countries, which led to the last row of the table above. Two more helpers saw it: both understood Switzerland and Poland as "no times yet".
+
+On the usual background three of the seven helpers took Poland's pale green for "quick", at least at first glance, one of them in spite of the new line. The eighth saw the grey land and did not. One reader proves little, but the cause is plain in the picture.
 
 Five fresh language-model helpers played first-time visitors, each with its own pictures. **They are not people**, and they saw still pictures, not the page. This shows what a picture says, not how visitors behave. Each version had only two or three readers.
 
@@ -40,6 +48,8 @@ Five fresh language-model helpers played first-time visitors, each with its own 
 | Norway, Switzerland, Poland? | All: probably no data. Doubts: "no trains go there", "you can't get there", "Poland is green, so it's quick" | Both: no travel times yet, read from the legend. Both still stumbled over the two looks, grey and plain map |
 
 So the dots and "Average from 3 places" each removed a real misreading on the phone. The grey line helped a little; two looks for "nothing" remain.
+
+**The two latest helpers also** asked what an average over several cities is good for. They had not chosen the places themselves, so this may come from the test. Both said that the brown for "over 24 h" looks like ordinary land.
 
 **The same in all five, with or without the trials**
 - **Pale violet (6 to 8 h) first looked nearer than dark red (4 to 6 h).** All five got it right after reading the legend, and all five put it among the most annoying points.
