@@ -5,3 +5,5 @@
    For the second round the columns were: the first 512 big stations, the 240 test tiles, and the tile with most residents in each inhabited cell of about 5 km² (68,890). This step was typed by hand and is not in a file.
 3. `matrix.c` calculates the averages with the page's engine (about 6 minutes for 752 starts on 4 cores).
 4. `D=FOLDER python3 labels.py` fits and judges the small file for several sizes, `cell.py` as the page would use it, `order.py` lists of places, `decide.py` meeting places, `pack.py` writes the file of the trial page.
+5. Second round, same `D`: `calib.py` corrects the estimate of idea 1, `asfar.py` "about as long as to X", `veins.py PICTURE` draws the branches.
+6. `ahead.cjs SITE now|ahead PAUSES laptop|phone [WRONG_TAP_PAUSE]` times "calculate what is tapped" in a browser. It changes `main.js` only on its way to the browser. Pauses in milliseconds.

@@ -9,6 +9,9 @@ Working note, 23 December 2026. All figures: Germany alone, Monday to Thursday, 
 | 1 | **A map in the head:** a small file from which the page estimates the whole country at once, while the exact values are still being worked out | method, bold | works far away, weak near the place | passed on |
 | 2 | **A meeting place that takes a long trip more seriously:** square the times before averaging | method | clear gain | passed on as a proposal; it changes what the map says, so the owner decides |
 | 3 | **Taxi drivers think of the hard junctions first:** which place to calculate first | inspiration | order alone brings little | not passed on; it led to idea 1 |
+| 4 | **Think ahead at the fork:** calculate a tapped tile while the visitor still reads its card | method | clear gain, same result | joined with the same idea of the session on music, magic and waiting |
+| 5 | **Veins of a leaf:** draw what carries the trips of a place | inspiration, bold | the picture explains the map; only roughly calculated | noted for later |
+| 6 | **"About as long as to X":** name a known city as a yardstick | inspiration | fails where it matters most, under 2 hours | not passed on |
 
 ## 1. A map in the head
 
@@ -71,6 +74,8 @@ Trial page: `living-navigation/map-in-the-head.html` (needs a local web server).
 
 An earlier round on other cells gave the same picture (2 people anywhere: 73 → 13 for 5 minutes).
 
+**It can be calculated quickly.** The session on genetics and web search keeps two sums per station (times and squared times) and found on 3, 8 and 49 places: 5 to 10% of the tiles in another colour, never more than one step, the best tile right in six of six cases. No second search.
+
 **The bees' rule failed.** "Good as soon as all but one can reach it well" leaves the last one with 139 minutes more than necessary (3 people, anywhere). All bees of a swarm want the same; people in a group do not. That is where the comparison breaks down.
 
 **Against it.** The number on a tile would no longer be an average anybody travels: colour by the squared value, but name each person's own time. A third choice beside "Average" and "Longest trip" is one more thing to understand. The research on reading maps found real choices nearest to the plain average. Compromises of this kind are old in location planning ([Halpern 1978](https://doi.org/10.1287/mnsc.24.5.535), title and excerpt only).
@@ -83,11 +88,62 @@ An earlier round on other cells gave the same picture (2 people anywhere: 73 →
 
 **Trial.** Lists of 8, picture after one place: middle place first (as now) 49% right, random 45%, farthest first 34%. After four: 67, 75 and 71%. No order comes near what the estimate does. The present order can stay.
 
+## 4. Think ahead at the fork
+
+**Principle.** A rat that stops at a fork runs along the possible ways in its head before it chooses. It does so for the few ways in front of it, not for the whole maze.
+
+**Sources.** [Johnson and Redish 2007](https://doi.org/10.1523/jneurosci.3761-07.2007), abstract only: place cells in rats at a decision point sweep ahead, first down one path, then down the other. [Redish 2016](https://doi.org/10.1038/nrn.2015.30), a review, not read.
+
+**Here.** Today a tap on the map opens a card, and the calculation starts only with "Add". Between the two the computer is idle. Trial: start with the tap. Three small changes in a copy of `main.js`.
+
+**Trial:** published page, Germany, three places one after the other, "Add" pressed 1.5 s after the tap. Seconds from "Add" to the finished map, middle value (all values):
+
+| | As now | Thinking ahead |
+|---|---|---|
+| First place, 3 visits each | 6.3 (5.4 to 6.3) | **5.0** (4.6 to 5.8) |
+| Second and third place, 3 visits each | 4.3 (3.4 to 7.5) | **2.9** (2.5 to 3.7) |
+| A wrong tile tapped 0.6 s before, 2 visits each, all places | 6.8 (5.0 to 11.1) | **5.2** (4.0 to 6.2) |
+| Window of phone size, 1 visit each, all places | 5.5 (3.8 to 6.1) | 4.9 (4.8 to 5.1) |
+
+- The gain is about the time the visitor hesitates. A sample of the finished values (every 97th tile) was the same in all visits.
+- A wrong tap does not show as a delay in the middle, but the times scatter widely. In principle the wrong place holds up the right one until it is done.
+- The session on music, magic and waiting found the same from the other side: with the first search result calculated ahead, first colours after 0.8 instead of 3.9 s. One mechanism should serve both.
+
+**Where it breaks down.** A rat's thought is cheap. Here every tap that only asks for a time costs a full calculation, on a phone also battery. So: not on phones without a real one tested, or only after a short rest. Not tested: many countries, a real phone.
+
+## 5. Veins of a leaf
+
+**Principle.** In a leaf or a body a few thick vessels feed many thin ones. A classic rule for vessels says the flow grows with the cube of the width, so thin branches stay visible beside the trunk.
+
+**Source.** [Murray 1926](https://doi.org/10.1073/pnas.12.3.207), the origin of that rule; not read, known from later use. The rule is an ideal, derived from least work.
+
+**Trial.** With the file of idea 1 each place gets a tree: which big station its trips pass, width by the residents behind it. In 40 places:
+
+- Middle place: **one** station lies on the way to at least half of all residents, three or four on the way to a quarter each.
+- The three largest first stations together carry 99% (middle), 81% in the lowest tenth.
+- With width in proportion to the share, only the trunk is seen. With the vessels' cube root the whole net is.
+
+![Four places: the branches that carry their trips](living-navigation/veins.jpg)
+
+**What it could mean.** An answer to "why is it quick there and slow here?", on request for one place. **Against it:** the lines are inferred from average times (up to 20 minutes slack), not from real trips; the lines hide the colours; for several places the trees overlap. A real version would need the engine to remember where each trip came from. None of the three goals needs it, so it waits.
+
+## 6. "About as long as to X"
+
+People and animals judge by landmarks. Known things help with unfamiliar measures ([Hullman and others 2018](https://doi.org/10.1145/3173574.3173608), abstract only; weights and volumes, not travel times). Trial: is there one of 40 large cities (at least 25 km apart) whose time from the place is within 10%?
+
+| Time | under 1 h | 1 to 2 h | 2 to 4 h | 4 to 6 h | 6 to 10 h |
+|---|---|---|---|---|---|
+| A fitting city exists | 12% | 48% | 88% | 99% | 98% |
+
+Meeting and living are mostly decided under 2 hours, where it fails. And it helps only those who know the trip to X.
+
 ## Checked and dropped
+
+- **Correcting the estimate of idea 1** by travel time and distance, learnt on half of the places and judged on the others: 78 to 80% in the right step overall, but under 2 hours only 43 to 44%. The surroundings have to come from the exact calculation.
 
 - **Slime mould and railways.** [Tero and others 2010](https://doi.org/10.1126/science.1177894) grew networks as long and as sturdy as Tokyo's (1.75 ± 0.30 against 1.8 times the shortest possible net, 21 trials; excerpt). Similar on average is not better, and the trials scatter widely. [Becker 2011](https://doi.org/10.1109/cec.2011.5949630) (abstract) concludes that ordinary algorithms may be the better choice for such networks. Japanese searches found the authors' own reports, no independent repetition.
 - **Strengthening what is used (ants, slime mould) to shrink the shared table.** Not tried: the table is exact, holds 0.7 to 0.8% of the rides, and its marks take 0.09 to 0.21 MB. Even a table half the size would hardly be felt.
 - **Replay:** the brain is thought to go again over what is both likely to be needed and worth improving ([Mattar and Daw 2018](https://doi.org/10.1038/s41593-018-0232-z), abstract; a model). It fits the choice of what to prepare in the background, but we have no data on what visitors do next, and by our own rule collect none.
-- Rivers, leaves and blood vessels: not looked into.
+- Loops in leaves, which keep feeding it after an injury: would lead to a map of places that hang on a single station. Not tried; none of the three goals asks for it.
 
 Searched in English, Japanese and Chinese. The Chinese search led to the London studies and two reviews of cognitive maps, nothing for us.
