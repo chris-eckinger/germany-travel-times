@@ -52,6 +52,8 @@ struct Settings {
     line_footpath_centimetres: u32,
     line_far_centimetres: u32,
     few_lines: usize,
+    tile_ways: bool,
+    wanted_walks: bool,
 }
 
 fn read_settings(arguments: &[String]) -> Settings {
@@ -59,7 +61,7 @@ fn read_settings(arguments: &[String]) -> Settings {
     let mut position = 0;
     while position < arguments.len() {
         let name = arguments[position].strip_prefix("--").expect("options start with --").to_string();
-        if name == "old-limit-rule" || name == "one-list-for-all-days" || name == "ticket-lists" || name == "without-lines" {
+        if name == "old-limit-rule" || name == "one-list-for-all-days" || name == "ticket-lists" || name == "without-lines" || name == "tile-ways" || name == "wanted-walks" {
             options.insert(name, "1".to_string());
             position += 1;
         } else {
@@ -91,6 +93,8 @@ fn read_settings(arguments: &[String]) -> Settings {
         line_footpath_centimetres: (number("line-footpath-metres", 1_000.0) * 100.0) as u32,
         line_far_centimetres: (number("line-far-metres", 4_000.0) * 100.0) as u32,
         few_lines: number("few-lines", 20.0) as usize,
+        tile_ways: number("tile-ways", 0.0) != 0.0,
+        wanted_walks: number("wanted-walks", 0.0) != 0.0,
     };
     assert!(options.is_empty(), "unknown options: {:?}", options.keys());
     settings
@@ -206,6 +210,10 @@ fn without_bends(graph: &WalkGraph, keep: &[u64]) -> (WalkGraph, Vec<u32>) {
     };
     (smaller, number)
 }
+
+/// --tile-ways: so many neighbours per tile, and no farther than this.
+const TILE_WAYS: usize = 10;
+const TILE_WAY_LIMIT_CENTIMETRES: u32 = 400_000;
 
 /// Which stations (or tiles) sit on which graph node.
 struct NodeOccupants {
@@ -427,7 +435,7 @@ fn main() {
 
     // Chosen by line: needs the file that station_lines writes beside the stations. Without it nothing is silently built the old way.
     let lines_path = StationLines::path_beside(Path::new(&arguments[3]));
-    let lines = if settings.without_lines || settings.ticket_lists {
+    let lines = if settings.without_lines || settings.ticket_lists || settings.tile_ways || settings.wanted_walks {
         None
     } else {
         assert!(lines_path.exists(), "{} is missing: walking/make_station_input.py writes it (or --without-lines for the old lists)", lines_path.display());
@@ -539,6 +547,77 @@ fn main() {
         let flat: Vec<u32> = records.iter().flat_map(|&(tile, station, seconds, kind)| [tile, station, seconds, kind]).collect();
         write_array(&output_folder.join("ticket.bin"), &flat);
         eprintln!("{:.0} s: {} entries for {} tiles; {} tiles with more covered stations nearby than searched for", start.elapsed().as_secs_f64(), records.len(), tile_count, cut_short);
+        return;
+    }
+    // --tile-ways and --wanted-walks: for missing_stops.c, which finds tiles that lack a good stop. Nothing else is written then.
+    // tile_ways.bin: per tile its own way to the network in centimetres, then up to TILE_WAYS records (tile, centimetres) of the nearest tiles
+    // on the network, from node to node (4294967295: none). wanted.bin: records (tile, station); walks_wanted.bin: their centimetres, however far.
+    if settings.tile_ways {
+        let tiles_at_node = NodeOccupants::build(node_count, &tile_node);
+        let ways: Vec<[u32; 2 * TILE_WAYS]> = (0..tile_count)
+            .into_par_iter()
+            .map_init(
+                || Search::new(node_count),
+                |search, tile| {
+                    let (mut found, mut count) = ([UNREACHED; 2 * TILE_WAYS], 0);
+                    if tile_node[tile] == UNREACHED {
+                        return found;
+                    }
+                    search.run(&graph, tile_node[tile], 0, TILE_WAY_LIMIT_CENTIMETRES, |node, centimetres| {
+                        for &(_, other) in tiles_at_node.at(node) {
+                            if other as usize != tile && count < TILE_WAYS {
+                                (found[2 * count], found[2 * count + 1]) = (other, centimetres);
+                                count += 1;
+                            }
+                        }
+                        count < TILE_WAYS
+                    });
+                    found
+                },
+            )
+            .collect();
+        let mut file = std::io::BufWriter::new(std::fs::File::create(output_folder.join("tile_ways.bin")).unwrap());
+        file.write_all(as_bytes(&tile_snap)).unwrap();
+        file.write_all(as_bytes(&ways)).unwrap();
+        file.flush().unwrap();
+        eprintln!("{:.0} s: ways between neighbouring tiles done", start.elapsed().as_secs_f64());
+    }
+    if settings.wanted_walks {
+        let mut wanted: Vec<([u32; 2], usize)> = read_array::<[u32; 2]>(&output_folder.join("wanted.bin")).into_iter().enumerate().map(|(place, pair)| (pair, place)).collect();
+        wanted.par_sort_unstable_by_key(|&([tile, station], _)| (station, tile_node[tile as usize]));
+        let walks: Vec<(usize, u32)> = wanted
+            .par_chunk_by(|one, other| one.0[1] == other.0[1])
+            .map_init(
+                || Search::new(node_count),
+                |search, group| {
+                    let station = group[0].0[1] as usize;
+                    let mut found = vec![UNREACHED; group.len()];
+                    let mut open = group.iter().filter(|entry| tile_node[entry.0[0] as usize] != UNREACHED).count();
+                    if station_node[station] != UNREACHED && open > 0 {
+                        // Not bounded: missing_stops.c only asks for walks that exist, so all are found.
+                        search.run(&graph, station_node[station], station_snap[station], UNREACHED - 1, |node, centimetres| {
+                            let mut at = group.partition_point(|entry| tile_node[entry.0[0] as usize] < node);
+                            while at < group.len() && tile_node[group[at].0[0] as usize] == node {
+                                found[at] = centimetres.saturating_add(tile_snap[group[at].0[0] as usize]);
+                                open -= 1;
+                                at += 1;
+                            }
+                            open > 0
+                        });
+                    }
+                    group.iter().zip(found).map(|(entry, centimetres)| (entry.1, centimetres)).collect::<Vec<_>>()
+                },
+            )
+            .flatten()
+            .collect();
+        let mut in_order = vec![UNREACHED; wanted.len()];
+        for (place, centimetres) in walks {
+            in_order[place] = centimetres;
+        }
+        write_array(&output_folder.join("walks_wanted.bin"), &in_order);
+        eprintln!("{:.0} s: {} wanted walks, {} of them not on the network", start.elapsed().as_secs_f64(), in_order.len(), in_order.iter().filter(|&&centimetres| centimetres == UNREACHED).count());
+    }
+    if settings.tile_ways || settings.wanted_walks {
         return;
     }
     let stations_at_node = NodeOccupants::build(node_count, &station_node);
