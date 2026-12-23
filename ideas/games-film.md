@@ -17,6 +17,7 @@ Working note, 23 December 2026. `SPEC.md` ranks above it. Nothing here is on the
 | 5 | A coarse picture of everything, always held | method | works, but adds nothing once idea 2 is there |
 | 6 | Swap the picture while it moves | inspiration | not tested with people |
 | 12 | A line around each colour range | method | the colours already draw the outline; dropped |
+| 13 | **Load the medium tiles unnoticed:** in a worker, four at a time, pausing while the visitor needs the line | method | on a slow line six jumps wait 10.8 s in all instead of 19.0 s (9.9 s without any loading); no frame disturbed while the map stands still |
 | 14 | **Farther, but quicker:** a guessing question from the map's own numbers | method (guessing game) | every one of 49 cities has at least 2 such surprises, the middle one 19; 95% also hold on Sundays; not tested with people |
 | 7 | Request queue, smoothing, small fixed-size packing | methods | no gain, or too small |
 
@@ -344,6 +345,36 @@ The 95% and 83% of the tables above hold only where every tile is loaded. Today 
 ![As now, a line around every range, a line only around patches of 150 pixels or more](../trials/games-film/borders-region.png)
 
 **Result** (`borders.py`, one place, seen by region and as all of Germany; judged by eye only). The line adds almost nothing. Each range ends in its darkest tone and the next begins with its palest, so the colours already draw the outline. In the view of all Germany lines around every small patch cover 6% of the picture and add clutter; leaving out small patches brings that to 4%, still without a visible gain. Dropped.
+
+## 13. Loading the medium tiles unnoticed (open-world games; a literal method)
+
+**The principle.** Games with a large world load it while one plays, and give the loading a small fixed share of every frame. What the player needs now always goes first.
+
+**Sources.** The Unity engine limits what loading may do on the main thread to 2, 4, 10 or 50 ms per frame, by priority ([documentation](https://docs.unity3d.com/ScriptReference/Application-backgroundLoadingPriority.html), search summary). On phone radios, abstracts only: after each transfer over mobile data the radio stays awake for a while, so many small portions cost more than one large one ([2009](https://doi.org/10.1145/1644893.1644927), [2013](https://doi.org/10.1145/2500423.2500427), [2015](https://doi.org/10.1109/tnet.2015.2415873)). No talk on how open-world games do it on phones was found.
+
+**Here.** All 463 files of medium tiles (44 MB) go into the browser's store, not unpacked, while the map is in use.
+
+**Trial** (`background-load.js`; the trial page by region; phone size; simulated line).
+
+*Slow line (8 Mbit/s), processor slowed twofold.* One place in Berlin; loading starts, then six jumps to cities not seen yet, then twelve drags. Middle values of three runs, two for the last row.
+
+| Way | Six jumps until complete, together | Slowest jump | All loaded after |
+|---|---|---|---|
+| no loading | 9.9 s | 4.5 s | |
+| **worker, 4 at a time, pausing** | **10.8 s** | **4.7 s** | 110 s |
+| worker, portions of 3 MB, pausing | 15.8 s | 7.6 s | 77 s |
+| worker, 4 at a time, no pause | 19.0 s | 7.7 s | 55 s |
+| the page itself, 4 at a time, no pause | 14.7 s | 6.5 s | 77 s |
+
+Pausing means: no new file while the map moves, while the view is unfinished and for 0.6 s after. Files already on the way are finished; that is why large portions spoil it. Frames while dragging were the same in all ways, but they are slow in this test anyway (graphics worked out by the processor), so a small disturbance could hide there.
+
+*Map standing still, 30 Mbit/s, processor slowed fourfold, one run each.* No way disturbed the picture: at most 3 of about 900 frames came one frame late. Four at a time had everything in 13 to 15 s in one stretch; one file every 0.4 s kept the line busy for 101 s in 455 bursts.
+
+**So:** in a worker; only into the store; files as they are, about 100 kB each; four at a time; pause as above; otherwise as fast as the line allows, not thinly spread.
+
+**Wi-Fi.** iPhones do not tell a page what line they are on: Safari has no `navigator.connection` (browser compatibility data). Chrome and Samsung Internet on Android do. A device that does not say should not be taken for one on Wi-Fi.
+
+**Where it breaks down.** No real phone, no battery, no heat measured; no browser on phones reports heat. The simulated line shares its speed fairly, a real one may not. The order of the files was not tried. Safari is reported to empty a site's store after seven days of browser use without a visit (search summary), so there the 44 MB may have to be loaded again.
 
 ## 14. Farther, but quicker: guess first (guessing games; a literal method)
 
