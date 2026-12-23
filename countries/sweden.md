@@ -115,3 +115,5 @@ The calendar runs from 17 December 2026 to 17 December 2027 and thins out from t
 - No comparison with the official journey planner: it needs a key.
 - Whether the booked buses and taxis really run without a booking.
 - Works that last the whole timetable look normal to the closure check.
+
+**When the link to Denmark is built:** take the sentence "Sweden is not connected with Denmark yet …" out of the notes in `countries.json`.
