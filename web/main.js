@@ -1212,6 +1212,7 @@ function trialsChanged(before, byLink = false) {
   if (changed.some((entry) => entry.restarts) || (changed.length && !searchIsReady)) { location.reload(); return; }
   renderTrials();
   if (!changed.length) return;
+  if (changed.some((entry) => entry.key === "drawing")) drawHexagons(true);
   refreshValues(); renderSwitches(); renderLegend(); renderSelection();
 }
 function chooseTrials(choices) { const before = trial.choices; trial.choices = Object.assign({}, before, choices); trialsChanged(before); }
