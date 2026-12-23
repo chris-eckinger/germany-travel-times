@@ -53,7 +53,7 @@
 
 `species-counting/towns_by_census.py` asks the question of idea 1 for 21 countries at once (8 seconds). Residents come from the European census per km² of 2021, because the page's own figures are partly wrong near ports and big cities. Towns with 12,000 or more residents within 3 km, timetables as of 23 December 2026.
 
-**The best proof so far is Latvia.** The page says that city transport is missing in eight cities there; the program, which does not know this, calls eight towns "missing": Daugavpils, Liepāja, Ventspils, Rēzekne, Jēkabpils, Jelgava, Jūrmala and Valmiera. (The page names only the first two, so the other six are not compared by name.)
+**The best proof so far is Latvia.** The page says that city transport is missing in eight cities there; the program, which does not know this, calls eight towns "missing": Daugavpils, Liepāja, Ventspils, Rēzekne, Jēkabpils, Jelgava, Jūrmala and Valmiera. These are exactly the eight that Latvia's own notes (`countries/latvia.md`) list, with none left out and none too many.
 
 | | Towns | "Missing" | "Half" | At the top of the list, not confirmed unless it says so |
 |---|---|---|---|---|
