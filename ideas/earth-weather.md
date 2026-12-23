@@ -426,7 +426,7 @@ Weekday, from the place, all connections.
 | laptop, 8 Mbit/s | **0.4 s** | 8.5 to 15.5 s | 10 to 20 s |
 
 The exact values come as early as before (differences up to 0.4 s in both directions). The finished picture is the same to the last pixel (compared for Prague on a laptop and Tartu on a phone). A place without a file works as before.
-The waiting session's quicker first colours (about 7 s at 4 Mbit/s) are not part of this comparison.
+The comparison with the waiting session's quicker first colours is further down.
 
 **How right** (within 50 km, coarse tiles, read by the page's own code from the files): 85% have the final colour, 99% are at most one step off. By country 79% (Toulouse) to 90% (Leeds). The worst tenth of places has 76% or less, the worst place 47%.
 
@@ -444,8 +444,8 @@ What changed from the first trial:
 
 (The line of 14 comes from the real files, which cover a little more ground; the others were calculated, for 14 that gave 44 MB.)
 
-**The price for all countries** (20 countries and Germany, from the tiles of the launch state): 2,921 files, at most 51 MB, one loaded per place. About 41,000 searches from the prepared starts and, estimated, 6,000 in the other direction.
-In the page's own engine, two browsers at once on four cores, a search took about 1.1 s: **about 14 hours** for everything. A program without the page should be quicker, not measured. After an update only the areas in and near the changed country are due.
+**The price for all countries** (20 countries and Germany, from the tiles of the launch state): 2,921 files, at most 51 MB, one loaded per place. At most 41,000 searches from the prepared starts and 35,000 in the other direction (12 control places per area; with 8 or fewer the estimate gets worse).
+Time: **about 12 hours** on four cores, see the build step below.
 The other direction ("to the place") would cost the same again.
 
 **How it shows that it is an estimate.** Tried both ways:
@@ -457,10 +457,50 @@ The other direction ("to the place") would cost the same again.
 **In the code** ([surroundings.patch](earth-weather/prepared-surroundings/surroundings.patch), for 527a2ae): one new file `web/surroundings.js`, about 25 lines in `regionmap.js`, a few in `main.js`, one setting. It only acts for a single place with the usual settings.
 
 **Still open**
-- The files are not made by a build step yet; those of the trial come from the browser.
 - They belong to one timetable. Old files with new timetables would show old colours for some seconds; the folder's name holds the mark of the region files for that reason.
 - No real phone, no Safari, no real slow line. The site has 1 GB in all, and the launch state already uses 837 MB of it.
 - The test places are few in thinly populated country, and there it is weakest.
+
+### The build step
+
+[`build.js`](earth-weather/prepared-surroundings/build.js) takes a finished site and makes the files with the site's own page and engine in a browser without a window. So the values are always those of the page, and there is no second program to keep in step.
+
+- **Only what changed.** Each area has a key made of the names of all timetable and tile files around it. The same key: nothing to do. It can be stopped and started again.
+- **By country** (`--country estonia`), by area, or everything.
+- **Tried on Estonia:** 31 areas, about 5.5 minutes, 0.5 MB. A second run made nothing. With the one timetable region of Estonia marked as changed, all 31 were due.
+- **As good as the trial's files:** 85% right for the same 84 places, worst tenth 72% or less (trial 76%).
+
+| Time, two browsers on four cores | |
+|---|---|
+| All 2,921 areas | about 12 hours (from 24 drawn areas: 14.5 s each; a thin one 21 s, a dense one 60 to 80 s, two at a time) |
+| One of the 47 timetable regions changed | 212 areas in the middle case, about 50 minutes; 842 at most, about 3.5 hours |
+
+The size from the 24 drawn areas would be 44 MB, a little below the 51 MB above.
+
+**Not in the key:** the small table all regions share, which changes with every update. It matters here only for journeys that pass through a region farther away. A new cut of the regions makes everything due.
+
+**No by-product of other calculations** (asked): the nightly calculation of the regions works backwards from rides at the cuts and keeps no minutes; its checks search from about 16 places. So nothing is calculated twice, and nothing can be taken over.
+
+### Together with the waiting session's quicker first colours
+
+Its patch (`first-colours.patch`, af298024) and this one apply one after the other without conflict. Phone size, 4 Mbit/s, around Frankfurt, two runs each, the same to 0.1 s:
+
+| First colours after choosing a place | its patch alone | both |
+|---|---|---|
+| map of the area loaded | 14.5 s | **0.2 s** |
+| first visit, place chosen 8 s after opening | 14.6 s | **0.6 s** |
+| first visit, place chosen 3 s after opening | 19.6 s | **3.1 s** |
+
+Prague, one run each: 13.7 to 0.2 s, and on a laptop at 8 Mbit/s 8.9 to 0.4 s. The first exact values and the complete map come at the same time with and without (within 0.3 s), and the finished picture is the same to the last pixel.
+"To the places" gets nothing from this trial, since the files hold only "from the places"; it is not slower either (9.9 s both).
+
+## 9. Wind roses: how far one gets in each direction (dropped)
+
+A weather station's wind rose shows at a glance where the wind comes from. The same for "how far in an hour", in 12 directions, at the places of section 8.
+
+- In the middle of a city the rose is nearly round: the longest direction is usually 1.5 to 2 times the shortest. It says little.
+- At the edge it leans clearly, always towards the nearest hub. Drawn at 49 places per area, all arrows point there, as one would expect.
+- The coloured map already shows both, with more detail. Not worth a place in the page.
 
 ## Searched
 
@@ -506,4 +546,4 @@ English, Chinese and Japanese: travel-time tables and their compression, swappin
 
 ## Running it
 
-Needs the folder written by `trials/search/export_inputs.mjs` (branch `claude/research-search`) as `in/`, `places.txt` with the tile numbers of the list, and the three C programs compiled from the project folder with `trials/search/inputs.h` on the include path. `run.sh KIND DIRECTION` makes the full comparison (kind 0 to 3; 0 to, 1 from); `plan.py` holds the method; `many_draws.py` reads the output of `sample.c`; `combo.c` and `combo.py` belong to 1b, `night_later.py` to 2. `inputs2.h` is the search session's `inputs.h` with switches for D-Ticket only (`DT`) and the limit into tomorrow (`TOM`). `prepared-surroundings/` belongs to 8 (first trial: `clusters.js` for the times, then `packet.py`, `packet2.py`; the latter needs the files of section 5. Second: `collect.js` for the times of an area, `judge.py`, `share.py` (fewer starts), `coarse_counts.py` and `price.py` (all countries), `pack.js` (the files), `check.js` (reads them with the page's code), `see.js` (times and pictures in the browser)). `fronts/` belongs to 7. `two-scenarios/` belongs to 6: `hours.js` (times by hour from the trial page), `range.py`, `scenarios.py`, `lastday.py`. `leftover/` belongs to 5: `get.js` (times from the trial page), `leftover.py`, `picture.py`. `regions/` belongs to 1c: `places.py`, `bands.c` (every place once per direction), `plan.py` (choice, colours, and `plan.json` for the browser), `timing.js` (seconds, on the trial page's folder), `few_controls.py`, `no_connection.py`, `swap.py`; `WORK` names the work folder, `TRIAL` the trial page's folder. The scripts are trial code, as they were run. `patterns/` belongs to 1d: `cells.mjs`, `pop.mjs` (cells, residents), `rows.c` and `searches.sh` (the searches), `fit.py` (the method), `same_test.py` (trial 1; needs the published file of living navigation as `hub.bin`), `file_size.py` (trial 2), `offsets.py`, `mixed.py`, `multiplied.py`, `parts_of_day.py`, `nested.py`, `two_levels.py`, `other_day.py` with `searches_day.sh` (for D-Ticket after `ticket.py`, with the folders changed), `speed.mjs`, `countries.py` (trial 3). The draws of places and tiles were typed by hand and are not in a file.
+Needs the folder written by `trials/search/export_inputs.mjs` (branch `claude/research-search`) as `in/`, `places.txt` with the tile numbers of the list, and the three C programs compiled from the project folder with `trials/search/inputs.h` on the include path. `run.sh KIND DIRECTION` makes the full comparison (kind 0 to 3; 0 to, 1 from); `plan.py` holds the method; `many_draws.py` reads the output of `sample.c`; `combo.c` and `combo.py` belong to 1b, `night_later.py` to 2. `inputs2.h` is the search session's `inputs.h` with switches for D-Ticket only (`DT`) and the limit into tomorrow (`TOM`). `prepared-surroundings/` belongs to 8 (first trial: `clusters.js` for the times, then `packet.py`, `packet2.py`; the latter needs the files of section 5. Second: `collect.js` for the times of an area, `judge.py`, `share.py` (fewer starts), `coarse_counts.py` and `price.py` (all countries), `pack.js` (the files), `check.js` (reads them with the page's code), `see.js` (times and pictures in the browser); `build.js` is the build step). `wind-roses/` belongs to 9 and uses the times of `collect.js`. `fronts/` belongs to 7. `two-scenarios/` belongs to 6: `hours.js` (times by hour from the trial page), `range.py`, `scenarios.py`, `lastday.py`. `leftover/` belongs to 5: `get.js` (times from the trial page), `leftover.py`, `picture.py`. `regions/` belongs to 1c: `places.py`, `bands.c` (every place once per direction), `plan.py` (choice, colours, and `plan.json` for the browser), `timing.js` (seconds, on the trial page's folder), `few_controls.py`, `no_connection.py`, `swap.py`; `WORK` names the work folder, `TRIAL` the trial page's folder. The scripts are trial code, as they were run. `patterns/` belongs to 1d: `cells.mjs`, `pop.mjs` (cells, residents), `rows.c` and `searches.sh` (the searches), `fit.py` (the method), `same_test.py` (trial 1; needs the published file of living navigation as `hub.bin`), `file_size.py` (trial 2), `offsets.py`, `mixed.py`, `multiplied.py`, `parts_of_day.py`, `nested.py`, `two_levels.py`, `other_day.py` with `searches_day.sh` (for D-Ticket after `ticket.py`, with the folders changed), `speed.mjs`, `countries.py` (trial 3). The draws of places and tiles were typed by hand and are not in a file.
