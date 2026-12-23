@@ -87,3 +87,10 @@ Seconds from opening the page, laptop size, one run each, files from a server on
 
 So the calculation with 14 countries is quicker than today's with Germany alone; what is left is loading and holding all tiles in the page, and adding up and
 painting them. **On a phone the trial does nothing yet:** there the page loads only the countries that have places, and the region files serve all countries together.
+
+### Profiles instead of tiles
+
+For a page that works out only the tiles in view (`claude/always-on-tiles`), `web/regionsearch.js` can hand over the profiles of all stations, region by region: start it with
+`tiles: null`, then send `search` (the messages are described at the top of the file). Emmerich, from, weekday, laptop with 3 helpers, files at hand: the
+surroundings after 0.15 s, the first finished region after 0.42 s, all 14 countries after 1.23 s (45.5 MB of profiles, 191 MB in the engines). Checked with
+`profiles.js` and `profiles_check.mjs`.

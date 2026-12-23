@@ -6,6 +6,13 @@
 // 2. The shared table: every ride that crosses from one region to another, and what good journeys use on their way through one.
 // 3. Every region alone, with the values of 2 where rides enter it; those in view first, then the nearest.
 // 4. The few tiles with stations of several regions, from the profiles those regions hand over.
+// Without tiles (start with tiles: null) it hands over the profiles of the stations instead, region by region, for a page that works
+// out its tiles itself:
+//   in:  { type: "search", identifier, direction, stations, seconds, firstRegions, onlyRegions }    the place's stations by their numbers in the page; firstRegions: the regions to do first, in
+//        this order; onlyRegions: true to leave out the others
+//   out: { type: "profiles", identifier, region, isFinal, counts, pairs, seconds }    all stations of the region, in the order of their numbers in the page (regions.partOfStation says which); isFinal: false for
+//        the surroundings alone, which come again. counts, pairs: see regionhelper.js
+//        { type: "searched", identifier, seconds, memoryBytes }
 // This worker holds the tiles, sorted by region; helpers (regionhelper.js) hold an engine each and one region at a time.
 import { settings } from "./settings.js";
 import { fetchDataFile } from "./data.js";
@@ -16,7 +23,7 @@ const HOURS = 24, FROM_PLACE = 1, TO_PLACE = 0, KINDS = ["weekday", "friday", "s
 let regions = null, countries = null, tiles = null, ticketMode = "all", days = null, regionOfStation = null, numberInRegion = null, groups = null, regionOfTile = null, helpers = [], endPause = null, canonicalStations = null;
 const report = (message, transfer) => self.postMessage(message, transfer || []);
 const ticketNumber = () => (ticketMode === "deutschlandticket" ? 1 : 0);
-const partOf = (region) => ({ file: regions.regions[region].file, days, ticket: ticketNumber(), isShared: false, mostEntries: groups[region].mostEntries });
+const partOf = (region) => ({ file: regions.regions[region].file, days, ticket: ticketNumber(), isShared: false, mostEntries: groups ? groups[region].mostEntries : 0 });
 const sharedPart = () => ({ file: regions.shared[ticketMode], days, ticket: ticketNumber(), isShared: true, mostEntries: 0 });
 const memoryBytes = () => helpers.reduce((sum, helper) => sum + helper.memoryBytes, 0);
 
@@ -88,12 +95,14 @@ async function start(message) {
   const ready = Promise.all(helpers.map((helper) => helper.ask({ job: "start", engineFile: regions.engine, changeRows: regions.rows, usualSpeed: message.usualSpeed })));
   const packed = new Blob([await fetchDataFile(regions.partOfStation)]).stream().pipeThrough(new DecompressionStream("deflate"));
   regionOfStation = new Uint8Array(await new Response(packed).arrayBuffer());
-  if (regionOfStation.length !== countries.stationCount) throw new Error("The regions do not fit the stations");
+  if (countries && regionOfStation.length !== countries.stationCount) throw new Error("The regions do not fit the stations");
   numberInRegion = new Uint16Array(regionOfStation.length);
   const counts = new Uint32Array(regions.regions.length);
   for (let station = 0; station < regionOfStation.length; station++) numberInRegion[station] = counts[regionOfStation[station]]++;
-  if (ticketMode === "deutschlandticket") { canonicalStations = await loadCanonicalStations(countries); await addTicketLists(tiles, countries, canonicalStations); }
-  sortTiles();
+  if (tiles) {
+    if (ticketMode === "deutschlandticket") { canonicalStations = await loadCanonicalStations(countries); await addTicketLists(tiles, countries, canonicalStations); }
+    sortTiles();
+  }
   await ready;
   helpers[helpers.length - 1].ask({ job: "prepare", part: sharedPart() }).catch(() => {});      // it is needed soon; a failure shows when it is
   report({ type: "ready", loadSeconds: (performance.now() - started) / 1000, memoryBytes: memoryBytes() });
@@ -183,9 +192,25 @@ async function calculate(message) {
   report({ type: "result", identifier, minutes, searchSeconds: all * share, tilesSeconds: all * (1 - share), memoryBytes: memoryBytes() }, [minutes.buffer]);
 }
 
+async function searchProfiles(message) {
+  const { identifier } = message, started = performance.now(), seconds = () => (performance.now() - started) / 1000, direction = message.direction === "from" ? FROM_PLACE : TO_PLACE, access = new Map();
+  message.stations.forEach((station, index) => { const region = regionOfStation[station]; if (!access.has(region)) access.set(region, { stations: [], seconds: [] }); access.get(region).stations.push(numberInRegion[station]); access.get(region).seconds.push(message.seconds[index]); });
+  const send = (region, isFinal, { counts, pairs }) => report({ type: "profiles", identifier, region, isFinal, counts, pairs, seconds: seconds() }, [counts.buffer, pairs.buffer]);
+  const homes = [...access.keys()], given = await Promise.all(homes.map(async (region, number) => {
+    const answer = await helpers[number % helpers.length].ask({ job: "profiles", part: partOf(region), direction, access: access.get(region), given: null, isSurroundings: true });
+    send(region, false, answer);
+    return answer.values;
+  }));
+  const { ofRegion } = homes.length ? await helpers[helpers.length - 1].ask({ job: "shared", part: sharedPart(), direction, given, regionsOfPairs: regions.pairs }) : { ofRegion: new Map() };
+  const order = [...new Set([...(message.firstRegions || []), ...(message.onlyRegions ? [] : [...homes, ...regions.regions.keys()])])];
+  await Promise.all(helpers.map(async (helper) => { for (let region = order.shift(); region !== undefined; region = order.shift()) send(region, true, await helper.ask({ job: "profiles", part: partOf(region), direction, access: access.get(region) || null, given: ofRegion.get(region) || null })); }));
+  helpers[helpers.length - 1].ask({ job: "prepare", part: sharedPart() }).catch(() => {});
+  report({ type: "searched", identifier, seconds: seconds(), memoryBytes: memoryBytes() });
+}
+
 let earlier = Promise.resolve();
 self.onmessage = (event) => { if (event.data.type === "continue") { if (endPause) endPause(); } else earlier = earlier.then(() => handle(event.data)); };
 async function handle(message) {
-  try { if (message.type === "start") await start(message); else if (message.type === "tiles") await changeTiles(message); else if (message.type === "calculate") await calculate(message); }
+  try { if (message.type === "start") await start(message); else if (message.type === "tiles") await changeTiles(message); else if (message.type === "calculate") await calculate(message); else if (message.type === "search") await searchProfiles(message); }
   catch (error) { report({ type: "failed", identifier: message.identifier, text: String((error && error.message) || error) }); }
 }

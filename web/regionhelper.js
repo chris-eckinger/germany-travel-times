@@ -140,6 +140,22 @@ const jobs = {
     }
     return { minutes, profiles, searchSeconds: (searched - started) / 1000, tilesSeconds: (performance.now() - searched) / 1000 };
   },
+  // The same without tiles: the profiles of all stations of the region, in its order. counts: pairs per station; pairs: (leaving
+  // time, arrival with the change time in the low 7 bits) one station after another, each list filled up to an even number of pairs.
+  async profiles({ part: wanted, direction, access, given, isSurroundings }) {
+    const started = performance.now(), part = await load(wanted), stationCount = part.stationCount;
+    search(part, !isSurroundings && direction === FROM_PLACE ? 1 : 0, direction, access, given ? [given] : []);
+    const searchSeconds = (performance.now() - started) / 1000, leaving = [];
+    if (isSurroundings) for (let crossing = 0; crossing < part.count; crossing++) if (part.ends[crossing] === (direction === FROM_PLACE ? 0 : 1)) leaving.push(crossing);
+    const values = isSurroundings ? valuesAt(part, direction, leaving) : null;
+    const list = put(Int32Array.from({ length: stationCount }, (nothing, station) => station)), lengths = allocate(4 * stationCount), total = engine.gather_profiles(stationCount, list, lengths, 0), at = allocate(8 * total);
+    engine.gather_profiles(stationCount, list, lengths, at);
+    const counts = new Uint32Array(engine.memory.buffer, lengths, stationCount).slice(), packed = integers(at, 2 * total);
+    const pairs = new Int32Array(2 * counts.reduce((sum, count) => sum + count + (count & 1), 0));
+    for (let station = 0, from = 0, to = 0; station < stationCount; station++) { const length = 2 * counts[station]; pairs.set(packed.subarray(from, from + length), to); from += length; to += length + (length & 2); }
+    held = null;                                                        // the lists above took room that only a fresh start gives back
+    return { values, counts, pairs, searchSeconds };
+  },
   // The tiles that reach stations of several regions: no timetable, only the profiles the regions handed over, one list after another.
   async between({ direction, profiles, tiles, place, mostEntries }) {
     held = null; engine.reset_engine();
@@ -157,6 +173,7 @@ self.onmessage = async ({ data }) => {
     const answer = await jobs[data.job](data), handed = [];
     if (answer.minutes) handed.push(answer.minutes.buffer);
     if (answer.profiles) handed.push(answer.profiles.lengths.buffer, answer.profiles.pairs.buffer);
+    if (answer.counts) handed.push(answer.counts.buffer, answer.pairs.buffer);
     self.postMessage({ id: data.id, memoryBytes: engine.memory_bytes(), ...answer }, handed);
   } catch (error) { held = null; self.postMessage({ id: data.id, error: String((error && error.message) || error) }); }
 };
