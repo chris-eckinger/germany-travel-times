@@ -1,5 +1,6 @@
 // The page: places, switches, dayparts, search, and the wiring between the map, the calculations and the colours.
-import { settings, KINDS_OF_DAY, DIRECTIONS, TICKET_MODES, TRIALS } from "./settings.js";
+import { settings, KINDS_OF_DAY, DIRECTIONS, TICKET_MODES, TRIALS, ACROSS_PLACES } from "./settings.js";
+import { createPlaceTimes } from "./several.js";
 import { DOWNLOAD_FAILED, downloadJson, downloadReadyMade, fetchDataFile, loadManifest, onTrickling, removeOutdatedDataFiles } from "./data.js";
 import { loadCountryIndex, countryFilesOf, countryAt, loadOutlinesAt, describeCountries, loadCanonicalStations, partOfTile, areApart, countriesApart, withCountriesBetween, withoutCountry, expectedMegabytes } from "./countries.js";
 import { readCountryChoice, keepCountryChoice, keepForNextStart, markCountriesBusy } from "./countrychoice.js";
@@ -149,6 +150,45 @@ function placesAhead() {
   }
   return ahead;
 }
+// Trial "several": the time of each place, and the map by the longest trip instead of the average. Everything here waits until
+// every single result has been seen for the hours that count; until then the page is as without the trial.
+const placeTimes = createPlaceTimes(settings.noConnectionMinutes);
+let acrossPlaces = "average", collectingTimes = false;
+const isSeveralOn = (count) => trialChoice("several") === "each" && count > 1 && count <= (calculations.isPhone ? settings.severalMostPlacesOnPhones : settings.severalMostPlaces);
+const partOfHours = (hours, share) => ({ text: [...new Set(hours)].sort((one, other) => one - other).join(), share });
+const allPartsOfDay = () => state.dayparts.filter((daypart) => daypart.hours.length).map((daypart) => partOfHours(daypart.hours, 0));
+// The parts of the day that count now, with their shares: together the same as hourShares.
+function partsThatCount() {
+  if (state.activeDaypart >= 0) { const { hours } = state.dayparts[state.activeDaypart]; return hours.length ? [partOfHours(hours, 1)] : []; }
+  const counted = state.dayparts.filter((daypart) => daypart.weight > 0 && daypart.hours.length), sum = counted.reduce((total, daypart) => total + daypart.weight, 0);
+  return counted.map((daypart) => partOfHours(daypart.hours, daypart.weight / sum));
+}
+const countedKeys = () => [...new Set(countedJobs.map((job) => calculations.keyOf(job)))];
+const severalIsWhole = () => isSeveralOn(countedJobs.length) && Boolean(shares) && countedJobs.length === wantedJobs().length && !refinement && !homePreviewShown();
+const placeTimesReady = () => { if (!severalIsWhole()) return false; const parts = partsThatCount(); return parts.length > 0 && countedKeys().every((key) => placeTimes.has(key, parts)); };
+const longestShown = () => acrossPlaces === "longest" && placeTimesReady();
+const timesNameOf = (key, parts) => "times|" + key + "|" + parts.map((part) => part.text).join("/");
+// Collects what is missing from this browser's storage, for example after a reload, and keeps there what is new.
+async function collectPlaceTimes() {
+  if (collectingTimes || combining || !severalIsWhole()) return;
+  const keys = countedKeys(), parts = allPartsOfDay(), count = tiles.count;
+  collectingTimes = true;
+  let isNew = false;
+  try {
+    placeTimes.keepOnly(keys, parts);
+    for (const key of keys) {
+      const name = timesNameOf(key, parts), isKept = Boolean(store && store.has(name));
+      if (placeTimes.has(key, parts)) { if (store && !isKept) await store.write(name, placeTimes.toBytes(key, parts)); continue; }
+      const bytes = isKept ? await store.read(name) : null;
+      if (tiles.count !== count) return;
+      if (bytes && placeTimes.fromBytes(key, bytes, parts, count)) { isNew = true; continue; }
+      const minutes = await calculations.minutesInPassing(key);
+      if (tiles.count !== count || !minutes) return;
+      placeTimes.put(key, minutes, parts); isNew = true;
+    }
+  } finally { collectingTimes = false; }
+  if (isNew) { showValues(); renderSwitches(); }
+}
 // quietly: nothing in view has changed (a preview of the rest of the map has come in), so the map is not painted again now.
 function showValues(quietly) {
   shares = hourShares(state.dayparts, state.activeDaypart);
@@ -157,13 +197,14 @@ function showValues(quietly) {
   const ahead = heldBack || waitsForFile ? null : placesAhead();
   const preview = homePreviewShown();
   if (preview) countedJobs = wantedJobs();
-  const showAs = preview ? "ready-made for Germany|" + homePreview.signature + "|" + homePreview.sharesText : shares && (countedJobs.length || ahead) ? accumulator.version + "|" + shares.join(",") + (ahead ? "|" + ahead.keys : "") : "";
+  const showAs = preview ? "ready-made for Germany|" + homePreview.signature + "|" + homePreview.sharesText : shares && (countedJobs.length || ahead) ? accumulator.version + "|" + shares.join(",") + (ahead ? "|" + ahead.keys : "") + (longestShown() ? "|longest" : "") : "";
+  if (!combining) collectPlaceTimes();
   if (showAs === shownAs && Boolean(tileValues) === Boolean(showAs)) { renderSelection(); return; }
   shownAs = showAs;
   tilesNotYet = null; tilesAheadCount = 0;
   if (showAs) {
     if (preview) { tileValues = new Float32Array(tiles.count).fill(NaN); tileValues.set(homePreview.values); tilesNotYet = new Uint8Array(tiles.count).fill(1, tiles.homeCount); }
-    else tileValues = accumulator.values(shares, ahead);
+    else tileValues = longestShown() ? placeTimes.longest(countedKeys(), partsThatCount()) : accumulator.values(shares, ahead);
     tilesWithoutConnection = 0; smallestValue = Infinity; largestValue = -Infinity;
     if (ahead && !preview) {
       if (!countedJobs.length) tilesNotYet = new Uint8Array(tiles.count);
@@ -388,12 +429,14 @@ async function refreshValues() {
         }
         if (!minutes) break;                                    // gone or damaged: the next round asks for its calculation
         if (!refinement && calculations.isSpread(change.key)) refinement = newRefinement(smallTilesLast);
+        if (isSeveralOn(Math.max(2, state.places.length)) && change.weight > 0 && !refinement) placeTimes.put(change.key, minutes, allPartsOfDay());
         accumulator.setWeight(change.key, refinement ? asLargeTiles(minutes, refinement.small) : minutes, change.weight, change.job);
         if (changedWhileCombining) break;
       }
     }
   } finally { combining = false; combiningText = ""; }
   showValues(); renderStatus();
+  if (trialChoice("several") === "each") renderSwitches();
   foregroundComplete = complete;
   if (complete) keepSumsSoon();
   // A short list shown from its kept sums: its single results are brought into memory afterwards, so that a tile can
@@ -601,7 +644,7 @@ function renderLegend() {
   renderFilter();
   const title = element("legendTitle"), scale = element("legendScale"), note = element("legendNote");
   const daypartText = state.activeDaypart < 0 ? "Overall" : state.dayparts[state.activeDaypart].name;
-  title.textContent = (state.direction === "to" ? "To your places" : "From your places") + " · " + kindLabel(state.kindOfDay) + " · " + daypartText + ticketText(state.ticketMode);
+  title.textContent = (longestShown() ? "Longest trip · " : "") + (state.direction === "to" ? "To your places" : "From your places") + " · " + kindLabel(state.kindOfDay) + " · " + daypartText + ticketText(state.ticketMode);
   // The scale is fixed, so it is drawn once: one bar per range with its shades, the end values underneath.
   if (!scale.childElementCount) {
     for (const range of COLOUR_RANGES) {
@@ -623,6 +666,7 @@ function renderLegend() {
     return;
   }
   const parts = [nightCounts() ? "Average travel time from door to door, with walking and waiting, nights included. A journey by day is often shorter." : "Average travel time from door to door, with walking and waiting."];
+  if (longestShown()) parts.unshift("Each tile shows the time of whoever travels longest.");
   if (filterInForce()) parts.unshift("<b>Within " + timeText(filterInForce()) + ".</b> <span class=\"swatch\" style=\"background:" + settings.filterRestColour + "\"></span> everything beyond.");
   if (homePreviewShown()) parts.push("Germany shows the ready-made result, which leaves out trips through " + (isEverywhere() ? "other countries" : countryNames(countries.keys)) + "; the values with them are being calculated. <span class=\"swatch\" style=\"background:" + settings.notCalculatedYetColour + "\"></span> not calculated yet.");
   if (countedJobs.length < wanted) parts.push("So far " + countedJobs.length + " of " + wanted + " places are in.");
@@ -709,7 +753,7 @@ function renderPlaces() {
     row.append(badge, name, weight, show, remove); list.append(row);
   });
   const manyNote = calculations && wantedJobs().length > calculations.resultsKeptInMemory ? " With this many places the first calculation takes a while" + (calculations.isPhone ? ", on a phone several minutes; keep the page open" : "") +
-    ". Only their combined result is kept, so a tile does not name the single places, and changing the weight of a place or removing it can mean calculating that one place again." : "";
+    "." + (isSeveralOn(wantedJobs().length) ? "" : " Only their combined result is kept, so a tile does not name the single places, and changing the weight of a place or removing it can mean calculating that one place again.") : "";
   // A list of the site whose ready-made result for this view is not on the site (yet): it is calculated here, and says so.
   const shownList = calculations && tiles && prestoredLists.length ? currentList() : null;
   const notYetNote = shownList && !shownList.own && !readyMadeForGermany(targetOfPlaces()) && !(store && store.has(sumNameOf(signatureOf([...targetOfPlaces()].map(([key, entry]) => [key, entry.weight])))))
@@ -1213,7 +1257,12 @@ function valueLines(tile, detailed) {
   if (tilesNotYet && tilesNotYet[tile]) return ["calculating…"];
   const value = tileValues[tile], many = countedJobs.length > settings.placesNamedPerTile;
   // The number is a mean over many departures, not one journey: the card and the tooltip say so beside it.
-  lines.push("<b>" + minutesText(value) + "</b>" + (value === value ? " on average" + (nightCounts() ? ", nights included" : "") : " within 24 hours"));
+  lines.push("<b>" + minutesText(value) + "</b>" + (value === value ? (longestShown() ? " for the longest trip, on average" : " on average") + (nightCounts() ? ", nights included" : "") : " within 24 hours"));
+  if (placeTimesReady() && (!many || detailed)) {
+    const parts = partsThatCount(), each = countedJobs.map((job) => ({ job, minutes: placeTimes.at(calculations.keyOf(job), tile, parts) }));
+    each.sort((first, second) => (second.minutes === second.minutes ? second.minutes : Infinity) - (first.minutes === first.minutes ? first.minutes : Infinity) || 0);
+    return lines.concat(each.map((entry) => arrow(entry.job.direction) + " " + escapeText(entry.job.name) + ": " + minutesText(entry.minutes) + (entry.job.weight !== 1 ? " · weight " + entry.job.weight : "")));
+  }
   const hours = many && !detailed ? null : countedJobs.map((job) => calculations.hoursInMemory(job, tile));
   if (!hours || hours.some((hoursOfPlace) => !hoursOfPlace)) { if (countedJobs.length > 1) lines.push("weighted mean over " + countedJobs.length + " places"); return lines; }
   const entries = countedJobs.map((job, index) => ({ job, minutes: minutesOfTile(hours[index], 0, shares) }));
@@ -1224,7 +1273,7 @@ function valueLines(tile, detailed) {
 }
 // Trial "card": the tile's time in each part of the day, once every place is in.
 function daypartLineOf(tile) {
-  if (trialChoice("card") !== "dayparts" || state.activeDaypart >= 0 || !tileValues || !countedJobs.length || countedJobs.length < wantedJobs().length || homePreviewShown() || tilesNotYet) return "";
+  if (trialChoice("card") !== "dayparts" || longestShown() || state.activeDaypart >= 0 || !tileValues || !countedJobs.length || countedJobs.length < wantedJobs().length || homePreviewShown() || tilesNotYet) return "";
   const parts = state.dayparts.map((daypart, index) => [daypart.name, hourShares(state.dayparts, index)]).filter(([, own]) => own).map(([name, own]) => "<span class=\"daypartTime\">" + escapeText(name) + " <b>" + minutesText(accumulator.valueAt(tile, own)) + "</b></span>");
   return parts.length > 1 ? "<span class=\"daypartTimes\">" + parts.join("") + "</span>" : "";
 }
@@ -1378,6 +1427,9 @@ function renderSwitches() {
   renderSwitch(element("kindOfDaySwitch"), KINDS_OF_DAY, state.kindOfDay, (key) => { state.kindOfDay = key; switchesChanged(); });
   renderSwitch(element("ticketSwitch"), TICKET_MODES, state.ticketMode, (key) => { state.ticketMode = key; switchesChanged(); });
   renderTicketSwitch();
+  const across = element("acrossSwitch");
+  across.hidden = !placeTimesReady() && !(acrossPlaces === "longest" && isSeveralOn(countedJobs.length));
+  if (!across.hidden) renderSwitch(across, ACROSS_PLACES, acrossPlaces, (key) => { acrossPlaces = key; showValues(); renderSwitches(); });
   renderFilter();
 }
 // The filter slider: one position per time that changes something, the last one lets everything pass. Its track shows
