@@ -34,7 +34,7 @@ Six readers, each a fresh language-model helper and **not a person**, saw only p
 
 | Shown | What happened | Now |
 |---|---|---|
-| Button "Fair to all" | all three took it for much the same as "Fairness %" | "Short and fair", proposed by two of them; the next two told the buttons apart before pressing |
+| Button "Fair to all" | two of the first three took it for much the same as "Fairness %" | "Short and fair", proposed by two of them; the next two told the buttons apart before pressing |
 | "3 h 40 fair to all" | taken for a real trip | average first, then "counts as 3 h 40, as trips are unequal" |
 | "with 40 min extra for unequal trips" | sounds like 40 minutes more on the way | "a penalty where some travel much longer than others"; the last reader saw that nobody travels it |
 | "100%: … It can still be far." | understood; without it dark would have meant "go here" | kept |
