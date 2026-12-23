@@ -215,6 +215,16 @@ With one rounded correction per tile about 0.7 points less, worst place 72 to 78
 
 So the method carries over, and a second kind of day can reuse the tile side at a cost of about 2 points for one place and 1 for lists. The corrections per tile can probably be reused as well (tried only in the third row: 0 to 1 point lost).
 
+**D-Ticket only**, Mon-Thu, otherwise as for Saturday (200 landmarks, not rounded):
+
+| D-Ticket estimated from | One place (worst) | List of 8 (worst) | ESN 47 |
+|---|---|---|---|
+| its own patterns | 91% (82) | 98% (94) | 98% |
+| tile side of all trains, own place side and averages | 85% (77) | 94% (90) | 95% |
+| both sides of all trains, 1,024 numbers to convert them, own averages | 79% (65) | 92% (83) | 96% |
+
+By true time, own patterns: under 1 h 9% right, 1 to 2 h 48%, 2 to 4 h 78%, 4 to 6 h 80%, 6 to 12 h 94%, longer 97%. The good total comes partly from the long times: 78% of the tiles are more than 6 h away and the colour steps there are wide. Sharing costs 3 to 6 points here, so D-Ticket deserves its own file. Tiles without a connection (0.2%) are left out of the count.
+
 **Computing time** (one thread, native JavaScript, made-up numbers of the right size, middle of 25): all 1.6 million tiles of Germany in minutes and colour steps take 8 ms for one place, 8 ms for 8 and 20 ms for 49. With the multiplied correction 6, 32 and 178 ms, because the rows can no longer be averaged first. Painting, a browser and a phone are not in it.
 
 **Parts of the day from the same file** (tried after the tide tables: few constants per harbour, one shared clock): one extra correction per tile and per place for each part gives 76% in the morning, 78% midday, 73% in the evening, 80% at night for one place; ESN list 83 to 93%. Even the *exact* day value with the same corrections gets no further, so other hours need their own patterns.
@@ -225,7 +235,7 @@ So the method carries over, and a second kind of day can reuse the tile side at 
 - Near the place, unless the surroundings are calculated exactly first.
 - It is an estimate: no minutes in the tile card, no ranking, no "best place" from it. Hurricane maps show how easily a picture of something uncertain is misread ([2004 season](https://doi.org/10.1175/bams-88-5-651), abstract only).
 - "No connection" is not in it. Tiles without connection in a counted hour were left out of the comparison and need a small list of their own.
-- Every kind of day needs its own place side at least; the parts of the day are fixed at the default. **Not tested:** Friday, Sunday, D-Ticket, the browser, a phone.
+- Every kind of day needs its own place side at least; the parts of the day are fixed at the default. **Not tested:** Friday, Sunday, how to show "no connection", the browser, a phone.
 
 ## 2. The night later (works a little)
 
@@ -286,6 +296,10 @@ English, Chinese and Japanese: travel-time tables and their compression, swappin
 | Reading large climate archives | 12 titles (list) | Compression with a guaranteed error; belongs to the storage session |
 | Tides | regularised harmonics 2022 (list) | Few constants per place and one shared clock: tried for the parts of the day, weak |
 | Earthquake early warning, Japan | locating quakes [2007](https://doi.org/10.3124/segj.60.399) (abstract) | A station that has *not* felt anything yet is information too. For us: a tile not reached yet has a lower limit. No use found |
+| Drifting buoys: travel times over the sea | [2021](https://arxiv.org/abs/2002.07774) (main pages) | Repeats the calculation on turned hexagon grids and averages, because the grid itself shifts the times. We have a correction per tile for that; not tried |
+| Sea provinces cut by the currents | [2014](https://arxiv.org/abs/1407.6920) (main pages) | Regions cut where little flows across. The regions session already cuts the timetable that way, with regions of similar size, which this method does not promise |
+| Fire, lava, landslides | 15 titles (list) | Learned substitutes for slow models; nothing beyond 1d |
+| Chinese and Japanese, patterns for fast estimates | 10 titles and abstracts | Off the subject; the index covers these journals badly |
 | Similar past weather (analogues) | 13 titles (list) | Same as 3 (yesterday's forecast), which failed |
 | One set of patterns for several climates | 14 titles (list) | Sharing the tile side between days in 1d |
 | Extra measurements where they matter | review [2016](https://doi.org/10.1175/bams-d-14-00259.1) (abstract): gain on average below 10% | A warning not to expect much from placing control tiles cleverly |
@@ -295,8 +309,8 @@ English, Chinese and Japanese: travel-time tables and their compression, swappin
 | Showing uncertainty | hurricane cone 2007, 2015, 2020 (abstracts) | An estimate is easily misread; see 1d |
 | Chinese | travel-time tables (OpenAlex, titles and abstracts) | One hit, an unrelated warning program |
 
-**Open:** patterns that move (extended and rotated), ocean and ice models, volcano and landslide warning, Chinese and Japanese journals beyond OpenAlex.
+**Open:** patterns that move (extended and rotated), ice models, Chinese and Japanese journals beyond OpenAlex.
 
 ## Running it
 
-Needs the folder written by `trials/search/export_inputs.mjs` (branch `claude/research-search`) as `in/`, `places.txt` with the tile numbers of the list, and the three C programs compiled from the project folder with `trials/search/inputs.h` on the include path. `run.sh KIND DIRECTION` makes the full comparison (kind 0 to 3; 0 to, 1 from); `plan.py` holds the method; `many_draws.py` reads the output of `sample.c`; `combo.c` and `combo.py` belong to 1b, `night_later.py` to 2. `inputs2.h` is the search session's `inputs.h` with switches for D-Ticket only (`DT`) and the limit into tomorrow (`TOM`). `regions/` belongs to 1c: `places.py`, `bands.c` (every place once per direction), `plan.py` (choice, colours, and `plan.json` for the browser), `timing.js` (seconds, on the trial page's folder), `few_controls.py`, `no_connection.py`, `swap.py`; `WORK` names the work folder, `TRIAL` the trial page's folder. The scripts are trial code, as they were run. `patterns/` belongs to 1d: `cells.mjs`, `pop.mjs` (cells, residents), `rows.c` and `searches.sh` (the searches), `fit.py` (the method), `same_test.py` (trial 1; needs the published file of living navigation as `hub.bin`), `file_size.py` (trial 2), `offsets.py`, `mixed.py`, `multiplied.py`, `parts_of_day.py`, `nested.py`, `other_day.py` with `searches_day.sh`, `speed.mjs`, `countries.py` (trial 3). The draws of places and tiles were typed by hand and are not in a file.
+Needs the folder written by `trials/search/export_inputs.mjs` (branch `claude/research-search`) as `in/`, `places.txt` with the tile numbers of the list, and the three C programs compiled from the project folder with `trials/search/inputs.h` on the include path. `run.sh KIND DIRECTION` makes the full comparison (kind 0 to 3; 0 to, 1 from); `plan.py` holds the method; `many_draws.py` reads the output of `sample.c`; `combo.c` and `combo.py` belong to 1b, `night_later.py` to 2. `inputs2.h` is the search session's `inputs.h` with switches for D-Ticket only (`DT`) and the limit into tomorrow (`TOM`). `regions/` belongs to 1c: `places.py`, `bands.c` (every place once per direction), `plan.py` (choice, colours, and `plan.json` for the browser), `timing.js` (seconds, on the trial page's folder), `few_controls.py`, `no_connection.py`, `swap.py`; `WORK` names the work folder, `TRIAL` the trial page's folder. The scripts are trial code, as they were run. `patterns/` belongs to 1d: `cells.mjs`, `pop.mjs` (cells, residents), `rows.c` and `searches.sh` (the searches), `fit.py` (the method), `same_test.py` (trial 1; needs the published file of living navigation as `hub.bin`), `file_size.py` (trial 2), `offsets.py`, `mixed.py`, `multiplied.py`, `parts_of_day.py`, `nested.py`, `other_day.py` with `searches_day.sh` (for D-Ticket after `ticket.py`, with the folders changed), `speed.mjs`, `countries.py` (trial 3). The draws of places and tiles were typed by hand and are not in a file.
