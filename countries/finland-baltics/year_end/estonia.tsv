@@ -1,7 +1,9 @@
 source	trip_id	kinds	operator	line	leaves	from	to	last_day
+register	Koolipäevad_+rp-MoWeThFr-5e6a7657fa498dd79c7055de6aca9509-A-OB-1505-9dba527	3	HANSABUSS AS	6291	15:05	Kärdla bussijaam	Tuuletorni	20261220
 register	Talv_01.09-31.05_-Sa-6bfcd199981809c8808585c02b808008-A-OB-1245-625f5ba	4	HANSABUSS AS	6412	12:45	Kärdla bussijaam	Õngu	20261231
 register	Talv_01.09-31.05_-Su-6bfcd199981809c8808585c02b808008-A-OB-1245-875e315	8	HANSABUSS AS	6412	12:45	Kärdla bussijaam	Õngu	20261231
 register	Talv_01.09-31.05_-Weekday-6bfcd199981809c8808585c02b808008-A-OB-1245-1228b68	3	HANSABUSS AS	6412	12:45	Kärdla bussijaam	Õngu	20261231
+register	Koolipäevad_+rp-MoWeThFr-9d85479ba26da5c47ddcdc98483b498e-A-OB-0750-3473df1	3	HANSABUSS AS	6541	07:50	Kärdla bussijaam	Lauka	20261220
 register	Kuni_31.12.2026-Sa-tartumaa755-A-OB-0835-01a2607	4	HANSABUSS AS	755	08:35	Kaiavere	Tartu bussijaam	20261231
 register	Kuni_31.12.2026-Weekday-tartumaa755-A-OB-0835-01a2607	3	HANSABUSS AS	755	08:35	Kaiavere	Tartu bussijaam	20261231
 register	329_Kool-Sa-parnumaa329-B-OB-0700-77d81bb	4	SEBE Aktsiaselts	329	07:00	Jaama	Pärnu bussijaam	20261231

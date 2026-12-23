@@ -7,7 +7,9 @@ covers that kind of day (Monday to Thursday: Thursdays, which is what the map sh
 such a date; Monday to Thursday also counts if it ran on 28 December and on a Tuesday and a Wednesday of those weeks, because many
 do not run on the two eves. It has a successor, and is no gap, if one trip of the
 day shown rides direct from its first to its last stop, or over either half of its way: at most 15 minutes earlier or later,
-from within 500 m, to within 900 m. Writes one line per trip and kind of day without a successor. Changes nothing.
+from within 500 m, to within 900 m. The build must be one without the trips of year_end/ (merge_sources.py ... --without-year-end).
+Lines that year_end.json names with "by_name" count from 18 December on (terms that end before Christmas), and only
+the same ride from the first to the last stop is a successor for them, because parts of their way have no other service. Writes one line per trip and kind of day without a successor. Changes nothing.
 
 The last column says whether the timetable was simply not carried on ("missing") or something else is more likely:
   holidays         the calendar began on 24 December or later, or it ends on 2 January or later after beginning in the week before
@@ -21,6 +23,7 @@ import datetime
 import json
 import math
 import os
+import re
 import sys
 import tempfile
 import zipfile
@@ -31,7 +34,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 WEEKDAYS = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"]
 KINDS = {"weekday": 3, "friday": 4, "saturday": 5, "sunday": 6}
 HOLIDAYS = {"20261224", "20261225", "20261226", "20261231", "20270101"}
-FIRST_END, LAST_START, SLACK, FROM_METRES, TO_METRES = "20261229", "20261228", 900, 500, 900
+EARLY_END, FIRST_END, LAST_START, SLACK, FROM_METRES, TO_METRES = "20261218", "20261229", "20261228", 900, 500, 900
 
 
 def metres(a, b):
@@ -58,7 +61,7 @@ def calendars(db, have):
     return dates, flags
 
 
-def ending(dates, flags, shown):
+def ending(dates, flags, shown, first_end):
     """service id -> the kinds of day on which its trips are missing"""
     found = {}
     for service, on in dates.items():
@@ -67,7 +70,7 @@ def ending(dates, flags, shown):
         pattern, start, end = flags.get(service, ((False,) * 7, "", ""))
         first, last = (min(start, *on), max(end, *on)) if any(pattern) else (min(on), max(on))
         # a service without a calendar has its last date up to three days (a weekend and an eve) before the end of the timetable
-        if last < (FIRST_END if any(pattern) else "20261226") or first > LAST_START:
+        if last < (first_end if any(pattern) else min(first_end, "20261226")) or first > LAST_START:
             continue
         weekdays = {datetime.datetime.strptime(day, "%Y%m%d").weekday() for day in on if day not in ("20261225", "20270101")}
         kinds = []
@@ -96,6 +99,8 @@ def main():
     settings = json.load(open(f"{HERE}/sources.json", encoding="utf-8"))[country]
     nominal = json.load(open(f"{HERE}/../../countries.json", encoding="utf-8"))["neighbours"][country]["days"]
     sources = [source for source in settings["sources"] if source["cleared"] or "--cleared-only" not in sys.argv]
+    named = [entry for entry in json.load(open(f"{HERE}/year_end.json", encoding="utf-8"))[country] if entry.get("by_name")]
+    by_name = lambda operator, line, name: any((operator or "").startswith(entry["operator"]) and re.search(entry["line"], f"{line or ''} {name or ''}") for entry in named)
     built = duckdb.connect(build, read_only=True)
     places = {row[0]: (float(row[1]), float(row[2]), row[3]) for row in built.execute("SELECT stop_id, stop_lat, stop_lon, stop_name FROM stops").fetchall()}
     shown_trips, cells = {}, collections.defaultdict(list)                    # what the map shows, with the published times
@@ -150,9 +155,9 @@ def main():
             rule = "CASE " + " ".join(f"WHEN {entry['routes']} THEN {number}" for number, entry in enumerate(rules, 1)) + " ELSE 0 END" if rules else "0"
             db.execute(f"""CREATE TEMP TABLE own_routes AS SELECT *, {rule} AS rule FROM (SELECT r.*{', ' + extra if extra else ''}, a.agency_name FROM routes r
                 LEFT JOIN agency a ON {'trim(a.agency_id) = trim(r.agency_id)' if 'agency_id' in columns else 'true'}) WHERE route_type::INTEGER NOT BETWEEN 1100 AND 1199 AND NOT ({source.get('leave_out', 'false')})""")
-            lost = [ending(dates, flags, dict(days, **(rules[number - 1]["days"] if number else {}))) for number in range(len(rules) + 1)]
+            lost, early = ([ending(dates, flags, dict(days, **(rules[number - 1]["days"] if number else {})), first_end) for number in range(len(rules) + 1)] for first_end in (FIRST_END, EARLY_END))
             db.execute("CREATE TEMP TABLE wanted (rule INTEGER, service VARCHAR)")
-            pairs = [(number, service) for number, services in enumerate(lost) for service in services]
+            pairs = [(number, service) for number, services in enumerate(early) for service in services]
             if not pairs:
                 continue
             for at in range(0, len(pairs), 2000):
@@ -165,18 +170,19 @@ def main():
                     WHERE trim(trip_id) IN (SELECT trip_id FROM candidates)""").fetchall():
                 courses[trip].append((number, stop, seconds(leaves or arrives)))
             for trip, number, service, operator, line, name, vehicle in db.execute("SELECT * FROM candidates ORDER BY ALL").fetchall():
+                own = by_name(operator, line, name)
                 calls = sorted(courses[trip])
                 if len(calls) < 2:
                     continue
                 first, middle, end = calls[0], calls[len(calls) // 2], calls[-1]
                 a, m, b = (stops[call[1]] for call in (first, middle, end))
-                for kind in lost[number][service]:
+                for kind in (early if own else lost)[number].get(service, ()):
                     bit = 1 << list(KINDS).index(kind)
                     looked_at[source["key"], kind] += 1
                     same_line = kind, operator or "", line or "", name or ""
                     of_line[same_line] += 1
                     of_operator[same_line[:2]] += 1
-                    if direct(a, b, first[2], bit) or direct(a, m, first[2], bit) or direct(m, b, middle[2], bit):
+                    if direct(a, b, first[2], bit) or not own and (direct(a, m, first[2], bit) or direct(m, b, middle[2], bit)):
                         continue
                     lost_line[same_line] += 1
                     lost_operator[same_line[:2]] += 1
@@ -188,7 +194,9 @@ def main():
     for row in rows:
         line = row[1], *row[3:6]
         workdays = row.pop()
-        if row[13] >= "20261224" or row[14] > "20270101" and row[13] > "20261218" or not workdays:
+        if by_name(*row[3:6]) and workdays:
+            verdict = "missing"
+        elif row[13] >= "20261224" or row[14] > "20270101" and row[13] > "20261218" or not workdays:
             verdict = "holidays"
         elif 2 * lost_line[line] < of_line[line] and 2 * lost_operator[line[:2]] < of_operator[line[:2]]:
             verdict = "new timetable"

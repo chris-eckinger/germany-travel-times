@@ -53,7 +53,7 @@ db.execute("CREATE TABLE trip_source (trip_id VARCHAR, source VARCHAR)")
 db.execute("CREATE TABLE feed_info (feed_version VARCHAR, feed_publisher_name VARCHAR)")
 db.execute("CREATE TABLE year_end (trip_id VARCHAR, kinds INTEGER)")
 year_end = {}
-if os.path.exists(f"{HERE}/year_end/{country}.tsv"):
+if os.path.exists(f"{HERE}/year_end/{country}.tsv") and "--without-year-end" not in sys.argv:
     for row in csv.DictReader(open(f"{HERE}/year_end/{country}.tsv", encoding="utf-8"), delimiter="\t"):
         year_end.setdefault(row["source"], []).append((row["trip_id"], int(row["kinds"])))
 transfers = []

@@ -67,6 +67,16 @@ national	37199621cbcc527ffc6d4459c4a918c289e68ac8d3a6efa4870fdf70ecd70468	2	Finf
 national	571efa7a2481e8798b1aa83945ee7c23b509077b98615b9a4381fc6edd5e43b0	2	Finferries	Finferries	20:30	Kasnäs	Hiittinen / Hitis (Långnäs)	20261231
 national	c4b1bd4fa0be5f76e3c77df4431df67af869f0922554ade1dc8d3c8e620d9616	3	Invataksi Niemi Oy	Pali 6	16:45	Pääterveyskeskus B	Tervajoki E	20261231
 national	6b7ada0af47a8bac67e386b1fbc8573416311eb631ec88ce7e51ee4cd8932df9	3	Jbus henkilöliikenne Oy	720	13:20	Ivalon lentoasema	Nuorgam Rajanylityspaikka	20261231
+national	3ce8ec8bacf28b3be91a37f7ca76f36b8d8564ffdc4cf9cbaf671e142a3c4dbe	3	Kuopion Tila-Auto Oy	82K	07:20	Saahkari	Vehmersalmi liikekeskus P	20261222
+national	fc757d6167886588e8cb8381b123324bfc6d874b10be347c9e615635fbe62736	3	Kuopion Tila-Auto Oy	82K	14:35	Vehmersalmi P	Koistinlahti	20261222
+national	d4e06852e7369dea953f85b0ed023875ad6ecc35da10f33a4ea8776054b1c6c9	3	Kuopion Tila-Auto Oy	83	08:20	Pelonniemi	Riistavesi	20261222
+national	6732b1e7a78ebead6e34e78170619fec523003931773a4c1af58fda4a6b780c0	3	Kuopion Tila-Auto Oy	83	13:10	Vehkalampi, koulu	Pelonniemi	20261222
+national	92205066dfd0515bdf5e469a73ea52c02034c40d88ad5391da65aa8357872292	3	Kuopion Tila-Auto Oy	84	08:05	Vartiala (vt. 9) I	Riistavesi	20261222
+national	b94add492e0cd2408dccc288ccccf924c64d229923cc1a3872351654f39b09ef	3	Kuopion Tila-Auto Oy	84	13:05	Riistavesi	Pelonniemi	20261222
+national	8580443ae6f7ec95e5e64cdda902d2cec6d485a660c22f27c8ab264bbea4b3de	3	Kuopion Tila-Auto Oy	84	15:00	Riistavesi	Pelonniemi	20261222
+national	213a59ed44175affe7fa2bf9882b96d283841ec24d00cfcc7825f778fcf8db4d	3	Kuopion Tila-Auto Oy	86	07:30	Takarannantie I	Vehmersalmi P	20261222
+national	ab7679ca1cdc8915cc127c5fe59af82956a9b09a0f7ac1f0b4cc66ca361c2ca7	3	Kuopion Tila-Auto Oy	86	12:35	Vehmersalmi P	Takarannantie L	20261222
+national	265c523c9223d77148d8d379d9cd5a9403d5b66cdf73f490f04a17c04b8393ed	3	Kuopion Tila-Auto Oy	86	14:35	Vehmersalmi P	Takarannantie L	20261222
 national	cdeb937487f9563c3781754cbc3c8a9c4e60ced546a6f4a4625637c6f5113ade	1	Liikenne Rundgren Oy	500	06:15	Pello SEO	Lapin keskussairaala piha	20261231
 national	ded1be41685fb0f0a5f1b6f3e8c29092818866af848d42457c875d5584847a23	3	Liikenne Rundgren Oy	500	14:40	Lapin keskussairaala piha	Pello SEO	20261231
 national	bcd13c414364c9a2f8b49ae8a3928789d75448efc8a9589d4ae18842f9c4b5fe	13	Linjaliikenne Kivistö Oy	Forssa - Jokioinen - Humppila	15:15	Forssa, linja-autoasema	Humppilan rautatieasema	20261231
@@ -81,6 +91,20 @@ national	67f27ac153f556a30674fa1840a6465b0811c696acfd167c1600e1c838294954	3	Saag
 national	0f84c372b2d21ed229d93bdea5cc4dbf2a71460c16bdcc1d48ab3a62267d12d5	3	Salon Tilausmatkat Oy	Askola-Pukkila	14:20	Askolan koulu, linnankoskentie	Iilijärvi th	20261231
 national	4e0b7edebed0abddd1c1210845666079c91e1a06c1335c6ec58c1510ccdcb0b9	1	Salon Tilausmatkat Oy	Askola-Pukkila	15:20	Askolan koulu, linnankoskentie	Iilijärvi th	20261231
 national	77d59c476568c8762716e2620b0dbc4d5ce405e9c689c407f3c2b2cdedb10272	3	Salon Tilausmatkat Oy	Ask-PukkA	07:25	Iilijärvi th	Askolan koulu, linnankoskentie	20261231
+national	3d64c794f4aa39b68541b1950a489a2078a63f516609f6d45ecefc545f631220	3	Savo-Karjalan Linja Oy	540A	07:10	Rääkkylä keskusta	Kitee linja-autoasema	20261222
+national	4ca877e9d96d53e752aefe5aa5c78be0f839a9f192dcea6a17bd2490855742e2	3	Savo-Karjalan Linja Oy	540A	07:45	Hammaslahti	Rääkkylä keskusta	20261222
+national	3d92c5fe43d69afbd4d1487c944cf88b7281f190635b08adee4ec141a5871bc1	3	Savo-Karjalan Linja Oy	540A	07:50	Niementie-Jaamantie th I	Rääkkylä keskusta	20261222
+national	2cc17111ab9a6c9b53e3b9145d8dffbd39cefce48e987eeb66ff9d698650358d	3	Savo-Karjalan Linja Oy	540A	15:05	Rääkkylä keskusta	Hammaslahti	20261222
+national	ce0be8ccebe1b83f07a7b47c3abb51e0dea0483b434649ab4b86f00366465846	3	Savo-Karjalan Linja Oy	540A	15:05	Rääkkylä keskusta	Niementie-Jaamantie th I	20261222
+national	736fe867a6aea4b7cdc71800656b7d586b6e6e6958459faf62c86de13f6a31ef	3	Savo-Karjalan Linja Oy	540A	15:10	Kitee linja-autoasema	Rääkkylä keskusta	20261222
+national	6c7602a8000aacdd850e80d3b93fa5de3e1cb44b44dde68362ff4826040a9328	3	Tilausliikenne Hanki Oy	68UB	07:00	Pälkäneen Matkahuolto-asiamies	Koulukampus	20261222
+national	465a943cbe4d7054499ccbe969ffa2b8128b16ca768c758082e4dada5ad8114f	3	Tilausliikenne Hanki Oy	68UB	08:00	Koulukampus	Pälkäneen Matkahuolto-asiamies	20261222
+national	263ce50272f6d74e00b0008dda87fde7bf73f50501c1ce1261a0d9ee46997aaf	3	Tilausliikenne Hanki Oy	68UB	09:00	Pälkäneen Matkahuolto-asiamies	Koulukampus	20261222
+national	4c4e0d0e794a4fca7f9a9b25a81c3d80de7c3e62d6b58abe7a89e214ca942dc5	3	Tilausliikenne Hanki Oy	68UB	13:02	Koulukampus	Laitikkala TH	20261222
+national	bd44232d688732a4600dde7bf1482a4b26c2efb5f19ba79362e6311019b31774	3	Tilausliikenne Hanki Oy	68UB	13:35	Laitikkala TH	Koulukampus	20261222
+national	606204b7c5be57ee6b8b68e03e4e57aaedfd694080ad07bf4fbcf9aeba77dc7d	3	Tilausliikenne Hanki Oy	68UB	14:02	Koulukampus	Pälkäneen Matkahuolto-asiamies	20261222
+national	110bec49b4bc57d6d68f5e8a9669b86be7b65bf422fde03e082c4bb1d4a61f40	3	Tilausliikenne Hanki Oy	68UB	14:55	Pälkäneen Matkahuolto-asiamies	Koulukampus	20261222
+national	8171e1f6d6eb0e199aea57e69384b7a7cc84596de8861afcb435b69aaa9c31ab	3	Tilausliikenne Hanki Oy	68UB	16:02	Koulukampus	Pälkäneen Matkahuolto-asiamies	20261222
 national	05f6ad665d63c2c073ce338492381de59971827742e970022dcbbd5b0afa82bc	3	Valkeakosken Liikenne Oy	97B	08:40	Mänttä	Orivesi asema	20261231
 national	bdacebe07a12f20ed0b27253294e6fbb604a2664a4814b09df4c4d7a3b23cc13	3	Valkeakosken Liikenne Oy	97B	11:38	Orivesi asema	Mänttä	20261231
 national	e3621cc78c1f2accdcb6c43da23b771daca95bc9218596751a61edb8b34ffb0a	3	Valkeakosken Liikenne Oy	Vir-Ruo	10:45	Ruovesi, matkahuolto	Virrat MH	20261231

@@ -24,10 +24,26 @@ The tester's check still lists two Finferries trips, 09:45 and 10:15: they run i
 | Finland: airport and station buses of Eskelinen and Rundgren in Lapland | follow flights and trains, a new timetable every month; January was not out |
 | Finland: FlixBus Vaasa–Warsaw | FlixBus's other lines run until June in the same file, so this end looks meant; not confirmed by the operator |
 | Finland: one extra trip of Savonlinja, one holiday train of VR | only for the holidays |
-| Latvia: E7 Ikla–Salacgrīva, 3 Valga–Valka | trial across the border, ends with 2026; not decided whether it goes on |
+| Latvia: 3 Valga–Valka | trial across the border, ends with 2026; not decided whether it goes on |
 | Latvia: two lines of VTU Valmiera; Lithuania: Vilnius district 108, 110, 118, Ukmergė M 1 | run on in January at other times |
 
 The reason and the page read for every operator stand in `year_end.json`. For many small operators no page speaks of January; there the reason is "no notice of an end found".
+
+## Added for the next update: lines that end before Christmas
+
+The table above looks only at calendars that end from 29 December on. Some end with the autumn term, from 18 December. They are named one by one in `year_end.json` (`"by_name"`), so that they can go as soon as the file has their new timetable. The figures of the table are from before this step.
+
+| Line | Trips carried on |
+|---|---|
+| Finland: 540A around Rääkkylä | 6 |
+| Finland: 82K, 83, 84, 86 around Vehmersalmi and Riistavesi (Kuopio) | 10 |
+| Finland: 68UB Hämeenlinna–Uskila–Valkeakoski | 8 |
+| Estonia: 6541 and 6291 on Hiiumaa | 2 |
+| Latvia: E7 Ikla–Salacgrīva | 4 |
+
+- All but E7 run Monday to Friday. Only for Kuopio a page says that the winter timetable runs until June; for the others no timetable of January was found.
+- Finland's file begins on 22 December, so an ordinary week before it cannot be looked at. The calendars themselves say Monday to Friday.
+- **Not carried on:** Finland's 400 Rovaniemi–Ylitornio and 730 Ivalo–Näätämö. Both run on in January at about the same times under a line without a number; the December trips would show the same bus twice.
 
 ## What stays the same
 
@@ -52,6 +68,6 @@ Not checked: the added trips of small operators against a timetable of January, 
 
 ## To build again
 
-1. `calendar_end.py` with the new files, then `year_end.py`. It stops at an operator that `year_end.json` does not know.
+1. `merge_sources.py ... --without-year-end` into a database of its own, `calendar_end.py` with it and the new files, then `year_end.py`. It stops at an operator that `year_end.json` does not know.
 2. `build.sh <country>`. It needs the finished files of before in `country-data/<country>/` to keep their numbers, and the shared tools for the repairs (`prep/repair_built.py`) and for the walks chosen by line (`walking/walks_by_line.sh`, `walking/add_timetable_walks.py`).
 3. Join, then `keep_link_walks.py` for each link.
