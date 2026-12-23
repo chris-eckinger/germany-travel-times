@@ -55,7 +55,7 @@ Our weekday is Thursday 7 January. Some small lines do not run on Thursdays, and
 | Estonia | 10 | four ferry routes to Abruka and Vilsandi, bus 11 to Haeska |
 | Latvia | 17 | regional buses only |
 
-- **Where a line runs on our day as well**, its trips stay and only those that serve the place are added. A trip of our day that is the same tour goes, so that nothing runs twice: 2 in Finland, 1 in Estonia, 30 in Latvia.
+- **Where a line runs on our day as well**, its trips stay and only those that serve the place are added. A trip of our day that is the same tour goes, so that nothing runs twice: 3 in Finland, 1 in Estonia, 30 in Latvia.
 - **Trips on request with fixed times count as scheduled.**
 - **Left out:** Pallastunturi. Valga county in Estonia keeps its own December days, so its line 76C (Wednesday only) does not fit the rule.
 
