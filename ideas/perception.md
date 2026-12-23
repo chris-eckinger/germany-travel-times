@@ -188,7 +188,7 @@ Published trial data, 14 countries, Mon-Thu, headless Chromium, 4 cores. "As now
 
 **Trial.** Each helper of the search starts with the region it still holds from the last place. 32 searches, 14 countries: 0.99 instead of 1.03 s on average, same results, scatter as large as the gain.
 
-**Also too little: most map per second of work first.** Smith's rule for a single machine puts jobs in the order of weight per time ([Correa and Schulz 2005](https://doi.org/10.1287/moor.1050.0158) on jobs that depend on each other, abstract only). Worked out from measured times per search region for five views: the average tile 0 to 5% sooner, in one view later. The present order, from the middle outwards, is as good.
+**Also too little: most map per second of work first.** Smith's rule for a single machine puts jobs in the order of weight per time ([Correa and Schulz 2005](https://doi.org/10.1287/moor.1050.0158) on jobs that depend on each other, abstract only). Worked out from measured times per search region for five views: between 5% sooner and 6% later for the average tile. With the shorter waits of section 6b: 13% sooner to 1% later, at most 0.07 s. Not built: that is less than one repaint of the map here.
 
 ## Reading map
 
