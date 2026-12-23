@@ -245,16 +245,16 @@ connection.execute("""CREATE TEMP TABLE changes AS SELECT t.*, coalesce(a.parent
 clock = lambda column: f"printf('%02d:%02d:%02d', {column}//3600, {column}%3600//60, {column}%60)"
 tables = {
     "agency": "SELECT agency_id, agency_name, 'https://transport.data.gouv.fr' AS agency_url, 'Europe/Paris' AS agency_timezone FROM agency ORDER BY 1",
-    "stops": "SELECT stop_id, stop_name, round(stop_lat::DOUBLE, 6) AS stop_lat, round(stop_lon::DOUBLE, 6) AS stop_lon, CASE WHEN stop_id IN (SELECT parent_station FROM stops) THEN 1 ELSE 0 END AS location_type, parent_station FROM stops ORDER BY 1",
-    "routes": "SELECT route_id, agency_id, route_short_name, route_type_original AS route_type FROM routes ORDER BY 1",
+    "stops": "SELECT stop_id, stop_name, stop_lat, stop_lon, CASE WHEN stop_id IN (SELECT parent_station FROM stops) THEN 1 ELSE 0 END AS location_type, parent_station FROM stops ORDER BY 1",
+    "routes": "SELECT route_id, agency_id, route_short_name, route_type, route_type_original FROM routes ORDER BY 1",
     "trips": "SELECT trip_id, route_id, service_id, trip_short_name FROM trips ORDER BY 1",
     "calendar_dates": "SELECT service_id, date, 1 AS exception_type FROM active ORDER BY 1, 2",
     "stop_times": f"SELECT trip_id, stop_id, stop_sequence, {clock('arrival_seconds')} AS arrival_time, {clock('departure_seconds')} AS departure_time, CASE WHEN can_board THEN 0 ELSE 1 END AS pickup_type, CASE WHEN can_alight THEN 0 ELSE 1 END AS drop_off_type FROM stop_times ORDER BY trip_id, stop_sequence",
     "transfers": """SELECT DISTINCT start AS from_stop_id, finish AS to_stop_id, kind AS transfer_type, CASE WHEN inside AND m.seconds IS NOT NULL AND kind='2' THEN m.seconds WHEN c.seconds BETWEEN 0 AND 65534 THEN c.seconds END AS min_transfer_time,
         from_route AS from_route_id, to_route AS to_route_id, from_trip AS from_trip_id, to_trip AS to_trip_id FROM changes c LEFT JOIN middle m USING(station) ORDER BY ALL"""}
-with zipfile.ZipFile(timetable, "w", zipfile.ZIP_DEFLATED) as archive:
+with zipfile.ZipFile(timetable, "w", zipfile.ZIP_BZIP2, compresslevel=9) as archive:
     for name, query in tables.items():
-        connection.execute(f"COPY ({query}) TO '{work}/{name}.txt' (HEADER, DELIMITER ',')")
+        connection.execute(f"COPY ({query}) TO '{work}/{name}.txt' (HEADER, DELIMITER ',', FORCE_QUOTE *)")     # quoted throughout: some ids hold commas
         archive.write(f"{work}/{name}.txt", f"{name}.txt")
         os.remove(f"{work}/{name}.txt")
 say(f"timetable written, {os.path.getsize(timetable):,} bytes")

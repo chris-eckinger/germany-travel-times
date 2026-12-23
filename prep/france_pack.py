@@ -37,7 +37,7 @@ shutil.copy(f"{own}/timetable.zip", output)
 for name in ("border-strip-north.bin", "border-strip-south.bin", "border-strip-ports.bin"):          # one file would be over 90 MB
     shutil.copy(f"{data}/work/{name}", output)
 land = json.load(open(f"{data}/work/land.geojson"))
-rounded = lambda value: [rounded(part) for part in value] if isinstance(value[0], (list, tuple)) else [round(value[0], 6), round(value[1], 6)]
+rounded = lambda value: [rounded(part) for part in value] if isinstance(value[0], (list, tuple)) else [round(value[0], 5), round(value[1], 5)]
 land["geometry"]["coordinates"] = rounded(land["geometry"]["coordinates"])
 json.dump(land, open(f"{output}/land.geojson", "w"), separators=(",", ":"))
 
@@ -46,6 +46,8 @@ clean = lambda text: " ".join((text or "").replace("|", "/").split())
 lines = ["| File | Network | Publisher | Licence | Updated | Mon–Thu | Fri | Sat | Sun | Dates other than 7–10 Jan | Published version, Mon–Thu |", "|---|---|---|---|---|---|---|---|---|---|---|"]
 published = {entry["file"]: entry["used"]["weekday"] for entry in report["files"]}
 used = [entry for entry in full["files"] if any(entry["used"].values())]
+in_full = {entry["file"] for entry in used}
+used += [dict(entry, used=dict.fromkeys(KINDS, 0)) for entry in report["files"] if any(entry["used"].values()) and entry["file"] not in in_full]      # these have to be named too
 for entry in used:
     other = [f"{kind} {date[6:]}.{date[4:6]}." for (kind, date), main in zip(entry["dates"].items(), KINDS) if date not in ("20270107", "20270108", "20270109", "20270110")]
     lines.append(f"| {entry['file']} | [{clean(entry['dataset_title'])}]({entry['page']}) | {clean(entry['publisher'])} | {LICENCES.get(entry['licence'], entry['licence'])} | {(entry['updated'] or '')[:10]} | " + " | ".join(f"{entry['used'][kind]:,}" for kind in KINDS) + f" | {', '.join(other)} | {published.get(entry['file'], '–')} |")
