@@ -1,16 +1,16 @@
 # What today's browsers can do that the page does not use yet
 
-State: 23 December 2026. Prototypes, and one part that is in the page's code: the picture of the last visit (`web/main.js`, `web/storage.js`). Measured in headless Chromium 159 on a computer with 4 cores **and without a graphics card**; the figures of one real phone stand in the next section. "Phone size" means a small screen and a processor slowed four times. The machine's timings moved by about a third from run to run, so ranges are given.
+State: 23 December 2026. Prototypes, and one part that is in the page's code: the picture of the last visit (`web/main.js`, `web/storage.js`). Measured in headless Chromium 159 on a computer with 4 cores **and without a graphics card**; the figures of one real phone stand under "The first real phone". "Phone size" means a small screen and a processor slowed four times. The machine's timings moved by about a third from run to run, so ranges are given.
 
 ## In short
 
 | Idea | Gain measured here | Browsers | Advice |
 |---|---|---|---|
-| 1. Hexagons drawn by the graphics processor (WebGL 2) | The page's own work per step of a moving map, 14 countries, phone size: 101-862 ms become 2-16 ms | all current ones | Build it if a real phone draws it smoothly: **that is open** |
+| 1. Hexagons drawn by the graphics processor (WebGL 2) | The page's own work per step of a moving map, 14 countries, phone size: 101-862 ms become 2-16 ms | all current ones | Build it: a recent Android phone drew it without a missed frame. Weak phones are open |
 | 2. Stations to tiles on three helpers, without shared memory | 2.6 s become 0.9 s | all | Worth it; join it with the block method of the walks session |
-| 3. The last picture kept, one byte per tile | Colours on a return visit: Germany 5.4-5.9 s become 1.7-1.8 s, 14 countries 11.0-12.2 s become 3.8-5.1 s | all | Build it: small and safe |
+| 3. The last picture kept, one byte per tile | Colours on a return visit: Germany 5.4-5.9 s become 1.7-1.8 s, 14 countries 11.0-12.2 s become 3.8-5.1 s | all | Built; measured in the page itself: Germany 5.0-5.9 s become 2.3-2.6 s, with 14 more countries at phone size 9.2-9.7 s become 3.9-4.2 s |
 | 4. New colours from a small calculation core (SIMD) | Calculation alone, 4.5 million tiles: 252-475 ms become 61-150 ms (middle values) | Chrome 91, Firefox 89, Safari 16.4 | Good, but the hourly sums have to move into the core's memory |
-| 5. Stations to tiles on the graphics processor (WebGPU) | Values identical; **no usable time yet** | see below | Decide after the phone test |
+| 5. Stations to tiles on the graphics processor (WebGPU) | Values identical; 0.8-0.9 s on a recent Android phone | see below | Leave it for now: four helpers are nearly as fast |
 
 Dropped after reading: shared memory (on this host only by a detour), more than 4 GB, the timetable search on the graphics processor. Reasons below.
 
