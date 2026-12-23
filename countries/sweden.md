@@ -50,7 +50,7 @@ The calendar runs from 17 December 2026 to 17 December 2027 and thins out from t
 - **"S" plus a number** does not occur. Stockholm's commuter trains have plain numbers and count as trains.
 - **Route types:** the source uses extended ones. 1501 (taxis run to a timetable, usually to be booked) was decided here: they count as buses. The original number is in the trip facts.
 - **Train numbers:** the source leaves `trip_short_name` empty, so the column `train_number` is empty everywhere. For long-distance and regional trains the column `line` holds the train number instead (Öresundståg 1162, Snälltåget 306).
-- **Walks between stations** the source names itself and that are longer than our 500 metres were added to `footpaths.bin`, such as Nynäshamn station – ferry terminal and Visby harbour – bus station. `link_walking.py finish` writes that file anew: when Sweden is joined, `pack_tiles.py` shows how to add them again. Without them the boat to Visby is missed.
+- **Walks between stations** the source names itself and that are longer than our 500 metres were added to `footpaths.bin`, such as Nynäshamn station – ferry terminal and Visby harbour – bus station. `link_walking.py finish` writes that file anew: when Sweden is joined, run `countries/sweden/add_timetable_walks.py` after it to add them again. Without them the boat to Visby is missed.
 
 ## Abroad
 
