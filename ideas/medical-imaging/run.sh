@@ -104,3 +104,5 @@ mkdir -p way; head -49 p | awk '!x[$0]++' > way/p47; ./sample in 0 1 0 way/hours
 (cd $OLDPWD/ideas/medical-imaging; python3 discs.py $W $W/discs.png)
 # the pin is moved a little (dropped): W/moved.12 = 12 random places by residents, one tile number per line
 (cd $OLDPWD; clang -O3 -msse4.1 -Wno-psabi -Wno-misleading-indentation -I. -I$T/../.. -o $W/moved2 ideas/medical-imaging/moved_pin.c -lm; for d in 1 0; do $W/moved2 $W/in 0 $d $W/moved.12 $W/moved.$d; done; python3 ideas/medical-imaging/moved_pin.py $W)
+# idea 5ze (needs whole/ of "peak and end")
+python3 $OLDPWD/ideas/medical-imaging/undisturbed.py $W/whole

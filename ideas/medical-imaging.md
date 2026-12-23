@@ -40,6 +40,7 @@
 | 5zb | **Where should I pick you up?** The best station for guests to a place, a short drive included, as a doctor tries out beforehand which narrow spot is worth opening | method, new answer for the card, suggestion | with 15 minutes at the wheel six in ten longer trips get at least 10 minutes shorter, typically 21; the nearest station gives 15 minutes on average, the best one 27 |
 | 5zc | **Where could we stop on the way?** Two maps added, from the start and to the goal, as a program finds the course of an artery between two points | method, new answer for two places, suggestion | 1,720 trips between cities: the cheapest city costs 6 minutes more on the way, the one nearest to the straight line 51; works with the maps the page has. As a list of names, not as a colour |
 | 5zd | **A rule of thumb:** a minute per kilometre, and something for each end, as emergency doctors guess a child's weight from its age | one sentence for the page's explanation, suggestion | within a quarter of the calculated time in 79% of 186,330 trips; two small towns cost as much as 180 km |
+| 5ze | **How long can I stay in my seat?** The longest stretch in one vehicle, as sleep doctors ask for the longest unbroken sleep | one line in a trip's details, suggestion | of two trips equally long (4 to 6 h) one has 50 minutes more in one seat (middle); a gentler hour costs up to 15 minutes and gives 30 or more in one seat for 10% of trips |
 | 6 | Few hours, few numbers, average body, double reading | methods | four failures or near misses, below |
 
 Unless noted: Germany, Monday-Thursday, "Overall" without the night, colours = the page's steps, every 81st tile (19,989).
@@ -1240,6 +1241,40 @@ Kilometres as the crow flies. By residents within 5 km: city over 100,000, town 
 - One in ten trips takes over 1 h 40 longer than the rule says, one in ten is that much shorter.
 - With waiting for the departure. Who leaves by the timetable is quicker.
 
+## 5ze. How long can I stay in my seat?
+
+**Principle.** Two people sleep equally little, but one goes to bed late and the other is woken again and again. The second one has the worse mood afterwards: it is not only the sum that counts, but also the unbroken stretch.
+
+**Sources.** From PubMed, abstracts only: [62 people, three nights, 2015](https://doi.org/10.5665/sleep.5154): about the same loss of sleep, but less good mood after being woken than after a short night; [45 people, one night, 2017](https://doi.org/10.1093/sleep/zsw017): the good mood suffers, the bad one does not grow. Two short searches for studies on undisturbed time in trains: no hit.
+
+**Here (a suggestion).** Beside the total, one more figure: "3 h 38 of it in one seat". Read, work, sleep, watch a film: that needs a long piece, not many short ones. Two trips to Göttingen, both 4 hours, there by 14 and 12 h:
+
+| From | Total | Vehicles | Longest stretch in one seat |
+|---|---|---|---|
+| Munich, near Harras station | 4 h 01 | 2 | **3 h 37** |
+| Billerbeck in the Münsterland | 3 h 55 | 6 | **51 min** |
+
+**Tried** (`undisturbed.py`, on the trips of `whole_trip.c`): 2,400 homes in Germany drawn by residents, 10 goals, there by 10, 12, ... 20 h, Monday to Thursday, quickest trip each; 128,893 trips. In brackets: every tenth below / above.
+
+| Trip | Vehicles | Longest stretch | Share of the trip | Two trips equally long (within 10 min) differ by |
+|---|---|---|---|---|
+| 1 to 2 h | 3 (2 / 4) | 40 min (23 / 73) | 46% | 14 min (2 / 39) |
+| 2 to 3 h | 3 (2 / 5) | 78 min (46 / 123) | 52% | 28 min (5 / 67) |
+| 3 to 4 h | 4 (2 / 5) | 106 min (56 / 155) | 51% | 36 min (6 / 86) |
+| 4 to 6 h | 4 (3 / 6) | 147 min (88 / 226) | 49% | 50 min (9 / 124) |
+
+- **The total says only part of it** (order agreement 0.71). Half of the trip in one seat is usual.
+- **The hour matters:** same home, same goal, the six arrival times: the longest stretch changes by 25 minutes (0 / 104).
+- **A gentler hour is sometimes nearly free:** trips of 2 h and more, against the quickest of the six: with at most 15 minutes more, 10% gain 30 minutes or more in one seat and 5% an hour; with at most 30 minutes more, 16 and 9%.
+
+**Kind.** Inspiration. One line in the details of a trip, not a colour on the map: the map shows times, and a second scale would have to be learned.
+
+**Where it breaks down**
+- The program looks for the quickest trip only. Among equally quick ones it does not choose the one with fewer changes, so the true stretches can be longer.
+- A seat is assumed; a bus counts like a train. Waiting and walking are part of the total.
+- Every change 2 minutes, only six arrival times, only Germany.
+- The page keeps no ways, only times. The figure needs a search for the one trip, as in 5za.
+
 ## 6. Tried and dropped
 
 - **One number between average and longest trip** (`equal_dose.py`; "equivalent uniform dose" in radiotherapy, the power mean). Works, but is no news: `ideas/fair-division.md` (section 3) has shown that squaring leads to nearly the same places as "Short and fair". Left over: for large groups squaring does little (20 people: 10% of what is possible for the longest trip), the fourth power more (58%, for 15 minutes on average).
@@ -1386,6 +1421,8 @@ Searched in English, Chinese (few-view CT with an earlier picture as the base: f
 | When to stop calculating | one search, two abstracts from PubMed ([2019](https://doi.org/10.1117/12.2534896), [2019](https://doi.org/10.1002/mp.13321)) | go from coarse to fine as soon as the coarse picture is good enough. For our search, stopping early on the next day was tried on branch `claude/research-search` (`trials/window/`): exact where it says so, but the finished map comes later. Not repeated |
 | Eye charts: size and spacing of letters | one search, two abstracts from PubMed ([1997](https://pubmed.ncbi.nlm.nih.gov/9196680/), [2003](https://doi.org/10.1136/bjo.87.10.1232)) | sizes in equal ratios, gaps as wide as a letter; nothing for the map |
 | Explaining a dose by something familiar (days of natural radiation) | three searches, no abstract read | the same as "about as long as to X", tried in `ideas/living-navigation.md` (6) and `ideas/astro-physics.md`, and as 5x here |
+| Broken sleep against short sleep | two searches, two abstracts from PubMed | idea 5ze |
+| Time spent on treatment ("time toxicity"); nurses interrupted at work | one search each, no abstract read | open |
 | Window settings at the CT | one round, two abstracts, one search in Chinese (nothing) | idea 5p |
 | Colour maps of blood flow | one search | hint only: [narrowing the colour range](https://doi.org/10.1179/016164107x158956) until the healthy half looks even (2007, abstract) |
 | Preliminary reports that change later | one search | hint only: [a program that shows trainees what changed](https://doi.org/10.1007/s10278-015-9840-2) between first and final report (2015, title only) |
