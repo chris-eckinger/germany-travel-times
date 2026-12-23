@@ -8,6 +8,7 @@ Takes the version made from cleared sources only, and stops if a trip of any oth
                     so that trips of a file can be left out without building anew
   tiles/            walking tables and residents per tile (walking/README.md, "Neighbouring countries"); absent until the walks are calculated
   border-strip.bin  walking paths along the land border (walking/border_strip.py)
+  link-<country>/   what joins it to a neighbour (prep/README.md, "Joining at the border")
   land.geojson      the outline without the sea
   timetable.zip     the merged timetable (GTFS), from which prep/ makes everything in built/; needed for joining countries
   LICENCES.txt      credits and licence texts that have to go along (countries/licences/)
@@ -38,6 +39,10 @@ if walks:
 if os.path.exists(f"{data}/work/border-strip.bin"):      # left out where no map is made (Serbia)
     shutil.copy(f"{data}/work/border-strip.bin", target)
 shutil.copy(f"{area}/land.geojson", target)
+for link in sorted(glob.glob(f"{data}/link-*")):           # joined to a neighbour that was built before (build_alone.sh, step "joining")
+    os.makedirs(f"{target}/{os.path.basename(link)}")
+    for path in glob.glob(f"{link}/link-*.bin") + [f"{link}/link-report.txt", f"{link}/built-for.json"]:
+        shutil.copy(path, f"{target}/{os.path.basename(link)}")
 shutil.copy(f"countries/licences/{country}.txt", f"{target}/LICENCES.txt")
 for kind in KINDS:
     shutil.copy(f"{data}/built/trip-facts-{kind}.tsv.gz", f"{target}/built")

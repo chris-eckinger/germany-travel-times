@@ -2,9 +2,11 @@
 
 How the data of Bulgaria was put together, and what is missing. All addresses, licences and dates per file: `countries/sources/bulgaria.json`; the numbers of the finished build: `country-data/bulgaria/contents.json`. Sources read on 22 December 2026.
 
-**State:** timetables, stations and change times are finished in two versions. The walks and tiles are not calculated yet.
+**State (23 December 2026):** the cleared version is finished: timetable, change times, walks, tiles, and the link between Romania and Bulgaria. It is in `country-data/bulgaria/`, the link in `link-romania/`. The complete version has a timetable but no walks; no more work is done on it until the licences are settled.
 
-**Would the map be useful?** With cleared sources: all trains and seven cities from Monday to Friday, but without Sofia's city traffic. On Saturdays and Sundays only trains, Varna, Yambol and Aytos. The missing Sofia is the largest gap: one answer from Sofia's transport authority would more than double the trips.
+What is clear, what waits and for whom: `countries/licence-question.md`.
+
+**Would the map be useful?** With cleared sources: all trains and seven cities from Monday to Friday, but without Sofia's city traffic. Inside Sofia it shows only how far one can walk. On Saturdays and Sundays only trains, Varna, Yambol and Aytos. The missing Sofia is the largest gap: one answer from Sofia's transport authority would more than double the trips.
 
 | | Cleared (in `country-data/bulgaria/`) | Complete (not in this repository) |
 |---|---|---|
@@ -42,7 +44,7 @@ Nothing in the timetable depends on ODbL.
 
 **Clock:** German clock in all files, one hour behind Bulgarian time; `time_zone` in `countries.json` is Europe/Sofia.
 
-**Trains abroad:** the source has no station outside Bulgaria. Trains to Romania, Serbia, Greece and Turkey end at the border station. The Romanian file has the trains between Ruse and Giurgiu on the same four dates.
+**Trains abroad:** the source has no station outside Bulgaria. Trains to Romania, Serbia, Greece and Turkey end at the border station. The Romanian file has the trains to Ruse and Vidin on the same four dates; they are joined (`countries/romania.md`, "Walks and the border to Bulgaria"). Build Romania first.
 
 **Platforms and change times:** the source names no platforms. From Wikipedia (Bulgarian and English, read on 22 December 2026) `platform_counts` in `countries.json` has Sofia with 13 platform tracks and Plovdiv with 11. Both still count as small, because large begins at 150 trains from Monday to Thursday and they have 143 and 138. No other station has more than 70.
 
@@ -54,6 +56,8 @@ Nothing in the timetable depends on ODbL.
 - **Cities without a usable file:** Ruse (its dataset is empty), Shumen, Haskovo, Pernik, Pazardzhik, Vratsa, Gabrovo, Asenovgrad, Kardzhali, Montana, Vidin, Lovech, Targovishte, Razgrad and smaller ones.
 
 ## Checks
+
+- Walks, border and page: see `countries/romania.md`. Page check from Sofia Central Station passed at laptop and phone size.
 
 - 212 trips of all sources but the small municipalities, on all kinds of day, compared with the raw files by a separate script: first and last stop and time agree in all of them.
 - Not checked: times against an official planner; whether the city files are complete.

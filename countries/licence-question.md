@@ -1,6 +1,95 @@
-# A question to publishers whose licence is not stated
+# Romania, Bulgaria, Greece: what is clear, what waits, and for whom
 
-For the owner to send. Order: the first three would bring the most trips.
+| | Clear, could be published | Waits for an answer |
+|---|---|---|
+| Romania | all trains | all city and country buses, trams and the Bucharest metro |
+| Bulgaria | all trains; Plovdiv, Varna, Stara Zagora, Sliven, Dobrich, Kazanlak, Yambol, Aytos; two shuttles in Sofia | Sofia, Burgas, the files of the national access point |
+| Greece | Thessaloniki buses | trains, Athens metro and tram, Thessaloniki metro, ferries; a current file of the Athens buses |
+
+## After an OK
+
+1. Read the answer: may the file be used, changed, and the results published, commercially too? With conditions such as share-alike: ask first.
+2. In `countries/sources/<country>.json` set `cleared`, `licence` and `licence_url`; keep the answer in writing.
+3. Download the file again and choose new days. Many files end between 20 December and 7 January, so the ones read in December will have expired.
+4. `./build_alone.sh romania`, then `./build_alone.sh bulgaria` (always both, in this order: the link is made with Bulgaria).
+5. Checks: `countries_lost.py`, `countries_seams.py`, `countries_doubles.py`, `checks/site/country_check.js`.
+6. Credits in `countries/licences/<country>.txt` and `countries.json`, the sentence about what is missing, the numbers in `countries/<country>.md`.
+7. Hungary: join Romania to it, the only way to Germany.
+
+## Terms that forbid it without consent: one text each
+
+Send these five as they are, after filling in the name and checking that "free, non-commercial" is still true. An answer that allows only non-commercial use does not count as cleared.
+
+**1. Bucharest (TPBI)**, to petitii@tpbi.ro, copy to office@tpbi.ro
+
+> Subject: Permission to use the GTFS timetable of Bucharest and Ilfov
+>
+> Hello,
+>
+> I am building a free, non-commercial website with a map that shows how far you can travel by public transport. I would like to include Bucharest and Ilfov with your file https://gtfs.tpbi.ro/regional/BUCHAREST-REGION.zip.
+>
+> Your terms of use allow personal use only and no changes without written consent. May I use this file, convert it, combine it with other timetables, and publish the converted data and the travel times calculated from it, naming TPBI as the source? If an open licence such as CC BY 4.0 applies to the file, a link to it is enough.
+>
+> Thank you very much
+> [name]
+
+**2. Sibiu (Tursib)**, to office@tursib.ro
+
+> Subject: Permission to use the GTFS timetable of Sibiu
+>
+> Hello,
+>
+> I am building a free, non-commercial website with a map that shows how far you can travel by public transport. I would like to include Sibiu with your file https://tursib.ro/trasee/gtfs.
+>
+> Your terms allow personal, non-commercial use only. May I use this file, convert it, combine it with other timetables, and publish the converted data and the travel times calculated from it, naming Tursib as the source? If an open licence such as CC BY 4.0 applies to the file, a link to it is enough.
+>
+> Thank you very much
+> [name]
+
+**3. Cluj-Napoca (CTP)**, to sugestii@ctpcj.ro or through the contact page of ctpcj.ro
+
+> Subject: Permission to use the GTFS timetable of Cluj-Napoca
+>
+> Hello,
+>
+> I am building a free, non-commercial website with a map that shows how far you can travel by public transport. I would like to include Cluj-Napoca with the GTFS file of your timetable published at https://external.gtfs.ro/.
+>
+> Your terms ask for written permission before content is changed or published. May I use this file, convert it, combine it with other timetables, and publish the converted data and the travel times calculated from it, naming CTP Cluj-Napoca as the source? If your open data policy already allows this, a link to the licence is enough.
+>
+> Thank you very much
+> [name]
+
+**4. Greek trains (Hellenic Train)**, through https://www.hellenictrain.gr/en/contact-us/
+
+> Subject: Permission to use your timetable data
+>
+> Hello,
+>
+> I am building a free, non-commercial website with a map that shows how far you can travel by public transport. I would like to include the trains in Greece with your GTFS timetable file.
+>
+> Your terms of use ask for prior written consent. May I use this file, convert it, combine it with other timetables, and publish the converted data and the travel times calculated from it, naming Hellenic Train as the source? If an open licence such as CC BY 4.0 applies to the file, a link to it is enough.
+>
+> Thank you very much
+> [name]
+
+**5. Athens metro, tram and buses (OASA)**, to oasa@oasa.gr
+
+> Subject: Permission to use the GTFS timetables of Athens
+>
+> Hello,
+>
+> I am building a free, non-commercial website with a map that shows how far you can travel by public transport. I would like to include Athens with the GTFS file of the metro and tram (STASY).
+>
+> Your terms allow personal use only. May I use this file, convert it, combine it with other timetables, and publish the converted data and the travel times calculated from it, naming OASA and STASY as the source? If an open licence such as CC BY 4.0 applies to the file, a link to it is enough.
+>
+> One more question: the bus and trolleybus file (OSY) in the catalogue of the Growthfund ended on 30 November 2026. Where can I find the current one?
+>
+> Thank you very much
+> [name]
+
+## No terms found: one text for all
+
+For the owner to send. Whether these files may be worked with before an answer is for the owner to decide; until then nothing is done with them.
 
 > Subject: Licence of your GTFS timetable data
 >
@@ -16,14 +105,14 @@ Check before sending that "free, non-commercial" is still true. An answer that a
 
 | Publisher | Address of the file | What it brings (trips Monday to Thursday) |
 |---|---|---|
-| Bucharest and Ilfov (TPBI) | https://gtfs.tpbi.ro/regional/BUCHAREST-REGION.zip | 28,670 |
-| external.gtfs.ro: Cluj, Iași, Constanța, Craiova, Oradea, Arad, Brăila, Bistrița, Satu Mare, Zalău, Tulcea, Mediaș, Dej, Călărași, Sinaia, and Burgas in Bulgaria | https://external.gtfs.ro/ (one question for all) | about 33,000 |
-| Sofia (Centre for Urban Mobility) | https://gtfs.sofiatraffic.bg/api/v1/static | 16,280 |
+| external.gtfs.ro, admin@flash-its.eu: Iași, Constanța, Craiova, Oradea, Arad, Brăila, Bistrița, Satu Mare, Zalău, Tulcea, Mediaș, Dej, Călărași, Sinaia, and Burgas in Bulgaria | https://external.gtfs.ro/ (one question for all) | about 33,000 with Cluj |
+| Sofia (Centre for Urban Mobility), office@sofiatraffic.bg | https://gtfs.sofiatraffic.bg/api/v1/static | 16,280 |
 | gtfs.opendev.ro: Buzău, Suceava, Botoșani, Târgoviște, Reșița, Râmnicu Sărat, Odorheiu Secuiesc | https://gtfs.opendev.ro/ | about 4,300 |
-| Timișoara (SMTT) | https://smtt.ro/transit/gtfs/maps/smtt-timisoara-ro.zip | 4,353 |
-| Sibiu (Tursib) | https://tursib.ro/trasee/gtfs | 2,444 |
-| Vrancea county | https://cjvrancea.ro/gtfs.zip | 980 |
+| Timișoara (SMTT), relatii.publice@smtt.ro | https://smtt.ro/transit/gtfs/maps/smtt-timisoara-ro.zip | 4,353 |
+| Vrancea county, it@cjvrancea.ro | https://cjvrancea.ro/gtfs.zip | 980 |
 | Focșani | https://tpfocsani.ro/images/gtfs/GTFS.zip | 863 |
-| Bulgarian national access point | https://sipbg.gov.bg/bgnap/portal/ | 2,400 |
+| Bulgarian national access point, ekipntd@mtc.government.bg | https://sipbg.gov.bg/bgnap/portal/ | 2,400 |
+| Attica Group (ferries in Greece), https://www.attica-group.com/contact-general | see `countries/sources/greece.json` | not counted |
+| Thessaloniki metro | see `countries/sources/greece.json` | not counted |
 
 Brașov's file was drawn by a private person from OpenStreetMap; the question goes to the maintainer of the repository named in `countries/sources/romania.json`.

@@ -80,12 +80,13 @@ class Side:
         self.names = [names[offsets[index]:offsets[index + 1]].decode() for index in range(self.count)]
         self.train = streams["train_station"].astype(bool)
         self.where = mark_countries(outlines, self.latitude, self.longitude)
+        self.train_numbers = {}
         self.connection = None if database == "-" else duckdb.connect(database, read_only=True)
         if self.connection:
             self.connection.execute("PRAGMA threads=1")
 
     def facts_of(self, kind, numbers, identifiers):
-        """Trip number -> (line, operator, route type)."""
+        """Trip number -> (line, operator, route type); train numbers go to self.train_numbers, where the folder names them."""
         path = f"{self.built}/trip-facts-{kind}.tsv.gz"
         if os.path.exists(path):
             wanted, found = set(numbers), {}
@@ -93,7 +94,8 @@ class Side:
                 next(lines)
                 for number, text in enumerate(lines):
                     if number in wanted:
-                        _, line, _, operator, route_type, _ = text.rstrip("\n").split("\t")
+                        _, line, train_number, operator, route_type, _ = text.rstrip("\n").split("\t")
+                        self.train_numbers[kind, number] = train_number
                         found[number] = (line, operator, int(route_type))
             return found
         found = {row[0]: row[1:] for row in self.connection.execute(
@@ -131,12 +133,13 @@ class Side:
         for position, number in enumerate(numbers):
             line, operator, route_type = facts[number]
             here = slice(starts[position], starts[position + 1])
-            trips[number] = Trip(self, number, kept[here], line, operator, route_type, bool(covered[number]), int(modes[number]), hop_covered[here])
+            trips[number] = Trip(self, number, kept[here], line, operator, route_type, bool(covered[number]), int(modes[number]), hop_covered[here], self.train_numbers.get((kind, number), ""))
         return trips
 
 
 class Trip:
-    def __init__(self, side, number, hops, line, operator, route_type, covered, mode, hop_covered):
+    def __init__(self, side, number, hops, line, operator, route_type, covered, mode, hop_covered, train_number=""):
+        self.train_number = train_number
         self.mode = mode                                    # kind of vehicle, for the change times
         self.side, self.number, self.line, self.operator, self.route_type, self.covered = side, number, line, operator, route_type, covered
         code = (lambda station: int(station)) if side is FIRST else (lambda station: -int(station) - 1)
@@ -174,8 +177,14 @@ def metres_between(a, b):
                       (side_a.longitude[station_a] - side_b.longitude[station_b]) * 111195 * math.cos(math.radians(latitude)))
 
 
+# Bulgarian and Greek letters as Latin ones; without this a name in another script has no words at all, and Ruse is not Русе
+LETTERS = str.maketrans(dict(pair.split(":") for pair in (
+    "а:a б:b в:v г:g д:d е:e ж:zh з:z и:i й:y к:k л:l м:m н:n о:o п:p р:r с:s т:t у:u ф:f х:h ц:ts ч:ch ш:sh щ:sht ъ:a ы:y ь: э:e ю:yu я:ya ё:e і:i ї:yi є:ye ґ:g "
+    "α:a ά:a β:v γ:g δ:d ε:e έ:e ζ:z η:i ή:i θ:th ι:i ί:i ϊ:i ΐ:i κ:k λ:l μ:m ν:n ξ:x ο:o ό:o π:p ρ:r σ:s ς:s τ:t υ:y ύ:y ϋ:y φ:f χ:ch ψ:ps ω:o ώ:o").split(" ")))
+
+
 def words(name):
-    plain = unicodedata.normalize("NFKD", name.lower().replace("ß", "ss")).encode("ascii", "ignore").decode()
+    plain = unicodedata.normalize("NFKD", unicodedata.normalize("NFC", name.lower().replace("ß", "ss")).translate(LETTERS)).encode("ascii", "ignore").decode()
     plain = re.sub(r"strasse\b|str\b", "str", re.sub(r"[^a-z0-9]+", " ", plain))
     return [word for word in plain.split() if word not in ("bahnhof", "bf", "hbf", "hauptbahnhof", "gare", "station", "bus", "zob", "st", "lux", "luxembourg", "luxemburg", "nl", "dk", "f", "be")]
 
@@ -342,7 +351,8 @@ def drifting_train(a, b, pairs):
         return pairs
     differences = lambda i, j: [abs(x - y) for x, y in zip(a.events[i][1:], b.events[j][1:]) if x is not None and y is not None] or [DRIFT_SECONDS]
     apart = [min(differences(*pair)) for pair in (loose[0], loose[-1])]
-    return loose if min(apart) < 60 or a.line.replace(" ", "").upper() == b.line.replace(" ", "").upper() else pairs
+    same_number = rail(a) and rail(b) and a.train_number and a.train_number == b.train_number        # IR 1095 is only called МБВ in Bulgaria
+    return loose if min(apart) < 60 or same_number or a.line.replace(" ", "").upper() == b.line.replace(" ", "").upper() else pairs
 
 
 def from_end_to_end(pairs, trip, side):

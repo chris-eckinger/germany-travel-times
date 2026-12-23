@@ -17,4 +17,17 @@
 
 **Missing altogether:** the KTEL coaches, which carry most long-distance traffic; the city buses of Patras, Heraklion, Larissa, Volos, Ioannina and all others; the ferries of all other companies.
 
+**Whom to ask** (texts: `countries/licence-question.md`):
+
+| Whom | For what | Contact |
+|---|---|---|
+| Hellenic Train | trains; the terms allow use only with prior written consent | https://www.hellenictrain.gr/en/contact-us/ |
+| OASA / STASY | Athens metro and tram; the terms allow personal use only | oasa@oasa.gr |
+| OASA / OSY | a current file of the Athens buses; the licence is clear, the file ended on 30 November | oasa@oasa.gr |
+| Thessaloniki metro | no terms found | the publisher named in `countries/sources/greece.json` |
+| Attica Group | ferries; no terms found | https://www.attica-group.com/contact-general |
+| KTEL companies | coaches; no current file known | each company for itself |
+
+**Not built, on purpose:** the Thessaloniki buses alone would be a map of one city that nothing connects with the rest.
+
 **What would make Greece worth building:** a current file for the Athens buses, a licence for metro, trains and ferries, and coaches. Greek time is one hour ahead of the German clock. 6 January is a public holiday, 7 and 8 January are not.

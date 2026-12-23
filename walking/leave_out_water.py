@@ -6,7 +6,7 @@ make_tiles.py cuts away the sea along the coastline. Lakes, lagoons and closed-o
 inside the coastline and stay. Here a coarse tile goes when at least half of it is water (OpenStreetMap: natural=water,
 bays, tidal flats, or outside the land) and it has no residents, no stop of any of the stations files and no path. So
 dykes with a road, inhabited islands and harbours with a stop stay. Tiles with residents, and so all fine ones, are left alone.
-Written: tiles.bin, population.bin, counts.json as in make_country_tiles.py, and water-tiles.json, the tiles left out. Needs `pip install osmium shapely h3`.
+Written: wide-water.geojson, tiles.bin, population.bin, counts.json as in make_country_tiles.py, and water-tiles.json, the tiles left out. Needs `pip install osmium shapely h3`.
 """
 import json
 import os
@@ -22,6 +22,7 @@ from container import read_container
 
 RECORD = np.dtype([("h3", "<u8"), ("latitude", "<f8"), ("longitude", "<f8")])
 WATER_SHARE = 0.5
+WIDE_METRES = 500
 pbf, graph_folder, land_path, tiles_folder, output, *station_files = sys.argv[1:]
 os.makedirs(output, exist_ok=True)
 tiles, population = np.fromfile(f"{tiles_folder}/tiles.bin", dtype=RECORD), np.fromfile(f"{tiles_folder}/population.bin", dtype="<u4")
@@ -64,7 +65,7 @@ with osmium.BackReferenceWriter(water_path, ref_src=pbf, overwrite=True, relatio
         if is_wanted(thing.tags):
             writer.add(thing)
 print("water taken out of the file", flush=True)
-factory, areas, broken = osmium.geom.WKBFactory(), 0, 0
+factory, areas, broken, large = osmium.geom.WKBFactory(), 0, 0, []
 processor = osmium.FileProcessor(water_path).with_areas(osmium.filter.KeyFilter("natural")).with_filter(osmium.filter.EntityFilter(osmium.osm.AREA))
 for area in processor:
     if not is_wanted(area.tags):
@@ -77,6 +78,8 @@ for area in processor:
     if shape.area < 1e-7:                                     # under about 800 square metres: ponds
         continue
     areas += 1
+    if shape.area > 2e-5:                                     # 0.17 square kilometres: may be wider than WIDE_METRES somewhere
+        large.append(shape)
     is_water[tree.query(shape, predicate="contains")] = True
 share = is_water.reshape(-1, 49).mean(axis=1)
 gone = empty[share >= WATER_SHARE]
@@ -89,3 +92,10 @@ json.dump(counts, open(f"{output}/counts.json", "w"), indent=1)
 json.dump({"source": "OpenStreetMap, ODbL", "tiles": [h3.int_to_str(cell) for cell in tiles["h3"][gone].tolist()]}, open(f"{output}/water-tiles.json", "w"), separators=(",", ":"))
 print(f"{areas:,} water areas ({broken} could not be read); {len(gone):,} tiles left out as water, {int((share < WATER_SHARE).sum()):,} empty ones stay")
 os.remove(water_path)
+# The parts of rivers and lakes that are wider than WIDE_METRES, for pack_own_tables.py: nobody walks straight across them (the Danube)
+stretch = np.cos(np.radians(tiles["latitude"].mean()))
+flat = shapely.transform(shapely.union_all(np.array(large)) if large else shapely.MultiPolygon(), lambda at: at * [111195 * stretch, 111195])
+wide = shapely.simplify(flat, 20).buffer(-WIDE_METRES / 2).buffer(WIDE_METRES / 2)
+wide = shapely.transform(wide, lambda at: at / [111195 * stretch, 111195])
+json.dump({"type": "Feature", "properties": {"source": "OpenStreetMap, ODbL"}, "geometry": shapely.geometry.mapping(wide)}, open(f"{output}/wide-water.geojson", "w"))
+print(f"{len(shapely.get_parts(wide)):,} stretches of water wider than {WIDE_METRES} m")

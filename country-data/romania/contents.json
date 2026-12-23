@@ -24,7 +24,16 @@
    "hops": 21815
   }
  },
- "tiles": null,
+ "tiles": {
+  "coarse": 308009,
+  "fine": 516019,
+  "least_residents": 20,
+  "shared_with_first": 0,
+  "centre_in_the_sea": 65,
+  "residents": 19891832,
+  "residents_outside_the_tiles": 69259,
+  "left_out_as_water": 1933
+ },
  "walking_paths": {
   "source": "OpenStreetMap, cut out of the Europe extract of Geofabrik (GWDG mirror)",
   "licence": "ODbL, © OpenStreetMap contributors",
@@ -72,6 +81,17 @@
     "url": "https://github.com/vasile/data.gov.ro-gtfs-exporter",
     "licence": "MIT"
    },
+   "moved_stops": {
+    "09711": [
+     43.8331,
+     25.9558
+    ],
+    "123": [
+     43.9843,
+     22.8752
+    ]
+   },
+   "moved_stops_why": "Ruse and Vidin, the only stations abroad with passengers: the position file has the goods stations, 2 km away. Positions of the Bulgarian railway's file (livetransport.eu, CC BY 4.0).",
    "in_this_build": {
     "stops": 1692,
     "trips": {
@@ -87,8 +107,8 @@
  ],
  "files": {
   "LICENCES.txt": {
-   "bytes": 1503,
-   "sha256": "285678a6fdf3434e02620ecd00e8a1dced498ac4d843ef5ebd42fda9c21622d1"
+   "bytes": 1915,
+   "sha256": "dfe6c835bd4454de26edf746f02cc4a3a2edd1d2a0df45865b5fd8082f731eb5"
   },
   "border-strip.bin": {
    "bytes": 32184819,
@@ -120,7 +140,7 @@
   },
   "built/stations.bin": {
    "bytes": 24679,
-   "sha256": "9d761b1b29859374fc4c9b1e8dea5514c7ec688bb43430b15c002d262b2e8472"
+   "sha256": "3ecf4050e84930db47edae0f3ad9ae774b408f01ba306ec6ef3cb9ecc0dd7902"
   },
   "built/trip-facts-friday.tsv.gz": {
    "bytes": 15350,
@@ -144,11 +164,31 @@
   },
   "land.geojson": {
    "bytes": 662732,
-   "sha256": "ec2469ae4a9704191f05e6d70db942ff3d7ce4375d3de7b32891d4dbbd80aaaa"
+   "sha256": "3b1c47f51005513a051989295f7ff06946f4fe6e9ca75dc1d88a8a1465c5dac5"
+  },
+  "tiles/coarse-000.bin": {
+   "bytes": 4874455,
+   "sha256": "d86d09cc0889e389fa9b33c4921f4964ca277fc0c3337ed5cfa41e34453d273e"
+  },
+  "tiles/footpaths.bin": {
+   "bytes": 293,
+   "sha256": "52c566385583b3a081ba49dacd2273cefbd9c5dd9a02a76b872b644923cb3da8"
+  },
+  "tiles/split-000.bin": {
+   "bytes": 6262045,
+   "sha256": "7426fcdec0d71f4402e52e6522f073f6aff7af840cc765a07ba3af7a88122d58"
+  },
+  "tiles/split-001.bin": {
+   "bytes": 1808991,
+   "sha256": "3716694b03ea70ba6d391dc5bf5ddfea5653d1dd36f50738a5a39b9be8908866"
+  },
+  "tiles/tiles.json": {
+   "bytes": 796,
+   "sha256": "9b15b9bdea877a7a933ec261fa2dcb8adb9764d6e8f6d6d6424665f6702759e2"
   },
   "timetable.zip": {
-   "bytes": 310871,
-   "sha256": "c98388c4b9fd580199e6c739b28a323b70f2f69395c9b1a2c1d85d0654a68785"
+   "bytes": 310869,
+   "sha256": "f5348faafb63bed994c2df9dafda0f98a91a2ce8b09003a57be648327647986e"
   }
  }
 }

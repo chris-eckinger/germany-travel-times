@@ -559,10 +559,10 @@
    "platforms_metres": 200,
    "train_platforms_metres": 400,
    "timetable": {
-    "url": "countries/sources/romania.json",
-    "publisher": "Several, listed in countries/sources/romania.json",
-    "licence": "Several, some not confirmed",
-    "licence_url": null
+    "url": "https://jbb.ghsq.de/gtfs-feeds/",
+    "publisher": "Romanian railway companies through data.gov.ro, converted by Jonah Brüchert; station positions by Vasile Coțovanu (changed)",
+    "licence": "OGL-ROU-1.0, MIT",
+    "licence_url": "licences-romania.txt"
    },
    "walking_paths_url": "https://ftp5.gwdg.de/pub/misc/openstreetmap/download.geofabrik.de/europe-latest.osm.pbf",
    "ticket_rule": "nowhere",
@@ -570,7 +570,7 @@
    "links": ["hungary", "serbia", "bulgaria", "ukraine", "moldova"],
    "notes": [
     "Times are on the German clock, one hour behind Romanian time.",
-    "Only trains are included. City and country buses are missing because their timetables have no confirmed licence, so most places look worse connected than they are."
+    "Only the railway is included. The metro, trams and buses of Bucharest and of all other cities, and country buses, are missing, so many places look much farther away than they are."
    ]
   },
   "bulgaria": {
@@ -587,10 +587,10 @@
    "platforms_metres": 200,
    "train_platforms_metres": 400,
    "timetable": {
-    "url": "countries/sources/bulgaria.json",
-    "publisher": "Several, listed in countries/sources/bulgaria.json",
-    "licence": "Several, some not confirmed",
-    "licence_url": null
+    "url": "https://gtfs.livetransport.eu/",
+    "publisher": "livetransport.eu; transport.aytos.bg (merged and changed)",
+    "licence": "CC BY 4.0",
+    "licence_url": "https://creativecommons.org/licenses/by/4.0/"
    },
    "walking_paths_url": "https://ftp5.gwdg.de/pub/misc/openstreetmap/download.geofabrik.de/europe-latest.osm.pbf",
    "ticket_rule": "nowhere",
@@ -598,7 +598,7 @@
    "links": ["romania", "serbia", "north-macedonia", "greece", "turkey"],
    "notes": [
     "Times are on the German clock, one hour behind Bulgarian time.",
-    "The city traffic of Sofia, coaches between cities and country buses are missing, so many places look worse connected than they are. City buses in Plovdiv, Stara Zagora, Sliven, Dobrich and Kazanlak are missing on Saturdays and Sundays."
+    "The metro, trams and buses of Sofia, the buses of Burgas and Ruse, coaches between cities and country buses are missing, so many places look much farther away than they are. City buses in Plovdiv, Stara Zagora, Sliven, Dobrich and Kazanlak are missing on Saturdays and Sundays."
    ]
   },
   "greece": {

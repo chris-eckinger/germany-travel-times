@@ -426,6 +426,8 @@ fn main() {
     let (station_node, station_snap) = snap(&station_latitude, &station_longitude, settings.station_snap_limit_centimetres);
     let (tile_node, tile_snap) = snap(&tile_latitude, &tile_longitude, settings.tile_snap_limit_centimetres);
     drop(node_grid);
+    // which node of the graph each tile is tied to: pack_own_tables.py looks whether the way there leads over the sea
+    std::fs::write(output_folder.join("tile_nodes.bin"), as_bytes(&tile_node)).unwrap();
     let snapped_station_count = station_node.iter().filter(|&&node| node != UNREACHED).count();
     let snapped_tile_count = tile_node.iter().filter(|&&node| node != UNREACHED).count();
     eprintln!(

@@ -19,6 +19,7 @@ What is evened out, so that the scripts written for the German timetable can rea
   - trips given as "every n minutes" are written out one by one, cable cars at most every two minutes;
   - missing times between two given ones are spread evenly by distance as the crow flies;
   - rides of an hour or more between neighbouring stops of a bus or tram, slower than on foot, are mended (mend_jumps);
+  - "moved_stops" puts single stops with a wrong position in the right place;
   - files kept in another time zone than the country's are moved ("shift_seconds");
   - "weekdays" repairs a file whose weekly patterns have interchanged weekdays (see countries/romania.md);
   - "only_types": only these kinds of vehicle are taken, for files whose parts end on different dates;
@@ -161,6 +162,8 @@ def read_source(source, folder, count, mark, cleared_only):
         for stop, row in raw.items():
             row["stop_lon"], row["stop_lat"] = places.get(stop, ("", ""))
             row["stop_lon"], row["stop_lat"] = str(row["stop_lon"]), str(row["stop_lat"])
+    for stop, (latitude, longitude) in source.get("moved_stops", {}).items():
+        raw[stop]["stop_lat"], raw[stop]["stop_lon"] = str(latitude), str(longitude)
     stops = {}
     for stop, row in raw.items():
         parent = raw.get(row.get("parent_station") or "")

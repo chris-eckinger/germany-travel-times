@@ -42,7 +42,12 @@
     "id": "station_id",
     "url": "https://github.com/vasile/data.gov.ro-gtfs-exporter",
     "licence": "MIT"
-   }
+   },
+   "moved_stops": {
+    "09711": [43.8331, 25.9558],
+    "123": [43.9843, 22.8752]
+   },
+   "moved_stops_why": "Ruse and Vidin, the only stations abroad with passengers: the position file has the goods stations, 2 km away. Positions of the Bulgarian railway's file (livetransport.eu, CC BY 4.0)."
   },
   {
    "id": "bucharest",

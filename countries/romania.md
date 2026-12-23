@@ -2,9 +2,11 @@
 
 How the data of Romania was put together, and what is missing. All addresses, licences and dates per file: `countries/sources/romania.json`; the numbers of the finished build: `country-data/romania/contents.json`. Sources read on 22 December 2026.
 
-**State:** timetables, stations and change times are finished in two versions. The walks and tiles are not calculated yet.
+**State (23 December 2026):** the cleared version is finished: timetable, change times, walks, tiles, and the link between Romania and Bulgaria. It is in `country-data/romania/`. Not joined to Hungary yet, so nothing leads to Germany. The complete version has a timetable but no walks; no more work is done on it until the licences are settled.
 
-**Would the map be useful?** With cleared sources only it is a railway map: every train in Romania and nothing else. With all sources it would add about 30 cities.
+What is clear, what waits and for whom: `countries/licence-question.md`.
+
+**Would the map be useful?** With cleared sources only it is a railway map: every train in Romania and nothing else. Good for trips from town to town, misleading inside Bucharest and the other cities, where it shows only how far one can walk. With all sources it would add about 30 cities.
 
 | | Cleared (in `country-data/romania/`) | Complete (not in this repository) |
 |---|---|---|
@@ -75,6 +77,13 @@ Large begins at 8 platforms and 150 trains, the largest class at 14 and 500, whi
 - **Rides that take up to 24 hours to the next stop** in the files made with the TransitData program (Bistrița, Craiova, Brăila, Oradea and others): one wrong value per line. Rides of an hour or more that would be slower than walking are replaced by the distance at 20 km/h; the start time is kept. In Bistrița and Craiova this touches many trips, so times there are less certain.
 - Departures at two platforms of the same name count from the second one, so a few bus trips are one or two minutes shorter.
 - Trips that repeat another one of the same day are left out once (about 1,900, half of them in Bistrița).
+
+## Walks and the border to Bulgaria
+
+- **Open water:** 1,933 tiles have no land. Rivers and lakes wider than 500 m (the Danube, the lagoons) count as sea: walks straight across them are left out, 13,819 in all. Tiles with 17,094 residents have no walk to a stop, most of them in the Danube delta; 4,300 of these, around Ostrov, walk to Silistra in Bulgaria through the link.
+- **Shared stations:** Giurgiu Nord, Ruse Triaj, Golenți, Ruse and Vidin. Trains 1090, 1091, 1094 and 1095 are in both files and count once, on all four days. No ride was lost (`checks/countries_lost.py`).
+- **Ruse and Vidin** stood at the goods stations, 2 km away, in the position file. They are moved to the positions of the Bulgarian file (`moved_stops`).
+- **Checked:** 281 walks here, 322 in Bulgaria and 285 across the border, calculated again by a separate path search: all the same within 1.1 seconds. The joined timetable of the page is the same as a join of our own, hop by hop, on all four days. Page check passed at laptop and phone size, every hourly value from București Nord as in the native program.
 
 ## Gaps by region
 

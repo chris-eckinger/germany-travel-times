@@ -8,6 +8,10 @@ The above copyright notice and this permission notice shall be included in all c
  
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
-Railway timetable: Conține informații publice în baza Licenței pentru Guvernare Deschisă v1.0. https://data.gov.ro/base/images/logoinst/OGL-ROU-1.0.pdf
+Positions of Ruse and Vidin: livetransport.eu, CC BY 4.0. https://gtfs.livetransport.eu/ https://creativecommons.org/licenses/by/4.0/
 
-border-strip.bin and land.geojson: © OpenStreetMap contributors, ODbL. https://www.openstreetmap.org/copyright
+Railway timetable (converted by Jonah Brüchert, https://jbb.ghsq.de/gtfs-feeds/; changed: four sample days, German clock): Conține informații publice în baza Licenței pentru Guvernare Deschisă v1.0. https://data.gov.ro/base/images/logoinst/OGL-ROU-1.0.pdf
+
+border-strip.bin, land.geojson and the walks in tiles/ and link-*/ (calculated from OpenStreetMap paths): © OpenStreetMap contributors, ODbL. https://www.openstreetmap.org/copyright
+
+Residents: Kontur Population, CC BY 4.0. https://data.humdata.org/dataset/kontur-population-dataset
