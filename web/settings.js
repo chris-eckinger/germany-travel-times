@@ -64,8 +64,7 @@ export const settings = {
   firstView: { centre: [10.4, 51.2], zoom: 5.3 },
   germanyBounds: [[5.5, 47.0], [15.5, 55.3]],
   // All countries in view at the start (west, south, east, north), and the farthest the map zooms out.
-  nearbyKilometres: [25, 50], nearbyUpToPlaces: 6,   // short of memory: a country this near to a place is loaded too, as its trips can change the values there; not for longer lists
-  everywhereBounds: [[-24.6, 34.5], [34.7, 71.2]], everywhereLeastZoom: 1,
+  boundsOfAllCountries: [[-24.6, 34.5], [34.7, 71.2]], leastZoom: 1,
   selectionZoom: 12.5, zoomAfterAdding: 9,           // the second: after a searched place is added
   // Travel times.
   walkingKilometresPerHour: 4.8,
@@ -138,9 +137,9 @@ export const settings = {
   engineIdleMillisecondsBeforeReleaseOnPhones: 1000, // iPhones close a page at about 1.5 to 2 GB; the next place loads the timetable again from the browser's store
   // Calculations side by side, each in an engine of its own with its own timetable (about 0.4 GB each). The device
   // decides how many (engineLimitOf in calculations.js); these are the ceilings.
-  enginesSideBySide: 6,                              // at most, on half the cores; tried up to six, but only on 4 cores
-  enginesOnFewCores: 3,                              // up to so many also on more than half the cores; a fourth gained nothing on 4 cores
-  enginesAtTheStart: 2,                              // so many load at once; the others start when the first place has its colours in view
+  // Which kinds of day stand before and after each: trips run past midnight.
+  daysAround: { weekday: {}, friday: { yesterday: "weekday", tomorrow: "saturday" }, saturday: { yesterday: "friday", tomorrow: "sunday" }, sunday: { yesterday: "saturday", tomorrow: "weekday" } },
+  enginesSideBySide: 3,                              // at most, on a device that reports 8 GB of memory or more; a fourth gained nothing on 4 cores and was not tried on more
   enginesSideBySideWithoutMemoryFigure: 2,           // browsers that do not report the device's memory
   // With other countries an engine takes more, so fewer run side by side: as many as stay within this together on a device
   // that reports 8 GB; with 16 GB twice as much, from 24 GB three times (engineLimitOf). Measured
@@ -180,18 +179,7 @@ export const TICKET_MODES = [{ key: "all", label: "All connections" }, { key: "d
 // key is the part of the address (&strength=80), default the option that is the page's own setting. The code the trial
 // changes asks trialChoice(key). restarts: true for one that the page has to start again for.
 // look: what to look for, one short sentence.
-export const TRIALS = [
-  { key: "everywhere", label: "All countries", options: [{ key: "off", label: "Chosen by hand" }, { key: "on", label: "Always on" }], default: "on", restarts: true,
-    look: "The way back to choosing countries, for one round." },
-  { key: "quicker", label: "Quicker for everybody", options: [{ key: "off", label: "As now" }, { key: "on", label: "Show it" }], default: "off",
-    look: "With several places, tap a tile that is none of them: the card says whether another spot is quicker from every place. Tap that sentence to see those spots framed on the map." },
-  { key: "fairness", label: "Fairness", options: [{ key: "off", label: "As now" }, { key: "on", label: "Show it" }], default: "off",
-    look: "With several places: the card of a tile says how equally long the trips are, and under Show the map can be coloured by it. In a ready-made list, tap a tile first. “Longest trip” is away meanwhile." },
-  { key: "drawing", label: "Hexagons drawn by", options: [{ key: "canvas", label: "As now" }, { key: "graphics", label: "Graphics processor" }], default: "canvas",
-    look: "Move and zoom the map: it should run more smoothly. The colours stay the same. Where the device cannot do it, the page draws as before." },
-  { key: "engines", label: "Several places at once", options: [{ key: "off", label: "As now" }, { key: "place", label: "One each" }, { key: "together", label: "One each, at once" }], default: "off", restarts: true,
-    look: "From three places on, each place is calculated on its own, where the computer has the cores and the memory. Is the first place still as fast, and are all finished sooner?" },
-];
+export const TRIALS = [];
 export const ACROSS_PLACES = [{ key: "average", label: "On average" }, { key: "longest", label: "Longest trip" }];
 export const DIRECTIONS = [{ key: "from", label: "← from the places" }, { key: "to", label: "→ to the places" }];
 

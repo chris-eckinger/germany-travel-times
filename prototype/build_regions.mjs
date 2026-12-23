@@ -7,7 +7,7 @@
 // per region), b-*.bin and c-*.bin (one per region). A stream holds, byte plane by byte plane: residents, number of entries, stations, seconds.
 // Stations get new numbers, sorted by region, so that the stations of a region are one unbroken range. stations-map.bin translates them
 // to the numbers of today's page; it exists only because the prototype still searches with today's timetables.
-import fs from "node:fs"; import path from "node:path"; import zlib from "node:zlib"; import { createRequire } from "node:module"; import { fileURLToPath } from "node:url";
+import fs from "node:fs"; import path from "node:path"; import zlib from "node:zlib"; import { createRequire } from "node:module"; import { fileURLToPath } from "node:url"; import { createHash } from "node:crypto";
 
 const site = path.resolve(process.argv[2]), target = path.resolve(process.argv[3]), web = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "web");
 fs.mkdirSync(target, { recursive: true });
@@ -97,6 +97,13 @@ for (const [name, streams] of Object.entries(coarseFiles)) bytes.a += writeConta
 bytes.shapes = writeContainer("shapes.bin", shapes);
 const changes = await countriesModule.loadJoinedChangeTimes(countries, manifest.stations.file.file, canonical);
 for (let row = 0; row < changes.rows.length; row += 4) for (let mode = 0; mode < 3; mode++) index.mostTakenOff = Math.max(index.mostTakenOff, changes.rows[row + mode] + (mode === 2 ? changes.rows[row + 3] : 0));
-fs.writeFileSync(path.join(target, "stations-map.bin"), new Uint8Array(stationsInOrder.buffer)); fs.writeFileSync(path.join(target, "index.json"), JSON.stringify(index));
+// Names this state of the files: whatever is kept in a browser or prepared for these regions belongs to exactly one mark.
+const names = fs.readdirSync(target).filter((name) => /^(shapes|[abc]-.*)\.bin$/.test(name)).sort(), hash = createHash("sha256").update(JSON.stringify(index)).update(new Uint8Array(stationsInOrder.buffer));
+for (const name of names) hash.update(name).update(fs.readFileSync(path.join(target, name)));
+index.mark = hash.digest("hex").slice(0, 16);
+const steps = new Uint8Array(4 * stationsInOrder.length);                                                  // read by numbersOfSteps in web/data.js
+for (let at = 0; at < stationsInOrder.length; at++) { const step = stationsInOrder[at] - (at ? stationsInOrder[at - 1] : 0), folded = step << 1 ^ step >> 31; for (let byte = 0; byte < 4; byte++) steps[byte * stationsInOrder.length + at] = folded >>> 8 * byte; }
+fs.writeFileSync(path.join(target, "stations-map.bin"), zlib.deflateSync(steps, { level: 9 }));
+fs.writeFileSync(path.join(target, "index.json"), JSON.stringify(index));
 if (process.argv[4]) fs.writeFileSync(process.argv[4], new Uint8Array(order.buffer));                       // for the comparison: the page's number of every tile
 console.log(`${regions.length} regions, ${Object.keys(coarseFiles).length} files of class a; megabytes: ` + Object.entries(bytes).map(([name, size]) => `${name} ${(size / 1e6).toFixed(1)}`).join(", "));

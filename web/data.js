@@ -211,3 +211,13 @@ export async function unpackStream(container, name) {
   await unpackStreamInto(container, name, (piece, position) => bytes.set(piece, position));
   return result;
 }
+
+// A list of whole numbers in which most are the one before plus 1 (regions/stations-map.bin): the file holds the steps (zigzag, the four
+// bytes of all numbers apart, deflate at level 9), 31 KB instead of 2.2 MB. Older files hold the numbers themselves.
+export async function numbersOfSteps(file) {
+  const start = new Uint8Array(file, 0, 2);
+  if (start[0] !== 0x78 || start[1] !== 0xDA) return new Int32Array(file);
+  const bytes = new Uint8Array(await new Response(new Blob([file]).stream().pipeThrough(new DecompressionStream("deflate"))).arrayBuffer()), count = bytes.length / 4, numbers = new Int32Array(count);
+  for (let at = 0, number = 0; at < count; at++) { const step = bytes[at] | (bytes[count + at] << 8) | (bytes[2 * count + at] << 16) | (bytes[3 * count + at] << 24); numbers[at] = number += (step >>> 1) ^ -(step & 1); }
+  return numbers;
+}

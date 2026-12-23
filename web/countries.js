@@ -36,10 +36,11 @@ export function takeOutExpired(index, day = today()) {
 // Reads the list of countries. Resolves to null when the site has none or it cannot be read: the page is then the German one.
 // Links and groups are only good for exactly the files they were built from. Those that do not fit are left out, and so is a
 // country that is thereby cut off from Germany. A country that never had a chain of links to Germany is offered as it is.
-export async function loadCountryIndex(manifest) {
+// keepExpired: the page with region files, which are only good for all countries together, takes none out here.
+export async function loadCountryIndex(manifest, keepExpired = false) {
   try {
     const index = await downloadJson("countries.json"), fitting = {};
-    takeOutExpired(index);
+    if (!keepExpired) takeOutExpired(index);
     // Everything but Germany's own files is packaged together with the index; only those can have changed since.
     const fits = (joined) => !joined.countries.includes(HOME) || (joined.built_for.stations === manifest.stations.identifier && Object.keys(manifest.days).every((kind) => joined.built_for.days[kind] === manifest.days[kind].file.file));
     const meant = chainsFrom(index);
@@ -164,6 +165,13 @@ export function tileRangesApart(countries, homeCount, keys) {
   let from = 0;
   for (const [key, count] of [[HOME, homeCount], ...countries.parts.map((part) => [part.key, tileCountOf(part)])]) { const others = keys.filter((other) => !reachedFrom.get(other).has(key)); if (others.length) found.push({ key, from, to: from + count, others }); from += count; }
   return found;
+}
+// Which countries hang together, by station: a function that gives a station's group. Nothing in the timetables goes from one group to another.
+export function groupOfStations(countries) {
+  const groupOf = new Map([[HOME, 0], ...countries.parts.map((part, number) => [part.key, number + 1])]);
+  for (const { countries: joined } of [...countries.links, ...countries.groups]) { const [first, ...others] = joined.map((key) => groupOf.get(key)); for (const other of others) for (const [key, group] of groupOf) if (group === other) groupOf.set(key, first); }
+  const feeds = [{ offset: 0, group: groupOf.get(HOME) }, ...countries.feeds.map((feed) => ({ offset: feed.offset, group: groupOf.get(feed.country || feed.key) }))];
+  return (station) => { let at = feeds.length - 1; while (feeds[at].offset > station) at--; return feeds[at].group; };
 }
 export function partOfTile(countries, homeCount, tile) {
   let end = homeCount;
