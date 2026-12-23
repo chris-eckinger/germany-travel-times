@@ -514,11 +514,12 @@ Expected: 93 to 96% right colours with 2 of 8 places, 96 to 98% with 4 of 8, 94 
 
 **On the page, as a trial** (off unless the address has `#trials=1&summits=on`):
 
-![The trial at phone size, from Berlin, Paris, Manchester, and Berlin closer up](astro-physics/summits_on_page.jpg)
+![The trial at phone size, from Berlin, from Hamburg, Cologne and Munich together, and from Paris](astro-physics/summits_on_page.jpg)
 
 - **All countries alike:** 9,334 points, from the page's own calculation for three cities in each of 24 views that cover all countries. A point counts when it stands out by 20 minutes or more for two of the three.
 - **Few numbers far out, more on zooming in.** What comes first: minutes by which it stands out, size of its land, and people living there. Without the people Halle hid Leipzig.
 - **Every number has a name.** Where the background map shows the town's name at this moment, the number stands beside it; elsewhere the name comes with the number, in the map's small style. The names are those of the background map itself (fetched once, OpenStreetMap), so the spelling is the same. 462 points without a name within reach were left out, and 190 that were the second of the same name within 12 km. The name is that of the spot, not of the nearest large town: 1 h 39 from Paris stands at Fleury-les-Aubrais, whose station serves Orléans.
+- **A small square in the colour of the exact tile** stands before each number. Far out the land shows the colour of coarser tiles; a reader (a language model, asked by the reading session, not a person) saw 5 h 36 at Strasbourg on the colour for 6 to 8 h and wrote that it "makes me trust the map a bit less". The square shows which of the two belongs to the number.
 - **Names go first.** The number stands on the spot, or under or above the name. What finds no room is left out. The visitor's own places keep 24 points free.
 - **The minutes are exact at every zoom.** Far out the page holds one tile of about seven or 49, so the number would have been that of a neighbour. The points therefore are a small fourth class of the region files, worked out like the others. Compared with the tiles at a zoom where all are there: 273 of 273 equal in each of five views (from, to, Sunday, longest trip, filter), Paris with its additional timetables among them.
 - **The rest of the map is unchanged:** tile picture equal pixel for pixel with and without the trial, 9 views.
@@ -529,6 +530,8 @@ To put it in: copy the three files of `astro-physics/summits/` into the folder `
 **Limits.** The number is that of the best tile, usually the one at the station; the town around it takes longer. **Long lists show no numbers yet** (seen with 30 places; they are worked out another way). The town's name can appear a moment after the number while the map moves. New tiles need a new list, made by four programs in about ten minutes; new timetables alone only make it a little less apt, the minutes stay right. "Short and fair" is not on this page, so not tested. No real phone.
 
 ## 17. Press play: the map spreads from your place, like a light echo
+
+The games and film session had the same idea a few minutes earlier ("time lapse", idea 18 in `ideas/games-film.md` on `claude/ideas-games-film`), without a button; this is the trial for both.
 
 **In the sky.** When a star explodes, its light runs outwards and lights up dust clouds one after another. A series of pictures shows how far the light has come, and so also the shape of what lies in between.
 

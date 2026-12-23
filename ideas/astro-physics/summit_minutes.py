@@ -72,7 +72,7 @@ const SHAPES_KEPT = 8,'''),
   }
   function drawSummits() {
     const places = markerPlaces.map((place) => map.project([place.longitude, place.latitude]));
-    summitData = { type: "FeatureCollection", features: summitRows.filter((row) => { const at = map.project([row.longitude, row.latitude]); return !places.some((place) => Math.hypot(place.x - at.x, place.y - at.y) < 24); }).map(({ latitude, longitude, text, rank, name }) => ({ type: "Feature", properties: Object.assign({ text, rank }, name && !summitNames.includes("|" + name + "|") ? { name } : {}), geometry: { type: "Point", coordinates: [longitude, latitude] } })) };
+    summitData = { type: "FeatureCollection", features: summitRows.filter((row) => { const at = map.project([row.longitude, row.latitude]); return !places.some((place) => Math.hypot(place.x - at.x, place.y - at.y) < 24); }).map(({ latitude, longitude, text, rank, name, colour }) => ({ type: "Feature", properties: Object.assign({ text, rank, colour }, name && !summitNames.includes("|" + name + "|") ? { name } : {}), geometry: { type: "Point", coordinates: [longitude, latitude] } })) };
     const source = map.getSource("summits"); if (source) source.setData(summitData);
   }
   map.on("idle", () => { if (!summitRows.length) return; const now = namesOnMap(); if (now !== summitNames) { summitNames = now; drawSummits(); } });
@@ -80,7 +80,7 @@ const SHAPES_KEPT = 8,'''),
     const layers = map.getStyle().layers || [], fontOf = (layer) => layer.type === "symbol" && layer.layout && Array.isArray(layer.layout["text-font"]) && layer.layout["text-font"][0], names = layers.find((layer) => /regular/i.test(fontOf(layer) || "")) || layers.find(fontOf);
     if (!names || !map.getSource("summits") || map.getLayer("summit-minutes")) return;
     const bold = layers.map((layer) => layer.layout && layer.layout["text-font"]).find((font) => Array.isArray(font) && /bold/i.test(font[0]));
-    map.addLayer({ id: "summit-minutes", type: "symbol", source: "summits", layout: { "text-field": ["case", ["has", "name"], ["format", ["get", "name"], { "text-font": ["literal", names.layout["text-font"]] }, "\\n", {}, ["get", "text"], { "text-font": ["literal", bold || names.layout["text-font"]] }], ["format", ["get", "text"], { "text-font": ["literal", bold || names.layout["text-font"]] }]], "text-font": names.layout["text-font"], "text-max-width": 12, "text-size": 12, "symbol-sort-key": ["get", "rank"], "text-padding": 2,
+    map.addLayer({ id: "summit-minutes", type: "symbol", source: "summits", layout: { "text-field": ["case", ["has", "name"], ["format", ["get", "name"], { "text-font": ["literal", names.layout["text-font"]] }, "\\n", {}, "■ ", { "text-font": ["literal", names.layout["text-font"]], "text-color": ["get", "colour"], "font-scale": 1.15 }, ["get", "text"], { "text-font": ["literal", bold || names.layout["text-font"]] }], ["format", "■ ", { "text-font": ["literal", names.layout["text-font"]], "text-color": ["get", "colour"], "font-scale": 1.15 }, ["get", "text"], { "text-font": ["literal", bold || names.layout["text-font"]] }]], "text-font": names.layout["text-font"], "text-max-width": 12, "text-size": 12, "symbol-sort-key": ["get", "rank"], "text-padding": 2,
       "text-variable-anchor-offset": ["center", [0, 0], "top", [0, 1.15], "bottom", [0, -1.15]], "text-justify": "center" }, paint: { "text-color": "#0b0b0b", "text-halo-color": "rgba(255,255,255,0.92)", "text-halo-width": 1.8 } }, layers.find((layer) => layer.type === "symbol").id);
   }
   // After a lost graphics context the map library puts everything back'''),
@@ -100,7 +100,7 @@ let summitsLoading = null, summitsShown = "";
 function loadSummits() { if (!summitsLoading) summitsLoading = downloadJson(regionMap.folder + "summits.json").then((found) => regionMap.useSummits(found)).catch(() => { summitsLoading = null; }); }
 function renderSummits() {
   const within = filterInForce(), isOn = trialChoice("summits") === "on" && state.places.length && !isComparing();
-  const rows = isOn ? regionMap.summitsInView(mapView.map.getZoom()).filter(({ value }) => value < settings.noConnectionMinutes && (!within || value < within)).map((row) => Object.assign(row, { text: minutesText(row.value) })) : [];
+  const rows = isOn ? regionMap.summitsInView(mapView.map.getZoom()).filter(({ value }) => value < settings.noConnectionMinutes && (!within || value < within)).map((row) => Object.assign(row, { text: minutesText(row.value), colour: SHOWN_COLOURS[colourNumbersOf([row.value])[0]] })) : [];
   const now = rows.length ? mapView.map.getZoom().toFixed(2) + rows.map((row) => row.latitude + row.text).join() + state.places.map((place) => place.point).join() : ""; if (now === summitsShown) return;
   summitsShown = now; mapView.showSummits(rows);
 }
