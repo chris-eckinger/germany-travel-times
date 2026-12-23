@@ -187,7 +187,7 @@ Germany alone (246,884 names, 250 stations each): 0 to 16% today, 86 to 94% forg
 | Web search: compressing lists and graphs | begun: survey of 2020, copying from similar lists (2026), short lists (2026), all in parts | Lists copied from similar lists, reordered numbers. Stations are only 25% of our walk data, so little to gain; the seconds do not copy |
 | Web search: short codes for vectors | begun: overview of titles, abstracts | The day's curve in 5 numbers (table above) |
 | Genetics: indexes of many genomes, trees of similar data | read: compression by a family tree (2025, full text skimmed), sets of colours in genome indexes (2024, parts), shared trees along a genome (2026, full text) | Put similar data side by side, then compress as usual; keep one of a group whole and the others as differences. For timetables the storage session already has both |
-| Genetics: sketches, looking up pieces with errors | begun | Idea 7 |
+| Genetics: sketches, looking up pieces with errors | read: small stand-ins for genomes in an inverted index (2025, parts) | Idea 7. Stand-ins estimate how alike two things are; we need exact times, so no use |
 | Genetics: filling in what was not measured, placing in a tree | open | |
 | Web search: suggestions while typing | read: a large shop's system (2020, parts), search on the phone with typing errors (2022, full text) | Idea 7. Indexes pay from millions of entries; our names can simply be read through |
 | Web search: keeping results | read: eight abstracts from 2008 to 2012 | After a change of data, discard only the results it touches, or by age and popularity. Our data changes as a whole, so all kept results go at once: nothing gained yet |
@@ -218,8 +218,6 @@ Germany alone (246,884 names, 250 stations each): 0 to 16% today, 86 to 94% forg
 | [Compact and efficient indexes for learned sparse retrieval](https://arxiv.org/abs/2610.12300) (2026) | parts on compression | Packing short lists in groups of 8, numbers reordered so that what occurs together lies together |
 | [Techniques for inverted index compression](https://arxiv.org/abs/1908.10598) (2020) | parts on whole indexes | Overview; one made-up reference list per group of lists |
 | [Copy, predict, code the rest](https://arxiv.org/abs/2605.21510) (2026) | abstract, introduction, background | Copy from a similar list, predict, keep only the surprise |
-
-No work was found that adds up timetable results at the stations before going to the tiles; only a few searches in English and Chinese were made.
 | [Fuzzy substring matching on the phone](https://arxiv.org/abs/2211.02767) (2022) | full text | Names on the device, typing errors allowed; distance to any part of a name, taken from comparing DNA (idea 7) |
 | [Efficient and effective query auto-completion](https://arxiv.org/abs/2005.06213) (2020) | parts | Words in any order, 20 to 32 bytes per entry, for millions of entries |
 | [Stable values in a changing graph](https://arxiv.org/abs/2502.10579) (2025) | parts | Bounds from the common edges and from all edges |
@@ -227,6 +225,9 @@ No work was found that adds up timetable results at the stations before going to
 | [Phylogenetic compression](https://doi.org/10.1038/s41592-025-02625-2) (2025, found through PubMed) | full text, skimmed | Order by a family tree, then compress as usual: 10 to 100 times smaller |
 | [Where the patterns are](https://doi.org/10.1101/2024.07.09.602727) (2024) | parts | Groups with one representative, the others as differences |
 | Keeping search results: [2009](https://doi.org/10.1145/1526709.1526768), [2010](https://doi.org/10.1145/1772690.1772710), [2010](https://doi.org/10.1145/1835449.1835466), [2011](https://doi.org/10.1145/2009916.2010046) and four more | abstracts | Refresh by popularity and age; discard only what a change touches |
+| [Compressed inverted indexes for sequence similarity](https://doi.org/10.1101/2025.11.21.689685) (2025) | parts | Similar data side by side makes the lists a third smaller; pairs that cannot reach a limit are dropped early |
+
+No work was found that adds up timetable results at the stations before going to the tiles; only a few searches in English and Chinese were made.
 
 ## Running it
 
