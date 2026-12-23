@@ -49,7 +49,9 @@ For one hop from station A (departure time) to station B (arrival time):
 1. Start with the trip's stay-seated value.
 2. If alighting at B is allowed, take the smallest of three: that value, the arrival time plus the walk from B to the place (if B is in the place's access list), and B's profile evaluated at the arrival time.
 3. If there is a result, store it as the trip's stay-seated value.
-4. If boarding at A is allowed, add the pair (departure minus change slack, result) to A's profile. Add (departure minus change slack minus footpath seconds, result) to the profile of each footpath neighbour of A.
+4. If boarding at A is allowed, add the pair (departure minus the boarding part of the change time, result) to A's profile, and the same minus the footpath seconds to the profile of each footpath neighbour of A.
+
+The change time has two parts (section 14.7): the getting-off part is added to the arrival time in step 2, the boarding part is taken off in step 4. The first boarding is free: each pair remembers how much was taken off it, and the tile step adds that back. Stations where trains take longer keep a second profile ("twin") for people who arrive by something else than a train.
 
 Two definitions:
 
@@ -105,10 +107,10 @@ The first boarding needs no change slack.
 | Parameter | Value | Where it comes from |
 |---|---|---|
 | Walking speed | 4.8 km/h | Frankfurt map |
-| Change slack, at every boarding after the first | 120 s | Frankfurt map |
+| Change time, at every boarding after the first | 3 to 8 minutes by kind of vehicle and station (section 14.7); a country's own values may differ | decided 22 Dec 2026; the Frankfurt map had 120 s |
 | Footpaths between stations | within 500 m on real paths | Frankfurt map |
 | Access list of a tile | all stops within 800 m on real paths, the 3 nearest beyond, the nearest train station | rule approved 19 Dec 2026; the number 3 is a working value |
-| Search limit for the nearest train station | 10 km on real paths | working value |
+| Search limit for the nearest train station | none | decided 22 Dec 2026; it was 10 km |
 | Number of changes | unlimited | new |
 | Cap | 24 hours | approved 19 Dec 2026 |
 | Direct walk between tiles | always allowed: straight line × detour factor ÷ walking speed | Frankfurt map had a walk-only fallback |
@@ -168,6 +170,18 @@ Confirm the exact credit wording of every source before publishing.
 ### 4.3 Dates for the kinds of day
 
 How dates are chosen, for Germany and every other country: section 14.7. In use for Germany: buses and trams of 13, 15 January 2027 and 19, 20 December 2026; trains (with S-Bahn and the buses that replace trains) of 7, 8, 2 and 3 January 2027. One day from Monday to Thursday stands for all four.
+
+**What is short on the train dates** (`prep/check_closures.py`; trains that call, of what is usual; only the larger ones; "not short" means at least four fifths):
+
+| Station | Mon–Thu (7 Jan) | Friday (8 Jan) | Saturday (2 Jan) | Sunday (3 Jan) |
+|---|---|---|---|---|
+| Gelsenkirchen Hbf | 110 of 225 | 111 of 225 | 77 of 274 | not short |
+| Osnabrück Hbf | 247 of 368 | 262 of 368 | not short | not short |
+| Oberhausen Hbf | not short | not short | 253 of 347 | not short |
+| Karlsruhe Hbf, S-Bahn | not short | not short | 219 of 289 | not short |
+| Frankfurt (Main) Süd | not short | not short | 184 of 233 | 181 of 229 |
+
+Also: Düsseldorf–Langenfeld S-Bahn 118 of 151 (Mon–Thu); Kahl, Dettingen and Kleinostheim 53 to 70% on all four; Essen-Altenessen 28 of 120 and the S-Bahn Gelsenkirchen–Essen-Kray Nord without trains (Saturday); Lübeck–Ratzeburg–Mölln without trains (Saturday and Sunday). **Late Friday in Köln is wrong:** the closure of Köln Hbf begins on 8 January at 21:00, so after that hour long-distance and regional trains are missing or diverted there (176 instead of about 213 long-distance trains over the day). Not corrected by hand.
 
 **Why one table for Monday–Thursday (measured):** 99% of Monday's, Wednesday's and Thursday's trips are the same trips as Tuesday's. For Friday it is 96%, for Saturday 16%, for Sunday 15%.
 
@@ -399,7 +413,7 @@ What was found out before building, for all of Europe: `COUNTRY-RESEARCH.md`. Ho
 
 Each country is a package with numbers of its own; each pair of neighbours has a small link (same stations, joined trips, walks across the border). The page puts Germany first and the countries in use behind it, each from its own offset on, and a station known to two countries goes by the earlier number. The worker writes the trips of all of them into one timetable table and appends the joined trips; the trips they replace stay in the table but can neither be boarded nor left. The engine is unchanged. With Germany alone the old code runs, with the old files.
 
-- **Site files:** `countries.json` (small, asked for on every visit without the browser's cache) and `data/countries/`. `manifest.json` knows nothing of countries, so results and ready-made lists for Germany stay valid.
+- **Site files:** `countries.json` (small, asked for on every visit without the browser's cache; each country's outline is a file of its own, loaded only when a point without a tile lies within that country's bounds, or for kept places when countries are on) and `data/countries/`. `manifest.json` knows nothing of countries, so results and ready-made lists for Germany stay valid.
 - **Results** carry the countries in use with the versions of their data and links in their name. A result without a country never passes as one with it, and adding a further country to the site invalidates nothing.
 - **Unreadable list, link built for another German timetable, too many trips, a file that does not load:** the page runs with Germany alone and says so.
 
@@ -421,10 +435,51 @@ The ticket sections abroad are those named in the tariff conditions of June 2025
 
 ### 14.3 Limits, and the next step
 
-- **Trips:** the engine holds 1,048,576 trips per kind of day (20 bits). `package_countries.py` prints how full it is with every country on; the page refuses a choice beyond it. Germany with Luxembourg, the Netherlands and Denmark comes to about 1,017,000 on Fridays. Switzerland does not fit any more.
-- **The next step when a choice does not fit:** wider trip numbers (for example 22 bits for trips and 19 for stations; Germany has 247,000 stations, so 19 bits leave room for as many again) or one table per country. I would choose one table per country: it is the split that loading by region needs too, it leaves the packed fields alone, and only countries in use cost anything. Its price: joined trips need a table of their own, and the engine then goes through more tables side by side (8 today, three per kind of day at worst). Wider numbers are the smaller change, but only put the limit off, and every ready-made list has to be built again because the engine file changes.
+- **Trips:** the engine holds 8,388,608 trips per kind of day (23 bits since 22 December 2026, 20 before; the three bits come from the ride field, and rides of 2 h 16 min or more, about 1,200 a day in Germany, stand in a list beside the table). A ride still takes 12 bytes. `checks/wide_trips.mjs` shows that no value changed and that a timetable of 2 million trips gives the right ones. All of Europe has roughly 5 million trips a day [estimate]. `package_countries.py` prints how full the engine is with every country on.
+- **Stations:** 1,048,576 (20 bits). Germany has 247,000 for 16 million rides; at that rate the limit comes at very roughly two thirds of Europe loaded at once.
+- **Memory is what limits a choice now:** Friday takes 0.47 GB in the engine for Germany, 0.57 with the three countries, about 0.87 with four more of the size of the Netherlands.
 - **All countries at once do not fit into a browser.** The likely later design is regions plus one shared table of long-distance trips, loading only what the places and the view need (`COUNTRY-RESEARCH.md`, section 10). What helps already: packages with own numbers, links as separate files, result names that list what went in, tiles found by their H3 id.
-- **Not built, and what would have to change:** *Time zones:* all countries so far share Germany's clock; `time_zone` is in the index but nothing shifts by it. A country on another clock needs its times shifted to Germany's when the service day is built, and the page has to say whose hours it shows. *Files on several sites:* file names are relative to the page; a base address per country in `countries.json` is enough, plus the rule in `removeOutdatedDataFiles` that recognises them. *Trips through three countries:* links are pairs, so a train through the Netherlands, Germany and Denmark is joined at each border by itself and may need a change that does not exist; a change at the same platform costs up to the change time. *More than two sizes of tiles.*
+- **Not built, and what would have to change:** *Time zones:* all countries so far share Germany's clock; `time_zone` is in the index but nothing shifts by it. A country on another clock needs its times shifted to Germany's when the service day is built, and the page has to say whose hours it shows. *Files on several sites:* file names are relative to the page. *More than two sizes of tiles.*
+- **Loading a country's timetable only when it is needed (not built; figures of 23 December 2026):**
+  - *What it saves* with Germany, the Netherlands, Belgium and Czechia, on a Friday: these are 22.7 million rides, 16.1 of them German. While only Germany is looked at and no place lies abroad, the other three (29%) could wait: about 460 instead of 650 MB in the engine at 30 bytes a ride [estimate]. Once all four are in view it saves nothing. Germany stays in memory in every case, as places and trains abroad are reached through it.
+  - *How many countries fit without it:* 1.5 GB hold 52 million rides, so Germany and about 16 countries of the average size of these three [estimate], in one engine on a laptop. Phones hold less; not measured.
+  - *What a missing neighbour does to Germany's values:* they are never too short, only sometimes too long, as more trips can only help. Measured on a weekday at Germany's stations, with and without the Netherlands: the mean over the day differs by a minute or more at 0.3 to 1.0% of the stations for Berlin, Munich and Aachen, at 0.7 to 2.0% for Leer, but at 37 to 67% for Emmerich on the border. So a neighbour can wait only while the place is far from it, and even then a few values are off.
+  - *When a result has to be calculated again:* when a country is added that it was calculated without (every place, all tiles, because values elsewhere can improve too). Not when a country leaves the view, when the view moves within loaded countries, or for weights and hours. A result's name lists the countries it was calculated with, as it does today.
+- **Engines side by side:** each holds the whole timetable, so the page runs fewer when more is loaded: as many as fit into 1.5 GB at 30 bytes a ride (`web/settings.js`: `enginesMegabytes`, `engineBytesPerHop`). That is three for Germany, two with the three countries, one from about seven countries on.
+- **Countries without a border to Germany** are offered when a chain of links leads to them. Switching one on brings those in between along (Sweden brings Denmark), on the shortest chain; switching one off takes with it those that then hang on nothing. A country that no links lead to at all (Ireland) can be switched on by itself: it has its own trips, and nothing crosses to it.
+- **One number per station:** all numbers that links call the same station, also through a third country, become the lowest of them, whatever the order of the links. When two links contradict each other, so that two stations of one country would become one although no single link says so, the later pair stays apart (`countries.stationsKeptApart`). Germany's stations always keep their own numbers, whatever is on: they are the lowest, and two of them are never made one. The ready-made lists rely on this. They also need Germany's own walking tables: `loadTiles` gives them as built; `addCountryTiles` returns a new object in which German tiles near a border have the neighbour's stations as well.
+
+- **Tiles one size larger where nobody lives and nothing stops (not built):** where all seven tiles of a hexagon have no residents and no stop within about 800 m. In Sweden that saves 21% of the tiles, a second size only 1% more. In the finished countries it saves next to nothing: 222 of the Netherlands' 56,651 large tiles, 210 of Denmark's 72,359, none in Luxembourg. So the finished countries need no new files; the size can come for thinly settled countries alone, as an optional third group in `tiles.json`. What it takes: a third group in `walking/` and `package_countries.py`; `joinTiles`, `mergeInTreeOrder`, `buildLevels` and the search for the tile at a point must know a third size; the painting needs a third layer; `newStart` stays as it is, since such a tile never becomes small ones.
+
+**Groups: trains through three countries or more.** Links are pairs, so a train through the Netherlands, Germany and Denmark is joined at each border by itself and would need a change that does not exist. A group is one more file per kind of day for a set of countries. It closes every partial version of such a train and adds the whole one; the page loads it only when all its countries are on. Format, read by `openJoinedTimetable` and packaged from `data/groups/<name>/`:
+
+- `group.json`: `countries` (`["germany", "netherlands", "denmark"]`), `sources` (what a trip can be closed in: countries, links as pairs, smaller groups as lists of three or more: `["germany", ["germany", "netherlands"], ["germany", "netherlands", "belgium"]]`), `built_for` (per country `{"stations", "days"}` as in a link's `built-for.json`, and per link or smaller group, under its countries joined by hyphens in the order it names them, `{"days": {kind: content hash of link-<kind>.bin or group-<kind>.bin}}`). Packaging stops when one of them has changed.
+- `group-<kind>.bin`, a container: `closed_source` (u1, position in `sources`) and `closed_trip` (i4, the trip's number in that country's, link's or group's file); then the whole trips in the streams of a link file (`trip_first_station` … `hop_deutschlandticket`, `mismatch_hop`, `mismatch_station`). Station numbers are the country's own, never negative, and three more streams name the country as a position in `countries`: `trip_first_country`, `hop_arrival_country`, `mismatch_country` (u1).
+- **A train through four countries** (the European Sleeper: Belgium, the Netherlands, Germany, Czechia) needs the groups of three and one of four that closes the trips of those; otherwise it runs twice when all are on. `checks/countries_chains.mjs` tries this for all sixteen choices.
+
+**Walks across water (23 December 2026).** Two rules, both only for countries other than Germany so far:
+
+- *Walks to stations.* The tile files hold at most 65,535 seconds, and the engine takes that number as a walk of exactly 18.2 hours. `package_countries.py` leaves such entries out; a tile may then have no walk at all, which the engine accepts. Germany's files hold none (longest walk 48,600 s). Walks that join a tile to a path across the sea are corrected in the country's own files (`walking/pack_own_tables.py` on the branches the countries come from).
+- *The walk straight from the place to a tile* (`lookForGaps` in `web/worker.js`) does not count when it crosses more than about 500 m without tiles (`widestGapOnFootMetres`). Once per place, the tiles within a day's walk are drawn into a grid of 125 m and rays go out in all directions until they meet no tile for too long. Compared with following 5,868 single lines in Estonia, Finland and Cyprus: none blocked wrongly, 331 (6%) let through that the single line would block, mostly narrow gaps along the coast. Cost: 8 to 33 ms per place. A walk through a country that is switched off counts as crossing water.
+
+**To do with the next writing of Germany's ready-made lists:** apply the second rule inside Germany too (Lake Constance, Müritz, the islands), in `web/worker.js` and in `engine/list_results.c` alike. Until then both places and tiles inside Germany keep the old rule, because the lists were written with it. Results with countries that a browser has kept carry the number of the rule in their name (`WALK_RULE`), so old ones are not used.
+
+**How many countries a device can hold (measured 23 December 2026, `checks/site/capacity_check.js`).** Chromium on a machine with 16 GB; other work was running, so the seconds are rough. "Browser" is the peak of the page's own process over a weekday and a Friday. "Places abroad": one place in every country on, so that a laptop loads their small tiles.
+
+| Countries on besides Germany | Engine, Friday | Browser, laptop | with places abroad | Browser, phone size | with places abroad |
+|---|---|---|---|---|---|
+| none | 0.45 GB | 1.8 GB | 1.8 GB | 1.8 GB | 1.8 GB |
+| Luxembourg, Netherlands, Belgium, Denmark | 0.61 GB | 2.1 GB | 3.6 GB | 2.1 GB | 2.3 GB |
+| + Sweden | 0.68 GB | 2.6 GB | 4.9 GB | 2.7 GB | 3.1 GB |
+| + Norway | 0.72 GB | 3.1 GB | 4.5 GB | 3.0 GB | 3.8 GB |
+| + Finland | 0.77 GB | 3.6 GB | 5.3 GB | 3.4 GB | 4.4 GB |
+| + Ireland, Estonia, Latvia | 0.82 GB | 3.9 GB | 6.2 GB | 3.7 GB | 4.7 GB |
+| + Cyprus, Iceland (all twelve) | 0.83 GB | 4.1 GB | 6.7 GB | 3.8 GB | 5.0 GB |
+
+- Nothing crashed, up to all twelve. With one place the map was coloured after 9 to 23 s in every step.
+- **Tiles fill the memory, not trips:** about 0.85 GB for every million large tiles abroad with one place. The engine grows by less than 0.4 GB for all twelve. Sweden, Norway and Finland alone have two million tiles, so larger tiles for empty land (above) would help most.
+- **At the limit** the page asks before it switches on a country that would probably need more than 3 GB (2.6 GB on a phone), with a button to go on anyway (`expectedMegabytes` in `web/countries.js`). These two limits are chosen, not measured: what a real phone or a laptop with 8 GB holds is not known. A browser that reports more than 8 GB is not asked. The estimate is for one place in Germany; places abroad add to it. A link that names many countries starts them without the question.
+- If the browser does close the page while it works, the next start is with Germany alone and says why (tried by `country_check.js`).
 
 ### 14.4 Compared with the official planners
 
@@ -448,18 +503,15 @@ A German trip that runs through a third country (Zittau to Liberec) counts with 
 
 In the Danish feed every platform or roadside pole is a stop of its own without a parent station: 37,235 stops with 22,853 names. As in the Dutch entry, stops of one name are merged within 200 m (400 m for trains); the published times stay as they are.
 
-### 14.5 Change times (decided, built after the three countries)
-
-What was looked at for the file layout; nothing of the scheme itself is built or tested.
+### 14.5 Change times (background; built on 22 December 2026, the rules in use are in 14.7)
 
 - **The feeds' own values** are kept per country in `change-times.bin`: per pair of stations the smallest and largest value, "timed" without a number as 65535, and the entries for certain lines or trips apart. In Luxembourg 212 of the 237 timed entries hold between two named lines only; those are guaranteed connections and need a rule of their own, not a station value. Its 300 s stand at nearly every stop, bus stops too, so they look like a default of the publisher.
 - **Germany's scheme** (starting point): bus or tram to bus or tram at one stop 2 to 3 minutes; underground or suburban rail involved about 4; train to train about 5, at large stations 7 to 8, at the very few largest about 10. The size of a station comes from the data (platforms, kinds of transport, trips a day), checked against minimum change times the railways publish where they can be read. When in doubt slightly too long: the map is meant as an upper limit.
 - **No change time** for staying seated, for trains joined into one trip, and for the first boarding after the walk from the door. On a change by foot between two stations walk and change time must not count twice.
 - **What the files lack for it:** the kind of transport of each trip is not in the packaged timetable (only in `trip-ids-<kind>.txt` of the build). The scheme needs it as one small stream per trip, and a change class as one byte per station. Both can be added as further streams of the existing containers, but they change the files' content hashes, so they go in together with the engine change.
-- **Together with it: Germany's open water goes for good** (decided by the owner). Until then `web/water-tiles.json` (1,609 coarse tiles: at least half water, no residents, stop or path) only keeps the page from painting and choosing them; they keep their numbers and values. For the removal: take those tiles out of `data/walking/work/tiles_germany.bin` (output of `leave_out_water.py`), rebuild the walking tables, the mixed tiles and the residents per tile, then every ready-made list, because the tile numbers change; build the links of all countries again (`build_country.sh <country> joining walking ticket`: they name German tiles and files); then delete `web/water-tiles.json`, `waterTilesFile` in `web/settings.js` and `loadWaterTiles`, `isWater`, `WATER_NUMBER` and `landTileAt` in `web/main.js`. Look at the 10 km limit for train stations in the same run (14.4).
 - **What it costs:** the engine's core, a full recheck, and new ready-made lists (about 550 MB more in the repository's history each time), therefore one regeneration only.
 
-### 14.6 Publishing before the ready-made lists are complete (to be built before the next regeneration)
+### 14.6 Publishing before the ready-made lists are complete (built 22 December 2026)
 
 - **Packaging** accepts an incomplete set and names in the manifest only what exists. The page calculates a view without a file, with a short note that it takes longer for now. Files made from older data are never shown as current.
 - **Order of generation:** first the view a shared link opens by default for every list (from the places, Monday to Thursday, all connections), then the other views. Published in a few parts, not one commit per file, because every publish rebuilds the site.
@@ -492,6 +544,6 @@ A change = the getting-off part of the first vehicle + the boarding part of the 
 
 - So bus to bus takes 3, bus to train 4, train to train 5, at a large station 7, at one of the largest 8 minutes. On foot between two stations: the two parts plus the walk, or plus the extras where they are longer than the walk. Free: staying seated, trains joined into one trip, the first boarding.
 - **Large:** at least 8 platforms used by trains and 150 trains on a Monday to Thursday; **largest:** 14 and 500. Counted from the timetable, S-Bahn left out. The script prints both lists: read them. A closure on the train date shows here first.
-- **The country's own values** (transfers.txt) rank above the table: `prep/build_change_times.py` reads them, half goes to each part, rounded up to 15 seconds, without an extra. Luxembourg's 5 minutes hold at bus stops too. Values for certain pairs of lines (guaranteed connections) are not used.
+- **The country's own values** (transfers.txt) rank above the table: `prep/build_change_times.py` reads them, half goes to each part, rounded up to 15 seconds, without an extra. Luxembourg's 5 minutes hold at bus stops too. A value below 60 seconds (some feeds write 0 everywhere) is not used; the script says how many there are. In use below 2 minutes: 128 Danish stops with 1 minute, first of all the tram in Odense, and one bus stop in Luxembourg. Values for certain pairs of lines (guaranteed connections) are not used.
 - **To check for a new country:** whether lines called S and a number are S-Bahn there; only then add it to `SUBURBAN_COUNTRIES` (Dutch "S48" is an ordinary local train). And whether platforms are given at all: without them no station counts as large.
 - **When in doubt** slightly too long is better than too short.

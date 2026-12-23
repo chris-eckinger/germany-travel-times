@@ -55,6 +55,7 @@ export const settings = {
   // Travel times.
   walkingKilometresPerHour: 4.8,
   directWalkDetourFactor: 1.33,
+  widestGapOnFootMetres: 500,                        // a direct walk crosses no more than this without tiles (open water); outside Germany only, see worker.js
   noConnectionMinutes: 1440,
   // View first: when the visitor has zoomed in, a calculation works out the tiles in view (and viewFirstMarginShare of
   // the view's width and height around it on every side) before all the others, and the page paints them at once. Only
@@ -71,13 +72,18 @@ export const settings = {
   // less (navigator.deviceMemory, in GB; not every browser reports it), and for so many days after the device closed
   // the page while it worked with the mixed tiles.
   coarseTilesUpToGigabytes: 2, coarseTilesKeptDays: 30,
+  // Before a country is switched on, the page says so when the choice would probably take more memory than this. Measured in
+  // Chromium (TECHNICAL-NOTES 14.3): Germany alone 1.8 GB at its peak, and 0.85 GB more for every million large tiles abroad.
+  // The two limits are chosen, not measured. A computer whose browser reports more than 8 GB is not asked.
+  germanyMegabytes: 1850, megabytesPerMillionTilesAbroad: 850, countriesUpToMegabytes: 3000, countriesUpToMegabytesOnPhones: 2600,
   // A list is calculated starting with the place nearest the weighted middle of its places (false: in list order).
   centralPlaceFirst: true,
   // Memory.
   tilesPerEvaluationStep: 16384,
   resultsKeptInMemory: 12,                           // single results held in memory, 26 MB each; with more places the page keeps only their sums
   resultsKeptInMemoryOnPhones: 4,                    // phones have less memory to spare while the timetable is loaded
-  // Results kept in the browser between visits (storage.js), all in the compact layout (compact.js): hourly minutes in
+  // Results kept in the browser between visits (storage.js), in the compact layout (compact.js; ready-made lists stay in
+  // their own, listfile.js): hourly minutes in
   // whole numbers, off by at most keptSumToleranceMinutes more (keptSumToleranceShare of the value for long times); the
   // hours without a connection are kept exactly. One place's result takes 2 to 3 MB that way (13 MB without loss), the
   // sums of a list 2 to 4 MB whatever the number of places. All 16 views of a saved list are prepared in the
@@ -94,6 +100,9 @@ export const settings = {
   singleResultsWaitingAtMost: 12,                    // single results wait to be packed while calculations run; beyond this many, one is packed at a time all the same
   placesNamedPerTile: 6,                             // with more places, a tile names only the nearest and the farthest three
   prestoredListsFile: "lists.json",
+  // Where the ready-made results of the lists lie: "" on this site, or the address of another one that holds the same
+  // folder data/ and lets this page read it (with a slash at the end). Which files exist is in this site's manifest.json.
+  readyMadeAddress: "",
   // Short names of ready-made lists in links (#list=esn-germany): link name -> the list's name in lists.json. A list
   // without an entry is reached by its own name in small letters with hyphens (esn-east). Keep old names: links are passed on.
   listLinkNames: { "esn-germany": "ESN Germany: all sections", "esn-south-west": "ESN South-West (SWAG)" },
@@ -102,7 +111,13 @@ export const settings = {
   // decides how many (engineLimitOf in calculations.js); these are the ceilings.
   enginesSideBySide: 3,                              // at most, on a device that reports 8 GB of memory or more; a fourth gained nothing on 4 cores and was not tried on more
   enginesSideBySideWithoutMemoryFigure: 2,           // browsers that do not report the device's memory
+  // With other countries an engine takes more, so fewer run side by side: as many as stay within this together. Measured
+  // on Fridays, the largest day: 0.47 GB for Germany (three engines), 0.57 with three small countries (two), 0.87 with about seven (one).
+  enginesMegabytes: 1500, engineBytesPerHop: 30,
   enginesSideBySideInBackground: 2,                  // the other views of a saved list are prepared with at most this many
+  // Other countries: one without a place of the visitor has the large tiles only (about 800 m apart), until one of its tiles
+  // is this wide in view and the map has rested this long; then it gets the small ones for the rest of the visit.
+  largeTilePixelsThatAskForSmall: 12, millisecondsBeforeSmallTiles: 500,
   extraEngineIdleMillisecondsBeforeRelease: 15000,   // the engines beyond the first give their memory back soon
   storageKey: "germany-travel-times-v1",
   // Downloads: when no bytes arrive for this long, the one file is asked for again, after these pauses.

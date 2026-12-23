@@ -12,7 +12,7 @@ const { chromium } = require("playwright");
 
 const repository = path.resolve(__dirname, "..", "..");
 const siteFolder = process.env.SITE_FOLDER || path.join(repository, "site"), screenshotFolder = path.join(__dirname, "screenshots");
-const port = 8791, address = `http://localhost:${port}/`;
+const { address, serve } = require("./serve.js");
 const LARGEST_FILE_BYTES = 25 * 1000 * 1000;
 const OBERURSEL = { latitude: 50.1990, longitude: 8.5871 };
 const SIZES = {
@@ -864,12 +864,14 @@ async function runReadyMade(sizeName, browser, memory) {
   await page.waitForTimeout(3000);
   memory.reset();
   record.packing = await page.evaluate(async (fileName) => {
-    const { encodeSums, decodeSums } = await import("./compact.js"), { settings } = await import("./settings.js");
+    const { encodeSums } = await import("./compact.js"), { decodeListFile } = await import("./listfile.js"), { settings } = await import("./settings.js");
     const bytes = await (await fetch("data/" + fileName)).arrayBuffer(), seconds = async (work) => { const from = performance.now(); const result = await work(); return [result, Number(((performance.now() - from) / 1000).toFixed(2))]; };
-    const [decoded, decodeSeconds] = await seconds(() => decodeSums(bytes, false)), [, decodeSecondsSmooth] = await seconds(() => decodeSums(bytes, true));
-    const content = { tileCount: decoded.tileCount, sums: decoded.sums, weightSum: decoded.weightSum, gaps: decoded.gaps, tolerance: settings.keptSumToleranceMinutes, toleranceShare: settings.keptSumToleranceShare, referenceCount: settings.keptSumReferenceCount, description: decoded.description };
+    const reader = await WebAssembly.compile(await (await fetch(germanyTravelTimes.manifest.prestored.reader.file)).arrayBuffer()), read = (slow) => decodeListFile(bytes, reader, germanyTravelTimes.tiles, germanyTravelTimes.tiles.mixedCount, slow);
+    const [decoded, decodeSeconds] = await seconds(() => read(false)), [, decodeSecondsSmooth] = await seconds(() => read(true));
+    const sums = Float32Array.from(decoded.sixteenths, (value) => value * decoded.weightSum / 16);
+    const content = { tileCount: decoded.tileCount, sums, weightSum: decoded.weightSum, gaps: decoded.gaps, tolerance: settings.keptSumToleranceMinutes, toleranceShare: settings.keptSumToleranceShare, referenceCount: settings.keptSumReferenceCount, description: decoded.description };
     const [packed, encodeSeconds] = await seconds(() => encodeSums(content, false)), [, encodeSecondsSmooth] = await seconds(() => encodeSums(content, true));
-    const [lossless, losslessSeconds] = await seconds(async () => new Uint8Array(await new Response(new Blob([decoded.sums]).stream().pipeThrough(new CompressionStream("deflate-raw"))).arrayBuffer()).length);
+    const [lossless, losslessSeconds] = await seconds(async () => new Uint8Array(await new Response(new Blob([sums]).stream().pipeThrough(new CompressionStream("deflate-raw"))).arrayBuffer()).length);
     return { file: fileName, readyMadeMegabytes: bytes.byteLength / 1e6, decodeSeconds, decodeSecondsSmooth, encodeSeconds, encodeSecondsSmooth, packedInThePageMegabytes: packed.length / 1e6, losslessMegabytes: lossless / 1e6, losslessSeconds };
   }, record.eastFile);
   record.packing.largestPageProcessMegabytes = memory.peak.largestPageProcessMegabytes;
@@ -958,7 +960,11 @@ async function runQuick(sizeName, browser) {
   await chooseList(page, "ESN East");
   await page.waitForFunction(() => germanyTravelTimes.countedPlaces() === 8 && germanyTravelTimes.isComplete() && !germanyTravelTimes.isCombining(), null, { timeout: 120000, polling: 50 });
   const list = await look();
-  check("a prestored list is coloured from its ready-made result: one download and no calculation", list.finished === before.finished && list.counted === 8 && readyMadeRequests.length === 1 && list.painted > 0.08 && list.withValue > 400000 && /^8 places · /.test(list.status),
+  // A site that went out before its ready-made results (TECHNICAL-NOTES 14.6) calculates the list and says so.
+  if (!await page.evaluate(() => Boolean(germanyTravelTimes.manifest.prestored)))
+    check("without ready-made results on the site a prestored list is calculated", list.finished > before.finished && list.counted === 8 && readyMadeRequests.length === 0 && list.painted > 0.08 && list.withValue > 400000,
+      ((Date.now() - listStarted) / 1000).toFixed(1) + " s; " + list.status);
+  else check("a prestored list is coloured from its ready-made result: one download and no calculation", list.finished === before.finished && list.counted === 8 && readyMadeRequests.length === 1 && list.painted > 0.08 && list.withValue > 400000 && /^8 places · /.test(list.status),
     ((Date.now() - listStarted) / 1000).toFixed(1) + " s; " + list.status);
   check("no script errors on the page", pageErrors.length === 0, pageErrors.slice(0, 3).join(" | "));
   await context.close();
@@ -999,8 +1005,9 @@ function checkFiles() {
   // the ready-made results of the prestored lists
   const prestored = manifest.prestored || { lists: {} }, readyMadeFiles = Object.values(prestored.lists).flatMap((list) => Object.values(list.files)), readyMadeBytes = readyMadeFiles.reduce((sum, file) => sum + file.bytes, 0);
   const prestoredLists = JSON.parse(fs.readFileSync(path.join(siteFolder, "lists.json"), "utf8")).lists;
-  results.readyMade = { files: readyMadeFiles.length, megabytes: Number((readyMadeBytes / 1e6).toFixed(1)), largestMegabytes: Number((Math.max(0, ...readyMadeFiles.map((file) => file.bytes)) / 1e6).toFixed(2)), smallestMegabytes: Number((Math.min(...readyMadeFiles.map((file) => file.bytes)) / 1e6).toFixed(2)), toleranceMinutes: prestored.tolerance_minutes, toleranceShare: prestored.tolerance_share };
-  check("ready-made results: every prestored list has all 16 views (2 directions, 4 kinds of day, 2 ticket settings) under names with a content hash; together at most 600 MB",
+  results.readyMade = { files: readyMadeFiles.length, megabytes: Number((readyMadeBytes / 1e6).toFixed(1)), largestMegabytes: Number((Math.max(0, ...readyMadeFiles.map((file) => file.bytes)) / 1e6).toFixed(2)), smallestMegabytes: Number((Math.min(...readyMadeFiles.map((file) => file.bytes)) / 1e6).toFixed(2)) };
+  if (!manifest.prestored) console.log("  --      no ready-made results on this site: their checks are left out");
+  else check("ready-made results: every prestored list has all 16 views (2 directions, 4 kinds of day, 2 ticket settings) under names with a content hash; together at most 600 MB",
     Object.keys(prestored.lists).length === prestoredLists.length && Object.values(prestored.lists).every((list) => Object.keys(list.files).length === 16) && readyMadeFiles.every((file) => /prestored-[0-9a-f]{16}-(from|to)-[a-z]+-[a-z]+\.[0-9a-f]{10}\.bin$/.test(file.file) && fs.statSync(path.join(siteFolder, file.file)).size === file.bytes) && readyMadeBytes <= 600e6,
     readyMadeFiles.length + " files, " + results.readyMade.megabytes + " MB, " + results.readyMade.smallestMegabytes + " to " + results.readyMade.largestMegabytes + " MB each");
   let storageRule = "";
@@ -1118,7 +1125,9 @@ async function runLinks(sizeName, browser) {
   page.on("dialog", (dialog) => { dialogs.push(dialog.message()); return answer ? dialog.accept() : dialog.dismiss(); });
   await context.route("https://photon.komoot.io/**", (route) => route.abort("connectionreset"));
   const loaded = () => page.waitForFunction(() => globalThis.germanyTravelTimes && germanyTravelTimes.calculations && document.querySelectorAll("#listSelect option").length > 1, null, { timeout: 120000 });
-  const settled = async () => { await loaded(); await page.waitForFunction(() => !germanyTravelTimes.state.places.length || (germanyTravelTimes.isComplete() && !germanyTravelTimes.isCombining()), null, { timeout: 120000, polling: 50 }); };
+  const settled = async () => { await loaded(); await page.waitForFunction(() => !germanyTravelTimes.state.places.length || (germanyTravelTimes.isComplete() && !germanyTravelTimes.isCombining()), null, { timeout: hasFiles ? 120000 : 600000, polling: 50 }); };
+  // On a site without ready-made results the lists are calculated: that takes longer, and is then no fault.
+  const hasFiles = Boolean(JSON.parse(fs.readFileSync(path.join(siteFolder, "manifest.json"), "utf8")).prestored), fits = (calculations) => calculations === 0 || !hasFiles;
   const openFresh = async (fragment) => { await page.goto("about:blank"); await page.goto(address + fragment); };
   const look = () => page.evaluate(() => ({ places: germanyTravelTimes.state.places.length, direction: germanyTravelTimes.state.direction, kindOfDay: germanyTravelTimes.state.kindOfDay, ticketMode: germanyTravelTimes.state.ticketMode,
     daypart: germanyTravelTimes.state.activeDaypart, calculations: germanyTravelTimes.calculations.state.finishedCount, values: Boolean(germanyTravelTimes.allValues()), hash: location.hash, chosen: document.querySelector("#listSelect").selectedOptions[0].textContent,
@@ -1129,8 +1138,9 @@ async function runLinks(sizeName, browser) {
   await openFresh(fragment); await settled();
   const opened = await look();
   check("link: an address that names a ready-made list opens it on a first visit, with the view it names and without a calculation",
-    opened.places === 8 && opened.direction === "to" && opened.kindOfDay === "saturday" && opened.ticketMode === "all" && opened.daypart === 2 && opened.calculations === 0 && opened.values && opened.chosen.startsWith("ESN East") && opened.hash === fragment,
+    opened.places === 8 && opened.direction === "to" && opened.kindOfDay === "saturday" && opened.ticketMode === "all" && opened.daypart === 2 && fits(opened.calculations) && opened.values && opened.chosen.startsWith("ESN East") && opened.hash === fragment,
     JSON.stringify(opened) + "; " + ((Date.now() - started) / 1000).toFixed(1) + " s from opening the address to the picture");
+  if (!hasFiles) await page.waitForFunction(() => germanyTravelTimes.allKept(), null, { timeout: 120000 });      // then the kept result is there for the reload
   await page.reload(); await settled();
   const reloaded = await look();
   check("link: after a reload the list, the view and the address are the same", reloaded.places === 8 && reloaded.hash === fragment && reloaded.direction === "to" && reloaded.daypart === 2 && reloaded.calculations === 0, JSON.stringify(reloaded));
@@ -1160,12 +1170,12 @@ async function runLinks(sizeName, browser) {
   answer = true;
   await page.evaluate(() => { location.hash = "#list=esn-germany"; });
   await page.waitForFunction(() => germanyTravelTimes.state.places.length === 49, null, { timeout: 20000 });
-  await settled();
+  if (hasFiles) await settled();       // without files 47 places would be calculated: many minutes
   const pasted = await look();
   check("link: a link put into the open page's address opens that list (short name esn-germany), in the standard view where the link names none", pasted.places === 49 && pasted.direction === "from" && pasted.kindOfDay === "weekday" && pasted.daypart === -1 && pasted.hash === "#list=esn-germany", JSON.stringify({ places: pasted.places, hash: pasted.hash, chosen: pasted.chosen, dialogs: dialogs.length }));
 
   // An unknown name: the page as it was, with a note.
-  await openFresh("#list=no-such-list"); await settled();
+  await openFresh("#list=no-such-list"); await (hasFiles ? settled() : loaded());
   const unknown = await look();
   check("link: an unknown list name leaves the page as it was and says so in a note", unknown.places === 49 && /does not have/.test(unknown.note) && unknown.hash === "#list=esn-germany", unknown.note + " (address part now \"" + unknown.hash + "\")");
   // No trial is running: "trials" in the address shows nothing, and the parts of earlier trials are ignored and taken out
@@ -1177,7 +1187,7 @@ async function runLinks(sizeName, browser) {
   await openFresh("#list=esn-east&tiles=today"); await settled();
   const afterTrials = await trialLook();
   check("trials: with no trial running, \"trials\" in the address shows no section, the parts of earlier trials (tiles, strength, lines) open the normal page, and the list part still opens the list from its file",
-    !withoutTrials.shown && !withTrials.shown && withTrials.strength === 0.68 && withTrials.set === "mixed" && withTrials.places === 8 && withTrials.calculations === 0 && withTrials.hash === "#list=esn-east&trials=1" && withTrials.link === address + "#list=esn-east"
+    !withoutTrials.shown && !withTrials.shown && withTrials.strength === 0.68 && withTrials.set === "mixed" && withTrials.places === 8 && fits(withTrials.calculations) && withTrials.hash === "#list=esn-east&trials=1" && withTrials.link === address + "#list=esn-east"
       && !afterTrials.shown && afterTrials.set === "mixed" && afterTrials.places === 8 && afterTrials.hash === "#list=esn-east",
     JSON.stringify({ withoutTrials, withTrials, afterTrials }));
   check("link: no script errors on the page", pageErrors.length === 0, pageErrors.join(" | "));
@@ -1377,7 +1387,7 @@ async function runOrder(sizeName, browser) {
   const words = process.argv.slice(2), isQuick = words.includes("quick") || words.includes("order") || words.includes("links") || words.includes("tiles"), sizeNames = ["laptop", "phone"].filter((name) => !words.some((word) => word in SIZES) || words.includes(name));
   fs.mkdirSync(screenshotFolder, { recursive: true });
   checkFiles();
-  const server = spawn("python3", ["-m", "http.server", String(port), "--bind", "127.0.0.1"], { cwd: siteFolder, stdio: "ignore" });
+  const server = await serve(siteFolder);
   await new Promise((resolve) => setTimeout(resolve, 1200));
   let failure = null;
   // Each size has a browser of its own, so that the memory figures stay apart, and both run at the same time.

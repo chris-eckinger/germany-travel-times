@@ -118,7 +118,7 @@ print(f"stations {station_count:,} | snapped to the network {int(snapped.sum()):
 
 # Detour: real path distance divided by straight-line distance.
 def describe(label, straight, path):
-    if not len(path):                       # no train stations (Iceland)
+    if not len(path):                       # Cyprus has no train station
         print(f"  {label:<46} none")
         return
     ratio = path / straight

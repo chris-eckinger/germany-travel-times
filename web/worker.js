@@ -6,7 +6,9 @@
 //
 // Messages in:   { type: "start", kindOfDay, ticketMode, engineFile, stationsFile, footpathsFile, tableFiles: [yesterday, today, tomorrow], tiles,
 //                  countries, tableKinds }                                    countries: null, or the countries in use besides Germany (countries.js); tableKinds: the kinds of day of tableFiles
-//                { type: "calculate", identifier, tile, direction, stages, pauseBeforeTheRest }
+//                { type: "tiles", tiles, countries }                          other tiles from now on (a country got its small ones); timetable and stations stay
+//                { type: "calculate", identifier, tile, direction, stages, pauseBeforeTheRest, onlyTiles }
+//                    onlyTiles (optional): the numbers of the tiles that are wanted; the result then holds these alone, in their order.
 //                    direction: "to" or "from". stages (optional): [{ tiles: numbers of tiles }, ...], worked out first, in
 //                    this order (the tiles the visitor is looking at; a sample of the whole map); each is sent ahead as a
 //                    "partial", then the rest follows. pauseBeforeTheRest (optional, for the checks): milliseconds to
@@ -26,7 +28,7 @@ const NEVER = 0x3fffffff, DAY_SECONDS = 86400, CLOCK_LIMIT = 262144, HOURS = 24;
 const TO_PLACE = 0, FROM_PLACE = 1, EXACT_RULE = 0, LONGEST_ACCESS_LIST = 4096;
 const EARTH_RADIUS_METRES = 6371008.8;
 
-let engine = null, tiles = null, room = null, endPause = null, countries = null, canonicalStations = null;
+let engine = null, ticketMode = "all", tiles = null, room = null, endPause = null, countries = null, canonicalStations = null;
 
 const report = (message, transfer) => self.postMessage(message, transfer || []);
 
@@ -98,7 +100,7 @@ async function loadTable(file, earliestDeparture, departureLimit, ticketMode) {
 async function start(message) {
   const started = performance.now();
   noteUsualSpeed(message.usualSpeed); onTrickling((isTrickling) => report({ type: "trickling", isTrickling }));
-  tiles = message.tiles; countries = message.countries || null;
+  tiles = message.tiles; countries = message.countries || null; ticketMode = message.ticketMode;
   report({ type: "loading", text: "Loading the engine" });
   engine = (await WebAssembly.instantiate(await fetchDataFile(message.engineFile), {})).instance.exports;
 
@@ -128,11 +130,7 @@ async function start(message) {
 
   // Room for the place's access list and for one step of tiles. Taken before the first calculation, as the engine asks.
   const step = settings.tilesPerEvaluationStep;
-  let mostEntries = 0;
-  for (let first = 0; first < tiles.count; first += step) {
-    const end = Math.min(first + step, tiles.count);
-    mostEntries = Math.max(mostEntries, tiles.accessOffsets[end] - tiles.accessOffsets[first]);
-  }
+  const mostEntries = Math.max(mostEntriesOfStep(), LONGEST_ACCESS_LIST);
   room = { placeStations: allocate(4 * LONGEST_ACCESS_LIST), placeSeconds: allocate(4 * LONGEST_ACCESS_LIST),
     mostEntries, offsets: allocate(4 * (step + 1)), directWalk: allocate(4 * step), minutes: allocate(2 * HOURS * step),
     stations: allocate(4 * mostEntries), seconds: allocate(4 * mostEntries) };
@@ -154,13 +152,66 @@ async function start(message) {
   report({ type: "ready", loadSeconds: (performance.now() - started) / 1000, memoryBytes: engine.memory_bytes() });
 }
 
+// The most entries of access lists in one step of tiles.
+function mostEntriesOfStep() {
+  const step = settings.tilesPerEvaluationStep;
+  let most = 0;
+  for (let first = 0; first < tiles.count; first += step) most = Math.max(most, tiles.accessOffsets[Math.min(first + step, tiles.count)] - tiles.accessOffsets[first]);
+  return most;
+}
+// Other tiles for the calculations to come. The room in the engine stays as it is: steps whose lists do not fit are cut (calculate).
+async function changeTiles(message) {
+  tiles = message.tiles; countries = message.countries;
+  if (ticketMode === "deutschlandticket") await addTicketLists(tiles, countries, canonicalStations);
+}
+
 // Walking seconds straight from the place to every tile of one step: straight line times the detour factor at walking
 // speed. A walk of 24 hours or more can never win against the cap, so it is passed as "none".
 // chosen: a list of tile numbers, of which those from position first on are meant; without it the tiles first, first + 1, ...
+// Where no tile is there is open water (or a country that is switched off). A walk straight to a tile does not count when it crosses
+// more than settings.widestGapOnFootMetres without tiles. For now only where the place or the tile lies outside Germany: Germany's
+// ready-made results are calculated without this rule (TECHNICAL-NOTES 14.3).
+// Worked out once per place: the tiles within a day's walk are drawn into a grid, and rays go out from the place in all directions,
+// each until it has met no tile for longer than allowed. A tile counts when the ray in its direction gets that far.
+let gaps = null;
+function lookForGaps(placeTile) {
+  if (gaps && gaps.placeTile === placeTile && gaps.tiles === tiles) return gaps;
+  const cell = 125, reach = DAY_SECONDS * settings.walkingKilometresPerHour / 3.6 / settings.directWalkDetourFactor, half = Math.ceil(reach / cell) + 3, width = 2 * half + 1;
+  const metresPerUnit = Math.PI / 180e7 * EARTH_RADIUS_METRES, { latitudeE7, longitudeE7, isSmall } = tiles;
+  const latitudeOfPlace = latitudeE7[placeTile], longitudeOfPlace = longitudeE7[placeTile], eastPerUnit = metresPerUnit * Math.cos(latitudeOfPlace * Math.PI / 180e7);
+  const covered = new Uint8Array(width * width), furthest = (half - 3) * cell;
+  let hasForeign = placeTile >= tiles.homeCount;
+  for (let tile = 0; tile < tiles.count; tile++) {
+    const north = (latitudeE7[tile] - latitudeOfPlace) * metresPerUnit;
+    if (north > furthest || north < -furthest) continue;
+    const east = (longitudeE7[tile] - longitudeOfPlace) * eastPerUnit;
+    if (east > furthest || east < -furthest) continue;
+    if (tile >= tiles.homeCount) hasForeign = true;
+    const radius = isSmall[tile] ? 200 : 530, column = east / cell + half, row = north / cell + half, cells = radius / cell;       // circles that nearly reach the corners, so that land shows no holes
+    covered[Math.round(row) * width + Math.round(column)] = 1;
+    for (let y = Math.ceil(row - cells); y <= row + cells; y++) for (let x = Math.ceil(column - cells); x <= column + cells; x++) if ((x - column) ** 2 + (y - row) ** 2 <= cells * cells) covered[y * width + x] = 1;
+  }
+  gaps = { placeTile, tiles, reached: null, rays: 0, metresPerUnit, eastPerUnit };
+  if (!hasForeign) return gaps;
+  const step = cell / 2, rays = Math.ceil(2 * Math.PI * furthest / cell), reached = new Float32Array(rays);
+  for (let ray = 0; ray < rays; ray++) {
+    const angle = 2 * Math.PI * ray / rays, x = Math.cos(angle) / cell, y = Math.sin(angle) / cell;
+    let last = 0;
+    for (let distance = step; distance <= furthest; distance += step) {
+      if (covered[Math.round(half + distance * y) * width + Math.round(half + distance * x)]) last = distance;
+      else if (distance - last > settings.widestGapOnFootMetres) break;
+    }
+    reached[ray] = last;
+  }
+  gaps.reached = reached; gaps.rays = rays;
+  return gaps;
+}
+
 function fillDirectWalk(placeTile, first, count, chosen) {
   const toRadians = Math.PI / 180e7, metresPerSecond = settings.walkingKilometresPerHour / 3.6;
   const placeLatitude = tiles.latitudeE7[placeTile] * toRadians, placeLongitude = tiles.longitudeE7[placeTile] * toRadians, placeCosine = Math.cos(placeLatitude);
   const directWalk = new Int32Array(engine.memory.buffer, room.directWalk, count);
+  const { reached, rays, metresPerUnit, eastPerUnit } = countries ? lookForGaps(placeTile) : { reached: null };
   for (let index = 0; index < count; index++) {
     const tile = chosen ? chosen[first + index] : first + index;
     const latitude = tiles.latitudeE7[tile] * toRadians, longitude = tiles.longitudeE7[tile] * toRadians;
@@ -168,6 +219,11 @@ function fillDirectWalk(placeTile, first, count, chosen) {
     const metres = 2 * EARTH_RADIUS_METRES * Math.asin(Math.sqrt(sineLatitude * sineLatitude + placeCosine * Math.cos(latitude) * sineLongitude * sineLongitude));
     const seconds = Math.ceil(metres * settings.directWalkDetourFactor / metresPerSecond);
     directWalk[index] = seconds < DAY_SECONDS ? seconds : NEVER;
+    if (reached && seconds < DAY_SECONDS && (tile >= tiles.homeCount || placeTile >= tiles.homeCount)) {
+      const north = (tiles.latitudeE7[tile] - tiles.latitudeE7[placeTile]) * metresPerUnit, east = (tiles.longitudeE7[tile] - tiles.longitudeE7[placeTile]) * eastPerUnit;
+      const ray = Math.round((Math.atan2(north, east) / (2 * Math.PI) + 1) * rays) % rays;
+      if (Math.hypot(north, east) > reached[ray] + 530) directWalk[index] = NEVER;                  // the middle of a tile may lie a little behind its edge
+    }
   }
 }
 
@@ -211,8 +267,15 @@ async function calculate(message) {
   if (scanned < 0) throw new Error(scanned === -1 ? "The device has too little memory for this calculation" : "The calculation could not be started (" + scanned + ")");
   const searchSeconds = (performance.now() - searchStarted) / 1000;
 
+  const tilesStarted = performance.now();
+  if (message.onlyTiles) {
+    const minutes = new Uint16Array(message.onlyTiles.length * HOURS);
+    evaluateChosen(tile, message.onlyTiles, minutes, (done) => report({ type: "progress", identifier, step: "tiles", fraction: done / message.onlyTiles.length }));
+    report({ type: "result", identifier, minutes, searchSeconds, tilesSeconds: (performance.now() - tilesStarted) / 1000, memoryBytes: engine.memory_bytes() }, [minutes.buffer]);
+    return;
+  }
   // 2. Door to door for every tile, by the exact rule, in steps so that the engine needs little extra room.
-  const tilesStarted = performance.now(), minutes = new Uint16Array(tiles.count * HOURS), step = settings.tilesPerEvaluationStep;
+  const minutes = new Uint16Array(tiles.count * HOURS), step = settings.tilesPerEvaluationStep;
   // What the page asks for first, in stages (the tiles in view; one tile of every coarser hexagon as a preview of the
   // whole map), is worked out and sent ahead stage by stage. The tiles of a small stage are simply done once more in
   // the pass over all tiles below: that costs their share of a second. After a large stage only the other tiles are
@@ -229,6 +292,7 @@ async function calculate(message) {
     report({ type: "partial", identifier, stage: number, tiles: stage.tiles, minutes: ahead, seconds: (performance.now() - calculationStarted) / 1000 }, [ahead.buffer]);
     if (number === 0 && message.pauseBeforeTheRest > 0) await new Promise((resolve) => { endPause = resolve; setTimeout(resolve, message.pauseBeforeTheRest); });
   }
+  if (!isDone && mostEntriesOfStep() > room.mostEntries) isDone = new Uint8Array(tiles.count);        // tiles changed since the start: the steps have to be cut to the room
   if (isDone) {
     let restCount = 0, doneCount = 0;
     for (let other = 0; other < tiles.count; other++) if (!isDone[other]) restCount++;
@@ -255,13 +319,15 @@ async function calculate(message) {
   report({ type: "result", identifier, minutes, searchSeconds, tilesSeconds, memoryBytes: engine.memory_bytes() }, [minutes.buffer]);
 }
 
-self.onmessage = async (event) => {
-  const message = event.data;
+// One message after the other, in their order; only "continue" is for the calculation under way.
+let earlier = Promise.resolve();
+self.onmessage = (event) => { if (event.data.type === "continue") { if (endPause) endPause(); } else earlier = earlier.then(() => handle(event.data)); };
+async function handle(message) {
   try {
     if (message.type === "start") await start(message);
+    else if (message.type === "tiles") await changeTiles(message);
     else if (message.type === "calculate") await calculate(message);
-    else if (message.type === "continue" && endPause) endPause();
   } catch (error) {
     report({ type: "failed", identifier: message.identifier, text: String((error && error.message) || error) });
   }
-};
+}
