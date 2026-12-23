@@ -75,7 +75,9 @@ The session on genetics and web search adds up the times of all places *per stat
 | ... corrected with every 64th tile exact | 95.5% | 95.5% |
 | ... corrected with every 16th tile exact | 96.8% | 96.9% |
 
-"Exact" was the mean of all 49 in both columns; with 12 places, those tiles would have to come from the 12, which are themselves a little off. That chain was not run.
+"Exact" was the mean of all 49 in both columns, and these two rows count only the tiles that were not exact.
+
+**The whole chain** (`chain.py`), where the corrected tiles too come only from the 12 places, all 20,000 tiles counted: 96.0% with every 16th tile worked out (mean error 4.0 min, 99% within 20, largest 79), 94.7% with every 64th. Working out every tile from the 12 places gives 97.5% on the same tiles (mean 2.5, largest 9). So the station sums save tile steps and cost 1.5 points and larger single errors. The time of the chain was not measured.
 
 **How to spread a correction.** Weather models spread it along the flow, not by distance alone. Tried with every 16th tile exact, counting only the others: along the tile list 95.7%, from the 6 nearest tiles 96.7%, the same with tiles of the same best station counting 8 times 96.8%. So the step from the list to the map brings most of it.
 
