@@ -1,0 +1,13 @@
+// Where the timetables have known gaps, in at most one sentence per country, and where the Deutschlandticket counts at all.
+// A country with gaps keeps its values. The page shows this only in the trial "everywhere" (settings.js) so far.
+// Sources: countries/<country>.md and the notes in countries.json. A country without an entry has no gap we know of.
+export const KNOWN_GAPS = {
+  belgium: "Most high-speed trains between Brussels, Paris and London are missing.",
+  cyprus: "Buses in the northern part and private airport shuttles are missing.",
+  estonia: "Some small ferries are missing.",
+  iceland: "Only the buses of Strætó, Reykjanesbær and Akureyri are in; ferries, flights and other coaches are missing.",
+  ireland: "Trains within Northern Ireland are missing.",
+  latvia: "City transport is missing in eight cities, Daugavpils and Liepāja among them.",
+  slovakia: "Regional buses are missing, and city transport outside Bratislava and Prešov.",
+};
+export const TICKET_COUNTRIES = ["czechia", "denmark", "germany", "luxembourg", "netherlands"];

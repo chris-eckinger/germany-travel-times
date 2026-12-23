@@ -14,7 +14,8 @@ const SIZES = {
 };
 // main: a point in the country; near: a German city with trains to it; minutes: between which values the trip main -> near may
 // lie over the day (weekday, overall); inside: a second point of the country; coveredWithTicket: whether D-Ticket reaches main from near;
-// tooFarWithTicket: main is not covered and more than a day's walk from the last covered station, so nothing around it is reached.
+// tooFarWithTicket: main is not covered and more than a day's walk from the last covered station, so nothing around it may have a value.
+// far: without any station of the ticket. empty: the measured share of tiles beyond the 24 hours from near, plus about two hundredths (Sweden 0.463, Norway 0.664); 0.01 where nothing is named.
 const COUNTRIES = {
   luxembourg: { name: "Luxembourg", main: [49.6000, 6.1343, "Luxembourg Gare"], near: [49.7567, 6.6518, "Trier Hbf"], minutes: [55, 110], inside: [49.4960, 5.9850, "Esch-sur-Alzette"], search: "Luxembourg", coveredWithTicket: true },
   netherlands: { name: "the Netherlands", main: [51.9849, 5.9012, "Arnhem Centraal"], near: [51.8343, 6.2542, "Emmerich"], minutes: [30, 90], inside: [52.0894, 5.1101, "Utrecht Centraal"], search: "Arnhem", coveredWithTicket: true },
@@ -22,17 +23,21 @@ const COUNTRIES = {
     // Bornholm is reached by a ferry from Ystad in Sweden, and the Danish timetable has no train to Ystad
     unreachable: { name: "Bornholm", south: 54.9, west: 14.5, north: 55.4, east: 15.3 } },
   belgium: { name: "Belgium", main: [50.6246, 5.5666, "Liège-Guillemins"], near: [50.7678, 6.0912, "Aachen Hbf"], minutes: [50, 130], inside: [50.8455, 4.3571, "Bruxelles Central"], search: "Liège", coveredWithTicket: false },
-  czechia: { name: "Czechia", main: [50.0830, 14.4353, "Praha hlavní nádraží"], near: [51.0403, 13.7320, "Dresden Hbf"], minutes: [130, 260], inside: [49.1908, 16.6128, "Brno hlavní nádraží"], search: "Praha", coveredWithTicket: false, tooFarWithTicket: true },
+  czechia: { name: "Czechia", main: [50.0830, 14.4353, "Praha hlavní nádraží"], near: [51.0403, 13.7320, "Dresden Hbf"], minutes: [130, 260], inside: [49.1908, 16.6128, "Brno hlavní nádraží"], search: "Praha", coveredWithTicket: false, tooFarWithTicket: true, coveredAbroad: [[50.8553, 14.8459, "Hrádek nad Nisou"], [50.9115, 14.6183, "Varnsdorf"], [50.4915, 13.0316, "Vejprty"]] },
   slovakia: { name: "Slovakia", main: [48.1585, 17.1065, "Bratislava hlavná stanica"], near: [51.0403, 13.7320, "Dresden Hbf"], minutes: [380, 720], inside: [48.7227, 21.2680, "Košice"], search: "Bratislava", coveredWithTicket: false, tooFarWithTicket: true },
-  switzerland: { name: "Switzerland and Liechtenstein", main: [47.3779, 8.5403, "Zürich HB"], near: [47.7586, 8.8404, "Singen (Hohentwiel)"], minutes: [45, 160], inside: [46.9490, 7.4391, "Bern"], search: "Zürich HB", coveredWithTicket: false },
+  slovenia: { name: "Slovenia", main: [46.0581, 14.5058, "Ljubljana"], near: [47.8500, 12.1190, "Rosenheim"], minutes: [250, 1200], inside: [46.5625, 15.6577, "Maribor"], search: "Ljubljana", coveredWithTicket: false, tooFarWithTicket: true },
+  switzerland: { name: "Switzerland", main: [47.3779, 8.5403, "Zürich HB"], near: [47.7586, 8.8404, "Singen (Hohentwiel)"], minutes: [45, 160], inside: [46.9490, 7.4391, "Bern"], search: "Zürich HB", coveredWithTicket: false },
   // Countries without a link: nothing goes there from Germany. minutes: main to inside; the page's values of main are compared with the native program's.
   ireland: { name: "Ireland and Northern Ireland", apart: true, main: [53.3466, -6.2930, "Dublin Heuston"], near: [49.7567, 6.6518, "Trier Hbf"], inside: [51.9018, -8.4582, "Cork Kent"], minutes: [170, 300], search: "Dublin" },
   finland: { name: "Finland", apart: true, main: [60.1719, 24.9414, "Helsinki"], near: [49.7567, 6.6518, "Trier Hbf"], inside: [61.4983, 23.7736, "Tampere"], minutes: [110, 210], search: "Helsinki" },
   estonia: { name: "Estonia", apart: true, main: [59.4400, 24.7370, "Tallinn"], near: [49.7567, 6.6518, "Trier Hbf"], inside: [58.3737, 26.7070, "Tartu"], minutes: [130, 330], search: "Tallinn" },
   latvia: { name: "Latvia", apart: true, main: [56.9470, 24.1200, "Rīga"], near: [49.7567, 6.6518, "Trier Hbf"], inside: [55.8720, 26.5270, "Daugavpils"], minutes: [190, 450], search: "Riga" },
   cyprus: { name: "Cyprus", apart: true, main: [35.1725, 33.3617, "Nicosia Solomou"], near: [49.7567, 6.6518, "Trier Hbf"], inside: [34.6786, 33.0413, "Limassol"], minutes: [70, 260], search: "Nicosia" },
-  sweden: { name: "Sweden", apart: true, main: [59.3303, 18.0586, "Stockholm C"], near: [49.7567, 6.6518, "Trier Hbf"], inside: [59.8580, 17.6460, "Uppsala C"], minutes: [45, 200], search: "Stockholm" },
-  norway: { name: "Norway", apart: true, main: [59.9110, 10.7530, "Oslo S"], near: [49.7567, 6.6518, "Trier Hbf"], inside: [59.7400, 10.2040, "Drammen"], minutes: [40, 180], search: "Oslo" },
+// Germany with Sweden alone: the German file has the trains to København, the Swedish one those from there
+  lithuania: { name: "Lithuania", apart: true, main: [54.6705, 25.2846, "Vilnius"], near: [49.7567, 6.6518, "Trier Hbf"], inside: [54.8867, 23.9306, "Kaunas"], minutes: [60, 200], search: "Vilnius" },
+  "south-tyrol-trentino": { name: "South Tyrol and Trentino", apart: true, main: [46.4966, 11.3584, "Bozen / Bolzano"], near: [49.7567, 6.6518, "Trier Hbf"], inside: [46.0722, 11.1194, "Trento"], minutes: [35, 130], search: "Bozen" },
+  sweden: { name: "Sweden", main: [55.6090, 13.0007, "Malmö C"], near: [53.5530, 10.0067, "Hamburg Hbf"], inside: [59.3303, 18.0586, "Stockholm C"], minutes: [330, 800], search: "Malmö", coveredWithTicket: false, far: true, empty: 0.48 },
+  norway: { name: "Norway", main: [59.9110, 10.7530, "Oslo S"], near: [53.5530, 10.0067, "Hamburg Hbf"], inside: [59.7400, 10.2040, "Drammen"], minutes: [800, 1430], search: "Oslo", coveredWithTicket: false, far: true, empty: 0.68 },
   iceland: { name: "Iceland", apart: true, main: [64.1440, -21.9410, "Reykjavík"], near: [49.7567, 6.6518, "Trier Hbf"], inside: [63.9990, -22.5580, "Keflavík"], minutes: [40, 300], search: "Reykjav" },
 };
 const country = process.argv[2], facts = COUNTRIES[country], onlySize = process.argv[3];
@@ -64,7 +69,7 @@ async function runSize(size, browser) {
   page.on("dialog", (dialog) => dialog.accept());
   page.on("request", (request) => requested.push(new URL(request.url()).pathname));
   await context.route("https://photon.komoot.io/**", (route) => route.fulfill({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify({ type: "FeatureCollection", features: [
-    { type: "Feature", geometry: { type: "Point", coordinates: [facts.main[1], facts.main[0]] }, properties: { name: facts.main[2], countrycode: { luxembourg: "LU", netherlands: "NL", denmark: "DK", belgium: "BE", czechia: "CZ", slovakia: "SK", ireland: "IE", finland: "FI", estonia: "EE", latvia: "LV", cyprus: "CY", sweden: "SE", norway: "NO" }[country] } }] }) }));
+    { type: "Feature", geometry: { type: "Point", coordinates: [facts.main[1], facts.main[0]] }, properties: { name: facts.main[2], countrycode: { luxembourg: "LU", netherlands: "NL", denmark: "DK", belgium: "BE", czechia: "CZ", slovakia: "SK", slovenia: "SI", lithuania: "LT", "south-tyrol-trentino": "IT", ireland: "IE", finland: "FI", estonia: "EE", latvia: "LV", cyprus: "CY", sweden: "SE", norway: "NO" }[country] } }] }) }));
   const openPanel = async () => { if (size === "phone" && await page.evaluate(() => document.getElementById("panel").classList.contains("collapsed"))) { await page.tap("#panelHeader"); await page.waitForTimeout(300); } };
   const closePanel = async () => { if (size === "phone" && !(await page.evaluate(() => document.getElementById("panel").classList.contains("collapsed")))) { await page.tap("#panelHeader"); await page.waitForTimeout(300); } };
   const restart = async (action) => { await Promise.all([page.waitForNavigation({ timeout: 60000 }), action()]); await ready(page); };
@@ -99,7 +104,7 @@ async function runSize(size, browser) {
     return [without, known, tiles.count - tiles.homeCount];
   }, facts.unreachable);
   if (facts.apart) check("the country's tiles are shown as without a connection, and the page says why", without === abroadCount && (await text(page, "#countriesNote")).includes("not connected with the other countries yet"), `${without} of ${abroadCount}; ${await text(page, "#countriesNote")}`);
-  else check("the country's tiles have travel times", without < abroadCount / 100, `${without} of ${abroadCount} without a connection${facts.unreachable ? `, and ${known} on ${facts.unreachable.name}` : ""}`);
+  else check("the country's tiles have travel times", without < abroadCount * (facts.empty || 0.01), `${without} of ${abroadCount} without a connection${facts.unreachable ? `, and ${known} on ${facts.unreachable.name}` : ""}`);
   const there = await valueAt(page, facts.main), inside = await valueAt(page, facts.inside);
   if (!facts.apart) check(`${facts.near[2]} to ${facts.main[2]} is plausible`, there > facts.minutes[0] && there < facts.minutes[1], `${there && there.toFixed(1)} min; ${facts.inside[2]} ${inside && inside.toFixed(1)} min`);
   const outerText = await page.evaluate(() => document.getElementById("aboutText").textContent + document.getElementById("creditsText").textContent + document.querySelector(".maplibregl-ctrl-attrib").textContent);
@@ -127,7 +132,15 @@ async function runSize(size, browser) {
   if (!facts.apart) check("D-Ticket only counts the covered way across the border", facts.coveredWithTicket ? mean < facts.minutes[1] * 2.5 : mean > facts.minutes[1], mean.toFixed(1) + " min on average over the hours");
   // Within about 15 km of the covered station every tile has a value: abroad the walk to a covered station counts however far it is.
   const around = await page.evaluate(([at, along]) => { const { tiles } = germanyTravelTimes; let count = 0, without = 0; for (let tile = tiles.homeCount; tile < tiles.count; tile++) if (Math.hypot(tiles.latitudeE7[tile] / 1e7 - at, (tiles.longitudeE7[tile] / 1e7 - along) * 0.6) < 0.13) { count++; const value = germanyTravelTimes.valueOfTile(tile); if (value !== value) without++; } return [count, without]; }, facts.main);
-  if (!facts.apart && !facts.tooFarWithTicket) check("D-Ticket only reaches the tiles around a covered station on foot", around[0] > 100 && around[1] < around[0] / 100, `${around[1]} of ${around[0]} without a value`);
+  if (facts.coveredAbroad && size === "laptop") {                   // from the German place alone: the other one is out of reach. A phone does not keep the hours of any tile.
+    const germanPlace = await page.evaluate(([at, along]) => germanyTravelTimes.state.places.findIndex(({ point }) => Math.abs(point[0] / 1e7 - at) < 0.02 && Math.abs(point[1] / 1e7 - along) < 0.02), facts.near);
+    for (const [at, along, name] of facts.coveredAbroad) {
+      const reached = await page.evaluate(([place, at, along]) => { const tile = germanyTravelTimes.tileAt(at, along); germanyTravelTimes.calculations.watched.tile = tile; return Array.from(germanyTravelTimes.hourlyMinutes(place, tile) || []); }, [germanPlace, at, along]);
+      check(`D-Ticket only reaches ${name}`, reached.length === 24 && reached.every((minutes) => minutes > 0 && minutes < 1440), reached.map(Math.round).join(" "));
+    }
+  }
+  if (facts.far || facts.tooFarWithTicket) check("D-Ticket only reaches nothing there", around[0] > 100 && around[1] === around[0], `${around[1]} of ${around[0]} without a value`);
+  else if (!facts.apart) check("D-Ticket only reaches the tiles around a covered station on foot", around[0] > 100 && around[1] < around[0] / 100, `${around[1]} of ${around[0]} without a value`);
   await page.click("#ticketSwitch button[data-value=all]"); await complete(page);
 
   // --- a second visit ---

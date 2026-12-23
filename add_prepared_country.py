@@ -50,11 +50,12 @@ def main():
     present = {"germany", country, *site["countries"]}
 
     def same_country(name, what):
-        """The stations and days of a country a link or group was built on are the ones in the site."""
+        """The days of a country a link or group was built on are the ones in the site. They hold its station numbers. Its stations file may
+        differ: the change times of stations abroad depend on the countries it was packaged with (package_countries.py)."""
         if name in ("germany", country):
             return
         there, here = site["countries"][name], prepared["countries"].get(name)
-        if not here or files_in(here["days"]) | files_in(here["stations"]) != files_in(there["days"]) | files_in(there["stations"]):
+        if not here or files_in(here["days"]) != files_in(there["days"]) or here["stations"]["count"] != there["stations"]["count"]:
             sys.exit(f"STOPPED: {what} was built for other files of {name} than the site has. Join them again (build_country.sh) and prepare it again.")
 
     def usable(joined, what):

@@ -1,0 +1,61 @@
+#!/bin/bash
+# Builds Estonia, Latvia, Lithuania or Finland standing alone, from the raw files to country-data/<country>/.
+#
+#   countries/finland-baltics/build.sh <country> [timetable|tiles|walking|pack] ...      without a step: all of them, in this order
+# Only a build from cleared sources goes to country-data/ (CLEARED_ONLY=1 where a country has others too); a build with any
+# source that is not cleared stays in data/<country>/package-complete, because this repository is public.
+#
+# Needs the programs of the published branch (tried on 5ab3ea4: walking/connect_stops.py, pack_own_tables.py with the whole outline),
+# Needs data/sources (the files named in sources.json), data/<country>/raw/openstreetmap.osm.pbf and kontur_population.gpkg.
+# The OpenStreetMap file may cover more than the country (the three Baltic states share one): walks then also use paths across
+# the border. CLEARED_ONLY=1 leaves out the timetable files whose licence is not settled.
+set -euo pipefail
+cd "$(dirname "$0")/../.."
+country=$1; shift
+steps=${*:-timetable tiles walking pack}
+here=countries/finland-baltics; data=data/$country; work=$data/work
+setting() { python3 -I -c "import json; value=json.load(open('countries.json'))['neighbours']['$country']; print($1)"; }
+relation=$(setting "value['outline_relation']")
+jobs=()
+mkdir -p "$work/tmp" "$data/built" "$data/tiles"
+
+for step in $steps; do
+  echo "== $country: $step"
+  case $step in
+    timetable)
+      python3 -I $here/merge_sources.py "$country" data/sources "$work/feed.duckdb" ${CLEARED_ONLY:+--cleared-only}
+      python3 -I prep/prepare_country.py "$country" "$work/feed.duckdb"
+      python3 -I prep/select_service_days.py "$work/feed.duckdb" "$work/tmp" $(setting "' '.join(f'{kind}={day}' for kind, day in value['days'].items())")
+      python3 -I $here/drop_doubles.py "$work/feed.duckdb"
+      python3 -I $here/german_clock.py "$work/feed.duckdb"
+      python3 -I prep/build_stations.py "$work/feed.duckdb" "$work/tmp" "$data/built"
+      python3 -I prep/build_change_times.py "$work/timetable.zip" "$work/feed.duckdb" "$data/built/change-times.bin"
+      python3 -I prep/set_change_times.py "$country" "$work/feed.duckdb" "$data/built" "$data/built/change-times.bin" ;;
+    tiles)       # the walking graph, the outline, the tiles in both sizes with their residents, without open water
+      [ -e "$work/walk_graph/outline_relation_$relation.json" ] || walking/target/release/extract_walk_graph "$data/raw/openstreetmap.osm.pbf" "$work/walk_graph" "$relation"
+      python3 -I walking/make_tiles.py germany "$work/walk_graph" "$relation" "$work/tiles_coarse.bin" "$work/land.geojson" "$work/outline.geojson"
+      : > "$work/no_tiles.bin"
+      python3 -I walking/make_country_tiles.py "$work/tiles_coarse.bin" "$work/no_tiles.bin" "$data/raw/kontur_population.gpkg" 20 "$work/tiles" "$work/outline.geojson"
+      python3 -I walking/leave_out_water.py "$data/raw/openstreetmap.osm.pbf" "$work/walk_graph" "$work/land.geojson" "$work/tiles" "$work/tiles_on_land" "$data/built/stations.raw.bin" ;;
+    walking)
+      python3 -I walking/make_station_input.py stations "$data/built/stations.raw.bin" "$work/own_stations.bin"
+      rm -rf "$work/walk"
+      # stops on land more than 500 m from the path network get a link of their own (needs scipy); the Baltic states share one network
+      case $country in estonia|latvia|lithuania) lands="data/estonia data/latvia data/lithuania" ;; *) lands=$data ;; esac
+      python3 -I $here/land_around.py "$work/land_around.geojson" $(printf '%s/work/land.geojson ' $lands)
+      python3 -I walking/connect_stops.py "$work/walk_graph" "$work/own_stations.bin" "$work/land_around.geojson" "$work/connected_graph"
+      ${WALKING_TOOL:-walking/target/release/build_walking_tables} "$work/connected_graph" "$work/tiles_on_land/tiles.bin" "$work/own_stations.bin" "$work/walk" --island-component-nodes 10
+      python3 -I walking/check_tables.py "$work/walk" "$work/own_stations.bin" ;;
+    pack)        # the four kinds of day need the outline, so they come after the tiles
+      for kind in weekday friday saturday sunday; do
+        python3 -I prep/build_service_day.py "$work/feed.duckdb" "$work/tmp" $kind "$data/built" "$country" "$country=$work/land.geojson" > "$work/day-$kind.log" 2>&1 &
+        jobs[${#jobs[@]}]=$!
+      done
+      for job in "${jobs[@]}"; do wait "$job"; done
+      cat "$work"/day-*.log
+      ports=$(python3 -I -c "import json; print(' '.join(f'{a},{b}' for a, b in json.load(open('$here/sources.json'))['$country']['ports'].values()))")
+      python3 -I walking/border_strip.py pack "$work/walk_graph" "$work/land.geojson" "$work/border-strip.bin" $ports
+      python3 -I $here/pack.py "$country" "$data" ;;
+    *) echo "unknown step $step"; exit 1 ;;
+  esac
+done

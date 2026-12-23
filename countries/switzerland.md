@@ -1,4 +1,6 @@
-# Switzerland and Liechtenstein: the data
+# Switzerland: the data
+
+**Liechtenstein is not on the map yet.** Its stops and lines are in the timetable, its outline, tiles and paths are not: the OpenStreetMap extract of Switzerland cuts it off in the east, so its border does not close and the north has no paths. The step `tiles` stops for that reason until an extract that holds all of it is merged into `openstreetmap.osm.pbf`. Then `outline_relation` becomes "51701+1155955"; until then it is 51701 alone.
 
 Prepared completely, **not published**. Files fetched on 23 December 2026.
 
@@ -19,7 +21,7 @@ Until the answer is there, only scripts and notes are in the repository: no time
 |---|---|---|
 | Timetable 2027, all operators of Switzerland and Liechtenstein, 13 December 2026 to 11 December 2027, version of 19 December 2026 | https://data.opentransportdata.swiss/en/dataset/timetable-2027-gtfs2020 | see above |
 | Residents per 100 m, end of 2025, Federal Statistical Office (STATPOP) | https://data.geo.admin.ch, collection `ch.bfs.statistik-bevoelkerung_haushalte` | open use, source must be named |
-| Residents of Liechtenstein | Kontur Population | CC BY 4.0 |
+| Residents of Liechtenstein (not used until it is on the map) | Kontur Population | CC BY 4.0 |
 | Walking paths, outline, lakes | OpenStreetMap, https://download.openstreetmap.fr/extracts/europe/switzerland-latest.osm.pbf | ODbL |
 | Heights every 30 m | Copernicus GLO-30, https://copernicus-dem-30m.s3.amazonaws.com (N45 to N48, E005 to E011) | free of charge, with the two sentences below |
 

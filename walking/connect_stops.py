@@ -1,6 +1,6 @@
 """Joins stops on the mainland that lie far from the path network to it. Run before build_walking_tables.
 
-  python3 -I walking/connect_stops.py <walk graph folder> <stations input> <land.geojson> <output graph folder>
+  python3 -I walking/connect_stops.py <walk graph folder> <stations input> <land.geojson>[,<land.geojson>...] <output graph folder>
 
 build_walking_tables ties a stop to a path only within 500 m, and only to a piece of the network with at least 1,000 nodes. Some stops
 are farther away, because the road beside them is not open to walkers in the map (Limerick Junction and Edgeworthstown among them), and
@@ -27,8 +27,9 @@ _, piece = connected_components(csr_matrix((np.ones(len(targets), np.int8), targ
 large = np.flatnonzero((np.bincount(piece)[piece] >= LARGE) & (np.abs(nodes[:, 0].astype(np.int64)) <= 900_000_000))
 large = large[np.argsort(nodes[large, 0], kind="stable")]
 latitudes = nodes[large, 0] / 1e7
-land = shapely.from_geojson(json.dumps(json.load(open(land_path))["geometry"]))
-shapely.prepare(land)
+lands = [shapely.from_geojson(json.dumps(json.load(open(path))["geometry"])) for path in land_path.split(",")]
+for land in lands:
+    shapely.prepare(land)
 found = []
 for number, (latitude, longitude, _) in enumerate(stations.tolist()):
     margin = FARTHEST_METRES / 111195
@@ -40,7 +41,7 @@ for number, (latitude, longitude, _) in enumerate(stations.tolist()):
     if not SNAP_METRES * 0.99 < metres[best] <= FARTHEST_METRES:
         continue
     line = shapely.LineString([(longitude, latitude), (nodes[near[best], 1] / 1e7, nodes[near[best], 0] / 1e7)])
-    if land.contains(line):
+    if any(land.contains(line) for land in lands):
         found.append((number, int(near[best]), metres[best]))
 # the new nodes go to the end; every link is stored from both ends
 new = np.array([[round(stations["latitude"][number] * 1e7), round(stations["longitude"][number] * 1e7)] for number, _, _ in found], dtype="<i4").reshape(-1, 2)
