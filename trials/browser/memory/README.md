@@ -62,8 +62,10 @@ Phone mode, Paris, Lyon and Berlin, WebKit, highest memory of the page's process
 | All read once (`kept-read-at-once.patch`) | 20-24 s | 1.85-1.96 GB |
 | 20 bundles of 32 pieces a search, the last 12 held in each worker (3 runs) | 59-66 s | 1.71-2.12 GB |
 | All read once, unpacked by our own code in one buffer that is used again (3 runs) | 22-25 s | 1.85-1.96 GB |
+| Bundles of 32 in map order, the last 24 held (2 runs) | 31-32 s | 1.79 and 1.94 GB |
+| Bundles of 64 in today's order, the last 24 held (2 runs) | 23-26 s | 1.96 and 2.09 GB |
 
-*Why bundles do not help:* neighbours on the map lie far apart in the list, so each bundle was read 7 to 9 times, and a read takes about 0.2 s whatever its size. *Why the memory stays high* is open: neither the packed pieces (68 MB for three places) nor what unpacking leaves behind explains it.
+*Why the first bundles were slow:* neighbours on the map lie far apart in the list, so each bundle was read 7 to 9 times, and a read takes about 0.2 s whatever its size. Map order (a curve that fills the plane) cures that: by calculation from the recorded order of requests 57 reads instead of 680. It needs no new stored form, since the bundles can be put together at reading time. But the memory stays high in every fast way, so the simplest one, reading all at once, remains the candidate. *Why the memory stays high* is open: neither the packed pieces (68 MB for three places) nor what unpacking leaves behind explains it.
 
 ## The first visit with Paris in view (4fb4a0823a)
 
@@ -78,7 +80,15 @@ One place, phone mode, highest memory of every 2 s, typical run: 0.9 GB at the s
 | Packing: one region at a time per worker; no `Blob`; one buffer used again | 1.87-1.98, no reliable gain |
 | WebKit told that the device has 512 MB instead of 1.5 GB | 1.90 and 1.93, so it is not waste waiting to be cleared |
 
-The peak comes from packing all times at the end. The tiles session found the same on its own and packs in portions, giving back the raw times as it goes; that is the way that gets built. The two search engines are not the cause here: 101 and 66 MB (one run). The plateau of 1.6-1.7 GB before the end stays unexplained; an empty map takes about 0.7 of it.
+The peak comes from packing all times at the end. The tiles session found the same on its own and packs in portions, giving back the raw times as it goes; that is the way that gets built. The two search engines are not the cause here: 101 and 66 MB (one run). Of the plateau of 1.6-1.7 GB before the end, the page without any place already takes 1.14-1.18 GB (peak 1.19-1.23), with 789,924 coarse tiles of all Europe loaded.
+
+| Without any place, phone mode, one run each | At screen sharpness 3 | At sharpness 1 |
+|---|---|---|
+| Empty page | 0.27 GB | 0.13 GB |
+| Map library with a plain background | 0.43 GB | 0.22 GB |
+| Our page | 1.21 GB | 0.79 GB |
+
+So about 0.4 GB depends on the number of pixels. Here software draws them inside the page's process; how much of that an iPhone counts towards the page is not known. The other 0.8 GB does not depend on the pixels, and most of it is our page's own (tiles, street map, code).
 
 These figures leave out WebKit's network process, which holds what is kept as `Blob`s.
 
