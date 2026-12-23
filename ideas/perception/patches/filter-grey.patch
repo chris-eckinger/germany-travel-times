@@ -1,0 +1,43 @@
+diff --git a/web/main.js b/web/main.js
+index 5011afa4..1cb3a6fc 100644
+--- a/web/main.js
++++ b/web/main.js
+@@ -239,7 +239,7 @@ let lastPaintEnd = 0, lastPaintMilliseconds = 0;
+ function drawHexagons(evenIfUnmoved, whileMoving) {
+   if (!regionMap) return;
+   const start = performance.now();
+-  if (!regionMap.paint({ colours: SHOWN_COLOURS, waitingNumber: NOT_YET_NUMBER }, evenIfUnmoved, whileMoving)) return;
++  if (!regionMap.paint({ colours: SHOWN_COLOURS, waitingNumber: state.places.length && filterInForce() ? SHOWN_COLOURS.length - 1 : NOT_YET_NUMBER }, evenIfUnmoved, whileMoving)) return;
+   drawn = regionMap.drawn(); lastPaintEnd = performance.now(); lastPaintMilliseconds = lastPaintEnd - start;
+   if (!whileMoving) renderLegend();
+ }
+@@ -265,7 +265,7 @@ function filterInForce() {
+   return choices.find((choice) => choice >= state.filterMinutes);
+ }
+ // The colours behind the numbers: the scale, "> 24 h", the grey beyond the filter, "not calculated yet", the steps of a comparison.
+-const SHOWN_COLOURS = [...ALL_COLOURS, settings.filterRestColour, settings.notCalculatedYetColour, ...COMPARE_COLOURS];
++const SHOWN_COLOURS = [...ALL_COLOURS, settings.filterRestColour, settings.notCalculatedYetColour, ...COMPARE_COLOURS, settings.notYetWithFilterColour];
+ const timeText = (minutes) => (minutes >= 60 && minutes % 60 === 0 ? minutes / 60 + " h" : minutesText(minutes));
+ // While the map moves, called once per frame before the map is drawn, so that new tiles stand in that same frame: with a pause twice as
+ // long as the last painting took, except when the view has left the painted picture.
+@@ -309,7 +309,7 @@ function renderLegend() {
+   }
+   const parts = [nightCounts() ? "Average travel time from door to door, with walking and waiting, nights included. A journey by day is often shorter." : "Average travel time from door to door, with walking and waiting."];
+   if (longestShown()) parts.unshift("Each tile shows the time of whoever travels longest.");
+-  if (filterInForce()) parts.unshift("<b>Within " + timeText(filterInForce()) + ".</b> <span class=\"swatch\" style=\"background:" + settings.filterRestColour + "\"></span> everything beyond.");
++  if (filterInForce()) parts.unshift("<b>Within " + timeText(filterInForce()) + ".</b> <span class=\"swatch\" style=\"background:" + settings.filterRestColour + "\"></span> everything beyond." + (drawn && drawn.coloured < drawn.count ? " <span class=\"swatch\" style=\"background:" + settings.notYetWithFilterColour + "\"></span> not calculated yet." : ""));
+   if (countedJobs.length < wanted) parts.push("So far " + countedJobs.length + " of " + wanted + " places are in.");
+   note.innerHTML = parts.join(" ");
+ }
+diff --git a/web/settings.js b/web/settings.js
+index b017740c..2543e74c 100644
+--- a/web/settings.js
++++ b/web/settings.js
+@@ -60,6 +60,7 @@ export const settings = {
+   // The stops of the filter slider: every "every" minutes up to "upTo" minutes.
+   filterFineSteps: [{ upTo: 60, every: 1 }, { upTo: 180, every: 5 }, { upTo: 360, every: 15 }, { upTo: 1440, every: 60 }],
+   notCalculatedYetColour: "#d3d2cc",                 // the tiles while the first result is still being calculated
++  notYetWithFilterColour: "#a9adb5",                 // the same while a filter is on: the pale one cannot be told from filterRestColour there
+   largestCanvasSide: 2048,                           // pixels of the picture the hexagons are painted on
+   firstView: { centre: [10.4, 51.2], zoom: 5.3 },
+   germanyBounds: [[5.5, 47.0], [15.5, 55.3]],

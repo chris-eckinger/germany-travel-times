@@ -16,6 +16,7 @@ Working note, 23 December 2026. `SPEC.md` ranks above it. Nothing here is on the
 | 7 | **Start with the region already on the workbench** (workshops: avoid refitting) | method | about 4%, near the noise | too little |
 | 10 | **The bar, not the metronome:** say whether a journey repeats every hour (section 8) | inspiration, became a measure | stops with the same average time and number of journeys differ widely: "always at :52" or no pattern | suggestion for the owner |
 | 11 | **Tuning:** judge differences as ratios (section 9) | inspiration, became a measure | the colour scale already fits; "Where is it quicker than here?" is too coarse within 30 minutes of the place | small suggestion |
+| 12 | **The spectator completes the picture:** with the filter on, an unfinished map looked finished (section 10) | inspiration, found a fault | two greys nearly alike, about 11 s on a slow line | small patch ready |
 | 5 | **Fewer, larger beats** (conductor) | inspiration | no difference | dropped |
 
 All times: cloud computer with 4 cores, browser without a window, files from the same computer. So no real network, no phone, no visitors. How something *feels* was not measured anywhere here.
@@ -296,6 +297,20 @@ Published trial data, 14 countries, Mon-Thu, headless Chromium, 4 cores. "As now
 
 **Limits.** The 31% come from choosing a route on a screen, not from choosing a home. Whether 5 minutes read better has not been tried with people.
 
+## 10. A half-finished map that looks finished
+
+**Where it comes from.** Stage magic: whoever sees the beginning completes the rest in the mind ([Binet 1894](https://fr.wikisource.org/wiki/La_Psychologie_de_la_Prestidigitation)). So: can an unfinished map be taken for the whole?
+
+**Yes, with the filter "within ..." on.** Tiles beyond the filter and tiles not calculated yet have almost the same grey: a colour difference of 1.5 (CIE 1976, at the map's opacity; about 2.3 is usually given as just noticeable). Frankfurt within 2 hours, phone size, 4 Mbit/s, state for the launch: for about 11 seconds the way towards Fulda is missing, and on the map nothing tells it from a finished one. Only the line at the bottom says "Calculating".
+
+![Before, with the patch, finished](perception/filter-grey.png)
+
+Left: today, unfinished. Middle: the same moment with the patch. Right: finished.
+
+**Repair** (`perception/patches/filter-grey.patch`, for 527a2ae1, also on top of `first-colours.patch`): while a filter is on, tiles not calculated yet get a darker, bluish grey, and the note under the legend names it as long as any are in view. Without a filter the pale grey stays, as the owner wished it. The finished map is the same, pixel for pixel.
+
+**Limits.** One place, one size, one run each; the shade is my choice; not looked at in other browsers. How long it lasts depends on the line: on a fast one it is short.
+
 ## Reading map
 
 | Branch | State | Gave |
@@ -318,7 +333,7 @@ Published trial data, 14 countries, Mon-Thu, headless Chromium, 4 cores. "As now
 | Stage magic | [Kuhn and others 2014](https://doi.org/10.3389/fpsyg.2014.01392), first half of the full text: one of the strongest means is to do the work before the effect begins or after it has ended; attention drops right after a climax | idea 1 is the first; packing and preparing once the picture stands is the second, and the page does it already. The rest is deception and does not fit our rule |
 | Changes too slow to see | [Simons, Franconeri and Reimer 2000](https://doi.org/10.1068/p3104), abstract: a change that comes gradually is often missed, even without any interruption | when the colours change their meaning (other direction, other day), the map must not fade from one to the other. It switches at once already, which is right |
 | How long people think public transport takes | [Van Exel and Rietveld 2010](https://doi.org/10.5198/jtlu.v2i3.15), abstract, drivers around Amsterdam: they put it at 2.3 times the car journey; about half of the difference was misjudged. Against it: [Kickner, thesis on Karlsruhe](https://trid.trb.org/View/964098), German, search excerpt of the summary only: could not confirm that drivers overestimate public transport | the studies disagree, so nothing to claim on the page |
-| Stage magic, French, 1894 | [Binet, La psychologie de la prestidigitation](https://fr.wikisource.org/wiki/La_Psychologie_de_la_Prestidigitation), read through a summary of the full text: whoever sees the beginning of an action completes the rest in the mind; what looks insignificant is not noticed | a warning for honesty: a half-coloured map can be taken for the whole, and a small note about missing data for nothing. "Not calculated yet" must differ clearly from "no connection"; the page has a colour of its own for each |
+| Stage magic, French, 1894 | [Binet, La psychologie de la prestidigitation](https://fr.wikisource.org/wiki/La_Psychologie_de_la_Prestidigitation), read through a summary of the full text: whoever sees the beginning of an action completes the rest in the mind; what looks insignificant is not noticed | a warning for honesty: a half-coloured map can be taken for the whole, and a small note about missing data for nothing. Led to section 10 |
 | Endings in music | [Svanås-Hoh and others 2023](https://doi.org/10.1037/aca0000474), abstract, 123 people: the verdict on a recital of six pieces followed the average of the pieces, not the strongest moment and the end | fits showing an average over the day; it is about music, not journeys |
 | Sound and picture coding | first look | idea 4 failed; order by gain per effort still open |
 | Time perception | [Wearden and others 2007](https://doi.org/10.1037/0096-1523.33.3.716), abstract: a tone seems longer than an empty gap of the same length; the gap is judged at about 55 to 65% of it | short laboratory intervals with sounds, not a wait at a map. Still a warning: a busy animation does not by itself make a short wait feel shorter. Nothing to build |
