@@ -10,7 +10,7 @@ import { createCalculations, isPhoneDevice } from "./calculations.js";
 import { openResultStore, dataVersionOf, shortHash, listKeyOf } from "./storage.js";
 import { decodeSums } from "./compact.js";
 import { decodeListFile, isListFile } from "./listfile.js";
-import { createMapView, CREDITS } from "./mapview.js";
+import { createMapView, CREDITS, GERMAN_CREDITS } from "./mapview.js";
 import { search, loadStations } from "./search.js";
 
 const element = (identifier) => document.getElementById(identifier);
@@ -1340,7 +1340,13 @@ function dateText(yyyymmdd) {
   return date.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 }
 const linkText = (source) => "<a href=\"" + escapeText(source.url) + "\" target=\"_blank\" rel=\"noopener\">" + escapeText(source.publisher) + "</a>, <a href=\"" + escapeText(source.licence_url) + "\" target=\"_blank\" rel=\"noopener\">" + escapeText(source.licence) + "</a>";
-const countryCredits = () => (countries ? countries.keys.map((key) => { const country = countryIndex.countries[key]; return " · " + escapeText(country.name) + ": timetable " + linkText(country.timetable) + ", residents " + linkText(country.residents_source); }).join("") : "");
+// The credits: what holds for the whole map, then every country in use, Germany among them, in alphabetical order.
+function allCredits() {
+  const ofCountries = [["Germany", GERMAN_CREDITS], ...(countries ? countries.keys : []).map((key) => { const country = countryIndex.countries[key]; return [country.name.replace(/^the /, "The "), "timetable " + linkText(country.timetable) + ", residents " + linkText(country.residents_source)]; })];
+  const sortName = ([name]) => name.replace(/^The /, "");
+  ofCountries.sort((first, second) => sortName(first).localeCompare(sortName(second), "en"));
+  return CREDITS + ofCountries.map(([name, text]) => "<br><b>" + escapeText(name) + "</b>: " + text).join("");
+}
 // The part about each country in use: its days and what is special there.
 function aboutCountries() {
   if (!countries) return "";
@@ -1359,7 +1365,7 @@ function renderAbout() {
     "for example a tourist railway, a ferry or a stretch abroad that the ticket does not cover.<br><br>" + aboutCountries() +
     "Everything is calculated on this device, except the prestored lists: their results were calculated the same way when the site was built and are downloaded ready-made. " +
     "To keep them small they are rounded: nearly all values keep their colour, but some are a few minutes off, and a single hour of a very long journey can be up to about a quarter of an hour off. Everything the page keeps in this browser of your own places and lists is packed with a tolerance of about " + (0.5 + settings.keptSumToleranceMinutes).toLocaleString("en") + " minutes (" + Math.round(settings.keptSumToleranceShare * 100) + "% for long times). Your places and lists are kept in this browser only and are never sent anywhere; so are the results of the calculations, which are kept in this browser's storage so that the next visit starts faster (the Calculations section says how much and can delete them). The address search sends what you type to the search service; the background map is loaded from the map service.";
-  element("creditsText").innerHTML = "<b>Credits.</b> " + CREDITS + countryCredits() + " · Background map: OpenFreeMap © OpenMapTiles, data from OpenStreetMap · Libraries: MapLibre GL JS (BSD 3-Clause), h3-js (Apache 2.0).";
+  element("creditsText").innerHTML = "<b>Credits.</b> Background map: OpenFreeMap © OpenMapTiles, data from OpenStreetMap · Libraries: MapLibre GL JS (BSD 3-Clause), h3-js (Apache 2.0) · " + allCredits();
 }
 
 function showStartNote(text, isFailure) {
@@ -1401,6 +1407,7 @@ async function start() {
   element("panelHeader").onclick = () => { const collapsed = element("panel").classList.toggle("collapsed"); element("panelHeader").setAttribute("aria-expanded", String(!collapsed)); };
   element("selectionClose").onclick = () => { state.selection = null; renderSelection(); };
   element("addPlaceButton").onclick = addSelectionAsPlace;
+  element("creditsButton").onclick = () => mapView.openCredits();
   renderStatus();
 
   mapView = createMapView("map", {
@@ -1442,7 +1449,7 @@ async function start() {
         const next = describeCountries(countryIndex, countries.keys, manifest, (key) => fineAtStart.has(key) || lacking.has(key));
         tiles = (await refineCountryTiles(tiles, countries, next, canonicalStations, () => {})).tiles; countries = next;
       }
-      mapView.showCredits(countryCredits());
+      mapView.showCredits(allCredits());
     } catch (error) {
       const keys = countries.keys;
       markFineBusy(false); countries = canonicalStations = null; markFineBusy(true);

@@ -5,9 +5,9 @@ import { settings } from "./settings.js";
 const maplibregl = globalThis.maplibregl;
 const EMPTY = { type: "FeatureCollection", features: [] };
 const PLAIN_STYLE = { version: 8, sources: {}, layers: [{ id: "plain-background", type: "background", paint: { "background-color": "#f3f2ee" } }] };
-export const CREDITS = "Timetable: <a href=\"https://www.delfi.de\" target=\"_blank\" rel=\"noopener\">DELFI e.V.</a>, provided by <a href=\"https://gtfs.de\" target=\"_blank\" rel=\"noopener\">gtfs.de</a>, <a href=\"https://creativecommons.org/licenses/by/4.0/\" target=\"_blank\" rel=\"noopener\">CC BY 4.0</a> · " +
-  "Walking paths: © <a href=\"https://www.openstreetmap.org/copyright\" target=\"_blank\" rel=\"noopener\">OpenStreetMap contributors</a> · " +
-  "Population: Statistische Ämter des Bundes und der Länder, Zensus 2022, <a href=\"https://www.govdata.de/dl-de/by-2-0\" target=\"_blank\" rel=\"noopener\">dl-de/by-2-0</a> · " +
+// What holds for the whole map, and Germany's own sources; those of the other countries come from countries.json (main.js: allCredits).
+export const GERMAN_CREDITS = "timetable <a href=\"https://www.delfi.de\" target=\"_blank\" rel=\"noopener\">DELFI e.V.</a>, provided by <a href=\"https://gtfs.de\" target=\"_blank\" rel=\"noopener\">gtfs.de</a>, <a href=\"https://creativecommons.org/licenses/by/4.0/\" target=\"_blank\" rel=\"noopener\">CC BY 4.0</a>, residents Statistische Ämter des Bundes und der Länder, Zensus 2022, <a href=\"https://www.govdata.de/dl-de/by-2-0\" target=\"_blank\" rel=\"noopener\">dl-de/by-2-0</a>";
+export const CREDITS = "Walking paths: © <a href=\"https://www.openstreetmap.org/copyright\" target=\"_blank\" rel=\"noopener\">OpenStreetMap contributors</a> · " +
   "Search: <a href=\"https://photon.komoot.io\" target=\"_blank\" rel=\"noopener\">Photon by komoot</a>";
 
 // handlers: { onSelect(latitude, longitude), onPoint(latitude, longitude, x, y), onPointLeft(), onMoved(), onBackground(isAvailable) }
@@ -18,8 +18,9 @@ export function createMapView(container, handlers) {
   map.keyboard.disableRotation();
   let creditsControl = null;
   const foldCredits = () => { const box = map.getContainer().querySelector(".maplibregl-ctrl-attrib"); if (box) { box.classList.remove("maplibregl-compact-show"); box.removeAttribute("open"); } };
-  const showCredits = (more) => { if (creditsControl) map.removeControl(creditsControl); creditsControl = new maplibregl.AttributionControl({ compact: window.innerWidth < 700, customAttribution: CREDITS + more }); map.addControl(creditsControl, "bottom-right"); if (window.innerWidth < 700) foldCredits(); };
-  showCredits("");
+  // The full credits stay folded behind the "i" button at every size, or they would cover the map; the legend carries a short line that is always in view.
+  const showCredits = (credits) => { if (creditsControl) map.removeControl(creditsControl); creditsControl = new maplibregl.AttributionControl({ compact: true, customAttribution: credits }); map.addControl(creditsControl, "bottom-right"); foldCredits(); };
+  showCredits(CREDITS + " · Germany: " + GERMAN_CREDITS);
   map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
   map.addControl(new maplibregl.ScaleControl({ unit: "metric" }), "bottom-right");
   let selectionData = EMPTY, placeOutlineData = EMPTY, markerColour = settings.markerColour;
@@ -57,9 +58,7 @@ export function createMapView(container, handlers) {
   }
   map.on("style.load", addOwnLayers);
   map.on("load", addOwnLayers);
-  // On a phone the full credits would cover a third of the map: they start folded behind the "i" button, and a short
-  // credits line stays visible in the legend.
-  if (window.innerWidth < 700) map.once("load", foldCredits);
+  map.once("load", foldCredits);
 
   // The background map. The page works without it, so a failure only switches the note on.
   (async () => {
@@ -82,7 +81,8 @@ export function createMapView(container, handlers) {
 
   return {
     map,
-    showCredits,                                       // more: what other countries add to the credits of the map
+    showCredits,                                       // the whole text of the credits
+    openCredits() { const box = map.getContainer().querySelector(".maplibregl-ctrl-attrib"); if (!box) return; box.classList.add("maplibregl-compact-show"); box.setAttribute("open", ""); const button = box.querySelector(".maplibregl-ctrl-attrib-button"); if (button) button.focus(); },
     // The box to fill with hexagons: the visible part of the map and a margin around it, so that small moves need no redraw.
     box(marginShare) {
       const bounds = map.getBounds(), width = bounds.getEast() - bounds.getWest(), height = bounds.getNorth() - bounds.getSouth();
