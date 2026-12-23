@@ -41,6 +41,7 @@ walking/missing_stops.sh <built folder> <walk graph folder> <tiles.bin> <plain t
 - A stop without a way on the path map is left out, and so is a walk of 18 hours or more. So no new walk leads over the sea.
 - **No place is favoured:** the measure below uses places that chose nothing, and the remedy works about as well there.
 - Nothing is taken out. The useless walks go afterwards, with `trials/useless-walks/`.
+- **The same options:** `WALK_OPTIONS` names those of the run "own" that decide where a tile joins the paths (`--island-component-nodes 10`). The script stops when a tile joins elsewhere than in the tables; before, tiles of small islands got walks from the mainland.
 - In `build_country.sh` it belongs after the run "own" and before `link_walking.py finish`, with the graph of the run "own". The walks across a border are not looked at.
 - Added walks have the kind 64 in `access_kind`.
 

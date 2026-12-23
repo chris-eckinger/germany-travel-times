@@ -77,8 +77,8 @@ Made with `walking/walks_by_line.sh` (branch `claude/research-reader`, b704f7d) 
 
 ## Walks with the missing stops, 23 December 2026
 
-Made with `walking/missing_stops.sh` (10 rounds) after `walks_by_line.sh`, on the same path network and tiles.
+Made with `walking/missing_stops.sh` (10 rounds) after `walks_by_line.sh`, on the same path network and tiles. With `WALK_OPTIONS="--island-component-nodes 10"`: a first run without it joined tiles of small islands to the mainland and was thrown away; the script now stops in that case.
 
-- **Residents 10 minutes or more too slow** for an average place: 30,300 before the step, 12,700 after; for at least one of 12 places 246,000 and 36,000.
-- 413,260 walks became 458,288, the footpaths stay; 2.28 MB became 2.38 MB.
+- **Residents 10 minutes or more too slow** for an average place: 30,400 before the step, 13,100 after; for at least one of 12 places 247,000 and 42,000.
+- 413,260 walks became 456,265, the footpaths stay; 2.28 MB became 2.38 MB.
 - **Against the published version:** 12 random places, Thursday and Sunday, both directions: no tile is slower. No earlier walk is lost.

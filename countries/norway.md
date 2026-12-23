@@ -140,10 +140,9 @@ Some places are linked to the rest of the country on other weekdays only. `line_
 
 ## Walks with the missing stops, 23 December 2026
 
-Made with `walking/walks_by_line.sh` and `walking/missing_stops.sh` (10 rounds) on the same path network and tiles, then `pack_own_tables.py`, then `keep_earlier_walks.py`.
+Made with `walking/walks_by_line.sh` and `walking/missing_stops.sh` (10 rounds) on the same path network and tiles, then `pack_own_tables.py`, then `keep_earlier_walks.py`. With `WALK_OPTIONS="--island-component-nodes 10"`: a first run without it joined tiles of small islands to the mainland and was thrown away; the script now stops in that case.
 
-- **Residents 10 minutes or more too slow** for an average place: 164,000 before the step, 53,000 after; for at least one of 12 places 1,083,000 and 321,000.
-- 5,507,494 walks became 6,299,813, footpaths 105,472 became 105,478; the tile files 19.9 MB became 21.8 MB.
-- **Against the published version:** 10 random places, Thursday and Sunday, both directions: no tile is slower. 6,059 earlier walks were put back; 7 walks that came out longer keep the earlier time.
-- **Checked:** 25 added walks at random, calculated again on the path network by a separate program: all equal to a few seconds.
-- **`check_tables.py` reports "a 'beyond' entry is not among the nearest few":** at 330 tiles the step adds a stop nearer than one the first search chose (382 walks). There a tile or a stop touches two separate pieces of the path network. Harmless, but `missing_stops.sh` ends with an error.
+- **Residents 10 minutes or more too slow** for an average place: 149,000 before the step, 28,000 after; for at least one of 12 places 1,014,000 and 235,000.
+- 5,507,494 walks became 6,274,319, footpaths 105,472 became 105,478; the tile files 19.9 MB became 21.8 MB.
+- **Against the published version:** 10 random places, Thursday and Sunday, both directions: no tile is slower. 6,067 earlier walks were put back, none is longer.
+- **Checked:** `check_tables.py` finds no problem, and every tile joins the paths where it does in the first tables.
