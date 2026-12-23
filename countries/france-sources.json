@@ -99,7 +99,14 @@
   "decided": "2026-12-23",
   "offered_under": "Open Database Licence 1.0",
   "kept_back": {
-   "full": "Paris (Licence Mobilités, not accepted yet) and files without a stated licence"
+   "full": "mixes ODbL and Licence Mobilités in one set of files, and holds files without a stated licence"
+  },
+  "additional_sets": {
+   "paris-lyon": {
+    "decided": "2026-12-23",
+    "timetables": "Licence Mobilités",
+    "walks": "Open Database Licence 1.0, files of their own"
+   }
   }
  }
 }

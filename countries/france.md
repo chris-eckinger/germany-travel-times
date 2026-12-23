@@ -14,9 +14,32 @@ Values stay everywhere: where a bus is missing, a time is an upper limit.
 | odbl | and ODbL | 275,721 | 279,157 | 181,135 | 72,505 | 66% |
 | full | and Paris (Licence Mobilités) and files without a stated licence | 419,494 | 423,868 | 274,586 | 134,580 | 100% |
 
-**"odbl" is in `country-data/france/`** since 23 December 2026, by the owner's decision; "publication" in `france-sources.json` says so, and the packing script refuses every other version there. "full" stays back: the Licence Mobilités of Paris is not accepted yet, and a few files state no licence.
+**"odbl" is in `country-data/france/`** since 23 December 2026, by the owner's decision; "publication" in `france-sources.json` says so, and the packing script refuses every other version there. "full" stays back: it mixes ODbL and Licence Mobilités in one set of files, and a few of its files state no licence.
 
 **Licence notice for the published data:** The walking tables and the joined timetables are derived databases, offered under the [Open Database Licence 1.0](https://opendatacommons.org/licenses/odbl/1-0/). They contain data © OpenStreetMap contributors (ODbL) and timetables of the publishers listed below under "Files used" (Licence Ouverte or ODbL as stated there, with the dates given there), available at [transport.data.gouv.fr](https://transport.data.gouv.fr/).
+
+## Additional set: Paris and Lyon
+
+`country-data/france/set-paris-lyon/`, published since 23 December 2026 by the owner's decision, beside France's own files and never joined with them; only the visitor's browser brings the two together.
+
+**Licences.** Timetable files: Mobility Data Licence (Licence Mobilités); `walks-*.bin` and `footpaths.bin`: ODbL 1.0, © OpenStreetMap contributors. The site has to show, with links to both the database and the licence: "Contains information from [Réseaux urbains et interurbains d'Île-de-France Mobilités (IDFM)](https://transport.data.gouv.fr/datasets/reseau-urbain-et-interurbain-dile-de-france-mobilites), currently made available under the terms of the [Mobility Data Licence](https://data.grandlyon.com/portail/fr/assets/licences/Licence_mobilites_V_02_2021_EN.pdf)." and the same for [Réseau urbain TCL](https://transport.data.gouv.fr/datasets/horaires-theoriques-du-reseau-transports-en-commun-lyonnais). It also shows the dates (5.7), the data are refreshed with every timetable round (5.7), and the scripts that change the data stay public (5.8 b).
+
+**File format** (containers of `prep/README.md`):
+
+1. `stations.bin`: as a country's, with numbers of its own from 0.
+2. `service-day-<weekday|friday|saturday|sunday>.bin`: as a neighbour's, plus `trip_source` (u8 per trip): the position in `sources` of `set.json`, 0 Paris, 1 Lyon.
+3. `walks-coarse.bin`, `walks-split.bin`: `tiles` (u32, rising, only tiles with a walk), `access_offsets` (u32, tiles + 1), `access_stations` (i32, the set's numbers), `access_seconds` (u16, below 65535).
+4. A tile's number is its position in France's group "coarse" or "split", counted through the parts of `tiles/tiles.json` from 0.
+5. A walk is listed when the stop is within 800 m, or nearer than France's own third stop on a kind of day, or nearer than its nearest train station. No straight lines, none of 18.2 hours or more.
+6. `footpaths.bin`: walks between two stops of the set, as a country's.
+7. `set.json`: key, name, sources with notices, source of the walks, notes.
+8. `built_for` in it: the content hashes of France's tile parts. If France's tiles change, the set has to be built again.
+9. Walks between a stop of the set and one of France are worked out in the browser, in a straight line x 1.25.
+10. The switch is "additional_sets" in France's entry of `countries.json`.
+
+**How to undo it.** Everything: take the name out of "additional_sets" and delete the folder. Only the walks: delete `walks-*.bin` and `footpaths.bin` and let the browser work the walks out in a straight line; the page needs that way built first.
+
+**Build:** `VERSION=paris ./build_france.sh timetable days check set` (after France's own walks). Lyon's file has to be fetched with an account; it goes to `data/france/raw/feeds/65812/feed.zip`.
 
 ## Gaps
 
@@ -24,7 +47,7 @@ Departures within 6 km of the city centre, Monday to Thursday, all trains, trams
 
 - **Complete in all versions:** Marseille, Nice, Nantes, Strasbourg, Bordeaux, Lille, Toulon, Dijon, Clermont-Ferrand, Tours, Orléans, Amiens, Metz, Reims, Mulhouse, Rouen, Caen, Brest, Besançon, Pau, Avignon, Perpignan (without the SNCF trains in "open").
 - **From "odbl" on:** Toulouse, Rennes, Montpellier, Grenoble, Angers, Limoges, Poitiers, and the SNCF trains.
-- **Only in the full version:** Paris (722,000 departures): metro, RER, trams and buses. The published version has only the SNCF trains there.
+- **Only in the full version:** Paris (722,000 departures): metro, RER, trams and buses. In the published version they come from the additional set.
 - **Missing in the full version too, only trains and coaches there:** Lyon (see "For the owner"), Nîmes, Valence, Arras, Belfort, Valenciennes, Douai, Montbéliard, Antibes, Le Puy, Compiègne, Morlaix, Saumur, Montluçon, Orange. **Corsica** has nothing in Ajaccio and Bastia, and no Corsican trains.
 - The cause is mostly the server static.data.gouv.fr, which reset every connection on 22 December (about 200 files, list below; many of them are contained in the regional files). `prep/france_download.py` asks only for what is missing; run it again on another day, then the steps from "timetable" on. A second try shortly after midnight on 23 December, three files with pauses, was reset as well: 207 files of this server are still missing.
 
@@ -79,7 +102,7 @@ Read on 22 December 2026.
 - Purpose, 5.2: use must fit the public mobility strategy, first of all more public transport. A transit map does. In case of a dispute there is a written notice and at least three working days to put it right.
 - Other licences, 5.5 a and e: only the licence itself, a later version, or one that a named body has declared compatible. No such declaration for ODbL was found. 5.6 a allows an *aggregation* of databases in which each keeps its own licence, so Paris as a file of its own beside the rest is safer than one joined file.
 - **One joined set of files with Paris cannot be published.** ODbL 4.4 lets a database derived from an ODbL one be used in public "only under the terms of" ODbL and forbids adding contents that do not fit it; the Licence Mobilités asks for its own terms (5.5), and no declaration of compatibility between the two was found. The files of "full" (stations, days, change times, walks) mix both. So Paris is built alone: `VERSION=paris` makes stations, days, change times and a timetable from the Paris file only. Side by side the two are an aggregation (5.6 a) and a "Collective Database" (ODbL 4.5 a); only the visitor's browser brings them together.
-- Open point: the walks to the Paris stops are measured on OpenStreetMap paths (ODbL). 5.6 d limits the sharing duty to "information of the same nature", which walking times are not, so offering that table under ODbL looks possible. This is our reading, not legal advice.
+- The walks from tiles to the stops of Paris and Lyon are measured on OpenStreetMap paths (ODbL). 5.6 d limits the sharing duty to "information of the same nature", which walking times are not. Decided by the owner on 23 December 2026: they are published in files of their own under ODbL, holding only our tile numbers, our stop numbers and seconds. This is our reading, not legal advice.
 - End, 11.1 and 11.4: a breach ends the licence at once; it comes back within 30 days after the breach stops. No fine is named.
 - Notice, 5.4: 'Contains information from NAME OF ORIGINAL DATABASE, currently made available under the terms of the "Mobility Data Licence"', with links to both.
 
@@ -544,11 +567,8 @@ The last column counts the published version; "–" means that the file is not i
    - We name every publisher and the licence on the site; the list in this file is enough.
    - Our joined timetable and the files made from it are offered to everybody under the same licence, ODbL, and the site says where to get them.
    - If we correct a timetable or add missing lines to it, we give that correction back at the national access point. ODbL sets no date for refreshing.
-2. **Paris** under Licence Mobilités: yes or no. It is prepared as a file of its own beside the rest (`prep/france_paris_apart.py`), because the licence allows that more clearly than one joined file. What it would oblige us to:
-   - We name the Paris data and the licence with a link to both, and whoever asks gets our Paris file or the description of how it was made (these scripts).
-   - We "refresh as much as possible": load Paris again with every new timetable round and show the dates on the map. The licence makes no exception for a map of sample days.
-   - The use must fit the aim of more public transport, which a transit map does. If we break a rule the licence ends, and it comes back when the breach is put right within 30 days.
-3. **Lyon (TCL):** the file of 23 December 2026 (valid to 22 April 2027, 22,041 weekday trips, 61 of them doubles) is in hand, Licence Mobilités, publisher SYTRAL Mobilités, [page](https://transport.data.gouv.fr/datasets/horaires-theoriques-du-reseau-transports-en-commun-lyonnais). `VERSION=paris` builds it together with Paris, apart from the ODbL files; not published. Open: 1,552 weekday trips are school lines ("Junior Direct"); the file calls them "school and public" (type 713), but whether everyone may ride was not confirmed.
+2. **Paris and Lyon** under Licence Mobilités: decided on 23 December 2026, they are published as an additional set. What it obliges us to and how to undo it stands under "Additional set".
+3. **Lyon (TCL):** the file of 23 December 2026 (valid to 22 April 2027, 22,041 weekday trips, 61 of them doubles) is in hand, Licence Mobilités, publisher SYTRAL Mobilités, [page](https://transport.data.gouv.fr/datasets/horaires-theoriques-du-reseau-transports-en-commun-lyonnais). It is published with Paris as an additional set (see there). Open: 1,552 weekday trips are school lines ("Junior Direct"); the file calls them "school and public" (type 713), but whether everyone may ride was not confirmed.
 4. **Châteaubriant (C'Bus)** states no licence: ask the publisher through https://transport.data.gouv.fr/.
 
 ## Checks

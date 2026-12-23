@@ -29,7 +29,9 @@ for kind in KINDS:                                                    # once mor
     with gzip.open(f"{own}/built/trip-facts-{kind}.tsv.gz", "rt", encoding="utf-8") as rows:
         next(rows)
         assert {row.split(":", 1)[0] for row in rows} <= cleared
-shutil.rmtree(output, ignore_errors=True)
+for path in glob.glob(f"{output}/*"):                                 # an additional set (prep/france_set.py) stays; its set.json says for which tiles it was built
+    if not os.path.basename(path).startswith("set-"):
+        shutil.rmtree(path) if os.path.isdir(path) else os.remove(path)
 for folder in ("built", "tiles"):
     os.makedirs(f"{output}/{folder}")
 for name in ("stations.bin", "change-times.bin", *(f"service-day-{kind}.bin" for kind in KINDS), *(f"trip-facts-{kind}.tsv.gz" for kind in KINDS)):

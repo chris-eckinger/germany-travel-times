@@ -580,7 +580,7 @@
     "netherlands"
    ],
    "notes": [
-    "The buses, trams and metros of the Paris region and of Lyon are missing. The joined timetable is offered under ODbL 1.0; the publishers, their licences and dates stand in countries/france.md."
+    "The joined timetable of France is offered under ODbL 1.0; the publishers, their licences and dates stand in countries/france.md. The timetables of Paris and Lyon are a set of their own under the Mobility Data Licence."
    ],
    "platform_counts": {
     "Amiens": 12,
@@ -667,7 +667,10 @@
     "Tours": 12,
     "Versailles Chantiers": 8,
     "Vierzon": 9
-   }
+   },
+   "additional_sets": [
+    "paris-lyon"
+   ]
   }
  }
 }

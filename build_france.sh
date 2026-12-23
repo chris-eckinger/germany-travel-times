@@ -46,6 +46,15 @@ for step in ${*:-download graph tiles timetable days walking check pack}; do
       python3 -I walking/pack_own_tables.py "$own/work/tiles_on_land" "$own/work/own" "$own/tiles" "$own/work/connected_graph" "$work/land.geojson" "$work/waters.geojson"
       for part in north south; do [ -e "$work/border-strip-$part.bin" ] || python3 -I walking/border_strip.py pack "$work/walk_graph" "$work/land.geojson" "$work/border-strip-$part.bin" $part; done
       [ -e "$work/border-strip-ports.bin" ] || python3 -I walking/border_strip.py pack "$work/walk_graph" - "$work/border-strip-ports.bin" $(cat countries/france-ports.txt) ;;
+    set)         # VERSION=paris only: Paris and Lyon as an additional set beside the published version, never joined with it
+      [ "$version" = paris ] || { echo "the step set is for VERSION=paris"; exit 1; }
+      france=$data/odbl
+      python3 -I walking/make_station_input.py stations "$own/built/stations.raw.bin" "$own/work/own_stations.bin"
+      python3 -I prep/france_set.py tiles "$own/work/own_stations.bin" "$france/built/stations.bin" "$france/tiles" "$france/work/tiles_on_land/tiles.bin" "$own/work/tiles.bin" "$own/work/numbers.npy"
+      python3 -I walking/connect_stops.py "$work/walk_graph" "$own/work/own_stations.bin" "$work/land.geojson" "$own/work/connected_graph"
+      rm -rf "$own/work/own"
+      python3 walking/run_measured.py walking/target/release/build_walking_tables "$own/work/connected_graph" "$own/work/tiles.bin" "$own/work/own_stations.bin" "$own/work/own" --tiles-per-part 400000
+      python3 -I prep/france_set.py finish "$own/built" "$own/work/own" "$own/work/numbers.npy" "$france/built/stations.bin" "$france/tiles" "$data/raw/feeds/index.json" country-data/france/set-paris-lyon ;;
     check)
       python3 -I prep/france_check.py "$data/raw/feeds" "$own/built" "$own/work" ;;
     pack)
