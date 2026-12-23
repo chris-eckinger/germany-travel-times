@@ -56,7 +56,7 @@ export const settings = {
   germanyBounds: [[5.5, 47.0], [15.5, 55.3]],
   // Trial "everywhere": all countries in view at the start (west, south, east, north), and the farthest the map zooms out.
   everywhereBounds: [[-24.6, 34.5], [34.7, 71.2]], everywhereLeastZoom: 1,
-  selectionZoom: 12.5, zoomAfterAdding: 9,           // the second: trial "added"
+  selectionZoom: 12.5, zoomAfterAdding: 9,           // the second: after a searched place is added
   // Travel times.
   walkingKilometresPerHour: 4.8,
   directWalkDetourFactor: 1.33,
@@ -152,7 +152,6 @@ export const TRIALS = [
   { key: "everywhere", label: "Countries", options: [{ key: "off", label: "As now" }, { key: "on", label: "All, always on" }], default: "off", restarts: true },
   { key: "panel", label: "Panel on phones", options: [{ key: "high", label: "As now" }, { key: "low", label: "Lower, switches first" }], default: "high", restarts: true },
   { key: "card", label: "Tile card", options: [{ key: "average", label: "As now" }, { key: "dayparts", label: "With parts of the day" }], default: "average" },
-  { key: "added", label: "After adding a place", options: [{ key: "stay", label: "As now" }, { key: "around", label: "Show the surroundings" }], default: "stay" },
 ];
 export const DIRECTIONS = [{ key: "from", label: "← from the places" }, { key: "to", label: "→ to the places" }];
 

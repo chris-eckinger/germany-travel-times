@@ -1251,8 +1251,9 @@ async function addSelectionAsPlace() {
   if (!selection || state.places.some((place) => place.tile === selection.tile)) return;   // a loaded list may hold two places on one tile; by hand it is not offered
   state.places.push({ identifierText: tileIdentifierText(tiles, selection.tile), tile: selection.tile, name: selection.name.replace(/^Near /, ""), weight: 1 });
   placesChanged();
-  // Trial "added": from street level back to where the colours say something, with all places in view.
-  if (trialChoice("added") === "around" && mapView.map.getZoom() > settings.zoomAfterAdding) mapView.map.fitBounds(placesBounds(), { padding: 40, maxZoom: settings.zoomAfterAdding, duration: matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 800 });
+  // The search had brought the map to street level: back out to where the colours say something, with all places in view.
+  // Only when the page moved the map there and the visitor has not moved it since.
+  if (mapView.isWhereThePageBroughtIt() && mapView.map.getZoom() > settings.zoomAfterAdding) mapView.map.fitBounds(placesBounds(), { padding: 40, maxZoom: settings.zoomAfterAdding, duration: matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 800 });
 }
 
 function showTooltip(latitude, longitude, x, y) {
