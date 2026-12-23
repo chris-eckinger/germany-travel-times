@@ -208,6 +208,49 @@
     "Trains are complete and most large cities are included, but not yet Warsaw’s buses, trams and metro. Many country buses in Poland publish no open timetable. Times there can be too long.",
     "“D-Ticket only” counts regional trains from Germany as far as Świnoujście, Zgorzelec and Krzewina Zgorzelecka, and nothing else in Poland."
    ]
+  },
+  "slovakia": {
+   "name": "Slovakia",
+   "outline_relation": 14296,
+   "time_zone": "Europe/Bratislava",
+   "search_code": "sk",
+   "days": {
+    "weekday": "20270114/20270107",
+    "friday": "20270108",
+    "saturday": "20270102",
+    "sunday": "20270103"
+   },
+   "platforms_metres": 200,
+   "train_platforms_metres": 400,
+   "timetable": {
+    "url": "https://data.slovensko.sk/datasety/ebeeedf1-aca2-451a-bdc0-35d536714888",
+    "publisher": "Železnice Slovenskej republiky; city transport of Bratislava and Prešov; gtfs.sk",
+    "licence": "CC BY 1.0, CC BY 4.0, MIT; see the source list",
+    "licence_url": "https://creativecommons.org/licenses/by/4.0/"
+   },
+   "timetable_sources": "countries/slovakia-sources.json",
+   "walking_paths_url": "https://download.openstreetmap.fr/extracts/europe/slovakia.osm.pbf",
+   "ticket_rule": "nowhere",
+   "links": [
+    "austria",
+    "czechia",
+    "poland",
+    "ukraine",
+    "hungary",
+    "germany",
+    "switzerland"
+   ],
+   "notes": [
+    "Buses are included in Bratislava and Prešov only."
+   ],
+   "platform_counts": {
+    "Bratislava hl.st.": 9,
+    "Žilina": 11,
+    "Košice": 11,
+    "Zvolen osob.st.": 7,
+    "Trnava": 6,
+    "Bratislava-Vinohrady": 6
+   }
   }
  }
 }
