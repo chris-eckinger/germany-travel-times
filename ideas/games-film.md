@@ -21,6 +21,7 @@ Working note, 23 December 2026. `SPEC.md` ranks above it. Nothing here is on the
 | 14 | **Farther, but quicker:** a guessing question from the map's own numbers | method (guessing game) | every one of 49 cities has at least 2 such surprises, the middle one 19; 95% also hold on Sundays; not tested with people |
 | 15 | **Signs at the edge** for chosen places out of view | method (games) | with a few places calm and clear, about 1 ms each time; with 49 places clutter, so only for short lists; not tested with people |
 | 16 | **Where does the eye go first?** Film light, measured on our colours | measurement | seen as all of Germany the quick areas catch the eye, as they should; closer in, rather the slow ones, because pale violet shines beside dark red; a deeper violet helps only a little |
+| 17 | **"Of it, about 20 min until the next departure"** on the card ("splits" of speedruns) | method | 10 to 18% of the average is waiting for the departure; the search already knows it; checked a second way; a suggestion for the owner |
 | 7 | Request queue, smoothing, small fixed-size packing | methods | no gain, or too small |
 
 Measured on the trial page (14 countries) in Chromium at phone size on a shared 4-core computer with a local server. **No real phone.** "Right colour": the same of the page's colour fields as the exact value. "Coarse": one real tile for each cell of about 5 km².
@@ -446,6 +447,36 @@ Pausing means: no new file while the map moves, while the view is unfinished and
 **So:** no change proposed. The slider "Show tiles" already takes the slow areas away for whoever wants that. If the colours are ever looked at again, the start of the violet is the first thing to try.
 
 **Limits.** Computed estimates, no eyes tracked. In the view of all Germany only about one point in eight could be read, because only the first tile of each cell is loaded there. Not checked: whether the deeper violet stays apart from blue for colour-blind people.
+
+## 17. Splits: how much of the time is waiting for the departure (speedruns; a literal method)
+
+**The principle.** Whoever plays a game against the clock does not only look at the total. The time is split into sections, and one sees at once where it was lost.
+
+**Here.** The page's time is an average over all moments of setting out, so it holds the wait until the next departure. The page says so in one general line, but nowhere how much it is. Whoever plans by the timetable can spend that part at home. It is also why our time is longer than the one a journey planner shows.
+
+**Sources.** Abstracts only. [28 stops in Zurich 2007](https://doi.org/10.3929/ethz-a-005704674): even where something runs every 5 minutes, some people look at the timetable first; with longer gaps they come close to the departure. [Buses in Austin 2009](https://doi.org/10.3141/2111-19): from 11 minutes between buses people come less and less at random, from 38 minutes all of them plan. So for most trips on this map the wait is real, but it is hardly spent at the stop.
+
+**Trial** (`splits.c`, `splits-engine.patch`, `splits.py`): 16 cities, every 40th tile, Monday to Thursday, 6 to 22 h. The search already knows for every moment which departure is taken; a few added lines add up the wait for it.
+
+| Average to the place | Waiting for the departure, middle tile | 1 in 10 tiles more than | Share |
+|---|---|---|---|
+| 30 to 60 min | 8 min | 14 min | 18% |
+| 1 to 2 h | 15 min | 26 min | 17% |
+| 2 to 3 h | 21 min | 30 min | 14% |
+| 3 to 4 h | 27 min | 40 min | 13% |
+| 4 to 6 h | 33 min | 52 min | 12% |
+
+- "From the place" gives nearly the same.
+- Examples to Frankfurt: Freiburg 2 h 48, of it 23 min; Darmstadt 35 min, of it 11; Deggendorf 5 h 33, of it 52.
+- **Two tiles with the same average can differ:** half of all pairs by more than 8 minutes of waiting (7 "from"), one in ten by more than 28 (20). Near Frankfurt two tiles with about an hour have 6 and 16 minutes.
+- **The colours could stay.** Counting only the travelling, 2.6% of the pairs that lie 10 minutes or more apart would change places (1.5% "from").
+- Checked a second way for two cities, 300 tiles each, 6 to 16 h, minute by minute (`splits-check.c`): 0.2 min apart on average, 2.2 at most.
+
+**What it could look like.** On the card only: "Frankfurt 2 h 48, of it about 23 min until the next departure". The map stays as it is.
+
+**Would a visitor notice it, and miss it?** Notice: only on the card. Miss: probably whoever compares with a journey planner and wonders why ours takes longer.
+
+**Where it breaks down.** Only the wait before setting out is counted; waits at changes stay in the travelling. The split into walking, riding and changing would need the search to remember more; not tried. Not built into the page, so what the card needs there (working it out again for one tile) is not measured. Not tested with people.
 
 ## Reading: what is read and what is open
 
