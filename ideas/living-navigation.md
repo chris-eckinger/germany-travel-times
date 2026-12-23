@@ -22,6 +22,7 @@ Working note, 23 December 2026. All figures: Germany alone, Monday to Thursday, 
 | 14 | **Equally good, but for whom?** (third field: choosing between nearly equal designs) Say what changes for each person between two tapped tiles | small addition to the tile card | in about half the groups of 3 to 5 a second area of nearly always the same colour typically makes one trip over an hour longer and another about as much shorter | proposed in its small form; no reader has tried it |
 | 15 | **Has something silently gone missing?** (fourth field: quality control in factories) Compare every new timetable with the last one before it goes out | check while preparing the data | counting trips per small area takes a second and finds missing or shifted buses in all 24 tests; twelve searches are only needed for lost walks |
 | 16 | **Predict each walk from the neighbours** (fifth field: laser scanning, image formats) | method | Germany's walking files 62 to 24 MB without loss, tiles ready after 13 instead of 27 s at 20 Mbit/s; for the always-on page walks in steps of 10 s: 129 to 103 MB, 99.97% of the hours in the same colour step | works; not in the page |
+| 17 | **What do the lost trips have in common?** (sixth field: how doctors trace an outbreak) | check while preparing the data | names the cause of Germany's lost on-demand buses by itself (89 times as often, 77% of the losses), is silent about it after the repair and in 20 other countries; 20 seconds per kind of day |
 
 ## 1. A map in the head
 
@@ -625,3 +626,32 @@ So the walks of the view are not what a first visitor waits for. Steps of 10 s s
 **Reading.** Abstracts only: [CALIC](https://doi.org/10.1109/26.585919) (correct the prediction by the errors seen in the same surroundings: used here), [switched predictors for volume data](https://doi.org/10.1109/tvcg.2012.194), [an overview of lossless image formats](https://doi.org/10.1109/mwscas.2005.1594297). Open: LASzip (laser scans), [RIDDLE](https://arxiv.org/abs/2206.01738) and [LiZIP](https://arxiv.org/abs/2603.23162) (learned predictors for scans), faster entropy decoding (rANS).
 
 Programs: `measure/walks/`.
+
+## 17. Real change or error? What the lost trips have in common
+
+**Where it comes from.** After an outbreak, doctors ask what the sick have in common that the healthy have not. Applied to a new timetable: the lost trips are the sick, the kept ones the healthy.
+
+**The test.** A stop call counts as lost if nothing runs within about 300 m around that time any more. For 15 plain traits (many stops in the same minute, long, late, ends where it starts ...) the program asks how much more often trips with the trait are lost. Then it sets aside the strongest and asks again. Germany's edition with the known fault and the repaired one, both against the live page:
+
+| | Strongest trait | Lost how much more often | Its share of all lost stop calls |
+|---|---|---|---|
+| With the fault, weekday | 20 or more stops in the same minute | 89 times | 77% |
+| With the fault, Saturday | the same | 32 times | 73% |
+| Repaired, weekday | one ride over 90 minutes | 287 times, but only 35 trips | 8% |
+| Repaired, Saturday | starts before 5 | 11 times | 13% |
+
+The trait is exactly the kind of trip the faulty rule took apart, and the places listed with it are the right ones (Dülmen, Ense, Welver, Korbach, Brilon). Lost stop calls fall from 14,859 to 4,278 on the weekday with the repair. It takes about 20 seconds for each kind of day.
+
+**How to read it.** One trait with most of the losses points to one cause, probably in our own programs. Losses spread over many traits look like ordinary changes. It is a hint where to look, no proof.
+
+**A trap found on the way.** With 5 minutes instead of 30 the repaired edition also raises the alarm, wrongly: the new preparation gives on-demand trips times that can be driven (52 stops in 85 instead of 25 minutes). Nothing is lost there; of 5,169 such stops 5,028 keep more than 80% of their hours.
+
+**Tried and rejected: the statistics offices' list.** They check first what is suspicious AND matters for the result ("selective editing"; read: abstracts only, e.g. Hedlin 2003; Di Zio and Guarnera 2013, doi 10.2478/jos-2013-0039; Norberg 2016, doi 10.1515/jos-2016-0010). Ranked by residents and share lost, 24 of the first 50 places on the weekday were the known fault; ranked simply by lost departures 42. Residents say what matters, not what is wrong. (Unfair to it in one way: only the one known fault counted as an error.)
+
+**Also read.** Weather services compare a station with its neighbours to tell a moved thermometer from a change of climate. Of the corrections for Europe made that way, only 16% were found in more than three of four runs (O'Neill and others 2022, doi 10.3390/atmos13020285, abstract): a warning not to correct automatically, only to point. 21% of 632 American timetable files have a formal error, and checking by hand finds more (Devunuri and Lehe 2024, doi 10.32866/001c.116694, abstract). Comparing timetables with some tolerance in time: arXiv 2606.14713 (parts of the text).
+
+**Does it stay quiet elsewhere?** In 20 other countries, weekday, old against new edition: at most 18 lost trips and 1,042 lost stop calls (Great Britain, mostly late trips), in 18 of them fewer than 25 stop calls. The Netherlands lose 62, all on trips with many stops in the same minute: small, not examined. The program names a trait only from 20 lost trips on.
+
+**Limits.** One known fault, in one country; the traits were chosen after the fault was known, so a new kind of fault may have a trait that is not on the list.
+
+**Open.** How map makers match objects between two editions; a ledger in which every trip of the source is either in the result or listed with the reason.

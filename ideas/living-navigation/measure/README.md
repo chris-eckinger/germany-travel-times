@@ -19,3 +19,5 @@
 16. `faults_setup.py INPUTS.h inputs_fault.h` makes the loader that can break trips, stations and walks, `faults_plan.py` the 40 cases (needs the station groups of point 14), `faults.c INPUTS case5.u8 0 r5.u16` calculates one (about 25 s; `- 1 friday.u16` for Friday), `faults_look.py` compares. In a folder beside `in/`, `de2/` and `back/`.
 17. `editions.py extract OLD_BRANCH NEW_BRANCH FOLDER [country=BRANCH]`, then `editions.py compare FOLDER weekday saturday`: what a new timetable loses against the last one, for all countries (`FOLDER` needs the empty folders `old` and `new`). `near.py FOLDER` lists the German stops with nothing left nearby.
 18. `homes.py FOLDER TILES.npz LIVE_BRANCH`: whose service gets clearly worse with a new German edition, by residents and real walks.
+19. `common.py OLD NEW [weekday ...]` (folders made by `editions.py extract`; `LAND=france` for another country): what the lost trips have in common. `STEP=5` also counts trips that only got other times; `SHOW='trait'` lists the places.
+20. `score.py LIVE FAULTY REPAIRED TILES.npz`: the list by suspicion and residents, which did not work.
