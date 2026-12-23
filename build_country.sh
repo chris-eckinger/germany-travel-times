@@ -111,7 +111,13 @@ for step in $steps; do
         python3 -I walking/link_walking.py finish $(files_of "$other")
         python3 -I walking/add_terminals.py link "$graph" countries/terminals.json "$data/link-$other" "$(built_of "$other")/stations.raw.bin" "$data/built/stations.raw.bin"
       done
-      python3 -I walking/add_timetable_walks.py "$data/tiles/footpaths.bin" "$data/built" ;;
+      python3 -I walking/add_timetable_walks.py "$data/tiles/footpaths.bin" "$data/built"
+      for other in $partners; do         # a stop beside one of the other country takes over the changes on foot which that country's timetable names
+        [ -e "$data/link-$other/link-footpaths.bin" ] || continue
+        paths=data/$other/tiles/footpaths.bin; [ -e "$paths" ] || paths=country-data/$other/tiles/footpaths.bin
+        [ -e "$paths" ] || { echo "$other: no footpaths.bin, no changes on foot taken over"; continue; }
+        python3 -I walking/share_timetable_walks.py "$data/link-$other" "$(built_of "$other")" "$paths" "$data/built" "$data/tiles/footpaths.bin"
+      done ;;
     ticket)      # the walks to the stations the Deutschlandticket covers; after "walking" and whenever the joining changed
       for other in $partners; do
         [ -e "$data/link-$other/link-tiles.bin" ] || continue
