@@ -11,6 +11,7 @@
 | 3 | **A subtraction picture:** "Sunday minus weekday" as a view | inspiration, became a method | picture made; evidence from radiology is good; not tried with visitors |
 | 4 | **How exact is exact enough:** compare with how unsure the walking speed is | yardstick | walking 4.2 instead of 4.8 km/h changes 6% of the colours |
 | 5 | **Motion correction:** a finished picture moved to a neighbouring place | method | 1 km away 98%, 3 km 96 to 97%, 10 km 90 to 93% the same colour |
+| 5b | **Golden order:** calculate the places of a long list in an order in which every stage is already a balanced picture | method | after 4 places 89% the same colour and next to nothing off by two; 20 places in any order do not reach that (87%) |
 | 6 | Few hours, few numbers, average body, double reading | methods | four failures or near misses, below |
 
 Unless noted: Germany, Monday-Thursday, "Overall" without the night, colours = the page's steps, every 81st tile (19,989).
@@ -157,6 +158,29 @@ Middle place of 20; tiles in the surroundings are counted as exact (1 to 5% of a
 
 **Where it breaks down.** The worst cases are bad: a neighbour on another line or with a single bus is not a shifted copy. So up to about 3 km, marked as an estimate, no minutes in the card. The surroundings were cut out of finished results here, not taken from the search by region; speed in the page was not measured. How often visitors add a place within 3 km of another is unknown.
 
+## 5b. Golden order: every stage already a balanced picture
+
+**Principle.** Some MRI scanners turn each measurement by the "golden angle" against the last. However early one stops, the directions so far are spread evenly, so a picture can be made at any moment.
+
+**Here.** The average of a long list is already calculated from about 12 to 16 weighted places, chosen at 16 control tiles (note of the earthquake and weather session). New is the **order**: always take next the place that brings the picture so far closest to the average at the control tiles, with fresh weights at each stage. No calculation is wasted, and it needs no more searches than the choice itself.
+
+30 lists (the ESN 49; draws of 49, 30 and 20 out of 96), "Overall", 16 control tiles, from / to:
+
+| Places done | Any order, plain average | Golden order | worst list | Off by two colours or more |
+|---|---|---|---|---|
+| 2 | 48 / 47% | 75 / 75% | 65% | 1.7 / 1.9% |
+| 4 | 61 / 60 | 89 / 89 | 82 | 0.03 / 0.08 |
+| 6 | 70 / 69 | 93 / 93 | 87 | 0.00 |
+| 8 | 76 / 75 | 94 / 94 | 90 | 0.00 |
+| 12 | 79 / 78 | 96 / 97 | 92 | 0.00 |
+| 16 | 86 / 85 | 97 / 97 | 95 | 0.00 |
+
+- **Control tiles:** 12 do almost as well (86% after 4 places, 96% after 12). With 8 it is 84 and 93%, with 4 it fails (72 and 87%, up to 12% off by two).
+- **Stopping by a check** (8 further control tiles must agree within 1%): 16 to 17 places on average, always above 95%. That is no better than a fixed 16, and costs 8 searches more. **Not worth it.**
+- **Which tiles are settled?** Limits set on 15 lists, judged on 15 others. By the distance to the next colour border alone, 43 to 51% of the tiles count as settled after 4 places and are 99.1 to 99.3% right (worst list 97.3%); after 8 places 78 to 81%, 99.6% right (worst 98.6%). How much a tile still moves from stage to stage, which newer MRI work uses as a warning sign, adds nothing here.
+
+**Where it breaks down.** A patient's directions are all alike; the places of a list are not, so the order must be worked out for each list. Settled is not certain: 1 tile in 250 is wrong, so the picture must still look unfinished until all is done. Germany only, Monday to Thursday, every 81st tile, control values taken from the finished results instead of real opposite searches. Programs: `golden_order.py`, `settled.py`.
+
 ## 6. Tried and dropped
 
 | Idea | Outcome |
@@ -183,7 +207,25 @@ In a contest for quick MRI reconstruction, the best programs sometimes drew vess
 | [Repeatability coefficient](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC3767825/) | search excerpt | idea 4 |
 | [Reading with a checklist](https://pmc.ncbi.nlm.nih.gov/articles/PMC5681473) and related | search excerpts | speaks *against* checklists for trained readers: 0.68 against 0.75 |
 | [fastMRI contest 2020](https://arxiv.org/abs/2012.06318) | passages on false structures | the section above |
+| [Golden-angle radial MRI: review](https://doi.org/10.1002/jmri.28187) (2022) and [golden means in 3D](https://doi.org/10.1002/mrm.21837) (2009) | abstracts | idea 5b |
+| [Conformalized rate-adaptive sensing](https://arxiv.org/abs/2607.26887) (2026) | abstract and opening | stop per picture instead of a fixed number; brought us nothing over 16 places |
+| [Risk from the course of the reconstruction](https://arxiv.org/abs/2610.26558) (2026) | search excerpt | "how much does it still move": nothing gained here |
+| [When uncertainty fails to localize error](https://arxiv.org/abs/2607.13682) (2026) | abstract | doubt maps look good over the whole picture and fail inside the body. Fits our failed "colour only certain tiles" |
+| [Ultrafast ultrasound](https://doi.org/10.1109/tuffc.2014.2882) (2014) | abstract | a coarse picture of everything instead of a sharp one line by line; the same direction as 5b |
+| [Doubt and certainty in reports](https://doi.org/10.1259/bjr.73.873.11064655) (2000) | abstract | 11 doctors read 18 words for likelihood very differently; steadiest were absent, excludes, unlikely, probable, certain, definite. So a plain word on the page rather than "possibly" or "may" |
+| [Sorting the reading list by urgency](https://doi.org/10.1007/s00330-020-07480-7) (2020, simulation) | abstract | critical cases wait 36 instead of 80 minutes on average, but the longest wait grows from 890 to 1,293, until an upper limit is set. For tiles calculated in order of importance: none may wait without end |
+| [Few-view CT with learning, review in Chinese](https://doi.org/10.3788/lop230488) (2023) | abstract | five families, all need training pictures; nothing for us beyond the failed atlas |
 
 Searched in English, Chinese (few-view CT with an earlier picture as the base: faults of the earlier picture carry over, which fits our failed "weekday as a base for Sunday") and Japanese (subtraction of earlier pictures).
 
-**Not looked into yet:** ultrasound, reading-room triage, how doubt is shown to doctors.
+**Map of the reading**
+
+| Branch | State | Gave |
+|---|---|---|
+| Few-view CT, compressed sensing, low rank | classics and a review, mostly abstracts | failures and near misses (6) |
+| Fewer receivers, control measurements | looked into | idea 2 |
+| Subtraction, comparing sides and dates | looked into | ideas 1 and 3 |
+| Order of measurements, stopping, course of the picture | first round | idea 5b |
+| Doubt shown to doctors; wording | first round, abstracts | wording hint; doubt maps mislead |
+| Ultrasound; triage | one search each | hints only |
+| **Open:** full texts on displayed doubt with reader studies; preliminary reports that change later; perfusion and gated imaging (time as an extra axis); phantoms and daily quality checks of scanners; French, German and Japanese sources | | |
