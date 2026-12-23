@@ -9,7 +9,7 @@ Working note, 23 December 2026. `SPEC.md` ranks above it. Nothing here is on the
 | 1 | **Kept detail:** move the coarse picture, keep the fine structure of the old one | method | 93 to 100% right colours from 3 to 6% of the tiles, for another place, day or direction; for a list of six 98 to 99.9%, for 49 places 98.5 to 99.4% |
 | 2 | **Load the place where the jump will land, when the jump begins** | method | complete 0.27 s after landing instead of 0.8 s, never an empty landing; about 15 lines |
 | 3 | **Sharpen first where a colour could still change** | method | after half the work 1 to 35% of the wrong colours are left, instead of 39 to 67% |
-| 8 | **Kept winners:** look only at the walks that were best for an earlier place | method | found once and stored: 58% of the walks, 99.98% right, 99.8 to 99.9% on Saturday and Sunday; the tiles take roughly a quarter less time |
+| 8 | **Kept winners:** look only at the walks that were best for an earlier place | method | found once and stored: 58% of the walks, 99.98% right, 99.8 to 99.9% on Saturday and Sunday; the tiles take about a fifth less time |
 | 9 | **Several old pictures, and in every area the one that fits** | method | one new place with 0.7% of the tiles: 97% right instead of 95% |
 | 4 | **Who holds the memory** | measurement | not our tiles: the street map's library fills up to a level and stays there |
 | 5 | A coarse picture of everything, always held | method | works, but adds nothing once idea 2 is there |
