@@ -90,18 +90,21 @@ def check(task):
     source, days, zip_path, finished, stations = task
     archive = zipfile.ZipFile(zip_path)
     rows = lambda name: csv.DictReader(io.TextIOWrapper(archive.open(name), "utf-8-sig"), skipinitialspace=True) if name in archive.namelist() else iter(())
-    services = {kind: set() for kind in KINDS}
+    moved = source.get("line_days", {})                    # kind -> route -> the line's own date
+    services = {date: set() for date in {*days.values(), *(date for lines in moved.values() for date in lines.values())}}
     for row in rows("calendar.txt"):
-        for kind in KINDS:
-            if row[WEEKDAYS[datetime.datetime.strptime(days[kind], "%Y%m%d").weekday()]].strip() == "1" and row["start_date"].strip() <= days[kind] <= row["end_date"].strip():
-                services[kind].add(row["service_id"].strip())
-    exceptions = [row for row in rows("calendar_dates.txt") if row["date"].strip() in days.values()]
+        for date in services:
+            if row[WEEKDAYS[datetime.datetime.strptime(date, "%Y%m%d").weekday()]].strip() == "1" and row["start_date"].strip() <= date <= row["end_date"].strip():
+                services[date].add(row["service_id"].strip())
+    exceptions = [row for row in rows("calendar_dates.txt") if row["date"].strip() in services]
     for row in sorted(exceptions, key=lambda row: row["exception_type"].strip()):          # taken away after added
-        for kind in KINDS:
-            if row["date"].strip() == days[kind]:
-                (services[kind].add if row["exception_type"].strip() == "1" else services[kind].discard)(row["service_id"].strip())
+        (services[row["date"].strip()].add if row["exception_type"].strip() == "1" else services[row["date"].strip()].discard)(row["service_id"].strip())
     routes = {row["route_id"].strip() for row in rows("routes.txt") if not source.get("only_agencies") or row["agency_id"].strip() in source["only_agencies"]}
-    running = {row["trip_id"].strip(): row["service_id"].strip() for row in rows("trips.txt") if row["route_id"].strip() in routes and any(row["service_id"].strip() in active for active in services.values())}
+    running = {}                                           # trip -> the kinds of day on which it runs
+    for row in rows("trips.txt"):
+        route, service = row["route_id"].strip(), row["service_id"].strip()
+        if route in routes and (kinds := [kind for kind in KINDS if service in services[moved.get(kind, {}).get(route, days[kind])]]):
+            running[row["trip_id"].strip()] = kinds
     stops = {row["stop_id"].strip(): row for row in rows("stops.txt")}
     events = collections.defaultdict(list)
     for row in rows("stop_times.txt"):
@@ -113,7 +116,7 @@ def check(task):
     for row in rows("frequencies.txt"):
         headways[row["trip_id"].strip()].append((clock_seconds(row["start_time"]), clock_seconds(row["end_time"]), max(60, int(row["headway_secs"]))))
     published, totals = {kind: collections.defaultdict(list) for kind in KINDS}, collections.Counter()
-    for trip, service in running.items():
+    for trip, kinds in running.items():
         path = sorted(events[trip])
         path = [event for place, event in enumerate(path) if not event[4] or place in (0, len(path) - 1)]
         positions, times = [], []
@@ -126,12 +129,11 @@ def check(task):
         starts = [begin + step * headway - path[0][3] for begin, end, headway in headways[trip] for step in range(math.ceil((end - begin) / headway))] if trip in headways else [0]
         for shift in starts:
             shifted = [(here, arrival + shift, departure + shift) for here, arrival, departure in positions]
-            for kind in KINDS:
-                if service in services[kind]:
-                    totals[kind] += 1
-                    # the first stops, and the last ones, can be platforms of one station
-                    for key in {(first[2], last[1]) for first in shifted[:4] for last in shifted[-4:]}:
-                        published[kind][key].append(shifted)
+            for kind in kinds:
+                totals[kind] += 1
+                # the first stops, and the last ones, can be platforms of one station
+                for key in {(first[2], last[1]) for first in shifted[:4] for last in shifted[-4:]}:
+                    published[kind][key].append(shifted)
     result = {}
     for kind in KINDS:
         wrong, unmatched, farthest, pool = [], 0, 0.0, published[kind]

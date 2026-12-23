@@ -109,5 +109,6 @@ Build it again: `./build_country_from_sources.sh croatia complete`.
 ## For the build
 
 - **Dates:** 7, 8, 2 and 3 January 2027, as in the neighbouring countries. 6 January is a holiday.
+- **Places without any way out from Monday to Thursday, and coaches:** both rules of 23 December were tried privately with `checks/other_days.py`; run it again with every new file, `--holidays 20270101,20270106`.
 - **Coast:** `"coast": true` in the source list switches on the steps for islands and shores.
 - Outline: OpenStreetMap relation 214885. Neighbours: Slovenia, Hungary, Serbia, Bosnia and Herzegovina, Montenegro; ferries to Italy.

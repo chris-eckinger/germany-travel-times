@@ -182,7 +182,7 @@ for name, found in taken.items():
     elif os.path.exists(f"{raw}/{name}.zip"):
         os.remove(f"{raw}/{name}.zip")
     shutil.copyfile(f"{folder}/{found['file']}", f"{raw}/{name}.zip")
-    for gone in ("days", "why_days"):
+    for gone in ("days", "why_days", "line_days"):
         source.pop(gone, None)
     if found["days"]:
         source["days"], source["why_days"] = found["days"], "The file has no normal service on the country's dates; the nearest normal days were taken."
