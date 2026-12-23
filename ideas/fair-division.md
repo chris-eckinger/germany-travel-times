@@ -24,6 +24,7 @@ Working note, 23 December 2026. `SPEC.md` ranks above it. Nothing here is on the
 | 14 | **A frequent short trip and a rare long one** (where to live) | finding and proposal | adding up "how often × how long" is the best supported meaning of the weights we found; it needs no new calculation | proposal, needs the owner |
 | 15 | **What people get wrong when they choose a home** | finding, supports 14 | mostly known already in `research/reading-maps`; new is a reason to be careful with "hours a week" | nothing to build |
 | 16 | **Not sure about the weights** (where to live) | finding, supports 14 | a rough guess of "how often" is enough while the jobs are close together; a "careful" home for all cases does not pay | nothing to build |
+| 17 | **Stop counting when the rest cannot matter** (speed) | method | search 24 to 39% shorter, 15 to 39% less data to hand over; 95 to 99% of the tiles final, and the search knows which are not | a first pass for the new page, before the night is worked out |
 
 **How the field thinks.** First take away what nobody wants. What is left is a matter of opinion, and there people should see who gains and who loses. Fairness is judged over a series of meetings rather than one.
 
@@ -465,6 +466,42 @@ Leaving between 0 and 1 h with at most 30 minutes more than by day works for 33%
 
 **Limits.** A factor of 2 on a job 5 times a week means up to 10 trips, more than people make; so the losses are rather too high. Only travel time counts. **Kind:** finding.
 
+## 17. Stop counting when the rest cannot matter
+
+**Principle.** A count of votes can stop as soon as the open ballots cannot change who wins. The rule is safe because it asks what the rest could do at most, not what it will probably do. (From general knowledge; no paper read for it.)
+
+**Here.** "Overall" gives the night no weight, so only the hours of leaving from 6:00 to 20:00 count. The search still reads every ride of 48 hours. Rides before 6:00 cannot matter. Rides after a cut (say 12:00 on the next day) cannot matter for a trip that has arrived before the cut. So a search with the rides from 6:00 to the cut gives values that are **exact wherever the last one, leaving just before 20:00, arrives before the cut**. The search can tell this for every tile; the other tiles are open.
+
+**Test** (`day-only/bench.mjs`). The page's engine in WebAssembly on the cloud machine, Germany, 4 places (a village, Berlin, Heidelberg, Bremen), 5 rounds, middle values. All 1,619,098 tiles, 14 hours each, compared with the whole search.
+
+| Day, direction | Rides read | Search | Pairs of departure and arrival | All 14 hours exact, all of Germany | within 100 km |
+|---|---|---|---|---|---|
+| Mon-Thu, to | all | 1.28 s | 7.7 million | | |
+| | 6 to 34 h | 0.71 s | 4.3 | 92.6% | 99.8% |
+| | 6 to 36 h | 0.78 s | 4.7 | 96.7% | 99.9% |
+| Mon-Thu, from | all | 1.26 s | 4.4 | | |
+| | 6 to 34 h | 0.91 s | 3.7 | 95.4% | 100.0% |
+| | 6 to 36 h | 0.96 s | 3.8 | 99.4% | 100.0% |
+| Saturday, to | all | 0.77 s | 5.4 | | |
+| | 6 to 34 h | 0.48 s | 3.2 | 83.4% | 95.1% |
+| | 6 to 36 h | 0.50 s | 3.4 | 95.0% | 98.1% |
+| Saturday, from | all | 0.63 s | 3.3 | | |
+| | 6 to 34 h | 0.45 s | 2.7 | 93.8% | 99.9% |
+| | 6 to 36 h | 0.48 s | 2.8 | 99.3% | 100.0% |
+
+- **Safe:** in all runs, with cuts from 24 to 48 h, no tile was wrong without being known as open.
+- **36 h is the better cut** if one is chosen for all days: the first buses of the next morning are what remote places wait for. With a cut in the evening itself (24 to 28 h) 65 to 91% of the tiles stay open.
+- **The step to the tiles** gets 7 to 11% shorter with 36 h. For today's page, which works out all tiles, search and tiles together save 15 to 18%.
+- **For the new page** the search and the pairs count for more, because only the tiles in view are worked out and the pairs of a list are handed over between helpers.
+
+**How it would be used.** First the short search and its colours; open tiles keep the look of "still calculating". Then, when nothing else is waiting, the whole search, which also brings the night. The two together take longer than the whole one alone, so for lists it pays most if the night is only worked out when somebody asks for it.
+
+**What it needs.** The rides are sorted by time, so the engine only has to begin and stop reading elsewhere. Here the timetables were cut while loading instead; the engine is unchanged. For Mon-Thu that took three tables instead of one and more memory (559 instead of 384 MB), which a start and a stop in the engine would avoid.
+
+**Already known here:** `ideas/astro-physics.md` (idea 2) limited the hours of leaving to 6 to 21 and saved 10% of the search. New is the cut on the next day and the rule that tells which tiles are final.
+
+**Limits.** The night hours are missing until the second search. If a visitor gives the night a weight, or hours after 20:00, the cut moves or the whole search is needed. Not tried: the search by regions, several countries (longer trips, so more open tiles), D-Ticket only, a phone. **Kind:** method.
+
 ## Looked at and dropped
 
 - **A home for two jobs that keeps other cities in reach.** Couples in Britain with two careers chose well connected places near a motorway junction so as not to have to move again ([Green 1997](https://doi.org/10.1080/00343409750130731), abstract, 30 households). Test (`two_jobs.py`): 55 cities, 120 pairs of jobs 30 to 120 minutes apart; how many *other* cities lie within an hour of the home. At the lowest average 1.08, at the best place up to 5 minutes slower 1.75. But in 95% of pairs the lowest average lies at one of the two jobs, and simply living in the better connected of the two cities already gives 1.65; only 12% of pairs gain anything beyond that. A map for it would say "take the better connected city". Counted are cities of one list, not jobs.
@@ -507,6 +544,7 @@ Sections 1 to 7 and 10 use 18 to 23 stations, mostly of large cities, five of th
 | Living in two places | whole or main text: de Vos and others 2018, Skora and others 2024, Schläpfer and others 2021 (preprint). Abstracts: Mokhtarian and others 2004, [Reuschke 2010](https://doi.org/10.12765/cpos-2010-04) (four German cities: commuters between two homes are partly young and childless, partly older married men with children), [Green and others 1999](https://doi.org/10.1002/(sici)1099-1220(199901/02)5:1%3C49::aid-ijpg124%3E3.0.co;2-o) (weekly commuting in Britain: gains for the commuter, costs mostly for the partner), [Ravalet and Rérat 2019](https://doi.org/10.2148/benv.45.4.582) (Swiss teleworkers live 25 instead of 16 km from work) | Guidon and others 2018, [Helminen and Ristimäki 2007](https://doi.org/10.1016/j.jtrangeo.2006.12.004), [Johansson and others 2003](https://doi.org/10.1007/s10109-003-0111-2) (none open); Redmond and Mokhtarian 2001 | section 14 |
 | Mistakes in choosing a home | five abstracts (section 15); four searches | Guo and Peeta 2020 (read in part by the session on reading maps); [Busse and others 2012](https://doi.org/10.3386/w18212) (homes with a pool sell for more in summer) | section 15; mostly known already, so this branch is closed |
 | Choosing between treatments; unknown weights | three abstracts and one method (section 16); three searches | full text of Witteman 2021 (open); "Even swaps" (Hammond and others 1998), trading one good against another | section 16 |
+| Opinion polls, election nights (first colours of long lists) | nothing: three other sessions have tried the same methods (`astro-physics.md` 5, `earth-weather.md` 1 and 1d, `medical-imaging.md` 5b) | | dropped before starting |
 
 **How dry is the field of fair division?** Before section 11 was added, the last searches (mediation, sharing costs, families, meeting points in Chinese and English) brought back known works or nothing on the subject. What stays open is mostly full texts of works whose abstracts point the same way. The one exception was how people who live far apart really meet, which gave idea 10. Seasons and time geography (sections 11 to 13) sharpened older ideas and gave no new map, so this field counts as dry now.
 
@@ -521,3 +559,4 @@ In `fair-division/`; needs `numpy`, `matplotlib`, a C compiler and Playwright.
 5. `cc -O3 -march=native -fopenmp large.c -lm -o large`, then `./large <numbers>/times.f32 <numbers>/residents.u32 23 785379 12000 9 12 12` (12 groups of 12; section 8)
 6. The list: `LIST=1 node collect_times.js ../../docs <list> Aachen_0 Augsburg_1 ...`, then `python3 cases.py <numbers> <list> <list>/residents.u32` (sections 7 and 8); `python3 connected.py <numbers>` (badly connected places); `python3 quicker_for_all.py <numbers>` (examples of idea 1); `python3 hubs.py <numbers>` (idea 9, about 40 s; needs `list.f32` from `cases.py`); `python3 visits.py <numbers>` (idea 10); `python3 season.py <numbers> ../../docs/lists.json` (idea 11, about 45 s; needs `list.f32`); `python3 on_the_way.py <numbers> ../../docs/lists.json` (idea 12, about 40 s); `python3 evening.py <folder with from/ and to/ of the list> ../../docs/lists.json` (section 13; the other direction with `LIST=1 DIRECTION=to node collect_times.js ...`); `python3 night.py <folder with weekday/, friday/, saturday/, sunday/, times to the list> ../../docs/lists.json <list>/from` (nights, about a minute; collect with `DAY=friday` and so on); `python3 how_often.py <numbers> ../../docs/lists.json` (section 14, about a minute); `python3 two_jobs.py <numbers> ../../docs/lists.json` (a home for two jobs); `python3 unsure.py <numbers> ../../docs/lists.json` (section 16, under a minute); `./large <numbers>/list.f32 <numbers>/residents.u32 49 785379 20000 1 49 1 $(seq 0 48)`
 7. The last good way home: put `inputs.h` from `trials/search` (branch `claude/research-search`) beside `last_way.c` and write the page's data with `export_inputs.mjs` from there. `cc -O3 -march=native last_way.c -lm -o last_way`; the tile numbers of the list stand in the `places.json` it writes, save them as 32-bit numbers in `places.i32`. For each kind of day K (0 to 3) `./last_way <inputs> places.i32 <folder>/fullK.i32 K` and `./last_way <inputs> places.i32 <folder>/nightK.i32 K night` (about 5 minutes in all), then `python3 last_way.py <folder> ../../docs/lists.json`.
+8. The shorter search (section 17): `node --max-old-space-size=12000 day-only/bench.mjs <inputs of step 7> ../../docs/data/<engine>.wasm weekday 5 34,36 <tile>,<tile>` (about 10 minutes with four cuts and four places).
