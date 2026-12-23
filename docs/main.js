@@ -1,23 +1,23 @@
 // The page: places, switches, dayparts, search, and the wiring between the map, the calculations and the colours.
-import { LEAST_SAVING, framedSentence, savingForAll, savingSentence, tilesQuickerForAll } from "./quicker.js?v=427c06294e";
-import { FAIRNESS_BORDERS, FAIRNESS_CHOICES, FAIRNESS_COLOURS, FAIRNESS_SENTENCES, NO_FAIRNESS, averageOf, fairnessNumbersOf, fairnessOf, fairToAllOf } from "./fairness.js?v=427c06294e";
-import { settings, KINDS_OF_DAY, DIRECTIONS, TICKET_MODES, TRIALS, ACROSS_PLACES } from "./settings.js?v=427c06294e";
-import { createPlaceTimes } from "./several.js?v=427c06294e";
-import { compareNumbersOf, COMPARE_BORDERS, COMPARE_BUTTON, COMPARE_BUTTON_AGAIN, COMPARE_END, compareSentence, COMPARE_COLOURS } from "./compare.js?v=427c06294e";
-import { DOWNLOAD_FAILED, downloadJson, downloadReadyMade, fetchDataFile, loadManifest, onTrickling, removeOutdatedDataFiles } from "./data.js?v=427c06294e";
-import { loadCountryIndex, takeOutExpired, countryFilesOf, countryAt, loadOutlinesAt, describeCountries, loadCanonicalStations, partOfTile, tileRangesApart, countriesApart, withCountriesBetween, withoutCountry, expectedMegabytes, setThatFailed } from "./countries.js?v=427c06294e";
-import { readCountryChoice, keepCountryChoice, forgetCountryChoice, agreedMegabytes, keepAgreedMegabytes, keepForNextStart, markCountriesBusy } from "./countrychoice.js?v=427c06294e";
-import { loadTiles, addCountryTiles, refineCountryTiles, parentIdentifier, tileAt, tileAtAsInMixedSet, outlineOf, cornersOf, parentCornersOf, tilesInBox, tileHeights, tileIdentifierText, tileOfIdentifierText } from "./tiles.js?v=427c06294e";
-import { hourShares, minutesOfTile, createAccumulator, colourOf, colourNumbersOf, COLOUR_LIST as ALL_COLOURS, FIELD_ENDS, COLOUR_RANGES, minutesText, NO_CONNECTION_COLOUR } from "./combine.js?v=427c06294e";
-import { asLargeTiles, smallTilesOf } from "./refine.js?v=427c06294e";
-import { createCalculations, isPhoneDevice, prepareEngine, resultKey, resultSuffix } from "./calculations.js?v=427c06294e";
-import { openResultStore, dataVersionOf, shortHash, listKeyOf } from "./storage.js?v=427c06294e";
-import { decodeSums } from "./compact.js?v=427c06294e";
-import { decodeListFile, isListFile } from "./listfile.js?v=427c06294e";
-import { createMapView, CREDITS, GERMAN_CREDITS } from "./mapview.js?v=427c06294e";
-import { createHexagonLayer } from "./hexagonlayer.js?v=427c06294e";
-import { search, loadStations } from "./search.js?v=427c06294e";
-import { KNOWN_GAPS, TICKET_COUNTRIES, ISLANDS_WITHOUT_WAY } from "./coverage.js?v=427c06294e";
+import { LEAST_SAVING, framedSentence, savingForAll, savingSentence, tilesQuickerForAll } from "./quicker.js?v=e08dcb65c4";
+import { FAIRNESS_BORDERS, FAIRNESS_CHOICES, FAIRNESS_COLOURS, FAIRNESS_SENTENCES, NO_FAIRNESS, averageOf, fairnessNumbersOf, fairnessOf, fairToAllOf } from "./fairness.js?v=e08dcb65c4";
+import { settings, KINDS_OF_DAY, DIRECTIONS, TICKET_MODES, TRIALS, ACROSS_PLACES } from "./settings.js?v=e08dcb65c4";
+import { createPlaceTimes } from "./several.js?v=e08dcb65c4";
+import { compareNumbersOf, COMPARE_BORDERS, COMPARE_BUTTON, COMPARE_BUTTON_AGAIN, COMPARE_END, compareSentence, COMPARE_COLOURS } from "./compare.js?v=e08dcb65c4";
+import { DOWNLOAD_FAILED, downloadJson, downloadReadyMade, fetchDataFile, loadManifest, onTrickling, removeOutdatedDataFiles } from "./data.js?v=e08dcb65c4";
+import { loadCountryIndex, takeOutExpired, countryFilesOf, countryAt, loadOutlinesAt, describeCountries, loadCanonicalStations, partOfTile, tileRangesApart, countriesApart, withCountriesBetween, withoutCountry, expectedMegabytes, setThatFailed } from "./countries.js?v=e08dcb65c4";
+import { readCountryChoice, keepCountryChoice, forgetCountryChoice, agreedMegabytes, keepAgreedMegabytes, keepForNextStart, markCountriesBusy } from "./countrychoice.js?v=e08dcb65c4";
+import { loadTiles, addCountryTiles, refineCountryTiles, parentIdentifier, tileAt, tileAtAsInMixedSet, outlineOf, cornersOf, parentCornersOf, tilesInBox, tileHeights, tileIdentifierText, tileOfIdentifierText } from "./tiles.js?v=e08dcb65c4";
+import { hourShares, minutesOfTile, createAccumulator, colourOf, colourNumbersOf, COLOUR_LIST as ALL_COLOURS, FIELD_ENDS, COLOUR_RANGES, minutesText, NO_CONNECTION_COLOUR } from "./combine.js?v=e08dcb65c4";
+import { asLargeTiles, smallTilesOf } from "./refine.js?v=e08dcb65c4";
+import { createCalculations, isPhoneDevice, prepareEngine, resultKey, resultSuffix } from "./calculations.js?v=e08dcb65c4";
+import { openResultStore, dataVersionOf, shortHash, listKeyOf } from "./storage.js?v=e08dcb65c4";
+import { decodeSums } from "./compact.js?v=e08dcb65c4";
+import { decodeListFile, isListFile } from "./listfile.js?v=e08dcb65c4";
+import { createMapView, CREDITS, GERMAN_CREDITS } from "./mapview.js?v=e08dcb65c4";
+import { createHexagonLayer } from "./hexagonlayer.js?v=e08dcb65c4";
+import { search, loadStations } from "./search.js?v=e08dcb65c4";
+import { KNOWN_GAPS, TICKET_COUNTRIES, ISLANDS_WITHOUT_WAY } from "./coverage.js?v=e08dcb65c4";
 
 const element = (identifier) => document.getElementById(identifier);
 const DEFAULT_DAYPARTS = [

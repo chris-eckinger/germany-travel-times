@@ -15,19 +15,18 @@
    "date": 20270113,
    "fill_date": 20261222,
    "train_date": 20270107,
-   "trips": 847580,
-   "hops": 16176657,
-   "trips_from_fill_date": 36981,
-   "trips_not_covered_by_deutschlandticket": 1868,
-   "hops_not_covered_by_deutschlandticket": 15369,
+   "trips": 848447,
+   "hops": 16189193,
+   "trips_not_covered_by_deutschlandticket": 2052,
+   "hops_not_covered_by_deutschlandticket": 17187,
    "tables": {
     "yesterday": "weekday",
     "today": "weekday",
     "tomorrow": "weekday"
    },
    "file": {
-    "file": "data/service-day-weekday.7c55e19cf4.bin",
-    "bytes": 6027015
+    "file": "data/service-day-weekday.aed494ac55.bin",
+    "bytes": 6053569
    }
   },
   "friday": {
@@ -35,9 +34,8 @@
    "date": 20270115,
    "fill_date": 20261222,
    "train_date": 20270108,
-   "trips": 857194,
-   "hops": 16391130,
-   "trips_from_fill_date": 37105,
+   "trips": 857792,
+   "hops": 16400904,
    "trips_not_covered_by_deutschlandticket": 2105,
    "hops_not_covered_by_deutschlandticket": 17234,
    "tables": {
@@ -46,8 +44,8 @@
     "tomorrow": "saturday"
    },
    "file": {
-    "file": "data/service-day-friday.8d6c4f436f.bin",
-    "bytes": 6060290
+    "file": "data/service-day-friday.b53ba395eb.bin",
+    "bytes": 6077709
    }
   },
   "saturday": {
@@ -55,9 +53,8 @@
    "date": 20270116,
    "fill_date": 20261219,
    "train_date": 20270102,
-   "trips": 522431,
-   "hops": 10555339,
-   "trips_from_fill_date": 4845,
+   "trips": 523262,
+   "hops": 10567537,
    "trips_not_covered_by_deutschlandticket": 2046,
    "hops_not_covered_by_deutschlandticket": 17085,
    "tables": {
@@ -66,8 +63,8 @@
     "tomorrow": "sunday"
    },
    "file": {
-    "file": "data/service-day-saturday.d2aafe26f3.bin",
-    "bytes": 2934028
+    "file": "data/service-day-saturday.69aa08af25.bin",
+    "bytes": 2946004
    }
   },
   "sunday": {
@@ -75,9 +72,8 @@
    "date": 20270117,
    "fill_date": 20261220,
    "train_date": 20270103,
-   "trips": 382253,
-   "hops": 7572755,
-   "trips_from_fill_date": 3314,
+   "trips": 382690,
+   "hops": 7579730,
    "trips_not_covered_by_deutschlandticket": 2066,
    "hops_not_covered_by_deutschlandticket": 17242,
    "tables": {
@@ -86,8 +82,8 @@
     "tomorrow": "weekday"
    },
    "file": {
-    "file": "data/service-day-sunday.8e76e79184.bin",
-    "bytes": 2225912
+    "file": "data/service-day-sunday.a42a5b4d7d.bin",
+    "bytes": 2235457
    }
   }
  },
@@ -96,109 +92,108 @@
   "bytes": 40241
  },
  "stations": {
-  "count": 247160,
-  "identifier": "1780ae8d1e00411e57e6db39812dbaf23004f5d4981b5ac147f1b5b93a0e0933",
+  "count": 247319,
+  "identifier": "08e2f136f2e8b5b2d6d4689ca141a5b9cc2d6e4e0c0c3259dfd9a44d6f4c76bd",
   "file": {
-   "file": "data/stations.bfb47916ee.bin",
-   "bytes": 3748929
+   "file": "data/stations.012d6ae203.bin",
+   "bytes": 3751417
   }
  },
  "footpaths": {
-  "stations_identifier": "1780ae8d1e00411e57e6db39812dbaf23004f5d4981b5ac147f1b5b93a0e0933",
+  "stations_identifier": "08e2f136f2e8b5b2d6d4689ca141a5b9cc2d6e4e0c0c3259dfd9a44d6f4c76bd",
   "method": "real paths (OpenStreetMap), within 500 m, farther where a line needs it",
-  "directed_pairs": 893170,
+  "directed_pairs": 895280,
   "file": {
-   "file": "data/footpaths.5a97aef3a2.bin",
-   "bytes": 2839746
+   "file": "data/footpaths.caad7f10dc.bin",
+   "bytes": 2846007
   }
  },
  "tiles": {
   "count": 535606,
-  "stations_identifier": "1780ae8d1e00411e57e6db39812dbaf23004f5d4981b5ac147f1b5b93a0e0933",
+  "stations_identifier": "08e2f136f2e8b5b2d6d4689ca141a5b9cc2d6e4e0c0c3259dfd9a44d6f4c76bd",
   "resolution": 8,
-  "access_entries": 3879910,
-  "on_straight_line_stand_in": 390,
+  "access_entries": 4938808,
   "outline": "OpenStreetMap boundary relation 51477 (Deutschland) from the same extract, minus the sea as drawn by the OpenStreetMap coastline and minus open water without residents, stops or paths; ODbL, © OpenStreetMap contributors",
   "parts": [
    {
     "first_tile": 0,
     "tiles": 60000,
-    "access_entries": 398201,
+    "access_entries": 516583,
     "file": {
-     "file": "data/tiles-000.f001e120be.bin",
-     "bytes": 1746297
+     "file": "data/tiles-000.8c0049590c.bin",
+     "bytes": 2086577
     }
    },
    {
     "first_tile": 60000,
     "tiles": 60000,
-    "access_entries": 449076,
+    "access_entries": 574644,
     "file": {
-     "file": "data/tiles-001.a3c561fdea.bin",
-     "bytes": 1892882
+     "file": "data/tiles-001.ada17c9d28.bin",
+     "bytes": 2254490
     }
    },
    {
     "first_tile": 120000,
     "tiles": 60000,
-    "access_entries": 481222,
+    "access_entries": 604286,
     "file": {
-     "file": "data/tiles-002.021f884f4f.bin",
-     "bytes": 1996801
+     "file": "data/tiles-002.1f47136199.bin",
+     "bytes": 2354201
     }
    },
    {
     "first_tile": 180000,
     "tiles": 60000,
-    "access_entries": 429781,
+    "access_entries": 545601,
     "file": {
-     "file": "data/tiles-003.1259631593.bin",
-     "bytes": 1829517
+     "file": "data/tiles-003.7ca18bdd58.bin",
+     "bytes": 2161733
     }
    },
    {
     "first_tile": 240000,
     "tiles": 60000,
-    "access_entries": 351953,
+    "access_entries": 465589,
     "file": {
-     "file": "data/tiles-004.657d4aa9f9.bin",
-     "bytes": 1578211
+     "file": "data/tiles-004.097cea3eff.bin",
+     "bytes": 1891488
     }
    },
    {
     "first_tile": 300000,
     "tiles": 60000,
-    "access_entries": 409975,
+    "access_entries": 526706,
     "file": {
-     "file": "data/tiles-005.1e05bd692c.bin",
-     "bytes": 1776513
+     "file": "data/tiles-005.87472fc9b9.bin",
+     "bytes": 2116545
     }
    },
    {
     "first_tile": 360000,
     "tiles": 60000,
-    "access_entries": 496752,
+    "access_entries": 621284,
     "file": {
-     "file": "data/tiles-006.4ac227b8e0.bin",
-     "bytes": 2071161
+     "file": "data/tiles-006.faffa45600.bin",
+     "bytes": 2441841
     }
    },
    {
     "first_tile": 420000,
     "tiles": 60000,
-    "access_entries": 457652,
+    "access_entries": 574685,
     "file": {
-     "file": "data/tiles-007.c1c9fe4735.bin",
-     "bytes": 1920289
+     "file": "data/tiles-007.dbddc1e3d2.bin",
+     "bytes": 2264849
     }
    },
    {
     "first_tile": 480000,
     "tiles": 55606,
-    "access_entries": 405298,
+    "access_entries": 509430,
     "file": {
-     "file": "data/tiles-008.3a82539199.bin",
-     "bytes": 1720629
+     "file": "data/tiles-008.3675993a49.bin",
+     "bytes": 2026981
     }
    }
   ],
@@ -231,47 +226,46 @@
  "finer_tiles": {
   "resolution": 9,
   "least_residents": 20,
-  "bytes": 43792694,
+  "bytes": 46052622,
   "groups": {
    "split": {
     "tiles": 1264074,
-    "access_entries": 10956206,
+    "access_entries": 13771414,
     "parts": [
      {
       "tiles": 400000,
-      "access_entries": 3499705,
+      "access_entries": 4424065,
       "file": {
-       "file": "data/trial-tiles-split-000.0a32d926f5.bin",
-       "bytes": 12412934
+       "file": "data/trial-tiles-split-000.0fde7cdb52.bin",
+       "bytes": 14694814
       }
      },
      {
       "tiles": 400000,
-      "access_entries": 3249655,
+      "access_entries": 4120426,
       "file": {
-       "file": "data/trial-tiles-split-001.d0f944281d.bin",
-       "bytes": 11775006
+       "file": "data/trial-tiles-split-001.f8ad4db6ea.bin",
+       "bytes": 13900198
       }
      },
      {
       "tiles": 400000,
-      "access_entries": 3621122,
+      "access_entries": 4509534,
       "file": {
-       "file": "data/trial-tiles-split-002.21decaa245.bin",
-       "bytes": 12840917
+       "file": "data/trial-tiles-split-002.b775d42889.bin",
+       "bytes": 15050837
       }
      },
      {
       "tiles": 64074,
-      "access_entries": 585724,
+      "access_entries": 717389,
       "file": {
-       "file": "data/trial-tiles-split-003.73f4a0a4a7.bin",
-       "bytes": 2081005
+       "file": "data/trial-tiles-split-003.debef461c7.bin",
+       "bytes": 2406773
       }
      }
     ]
    }
   }
- },
- "useless_walks_left_out": 18442556
+ }
 }
