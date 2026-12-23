@@ -28,6 +28,7 @@ Working note, 23 December 2026. `SPEC.md` ranks above it. Nothing here is on the
 | 21 | **Back at the same bar:** after a reload the view and the open card are gone (section 19) | inspiration, found a gap | from zoom 11.5 with a card back to the overview at 7.1; with the patch the same view and card | ready as a patch, visible, needs a yes |
 | 22 | **The force:** does the preset "Mon-Thu" choose for the visitor? (section 20) | inspiration, became a measure | up to two hours away Sunday takes 2 to 5 minutes longer in the middle; over 30 minutes for 4% or fewer | nothing to build |
 | 23 | **The exchanged card:** another place of the same name (section 21) | inspiration, found a fault | without the address search 30 stations and 98,787 stops are hidden behind a namesake; Lens in France could not be found | ready as a patch, rare case |
+| 24 | **Playing together without a conductor:** do the parallel helpers finish together? (section 22) | inspiration, became a measure | the last helper ends 0.02 to 0.22 s after the first, in 8 maps | nothing to build |
 | 5 | **Fewer, larger beats** (conductor) | inspiration | no difference | dropped |
 
 All times: cloud computer with 4 cores, browser without a window, files from the same computer. So no real network, no phone, no visitors. How something *feels* was not measured anywhere here.
@@ -578,6 +579,24 @@ Two homes that are equally good Mon-Thu (40 to 45 minutes) are more than 30 minu
 Eleven questions take as long as before (21 to 64 instead of 39 to 69 ms); Frankfurt Hbf, Berlin, Neustadt and Oberursel Bahnhof give the same list. `checks/search_order.mjs` passes with the same output.
 
 **Limits.** Rare: it needs the address search to be silent and two places of one name. For a name found everywhere ("Mairie") the seven entries are still seven of hundreds. "Near" names the closest main station within 40 km, across a border too, otherwise the closest train station. Fits fa0cb389 alone and with `say-loading.patch` and `come-back.patch`. Programs: `measure/namesakes_count.mjs`, `measure/namesakes.mjs`.
+
+## 22. Playing together without a conductor: do the helpers finish together? (yes; nothing to build)
+
+**In music.** A string quartet has no conductor. Its players still end together, because each one listens and adjusts.
+
+**Here.** Two (phone) or three (laptop) helpers search for one map at the same time. If one of them had far more to do, the others would stand idle at the end and the map would be late.
+
+**Measured** (`measure/together.mjs`): state fa0cb389, very quick line, Germany in view, Frankfurt, Hamburg, Leipzig and Munich, one run each, on a machine with four cores.
+
+| | Helpers | Last helper after the first one | Map done after |
+|---|---|---|---|
+| Laptop size | 3 | 0.10 to 0.13 s | 5.0 to 6.0 s |
+| Phone size | 2 | 0.02 to 0.22 s | 5.7 to 6.2 s |
+
+- The page already does what a quartet does: whoever is free takes the next piece of work.
+- So a better division could save about 0.2 s at most. Not worth building.
+- **A warning for all timings on such a machine:** the page's main thread looked busy for about three quarters of the time or more. A second measurement (`measure/conductor.mjs`, Frankfurt) shows that the page's own code is only a small part of it. The largest part is work inside the browser, most likely drawing, because this machine has no graphics card. It takes a core away from the helpers. On a real device the times will differ; that was not measured.
+- Not tested: more helpers (the page never starts more than three), slow lines, several places, real devices.
 
 ## Reading map
 

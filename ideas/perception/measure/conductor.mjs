@@ -1,0 +1,16 @@
+import { createRequire } from "module"; const pw=createRequire(import.meta.url)("playwright");
+const phone=process.argv[2]==="phone",[w,h]=phone?[390,844]:[1400,900];
+const b=await pw.chromium.launch({args:["--host-resolver-rules=MAP photon.komoot.io 127.0.0.1:9"]});
+const p=await(await b.newContext({viewport:{width:w,height:h},hasTouch:phone,isMobile:phone})).newPage();
+await p.goto(`http://localhost:${process.env.PORT}/trial/`);await p.waitForFunction(()=>globalThis.germanyTravelTimes&&germanyTravelTimes.isReady(),null,{timeout:60000});
+await p.evaluate(()=>germanyTravelTimes.map.jumpTo({center:[10.4,51.2],zoom:5.6}));await p.waitForTimeout(3000);
+const c=await p.context().newCDPSession(p);await c.send("Profiler.enable");await c.send("Profiler.setSamplingInterval",{interval:500});await c.send("Profiler.start");
+await p.evaluate(()=>{globalThis.renders=0;germanyTravelTimes.map.on("render",()=>renders++);});
+const t0=Date.now();
+await p.evaluate(async([lat,lng])=>{const g=germanyTravelTimes,r=g.regionMap;await r.tiles.bring([[lat,lng]]);const tile=r.tiles.at(lat,lng);g.state.places=[{identifierText:r.tiles.idText(tile),tile,name:"X",weight:1}];[...document.querySelectorAll("button")].find(x=>x.textContent.includes("→ to the places")).click();},[50.107,8.663]);
+await p.waitForTimeout(150);await p.waitForFunction(()=>document.body.dataset.busy==="no",null,{timeout:120000,polling:100});const ms=Date.now()-t0;
+const {profile}=await c.send("Profiler.stop");const gl=await p.evaluate(()=>{const g=document.createElement("canvas").getContext("webgl2"),e=g.getExtension("WEBGL_debug_renderer_info");return g.getParameter(e.UNMASKED_RENDERER_WEBGL);});
+const nodes=new Map(profile.nodes.map(n=>[n.id,n])),parent=new Map();for(const n of profile.nodes)for(const k of n.children||[])parent.set(k,n.id);
+const self=new Map(),total=new Map();profile.samples.forEach((id,i)=>{const d=profile.timeDeltas[i]/1000,key=n=>`${n.callFrame.functionName||"(anon)"} ${n.callFrame.url.split("/").pop()}:${n.callFrame.lineNumber+1}:${n.callFrame.columnNumber}`;self.set(key(nodes.get(id)),(self.get(key(nodes.get(id)))||0)+d);const seen=new Set();for(let x=id;x;x=parent.get(x)){const k=key(nodes.get(x));if(!seen.has(k)){seen.add(k);total.set(k,(total.get(k)||0)+d);}}});
+const top=(m,n)=>[...m].sort((a,b)=>b[1]-a[1]).slice(0,n).map(([k,v])=>Math.round(v)+" "+k).join("\n   ");
+console.log(process.argv[2],"done",ms,"renders",await p.evaluate(()=>renders),gl);console.log(" self\n  ",top(self,14));console.log(" total\n  ",top(total,26));await b.close();
