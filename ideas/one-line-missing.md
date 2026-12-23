@@ -4,13 +4,13 @@ From genetics: switch off one gene after another and see what the cell cannot do
 
 ## What came out
 
-120 starting places spread by residents, four times of day, 4,590 places to go to (near ones count more, up to 120 km). Of 22,623 lines, 3,001 are used in at least one fastest journey. The 900 most used were taken out one by one, and every fifteenth of the rest.
+120 starting places spread by residents, four times of day, 4,590 places to go to (near ones count more, up to 120 km). Of 22,623 lines, 9,740 are used in at least one fastest journey. The 900 most used were taken out one by one, and every fifteenth of the rest.
 
 - **How much a line is used says little about how much it is missed** (agreement in order 0.57, where 1 would be the same). Of the 100 most used lines only 58 are among the 100 most missed.
 - For the people who use it, a missing line costs 13 minutes in the middle. For 27 percent of the lines it is under 5 minutes, for 22 percent over 30, for 3 percent over an hour.
 - Used by many, missed by hardly anyone: RE1 (Ostdeutsche Eisenbahn) 1 minute, line 15 in Cologne and Bonn 2 minutes, X77 near Stuttgart under 1 minute. Something else runs alongside.
 - Used by few, missed badly: bus 195 in the southern Emsland 125 minutes, bus 446 near Dresden 105 minutes. Nothing else runs there.
-- About 140 lines make up half of all minutes lost.
+- About 155 lines make up half of all minutes lost.
 
 ![Two lines missing](../trials/one-line-missing/two-lines.png)
 
