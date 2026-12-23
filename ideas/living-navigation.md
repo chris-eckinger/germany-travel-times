@@ -591,6 +591,21 @@ That page already leaves the coordinates out (`prototype/README.md` of its branc
 - **The prediction is probably not worth it there for time:** it needs about 130 ns per walk against about 20, so on a slow phone the work eats up most of what the shorter download saves. It saves storage and data volume.
 - `trials/tile-regions` (branch `claude/storage-format`) found "little left to gain". That holds for single predictions; several neighbours together with the correction by near stops do gain.
 
+### What a first visitor of the always-on page downloads (commit `0eefa60`, Berlin, weekday)
+
+Measured from an empty browser, street map left out, phone size (laptop nearly the same):
+
+| | MB |
+|---|---|
+| Before a place is chosen: coarsest tiles of all countries 9.9, which tiles there are 1.6, programs 0.6 | 12.1 |
+| Station names and positions (when the address search does not answer, or for the names of chosen tiles) | 12.6 |
+| After the place: timetables of all 45 regions and the shared table | 20.3 |
+| Tiles of the view | 1.1 |
+
+So the walks of the view are not what a first visitor waits for. Steps of 10 s still take the coarsest tiles from 9.9 to 8.3 MB.
+
+**The station names can be ready sooner.** `search.js` waits for each of the 41 files before it asks for the next. All asked for at once: 7.0 instead of 7.8 s at 20 Mbit/s, 3.2 instead of 4.8 s at 50 Mbit/s (50 ms delay, 2 runs each, the same files). It takes one line before the loop. They can also be a third smaller with the browser's own unpacking: steps from station to station and metres instead of centimetres (coordinates 6.0 to 2.8 MB), lengths instead of positions of the names (1.3 to 0.55 MB). Not built into the page; whether metres are enough for the joined stations of two countries has to be checked first.
+
 **Limits.** Only Germany for the prediction. No real phone, no slowed-down processor, no other browser. The rounding was tried in one direction and on the walking tables before the longer walks.
 
 **Reading.** Abstracts only: [CALIC](https://doi.org/10.1109/26.585919) (correct the prediction by the errors seen in the same surroundings: used here), [switched predictors for volume data](https://doi.org/10.1109/tvcg.2012.194), [an overview of lossless image formats](https://doi.org/10.1109/mwscas.2005.1594297). Open: LASzip (laser scans), [RIDDLE](https://arxiv.org/abs/2206.01738) and [LiZIP](https://arxiv.org/abs/2603.23162) (learned predictors for scans), faster entropy decoding (rANS).

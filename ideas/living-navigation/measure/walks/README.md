@@ -8,3 +8,5 @@ Run from the root of a checkout, with `D` a work folder that has `t/` (`coarse-*
 4. `node bench.js compare`: every array against the page's own loading. `node bench.js 0 20 100`: seconds at these Mbit/s.
 5. `always_on_format.c` (`codec.in`, step): the same walks in the format of the always-on page. `units.py`: that page's own region files (in `$D/reg/`) with coarser steps.
 6. `rounded.c`: travel times with rounded walks (like `faults.c`, last argument the step).
+7. `first_visit.js PHONE MBIT FOLDER`: what a first visit to the always-on page downloads, by kind (`FOLDER` holds `docs/`). Do not intercept requests in the test browser: that switches its cache off and files seem to load twice.
+8. `names_loading.js FOLDER`: station names one by one or all at once. `names.py FILES`: smaller station files.
