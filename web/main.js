@@ -1170,11 +1170,11 @@ async function start() {
   addEventListener("pagehide", () => markLongRun(false));
 
   const made = await createRegionMap({
-    mapView, isPhone: isPhoneDevice(),
+    mapView, isPhone: isPhoneDevice(), ticketNow: () => state.ticketMode,
     getRegions: async (mark, folder) => { await described; const regions = regionsInUse = await openRegions(countryIndex, manifest, mark, folder); if (regions) countries = regions.countries; renderStartNote(); return regions; },
     onChange(what) {
       if (!regionMap) return;
-      if (what === "tiles") { drawSoon(); return; }
+      if (what === "tiles") { drawSoon(); if (state.selection) { nameSelection(); renderSelection(); } return; }
       if (what === "values" || what === "done") showValuesSoon();
       if (what === "failed" || what === "search") { renderStartNote(); renderCalculations(); markLongRun(regionMap.searchesLeft() > settings.placesNamedPerTile || Boolean(regionMap.listProgress())); }
       if (what === "done") { triedAgain = false; renderSwitches(); setTimeout(renderStoredNote, 1500); if (state.places.length) loadStationNames(); }

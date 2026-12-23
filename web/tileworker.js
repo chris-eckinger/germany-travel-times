@@ -4,12 +4,13 @@
 //      { type: "walks", place, walks }                          and answers with the same message, which goes to the others
 //      { type: "sets", tileSets }         the additional sets (regionsets.js), once, before any work for a place
 //      { type: "work", place, region, classes: ["a", ...], profiles: [{ region, counts, pairs } or { region, packed }, ...] }   of the regions in needs, in their order
-//          a region of profiles without its times: the worker still has them
+//          a region of profiles without its times: the worker still has them; counts and pairs may hold only some stations and are added to what it has
 //      { type: "pack", place, region, counts, pairs }   answered by { type: "packed", place, region, bytes }
 //      { type: "forget", place }
 //      { type: "rest" }                   nothing to do for now: the times kept for neighbours are let go
 //      { type: "findPicture", version }      answered by { type: "picture", found }: the colours of the last visit (keptpicture.js), or null
 //      { type: "findKept", name, version }   answered by { type: "kept", name, found }: what keptsearches.js holds of a search, or null
+//      { type: "outline", region, classes }   answered by { type: "outline", region, name, ... } per class: "tiles" without what comes from the walks
 // Out: { type: "started" }, { type: "tiles", region, name, ... } once per region and class, { type: "minutes", place, region, parts: { a: Uint16Array of 24 per tile } }
 import { createListWork } from "./listwork.js";
 import { download, fetchDataFile, readContainerDirectory, release, unpackStream } from "./data.js";
@@ -91,7 +92,7 @@ async function wholeBlockOf(region, name, isQuiet) {
   if (!block.joining) block.joining = withSetWalks(index, region, name, block, index.regions[region].needs, containerOf).then((joined) => {
     if (!joined) return;
     release(block.offsets, block.stations, block.seconds); Object.assign(block, { offsets: joined.offsets, stations: smallest(joined.stations), seconds: smallest(joined.seconds) });
-    if (sent.has(region + name)) { const firstStation = nearestOf(block, index.regions[region].needs); postMessage({ type: "nearest", region, name, firstStation }, [firstStation.buffer]); }
+    if (sent.has(region + name)) { const { needs } = index.regions[region], firstStation = nearestOf(block, needs), reached = reachedOf(block, needs); postMessage({ type: "nearest", region, name, firstStation, reached }, [firstStation.buffer, reached.buffer]); }
   });
   try { await block.joining; } catch (error) { block.joining = null; throw error; }                 // "Try again" asks for it afresh
   return block;
@@ -123,19 +124,35 @@ async function loadBlock(region, name) {
   blocks[name] = loading; loading.then((block) => { if (blocks[name] === loading) blocks[name] = block; }, () => { if (blocks[name] === loading) delete blocks[name]; });
   return loading;
 }
+// The number in the index of a station that a block names by its position in the row of all stations of the regions in needs.
+const stationOf = (local, needs) => { for (let at = 0; at < needs.length; at++) { const { stations: own, firstStation: first } = index.regions[needs[at]]; if (local < own) return first + local; local -= own; } return -1; };
+// Every station the tiles of a block walk to, in the order of their numbers.
+const reachedOf = ({ stations }, needs) => Int32Array.from(new Set(stations), (local) => stationOf(local, needs)).sort();
 // The nearest station of every tile, by its number in the index (-1: none within reach), for the name of a point.
 function nearestOf({ count, offsets, stations }, needs) {
-  const firstStation = new Int32Array(count).fill(-1), stationOf = (local) => { for (let at = 0; at < needs.length; at++) { const { stations: own, firstStation: first } = index.regions[needs[at]]; if (local < own) return first + local; local -= own; } return -1; };
-  for (let tile = 0; tile < count; tile++) if (offsets[tile + 1] > offsets[tile]) firstStation[tile] = stationOf(stations[offsets[tile]]);
+  const firstStation = new Int32Array(count).fill(-1);
+  for (let tile = 0; tile < count; tile++) if (offsets[tile + 1] > offsets[tile]) firstStation[tile] = stationOf(stations[offsets[tile]], needs);
   return firstStation;
 }
-function sendTiles(region, name, block) {
-  const { count, positions, frame: shape } = block, ownPositions = positions.slice(), small = block.small.slice(), population = smallest(block.population), firstStation = nearestOf(block, index.regions[region].needs);
+// Where the tiles of a class lie and which size they have needs only shapes.bin: the page can draw them long before their walks are here.
+async function sendOutline(region, name) {
+  const shape = await shapeOf(region); if (sent.has(region + name)) return;
+  const numbers = shape.numbers[name], count = numbers.length, positions = new Uint32Array(count), small = new Uint8Array(count);
+  for (let tile = 0; tile < count; tile++) { positions[tile] = shape.positions[numbers[tile]]; small[tile] = shape.kinds[numbers[tile]] & 1; }
+  const outline = outlineOf(name, shape, { count, positions, small, ...middlesOf(shape, positions, (tile) => 8 + small[tile]) });
+  postMessage({ type: "outline", region, name, count, ...outline }, buffersOf(outline));
+}
+const buffersOf = ({ small, positions, drawn }) => [small.buffer, positions.buffer, ...Object.values(drawn).flatMap((one) => [one.latitudeE7.buffer, one.longitudeE7.buffer])];
+function outlineOf(name, shape, { count, positions, small, latitudeE7, longitudeE7 }) {
   // What the page draws: the tile itself, or the cell of resolution 8 or 7 around it, whose first tile it is.
-  const drawn = { 9: { latitudeE7: block.latitudeE7.slice(), longitudeE7: block.longitudeE7.slice() } };
+  const drawn = { 9: { latitudeE7: latitudeE7.slice(), longitudeE7: longitudeE7.slice() } };
   if (name !== "c") drawn[8] = middlesOf(shape, positions, () => 8);
   if (name === "a") drawn[7] = middlesOf(shape, positions, () => 7);
-  postMessage({ type: "tiles", region, name, count, population, small, positions: ownPositions, firstStation, drawn }, [firstStation.buffer, population.buffer, small.buffer, ownPositions.buffer, ...Object.values(drawn).flatMap((one) => [one.latitudeE7.buffer, one.longitudeE7.buffer])]);
+  return { small: small.slice(), positions: positions.slice(), drawn };
+}
+function sendTiles(region, name, block) {
+  const population = smallest(block.population), { needs } = index.regions[region], firstStation = nearestOf(block, needs), reached = reachedOf(block, needs), outline = outlineOf(name, block.frame, block);
+  postMessage({ type: "tiles", region, name, count: block.count, population, firstStation, reached, ...outline }, [firstStation.buffer, reached.buffer, population.buffer, ...buffersOf(outline)]);
 }
 
 // How far one can walk from the place in every direction without crossing open water (web/worker.js, lookForGaps).
@@ -218,9 +235,19 @@ async function unpack(packed) {
 // sends one without its times when it is still here (heldBy in regionmap.js follows the same rule).
 const unpacked = new Map();
 async function joinProfiles(place, given) {
-  const pieces = await Promise.all(given.map((one) => { const key = place + "/" + one.region; let piece = unpacked.get(key); if (piece) unpacked.delete(key); else if (one.counts) piece = one; else if (one.packed) piece = unpack(one.packed); else throw new Error("the times of a place are missing"); unpacked.set(key, piece); return piece; }));
+  const pieces = await Promise.all(given.map((one) => { const key = place + "/" + one.region; let piece = unpacked.get(key); if (one.packed) piece = unpack(one.packed); else if (one.counts) piece = piece ? Promise.resolve(piece).then((had) => together(had, one)) : one; else if (!piece) throw new Error("the times of a place are missing"); unpacked.delete(key); unpacked.set(key, piece); return piece; }));
   while (unpacked.size > settings.unpackedMost) { const [oldest, piece] = unpacked.entries().next().value, { counts, pairs } = await piece; unpacked.delete(oldest); if (!pieces.some((one) => one.pairs === pairs)) release(counts, pairs); }
   return pieces;
+}
+// Two pieces of one region with the times of different stations, as one.
+function together(one, other) {
+  if (!other.pairs.length) return one; if (!one.pairs.length) return other;
+  const counts = new Uint32Array(one.counts.length), pairs = new Int32Array(one.pairs.length + other.pairs.length), from = [0, 0];
+  for (let station = 0, at = 0; station < counts.length; station++) {
+    const side = one.counts[station] ? 0 : 1, { counts: theirs, pairs: list } = side ? other : one, count = theirs[station], length = 2 * (count + (count & 1)); if (!count) continue;
+    counts[station] = count; pairs.set(list.subarray(from[side], from[side] + length), at); from[side] += length; at += length;
+  }
+  return { counts, pairs };
 }
 async function work({ place: name, region, classes, profiles }) {
   const place = places.get(name), blocks = await Promise.all(classes.map((one) => wholeBlockOf(region, one))), walks = await walksOf(name).ready, parts = {};
@@ -251,6 +278,7 @@ function walksOf(place) { if (!walksKnown.has(place)) { const one = {}; one.read
 self.onmessage = (event) => { const { type, region, classes } = event.data;
   if (type === "walks") { walksOf(event.data.place).resolve(event.data.walks); return; }
   if (type === "place" && event.data.worksOutWalks) { const { place, position, isHome } = event.data; engineReady.then(() => walksFrom(position, isHome)).then((walks) => { walksOf(place).resolve(walks); postMessage({ type: "walks", place, walks }); }, (error) => { walksOf(place).reject(error); postMessage({ type: "failed", text: String(error && error.message || error) }); }); }
+  if (type === "outline") { for (const name of classes) sendOutline(region, name).catch((error) => postMessage({ type: "failed", text: String(error && error.message || error) })); return; }
   if (type === "findPicture") { openKeptPicture(openKeptSearches({ version: event.data.version, megabytes: 0 })).read().then((found) => postMessage({ type: "picture", found }, found ? [found.colours.buffer] : [])); return; }
   // Packing needs no engine and does not wait for its turn: behind the work of the next place, the unpacked times of several places would pile up.
   if (type === "pack") { pack(event.data).catch((error) => postMessage({ type: "failed", text: String(error && error.message || error) })); return; }

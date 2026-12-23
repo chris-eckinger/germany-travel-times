@@ -4,7 +4,7 @@
 // Uses the published trial's data and search (docs/trial) with the modules of web/. Prints the times as well.
 const fs = require("fs"), os = require("os"), path = require("path"), playwright = require("playwright"), { serve, address } = require("./serve.js");
 const engine = process.argv[2] || "chromium", isPhone = process.argv[3] === "phone", root = path.join(__dirname, "../.."), trial = path.join(root, "docs/trial"), web = path.join(root, "web"), folder = fs.mkdtempSync(path.join(os.tmpdir(), "kept-region-map-"));
-for (const name of fs.readdirSync(trial)) if (!name.endsWith(".js") || !fs.existsSync(path.join(web, name))) fs.symlinkSync(path.join(trial, name), path.join(folder, name.startsWith("regions-") ? "regions" : name));
+for (const name of fs.readdirSync(trial)) if (!name.endsWith(".js") || !fs.existsSync(path.join(web, name))) fs.symlinkSync(path.join(trial, name), path.join(folder, /^regions-[0-9a-f]{16}/.test(name) ? "regions" : name));
 for (const name of fs.readdirSync(web)) if (name.endsWith(".js")) fs.symlinkSync(path.join(web, name), path.join(folder, name));
 fs.symlinkSync(path.join(root, "docs/vendor"), path.join(folder, "vendor"));
 fs.writeFileSync(path.join(folder, "check.html"), "<!doctype html><title>check</title><script src=\"vendor/h3-js.umd.js\"></script>");
@@ -21,7 +21,7 @@ const BERLIN = [52.525, 13.369], HAMBURG = [53.553, 10.006];
     const answer = await page.evaluate(async ({ places, direction, isPhone, act }) => {
       const { createRegionMap } = await import("./regionmap.js"), { loadRegions } = await import("./regions.js"), { downloadJson } = await import("./data.js"), { loadCountryIndex, describeCountries } = await import("./countries.js"), started = performance.now(), pause = (milliseconds) => new Promise((resolve) => setTimeout(resolve, milliseconds));
       const box = { south: 51.9, north: 53.9, west: 9.3, east: 14.2 }, mapView = { box: () => box, map: { getZoom: () => 8 } };
-      const getRegions = async () => { const manifest = await downloadJson("manifest.json"); return globalThis.regionsOf(manifest, { loadRegions, loadCountryIndex, describeCountries }); };
+      const getRegions = async (mark, folder) => { const manifest = await downloadJson("manifest.json"), { openRegions } = await import("./regionsets.js"); return openRegions(await loadCountryIndex(manifest), manifest, mark, folder); };
       const until = async (reached, seconds) => { for (const end = performance.now() + 1000 * seconds; !reached() && performance.now() < end;) await pause(10); return reached(); };
       const map = await createRegionMap({ mapView, isPhone, getRegions, onChange() {} });
       await map.tiles.bring(places);
