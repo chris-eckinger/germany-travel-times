@@ -23,6 +23,7 @@ Working note, 23 December 2026. `SPEC.md` ranks above it. Nothing here is on the
 | 13c | **The last good way home, to the minute** | checked | hourly means are over an hour too early for 38 to 54% of the pairs; the real departures cost 0.1 to 0.2 s (evening only) | a line in the card, later, from real departures |
 | 14 | **A frequent short trip and a rare long one** (where to live) | finding and proposal | adding up "how often × how long" is the best supported meaning of the weights we found; it needs no new calculation | proposal, needs the owner |
 | 15 | **What people get wrong when they choose a home** | finding, supports 14 | mostly known already in `research/reading-maps`; new is a reason to be careful with "hours a week" | nothing to build |
+| 16 | **Not sure about the weights** (where to live) | finding, supports 14 | a rough guess of "how often" is enough while the jobs are close together; a "careful" home for all cases does not pay | nothing to build |
 
 **How the field thinks.** First take away what nobody wants. What is left is a matter of opinion, and there people should see who gains and who loses. Fairness is judged over a series of meetings rather than one.
 
@@ -436,6 +437,34 @@ Leaving between 0 and 1 h with at most 30 minutes more than by day works for 33%
 
 **Limits.** No test with our data, and no person has tried it. **Kind:** finding.
 
+## 16. Not sure about the weights
+
+**Principle.** Aids for choosing between medical treatments ask what matters to a person and show how each option fits. Methods for unknown weights turn the question round: for how many weightings is this option among the best?
+
+**What is known** (abstracts only)
+- 33 articles on trials of 43 such methods: asking for the values led to slightly fewer choices against one's own values (4 in 100 fewer) and less inner conflict. Methods that calculate with weights did best at matching ([Witteman and others 2021](https://doi.org/10.1177/0272989x211037946)).
+- The most promising single feature was to show people what their values imply for each option ([Witteman and others 2016](https://doi.org/10.1177/0272989x16634085); few and mixed studies). Our map does this when a weight is changed.
+- Counting the weightings for which an option is best: [Lahdelma and Salminen 2001](https://doi.org/10.1287/opre.49.3.444.11220).
+
+**Test** (`unsure.py`). Two jobs and a family from the list of 49, 200 households per row, 80,000 tiles drawn by residents. Each true frequency differs from the guess by up to a factor of 2 either way. Hours a week lost against the best home for the truth, mean (highest tenth from):
+
+| Guess | Best home for the guess | "Careful" home | All weights the same |
+|---|---|---|---|
+| jobs 5 and 5, close; family 1 | 1.2 (4.5) | 1.6 (5.0) | 1.4 (4.8) |
+| jobs 5 and 3, close; family 1 | 0.4 (1.9) | 0.6 (2.7) | 1.4 (4.9) |
+| jobs 5 and 5, 60 to 150 min apart; family 1 | 2.9 (9.9) | 5.0 (10.6) | 3.4 (10.2) |
+| jobs 2 and 3, 60 to 150 min apart; family 1 | 1.0 (3.8) | 1.5 (4.5) | 1.7 (5.5) |
+
+"Careful" is the home whose greatest loss over all cases is smallest. With a factor of 3 the order stays the same and the losses grow.
+
+- **A rough guess is enough** while the jobs are close: 79% of the best area (best 1%) stays in the best area for at least 8 of 10 truths. With jobs far apart it is 47 to 56%.
+- **The careful home does not pay:** worse on average in every row, and its worst case is hardly better (none to 15% with a factor of 2).
+- **Equal weights** cost most where the trips really differ.
+
+**What it means here.** "How often" (section 14) can be asked in round numbers. No picture "good for every weighting" is needed: changing a weight and looking again tells the same.
+
+**Limits.** A factor of 2 on a job 5 times a week means up to 10 trips, more than people make; so the losses are rather too high. Only travel time counts. **Kind:** finding.
+
 ## Looked at and dropped
 
 - **A home for two jobs that keeps other cities in reach.** Couples in Britain with two careers chose well connected places near a motorway junction so as not to have to move again ([Green 1997](https://doi.org/10.1080/00343409750130731), abstract, 30 households). Test (`two_jobs.py`): 55 cities, 120 pairs of jobs 30 to 120 minutes apart; how many *other* cities lie within an hour of the home. At the lowest average 1.08, at the best place up to 5 minutes slower 1.75. But in 95% of pairs the lowest average lies at one of the two jobs, and simply living in the better connected of the two cities already gives 1.65; only 12% of pairs gain anything beyond that. A map for it would say "take the better connected city". Counted are cities of one list, not jobs.
@@ -477,6 +506,7 @@ Sections 1 to 7 and 10 use 18 to 23 stations, mostly of large cities, five of th
 | Time geography | whole: Neutens and others 2007 (review). Abstracts: [Neutens and others 2010](https://doi.org/10.1111/j.1538-4632.2010.00792.x) (time of day and synchronising change what a group gains from meeting), [Miller 2005](https://doi.org/10.1068/b31154) | Fu and others 2021 (public transport, uncertain times) | ideas 12 and 13 |
 | Living in two places | whole or main text: de Vos and others 2018, Skora and others 2024, Schläpfer and others 2021 (preprint). Abstracts: Mokhtarian and others 2004, [Reuschke 2010](https://doi.org/10.12765/cpos-2010-04) (four German cities: commuters between two homes are partly young and childless, partly older married men with children), [Green and others 1999](https://doi.org/10.1002/(sici)1099-1220(199901/02)5:1%3C49::aid-ijpg124%3E3.0.co;2-o) (weekly commuting in Britain: gains for the commuter, costs mostly for the partner), [Ravalet and Rérat 2019](https://doi.org/10.2148/benv.45.4.582) (Swiss teleworkers live 25 instead of 16 km from work) | Guidon and others 2018, [Helminen and Ristimäki 2007](https://doi.org/10.1016/j.jtrangeo.2006.12.004), [Johansson and others 2003](https://doi.org/10.1007/s10109-003-0111-2) (none open); Redmond and Mokhtarian 2001 | section 14 |
 | Mistakes in choosing a home | five abstracts (section 15); four searches | Guo and Peeta 2020 (read in part by the session on reading maps); [Busse and others 2012](https://doi.org/10.3386/w18212) (homes with a pool sell for more in summer) | section 15; mostly known already, so this branch is closed |
+| Choosing between treatments; unknown weights | three abstracts and one method (section 16); three searches | full text of Witteman 2021 (open); "Even swaps" (Hammond and others 1998), trading one good against another | section 16 |
 
 **How dry is the field of fair division?** Before section 11 was added, the last searches (mediation, sharing costs, families, meeting points in Chinese and English) brought back known works or nothing on the subject. What stays open is mostly full texts of works whose abstracts point the same way. The one exception was how people who live far apart really meet, which gave idea 10. Seasons and time geography (sections 11 to 13) sharpened older ideas and gave no new map, so this field counts as dry now.
 
@@ -489,5 +519,5 @@ In `fair-division/`; needs `numpy`, `matplotlib`, a C compiler and Playwright.
 3. `cc -O3 -march=native -fopenmp groups.c -lm -o groups`, then `./groups <numbers>/times.f32 <numbers>/residents.u32 23 785379 80 7 0 18` and, around Frankfurt, `... 20 7 18 22` (ideas 1 to 3, about a minute)
 4. `python3 together.py <folder>` (idea 4), `python3 pictures.py <numbers> four-cities.jpg` (pictures, the four cities, idea 6)
 5. `cc -O3 -march=native -fopenmp large.c -lm -o large`, then `./large <numbers>/times.f32 <numbers>/residents.u32 23 785379 12000 9 12 12` (12 groups of 12; section 8)
-6. The list: `LIST=1 node collect_times.js ../../docs <list> Aachen_0 Augsburg_1 ...`, then `python3 cases.py <numbers> <list> <list>/residents.u32` (sections 7 and 8); `python3 connected.py <numbers>` (badly connected places); `python3 quicker_for_all.py <numbers>` (examples of idea 1); `python3 hubs.py <numbers>` (idea 9, about 40 s; needs `list.f32` from `cases.py`); `python3 visits.py <numbers>` (idea 10); `python3 season.py <numbers> ../../docs/lists.json` (idea 11, about 45 s; needs `list.f32`); `python3 on_the_way.py <numbers> ../../docs/lists.json` (idea 12, about 40 s); `python3 evening.py <folder with from/ and to/ of the list> ../../docs/lists.json` (section 13; the other direction with `LIST=1 DIRECTION=to node collect_times.js ...`); `python3 night.py <folder with weekday/, friday/, saturday/, sunday/, times to the list> ../../docs/lists.json <list>/from` (nights, about a minute; collect with `DAY=friday` and so on); `python3 how_often.py <numbers> ../../docs/lists.json` (section 14, about a minute); `python3 two_jobs.py <numbers> ../../docs/lists.json` (a home for two jobs); `./large <numbers>/list.f32 <numbers>/residents.u32 49 785379 20000 1 49 1 $(seq 0 48)`
+6. The list: `LIST=1 node collect_times.js ../../docs <list> Aachen_0 Augsburg_1 ...`, then `python3 cases.py <numbers> <list> <list>/residents.u32` (sections 7 and 8); `python3 connected.py <numbers>` (badly connected places); `python3 quicker_for_all.py <numbers>` (examples of idea 1); `python3 hubs.py <numbers>` (idea 9, about 40 s; needs `list.f32` from `cases.py`); `python3 visits.py <numbers>` (idea 10); `python3 season.py <numbers> ../../docs/lists.json` (idea 11, about 45 s; needs `list.f32`); `python3 on_the_way.py <numbers> ../../docs/lists.json` (idea 12, about 40 s); `python3 evening.py <folder with from/ and to/ of the list> ../../docs/lists.json` (section 13; the other direction with `LIST=1 DIRECTION=to node collect_times.js ...`); `python3 night.py <folder with weekday/, friday/, saturday/, sunday/, times to the list> ../../docs/lists.json <list>/from` (nights, about a minute; collect with `DAY=friday` and so on); `python3 how_often.py <numbers> ../../docs/lists.json` (section 14, about a minute); `python3 two_jobs.py <numbers> ../../docs/lists.json` (a home for two jobs); `python3 unsure.py <numbers> ../../docs/lists.json` (section 16, under a minute); `./large <numbers>/list.f32 <numbers>/residents.u32 49 785379 20000 1 49 1 $(seq 0 48)`
 7. The last good way home: put `inputs.h` from `trials/search` (branch `claude/research-search`) beside `last_way.c` and write the page's data with `export_inputs.mjs` from there. `cc -O3 -march=native last_way.c -lm -o last_way`; the tile numbers of the list stand in the `places.json` it writes, save them as 32-bit numbers in `places.i32`. For each kind of day K (0 to 3) `./last_way <inputs> places.i32 <folder>/fullK.i32 K` and `./last_way <inputs> places.i32 <folder>/nightK.i32 K night` (about 5 minutes in all), then `python3 last_way.py <folder> ../../docs/lists.json`.
