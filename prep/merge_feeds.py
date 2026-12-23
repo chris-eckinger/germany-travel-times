@@ -8,6 +8,10 @@ Usage: python3 -I prep/merge_feeds.py <sources.json> <folder with the zip files>
   leave_out_route_types    kinds of vehicle another file of the list already covers (after bringing them down to the basic numbers)
   keep_agencies / leave_out_agencies   only these operators, or all but these (agency_name)
   copies                   ids of other sources whose trips this one may repeat; its own copy goes
+  trains_descriptions      route_desc values that follow the train date like trains (Switzerland: "EV", replacement buses)
+  train_date_only_abroad   {"kinds": ["saturday"], "home_prefix": "ch:"}: on these kinds of day the train date holds only for trains with a stop
+                           whose id does not begin like that; for a holiday at home on the date the neighbours use
+  least_headway_seconds    a headway shorter than this is written out at this interval (cable cars every minute)
 A date may be written <date>/<train date> as in countries.json: trains, and all of a file marked "trains": true, then follow the train date.
 and beside "sources": same_name_metres, same_name_train_metres: stations of one name this close to each other are one station.
 
@@ -16,7 +20,7 @@ What it does, in this order:
      date, every trip is listed on both, because the choice between the two is already made here.
   2. Basic numbers for the kinds of vehicle (1xx train = 2, 2xx and 7xx bus = 3, 4xx = 1, 8xx trolleybus = 3, 9xx tram = 0 ...).
   3. Trips given by headway (frequencies.txt) are written out one by one; missing times are spread evenly between the known ones.
-  4. Trips a passenger stays seated between (transfers.txt, type 4) become one trip.
+  4. Trips a passenger stays seated between (transfers.txt, type 4) become one trip, on the days given there.
   5. Stations of one name near each other become one. Every platform stays a stop of its own with parent_station set: the
      change times are counted from the platforms in use.
   6. Double trips go: the same stations at the same times; and between files named in "copies" the same times at stops
@@ -50,7 +54,7 @@ base.execute("PRAGMA threads=4")
 base.execute("PRAGMA preserve_insertion_order=false")
 base.execute("CREATE TABLE events (source SMALLINT, trip VARCHAR, place INTEGER, stop VARCHAR, arrival INTEGER, departure INTEGER, pickup VARCHAR, dropoff VARCHAR)")
 base.execute("CREATE TABLE trips (source SMALLINT, trip VARCHAR, route VARCHAR, kinds INTEGER, headsign VARCHAR, number VARCHAR)")
-base.execute("CREATE TABLE routes (route VARCHAR, agency VARCHAR, short_name VARCHAR, long_name VARCHAR, route_type INTEGER)")
+base.execute("CREATE TABLE routes (route VARCHAR, agency VARCHAR, short_name VARCHAR, long_name VARCHAR, route_type INTEGER, original INTEGER)")
 base.execute("CREATE TABLE agencies (agency VARCHAR, name VARCHAR, url VARCHAR, zone VARCHAR)")
 base.execute("CREATE TABLE stops (stop VARCHAR, station VARCHAR, name VARCHAR, latitude DOUBLE, longitude DOUBLE, own_name VARCHAR, own_latitude DOUBLE, own_longitude DOUBLE, platform VARCHAR)")
 base.execute("CREATE TABLE changes (stop_from VARCHAR, stop_to VARCHAR, route_from VARCHAR, route_to VARCHAR, trip_from VARCHAR, trip_to VARCHAR, kind VARCHAR, seconds VARCHAR)")
@@ -90,23 +94,24 @@ for number, source in enumerate(settings["sources"]):
                     while block := inside.read(1 << 22):
                         outside.write(block)
     table(unpacked, "agency", ["agency_id", "agency_name", "agency_url", "agency_timezone"])
-    table(unpacked, "routes", ["route_id", "agency_id", "route_short_name", "route_long_name", "route_type"])
+    table(unpacked, "routes", ["route_id", "agency_id", "route_short_name", "route_long_name", "route_type", "route_desc"])
     table(unpacked, "trips", ["route_id", "service_id", "trip_id", "trip_headsign", "trip_short_name"])
     table(unpacked, "stops", ["stop_id", "stop_name", "stop_lat", "stop_lon", "parent_station", "location_type", "platform_code"])
     table(unpacked, "calendar", ["service_id", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday", "start_date", "end_date"], False)
     table(unpacked, "calendar_dates", ["service_id", "date", "exception_type"], False)
     table(unpacked, "stop_times", ["trip_id", "arrival_time", "departure_time", "stop_id", "stop_sequence", "pickup_type", "drop_off_type"])
-    table(unpacked, "transfers", ["from_stop_id", "to_stop_id", "from_route_id", "to_route_id", "from_trip_id", "to_trip_id", "transfer_type", "min_transfer_time"], False)
+    table(unpacked, "transfers", ["from_stop_id", "to_stop_id", "from_route_id", "to_route_id", "from_trip_id", "to_trip_id", "transfer_type", "min_transfer_time", "service_id"], False)
     table(unpacked, "frequencies", ["trip_id", "start_time", "end_time", "headway_secs"], False)
 
     # 1. which services run on this file's own four dates
     dates = {**days, **source.get("days", {})}
-    base.execute("CREATE OR REPLACE TEMP TABLE f_services (service_id VARCHAR, kinds INTEGER, trains BOOLEAN)")
+    abroad = source.get("train_date_only_abroad", {})
+    base.execute("CREATE OR REPLACE TEMP TABLE f_services (service_id VARCHAR, kinds INTEGER, trains INTEGER)")
     for bit, kind in enumerate(KINDS):
         if not dates.get(kind):                      # the file has no such day: its trips are missing on this kind of day
             continue
         local_date, _, train_date = dates[kind].partition("/")
-        for trains, date in ((False, local_date), (True, train_date or local_date)):
+        for trains, date in ((0, local_date), (1, train_date or local_date), (2, local_date if kind in abroad.get("kinds", []) else train_date or local_date)):
             weekday = one(f"SELECT lower(dayname(strptime('{date}', '%Y%m%d')))")
             base.execute(f"""INSERT INTO f_services
                 SELECT service_id, {1 << bit}, {trains} FROM (
@@ -122,12 +127,15 @@ for number, source in enumerate(settings["sources"]):
     if source.get("leave_out_agencies"):
         kept += f" AND coalesce(agency_name, '') NOT IN ({quoted(source['leave_out_agencies'])})"
     base.execute(f"""CREATE OR REPLACE TEMP TABLE f_kept AS SELECT * FROM (
-        SELECT r.route_id, coalesce(a.agency_id, r.agency_id, 'only') AS agency_id, a.agency_name, route_short_name, route_long_name, {BASIC} AS basic
+        SELECT r.route_id, coalesce(a.agency_id, r.agency_id, 'only') AS agency_id, a.agency_name, route_short_name, route_long_name, route_desc, t AS original, {BASIC} AS basic
         FROM (SELECT *, coalesce(route_type, '3')::INTEGER AS t FROM f_routes) r
         LEFT JOIN f_agency a ON a.agency_id = r.agency_id OR (SELECT count(*) FROM f_agency) = 1) WHERE {kept}""")
-    base.execute(f"CREATE OR REPLACE TEMP TABLE f_with_trains AS SELECT route_id, {str(source.get('trains', False)).lower()} OR basic = 2 AS trains FROM f_kept GROUP BY ALL")
-    base.execute(f"""CREATE OR REPLACE TEMP TABLE f_running AS SELECT t.*, s.kinds FROM f_trips t LEFT JOIN f_with_trains w USING(route_id)
-        JOIN f_services s ON s.service_id = t.service_id AND s.trains = coalesce(w.trains, false)""")
+    base.execute(f"CREATE OR REPLACE TEMP TABLE f_with_trains AS SELECT route_id, {str(source.get('trains', False)).lower()} OR basic = 2 OR coalesce(route_desc, '') IN ({quoted(source.get('trains_descriptions', ['-']))}) AS trains FROM f_kept GROUP BY ALL")
+    # which date a trip follows: 0 the local one, 1 the train date, 2 trains without a stop abroad
+    home = f"trip_id NOT IN (SELECT trip_id FROM f_stop_times WHERE NOT starts_with(stop_id, '{abroad['home_prefix']}'))" if abroad else "false"
+    base.execute(f"""CREATE OR REPLACE TEMP TABLE f_follows AS SELECT trip_id, CASE WHEN NOT coalesce(w.trains, false) THEN 0 WHEN {home} THEN 2 ELSE 1 END AS trains FROM f_trips LEFT JOIN f_with_trains w USING(route_id)""")
+    base.execute("""CREATE OR REPLACE TEMP TABLE f_running AS SELECT t.*, s.kinds FROM f_trips t JOIN f_follows w USING(trip_id)
+        JOIN f_services s ON s.service_id = t.service_id AND s.trains = w.trains""")
     before = one("SELECT count(DISTINCT trip_id) FROM f_running")
     base.execute(f"""CREATE OR REPLACE TEMP TABLE f_chosen AS SELECT trip_id, any_value(route_id) AS route_id, bit_or(kinds) AS kinds, any_value(trip_headsign) AS headsign,
         any_value(trip_short_name) AS number FROM f_running JOIN (SELECT DISTINCT route_id FROM f_kept) USING(route_id) GROUP BY trip_id""")
@@ -150,7 +158,7 @@ for number, source in enumerate(settings["sources"]):
     if repeated:
         base.execute(f"""CREATE OR REPLACE TEMP TABLE f_runs AS
             SELECT trip_id, trip_id || '#' || start AS new_id, start - first AS shift FROM (
-              SELECT trip_id, unnest(range({SECONDS.format('start_time')}, {SECONDS.format('end_time')}, headway_secs::INTEGER)) AS start FROM f_frequencies)
+              SELECT trip_id, unnest(range({SECONDS.format('start_time')}, {SECONDS.format('end_time')}, greatest(headway_secs::INTEGER, {source.get('least_headway_seconds', 1)}))) AS start FROM f_frequencies)
             JOIN (SELECT trip_id, min(departure) AS first FROM f_events GROUP BY trip_id) USING(trip_id)""")
         base.execute("""INSERT INTO f_events SELECT new_id, place, stop_id, arrival + shift, departure + shift, pickup, dropoff FROM f_runs JOIN f_events USING(trip_id)""")
         base.execute("INSERT INTO f_chosen SELECT new_id, route_id, kinds, headsign, number FROM f_runs JOIN f_chosen USING(trip_id)")
@@ -160,19 +168,22 @@ for number, source in enumerate(settings["sources"]):
     following = defaultdict(list)
     kinds_of = dict(base.execute("""SELECT trip_id, kinds FROM f_chosen WHERE trip_id IN
         (SELECT from_trip_id FROM f_transfers WHERE transfer_type = '4' UNION SELECT to_trip_id FROM f_transfers WHERE transfer_type = '4')""").fetchall())
-    for first, second in base.execute("SELECT DISTINCT from_trip_id, to_trip_id FROM f_transfers WHERE transfer_type = '4' ORDER BY 1, 2").fetchall():
-        if first in kinds_of and second in kinds_of and first != second and kinds_of[first] & kinds_of[second]:
-            following[first].append(second)
+    # some files name the days on which one stays seated (service_id): the same trip may go on as another one on other days
+    for first, second, valid in base.execute("""SELECT from_trip_id, to_trip_id, bit_or(CASE WHEN x.service_id IS NULL THEN 15 ELSE coalesce(s.kinds, 0) END) FROM f_transfers x
+            JOIN f_chosen c ON c.trip_id = from_trip_id JOIN f_follows w ON w.trip_id = c.trip_id
+            LEFT JOIN f_services s ON s.service_id = x.service_id AND s.trains = w.trains WHERE transfer_type = '4' GROUP BY 1, 2 ORDER BY 1, 2""").fetchall():
+        if first in kinds_of and second in kinds_of and first != second and kinds_of[first] & kinds_of[second] & valid:
+            following[first].append((second, valid))
     joined = 0
     if following:
         ends = {trip: (first, last, start, end) for trip, first, last, start, end in base.execute(f"""SELECT trip_id, arg_min(coalesce(parent_station, stop_id), place), arg_max(coalesce(parent_station, stop_id), place),
             min(departure), max(arrival) FROM f_events JOIN f_stops USING(stop_id) WHERE trip_id IN (SELECT unnest(?)) GROUP BY trip_id""", [list(kinds_of)]).fetchall()}
         for first in list(following):                # only where the second starts at the station, and not before, the first ends
-            following[first] = [second for second in following[first] if first in ends and second in ends and ends[first][1] == ends[second][0] and 0 <= ends[second][2] - ends[first][3] <= 7200]
+            following[first] = [(second, valid) for second, valid in following[first] if first in ends and second in ends and ends[first][1] == ends[second][0] and 0 <= ends[second][2] - ends[first][3] <= 7200]
         used, chains = Counter(), []
 
         def walk(chain, kinds):
-            onward = [(second, kinds & kinds_of[second]) for second in following.get(chain[-1], []) if kinds & kinds_of[second] and second not in chain]
+            onward = [(second, kinds & kinds_of[second] & valid) for second, valid in following.get(chain[-1], []) if kinds & kinds_of[second] & valid and second not in chain]
             covered = 0
             for second, both in onward:
                 walk(chain + [second], both)
@@ -184,10 +195,13 @@ for number, source in enumerate(settings["sources"]):
                 if rest and len(chain) > 1:
                     used[trip] |= rest
 
-        targets = {second for seconds in following.values() for second in seconds}
+        arriving = defaultdict(int)                  # the kinds of day on which another trip goes on as this one
+        for trip, seconds in following.items():
+            for second, valid in seconds:
+                arriving[second] |= kinds_of[trip] & kinds_of[second] & valid
         for trip in sorted(following):
-            if trip not in targets:
-                walk([trip], kinds_of[trip])
+            if kinds_of[trip] & ~arriving[trip]:
+                walk([trip], kinds_of[trip] & ~arriving[trip])
         rows, new_trips = [], []
         for number_of, (chain, kinds) in enumerate(chains):
             name = f"{chain[0]}+{number_of}"
@@ -207,15 +221,15 @@ for number, source in enumerate(settings["sources"]):
             CASE WHEN place = last_place AND part < last_part THEN next_departure ELSE departure END, CASE WHEN place = last_place AND part < last_part THEN next_pickup ELSE pickup END, dropoff
             FROM parts WHERE NOT (part > 0 AND place = 0)""")
         base.execute("INSERT INTO f_chosen SELECT n.name, t.route_id, n.kinds, l.headsign, t.number FROM n JOIN f_chosen t ON t.trip_id = n.first JOIN f_chosen l ON l.trip_id = n.last")
-        gone = [(trip, kinds_of[trip] & ~kinds) for trip, kinds in used.items()]
-        for trip, rest in gone:
-            base.execute("UPDATE f_chosen SET kinds = ? WHERE trip_id = ?", [rest, trip])
+        with open(f"{work}/used.csv", "w", newline="", encoding="utf-8") as handle:
+            csv.writer(handle).writerows([("trip", "rest"), *((trip, kinds_of[trip] & ~kinds) for trip, kinds in used.items())])
+        base.execute(f"UPDATE f_chosen SET kinds = u.rest FROM read_csv('{work}/used.csv', header=true, types={{'trip': 'VARCHAR', 'rest': 'INTEGER'}}) u WHERE u.trip = f_chosen.trip_id")
         base.execute("DELETE FROM f_events WHERE trip_id IN (SELECT trip_id FROM f_chosen WHERE kinds = 0)")
         base.execute("DELETE FROM f_chosen WHERE kinds = 0")
     prefix = f"'{key}:' || "     # commas in ids go: the scripts that read the merged file take them for the end of the field
     base.execute(f"INSERT INTO events SELECT {number}, {prefix}replace(trip_id, ',', ';'), place, {prefix}replace(stop_id, ',', ';'), arrival, departure, pickup, dropoff FROM f_events")
     base.execute(f"INSERT INTO trips SELECT {number}, {prefix}replace(trip_id, ',', ';'), {prefix}route_id, kinds, headsign, number FROM f_chosen")
-    base.execute(f"INSERT INTO routes SELECT {prefix}route_id, {prefix}any_value(agency_id), any_value(route_short_name), any_value(route_long_name), any_value(basic) FROM f_kept GROUP BY route_id")
+    base.execute(f"INSERT INTO routes SELECT {prefix}route_id, {prefix}any_value(agency_id), any_value(route_short_name), any_value(route_long_name), any_value(basic), any_value(original) FROM f_kept GROUP BY route_id")
     base.execute(f"INSERT INTO agencies SELECT {prefix}coalesce(agency_id, 'only'), agency_name, agency_url, agency_timezone FROM f_agency")
     base.execute(f"""INSERT INTO stops SELECT {prefix}replace(s.stop_id, ',', ';'), {prefix}replace(coalesce(p.stop_id, s.stop_id), ',', ';'), coalesce(p.stop_name, s.stop_name, ''), coalesce(p.stop_lat, s.stop_lat)::DOUBLE, coalesce(p.stop_lon, s.stop_lon)::DOUBLE,
         coalesce(s.stop_name, p.stop_name, ''), coalesce(s.stop_lat, p.stop_lat)::DOUBLE, coalesce(s.stop_lon, p.stop_lon)::DOUBLE, s.platform_code
@@ -318,7 +332,7 @@ print(f"double trips left out: {dict(same_total)} the same stations and times; {
 
 queries = {
     "agency": "SELECT DISTINCT a.agency AS agency_id, a.name AS agency_name, a.url AS agency_url, coalesce(a.zone, 'Europe/Prague') AS agency_timezone FROM agencies a WHERE agency IN (SELECT agency FROM routes JOIN trips USING(route)) ORDER BY 1",
-    "routes": "SELECT route AS route_id, agency AS agency_id, coalesce(short_name, '') AS route_short_name, coalesce(long_name, '') AS route_long_name, route_type FROM routes WHERE route IN (SELECT route FROM trips) ORDER BY 1",
+    "routes": "SELECT route AS route_id, agency AS agency_id, coalesce(short_name, '') AS route_short_name, coalesce(long_name, '') AS route_long_name, route_type, original AS route_type_original FROM routes WHERE route IN (SELECT route FROM trips) ORDER BY 1",
     "trips": "SELECT route AS route_id, 'days' || kinds AS service_id, trip AS trip_id, coalesce(headsign, '') AS trip_headsign, coalesce(number, '') AS trip_short_name FROM trips ORDER BY trip",
     # the stops in use, each with its station, and the stations themselves; a stop without platforms is its own station
     "stops": """WITH used AS (SELECT DISTINCT stop_of.* FROM events JOIN stop_of USING(stop) WHERE trip IN (SELECT trip FROM trips))

@@ -122,6 +122,35 @@
    "notes": [
     "“D-Ticket only” counts regional trains from Germany as far as Hrádek nad Nisou, Varnsdorf and Vejprty, and nothing else in Czechia."
    ]
+  },
+  "switzerland": {
+   "name": "Switzerland and Liechtenstein",
+   "outline_relation": "51701+1155955",
+   "time_zone": "Europe/Zurich",
+   "search_code": "ch,li",
+   "days": {
+    "weekday": "20270107",
+    "friday": "20270108",
+    "saturday": "20270109/20270102",
+    "sunday": "20270110/20270103"
+   },
+   "platforms_metres": 0,
+   "train_platforms_metres": 0,
+   "timetable": {
+    "url": "https://data.opentransportdata.swiss/en/dataset/timetable-2027-gtfs2020",
+    "publisher": "opentransportdata.swiss, changed: selected days",
+    "licence": "Terms of use of opentransportdata.swiss",
+    "licence_url": "https://opentransportdata.swiss/en/terms-of-use/"
+   },
+   "walking_paths_url": "https://download.openstreetmap.fr/extracts/europe/switzerland-latest.osm.pbf",
+   "ticket_rule": "switzerland",
+   "links": [
+    "germany",
+    "france",
+    "italy",
+    "austria"
+   ],
+   "notes": []
   }
  }
 }

@@ -5,6 +5,7 @@
 #
 # Needs in data/<country>/raw: the timetable files of countries/<country>-sources.json, openstreetmap.osm.pbf and
 # kontur_population.gpkg; and data/outlines/germany.geojson (outline of relation 51477, for the ticket rule only).
+# For mountains also heights/ (Copernicus GLO-30 tiles, .tif). outline_relation may name several: "51701+1155955".
 # build_country.sh does the joining later; from country-data/<country> it gets timetable.zip.
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -19,7 +20,11 @@ for step in $steps; do
   echo "== $country: $step"
   case $step in
     tiles)
-      [ -e "$work/walk_graph/graph.json" ] || walking/target/release/extract_walk_graph "$data/raw/openstreetmap.osm.pbf" "$work/walk_graph" "$(setting "value['outline_relation']")"
+      [ -e "$work/walk_graph/graph.json" ] || walking/target/release/extract_walk_graph "$data/raw/openstreetmap.osm.pbf" "$work/walk_graph" $(setting "str(value['outline_relation']).replace('+', ' ')")
+      # mountains: with height tiles in raw/heights, steep ways are made slower
+      if [ -d "$data/raw/heights" ]; then python3 -I walking/add_slopes.py "$work/walk_graph" "$data/raw/heights"; fi
+      # Switzerland: residents per 100 m from its statistics office, for the fine tiles
+      if [ -e "$data/raw/residents_100m.csv" ]; then python3 -I walking/swiss_residents.py "$data/raw/residents_100m.csv" "$data/raw/kontur_LI.gpkg" "$data/raw/kontur_population.gpkg"; fi
       python3 -I walking/make_tiles.py germany "$work/walk_graph" "$(setting "value['outline_relation']")" "$work/tiles_coarse.bin" "$work/land.geojson"
       : > "$work/no_tiles.bin"       # no first country whose tiles would have to be left out
       python3 -I walking/make_country_tiles.py "$work/tiles_coarse.bin" "$work/no_tiles.bin" "$data/raw/kontur_population.gpkg" 20 "$work/tiles" ;;
@@ -41,7 +46,7 @@ for step in $steps; do
       rm -rf "$work/walk"; mkdir -p "$work/walk"
       python3 -I walking/make_station_input.py stations "$data/built/stations.raw.bin" "$work/walk/own_stations.bin"
       walking/target/release/build_walking_tables "$work/walk_graph" "$work/tiles_on_land/tiles.bin" "$work/walk/own_stations.bin" "$work/walk/own"
-      python3 -I walking/pack_country.py "$work/tiles_on_land" "$work/walk/own" "$data/tiles"
+      python3 -I walking/pack_country.py finish "$work/tiles_on_land" "$work/walk/own" "$data/tiles"
       # the paths near the border, for the walks into the neighbouring countries; ports with a ferry abroad: "ports" in the sources file
       python3 -I walking/border_strip.py pack "$work/walk_graph" "$work/land.geojson" "$work/border-strip.bin" $(python3 -I -c "import json; print(*json.load(open('countries/$country-sources.json')).get('ports', []))") ;;
     deliver)     # what goes into the repository
