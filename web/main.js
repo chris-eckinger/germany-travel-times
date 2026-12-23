@@ -1367,6 +1367,19 @@ function showNote(note, text, action) {
   note.textContent = text; note.hidden = !text;
   if (action) { const button = document.createElement("button"); button.type = "button"; button.className = "quiet"; button.textContent = action.label; button.onclick = action.run; note.append(" ", button); }
 }
+// The field can be seen and typed in long before the tiles are there. What a visitor asks for until then waits, and says so.
+let searchIsReady = false, waitingForSearch = null;
+function whenSearchIsReady(run) {
+  if (searchIsReady) { run(); return; }
+  waitingForSearch = run; document.body.classList.add("searchWaits");
+  showFinderNote("Still loading. Your search starts by itself.", true);
+}
+function searchCanStart() {
+  if (searchIsReady) return;
+  searchIsReady = true;
+  const run = waitingForSearch; waitingForSearch = null; document.body.classList.remove("searchWaits");
+  if (run) { showFinderNote(""); run(); }
+}
 function setUpSearch() {
   const input = element("searchInput"), box = element("searchResults");
   let typingTimer = null, pickFirst = false;
@@ -1374,7 +1387,8 @@ function setUpSearch() {
   const pick = (result) => { hide(); showFinderNote(""); input.blur(); if (selectPoint(result.latitude, result.longitude, result.label, true)) element("addPlaceButton").focus({ preventScroll: true }); };
   async function run() {
     const question = input.value.trim();
-    if (question.length < 3) { hide(); return; }
+    if (question.length < 3) { hide(); if (!searchIsReady && waitingForSearch) { waitingForSearch = null; document.body.classList.remove("searchWaits"); showFinderNote(""); } return; }
+    if (!searchIsReady) { whenSearchIsReady(run); return; }
     const answer = await search(question, mapView.centre(), () => loadStations(manifest, countries, canonicalStations), (latitude, longitude) => isInUse(latitude, longitude) || Boolean(countryToSwitchOn(latitude, longitude)), searchArea(),
       (results) => loadOutlinesAt(countryIndex, results.filter((result) => !isInUse(result.latitude, result.longitude)).map((result) => [result.latitude, result.longitude])));
     if (!answer || input.value.trim() !== question) return;
@@ -1399,6 +1413,7 @@ function setUpSearch() {
     if (pickFirst && answer.results.length) pick(answer.results[0]);
     pickFirst = false;
   }
+  if (input.value.trim()) run();                                  // typed before this program was there
   input.addEventListener("focus", () => input.select());          // the next search replaces the last one
   input.addEventListener("input", () => { clearTimeout(typingTimer); pickFirst = false; typingTimer = setTimeout(run, settings.searchTypingPauseMilliseconds); });
   input.addEventListener("keydown", (event) => {
@@ -1411,7 +1426,7 @@ function setUpSearch() {
     const all = [...box.querySelectorAll(".searchResult")], here = event.target.closest(".searchResult"), next = !here ? null : event.key === "ArrowDown" ? all[all.indexOf(here) + 1] || here : event.key === "ArrowUp" ? all[all.indexOf(here) - 1] || input : event.key === "Escape" ? input : null;
     if (next) { event.preventDefault(); next.focus(); if (event.key === "Escape") hide(); }
   });
-  element("locateButton").onclick = () => {
+  const locate = () => {
     if (!navigator.geolocation) { showFinderNote("This browser does not give its location."); return; }
     showFinderNote("Asking the device for its location…", true);
     navigator.geolocation.getCurrentPosition(
@@ -1419,6 +1434,7 @@ function setUpSearch() {
       () => showFinderNote("The location is not available. Search or tap the map instead."),
       { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 });
   };
+  element("locateButton").onclick = () => whenSearchIsReady(locate);
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -1579,6 +1595,7 @@ async function start() {
   // With the keyboard (detail 0) the next step after adding a place is the next search.
   element("addPlaceButton").onclick = async (event) => { await addSelectionAsPlace(); if (!event.detail) element("searchInput").focus(); };
   element("creditsButton").onclick = () => mapView.openCredits();
+  setUpSearch();
   renderStatus();
 
   mapView = createMapView("map", {
@@ -1679,7 +1696,7 @@ async function start() {
   }, countries);
   calculations.setFirstTilesSource(tilesToDoFirst);
   loadingText = ""; loadingShare = null; renderStartNote(); markFineBusy(false);
-  setUpSearch(); setUpLists(); renderSwitches(); renderDayparts(); renderPlaces(); renderLists(); renderMarkers(); renderCalculations(); renderStoredNote(); renderStatus(); renderCountries();
+  setUpLists(); renderSwitches(); renderDayparts(); renderPlaces(); renderLists(); renderMarkers(); renderCalculations(); renderStoredNote(); renderStatus(); renderCountries();
   // A link to a ready-made list is opened before anything is calculated; otherwise the lists are fetched on the side.
   const linked = linkInAddress(), listsLoaded = loadPrestoredLists().catch(() => { /* the page works without them */ });
   if (tileSetOfVisit === "coarse") await listsLoaded;        // the coarse set finds the ready-made results through the lists
@@ -1708,9 +1725,10 @@ async function start() {
     pictureMark: () => { const canvas = mapView.hexagonCanvas, pixels = new Uint32Array(canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height).data.buffer); let mark = 7; for (let at = 0; at < pixels.length; at++) mark = Math.imul(mark ^ pixels[at], 16777619); return canvas.width + "x" + canvas.height + ":" + (mark >>> 0); },
     // share of the hexagon picture that is painted (for the checks)
     paintedShare: () => { const canvas = mapView.hexagonCanvas, pixels = canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height).data; let painted = 0, looked = 0; for (let at = 3; at < pixels.length; at += 4 * 97) { looked++; if (pixels[at] > 0) painted++; } return painted / looked; }, backgroundAvailable: () => backgroundAvailable };
+  setTimeout(searchCanStart, 4000);                                         // should that list be slow, the search does not wait for it
   // The list of countries is asked for only now when none is in use, so that it holds nothing up.
   (countryIndex ? Promise.resolve(countryIndex) : loadCountryIndex(manifest)).then((index) => {
-    countryIndex = index; renderCountries();
+    countryIndex = index; renderCountries(); searchCanStart();              // from here on the search knows every country
     // Only now the countries have names.
     if (countriesClosed.length) showFinderNote(isEverywhere() ? "This device ran short of memory. A country now loads when you pick a place in it." : "This device closed the page while it worked with " + countryNames(countriesClosed) + ". It now runs with Germany alone; see Countries.", true);
     removeOutdatedDataFiles(manifest, index ? countryFilesOf(index) : null);
