@@ -69,7 +69,15 @@ moves as a whole to the region with most of its rides, 2,069 stations move and t
 **Memory.** With rides and arrivals on disk and one region at a time, the weekday with 17 countries (the largest case) takes at most 1.4 GB of its own memory (2.9 GB with file
 pages) and 5.9 GB on disk. About 1 GB of it is a fixed working area. For 25 countries this suggests well under 8 GB; that is an estimate, not a run.
 
-**Not known:** how far the table is from the smallest possible one, and the times on a quiet machine.
+**Rehearsal with Great Britain.** 18 countries, 759,283 stations, 50.2 million rides on a weekday, 39 regions, 45,630 crossing rides. All connections: 277,493 rides in the table
+(0.55%); 0 differences in 198.3 million values, to and from: Zittau, Emmerich, Aachen, Flensburg, Monschau, Tønder, Frankfurt, London King's Cross, Croydon, Watford, Newry, Berwick,
+Edinburgh, Penzance. 13.5 minutes on 4 cores in a single run on an almost quiet machine; at most 1.4 GB of its own memory (3.9 GB with file pages), 4.9 GB on disk.
+
+**Dividing London.** 10,739 stations there are joined by walks, so they stay in one region of 5.1 million rides a day. Cut into two halves, walks included, 44,838 more rides would cross,
+and 25,918 arrivals a day could walk across. Each of these would have to be treated as a crossing ride, since the change time depends on the vehicle one arrives with. The method
+allows that; the programs do not have it.
+
+**Not known:** how far the table is from the smallest possible one, and the spread of the times over several runs on a quiet machine.
 
 ## Traps found on the way
 

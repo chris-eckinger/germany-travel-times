@@ -24,3 +24,6 @@ times as the search over everything. It uses no sample journeys. The method, why
 
 `cut_groups.patch`: a proposal for `prototype/always-on/part2.py` (apply with `patch -p1`). Stations joined by walks count as one point before the cut is made, and the
 British Isles are cut by themselves with room for a larger London region. With 18 countries, Great Britain included: 45,634 crossing rides on a weekday instead of 192,518.
+
+`marks-18-countries/`: rehearsal with Great Britain (published state 6962248, export of `prototype/always-on`): the cut made with `cut_groups.patch` (`regions.zz`, one byte per
+station, zlib) and the weekday, all connections. Compared at 14 places.

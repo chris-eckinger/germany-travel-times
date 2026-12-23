@@ -8,6 +8,7 @@
 typedef struct { int32_t from, to, departure, arrival, seat, seat_behind, region; uint8_t board, alight, mode, shared; } Out;
 static double now_seconds(void) { struct timespec m; clock_gettime(CLOCK_MONOTONIC, &m); return m.tv_sec + m.tv_nsec * 1e-9; }
 static void *load(const char *folder, const char *name, size_t *bytes) { char path[4096]; snprintf(path, sizeof path, "%s%s", folder, name); FILE *f = fopen(path, "rb"); if (!f) { perror(path); exit(1); } fseek(f, 0, SEEK_END); *bytes = (size_t)ftell(f); fseek(f, 0, SEEK_SET); void *b = malloc(*bytes + 16); if (fread(b, 1, *bytes, f) != *bytes) exit(1); fclose(f); return b; }
+static void *load_either(const char *folder, const char *name, const char *other, size_t *bytes) { char path[4096]; snprintf(path, sizeof path, "%s%s", folder, name); FILE *f = fopen(path, "rb"); if (f) fclose(f); return load(folder, f ? name : other, bytes); }     // the two layouts, see window.h
 static int32_t *seats_of, *value_of, *true_value; static const Out *rides; static int32_t ride_count; static size_t looked_at; static const int32_t *region_of;
 static inline int32_t behind(const Out *r, int32_t best) {     // the best arrival for somebody who sits in the ride, given the best for staying on
     if (!r->alight) return best;
@@ -55,8 +56,8 @@ static void show_way(int32_t station, int hour, const int32_t *offsets, const in
     }
 }
 int main(int count, char **a) {
-    size_t bytes; const int32_t *offsets = load(a[1], "/stations/offsets.i4", &bytes); const int32_t stations = (int32_t)(bytes / 4) - 1; const int32_t *targets = load(a[1], "/stations/targets.i4", &bytes), *seconds = load(a[1], "/stations/seconds.i4", &bytes);
-    if (set_stations(stations, offsets, targets, seconds)) return 1; const uint8_t *rows_of = load(a[1], "/stations/change_row.u1", &bytes); const int32_t *rows = load(a[1], "/stations/change_rows.i4", &bytes); if (set_change_times(rows_of, (int32_t)(bytes / 16), rows)) return 1;
+    size_t bytes; const int32_t *offsets = load_either(a[1], "/stations/offsets.i4", "/fp_offsets.i4", &bytes); const int32_t stations = (int32_t)(bytes / 4) - 1; const int32_t *targets = load_either(a[1], "/stations/targets.i4", "/fp_targets.i4", &bytes), *seconds = load_either(a[1], "/stations/seconds.i4", "/fp_seconds.i4", &bytes);
+    if (set_stations(stations, offsets, targets, seconds)) return 1; const uint8_t *rows_of = load_either(a[1], "/stations/change_row.u1", "/change_row.u1", &bytes); const int32_t *rows = load_either(a[1], "/stations/change_rows.i4", "/change_rows.i4", &bytes); if (set_change_times(rows_of, (int32_t)(bytes / 16), rows)) return 1;
     region_of = load(a[2], "", &bytes); const int32_t *head = load(a[3], "", &bytes); ride_count = head[0]; rides = (const Out *)(head + 4); seats_of = malloc(4 * (size_t)head[1]); value_of = malloc(4 * (size_t)ride_count);
     if (getenv("TRACE")) true_value = malloc(4 * (size_t)ride_count);
     uint16_t *full = malloc(48 * (size_t)stations); long long all_hours = 0, all_slower = 0, all_faster = 0;
