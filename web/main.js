@@ -23,7 +23,7 @@ const state = { places: [], direction: "from", kindOfDay: "weekday", ticketMode:
 let manifest = null, tiles = null, stations = null, regionMap = null, mapView = null;
 let countedJobs = [], shares = null, drawn = null;
 let loadingText = "Loading…", loadingShare = null, finderNoteTimer = null;
-let store = null, batchTotal = 0;
+let batchTotal = 0;
 let prestoredLists = [], heldBack = false;
 // The countries besides Germany: what the site offers, their files (countries.js: describeCountries), and the station numbers.
 let countryIndex = null, countries = null, canonicalStations = null;
@@ -392,10 +392,10 @@ function renderLists() {
   // A loaded list is most often a group of people looking for a place to meet: they travel from their places to the tile.
   element("meetingHint").hidden = !(current && state.places.length > 1 && state.direction === "to");
 }
-function renderStoredNote() {
-  const usage = store ? store.usage() : null;
-  element("storedText").textContent = !store ? "This browser keeps no results between visits (its storage is switched off or not available)."
-    : usage.count ? "Kept in this browser for your next visit: " + usage.count + (usage.count === 1 ? " result, " : " results, ") + Math.max(1, Math.round(usage.bytes / 1e6)) + " MB. They never leave this device." : "Results are kept in this browser for your next visit; none is kept yet.";
+async function renderStoredNote() {
+  const usage = await regionMap.usageOfKept().catch(() => null);
+  element("storedText").textContent = !usage ? "This browser keeps no results between visits (its storage is switched off or not available)."
+    : usage.count ? "Kept in this browser for your next visit: the search of " + usage.count + (usage.count === 1 ? " place, " : " places, ") + Math.max(1, Math.round(usage.bytes / 1e6)) + " MB. They never leave this device." : "Finished searches are kept in this browser for your next visit; none is kept yet.";
   element("storedDelete").hidden = !(usage && usage.count);
 }
 // ---------------------------------------------------------------------------------------------------------------------
@@ -628,7 +628,7 @@ function setUpLists() {
   };
   element("heldBackButton").onclick = () => { heldBack = false; placesChanged(); };
   element("meetingButton").onclick = () => { state.direction = "from"; switchesChanged(); };
-  element("storedDelete").onclick = async () => { if (store) { await store.clear(); renderStoredNote(); } };
+  element("storedDelete").onclick = async () => { await regionMap.clearKept(); renderStoredNote(); };
 }
 // The prestored lists give each place as a point; the place is the tile that contains it.
 async function loadPrestoredLists() {
@@ -1058,7 +1058,7 @@ async function start() {
       if (what === "tiles") { drawSoon(); return; }
       if (what === "values" || what === "done") showValuesSoon();
       if (what === "failed" || what === "search") { renderStartNote(); renderCalculations(); markLongRun(regionMap.searchesLeft() > settings.placesNamedPerTile); }
-      if (what === "done") { renderSwitches(); if (state.places.length) loadStationNames(); }
+      if (what === "done") { renderSwitches(); setTimeout(renderStoredNote, 1500); if (state.places.length) loadStationNames(); }
       renderStatus();
     },
   });
