@@ -44,6 +44,9 @@ the same station in both countries: 5
      2 m  Rosslare Europort  =  Rosslare Europort  (name and place)
      0 m  Port Rodie  =  Port Rodie  (name and place)
      0 m  Stena Terminal  =  Stena Terminal  (name and place)
+  44.1 km from the stop of that name in great-britain, no walks estimated: Bus Station
+
+stops without a partner, inside the other country or in one without a file, with stops of the other file near them: 3
 
 == weekday: stays although the other file has it too, because a ride inside its own country would be lost: 0
 
