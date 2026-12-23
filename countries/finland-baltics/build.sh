@@ -39,7 +39,11 @@ for step in $steps; do
     walking)
       python3 -I walking/make_station_input.py stations "$data/built/stations.raw.bin" "$work/own_stations.bin"
       rm -rf "$work/walk"
-      walking/target/release/build_walking_tables "$work/walk_graph" "$work/tiles_on_land/tiles.bin" "$work/own_stations.bin" "$work/walk" --island-component-nodes 10
+      # stops on land more than 500 m from the path network get a link of their own (needs scipy); the Baltic states share one network
+      case $country in estonia|latvia|lithuania) lands="data/estonia data/latvia data/lithuania" ;; *) lands=$data ;; esac
+      python3 -I $here/land_around.py "$work/land_around.geojson" $(printf '%s/work/land.geojson ' $lands)
+      python3 -I countries/british-isles/connect_stops.py "$work/walk_graph" "$work/own_stations.bin" "$work/land_around.geojson" "$work/connected_graph"
+      walking/target/release/build_walking_tables "$work/connected_graph" "$work/tiles_on_land/tiles.bin" "$work/own_stations.bin" "$work/walk" --island-component-nodes 10
       python3 -I walking/check_tables.py "$work/walk" "$work/own_stations.bin" ;;
     pack)        # the four kinds of day need the outline, so they come after the tiles
       for kind in weekday friday saturday sunday; do

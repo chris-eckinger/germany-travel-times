@@ -58,17 +58,17 @@
   }
  },
  "trips_by_vehicle": {
-  "tram": {
-   "saturday": 681,
-   "friday": 1107,
-   "sunday": 681,
-   "weekday": 1107
-  },
   "bus": {
    "weekday": 11560,
    "friday": 11662,
    "sunday": 6423,
    "saturday": 7002
+  },
+  "tram": {
+   "saturday": 681,
+   "friday": 1107,
+   "sunday": 681,
+   "weekday": 1107
   },
   "rail": {
    "saturday": 270,
@@ -85,17 +85,17 @@
  "tiles_shown_fine": 78834,
  "residents": 1824408,
  "tiles_without_residents": 49145,
- "tiles_without_station_within_an_hour": 32056,
+ "tiles_without_station_within_an_hour": 31888,
  "tiles_without_any_walk": 28,
  "residents_without_any_walk": 29,
- "tiles_with_neither": 20807,
- "residents_without_station_within_an_hour": 64821,
+ "tiles_with_neither": 20751,
+ "residents_without_station_within_an_hour": 64038,
  "larger_tiles_on_empty_land": {
   "resolution_7": {
    "larger_tiles_without_residents": 1806,
    "tiles_saved": 10836,
-   "of_these_without_station_within_an_hour": 722,
-   "tiles_saved_there": 4332
+   "of_these_without_station_within_an_hour": 721,
+   "tiles_saved_there": 4326
   },
   "resolution_6": {
    "larger_tiles_without_residents": 15,
@@ -118,12 +118,12 @@
   "built/trip-facts-weekday.tsv.gz": 56894,
   "built/trip-sources.bin": 945,
   "land.geojson": 292230,
-  "tiles/coarse-000.bin": 2281204,
+  "tiles/coarse-000.bin": 2282220,
   "tiles/footpaths.bin": 11770,
-  "tiles/split-000.bin": 1652630,
+  "tiles/split-000.bin": 1653886,
   "tiles/tiles.json": 643,
   "tiles/water-tiles.json": 13218,
   "timetable.zip": 3329174,
-  "all": 23888653
+  "all": 23890925
  }
 }

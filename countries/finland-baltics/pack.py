@@ -45,13 +45,8 @@ for name in ("border-strip.bin", "timetable.zip"):
     shutil.copy(f"{work}/{name}", package)
 
 # tiles with their walks, without walks over the sea or of 18.2 hours and more
-# The three Baltic states share one path network, so the neighbours count as land too: a path beyond the border is not one across the sea.
-baltic = ["estonia", "latvia", "lithuania"]
-lands = [f"{data}/../{name}/work/land.geojson" for name in (baltic if country in baltic else [country])]
-shapes = [shapely.from_geojson(json.dumps(json.load(open(path))["geometry"])) for path in lands]
-open(f"{work}/land_around.geojson", "w").write('{"type":"Feature","properties":{},"geometry":' + shapely.to_geojson(shapely.multipolygons(np.concatenate([shapely.get_parts(shape) for shape in shapes]))) + "}")
 subprocess.run([sys.executable, "-I", os.path.join(HERE, "..", "..", "walking", "pack_own_tables.py"), f"{work}/tiles_on_land", f"{work}/walk", output,
-                f"{work}/walk_graph", f"{work}/land_around.geojson"], check=True)
+                f"{work}/connected_graph", f"{work}/land_around.geojson"], check=True)
 counts = json.load(open(f"{output}/tiles.json"))["counts"]
 parts = [read_container(path)[1] for name in ("coarse", "split") for path in sorted(glob.glob(f"{output}/{name}-*.bin"))]
 before = np.cumsum([0] + [len(part["access_stations"]) for part in parts])
