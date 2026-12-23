@@ -41,6 +41,7 @@ Written on 23 December 2026 for the travel-time map. All trials: Germany, a week
 | **35. Names on their way** | Fine detail only where the coarse picture has seen something | **Small, trial ready.** With a long list the card names the nearest and farthest places 3 to 6 seconds after the average; now it says that they are coming |
 | **36. How far to the Milky Way?** | City light can be estimated from residents and distance alone | **Works, trial ready, a question for the owner.** Two fitted numbers reproduce the light atlas for Germany closely. From 47 German places: typically 2 h 24 to a dark sky in the evening, but 7 h home at 23:00 |
 | **37. From your front door** | A map of the universe shows the Moon and the farthest galaxies on one sheet, because every step outwards multiplies the distance | **Works, trial ready, an extra for the owner to judge.** One picture from the doorstep to 600 km, drawn in about 13 to 20 seconds. Says little for places far apart; nobody has tried to read it yet |
+| **38. Walking the map without seeing it** | Astronomers also turn measurements into sound, partly for blind colleagues | **Works, trial ready, a question for the owner.** Arrow keys walk over the map, and a line for screen readers says time and place. Today no key does that. Not tried with a real screen reader |
 | 6. How firm is the best place? | Look-elsewhere effect | Firm for 4 and more places, shaky for two |
 | 7. Stop where all is settled | Particle triggers | True but no gain yet: a third of the rides can change nothing, skipping them saved no measurable time |
 | 8. Tolerance that grows with distance | Tree codes (Barnes-Hut) | Failed: 7% fewer pairs, no time gained |
@@ -1164,6 +1165,26 @@ The middle of large towns comes out too bright; that does not matter here. Known
 
 **Verdict.** An extra for curious people, not a way to use the map. A suggestion for the owner.
 
+## 38. Walking the map without seeing it
+
+**In astronomy.** Most of what telescopes measure was never visible, so a picture is only one way to show it. Some astronomers turn data into sound, partly for blind colleagues and visitors. A test with 58 people ([Guiotto Nai Fovino and others 2024](https://arxiv.org/abs/2402.09953), full text): they could hear the dip a planet leaves in the light of a star, but saw it better. Changing pitch and length of the tones together helped no more than pitch alone.
+
+**From the neighbouring field.** Thirteen blind and low-vision people tried charts built for screen readers ([Zong and others 2022](https://arxiv.org/abs/2205.04917), parts of the full text). Moving through the data in steps gave them a feeling for the space and control over what they hear. The order of the words matters, more words are not always better, and some warned that adding sounds can confuse.
+
+**Here.** On the page of today the arrow keys move the map, but no key asks "how long to here?". Whoever cannot use a mouse learns only the times of places they already know by name and search for. `ideas/living-navigation.md` has a hidden text that sums up the map; this is the other half, going there oneself.
+
+**The trial.** `#trials=1&walk=on`. Reach the map with the Tab key. A ring marks the middle. After each arrow key a line says the time first, then the place: "1 h 34, near Wölfersheim-Melbach Bahnhof". Plus and minus say how far a step now goes, H says distance and direction from the first place, Enter opens the card. The line is marked so that screen readers read it out. With `walk=tones` a short tone comes first, lower for longer trips. With mouse or finger nothing changes.
+
+![The ring in the middle and the line under it, two steps from Giessen](astro-physics/walk_keys.jpg)
+
+**Checked** in an automatic browser at laptop size. An answer usually comes about 0.7 to 1.2 seconds after the key. In twelve long jumps the time was that of the map each time. The card can differ by a few minutes, because it waits for finer tiles. In one of ten runs the page gave no answer for more than 12 seconds after long jumps to the Netherlands and Belgium, and Enter did nothing. That did not happen again and is not explained.
+
+**Where the comparison breaks down.** Astronomers listen to a curve in time. A map has two directions, and a tone does not say where one is. So the words carry the message, and the tone is only an extra.
+
+**Limits.** Not tried with a real screen reader, and by nobody who needs one; that would come before anything is built in. On phones, screen readers move by swiping, and that is not solved here. The tones were calculated and played, but not heard. Some stops abroad are written in capitals, and where no stop is near, coordinates are read out.
+
+**Verdict.** Closes a real gap for few people, and helps everybody who works with the keyboard. A suggestion for the owner; without the tones, unless somebody asks for them.
+
 ## What did not help
 
 - **Travel time as a landscape** (idea 37, shaded relief as on maps of Mars). Minutes as height, light from the north-north-west, which is read more surely than north-west ([Biland and Çöltekin 2017](https://doi.org/10.1080/15230406.2016.1185647), search summary only), nine steps of light per colour. Tried on the page at three zooms from Frankfurt. With mild light the colours look smudged and are harder to match with the legend. With strong light and no colours there is relief, but no valleys along the railways: one sees hills where there are none, on a map where people expect real ones. Dropped.
@@ -1273,6 +1294,7 @@ The middle of large towns comes out too bright; that does not matter here. Known
 | Region of interest, data scouting | [ATLAS trigger 2026](https://arxiv.org/abs/2603.13409) (full text); 26 more found, summaries only, among them [the start of scouting at CMS](https://arxiv.org/abs/1708.06925) | idea 35; we do it already |
 | Light pollution | [Light atlas 2016](https://arxiv.org/abs/1609.01041) and [Bará and others 2021](https://arxiv.org/abs/2109.05310) (full text, except some pages); Walker 1977 (search summary); 17 more found, summaries only | idea 36 |
 | Showing huge ranges of distance | [Map of the Universe](https://arxiv.org/abs/astro-ph/0310571) (parts of the full text); 13 more found, summaries only | idea 37 |
+| Data as sound, maps for screen readers | [Sound against pictures 2024](https://arxiv.org/abs/2402.09953) (full text), [charts for screen readers 2022](https://arxiv.org/abs/2205.04917) (parts of the full text), [speech as a mark 2024](https://arxiv.org/abs/2408.06942) (full text, no test with people); 11 more found, summaries only | idea 38 |
 | Shaded relief | 13 found on arXiv and a web search, summaries only | idea 37, dropped |
 | A colour scale that keeps its order in black and white | [Green 2011](https://arxiv.org/abs/1108.5083) (full text) | nothing tried: the colours of the map are settled |
 | Deviations from the expansion of space | 15 found, summaries only | the same thought is on other branches |
@@ -1327,6 +1349,7 @@ The programs are in `ideas/astro-physics/`. They need the Germany inputs that `t
 | `residents.py`, `skyglow.py`, `dark_trips.py` | Idea 36: residents of every tile, the estimated night sky with its check, trips out and home |
 | `dark_sky.py`, `sky.bin` | Idea 36: the trial, `#trials=1&stars=on`, after `names_follow.py` and before `blink.py`; copy `sky.bin` beside `main.js` |
 | `front_door.py`, `front_door.js` | Idea 37: the trial, `#trials=1&front=on`, before `blink.py`; needs `towns.json` beside `main.js` |
+| `walk_keys.py` | Idea 38: the trial, `#trials=1&walk=on` or `walk=tones`, before `blink.py` |
 | `quickest_place.py`, `quickest_place_check.js`, `whose.py` | Idea 28: the trial, `#trials=1&nearest=on`, after the others and before `blink.py`; the check; the table |
 | `rhythm.py`, `rhythm_check.js` | Idea 27: the trial, `#trials=1&rhythm=on`, before `blink.py`; the check against the page's averages needs two lines more in main.js (`lastJourneys`, `lastHours`) |
 | `blink.py`, `blink_check.js` | Idea 20: the trial, `#trials=1&blink=on`; goes in last |
