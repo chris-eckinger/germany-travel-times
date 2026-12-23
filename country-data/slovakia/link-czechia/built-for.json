@@ -1,0 +1,20 @@
+{
+ "czechia": {
+  "stations": "1c504d9346e4043d096564debfa53880ea7e1644f4fa4d1780324d0b5e8d3b21",
+  "days": {
+   "weekday": "68c72cdd8c",
+   "friday": "a305f79cef",
+   "saturday": "61102aca67",
+   "sunday": "f20274451e"
+  }
+ },
+ "slovakia": {
+  "stations": "ac76608d7dcbf5219782e8a8807f31be42155d504e26bbcbc75d83fdc8ce6802",
+  "days": {
+   "weekday": "ede8942669",
+   "friday": "4e5f5b1370",
+   "saturday": "7abd166cbc",
+   "sunday": "fda2634752"
+  }
+ }
+}
