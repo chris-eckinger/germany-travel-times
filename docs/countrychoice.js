@@ -1,7 +1,7 @@
 // Which countries besides Germany the visitor has switched on, kept in this browser only. Switching starts the page
 // again: that frees the memory of what is switched off and needs no second way of loading. What must survive that start
 // (the part of the map in view, the selected point) travels in the tab's own storage.
-import { settings } from "./settings.js?v=359b226f75";
+import { settings } from "./settings.js?v=d52fa17b76";
 
 const CHOICE = settings.storageKey + "-countries", AFTER_START = settings.storageKey + "-after-switch", BUSY_MARK = settings.storageKey + "-countries-busy";
 

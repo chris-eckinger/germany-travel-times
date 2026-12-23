@@ -9,7 +9,7 @@
 // known by its lowest number only ("canonical").
 // A country needs no border with Germany: links can lead to it from Germany through other countries. One that no links lead to
 // (Ireland) stands by itself: its trips and walks work, but nothing crosses to it.
-import { downloadJson, fetchDataFile, readContainerDirectory, unpackStream } from "./data.js?v=359b226f75";
+import { downloadJson, fetchDataFile, readContainerDirectory, unpackStream } from "./data.js?v=d52fa17b76";
 
 const HOME = "germany";
 const LARGEST_TRIP_COUNT = 8388608;              // the engine stores trip numbers in 23 bits (engine.c: TRIP_LIMIT)
@@ -50,6 +50,8 @@ function chainsFrom(index, among = null) {
   }
   return before;
 }
+// The countries that no chain of links leads to from Germany: they can be on, but nothing goes there and back.
+export function countriesApart(index) { const joined = chainsFrom(index); return Object.keys(index.countries).filter((key) => !joined.has(key)); }
 // These countries and those that have to be on with them, so that each is joined to Germany: Sweden brings Denmark.
 // One that no chain leads to needs no other.
 // In the order of the index.
@@ -90,19 +92,35 @@ export function countryAt(index, latitude, longitude) {
 
 // What the tiles and the worker need to know about the countries in use, or null for Germany alone.
 // resultMark names them with the versions of their data and links; it is part of the name of every result.
+// isFine: true, false or a function that says it for each country: with the small tiles where people live, or the large ones only.
 export function describeCountries(index, keys, manifest, isFine) {
   const chosen = index ? withCountriesBetween(index, keys) : [];
   if (!chosen.length) return null;
   const offsets = { [HOME]: 0 };
   let stationCount = manifest.stations.count;
-  const parts = chosen.map((key) => { const country = index.countries[key], offset = stationCount; offsets[key] = offset; stationCount += country.stations.count; return { key, offset, stationCount: country.stations.count, stations: country.stations.file, footpaths: country.footpaths.file, days: country.days, tiles: country.tiles }; });
+  const parts = chosen.map((key) => { const country = index.countries[key], offset = stationCount; offsets[key] = offset; stationCount += country.stations.count; return { key, offset, stationCount: country.stations.count, stations: country.stations.file, footpaths: country.footpaths.file, days: country.days, tiles: country.tiles, isFine: typeof isFine === "function" ? Boolean(isFine(key)) : isFine }; });
+  const areFine = parts.every((part) => part.isFine), areCoarse = !parts.some((part) => part.isFine);
   const links = index.links.filter((link) => link.countries.every((key) => key in offsets)).map((link) => Object.assign({}, link, { firstOffset: offsets[link.countries[0]], secondOffset: offsets[link.countries[1]] }));
   // A group belongs to exactly the packages and links its trip numbers come from; it counts when all its countries are on.
   const groups = index.groups.filter((group) => group.countries.every((key) => key in offsets));
   // The engine holds a limited number of trips in one kind of day. Beyond it the page must say so instead of trying.
   const largest = (field) => Math.max(...Object.keys(manifest.days).map((kind) => manifest.days[kind][field] + parts.reduce((sum, part) => sum + part.days[kind][field], 0) + (field === "trips" ? [...links, ...groups].reduce((sum, joined) => sum + joined.days[kind].trips, 0) : 0)));
-  const resultMark = "|+" + parts.map((part) => part.key + "." + index.countries[part.key].version).concat(links.map((link) => link.version), groups.map((group) => group.version)).join("+") + (isFine ? "" : "+coarse");
-  return { keys: chosen, stationCount, homeStationCount: manifest.stations.count, parts, links, groups, offsets, isFine, resultMark, fitsEngine: largest("trips") <= LARGEST_TRIP_COUNT, mostHops: largest("hops") };
+  const resultMark = "|+" + parts.map((part) => part.key + "." + index.countries[part.key].version + (part.isFine || areCoarse ? "" : ".coarse")).concat(links.map((link) => link.version), groups.map((group) => group.version)).join("+") + (areCoarse ? "+coarse" : "");
+  return { keys: chosen, stationCount, homeStationCount: manifest.stations.count, parts, links, groups, offsets, isFine: areFine, resultMark, fitsEngine: largest("trips") <= LARGEST_TRIP_COUNT, mostHops: largest("hops") };
+}
+
+// How many tiles a country has, and which country (its part) a tile of the page lies in, or null for Germany. Germany's tiles come first.
+export const tileCountOf = ({ isFine, tiles: { coarse, split } }) => (isFine ? coarse.tiles - split.tiles / 7 + split.tiles : coarse.tiles);
+// Whether nothing goes between some of these countries in use (Germany: ""): no chain of links joins them.
+export function areApart(countries, keys) {
+  const wanted = [...new Set(keys)].map((key) => key || HOME), reached = new Set(wanted.slice(0, 1));
+  for (let size = -1; size !== reached.size;) { size = reached.size; for (const link of countries.links) if (link.countries.some((key) => reached.has(key))) link.countries.forEach((key) => reached.add(key)); }
+  return wanted.some((key) => !reached.has(key));
+}
+export function partOfTile(countries, homeCount, tile) {
+  let end = homeCount;
+  if (countries && tile >= end) for (const part of countries.parts) if (tile < (end += tileCountOf(part))) return part;
+  return null;
 }
 
 const containerOf = async (file) => readContainerDirectory(await fetchDataFile(file.file));
@@ -182,12 +200,12 @@ export async function loadJoinedChangeTimes(countries, homeFile) {
 export async function addTicketLists(tiles, countries, canonical) {
   const firstTileOf = {};
   let firstTile = tiles.homeCount;
-  for (const { key, tiles: { coarse, split } } of countries.parts) { firstTileOf[key] = firstTile; firstTile += countries.isFine ? coarse.tiles - split.tiles / 7 + split.tiles : coarse.tiles; }
+  for (const part of countries.parts) { firstTileOf[part.key] = firstTile; firstTile += tileCountOf(part); }
   if (firstTile !== tiles.count) throw new Error("The tiles of a country do not fit its walks to the stations of the ticket");
   const lists = [];
   for (const link of countries.links) {
     if (!link.ticket) continue;                                       // no ticket of Germany counts beyond this border
-    const container = await containerOf(countries.isFine ? link.ticket.fine : link.ticket.coarse);
+    const { isFine } = countries.parts.find((part) => part.key === link.countries[1]), container = await containerOf(isFine ? link.ticket.fine : link.ticket.coarse);
     lists.push({ link, first: firstTileOf[link.countries[1]], counts: await unpackStream(container, "entry_counts"), stations: await unpackStream(container, "access_stations"), seconds: await unpackStream(container, "access_seconds"), used: 0 });
   }
   const before = tiles.accessOffsets, total = before[tiles.count] + lists.reduce((sum, list) => sum + list.stations.length, 0);
