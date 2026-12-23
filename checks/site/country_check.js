@@ -133,6 +133,7 @@ async function runSize(size, browser) {
 
   // --- switched off, and on again ---
   await openPanel(); await restart(() => page.click(`#countryRows input[data-country=${country}]`));
+  await page.waitForSelector("#awayNote:not([hidden])", { state: "attached", timeout: 15000 }).catch(() => {});      // it comes with the country's outline
   check("switched off: the place abroad waits and the page says so", (await text(page, "#awayNote")).includes(facts.name) && await page.evaluate(() => germanyTravelTimes.state.places.length === 1 && !germanyTravelTimes.countries()), await text(page, "#awayText"));
   await complete(page);
   const again = await page.evaluate(() => Array.from(germanyTravelTimes.allValues(), (value) => (value !== value ? -1 : value)));

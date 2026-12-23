@@ -96,9 +96,9 @@ def main():
     shutil.rmtree(target, ignore_errors=True)
     os.makedirs(target)
 
-    def publish(source, name):
+    def publish(source, name, ending="bin"):
         assert os.path.getsize(source) <= LARGEST_SITE_FILE_BYTES, f"{source} is above 25 MB"
-        hashed_name = f"{name}.{content_hash(source)}.bin"
+        hashed_name = f"{name}.{content_hash(source)}.{ending}"
         shutil.copyfile(source, os.path.join(target, hashed_name))
         return {"file": "data/countries/" + hashed_name, "bytes": os.path.getsize(source)}
 
@@ -134,8 +134,13 @@ def main():
                     print(f"{country}, {part['file']}: {part['access_entries'] - len(shorter['access_seconds']):,} walks of 18.2 hours or more left out, {int((np.diff(shorter['access_offsets'].astype(np.int64)) == 0).sum()):,} tiles without any walk")
             files["tiles"][group] = {"tiles": described["tiles"], "access_entries": sum(part["access_entries"] for part in parts), "parts": parts}
         area, outline = outline_of(folder)
+        outline_path = os.path.join(target, "outline.tmp")
+        with open(outline_path, "w", encoding="utf-8") as handle:
+            json.dump(outline, handle, separators=(",", ":"))
+        outline_file = publish(outline_path, f"{country}-outline", "json")
+        os.remove(outline_path)
         countries[country] = {"name": settings["name"], "version": version_of(files), "time_zone": settings["time_zone"], "search_code": settings["search_code"],
-                              "bounds": [round(value, 3) for value in area.bounds], "outline": outline, "residents": tiles["counts"]["residents"],
+                              "bounds": [round(value, 3) for value in area.bounds], "outline": outline_file, "residents": tiles["counts"]["residents"],
                               "timetable": settings["timetable"], "residents_source": RESIDENTS_SOURCE, "notes": settings["notes"], **files}
         for neighbour in settings["links"]:
             if neighbour != "germany" and neighbour not in arguments:
