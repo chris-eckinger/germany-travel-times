@@ -1,0 +1,47 @@
+diff --git a/web/index.html b/web/index.html
+index bbd8665..5c19c53 100644
+--- a/web/index.html
++++ b/web/index.html
+@@ -61,6 +61,7 @@
+         </div>
+         <div id="meetingHint" class="note" hidden>Looking for a place to meet? Then the trip from the places to each tile counts: <button id="meetingButton" type="button" class="quiet">← from the places</button></div>
+         <div id="heldBackNote" class="failure" hidden>The device closed this page while it was calculating these places, probably because its memory ran out. They are not calculated again by themselves. Load a shorter list, or <button id="heldBackButton" type="button" class="quiet">calculate anyway</button></div>
++        <div id="weightQuestion"></div>
+         <div id="placesList"></div>
+         <div id="awayNote" class="note" hidden><span id="awayText"></span></div>
+         <div id="placesHint" class="note"></div>
+diff --git a/web/main.js b/web/main.js
+index 7972f29..1bd0714 100644
+--- a/web/main.js
++++ b/web/main.js
+@@ -338,6 +338,7 @@ function renderCalculations() {
+ 
+ function renderPlaces() {
+   renderTicketSwitch();
++  element("weightQuestion").textContent = state.places.length ? "How many people, or how many trips, for each place? Only the ratio counts." : "";       // the same in both directions: a group also travels home
+   const list = element("placesList"); list.textContent = "";
+   state.places.forEach((place, index) => {
+     const row = document.createElement("div"); row.className = "placeRow";
+@@ -356,7 +357,7 @@ function renderPlaces() {
+   const placeCount = wantedJobs().length;
+   const manyNote = regionMap && placeCount > 1 && !isSeveralOn(placeCount) ? " With this many places a tile does not name the single ones." + (placeCount >= settings.placesThatTakeAWhile ? " The first calculation takes a while; keep the page open." : "") : "";
+   const keysOfPlaces = countries ? state.places.filter((place) => place.weight > 0).map((place) => keyOfTile(place.tile)).map((key) => (key === HOME_KEY ? "" : key)) : [];
+-  element("placesHint").textContent = countries && areApart(countries, keysOfPlaces) ? "Nothing connects these places yet, so no tile reaches all of them." : state.places.length ? "Weights say how much each place counts, for example trips per week. Places stay in this browser only." + manyNote
++  element("placesHint").textContent = countries && areApart(countries, keysOfPlaces) ? "Nothing connects these places yet, so no tile reaches all of them." : state.places.length ? "Places stay in this browser only." + manyNote
+     : "Search above or tap the map to pick a tile, then add it as a place, or load a list. The map then shows for every tile of " + areaText() + " the travel time to your places, or from them.";
+   const held = element("heldBackNote"); held.hidden = !heldBack;
+   renderAwayNote();
+diff --git a/web/style.css b/web/style.css
+index f99d6a8..5994a52 100644
+--- a/web/style.css
++++ b/web/style.css
+@@ -57,7 +57,8 @@ h2 { margin: 0; font-size: 13px; font-weight: 600; }
+ #listsRow button:disabled { color: var(--muted); cursor: default; }
+ #heldBackNote button, #meetingHint button, #storedNote button { display: inline; }
+ #placesList { max-height: 300px; overflow-y: auto; }             /* a long list scrolls inside the panel */
+-#placesList:empty { display: none; }
++#placesList:empty, #weightQuestion:empty { display: none; }
++#weightQuestion { margin: 2px 0 8px; font-size: 13px; line-height: 1.35; }
+ .placeRow { display: flex; gap: 6px; align-items: center; }
+ .placeBadge { display: grid; place-items: center; width: 22px; height: 22px; flex: none; border-radius: 50%; background: var(--ink); color: #fff; font-size: 12px; font-weight: 700; }
+ .placeMarkerOpen { display: flex; flex-direction: column; align-items: center; pointer-events: none; }
