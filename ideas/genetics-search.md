@@ -285,3 +285,5 @@ SAME_CHANGE=120 WALK_ON=1 ./check <inputs> 0 1 keep.u8 948708,1173927
 - **Read on timetable faults:** "A Survey of Errors in GTFS Static Feeds from the United States", https://doi.org/10.32866/001c.116694 (abstract): about 21% of 632 files have an error a program can see; others only show when looked at by hand. "Recurring Public Transit Schedules", arXiv 2606.14713 (full text, most pages): groups days with the same timetable; says itself that it cannot tell a fault from an intention. "rt2gtfs", arXiv 2603.11477 (full text, most pages): timetables as they really ran, for English buses.
 
 **Later the same evening:** the search for lines without a way back now covers all 21 countries on the finished files ([README](../trials/one-way-lines/README.md)); hidden borders now include 16 national borders; and what the missing ferries cost is measured ([missing ferries](missing-ferries.md)).
+
+**Many stops in the same minute** (from "imputation"): `ideas/same-minute.md`. Rare, the repair works, useful as a check at updates.
