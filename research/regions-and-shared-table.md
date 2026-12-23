@@ -108,6 +108,9 @@ Each of these gave wrong or possibly wrong tables. The comparison with the full 
 - An exit is beaten by an earlier one over the same stretch only if both are the same kind of vehicle and the earlier one also arrives no later.
 - A sample of destinations is not enough: with 64 per region the search for Emmerich was too slow in 4.1% of the station-hours, with all stations of its region in none.
 - Counting new rides in 16 lanes needs a last lane for "fifteen and more". With 19 countries some pairs needed more and were never found; the program stopped, it wrote no wrong table (found by the timetable session's run).
+- A vehicle that set out yesterday may still run after midnight today (clock 48:00 and later). The window ended there and lost about 47 rides of a weekday; from Strasbourg to western France arrivals were up
+  to 85 minutes late. The timetable session found it by comparing with the real search. `check.c` could not: it reads the window written by the same code. So every comparison in this note made before
+  this fix shows only that the table is exact within that window.
 
 ## Fewer destinations
 

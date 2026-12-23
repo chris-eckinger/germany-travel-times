@@ -70,7 +70,7 @@ static Window load_window(const string &folder, const string &region_file, int k
     }
     for (int copy = 0; copy < 3; copy++) {
         const string day = KIND_NAMES[DAYS_AROUND[kind][copy]]; w.kinds[copy] = day;
-        const int32_t shift = (copy - 1) * DAY, from_clock = copy == 0 ? DAY : 0, to_clock = copy == 2 ? DAY : 2 * DAY;
+        const int32_t shift = (copy - 1) * DAY, from_clock = copy == 0 ? DAY : 0, to_clock = copy == 0 ? 3 * DAY : copy == 1 ? 2 * DAY : DAY;       // a vehicle that set out yesterday may still run after tomorrow 0:00 (clock 48:00 and later)
         const auto first = read_stream<int32_t>(folder, day, "trip_first_station"), start = read_stream<int32_t>(folder, day, "trip_start_time"); const auto hops = read_stream<uint16_t>(folder, day, "trip_hops"); const auto mode = read_stream<uint8_t>(folder, day, "trip_mode");
         const auto to = read_stream<int32_t>(folder, day, "hop_arrival_station"); const auto ride = read_stream<uint16_t>(folder, day, "hop_ride"), dwell = read_stream<uint16_t>(folder, day, "hop_dwell"); const auto flags = read_flags(folder, day, ticket);
         const auto mh = read_stream<int32_t>(folder, day, "mismatch_hop"), ms = read_stream<int32_t>(folder, day, "mismatch_station"), lrh = read_stream<int32_t>(folder, day, "long_ride_hop"), lrs = read_stream<int32_t>(folder, day, "long_ride_seconds"), ldh = read_stream<int32_t>(folder, day, "long_dwell_hop"), lds = read_stream<int32_t>(folder, day, "long_dwell_seconds");
