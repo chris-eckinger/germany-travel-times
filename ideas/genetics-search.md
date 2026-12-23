@@ -92,16 +92,16 @@ Google's result page loads the first two results in advance. Here: when the addr
 
 | Work | Read | What it gave |
 |---|---|---|
-| Mackenzie, Petri, Moffat: [Anytime ranking on document-ordered indexes](https://arxiv.org/abs/2104.08976) (2021) | the parts on order, bounds and stopping | Ranges in the order of their bound; stop safely when no bound can beat the worst kept result |
-| Ding, Suel: [Block-max indexes](https://research.engineering.nyu.edu/~suel/papers/bmw.pdf) (2011) | introduction and method in part | One bound per block instead of one for the whole list |
-| Yiu, Mamoulis, Papadias: [Aggregate nearest neighbor queries in road networks](https://cse.hkust.edu.hk/~dimitris/PAPERS/TKDE05-ANN.pdf) (2005) | introduction, method in part | Our meeting place, as a question about roads; bounds from straight-line distance |
-| 孙未未 and others: [aggregate nearest neighbour on roads](https://jcst.ict.ac.cn/en/article/pdf/preview/10.1007/s11390-015-1560-z.pdf) (2015, China) | only a search engine's summary; the page asked for a check against robots | Many starting points replaced by a few centres |
-| Fagin, Lotem, Naor: [Optimal aggregation](https://arxiv.org/abs/cs/0204046) (2002) | abstract | The best of several sorted lists without reading them to the end |
-| Loh, Baym, Berger: [Compressive genomics](https://www.nature.com/articles/nbt.2241) (2012) | excerpts | Work in proportion to what is new, not to all data |
-| Browning and others: [Imputation with Beagle 5](https://pmc.ncbi.nlm.nih.gov/articles/PMC6128308/) (2018) | method and results in summary | A few measured places, the rest filled in between |
-| Carlson and others: [tag SNPs](https://pubmed.ncbi.nlm.nih.gov/14681826/) (2004) | only through later papers' summaries | A few that stand for many, chosen greedily |
-| Li: [minimap2](https://arxiv.org/abs/1708.01492) (2018) | excerpts | Short common pieces first, then chains of them |
-| Liu and others: [Cascade ranking](https://arxiv.org/abs/1706.02093) (2017, China) | excerpts | Cheap stage, then exact stage |
+| [Anytime ranking on document-ordered indexes](https://arxiv.org/abs/2104.08976) (2021) | the parts on order, bounds and stopping | Ranges in the order of their bound; stop safely when no bound can beat the worst kept result |
+| [Block-max indexes](https://research.engineering.nyu.edu/~suel/papers/bmw.pdf) (2011) | introduction and method in part | One bound per block instead of one for the whole list |
+| [Aggregate nearest neighbor queries in road networks](https://cse.hkust.edu.hk/~dimitris/PAPERS/TKDE05-ANN.pdf) (2005) | introduction, method in part | Our meeting place, as a question about roads; bounds from straight-line distance |
+| [Aggregate nearest neighbour on roads](https://jcst.ict.ac.cn/en/article/pdf/preview/10.1007/s11390-015-1560-z.pdf) (2015, China) | only a search engine's summary; the page asked for a check against robots | Many starting points replaced by a few centres |
+| [Optimal aggregation](https://arxiv.org/abs/cs/0204046) (2002) | abstract | The best of several sorted lists without reading them to the end |
+| [Compressive genomics](https://www.nature.com/articles/nbt.2241) (2012) | excerpts | Work in proportion to what is new, not to all data |
+| [Imputation with Beagle 5](https://pmc.ncbi.nlm.nih.gov/articles/PMC6128308/) (2018) | method and results in summary | A few measured places, the rest filled in between |
+| [Tag SNPs](https://pubmed.ncbi.nlm.nih.gov/14681826/) (2004) | only through later papers' summaries | A few that stand for many, chosen greedily |
+| [minimap2](https://arxiv.org/abs/1708.01492) (2018) | excerpts | Short common pieces first, then chains of them |
+| [Cascade ranking](https://arxiv.org/abs/1706.02093) (2017, China) | excerpts | Cheap stage, then exact stage |
 | Chrome team: [How Google Search uses speculation rules](https://developer.chrome.com/blog/search-speculation-rules) | excerpts | Loading in advance, with measured gain |
 
 No work was found that adds up timetable results at the stations before going to the tiles; only a few searches in English and Chinese were made.
