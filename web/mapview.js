@@ -118,24 +118,26 @@ export function createMapView(container, handlers) {
   }
   // Minutes at places that stand out: below the names in the order of the layers, so that a name goes before a number, and the number
   // stands on the spot itself or, where a name stands there, under or above the name.
-  let summitData = EMPTY, summitRows = [], summitNames = "";
-  function namesOnMap() {
-    if (!summitRows.length) return "";
-    const layers = (map.getStyle().layers || []).filter((layer) => layer.type === "symbol" && layer["source-layer"] === "place").map((layer) => layer.id);
-    return "|" + [...new Set(map.queryRenderedFeatures({ layers }).flatMap(({ properties }) => [properties.name, properties.name_en, properties["name:latin"]]).filter(Boolean))].sort().join("|") + "|";
+  let summitData = EMPTY, summitRows = [];
+  // The dot on the exact tile, in that tile's own colour: white edge, thin dark line.
+  function dotImage(colour) {
+    const size = 24, canvas = document.createElement("canvas"); canvas.width = canvas.height = size; const context = canvas.getContext("2d");
+    for (const [radius, fill] of [[11, "#222"], [9.6, "#fff"], [6.8, colour]]) { context.beginPath(); context.arc(size / 2, size / 2, radius, 0, 7); context.fillStyle = fill; context.fill(); }
+    return context.getImageData(0, 0, size, size);
   }
   function drawSummits() {
+    for (const { colour } of summitRows) if (!map.hasImage("summit-" + colour)) map.addImage("summit-" + colour, dotImage(colour), { pixelRatio: 2 });
     const places = markerPlaces.map((place) => map.project([place.longitude, place.latitude]));
-    summitData = { type: "FeatureCollection", features: summitRows.filter((row) => { const at = map.project([row.longitude, row.latitude]); return !places.some((place) => Math.hypot(place.x - at.x, place.y - at.y) < 24); }).map(({ latitude, longitude, text, rank, name, colour }) => ({ type: "Feature", properties: Object.assign({ text, rank, colour }, name && !summitNames.includes("|" + name + "|") ? { name } : {}), geometry: { type: "Point", coordinates: [longitude, latitude] } })) };
+    summitData = { type: "FeatureCollection", features: summitRows.filter((row) => { const at = map.project([row.longitude, row.latitude]); return !places.some((place) => Math.hypot(place.x - at.x, place.y - at.y) < 24); }).map(({ latitude, longitude, text, rank, name, colour }) => ({ type: "Feature", properties: { text, rank, name, dot: "summit-" + colour }, geometry: { type: "Point", coordinates: [longitude, latitude] } })) };
     const source = map.getSource("summits"); if (source) source.setData(summitData);
   }
-  map.on("idle", () => { if (!summitRows.length) return; const now = namesOnMap(); if (now !== summitNames) { summitNames = now; drawSummits(); } });
+  // Above the background map's names of towns, below those of countries: dot, name and minutes come as one, and the background's own name of that town gives way.
   function addSummits() {
     const layers = map.getStyle().layers || [], fontOf = (layer) => layer.type === "symbol" && layer.layout && Array.isArray(layer.layout["text-font"]) && layer.layout["text-font"][0], names = layers.find((layer) => /regular/i.test(fontOf(layer) || "")) || layers.find(fontOf);
     if (!names || !map.getSource("summits") || map.getLayer("summit-minutes")) return;
-    const bold = layers.map((layer) => layer.layout && layer.layout["text-font"]).find((font) => Array.isArray(font) && /bold/i.test(font[0]));
-    map.addLayer({ id: "summit-minutes", type: "symbol", source: "summits", layout: { "text-field": ["case", ["has", "name"], ["format", ["get", "name"], { "text-font": ["literal", names.layout["text-font"]] }, "\n", {}, "■ ", { "text-font": ["literal", names.layout["text-font"]], "text-color": ["get", "colour"], "font-scale": 1.15 }, ["get", "text"], { "text-font": ["literal", bold || names.layout["text-font"]] }], ["format", "■ ", { "text-font": ["literal", names.layout["text-font"]], "text-color": ["get", "colour"], "font-scale": 1.15 }, ["get", "text"], { "text-font": ["literal", bold || names.layout["text-font"]] }]], "text-font": names.layout["text-font"], "text-max-width": 12, "text-size": 12, "symbol-sort-key": ["get", "rank"], "text-padding": 2,
-      "text-variable-anchor-offset": ["center", [0, 0], "top", [0, 1.15], "bottom", [0, -1.15]], "text-justify": "center" }, paint: { "text-color": "#0b0b0b", "text-halo-color": "rgba(255,255,255,0.92)", "text-halo-width": 1.8 } }, layers.find((layer) => layer.type === "symbol").id);
+    const bold = layers.map((layer) => layer.layout && layer.layout["text-font"]).find((font) => Array.isArray(font) && /bold/i.test(font[0])), countries = layers.find((layer) => layer.type === "symbol" && /"country"/.test(JSON.stringify(layer.filter || "")) && !/"match"/.test(JSON.stringify(layer.filter)));
+    map.addLayer({ id: "summit-minutes", type: "symbol", source: "summits", layout: { "icon-image": ["get", "dot"], "icon-padding": 1, "text-field": ["format", ["get", "name"], { "text-font": ["literal", names.layout["text-font"]] }, "\n", {}, ["get", "text"], { "text-font": ["literal", bold || names.layout["text-font"]] }], "text-font": names.layout["text-font"], "text-max-width": 9, "text-size": 12, "text-line-height": 1.1, "symbol-sort-key": ["get", "rank"], "text-padding": 2,
+      "text-variable-anchor-offset": ["bottom", [0, -0.55], "top", [0, 0.55], "left", [0.7, 0], "right", [-0.7, 0]], "text-justify": "auto" }, paint: { "text-color": "#0b0b0b", "text-halo-color": "rgba(255,255,255,0.92)", "text-halo-width": 1.8 } }, countries && countries.id);
   }
   // After a lost graphics context the map library puts everything back by itself but such a layer.
   map.on("style.load", () => { addOwnLayers(); addSummits(); addGraphicsLayer(); addCover(); groundBefore.clear(); paintGround(); });
@@ -382,9 +384,8 @@ export function createMapView(container, handlers) {
       const source = map.getSource("selection"); if (source) source.setData(selectionData);
     },
     // The name under the tile everything is compared with; null takes it away.
-    // rows: [{ latitude, longitude, text, rank, name }]; none within 24 points of a place of the visitor. The town's name goes with the number
-    // where the background map does not show it at this moment.
-    showSummits(rows) { summitRows = rows; summitNames = namesOnMap(); drawSummits(); },
+    // rows: [{ latitude, longitude, text, rank, name, colour }]; none within 24 points of a place of the visitor.
+    showSummits(rows) { summitRows = rows; drawSummits(); },
     setHere(spot) {
       if (hereMarker) { hereMarker.remove(); hereMarker = null; }
       if (!spot) return;
