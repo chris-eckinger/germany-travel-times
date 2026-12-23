@@ -15,6 +15,7 @@ Written on 23 December 2026 for the travel-time map. All trials: Germany, a week
 | **5. Lists: fill in and correct** | Control variates in cosmology | **Works.** 2 of 8 places finished: 98 to 99% right for ESN places instead of 52% |
 | **5b. A long list changes** | Reduced basis for gravitational waves | **Works, also with regions.** Up to 8 of 49 places changed: old sum + estimate of the change is 98 to 99.9% right after 0.03 s; exact takes 1 to 6 s |
 | **5c. Which tiles of a quick picture can be trusted?** | Black hole pictures from few telescopes | **Can be told beforehand.** The wrong tiles sit at the colour borders, one step off. The most doubtful tenth holds 74 to 100% of them |
+| **5d. Which 8 places stand for a long list?** | Reduced quadrature for gravitational waves, Bayesian quadrature | **Works, no extra search.** A better choice of the 8: 20 to 35% fewer wrong tiles for lists of 40 in most views; 6 places do about as well as 8 did |
 | 6. How firm is the best place? | Look-elsewhere effect | Firm for 4 and more places, shaky for two |
 | 7. Stop where all is settled | Particle triggers | True but no gain yet: a third of the rides can change nothing, skipping them saved no measurable time |
 | 8. Tolerance that grows with distance | Tree codes (Barnes-Hut) | Failed: 7% fewer pairs, no time gained |
@@ -253,6 +254,30 @@ The exact times end at the stations; the step to the tiles comes on top. The est
 - **Limits:** the 1% is an average. In the worst draw 2 to 5% of the tiles called sure were wrong. Cities only, one weekday.
 - **Use:** if only part of the exact work can be done at first, do the tiles near a colour border. As single scattered tiles share little work, this is worth something only in blocks. Not tried in the page.
 
+## 5d. Which 8 places stand for a long list?
+
+**The principle.** To sum up a long signal cheaply, gravitational-wave work keeps a few points of it, each with a weight. Bayesian quadrature chooses points and weights together: it says beforehand how alike two points are likely to be, and picks the set with the smallest expected error of the sum.
+
+**Here.** The method so far starts from the middles of 8 groups, always includes the two slowest places, and exchanges the rest until the 8 control tiles fit best. New: the error at the control tiles **plus** an expected error from distance alone (two places are alike by exp(-distance / 300 km), strength 60 minutes), and both are made small together. No additional search, only arithmetic on small tables. The two numbers were chosen on 16 draws; this table is from 40 fresh draws of the same 49 cities.
+
+| Right colour, average (worst draw) | 25 places, so far | 25, new | 40 places, so far | 40, new | 40, new with 6 instead of 8 |
+|---|---|---|---|---|---|
+| from, 14 countries | 96.3 (93.2) | 97.2 (95.7) | 95.5 (91.9) | 97.1 (94.1) | 96.3 (94.3) |
+| from, Germany | 96.4 (92.3) | 97.3 (95.8) | 96.4 (94.4) | 97.4 (96.3) | 96.5 (94.7) |
+| from, Benelux | 97.9 (96.1) | 98.1 (95.9) | 97.8 (96.0) | 98.3 (96.7) | 97.7 (95.0) |
+| from, Berlin 100 km | 99.0 (97.8) | 99.1 (98.1) | 98.9 (97.8) | 99.2 (98.5) | 99.0 (98.1) |
+| to, 14 countries | 96.2 (93.7) | 97.2 (94.0) | 96.1 (93.5) | 97.3 (96.2) | 96.0 (93.7) |
+| to, Germany | 96.6 (94.6) | 97.6 (95.6) | 96.3 (93.4) | 97.5 (96.3) | 96.5 (94.5) |
+| to, Benelux | 98.3 (96.7) | 98.5 (95.0) | 98.4 (96.8) | 98.5 (96.5) | 98.1 (94.9) |
+| to, Berlin 100 km | 98.7 (97.0) | 99.0 (97.5) | 98.6 (97.0) | 98.9 (97.6) | 98.7 (96.7) |
+
+- **What helps is the choice of the places.** The old places with the new weights gain at most 0.2 points; the new places with the old weights gain nearly everything.
+- **6 places instead of 8** give about the old quality, at a quarter less searching. 12 places give 98 to 99.5%.
+- **The control tiles stay necessary.** Distance alone, without them: 89 to 94% on average, worst draw 67%.
+- **Part of the gain comes from not forcing the two slowest places in.** If they stay forced, 15 to 24% fewer wrong tiles remain for 14 countries and Germany, 15% for Benelux "to", and nothing certain for the other near views. They were forced for a reason: tiles that some places cannot reach at all. Such tiles were left out here, so that case has to be checked before the rule is dropped.
+- **Only positive weights**, as others demand for safety, changed little: the weights are positive already in 126 of 128 cases.
+- **Limits:** the same 49 cities throughout, one weekday, native engine, no page.
+
 ## 6. How firmly is the best meeting place known?
 
 **The principle.** Whoever searches many places for the largest signal finds one by chance alone. Particle physics calls this the look-elsewhere effect and demands more proof the more places were searched. We pick the best of 1.6 million tiles.
@@ -309,6 +334,8 @@ The exact times end at the stations; the step to the tiles comes on top. The est
 | [Cerino and others 2023, local reference sets](https://arxiv.org/abs/2212.08554) | Most of it | Method, failed: weights that change across the map |
 | [Morrás and others 2023, better measuring points](https://arxiv.org/abs/2307.16610) | In part | Method, failed: choice of control tiles |
 | [Tiglio and Villanueva 2021, what the step-by-step choice really optimises](https://arxiv.org/abs/2009.06151) | Nearly all | Explains the failure: three different goals gave them nearly the same points and errors |
+| [Hayakawa and others 2022, positive weights from a similarity rule](https://arxiv.org/abs/2107.09597) | In part | Method for idea 5d |
+| [Bělík and others 2026, pruning a sum to few points](https://arxiv.org/abs/2510.14916) | In part | Method, positive weights: little change |
 | [Event Horizon Telescope 2019, paper IV](https://arxiv.org/abs/1906.11241) | In part | Inspiration for 5c: blind teams, then many pictures |
 | [Cai and others 2017, error bars for radio pictures](https://arxiv.org/abs/1711.04819) | In part | Inspiration for 5c: borders are least sure, large patches surest |
 | [2410.23178, repeated pictures with a calibrated limit](https://arxiv.org/abs/2410.23178) | In part | Method for the limit in 5c. Plain repetition covered 0% there, calibrated 91% |
@@ -330,7 +357,7 @@ The exact times end at the stations; the step to the tiles comes on top. The est
 | Triggers and data reduction | two papers read | ideas 3, 7, 9 |
 | Few exact, many cheap simulations | one read, ten more found | idea 5 |
 | Best of many, blind analysis | one read in part | idea 6 |
-| Emulators from a few well chosen runs (reduced basis) | round 1 of references: four read, the 40 newest of 60 works citing the key paper looked through; open: greedy choice in many dimensions (2014, the journal refused access), weights that stay positive (2020) | idea 5b; two refinements failed |
+| Emulators from a few well chosen runs (reduced basis) | round 1 of references, first look at round 2: six read, the 40 newest of 60 works citing the key paper looked through; open: greedy choice in many dimensions (2014, the journal refused access), weights that stay positive (2020) | ideas 5b and 5d; two refinements failed |
 | Planning of sky surveys | one read, about 18 found | order of work: confirmed, known already |
 | Adaptive meshes | one read, 11 found | nothing new |
 | Track finding | one read, 10 found | nothing usable |
@@ -357,5 +384,6 @@ The programs are in `ideas/astro-physics/`. They need the Germany inputs that `t
 | `list_changes_core.py` | Choice of places and fit of the weights, shared by the programs below and `list_changes.py` |
 | `doubt.py` | Idea 5c |
 | `local_weights.py`, `control_choice.py` | Weights that change across the map (and how many steps wrong tiles are off); choice of control tiles |
+| `place_weights.py`, `place_weights_check.py` | Idea 5d: the search for the setting, and the check on fresh draws (list length, and `far` to keep the two slowest places) |
 | `region_times.js` | When everything near a place is final in the search by region. Needs a copy of the page from commit `bfde2e3` with the region files for 14 countries |
 | `anchors.py`, `anchorsize.py` | Ready-made maps: the test (`CELL=7` for the smaller cells) and the size |
