@@ -599,6 +599,41 @@
     "Békéscsaba": 15,
     "Püspökladány": 8
    }
+  },
+  "croatia": {
+   "name": "Croatia",
+   "outline_relation": 214885,
+   "time_zone": "Europe/Zagreb",
+   "search_code": "hr",
+   "days": {
+    "weekday": "20270107",
+    "friday": "20270108",
+    "saturday": "20270102",
+    "sunday": "20270103"
+   },
+   "platforms_metres": 200,
+   "train_platforms_metres": 400,
+   "timetable": {
+    "url": "https://data.gov.hr/ckan/dataset/vozni-red-h-putni-kog-prijevoza-u-gtfs-obliku",
+    "publisher": "HŽ Putnički prijevoz",
+    "licence": "not stated",
+    "licence_url": "https://data.gov.hr/ckan/dataset/vozni-red-h-putni-kog-prijevoza-u-gtfs-obliku"
+   },
+   "timetable_sources": "countries/croatia-sources.json",
+   "walking_paths_url": "https://osmtoday.com/europe/croatia.pbf",
+   "ticket_rule": "nowhere",
+   "links": [
+    "slovenia",
+    "hungary",
+    "serbia",
+    "austria",
+    "germany",
+    "switzerland",
+    "italy"
+   ],
+   "notes": [
+    "Croatia has only its trains in the data so far: no buses, trams or ferries."
+   ]
   }
  }
 }

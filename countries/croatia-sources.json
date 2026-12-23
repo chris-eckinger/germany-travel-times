@@ -1,0 +1,68 @@
+{
+ "about": "The timetable files that prep/load_sources.py merges, in order of precedence. So far one; its licence is not stated, so nothing built from it may be published.",
+ "country": "croatia",
+ "time_zone": "Europe/Zagreb",
+ "coast": true,
+ "days": {
+  "weekday": "20270107",
+  "friday": "20270108",
+  "saturday": "20270102",
+  "sunday": "20270103"
+ },
+ "regions": {
+  "Zagreb": [
+   45.8045,
+   15.9785
+  ],
+  "Rijeka": [
+   45.3303,
+   14.431
+  ],
+  "Split": [
+   43.505,
+   16.442
+  ],
+  "Osijek": [
+   45.552,
+   18.685
+  ],
+  "Varaždin": [
+   46.304,
+   16.345
+  ],
+  "Pula": [
+   44.878,
+   13.855
+  ],
+  "Zadar": [
+   44.107,
+   15.242
+  ],
+  "Slavonski Brod": [
+   45.164,
+   18.011
+  ],
+  "Karlovac": [
+   45.493,
+   15.556
+  ],
+  "Knin": [
+   44.039,
+   16.196
+  ]
+ },
+ "sources": [
+  {
+   "name": "hz",
+   "title": "HŽ Putnički prijevoz: all trains",
+   "publisher": "HŽ Putnički prijevoz",
+   "read_from": "https://www.hzpp.hr/GTFS_files.zip",
+   "licence": "not stated",
+   "licence_url": "https://data.gov.hr/ckan/dataset/vozni-red-h-putni-kog-prijevoza-u-gtfs-obliku",
+   "cleared": false,
+   "trains": true,
+   "credit": "HŽ Putnički prijevoz",
+   "file_of": "2026-12-23"
+  }
+ ]
+}

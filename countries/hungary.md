@@ -1,8 +1,27 @@
 # Hungary
 
-**State on 22 December 2026: finished and checked, waiting for the owner's last word.** 99 % of the trips come from files without a stated licence. The owner prefers to publish if nobody forbids it (`DECISIONS.md`); until that is final the package is not in this repository; the scripts and `hungary-sources.json` build it again in about three minutes. The cleared files alone hold no train and make no useful map.
+**State on 23 December 2026: waits for the official files.** 99 % of the trips below come from files without a stated licence, and for most of them the terms do not clearly allow even private work. So nothing more is done with them. The way forward is the National Access Point, whose terms allow the use; the owner's account there waits for approval. Everything after that is one command. The cleared files alone hold no train and make no useful map.
 
-## Result
+## What remains after the OK
+
+1. **Fetch the files** from https://napportal.kozut.hu/ into one empty folder, names as they come. Which ones: the table under "To do for the owner". Read the condition written at each file: it ranks above the general terms.
+2. **One command** (replaces, builds, checks, joins, tests the page; seven minutes in the trial with small files, longer with all):
+
+   ```
+   ./update_country.sh hungary <folder> --licence "National Access Point, user terms v4, clause 32" --licence-url https://napportal.kozut.hu/ \
+       --from https://napportal.kozut.hu/ --cleared -- slovakia=country-data/slovakia slovenia=country-data/slovenia
+   ```
+
+   It recognises each file by its stops, whatever its name, and stops before changing anything if one fits no source (then `--as <file>=<source>`) or is damaged. It takes other days where a file does not cover ours, and says so. Files that are not cleared stay out and are named.
+3. **Look at** the list of files left out, days that differ from the country's, `platform_counts` (counted from MÁV's old file), and trains that fall away on our days because of works.
+4. **Szeged:** the present source takes only trams and trolleybuses and days of January 2026. If the new file is complete, remove `only_agencies` and `days` there and the remark in `countries.json`.
+5. **Romania:** its package is ready (trains only, already on the German clock: do not shift again). Its trains end at Lőkösháza, Biharkeresztes, Nyírábrány or Kötegyán; the rest comes from Hungary's file. Add `romania=country-data/romania` to the command once both are on one branch. Compare train numbers and the clock first.
+6. **Publish:** copy `data/hungary-private/package` to `country-data/hungary`, then join in the main folder with Germany, Austria, Czechia, Poland, Slovakia, Slovenia and Romania: those need Germany's raw data. In `checks/site/country_check.js` remove `apart` and set a German station with trains to Budapest.
+7. **Ready-made lists** for the site, credits as below, and the sentence that the operators are not responsible.
+
+Tried on 23 December with Slovakia's trains in the place of MÁV's and the nine licensed Hungarian files: all steps run, every check passes except the one ride that needs Hungary's own trains (Budapest – Vác).
+
+## Result with the present files
 
 | | Mon–Thu | Fri | Sat | Sun |
 |---|---|---|---|---|

@@ -17,9 +17,21 @@ The build needs, in `data/<country>/raw`: `timetables/<source>.zip` for every so
 
 `countries/<country>-sources.json` is the list of sources: address, licence, credit, `cleared`, and other days where a file does not cover the country's days. Its order decides which file keeps a trip that two of them hold.
 
+## New files, joining before publishing
+
+```
+./update_country.sh <country> <folder with new zip files> --licence ... --licence-url ... --cleared -- <neighbour>=<package folder> ...
+./join_packages.sh <workspace folder> <country>=<package folder> <country>=<package folder> ...
+```
+
+- `update_country.sh` does everything from new files to a tested page. `prep/replace_sources.py` is its first step; alone and without `--write` it only reports.
+- `join_packages.sh` joins finished packages in a workspace of its own under `data/`, without Germany and without touching the real data. `prep/unpack_built.py` turns a delivered package back into what the joining reads. It needs packages with `trip-facts-<kind>.tsv.gz` and `border-strip.bin`.
+- `"coast": true` in a source list: homes on the shore keep their tile, paths of small islands count, no walk leads over the sea. Needs `pip install scipy`.
+
 ## Cleared and not cleared
 
 - `cleared` takes only sources with `"cleared": true` and is the only way that writes into `country-data`.
+- `private` takes the same sources but writes into `data`: for trying before publishing.
 - `complete` takes all and writes into `data`, which git ignores. It must never be pushed: the repository is public.
 - Every trip carries the number of its source (`trip_source` in `service-day-<kind>.bin`, the position in `sources.json`).
 

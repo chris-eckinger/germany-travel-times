@@ -45,7 +45,9 @@ for group in ("coarse", "split"):
         true = np.array([h3.cell_to_latlng(h3.int_to_str(int(cell))) for cell in cells])
         wrong_centres += int((np.abs(true[:, 0] * 1e7 - tiles["latitude_e7"]) > 1).sum() + (np.abs(true[:, 1] * 1e7 - tiles["longitude_e7"]) > 1).sum())
         tile_count += len(cells)
-        nearest = np.minimum.reduceat(tiles["access_seconds"], tiles["access_offsets"][:-1])      # every tile has a list
+        starts, nearest = tiles["access_offsets"][:-1], np.full(len(tiles["access_offsets"]) - 1, 65535, dtype=np.uint32)
+        listed = np.diff(tiles["access_offsets"].astype(np.int64)) > 0      # on an island without a stop the list is empty
+        nearest[listed] = np.minimum.reduceat(tiles["access_seconds"], starts[listed])
         where = region_of(tiles["latitude_e7"] / 1e7, tiles["longitude_e7"] / 1e7)
         weight = tiles["population"].astype(float)
         if group == "coarse":          # residents of divided tiles are counted in their fine tiles
