@@ -241,7 +241,7 @@ async function unpack(packed) {
 // sends one without its times when it is still here (heldBy in regionmap.js follows the same rule).
 const unpacked = new Map();
 async function joinProfiles(place, given) {
-  const pieces = await Promise.all(given.map((one) => { const key = place + "/" + one.region; let piece = unpacked.get(key); if (one.packed) piece = unpack(one.packed); else if (one.counts) piece = piece ? Promise.resolve(piece).then((had) => together(had, one)) : one; else if (!piece) throw new Error("the times of a place are missing"); unpacked.delete(key); unpacked.set(key, piece); return piece; }));
+  const pieces = await Promise.all(given.map((one) => { const key = place + "/" + one.region; let piece = unpacked.get(key); if (one.packed) piece = unpack(one.packed); else if (one.counts) piece = piece && !one.isAnew ? Promise.resolve(piece).then((had) => together(had, one)) : one; else if (!piece) throw new Error("the times of a place are missing"); unpacked.delete(key); unpacked.set(key, piece); return piece; }));
   while (unpacked.size > settings.unpackedMost) { const [oldest, piece] = unpacked.entries().next().value, { counts, pairs } = await piece; unpacked.delete(oldest); if (!pieces.some((one) => one.pairs === pairs)) release(counts, pairs); }
   return pieces;
 }

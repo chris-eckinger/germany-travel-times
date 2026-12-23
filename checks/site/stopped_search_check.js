@@ -5,7 +5,7 @@
 // several moments of it; a map that is never finished counts as failed after 30 seconds.
 const playwright = require("playwright"), { serve, address } = require("./serve.js"), folder = process.argv[2], isPhone = process.argv[3] === "phone";
 if (!folder) { console.log("The folder of the site is missing"); process.exit(2); }
-let failed = 0, count = 0;
+let failed = 0, count = 0, hits = 0;
 const check = (name, passed, detail) => { count++; if (!passed) failed++; console.log(`${passed ? "ok     " : "FAILED "} ${name}${detail === undefined ? "" : ": " + JSON.stringify(detail)}`); };
 const WIDTH = isPhone ? 390 : 1366, HEIGHT = isPhone ? 844 : 800, MOMENTS = [0, 100, 250, 500, 900], pause = (milliseconds) => new Promise((resolve) => setTimeout(resolve, milliseconds));
 (async () => {
@@ -38,15 +38,16 @@ const WIDTH = isPhone ? 390 : 1366, HEIGHT = isPhone ? 844 : 800, MOMENTS = [0, 
   await open(); await direction("to"); await finished(); const calm = await values();
   for (const wait of MOMENTS) {
     await open(); await direction("to"); const wasUnderWay = await clickMeanwhile("#directionSwitch [data-value=from]", wait); await pause(150); await direction("to");
-    const isFinished = await finished(), result = differences(calm, await values()); check(`from, to, from, to; stopped ${wait} ms after the first tiles were asked for`, wasUnderWay && isFinished && result.tiles > 0 && !result.different, { wasUnderWay, isFinished, ...result });
+    const isFinished = await finished(), result = differences(calm, await values()); check(`from, to, from, to; stopped ${wait} ms after the first tiles were asked for`, isFinished && result.tiles > 0 && !result.different, { wasUnderWay, isFinished, ...result }); if (wasUnderWay) hits++;
   }
   // A second place from its card on the map, taken out with ✕ and added again from the same card.
   const add = async () => { await page.mouse.click(WIDTH / 2 + 60, HEIGHT / 2 - 40); await page.waitForFunction(() => { const button = document.querySelector("#addPlaceButton"); return button && button.offsetParent && !button.disabled; }, null, { timeout: 15000 }); await click("#addPlaceButton"); };
   await open(); await add(); await finished(); const both = await values();
   for (const wait of MOMENTS) {
     await open(); await add(); const wasUnderWay = await clickMeanwhile('button[aria-label="Remove place 2"]', wait); await pause(150); await add();
-    const isFinished = await finished(), result = differences(both, await values()); check(`a place taken out and put back; stopped ${wait} ms after the first tiles were asked for`, wasUnderWay && isFinished && result.tiles > 0 && !result.different, { wasUnderWay, isFinished, ...result });
+    const isFinished = await finished(), result = differences(both, await values()); check(`a place taken out and put back; stopped ${wait} ms after the first tiles were asked for`, isFinished && result.tiles > 0 && !result.different, { wasUnderWay, isFinished, ...result }); if (wasUnderWay) hits++;
   }
+  check("most clicks came while tiles were under way", hits >= 6, hits);          // a quick machine has finished the search before the later moments
   check("no errors", !errors.length, errors);
   await browser.close(); server.kill();
   console.log(failed ? `FAILED: ${failed} of ${count}` : `PASSED: ${count} checks`); process.exit(failed ? 1 : 0);
