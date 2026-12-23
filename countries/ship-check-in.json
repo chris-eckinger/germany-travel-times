@@ -1,0 +1,20 @@
+{
+ "about": "Latest check-in of ships for people on foot, read by prep/ship_check_in.py. Only operators that state a deadline on their own page (Hurtigruten: \"be prepared for boarding at least 15 minutes prior\"), not those that merely ask people to come early; the table with all long ferries and the sources is countries/ship-check-in.md. minutes: for every stop of the operator, unless named under at. Read on 23 December 2026.",
+ "finland": [
+  {"operator": "Tallink Grupp AS", "minutes": 30, "at": {"Mariehamn": 15}, "source": "https://en.tallink.com/mariehamn-terminal"}
+ ],
+ "sweden": [
+  {"operator": "Destination Gotland", "minutes": 20, "source": "https://www.destinationgotland.se/en/terms-and-conditions/travel/"}
+ ],
+ "denmark": [
+  {"operator": "Mols-Linien", "minutes": 10, "source": "https://bornholmslinjen.com/practical-information/getting-on-board"}
+ ],
+ "france": [
+  {"operator": "Transmanche Ferries", "minutes": 45, "source": "https://www.dfds.com/en-gb/passenger-ferries/passenger-information/check-in-and-boarding"}
+ ],
+ "norway": [
+  {"operator": "Fjord Line", "minutes": 60, "source": "https://customerservice.fjordline.com/en/support/solutions/articles/103000263639-opening-and-closingtimes-for-check-in"},
+  {"operator": "Hurtigruten", "minutes": 15, "at": {"Bergen Jektevik terminal": 30}, "source": "https://www.hurtigruten.com/en-gb/help/check-in-embarkation"},
+  {"operator": "Havila", "minutes": 15, "source": "https://www.havilavoyages.com/faq/check-in-and-boarding/check-in-and-embarkation"}
+ ]
+}
