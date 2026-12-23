@@ -60,6 +60,7 @@ export const settings = {
   // Travel times.
   walkingKilometresPerHour: 4.8,
   directWalkDetourFactor: 1.33,
+  footpathMetres: 500, footpathDetourFactor: 1.25,   // walks between stops that no file holds (countries.js: walksBetween), as in prep/build_footpaths.py
   widestGapOnFootMetres: 500,                        // a direct walk crosses no more than this without tiles (open water); outside Germany only, see worker.js
   noConnectionMinutes: 1440,
   // View first: when the visitor has zoomed in, a calculation works out the tiles in view (and viewFirstMarginShare of
