@@ -129,7 +129,7 @@ async function runSize(size, browser) {
   if (!facts.apart) check("D-Ticket only counts the covered way across the border", facts.coveredWithTicket ? mean < facts.minutes[1] * 2.5 : mean > facts.minutes[1], mean.toFixed(1) + " min on average over the hours");
   // Within about 15 km of the covered station every tile has a value: abroad the walk to a covered station counts however far it is.
   const around = await page.evaluate(([at, along]) => { const { tiles } = germanyTravelTimes; let count = 0, without = 0; for (let tile = tiles.homeCount; tile < tiles.count; tile++) if (Math.hypot(tiles.latitudeE7[tile] / 1e7 - at, (tiles.longitudeE7[tile] / 1e7 - along) * 0.6) < 0.13) { count++; const value = germanyTravelTimes.valueOfTile(tile); if (value !== value) without++; } return [count, without]; }, facts.main);
-  if (facts.coveredAbroad) {                                         // from the German place alone: the other one is out of reach
+  if (facts.coveredAbroad && size === "laptop") {                   // from the German place alone: the other one is out of reach. A phone does not keep the hours of any tile.
     const germanPlace = await page.evaluate(([at, along]) => germanyTravelTimes.state.places.findIndex(({ point }) => Math.abs(point[0] / 1e7 - at) < 0.02 && Math.abs(point[1] / 1e7 - along) < 0.02), facts.near);
     for (const [at, along, name] of facts.coveredAbroad) {
       const reached = await page.evaluate(([place, at, along]) => { const tile = germanyTravelTimes.tileAt(at, along); germanyTravelTimes.calculations.watched.tile = tile; return Array.from(germanyTravelTimes.hourlyMinutes(place, tile) || []); }, [germanPlace, at, along]);

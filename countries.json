@@ -284,7 +284,7 @@
    ],
    "notes": [
     "City buses of Ljubljana, Maribor and some other towns are missing.",
-    "The files made from the timetable are offered under CC BY-SA 4.0, the walking tables under ODbL 1.0."
+    "The files made from the timetable, the trips joined with other countries included, are offered under CC BY-SA 4.0; the tiles, walks and outline, made from OpenStreetMap, under ODbL 1.0."
    ],
    "platform_counts": {
     "Ljubljana": 12
