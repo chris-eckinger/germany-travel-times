@@ -83,7 +83,7 @@ for path in sorted(glob.glob(f"{folder}/tiles-*.bin")):
     for tile in sample:
         cell = h3.int_to_str(int(part["h3"][tile]))
         latitude, longitude = h3.cell_to_latlng(cell)
-        expect(h3.get_resolution(cell) == 8 and abs(latitude * 1e7 - part["latitude_e7"][tile]) <= 1 and abs(longitude * 1e7 - part["longitude_e7"][tile]) <= 1, f"{path}: centre of tile {tile}")
+        expect(h3.get_resolution(cell) in (8, 9) and abs(latitude * 1e7 - part["latitude_e7"][tile]) <= 1 and abs(longitude * 1e7 - part["longitude_e7"][tile]) <= 1, f"{path}: centre of tile {tile}")
     seen_cells.update(part["h3"].tolist())
     tile_total += tile_count
     entry_total += len(station)
@@ -118,6 +118,9 @@ print(f"stations {station_count:,} | snapped to the network {int(snapped.sum()):
 
 # Detour: real path distance divided by straight-line distance.
 def describe(label, straight, path):
+    if not len(path):                       # Cyprus has no train station
+        print(f"  {label:<46} none")
+        return
     ratio = path / straight
     print(f"  {label:<46} pairs {len(ratio):>9,} | sum of paths / sum of straight lines {path.sum() / straight.sum():.3f} | "
           f"median {np.median(ratio):.3f} | mean {ratio.mean():.3f} | 10th to 90th percentile {np.percentile(ratio, 10):.2f} to {np.percentile(ratio, 90):.2f}")
