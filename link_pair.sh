@@ -3,6 +3,11 @@
 #
 #   ./link_pair.sh <first> <second> [again]      first and second as in countries.json (Germany before all): the second one holds the link
 #
+# Pairs across the sea need more settings, because the paths of the other country end far from those of this one:
+#   MERGE_MARGIN=4                              the first country's paths count up to 4 degrees around the second's (0.35 cuts Dublin and Belfast off)
+#   SECOND_STRIP=border-strip-ports.bin         the file with the second country's paths, where it has several
+#   MORE_STRIPS="country-data/a/x.bin ..."      more files with paths to be put in
+#
 # Result: country-data/<second>/link-<first>/. "again": the second pass, after all pairs of these countries with third ones lie in data/ too.
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -34,7 +39,7 @@ if [ "$first" = germany ]; then
 else
   unpack "$first" border-strip.bin
 fi
-unpack "$second" border-strip.bin
+unpack "$second" "${SECOND_STRIP:-border-strip.bin}"
 # the outlines of the other countries around say which stops lie in a third country
 for other in germany $(python3 -I -c "import json; print(*json.load(open('countries.json'))['neighbours']['$second'].get('links', []))"); do
   [ -e "data/$other/work/land.geojson" ] || [ -z "$(ls "country-data/$other"/land.geojson* 2>/dev/null)" ] || python3 -I walking/unpack_country.py --outline "country-data/$other" "data/$other/work"
@@ -56,6 +61,11 @@ print(*[name for name in ['germany', *links] if name not in (first, second) and 
   [[ $THIRD_GRAPHS == *third-paths/$third-* ]] || continue
   [ -e "data/$third/work/land.geojson" ] || python3 -I walking/unpack_country.py --outline "country-data/$third" "data/$third/work"
   THIRD_LANDS=${THIRD_LANDS:+$THIRD_LANDS,}$third=data/$third/work/land.geojson
+done
+for strip in ${MORE_STRIPS:-}; do
+  folder=data/more-paths/$(basename "$(dirname "$strip")")-$(basename "$strip" .bin)
+  [ -e "$folder/graph.json" ] && [ ! "$strip" -nt "$folder/graph.json" ] || python3 -I walking/border_strip.py unpack "$strip" "$folder"
+  THIRD_GRAPHS=${THIRD_GRAPHS:+$THIRD_GRAPHS,}$folder
 done
 echo "paths of third countries: ${THIRD_GRAPHS:-none}"
 export THIRD_GRAPHS THIRD_LANDS

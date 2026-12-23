@@ -26,7 +26,7 @@ allowed = {"open": {"lov2", "fr-lo"}, "odbl": {"lov2", "fr-lo", "odc-odbl"}, "fu
 assert report["version"] == version and all(entry["licence"] in allowed for entry in report["files"])
 cleared = {entry["file"] for entry in report["files"]}
 for kind in KINDS:                                                    # once more from the finished files: which file every trip came from
-    with gzip.open(f"{own}/built/trip-facts-{kind}.tsv.gz", "rt", encoding="utf-8") as rows:
+    with gzip.open(f"{own}/pack/trip-facts-{kind}.tsv.gz", "rt", encoding="utf-8") as rows:
         next(rows)
         assert {row.split(":", 1)[0] for row in rows} <= cleared
 for path in glob.glob(f"{output}/*"):                                 # an additional set (prep/france_set.py) stays; its set.json says for which tiles it was built
@@ -35,7 +35,9 @@ for path in glob.glob(f"{output}/*"):                                 # an addit
 for folder in ("built", "tiles"):
     os.makedirs(f"{output}/{folder}")
 for name in ("stations.bin", "change-times.bin", *(f"service-day-{kind}.bin" for kind in KINDS), *(f"trip-facts-{kind}.tsv.gz" for kind in KINDS)):
-    shutil.copy(f"{own}/built/{name}", f"{output}/built/")
+    shutil.copy(f"{own}/pack/{name}", f"{output}/built/")
+if os.path.exists(f"{own}/pack/ship-check-in.json"):                  # says that prep/ship_check_in.py has run: never twice
+    shutil.copy(f"{own}/pack/ship-check-in.json", f"{output}/built/")
 for path in glob.glob(f"{own}/tiles/*"):
     shutil.copy(path, f"{output}/tiles/")
 if version == "full":                                                 # Paris stands beside the rest (prep/france_paris_apart.py); one file would be over 90 MB
@@ -60,7 +62,9 @@ used += [dict(entry, used=dict.fromkeys(KINDS, 0)) for entry in report["files"] 
 for entry in used:
     other = [f"{kind} {date[6:]}.{date[4:6]}." for (kind, date), main in zip(entry["dates"].items(), KINDS) if date not in ("20270107", "20270108", "20270109", "20270110")]
     lines.append(f"| {entry['file']} | [{clean(entry['dataset_title'])}]({entry['page']}) | {clean(entry['publisher'])} | {LICENCES.get(entry['licence'], entry['licence'])} | {(entry['updated'] or '')[:10]} | " + " | ".join(f"{entry['used'][kind]:,}" for kind in KINDS) + f" | {', '.join(other)} | {published.get(entry['file'], '–')} |")
-gone = ["| File | Network | Area | Why |", "|---|---|---|---|"] + [f"| {number} | [{clean(entry['dataset_title'])}]({entry['page']}) | {clean(', '.join(entry['area'] or []))[:80]} | {entry['reason']} |" for number, entry in full["left_out"].items() if entry["page"]]
+left_out = {**{number: entry for number, entry in report["left_out"].items() if number not in in_full and not entry["reason"].startswith("licence ")}, **full["left_out"]}
+left_out = {number: entry for number, entry in left_out.items() if number not in published}      # since then in use
+gone = ["| File | Network | Area | Why |", "|---|---|---|---|"] + [f"| {number} | [{clean(entry['dataset_title'])}]({entry['page']}) | {clean(', '.join(entry['area'] or []))[:80]} | {entry['reason']} |" for number, entry in left_out.items() if entry["page"]]
 missing = [entry for entry in json.load(open(f"{data}/raw/feeds/index.json")) if not os.path.exists(f"{data}/raw/feeds/{entry['resource']}/feed.zip")]
 lacking = ["| File | Network | Area |", "|---|---|---|"] + [f"| {entry['resource']} | [{clean(entry['dataset_title'])}]({entry['page']}) | {clean(', '.join(entry['area'] or []))[:80]} |" for entry in missing]
 text = open(notes, encoding="utf-8").read()
@@ -76,4 +80,4 @@ for path in sorted(glob.glob(f"{output}/**/*", recursive=True)):
         assert size <= LARGEST, path
         total += size
         print(f"{size:>12,}  {path}")
-print(f"{total / 1e6:.1f} MB; {len(used)} files used, {len(full['left_out'])} left out, {len(missing)} not received")
+print(f"{total / 1e6:.1f} MB; {len(used)} files used, {len(left_out)} left out, {len(missing)} not received")

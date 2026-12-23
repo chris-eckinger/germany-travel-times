@@ -147,7 +147,7 @@ def read_joint():
     """The joint run with the numbers of the country's tiles as in its own lists ("tile"); "row" is the place in the run."""
     joint, chosen = read_all(f"{work}/joint"), np.fromfile(f"{work}/joint_own_tiles.bin", dtype="<i8")
     joint["row"] = joint["tile"]
-    joint["tile"] = np.where(joint["row"] < len(chosen), chosen[np.minimum(joint["row"], len(chosen) - 1)], joint["row"] - len(chosen) + own_tile_count())
+    joint["tile"] = np.where(joint["row"] < len(chosen), np.append(chosen, 0)[np.minimum(joint["row"], len(chosen))], joint["row"] - len(chosen) + own_tile_count())
     return joint
 
 
@@ -402,10 +402,11 @@ else:
     first_known_less, second_known_less = at_home, second_at_home
 # Its word does not count either for stations inside the first country, also those that both timetables have: there it knew no paths
 # (Bad Bentheim, 16 minutes from Dutch tiles; the two halves of Köln Messe/Deutz).
-# Nor for a stop of its own at which only the first country's timetable has trains (Glanerbrug, a bus stop in the Dutch one).
-trains_from_first = np.zeros(len(first), dtype=bool)
-trains_from_first[link["same_first"]] = (first["flag"][link["same_first"]] & np.uint64(1) > 0) & (second["flag"][link["same_second"]] & np.uint64(1) == 0)
-unknown_to_it = lambda codes: only_first(codes) | (codes >= 0) & trains_from_first[np.maximum(codes, 0)] | np.where(codes >= 0, first_known_less[np.maximum(codes, 0)], second_known_less[np.maximum(-codes - 1, 0)])
+# Nor for a stop of its own that the first country's timetable serves too: its lists were chosen by its own lines (Glanerbrug with the German trains,
+# Maldingen with a bus of Luxembourg's timetable). Such a walk only comes on top where the joint run chose it and the list does not have the stop.
+served_by_first = np.zeros(len(first), dtype=bool)
+served_by_first[link["same_first"]] = first["flag"][link["same_first"]] & np.uint64(31) > 0
+unknown_to_it = lambda codes: only_first(codes) | (codes >= 0) & served_by_first[np.maximum(codes, 0)] | np.where(codes >= 0, first_known_less[np.maximum(codes, 0)], second_known_less[np.maximum(-codes - 1, 0)])
 if strip_only:
     more &= unknown_to_it(codes)
 beyond = np.where(joint_codes >= 0, ~at_home[np.maximum(joint_codes, 0)], True)
