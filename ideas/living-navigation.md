@@ -24,6 +24,7 @@ Working note, 23 December 2026. All figures: Germany alone, Monday to Thursday, 
 | 16 | **Predict each walk from the neighbours** (fifth field: laser scanning, image formats) | method | Germany's walking files 62 to 24 MB without loss, tiles ready after 13 instead of 27 s at 20 Mbit/s; for the always-on page walks in steps of 10 s: 129 to 103 MB, 99.97% of the hours in the same colour step | works; not in the page |
 | 17 | **What do the lost trips have in common?** (sixth field: how doctors trace an outbreak) | check while preparing the data | names the cause of Germany's lost on-demand buses by itself (89 times as often, 77% of the losses), is silent about it after the repair and in 20 other countries; 20 seconds per kind of day |
 | 18 | **The same train in two files** (map makers: decide by place and time, let a third trait judge) | joining countries | trains listed twice on a weekday 61 → 28, no ride lost; train numbers confirm the merges; joining Finland and Norway in 5 seconds instead of over 10 minutes; as a patch, `living-navigation/joining.patch` |
+| 19 | **Travelling together:** animals in loose groups join up on the way, not only at the goal. How much of the way do people share? | a note beside a tapped tile, not a new rule | sometimes two places are equally quick, but at one of them everybody has company for over an hour and a half; true for one group in ten to four, so not a reason to colour the map differently |
 
 ## 1. A map in the head
 
@@ -550,6 +551,8 @@ Europe PMC (about 60 searches in titles and abstracts, each once for the most ci
 | Nomads, sailors, delivery riders | titles, two abstracts | Traditional navigators combine many cues ([2023](https://doi.org/10.1016/j.tics.2023.09.004)); herders in Mongolia decide where to go largely by talking ([2021](https://doi.org/10.1007/s10745-021-00268-3)). No use found yet |
 | Newcomers, passengers | abstracts and titles | How people travel shapes what they know of a city ([2009](https://doi.org/10.1177/0042098009351186), title). Led to the dropped "surprisingly near" |
 | Felt against calculated access | abstracts | People feel differences less than the figures show them ([Netherlands 2023](https://doi.org/10.1016/j.jtrangeo.2023.103555)). A warning for the ranking: fine differences in a score mean little |
+| Groups that split and join, flying in formation | titles, four abstracts | idea 19. Bats, dolphins and birds; nothing found that measures joining up on the way as a reason to choose a place |
+| Birds that rest on the way | two abstracts | idea 19, second part: changes of train |
 | Pacific sailors | titles | idea 11 |
 | Full texts, second half of the reading | read in full | [Ullah 2016](https://doi.org/10.1515/geo-2016-0035) and [Moser 2023](https://doi.org/10.1007/s42489-023-00151-9): idea 11. [Pot 2023](https://doi.org/10.1016/j.jtrangeo.2023.103555) (main text): the felt gap between town and country is 62 % smaller than it would be if people lived anywhere at random, because those who mind less, or have a car, live there. More choice helps less and less. So one ranking cannot fit everybody. [Baumann and Mallot 2023](https://doi.org/10.1371/journal.pcbi.1011748): a bent flat map explains how people take short cuts as well as a network without a map does; supports redrawing a country at all, no new method. [L'Hostis 2017](https://doi.org/10.4000/belgeo.19584): counts cities one can visit in a day with 6 hours there, between 5 and 23 h; the same thought as idea 9, proposed in 1970 already |
 | Full texts, the last six (read by a helper, not by me) | done as far as reachable | [Swarms, flies and locusts 2021](https://doi.org/10.1073/pnas.2102157118): animals split a choice between many goals into choices between two. [Meat ants 2025](https://doi.org/10.1093/beheco/araf062): badly placed nests never catch up; six nests watched closely. [Pot 2021](https://doi.org/10.1016/j.jtrangeo.2021.103090): a framework without data; a sixth choice probably adds less than a second. That matters for scores that count choices; ours average travel times. [Mondschein 2009](https://doi.org/10.1177/0042098009351186), a 2007 manuscript: car passengers misjudge distances most (13 people). [Bonn 2024](https://doi.org/10.1007/s42489-024-00167-9): one map of the difference between two networks, not tried with readers. **None gives a new idea.** |
@@ -698,3 +701,34 @@ All 31 links and 5 groups were built again. Trains listed twice: 61 → 28 on a 
 **Tried and dropped.** Letting one minute pass where Germany's own file holds a train twice (CD 083 and U28, Děčín - Rumburk) would remove seven more trains, but the check for lost rides would no longer end with 0.
 
 **Left.** The nine trains Děčín - Rumburk; some FlixBus trips whose stops in Norway differ between the files; Eurostar 9126, which arrives at 16:06 in one file and at 16:21 in the other. After the patch the walks of the changed links have to be calculated again (`link_pair.sh`); that was not done here.
+
+## 19. Travelling together
+
+**Where it comes from.** Bats, dolphins and many monkeys live in groups that split and join again (abstracts read, found through PubMed: [Kashima 2013](https://doi.org/10.1016/j.jtbi.2012.10.034), [Bertulli 2021](https://doi.org/10.1111/1749-4877.12524)). Flocks also find their way better together than alone ([review 2018](https://doi.org/10.1098/rstb.2017.0009), abstract). The map treats a group differently: everybody travels alone until the meeting place. But two people who board the same train have met already. In Chicago, commuters who talked to somebody enjoyed the ride more than those who sat alone ([Epley and Schroeder 2014](https://faculty.haas.berkeley.edu/jschroeder/Publications/Epley%26Schroeder2014.pdf), search excerpt only).
+
+**The trick.** One search backwards from a meeting place gives, for every stop, the last departure that still arrives in time, and the next ride from there. This is a tree: once two routes meet, they stay together. So one search per meeting place answers the question for every group.
+
+**Trial.** Germany, Saturday, 1,117 meeting places (the busiest stop in each square of 12 km), arrival at 14:00, 14:30, 15:00, 15:30 and 16:00. The place was chosen with four of the times and judged with the fifth. Simplified: 3 minutes to change, walks up to 400 m in a straight line. "Together" is the average time per person with at least one other of the group, waiting at the goal included.
+
+| Group | Allowed, by the four times | Really longer | Together, before and after | 20 minutes more together |
+|---|---|---|---|---|
+| 4 from 20 university towns | 5 min | 2 min | 12 to 16 min | 10% of the groups |
+| the same | 10 min | 5 min | 12 to 24 min | 25% |
+| the same | 20 min | 18 min | 12 to 45 min | 62% |
+| 5 from anywhere, busy places more often | 10 min | 6 min | 37 to 48 min | 26% |
+
+For two people it gives nothing: the best place lies between them, so they come from opposite sides.
+
+**Examples** that hold at all five times (average minutes on the way, average minutes together):
+
+| Group | Quickest | Almost as quick, but together |
+|---|---|---|
+| Regensburg, Passau, Hamburg, Rostock | Nürnberg 218, together 6 | Berlin 222, together 111 |
+| Berlin, Kiel, Passau, Tübingen | Nürnberg 236, together 0 | Berlin 238, together 93 |
+| Rostock, Trier, Leipzig, Köln | Köln 237, together 3 | Erfurt 242, together 83 |
+
+**What to make of it.** Not a new colour rule: for most groups little changes, and the map promises travel time. As a sentence beside a tapped tile it could be nice: "Three of you share the last 90 minutes." It needs one more search, from the tapped tile, and only when somebody taps. A suggestion for the owner after the first trial, not something to build now. Whether people like the way home together as much was not looked at.
+
+**Tried and dropped: count the changes of train.** For small migrating birds, finding and settling at each resting place costs time and is one of the things that matter most for the whole journey ([Erni 2002](https://doi.org/10.1006/jtbi.2002.3138), abstract). For passengers a change also feels like extra minutes (Seoul: about 11, [2014](https://doi.org/10.1007/s12205-013-1297-6), abstract). Trips of about three hours have 1.8 to 3.9 changes between the calmest and the busiest tenth, so I expected a different map. It is not: with 10 minutes added for every change the map of a group is 99.4% the same (correlation), and the best place differs in 10% of the groups. The quickest places are big stations, which need few changes anyway. (The search counts some changes too many, as it takes the last possible departure.)
+
+Programs: `measure/together/`.
