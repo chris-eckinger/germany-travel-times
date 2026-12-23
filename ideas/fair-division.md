@@ -30,6 +30,7 @@ Working note, 23 December 2026. `SPEC.md` ranks above it. Nothing here is on the
 | 19b | **"Leave at 6: 8 h 24"** beside the average | finding, easy to understand | on long trips the average is 1 to 2 hours above a well chosen departure | suggestion: one more figure per person in the card; the meeting place stays the same |
 | 20 | **How late can you all leave?** (groups in several countries) | method, with a picture | idea 19 without asking for a leaving time: in the middle everybody may leave 43 to 126 minutes later than at the place with the best average | suggestion for the owner, instead of the choice of leaving time in 19 |
 | 21 | **Meet where everybody knows the way** (a known city instead of the best tile) | finding | further apart than about 60 km the best tile usually lies at the main station of a known city anyway; close together it does not | nothing to build |
+| 22 | **Whom does it suit best?** One colour per person, paler where the trips are more equal | method, with a picture | makes idea 5 readable: each colour surrounds its own city, the pale middle is the fair area | suggestion: compare with "Fair to all" on readers; for 2 to 4 places |
 
 **How the field thinks.** First take away what nobody wants. What is left is a matter of opinion, and there people should see who gains and who loses. Fairness is judged over a series of meetings rather than one.
 
@@ -688,7 +689,41 @@ Eight minutes on the average decide between a day off and half a day off.
 
 **Would a visitor notice it, and miss it?** No. The colours already lead to the city, and a mark for "known places" would only repeat it. **Kind:** finding, nothing to build. It does say where the map surprises: groups within about 60 km.
 
+## 22. Whom does it suit best?
+
+**Principle.** An election map with one colour per winner hides how close the result was. If the colour fades with the lead, the map shows both: who is ahead, and where it is nearly even.
+
+**Sources.** [Furrer and others 2023](https://doi.org/10.1186/s41235-023-00465-2) (main text): 505 and 780 people in the United States judged election maps in red and blue. With two flat colours they overestimated the winner's margin in 43 of 50 states; with colours fading to white less so, though the error did not vanish. In the first study the gain appeared for red and blue only, not for orange and green; in the second, with a legend, for both. [Rutchick and others 2009](https://doi.org/10.1111/j.1530-2415.2009.01183.x) (abstract): flat colours make a country look more divided than mixed ones. **Where the comparison breaks:** both studies have two parties and ask for a margin; nobody tested three or more colours or travel times.
+
+![Who has the longest trip, the same with strength, and whom it suits best](fair-division/who_longest.jpg)
+
+**Here** (`who_longest.py`, Hamburg, Köln, München, Mon-Thu average):
+- **Left, section 5 as it was:** flat colours. Nothing shows that Kassel is nearly even and Hamburg is not.
+- **Middle, with strength:** a fair area appears. But Hamburg's colour lies on München, because the longest trip *to München* is Hamburg's. That reads backwards.
+- **Right, turned round:** the colour of the person with the *shortest* trip, strong where the shortest and the longest trip are far apart. Each colour surrounds its own city and fades towards the middle. It needs no explanation of "longest".
+
+| Meeting in | Hamburg | Köln | München | Shortest and longest apart |
+|---|---|---|---|---|
+| Kassel | 2 h 39 | 3 h 32 | 4 h 09 | 1 h 30 |
+| Frankfurt | 4 h 15 | 1 h 29 | 3 h 59 | 2 h 46 |
+| Hannover | 1 h 41 | 3 h 16 | 4 h 55 | 3 h 14 |
+| Berlin | 2 h 13 | 6 h 04 | 4 h 31 | 3 h 51 |
+
+**Beside "Fair to all".** That view says *how* fair a tile is. This one also says *in whose favour*, which is what a group argues about.
+
+**Would a visitor notice it, and miss it?** Notice yes, it looks like nothing else on the page. Miss it: perhaps groups of 2 to 4 who care about fairness; not tested with anyone.
+
+**Against it.**
+- It says nothing about how long the trips are: pale can be far away for everybody. In the picture a pale tile near the eastern border is no good meeting place. It can only stand beside the average.
+- One colour per person ends at about four; the page allows more places.
+- The steps (1 h 30, 3 h, 4 h 30) were set by hand for this group; two people in one city need others.
+- Ten entries in the legend are too many. A page would show one row per person fading to "equal".
+
+**Cost.** Shortest and longest of the times the page already holds for each place; no new search. **Kind:** method.
+
 ## Looked at and dropped
+
+- **Gains against the usual place** (the "status quo" of bargaining): colours for minutes saved against where one always meets. The page has it already: tap the usual place, then "Compare with here". Only abstracts read; not tried.
 
 - **A home for two jobs that keeps other cities in reach.** Couples in Britain with two careers chose well connected places near a motorway junction so as not to have to move again ([Green 1997](https://doi.org/10.1080/00343409750130731), abstract, 30 households). Test (`two_jobs.py`): 55 cities, 120 pairs of jobs 30 to 120 minutes apart; how many *other* cities lie within an hour of the home. At the lowest average 1.08, at the best place up to 5 minutes slower 1.75. But in 95% of pairs the lowest average lies at one of the two jobs, and simply living in the better connected of the two cities already gives 1.65; only 12% of pairs gain anything beyond that. A map for it would say "take the better connected city". Counted are cities of one list, not jobs.
 
@@ -732,6 +767,7 @@ Sections 1 to 7 and 10 use 18 to 23 stations, mostly of large cities, five of th
 | Choosing between treatments; unknown weights | three abstracts and one method (section 16); three searches | full text of Witteman 2021 (open); "Even swaps" (Hammond and others 1998), trading one good against another | section 16 |
 | Opinion polls, election nights (first colours of long lists) | nothing: three other sessions have tried the same methods (`astro-physics.md` 5, `earth-weather.md` 1 and 1d, `medical-imaging.md` 5b) | | dropped before starting |
 | Bargaining, vetoes, tacit agreement | abstracts: [Heckathorn 1978](https://doi.org/10.1002/bs.3830230204) (two people bargaining end nearer to "equal share of what each could have had" than to the best product), [Filzmoser and Gettinger 2018](https://doi.org/10.1007/s40070-018-0093-4) (crossing out options instead of making offers: in complex cases fewer but better agreements, and less satisfied people), [Barberà and Coelho 2022](https://doi.org/10.1111/1756-2171.12401) (one side names a few, the other picks) | full text of Filzmoser (open, the page did not load for the reader used); Mehta and others 1994, where people meet without talking | "cross out where you do not want to go" is not worth a trial: people liked it less |
+| Election maps | Furrer 2023 (main text), Rutchick 2009, [Gao and others 2018](https://doi.org/10.1080/14498596.2018.1440649) (abstracts) | mixed colours for three parties: Schöley 2021 | section 22 |
 | Focal points | abstracts: Crawford 2008, Isoni 2014, Brown 2014 (section 21), [Parravano and Poulsen 2015](https://doi.org/10.1016/j.geb.2015.05.001) (higher stakes help only when gains are equal) | Mehta and others 1994 (closed), Schelling 1960 | section 21 |
 | Agreeing on a time | abstracts: the three Doodle studies of section 20 | Alrawi and others 2016 | section 20 |
 
@@ -754,3 +790,4 @@ In `fair-division/`; needs `numpy`, `matplotlib`, a C compiler and Playwright.
 11. A weekend together (section 19): `dump.mjs` and `wide_engine.py` from `prototype/always-on` (branch `claude/always-on-timetables`) for the timetables, then `weekend_places.py`, `weekend.c` (5 minutes with 3 processes on a computer with 15 GB of memory), `weekend_read.py`, `weekend_formula.py`, `weekend_best_hour.py`, `weekend_picture.py`; the usage is in the first lines of each.
 12. How late can you all leave (section 20): `weekend.c` again with `FRIDAY_ONLY=1` (about a minute; the runs of step 11 write the same file), then `leave_by.py`, and `LEAVE_BY=1` for `weekend_picture.py`.
 13. Known places (section 21): `python3 known_places.py <folder of step 9> <numbers> ../../docs/lists.json` (a few minutes).
+14. Whom does it suit best (section 22): `python3 who_longest.py <numbers> who_longest.jpg Hamburg Koeln Muenchen`.
