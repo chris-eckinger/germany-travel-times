@@ -61,6 +61,8 @@ Time in WebAssembly, one thread, 49 places: Germany 6 + 54 ms; 17 countries (4.6
 
 **Where it breaks down.** The error is largest where different places need different stops, or where two stops take turns by the minute. Tiles close to the border of a colour change once when the exact value comes.
 
+**How to show ideas 1 and 2** (advice of the session for ideas from music, magic and waiting, from sources, not tried with people; `ideas/perception.md` on `claude/ideas-perception`): show the estimate visibly unfinished, say that exact values follow, give no minutes for a tapped tile until then, and correct once per region instead of place by place.
+
 ## Idea 3: a bound that proves the best meeting place (web search; a literal method)
 
 **Principle.** Per block the best value that anything in it could reach is known. Blocks that cannot beat what has been found are never opened.
