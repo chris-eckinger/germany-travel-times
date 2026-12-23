@@ -685,7 +685,7 @@ async function runReadyMade(sizeName, browser, memory) {
   record.eastSeconds = (Date.now() - started) / 1000;
   const east = await pageState();
   record.eastFile = readyMadeRequests()[0];
-  check("the prestored list \"ESN East\" is coloured from the site's ready-made result: one download, no calculation, no timetable and no engine loaded", east.finished === 0 && !east.engine && east.counted === 8 && readyMadeRequests().length === 1 && engineRequests().length === 0 && /^8 places · from/.test(east.status),
+  check("the prestored list \"ESN East\" is coloured from the site's ready-made result: one download, no calculation, no timetable and no engine loaded", east.finished === 0 && !east.engine && east.counted === 8 && readyMadeRequests().length === 1 && engineRequests().length === 0 && /^From 8 places, /.test(east.status),
     record.eastSeconds.toFixed(1) + " s from choosing the list to the coloured map; " + readyMadeRequests()[0]);
   // --- the other direction: one more download; compared with the page's own calculation of the lists run ---
   started = Date.now();
@@ -752,7 +752,7 @@ async function runReadyMade(sizeName, browser, memory) {
     const allTo = await pageState(), allAgainstOwn = exactValues["laptop all to"] ? compareValues(exactValues["laptop all to"], await valuesOf(page)) : null, ownIsFine = isThorough ? allAgainstOwn && allAgainstOwn.sameGrey && allAgainstOwn.sameStep >= 0.95 : true;
     record.allSectionsAgainstOwnCalculation = allAgainstOwn; record.allSectionsLargestPageProcessMegabytes = memory.peak.largestPageProcessMegabytes;
     check("all 49 sections are coloured from the ready-made result without a calculation, in both directions" + (isThorough ? "; against the page's own 47 calculations: the same tiles without a connection, at least 95% of the tiles in the same colour step" : ""),
-      all.counted === 49 && allTo.finished === finishedBefore && ownIsFine && allTo.status && /^49 places · to/.test(allTo.status),
+      all.counted === 49 && allTo.finished === finishedBefore && ownIsFine && allTo.status && /^To 49 places,/.test(allTo.status),
       record.allSectionsSeconds.toFixed(1) + " s from choosing the list to the coloured map (" + record.allSectionsOtherViewSeconds.toFixed(1) + " s for the other direction); " + (allAgainstOwn ? allAgainstOwn.text : "not compared with the page's own calculation (thorough run only)") + "; largest page process " + memory.peak.largestPageProcessMegabytes + " MB");
     await choose("directionSwitch", "from"); await complete();
   }
@@ -786,7 +786,7 @@ async function runReadyMade(sizeName, browser, memory) {
   await page.waitForFunction(() => { const running = germanyTravelTimes.calculations.state.running; return running && running.background; }, null, { timeout: 60000, polling: 50 });
   const preparing = await pageState();
   await page.screenshot({ path: path.join(screenshotFolder, sizeName + "-18-preparing-views.jpg"), type: "jpeg", quality: 80 });
-  check("saving a list starts preparing its other views in the background: one quiet line with a count and a pause button; the status line stays as it was", !unsaved.note && /^Preparing the other views of this list: \d+ of 16/.test(preparing.note) && preparing.button === "Pause" && /^2 places · (from|to)/.test(preparing.status) && preparing.finished === unsaved.finished,
+  check("saving a list starts preparing its other views in the background: one quiet line with a count and a pause button; the status line stays as it was", !unsaved.note && /^Preparing the other views of this list: \d+ of 16/.test(preparing.note) && preparing.button === "Pause" && /^(From|To) 2 places, /.test(preparing.status) && preparing.finished === unsaved.finished,
     preparing.note + " [" + preparing.button + "] | " + preparing.status);
   // --- pause and resume ---
   await press(page, "#preparationButton", isPhone);
@@ -827,10 +827,10 @@ async function runReadyMade(sizeName, browser, memory) {
     gaveWay.map((entry) => entry.label + ": own calculation started after " + entry.secondsUntilTheVisitorsCalculationStarted.toFixed(2) + " s, shown after " + entry.secondsUntilShown.toFixed(1) + " s").join("; "));
   // the background takes its timetable up again: the status line must not speak of it
   const quietWhileLoading = await page.evaluate(() => new Promise((resolve) => { let quiet = true; const timer = setInterval(() => { const running = germanyTravelTimes.calculations.state.running;
-    if (!/^2 places · /.test(document.getElementById("statusLine").textContent) || document.body.dataset.busy === "yes") quiet = false;
+    if (!/^(From|To) 2 places, /.test(document.getElementById("statusLine").textContent) || document.body.dataset.busy === "yes") quiet = false;
     if (running && running.background) { clearInterval(timer); resolve(quiet); } }, 20); setTimeout(() => { clearInterval(timer); resolve(false); }, 60000); }));
   const resumedAfter = await pageState();
-  check("afterwards the background work goes on by itself, and the status line stays quiet while it does", resumedAfter.running === "background" && /^Preparing/.test(resumedAfter.note) && /^2 places · /.test(resumedAfter.status) && quietWhileLoading, resumedAfter.note + " | " + resumedAfter.status);
+  check("afterwards the background work goes on by itself, and the status line stays quiet while it does", resumedAfter.running === "background" && /^Preparing/.test(resumedAfter.note) && /^(From|To) 2 places, /.test(resumedAfter.status) && quietWhileLoading, resumedAfter.note + " | " + resumedAfter.status);
   // --- an edit of the list ends it; the edit itself is served at once ---
   await page.waitForFunction(() => { const running = germanyTravelTimes.calculations.state.running; return running && running.background && running.step === "search"; }, null, { timeout: 120000, polling: 20 });
   await page.waitForTimeout(400);
@@ -924,14 +924,14 @@ async function runQuick(sizeName, browser) {
   await complete();
   const one = await look(), oberurselTile = await page.evaluate((point) => germanyTravelTimes.tileAt(point.latitude, point.longitude), OBERURSEL);
   const toOberursel = await page.evaluate((tile) => germanyTravelTimes.valueOfTile(tile), oberurselTile);
-  check("one place is calculated and the map is coloured; from Frankfurt Hbf to the Oberursel tile is plausible (22-50 min)", one.finished === 1 && one.counted === 1 && one.painted > 0.5 && one.withValue > 400000 && !one.failure && /^1 place · from · Mon–Thu/.test(one.status) && toOberursel >= 22 && toOberursel <= 50,
+  check("one place is calculated and the map is coloured; from Frankfurt Hbf to the Oberursel tile is plausible (22-50 min)", one.finished === 1 && one.counted === 1 && one.painted > 0.5 && one.withValue > 400000 && !one.failure && /^From 1 place, Mon–Thu/.test(one.status) && toOberursel >= 22 && toOberursel <= 50,
     one.status + "; " + one.withValue + " tiles with a value; Oberursel " + toOberursel.toFixed(0) + " min");
   // --- every switch once ---
   const fromDigest = await valuesDigest(page);
   await openPanel(page, isPhone, true);
   await choose("directionSwitch", "to");
   const to = await look(), toDigest = await valuesDigest(page);
-  check("the direction switch: \"to the place\" is one new calculation with other values", to.finished === 2 && toDigest !== fromDigest && /^1 place · to/.test(to.status), to.status);
+  check("the direction switch: \"to the place\" is one new calculation with other values", to.finished === 2 && toDigest !== fromDigest && /^To 1 place,/.test(to.status), to.status);
   await choose("kindOfDaySwitch", "friday");
   const friday = await look(), fridayDigest = await valuesDigest(page);
   check("the kind-of-day switch: Friday is one new calculation with other values", friday.finished === 3 && fridayDigest !== toDigest && /Friday/.test(friday.status), friday.status);
@@ -979,7 +979,7 @@ async function runQuick(sizeName, browser) {
   if (!await page.evaluate(() => Boolean(germanyTravelTimes.manifest.prestored)))
     check("without ready-made results on the site a prestored list is calculated", list.finished > before.finished && list.counted === 8 && readyMadeRequests.length === 0 && list.painted > 0.08 && list.withValue > 400000,
       ((Date.now() - listStarted) / 1000).toFixed(1) + " s; " + list.status);
-  else check("a prestored list is coloured from its ready-made result: one download and no calculation", list.finished === before.finished && list.counted === 8 && readyMadeRequests.length === 1 && list.painted > 0.08 && list.withValue > 400000 && /^8 places · /.test(list.status),
+  else check("a prestored list is coloured from its ready-made result: one download and no calculation", list.finished === before.finished && list.counted === 8 && readyMadeRequests.length === 1 && list.painted > 0.08 && list.withValue > 400000 && /^(From|To) 8 places, /.test(list.status),
     ((Date.now() - listStarted) / 1000).toFixed(1) + " s; " + list.status);
   check("no script errors on the page", pageErrors.length === 0, pageErrors.slice(0, 3).join(" | "));
   await context.close();

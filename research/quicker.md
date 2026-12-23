@@ -6,7 +6,7 @@ Try it with `#trials=1&quicker=on`: two or more places, then tap a tile that is 
 
 **Rule.** For every other inhabited tile, take the smallest saving over all places; the largest of these counts, rounded down to 5 min. Weights play no part, places of weight 0 are left out. The frame also takes in tiles where nobody lives, so that it has no holes there.
 
-**No sentence** with one place, on one of the places itself, without a connection from every place, or above the number of places whose own times the page holds: 12 on laptops and 6 on phones for Germany alone, 4 on a laptop with all 18 countries on.
+**No sentence** with one place, on one of the places itself, without a connection from every place, or above the number of places whose own times the page holds: 12 on laptops and 6 on phones for Germany alone, 4 on a laptop with 18 countries on.
 
 **Checks** (`node checks/site/quicker_check.js`, 1 to 2 minutes), Köln and München, both sizes: the sentence at five spots and the frame on all German tiles agree with a separate calculation from the hourly times (3,803 framed tiles, none wrong). Kassel gives 55 min, as in the handed-over example. The sentence took 0.05 to 0.1 s; painting the map with the frame 0.3 to 0.9 s, on a machine busy with other tests.
 

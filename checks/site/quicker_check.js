@@ -8,7 +8,7 @@ const SPOTS = { Kassel: [51.3127, 9.4470], Frankfurt: [50.1071, 8.6638], Leipzig
 const SIZES = { laptop: { viewport: { width: 1366, height: 768 } }, phone: { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true } };
 let failed = 0;
 const check = (size, what, isGood, detail = "") => { if (!isGood) failed++; console.log((isGood ? "ok      " : "FAILED  ") + size + ": " + what + (detail !== "" ? " (" + detail + ")" : "")); };
-const inWords = (minutes) => [Math.floor(minutes / 60) ? Math.floor(minutes / 60) + " h" : "", minutes % 60 ? minutes % 60 + " min" : ""].filter(Boolean).join(" ");
+const inWords = (minutes) => (minutes < 60 ? minutes + " min" : Math.floor(minutes / 60) + " h" + (minutes % 60 ? " " + String(minutes % 60).padStart(2, "0") : ""));
 
 async function run(browser, size) {
   const page = await (await browser.newContext({ ...SIZES[size], deviceScaleFactor: pictures ? 2 : 1 })).newPage(), errors = [];

@@ -21,7 +21,7 @@ export function tilesQuickerForAll(timesOf, tile, count) {
   for (let other = 0; other < count; other++) { let place = 0; while (place < here.length && here[place] - timesOf[place](other) >= LEAST_SAVING) place++; if (place === here.length) marks[other] = 1; }
   return marks;
 }
-const minutesInWords = (minutes) => { const hours = Math.floor(minutes / 60), rest = minutes % 60; return (hours ? hours + " h" + (rest ? " " : "") : "") + (rest || !hours ? rest + " min" : ""); };
+const minutesInWords = (minutes) => (minutes < 60 ? minutes + " min" : Math.floor(minutes / 60) + " h" + (minutes % 60 ? " " + String(minutes % 60).padStart(2, "0") : ""));   // as the page writes times: 55 min, 1 h 05, 2 h
 export function savingSentence(saving, isTo) {
   const places = (isTo ? "to" : "from") + " each of your places.";
   return saving >= LEAST_SAVING ? "Another spot is at least " + minutesInWords(Math.floor(saving / STEP) * STEP) + " quicker " + places : "No other spot is " + LEAST_SAVING + " min quicker " + places;

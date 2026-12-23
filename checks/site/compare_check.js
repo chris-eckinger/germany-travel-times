@@ -13,7 +13,7 @@ async function run(browser, size) {
   // Germany alone, as on a device that names no memory and has no mouse: quick, and the comparison is the same.
   await page.addInitScript(() => { Object.defineProperty(Navigator.prototype, "deviceMemory", { get: () => undefined, configurable: true }); const ask = window.matchMedia.bind(window); window.matchMedia = (question) => ask(question === "(pointer: fine)" ? "not all" : question); });
   await page.addInitScript((places) => { const key = "germany-travel-times-v1"; if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify({ places: places.map(([name, latitude, longitude]) => ({ identifierText: "", name, weight: 1, point: [Math.round(latitude * 1e7), Math.round(longitude * 1e7)] })), direction: "from", prepareViews: false })); }, PLACES);
-  const settled = async () => { await page.waitForFunction(() => window.germanyTravelTimes && window.germanyTravelTimes.allValues() && /^\d+ places · /.test(document.getElementById("statusLine").textContent), null, { timeout: 90000 }); await page.waitForTimeout(800); };
+  const settled = async () => { await page.waitForFunction(() => window.germanyTravelTimes && window.germanyTravelTimes.allValues() && /^(From|To) \d+ places, /.test(document.getElementById("statusLine").textContent), null, { timeout: 90000 }); await page.waitForTimeout(800); };
   const tap = async ([latitude, longitude]) => {
     const spot = await page.evaluate(([lat, lon]) => { const map = window.germanyTravelTimes.map, at = map.project([lon, lat]), box = map.getContainer().getBoundingClientRect(); return [at.x + box.left, at.y + box.top]; }, [latitude, longitude]);
     if (size === "phone") await page.touchscreen.tap(...spot); else await page.mouse.click(...spot);
@@ -40,12 +40,12 @@ async function run(browser, size) {
   check(size, "the card offers it, the map shows travel times", without.button && !without.end && !without.marks && without.scale);
   await page.click("#compareButton"); await page.waitForTimeout(1200); const on = await look(); await picture("on");
   check(size, "every tile has the step of its difference", on.wrong === 0 && on.shorter > 0 && on.longer > 0, on.shorter + " shorter, " + on.longer + " longer, " + on.wrong + " wrong");
-  check(size, "the legend names the tile and its time, with a scale of its own", /^Compared with .+ \(.+\) · /.test(on.title) && /^Blue: on average quicker to reach from Frankfurt and Mannheim than .+ Orange: slower\.$/.test(on.sentence) && on.compareScale && !on.scale && !on.filter && on.marks === 1, on.title);
+  check(size, "the legend names the tile and its time, with a scale of its own", /^Compared with .+ \(.+\), Mon–Thu, /.test(on.title) && /^Blue: on average quicker to reach from Frankfurt and Mannheim than .+ Orange: slower\.$/.test(on.sentence) && on.compareScale && !on.scale && !on.filter && on.marks === 1, on.title);
   check(size, "the button is gone while its own tile is selected", !on.button && on.end);
   await tap(OTHER); const other = await look(); await picture("other");
-  check(size, "another tile says how much longer or shorter", /^\d+ min (quicker|slower) than /.test(other.card) && /Frankfurt\s+\d+ min\s+\d+ min (quicker|slower)/.test(other.card) && other.button, other.card.split("\n").slice(0, 2).join(" / "));
+  check(size, "another tile says how much longer or shorter", /^(\d+ min|\d+ h \d\d) (quicker|slower) than /.test(other.card) && /Frankfurt\s+(\d+ min|\d+ h \d\d)\s+(\d+ min|\d+ h \d\d) (quicker|slower)/.test(other.card) && other.button, other.card.split("\n").slice(0, 2).join(" / "));
   await page.evaluate(() => document.querySelectorAll("#daypartBar button").forEach((button) => { if (/Evening/.test(button.textContent)) button.click(); })); await page.waitForTimeout(1200); const evening = await look();
-  check(size, "another part of the day compares anew", evening.wrong === 0 && evening.here !== on.here && /Evening/.test(evening.title), evening.title);
+  check(size, "another part of the day compares anew", evening.wrong === 0 && evening.here !== on.here && /, evening$/.test(evening.title), evening.title);
   await page.evaluate(() => { for (const box of document.querySelectorAll("#panel, #finder")) box.scrollTop = 0; }); await page.click("#selectionClose"); await page.click("#compareEnd"); await page.waitForTimeout(800); const ended = await look();
   check(size, "ending brings the travel times back", ended.scale && !ended.end && !ended.marks && ended.filter === without.filter && !/^Compared/.test(ended.title));
   await tap(HERE); await page.click("#compareButton"); await page.waitForTimeout(600);
