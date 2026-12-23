@@ -47,6 +47,7 @@ Working note, 23 December 2026. `SPEC.md` ranks above it. Nothing here is on the
 | 36 | **Would most of you rather meet somewhere else?** | finding, comparison of the views | from 6 people on, more than half would all save over 30 minutes at one other place in 1 to 2% of groups with the average, 11 to 13% with "Short and fair", 54 to 61% with the shortest longest trip | an argument for keeping the average as the first view; nothing to build |
 | 37 | **Where can we join up on the way?** | new question, suggestion with a picture | the destination is fixed, friends come from different places: with real departures 25% of pairs and 16% of groups of three ride the last hour or more together although nobody leaves earlier; at most 30 min earlier: 40 and 26% | a suggestion for later; needs real departures, the averages promise about twice as much |
 | 38 | **How long to the quickest of these places?** | suggestion with a picture | with a list of branches, groups or clinics one place is enough; the page always combines all of them. The nearest by air is not the quickest for 15% of the residents, for 11% it costs over 10 minutes | already built as a trial in the note on astronomy (section 28); this adds numbers and a warning |
+| 39 | **Settle up instead of travelling equally long** | finding, explanation | a place where all travel equally long makes everybody travel longer in 66% of groups of three and 91% of groups of four; meeting at the best average and evening it out otherwise costs nobody that time | a sentence for the explaining text; nothing to build |
 
 **How the field thinks.** First take away what nobody wants. What is left is a matter of opinion, and there people should see who gains and who loses. Fairness is judged over a series of meetings rather than one.
 
@@ -1232,7 +1233,9 @@ Counting a vote only from 10 minutes' difference on: no unbeaten city in 17 to 1
 
 **Principle.** Whoever has part of a way in common can share it; the theory of cooperative games asks how several people join their ways into one tree and who gains by it (general knowledge of the field, no paper read). Turned round for friends: not the cost is shared but the time. The meeting then begins in the train.
 
-**The question is a new one for the map.** So far everybody looks for the *place* to meet. Here the place is fixed (a concert, a wedding, a friend in Berlin), and the friends look for the station where they can join up. The note on medical imaging (5h) counted who sits in the same train by chance, on the way to the best meeting place; here the group looks for the joining place on purpose, and the destination is anywhere.
+**Close relatives.** The note on living things (section 19, "Travelling together", branch `claude/ideas-living-navigation`) chooses the *meeting place* so that people share more of the way, and suggests the sentence "Three of you share the last 90 minutes" beside a tapped tile. That sentence also answers most of the question here: tap the destination. The difference: here the destination is fixed, the group looks for the station to join at, and may leave a little earlier for it.
+
+**The question.** So far everybody looks for the *place* to meet. Here the place is fixed (a concert, a wedding, a friend in Berlin), and the friends look for the station where they can join up. The note on medical imaging (5h) counted who sits in the same train by chance, on the way to the best meeting place; here the group looks for the joining place on purpose, and the destination is anywhere.
 
 ![Three friends from Köln, Stuttgart and Freiburg join up in Frankfurt and ride to Berlin together](fair-division/together.png)
 
@@ -1253,7 +1256,7 @@ Counting a vote only from 10 minutes' difference on: no unbeaten city in 17 to 1
 
 **Would a visitor notice it, and miss it?** Nobody expects it from the map, so nobody misses it. But it answers a question that groups really have, and journey planners answer it only for one person at a time (own impression, not looked up). Not tried on readers.
 
-**What it would need.** One search from every friend's home and one to the destination, all with an hour of arrival, and then a colour for "how long together". The page works with averages over hours, so this is a function of its own, not another view. **Kind:** suggestion for later, nothing to build now.
+**What it would need.** If nobody shall leave earlier, one search to the destination is enough for any group (the trick of section 19 there: routes that have met stay together). For "at most 30 minutes earlier" one more search per possible station, all with an hour of arrival, and then a colour for "how long together". The page works with averages over hours, so this is a function of its own, not another view. **Kind:** suggestion for later, nothing to build now.
 
 **Where it breaks down.** One kind of day, one direction; no fares: a joint ticket or a train tied to a booking can speak for or against it. "Together" runs until the hour of arrival, so it includes a few minutes at the destination. Only the 49 cities as joining places: a small junction in between could be better, so the shares are rather too low. Groups in the first hour's ride of each other were not left out.
 
@@ -1286,6 +1289,32 @@ Counting a vote only from 10 minutes' difference on: no unbeaten city in 17 to 1
 **Would a visitor notice it, and miss it?** With two or three friends no, there it would only confuse: the map would show the homes themselves as the best places. With a list of branches yes. It should therefore only be offered for lists, or not be the first choice. Not tried on readers. **Kind:** suggestion; nothing built.
 
 **Where it breaks down.** Weights have no clear meaning here. The average over the day hides that another place may be quicker at another hour. The list of 49 is one list.
+
+## 39. Settle up instead of travelling equally long
+
+**Principle.** Where people can compensate each other, a group should choose what is best in total and even out the rest afterwards. Fairness then need not come from the choice itself.
+
+**Sources** (abstracts). [Moulin 1987](https://doi.org/10.2307/1884280): choosing with side payments, with an egalitarian rule and one without transfers. [Kunreuther and others 1987](https://doi.org/10.1016/0095-0696(87)90027-1): the town that takes an unwanted plant is paid by the others. [Claro 2007](https://doi.org/10.3197/096327107780474519), a landfill in Chile: compensation in kind is accepted more easily than money. [Groves 1979](https://doi.org/10.2307/2297047): title only.
+
+**Test** (`settle_up.py`, 49 cities, every ninth tile, 500 random groups per row, Mon-Thu average, minutes):
+
+| People | Best average | More per person at "Short and fair" | At the shortest longest trip | Where all are within 15 min of each other (middle) | ... and there everybody travels longer than at the best average |
+|---|---|---|---|---|---|
+| 2 | 151 | +8 | +12 | +25 | 10% |
+| 3 | 165 | +13 | +27 | +138 | 66% |
+| 4 | 177 | +8 | +26 | +1,097 | 91% |
+| 6 | 187 | +7 | +28 | +1,095 | 97% |
+
+- **Exactly equal is a bad goal.** Hamburg, Köln and München meet near Göttingen in 206, 176 and 214 minutes. For nearly equal trips they would need 277, 281 and 289: each of them over an hour longer. From four people on, such places are mostly ones that hardly anybody can reach.
+- **For two people it works,** for 25 minutes more.
+- **"Short and fair" avoids this trap:** only 6 to 13 minutes more per person.
+- **The other way:** meet at the best average and even it out: whoever has the short trip brings the cake, or all tickets go into one pot. About 45 minutes per person would have to be "settled".
+
+**What it means here.** A sentence for the explaining text: "Equally long for everybody often means longer for everybody. Whoever has the short trip can bring the cake." Not tried on readers. It fits the fairness figure too: a high figure alone is no reason to choose a place.
+
+**Would a visitor notice it, and miss it?** Not as a function. **Kind:** finding, explanation.
+
+**Where it breaks down.** Time cannot be handed over; whether a cake makes up for two hours is for friends to judge. Random groups from all over Germany. The limit of 15 minutes is my choice, a wider one costs less.
 
 ## Looked at and dropped
 
@@ -1387,3 +1416,4 @@ In `fair-division/`; needs `numpy`, `matplotlib`, a C compiler and Playwright.
 31. Rather somewhere else (section 36): `python3 break_away.py <numbers> ../../docs/lists.json` (under a minute).
 32. Joining up (section 37): `python3 travel_together.py <numbers> ../../docs/lists.json`; with real departures `travel_together_real.py <folder with full0.i32 of step 7> ../../docs/lists.json`, then `together_picture.py`.
 33. Quickest of many (section 38): `python3 whose_area.py <numbers> ../../docs/lists.json` (a minute), `area_picture.py <numbers> ../../docs/lists.json nearest_of_many.png`.
+34. Settling up (section 39): `python3 settle_up.py <numbers> ../../docs/lists.json` (a minute).
