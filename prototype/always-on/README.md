@@ -101,6 +101,18 @@ Marks: `marks-20-countries-ticket/` (made after `ticket_abroad.py`), for all con
 **Vehicles on their third day** (found on 23 December): the shared table looked at yesterday's vehicles only up to clock 48:00, today's search follows them. About ten coaches a day run longer. From places between Basel and Luxembourg
 0.1 to 0.2% of the values came out too late, by 32 to 38 minutes in the middle and at most 5 hours; `check_places.txt` had no such place, and `check.c` read the same shortened window. Since then compare also at Strasbourg, Metz, Basel and abroad.
 
+## The next common state in one go (plan of 23 December, four machines, one kind of day each)
+
+All machines need the same commit; nothing in `docs/` may change until the end.
+1. One machine: join the timetables, `prep/ticket_abroad.py` (1.5 minutes; region files out of `docs/` first), carry the cut over with `extend_cut.py` of the regions session, commit. Marking before the cut and the marks makes `carry_marks.py` unnecessary.
+2. Each machine: `share_marks.sh <work> <cut> <result> <its kind of day>` for both tickets. Measured from nothing: Saturday with the D-Ticket 14 minutes; so about half an hour for both, not measured for the other days.
+3. One machine: `prepare.sh` with `MARKS`, `REGIONS`, `COMPARE_LAST=yes`, all kinds, `all,deutschlandticket`: 1.5 minutes to the finished files. Commit them.
+4. Each machine: the same command with `COMPARE_KINDS=<its kind of day>` and `CHECK_PLACES=check_places_long.txt` (16 places): about 15 minutes. Publish only when all four have passed.
+Together 50 minutes by these figures, with handing over about 75. Where only few countries changed, `update_table.sh` of the regions session is meant to shorten step 2.
+
+**A set whose trips cross regions (FlixBus):** not built yet. Paris and Lyon work because none of their trips leaves the set; `regionsearch.js` joins a set with every region its walks reach, which for FlixBus would be nearly all of them. Way planned: its stops get the
+region of their surroundings, all its rides count as crossing and lie in a second, separate file of the shared table. Marks first without the set, then with it from these as `SEED`, so the main table stays complete when the set does not load.
+
 Limits: at most 1,000,000 stations per region (now 50,666, with 19 countries 64,521 in Finland; the page numbers them with 16 bits up to 65,536 and with 32 above) and 255 regions, checked by `part2.py` and `build.cpp`. The engine's limit of 1,048,576 stations does not matter here, since an engine
 holds one region. No walk may cross a cut: stations connected by walks form a group, and a group that is cut moves as a whole into the region with most of its rides (now 6 groups, 6 stations).
 

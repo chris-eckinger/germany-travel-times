@@ -17,9 +17,10 @@
 #   REGION_RIDES    rides a day per region aimed at (1500000)
 #   LARGEST_SHARE   most hourly values in percent that may have another colour (0.001); values quicker than today's search always stop the run
 #   COMPARE_LAST    yes: steps 6 and 7 come before the comparison, so that others can go on with the files; they may be published only once it has passed
+#   COMPARE_KINDS   compares only these kinds of day (e.g. friday or weekday,sunday), so that several machines with the same MARKS and REGIONS share the comparison
 #   CHECK_PLACES    a file with lines "name latitude longitude" (check_places.txt)
 set -euo pipefail
-here=$(cd "$(dirname "$0")" && pwd); [ $# -ge 2 ] || { sed -n 2,20p "$0"; exit 2; }
+here=$(cd "$(dirname "$0")" && pwd); [ $# -ge 2 ] || { sed -n 2,21p "$0"; exit 2; }
 mkdir -p "$1"; work=$(cd "$1" && pwd); site=$(cd "$2" && pwd); kinds=${3:-weekday}; tickets=${4:-all}; python=${PYTHON:-python3}
 [ -f "$here/../../web/regions.js" ] || { echo "web/regions.js is missing in this checkout"; exit 2; }
 cmp -s "$here/../../docs/manifest.json" "$site/manifest.json" || { echo "$site does not hold the same timetables as docs/ of this checkout"; exit 2; }
@@ -31,7 +32,7 @@ step() { local name=$1; shift; if [ -f "$work/done-$name" ]; then say "$name: do
 numbers() { local list="" kind; for kind in ${1//,/ }; do case $kind in weekday) list+=" 0,0,0";; friday) list+=" 0,1,2";; saturday) list+=" 1,2,3";; sunday) list+=" 2,3,0";; *) echo "unknown kind of day $kind" >&2; exit 2;; esac; done; echo $list; }
 # The other days read the tables of their neighbours; the files are written for the weekday alone or for all four.
 tables() { [ "$1" = weekday ] && echo weekday || echo weekday friday saturday sunday; }
-needed=$(tables "$kinds"); searches=$(numbers "$kinds")
+needed=$(tables "$kinds"); searches=$(numbers "${COMPARE_KINDS:-$kinds}")
 wanted="$kinds $tickets"; [ ! -f "$work/wanted" ] || [ "$(cat "$work/wanted")" = "$wanted" ] || { echo "$work was begun for: $(cat "$work/wanted"). Take a new folder."; exit 2; }
 echo "$wanted" > "$work/wanted"
 
