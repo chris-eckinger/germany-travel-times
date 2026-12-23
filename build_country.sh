@@ -11,19 +11,21 @@ cd "$(dirname "$0")"
 country=$1; shift
 steps=${*:-tiles timetable joining walking ticket}
 data=data/$country; work=$data/work; germany=data/walking/work/germany_land.geojson
+# Germany unpacked from country-data/germany into data/germany, like any other country (LINKS.md), instead of built here
+delivered=""; [ ! -e data/germany/built/stations.raw.bin ] || { delivered=yes; germany=data/germany/work/land.geojson; }
 # the countries it is joined with: those named under "links" that stand before it in countries.json (the later one of a pair holds the link)
 partners=$(python3 -I -c "
 import json
 every = json.load(open('countries.json'))['neighbours']; names = list(every)
 print(*[name for name in ['germany'] + names[:names.index('$country')] if name in every['$country'].get('links', ['germany'])])")
 partners=${PARTNERS:-$partners}          # to build only some of its links anew
-built_of() { [ "$1" = germany ] && echo data/built/native || echo "data/$1/built"; }
-feed_of() { local feed=data/$1/work/feed.duckdb; [ "$1" != germany ] || feed=data/work/feed.duckdb; [ -e "$feed" ] && echo "$feed" || echo -; }     # -: delivered finished, with its trip facts
-graph_of() { [ "$1" = germany ] && echo data/osm/walk_graph || echo "data/$1/work/walk_graph"; }
+built_of() { [ "$1$delivered" = germany ] && echo data/built/native || echo "data/$1/built"; }
+feed_of() { local feed=data/$1/work/feed.duckdb; [ "$1$delivered" != germany ] || feed=data/work/feed.duckdb; [ -e "$feed" ] && echo "$feed" || echo -; }     # -: delivered finished, with its trip facts
+graph_of() { [ "$1$delivered" = germany ] && echo data/osm/walk_graph || echo "data/$1/work/walk_graph"; }
 walk_of() { [ "$1" = germany ] && echo "$work/walk" || echo "$work/walk-$1"; }
 # the arguments of link_walking.py for the border with one of them
 files_of() {
-  if [ "$1" = germany ]; then first="data/walking/work/tiles_germany.bin data/walking/germany/plain"; land=$germany
+  if [ "$1$delivered" = germany ]; then first="data/walking/work/tiles_germany.bin data/walking/germany/plain"; land=$germany
   else first="data/$1/work/tiles_on_land/tiles.bin data/$1/work/walk/own"; land=data/$1/work/land.geojson; fi
   echo "$(built_of "$1")/stations.raw.bin $data/built/stations.raw.bin $data/link-$1 $work/tiles_on_land $first $(walk_of "$1") $land $data/tiles $lands"
 }

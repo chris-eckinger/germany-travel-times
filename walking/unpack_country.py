@@ -34,7 +34,7 @@ for group in ("coarse", "split"):
         piece["h3"] = streams["h3_low"].astype(np.uint64) | streams["h3_high"].astype(np.uint64) << np.uint64(32)
         piece["latitude"], piece["longitude"] = streams["latitude_e7"] / 1e7, streams["longitude_e7"] / 1e7
         tiles.append(piece)
-        population.append(streams["population"])
+        population.append(streams.get("population", np.zeros(len(piece), dtype="<u4")))          # Germany's large tiles come without
         counts.append(np.diff(streams["access_offsets"].astype(np.int64)))
         stations.append(streams["access_stations"])
         seconds.append(streams["access_seconds"])
