@@ -33,6 +33,7 @@ Working note, 23 December 2026. All figures: Germany alone, Monday to Thursday, 
 | 25 | **The pigeon's one way home:** do our minutes hold for somebody who always uses the same stop? | check, and one line for the tile's card | yes: the same stop costs nothing for half of the trips, over 0.6 minutes for one in ten. But it must be the right one: starting at the nearest stop costs 5 minutes or more for 4 to 14% of residents in cities, 20 to 36% in the country; patch "Best stop" prepared, off by default |
 | 26 | **Room to live:** where is it quick to get to and not crowded? | a switch that fades crowded tiles | picture made, nothing built; travel time alone doesn't answer it. Suggestion for the owner |
 | 27 | **Home before dawn** (bats): when does the last trip home leave? | a line in the tile's card, or a second map | half of the homes 30 to 120 minutes away: midnight; two homes equally far by day differ by over an hour in 26%. Nothing built; suggestion for the owner |
+| 28 | **The bees' dance:** pass a find on to the others in one breath | a button on the tile's card that copies the result as text | example written, nothing built; suggestion for the owner |
 
 ## 1. A map in the head
 
@@ -555,6 +556,7 @@ Europe PMC (about 60 searches in titles and abstracts, each once for the most ci
 | Reading transit maps | one eye-tracking study ([2017](https://doi.org/10.1007/s00426-016-0792-z)) | belongs to the session on reading maps |
 | Japanese and Chinese | two rounds, titles; two abstracts | idea 9. Most results have nothing to do with the question; the Chinese journals are thinly covered in open catalogues |
 | References both ways | twelve key works done | Idea 9. [Expert drivers](https://doi.org/10.1073/pnas.2407814122) think first about streets that are both likely and full of choices (2025; introduction and first results read in full text): supports "calculate ahead", no new method |
+| Swarms choosing a home | two abstracts used, one more read | idea 28 |
 | When bats fly home | two abstracts used, one more read | idea 27 |
 | Food against crowding (ideal free distribution) | five abstracts | idea 26 |
 | Choosing a home: habitat, nests, settlements | titles, few abstracts | idea 10. Meat ants with a badly placed nest never make up for it ([2025](https://doi.org/10.1093/beheco/araf062)) |
@@ -988,3 +990,21 @@ Example, from Hannover Hbf, all about 65 minutes away by day: Nordstemmen until 
 - Not built, not measured on the page.
 
 Programs: `measure/words/late.c`, `late2.py` (figures), `latemap.py` (picture).
+
+## 28. The bees' dance: pass a find on (honeybee swarms)
+
+**What animals do.** A swarm looks for a new home with scouts. Whoever has found something dances: where it is and how good it is, in one short sign. According to PubMed (abstracts only), better sites get longer dances, and the first bee to find a site usually reports it even if it is only fair, so that the swarm hears of everything ([2008](https://doi.org/10.1242/jeb.021071)). Between two equally good sites, scouts stop each other's dances, which ends the deadlock ([2012](https://doi.org/10.1126/science.1210361)).
+
+**For the map.** A meeting place is chosen by a group, but one person sits at the map. Today that person can only send a picture of the screen, or a link to a ready-made list. Own places have no link, on purpose: they stay in the browser.
+
+**Idea.** A button "Copy as text" on the card of a tapped tile. It copies what the card says already, for a chat (figures from the page on 23 December):
+
+> Near Lich Erich-Kästner-Schule: 2 h 28 on average by day, Mon–Thu
+> Fulda 2 h 54 · Kassel-Wilhelmshöhe 2 h 44 · Frankfurt Hbf 1 h 46
+
+Each person finds their own line, which a picture of a map does not give. Two such messages under each other are already the comparison.
+
+- **Privacy:** nothing leaves the page by itself. The names in the text are those the visitor gave the places; somebody who searched for an address would send it along. So the text should be visible before it is copied.
+- **Effort:** small. The page has the lines of the card and copies links already.
+- **Not for this:** voting, chat, a link with own places. That would need a server or put addresses into links.
+- Not built and not tried with people.
