@@ -42,11 +42,11 @@ Ten random calculations not used for the samples: none to four decimals. In the 
 
 - The shared table needs samples for every kind of day and ticket choice. **Only weekday with all connections has them so
   far; the others are not accurate yet** (4 to 7% of the values have another colour on Saturday, up to 16% with "D-Ticket only").
-- On Saturday 13 values were one minute faster than with the present engine. The 5 of them looked at more closely come from one
-  stop: the present engine drops an earlier arrival when a later trip is just as good for changing, and Saturday's shared
+- On Saturday 13 values were one minute faster than with the present engine. The 10 of them on the way from Frankfurt come
+  from one stop (the 3 from Emmerich were not looked at): the present engine drops an earlier arrival when a later trip is just as good for changing, and Saturday's shared
   table still lacks that later trip. The earlier arrival is a real journey.
-- A list of places (with weights) gives the same values as the single places added up (checked with 3 places on all 6.3 million
-  tiles). The time for a list of 49 is still being measured.
+- A list of places gives the same values as the single places added up (checked with 3 places of equal
+  weight on all 6.3 million tiles; other weights are built in but not checked). The time for a list of 49 is still being measured.
 - Not done: dayparts, ready-made lists, kept results, the rule for walks across open water, licences that
   need a file of their own, all of Europe (only estimated so far).
 
