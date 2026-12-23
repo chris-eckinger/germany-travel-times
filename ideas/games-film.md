@@ -31,6 +31,7 @@ Working note, 23 December 2026. `SPEC.md` ranks above it. Nothing here is on the
 | 24 | **To all places and back:** one button under + and − | method (games), suggestion | one tap instead of five or six to see all one's places, and a second tap leads back to exactly the view from before; not tried with people |
 | 25 | **Onion skin:** the border from before stays as a line when the day changes | method (animated film), suggestion, trial built | shows at a glance what gets lost on Sunday: 39 to 44% of the area within 1 hour, 26 to 27% within 2 hours (Kassel, Münster); not tried with people |
 | 26 | **First level:** the panel first offers only what already works | method (games), suggestion, trial built | before the first place 6 controls instead of 20 (phone) or 21 (laptop); all others come with the first place; not tried with people |
+| 27 | **Colour script:** the day as four small maps | method (animated film), failed | morning, day and evening look nearly alike (83 to 94% of the picture in the same colour as "Overall"); only the night differs |
 | 7 | Request queue, smoothing, small fixed-size packing | methods | no gain, or too small |
 
 Measured on the trial page (14 countries) in Chromium at phone size on a shared 4-core computer with a local server. **No real phone.** "Right colour": the same of the page's colour fields as the exact value. "Coarse": one real tile for each cell of about 5 km².
@@ -783,6 +784,31 @@ The line "On trial" and the section "Trials" would not be there in the real page
 - `level.patch` and `before-line.patch` both add a line to the list of trials; the second one has to be joined there by hand.
 
 **Dropped before it: the match cut** (joining two pictures so that the eye keeps its place). For jumps on the map that is idea 20, with the answer that hardly anybody would miss it.
+
+## 27. Colour script: the day as four small maps (animated film; a literal method): failed
+
+**The principle.** Before an animated film is drawn, its colours are painted as one strip of small pictures, so that the whole course can be seen at once (from general knowledge, no source read).
+
+**Here.** Morning, day, evening and night of the same view beside each other, instead of one after the other. The astronomy note (21 and 27) has the hours for one tapped tile; this would be the whole view.
+
+![Kassel, Berlin and Münster in the morning, by day, in the evening and at night](../trials/games-film/strip.jpg)
+
+**Measured** (`strip.js`, fa0cb389, from the place, Mon–Thu, about 8,000 points of the view), compared with "Overall", which leaves the nights out:
+
+| from | | Morning | Day | Evening | Night |
+|---|---|---|---|---|---|
+| Kassel | same colour | 94% | 93% | 93% | 9% |
+| | difference, middle | 0 min | -1 min | 0 min | +88 min |
+| Berlin | same colour | 89% | 83% | 85% | 13% |
+| | difference, middle | 0 min | -4 min | +3 min | +57 min |
+| Münster | same colour | 94% | 92% | 93% | 2% |
+| | difference, middle | 0 min | -1 min | +1 min | +88 min |
+
+**So:** three of the four pictures are the same to the eye. The strip would take space and show one thing: at night it is different.
+
+**What follows from it.** On the map the choice between morning, day and evening changes little around these three cities; the choice "Night" changes nearly everything, and the choice of the day a lot (25). For a single tile or a village it can still matter; that is what the card is for.
+
+**Limits.** Three cities, one direction, one kind of day, views of about 100 to 150 km. Not tried: small towns as the place, Sundays, far views.
 
 ## Reading: what is read and what is open
 
