@@ -1,6 +1,6 @@
 # Ideas from genetics and web search
 
-Working note, 23 December 2026. `SPEC.md` ranks above it. Nothing here is on the page. Programs: `trials/quick-list/` and `trials/useless-walks/`.
+Working note, 23 December 2026. `SPEC.md` ranks above it. Nothing here is on the page. Programs: `trials/quick-list/`, `trials/useless-walks/` and `trials/typing-errors/`.
 
 **In short**
 - **A changed weight in about 0.13 s instead of a new calculation** (idea 1). Finished picture + a quick estimate of the difference: 99.6 to 99.9% of the tiles in the right colour, for all 17 countries at once, 49 places, 56 MB kept.
@@ -143,6 +143,26 @@ With 8 instead of 49 places and around Munich, Magdeburg, Frankfurt and Rostock 
 
 **Where it breaks down.** The 4 tiles per block must be worked out for every place of the list first, and scattered tiles cost more than whole blocks; that time is not in the table. Without them the rule costs next to nothing and is already far better than the middle first. Order worked out on real values, not in the page. What is on the screen should still come before everything else.
 
+## Idea 7: the page's own station search forgives typing errors (genetics; a literal method)
+
+**Principle.** A short piece of DNA is looked up in a genome although some letters were read wrongly. A piece with at most k errors, cut into k + 1 parts, has at least one part without an error. So look for the parts exactly ("seed") and compare letter by letter only where one is found ("verify"). Nothing can be missed.
+
+**Here.** Without an answer from the address search, the page searches its own station names, and only for exact pieces of words. One wrong letter and it finds nothing. `trials/typing-errors/tolerant.mjs` allows one error in words of 4 to 8 letters and two in longer ones; wrong, missing, doubled and swapped letters count as one each. It needs no index and no further data. A test types the first word of a train station's name, with one error, and asks whether a stop within about 1 km is among the first 7:
+
+| Error, all countries (917,823 names, 120 stations each) | Today | Forgiving | Its first line |
+|---|---|---|---|
+| none | 95% | 95% | 76% |
+| wrong letter | 0% | 95% | 68% |
+| missing letter | 13% | 78% | 56% |
+| doubled letter | 0% | 93% | 76% |
+| two swapped | 4% | 93% | 78% |
+
+Germany alone (246,884 names, 250 stations each): 0 to 16% today, 86 to 94% forgiving. "mucnhen hbf", "oberusrel", "strassbourg" and "berlin sudkreutz" find nothing today and the right station with it.
+
+- **Time in Node:** half of the searches under 0.09 s in Germany and 0.28 s in all countries, the slowest 0.7 and 1.1 s. Today's search takes 0.02 and 0.06 s. So use it only when today's finds nothing, or in a worker.
+- **What it is worth.** Photon, the address search, forgives errors itself: it answered three of eight such questions, all three rightly. The other five got no answer in this trial; one tried again also broke off after 5 seconds, so it may be the connection of the test machine. The gain is therefore for the moments when Photon does not answer.
+- **Not tested:** real typing by people, a phone, the order of results beyond "train stations first".
+
 ## Tried and dropped
 
 | Idea | Outcome |
@@ -166,10 +186,15 @@ With 8 instead of 49 places and around Munich, Magdeburg, Frankfurt and Rostock 
 | Web search: order of work, bounds, stopping early | read in round one; two works of 2024 to 2026 (parts) | Ideas 3 and 6. The newest exact index wins by keeping fixed blocks small enough for the fastest memory; our 128-tile blocks do the same already |
 | Web search: compressing lists and graphs | begun: survey of 2020, copying from similar lists (2026), short lists (2026), all in parts | Lists copied from similar lists, reordered numbers. Stations are only 25% of our walk data, so little to gain; the seconds do not copy |
 | Web search: short codes for vectors | begun: overview of titles, abstracts | The day's curve in 5 numbers (table above) |
-| Genetics: indexes of many genomes, trees of similar data, sketches | begun: titles and abstracts | nothing yet |
+| Genetics: indexes of many genomes, trees of similar data | read: compression by a family tree (2025, full text skimmed), sets of colours in genome indexes (2024, parts), shared trees along a genome (2026, full text) | Put similar data side by side, then compress as usual; keep one of a group whole and the others as differences. For timetables the storage session already has both |
+| Genetics: sketches, looking up pieces with errors | begun | Idea 7 |
 | Genetics: filling in what was not measured, placing in a tree | open | |
-| Web search: caching, suggestions while typing, learned and tiered indexes, freshness | open | |
-| Works in Chinese and other languages | open | |
+| Web search: suggestions while typing | read: a large shop's system (2020, parts), search on the phone with typing errors (2022, full text) | Idea 7. Indexes pay from millions of entries; our names can simply be read through |
+| Web search: keeping results | read: eight abstracts from 2008 to 2012 | After a change of data, discard only the results it touches, or by age and popularity. Our data changes as a whole, so all kept results go at once: nothing gained yet |
+| Changing networks: values that stay the same | read: a work of 2025 (parts) | Search once with only the common rides and once with all rides; where both agree, every version in between agrees. Two searches more to save one: no use for one place |
+| Web search: learned and tiered indexes, freshness | open | |
+| Works in Chinese | begun: 21 hits, four looked at (abstracts, one only title) | Compressed lists, renumbering, stopping within a time limit: nothing new for us |
+| Works in other languages | open | |
 
 ## Sources
 
@@ -195,6 +220,13 @@ With 8 instead of 49 places and around Munich, Magdeburg, Frankfurt and Rostock 
 | [Copy, predict, code the rest](https://arxiv.org/abs/2605.21510) (2026) | abstract, introduction, background | Copy from a similar list, predict, keep only the surprise |
 
 No work was found that adds up timetable results at the stations before going to the tiles; only a few searches in English and Chinese were made.
+| [Fuzzy substring matching on the phone](https://arxiv.org/abs/2211.02767) (2022) | full text | Names on the device, typing errors allowed; distance to any part of a name, taken from comparing DNA (idea 7) |
+| [Efficient and effective query auto-completion](https://arxiv.org/abs/2005.06213) (2020) | parts | Words in any order, 20 to 32 bytes per entry, for millions of entries |
+| [Stable values in a changing graph](https://arxiv.org/abs/2502.10579) (2025) | parts | Bounds from the common edges and from all edges |
+| [Trees along a genome, tskit 1.0](https://arxiv.org/abs/2602.09649) (2026) | full text | 2.48 million virus genomes in 32 MiB, because neighbours share their tree |
+| [Phylogenetic compression](https://doi.org/10.1038/s41592-025-02625-2) (2025, found through PubMed) | full text, skimmed | Order by a family tree, then compress as usual: 10 to 100 times smaller |
+| [Where the patterns are](https://doi.org/10.1101/2024.07.09.602727) (2024) | parts | Groups with one representative, the others as differences |
+| Keeping search results: [2009](https://doi.org/10.1145/1526709.1526768), [2010](https://doi.org/10.1145/1772690.1772710), [2010](https://doi.org/10.1145/1835449.1835466), [2011](https://doi.org/10.1145/2009916.2010046) and four more | abstracts | Refresh by popularity and age; discard only what a change touches |
 
 ## Running it
 
@@ -216,3 +248,5 @@ clang -O3 -msse4.1 -Wno-psabi -Iengine -I<folder of inputs.h> -o check trials/us
 SAME_CHANGE=120 WALK_ON=1 ./check <inputs> 0 1 keep.u8 948708,1173927
 ```
 `trials/quick-list/block_order.py` works out the table of idea 6 from two files with the quick and the exact values.
+
+`trials/typing-errors/`: `node --max-old-space-size=8000 trials/typing-errors/try.mjs <site folder> all 120` (or `home 250` for Germany alone) runs the test of idea 7.
