@@ -85,6 +85,9 @@ From the marks in `marks-19-countries/` the files are made and checked in about 
     MARKS=$PWD/marks-19-countries REGIONS=$PWD/regions-19-countries.bin ./prepare.sh <new work folder> <site folder> weekday,friday,saturday,sunday all,deutschlandticket
 
 Time on one machine with 4 cores: one kind of day 10 to 14 minutes for all connections, 2 to 4 with the ticket. Not tested with 19 countries: the real page with all tiles, a phone.
+**With the useless walks left out** (`trials/useless-walks/thin_site.sh`, branch `claude/ideas-genetics-search`): first package the site, then thin it, then `prepare.sh`. On these 19 countries 22.6% of the walks from tiles to stations go; the search by regions against today's search on the thinned site,
+weekday and Saturday, with and without D-Ticket, the same five places: 40 comparisons, no value different. The cut and the long step do not read these lists, so they can run before.
+
 The longest step, shared between machines: `share_marks.sh`, one kind of day each; its results go into `MARKS`.
 
 Limits: at most 1,000,000 stations per region (now 50,666, with 19 countries 64,521 in Finland; the page numbers them with 16 bits up to 65,536 and with 32 above) and 255 regions, checked by `part2.py` and `build.cpp`. The engine's limit of 1,048,576 stations does not matter here, since an engine
@@ -166,7 +169,7 @@ Its own files: one region for each city, no shared table. The walks between its 
 so the search goes round: surroundings, table, joined region, table again with what came out of it, until nothing gets better. At most 12 rounds, then the search stops with an error. The other regions start with the table's first answer; those that get
 better values later are done again. Without a set nothing of this runs: same calls, same mark.
 
-**Making the files** (after `prepare.sh`; no `prepare.sh` step yet), in a work folder, with `build` compiled from `build.cpp`:
+**Making the files:** the last step of `prepare.sh`. By hand, in a work folder, with `build` compiled from `build.cpp`:
 
     node set_dump.mjs <site> <set> setdump weekday
     ./build setdump part.i4 setfiles 0
