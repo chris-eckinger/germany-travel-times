@@ -1,0 +1,65 @@
+{
+ "countries": [
+  "germany",
+  "denmark",
+  "czechia"
+ ],
+ "sources": [
+  "germany",
+  "denmark",
+  "czechia",
+  [
+   "germany",
+   "denmark"
+  ],
+  [
+   "germany",
+   "czechia"
+  ]
+ ],
+ "built_for": {
+  "germany": {
+   "stations": "1780ae8d1e00411e57e6db39812dbaf23004f5d4981b5ac147f1b5b93a0e0933",
+   "days": {
+    "weekday": "data/service-day-weekday.e02bd74c66.bin",
+    "friday": "data/service-day-friday.4e72e2896b.bin",
+    "saturday": "data/service-day-saturday.081172f627.bin",
+    "sunday": "data/service-day-sunday.7659741610.bin"
+   }
+  },
+  "denmark": {
+   "stations": "b47702ce479597342c49be227f90f271b5849737eb28346b0cc3fa378de2a969",
+   "days": {
+    "weekday": "c463bae52b",
+    "friday": "c33704bafa",
+    "saturday": "78dbebf0a5",
+    "sunday": "5a3d58b015"
+   }
+  },
+  "czechia": {
+   "stations": "07b498aa1b469e48c7d593990578bd8d2d840637628ee965a53f24e8fbde11eb",
+   "days": {
+    "weekday": "93e6a3adfa",
+    "friday": "2bd74936cd",
+    "saturday": "f7c58b5e4d",
+    "sunday": "027af295b0"
+   }
+  },
+  "germany-denmark": {
+   "days": {
+    "weekday": "bd83b92814",
+    "friday": "bd1b76ed61",
+    "saturday": "7dc7c5e903",
+    "sunday": "deb8cbca0f"
+   }
+  },
+  "germany-czechia": {
+   "days": {
+    "weekday": "de6aee9aca",
+    "friday": "bf9c39b551",
+    "saturday": "8e45105fd5",
+    "sunday": "a9f26e8e96"
+   }
+  }
+ }
+}

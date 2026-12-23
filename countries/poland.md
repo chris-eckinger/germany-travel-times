@@ -89,7 +89,7 @@ Duties beyond the credit line:
 
 ## Not cleared, not published
 
-- **Warsaw** (buses, trams, metro; 34,312 trips from Monday to Thursday): ZTM's terms page refuses automated access. A person has to read https://www.ztm.waw.pl/pliki-do-pobrania/dane-rozkladowe/. The national portal lists data of the city as CC BY 4.0 (dataset 49), but means another interface.
+- **Warsaw** (buses, trams, metro): ZTM's terms page refuses automated access. A person has to read https://www.ztm.waw.pl/pliki-do-pobrania/dane-rozkladowe/. The national portal lists data of the city as CC BY 4.0 (dataset 49), but means another interface.
 - **zbiorkom.live** and **files.girlc.at**: a third-party list names MIT and CC0; the source itself states no licence.
 - **odt.org.pl, gtfs.cc, czyprzyjedzie.eu, pksonline.pl** and the towns' own files of Białystok, Pabianice, Łomża, Siedlce, Włocławek, Jarosław: the same.
 - In detail: Warsaw, Kórnik (Kombus), Leszno, Białystok, Pabianice, Olsztyn, Świnoujście, Koleje Małopolskie buses, Jastrzębie-Zdrój, Rybnik, Kutno, Mińsk Mazowiecki, Słupsk, Grodzisk Mazowiecki buses (GPA), Przemyśl, Suwałki, Pruszków, Częstochowa, Kołobrzeg, Starachowice, Piotrków Trybunalski, Niepołomice, Chełm, Cieszyn, Kraśnik, Mielec, Ostrołęka, Płock, Tarnów, Bolesławiec, Tczew district, Gryfino, Ostrowiec Świętokrzyski, Stalowa Wola, Zgierz, Zakopane, Cable railways (PKL), Polinka cable car, Wrocław, Radomsko, Krosno, Wschód Express, Turośń Kościelna, Sochaczew, Otwock, Dąbrówka, Oleśnica district, Ząbki, Nowy Dwór Mazowiecki, Polbus PKS (Wrocław), Tczew, Radzymin, Łomianki, Czosnów, Oborniki Śląskie, Goleniów, Aleksandrów Łódzki, Sulejówek, Mińsk county, Halinów, Wieliszew, Nowy Dwór county, Skawina, Stryków, Bielsko-Biała, Opole, Konin, Piła, Oświęcim, Skarżysko-Kamienna, Tomaszów Mazowiecki, Żywiec, Koszalin, Tribus buses (Warmia-Masuria), PKS Nova (Supraśl), Ciechanów, Olecko county, PKS Opoczno, Opoczno, Świecie, Świecie county, Komunikacja Beskidzka, Bielsk Podlaski, Augustów, Plusbus, Jeziorany, Szczytno, Pleszew, Wodzisław county, Zamość, Bardo, Rozprza, Bytów, Miastkowo, Mława, Świętokrzyskie region, Wolsztyn, Jarosław, PKS Jarosław, PKS Nova (Białystok region), Łomża, PKS Poznań, Ornontowice, Zakroczym, RPK Bochnia, Wałbrzych region (SKA), Wałbrzych, Jasło, Chrzanów, Olkusz, Siedlce, Włocławek.
@@ -104,7 +104,7 @@ Expired or empty: Płońsk, Suchowola and others. Non-commercial, share-alike li
 
 Most cities also use these days. A file that ends earlier, or has far fewer trips there than usual, uses its own normal day before Christmas, mostly 17, 18, 19 and 20 December. The date of every file is in `poland-sources.json`. Files that end in December cannot show changes of the new year. Special cases:
 
-- **Warsaw:** 22 December from Monday to Friday, because the later days carry 10 % fewer trips.
+- **Warsaw:** 22 December from Monday to Friday, because the later days carry fewer trips.
 - **Gdańsk:** 22 December, and 2 and 3 January. **Poznań:** the archived file for 15 to 23 December.
 - **Wejherowo, Sunday:** 27 December; its 20 December shows a weekday timetable.
 - **Olsztyn, Przemyśl, Niepołomice** (not cleared): their files have no Saturday, so Saturday uses the Sunday timetable. **Stalowa Wola:** the other way round.

@@ -1,0 +1,90 @@
+{
+ "trips": {
+  "weekday": {
+   "all": 30490
+  },
+  "friday": {
+   "all": 30770
+  },
+  "saturday": {
+   "all": 18200
+  },
+  "sunday": {
+   "all": 16941
+  }
+ },
+ "trips_by_vehicle": {
+  "bus": {
+   "weekday": 25799,
+   "friday": 26065,
+   "sunday": 13644,
+   "saturday": 14897
+  },
+  "ferry": {
+   "weekday": 118,
+   "sunday": 118,
+   "friday": 118,
+   "saturday": 118
+  },
+  "11": {
+   "saturday": 2982,
+   "sunday": 2980,
+   "friday": 4373,
+   "weekday": 4371
+  },
+  "rail": {
+   "saturday": 203,
+   "weekday": 202,
+   "friday": 214,
+   "sunday": 199
+  }
+ },
+ "stations": 11276,
+ "stations_outside_the_country_or_on_water": 2,
+ "train_stations": 122,
+ "tiles_shown": 211815,
+ "tiles_shown_coarse": 84681,
+ "tiles_shown_fine": 127134,
+ "residents": 2719223,
+ "tiles_without_residents": 39029,
+ "tiles_without_station_within_an_hour": 24550,
+ "tiles_without_any_walk": 104,
+ "residents_without_any_walk": 719,
+ "tiles_with_neither": 10846,
+ "residents_without_station_within_an_hour": 84418,
+ "larger_tiles_on_empty_land": {
+  "resolution_7": {
+   "larger_tiles_without_residents": 844,
+   "tiles_saved": 5064,
+   "of_these_without_station_within_an_hour": 197,
+   "tiles_saved_there": 1182
+  },
+  "resolution_6": {
+   "larger_tiles_without_residents": 2,
+   "tiles_saved": 96,
+   "of_these_without_station_within_an_hour": 1,
+   "tiles_saved_there": 48
+  }
+ },
+ "bytes": {
+  "border-strip.bin": 17030539,
+  "built/change-times.bin": 448,
+  "built/service-day-friday.bin": 259873,
+  "built/service-day-saturday.bin": 152130,
+  "built/service-day-sunday.bin": 138774,
+  "built/service-day-weekday.bin": 255748,
+  "built/stations.bin": 148866,
+  "built/trip-facts-friday.tsv.gz": 155095,
+  "built/trip-facts-saturday.tsv.gz": 92283,
+  "built/trip-facts-sunday.tsv.gz": 85329,
+  "built/trip-facts-weekday.tsv.gz": 152800,
+  "land.geojson": 350685,
+  "tiles/coarse-000.bin": 2587095,
+  "tiles/footpaths.bin": 73183,
+  "tiles/split-000.bin": 3254160,
+  "tiles/tiles.json": 674,
+  "tiles/water-tiles.json": 7314,
+  "timetable.zip": 8027728,
+  "all": 32772724
+ }
+}

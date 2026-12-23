@@ -1,9 +1,9 @@
 {
  "trips": {
   "weekday": {
-   "all": 12999,
+   "all": 13003,
    "vivi": 332,
-   "atd": 4719,
+   "atd": 4723,
    "riga": 7948,
    "daugavpils": 0,
    "liepaja": 0,
@@ -15,9 +15,9 @@
    "ventspils": 0
   },
   "friday": {
-   "all": 13103,
+   "all": 13107,
    "vivi": 334,
-   "atd": 4821,
+   "atd": 4825,
    "riga": 7948,
    "daugavpils": 0,
    "liepaja": 0,
@@ -29,9 +29,9 @@
    "ventspils": 0
   },
   "saturday": {
-   "all": 7953,
+   "all": 7957,
    "vivi": 270,
-   "atd": 3002,
+   "atd": 3006,
    "riga": 4681,
    "daugavpils": 0,
    "liepaja": 0,
@@ -43,9 +43,9 @@
    "ventspils": 0
   },
   "sunday": {
-   "all": 7376,
+   "all": 7380,
    "vivi": 272,
-   "atd": 2423,
+   "atd": 2427,
    "riga": 4681,
    "daugavpils": 0,
    "liepaja": 0,
@@ -61,39 +61,41 @@
   "bus": {
    "friday": 11662,
    "sunday": 6423,
-   "weekday": 11560,
-   "saturday": 7002
+   "saturday": 7002,
+   "weekday": 11560
   },
   "rail": {
-   "saturday": 270,
-   "weekday": 332,
-   "sunday": 272,
-   "friday": 334
+   "saturday": 274,
+   "weekday": 336,
+   "friday": 338,
+   "sunday": 276
   },
   "tram": {
-   "saturday": 681,
-   "sunday": 681,
    "friday": 1107,
-   "weekday": 1107
+   "sunday": 681,
+   "weekday": 1107,
+   "saturday": 681
   }
  },
- "stations": 6386,
+ "stations": 6395,
  "stations_outside_the_country_or_on_water": 2,
- "train_stations": 138,
+ "train_stations": 147,
  "tiles_shown": 173997,
  "tiles_shown_coarse": 95163,
  "tiles_shown_fine": 78834,
  "residents": 1824408,
  "tiles_without_residents": 49145,
- "tiles_without_station_within_an_hour": 32185,
- "tiles_with_neither": 20847,
- "residents_without_station_within_an_hour": 65494,
+ "tiles_without_station_within_an_hour": 31860,
+ "tiles_without_any_walk": 16,
+ "residents_without_any_walk": 27,
+ "tiles_with_neither": 20743,
+ "residents_without_station_within_an_hour": 63953,
  "larger_tiles_on_empty_land": {
   "resolution_7": {
    "larger_tiles_without_residents": 1806,
    "tiles_saved": 10836,
-   "of_these_without_station_within_an_hour": 725,
-   "tiles_saved_there": 4350
+   "of_these_without_station_within_an_hour": 721,
+   "tiles_saved_there": 4326
   },
   "resolution_6": {
    "larger_tiles_without_residents": 15,
@@ -105,23 +107,23 @@
  "bytes": {
   "border-strip.bin": 15633321,
   "built/change-times.bin": 1416,
-  "built/service-day-friday.bin": 124927,
-  "built/service-day-saturday.bin": 83711,
-  "built/service-day-sunday.bin": 75175,
-  "built/service-day-weekday.bin": 122084,
-  "built/stations.bin": 83818,
-  "built/trip-facts-friday.tsv.gz": 57450,
-  "built/trip-facts-saturday.tsv.gz": 35290,
-  "built/trip-facts-sunday.tsv.gz": 32753,
-  "built/trip-facts-weekday.tsv.gz": 56894,
+  "built/service-day-friday.bin": 124998,
+  "built/service-day-saturday.bin": 83807,
+  "built/service-day-sunday.bin": 75246,
+  "built/service-day-weekday.bin": 122164,
+  "built/stations.bin": 83930,
+  "built/trip-facts-friday.tsv.gz": 57530,
+  "built/trip-facts-saturday.tsv.gz": 35365,
+  "built/trip-facts-sunday.tsv.gz": 32830,
+  "built/trip-facts-weekday.tsv.gz": 56981,
   "built/trip-sources.bin": 945,
   "land.geojson": 292230,
-  "tiles/coarse-000.bin": 2286556,
-  "tiles/footpaths.bin": 11770,
-  "tiles/split-000.bin": 1655046,
+  "tiles/coarse-000.bin": 2325740,
+  "tiles/footpaths.bin": 28173,
+  "tiles/split-000.bin": 1762958,
   "tiles/tiles.json": 643,
   "tiles/water-tiles.json": 13218,
-  "timetable.zip": 3329174,
-  "all": 23896421
+  "timetable.zip": 3329992,
+  "all": 24061487
  }
 }

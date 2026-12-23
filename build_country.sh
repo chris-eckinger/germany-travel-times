@@ -11,24 +11,26 @@ cd "$(dirname "$0")"
 country=$1; shift
 steps=${*:-tiles timetable joining walking ticket}
 data=data/$country; work=$data/work; germany=data/walking/work/germany_land.geojson
+# Germany unpacked from country-data/germany into data/germany, like any other country (LINKS.md), instead of built here
+delivered=""; [ ! -e data/germany/built/stations.raw.bin ] || { delivered=yes; germany=data/germany/work/land.geojson; }
 # the countries it is joined with: those named under "links" that stand before it in countries.json (the later one of a pair holds the link)
 partners=$(python3 -I -c "
 import json
 every = json.load(open('countries.json'))['neighbours']; names = list(every)
 print(*[name for name in ['germany'] + names[:names.index('$country')] if name in every['$country'].get('links', ['germany'])])")
-partners=${PARTNERS:-$partners}          # to build only some of its links anew
-built_of() { [ "$1" = germany ] && echo data/built/native || echo "data/$1/built"; }
-feed_of() { local feed=data/$1/work/feed.duckdb; [ "$1" != germany ] || feed=data/work/feed.duckdb; [ -e "$feed" ] && echo "$feed" || echo -; }     # -: delivered finished, with its trip facts
-graph_of() { [ "$1" = germany ] && echo data/osm/walk_graph || echo "data/$1/work/walk_graph"; }
+around=$partners; partners=${PARTNERS:-$partners}          # to build only some of its links anew; the outlines of the others still say what lies in a third country
+built_of() { [ "$1$delivered" = germany ] && echo data/built/native || echo "data/$1/built"; }
+feed_of() { local feed=data/$1/work/feed.duckdb; [ "$1$delivered" != germany ] || feed=data/work/feed.duckdb; [ -e "$feed" ] && echo "$feed" || echo -; }     # -: delivered finished, with its trip facts
+graph_of() { [ "$1$delivered" = germany ] && echo data/osm/walk_graph || echo "data/$1/work/walk_graph"; }
 walk_of() { [ "$1" = germany ] && echo "$work/walk" || echo "$work/walk-$1"; }
 # the arguments of link_walking.py for the border with one of them
 files_of() {
-  if [ "$1" = germany ]; then first="data/walking/work/tiles_germany.bin data/walking/germany/plain"; land=$germany
+  if [ "$1$delivered" = germany ]; then first="data/walking/work/tiles_germany.bin data/walking/germany/plain"; land=$germany
   else first="data/$1/work/tiles_on_land/tiles.bin data/$1/work/walk/own"; land=data/$1/work/land.geojson; fi
   echo "$(built_of "$1")/stations.raw.bin $data/built/stations.raw.bin $data/link-$1 $work/tiles_on_land $first $(walk_of "$1") $land $data/tiles $lands"
 }
 outlines=germany=$germany
-for other in $partners; do [ "$other" = germany ] || [ ! -e "data/$other/work/land.geojson" ] || outlines=$outlines,$other=data/$other/work/land.geojson; done
+for other in $around; do [ "$other" = germany ] || [ ! -e "data/$other/work/land.geojson" ] || outlines=$outlines,$other=data/$other/work/land.geojson; done
 outlines=$outlines,$country=$work/land.geojson
 setting() { python3 -I -c "import json,sys; value=json.load(open('countries.json'))['neighbours']['$country']; print($1)"; }
 mkdir -p "$work/tmp" "$data/raw"
@@ -44,8 +46,8 @@ done
 [ -z "${THREADS:-}" ] || export RAYON_NUM_THREADS=$THREADS
 
 # the programs are never older than their sources: an old one silently left out train stations beyond 10 km
-if [ -n "$(find walking/src walking/Cargo.toml -newer walking/target/release/build_walking_tables 2>/dev/null)" ] || [ ! -e walking/target/release/build_walking_tables ]; then
-  (cd walking && cargo build --release && touch target/release/*_tables target/release/*_graph)
+if [ -n "$(find walking/src walking/Cargo.toml -newer walking/target/release/station_lines 2>/dev/null)" ] || [ ! -e walking/target/release/station_lines ]; then
+  (cd walking && cargo build --release && touch target/release/*_tables target/release/*_graph target/release/station_lines)
 fi
 
 for step in $steps; do
@@ -65,6 +67,7 @@ for step in $steps; do
         done
         python3 -I prep/load_feed.py "${folders#,}" "$work/feed.duckdb" "$work" "$newest"
         rm -r "$data/raw/feed"
+        python3 -I prep/repair_stops.py "$work/feed.duckdb" "countries/$country-repairs.json" "data/$country/repairs.json"
         python3 -I prep/prepare_country.py "$country" "$work/feed.duckdb"
         # names in the language of the place, where a country needs a script of its own for it
         [ ! -e "prep/names_$country.py" ] || python3 -I "prep/names_$country.py" "$data/raw/openstreetmap.osm.pbf" "$work/feed.duckdb" "$data/raw"
@@ -85,7 +88,9 @@ for step in $steps; do
       for other in $partners; do
         [ ! -e "$data/link-$other/link-stations.bin" ] || { graphs=$graphs,$(graph_of "$other"); stations="$stations $(built_of "$other")/stations.raw.bin"; }
       done
-      python3 -I walking/merge_walk_graphs.py "$work/walk_graph" "${graphs#,}" 0.35 "$work/joint_graph"
+      graphs=$graphs${THIRD_GRAPHS:+,$THIRD_GRAPHS}          # link_pair.sh: the paths of third countries, which a walk between the two may cross
+      python3 -I walking/merge_walk_graphs.py "$work/walk_graph" "${graphs#,}" "${MERGE_MARGIN:-0.35}" "$work/joint_graph"          # degrees around the country's own paths; more across the sea, see link_pair.sh
+      python3 -I walking/add_terminals.py passages "$work/joint_graph" countries/terminals.json
       if [ ! -e "$work/walk_graph/strip_only" ]; then    # a country delivered finished keeps its own tiles and walks (walking/unpack_country.py)
       python3 -I walking/leave_out_water.py "$data/raw/openstreetmap.osm.pbf" "$work/walk_graph" "$work/land.geojson" "$work/tiles" "$work/tiles_on_land" "$data/built/stations.raw.bin" $stations
       rm -rf "$work/walk" "$work"/walk-*          # part files of an earlier, larger build must not stay behind
@@ -102,6 +107,7 @@ for step in $steps; do
         if [ -n "$lands" ]; then graph=$(walk_of "$other")/joint_graph; python3 -I walking/connect_stops.py "$work/joint_graph" "$(walk_of "$other")/joint_stations.bin" "$lands" "$graph"; fi
         walking/target/release/build_walking_tables "$graph" "$(walk_of "$other")/joint_tiles.bin" "$(walk_of "$other")/joint_stations.bin" "$(walk_of "$other")/joint" $(setting "value.get('walking_options', '')")
         python3 -I walking/link_walking.py finish $(files_of "$other")
+        python3 -I walking/add_terminals.py link "$graph" countries/terminals.json "$data/link-$other" "$(built_of "$other")/stations.raw.bin" "$data/built/stations.raw.bin"
       done
       python3 -I walking/add_timetable_walks.py "$data/tiles/footpaths.bin" "$data/built" ;;
     ticket)      # the walks to the stations the Deutschlandticket covers; after "walking" and whenever the joining changed

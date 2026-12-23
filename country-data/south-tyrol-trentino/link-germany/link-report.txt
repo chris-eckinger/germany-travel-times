@@ -1,0 +1,297 @@
+stations of germany within 500 m of one of south-tyrol-trentino: 19; of south-tyrol-trentino: 116
+
+== weekday: trips touching the common stations: germany 141, south-tyrol-trentino 6,733
+  matched trips by line (germany, south-tyrol-trentino): trips, fewest shared stops, most stops of the shorter trip not shared, largest difference in seconds
+  seams put together: 24
+    600 s: germany RJ (DB Fernverkehr AG) Bologna Centrale 13:52 > Brennero/Brenner 17:48 | germany RJ (ÖBB) Brennero/Brenner 17:58 > Kufstein 19:24
+    600 s: germany RJ (DB Fernverkehr AG) Bologna Centrale 7:45 > Brennero/Brenner 11:48 | germany RJ (ÖBB) Brennero/Brenner 11:58 > Kufstein 13:24
+    120 s: germany RJ (DB Fernverkehr AG) München Hbf 11:32 > Kufstein 12:34 | germany RJ (ÖBB) Kufstein 12:36 > Brennero/Brenner 14:02
+    120 s: germany RJ (DB Fernverkehr AG) München Hbf 13:32 > Kufstein 14:34 | germany RJ (ÖBB) Kufstein 14:36 > Brennero/Brenner 16:02
+    120 s: germany RJ (DB Fernverkehr AG) München Hbf 15:32 > Kufstein 16:34 | germany RJ (ÖBB) Kufstein 16:36 > Brennero/Brenner 18:02
+    120 s: germany RJ (DB Fernverkehr AG) München Hbf 17:33 > Kufstein 18:34 | germany RJ (ÖBB) Kufstein 18:36 > Innsbruck Hbf 19:18
+    120 s: germany RJ (DB Fernverkehr AG) München Hbf 21:32 > Kufstein 22:34 | germany RJ (ÖBB) Kufstein 22:36 > Innsbruck Hbf 23:18
+    120 s: germany RJ (DB Fernverkehr AG) München Hbf 7:32 > Kufstein 8:34 | germany RJ (ÖBB) Kufstein 8:36 > Brennero/Brenner 10:02
+    120 s: germany RJ (DB Fernverkehr AG) München Hbf 9:32 > Kufstein 10:34 | germany RJ (ÖBB) Kufstein 10:36 > Brennero/Brenner 12:02
+    600 s: germany RJ (DB Fernverkehr AG) Venezia Santa Lucia 11:35 > Brennero/Brenner 15:48 | germany RJ (ÖBB) Brennero/Brenner 15:58 > Kufstein 17:24
+    600 s: germany RJ (DB Fernverkehr AG) Venezia Santa Lucia 15:35 > Brennero/Brenner 19:48 | germany RJ (ÖBB) Brennero/Brenner 19:58 > Kufstein 21:24
+    600 s: germany RJ (DB Fernverkehr AG) Verona Porta Nuova 11:01 > Brennero/Brenner 13:48 | germany RJ (ÖBB) Brennero/Brenner 13:58 > Kufstein 15:24
+    120 s: germany RJ (ÖBB) Brennero/Brenner 11:58 > Kufstein 13:24 | germany RJ (DB Fernverkehr AG) Kufstein 13:26 > München Hbf 14:27
+    120 s: germany RJ (ÖBB) Brennero/Brenner 13:58 > Kufstein 15:24 | germany RJ (DB Fernverkehr AG) Kufstein 15:26 > München Hbf 16:26
+    120 s: germany RJ (ÖBB) Brennero/Brenner 15:58 > Kufstein 17:24 | germany RJ (DB Fernverkehr AG) Kufstein 17:26 > München Hbf 18:27
+    120 s: germany RJ (ÖBB) Brennero/Brenner 17:58 > Kufstein 19:24 | germany RJ (DB Fernverkehr AG) Kufstein 19:26 > München Hbf 20:27
+    120 s: germany RJ (ÖBB) Brennero/Brenner 19:58 > Kufstein 21:24 | germany RJ (DB Fernverkehr AG) Kufstein 21:26 > München Hbf 22:27
+    120 s: germany RJ (ÖBB) Innsbruck Hbf 10:42 > Kufstein 11:24 | germany RJ (DB Fernverkehr AG) Kufstein 11:26 > München Hbf 12:27
+    120 s: germany RJ (ÖBB) Innsbruck Hbf 6:42 > Kufstein 7:24 | germany RJ (DB Fernverkehr AG) Kufstein 7:26 > München Hbf 8:27
+    720 s: germany RJ (ÖBB) Kufstein 10:36 > Brennero/Brenner 12:02 | germany RJ (DB Fernverkehr AG) Brennero/Brenner 12:14 > Bologna Centrale 16:08
+    720 s: germany RJ (ÖBB) Kufstein 12:36 > Brennero/Brenner 14:02 | germany RJ (DB Fernverkehr AG) Brennero/Brenner 14:14 > Venezia Santa Lucia 18:25
+    720 s: germany RJ (ÖBB) Kufstein 14:36 > Brennero/Brenner 16:02 | germany RJ (DB Fernverkehr AG) Brennero/Brenner 16:14 > Bologna Centrale 20:16
+    720 s: germany RJ (ÖBB) Kufstein 16:36 > Brennero/Brenner 18:02 | germany RJ (DB Fernverkehr AG) Brennero/Brenner 18:14 > Verona Porta Nuova 20:59
+    720 s: germany RJ (ÖBB) Kufstein 8:36 > Brennero/Brenner 10:02 | germany RJ (DB Fernverkehr AG) Brennero/Brenner 10:14 > Venezia Santa Lucia 14:25
+  inside the other country and unknown to its own feed, dropped: 0
+  seam at the border station, put together: 24
+  dropped, because the country's own feed does not know them: 0
+  kept, though the other feed does not know them (the trip crosses the border): 15
+       4  germany's feed, partly inside south-tyrol-trentino: bus 095 (Flixbus)
+       2  germany's feed, partly inside south-tyrol-trentino: bus N95 (Flixbus)
+       2  germany's feed, partly inside south-tyrol-trentino: bus 491 (Flixbus)
+       2  germany's feed, partly inside south-tyrol-trentino: bus N491 (Flixbus)
+       1  germany's feed, partly inside south-tyrol-trentino: bus N532 (Flixbus)
+       1  germany's feed, partly inside south-tyrol-trentino: bus N537 (Flixbus)
+       1  germany's feed, partly inside south-tyrol-trentino: bus 485 (Flixbus)
+       1  germany's feed, partly inside south-tyrol-trentino: bus 455 (Flixbus)
+       1  germany's feed, partly inside south-tyrol-trentino: bus N874 (Flixbus)
+
+== friday: trips touching the common stations: germany 168, south-tyrol-trentino 6,722
+  matched trips by line (germany, south-tyrol-trentino): trips, fewest shared stops, most stops of the shorter trip not shared, largest difference in seconds
+  seams put together: 24
+    600 s: germany RJ (DB Fernverkehr AG) Bologna Centrale 13:52 > Brennero/Brenner 17:48 | germany RJ (ÖBB) Brennero/Brenner 17:58 > Kufstein 19:24
+    600 s: germany RJ (DB Fernverkehr AG) Bologna Centrale 7:45 > Brennero/Brenner 11:48 | germany RJ (ÖBB) Brennero/Brenner 11:58 > Kufstein 13:24
+    120 s: germany RJ (DB Fernverkehr AG) München Hbf 11:32 > Kufstein 12:34 | germany RJ (ÖBB) Kufstein 12:36 > Brennero/Brenner 14:02
+    120 s: germany RJ (DB Fernverkehr AG) München Hbf 13:32 > Kufstein 14:34 | germany RJ (ÖBB) Kufstein 14:36 > Brennero/Brenner 16:02
+    120 s: germany RJ (DB Fernverkehr AG) München Hbf 15:32 > Kufstein 16:34 | germany RJ (ÖBB) Kufstein 16:36 > Brennero/Brenner 18:02
+    120 s: germany RJ (DB Fernverkehr AG) München Hbf 17:33 > Kufstein 18:34 | germany RJ (ÖBB) Kufstein 18:36 > Innsbruck Hbf 19:18
+    120 s: germany RJ (DB Fernverkehr AG) München Hbf 21:32 > Kufstein 22:34 | germany RJ (ÖBB) Kufstein 22:36 > Innsbruck Hbf 23:18
+    120 s: germany RJ (DB Fernverkehr AG) München Hbf 7:32 > Kufstein 8:34 | germany RJ (ÖBB) Kufstein 8:36 > Brennero/Brenner 10:02
+    120 s: germany RJ (DB Fernverkehr AG) München Hbf 9:32 > Kufstein 10:34 | germany RJ (ÖBB) Kufstein 10:36 > Brennero/Brenner 12:02
+    600 s: germany RJ (DB Fernverkehr AG) Venezia Santa Lucia 11:35 > Brennero/Brenner 15:48 | germany RJ (ÖBB) Brennero/Brenner 15:58 > Kufstein 17:24
+    600 s: germany RJ (DB Fernverkehr AG) Venezia Santa Lucia 15:35 > Brennero/Brenner 19:48 | germany RJ (ÖBB) Brennero/Brenner 19:58 > Kufstein 21:24
+    600 s: germany RJ (DB Fernverkehr AG) Verona Porta Nuova 11:01 > Brennero/Brenner 13:48 | germany RJ (ÖBB) Brennero/Brenner 13:58 > Kufstein 15:24
+    120 s: germany RJ (ÖBB) Brennero/Brenner 11:58 > Kufstein 13:24 | germany RJ (DB Fernverkehr AG) Kufstein 13:26 > München Hbf 14:27
+    120 s: germany RJ (ÖBB) Brennero/Brenner 13:58 > Kufstein 15:24 | germany RJ (DB Fernverkehr AG) Kufstein 15:26 > München Hbf 16:26
+    120 s: germany RJ (ÖBB) Brennero/Brenner 15:58 > Kufstein 17:24 | germany RJ (DB Fernverkehr AG) Kufstein 17:26 > München Hbf 18:27
+    120 s: germany RJ (ÖBB) Brennero/Brenner 17:58 > Kufstein 19:24 | germany RJ (DB Fernverkehr AG) Kufstein 19:26 > München Hbf 20:27
+    120 s: germany RJ (ÖBB) Brennero/Brenner 19:58 > Kufstein 21:24 | germany RJ (DB Fernverkehr AG) Kufstein 21:26 > München Hbf 22:27
+    120 s: germany RJ (ÖBB) Innsbruck Hbf 10:42 > Kufstein 11:24 | germany RJ (DB Fernverkehr AG) Kufstein 11:26 > München Hbf 12:27
+    120 s: germany RJ (ÖBB) Innsbruck Hbf 6:42 > Kufstein 7:24 | germany RJ (DB Fernverkehr AG) Kufstein 7:26 > München Hbf 8:27
+    720 s: germany RJ (ÖBB) Kufstein 10:36 > Brennero/Brenner 12:02 | germany RJ (DB Fernverkehr AG) Brennero/Brenner 12:14 > Bologna Centrale 16:08
+    720 s: germany RJ (ÖBB) Kufstein 12:36 > Brennero/Brenner 14:02 | germany RJ (DB Fernverkehr AG) Brennero/Brenner 14:14 > Venezia Santa Lucia 18:25
+    720 s: germany RJ (ÖBB) Kufstein 14:36 > Brennero/Brenner 16:02 | germany RJ (DB Fernverkehr AG) Brennero/Brenner 16:14 > Bologna Centrale 20:16
+    720 s: germany RJ (ÖBB) Kufstein 16:36 > Brennero/Brenner 18:02 | germany RJ (DB Fernverkehr AG) Brennero/Brenner 18:14 > Verona Porta Nuova 20:59
+    720 s: germany RJ (ÖBB) Kufstein 8:36 > Brennero/Brenner 10:02 | germany RJ (DB Fernverkehr AG) Brennero/Brenner 10:14 > Venezia Santa Lucia 14:25
+  inside the other country and unknown to its own feed, dropped: 0
+  seam at the border station, put together: 24
+  dropped, because the country's own feed does not know them: 0
+  kept, though the other feed does not know them (the trip crosses the border): 31
+       6  germany's feed, partly inside south-tyrol-trentino: bus 095 (Flixbus)
+       2  germany's feed, partly inside south-tyrol-trentino: bus N532 (Flixbus)
+       2  germany's feed, partly inside south-tyrol-trentino: bus N538 (Flixbus)
+       2  germany's feed, partly inside south-tyrol-trentino: bus 531 (Flixbus)
+       2  germany's feed, partly inside south-tyrol-trentino: bus 485 (Flixbus)
+       2  germany's feed, partly inside south-tyrol-trentino: bus N95 (Flixbus)
+       2  germany's feed, partly inside south-tyrol-trentino: bus 455 (Flixbus)
+       2  germany's feed, partly inside south-tyrol-trentino: bus 486 (Flixbus)
+       2  germany's feed, partly inside south-tyrol-trentino: bus N874 (Flixbus)
+       2  germany's feed, partly inside south-tyrol-trentino: bus 1491 (Flixbus)
+       2  germany's feed, partly inside south-tyrol-trentino: bus 491 (Flixbus)
+       2  germany's feed, partly inside south-tyrol-trentino: bus N491 (Flixbus)
+       2  germany's feed, partly inside south-tyrol-trentino: bus N277 (Flixbus)
+       1  germany's feed, partly inside south-tyrol-trentino: bus N537 (Flixbus)
+
+== saturday: trips touching the common stations: germany 170, south-tyrol-trentino 5,236
+  matched trips by line (germany, south-tyrol-trentino): trips, fewest shared stops, most stops of the shorter trip not shared, largest difference in seconds
+  seams put together: 26
+    600 s: germany RJ (DB Fernverkehr AG) Bologna Centrale 13:52 > Brennero/Brenner 17:48 | germany RJ (ÖBB) Brennero/Brenner 17:58 > Kufstein 19:24
+    600 s: germany RJ (DB Fernverkehr AG) Bologna Centrale 7:45 > Brennero/Brenner 11:48 | germany RJ (ÖBB) Brennero/Brenner 11:58 > Kufstein 13:24
+    120 s: germany RJ (DB Fernverkehr AG) München Hbf 11:32 > Kufstein 12:34 | germany RJ (ÖBB) Kufstein 12:36 > Brennero/Brenner 14:02
+    120 s: germany RJ (DB Fernverkehr AG) München Hbf 13:32 > Kufstein 14:34 | germany RJ (ÖBB) Kufstein 14:36 > Brennero/Brenner 16:02
+    360 s: germany RJ (DB Fernverkehr AG) München Hbf 14:22 > Kufstein 15:22 | germany RJ (ÖBB) Kufstein 15:28 > Feldkirch 19:08
+    120 s: germany RJ (DB Fernverkehr AG) München Hbf 15:32 > Kufstein 16:34 | germany RJ (ÖBB) Kufstein 16:36 > Brennero/Brenner 18:02
+    120 s: germany RJ (DB Fernverkehr AG) München Hbf 17:33 > Kufstein 18:34 | germany RJ (ÖBB) Kufstein 18:36 > Innsbruck Hbf 19:18
+    120 s: germany RJ (DB Fernverkehr AG) München Hbf 21:32 > Kufstein 22:34 | germany RJ (ÖBB) Kufstein 22:36 > Innsbruck Hbf 23:18
+    120 s: germany RJ (DB Fernverkehr AG) München Hbf 7:32 > Kufstein 8:34 | germany RJ (ÖBB) Kufstein 8:36 > Brennero/Brenner 10:02
+    120 s: germany RJ (DB Fernverkehr AG) München Hbf 9:32 > Kufstein 10:34 | germany RJ (ÖBB) Kufstein 10:36 > Brennero/Brenner 12:02
+    600 s: germany RJ (DB Fernverkehr AG) Venezia Santa Lucia 11:35 > Brennero/Brenner 15:48 | germany RJ (ÖBB) Brennero/Brenner 15:58 > Kufstein 17:24
+    600 s: germany RJ (DB Fernverkehr AG) Venezia Santa Lucia 15:35 > Brennero/Brenner 19:48 | germany RJ (ÖBB) Brennero/Brenner 19:58 > Kufstein 21:24
+    600 s: germany RJ (DB Fernverkehr AG) Verona Porta Nuova 11:01 > Brennero/Brenner 13:48 | germany RJ (ÖBB) Brennero/Brenner 13:58 > Kufstein 15:24
+    120 s: germany RJ (ÖBB) Brennero/Brenner 11:58 > Kufstein 13:24 | germany RJ (DB Fernverkehr AG) Kufstein 13:26 > München Hbf 14:27
+    120 s: germany RJ (ÖBB) Brennero/Brenner 13:58 > Kufstein 15:24 | germany RJ (DB Fernverkehr AG) Kufstein 15:26 > München Hbf 16:26
+    120 s: germany RJ (ÖBB) Brennero/Brenner 15:58 > Kufstein 17:24 | germany RJ (DB Fernverkehr AG) Kufstein 17:26 > München Hbf 18:27
+    120 s: germany RJ (ÖBB) Brennero/Brenner 17:58 > Kufstein 19:24 | germany RJ (DB Fernverkehr AG) Kufstein 19:26 > München Hbf 20:27
+    120 s: germany RJ (ÖBB) Brennero/Brenner 19:58 > Kufstein 21:24 | germany RJ (DB Fernverkehr AG) Kufstein 21:26 > München Hbf 22:27
+    180 s: germany RJ (ÖBB) Feldkirch 8:50 > Kufstein 12:33 | germany RJ (DB Fernverkehr AG) Kufstein 12:36 > München Hbf 13:48
+    120 s: germany RJ (ÖBB) Innsbruck Hbf 10:42 > Kufstein 11:24 | germany RJ (DB Fernverkehr AG) Kufstein 11:26 > München Hbf 12:27
+    120 s: germany RJ (ÖBB) Innsbruck Hbf 6:42 > Kufstein 7:24 | germany RJ (DB Fernverkehr AG) Kufstein 7:26 > München Hbf 8:27
+    720 s: germany RJ (ÖBB) Kufstein 10:36 > Brennero/Brenner 12:02 | germany RJ (DB Fernverkehr AG) Brennero/Brenner 12:14 > Bologna Centrale 16:08
+    720 s: germany RJ (ÖBB) Kufstein 12:36 > Brennero/Brenner 14:02 | germany RJ (DB Fernverkehr AG) Brennero/Brenner 14:14 > Venezia Santa Lucia 18:25
+    720 s: germany RJ (ÖBB) Kufstein 14:36 > Brennero/Brenner 16:02 | germany RJ (DB Fernverkehr AG) Brennero/Brenner 16:14 > Bologna Centrale 20:16
+    720 s: germany RJ (ÖBB) Kufstein 16:36 > Brennero/Brenner 18:02 | germany RJ (DB Fernverkehr AG) Brennero/Brenner 18:14 > Verona Porta Nuova 20:59
+    720 s: germany RJ (ÖBB) Kufstein 8:36 > Brennero/Brenner 10:02 | germany RJ (DB Fernverkehr AG) Brennero/Brenner 10:14 > Venezia Santa Lucia 14:25
+  inside the other country and unknown to its own feed, dropped: 0
+  seam at the border station, put together: 26
+  dropped, because the country's own feed does not know them: 0
+  kept, though the other feed does not know them (the trip crosses the border): 31
+       6  germany's feed, partly inside south-tyrol-trentino: bus 095 (Flixbus)
+       2  germany's feed, partly inside south-tyrol-trentino: bus N532 (Flixbus)
+       2  germany's feed, partly inside south-tyrol-trentino: bus N538 (Flixbus)
+       2  germany's feed, partly inside south-tyrol-trentino: bus 531 (Flixbus)
+       2  germany's feed, partly inside south-tyrol-trentino: bus 485 (Flixbus)
+       2  germany's feed, partly inside south-tyrol-trentino: bus N95 (Flixbus)
+       2  germany's feed, partly inside south-tyrol-trentino: bus 455 (Flixbus)
+       2  germany's feed, partly inside south-tyrol-trentino: bus 486 (Flixbus)
+       2  germany's feed, partly inside south-tyrol-trentino: bus N874 (Flixbus)
+       2  germany's feed, partly inside south-tyrol-trentino: bus 1491 (Flixbus)
+       2  germany's feed, partly inside south-tyrol-trentino: bus 491 (Flixbus)
+       2  germany's feed, partly inside south-tyrol-trentino: bus N491 (Flixbus)
+       2  germany's feed, partly inside south-tyrol-trentino: bus N277 (Flixbus)
+       1  germany's feed, partly inside south-tyrol-trentino: bus N537 (Flixbus)
+
+== sunday: trips touching the common stations: germany 162, south-tyrol-trentino 2,548
+  matched trips by line (germany, south-tyrol-trentino): trips, fewest shared stops, most stops of the shorter trip not shared, largest difference in seconds
+  seams put together: 24
+    600 s: germany RJ (DB Fernverkehr AG) Bologna Centrale 13:52 > Brennero/Brenner 17:48 | germany RJ (ÖBB) Brennero/Brenner 17:58 > Kufstein 19:24
+    600 s: germany RJ (DB Fernverkehr AG) Bologna Centrale 7:45 > Brennero/Brenner 11:48 | germany RJ (ÖBB) Brennero/Brenner 11:58 > Kufstein 13:24
+    120 s: germany RJ (DB Fernverkehr AG) München Hbf 11:32 > Kufstein 12:34 | germany RJ (ÖBB) Kufstein 12:36 > Brennero/Brenner 14:02
+    120 s: germany RJ (DB Fernverkehr AG) München Hbf 13:32 > Kufstein 14:34 | germany RJ (ÖBB) Kufstein 14:36 > Brennero/Brenner 16:02
+    120 s: germany RJ (DB Fernverkehr AG) München Hbf 15:32 > Kufstein 16:34 | germany RJ (ÖBB) Kufstein 16:36 > Brennero/Brenner 18:02
+    120 s: germany RJ (DB Fernverkehr AG) München Hbf 17:33 > Kufstein 18:34 | germany RJ (ÖBB) Kufstein 18:36 > Innsbruck Hbf 19:18
+    120 s: germany RJ (DB Fernverkehr AG) München Hbf 21:32 > Kufstein 22:34 | germany RJ (ÖBB) Kufstein 22:36 > Innsbruck Hbf 23:18
+    120 s: germany RJ (DB Fernverkehr AG) München Hbf 7:32 > Kufstein 8:34 | germany RJ (ÖBB) Kufstein 8:36 > Brennero/Brenner 10:02
+    120 s: germany RJ (DB Fernverkehr AG) München Hbf 9:32 > Kufstein 10:34 | germany RJ (ÖBB) Kufstein 10:36 > Brennero/Brenner 12:02
+    600 s: germany RJ (DB Fernverkehr AG) Venezia Santa Lucia 11:35 > Brennero/Brenner 15:48 | germany RJ (ÖBB) Brennero/Brenner 15:58 > Kufstein 17:24
+    600 s: germany RJ (DB Fernverkehr AG) Venezia Santa Lucia 15:35 > Brennero/Brenner 19:48 | germany RJ (ÖBB) Brennero/Brenner 19:58 > Kufstein 21:24
+    600 s: germany RJ (DB Fernverkehr AG) Verona Porta Nuova 11:01 > Brennero/Brenner 13:48 | germany RJ (ÖBB) Brennero/Brenner 13:58 > Kufstein 15:24
+    120 s: germany RJ (ÖBB) Brennero/Brenner 11:58 > Kufstein 13:24 | germany RJ (DB Fernverkehr AG) Kufstein 13:26 > München Hbf 14:27
+    120 s: germany RJ (ÖBB) Brennero/Brenner 13:58 > Kufstein 15:24 | germany RJ (DB Fernverkehr AG) Kufstein 15:26 > München Hbf 16:26
+    120 s: germany RJ (ÖBB) Brennero/Brenner 15:58 > Kufstein 17:24 | germany RJ (DB Fernverkehr AG) Kufstein 17:26 > München Hbf 18:27
+    120 s: germany RJ (ÖBB) Brennero/Brenner 17:58 > Kufstein 19:24 | germany RJ (DB Fernverkehr AG) Kufstein 19:26 > München Hbf 20:27
+    120 s: germany RJ (ÖBB) Brennero/Brenner 19:58 > Kufstein 21:24 | germany RJ (DB Fernverkehr AG) Kufstein 21:26 > München Hbf 22:27
+    120 s: germany RJ (ÖBB) Innsbruck Hbf 10:42 > Kufstein 11:24 | germany RJ (DB Fernverkehr AG) Kufstein 11:26 > München Hbf 12:27
+    120 s: germany RJ (ÖBB) Innsbruck Hbf 6:42 > Kufstein 7:24 | germany RJ (DB Fernverkehr AG) Kufstein 7:26 > München Hbf 8:27
+    720 s: germany RJ (ÖBB) Kufstein 10:36 > Brennero/Brenner 12:02 | germany RJ (DB Fernverkehr AG) Brennero/Brenner 12:14 > Bologna Centrale 16:08
+    720 s: germany RJ (ÖBB) Kufstein 12:36 > Brennero/Brenner 14:02 | germany RJ (DB Fernverkehr AG) Brennero/Brenner 14:14 > Venezia Santa Lucia 18:25
+    720 s: germany RJ (ÖBB) Kufstein 14:36 > Brennero/Brenner 16:02 | germany RJ (DB Fernverkehr AG) Brennero/Brenner 16:14 > Bologna Centrale 20:16
+    720 s: germany RJ (ÖBB) Kufstein 16:36 > Brennero/Brenner 18:02 | germany RJ (DB Fernverkehr AG) Brennero/Brenner 18:14 > Verona Porta Nuova 20:59
+    720 s: germany RJ (ÖBB) Kufstein 8:36 > Brennero/Brenner 10:02 | germany RJ (DB Fernverkehr AG) Brennero/Brenner 10:14 > Venezia Santa Lucia 14:25
+  inside the other country and unknown to its own feed, dropped: 0
+  seam at the border station, put together: 24
+  dropped, because the country's own feed does not know them: 0
+  kept, though the other feed does not know them (the trip crosses the border): 32
+       6  germany's feed, partly inside south-tyrol-trentino: bus 095 (Flixbus)
+       2  germany's feed, partly inside south-tyrol-trentino: bus N532 (Flixbus)
+       2  germany's feed, partly inside south-tyrol-trentino: bus N538 (Flixbus)
+       2  germany's feed, partly inside south-tyrol-trentino: bus N537 (Flixbus)
+       2  germany's feed, partly inside south-tyrol-trentino: bus 531 (Flixbus)
+       2  germany's feed, partly inside south-tyrol-trentino: bus 485 (Flixbus)
+       2  germany's feed, partly inside south-tyrol-trentino: bus N95 (Flixbus)
+       2  germany's feed, partly inside south-tyrol-trentino: bus 455 (Flixbus)
+       2  germany's feed, partly inside south-tyrol-trentino: bus 486 (Flixbus)
+       2  germany's feed, partly inside south-tyrol-trentino: bus N874 (Flixbus)
+       2  germany's feed, partly inside south-tyrol-trentino: bus 1491 (Flixbus)
+       2  germany's feed, partly inside south-tyrol-trentino: bus 491 (Flixbus)
+       2  germany's feed, partly inside south-tyrol-trentino: bus N491 (Flixbus)
+       2  germany's feed, partly inside south-tyrol-trentino: bus N277 (Flixbus)
+
+seconds between the two halves at a seam: 120: 56, 180: 1, 360: 1, 600: 20, 720: 20
+
+the same station in both countries: 16
+   139 m  Meran (Merano)  =  Meran, Borgo Andreina / Merano, Borgo Andreina  (name and place)
+   121 m  Klausen (Chiusa) station  =  Klausen / Chiusa  (name and place)
+    66 m  Innsbruck Hbf  =  Innsbruck Hbf  (name and place)
+    63 m  Meran (Merano)  =  Meran, Bahnhof Untermais / Merano, Stazione di Merano Maia Bassa  (name and place)
+    53 m  Landeck-Zams  =  Landeck-Zams, Bahnhof  (name and place)
+    51 m  Verona Porta Nuova  =  Verona  (name and place)
+    46 m  Brennero/Brenner  =  Brenner / Brennero  (name and place)
+    42 m  Bolzano/Bozen  =  Bozen / Bolzano  (name and place)
+    38 m  Trento  =  Trento  (name and place)
+    31 m  Bologna Centrale  =  Bologna, Bologna C.le  (name and place)
+    30 m  Klausen (Chiusa) station  =  Klausen, Bahnhof / Chiusa, Stazione di Chiusa  (name and place)
+    27 m  Fortezza/Franzensfeste  =  Franzensfeste / Fortezza  (name and place)
+    23 m  Rovereto  =  Rovereto  (name and place)
+    22 m  Bressanone/Brixen  =  Brixen / Bressanone  (name and place)
+    15 m  Lana (Lido)  =  Lido Lana  (name and place)
+     9 m  Marling (Marlengo)  =  Marlinger Brücke / Ponte Marlengo  (name and place)
+
+stops without a partner, inside the other country or in one without a file, with stops of the other file near them: 5
+
+== weekday: stays although the other file has it too, because a ride inside its own country would be lost: 0
+
+== friday: stays although the other file has it too, because a ride inside its own country would be lost: 0
+
+== saturday: stays although the other file has it too, because a ride inside its own country would be lost: 0
+
+== sunday: stays although the other file has it too, because a ride inside its own country would be lost: 0
+
+== weekday: trips per border section, both directions (germany's feed, south-tyrol-trentino's feed, joined)
+  bus      2    0     2   Bolzano South (Stazione FS) - ZOB
+  bus      1    0     1   Trento (Lungadige San Nicolò) - ZOB
+== weekday: doubtful, 16
+  other bus number, kept apart: germany 095 (Flixbus) Meran (Merano) 11:20 > ZOB 16:00 | south-tyrol-trentino 211 (altoadigemobilità) Lana, Pomus 11:02 > Meran, Bahnhof / Merano, Stazione di Merano Linee 210 - 211 11:36
+  other bus number, kept apart: germany 095 (Flixbus) Meran (Merano) 11:20 > ZOB 16:00 | south-tyrol-trentino 245 (altoadigemobilità) Meran, Bahnhof / Merano, Stazione di Merano Linee 245 - N245 11:08 > St. Gertraud / S. Gertrude 12:26
+  other bus number, kept apart: germany 095 (Flixbus) Meran (Merano) 11:20 > ZOB 16:00 | south-tyrol-trentino 212 (altoadigemobilità) Meran, Bahnhof / Merano, Stazione di Merano Linee 5 - 212 11:07 > Bahnhof Marling / Marlengo, Stazione di Marlengo 11:24
+  other bus number, kept apart: germany 095 (Flixbus) ZOB 11:15 > Meran (Merano) 15:50 | south-tyrol-trentino 212 (altoadigemobilità) Meran, Bahnhof / Merano, Stazione di Merano Linee 5 - 212 15:37 > Bahnhof Marling / Marlengo, Stazione di Marlengo 15:54
+  other bus number, kept apart: germany 095 (Flixbus) ZOB 11:15 > Meran (Merano) 15:50 | south-tyrol-trentino 211 (altoadigemobilità) Meran, Bahnhof / Merano, Stazione di Merano Linee 210 - 211 15:37 > Bahnhof Lana-Burgstall / Postal, Stazione di Lana - Postal 16:11
+  other bus number, kept apart: germany 095 (Flixbus) ZOB 17:30 > Meran (Merano) 22:05 | south-tyrol-trentino 211 (altoadigemobilità) Bahnhof Lana-Burgstall / Postal, Stazione di Lana - Postal 21:45 > Meran, Bahnhof / Merano, Stazione di Merano Linee 210 - 211 22:14
+  660 s between, longer than a seam: germany ICE (ÖBB) Lindau, Reutin Bahnhof 15:58 > Innsbruck Hbf 19:08 | south-tyrol-trentino REX (altoadigemobilità) Innsbruck Hbf 19:19 > Steinach am Brenner, Bahnhof 19:40
+  420 s between, longer than a seam: germany RJ (DB Fernverkehr AG) Brennero/Brenner 18:14 > Verona Porta Nuova 20:59 | south-tyrol-trentino REG (altoadigemobilità) Verona 21:06 > Bozen / Bolzano 23:32
+  120 s between, longer than a seam: germany RJ (DB Fernverkehr AG) Brennero/Brenner 12:14 > Bologna Centrale 16:08 | south-tyrol-trentino RV (altoadigemobilità) Bologna, Bologna C.le 16:10 > Brenner / Brennero 20:58
+  600 s between, longer than a seam: south-tyrol-trentino REX (altoadigemobilità) Brenner / Brennero 8:03 > Innsbruck Hbf 8:41 | germany ICE (ÖBB) Innsbruck Hbf 8:51 > Lindau, Reutin Bahnhof 12:04
+  other kind of train, 0 s between, not joined: south-tyrol-trentino REG (altoadigemobilità) Meran / Merano 17:46 > Brenner / Brennero 19:58 | germany RJ (ÖBB) Brennero/Brenner 19:58 > Kufstein 21:24
+  other kind of train, 60 s between, not joined: germany RJ (ÖBB) Kufstein 18:36 > Innsbruck Hbf 19:18 | south-tyrol-trentino REX (altoadigemobilità) Innsbruck Hbf 19:19 > Steinach am Brenner, Bahnhof 19:40
+  other kind of train, 60 s between, not joined: germany RJ (ÖBB) Kufstein 22:36 > Innsbruck Hbf 23:18 | south-tyrol-trentino REX (altoadigemobilità) Innsbruck Hbf 23:19 > Brenner / Brennero 23:57
+  other kind of train, 60 s between, not joined: south-tyrol-trentino REX (altoadigemobilità) Brenner / Brennero 6:03 > Innsbruck Hbf 6:41 | germany RJ (ÖBB) Innsbruck Hbf 6:42 > Kufstein 7:24
+  other kind of train, 60 s between, not joined: south-tyrol-trentino REX (altoadigemobilità) Brenner / Brennero 8:03 > Innsbruck Hbf 8:41 | germany ICE (ÖBB) Innsbruck Hbf 8:42 > Kufstein 9:24
+  other kind of train, 60 s between, not joined: south-tyrol-trentino REX (altoadigemobilità) Steinach am Brenner, Bahnhof 10:19 > Innsbruck Hbf 10:41 | germany RJ (ÖBB) Innsbruck Hbf 10:42 > Kufstein 11:24
+== weekday: 14 joined trips with 174 hops take the place of 38 trips of germany and 0 of south-tyrol-trentino; 0 hops not covered; places where the joined trip changes station 0; 1,312 bytes
+
+== friday: trips per border section, both directions (germany's feed, south-tyrol-trentino's feed, joined)
+  bus      8    0     8   Bolzano South (Stazione FS) - ZOB
+  bus      2    0     2   Trento (Lungadige San Nicolò) - ZOB
+== friday: doubtful, 19
+  other bus number, kept apart: germany 095 (Flixbus) Meran (Merano) 8:15 > ZOB 12:55 | south-tyrol-trentino 5 (altoadigemobilità) Meran, Bahnhof Untermais / Merano, Stazione di Merano Maia Bassa 8:16 > Meran, Bahnhof / Merano, Stazione di Merano Linee 5 - 212 8:32
+  other bus number, kept apart: germany 095 (Flixbus) Meran (Merano) 8:15 > ZOB 12:55 | south-tyrol-trentino 212 (altoadigemobilità) Meran, Bahnhof / Merano, Stazione di Merano Linee 5 - 212 8:07 > Bahnhof Marling / Marlengo, Stazione di Marlengo 8:24
+  other bus number, kept apart: germany 095 (Flixbus) Meran (Merano) 8:15 > ZOB 12:55 | south-tyrol-trentino 211 (altoadigemobilità) Meran, Bahnhof / Merano, Stazione di Merano Linee 210 - 211 8:07 > Bahnhof Lana-Burgstall / Postal, Stazione di Lana - Postal 8:41
+  other bus number, kept apart: germany 095 (Flixbus) Meran (Merano) 11:20 > ZOB 16:00 | south-tyrol-trentino 211 (altoadigemobilità) Lana, Pomus 11:02 > Meran, Bahnhof / Merano, Stazione di Merano Linee 210 - 211 11:36
+  other bus number, kept apart: germany 095 (Flixbus) Meran (Merano) 11:20 > ZOB 16:00 | south-tyrol-trentino 245 (altoadigemobilità) Meran, Bahnhof / Merano, Stazione di Merano Linee 245 - N245 11:08 > St. Gertraud / S. Gertrude 12:26
+  other bus number, kept apart: germany 095 (Flixbus) Meran (Merano) 11:20 > ZOB 16:00 | south-tyrol-trentino 212 (altoadigemobilità) Meran, Bahnhof / Merano, Stazione di Merano Linee 5 - 212 11:07 > Bahnhof Marling / Marlengo, Stazione di Marlengo 11:24
+  other bus number, kept apart: germany 095 (Flixbus) ZOB 11:15 > Meran (Merano) 15:50 | south-tyrol-trentino 212 (altoadigemobilità) Meran, Bahnhof / Merano, Stazione di Merano Linee 5 - 212 15:37 > Bahnhof Marling / Marlengo, Stazione di Marlengo 15:54
+  other bus number, kept apart: germany 095 (Flixbus) ZOB 11:15 > Meran (Merano) 15:50 | south-tyrol-trentino 211 (altoadigemobilità) Meran, Bahnhof / Merano, Stazione di Merano Linee 210 - 211 15:37 > Bahnhof Lana-Burgstall / Postal, Stazione di Lana - Postal 16:11
+  other bus number, kept apart: germany 095 (Flixbus) ZOB 17:30 > Meran (Merano) 22:05 | south-tyrol-trentino 211 (altoadigemobilità) Bahnhof Lana-Burgstall / Postal, Stazione di Lana - Postal 21:45 > Meran, Bahnhof / Merano, Stazione di Merano Linee 210 - 211 22:14
+  660 s between, longer than a seam: germany ICE (ÖBB) Lindau, Reutin Bahnhof 15:58 > Innsbruck Hbf 19:08 | south-tyrol-trentino REX (altoadigemobilità) Innsbruck Hbf 19:19 > Steinach am Brenner, Bahnhof 19:40
+  420 s between, longer than a seam: germany RJ (DB Fernverkehr AG) Brennero/Brenner 18:14 > Verona Porta Nuova 20:59 | south-tyrol-trentino REG (altoadigemobilità) Verona 21:06 > Bozen / Bolzano 23:32
+  120 s between, longer than a seam: germany RJ (DB Fernverkehr AG) Brennero/Brenner 12:14 > Bologna Centrale 16:08 | south-tyrol-trentino RV (altoadigemobilità) Bologna, Bologna C.le 16:10 > Brenner / Brennero 20:58
+  600 s between, longer than a seam: south-tyrol-trentino REX (altoadigemobilità) Brenner / Brennero 8:03 > Innsbruck Hbf 8:41 | germany ICE (ÖBB) Innsbruck Hbf 8:51 > Lindau, Reutin Bahnhof 12:04
+  other kind of train, 0 s between, not joined: south-tyrol-trentino REG (altoadigemobilità) Meran / Merano 17:46 > Brenner / Brennero 19:58 | germany RJ (ÖBB) Brennero/Brenner 19:58 > Kufstein 21:24
+  other kind of train, 60 s between, not joined: germany RJ (ÖBB) Kufstein 18:36 > Innsbruck Hbf 19:18 | south-tyrol-trentino REX (altoadigemobilità) Innsbruck Hbf 19:19 > Steinach am Brenner, Bahnhof 19:40
+  other kind of train, 60 s between, not joined: germany RJ (ÖBB) Kufstein 22:36 > Innsbruck Hbf 23:18 | south-tyrol-trentino REX (altoadigemobilità) Innsbruck Hbf 23:19 > Brenner / Brennero 23:57
+  other kind of train, 60 s between, not joined: south-tyrol-trentino REX (altoadigemobilità) Brenner / Brennero 6:03 > Innsbruck Hbf 6:41 | germany RJ (ÖBB) Innsbruck Hbf 6:42 > Kufstein 7:24
+  other kind of train, 60 s between, not joined: south-tyrol-trentino REX (altoadigemobilità) Brenner / Brennero 8:03 > Innsbruck Hbf 8:41 | germany ICE (ÖBB) Innsbruck Hbf 8:42 > Kufstein 9:24
+  other kind of train, 60 s between, not joined: south-tyrol-trentino REX (altoadigemobilità) Steinach am Brenner, Bahnhof 10:19 > Innsbruck Hbf 10:41 | germany RJ (ÖBB) Innsbruck Hbf 10:42 > Kufstein 11:24
+== friday: 14 joined trips with 174 hops take the place of 38 trips of germany and 0 of south-tyrol-trentino; 0 hops not covered; places where the joined trip changes station 0; 1,320 bytes
+
+== saturday: trips per border section, both directions (germany's feed, south-tyrol-trentino's feed, joined)
+  bus      8    0     8   Bolzano South (Stazione FS) - ZOB
+  bus      2    0     2   Trento (Lungadige San Nicolò) - ZOB
+== saturday: doubtful, 15
+  other bus number, kept apart: germany 095 (Flixbus) Meran (Merano) 8:15 > Flughafen, Terminal 2 13:45 | south-tyrol-trentino 212 (altoadigemobilità) Meran, Bahnhof / Merano, Stazione di Merano Linee 5 - 212 8:07 > Bahnhof Marling / Marlengo, Stazione di Marlengo 8:24
+  other bus number, kept apart: germany 095 (Flixbus) Meran (Merano) 8:15 > Flughafen, Terminal 2 13:45 | south-tyrol-trentino 211 (altoadigemobilità) Meran, Bahnhof / Merano, Stazione di Merano Linee 210 - 211 8:07 > Bahnhof Lana-Burgstall / Postal, Stazione di Lana - Postal 8:41
+  other bus number, kept apart: germany 095 (Flixbus) Meran (Merano) 9:50 > Flughafen, Terminal 2 15:20 | south-tyrol-trentino 211 (altoadigemobilità) Lana, Pomus 9:32 > Meran, Bahnhof / Merano, Stazione di Merano Linee 210 - 211 10:06
+  other bus number, kept apart: germany 095 (Flixbus) Meran (Merano) 9:50 > Flughafen, Terminal 2 15:20 | south-tyrol-trentino 212 (altoadigemobilità) Meran, Bahnhof / Merano, Stazione di Merano Linee 5 - 212 9:37 > Bahnhof Marling / Marlengo, Stazione di Marlengo 9:54
+  other bus number, kept apart: germany 095 (Flixbus) Flughafen, Terminal 2 12:10 > Meran (Merano) 17:35 | south-tyrol-trentino 211 (altoadigemobilità) Meran, Bahnhof / Merano, Stazione di Merano Linee 210 - 211 17:22 > Lana, Pomus 17:53
+  other bus number, kept apart: germany 095 (Flixbus) Flughafen, Terminal 2 14:30 > Meran (Merano) 19:55 | south-tyrol-trentino 211 (altoadigemobilità) Lana, Pomus 19:32 > Meran, Bahnhof / Merano, Stazione di Merano Linee 210 - 211 20:04
+  660 s between, longer than a seam: germany ICE (ÖBB) Lindau, Reutin Bahnhof 15:58 > Innsbruck Hbf 19:08 | south-tyrol-trentino REX (altoadigemobilità) Innsbruck Hbf 19:19 > Steinach am Brenner, Bahnhof 19:40
+  120 s between, longer than a seam: germany RJ (DB Fernverkehr AG) Brennero/Brenner 12:14 > Bologna Centrale 16:08 | south-tyrol-trentino RV (altoadigemobilità) Bologna, Bologna C.le 16:10 > Brenner / Brennero 20:58
+  600 s between, longer than a seam: south-tyrol-trentino REX (altoadigemobilità) Brenner / Brennero 8:03 > Innsbruck Hbf 8:41 | germany ICE (ÖBB) Innsbruck Hbf 8:51 > Lindau, Reutin Bahnhof 12:04
+  other kind of train, 60 s between, not joined: germany RJ (ÖBB) Kufstein 18:36 > Innsbruck Hbf 19:18 | south-tyrol-trentino REX (altoadigemobilità) Innsbruck Hbf 19:19 > Steinach am Brenner, Bahnhof 19:40
+  other kind of train, 60 s between, not joined: germany RJ (ÖBB) Kufstein 22:36 > Innsbruck Hbf 23:18 | south-tyrol-trentino REX (altoadigemobilità) Innsbruck Hbf 23:19 > Brenner / Brennero 23:57
+  other kind of train, 60 s between, not joined: south-tyrol-trentino REX (altoadigemobilità) Brenner / Brennero 6:03 > Innsbruck Hbf 6:41 | germany RJ (ÖBB) Innsbruck Hbf 6:42 > Kufstein 7:24
+  other kind of train, 60 s between, not joined: south-tyrol-trentino REX (altoadigemobilità) Brenner / Brennero 8:03 > Innsbruck Hbf 8:41 | germany ICE (ÖBB) Innsbruck Hbf 8:42 > Kufstein 9:24
+  other kind of train, 60 s between, not joined: south-tyrol-trentino REX (altoadigemobilità) Steinach am Brenner, Bahnhof 10:19 > Innsbruck Hbf 10:41 | germany RJ (ÖBB) Innsbruck Hbf 10:42 > Kufstein 11:24
+  would turn back at the border, not joined: germany RJ (DB Fernverkehr AG) München Hbf 11:32 > Kufstein 12:34 | germany RJ (DB Fernverkehr AG) Kufstein 12:36 > München Hbf 13:48
+== saturday: 16 joined trips with 202 hops take the place of 42 trips of germany and 0 of south-tyrol-trentino; 0 hops not covered; places where the joined trip changes station 0; 1,472 bytes
+
+== sunday: trips per border section, both directions (germany's feed, south-tyrol-trentino's feed, joined)
+  bus      8    0     8   Bolzano South (Stazione FS) - ZOB
+  bus      2    0     2   Trento (Lungadige San Nicolò) - ZOB
+== sunday: doubtful, 11
+  other bus number, kept apart: germany 095 (Flixbus) Meran (Merano) 9:15 > ZOB 13:55 | south-tyrol-trentino 211 (altoadigemobilità) Meran, Bahnhof / Merano, Stazione di Merano Linee 210 - 211 9:10 > Bahnhof Lana-Burgstall / Postal, Stazione di Lana - Postal 9:36
+  other bus number, kept apart: germany 095 (Flixbus) Meran (Merano) 11:20 > ZOB 16:00 | south-tyrol-trentino 245 (altoadigemobilità) Meran, Bahnhof / Merano, Stazione di Merano Linee 245 - N245 11:08 > St. Gertraud / S. Gertrude 12:26
+  660 s between, longer than a seam: germany ICE (ÖBB) Lindau, Reutin Bahnhof 15:58 > Innsbruck Hbf 19:08 | south-tyrol-trentino REX (altoadigemobilità) Innsbruck Hbf 19:19 > Steinach am Brenner, Bahnhof 19:40
+  120 s between, longer than a seam: germany RJ (DB Fernverkehr AG) Brennero/Brenner 12:14 > Bologna Centrale 16:08 | south-tyrol-trentino RV (altoadigemobilità) Bologna, Bologna C.le 16:10 > Brenner / Brennero 20:58
+  600 s between, longer than a seam: south-tyrol-trentino REX (altoadigemobilità) Brenner / Brennero 8:03 > Innsbruck Hbf 8:41 | germany ICE (ÖBB) Innsbruck Hbf 8:51 > Lindau, Reutin Bahnhof 12:04
+  180 s between, longer than a seam: south-tyrol-trentino REX (altoadigemobilità) Brenner / Brennero 13:03 > Innsbruck Hbf 13:41 | germany ICE 24 (ÖBB) Innsbruck Hbf 13:44 > Kufstein 14:33
+  other kind of train, 60 s between, not joined: germany RJ (ÖBB) Kufstein 18:36 > Innsbruck Hbf 19:18 | south-tyrol-trentino REX (altoadigemobilità) Innsbruck Hbf 19:19 > Steinach am Brenner, Bahnhof 19:40
+  other kind of train, 60 s between, not joined: germany RJ (ÖBB) Kufstein 22:36 > Innsbruck Hbf 23:18 | south-tyrol-trentino REX (altoadigemobilità) Innsbruck Hbf 23:19 > Brenner / Brennero 23:57
+  other kind of train, 60 s between, not joined: south-tyrol-trentino REX (altoadigemobilità) Brenner / Brennero 6:03 > Innsbruck Hbf 6:41 | germany RJ (ÖBB) Innsbruck Hbf 6:42 > Kufstein 7:24
+  other kind of train, 60 s between, not joined: south-tyrol-trentino REX (altoadigemobilità) Brenner / Brennero 8:03 > Innsbruck Hbf 8:41 | germany ICE (ÖBB) Innsbruck Hbf 8:42 > Kufstein 9:24
+  other kind of train, 60 s between, not joined: south-tyrol-trentino REX (altoadigemobilità) Steinach am Brenner, Bahnhof 10:19 > Innsbruck Hbf 10:41 | germany RJ (ÖBB) Innsbruck Hbf 10:42 > Kufstein 11:24
+== sunday: 14 joined trips with 174 hops take the place of 38 trips of germany and 0 of south-tyrol-trentino; 0 hops not covered; places where the joined trip changes station 0; 1,312 bytes

@@ -125,7 +125,7 @@ assert.deepEqual((await trips(["b", "e"], [group])).open, ["8-9", "2-3-7"], "als
   const groupsOfTrain = [groupOf(0, 3, [["w", "x", "y"], ["x", "y", "z"]]), groupOf(0, 2, [["w", "x"], ["x", "y"]]), groupOf(1, 3, [["x", "y"], ["y", "z"]])];      // the largest first: the page has to sort them
   const run = async (keys, groups) => {
     fs.writeFileSync(path.join(temporary, "countries.json"), JSON.stringify({ countries: Object.fromEntries(names.map((name) => [name, country(name, [[0, 1, 2]])])), links: linksOfTrain, groups }));
-    const read = await module.loadCountryIndex(manifest), countries = module.describeCountries(read, keys, manifest, true) || { keys: [], parts: [], links: [], groups: [], offsets: { germany: 0 }, stationCount: stations.a };
+    const read = await module.loadCountryIndex(manifest), countries = module.describeCountries(read, keys, manifest, true) || { keys: [], parts: [], sets: [], feeds: [], links: [], groups: [], offsets: { germany: 0 }, stationCount: stations.a };
     const canonical = await module.loadCanonicalStations(countries), arrays = {}, joined = await module.openJoinedTimetable(countries, "a-day.bin", "weekday", canonical, "all");
     await joined.fill((name, type, count) => { arrays[name] = new type(count); return () => arrays[name]; });
     const open = []; let hop = 0;

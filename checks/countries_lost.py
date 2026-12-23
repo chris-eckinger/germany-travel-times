@@ -5,12 +5,15 @@
 For each trip that a link or a group of these countries takes out: every ride between two of its stops that are not in another one of them (get
 on allowed at the one, get off at the other) must still exist on one trip that is left, that leaves no earlier and arrives no later.
 Exit code 1 if a ride is lost or slower.
+Lines named in countries.json under operators_file_counts are counted apart: there the operator's own file is meant to replace the other one.
 A ride that begins or ends in a country not given may be up to five minutes off: neither file is the one that counts there.
 """
 import collections
 import glob
+import gzip
 import json
 import os
+import re
 import sys
 
 import numpy as np
@@ -80,6 +83,26 @@ def unpack(table, start_of, arrival_of, change_of):
     return result
 
 
+def given_up(country, kind, numbers):
+    """Those of these trips that countries.json gives up by name, because the operator's own file is the other country's."""
+    every = json.load(open("countries.json"))["neighbours"]
+    entries = [entry for other in countries if other in every for entry in every[other].get("operators_file_counts", []) if entry["with"] == country]
+    if not entries:
+        return set()
+    if not os.path.exists(f"{built[country]}/trip-ids-{kind}.txt"):          # a country delivered finished: line and operator stand in its trip facts
+        with gzip.open(f"{built[country]}/trip-facts-{kind}.tsv.gz", "rt", encoding="utf-8") as handle:
+            columns = handle.readline().rstrip("\n").split("\t")
+            rows = [line.rstrip("\n").split("\t") for line in handle]
+        line_of, operator_of = columns.index("line"), columns.index("operator")
+        return {number for number in numbers if any(re.search(entry["line"], rows[number][line_of]) and re.search(entry["operator"], rows[number][operator_of]) for entry in entries)}
+    import duckdb
+    names = [line.rstrip("\n").rsplit(",", 3)[0] for line in open(f"{built[country]}/trip-ids-{kind}.txt", encoding="utf-8")][1:]
+    database = duckdb.connect(f"{data}/work/feed.duckdb" if country == "germany" else f"{data}/{country}/work/feed.duckdb", read_only=True)
+    facts = {trip: (line or "", operator or "") for trip, line, operator in database.execute(
+        "SELECT trip_id, route_short_name, agency_name FROM trips JOIN routes USING(route_id) LEFT JOIN agency USING(agency_id) WHERE trip_id IN (SELECT unnest(?))", [[names[number] for number in numbers]]).fetchall()}
+    return {number for number in numbers if any(re.search(entry["line"], facts[names[number]][0]) and re.search(entry["operator"], facts[names[number]][1]) for entry in entries)}
+
+
 bad = 0
 for kind in ("weekday", "friday", "saturday", "sunday"):
     closed, added, closed_added = {country: set() for country in countries}, {}, collections.defaultdict(set)
@@ -134,7 +157,12 @@ for kind in ("weekday", "friday", "saturday", "sunday"):
         inside = {code(country, int(station)) for station in np.flatnonzero(home[country])}
         third = {code(country, int(station)) for station in np.flatnonzero(elsewhere[country])}
         lost, looked = [], 0
+        named = given_up(country, kind, list(removed[country]))
+        if named:
+            print(f"{kind}, {country}: {len(named):,} trips given up by name (operators_file_counts), not looked at")
         for number, hops in removed[country].items():
+            if number in named:
+                continue
             on, off = rides(hops)
             worst = []
             for place, station, departure in on:

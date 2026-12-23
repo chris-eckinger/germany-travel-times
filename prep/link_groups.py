@@ -10,7 +10,7 @@ countries are on. It closes every version that the countries, their links and th
 whole trip. Format: TECHNICAL-NOTES.md 14.3; "sources" may also name a smaller set. group-report.txt lists every train and has to be read.
 
 Putting together: as in link_countries.py. A trip all of whose stops another one has adds no stops, only its times inside its own country. The timetable of a
-country counts inside it, and across a border the one with more stops. Where times do not fit or trips run apart, nothing is joined: the
+country counts inside it, and across a border the one with more stops. A version with a ride that the whole trip does not have stays open beside it. Where times do not fit or trips run apart, nothing is joined: the
 versions then stay side by side and the report says so.
 """
 import collections
@@ -22,6 +22,7 @@ import os
 import re
 import shutil
 import sys
+import unicodedata
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
@@ -34,6 +35,8 @@ from country_ticket import covered_where_it_runs
 
 KINDS = ["weekday", "friday", "saturday", "sunday"]
 LARGEST_DIFFERENCE = 120                                    # as SAME_EVENT_SECONDS in link_countries.py
+THIRD_COUNTRY_SECONDS = 300                                 # as in link_countries.py: more is not a difference between two files but another ride
+SAME_END_SECONDS, SAME_END_METRES = 300, 5000      # see same_end()
 output, *countries = sys.argv[1:]
 order = ["germany"] + list(json.load(open("countries.json"))["neighbours"])
 countries = sorted(countries, key=order.index)
@@ -46,11 +49,12 @@ rule_of = {country: country_settings(country)["ticket_rule"] for country in coun
 clock = lambda seconds: f"{seconds // 3600}:{seconds % 3600 // 60:02d}"
 border_point = re.compile(r"\((Gr|fr|Grenze)\)$")
 
-names, where = {}, {}
+names, where, points = {}, {}, {}
 for country in countries:
     header, streams = read_container(f"{built[country]}/stations.raw.bin")
     text_of, offsets = streams["names_utf8"].tobytes(), streams["name_offsets"]
     names[country] = [text_of[offsets[index]:offsets[index + 1]].decode() for index in range(header["station_count"])]
+    points[country] = np.array([streams["latitude_e7"], streams["longitude_e7"]]) / 1e7
     where[country] = mark_countries(",".join(f"{name}={path}" for name, path in land.items()), streams["latitude_e7"] / 1e7, streams["longitude_e7"] / 1e7)
 
 
@@ -123,6 +127,30 @@ def is_border_point(country, station):
     return bool(border_point.search(names[country][station]))
 
 
+def same_end(whole, trip, pairs):
+    """The files can disagree by some minutes, or by some kilometres, about the outer stops of one train, so that the links did not name them one stop each
+    (Praha - København: 6:28 in the Danish file, 6:31 in the Czech and German ones; the Danish one has Praha 2.5 km off). From the shared stops outwards the
+    next stop of the one and of the other are the same as long as their names begin with the same word and they lie near each other in time and space."""
+    first_word = lambda name: re.split(r"[^a-z]+", unicodedata.normalize("NFKD", name).encode("ascii", "ignore").decode().lower())[0]
+
+    def moments(pieces, index):         # arrival and departure
+        return ([pieces[index - 1][1][3]] if index else []) + ([pieces[index][1][2]] if index < len(pieces) else [])
+
+    def same(mine, theirs):
+        (country, station), other = whole.station(mine), trip.stations[theirs]
+        (latitude, longitude), (their_latitude, their_longitude) = (points[country][:, station], points[trip.country][:, other])
+        metres = 111195 * np.hypot(latitude - their_latitude, (longitude - their_longitude) * np.cos(np.radians(latitude)))
+        seconds = min(abs(one - two) for one in moments(whole.pieces, mine) for two in moments([(trip, hop) for hop in trip.hops], theirs))
+        return metres <= SAME_END_METRES and seconds <= SAME_END_SECONDS and first_word(names[country][station]) == first_word(names[trip.country][other])
+
+    pairs = list(pairs)
+    while min(pairs[0]) > 0 and same(pairs[0][0] - 1, pairs[0][1] - 1):
+        pairs.insert(0, (pairs[0][0] - 1, pairs[0][1] - 1))
+    while pairs[-1][0] < len(whole.pieces) and pairs[-1][1] < len(trip.hops) and same(pairs[-1][0] + 1, pairs[-1][1] + 1):
+        pairs.append((pairs[-1][0] + 1, pairs[-1][1] + 1))
+    return pairs
+
+
 def add(whole, trip, class_of):
     """None, or why the trip cannot be put together with what there is."""
     position = {name: index for index, name in reversed(list(enumerate(whole.classes))) if name is not None}
@@ -134,6 +162,7 @@ def add(whole, trip, class_of):
             last = at
     if not pairs:
         return "no common stop"
+    pairs = same_end(whole, trip, pairs)
     own_stops = [index for index in range(len(trip.stations)) if not is_border_point(trip.country, trip.stations[index])]
     matched = {index for _, index in pairs}
     adds_nothing = matched.issuperset(own_stops)            # then only its times count, and only inside its own country
@@ -184,8 +213,56 @@ def root(item, parent):
     return item
 
 
+def shared_stations(chosen):
+    """Two functions over the stations that the links between these countries take for one: the name of the place, the same for all its numbers;
+    and whether it counts: the country it lies in has it in its own file, or is none of these."""
+    parent = {}
+    for pair in links:
+        if set(pair) <= set(chosen):
+            table = read_container(f"{link_folder(pair)}/link-stations.bin")[1]
+            for one, other in zip(table["same_first"].tolist(), table["same_second"].tolist()):
+                parent[root((pair[1], other), parent)] = root((pair[0], one), parent)
+    same = lambda place: root(place, parent) if place in parent else place
+    at_home = lambda place: where[place[0]][place[1]] == place[0] or where[place[0]][place[1]] not in chosen
+    known = {same(place) for place in list(parent) if at_home(place)}
+    return same, lambda place: at_home(place) or same(place) in known
+
+
+def joined_by_link(pair, kind):
+    """The trips a link adds: number -> hops as ((country, station), (country, station), departure, arrival, who may get on and off)."""
+    table = read_container(f"{link_folder(pair)}/link-{kind}.bin")[1]
+    place = lambda code: (pair[0], code) if code >= 0 else (pair[1], -code - 1)
+    changes, at, result = dict(zip(table["mismatch_hop"].tolist(), table["mismatch_station"].tolist())), 0, {}
+    arrivals, ride, dwell, flags = (table[name].tolist() for name in ("hop_arrival_station", "hop_ride", "hop_dwell", "hop_flags"))
+    for number, (station, moment, count) in enumerate(zip(table["trip_first_station"].tolist(), table["trip_start_time"].tolist(), table["trip_hops"].tolist())):
+        hops = []
+        for index in range(at, at + count):
+            departure = moment + dwell[index]
+            moment = departure + ride[index]
+            hops.append((place(changes.get(index, station)), place(arrivals[index]), departure, moment, flags[index]))
+            station = arrivals[index]
+        at += count
+        result[number] = hops
+    return result
+
+
+hops_of_whole = lambda whole: [((owner.country, hop[0]), (owner.country, hop[1]), *hop[2:5]) for owner, hop in whole.pieces]
+
+
+def lost_ride(hops, left, same, counts):
+    """The first ride of a trip between two stations that count and that none of the trips left offers, up to THIRD_COUNTRY_SECONDS earlier or later. Or None."""
+    for place, (start, _, departure, _, flags) in enumerate(hops):
+        if not flags & 1 or not counts(start):
+            continue
+        boarded = [(other, at) for other in left for at, hop in enumerate(other) if hop[4] & 1 and hop[2] >= departure - THIRD_COUNTRY_SECONDS and same(hop[0]) == same(start)]
+        for _, end, _, arrival, leaving in hops[place:]:
+            if leaving & 2 and counts(end) and same(end) != same(start) and not any(hop[4] & 2 and hop[3] <= arrival + THIRD_COUNTRY_SECONDS and same(hop[1]) == same(end) for other, at in boarded for hop in other[at:]):
+                return f"{names[start[0]][start[1]]} {clock(departure)} > {names[end[0]][end[1]]} {clock(arrival)}"
+    return None
+
+
 shutil.rmtree(output, ignore_errors=True)
-files, reports = collections.defaultdict(dict), collections.defaultdict(list)      # per set of countries
+files, reports, stays = collections.defaultdict(dict), collections.defaultdict(list), collections.defaultdict(list)      # per set of countries
 for kind in KINDS:
     relations = {pair: json.load(open(f"{link_folder(pair)}/link-relations-{kind}.json")) for pair in links}
     edges, parent = [((pair[0], one), (pair[1], other), stops) for pair, found in relations.items() for one, other, stops in found["relations"]], {}
@@ -210,10 +287,15 @@ for kind in KINDS:
         for number, originals in enumerate(found["joined"]):
             for side, original in originals:
                 joined_of[pair[side], original].add((pair, number))
+    linked = {pair: joined_by_link(pair, kind) for pair in links} if components else {}
+    replaced = {pair: [set(read_container(f"{link_folder(pair)}/link-{kind}.bin")[1][name].tolist()) for name in ("replaced_first", "replaced_second")] for pair in links} if components else {}
 
+    # Only sets of countries that some train runs through: all sets of 21 countries would be two million.
+    through = {tuple(sorted({country for country, _ in members}, key=countries.index)) for members in components}
+    wanted = {chosen for all_of_it in through for size in range(3, len(all_of_it) + 1) for chosen in itertools.combinations(all_of_it, size)}
     for size in range(3, len(countries) + 1):
-        for chosen in itertools.combinations(countries, size):
-            wholes, closed = [], set()
+        for chosen in sorted((one for one in wanted if len(one) == size), key=lambda one: [countries.index(country) for country in one]):
+            wholes, closed, (same, counts) = [], set(), shared_stations(chosen)
             for index, members in enumerate(components):
                 inside = {item for item in members if item[0] in chosen}
                 if {country for country, _ in inside} != set(chosen):
@@ -248,11 +330,28 @@ for kind in KINDS:
                                 refused.append((why, trip))
                         trouble += refused
                         results.append(whole)
-                    closed |= set(part).union(*(joined_of[item] for item in part))
+                    # A version stays open if it has a ride that the whole trips do not have: one file may name another stop than the other (Lübeck:
+                    # the bus station or the street beside it). A trip that is there twice does no harm, a lost stop does.
+                    left, kept = [hops_of_whole(whole) for whole in results], []
+                    versions = [(source, number) for source, number in set(part).union(*(joined_of[item] for item in part)) if isinstance(source, str) or set(source) < set(chosen)]
+                    for source, number in sorted(versions, key=lambda version: (isinstance(version[0], str), -len(version[0]), version[0], version[1])):
+                        if isinstance(source, str):
+                            if any(source in pair and set(pair) <= set(chosen) and number in replaced[pair][pair.index(source)] for pair in links):
+                                closed.add((source, number))        # a link has closed it already
+                                continue
+                            hops = [((source, hop[0]), (source, hop[1]), *hop[2:5]) for hop in trips[source, number].hops]
+                        else:
+                            hops = linked[source][number] if len(source) == 2 else hops_of_whole(files[source][kind][0][number][0])
+                        gone = lost_ride(hops, left, same, counts)
+                        if gone:
+                            left.append(hops)
+                            kept.append(f"{source if isinstance(source, str) else '+'.join(source)}: {gone}")
+                        else:
+                            closed.add((source, number))
                     wholes += [(whole, part) for whole in results]
+                    stays[chosen] += [(kind, line) for line in kept]
                     reports[chosen].append((kind, [told(whole.pieces) for whole in results], [f"{why}: {told([(trip, hop) for hop in trip.hops])}" for why, trip in trouble],
                                             [told([(trips[item], hop) for hop in trips[item].hops]) for item in part]))
-            closed = {(source, number) for source, number in closed if isinstance(source, str) or set(source) < set(chosen)}
             wholes.sort(key=lambda entry: (entry[0].pieces[0][1][2], str(entry[1]), str(entry[0].classes)))
             files[chosen][kind] = (wholes, closed)
             for number, (_, part) in enumerate(wholes):
@@ -303,6 +402,7 @@ for chosen, days in files.items():
     lines = [f"{', '.join(chosen)}: " + ", ".join(f"{kind} {len(wholes)} trips in place of {len(closed)}" for kind, (wholes, closed) in days.items())]
     for kind, results, trouble, originals in reports[chosen]:
         lines += [f"\n{kind}: " + " | ".join(results)] + [f"    NOT JOINED, {entry}" for entry in trouble] + [f"    {entry}" for entry in originals]
+    lines += [f"\nStays open beside the whole trip, because this ride would be lost: {len(stays[chosen])}"] + [f"    {kind}, {line}" for kind, line in stays[chosen]]
     with open(f"{folder}/group-report.txt", "w", encoding="utf-8") as handle:
         handle.write("\n".join(lines) + "\n")
-    print(lines[0], "| not joined:", sum(len(entry[2]) for entry in reports[chosen]), flush=True)
+    print(lines[0], "| not joined:", sum(len(entry[2]) for entry in reports[chosen]), "| stay open:", len(stays[chosen]), flush=True)

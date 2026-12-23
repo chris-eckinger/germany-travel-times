@@ -28,7 +28,7 @@ const { fetchDataFile, readContainerDirectory, unpackStream } = await import(pat
 const manifest = JSON.parse(fs.readFileSync(path.join(siteFolder, "manifest.json"), "utf8")), index = await countriesModule.loadCountryIndex(manifest);
 if (!index || !Object.keys(index.countries).length) throw new Error("the site has no countries");
 const everyCountry = countriesModule.describeCountries(index, process.env.COUNTRIES ? process.env.COUNTRIES.split(",") : Object.keys(index.countries), manifest, true);
-const germanyAlone = { keys: [], parts: [], links: [], groups: [], offsets: { germany: 0 }, isFine: true, stationCount: manifest.stations.count, homeStationCount: manifest.stations.count };
+const germanyAlone = { keys: [], parts: [], sets: [], feeds: [], links: [], groups: [], offsets: { germany: 0 }, isFine: true, stationCount: manifest.stations.count, homeStationCount: manifest.stations.count };
 
 // Starts an engine with the countries of one setting. copies: how often the whole timetable stands side by side.
 async function load(wasm, setting, kind, ticketMode, copies) {
@@ -103,7 +103,8 @@ async function prepareSetting(name, countries) {
   setting.places = [];
   for (const { offset, file } of [{ offset: 0, file: manifest.stations.file.file }, { offset: 0, file: manifest.stations.file.file }, ...countries.parts.map((part) => ({ offset: part.offset, file: part.stations.file }))]) {
     const container = readContainerDirectory(await fetchDataFile(file)), isTrain = await unpackStream(container, "train_station"), servedDays = await unpackStream(container, "served_days");
-    for (;;) { const own = Math.floor(random() * isTrain.length), station = offset + own; if (isTrain[own] && servedDays[own] === 15 && canonical[station] === station && setting.footpaths.offsets[station + 1] - setting.footpaths.offsets[station] >= 3) { setting.places.push(station); break; } }
+    const hasTrains = isTrain.some((mark, own) => mark && servedDays[own] === 15);           // Iceland and Cyprus have none: any stop then
+    for (;;) { const own = Math.floor(random() * isTrain.length), station = offset + own; if ((isTrain[own] || !hasTrains) && servedDays[own] === 15 && canonical[station] === station && setting.footpaths.offsets[station + 1] - setting.footpaths.offsets[station] >= 3) { setting.places.push(station); break; } }
   }
   return setting;
 }

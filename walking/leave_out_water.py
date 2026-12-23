@@ -54,12 +54,30 @@ empty = empty[~np.isin(tiles["h3"][empty], np.array(sorted(with_path), dtype=np.
 print(f"{len(empty):,} coarse tiles without residents, stop or path", flush=True)
 
 # 49 points per tile: the centres of its children two sizes down
-points = np.array([h3.cell_to_latlng(child) for cell in tiles["h3"][empty].tolist() for child in h3.cell_to_children(h3.int_to_str(cell), 10)])
-points = shapely.points(points[:, 1], points[:, 0])
+points = np.fromiter((value for cell in tiles["h3"][empty].tolist() for child in h3.cell_to_children(h3.int_to_str(cell), 10) for value in h3.cell_to_latlng(child)),
+                     dtype=np.float64, count=len(empty) * 98).reshape(-1, 49, 2)
+print("points of the tiles ready", flush=True)
 land = shapely.from_geojson(json.dumps(json.load(open(land_path))["geometry"]))
-shapely.prepare(land)
-is_water = ~shapely.contains(land, points)
-tree = shapely.STRtree(points)
+is_water = np.zeros(points.shape[:2], dtype=bool)
+# the tree holds one box per tile, not every point: Norway and Sweden have more than ten million points
+tree = shapely.STRtree(shapely.box(points[:, :, 1].min(axis=1), points[:, :, 0].min(axis=1), points[:, :, 1].max(axis=1), points[:, :, 0].max(axis=1)))
+# Only a tile that the edge of the land runs through can be partly outside the land (every tile given here is on land by its centre, or
+# has residents). The edge is cut into short pieces, so that a coast with millions of corners is asked about quickly.
+corners = [shapely.get_coordinates(ring) for ring in shapely.get_rings(shapely.get_parts(land))]
+pieces = shapely.linestrings(np.concatenate([ring[first:first + 65] for ring in corners for first in range(0, len(ring) - 1, 64)]),
+                             indices=np.repeat(*zip(*enumerate(len(ring[first:first + 65]) for ring in corners for first in range(0, len(ring) - 1, 64)))))
+on_the_edge = np.unique(tree.query(pieces)[1])
+bands = 400                                                    # in bands of latitude, each with the land inside it only
+order = on_the_edge[np.argsort(points[on_the_edge, 0, 0])]
+parts = shapely.get_parts(land)
+part_tree = shapely.STRtree(parts)
+for band in np.array_split(order, bands):
+    if len(band):
+        west, south, east, north = points[band, :, 1].min(), points[band, :, 0].min(), points[band, :, 1].max(), points[band, :, 0].max()
+        inside = shapely.union_all(shapely.clip_by_rect(parts[part_tree.query(shapely.box(west, south, east, north))], west - 0.001, south - 0.001, east + 0.001, north + 0.001))
+        shapely.prepare(inside)
+        is_water[band] = ~shapely.contains_xy(inside, points[band, :, 1], points[band, :, 0])
+print(f"{len(on_the_edge):,} of them on the edge of the land", flush=True)
 # Only the water itself is taken out of the file first: the positions of all nodes of Germany would need more than 7 GB.
 is_wanted = lambda tags: tags.get("natural") in ("water", "bay", "strait") or tags.get("wetland") == "tidalflat"
 water_path = f"{output}/water.osm.pbf"
@@ -83,8 +101,11 @@ for area in processor:
     areas += 1
     if with_wide_water and shape.area > 2e-5:                                     # 0.17 square kilometres: may be wider than WIDE_METRES somewhere
         large.append(shape)
-    is_water[tree.query(shape, predicate="contains")] = True
-share = is_water.reshape(-1, 49).mean(axis=1)
+    near = tree.query(shape)
+    if len(near):
+        shapely.prepare(shape)
+        is_water[near] |= shapely.contains_xy(shape, points[near, :, 1], points[near, :, 0])
+share = is_water.mean(axis=1)
 gone = empty[share >= WATER_SHARE]
 kept = np.ones(len(tiles), dtype=bool)
 kept[gone] = False

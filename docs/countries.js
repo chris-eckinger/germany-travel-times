@@ -9,11 +9,29 @@
 // known by its lowest number only ("canonical").
 // A country needs no border with Germany: links can lead to it from Germany through other countries. One that no links lead to
 // (Ireland) stands by itself: its trips and walks work, but nothing crosses to it.
-import { settings } from "./settings.js?v=5bee5ae72c";
-import { downloadJson, fetchDataFile, readContainerDirectory, unpackStream } from "./data.js?v=5bee5ae72c";
+// An additional set holds timetables of a country whose licence does not allow them in one file with the others (TECHNICAL-NOTES
+// 14.8). It has stations and days like a country but no tiles; it is on whenever its country is, and only here do the two meet.
+import { settings } from "./settings.js?v=427c06294e";
+import { downloadJson, fetchDataFile, readContainerDirectory, release, unpackStream } from "./data.js?v=427c06294e";
 
 const HOME = "germany";
+const LARGEST_STATION_COUNT = 1048576;               // station numbers have 20 bits in the engine
 const LARGEST_TRIP_COUNT = 8388608;              // the engine stores trip numbers in 23 bits (engine.c: TRIP_LIMIT)
+
+// The day it is in Germany, as "2027-01-31": such texts can be compared.
+const today = () => new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Berlin" }).format(new Date());
+// A country may carry shown_until, the last day its timetable may be shown (countries.json). Afterwards the page treats it as if the site
+// had never offered it: no files are loaded, its links and groups go, and a country that was joined through it alone stands by itself.
+// Returns the keys that were taken out; index.expired keeps their names and dates for the note.
+export function takeOutExpired(index, day = today()) {
+  const gone = Object.keys(index.countries).filter((key) => index.countries[key].shown_until && index.countries[key].shown_until < day);
+  index.expired = Object.assign({}, index.expired);
+  for (const key of gone) { index.expired[key] = { name: index.countries[key].name, shownUntil: index.countries[key].shown_until }; delete index.countries[key]; }
+  const isLeft = (joined) => !joined.countries.some((key) => gone.includes(key));
+  index.links = index.links.filter(isLeft); index.groups = (index.groups || []).filter(isLeft);
+  index.sets = (index.sets || []).filter((set) => !gone.includes(set.country));
+  return gone;
+}
 
 // Reads the list of countries. Resolves to null when the site has none or it cannot be read: the page is then the German one.
 // Links and groups are only good for exactly the files they were built from. Those that do not fit are left out, and so is a
@@ -21,6 +39,7 @@ const LARGEST_TRIP_COUNT = 8388608;              // the engine stores trip numbe
 export async function loadCountryIndex(manifest) {
   try {
     const index = await downloadJson("countries.json"), fitting = {};
+    takeOutExpired(index);
     // Everything but Germany's own files is packaged together with the index; only those can have changed since.
     const fits = (joined) => !joined.countries.includes(HOME) || (joined.built_for.stations === manifest.stations.identifier && Object.keys(manifest.days).every((kind) => joined.built_for.days[kind] === manifest.days[kind].file.file));
     const meant = chainsFrom(index);
@@ -34,6 +53,8 @@ export async function loadCountryIndex(manifest) {
     for (const group of (index.groups || []).slice().sort((one, other) => one.countries.length - other.countries.length)) if (fits(group) && group.countries.every(isOffered) && group.sources.every(isThere)) groups.push(group);
     index.groups = groups;
     index.countries = fitting;
+    index.sets = (index.sets || []).filter((set) => fitting[set.country]);
+    index.setsLeftOut = new Set();                    // those that could not be loaded: this visit does without them
     return index;
   } catch (error) { return null; }
 }
@@ -72,7 +93,7 @@ export function withoutCountry(index, keys, removed) {
 export function countryFilesOf(index) {
   const files = [];
   const collect = (value) => { if (value && typeof value === "object") { if (typeof value.file === "string") files.push(value.file); else Object.values(value).forEach(collect); } };
-  if (index) { collect(index.countries); collect(index.links); collect(index.groups); }
+  if (index) { collect(index.countries); collect(index.links); collect(index.groups); collect(index.sets); }
   return files;
 }
 
@@ -103,7 +124,8 @@ export function countryAt(index, latitude, longitude) {
 }
 
 // The page's memory at its peak with these countries, roughly: it grows with the tiles, hardly with the trips.
-export const expectedMegabytes = (index, keys) => settings.germanyMegabytes + settings.megabytesPerMillionTilesAbroad * keys.reduce((sum, key) => sum + index.countries[key].tiles.coarse.tiles, 0) / 1e6;
+export const expectedMegabytes = (index, keys) => settings.germanyMegabytes + keys.reduce((sum, key) => { const { tiles, days } = index.countries[key];
+  return sum + settings.megabytesPerMillionTilesAbroad * tiles.coarse.tiles / 1e6 + settings.engineBytesPerHop * Math.max(...Object.values(days).map((day) => day.hops)) / 1048576; }, 0);
 
 // What the tiles and the worker need to know about the countries in use, or null for Germany alone.
 // WALK_RULE: raised when results with countries change without their data changing (2: no direct walks across open water; 3: a station has the change times of the country it lies in).
@@ -116,23 +138,32 @@ export function describeCountries(index, keys, manifest, isFine) {
   const offsets = { [HOME]: 0 };
   let stationCount = manifest.stations.count;
   const parts = chosen.map((key) => { const country = index.countries[key], offset = stationCount; offsets[key] = offset; stationCount += country.stations.count; return { key, offset, stationCount: country.stations.count, stations: country.stations.file, footpaths: country.footpaths.file, days: country.days, tiles: country.tiles, isFine: typeof isFine === "function" ? Boolean(isFine(key)) : isFine }; });
+  const sets = index.sets.filter((set) => set.country in offsets && !index.setsLeftOut.has(set.key)).map((set) => { const offset = stationCount; stationCount += set.stations.count; return { key: set.key, country: set.country, offset, stationCount: set.stations.count, stations: set.stations.file, footpaths: set.footpaths ? set.footpaths.file : null, between: set.between ? set.between.file : null, days: set.days, walks: set.walks, version: set.version }; });
+  const feeds = [...parts, ...sets];                 // everything with stations and trips of its own; only parts have tiles
   const areFine = parts.every((part) => part.isFine), areCoarse = !parts.some((part) => part.isFine);
   const links = index.links.filter((link) => link.countries.every((key) => key in offsets)).map((link) => Object.assign({}, link, { firstOffset: offsets[link.countries[0]], secondOffset: offsets[link.countries[1]] }));
   // A group belongs to exactly the packages and links its trip numbers come from; it counts when all its countries are on.
   const groups = index.groups.filter((group) => group.countries.every((key) => key in offsets));
   // The engine holds a limited number of trips in one kind of day. Beyond it the page must say so instead of trying.
-  const largest = (field) => Math.max(...Object.keys(manifest.days).map((kind) => manifest.days[kind][field] + parts.reduce((sum, part) => sum + part.days[kind][field], 0) + (field === "trips" ? [...links, ...groups].reduce((sum, joined) => sum + joined.days[kind].trips, 0) : 0)));
-  const resultMark = "|+" + WALK_RULE + parts.map((part) => part.key + "." + index.countries[part.key].version + (part.isFine || areCoarse ? "" : ".coarse")).concat(links.map((link) => link.version), groups.map((group) => group.version)).join("+") + (areCoarse ? "+coarse" : "");
-  return { keys: chosen, stationCount, homeStationCount: manifest.stations.count, parts, links, groups, offsets, isFine: areFine, resultMark, fitsEngine: largest("trips") <= LARGEST_TRIP_COUNT, mostHops: largest("hops") };
+  const largest = (field) => Math.max(...Object.keys(manifest.days).map((kind) => manifest.days[kind][field] + feeds.reduce((sum, part) => sum + part.days[kind][field], 0) + (field === "trips" ? [...links, ...groups].reduce((sum, joined) => sum + joined.days[kind].trips, 0) : 0)));
+  const resultMark = "|+" + WALK_RULE + parts.map((part) => part.key + "." + index.countries[part.key].version + (part.isFine || areCoarse ? "" : ".coarse")).concat(links.map((link) => link.version), groups.map((group) => group.version), sets.map((set) => set.key + "." + set.version)).join("+") + (areCoarse ? "+coarse" : "");
+  return { keys: chosen, stationCount, homeStationCount: manifest.stations.count, parts, sets, feeds, links, groups, offsets, isFine: areFine, resultMark, fitsEngine: largest("trips") <= LARGEST_TRIP_COUNT && stationCount < LARGEST_STATION_COUNT, mostHops: largest("hops") };
 }
 
 // How many tiles a country has, and which country (its part) a tile of the page lies in, or null for Germany. Germany's tiles come first.
 export const tileCountOf = ({ isFine, tiles: { coarse, split } }) => (isFine ? coarse.tiles - split.tiles / 7 + split.tiles : coarse.tiles);
-// Whether nothing goes between some of these countries in use (Germany: ""): no chain of links joins them.
-export function areApart(countries, keys) {
-  const wanted = [...new Set(keys)].map((key) => key || HOME), reached = new Set(wanted.slice(0, 1));
-  for (let size = -1; size !== reached.size;) { size = reached.size; for (const link of countries.links) if (link.countries.some((key) => reached.has(key))) link.countries.forEach((key) => reached.add(key)); }
-  return wanted.some((key) => !reached.has(key));
+// The tiles of the countries in use (Germany included) that no chain of links joins to every one of these: [{ key, from, to, others }],
+// others: those of keys they are not joined to.
+export function tileRangesApart(countries, homeCount, keys) {
+  const joints = [...countries.links, ...(countries.groups || [])], found = [];
+  const reachedFrom = new Map(keys.map((key) => {
+    const reached = new Set([key]);
+    for (let size = -1; size !== reached.size;) { size = reached.size; for (const joint of joints) if (joint.countries.some((other) => reached.has(other))) joint.countries.forEach((other) => reached.add(other)); }
+    return [key, reached];
+  }));
+  let from = 0;
+  for (const [key, count] of [[HOME, homeCount], ...countries.parts.map((part) => [part.key, tileCountOf(part)])]) { const others = keys.filter((other) => !reachedFrom.get(other).has(key)); if (others.length) found.push({ key, from, to: from + count, others }); from += count; }
+  return found;
 }
 export function partOfTile(countries, homeCount, tile) {
   let end = homeCount;
@@ -141,6 +172,11 @@ export function partOfTile(countries, homeCount, tile) {
 }
 
 const containerOf = async (file) => readContainerDirectory(await fetchDataFile(file.file));
+// Whatever goes wrong with a file of an additional set names the set, so that the page can go on without it (setThatFailed); the
+// worker reports failures as text. feed: one of countries.feeds; work: a promise.
+const SET_FAILED = "An additional set could not be loaded: ";
+export async function ofFeed(feed, work) { try { return await work; } catch (error) { throw feed && feed.country ? new Error(SET_FAILED + feed.key + " (" + String((error && error.message) || error) + ")") : error; } }
+export const setThatFailed = (text) => { const at = String(text).indexOf(SET_FAILED); return at < 0 ? "" : String(text).slice(at + SET_FAILED.length).split(" ")[0]; };
 
 // The number by which each station is known in the page (Int32Array over all station numbers): the lowest of all numbers that
 // links call the same station, also through a third country, whatever the order of the links.
@@ -149,7 +185,7 @@ const containerOf = async (file) => readContainerDirectory(await fetchDataFile(f
 // apart, because a false connection is worse than a missing one (countries.stationsKeptApart counts them).
 export async function loadCanonicalStations(countries) {
   const canonical = Int32Array.from({ length: countries.stationCount }, (nothing, station) => station);
-  const starts = [0, ...countries.parts.map((part) => part.offset)], countryOf = (station) => { let number = starts.length - 1; while (starts[number] > station) number--; return number; };
+  const starts = [0, ...countries.feeds.map((feed) => feed.offset)], countryOf = (station) => { let number = starts.length - 1; while (starts[number] > station) number--; return number; };
   const members = new Map(), partners = new Map();                 // per lowest number: all stations of the same place; per station: the partners links gave it
   const membersOf = (lowest) => members.get(lowest) || [lowest];
   const samePartner = (one, other) => one === other || (partners.get(one) || []).some((name) => (partners.get(other) || []).includes(name));
@@ -176,16 +212,51 @@ export const stationOfLink = (link, canonical, code) => canonical[code >= 0 ? li
 // ---------------------------------------------------------------------------------------------------------------------
 // For the worker
 
-// The footpaths of all countries and links as one list: { offsets, targets, seconds }, Int32Arrays.
+// The walks from every stop of one list to the stops of another near it, [from, to, seconds] each: the straight line times a factor plus some
+// seconds, as long as that is within the limit; fitted to the real walks (TECHNICAL-NOTES 14.8). At the very same point: 0 seconds. Positions: [latitudes, longitudes] in degrees x 10^7.
+export function walksBetween([latitudes, longitudes], [otherLatitudes, otherLongitudes]) {
+  const radians = Math.PI / 180e7, diameter = 2 * 6371008.8, metresPerSecond = settings.walkingKilometresPerHour / 3.6, reach = (settings.footpathMetres - settings.footpathExtraSeconds * metresPerSecond) / settings.footpathDetourFactor, walks = [];
+  // A grid whose cells are nowhere narrower than the reach: whatever is near lies in the same cell or one beside it.
+  const height = reach / (diameter / 2 * radians) * 1.001, width = height / Math.cos(latitudes.reduce((most, latitude) => Math.max(most, Math.abs(latitude)), 0) * radians + 0.001), cells = new Map();
+  const cellOf = (latitude, longitude) => Math.floor(latitude / height) * 1e6 + Math.floor(longitude / width);
+  for (let stop = 0; stop < latitudes.length; stop++) { const cell = cellOf(latitudes[stop], longitudes[stop]); if (cells.has(cell)) cells.get(cell).push(stop); else cells.set(cell, [stop]); }
+  for (let other = 0; other < otherLatitudes.length; other++) {
+    const latitude = otherLatitudes[other], longitude = otherLongitudes[other], middle = cellOf(latitude, longitude);
+    for (const row of [-1e6, 0, 1e6]) for (const column of [-1, 0, 1]) for (const stop of cells.get(middle + row + column) || []) {
+      const sineLatitude = Math.sin((latitudes[stop] - latitude) * radians / 2), sineLongitude = Math.sin((longitudes[stop] - longitude) * radians / 2);
+      const metres = diameter * Math.asin(Math.sqrt(sineLatitude * sineLatitude + Math.cos(latitude * radians) * Math.cos(latitudes[stop] * radians) * sineLongitude * sineLongitude));
+      if (metres <= reach) walks.push([stop, other, metres < 1 ? 0 : Math.ceil(settings.footpathExtraSeconds + metres * settings.footpathDetourFactor / metresPerSecond - 1e-9)]);
+    }
+  }
+  return walks;
+}
+
+// The footpaths of all countries, sets and links as one list: { offsets, targets, seconds }, Int32Arrays.
 export async function loadJoinedFootpaths(countries, homeFile, canonical) {
   const sources = [];
-  for (const { file, offset } of [{ file: { file: homeFile }, offset: 0 }, ...countries.parts.map((part) => ({ file: part.footpaths, offset: part.offset }))]) {
-    const container = await containerOf(file), offsets = await unpackStream(container, "footpath_offsets"), targets = await unpackStream(container, "footpath_targets"), seconds = await unpackStream(container, "footpath_seconds");
+  for (const { file, offset, feed } of [{ file: { file: homeFile }, offset: 0 }, ...countries.feeds.filter((feed) => feed.footpaths).map((feed) => ({ file: feed.footpaths, offset: feed.offset, feed }))]) {
+    const container = await ofFeed(feed, containerOf(file)), [offsets, targets, seconds] = await ofFeed(feed, Promise.all(["footpath_offsets", "footpath_targets", "footpath_seconds"].map((name) => unpackStream(container, name))));
     sources.push((use) => { for (let station = 0; station + 1 < offsets.length; station++) for (let at = offsets[station]; at < offsets[station + 1]; at++) use(canonical[offset + station], canonical[offset + targets[at]], seconds[at]); });
   }
   for (const link of countries.links) {
     const container = await containerOf(link.footpaths), from = await unpackStream(container, "source"), to = await unpackStream(container, "target"), seconds = await unpackStream(container, "seconds");
     sources.push((use) => { for (let at = 0; at < from.length; at++) use(stationOfLink(link, canonical, from[at]), stationOfLink(link, canonical, to[at]), seconds[at]); });
+  }
+  // Between a set and its country the set brings the real walks in a file of its own (each once, for both ways). Without that file,
+  // between two sets of one country, and inside a set without footpaths, they are worked out here from the positions.
+  const positionsOf = async (feed) => { const container = await ofFeed(feed, containerOf(feed.stations)); return ofFeed(feed, Promise.all(["latitude_e7", "longitude_e7"].map((name) => unpackStream(container, name)))); };
+  for (const [number, set] of countries.sets.entries()) {
+    const part = countries.parts.find((part) => part.key === set.country), others = [...(set.between ? [] : [part]), ...countries.sets.slice(0, number).filter((other) => other.country === set.country)];
+    if (!set.footpaths) others.push(set);
+    if (set.between) {
+      const container = await ofFeed(set, containerOf(set.between)), [offsets, targets, seconds] = await ofFeed(set, Promise.all(["footpath_offsets", "footpath_targets", "footpath_seconds"].map((name) => unpackStream(container, name))));
+      sources.push((use) => { for (let stop = 0; stop + 1 < offsets.length; stop++) for (let at = offsets[stop]; at < offsets[stop + 1]; at++) { const one = canonical[set.offset + stop], two = canonical[part.offset + targets[at]]; use(one, two, seconds[at]); use(two, one, seconds[at]); } });
+    }
+    const own = others.length ? await positionsOf(set) : null;
+    for (const other of others) {
+      const walks = walksBetween(own, other === set ? own : await positionsOf(other));
+      sources.push((use) => { for (const [from, to, walk] of walks) { const one = canonical[set.offset + from], two = canonical[other.offset + to]; use(one, two, walk); if (other !== set) use(two, one, walk); } });
+    }
   }
   const offsets = new Int32Array(countries.stationCount + 1);
   for (const source of sources) source((from, to) => { if (from !== to) offsets[from + 1]++; });
@@ -198,18 +269,18 @@ export async function loadJoinedFootpaths(countries, homeFile, canonical) {
 // The change times of all countries: { stationRows, rows }, a row number per station and four numbers per row (engine.c:
 // set_change_times). Countries often have the same rows; each different one is kept once.
 // A station that several countries know has the row of the country it lies in: its file marks it as at_home. Where two stations
-// of that country became one, the longer change counts.
+// of that country became one, the longer change counts. An additional set has no marks: its row counts where no other file knows the station.
 export async function loadJoinedChangeTimes(countries, homeFile, canonical) {
   const stationRows = new Uint8Array(countries.stationCount), rows = [], numberOf = new Map(), atHome = new Uint8Array(countries.stationCount);
-  for (const { file, offset } of [{ file: { file: homeFile }, offset: 0 }, ...countries.parts.map((part) => ({ file: part.stations, offset: part.offset }))]) {
-    const container = await containerOf(file), own = await unpackStream(container, "change_row"), numbers = await unpackStream(container, "change_rows"), translated = [];
+  for (const { file, offset, feed } of [{ file: { file: homeFile }, offset: 0 }, ...countries.feeds.map((feed) => ({ file: feed.stations, offset: feed.offset, feed }))]) {
+    const container = await ofFeed(feed, containerOf(file)), own = await ofFeed(feed, unpackStream(container, "change_row")), numbers = await ofFeed(feed, unpackStream(container, "change_rows")), translated = [];
     for (let at = 0; at < numbers.length; at += 4) {
       const row = numbers.slice(at, at + 4), name = row.join();
       if (!numberOf.has(name)) { numberOf.set(name, numberOf.size); rows.push(...row); }
       translated.push(numberOf.get(name));
     }
     for (let station = 0; station < own.length; station++) stationRows[offset + station] = translated[own[station]];
-    if (offset) atHome.set(await unpackStream(container, "at_home"), offset);
+    if (container.streams.at_home) atHome.set(await ofFeed(feed, unpackStream(container, "at_home")), offset);
   }
   const decided = new Uint8Array(countries.stationCount), trainPart = (row) => rows[4 * row + 2] + rows[4 * row + 3];
   for (let station = 0; station < countries.stationCount; station++) {
@@ -261,7 +332,7 @@ const HOP_LISTS = [["mismatch_hop", "mismatch_station"], ["long_ride_hop", "long
 // mismatch_country hold positions in group.countries; everything else is as in a link's file.
 export async function openJoinedTimetable(countries, homeFile, kind, canonical, ticketMode) {
   const own = [{ container: await containerOf({ file: homeFile }), offset: 0 }];
-  for (const part of countries.parts) own.push({ container: await containerOf(part.days[kind].file), offset: part.offset });
+  for (const feed of countries.feeds) own.push({ container: await ofFeed(feed, containerOf(feed.days[kind].file)), offset: feed.offset, feed });
   const joined = [];
   for (const link of countries.links) joined.push({ container: await containerOf(link.days[kind]), link });
   const grouped = [];
@@ -274,6 +345,7 @@ export async function openJoinedTimetable(countries, homeFile, kind, canonical, 
   async function numbered(source, name, values) {
     const country = source.group && values.length ? await unpackStream(source.container, COUNTRY_OF[name]) : null;
     for (let at = 0; at < values.length; at++) values[at] = source.link ? stationOfLink(source.link, canonical, values[at]) : canonical[(country ? source.offsets[country[at]] : source.offset) + values[at]];
+    release(country);
     return values;
   }
   async function fill(target) {
@@ -282,16 +354,16 @@ export async function openJoinedTimetable(countries, homeFile, kind, canonical, 
       const array = target(name, own[0].container.streams[name].type, count);
       arrays[name] = array;
       for (const source of sources) {
-        const stream = source.container.streams[name], values = stream.count ? await unpackStream(source.container, name) : new stream.type(0);
+        const stream = source.container.streams[name], values = stream.count ? await ofFeed(source.feed, unpackStream(source.container, name)) : new stream.type(0);
         if (name === "trip_first_station" || name === "hop_arrival_station") { if (source !== own[0]) await numbered(source, name, values); }
-        array().set(values, source[first]);
+        array().set(values, source[first]); release(values);
       }
     }
     for (const [hopName, valueName] of HOP_LISTS) {
       const hops = [], entries = [];
       for (const source of sources) {
         if (!source.container.streams[hopName] || !source.container.streams[hopName].count) continue;
-        const at = await unpackStream(source.container, hopName), values = await unpackStream(source.container, valueName);
+        const at = await ofFeed(source.feed, unpackStream(source.container, hopName)), values = await ofFeed(source.feed, unpackStream(source.container, valueName));
         if (valueName === "mismatch_station") await numbered(source, valueName, values);
         for (let index = 0; index < at.length; index++) { hops.push(source.firstHop + at[index]); entries.push(values[index]); }
       }
@@ -314,8 +386,8 @@ export async function openJoinedTimetable(countries, homeFile, kind, canonical, 
       for (let index = 0; index < closedTrips.length; index++) close(meant[closedSources[index]], firstHops.get(meant[closedSources[index]]), closedTrips[index]);
     }
     if (ticketMode === "deutschlandticket") for (const source of sources) {
-      if (source.container.streams.hop_deutschlandticket) { const covered = await unpackStream(source.container, "hop_deutschlandticket"); for (let hop = 0; hop < covered.length; hop++) if (!covered[hop]) flags[source.firstHop + hop] = 0; }
-      else { const covered = await unpackStream(source.container, "trip_deutschlandticket"), first = firstHops.get(source); for (let trip = 0; trip < covered.length; trip++) if (!covered[trip]) close(source, first, trip); }
+      if (source.container.streams.hop_deutschlandticket) { const covered = await ofFeed(source.feed, unpackStream(source.container, "hop_deutschlandticket")); for (let hop = 0; hop < covered.length; hop++) if (!covered[hop]) flags[source.firstHop + hop] = 0; }
+      else { const covered = await ofFeed(source.feed, unpackStream(source.container, "trip_deutschlandticket")), first = firstHops.get(source); for (let trip = 0; trip < covered.length; trip++) if (!covered[trip]) close(source, first, trip); }
     }
     return lists;
   }

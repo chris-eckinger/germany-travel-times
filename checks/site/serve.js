@@ -12,4 +12,14 @@ async function serve(folder) {
   if (String(answer) !== token || server.exitCode !== null) { server.kill(); throw new Error(`port ${port} does not answer with ${folder}: another server is there`); }
   return server;
 }
-module.exports = { port, address, serve };
+// For the checks of countries chosen by hand, the way back beside "all countries on" (everywhere_check.js): the browser's pages have the switches.
+const chosenByHand = (browser) => {
+  const open = browser.newContext.bind(browser);
+  browser.newContext = async (options) => {
+    const context = await open(options);
+    await context.addInitScript(() => { try { localStorage.setItem("germany-travel-times-v1-trials", JSON.stringify({ everywhere: "off" })); } catch (error) { /* an empty first page */ } });
+    return context;
+  };
+  return browser;
+};
+module.exports = { port, address, serve, chosenByHand };

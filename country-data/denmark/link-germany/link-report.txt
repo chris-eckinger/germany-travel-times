@@ -1,0 +1,516 @@
+stations of germany within 500 m of one of denmark: 139; of denmark: 219
+
+== weekday: trips touching the common stations: germany 21,519, denmark 18,283
+  matched trips by line (germany, denmark): trips, fewest shared stops, most stops of the shorter trip not shared, largest difference in seconds
+    one kept, rail ECE 75 = ECE: 8, 5, 0, 0  *
+    one kept, rail RB66 = 030: 22, 4, 0, 120  *
+    one kept, rail RJ = RJ: 4, 10, 3, 600
+    repeats a part, dropped, rail ECE 75 = ECE: 8, 3, 1, 480  *
+    repeats a part, dropped, rail RJ = RJ: 4, 5, 0, 0
+  seams put together: 0
+  in both feeds, denmark's kept: 8
+  in both feeds, germany's kept: 20
+  inside the other country and unknown to its own feed, dropped: 0
+  overlapping, put together: 6
+  repeats a part of a trip already matched, germany's dropped: 12
+  dropped, because the country's own feed does not know them: 0
+  kept, though the other feed does not know them (the trip crosses the border): 58
+      32  denmark's feed, partly inside germany: bus 110 (Sydtrafik)
+       2  germany's feed, partly inside denmark: bus N770 (Flixbus)
+       2  germany's feed, partly inside denmark: bus N844 (Flixbus)
+       2  germany's feed, partly inside denmark: bus N160 (Flixbus)
+       2  germany's feed, partly inside denmark: bus 173 (Flixbus)
+       2  germany's feed, partly inside denmark: bus N613 (Flixbus)
+       2  germany's feed, partly inside denmark: bus 627 (Flixbus)
+       2  germany's feed, partly inside denmark: bus 353 (Flixbus)
+       2  germany's feed, partly inside denmark: bus 1340 (Flixbus)
+       2  germany's feed, partly inside denmark: bus N1376 (Flixbus)
+       1  germany's feed, partly inside denmark: bus N05 (Flixbus)
+       1  germany's feed, partly inside denmark: bus N32 (Flixbus)
+       1  germany's feed, partly inside denmark: bus 172 (Flixbus)
+       1  germany's feed, partly inside denmark: bus N602 (Flixbus)
+       1  germany's feed, partly inside denmark: bus N150A (Flixbus)
+       1  germany's feed, partly inside denmark: bus N150 (Flixbus)
+       1  germany's feed, partly inside denmark: rail BTE (BahnTouristikExpress)
+       1  denmark's feed, partly inside germany: rail 083 (Snälltåget AB)
+
+== friday: trips touching the common stations: germany 21,881, denmark 18,621
+  matched trips by line (germany, denmark): trips, fewest shared stops, most stops of the shorter trip not shared, largest difference in seconds
+    one kept, rail ECE 75 = ECE: 8, 5, 0, 0  *
+    one kept, rail RB66 = 030: 22, 4, 0, 120  *
+    one kept, rail RJ = RJ: 4, 10, 3, 600
+    repeats a part, dropped, rail ECE 75 = ECE: 8, 3, 1, 480  *
+    repeats a part, dropped, rail RJ = RJ: 4, 5, 0, 0
+  seams put together: 0
+  in both feeds, denmark's kept: 8
+  in both feeds, germany's kept: 20
+  inside the other country and unknown to its own feed, dropped: 0
+  overlapping, put together: 6
+  repeats a part of a trip already matched, germany's dropped: 12
+  dropped, because the country's own feed does not know them: 0
+  kept, though the other feed does not know them (the trip crosses the border): 65
+      32  denmark's feed, partly inside germany: bus 110 (Sydtrafik)
+       2  germany's feed, partly inside denmark: bus N770 (Flixbus)
+       2  germany's feed, partly inside denmark: bus N160 (Flixbus)
+       2  germany's feed, partly inside denmark: bus N05 (Flixbus)
+       2  germany's feed, partly inside denmark: bus N844 (Flixbus)
+       2  germany's feed, partly inside denmark: bus N132 (Flixbus)
+       2  germany's feed, partly inside denmark: bus N32 (Flixbus)
+       2  germany's feed, partly inside denmark: bus 172 (Flixbus)
+       2  germany's feed, partly inside denmark: bus 173 (Flixbus)
+       2  germany's feed, partly inside denmark: bus N613 (Flixbus)
+       2  germany's feed, partly inside denmark: bus N602 (Flixbus)
+       2  germany's feed, partly inside denmark: bus 627 (Flixbus)
+       2  germany's feed, partly inside denmark: bus 032 (Flixbus)
+       2  germany's feed, partly inside denmark: bus 353 (Flixbus)
+       2  germany's feed, partly inside denmark: bus N150 (Flixbus)
+       2  germany's feed, partly inside denmark: bus 1340 (Flixbus)
+       2  germany's feed, partly inside denmark: bus N1376 (Flixbus)
+       1  germany's feed, partly inside denmark: rail BTE (BahnTouristikExpress)
+
+== saturday: trips touching the common stations: germany 18,648, denmark 12,645
+  matched trips by line (germany, denmark): trips, fewest shared stops, most stops of the shorter trip not shared, largest difference in seconds
+    one kept, rail ECE 75 = ECE: 10, 5, 0, 0  *
+    one kept, rail RB66 = 030: 16, 4, 0, 60  *
+    one kept, rail RJ = RJ: 4, 10, 3, 600
+    repeats a part, dropped, rail ECE 75 = ECE: 9, 3, 1, 480  *
+    repeats a part, dropped, rail RJ = RJ: 4, 5, 0, 0
+  seams put together: 0
+  in both feeds, denmark's kept: 10
+  in both feeds, germany's kept: 16
+  inside the other country and unknown to its own feed, dropped: 0
+  overlapping, put together: 4
+  repeats a part of a trip already matched, germany's dropped: 13
+  dropped, because the country's own feed does not know them: 0
+  kept, though the other feed does not know them (the trip crosses the border): 55
+      22  denmark's feed, partly inside germany: bus 110 (Sydtrafik)
+       2  germany's feed, partly inside denmark: bus N770 (Flixbus)
+       2  germany's feed, partly inside denmark: bus N160 (Flixbus)
+       2  germany's feed, partly inside denmark: bus N05 (Flixbus)
+       2  germany's feed, partly inside denmark: bus N844 (Flixbus)
+       2  germany's feed, partly inside denmark: bus N132 (Flixbus)
+       2  germany's feed, partly inside denmark: bus N32 (Flixbus)
+       2  germany's feed, partly inside denmark: bus 172 (Flixbus)
+       2  germany's feed, partly inside denmark: bus 173 (Flixbus)
+       2  germany's feed, partly inside denmark: bus N613 (Flixbus)
+       2  germany's feed, partly inside denmark: bus N602 (Flixbus)
+       2  germany's feed, partly inside denmark: bus 627 (Flixbus)
+       2  germany's feed, partly inside denmark: bus 032 (Flixbus)
+       2  germany's feed, partly inside denmark: bus 353 (Flixbus)
+       2  germany's feed, partly inside denmark: bus N150 (Flixbus)
+       2  germany's feed, partly inside denmark: bus 1340 (Flixbus)
+       2  germany's feed, partly inside denmark: bus N1376 (Flixbus)
+       1  germany's feed, partly inside denmark: rail BTE (BahnTouristikExpress)
+
+== sunday: trips touching the common stations: germany 15,800, denmark 11,499
+  matched trips by line (germany, denmark): trips, fewest shared stops, most stops of the shorter trip not shared, largest difference in seconds
+    one kept, rail ECE 75 = ECE: 9, 5, 0, 0  *
+    one kept, rail RB66 = 030: 14, 4, 0, 60  *
+    one kept, rail RJ = RJ: 4, 10, 3, 600
+    repeats a part, dropped, rail ECE 75 = ECE: 8, 3, 1, 480  *
+    repeats a part, dropped, rail RJ = RJ: 4, 5, 0, 0
+  seams put together: 0
+  in both feeds, denmark's kept: 9
+  in both feeds, germany's kept: 14
+  inside the other country and unknown to its own feed, dropped: 0
+  overlapping, put together: 4
+  repeats a part of a trip already matched, germany's dropped: 12
+  dropped, because the country's own feed does not know them: 0
+  kept, though the other feed does not know them (the trip crosses the border): 47
+      14  denmark's feed, partly inside germany: bus 110 (Sydtrafik)
+       2  germany's feed, partly inside denmark: bus N770 (Flixbus)
+       2  germany's feed, partly inside denmark: bus N160 (Flixbus)
+       2  germany's feed, partly inside denmark: bus N05 (Flixbus)
+       2  germany's feed, partly inside denmark: bus N844 (Flixbus)
+       2  germany's feed, partly inside denmark: bus N132 (Flixbus)
+       2  germany's feed, partly inside denmark: bus N32 (Flixbus)
+       2  germany's feed, partly inside denmark: bus 172 (Flixbus)
+       2  germany's feed, partly inside denmark: bus 173 (Flixbus)
+       2  germany's feed, partly inside denmark: bus N613 (Flixbus)
+       2  germany's feed, partly inside denmark: bus N602 (Flixbus)
+       2  germany's feed, partly inside denmark: bus 627 (Flixbus)
+       2  germany's feed, partly inside denmark: bus 032 (Flixbus)
+       2  germany's feed, partly inside denmark: bus 353 (Flixbus)
+       2  germany's feed, partly inside denmark: bus N150 (Flixbus)
+       2  germany's feed, partly inside denmark: bus 1340 (Flixbus)
+       2  germany's feed, partly inside denmark: bus N1376 (Flixbus)
+       1  denmark's feed, partly inside germany: rail 083 (Snälltåget AB)
+
+seconds between the two halves at a seam: 
+
+the same station in both countries: 44
+   210 m  Praha-Holesovice  =  Praha-Holešovice  (name and place)
+   175 m  Usti nad Labem hl.n.  =  Ústí nad Labem hl.n.  (name and place)
+   161 m  Hässleholm Central  =  Hässleholm C  (name and place)
+   149 m  Roskilde st  =  Roskilde St.  (name and place)
+   121 m  Linköping Central  =  Linköping C  (name and place)
+   112 m  Decin hl.n.  =  Decín hl.n.  (16 trips in common)
+   107 m  Koebenhavns Lufthavn st  =  Københavns Lufthavn St.  (name and place)
+    98 m  Dresden Hauptbahnhof  =  Dresden Hbf  (16 trips in common)
+    94 m  Odense Parkering Syd  =  Parkering Odense Syd (Odense Letbane)  (name and place)
+    89 m  Hamburg, Hamburg-Altona  =  Hamburg-Altona  (16 trips in common)
+    88 m  Hamburg, Hamburg Hbf  =  Hamburg Hbf  (49 trips in common)
+    75 m  Padborg st  =  Padborg St.  (100 trips in common)
+    73 m  Ringsted st  =  Ringsted St.  (51 trips in common)
+    61 m  Norrköping Central  =  Norrköping C  (name and place)
+    61 m  Flensburg ZOB  =  Flensburg ZOB  (name and place)
+    59 m  S Südkreuz Bhf (Berlin)  =  Berlin Südkreuz  (16 trips in common)
+    54 m  Nässjö Central  =  Nassjö C  (name and place)
+    49 m  Alvesta station  =  Alvesta St.  (name and place)
+    46 m  Odense st  =  Odense St.  (51 trips in common)
+    45 m  Haderslev Busstation  =  Haderslev Busstation  (name and place)
+    45 m  Dresden Bahnhof Neustadt  =  Dresden-Neustadt  (16 trips in common)
+    44 m  Bad Schandau Nationalparkbahnhof  =  Bad Schandau  (16 trips in common)
+    38 m  Toender st  =  Tønder St.  (74 trips in common)
+    38 m  Innsbruck Hbf  =  Innsbruck Hbf  (name and place)
+    33 m  Stockholm Central  =  Stockholm C  (name and place)
+    31 m  Flensburg  =  Flensburg  (name and place)
+    27 m  Hamburg Dammtor  =  Hamburg Dammtor  (8 trips in common)
+    27 m  Kolding st  =  Kolding St.  (51 trips in common)
+    26 m  S+U Berlin Hauptbahnhof  =  Berlin Hbf  (16 trips in common)
+    21 m  Uphusum  =  Uphusum St.  (74 trips in common)
+    21 m  St.Johann im Pongau  =  St. Johann Im Pongau  (name and place)
+    20 m  Flensburg Am Lachsbach  =  Am Lachsbach  (name and place)
+    16 m  Jenbach  =  Jenbach  (name and place)
+    14 m  Sønderborg Rutebilstation  =  Sønderborg Busstation  (name and place)
+    13 m  Niebüll  =  Niebüll St.  (74 trips in common)
+    11 m  St. Johann in Tirol  =  St. Johann In Tirol  (name and place)
+    11 m  Koebenhavn Syd  =  København Syd St.  (name and place)
+     9 m  Schleswig  =  Schleswig  (49 trips in common)
+     8 m  Zell am See  =  Zell Am See  (name and place)
+     7 m  Kitzbühel  =  Kitzbühel  (name and place)
+     4 m  Süderlügum  =  Süderlügum St.  (74 trips in common)
+     3 m  Haderslev Busstation  =  Haderslev Busstation (bybus)  (name and place)
+     1 m  Salzburg Hbf  =  Salzburg Hbf  (name and place)
+     0 m  Koebenhavn H  =  København H  (51 trips in common)
+
+stops without a partner, inside the other country or in one without a file, with stops of the other file near them: 29
+
+== weekday: stays although the other file has it too, because a ride inside its own country would be lost: 5
+     5  germany's feed: rail ECE 75 (DB Fernverkehr AG)
+        for example ECE 75: Hamburg, Hamburg Hbf 9:03 > Schleswig 10:25
+
+== friday: stays although the other file has it too, because a ride inside its own country would be lost: 5
+     5  germany's feed: rail ECE 75 (DB Fernverkehr AG)
+        for example ECE 75: Hamburg, Hamburg Hbf 9:03 > Schleswig 10:25
+
+== saturday: stays although the other file has it too, because a ride inside its own country would be lost: 6
+     6  germany's feed: rail ECE 75 (DB Fernverkehr AG)
+        for example ECE 75: Hamburg, Hamburg Hbf 9:03 > Schleswig 10:25
+
+== sunday: stays although the other file has it too, because a ride inside its own country would be lost: 5
+     5  germany's feed: rail ECE 75 (DB Fernverkehr AG)
+        for example ECE 75: Hamburg, Hamburg Hbf 9:03 > Schleswig 10:25
+
+== weekday: trips per border section, both directions (germany's feed, denmark's feed, joined)
+  bus      2    0     2   Copenhagen Busterminal - Handewitt Scandinavian Park
+  bus      0   18    18   Flensburg - Padborg St. (togbus)
+  bus      0   32    32   Flensburg Am Lachsbach - Kruså Busstation
+  bus      3    0     3   Flensburg Bahnhof - Kolding bus station
+  bus      2    0     2   Flensburg Bahnhof - Sønderborg Rutebilstation
+  bus      3    0     3   Gedser (Ferry) Waypoint - Rostock Fährhafen (Ferry) Waypoint
+  bus      2    0     2   Hamburg, Hauptbahnhof/ZOB - Kolding bus station
+  bus      2    0     2   Kiel ZOB - Kolding bus station
+  bus     43    0    43   Krusau DK Abfahrt - Kupfermühle Grenze
+  bus     43    0    43   Krusau DK Ankunft - Kupfermühle Grenze
+  bus     12    0    12   Puttgarden (Ferry) Waypoint - Rødbyhavn (Ferry) Waypoint
+  rail    13    0    10   Flensburg [Grenze] - Padborg st
+  rail     0    1     1   Hamburg, Hamburg Hbf - Koebenhavn Syd
+  rail     0    2     2   Hamburg, Hamburg Hbf - Padborg st
+  rail     0   12     8   Padborg st - Schleswig
+  rail     0   22     0   Süderlügum - Toender st
+  rail    22    0    22   Toender [Grenze] - Toender st
+== weekday: doubtful, 61
+  run apart beyond the shared part, not added to a trip put together: germany RJ (Ceske Drahy) Praha hl.n. 6:31 > Decin hl.n. 7:58 | germany RJ (DB Fernverkehr AG) Praha hl.n. 6:28 > København H 17:47
+  run apart beyond the shared part, not added to a trip put together: germany RJ (Ceske Drahy) Praha hl.n. 10:31 > Decin hl.n. 11:58 | germany RJ (DB Fernverkehr AG) Praha hl.n. 10:28 > København H 21:47
+  run apart beyond the shared part, not added to a trip put together: germany RJ (Ceske Drahy) Decin hl.n. 15:57 > Praha hl.n. 17:25 | germany RJ (DB Fernverkehr AG) København H 6:13 > Praha hl.n. 17:25
+  run apart beyond the shared part, not added to a trip put together: germany RJ (Ceske Drahy) Decin hl.n. 19:57 > Praha hl.n. 21:25 | germany RJ (DB Fernverkehr AG) København H 10:13 > Praha hl.n. 21:25
+  run apart beyond the shared part, not added to a trip put together: germany S2 (S-Bahn Hamburg) Hamburg, Bergedorf 12:06 > Hamburg, Hamburg-Altona 12:40 | germany RJ (DB Fernverkehr AG) Praha hl.n. 6:28 > København H 17:47
+  run apart beyond the shared part, not added to a trip put together: germany S2 (S-Bahn Hamburg) Aumühle 15:56 > Hamburg, Hamburg-Altona 16:40 | germany RJ (DB Fernverkehr AG) Praha hl.n. 10:28 > København H 21:47
+  run apart beyond the shared part, not added to a trip put together: germany ICE 11 (DB Fernverkehr AG) München Hbf 6:42 > S+U Gesundbrunnen Bhf (Berlin) 14:43 | germany RJ (DB Fernverkehr AG) Praha hl.n. 10:28 > København H 21:47
+  run apart beyond the shared part, not added to a trip put together: germany RB60 (trilex - Die Länderbahn GmbH DLB) Dresden Hauptbahnhof 8:53 > Görlitz Bahnhof 10:33 | germany RJ (DB Fernverkehr AG) Praha hl.n. 6:28 > København H 17:47
+  run apart beyond the shared part, not added to a trip put together: germany RB60 (trilex - Die Länderbahn GmbH DLB) Dresden Hauptbahnhof 12:53 > Görlitz Bahnhof 14:33 | germany RJ (DB Fernverkehr AG) Praha hl.n. 10:28 > København H 21:47
+  run apart beyond the shared part, not added to a trip put together: germany S2 (800469 DB Regio AG Südost) Dresden Flughafen 14:47 > Pirna Bahnhof 15:33 | germany RJ (DB Fernverkehr AG) København H 6:13 > Praha hl.n. 17:25
+  run apart beyond the shared part, not added to a trip put together: germany S2 (800469 DB Regio AG Südost) Dresden Flughafen 18:47 > Pirna Bahnhof 19:33 | germany RJ (DB Fernverkehr AG) København H 10:13 > Praha hl.n. 21:25
+  one shared stop only, not added to a trip put together: germany S5 (S-Bahn Hamburg) Hamburg, Neugraben 12:02 > Hamburg, Elbgaustraße 12:49 | germany RJ (DB Fernverkehr AG) Praha hl.n. 6:28 > København H 17:47
+  one shared stop only, not added to a trip put together: germany S5 (S-Bahn Hamburg) Hamburg, Neugraben 16:02 > Hamburg, Elbgaustraße 16:49 | germany RJ (DB Fernverkehr AG) Praha hl.n. 10:28 > København H 21:47
+  one shared stop only, not added to a trip put together: germany S3 (S-Bahn Hamburg) Hamburg, Neugraben 11:58 > Pinneberg 13:03 | germany RJ (DB Fernverkehr AG) Praha hl.n. 6:28 > København H 17:47
+  one shared stop only, not added to a trip put together: germany S3 (S-Bahn Hamburg) Hamburg, Neugraben 15:58 > Pinneberg 17:03 | germany RJ (DB Fernverkehr AG) Praha hl.n. 10:28 > København H 21:47
+  one shared stop only, not added to a trip put together: germany S1 (S-Bahn Hamburg) Hamburg, Blankenese 15:03 > Hamburg, Hasselbrook 15:37 | germany RJ (DB Fernverkehr AG) København H 10:13 > Praha hl.n. 21:25
+  one shared stop only, not added to a trip put together: germany S1 (S-Bahn Hamburg) Hamburg, Blankenese 11:07 > Hamburg, Hamburg Airport (Flughafen) 11:59 | germany RJ (DB Fernverkehr AG) København H 6:13 > Praha hl.n. 17:25
+  one shared stop only, not added to a trip put together: germany S1 (S-Bahn Hamburg) Hamburg, Blankenese 15:07 > Hamburg, Hamburg Airport (Flughafen) 15:59 | germany RJ (DB Fernverkehr AG) København H 10:13 > Praha hl.n. 21:25
+  one shared stop only, not added to a trip put together: germany S2 (S-Bahn Hamburg) Hamburg, Holstenstraße 15:22 > Hamburg, Bergedorf 15:51 | germany RJ (DB Fernverkehr AG) København H 10:13 > Praha hl.n. 21:25
+  one shared stop only, not added to a trip put together: germany S1 (S-Bahn Hamburg) Hamburg, Hamburg Airport (Flughafen) 12:04 > Hamburg, Blankenese 12:55 | germany RJ (DB Fernverkehr AG) Praha hl.n. 6:28 > København H 17:47
+  one shared stop only, not added to a trip put together: germany S1 (S-Bahn Hamburg) Hamburg, Hamburg Airport (Flughafen) 16:04 > Wedel 17:09 | germany RJ (DB Fernverkehr AG) Praha hl.n. 10:28 > København H 21:47
+  run apart beyond the shared part, not added to a trip put together: germany ICE 11 (DB Fernverkehr AG) Warnemünde 10:53 > München Hbf 21:15 | germany RJ (DB Fernverkehr AG) København H 6:13 > Praha hl.n. 17:25
+  600 s between, longer than a seam: germany RE4 (metronom) Bremen Hauptbahnhof 7:33 > Hamburg, Hamburg Hbf 8:45 | denmark ECE (DSB) Hamburg Hbf 8:55 > København H 13:47
+  180 s between, longer than a seam: germany RE4 (metronom) Bremen Hauptbahnhof 8:33 > Hamburg, Hamburg Hbf 9:45 | denmark 083 (Snälltåget AB) Hamburg Hbf 9:48 > Stockholm C 21:17
+  480 s between, longer than a seam: germany RE4 (metronom) Bremen Hauptbahnhof 9:33 > Hamburg, Hamburg Hbf 10:45 | denmark ECE (DSB) Hamburg Hbf 10:53 > København H 15:47
+  480 s between, longer than a seam: germany RE4 (metronom) Bremen Hauptbahnhof 13:33 > Hamburg, Hamburg Hbf 14:45 | denmark ECE (DSB) Hamburg Hbf 14:53 > København H 19:47
+  300 s between, longer than a seam: germany RE4 (metronom) Bremen Hauptbahnhof 17:33 > Hamburg, Hamburg Hbf 18:45 | denmark ECE (DSB) Hamburg Hbf 18:50 > København H 24:22
+  600 s between, longer than a seam: germany RE1 (800155 DB Regio AG Nordost) Büchen, Büchen 9:06 > Hamburg, Hamburg Hbf 9:38 | denmark 083 (Snälltåget AB) Hamburg Hbf 9:48 > Stockholm C 21:17
+  420 s between, longer than a seam: germany RB71 (Nordbahn Eisenbahngesellschaft) Wrist 8:53 > Hamburg, Hamburg Hbf 9:41 | denmark 083 (Snälltåget AB) Hamburg Hbf 9:48 > Stockholm C 21:17
+  540 s between, longer than a seam: germany RB71 (Nordbahn Eisenbahngesellschaft) Wrist 17:53 > Hamburg, Hamburg Hbf 18:41 | denmark ECE (DSB) Hamburg Hbf 18:50 > København H 24:22
+  420 s between, longer than a seam: germany RB81 (800293 DB Regio AG Nord) Bargteheide 8:13 > Hamburg, Hamburg Hbf 8:48 | denmark ECE (DSB) Hamburg Hbf 8:55 > København H 13:47
+  300 s between, longer than a seam: germany RB81 (800293 DB Regio AG Nord) Bargteheide 10:16 > Hamburg, Hamburg Hbf 10:48 | denmark ECE (DSB) Hamburg Hbf 10:53 > København H 15:47
+  300 s between, longer than a seam: germany RB81 (800293 DB Regio AG Nord) Bargteheide 14:16 > Hamburg, Hamburg Hbf 14:48 | denmark ECE (DSB) Hamburg Hbf 14:53 > København H 19:47
+  120 s between, longer than a seam: germany RB81 (800293 DB Regio AG Nord) Bargteheide 18:16 > Hamburg, Hamburg Hbf 18:48 | denmark ECE (DSB) Hamburg Hbf 18:50 > København H 24:22
+  120 s between, longer than a seam: germany RE8 (800292 DB Regio AG Nord) Lübeck Hbf 8:09 > Hamburg, Hamburg Hbf 8:53 | denmark ECE (DSB) Hamburg Hbf 8:55 > København H 13:47
+  180 s between, longer than a seam: germany RE70 (800201 DB Regio AG Nord) Kiel Hauptbahnhof 7:36 > Hamburg, Hamburg Hbf 8:52 | denmark ECE (DSB) Hamburg Hbf 8:55 > København H 13:47
+  120 s between, longer than a seam: germany RE70 (800201 DB Regio AG Nord) Kiel Hauptbahnhof 9:37 > Hamburg, Hamburg Hbf 10:51 | denmark ECE (DSB) Hamburg Hbf 10:53 > København H 15:47
+  120 s between, longer than a seam: germany RE70 (800201 DB Regio AG Nord) Kiel Hauptbahnhof 13:37 > Hamburg, Hamburg Hbf 14:51 | denmark ECE (DSB) Hamburg Hbf 14:53 > København H 19:47
+  138 s between, longer than a seam: germany S15 (S Bahn Berlin GmbH) S+U Gesundbrunnen Bhf (Berlin) 20:43 > S+U Berlin Hauptbahnhof 20:49 | denmark 083 (Snälltåget AB) Berlin Hbf 20:52 > Malmö C 30:45
+  660 s between, longer than a seam: denmark ECE (DSB) København H 8:13 > Hamburg Hbf 13:04 | germany RE4 (metronom) Hamburg, Hamburg Hbf 13:15 > Bremen Hauptbahnhof 14:26
+  420 s between, longer than a seam: denmark ECE (DSB) København H 8:13 > Hamburg Hbf 13:04 | germany RB81 (800293 DB Regio AG Nord) Hamburg, Hamburg Hbf 13:11 > Bargteheide 13:42
+  240 s between, longer than a seam: denmark ECE (DSB) København H 8:13 > Hamburg Hbf 13:04 | germany RE70 (800201 DB Regio AG Nord) Hamburg, Hamburg Hbf 13:08 > Kiel Hauptbahnhof 14:21
+  120 s between, longer than a seam: denmark ECE (DSB) København H 8:13 > Hamburg Hbf 13:04 | germany RE8 (800292 DB Regio AG Nord) Hamburg, Hamburg Hbf 13:06 > Lübeck-Travemünde Strand 14:26
+  660 s between, longer than a seam: denmark ECE (DSB) København H 12:13 > Hamburg Hbf 17:04 | germany RE4 (metronom) Hamburg, Hamburg Hbf 17:15 > Bremen Hauptbahnhof 18:26
+  480 s between, longer than a seam: denmark ECE (DSB) København H 12:13 > Hamburg Hbf 17:04 | germany RB81 (800293 DB Regio AG Nord) Hamburg, Hamburg Hbf 17:12 > Bargteheide 17:47
+  240 s between, longer than a seam: denmark ECE (DSB) København H 12:13 > Hamburg Hbf 17:04 | germany RE70 (800201 DB Regio AG Nord) Hamburg, Hamburg Hbf 17:08 > Kiel Hauptbahnhof 18:21
+  120 s between, longer than a seam: denmark ECE (DSB) København H 12:13 > Hamburg Hbf 17:04 | germany RE8 (800292 DB Regio AG Nord) Hamburg, Hamburg Hbf 17:06 > Lübeck-Travemünde Strand 18:26
+  660 s between, longer than a seam: denmark ECE (DSB) København H 14:13 > Hamburg Hbf 19:04 | germany RE4 (metronom) Hamburg, Hamburg Hbf 19:15 > Bremen Hauptbahnhof 20:26
+  480 s between, longer than a seam: denmark ECE (DSB) København H 14:13 > Hamburg Hbf 19:04 | germany RB81 (800293 DB Regio AG Nord) Hamburg, Hamburg Hbf 19:12 > Bargteheide 19:43
+  240 s between, longer than a seam: denmark ECE (DSB) København H 14:13 > Hamburg Hbf 19:04 | germany RE70 (800201 DB Regio AG Nord) Hamburg, Hamburg Hbf 19:08 > Kiel Hauptbahnhof 20:21
+  120 s between, longer than a seam: denmark ECE (DSB) København H 14:13 > Hamburg Hbf 19:04 | germany RE8 (800292 DB Regio AG Nord) Hamburg, Hamburg Hbf 19:06 > Lübeck-Travemünde Strand 20:26
+  420 s between, longer than a seam: denmark ECE (DSB) København H 16:13 > Hamburg Hbf 21:04 | germany RB81 (800293 DB Regio AG Nord) Hamburg, Hamburg Hbf 21:11 > Ahrensburg 21:33
+  660 s between, longer than a seam: denmark ECE (DSB) København H 16:13 > Hamburg Hbf 21:04 | germany RE4 (metronom) Hamburg, Hamburg Hbf 21:15 > Bremen Hauptbahnhof 22:26
+  240 s between, longer than a seam: denmark ECE (DSB) København H 16:13 > Hamburg Hbf 21:04 | germany RE70 (800201 DB Regio AG Nord) Hamburg, Hamburg Hbf 21:08 > Kiel Hauptbahnhof 22:21
+  120 s between, longer than a seam: denmark ECE (DSB) København H 16:13 > Hamburg Hbf 21:04 | germany RE8 (800292 DB Regio AG Nord) Hamburg, Hamburg Hbf 21:06 > Lübeck-Travemünde Strand 22:26
+  660 s between, longer than a seam: denmark 083 (Snälltåget AB) Stockholm C 10:45 > Hamburg Hbf 21:55 | germany RE8 (800292 DB Regio AG Nord) Hamburg, Hamburg Hbf 22:06 > Lübeck-Travemünde Strand 23:26
+  180 s between, longer than a seam: denmark 083 (Snälltåget AB) Stockholm C 10:45 > Hamburg Hbf 21:55 | germany RB61 (Nordbahn Eisenbahngesellschaft) Hamburg, Hamburg Hbf 21:58 > Itzehoe 23:00
+  other kind of train, 0 s between, not joined: germany RB81 (800293 DB Regio AG Nord) Bargteheide 9:16 > Hamburg, Hamburg Hbf 9:48 | denmark 083 (Snälltåget AB) Hamburg Hbf 9:48 > Stockholm C 21:17
+  other kind of train, 0 s between, not joined: germany RE8 (800292 DB Regio AG Nord) Lübeck-Travemünde Strand 9:34 > Hamburg, Hamburg Hbf 10:53 | denmark ECE (DSB) Hamburg Hbf 10:53 > København H 15:47
+  other kind of train, 0 s between, not joined: germany RE8 (800292 DB Regio AG Nord) Lübeck-Travemünde Strand 13:34 > Hamburg, Hamburg Hbf 14:53 | denmark ECE (DSB) Hamburg Hbf 14:53 > København H 19:47
+== weekday: 6 joined trips with 86 hops take the place of 21 trips of germany and 26 of denmark; 106 hops not covered; places where the joined trip changes station 0; 1,504 bytes
+
+== friday: trips per border section, both directions (germany's feed, denmark's feed, joined)
+  bus      0   18    18   Flensburg - Padborg St. (togbus)
+  bus      0   32    32   Flensburg Am Lachsbach - Kruså Busstation
+  bus      6    0     6   Flensburg Bahnhof - Kolding bus station
+  bus      2    0     2   Flensburg Bahnhof - Sønderborg Rutebilstation
+  bus      5    0     5   Gedser (Ferry) Waypoint - Rostock Fährhafen (Ferry) Waypoint
+  bus      2    0     2   Hamburg, Hauptbahnhof/ZOB - Kolding bus station
+  bus      2    0     2   Kiel ZOB - Kolding bus station
+  bus     43    0    43   Krusau DK Abfahrt - Kupfermühle Grenze
+  bus     43    0    43   Krusau DK Ankunft - Kupfermühle Grenze
+  bus     15    0    15   Puttgarden (Ferry) Waypoint - Rødbyhavn (Ferry) Waypoint
+  rail    13    0    10   Flensburg [Grenze] - Padborg st
+  rail     0    1     1   Hamburg, Hamburg Hbf - Kolding st
+  rail     0    1     1   Hamburg, Hamburg Hbf - Padborg st
+  rail     0   12     8   Padborg st - Schleswig
+  rail     0   22     0   Süderlügum - Toender st
+  rail    22    0    22   Toender [Grenze] - Toender st
+== friday: doubtful, 57
+  run apart beyond the shared part, not added to a trip put together: germany RJ (Ceske Drahy) Praha hl.n. 6:31 > Decin hl.n. 7:58 | germany RJ (DB Fernverkehr AG) Praha hl.n. 6:28 > København H 17:47
+  run apart beyond the shared part, not added to a trip put together: germany RJ (Ceske Drahy) Praha hl.n. 10:31 > Decin hl.n. 11:58 | germany RJ (DB Fernverkehr AG) Praha hl.n. 10:28 > København H 21:47
+  run apart beyond the shared part, not added to a trip put together: germany RJ (Ceske Drahy) Decin hl.n. 15:57 > Praha hl.n. 17:25 | germany RJ (DB Fernverkehr AG) København H 6:13 > Praha hl.n. 17:25
+  run apart beyond the shared part, not added to a trip put together: germany RJ (Ceske Drahy) Decin hl.n. 19:57 > Praha hl.n. 21:25 | germany RJ (DB Fernverkehr AG) København H 10:13 > Praha hl.n. 21:25
+  run apart beyond the shared part, not added to a trip put together: germany S2 (S-Bahn Hamburg) Hamburg, Bergedorf 12:06 > Hamburg, Hamburg-Altona 12:40 | germany RJ (DB Fernverkehr AG) Praha hl.n. 6:28 > København H 17:47
+  run apart beyond the shared part, not added to a trip put together: germany S2 (S-Bahn Hamburg) Aumühle 15:56 > Hamburg, Hamburg-Altona 16:40 | germany RJ (DB Fernverkehr AG) Praha hl.n. 10:28 > København H 21:47
+  run apart beyond the shared part, not added to a trip put together: germany ICE 11 (DB Fernverkehr AG) München Hbf 6:42 > S+U Gesundbrunnen Bhf (Berlin) 14:43 | germany RJ (DB Fernverkehr AG) Praha hl.n. 10:28 > København H 21:47
+  run apart beyond the shared part, not added to a trip put together: germany RB60 (trilex - Die Länderbahn GmbH DLB) Dresden Hauptbahnhof 8:53 > Görlitz Bahnhof 10:33 | germany RJ (DB Fernverkehr AG) Praha hl.n. 6:28 > København H 17:47
+  run apart beyond the shared part, not added to a trip put together: germany RB60 (trilex - Die Länderbahn GmbH DLB) Dresden Hauptbahnhof 12:53 > Görlitz Bahnhof 14:33 | germany RJ (DB Fernverkehr AG) Praha hl.n. 10:28 > København H 21:47
+  run apart beyond the shared part, not added to a trip put together: germany S2 (800469 DB Regio AG Südost) Dresden Flughafen 14:47 > Pirna Bahnhof 15:33 | germany RJ (DB Fernverkehr AG) København H 6:13 > Praha hl.n. 17:25
+  run apart beyond the shared part, not added to a trip put together: germany S2 (800469 DB Regio AG Südost) Dresden Flughafen 18:47 > Pirna Bahnhof 19:33 | germany RJ (DB Fernverkehr AG) København H 10:13 > Praha hl.n. 21:25
+  one shared stop only, not added to a trip put together: germany S5 (S-Bahn Hamburg) Hamburg, Neugraben 12:02 > Hamburg, Elbgaustraße 12:49 | germany RJ (DB Fernverkehr AG) Praha hl.n. 6:28 > København H 17:47
+  one shared stop only, not added to a trip put together: germany S5 (S-Bahn Hamburg) Hamburg, Neugraben 16:02 > Hamburg, Elbgaustraße 16:49 | germany RJ (DB Fernverkehr AG) Praha hl.n. 10:28 > København H 21:47
+  one shared stop only, not added to a trip put together: germany S3 (S-Bahn Hamburg) Hamburg, Neugraben 11:58 > Pinneberg 13:03 | germany RJ (DB Fernverkehr AG) Praha hl.n. 6:28 > København H 17:47
+  one shared stop only, not added to a trip put together: germany S3 (S-Bahn Hamburg) Hamburg, Neugraben 15:58 > Pinneberg 17:03 | germany RJ (DB Fernverkehr AG) Praha hl.n. 10:28 > København H 21:47
+  one shared stop only, not added to a trip put together: germany S1 (S-Bahn Hamburg) Hamburg, Blankenese 15:03 > Hamburg, Hasselbrook 15:37 | germany RJ (DB Fernverkehr AG) København H 10:13 > Praha hl.n. 21:25
+  one shared stop only, not added to a trip put together: germany S1 (S-Bahn Hamburg) Hamburg, Blankenese 11:07 > Hamburg, Hamburg Airport (Flughafen) 11:59 | germany RJ (DB Fernverkehr AG) København H 6:13 > Praha hl.n. 17:25
+  one shared stop only, not added to a trip put together: germany S1 (S-Bahn Hamburg) Hamburg, Blankenese 15:07 > Hamburg, Hamburg Airport (Flughafen) 15:59 | germany RJ (DB Fernverkehr AG) København H 10:13 > Praha hl.n. 21:25
+  one shared stop only, not added to a trip put together: germany S2 (S-Bahn Hamburg) Hamburg, Holstenstraße 15:22 > Hamburg, Bergedorf 15:51 | germany RJ (DB Fernverkehr AG) København H 10:13 > Praha hl.n. 21:25
+  one shared stop only, not added to a trip put together: germany S1 (S-Bahn Hamburg) Hamburg, Hamburg Airport (Flughafen) 12:04 > Hamburg, Blankenese 12:55 | germany RJ (DB Fernverkehr AG) Praha hl.n. 6:28 > København H 17:47
+  one shared stop only, not added to a trip put together: germany S1 (S-Bahn Hamburg) Hamburg, Hamburg Airport (Flughafen) 16:04 > Wedel 17:09 | germany RJ (DB Fernverkehr AG) Praha hl.n. 10:28 > København H 21:47
+  run apart beyond the shared part, not added to a trip put together: germany ICE 11 (DB Fernverkehr AG) Warnemünde 10:53 > München Hbf 21:15 | germany RJ (DB Fernverkehr AG) København H 6:13 > Praha hl.n. 17:25
+  600 s between, longer than a seam: germany RE4 (metronom) Bremen Hauptbahnhof 7:33 > Hamburg, Hamburg Hbf 8:45 | denmark ECE (DSB) Hamburg Hbf 8:55 > København H 13:47
+  180 s between, longer than a seam: germany RE4 (metronom) Bremen Hauptbahnhof 8:33 > Hamburg, Hamburg Hbf 9:45 | denmark 083 (Snälltåget AB) Hamburg Hbf 9:48 > Malmö C 15:50
+  480 s between, longer than a seam: germany RE4 (metronom) Bremen Hauptbahnhof 9:33 > Hamburg, Hamburg Hbf 10:45 | denmark ECE (DSB) Hamburg Hbf 10:53 > København H 15:47
+  480 s between, longer than a seam: germany RE4 (metronom) Bremen Hauptbahnhof 13:33 > Hamburg, Hamburg Hbf 14:45 | denmark ECE (DSB) Hamburg Hbf 14:53 > København H 19:47
+  300 s between, longer than a seam: germany RE4 (metronom) Bremen Hauptbahnhof 17:33 > Hamburg, Hamburg Hbf 18:45 | denmark ECE (DSB) Hamburg Hbf 18:50 > København H 23:47
+  600 s between, longer than a seam: germany RE1 (800155 DB Regio AG Nordost) Büchen, Büchen 9:06 > Hamburg, Hamburg Hbf 9:38 | denmark 083 (Snälltåget AB) Hamburg Hbf 9:48 > Malmö C 15:50
+  420 s between, longer than a seam: germany RB71 (Nordbahn Eisenbahngesellschaft) Wrist 8:53 > Hamburg, Hamburg Hbf 9:41 | denmark 083 (Snälltåget AB) Hamburg Hbf 9:48 > Malmö C 15:50
+  540 s between, longer than a seam: germany RB71 (Nordbahn Eisenbahngesellschaft) Wrist 17:53 > Hamburg, Hamburg Hbf 18:41 | denmark ECE (DSB) Hamburg Hbf 18:50 > København H 23:47
+  420 s between, longer than a seam: germany RB81 (800293 DB Regio AG Nord) Bargteheide 8:13 > Hamburg, Hamburg Hbf 8:48 | denmark ECE (DSB) Hamburg Hbf 8:55 > København H 13:47
+  300 s between, longer than a seam: germany RB81 (800293 DB Regio AG Nord) Bargteheide 10:16 > Hamburg, Hamburg Hbf 10:48 | denmark ECE (DSB) Hamburg Hbf 10:53 > København H 15:47
+  300 s between, longer than a seam: germany RB81 (800293 DB Regio AG Nord) Bargteheide 14:16 > Hamburg, Hamburg Hbf 14:48 | denmark ECE (DSB) Hamburg Hbf 14:53 > København H 19:47
+  120 s between, longer than a seam: germany RB81 (800293 DB Regio AG Nord) Bargteheide 18:16 > Hamburg, Hamburg Hbf 18:48 | denmark ECE (DSB) Hamburg Hbf 18:50 > København H 23:47
+  120 s between, longer than a seam: germany RE8 (800292 DB Regio AG Nord) Lübeck Hbf 8:09 > Hamburg, Hamburg Hbf 8:53 | denmark ECE (DSB) Hamburg Hbf 8:55 > København H 13:47
+  180 s between, longer than a seam: germany RE70 (800201 DB Regio AG Nord) Kiel Hauptbahnhof 7:36 > Hamburg, Hamburg Hbf 8:52 | denmark ECE (DSB) Hamburg Hbf 8:55 > København H 13:47
+  120 s between, longer than a seam: germany RE70 (800201 DB Regio AG Nord) Kiel Hauptbahnhof 9:37 > Hamburg, Hamburg Hbf 10:51 | denmark ECE (DSB) Hamburg Hbf 10:53 > København H 15:47
+  120 s between, longer than a seam: germany RE70 (800201 DB Regio AG Nord) Kiel Hauptbahnhof 13:37 > Hamburg, Hamburg Hbf 14:51 | denmark ECE (DSB) Hamburg Hbf 14:53 > København H 19:47
+  660 s between, longer than a seam: denmark ECE (DSB) København H 8:13 > Hamburg Hbf 13:04 | germany RE4 (metronom) Hamburg, Hamburg Hbf 13:15 > Bremen Hauptbahnhof 14:26
+  420 s between, longer than a seam: denmark ECE (DSB) København H 8:13 > Hamburg Hbf 13:04 | germany RB81 (800293 DB Regio AG Nord) Hamburg, Hamburg Hbf 13:11 > Bargteheide 13:42
+  240 s between, longer than a seam: denmark ECE (DSB) København H 8:13 > Hamburg Hbf 13:04 | germany RE70 (800201 DB Regio AG Nord) Hamburg, Hamburg Hbf 13:08 > Kiel Hauptbahnhof 14:21
+  120 s between, longer than a seam: denmark ECE (DSB) København H 8:13 > Hamburg Hbf 13:04 | germany RE8 (800292 DB Regio AG Nord) Hamburg, Hamburg Hbf 13:06 > Lübeck-Travemünde Strand 14:26
+  660 s between, longer than a seam: denmark ECE (DSB) København H 12:13 > Hamburg Hbf 17:04 | germany RE4 (metronom) Hamburg, Hamburg Hbf 17:15 > Bremen Hauptbahnhof 18:26
+  480 s between, longer than a seam: denmark ECE (DSB) København H 12:13 > Hamburg Hbf 17:04 | germany RB81 (800293 DB Regio AG Nord) Hamburg, Hamburg Hbf 17:12 > Bargteheide 17:47
+  240 s between, longer than a seam: denmark ECE (DSB) København H 12:13 > Hamburg Hbf 17:04 | germany RE70 (800201 DB Regio AG Nord) Hamburg, Hamburg Hbf 17:08 > Kiel Hauptbahnhof 18:21
+  120 s between, longer than a seam: denmark ECE (DSB) København H 12:13 > Hamburg Hbf 17:04 | germany RE8 (800292 DB Regio AG Nord) Hamburg, Hamburg Hbf 17:06 > Lübeck-Travemünde Strand 18:26
+  660 s between, longer than a seam: denmark ECE (DSB) København H 14:13 > Hamburg Hbf 19:04 | germany RE4 (metronom) Hamburg, Hamburg Hbf 19:15 > Bremen Hauptbahnhof 20:26
+  480 s between, longer than a seam: denmark ECE (DSB) København H 14:13 > Hamburg Hbf 19:04 | germany RB81 (800293 DB Regio AG Nord) Hamburg, Hamburg Hbf 19:12 > Bargteheide 19:43
+  240 s between, longer than a seam: denmark ECE (DSB) København H 14:13 > Hamburg Hbf 19:04 | germany RE70 (800201 DB Regio AG Nord) Hamburg, Hamburg Hbf 19:08 > Kiel Hauptbahnhof 20:21
+  120 s between, longer than a seam: denmark ECE (DSB) København H 14:13 > Hamburg Hbf 19:04 | germany RE8 (800292 DB Regio AG Nord) Hamburg, Hamburg Hbf 19:06 > Lübeck-Travemünde Strand 20:26
+  420 s between, longer than a seam: denmark ECE (DSB) København H 16:13 > Hamburg Hbf 21:04 | germany RB81 (800293 DB Regio AG Nord) Hamburg, Hamburg Hbf 21:11 > Ahrensburg 21:33
+  660 s between, longer than a seam: denmark ECE (DSB) København H 16:13 > Hamburg Hbf 21:04 | germany RE4 (metronom) Hamburg, Hamburg Hbf 21:15 > Bremen Hauptbahnhof 22:26
+  240 s between, longer than a seam: denmark ECE (DSB) København H 16:13 > Hamburg Hbf 21:04 | germany RE70 (800201 DB Regio AG Nord) Hamburg, Hamburg Hbf 21:08 > Kiel Hauptbahnhof 22:21
+  120 s between, longer than a seam: denmark ECE (DSB) København H 16:13 > Hamburg Hbf 21:04 | germany RE8 (800292 DB Regio AG Nord) Hamburg, Hamburg Hbf 21:06 > Lübeck-Travemünde Strand 22:26
+  other kind of train, 0 s between, not joined: germany RB81 (800293 DB Regio AG Nord) Bargteheide 9:16 > Hamburg, Hamburg Hbf 9:48 | denmark 083 (Snälltåget AB) Hamburg Hbf 9:48 > Malmö C 15:50
+  other kind of train, 0 s between, not joined: germany RE8 (800292 DB Regio AG Nord) Lübeck-Travemünde Strand 9:34 > Hamburg, Hamburg Hbf 10:53 | denmark ECE (DSB) Hamburg Hbf 10:53 > København H 15:47
+  other kind of train, 0 s between, not joined: germany RE8 (800292 DB Regio AG Nord) Lübeck-Travemünde Strand 13:34 > Hamburg, Hamburg Hbf 14:53 | denmark ECE (DSB) Hamburg Hbf 14:53 > København H 19:47
+== friday: 6 joined trips with 86 hops take the place of 21 trips of germany and 26 of denmark; 106 hops not covered; places where the joined trip changes station 0; 1,512 bytes
+
+== saturday: trips per border section, both directions (germany's feed, denmark's feed, joined)
+  bus      0   18    18   Flensburg - Padborg St. (togbus)
+  bus      0   22    22   Flensburg Am Lachsbach - Kruså Busstation
+  bus      6    0     6   Flensburg Bahnhof - Kolding bus station
+  bus      2    0     2   Flensburg Bahnhof - Sønderborg Rutebilstation
+  bus      5    0     5   Gedser (Ferry) Waypoint - Rostock Fährhafen (Ferry) Waypoint
+  bus      2    0     2   Hamburg, Hauptbahnhof/ZOB - Kolding bus station
+  bus      2    0     2   Kiel ZOB - Kolding bus station
+  bus     42    0    42   Krusau DK Abfahrt - Kupfermühle Grenze
+  bus     41    0    41   Krusau DK Ankunft - Kupfermühle Grenze
+  bus     15    0    15   Puttgarden (Ferry) Waypoint - Rødbyhavn (Ferry) Waypoint
+  rail    15    0    12   Flensburg [Grenze] - Padborg st
+  rail     0    1     1   Hamburg, Hamburg Hbf - Kolding st
+  rail     0   14    10   Padborg st - Schleswig
+  rail     0   16     0   Süderlügum - Toender st
+  rail    16    0    16   Toender [Grenze] - Toender st
+== saturday: doubtful, 58
+  run apart beyond the shared part, not added to a trip put together: germany RJ (Ceske Drahy) Praha hl.n. 6:31 > Decin hl.n. 7:58 | germany RJ (DB Fernverkehr AG) Praha hl.n. 6:28 > København H 17:47
+  run apart beyond the shared part, not added to a trip put together: germany RJ (Ceske Drahy) Praha hl.n. 10:31 > Decin hl.n. 11:58 | germany RJ (DB Fernverkehr AG) Praha hl.n. 10:28 > København H 21:47
+  run apart beyond the shared part, not added to a trip put together: germany RJ (Ceske Drahy) Decin hl.n. 15:57 > Praha hl.n. 17:25 | germany RJ (DB Fernverkehr AG) København H 6:13 > Praha hl.n. 17:25
+  run apart beyond the shared part, not added to a trip put together: germany RJ (Ceske Drahy) Decin hl.n. 19:57 > Praha hl.n. 21:25 | germany RJ (DB Fernverkehr AG) København H 10:13 > Praha hl.n. 21:25
+  run apart beyond the shared part, not added to a trip put together: germany S2 (S-Bahn Hamburg) Hamburg, Bergedorf 12:06 > Hamburg, Hamburg-Altona 12:40 | germany RJ (DB Fernverkehr AG) Praha hl.n. 6:28 > København H 17:47
+  run apart beyond the shared part, not added to a trip put together: germany S2 (S-Bahn Hamburg) Hamburg, Bergedorf 16:06 > Hamburg, Hamburg-Altona 16:40 | germany RJ (DB Fernverkehr AG) Praha hl.n. 10:28 > København H 21:47
+  run apart beyond the shared part, not added to a trip put together: germany ICE 11 (DB Fernverkehr AG) München Hbf 6:42 > S+U Gesundbrunnen Bhf (Berlin) 14:43 | germany RJ (DB Fernverkehr AG) Praha hl.n. 10:28 > København H 21:47
+  run apart beyond the shared part, not added to a trip put together: germany RB60 (trilex - Die Länderbahn GmbH DLB) Dresden Hauptbahnhof 8:53 > Görlitz Bahnhof 10:33 | germany RJ (DB Fernverkehr AG) Praha hl.n. 6:28 > København H 17:47
+  run apart beyond the shared part, not added to a trip put together: germany RB60 (trilex - Die Länderbahn GmbH DLB) Dresden Hauptbahnhof 12:53 > Görlitz Bahnhof 14:33 | germany RJ (DB Fernverkehr AG) Praha hl.n. 10:28 > København H 21:47
+  run apart beyond the shared part, not added to a trip put together: germany S2 (800469 DB Regio AG Südost) Dresden Flughafen 18:47 > Dresden Hauptbahnhof 19:08 | germany RJ (DB Fernverkehr AG) København H 10:13 > Praha hl.n. 21:25
+  run apart beyond the shared part, not added to a trip put together: germany S2 (800469 DB Regio AG Südost) Dresden Flughafen 14:47 > Pirna Bahnhof 15:33 | germany RJ (DB Fernverkehr AG) København H 6:13 > Praha hl.n. 17:25
+  one shared stop only, not added to a trip put together: germany S3 (S-Bahn Hamburg) Hamburg, Neugraben 15:58 > Hamburg, Elbgaustraße 16:51 | germany RJ (DB Fernverkehr AG) Praha hl.n. 10:28 > København H 21:47
+  one shared stop only, not added to a trip put together: germany S3 (S-Bahn Hamburg) Hamburg, Neugraben 11:58 > Pinneberg 13:03 | germany RJ (DB Fernverkehr AG) Praha hl.n. 6:28 > København H 17:47
+  one shared stop only, not added to a trip put together: germany S1 (S-Bahn Hamburg) Hamburg, Blankenese 11:07 > Hamburg, Hamburg Airport (Flughafen) 11:59 | germany RJ (DB Fernverkehr AG) København H 6:13 > Praha hl.n. 17:25
+  one shared stop only, not added to a trip put together: germany S1 (S-Bahn Hamburg) Hamburg, Blankenese 15:07 > Hamburg, Hamburg Airport (Flughafen) 15:59 | germany RJ (DB Fernverkehr AG) København H 10:13 > Praha hl.n. 21:25
+  one shared stop only, not added to a trip put together: germany S5 (S-Bahn Hamburg) Hamburg, Harburg Rathaus 12:09 > Hamburg, Elbgaustraße 12:49 | germany RJ (DB Fernverkehr AG) Praha hl.n. 6:28 > København H 17:47
+  one shared stop only, not added to a trip put together: germany S5 (S-Bahn Hamburg) Hamburg, Harburg Rathaus 16:09 > Hamburg, Elbgaustraße 16:49 | germany RJ (DB Fernverkehr AG) Praha hl.n. 10:28 > København H 21:47
+  run apart beyond the shared part, kept apart: germany ECE 75 (DB Fernverkehr AG) Hamburg, Hamburg Hbf 7:04 > Padborg st 8:53 | denmark ECE (DSB) Hamburg Hbf 6:50 > København H 11:47
+  one shared stop only, not added to a trip put together: germany S1 (S-Bahn Hamburg) Hamburg, Hamburg Airport (Flughafen) 12:04 > Hamburg, Blankenese 12:55 | germany RJ (DB Fernverkehr AG) Praha hl.n. 6:28 > København H 17:47
+  one shared stop only, not added to a trip put together: germany S1 (S-Bahn Hamburg) Hamburg, Hamburg Airport (Flughafen) 16:04 > Hamburg, Blankenese 16:55 | germany RJ (DB Fernverkehr AG) Praha hl.n. 10:28 > København H 21:47
+  run apart beyond the shared part, not added to a trip put together: germany ICE 11 (DB Fernverkehr AG) Warnemünde 10:53 > München Hbf 21:33 | germany RJ (DB Fernverkehr AG) København H 6:13 > Praha hl.n. 17:25
+  600 s between, longer than a seam: germany RE4 (metronom) Bremen Hauptbahnhof 7:33 > Hamburg, Hamburg Hbf 8:45 | denmark ECE (DSB) Hamburg Hbf 8:55 > København H 13:47
+  480 s between, longer than a seam: germany RE4 (metronom) Bremen Hauptbahnhof 9:33 > Hamburg, Hamburg Hbf 10:45 | denmark ECE (DSB) Hamburg Hbf 10:53 > København H 15:47
+  480 s between, longer than a seam: germany RE4 (metronom) Bremen Hauptbahnhof 13:33 > Hamburg, Hamburg Hbf 14:45 | denmark ECE (DSB) Hamburg Hbf 14:53 > København H 19:47
+  300 s between, longer than a seam: germany RE4 (metronom) Bremen Hauptbahnhof 17:33 > Hamburg, Hamburg Hbf 18:45 | denmark ECE (DSB) Hamburg Hbf 18:50 > København H 24:11
+  540 s between, longer than a seam: germany RB71 (Nordbahn Eisenbahngesellschaft) Wrist 5:53 > Hamburg, Hamburg Hbf 6:41 | denmark ECE (DSB) Hamburg Hbf 6:50 > København H 11:47
+  540 s between, longer than a seam: germany RB71 (Nordbahn Eisenbahngesellschaft) Wrist 17:53 > Hamburg, Hamburg Hbf 18:41 | denmark ECE (DSB) Hamburg Hbf 18:50 > København H 24:11
+  120 s between, longer than a seam: germany RB81 (800293 DB Regio AG Nord) Bargteheide 6:16 > Hamburg, Hamburg Hbf 6:48 | denmark ECE (DSB) Hamburg Hbf 6:50 > København H 11:47
+  420 s between, longer than a seam: germany RB81 (800293 DB Regio AG Nord) Bargteheide 8:16 > Hamburg, Hamburg Hbf 8:48 | denmark ECE (DSB) Hamburg Hbf 8:55 > København H 13:47
+  300 s between, longer than a seam: germany RB81 (800293 DB Regio AG Nord) Bargteheide 10:16 > Hamburg, Hamburg Hbf 10:48 | denmark ECE (DSB) Hamburg Hbf 10:53 > København H 15:47
+  300 s between, longer than a seam: germany RB81 (800293 DB Regio AG Nord) Bargteheide 14:16 > Hamburg, Hamburg Hbf 14:48 | denmark ECE (DSB) Hamburg Hbf 14:53 > København H 19:47
+  120 s between, longer than a seam: germany RB81 (800293 DB Regio AG Nord) Bargteheide 18:16 > Hamburg, Hamburg Hbf 18:48 | denmark ECE (DSB) Hamburg Hbf 18:50 > København H 24:11
+  120 s between, longer than a seam: germany RE8 (800292 DB Regio AG Nord) Lübeck-Travemünde Strand 7:34 > Hamburg, Hamburg Hbf 8:53 | denmark ECE (DSB) Hamburg Hbf 8:55 > København H 13:47
+  180 s between, longer than a seam: germany RE70 (800201 DB Regio AG Nord) Kiel Hauptbahnhof 7:36 > Hamburg, Hamburg Hbf 8:52 | denmark ECE (DSB) Hamburg Hbf 8:55 > København H 13:47
+  120 s between, longer than a seam: germany RE70 (800201 DB Regio AG Nord) Kiel Hauptbahnhof 9:37 > Hamburg, Hamburg Hbf 10:51 | denmark ECE (DSB) Hamburg Hbf 10:53 > København H 15:47
+  120 s between, longer than a seam: germany RE70 (800201 DB Regio AG Nord) Kiel Hauptbahnhof 13:37 > Hamburg, Hamburg Hbf 14:51 | denmark ECE (DSB) Hamburg Hbf 14:53 > København H 19:47
+  660 s between, longer than a seam: denmark ECE (DSB) København H 8:13 > Hamburg Hbf 13:04 | germany RE4 (metronom) Hamburg, Hamburg Hbf 13:15 > Bremen Hauptbahnhof 14:26
+  420 s between, longer than a seam: denmark ECE (DSB) København H 8:13 > Hamburg Hbf 13:04 | germany RB81 (800293 DB Regio AG Nord) Hamburg, Hamburg Hbf 13:11 > Bargteheide 13:42
+  240 s between, longer than a seam: denmark ECE (DSB) København H 8:13 > Hamburg Hbf 13:04 | germany RE70 (800201 DB Regio AG Nord) Hamburg, Hamburg Hbf 13:08 > Kiel Hauptbahnhof 14:21
+  120 s between, longer than a seam: denmark ECE (DSB) København H 8:13 > Hamburg Hbf 13:04 | germany RE8 (800292 DB Regio AG Nord) Hamburg, Hamburg Hbf 13:06 > Lübeck-Travemünde Strand 14:26
+  660 s between, longer than a seam: denmark ECE (DSB) København H 11:49 > Hamburg Hbf 17:04 | germany RE4 (metronom) Hamburg, Hamburg Hbf 17:15 > Bremen Hauptbahnhof 18:26
+  480 s between, longer than a seam: denmark ECE (DSB) København H 11:49 > Hamburg Hbf 17:04 | germany RB81 (800293 DB Regio AG Nord) Hamburg, Hamburg Hbf 17:12 > Bargteheide 17:43
+  240 s between, longer than a seam: denmark ECE (DSB) København H 11:49 > Hamburg Hbf 17:04 | germany RE70 (800201 DB Regio AG Nord) Hamburg, Hamburg Hbf 17:08 > Kiel Hauptbahnhof 18:21
+  120 s between, longer than a seam: denmark ECE (DSB) København H 11:49 > Hamburg Hbf 17:04 | germany RE8 (800292 DB Regio AG Nord) Hamburg, Hamburg Hbf 17:06 > Lübeck-Travemünde Strand 18:26
+  660 s between, longer than a seam: denmark ECE (DSB) København H 14:13 > Hamburg Hbf 19:04 | germany RE4 (metronom) Hamburg, Hamburg Hbf 19:15 > Bremen Hauptbahnhof 20:26
+  480 s between, longer than a seam: denmark ECE (DSB) København H 14:13 > Hamburg Hbf 19:04 | germany RB81 (800293 DB Regio AG Nord) Hamburg, Hamburg Hbf 19:12 > Bargteheide 19:43
+  240 s between, longer than a seam: denmark ECE (DSB) København H 14:13 > Hamburg Hbf 19:04 | germany RE70 (800201 DB Regio AG Nord) Hamburg, Hamburg Hbf 19:08 > Kiel Hauptbahnhof 20:21
+  120 s between, longer than a seam: denmark ECE (DSB) København H 14:13 > Hamburg Hbf 19:04 | germany RE8 (800292 DB Regio AG Nord) Hamburg, Hamburg Hbf 19:06 > Lübeck-Travemünde Strand 20:26
+  660 s between, longer than a seam: denmark ECE (DSB) København H 16:13 > Hamburg Hbf 21:04 | germany RE4 (metronom) Hamburg, Hamburg Hbf 21:15 > Bremen Hauptbahnhof 22:26
+  420 s between, longer than a seam: denmark ECE (DSB) København H 16:13 > Hamburg Hbf 21:04 | germany RB81 (800293 DB Regio AG Nord) Hamburg, Hamburg Hbf 21:11 > Bargteheide 21:42
+  240 s between, longer than a seam: denmark ECE (DSB) København H 16:13 > Hamburg Hbf 21:04 | germany RE70 (800201 DB Regio AG Nord) Hamburg, Hamburg Hbf 21:08 > Kiel Hauptbahnhof 22:21
+  120 s between, longer than a seam: denmark ECE (DSB) København H 16:13 > Hamburg Hbf 21:04 | germany RE8 (800292 DB Regio AG Nord) Hamburg, Hamburg Hbf 21:06 > Lübeck-Travemünde Strand 22:26
+  420 s between, longer than a seam: denmark ECE (DSB) København H 18:13 > Hamburg Hbf 23:04 | germany RB81 (800293 DB Regio AG Nord) Hamburg, Hamburg Hbf 23:11 > Bargteheide 23:42
+  240 s between, longer than a seam: denmark ECE (DSB) København H 18:13 > Hamburg Hbf 23:04 | germany RE70 (800201 DB Regio AG Nord) Hamburg, Hamburg Hbf 23:08 > Kiel Hauptbahnhof 24:21
+  120 s between, longer than a seam: denmark ECE (DSB) København H 18:13 > Hamburg Hbf 23:04 | germany RE8 (800292 DB Regio AG Nord) Hamburg, Hamburg Hbf 23:06 > Lübeck-Travemünde Strand 24:26
+  120 s between, longer than a seam: denmark ECE (DSB) København H 18:13 > Hamburg Hbf 23:04 | germany RE5 (DB Regio AG Nord) Hamburg, Hamburg Hbf 23:06 > Cuxhaven 24:50
+  other kind of train, 0 s between, not joined: germany RE8 (800292 DB Regio AG Nord) Lübeck-Travemünde Strand 9:34 > Hamburg, Hamburg Hbf 10:53 | denmark ECE (DSB) Hamburg Hbf 10:53 > København H 15:47
+  other kind of train, 0 s between, not joined: germany RE8 (800292 DB Regio AG Nord) Lübeck-Travemünde Strand 13:34 > Hamburg, Hamburg Hbf 14:53 | denmark ECE (DSB) Hamburg Hbf 14:53 > København H 19:47
+== saturday: 4 joined trips with 78 hops take the place of 21 trips of germany and 20 of denmark; 99 hops not covered; places where the joined trip changes station 0; 1,456 bytes
+
+== sunday: trips per border section, both directions (germany's feed, denmark's feed, joined)
+  bus      0   16    16   Flensburg - Padborg St. (togbus)
+  bus      0   14    14   Flensburg Am Lachsbach - Kruså Busstation
+  bus      6    0     6   Flensburg Bahnhof - Kolding bus station
+  bus      2    0     2   Flensburg Bahnhof - Sønderborg Rutebilstation
+  bus      5    0     5   Gedser (Ferry) Waypoint - Rostock Fährhafen (Ferry) Waypoint
+  bus      2    0     2   Hamburg, Hauptbahnhof/ZOB - Kolding bus station
+  bus      2    0     2   Kiel ZOB - Kolding bus station
+  bus     24    0    24   Krusau DK Abfahrt - Kupfermühle Grenze
+  bus     25    0    25   Krusau DK Ankunft - Kupfermühle Grenze
+  bus     15    0    15   Puttgarden (Ferry) Waypoint - Rødbyhavn (Ferry) Waypoint
+  rail    13    0    10   Flensburg [Grenze] - Padborg st
+  rail     0    1     1   Hamburg, Hamburg Hbf - Koebenhavn Syd
+  rail     0    1     1   Hamburg, Hamburg Hbf - Padborg st
+  rail     0   13     9   Padborg st - Schleswig
+  rail     0   14     0   Süderlügum - Toender st
+  rail    14    0    14   Toender [Grenze] - Toender st
+== sunday: doubtful, 58
+  run apart beyond the shared part, not added to a trip put together: germany RJ (Ceske Drahy) Praha hl.n. 6:31 > Decin hl.n. 7:58 | germany RJ (DB Fernverkehr AG) Praha hl.n. 6:28 > København H 17:47
+  run apart beyond the shared part, not added to a trip put together: germany RJ (Ceske Drahy) Praha hl.n. 10:31 > Decin hl.n. 11:58 | germany RJ (DB Fernverkehr AG) Praha hl.n. 10:28 > København H 21:47
+  run apart beyond the shared part, not added to a trip put together: germany RJ (Ceske Drahy) Decin hl.n. 15:57 > Praha hl.n. 17:25 | germany RJ (DB Fernverkehr AG) København H 6:13 > Praha hl.n. 17:25
+  run apart beyond the shared part, not added to a trip put together: germany RJ (Ceske Drahy) Decin hl.n. 19:57 > Praha hl.n. 21:25 | germany RJ (DB Fernverkehr AG) København H 10:13 > Praha hl.n. 21:25
+  run apart beyond the shared part, not added to a trip put together: germany S2 (S-Bahn Hamburg) Hamburg, Bergedorf 12:06 > Hamburg, Hamburg-Altona 12:40 | germany RJ (DB Fernverkehr AG) Praha hl.n. 6:28 > København H 17:47
+  run apart beyond the shared part, not added to a trip put together: germany S2 (S-Bahn Hamburg) Hamburg, Bergedorf 16:06 > Hamburg, Hamburg-Altona 16:40 | germany RJ (DB Fernverkehr AG) Praha hl.n. 10:28 > København H 21:47
+  run apart beyond the shared part, not added to a trip put together: germany ICE 11 (DB Fernverkehr AG) München Hbf 6:42 > S+U Gesundbrunnen Bhf (Berlin) 14:43 | germany RJ (DB Fernverkehr AG) Praha hl.n. 10:28 > København H 21:47
+  run apart beyond the shared part, not added to a trip put together: germany RB60 (trilex - Die Länderbahn GmbH DLB) Dresden Hauptbahnhof 8:53 > Görlitz Bahnhof 10:33 | germany RJ (DB Fernverkehr AG) Praha hl.n. 6:28 > København H 17:47
+  run apart beyond the shared part, not added to a trip put together: germany RB60 (trilex - Die Länderbahn GmbH DLB) Dresden Hauptbahnhof 12:53 > Görlitz Bahnhof 14:33 | germany RJ (DB Fernverkehr AG) Praha hl.n. 10:28 > København H 21:47
+  run apart beyond the shared part, not added to a trip put together: germany S2 (800469 DB Regio AG Südost) Dresden Flughafen 14:47 > Dresden Hauptbahnhof 15:08 | germany RJ (DB Fernverkehr AG) København H 6:13 > Praha hl.n. 17:25
+  run apart beyond the shared part, not added to a trip put together: germany S2 (800469 DB Regio AG Südost) Dresden Flughafen 18:47 > Dresden Hauptbahnhof 19:08 | germany RJ (DB Fernverkehr AG) København H 10:13 > Praha hl.n. 21:25
+  one shared stop only, not added to a trip put together: germany S3 (S-Bahn Hamburg) Hamburg, Neugraben 11:58 > Hamburg, Elbgaustraße 12:51 | germany RJ (DB Fernverkehr AG) Praha hl.n. 6:28 > København H 17:47
+  one shared stop only, not added to a trip put together: germany S3 (S-Bahn Hamburg) Hamburg, Neugraben 15:58 > Hamburg, Elbgaustraße 16:51 | germany RJ (DB Fernverkehr AG) Praha hl.n. 10:28 > København H 21:47
+  one shared stop only, not added to a trip put together: germany S1 (S-Bahn Hamburg) Hamburg, Blankenese 11:07 > Hamburg, Hamburg Airport (Flughafen) 11:59 | germany RJ (DB Fernverkehr AG) København H 6:13 > Praha hl.n. 17:25
+  one shared stop only, not added to a trip put together: germany S1 (S-Bahn Hamburg) Hamburg, Blankenese 15:07 > Hamburg, Hamburg Airport (Flughafen) 15:59 | germany RJ (DB Fernverkehr AG) København H 10:13 > Praha hl.n. 21:25
+  one shared stop only, not added to a trip put together: germany S5 (S-Bahn Hamburg) Hamburg, Harburg Rathaus 12:09 > Hamburg, Elbgaustraße 12:49 | germany RJ (DB Fernverkehr AG) Praha hl.n. 6:28 > København H 17:47
+  one shared stop only, not added to a trip put together: germany S5 (S-Bahn Hamburg) Hamburg, Harburg Rathaus 16:09 > Hamburg, Elbgaustraße 16:49 | germany RJ (DB Fernverkehr AG) Praha hl.n. 10:28 > København H 21:47
+  run apart beyond the shared part, kept apart: germany ECE 75 (DB Fernverkehr AG) Hamburg, Hamburg Hbf 7:04 > Padborg st 8:53 | denmark ECE (DSB) Hamburg Hbf 6:50 > København H 11:47
+  one shared stop only, not added to a trip put together: germany S1 (S-Bahn Hamburg) Hamburg, Hamburg Airport (Flughafen) 12:04 > Hamburg, Blankenese 12:55 | germany RJ (DB Fernverkehr AG) Praha hl.n. 6:28 > København H 17:47
+  one shared stop only, not added to a trip put together: germany S1 (S-Bahn Hamburg) Hamburg, Hamburg Airport (Flughafen) 16:04 > Hamburg, Blankenese 16:55 | germany RJ (DB Fernverkehr AG) Praha hl.n. 10:28 > København H 21:47
+  run apart beyond the shared part, not added to a trip put together: germany ICE 11 (DB Fernverkehr AG) Warnemünde 10:53 > München Hbf 21:33 | germany RJ (DB Fernverkehr AG) København H 6:13 > Praha hl.n. 17:25
+  600 s between, longer than a seam: germany RE4 (metronom) Bremen Hauptbahnhof 7:33 > Hamburg, Hamburg Hbf 8:45 | denmark ECE (DSB) Hamburg Hbf 8:55 > København H 13:47
+  480 s between, longer than a seam: germany RE4 (metronom) Bremen Hauptbahnhof 9:33 > Hamburg, Hamburg Hbf 10:45 | denmark ECE (DSB) Hamburg Hbf 10:53 > København H 15:47
+  480 s between, longer than a seam: germany RE4 (metronom) Bremen Hauptbahnhof 13:33 > Hamburg, Hamburg Hbf 14:45 | denmark ECE (DSB) Hamburg Hbf 14:53 > København H 19:47
+  300 s between, longer than a seam: germany RE4 (metronom) Bremen Hauptbahnhof 17:33 > Hamburg, Hamburg Hbf 18:45 | denmark ECE (DSB) Hamburg Hbf 18:50 > København H 24:22
+  540 s between, longer than a seam: germany RB71 (Nordbahn Eisenbahngesellschaft) Wrist 5:53 > Hamburg, Hamburg Hbf 6:41 | denmark ECE (DSB) Hamburg Hbf 6:50 > København H 11:47
+  540 s between, longer than a seam: germany RB71 (Nordbahn Eisenbahngesellschaft) Wrist 17:53 > Hamburg, Hamburg Hbf 18:41 | denmark ECE (DSB) Hamburg Hbf 18:50 > København H 24:22
+  120 s between, longer than a seam: germany RB81 (800293 DB Regio AG Nord) Bargteheide 6:16 > Hamburg, Hamburg Hbf 6:48 | denmark ECE (DSB) Hamburg Hbf 6:50 > København H 11:47
+  420 s between, longer than a seam: germany RB81 (800293 DB Regio AG Nord) Bargteheide 8:16 > Hamburg, Hamburg Hbf 8:48 | denmark ECE (DSB) Hamburg Hbf 8:55 > København H 13:47
+  300 s between, longer than a seam: germany RB81 (800293 DB Regio AG Nord) Bargteheide 10:16 > Hamburg, Hamburg Hbf 10:48 | denmark ECE (DSB) Hamburg Hbf 10:53 > København H 15:47
+  300 s between, longer than a seam: germany RB81 (800293 DB Regio AG Nord) Bargteheide 14:16 > Hamburg, Hamburg Hbf 14:48 | denmark ECE (DSB) Hamburg Hbf 14:53 > København H 19:47
+  120 s between, longer than a seam: germany RB81 (800293 DB Regio AG Nord) Bargteheide 18:16 > Hamburg, Hamburg Hbf 18:48 | denmark ECE (DSB) Hamburg Hbf 18:50 > København H 24:22
+  120 s between, longer than a seam: germany RE8 (800292 DB Regio AG Nord) Lübeck-Travemünde Strand 7:34 > Hamburg, Hamburg Hbf 8:53 | denmark ECE (DSB) Hamburg Hbf 8:55 > København H 13:47
+  180 s between, longer than a seam: germany RE70 (800201 DB Regio AG Nord) Kiel Hauptbahnhof 7:36 > Hamburg, Hamburg Hbf 8:52 | denmark ECE (DSB) Hamburg Hbf 8:55 > København H 13:47
+  120 s between, longer than a seam: germany RE70 (800201 DB Regio AG Nord) Kiel Hauptbahnhof 9:37 > Hamburg, Hamburg Hbf 10:51 | denmark ECE (DSB) Hamburg Hbf 10:53 > København H 15:47
+  120 s between, longer than a seam: germany RE70 (800201 DB Regio AG Nord) Kiel Hauptbahnhof 13:37 > Hamburg, Hamburg Hbf 14:51 | denmark ECE (DSB) Hamburg Hbf 14:53 > København H 19:47
+  660 s between, longer than a seam: denmark ECE (DSB) København H 8:13 > Hamburg Hbf 13:04 | germany RE4 (metronom) Hamburg, Hamburg Hbf 13:15 > Bremen Hauptbahnhof 14:26
+  420 s between, longer than a seam: denmark ECE (DSB) København H 8:13 > Hamburg Hbf 13:04 | germany RB81 (800293 DB Regio AG Nord) Hamburg, Hamburg Hbf 13:11 > Bargteheide 13:42
+  240 s between, longer than a seam: denmark ECE (DSB) København H 8:13 > Hamburg Hbf 13:04 | germany RE70 (800201 DB Regio AG Nord) Hamburg, Hamburg Hbf 13:08 > Kiel Hauptbahnhof 14:21
+  120 s between, longer than a seam: denmark ECE (DSB) København H 8:13 > Hamburg Hbf 13:04 | germany RE8 (800292 DB Regio AG Nord) Hamburg, Hamburg Hbf 13:06 > Lübeck-Travemünde Strand 14:26
+  660 s between, longer than a seam: denmark ECE (DSB) København H 11:49 > Hamburg Hbf 17:04 | germany RE4 (metronom) Hamburg, Hamburg Hbf 17:15 > Bremen Hauptbahnhof 18:26
+  480 s between, longer than a seam: denmark ECE (DSB) København H 11:49 > Hamburg Hbf 17:04 | germany RB81 (800293 DB Regio AG Nord) Hamburg, Hamburg Hbf 17:12 > Bargteheide 17:43
+  240 s between, longer than a seam: denmark ECE (DSB) København H 11:49 > Hamburg Hbf 17:04 | germany RE70 (800201 DB Regio AG Nord) Hamburg, Hamburg Hbf 17:08 > Kiel Hauptbahnhof 18:21
+  120 s between, longer than a seam: denmark ECE (DSB) København H 11:49 > Hamburg Hbf 17:04 | germany RE8 (800292 DB Regio AG Nord) Hamburg, Hamburg Hbf 17:06 > Lübeck-Travemünde Strand 18:26
+  660 s between, longer than a seam: denmark ECE (DSB) København H 14:13 > Hamburg Hbf 19:04 | germany RE4 (metronom) Hamburg, Hamburg Hbf 19:15 > Bremen Hauptbahnhof 20:26
+  480 s between, longer than a seam: denmark ECE (DSB) København H 14:13 > Hamburg Hbf 19:04 | germany RB81 (800293 DB Regio AG Nord) Hamburg, Hamburg Hbf 19:12 > Bargteheide 19:43
+  240 s between, longer than a seam: denmark ECE (DSB) København H 14:13 > Hamburg Hbf 19:04 | germany RE70 (800201 DB Regio AG Nord) Hamburg, Hamburg Hbf 19:08 > Kiel Hauptbahnhof 20:21
+  120 s between, longer than a seam: denmark ECE (DSB) København H 14:13 > Hamburg Hbf 19:04 | germany RE8 (800292 DB Regio AG Nord) Hamburg, Hamburg Hbf 19:06 > Lübeck-Travemünde Strand 20:26
+  660 s between, longer than a seam: denmark ECE (DSB) København H 16:13 > Hamburg Hbf 21:04 | germany RE4 (metronom) Hamburg, Hamburg Hbf 21:15 > Bremen Hauptbahnhof 22:26
+  420 s between, longer than a seam: denmark ECE (DSB) København H 16:13 > Hamburg Hbf 21:04 | germany RB81 (800293 DB Regio AG Nord) Hamburg, Hamburg Hbf 21:11 > Bargteheide 21:42
+  240 s between, longer than a seam: denmark ECE (DSB) København H 16:13 > Hamburg Hbf 21:04 | germany RE70 (800201 DB Regio AG Nord) Hamburg, Hamburg Hbf 21:08 > Kiel Hauptbahnhof 22:21
+  120 s between, longer than a seam: denmark ECE (DSB) København H 16:13 > Hamburg Hbf 21:04 | germany RE8 (800292 DB Regio AG Nord) Hamburg, Hamburg Hbf 21:06 > Lübeck-Travemünde Strand 22:26
+  660 s between, longer than a seam: denmark 083 (Snälltåget AB) Malmö C 15:55 > Hamburg Hbf 21:55 | germany RE8 (800292 DB Regio AG Nord) Hamburg, Hamburg Hbf 22:06 > Lübeck-Travemünde Strand 23:26
+  180 s between, longer than a seam: denmark 083 (Snälltåget AB) Malmö C 15:55 > Hamburg Hbf 21:55 | germany RB61 (Nordbahn Eisenbahngesellschaft) Hamburg, Hamburg Hbf 21:58 > Itzehoe 22:57
+  660 s between, longer than a seam: denmark 083 (Snälltåget AB) Malmö C 15:55 > Hamburg Hbf 21:55 | germany RE5 (DB Regio AG Nord) Hamburg, Hamburg Hbf 22:06 > Cuxhaven 23:50
+  other kind of train, 0 s between, not joined: germany RE8 (800292 DB Regio AG Nord) Lübeck-Travemünde Strand 9:34 > Hamburg, Hamburg Hbf 10:53 | denmark ECE (DSB) Hamburg Hbf 10:53 > København H 15:47
+  other kind of train, 0 s between, not joined: germany RE8 (800292 DB Regio AG Nord) Lübeck-Travemünde Strand 13:34 > Hamburg, Hamburg Hbf 14:53 | denmark ECE (DSB) Hamburg Hbf 14:53 > København H 19:47
+  other kind of train, 60 s between, not joined: denmark 083 (Snälltåget AB) Malmö C 15:55 > Hamburg Hbf 21:55 | germany RE3 (metronom) Hamburg, Hamburg Hbf 21:56 > Uelzen 22:57
+== sunday: 4 joined trips with 78 hops take the place of 20 trips of germany and 18 of denmark; 63 hops not covered; places where the joined trip changes station 0; 1,400 bytes

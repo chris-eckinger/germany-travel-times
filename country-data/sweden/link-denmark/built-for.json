@@ -1,20 +1,20 @@
 {
  "denmark": {
-  "stations": "f8479bdcae0209514b9abf359bd8ac01a81dfd7ddf8144f7e4d83d6e2981cfaf",
+  "stations": "b47702ce479597342c49be227f90f271b5849737eb28346b0cc3fa378de2a969",
   "days": {
-   "weekday": "f3a47cde2c",
-   "friday": "55158c5288",
-   "saturday": "69639fd5a3",
-   "sunday": "8c2efb4f4e"
+   "weekday": "c463bae52b",
+   "friday": "c33704bafa",
+   "saturday": "78dbebf0a5",
+   "sunday": "5a3d58b015"
   }
  },
  "sweden": {
-  "stations": "e6a02c0cf3fd20238394aeccfc2657c519088f9b07daf197f485103a9ba935f2",
+  "stations": "580ffad74c4d79804db8ad309ff464e00d1a143bace9335482b5330cdb099d38",
   "days": {
-   "weekday": "592e5cabbb",
-   "friday": "3b9eb41542",
-   "saturday": "4185ad079a",
-   "sunday": "f1bd9b2495"
+   "weekday": "abbf4e8738",
+   "friday": "89f25be08d",
+   "saturday": "5e86d39700",
+   "sunday": "41c5ca7ce5"
   }
  }
 }

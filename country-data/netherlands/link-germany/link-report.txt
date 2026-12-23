@@ -1,0 +1,1257 @@
+stations of germany within 500 m of one of netherlands: 846; of netherlands: 603
+  1009 m apart with the same name, taken for one if trips confirm it: Bruchmühlen | Bruchmühlen
+  706 m apart with the same name, taken for one if trips confirm it: Herford, Bahnhof/ZOB | Herford
+
+== weekday: trips touching the common stations: germany 97,449, netherlands 57,930
+  matched trips by line (germany, netherlands): trips, fewest shared stops, most stops of the shorter trip not shared, largest difference in seconds
+    one kept, bus 350 = 350: 137, 18, 0, 0
+    one kept, bus 44 = 44: 64, 27, 0, 60
+    one kept, bus 723 = 723: 21, 15, 0, 0
+    one kept, bus SB3 = SB3: 34, 11, 6, 180
+    one kept, bus SB46 = 46: 20, 11, 1, 180  *
+    one kept, bus SB58 = 58: 77, 10, 0, 120  *
+    one kept, rail ICE = ICE: 12, 6, 0, 0
+    one kept, rail ICE 47 = ICE: 2, 11, 1, 0  *
+    one kept, rail ICE 78 = ICE: 13, 7, 1, 120  *
+    one kept, rail NJ = Nightjet: 2, 6, 3, 300  *
+    one kept, rail RB56 = RB56: 32, 8, 0, 60
+    one kept, rail RB61 = RB61: 36, 4, 0, 60
+    one kept, rail RE18 = RE18: 63, 4, 1, 60
+    one kept, rail RE19 = RE19: 36, 9, 0, 60
+    put together, rail ICE 77 = ICE: 8, 5, 5, 0  *
+    put together, rail NJ = Nightjet: 3, 8, 2, 1380  *
+    repeats a part, dropped, rail ICE = ICE: 15, 3, 0, 0
+    repeats a part, dropped, rail ICE 77 = ICE: 4, 6, 1, 0  *
+    repeats a part, dropped, rail NJ = Nightjet: 2, 4, 1, 120  *
+    repeats a part, dropped, rail R = RE18: 34, 3, 1, 240  *
+  seams put together: 0
+  in both feeds, germany's kept: 274
+  in both feeds, netherlands's kept: 125
+  inside the other country and unknown to its own feed, dropped: 2
+  overlapping, put together: 161
+  repeats a part of a trip already matched, germany's dropped: 54
+  repeats a part of a trip already matched, netherlands's dropped: 1
+  dropped, because the country's own feed does not know them: 2
+       1  germany's feed, inside netherlands: bus 350 (Arriva NL)
+       1  netherlands's feed, inside germany: bus 58 (RRReis)
+  kept, though the other feed does not know them (the trip crosses the border): 633
+      62  netherlands's feed, partly inside germany: bus 47 (Arriva)
+      60  germany's feed, partly inside netherlands: bus 33 (Aachener Straßenbahn)
+      38  germany's feed, partly inside netherlands: rail RB64 (800363 DB Regio AG NRW)
+      36  germany's feed, partly inside netherlands: rail RB51 (800351 DB Regio AG NRW)
+      35  netherlands's feed, partly inside germany: bus 566 (RRReis)
+      34  germany's feed, partly inside netherlands: bus 54 (Aachener Straßenbahn)
+      34  germany's feed, partly inside netherlands: bus 74ALT (Aachener Straßenbahn)
+      34  netherlands's feed, partly inside germany: bus 9 (Arriva)
+      33  germany's feed, partly inside netherlands: bus C7 (VGM/VRL)
+      32  germany's feed, partly inside netherlands: bus 60 (Niederrheinische Verkehrsbetriebe AG)
+      32  netherlands's feed, partly inside germany: rail RE6 (Arriva)
+      27  germany's feed, partly inside netherlands: bus 34 (Aachener Straßenbahn)
+      26  netherlands's feed, partly inside germany: bus 6 (Arriva)
+      18  germany's feed, partly inside netherlands: bus 91 (Niederrheinische Verkehrsbetriebe AG)
+      16  germany's feed, partly inside netherlands: bus 38 (Verkehrsgemeinschaft Grafschaft Bentheim)
+      14  germany's feed, partly inside netherlands: bus 74 (Aachener Straßenbahn)
+      12  germany's feed, partly inside netherlands: bus T88 (VGM/VRL)
+      10  germany's feed, partly inside netherlands: bus T10 (VGM/VRL)
+       8  germany's feed, partly inside netherlands: bus R71 (VGM/VRL)
+       8  germany's feed, partly inside netherlands: bus B7 (VGM/VRL)
+       4  germany's feed, partly inside netherlands: bus 068 (Flixbus)
+       2  germany's feed, partly inside netherlands: bus N367 (Flixbus)
+       2  germany's feed, partly inside netherlands: bus N770 (Flixbus)
+       2  germany's feed, partly inside netherlands: bus 180 (Flixbus)
+       2  germany's feed, partly inside netherlands: bus 181 (Flixbus)
+       2  germany's feed, partly inside netherlands: bus N94 (Flixbus)
+       2  germany's feed, partly inside netherlands: bus N885 (Flixbus)
+       2  germany's feed, partly inside netherlands: bus 1924 (Flixbus)
+       2  germany's feed, partly inside netherlands: bus N1325 (Flixbus)
+       2  germany's feed, partly inside netherlands: bus N844 (Flixbus)
+       2  germany's feed, partly inside netherlands: rail ES (European Sleeper)
+       2  germany's feed, partly inside netherlands: bus N81 (Flixbus)
+       2  germany's feed, partly inside netherlands: bus 833 (Flixbus)
+       2  germany's feed, partly inside netherlands: bus N1367 (Flixbus)
+       2  germany's feed, partly inside netherlands: bus 380 (Flixbus)
+       2  germany's feed, partly inside netherlands: bus N1386 (Flixbus)
+       2  germany's feed, partly inside netherlands: bus N1361 (Flixbus)
+       2  germany's feed, partly inside netherlands: bus N1310 (Flixbus)
+       2  germany's feed, partly inside netherlands: bus N69 (Flixbus)
+       2  germany's feed, partly inside netherlands: bus N75 (Flixbus)
+
+== friday: trips touching the common stations: germany 99,228, netherlands 58,083
+  matched trips by line (germany, netherlands): trips, fewest shared stops, most stops of the shorter trip not shared, largest difference in seconds
+    one kept, bus 350 = 350: 137, 18, 0, 0
+    one kept, bus 44 = 44: 64, 27, 0, 60
+    one kept, bus 723 = 723: 21, 15, 0, 0
+    one kept, bus SB3 = SB3: 34, 11, 6, 180
+    one kept, bus SB46 = 46: 20, 11, 1, 180  *
+    one kept, bus SB58 = 58: 77, 10, 0, 120  *
+    one kept, rail ICE = ICE: 12, 6, 0, 0
+    one kept, rail ICE 47 = ICE: 2, 11, 1, 60  *
+    one kept, rail ICE 78 = ICE: 13, 6, 2, 480  *
+    one kept, rail NJ = Nightjet: 2, 6, 2, 240  *
+    one kept, rail RB56 = RB56: 34, 8, 0, 60
+    one kept, rail RB61 = RB61: 36, 5, 1, 60
+    one kept, rail RE18 = RE18: 63, 4, 1, 60
+    one kept, rail RE19 = RE19: 36, 9, 0, 60
+    put together, rail IC = Nightjet: 1, 10, 2, 0  *
+    put together, rail ICE 77 = ICE: 8, 5, 5, 0  *
+    put together, rail NJ = Nightjet: 1, 12, 2, 0  *
+    repeats a part, dropped, rail ICE = ICE: 15, 3, 0, 0
+    repeats a part, dropped, rail ICE 77 = ICE: 4, 6, 1, 0  *
+    repeats a part, dropped, rail NJ = Nightjet: 2, 4, 1, 120  *
+    repeats a part, dropped, rail R = RE18: 34, 3, 1, 240  *
+  seams put together: 0
+  in both feeds, germany's kept: 275
+  in both feeds, netherlands's kept: 121
+  inside the other country and unknown to its own feed, dropped: 3
+  overlapping, put together: 165
+  repeats a part of a trip already matched, germany's dropped: 54
+  repeats a part of a trip already matched, netherlands's dropped: 1
+  dropped, because the country's own feed does not know them: 3
+       2  netherlands's feed, inside germany: bus 58 (RRReis)
+       1  germany's feed, inside netherlands: bus 350 (Arriva NL)
+  kept, though the other feed does not know them (the trip crosses the border): 666
+      62  netherlands's feed, partly inside germany: bus 47 (Arriva)
+      60  germany's feed, partly inside netherlands: bus 33 (Aachener Straßenbahn)
+      38  germany's feed, partly inside netherlands: rail RB64 (800363 DB Regio AG NRW)
+      36  germany's feed, partly inside netherlands: rail RB51 (800351 DB Regio AG NRW)
+      35  netherlands's feed, partly inside germany: bus 566 (RRReis)
+      34  germany's feed, partly inside netherlands: bus 54 (Aachener Straßenbahn)
+      34  germany's feed, partly inside netherlands: bus 74ALT (Aachener Straßenbahn)
+      34  netherlands's feed, partly inside germany: bus 9 (Arriva)
+      33  germany's feed, partly inside netherlands: bus C7 (VGM/VRL)
+      32  germany's feed, partly inside netherlands: bus 60 (Niederrheinische Verkehrsbetriebe AG)
+      32  netherlands's feed, partly inside germany: rail RE6 (Arriva)
+      27  germany's feed, partly inside netherlands: bus 34 (Aachener Straßenbahn)
+      26  netherlands's feed, partly inside germany: bus 6 (Arriva)
+      18  germany's feed, partly inside netherlands: bus 91 (Niederrheinische Verkehrsbetriebe AG)
+      16  germany's feed, partly inside netherlands: bus 38 (Verkehrsgemeinschaft Grafschaft Bentheim)
+      14  germany's feed, partly inside netherlands: bus 74 (Aachener Straßenbahn)
+      12  germany's feed, partly inside netherlands: bus T88 (VGM/VRL)
+      10  germany's feed, partly inside netherlands: bus T10 (VGM/VRL)
+       8  germany's feed, partly inside netherlands: bus R71 (VGM/VRL)
+       8  germany's feed, partly inside netherlands: bus B7 (VGM/VRL)
+       6  germany's feed, partly inside netherlands: bus 380 (Flixbus)
+       4  germany's feed, partly inside netherlands: bus 056 (Flixbus)
+       4  germany's feed, partly inside netherlands: bus 068 (Flixbus)
+       4  germany's feed, partly inside netherlands: bus 075 (Flixbus)
+       2  germany's feed, partly inside netherlands: bus N367 (Flixbus)
+       2  germany's feed, partly inside netherlands: bus N770 (Flixbus)
+       2  germany's feed, partly inside netherlands: bus 180 (Flixbus)
+       2  germany's feed, partly inside netherlands: bus 181 (Flixbus)
+       2  germany's feed, partly inside netherlands: bus N846 (Flixbus)
+       2  germany's feed, partly inside netherlands: rail ES (European Sleeper)
+       2  germany's feed, partly inside netherlands: bus 007 (Flixbus)
+       2  germany's feed, partly inside netherlands: bus N94 (Flixbus)
+       2  germany's feed, partly inside netherlands: bus 037 (Flixbus)
+       2  germany's feed, partly inside netherlands: bus N93 (Flixbus)
+       2  germany's feed, partly inside netherlands: bus N885 (Flixbus)
+       2  germany's feed, partly inside netherlands: bus 1924 (Flixbus)
+       2  germany's feed, partly inside netherlands: bus N1325 (Flixbus)
+       2  germany's feed, partly inside netherlands: bus N844 (Flixbus)
+       2  germany's feed, partly inside netherlands: bus N81 (Flixbus)
+       2  germany's feed, partly inside netherlands: bus N818 (Flixbus)
+
+== saturday: trips touching the common stations: germany 76,426, netherlands 42,374
+  matched trips by line (germany, netherlands): trips, fewest shared stops, most stops of the shorter trip not shared, largest difference in seconds
+    one kept, bus 350 = 350: 117, 18, 0, 0
+    one kept, bus 44 = 44: 62, 9, 0, 60
+    one kept, bus 723 = 723: 19, 15, 0, 0
+    one kept, bus SB3 = SB3: 26, 15, 4, 180
+    one kept, bus SB46 = 46: 20, 11, 1, 180  *
+    one kept, bus SB58 = 58: 39, 18, 0, 30  *
+    one kept, rail ICE = ICE: 11, 6, 0, 0
+    one kept, rail ICE 47 = ICE: 2, 11, 1, 0  *
+    one kept, rail ICE 78 = ICE: 13, 4, 1, 120  *
+    one kept, rail NJ = Nightjet: 2, 6, 3, 120  *
+    one kept, rail RB56 = RB56: 30, 8, 0, 60
+    one kept, rail RB61 = RB61: 34, 6, 0, 60
+    one kept, rail RE18 = RE18: 61, 4, 1, 60
+    one kept, rail RE19 = RE19: 36, 9, 0, 60
+    one more piece, rail NJ = Nightjet: 1, 5, 8, 240  *
+    put together, rail IC = Nightjet: 1, 10, 2, 0  *
+    put together, rail ICE 77 = ICE: 7, 5, 5, 0  *
+    repeats a part, dropped, rail ICE = ICE: 15, 3, 0, 0
+    repeats a part, dropped, rail ICE 77 = ICE: 4, 6, 1, 0  *
+    repeats a part, dropped, rail NJ = Nightjet: 2, 4, 1, 120  *
+    repeats a part, dropped, rail R = RE18: 33, 3, 1, 120  *
+  seams put together: 0
+  in both feeds, germany's kept: 232
+  in both feeds, netherlands's kept: 117
+  inside the other country and unknown to its own feed, dropped: 1
+  one more piece of a train put together: 1
+  overlapping, put together: 131
+  repeats a part of a trip already matched, germany's dropped: 53
+  repeats a part of a trip already matched, netherlands's dropped: 1
+  dropped, because the country's own feed does not know them: 1
+       1  germany's feed, inside netherlands: bus 350 (Arriva NL)
+  kept, though the other feed does not know them (the trip crosses the border): 477
+      40  germany's feed, partly inside netherlands: rail RB64 (800363 DB Regio AG NRW)
+      39  germany's feed, partly inside netherlands: bus 33 (Aachener Straßenbahn)
+      36  germany's feed, partly inside netherlands: rail RB51 (800351 DB Regio AG NRW)
+      34  netherlands's feed, partly inside germany: bus 566 (RRReis)
+      32  netherlands's feed, partly inside germany: bus 47 (Arriva)
+      32  netherlands's feed, partly inside germany: rail RE6 (Arriva)
+      30  netherlands's feed, partly inside germany: bus 9 (Arriva)
+      26  germany's feed, partly inside netherlands: bus C7 (VGM/VRL)
+      21  germany's feed, partly inside netherlands: bus 34 (Aachener Straßenbahn)
+      14  germany's feed, partly inside netherlands: bus 60 (Niederrheinische Verkehrsbetriebe AG)
+      13  germany's feed, partly inside netherlands: bus 54 (Aachener Straßenbahn)
+      12  germany's feed, partly inside netherlands: bus 91 (Niederrheinische Verkehrsbetriebe AG)
+      12  germany's feed, partly inside netherlands: bus R71 (VGM/VRL)
+      10  germany's feed, partly inside netherlands: bus T88 (VGM/VRL)
+       8  germany's feed, partly inside netherlands: bus 74ALT (Aachener Straßenbahn)
+       7  germany's feed, partly inside netherlands: bus 74 (Aachener Straßenbahn)
+       7  germany's feed, partly inside netherlands: bus T55 (VGM/VRL)
+       6  germany's feed, partly inside netherlands: bus 380 (Flixbus)
+       6  germany's feed, partly inside netherlands: bus T10 (VGM/VRL)
+       4  germany's feed, partly inside netherlands: bus 056 (Flixbus)
+       4  germany's feed, partly inside netherlands: bus 068 (Flixbus)
+       4  germany's feed, partly inside netherlands: bus 075 (Flixbus)
+       2  germany's feed, partly inside netherlands: bus N367 (Flixbus)
+       2  germany's feed, partly inside netherlands: bus N770 (Flixbus)
+       2  germany's feed, partly inside netherlands: bus 180 (Flixbus)
+       2  germany's feed, partly inside netherlands: bus 181 (Flixbus)
+       2  germany's feed, partly inside netherlands: bus N846 (Flixbus)
+       2  germany's feed, partly inside netherlands: bus 007 (Flixbus)
+       2  germany's feed, partly inside netherlands: bus N94 (Flixbus)
+       2  germany's feed, partly inside netherlands: bus 037 (Flixbus)
+       2  germany's feed, partly inside netherlands: bus 027 (Flixbus)
+       2  germany's feed, partly inside netherlands: bus N93 (Flixbus)
+       2  germany's feed, partly inside netherlands: bus N885 (Flixbus)
+       2  germany's feed, partly inside netherlands: bus N1325 (Flixbus)
+       2  germany's feed, partly inside netherlands: bus N844 (Flixbus)
+       2  germany's feed, partly inside netherlands: bus N81 (Flixbus)
+       2  germany's feed, partly inside netherlands: bus N818 (Flixbus)
+       2  germany's feed, partly inside netherlands: bus 833 (Flixbus)
+       2  germany's feed, partly inside netherlands: bus 350 (Arriva NL)
+       2  germany's feed, partly inside netherlands: bus 841 (Flixbus)
+
+== sunday: trips touching the common stations: germany 56,849, netherlands 35,483
+  matched trips by line (germany, netherlands): trips, fewest shared stops, most stops of the shorter trip not shared, largest difference in seconds
+    one kept, bus 350 = 350: 108, 18, 0, 0
+    one kept, bus 44 = 44: 32, 9, 0, 60
+    one kept, bus SB3 = SB3: 24, 15, 4, 180
+    one kept, bus SB46 = 46: 20, 11, 1, 180  *
+    one kept, bus SB58 = 58: 32, 18, 0, 30  *
+    one kept, rail IC = Nightjet: 1, 13, 2, 0  *
+    one kept, rail ICE = ICE: 12, 6, 0, 0
+    one kept, rail ICE 47 = ICE: 2, 11, 1, 0  *
+    one kept, rail ICE 78 = ICE: 13, 4, 1, 120  *
+    one kept, rail NJ = Nightjet: 2, 6, 3, 120  *
+    one kept, rail RB56 = RB56: 27, 8, 0, 0
+    one kept, rail RB61 = RB61: 32, 4, 0, 60
+    one kept, rail RE18 = RE18: 49, 4, 1, 60
+    one kept, rail RE19 = RE19: 35, 9, 0, 60
+    put together, rail IC = Nightjet: 1, 7, 2, 0  *
+    put together, rail ICE 77 = ICE: 8, 5, 5, 0  *
+    repeats a part, dropped, rail ICE = ICE: 15, 3, 0, 0
+    repeats a part, dropped, rail ICE 77 = ICE: 4, 6, 1, 0  *
+    repeats a part, dropped, rail NJ = Nightjet: 2, 4, 1, 120  *
+    repeats a part, dropped, rail R = RE18: 32, 3, 1, 120  *
+  seams put together: 0
+  in both feeds, germany's kept: 197
+  in both feeds, netherlands's kept: 83
+  inside the other country and unknown to its own feed, dropped: 1
+  overlapping, put together: 118
+  repeats a part of a trip already matched, germany's dropped: 52
+  repeats a part of a trip already matched, netherlands's dropped: 1
+  dropped, because the country's own feed does not know them: 1
+       1  germany's feed, inside netherlands: bus 350 (Arriva NL)
+  kept, though the other feed does not know them (the trip crosses the border): 291
+      36  germany's feed, partly inside netherlands: rail RB64 (800363 DB Regio AG NRW)
+      32  germany's feed, partly inside netherlands: rail RB51 (800351 DB Regio AG NRW)
+      32  netherlands's feed, partly inside germany: bus 566 (RRReis)
+      30  netherlands's feed, partly inside germany: rail RE6 (Arriva)
+      28  netherlands's feed, partly inside germany: bus 47 (Arriva)
+      28  netherlands's feed, partly inside germany: bus 9 (Arriva)
+       6  germany's feed, partly inside netherlands: bus 380 (Flixbus)
+       4  germany's feed, partly inside netherlands: bus 74ALT (Aachener Straßenbahn)
+       4  germany's feed, partly inside netherlands: bus 74 (Aachener Straßenbahn)
+       4  germany's feed, partly inside netherlands: bus 056 (Flixbus)
+       4  germany's feed, partly inside netherlands: bus 068 (Flixbus)
+       4  germany's feed, partly inside netherlands: bus 075 (Flixbus)
+       2  germany's feed, partly inside netherlands: bus N367 (Flixbus)
+       2  germany's feed, partly inside netherlands: bus N770 (Flixbus)
+       2  germany's feed, partly inside netherlands: bus 180 (Flixbus)
+       2  germany's feed, partly inside netherlands: bus 181 (Flixbus)
+       2  germany's feed, partly inside netherlands: bus N846 (Flixbus)
+       2  germany's feed, partly inside netherlands: bus 007 (Flixbus)
+       2  germany's feed, partly inside netherlands: bus N94 (Flixbus)
+       2  germany's feed, partly inside netherlands: bus 037 (Flixbus)
+       2  germany's feed, partly inside netherlands: bus 027 (Flixbus)
+       2  germany's feed, partly inside netherlands: bus N93 (Flixbus)
+       2  germany's feed, partly inside netherlands: bus N885 (Flixbus)
+       2  germany's feed, partly inside netherlands: bus N1325 (Flixbus)
+       2  germany's feed, partly inside netherlands: bus N844 (Flixbus)
+       2  germany's feed, partly inside netherlands: rail ES (European Sleeper)
+       2  germany's feed, partly inside netherlands: bus N81 (Flixbus)
+       2  germany's feed, partly inside netherlands: bus N818 (Flixbus)
+       2  germany's feed, partly inside netherlands: bus 833 (Flixbus)
+       2  germany's feed, partly inside netherlands: bus 841 (Flixbus)
+       2  germany's feed, partly inside netherlands: bus N1367 (Flixbus)
+       2  germany's feed, partly inside netherlands: bus N131 (Flixbus)
+       2  germany's feed, partly inside netherlands: bus 231 (Flixbus)
+       2  germany's feed, partly inside netherlands: bus 1324 (Flixbus)
+       2  germany's feed, partly inside netherlands: bus N1386 (Flixbus)
+       2  germany's feed, partly inside netherlands: bus 268 (Flixbus)
+       2  germany's feed, partly inside netherlands: bus 023 (Flixbus)
+       2  germany's feed, partly inside netherlands: bus N1399 (Flixbus)
+       2  germany's feed, partly inside netherlands: bus N1361 (Flixbus)
+       2  germany's feed, partly inside netherlands: bus N1310 (Flixbus)
+
+seconds between the two halves at a seam: 
+  282 m apart with other names, kept as two stations: Kranenburg Frasselter Weg | Frasselt, Frasselter Weg (176 trips in common)
+  285 m apart with other names, kept as two stations: Kleve Kalkarer Straße | Kleve, Kle Bahnhof (225 trips in common)
+  288 m apart with other names, kept as two stations: Emmerich Derksen | Emmerich, Emm Bahnhof (198 trips in common)
+  307 m apart with other names, kept as two stations: Kerkrade, Locht Crombacherstraat | Kerkrade, Locht/Beitel (107 trips in common)
+  208 m apart with other names, kept as two stations: Kevelaer St.-Antonius-Kirche | Kevelaer, Bahnhof (80 trips in common)
+  28 m apart, kept as a station of its own beside Köln Messe/De Gl.11-12: Köln Messe/Deutz Bf | Köln Messe/Deutz
+
+the same station in both countries: 342
+   355 m  Kleve Donsbrüggen Heide  =  Donsbrüggen, Heide  (176 trips in common)
+   287 m  Jenbach  =  Jenbach  (4 trips in common)
+   233 m  Innsbruck Hbf  =  Innsbruck Hbf  (4 trips in common)
+   228 m  Emlichheim  =  Emlichheim  (123 trips in common)
+   198 m  Kranenburg Neu Nütterden  =  Nütterden, Neu Nütterden  (176 trips in common)
+   178 m  Kirchlengern Bahnhof/ZOB  =  Kirchlengern  (name and place)
+   154 m  Oberhausen Hbf  =  Oberhausen Hbf  (159 trips in common)
+   151 m  Ulm Hauptbahnhof  =  Ulm Hbf  (8 trips in common)
+   147 m  Apeldoorn  =  Apeldoorn, Station  (name and place)
+   143 m  Oldenzaal  =  Oldenzaal, Station  (name and place)
+   143 m  Heerlen  =  Heerlen  (name and place)
+   139 m  Selfkant, Tüddern Nahversorgung  =  Tüddern, Nahversorgung  (116 trips in common)
+   137 m  Aachen, Avantis DocMorris  =  Avantis, DocMorris  (name and place)
+   137 m  Arnhem Centraal  =  Arnhem Centraal  (247 trips in common)
+   136 m  Hauptbahnhof  =  Stuttgart Hbf  (8 trips in common)
+   129 m  Emmerich Elten Markt  =  Elten, Markt  (name and place)
+   118 m  Veldhausen  =  Veldhausen  (123 trips in common)
+   117 m  Millingen Gemeentehuis  =  Millingen, Gemeentehuis  (name and place)
+   115 m  Nürnberg Hbf  =  Nürnberg Hbf  (6 trips in common)
+   107 m  Brussels Airport - Zaventem  =  Brussels Airport-Zaventem  (name and place)
+   105 m  Nordhorn Bahnhof  =  Nordhorn  (123 trips in common)
+   103 m  Amsterdam Centraal  =  Amsterdam Centraal  (115 trips in common)
+   103 m  Eindhoven Centraal  =  Eindhoven, Centraal Station  (name and place)
+   102 m  S+U Berlin Hauptbahnhof  =  Berlin Hbf  (31 trips in common)
+   100 m  Breda central train station  =  Breda, Centraal Station  (name and place)
+    98 m  Arnhem Centraal  =  Arnhem, Centraal Station  (name and place)
+    96 m  Düsseldorf Hbf  =  Düsseldorf Hbf  (207 trips in common)
+    94 m  Rotterdam Zuidplein (Platform X)  =  Rotterdam, Zuidplein  (name and place)
+    94 m  Kerkrade, Centrum Station (Bus)  =  Kerkrade Centrum  (name and place)
+    93 m  Emmerich Praest Bahnhof  =  Praest  (143 trips in common)
+    92 m  Breda  =  Breda  (name and place)
+    92 m  Emmerich Geistmarkt  =  Emmerich, Geistmarkt  (198 trips in common)
+    92 m  Heerenveen (Station)  =  Heerenveen  (name and place)
+    92 m  Rosenheim  =  Rosenheim  (4 trips in common)
+    89 m  KLE Museum Kurhaus/Tiergarten  =  Kleve, Museum Kurhaus/Tiergarten  (176 trips in common)
+    89 m  München Hbf  =  München Hbf  (12 trips in common)
+    89 m  Maastricht, Station (Bus)  =  Maastricht  (name and place)
+    88 m  Aachen, Bushof  =  Aachen, Bushof  (216 trips in common)
+    87 m  Venlo  =  Venlo  (name and place)
+    87 m  Nijmegen Centraal Station  =  Nijmegen, Centraal Station  (238 trips in common)
+    87 m  Gulpen-Wittem, Gulpen Brouwerij  =  Gulpen, Markt  (name and place)
+    86 m  Quendorf Bahnhof  =  Quendorf  (113 trips in common)
+    86 m  Roermond (Station)  =  Roermond  (name and place)
+    85 m  Kranenburg Nütterden Siedlung  =  Nütterden, Siedlung  (176 trips in common)
+    85 m  OB Sterkrade Bf.  =  Oberhausen-Sterkrade  (143 trips in common)
+    83 m  Emmerich Bahnhof  =  Emmerich  (143 trips in common)
+    81 m  Rotterdam Centraal  =  Rotterdam Centraal  (name and place)
+    81 m  Aachen, Ponttor  =  Aachen, Ponttor  (216 trips in common)
+    81 m  Kleve Hoher Weg  =  Kleve, Hoherweg  (200 trips in common)
+    80 m  Kleve Gruftstraße  =  Kleve, Gruftstraße  (176 trips in common)
+    80 m  Aachen, Kaiserplatz  =  Aachen, Kaiserplatz  (136 trips in common)
+    80 m  Kevelaer Irrland  =  Kevelaer, Irrland  (80 trips in common)
+    79 m  Maastricht, Station (Bus)  =  Maastricht, Station Maastricht  (479 trips in common)
+    79 m  Kerkrade, Locht Crombacherstraat  =  Kerkrade, Crombacherstraat  (107 trips in common)
+    78 m  Kevelaer Solegarten St. Jakob  =  Kevelaer, Solegarten St. Jakob  (80 trips in common)
+    76 m  Eindhoven Centraal  =  Eindhoven Centraal  (name and place)
+    76 m  Amsterdam Bijlmer Arena  =  Amsterdam, Station Bijlmer ArenA  (name and place)
+    75 m  Amsterdam Central Station (Bus stop H)  =  Amsterdam, Centraal Station  (name and place)
+    74 m  Osnabrück Hbf  =  Osnabrück Hbf  (151 trips in common)
+    71 m  Bruxelles Midi  =  Brussel-Zuid  (name and place)
+    69 m  Den Haag HS  =  Den Haag HS  (name and place)
+    67 m  Rheine, Bahnhof  =  Rheine  (185 trips in common)
+    66 m  Bad Bentheim Bahnhof  =  Bad Bentheim  (298 trips in common)
+    66 m  Landgraaf, Mondo Verde  =  Landgraaf, Mondo Verde  (61 trips in common)
+    65 m  Nijmegen Station Heyendaal  =  Nijmegen Heyendaal  (name and place)
+    65 m  Gangelt, Hastenrather Straße  =  Gangelt, Hastenrather Strasse  (118 trips in common)
+    63 m  Deventer  =  Deventer, Station  (name and place)
+    62 m  Wesel Bahnhof  =  Wesel  (143 trips in common)
+    62 m  Liège-Guillemins  =  Liège-Guillemins  (133 trips in common)
+    58 m  Kleve Schützenhaus  =  Kleve, Schützenhaus  (176 trips in common)
+    58 m  Freiburg Hauptbahnhof  =  Freiburg (Breisgau) Hbf  (name and place)
+    56 m  Wien Hbf  =  Wien Hbf  (4 trips in common)
+    56 m  Kleve Schulstraße  =  Kleve, Schulstraße  (200 trips in common)
+    53 m  Kleve Euregio  =  Kleve, Euregio  (200 trips in common)
+    52 m  Duisburg Hbf  =  Duisburg Hbf  (210 trips in common)
+    51 m  Geilenkirchen, Bahnhof (Bus)  =  Geilenkirchen, Bahnhof  (116 trips in common)
+    51 m  Karlsruhe Hauptbahnhof  =  Karlsruhe Hbf  (name and place)
+    50 m  Deventer  =  Deventer  (47 trips in common)
+    50 m  Aachen, Hbf  =  Aachen Hbf  (236 trips in common)
+    50 m  Aachen, Elisenbrunnen  =  Aachen, Elisenbrunnen  (475 trips in common)
+    50 m  Amersfoort Centraal  =  Amersfoort, Centraal Station  (name and place)
+    50 m  Glanerbrug  =  Glanerbrug, Station  (name and place)
+    49 m  Coevorden  =  Coevorden  (123 trips in common)
+    49 m  Kranenburg Bürgermeisteramt  =  Kranenburg, Burgermeisteramt  (89 trips in common)
+    49 m  Aachen, Richterich Vetschauer Weg  =  Richterich, Vetschauer Weg  (109 trips in common)
+    49 m  Kleve Brückenkopf Links  =  Kleve, Brückenkopf links  (198 trips in common)
+    49 m  Kranenburg(Nd'rhein) Landesgrenze  =  Wyler, Landesgrenze  (158 trips in common)
+    48 m  Braunschweig, Hauptbahnhof  =  Braunschweig Hbf  (name and place)
+    48 m  Arnhem Central Station (Sonsbeekzijde)  =  Arnhem, Centraal Stat.(Sonsbeek)  (name and place)
+    48 m  Selfkant, Tüddern Apotheke  =  Tüddern, Apotheke  (116 trips in common)
+    48 m  Heerlen, Theater  =  Heerlen, Theater  (214 trips in common)
+    48 m  Kranenburg Nütterden Kirche  =  Nütterden, Kirche  (176 trips in common)
+    47 m  Emmerich Elten Neustadt  =  Elten, Neustadt  (name and place)
+    47 m  Roosendaal  =  Roosendaal, Station  (name and place)
+    46 m  De Efteling (Kaatsheuvel)  =  Kaatsheuvel, Efteling  (name and place)
+    46 m  Kerkrade, Eygelshoven Station (Bus)  =  Eygelshoven, Station Eygelshoven  (61 trips in common)
+    46 m  Kleve Koekkoek-Platz  =  Kleve, Koekkoekplatz  (176 trips in common)
+    45 m  Emmerich Amtsgericht  =  Emmerich, Amtsgericht  (48 trips in common)
+    45 m  Kufstein  =  Kufstein  (8 trips in common)
+    45 m  Weener Bahnhof  =  Weener  (name and place)
+    45 m  Geilenkirchen, Markt  =  Geilenkirchen, Markt  (57 trips in common)
+    44 m  Vaals, Lemiers Mamelis  =  Vijlen, Mamelis  (488 trips in common)
+    44 m  Basel SBB  =  Basel SBB  (name and place)
+    44 m  Herzogenrath, Wiesenstraße  =  Herzogenrath, Wiesenstrasse  (name and place)
+    44 m  Mainz, Hauptbahnhof  =  Mainz Hbf  (12 trips in common)
+    43 m  Paris Nord  =  Paris-Nord  (name and place)
+    43 m  Sittard-Geleen, Sittard Station  =  Sittard, Station Sittard  (116 trips in common)
+    43 m  Baden-Baden  =  Baden-Baden  (name and place)
+    42 m  Kerkrade, Einderstraat  =  Kerkrade, Einderstraat  (name and place)
+    42 m  Nijmegen Terwindtstraat  =  Nijmegen, Terwindtstraat  (79 trips in common)
+    42 m  Aachen, Schanz (Vaalser Straße)  =  Aachen, Schanz  (235 trips in common)
+    42 m  Enschede (central station)  =  Enschede, Centraal Station  (name and place)
+    41 m  Kerkrade, Bleijerheide Dr. Ackensplein  =  Kerkrade, Dr. Ackensplein  (name and place)
+    40 m  Oldenzaal  =  Oldenzaal  (138 trips in common)
+    40 m  Frankfurt (Main) Flughafen Fernbahnhof  =  Frankfurt Flughafen Fernb  (69 trips in common)
+    39 m  Goch Hülm Schule  =  Goch, Hülm Schule  (80 trips in common)
+    39 m  Antwerpen Centraal  =  Antwerpen-Centraal  (name and place)
+    39 m  Bruxelles-Nord  =  Brussel-Noord  (name and place)
+    39 m  Goch Steintor  =  Goch, Steintor  (40 trips in common)
+    38 m  Hilversum  =  Hilversum  (47 trips in common)
+    38 m  Roosendaal  =  Roosendaal  (name and place)
+    38 m  Kerkrade, Eygelshoven Waubacherweg  =  Eygelshoven, Waubacherweg  (61 trips in common)
+    37 m  Herzogenrath, Burgstraße  =  Herzogenrath, Burgstrasse  (name and place)
+    37 m  Nijmegen Spinozagebouw  =  Nijmegen, Spinozagebouw  (40 trips in common)
+    37 m  Emmerich Goebelstraße  =  Emmerich, Goebelstraße  (48 trips in common)
+    37 m  Zevenaar  =  Zevenaar  (111 trips in common)
+    36 m  Eijsden-Margraten, Cadier en Keer Blankenberg  =  Cadier en Keer, Blankenberg  (479 trips in common)
+    36 m  Kerkrade, Bleijerheide Grens  =  Kerkrade, Grens  (name and place)
+    36 m  Emmerich Brückenkopf Rechts  =  Emmerich, Brückenkopf rechts  (198 trips in common)
+    35 m  Sittard-Geleen, Sittard Odasingel  =  Sittard, Odasingel  (116 trips in common)
+    35 m  Wörgl Hbf  =  Wörgl Hbf  (4 trips in common)
+    35 m  Kleve Hochschule  =  Kleve, Hochschule  (200 trips in common)
+    34 m  Aachen, Richterich Gierstraße  =  Richterich, Gierstrasse  (107 trips in common)
+    34 m  Vaals, Lemiers Benedictusberg  =  Nijswiller, Benedictusberg  (488 trips in common)
+    34 m  Hengelo  =  Hengelo  (232 trips in common)
+    34 m  Leeuwarden  =  Leeuwarden, Busstation  (name and place)
+    32 m  Gulpen-Wittem, Wittem Sinselbeek  =  Wittem, Sinselbeek  (488 trips in common)
+    32 m  Landgraaf, Ubach over Worms Europaweg Zuid  =  Ubach over Worms, Europaweg Zuid  (122 trips in common)
+    32 m  S Spandau Bhf (Berlin)  =  Berlin-Spandau  (31 trips in common)
+    32 m  Kranenburg(Nd'rhein) Bomshof  =  Nütterden, Bomshof  (176 trips in common)
+    32 m  Passau Hbf  =  Passau Hbf  (5 trips in common)
+    32 m  Bielefeld Hbf  =  Bielefeld Hbf  (132 trips in common)
+    32 m  Weeze Airport Terminal 1  =  Weeze, Airport Terminal 1  (80 trips in common)
+    30 m  Kranenburg Wyler Schulweg  =  Wyler, Schulweg  (10 trips in common)
+    29 m  Heerenveen (Station)  =  Heerenveen, Busstation  (name and place)
+    29 m  Koblenz Hauptbahnhof  =  Koblenz Hbf  (13 trips in common)
+    29 m  Heerlen, Welten Hogeschool Zuyd  =  Heerlen, Zuyd Hogeschool  (214 trips in common)
+    29 m  Maastricht, Heer Akersteenweg  =  Maastricht, Akersteenweg  (479 trips in common)
+    29 m  Siegburg Bf  =  Siegburg/Bonn  (58 trips in common)
+    28 m  Emmerich Realschule  =  Emmerich, Realschule  (24 trips in common)
+    28 m  Landgraaf, Rimburg Broekhuizenstraat  =  Rimburg, Broekhuizenstraat  (61 trips in common)
+    28 m  Gulpen-Wittem, Gulpen Busstation  =  Gulpen, Busstation  (499 trips in common)
+    28 m  Geilenkirchen, Bauchem Gutenbergstraße  =  Bauchem, Gutenbergstrasse  (116 trips in common)
+    27 m  Regensburg Hbf  =  Regensburg Hbf  (name and place)
+    27 m  Hannover Hauptbahnhof  =  Hannover Hbf  (16 trips in common)
+    27 m  Goch Bahnhof  =  Goch, Bahnhof  (80 trips in common)
+    27 m  Gulpen-Wittem, Gulpen Slenakerweg  =  Gulpen, Slenakerweg  (479 trips in common)
+    27 m  Frankfurt (Main) Südbahnhof  =  Frankfurt (Main) Süd  (name and place)
+    27 m  Würzburg Hbf  =  Würzburg Hbf  (name and place)
+    27 m  Kleve Donsbrüggen Kirche  =  Donsbrüggen, Kirche  (176 trips in common)
+    26 m  Heerlen, Station  =  Heerlen, Station Heerlen  (214 trips in common)
+    26 m  Herzogenrath, Aachener Straße  =  Herzogenrath, Aachenerstrasse  (name and place)
+    26 m  Emmerich Stadttheater  =  Emmerich, Stadttheater  (24 trips in common)
+    26 m  Kevelaer Bahnhof  =  Kevelaer, Bahnhof  (name and place)
+    26 m  Heerlen, Welten De Thun  =  Heerlen, De Thun  (214 trips in common)
+    26 m  Vaals, Lemiers  =  Lemiers, Lemiers  (488 trips in common)
+    26 m  Leer(Ostfriesl)  =  Leer (Ostfriesl)  (name and place)
+    26 m  Frankfurt (Main) Flughafen Regionalbahnhof  =  Frankfurt Flugh. Regiobf.  (name and place)
+    25 m  Gangelt, Stahe Krings  =  Stahe, Krings  (59 trips in common)
+    25 m  Maastricht, Wilhelminasingel  =  Maastricht, Wilhelminasingel  (479 trips in common)
+    25 m  Eygelshoven Markt  =  Eygelshoven Markt  (235 trips in common)
+    25 m  Winterswijk, Kloetenseweg  =  Winterswijk, Kloetenseweg  (name and place)
+    25 m  Coevorden  =  Coevorden, Station  (name and place)
+    25 m  Aachen, Driescher Gässchen (RWTH Aachen)  =  Aachen, Driescher Gässchen  (216 trips in common)
+    25 m  Gulpen-Wittem, Nijswiller Rijksweg/Provincialeweg  =  Nijswiller, Rijksweg/Prov. Weg  (488 trips in common)
+    25 m  Neuenhaus Bahnhof  =  Neuenhaus  (123 trips in common)
+    24 m  Utrecht Leidsche Rijn Centrum  =  Utrecht, Station Leidsche Rijn  (name and place)
+    24 m  Vaals, Lemierserberg  =  Lemiers, Lemierserberg  (488 trips in common)
+    24 m  Laarwald  =  Laarwald  (123 trips in common)
+    24 m  Wels Hbf  =  Wels Hbf  (4 trips in common)
+    24 m  Kerkrade, Busstation  =  Kerkrade, Busstation  (name and place)
+    23 m  Aachen, Schanz (Jakobstraße)  =  Aachen, Schanz  (240 trips in common)
+    23 m  Geilenkirchen, Haihover Straße  =  Geilenkirchen, Haihover Strasse  (59 trips in common)
+    23 m  Herzogenrath  =  Herzogenrath, Bahnhof  (name and place)
+    23 m  Gulpen-Wittem, Wittem Nijswiller  =  Nijswiller, Nijswiller  (488 trips in common)
+    23 m  Winterswijk, Centrum  =  Winterswijk, Centrum  (name and place)
+    22 m  Vaals, Maastrichterlaan/Bosstraat  =  Vaals, Maastrichterlaan/Bosstraat  (243 trips in common)
+    22 m  Enschede  =  Enschede  (name and place)
+    21 m  Vaals, Busstation  =  Vaals, Busstation  (248 trips in common)
+    21 m  Kerkrade, Eygelshoven Centrum (Bus)  =  Eygelshoven, Centrum  (61 trips in common)
+    21 m  Heerlen, Peschstraat  =  Heerlen, Peschstraat  (214 trips in common)
+    21 m  Nijmegen Radboudumc  =  Nijmegen, Radboud UMC  (name and place)
+    21 m  Selfkant, Tüddern Am Höfgen  =  Tüddern, Am Höfgen  (116 trips in common)
+    21 m  Bünde, Bahnhof/ZOB  =  Bünde (Westf)  (149 trips in common)
+    20 m  Kerkrade, Bleijerheide Pricksteenweg  =  Kerkrade, Pricksteenweg  (name and place)
+    20 m  Aachen, Horbach Linde  =  Horbach, Linde  (216 trips in common)
+    20 m  Nijmegen Radboudumc  =  Nijmegen, Radboudumc  (40 trips in common)
+    20 m  Nijmegen HAN  =  Nijmegen, HAN  (40 trips in common)
+    20 m  Sittard-Geleen, Sittard Parallelweg  =  Sittard, Parallelweg  (116 trips in common)
+    19 m  Kleve Überhorsthof  =  Kleve, Überhorsthof  (198 trips in common)
+    19 m  Heerlen, Heerlerbaan Rukker  =  Heerlen, Rukker  (214 trips in common)
+    19 m  Denekamp Churchillstraat  =  Denekamp, Churchillstraat  (name and place)
+    19 m  Gulpen-Wittem, Wittem Wahlwiller  =  Wahlwiller, Wahlwiller  (488 trips in common)
+    18 m  Heerlen, Welten Benzenrade  =  Heerlen, Benzenrade  (214 trips in common)
+    18 m  Eijsden-Margraten, Cadier en Keer Vendelstraat  =  Cadier en Keer, Vendelstraat  (479 trips in common)
+    18 m  Kranenburg Wyler Grenzweg  =  Wyler, Grenzweg  (168 trips in common)
+    18 m  Bielefeld, Brake Bahnhof  =  Brake (b Bielefeld)  (name and place)
+    18 m  Wien Meidling  =  Wien Meidling  (4 trips in common)
+    18 m  Nijmegen Huygensgebouw  =  Nijmegen, Huygensgebouw  (80 trips in common)
+    18 m  Hauptbahnhof, Aachen  =  Aachen, Hauptbahnhof  (name and place)
+    18 m  Dinxperlo, Weg n.d. Heurne  =  Dinxperlo, Weg naar De Heurne  (name and place)
+    17 m  Vise  =  Vise  (133 trips in common)
+    17 m  Kranenburg Tütthees  =  Kranenburg, Tütthees  (176 trips in common)
+    17 m  Kranenburg(Nd'rhein) Hülsmann  =  Wyler, Hulsmann  (158 trips in common)
+    17 m  Winterswijk, Pelkwijk  =  Winterswijk, Pelkwijk  (name and place)
+    17 m  Kranenburg(Nd'rhein) Feuerwehr  =  Kranenburg, Feuerwehr  (172 trips in common)
+    17 m  Heerlen, Welten Mondriaan  =  Heerlen, Mondriaan  (214 trips in common)
+    16 m  Selfkant, Süsterseel Dorfplatz  =  Süsterseel, Dorfplatz  (61 trips in common)
+    16 m  Maastricht, Bonnefantenmuseum  =  Maastricht, Bonnefantenmuseum  (479 trips in common)
+    16 m  Goch Markt  =  Goch, Markt  (40 trips in common)
+    16 m  Herzogenrath  =  Herzogenrath  (236 trips in common)
+    16 m  Heerlen, Avantis Business Center  =  Avantis, Avantis Business Center  (name and place)
+    16 m  Maastricht, Centre Ceramique  =  Maastricht, Centre Céramique  (479 trips in common)
+    15 m  Selfkant, Höngen Schule  =  Höngen, Schule  (name and place)
+    15 m  Kranenburg Richtersgut  =  Kranenburg, Richtersgut  (168 trips in common)
+    15 m  Apeldoorn  =  Apeldoorn  (47 trips in common)
+    15 m  Maastricht, Heer Oude Molenweg  =  Maastricht, Oude Molenweg  (479 trips in common)
+    15 m  Köln Hbf  =  Köln Hbf  (71 trips in common)
+    15 m  Kranenburg Einkaufszentrum  =  Kranenburg, Einkaufszentrum  (172 trips in common)
+    15 m  Heerlen, Heerlerbaan Kerk  =  Heerlen, Heerlerbaan/Kerk  (214 trips in common)
+    14 m  Nijmegen Erasmusgebouw  =  Nijmegen, Erasmusgebouw  (40 trips in common)
+    14 m  Weeze Wemb Kirche  =  Weeze, Wemb Kirche  (80 trips in common)
+    14 m  Bonn Beuel Bf  =  Bonn-Beuel  (4 trips in common)
+    14 m  Heerlen, Welten Prof. Lambertstraat  =  Heerlen, Prof. Lambertstraat  (214 trips in common)
+    14 m  St.Pölten Hbf  =  St.Pölten Hbf  (4 trips in common)
+    14 m  Mannheim, Hauptbahnhof  =  Mannheim Hbf  (11 trips in common)
+    14 m  Übach-Palenberg, Bahnhof (Bus)  =  Duitsland, Palenberg Bahnhof  (58 trips in common)
+    14 m  Kerkrade, Parkstad Stadion  =  Kerkrade, Parkstad Stadion  (214 trips in common)
+    13 m  Kranenburg(Nd'rhein) Altes Zollamt  =  Wyler, Altes Zollamt  (168 trips in common)
+    13 m  Heerlen, Heerlerbaan Bautscherweg  =  Heerlen, Bautscherweg  (214 trips in common)
+    13 m  Vaals, Lemiers A je Striekiezer  =  Lemiers, A je Striekiezer  (488 trips in common)
+    13 m  Vaals, Lemiers Rijksweg/Harleserbeek  =  Lemiers, Rijksweg/Harleserbeek  (488 trips in common)
+    12 m  Hoogstede  =  Hoogstede  (123 trips in common)
+    12 m  Sittard-Geleen, Sittard Sportcentrumlaan  =  Sittard, Sportcentrumlaan  (63 trips in common)
+    12 m  Goch Asp. Bürgermeisteramt  =  Goch, Asperden Bürgermeisteramt  (40 trips in common)
+    12 m  Kleve Reeser Straße  =  Kleve, Reeserstraße  (200 trips in common)
+    11 m  Millingen Sportpark  =  Millingen, Sportpark  (name and place)
+    11 m  Emmerich Embricana  =  Emmerich, Embricana  (48 trips in common)
+    11 m  Gulpen-Wittem, Gulpen Oude Geul  =  Gulpen, Oude Geul  (488 trips in common)
+    11 m  Gulpen-Wittem, Gulpen Brouwerij  =  Gulpen, Brouwerij  (479 trips in common)
+    11 m  Heerlen, Avantis World Trade Center  =  Avantis, World Trade Center  (name and place)
+    11 m  Geilenkirchen, Bauchem Sittarder Straße  =  Geilenkirchen, Sittarder Strasse  (116 trips in common)
+    11 m  Hid-Schweicheln, Bahnhof  =  Hiddenhausen-Schweicheln  (name and place)
+    11 m  Linz/Donau Hbf  =  Linz Hbf  (4 trips in common)
+    11 m  Nijmegen Centraal Station (Tunnelweg)  =  Nijmegen, Tunnelweg  (name and place)
+    11 m  Kleve Warbeyen  =  Kleve, Warbeyen  (200 trips in common)
+    11 m  Heerlen, Welten Pijnsweg  =  Heerlen, Pijnsweg  (214 trips in common)
+    10 m  Neuenhaus Süd  =  Neuenhaus Süd  (123 trips in common)
+    10 m  Kranenburg Wyler Mühle  =  Wyler, Muhle  (168 trips in common)
+     9 m  Selfkant, Süsterseel Karl-Arnold Straße  =  Süsterseel, Karl-Arnold Strasse  (61 trips in common)
+     9 m  Winterswijk, Vredensehof  =  Winterswijk, Vredensehof  (name and place)
+     9 m  Nijmegen Station Heyendaal  =  Nijmegen, Station Heyendaal  (80 trips in common)
+     9 m  Geilenkirchen, Gillrath Gerads  =  Gillrath, Gerads  (116 trips in common)
+     9 m  Geilenkirchen, Gillrath Teeuwen  =  Gillrath, Teeuwen  (116 trips in common)
+     9 m  Landgraaf, Ubach over Worms Zilverschoon  =  Ubach over Worms, Zilverschoon  (61 trips in common)
+     9 m  Landgraaf, Ubach o. Worms Pastoor Scheepersstraat  =  Ubach over Worms, Past. Scheepersstraat  (61 trips in common)
+     9 m  Eijsden-Margr, Margraten Amerikaanse Begraafplaats  =  Margraten, Amerikaanse Begraafplaats  (479 trips in common)
+     9 m  Enschede, van Heekplein  =  Enschede, MST/ Van Heekplein  (name and place)
+     9 m  Aachen, Horbach Locht Zollmuseum  =  Horbach, Zollmuseum  (216 trips in common)
+     9 m  Basel Bad Bf  =  Basel Bad Bf  (name and place)
+     8 m  Landgraaf, Rimburg Hoverveldweg  =  Rimburg, Hoverveldweg  (61 trips in common)
+     8 m  Vaals, Heuvel  =  Vaals, Heuvel  (488 trips in common)
+     8 m  Gulpen-Wittem, Ingber  =  Ingber, Ingber  (479 trips in common)
+     8 m  Landgraaf, Rimburg Kerkveldweg  =  Rimburg, Kerkveldweg  (61 trips in common)
+     8 m  Eijsden-Margraten, Margraten Rijksweg  =  Margraten, Rijksweg  (479 trips in common)
+     8 m  Aachen, Willy-Brandt-Platz  =  Aachen, Willy-Brandt-Platz  (136 trips in common)
+     8 m  Aachen, Avantis FC-Moto  =  Avantis, FC-Moto  (name and place)
+     8 m  Herzogenrath, Schütz-von-Rode-Straße  =  Herzogenrath, Schutz von Rodestrasse  (name and place)
+     8 m  Gangelt, Amt  =  Gangelt, Amt  (118 trips in common)
+     8 m  Amersfoort Centraal  =  Amersfoort Centraal  (47 trips in common)
+     7 m  Landgraaf, Station Arriva (Bus)  =  Landgraaf, Station Landgraaf  (61 trips in common)
+     7 m  Kleve Alte Mühle  =  Kleve, Alte Mühle  (200 trips in common)
+     7 m  Landgraaf, Rimburg Markt  =  Rimburg, Markt  (61 trips in common)
+     7 m  Aachen, Avantis Honold  =  Avantis, Honold  (name and place)
+     7 m  Winterswijk, Busstation/Bf  =  Winterswijk, Busstation Winterswijk  (name and place)
+     7 m  Eijsden-Margraten, Cadier en Keer Kloosterpad  =  Cadier en Keer, Kloosterpad  (479 trips in common)
+     7 m  Eijsden-Margraten, Margraten Weg naar Reijmerstok  =  Margraten, Weg naar Reijmerstok  (479 trips in common)
+     7 m  Aalten, Busstation/Bahnhof  =  Aalten, Station  (name and place)
+     7 m  Kerkrade, Centrum Station (Bus)  =  Kerkrade, Station Kerkrade Centrum  (name and place)
+     7 m  Aachen, Laurensberg  =  Laurensberg, Laurensberg  (216 trips in common)
+     7 m  Kranenburg(Nd'rhein) Galgensteeg  =  Kranenburg, Galgensteeg  (256 trips in common)
+     7 m  Offenburg Bahnhof  =  Offenburg  (name and place)
+     7 m  Frankfurt (Main) Hauptbahnhof  =  Frankfurt (M) Hbf  (52 trips in common)
+     7 m  Kranenburg(Nd'rhein) Vogelsang  =  Wyler, Vogelsang  (158 trips in common)
+     6 m  Eindhoven Airport  =  Eindhoven, Airport  (name and place)
+     6 m  Bressoux  =  Bressoux  (133 trips in common)
+     6 m  Kerkrade, Eygelshoven Spechtstraat  =  Eygelshoven, Spechtstraat  (61 trips in common)
+     6 m  Aachen, Horbach Forsterheide  =  Horbach, Forsterheide  (216 trips in common)
+     6 m  Heerlen, Welten Douvenrade  =  Heerlen, Douvenrade  (214 trips in common)
+     6 m  Heerlen, Heerlerbaan Bradleystraat  =  Heerlen, Bradleystraat  (214 trips in common)
+     6 m  Utrecht Centraal  =  Utrecht Centraal  (68 trips in common)
+     6 m  Eijsden-Margraten, Margraten Termaar  =  Margraten, Termaar  (479 trips in common)
+     6 m  D-Flughafen Bf  =  Düsseldorf Flughafen  (131 trips in common)
+     6 m  Kerkrade, Bleijerheide Schummerstraat  =  Kerkrade, Schummerstraat  (name and place)
+     6 m  Kranenburg B 9 Bahnübergang  =  Kranenburg, B9 Bahnübergang  (176 trips in common)
+     6 m  Rotterdam Central Station  =  Rotterdam, Rotterdam Centraal (uitstaphalte)  (name and place)
+     6 m  Aachen, Avantis Hof Bohr  =  Avantis, Hof Bohr  (name and place)
+     6 m  Aachen, Horbach  =  Horbach, Horbach  (222 trips in common)
+     6 m  Eijsden-Margraten, Cadier en Keer Limburgerstraat  =  Cadier en Keer, Limburgerstraat  (479 trips in common)
+     6 m  Übach-Palenberg, Marienberg Wurmtal  =  Übach-Palenberg, Wurmtal  (58 trips in common)
+     5 m  Heerlen, Heerlerbaan Zandweg  =  Heerlen, Zandweg  (214 trips in common)
+     5 m  Kleve Grüner Weg B220  =  Kleve, Grünerweg  (198 trips in common)
+     5 m  Köln Messe/Deutz Bf  =  Köln Messe/De Gl.11-12  (name and place)
+     5 m  Kleve Kellen Offenberg  =  Kleve, Kellen Offenberg  (200 trips in common)
+     4 m  Augsburg Hbf  =  Augsburg Hbf  (8 trips in common)
+     4 m  Emmerich Am Löwentor  =  Emmerich, Am Löwertor  (198 trips in common)
+     4 m  Dinxperlo, Willem v. Oranjepl  =  Dinxperlo, Willem van Oranjeplein  (name and place)
+     4 m  Bonn Hbf  =  Bonn Hbf  (8 trips in common)
+     4 m  Aachen West  =  Aachen West  (236 trips in common)
+     4 m  Kranenburg Bürgermeisteramt  =  Kranenburg, Bürgermeisteramt  (80 trips in common)
+     4 m  Kleve Gnadenthal  =  Donsbrüggen, Gnadenthal  (176 trips in common)
+     4 m  Ubbergen Sint Hubertusweg  =  Beek, Sint Hubertusweg  (158 trips in common)
+     4 m  Vaals, Sint Jozefplein  =  Vaals, Sint Jozefplein  (488 trips in common)
+     4 m  Nijmegen Spoorkuil  =  Nijmegen, Spoorkuil  (80 trips in common)
+     3 m  Emmerich van-den-Bergh-Straße  =  Emmerich, van den Berghstraße  (150 trips in common)
+     3 m  Aachen, Reutershag  =  Aachen, Reutershag  (475 trips in common)
+     3 m  Kerkrade, Eygelshoven Laurastraat  =  Eygelshoven, Laurastraat  (61 trips in common)
+     3 m  Nettetal Kaldenkirchen Markt  =  Kaldenkirchen, Markt  (name and place)
+     3 m  Nijmegen Centrum Oost  =  Nijmegen, Centrum Oost  (158 trips in common)
+     3 m  Aachen, Horbach Kirche  =  Horbach, Kirche  (216 trips in common)
+     3 m  Herzogenrath, Dammstraße  =  Herzogenrath, Dammstrasse  (name and place)
+     2 m  Geilenkirchen, Gillrath Kirche  =  Gillrath, Kirche  (116 trips in common)
+     2 m  Emmerich Elten Bahnhof  =  Emmerich-Elten  (143 trips in common)
+     2 m  Nijmegen Centrum Zuid  =  Nijmegen, Centrum Zuid  (158 trips in common)
+     2 m  Dinxperlo, Groene Kruis  =  Dinxperlo, Groene Kruis  (name and place)
+     1 m  Ubbergen Beek Sportpark  =  Beek, Sportpark  (158 trips in common)
+     1 m  Emmerich Nollenburger Weg  =  Emmerich, Nollenburger Weg  (48 trips in common)
+     1 m  Enschede, Soendastraat  =  Enschede, Soendastraat  (name and place)
+     1 m  Kleve Lippenhof  =  Kleve, Lippenhof  (200 trips in common)
+     1 m  Millingen Rembrandtstraat  =  Millingen, Rembrandtstraat  (name and place)
+     1 m  Nordhorn-Blanke  =  Nordhorn-Blanke  (115 trips in common)
+     0 m  Tilburg Station (Station ingang Noord)  =  Tilburg, Station ingang Noord  (name and place)
+  575.2 km from the stop of that name in germany, no walks estimated: Vetschau, Vetschau
+
+stops without a partner, inside the other country or in one without a file, with stops of the other file near them: 54
+
+== weekday: stays although the other file has it too, because a ride inside its own country would be lost: 1
+     1  netherlands's feed: rail Nightjet (NS International)
+        for example Nightjet: Wien Meidling 33:11 > Wien Hbf 33:17
+
+== friday: stays although the other file has it too, because a ride inside its own country would be lost: 2
+     1  germany's feed: bus SB58 (Niederrheinische Verkehrsbetriebe AG)
+     1  netherlands's feed: rail Nightjet (NS International)
+        for example SB58: Kranenburg(Nd'rhein) Vogelsang 24:42 > Kranenburg Frasselter Weg 24:52
+        for example Nightjet: Wien Meidling 33:11 > Wien Hbf 33:17
+
+== saturday: stays although the other file has it too, because a ride inside its own country would be lost: 1
+     1  netherlands's feed: rail Nightjet (NS International)
+        for example Nightjet: Wien Meidling 33:11 > Wien Hbf 33:17
+
+== sunday: stays although the other file has it too, because a ride inside its own country would be lost: 1
+     1  netherlands's feed: rail Nightjet (NS International)
+        for example Nightjet: Wien Meidling 33:11 > Wien Hbf 33:17
+
+== weekday: trips per border section, both directions (germany's feed, netherlands's feed, joined)
+  bus     18    0    18   's-Heerenberg Gouden Handen - Emmerich Kaninenfang
+  bus      1    0     1   Aachen station west (Henricistraße) - Eindhoven Station (John F. Kennedylaan)
+  bus      7    0     7   Aachen station west (Henricistraße) - Maastricht (International Bus Station)
+  bus      0   62    62   Aachen, Avantis DocMorris - Heerlen, Trilandis/Earl Bakkenstraat
+  bus      0    1     1   Aachen, Avantis DocMorris - Kerkrade, Parkstad Stadion
+  bus     53   32    85   Aachen, Avantis Hof Bohr - Heerlen, Avantis World Trade Center
+  bus     48   31    79   Aachen, Avantis Honold - Heerlen, Avantis Business Center
+  bus     64   64    64   Aachen, Horbach Locht Zollmuseum - Kerkrade, Locht Crombacherstraat
+  bus     65   65    66   Aachen, Reutershag - Vaals, Busstation
+  bus     65   65    65   Aachen, Reutershag - Vaals, Maastrichterlaan/Bosstraat
+  bus     28    0    28   Aachen, Süsterau - Heerlen, Avantis World Trade Center
+  bus    113    0   113   Aachen, Vaalserquartier Vaals Grenze - Vaals, Busstation
+  bus     33    0    33   Aachen, Vaalserquartier Vaals Grenze - Vaals, Maastrichterlaan/Bosstraat
+  bus     33    0    33   Aalten, Busstation/Bahnhof - Hemden, Zollamt
+  bus     10    0    10   Alstätte (Kr BOR), Grenze - Alstätte (Kr BOR), Haarmühle
+  bus     12    0    12   Alstätte, Markt - Enschede, Aquadrome
+  bus      0   24    24   Altstätte, Haarmühle (D) - Buurse, Grens
+  bus      0   24    24   Altstätte, Haarmühle (D) - St. Isidorushoeve, 't Meuken
+  bus      2    0     2   Amsterdam Schiphol Airport - Hannover Hauptbahnhof/ZOB
+  bus      5    0     5   Amsterdam Sloterdijk - Duisburg Hbf
+  bus      5    0     5   Amsterdam Sloterdijk - Düsseldorf central bus station
+  bus      2    0     2   Amsterdam Sloterdijk - Hamburg, Hauptbahnhof/ZOB
+  bus      4    0     4   Amsterdam Sloterdijk - Osnabrück Hauptbahnhof/ZOB
+  bus      2    0     2   Arnhem Central Station (Sonsbeekzijde) - Bocholt, Bustreff
+  bus      2    0     2   Arnhem Central Station (Sonsbeekzijde) - Hamburg, Hauptbahnhof/ZOB
+  bus      0   35    35   Babberich, Kwartiersedijk - Elten, Feldhausener Weg
+  bus     35    0    35   Bad Nieuweschans, Bahnhof, Mast 1 - Bunderneuland Neuschanzer Straße 55a/Grenze
+  bus     10    0    10   Barlo, Grenze - Winterswijk, Berenschot
+  bus      2    0     2   Bremen Hauptbahnhof Fernbusterminal - Groningen central station
+  bus     37    0    37   Coevorden Station NS - Eschebrügge Europarkallee
+  bus      1    0     1   D-Flughafen Term. A/B/C - Venlo Station (Platform G)
+  bus     16    0    16   Denekamp Grenze - Denekamp Noord Deurningen
+  bus     33    0    33   Dinxperlo, Allee - Dinxperlo, Grens
+  bus      5    0     5   Duisburg Hbf - Eindhoven Station (John F. Kennedylaan)
+  bus      2    0     2   Duisburg Hbf - Rotterdam Central Station
+  bus      3    0     3   Düsseldorf central bus station - Eindhoven Station (John F. Kennedylaan)
+  bus      1    0     1   Düsseldorf central bus station - Maastricht (International Bus Station)
+  bus      4    0     4   Düsseldorf central bus station - Roermond (Designer Outlet)
+  bus      2    0     2   Düsseldorf central bus station - Roermond (Station)
+  bus      0   35    35   Elten, Hauberg - Lobith, Dorp
+  bus      2    0     2   Enschede (central station) - Hannover Hauptbahnhof/ZOB
+  bus      4    0     4   Enschede (central station) - Osnabrück Hauptbahnhof/ZOB
+  bus      1    0     1   Essen Hbf - Nijmegen Centraal Station (Tunnelweg)
+  bus      8    0     8   Gaxel, Grenzübergang - Winterswijk, Emmaschool
+  bus      3    0     3   Groningen central station - Leer(Ostfriesl) ZOB
+  bus      3    0     3   Groningen central station - Oldenburg(Oldb) ZOB
+  bus      0   34    34   Herzogenrath, Aachener Straße - Kerkrade, Eurode Park
+  bus     34    0    34   Herzogenrath, Im Straßer Feld - Herzogenrath, Straß Neustraße/Pricksteenweg
+  bus     36    0    36   Herzogenrath, Im Straßer Feld - Kerkrade, Bleijerheide Pricksteenweg
+  bus     34    0    34   Herzogenrath, Kohlscheid Pannesheide - Herzogenrath, Straß Schummerstraat/Neustraße
+  bus     27    0    27   Herzogenrath, Kohlscheid Pannesheide - Kerkrade, Bleijerheide Grens
+  bus      4    0     4   Isselburg Autohof - Utrecht Leidsche Rijn Centrum
+  bus      0   26    26   Kaldenkirchen, Poststrasse - Venlo, Ziekenhuis VieCuri
+  bus     36    0    36   Kerkrade, Bleijerheide Pricksteenweg - Kerkrade, Bleijerheide Schummerstraat
+  bus     32    0    32   Kleve Millingen Grenze - Millingen Rembrandtstraat
+  bus     22   22    24   Kranenburg Bürgermeisteramt - Nijmegen Centraal Station
+  bus     48   50    50   Kranenburg(Nd'rhein) Landesgrenze - Kranenburg(Nd'rhein) Vogelsang
+  bus      2    0     2   Köln/Bonn Flughafen Terminal 2 - Maastricht (International Bus Station)
+  bus     20   20    20   Landgraaf, Rimburg Markt - Übach-Palenberg, Marienberg Wurmtal
+  bus      3    0     3   Maastricht (International Bus Station) - Mönchengladbach central train station
+  bus      2    0     2   Mönchengladbach central train station - Nijmegen Centraal Station (Tunnelweg)
+  bus      8    0     8   Oeding, Grenzweg - Winterswijk, Pelkwijk
+  bus     34   34    34   Selfkant, Tüddern Apotheke - Sittard-Geleen, Sittard Sportcentrumlaan
+  bus     42    0    42   Straelen Landesgrenze - Venlo Station (Bus)
+  rail     0   15    14   Arnhem Centraal - Duisburg Hbf
+  rail    21    0     7   Arnhem Centraal - Emmerich(Gr)
+  rail     0    5     0   Arnhem Centraal - Oberhausen Hbf
+  rail     0   14     6   Bad Bentheim Bahnhof - Hengelo
+  rail     0   36     0   Bad Bentheim Bahnhof - Oldenzaal
+  rail     1    0     1   Bad Bentheim(Gr) - Deventer
+  rail    12    0     8   Bad Bentheim(Gr) - Hengelo
+  rail    36    0    36   Bad Bentheim(Gr) - Oldenzaal
+  rail     0   32    32   Bad Nieuweschans - Bunde (D)
+  rail     0   32     0   Coevorden - Laarwald
+  rail    32    0    32   Coevorden - Laarwald(Gr)
+  rail     1    0     1   Eindhoven Centraal - Venlo(Gr)
+  rail     0   28     0   Emmerich Elten Bahnhof - Zevenaar
+  rail    36    0    36   Emmerich(Gr) - Zevenaar
+  rail     0   63    32   Eygelshoven Markt - Herzogenrath
+  rail    63    0    32   Eygelshoven Markt - Herzogenrath(Gr)
+  rail    74    0    74   Glanerbrug - Gronau(Westf)Gr
+  rail     0    1     1   Heerlen - Herzogenrath
+  rail     1    0     0   Heerlen - Herzogenrath(Gr)
+  rail    38    0    38   Venlo - Venlo(Gr)
+== weekday: doubtful, 3,464
+  run apart beyond the shared part, not added to a trip put together: germany NJ (ÖBB) Passau Hbf 22:53 > Arnhem Centraal 32:43 | germany NJ (ÖBB) Kufstein 21:52 > Amsterdam Centraal 33:59
+  other bus number, kept apart: germany 350 (Arriva NL) Aachen, Elisenbrunnen 5:57 > Maastricht, Station (Bus) 7:03 | netherlands 43 (Arriva) Vaals, Busstation 6:17 > Heerlen, Station Heerlen 7:11
+  other bus number, kept apart: germany 350 (Arriva NL) Aachen, Elisenbrunnen 6:27 > Maastricht, Station (Bus) 7:34 | netherlands 42 (Arriva) Vaals, Busstation 6:47 > Heerlen, Station Heerlen 7:37
+  other bus number, kept apart: germany 350 (Arriva NL) Aachen, Elisenbrunnen 6:57 > Maastricht, Station (Bus) 8:09 | netherlands 43 (Arriva) Vaals, Busstation 7:15 > Heerlen, Station Heerlen 8:11
+  other bus number, kept apart: germany 350 (Arriva NL) Aachen, Elisenbrunnen 7:28 > Maastricht, Station (Bus) 8:39 | netherlands 42 (Arriva) Vaals, Busstation 7:45 > Heerlen, Station Heerlen 8:38
+  other bus number, kept apart: germany 350 (Arriva NL) Aachen, Elisenbrunnen 7:57 > Maastricht, Station (Bus) 9:08 | netherlands 43 (Arriva) Vaals, Busstation 8:15 > Heerlen, Station Heerlen 9:13
+  other bus number, kept apart: germany 350 (Arriva NL) Aachen, Elisenbrunnen 8:27 > Maastricht, Station (Bus) 9:33 | netherlands 42 (Arriva) Vaals, Busstation 8:47 > Heerlen, Station Heerlen 9:37
+  other bus number, kept apart: germany 350 (Arriva NL) Aachen, Elisenbrunnen 8:57 > Maastricht, Station (Bus) 10:02 | netherlands 43 (Arriva) Vaals, Busstation 9:17 > Heerlen, Station Heerlen 10:11
+  other bus number, kept apart: germany 350 (Arriva NL) Aachen, Elisenbrunnen 9:27 > Maastricht, Station (Bus) 10:33 | netherlands 42 (Arriva) Vaals, Busstation 9:47 > Heerlen, Station Heerlen 10:37
+  other bus number, kept apart: germany 350 (Arriva NL) Aachen, Elisenbrunnen 9:57 > Maastricht, Station (Bus) 11:03 | netherlands 43 (Arriva) Vaals, Busstation 10:17 > Heerlen, Station Heerlen 11:11
+  other bus number, kept apart: germany 350 (Arriva NL) Aachen, Elisenbrunnen 10:27 > Maastricht, Station (Bus) 11:33 | netherlands 42 (Arriva) Vaals, Busstation 10:47 > Heerlen, Station Heerlen 11:37
+  other bus number, kept apart: germany 350 (Arriva NL) Aachen, Elisenbrunnen 10:57 > Maastricht, Station (Bus) 12:03 | netherlands 43 (Arriva) Vaals, Busstation 11:17 > Heerlen, Station Heerlen 12:11
+  other bus number, kept apart: germany 350 (Arriva NL) Aachen, Elisenbrunnen 11:27 > Maastricht, Station (Bus) 12:33 | netherlands 42 (Arriva) Vaals, Busstation 11:47 > Heerlen, Station Heerlen 12:37
+  other bus number, kept apart: germany 350 (Arriva NL) Aachen, Elisenbrunnen 11:57 > Maastricht, Station (Bus) 13:03 | netherlands 43 (Arriva) Vaals, Busstation 12:17 > Heerlen, Station Heerlen 13:11
+  other bus number, kept apart: germany 350 (Arriva NL) Aachen, Elisenbrunnen 12:27 > Maastricht, Station (Bus) 13:33 | netherlands 42 (Arriva) Vaals, Busstation 12:47 > Heerlen, Station Heerlen 13:37
+  other bus number, kept apart: germany 350 (Arriva NL) Aachen, Elisenbrunnen 12:57 > Maastricht, Station (Bus) 14:03 | netherlands 43 (Arriva) Vaals, Busstation 13:17 > Heerlen, Station Heerlen 14:11
+  other bus number, kept apart: germany 350 (Arriva NL) Aachen, Elisenbrunnen 13:27 > Maastricht, Station (Bus) 14:33 | netherlands 42 (Arriva) Vaals, Busstation 13:47 > Heerlen, Station Heerlen 14:37
+  other bus number, kept apart: germany 350 (Arriva NL) Aachen, Elisenbrunnen 13:57 > Maastricht, Station (Bus) 15:03 | netherlands 43 (Arriva) Vaals, Busstation 14:17 > Heerlen, Station Heerlen 15:11
+  other bus number, kept apart: germany 350 (Arriva NL) Aachen, Elisenbrunnen 14:27 > Maastricht, Station (Bus) 15:33 | netherlands 42 (Arriva) Vaals, Busstation 14:47 > Heerlen, Station Heerlen 15:37
+  other bus number, kept apart: germany 350 (Arriva NL) Aachen, Elisenbrunnen 14:57 > Maastricht, Station (Bus) 16:03 | netherlands 43 (Arriva) Vaals, Busstation 15:17 > Heerlen, Station Heerlen 16:11
+  other bus number, kept apart: germany 350 (Arriva NL) Aachen, Elisenbrunnen 15:27 > Maastricht, Station (Bus) 16:33 | netherlands 42 (Arriva) Vaals, Busstation 15:47 > Heerlen, Station Heerlen 16:37
+  other bus number, kept apart: germany 350 (Arriva NL) Aachen, Elisenbrunnen 15:57 > Maastricht, Station (Bus) 17:03 | netherlands 43 (Arriva) Vaals, Busstation 16:17 > Heerlen, Station Heerlen 17:11
+  other bus number, kept apart: germany 350 (Arriva NL) Aachen, Elisenbrunnen 16:27 > Maastricht, Station (Bus) 17:33 | netherlands 42 (Arriva) Vaals, Busstation 16:47 > Heerlen, Station Heerlen 17:37
+  other bus number, kept apart: germany 350 (Arriva NL) Aachen, Elisenbrunnen 16:57 > Maastricht, Station (Bus) 18:03 | netherlands 43 (Arriva) Vaals, Busstation 17:17 > Heerlen, Station Heerlen 18:11
+  other bus number, kept apart: germany 350 (Arriva NL) Aachen, Elisenbrunnen 17:27 > Maastricht, Station (Bus) 18:33 | netherlands 42 (Arriva) Vaals, Busstation 17:47 > Heerlen, Station Heerlen 18:37
+  other bus number, kept apart: germany 350 (Arriva NL) Aachen, Elisenbrunnen 17:57 > Maastricht, Station (Bus) 19:03 | netherlands 43 (Arriva) Vaals, Busstation 18:16 > Heerlen, Station Heerlen 19:06
+  other bus number, kept apart: germany 350 (Arriva NL) Aachen, Elisenbrunnen 18:27 > Maastricht, Station (Bus) 19:33 | netherlands 42 (Arriva) Vaals, Busstation 18:47 > Heerlen, Station Heerlen 19:37
+  other bus number, kept apart: germany 350 (Arriva NL) Aachen, Elisenbrunnen 18:57 > Maastricht, Station (Bus) 20:03 | netherlands 43 (Arriva) Vaals, Busstation 19:16 > Heerlen, Station Heerlen 20:06
+  other bus number, kept apart: germany SB58 (Niederrheinische Verkehrsbetriebe AG) Nijmegen Huygensgebouw 14:12 > Emmerich Derksen 15:40 | netherlands 300 (RRReis) Nijmegen, Huygensgebouw 14:10 > Arnhem, Centraal Station 15:25
+  other bus number, kept apart: germany SB58 (Niederrheinische Verkehrsbetriebe AG) Nijmegen Huygensgebouw 15:12 > Emmerich Derksen 16:40 | netherlands 300 (RRReis) Nijmegen, Huygensgebouw 15:10 > Arnhem, Centraal Station 16:25
+  other bus number, kept apart: germany SB58 (Niederrheinische Verkehrsbetriebe AG) Nijmegen Huygensgebouw 16:42 > Emmerich Derksen 18:17 | netherlands 220 (RRReis) Nijmegen, Huygensgebouw 16:40 > Wageningen, Campus/Omnia 17:49
+  other bus number, kept apart: germany 350 (Arriva NL) Aachen, Elisenbrunnen 19:54 > Gulpen-Wittem, Gulpen Busstation 20:29 | netherlands 43 (Arriva) Vaals, Busstation 20:16 > Heerlen, Station Heerlen 21:06
+  other bus number, kept apart: germany SB58 (Niederrheinische Verkehrsbetriebe AG) Nijmegen Huygensgebouw 8:12 > Emmerich Derksen 9:40 | netherlands 306 (RRReis) Nijmegen, Huygensgebouw 8:12 > Arnhem, Elsweide/HAN 9:46
+  other bus number, kept apart: germany SB58 (Niederrheinische Verkehrsbetriebe AG) Nijmegen Huygensgebouw 11:12 > Emmerich Derksen 12:40 | netherlands 300 (RRReis) Nijmegen, Huygensgebouw 11:11 > Arnhem, Centraal Station 12:26
+  other bus number, kept apart: germany SB58 (Niederrheinische Verkehrsbetriebe AG) Nijmegen Huygensgebouw 12:12 > Emmerich Derksen 13:40 | netherlands 300 (RRReis) Nijmegen, Huygensgebouw 12:11 > Arnhem, Centraal Station 13:26
+  other bus number, kept apart: germany SB58 (Niederrheinische Verkehrsbetriebe AG) Nijmegen Huygensgebouw 13:12 > Emmerich Derksen 14:40 | netherlands 220 (RRReis) Nijmegen, Huygensgebouw 13:09 > Wageningen, Campus/Omnia 14:14
+  other bus number, kept apart: germany SB58 (Niederrheinische Verkehrsbetriebe AG) Nijmegen Huygensgebouw 13:12 > Emmerich Derksen 14:40 | netherlands 300 (RRReis) Nijmegen, Huygensgebouw 13:11 > Arnhem, Centraal Station 14:26
+  other bus number, kept apart: germany SB58 (Niederrheinische Verkehrsbetriebe AG) Nijmegen Huygensgebouw 16:42 > Emmerich Derksen 18:17 | netherlands 306 (RRReis) Nijmegen, Huygensgebouw 16:40 > Arnhem, Centraal Station 18:00
+  run apart beyond the shared part, not added to a trip put together: germany NJ (ÖBB) Arnhem Centraal 20:08 > Passau Hbf 30:13 | germany NJ (ÖBB) Amsterdam Centraal 19:00 > Innsbruck Hbf 33:14
+  other bus number, kept apart: germany 47 (Aachener Straßenbahn) Aachen, Bushof 21:00 > Herzogenrath, Merkstein August-Schmidt-Platz (Bus) 21:44 | netherlands 9 (Arriva) Eygelshoven, Station Eygelshoven Markt 21:08 > Herzogenrath, Bahnhof 21:34
+  other bus number, kept apart: germany 47 (Aachener Straßenbahn) Aachen, Bushof 22:00 > Herzogenrath, Merkstein August-Schmidt-Platz (Bus) 22:44 | netherlands 9 (Arriva) Eygelshoven, Station Eygelshoven Markt 22:08 > Herzogenrath, Bahnhof 22:34
+  other bus number, kept apart: germany SB58 (Niederrheinische Verkehrsbetriebe AG) Nijmegen Huygensgebouw 8:12 > Emmerich Derksen 9:40 | netherlands 221 (RRReis) Nijmegen, Huygensgebouw 8:12 > Druten, Busstation 9:07
+  other bus number, kept apart: germany SB58 (Niederrheinische Verkehrsbetriebe AG) Nijmegen Huygensgebouw 8:12 > Emmerich Derksen 9:40 | netherlands 410 (RRReis) Nijmegen, Centraal Station 8:07 > Nijmegen, Centraal Station 8:26
+  other bus number, kept apart: germany SB58 (Niederrheinische Verkehrsbetriebe AG) Nijmegen Huygensgebouw 9:12 > Emmerich Derksen 10:40 | netherlands 306 (RRReis) Nijmegen, Huygensgebouw 9:12 > Nijmegen, Centraal Station 9:26
+  other bus number, kept apart: germany SB58 (Niederrheinische Verkehrsbetriebe AG) Nijmegen Huygensgebouw 9:12 > Emmerich Derksen 10:40 | netherlands 220 (RRReis) Nijmegen, Huygensgebouw 9:09 > Wageningen, Campus/Omnia 10:13
+  other bus number, kept apart: germany SB58 (Niederrheinische Verkehrsbetriebe AG) Nijmegen Huygensgebouw 9:12 > Emmerich Derksen 10:40 | netherlands 300 (RRReis) Nijmegen, Huygensgebouw 9:12 > Arnhem, Centraal Station 10:25
+  other bus number, kept apart: germany SB58 (Niederrheinische Verkehrsbetriebe AG) Nijmegen Huygensgebouw 11:12 > Emmerich Derksen 12:40 | netherlands 410 (RRReis) Nijmegen, Centraal Station 11:07 > Nijmegen, Centraal Station 11:27
+  other bus number, kept apart: germany SB58 (Niederrheinische Verkehrsbetriebe AG) Nijmegen Huygensgebouw 13:12 > Emmerich Derksen 14:40 | netherlands 410 (RRReis) Nijmegen, Centraal Station 13:06 > Nijmegen, Centraal Station 13:26
+  other bus number, kept apart: germany SB58 (Niederrheinische Verkehrsbetriebe AG) Nijmegen Huygensgebouw 15:12 > Emmerich Derksen 16:40 | netherlands 221 (RRReis) Nijmegen, Huygensgebouw 15:10 > Druten, Busstation 16:03
+  other bus number, kept apart: germany SB58 (Niederrheinische Verkehrsbetriebe AG) Nijmegen Huygensgebouw 16:12 > Emmerich Derksen 17:40 | netherlands 221 (RRReis) Nijmegen, Huygensgebouw 16:11 > Druten, Busstation 17:04
+  other bus number, kept apart: germany SB58 (Niederrheinische Verkehrsbetriebe AG) Nijmegen Huygensgebouw 16:12 > Emmerich Derksen 17:40 | netherlands 410 (RRReis) Nijmegen, Centraal Station 16:06 > Nijmegen, Centraal Station 16:26
+  other bus number, kept apart: germany SB58 (Niederrheinische Verkehrsbetriebe AG) Nijmegen Huygensgebouw 17:12 > Emmerich Derksen 18:40 | netherlands 410 (RRReis) Nijmegen, Centraal Station 17:05 > Nijmegen, Centraal Station 17:28
+  other bus number, kept apart: germany SB58 (Niederrheinische Verkehrsbetriebe AG) Nijmegen Huygensgebouw 8:42 > Emmerich Derksen 10:17 | netherlands 306 (RRReis) Nijmegen, Huygensgebouw 8:42 > Nijmegen, Centraal Station 8:56
+  other bus number, kept apart: germany SB58 (Niederrheinische Verkehrsbetriebe AG) Nijmegen Huygensgebouw 9:42 > Emmerich Derksen 11:17 | netherlands 300 (RRReis) Nijmegen, Huygensgebouw 9:42 > Arnhem, Centraal Station 10:55
+  other bus number, kept apart: germany SB58 (Niederrheinische Verkehrsbetriebe AG) Nijmegen Huygensgebouw 9:42 > Emmerich Derksen 11:17 | netherlands 410 (RRReis) Nijmegen, Centraal Station 9:35 > Nijmegen, Centraal Station 9:54
+  other bus number, kept apart: germany SB58 (Niederrheinische Verkehrsbetriebe AG) Nijmegen Huygensgebouw 15:42 > Emmerich Derksen 17:17 | netherlands 221 (RRReis) Nijmegen, Huygensgebouw 15:41 > Druten, Busstation 16:34
+  other bus number, kept apart: germany SB58 (Niederrheinische Verkehrsbetriebe AG) Nijmegen Huygensgebouw 15:42 > Emmerich Derksen 17:17 | netherlands 300 (RRReis) Nijmegen, Huygensgebouw 15:42 > Arnhem, Centraal Station 16:57
+  run apart beyond the shared part, not added to a trip put together: germany RE19 (VIAS Rail GmbH) Bocholt, Bahnhof 8:15 > Düsseldorf Hbf 9:34 | germany RE19 (VIAS Rail GmbH) Arnhem Centraal 7:46 > Düsseldorf Hbf 9:34
+  other bus number, kept apart: germany 350 (Arriva NL) Maastricht, Station (Bus) 5:47 > Aachen, Elisenbrunnen 6:56 | netherlands 358 (Arriva) Gulpen, Busstation 6:16 > Heerlen, Station Heerlen 6:44
+  other bus number, kept apart: germany 350 (Arriva NL) Maastricht, Station (Bus) 6:14 > Aachen, Elisenbrunnen 7:28 | netherlands 358 (Arriva) Gulpen, Busstation 6:46 > Heerlen, Station Heerlen 7:14
+== weekday: 161 joined trips with 3,534 hops take the place of 341 trips of germany and 436 of netherlands; 6,287 hops not covered; places where the joined trip changes station 1; 7,100 bytes
+
+== friday: trips per border section, both directions (germany's feed, netherlands's feed, joined)
+  bus     18    0    18   's-Heerenberg Gouden Handen - Emmerich Kaninenfang
+  bus      2    0     2   Aachen station west (Henricistraße) - Eindhoven Station (John F. Kennedylaan)
+  bus     14    0    14   Aachen station west (Henricistraße) - Maastricht (International Bus Station)
+  bus      0   62    62   Aachen, Avantis DocMorris - Heerlen, Trilandis/Earl Bakkenstraat
+  bus      0    1     1   Aachen, Avantis DocMorris - Kerkrade, Parkstad Stadion
+  bus     53   32    85   Aachen, Avantis Hof Bohr - Heerlen, Avantis World Trade Center
+  bus     48   31    79   Aachen, Avantis Honold - Heerlen, Avantis Business Center
+  bus     64   64    64   Aachen, Horbach Locht Zollmuseum - Kerkrade, Locht Crombacherstraat
+  bus     65   65    66   Aachen, Reutershag - Vaals, Busstation
+  bus     65   65    65   Aachen, Reutershag - Vaals, Maastrichterlaan/Bosstraat
+  bus     28    0    28   Aachen, Süsterau - Heerlen, Avantis World Trade Center
+  bus    119    0   119   Aachen, Vaalserquartier Vaals Grenze - Vaals, Busstation
+  bus     33    0    33   Aachen, Vaalserquartier Vaals Grenze - Vaals, Maastrichterlaan/Bosstraat
+  bus     33    0    33   Aalten, Busstation/Bahnhof - Hemden, Zollamt
+  bus     10    0    10   Alstätte (Kr BOR), Grenze - Alstätte (Kr BOR), Haarmühle
+  bus     12    0    12   Alstätte, Markt - Enschede, Aquadrome
+  bus      0   24    24   Altstätte, Haarmühle (D) - Buurse, Grens
+  bus      0   24    24   Altstätte, Haarmühle (D) - St. Isidorushoeve, 't Meuken
+  bus      2    0     2   Amsterdam Schiphol Airport - Hannover Hauptbahnhof/ZOB
+  bus      1    0     1   Amsterdam Sloterdijk - Bremen Hauptbahnhof Fernbusterminal
+  bus      6    0     6   Amsterdam Sloterdijk - Duisburg Hbf
+  bus     13    0    13   Amsterdam Sloterdijk - Düsseldorf central bus station
+  bus      2    0     2   Amsterdam Sloterdijk - Hamburg, Hauptbahnhof/ZOB
+  bus      2    0     2   Amsterdam Sloterdijk - Isselburg Autohof
+  bus      4    0     4   Amsterdam Sloterdijk - Osnabrück Hauptbahnhof/ZOB
+  bus      2    0     2   Arnhem Central Station (Sonsbeekzijde) - Bocholt, Bustreff
+  bus      2    0     2   Arnhem Central Station (Sonsbeekzijde) - Hamburg, Hauptbahnhof/ZOB
+  bus      2    0     2   Arnhem Central Station (Sonsbeekzijde) - Oberhausen Hbf
+  bus      0   35    35   Babberich, Kwartiersedijk - Elten, Feldhausener Weg
+  bus     35    0    35   Bad Nieuweschans, Bahnhof, Mast 1 - Bunderneuland Neuschanzer Straße 55a/Grenze
+  bus     10    0    10   Barlo, Grenze - Winterswijk, Berenschot
+  bus      4    0     4   Bremen Hauptbahnhof Fernbusterminal - Groningen central station
+  bus     37    0    37   Coevorden Station NS - Eschebrügge Europarkallee
+  bus      2    0     2   D-Flughafen Term. A/B/C - Eindhoven Station (John F. Kennedylaan)
+  bus      2    0     2   D-Flughafen Term. A/B/C - Venlo Station (Platform G)
+  bus     16    0    16   Denekamp Grenze - Denekamp Noord Deurningen
+  bus     33    0    33   Dinxperlo, Allee - Dinxperlo, Grens
+  bus      6    0     6   Duisburg Hbf - Eindhoven Station (John F. Kennedylaan)
+  bus      2    0     2   Duisburg Hbf - Rotterdam Central Station
+  bus      2    0     2   Duisburg Hbf - Venlo Station (Platform G)
+  bus      4    0     4   Düsseldorf central bus station - Eindhoven Station (John F. Kennedylaan)
+  bus      1    0     1   Düsseldorf central bus station - Maastricht (International Bus Station)
+  bus      9    0     9   Düsseldorf central bus station - Roermond (Designer Outlet)
+  bus      8    0     8   Düsseldorf central bus station - Roermond (Station)
+  bus      0   35    35   Elten, Hauberg - Lobith, Dorp
+  bus      2    0     2   Enschede (central station) - Hannover Hauptbahnhof/ZOB
+  bus      1    0     1   Enschede (central station) - Münster Frie-Vendt-Platz
+  bus      5    0     5   Enschede (central station) - Osnabrück Hauptbahnhof/ZOB
+  bus      2    0     2   Essen Hbf - Nijmegen Centraal Station (Tunnelweg)
+  bus      2    0     2   Essen Hbf - Utrecht Leidsche Rijn Centrum
+  bus      8    0     8   Gaxel, Grenzübergang - Winterswijk, Emmaschool
+  bus      4    0     4   Groningen central station - Leer(Ostfriesl) ZOB
+  bus      4    0     4   Groningen central station - Oldenburg(Oldb) ZOB
+  bus      4    0     4   Groningen central station - Uplengen-Jübberde Autohof
+  bus      0   34    34   Herzogenrath, Aachener Straße - Kerkrade, Eurode Park
+  bus     34    0    34   Herzogenrath, Im Straßer Feld - Herzogenrath, Straß Neustraße/Pricksteenweg
+  bus     36    0    36   Herzogenrath, Im Straßer Feld - Kerkrade, Bleijerheide Pricksteenweg
+  bus     34    0    34   Herzogenrath, Kohlscheid Pannesheide - Herzogenrath, Straß Schummerstraat/Neustraße
+  bus     27    0    27   Herzogenrath, Kohlscheid Pannesheide - Kerkrade, Bleijerheide Grens
+  bus      4    0     4   Isselburg Autohof - Utrecht Leidsche Rijn Centrum
+  bus      0   26    26   Kaldenkirchen, Poststrasse - Venlo, Ziekenhuis VieCuri
+  bus     36    0    36   Kerkrade, Bleijerheide Pricksteenweg - Kerkrade, Bleijerheide Schummerstraat
+  bus     32    0    32   Kleve Millingen Grenze - Millingen Rembrandtstraat
+  bus     22   22    24   Kranenburg Bürgermeisteramt - Nijmegen Centraal Station
+  bus     50   50    51   Kranenburg(Nd'rhein) Landesgrenze - Kranenburg(Nd'rhein) Vogelsang
+  bus      2    0     2   Köln/Bonn Flughafen Terminal 2 - Maastricht (International Bus Station)
+  bus     20   20    20   Landgraaf, Rimburg Markt - Übach-Palenberg, Marienberg Wurmtal
+  bus      4    0     4   Maastricht (International Bus Station) - Mönchengladbach central train station
+  bus      2    0     2   Mönchengladbach central train station - Nijmegen Centraal Station (Tunnelweg)
+  bus      8    0     8   Oeding, Grenzweg - Winterswijk, Pelkwijk
+  bus     34   34    34   Selfkant, Tüddern Apotheke - Sittard-Geleen, Sittard Sportcentrumlaan
+  bus     42    0    42   Straelen Landesgrenze - Venlo Station (Bus)
+  rail     0   15     9   Arnhem Centraal - Duisburg Hbf
+  rail    21    0    12   Arnhem Centraal - Emmerich(Gr)
+  rail     0    5     1   Arnhem Centraal - Oberhausen Hbf
+  rail     0   14     6   Bad Bentheim Bahnhof - Hengelo
+  rail     0   36     0   Bad Bentheim Bahnhof - Oldenzaal
+  rail     1    0     1   Bad Bentheim(Gr) - Deventer
+  rail    12    0     8   Bad Bentheim(Gr) - Hengelo
+  rail    36    0    36   Bad Bentheim(Gr) - Oldenzaal
+  rail     0   32    32   Bad Nieuweschans - Bunde (D)
+  rail     0   34     0   Coevorden - Laarwald
+  rail    34    0    34   Coevorden - Laarwald(Gr)
+  rail     1    0     1   Eindhoven Centraal - Köln Ehrenfeld Bf Ehrenfeld
+  rail     0   28     0   Emmerich Elten Bahnhof - Zevenaar
+  rail    36    0    36   Emmerich(Gr) - Zevenaar
+  rail     0   64    33   Eygelshoven Markt - Herzogenrath
+  rail    64    0    32   Eygelshoven Markt - Herzogenrath(Gr)
+  rail    74    0    74   Glanerbrug - Gronau(Westf)Gr
+  rail    38    0    38   Venlo - Venlo(Gr)
+== friday: doubtful, 3,460
+  other bus number, kept apart: germany 350 (Arriva NL) Aachen, Elisenbrunnen 5:57 > Maastricht, Station (Bus) 7:03 | netherlands 43 (Arriva) Vaals, Busstation 6:17 > Heerlen, Station Heerlen 7:11
+  other bus number, kept apart: germany 350 (Arriva NL) Aachen, Elisenbrunnen 6:27 > Maastricht, Station (Bus) 7:34 | netherlands 42 (Arriva) Vaals, Busstation 6:47 > Heerlen, Station Heerlen 7:37
+  other bus number, kept apart: germany 350 (Arriva NL) Aachen, Elisenbrunnen 6:57 > Maastricht, Station (Bus) 8:09 | netherlands 43 (Arriva) Vaals, Busstation 7:15 > Heerlen, Station Heerlen 8:11
+  other bus number, kept apart: germany 350 (Arriva NL) Aachen, Elisenbrunnen 7:28 > Maastricht, Station (Bus) 8:39 | netherlands 42 (Arriva) Vaals, Busstation 7:45 > Heerlen, Station Heerlen 8:38
+  other bus number, kept apart: germany 350 (Arriva NL) Aachen, Elisenbrunnen 7:57 > Maastricht, Station (Bus) 9:08 | netherlands 43 (Arriva) Vaals, Busstation 8:15 > Heerlen, Station Heerlen 9:13
+  other bus number, kept apart: germany 350 (Arriva NL) Aachen, Elisenbrunnen 8:27 > Maastricht, Station (Bus) 9:33 | netherlands 42 (Arriva) Vaals, Busstation 8:47 > Heerlen, Station Heerlen 9:37
+  other bus number, kept apart: germany 350 (Arriva NL) Aachen, Elisenbrunnen 8:57 > Maastricht, Station (Bus) 10:02 | netherlands 43 (Arriva) Vaals, Busstation 9:17 > Heerlen, Station Heerlen 10:11
+  other bus number, kept apart: germany 350 (Arriva NL) Aachen, Elisenbrunnen 9:27 > Maastricht, Station (Bus) 10:33 | netherlands 42 (Arriva) Vaals, Busstation 9:47 > Heerlen, Station Heerlen 10:37
+  other bus number, kept apart: germany 350 (Arriva NL) Aachen, Elisenbrunnen 9:57 > Maastricht, Station (Bus) 11:03 | netherlands 43 (Arriva) Vaals, Busstation 10:17 > Heerlen, Station Heerlen 11:11
+  other bus number, kept apart: germany 350 (Arriva NL) Aachen, Elisenbrunnen 10:27 > Maastricht, Station (Bus) 11:33 | netherlands 42 (Arriva) Vaals, Busstation 10:47 > Heerlen, Station Heerlen 11:37
+  other bus number, kept apart: germany 350 (Arriva NL) Aachen, Elisenbrunnen 10:57 > Maastricht, Station (Bus) 12:03 | netherlands 43 (Arriva) Vaals, Busstation 11:17 > Heerlen, Station Heerlen 12:11
+  other bus number, kept apart: germany 350 (Arriva NL) Aachen, Elisenbrunnen 11:27 > Maastricht, Station (Bus) 12:33 | netherlands 42 (Arriva) Vaals, Busstation 11:47 > Heerlen, Station Heerlen 12:37
+  other bus number, kept apart: germany 350 (Arriva NL) Aachen, Elisenbrunnen 11:57 > Maastricht, Station (Bus) 13:03 | netherlands 43 (Arriva) Vaals, Busstation 12:17 > Heerlen, Station Heerlen 13:11
+  other bus number, kept apart: germany 350 (Arriva NL) Aachen, Elisenbrunnen 12:27 > Maastricht, Station (Bus) 13:33 | netherlands 42 (Arriva) Vaals, Busstation 12:47 > Heerlen, Station Heerlen 13:37
+  other bus number, kept apart: germany 350 (Arriva NL) Aachen, Elisenbrunnen 12:57 > Maastricht, Station (Bus) 14:03 | netherlands 43 (Arriva) Vaals, Busstation 13:17 > Heerlen, Station Heerlen 14:11
+  other bus number, kept apart: germany 350 (Arriva NL) Aachen, Elisenbrunnen 13:27 > Maastricht, Station (Bus) 14:33 | netherlands 42 (Arriva) Vaals, Busstation 13:47 > Heerlen, Station Heerlen 14:37
+  other bus number, kept apart: germany 350 (Arriva NL) Aachen, Elisenbrunnen 13:57 > Maastricht, Station (Bus) 15:03 | netherlands 43 (Arriva) Vaals, Busstation 14:17 > Heerlen, Station Heerlen 15:11
+  other bus number, kept apart: germany 350 (Arriva NL) Aachen, Elisenbrunnen 14:27 > Maastricht, Station (Bus) 15:33 | netherlands 42 (Arriva) Vaals, Busstation 14:47 > Heerlen, Station Heerlen 15:37
+  other bus number, kept apart: germany 350 (Arriva NL) Aachen, Elisenbrunnen 14:57 > Maastricht, Station (Bus) 16:03 | netherlands 43 (Arriva) Vaals, Busstation 15:17 > Heerlen, Station Heerlen 16:11
+  other bus number, kept apart: germany 350 (Arriva NL) Aachen, Elisenbrunnen 15:27 > Maastricht, Station (Bus) 16:33 | netherlands 42 (Arriva) Vaals, Busstation 15:47 > Heerlen, Station Heerlen 16:37
+  other bus number, kept apart: germany 350 (Arriva NL) Aachen, Elisenbrunnen 15:57 > Maastricht, Station (Bus) 17:03 | netherlands 43 (Arriva) Vaals, Busstation 16:17 > Heerlen, Station Heerlen 17:11
+  other bus number, kept apart: germany 350 (Arriva NL) Aachen, Elisenbrunnen 16:27 > Maastricht, Station (Bus) 17:33 | netherlands 42 (Arriva) Vaals, Busstation 16:47 > Heerlen, Station Heerlen 17:37
+  other bus number, kept apart: germany 350 (Arriva NL) Aachen, Elisenbrunnen 16:57 > Maastricht, Station (Bus) 18:03 | netherlands 43 (Arriva) Vaals, Busstation 17:17 > Heerlen, Station Heerlen 18:11
+  other bus number, kept apart: germany 350 (Arriva NL) Aachen, Elisenbrunnen 17:27 > Maastricht, Station (Bus) 18:33 | netherlands 42 (Arriva) Vaals, Busstation 17:47 > Heerlen, Station Heerlen 18:37
+  other bus number, kept apart: germany 350 (Arriva NL) Aachen, Elisenbrunnen 17:57 > Maastricht, Station (Bus) 19:03 | netherlands 43 (Arriva) Vaals, Busstation 18:16 > Heerlen, Station Heerlen 19:06
+  other bus number, kept apart: germany 350 (Arriva NL) Aachen, Elisenbrunnen 18:27 > Maastricht, Station (Bus) 19:33 | netherlands 42 (Arriva) Vaals, Busstation 18:47 > Heerlen, Station Heerlen 19:37
+  other bus number, kept apart: germany 350 (Arriva NL) Aachen, Elisenbrunnen 18:57 > Maastricht, Station (Bus) 20:03 | netherlands 43 (Arriva) Vaals, Busstation 19:16 > Heerlen, Station Heerlen 20:06
+  other bus number, kept apart: germany SB58 (Niederrheinische Verkehrsbetriebe AG) Nijmegen Huygensgebouw 14:12 > Emmerich Derksen 15:40 | netherlands 300 (RRReis) Nijmegen, Huygensgebouw 14:10 > Arnhem, Centraal Station 15:25
+  other bus number, kept apart: germany SB58 (Niederrheinische Verkehrsbetriebe AG) Nijmegen Huygensgebouw 15:12 > Emmerich Derksen 16:40 | netherlands 300 (RRReis) Nijmegen, Huygensgebouw 15:10 > Arnhem, Centraal Station 16:25
+  other bus number, kept apart: germany SB58 (Niederrheinische Verkehrsbetriebe AG) Nijmegen Huygensgebouw 16:42 > Emmerich Derksen 18:17 | netherlands 220 (RRReis) Nijmegen, Huygensgebouw 16:40 > Wageningen, Campus/Omnia 17:49
+  run apart beyond the shared part, not added to a trip put together: germany NJ (ÖBB) Arnhem Centraal 20:08 > Passau Hbf 30:13 | germany NJ (ÖBB) Amsterdam Centraal 19:00 > Innsbruck Hbf 33:14
+  other bus number, kept apart: germany 350 (Arriva NL) Aachen, Elisenbrunnen 19:54 > Gulpen-Wittem, Gulpen Busstation 20:29 | netherlands 43 (Arriva) Vaals, Busstation 20:16 > Heerlen, Station Heerlen 21:06
+  other bus number, kept apart: germany SB58 (Niederrheinische Verkehrsbetriebe AG) Nijmegen Huygensgebouw 8:12 > Emmerich Derksen 9:40 | netherlands 306 (RRReis) Nijmegen, Huygensgebouw 8:12 > Arnhem, Elsweide/HAN 9:46
+  other bus number, kept apart: germany SB58 (Niederrheinische Verkehrsbetriebe AG) Nijmegen Huygensgebouw 11:12 > Emmerich Derksen 12:40 | netherlands 300 (RRReis) Nijmegen, Huygensgebouw 11:11 > Arnhem, Centraal Station 12:26
+  other bus number, kept apart: germany SB58 (Niederrheinische Verkehrsbetriebe AG) Nijmegen Huygensgebouw 12:12 > Emmerich Derksen 13:40 | netherlands 300 (RRReis) Nijmegen, Huygensgebouw 12:11 > Arnhem, Centraal Station 13:26
+  other bus number, kept apart: germany SB58 (Niederrheinische Verkehrsbetriebe AG) Nijmegen Huygensgebouw 13:12 > Emmerich Derksen 14:40 | netherlands 220 (RRReis) Nijmegen, Huygensgebouw 13:09 > Wageningen, Campus/Omnia 14:14
+  other bus number, kept apart: germany SB58 (Niederrheinische Verkehrsbetriebe AG) Nijmegen Huygensgebouw 13:12 > Emmerich Derksen 14:40 | netherlands 300 (RRReis) Nijmegen, Huygensgebouw 13:11 > Arnhem, Centraal Station 14:26
+  other bus number, kept apart: germany SB58 (Niederrheinische Verkehrsbetriebe AG) Nijmegen Huygensgebouw 16:42 > Emmerich Derksen 18:17 | netherlands 306 (RRReis) Nijmegen, Huygensgebouw 16:40 > Arnhem, Centraal Station 18:00
+  other bus number, kept apart: germany 47 (Aachener Straßenbahn) Aachen, Bushof 21:00 > Herzogenrath, Merkstein August-Schmidt-Platz (Bus) 21:44 | netherlands 9 (Arriva) Eygelshoven, Station Eygelshoven Markt 21:08 > Herzogenrath, Bahnhof 21:34
+  other bus number, kept apart: germany 47 (Aachener Straßenbahn) Aachen, Bushof 22:00 > Herzogenrath, Merkstein August-Schmidt-Platz (Bus) 22:44 | netherlands 9 (Arriva) Eygelshoven, Station Eygelshoven Markt 22:08 > Herzogenrath, Bahnhof 22:34
+  other bus number, kept apart: germany SB58 (Niederrheinische Verkehrsbetriebe AG) Nijmegen Huygensgebouw 8:12 > Emmerich Derksen 9:40 | netherlands 221 (RRReis) Nijmegen, Huygensgebouw 8:12 > Druten, Busstation 9:07
+  other bus number, kept apart: germany SB58 (Niederrheinische Verkehrsbetriebe AG) Nijmegen Huygensgebouw 8:12 > Emmerich Derksen 9:40 | netherlands 410 (RRReis) Nijmegen, Centraal Station 8:07 > Nijmegen, Centraal Station 8:26
+  other bus number, kept apart: germany SB58 (Niederrheinische Verkehrsbetriebe AG) Nijmegen Huygensgebouw 9:12 > Emmerich Derksen 10:40 | netherlands 306 (RRReis) Nijmegen, Huygensgebouw 9:12 > Nijmegen, Centraal Station 9:26
+  other bus number, kept apart: germany SB58 (Niederrheinische Verkehrsbetriebe AG) Nijmegen Huygensgebouw 9:12 > Emmerich Derksen 10:40 | netherlands 220 (RRReis) Nijmegen, Huygensgebouw 9:09 > Wageningen, Campus/Omnia 10:13
+  other bus number, kept apart: germany SB58 (Niederrheinische Verkehrsbetriebe AG) Nijmegen Huygensgebouw 9:12 > Emmerich Derksen 10:40 | netherlands 300 (RRReis) Nijmegen, Huygensgebouw 9:12 > Arnhem, Centraal Station 10:25
+  other bus number, kept apart: germany SB58 (Niederrheinische Verkehrsbetriebe AG) Nijmegen Huygensgebouw 11:12 > Emmerich Derksen 12:40 | netherlands 410 (RRReis) Nijmegen, Centraal Station 11:07 > Nijmegen, Centraal Station 11:27
+  other bus number, kept apart: germany SB58 (Niederrheinische Verkehrsbetriebe AG) Nijmegen Huygensgebouw 13:12 > Emmerich Derksen 14:40 | netherlands 410 (RRReis) Nijmegen, Centraal Station 13:06 > Nijmegen, Centraal Station 13:26
+  other bus number, kept apart: germany SB58 (Niederrheinische Verkehrsbetriebe AG) Nijmegen Huygensgebouw 15:12 > Emmerich Derksen 16:40 | netherlands 221 (RRReis) Nijmegen, Huygensgebouw 15:10 > Druten, Busstation 16:03
+  other bus number, kept apart: germany SB58 (Niederrheinische Verkehrsbetriebe AG) Nijmegen Huygensgebouw 16:12 > Emmerich Derksen 17:40 | netherlands 221 (RRReis) Nijmegen, Huygensgebouw 16:11 > Druten, Busstation 17:04
+  other bus number, kept apart: germany SB58 (Niederrheinische Verkehrsbetriebe AG) Nijmegen Huygensgebouw 16:12 > Emmerich Derksen 17:40 | netherlands 410 (RRReis) Nijmegen, Centraal Station 16:06 > Nijmegen, Centraal Station 16:26
+  other bus number, kept apart: germany SB58 (Niederrheinische Verkehrsbetriebe AG) Nijmegen Huygensgebouw 17:12 > Emmerich Derksen 18:40 | netherlands 410 (RRReis) Nijmegen, Centraal Station 17:05 > Nijmegen, Centraal Station 17:28
+  other bus number, kept apart: germany SB58 (Niederrheinische Verkehrsbetriebe AG) Nijmegen Huygensgebouw 8:42 > Emmerich Derksen 10:17 | netherlands 306 (RRReis) Nijmegen, Huygensgebouw 8:42 > Nijmegen, Centraal Station 8:56
+  other bus number, kept apart: germany SB58 (Niederrheinische Verkehrsbetriebe AG) Nijmegen Huygensgebouw 9:42 > Emmerich Derksen 11:17 | netherlands 300 (RRReis) Nijmegen, Huygensgebouw 9:42 > Arnhem, Centraal Station 10:55
+  other bus number, kept apart: germany SB58 (Niederrheinische Verkehrsbetriebe AG) Nijmegen Huygensgebouw 9:42 > Emmerich Derksen 11:17 | netherlands 410 (RRReis) Nijmegen, Centraal Station 9:35 > Nijmegen, Centraal Station 9:54
+  other bus number, kept apart: germany SB58 (Niederrheinische Verkehrsbetriebe AG) Nijmegen Huygensgebouw 15:42 > Emmerich Derksen 17:17 | netherlands 221 (RRReis) Nijmegen, Huygensgebouw 15:41 > Druten, Busstation 16:34
+  other bus number, kept apart: germany SB58 (Niederrheinische Verkehrsbetriebe AG) Nijmegen Huygensgebouw 15:42 > Emmerich Derksen 17:17 | netherlands 300 (RRReis) Nijmegen, Huygensgebouw 15:42 > Arnhem, Centraal Station 16:57
+  run apart beyond the shared part, not added to a trip put together: germany RE19 (VIAS Rail GmbH) Bocholt, Bahnhof 8:15 > Düsseldorf Hbf 9:34 | germany RE19 (VIAS Rail GmbH) Arnhem Centraal 7:46 > Düsseldorf Hbf 9:34
+  other bus number, kept apart: germany 350 (Arriva NL) Maastricht, Station (Bus) 5:47 > Aachen, Elisenbrunnen 6:56 | netherlands 358 (Arriva) Gulpen, Busstation 6:16 > Heerlen, Station Heerlen 6:44
+  other bus number, kept apart: germany 350 (Arriva NL) Maastricht, Station (Bus) 6:14 > Aachen, Elisenbrunnen 7:28 | netherlands 358 (Arriva) Gulpen, Busstation 6:46 > Heerlen, Station Heerlen 7:14
+  other bus number, kept apart: germany 350 (Arriva NL) Maastricht, Station (Bus) 6:43 > Aachen, Elisenbrunnen 7:57 | netherlands 358 (Arriva) Gulpen, Busstation 7:16 > Heerlen, Station Heerlen 7:44
+== friday: 165 joined trips with 3,575 hops take the place of 340 trips of germany and 442 of netherlands; 6,302 hops not covered; places where the joined trip changes station 0; 7,128 bytes
+
+== saturday: trips per border section, both directions (germany's feed, netherlands's feed, joined)
+  bus     12    0    12   's-Heerenberg Gouden Handen - Emmerich Kaninenfang
+  bus      2    0     2   Aachen station west (Henricistraße) - Eindhoven Station (John F. Kennedylaan)
+  bus     14    0    14   Aachen station west (Henricistraße) - Maastricht (International Bus Station)
+  bus      0   32    32   Aachen, Avantis DocMorris - Heerlen, Trilandis/Earl Bakkenstraat
+  bus     16   16    32   Aachen, Avantis Hof Bohr - Heerlen, Avantis World Trade Center
+  bus     15   16    31   Aachen, Avantis Honold - Heerlen, Avantis Business Center
+  bus     56   56    56   Aachen, Horbach Locht Zollmuseum - Kerkrade, Locht Crombacherstraat
+  bus     57   57    59   Aachen, Reutershag - Vaals, Busstation
+  bus     57   57    57   Aachen, Reutershag - Vaals, Maastrichterlaan/Bosstraat
+  bus      8    0     8   Aachen, Süsterau - Heerlen, Avantis World Trade Center
+  bus    112    0   112   Aachen, Vaalserquartier Vaals Grenze - Vaals, Busstation
+  bus     20    0    20   Aachen, Vaalserquartier Vaals Grenze - Vaals, Maastrichterlaan/Bosstraat
+  bus     25    0    25   Aalten, Busstation/Bahnhof - Hemden, Zollamt
+  bus     10    0    10   Alstätte, Markt - Enschede, Aquadrome
+  bus      2    0     2   Amsterdam Schiphol Airport - Hannover Hauptbahnhof/ZOB
+  bus      1    0     1   Amsterdam Sloterdijk - Bremen Hauptbahnhof Fernbusterminal
+  bus      6    0     6   Amsterdam Sloterdijk - Duisburg Hbf
+  bus     12    0    12   Amsterdam Sloterdijk - Düsseldorf central bus station
+  bus      2    0     2   Amsterdam Sloterdijk - Hamburg, Hauptbahnhof/ZOB
+  bus      2    0     2   Amsterdam Sloterdijk - Isselburg Autohof
+  bus      4    0     4   Amsterdam Sloterdijk - Osnabrück Hauptbahnhof/ZOB
+  bus      2    0     2   Arnhem Central Station (Sonsbeekzijde) - Bocholt, Bustreff
+  bus      2    0     2   Arnhem Central Station (Sonsbeekzijde) - Hamburg, Hauptbahnhof/ZOB
+  bus      2    0     2   Arnhem Central Station (Sonsbeekzijde) - Oberhausen Hbf
+  bus      0   34    34   Babberich, Kwartiersedijk - Elten, Feldhausener Weg
+  bus     34    0    34   Bad Nieuweschans, Bahnhof, Mast 1 - Bunderneuland Neuschanzer Straße 55a/Grenze
+  bus      6    0     6   Barlo, Grenze - Winterswijk, Berenschot
+  bus      4    0     4   Bremen Hauptbahnhof Fernbusterminal - Groningen central station
+  bus     33    0    33   Coevorden Station NS - Eschebrügge Europarkallee
+  bus      2    0     2   D-Flughafen Term. A/B/C - Eindhoven Station (John F. Kennedylaan)
+  bus      2    0     2   D-Flughafen Term. A/B/C - Venlo Station (Platform G)
+  bus     26    0    26   Dinxperlo, Allee - Dinxperlo, Grens
+  bus      3    0     3   Duisburg Hbf - Eindhoven Station (John F. Kennedylaan)
+  bus      2    0     2   Duisburg Hbf - Rotterdam Central Station
+  bus      2    0     2   Duisburg Hbf - Venlo Station (Platform G)
+  bus      6    0     6   Düsseldorf central bus station - Eindhoven Station (John F. Kennedylaan)
+  bus      1    0     1   Düsseldorf central bus station - Maastricht (International Bus Station)
+  bus      9    0     9   Düsseldorf central bus station - Roermond (Designer Outlet)
+  bus      8    0     8   Düsseldorf central bus station - Roermond (Station)
+  bus      0   34    34   Elten, Hauberg - Lobith, Dorp
+  bus      2    0     2   Enschede (central station) - Hannover Hauptbahnhof/ZOB
+  bus      2    0     2   Enschede (central station) - Münster Frie-Vendt-Platz
+  bus      6    0     6   Enschede (central station) - Osnabrück Hauptbahnhof/ZOB
+  bus      2    0     2   Essen Hbf - Nijmegen Centraal Station (Tunnelweg)
+  bus      2    0     2   Essen Hbf - Utrecht Leidsche Rijn Centrum
+  bus     12    0    12   Gaxel, Grenzübergang - Winterswijk, Emmaschool
+  bus      4    0     4   Groningen central station - Leer(Ostfriesl) ZOB
+  bus      4    0     4   Groningen central station - Oldenburg(Oldb) ZOB
+  bus      4    0     4   Groningen central station - Uplengen-Jübberde Autohof
+  bus      0   30    30   Herzogenrath, Aachener Straße - Kerkrade, Eurode Park
+  bus     13    0    13   Herzogenrath, Im Straßer Feld - Herzogenrath, Straß Neustraße/Pricksteenweg
+  bus     13    0    13   Herzogenrath, Im Straßer Feld - Kerkrade, Bleijerheide Pricksteenweg
+  bus     13    0    13   Herzogenrath, Kohlscheid Pannesheide - Herzogenrath, Straß Schummerstraat/Neustraße
+  bus     21    0    21   Herzogenrath, Kohlscheid Pannesheide - Kerkrade, Bleijerheide Grens
+  bus      4    0     4   Isselburg Autohof - Utrecht Leidsche Rijn Centrum
+  bus     13    0    13   Kerkrade, Bleijerheide Pricksteenweg - Kerkrade, Bleijerheide Schummerstraat
+  bus     14    0    14   Kleve Millingen Grenze - Millingen Rembrandtstraat
+  bus     22   22    24   Kranenburg Bürgermeisteramt - Nijmegen Centraal Station
+  bus     34   34    34   Kranenburg(Nd'rhein) Landesgrenze - Kranenburg(Nd'rhein) Vogelsang
+  bus      2    0     2   Köln/Bonn Flughafen Terminal 2 - Maastricht (International Bus Station)
+  bus     18   18    18   Landgraaf, Rimburg Markt - Übach-Palenberg, Marienberg Wurmtal
+  bus      4    0     4   Maastricht (International Bus Station) - Mönchengladbach central train station
+  bus      2    0     2   Mönchengladbach central train station - Nijmegen Centraal Station (Tunnelweg)
+  bus      7    0     7   Oeding, Grenzweg - Winterswijk, Kloetenseweg
+  bus     26   26    26   Selfkant, Tüddern Apotheke - Sittard-Geleen, Sittard Sportcentrumlaan
+  bus     36    0    36   Straelen Landesgrenze - Venlo Station (Bus)
+  rail     0   15    13   Arnhem Centraal - Duisburg Hbf
+  rail     0    1     1   Arnhem Centraal - Emmerich Bahnhof
+  rail    21    0     8   Arnhem Centraal - Emmerich(Gr)
+  rail     0    4     1   Arnhem Centraal - Oberhausen Hbf
+  rail     0   13     6   Bad Bentheim Bahnhof - Hengelo
+  rail     0   34     0   Bad Bentheim Bahnhof - Oldenzaal
+  rail    11    0     7   Bad Bentheim(Gr) - Hengelo
+  rail    34    0    34   Bad Bentheim(Gr) - Oldenzaal
+  rail     0   32    32   Bad Nieuweschans - Bunde (D)
+  rail     0    2     2   Bocholtz, Bocholtz - Vetschau, Vetschau
+  rail     0   30     0   Coevorden - Laarwald
+  rail    30    0    30   Coevorden - Laarwald(Gr)
+  rail     0   28     0   Emmerich Elten Bahnhof - Zevenaar
+  rail    36    0    36   Emmerich(Gr) - Zevenaar
+  rail     0   62    32   Eygelshoven Markt - Herzogenrath
+  rail    62    0    31   Eygelshoven Markt - Herzogenrath(Gr)
+  rail    76    0    76   Glanerbrug - Gronau(Westf)Gr
+  rail    38    0    38   Venlo - Venlo(Gr)
+== saturday: doubtful, 1,773
+  other bus number, kept apart: germany 350 (Arriva NL) Maastricht, Station (Bus) 18:20 > Aachen, Elisenbrunnen 19:31 | netherlands 43 (Arriva) Heerlen, Station Heerlen 18:22 > Vaals, Busstation 19:12
+  other bus number, kept apart: germany 350 (Arriva NL) Aachen, Elisenbrunnen 9:57 > Maastricht, Station (Bus) 11:03 | netherlands 43 (Arriva) Vaals, Busstation 10:17 > Heerlen, Station Heerlen 11:11
+  other bus number, kept apart: germany 350 (Arriva NL) Aachen, Elisenbrunnen 10:57 > Maastricht, Station (Bus) 12:03 | netherlands 43 (Arriva) Vaals, Busstation 11:17 > Heerlen, Station Heerlen 12:11
+  other bus number, kept apart: germany 350 (Arriva NL) Aachen, Elisenbrunnen 11:57 > Maastricht, Station (Bus) 13:03 | netherlands 43 (Arriva) Vaals, Busstation 12:17 > Heerlen, Station Heerlen 13:11
+  other bus number, kept apart: germany 350 (Arriva NL) Aachen, Elisenbrunnen 12:57 > Maastricht, Station (Bus) 14:03 | netherlands 43 (Arriva) Vaals, Busstation 13:17 > Heerlen, Station Heerlen 14:11
+  other bus number, kept apart: germany 350 (Arriva NL) Aachen, Elisenbrunnen 13:57 > Maastricht, Station (Bus) 15:03 | netherlands 43 (Arriva) Vaals, Busstation 14:17 > Heerlen, Station Heerlen 15:11
+  other bus number, kept apart: germany 350 (Arriva NL) Aachen, Elisenbrunnen 14:57 > Maastricht, Station (Bus) 16:03 | netherlands 43 (Arriva) Vaals, Busstation 15:17 > Heerlen, Station Heerlen 16:11
+  other bus number, kept apart: germany 350 (Arriva NL) Aachen, Elisenbrunnen 15:57 > Maastricht, Station (Bus) 17:03 | netherlands 43 (Arriva) Vaals, Busstation 16:17 > Heerlen, Station Heerlen 17:11
+  other bus number, kept apart: germany 350 (Arriva NL) Aachen, Elisenbrunnen 16:57 > Maastricht, Station (Bus) 18:03 | netherlands 43 (Arriva) Vaals, Busstation 17:17 > Heerlen, Station Heerlen 18:11
+  other bus number, kept apart: germany 350 (Arriva NL) Aachen, Elisenbrunnen 17:57 > Maastricht, Station (Bus) 19:02 | netherlands 43 (Arriva) Vaals, Busstation 18:16 > Heerlen, Station Heerlen 19:06
+  run apart beyond the shared part, not added to a trip put together: germany NJ (ÖBB) Arnhem Centraal 20:08 > Passau Hbf 30:13 | germany NJ (ÖBB) Amsterdam Centraal 19:00 > Innsbruck Hbf 33:14
+  run apart beyond the shared part, kept apart: germany IC (DB Fernverkehr AG) Arnhem Centraal 22:04 > Schaffhausen 32:30 | netherlands Nightjet (NS International) Amsterdam Centraal 21:01 > Singen (Hohentwiel) 31:42
+  run apart beyond the shared part, kept apart: germany NJ (ÖBB) Kufstein 21:52 > Arnhem Centraal 32:43 | netherlands Nightjet (NS International) Nürnberg Hbf 26:01 > Amsterdam Centraal 33:59
+  run apart beyond the shared part, kept apart: germany NJ (ÖBB) Passau Hbf 22:53 > Arnhem Centraal 32:43 | netherlands Nightjet (NS International) Nürnberg Hbf 26:01 > Amsterdam Centraal 33:59
+  other bus number, kept apart: germany 47 (Aachener Straßenbahn) Aachen, Bushof 21:00 > Herzogenrath, Merkstein August-Schmidt-Platz (Bus) 21:44 | netherlands 9 (Arriva) Eygelshoven, Station Eygelshoven Markt 21:08 > Herzogenrath, Bahnhof 21:34
+  other bus number, kept apart: germany 47 (Aachener Straßenbahn) Aachen, Bushof 22:00 > Herzogenrath, Merkstein August-Schmidt-Platz (Bus) 22:44 | netherlands 9 (Arriva) Eygelshoven, Station Eygelshoven Markt 22:08 > Herzogenrath, Bahnhof 22:34
+  run apart beyond the shared part, not added to a trip put together: germany RE19 (VIAS Rail GmbH) Bocholt, Bahnhof 8:15 > Düsseldorf Hbf 9:34 | germany RE19 (VIAS Rail GmbH) Arnhem Centraal 7:46 > Düsseldorf Hbf 9:34
+  other bus number, kept apart: germany 27 (Aachener Straßenbahn) Bahnhof Rothe Erde H1 (sw) 11:05 > Herzogenrath, Kohlscheid Bank Bachstraße 11:50 | netherlands 44 (Arriva) Aachen, Kaiserplatz 11:20 > Heerlen, Station Heerlen 12:14
+  other bus number, kept apart: germany 27 (Aachener Straßenbahn) Bahnhof Rothe Erde H1 (sw) 12:05 > Herzogenrath, Kohlscheid Bank Bachstraße 12:50 | netherlands 44 (Arriva) Aachen, Kaiserplatz 12:20 > Heerlen, Station Heerlen 13:14
+  other bus number, kept apart: germany 27 (Aachener Straßenbahn) Bahnhof Rothe Erde H1 (sw) 13:05 > Herzogenrath, Kohlscheid Bank Bachstraße 13:50 | netherlands 44 (Arriva) Aachen, Kaiserplatz 13:20 > Heerlen, Station Heerlen 14:14
+  other bus number, kept apart: germany 27 (Aachener Straßenbahn) Bahnhof Rothe Erde H1 (sw) 14:05 > Herzogenrath, Kohlscheid Bank Bachstraße 14:50 | netherlands 44 (Arriva) Aachen, Kaiserplatz 14:20 > Heerlen, Station Heerlen 15:14
+  other bus number, kept apart: germany 27 (Aachener Straßenbahn) Bahnhof Rothe Erde H1 (sw) 15:05 > Herzogenrath, Kohlscheid Bank Bachstraße 15:50 | netherlands 44 (Arriva) Aachen, Kaiserplatz 15:20 > Heerlen, Station Heerlen 16:14
+  other bus number, kept apart: germany 27 (Aachener Straßenbahn) Bahnhof Rothe Erde H1 (sw) 16:05 > Herzogenrath, Kohlscheid Bank Bachstraße 16:50 | netherlands 44 (Arriva) Aachen, Kaiserplatz 16:20 > Heerlen, Station Heerlen 17:14
+  other bus number, kept apart: germany 47 (Aachener Straßenbahn) Aachen, Hüls Schulzentrum 19:44 > Herzogenrath, Merkstein August-Schmidt-Platz (Bus) 20:47 | netherlands 9 (Arriva) Eygelshoven, Station Eygelshoven Markt 20:08 > Herzogenrath, Bahnhof 20:34
+  other bus number, kept apart: germany 54 (Aachener Straßenbahn) Aachen, Diepenbenden 8:21 > Herzogenrath, Waldfriedhof 9:26 | netherlands 9 (Arriva) Eygelshoven, Station Eygelshoven Markt 9:00 > Herzogenrath, Bahnhof 9:26
+  other bus number, kept apart: germany 4 (Aachener Straßenbahn) Aachen, Hanbruch Schwimmhalle West Ulla-Klinger-H. 8:50 > Aachen, Kaiserplatz 9:13 | netherlands 44 (Arriva) Heerlen, Station Heerlen 8:19 > Aachen, Kaiserplatz 9:14
+  other bus number, kept apart: germany 4 (Aachener Straßenbahn) Aachen, Hanbruch Schwimmhalle West Ulla-Klinger-H. 9:50 > Aachen, Kaiserplatz 10:13 | netherlands 44 (Arriva) Heerlen, Station Heerlen 9:17 > Aachen, Kaiserplatz 10:12
+  other bus number, kept apart: germany 4 (Aachener Straßenbahn) Aachen, Hanbruch Schwimmhalle West Ulla-Klinger-H. 11:47 > Aachen, Kaiserplatz 12:11 | netherlands 44 (Arriva) Heerlen, Station Heerlen 11:17 > Aachen, Kaiserplatz 12:12
+  other bus number, kept apart: germany 4 (Aachener Straßenbahn) Aachen, Hanbruch Schwimmhalle West Ulla-Klinger-H. 14:47 > Aachen, Kaiserplatz 15:11 | netherlands 44 (Arriva) Heerlen, Station Heerlen 14:17 > Aachen, Kaiserplatz 15:12
+  other bus number, kept apart: germany 4 (Aachener Straßenbahn) Aachen, Hanbruch Schwimmhalle West Ulla-Klinger-H. 15:17 > Aachen, Kaiserplatz 15:41 | netherlands 44 (Arriva) Heerlen, Station Heerlen 14:47 > Aachen, Kaiserplatz 15:42
+  other bus number, kept apart: germany 4 (Aachener Straßenbahn) Aachen, Hanbruch Schwimmhalle West Ulla-Klinger-H. 15:47 > Aachen, Kaiserplatz 16:11 | netherlands 44 (Arriva) Heerlen, Station Heerlen 15:17 > Aachen, Kaiserplatz 16:12
+  other bus number, kept apart: germany 37 (Aachener Straßenbahn) Aachen, Debyestraße 10:22 > Aachen, Orsbach Lemiers 11:16 | netherlands 44 (Arriva) Aachen, Kaiserplatz 10:50 > Heerlen, Station Heerlen 11:44
+  other bus number, kept apart: germany 37 (Aachener Straßenbahn) Aachen, Debyestraße 11:22 > Aachen, Orsbach Lemiers 12:16 | netherlands 44 (Arriva) Aachen, Kaiserplatz 11:50 > Heerlen, Station Heerlen 12:44
+  other bus number, kept apart: germany 37 (Aachener Straßenbahn) Aachen, Debyestraße 12:22 > Aachen, Orsbach Lemiers 13:16 | netherlands 44 (Arriva) Aachen, Kaiserplatz 12:50 > Heerlen, Station Heerlen 13:44
+  other bus number, kept apart: germany 37 (Aachener Straßenbahn) Aachen, Debyestraße 13:22 > Aachen, Orsbach Lemiers 14:16 | netherlands 44 (Arriva) Aachen, Kaiserplatz 13:50 > Heerlen, Station Heerlen 14:44
+  other bus number, kept apart: germany 37 (Aachener Straßenbahn) Aachen, Debyestraße 14:22 > Aachen, Orsbach Lemiers 15:16 | netherlands 44 (Arriva) Aachen, Kaiserplatz 14:50 > Heerlen, Station Heerlen 15:44
+  other bus number, kept apart: germany 37 (Aachener Straßenbahn) Aachen, Debyestraße 15:22 > Aachen, Orsbach Lemiers 16:16 | netherlands 44 (Arriva) Aachen, Kaiserplatz 15:50 > Heerlen, Station Heerlen 16:44
+  other bus number, kept apart: germany 3A (Aachener Straßenbahn) Aachen, Uniklinik 9:28 > Aachen, Ponttor 9:52 | netherlands 44 (Arriva) Aachen, Kaiserplatz 9:47 > Heerlen, Station Heerlen 10:37
+  other bus number, kept apart: germany 3A (Aachener Straßenbahn) Aachen, Uniklinik 9:55 > Aachen, Westbahnhof (Bus) 10:25 | netherlands 44 (Arriva) Aachen, Kaiserplatz 10:17 > Heerlen, Station Heerlen 11:08
+  other bus number, kept apart: germany 4 (Aachener Straßenbahn) Aachen, Uniklinik 9:16 > Aachen, Kaiserplatz 9:43 | netherlands 44 (Arriva) Heerlen, Station Heerlen 8:49 > Aachen, Kaiserplatz 9:44
+  other bus number, kept apart: germany 4 (Aachener Straßenbahn) Aachen, Weststraße 12:14 > Aachen, Kaiserplatz 12:41 | netherlands 44 (Arriva) Heerlen, Station Heerlen 11:47 > Aachen, Kaiserplatz 12:42
+  other bus number, kept apart: germany 4 (Aachener Straßenbahn) Aachen, Weststraße 12:44 > Aachen, Kaiserplatz 13:11 | netherlands 44 (Arriva) Heerlen, Station Heerlen 12:17 > Aachen, Kaiserplatz 13:12
+  other bus number, kept apart: germany 4 (Aachener Straßenbahn) Aachen, Weststraße 13:14 > Aachen, Kaiserplatz 13:41 | netherlands 44 (Arriva) Heerlen, Station Heerlen 12:47 > Aachen, Kaiserplatz 13:42
+  other bus number, kept apart: germany 4 (Aachener Straßenbahn) Aachen, Weststraße 13:44 > Aachen, Kaiserplatz 14:11 | netherlands 44 (Arriva) Heerlen, Station Heerlen 13:17 > Aachen, Kaiserplatz 14:12
+  other bus number, kept apart: germany 4 (Aachener Straßenbahn) Aachen, Weststraße 14:14 > Aachen, Kaiserplatz 14:41 | netherlands 44 (Arriva) Heerlen, Station Heerlen 13:47 > Aachen, Kaiserplatz 14:42
+  other bus number, kept apart: germany 4 (Aachener Straßenbahn) Aachen, Kaiserplatz 11:18 > Aachen, Uniklinik 11:44 | netherlands 44 (Arriva) Aachen, Kaiserplatz 11:20 > Heerlen, Station Heerlen 12:14
+  other bus number, kept apart: germany 4 (Aachener Straßenbahn) Aachen, Kaiserplatz 10:18 > Aachen, Weststraße 10:45 | netherlands 44 (Arriva) Aachen, Kaiserplatz 10:17 > Heerlen, Station Heerlen 11:08
+  other bus number, kept apart: germany 3B (Aachener Straßenbahn) Aachen, Ponttor 10:37 > Aachen, Uniklinik 11:02 | netherlands 44 (Arriva) Heerlen, Station Heerlen 9:47 > Aachen, Kaiserplatz 10:42
+  other bus number, kept apart: germany 3B (Aachener Straßenbahn) Aachen, Ponttor 11:07 > Aachen, Uniklinik 11:32 | netherlands 44 (Arriva) Heerlen, Station Heerlen 10:17 > Aachen, Kaiserplatz 11:12
+  other bus number, kept apart: germany 3B (Aachener Straßenbahn) Aachen, Ponttor 11:37 > Aachen, Uniklinik 12:02 | netherlands 44 (Arriva) Heerlen, Station Heerlen 10:47 > Aachen, Kaiserplatz 11:42
+  other bus number, kept apart: germany 3B (Aachener Straßenbahn) Aachen, Ponttor 12:07 > Aachen, Uniklinik 12:32 | netherlands 44 (Arriva) Heerlen, Station Heerlen 11:17 > Aachen, Kaiserplatz 12:12
+  other bus number, kept apart: germany 3B (Aachener Straßenbahn) Aachen, Ponttor 12:37 > Aachen, Uniklinik 13:02 | netherlands 44 (Arriva) Heerlen, Station Heerlen 11:47 > Aachen, Kaiserplatz 12:42
+  other bus number, kept apart: germany 3B (Aachener Straßenbahn) Aachen, Ponttor 13:07 > Aachen, Uniklinik 13:32 | netherlands 44 (Arriva) Heerlen, Station Heerlen 12:17 > Aachen, Kaiserplatz 13:12
+  other bus number, kept apart: germany 3B (Aachener Straßenbahn) Aachen, Ponttor 13:37 > Aachen, Uniklinik 14:02 | netherlands 44 (Arriva) Heerlen, Station Heerlen 12:47 > Aachen, Kaiserplatz 13:42
+  other bus number, kept apart: germany 3B (Aachener Straßenbahn) Aachen, Ponttor 14:07 > Aachen, Uniklinik 14:32 | netherlands 44 (Arriva) Heerlen, Station Heerlen 13:17 > Aachen, Kaiserplatz 14:12
+  other bus number, kept apart: germany 3B (Aachener Straßenbahn) Aachen, Ponttor 14:37 > Aachen, Uniklinik 15:02 | netherlands 44 (Arriva) Heerlen, Station Heerlen 13:47 > Aachen, Kaiserplatz 14:42
+  other bus number, kept apart: germany 3B (Aachener Straßenbahn) Aachen, Ponttor 15:07 > Aachen, Uniklinik 15:32 | netherlands 44 (Arriva) Heerlen, Station Heerlen 14:17 > Aachen, Kaiserplatz 15:12
+  other bus number, kept apart: germany 3B (Aachener Straßenbahn) Aachen, Ponttor 15:37 > Aachen, Uniklinik 16:02 | netherlands 44 (Arriva) Heerlen, Station Heerlen 14:47 > Aachen, Kaiserplatz 15:42
+  other bus number, kept apart: germany 3B (Aachener Straßenbahn) Aachen, Ponttor 16:07 > Aachen, Uniklinik 16:32 | netherlands 44 (Arriva) Heerlen, Station Heerlen 15:17 > Aachen, Kaiserplatz 16:12
+  other bus number, kept apart: germany 27 (Aachener Straßenbahn) Aachen, Laurensberg Kirche 12:51 > Aachen, Brand Ringstraße 13:42 | netherlands 44 (Arriva) Heerlen, Station Heerlen 12:17 > Aachen, Kaiserplatz 13:12
+== saturday: 131 joined trips with 2,697 hops take the place of 303 trips of germany and 363 of netherlands; 4,921 hops not covered; places where the joined trip changes station 0; 5,680 bytes
+
+== sunday: trips per border section, both directions (germany's feed, netherlands's feed, joined)
+  bus      2    0     2   Aachen station west (Henricistraße) - Eindhoven Station (John F. Kennedylaan)
+  bus     14    0    14   Aachen station west (Henricistraße) - Maastricht (International Bus Station)
+  bus      0   28    28   Aachen, Avantis DocMorris - Heerlen, Trilandis/Earl Bakkenstraat
+  bus      8   14    22   Aachen, Avantis Hof Bohr - Heerlen, Avantis World Trade Center
+  bus      8   14    22   Aachen, Avantis Honold - Heerlen, Avantis Business Center
+  bus     30   30    30   Aachen, Horbach Locht Zollmuseum - Kerkrade, Locht Crombacherstraat
+  bus     53   53    54   Aachen, Reutershag - Vaals, Busstation
+  bus     53   53    53   Aachen, Reutershag - Vaals, Maastrichterlaan/Bosstraat
+  bus      4    0     4   Aachen, Süsterau - Heerlen, Avantis World Trade Center
+  bus     96    0    96   Aachen, Vaalserquartier Vaals Grenze - Vaals, Busstation
+  bus      2    0     2   Amsterdam Schiphol Airport - Hannover Hauptbahnhof/ZOB
+  bus      1    0     1   Amsterdam Sloterdijk - Bremen Hauptbahnhof Fernbusterminal
+  bus      6    0     6   Amsterdam Sloterdijk - Duisburg Hbf
+  bus     12    0    12   Amsterdam Sloterdijk - Düsseldorf central bus station
+  bus      2    0     2   Amsterdam Sloterdijk - Hamburg, Hauptbahnhof/ZOB
+  bus      2    0     2   Amsterdam Sloterdijk - Isselburg Autohof
+  bus      4    0     4   Amsterdam Sloterdijk - Osnabrück Hauptbahnhof/ZOB
+  bus      2    0     2   Arnhem Central Station (Sonsbeekzijde) - Bocholt, Bustreff
+  bus      2    0     2   Arnhem Central Station (Sonsbeekzijde) - Hamburg, Hauptbahnhof/ZOB
+  bus      2    0     2   Arnhem Central Station (Sonsbeekzijde) - Oberhausen Hbf
+  bus      0   32    32   Babberich, Kwartiersedijk - Elten, Feldhausener Weg
+  bus     32    0    32   Bad Nieuweschans, Bahnhof, Mast 1 - Bunderneuland Neuschanzer Straße 55a/Grenze
+  bus      4    0     4   Bremen Hauptbahnhof Fernbusterminal - Groningen central station
+  bus     30    0    30   Coevorden Station NS - Eschebrügge Europarkallee
+  bus      2    0     2   D-Flughafen Term. A/B/C - Eindhoven Station (John F. Kennedylaan)
+  bus      2    0     2   D-Flughafen Term. A/B/C - Venlo Station (Platform G)
+  bus      5    0     5   Duisburg Hbf - Eindhoven Station (John F. Kennedylaan)
+  bus      2    0     2   Duisburg Hbf - Rotterdam Central Station
+  bus      2    0     2   Duisburg Hbf - Venlo Station (Platform G)
+  bus      6    0     6   Düsseldorf central bus station - Eindhoven Station (John F. Kennedylaan)
+  bus      1    0     1   Düsseldorf central bus station - Maastricht (International Bus Station)
+  bus      9    0     9   Düsseldorf central bus station - Roermond (Designer Outlet)
+  bus      8    0     8   Düsseldorf central bus station - Roermond (Station)
+  bus      0   32    32   Elten, Hauberg - Lobith, Dorp
+  bus      2    0     2   Enschede (central station) - Hannover Hauptbahnhof/ZOB
+  bus      2    0     2   Enschede (central station) - Münster Frie-Vendt-Platz
+  bus      6    0     6   Enschede (central station) - Osnabrück Hauptbahnhof/ZOB
+  bus      2    0     2   Essen Hbf - Nijmegen Centraal Station (Tunnelweg)
+  bus      2    0     2   Essen Hbf - Utrecht Leidsche Rijn Centrum
+  bus      4    0     4   Groningen central station - Leer(Ostfriesl) ZOB
+  bus      4    0     4   Groningen central station - Oldenburg(Oldb) ZOB
+  bus      4    0     4   Groningen central station - Uplengen-Jübberde Autohof
+  bus      0   28    28   Herzogenrath, Aachener Straße - Kerkrade, Eurode Park
+  bus      4    0     4   Isselburg Autohof - Utrecht Leidsche Rijn Centrum
+  bus     22   22    24   Kranenburg Bürgermeisteramt - Nijmegen Centraal Station
+  bus     26   26    26   Kranenburg(Nd'rhein) Landesgrenze - Kranenburg(Nd'rhein) Vogelsang
+  bus      2    0     2   Köln/Bonn Flughafen Terminal 2 - Maastricht (International Bus Station)
+  bus      4    0     4   Maastricht (International Bus Station) - Mönchengladbach central train station
+  bus      2    0     2   Mönchengladbach central train station - Nijmegen Centraal Station (Tunnelweg)
+  bus     24   24    24   Selfkant, Tüddern Apotheke - Sittard-Geleen, Sittard Sportcentrumlaan
+  bus     30    0    30   Straelen Landesgrenze - Venlo Station (Bus)
+  rail     0   15    13   Arnhem Centraal - Duisburg Hbf
+  rail    21    0     8   Arnhem Centraal - Emmerich(Gr)
+  rail     0    5     1   Arnhem Centraal - Oberhausen Hbf
+  rail     0   14     6   Bad Bentheim Bahnhof - Hengelo
+  rail     0   32     0   Bad Bentheim Bahnhof - Oldenzaal
+  rail     1    0     1   Bad Bentheim(Gr) - Deventer
+  rail    12    0     8   Bad Bentheim(Gr) - Hengelo
+  rail    32    0    32   Bad Bentheim(Gr) - Oldenzaal
+  rail     0   30    30   Bad Nieuweschans - Bunde (D)
+  rail     0    2     2   Bocholtz, Bocholtz - Vetschau, Vetschau
+  rail     0   27     0   Coevorden - Laarwald
+  rail    27    0    27   Coevorden - Laarwald(Gr)
+  rail     1    0     1   Eindhoven Centraal - Venlo(Gr)
+  rail     0   27     0   Emmerich Elten Bahnhof - Zevenaar
+  rail    35    0    35   Emmerich(Gr) - Zevenaar
+  rail     0   50    26   Eygelshoven Markt - Herzogenrath
+  rail    50    0    25   Eygelshoven Markt - Herzogenrath(Gr)
+  rail    68    0    68   Glanerbrug - Gronau(Westf)Gr
+  rail    34    0    34   Venlo - Venlo(Gr)
+== sunday: doubtful, 895
+  other bus number, kept apart: germany 350 (Arriva NL) Maastricht, Station (Bus) 18:20 > Aachen, Elisenbrunnen 19:31 | netherlands 43 (Arriva) Heerlen, Station Heerlen 18:22 > Vaals, Busstation 19:12
+  other bus number, kept apart: germany 350 (Arriva NL) Aachen, Elisenbrunnen 9:57 > Maastricht, Station (Bus) 11:03 | netherlands 43 (Arriva) Vaals, Busstation 10:17 > Heerlen, Station Heerlen 11:11
+  other bus number, kept apart: germany 350 (Arriva NL) Aachen, Elisenbrunnen 10:57 > Maastricht, Station (Bus) 12:03 | netherlands 43 (Arriva) Vaals, Busstation 11:17 > Heerlen, Station Heerlen 12:11
+  other bus number, kept apart: germany 350 (Arriva NL) Aachen, Elisenbrunnen 11:58 > Maastricht, Station (Bus) 13:04 | netherlands 43 (Arriva) Vaals, Busstation 12:17 > Heerlen, Station Heerlen 13:11
+  other bus number, kept apart: germany 350 (Arriva NL) Aachen, Elisenbrunnen 12:57 > Maastricht, Station (Bus) 14:03 | netherlands 43 (Arriva) Vaals, Busstation 13:17 > Heerlen, Station Heerlen 14:11
+  other bus number, kept apart: germany 350 (Arriva NL) Aachen, Elisenbrunnen 13:57 > Maastricht, Station (Bus) 15:03 | netherlands 43 (Arriva) Vaals, Busstation 14:17 > Heerlen, Station Heerlen 15:11
+  other bus number, kept apart: germany 350 (Arriva NL) Aachen, Elisenbrunnen 14:57 > Maastricht, Station (Bus) 16:03 | netherlands 43 (Arriva) Vaals, Busstation 15:17 > Heerlen, Station Heerlen 16:11
+  other bus number, kept apart: germany 350 (Arriva NL) Aachen, Elisenbrunnen 15:57 > Maastricht, Station (Bus) 17:03 | netherlands 43 (Arriva) Vaals, Busstation 16:17 > Heerlen, Station Heerlen 17:11
+  other bus number, kept apart: germany 350 (Arriva NL) Aachen, Elisenbrunnen 16:57 > Maastricht, Station (Bus) 18:03 | netherlands 43 (Arriva) Vaals, Busstation 17:17 > Heerlen, Station Heerlen 18:11
+  other bus number, kept apart: germany 350 (Arriva NL) Aachen, Elisenbrunnen 17:57 > Maastricht, Station (Bus) 19:02 | netherlands 43 (Arriva) Vaals, Busstation 18:16 > Heerlen, Station Heerlen 19:06
+  run apart beyond the shared part, not added to a trip put together: germany NJ (ÖBB) Arnhem Centraal 20:08 > Passau Hbf 30:13 | germany NJ (ÖBB) Amsterdam Centraal 19:00 > Innsbruck Hbf 33:14
+  run apart beyond the shared part, kept apart: germany NJ (ÖBB) Kufstein 21:52 > Arnhem Centraal 32:43 | netherlands Nightjet (NS International) Nürnberg Hbf 26:01 > Amsterdam Centraal 33:59
+  run apart beyond the shared part, kept apart: germany NJ (ÖBB) Passau Hbf 22:53 > Arnhem Centraal 32:43 | netherlands Nightjet (NS International) Nürnberg Hbf 26:01 > Amsterdam Centraal 33:59
+  other bus number, kept apart: germany 47 (Aachener Straßenbahn) Aachen, Bushof 19:00 > Herzogenrath, Merkstein August-Schmidt-Platz (Bus) 19:44 | netherlands 9 (Arriva) Eygelshoven, Station Eygelshoven Markt 19:08 > Herzogenrath, Bahnhof 19:34
+  other bus number, kept apart: germany 47 (Aachener Straßenbahn) Aachen, Bushof 20:00 > Herzogenrath, Merkstein August-Schmidt-Platz (Bus) 20:44 | netherlands 9 (Arriva) Eygelshoven, Station Eygelshoven Markt 20:08 > Herzogenrath, Bahnhof 20:34
+  other bus number, kept apart: germany 47 (Aachener Straßenbahn) Aachen, Bushof 21:00 > Herzogenrath, Merkstein August-Schmidt-Platz (Bus) 21:44 | netherlands 9 (Arriva) Eygelshoven, Station Eygelshoven Markt 21:08 > Herzogenrath, Bahnhof 21:34
+  other bus number, kept apart: germany 47 (Aachener Straßenbahn) Aachen, Bushof 22:00 > Herzogenrath, Merkstein August-Schmidt-Platz (Bus) 22:44 | netherlands 9 (Arriva) Eygelshoven, Station Eygelshoven Markt 22:08 > Herzogenrath, Bahnhof 22:34
+  run apart beyond the shared part, not added to a trip put together: germany RE19 (VIAS Rail GmbH) Bocholt, Bahnhof 8:15 > Düsseldorf Hbf 9:34 | germany RE19 (VIAS Rail GmbH) Arnhem Centraal 7:46 > Düsseldorf Hbf 9:34
+  other bus number, kept apart: germany 350 (Arriva NL) Maastricht, Station (Bus) 8:46 > Aachen, Elisenbrunnen 9:57 | netherlands 12 (Arriva) Maastricht, Meutestraat 8:32 > Maastricht, Mergelweg/Sportpark 9:03
+  other bus number, kept apart: germany 350 (Arriva NL) Maastricht, Station (Bus) 9:13 > Aachen, Elisenbrunnen 10:27 | netherlands 1 (Arriva) Maastricht, Station Maastricht 9:12 > Maastricht, Langendaal/Varensdaal 9:28
+  other bus number, kept apart: germany 350 (Arriva NL) Maastricht, Station (Bus) 9:43 > Aachen, Elisenbrunnen 10:57 | netherlands 1 (Arriva) Maastricht, Vendelplein 9:16 > Maastricht, Langendaal/Varensdaal 9:58
+  other bus number, kept apart: germany 350 (Arriva NL) Maastricht, Station (Bus) 9:43 > Aachen, Elisenbrunnen 10:57 | netherlands 12 (Arriva) Maastricht, Meutestraat 9:32 > Maastricht, Mergelweg/Sportpark 10:03
+  other bus number, kept apart: germany 350 (Arriva NL) Maastricht, Station (Bus) 10:13 > Aachen, Elisenbrunnen 11:27 | netherlands 1 (Arriva) Maastricht, Vendelplein 9:46 > Maastricht, Langendaal/Varensdaal 10:28
+  other bus number, kept apart: germany 350 (Arriva NL) Maastricht, Station (Bus) 10:28 > Aachen, Elisenbrunnen 11:42 | netherlands 5 (Arriva) Maastricht, Planetenhof 10:00 > Maastricht, Beemdenplein/Maasveld 10:44
+  other bus number, kept apart: germany 350 (Arriva NL) Maastricht, Station (Bus) 10:44 > Aachen, Elisenbrunnen 11:58 | netherlands 12 (Arriva) Maastricht, Meutestraat 10:32 > Maastricht, Mergelweg/Sportpark 11:03
+  other bus number, kept apart: germany 350 (Arriva NL) Maastricht, Station (Bus) 10:58 > Aachen, Elisenbrunnen 12:12 | netherlands 5 (Arriva) Maastricht, Planetenhof 10:30 > Maastricht, Beemdenplein/Maasveld 11:14
+  other bus number, kept apart: germany 350 (Arriva NL) Maastricht, Station (Bus) 11:13 > Aachen, Elisenbrunnen 12:27 | netherlands 57 (Arriva) Maastricht, Station Maastricht 11:15 > Gulpen, Busstation 12:14
+  other bus number, kept apart: germany 350 (Arriva NL) Maastricht, Station (Bus) 11:13 > Aachen, Elisenbrunnen 12:27 | netherlands 1 (Arriva) Maastricht, Vendelplein 10:46 > Maastricht, Langendaal/Varensdaal 11:28
+  other bus number, kept apart: germany 350 (Arriva NL) Maastricht, Station (Bus) 11:28 > Aachen, Elisenbrunnen 12:42 | netherlands 5 (Arriva) Maastricht, Planetenhof 11:00 > Maastricht, Beemdenplein/Maasveld 11:44
+  other bus number, kept apart: germany 350 (Arriva NL) Maastricht, Station (Bus) 11:43 > Aachen, Elisenbrunnen 12:57 | netherlands 1 (Arriva) Maastricht, Vendelplein 11:16 > Maastricht, Langendaal/Varensdaal 11:58
+  other bus number, kept apart: germany 350 (Arriva NL) Maastricht, Station (Bus) 11:43 > Aachen, Elisenbrunnen 12:57 | netherlands 12 (Arriva) Maastricht, Meutestraat 11:32 > Maastricht, Mergelweg/Sportpark 12:03
+  other bus number, kept apart: germany 350 (Arriva NL) Maastricht, Station (Bus) 11:58 > Aachen, Elisenbrunnen 13:12 | netherlands 5 (Arriva) Maastricht, Planetenhof 11:30 > Maastricht, Beemdenplein/Maasveld 12:14
+  other bus number, kept apart: germany 350 (Arriva NL) Maastricht, Station (Bus) 12:13 > Aachen, Elisenbrunnen 13:27 | netherlands 57 (Arriva) Maastricht, Station Maastricht 12:15 > Gulpen, Busstation 13:14
+  other bus number, kept apart: germany 350 (Arriva NL) Maastricht, Station (Bus) 12:13 > Aachen, Elisenbrunnen 13:27 | netherlands 1 (Arriva) Maastricht, Vendelplein 11:46 > Maastricht, Langendaal/Varensdaal 12:28
+  other bus number, kept apart: germany 350 (Arriva NL) Maastricht, Station (Bus) 12:28 > Aachen, Elisenbrunnen 13:42 | netherlands 5 (Arriva) Maastricht, Planetenhof 12:00 > Maastricht, Beemdenplein/Maasveld 12:44
+  other bus number, kept apart: germany 350 (Arriva NL) Maastricht, Station (Bus) 12:43 > Aachen, Elisenbrunnen 13:57 | netherlands 1 (Arriva) Maastricht, Vendelplein 12:16 > Maastricht, Langendaal/Varensdaal 12:58
+  other bus number, kept apart: germany 350 (Arriva NL) Maastricht, Station (Bus) 12:43 > Aachen, Elisenbrunnen 13:57 | netherlands 12 (Arriva) Maastricht, Meutestraat 12:32 > Maastricht, Mergelweg/Sportpark 13:03
+  other bus number, kept apart: germany 350 (Arriva NL) Maastricht, Station (Bus) 12:58 > Aachen, Elisenbrunnen 14:12 | netherlands 5 (Arriva) Maastricht, Planetenhof 12:30 > Maastricht, Beemdenplein/Maasveld 13:14
+  other bus number, kept apart: germany 350 (Arriva NL) Maastricht, Station (Bus) 13:13 > Aachen, Elisenbrunnen 14:27 | netherlands 57 (Arriva) Maastricht, Station Maastricht 13:15 > Gulpen, Busstation 14:14
+  other bus number, kept apart: germany 350 (Arriva NL) Maastricht, Station (Bus) 13:13 > Aachen, Elisenbrunnen 14:27 | netherlands 1 (Arriva) Maastricht, Vendelplein 12:46 > Maastricht, Langendaal/Varensdaal 13:28
+  other bus number, kept apart: germany 350 (Arriva NL) Maastricht, Station (Bus) 13:28 > Aachen, Elisenbrunnen 14:42 | netherlands 5 (Arriva) Maastricht, Planetenhof 13:00 > Maastricht, Beemdenplein/Maasveld 13:44
+  other bus number, kept apart: germany 350 (Arriva NL) Maastricht, Station (Bus) 13:43 > Aachen, Elisenbrunnen 14:57 | netherlands 1 (Arriva) Maastricht, Vendelplein 13:16 > Maastricht, Langendaal/Varensdaal 13:58
+  other bus number, kept apart: germany 350 (Arriva NL) Maastricht, Station (Bus) 13:43 > Aachen, Elisenbrunnen 14:57 | netherlands 12 (Arriva) Maastricht, Meutestraat 13:32 > Maastricht, Mergelweg/Sportpark 14:03
+  other bus number, kept apart: germany 350 (Arriva NL) Maastricht, Station (Bus) 13:58 > Aachen, Elisenbrunnen 15:12 | netherlands 5 (Arriva) Maastricht, Planetenhof 13:30 > Maastricht, Beemdenplein/Maasveld 14:14
+  other bus number, kept apart: germany 350 (Arriva NL) Maastricht, Station (Bus) 14:13 > Aachen, Elisenbrunnen 15:27 | netherlands 57 (Arriva) Maastricht, Station Maastricht 14:15 > Gulpen, Busstation 15:14
+  other bus number, kept apart: germany 350 (Arriva NL) Maastricht, Station (Bus) 14:13 > Aachen, Elisenbrunnen 15:27 | netherlands 1 (Arriva) Maastricht, Vendelplein 13:46 > Maastricht, Langendaal/Varensdaal 14:28
+  other bus number, kept apart: germany 350 (Arriva NL) Maastricht, Station (Bus) 14:28 > Aachen, Elisenbrunnen 15:42 | netherlands 5 (Arriva) Maastricht, Planetenhof 14:00 > Maastricht, Beemdenplein/Maasveld 14:44
+  other bus number, kept apart: germany 350 (Arriva NL) Maastricht, Station (Bus) 14:43 > Aachen, Elisenbrunnen 15:57 | netherlands 1 (Arriva) Maastricht, Vendelplein 14:16 > Maastricht, Langendaal/Varensdaal 14:58
+  other bus number, kept apart: germany 350 (Arriva NL) Maastricht, Station (Bus) 14:43 > Aachen, Elisenbrunnen 15:57 | netherlands 12 (Arriva) Maastricht, Meutestraat 14:32 > Maastricht, Mergelweg/Sportpark 15:03
+  other bus number, kept apart: germany 350 (Arriva NL) Maastricht, Station (Bus) 14:58 > Aachen, Elisenbrunnen 16:12 | netherlands 5 (Arriva) Maastricht, Planetenhof 14:30 > Maastricht, Beemdenplein/Maasveld 15:14
+  other bus number, kept apart: germany 350 (Arriva NL) Maastricht, Station (Bus) 15:13 > Aachen, Elisenbrunnen 16:27 | netherlands 57 (Arriva) Maastricht, Station Maastricht 15:15 > Gulpen, Busstation 16:14
+  other bus number, kept apart: germany 350 (Arriva NL) Maastricht, Station (Bus) 15:13 > Aachen, Elisenbrunnen 16:27 | netherlands 1 (Arriva) Maastricht, Vendelplein 14:46 > Maastricht, Langendaal/Varensdaal 15:28
+  other bus number, kept apart: germany 350 (Arriva NL) Maastricht, Station (Bus) 15:28 > Aachen, Elisenbrunnen 16:42 | netherlands 5 (Arriva) Maastricht, Planetenhof 15:00 > Maastricht, Beemdenplein/Maasveld 15:44
+  other bus number, kept apart: germany 350 (Arriva NL) Maastricht, Station (Bus) 15:43 > Aachen, Elisenbrunnen 16:57 | netherlands 1 (Arriva) Maastricht, Vendelplein 15:16 > Maastricht, Langendaal/Varensdaal 15:58
+  other bus number, kept apart: germany 350 (Arriva NL) Maastricht, Station (Bus) 15:43 > Aachen, Elisenbrunnen 16:57 | netherlands 12 (Arriva) Maastricht, Meutestraat 15:32 > Maastricht, Mergelweg/Sportpark 16:03
+  other bus number, kept apart: germany 350 (Arriva NL) Maastricht, Station (Bus) 15:58 > Aachen, Elisenbrunnen 17:12 | netherlands 5 (Arriva) Maastricht, Planetenhof 15:30 > Maastricht, Beemdenplein/Maasveld 16:14
+  other bus number, kept apart: germany 350 (Arriva NL) Maastricht, Station (Bus) 16:13 > Aachen, Elisenbrunnen 17:27 | netherlands 57 (Arriva) Maastricht, Station Maastricht 16:15 > Gulpen, Busstation 17:14
+  other bus number, kept apart: germany 350 (Arriva NL) Maastricht, Station (Bus) 16:13 > Aachen, Elisenbrunnen 17:27 | netherlands 1 (Arriva) Maastricht, Vendelplein 15:46 > Maastricht, Langendaal/Varensdaal 16:28
+  other bus number, kept apart: germany 350 (Arriva NL) Maastricht, Station (Bus) 16:28 > Aachen, Elisenbrunnen 17:42 | netherlands 5 (Arriva) Maastricht, Planetenhof 16:00 > Maastricht, Beemdenplein/Maasveld 16:44
+  other bus number, kept apart: germany 350 (Arriva NL) Maastricht, Station (Bus) 16:43 > Aachen, Elisenbrunnen 17:57 | netherlands 1 (Arriva) Maastricht, Vendelplein 16:16 > Maastricht, Langendaal/Varensdaal 16:58
+== sunday: 118 joined trips with 2,370 hops take the place of 254 trips of germany and 315 of netherlands; 3,633 hops not covered; places where the joined trip changes station 0; 4,904 bytes

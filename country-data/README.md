@@ -4,10 +4,13 @@ Files of countries that were prepared on branches of their own, taken over as fi
 
 Left out here because the page does not need them, and still on the branch each country comes from: `timetable.zip`, `border-strip.bin` (both needed to join it to a neighbour), trip facts.
 
+`groups/`: trains and coaches that run through three of these countries (`prep/link_groups.py`). Packaging reads them from `data/groups/`, so copy them there or build them again with all countries in use; without them these trips run twice.
+
 | Country | Branch |
 |---|---|
-| Ireland and Northern Ireland | `claude/country-britain-ireland` |
-| Finland, Estonia, Latvia | `claude/country-finland-baltics` |
-| Cyprus, Romania, Bulgaria | `claude/country-romania-bulgaria-greece` |
+| Ireland and Northern Ireland, Great Britain | `claude/country-britain-ireland` |
+| Finland, Estonia, Latvia, Lithuania | `claude/country-finland-baltics` |
+| South Tyrol and Trentino | `claude/country-italy-slovenia` |
+| Cyprus | `claude/country-romania-bulgaria-greece` |
 | Sweden | `claude/country-sweden` |
 | Norway, Iceland | `claude/country-norway-sweden` |
