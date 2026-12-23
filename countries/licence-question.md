@@ -2,8 +2,8 @@
 
 | | Clear, could be published | Waits for an answer |
 |---|---|---|
-| Romania | all trains | all city and country buses, trams and the Bucharest metro |
-| Bulgaria | all trains; Plovdiv, Varna, Stara Zagora, Sliven, Dobrich, Kazanlak, Yambol, Aytos; two shuttles in Sofia | Sofia, Burgas, the files of the national access point |
+| Romania | nothing yet: all trains, once the licence line at data.gov.ro has been read (`romania.md`, "Open question") | all city and country buses, trams and the Bucharest metro |
+| Bulgaria | all trains; Varna, Stara Zagora, Sliven, Kazanlak, Yambol, Aytos; two shuttles in Sofia | Plovdiv and Dobrich (origin of the stop positions, `bulgaria.md`, "Open question"); Sofia, Burgas, the files of the national access point |
 | Greece | Thessaloniki buses | trains, Athens metro and tram, Thessaloniki metro, ferries; a current file of the Athens buses |
 
 ## After an OK

@@ -33,7 +33,7 @@ All trains of the country are cleared.
 | Pleven, Blagoevgrad, Veliko Tarnovo, Samokov, Silistra, Karlovo, villages around Pleven and Silistra, small municipalities: the national access point sipbg.gov.bg | none stated: **not cleared** | only in the complete version |
 | FlixBus | ODbL | no: handled once for all countries |
 
-Nothing in the timetable depends on ODbL.
+**Open question (23 December 2026), so not to be published yet:** most stops of Plovdiv and some of Dobrich stand within a metre of the stops in OpenStreetMap. Which side copied from the other is not known. If livetransport.eu took them from OpenStreetMap, they are ODbL (share-alike) whatever the file says. The other files show no such match. To settle it: ask livetransport.eu where the stop positions come from, or leave Plovdiv and Dobrich out, or give their stops other positions.
 
 ## Days
 
