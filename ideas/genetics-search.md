@@ -669,3 +669,38 @@ Program: `trials/two-failures/`.
 **Limits.** Homes are drawn, so the true best tile can be a little better. "19-24" also holds departures close to midnight, some of which arrive only the next morning; that makes the evening differences large. All places of a list count alike. The walk all the way is a straight line at 975 seconds per km.
 
 Program: `trials/home-by-hour/`.
+
+## One slow answer in a hundred (web search; 23 December, night)
+
+**Principle.** A search engine asks many machines at once and is as slow as the slowest. So it does not wait for a straggler: it asks a second time and takes what comes first. That is common knowledge of the field. Our page already does both: 9 seconds of silence start a file again, a trickling file gets a second request.
+
+**Read:** "Constructing efficient strategies for the process optimization by restart" ([2309.05877](https://arxiv.org/abs/2309.05877), opening pages only). Starting again pays when the time a task takes varies a lot by chance, and every restart throws away what was done. A download is mostly plain work, so throwing it away is the dear part. Read too, nothing for us: "Hierarchical BM25" ([2608.00229](https://arxiv.org/abs/2608.00229), about half): searches only the likeliest groups and may miss a right answer; our map must not. "A Scalable Crawling Algorithm Utilizing Noisy Change-Indicating Signals" ([2502.02430](https://arxiv.org/abs/2502.02430), most pages): a site's own notice "this has changed" was right in under a fifth of the cases, so compare the content, not the notice.
+
+**What the page does today.** A file that breaks off is asked for from its first byte again. Our largest files have 15.6 MB. After four tries the page gives up, even if every try got further.
+
+**The change** (about 40 lines, `trials/go-on-loading/data.js.patch`): keep what has arrived and ask only for the rest. If the file has changed meanwhile, the server sends it whole. As long as a try gets further, the tries are counted afresh. GitHub Pages can send the rest of a file (checked with one request to one of GitHub's own pages).
+
+**Does the browser do it already? Partly.** Chromium keeps the broken piece in its own store and asks for the rest without being told:
+
+| Chromium, one break after 60% | Today | With the change |
+|---|---|---|
+| File of 6 MB, normal or private window | 6.0 MB sent | 6.0 MB |
+| File of 15.6 MB, normal window | 15.6 MB | 15.6 MB |
+| File of 15.6 MB, private window | 25.0 MB | 15.6 MB |
+
+**Safari and Firefox could not be tried here.** Where a browser does not go on by itself, this is what a first visit of 29.7 MB looks like on a ride with tunnels (simulated, 20 rides per line, the same tunnels for both; gaps of 15 seconds on average; "Try again" pressed after 2 seconds):
+
+| Speed, time between tunnels | Middle: today | with the change | Slowest tenth: today | with the change | MB sent: today | with the change |
+|---|---|---|---|---|---|---|
+| 1 MB/s, 60 s | 30 s | 30 s | 52 s | 46 s | 31.5 | 29.7 |
+| 1 MB/s, 20 s | 50 s | 47 s | 133 s | 88 s | 35.0 | 30.2 |
+| 0.5 MB/s, 60 s | 64 s | 64 s | 116 s | 101 s | 33.1 | 30.0 |
+| 0.5 MB/s, 20 s | 149 s | 110 s | 278 s | 198 s | 43.4 | 31.5 |
+| 0.25 MB/s, 20 s | 419 s | 220 s | 774 s | 290 s | 61.0 | 32.2 |
+
+- On a good connection nothing changes. On a bad one the slowest visits gain most, and "Try again" is hardly needed any more.
+- Every file arrived without a wrong byte, also in Chromium when the file was exchanged in between, when the server ignored the request for the rest, and when it sent the wrong part.
+
+**Verdict.** For Chrome in a normal window hardly any gain. Worth building only if Safari on the iPhone starts from zero. **To find out:** load the page on an iPhone, switch to flight mode in the middle of a large file and back, and look whether the server is asked for a `Range`.
+
+**Limits.** The tunnels are invented, not measured. What has arrived is lost when the page is closed. The first visit's files are those of the manifest for one kind of day, not a recording of the page.

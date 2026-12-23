@@ -1,0 +1,89 @@
+--- a/docs/page/data.js
++++ b/docs/page/data.js
+@@ -33,8 +33,17 @@
+   if (!running.size) { clearInterval(watch); watch = null; }
+ }
+ 
++// What has arrived of a file. A later try asks only for the rest, when the server gave the file as it is (not compressed on
++// the way) with a strong ETag; "If-Range" makes it send the whole file if the file has changed meanwhile.
++const emptyPart = () => ({ pieces: [], length: 0, etag: null });
++const headersForRest = (part) => (part.length && part.etag ? { Range: "bytes=" + part.length + "-", "If-Range": part.etag } : {});
++function continues(response, part) {
++  const range = /^bytes (\d+)-/.exec(response.headers.get("content-range") || "");
++  return response.status === 206 && range && +range[1] === part.length;
++}
++
+ // One request. Its clock starts afresh with every piece that arrives; only silence ends it.
+-function request(address, options) {
++function request(address, options, part) {
+   const control = new AbortController(), wait = settings.downloadMillisecondsWithoutBytes, run = { started: performance.now(), arrivals: [], stop: () => control.abort() };
+   let timer = null, due = 0, stalled = false;
+   const restartClock = () => { clearTimeout(timer); due = Date.now() + wait; timer = setTimeout(expired, wait); };
+@@ -43,20 +52,24 @@
+   const receive = async () => {
+     restartClock(); running.add(run); if (!watch) watch = setInterval(watchTrickling, 1000);
+     try {
+-      const response = await fetch(address, { ...options, signal: control.signal });
+-      if (!response.ok) { control.abort(); return { status: response.status }; }
+-      const pieces = [], reader = response.body.getReader();
+-      let length = 0;
++      const response = await fetch(address, { ...options, headers: headersForRest(part), signal: control.signal });
++      if (!response.ok) { control.abort(); part.length = 0; part.pieces = []; return { status: response.status }; }
++      if (!continues(response, part)) {
++        if (response.status === 206) { control.abort(); part.length = 0; part.pieces = []; return { status: 0, reason: "the rest of the file did not fit" }; }
++        const etag = response.headers.get("etag");
++        part.pieces = []; part.length = 0; part.etag = etag && !etag.startsWith("W/") && !response.headers.get("content-encoding") ? etag : null;
++      }
++      const reader = response.body.getReader(), before = part.length;
+       for (;;) {
+         restartClock();
+         const { done, value } = await reader.read();
+         if (done) break;
+-        pieces.push(value); length += value.length; run.arrivals.push({ time: performance.now(), bytes: value.length });
++        part.pieces.push(value); part.length += value.length; run.arrivals.push({ time: performance.now(), bytes: value.length });
+       }
+-      if (length >= settings.downloadBytesThatTellSpeed) visitSpeeds.push(length / Math.max(0.05, (performance.now() - run.started) / 1000));
+-      const bytes = new Uint8Array(length);
++      if (part.length - before >= settings.downloadBytesThatTellSpeed) visitSpeeds.push((part.length - before) / Math.max(0.05, (performance.now() - run.started) / 1000));
++      const bytes = new Uint8Array(part.length);
+       let position = 0;
+-      for (const piece of pieces) { bytes.set(piece, position); position += piece.length; }
++      for (const piece of part.pieces) { bytes.set(piece, position); position += piece.length; }
+       return { status: response.status, buffer: bytes.buffer, contentType: response.headers.get("content-type") || "application/octet-stream" };
+     } catch (error) {
+       return { status: 0, reason: stalled ? "the connection stopped answering" : String((error && error.message) || error) };
+@@ -68,9 +81,9 @@
+ 
+ // One try. While the file comes far slower than the others of this visit did, a second request for it runs beside the
+ // first, which goes on: what is complete first counts. A second request that trickles too is replaced a few times.
+-function downloadOnce(address, options) {
++function downloadOnce(address, options, part) {
+   return new Promise((resolve) => {
+-    const first = request(address, options);
++    const first = request(address, options, part);
+     let extra = null, extrasLeft = settings.downloadExtraRequests, openCount = 1, failure = null;
+     // Silence (no byte at all) is left to the clock of the request.
+     const isFarTooSlow = (run) => { const speed = recentSpeed(run); return speed > 0 && speed < settings.downloadSlowBytesPerSecond && usualSpeed() >= 10 * Math.max(1, speed); };
+@@ -85,7 +98,7 @@
+       if (extra && isFarTooSlow(extra) && extrasLeft) { extra.stop(); return; }              // the next look starts another
+       if (extra || !extrasLeft || extraRequests >= settings.downloadExtraRequestsAtOnce || !isFarTooSlow(first)) return;
+       // Past the browser's cache: there a second request for the same address would wait for the first.
+-      extrasLeft--; extraRequests++; openCount++; extra = request(address, { ...options, cache: "no-store" }); settle(extra);
++      extrasLeft--; extraRequests++; openCount++; extra = request(address, { ...options, cache: "no-store" }, { ...part, pieces: [...part.pieces] }); settle(extra);
+     }, 1000);
+     const finish = (result) => { clearInterval(look); first.stop(); if (extra) extra.stop(); resolve(result); };
+     settle(first);
+@@ -104,10 +117,11 @@
+ // Downloads one file of the site and tries again when the connection breaks off or goes silent, each file by itself.
+ // A file the site does not have (status 404 and the like) is not asked for twice.
+ export async function download(file, { fetchOptions = {}, pauses = settings.downloadPauses } = {}) {
+-  const address = new URL(file, import.meta.url).href;
++  const address = new URL(file, import.meta.url).href, part = emptyPart();
+   for (let attempt = 0; ; attempt++) {
+-    const result = await inTurn(() => downloadOnce(address, fetchOptions));
++    const before = part.length, result = await inTurn(() => downloadOnce(address, fetchOptions, part));
+     if (result.buffer) return result;
++    if (part.etag && part.length > before) attempt = 0;                 // it is getting on: the tries count from here
+     const reason = result.status ? "status " + result.status : result.reason, mayPass = !result.status || result.status >= 500 || result.status === 429 || result.status === 408;
+     if (!mayPass || attempt >= pauses.length) throw new DownloadError(file, reason);
+     await new Promise((resolve) => setTimeout(resolve, pauses[attempt]));
