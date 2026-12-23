@@ -341,6 +341,8 @@ function keepPictureSoon() {
 // The countries in use that no chain of links joins to any place that counts, with their tiles: [{ key, from, to }].
 const keysOfCountedPlaces = () => [...new Set(state.places.filter((place) => place.weight > 0).map((place) => keyOfTile(place.tile)))];
 const rangesApart = () => (countries && tiles && state.places.length ? tileRangesApart(countries, tiles.homeCount, keysOfCountedPlaces()) : []);
+// "0 min to itself" says nothing: the tile of the only place is just named as that.
+const isTheOnlyPlace = (tile) => state.places.length === 1 && state.places[0].tile === tile;
 function apartLineOf(tile) {
   const range = rangesApart().find(({ from, to }) => tile >= from && tile < to);
   if (!range) return "";
@@ -1562,6 +1564,7 @@ function valueLines(tile, detailed) {
   const lines = [];
   if (!tileValues) return lines;
   if (apartLineOf(tile)) return [apartLineOf(tile)];
+  if (isTheOnlyPlace(tile)) return ["This is your place."];
   if (tilesNotYet && tilesNotYet[tile]) return ["calculating…"];
   const value = tileValues[tile], many = countedJobs.length > settings.placesNamedPerTile;
   // The number is a mean over many departures, not one journey: the card and the tooltip say so beside it.
@@ -1590,7 +1593,7 @@ function valueLines(tile, detailed) {
 }
 // The tile's time in each part of the day, once every place is in.
 function daypartLineOf(tile) {
-  if (tileValues && apartLineOf(tile)) return "";
+  if (tileValues && (apartLineOf(tile) || isTheOnlyPlace(tile))) return "";
   if (longestShown() || state.activeDaypart >= 0 || !tileValues || !countedJobs.length || countedJobs.length < wantedJobs().length || homePreviewShown() || tilesNotYet) return "";
   const parts = state.dayparts.map((daypart, index) => [daypart.name, hourShares(state.dayparts, index)]).filter(([, own]) => own).map(([name, own]) => "<span class=\"daypartTime\">" + escapeText(name) + " <b>" + minutesText(accumulator.valueAt(tile, own)) + "</b></span>");
   return parts.length > 1 ? "<span class=\"daypartTimes\">" + parts.join("") + "</span>" : "";

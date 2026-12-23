@@ -1121,9 +1121,11 @@ async function runViewFirst(sizeName, browser) {
   await page.waitForFunction(() => germanyTravelTimes.calculations.state.finishedCount === 2 && germanyTravelTimes.isComplete() && !germanyTravelTimes.isCombining(), null, { timeout: 120000, polling: 50 });
   const withoutPreview = await page.evaluate(() => germanyTravelTimes.calculations.state.finished[0]), digestWithout = await valuesDigest(page), valuesWithout = await valuesOf(page);
   await page.evaluate(async () => { await germanyTravelTimes.store.clear(); await new Promise((resolve) => setTimeout(resolve, 300)); await germanyTravelTimes.store.clear(); });
+  // The pause goes along with the order to calculate, so it is set in the moment the page names its calculations: later is sometimes too late.
+  await page.addInitScript(() => { let named; Object.defineProperty(globalThis, "germanyTravelTimes", { configurable: true, get: () => named, set: (value) => { named = value; if (value && value.calculations) value.calculations.setPauseBeforeTheRest(180000); } }); });
   await page.reload();
   await page.waitForFunction(() => globalThis.germanyTravelTimes && germanyTravelTimes.calculations, null, { timeout: 120000 });
-  await page.evaluate(() => { germanyTravelTimes.calculations.setPauseBeforeTheRest(180000); germanyTravelTimes.map.jumpTo({ center: [10.4, 51.2], zoom: 5.3 }); });
+  await page.evaluate(() => { germanyTravelTimes.map.jumpTo({ center: [10.4, 51.2], zoom: 5.3 }); });
   await page.waitForFunction(() => germanyTravelTimes.tilesAhead() > 0, null, { timeout: 120000, polling: 20 });
   await page.waitForTimeout(700);
   const preview = await state(), previewValues = await valuesOf(page);
@@ -1297,7 +1299,7 @@ async function runTileSets(sizeName, browser) {
   const tooltip = isPhone ? "" : await page.evaluate(() => (document.querySelector("#tooltip").hidden ? "" : document.querySelector("#tooltip").textContent));
   check("tile sets: a place in a city is a fine tile with a value of about nothing, every tile has a value, and a wood nearby is a coarse tile", calculated.values === opened.tiles && calculated.placeResolution === 9 && calculated.placeValue >= 0 && calculated.placeValue < 2 && calculated.calculations === 1 && spot.woodResolution === 8 && spot.woodValue > 0,
     "the place's tile " + calculated.placeIdentifier + ", " + calculated.placeValue.toFixed(1) + " min; the wood: resolution " + spot.woodResolution + ", " + spot.woodValue.toFixed(1) + " min");
-  check("tile sets: the outline" + (isPhone ? "" : " and the tooltip") + " fit the fine tile", (isPhone || /min/.test(tooltip)) && spot.acrossMetres > 250 && spot.acrossMetres < 450 && spot.drawn > 0,
+  check("tile sets: the outline" + (isPhone ? "" : " and the tooltip") + " fit the fine tile", (isPhone || /This is your place\./.test(tooltip)) && spot.acrossMetres > 250 && spot.acrossMetres < 450 && spot.drawn > 0,
     (isPhone ? "" : "tooltip: " + tooltip.slice(0, 80) + "; ") + "the place's tile is " + spot.acrossMetres + " m across (a coarse tile about 920 m), " + spot.residents + " residents; " + spot.drawn + " tiles painted at zoom 13");
   // The place again from a coarse tile that is not split (the wood), for the comparison with the coarse set below.
   await page.evaluate(() => document.getElementById("placesClear").click());
