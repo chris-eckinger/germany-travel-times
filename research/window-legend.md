@@ -58,4 +58,19 @@ The interface session has built the view as a trial (commit `d8d993c7` on `claud
 | Whole map / Best areas | 2, 2, 3 | a zoom; a plain filter |
 | All times / Near the shortest | 4, 4, 4 | times of day; fastest connection; short distance |
 
-**My recommendation: "Whole map | Best areas in detail".** It joins the left button and the right ending the helpers liked. "Areas" instead of "places", because "places" on this page are the ones the visitor enters. This exact pair was not tested. All three said that no short label explains the newly spread colours; the legend has to, and with the numbers under the bar it does.
+All three said that no short label explains the newly spread colours; the legend has to.
+
+### Second test: first impressions without any explanation
+
+Eight new helpers, two for each pair. They knew the other rows of buttons and that this row appears with the second place, but not what it does. Each gave every meaning that came to mind, with a share in percent. The fourth pair was put together after the first three had been tested.
+
+| Pair | Right meaning (colours spread over the best) | Main mistake | Would press it |
+|---|---|---|---|
+| Usual colours / Shortest trips in detail | 55, 55 | the shortest of the friends' trips: 13, 12 | 65%, 70% |
+| All times / Shortest times in detail | 45, 45 | fastest connection of the day: 13, 20; shortest of the friends' trips: 10, 15 | 65%, "probably" |
+| Whole map / Best areas in detail | 33, 45 | the map zooms in: 35 (first thought), 30 | 85%, 85% |
+| **Usual colours / Best areas in detail** | **55, 55** | only a filter: 20, 20; zoom: 13, 13 | 80%, 85% |
+
+**My recommendation: "Usual colours | Best areas in detail".** "Usual colours" says that the row is about colours; "Best areas" names what the visitor is looking for and is not taken for another kind of travel time. The two mistakes that remain clear up on pressing. "Trips" and "times" on the right button can lead to a wrong number being believed, which is worse. Several helpers warned that the legend must change visibly with the button.
+
+Limits: two helpers per pair, language models and not people, text only. The percentages are their own estimates; the order matters, not the figures.
