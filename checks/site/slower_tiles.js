@@ -53,7 +53,7 @@ const SAME = (one, other) => one.length === other.length && one.every((key) => o
   if (folderBefore) {
     const server = await serve(path.resolve(folderBefore));
     for (const place of places) earlier.set(place, await values(browser, keys, place));
-    server.kill();
+    await new Promise((resolve) => { server.once("exit", resolve); server.kill(); });      // the same port serves the other folder next
   }
   const server = await serve(siteFolder);
   let wrong = 0;
