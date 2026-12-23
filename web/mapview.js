@@ -16,7 +16,8 @@ export function createMapView(container, handlers) {
   const probe = document.createElement("canvas");
   if (!probe.getContext("webgl2") && !probe.getContext("webgl")) throw new Error("this browser cannot draw the map. It needs WebGL, which is switched off or missing here. Another browser may work.");
   const map = new maplibregl.Map({ container, style: PLAIN_STYLE, center: settings.firstView.centre, zoom: settings.firstView.zoom, minZoom: 4, maxZoom: 16,
-    dragRotate: false, pitchWithRotate: false, touchPitch: false, attributionControl: false });
+    dragRotate: false, pitchWithRotate: false, touchPitch: false, attributionControl: false,
+    maxTileCacheSize: 20 });                       // parts of the street map kept out of view: without a limit they add up to 200 MB
   map.touchZoomRotate.disableRotation();
   map.keyboard.disableRotation();
   let creditsControl = null;
@@ -140,7 +141,7 @@ export function createMapView(container, handlers) {
       const inks = colourList.map((colour) => { if (!colour) return 0;                // 0: tiles of this colour are left out
         const parts = colour.startsWith("#") ? [1, 3, 5].map((at) => parseInt(colour.slice(at, at + 2), 16)) : colour.match(/\d+/g).map(Number); return (0xFF000000 | (parts[2] << 16) | (parts[1] << 8) | parts[0]) >>> 0; });
       const westE7 = box.west * 1e7, eastE7 = box.east * 1e7, acrossE7 = acrossFactor / 1e7, middleE7 = (westE7 + eastE7) / 2, middleHeight = (top + bottom) / 2;
-      const found = [], nearestOfKind = [-1, -1], distanceOfKind = [Infinity, Infinity];
+      const found = [], nearestOfKind = [-1, -1, -1], distanceOfKind = [Infinity, Infinity, Infinity];
       for (let tile = 0; tile < heights.length; tile++) {
         const longitude = longitudesE7[tile], tileHeight = heights[tile];
         if (longitude < westE7 || longitude > eastE7 || tileHeight < bottom || tileHeight > top) continue;

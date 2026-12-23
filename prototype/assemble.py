@@ -24,9 +24,6 @@ while open_:                                      # only the modules that are re
         global text
         if text.count(old) != 1: sys.exit(f"{name} has changed: {old}")
         text = text.replace(old, new)
-    if name == "mapview.js":                      # three tile sizes at once instead of two (the published page needs only two)
-        change("nearestOfKind = [-1, -1]", "nearestOfKind = [-1, -1, -1]"); change("distanceOfKind = [Infinity, Infinity]", "distanceOfKind = [Infinity, Infinity, Infinity]")
-        change("attributionControl: false });", "attributionControl: false, maxTileCacheSize: 20 });")      # parts of the street map kept out of view
     if name == "data.js":                         # keeps nothing in the browser's storage, which it would share with the public page
         change("return self.caches ? await self.caches.open(settings.dataCacheName) : null;", "return null;")
     if toPublish: text = text.replace('"vendor/', '"../vendor/')
