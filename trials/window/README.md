@@ -28,7 +28,7 @@ State of 23 December, 17:28 UTC (614c4410), Chromium without a graphics card on 
 
 - First colours come at most 0.1 to 1.2 s sooner, and most ranges overlap.
 - The finished view comes 0.2 to 6 s later.
-- **Why so little:** the helpers forget a region before they take the next. Of their time about 40 to 45% goes into loading regions, which a shorter search does not change.
+- **Why so little:** the helpers forget a region before they take the next. Of their time 35 to 47% goes into loading regions (laptop size; one run with one place, four with three), which a shorter search does not change.
 
 ## What helps with a few places: search them together
 
@@ -91,6 +91,7 @@ The short search and then the whole one take 1.6 to 1.7 times as long as the who
 
 - The 54 region files were made again from the marks: byte for byte the same.
 - Search by regions against the search over everything, 6 places at borders (Salzburg, Strasbourg, Kleve, Flensburg, Prague, Liège), both directions, all four kinds of day, with and without D-Ticket, 384,478 tiles: 96 comparisons, no difference in the printed three decimals of a percent, no value faster.
+- Not done: a run in the real page with the D-Ticket.
 - This shows that the region files give what the marked timetables say. Whether the marking itself follows the rule was not checked.
 
 ## Not tested
