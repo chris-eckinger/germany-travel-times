@@ -73,6 +73,16 @@ front = replaced(front, r'(href|src)="\.\./', r'\1="'); front = replaced(front, 
 about = "".join(re.findall(r'<meta (?:name="description"|property="og:|name="twitter:)[^\n]*\n', present))
 front = replaced(front, r'<title>[^<]*</title>\n<meta name="robots" content="noindex">\n', lambda found: "<title>Travel Times</title>\n" + about + START, 1)
 front = replaced(front, r'<div class="note" id="trialNote">.*?</div>', '<div class="note" id="classicNote">“D-Ticket only” isn’t here yet. Use it on the <a href="classic/">previous version</a>.' + CITIES + "</div>", 1)
+# Whoever had chosen "D-Ticket only" is told on top of the map, also while a phone's panel is closed; the general sentence in the panel then goes.
+note = re.search(r' *<div id="ticketNote".*?</div>\n', front)
+if not note: sys.exit("The page has changed: ticketNote")
+front = replaced(front.replace(note[0], ""), r'( *<div id="finderNote"[^\n]*\n)', lambda found: found[1] + "    " + note[0].strip() + "\n", 1)
+front = replaced(front, "</head>", """<style>
+#ticketNote:not([hidden]) { background: rgba(252, 252, 251, 0.95); border-radius: 8px; }
+@media (max-width: 700px) { #ticketNote { padding: 6px 10px; box-shadow: 0 1px 6px rgba(0, 0, 0, 0.18); } }
+body:has(#ticketNote:not([hidden])) #classicNote { display: none; }
+</style>
+</head>""", 1)
 write("index.html", front)
 
 write("trial/index.html", f"""<!doctype html>
