@@ -242,20 +242,20 @@
    "sha256": "43d89617b04b778b5accd88f015381ade582545e61a5eceb7a4367bedee7871a"
   },
   "built/service-day-friday.bin": {
-   "bytes": 57227,
-   "sha256": "5c217cc85057a95a171462a9d1fcde34e77b88de73c934b142cafc2e4e91462f"
+   "bytes": 57235,
+   "sha256": "81883859e694398d3c8d478f7615a9f560c2ba6476f906a68d3ec3ba0c722482"
   },
   "built/service-day-saturday.bin": {
-   "bytes": 45372,
-   "sha256": "afa8c47b41e8cec8141ff5b84473c0eea1fae71fbea7f7fd6446470707cbcf99"
+   "bytes": 45380,
+   "sha256": "e3e637834b98db15daf1a6caba11c73a0d683de597e3388fa3e637d5c0fcbd93"
   },
   "built/service-day-sunday.bin": {
    "bytes": 35447,
-   "sha256": "dc03383176fb184eaa296230167ec229ddfe0f84f33df29238cdfa17230896ec"
+   "sha256": "366285cded24f849fd5f59ea516594a87b9f5b205e4f2e85ba48c418244b2bcc"
   },
   "built/service-day-weekday.bin": {
-   "bytes": 55697,
-   "sha256": "56d314f41214d8b02c988a2c2da76493c1e4366d5826dea4c66fb28059ab820f"
+   "bytes": 55705,
+   "sha256": "bda9b2c807e7ce4d62b3349a5dbbf645d201f0a50e4af46f72a5481f1c9d876d"
   },
   "built/station-ids.txt.gz": {
    "bytes": 10814,
