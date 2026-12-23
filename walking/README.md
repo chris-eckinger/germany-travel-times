@@ -64,7 +64,12 @@ Netherlands and Sweden were tried with the country's own paths alone, from the p
 
 "At least one place" depends much on which 12 places are drawn: an earlier run for Germany with other ones gave 6,898,000 → 779,000 (average place 1,984,000 → 85,000).
 
-**Walks over the sea.** The step itself does not know the sea. `pack_own_tables.py` with the graph and the outline takes such walks out again; whoever adds stops to tiles already packed skips that rule. `check_sea_walks.py` finds the added walks that break it (Netherlands 174, Denmark about 100: from Hjortø, Skarø and Drejø two hours "on foot" over open water). Give it the path map of the whole country: then it tells a walk to the island's own quay, which is right, from one across the water, and it also works where the earlier version was packed without the rule.
+**Islands and the sea.** Two mistakes were made here on 23 December:
+
+- *Another way of joining tiles to the paths.* Where the walks were made with `--island-component-nodes 10`, the step needs the same option: `WALK_OPTIONS="--island-component-nodes 10"` (`build_country.sh` takes it from `walking_options` in `countries.json`). Without it the tiles of small islands were joined to the mainland and got walks that do not exist: from Hjortø, Skarø and Drejø two hours "on foot" over open water. Tiles joined elsewhere: Finland 4,935, Latvia 305, Denmark 77, Estonia 46. Now both scripts stop when a tile is not joined to the paths as in the tables.
+- *Stops added to tiles already packed.* The step does not know the sea; `pack_own_tables.py` with the graph and the outline takes such walks out. Whoever adds stops to packed tiles skips that rule (Netherlands: 174 walks).
+
+`check_sea_walks.py` finds walks of both kinds in packed tiles. Give it the path map of the whole country and an outline without holes for lakes (Finland's has them, there it counts every lake as sea).
 
 **Along a border** (`missing_stops_link.sh`, in `build_country.sh` the last part of "walking", so also in `link_pair.sh`): the same step for one link. The two countries are joined as the page joins them (`web/countries.js`), the places lie half along the border and half anywhere in both countries, and what is found goes into `link-tiles.bin`. The files of the two countries are not touched.
 

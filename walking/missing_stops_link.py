@@ -98,6 +98,13 @@ elif mode == "ways":
     here, tiles = os.path.getsize(f"{work}/asked_tiles.bin") // TILE.itemsize, os.path.getsize(f"{work}/residents.bin") // 4
     data = np.fromfile(f"{work}/tile_ways.bin", dtype="<u4")
     assert len(data) == here * (1 + 2 * WAYS)
+    asked = np.fromfile(f"{work}/asked_tiles.bin", dtype=TILE)["h3"]
+    before = np.fromfile(f"{walk}/joint_tiles.bin", dtype=TILE)["h3"]
+    order = np.argsort(before)
+    at = order[np.minimum(np.searchsorted(before, asked, sorter=order), len(before) - 1)]
+    known = before[at] == asked
+    if (np.fromfile(f"{walk}/joint/tile_nodes.bin", dtype="<u4")[at] != np.fromfile(f"{work}/tile_nodes.bin", dtype="<u4"))[known].any():
+        sys.exit("STOPPED: the joint run joined tiles to the paths in another way, see WALK_OPTIONS")
     over = np.zeros(here, dtype=bool)
     if len(sys.argv) > 8:
         import shapely

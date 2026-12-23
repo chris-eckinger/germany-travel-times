@@ -8,7 +8,7 @@ whose earlier list is empty or holds nothing but such lines (the second is often
 the walk is real when tile and stop lie at the same connected piece of path. Walks and stations are compared by place, not by number.
 With the path map every tile that is joined to its path across the sea is looked at too: without it nothing is found where the earlier version was packed
 without the rule (Germany). A tile that the earlier version did not have is not looked at. A neighbouring country counts as sea, if the outline ends there.
-The path map must hold the whole country: beyond a mere border strip every tile looks cut off.
+An outline with holes for lakes makes every lake a sea. The path map must hold the whole country: beyond a mere border strip every tile looks cut off.
 Exit status 1 when something is found.
 """
 import glob
@@ -24,7 +24,7 @@ sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(HERE, "..", "prep"))
 from container import read_container
 
-METRES_PER_SECOND, LONGER, ENOUGH_NODES = 4.8 / 3.6, 1.25, 1000       # as in build_walking_tables: smaller pieces of path do not count
+METRES_PER_SECOND, LONGER, ENOUGH_NODES, ISLAND_NODES = 4.8 / 3.6, 1.25, 1000, 10       # as in build_walking_tables: smaller pieces of path do not count
 tiles, stations, earlier_tiles, earlier_stations = sys.argv[1:5]
 
 
@@ -84,8 +84,18 @@ if (len(broken) or len(sys.argv) > 6) and len(sys.argv) > 5:
         asked, at, to = asked[away > 450], at[away > 450], large[which[away > 450]]
         far = np.hypot((to[:, 0] - at[:, 0]) * 111195, (to[:, 1] - at[:, 1]) * 111195 * np.cos(np.radians(at[:, 0]))) > 500
         joined = asked[far & over_the_sea(tree, None, at[:, 0], at[:, 1], to[:, 0], to[:, 1])]
-        more = np.setdiff1d(np.flatnonzero(added & np.isin(tile, joined)), broken)
-        print(f"{len(joined):,} tiles with added walks are joined to their path across the sea; {len(more):,} walks there not counted above")
+        # Tiles and stops whose nearest path is a small piece of its own, such as a small island (--island-component-nodes): a run without that option joins them to the mainland.
+        islands = nodes[(np.bincount(piece)[piece] >= ISLAND_NODES) & (np.bincount(piece)[piece] < ENOUGH_NODES)]
+        def on_small_piece(points):
+            if not len(islands):
+                return np.zeros(len(points), dtype=bool)
+            near = cKDTree(flat(islands)).query(flat(points), distance_upper_bound=500)[0]
+            return near < np.minimum(cKDTree(flat(large)).query(flat(points), distance_upper_bound=500)[0], 500.1)
+        every_tile = np.flatnonzero(np.bincount(tile[added], minlength=len(new["h3"])))
+        small = every_tile[on_small_piece(np.c_[new["latitude_e7"][every_tile], new["longitude_e7"][every_tile]] / 1e7)]
+        small_stop = on_small_piece(np.c_[places["latitude_e7"], places["longitude_e7"]] / 1e7)[new["access_stations"]]
+        more = np.setdiff1d(np.flatnonzero(added & ~straight & (np.isin(tile, joined) | np.isin(tile, small) | small_stop)), broken)
+        print(f"{len(joined):,} tiles with added walks are joined to their path across the sea, {len(small):,} lie at a small piece of path; {len(more):,} walks there or to a stop at such a piece, not counted above")
         broken = np.union1d(broken, more)
         start = np.c_[new["latitude_e7"][tile[broken]], new["longitude_e7"][tile[broken]]] / 1e7
         goal = np.c_[latitude[broken], longitude[broken]] / 1e7
@@ -107,7 +117,8 @@ if (len(broken) or len(sys.argv) > 6) and len(sys.argv) > 5:
     if not len(broken):
         sys.exit(0)
     crossing = over_the_sea(tree, None, new["latitude_e7"][tile[broken]] / 1e7, new["longitude_e7"][tile[broken]] / 1e7, latitude[broken] / 1e7, longitude[broken] / 1e7)
-    print(f"{int(crossing.sum()):,} of them cross more than 100 m outside the land in a straight line")
+    broken = broken[crossing]
+    print(f"FOUND: {len(broken):,} of them cross more than 100 m outside the land in a straight line, at {len(np.unique(tile[broken])):,} tiles with {int(new['population'][np.unique(tile[broken])].sum()):,} residents")
 names = places["names_utf8"].tobytes() if "names_utf8" in places else b""
 for at in broken[np.unique(tile[broken], return_index=True)[1]][:20]:
     station = new["access_stations"][at]
