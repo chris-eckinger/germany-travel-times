@@ -49,6 +49,31 @@
 
 **Where the comparison breaks down.** Plants do not belong to a company; bus lines vanish by the file, all at once. That makes our gaps easier to see than theirs. And where the whole region is missing, the neighbours are poor too and nothing stands out: the method's authors name this weakness themselves.
 
+### Every country, with residents from the census
+
+`species-counting/towns_by_census.py` asks the question of idea 1 for 21 countries at once (8 seconds). Residents come from the European census per km² of 2021, because the page's own figures are partly wrong near ports and big cities. Towns with 12,000 or more residents within 3 km, timetables as of 23 December 2026.
+
+**The best proof so far is Latvia.** The page says that city transport is missing in eight cities there; the program, which does not know this, calls eight towns "missing": Daugavpils, Liepāja, Ventspils, Rēzekne, Jēkabpils, Jelgava, Jūrmala and Valmiera. (The page names only the first two, so the other six are not compared by name.)
+
+| | Towns | "Missing" | "Half" | At the top of the list, not confirmed unless it says so |
+|---|---|---|---|---|
+| Germany | 956 | 13 | 33 | Kiefersfelden, Sömmerda, Papenburg, Füssen, Nördlingen, Meppen, Delmenhorst, Buchloe, Marktoberdorf. Füssen has a town bus ([timetable of 2024](https://fuessen.de/fileadmin/userdaten/docs/oepnv/allgaeumobil_fahrplanheft_2024.pdf), [map for 2027](https://www.mvv-muenchen.de/fileadmin/mediapool/downloads/plaene/netzplaene/2027/2027_layout_MVV_Regio_OAL_SCREEN_web.pdf)) |
+| France | 553 | 109 | 28 | Nîmes, Melun, Valence, Valenciennes, Antibes, Arras, Ajaccio, Douai, Belfort, Tarbes |
+| Spain | 469 | 198 | 12 | known: only part of the country is in |
+| Portugal | 108 | 82 | 0 | nearly everything outside Lisbon and Porto |
+| Poland | 397 | 86 | 26 | Warsaw (known), Białystok, Olsztyn, Bielsko-Biała, Częstochowa, Koszalin |
+| Romania | 150 | 44 | 8 | Bucharest in part, Galați, Botoșani, Tulcea, Zalău, Hunedoara |
+| Bulgaria | 63 | 14 | 2 | Sofia (known), Haskovo, Burgas, Razgrad, Silistra |
+| Slovakia | 73 | 10 | 4 | known: regional and most city buses are missing |
+| Ireland | 50 | 7 | 2 | Letterkenny, Ballina, Castlebar, Mallow, Gorey |
+| Finland | 59 | 3 | 1 | Raahe, Forssa, Jakobstad |
+| Sweden | 120 | 2 | 4 | Köping, Mjölby |
+| Norway, Denmark, Slovenia | 56, 63, 23 | 1 each | 1, 2, 3 | Steinkjer; Holstebro or Struer; Slovenia's gaps are known |
+| Belgium, Netherlands, Czechia | 147, 209, 130 | 0 | 2, 3, 2 | |
+| Estonia, Lithuania, Luxembourg, Cyprus | 16, 30, 7, 11 | 0 | 0 | |
+
+Limits: small towns may really have no town bus, so the lower a town's size the weaker the sign. Smaller countries are compared with towns of all countries. A town beside a country whose timetables are not given (Switzerland, Austria, Italy) looks emptier than it is.
+
 ## 2. A second observer
 
 **Principle.** Two people walk the same wood with separate lists. What one has and the other lacks tells how much each overlooks.
@@ -75,6 +100,8 @@ Adding both did not beat the better one. Use: the register needs no healthy neig
 **Finer than a country:** the sentence could stand only on the card of tiles in the towns concerned ("the town buses are missing here; real journeys can be shorter"). "Missing" by the simple rule are 73 towns in France (2.3 million residents within 3 km), 19 in Great Britain (0.8 million), 10 in Germany (0.3 million). These include false alarms, so only checked towns should get the sentence. Not built, not tried.
 
 **Where it breaks down.** The birdwatchers' score counts sightings per square. For us many trips are no proof that all are there: half missing towns would look well known.
+
+**Where the sentence should stand.** Better than one sentence per country: only on the tiles of the towns concerned. It would need a small checked list: town, middle and radius (or tile numbers), the sentence, the kinds of day it holds for, the source and the date it was checked. An entry goes when the timetable comes in. Only confirmed towns belong on it; the ranked list above is where to look next, not something to show.
 
 ## 3. Repeat visits
 
