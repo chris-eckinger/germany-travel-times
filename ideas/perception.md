@@ -149,6 +149,8 @@ Published trial data, 14 countries, Mon-Thu, headless Chromium, 4 cores. "As now
 
 **A waste.** The page put a place's station times together about nine times over, once for each neighbouring region of tiles, and copied them each time, all on its own thread. Results of the search queued up behind that. Now each tile worker gets them once. Five places over Germany, one after the other: 14.2 and 14.6 s before, 8.8 to 10.8 s after. One place: 3.5 s before, 3.4 s after. No value differs. This is not a trial but a change of its own, commit "a place's station times go to each worker once".
 
+**Laid out before the guests come.** After the first click of a visit, about 0.9 s passed before any search began. More than half of it went into two small files and the tables made from them: each step waited for the page's thread, which was painting the map. They are now fetched once the map stands (`readyForPlaces` in `web/regionmap.js`), about 10 KB and no engine. First place of a visit, Germany in view: first colours after 1.14 to 1.40 s (15 runs) instead of 1.53 to 1.83 s (3 runs), complete after 2.4 to 2.9 s instead of 2.8 to 3.1 s, same values. The check of kept searches passes. This browser paints without a graphics card, so on a real computer the gain is probably smaller. Not a trial but a change of its own. Asking for the place's walks at the same time as for its kept search gained nothing, and one run of three never finished; dropped.
+
 **Trial "together"** (`#trials=1&together=on`, off by default). Several places are searched in one go (idea 2), and a region shows once all of that search are in. From the click to the complete picture, headless Chromium, 4 cores:
 
 | places, view | one after the other | together, up to 3 a search | peak memory |
@@ -161,7 +163,8 @@ Published trial data, 14 countries, Mon-Thu, headless Chromium, 4 cores. "As now
 
 - The checksum of all values in view was the same in every case. A single place takes the same path as before.
 - Each region changes its colours 1.3 times instead of 5 (5 places, Germany), and 1.8 instead of 12 (12 places).
-- The first colours come later: after 2.0 to 2.2 s instead of 1.6 s (5 places). The early ones as now are those of one place alone, not of the list.
+- The first colours come later: after 2.0 to 2.2 s instead of 1.6 s (5 places). The early ones as now are those of one place alone, not of the list. With the change below: 2 places 1.5 to 1.7 s, 3 places 1.8 to 2.0 s, each region then shown at once with all of them.
+- **Failed: a quicker first region.** Sharing the shared table's search among the helpers, and also the first region's places: no gain beyond the scatter (2 and 3 places, 3 runs each).
 - **Larger searches are faster but take too much memory.** 12 places in one search: 11.2 s, but 4.3 GB. Six: 12.8 s, 3.8 GB. Four: 14.1 and 15.7 s, 3.3 GB.
 - **Failed: less memory for larger searches.** Tried with 12 places, one run each. Packing each region's times as soon as they are complete: 14.8 s and 6.7 GB, because the packing work waits behind the busy tile workers and holds copies. With a brake on top, so that the search waits while much is on its way: 18.3 s and 4.6 GB. The raw times of one region are needed until its neighbours are in, so little can be let go early. The search itself also grows, from about 240 to 670 MB.
 - Not done: long lists (from about 25), where an estimate should come first; a real phone.
