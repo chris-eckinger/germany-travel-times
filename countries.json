@@ -619,6 +619,14 @@
    ],
    "notes": [
     "The Deutschlandticket is not valid in Italy."
+   ],
+   "known_gaps": [
+    {
+     "with": "germany",
+     "line": "^RJ$",
+     "operator": "^DB Fernverkehr",
+     "why": "the trains Munich-Verona-Bologna/Venice of DB and ÖBB are in no Italian file (searched for in all of them, 23 December 2026)"
+    }
    ]
   },
   "south-tyrol-trentino": {

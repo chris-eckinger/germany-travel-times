@@ -59,6 +59,8 @@ first, second, built_first, built_second, database_first, database_second, outli
 os.makedirs(output_folder, exist_ok=True)
 # trains the operator's own timetable runs through under one number, though each feed ends or renames them at the border; every entry names its source
 through_trains = [entry for entry in country_settings(second).get("through_trains", []) if entry["with"] == first]
+# trains inside the second country that its own feed is known to leave out, though the first one's has them; every entry says why
+known_gaps = [entry for entry in country_settings(second).get("known_gaps", []) if entry["with"] == first]
 rule = country_settings(second)["ticket_rule"]         # only used next to Germany, whose feed marks whole trips; the others mark every hop
 report_lines = []
 
@@ -709,12 +711,16 @@ def join_kind(kind):
 
     # 3. what one feed says about trips that stay inside the other country counts only when that country's own feed says it too
     in_joined = {id(original) for item in joined for original in item.originals}
-    abroad_only, parts_abroad = collections.Counter(), collections.Counter()
+    abroad_only, parts_abroad, filled = collections.Counter(), collections.Counter(), collections.Counter()
     for side, own, other in ((0, first, second), (1, second, first)):
         for number, trip in trips[side].items():
             if number in dropped[side] or id(trip) in in_joined or number in taken[side] or number in kept[side]:
                 continue
             places = [where_is(station) for station, _, _ in trip.events]
+            if side == 0 and rail(trip) and all(place == other for place in places) and any(
+                    re.search(entry["line"], trip.line) and re.search(entry["operator"], trip.operator) for entry in known_gaps):
+                filled[f"{trip.line} ({trip.operator})"] += 1
+                continue
             if all(place == other for place in places):
                 dropped[side].add(number)
                 abroad_only[f"{own}'s feed, inside {other}: {'rail' if rail(trip) else 'bus'} {trip.line} ({trip.operator})"] += 1
@@ -723,6 +729,8 @@ def join_kind(kind):
     handled["inside the other country and unknown to its own feed, dropped"] = sum(abroad_only.values())
     for text, count in sorted(handled.items()):
         report(f"  {text}: {count:,}")
+    for text, count in sorted(filled.items()):
+        report(f"  inside {second} and a known gap of its own feed, {first}'s kept: {count:,} {text}")
     for title, lines in (("dropped, because the country's own feed does not know them", abroad_only), ("kept, though the other feed does not know them (the trip crosses the border)", parts_abroad)):
         report(f"  {title}: {sum(lines.values()):,}")
         for text, count in sorted(lines.items(), key=lambda line: -line[1])[:40]:
