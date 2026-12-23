@@ -258,12 +258,12 @@ if mode == "prepare":
         home = np.setdiff1d(around, link["same_first"])         # also those the first country's file alone has in this country (a ferry quay)
         asked = np.flatnonzero(near_places(own, np.column_stack([first["latitude"][home], first["longitude"][home]]), STRIP_TILE_METRES) & on_graph(own["latitude"], own["longitude"], 0))
         print(f"only a border strip of paths: {len(asked):,} tiles of the country near a station of the first take part")
-    asked.astype("<i8").tofile(f"{work}/joint_own_tiles.bin")
-    # The ticket's stations may be a long walk away: where the paths of the whole country came along, all its tiles are asked, as in one built here
-    for_ticket = asked
+    # Stations may be a long walk away, those with the ticket above all: where the paths of the whole country came along, all its tiles are asked, as in one built here
     if strip_only and on_graph(own["latitude"], own["longitude"], 0).mean() >= WHOLE_NETWORK:
-        for_ticket = np.arange(len(own))
-        print("the paths of the whole country are there: all its tiles are asked for stations with the ticket")
+        asked = np.arange(len(own))
+        print("the paths of the whole country are there: all its tiles take part")
+    for_ticket = asked
+    asked.astype("<i8").tofile(f"{work}/joint_own_tiles.bin")
     for_ticket.astype("<i8").tofile(f"{work}/ticket_own_tiles.bin")
     own[for_ticket].tofile(f"{work}/ticket_tiles.bin")
     np.concatenate([own[asked], chosen, fine]).tofile(f"{work}/joint_tiles.bin")
@@ -390,12 +390,16 @@ more = fit & is_own_tile & ~np.isin(pair(joint["tile"], codes), known_own)
 # A country delivered finished was built with care for its small islands, which the joint run does not take: what it says about walks between
 # its own stations stands, and only the stations that the first country alone has are news.
 only_first = lambda codes: (codes >= 0) & ~matched_first[np.maximum(codes, 0)]
-if strip_only:
-    more &= only_first(codes)
 # For the first country's tiles only stations it does not have, or beyond its border, are news: its own lists stand.
 from country_outlines import mark_countries
 
 at_home = mark_countries(f"home={first_land}", first["latitude"], first["longitude"]) == "home"
+second_at_home = mark_countries(f"home={first_land}", second["latitude"], second["longitude"]) == "home"
+# Its word does not count either for stations inside the first country, also those that both timetables have: there it knew no paths
+# (Bad Bentheim, 16 minutes from Dutch tiles; the two halves of Köln Messe/Deutz).
+unknown_to_it = lambda codes: only_first(codes) | np.where(codes >= 0, at_home[np.maximum(codes, 0)], second_at_home[np.maximum(-codes - 1, 0)])
+if strip_only:
+    more &= unknown_to_it(codes)
 beyond = np.where(joint_codes >= 0, ~at_home[np.maximum(joint_codes, 0)], True)
 known_first = coarse_lists(first_plain)
 first_tile_number = np.searchsorted(known_first["h3"], joint["h3"])       # per row of the joint run
@@ -421,10 +425,8 @@ own_source, own_target = (canonical[side] for side in ends(paths))
 first_source, first_target = ends(first_paths)
 both_home = (source >= 0) & (target >= 0) & at_home[np.maximum(source, 0)] & at_home[np.maximum(target, 0)]
 new = ~both_home & ~np.isin(pair(source, target), np.r_[pair(own_source, own_target), pair(first_source, first_target)])
-if strip_only:            # its own word does not count for its stops inside the first country, where it knew no paths (two halves of Köln Messe/Deutz)
-    in_first = mark_countries(f"home={first_land}", second["latitude"], second["longitude"]) == "home"
-    away = lambda codes: (codes < 0) & in_first[np.maximum(-codes - 1, 0)]
-    new &= only_first(source) | only_first(target) | away(source) | away(target)
+if strip_only:
+    new &= unknown_to_it(source) | unknown_to_it(target)
 write_container(f"{link_folder}/link-footpaths.bin", "link-footpaths", {
     "source": source[new].astype("<i4"), "target": target[new].astype("<i4"), "seconds": joint_paths["footpath_seconds"][new]}, True)
 add_apart_walks(link_folder)
