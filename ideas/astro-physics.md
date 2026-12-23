@@ -43,6 +43,7 @@ Written on 23 December 2026 for the travel-time map. All trials: Germany, a week
 | **37. From your front door** | A map of the universe shows the Moon and the farthest galaxies on one sheet, because every step outwards multiplies the distance | **Works, trial ready, an extra for the owner to judge.** One picture from the doorstep to 600 km, drawn in about 13 to 20 seconds. Says little for places far apart; nobody has tried to read it yet |
 | **38. Walking the map without seeing it** | Astronomers also turn measurements into sound, partly for blind colleagues | **Works, trial ready, a question for the owner.** Arrow keys walk over the map, and a line for screen readers says time and place. Today no key does that. Not tried with a real screen reader |
 | **39. "Is this time wrong?"** | Volunteers of Galaxy Zoo found what no program had looked for | **Works, trial ready, a question for the owner.** The card first tells the quickest and slowest hour, then helps to write a report that can be checked. Nothing is sent; where reports should go is open |
+| **40. Towns between two places** | The diagram in which every star is a dot | **Works, trial ready, a suggestion for the owner.** Every town by its time from both places: one sees what each of the two gives up, which the average hides |
 | 6. How firm is the best place? | Look-elsewhere effect | Firm for 4 and more places, shaky for two |
 | 7. Stop where all is settled | Particle triggers | True but no gain yet: a third of the rides can change nothing, skipping them saved no measurable time |
 | 8. Tolerance that grows with distance | Tree codes (Barnes-Hut) | Failed: 7% fewer pairs, no time gained |
@@ -1216,6 +1217,30 @@ The middle of large towns comes out too bright; that does not matter here. Known
 
 **Verdict.** The sentence with the quickest and the slowest hour is useful even without reports. The rest waits for the owner.
 
+## 40. Towns between two places: the astronomers' diagram
+
+**In astronomy.** A photograph of the sky does not show what kinds of stars there are. Draw every star as a dot instead, colour one way and brightness the other, and the kinds stand apart: the Hertzsprung-Russell diagram. Astronomers keep both pictures and jump between them; what is marked in one is marked in the other ([linked views](https://arxiv.org/abs/1205.4747), full text; [an example with stars of a sky survey](https://arxiv.org/abs/1705.01233), summary).
+
+**Here.** Two people look for a place between them. The map shows one colour per tile, the average. It hides how the way is shared. The chart gives each of the two times its own direction: every known town is a dot, sideways the time from one place, upwards from the other.
+
+**The trial.** `#trials=1&between=on`, with exactly two places that count. A button under "Show" opens the chart. A tap on a dot tells both times, "Show on the map" goes there with the card open.
+
+![Frankfurt and Munich: every town by its time from both](astro-physics/two_axes.jpg)
+
+**What one sees.** Frankfurt and Munich: the lower left edge runs Mannheim, Stuttgart, Ulm, Augsburg. Whoever moves along it gives one person time and takes it from the other. Everything further up and right is longer for both than some town on the edge. Erfurt lies almost on the dashed line, about equally long for both, but Stuttgart is shorter for each of them. The average on the map does not say that.
+
+**It picks nobody.** All towns are drawn alike, in the colours of the map; the edge is not marked and there is no list. The answer stays the map.
+
+**Checked** on laptop and phone size in an automatic browser, and with six other trials on. 328 towns in 5 seconds for Frankfurt and Munich, 36 in 3 seconds for Leipzig and Berlin. The average of both times was compared with the map close up at 19 towns: up to 10 minutes apart (Hanover 4 h 19 instead of 4 h 09), because far out one tile stands for its neighbours. So the times are called "about".
+
+**A trap on the way.** The first version showed 8 towns between Leipzig and Berlin, without Halle and Wittenberg, and looked finished. The map keeps only the average of regions it is done with, and the chart left out what had no times. Now these regions get their times back while the chart is open, and should towns still be missing, the chart says how many.
+
+**Where the comparison breaks down.** The groups of stars come from physics. Here the shape comes from two places and the railway, and only the edge means something.
+
+**Limits.** Only two places. Only towns of the list made for idea 32, so a good village is missing. A town is its middle, not its best corner. In the crowd at the top right many names do not fit. Where one person comes twice as often (weights), the chart does not show it. Not tried on a real phone or with other countries.
+
+**Verdict.** Works, and says something the map cannot. A suggestion for the owner.
+
 ## What did not help
 
 - **Travel time as a landscape** (idea 37, shaded relief as on maps of Mars). Minutes as height, light from the north-north-west, which is read more surely than north-west ([Biland and Çöltekin 2017](https://doi.org/10.1080/15230406.2016.1185647), search summary only), nine steps of light per colour. Tried on the page at three zooms from Frankfurt. With mild light the colours look smudged and are harder to match with the legend. With strong light and no colours there is relief, but no valleys along the railways: one sees hills where there are none, on a map where people expect real ones. Dropped.
@@ -1327,6 +1352,7 @@ The middle of large towns comes out too bright; that does not matter here. Known
 | Showing huge ranges of distance | [Map of the Universe](https://arxiv.org/abs/astro-ph/0310571) (parts of the full text); 13 more found, summaries only | idea 37 |
 | Data as sound, maps for screen readers | [Sound against pictures 2024](https://arxiv.org/abs/2402.09953) (full text), [charts for screen readers 2022](https://arxiv.org/abs/2205.04917) (parts of the full text), [speech as a mark 2024](https://arxiv.org/abs/2408.06942) (full text, no test with people); 11 more found, summaries only | idea 38 |
 | The public as observers | [Twelve years of Galaxy Zoo](https://arxiv.org/abs/1910.08177) (full text); 13 more found, summaries only | idea 39 |
+| Diagrams and maps linked | [Linked views](https://arxiv.org/abs/1205.4747) (full text), [linked plots of a sky survey](https://arxiv.org/abs/1705.01233) and nine papers on the program TOPCAT (summaries) | idea 40 |
 | Shaded relief | 13 found on arXiv and a web search, summaries only | idea 37, dropped |
 | A colour scale that keeps its order in black and white | [Green 2011](https://arxiv.org/abs/1108.5083) (full text) | nothing tried: the colours of the map are settled |
 | Deviations from the expansion of space | 15 found, summaries only | the same thought is on other branches |
@@ -1383,6 +1409,7 @@ The programs are in `ideas/astro-physics/`. They need the Germany inputs that `t
 | `front_door.py`, `front_door.js` | Idea 37: the trial, `#trials=1&front=on`, before `blink.py`; needs `towns.json` beside `main.js` |
 | `walk_keys.py` | Idea 38: the trial, `#trials=1&walk=on` or `walk=tones`, before `blink.py` |
 | `wrong_time.py` | Idea 39: the trial, `#trials=1&report=on`, before `blink.py` |
+| `two_axes.py`, `two_axes.js` | Idea 40: the trial, `#trials=1&between=on`, before `blink.py`; needs `towns.json` beside `main.js` |
 | `quickest_place.py`, `quickest_place_check.js`, `whose.py` | Idea 28: the trial, `#trials=1&nearest=on`, after the others and before `blink.py`; the check; the table |
 | `rhythm.py`, `rhythm_check.js` | Idea 27: the trial, `#trials=1&rhythm=on`, before `blink.py`; the check against the page's averages needs two lines more in main.js (`lastJourneys`, `lastHours`) |
 | `blink.py`, `blink_check.js` | Idea 20: the trial, `#trials=1&blink=on`; goes in last |
