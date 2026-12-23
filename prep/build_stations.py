@@ -33,7 +33,7 @@ RAIL_ROUTE_TYPE = 2
 KIND_BITS = {"weekday": 1, "friday": 2, "saturday": 4, "sunday": 8}
 
 database_file, temporary_folder, output_folder = sys.argv[1:4]
-kept_ids = open(sys.argv[4], encoding="utf-8").read().split() if len(sys.argv) > 4 else []
+kept_ids = open(sys.argv[4], encoding="utf-8").read().rstrip("\n").split("\n") if len(sys.argv) > 4 else []
 started = time.time()
 connection = duckdb.connect(database_file)
 connection.execute(f"PRAGMA memory_limit='{os.environ.get('PREP_MEMORY', '5GB')}'")
