@@ -707,7 +707,9 @@
     "netherlands"
    ],
    "notes": [
-    "The joined timetable of France is offered under ODbL 1.0; the publishers, their licences and dates stand in countries/france.md. The timetables of Paris and Lyon are a set of their own under the Mobility Data Licence."
+    "The joined timetable of France is offered under ODbL 1.0; the publishers, their licences and dates stand in countries/france.md. The timetables of Paris and Lyon are a set of their own under the Mobility Data Licence.",
+    "Corsica cannot be reached: no ferry is in the timetables, and its trains and city buses are missing.",
+    "Some on-demand buses, among them most of those around Tours, are not on the map, because the timetable gives no real times for them."
    ],
    "platform_counts": {
     "Amiens": 12,
@@ -797,6 +799,15 @@
    },
    "additional_sets": [
     "paris-lyon"
+   ],
+   "operators_file_counts": [
+    {
+     "with": "germany",
+     "line": "^D$",
+     "operator": "^SWEG",
+     "operator_there": "CTS",
+     "source": "Tram D Strasbourg - Kehl belongs to the CTS. On 7 January 2027 its own file has a tram every 16 minutes with every stop, the German file one every 15 minutes with 5 stops."
+    }
    ]
   }
  }

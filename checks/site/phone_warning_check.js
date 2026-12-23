@@ -34,6 +34,17 @@ const WARNS = /needs about \d\.\d GB of memory/, PHONE = { viewport: { width: 39
       ({ context, page } = await open("#countries=" + country, [small]));
       check("phone, a link beside a small country already chosen: that one stays on, the page asks for the other", await on(page) === small && WARNS.test(await page.evaluate(() => document.getElementById("finderNote").textContent))); await context.close();
     }
+    // Trial "all countries on": a phone gets those with a place of the visitor's, but a large one only after the question.
+    const places = [[48.5850, 7.7345], [49.6000, 6.1340]].map(([latitude, longitude]) => ({ identifierText: "", name: "x", weight: 1, point: [Math.round(latitude * 1e7), Math.round(longitude * 1e7)] }));
+    if (country === "france" && small === "luxembourg") for (const [name, size, expected] of [["phone", PHONE, false], ["laptop", { viewport: { width: 1366, height: 800 } }, true]]) {
+      const context = await browser.newContext(size), page = await context.newPage();
+      await context.addInitScript((places) => { if (location.protocol !== "about:") localStorage.setItem("germany-travel-times-v1", JSON.stringify({ places, lists: [] })); }, places);
+      await page.goto(address + "#trials=1&everywhere=on"); await ready(page);
+      const keys = (await on(page)).split(","), note = await page.evaluate(() => document.getElementById("finderNote").textContent);
+      check(`${name}, all countries on, places in Strasbourg and Luxembourg: ${expected ? "both on without a question" : "Luxembourg on, the page asks for France"}`, keys.includes("luxembourg") && keys.includes("france") === expected && WARNS.test(note) !== expected, keys + " " + note);
+      if (!expected) { await again(page, () => page.click("#finderNote button")); check("phone, all countries on: \"Switch on anyway\" does it", (await on(page)).split(",").includes("france")); }
+      await context.close();
+    }
     ({ context, page } = await open("#countries=" + country, null, { viewport: { width: 1366, height: 800 } }));
     check("laptop, a link: switched on without a question", await on(page) === country); await context.close();
   } catch (error) { check("the run", false, error.message.split("\n")[0]); } finally { await browser.close(); server.kill(); }

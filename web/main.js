@@ -970,7 +970,7 @@ function switchCountries(keys, point, hash, { fromList, goAhead, withoutSets = [
   if (planned && !planned.fitsEngine) { showFinderNote(countryNames(planned.keys) + " together with Germany have more trips a day than this page can hold. Switch another country off first.", true); renderCountries(); return; }
   // Memory: a clear sentence before the start rather than a page that the browser closes.
   const inUse = countries ? countries.keys : [], isMore = Boolean(planned) && planned.keys.some((key) => !inUse.includes(key));
-  const text = isMore && !goAhead && !isEverywhere() ? memoryWarning(planned.keys, inUse.length ? " Better switch another country off first." : "") : "";
+  const text = isMore && !goAhead && !(isEverywhere() && holdsAllCountries()) ? memoryWarning(planned.keys, inUse.length ? " Better switch another country off first." : "") : "";
   if (text) {
     renderCountries();
     showNote(element(fromList ? "countriesWarning" : "finderNote"), text, { label: "Switch on anyway", run: () => switchCountries(keys, point, hash, { goAhead: true }) });
@@ -1798,7 +1798,12 @@ async function start() {
     const describe = (keys) => describeCountries(countryIndex, keys, manifest, (key) => countriesAreFine() && fineAtStart.has(key));
     let planned = describe(choice.keys);
     // Countries that only the link names, and too many for this device: the page asks first. What the visitor chose stays on.
-    if (planned && planned.fitsEngine && !choice.afterStart && !isEverywhere()) { const chosen = describe(choice.chosen), before = chosen ? chosen.keys : [], text = planned.keys.some((key) => !before.includes(key)) ? memoryWarning(planned.keys, " So what the link asks for is not switched on yet.") : ""; if (text) { linkWaits = { keys: planned.keys, hash: location.hash, text }; planned = chosen; } }
+    // With all countries on, a device that does not hold them all is asked the same way about those of its places that are too large.
+    if (planned && planned.fitsEngine && !choice.afterStart && !(isEverywhere() && holdsAllCountries())) {
+      const chosen = describe(isEverywhere() ? choice.keys.reduce((kept, key) => (memoryWarning(describe([...kept, key]).keys, "") ? kept : [...kept, key]), []) : choice.chosen), before = chosen ? chosen.keys : [];
+      const text = planned.keys.some((key) => !before.includes(key)) ? memoryWarning(planned.keys, isEverywhere() ? " So not every country with a place of yours is switched on." : " So what the link asks for is not switched on yet.") : "";
+      if (text) { linkWaits = { keys: planned.keys, hash: location.hash, text }; planned = chosen; }
+    }
     if (planned && !planned.fitsEngine) showFinderNote("The countries chosen have more trips a day together than this page can hold. It runs with Germany alone.", true);
     else if (!planned && isEverywhere() && countryIndex) { /* a device short of memory: the others follow when a place in them is picked */ }
     else if (!planned && !linkWaits) showFinderNote("The other countries are not available at the moment. The page runs with Germany alone.", true, { label: "Try again", run: () => location.reload() });

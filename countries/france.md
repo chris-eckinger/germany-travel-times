@@ -1,6 +1,6 @@
 # France
 
-Mainland France and Corsica, standing alone. The joining to the neighbours is not done. Built with `build_france.sh`; settings in `france-sources.json`, prepared files in `country-data/france/`.
+Mainland France and Corsica, joined with Germany, Luxembourg, Belgium and the Netherlands (section "Joining"); not joined with Switzerland, Italy, Spain, Great Britain and Ireland yet. Built with `build_france.sh`; settings in `france-sources.json`, prepared files in `country-data/france/`.
 
 Values stay everywhere: where a bus is missing, a time is an upper limit.
 
@@ -563,6 +563,29 @@ The last column counts the published version; "–" means that the file is not i
 - Walks (published version only; "open" and "full" still have the walks from before): none over the sea and none of 18.2 hours or more, the rule of all countries (`walking/pack_own_tables.py`). 57,622 walks were too long and 4,641 crossed the sea. 859 tiles with about 7,300 residents have no walk to a stop because of the sea rule, most of them on islands without a stop in our timetables: Porquerolles, Port-Cros, Le Levant, Batz, the Gulf of Morbihan, Aix. 76 more tiles on such shores got a walk over land. The outline ends at the coast here, so `walking/france_waters.py` adds coastal waters; without it the check finds no sea at all.
 - Seven bus stops on the mainland more than 500 m from a path were linked to the network (`walking/connect_stops.py`), none with trains. Small islands count with 10 nodes of path or more (`--island-component-nodes 10`): three did.
 - Border strips: `border-strip-north.bin` and `border-strip-south.bin` (25 km along the land border, cut at latitude 46.5) and `border-strip-ports.bin` (25 km around 18 ports with ferries abroad or to Corsica, `france-ports.txt`); one file would have been 122 MB. `timetable.zip` is packed with bzip2, which `unzip` and Python read; `land.geojson` is rounded to about a metre. Each is read by itself; they overlap where they meet, so no walk is lost.
+
+## Joining
+
+**To repeat it.** Built data of Germany, Luxembourg, the Netherlands and Belgium are needed first, each with `stations.raw.bin`, `hops-<kind>.bin` and its walking graph. Put the French timetable file at `data/france/raw/timetable.zip`, then:
+
+1. `python3 -I walking/unpack_country.py country-data/france data/france/work border-strip-north.bin` (Spain and Italy need the south strip, ferries the ports strip).
+2. `JOIN_WITH="germany luxembourg netherlands belgium" ./build_country.sh france timetable joining walking ticket`. Without `JOIN_WITH` the step looks for every country France names. About 7 GB of memory; joining takes 9 minutes, walking about 15.
+3. The step "timetable" builds the days from the file again and so opens the on-demand buses that `prep/invented_times.py` closed: copy the stream `hop_flags` of the delivered days into `service-day-<kind>.bin` and `.raw.bin` (the order of trips is the same) before "joining"; it is also the last column of `hops-<kind>.bin`.
+4. Read the reports, then `checks/countries_lost.py` and `checks/countries_walks.py`. Six rides are lost or slower with the five countries, none of them because of France: a Trier train by 60 seconds (Mon-Thu, Friday) and the sleeper Koblenz - Wien (every kind of day).
+5. The set goes to `data/france/set-paris-lyon/`; then `package_countries.py` with every country of the site. To package without it, take `additional_sets` out of `countries.json` and correct the note.
+
+Pitfalls: a link is refused when the days changed after it was made (`built-for.json` names them; the step "ticket" changes them). Tram D stands in both files with different times, so only the CTS counts (`operators_file_counts`). TGV, Intercités and Eurostar never count for the Deutschlandticket. No group of three countries was needed. Corsica has no value from the mainland, so 1.5 % of the large tiles stay empty.
+
+Built with `walking/unpack_country.py country-data/france data/france/work border-strip-north.bin`, then `JOIN_WITH="germany luxembourg netherlands belgium" ./build_country.sh france timetable joining walking ticket`. The Mediterranean and the ports need the other two border strips.
+
+- **Licence of the links:** joined trips and station pairs contain French ODbL data, so `link-*` files with France are offered under ODbL 1.0 like France's own.
+- **Joined on a Thursday:** ICE and TGV by Saarbrücken and Strasbourg, Eurostar to Köln, Dortmund and Amsterdam, the regional trains by Kehl, Lauterbourg, Wissembourg, Forbach, Perl, Thionville, Longwy, Tournai, Mouscron, Maubeuge and Aulnoye. The seams the check marks are route codes in place of train names, trains that turn round in Köln, and stands in Strasbourg.
+- **Tram D Strasbourg - Kehl** is in both files with different timetables. Only the one of its operator CTS counts ("operators_file_counts" in `countries.json`); otherwise trams would be offered that do not run.
+- **Eurostar Paris - Bruxelles** is only in the French file; the Belgian one does not have it. That file has a second train at 6:03 beside the one at 6:13, both arriving at 7:35; kept as published.
+- **No through trip** where two files meet with more than two minutes between: there one changes, by the ordinary change times.
+- **Deutschlandticket:** in France only the regional trains to Wissembourg and Lauterbourg (Deutschlandtarifverbund, conditions of June 2025, section 3.2: Berg (Pfalz) - Lauterbourg, Schweighofen - Wissembourg). TGV, ICE, Intercités and Eurostar never count; the French file names them by route codes such as "651A".
+- **Corsica** has no value from the mainland: no file has a ferry to it.
+- **Ferries to Ireland and Great Britain, trains to Switzerland, Italy and Spain** end at the stop abroad until those countries are joined.
 
 ## For the owner
 
