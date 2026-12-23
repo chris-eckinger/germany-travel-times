@@ -64,6 +64,7 @@ The published times are local time (`agency_timezone` says Europe/London, the sa
 - 180 random trips for each kind of day (60 from each file), 720 in all, compared call by call with the published files by a separate reader (`countries/british-isles/check_trips.py`): station, arrival, departure and day of operation agree in all 720.
 - Walking tables: `walking/check_tables.py` finds no problem; an independent search on 60 random tiles gives the same 448 entries, no mismatch.
 - Every service day fits its trip facts and the station numbers; the border strip unpacks again (2,266,238 nodes).
+- **One bus stop is in the wrong place** in the source: St Fanchea's College (Enniskillen) stands near Armagh, 77 km away. Two rides a day. Not corrected; found by `countries/british-isles/find_misplaced.py`.
 - Not checked: against a journey planner; whether single published times are right.
 
 ## Files

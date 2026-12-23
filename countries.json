@@ -578,7 +578,8 @@
     "Saturday is 9 January 2027, because many trains do not run on 2 January.",
     "Missing: Eurostar, part of FlixBus, ships to the Isle of Man, the Isles of Scilly, the Channel Islands and France, and most ships between Cairnryan or Liverpool and Belfast. Times there can be too long.",
     "“D-Ticket only” counts nothing in Great Britain."
-   ]
+   ],
+   "positions_from_platforms": true
   }
  }
 }

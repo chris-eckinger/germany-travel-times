@@ -47,7 +47,7 @@ The official format description lies on pages that refuse automated reading or f
 - **Bank holiday mark, change of clock:** no effect on our days.
 - **Platforms:** 4A and 4B are two ends of platform 4 and count once. Counted singly, Nottingham had 22 platforms instead of 7.
 - **Left out because the bus file has them:** London Underground, Tyne and Wear Metro, the tram-train in Sheffield, ships inside the country.
-- **Ports:** six ports have no position in NaPTAN and were set by hand (`PORTS` in the program). Belfast's is the ferry terminal of the coach stop "Stena Line terminus" in Northern Ireland's file. The Dutch times of Hoek van Holland are local and were set back by one hour.
+- **Ports:** six ports have no position in NaPTAN (`PORTS` in the program). Dublin's two terminals, Rosslare and Belfast stand where the Irish files have the bus stops at the terminals; Cairnryan and Hoek van Holland were set by hand. The Dutch times of Hoek van Holland are local and were set back by one hour.
 
 | Trips read | Thu | Fri | Sat 9 | Sun 3 |
 |---|---|---|---|---|
@@ -70,7 +70,7 @@ About 10,500 weekday trips (2%) still have a neighbour on the same line and way 
 
 ## Stations
 
-186,399 stations, 2,609 with trains. **Largest class** (at least 14 platforms and 500 trains): Clapham Junction, London Bridge, Victoria, Waterloo, Leeds, Liverpool Street, Manchester Piccadilly, Glasgow Central, Edinburgh, Reading, Euston. **Large** (8 and 150): 17 more, from Stratford (1,145 trains) to Carlisle. Only platforms used on the four days count: Birmingham New Street shows 12, Cardiff 8.
+186,400 stations, 2,609 with trains. **Largest class** (at least 14 platforms and 500 trains): Clapham Junction, London Bridge, Victoria, Waterloo, Leeds, Liverpool Street, Manchester Piccadilly, Glasgow Central, Edinburgh, Reading, Euston. **Large** (8 and 150): 17 more, from Stratford (1,145 trains) to Carlisle. Only platforms used on the four days count: Birmingham New Street shows 12, Cardiff 8.
 
 ## Clock
 
@@ -89,18 +89,26 @@ About 10,500 weekday trips (2%) still have a neighbour on the same line and way 
 ## Checks
 
 - **Against the operators' printed timetables** (PDF files valid from 13 December 2026, compared column by column by a program): about 1,580 train columns agree at every stop, for Transport for Wales, Avanti, GWR, Northern, Grand Central, Southern, South Western Railway and West Midlands Trains. The deviations looked at are mostly 1 to 5 minutes, or changes for the date (engineering works). **Not covered:** Scotland, East Anglia, the South East, London's suburban trains; those sites refuse automated reading or did not answer.
-- **Our files against the published files:** 480 random trips on Thursday and Saturday (80 trains, 400 buses from five regions) agree call by call (`check_trips.py`). Before the trains were added, 280 of 280 on Thursday and Sunday.
+- **Our files against the published files:** 960 random trips, 240 for each kind of day (40 trains, 200 buses, Underground and trams from five regions), compared call by call (`check_trips.py`): 959 agree. The other one has the right times; the source puts the two platforms of Blackhorse Lane tram stop 457 m apart. An earlier build was checked the same way with other regions.
+- **Stations in the wrong place:** `find_misplaced.py` looks for rides that would be impossibly fast. It found one, Belsize Park Underground station, which the bus service's file puts into the Irish Sea; it now stands at its platforms (`positions_from_platforms`).
+- Walks: `check_tables.py` finds no problem; an independent search on 60 random tiles gives the same entries, no mismatch.
 - Every trip in the eleven regional files has stop times.
 - Trips on a weekday and Sunday, without trains: London 123,630 / 96,701; Birmingham 30,625 / 10,917; Manchester 17,327 / 8,673; Leeds and Bradford 12,073 / 4,219; Tyneside 10,098 / 5,781; Glasgow 8,910 / 4,881; Edinburgh 7,037 / 4,875; Cardiff 2,851 / 1,231; Cornwall 2,475 / 846; Highlands 1,628 / 477; Mid Wales 701 / 195.
-- Not checked: against a journey planner.
+- Not checked: against a journey planner; in the page itself; whether the change times by station size fit British stations.
 
 ## Joining with Ireland
 
-In progress.
+`countries/british-isles/join.sh` writes `data/great-britain/link-ireland/`; the result is in `country-data/great-britain/link-ireland/`. It belongs to exactly these service days of both countries (`built-for.json`). In `countries.json` Great Britain must stand after Ireland, because the later country holds the link.
+
+- **Ships, each way per day:** Dublin Port Terminal 1 to Holyhead 2, Terminal 2 to Holyhead 4, Rosslare to Fishguard 2, Belfast to Cairnryan 1. They are in Great Britain's own timetable, whole.
+- **Walks:** 28 footpaths between stops of the two countries: at the ports from the quay to the stops of the Irish buses, and in Ayr. 76 Irish tiles near the ports get the quay in their list.
+- **The coach Belfast to Glasgow** (Ulsterbus 923, three a day each way with the ship) stays whole. Two trips a day that only run inside Scotland are dropped by the general rule, because Great Britain's file does not know them.
+- Five stations are the same in both countries: two at Port Rodie (Stranraer), Stena Terminal, Buchanan Bus Station, Rosslare Europort.
+- **Saturday:** Great Britain shows 9 January, Ireland 2 January. The coach is Ireland's, the ships are Great Britain's, so no trip is put together from two dates.
 
 ## Files
 
-`country-data/great-britain/built/`: stations, the four kinds of day, trip facts, change times (empty), `border-strip.bin` (paths within 25 km of 16 ferry ports, the list is in `build.sh`), `land.geojson` (without Northern Ireland). `country-data/great-britain/tiles/`: tiles, walks, footpaths.
+`country-data/great-britain/built/`: stations, the four kinds of day, trip facts, change times (empty), `border-strip.bin` (paths within 25 km of 16 ferry ports, the list is in `build.sh`), `land.geojson` (without Northern Ireland). `country-data/great-britain/tiles/`: tiles, walks, footpaths. `country-data/great-britain/link-ireland/`: the link.
 
 **The merged `timetable.zip` is not here:** it has 334 MB, over the limit of 90 MB per file. For joining it is not needed: `countries/british-isles/unpack_days.py` gives back the files the joining reads, byte for byte (checked for all nine).
 
