@@ -1,9 +1,10 @@
 // The step from stations to tiles in WebAssembly, as web/worker.js does it: today's way (copy the walks in, evaluate_tiles) and
 // the new one (walks kept in the engine, evaluate_walks). Compares every value and gives the times.
+// With RECOUNT_EVERY=499 every 499th tile is also counted out second by second from the search's pairs, sharing no code with either step.
 // Usage: node trials/tile-step/in_wasm.mjs FOLDER PLACE[,PLACE] [ROUNDS] [ENGINE.wasm]     FOLDER: stations, footpaths, weekday and mixed tiles as *.raw.bin
 import fs from "node:fs";
 import path from "node:path";
-import { projectFolder, NEVER, DAY_SECONDS, CLOCK_LIMIT } from "../../checks/engine_host.mjs";
+import { projectFolder, NEVER, DAY_SECONDS, CLOCK_LIMIT, arrivalOfPair, takenOff } from "../../checks/engine_host.mjs";
 import { readContainer } from "../../checks/real_data.mjs";
 
 const [folder, placesText, roundsText = "5", engineFile = path.join(projectFolder, "engine/engine.wasm")] = process.argv.slice(2), rounds = Number(roundsText);
@@ -61,4 +62,24 @@ for (const place of placesText.split(",").map(Number)) for (const direction of [
   }
   let different = 0; if (results.new) for (let index = 0; index < results.old.length; index++) if (results.old[index] !== results.new[index]) different++;
   console.log(`${direction ? "from" : "to  "} ${place}: search ${search.toFixed(0)} ms; tile step before ${show(whole.old)}, engine alone ${show(inside.old)}` + (results.new ? `; now ${show(whole.new)}, engine alone ${show(inside.new)}; ${(median(whole.old) / median(whole.new)).toFixed(1)} times as fast; different values ${different}` : ""));
+  const every = Number(process.env.RECOUNT_EVERY || 0);
+  if (every && results.new) {
+    let values = 0, wrong = 0, carried = 0; const arrival = new Int32Array(DAY_SECONDS);
+    for (let tile = 0; tile < count; tile += every) {
+      arrival.fill(NEVER); fillDirect(place, tile, 1, false); const limit = Math.min(new Int32Array(engine.memory.buffer, room.direct, 1)[0], DAY_SECONDS);
+      for (let entry = tiles.access_offsets[tile]; entry < tiles.access_offsets[tile + 1]; entry++) {
+        const station = tiles.access_stations[entry], walk = tiles.access_seconds[entry], pairCount = engine.profile_length(station); if (!pairCount) continue;
+        const pairs = new Int32Array(engine.memory.buffer, engine.profile_data(station), 2 * pairCount);
+        for (let index = 0; index < pairCount; index++) {
+          const leave = pairs[2 * index], packed = pairs[2 * index + 1], through = direction ? -arrivalOfPair(packed) : leave - walk + takenOff(packed), there = direction ? -leave - takenOff(packed) + walk : arrivalOfPair(packed);
+          for (let second = Math.min(through, DAY_SECONDS - 1); second >= 0 && there < arrival[second]; second--) arrival[second] = there;
+        }
+      }
+      for (let hour = 0; hour < HOURS; hour++) {
+        let sum = 0; for (let second = hour * 3600; second < (hour + 1) * 3600; second++) sum += Math.min(arrival[second] - second, limit);
+        const expected = Math.floor((Math.floor(sum / 3600) + 30) / 60); values++; if (expected < Math.floor((limit + 30) / 60)) carried++; if (expected !== results.new[tile * HOURS + hour]) wrong++;
+      }
+    }
+    console.log(`     recount second by second: ${values} values, ${carried} of them with a train or bus, ${wrong} different`);
+  }
 }

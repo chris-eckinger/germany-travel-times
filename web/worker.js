@@ -26,6 +26,8 @@ import { addTicketLists, loadCanonicalStations, loadJoinedFootpaths, loadJoinedC
 
 const NEVER = 0x3fffffff, DAY_SECONDS = 86400, CLOCK_LIMIT = 262144, HOURS = 24;
 const TO_PLACE = 0, FROM_PLACE = 1, MOST_WALKS_OF_TILE = 255, TILES_OF_BLOCK = 128;      // the last two as in engine/walks.c
+// The smallest program with an instruction for several numbers at once (WebAssembly SIMD), which the engine is full of. A browser that does not take it cannot run the engine.
+const FOUR_AT_ONCE = new Uint8Array([0, 97, 115, 109, 1, 0, 0, 0, 1, 5, 1, 96, 0, 1, 123, 3, 2, 1, 0, 10, 10, 1, 8, 0, 65, 0, 253, 15, 253, 98, 11]);
 const EARTH_RADIUS_METRES = 6371008.8;
 
 let engine = null, ticketMode = "all", tiles = null, room = null, endPause = null, countries = null, canonicalStations = null;
@@ -102,6 +104,7 @@ async function start(message) {
   noteUsualSpeed(message.usualSpeed); onTrickling((isTrickling) => report({ type: "trickling", isTrickling }));
   tiles = message.tiles; countries = message.countries || null; ticketMode = message.ticketMode;
   report({ type: "loading", text: "Loading the engine" });
+  if (!WebAssembly.validate(FOUR_AT_ONCE)) throw new Error("This browser is too old to calculate travel times. Please use a newer one: Safari from version 16.4 on, or a current Chrome, Edge or Firefox.");
   engine = (await WebAssembly.instantiate(await fetchDataFile(message.engineFile), {})).instance.exports;
 
   report({ type: "loading", text: "Loading the footpaths between stations" });

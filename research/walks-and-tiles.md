@@ -64,11 +64,13 @@ Fewer than 4 tiles asked for in a block are done the old way, one by one.
 - `checks/site/small_tiles_check.js` (small tiles arriving while the page runs, other direction, third place, weights): 15 of 15 passed.
 - Native, Germany, Sweden, the Netherlands, both directions, for all tiles, a stretch, every 7th and every 49th tile: 0 different values. Earlier the same for 14 further random places and Saturday and Sunday (112 comparisons).
 - `checks/walks_small_cases.c`: made-up extreme cases (tiles without stations, one station many times, trips after midnight, walks up to 27 hours, thousands of connections): 1,500 cases, 25 million values equal; 250 cases also with the compiler's checks for memory errors and undefined behaviour.
+- Counted out second by second from the search's connections, sharing no code with either step: every 499th tile in Germany, 199th in Sweden, 97th in the Netherlands, both directions: 589,488 values, 0 different (`RECOUNT_EVERY` in `trials/tile-step/in_wasm.mjs`).
+- A browser without WebAssembly SIMD (made up: the test program is refused) says in a plain sentence that it is too old, instead of waiting (`checks/site/old_browser_check.js`).
 - `small_cases`, `starter_regression`, `three_tables`, `refine_tiles`: passed.
 
 **Two mistakes found on the way.** The comparison program packed the walks after the search, which discards the search's result: for one direction both ways then saw only the walk and agreed about nothing. It now searches again and prints the share of values that contain timetables. And the first version refused walks above 18.2 hours, which would have stopped the page for D-Ticket only with a neighbouring country on; the check over all files found it.
 
-**Not tested:** a real phone; Safari and Firefox (the engine now needs WebAssembly SIMD, which the reader of the ready-made lists needed already; a browser without it could so far still calculate); graphics processor; several helpers on this form; `engine_speed` and `symmetry` (their data is not here).
+**Not tested:** a real phone; Safari and Firefox (the engine now needs WebAssembly SIMD, which the reader of the ready-made lists needed already; a browser without it could so far still calculate and now only gets the sentence); graphics processor; several helpers on this form; `engine_speed` and `symmetry` (their data is not here).
 
 ## Ready-made lists stay valid
 
