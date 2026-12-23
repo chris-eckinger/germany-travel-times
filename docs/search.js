@@ -1,6 +1,6 @@
 // Finding a place by its name: the address search of Photon, and the site's own station names when Photon does not answer.
-import { settings } from "./settings.js?v=b4733d6ca4";
-import { fetchDataFile, readContainerDirectory, unpackStream } from "./data.js?v=b4733d6ca4";
+import { settings } from "./settings.js?v=dce916ce0c";
+import { fetchDataFile, readContainerDirectory, unpackStream } from "./data.js?v=dce916ce0c";
 
 const earlierAnswers = new Map();          // question -> results, so that no question is sent twice
 let lastRequestAt = -Infinity, runningRequest = null, photonFailedAt = -Infinity;
@@ -117,30 +117,45 @@ function fullNameOf(stations, station) {
 }
 // Stations whose name holds every word of the question. First the main station of the town asked for, then names that
 // start with the question, train stations before stops.
-export function searchStations(stations, question, isOnMap) {
+export function searchStations(stations, question, isOnMap, onlyTrains = false) {
   const words = simplified(question).split(" ").filter(Boolean).map(spellingsOf);
   if (!words.length) return [];
-  if (!stations.simplifiedNames) { stations.simplifiedNames = new Array(stations.count); for (let station = 0; station < stations.count; station++) stations.simplifiedNames[station] = simplified(fullNameOf(stations, station)); }
+  const names = stations.simplifiedNames || (stations.simplifiedNames = new Array(stations.count));       // filled as they are needed
   const found = [], startsWithWord = (name, word) => word.some((spelling) => name.startsWith(spelling));
   const whole = [0, 1, 2].map((number) => words.map((word) => word[Math.min(number, word.length - 1)]).join(" "));
   for (let station = 0; station < stations.count; station++) {
-    const name = stations.simplifiedNames[station];
+    if (onlyTrains && !stations.trainStation[station]) continue;
+    const name = names[station] === undefined ? (names[station] = simplified(fullNameOf(stations, station))) : names[station];
     if (!words.every((word) => word.some((spelling) => name.includes(spelling)))) continue;
     const isTrain = Boolean(stations.trainStation[station]), isMain = isTrain && MAIN_STATION.test(name), begins = startsWithWord(name.replace(/^(s u|s|u) /, ""), words[0]);
     const score = isMain && begins ? -1 : (whole.some((text) => name.startsWith(text)) ? 0 : startsWithWord(name, words[0]) ? 1 : 2) * 2 + (isTrain ? (isMain ? -0.5 : BORDER_POINT.test(name) ? 0.9 : 0) : 1);
-    found.push([score + (isMain || words.every((word) => word.isWritten(name)) ? 0 : 5) + name.length / 1000, station]);
+    found.push([score + (isMain || words.every((word) => word.isWritten(name)) ? 0 : 5) + name.length / 1000, station, isMain, begins]);
   }
   found.sort((first, second) => first[0] - second[0]);
   const results = [], seen = new Set();
-  for (const [, station] of found) {
+  for (const [, station, isMain, begins] of found) {
     const latitude = stations.latitudeE7[station] / 1e7, longitude = stations.longitudeE7[station] / 1e7, name = fullNameOf(stations, station);
     if (stations.canonical && stations.canonical[station] !== station) continue;         // listed under its other number
     if (seen.has(name) || !isOnMap(latitude, longitude)) continue;
     seen.add(name);
-    results.push({ label: name, detail: stations.trainStation[station] ? "train station" : "stop", latitude, longitude });
+    results.push({ label: name, detail: stations.trainStation[station] ? "train station" : "stop", latitude, longitude, isMain, begins });
     if (results.length >= settings.searchResultCount) break;
   }
   return results;
+}
+
+// The page's own station comes first where the question means one; the address search then adds towns and addresses. Asked
+// for a town alone ("Berlin"), the town stays first and its station follows. Entries of the address search for the same
+// station, its platforms and its yards are left out.
+const ASKS_FOR_STATION = /\b(hbf|hauptbahnhof|bahnhof|bhf|bf|station|gare)\b/;
+export function withOwnStation(results, stations, question, isOnMap) {
+  const asked = simplified(question).replace(/\b(central|main) (train )?station\b/, "hbf"), matching = searchStations(stations, asked, isOnMap, true).filter((station) => station.begins), own = [];
+  for (const station of ASKS_FOR_MAIN.test(asked) ? matching.filter((station) => station.isMain) : matching.slice(0, 1)) if (!own.some((other) => isNear(other, station))) own.push(station);
+  if (!own.length) return results;
+  const isSame = (result) => /^(stop|station)\b/.test(result.detail) && own.some((station) => isNear(station, result) || (Math.abs(station.latitude - result.latitude) < 0.04 && Math.abs(station.longitude - result.longitude) < 0.06 && simplified(result.label).startsWith(simplified(station.label) + " ")));
+  const others = results.filter((result) => !isSame(result));
+  const isTown = !ASKS_FOR_STATION.test(asked) && others.length && /^(city|town|village|hamlet|suburb|island)\b/.test(others[0].detail);
+  return isTown ? [others[0], ...own, ...others.slice(1)] : [...own, ...others];
 }
 
 // One search. Returns { source: "photon" or "stations", results }, or null when a newer search has replaced this one.
@@ -149,6 +164,7 @@ export function searchStations(stations, question, isOnMap) {
 export async function search(question, mapCentre, loadNames, isOnMap, area, prepare) {
   const ticket = (runningRequest = {});
   let results = null;
+  const names = loadNames().catch(() => null);
   if (performance.now() - photonFailedAt > settings.searchRetryAfterFailureMilliseconds) {
     // One request that breaks off says little: only after a second one do the station names answer.
     for (let attempt = 0; attempt < 2 && !results && ticket === runningRequest; attempt++) {
@@ -159,8 +175,11 @@ export async function search(question, mapCentre, loadNames, isOnMap, area, prep
   if (ticket !== runningRequest) return null;
   if (results) {
     await prepare(results);
+    // Both answers are shown together: a first line that changes under the finger would be worse than a short wait.
+    const stations = await Promise.race([names, wait(settings.searchWaitForStationsMilliseconds)]);
     if (ticket !== runningRequest) return null;
-    return { source: "photon", results: results.filter((result) => isOnMap(result.latitude, result.longitude)).slice(0, settings.searchResultCount) };
+    const onMap = results.filter((result) => isOnMap(result.latitude, result.longitude));
+    return { source: "photon", results: (stations ? withOwnStation(onMap, stations, question, isOnMap) : onMap).slice(0, settings.searchResultCount) };
   }
   const stations = await loadNames();
   await prepare(searchStations(stations, question, () => true));
