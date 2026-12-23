@@ -27,7 +27,7 @@
  "none": {
   "url": "",
   "cleared": false,
-  "why": "no licence stated by the operator", "private_use": false, "private_use_why": "nothing allows or forbids it: unclear"}
+  "why": "no licence stated by the operator", "private_use": true, "private_use_why": "no terms stated: calculated with privately only, by the decision of the project owner"}
 },
 "feeds": [
 {"key": "renfe-ld", "publisher": "RENFE", "region": "all regions", "url": "https://ssl.renfe.com/gtransit/Fichero_AV_LD/google_transit.zip", "sha256": "7430b96ca1b081391bbe704f34c05473ca198834b9f71430679cec70ccbf2e2b", "licence": "cc-by-4.0", "fixed_dates": true, "credit": "Renfe Operadora"},

@@ -9,14 +9,11 @@ Three versions come from one list (`countries/spain-feeds.json`): **cleared** (i
 | | Mon–Thu | Fri | Sat | Sun |
 |---|---|---|---|---|
 | Trips, cleared | 64,042 | 65,091 | 40,445 | 33,107 |
-| Trips, private | 225,099 | 229,338 | 147,215 | 116,456 |
-| Trips, complete | 267,706 | 272,423 | 174,565 | 138,736 |
 | Trains, cleared | 7,026 | 7,067 | 5,071 | 5,059 |
-| Trains, complete | 7,129 | 7,173 | 5,163 | 5,156 |
 
-- 24 % of all trips (84 % once the national access point and the Madrid region say yes), 99 % of the trains (missing: Ouigo, iryo, the regional light railways that count as trains).
+- Nearly all trains (missing: Ouigo, iryo, the regional light railways that count as trains).
 - **Good:** Basque Country (98–99 % of the trips at Bilbao, San Sebastian and Vitoria), trains everywhere, country buses of Catalonia and the Valencia region, city buses of Valencia and Málaga, Mallorca's country buses and trains.
-- **Wrong or misleading:** Madrid (2 % of its trips: suburban trains only), Barcelona (19 %: no metro, no city buses, no trams), Seville, Granada, Zaragoza, Murcia, Palma, Pamplona, Oviedo, A Coruña, Valladolid (trains and little else), Metrovalencia.
+- **Wrong or misleading:** Madrid (suburban trains only), Barcelona (no metro, no city buses, no trams), Seville, Granada, Zaragoza, Murcia, Palma, Pamplona, Oviedo, A Coruña, Valladolid (trains and little else), Metrovalencia.
 
 ## Sources in the cleared package (licences read at the source on 22 December 2026)
 
@@ -90,7 +87,7 @@ Question the owner could send to the access point:
 
 (In short: is a dated, derived map compatible with the duty to stay up to date, how often would it need refreshing, and may the merged timetable be published too?)
 
-**Calculating with them without publishing** (the `private_use` entries in the feed list): the terms of the national access point and of the Madrid region allow copying, changing and combining; the duty to be up to date concerns what is shown. CC BY-SA begins with sharing. So these are in the private version. EMT Madrid (use counts as accepting the terms) and the files without a stated licence are not.
+**Calculating with them without publishing** (the `private_use` entries in the feed list): the terms of the national access point and of the Madrid region allow copying, changing and combining; the duty to be up to date concerns what is shown. CC BY-SA begins with sharing. So these are in the private version. The files without a stated licence are used privately only. EMT Madrid is left out (use counts as accepting the terms).
 
 ## What remains after a yes
 
@@ -146,7 +143,7 @@ Counted in the table `repairs` of the build. In the cleared package: 733 trips c
 
 ## Walks
 
-- Tiles: 660,540 large and 920,598 small. Walks that led over the sea are left out. 5,007 tiles with about 182,600 residents have no walk to a stop because of that, mostly Ceuta, Melilla and islands without a timetable (private version: about 109,000 residents).
+- Tiles: 660,540 large and 920,598 small. Walks that led over the sea are left out. 5,007 tiles with about 182,600 residents have no walk to a stop because of that, mostly Ceuta, Melilla and islands without a timetable.
 - Spain and Portugal: no trip crosses the border in either version, only walks. The trains Vigo–Porto and Lisbon's connections need a yes for CP's file.
 - The link with France is not in this repository; it is made by `countries/iberia/build.sh`.
 - The walking tables are a derived database of OpenStreetMap, offered under the ODbL 1.0.
