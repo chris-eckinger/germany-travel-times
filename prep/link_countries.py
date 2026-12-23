@@ -48,6 +48,7 @@ SEAM_SECONDS = 119                  # longest stand at a border station where on
                                     # the engine lets people change anyway, so nothing is lost by leaving longer ones apart
 SAME_NAME_METRES = 1500             # two train stations with exactly the same words in their names: one feed may have a poor position (Hergenrath)
 LAST_STOP_SECONDS = 600             # the first or last stop of the same train or bus line may differ this much (one feed rounds the last leg up)
+ROUNDING_SECONDS = 0                # how much a trip may be off in the country its file is from; 60 would allow for files that round differently
 LONG_TRAIN_STOPS, LONG_TRAIN_SECONDS = 8, 1800      # see end_on_the_way()
 BORDER_POINT = re.compile(r"\((Gr|fr|Grenze)\)$")
 CONFIRMING_TRIPS = 4                # this many repeated trips make two stops SAME_EVENT_METRES apart the same station
@@ -292,6 +293,28 @@ def end_on_the_way(pairs, a, b):
     return pairs
 
 
+def other_times_at_home(trip, side, home, other, pairs):
+    """Whether the two trips differ by more than a minute at a stop inside the country the first one's file is from."""
+    for pair in pairs:
+        mine, theirs = trip.events[pair[side]], other.events[pair[1 - side]]
+        if where_is(mine[0]) == home and any(abs(x - y) > ROUNDING_SECONDS for x, y in zip(mine[1:], theirs[1:]) if x is not None and y is not None):
+            return True
+    return False
+
+
+def by_country(a, b, pairs):
+    """One trip out of two: each file's hops inside its own country, None if the times do not fit."""
+    (a_start, b_start), (a_end, b_end) = pairs[0], pairs[-1]
+    a_before, a_after = any(at < a_start for at in stops_of(a)), any(at > a_end for at in stops_of(a))
+    pieces = [(a, hop) for hop in a.hops[:a_start]] if a_before else [(b, hop) for hop in b.hops[:b_start]]
+    for (i, k), (next_i, next_k) in zip(pairs, pairs[1:]):
+        places = {where_is(a.events[i][0]), where_is(a.events[next_i][0])}
+        takes_first = next_i - i >= next_k - k if len(places) > 1 or not places <= {first, second} else places == {first}
+        pieces += [(a, hop) for hop in a.hops[i:next_i]] if takes_first else [(b, hop) for hop in b.hops[k:next_k]]
+    pieces += [(a, hop) for hop in a.hops[a_end:]] if a_after else [(b, hop) for hop in b.hops[b_end:]]
+    return in_order(pieces)
+
+
 def wholly_in(trip, country):
     return all(where_is(station) == country for station, _, _ in trip.events)
 
@@ -522,13 +545,20 @@ def join_kind(kind):
         starts_here.update((id(a), id(b)) if not a_before and not b_before else ())
         ends_here.update((id(a), id(b)) if not a_after and not b_after else ())
         note_pair("put together" if (b_before or b_after) and (a_before or a_after) else "one kept", a, b, pairs)
-        if not b_before and not b_after and len(pairs) == len(b_stops) and not (wholly_in(a, second) and len(pairs) == len(a_stops)):
+        inside_b_only = not b_before and not b_after and len(pairs) == len(b_stops) and not (wholly_in(a, second) and len(pairs) == len(a_stops))
+        inside_a_only = not inside_b_only and not a_before and not a_after and len(pairs) == len(a_stops)
+        # the one to be dropped has other times in its own country: both are put together, each country with its own
+        if inside_b_only and other_times_at_home(b, 1, second, a, pairs) or inside_a_only and other_times_at_home(a, 0, first, b, pairs):
+            pieces = by_country(a, b, pairs)
+            if pieces:
+                inside_a_only = inside_b_only = False
+        if inside_b_only:
             dropped[1].add(other)
             taken[1].add(other)
             kept[0].add(number)
             relations.append([number, other, pairs])
             handled[f"in both feeds, {first}'s kept"] += 1
-        elif not a_before and not a_after and len(pairs) == len(a_stops):
+        elif inside_a_only:
             dropped[0].add(number)
             taken[0].add(number)
             kept[1].add(other)
@@ -539,13 +569,7 @@ def join_kind(kind):
             taken[1].add(other)
             # Each feed counts inside its own country: the other one often leaves out stops there or gives other times.
             # They change over at shared stops; on the way across the border the one with more stops counts.
-            pieces = [(a, hop) for hop in a.hops[:a_start]] if a_before else [(b, hop) for hop in b.hops[:b_start]]
-            for (i, k), (next_i, next_k) in zip(pairs, pairs[1:]):
-                places = {where_is(a.events[i][0]), where_is(a.events[next_i][0])}
-                takes_first = next_i - i >= next_k - k if len(places) > 1 or not places <= {first, second} else places == {first}
-                pieces += [(a, hop) for hop in a.hops[i:next_i]] if takes_first else [(b, hop) for hop in b.hops[k:next_k]]
-            pieces += [(a, hop) for hop in a.hops[a_end:]] if a_after else [(b, hop) for hop in b.hops[b_end:]]
-            pieces = in_order(pieces)
+            pieces = by_country(a, b, pairs)
             if pieces is None and whole:                    # one trip with other times on the way: the fuller of the two stays
                 side, key = (1, other) if len(a_stops) >= len(b_stops) else (0, number)
                 dropped[side].add(key)
@@ -736,6 +760,47 @@ write_container(f"{output_folder}/link-stations.bin", "link-stations", {
     "same_second": codes, "same_first": np.array([same[-int(code) - 1] for code in codes], dtype="<i4")}, True)
 
 canonical = lambda code: same.get(code, code)
+
+
+def bring_back(kind):
+    """A trip is left out only if every ride between two of its stops inside its own country is still there on one trip that is left, leaving no
+    earlier and arriving no later (up to ROUNDING_SECONDS): the other file's trip may stop at a station that is not taken for the same one. A trip
+    that is there twice does no harm, a lost stop does. (checks/countries_lost.py looks at the same without this code.)"""
+    trips, dropped, joined, _, _, _ = results[kind]
+    brought_back = collections.Counter()
+    lists = [(trip.hops, None) for side in (0, 1) for number, trip in trips[side].items() if number not in dropped[side]] + [([hop for _, hop in item.pieces], None) for item in joined]
+    boards, leaves = collections.defaultdict(list), []
+
+    def add(hops):
+        reached = collections.defaultdict(list)
+        for place, hop in enumerate(hops):
+            if hop[4] & 1:
+                boards[canonical(hop[0])].append((hop[2], len(leaves), place))
+            if hop[4] & 2:
+                reached[canonical(hop[1])].append((place + 1, hop[3]))
+        leaves.append(reached)
+    for hops, _ in lists:
+        add(hops)
+    for side, home in ((0, first), (1, second)):
+        for number in sorted(dropped[side]):
+            trip = trips[side][number]
+            on = [(place, canonical(hop[0]), hop[2]) for place, hop in enumerate(trip.hops) if hop[4] & 1 and where_is(hop[0]) == home]
+            off = [(place + 1, canonical(hop[1]), hop[3]) for place, hop in enumerate(trip.hops) if hop[4] & 2 and where_is(hop[1]) == home]
+            for place, station, departure in on:
+                options = [(other, at) for moment, other, at in boards[station] if departure - ROUNDING_SECONDS <= moment <= departure + 3600]
+                if any(end > place and target != station and not any(stop > at and moment <= arrival + ROUNDING_SECONDS for other, at in options for stop, moment in leaves[other].get(target, ()))
+                       for end, target, arrival in off):
+                    dropped[side].discard(number)
+                    add(trip.hops)
+                    brought_back[f"{home}'s feed: {'rail' if rail(trip) else 'bus'} {trip.line} ({trip.operator})"] += 1
+                    break
+    report(f"\n== {kind}: stays although the other file has it too, because a ride inside its own country would be lost: {sum(brought_back.values())}")
+    for text, count in brought_back.most_common(40):
+        report(f"  {count:4}  {text}")
+
+
+for kind in KINDS:
+    bring_back(kind)
 for kind in KINDS:
     trips, dropped, joined, doubtful, _, relations = results[kind]
     before, after = [collections.Counter(), collections.Counter()], collections.Counter()

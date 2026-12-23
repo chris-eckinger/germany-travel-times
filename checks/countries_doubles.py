@@ -70,15 +70,14 @@ def unpack(table, station_of):
 
 
 groups, closed_joined = [], collections.defaultdict(set)
-for path in sorted(glob.glob(f"{data}/groups/*/group-{kind}.bin"), key=lambda path: path.count("+")):
-    members = os.path.basename(os.path.dirname(path)).split("+")
-    if all(member in countries for member in members):
-        groups.append((members, read_container(path)[1]))
-for members, table in groups:
-    sources = json.load(open(f"{data}/groups/{'+'.join(members)}/sources.json"))
-    for source, trip in zip(table["closed_source"].tolist(), table["closed_trip"].tolist()):
-        source = sources[source]
-        (closed[source] if source in countries else closed_joined[source]).add(trip)
+for path in sorted(glob.glob(f"{data}/groups/*/group.json")):
+    about = json.load(open(path))
+    if set(about["countries"]) <= set(countries):
+        table = read_container(f"{os.path.dirname(path)}/group-{kind}.bin")[1]
+        groups.append((about["countries"], table))
+        for source, trip in zip(table["closed_source"].tolist(), table["closed_trip"].tolist()):
+            source = about["sources"][source]
+            (closed[source] if isinstance(source, str) else closed_joined["+".join(source)]).add(trip)
 
 for country in countries:
     base, hops = first_station[country], np.memmap(f"{folder(country)}/hops-{kind}.bin", dtype="<i4", mode="r", offset=32).reshape(-1, 6)
@@ -114,7 +113,9 @@ for (first, second), table in pair_trips.items():
 for members, table in groups:
     # a larger group of countries in use may close what a smaller one has added
     name = "+".join(members)
-    for number, (stops, mode) in enumerate(unpack(table, lambda code: first_station[members[code >> 24]] + (code & 0xFFFFFF))):
+    coded = {**table, **{f"{what}_station": np.array([first_station[members[country]] + station for country, station in zip(table[f"{what}_country"].tolist(), table[f"{what}_station"].tolist())])
+                         for what in ("trip_first", "hop_arrival", "mismatch")}}
+    for number, (stops, mode) in enumerate(unpack(coded, lambda station: station)):
         if number not in closed_joined[name]:
             trips.append((name, "?", mode in (1, 2), stops))
 
