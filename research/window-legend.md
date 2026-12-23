@@ -100,7 +100,7 @@ So the ordinary scale does well here, a point in favour of its changing colours.
 
 ![Left: the view as built first, nine shades. Middle and right: six steps, phone and laptop](window-legend/six-steps.jpg)
 
-**How to try it:** [window-legend/six-steps.patch](window-legend/six-steps.patch) changes the view on `claude/equal-countries-ui` (state `bae0c14`), with the new words for the switch and the view's own check. That check passes, 12 of 12, on laptop and phone.
+**How to try it:** [window-legend/six-steps.patch](window-legend/six-steps.patch) changes the view on `claude/equal-countries-ui` (state `5788341`), with the new words for the switch and the view's own check. That check passes, 12 of 12, on laptop and phone.
 
 Seven fresh language-model helpers, **not people**, saw one still phone picture each. The questions did not mention steps of different width.
 
@@ -151,7 +151,7 @@ Dark blue was ruled out without a test: on the ordinary map it means less than a
 
 ![The view with violet, with the visitor's places as dots and the clearer legend words, phone and laptop](window-legend/with-dots.jpg)
 
-[window-legend/six-steps-with-dots.patch](window-legend/six-steps-with-dots.patch) joins this view and the three trials of [europe-view.md](europe-view.md), for state `bae0c14`. Link: `#trials=1&window=on&dots=on&legendwords=clearer`. The view's own check passes with it, 12 of 12, on laptop and phone; that check does not switch the dots on.
+[window-legend/six-steps-with-dots.patch](window-legend/six-steps-with-dots.patch) joins this view and the three trials of [europe-view.md](europe-view.md), for state `5788341`. Link: `#trials=1&window=on&dots=on&legendwords=clearer`. The view's own check passes with it, 12 of 12, on laptop and phone; that check does not switch the dots on.
 
 Two more fresh helpers, one with the phone picture, one with the laptop picture:
 
@@ -160,4 +160,37 @@ Two more fresh helpers, one with the phone picture, one with the laptop picture:
 - The phone reader would meet in Leipzig, the laptop reader in Berlin, with 3 h 21 to about 3 h 50. Measured in the picture, Berlin is mostly in the second and third steps (3 h 36 to 4 h 06): a good place, but rated a little too well. The larger light patch won over the lighter small one.
 - "Usual colours" was understood on the laptop as the same times in the standard scale.
 
-**Still open:** Leipzig has no name on the map. A dot can cover the very spot one wants to see; the laptop reader noticed that in Berlin. A place just outside the picture is missed: one reader looked for the fifth dot.
+**Still open** (names: see the next section): Leipzig has no name on the map. A dot can cover the very spot one wants to see; the laptop reader noticed that in Berlin. A place just outside the picture is missed: one reader looked for the fifth dot.
+
+## Names and minutes at the best areas
+
+![The same map for five places, on a phone: without and with names and minutes](window-legend/names.jpg)
+
+Left as it was, right with the trial "Minutes on the map" of another session (`claude/ideas-astro-physics`), changed for this view:
+
+- **The towns with the shortest times get their name first**, and up to two steps of zoom earlier. Several towns are named, no single best one.
+- Names of countries and of the visitor's places make room: "Dresden Hbf" moves below its dot so that Leipzig fits.
+- The small dots take the colours of this view.
+
+**Six fresh readers** (language-model helpers, not people), two for each version, one question: where should the five meet?
+
+| | Best towns named from the map | Times |
+|---|---|---|
+| Without names | none of the first three; both knew Leipzig, Halle and Erfurt from geography only | a rough range from the colour |
+| First version, Leipzig missing | Erfurt, Fulda; the brightest area "has no name" | exact for those |
+| **Final version** | Erfurt, Leipzig, Fulda, Nuremberg, both readers the same | exact: 3 h 24, 3 h 30, 3 h 50, 3 h 58 |
+
+- The first version was close to misleading: a visitor who does not know the country "might just pick Erfurt".
+- Both readers of the final version were very sure and said the middle of the map is not crowded.
+- They worked out the meaning of the two kinds of dots; nothing on the page explains it.
+
+**Still open:**
+
+- **The visitor's own places show no time.** Berlin looks good on this map, and five of the six mentioned it, but it carries no number. A time beside the black dots is the next thing to try.
+- Halle still has no name on the phone at this zoom; one step closer it has.
+- Far towns (Rønne, 18 h 11) seem useless to the readers. They also complain that 5½ and 18 hours look alike, and those numbers are what tells them apart. I would keep them.
+
+**How to try it:** [window-legend/names.patch](window-legend/names.patch) holds this view, the dots, the clearer legend and the minutes, for state `5788341` of `claude/equal-countries-ui`. Of the three patches here apply only one. It also needs the data files of the minutes (`s.bin`, `s-set-paris-lyon.bin`, `summits.json` in `ideas/astro-physics/summits/` on `claude/ideas-astro-physics`) beside the page's tiles. Link: `#trials=1&window=on&dots=on&legendwords=clearer&summits=on`.
+
+- The view's own check passes with everything switched on, 13 of 13, laptop and phone. For the new state it was not run again with the two smaller patches alone, nor were the page's other checks.
+- **A fault of the minutes, repaired in this patch:** the page counted its memory wrongly while they were on and threw away every fine tile out of view. 473 packets in four jumps of the map, none after the repair. With it unrepaired, the shortest time was not found within 40 seconds; now it takes about 5. The other session has been told.

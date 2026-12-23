@@ -1,67 +1,40 @@
-diff --git a/checks/site/shortest_check.js b/checks/site/shortest_check.js
-index 9db09ba..d2cfe29 100644
 --- a/checks/site/shortest_check.js
 +++ b/checks/site/shortest_check.js
-@@ -36,8 +36,8 @@ const GROUPS = [["five German cities", ["aachen", "berlin", "munich", "hamburg",
-       try {
-         await addPlaces(tab, places, weights);
-         if (await tab.evaluate(() => /Nothing connects/.test(document.getElementById("legendApart").textContent))) { check(name + ": nothing connects them, so there is no shortest time", !(await seen(tab)).isShown); continue; }
--        await choose(tab, "Near the shortest"); let began = Date.now(); const near = await best(tab), nearSeconds = (Date.now() - began) / 1000;
--        await tab.evaluate(() => { const { settings } = germanyTravelTimes; settings.roomAroundPlacesForBest = { degrees: 90, share: 0 }; settings.regionsLookedAtForBest = 40; germanyTravelTimes.regionMap.seekBest(null); }); await choose(tab, "Near the shortest");
-+        await choose(tab, "Best areas in detail"); let began = Date.now(); const near = await best(tab), nearSeconds = (Date.now() - began) / 1000;
-+        await tab.evaluate(() => { const { settings } = germanyTravelTimes; settings.roomAroundPlacesForBest = { degrees: 90, share: 0 }; settings.regionsLookedAtForBest = 40; germanyTravelTimes.regionMap.seekBest(null); }); await choose(tab, "Best areas in detail");
-         began = Date.now(); const everywhere = await best(tab, 400);
-         check(name + ": the shortest time around the places is that of the whole map", Math.abs(near - everywhere) < 0.01, near + " in " + nearSeconds.toFixed(1) + " s, whole map " + everywhere + " in " + ((Date.now() - began) / 1000).toFixed(0) + " s");
-       } catch (error) { check(name, false, error.message.split("\n")[0]); } finally { await tab.context().close(); }
-@@ -49,15 +49,15 @@ const GROUPS = [["five German cities", ["aachen", "berlin", "munich", "hamburg",
-     check("several places: the switch is there, the ordinary colours first", (await seen(tab)).isOffered && !(await seen(tab)).isShown);
-     // What is on the screen, every 20 ms from the choice on: the ordinary legend with its colours, then the new one, never an empty map.
-     await tab.evaluate(() => { globalThis.log = []; setInterval(() => log.push([document.body.classList.contains("showsWindow"), getComputedStyle(document.getElementById("legendScale")).display !== "none", document.querySelectorAll("#windowTimes span").length]), 20); });
--    await choose(tab, "Near the shortest"); const value = await best(tab); await tab.waitForFunction(() => document.body.classList.contains("showsWindow"), null, { timeout: 15000 }); await tab.waitForTimeout(500);
-+    await choose(tab, "Best areas in detail"); const value = await best(tab); await tab.waitForFunction(() => document.body.classList.contains("showsWindow"), null, { timeout: 15000 }); await tab.waitForTimeout(500);
+@@ -52,7 +52,7 @@
+     await choose(tab, "Best areas in detail"); const value = await best(tab); await tab.waitForFunction(() => document.body.classList.contains("showsWindow"), null, { timeout: 15000 }); await tab.waitForTimeout(500);
      const log = await tab.evaluate(() => globalThis.log), changes = log.filter((one, number) => number && one[0] !== log[number - 1][0]).length;
      check("the ordinary legend stands until the new one has its times, and it changes once", changes <= 1 && log.every(([isShown, ordinary, times]) => isShown !== ordinary && (!isShown || times === 4)));
 -    let now = await seen(tab); check("the legend names places, day and hours, and four times", now.title === "Average from 3 places, Mon–Thu, except nights" && now.times.length === 4 && now.times[3].startsWith("over "), now.title + " / " + now.times.join(" · "));
 +    let now = await seen(tab); check("the legend names places, day and hours, and four times", now.title === "Average from 3 places, Mon–Thu, except nights" && now.times.length === 4, now.title + " / " + now.times.join(" · "));
+     const fits = await tab.evaluate(() => { const panel = document.getElementById("panel"); if (panel.classList.contains("collapsed")) document.getElementById("panelHeader").click(); const buttons = [...document.querySelectorAll("#windowSwitch button")], times = [...document.querySelectorAll("#windowTimes span")].map((one) => one.getBoundingClientRect()); return [buttons.every((one) => one.scrollWidth <= one.clientWidth), buttons[0].offsetHeight === document.querySelector("#directionSwitch button").offsetHeight, times.every((one, number) => !number || one.left > times[number - 1].right + 3)]; }); check("the words of the switch and the times have room", fits.every(Boolean), fits.join());
      const strength = await tab.evaluate(() => [getComputedStyle(document.querySelector("#windowLegend .legendBar span")).opacity, String(germanyTravelTimes.settings.hexagonOpacity)]); check("the legend shows the colours as strong as the map", strength[0] === strength[1], strength.join());
      for (const [lng, lat, zoom] of [[13.4, 52.5, 9], [2.3, 48.8, 7], [10, 51, 6]]) { await tab.evaluate(([lng, lat, zoom]) => germanyTravelTimes.map.jumpTo({ center: [lng, lat], zoom }), [lng, lat, zoom]); await settled(tab, 3); await tab.waitForTimeout(300); check("the shortest time stays while the map moves to " + lng + ", " + lat, await best(tab) === value && (await seen(tab)).isShown); }
-     await choose(tab, "→ to the places"); await settled(tab, 3); await best(tab); await tab.waitForTimeout(2500); now = await seen(tab); check("to the places", now.title.startsWith("Average to 3 places"), now.title);
-     await choose(tab, "Longest trip"); await best(tab); await tab.waitForTimeout(2500); now = await seen(tab); check("the longest trip", now.isShown && now.title.startsWith("Longest trip to 3 places"), now.title + " / " + now.times[0]);
--    await choose(tab, "All times"); await tab.waitForTimeout(800); check("back to all times", !(await seen(tab)).isShown);
-+    await choose(tab, "Usual colours"); await tab.waitForTimeout(800); check("back to all times", !(await seen(tab)).isShown);
-   }
-   await browser.close(); server.kill();
-   console.log(outcomes.every(Boolean) ? "\nALL " + outcomes.length + " PASSED" : "\nFAILED: " + outcomes.filter((one) => !one).length + " of " + outcomes.length); process.exit(outcomes.every(Boolean) ? 0 : 1);
-diff --git a/web/main.js b/web/main.js
-index a2e7ef9..ab695b9 100644
 --- a/web/main.js
 +++ b/web/main.js
 @@ -1,7 +1,7 @@
  // The page: places, switches, dayparts, search, and the wiring between the map, the calculations and the colours.
  import { settings, KINDS_OF_DAY, DIRECTIONS, TICKET_MODES, TICKET_PAGE, TRIALS, ACROSS_PLACES } from "./settings.js";
  import { compareNumbersOf, compareBordersAt, COMPARE_BUTTON, COMPARE_BUTTON_AGAIN, COMPARE_END, compareSentence, COMPARE_COLOURS } from "./compare.js";
--import { windowNumbersOf, WINDOW_CHOICES, WINDOW_COLOURS, WINDOW_LABELS, WINDOW_STEP, WINDOW_STEPS } from "./window.js";
+-import { windowNumbersOf, WINDOW_CHOICES, WINDOW_COLOURS, WINDOW_LABELS, WINDOW_BORDERS } from "./window.js";
 +import { windowNumbersOf, WINDOW_CHOICES, WINDOW_COLOURS, WINDOW_LABELS, WINDOW_SPAN, windowWidth } from "./window.js";
  import { DOWNLOAD_FAILED, download, downloadJson, loadManifest, onTrickling } from "./data.js";
  import { loadCountryIndex, expiredCountries, countryAt, loadOutlinesAt, describeCountries, loadCanonicalStations, countriesApart, groupOfStations } from "./countries.js";
  import { hourShares, minutesOfTile, colourOf, colourNumbersOf, COLOUR_LIST as ALL_COLOURS, FIELD_ENDS, COLOUR_RANGES, minutesText, NO_CONNECTION_COLOUR } from "./combine.js";
-@@ -188,9 +188,9 @@ function boxAroundPlaces() {
+@@ -188,9 +188,9 @@
  function renderWindowLegend() {
    const box = element("windowLegend"), isShown = showsWindow(), shortest = bestTime(); box.hidden = !isShown;
    document.body.classList.toggle("showsWindow", isShown); if (!isShown) return;
 -  if (!box.childElementCount) box.innerHTML = "<div class=\"compareWords\"><span>shortest</span></div><div class=\"legendBar\">" + WINDOW_COLOURS.map((colour) => "<span style=\"background:" + colour + ";opacity:" + settings.hexagonOpacity + "\"></span>").join("") + "</div><div id=\"windowTimes\"></div>";   // as the colours look on the map
-+  if (!box.childElementCount) box.innerHTML = "<div class=\"compareWords\"><span>shortest</span><span>longer</span></div><div class=\"legendBar\">" + WINDOW_COLOURS.map((colour, number) => "<span style=\"flex:" + windowWidth(number) + " 1 0;background:" + colour + ";opacity:" + settings.hexagonOpacity + "\"></span>").join("") + "</div><div id=\"windowTimes\"></div>";   // as the colours look on the map
++  if (!box.childElementCount) box.innerHTML = "<div class=\"compareWords\"><span>shortest</span><span>longer</span></div><div class=\"legendBar\">" + WINDOW_COLOURS.map((colour, step) => "<span style=\"flex:" + windowWidth(step) + " 1 0;background:" + colour + ";opacity:" + settings.hexagonOpacity + "\"></span>").join("") + "</div><div id=\"windowTimes\"></div>";   // as the colours look on the map
    // Every time stands under its border; the first and the last one end with the bar.
--  element("windowTimes").innerHTML = WINDOW_LABELS.map((above, number) => "<span" + (number && number < WINDOW_LABELS.length - 1 ? " style=\"left:" + (100 * above / WINDOW_STEP / (WINDOW_STEPS + 1)).toFixed(1) + "%\"" : "") + ">" + (number === WINDOW_LABELS.length - 1 ? "over " : "") + minutesText(Math.round(shortest) + above) + "</span>").join("");
+-  element("windowTimes").innerHTML = WINDOW_LABELS.map((above, number) => "<span" + (number && number < WINDOW_LABELS.length - 1 ? " style=\"left:" + (100 * (WINDOW_BORDERS.indexOf(above) + 1) / WINDOW_COLOURS.length).toFixed(1) + "%\"" : "") + ">" + (number === WINDOW_LABELS.length - 1 ? "over " : "") + minutesText(Math.round(shortest) + above) + "</span>").join("");
 +  element("windowTimes").innerHTML = WINDOW_LABELS.map((above, number) => "<span" + (number ? " style=\"left:" + (100 * above / WINDOW_SPAN).toFixed(1) + "%\"" : "") + ">" + minutesText(Math.round(shortest) + above) + "</span>").join("");
  }
  // Tells the region map how the hours and places become one value and how values become colours, and paints.
  function showValues(quietly) {
-diff --git a/web/style.css b/web/style.css
-index fbb9895..b606499 100644
 --- a/web/style.css
 +++ b/web/style.css
-@@ -115,7 +115,6 @@ body.comparing #legendScale, body.comparing .filterRow, body.showsWindow #legend
+@@ -115,7 +115,6 @@
  #windowTimes { position: relative; height: 14px; margin-top: 1px; font-size: 10.5px; font-variant-numeric: tabular-nums; white-space: nowrap; }
  #windowTimes span { position: absolute; transform: translateX(-50%); }
  #windowTimes span:first-child { left: 0; transform: none; }
@@ -69,33 +42,21 @@ index fbb9895..b606499 100644
  #windowLegend .legendBar { background: #e8e7e3; }                    /* the land under the tiles: their colours are not drawn at full strength */
  .compareWords { display: flex; justify-content: space-between; font-size: 10.5px; margin-bottom: 1px; }
  #compareEnd { margin-top: 5px; }
-diff --git a/web/window.js b/web/window.js
-index a7cd948..6b8c2e2 100644
 --- a/web/window.js
 +++ b/web/window.js
-@@ -1,17 +1,20 @@
- // Trial "window": the colours spread over the first two hours above the shortest time anywhere. The ordinary steps are an hour or two
- // wide where most groups travel, so they do not show how close the next best areas are.
+@@ -3,10 +3,13 @@
  // The scale carries real times, not differences: differences were read as travel times.
--export const WINDOW_STEP = 15, WINDOW_STEPS = 8;                                   // minutes; so many steps, then one for everything beyond
-+export const WINDOW_ENDS = [15, 30, 45, 60, 120], WINDOW_SPAN = 135;                  // minutes above the shortest where each step ends, then one for everything beyond; the length of the bar
- // Light = short, as within each group of the ordinary map; even steps of brightness, so that the order holds in grey and for
--// colour-blind people. Everything beyond is the darkest: no grey, which means "no travel time" on this page.
--export const WINDOW_COLOURS = ["#a8ffe9", "#7eeed6", "#55d8c1", "#2fbfab", "#16a493", "#0b887b", "#056c63", "#03504b", "#0a3231"];
--export const WINDOW_CHOICES = [{ key: "all", label: "All times" }, { key: "window", label: "Near the shortest" }];
-+// colour-blind people. Everything beyond is the darkest, and violet, as "very far" is on the ordinary map: a dark grey was taken for missing data.
+ export const WINDOW_BORDERS = [15, 30, 45, 60, 120];                              // minutes above the shortest; a step holds its lower border
+ // Light = short, as within each group of the ordinary map. Few steps, so that neighbours can be told apart on the map; their brightness falls
+-// throughout, so the order holds in grey and for colour-blind people. Everything beyond is the darkest: no grey, which means "no travel time".
+-export const WINDOW_COLOURS = ["#a8ffe9", "#4ed4bd", "#15a291", "#07756b", "#03504b", "#0a3231"];
++// throughout, so the order holds in grey and for colour-blind people. Everything beyond is the darkest, and
++// violet, as the longest times are on the ordinary map: a dark grey was taken for missing data.
 +export const WINDOW_COLOURS = ["#a8ffe9", "#52d6bf", "#18a695", "#087b70", "#054a45", "#2a1466"];
-+export const WINDOW_CHOICES = [{ key: "all", label: "Usual colours" }, { key: "window", label: "Best areas in detail" }];
- // Written under the scale: minutes above the shortest time. The last one is where the last step begins.
+ export const WINDOW_CHOICES = [{ key: "all", label: "Usual colours" }, { key: "window", label: "Best areas in detail" }];
+ // Written under the scale: minutes above the shortest time, each where its step begins.
++// Every field of the scale is as wide as the time it covers; the last, open one is as wide as 15 minutes.
++export const WINDOW_SPAN = 135, windowWidth = (step) => (WINDOW_BORDERS[step] ?? WINDOW_SPAN) - (WINDOW_BORDERS[step - 1] ?? 0);
  export const WINDOW_LABELS = [0, 30, 60, 120];
  
-+// Every field of the bar is as wide as the time it covers; the last, open one is as wide as 15 minutes.
-+export const windowWidth = (number) => (WINDOW_ENDS[number] ?? WINDOW_SPAN) - (WINDOW_ENDS[number - 1] ?? 0);
-+
  // The colour number of every tile: firstNumber + step. shortest: minutes.
- export function windowNumbersOf(values, shortest, firstNumber) {
-   const numbers = new Uint8Array(values.length);
--  for (let tile = 0; tile < values.length; tile++) { const above = values[tile] - shortest; numbers[tile] = firstNumber + (above < WINDOW_STEP * WINDOW_STEPS ? Math.max(0, Math.floor(above / WINDOW_STEP)) : WINDOW_STEPS); }   // no connection: the last step
-+  for (let tile = 0; tile < values.length; tile++) { const above = values[tile] - shortest; numbers[tile] = firstNumber + WINDOW_ENDS.reduce((step, end) => step + (above >= end || above !== above), 0); }   // no connection: the last step
-   return numbers;
- }
