@@ -39,6 +39,26 @@ At 3 km it finds more than the simple limit in nearly every country, at 6 km mos
 
 **Where the comparison breaks down.** A Friday with extra late trips is normal. That is why both timetables have to be in the day whole.
 
+## Idea 3: a company whose Friday does not fit its neighbours
+
+**Principle.** A station that shows a jump while its neighbours stay calm is doubted. A station already found wrong no longer counts as a neighbour in the next round, otherwise several faulty ones side by side hide each other.
+
+**Here.** `weather-stations/odd_days.py` divides each company's trips on Friday by those on a weekday and compares with its 15 nearest companies. Tried on 23 December 2026:
+
+| Country | Companies compared | Listed | What they are |
+|---|---|---|---|
+| Great Britain, before its repair | 268 | 19 | all with far more trips from Monday to Thursday than on Friday: 12 companies of First, West Midlands, Blackburn, Burnley and others. The cause already reported is a Christmas timetable on top; it was not looked up again for each one |
+| Spain | 71 | 3 | two of the lines with a doubled Friday (idea 2), one not looked at |
+| France | 324 | 2 | Le Mans (evening on-demand lists), the Grenoble cable car (longer on Fridays) |
+| Germany, Sweden, Finland | 464 | 3 | long-distance coaches, which do run more on Fridays |
+| Eleven more countries | 323 | 0 | |
+
+- **The second round matters:** without it First York and Harrogate stayed hidden among their faulty neighbours.
+- **The neighbours matter less than hoped:** in every country ordinary companies run 100% to 103% on Fridays. A plain limit of 25% would find almost the same. The comparison would be worth more for Saturdays and Sundays, where regions differ; not tried.
+- **Where it breaks down:** small changes stay hidden (Keighley with 80% just missed the limit), a fault on all days alike is invisible, and countries with fewer than 8 larger companies cannot be compared.
+
+**Verdict:** literal method, useful as a quick check of each rebuild beside `medical-imaging/summed_days.py`, which works line by line.
+
 ## What the blind test teaches
 
 Errors were hidden in climate series, and 25 attempts tried to find and correct them without knowing where they were.

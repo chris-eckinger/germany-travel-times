@@ -62,8 +62,8 @@
 | Spain | 469 | 198 | 12 | known: only part of the country is in |
 | Portugal | 108 | 82 | 0 | nearly everything outside Lisbon and Porto |
 | Poland | 397 | 86 | 26 | Warsaw (known), Białystok, Olsztyn, Bielsko-Biała, Częstochowa, Koszalin |
-| Romania | 150 | 44 | 8 | Bucharest in part, Galați, Botoșani, Tulcea, Zalău, Hunedoara |
-| Bulgaria | 63 | 14 | 2 | Sofia (known), Haskovo, Burgas, Razgrad, Silistra |
+| Romania | 150 | 44 | 8 | Bucharest (left out because of its terms); Galați, Botoșani, Tulcea, Zalău (file exists, licence not cleared); Hunedoara (no file known) |
+| Bulgaria | 63 | 14 | 2 | Sofia, Burgas, Silistra (file exists, licence not cleared); Haskovo, Razgrad (no file known) |
 | Slovakia | 73 | 10 | 4 | known: regional and most city buses are missing |
 | Ireland | 50 | 7 | 2 | Letterkenny, Ballina, Castlebar, Mallow, Gorey |
 | Finland | 59 | 3 | 1 | Raahe, Forssa, Jakobstad |
