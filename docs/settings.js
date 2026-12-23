@@ -72,6 +72,10 @@ export const settings = {
   // less (navigator.deviceMemory, in GB; not every browser reports it), and for so many days after the device closed
   // the page while it worked with the mixed tiles.
   coarseTilesUpToGigabytes: 2, coarseTilesKeptDays: 30,
+  // Before a country is switched on, the page says so when the choice would probably take more memory than this. Measured in
+  // Chromium (TECHNICAL-NOTES 14.3): Germany alone 1.8 GB at its peak, and 0.85 GB more for every million large tiles abroad.
+  // The two limits are chosen, not measured. A computer whose browser reports more than 8 GB is not asked.
+  germanyMegabytes: 1850, megabytesPerMillionTilesAbroad: 850, countriesUpToMegabytes: 3000, countriesUpToMegabytesOnPhones: 2600,
   // A list is calculated starting with the place nearest the weighted middle of its places (false: in list order).
   centralPlaceFirst: true,
   // Memory.
