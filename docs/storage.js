@@ -1,10 +1,10 @@
 // Results kept in this browser between visits, so that a reload does not calculate again: compressed files in the
 // browser's Cache storage, under a name that carries the version of the site's data. Nothing here leaves the device.
 // Everything fails softly: without storage, or when the browser has cleared it, the page calculates as before.
-import { settings } from "./settings.js?v=f9171bedef";
-import { dataFilesOf } from "./data.js?v=f9171bedef";
-import { isPhoneDevice } from "./calculations.js?v=f9171bedef";
-import { encodeSums, encodeSingle, decodeSingle } from "./compact.js?v=f9171bedef";
+import { settings } from "./settings.js?v=e08dcb65c4";
+import { dataFilesOf } from "./data.js?v=e08dcb65c4";
+import { isPhoneDevice } from "./calculations.js?v=e08dcb65c4";
+import { encodeSums, encodeSingle, decodeSingle } from "./compact.js?v=e08dcb65c4";
 
 // A short text for a long one (cyrb53, public domain); used for names only, never to tell two contents apart.
 export function shortHash(text) {
@@ -41,7 +41,7 @@ function createHelper() {
     let best = null;
     for (const entry of workers) if (!best || entry.busy < best.busy) best = entry;
     if ((!best || best.busy > 0) && workers.length < wanted) {
-      const entry = { worker: new Worker(new URL("storageworker.js?v=f9171bedef", import.meta.url), { type: "module" }), busy: 0 };
+      const entry = { worker: new Worker(new URL("storageworker.js?v=e08dcb65c4", import.meta.url), { type: "module" }), busy: 0 };
       entry.worker.onmessage = (event) => { const answer = waiting.get(event.data.call); waiting.delete(event.data.call); if (answer) { answer.entry.busy--; answer.resolve(event.data); endIdleSoon(); } };
       entry.worker.onerror = giveUp;
       workers.push(entry); best = entry;
@@ -69,11 +69,12 @@ function createHelper() {
     count: wanted,
     // Resolves to the worker's answer; { failed: true, withoutHelper: true } when there is no worker (any more).
     // What is sent is copied at once, so the caller may go on changing it.
-    ask(message) {
+    // handedOver: arrays that the worker gets instead of a copy; the caller must not use them any more.
+    ask(message, handedOver = []) {
       if (!this.isAvailable) return Promise.resolve({ failed: true, withoutHelper: true });
       return new Promise((resolve) => {
         const call = nextCall++;
-        try { if (message.type === "read") makeWay(); const entry = pick(); waiting.set(call, { resolve, entry, canWait: Boolean(message.single) && message.type === "write" }); entry.busy++; entry.worker.postMessage(Object.assign({ call, cacheName: settings.resultStorageName }, message)); }
+        try { if (message.type === "read") makeWay(); const entry = pick(); waiting.set(call, { resolve, entry, canWait: Boolean(message.single) && message.type === "write" }); entry.busy++; entry.worker.postMessage(Object.assign({ call, cacheName: settings.resultStorageName }, message), handedOver.map((array) => array.buffer)); }
         catch (error) { const answer = waiting.get(call); if (answer) answer.entry.busy--; waiting.delete(call); resolve({ failed: true, withoutHelper: true }); }
       });
     },
@@ -105,9 +106,10 @@ export async function openResultStore(version, onChange) {
   const singleOptions = { tolerance: settings.keptSumToleranceMinutes, toleranceShare: settings.keptSumToleranceShare, referenceCount: settings.keptSumReferenceCount };
   // The packed size of what was written under the name, -1 when a reading went before it, or a failure. content: { parts }, { sums } or { single, tileCount } (see write, writeSums and writeSingle).
   async function pack(name, content) {
-    const answer = await helper.ask(Object.assign({ type: "write", address: addressOf(name), options: content.single ? singleOptions : undefined }, content));
+    const answer = await helper.ask(Object.assign({ type: "write", address: addressOf(name), options: content.single ? singleOptions : undefined }, content), content.sums ? [content.sums.sums] : []);
     if (answer.putOff) return -1;
     if (!answer.withoutHelper) { if (answer.failed) throw new Error("not kept"); return answer.bytes; }
+    if (content.sums && !content.sums.sums.length) throw new Error("not kept");      // the worker that had them is gone
     const parts = content.sums ? [await encodeSums(content.sums, true)] : content.single ? [await encodeSingle(content.single, content.tileCount, singleOptions, true)] : content.parts;
     const packed = await throughStream(parts, new CompressionStream("deflate-raw"));
     await cache.put(addressOf(name), new Response(packed, { headers: { "content-type": "application/octet-stream" } }));
@@ -176,13 +178,20 @@ export async function openResultStore(version, onChange) {
     // views prepared for other lists, never a result the visitor has looked at; when that does not make room, it is not kept.
     write: (name, parts, preparedFor) => keep(name, { parts }, preparedFor),
     // The same for the sums of a list: sums is what encodeSums of compact.js takes; they are packed in the compact layout
-    // first. The sums are copied when this is called, so the caller may change or reuse them at once.
-    writeSums: (name, sums, preparedFor) => keep(name, { sums: helper.isAvailable ? sums : Object.assign({}, sums, { sums: sums.sums.slice() }) }, preparedFor),
+    // first. The means in whole minutes are taken from the sums when this is called (half their size, and handed
+    // over instead of copied), so the caller may change or reuse the sums at once.
+    writeSums(name, sums, preparedFor) {
+      const means = new Int16Array(sums.sums.length), factor = 1 / sums.weightSum;
+      for (let at = 0; at < means.length; at++) means[at] = Math.round(sums.sums[at] * factor);
+      return keep(name, { sums: Object.assign({}, sums, { sums: means, mayOverwrite: true }) }, preparedFor);
+    },
     // One place's result (a Uint16Array of 24 minutes per tile), kept in the compact layout with the tolerance of the
     // sums. It is not copied until it is packed, which can be a while later (see singlesWaiting); the caller must not change it.
     writeSingle: (name, minutes) => new Promise((resolve) => { held.set(name, minutes); singlesWaiting.push({ name, minutes, resolve }); packSingles(); }),
     // true while the visitor's own calculations are under way: single results then wait to be packed.
     setSinglesHeldBack(isHeldBack) { singlesHeldBack = Boolean(isHeldBack); packSingles(); },
+    // Whether these minutes still wait to be packed, or are being packed. A result read back from here lies in the same memory.
+    holds: (minutes) => [...held.values(), ...singlesWaiting.map((single) => single.minutes)].some((other) => other.buffer === minutes.buffer),
     // How many single results are still waiting to be packed or being packed.
     singlesOpen: () => singlesWaiting.length + singlesBeingPacked,
     helperCount: helper.count,

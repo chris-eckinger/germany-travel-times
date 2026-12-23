@@ -161,6 +161,14 @@ export async function removeOutdatedDataFiles(manifest, countryFiles) {
   try { for (const request of await cache.keys()) if (!current.has(request.url) && (countryFiles || !request.url.includes("/data/countries/"))) await cache.delete(request); } catch (error) { /* not important */ }
 }
 
+// The same for the map by regions: keeps only the files named here (paths relative to the page). What lies in estimate/ is left alone.
+export async function keepOnlyDataFiles(files) {
+  const cache = await openDataCache(); if (!cache) return 0;
+  const current = new Set(files.map((file) => new URL(file, import.meta.url).href)); let removed = 0;
+  try { for (const request of await cache.keys()) if (!current.has(request.url) && !request.url.includes("/estimate/")) { await cache.delete(request); removed++; } } catch (error) { /* not important */ }
+  return removed;
+}
+
 // Reads the header and the directory of a container. Returns { header, streams: name -> { type, count, offset, storedBytes } }.
 export function readContainerDirectory(buffer) {
   const bytes = new Uint8Array(buffer), view = new DataView(buffer);

@@ -3,8 +3,8 @@ import { borderOfPicture } from "./beforeline.js";
 import { settings, KINDS_OF_DAY, DIRECTIONS, TICKET_MODES, TICKET_PAGE, TRIALS, ACROSS_PLACES } from "./settings.js";
 import { compareNumbersOf, compareBordersAt, COMPARE_BUTTON, COMPARE_BUTTON_AGAIN, COMPARE_END, compareSentence, COMPARE_COLOURS } from "./compare.js";
 import { windowNumbersOf, WINDOW_CHOICES, WINDOW_COLOURS, WINDOW_LABELS, WINDOW_SPAN, windowWidth } from "./window.js";
-import { DOWNLOAD_FAILED, download, downloadJson, fetchDataFile, loadManifest, onTrickling } from "./data.js";
-import { loadCountryIndex, expiredCountries, countryAt, loadOutlinesAt, describeCountries, loadCanonicalStations, countriesApart, groupOfStations } from "./countries.js";
+import { DOWNLOAD_FAILED, dataFilesOf, download, downloadJson, fetchDataFile, keepOnlyDataFiles, loadManifest, onTrickling } from "./data.js";
+import { loadCountryIndex, countryFilesOf, expiredCountries, countryAt, loadOutlinesAt, describeCountries, loadCanonicalStations, countriesApart, groupOfStations } from "./countries.js";
 import { hourShares, minutesOfTile, colourOf, colourNumbersOf, COLOUR_LIST as ALL_COLOURS, FIELD_ENDS, COLOUR_RANGES, minutesText, NO_CONNECTION_COLOUR } from "./combine.js";
 import { createRegionMap, isPhoneDevice } from "./regionmap.js";
 import { timetableMark } from "./regions.js";
@@ -870,14 +870,15 @@ function placesChanged() { heldBack = false; persist(); renderPlaces(); renderLi
 // Selecting a tile
 
 function nameOfTile(tile) {
-  const station = tiles.firstStation(tile), [latitude, longitude] = tiles.point(tile);
+  const station = tiles.firstStation(tile), [latitude, longitude] = tiles.point(tile), name = tiles.stationName(tile);
+  if (name) return "Near " + name;
   return stations && station >= 0 ? "Near " + stations.nameOf(station) : (latitude / 1e7).toFixed(4) + "° N, " + Math.abs(longitude / 1e7).toFixed(4) + (longitude < 0 ? "° W" : "° E");
 }
 // A place added before the names of the stations were there is called by its coordinates; it gets the name of its station when that is known.
 const isCoordinates = (name) => /^\d+\.\d{4}° N, -?\d+\.\d{4}° [EW]$/.test(name);
 function namePlaces() {
   let isChanged = false;
-  const rename = (place, tile) => { if (!stations || !isCoordinates(place.name) || tile < 0) return; const station = tiles.firstStation(tile); if (station >= 0) { place.name = stations.nameOf(station).slice(0, 80); isChanged = true; } };
+  const rename = (place, tile) => { if (!isCoordinates(place.name) || tile < 0) return; bringNameOf(tile); const station = stations ? tiles.firstStation(tile) : -1, name = tiles.stationName(tile) || (station >= 0 ? stations.nameOf(station) : ""); if (name) { place.name = name.slice(0, 80); isChanged = true; } };
   for (const place of state.places) rename(place, place.tile);
   for (const list of state.ownLists) if (!list.isAway) for (const place of list.places) if (isCoordinates(place.name)) rename(place, tiles.ofIdText(place.identifierText));
   if (isChanged) { persist(); renderPlaces(); renderLists(); renderMarkers(); renderCalculations(); renderStatus(); renderLegend(); renderSelection(); }
@@ -904,6 +905,8 @@ function whereLineOf(tile) {
 }
 // The name of a chosen point comes with its tile and with the names of the stations.
 function nameSelection() { const { selection } = state; if (selection && !selection.named) selection.name = nameOfTile(selection.tile); }
+// The small file of names of the tile's region is asked for by stationName; the names of all stations only where there is none.
+function bringNameOf(tile) { if (tiles.stationName(tile) === undefined) loadStationNames(); }
 // Trial "firsttap": without a place yet and far out, where a fingertip covers whole regions, a tap comes closer instead of choosing a tile.
 function comesCloser(latitude, longitude) {
   const zoom = mapView.map.getZoom();
@@ -943,7 +946,7 @@ async function selectPoint(latitude, longitude, name, moveMap) {
   if (tile < 0) { showFinderNote("That point is outside this map."); return false; }
   state.selection = { tile, name: name || nameOfTile(tile), named: Boolean(name), latitude, longitude };
   if (moveMap) showTile(tile);
-  showValues(true); loadStationNames();
+  showValues(true); bringNameOf(tile);
   loadOutlinesAt(countryIndex, around).then(() => { if (point === latestPoint) renderSelection(); }).catch(() => { /* the card then names no gaps */ });
   return true;
 }
@@ -1170,7 +1173,7 @@ function setUpSearch() {
     pickFirst = false;
   }
   if (input.value.trim()) run();                                  // typed before this program was there
-  input.addEventListener("focus", () => input.select());          // the next search replaces the last one
+  input.addEventListener("focus", () => input.select()); input.addEventListener("pointerdown", () => { if (searchIsReady) loadStationNames(); });          // the next search replaces the last one; the names are there when the address search is slow
   input.addEventListener("input", () => { clearTimeout(typingTimer); pickFirst = false; typingTimer = setTimeout(run, settings.searchTypingPauseMilliseconds); });
   input.addEventListener("keydown", (event) => {
     if (event.key === "Enter") { clearTimeout(typingTimer); const first = !box.hidden && shownFor === input.value.trim() && box.querySelector(".searchResult"); if (first) { first.click(); return; } pickFirst = true; run(); }
@@ -1512,15 +1515,16 @@ async function start() {
   addEventListener("pagehide", () => markLongRun(false));
 
   const made = await createRegionMap({
-    mapView, isPhone: isPhoneDevice(), ticketNow: () => state.ticketMode,
+    mapView, isPhone: isPhoneDevice(), ticketNow: () => state.ticketMode, kindNow: () => state.kindOfDay,
     getRegions: async (mark, folder) => { await described; const regions = regionsInUse = await openRegions(countryIndex, manifest, mark, folder); if (regions) countries = regions.countries; renderStartNote(); return regions; },
     onChange(what) {
       if (!regionMap) return;
-      if (what === "tiles") { drawSoon(); if (state.selection) { nameSelection(); renderSelection(); } return; }
+      if (what === "names") { namePlaces(); if (state.selection) { bringNameOf(state.selection.tile); nameSelection(); renderSelection(); } return; }
+      if (what === "tiles") { drawSoon(); if (state.selection) { if (!state.selection.named) bringNameOf(state.selection.tile); nameSelection(); renderSelection(); } return; }
       if (what === "waits") { renderSelection(); return; }
       if (what === "values" || what === "done") showValuesSoon();
       if (what === "failed" || what === "search") { renderStartNote(); renderCalculations(); markLongRun(regionMap.searchesLeft() > settings.placesNamedPerTile || Boolean(regionMap.listProgress())); }
-      if (what === "done") { triedAgain = false; renderSwitches(); setTimeout(renderStoredNote, 1500); if (state.places.length) loadStationNames().then(namePlaces); }
+      if (what === "done") { triedAgain = false; if (state.places.length) setTimeout(forgetOutdatedFiles, 5000); renderSwitches(); setTimeout(renderStoredNote, 1500); namePlaces(); }
       renderStatus();
     },
   });
@@ -1558,6 +1562,12 @@ async function start() {
   document.addEventListener("visibilitychange", lookAgain); setInterval(lookAgain, settings.millisecondsBetweenExpiryLooks);
   mapView.showCredits(allCredits()); renderAbout(); renderCountries(); renderPlaces(); renderSelection();
   searchCanStart();
+}
+// Once a visit, when the first picture is complete: files of an earlier version of the site leave this browser.
+let isTidied = false;
+async function forgetOutdatedFiles() {
+  if (isTidied || !countryIndex) return; isTidied = true;
+  const files = await regionMap.currentFiles(); if (files) await keepOnlyDataFiles([...files, ...dataFilesOf(manifest), ...countryFilesOf(countryIndex)]);
 }
 // The names of the stations: for tiles chosen on the map, and for the search when the address search does not answer.
 let namesLoading = null;

@@ -58,7 +58,7 @@ async function checkFiles() {
   if (isTrial) say("note    files named in countries.json, those of the older page included: " + text(whole, all)); else check("every file named in countries.json answers", !whole.wrong.length, text(whole, all));
   check("stations and outline of every country answer", !needed.wrong.length, text(needed, own));
   const cut = named(readJson(path.join(pageRoot, "regions.json"))), ofCut = await answers(cut); check("every timetable file named in regions.json answers", cut.size > 1 && !ofCut.wrong.length, text(ofCut, cut));
-  const code = fs.readFileSync(path.join(pageRoot, "regionmap.js"), "utf8"), folder = (/folder = "([^"]+)"/.exec(code) || [])[1], index = readJson(path.join(pageRoot, folder, "index.json")), tiles = new Set(["index.json", "shapes.bin", "stations-map.bin", ...index.regions.flatMap(({ a, b, c }) => [a, b, c].filter(Boolean))].map((name) => folder + name)), ofTiles = await answers(tiles);
+  const code = fs.readFileSync(path.join(pageRoot, "regionmap.js"), "utf8"), folder = (/folder = "([^"]+)"/.exec(code) || [])[1], index = readJson(path.join(pageRoot, folder, "index.json")), tiles = new Set(["index.json", index.shapes || "shapes.bin", index.stationsMap || "stations-map.bin", ...index.regions.flatMap(({ a, b, c, names }) => [a, b, c, names].filter(Boolean))].map((name) => folder + name)), ofTiles = await answers(tiles);
   check("every tile file named in the index of the regions answers", tiles.size > 10 && !ofTiles.wrong.length, text(ofTiles, tiles));
 }
 
