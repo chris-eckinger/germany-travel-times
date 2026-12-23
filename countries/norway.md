@@ -1,6 +1,6 @@
 # Norway
 
-State: 22 December 2026. Links with Sweden, Denmark and Germany calculated, not released yet (last section). Files: `country-data/norway/`.
+State: 23 December 2026. Joined with Sweden, Denmark and Germany, ready to publish (last section). Files: `country-data/norway/`.
 
 ## Sources
 
@@ -76,11 +76,26 @@ State: 22 December 2026. Links with Sweden, Denmark and Germany calculated, not 
 
 ## Joined with Sweden, Denmark and Germany
 
-The links are calculated and lie in `country-data/norway/links-to-check/`; `countries/NORTH.md` says what is still open. Build them again when a file of one of the countries changes: `./build_country.sh norway joining walking`, then `prep/link_groups.py` over all countries.
+Links in `country-data/norway/link-*`, groups in `country-data/groups/` (copy them to `data/groups/`, or run `prep/link_groups.py`). Build them again when a file of one of the countries changes: `./build_country.sh norway joining walking`, then `prep/link_groups.py` over all countries.
 
-- **Oslo - Göteborg:** four through trains a day, all from the Swedish file; for example 8:14 to 11:46.
-- **Trips in three files:** the Öresund trains, Snälltåget and coaches stand in the files of Denmark, Sweden and Norway. The groups `denmark-sweden-norway` (80 trips on a weekday in place of 380) and `germany-sweden-norway` (1 in place of 5) put them together.
-- **Checked:** no ride inside a country is lost or slower on any of the four days (`checks/countries_lost.py` with all four countries).
-- **Still twice, harmless:** bus 111 Halden - Strömstad (15 on a weekday; the Norwegian file knows more streets), coaches Oslo - København, 9 trains.
-- **Kongsvinger, Muonio and other places far from any border station** gain long walks of many hours; walks of 18.2 hours or more are left out.
+- **Oslo – Göteborg:** four through trains a day, all from the Swedish file; for example 8:14 to 11:46.
+- **Trondheim – Storlien:** a replacement bus, twice a day each way (7:06 to 9:02), in both files. The train to Östersund leaves 14 to 30 minutes later.
+- **Narvik – Kiruna:** two trains a day each way, one of them the night train to and from Stockholm.
+- **Trips in three files:** the Öresund trains, Snälltåget and coaches stand in the files of Denmark, Sweden and Norway. The groups `denmark-sweden-norway` (80 trips on a weekday in place of 380) and `germany-sweden-norway` (1 in place of 2) put them together.
+- **Still twice, harmless:** bus 111 Halden – Strömstad, coaches Oslo – København and Hamburg – Oslo (their stops differ from file to file), 9 trains.
+- **Ferries abroad do not count.** Fjord Line Kristiansand – Hirtshals is in Norway's file, but its quay in Hirtshals has no walk to a Danish stop or tile (the station is 900 m away). The others are in no file. The page says so.
 - **D-Ticket:** covers nothing.
+
+**Why it was held back, and what was repaired (23 December).** With Norway on, some places became slower. Each time a station was mistaken or a stop was lost:
+
+1. Malmö C had the change times of a German coach stop: a station now has those of the country it lies in.
+2. "Stockholm City" was one with Stockholm C when Denmark was on (`prep/link_countries.py`: two train stations with different names stay two unless trips confirm it).
+3. The coach stops beside Malmö C and Helsingborg C became one with the station through Norway's file, although the link Germany – Sweden keeps them apart. **The same mistake was live between Germany and Sweden:** trains at Copenhagen Airport left from a coach stop 474 m away. The rule "kept as two stations as in the country they lie in" in `link_countries.py` covers all three. It needs the links with the third country, so run the joining a second time once all links are there.
+4. A group closed coach trips with a stop that the whole trip does not have (Lübeck bus station). Such a version now stays open beside it (`prep/link_groups.py`).
+5. Narvik: the Swedish trains stopped at "Narvik station" and the buses at "Narvik stasjon", 40 m apart, and no walk joined them. From Narvik nobody got to Kiruna, and no check said so; the map did. The joining now reads "stasjon" like "station", and "busstation" like "bussterminal". Thirteen more pairs came with it, among them Moss, Fredrikstad, Hell and Kongsvinger.
+
+**Measured afterwards** (`checks/site/slower_tiles.js`, equal tile sizes, final files): 16 runs from or to Stockholm, Göteborg, København, Malmö, Hamburg, Berlin and Oslo, spread over the four kinds of day, each with Norway, Sweden, Denmark and all three added. No tile of any country is slower. `checks/countries_slower.mjs` names the station behind a slowdown in half a minute.
+
+Single connections can still be later without showing in a tile: København H takes 6 minutes for a change in its own file and 5 in the others (decided on 23 December), and one train leaves Schleswig a minute earlier in the Danish file.
+
+**Not reachable on foot:** a few stops in Norway that only foreign coaches call at, such as Sarpsborg Alvim, Moss Mosseporten and Hemsedal Skistar lodge. The strip of paths along the border does not cover them.

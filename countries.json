@@ -506,7 +506,7 @@
    ],
    "notes": [
     "Inneholder data under Norsk lisens for offentlige data (NLOD) tilgjengeliggjort av Entur AS. The data was changed: double trips are left out and travel times are calculated from it.",
-    "Svalbard and Jan Mayen are left out.",
+    "Svalbard and Jan Mayen are left out.", "Ferries from Norway to Denmark, Germany and Sweden do not count yet, for example Kristiansand to Hirtshals and Oslo to Kiel.",
     "“D-Ticket only” counts nothing in Norway."
    ],
    "walking_options": "--island-component-nodes 10",

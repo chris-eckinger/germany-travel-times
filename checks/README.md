@@ -46,6 +46,7 @@ sh engine/build.sh
 | `node checks/site/limit_check.js` | The page asks before it switches on more countries than a device probably holds | five minutes |
 | `node checks/countries_changes.mjs <site folder> [<country>,<country>,… …]` | Every station that several countries know has the change times of the country it lies in, whatever is switched on. Without a selection: each country alone, each two and all | under a minute |
 | `node checks/site/slower_tiles.js <countries> <latitude> <longitude> …` | No tile of any country on the map gets slower when another country is switched on: against Germany alone and against all but one of the countries, for each starting place given; areas accepted by name stand in the file and in `DECISIONS.md` | 2-4 minutes a place |
+| `node checks/countries_slower.mjs <site folder> <kind of day> <country>:<station> <countries before> <countries after> [same-changes]` | Why a tile got slower: every station from which a place is reached later once a country is on, the nearest first. With `same-changes`, only what trips and walks cause | half a minute |
 
 The starter's own regression check stays as it is: `cd starter && node checks/engine_regression.mjs`.
 
