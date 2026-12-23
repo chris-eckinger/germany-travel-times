@@ -265,7 +265,7 @@ if mode == "ticket-finish":
     of_own = known_tile < own_count
     np.bitwise_or.at(found, known_tile[of_own], np.array([day_of.get(code, 0) for code in known_code[of_own].tolist()], dtype=np.uint8))
     new &= ~((kind == 4) & (seconds > 7500) & (found[tile] == 15))
-    print(f"ticket: {len(tile):,} walks to covered stations, {int(new.sum()):,} of them not in the lists yet; longest {seconds.max() / 3600:.1f} h; {own_count - len(np.unique(tile)):,} of {own_count:,} tiles without any")
+    print(f"ticket: {len(tile):,} walks to covered stations, {int(new.sum()):,} of them not in the lists yet; longest {seconds.max(initial=0) / 3600:.1f} h; {own_count - len(np.unique(tile)):,} of {own_count:,} tiles without any")
     tile, codes, seconds = tile[new].astype(np.int64), codes[new], seconds[new]
     # The page puts a country's tiles in the order of the hexagon tree (web/tiles.js: treePosition); the lists stand in that
     # order, for the coarse tiles alone and for the fine ones together with the coarse ones that are not split.

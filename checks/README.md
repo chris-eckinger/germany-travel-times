@@ -38,6 +38,7 @@ sh engine/build.sh
 | `node checks/site/unchanged_check.js <site before> <site after> [laptop\|phone]` | With no country on, all tiles and shown values of four views are the same as before | about 3 minutes a size |
 | `node checks/site/download_check.js [laptop\|phone]` | A file that goes silent in the middle, once or always, or comes slowly but steadily: retry, message with "Try again", an address that names only countries | about 4 minutes a size |
 | `node checks/site/country_check.js <country> [laptop\|phone]` | A country in the page: switching on and off, values across the border, D-Ticket, kept results, links, lists, fallbacks | about 4 minutes a size |
+| `node checks/site/slower_tiles.js <countries> <latitude> <longitude> …` | No tile of Germany gets slower when countries are switched on, for each starting place given; areas accepted by name stand in the file and in `DECISIONS.md` | 2-4 minutes a place |
 
 The starter's own regression check stays as it is: `cd starter && node checks/engine_regression.mjs`.
 
