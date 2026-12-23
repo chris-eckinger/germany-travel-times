@@ -43,3 +43,14 @@ Eight fresh language-model helpers, **not people**, each saw one phone picture w
 
 - All eight remarked that the numbers under the fields need working out: they mark the borders between shades, not the shades.
 - In the second picture all four stumbled over the jump at 6 h, from very dark to very pale: the slower land looks quicker at first glance. The colours are decided; this is noted only as an observation.
+
+## What others know about it
+
+I found **no study** that tests a see-through layer against its own full-strength legend. The nearest evidence:
+
+- [Brewer 1997](https://doi.org/10.1111/0033-0124.00077) (abstract only, number of people not given there): where the colours around a field shift its look towards another step of the legend, people read more slowly and make more mistakes. After the colours were adjusted, both improved. The cause is different, neighbouring colours instead of see-through tiles; the kind of mistake is the same.
+- [McGranaghan 1989](https://doi.org/10.1559/152304089783813918) (abstract only, 47 people): darker is read as "more", but about a fifth turned the order round because of the map's background. This also bears on the jump at 6 h.
+- [Gołębiowska & Çöltekin 2020](https://doi.org/10.1109/tvcg.2020.3035823) (abstract only, 544 people): a strong habit of reading darker as more.
+- The maker of a widely used map program has [advice on matching the legend to see-through layers by hand](https://www.esri.com/arcgis-blog/products/product/mapping/set-legend-colors-to-match-feature-layer-transparency). The problem is known in practice. Seen only as a search result, the page refused my request.
+
+Searched on 23 December 2026: OpenAlex by meaning and by keyword (English; the keyword search gave nothing useful), web search in English and Chinese (半透明 专题图层 叠加 底图 图例 颜色, only program manuals). Not searched: other languages, theses.
