@@ -15,6 +15,7 @@ Working note, 23 December 2026. `SPEC.md` ranks above it. Nothing here is on the
 | 4 | **Colour only what is already certain** (sound compression) | method | almost nothing is certain early | failed |
 | 7 | **Start with the region already on the workbench** (workshops: avoid refitting) | method | about 4%, near the noise | too little |
 | 10 | **The bar, not the metronome:** say whether a journey repeats every hour (section 8) | inspiration, became a measure | stops with the same average time and number of journeys differ widely: "always at :52" or no pattern | suggestion for the owner |
+| 11 | **Tuning:** judge differences as ratios (section 9) | inspiration, became a measure | the colour scale already fits; "Where is it quicker than here?" is too coarse within 30 minutes of the place | small suggestion |
 | 5 | **Fewer, larger beats** (conductor) | inspiration | no difference | dropped |
 
 All times: cloud computer with 4 cores, browser without a window, files from the same computer. So no real network, no phone, no visitors. How something *feels* was not measured anywhere here.
@@ -163,6 +164,7 @@ Pictures of the built-in list "ESN Germany" (49 places): [stripes, laptop](perce
 - **Something to do while waiting.** Mixed evidence; the waits are becoming too short for it.
 
 - **How evenly the departures lie over the day** (rhythms drawn on a circle). Uneven gaps make the average wait longer, and the map's average already contains the wait. Nothing new to show.
+- **A map one can hear.** Already built as a trial page in `ideas/medical-imaging.md` (5k).
 - **The coda: how does the day end?** The last good way home is already worked out, to the minute, in `ideas/fair-division.md`.
 
 ## 6. Switch without a blank
@@ -274,6 +276,25 @@ Published trial data, 14 countries, Mon-Thu, headless Chromium, 4 cores. "As now
 **What it could become (a suggestion for the owner, nothing built):** one line for a tapped tile, "every hour at :52" or "14 journeys, no fixed minutes". The numbers are already in the page once a place is calculated, so nothing more has to be loaded. As a colour of its own it would be a second map to understand; I would not start with that.
 
 **Limits.** One place, one direction, a weekday. Counted at stops; for a tile the walk to the stop comes on top, and several stops may be in reach. Stops are not weighted by residents. That people would use the line has not been tried.
+
+## 9. Tuning: are the colour steps intervals or minutes?
+
+**Where it comes from.** The ear hears ratios: an octave is always a doubling, however high the note. In a route choice experiment on a computer ([González Ramírez and others 2020](https://doi.org/10.1016/j.tbs.2020.06.011), abstract, 496 people, 5,535 choices) travellers judged differences in time as shares, not in minutes; on average they were indifferent below 31%. Used in `fair-division.md` for meeting places, here for the colours.
+
+**The map is well tuned already.** Each border of the scale is 1.2 to 1.5 times the one before (15 to 30 minutes: 2 times). Nothing to change.
+
+**"Where is it quicker than here?" counts minutes.** Within 10 minutes is "about the same", wherever "here" is. Trial with real values, to one place in Frankfurt and one in Göttingen, only the tiles loaded for the view:
+
+| "here" is away | share of the residents shown as "about the same" whose time differs by more than 31% (Frankfurt / Göttingen) |
+|---|---|
+| 15 min | 53% / 54% |
+| 20 min | 36% / 36% |
+| 30 min | 17% / 18% |
+| 45 min or more | 0% |
+
+**Suggestion, nothing built:** while "here" is 30 minutes away or less, let "about the same" end at 5 minutes instead of 10. Further out leave it as it is: from a spot 3 hours away, 43 to 46% of the residents in coloured tiles (up to twice the time plus an hour) differ by less than 31%, but half an hour a day is still half an hour to someone choosing a home.
+
+**Limits.** The 31% come from choosing a route on a screen, not from choosing a home. Whether 5 minutes read better has not been tried with people.
 
 ## Reading map
 
