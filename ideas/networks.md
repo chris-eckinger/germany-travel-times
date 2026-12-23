@@ -66,13 +66,32 @@ One or two runs each; repeated runs differed by at most 0.2 s.
   cell of a large German city. Its tiles walk to stations of only 1 to 4 of them (0.6 to 1.9 MB).
 - **That is solved already** on `claude/ideas-perception` (`692af39`, "Wait only for what the dish needs"), found there for another reason and not yet in the published trial. A version of our own with a
   prepared table was just as fast and is dropped. What is new here is what it brings on a slow line.
-- **The shared table loaded ahead** (`networks/first-colours/table_ahead.patch`, one line, fits `claude/ideas-perception` and `claude/always-on-tiles`): every first place needs this 1.1 MB file, and it was asked for only after the click. Now the
-  page fetches it once the map stands. It costs 1.1 MB for visitors who never choose a place (they have loaded about 12 MB by then), and gains nothing for those who choose within the first second or two.
-  To decide when building it in: leave it out when the browser asks to save data, and take the D-Ticket file when that is chosen.
+- **The shared table loaded ahead:** every first place needs this 1.1 MB file, and it was asked for only after the click. `claude/ideas-perception` now fetches it once the map stands, on slow lines only and for
+  the chosen ticket (`20b2bfa8`). That is better than our own line, which did it for everyone and is dropped. It costs 1.1 MB for visitors who never choose a place.
 
 **Checked.** Same minutes and same shown values in all tiles of the view in every comparison above (checksums over 2 to 9 million numbers). For our own dropped version also after moving the map while files were still coming: 80 million values at 6 places, no difference.
 
 **No gain** where the view shows all countries at once (phone at its smallest zoom): then every file is needed. **Not tested:** a real phone or network, other browsers.
+
+## 1c. The name of a tapped point: one small file instead of 12.6 MB
+
+**Finding.** After a tap, and again once the map of the first place is complete, the page loads the station files of all countries (41 files, 12.6 MB), one after the other. The map itself needs them for one thing: "Near <stop>".
+On a slow line they also stand in the way of the timetables when the map is moved or a second place is chosen.
+
+**Change** (`networks/first-colours/names_by_region.patch`, for `claude/ideas-perception` at `20b2bfa8`; the files are written by `names_by_region.mjs` into the tile folder). The stations are numbered by region of the map already, so each region gets
+one file with its names in that order: 527 files, 5.35 MB together, half of them under 2.8 kB, the largest 136 kB. A tap loads one of them. The search over station names, when the address search does not answer, still takes the large files.
+Without the new files the page behaves as before.
+
+| from the tap to the name | before | after |
+|---|---|---|
+| Phone size, 8 Mbit/s, Frankfurt | 14.3 s, 12.6 MB | **0.25 s**, 0.14 MB |
+| Phone size, 8 Mbit/s, Stockholm | 14.4 s, 12.8 MB | **0.21 s**, 0.25 MB |
+| Laptop, 50 Mbit/s, Berlin | 4.1 s, 12.6 MB | **0.37 s**, 0.03 MB |
+
+One run each. Choosing a place in Frankfurt 5 s after opening (phone size, 8 Mbit/s, two runs each): first colours 2.7 before, 2.0 s after; view full 20.1 before, **14.5 s** after.
+
+**Checked.** All 873,120 names are the same as from the large files. Same minutes in all tiles of the view. The check of kept searches passes, laptop and phone size. **Not tested:** a real phone, other browsers.
+**Upkeep:** the files belong to the tiles and are made anew with them. 527 more files per set of tiles.
 
 ## 2. Prefer the arrows chosen last time (no gain)
 

@@ -1,0 +1,70 @@
+diff --git a/web/main.js b/web/main.js
+index c5e04d62..969aa6ee 100644
+--- a/web/main.js
++++ b/web/main.js
+@@ -671,7 +671,8 @@ function placesChanged() { heldBack = false; persist(); renderPlaces(); renderLi
+ // Selecting a tile
+ 
+ function nameOfTile(tile) {
+-  const station = tiles.firstStation(tile), [latitude, longitude] = tiles.point(tile);
++  const station = tiles.firstStation(tile), [latitude, longitude] = tiles.point(tile), name = tiles.stationName(tile);
++  if (name) return "Near " + name;
+   return stations && station >= 0 ? "Near " + stations.nameOf(station) : (latitude / 1e7).toFixed(4) + "° N, " + (longitude / 1e7).toFixed(4) + "° E";
+ }
+ // The name of a chosen point comes with its tile and with the names of the stations.
+@@ -687,7 +688,7 @@ async function selectPoint(latitude, longitude, name, moveMap) {
+   state.selection = { tile, name: name || nameOfTile(tile), named: Boolean(name), latitude, longitude };
+   offerPlace(tile, state.selection.name);
+   if (moveMap) showTile(tile);
+-  showValues(true); loadStationNames();
++  showValues(true); if (tiles.stationName(tile) === undefined) loadStationNames();
+   loadOutlinesAt(countryIndex, around).then(() => { if (point === latestPoint) renderSelection(); }).catch(() => { /* the card then names no gaps */ });
+   return true;
+ }
+@@ -1081,12 +1082,15 @@ async function start() {
+     getRegions: async () => { await described; return loadRegions(countries, manifest); },
+     onChange(what) {
+       if (!regionMap) return;
++      const isUnnamed = state.selection && !state.selection.named && tiles && tiles.stationName(state.selection.tile) && nameOfTile(state.selection.tile) !== state.selection.name;
++      if (isUnnamed && (what === "tiles" || what === "names")) { nameSelection(); renderSelection(); }
++      if (what === "names") return;
+       if (what === "tiles") { drawSoon(); return; }
+       if (what === "values" || what === "done") showValuesSoon();
+       if (what === "guesses") { drawSoon(); return; }
+       if (what === "failed") { renderLegend(); renderSelection(); }
+       if (what === "failed" || what === "search") { renderStartNote(); renderCalculations(); markLongRun(regionMap.searchesLeft() > settings.placesNamedPerTile || Boolean(regionMap.listProgress())); }
+-      if (what === "done") { offerOtherDirection(); renderSwitches(); setTimeout(renderStoredNote, 1500); if (state.places.length) loadStationNames(); }
++      if (what === "done") { offerOtherDirection(); renderSwitches(); setTimeout(renderStoredNote, 1500); if (state.places.length && tiles.stationName(state.places[0].tile) === undefined) loadStationNames(); }
+       renderStatus();
+     },
+   });
+diff --git a/web/regionmap.js b/web/regionmap.js
+index 02ffc9db..f12e3923 100644
+--- a/web/regionmap.js
++++ b/web/regionmap.js
+@@ -85,8 +85,25 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+     parentText: (tile) => cellOf(tile, 8),
+     isHome: (tile) => { const { positions, kinds } = shapeAt(regionOf(tile)); return Boolean(kinds[findIn(positions, positionOf(tile))] & 2); },
+     residents: (tile) => { const place = placeOf(tile); return place ? place.chunk.geometry.population[place.at] : null; },
++    // The name of the stop a tile walks to first: a text, "" where there is none, null while it is on its way (onChange("names") tells when it is here), undefined without files of names.
++    stationName(tile) {
++      if (!index.names) return undefined;
++      const place = placeOf(tile); if (!place) return null;
++      const station = place.chunk.geometry.firstStation[place.at]; if (station < 0) return "";
++      let low = 0, high = index.regions.length - 1; while (low < high) { const middle = (low + high + 1) >> 1; if (index.regions[middle].firstStation <= station) low = middle; else high = middle - 1; }
++      const list = namesOf(low); return list ? list[station - index.regions[low].firstStation] : null;
++    },
+     firstStation: (tile) => { const place = placeOf(tile), station = place ? place.chunk.geometry.firstStation[place.at] : -1; return station < 0 || !stationNames ? -1 : stationNames[station]; },
+   };
++  // The names of the stations of a region, in their order. The latest few regions are held; the files stay in the browser.
++  const names = new Map();
++  function namesOf(region) {
++    if (names.has(region)) { const list = names.get(region); names.delete(region); names.set(region, list); return list; }
++    names.set(region, null); if (names.size > 30) names.delete(names.keys().next().value);
++    fetchDataFile(folder + "names-" + index.regions[region].cell.slice(0, 7) + ".bin").then((bytes) => new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream("deflate"))).text())
++      .then((text) => { names.set(region, text.split("\n")); onChange("names"); }).catch(() => { /* names are a convenience: asked for again when the region is out of the latest few */ });
++    return null;
++  }
+   // A cell of resolution 9 can lie just outside the resolution 3 cell of its point's own parent: the regions around are loaded with it.
+   const neighbours = (region) => h3.gridDisk(index.regions[region].cell, 1).map((cell) => regionOfCell.get(cell)).filter((number) => number !== undefined && number !== region && index.regions[number].tiles);
+ 

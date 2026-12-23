@@ -4,9 +4,9 @@ const path=require("path"),{chromium}=require("playwright"),serve=require("./slo
  const c=await b.newContext(phone?{viewport:{width:390,height:844},isMobile:true,hasTouch:true}:{viewport:{width:1280,height:800}}),p=await c.newPage();p.on("pageerror",e=>console.log("page error",e.message));
  if(phone&&process.env.CPU)await(await c.newCDPSession(p)).send("Emulation.setCPUThrottlingRate",{rate:+process.env.CPU});
  await p.goto(s.address+(process.env.PAGE||"")+"index.html"+(process.env.HASH||""));await p.waitForFunction(()=>globalThis.germanyTravelTimes&&germanyTravelTimes.isReady(),null,{timeout:300000});const tReady=s.now();
- for(let n=-1,k=0;k<4;){const m=s.sent();k=m===n?k+1:0;n=m;await p.waitForTimeout(500);}const quiet=s.now();
+ const SOON=process.env.SOON;if(SOON)await p.waitForTimeout(1000*SOON);for(let n=-1,k=0;k<4&&!SOON;){const m=s.sent();k=m===n?k+1:0;n=m;await p.waitForTimeout(500);}const quiet=s.now();
  await p.evaluate(([la,lo,z])=>{germanyTravelTimes.map.jumpTo({center:[lo,la],...(z?{zoom:+z}:{})});},[+la,+lo,process.env.ZOOM||0]);await p.waitForTimeout(800);
- for(let n=-1,k=0;k<4;){const m=s.sent();k=m===n?k+1:0;n=m;await p.waitForTimeout(400);}
+ for(let n=-1,k=0;k<4&&!SOON;){const m=s.sent();k=m===n?k+1:0;n=m;await p.waitForTimeout(400);}
  const at=await p.evaluate(([la,lo])=>{const q=germanyTravelTimes.map.project([lo,la]),r=germanyTravelTimes.map.getContainer().getBoundingClientRect();return[q.x+r.x,q.y+r.y]},[+la,+lo]);
  if(phone)await p.touchscreen.tap(...at);else await p.mouse.click(...at);await p.waitForSelector("#addPlaceButton",{state:"visible",timeout:60000});await p.waitForTimeout(600);
  await p.evaluate(()=>{const m=germanyTravelTimes.regionMap;globalThis.L={};const t0=performance.now();globalThis.T0=t0;const turn=()=>{let n=0,a=0;const latest=Math.max(...[...m.chunks.values()].flatMap(h=>["a","b","c"].map(k=>h[k]?h[k].seenAt:0)));for(const h of m.chunks.values())for(const k of ["a","b","c"]){const x=h[k];if(!x||x.seenAt<latest)continue;a++;if(x.values&&x.valuesFor)n++;}const t=(performance.now()-t0)/1000;if(n&&!L.first)L.first=[t,n,a];if(a&&n>=a/2&&!L.half)L.half=[t,n,a];if(a&&n===a&&germanyTravelTimes.isComplete()&&!L.full)L.full=[t,n,a];if(!L.full)requestAnimationFrame(turn);};turn();});
