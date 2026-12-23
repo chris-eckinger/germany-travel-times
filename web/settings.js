@@ -35,7 +35,9 @@ export const settings = {
     { name: "far", label: "2\u20136 h", upTo: 360, borders: [180, 240, 300], palest: "#ffbdb3", strongest: "#42000b" },
     { name: "veryFar", label: "6\u201324 h", upTo: 1440, borders: [480, 720, 1080], palest: "#dcc6f7", strongest: "#2c0a58" },
   ],
-  noConnectionColour: "#a3a29c",
+  // The step after the scale: tiles that cannot be reached within 24 hours ("no connection" in the code).
+  noConnectionColour: "#8a6d5b",
+  noConnectionLabel: "> 24 h",
   // The traced border of a place's tile: the line is at most this wide, and thinner when zoomed out, so that at every
   // zoom at least this share of the tile's area stays free of it.
   markerOutlineVisibleShare: 0.6,
