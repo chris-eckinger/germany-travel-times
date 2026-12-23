@@ -12,6 +12,8 @@ State: 23 December 2026. Prototypes, and two parts that are in the page's code o
 | 4. New colours from a small calculation core (SIMD) | Calculation alone, 4.5 million tiles: 252-475 ms become 61-150 ms (middle values) | Chrome 91, Firefox 89, Safari 16.4 | Good, but the hourly sums have to move into the core's memory |
 | 5. Stations to tiles on the graphics processor (WebGPU) | Values identical; 0.8-0.9 s on a recent Android phone | see below | Leave it for now: four helpers are nearly as fast |
 
+In folders of their own: [memory on phones](memory/README.md), [drawing the page by regions](regions/README.md), [the picture of the last visit there](picture/README.md).
+
 Dropped after reading: shared memory (on this host only by a detour), more than 4 GB, the timetable search on the graphics processor. Reasons below.
 
 ## 1. Drawing with WebGL 2

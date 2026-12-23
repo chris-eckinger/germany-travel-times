@@ -1,0 +1,77 @@
+# Memory on phones: what WebKit says, and what we can measure without an iPhone
+
+State: 23 December 2026. No iPhone was at hand. The figures come from WebKit for Linux 2.52.6 with phone settings, without a graphics card.
+
+## In short
+
+- An iPhone closes a page at 1.5 or 2 GB, depending on the model. Plan for 1.5.
+- The new page needs 0.3 GB less at its peak than the page it replaces, with one place and with three.
+- Its peak is still slightly above 1.5 GB in this measurement. So a closed page cannot be ruled out, before or after the change.
+
+## The new page against the page of before
+
+`webkit_memory.py`, three rounds each, first visit. Highest memory of the page's process in MB over all steps: open, Friday, back, other direction, back. Lowest-middle-highest of the rounds.
+
+| | 1 place | 3 places |
+|---|---|---|
+| Page of before (live on 23 December) | 1892-1899-1901 | 2073-2090-2094 |
+| New page, b8eeed8 | 1556-1564-1591 | 1640-1649-1681 |
+| New page, a945bf6 | 1559-1578-1594 | 1744-1745-1760 |
+
+An empty page takes 281 of that. With three places, 12 s after the change of direction, the three hold 1311, 1159 and 1283 MB (middle values).
+The two pages do not hold the same: the old one has all 1.6 million tiles of its countries, the new one what is in view.
+Until everything is finished after a change of direction with three places: 18 s (before), 26 and 28 s (new). The first colours come earlier; they were not timed here.
+
+The state before these (0eefa60) reached 1575 with one place and 2213 with three, one round each. The step from 2.2 to 1.65 GB was made in the tiles' own work: searches are packed one after the other, the search is let go early, the workers keep only a few exact tile lists.
+
+## What the memory consists of with no place chosen (0eefa60)
+
+Middle values 30 s after opening, mostly 2 to 6 runs, scatter about 40 MB either way. Found by leaving parts out, so the shares are approximate.
+
+| Part | MB |
+|---|---|
+| Empty page: browser, libraries, graphics by software | 336 (281 with a smaller window and the engine told 1.5 GB) |
+| Map library | 135 |
+| Street map | 135-150 |
+| The rest of the page | 130 |
+| Two workers without tiles | 12 |
+| 694,566 coarse tiles of all Europe | 260, at the peak 380 |
+| **Together** | **1017-1059, at the peak 1129-1181** |
+
+| Tried | Effect |
+|---|---|
+| Workers give up exact tile lists; page loads its copy only when needed | about 100 MB less at rest, 100-130 at the peak; the newer states do both in their own way |
+| Fresh engine in each worker when at rest | about 25 MB less at rest, nothing at the peak; not used |
+| One worker instead of two; map at sharpness 2 instead of 3; files let go earlier; no painting room | no gain beyond the scatter |
+
+## When does an iPhone close a page?
+
+| Source | What it says |
+|---|---|
+| [WebKit's source, MemoryFootprintMonitor.cpp](https://github.com/WebKit/WebKit/blob/main/Source/WebKit/UIProcess/MemoryFootprintMonitor.cpp), read 23 December 2026 | On iOS the limit can be 1.5 GB (soft), 2 GB (hard) or that of the whole task, depending on the device. iPads have no limit of their own for pages |
+| [WebKit change 75420](https://github.com/WebKit/WebKit/pull/75420), October 2026 | Generally 1536 or 2048 MB |
+| [WebKit bug 277848](https://bugs.webkit.org/show_bug.cgi?id=277848), August 2024 | A developer: about 1.5 GB, soft, so more is possible while other apps need little; somewhat lower on models with less memory. The reporter saw 1.5 GB on an iPhone 12 Pro and 3 GB on a 15 Pro |
+| [A developer's log](https://github.com/musetric/musetric/issues/1088), autumn 2026 | iPhone 16e (iOS 26.1 and 27.0.1) and 17 Pro: closed at 2048 MB, hard |
+
+"Soft" means: above it the page is closed when the phone needs the memory for something else. No list by model was found; which of the older models have 1.5 GB is open.
+
+## How far can Linux be compared?
+
+- **Same:** the engine for scripts and WebAssembly, so arrays, workers and calculation memory. The script tells it that the device has 1.5 GB, because WebKit cleans up more eagerly then.
+- **Different:** here the graphics are done by the processor inside the page's process. As far as we know an iPhone does part of that in another process. So these figures are probably somewhat high; how much is not known.
+- **Different:** the way the system counts, the pace of cleaning, and the window (447 instead of 390 points wide, at sharpness 3).
+- So the figures are good for comparing two states of the page, and only a rough guide to the real limit.
+
+## Measure a new state
+
+    python3 webkit_memory.py SITE --path trial/ --places 1,3 --rounds 3
+
+The top of the script says what has to be installed. A round that does not finish is reported as broken off and gives no figure. Nothing else may run meanwhile.
+
+## A wrong result found on the way
+
+With more than 12 places a whole region could show "no connection" to every place after zooming out and in. One worker pass emptied the arrays of a block for which another pass was already waiting. Seen in 5 of 6 runs of 0eefa60 with 16 places. The blocks are now dropped without being emptied. In a945bf6 all regions that both states hold have the same values as in the repaired trial (two runs, 16 places, two views).
+
+## Not tested
+
+A real iPhone; long use over many places and views; memory with long lists; other apps open at the same time.

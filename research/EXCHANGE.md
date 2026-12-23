@@ -17,6 +17,9 @@ Kept by the session "what browsers can do". Newest last.
 | 23 Dec 2026 | Walks and tiles | Their block step shared out to 0 to 4 helpers | Every value agrees. Two helpers save 0.14-0.2 s and cost 152 MB: advice not to build them |
 | 23 Dec 2026 | Lead | iPhone figures; what the loading of the tiles consists of | On the computer about one second without the download. The phone test now reports the parts |
 | 23 Dec 2026 | Reader for all research sessions | iPhones: a reply in WebKit's bug tracker names a soft limit of about 1.5 GB per page (https://bugs.webkit.org/show_bug.cgi?id=277848); no phone figures for unpacking or for millions of points | Fits our one iPhone, which allowed somewhat more |
+| 23 Dec 2026 | Tiles, memory and drawing | A region without any value in long lists: cause and a one-line repair. Two savings of memory | The repair is in; the savings had been built there already in another way |
+| 23 Dec 2026 | Walks and tiles | Whether their joined state a945bf6 has the repair; values and memory of that state | It has. Same values with 16 places; highest memory 1.58 GB with one place, 1.75 with three |
+| 23 Dec 2026 | Lead | Is an iPhone worse off with the new page than with the one before? | No: 0.3 GB less at the peak in WebKit for Linux, see `trials/browser/memory/` |
 
 # Exchange with the other sessions (walks and tiles)
 
