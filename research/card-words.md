@@ -4,7 +4,7 @@ Proposal, before and after: [phone](card-words/phone.jpg), [laptop](card-words/l
 
 | Now | Proposal | Reason |
 |---|---|---|
-| 3 h 25 on average **by day** | 3 h 25 on average **from your 3 places, 6:00–20:00** ("to your 3 places" in the other direction) | says whose average it is, and which hours |
+| 3 h 25 on average **by day** | 3 h 25 average **from 3 places, 6:00–20:00** ("to 3 places" in the other direction) | says whose average it is, and which hours |
 | Morning / **Day** / Evening / Night, each before its time | the hours above the times: 6–10, 10–16, 16–20, Night 20–6 | nobody guessed that the night begins at 20:00 |
 | 822 residents in this **tile** | 822 people live in this **hexagon, 300 m wide** (900 m for a large one) | "tile" and its size were guesses |
 | ＋ Add as place | ＋ Add as **place 4** | says that it joins the three others |
@@ -28,7 +28,7 @@ Ten fresh language-model helpers played first-time users, half looking for a mee
 | "Add as starting point" | clear for the group, wrong for the flat: there the places are where one goes |
 | "Add as place 4" | both understood a fourth place that changes the averages |
 
-**Second round, the improved card, four readers.** All read off the hours, whose average it is, and the size. For the button "4th place" was tried with "Add" and "Count"; three of four heard a ranking in it, so the proposal goes back to "place 4". The proposal in exactly this combination was not tested again.
+**Second round, the improved card, four readers.** All read off the hours, whose average it is, and the size. For the button "4th place" was tried with "Add" and "Count"; three of four heard a ranking in it, so the proposal goes back to "place 4". The first line read "on average from your 3 places"; it broke within the hours on a laptop and was shortened afterwards. The proposal in exactly this combination was not tested again.
 
 ## For whoever builds it
 
