@@ -9,7 +9,7 @@ Working note, 23 December 2026. `SPEC.md` ranks above it. Nothing here is on the
 | 1 | **Kept detail:** move the coarse picture, keep the fine structure of the old one | method | 93 to 100% right colours from 3 to 6% of the tiles, for another place, day or direction; for a list of six 98 to 99.9%, for 49 places 98.5 to 99.4% |
 | 2 | **Load the place where the jump will land, when the jump begins** | method | complete 0.27 s after landing instead of 0.8 s, never an empty landing; about 15 lines |
 | 3 | **Sharpen first where a colour could still change** | method | after half the work 1 to 35% of the wrong colours are left, instead of 39 to 67% |
-| 8 | **Kept winners:** look only at the walks that were best for an earlier place | method | found once and stored: 58% of the walks, 99.98% right, 99.8 to 99.9% on Saturday and Sunday; the tiles take about a fifth less time |
+| 8 | **Kept winners:** look only at the walks that were best for an earlier place | method | found once and stored: 58% of the walks, 99.98% right in the mean of the day, **but single hours up to 4 hours too long, unnoticed**; not used for the published lists, at most for a first quick picture |
 | 9 | **Several old pictures, and in every area the one that fits** | method | one new place with 0.7% of the tiles: 97% right instead of 95% |
 | 4 | **Who holds the memory** | measurement | not our tiles: the street map's library fills up to a level and stays there |
 | 5 | A coarse picture of everything, always held | method | works, but adds nothing once idea 2 is there |
@@ -59,7 +59,7 @@ Practically no tile was more than one colour off (0.000% after rounding).
 
 So scattered tiles do cost more than their share, as feared: 4.8% of the tiles take 22% of the time. The tile step for 49 places would fall from about 19 s to about 5.3, 2.4 or 1.4 s (worked out from the time per place, not run as a whole). **The search is untouched** and takes longer (1.2 to 1.9 s per place on one core), so the whole list gains far less. The column "stations needed" may matter more: for most places only these stations' values would have to be kept and passed on.
 
-**Where it breaks down.** It is an estimate and has to be replaced by exact values. The worst single tiles are 12 to 114 minutes off, so a number that is shown on tapping should come from the exact calculation. Tested on the mean of the day, not on single hours, and with few choices of the places in full. A picture must be there already, or one place must be worked out in full first.
+**Where it breaks down.** It is an estimate and has to be replaced by exact values. The worst single tiles are 12 to 114 minutes off, so a number that is shown on tapping should come from the exact calculation. Tested on the mean of the day, not on single hours (idea 8 shows that single hours can be far worse), and with few choices of the places in full. A picture must be there already, or one place must be worked out in full first.
 
 **Relatives in the other notes.** Correcting station sums with every 16th tile (earthquakes and weather) and moving a finished picture to a neighbouring place (medical imaging, 90 to 93% at 10 km) are the same family. This one needs no station sums and does not depend on the distance.
 
@@ -173,7 +173,9 @@ Six new places each, all of Germany; no tile was more than one colour off. The e
 
 Finding them took 0.45 s per place besides the search, once, before the data is published. With the winners of both directions the tiles took 16 to 28% less time. Single times vary much: in one run the shorter list was 7% slower. The surer gain is that 42% of the walks need not be loaded or held.
 
-**Where it breaks down.** An error is always in one direction: a time can only be too long, never too short. Winners should also be collected on Saturday and Sunday, otherwise a few tiles that depend on a weekend line are off. It stays an estimate, although a very good one; for exact values on tapping the full list is needed. Not tested: single hours, other countries, the browser, how much smaller the files get.
+**Outcome of the check by the session on reading the timetables** (`trials/walks/README.md`, branch `claude/research-reader`), on the longer lists and every single hour: with the winners of weekday, Saturday and Sunday 61% of the walks stay (23.3 instead of 33.7 MB with the proof-based list), and at most 0.03% of residents x hours change colour. But rare connections are lost, nearly always in the evening and at night: up to 2 h 27 too long on a weekday and 4 h on a Saturday, and nothing in the result shows it. Weekday winners alone are more than 8 hours off on a Sunday. **So the proof-based list is used for publishing.** My own test looked only at the mean of the hours 6 to 22, which hid this.
+
+**Where it breaks down.** An error is always in one direction: a time can only be too long, never too short. Winners should also be collected on Saturday and Sunday, otherwise a few tiles that depend on a weekend line are off. It stays an estimate; exact values need the full list. Winners also hold only for the trains they were found with, for example not for regional trains only. Not tested: other countries, the browser.
 
 **Source.** [Spatiotemporal reservoir resampling, 2020](https://doi.org/10.1145/3386569.3392481) (abstract only). A relative from path finding in games: store for every step which goals it was ever best for, and skip it for all others ([Regarding Goal Bounding and Jump Point Search, 2021](https://doi.org/10.1613/jair.1.12255), abstract only).
 
