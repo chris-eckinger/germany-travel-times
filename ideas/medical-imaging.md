@@ -43,6 +43,7 @@
 | 5ze | **How long can I stay in my seat?** The longest stretch in one vehicle, as sleep doctors ask for the longest unbroken sleep | one line in a trip's details, suggestion | of two trips equally long (4 to 6 h) one has 50 minutes more in one seat (middle); a gentler hour costs up to 15 minutes and gives 30 or more in one seat for 10% of trips |
 | 5zf | **The week at a glance:** all hours of all days as a small coloured grid, and one figure, "within an hour in 118 of 168 hours". From the one-page report for diabetes | picture in a tile's card, suggestion | two homes with the same average (45 to 55 min) differ by 16 hours a week in the middle, by over 42 in every tenth pair |
 | 5zg | **Say only what is unusual:** instead of many extra lines in a tile's card, one line, and only where something is out of the ordinary. From laboratory reports | rule for the card, suggestion | six possible lines, 260,000 pairs of home and place: 81% need none, 12% one, 7% more |
+| 5zh | **The grain of the country:** which way is it quick from here? Little dashes over the map point along the quicker direction. From pictures of nerve paths in the brain | method, works as a picture, suggestion | from 2,801 starts in Germany: along is 13% quicker than across in the middle case, 27% in every tenth; two halves of the data agree to 6 degrees. The Upper Rhine, the Lower Elbe and the star around Berlin appear by themselves |
 | 6 | Few hours, few numbers, average body, double reading | methods | four failures or near misses, below |
 
 Unless noted: Germany, Monday-Thursday, "Overall" without the night, colours = the page's steps, every 81st tile (19,989).
@@ -1346,6 +1347,31 @@ Examples (tile beside the stop named, average of both directions):
 - Sunday and Saturday need further searches for the place; the other four traits need both directions of one day.
 - 19 of 20 is my choice; Germany only; the wording has not been shown to anybody.
 
+## 5zh. The grain of the country
+
+**Principle.** Water in the brain moves more easily along the nerves than across them. A scanner measures this at every spot in several directions, and a picture of the directions shows the nerve paths, although no single nerve can be seen.
+
+**Sources.** From PubMed, abstracts only: [colours for directions, 1999](https://pubmed.ncbi.nlm.nih.gov/10467297/) (no choice of colours shows all directions fairly, so here dashes instead); [the same for tissue beside tumours, 2005](https://doi.org/10.1196/annals.1340.037): colour for the direction, brightness for how clear it is; [how noise pretends a direction, 2018](https://doi.org/10.1016/j.ejrad.2018.02.034): averaging over an area helps, so here over 20 km.
+
+**Here (a literal method).** From about 3,000 tiles in Germany, spread evenly: the time to and from all goals 15 to 80 km away. Taken out first: the distance, how well the start is served as a whole, and how well each goal is. What is left is compared by direction.
+
+![Which way is it quick?](medical-imaging/grain.png)
+
+**What it shows** (`appointment.c`, `grain.py`; Monday to Thursday, there by 9, 13 and 17 h and back from then)
+- **Along is 13% quicker than across in the middle case,** 27% or more in every tenth.
+- **It is no accident:** worked out from one half of the goals and then from the other, the direction differs by 6 degrees in the middle (45 would be chance), by 3 where the grain is strong.
+- Railway lines nobody drew appear: the Upper Rhine (37% around Offenburg, north to south), the Lower Elbe (26% around Stade), the Ems (43% around Meppen). Berlin is a star. Around Göttingen (2%) and Kassel (2%) no direction wins.
+- An example, from Offenburg: Karlsruhe 66 km in 72 minutes, Freiburg 53 km in 68; but Freudenstadt 33 km in 129, Horb 53 km in 173.
+
+**What it could be.** A picture for "About" or for the start, before a place is entered: it belongs to the country, not to the visitor. Or a sentence in the card: "From here it is quick to the north and south, slow to the east and west." The numbers are the same for everybody and could be worked out ahead (about half an hour of one processor for Germany).
+
+**Where it breaks down**
+- Water moves the same way forth and back; so do these dashes. A place that only leans *towards* one city (first measured by the earth and weather session as wind roses, section 9 there, and dropped) is something else and is taken out here. That is why this picture says more than the roses did: it compares places after removing how good they are.
+- Near borders and the sea there are goals on one side only, and goals abroad are missing here. The dashes are longer there (9% against 7% after averaging over 20 km), partly for that reason. Read Aachen (45%) and Görlitz with care.
+- It does not say whether somewhere is well served, only whether one direction is better. Two poor directions give no dash.
+- Related: `ideas/hidden-borders.md` on branch `claude/ideas-genetics-search` draws where it is *hard to get across*. This one draws where it is easy to get along.
+- Not shown to anybody; Germany only.
+
 ## 6. Tried and dropped
 
 - **One number between average and longest trip** (`equal_dose.py`; "equivalent uniform dose" in radiotherapy, the power mean). Works, but is no news: `ideas/fair-division.md` (section 3) has shown that squaring leads to nearly the same places as "Short and fair". Left over: for large groups squaring does little (20 people: 10% of what is possible for the longest trip), the fourth power more (58%, for 15 minutes on average).
@@ -1516,6 +1542,10 @@ Searched in English, Chinese (few-view CT with an earlier picture as the base: f
 | Testing the field of view with fewer points of light | two searches, four abstracts from PubMed ([2016](https://doi.org/10.1167/tvst.5.2.7), [2017](https://doi.org/10.1371/journal.pone.0185049), [2024](https://doi.org/10.1371/journal.pone.0301419), [2026](https://doi.org/10.1002/ovs2.70032)) | measure the best few points, work out the rest: the same as the reduced basis in `ideas/astro-physics.md`. New is the warning about small spots, see section 6 |
 | Finding one thing and missing the next | two abstracts from PubMed ([2021](https://doi.org/10.1016/j.joen.2020.11.001), [2017](https://doi.org/10.1515/dx-2017-0001)) | with a second, striking finding in the picture 20% of the first ones were lost; the edges of a picture get little attention. Speaks for the signs at the edge and the second area, which both exist |
 | Displays for anaesthesia; sorting the injured | three abstracts from PubMed ([1997](https://doi.org/10.1023/a:1007395901610), [2009](https://doi.org/10.1097/ACO.0b013e32833269c1), [2021](https://doi.org/10.1097/MEJ.0000000000000771)) | shapes and colours instead of figures: trouble seen 2 to 3 minutes sooner, with ten doctors. Nothing for us to test |
+| Direction of water in the brain, as a picture | four searches, three abstracts | idea 5zh. Nerve *paths* are 5g and 5h |
+| Pictures with two energies; bones taken out of the X-ray | two searches, three abstracts from PubMed ([2021](https://doi.org/10.1148/rycan.2021200097), [2023](https://doi.org/10.1001/jamanetworkopen.2022.53820), [2013](https://doi.org/10.2214/AJR.12.8877)) | splitting a picture into what it is made of. For us riding, waiting, walking: already tried by the living-navigation and earth-weather sessions. Taking away what covers the rest (bones; for us the distance) is what 5zh does |
+| Rationing one's strength in long illness; nurses' rounds; how long a medicine lasts | five searches, two abstracts | nothing new: "how often" as a weight exists (`ideas/fair-division.md`, 14) |
+| **Open in the core of the field:** pictures from few slices (tomosynthesis), ultrasound from several angles laid together, sharper pictures from several blurred ones, travelling through the body, texture | not yet read | next |
 | Window settings at the CT | one round, two abstracts, one search in Chinese (nothing) | idea 5p |
 | Colour maps of blood flow | one search | hint only: [narrowing the colour range](https://doi.org/10.1179/016164107x158956) until the healthy half looks even (2007, abstract) |
 | Preliminary reports that change later | one search | hint only: [a program that shows trainees what changed](https://doi.org/10.1007/s10278-015-9840-2) between first and final report (2015, title only) |

@@ -116,3 +116,6 @@ python3 $OLDPWD/ideas/medical-imaging/week_strip.py $W $OLDPWD/ideas/medical-ima
 python3 $OLDPWD/ideas/medical-imaging/only_the_unusual.py $W
 # section 6, small spots (needs out/wf, out/wt)
 python3 $OLDPWD/ideas/medical-imaging/small_spots.py $W
+# idea 5zh, the grain of the country (about 7 minutes on 4 cores)
+mkdir -p $W/grain; for i in 0 1 2 3; do seq $((270 + 540 * i)) 2160 1619097 > $W/grain/p.$i; $W/appointment $W $W/grain/p.$i $W/grain/o.$i 243 0 9 13 17 & done; wait
+python3 $OLDPWD/ideas/medical-imaging/grain.py $W grain.png
