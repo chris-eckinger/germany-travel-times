@@ -669,7 +669,7 @@ Programs: `ideas/earth-weather/bicycle/` (`pick.py`, `blind.py`; `bikeaccess.py`
 
 - The middle trip does not change at all. March and May agree on which places changed (correlation 0.84).
 - Of the stops counted as Swiss, 1.8% are at least 5 minutes better from everywhere and 1.4% worse, in both comparisons.
-- **An example that can be checked:** Aristau, Birri (Aargau), 15 to 16 minutes better. The canton's [plan for the timetable](https://www.ag.ch/fahrplan-L217) gives the reason: two bus lines no longer run at the same time, so there are more connections in Muri (search extract).
+- **An example that can be checked:** Aristau, Birri (Aargau), 15 to 16 minutes better. The canton's [plan for the timetable](https://www.ag.ch/fahrplan-L217) gives the reason: two bus lines no longer run at the same time, so there are more connections in Muri (search extract). It also has more buses, 210 calls a day instead of 130, so counting would have found this one too.
 - **Counting departures misses most of it.** At 61% of the changed stops the number of calls is within 10% of the year before.
 
 **The catch, as in climate research:** many of the largest "changes" lie abroad (Vorarlberg, around Annemasse, Lörrach), where the Swiss file probably just contains other lines than before. The filter for Swiss stops still lets some of them through. Around Riehen (over an hour better with an unchanged number of calls) I did not find the reason.
