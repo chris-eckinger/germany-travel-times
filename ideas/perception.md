@@ -15,7 +15,7 @@ Working note, 23 December 2026. `SPEC.md` ranks above it. Nothing here is on the
 | 4 | **Colour only what is already certain** (sound compression) | method | almost nothing is certain early | failed |
 | 7 | **Start with the region already on the workbench** (workshops: avoid refitting) | method | about 4%, near the noise | too little |
 | 10 | **The bar, not the metronome:** say whether a journey repeats every hour (section 8) | inspiration, became a measure | stops with the same average time and number of journeys differ widely: "always at :52" or no pattern | suggestion for the owner |
-| 11 | **Tuning:** judge differences as ratios (section 9) | inspiration, became a measure | the colour scale already fits; "Where is it quicker than here?" is too coarse within 30 minutes of the place | small suggestion |
+| 11 | **Tuning:** judge differences as ratios (section 9) | inspiration, became a measure | the colour scale already fits; "Where is it quicker than here?" is too coarse within 30 minutes of the place | small patch ready |
 | 12 | **The spectator completes the picture:** with the filter on, an unfinished map looked finished (section 10) | inspiration, found a fault | two greys nearly alike, about 11 s on a slow line | small patch ready |
 | 5 | **Fewer, larger beats** (conductor) | inspiration | no difference | dropped |
 
@@ -293,7 +293,7 @@ Published trial data, 14 countries, Mon-Thu, headless Chromium, 4 cores. "As now
 | 30 min | 17% / 18% |
 | 45 min or more | 0% |
 
-**Suggestion, nothing built:** while "here" is 30 minutes away or less, let "about the same" end at 5 minutes instead of 10. Further out leave it as it is: from a spot 3 hours away, 43 to 46% of the residents in coloured tiles (up to twice the time plus an hour) differ by less than 31%, but half an hour a day is still half an hour to someone choosing a home.
+**Repair** (`perception/patches/compare-near.patch`, for 527a2ae1; the numbers under the scale change with it, the words stay): while "here" is 30 minutes away or less, let "about the same" end at 5 minutes instead of 10. Further out leave it as it is: from a spot 3 hours away, 43 to 46% of the residents in coloured tiles (up to twice the time plus an hour) differ by less than 31%, but half an hour a day is still half an hour to someone choosing a home.
 
 **Limits.** The 31% come from choosing a route on a screen, not from choosing a home. Whether 5 minutes read better has not been tried with people.
 
