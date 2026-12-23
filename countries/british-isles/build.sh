@@ -65,6 +65,10 @@ for step in $steps; do
       (cd walking && cargo build --release)       # an older program has other limits
       python3 -I walking/connect_stops.py "$graph" "$work/own_stations.bin" "$work/land.geojson" "$work/connected_graph"
       walking/walks_by_line.sh "$built" "$work/connected_graph" "$work/tiles_on_land/tiles.bin" "$walk" --tiles-per-part 400000 --island-component-nodes 10
+      # stops a tile lacks although they save it five minutes or more (walking/README.md, "Missing stops")
+      rm -rf "$work/missing"; [ "$country" = great-britain ] && rounds=5 || rounds=10
+      ROUNDS=${ROUNDS:-$rounds} CHECK=1 WALK_OPTIONS="--island-component-nodes 10" walking/missing_stops.sh "$built" "$work/connected_graph" "$work/tiles_on_land/tiles.bin" "$walk" "$work/tiles_on_land/population.bin" "$work/missing"
+      rm -rf "$work/missing"
       python3 -I walking/pack_own_tables.py "$work/tiles_on_land" "$walk" "$tables" "$work/connected_graph" "$work/land.geojson"
       python3 -I $here/count_tiles.py "$tables"
       # ferry ports with ships abroad: Dublin, Rosslare, Ringaskiddy, Belfast, Larne / Holyhead, Fishguard, Pembroke Dock, Birkenhead, Liverpool, Heysham, Cairnryan (2), Dover, Newhaven, Portsmouth, Poole, Plymouth, Harwich, Hull, North Shields; Ayr, a stop of the coach from Belfast

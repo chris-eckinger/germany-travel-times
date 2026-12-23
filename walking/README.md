@@ -29,6 +29,36 @@ walking/walks_by_line.sh <built folder> <walk graph folder> <tiles.bin> <output 
 - Germany's mixed set (1,619,098 tiles) took 166 to 242 s and 4.5 GB beside other work, Finland 249 s and 1.2 GB, Luxembourg 1 s. The search from a tile now goes on for 100,000 nodes before the slow common search takes over (`--search-nodes`), which gave the same lists in Finland and Luxembourg and is much faster.
 - Checked with `check_tables.py`, and with `check_against_plain_search.py`, which repeats the choice with a program of its own.
 
+## Missing stops
+
+A list that ends at a distance can lack the one stop that matters. The test: no tile may take longer than another tile plus the way there. In Norderney the lists held 20 bus stops and not the ferry quay, a walk of 20 minutes: who came on the last ferry had to wait for the first bus of the next morning. One command adds such stops, after the walks are built and before they are packed or linked:
+
+```
+walking/missing_stops.sh <built folder> <walk graph folder> <tiles.bin> <plain tables> <population.bin> <empty work folder>
+```
+
+- **How:** from 8 random places, in both directions, half of them on a Sunday, the finished times are spread from tile to tile along the paths (`--tile-ways`, `missing_stops.c`). A tile 5 minutes or more slower (mean of the day) than another tile plus the way there gets that tile's stops, the most helpful first, until it is within 2 minutes. The walk to each is then the exact one on the path map, however far (`--wanted-walks`). Five rounds, each with new places and the lists of the round before.
+- A stop without a way on the path map is left out, and so is a walk of 18 hours or more. So no new walk leads over the sea.
+- **No place is favoured:** the measure below uses places that chose nothing, and the remedy works about as well there.
+- Nothing is taken out. The useless walks go afterwards, with `trials/useless-walks/`.
+- In `build_country.sh` it belongs after the run "own" and before `link_walking.py finish`, with the graph of the run "own". The walks across a border are not looked at.
+- Added walks have the kind 64 in `access_kind`.
+- **Countries with small islands of their own paths** (tables made with `--island-component-nodes`): name the same option in `WALK_OPTIONS`. Without it the step joins island tiles to the mainland and measures walks there; Great Britain's check stopped on it.
+
+Residents in tiles 10 minutes or more too slow (mean of the day; 12 other places, both directions), with `CHECK=1`:
+
+| | for an average place | for at least one place | walks | time |
+|---|---|---|---|---|
+| Germany | 1,960,000 → 99,000 | 7,492,000 → 1,142,000 | 15.47 → 16.72 million | 10 minutes |
+| Finland | 258,000 → 32,000 | 1,103,000 → 356,000 | 5.71 → 6.47 million | 2.5 minutes |
+| Luxembourg | 5,600 → 300 | 60,300 → 5,800 | 146,000 → 158,000 | 6 seconds |
+| Great Britain | 4,618,000 → 332,000 | 20,383,000 → 3,522,000 | 11.51 → 12.87 million | 11 minutes |
+| Ireland, 10 rounds | 1,420,000 → 18,000 | 3,542,000 → 302,000 | 2.66 → 3.47 million | 4 minutes |
+
+"At least one place" depends much on which 12 places are drawn: an earlier run for Germany with other ones gave 6,898,000 → 779,000 (average place 1,984,000 → 85,000). Its 16.73 million walks became 14.48 million without the useless ones, 6% fewer than the lists before this step.
+
+A rule without places was tried in Germany: up to 40 lines and 8 km instead of 20 and 4. It gives 25.8 million walks without the useless ones and, on the places of that earlier run, still leaves 4,834,000 residents too slow for at least one place.
+
 ## What is built
 
 | Folder | Contents |

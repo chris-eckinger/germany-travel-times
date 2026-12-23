@@ -36,7 +36,7 @@ Thursday 7, Friday 8, Saturday 2 and Sunday 3 January 2027, the first choices. `
 
 | | Mon-Thu | Fri | Sat | Sun |
 |---|---|---|---|---|
-| Trips | 34,011 | 34,258 | 26,640 | 18,178 |
+| Trips | 34,076 | 34,258 | 26,640 | 18,178 |
 | Bus and coach | 31,087 | 31,317 | 24,865 | 16,764 |
 | Tram | 1,536 | 1,536 | 636 | 532 |
 | Train | 880 | 883 | 646 | 437 |
@@ -44,7 +44,7 @@ Thursday 7, Friday 8, Saturday 2 and Sunday 3 January 2027, the first choices. `
 | Cable car | 52 | 52 | 52 | 52 |
 | Hops | 1,058,320 | 1,063,175 | 837,788 | 573,501 |
 
-17,894 stations, 152 of them with trains. Copies taken out: 159, 161, 98 and 25 trips.
+17,938 stations, 152 of them with trains. Copies taken out: 159, 161, 98 and 25 trips.
 
 Trips that call in an area, weekday and Sunday: Dublin 15,280 / 9,632; Belfast 4,920 / 1,431; Cork 2,450 / 1,437; Galway 1,112 / 744; Limerick 1,082 / 783; Derry/Londonderry 977 / 278; Waterford 661 / 510; Mayo and Sligo 599 / 489; northern Donegal 452 / 251; Kerry and west Cork 385 / 304.
 
@@ -57,8 +57,9 @@ The published times are local time (`agency_timezone` says Europe/London, the sa
 - 120,547 coarse tiles (resolution 8) and 315,784 fine ones (resolution 9, where at least 20 people live in the coarse tile). 7,045,495 residents.
 - **Homes on the shore count** (added on 23 December 2026): 1,687 coarse tiles have their centre in the sea but residents on land, 75,388 of them, for example in Galway and on Dublin Bay.
 - 1,513 tiles of open water left out, Lough Neagh with them.
-- **35,721 coarse tiles have no residents, 34,379 of them also no stop within 15 minutes on foot (1.2 km).**
-- 72.7% of the residents of the fine tiles live within 15 minutes on foot of a stop.
+- **35,721 coarse tiles have no residents, 34,377 of them also no stop within 15 minutes on foot (1.2 km).**
+- **Stops a tile lacked** (`walking/missing_stops.sh`, 10 rounds) are added: residents in tiles 10 minutes or more slower than the next tile plus the way there, for an average place, 1,420,000 → 18,000. Walks 2.66 → 3.47 million, files 12 MB.
+- 72.8% of the residents of the fine tiles live within 15 minutes on foot of a stop.
 - **Islands** (tables renewed on 23 December 2026; station numbers unchanged): walks over the sea are left out. 232 coarse tiles with 1,206 residents have no walk to any stop, mostly because their island has none. Long Island, Whiddy Island, Inishturk and Inis Bigil have small path networks of their own, which now count, so their people reach the ferry quay.
 - **45 inland stops**, Limerick Junction and Edgeworthstown stations among them, lay 500 m to 1.8 km from the nearest large piece of the path network, because the road beside them is not open to walkers in OpenStreetMap. No path led to them. They now have a link of 1.25 times the straight line (`walking/connect_stops.py`).
 - Walks to the nearest train station have no limit in distance. Those of 18.2 hours or more, which the file cannot hold, are left out (28,171).

@@ -101,6 +101,7 @@ Some bus operators give all stops between two timed points the time of one of th
 - 1,098 tiles of open water left out. 145,405 coarse tiles have no residents, 137,492 of them also no stop within 15 minutes on foot (1.2 km).
 - 95.1% of the residents live within 15 minutes on foot of a stop.
 - **Chosen by line** since 23 December 2026 (`walking/walks_by_line.sh`, README "Chosen by line"): 11,495,254 walks from tiles to stops instead of 8,631,063, 42 instead of 33 MB. No walk of under 800 m was lost. An independent search on 40 random tiles and 40 stations: 641 entries compared, no mismatch.
+- **Stops a tile lacked** (`walking/missing_stops.sh`, 5 rounds) are added since: residents in tiles 10 minutes or more slower than the next tile plus the way there, for an average place, 4,618,000 → 332,000. With 130,670 earlier walks put back (`walking/keep_earlier_walks.py`) the files have 45 MB.
 - Walks over the sea are left out. 1,136 coarse tiles with 4,372 residents have no walk to any stop, mostly on islands without one.
 - **141 stops**, 5 of them with trains, lay 500 m to 1.9 km from the path network and have a link of 1.25 times the straight line (`walking/connect_stops.py`).
 - Walks to the nearest train station have no limit in distance; 5,050 of 18.2 hours or more, which the file cannot hold, are left out.
