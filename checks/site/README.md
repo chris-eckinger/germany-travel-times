@@ -66,6 +66,12 @@ Some checks hold a time limit (for example "the visitor's own starts within 5 s"
 node checks/site/region_page_check.js <served folder> <page in it> <site folder with the whole timetables> [laptop|phone] [chromium|firefox|webkit] [trial] [quick] [answers=<file>]
 ```
 
+For the published site the page in it is `page/`: the page stands at the root, its files in `page/`. Test this layout, not only the trial folder; a fault with the kept searches showed only there.
+
+More words: `quick` (4 to 5 minutes for both sizes, no full search; give `-` in place of the site folder), `moving` (only dragging and zooming), `values` (one place, every hour of every point, both directions and every kind of day against the full search; with `strasbourg` from there instead of from Berlin).
+
+`node checks/site/region_rounds_check.js <served folder> <page in it> [laptop|phone] [rounds=6] [tries=8]` provokes two faults that show only now and then: 16 places, zoomed out and in for several rounds, compared with a freshly opened page; and a place chosen as early as possible after opening.
+
 It asks what a visitor would: is the map there, is the view coloured, are tile, 24 hours, mean, card and colour right at 17 points, other places, weights, parts of the day, kinds of day, ticket and direction, the next visit, a list by its link, files that do not come. The right values come from `full_search.mjs`: one search over the whole timetable without regions, for exactly the same data (19 countries: about 4 minutes for 53 places, 25 s for each further kind of day). It also asks for every file named in `countries.json`, `regions.json` and the index of the regions; with `trial`, missing files of the older page are only counted.
 
 Proven on 23 December 2026 with faults put in on purpose: another walking speed, hours weighted wrongly and one missing tile file are each found. Not looked at: memory, speed limits, Firefox and WebKit, "D-Ticket only" (no page by regions offered it yet), links with a view, own lists, "Longest trip" and "Where is it quicker than here?".
