@@ -1,0 +1,180 @@
+{
+ "country": "serbia",
+ "stations": 3383,
+ "train_stations": 0,
+ "days": {
+  "weekday": {
+   "date": 20270107,
+   "trips": 34425,
+   "hops": 849155
+  },
+  "friday": {
+   "date": 20270108,
+   "trips": 34425,
+   "hops": 849155
+  },
+  "saturday": {
+   "date": 20270102,
+   "trips": 25718,
+   "hops": 634711
+  },
+  "sunday": {
+   "date": 20270103,
+   "trips": 23569,
+   "hops": 573690
+  }
+ },
+ "tiles": null,
+ "walking_paths": {
+  "source": "OpenStreetMap, cut out of the Europe extract of Geofabrik (GWDG mirror)",
+  "licence": "ODbL, © OpenStreetMap contributors",
+  "walkable_ways": 705115,
+  "nodes": 9751574,
+  "undirected_edges": 9997406,
+  "total_kilometres": 271934
+ },
+ "residents": {
+  "source": "Kontur Population, release of 1 November 2023",
+  "licence": "CC BY 4.0"
+ },
+ "sources": [
+  {
+   "id": "belgrade",
+   "name": "Belgrade city",
+   "file": "belgrade.zip",
+   "url": "https://data.gov.rs/sr/datasets/r/729be9a1-7ed9-453d-9a3d-68fa30f07529",
+   "page": "https://data.gov.rs/sr/datasets/gradski-javni-prevoz-u-beogradu-gtfs/",
+   "cleared": true,
+   "licence": "Licence of the Serbian open data portal",
+   "licence_url": "https://data.gov.rs/sr/terms/",
+   "days": {
+    "weekday": "20270114",
+    "friday": "20270115",
+    "saturday": "20270116",
+    "sunday": "20270117"
+   },
+   "in_this_build": {
+    "stops": 3259,
+    "trips": {
+     "weekday": 29422,
+     "friday": 29422,
+     "saturday": 22645,
+     "sunday": 20869
+    }
+   }
+  },
+  {
+   "id": "belgrade-suburbs",
+   "name": "Belgrade suburbs",
+   "file": "belgrade-suburbs.zip",
+   "url": "https://data.gov.rs/sr/datasets/r/60f82229-16c7-4939-961b-2c24873d3e06",
+   "page": "https://data.gov.rs/sr/datasets/prigradski-javni-prevoz-u-u-beogradu-gtfs/",
+   "cleared": true,
+   "licence": "Licence of the Serbian open data portal",
+   "licence_url": "https://data.gov.rs/sr/terms/",
+   "days": {
+    "weekday": "20270114",
+    "friday": "20270115",
+    "saturday": "20270116",
+    "sunday": "20270117"
+   },
+   "in_this_build": {
+    "stops": 2597,
+    "trips": {
+     "weekday": 3955,
+     "friday": 3955,
+     "saturday": 2397,
+     "sunday": 2221
+    },
+    "rides of an hour or more mended": 5
+   }
+  },
+  {
+   "id": "kragujevac",
+   "name": "Kragujevac",
+   "file": "kragujevac.zip",
+   "url": "https://data.gov.rs/sr/datasets/r/015f6bd4-1428-4ed8-b41e-c73d0885c79d",
+   "page": "https://data.gov.rs/sr/datasets/gtfs-kragujevats/",
+   "cleared": true,
+   "licence": "Licence of the Serbian open data portal",
+   "licence_url": "https://data.gov.rs/sr/terms/",
+   "days": {
+    "weekday": "20270114",
+    "friday": "20270115",
+    "saturday": "20270116",
+    "sunday": "20270117"
+   },
+   "in_this_build": {
+    "stops": 866,
+    "trips": {
+     "weekday": 1048,
+     "friday": 1048,
+     "saturday": 676,
+     "sunday": 479
+    }
+   }
+  }
+ ],
+ "files": {
+  "LICENCES.txt": {
+   "bytes": 759,
+   "sha256": "96067eb9d1c361f1288a4c892a0b716345330dd30f23fe5760e6bd6c172e2592"
+  },
+  "built/change-times.bin": {
+   "bytes": 448,
+   "sha256": "43d89617b04b778b5accd88f015381ade582545e61a5eceb7a4367bedee7871a"
+  },
+  "built/service-day-friday.bin": {
+   "bytes": 133550,
+   "sha256": "eade810dbe9e8cc3d81c089b41dfdfcc49b7a7a9dd3903bcbf72254f2e21295c"
+  },
+  "built/service-day-saturday.bin": {
+   "bytes": 103958,
+   "sha256": "ef23dc6be7272cfc634200be16596abaff011f3ba4c280ef0b41bcdabcf9d5f8"
+  },
+  "built/service-day-sunday.bin": {
+   "bytes": 95675,
+   "sha256": "3ba179876493b56c04680238312ecb6731c1916d8c8a50d35e67c5cc0a29b4f7"
+  },
+  "built/service-day-weekday.bin": {
+   "bytes": 133550,
+   "sha256": "3231f6c4343e7ad15be73d9858e2eef64ba427cd979e9e3ac8ca05c136ee06d2"
+  },
+  "built/station-ids.txt.gz": {
+   "bytes": 9243,
+   "sha256": "7e2188e08070369e413f8dc22c5341c7299a864c0d9c962f63d04a5ffb351dbb"
+  },
+  "built/stations.bin": {
+   "bytes": 47258,
+   "sha256": "f00fb9a6b02730cdf6b884bdbb855144e1ad058ef7771c3e1f1b5cf3bb635084"
+  },
+  "built/trip-facts-friday.tsv.gz": {
+   "bytes": 114340,
+   "sha256": "2b1b709e99453718c70e0bc1563b321f047dfcca6ba91a5a73f7ac91c2235391"
+  },
+  "built/trip-facts-saturday.tsv.gz": {
+   "bytes": 86691,
+   "sha256": "39a127fea549fdb8fea2ff8684c60d213e73aaae2521b3353712adbeff6ab67b"
+  },
+  "built/trip-facts-sunday.tsv.gz": {
+   "bytes": 80005,
+   "sha256": "d473c87fd3bac2ce6490e8d2e3f05a024b0cbc286f2a87cb05cebd1415138c76"
+  },
+  "built/trip-facts-weekday.tsv.gz": {
+   "bytes": 114340,
+   "sha256": "2b1b709e99453718c70e0bc1563b321f047dfcca6ba91a5a73f7ac91c2235391"
+  },
+  "built/trip-sources.bin": {
+   "bytes": 856,
+   "sha256": "3925d17369359465c3a0ec72a7d31f0f4d888ffabd8337f68b5f82e015d2a7cb"
+  },
+  "land.geojson": {
+   "bytes": 1064630,
+   "sha256": "079e617c2e957730ff8e2f9a43109b87b72ab18781f9cdeb9627873c63cc902a"
+  },
+  "timetable.zip": {
+   "bytes": 16685589,
+   "sha256": "22c8e6f59d69c15e3399643d496f8ce94abe034bac0cc4ae746c8ed09ff92256"
+  }
+ }
+}

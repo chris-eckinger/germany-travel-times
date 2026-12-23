@@ -7,4 +7,4 @@ https://data.gov.rs/sr/datasets/gtfs-kragujevats/
 
 Licence of the portal: https://data.gov.rs/sr/terms/ - changed: merged into one timetable, stops with the same name joined into stations.
 
-border-strip.bin and land.geojson: © OpenStreetMap contributors, ODbL. https://www.openstreetmap.org/copyright
+land.geojson: © OpenStreetMap contributors, ODbL. https://www.openstreetmap.org/copyright

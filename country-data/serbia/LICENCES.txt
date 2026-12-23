@@ -1,0 +1,10 @@
+Timetables of Belgrade and its suburbs: City Administration of Belgrade (Градска управа града Београда), Serbian open data portal. Downloaded on 23 December 2026 from
+https://data.gov.rs/sr/datasets/gradski-javni-prevoz-u-beogradu-gtfs/
+https://data.gov.rs/sr/datasets/prigradski-javni-prevoz-u-u-beogradu-gtfs/
+
+Timetable of Kragujevac: City of Kragujevac (Град Крагујевац), Serbian open data portal. Downloaded on 23 December 2026 from
+https://data.gov.rs/sr/datasets/gtfs-kragujevats/
+
+Licence of the portal: https://data.gov.rs/sr/terms/ - changed: merged into one timetable, stops with the same name joined into stations.
+
+land.geojson: © OpenStreetMap contributors, ODbL. https://www.openstreetmap.org/copyright

@@ -28,4 +28,4 @@ How the data of Serbia was put together, and what is missing. Addresses, licence
 
 ## To make it a country
 
-Srbijavoz (trains), JGSP Novi Sad, and a file for 2027 from Niš. With tiles, `land.geojson` leaves out Kosovo, as OpenStreetMap's outline of Serbia does.
+Srbijavoz (trains), JGSP Novi Sad, and a file for 2027 from Niš. The package holds no `border-strip.bin` (32 MB that only a map needs); `./build_alone.sh serbia tiles pack` makes it. `land.geojson` leaves out Kosovo, as OpenStreetMap's outline of Serbia does.
