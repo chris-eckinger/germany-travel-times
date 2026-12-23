@@ -17,6 +17,7 @@ const tilePoint = ([latitude, longitude]) => [Math.round(latitude * 1e7), Math.r
 const withKept = async (browser, places, lists, countries, more = {}) => {
   const context = await browser.newContext({ viewport: { width: 1366, height: 800 } });
   await context.addInitScript(([kept, keys]) => {
+    if (location.protocol === "about:") return;                             // the empty page between two steps has no storage
     if (!localStorage.getItem("germany-travel-times-v1")) { localStorage.setItem("germany-travel-times-v1", JSON.stringify(kept)); localStorage.setItem("germany-travel-times-v1-countries", JSON.stringify(keys)); }
     globalThis.calculationsAsked = 0;
     const post = Worker.prototype.postMessage;
