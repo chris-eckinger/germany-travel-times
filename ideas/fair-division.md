@@ -436,6 +436,24 @@ Leaving between 0 and 1 h with at most 30 minutes more than by day works for 33%
 
 **Kind:** finding; the word on the page would be a small change.
 
+### One friend is enough to move the home away from work
+
+**Principle.** People give too much weight to whatever is listed in more detail: objectives split into more parts were weighted clearly higher ([Weber and others 1988](https://doi.org/10.1287/mnsc.34.4.431), abstract). On our page every added place counts 1. So the guess was: each friend entered pulls the home further from work.
+
+**Test** (`one_more_place.py`, the 1,200 workplaces and 60,000 homes of section 18, 400 random cases per row; the friends live at other places out of the same 1,200). Way to work from the best tile, middle case, and how often it is over an hour:
+
+| Friends live | All count the same: 1 friend | 3 friends | 5 friends | Job 5 × a week, friends 1 × a month |
+|---|---|---|---|---|
+| 20 to 60 km away | 73 min (54%) | 74 min (64%) | 77 min (64%) | 6 min (1%) |
+| 60 to 150 km | 123 min (64%) | 122 min (84%) | 125 min (87%) | 6 min (2%) |
+| 150 to 400 km | 203 min (80%) | 228 min (94%) | 245 min (96%) | 6 min (1%) |
+
+- **The guess was wrong in its main point.** The first friend already does it; in the middle case each further one adds little. Only the share over an hour grows.
+- **"Short and fair" does not help:** with one friend it is over an hour in 78 to 100%.
+- **By how often, the best home is beside the workplace**, whoever else is entered: work then has over half the weight (section 23). That is right for the sum of travel time, but it also means that the map looks almost like the map of the workplace alone. Friends then only decide between homes equally close to work.
+
+**What it says for the proposal "how often".** It is the plainest example for it so far: whoever enters a job and one friend and leaves the weights alone is shown, as the best place to live, one that is mostly over an hour from work, and in the middle case over three hours if the friend lives 150 km away or further. It concerns the single best tile; the map around it was not judged. Travel time only, no rents.
+
 ## 15. What people get wrong when they choose a home
 
 **Principle.** People look at what differs between the homes on offer and forget what is much alike in all of them, even if they know that it matters more. Students who were given a house by lot expected their happiness to depend on the building, although they said themselves that the people in it matter more ([Dunn and others 2003](https://doi.org/10.1177/0146167203256867), abstract).
@@ -1023,6 +1041,8 @@ Sections 1 to 7 and 10 use 18 to 23 stations, mostly of large cities, five of th
 | Groups that deserve their own stop | [Bullinger, Elkind and Latifian 2025](https://arxiv.org/abs/2411.08784) (first three pages): bus stops chosen so that no large enough group would be better off spending its share on stops of its own; the quickest choice overall and this kind of fairness exclude each other | the rest | carried over it would say *when* a large group should meet in two places ("a quarter of you would all be an hour quicker in ..."): belongs to idea 9, which waits; not tried |
 | Limits per place elsewhere, second look | Mapnificent: one common limit for all (see section 27) | | |
 | Limits per place elsewhere | Isochrone Tokyo, found by the reading session (`research/reading-maps/sources-living-tools-phones-loading.md`): several destinations blended on one map, settings for the longest time from door to door. Whether each destination has its own limit is not confirmed | the map itself | section 27 may not be new; the count of who can manage it was found nowhere |
+| How people give weights | [Rezaei and others 2021](https://doi.org/10.1002/bdm.2262) (abstract, 146 students, choosing a means of transport): asked for weights, people make them too equal, more with points to share out than with comparisons in pairs; [Bottomley and others 2000](https://doi.org/10.1509/jmkr.37.4.508.18794) (abstract): rating each item is repeated more reliably than sharing out points (same choice 88% against 74%), and people liked it better | the full texts | against "share out 10 points"; asking for a fact ("how often") avoids the question of importance. That last step is our conclusion, not tested there |
+| Explaining a decision to the group | [Barile and others 2023](https://doi.org/10.1007/s11257-023-09363-0) (abstract, 399 and 288 people) and [Waterschoot and others 2025](https://doi.org/10.1145/3699682.3728345) (abstract, 271 people): explaining the rule made no choice seem fairer and none better understood; which rule is used did matter. An earlier study found a benefit ([Tran and others 2019](https://doi.org/10.1145/3320435.3320437), abstract) | the full texts | no text "why this place is fair" on the page; numbers per person instead. Agrees with the reading session |
 | Sharing the cost of a journey | search only: airport fees and the Shapley value ([Dubey 1982](https://doi.org/10.1287/mnsc.28.8.869), abstract), shared taxis ([Chau and others 2020](https://arxiv.org/abs/2007.08064), abstract) | | the page has no prices, so nothing to take over |
 | Majorities and minorities | abstracts: Goldman and Witzgall 1970, Azzi 1992 and [1993](https://doi.org/10.1006/jesp.1993.1009), [McGann 2004](https://doi.org/10.1177/0951629804038902) | weights between "per head" and "per place" (square root rule, seats in the European Parliament) | section 23 |
 | Election maps | Furrer 2023 (main text), Rutchick 2009, [Gao and others 2018](https://doi.org/10.1080/14498596.2018.1440649) (abstracts) | mixed colours for three parties: Schöley 2021 | section 22 |
@@ -1057,3 +1077,4 @@ In `fair-division/`; needs `numpy`, `matplotlib`, a C compiler and Playwright.
 20. Homes with limits (section 27): `python3 home_limits.py <folder>` with the folder of point 9 (a few minutes); `python3 home_example.py <numbers> Frankfurt:45 Mainz:45 Hamburg:300`.
 21. The closest place (section 27): `python3 nearest_miss.py <numbers> <folder>` (a few minutes).
 22. How many come (section 28): `python3 how_many_come.py <numbers>` (over ten minutes for all rows; `... <numbers> 49 3` for one of them). The region case: `python3 corner.py <numbers>` (seconds).
+23. One friend more (section 14): `python3 one_more_place.py <folder of the workplaces>` (a few minutes).
