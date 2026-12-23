@@ -48,6 +48,7 @@ SEAM_SECONDS = 119                  # longest stand at a border station where on
                                     # the engine lets people change anyway, so nothing is lost by leaving longer ones apart
 SAME_NAME_METRES = 1500             # two train stations with exactly the same words in their names: one feed may have a poor position (Hergenrath)
 LAST_STOP_SECONDS = 600             # the first or last stop of the same train or bus line may differ this much (one feed rounds the last leg up)
+LONG_TRAIN_STOPS, LONG_TRAIN_SECONDS = 8, 1800      # see end_on_the_way()
 BORDER_POINT = re.compile(r"\((Gr|fr|Grenze)\)$")
 CONFIRMING_TRIPS = 4                # this many repeated trips make two stops SAME_EVENT_METRES apart the same station
 
@@ -275,6 +276,26 @@ def with_ends(pairs, a, b):
     return pairs
 
 
+def end_on_the_way(pairs, a, b):
+    """A night train that takes on coaches: one feed lets it begin in Nürnberg at 2:01, in the other it comes from Kufstein and leaves Nürnberg
+    at 1:38; all stops after that agree. Adds that stop for two trains with many shared stops, if one begins (ends) there."""
+    if len(pairs) < LONG_TRAIN_STOPS:
+        return pairs
+    for index, moment in ((0, 2), (-1, 1)):
+        a_stops, b_stops = stops_of(a), stops_of(b)
+        for i, j in [(a_stops[index], j) for j in b_stops] + [(i, b_stops[index]) for i in a_stops]:
+            beyond = i < pairs[0][0] and j < pairs[0][1] if index == 0 else i > pairs[-1][0] and j > pairs[-1][1]
+            times = [trip.events[at][moment] or trip.events[at][3 - moment] for trip, at in ((a, i), (b, j))]
+            if beyond and (a.events[i][0], b.events[j][0]) in close_pairs and abs(times[0] - times[1]) <= LONG_TRAIN_SECONDS:
+                pairs = [(i, j)] + pairs if index == 0 else pairs + [(i, j)]
+                break
+    return pairs
+
+
+def wholly_in(trip, country):
+    return all(where_is(station) == country for station, _, _ in trip.events)
+
+
 def drifting_train(a, b, pairs):
     """The shared events of two trains of one line, or that agree to the minute at one end of the shared part, which drift some minutes apart on the way,
     if the shorter one has nearly all its stops in the other. Two different trains do not leave one platform in the same minute for the same stops."""
@@ -410,6 +431,8 @@ def join_kind(kind):
                 same_line = trip.line.replace(" ", "").upper() == partner.line.replace(" ", "").upper()
                 if rail(trip) or same_line:
                     pairs = with_ends(pairs, trip, partner)
+                if rail(trip):
+                    pairs = end_on_the_way(pairs, trip, partner)
                 matches.append((len(pairs), same_line, number, other, pairs))
     matches.sort(key=lambda match: (-match[0], not match[1], match[2], match[3]))
     taken = [set(), set()]                  # put together or dropped
@@ -435,6 +458,9 @@ def join_kind(kind):
                 continue
             partner = joined_with.get(id(a if side else b))
             if partner and (rail(a) or same_line):          # the next piece of a train that is already put together
+                if wholly_in(repeated, (first, second)[1 - side]):
+                    doubtful.append(("a piece inside the other country would make its train longer, not added", repeated, partner))
+                    continue
                 longer, why = extended(partner, repeated)
                 if longer is None:
                     doubtful.append((f"{why}, not added to a trip put together", repeated, partner))
@@ -480,6 +506,10 @@ def join_kind(kind):
             continue
         if not rail(a) and not same_line and len(pairs) < 4:
             continue                                        # two bus lines that share a few stops
+        # inside a country its own feed counts alone: a piece from the other one that never leaves it makes none of its trains longer
+        if (wholly_in(a, second) and (a_before or a_after) and (b_before or b_after)) or (wholly_in(b, first) and (b_before or b_after) and (a_before or a_after)):
+            doubtful.append(("a piece inside the other country would make its train longer, not added", a, b))
+            continue
         # both feeds already let one of the two begin (end) here: the other is another train that shares the last stops with it, as an S-Bahn
         # through Brussels leaves in the same minute as the EuroCity that ends there
         # (a trip that is all inside the other adds nothing to it and is dropped below)
