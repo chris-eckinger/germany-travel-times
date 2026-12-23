@@ -21,7 +21,7 @@ Ships a day: Monday to Thursday / Friday / Saturday / Sunday, one direction.
 | Holyhead–Dublin | Stena Line; Irish Ferries assumed the same (one name in the file) | 6 | 40 min | [Stena Line](https://www.stenaline.co.uk/customer-service/at-the-port/how-long-before-departure-do-i-need-to-check-in) |
 | Fishguard–Rosslare, Cairnryan–Belfast | Stena Line | 2 and 1 | 30 min | the same page |
 | Harwich–Hoek van Holland | Stena Line | 2 | 45 min | the same page |
-| Eurostar trains across the Channel | Eurostar | 20 | 30 min | [Eurostar](https://www.eurostar.com/uk-en/travel-info/your-trip/check-in): gates close, Standard and Plus. The page refuses automated reading; the time is from a search engine's excerpt |
+| Paris, Lille, Brussels, Amsterdam and others–London, both ways (train) | Eurostar | 20/21/18/20 | 30 min in Standard; counts only for boardings across the Channel, and at stops on the way only within the stay | [help centre](https://help.eurostar.com/faq/uk-en/question/When-should-I-arrive-for-my-train), read through search results; it asks people to come 45 to 75 min before |
 
 ## Assumed, not stated by the operator: put in as well
 
@@ -31,6 +31,7 @@ Rather slightly too long than too short; marked `"assumed": true` in the setting
 |---|---|---|---|---|
 | Helsinki–Tallinn | Viking Line | 2/3/2/2 | 30 min | as Tallink; site refuses automated reading |
 | Stockholm–Åland–Turku/Helsinki | Viking Line | 1 to 3 per route | 30 min, Mariehamn 15 | the same |
+| Marseille–Ajaccio, Bastia, L'Île-Rousse, Propriano, Tunis | Corsica Linea | about 1 per route every other night | 90 min | the operator's [guide for travellers with reduced mobility](https://www.corsicalinea.com/app/uploads/2026/03/2023_Guide_PersonnesAMobiliteReduite.pdf): on foot at the latest 1 h 30 before (international 2 h); for all others the time on the ticket counts |
 | Caen, Cherbourg, Saint-Malo, Bilbao, Santander to Portsmouth, Poole, Rosslare | Brittany Ferries | about 1 per route, Caen up to 3 | 45 min | as Dieppe–Newhaven; page gives no readable text |
 
 ## Only asked to come early: unchanged
