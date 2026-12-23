@@ -385,7 +385,7 @@ Two checks and no feature. Both say the same: with trips this long, the everyday
 
 | Literature of the second field | State |
 |---|---|
-| Sites that can fail | 1 text in part, 3 abstracts, some 70 titles from three searches |
+| Sites that can fail | 1 text in part, 3 abstracts, about 45 titles from three searches |
 | Ambulances: second cover, survival instead of a limit | 3 abstracts, titles |
 | Expected arrival when trains are late | 1 section in full; [Sweden 2025](https://arxiv.org/abs/2504.17479) looked through: 5% of the changes in its data were missed |
 | Travel-time maps from real instead of planned times | [United Kingdom 2026](https://arxiv.org/abs/2603.11477), overview read: studies disagree, planned times flatter reach by 5 to 15% in four North American cities, but hardly in Fortaleza |
