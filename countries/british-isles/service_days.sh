@@ -11,7 +11,8 @@ if [ -z "$transfers" ]; then       # no change times of the country's own: an em
   transfers=$tmp/none.zip; python3 -I -c "import sys, zipfile; zipfile.ZipFile(sys.argv[1], 'w').close()" "$transfers"
 fi
 python3 -I prep/select_service_days.py "$feed" "$tmp" $days
-python3 -I prep/build_stations.py "$feed" "$tmp" "$built"
+before=$work/station-ids-before.txt; [ -e "$before" ] || before=                # there: every station keeps its number, new ones stand at the end
+python3 -I prep/build_stations.py "$feed" "$tmp" "$built"  $before
 python3 -I prep/build_change_times.py "$transfers" "$feed" "$built/change-times.bin"
 python3 -I prep/set_change_times.py "$country" "$feed" "$built" "$built/change-times.bin"
 for kind in weekday friday saturday sunday; do python3 -I prep/build_service_day.py "$feed" "$tmp" $kind "$built" "$country" "$country=$land"; done

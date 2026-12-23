@@ -19,7 +19,7 @@ for step in $steps; do
       python3 -I walking/make_tiles.py germany "$work/walk_graph" $relation "$work/tiles_$first.bin" "$work/land_$first.geojson" "$work/whole_$first.geojson" ;;
     timetable)
       if [ "$country" = ireland ]; then
-        python3 -I $here/load_files.py "$work/parts.duckdb" "$work" $days ireland=$raw/all/all.zip northern-ireland=$raw/ni/ni.zip ferries=$raw/ferry/ferry.zip
+        python3 -I $here/load_files.py "$work/parts.duckdb" "$work" $days ireland=$raw/all/all.zip northern-ireland=$raw/ni/ni.zip ferries=$raw/ferry/ferry.zip other_weekdays=20270114,20270111,20270112
         python3 -I $here/merge.py "$work/parts.duckdb" "$work/feed.duckdb" 20261222 days=$dates
         feed=$work/feed.duckdb; built=$data/built; publisher="National Transport Authority"; address=https://www.transportforireland.ie/
       else
@@ -40,11 +40,7 @@ for step in $steps; do
       # stops in the wrong place or at an impossible time: Ireland's from a list, Great Britain's by a rule
       if [ "$country" = ireland ]; then python3 -I prep/repair_stops.py "$feed" countries/ireland-repairs.json; else python3 -I $here/spread_times.py "$feed"; fi
       python3 -I $here/write_timetable.py "$feed" "$built/timetable.zip" $zone "$publisher" $address
-      $here/service_days.sh "$country" "$feed" "$built"
-      if [ "$country" = great-britain ]; then      # trips on demand that list a whole area
-        python3 -I prep/listed_built.py "$built" "$work/listed"; python3 -I prep/unpack_built.py "$work/listed" "$work/unpacked"
-        cp "$work/unpacked"/* "$built/"; rm -r "$work/unpacked"          # what is delivered is $work/listed
-      fi ;;
+      $here/service_days.sh "$country" "$feed" "$built" ;;
     tiles)
       python3 -I $here/split_land.py $gb/land_uk.geojson $gb/tiles_uk.bin $ie/land_roi.geojson $ie/tiles_roi.bin $gb $ie $osm/kontur_GB.gpkg $osm/kontur_IE.gpkg $gb/whole_uk.geojson $ie/whole_roi.geojson
       : > "$work/none.bin"

@@ -28,6 +28,10 @@ Prepared on 22 December 2026. Complete but for the trains of Northern Ireland. A
 
 Thursday 7, Friday 8, Saturday 2 and Sunday 3 January 2027, the first choices. `prep/check_closures.py` on the full train timetable: 0.00% of the train calls missing on each of them, no station short. The Christmas school holidays should be over by the Thursday; the timetable shows no difference to later weeks. Saturday 30 and Sunday 31 January have works on the coast line in Dublin and must not be used.
 
+**Lines without a trip on that Thursday:** 24 lines run on another Monday, Tuesday or Thursday only, or begin a week later (Corduff Travel 945 and 947 in Mayo, Michael Moran 968, Local Link 468, 287b and AI06 to AI12, Bus Éireann 109D, 110D and 465, some extra buses in Belfast). The weekday takes their trips of 14, 11 or 12 January, the first of these days on which they run: 65 trips (`other_weekdays` in `load_files.py`). Lines that run only on Wednesdays (593) or only at the weekend (Kearns 844) stay out.
+
+**Towns with little service:** Letterkenny, Ballina, Castlebar, Mallow, Gorey, Dungarvan, Arklow, Midleton, Enniscorthy and Newbridge have between 88 and 297 trips on the weekday, and nearly as many on Friday. No line of the file ends at New Year without a successor. So nothing is lost on the way; the source simply has few stops there.
+
 ## Trips and stations
 
 | | Mon-Thu | Fri | Sat | Sun |
