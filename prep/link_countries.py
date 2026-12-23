@@ -59,6 +59,8 @@ first, second, built_first, built_second, database_first, database_second, outli
 os.makedirs(output_folder, exist_ok=True)
 # trains the operator's own timetable runs through under one number, though each feed ends or renames them at the border; every entry names its source
 through_trains = [entry for entry in country_settings(second).get("through_trains", []) if entry["with"] == first]
+# lines the first country's file has with another timetable than the operator, whose own file is the second country's: they count there alone
+operators_file_counts = [entry for entry in country_settings(second).get("operators_file_counts", []) if entry["with"] == first]
 # trains inside the second country that its own feed is known to leave out, though the first one's has them; every entry says why
 known_gaps = [entry for entry in country_settings(second).get("known_gaps", []) if entry["with"] == first]
 rule = country_settings(second)["ticket_rule"]         # only used next to Germany, whose feed marks whole trips; the others mark every hop
@@ -449,11 +451,20 @@ def pieces_of(item):
     return item.pieces if isinstance(item, Joined) else [(item, hop) for hop in item.hops]
 
 
+given_up = collections.defaultdict(set)  # per kind of day: the first country's trips that countries.json gives up (operators_file_counts)
+
+
 def join_kind(kind):
     cut_at = np.array([any(entry.get("cut_by_first") and re.search(entry["station"], name) for entry in through_trains) for name in FIRST.names])
     trips = [FIRST.load_day(kind, near_first | cut_at), SECOND.load_day(kind, near_second)]
     report(f"\n== {kind}: trips touching the common stations: {first} {len(trips[0]):,}, {second} {len(trips[1]):,}")
     dropped, joined, doubtful = [set(), set()], [], []
+    for entry in operators_file_counts:
+        theirs = {number for number, trip in trips[0].items() if re.search(entry["line"], trip.line) and re.search(entry["operator"], trip.operator)}
+        assert not theirs or any(re.search(entry["line"], trip.line) and re.search(entry["operator_there"], trip.operator) for trip in trips[1].values()), entry
+        dropped[0] |= theirs
+        given_up[kind] |= theirs
+        report(f"  {entry['line']} ({entry['operator']}): only the operator's own file counts, {len(theirs):,} trips of {first}'s feed dropped")
     handled = collections.Counter()
     evidence = collections.Counter()
 
@@ -472,6 +483,8 @@ def join_kind(kind):
                     events_of_second[station, bucket].append(number)
     matches = []
     for number, trip in trips[0].items():
+        if number in dropped[0]:
+            continue
         votes = collections.Counter()
         for station, arrival, departure in trip.events:
             buckets = {moment // 300 + step for moment in (arrival, departure) if moment is not None for step in (-1, 0, 1)}
@@ -840,7 +853,7 @@ def bring_back(kind):
     for hops, _ in lists:
         add(hops)
     for side, home, away in ((0, first, second), (1, second, first)):       # a stop in a third country is as good as one at home
-        for number in sorted(dropped[side]):
+        for number in sorted(dropped[side] - (given_up[kind] if side == 0 else set())):
             trip = trips[side][number]
             on = [(place, canonical(hop[0]), hop[2]) for place, hop in enumerate(trip.hops) if hop[4] & 1 and where_is(hop[0]) != away]
             off = [(place + 1, canonical(hop[1]), hop[3]) for place, hop in enumerate(trip.hops) if hop[4] & 2 and where_is(hop[1]) != away]
