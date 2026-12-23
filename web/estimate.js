@@ -30,18 +30,30 @@ export function createEstimate({ folder = "estimate/", nearKilometres = 100, onR
     if (!placeSides.has(name)) { placeSides.set(name, null); about.then(async ({ patterns, startOf }) => {
       if (!startOf.has(region)) return;
       const container = readContainerDirectory(await fetchDataFile(folder + "place-" + name + ".bin")), side = sideOf(await unpackStream(container, "side"), patterns);
-      placeSides.set(name, { side, mean: direction === "to" ? numbersOf(await unpackStream(container, "mean"), 0, side.length / patterns) : null }); onReady();
+      placeSides.set(name, { side, corrections: await correctionsIn(container), mean: direction === "to" ? numbersOf(await unpackStream(container, "mean"), 0, side.length / patterns) : null }); onReady();
     }).catch(failed); }
     return placeSides.get(name);
+  }
+  // Tiles nearer to a stop, or further from it, than the first tile of their cell: one correction per tile, for both directions.
+  const corrections = new Map(), correctionsIn = async (container) => { const found = {}; for (const name of ["a", "b", "c"]) found[name] = new Int8Array((await unpackStream(container, name)).slice().buffer); return found; };
+  function bringCorrections(region) {
+    if (!corrections.has(region)) { corrections.set(region, null); about.then(async ({ startOf }) => {
+      if (!startOf.has(region)) return;
+      corrections.set(region, await correctionsIn(readContainerDirectory(await fetchDataFile(folder + "tiles-" + region + ".bin")))); onReady();
+    }).catch(failed); }
+    return corrections.get(region);
   }
   return {
     loaded: about,
     // Whether everything for a place is loaded.
     isHere(key) { const place = places.get(key); return Boolean(place && placeSides.get(place.direction + "-" + place.region) && tileSides.get(place.direction)); },
+    // The corrections of the tiles of one class (a, b, c) of a region, in their order, as a function of the tile; null until they are there.
+    correctionsOf(region, name) { const found = known && known.startOf.has(region) && bringCorrections(region); return found ? (tile) => found[name][tile] * known.correctionStep : null; },
     // Whether the hours are the ones the patterns were made for.
     fits: ({ kindOfDay, ticketMode }, shares) => Boolean(known && shares && kindOfDay === "weekday" && ticketMode === "all" && known.hours.every((share, at) => Math.abs(share - shares[6 + at]) < 1e-6)),
-    // ask: begins the downloads for a place. region, cell: where it lies, cell counted among the cells of its region.
-    ask(key, { direction, region, cell, latitudeE7, longitudeE7 }) { bringTileSide(direction); bringPlaceSide(direction, region); if (!places.has(key)) places.set(key, { direction, region, cell, point: pointOf(latitudeE7, longitudeE7) }); },
+    // ask: begins the downloads for a place. region, cell: where it lies, cell counted among the cells of its region;
+    // name, at: its class and its number in that class.
+    ask(key, { direction, region, cell, name, at, latitudeE7, longitudeE7 }) { bringTileSide(direction); bringPlaceSide(direction, region); if (!places.has(key)) places.set(key, { direction, region, cell, name, at, point: pointOf(latitudeE7, longitudeE7) }); },
     forget(keep) { running.clear(); for (const key of places.keys()) if (!keep(key)) places.delete(key); },
     // As sumOver, but only what changed since the last call for the region is worked out: while a list is searched, place after place drops out.
     sumFor(wanted, region, latitudeE7, longitudeE7) {
@@ -63,6 +75,7 @@ export function createEstimate({ folder = "estimate/", nearKilometres = 100, onR
         const place = places.get(key), side = place && placeSides.get(place.direction + "-" + place.region); tileSide = place && tileSides.get(place.direction); if (!side || !tileSide) return null;
         for (let pattern = 0; pattern < patterns; pattern++) mixed[pattern] += own * scale[pattern] * side.side[place.cell * patterns + pattern];
         if (side.mean) constant += own * meanStep * side.mean[place.cell];
+        constant += own * known.correctionStep * side.corrections[place.name][place.at];
         weight += own; points.push([place.point, own]);
       }
       const start = starts[startOf.get(region)], { has, side, mean } = tileSide;

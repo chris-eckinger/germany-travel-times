@@ -11,7 +11,7 @@ Working note, 23 December 2026. `SPEC.md` ranks above it. Nothing here is on the
 | 6 | **Switch without a blank:** the other direction is ready before it is asked for and appears in one picture | method | 0.06 to 0.09 s instead of 2.9 to 3.3 s, three places 0.12 s, same values | works, trial in the page's code on this branch |
 | 8 | **Wait only for what the dish needs:** a region of the map waits only for the stations its tiles walk to (section 6b) | method | Frankfurt, first colours 1.2 to 1.3 s instead of 1.5 to 1.6 s; same values | in the page's code on this branch, always on |
 | 9 | **Laid out before the guests come:** the station list and the kept searches are opened while nobody waits (section 6b) | method | first colours 1.1 to 1.4 s instead of 1.5 to 1.8 s | in the page's code on this branch, always on |
-| 3 | **An estimate looks like an estimate, and is corrected once** | rule from the sources | not tried with people | trial "Estimate first" built: 49 places striped after 2 to 4 s, 92% already in the final colour |
+| 3 | **An estimate looks like an estimate, and is corrected once** | rule from the sources | not tried with people | trial "Estimate first" built: 49 places striped after 2 to 3 s, exact after 15 to 16 s; 95% already in the final colour |
 | 4 | **Colour only what is already certain** (sound compression) | method | almost nothing is certain early | failed |
 | 7 | **Start with the region already on the workbench** (workshops: avoid refitting) | method | about 4%, near the noise | too little |
 | 5 | **Fewer, larger beats** (conductor) | inspiration | no difference | dropped |
@@ -91,33 +91,37 @@ Two other sessions found quick estimates that are right for most tiles ([genetic
 2. Exact values replace it region by region, once, never through half-finished averages.
 3. The soft fade is there to keep the picture calm, not to hide the correction. The change from pale to full colour stays visible. A fade so slow that nobody notices would be the magician's use, and against the rule that the page never deceives.
 
-**Built as a trial, "Estimate first" (off by default, lists above 12 places, 6 on phones).** The estimate comes from the [weather session](https://github.com/chris-eckinger/germany-travel-times/blob/claude/ideas-earth-weather/ideas/earth-weather.md) (idea 1d, `web/estimate.js`, 4.3 MB of files in `web/estimate/`, loaded only when the trial is on). `web/estimatefirst.js` ties it to the map.
+**Built as a trial, "Estimate first" (off by default, lists above 12 places, 6 on phones).** The estimate comes from the [weather session](https://github.com/chris-eckinger/germany-travel-times/blob/claude/ideas-earth-weather/ideas/earth-weather.md) (idea 1d, `web/estimate.js`, 7.4 MB of files in `web/estimate/`, of which a visit loads about 1 MB plus 28 KB per region with a place, only with the trial on). `web/estimatefirst.js` ties it to the map.
 - Estimated tiles have the colour of their estimate under pale stripes. The legend says "striped: estimate, exact times follow", on phones too.
 - The card says "about 3 h 30 (estimate)", rounded to 5 or 15 minutes, and that the exact time is being calculated. This departs from point 1 above: the task allows minutes on tapping if "about" stands with them.
 - An estimate is held apart from the values. The filter, "Compare with here" and the places' own times cannot use it.
 - A list that shares at least 80% of its weight with the one on the map keeps its picture. A choice of mine, not measured.
+- Tiles without an estimate stay grey. So do regions outside the 14 countries of the estimate until they are exact. At first southern Sweden stood there in solid brown, an average over the first few places. Solid colours now always mean finished, and the card shows no such part average either.
 
-- Tiles without an estimate stay grey. Regions outside the 14 countries of the estimate are coloured as without the trial.
+Pictures of the built-in list "ESN Germany" (49 places): [stripes, laptop](perception/stripes-laptop.jpg), [half replaced, laptop](perception/half-laptop.jpg), [exact, laptop](perception/exact-laptop.jpg), [stripes, phone size](perception/stripes-phone.jpg).
 
-Pictures of the built-in list "ESN Germany" (49 places): [stripes, laptop](perception/stripes-laptop.jpg), [exact, laptop](perception/exact-laptop.jpg), [stripes, phone size](perception/stripes-phone.jpg).
+**Figures.** One run each, exact times from the new long lists by regions. Seconds:
 
-**Figures.** Germany in view, one run each. The exact times came from the older joint search, in a test copy, because the new search for long lists is not in this branch yet. Seconds:
+| | stripes everywhere | first regions exact | all exact | estimated tiles already in the final colour | memory |
+|---|---|---|---|---|---|
+| 25 places, Germany, laptop | 1.4 | 5.7 | 11.1 | 94.3% | 2.1 GB |
+| the same, trial off | – | 5.7 | 11.1 | – | 1.9 GB |
+| 25 places, Germany, phone size | 0.9 | 6.1 | 12.5 | 93.6% | 1.5 GB |
+| the same, trial off | – | 6.0 | 12.2 | – | 1.4 GB |
+| 49 places, Germany, laptop | 3.0 | 7.5 | 15.5 | 94.8% | 1.9 GB |
+| the same, trial off | – | 7.4 | 15.2 | – | 2.0 GB |
+| 49 places, Germany, phone size | 1.9 | 5.8 | 15.1 | 94.8% | 1.5 GB |
+| the same, trial off | – | 5.5 | 14.9 | – | 1.5 GB |
+| 25 places, Frankfurt close up, laptop | 1.1 | 7.4 | 9.8 | 90.8% | 2.1 GB |
 
-| | stripes everywhere | all exact | estimated tiles already in the final colour | memory |
-|---|---|---|---|---|
-| 12 places, laptop | 1.1 | 14.2 | 88.8% | 2.0 GB |
-| 12 places, phone size | 0.9 | 14.6 | 88.1% | 1.8 GB |
-| 25 places, laptop | 1.1 | 29.0 | 92.6% | 2.3 GB |
-| 49 places, laptop | 3.9 | 46.2 | 92.1% | 2.2 GB |
-| the same, trial off | – | 45.1 | – | 2.3 GB |
-| 49 places, phone size, picture taken during the run | 2.1 | 47.0 | 92.2% | 2.4 GB |
+- Every estimated tile was at most one colour step off. With 25 places the estimate is 2 to 3 minutes too fast in the middle.
+- The exact values are the same with and without the trial (25 and 49 places).
+- With 25 places every region changed once, from stripes to exact, and none went back. Not counted with 49.
+- With the 49 places the page also moves the map, and this test browser redraws the street map without a graphics card. That costs about a second before the stripes.
 
-- Every estimated tile was at most one colour step off. The estimate is mostly too slow: by 14 minutes in the middle with 12 places, by 9 with 25.
-- The exact values are the same with and without the trial (12 and 49 places).
-- With 12 and 25 places every region changed once, from stripes to exact, and none went back. Not counted with 49.
-- With the 49 places the page also moves the map, and this test browser redraws the street map without a graphics card. Without that move the stripes came after 1.9 to 2.3 s instead of 3.0 to 3.9 s.
+**Long lists: which search?** The same 25 places on a laptop with the older joint search (section 6b): 29.3 s and 2.2 GB, against 11.8 s and 1.9 GB with the long lists by regions, same values. With 49 places 46.2 s against 15.5 to 16.2 s. So the joint search is not needed above 12 places.
 
-**Not there or not tested.** The estimate knows only Monday to Thursday, all connections and the usual hours; in every other view the page is as without the trial. No file for D-Ticket yet. 25 places at phone size, a real phone and people were not tried.
+**Not there or not tested.** The estimate knows only Monday to Thursday, all connections and the usual hours, and only lists whose places all lie in its 14 countries; otherwise the page is as without the trial. No file for D-Ticket yet. A tile without any connection can get a time until the exact one comes (0.01% of the tiles for one place, by the weather session's count). A slowed or real phone and people were not tried.
 
 ## 4. Failed: colour only what is already certain
 

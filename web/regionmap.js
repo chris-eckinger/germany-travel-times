@@ -475,9 +475,9 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
   const isNearlyRight = ({ sums, wholeFor, placesMark }) => { if (!sums || !sums.placeCount || wholeFor !== placesMark) return false; let same = 0, all = 0; for (const [key, { weight }] of target) { same += Math.min(weight, sums.weightOf(key)); all += Math.max(weight, sums.weightOf(key)); } for (const key of sums.keys()) if (!target.has(key)) all += sums.weightOf(key); return same >= settings.pictureKeptFromShare * all; };
   async function whereabouts(job) {
     const region = regionOf(job.tile); if (!shapeAt(region)) await loadShape(region);
-    const [latitudeE7, longitudeE7] = tiles.point(job.tile), own = positionOf(job.tile) >>> 6; let cell = -1, last = -1;
-    for (const position of shapeAt(region).positions) { if (position >>> 6 === last) continue; last = position >>> 6; if (last > own) break; cell++; }
-    return { ...job, region, cell, latitudeE7, longitudeE7 };
+    const [latitudeE7, longitudeE7] = tiles.point(job.tile), own = positionOf(job.tile), counts = { a: 0, b: 0, c: 0 }; let last7 = -1, last8 = -1, name = "a";
+    for (const position of shapeAt(region).positions) { name = position >>> 6 !== last7 ? "a" : position >>> 3 !== last8 ? "b" : "c"; last7 = position >>> 6; last8 = position >>> 3; if (position === own) break; counts[name]++; }
+    return { ...job, region, cell: counts.a - (name === "a" ? 0 : 1), name, at: counts[name], latitudeE7, longitudeE7 };
   }
   function lookForGuesses() {
     if (!estimate || !estimate.isOn() || !isLong() || !shown.shares || shown.longest) return;
@@ -489,7 +489,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
     for (const [region, name] of neededChunks()) {
       const chunk = chunkOf(region, name); if (!chunk.geometry || isUpToDate(chunk) || isNearlyRight(chunk) || chunk.guess && chunk.guess.mark === mark) continue;
       const coarsest = chunks.get(region).a; if (!coarsest || !coarsest.geometry) continue;
-      const values = estimate.valuesOf(jobs, region, chunk.geometry, coarsest.geometry); if (values) { chunk.guess = { mark, values, colours: null, coloursFor: "" }; isNew = true; }
+      const values = estimate.valuesOf(jobs, region, name, chunk.geometry, coarsest.geometry, lookForGuesses); if (values) { chunk.guess = { mark, values, colours: null, coloursFor: "" }; isNew = true; }
     }
     if (isNew) { if (!state.marks.firstGuess) state.marks.firstGuess = performance.now(); onChange("guesses"); }
   }
