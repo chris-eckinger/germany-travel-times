@@ -1,0 +1,46 @@
+# Towns to add to the list of the trial "Missing town buses: say it where they are missing" (branch claude/ideas-astro-physics). [name, latitude, longitude, km around the middle], then missing of drawn lines, company: lines.
+# Hints from the open map, none confirmed at the company. Map data (c) OpenStreetMap contributors, ODbL. Left out by hand: Dunkerque, Kladno, Lerwick (many buses of ours there; more likely an old map).
+
+germany: 13
+["Nordhausen", 51.505, 10.793, 6]  11 of 11  Stadtwerke Nordhausen GmbH: 21; Stadtwerke Nordhausen: 23; VBN: 25, A, B, C, F; Verkehrsbetriebe Nordhausen: D, E, K; Verkehrsbetriebe Nordhausen GmbH
+["Edewecht", 53.128, 7.986, 7]  10 of 10  Bruns: 374, 375, 382, 384, 385, 386, 387, 393, 397; Weser-Ems Bus: 380
+["Meppen", 52.695, 7.291, 9]  10 of 12  Hermann Levelink Omnibusverkehr GmbH & Co. KG: 1, 2, 3, 4, 919, 926, 927, 930; Bernhard Elbert GmbH & Co. KG: 907, 910
+["Delmenhorst", 53.048, 8.629, 3]  9 of 23  DELBUS: 201, 202, 204, 206, 207, 212, 213, 214, 218
+["Papenburg", 53.077, 7.411, 9]  8 of 9  Jacobs Reisedienst: 600; Fischer Linienverkehre GmbH & Co. KG: 612-1, 612-2, 612-3, 963, 970, 980; Busverkehr Levelink: 612-6
+["Anklam", 53.856, 13.688, 10]  8 of 18  Anklamer Verkehrsgesellschaft mbH: 103, 104, 105, 106, 114, 118, 119, 2
+["Nienburg/Weser", 52.639, 9.206, 5]  6 of 9  VLN: 2, 3, 4, 40, 42, 50
+["Sömmerda", 51.162, 11.117, 10]  6 of 7  VWG des ÖPNV Sömmerda: 201, 208, 216; ÖPNV Sömmerda mbH: 212, 242, 243
+["Füssen", 47.568, 10.699, 8]  5 of 8  Österreichische Postbus AG: 100; Regionalbus Augsburg;Wanger: 1156; Regionalbus Augsburg;Wanger;Greis: 1156; RVA;Kotz;RBA: 1170; Regionalverkehr Allgä
+["Kölleda", 51.188, 11.244, 8]  4 of 4  ÖPNV Sömmerda mbH: 210, 211, 215; VWG des ÖPNV Sömmerda: 277
+["Sögel", 52.842, 7.52, 10]  4 of 4  Emsländische Eisenbahn GmbH: 931, 946, 947; ?: 951
+["Haren (Ems)", 52.791, 7.24, 8]  3 of 3  Hermann Levelink Omnibusverkehr GmbH & Co. KG: 911, 920, 921
+["Herzberg am Harz", 51.657, 10.343, 3]  3 of 4  RBB: 451; Regionalbus Braunschweig GmbH: 454, 459
+
+france: 25
+["Châtellerault", 46.818, 0.546, 5]  15 of 18  ?: 1, 10, 11, 13, 14, 15, 17, 2, 22, 24, 4, 5, 6, 7; Rémi: LMD
+["Saumur", 47.26, -0.079, 9]  15 of 23  Ogalo: A, B, C, D, L1, L11, L12, L2, L3, L4, L5, L6, L7, L8, L9
+["Senlis", 49.207, 2.585, 3]  9 of 9  Keolis Oise: 641 : Lycée Hugues Capet - Senlis → Gare, 643; Transdev Oise CABARO: 692; Les Courriers Automobiles Picards: TUSL1, TUSL2, TUSL3, TUSL3 :
+["Lillebonne", 49.519, 0.534, 10]  8 of 14  Cars Périer: REGION - DOA384A3, REGION - DOA384B5, REGION - DOA384C9, REGION - DOA384G3, REGION - DOA384I5, SEMOP - 533 (DOA384A8), SEMOP - 541 (DOA38
+["Châteaubriant", 47.719, -1.376, 3]  7 of 7  C'bus: A, B, C, D, E, F; LILA: Castelbus
+["Hazebrouck", 50.723, 2.536, 10]  7 of 10  Autocars René Mazereeuw: 907, 926; Voyages Inglard: 927, 928, 929, NH2; Voyages Liefooghe: 930
+["Martigues", 43.406, 5.055, 4]  9 of 12  RTM Ouest-Métropole: 21, 22, 23, 24, 25, 26, 30, 31; RDT13: 55
+["Fourmies", 50.017, 4.046, 10]  6 of 6  Arc en ciel: 956; Arc-en-Ciel: 958, 988, 988S, 997; arc en ciel: 983
+["Nyons", 44.361, 5.141, 3]  5 of 9  Keolis Drôme Ardèche: 1, 2, 3, 4, 5
+["Saint-Gervais-les-Bains", 45.893, 6.711, 4]  5 of 8  Mont Blanc Bus: A, D, E, F, G
+["Wormhout", 50.883, 2.469, 10]  5 of 5  Thys: 903, 925; Delgrange: CCHF 1; Schoonaert: CCHF 2, CCHF 3
+["Lodève", 43.731, 3.319, 6]  5 of 7  liO: 698A, 698C, 698D, 698E, 698F
+["Le Mée-sur-Seine", 48.538, 2.634, 3]  4 of 4  Transdev Melun: 3605, 3606, 3609, 3634
+["Gisors", 49.279, 1.778, 9]  4 of 4  Transports Grisel: 1, 2; Transdev Oise CABARO: 604, 609
+["Pontarlier", 46.904, 6.355, 3]  4 of 8  Keolis Monts-Jura: 4, 5, 6, 7
+["Templeuve-en-Pévèle", 50.533, 3.174, 6]  4 of 4  Keolis Nord: 870; Lapage: 871; Mariot-Gamelin: 889, 895
+["Dinard", 48.632, -2.058, 3]  3 of 5  Ville de Dinard: 1, 2, 3
+["Sisteron", 44.196, 5.944, 10]  3 of 4  PAYAN: 490, 491, 493
+["Saint-Sauveur", 46.706, -2.332, 3]  3 of 3  ID Bus: 2, 3, 3B
+["Orchies", 50.474, 3.243, 8]  3 of 3  Place Autocars: 874; Lapage: 875, 884
+["Saint-Amand-les-Eaux", 50.449, 3.428, 7]  3 of 8  Keolis Hainaut Valenciennois: 108, 134; Place Autocars: 872
+["Saint-Flour", 45.033, 3.093, 3]  3 of 3  Ville de Saint-Flour: 1, 2, 3
+["Clermont", 49.378, 2.414, 7]  3 of 9  Transdev Picardie Acary: 6341, 6347, 6350
+["Gien", 47.692, 2.631, 3]  3 of 4  ?: Ligne A, Ligne A : SAMEDI, Ligne B
+
+finland: 1
+["Vammala", 61.345, 22.906, 3]  7 of 9  Sastamalan kaupunki: 1A, 1B, 1NA, 1NB, 2B, 2NB, 3

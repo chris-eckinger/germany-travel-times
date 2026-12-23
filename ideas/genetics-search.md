@@ -418,3 +418,73 @@ Marktoberdorf, Vreden and Montabaur: the server gave no answer.
 **Use.** 1. The names say which timetable files to look for. 2. For the sentence "the town buses are missing here" on the page, these are candidates to confirm. 3. For whole countries the same test should run on the map extracts the walking step already downloads, not on a public server: after about 60 towns the server stopped answering. Not built.
 
 Read: [Estimating Absolute Web Crawl Coverage from Longitudinal Set Intersections](https://arxiv.org/abs/2603.15416) (2026, full text). Two harvests of the same crawler overlap less the further apart they are; drawn back to "no time between", the overlap gives the share found: about 46% for German university sites. Map data © OpenStreetMap contributors, ODbL.
+
+## The same for whole countries
+
+**The question of the section "Bus lines of the open map", now for every line drawn in 15 countries.** One extract of the open map per country, all bus and tram lines with 5 or more stops, compared with our trips on weekday, Friday, Saturday and Sunday. A line is missing if none of our trips calls at half or more of its stops.
+
+**How far the map can be trusted, per country:** the share of our own weekday bus and tram trips that are drawn on it. The higher, the more a silent map means. "Clear" are missing lines where at least half of the stops have no departure or arrival of ours at all on a weekday.
+
+| Country | Our trips drawn | Lines drawn | Missing | of these clear | What stands out |
+|---|---|---|---|---|---|
+| Germany | 86% | 14,178 | 465 | 260 | list below |
+| France | 87% (Paris and Lyon 97%) | 7,800 | 656 | 466 | list below |
+| Great Britain | 64% | 4,137 | 119 | 36 | Nearly complete; Lerwick and Aylesbury to look at |
+| Spain | 86% | 3,902 | 2,746 | 2,669 | Known: only parts of Spain are in. City buses of Barcelona (54 of 65) and Palma (32 of 42) are missing too |
+| Belgium | 100% | 1,160 | 12 | 8 | Complete by this test |
+| Netherlands | 98% | 1,223 | 37 | 30 | Volunteers' and holiday buses only |
+| Luxembourg | 96% | 279 | 14 | 5 | Town lines of Wiltz |
+| South Tyrol and Trentino | 97% | 398 | 24 | 19 | Small valley lines only |
+| Slovakia | 100% | 499 | 379 | 378 | Known: regional and most town buses are missing |
+| Czechia | 68% | 1,548 | 18 | 8 | Kladno, probably an old map |
+| Sweden | 77% | 1,523 | 42 | 25 | No town stands out |
+| Finland | 75% | 896 | 19 | 11 | Vammala: 7 of 9 town lines |
+| Ireland | 48% | 318 | 4 | 2 | No town stands out, but half of our trips are not drawn |
+| Norway | 44% | 417 | 5 | 0 | No town stands out, but more than half of our trips are not drawn |
+| Denmark | 37% | 205 | 12 | 6 | Says little: two thirds of our trips are not drawn |
+
+Not done: Estonia, Latvia, Lithuania, Slovenia, Cyprus and Iceland. The server used has no extracts of them, and the usual one cannot be reached from here.
+
+**A check of the method that came by itself:** the two French towns with the most missing lines are Châtellerault (15 of 18) and Saumur (15 of 23). These are the two the new state of the page names already, found there in another way.
+
+**Germany: towns where it is clear** (all 300 places in `missing/germany.tsv`):
+
+| Town | Missing of drawn | Company on the map | Bus departures of ours within 2.5 km, weekday |
+|---|---|---|---|
+| Nordhausen | 11 of 11 | Verkehrsbetriebe / Stadtwerke Nordhausen (A to K, 21, 23, 25) | 2,799, trams among them |
+| Edewecht | 10 of 10 | Bruns (374 to 397), Weser-Ems Bus (380) | 0 |
+| Meppen | 10 of 12 | Levelink (1 to 4, 919 to 930), Elbert | 559 |
+| Delmenhorst | 9 of 23 | Delbus (201 to 218) | 695 |
+| Papenburg | 8 of 9 | Fischer, Jacobs, Levelink | 164 |
+| Anklam | 8 of 18 | Anklamer Verkehrsgesellschaft | 315 |
+| Nienburg (Weser) | 6 of 9 | VLN (2, 3, 4, 40, 42, 50) | 1,044 |
+| Sömmerda, with Kölleda | 10 of 11 | ÖPNV Sömmerda, VWG des ÖPNV Sömmerda | 0 |
+| Füssen | 5 of 8 | Regionalverkehr Allgäu, Regionalbus Augsburg, Postbus | 34 |
+| Sögel | 4 of 4 | Emsländische Eisenbahn | 0 |
+| Haren (Ems) | 3 of 3 | Levelink | 0 |
+| Herzberg am Harz | 3 of 4 | Regionalbus Braunschweig | 100 |
+
+Many lines of one company, spread over villages: Autokraft around Flensburg (18), Bischoff-Touristik (6). Missing volunteers' buses (Kevelaer, Hemer, Gauting, Leingarten, Bad Laasphe) are no gap of a company.
+
+**An open timetable we don't use yet?** Only pages were read, on 23 December 2026; nothing was downloaded.
+
+| Where | Source | Terms |
+|---|---|---|
+| Sömmerda, Kölleda, Nordhausen (Thuringia) | [VMT, open data](https://www.vmt-thueringen.de/service/open-data/): the network's area "and the whole of Thuringia", without Deutsche Bahn; no login | The page says CC BY and shows the address of CC BY 4.0, but the link behind it leads to CC BY-ND 2.0, which forbids changed versions. **To be asked at VMT before use.** Whether the two companies are inside is not said |
+| Heilbronn, Leingarten, Löwenstein (Baden-Württemberg; few lines each) | [NVBW](https://www.nvbw.de/open-data/fahrplandaten): the whole state or parts of it | [Data licence Germany, attribution 2.0](https://www.nvbw.de/open-data/lizenz) for the files without line shapes |
+| Edewecht, Meppen, Delmenhorst, Papenburg, Nienburg, Sögel, Haren, Herzberg (Lower Saxony) | [Connect](https://connect-fahrplanauskunft.de/datenbereitstellung/): timetables of northern Germany | Account needed, the licence is shown per file only after logging in. **Not cleared.** The separate query service allows own purposes and unchanged content only |
+| Anklam (Mecklenburg-Vorpommern) | none found | – |
+| Füssen, Deggendorf, Straubing, Regen, Nördlingen (Bavaria) | [Bayerninfo](https://bayerninfo.de/en/about-bayerninfo-1/data-offer/public-transport-data): no exports of its own at present, single ones need a contract; otherwise the nationwide file | – |
+| Flensburg (Schleswig-Holstein), North Rhine-Westphalia | the states' data pages refused or did not answer | unknown |
+
+**The nearest gain is Thuringia:** one file, no login, about 29 missing lines with these companies, and one question about the licence.
+
+**France: towns where it is clear:** Châtellerault (15 of 18), Saumur (15 of 23), Senlis (9 of 9), Lillebonne (8 of 14), Châteaubriant (7 of 7), Hazebrouck (7 of 10), Martigues (9 of 12), Fourmies (6 of 6), Nyons (5 of 9), Saint-Gervais-les-Bains (5 of 8), Wormhout (5 of 5), Lodève (5 of 7), Le Mée-sur-Seine (4 of 4), Gisors (4 of 4), Pontarlier (4 of 8), Templeuve-en-Pévèle (4 of 4), Dinard (3 of 5), Sisteron (3 of 4), Saint-Sauveur (3 of 3), Orchies (3 of 3), Saint-Amand-les-Eaux (3 of 8), Saint-Flour (3 of 3), Clermont (3 of 9), Gien (3 of 4). The companies are in `towns-for-the-card.txt`, all 353 places in `missing/france.tsv`.
+
+**For the note on the card** (list of 31 towns, `ideas/astro-physics.md`, 29):
+- **37 towns to add**, in the same form: 12 in Germany (Delmenhorst is on the list already), 24 in France, 1 in Finland: `towns-for-the-card.txt`.
+- **11 can go** with the newest timetables: Nîmes, Valence, Valenciennes, Belfort, Montbéliard, Douai, Arras and Compiègne now have 9,000 to 34,000 bus departures of ours around the middle, Telford, Tamworth and Ipswich 12,000 to 32,000. In Compiègne 4 regional lines of 16 are still missing.
+
+**How far to trust it.** None of the lines was looked up at the company. A line on the map may have ended, been renumbered or moved, or run only in summer or in the ski season (Saint-Gervais, Les Gets, Morzine). Dunkerque, Kladno and Lerwick were taken off the list for that reason: many buses of ours run there. A line that runs once a day counts as served, so towns with too few trips are not found. For Denmark, Norway and Ireland a silent map proves nothing.
+
+Program: `trials/lines-on-the-open-map/`. Map data © OpenStreetMap contributors, ODbL; the lists are under the ODbL too.
