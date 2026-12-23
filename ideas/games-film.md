@@ -12,6 +12,7 @@ Working note, 23 December 2026. `SPEC.md` ranks above it. Nothing here is on the
 | 8 | **Kept winners:** look only at the walks that were best for an earlier place | method | found once and stored: 58% of the walks, 99.98% right in the mean of the day, **but single hours up to 4 hours too long, unnoticed**; not used for the published lists, at most for a first quick picture |
 | 9 | **Several old pictures, and in every area the one that fits** | method | one new place with 0.7% of the tiles: 97% right instead of 95% |
 | 10 | **Find the places where the old picture is no longer true,** and work out only those exactly | method | of the times more than an hour off, 79 to 95% are gone after 20% of the areas (chosen at random: about 20%); a rest stays |
+| 11 | Which colour a hexagon shows when zoomed out | check | today's mean is within 0.2 to 4 points of the best any rule can reach: keep it |
 | 4 | **Who holds the memory** | measurement | not our tiles: the street map's library fills up to a level and stays there |
 | 5 | A coarse picture of everything, always held | method | works, but adds nothing once idea 2 is there |
 | 6 | Swap the picture while it moves | inspiration | not tested with people |
@@ -233,6 +234,33 @@ The doubt of an area is the larger of two numbers: how much the 8 old pictures d
 | best possible for colours | 7 / 3% | 11 / 11% | 23 / 13% | 21 / 26% |
 
 So the rule of idea 3 stays the right one for colours. The second exact tile per area improves it by only 2 to 5 points, which hardly pays for its cost. For large errors, doubt alone is far better. Right colours soon and large errors gone soon are two different aims; for a coloured map the first counts.
+
+**In seconds** (`order-seconds.c`; the real engine on the computer, one core, all 1.6 million tiles, mean of the day, three places, both directions, 8 old pictures):
+
+| | 95% right | 99% right | all exact |
+|---|---|---|---|
+| every tile in turn, as now | 0.31 to 0.40 s | 0.32 to 0.42 s | **0.33 to 0.43 s** |
+| first picture, then in turn | **0.10 to 0.12 s** | 0.32 to 0.38 s | 0.44 to 0.54 s |
+| first picture, then most doubtful first | 0.12 to 0.14 s | **0.20 to 0.29 s** | 0.50 to 0.66 s |
+
+The first picture is 97.7 to 98.2% right after 0.10 to 0.14 s. But the search before it takes 1.1 to 1.9 s, so for one place a good picture comes about 0.2 to 0.3 s sooner out of 1.4 to 2.4 s, and the exact one 0.1 to 0.2 s later. For a single hour (17 h) the doubtful-first order gains nothing. **Not worth building for one place.** For long lists the figures of idea 1 hold (several places coarse, no exact step for each).
+
+**Fewer hours instead** (`few-hours.py`): work out only 4 of the 16 hours and take the rest from old pictures. Only 79 to 90% right, with 8 hours 91 to 95%. Dropped; the session on physics has a better version with fitted weights (92% from 4 hours).
+
+## 11. Which colour a hexagon shows when zoomed out (games; a check)
+
+**The principle.** Games prepare small versions of every picture for the distance, and it matters whether one averages first and colours then, or the other way round.
+
+**Here.** Zoomed out, a hexagon shows the mean of its tiles, weighted by residents, and "no connection" counts as 24 hours. Could a few cut-off residents spoil the colour? Share of residents who see the colour of their own tile, four places, both directions (`zoomed-colour.py`):
+
+| Hexagons | mean, as now | median | most common colour (the best possible) |
+|---|---|---|---|
+| resolution 7, mean of the day | 94.3 / 93.9% | 94.6 / 94.2% | 94.6 / 94.2% |
+| resolution 6, mean of the day | 88.4 / 88.1% | 89.0 / 88.5% | 89.0 / 88.5% |
+| resolution 5, mean of the day | 78.6 / 79.0% | 79.5 / 79.7% | 79.6 / 79.8% |
+| resolution 5, 20 h | 77.4 / 75.6% | 80.5 / 79.0% | 81.3 / 79.6% |
+
+Only single evening and night hours at the coarsest level gain 2 to 4 points, and there the median is a little more often two steps off. **The mean can stay.** What does count is the size of the hexagons: one level finer brings 6 to 10 points in the mean of the day, far more than any rule.
 
 ## Reading: what is read and what is open
 
