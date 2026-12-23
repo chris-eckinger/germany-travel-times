@@ -8,7 +8,7 @@ Files that serve the same area belong in one call: a successor may stand in anot
   - its stops lose their buses: at least half of its calls have no replacement in January by any line (--all lists the others too).
 "Line" is a route of the file; parts of a route that share no stop (line 1 of ten towns under one route) count separately.
 "lost" compares all calls at a place (squares of about 200 m) in the December week with the fullest January week, and gives the share of the line's calls
-that is missing. Marks: "new in December": began after 24 November although the file goes back further, perhaps a Christmas service;
+that is missing. "nothing within 500 m": places where no line of these files stops within 500 m in January; the most serious gaps. Marks: "new in December": began after 24 November although the file goes back further, perhaps a Christmas service;
 "in place of trains": the name looks like a replacement service. Both usually must NOT be carried on.
 The list is a question, not an answer: look at the operator's page before a line is carried on. It does not see lines that keep a few trips
 (prep/thinned_lines.py does), nor trips given only as a frequency beyond the first one (frequencies.txt; said when present).
@@ -117,13 +117,17 @@ def main(paths, everything):
         con.execute("CREATE TABLE trip_part AS SELECT DISTINCT trip_id, part FROM calls JOIN part USING(route_id, y, x)")
         con.execute(f"""CREATE TABLE gone AS SELECT part, any_value(route_id) AS route_id, count(*) FILTER (december > 0) AS trips, sum(december) AS runs, min(first) AS first, max(last) AS last
                         FROM trip_part JOIN t USING(trip_id) GROUP BY part HAVING max(last) <= DATE '{LAST}' AND sum(december) > 0""")
-        con.execute("CREATE TABLE at_place AS SELECT y, x, sum(n * december) AS december, sum(n * january) AS january FROM calls JOIN t USING(trip_id) GROUP BY y, x")
         con.execute("""CREATE TABLE gone_calls AS SELECT part, y, x, any_value(stop_name) AS stop_name, any_value(lat) AS lat, any_value(lon) AS lon, sum(n * december) AS n FROM calls JOIN trip_part USING(trip_id) JOIN gone USING(part) JOIN t USING(trip_id) GROUP BY part, y, x""")
+        con.execute("CREATE TABLE at_place AS SELECT y, x, sum(n * december) AS december, sum(n * january) AS january, avg(lat) AS lat, avg(lon) AS lon FROM calls JOIN t USING(trip_id) GROUP BY y, x")
+        # places of the ended lines with no January service within 500 m (looked for in the squares around; squares are about 200 m)
+        con.execute("""CREATE TABLE alone AS WITH g AS (SELECT DISTINCT a.y, a.x, a.lat, a.lon FROM at_place a JOIN gone_calls USING(y, x)), around AS (SELECT * FROM range(-3, 4) dy(dy), range(-4, 5) dx(dx))
+                       SELECT y, x FROM g EXCEPT SELECT g.y, g.x FROM g, around JOIN at_place b ON b.y = g.y + dy AND b.x = g.x + dx
+                       WHERE b.january > 0 AND sqrt(((b.lat - g.lat) * 111200) ** 2 + ((b.lon - g.lon) * 111200 * cos(radians(g.lat))) ** 2) <= 500""")
         found = con.execute("""WITH g AS (SELECT y, x, sum(n) AS n FROM gone_calls GROUP BY y, x),
               s AS (SELECT y, x, least(1, greatest(0, (december - january) / nullif(g.n, 0))) AS lost, january FROM at_place JOIN g USING(y, x))
               SELECT coalesce(agency_name, '(no name)'), coalesce(nullif(route_short_name, ''), route_long_name, '?'), coalesce(route_type, ''), trips, runs, count(*) AS stops, count(*) FILTER (s.january = 0) AS empty,
-                     sum(c.n * lost) / nullif(sum(c.n), 0) AS share, first, last, arg_max(stop_name, c.n), arg_max(lat, c.n), arg_max(lon, c.n), split_part(gone.route_id, ':', 1)
-              FROM gone JOIN gone_calls c USING(part) JOIN s USING(y, x) JOIN routes USING(route_id) LEFT JOIN (SELECT agency_id, any_value(agency_name) AS agency_name FROM agency GROUP BY agency_id) a ON a.agency_id = routes.agency_id
+                     sum(c.n * lost) / nullif(sum(c.n), 0) AS share, first, last, arg_max(stop_name, c.n), arg_max(lat, c.n), arg_max(lon, c.n), split_part(gone.route_id, ':', 1), count(alone.y)
+              FROM gone JOIN gone_calls c USING(part) JOIN s USING(y, x) LEFT JOIN alone ON alone.y = c.y AND alone.x = c.x JOIN routes USING(route_id) LEFT JOIN (SELECT agency_id, any_value(agency_name) AS agency_name FROM agency GROUP BY agency_id) a ON a.agency_id = routes.agency_id
               GROUP BY ALL ORDER BY runs DESC""").fetchall()
         single = {str(i): r[0] for i in range(len(paths)) for r in con.execute(f"SELECT any_value(agency_name) FROM agency WHERE agency_name IS NOT NULL AND (agency_id LIKE '{i}:%' OR agency_id IS NULL) HAVING count(*) = 1").fetchall()}
         starts = {str(i): min((min(d) for s, d in days.items() if s.startswith(f"{i}:")), default=NEW) for i in range(len(paths))}
@@ -137,10 +141,10 @@ def main(paths, everything):
         print(f"compared: 14 to 20 December with {JANUARY[week][0]} to {JANUARY[week][1]}")
         print(f"{len(shown)} lines end without a successor, {sum(r[4] for r in shown):.0f} trips in that week, at {len(companies)} companies; {replaced} more end and are replaced")
         for name, lines in sorted(companies.items(), key=lambda v: -sum(r[4] for r in v[1])):
-            print(f"\n{name}: {len(lines)} lines, {sum(r[4] for r in lines):.0f} trips in the week, {sum(r[6] for r in lines)} places without any trip in January")
-            for _, line, kind, trips, runs, stops, empty, share, first, last, stop, y, x, file in lines:
+            print(f"\n{name}: {len(lines)} lines, {sum(r[4] for r in lines):.0f} trips in the week, {sum(r[6] for r in lines)} places without any trip in January, {sum(r[14] for r in lines)} with nothing within 500 m")
+            for _, line, kind, trips, runs, stops, empty, share, first, last, stop, y, x, file, alone in lines:
                 marks = (["new in December"] if first > NEW and starts[file] <= NEW - datetime.timedelta(14) else []) + (["in place of trains"] if any(w in line.upper() for w in ("SEV", "BUS TIL TOG", "ERSATZ", "RAIL REPLACEMENT", "NAD")) else [])
-                print(f"  {line[:40]} (type {kind}): {runs:.0f} trips a week, {stops} places, {empty} of them empty in January, lost {share or 0:.0%}, last day {last}; most calls at {stop} {y:.3f},{x:.3f}" + (f"  [{', '.join(marks)}]" if marks else ""))
+                print(f"  {line[:40]} (type {kind}): {runs:.0f} trips a week, {stops} places, {empty} of them empty in January, {alone} with nothing within 500 m, lost {share or 0:.0%}, last day {last}; most calls at {stop} {y:.3f},{x:.3f}" + (f"  [{', '.join(marks)}]" if marks else ""))
 
 
 if __name__ == "__main__":

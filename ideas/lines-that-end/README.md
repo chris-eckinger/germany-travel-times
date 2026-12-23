@@ -6,6 +6,8 @@ Many companies enter their timetable only up to New Year. Their lines are then m
 
 **What it lists:** lines that run in the week of 14 to 20 December, have no trip after 6 January, and whose stops lose at least half of the line's calls in January. If another line serves the same stops as often as before, the line counts as replaced. Files of one area belong in one call, because the successor may stand in another file.
 
+**Where to start:** the count "with nothing within 500 m" gives the places where no line of the given files stops nearby in January. A line that ends beside another stop is a smaller loss. (Taken over from the search made for Finland.)
+
 **What to do with the list:** it is a question, not an answer. Look at the operator's page before a line is carried on.
 - "new in December" is often a Christmas service, "in place of trains" a replacement for works. Usually leave both out.
 - Carry on an ordinary week's timetable, not the days from 21 December on, which can be the Christmas timetable.
@@ -13,4 +15,4 @@ Many companies enter their timetable only up to New Year. Their lines are then m
 
 **What it does not see:** lines that keep a few trips (`prep/thinned_lines.py` does), other formats than GTFS, and the true number of trips where a file gives only a frequency. A replacement is judged by the number of calls at a place, not by where the buses go.
 
-**Tests on 23 December 2026:** a made-up timetable with nine lines gave the expected answer for each. Four French files known to end at New Year were found (La Ciotat, Nord Bassin, Côtes d'Armor, the Grenoble cable car: 73 lines, 5,992 trips a week); two files that go on gave none. A made-up file of 1.5 million trips took one minute and 6.3 GB of memory.
+**Tests on 23 December 2026:** a made-up timetable with nine lines gave the expected answer for each. Four French files known to end at New Year were found (La Ciotat, Nord Bassin, Côtes d'Armor, the Grenoble cable car: 73 lines, 5,992 trips a week); two files that go on gave none. The count "with nothing within 500 m" was compared with a separate calculation on 247 random places: 137 against 138 (distances are taken between squares of about 200 m, so borderline places can fall either way). A made-up file of 1.5 million trips took a little over a minute and about 6 GB of memory.
