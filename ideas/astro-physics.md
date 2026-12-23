@@ -1141,6 +1141,8 @@ The middle of large towns comes out too bright; that does not matter here. Known
 
 ## What did not help
 
+- **Travel time as a landscape** (idea 37, shaded relief as on maps of Mars). Minutes as height, light from the north-north-west, which is read more surely than north-west ([Biland and Çöltekin 2017](https://doi.org/10.1080/15230406.2016.1185647), search summary only), nine steps of light per colour. Tried on the page at three zooms from Frankfurt. With mild light the colours look smudged and are harder to match with the legend. With strong light and no colours there is relief, but no valleys along the railways: one sees hills where there are none, on a map where people expect real ones. Dropped.
+- **Four thoughts that others already had**, found by looking before building: how long one can stay and the last trip home (`living-navigation.md`, 9, 21 and 27), places surprisingly near for their distance (`living-navigation.md`, `medical-imaging.md` 5l), how many people one can reach (`medical-imaging.md`, `fair-division.md`), whose area a tile belongs to (28 here).
 - **Stop where all is settled.** A particle detector throws an event away as soon as nothing more can come of it. Here a ride can change nothing once its passengers already have the latest departure that counts. That is true for 36, 28 and 37% of the rides (3 places), and for 9 of 10 rides after 38 hours. A one-line check gave the same values but no measurable gain in time. A gain would need whole regions that stop at once. Not built.
 - **Tolerance that grows with distance.** Dropping connections that are better by less than 4% of the travel time removed only 7% of the pairs. The connections differ by more than that.
 - **Noise before rounding.** It keeps averages true in faint sky images. Our values are not noisy at that scale.
@@ -1245,6 +1247,9 @@ The middle of large towns comes out too bright; that does not matter here. Known
 | Edge of a cluster (steepest slope, "splashback") | 15 found, summaries only | not tried: for homes "A step to the side" (`ideas/living-navigation.md`, section 22) was already dropped |
 | Region of interest, data scouting | [ATLAS trigger 2026](https://arxiv.org/abs/2603.13409) (full text); 26 more found, summaries only, among them [the start of scouting at CMS](https://arxiv.org/abs/1708.06925) | idea 35; we do it already |
 | Light pollution | [Light atlas 2016](https://arxiv.org/abs/1609.01041) and [Bará and others 2021](https://arxiv.org/abs/2109.05310) (full text, except some pages); Walker 1977 (search summary); 17 more found, summaries only | idea 36 |
+| Shaded relief | 13 found on arXiv and a web search, summaries only | idea 37, dropped |
+| A colour scale that keeps its order in black and white | [Green 2011](https://arxiv.org/abs/1108.5083) (full text) | nothing tried: the colours of the map are settled |
+| Deviations from the expansion of space | 15 found, summaries only | the same thought is on other branches |
 | Planning a whole sky survey | [robostrategy 2025](https://arxiv.org/abs/2505.21328) (full text, except some pages) | nothing tried. Their own lesson: planning everything at once made each change slow; smaller independent parts would have been better |
 | Arrival times in gravitational lenses | 15 found, summaries only | nothing tried |
 | Screens in the dark | [Rempel and others](https://web.uvic.ca/~agrempel/night_display.pdf) and [While and Sarvghad 2024](https://arxiv.org/abs/2409.10841) (both full text); a 2023 study of light and dark web maps by day and night was found, but its page showed no text | idea 33 |
