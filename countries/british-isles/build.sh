@@ -38,7 +38,7 @@ for step in $steps; do
       python3 -I prep/prepare_country.py "$country" "$feed"
       python3 -I $here/remove_copies.py "$feed"
       # stops in the wrong place or at an impossible time: Ireland's from a list, Great Britain's by a rule
-      if [ "$country" = ireland ]; then python3 -I prep/repair_stops.py "$feed" countries/ireland-repairs.json; else python3 -I $here/spread_times.py "$feed"; fi
+      python3 -I prep/repair_stops.py "$feed" "countries/$country-repairs.json"; [ "$country" = ireland ] || python3 -I $here/spread_times.py "$feed"
       python3 -I $here/write_timetable.py "$feed" "$built/timetable.zip" $zone "$publisher" $address
       $here/service_days.sh "$country" "$feed" "$built"
       if [ "$country" = great-britain ]; then      # trips on demand that list a whole area

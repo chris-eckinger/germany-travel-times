@@ -69,7 +69,7 @@ The published times are local time (`agency_timezone` says Europe/London, the sa
 - 180 random trips for each kind of day (60 from each file), 720 in all, compared call by call with the published files by a separate reader (`countries/british-isles/check_trips.py`): station, arrival, departure and day of operation agree in all 720. (Before the repairs named below.)
 - Walking tables: `walking/check_tables.py` finds no problem; an independent search on 60 random tiles gives the same 448 entries, no mismatch.
 - Every service day fits its trip facts and the station numbers; the border strip unpacks again (2,266,238 nodes).
-- **Wrong stops and impossible times:** `countries/ireland-repairs.json` corrects or leaves out 17 of them, on about 40 trips (`prep/repair_stops.py`), each with its reason. St Fanchea's College (Enniskillen), 77 km from its place in the source, and Tamlaght Road End keep their station numbers but nothing stops there any more. `checks/wrong_stations_live.py` then ends with 0 open and unexplained.
+- **Wrong stops and impossible times:** `countries/ireland-repairs.json` corrects or leaves out 18 of them, on about 40 trips (`prep/repair_stops.py`), each with its reason. St Fanchea's College (Enniskillen), 77 km from its place in the source, and Tamlaght Road End keep their station numbers but nothing stops there any more. `checks/wrong_stations_live.py` then ends with 0 open and unexplained.
 - Not checked: against a journey planner; whether single published times are right.
 
 ## Files

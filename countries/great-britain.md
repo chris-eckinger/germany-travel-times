@@ -118,6 +118,8 @@ Some bus operators give all stops between two timed points the time of one of th
 - Trips on a weekday and Sunday, without trains: London 123,630 / 96,701; Birmingham 30,625 / 10,917; Manchester 17,327 / 8,673; Leeds and Bradford 12,073 / 4,219; Tyneside 10,098 / 5,781; Glasgow 8,910 / 4,881; Edinburgh 7,037 / 4,875; Cardiff 2,851 / 1,231; Cornwall 2,475 / 846; Highlands 1,628 / 477; Mid Wales 701 / 195.
 - Not checked: against a journey planner; on a real phone; whether the change times by station size fit British stations.
 
+**Stops in the wrong place:** `countries/great-britain-repairs.json` leaves out three stops on their wrong lines (two in Corby, one in Willaston), each with its reason; 67 trips on the weekday. The buses still run through.
+
 ## Joining with Ireland
 
 Made with `link_pair.sh`, command in `LINKS.md` under "Across the sea". The result is in `country-data/great-britain/link-ireland/` and belongs to exactly these service days of both countries (`built-for.json`). The country that stands later in `countries.json` holds the link.
