@@ -1873,7 +1873,7 @@ async function start() {
       // The coarse preview that follows the tiles in view changes nothing in view: it is taken in without painting.
       if (!combining && (!tileValues || calculations.openCount() <= 1)) showValues(Boolean(tileValues) && calculations.state.partialAfterView);
     }
-  }, countries, engineAhead);
+  }, countries, engineAhead, () => trialChoice("engines"));
   calculations.setFirstTilesSource(tilesToDoFirst);
   loadingText = ""; loadingShare = null; renderStartNote(); markFineBusy(false);
   setUpLists(); renderSwitches(); renderDayparts(); renderPlaces(); renderLists(); renderMarkers(); renderCalculations(); renderStoredNote(); renderStatus(); renderCountries();

@@ -4,7 +4,8 @@ const element = (id) => document.getElementById(id), pause = (milliseconds) => n
 globalThis.testCacheName = settings.dataCacheName;
 const POINTS = [["Berlin", 52.525, 13.369], ["Cologne", 50.943, 6.959], ["Munich", 48.140, 11.558]];
 // The yardstick stays the same for good: the page as it was on 23 December 2026 at 08:07 UTC, when the goal was set (folder reference), with Germany alone.
-const VISITS = [["yardstick, first", "reference", 1], ["yardstick", "reference", 1], ["all countries, first", "on", 1], ["all countries", "on", 1], ["yardstick, 3 places", "reference", 3], ["all countries, 3 places", "on", 3]];
+const VISITS = [["yardstick, first", "reference", 1], ["yardstick", "reference", 1], ["all countries, first", "on", 1], ["all countries", "on", 1], ["yardstick, 3 places", "reference", 3], ["all countries, 3 places", "on", 3],
+  ["3 places, one engine each", "on&engines=place", 3], ["3 places, one engine each at once", "on&engines=together", 3]];
 function deviceText() {
   const agent = navigator.userAgent, system = (agent.match(/iPhone|iPad|Android [\d.]+|Mac OS X|Windows|Linux/) || ["?"])[0], browser = (agent.match(/(?:Edg|OPR|SamsungBrowser|FxiOS|Firefox|CriOS|Chrome|Version)\/\d+(\.\d+)?/) || ["?"])[0];
   return `${system} ${browser}, ${navigator.hardwareConcurrency || "?"} cores, ${navigator.deviceMemory ? navigator.deviceMemory + " GB or more, " : ""}${innerWidth}x${innerHeight}`;
@@ -34,7 +35,7 @@ element("go").onclick = async () => {
   element("go").hidden = true; element("line").hidden = true;
   let awake = null, hidden = false; try { awake = await navigator.wakeLock.request("screen"); } catch { /* not every browser */ }
   document.addEventListener("visibilitychange", () => { if (document.hidden) hidden = true; });
-  const parts = ["A2", new Date().toISOString().slice(0, 16), deviceText()];
+  const parts = ["A3", new Date().toISOString().slice(0, 16), deviceText()];
   for (const [at, [name, everywhere, placeCount]] of VISITS.entries()) {
     element("text").textContent = `${at + 1} of ${VISITS.length}: ${name}…`;
     try { parts.push(`${name}: ${await visit(everywhere, placeCount)}`); } catch (error) { parts.push(`${name} FAILED: ${String((error && error.message) || error).slice(0, 90)}`); }
