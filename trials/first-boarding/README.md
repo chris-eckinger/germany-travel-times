@@ -53,7 +53,17 @@ Checked with 17 countries:
 | `lost_departure.c` and `lost_minute.c` | both right (they call the parts of the engine without a search, so `merge_apart();` has to be added before the answer is asked) |
 | `trials/rules/rules.mjs` of claude/ideas-genetics-search, Germany, weekday, 12 places | seeds 1 and 2: passed. Today's engine breaks a rule with seed 2 |
 
-**Still to do:** time in WebAssembly, the rules with 200 x 200 stations (`PAIRS=200`), more seeds, building the page's tile engine (`tiles.c`) with it. `trace.patch` was not tried.
+**The page's tile engine** (`prototype/tiles.c`) builds with it and gives the values of the search's own step: 2 places, both directions, none of 155 million values differ (`tiles_same.mjs`).
+
+**Time in WebAssembly: a few percent.** The machine was uneven (the same search took up to four times as long), so the fastest run of each question counts:
+
+| Search, weekday | Today | With the patch | Runs |
+|---|---|---|---|
+| Whole network, to the place, 4 places | 1.73 to 2.04 s | 1.77 to 2.23 s (2 to 9% more) | 7 each |
+| Whole network, from the place, 4 places | 1.15 to 1.36 s | 1.19 to 1.42 s (3 to 6% more) | 7 each |
+| By regions, 17 countries, 5 places, both directions | 1.25 to 2.09 s | 1.28 to 2.01 s (1% more on average, from 5% less to 7% more) | 4 each |
+
+**Not tested:** the rules with 200 x 200 stations (`PAIRS=200`), more seeds, browsers, phones, `trace.patch`.
 
 `compare.c` writes the values of one engine to a file, so that two can be compared; its first line says how.
 
