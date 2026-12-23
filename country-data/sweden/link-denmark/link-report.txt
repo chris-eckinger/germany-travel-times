@@ -862,6 +862,9 @@ the same station in both countries: 74
      5 m  Nykøbing Falster St. (Banegårdspladsen)  =  Nyköbing (Falster) Banegården  (name and place)
      2 m  Odense St.  =  Odense  (6 trips in common)
      2 m  Bergåsa St.  =  Bergåsa station  (135 trips in common)
+  2.1 km from the stop of that name in sweden, no walks estimated: Landskrona St.
+
+stops inside the other country without a partner there, with own stops of that country near them: 3
 
 == weekday: stays although the other file has it too, because a ride inside its own country would be lost: 0
 

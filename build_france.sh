@@ -31,7 +31,7 @@ for step in ${*:-download graph tiles timetable days walking check pack}; do
       python3 -I prep/france_merge.py "$work/feeds" "$data/raw/feeds/index.json" countries/france-sources.json "$own/work" "$own/timetable.zip" "$version" "$work/platforms.json"
       python3 -I prep/prepare_country.py france "$own/work/feed.duckdb" ;;
     days)        # all trips of a kind of day stand on one date in the joined timetable, whatever date their file gave
-      python3 -I prep/select_service_days.py "$own/work/feed.duckdb" "$own/work/tmp" weekday=20270107 friday=20270108 saturday=20270109 sunday=20270110
+      EVEN_PACE=yes python3 -I prep/select_service_days.py "$own/work/feed.duckdb" "$own/work/tmp" weekday=20270107 friday=20270108 saturday=20270109 sunday=20270110
       # stations keep the numbers of the version before, so that walks still fit; without one they are numbered anew
       python3 -I prep/build_stations.py "$own/work/feed.duckdb" "$own/work/tmp" "$own/built" $([ ! -e "$own/built/station-ids.txt" ] || echo "$own/built/station-ids.txt")
       python3 -I prep/build_change_times.py "$own/timetable.zip" "$own/work/feed.duckdb" "$own/built/change-times.bin"

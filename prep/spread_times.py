@@ -17,6 +17,8 @@ def spread(arrives, leaves, kilometres):
     fixed = [0] + [index for index in range(1, len(arrives)) if arrives[index] > leaves[index - 1]]
     new_arrives, new_leaves = list(arrives), list(leaves)
     total, seconds = sum(kilometres[:fixed[-1]]), arrives[fixed[-1]] - leaves[0]
+    if not total:                                           # every call at one minute, or all at one place: nothing says how long the way takes
+        return new_arrives, new_leaves
     for number, start in enumerate(fixed):
         last = number + 1 == len(fixed)
         end = len(arrives) if last else fixed[number + 1]

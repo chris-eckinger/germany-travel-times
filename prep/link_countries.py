@@ -32,6 +32,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import duckdb
 import numpy as np
 
+from apart_walks import add_apart_walks, estimated_seconds
 from container import content_hash, read_container, write_container
 from country_outlines import mark_countries
 from country_settings import country_settings
@@ -182,7 +183,12 @@ def metres_between(a, b):
 def words(name):
     plain = unicodedata.normalize("NFKD", name.lower().replace("ß", "ss")).encode("ascii", "ignore").decode()
     plain = re.sub(r"strasse\b|str\b", "str", re.sub(r"[^a-z0-9]+", " ", plain))
-    return [word for word in plain.split() if word not in ("bahnhof", "bf", "hbf", "hauptbahnhof", "gare", "station", "bus", "zob", "st", "lux", "luxembourg", "luxemburg", "nl", "dk", "f", "be")]
+    return [word for word in plain.split() if word not in ("bahnhof", "bf", "hbf", "hauptbahnhof", "gare", "station", "stasjon", "bus", "zob", "st", "lux", "luxembourg", "luxemburg", "nl", "dk", "f", "be")]
+
+
+def bus_words(name):
+    """The words of a bus stop's name without those for a bus station."""
+    return sorted(word for word in words(name) if word not in ("busstation", "bussterminal", "busstasjon", "bussstasjon"))
 
 
 def contained(a, b):
@@ -238,6 +244,8 @@ for station, pairs in close.items():
     for metres, code in pairs:
         both_trains = FIRST.train[station] and SECOND.train[-code - 1]
         alike = similar(FIRST.names[station], SECOND.names[-code - 1])
+        if not FIRST.train[station] and not SECOND.train[-code - 1] and bus_words(FIRST.names[station]) == bus_words(SECOND.names[-code - 1]):
+            alike = True                                    # Narvik busstation and Narvik bussterminal
         if FIRST.train[station] != SECOND.train[-code - 1] and sorted(words(FIRST.names[station])) != sorted(words(SECOND.names[-code - 1])):
             alike = False                                   # a railway station and a bus stop in the same street
         if metres <= SAME_STATION_METRES and (alike or both_trains) or metres <= SAME_TRAIN_STATION_METRES and alike and both_trains:
@@ -806,12 +814,64 @@ for (station, code), count in evidence_of_all_days.items():
             candidates.append((not both_trains, metres, station, code, f"{count} trips in common"))
         else:                               # two stops one after the other, served within SAME_EVENT_SECONDS; the footpath between them stays
             report(f"  {metres:.0f} m apart with other names, kept as two stations: {FIRST.names[station]} | {SECOND.names[-code - 1]} ({count} trips in common)")
+
+
+def kept_apart_there():
+    """Pairs of a bus stop and a train station in a third country that must not become one: the first country's link with that country has them a walk
+    apart. Through the second country's number they would be one after all: the coach stops beside Malmö C and Helsingborg C in the German file took the
+    long change of the station, and the trains at Copenhagen Airport left from the coach stop 474 m away.
+    Known only for third countries whose links with both are there already. Returns the pairs with the seconds of the walk between them: with the third
+    country switched off nothing else would hold that walk, and a change from the coach to the train would be lost."""
+    data, apart = os.path.dirname(os.path.normpath(output_folder)), {}
+    data = os.path.dirname(data)
+    for third in (entry.partition("=")[0] for entry in outlines.split(",")):
+        tables = {}
+        for country in (first, second):
+            for one, other in ((third, country), (country, third)):
+                folder = f"{data}/{other}/link-{one}"
+                if third not in (first, second) and all(os.path.exists(f"{folder}/link-{name}.bin") for name in ("stations", "footpaths")):
+                    tables[country] = (one == third, read_container(f"{folder}/link-stations.bin")[1], read_container(f"{folder}/link-footpaths.bin")[1])
+        if len(tables) < 2:
+            continue
+        is_first, stations, paths = tables[first]
+        trains_there = read_container(f"{data}/built/native/stations.raw.bin" if third == "germany" else f"{data}/{third}/built/stations.raw.bin")[1]["train_station"]
+        third_of = lambda table, is_first: zip(table["same_second"].tolist(), table["same_first"].tolist()) if is_first else zip(table["same_first"].tolist(), table["same_second"].tolist())
+        one_there = set(third_of(stations, is_first))
+        partners, walks = collections.defaultdict(set), collections.defaultdict(dict)
+        for own, there in one_there:
+            partners[own].add(there)
+
+        def numbers_of(code):
+            """The station's number in the first country, or None, and its numbers in the third."""
+            of_first_of_link, station = code >= 0, code if code >= 0 else -code - 1
+            return (None, {station}) if of_first_of_link == is_first else (station, partners[station])
+        for start, end, seconds in zip(paths["source"].tolist(), paths["target"].tolist(), paths["seconds"].tolist()):
+            for (own, _), (_, there) in ((numbers_of(start), numbers_of(end)), (numbers_of(end), numbers_of(start))):
+                if own is not None:
+                    for number in there:
+                        walks[own][number] = min(seconds, walks[own].get(number, seconds))
+        second_is, second_stations, _ = tables[second]
+        numbers_there = collections.defaultdict(set)
+        for own, there in third_of(second_stations, second_is):
+            numbers_there[own].add(there)
+        for _, _, station, code, _ in candidates:
+            if not FIRST.train[station] and FIRST.where[station] == SECOND.where[-code - 1] == third:
+                found = [walks[station][there] for there in numbers_there[-code - 1] if trains_there[there] and there in walks[station] and (station, there) not in one_there]
+                if found:
+                    apart[station, code] = min(found)
+    return apart
+
+
+apart = kept_apart_there()
 same, reason = {}, {}
 # A feed may hold one train station twice (Basel Bad Bf, and a second one 60 m away for FlixTrain alone): the one where the same trains stop
 # counts, not the nearest
 trains_in_common = {pair: count for pair, count in evidence_of_all_days.items() if count >= CONFIRMING_TRIPS and FIRST.train[pair[0]] and SECOND.train[-pair[1] - 1]
                     and not border_point(pair[0]) and not border_point(pair[1])}
 for _, metres, station, code, why in sorted(candidates, key=lambda entry: (entry[0], -trains_in_common.get(entry[2:4], 0), *entry[1:])):
+    if (station, code) in apart:
+        report(f"  {metres:.0f} m apart, kept as two stations as in the country they lie in: {FIRST.names[station]} | {name_of(code)}")
+        continue
     # each station of the second country gets one of the first; two of the second may be one of the first (platforms of one station)
     # But never two train stations that go by different names there and that no trip confirms: Stockholm Centralstation (20 minutes for a change) and the
     # commuter trains' Stockholm City (9) are not one station because the Danish file has a single "Stockholm C" nearby.
@@ -826,8 +886,34 @@ for code, station in sorted(same.items(), key=lambda pair: -reason[pair[0]][0]):
     metres, why = reason[code]
     report(f"  {metres:4.0f} m  {FIRST.names[station]}  =  {SECOND.names[-code - 1]}  ({why})")
 codes = np.array(sorted(-code - 1 for code in same), dtype="<i4")
+near = []                                   # estimated walks for stops inside the other country, see apart_walks.py: (code, code of that country's stop, seconds)
+for own, other, country, code_of, code_of_other in ((FIRST, SECOND, second, lambda station: station, lambda station: same.get(-station - 1, -station - 1)),
+                                                    (SECOND, FIRST, first, lambda station: -station - 1, lambda station: station),
+                                                    # both in a country without a file of its own: nobody else knows a way from Lodz bus station to Lodz Fabryczna
+                                                    (FIRST, SECOND, "", lambda station: station, lambda station: same.get(-station - 1, -station - 1))):
+    there, at_home = np.flatnonzero(np.asarray(own.where) == country), np.flatnonzero(np.asarray(other.where) == country)
+    paired = set(same) | set(same.values())
+    for station in there.tolist():
+        if code_of(station) not in paired:
+            seconds = estimated_seconds(own.latitude[station], own.longitude[station], other.latitude[at_home], other.longitude[at_home])
+            if not np.isfinite(seconds).any():
+                continue
+            # A file may place a stop wrongly: Hamburg Airport stands in Norderstedt in the Swedish one. Where the country has a stop of that name
+            # elsewhere and none within SAME_NAME_METRES, the position is not trusted.
+            alike = [at for at in at_home.tolist() if contained(own.names[station], other.names[at])]
+            if alike:
+                metres = 111195 * np.hypot(other.latitude[alike] - own.latitude[station], (other.longitude[alike] - own.longitude[station]) * np.cos(np.radians(own.latitude[station])))
+                if metres.min() > SAME_NAME_METRES:
+                    report(f"  {metres.min() / 1000:.1f} km from the stop of that name{' in ' + country if country else ''}, no walks estimated: {own.names[station]}")
+                    continue
+            near += [(code_of(station), code_of_other(int(at_home[at])), int(seconds[at])) for at in np.flatnonzero(np.isfinite(seconds)).tolist()]
+report(f"\nstops without a partner, inside the other country or in one without a file, with stops of the other file near them: {len({row[0] for row in near}):,}")
 write_container(f"{output_folder}/link-stations.bin", "link-stations", {
-    "same_second": codes, "same_first": np.array([same[-int(code) - 1] for code in codes], dtype="<i4")}, True)
+    "same_second": codes, "same_first": np.array([same[-int(code) - 1] for code in codes], dtype="<i4"),
+    **({"apart_first": np.array([station for station, _ in apart], dtype="<i4"), "apart_second": np.array([same.get(code, code) for _, code in apart], dtype="<i4"),
+        "apart_seconds": np.array(list(apart.values()), dtype="<u2")} if apart else {}),
+    **({name: np.array([row[at] for row in near], dtype=kind) for at, (name, kind) in enumerate((("near_stop", "<i4"), ("near_other", "<i4"), ("near_seconds", "<u2")))} if near else {})}, True)
+add_apart_walks(output_folder)
 
 canonical = lambda code: same.get(code, code)
 clock = lambda seconds: f"{seconds // 3600}:{seconds % 3600 // 60:02d}"

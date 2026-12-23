@@ -101,6 +101,8 @@ the same station in both countries: 46
      3 m  Rostock Fährhafen (Ferry) Waypoint  =  Rostock Überseehafen  (5 trips in common)
      0 m  Nykøbing Falster  =  Nykøbing Falster  (5 trips in common)
 
+stops inside the other country without a partner there, with own stops of that country near them: 1
+
 == weekday: stays although the other file has it too, because a ride inside its own country would be lost: 2
      1  norway's feed: bus N132 (FlixBus)
      1  norway's feed: bus N613 (FlixBus)

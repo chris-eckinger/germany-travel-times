@@ -163,6 +163,9 @@ the same station in both countries: 62
      0 m  Kassel (Wilhelmshöhe train station)  =  Kassel Wilhelmshöhe  (name and place)
      0 m  Ljubljana bus station  =  Ljubljana bus station  (name and place)
      0 m  Poznan, Bus Station  =  Poznan  (name and place)
+  10.5 km from the stop of that name in germany, no walks estimated: Hamburg Airport
+
+stops inside the other country without a partner there, with own stops of that country near them: 9
 
 == weekday: stays although the other file has it too, because a ride inside its own country would be lost: 6
      2  sweden's feed: bus 613 (Flixbus)

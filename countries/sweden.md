@@ -126,6 +126,7 @@ The links lie finished in `country-data/sweden/link-denmark` and `link-germany`.
 
 - **Denmark:** the Öresund trains are in both files, to the second; 84 of them are joined on a weekday. **Germany:** 7 joined trips on a weekday, 12 to 13 on the other days, all FlixBus. The day train Hamburg - Stockholm (Snälltåget) runs whole.
 - **Kalmar** stands 2.6 km off in the Danish file. `prep/link_countries.py` (`misplaced_end`) allows a last stop to be up to 3 km off when the rest of the trip agrees; without it about 25 trains stayed twice.
+- **Copenhagen Airport** (repaired 23 December): in the link with Germany the train station was one with a coach stop 474 m away, so a change there was too fast when Denmark was off. They are two stops now.
 - **Checked:** no ride inside a country is lost or slower on any of the four days (`checks/countries_lost.py`), and no tile gets slower on the page from København, Hamburg or Malmö.
 - **Still twice, harmless:** a few trains and FlixBus coaches (`checks/countries_doubles.py`).
 - **In neither file:** the ferries Helsingborg - Helsingør, Göteborg - Frederikshavn and from Trelleborg or Malmö to Germany.

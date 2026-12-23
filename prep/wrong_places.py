@@ -13,8 +13,9 @@ a minute, and whole regions look too fast. The rules, in this order:
    its station are reached or left by a jump and the detour is above DETOUR_KM, or the detour is above AREA_KM, is left out: nobody gets on or off there. Otherwise the place is right and the time wrong.
 4. On demand: a trip lists a whole area and is no journey anybody could make as written, if more than half of its rides (at least three) take no
    time (NO_TIME seconds at most: some lists count on by a second), one minute covers more than JUMP_KM, and the way through all stops would need more than LISTED_KMH. The same holds
-   if EVEN_SHARE of its rides (at least EVEN_RIDES) take the same one or two minutes and the way needs more than LISTED_KMH, or if CROWD stops in a row
-   have one and the same second and lie CROWD_KM or more apart (from LARGE_CROWD stops on: LARGE_CROWD_KM). It keeps its first departure
+   if CROWD stops in a row have one and the same second and lie CROWD_KM or more apart (from LARGE_CROWD stops on: LARGE_CROWD_KM), and, only with
+   EVEN_PACE=yes in the environment (France; elsewhere it meets ordinary buses too), if EVEN_SHARE of its rides (at least EVEN_RIDES) take the same
+   one or two minutes and the way needs more than LISTED_KMH. It keeps its first departure
    and drives through its stops at LISTED_DRIVES_KMH, never earlier than written: slightly too long is better than too short, and no place loses its bus.
    Where that takes more than LISTED_LONGEST, the trip is split at the minutes of the timetable: the groups of stops with one minute follow each other
    as long as they fit; the next group starts a trip of its own, at its own minute, and the trip before still drives to its first stop, so that every
@@ -31,6 +32,7 @@ and service_day_trips, named <trip_id>#<number>).
 """
 import collections
 import math
+import os
 import re
 
 PARENT_LIMIT_KM, NEAR_KM = 5, 0.1
@@ -54,6 +56,7 @@ class Places:
         self.stations = stations                                        # {station: (name, latitude, longitude)}
         self.named, self.same_name = collections.defaultdict(set), {}
         self.doubtful = set()                                           # stations that most vehicles reach or leave by a jump
+        self.even_pace = os.environ.get("EVEN_PACE") == "yes"            # rule 4, second form: only where a country asks for it
         self.usual_seconds = {}                                         # {(station, next station): what other trips take}
         for station, (name, _, _) in stations.items():
             for word in words(name):
@@ -93,7 +96,7 @@ def crowded(places, visits):
 def listed(places, visits):
     """Rule 4: whether the trip is a list of stops and no journey."""
     rides = [(b[ARRIVES] - a[LEAVES], places.distance(a[STATION], b[STATION])) for a, b in zip(visits, visits[1:]) if a[STATION] != b[STATION]]
-    if even_pace(rides, visits) or crowded(places, visits):
+    if places.even_pace and even_pace(rides, visits) or crowded(places, visits):
         return True
     if len(rides) < 3 or 2 * sum(ride <= NO_TIME for ride, _ in rides) <= len(rides) or sum(km for _, km in rides) * 3600 <= (visits[-1][ARRIVES] - visits[0][LEAVES]) * LISTED_KMH:
         return False
