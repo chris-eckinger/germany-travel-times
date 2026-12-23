@@ -650,7 +650,7 @@
    ],
    "notes": [
     "The Deutschlandticket does not count in South Tyrol and Trentino.",
-    "The rest of Italy is not on the map yet. Some trains in Trentino are missing."
+    "The rest of Italy and Austria are not on the map yet. Frecciarossa and Italo trains and some trains in Trentino are missing."
    ],
    "platform_counts": {
     "Bologna, Bologna C.le": 14,
@@ -659,7 +659,18 @@
     "San Felice (Segrate), Stazione di Milano Lambrate": 12,
     "Treviglio, Stazione di Treviglio": 9,
     "Verona": 9
-   }
+   },
+   "through_trains": [
+    {
+     "with": "germany",
+     "cut_by_first": true,
+     "station": "^(Kufstein|Brennero/Brenner)$",
+     "line": "^RJ$",
+     "line_there": "^RJ$",
+     "seconds": 720,
+     "source": "https://www.oebb.at/de/reiseplanung-services/im-zug/unsere-zuege/railjet names the Railjet line München - Innsbruck - Bozen - Verona. Not confirmed by a page: that the trains to Venezia and Bologna run through as well; Germany's file has them as the same line, continuing 2 minutes later at Kufstein and 10 to 12 minutes later at Brenner, where the operator changes"
+    }
+   ]
   }
  }
 }
