@@ -43,7 +43,7 @@ for step in $steps; do
       $here/service_days.sh "$country" "$feed" "$built"
       if [ "$country" = great-britain ]; then      # trips on demand that list a whole area
         python3 -I prep/listed_built.py "$built" "$work/listed"; python3 -I prep/unpack_built.py "$work/listed" "$work/unpacked"
-        cp "$work/unpacked"/* "$built/"; rm -r "$work/listed" "$work/unpacked"
+        cp "$work/unpacked"/* "$built/"; rm -r "$work/unpacked"          # what is delivered is $work/listed
       fi ;;
     tiles)
       python3 -I $here/split_land.py $gb/land_uk.geojson $gb/tiles_uk.bin $ie/land_roi.geojson $ie/tiles_roi.bin $gb $ie $osm/kontur_GB.gpkg $osm/kontur_IE.gpkg $gb/whole_uk.geojson $ie/whole_roi.geojson
