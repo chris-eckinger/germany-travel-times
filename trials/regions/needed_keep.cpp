@@ -1,4 +1,4 @@
-// NOT TESTED YET, used by nothing: needed.cpp with results of unchanged regions kept (KEEP_REGIONS). Replaces needed.cpp once it is compared.
+// needed.cpp with the results of every region kept in KEEP_REGIONS and taken over when nothing in the region has changed. shared_table.sh takes it when that is set.
 // Which pairs "entry -> next exit" does some best journey need? For every station as the target: the best arrival from every crossing ride (backwards over the
 // graph), then forwards from the crossing rides that a journey may start with. Usage: needed <dump> <regions.i4> <kind> <ticket>      writes <regions>.pairs-<kind><ticket>
 // With KEEP_REGIONS=<folder> the results of every region are kept there and taken over when nothing in the region has changed (then only the calculation over all regions is new).
