@@ -7,11 +7,12 @@ the week. In Germany 377 coach trips run on Wednesday 13 January 2027 and 471 on
 The rule:
 1. The coaches of the real Wednesday stay, all of them and no others. Trips filled in from another month go.
 2. A place without a coach on the Wednesday that has coaches on at least two of the four days (NEEDED) gets all coaches of one running day, the one nearest to the
-   Wednesday (Thursday before Tuesday, both before Monday). Counted by place, whichever lines and stops they are.
+   Wednesday (Thursday before Tuesday, both before Monday). Counted by place, whichever lines and stops they are. If a line of
+   that day calls there in one direction only, its way back comes from the running day nearest to the Wednesday that has it.
 3. No tour twice: a trip that starts within SAME_TOUR_SECONDS of a Wednesday trip of the same line and direction is that trip with other stops and is not added.
 4. A place without a coach after this, and without one on any day of the Wednesday's month in the file, keeps the trips filled in from the other month.
-Its weak side: places that have a coach on the Wednesday already get no more, so Germany stays about 8% below an average day of the four. A place can get one direction
-only, when the coach runs there on one day and back on another.
+Its weak side: places that have a coach on the Wednesday already get no more, so Germany gets 460 trips, 2% below an average day of the four. The way there
+and the way back can come from different days.
 All trips of the operators are looked at, so the program can run again on its own result.
 
 Without <output folder> only the counts are printed. The Deutschlandticket does not hold on coaches.
@@ -66,17 +67,30 @@ def served(trips):
     return {station for trip in trips for station in places[trip]}
 
 
-def same_tour(a, b):
-    """Whether two trips are one tour with other stops: the same line, two common places in the same order, a start close by."""
-    if timetable.line(a) != timetable.line(b) or abs(timetable.calls[a][0][2] - timetable.calls[b][0][2]) > SAME_TOUR_SECONDS:
-        return False
+def direction(a, b):
+    """1 if two trips of a line call at common places in the same order, -1 in the opposite order, 0 if that cannot be said."""
     common = [places[b].index(station) for station in places[a] if station in places[b]]
-    return len(common) > 1 and common[0] < common[-1]
+    return 0 if timetable.line(a) != timetable.line(b) or len(common) < 2 else 1 if common[0] < common[-1] else -1
+
+
+def same_tour(a, b):
+    """Whether two trips are one tour with other stops: the same line and direction, a start close by."""
+    return direction(a, b) == 1 and abs(timetable.calls[a][0][2] - timetable.calls[b][0][2]) <= SAME_TOUR_SECONDS
+
+
+def coaches_for(station):
+    """All coaches of the nearest running day, and for each of their lines the way back from the nearest day that has it."""
+    dates = [date for date in nearest if at[station][date]]
+    found = set(at[station][dates[0]])
+    for trip in sorted(found):
+        if not any(direction(trip, other) == -1 for other in found):
+            found |= next((back for date in dates if (back := {other for other in at[station][date] if direction(trip, other) == -1})), set())
+    return found
 
 
 real = running[wednesday]
 without_coach = [station for station in at if station not in served(real) and sum(bool(at[station][date]) for date in days) >= NEEDED]
-added = {trip for station in without_coach for trip in at[station][next(date for date in nearest if at[station][date])]}
+added = {trip for station in without_coach for trip in coaches_for(station)}
 twice = {trip for trip in added if any(same_tour(trip, other) for other in real)}
 added -= twice
 filled = set(ours) - real - added
