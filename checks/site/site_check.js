@@ -1178,16 +1178,16 @@ async function runLinks(sizeName, browser) {
   await openFresh("#list=no-such-list"); await (hasFiles ? settled() : loaded());
   const unknown = await look();
   check("link: an unknown list name leaves the page as it was and says so in a note", unknown.places === 49 && /does not have/.test(unknown.note) && unknown.hash === "#list=esn-germany", unknown.note + " (address part now \"" + unknown.hash + "\")");
-  // No trial is running: "trials" in the address shows nothing, and the parts of earlier trials are ignored and taken out
+  // "trials" in the address shows the trials of settings.js, if any runs, and changes nothing by itself; the parts of earlier trials are ignored and taken out
   // of the address, while the list part still opens the list. (The mechanism itself: runTileSets, with a made-up trial.)
-  const trialLook = () => page.evaluate(() => ({ shown: !document.querySelector("#trialSection").hidden, strength: germanyTravelTimes.map.getPaintProperty("hexagon-fill", "raster-opacity"), hash: location.hash, link: germanyTravelTimes.linkToShownList(), places: germanyTravelTimes.state.places.length, set: germanyTravelTimes.tiles.tileSet, calculations: germanyTravelTimes.calculations.state.finishedCount }));
+  const trialLook = () => page.evaluate(() => ({ shown: !document.querySelector("#trialSection").hidden, isRunning: document.querySelectorAll("#trialSwitches [data-trial]").length > 0, strength: germanyTravelTimes.map.getPaintProperty("hexagon-fill", "raster-opacity"), hash: location.hash, link: germanyTravelTimes.linkToShownList(), places: germanyTravelTimes.state.places.length, set: germanyTravelTimes.tiles.tileSet, calculations: germanyTravelTimes.calculations.state.finishedCount }));
   const withoutTrials = await trialLook();
   await openFresh("#list=esn-east&trials=1&tiles=fine&strength=75&lines=dark"); await settled();
   const withTrials = await trialLook();
   await openFresh("#list=esn-east&tiles=today"); await settled();
   const afterTrials = await trialLook();
-  check("trials: with no trial running, \"trials\" in the address shows no section, the parts of earlier trials (tiles, strength, lines) open the normal page, and the list part still opens the list from its file",
-    !withoutTrials.shown && !withTrials.shown && withTrials.strength === 0.68 && withTrials.set === "mixed" && withTrials.places === 8 && fits(withTrials.calculations) && withTrials.hash === "#list=esn-east&trials=1" && withTrials.link === address + "#list=esn-east"
+  check("trials: \"trials\" in the address shows the section only while a trial runs, the parts of earlier trials (tiles, strength, lines) open the normal page, and the list part still opens the list from its file",
+    !withoutTrials.shown && withTrials.shown === withTrials.isRunning && withTrials.strength === 0.68 && withTrials.set === "mixed" && withTrials.places === 8 && fits(withTrials.calculations) && withTrials.hash === "#list=esn-east&trials=1" && withTrials.link === address + "#list=esn-east"
       && !afterTrials.shown && afterTrials.set === "mixed" && afterTrials.places === 8 && afterTrials.hash === "#list=esn-east",
     JSON.stringify({ withoutTrials, withTrials, afterTrials }));
   check("link: no script errors on the page", pageErrors.length === 0, pageErrors.join(" | "));
@@ -1228,7 +1228,7 @@ async function runTileSets(sizeName, browser) {
     page.on("dialog", (dialog) => dialog.accept());
     await context.route("https://photon.komoot.io/**", (route) => route.abort("connectionreset"));
     if (reports) await context.addInitScript((gigabytes) => Object.defineProperty(Navigator.prototype, "deviceMemory", { get: () => gigabytes }), reports);
-    if (withTrial) await context.route("**/settings.js*", async (route) => { const response = await route.fetch(), text = await response.text(); await route.fulfill({ response, body: text.replace("export const TRIALS = [];", "export const TRIALS = [" + MADE_UP_TRIAL + "];") }); });
+    if (withTrial) await context.route("**/settings.js*", async (route) => { const response = await route.fetch(), text = await response.text(); await route.fulfill({ response, body: text.replace("export const TRIALS = [", "export const TRIALS = [" + MADE_UP_TRIAL + ", ") }); });
     page.bytesOfFineTiles = 0;
     page.on("response", (response) => { if (response.url().includes("/data/trial-tiles-")) page.bytesOfFineTiles += Number(response.headers()["content-length"] || 0); });
     return { context, page };
@@ -1336,10 +1336,10 @@ async function runTileSets(sizeName, browser) {
 
   // 4. The trials mechanism, with a made-up trial.
   const tried = await newPage({ withTrial: true }), triedPage = tried.page;
-  const trialLook = () => triedPage.evaluate(() => ({ shown: !document.querySelector("#trialSection").hidden, buttons: [...document.querySelectorAll("#trialSwitches button")].map((button) => button.textContent + (button.className === "on" ? "*" : "")).join(" "), choice: germanyTravelTimes.trialChoice("sample"), hash: location.hash, link: germanyTravelTimes.linkToShownList() }));
+  const trialLook = () => triedPage.evaluate(() => ({ shown: !document.querySelector("#trialSection").hidden, buttons: [...document.querySelectorAll("#trialSwitches [data-trial=sample] button")].map((button) => button.textContent + (button.className === "on" ? "*" : "")).join(" "), choice: germanyTravelTimes.trialChoice("sample"), hash: location.hash, link: germanyTravelTimes.linkToShownList() }));
   await open(triedPage, "#list=esn-east&sample=two"); const withoutWord = await trialLook();
   await open(triedPage, "#list=esn-east&trials=1"); const withWord = await trialLook();
-  await triedPage.evaluate(() => document.querySelectorAll("#trialSwitches button")[1].click()); await triedPage.waitForTimeout(300);
+  await triedPage.evaluate(() => document.querySelectorAll("#trialSwitches [data-trial=sample] button")[1].click()); await triedPage.waitForTimeout(300);
   const chosen = await trialLook();
   await triedPage.reload(); await triedPage.waitForFunction(() => globalThis.germanyTravelTimes && germanyTravelTimes.calculations && document.querySelectorAll("#listSelect option").length > 1, null, { timeout: 300000 });
   const reloaded = await trialLook();

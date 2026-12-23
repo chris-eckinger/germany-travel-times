@@ -403,8 +403,8 @@
    "sha256": "90e41e387bb7187ec3d894ec2a9a862cb85dfb515d47b9cdb4d88d8b258fb442"
   },
   "link-romania/link-tiles.bin": {
-   "bytes": 115941,
-   "sha256": "d84521c810c0eff77c02db4f8f82653ef4659fd588e22fecc265d07be2bfe0ee"
+   "bytes": 115640,
+   "sha256": "3586395e1d6ba2e6f264ca800aac5901c922c5a026c0373a31396d2baf816224"
   },
   "link-romania/link-weekday.bin": {
    "bytes": 976,
@@ -415,8 +415,8 @@
    "sha256": "2d66097246eef052d059eb4540c296c9ad8cfc0b4e837806712238f4031ebf11"
   },
   "tiles/footpaths.bin": {
-   "bytes": 20889,
-   "sha256": "bd32f1732f15278fc695bf258d16fca032aaf4d3d63cbe83b5166ea85c1b4044"
+   "bytes": 20881,
+   "sha256": "2bfbe72ce96a8a0cd5f2fd315e1dbb557ab8f6c30c7c9582d5fe1d81a485b100"
   },
   "tiles/split-000.bin": {
    "bytes": 2528746,

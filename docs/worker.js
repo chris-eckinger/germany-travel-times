@@ -20,9 +20,9 @@
 //                { type: "partial", identifier, stage, tiles, minutes, seconds }     minutes: 24 per tile of tiles, in their order; seconds: since the calculation began
 //                { type: "result", identifier, minutes, searchSeconds, tilesSeconds, memoryBytes }
 //                { type: "failed", identifier, text }
-import { settings } from "./settings.js?v=07e4f6147a";
-import { fetchDataFile, noteUsualSpeed, onTrickling, readContainerDirectory, unpackStream, unpackStreamInto } from "./data.js?v=07e4f6147a";
-import { addTicketLists, loadCanonicalStations, loadJoinedFootpaths, loadJoinedChangeTimes, openJoinedTimetable } from "./countries.js?v=07e4f6147a";
+import { settings } from "./settings.js?v=5bee5ae72c";
+import { fetchDataFile, noteUsualSpeed, onTrickling, readContainerDirectory, unpackStream, unpackStreamInto } from "./data.js?v=5bee5ae72c";
+import { addTicketLists, loadCanonicalStations, loadJoinedFootpaths, loadJoinedChangeTimes, openJoinedTimetable } from "./countries.js?v=5bee5ae72c";
 
 const NEVER = 0x3fffffff, DAY_SECONDS = 86400, CLOCK_LIMIT = 262144, HOURS = 24;
 const TO_PLACE = 0, FROM_PLACE = 1, EXACT_RULE = 0, LONGEST_ACCESS_LIST = 4096;
@@ -121,7 +121,7 @@ async function start(message) {
   if (engine.set_stations(stationCount, ...footpathPointers) !== 0) throw new Error("The stations could not be set up");
   {                                                                  // how long a change takes, by station
     let changes;
-    if (countries) changes = await loadJoinedChangeTimes(countries, message.stationsFile);
+    if (countries) changes = await loadJoinedChangeTimes(countries, message.stationsFile, canonicalStations);
     else { const stations = readContainerDirectory(await fetchDataFile(message.stationsFile)); changes = { stationRows: await unpackStream(stations, "change_row"), rows: await unpackStream(stations, "change_rows") }; }
     const stationRows = allocate(stationCount), rows = allocate(4 * changes.rows.length);
     new Uint8Array(engine.memory.buffer, stationRows, stationCount).set(changes.stationRows); new Int32Array(engine.memory.buffer, rows, changes.rows.length).set(changes.rows);

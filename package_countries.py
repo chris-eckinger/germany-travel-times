@@ -32,6 +32,7 @@ MOST_OUTLINE_POINTS, MANY_PIECES, SMALLEST_PIECE_SQUARE_KILOMETRES = 10000, 1000
 ENGINE_TRIP_LIMIT = 8388608                 # engine/engine.c: TRIP_LIMIT; web/countries.js refuses a choice of countries beyond it
 RESIDENTS_SOURCE = {"publisher": "Kontur Population", "url": "https://data.humdata.org/dataset/kontur-population-dataset", "licence": "CC BY 4.0", "licence_url": "https://creativecommons.org/licenses/by/4.0/"}
 LONGEST_WALK_IN_FILES = 65535
+SHORE_DEGREES = 0.02                        # a stop this near the coast, on a pier or a small island, still lies in the country
 LARGEST_SITE_FILE_BYTES = 25 * 1000 * 1000
 
 
@@ -65,13 +66,69 @@ def without_endless_walks(streams):
     return {**streams, "access_offsets": offsets, "access_stations": streams["access_stations"][keep], "access_seconds": streams["access_seconds"][keep]}
 
 
+def land_of(folder):
+    path = next(path for path in (f"{folder}/work/land.geojson", f"{folder}/built/land.geojson", f"{folder}/land.geojson", f"{folder}/land.geojson.gz") if os.path.exists(path))
+    with (gzip.open(path) if path.endswith(".gz") else open(path)) as handle:
+        area = shapely.geometry.shape(json.load(handle)["geometry"])
+    # An outline can cross itself on the coast after rounding. Each piece is repaired by itself: Finland has 86,000, which takes many minutes in one go.
+    pieces = [part for piece in shapely.get_parts(area) for part in ([piece] if piece.is_valid else shapely.get_parts(shapely.make_valid(piece)))]
+    polygons = [polygon for piece in pieces for polygon in shapely.get_parts(piece) if polygon.geom_type == "Polygon"]
+    return polygons[0] if len(polygons) == 1 else shapely.MultiPolygon(polygons)
+
+
+def stations_with_changes_of_their_country(countries):
+    """The change times of a station are those of the country it lies in, whichever countries are on. A country's file also
+    names stations of its neighbours, with numbers that do not count there. Returns {country: (header, streams)} of the
+    stations files with two corrections: such a station gets the row of the station its own country's file has for it (where a link
+    says which one that is), and the stream at_home says which stations lie in the country itself. For a station that two
+    countries know the page takes the row of the one at home (web/countries.js). Germany's own file stays as it is."""
+    found = {country: read_container(f"{folder_of(country)}/built/stations.bin") for country in countries}
+    places = {country: (streams["longitude_e7"] / 1e7, streams["latitude_e7"] / 1e7) for country, (_, streams) in found.items()}
+    lies_in = {country: np.full(len(points[0]), "", dtype=object) for country, points in places.items()}
+    german_land = os.path.join(REPOSITORY, "data", "walking", "work", "germany_land.geojson")
+    areas = {"germany": shapely.geometry.shape(json.load(open(german_land))["geometry"]), **{country: land_of(folder_of(country)) for country in countries}}
+    for area in areas.values():
+        shapely.prepare(area)
+    for country, points in places.items():
+        for name, area in areas.items():
+            lies_in[country][(lies_in[country] == "") & shapely.contains_xy(area, *points)] = name
+        nowhere = np.flatnonzero(lies_in[country] == "")                # a pier, or a country that is not on the map
+        lies_in[country][nowhere[shapely.dwithin(areas[country], shapely.points(points[0][nowhere], points[1][nowhere]), SHORE_DEGREES)]] = country
+    german = read_container(os.path.join(REPOSITORY, "data", "built", "native", "stations.raw.bin"))[1]
+    german_points = shapely.points(german["longitude_e7"] / 1e7, german["latitude_e7"] / 1e7)
+    lies_in_germany = shapely.contains(areas["germany"], german_points)
+    row_of = lambda streams, station: tuple(streams["change_rows"][4 * int(streams["change_row"][station]):][:4].tolist())
+    result = {}
+    for country, (header, streams) in found.items():
+        rows = [row_of(streams, station) for station in range(header["station_count"])]
+        given = {}                          # station of this file that lies in another country: the rows of that country's own stations
+        for other in ("germany", *countries):
+            for first, second in ((other, country), (country, other)):
+                path = f"{folder_of(second)}/link-{first}/link-stations.bin"
+                if second == "germany" or not os.path.exists(path):
+                    continue
+                table = read_container(path)[1]
+                own, theirs = (table["same_second"], table["same_first"]) if second == country else (table["same_first"], table["same_second"])
+                for station, partner in zip(own.tolist(), theirs.tolist()):
+                    if other == "germany" and lies_in[country][station] == country and lies_in_germany[partner]:
+                        lies_in[country][station] = "germany"           # a stop at the very border, on either side of it: Germany's numbers count, on and off
+                    if lies_in[country][station] == other and (other == "germany" or lies_in[other][partner] == other):
+                        given.setdefault(station, []).append(row_of(german if other == "germany" else found[other][1], partner))
+        for station, choices in given.items():
+            rows[station] = max(choices, key=lambda row: (row[2] + row[3], row))
+        different = sorted(set(rows))
+        number = {row: position for position, row in enumerate(different)}
+        result[country] = (header, {**streams, "change_row": np.array([number[row] for row in rows], dtype="<u1"), "change_rows": np.array(different, dtype="<i4").reshape(-1),
+                                    "at_home": (lies_in[country] == country).astype("<u1")})
+        print(f"{country}: {sum(rows[station] != row_of(streams, station) for station in given):,} stations abroad take the change times of the country they lie in")
+    return result
+
+
 def outline_of(folder):
     """The land and its simplified outline for the page. Each piece is simplified by itself: Finland has 86,000 islands, which
     takes minutes in one go. A country with many leaves out those smaller than a square kilometre: a place there still
     works once the country is on, only the page does not offer to switch it on."""
-    path = next(path for path in (f"{folder}/work/land.geojson", f"{folder}/built/land.geojson", f"{folder}/land.geojson", f"{folder}/land.geojson.gz") if os.path.exists(path))
-    with (gzip.open(path) if path.endswith(".gz") else open(path)) as handle:
-        area = shapely.geometry.shape(json.load(handle)["geometry"])
+    area = land_of(folder)
     pieces = list(area.geoms) if area.geom_type == "MultiPolygon" else [area]
     if len(pieces) > MANY_PIECES:
         pieces = [piece for piece in pieces if piece.area * 111.3 ** 2 * math.cos(math.radians(piece.centroid.y)) >= SMALLEST_PIECE_SQUARE_KILOMETRES]
@@ -107,12 +164,15 @@ def main():
             return described["bytes"] if "file" in described and "bytes" in described else sum(bytes_in(value) for value in described.values())
         return sum(bytes_in(value) for value in described) if isinstance(described, list) else 0
 
-    countries, links = {}, []
+    countries, links, all_stations = {}, [], stations_with_changes_of_their_country(arguments)
     for country in arguments:
         settings, folder = country_settings(country), folder_of(country)
-        header, _ = read_container(f"{folder}/built/stations.bin")
-        files = {"stations": {"count": header["station_count"], "file": publish(f"{folder}/built/stations.bin", f"{country}-stations")},
+        header, streams = all_stations[country]
+        stations_path = os.path.join(target, "stations.tmp")
+        write_container(stations_path, header["content"], streams, compressed=True, station_count=header["station_count"])
+        files = {"stations": {"count": header["station_count"], "file": publish(stations_path, f"{country}-stations")},
                  "footpaths": {"file": publish(f"{folder}/tiles/footpaths.bin", f"{country}-footpaths")}, "days": {}, "tiles": {}}
+        os.remove(stations_path)
         for kind in KINDS:
             path = f"{folder}/built/service-day-{kind}.bin"
             day, _ = read_container(path)

@@ -5,9 +5,9 @@ import { settings } from "./settings.js";
 const maplibregl = globalThis.maplibregl;
 const EMPTY = { type: "FeatureCollection", features: [] };
 const PLAIN_STYLE = { version: 8, sources: {}, layers: [{ id: "plain-background", type: "background", paint: { "background-color": "#f3f2ee" } }] };
-export const CREDITS = "Timetable: <a href=\"https://www.delfi.de\" target=\"_blank\" rel=\"noopener\">DELFI e.V.</a>, provided by <a href=\"https://gtfs.de\" target=\"_blank\" rel=\"noopener\">gtfs.de</a>, <a href=\"https://creativecommons.org/licenses/by/4.0/\" target=\"_blank\" rel=\"noopener\">CC BY 4.0</a> · " +
-  "Walking paths: © <a href=\"https://www.openstreetmap.org/copyright\" target=\"_blank\" rel=\"noopener\">OpenStreetMap contributors</a> · " +
-  "Population: Statistische Ämter des Bundes und der Länder, Zensus 2022, <a href=\"https://www.govdata.de/dl-de/by-2-0\" target=\"_blank\" rel=\"noopener\">dl-de/by-2-0</a> · " +
+// What holds for the whole map, and Germany's own sources; those of the other countries come from countries.json (main.js: allCredits).
+export const GERMAN_CREDITS = "timetable <a href=\"https://www.delfi.de\" target=\"_blank\" rel=\"noopener\">DELFI e.V.</a>, provided by <a href=\"https://gtfs.de\" target=\"_blank\" rel=\"noopener\">gtfs.de</a>, <a href=\"https://creativecommons.org/licenses/by/4.0/\" target=\"_blank\" rel=\"noopener\">CC BY 4.0</a>, residents Statistische Ämter des Bundes und der Länder, Zensus 2022, <a href=\"https://www.govdata.de/dl-de/by-2-0\" target=\"_blank\" rel=\"noopener\">dl-de/by-2-0</a>";
+export const CREDITS = "Walking paths: © <a href=\"https://www.openstreetmap.org/copyright\" target=\"_blank\" rel=\"noopener\">OpenStreetMap contributors</a> · " +
   "Search: <a href=\"https://photon.komoot.io\" target=\"_blank\" rel=\"noopener\">Photon by komoot</a>";
 
 // handlers: { onSelect(latitude, longitude), onPoint(latitude, longitude, x, y), onPointLeft(), onMoved(), onBackground(isAvailable) }
@@ -18,8 +18,9 @@ export function createMapView(container, handlers) {
   map.keyboard.disableRotation();
   let creditsControl = null;
   const foldCredits = () => { const box = map.getContainer().querySelector(".maplibregl-ctrl-attrib"); if (box) { box.classList.remove("maplibregl-compact-show"); box.removeAttribute("open"); } };
-  const showCredits = (more) => { if (creditsControl) map.removeControl(creditsControl); creditsControl = new maplibregl.AttributionControl({ compact: window.innerWidth < 700, customAttribution: CREDITS + more }); map.addControl(creditsControl, "bottom-right"); if (window.innerWidth < 700) foldCredits(); };
-  showCredits("");
+  // The full credits stay folded behind the "i" button at every size, or they would cover the map; the legend carries a short line that is always in view.
+  const showCredits = (credits) => { if (creditsControl) map.removeControl(creditsControl); creditsControl = new maplibregl.AttributionControl({ compact: true, customAttribution: credits }); map.addControl(creditsControl, "bottom-right"); foldCredits(); };
+  showCredits(CREDITS + " · Germany: " + GERMAN_CREDITS);
   map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
   map.addControl(new maplibregl.ScaleControl({ unit: "metric" }), "bottom-right");
   let selectionData = EMPTY, placeOutlineData = EMPTY, markerColour = settings.markerColour;
@@ -29,8 +30,15 @@ export function createMapView(container, handlers) {
   hexagonCanvas.width = hexagonCanvas.height = 2;
   let hexagonCorners = [[0, 1], [1, 1], [1, 0], [0, 0]];
   const markers = [];
+  let overviewData = null, overviewFilter = null;                    // trial "everywhere": the rough outlines of the countries
   let markerPlaces = [], badgesOnPointing = false, pictureOpacity = settings.hexagonOpacity;
 
+  // The countries as grey shapes, under the tiles: pale while a country is still to come, in the grey of the tiles once it is there.
+  function addOverview(below) {
+    if (!overviewData || map.getSource("overview") || !map.getSource("hexagons")) return;
+    map.addSource("overview", { type: "geojson", data: overviewData });
+    map.addLayer({ id: "overview", type: "fill", source: "overview", filter: overviewFilter.shown, paint: { "fill-color": settings.notCalculatedYetColour, "fill-antialias": false, "fill-opacity": overviewFilter.opacity } }, below);
+  }
   // Our layers have to be put back whenever the style changes.
   function addOwnLayers() {
     if (map.getSource("hexagons")) return;
@@ -51,15 +59,14 @@ export function createMapView(container, handlers) {
     map.addLayer({ id: "place-outlines", type: "line", source: "place-outlines", paint: { "line-color": markerColour,
       "line-width": ["interpolate", ["exponential", 2], ["zoom"], 0, widthAtZoom0, zoomOfLargest, settings.markerOutlineLargestPixels, 24, settings.markerOutlineLargestPixels] } });
     map.addSource("selection", { type: "geojson", data: selectionData });
+    addOverview(below);
     map.addLayer({ id: "hexagon-fill", type: "raster", source: "hexagons", paint: { "raster-opacity": pictureOpacity, "raster-fade-duration": 0 } }, below);
     map.addLayer({ id: "selection-halo", type: "line", source: "selection", paint: { "line-color": "#ffffff", "line-width": 5.5 } });
     map.addLayer({ id: "selection-line", type: "line", source: "selection", paint: { "line-color": "#0b0b0b", "line-width": 2.5 } });
   }
   map.on("style.load", addOwnLayers);
   map.on("load", addOwnLayers);
-  // On a phone the full credits would cover a third of the map: they start folded behind the "i" button, and a short
-  // credits line stays visible in the legend.
-  if (window.innerWidth < 700) map.once("load", foldCredits);
+  map.once("load", foldCredits);
 
   // The background map. The page works without it, so a failure only switches the note on.
   (async () => {
@@ -76,17 +83,28 @@ export function createMapView(container, handlers) {
   map.on("click", (event) => handlers.onSelect(event.lngLat.lat, event.lngLat.lng));
   map.on("mousemove", (event) => { if (!event.originalEvent || event.originalEvent.pointerType !== "touch") handlers.onPoint(event.lngLat.lat, event.lngLat.lng, event.point.x, event.point.y); });
   map.on("mouseout", () => handlers.onPointLeft());
-  map.on("movestart", () => handlers.onPointLeft());
+  // Whether the page itself brought the map to a point (showPoint) and the visitor has not moved it since: by hand, wheel, key or button.
+  let broughtByPage = false;
+  map.on("movestart", (event) => { if (event.originalEvent) broughtByPage = false; handlers.onPointLeft(); });
   map.on("moveend", () => handlers.onMoved());
   map.on("move", () => handlers.onMoving());
 
   return {
     map,
-    showCredits,                                       // more: what other countries add to the credits of the map
+    // outlines: country -> rings; states: country -> "waiting", "ready" (its tiles are loaded) or "drawn" (they are on the map, the shape goes).
+    showOverview(outlines, states) {
+      const keysIn = (wanted) => Object.keys(outlines).filter((key) => wanted.includes(states[key]));
+      overviewData = overviewData || { type: "FeatureCollection", features: Object.entries(outlines).map(([key, rings]) => ({ type: "Feature", properties: { key }, geometry: { type: "MultiPolygon", coordinates: rings.map((ring) => [[...ring, ring[0]]]) } })) };
+      overviewFilter = { shown: ["in", ["get", "key"], ["literal", keysIn(["waiting", "ready"])]], opacity: ["case", ["in", ["get", "key"], ["literal", keysIn(["ready"])]], pictureOpacity, pictureOpacity * 0.7] };
+      if (map.getLayer("overview")) { map.setFilter("overview", overviewFilter.shown); map.setPaintProperty("overview", "fill-opacity", overviewFilter.opacity); }
+      else if (map.getLayer("hexagon-fill")) addOverview("hexagon-fill");
+    },
+    showCredits,                                       // the whole text of the credits
+    openCredits() { const box = map.getContainer().querySelector(".maplibregl-ctrl-attrib"); if (!box) return; box.classList.add("maplibregl-compact-show"); box.setAttribute("open", ""); const button = box.querySelector(".maplibregl-ctrl-attrib-button"); if (button) button.focus(); },
     // The box to fill with hexagons: the visible part of the map and a margin around it, so that small moves need no redraw.
     box(marginShare) {
       const bounds = map.getBounds(), width = bounds.getEast() - bounds.getWest(), height = bounds.getNorth() - bounds.getSouth();
-      return { west: bounds.getWest() - marginShare * width, east: bounds.getEast() + marginShare * width, south: bounds.getSouth() - marginShare * height, north: bounds.getNorth() + marginShare * height };
+      return { west: bounds.getWest() - marginShare * width, east: bounds.getEast() + marginShare * width, south: Math.max(-85, bounds.getSouth() - marginShare * height), north: Math.min(85, bounds.getNorth() + marginShare * height) };
     },
     // Paints the hexagons into the box. groups: colour -> list of corner lists (longitude and Mercator height in turn).
     // The size of the picture for a box, and its pixels per degree of longitude.
@@ -260,7 +278,8 @@ export function createMapView(container, handlers) {
         marker.getElement().classList.toggle("placeMarkerWaiting", !near);
       });
     },
-    showPoint(latitude, longitude) { map.easeTo({ center: [longitude, latitude], zoom: Math.max(map.getZoom(), settings.selectionZoom), duration: 600 }); },
+    isWhereThePageBroughtIt: () => broughtByPage,
+    showPoint(latitude, longitude) { broughtByPage = true; map.easeTo({ center: [longitude, latitude], zoom: Math.max(map.getZoom(), settings.selectionZoom), duration: 600 }); },
     centre() { const centre = map.getCenter(); return { latitude: centre.lat, longitude: centre.lng }; },
   };
 }
