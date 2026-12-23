@@ -491,7 +491,7 @@ Leaving between 0 and 1 h with at most 30 minutes more than by day works for 33%
 
 - **Safe:** in all runs, with cuts from 24 to 48 h, no tile was wrong without being known as open.
 - **36 h is the better cut** if one is chosen for all days: the first buses of the next morning are what remote places wait for. With a cut in the evening itself (24 to 28 h) 65 to 91% of the tiles stay open.
-- **The step to the tiles** gets 7 to 11% shorter with 36 h. For today's page, which works out all tiles, search and tiles together save 15 to 18%.
+- **The step to the tiles** gets 7 to 11% shorter with 36 h. For today's page, which works out all tiles, search and tiles together save 14 to 18%.
 - **For the new page** the search and the pairs count for more, because only the tiles in view are worked out and the pairs of a list are handed over between helpers.
 
 **How it would be used.** First the short search and its colours; open tiles keep the look of "still calculating". Then, when nothing else is waiting, the whole search, which also brings the night. The two together take longer than the whole one alone, so for lists it pays most if the night is only worked out when somebody asks for it.
