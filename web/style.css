@@ -56,6 +56,7 @@ h2 { margin: 0; font-size: 13px; font-weight: 600; }
 #listsRow button.quiet { align-self: auto; height: 36px; padding: 0 10px; font-size: 13px; }
 #listsRow button:disabled { color: var(--muted); cursor: default; }
 #heldBackNote button, #meetingHint button, #storedNote button { display: inline; }
+#weightsHint { font-size: 13.5px; line-height: 1.45; margin: 2px 0 6px; }
 #placesList { max-height: 300px; overflow-y: auto; }             /* a long list scrolls inside the panel */
 #placesList:empty { display: none; }
 .placeRow { display: flex; gap: 6px; align-items: center; }
