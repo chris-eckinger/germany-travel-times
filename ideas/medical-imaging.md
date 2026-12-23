@@ -32,6 +32,7 @@
 | 5t | **A railway line pulled straight:** the travel time as a mountain profile, every station a valley | method, picture, suggestion | Göttingen to Basel, 570 km: 33% of the way is over half an hour slower than some point farther on; one sees at once that farther can be quicker |
 | 5u | **"Better like this, or like this?"** One question between two towns instead of a setting for fairness | method, tested by calculation, suggestion | between "only the average" and "only the longest trip" there are usually just 2 places to choose from; showing both, the better one is on average 0.5 to 2 minutes from the best for the group's wish, the best average alone 5 to 32 |
 | 5v | **The scout view first:** all trains plus the buses within 30 km, the rest by a stored extra time | method, tested by calculation | Germany: a search in 0.04 instead of 1.0 s (to the places 0.07 instead of 1.5); right colour for 92 to 93% of the tiles, both ways; Sweden 91% and Spain 92 to 93% if long-distance buses count too, but single places clearly worse; useless for naming the best tile |
+| 5w | **Does the quick picture know where it is wrong?** As in elastography, hide what was measured badly | method, half failed | on average yes (promised 85%, kept 81 to 87%), but it does not notice its bad places (promised 86%, true 55%). Their cause: the first bus to the main line is missing; 60 instead of 30 km around the place helps |
 | 6 | Few hours, few numbers, average body, double reading | methods | four failures or near misses, below |
 
 Unless noted: Germany, Monday-Thursday, "Overall" without the night, colours = the page's steps, every 81st tile (19,989).
@@ -968,7 +969,7 @@ Then the full search replaces the picture. The scout must look unfinished, like 
 - **To the places it works as well as from them.**
 - **Where trains are few, the long-distance buses are needed.** In Sweden half of the tiles are 20 km or more from a train station. The random places gain most: 72 to 73% become 89%.
 - **In Spain the extra times hardly help;** the scout alone is as good. Probably because the timetable we have there holds few local buses. An easy case, no proof for countries with dense buses.
-- **Single places stay bad** in Sweden and Spain, unlike in Germany. Not looked into.
+- **Single places stay bad** in Sweden and Spain, unlike in Germany. Why, and what helps: 5w.
 - **Search with 21 countries loaded:** to 0.10 to 0.14 instead of 3.3 s, from 0.06 to 0.09 instead of 2.7 s (Sweden; Spain a little less). Bones: 1.16 million of 57.1 million rides with trains only, 1.56 million with the long-distance buses.
 - Lists of 4 places: 96 to 97% (all tiles).
 - Data: only the country files published in this repository, in the version of midday on 23 December 2026; newer timetables have been published since.
@@ -981,6 +982,41 @@ Then the full search replaces the picture. The scout must look unfinished, like 
 - Learnt from only 48 places; more would probably help.
 
 **Use:** if the timetable is ever loaded in pieces, trains first, then the pieces near the place, then the rest: the first picture could come after the second step.
+
+## 5w. Does the quick picture know where it is wrong?
+
+**Principle.** Elastography maps how stiff the liver is by sending waves through it. Where the waves were too weak, the number is worthless. So the device works out for every spot how far it can be trusted, and shows no colour below a limit.
+
+**Sources (from PubMed, abstracts only)**
+- [Kim and others 2024](https://doi.org/10.14366/usg.24054): leaving out spots of low quality made measurements in moving children steadier (4 instead of 14% scattered too much). Some plain errors, a striped pattern, still got through.
+- [Nieves-Vazquez and others 2025](https://doi.org/10.1002/jmri.29490): two readers judged 914 pictures with such trust maps and nearly always agreed on which were usable.
+
+**Here (a method).** For the scout view of 5v: a chance for every tile that its colour is right. It comes from how much the tile's extra time varied, how well its 4 best stations agree for this place, and how near the value is to a colour border.
+
+**Test** (`scout_sure.py`; learnt on 48 places, judged on the other 48; long-distance buses count as bones in Sweden and Spain).
+
+| shown: tiles with a chance of 90% or more; to / from | share shown | right among them | before |
+|---|---|---|---|
+| Germany | 78 / 80% | 98 / 98% | 92 / 93% |
+| Sweden | 72 / 75% | 97 / 97% | 92 / 92% |
+| Spain | 83 / 86% | 95 / 96% | 92 / 94% |
+
+- **On average the chance is honest:** where it says about 85%, 81 to 87% are right.
+- **The bad places it does not notice.** In Sweden it promises 86% for places where 55% are right. Like the striped pattern in the liver: an error that is the same everywhere looks like a good measurement.
+- So it is no licence to show the scout as finished, and no reason to hide tiles (hiding by doubt was dropped before, see section 6; `astro-physics`, 5c, has the doubtful tiles for another quick picture).
+
+**What the bad places have in common** (`scout_why.py`). At the stations themselves the scout is too slow for them nearly everywhere: by 20 to 70 minutes in Sweden, up to 115 in Spain, usually 0 to 8. The way from the place to the main line is missing a bus that runs farther out than 30 km.
+
+**The cure: 60 instead of 30 km around the place** (to / from, tiles the full search reaches)
+
+| | right colour | worst place | places more than 15 min too slow | rides |
+|---|---|---|---|---|
+| Sweden, 30 km | 91 / 91% | 73 / 59% | 2 / 4 of 96 | 1.66 million |
+| Sweden, 60 km | 92 / 92% | 73 / 70% | 1 / 1 | 1.78 million |
+| Spain, 30 km | 92 / 93% | 75 / 78% | 12 / 9 | 1.58 million |
+| Spain, 60 km | 93 / 94% | 81 / 90% | 8 / 5 | 1.60 million |
+
+The search takes practically as long as before. In dense countries 60 km bring in far more buses; Germany was already good with 30. So the radius should follow how densely buses run, not one number for all. That rule is not worked out.
 
 ## 6. Tried and dropped
 
@@ -1082,6 +1118,9 @@ Searched in English, Chinese (few-view CT with an earlier picture as the base: f
 | Eye tests and hearing aids: finding a setting by comparing pairs | three searches, six abstracts | idea 5u |
 | Remembered pain, second search; bottlenecks in vessels; keyhole pictures in MRI | one search each, no hit used | nothing new; speed by order in memory is done elsewhere (no gain) |
 | Scout views before a CT scan | five searches, six abstracts | idea 5v |
+| Elastography: trust maps | one search, six abstracts | idea 5w |
+| Anaesthesia monitors: a little figure instead of numbers ("Visual Patient") | two searches, six abstracts from PubMed | not tried here. [Seen from the corner of the eye](https://doi.org/10.2196/13041) 30 people noticed 8 to 12 changes instead of 3. But [in 52 teams](https://doi.org/10.1016/j.bja.2021.01.015) the figure beside the numbers was no worse than the numbers alone, and people liked the figure alone less. For us: a sign may stand beside the minutes, not in their place; our day shapes are already such a sign |
+| Bolus timing, sleep and social jetlag, risk shown as rows of small figures | one search each, no abstract read | open |
 | Window settings at the CT | one round, two abstracts, one search in Chinese (nothing) | idea 5p |
 | Colour maps of blood flow | one search | hint only: [narrowing the colour range](https://doi.org/10.1179/016164107x158956) until the healthy half looks even (2007, abstract) |
 | Preliminary reports that change later | one search | hint only: [a program that shows trainees what changed](https://doi.org/10.1007/s10278-015-9840-2) between first and final report (2015, title only) |

@@ -76,3 +76,5 @@ for i in 0 1 2; do $W/scoutb $W/in 1 30 $W/scout/f.$i $W/p $i 3 $W/strip & done;
 python3 $OLDPWD/ideas/medical-imaging/scout_places.py $F sweden scout/c/sweden.places     # first and last tile, every 59th: 4732021 5903062 59; Spain 10531087 11980711 73; Germany (W/in, places W/p) 0 1619098 81
 for i in 0 1 2; do ./scoutc $F 4732021 5903062 59 30 scout/c/sweden.places scout/c/sweden $i 3 & done; wait            # BONES=60 in front: with the long-distance buses
 python3 $OLDPWD/ideas/medical-imaging/scout_country.py scout/c/sweden
+# idea 5w (after 5v); the runs with 60 km: BONES=60 ./scoutc $F ... 60 scout/c/sweden.places scout/c/sweden_b60 ...
+python3 $OLDPWD/ideas/medical-imaging/scout_sure.py scout/c/sweden_bones; python3 $OLDPWD/ideas/medical-imaging/scout_why.py scout/c/sweden_bones
