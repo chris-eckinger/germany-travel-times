@@ -319,6 +319,41 @@ Usual door-to-door time at a distance: 10 km 54 min, 50 km 2:34 h, 100 km 4 h, 2
 **Limits.** All 48 places lie in Germany, so tiles abroad look slower than they are for their own country (border effect); for all countries the places have to be drawn from all of them. Polish timetables are not in the data, which hurts Görlitz.
 "Usual" means public transport in this data, not a car. Map 3 is not the ranking of SPEC.md: it leaves out how many people live near. Only one direction, one kind of day, coarse tiles. Nobody was asked whether the wording is understood.
 
+## 6. One average, two kinds of trip (works; a suggestion)
+
+**From weather forecasting.** A forecast is run many times with slightly different beginnings. If the runs fall into two groups, storm or no storm, the average of all shows a weather that nobody expects. So forecasters sort the runs into
+scenarios and show those ([Lamberson and others 2023](https://doi.org/10.1175/waf-d-22-0154.1), [Zheng and others 2017](https://doi.org/10.1175/waf-d-16-0112.1), both abstract only).
+
+**The question at first** was a range: "how sure is this time?" In forecasts a range helps people decide better ([Joslyn and LeClerc 2012](https://doi.org/10.1037/a0025185), abstract). Tried with 24 places, 103,717 coarse tiles in and around
+Germany, four kinds of day, every hour of leaving from 6 to 21. **The range is a poor answer here:** 70% of it follows from the length of the trip alone, and for long trips it is hours wide, for a reason a range hides.
+
+**The reason: two scenarios.** Whoever leaves too late waits somewhere for the night. Frankfurt to Görlitz, by hour of leaving: 6:54 to 7:41 h from 6 to 18 o'clock, then 9:34 to 10:24 h. The average is 7:38 h.
+
+Weekdays, shares by residents:
+
+| Average trip | Have both kinds of hours | Average of all hours above that of the hours without a night (middle, one in ten above) | Width of the range, all hours / without a night (middle) | No single hour is near the average |
+|---|---|---|---|---|
+| 1 to 2 h | 0% | 0 | 8 / 8 min | not calculated |
+| 2 to 4 h | 20% | 0, 15 min | 22 / 20 min | 5% |
+| 4 to 6 h | 93% | 20, 39 min | 105 / 31 min | 23% |
+| 6 to 8 h | 100% | 40, 64 min | 203 / 33 min | 41% |
+| over 8 h | 100% | 77, 135 min | 251 / 50 min | 36% |
+
+"With a night" = arriving after 3 in the morning. "Near" = within 5%, at least 10 minutes.
+
+- **Without the night the range is small,** about half an hour even for trips of 6 to 8 h.
+- **It is a clean edge:** once an hour is too late, all later ones are, practically without exception. So one number says it.
+
+![Until when to leave Frankfurt](earth-weather/two-scenarios/frankfurt-last-hour.jpg)
+
+**What it could give a visitor (suggestions for the owner)**
+1. In the card of a tile, for trips over about 4 h: "about 7 h if you leave before 19:00, later you arrive the next morning", instead of 7:38 h alone. The hourly values are already in the page once a place is calculated.
+2. The map above: until when can I leave and still arrive tonight?
+3. Hours that need a night could be left out of the average. **Not proposed:** the average with waiting included is fixed in SPEC.md, and visitors can already choose their hours.
+
+**Limits.** The values are averages over each hour, so an hour in which only the last trains are missed counts by its average. Another limit than 3 o'clock moves the edge little: on average by about 0.3 h for 2 or 4 o'clock, 0.8 h for 5.
+Tiles without a way in some hour are left out (1%). Timetable times only, no delays (the packing session has those). The wording was shown to nobody.
+
 ## Searched
 
 English, Chinese and Japanese: travel-time tables and their compression, swapping source and station, choosing representatives, correcting a cheap model with few expensive runs, coarse inner loops in weather analysis, how many bits of a weather field are real. In Chinese, a summary of a paper on packing travel-time tables with a guaranteed error was found, but its page did not open. In Japanese, nothing usable on these questions.
@@ -363,4 +398,4 @@ English, Chinese and Japanese: travel-time tables and their compression, swappin
 
 ## Running it
 
-Needs the folder written by `trials/search/export_inputs.mjs` (branch `claude/research-search`) as `in/`, `places.txt` with the tile numbers of the list, and the three C programs compiled from the project folder with `trials/search/inputs.h` on the include path. `run.sh KIND DIRECTION` makes the full comparison (kind 0 to 3; 0 to, 1 from); `plan.py` holds the method; `many_draws.py` reads the output of `sample.c`; `combo.c` and `combo.py` belong to 1b, `night_later.py` to 2. `inputs2.h` is the search session's `inputs.h` with switches for D-Ticket only (`DT`) and the limit into tomorrow (`TOM`). `leftover/` belongs to 5: `get.js` (times from the trial page), `leftover.py`, `picture.py`. `regions/` belongs to 1c: `places.py`, `bands.c` (every place once per direction), `plan.py` (choice, colours, and `plan.json` for the browser), `timing.js` (seconds, on the trial page's folder), `few_controls.py`, `no_connection.py`, `swap.py`; `WORK` names the work folder, `TRIAL` the trial page's folder. The scripts are trial code, as they were run. `patterns/` belongs to 1d: `cells.mjs`, `pop.mjs` (cells, residents), `rows.c` and `searches.sh` (the searches), `fit.py` (the method), `same_test.py` (trial 1; needs the published file of living navigation as `hub.bin`), `file_size.py` (trial 2), `offsets.py`, `mixed.py`, `multiplied.py`, `parts_of_day.py`, `nested.py`, `two_levels.py`, `other_day.py` with `searches_day.sh` (for D-Ticket after `ticket.py`, with the folders changed), `speed.mjs`, `countries.py` (trial 3). The draws of places and tiles were typed by hand and are not in a file.
+Needs the folder written by `trials/search/export_inputs.mjs` (branch `claude/research-search`) as `in/`, `places.txt` with the tile numbers of the list, and the three C programs compiled from the project folder with `trials/search/inputs.h` on the include path. `run.sh KIND DIRECTION` makes the full comparison (kind 0 to 3; 0 to, 1 from); `plan.py` holds the method; `many_draws.py` reads the output of `sample.c`; `combo.c` and `combo.py` belong to 1b, `night_later.py` to 2. `inputs2.h` is the search session's `inputs.h` with switches for D-Ticket only (`DT`) and the limit into tomorrow (`TOM`). `two-scenarios/` belongs to 6: `hours.js` (times by hour from the trial page), `range.py`, `scenarios.py`, `lastday.py`. `leftover/` belongs to 5: `get.js` (times from the trial page), `leftover.py`, `picture.py`. `regions/` belongs to 1c: `places.py`, `bands.c` (every place once per direction), `plan.py` (choice, colours, and `plan.json` for the browser), `timing.js` (seconds, on the trial page's folder), `few_controls.py`, `no_connection.py`, `swap.py`; `WORK` names the work folder, `TRIAL` the trial page's folder. The scripts are trial code, as they were run. `patterns/` belongs to 1d: `cells.mjs`, `pop.mjs` (cells, residents), `rows.c` and `searches.sh` (the searches), `fit.py` (the method), `same_test.py` (trial 1; needs the published file of living navigation as `hub.bin`), `file_size.py` (trial 2), `offsets.py`, `mixed.py`, `multiplied.py`, `parts_of_day.py`, `nested.py`, `two_levels.py`, `other_day.py` with `searches_day.sh` (for D-Ticket after `ticket.py`, with the folders changed), `speed.mjs`, `countries.py` (trial 3). The draws of places and tiles were typed by hand and are not in a file.
