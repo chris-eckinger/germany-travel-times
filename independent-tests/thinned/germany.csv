@@ -1,0 +1,79 @@
+agency_id,agency_name,line,route_id,route_type,trips_december,trips_sample_day,line_december,line_sample_day
+cl,Berliner Verkehrsbetriebe,27,fob,3,257,0,618,206
+cl,Berliner Verkehrsbetriebe,27,haa,0,361,206,618,206
+cl,Berliner Verkehrsbetriebe,18,6vf,0,408,199,408,199
+6u,Autokraft Kiel,1,e7,3,161,9,161,9
+3n,erixx,RE83,1np,3,106,0,191,85
+3n,erixx,RE83,hc,2,85,85,191,85
+4s,Duisburger Verkehrsgesellschaft AG,934,hv0,3,131,39,131,39
+c5,DB Netz Verkehr,RB40X,ba2,3,103,19,103,19
+am,DING und htv,593,aou,3,81,8,81,8
+c4,VGM/VRL,232,cac,3,72,7,72,7
+c4,VGM/VRL,236,9pb,3,72,7,72,7
+4s,Duisburger Verkehrsgesellschaft AG,928,4pk,3,101,38,101,38
+c4,VGM/VRL,221,2py,3,67,4,67,4
+c4,VGM/VRL,235,3d5,3,67,5,67,5
+b1,Oberhavel Verkehrsgesellschaft,823,578,3,60,4,60,4
+82,Verkehrsgesellschaft Mecklenburg Vorpommern mbH,603,hjp,3,60,6,60,6
+28,Weser-Ems-Bus,410,86b,3,61,7,61,7
+c5,DB Netz Verkehr,RB40,aer,3,64,11,64,11
+6r,Ostwestfalen-Lippe,804,hxg,3,101,48,101,48
+28,Weser-Ems-Bus,620,dpp,3,72,23,72,23
+cl,Berliner Verkehrsbetriebe,275,18b,3,92,45,92,45
+49,Regionalverkehr Alb-Bodensee,7570,hnc,3,60,18,60,18
+28,Weser-Ems-Bus,411,bah,3,47,6,47,6
+1q,Verkehrsverbund Rhein-Neckar,902,h4r,3,64,26,64,26
+am,DING und htv,E,ebt,3,43,6,43,6
+84,Stade,22,b1t,3,39,2,39,2
+c4,VGM/VRL,211,2n2,3,48,11,48,11
+c4,VGM/VRL,210,d50,3,43,7,43,7
+c4,VGM/VRL,215,akx,3,45,9,45,9
+c4,VGM/VRL,230,euo,3,49,13,49,13
+c4,VGM/VRL,237,h3u,3,41,5,41,5
+ca,BusClassic / Weiglein,989,8z5,3,37,2,37,2
+c4,VGM/VRL,55,eih,3,47,13,47,13
+e6,Hallesche Verkehrs-AG,32,5uk,3,39,9,39,9
+c4,VGM/VRL,186,6pa,3,44,16,44,16
+c4,VGM/VRL,231,45,3,30,2,30,2
+c4,VGM/VRL,336,aw9,3,32,4,32,4
+am,DING und htv,713,470,3,42,18,42,18
+28,Weser-Ems-Bus,624,7yt,3,32,10,32,10
+84,Stade,11,hr2,3,26,5,26,5
+c4,VGM/VRL,692,fa2,3,36,15,36,15
+2g,Mülheimer VerkehrsGesellschaft mbH,136,2l4,3,30,10,30,10
+76,Verkehr und Wasser Oldenburg,E,fe8,3,21,1,21,1
+28,Weser-Ems-Bus,656,c82,3,26,8,26,8
+c4,VGM/VRL,157,cy5,3,22,5,22,5
+c4,VGM/VRL,522,egq,3,20,3,20,3
+c4,VGM/VRL,515,ide,3,24,8,24,8
+c4,VGM/VRL,B13,fox,3,20,4,20,4
+2u,Hamburger Verkehrsverbund,2051,84m,3,26,12,26,12
+61,KVG MKK direkt,76A,ik4,3,21,7,21,7
+c4,VGM/VRL,137,17r,3,25,11,25,11
+28,Weser-Ems-Bus,452,6dw,3,17,4,17,4
+84,Stade,2819,6qs,3,13,1,13,1
+c4,VGM/VRL,146,97b,3,14,2,14,2
+am,DING und htv,920,7f0,3,19,8,19,8
+31,Heilbronner Nahverkehr,669,628,3,18,7,18,7
+c4,VGM/VRL,124,9cy,3,19,8,19,8
+c4,VGM/VRL,611,2w6,3,20,9,20,9
+c4,VGM/VRL,154,heq,3,17,7,17,7
+c4,VGM/VRL,M3,9ph,3,17,7,17,7
+30,Vestische Straßenbahnen GmbH,BB,1y3,3,15,5,15,5
+am,DING und htv,Pf 4,e90,3,11,2,11,2
+44,DB Fernverkehr AG,ICE 90,bae,2,10,2,10,2
+c4,VGM/VRL,143,e3u,3,11,3,11,3
+6u,Autokraft Kiel,534ALFA,1es,3,9,2,9,2
+6o,Bochum-Gelsenkirchener Straßenbahnen AG,E79,fzi,3,13,6,13,6
+e2,Flixtrain,FLX10,9jw,2,12,5,12,5
+c4,VGM/VRL,112,ejq,3,12,5,12,5
+c4,VGM/VRL,163,g66,3,11,4,11,4
+6u,Autokraft Kiel,505ALFA,brn,3,8,2,8,2
+am,DING und htv,Pf 3,3ye,3,9,3,9,3
+da,Flixbus,027,epf,3,10,4,10,4
+da,Flixbus,N61,a1,3,8,2,8,2
+7g,Märkische VG,BBus Kierspe 1,2pq,3,11,5,11,5
+1q,Verkehrsverbund Rhein-Neckar,912,dtu,3,10,4,10,4
+am,DING und htv,704,303,3,9,4,9,4
+am,DING und htv,850,yg,3,9,4,9,4
+2u,Hamburger Verkehrsverbund,2114,21t,3,9,4,9,4
