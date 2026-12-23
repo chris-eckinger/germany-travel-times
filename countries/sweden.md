@@ -76,6 +76,7 @@ The calendar runs from 17 December 2026 to 17 December 2027 and thins out from t
   - Y-Buss: the coaches Härnösand 23:30 (17 to 22 December) and Stockholm 11:55 (last on 6 January) are extra services; the operator adds them from 17 December to 6 January.
   - Stavsnäs båttaxi to Sandhamn: the operator has published nothing after 10 January yet, so none on Monday to Friday; Saturday and Sunday have its holiday timetable. Waxholmsbolaget's line 16 serves Sandhamn on all four days. To be looked up again in January.
 - **Missing in Sweden's and Denmark's file:** Helsingborg – Helsingør and Göteborg – Frederikshavn. Also not in Sweden's: every other ferry abroad (Trelleborg, Malmö, Karlskrona, Karlshamn, Nynäshamn – Poland and Latvia, Stockholm, Kapellskär, Grisslehamn, Strömstad, Umeå, Halmstad). Their ports are in the border strip, with positions given by hand to about a kilometre; the strip reaches 25 km.
+- **To Finland and Åland:** the ships of Viking Line and Tallink Silja are in Finland's file; the link `country-data/sweden/link-finland` joins them to Stockholm's stops. Quays, walks and checks: `countries/finland.md`.
 
 ## Tiles and walks
 

@@ -8,7 +8,7 @@ export const KNOWN_GAPS = {
   finland: "Some ships are missing, for example Eckerö Line between Helsinki and Tallinn and the ferry between Vaasa and Umeå.",
   france: "City buses are missing in many towns, among them Nîmes, Valence, Valenciennes, Belfort, Montbéliard, Douai, Arras and Compiègne; trips there can be quicker in reality.",
   germany: "Town buses are missing in some towns, for example Delmenhorst; trips there can be quicker in reality.",
-  "great-britain": "Town buses are missing in some towns, for example Telford, Tamworth and Ipswich, and from Monday to Friday in Basingstoke and Havant; trips there can be quicker in reality.",
+  "great-britain": "Some town buses are missing, for example in Telford, Tamworth and Ipswich, and in some cities, for example Leeds, too many buses are shown from Monday to Thursday. Both are being repaired.",
   iceland: "Only the buses of Strætó, Reykjanesbær and Akureyri are in; ferries, flights and other coaches are missing.",
   ireland: "Trains within Northern Ireland are missing.",
   latvia: "City transport is missing in eight cities, Daugavpils and Liepāja among them.",
@@ -17,7 +17,9 @@ export const KNOWN_GAPS = {
   slovakia: "Regional buses are missing, and city transport outside Bratislava and Prešov.",
   slovenia: "City buses of Ljubljana, Maribor and some other towns are missing; trips there can be quicker in reality.",
   "south-tyrol-trentino": "Frecciarossa and Italo trains and some trains in Trentino are missing.",
-  spain: "Only part of Spain is in: Renfe's trains, and buses in Catalonia, the Basque Country, Navarre, Valencia and Mallorca; Iryo, Ouigo, national coaches, most city transport and the country buses elsewhere are missing, so trips there can be quicker in reality.",
+  spain: "Only part of Spain is in: Renfe's trains, and buses in Catalonia, the Basque Country, Navarre, Valencia and Mallorca; Iryo, Ouigo, national coaches, most city transport and the country buses elsewhere are missing, so trips there can be quicker in reality. The metro of Valencia is missing.",
   sweden: "Ferries from Sweden to Denmark and Germany are missing, except Ystad to Rønne.",
 };
 export const TICKET_COUNTRIES = ["czechia", "denmark", "germany", "luxembourg", "netherlands"];
+// Countries that no train, bus or ferry of the timetables will ever join to the others.
+export const ISLANDS_WITHOUT_WAY = ["iceland", "cyprus"];
