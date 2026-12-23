@@ -1,7 +1,7 @@
 // Does the best home stay the best at every hour and on every day? ("genotype by environment")
 //   node --max-old-space-size=9000 home_by_hour.mjs <inputs> <engine.wasm> <engine_host.mjs> <residents.f32> <first list> <lists> [places per list = 2]
 // inputs as for trials/rules/rules.mjs. Per list: places drawn by residents, 10 to 60 km from the first; 1,200 homes drawn by residents within 40 km of one of them.
-// Prints one line of numbers per list: for every way of counting the hours, how much longer its best home takes than the best one, for every other way.
+// Prints one line per list: the places, the homes and, for every way of counting the hours, the mean minutes of each home. look.py compares them.
 import fs from "node:fs"; import path from "node:path"; import { pathToFileURL } from "node:url";
 const [folder, engineFile, hostFile, residentFile, first, lists, size = "2"] = process.argv.slice(2);
 const { startEngine, randomSource, NEVER, TO_PLACE, FROM_PLACE } = await import(pathToFileURL(path.resolve(hostFile)).href);

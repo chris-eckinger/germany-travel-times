@@ -731,3 +731,29 @@ Program: `trials/home-by-hour/`.
 **Limits.** Only homes within 60 km, Germany only. An hour is an average over its minutes, waiting included. The timetables of the weekend and of Friday were not compared with each other.
 
 **Looked at on the way, nothing to gain: what should the browser keep between visits?** Search engines know that the rule "throw out what was not used for longest" fails when one long pass flushes out everything else. Our page is safe from that: long lists are never put into the store. "When Fancy Eviction Fails" ([2609.28870](https://arxiv.org/abs/2609.28870), about half) compares 14 rules on real records of use: hardly any beats the simple one, and those that count how often something was used do much worse. So the page's rule stays.
+
+## Fewer letters: the busiest station first (web search; 23 December, night)
+
+**Principle.** Search engines measure their suggestions by how many letters one must type until the right one is in the list. The plain rule "what is asked for most comes first" already does well. The survey "A Survey of Query Auto Completion in Information Retrieval" ([10.1561/1500000055](https://doi.org/10.1561/1500000055); the parts on measures and on presentation read) adds that more than three quarters of all clicks go to the first two lines.
+
+**Here.** The page has its own train stations. It shows them when the address search is slow or fails. Main stations come first, and among the others the *shortest name*: "ha" gives Hagen, Halberstadt, Halle; Hamburg and Hannover are missing. "be" gives Bernburg and Berchtesgaden before Berlin.
+
+**Trial.** 300 wishes "near home" (the train station nearest to a resident drawn at random) and 300 wishes "busy station" (drawn by departures), typed letter by letter; Germany, the page's own search code. The new order keeps main stations first, but takes the one with the most departures instead of the shortest name, and it ignores "S" and "S+U" at the start of a name.
+
+| Wanted station is among the 7 lines after | Near home, today | Near home, new | Busy, today | Busy, new |
+|---|---|---|---|---|
+| 2 letters | 23% | **39%** | 29% | **50%** |
+| 3 letters | 51% | **68%** | 55% | **79%** |
+| 4 letters | 72% | **82%** | 77% | **88%** |
+| Letters until it is the first line, mean | 6.6 | **5.8** | 6.2 | **5.4** |
+
+- Of the 300 wishes near home, 118 need fewer letters, 141 the same, 41 more. Those 41 are mostly small stations with short names: Düren, Roth, Lehrte need 3 letters instead of 2.
+- **No gain:** each town only once, residents nearby instead of departures, main stations counted ten times.
+
+**What it needs.** One number per station, its departures, in the station file; and one changed line in the sorting.
+
+**A step further, only a suggestion.** Today nothing appears until typing pauses for 0.4 s and an answer has come over the network. A list of the 8,132 German train stations, in this order, would be 87 kB. Looking through it takes about 0.5 ms per letter on the test machine (today's search 6 ms). So the first lines could stand there with every letter, and many visitors would never have to ask the address search. Snapchat searches the names of friends on the phone for the same reason, "Fuzzy Substring Matching" ([2211.02767](https://arxiv.org/abs/2211.02767), read in full); its test for typing errors comes from genetics, the Smith-Waterman alignment.
+
+**Limits.** Drawn wishes, no real visitors: how people really type, and whether they want a station, a town or an address, is not known. "Busy" is drawn by the same departures that make the order, so "near home" is the fairer test. Lists that change under the finger are a danger of their own; the page avoids that today.
+
+**Looked at and left:** positional Burrows-Wheeler transform for genomes, "Faster Iterative φ Queries on the Positional BWT" ([2605.04244](https://arxiv.org/abs/2605.04244), most of it): pure theory, no measurements. A search in Chinese for surveys on search engines brought nothing of use.
