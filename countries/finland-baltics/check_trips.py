@@ -5,7 +5,7 @@
 Every trip of the finished file is written out again (stations with their places, times) and must be found in the published
 files on the date it is meant for: the same times at every stop, each stop within 600 m of the station we use (stops of one
 station lie apart). The other way round every published trip of the date must be in the finished file, apart from air routes
-and the doubles that drop_doubles.py counts. Dates and special rules are read from sources.json; the calendar is worked out here anew.
+and the doubles that drop_doubles.py counts. Trips of year_end/ count as published on the kinds of day named there. Dates and special rules are read from sources.json; the calendar is worked out here anew.
 """
 import collections
 import csv
@@ -89,12 +89,18 @@ for source in sources:
         day = datetime.date(int(date[:4]), int(date[4:6]), int(date[6:])).strftime("%A").lower()
         return bool(row) and row[day] == "1" and row["start_date"] <= date <= row["end_date"]
 
+    carried_on = {}
+    if os.path.exists(f"{HERE}/year_end/{country}.tsv"):
+        for row in csv.DictReader(open(f"{HERE}/year_end/{country}.tsv", encoding="utf-8"), delimiter="\t"):
+            if row["source"] == source["key"]:
+                carried_on[row["trip_id"]] = [kind for place, kind in enumerate(KINDS) if int(row["kinds"]) >> place & 1]
     days_of = {}
     for trip in rows("trips.txt"):
         route = routes.get(trip["route_id"])
         if route:
             dates = {**source.get("days", nominal), **rule_for(source, route, agencies.get(route.get("agency_id", "")))}
             days = [kind for kind in KINDS if runs(trip["service_id"], dates[kind])]
+            days += [kind for kind in carried_on.get(trip["trip_id"], []) if kind not in days]
             if days:
                 days_of[trip["trip_id"]] = (days, route)
     stops = {row["stop_id"]: (row["stop_name"], float(row["stop_lat"]), float(row["stop_lon"])) for row in rows("stops.txt") if row.get("stop_lat")}

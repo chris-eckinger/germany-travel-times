@@ -1,0 +1,12 @@
+source	trip_id	kinds	operator	line	leaves	from	to	last_day
+register	Talv_01.09-31.05_-Sa-6bfcd199981809c8808585c02b808008-A-OB-1245-625f5ba	4	HANSABUSS AS	6412	12:45	Kärdla bussijaam	Õngu	20261231
+register	Talv_01.09-31.05_-Su-6bfcd199981809c8808585c02b808008-A-OB-1245-875e315	8	HANSABUSS AS	6412	12:45	Kärdla bussijaam	Õngu	20261231
+register	Talv_01.09-31.05_-Weekday-6bfcd199981809c8808585c02b808008-A-OB-1245-1228b68	3	HANSABUSS AS	6412	12:45	Kärdla bussijaam	Õngu	20261231
+register	Kuni_31.12.2026-Sa-tartumaa755-A-OB-0835-01a2607	4	HANSABUSS AS	755	08:35	Kaiavere	Tartu bussijaam	20261231
+register	Kuni_31.12.2026-Weekday-tartumaa755-A-OB-0835-01a2607	3	HANSABUSS AS	755	08:35	Kaiavere	Tartu bussijaam	20261231
+register	329_Kool-Sa-parnumaa329-B-OB-0700-77d81bb	4	SEBE Aktsiaselts	329	07:00	Jaama	Pärnu bussijaam	20261231
+register	329_Kool-Su-parnumaa329-B-OB-0700-a1acbf6	8	SEBE Aktsiaselts	329	07:00	Jaama	Pärnu bussijaam	20261231
+register	329_Kool-Tu-Fr-parnumaa329-B-OB-0700-de742b2	3	SEBE Aktsiaselts	329	07:00	Jaama	Pärnu bussijaam	20261231
+register	329_Kool-Sa-parnumaa329-B-IB-1940-1467970	4	SEBE Aktsiaselts	329	19:40	Pärnu bussijaam	Jaama	20261231
+register	329_Kool-Su-parnumaa329-B-IB-1940-79a40bc	8	SEBE Aktsiaselts	329	19:40	Pärnu bussijaam	Jaama	20261231
+register	329_Kool-Tu-Fr-parnumaa329-B-IB-1940-c4048b1	3	SEBE Aktsiaselts	329	19:40	Pärnu bussijaam	Jaama	20261231

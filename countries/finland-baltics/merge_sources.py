@@ -12,6 +12,8 @@ it, can use another date than the rest of the country: every chosen trip is file
   - Everything chosen is also written as one timetable file (GTFS) beside the database, timetable.zip: only the trips of the
     four kinds of day, filed under the country's four dates, with the published local times. It includes transfers.txt,
     for prep/build_change_times.py.
+  - Trips whose calendar ends at New Year with nothing after it, although they run on, are added from year_end/<country>.tsv
+    (year_end.py) on the kinds of day named there. Table year_end(trip_id, kinds) keeps which.
   - Table trip_source(trip_id, source) keeps which file a trip comes from.
   - --cleared-only leaves out the files whose licence is not settled ("cleared": false).
 """
@@ -49,6 +51,11 @@ db.execute("CREATE TABLE stops (stop_id VARCHAR, stop_name VARCHAR, stop_lat VAR
 db.execute("CREATE TABLE stop_times (trip_id VARCHAR, stop_id VARCHAR, stop_sequence INTEGER, arrival_seconds INTEGER, departure_seconds INTEGER, can_board BOOLEAN, can_alight BOOLEAN)")
 db.execute("CREATE TABLE trip_source (trip_id VARCHAR, source VARCHAR)")
 db.execute("CREATE TABLE feed_info (feed_version VARCHAR, feed_publisher_name VARCHAR)")
+db.execute("CREATE TABLE year_end (trip_id VARCHAR, kinds INTEGER)")
+year_end = {}
+if os.path.exists(f"{HERE}/year_end/{country}.tsv"):
+    for row in csv.DictReader(open(f"{HERE}/year_end/{country}.tsv", encoding="utf-8"), delimiter="\t"):
+        year_end.setdefault(row["source"], []).append((row["trip_id"], int(row["kinds"])))
 transfers = []
 
 for source in sources:
@@ -106,9 +113,16 @@ for source in sources:
         WHERE NOT ({source.get('leave_out', 'false')})""")
     left_out = db.execute("SELECT count(*) FROM own_routes WHERE kind_number = 1100 OR kind_number BETWEEN 1101 AND 1199").fetchone()[0]
     db.execute("DELETE FROM own_routes WHERE kind_number BETWEEN 1100 AND 1199")
-    db.execute(f"""CREATE OR REPLACE TEMP TABLE own_trips AS SELECT t.trip_id, t.route_id, t.trip_short_name, sum(DISTINCT u.bit)::INTEGER AS kinds
-        FROM {table('trips', ['trip_id', 'route_id', 'service_id', 'trip_short_name'])} t JOIN own_routes r USING(route_id) JOIN running u ON u.rule = r.rule AND u.service_id = t.service_id
-        GROUP BY ALL""")
+    db.execute("CREATE OR REPLACE TEMP TABLE carried_on (trip_id VARCHAR, kinds INTEGER)")
+    if key in year_end:
+        db.executemany("INSERT INTO carried_on VALUES (?, ?)", year_end[key])
+    db.execute(f"CREATE OR REPLACE TEMP TABLE file_trips AS SELECT t.*, r.rule FROM {table('trips', ['trip_id', 'route_id', 'service_id', 'trip_short_name'])} t JOIN own_routes r USING(route_id)")
+    assert db.execute("SELECT count(*) FROM carried_on WHERE trip_id NOT IN (SELECT trip_id FROM file_trips)").fetchone()[0] == 0, f"{key}: a trip of year_end/ is not in the file"
+    db.execute("""CREATE OR REPLACE TEMP TABLE own_trips AS SELECT trip_id, route_id, trip_short_name, bit_or(bits)::INTEGER AS kinds FROM (
+        SELECT trip_id, route_id, trip_short_name, bit AS bits FROM file_trips t JOIN running u ON u.rule = t.rule AND u.service_id = t.service_id
+        UNION ALL SELECT trip_id, route_id, trip_short_name, kinds FROM file_trips JOIN carried_on USING(trip_id)) GROUP BY ALL""")
+    assert db.execute("SELECT count(*) FROM file_trips t JOIN running u ON u.rule = t.rule AND u.service_id = t.service_id JOIN carried_on c USING(trip_id) WHERE c.kinds & u.bit > 0").fetchone()[0] == 0, f"{key}: a trip of year_end/ runs in January anyway"
+    db.execute(f"INSERT INTO year_end SELECT '{prefix}' || trip_id, kinds FROM carried_on")
     db.execute(f"INSERT INTO agency SELECT DISTINCT '{prefix}' || coalesce(agency_id, ''), agency_name FROM {table('agency', ['agency_id', 'agency_name'])}")
     db.execute(f"""INSERT INTO routes SELECT '{prefix}' || route_id, '{prefix}' || coalesce(agency_id, (SELECT any_value(agency_id) FROM {table('agency', ['agency_id'])}), ''),
         route_short_name, route_long_name,

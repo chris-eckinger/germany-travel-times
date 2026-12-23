@@ -1,0 +1,8 @@
+source	trip_id	kinds	operator	line	leaves	from	to	last_day
+atd	10242980	15	Gulbenes-Alūksnes bānītis	Bānītis	13:00	Gulbene	Alūksne	20261231
+atd	10242979	11	Gulbenes-Alūksnes bānītis	Bānītis	15:25	Alūksne	Gulbene	20261231
+atd	10242975	4	Gulbenes-Alūksnes bānītis	Bānītis	16:30	Alūksne	Gulbene	20261231
+atd	10242982	11	Gulbenes-Alūksnes bānītis	Bānītis	18:00	Gulbene	Alūksne	20261231
+atd	10242983	4	Gulbenes-Alūksnes bānītis	Bānītis	18:30	Gulbene	Alūksne	20261231
+atd	10242977	11	Gulbenes-Alūksnes bānītis	Bānītis	19:55	Alūksne	Gulbene	20261231
+atd	10242978	4	Gulbenes-Alūksnes bānītis	Bānītis	20:10	Alūksne	Gulbene	20261231
