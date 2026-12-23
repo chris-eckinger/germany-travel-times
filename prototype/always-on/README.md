@@ -91,6 +91,8 @@ comparison with today's search at three places, and only when that is good enoug
 Its settings are described at its top. Run on the 17 countries of 23 December (weekday, 4 cores): programs 5 s, export 10 s, cut about 60 s, files 14 s,
 comparison 46 s. The rides of the shared table come from `MARKS_COMMAND`: the exact program is `trials/regions/shared_table.sh`
 of the branch `claude/research-regions`; `sample_marks.sh` is a stand-in with samples. An error, or a comparison that is not good enough, stops the run and leaves the site alone.
+The comparison (`compare_large.mjs`, from the session on faster search) answers today's search natively with a wider copy of the engine (`reference.c`, `wide_engine.py`), so it is not bound to 1,048,576 stations;
+`multi.mjs` does the same in one browser engine. Both agree on the 17 countries. The site folder may be a plain copy of `docs/`.
 The command for the shared table is called once with all kinds of day it needs, because a Saturday is also the day after a Friday. A work folder keeps to the kinds of day it was begun for.
 To exchange the file format, change the steps `files`, `compare` and `site` of `prepare.sh`; the steps before them do not know it.
 **Not tested: other kinds of day, tickets, and the cut as part of the run (it was given).**

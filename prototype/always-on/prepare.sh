@@ -33,6 +33,7 @@ programs() {
   cp "$here"/*.{c,h,cpp,mjs,py,inc,patch} "$lab"/; cd "$lab"
   cp "$here/../../engine/engine.c" engq.c; patch -s engq.c seeds.patch; sed -i '/#include "packed.h"/d' engq.c; printf '#include "places.h"\n#include "packed.h"\n' >> engq.c
   clang --target=wasm32 -O3 -nostdlib -ffreestanding -fno-builtin -mbulk-memory -msimd128 -w -Wl,--no-entry -Wl,--strip-all -o engq.wasm engq.c
+  cp "$here/../../engine/engine.c" engine.c; "$python" -I wide_engine.py engine.c engine_wide.c; clang -O3 -w -DENGINE='"engine_wide.c"' -o reference reference.c   # today's search, for the comparison
   g++ -O2 -fopenmp -fpermissive -w -std=c++17 -include array -o build build.cpp -lz
 }
 export_one() { node --max-old-space-size=9000 "$here/dump.mjs" "$dump" "$1" "$2"; }
@@ -61,11 +62,11 @@ find_marks() {
 write_files() { cd "$lab"; ./build ../europe part_b.i4 ../files 0; "$python" -I tilesplit.py ../files; }      # build.cpp takes relative folders only
 compare() {
   cd "$lab"; local days ticket
-  for ticket in ${tickets//,/ }; do for days in $searches; do echo "days $days, $ticket"; LIMIT=${LARGEST_SHARE:-0.001} node --max-old-space-size=9000 multi.mjs "$new" "$days" "$([ "$ticket" = all ] && echo 0 || echo 1)" "${CHECK_PLACES:-$here/check_places.txt}" 40; done; done
+  for ticket in ${tickets//,/ }; do for days in $searches; do echo "days $days, $ticket"; LIMIT=${LARGEST_SHARE:-0.001} node --max-old-space-size=9000 compare_large.mjs "$new" "$days" "$([ "$ticket" = all ] && echo 0 || echo 1)" "${CHECK_PLACES:-$here/check_places.txt}" 40; done; done
 }
 place_files() { node --max-old-space-size=6000 "$here/site_files.mjs" "$new" "$dump" "$site" "$lab/engq.wasm" "$kinds" "$tickets"; }
 # Other programs than last time in this folder: what they made is made again (export, cut and marks stay).
-state=$(cat "$here"/{build.cpp,packed.h,places.h,seeds.patch,part.mjs,multi.mjs,tilesplit.py,site_files.mjs} "$here/../../engine/engine.c" | sha256sum | cut -c1-16)
+state=$(cat "$here"/{build.cpp,packed.h,places.h,seeds.patch,part.mjs,compare_large.mjs,reference.c,wide_engine.py,tilesplit.py,site_files.mjs} "$here/../../engine/engine.c" | sha256sum | cut -c1-16)
 [ "$(cat "$work/state" 2>/dev/null)" = "$state" ] || { rm -f "$work"/done-{programs,files,compare,site}; echo "$state" > "$work/state"; }
 step programs programs; step export export_all; step cut cut_regions; step marks find_marks; step files write_files; step compare compare; step site place_files
 tail -n 1 "$work/site.log"; grep -h "other colour" "$work/compare.log"
