@@ -68,3 +68,7 @@ The country stands in 111,715 larger tiles and 288,953 finer ones (where at leas
 - No trip was compared with an official journey planner, only with the published timetable files.
 - Whether tiles at the border overlap with Germany's.
 - How complete the national bus file is for small operators.
+
+## Wrong stops, repaired on 23 December 2026
+
+`countries/czechia-repairs.json` holds three repairs (one coach arrival an hour early at Jihlava; PZ Rudná on lines 44 and 79 in Ostrava; Mikulovice near Znojmo). 61 trips on a workday and 30 at the weekend change; station and trip numbers stay. The files in `country-data/czechia/built` have them, the page gets them with the next common rebuild. `change-times.bin` is smaller because entries of 0 seconds inside one station are no longer kept.

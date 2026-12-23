@@ -10,6 +10,9 @@ impossible neighbours is named, its pairs are taken away, and so on: so each wro
 only, nobody can tell from this which one is wrong; the second is given in brackets. "open": rides of the weekday file, over such a pair,
 of trips that a passenger can use across it (gets on before, off after it): these change the map. checks/wrong_stations.py
 says more about a single file.
+
+The last line of a country must be "open and unexplained: 0" before it is published. A pair that is right after all, or cannot be
+repaired, is explained in countries/<country>-repairs.json: "explained": [{"stops": [name, name], "why": ...}]; repairs: prep/repair_stops.py.
 """
 import collections
 import json
@@ -49,6 +52,10 @@ def rides_of(path):
 
 
 def check(country, stations_path, days):
+    explained = set()
+    for path in (os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "countries", f"{country}-repairs.json"), f"data/{country}/repairs.json"):
+        if os.path.exists(path):
+            explained |= {frozenset(entry["stops"]) for entry in json.load(open(path, encoding="utf-8")).get("explained", []) if entry["why"]}
     header, stations = read_container(stations_path)
     text, offsets = stations["names_utf8"].tobytes(), stations["name_offsets"]
     name = lambda index: text[offsets[index]:offsets[index + 1]].decode()
@@ -66,6 +73,7 @@ def check(country, stations_path, days):
             if kind == "weekday":
                 begin, last = first[trip[hop]], first[trip[hop]] + hops_of[trip[hop]]
                 usable[pair] += bool((flags[begin:hop + 1] & 1).any() and (flags[hop:last] & 2).any())
+    unexplained = sum(1 for pair in shortest if usable[pair] and frozenset(map(name, pair)) not in explained)
     found, left = [], dict(shortest)
     while left:
         neighbours = collections.defaultdict(list)
@@ -84,14 +92,17 @@ def check(country, stations_path, days):
     for kilometres, seconds, station, other, pairs, rides in found[:int(os.environ.get('SHOW', 6))]:
         where = f"{np.degrees(latitude[station]):.4f}, {np.degrees(longitude[station]):.4f}"
         print(f"    {kilometres:6.1f} km in {seconds / 60:.0f} min: {name(station)} ({where}) - " + (f"{name(other)}" if pairs > 1 else f"[{name(other)}]") + f"; {pairs} neighbours, {rides} open rides")
-    return len(found)
+    print(f"    {country}, pairs of stops open and unexplained: {unexplained}")
+    return unexplained
 
 
-folder, wanted = sys.argv[1], sys.argv[2:]
+folder, wanted, total = sys.argv[1], sys.argv[2:], 0
 if os.path.exists(f"{folder}/countries.json"):
     manifest, index = (json.load(open(f"{folder}/{name}.json", encoding="utf-8")) for name in ("manifest", "countries"))
     for country, entry in {"germany": manifest, **index["countries"]}.items():
         if not wanted or country in wanted:
-            check(country, f"{folder}/{path_of(entry['stations'])}", {kind: f"{folder}/{path_of(entry['days'][kind])}" for kind in KINDS})
+            total += check(country, f"{folder}/{path_of(entry['stations'])}", {kind: f"{folder}/{path_of(entry['days'][kind])}" for kind in KINDS})
 else:
-    check(os.path.basename(os.path.dirname(os.path.abspath(folder))), f"{folder}/stations.bin", {kind: f"{folder}/service-day-{kind}.bin" for kind in KINDS})
+    total = check(os.path.basename(os.path.dirname(os.path.abspath(folder))), f"{folder}/stations.bin", {kind: f"{folder}/service-day-{kind}.bin" for kind in KINDS})
+print(f"open and unexplained: {total}")
+sys.exit(1 if total else 0)

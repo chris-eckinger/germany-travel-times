@@ -40,6 +40,8 @@ for step in $steps; do
       unzip -qo "$data/raw/timetable.zip" -d "$data/raw/feed"
       python3 -I prep/load_feed.py "$data/raw/feed" "$work/feed.duckdb" "$work" "$(date -r "$data/raw/timetable.zip" +%Y%m%d)"
       rm -r "$data/raw/feed"
+      # known mistakes of the timetable; the second place is for data that may not be published
+      python3 -I prep/repair_stops.py "$work/feed.duckdb" "countries/$country-repairs.json" "$data/repairs.json"
       python3 -I prep/prepare_country.py "$country" "$work/feed.duckdb"
       python3 -I prep/select_service_days.py "$work/feed.duckdb" "$work/tmp" $(setting "' '.join(f'{kind}={day}' for kind, day in value['days'].items())")
       python3 -I prep/build_stations.py "$work/feed.duckdb" "$work/tmp" "$data/built"
