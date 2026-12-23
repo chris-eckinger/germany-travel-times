@@ -1,0 +1,20 @@
+--- a/docs/trial/regionsearch.js
++++ b/docs/trial/regionsearch.js
+@@ -370,6 +370,8 @@
+ const regionsInOrder = (message, homes) => [...new Set([...(message.firstRegions || []), ...(message.onlyRegions ? [] : [...homes, ...searchedRegions()])].map((region) => (unitOf ? unitOf[region] : region)))];
+ // Work for many places in jobs of a few, one after the other.
+ async function inJobs(places, values, work) { const answers = []; for (let first = 0; first < places.length; first += PLACES_PER_JOB) answers.push(...await work(places.slice(first, first + PLACES_PER_JOB), values.slice(first, first + PLACES_PER_JOB))); return answers; }
++// The same, shared out to all helpers. The answers stand in the order of the places.
++async function inJobsSideBySide(places, values, work) { const answers = new Array(places.length); await spread(groupsOf([...places.keys()], PLACES_PER_JOB), async (helper, positions) => { (await work(helper, positions.map((at) => values[at]))).forEach((answer, index) => { answers[positions[index]] = answer; }); }); return answers; }
+ const lists = new Map();                                                 // list -> { accesses, ofRegions, homes, isWhole }: what is kept of a list
+ async function prepareList({ places, direction: directionName }, isStopped) {
+   const direction = directionName === "from" ? FROM_PLACE : TO_PLACE, accesses = places.map(accessByRegion), given = accesses.map(() => []), ofRegions = accesses.map(() => new Map()), homes = new Map();
+@@ -379,7 +381,7 @@
+     const { values } = await helper.ask({ job: "surroundingsOfPlaces", part: partOf(region), direction, places: places.map((place) => ({ access: accesses[place].get(region), given: [] })) });
+     places.forEach((place, index) => given[place].push(values[index]));
+   });
+-  if (joins.size) (await roundsWithSets(direction, given, (places, values) => inJobs(places, values, async (some, own) => (await tableHelper().ask({ job: "sharedOfPlaces", part: sharedPart(), direction, places: own.map((one) => ({ access: null, given: [one] })), regionsOfPairs, withLeaving: true })).answers),
++  if (joins.size) (await roundsWithSets(direction, given, (places, values) => inJobsSideBySide(places, values, async (helper, own) => (await helper.ask({ job: "sharedOfPlaces", part: sharedPart(), direction, places: own.map((one) => ({ access: null, given: [one] })), regionsOfPairs, withLeaving: true })).answers),
+     (unit, places, values) => inJobs(places, values, async (some, own) => (await helperOfUnit(unit).ask({ job: "passingOfPlaces", part: partOf(unit), direction, places: own.map((one, index) => ({ access: accesses[some[index]].get(unit) || null, given: [one] })) })).values), undefined, isStopped))
+     .forEach((ofRegion, place) => { ofRegions[place] = ofRegion; });
+   else await spread(groupsOf([...accesses.keys()].filter((place) => given[place].length), PLACES_PER_JOB), async (helper, places) => {
