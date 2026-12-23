@@ -15,7 +15,7 @@ int main(int count, char **a) {
     vector<int> order(w.region_count); std::iota(order.begin(), order.end(), 0); vector<size_t> work(w.region_count, 0); for (size_t i = 0; i < pairs.size(); i += 2) work[w.crossings[pairs[i]].to_region]++; std::sort(order.begin(), order.end(), [&](int x, int y) { return work[x] > work[y]; });
     size_t scanned = 0, all_failed = 0, passes = 0, all_legs = 0; t = now();
     for (int i = 0; i < w.region_count; i++) {
-        const int number = order[i]; vector<int32_t> map(w.segment_count, -1); LocalSearch s(w, number, map); const auto &region = w.regions[number];
+        const int number = order[i]; const RegionRides s(w, number); const auto &map = s.map; const auto &region = w.regions[number];
         auto mark_of = [&](const Ride &r) -> uint8_t & { return chosen[day_of_copy[r.copy]][r.source]; };
         // The rides that are in the table already, as bits in the order of departure, so that a pair which needs nothing new is recognised quickly.
         vector<uint64_t> present(s.rides.size() / 64 + 1, 0); vector<int32_t> same(s.rides.size()); { vector<int32_t> by(s.rides.size()); std::iota(by.begin(), by.end(), 0); auto key = [&](int32_t x) { return std::make_pair(day_of_copy[s.rides[x].copy], s.rides[x].source); }; std::sort(by.begin(), by.end(), [&](int32_t x, int32_t y) { return key(x) < key(y); });
@@ -28,7 +28,7 @@ int main(int count, char **a) {
         size_t free_pairs = 0, legs = 0, failed = 0;
         #pragma omp parallel reduction(+ : scanned, free_pairs, legs, failed)
         {
-        vector<Lanes> state(s.state.size(), _mm512_set1_epi32(NEVER)); vector<Mask> seated(s.segments, 0);        // the region's rides are shared, the state of the search is each thread's own
+        vector<Lanes> state(3 * region.stations.size(), _mm512_set1_epi32(NEVER)); vector<Mask> seated(s.segments, 0);        // the region's rides are shared, the state of the search is each thread's own
         struct Parents { int32_t ride[LANES]; }; vector<Parents> came(3 * region.stations.size()), boarded(s.segments);              // per station row: the ride one got off; per segment: the ride one boarded
         const Lanes never = _mm512_set1_epi32(NEVER); vector<int32_t> touched, touched_segments; vector<uint8_t> is_touched(region.stations.size(), 0);
         auto touch = [&](int32_t station) { if (!is_touched[station]) { is_touched[station] = 1; touched.push_back(station); } };

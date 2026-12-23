@@ -5,27 +5,31 @@
 #include <immintrin.h>
 static const int LANES = 16; typedef __m512i Lanes; typedef __mmask16 Mask;
 
-// Per station three rows of sixteen times: ready to board a train; ready to board anything else (both without the boarding part); arrived for good.
-struct LocalSearch {
-    const Window &w; const Region &region; vector<Lanes> state, rode; vector<Mask> seated; int32_t first_segment_unused = 0;
-    vector<Ride> rides; vector<int32_t> exit_at;                 // all rides that leave a station of the region, crossing ones included (exit_at: number of the crossing ride or -1)
-    vector<int32_t> walk_first, walk_to, walk_seconds; vector<int32_t> extra; vector<int32_t> segment_local; int32_t segments = 0;
-    size_t steps = 0;
-    LocalSearch(const Window &window, int number, vector<int32_t> &segment_map) : w(window), region(window.regions[number]) {
-        // local numbers for segments and stations, and one list in the order of departure
-        auto map = [&](int32_t segment) { if (segment_map[segment] < 0) { segment_map[segment] = segments++; } return segment_map[segment]; };
-        size_t e = 0; rides.reserve(region.rides.size() + region.exits.size());
-        auto add = [&](Ride r, int32_t exit) { r.segment = map(r.segment); r.from = w.local_number[r.from]; if (exit < 0) r.to = w.local_number[r.to]; rides.push_back(r); exit_at.push_back(exit); };
+// The rides that leave the stations of a region, crossing ones included, with local numbers. Shared by all threads.
+struct RegionRides {
+    const Window &w; const Region &region; vector<Ride> rides; vector<int32_t> exit_at;                 // exit_at: number of the crossing ride or -1
+    vector<int32_t> walk_first, walk_to, walk_seconds, extra, map; int32_t segments = 0;                // map: segment -> its number here, or -1
+    RegionRides(const Window &window, int number) : w(window), region(window.regions[number]), map(window.segment_count, -1) {
+        auto local = [&](int32_t segment) { if (map[segment] < 0) map[segment] = segments++; return map[segment]; };
+        size_t e = 0; rides.reserve(region.rides.size() + region.exits.size()); exit_at.reserve(rides.capacity());
+        auto add = [&](Ride r, int32_t exit) { r.segment = local(r.segment); r.from = w.local_number[r.from]; if (exit < 0) r.to = w.local_number[r.to]; rides.push_back(r); exit_at.push_back(exit); };
         // Inside one second a trip's rides must keep their order: a local ride may come before or after the crossing ride of its trip. Local first is right
         // unless the local ride is a later segment, which then has another segment number and is not reached from this one.
         for (const Ride &r : region.rides) { while (e < region.exits.size() && w.crossings[region.exits[e]].ride.departure < r.departure) { add(w.crossings[region.exits[e]].ride, region.exits[e]); e++; } add(r, -1); }
         for (; e < region.exits.size(); e++) add(w.crossings[region.exits[e]].ride, region.exits[e]);
-        for (int32_t c : region.entries) map(w.crossings[c].next_segment);
+        for (int32_t c : region.entries) local(w.crossings[c].next_segment);
         walk_first.push_back(0);
         for (int32_t s : region.stations) { extra.push_back(w.extra(s)); for (int32_t f = w.offsets[s]; f < w.offsets[s + 1]; f++) { walk_to.push_back(w.local_number[w.targets[f]]); walk_seconds.push_back(w.seconds[f]); } walk_first.push_back((int32_t)walk_to.size()); }
-        state.resize(3 * region.stations.size()); rode.resize(2 * region.stations.size()); seated.resize(segments);
-        for (const Ride &r : region.rides) segment_local.push_back(r.segment);
+        region.rides.release();
     }
+};
+
+// Per station three rows of sixteen times: ready to board a train; ready to board anything else (both without the boarding part); arrived for good.
+struct LocalSearch {
+    const RegionRides &in; const Window &w; const Region &region; const vector<Ride> &rides; const vector<int32_t> &exit_at, &walk_first, &walk_to, &walk_seconds, &extra;
+    vector<Lanes> state, rode; vector<Mask> seated;
+    LocalSearch(const RegionRides &r) : in(r), w(r.w), region(r.region), rides(r.rides), exit_at(r.exit_at), walk_first(r.walk_first), walk_to(r.walk_to), walk_seconds(r.walk_seconds), extra(r.extra),
+        state(3 * r.region.stations.size()), rode(2 * r.region.stations.size()), seated(r.segments) {}
     void clear() { const Lanes never = _mm512_set1_epi32(NEVER); for (auto &x : state) x = never; for (auto &x : rode) x = never; std::fill(seated.begin(), seated.end(), (Mask)0); }
     inline void get_off(int32_t station, int32_t global, int mode, Lanes arrival, Mask who) {
         Lanes *s = &state[3 * station]; const int part = w.off(global, mode), x = mode == 2 ? extra[station] : 0;
@@ -43,7 +47,7 @@ struct LocalSearch {
         }
     }
     // starts: up to sixteen entries of this region, in the order of arrival. on_exit(crossing ride, mask of the starts that catch it).
-    template <class OnExit> void run(const int32_t *starts, int count, const vector<int32_t> &segment_map, int32_t horizon, OnExit on_exit) {
+    template <class OnExit> void run(const int32_t *starts, int count, int32_t horizon, OnExit on_exit) {
         clear(); alignas(64) int32_t earliest[LANES], limit[LANES]; int32_t first = NEVER, last = 0;
         for (int l = 0; l < LANES; l++) { earliest[l] = NEVER; limit[l] = 0; }
         for (int l = 0; l < count; l++) { const Crossing &c = w.crossings[starts[l]]; earliest[l] = c.ride.arrival; limit[l] = std::min(c.ride.departure + DAY, horizon); first = std::min(first, c.ride.arrival); last = std::max(last, limit[l]); }
@@ -52,11 +56,10 @@ struct LocalSearch {
         for (; at < rides.size(); at++) {
             const Ride &r = rides[at]; if (r.departure > last) break;
             while (entered < count && earliest[entered] <= r.departure) {
-                const Crossing &c = w.crossings[starts[entered]]; seated[segment_map[c.next_segment]] |= (Mask)(1 << entered);
+                const Crossing &c = w.crossings[starts[entered]]; seated[in.map[c.next_segment]] |= (Mask)(1 << entered);
                 if (c.ride.alight) get_off(w.local_number[c.ride.to], c.ride.to, c.ride.mode, _mm512_set1_epi32(c.ride.arrival), (Mask)(1 << entered));
                 entered++;
             }
-            steps++;
             Mask who = seated[r.segment]; const int32_t global = region.stations[r.from];
             const Lanes departure = _mm512_set1_epi32(r.departure);
             if (r.board && who != 0xFFFF) who |= _mm512_cmple_epi32_mask(_mm512_add_epi32(state[3 * r.from + (r.mode == 2 ? 0 : 1)], _mm512_set1_epi32(w.off(global, r.mode))), departure);

@@ -16,7 +16,8 @@ for ticket in $tickets; do for kind in "${kinds[@]}"; do
   if [ "$ticket" = 1 ] && [ ! -e "$dump/$kind-ticket" ] && [ ! -e "$dump/$kind/ticket_flags.bin" ]; then echo "== $kind, D-Ticket only: not in the dump, left out"; continue; fi
   case $kind in weekday) number=0 ;; friday) number=1 ;; saturday) number=2 ;; sunday) number=3 ;; esac
   echo "== $kind, $([ "$ticket" = 1 ] && echo "D-Ticket only" || echo "all connections"), $(date +%T)"
-  "$work/needed" "$dump" "$work/regions.i4" $number "$ticket" 0
+  "$work/needed" "$dump" "$work/regions.i4" $number "$ticket"
   "$work/choose" "$dump" "$work/regions.i4" $number "$ticket" "$output"
+  rm -f "$work/regions.i4.pairs-$number$ticket"
 done; done
 echo "== done, $(date +%T)"

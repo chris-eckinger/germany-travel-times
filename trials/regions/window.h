@@ -11,6 +11,9 @@
 #include <numeric>
 #include <chrono>
 #include <initializer_list>
+#include <fcntl.h>
+#include <sys/mman.h>
+#include <unistd.h>
 using std::vector; using std::string;
 static const int32_t NEVER = 0x3fffffff, DAY = 86400;
 static double now() { return std::chrono::duration<double>(std::chrono::steady_clock::now().time_since_epoch()).count(); }
@@ -31,7 +34,13 @@ static vector<uint8_t> read_flags(const string &folder, const string &kind, bool
 // A ride of the window. segment: the piece of its trip between two crossing rides (a crossing ride leads from its segment to the next one).
 struct Ride { int32_t from, to, departure, arrival, segment, source; uint8_t board, alight, mode, copy; };      // source: the ride's number in its kind of day
 struct Crossing { Ride ride; int32_t next_segment, from_region, to_region, number; int32_t next_departure; };   // next_departure: the trip's next ride leaves the arrival station then, if one may board it (else -1)
-struct Region { vector<int32_t> stations; vector<Ride> rides; vector<int32_t> exits, entries; };                // exits, entries: crossing rides by number, in the order of departure / arrival
+// The rides inside regions lie in a file without a name beside the region file; the system may drop them from memory at any time and read them again.
+struct RideList {
+    Ride *first = nullptr; size_t count = 0;
+    Ride *begin() const { return first; } Ride *end() const { return first + count; } size_t size() const { return count; } const Ride &operator[](size_t i) const { return first[i]; }
+    void release() const { const size_t page = 4096, a = ((size_t)first + page - 1) / page * page, b = (size_t)end() / page * page; if (b > a) madvise((void *)a, b - a, MADV_DONTNEED); }       // not needed for the moment
+};
+struct Region { vector<int32_t> stations; RideList rides; vector<int32_t> exits, entries; };                // exits, entries: crossing rides by number, in the order of departure / arrival
 struct Window {
     int32_t station_count = 0, segment_count = 0, region_count = 0; vector<int32_t> region_of, offsets, targets, seconds, change_rows; vector<uint8_t> change_row;
     vector<Region> regions; vector<Crossing> crossings; vector<int32_t> local_number;                           // local_number: station -> its place in its region
@@ -49,6 +58,16 @@ static Window load_window(const string &folder, const string &region_file, int k
     if ((int32_t)w.region_of.size() != w.station_count) { fprintf(stderr, "the regions do not fit the stations\n"); exit(1); }
     w.region_count = 1 + *std::max_element(w.region_of.begin(), w.region_of.end()); w.regions.resize(w.region_count); w.local_number.resize(w.station_count);
     for (int32_t s = 0; s < w.station_count; s++) { auto &list = w.regions[w.region_of[s]].stations; w.local_number[s] = (int32_t)list.size(); list.push_back(s); }
+    // Twice over the three days: first the rides per region are counted, then each goes to its place in the file.
+    vector<size_t> counts(w.region_count + 1, 0), next; Ride *all = nullptr; size_t bytes = 0;
+    for (int round = 0; round < 2; round++) {
+    if (round) {
+        next.assign(w.region_count + 1, 0); for (int r = 0; r < w.region_count; r++) next[r + 1] = next[r] + counts[r]; bytes = std::max<size_t>(1, next[w.region_count]) * sizeof(Ride);
+        string name = region_file + ".rides-XXXXXX"; const int file = mkstemp(name.data()); if (file < 0 || ftruncate(file, bytes)) { perror(name.c_str()); exit(1); } unlink(name.c_str());
+        all = (Ride *)mmap(nullptr, bytes, PROT_READ | PROT_WRITE, MAP_SHARED, file, 0); if (all == MAP_FAILED) { perror("rides on disk"); exit(1); } close(file);
+        for (int r = 0; r < w.region_count; r++) w.regions[r].rides = {all + next[r], counts[r]};
+        w.segment_count = 0; w.rides_total = 0;
+    }
     for (int copy = 0; copy < 3; copy++) {
         const string day = KIND_NAMES[DAYS_AROUND[kind][copy]]; w.kinds[copy] = day;
         const int32_t shift = (copy - 1) * DAY, from_clock = copy == 0 ? DAY : 0, to_clock = copy == 2 ? DAY : 2 * DAY;
@@ -73,14 +92,16 @@ static Window load_window(const string &folder, const string &region_file, int k
             int32_t segment = w.segment_count++; w.rides_total += b - a;
             for (size_t i = a; i < b; i++) {
                 Ride &r = trip[i]; r.segment = segment; const int x = w.region_of[r.from], y = w.region_of[r.to];
-                if (x == y) w.regions[x].rides.push_back(r);
-                else { segment = w.segment_count++; w.crossings.push_back({r, segment, x, y, 0, i + 1 < b && trip[i + 1].board ? trip[i + 1].departure : -1}); }
+                if (x == y) { if (round) all[next[x]++] = r; else counts[x]++; }
+                else { segment = w.segment_count++; if (round) w.crossings.push_back({r, segment, x, y, 0, i + 1 < b && trip[i + 1].board ? trip[i + 1].departure : -1}); }
             }
         }
+        if (round) madvise(all, bytes, MADV_DONTNEED);
+    }
     }
     // In the order of departure; inside one second the order of the trip stays (stable), as a ride may take no time.
     #pragma omp parallel for schedule(dynamic)
-    for (int r = 0; r < w.region_count; r++) std::stable_sort(w.regions[r].rides.begin(), w.regions[r].rides.end(), [](const Ride &a, const Ride &b) { return a.departure < b.departure; });
+    for (int r = 0; r < w.region_count; r++) { std::stable_sort(w.regions[r].rides.begin(), w.regions[r].rides.end(), [](const Ride &a, const Ride &b) { return a.departure < b.departure; }); w.regions[r].rides.release(); }
     std::stable_sort(w.crossings.begin(), w.crossings.end(), [](const Crossing &a, const Crossing &b) { return a.ride.departure < b.ride.departure; });
     for (size_t i = 0; i < w.crossings.size(); i++) { Crossing &c = w.crossings[i]; c.number = (int32_t)i; w.regions[c.from_region].exits.push_back((int32_t)i); w.regions[c.to_region].entries.push_back((int32_t)i); }
     for (auto &region : w.regions) std::stable_sort(region.entries.begin(), region.entries.end(), [&](int32_t a, int32_t b) { return w.crossings[a].ride.arrival < w.crossings[b].ride.arrival; });

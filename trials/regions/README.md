@@ -5,7 +5,9 @@ times as the search over everything. It uses no sample journeys. The method, why
 
     trials/regions/shared_table.sh <dump folder> <region file> <output folder> [weekday friday saturday sunday] [all|ticket|both]
 
-- Needs g++, a processor with AVX-512 (BW), about 12 GB of memory. It uses all cores.
+- Needs g++ and a processor with AVX-512 (BW). It uses all cores.
+- Memory: rides and arrivals lie on disk, one region is worked on at a time. Measured on a Saturday with 17 countries: at most 1.3 GB of its own (2.1 GB with
+  file pages, which the system can take back at any time) and about 3 GB on disk beside the output while it runs.
 - Needs regions without walks between them, and stops otherwise.
 - `check.c` compares the stages with the full search (rules and profiles of `engine/engine.c`) at every station and hour, in both directions. It reads the file written by `export.cpp`.
 
