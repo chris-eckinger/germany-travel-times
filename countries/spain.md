@@ -69,7 +69,8 @@ Addresses and checksums stand in the feed list. Changes made: several files merg
 ## Sources that are not cleared
 
 - **nap** (national access point: the owner has to agree to the terms first (always up to date, liability)): ouigo, fgv-valencia, fgv-alicante, metro-malaga, metro-granada, metro-sevilla, tram-murcia, tram-zaragoza, fuenlabrada, catalonia, burundesa, pamplona, aragon, samar, la-veloz, albarracin, asturias, cantabria, galicia, coruna, rias-baixas, rodil, burgos, valladolid, arroyobus, soria, avila, salamanca, viagon, alvarez, ancebus, toledo, caceres, granada, tussam, cordoba, linares, baraza, andalusia, alicante, castellon, murcia, palma, ibiza, menorca, alsa
-- **none** (no licence stated by the operator): iryo, los-reginas, vigo, laguna, simancas, la-regional, zaratan, metrobus-valencia
+- **site-terms** (the legal notice of the operator or portal asks for written permission; read on 23 December 2026; iryo's site refuses to be read): iryo, los-reginas, vigo
+- **none** (no terms stated): laguna, simancas, la-regional, zaratan, metrobus-valencia
 - **crtm** (Madrid region: terms like those of the national access point): crtm-light-rail, crtm-urban, crtm-interurban
 - **emt** (Madrid city buses: mere use counts as acceptance of the terms): emt-madrid
 - **cc-by-sa-4.0** (share-alike): santiago

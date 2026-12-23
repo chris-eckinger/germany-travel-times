@@ -26,7 +26,8 @@ State of 23 December 2026: everything is built, walks included, and joined with 
 
 ## Sources that are not cleared
 
-- **none** (no licence stated by the operator): cp, fertagus, mts, metro-porto, transtejo, carris, setubal, carris-metropolitana, cascais, barreiro, unir-xerbus, unir-vianorbus, unir-beira-douro, unir-nex, unir-porto-mobilidade, tamega-transdev, tamega-expressdiagram, tamega-rota-da-razao, tamega-etapas-remotas, alto-tamega, braga, aveiro, coimbra, coimbra-region, medio-tejo, autna, algarve, lagos, portimao, silves, olhao, albufeira, faro, tavira
+- **site-terms** (the legal notice of the operator or portal asks for written permission; read on 23 December 2026; iryo's site refuses to be read): cp, carris, setubal, carris-metropolitana, cascais, barreiro, unir-xerbus, unir-vianorbus, unir-beira-douro, unir-nex, unir-porto-mobilidade, tamega-transdev, tamega-expressdiagram, tamega-rota-da-razao, tamega-etapas-remotas, alto-tamega, aveiro, coimbra-region, medio-tejo
+- **none** (no terms stated): fertagus, mts, metro-porto, transtejo, braga, coimbra, autna, algarve, lagos, portimao, silves, olhao, albufeira, faro, tavira
 - **odbl** (share-alike): metro-mondego, metrobus-porto
 
 - Carris Metropolitana: the state portal says "not specified". Coimbra and Braga: likewise. Metro do Porto: the city's portal leaves the licence empty. CP, Fertagus, Carris and the others: no licence found with the file.
