@@ -17,7 +17,7 @@
 +let painter = null, graphicsFailure = asked.get("drawing") === "canvas" ? "not wanted" : "";
 +function preparePainter() {
 +  if (painter || graphicsFailure) return;
-+  painter = createRegionPainter(mapView.map, { h3, mercatorHeight, noValueYet: COLOUR_LIST.length, mostEntriesKept: isPhone ? 400000 : 1500000, layerOptions: { opacity: mapView.pictureOpacity(),
++  painter = createRegionPainter(mapView.map, { h3, mercatorHeight, noValueYet: COLOUR_LIST.length, onMore: () => paint(true), mostEntriesKept: isPhone ? 400000 : 1500000, layerOptions: { opacity: mapView.pictureOpacity(),
 +    lines: { fromZoom: settings.tileLines.fromZoom, cssWidth: settings.tileLines.cssWidth, rgba: settings.tileLines.colour.match(/[\d.]+/g).map((part, index) => (index < 3 ? part / 255 : Number(part))) },
 +    onFailure: (reason) => { graphicsFailure = reason; painter = null; mapView.useGraphicsLayer(null); paint(true); } } });
 +  mapView.useGraphicsLayer(painter.layer.layer);
@@ -33,13 +33,13 @@
      let ready = 6;
      for (const name of classesOfLevel(shown)) { if (!index.regions[region][name]) { ready++; continue; } const one = chunk[name]; if (!one || !one.geometry || (places.length && !valuesOf(one) && ready > 6)) break; ready++; }
 -    if (ready > 6) for (const name of classesOfLevel(ready)) if (chunk[name] && chunk[name].geometry) pieces.push({ chunk: chunk[name], ready });
-+    if (ready > 6) for (const name of classesOfLevel(ready)) if (chunk[name] && chunk[name].geometry) pieces.push({ chunk: chunk[name], ready, key: region + name + ready });
++    if (ready > 6) for (const name of classesOfLevel(ready)) if (chunk[name] && chunk[name].geometry) pieces.push({ chunk: chunk[name], ready, region, key: region + name + ready });
    }
    pieces.sort((one, other) => one.ready - other.ready);
 -  const count = pieces.reduce((sum, { chunk }) => sum + chunk.geometry.count, 0), longitudes = new Int32Array(count), heights = new Float64Array(count), numbers = new Uint8Array(count), kinds = new Uint8Array(count), owners = [];
 +  const count = pieces.reduce((sum, { chunk }) => sum + chunk.geometry.count, 0);
 +  if (painter) {
-+    painter.paint(pieces.map(({ chunk, ready, key }) => ({ key, ready, geometry: chunk.geometry, colours: valuesOf(chunk) ? chunk.colours : null })), SHOWN_COLOURS);
++    painter.paint(pieces.map(({ chunk, ready, region, key }) => ({ key, region, ready, geometry: chunk.geometry, colours: valuesOf(chunk) ? chunk.colours : null })), SHOWN_COLOURS);
 +    painted(into, zoom, began, count, pieces.some(({ chunk }) => chunk.values)); return;
 +  }
 +  const longitudes = new Int32Array(count), heights = new Float64Array(count), numbers = new Uint8Array(count), kinds = new Uint8Array(count), owners = [];

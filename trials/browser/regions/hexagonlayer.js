@@ -75,7 +75,8 @@ function preparePiece({ count, longitudeE7, heights, sizeOf, low, cornersOf }) {
     const own = group.models.map((tile, size) => (tile < 0 ? null : shape(tile, size))), there = own.filter(Boolean);
     group.largest = there[0]; group.smallest = there[there.length - 1]; return (group.shapes = own.map((one) => one || there[0]));
   };
-  return { entries, places, sizes, tileOf, colourNumbers, groups, shapesOf, buffers: null, coloursWait: false };
+  for (const group of groups) shapesOf(group);                     // now, not when drawn: the caller may give its arrays up afterwards
+  return { entries, places, sizes, tileOf, colourNumbers, groups, buffers: null, coloursWait: false };
 }
 
 export function createPieceLayer(map, { opacity, lines, layerId = "hexagons-by-graphics", onFailure = () => {} }) {
@@ -137,7 +138,7 @@ export function createPieceLayer(map, { opacity, lines, layerId = "hexagons-by-g
       const passes = inOrder.length > 1 ? [["first", "underEnd"], ["underEnd", "coarseEnd"], ["coarseEnd", "end"]] : [["first", "end"]];
       for (const [from, to] of passes) for (const piece of inOrder) for (const group of piece.groups) {
         if (group[from] === group[to]) continue;
-        const shapes = group.shapes || piece.shapesOf(group), { largest, smallest } = group, marginX = largest.reachX, marginY = largest.reachY;
+        const { shapes, largest, smallest } = group, marginX = largest.reachX, marginY = largest.reachY;
         if (group.west - marginX > right || group.west + group.width + marginX < left || group.north - marginY > bottom || group.north + group.height + marginY < top) continue;
         const asQuads = 2 * Math.max(largest.reachX, largest.reachY) * world + 2 > Math.min(26, largestPoint), end = group.coarseEnd > group.first && smallest.reachX * world < 0.5 ? Math.min(group[to], group.coarseEnd) : group[to], amount = end - group[from];      // small tiles under a pixel wide: their large ones stand for them
         if (amount <= 0) continue;
