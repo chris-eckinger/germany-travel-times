@@ -60,7 +60,8 @@ for name, group in summary["groups"].items():
     assert [part["tiles"] for part in parts] == [part["tiles"] for part in group["parts"]], "the two builds have other tiles"
     group["access_entries"] = 0
     for part, old_part in zip(group["parts"], parts):
-        old, now = read_container(f"{earlier}/{old_part['file']}")[1], dict(read_container(f"{new}/{part['file']}")[1])
+        old, (header, now) = read_container(f"{earlier}/{old_part['file']}")[1], read_container(f"{new}/{part['file']}")
+        now = dict(now)
         assert np.array_equal(old["h3_low"], now["h3_low"]) and np.array_equal(old["h3_high"], now["h3_high"]), "the two builds have other tiles"
         tile_of = lambda streams: np.repeat(np.arange(len(streams["h3_low"]), dtype=np.int64), np.diff(streams["access_offsets"].astype(np.int64)))
         old_tile, tile = tile_of(old), tile_of(now)
@@ -73,7 +74,9 @@ for name, group in summary["groups"].items():
         tile_kept = tile[order]
         now["access_offsets"] = np.concatenate([[0], np.cumsum(np.bincount(tile_kept, minlength=len(now["h3_low"])))]).astype("<u4")
         now["access_stations"], now["access_seconds"] = stations[order].astype("<i4"), seconds[order].astype("<u2")
-        part["bytes"] = write_container(f"{new}/{part['file']}", "tiles", now, True)
+        if "access_kinds" in now:                               # Germany's large tiles say of every walk what it is
+            now["access_kinds"] = np.concatenate([now["access_kinds"], old["access_kinds"][lost]])[order]
+        part["bytes"] = write_container(f"{new}/{part['file']}", "tiles", now, True, station_count=header["station_count"])
         part["access_entries"] = len(order)
         group["access_entries"] += len(order)
         print(f"{part['file']}: {int(lost.sum()):,} earlier walks put back at {len(set(old_tile[lost].tolist())):,} tiles")

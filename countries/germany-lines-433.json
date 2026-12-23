@@ -1,0 +1,15 @@
+{
+ "prefix": "",
+ "dates": {
+  "sunday": "20261227"
+ },
+ "lines": [
+  "433/Weser-Ems-Bus"
+ ],
+ "take": [
+  "433/Weser-Ems-Bus"
+ ],
+ "not_from": [
+  "Aurich, ZOB"
+ ]
+}

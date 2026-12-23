@@ -36,6 +36,7 @@ const COUNTRIES = {
   estonia: { name: "Estonia", apart: true, main: [59.4400, 24.7370, "Tallinn"], near: [49.7567, 6.6518, "Trier Hbf"], inside: [58.3737, 26.7070, "Tartu"], minutes: [130, 330], search: "Tallinn" },
   latvia: { name: "Latvia", apart: true, main: [56.9470, 24.1200, "Rīga"], near: [49.7567, 6.6518, "Trier Hbf"], inside: [55.8720, 26.5270, "Daugavpils"], minutes: [190, 450], search: "Riga" },
   cyprus: { name: "Cyprus", apart: true, main: [35.1725, 33.3617, "Nicosia Solomou"], near: [49.7567, 6.6518, "Trier Hbf"], inside: [34.6786, 33.0413, "Limassol"], minutes: [70, 260], search: "Nicosia" },
+  romania: { name: "Romania", apart: true, main: [44.4465, 26.0745, "București Nord"], near: [49.7567, 6.6518, "Trier Hbf"], inside: [45.6610, 25.6130, "Brașov"], minutes: [150, 330], search: "Bucure" },
 // Germany with Sweden alone: the German file has the trains to København, the Swedish one those from there
   lithuania: { name: "Lithuania", apart: true, main: [54.6705, 25.2846, "Vilnius"], near: [49.7567, 6.6518, "Trier Hbf"], inside: [54.8867, 23.9306, "Kaunas"], minutes: [60, 200], search: "Vilnius" },
   "south-tyrol-trentino": { name: "South Tyrol and Trentino", main: [46.4966, 11.3584, "Bozen / Bolzano"], near: [48.1402, 11.5583, "München Hbf"], inside: [46.0722, 11.1194, "Trento"], minutes: [220, 420], search: "Bozen", coveredWithTicket: false, far: true, empty: 0.4 },
@@ -44,7 +45,10 @@ const COUNTRIES = {
   "great-britain": { name: "Great Britain", apart: true, main: [51.5284, -0.1337, "London Euston"], near: [49.7567, 6.6518, "Trier Hbf"], inside: [53.4770, -2.2300, "Manchester Piccadilly"], minutes: [150, 400], search: "London" },
   iceland: { name: "Iceland", apart: true, main: [64.1440, -21.9410, "Reykjavík"], near: [49.7567, 6.6518, "Trier Hbf"], inside: [63.9990, -22.5580, "Keflavík"], minutes: [40, 300], search: "Reykjav" },
 };
-const country = process.argv[2], facts = COUNTRIES[country], onlySize = process.argv[3];
+const country = process.argv[2], onlySize = process.argv[3];
+// joined: what holds instead once the site has a link between Germany and the country. EMPTY=<share> gives its "empty", for figures that are not public yet.
+const linked = () => { try { return JSON.parse(fs.readFileSync(path.join(siteFolder, "countries.json"), "utf8")).links.some((link) => link.countries[0] === "germany" && link.countries[1] === country); } catch { return false; } };
+const facts = COUNTRIES[country] && { ...COUNTRIES[country], ...(COUNTRIES[country].joined && linked() ? { apart: false, ...COUNTRIES[country].joined } : {}), ...(process.env.EMPTY ? { empty: Number(process.env.EMPTY) } : {}) };
 if (!facts) { console.error("which country?"); process.exit(1); }
 // apart: nothing leads to the country from Germany, or (joined) links lead there through others, but it lies beyond the 24 hours
 // from near, as Finland does through Sweden. Which of the two holds is read from the links that were packaged.
@@ -81,7 +85,7 @@ async function runSize(size, browser) {
   page.on("dialog", (dialog) => dialog.accept());
   page.on("request", (request) => requested.push(new URL(request.url()).pathname));
   await context.route("https://photon.komoot.io/**", (route) => route.fulfill({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify({ type: "FeatureCollection", features: [
-    { type: "Feature", geometry: { type: "Point", coordinates: [facts.main[1], facts.main[0]] }, properties: { name: facts.main[2], countrycode: { luxembourg: "LU", netherlands: "NL", denmark: "DK", belgium: "BE", czechia: "CZ", slovakia: "SK", slovenia: "SI", lithuania: "LT", "south-tyrol-trentino": "IT", "great-britain": "GB", ireland: "IE", finland: "FI", estonia: "EE", latvia: "LV", cyprus: "CY", sweden: "SE", norway: "NO" }[country] } }] }) }));
+    { type: "Feature", geometry: { type: "Point", coordinates: [facts.main[1], facts.main[0]] }, properties: { name: facts.main[2], countrycode: { romania: "RO", luxembourg: "LU", netherlands: "NL", denmark: "DK", belgium: "BE", czechia: "CZ", slovakia: "SK", slovenia: "SI", lithuania: "LT", "south-tyrol-trentino": "IT", "great-britain": "GB", ireland: "IE", finland: "FI", estonia: "EE", latvia: "LV", cyprus: "CY", sweden: "SE", norway: "NO" }[country] } }] }) }));
   const openPanel = async () => { if (size === "phone" && await page.evaluate(() => document.getElementById("panel").classList.contains("collapsed"))) { await page.tap("#panelHeader"); await page.waitForTimeout(300); } };
   const closePanel = async () => { if (size === "phone" && !(await page.evaluate(() => document.getElementById("panel").classList.contains("collapsed")))) { await page.tap("#panelHeader"); await page.waitForTimeout(300); } };
   // Too much memory for this device: the page asks first, and the check goes ahead as a visitor would.
@@ -123,13 +127,13 @@ async function runSize(size, browser) {
   const there = await valueAt(page, facts.main), inside = await valueAt(page, facts.inside);
   if (!facts.apart) check(`${facts.near[2]} to ${facts.main[2]} is plausible`, there > facts.minutes[0] && there < facts.minutes[1], `${there && there.toFixed(1)} min; ${facts.inside[2]} ${inside && inside.toFixed(1)} min`);
   const outerText = await page.evaluate(() => document.getElementById("aboutText").textContent + document.getElementById("creditsText").textContent + document.querySelector(".maplibregl-ctrl-attrib").textContent);
-  const credit = await page.evaluate((key) => germanyTravelTimes.countryIndex().countries[key].timetable.publisher, country);
-  check("the country's sources are credited in the text and on the map", outerText.split(credit).length >= 3 && outerText.split("Kontur Population").length >= 3);
+  const credited = await page.evaluate((key) => { const { timetable, residents_source } = germanyTravelTimes.countryIndex().countries[key]; return [timetable.publisher, residents_source.publisher]; }, country);
+  check("the country's sources are credited in the text and on the map", credited.every((credit) => outerText.split(credit).length >= 3));
   if (size === "phone") {
     const box = () => page.evaluate(() => { const found = document.querySelector(".maplibregl-ctrl-attrib"), around = found.getBoundingClientRect(); return { height: Math.round(around.height), text: found.innerText }; });
     const folded = await box(); await page.tap(".maplibregl-ctrl-attrib-button"); await page.waitForTimeout(300);
     const opened = await box(); await page.tap(".maplibregl-ctrl-attrib-button"); await page.waitForTimeout(300);
-    check("the credits on the map start folded and open on a tap", folded.height < 50 && opened.height > 100 && opened.text.includes(credit), `${folded.height} and ${opened.height} pixels high`);
+    check("the credits on the map start folded and open on a tap", folded.height < 50 && opened.height > 100 && opened.text.includes(credited[0]), `${folded.height} and ${opened.height} pixels high`);
   }
   await page.screenshot({ path: path.join(__dirname, "screenshots", `${country}-${size}.png`) });
 

@@ -6,7 +6,7 @@ set -euo pipefail
 country=$1; feed=$2; built=$3; transfers=${4:-}
 work=$(dirname "$feed"); tmp=$built/tmp; mkdir -p "$built" "$tmp"
 land=${LAND:-$work/land.geojson}   # only marks stations by country; with the ticket rule "nowhere" the result does not depend on it
-days=$(python3 -I -c "import json; print(' '.join(f'{kind}={day}' for kind, day in json.load(open('countries.json'))['neighbours']['$country']['days'].items()))")
+days=$(python3 -I -c "import json; value = json.load(open('countries.json'))['neighbours']['$country']; print(' '.join([*(f'{kind}={day}' for kind, day in value['days'].items()), *(['line_days=$country'] if 'line_days' in value else [])]))")
 if [ -z "$transfers" ]; then       # no change times of the country's own: an empty table
   transfers=$tmp/none.zip; python3 -I -c "import sys, zipfile; zipfile.ZipFile(sys.argv[1], 'w').close()" "$transfers"
 fi

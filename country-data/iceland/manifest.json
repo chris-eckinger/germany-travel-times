@@ -12,7 +12,7 @@
   "licence": "Open data licence of ASHB",
   "licence_url": "https://www.straeto.is/en/open-data#terms-and-conditions"
  },
- "bytes": 6945557,
+ "bytes": 7082205,
  "files": {
   "border-strip.bin": {
    "bytes": 223517,
@@ -67,20 +67,20 @@
    "sha256": "3f9e8d1a76fae3af604d5a02f1ab358c3e1b0e071e478f65acd9cafb1aa2797b"
   },
   "tiles/coarse-000.bin": {
-   "bytes": 2075432,
-   "sha256": "e187c9261bbd2b0c59580194049228e440d45e65eb618b3fd6e701b7f26bb8ec"
+   "bytes": 2149624,
+   "sha256": "4eaa342cc77366be05190215a73f26935da767d369d83318b9a2f397f0028a1c"
   },
   "tiles/footpaths.bin": {
    "bytes": 12386,
    "sha256": "459706d143b4670fb582b9dab23b84d1a09efbe1496bd42a3ca1ef6e6ecad0a5"
   },
   "tiles/split-000.bin": {
-   "bytes": 191582,
-   "sha256": "bddc7b23fef297f6beed68127407f5fcbc10b38d9a5b5389a62cb4182cbab595"
+   "bytes": 215086,
+   "sha256": "220cbd7300c10cba10bbdaf275ad048544f8bff146ab83d60133e03512a08781"
   },
   "tiles/tiles.json": {
    "bytes": 662,
-   "sha256": "282ac84776aae9d7084387c6f1b8d9e74a577312dcd8cbdffa17a8e9c0431812"
+   "sha256": "8d3886dd93d90d2ad6eaa6adb144e741c04508692811feb6bb236dc9d920de0c"
   },
   "tiles_on_land.tar.xz": {
    "bytes": 2149740,

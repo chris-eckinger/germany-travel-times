@@ -46,6 +46,12 @@ State: 23 December 2026. Joined with Sweden, Denmark, Germany and Finland, ready
 - Trips abroad are whole, also those that never touch Norway: trains and coaches in Sweden, to Copenhagen, Hamburg, Berlin, Prague and Austria (Öresundståg, Snälltåget, VY Bus4You, FlixBus and others).
 - **Twice when joined:** these trips are also in the files of Sweden, Denmark and Germany. FlixBus (39 trips on a weekday) comes with Entur's file under NLOD; the European FlixBus file has them too.
 - No foreign stop with a missing position; the positions south of 57.7° were read through and look right. The others abroad were not checked.
+- **Services on request:** the file does not mark them; they count as scheduled (`DECISIONS.md`, 20 December 2026). By their names 71 of about 73,700 trips on Thursday, among them Snelandia's "Fleks" buses. Snelandia's fast boats also call at nearly all their quays only when booked two hours ahead ([operator's page](https://snelandia.no/reise/bestillingsreiser/bestill-signalanlop-pa-bat/), read on 23 December 2026).
+- **Lines that end at New Year:** one is to be carried on, airport bus FB55. `lines_that_end.py` (branch `claude/ideas-medical-imaging`) found seven on 23 December 2026. The file holds only part of the trips before 21 December, so the days to compare with are 22 and 23 December.
+  - Vy Bus4You 300, 500 and 700 stop on 27 December or 2 January and are left out: most likely extra coaches for the holidays. The Swedish file has no trip of them in January either, and there each departure runs on only 1 to 5 days between 20 December and 2 January. The regular lines 600, 400 and 200 serve the same places and go on to March. Not confirmed by the operator, whose sites give no timetable or refuse programs.
+  - Farte M1S (Langesund) stops on 23 December and is left out: line M1 keeps its 139 trips a day, and the stops go from 64 trips to 43.
+  - **Airport bus FB55 (Bergen airport - Flesland quay) is carried on** with `prep/add_ended_lines.py`: its 10 trips of Tuesday 22 December, on our Thursday and Friday; the file has no weekend for it. Else its stop at the quay would have no trip. [Skyss](https://www.skyss.no/reise/flyplassar/) names it as a regular line, and the boats it waits for (2075, 2080) keep their times in January. The stop is station 50,681, the last one. Not confirmed by a timetable for January.
+  - Not real losses: an outdated second copy of the ferry Lauvvik - Oanes (the winter timetable is there and is the [operator's](https://hogsfjordferja.no/ruteplan-priser/)), and extra December trips of bus M1 in Kristiansand.
 - **Ferries abroad:** only Fjord Line, Bergen–Stavanger–Hirtshals–Kristiansand and back. Missing: Color Line (Oslo–Kiel, Larvik–Hirtshals, Sandefjord–Strömstad), Oslo–Denmark, and whatever else its operators do not give to Entur. The border strip has the ports of Oslo, Sandefjord, Larvik, Kristiansand, Stavanger and Bergen, so these ferries can be joined later. The positions of Sandefjord, Larvik, Kristiansand and Bergen are approximate.
 - `links` names Sweden, Finland, Denmark and Germany. Russia is left out: no trips in the file.
 
@@ -119,3 +125,25 @@ Link in `country-data/norway/link-finland`. The walks take 9 to 19 minutes with 
 - **Checked on 23 December 2026** on the public page with Germany, Denmark, Finland, Sweden and Norway: no ride lost on any kind of day; tile runs from Rovaniemi (weekday) and Hamburg (Friday) and to Oslo (Saturday), adding each country in turn: nothing slower except the two slowdowns with Denmark named above; the page check for Norway, Finland and Sweden at laptop and phone size; visits to Tromsø, Rovaniemi and Karigasniemi. Rovaniemi - Tromsø takes 796 minutes on average on a weekday, 1,131 before one could change at Rovaniemi bus station.
 - **Not checked:** Estonia, Latvia and Lithuania on together with Norway. The Swedish-Finnish link used for this was that of 23 December from its own branch.
 - **Small gap left:** at Kilpisjärvi one can change from the Norwegian coach to two Finnish stops, not to the third one 42 m away (Neste/Kilpishalli, piha).
+
+## Places with no way out on the Thursday, 23 December 2026
+
+Some places are linked to the rest of the country on other weekdays only. `line_days` in `countries.json` gives 19 lines trips of the nearest ordinary day from 11 to 13 January, found with `checks/other_days.py` (rule: `DECISIONS.md`).
+
+- **60 trips** are in, 2 of them in place of the same tour; the Thursday has 73,805 trips instead of 73,747. No station loses its service; 93 stations get their first trip on that day, 101 more are linked to the rest.
+- **Among the places:** Digermulen (buses 721 and 724), Medby and Skaland on Senja (365), Skjånes and Nervei (boat B360, bus FLEKS816), Bugøynes (FLEKS832). About 2,700 more residents have a linked stop within an hour's walk.
+- **Boat B320** has 8 sailings on that day, in truth 2 or 3: no single day serves all its quays (13 January three of them, 12 January Kårhamn).
+- **Left out by hand:** bus 240 to Ruten Fjellstue and Kamfoss. It goes there only from 18 January to 2 April, and its stops there have no trip on any of the four days.
+- **Stay cut off by the rule** (fewer than three days a week): for example Berle (bus 265, Friday only) and Gjesvær and Skarsvåg (FLEKS815, Tuesday only). Hilstad has a way out only on Friday and Sunday.
+- **Done with** `prep/add_line_days.py` on the finished files, so no other trip and no station got another number. All 60 trips compared with the timetable file by a separate reader: every stop and time equal.
+- **Still to do:** the links; their `built-for.json` name the files before this change.
+
+## Walks with the missing stops, 23 December 2026
+
+Made with `walking/walks_by_line.sh` and `walking/missing_stops.sh` (10 rounds) on the same path network and tiles, then `pack_own_tables.py`, then `keep_earlier_walks.py`. With `WALK_OPTIONS="--island-component-nodes 10"`: a first run without it joined tiles of small islands to the mainland and was thrown away; the script now stops in that case.
+
+- **Residents 10 minutes or more too slow** for an average place: 149,000 before the step, 28,000 after; for at least one of 12 places 1,014,000 and 235,000.
+- 5,507,494 walks became 6,274,319, footpaths 105,472 became 105,520; the tile files 19.9 MB became 21.8 MB.
+- **Against the published version:** 10 random places, Thursday and Sunday, both directions: no tile is slower. 6,067 earlier walks were put back, none is longer.
+- **Checked:** `check_tables.py` finds no problem, and every tile joins the paths where it does in the first tables.
+- **Ship stops without a change to a stop on land:** 373 of 846. `walking/harbour_walks.py` with the whole path network (`walk_graph`) gave 17 of them a walk of up to 3 km (40 footpaths), among them Mortavika, Nesvik, Nissedal, Brensholmen, Vadsø and Berlevåg. None leads over the sea. **By hand:** the ferry and the bus at Bognes, 109 m apart, 103 seconds; the paths of the map have a gap there. Of the other 355, none has a stop on land within 600 m in a straight line, and at the 24 with one within 1.2 km the quay stands on a separate small piece of the path network or has no path (Bårøyna): most are islands; not looked at one by one.

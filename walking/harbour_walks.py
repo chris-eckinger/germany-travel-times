@@ -10,6 +10,7 @@ Small islands count with their own few paths, and a stop has to lie within 150 m
 islands were joined to the opposite shore and got walks across the sound (Härön, Kalvsund in Sweden).
 A stop on land within 100 m in a straight line gets its walk even without a path, at 1.25 times the straight line: no ship crosses so little water,
 and the map can lack the piece between (Sconser on Skye: a main road without a footpath, the bus stop 80 m from the ship).
+<walk graph folder>: the map before connect_stops.py, because its straight links are no paths (Mortavika in Norway got a farther stop, Kungshättan in Sweden one across a lake).
 <finished folder>: stations.bin, service-day-*.bin and trip-facts-*.tsv.gz (route_type_basic 4 is a ship). <plain stations input>: from make_station_input.py, with .lines beside it.
 """
 import gzip
@@ -120,5 +121,6 @@ own = list(zip(np.repeat(np.arange(count), np.diff(offsets)).tolist(), paths["fo
 every = sorted(own + [(*pair, seconds) for pair, seconds in added.items()], key=lambda entry: (entry[0], entry[2], entry[1]))
 write_container(path, "footpaths", {
     "footpath_offsets": np.r_[0, np.cumsum(np.bincount([entry[0] for entry in every], minlength=count))].astype("<u4"),
-    "footpath_targets": np.array([entry[1] for entry in every], dtype="<i4"), "footpath_seconds": np.array([entry[2] for entry in every], dtype="<u2")}, True, station_count=count)
+    "footpath_targets": np.array([entry[1] for entry in every], dtype="<i4"), "footpath_seconds": np.array([entry[2] for entry in every], dtype="<u2"),
+    **{name: values for name, values in paths.items() if name not in ("footpath_offsets", "footpath_targets", "footpath_seconds")}}, True, station_count=count)
 print(f"ship stops: {len(cut_off)} without a change to a stop on land; {len(added)} footpaths added to {len(own):,}")

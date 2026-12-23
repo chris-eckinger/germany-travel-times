@@ -29,7 +29,7 @@ The calendar runs from 17 December 2026 to 17 December 2027 and thins out from t
 
 ## What is delivered
 
-`country-data/sweden/`: `built/` and `tiles/` as in the shared brief, `border-strip.bin`, `land.geojson.gz` (unpack it to `land.geojson`; about a metre exact) and `timetable.zip`, the published file unchanged.
+`country-data/sweden/`: `built/` and `tiles/` as in the shared brief, `border-strip.bin` and `land.geojson.gz` (unpack it to `land.geojson`; about a metre exact). The published `timetable.zip` is not in the repository; its address stands below.
 
 ## What was built
 
@@ -39,7 +39,7 @@ The calendar runs from 17 December 2026 to 17 December 2027 and thins out from t
 | Rides from stop to stop | 2,775,966 | 2,859,910 | 1,531,016 | 1,338,246 |
 | Double trips left out (each is fully contained in another) | 228 | 219 | 58 | 39 |
 
-48,279 stations, 618 of them with trains, 113 abroad.
+48,408 stations (129 of them new with the lines carried on), 618 of them with trains, 113 abroad.
 
 - **Platforms:** the source names none. It gives one stop per stop area and no `parent_station`. Only 68 stops with the same name were joined into 34 stations.
 - **Change times:** the source gives its own for every stop area, so the table of `change_scheme.py` is hardly used: 5 minutes at 92% of them, 10 at Lund, Uppsala and Hässleholm, 15 at Göteborg and Malmö, 20 at Stockholm Central.
@@ -50,20 +50,14 @@ The calendar runs from 17 December 2026 to 17 December 2027 and thins out from t
 - **"S" plus a number** does not occur. Stockholm's commuter trains have plain numbers and count as trains.
 - **Route types:** the source uses extended ones. 1501 (taxis run to a timetable, usually to be booked) was decided here: they count as buses. The original number is in the trip facts.
 - **Train numbers:** the source leaves `trip_short_name` empty, so the column `train_number` is empty everywhere. For long-distance and regional trains the column `line` holds the train number instead (Öresundståg 1162, Snälltåget 306).
-- **Walks between stations** the source names itself and that are longer than our 500 metres were added to `footpaths.bin`, such as Nynäshamn station – ferry terminal and Visby harbour – bus station. Sweden's own files stay as they were delivered when it is joined; only the folders `link-…` are new.
+- **Walks between stations** the source names itself and that are longer than our 500 metres were added to `footpaths.bin`, such as Nynäshamn station – ferry terminal and Visby harbour – bus station. Where our own walk is longer than 500 metres and the published one shorter, the published one counts (118 walks). Sweden's own files stay as they were delivered when it is joined; only the folders `link-…` are new.
 
 ## Abroad
 
 - Trips are whole. Trains and coaches to Denmark, Norway, Finland, Germany, Austria, Poland and others keep every stop.
 - 5,865 stops without boarding and alighting were taken out by the shared code. The frequent ones were looked at: passing times inside Sweden and county borders, no national border point.
-- **Wrong positions in the source, left as they are:**
-
-| Stop | In the source | Really about |
-|---|---|---|
-| Zagreb Autobusni Kolodvor | 47.064, 11.758 (Tyrol) | 45.80, 15.99 |
-| Wroclaw Dworzec autobusowy | 53.615, 17.597 | 51.09, 17.03 |
-| Århus H | 56.308, 10.627 | 56.15, 10.20 |
-| Hamburg Airport | 53.726, 9.987 | 53.63, 9.99 |
+- **Four wrong positions in the source, corrected** (`countries/sweden-repairs.json`, 23 December 2026): the bus stations of Zagreb (was in Tyrol) and Wroclaw (280 km too far north), Århus H (32 km off) and Hamburg Airport (10 km off). All are coach stops; the right positions come from Germany's and Denmark's timetables.
+- **Impossible times, repaired** (same file, 23 December 2026): on 25 stretches some trips had far too few minutes, mostly 0 to 5, for example Merasjärvi – Vittangi, 17.8 km in 4 minutes; two trips on demand had 9 for 30 km and 35 for 90 km. The missing minutes come from the rides just before or after, the target from other trips on the same stretch, or from the way back; where there are none, from the distance. 82 trips on the four days, 290 arrivals, at most 15 minutes; one trip on demand (Åsen – Idre) starts 25 minutes earlier. No stop is left out, stations and trips keep their numbers. Exception: one Friday taxi trip (Skaulo – Kääntöjärvi) ends 9 minutes later. `checks/wrong_stations_live.py`: open and unexplained 0.
 
 - The file holds some FlixBus trips to Sweden's neighbours (29 on a Monday to Thursday). They can be double with the European FlixBus file.
 
@@ -78,16 +72,28 @@ The calendar runs from 17 December 2026 to 17 December 2027 and thins out from t
 - **Missing in Sweden's and Denmark's file:** Helsingborg – Helsingør and Göteborg – Frederikshavn. Also not in Sweden's: every other ferry abroad (Trelleborg, Malmö, Karlskrona, Karlshamn, Nynäshamn – Poland and Latvia, Stockholm, Kapellskär, Grisslehamn, Strömstad, Umeå, Halmstad). Their ports are in the border strip, with positions given by hand to about a kilometre; the strip reaches 25 km.
 - **To Finland and Åland:** the ships of Viking Line and Tallink Silja are in Finland's file; the link `country-data/sweden/link-finland` joins them to Stockholm's stops. Quays, walks and checks: `countries/finland.md`.
 
+**Lines carried on (for the next update; the finished files do not have them yet).** `countries/sweden-carried-on.json` names them, `countries/sweden/carry_lines_on.py` puts them in, and an entry does nothing once the file has the line itself:
+
+- **Skellefteå, 11 lines of Länstrafiken Västerbotten** (204, 205, 207, 210, 211, 212, 217, 218, 220, 226, 229): they end between 18 and 31 December and nothing replaces them. Their trips come from Thursday 17, Friday 18, Saturday 19 and Sunday 20 December 2026 (the file starts on the 17th). That is about 250 trips Monday to Friday, 142 on Saturday, 134 on Sunday, and 129 more stations. 204, 211, 217 and 229 do not run at weekends.
+- **Kymmendö and Ornö, Waxholmsbolaget 19:** sails on Monday and Tuesday but not on Wednesday and Thursday. Monday to Thursday takes the 4 trips of Tuesday 12 January 2027.
+- **Not carried on, Karlskrona** (Inlängan, Stenshamn, Ungskär): the ship 910 runs every day, but no bus stops within a kilometre of its quay Yttre Park; Gisslevik is about 2 km away. No path is missing.
+
+**Numbers:** with the `station-ids.txt` of the published version in `data/sweden/raw/`, all 48,279 stations keep their number and the new ones follow. Trips do not keep theirs, so the links have to be made again. `station-ids.txt` is not in the repository; building the version before from the same `timetable.zip` writes it.
+
 ## Tiles and walks
 
 - **816,519 coarse tiles** and 413,609 fine ones (59,087 coarse tiles are split); 1,171,041 on the map. 40,983 were left out as open water. 10,587,215 residents, 495 outside all tiles.
 - **Sea around Gotland:** a ring of territorial sea has no coastline of its own. A version of `make_tiles.py` that takes islands as closed rings only counts that sea as land: 20,575 tiles too many. The version here lets the islands vote for the sea around them; its result is byte for byte that of the original slow method.
 - **Homes on the shore:** 5,850 tiles have their centre in the water but residents, 162,000 in all. They are kept (`make_country_tiles.py` with the whole outline).
-- **Small islands:** 271 small pieces of the path network on 270 islands count although they have under 1,000 nodes (`find_island_paths.py`). Otherwise about 13,000 residents and 84 stops would be tied to the next shore across the water.
+- **Small islands:** 271 small pieces of the path network on 270 islands count although they have under 1,000 nodes (`countries/sweden/count_island_paths.py`). Otherwise about 13,000 residents and 84 stops would be tied to the next shore across the water.
 - 219,243 tiles have a stop within 800 metres. 31,919 have no path within reach and use straight lines (islands without paths, the empty north). 530,974 walks of 18.2 hours or more were left out.
 - **No walks over the sea** (`walking/pack_own_tables.py`): before, 7,055 tiles with 27,626 residents walked across water, because their island has no path that counts. Those walks are gone. Norway and Finland count as land (`land_around.py`); without them 2,800 tiles near the border would have lost their walks wrongly. A tile that lost walks gets straight lines to the three nearest stops within 5 km that it reaches over land, mostly the island's own quay (1,046 tiles).
+- **Farther stops, chosen by line** (23 December 2026, `walking/README.md`, "Chosen by line", default options): 54,768 coarse tiles gain 125,591 walks to stops and 166,178 fine ones 475,782, up to 4 km; 99,368 walks between stations instead of 46,974, up to 1,000 metres. Compared with the tables before: no walk got longer, and only those to "Plutonsvägen endast för förare" are gone (28), a stop where only drivers may get on. The walks over the sea left out are the same tiles as before. Tile files 28.99 MB instead of 27.41.
+- **Missing stops** (23 December 2026, `build.sh missing`, 10 rounds): 8,965,013 walks to stops instead of 7,790,525. Residents in tiles 10 minutes or more too slow, on 12 places that chose nothing: 283,000 to 23,000 for an average place, 1,225,000 to 180,000 for at least one, measured before the sea rule and before 19,208 walks of the published version that the new lists no longer held were put back (`KEEP=<commit> build.sh pack`). Every published walk is still there with the same time.
+- **Piers without a change to a stop on land** (`walking/harbour_walks.py`, run on `footpaths.bin` after `build.sh pack`): 13 of 215 get real ways of up to 3 km. Kungshättan is left out by hand: `connect_stops.py` links this island to the mainland across Lake Mälaren, because it looks for the sea only; to be repaired.
+- **For a summer timetable:** the way to Tranholmen uses a floating bridge that is there in winter only ("Vinterbron", `seasonal: winter`); take it out then.
 - **Without any walk to a stop:** 14,667 tiles, 18,991 residents (before: 9,729 tiles, 697 residents). Most are islands without a stop. On some a ferry runs that the source does not contain: Fårö, Rörö, Hyppeln. A few lie on an island with a quay, but across a bay.
-- **124 country bus stops**, no train station, stood 500 metres to 2 km from the path network and could not be reached. They now have a link over land (`countries/british-isles/connect_stops.py`).
+- **124 country bus stops**, no train station, stood 500 metres to 2 km from the path network and could not be reached. They now have a link over land (`walking/connect_stops.py`).
 - 183 stations have no walking path: 113 lie abroad, most others stand in the sea or on islands without paths.
 
 **Empty tiles (nothing decided).** 519,725 coarse tiles (64%) have neither residents nor a stop within 800 metres, 44% of the tiles on the map.
@@ -110,7 +116,7 @@ The calendar runs from 17 December 2026 to 17 December 2027 and thins out from t
 | Stations left double by the merging (same name within 200 metres) | none |
 | Packed, full and database tables of all four days (`verify_outputs.py` without its two lines for the German ticket rule) | equal |
 | The engine with Sweden's files against the plain search (`independent.mjs`, three places, weekday and Saturday) | 240 of 240 samples equal |
-| Walking tables against their rules (`check_tables.py`), and 40 tiles by a plain search | no problem; 0 of 153 entries differ |
+| Walking tables against their rules (`check_tables.py`), and 120 tiles and 120 stations by a plain search | no problem; 0 of 817 walks to stops and 0 of 234 walks between stations differ |
 | Stations and trips in each of the 21 counties | plausible; Gotland has no trains, which is right |
 | Earliest arrivals between known places, all four days, read by eye | plausible: Stockholm 07:00 – Göteborg 10:47, Malmö 12:42, Kiruna 09:13 the next day, Visby 15:00 |
 
