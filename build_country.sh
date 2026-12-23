@@ -88,7 +88,8 @@ for step in $steps; do
       for other in $partners; do
         [ ! -e "$data/link-$other/link-stations.bin" ] || { graphs=$graphs,$(graph_of "$other"); stations="$stations $(built_of "$other")/stations.raw.bin"; }
       done
-      python3 -I walking/merge_walk_graphs.py "$work/walk_graph" "${graphs#,}" 0.35 "$work/joint_graph"
+      graphs=$graphs${THIRD_GRAPHS:+,$THIRD_GRAPHS}          # link_pair.sh: the paths of third countries, which a walk between the two may cross
+      python3 -I walking/merge_walk_graphs.py "$work/walk_graph" "${graphs#,}" "${MERGE_MARGIN:-0.35}" "$work/joint_graph"          # degrees around the country's own paths; more across the sea, see link_pair.sh
       python3 -I walking/add_terminals.py passages "$work/joint_graph" countries/terminals.json
       if [ ! -e "$work/walk_graph/strip_only" ]; then    # a country delivered finished keeps its own tiles and walks (walking/unpack_country.py)
       python3 -I walking/leave_out_water.py "$data/raw/openstreetmap.osm.pbf" "$work/walk_graph" "$work/land.geojson" "$work/tiles" "$work/tiles_on_land" "$data/built/stations.raw.bin" $stations

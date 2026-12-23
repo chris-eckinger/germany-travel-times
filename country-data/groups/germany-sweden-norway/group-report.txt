@@ -1,4 +1,4 @@
-germany, sweden, norway: weekday 1 trips in place of 2, friday 1 trips in place of 2, saturday 4 trips in place of 8, sunday 4 trips in place of 8
+germany, sweden, norway: weekday 1 trips in place of 2, friday 1 trips in place of 2, saturday 1 trips in place of 3, sunday 1 trips in place of 3
 
 weekday: Hamburg, Hauptbahnhof/ZOB 18:00 > Oslo bussterminal 32:55, 15 stops, from: germany N613 + sweden 613 + germany N613 + norway N613
     Hamburg, Hauptbahnhof/ZOB 18:00 > Oslo (Busterminalen Galleriet) 32:50, 15 stops, from: germany N613
@@ -10,74 +10,24 @@ friday: Hamburg, Hauptbahnhof/ZOB 18:00 > Oslo bussterminal 32:55, 15 stops, fro
     Hamburg ZOB 18:00 > Oslo bussterminal 32:55, 15 stops, from: norway N613
     Hamburg ZOB/Bus-Port 18:00 > Oslo Bussterminal 32:50, 15 stops, from: sweden 613
 
-saturday: Prague (Central Bus Station Florenc) 7:00 > Oslo (Busterminalen Galleriet) 30:05, 16 stops, from: germany N132 + sweden N132 + germany N132
-    Prague (Central Bus Station Florenc) 7:00 > Oslo (Busterminalen Galleriet) 30:05, 16 stops, from: germany N132
-    Prague ÚAN Florenc 7:00 > Oslo bussterminal 30:05, 16 stops, from: norway N132
-    Praha UAN Florenc 7:00 > Oslo Bussterminal 30:05, 16 stops, from: sweden N132
-
-saturday: Oslo (Busterminalen Galleriet) 23:00 > Berlin ZOB [Fernbus] 40:30, 13 stops, from: germany N132 + sweden N132 + germany N132
-    Oslo (Busterminalen Galleriet) 23:00 > Berlin ZOB [Fernbus] 40:30, 13 stops, from: germany N132
-    Oslo bussterminal 23:00 > Berlin ZOB 40:30, 13 stops, from: norway N132
-    Oslo Bussterminal 23:00 > Berlin ZOB 40:30, 13 stops, from: sweden N132
-
 saturday: Hamburg, Hauptbahnhof/ZOB 18:00 > Oslo bussterminal 32:55, 15 stops, from: germany N613 + sweden 613 + germany N613 + norway N613
-    Hamburg, Hauptbahnhof/ZOB 18:00 > Oslo (Busterminalen Galleriet) 32:55, 15 stops, from: germany N613
+    Hamburg, Hauptbahnhof/ZOB 18:00 > Oslo (Busterminalen Galleriet) 32:50, 15 stops, from: germany N613
     Hamburg ZOB 18:00 > Oslo bussterminal 32:55, 15 stops, from: norway N613
     Hamburg ZOB/Bus-Port 18:00 > Oslo Bussterminal 32:55, 15 stops, from: sweden 613
-
-saturday: Oslo bussterminal 21:40 > Hamburg, Hauptbahnhof/ZOB 36:05, 15 stops, from: norway N613 + germany N613 + sweden 613 + germany N613
-    Oslo (Busterminalen Galleriet) 21:40 > Hamburg, Hauptbahnhof/ZOB 36:05, 15 stops, from: germany N613
-    Oslo bussterminal 21:40 > Hamburg ZOB 36:05, 15 stops, from: norway N613
-    Oslo Bussterminal 21:40 > Hamburg ZOB/Bus-Port 36:05, 15 stops, from: sweden 613
-
-sunday: Prague (Central Bus Station Florenc) 7:00 > Oslo (Busterminalen Galleriet) 30:05, 16 stops, from: germany N132 + sweden N132 + germany N132
-    Prague (Central Bus Station Florenc) 7:00 > Oslo (Busterminalen Galleriet) 30:05, 16 stops, from: germany N132
-    Prague ÚAN Florenc 7:00 > Oslo bussterminal 30:05, 16 stops, from: norway N132
-    Praha UAN Florenc 7:00 > Oslo Bussterminal 30:05, 16 stops, from: sweden N132
-
-sunday: Oslo (Busterminalen Galleriet) 23:00 > Berlin ZOB [Fernbus] 40:30, 13 stops, from: germany N132 + sweden N132 + germany N132
-    Oslo (Busterminalen Galleriet) 23:00 > Berlin ZOB [Fernbus] 40:30, 13 stops, from: germany N132
-    Oslo bussterminal 23:00 > Berlin ZOB 40:30, 13 stops, from: norway N132
-    Oslo Bussterminal 23:00 > Berlin ZOB 40:30, 13 stops, from: sweden N132
 
 sunday: Hamburg, Hauptbahnhof/ZOB 18:00 > Oslo bussterminal 32:55, 15 stops, from: germany N613 + sweden 613 + germany N613 + norway N613
-    Hamburg, Hauptbahnhof/ZOB 18:00 > Oslo (Busterminalen Galleriet) 32:55, 15 stops, from: germany N613
+    Hamburg, Hauptbahnhof/ZOB 18:00 > Oslo (Busterminalen Galleriet) 32:50, 15 stops, from: germany N613
     Hamburg ZOB 18:00 > Oslo bussterminal 32:55, 15 stops, from: norway N613
     Hamburg ZOB/Bus-Port 18:00 > Oslo Bussterminal 32:55, 15 stops, from: sweden 613
 
-sunday: Oslo bussterminal 21:40 > Hamburg, Hauptbahnhof/ZOB 36:05, 15 stops, from: norway N613 + germany N613 + sweden 613 + germany N613
-    Oslo (Busterminalen Galleriet) 21:40 > Hamburg, Hauptbahnhof/ZOB 36:05, 15 stops, from: germany N613
-    Oslo bussterminal 21:40 > Hamburg ZOB 36:05, 15 stops, from: norway N613
-    Oslo Bussterminal 21:40 > Hamburg ZOB/Bus-Port 36:05, 15 stops, from: sweden 613
-
-Stays open beside the whole trip, because this ride would be lost: 30
-    weekday, germany+sweden: Hamburg, Hauptbahnhof/ZOB 18:00 > Malmö Centralstation 25:30
+Stays open beside the whole trip, because this ride would be lost: 10
+    weekday, germany+sweden: Hamburg, Hauptbahnhof/ZOB 18:00 > Moss (Mosseporten senter) 32:10
     weekday, norway: Hamburg ZOB 18:00 > København lufthavn 24:10
     weekday, sweden: Hamburg ZOB/Bus-Port 18:00 > Copenhagen Airport 24:10
-    friday, germany+sweden: Hamburg, Hauptbahnhof/ZOB 18:00 > Malmö Centralstation 25:30
+    friday, germany+sweden: Hamburg, Hauptbahnhof/ZOB 18:00 > Moss (Mosseporten senter) 32:10
     friday, norway: Hamburg ZOB 18:00 > København lufthavn 24:10
     friday, sweden: Hamburg ZOB/Bus-Port 18:00 > Copenhagen Airport 24:10
-    saturday, germany+sweden: Prague (Central Bus Station Florenc) 7:00 > Malmö Centralstation 22:10
-    saturday, sweden+norway: Praha UAN Florenc 7:00 > Nyköbing (Falster) Banegården 18:45
-    saturday, norway: København lufthavn 21:00 > Malmö Centralstation 22:10
-    saturday, germany+sweden: Malmö Centralstation 30:40 > Copenhagen Airport 31:25
-    saturday, sweden+norway: Oslo Bussterminal 23:00 > Copenhagen Airport 31:25
-    saturday, norway: København lufthavn 31:30 > Berlin ZOB 40:30
-    saturday, germany+sweden: Hamburg, Hauptbahnhof/ZOB 18:00 > Malmö Centralstation 25:30
     saturday, sweden+norway: Hamburg ZOB/Bus-Port 18:00 > Copenhagen Airport 24:10
     saturday, norway: Hamburg ZOB 18:00 > København lufthavn 24:10
-    saturday, germany+sweden: Oslo (Busterminalen Galleriet) 21:40 > Ås (Korsegården E6) 22:05
-    saturday, sweden+norway: Oslo Bussterminal 21:40 > Moss stasjon 22:25
-    saturday, norway: København lufthavn 29:55 > Hamburg ZOB 36:05
-    sunday, germany+sweden: Prague (Central Bus Station Florenc) 7:00 > Malmö Centralstation 22:10
-    sunday, sweden+norway: Praha UAN Florenc 7:00 > Nyköbing (Falster) Banegården 18:45
-    sunday, norway: København lufthavn 21:00 > Malmö Centralstation 22:10
-    sunday, germany+sweden: Malmö Centralstation 30:40 > Copenhagen Airport 31:25
-    sunday, sweden+norway: Oslo Bussterminal 23:00 > Copenhagen Airport 31:25
-    sunday, norway: København lufthavn 31:30 > Berlin ZOB 40:30
-    sunday, germany+sweden: Hamburg, Hauptbahnhof/ZOB 18:00 > Malmö Centralstation 25:30
     sunday, sweden+norway: Hamburg ZOB/Bus-Port 18:00 > Copenhagen Airport 24:10
     sunday, norway: Hamburg ZOB 18:00 > København lufthavn 24:10
-    sunday, germany+sweden: Oslo (Busterminalen Galleriet) 21:40 > Ås (Korsegården E6) 22:05
-    sunday, sweden+norway: Oslo Bussterminal 21:40 > Moss stasjon 22:25
-    sunday, norway: København lufthavn 29:55 > Hamburg ZOB 36:05

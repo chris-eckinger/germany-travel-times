@@ -9,6 +9,9 @@ At a stop on the way the ship cannot leave before it has come: there the check-i
 A ship cannot start before the first second of its day: one at 00:10 with 30 minutes gets only 10. (Moving it into the file of the day before
 would give trips new numbers, and finished links would no longer fit.) These are counted and said aloud.
 
+A rule with "type" is for another kind of vehicle ("2" trains) and one with "across" only for boardings on trips that go on to the other side: it names
+the stops there (Eurostar: 30 minutes for London, none for a ride that stays on one side of the Channel).
+
 Run it after the repairs and before the joining, once: the output holds ship-check-in.json, and a folder that has one is refused. With raw files wanted, run
 prep/unpack_built.py on the output. An operator of the list without any ship is said aloud.
 """
@@ -34,7 +37,7 @@ _, stations = read_container(f"{built}/stations.bin")
 text, offsets = stations["names_utf8"].tobytes(), stations["name_offsets"].tolist()
 names = [text[start:end].decode() for start, end in zip(offsets[:-1], offsets[1:])]
 for rule in rules.values():
-    unknown = set(rule.get("at", {})) - set(names)
+    unknown = (set(rule.get("at", {})) | set(rule.get("across", []))) - set(names)
     assert not unknown, f"{rule['operator']}: no stop called {unknown}"
 
 os.makedirs(output, exist_ok=True)
@@ -52,19 +55,25 @@ for kind in KINDS:
     start_time, ride, dwell = day["trip_start_time"].astype(np.int64), day["hop_ride"].astype(np.int64), day["hop_dwell"].astype(np.int64)
     ride[day["long_ride_hop"]], dwell[day["long_dwell_hop"]] = day["long_ride_seconds"], day["long_dwell_seconds"]
     for trip, fact in enumerate(facts):
-        if fact[4] != FERRY or fact[3] not in rules:
+        if fact[3] not in rules or fact[4] != rules[fact[3]].get("type", FERRY):
             continue
         rule, count = rules[fact[3]], found[fact[3]]
-        seconds = lambda station: 60 * rule.get("at", {}).get(names[station], rule["minutes"])
         begin, end = starts[trip], starts[trip + 1]
+        far = [names[station] in rule.get("across", []) for station in (day["trip_first_station"][trip], *day["hop_arrival_station"][begin:end])]
+        if "across" in rule and len(set(far)) == 1:
+            continue
+        crosses = [("across" not in rule) or (not far[place]) in far[place + 1:] for place in range(len(far))]             # does the trip go on to the other side after this stop?
+        minutes = lambda station, place: 60 * rule.get("at", {}).get(names[station], rule["minutes"]) if crosses[place] else 0
         count["ships"] += 1
-        wanted = seconds(day["trip_first_station"][trip])
+        wanted = minutes(day["trip_first_station"][trip], 0)
         early = min(wanted, start_time[trip])
         count["starts cut short by midnight"] += int(early < wanted)
         start_time[trip] -= early
         ride[begin] += early
         for hop in range(begin + 1, end):
-            wanted = seconds(day["hop_arrival_station"][hop - 1])
+            wanted = minutes(day["hop_arrival_station"][hop - 1], hop - begin)
+            if not wanted:
+                continue
             early = min(wanted, dwell[hop])
             dwell[hop] -= early
             ride[hop] += early

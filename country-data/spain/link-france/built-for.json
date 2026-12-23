@@ -1,11 +1,11 @@
 {
  "france": {
-  "stations": "30795ca336f3e20d59ada56b339f21fc259a83d1b6ce023a785bc6dfe7144e24",
+  "stations": "19e5051a89965cfa892a616867741bf67521eaee955b44d13d414bbf4c403f1f",
   "days": {
-   "weekday": "5e772ee0cf",
-   "friday": "d55b32fe17",
-   "saturday": "abfbad2d94",
-   "sunday": "2a3deb39ea"
+   "weekday": "b5c23ab703",
+   "friday": "e6ca5b2ce4",
+   "saturday": "5cce598192",
+   "sunday": "8f63ce0d7c"
   }
  },
  "spain": {

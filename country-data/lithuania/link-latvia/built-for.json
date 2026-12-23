@@ -9,12 +9,12 @@
   }
  },
  "lithuania": {
-  "stations": "51b659ca8a178562136a5ee6d4729fd23289fb1c9597ab4c34c99994bad00f30",
+  "stations": "bcba94b6f7eef4085525d52fb0337bc991a98e96fd756c160a1ec9d877119297",
   "days": {
-   "weekday": "f6c9010e44",
-   "friday": "786acba6bd",
-   "saturday": "7de675cbe0",
-   "sunday": "228f53c7ac"
+   "weekday": "7de97068ad",
+   "friday": "b336126ca9",
+   "saturday": "33f827c0f8",
+   "sunday": "413cf30f58"
   }
  }
 }

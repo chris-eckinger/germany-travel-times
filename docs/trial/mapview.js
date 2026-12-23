@@ -1,6 +1,7 @@
 // The map: a street map in the background (if its service answers), the hexagons underneath its labels, the outline of
 // the selected tile and the markers of the places.
 import { settings } from "./settings.js";
+import { mercatorHeight } from "./tiles.js";
 
 const maplibregl = globalThis.maplibregl;
 const EMPTY = { type: "FeatureCollection", features: [] };
@@ -10,13 +11,14 @@ export const GERMAN_CREDITS = "timetable <a href=\"https://www.delfi.de\" target
 export const CREDITS = "Walking paths: © <a href=\"https://www.openstreetmap.org/copyright\" target=\"_blank\" rel=\"noopener\">OpenStreetMap contributors</a> · " +
   "Search: <a href=\"https://photon.komoot.io\" target=\"_blank\" rel=\"noopener\">Photon by komoot</a>";
 
-// handlers: { onSelect(latitude, longitude), onPoint(latitude, longitude, x, y), onPointLeft(), onMoved(), onBackground(isAvailable) }
+// handlers: { onSelect(latitude, longitude), onPoint(latitude, longitude, x, y), onPointLeft(), onMoved(), onMoving(), onHeading({ zoom, west, east, south, north }), onBackground(isAvailable) }
 export function createMapView(container, handlers) {
   // The map is drawn with WebGL; without it the library only throws a piece of JSON.
   const probe = document.createElement("canvas");
   if (!probe.getContext("webgl2") && !probe.getContext("webgl")) throw new Error("this browser cannot draw the map. It needs WebGL, which is switched off or missing here. Another browser may work.");
   const map = new maplibregl.Map({ container, style: PLAIN_STYLE, center: settings.firstView.centre, zoom: settings.firstView.zoom, minZoom: 4, maxZoom: 16,
-    dragRotate: false, pitchWithRotate: false, touchPitch: false, attributionControl: false, maxTileCacheSize: 20 });
+    dragRotate: false, pitchWithRotate: false, touchPitch: false, attributionControl: false,
+    maxTileCacheSize: 20 });                       // parts of the street map kept out of view: without a limit they add up to 200 MB
   map.touchZoomRotate.disableRotation();
   map.keyboard.disableRotation();
   let creditsControl = null;
@@ -33,7 +35,8 @@ export function createMapView(container, handlers) {
   hexagonCanvas.width = hexagonCanvas.height = 2;
   let hexagonCorners = [[0, 1], [1, 1], [1, 0], [0, 0]];
   const markers = [];
-  let overviewData = null, overviewFilter = null;                    // trial "everywhere": the rough outlines of the countries
+  let stamped = new Uint32Array(0);                                  // room for the numbers of the tiles in a picture, used again
+  let overviewData = null, overviewFilter = null;                    // the rough outlines of the countries
   let markerPlaces = [], badgesOnPointing = false, pictureOpacity = settings.hexagonOpacity;
 
   // The countries as grey shapes, under the tiles: pale while a country is still to come, in the grey of the tiles once it is there.
@@ -94,6 +97,22 @@ export function createMapView(container, handlers) {
   map.on("movestart", (event) => { if (event.originalEvent) broughtByPage = false; handlers.onPointLeft(); });
   map.on("moveend", () => handlers.onMoved());
   map.on("move", () => handlers.onMoving());
+  // A flight, a zoom by button and the run-out of a swipe know their end when they begin: handlers.onHeading gets that view at once.
+  for (const name of ["easeTo", "flyTo"]) {
+    const plain = map[name];
+    map[name] = function (options, data) {
+      const before = map.getZoom(), zoom = options.zoom === undefined ? before : Math.max(map.getMinZoom(), Math.min(map.getMaxZoom(), +options.zoom)), size = 512 * 2 ** zoom;
+      const centre = maplibregl.LngLat.convert(options.center || map.getCenter()), offset = options.offset ? maplibregl.Point.convert(options.offset) : { x: 0, y: 0 };
+      let longitude = centre.lng - 360 * offset.x / size, middle = mercatorHeight(centre.lat) + 2 * Math.PI * offset.y / size;
+      if (options.around) { const around = maplibregl.LngLat.convert(options.around), height = mercatorHeight(around.lat), share = 2 ** (before - zoom); longitude = around.lng + (longitude - around.lng) * share; middle = height + (middle - height) * share; }
+      const answer = plain.call(map, options, data);
+      if (handlers.onHeading && map.isMoving()) {
+        const { clientWidth, clientHeight } = map.getContainer(), width = 180 * clientWidth / size, height = Math.PI * clientHeight / size, latitudeAt = (at) => 360 / Math.PI * Math.atan(Math.exp(at)) - 90;
+        handlers.onHeading({ zoom, west: longitude - width, east: longitude + width, south: latitudeAt(middle - height), north: latitudeAt(middle + height) });
+      }
+      return answer;
+    };
+  }
 
   return {
     map,
@@ -108,9 +127,9 @@ export function createMapView(container, handlers) {
     showCredits,                                       // the whole text of the credits
     openCredits() { const box = map.getContainer().querySelector(".maplibregl-ctrl-attrib"); if (!box) return; box.classList.add("maplibregl-compact-show"); box.setAttribute("open", ""); const button = box.querySelector(".maplibregl-ctrl-attrib-button"); if (button) button.focus(); },
     // The box to fill with hexagons: the visible part of the map and a margin around it, so that small moves need no redraw.
-    box(marginShare) {
-      const bounds = map.getBounds(), width = bounds.getEast() - bounds.getWest(), height = bounds.getNorth() - bounds.getSouth();
-      return { west: bounds.getWest() - marginShare * width, east: bounds.getEast() + marginShare * width, south: Math.max(-85, bounds.getSouth() - marginShare * height), north: Math.min(85, bounds.getNorth() + marginShare * height) };
+    box(marginShare, view) {                       // view: another one than that of now, as onHeading gives it
+      const bounds = map.getBounds(), { west, east, south, north } = view || { west: bounds.getWest(), east: bounds.getEast(), south: bounds.getSouth(), north: bounds.getNorth() }, width = east - west, height = north - south;
+      return { west: west - marginShare * width, east: east + marginShare * width, south: Math.max(-85, south - marginShare * height), north: Math.min(85, north + marginShare * height) };
     },
     // Paints the hexagons into the box. groups: colour -> list of corner lists (longitude and Mercator height in turn).
     // The size of the picture for a box, and its pixels per degree of longitude.
@@ -140,11 +159,12 @@ export function createMapView(container, handlers) {
       const inks = colourList.map((colour) => { if (!colour) return 0;                // 0: tiles of this colour are left out
         const parts = colour.startsWith("#") ? [1, 3, 5].map((at) => parseInt(colour.slice(at, at + 2), 16)) : colour.match(/\d+/g).map(Number); return (0xFF000000 | (parts[2] << 16) | (parts[1] << 8) | parts[0]) >>> 0; });
       const westE7 = box.west * 1e7, eastE7 = box.east * 1e7, acrossE7 = acrossFactor / 1e7, middleE7 = (westE7 + eastE7) / 2, middleHeight = (top + bottom) / 2;
-      const found = [], nearestOfKind = [-1, -1, -1], distanceOfKind = [Infinity, Infinity, Infinity];
+      if (stamped.length < heights.length) stamped = new Uint32Array(Math.ceil(heights.length * 1.25));
+      let foundCount = 0; const nearestOfKind = [-1, -1, -1], distanceOfKind = [Infinity, Infinity, Infinity];
       for (let tile = 0; tile < heights.length; tile++) {
         const longitude = longitudesE7[tile], tileHeight = heights[tile];
         if (longitude < westE7 || longitude > eastE7 || tileHeight < bottom || tileHeight > top) continue;
-        found.push(tile);
+        stamped[foundCount++] = tile;
         const distance = Math.abs(longitude - middleE7) * acrossE7 + Math.abs(tileHeight - middleHeight) * downFactor;
         const kind = kinds ? kinds[tile] : 0;
         if (distance < distanceOfKind[kind]) { distanceOfKind[kind] = distance; nearestOfKind[kind] = tile; }
@@ -170,9 +190,10 @@ export function createMapView(container, handlers) {
         if (!rows.length) rows.push(0, 0, 1);
         return rows;
       });
-      const under = kinds && isMiddleOfSeven && rowsOfKind[0] ? found.filter((tile) => kinds[tile] && isMiddleOfSeven(tile)) : [];
+      const found = stamped.subarray(0, foundCount), under = kinds && isMiddleOfSeven && rowsOfKind[0] ? found.filter((tile) => kinds[tile] && isMiddleOfSeven(tile)) : [];
       for (const [tilesNow, isUnder] of [[under, true], [found, false]]) {
-        for (const tile of tilesNow) {
+        for (let number = 0; number < tilesNow.length; number++) {
+          const tile = tilesNow[number];
           const rows = rowsOfKind[kinds && !isUnder ? kinds[tile] : 0], middleAcross = Math.round((longitudesE7[tile] - westE7) * acrossE7), middleDown = Math.round((top - heights[tile]) * downFactor), ink = inks[colourNumbers[tile]];
           if (!ink) continue;
           for (let part = 0; part < rows.length; part += 3) {
@@ -244,12 +265,12 @@ export function createMapView(container, handlers) {
       selectionData = ring ? { type: "FeatureCollection", features: [{ type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: ring } }] } : EMPTY;
       const source = map.getSource("selection"); if (source) source.setData(selectionData);
     },
-    // Trial "compare": the badge "here" under the tile everything is compared with; null takes it away.
+    // The name under the tile everything is compared with; null takes it away.
     setHere(spot) {
       if (hereMarker) { hereMarker.remove(); hereMarker = null; }
       if (!spot) return;
       const element = document.createElement("div"), stem = document.createElement("div"), badge = document.createElement("div");
-      element.className = "hereMarker"; stem.className = "hereStem"; badge.className = "hereBadge"; badge.textContent = "here";
+      element.className = "hereMarker"; stem.className = "hereStem"; badge.className = "hereBadge"; badge.textContent = spot.name;
       element.append(stem, badge);
       hereMarker = new maplibregl.Marker({ element, anchor: "top" }).setLngLat([spot.longitude, spot.latitude]).addTo(map);
     },
