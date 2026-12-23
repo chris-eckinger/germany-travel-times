@@ -27,6 +27,7 @@
 | 5o | **A growth chart for places:** how quickly the country opens up from here, against bands of all homes | method, suggestion | picture for four cities made; needs no extra search for the chosen place, only a small stored table |
 | 5p | **The window:** all colours for the few minutes that decide, counted from the best place | method, suggestion as a second view | picture for five places made; within an hour of the best place 7 colours instead of 2; no new calculation |
 | 5q | **Every resident the same room:** the map stretched the way the brain draws the body | method, a picture beside the map | from Göttingen 19% of the land but 31% of the residents are within 4 hours; the stretched picture shows 27%; 3 seconds of work once for all places; the shape takes getting used to |
+| 5r | **A peephole through the colours:** hold a spot, and the streets below stand clear | method, suggestion | mock-up from the real page: street names of the background nearly vanish under the colours, inside the hole they are as clear as on a street map; no calculation |
 | 6 | Few hours, few numbers, average body, double reading | methods | four failures or near misses, below |
 
 Unless noted: Germany, Monday-Thursday, "Overall" without the night, colours = the page's steps, every 81st tile (19,989).
@@ -758,6 +759,27 @@ The map as it is makes a place look worse connected to *people* than it is. The 
 
 **Relative:** the growth chart (5o) says the same as a curve, exactly and in less room. The stretched map says *where* the people are.
 
+## 5r. A peephole through the colours
+
+**Principle.** Doctors lay a coloured scan (where is the body busy?) over a grey one (what is where?). To know which organ glows, they let the colour fade for a moment, or push a small window over it in which only the grey picture shows. That such viewers exist is common knowledge; no study of them turned up in four searches. For maps, [a study from 2007](https://doi.org/10.1145/1322192.1322219) (abstract) found looking through a small moving window quicker than moving the map with a joystick, which is only a distant relative.
+
+**Here (a method, a suggestion).** Somebody has found a good area and asks: what is there, streets, a park, a factory? The colours are 68% solid, decided for good reasons, and hide most of that.
+
+![The page as it is, and with a peephole](medical-imaging/peephole.jpg)
+
+Mock-up: two pictures of the public page (from Göttingen, Monday to Thursday), one with the colours made invisible, put together by hand. Not built. Street map: OpenStreetMap contributors, OpenFreeMap, OpenMapTiles.
+
+**Two ways to build it**
+- **Hold, and all colours fade** until the finger or the mouse button lets go. The page can already set the strength of the colour layer in one call (`setPictureOpacity`), so this is the small way, and the finger hides nothing important. Better for phones.
+- **A round window** that follows the mouse, as in the picture. More work, because the layer has to be cut out; on a phone the finger lies on top of it. For laptops only.
+
+**Where it breaks down**
+- Holding a finger on the map may already mean something else, and nobody discovers a hidden gesture. It needs a small button or a word somewhere.
+- It helps only close up; far out there are no streets to see.
+- Shown to nobody.
+
+**Seen on the way:** in the page of 23 December short pieces of main roads lie bright yellow *on top of* the colours (left picture, on the B 27 and the B 3). They look like the bridges: the colours are put below the first label layer, and the street map seems to draw its bridges after that one. Passed on.
+
 ## 6. Tried and dropped
 
 - **One number between average and longest trip** (`equal_dose.py`; "equivalent uniform dose" in radiotherapy, the power mean). Works, but is no news: `ideas/fair-division.md` (section 3) has shown that squaring leads to nearly the same places as "Short and fair". Left over: for large groups squaring does little (20 people: 10% of what is possible for the longest trip), the fourth power more (58%, for 15 minutes on average).
@@ -849,6 +871,7 @@ Searched in English, Chinese (few-view CT with an earlier picture as the base: f
 | Pooled tests | one round, two abstracts | tried for speed, failed (6) |
 | Heart traces made small | one abstract ([2004](https://doi.org/10.1016/S0169-2607(03)00022-1)) | nothing new: store the usual beat once and only the difference for each beat. The file by line patterns (`engine/PATTERN-FILE.md`) does this with trips |
 | Hearing tests that choose the next tone | one abstract ([2018](https://doi.org/10.3758/s13414-017-1460-0)) | nothing new: ask next where the answer is least certain, here "sharpen where a colour could still change" (`ideas/games-film.md`, section 3) |
+| Two scans on top of each other (fusion, registration) | five short searches, one distant hit | idea 5r |
 | Window settings at the CT | one round, two abstracts, one search in Chinese (nothing) | idea 5p |
 | Colour maps of blood flow | one search | hint only: [narrowing the colour range](https://doi.org/10.1179/016164107x158956) until the healthy half looks even (2007, abstract) |
 | Preliminary reports that change later | one search | hint only: [a program that shows trainees what changed](https://doi.org/10.1007/s10278-015-9840-2) between first and final report (2015, title only) |
