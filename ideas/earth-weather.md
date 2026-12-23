@@ -1,6 +1,6 @@
 # Ideas from earthquakes, weather and climate
 
-23 December 2026. Four ideas and one combination with another session's idea, each tried on the published German data. One works well, one a little, two failed. Programs: `ideas/earth-weather/`. `SPEC.md` ranks above this note.
+23 December 2026. Four ideas and one combination with another session's idea, each tried on the published German data, the best one also with 14 countries. One works well, one a little, two failed. Programs: `ideas/earth-weather/`. `SPEC.md` ranks above this note.
 
 **How the field thinks.** Never calculate everything at full effort. Calculate a few well-chosen cases, measure at a few points how wrong that is, and correct with the measurement. A quick estimate counts only if it beats simply showing the old picture.
 
@@ -60,8 +60,8 @@ For comparison, the plain mean of the first 16 places in today's order: about 80
 - **Short lists: no.** With 8 to 14 places, 4 places and 4 control tiles gave 91 to 95%; calculating 8 places outright is as good or better in most.
 - **"No connection"** cannot be estimated. A tile is brown when any one place is out of reach; 12 places miss that on 0.03 to 0.5% of the tiles, and with D-Ticket only on 1.5% (ESN) to 7.5% (random tiles). There this has to be found out separately before it can be used.
 - **Times per place** (the card of a tile) do not exist for the places left out. One search from the tapped tile gives them all.
-- **Gain with regions.** Eight places go into one search there, so 49 are 7 bundles, and 16 + 16 are still 4. The step to tiles falls from 49 to 16. Not measured.
-- **Not tested:** other countries, Friday and Sunday, very uneven weights in this final form (weights of 1 to 5 were fine in an earlier one), the page, a phone.
+- **Gain with regions.** Eight places go into one search there, so 49 are 7 bundles, and 16 + 16 are still 4. The step to tiles falls from 49 to 16. Measured in 1c.
+- **Not tested** here (other countries: 1c): Friday and Sunday, very uneven weights in this final form (weights of 1 to 5 were fine in an earlier one), the page, a phone.
 
 **The comparison breaks down** where waves are smooth and our times jump. It still works because the mean over many places and hours smooths the jumps. For one place it would not.
 
@@ -80,6 +80,54 @@ The session on genetics and web search adds up the times of all places *per stat
 **The whole chain** (`chain.py`), where the corrected tiles too come only from the 12 places, all 20,000 tiles counted: 96.0% with every 16th tile worked out (mean error 4.0 min, 99% within 20, largest 79), 94.7% with every 64th. Working out every tile from the 12 places gives 97.5% on the same tiles (mean 2.5, largest 9). So the station sums save tile steps and cost 1.5 points and larger single errors. The time of the chain was not measured.
 
 **How to spread a correction.** Weather models spread it along the flow, not by distance alone. Tried with every 16th tile exact, counting only the others: along the tile list 95.7%, from the 6 nearest tiles 96.7%, the same with tiles of the same best station counting 8 times 96.8%. So the step from the list to the map brings most of it.
+
+## 1c. The same with regions, several countries (works: a list of 49 is coloured in 35 to 60% of the time)
+
+Tried with the region files of the 14 countries (trial page of `claude/always-on-tiles`, `bfde2e3` timetables, weekday, all connections). Lists: 49 cities in Germany, the Netherlands, Belgium, Luxembourg, Czechia and Denmark, and every second one of them (25). Sweden and Norway are not joined with the others in these files and left out.
+
+**The change that made it better:** control tiles *in the view* instead of over the whole map. Then 8 control tiles and 8 places are enough: two searches of eight places each, instead of seven for 49.
+
+**Seconds until the times at all stations in view are there**, blank page, new worker each time, 4 cores, local server, direction "to". The step to the tiles is not in it: it comes on top once per place, so 8 times instead of 49 or 25 times. 2 and 4 engines: mean of two runs, which differed by 0.5 s at most. 1 engine: one run.
+
+| List, view | 1 engine: exact / quick | 2 engines | 4 engines |
+|---|---|---|---|
+| 49, all countries | 36.7 / 12.7 | 19.0 / 7.2 | 11.9 / 4.8 |
+| 49, Benelux | 21.2 / 8.6 | 11.0 / 5.2 | 7.3 / 3.8 |
+| 49, 100 km around Berlin | 12.6 / 6.4 | 7.5 / 4.3 | 5.9 / 3.5 |
+| 25, all countries | 19.8 / 11.8 | 10.5 / 6.8 | 6.5 / 4.7 |
+| 25, 100 km around Berlin | 7.0 / 5.9 | 4.4 / 4.1 | 3.4 / 3.4 |
+
+"From", 2 engines, one run: 49 all countries 13.9 / 6.8, 25 all countries 7.9 / 6.5, 49 Berlin 5.5 / 4.6. "Exact" already does only the regions in view. Choosing the places and weights took 0.02 s (Python).
+
+So: **use it from about 30 places on**, at 25 only for a wide view with one or two engines, never for a small list. The control searches are extra work: 3.6 to 5.1 s with one engine, about 2 s with four, added to the exact calculation that follows.
+
+**Same colour as exact**, mean of 8 draws of control tiles (worst draw), every 41st tile, two of the eight places forced (see below):
+
+| View | 49 from | 49 to | 25 from | 25 to |
+|---|---|---|---|---|
+| all countries | 95.9 (94.9) | 95.5 (94.1) | 95.2 (93.6) | 95.6 (92.4) |
+| Germany | 96.2 (93.9) | 96.0 (94.5) | 96.2 (94.3) | 96.1 (93.6) |
+| Benelux | 98.3 (97.3) | 98.1 (96.8) | 97.9 (96.2) | 98.4 (97.2) |
+| Denmark | 97.1 (95.8) | 99.3 (98.2) | 99.8 (99.7) | 99.8 (99.6) |
+| Czechia | 98.8 (98.4) | 98.9 (98.3) | 98.7 (98.3) | 99.0 (97.7) |
+| 100 km around Berlin | 98.8 (97.8) | 98.5 (96.4) | 99.4 (99.0) | 99.0 (98.1) |
+
+16 + 16 in the view gives 98.5 to 99.9%, for two more searches of eight. 4 + 4 falls to 86% for wide views.
+
+**Can the first searches alone colour the view? No.** 16 exact values, spread smoothly over the view, give 74 to 91% for most views. The colours need the shape of the network, which only a search from a place brings.
+
+**"No connection."** With 8 places chosen for the mean alone, up to 54% of the tiles in view (Denmark, one draw) were coloured though one remote place cannot be reached from there. The control searches show which places are remote: those with hours without connection at the control tiles, then those with the longest times. With the two most remote among the eight:
+
+- missed: 0.00 to 0.38% of the tiles on average, 0.82% in one case, 1.3% in the worst draw (without them 0 to 25% on average);
+- the rest can be recognised: take the longest daypart of a tile among the eight places, add how much longer the other places took at the control tiles, and treat the tile as open above 1,320 minutes. With two remote places **added** to eight, this left at most 0.04% of the tiles unrecognised on average and marked up to 10% needlessly; above 1,200 minutes none was left, but up to 54% were marked. Not repeated for two *among* the eight. Such tiles should keep the "still calculating" look until the exact values are there;
+- control tiles that reach no place at all are useless and have to be replaced: take them from tiles with several stations, in countries joined with the list.
+
+**The error said beforehand** was up to 2.1 times too small with 8 + 8 in the view, and was not measured with the two forced places. Do not show it.
+
+**In the page:** quick picture first; then the exact places in bundles, kept back until all are there, and swapped in once per region. The eight places already calculated are not calculated again.
+
+**Checked:** the ends can be swapped across these countries too: 2,940 means of parts of the day between 10 tiles and the 49 cities, none more than 0.02 minutes apart.
+**Not tested:** the picture on the page itself, a phone, other kinds of day, D-Ticket, uneven weights. The accuracy comes from the native engine on the same timetables, the seconds from the region search; that both give the same values was checked by the session that built it, not here. The native trial walks straight across water, which the page does not.
 
 ## 2. The night later (works a little)
 
@@ -122,4 +170,4 @@ English, Chinese and Japanese: travel-time tables and their compression, swappin
 
 ## Running it
 
-Needs the folder written by `trials/search/export_inputs.mjs` (branch `claude/research-search`) as `in/`, `places.txt` with the tile numbers of the list, and the three C programs compiled from the project folder with `trials/search/inputs.h` on the include path. `run.sh KIND DIRECTION` makes the full comparison (kind 0 to 3; 0 to, 1 from); `plan.py` holds the method; `many_draws.py` reads the output of `sample.c`; `combo.c` and `combo.py` belong to 1b, `night_later.py` to 2. `inputs2.h` is the search session's `inputs.h` with switches for D-Ticket only (`DT`) and the limit into tomorrow (`TOM`). The scripts are trial code, as they were run.
+Needs the folder written by `trials/search/export_inputs.mjs` (branch `claude/research-search`) as `in/`, `places.txt` with the tile numbers of the list, and the three C programs compiled from the project folder with `trials/search/inputs.h` on the include path. `run.sh KIND DIRECTION` makes the full comparison (kind 0 to 3; 0 to, 1 from); `plan.py` holds the method; `many_draws.py` reads the output of `sample.c`; `combo.c` and `combo.py` belong to 1b, `night_later.py` to 2. `inputs2.h` is the search session's `inputs.h` with switches for D-Ticket only (`DT`) and the limit into tomorrow (`TOM`). `regions/` belongs to 1c: `places.py`, `bands.c` (every place once per direction), `plan.py` (choice, colours, and `plan.json` for the browser), `timing.js` (seconds, on the trial page's folder), `few_controls.py`, `no_connection.py`, `swap.py`; `WORK` names the work folder, `TRIAL` the trial page's folder. The scripts are trial code, as they were run.
