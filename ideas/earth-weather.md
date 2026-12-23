@@ -369,6 +369,49 @@ The rings lie around such towns, where few buses run or none in the evening. Sma
 
 **Verdict:** no visitor would miss it. Section 5, map 3 shows the same pockets more plainly.
 
+## 8. The surroundings of a place, looked up instead of calculated (works on paper, not yet in the page)
+
+**From tsunami and earthquake warning.** In the emergency nobody calculates. Japan's weather service had about 100,000 cases simulated beforehand, looks up the nearest one, warns after about three minutes and corrects the warning when
+waves are measured ([its paper of 2006](https://www.jma.go.jp/jma/en/News/lists/tsunamisystem2006mar.pdf), search summary only; today's numbers may differ). Fixed corrections per measuring station make a first estimate from a single sensor
+up to 10% better ([Böse and others 2012](https://doi.org/10.1785/0120110152), abstract only). Warning early and often a little wrong serves people better than warning late, for those who accept false alarms
+([Minson and others 2019](https://doi.org/10.1038/s41598-019-39384-y), abstract only).
+
+**Why here.** The patterns of 1d colour the wide map at once, but are wrong near the place (21% right under one hour), and that is what a visitor sees first after choosing a place. On a slow line this part waits for megabytes.
+
+**The idea.** For one starting place per area of about 36 km² (H3 size 6) the minutes to the coarse tiles around are prepared, rounded to 5 minutes. A visitor's place takes the packet of its area **plus one stored number: how much
+longer it typically takes from this very tile** than from the prepared one. The exact values then replace it.
+
+**Trial.** 16 areas in Germany drawn by residents, in each a true start and prepared starts 0.8, 2.5 and 5 km away. Weekday, from the place, mean of 6 to 22 h. Judged by the page's colour steps on the coarse tiles, all the same weight.
+The stored number comes from 16 control tiles (searches in the other direction, which reach all starting tiles at once); drawn ten times.
+
+| Within 100 km | Right colour (worst) | At most one step off |
+|---|---|---|
+| Prepared start 0.8 km away, without the number | 82% (12) | 99% |
+| **with the number** | **94%** (72) | 99.9% |
+| 2.5 km away, without | 81% (65) | 99.9% |
+| **with the number** | **92%** (77) | 99.9% |
+| 5 km away, without | 64% (26) | 99% |
+| with the number | 84% (28) | 99% |
+
+- Within 50 km: 92, 88 and 77% with the number.
+- 4 control tiles do nearly as well as 16, but the worst start is worse. All tiles together bring no more than 16.
+- **Weakest under one hour:** 63% right from 0.8 km, 48% from 2.5 km (within 50 km, number from all tiles), nearly always one step off at most. The steps are 10 to 15 minutes there.
+- For comparison, distance and the tile's own factor (section 5) alone: 49%.
+
+**Size.** One packet 4.2 KB within 100 km, 1.1 KB within 50 km; that is one request. Written as the difference to a neighbour's packet it is about half (tried within 50 km). Germany, calculated: about 10,000 packets, 42 MB or 11 MB, for
+one direction, one kind of day and one ticket. The page only ever loads one.
+
+**What it could bring (calculated, not measured):** colours around the place after one short request, some tenths of a second on any line, instead of 2.7 s (8 Mbit/s, 1b) or about 7 s (4 Mbit/s, measured by the waiting session).
+On a fast line the gain is small.
+
+**Open**
+- Not in the page, no phone, no real network. The coarse tiles have to be on the map first (the grey map has them).
+- About 10,000 searches more after every timetable update, for each kind of day that gets packets. The time for that was not measured.
+- All 16 variants of day, direction and ticket would be about 670 MB for Germany alone, too much for the site (limit 1 GB). So only the usual one, or only 50 km, or only where many people live.
+- It is an estimate: colours only, no minutes in the card.
+- "No connection" does not occur in the trial areas.
+- 16 areas are few; the worst cases can be worse.
+
 ## Searched
 
 English, Chinese and Japanese: travel-time tables and their compression, swapping source and station, choosing representatives, correcting a cheap model with few expensive runs, coarse inner loops in weather analysis, how many bits of a weather field are real. In Chinese, a summary of a paper on packing travel-time tables with a guaranteed error was found, but its page did not open. In Japanese, nothing usable on these questions.
@@ -413,4 +456,4 @@ English, Chinese and Japanese: travel-time tables and their compression, swappin
 
 ## Running it
 
-Needs the folder written by `trials/search/export_inputs.mjs` (branch `claude/research-search`) as `in/`, `places.txt` with the tile numbers of the list, and the three C programs compiled from the project folder with `trials/search/inputs.h` on the include path. `run.sh KIND DIRECTION` makes the full comparison (kind 0 to 3; 0 to, 1 from); `plan.py` holds the method; `many_draws.py` reads the output of `sample.c`; `combo.c` and `combo.py` belong to 1b, `night_later.py` to 2. `inputs2.h` is the search session's `inputs.h` with switches for D-Ticket only (`DT`) and the limit into tomorrow (`TOM`). `fronts/` belongs to 7. `two-scenarios/` belongs to 6: `hours.js` (times by hour from the trial page), `range.py`, `scenarios.py`, `lastday.py`. `leftover/` belongs to 5: `get.js` (times from the trial page), `leftover.py`, `picture.py`. `regions/` belongs to 1c: `places.py`, `bands.c` (every place once per direction), `plan.py` (choice, colours, and `plan.json` for the browser), `timing.js` (seconds, on the trial page's folder), `few_controls.py`, `no_connection.py`, `swap.py`; `WORK` names the work folder, `TRIAL` the trial page's folder. The scripts are trial code, as they were run. `patterns/` belongs to 1d: `cells.mjs`, `pop.mjs` (cells, residents), `rows.c` and `searches.sh` (the searches), `fit.py` (the method), `same_test.py` (trial 1; needs the published file of living navigation as `hub.bin`), `file_size.py` (trial 2), `offsets.py`, `mixed.py`, `multiplied.py`, `parts_of_day.py`, `nested.py`, `two_levels.py`, `other_day.py` with `searches_day.sh` (for D-Ticket after `ticket.py`, with the folders changed), `speed.mjs`, `countries.py` (trial 3). The draws of places and tiles were typed by hand and are not in a file.
+Needs the folder written by `trials/search/export_inputs.mjs` (branch `claude/research-search`) as `in/`, `places.txt` with the tile numbers of the list, and the three C programs compiled from the project folder with `trials/search/inputs.h` on the include path. `run.sh KIND DIRECTION` makes the full comparison (kind 0 to 3; 0 to, 1 from); `plan.py` holds the method; `many_draws.py` reads the output of `sample.c`; `combo.c` and `combo.py` belong to 1b, `night_later.py` to 2. `inputs2.h` is the search session's `inputs.h` with switches for D-Ticket only (`DT`) and the limit into tomorrow (`TOM`). `prepared-surroundings/` belongs to 8 (`clusters.js` for the times, then `packet.py`, `packet2.py`; the latter needs the files of section 5). `fronts/` belongs to 7. `two-scenarios/` belongs to 6: `hours.js` (times by hour from the trial page), `range.py`, `scenarios.py`, `lastday.py`. `leftover/` belongs to 5: `get.js` (times from the trial page), `leftover.py`, `picture.py`. `regions/` belongs to 1c: `places.py`, `bands.c` (every place once per direction), `plan.py` (choice, colours, and `plan.json` for the browser), `timing.js` (seconds, on the trial page's folder), `few_controls.py`, `no_connection.py`, `swap.py`; `WORK` names the work folder, `TRIAL` the trial page's folder. The scripts are trial code, as they were run. `patterns/` belongs to 1d: `cells.mjs`, `pop.mjs` (cells, residents), `rows.c` and `searches.sh` (the searches), `fit.py` (the method), `same_test.py` (trial 1; needs the published file of living navigation as `hub.bin`), `file_size.py` (trial 2), `offsets.py`, `mixed.py`, `multiplied.py`, `parts_of_day.py`, `nested.py`, `two_levels.py`, `other_day.py` with `searches_day.sh` (for D-Ticket after `ticket.py`, with the folders changed), `speed.mjs`, `countries.py` (trial 3). The draws of places and tiles were typed by hand and are not in a file.
