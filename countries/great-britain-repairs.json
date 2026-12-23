@@ -1,0 +1,7 @@
+{
+  "about": "Great Britain's impossible times are corrected by a rule (countries/british-isles/spread_times.py), not by a list; read by checks/wrong_stations_live.py.",
+  "repairs": [],
+  "explained": [
+    {"stops": ["Demand Responsive Area", "Demand Responsive Area"], "why": "On-demand buses in Lincolnshire that list whole areas, some at the same minute. There is no real time to correct them with."}
+  ]
+}

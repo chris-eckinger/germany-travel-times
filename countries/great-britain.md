@@ -68,6 +68,10 @@ Many bus operators appear in several files or twice in one. `remove_copies.py` t
 
 About 10,500 weekday trips (2%) still have a neighbour on the same line and way within two minutes. Some are real, some are copies with other times. They do no harm to travel times.
 
+## Impossible times
+
+Some bus operators give all stops between two timed points the time of one of them: five kilometres in 0 minutes, then ten minutes to the next corner. `spread_times.py` corrects this on the 195 trips where a ride of more than 3 km would be faster than 150 km/h even with a minute added (the limits of `checks/wrong_stations_live.py`): between the two nearest published times that fit, the calls are spread by distance. 410 calls moved, by 7 minutes on average and at most 15; those times are calculated, not published. Two trips of school bus 655 (two stops, 6.5 km, 0 minutes) are left out. Shorter rides with the same fault stay as published. `wrong_stations_live.py` leaves out trips on which more than half the rides take no time, as on-demand buses; in Great Britain most of those are ordinary buses, so `spread_times.py` looks at them too. Only the on-demand areas in Lincolnshire stay as they are.
+
 ## Stations
 
 186,400 stations, 2,609 with trains. **Largest class** (at least 14 platforms and 500 trains): Clapham Junction, London Bridge, Victoria, Waterloo, Leeds, Liverpool Street, Manchester Piccadilly, Glasgow Central, Edinburgh, Reading, Euston. **Large** (8 and 150): 17 more, from Stratford (1,145 trains) to Carlisle. Only platforms used on the four days count: Birmingham New Street shows 12, Cardiff 8.
