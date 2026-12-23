@@ -64,6 +64,8 @@ Netherlands and Sweden were tried with the country's own paths alone, from the p
 
 "At least one place" depends much on which 12 places are drawn: an earlier run for Germany with other ones gave 6,898,000 → 779,000 (average place 1,984,000 → 85,000).
 
+**Walks over the sea.** The step itself does not know the sea. `pack_own_tables.py` with the graph and the outline takes such walks out again; whoever adds stops to tiles already packed skips that rule. `check_sea_walks.py` finds the added walks that break it (Netherlands 174, Denmark about 100: from Hjortø, Skarø and Drejø two hours "on foot" over open water). Give it the path map of the whole country: then it tells a walk to the island's own quay, which is right, from one across the water, and it also works where the earlier version was packed without the rule.
+
 **Along a border** (`missing_stops_link.sh`, in `build_country.sh` the last part of "walking", so also in `link_pair.sh`): the same step for one link. The two countries are joined as the page joins them (`web/countries.js`), the places lie half along the border and half anywhere in both countries, and what is found goes into `link-tiles.bin`. The files of the two countries are not touched.
 
 - **First the countries, then the link.** Otherwise the link fills up with stops the countries lack at home. Germany with the Netherlands: 277,000 walks added with both countries as they were, 155,000 after the Dutch lists had the step, and still four of five lead to stops of the tile's own country, because the German lists had not had it yet.
