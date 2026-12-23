@@ -38,7 +38,7 @@ walking/missing_stops.sh <built folder> <walk graph folder> <tiles.bin> <plain t
 ```
 
 - **How:** from 8 random places, in both directions, half of them on a Sunday, the finished times are spread from tile to tile along the paths (`--tile-ways`, `missing_stops.c`). A tile 5 minutes or more slower (mean of the day) than another tile plus the way there gets that tile's stops, the most helpful first, until it is within 2 minutes. The walk to each is then the exact one on the path map, however far (`--wanted-walks`). Five rounds, each with new places and the lists of the round before.
-- A stop without a way on the path map is left out, and so is a walk of 18 hours or more. So no new walk leads over the sea.
+- A stop without a way on the path map is left out, and so is a walk of 18 hours or more. A tile that is joined to its path across water is still sorted out by the packing, as before.
 - **No place is favoured:** the measure below uses places that chose nothing, and the remedy works about as well there.
 - Nothing is taken out. The useless walks go afterwards, with `trials/useless-walks/`.
 - In `build_country.sh` it belongs after the run "own" and before `link_walking.py finish`, with the graph of the run "own". The walks across a border are not looked at.
@@ -48,11 +48,17 @@ Residents in tiles 10 minutes or more too slow (mean of the day; 12 other places
 
 | | for an average place | for at least one place | walks | time |
 |---|---|---|---|---|
-| Germany | 1,960,000 → 99,000 | 7,492,000 → 1,142,000 | 15.47 → 16.72 million | 10 minutes |
-| Finland | 258,000 → 32,000 | 1,103,000 → 356,000 | 5.71 → 6.47 million | 2.5 minutes |
-| Luxembourg | 5,600 → 300 | 60,300 → 5,800 | 146,000 → 158,000 | 6 seconds |
+| Germany | 1,960,000 → 99,000 | 7,492,000 → 1,142,000 | 15.47 → 16.72 million, 14.47 without the useless ones | 10 minutes |
+| Netherlands | 248,000 → 17,000 | 1,593,000 → 254,000 | 2.61 → 2.81 million, 2.31 without the useless ones | 1.5 minutes |
+| Sweden, `ROUNDS=10` | 287,000 → 26,000 | 1,252,000 → 213,000 | 8.36 → 9.52 million, 7.51 without | 7 minutes |
+| Finland, `ROUNDS=10` | 227,000 → 20,000 | 975,000 → 211,000 | 5.71 → 6.75 million | 5 minutes |
+| Luxembourg | 6,100 → 300 | 60,800 → 6,100 | 146,000 → 158,000 | 6 seconds |
 
-"At least one place" depends much on which 12 places are drawn: an earlier run for Germany with other ones gave 6,898,000 → 779,000 (average place 1,984,000 → 85,000). Its 16.73 million walks became 14.48 million without the useless ones, 6% fewer than the lists before this step.
+Netherlands and Sweden were tried with the country's own paths alone, from the published timetable files, not with the joint graph and without the ferries' connections (`connect_stops.py`).
+
+**No limit for long walks.** The added walks are up to 9.4 hours long in Germany. Those over 2 hours help when somebody leaves home at night, or sets out in the afternoon and arrives after the last bus. Leaving out those over 2 hours saves 3% of the walks and leaves 822,000 residents too slow for an average place instead of 99,000; over 4 hours: 0.5% and 182,000.
+
+"At least one place" depends much on which 12 places are drawn: an earlier run for Germany with other ones gave 6,898,000 → 779,000 (average place 1,984,000 → 85,000).
 
 A rule without places was tried in Germany: up to 40 lines and 8 km instead of 20 and 4. It gives 25.8 million walks without the useless ones and, on the places of that earlier run, still leaves 4,834,000 residents too slow for at least one place.
 
