@@ -20,7 +20,7 @@ Working note, 23 December 2026. `SPEC.md` ranks above it. Nothing here is on the
 | 13 | **The same for lists:** the heading says how many places the map already counts (section 11) | inspiration, found a gap | at phone size nothing says that the map shows 2 of 6 places; it is then about an hour off | small patch ready |
 | 14 | **A dish sent back:** a list nobody wants any more is no longer prepared (section 12) | inspiration, found a waste | one place after a long list that was broken off: first colours after 4 to 5 s instead of 16 to 29 | patch ready |
 | 15 | **"Too perfect":** is a single minute worth showing? (section 13) | inspiration, became a measure | next-door tiles differ by about 3 minutes, so rounding would hide what matters | leave as it is; one small wording suggestion |
-| 16 | **The upbeat:** a press shows at once (section 14) | inspiration, found a fault | taps were lost when the map finished under the finger; a pressed look answers after about 0.02 s instead of 0.4 to 1.1 s in three of four presses | two small patches ready |
+| 16 | **The upbeat:** a press shows at once (section 14) | inspiration, found a fault | taps were lost when the map finished under the finger; a pressed look answers after about 0.02 s instead of 0.4 to 1.1 s in 46 of 64 presses | two small patches ready |
 | 5 | **Fewer, larger beats** (conductor) | inspiration | no difference | dropped |
 
 All times: cloud computer with 4 cores, browser without a window, files from the same computer. So no real network, no phone, no visitors. How something *feels* was not measured anywhere here.
@@ -396,9 +396,9 @@ These numbers are too high for a real phone in one way: this computer draws the 
 
 **Repair 1, a real fault** (`perception/patches/steady-buttons.patch`, main.js, nothing visible): the page replaced the buttons for direction, day and ticket with new ones whenever the map was finished. A finger that was down at that moment touched a button that no longer existed, and **the tap was lost**. Tried with the mouse held down on a day while the map finished: 2 of 3 presses did nothing before, 3 of 3 work with the patch. The buttons now stay and only change their look. Five ordinary clicks in a row and the keyboard focus work as before.
 
-**Repair 2, visible** (`perception/patches/pressed-look.patch`, one line of style): a button darkens a little while it is pressed; today nothing shows this. Laptop size, slowed to a quarter, a press of 90 ms: the first visible reaction comes after 9 to 36 ms in most presses, instead of 0.4 to 1.1 s. Phone browsers mark a tapped button themselves, so the gain is mostly for the mouse.
+**Repair 2, visible** (`perception/patches/pressed-look.patch`, one line of style): a button darkens a little while it is pressed; today nothing shows this. Laptop size, slowed to a quarter, a press of 90 ms: the first visible reaction comes after 9 to 36 ms in 46 of 64 presses, instead of 0.4 to 1.1 s. Phone browsers mark a tapped button themselves, so the gain is mostly for the mouse.
 
-**What it does not cure.** In 15 of 64 presses the reaction still came only after 0.5 to 1 s, mostly the first time a direction or day was chosen. After every change the page goes on working for some seconds in pieces of 0.1 to 0.4 s (slowed processor): drawing, packing results, handing out work. A press that falls into such a piece has to wait. Cutting these pieces smaller is open.
+**What it does not cure.** In 16 of 64 presses the reaction still came only after 0.5 to 1 s (2 more were not recorded), mostly the first time a direction or day was chosen. After every change the page goes on working for some seconds in pieces of 0.1 to 0.4 s (slowed processor): drawing, packing results, handing out work. A press that falls into such a piece has to wait. Cutting these pieces smaller is open.
 
 **Limits.** Slowing the processor imitates a slow phone only roughly. Not tried: a real phone, Safari, Firefox. Programs: `measure/upbeat.mjs`, `press.mjs`, `hold.mjs`.
 
