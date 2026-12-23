@@ -40,6 +40,7 @@ Written on 23 December 2026 for the travel-time map. All trials: Germany, a week
 | **34. Now** | The planisphere, turned to date and hour | **Works, trial ready.** One press shows the trips that set out in this hour. By day it changes little; at 22:00 it changes the colour range of 43% of the tiles that are within 3 h by day |
 | **35. Names on their way** | Fine detail only where the coarse picture has seen something | **Small, trial ready.** With a long list the card names the nearest and farthest places 3 to 6 seconds after the average; now it says that they are coming |
 | **36. How far to the Milky Way?** | City light can be estimated from residents and distance alone | **Works, trial ready, a question for the owner.** Two fitted numbers reproduce the light atlas for Germany closely. From 47 German places: typically 2 h 24 to a dark sky in the evening, but 7 h home at 23:00 |
+| **37. From your front door** | A map of the universe shows the Moon and the farthest galaxies on one sheet, because every step outwards multiplies the distance | **Works, trial ready, an extra for the owner to judge.** One picture from the doorstep to 600 km, drawn in about 13 to 20 seconds. Says little for places far apart; nobody has tried to read it yet |
 | 6. How firm is the best place? | Look-elsewhere effect | Firm for 4 and more places, shaky for two |
 | 7. Stop where all is settled | Particle triggers | True but no gain yet: a third of the rides can change nothing, skipping them saved no measurable time |
 | 8. Tolerance that grows with distance | Tree codes (Barnes-Hut) | Failed: 7% fewer pairs, no time gained |
@@ -1139,6 +1140,30 @@ The middle of large towns comes out too bright; that does not matter here. Known
 
 **Kind:** method. **Question for the owner:** a nice extra, or beside the point of the map?
 
+## 37. From your front door: near and far in one picture
+
+**In astronomy.** The [Map of the Universe](https://arxiv.org/abs/astro-ph/0310571) (Gott and others 2003, parts of the full text) shows satellites, planets and the most distant galaxies on one sheet. Sideways is the direction, upwards the distance, and every step upwards multiplies the distance. Shapes stay right in the small. The authors want the view of someone on Earth, in which near things are large, and point to the New Yorker cover "View of the World from 9th Avenue".
+
+**Here.** A map shows either the streets around you or the whole country. This picture shows both: 1 km gets as much room as 100 km. The colours are those of the map. One sees at a glance in which direction "near" ends early. From Frankfurt the first hour ends at 10 to 15 km in most directions, the two hours reach far along the railways, and Cologne at 150 km is as near as places at 50 km elsewhere.
+
+![From the middle of Frankfurt to 600 km, on a laptop and on a simulated phone](astro-physics/front_door.jpg)
+
+**The trial.** `#trials=1&front=on` puts a button "From your front door" under "Show". The picture is drawn from the bottom upwards, ring by ring, while the map behind it goes outwards. Touching it tells distance, direction and time. Closing brings the old view back.
+
+**Checked** from Frankfurt, laptop size and simulated phone, also with eight other trials switched on: done after about 20 and 13 seconds. The time at ten towns was compared with the map close up: from 0 to 7 minutes apart (Munich 4 h 30 instead of 4 h 23), because far rings use the coarse tiles of the zoomed-out map.
+
+**Where the comparison breaks down.** Everybody sees the same stars, but each front door has its own picture, so two of them are hard to compare. The picture also shows angles and distances, not areas: a wide patch near the bottom is a few streets, the same patch at the top is a region.
+
+**Limits.**
+
+- It needs a sentence of explanation, and nobody has tried to read it yet. A map is understood without one.
+- With two distant places it says little: near the first one everything has the same colour. It is a picture for one place.
+- There is no button to save it, on purpose: the lowest part gives away where the place is.
+- It stays bright with the trial "night". The names are chosen without knowing which town is larger. Fine light cracks stay between some tiles.
+- Not tried: a real phone, the direction "to", other countries, a slow connection.
+
+**Verdict.** An extra for curious people, not a way to use the map. A suggestion for the owner.
+
 ## What did not help
 
 - **Travel time as a landscape** (idea 37, shaded relief as on maps of Mars). Minutes as height, light from the north-north-west, which is read more surely than north-west ([Biland and Çöltekin 2017](https://doi.org/10.1080/15230406.2016.1185647), search summary only), nine steps of light per colour. Tried on the page at three zooms from Frankfurt. With mild light the colours look smudged and are harder to match with the legend. With strong light and no colours there is relief, but no valleys along the railways: one sees hills where there are none, on a map where people expect real ones. Dropped.
@@ -1247,6 +1272,7 @@ The middle of large towns comes out too bright; that does not matter here. Known
 | Edge of a cluster (steepest slope, "splashback") | 15 found, summaries only | not tried: for homes "A step to the side" (`ideas/living-navigation.md`, section 22) was already dropped |
 | Region of interest, data scouting | [ATLAS trigger 2026](https://arxiv.org/abs/2603.13409) (full text); 26 more found, summaries only, among them [the start of scouting at CMS](https://arxiv.org/abs/1708.06925) | idea 35; we do it already |
 | Light pollution | [Light atlas 2016](https://arxiv.org/abs/1609.01041) and [Bará and others 2021](https://arxiv.org/abs/2109.05310) (full text, except some pages); Walker 1977 (search summary); 17 more found, summaries only | idea 36 |
+| Showing huge ranges of distance | [Map of the Universe](https://arxiv.org/abs/astro-ph/0310571) (parts of the full text); 13 more found, summaries only | idea 37 |
 | Shaded relief | 13 found on arXiv and a web search, summaries only | idea 37, dropped |
 | A colour scale that keeps its order in black and white | [Green 2011](https://arxiv.org/abs/1108.5083) (full text) | nothing tried: the colours of the map are settled |
 | Deviations from the expansion of space | 15 found, summaries only | the same thought is on other branches |
@@ -1300,6 +1326,7 @@ The programs are in `ideas/astro-physics/`. They need the Germany inputs that `t
 | `names_follow.py` | Idea 35: the trial, `#trials=1&follow=on`, after `planisphere.py` and before `blink.py` |
 | `residents.py`, `skyglow.py`, `dark_trips.py` | Idea 36: residents of every tile, the estimated night sky with its check, trips out and home |
 | `dark_sky.py`, `sky.bin` | Idea 36: the trial, `#trials=1&stars=on`, after `names_follow.py` and before `blink.py`; copy `sky.bin` beside `main.js` |
+| `front_door.py`, `front_door.js` | Idea 37: the trial, `#trials=1&front=on`, before `blink.py`; needs `towns.json` beside `main.js` |
 | `quickest_place.py`, `quickest_place_check.js`, `whose.py` | Idea 28: the trial, `#trials=1&nearest=on`, after the others and before `blink.py`; the check; the table |
 | `rhythm.py`, `rhythm_check.js` | Idea 27: the trial, `#trials=1&rhythm=on`, before `blink.py`; the check against the page's averages needs two lines more in main.js (`lastJourneys`, `lastHours`) |
 | `blink.py`, `blink_check.js` | Idea 20: the trial, `#trials=1&blink=on`; goes in last |
