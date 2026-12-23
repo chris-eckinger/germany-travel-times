@@ -1,0 +1,131 @@
+stations of finland within 500 m of one of sweden: 22; of sweden: 27
+
+== weekday: trips touching the common stations: finland 71, sweden 3,093
+  matched trips by line (finland, sweden): trips, fewest shared stops, most stops of the shorter trip not shared, largest difference in seconds
+  seams put together: 0
+  inside the other country and unknown to its own feed, dropped: 0
+  dropped, because the country's own feed does not know them: 0
+  kept, though the other feed does not know them (the trip crosses the border): 4
+       3  finland's feed, partly inside sweden: bus 2 (Meri-Lappi - Tornio)
+       1  finland's feed, partly inside sweden: bus  (NET-Matkat (North European Bus Tours Ky))
+
+== friday: trips touching the common stations: finland 75, sweden 3,157
+  matched trips by line (finland, sweden): trips, fewest shared stops, most stops of the shorter trip not shared, largest difference in seconds
+  seams put together: 0
+  inside the other country and unknown to its own feed, dropped: 0
+  dropped, because the country's own feed does not know them: 0
+  kept, though the other feed does not know them (the trip crosses the border): 4
+       3  finland's feed, partly inside sweden: bus 2 (Meri-Lappi - Tornio)
+       1  finland's feed, partly inside sweden: bus  (NET-Matkat (North European Bus Tours Ky))
+
+== saturday: trips touching the common stations: finland 29, sweden 1,730
+  matched trips by line (finland, sweden): trips, fewest shared stops, most stops of the shorter trip not shared, largest difference in seconds
+  seams put together: 0
+  inside the other country and unknown to its own feed, dropped: 0
+  dropped, because the country's own feed does not know them: 0
+  kept, though the other feed does not know them (the trip crosses the border): 0
+
+== sunday: trips touching the common stations: finland 35, sweden 1,650
+  matched trips by line (finland, sweden): trips, fewest shared stops, most stops of the shorter trip not shared, largest difference in seconds
+  seams put together: 0
+  inside the other country and unknown to its own feed, dropped: 0
+  dropped, because the country's own feed does not know them: 0
+  kept, though the other feed does not know them (the trip crosses the border): 0
+
+seconds between the two halves at a seam: 
+
+the same station in both countries: 1
+    78 m  Haaparanta pohjoinen  =  Haparanda station  (name and place)
+
+== weekday: stays although the other file has it too, because a ride inside its own country would be lost: 0
+
+== friday: stays although the other file has it too, because a ride inside its own country would be lost: 0
+
+== saturday: stays although the other file has it too, because a ride inside its own country would be lost: 0
+
+== sunday: stays although the other file has it too, because a ride inside its own country would be lost: 0
+
+== weekday: trips per border section, both directions (finland's feed, sweden's feed, joined)
+  bus      0   18    18   Coop Haparanda - Tornio På Gränsen Rajala
+  bus      0    1     1   Haaparanta pohjoinen - Lappia Yrkesskola (FIN)
+  bus      0   18    18   Haparanda Tornio resecentrum - Tornio På Gränsen Rajala
+  bus      3    0     3   Helsinki - Stockholm
+  bus      4    0     4   Kauppakeskus Rajalla I - Krannikatu I
+  bus      1    0     1   Kaupunginlahti E - Pääovi
+  bus      1    0     1   Kaupungintalo I - Krannikatu I
+  bus      5    0     5   Kaupungintalo I - Pääovi
+  bus      1    0     1   Kaupungintalo I - TornioHaparanda Matkakeskus
+  bus     10    0    10   Kirjasto P - Krannikatu I
+  bus      5    0     5   Kirjasto P - Pääovi
+  bus      1    0     1   Krannikatu I - Torpin rinnakkaiskatu th
+  bus      0    1     1   Lappia Yrkesskola (FIN) - Marielundsskolan/Språkskolan
+  bus      2    0     2   Långnäs - Stockholm
+  bus      8    0     8   Mariehamn - Stockholm
+  bus     12    0    12   Posti L - Pääovi
+  bus      2    0     2   Pääovi - Sairaalakatu L
+  bus      6    0     6   Stockholm - Turku
+  bus      2    0     2   Stockholm - Åland
+  rail     4    0     4   Haaparanta pohjoinen - Tornio
+== weekday: doubtful, 3
+  other bus number, kept apart: finland 2 (Meri-Lappi - Tornio) Yliranta vt 21 12:35 > Pääovi 13:03 | sweden Blå (Haparanda stadstrafik) Marielundsv Södra 12:45 > Haparanda station 13:11
+  other bus number, kept apart: finland 1 (Meri-Lappi - Tornio) Puuluoto 8:15 > Pääovi 8:50 | sweden Blå (Haparanda stadstrafik) Cape East Hap Tät 8:30 > Haparanda Tornio resecentrum 8:40
+  540 s between, longer than a seam: sweden 7180 (Norrtåg) Luleå Centralstation 4:10 > Haparanda station 6:11 | finland IC 402 (Vr) Haaparanta pohjoinen 6:20 > Oulu 8:06
+== weekday: 0 joined trips with 0 hops take the place of 0 trips of finland and 0 of sweden; 0 hops not covered; places where the joined trip changes station 0; 784 bytes
+
+== friday: trips per border section, both directions (finland's feed, sweden's feed, joined)
+  bus      0   18    18   Coop Haparanda - Tornio På Gränsen Rajala
+  bus      0    1     1   Haaparanta pohjoinen - Lappia Yrkesskola (FIN)
+  bus      0   18    18   Haparanda Tornio resecentrum - Tornio På Gränsen Rajala
+  bus      3    0     3   Helsinki - Stockholm
+  bus      4    0     4   Kauppakeskus Rajalla I - Krannikatu I
+  bus      1    0     1   Kaupunginlahti E - Pääovi
+  bus      1    0     1   Kaupungintalo I - Krannikatu I
+  bus      5    0     5   Kaupungintalo I - Pääovi
+  bus      3    0     3   Kaupungintalo I - TornioHaparanda Matkakeskus
+  bus      2    0     2   Kaupungintalo L - TornioHaparanda Matkakeskus
+  bus     10    0    10   Kirjasto P - Krannikatu I
+  bus      5    0     5   Kirjasto P - Pääovi
+  bus      1    0     1   Krannikatu I - Torpin rinnakkaiskatu th
+  bus      0    1     1   Lappia Yrkesskola (FIN) - Marielundsskolan/Språkskolan
+  bus      2    0     2   Långnäs - Stockholm
+  bus      8    0     8   Mariehamn - Stockholm
+  bus     12    0    12   Posti L - Pääovi
+  bus      2    0     2   Pääovi - Sairaalakatu L
+  bus      6    0     6   Stockholm - Turku
+  bus      2    0     2   Stockholm - Åland
+  rail     4    0     4   Haaparanta pohjoinen - Tornio
+== friday: doubtful, 4
+  other bus number, kept apart: finland 2 (Meri-Lappi - Tornio) Yliranta vt 21 12:35 > Pääovi 13:03 | sweden Blå (Haparanda stadstrafik) Marielundsv Södra 12:45 > Haparanda station 13:11
+  other bus number, kept apart: finland 1 (Meri-Lappi - Tornio) Puuluoto 8:15 > Pääovi 8:50 | sweden Blå (Haparanda stadstrafik) Cape East Hap Tät 8:30 > Haparanda Tornio resecentrum 8:40
+  other bus number, kept apart: finland ? (Liikenne Rundgren Oy) Kolari MH 11:30 > Kemi, linja-autoasema 15:00 | sweden Blå (Haparanda stadstrafik) Marielundsv Södra 14:17 > Haparanda station 14:43
+  540 s between, longer than a seam: sweden 7180 (Norrtåg) Luleå Centralstation 4:10 > Haparanda station 6:11 | finland IC 402 (Vr) Haaparanta pohjoinen 6:20 > Oulu 8:06
+== friday: 0 joined trips with 0 hops take the place of 0 trips of finland and 0 of sweden; 0 hops not covered; places where the joined trip changes station 0; 784 bytes
+
+== saturday: trips per border section, both directions (finland's feed, sweden's feed, joined)
+  bus      0    2     2   Coop Haparanda - Tornio På Gränsen Rajala
+  bus      0    2     2   Haparanda Tornio resecentrum - Tornio På Gränsen Rajala
+  bus      4    0     4   Helsinki - Stockholm
+  bus      2    0     2   Långnäs - Stockholm
+  bus     10    0    10   Mariehamn - Stockholm
+  bus      6    0     6   Stockholm - Turku
+  bus      2    0     2   Stockholm - Åland
+  rail     4    0     4   Haaparanta pohjoinen - Tornio
+== saturday: doubtful, 1
+  540 s between, longer than a seam: sweden 7180 (Norrtåg) Luleå Centralstation 4:10 > Haparanda station 6:11 | finland IC 402 (Vr) Haaparanta pohjoinen 6:20 > Oulu 8:06
+== saturday: 0 joined trips with 0 hops take the place of 0 trips of finland and 0 of sweden; 0 hops not covered; places where the joined trip changes station 0; 784 bytes
+
+== sunday: trips per border section, both directions (finland's feed, sweden's feed, joined)
+  bus      0    2     2   Coop Haparanda - Tornio På Gränsen Rajala
+  bus      3    0     3   Etappitie I - TornioHaparanda Matkakeskus
+  bus      0    2     2   Haparanda Tornio resecentrum - Tornio På Gränsen Rajala
+  bus      4    0     4   Helsinki - Stockholm
+  bus      1    0     1   Kaupungintalo I - TornioHaparanda Matkakeskus
+  bus      1    0     1   Lappia P - Pääovi
+  bus      3    0     3   Lappia P - TornioHaparanda Matkakeskus
+  bus      2    0     2   Långnäs - Stockholm
+  bus      8    0     8   Mariehamn - Stockholm
+  bus      6    0     6   Stockholm - Turku
+  bus      2    0     2   Stockholm - Åland
+  rail     4    0     4   Haaparanta pohjoinen - Tornio
+== sunday: doubtful, 0
+== sunday: 0 joined trips with 0 hops take the place of 0 trips of finland and 0 of sweden; 0 hops not covered; places where the joined trip changes station 0; 784 bytes
