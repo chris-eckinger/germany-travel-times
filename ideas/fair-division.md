@@ -53,6 +53,7 @@ Working note, 23 December 2026. `SPEC.md` ranks above it. Nothing here is on the
 | 42 | **Where is the middle of Germany?** | picture for the launch or an explaining text | if everybody in Germany were to meet: Frankfurt main station, 4 h 26 on average; at the geographical middle it is 6 h 23; "Short and fair" gives Fulda, 4 h 31 | a picture, nothing to build; waits for a decision |
 | 43 | **Your place, my place, or a third one?** Moving in together | example text or picture; the views exist | workplaces 30 to 60 km apart: in the better of the two homes one person travels 79 minutes longer (one way), in the best shared third place 40, with no more travel together; "Short and fair" comes to 42 | works in the trial; a suggestion for an example |
 | 44 | **Are the state capitals in the right place?** | picture, second page of "the middle of Germany" | 11 of 13 are the best place for their residents or level with it; Frankfurt beats Wiesbaden by 38 minutes on average, Rostock beats Schwerin by 29 | a picture, nothing to build; belongs to 42 |
+| 45 | **Parents move: near one child, or in the middle?** | example text with picture; the weights exist | the middle leaves nobody close by: with "Short and fair" a child within 30 minutes for only 2 to 8% of the families; near the right child the average is 7 to 21 minutes above the best; counting one child 3 times finds it for 95 to 98% | works in the trial; a suggestion for an example, and a limit of "Short and fair" |
 
 **How the field thinks.** First take away what nobody wants. What is left is a matter of opinion, and there people should see who gains and who loses. Fairness is judged over a series of meetings rather than one.
 
@@ -1461,6 +1462,40 @@ Laslier's objection shows in minutes: the middle person gains 23 to 34 minutes, 
 
 **Where it breaks down.** It says nothing about where a capital *should* be. 250 people per state are few: differences under about 10 minutes are not certain, and the best other place was picked from many, which flatters it a little. Berlin, Hamburg and Bremen were left out both as states and as seats for their neighbours. The times run from the seat to the people. The numbers of this table must not be compared with those of section 42 (other people, other places). State borders: Natural Earth, public domain, simplified (0.3% of the residents fall outside); station names checked with GeoNames (CC BY 4.0).
 
+## 45. Parents move: near one child, or in the middle?
+
+**Principle.** Fair division treats every way as a burden to be shared. For help in a family that is wrong: it matters that *somebody* is close by. One short way is worth more than three middling ones.
+
+![Children in Hamburg, Köln and Stuttgart: in Frankfurt no child is closer than 1 h 29, in Köln one is next door and the average is 3 minutes shorter](fair-division/near_one_child.png)
+
+**What is known** (abstracts only).
+- Distance has a strong effect on support within families; siblings, sons and mothers help more when nobody else lives closer ([Mulder and van der Meer 2009](https://doi.org/10.1002/psp.557), the Netherlands).
+- Visits become fewer with distance, with jumps in between ([Deane and others 2015](https://doi.org/10.1093/geronb/gbv036)).
+- Older people move closer to their children more often the further away these live ([van Diepen and Mulder 2008](https://doi.org/10.1007/s10901-008-9130-0), the Netherlands).
+- The bargaining side, with German data: the firstborn child settles further away and so shifts part of the care to the next one ([Konrad and others 2002](https://doi.org/10.1257/00028280260344551)).
+
+**Test** (`near_one_child.py`; the table of section 18: Mon-Thu, waiting included). 1,500 families per column, three children at least 20 km apart, places drawn by residents. Middle of the families, minutes one way: average / nearest child / farthest child, and how many families have a child within 30 minutes:
+
+| New home | Children within 150 km | 150 to 250 km | Over 250 km |
+|---|---|---|---|
+| best average | 108 / 49 / 161, 25% | 143 / 65 / 219, 18% | 212 / 93 / 327, 11% |
+| "Short and fair" | 111 / 76 / 146, **8%** | 152 / 104 / 196, **5%** | 225 / 171 / 280, **2%** |
+| within 30 minutes of the right child | 115 / 20 / 195 | 156 / 20 / 268 | 237 / 20 / 418 |
+| within 30 minutes of the third-best child | 151 / 15 / 242 | 208 / 17 / 336 | 316 / 19 / 509 |
+| right child counted 2 times | 114 / 10 / 193, 82% | 152 / 14 / 257, 71% | 222 / 31 / 376, 49% |
+| right child counted 3 times | 118 / 6 / 205, **98%** | 159 / 6 / 276, **97%** | 239 / 6 / 428, **95%** |
+
+- **The middle leaves everybody far away.** With "Short and fair" the nearest child is 76 to 171 minutes off.
+- **Close to one child costs little:** 7, 12 and 21 minutes on average above the best place (9 in 10 families at most 23, 34 and 54).
+- **Which child matters more:** the third-best one costs another 35, 49 and 76 minutes on average.
+- **The price** is paid by the child farthest away: about 50, 70 and 140 minutes more than with "Short and fair".
+
+**Smallest form.** Nothing to build. "Moving closer to your children? Count one of them three times and look at the average there. Then try the next one." For the owner's trial of "Short and fair" it marks a limit: it suits meetings, where everybody comes to one place, and two people with two jobs (section 25); it does not suit a home where one close person is wanted.
+
+**Would a visitor notice it, and miss it?** Whoever has this question will find the middle useless at once. That one can count a child three times is not obvious; the sentence would help. Not tried on readers.
+
+**Where it breaks down.** Friends, doctor, rent and the home left behind weigh more than minutes; the child one gets on with best is not in the table. Three times is a number that worked here, not a rule. "Within 30 minutes" is my own limit. In some places "Short and fair" lies beside a child anyway (children in Bremen, Hannover and Göttingen: Hannover). **Kind:** example, with existing means; next to sections 6, 14 and 25.
+
 ## Looked at and dropped
 
 - **Gains against the usual place** (the "status quo" of bargaining): colours for minutes saved against where one always meets. The page has it already: tap the usual place, then "Compare with here". Only abstracts read; not tried.
@@ -1568,3 +1603,4 @@ In `fair-division/`; needs `numpy`, `matplotlib`, a C compiler and Playwright.
 36. The middle of Germany (section 42): with the folder of step 9, `python3 middle_of_germany.py <folder> ../../docs/lists.json middle.npz` (a minute), then `middle_picture.py middle.npz middle.png`.
 37. Moving in together (section 43): with the folder of the workplaces `python3 moving_in.py <folder>` (seconds); the picture `python3 moving_in_picture.py <folder of prepare.py> ../../docs/lists.json moving_in.png`.
 38. State capitals (section 44): `capitals_draw.py` (needs pyshp and the Natural Earth states), `workplaces` with its two lists (half an hour on 4 processors), `capitals.py`, `capitals_picture.py`; the usage is in the first lines.
+39. Parents and three children (section 45): with the folder of the workplaces `python3 near_one_child.py <folder>` (a few minutes); the picture `python3 near_one_child_picture.py <folder of prepare.py> ../../docs/lists.json near_one_child.png`.
