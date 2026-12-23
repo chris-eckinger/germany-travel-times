@@ -32,5 +32,20 @@ Not tested: Firefox, Safari, real phones. The gains in time were measured by the
 ## On the next state of the page
 
 `first-on-4fbfb38a.patch` is the same on 4fbfb38a (claude/research-walks-tiles), where tiles come in two steps and only the stations they need are
-sent. Joined by hand there: kept sums can be there before their tiles, so the arrival of tiles still tells the page about new values; what a stopped
-search left behind is only cleared for searches that had begun. The same checks are under way on it.
+sent, together with the repair for broken-off searches (6dc92e8b, claude/storage-format). Joined by hand there:
+
+- Kept sums can be there before their tiles, so the arrival of tiles still tells the page about new values.
+- `dropSearch()` throws the sums away only for a search that had begun (`one.isBegun && !one.isSearched`). The places of a long list have no search
+  of their own; without the condition, taking one of them out would throw the whole list's sums away.
+- `kept_lists_check.js` needs `prototype/tiles.wasm` in its folder, otherwise it stops with "reading 'content'" of null.
+
+| Check, before the repair 6dc92e8b was added | Result |
+|---|---|
+| `stopped_search_check.js`, laptop and phone size | 12 of 12 each |
+| `kept_region_map_check.js` | 10 of 10 |
+| `map_moves.js`, 49 places on laptop size and 14 on phone size | 0 of about 19,400 tiles different |
+| `kept_lists_check.js` | not run through yet |
+
+With the repair added nothing has been run yet.
+
+**Without the patch** 4fbfb38a was still without any value 240 seconds after the same moves, in both runs (49 places on laptop size, 14 on phone size).
