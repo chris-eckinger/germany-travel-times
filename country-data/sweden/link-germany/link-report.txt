@@ -1,0 +1,257 @@
+stations of germany within 500 m of one of sweden: 206; of sweden: 161
+
+== weekday: trips touching the common stations: germany 42,165, sweden 29,918
+  matched trips by line (germany, sweden): trips, fewest shared stops, most stops of the shorter trip not shared, largest difference in seconds
+    one kept, bus N1376 = N1376: 2, 14, 1, 2100
+    one kept, bus N32 = 032: 1, 16, 0, 60  *
+    one kept, bus N602 = 602: 1, 15, 0, 60  *
+    one kept, bus N613 = 613: 2, 12, 3, 60  *
+  seams put together: 0
+  inside the other country and unknown to its own feed, dropped: 0
+  overlapping, put together: 6
+  dropped, because the country's own feed does not know them: 0
+  kept, though the other feed does not know them (the trip crosses the border): 13
+       3  germany's feed, partly inside sweden: bus 1340 (Flixbus)
+       1  germany's feed, partly inside sweden: bus N132 (Flixbus)
+       1  germany's feed, partly inside sweden: bus 173 (Flixbus)
+       1  germany's feed, partly inside sweden: rail BTE (BahnTouristikExpress)
+       1  germany's feed, partly inside sweden: bus N32 (Flixbus)
+       1  sweden's feed, partly inside germany: bus 173 (Flixbus)
+       1  sweden's feed, partly inside germany: bus N132 (Flixbus)
+       1  sweden's feed, partly inside germany: bus 032 (Flixbus)
+       1  sweden's feed, partly inside germany: rail 300 (Snälltåget)
+       1  sweden's feed, partly inside germany: bus 1340 (Flixbus)
+       1  sweden's feed, partly inside germany: bus 602 (Flixbus)
+
+== friday: trips touching the common stations: germany 42,828, sweden 30,956
+  matched trips by line (germany, sweden): trips, fewest shared stops, most stops of the shorter trip not shared, largest difference in seconds
+    one kept, bus 032 = 032: 2, 6, 1, 60
+    one kept, bus 1340 = 1340: 2, 14, 0, 2100
+    one kept, bus 173 = 173: 2, 9, 0, 0
+    one kept, bus N132 = N132: 2, 13, 1, 60
+    one kept, bus N1376 = N1376: 2, 14, 1, 2100
+    one kept, bus N32 = 032: 2, 16, 0, 60  *
+    one kept, bus N602 = 602: 2, 15, 0, 60  *
+    one kept, bus N613 = 613: 2, 12, 3, 60  *
+  seams put together: 0
+  in both feeds, germany's kept: 4
+  inside the other country and unknown to its own feed, dropped: 0
+  overlapping, put together: 12
+  dropped, because the country's own feed does not know them: 0
+  kept, though the other feed does not know them (the trip crosses the border): 2
+       1  germany's feed, partly inside sweden: rail BTE (BahnTouristikExpress)
+       1  sweden's feed, partly inside germany: bus 173 (Flixbus)
+
+== saturday: trips touching the common stations: germany 34,888, sweden 19,682
+  matched trips by line (germany, sweden): trips, fewest shared stops, most stops of the shorter trip not shared, largest difference in seconds
+    one kept, bus 032 = 032: 2, 5, 2, 300
+    one kept, bus 1340 = 1340: 2, 14, 0, 2100
+    one kept, bus N1376 = N1376: 2, 14, 1, 2100
+    one kept, bus N32 = 032: 1, 16, 0, 60  *
+    one kept, bus N602 = 602: 2, 15, 0, 60  *
+    one kept, bus N770 = N770: 2, 10, 0, 0
+  seams put together: 0
+  in both feeds, germany's kept: 4
+  inside the other country and unknown to its own feed, dropped: 0
+  overlapping, put together: 7
+  dropped, because the country's own feed does not know them: 0
+  kept, though the other feed does not know them (the trip crosses the border): 19
+       3  sweden's feed, partly inside germany: bus N132 (Flixbus)
+       2  germany's feed, partly inside sweden: bus N132 (Flixbus)
+       2  germany's feed, partly inside sweden: bus 173 (Flixbus)
+       2  germany's feed, partly inside sweden: bus N613 (Flixbus)
+       2  sweden's feed, partly inside germany: bus N73 (Flixbus)
+       2  sweden's feed, partly inside germany: bus 173 (Flixbus)
+       2  sweden's feed, partly inside germany: bus 613 (Flixbus)
+       2  sweden's feed, partly inside germany: bus 032 (Flixbus)
+       1  germany's feed, partly inside sweden: rail BTE (BahnTouristikExpress)
+       1  germany's feed, partly inside sweden: bus N32 (Flixbus)
+
+== sunday: trips touching the common stations: germany 28,841, sweden 17,580
+  matched trips by line (germany, sweden): trips, fewest shared stops, most stops of the shorter trip not shared, largest difference in seconds
+    one kept, bus 032 = 032: 2, 5, 2, 300
+    one kept, bus 1340 = 1340: 2, 14, 0, 2100
+    one kept, bus N1376 = N1376: 2, 14, 1, 2100
+    one kept, bus N32 = 032: 1, 16, 0, 60  *
+    one kept, bus N602 = 602: 2, 15, 0, 60  *
+    one kept, bus N770 = N770: 2, 10, 0, 0
+  seams put together: 0
+  in both feeds, germany's kept: 4
+  inside the other country and unknown to its own feed, dropped: 0
+  overlapping, put together: 7
+  dropped, because the country's own feed does not know them: 0
+  kept, though the other feed does not know them (the trip crosses the border): 19
+       3  sweden's feed, partly inside germany: bus N132 (Flixbus)
+       2  germany's feed, partly inside sweden: bus N132 (Flixbus)
+       2  germany's feed, partly inside sweden: bus 173 (Flixbus)
+       2  germany's feed, partly inside sweden: bus N613 (Flixbus)
+       2  sweden's feed, partly inside germany: bus N73 (Flixbus)
+       2  sweden's feed, partly inside germany: bus 173 (Flixbus)
+       2  sweden's feed, partly inside germany: bus 613 (Flixbus)
+       2  sweden's feed, partly inside germany: bus 032 (Flixbus)
+       1  germany's feed, partly inside sweden: bus N32 (Flixbus)
+       1  sweden's feed, partly inside germany: rail 301 (Snälltåget)
+
+seconds between the two halves at a seam: 
+  176 m apart with other names, kept as two stations: Malmö central train station FlixBus stop | Malmö Centralstation (44 trips in common)
+  214 m apart with other names, kept as two stations: Helsingborg | Helsingborg Centralstation (18 trips in common)
+  259 m apart with other names, kept as two stations: Norrköping (Resecentrum) Flixbus Stop | Norrköping Centralstation (12 trips in common)
+  152 m apart with other names, kept as two stations: Arlanda Airport Terminal 2 | Arlanda terminal 2 och 3 buss (12 trips in common)
+  479 m apart with other names, kept as two stations: Nykøbing Falster | Nyköbing (Falster) Banegården (22 trips in common)
+  160 m apart with other names, kept as two stations: Krakow, MDA Bus Station | Krakow Gl (8 trips in common)
+
+the same station in both countries: 67
+   474 m  Copenhagen Airport  =  Copenhagen Airport  (27 trips in common)
+   148 m  Moss (Mosseporten senter)  =  Moss, Mosseporten  (name and place)
+   142 m  Warsaw, Bus Station West  =  Warszawa Zachodnia  (6 trips in common)
+   136 m  Hannover Hauptbahnhof/ZOB  =  Hannover Hbf  (name and place)
+   128 m  Oslo (Busterminalen Galleriet)  =  Oslo Bussterminal  (6 trips in common)
+   122 m  Linköping Central  =  Linköping Centralstation  (name and place)
+   120 m  Krakow, Krakow-Balice Airport  =  Krakow, Krakow-Balice Airport  (8 trips in common)
+   118 m  Hamburg, Hamburg Hbf  =  Hamburg Hbf  (name and place)
+   112 m  Gedser (Ferry) Waypoint  =  Gedser faerge  (8 trips in common)
+   112 m  Linköping (Fjärrbussterminal) Flixbus Stop  =  Linköping Fjärrbussterminal  (12 trips in common)
+   105 m  Puttgarden (Ferry) Waypoint  =  Puttgarden  (34 trips in common)
+    97 m  Hässleholm Central  =  Hässleholm Centralstation  (name and place)
+    92 m  S+U Berlin Hauptbahnhof  =  Berlin Hbf  (name and place)
+    83 m  Jönköping (ReseCentrum) Flixbus Stop  =  Jönköping Centralstation  (12 trips in common)
+    83 m  Padborg st  =  Padborg  (name and place)
+    80 m  S Südkreuz Bhf (Berlin)  =  Berlin Suedkreuz  (15 trips in common)
+    76 m  Sarpsborg E6 Lekevollkrysset  =  Lekevollkrysset E6  (name and place)
+    76 m  Gorzów Wielkopolski, Main Station  =  Gorzow Wielkopolski  (6 trips in common)
+    66 m  Salzburg Hbf  =  Salzburg Hbf  (name and place)
+    65 m  Koebenhavn H  =  Köpenhamn H  (name and place)
+    60 m  Lund (Centralen)  =  Lund Centralstation  (23 trips in common)
+    60 m  Jenbach  =  Jenbach  (name and place)
+    59 m  Nässjö Central  =  Nässjö Centralstation  (name and place)
+    59 m  St.Johann im Pongau  =  St Johann im Pongau  (name and place)
+    58 m  Ljungby (Busstation) Flixbus Stop  =  Ljungby busstation  (7 trips in common)
+    58 m  Brussels-North train station  =  Bruxelles Nord  (4 trips in common)
+    57 m  Katowice, Bus Station Sadowa  =  Katowice Sadowa  (8 trips in common)
+    51 m  Rødbyhavn (Ferry) Waypoint  =  Rödby Faerge  (27 trips in common)
+    50 m  Kitzbühel  =  Kitzbühel  (name and place)
+    49 m  München Hbf  =  München Hbf  (name and place)
+    49 m  Odense st  =  Odense  (name and place)
+    48 m  St. Johann in Tirol  =  St Johann in Tirol  (name and place)
+    48 m  Alvesta station  =  Alvesta station  (name and place)
+    42 m  Kolding st  =  Kolding  (name and place)
+    40 m  Koebenhavn Syd  =  Köpenhamn Syd  (name and place)
+    39 m  U Alt-Tegel (Berlin)  =  Berlin Alt-Tegel  (5 trips in common)
+    38 m  Lodz, Bus Station  =  Lodz Fabryczna  (6 trips in common)
+    35 m  Stockholm (Cityterminalen)  =  Stockholm Cityterminalen  (12 trips in common)
+    35 m  Halmstad (Resecentrum) Flixbus Stop  =  Halmstad C Resecentrum  (8 trips in common)
+    34 m  Hamburg, Hauptbahnhof/ZOB  =  Hamburg ZOB/Bus-Port  (17 trips in common)
+    33 m  Innsbruck Hbf  =  Innsbruck Hbf  (name and place)
+    33 m  Stockholm Central  =  Stockholm Centralstation  (name and place)
+    31 m  Göttingen Bahnhof/ZOB  =  Göttingen  (name and place)
+    29 m  Uddevalla (Torp Terminalen)  =  Torp Terminalen Uddevalla  (4 trips in common)
+    27 m  Rostock Hauptbahnhof  =  Rostock Hbf  (name and place)
+    27 m  Copenhagen Busterminal  =  Köpenhamn Dybbölsbro busterm  (44 trips in common)
+    24 m  Arlanda Airport Terminal 5  =  Arlanda terminal 5 buss  (12 trips in common)
+    24 m  Prague (Central Bus Station Florenc)  =  Praha UAN Florenc  (7 trips in common)
+    22 m  Flensburg  =  Flensburg  (name and place)
+    21 m  Norrköping Central  =  Norrköping Centralstation  (name and place)
+    18 m  Hamburg, S Hamburg Airport  =  Hamburg Airport  (name and place)
+    17 m  Zell am See  =  Zell am See  (name and place)
+    17 m  Gothenburg (Nils Ericson Terminalen)  =  Göteborg Nils Ericsonterminal  (4 trips in common)
+    16 m  Arnhem Central Station (Sonsbeekzijde)  =  Arnhem central station  (4 trips in common)
+    11 m  Nürnberg, ZOB  =  Nürnberg Hbf  (name and place)
+    11 m  Lübeck ZOB/Hauptbahnhof  =  Lübeck Hbf/ZOB  (name and place)
+    10 m  Gothenburg C (Åkareplatsen)  =  Göteborg Åkareplatsen  (4 trips in common)
+     8 m  Berlin ZOB [Fernbus]  =  Berlin ZOB  (21 trips in common)
+     1 m  Paris (Bercy Seine)  =  Paris Bercy  (4 trips in common)
+     1 m  Villach Bus Station  =  Villach Bus Station  (name and place)
+     1 m  Antwerp (Berchem)  =  Antwerpen-Berchem  (4 trips in common)
+     0 m  Szczecin, Bus Station  =  Szczecin  (6 trips in common)
+     0 m  Eindhoven Station (John F. Kennedylaan)  =  Eindhoven John F. Kennedylaan  (4 trips in common)
+     0 m  Kassel (Wilhelmshöhe train station)  =  Kassel Wilhelmshöhe  (name and place)
+     0 m  Ljubljana bus station  =  Ljubljana bus station  (name and place)
+     0 m  Poznan, Bus Station  =  Poznan  (6 trips in common)
+     0 m  Wroclaw, Bus Station  =  Wroclaw Dworzec autobusowy  (8 trips in common)
+
+stops without a partner, inside the other country or in one without a file, with stops of the other file near them: 25
+
+== weekday: stays although the other file has it too, because a ride inside its own country would be lost: 4
+     2  sweden's feed: bus 613 (Flixbus)
+     2  sweden's feed: bus N1376 (Flixbus)
+        for example 613: Rødbyhavn (Ferry) Waypoint 21:35 > Sarpsborg Alvim 31:50
+        for example N1376: Lund (Centralen) 19:10 > Nyköbing (Falster) Banegården 22:30
+
+== friday: stays although the other file has it too, because a ride inside its own country would be lost: 12
+     2  sweden's feed: bus 173 (Flixbus)
+     2  sweden's feed: bus 613 (Flixbus)
+     2  sweden's feed: bus 032 (Flixbus)
+     2  sweden's feed: bus 1340 (Flixbus)
+     2  sweden's feed: bus N1376 (Flixbus)
+     2  sweden's feed: bus N132 (Flixbus)
+        for example 173: Kolding st 12:55 > Copenhagen Busterminal 15:40
+        for example 613: Rødbyhavn (Ferry) Waypoint 21:35 > Sarpsborg Alvim 31:50
+        for example 032: Malmö Centralstation 12:00 > Nyköbing (Falster) Banegården 14:40
+        for example 1340: Lund (Centralen) 16:50 > Nyköbing (Falster) Banegården 20:20
+        for example N1376: Lund (Centralen) 19:10 > Nyköbing (Falster) Banegården 22:30
+        for example N132: Prague (Central Bus Station Florenc) 7:00 > Nyköbing (Falster) Banegården 18:45
+
+== saturday: stays although the other file has it too, because a ride inside its own country would be lost: 8
+     2  sweden's feed: bus N770 (Flixbus)
+     2  sweden's feed: bus 032 (Flixbus)
+     2  sweden's feed: bus 1340 (Flixbus)
+     2  sweden's feed: bus N1376 (Flixbus)
+        for example N770: Paris (Bercy Seine) 10:50 > Malmö Centralstation 31:50
+        for example 032: Malmö Centralstation 12:00 > Nyköbing (Falster) Banegården 14:40
+        for example 1340: Lund (Centralen) 16:50 > Nyköbing (Falster) Banegården 20:20
+        for example N1376: Lund (Centralen) 19:10 > Nyköbing (Falster) Banegården 22:30
+
+== sunday: stays although the other file has it too, because a ride inside its own country would be lost: 8
+     2  sweden's feed: bus N770 (Flixbus)
+     2  sweden's feed: bus 032 (Flixbus)
+     2  sweden's feed: bus 1340 (Flixbus)
+     2  sweden's feed: bus N1376 (Flixbus)
+        for example N770: Paris (Bercy Seine) 10:50 > Malmö Centralstation 31:50
+        for example 032: Malmö Centralstation 12:00 > Nyköbing (Falster) Banegården 14:40
+        for example 1340: Lund (Centralen) 16:50 > Nyköbing (Falster) Banegården 20:20
+        for example N1376: Lund (Centralen) 19:10 > Nyköbing (Falster) Banegården 22:30
+
+== weekday: trips per border section, both directions (germany's feed, sweden's feed, joined)
+== weekday: doubtful, 11
+  180 s between, longer than a seam: germany RE4 (metronom) Bremen Hauptbahnhof 8:33 > Hamburg, Hamburg Hbf 9:45 | sweden 306 (Snälltåget) Hamburg Hbf 9:48 > Stockholm Centralstation 21:17
+  600 s between, longer than a seam: germany RE1 (800155 DB Regio AG Nordost) Büchen, Büchen 9:06 > Hamburg, Hamburg Hbf 9:38 | sweden 306 (Snälltåget) Hamburg Hbf 9:48 > Stockholm Centralstation 21:17
+  420 s between, longer than a seam: germany RB71 (Nordbahn Eisenbahngesellschaft) Wrist 8:53 > Hamburg, Hamburg Hbf 9:41 | sweden 306 (Snälltåget) Hamburg Hbf 9:48 > Stockholm Centralstation 21:17
+  240 s between, longer than a seam: germany ECE 75 (Dänische Staatsbahnen) Padborg st 21:05 > Koebenhavn H 24:22 | sweden 1162 (Öresundståg) Köpenhamn H 24:26 > Lund Centralstation 25:22
+  138 s between, longer than a seam: germany S15 (S Bahn Berlin GmbH) S+U Gesundbrunnen Bhf (Berlin) 20:43 > S+U Berlin Hauptbahnhof 20:49 | sweden 300 (Snälltåget) Berlin Hbf 20:52 > Malmö Centralstation 30:45
+  180 s between, longer than a seam: sweden 436 (SJ) Göteborg Centralstation 13:11 > Stockholm Centralstation 16:31 | germany BTE (BahnTouristikExpress) Stockholm Central 16:34 > S+U Berlin Hauptbahnhof 33:18
+  660 s between, longer than a seam: sweden 307 (Snälltåget) Stockholm Centralstation 10:45 > Hamburg Hbf 21:55 | germany RE8 (800292 DB Regio AG Nord) Hamburg, Hamburg Hbf 22:06 > Lübeck-Travemünde Strand 23:26
+  180 s between, longer than a seam: sweden 307 (Snälltåget) Stockholm Centralstation 10:45 > Hamburg Hbf 21:55 | germany RB61 (Nordbahn Eisenbahngesellschaft) Hamburg, Hamburg Hbf 21:58 > Itzehoe 23:00
+  240 s between, longer than a seam: sweden 7777 (Arlanda Express) Arlanda Norra/ Arlanda Express 16:11 > Stockholm Centralstation 16:30 | germany BTE (BahnTouristikExpress) Stockholm Central 16:34 > S+U Berlin Hauptbahnhof 33:18
+  other kind of train, 0 s between, not joined: germany RB81 (800293 DB Regio AG Nord) Bargteheide 9:16 > Hamburg, Hamburg Hbf 9:48 | sweden 306 (Snälltåget) Hamburg Hbf 9:48 > Stockholm Centralstation 21:17
+  other kind of train, 60 s between, not joined: sweden 307 (Snälltåget) Stockholm Centralstation 10:45 > Hamburg Hbf 21:55 | germany RE3 (metronom) Hamburg, Hamburg Hbf 21:56 > Uelzen 22:57
+== weekday: 6 joined trips with 87 hops take the place of 6 trips of germany and 2 of sweden; 0 hops not covered; places where the joined trip changes station 0; 1,312 bytes
+
+== friday: trips per border section, both directions (germany's feed, sweden's feed, joined)
+== friday: doubtful, 4
+  180 s between, longer than a seam: germany RE4 (metronom) Bremen Hauptbahnhof 8:33 > Hamburg, Hamburg Hbf 9:45 | sweden 306 (Snälltåget) Hamburg Hbf 9:48 > Malmö Centralstation 15:50
+  600 s between, longer than a seam: germany RE1 (800155 DB Regio AG Nordost) Büchen, Büchen 9:06 > Hamburg, Hamburg Hbf 9:38 | sweden 306 (Snälltåget) Hamburg Hbf 9:48 > Malmö Centralstation 15:50
+  420 s between, longer than a seam: germany RB71 (Nordbahn Eisenbahngesellschaft) Wrist 8:53 > Hamburg, Hamburg Hbf 9:41 | sweden 306 (Snälltåget) Hamburg Hbf 9:48 > Malmö Centralstation 15:50
+  other kind of train, 0 s between, not joined: germany RB81 (800293 DB Regio AG Nord) Bargteheide 9:16 > Hamburg, Hamburg Hbf 9:48 | sweden 306 (Snälltåget) Hamburg Hbf 9:48 > Malmö Centralstation 15:50
+== friday: 12 joined trips with 154 hops take the place of 12 trips of germany and 4 of sweden; 0 hops not covered; places where the joined trip changes station 0; 1,608 bytes
+
+== saturday: trips per border section, both directions (germany's feed, sweden's feed, joined)
+== saturday: doubtful, 5
+  run apart beyond the shared part, kept apart: germany N132 (Flixbus) Prague (Central Bus Station Florenc) 7:00 > Oslo (Busterminalen Galleriet) 29:10 | sweden N132 (Flixbus) Praha UAN Florenc 7:00 > Oslo Bussterminal 30:05
+  other bus number, kept apart: germany N32 (Flixbus) Arlanda Airport Terminal 5 11:15 > Prague (Central Bus Station Florenc) 35:55 | sweden 032 (Flixbus) Arlanda terminal 5 buss 11:45 > Berlin ZOB 31:05
+  few shared stops, kept apart: germany 173 (Flixbus) Hannover Hauptbahnhof/ZOB 7:40 > Gothenburg (Nils Ericson Terminalen) 20:35 | sweden 173 (Flixbus) Hannover Hbf 7:40 > Göteborg Nils Ericsonterminal 20:50
+  other bus number, kept apart: germany N613 (Flixbus) Oslo (Busterminalen Galleriet) 22:50 > Hamburg, Hauptbahnhof/ZOB 37:15 | sweden 676 (Vy bus4you) Oslo Bussterminal 22:55 > Köpenhamn Dybbölsbro busterm 31:00
+  360 s between, longer than a seam: sweden 7841 (Arlanda Express) Arlanda Norra/ Arlanda Express 14:35 > Stockholm Centralstation 14:54 | germany BTE (BahnTouristikExpress) Stockholm Central 15:00 > S+U Berlin Hauptbahnhof 33:18
+== saturday: 7 joined trips with 85 hops take the place of 7 trips of germany and 3 of sweden; 0 hops not covered; places where the joined trip changes station 0; 1,360 bytes
+
+== sunday: trips per border section, both directions (germany's feed, sweden's feed, joined)
+== sunday: doubtful, 9
+  run apart beyond the shared part, kept apart: germany N132 (Flixbus) Prague (Central Bus Station Florenc) 7:00 > Oslo (Busterminalen Galleriet) 29:10 | sweden N132 (Flixbus) Praha UAN Florenc 7:00 > Oslo Bussterminal 30:05
+  other bus number, kept apart: germany N32 (Flixbus) Arlanda Airport Terminal 5 11:15 > Prague (Central Bus Station Florenc) 35:55 | sweden 032 (Flixbus) Arlanda terminal 5 buss 11:45 > Berlin ZOB 31:05
+  few shared stops, kept apart: germany 173 (Flixbus) Hannover Hauptbahnhof/ZOB 7:40 > Gothenburg (Nils Ericson Terminalen) 20:35 | sweden 173 (Flixbus) Hannover Hbf 7:40 > Göteborg Nils Ericsonterminal 20:50
+  other bus number, kept apart: germany N613 (Flixbus) Oslo (Busterminalen Galleriet) 22:50 > Hamburg, Hauptbahnhof/ZOB 37:15 | sweden 676 (Vy bus4you) Oslo Bussterminal 22:55 > Köpenhamn Dybbölsbro busterm 31:00
+  240 s between, longer than a seam: germany ECE 75 (Dänische Staatsbahnen) Padborg st 21:05 > Koebenhavn H 24:22 | sweden 1162 (Öresundståg) Köpenhamn H 24:26 > Lund Centralstation 25:22
+  660 s between, longer than a seam: sweden 307 (Snälltåget) Malmö Centralstation 15:55 > Hamburg Hbf 21:55 | germany RE8 (800292 DB Regio AG Nord) Hamburg, Hamburg Hbf 22:06 > Lübeck-Travemünde Strand 23:26
+  180 s between, longer than a seam: sweden 307 (Snälltåget) Malmö Centralstation 15:55 > Hamburg Hbf 21:55 | germany RB61 (Nordbahn Eisenbahngesellschaft) Hamburg, Hamburg Hbf 21:58 > Itzehoe 22:57
+  660 s between, longer than a seam: sweden 307 (Snälltåget) Malmö Centralstation 15:55 > Hamburg Hbf 21:55 | germany RE5 (DB Regio AG Nord) Hamburg, Hamburg Hbf 22:06 > Cuxhaven 23:50
+  other kind of train, 60 s between, not joined: sweden 307 (Snälltåget) Malmö Centralstation 15:55 > Hamburg Hbf 21:55 | germany RE3 (metronom) Hamburg, Hamburg Hbf 21:56 > Uelzen 22:57
+== sunday: 7 joined trips with 85 hops take the place of 7 trips of germany and 3 of sweden; 0 hops not covered; places where the joined trip changes station 0; 1,360 bytes

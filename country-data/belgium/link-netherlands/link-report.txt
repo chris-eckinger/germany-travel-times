@@ -1,0 +1,666 @@
+stations of netherlands within 500 m of one of belgium: 237; of belgium: 395
+
+== weekday: trips touching the common stations: netherlands 11,210, belgium 28,522
+  matched trips by line (netherlands, belgium): trips, fewest shared stops, most stops of the shorter trip not shared, largest difference in seconds
+    one kept, bus 42 = 42: 37, 8, 18, 240
+    one kept, rail EuroCity = EC: 32, 10, 0, 60  *
+    one kept, rail RE18 = S43: 38, 6, 0, 240  *
+  seams put together: 0
+  in both feeds, netherlands's kept: 68
+  inside the other country and unknown to its own feed, dropped: 0
+  overlapping, put together: 39
+  dropped, because the country's own feed does not know them: 0
+  kept, though the other feed does not know them (the trip crosses the border): 610
+     122  belgium's feed, partly inside netherlands: bus 45 (De Lijn)
+      65  belgium's feed, partly inside netherlands: bus 63 (De Lijn)
+      61  belgium's feed, partly inside netherlands: bus 20a (De Lijn)
+      36  belgium's feed, partly inside netherlands: bus 43a (De Lijn)
+      34  netherlands's feed, partly inside belgium: bus 13 (Arriva)
+      34  netherlands's feed, partly inside belgium: bus 35 (Arriva)
+      32  netherlands's feed, partly inside belgium: rail Eurocity Direct (NS International)
+      32  belgium's feed, partly inside netherlands: bus 62 (De Lijn)
+      32  belgium's feed, partly inside netherlands: bus 396 (LETEC)
+      32  belgium's feed, partly inside netherlands: bus 46 (De Lijn)
+      29  netherlands's feed, partly inside belgium: rail Eurostar (NS International)
+      28  netherlands's feed, partly inside belgium: bus 396 (doorZeeland)
+      25  netherlands's feed, partly inside belgium: bus 276 (Hermes)
+      20  netherlands's feed, partly inside belgium: bus 272 (Hermes)
+      14  belgium's feed, partly inside netherlands: bus 78 (LETEC)
+       6  netherlands's feed, partly inside belgium: bus 19 (doorZeeland)
+       3  belgium's feed, partly inside netherlands: bus 433 (De Lijn)
+       2  belgium's feed, partly inside netherlands: bus 461 (De Lijn)
+       2  belgium's feed, partly inside netherlands: bus 457 (De Lijn)
+       1  netherlands's feed, partly inside belgium: rail GoVolta (GoVolta)
+
+== friday: trips touching the common stations: netherlands 11,140, belgium 28,801
+  matched trips by line (netherlands, belgium): trips, fewest shared stops, most stops of the shorter trip not shared, largest difference in seconds
+    one kept, bus 42 = 42: 37, 8, 18, 240
+    one kept, rail EuroCity = EC: 32, 10, 0, 60  *
+    one kept, rail RE18 = S43: 38, 6, 0, 240  *
+  seams put together: 0
+  in both feeds, netherlands's kept: 68
+  inside the other country and unknown to its own feed, dropped: 0
+  overlapping, put together: 39
+  dropped, because the country's own feed does not know them: 0
+  kept, though the other feed does not know them (the trip crosses the border): 620
+     122  belgium's feed, partly inside netherlands: bus 45 (De Lijn)
+      65  belgium's feed, partly inside netherlands: bus 63 (De Lijn)
+      61  belgium's feed, partly inside netherlands: bus 20a (De Lijn)
+      36  belgium's feed, partly inside netherlands: bus 43a (De Lijn)
+      34  netherlands's feed, partly inside belgium: bus 13 (Arriva)
+      34  netherlands's feed, partly inside belgium: bus 35 (Arriva)
+      32  netherlands's feed, partly inside belgium: rail Eurocity Direct (NS International)
+      32  belgium's feed, partly inside netherlands: bus 62 (De Lijn)
+      32  belgium's feed, partly inside netherlands: bus 396 (LETEC)
+      32  belgium's feed, partly inside netherlands: bus 46 (De Lijn)
+      31  netherlands's feed, partly inside belgium: rail Eurostar (NS International)
+      28  netherlands's feed, partly inside belgium: bus 396 (doorZeeland)
+      25  netherlands's feed, partly inside belgium: bus 276 (Hermes)
+      20  netherlands's feed, partly inside belgium: bus 272 (Hermes)
+      14  belgium's feed, partly inside netherlands: bus 78 (LETEC)
+      12  netherlands's feed, partly inside belgium: bus 19 (doorZeeland)
+       3  belgium's feed, partly inside netherlands: bus 433 (De Lijn)
+       2  belgium's feed, partly inside netherlands: bus 206 (De Lijn)
+       2  belgium's feed, partly inside netherlands: bus 461 (De Lijn)
+       2  belgium's feed, partly inside netherlands: bus 457 (De Lijn)
+       1  netherlands's feed, partly inside belgium: rail GoVolta (GoVolta)
+
+== saturday: trips touching the common stations: netherlands 7,682, belgium 21,243
+  matched trips by line (netherlands, belgium): trips, fewest shared stops, most stops of the shorter trip not shared, largest difference in seconds
+    one kept, bus 42 = 42: 27, 20, 7, 120
+    one kept, rail EuroCity = EC: 32, 10, 0, 60  *
+    one kept, rail RE18 = S43: 36, 6, 0, 180  *
+  seams put together: 0
+  in both feeds, netherlands's kept: 66
+  inside the other country and unknown to its own feed, dropped: 0
+  overlapping, put together: 29
+  dropped, because the country's own feed does not know them: 0
+  kept, though the other feed does not know them (the trip crosses the border): 498
+     102  belgium's feed, partly inside netherlands: bus 45 (De Lijn)
+      50  belgium's feed, partly inside netherlands: bus 20a (De Lijn)
+      50  belgium's feed, partly inside netherlands: bus 63 (De Lijn)
+      40  netherlands's feed, partly inside belgium: bus 13 (Arriva)
+      33  belgium's feed, partly inside netherlands: bus 43a (De Lijn)
+      32  netherlands's feed, partly inside belgium: rail Eurocity Direct (NS International)
+      30  netherlands's feed, partly inside belgium: bus 35 (Arriva)
+      29  belgium's feed, partly inside netherlands: bus 62 (De Lijn)
+      28  belgium's feed, partly inside netherlands: bus 396 (LETEC)
+      28  belgium's feed, partly inside netherlands: bus 46 (De Lijn)
+      22  netherlands's feed, partly inside belgium: bus 396 (doorZeeland)
+      21  netherlands's feed, partly inside belgium: rail Eurostar (NS International)
+      16  netherlands's feed, partly inside belgium: bus 276 (Hermes)
+      10  belgium's feed, partly inside netherlands: bus 78 (LETEC)
+       6  netherlands's feed, partly inside belgium: bus 19 (doorZeeland)
+       1  netherlands's feed, partly inside belgium: rail GoVolta (GoVolta)
+
+== sunday: trips touching the common stations: netherlands 6,777, belgium 17,027
+  matched trips by line (netherlands, belgium): trips, fewest shared stops, most stops of the shorter trip not shared, largest difference in seconds
+    one kept, bus 42 = 42: 25, 18, 7, 120
+    one kept, rail EuroCity = EC: 32, 10, 0, 60  *
+    one kept, rail RE18 = S43: 34, 6, 0, 120  *
+  seams put together: 0
+  in both feeds, netherlands's kept: 63
+  inside the other country and unknown to its own feed, dropped: 0
+  overlapping, put together: 28
+  dropped, because the country's own feed does not know them: 0
+  kept, though the other feed does not know them (the trip crosses the border): 375
+      60  belgium's feed, partly inside netherlands: bus 45 (De Lijn)
+      34  netherlands's feed, partly inside belgium: bus 13 (Arriva)
+      32  netherlands's feed, partly inside belgium: rail Eurostar (NS International)
+      32  netherlands's feed, partly inside belgium: rail Eurocity Direct (NS International)
+      31  belgium's feed, partly inside netherlands: bus 43a (De Lijn)
+      28  netherlands's feed, partly inside belgium: bus 35 (Arriva)
+      28  belgium's feed, partly inside netherlands: bus 63 (De Lijn)
+      28  belgium's feed, partly inside netherlands: bus 46 (De Lijn)
+      24  belgium's feed, partly inside netherlands: bus 62 (De Lijn)
+      22  belgium's feed, partly inside netherlands: bus 20a (De Lijn)
+      20  netherlands's feed, partly inside belgium: bus 396 (doorZeeland)
+      15  belgium's feed, partly inside netherlands: bus 396 (LETEC)
+      10  netherlands's feed, partly inside belgium: bus 19 (doorZeeland)
+      10  belgium's feed, partly inside netherlands: bus 78 (LETEC)
+       1  netherlands's feed, partly inside belgium: rail GoVolta (GoVolta)
+
+seconds between the two halves at a seam: 
+  356 m apart with other names, kept as two stations: Sint-Jozef, Krommestraat | Brugge Komvest (20 trips in common)
+  326 m apart with other names, kept as two stations: Sint-Jozef, Pannebekestraat | Sint-Jozef Krommestraat (20 trips in common)
+  366 m apart with other names, kept as two stations: Sint-Jozef, Landjuwelenstraat | Sint-Jozef Pannebekestraat (56 trips in common)
+  299 m apart with other names, kept as two stations: Brugge, Vlamingdam | Brugge Ezelpoort (104 trips in common)
+  483 m apart with other names, kept as two stations: Brugge, Ezelpoort | Brugge Beenhouwersstraat (Gulden-Vlieslaan) (60 trips in common)
+  365 m apart with other names, kept as two stations: Brugge, Beenhouwersstraat | Brugge Hoefijzer (60 trips in common)
+  338 m apart with other names, kept as two stations: Dudzele, Kruisabele | Sint-Jozef Sikkelstraat (48 trips in common)
+
+the same station in both countries: 167
+   191 m  Antwerpen-Centraal  =  Antwerpen-Centraal  (128 trips in common)
+   188 m  Westkapelle, Herenweg  =  Westkapelle Herenweg  (116 trips in common)
+   185 m  Rosenheim  =  Rosenheim  (name and place)
+   171 m  Wien Meidling  =  Wien Meidling  (name and place)
+   142 m  Westkapelle, Koekoekstraat  =  Westkapelle Koekoekstraat  (118 trips in common)
+   138 m  Brussel-Zuid  =  Bruxelles-Midi / Brussel-Zuid  (128 trips in common)
+   130 m  Bressoux  =  Bressoux  (146 trips in common)
+   121 m  Brugge, Beenhouwersstraat  =  Brugge Beenhouwersstraat (Karel de Stoutelaan)  (name and place)
+   118 m  Gent, Dampoort  =  Gent-Dampoort  (name and place)
+   116 m  Brussel-Noord  =  Bruxelles-Nord / Brussel-Noord  (128 trips in common)
+   107 m  Achel, Nieuwe Kerk  =  Achel Nieuwe Kerk  (name and place)
+   104 m  Maastricht, St. Lambertuslaan  =  MAASTRICHT Sint-Lambertuslaan  (name and place)
+    98 m  Wien Hbf  =  Wien HBF  (name and place)
+    94 m  Brussels Airport-Zaventem  =  Brussels Airport-Zaventem  (128 trips in common)
+    90 m  Sint Jansteen, Geslechtendijk  =  Sint-Jansteen Geslechtendijk  (name and place)
+    87 m  Breskens, Veerhaven  =  Breskens Veerhaven  (108 trips in common)
+    76 m  Aachen, Bushof  =  AACHEN Bushof  (name and place)
+    71 m  Breda  =  Breda  (128 trips in common)
+    70 m  Aachen Hbf  =  Aachen Hbf  (135 trips in common)
+    70 m  Maastricht, Via Regia/Dr. v. Kleefstraat  =  Maastricht Via Regia/A.Flamentstraat  (name and place)
+    69 m  Gent, Dampoort  =  Gent Dampoort perron B4  (name and place)
+    68 m  Maaseik, Burgemeester Philipslaan  =  Maaseik Burgemeester Philipslaan  (name and place)
+    66 m  Liège-Guillemins  =  Liège-Guillemins  (146 trips in common)
+    66 m  Heerlen  =  Heerlen  (136 trips in common)
+    66 m  Noorderkempen  =  Noorderkempen (Brecht)  (128 trips in common)
+    65 m  Gent, Dampoort  =  Gent Dampoort perron B3  (name and place)
+    65 m  Mechelen  =  Mechelen  (128 trips in common)
+    62 m  Roosendaal  =  Roosendaal  (name and place)
+    59 m  Rotterdam Centraal  =  Rotterdam Centraal  (128 trips in common)
+    56 m  Schoondijke, Rotonde  =  Schoondijke Rotonde  (108 trips in common)
+    56 m  Maastricht, St. Annalaan  =  Maastricht Sint-Annalaan  (name and place)
+    55 m  Paris-Nord  =  Paris Nord  (name and place)
+    52 m  Aachen West  =  Aix-la-Chapelle Ouest  (135 trips in common)
+    49 m  Linz Hbf  =  Linz Hbf  (name and place)
+    48 m  Brugge, 't Zand  =  Brugge 't Zand perron A  (56 trips in common)
+    47 m  Zelzate, Busstation  =  Zelzate Busstation perron 2  (name and place)
+    44 m  Lommel, Station  =  Lommel  (name and place)
+    43 m  Brussel-Centraal  =  Bruxelles-Central / Brussel-Centraal  (128 trips in common)
+    43 m  Brugge, Komvest  =  Brugge Komvest  (name and place)
+    42 m  Aachen, Hauptbahnhof  =  AACHEN Hauptbahnhof  (name and place)
+    41 m  Zelzate, Busstation  =  Zelzate Busstation perron 3  (name and place)
+    40 m  Gent, Dampoort  =  Gent Dampoort perron B2  (name and place)
+    38 m  Maastricht, Station Maastricht  =  Maastricht Station perron D  (name and place)
+    36 m  Oostburg, Watertoren  =  Oostburg Watertoren  (110 trips in common)
+    35 m  Eygelshoven Markt  =  Eygelshoven markt  (135 trips in common)
+    35 m  Brugge, 't Zand  =  Brugge 't Zand perron C  (60 trips in common)
+    35 m  Maastricht, Station Maastricht  =  MAASTRICHT Station (Perron D)  (name and place)
+    35 m  Gent, Dampoort  =  Gent Dampoort perron B1  (name and place)
+    35 m  Gent, Dampoort  =  Gent Dampoort perron A1  (name and place)
+    34 m  Hulst, Busstation  =  Hulst Busstation  (name and place)
+    33 m  Landgraaf  =  Landgraaf  (133 trips in common)
+    33 m  Brugge, 't Zand  =  Brugge 't Zand perron B6  (name and place)
+    31 m  Maastricht, Koningin Emmaplein  =  Maastricht Koningin Emmaplein  (name and place)
+    30 m  Koblenz Hbf  =  Koblenz Hbf  (name and place)
+    30 m  Zelzate, Busstation  =  Zelzate Busstation perron 5  (name and place)
+    29 m  St.Pölten Hbf  =  St.Poelten Hbf  (name and place)
+    29 m  Gent, Dampoort  =  Gent Dampoort perron A2  (name and place)
+    29 m  Zelzate, Busstation  =  Zelzate Busstation perron 6  (name and place)
+    29 m  Maastricht  =  Maastricht  (146 trips in common)
+    29 m  Vaals, Sint Jozefplein  =  VAALS St. Jozefplein  (name and place)
+    27 m  Maastricht, Boschstraat/Markt  =  Maastricht Boschstraat/Markt  (name and place)
+    27 m  Gent-Sint-Pieters  =  Gent-Sint-Pieters  (name and place)
+    26 m  Vaals, Busstation  =  VAALS Busstation  (name and place)
+    26 m  Brugge, 't Zand  =  Brugge 't Zand perron B1  (name and place)
+    25 m  Zelzate, Busstation  =  Zelzate Busstation perron 7  (name and place)
+    24 m  Schoondijke, Damstraat  =  Schoondijke Damstraat  (108 trips in common)
+    24 m  Vise  =  Visé  (146 trips in common)
+    23 m  Brugge, 't Zand  =  Brugge 't Zand perron B5  (name and place)
+    22 m  Gent, Dampoort  =  Gent Dampoort perron A3  (name and place)
+    22 m  Herzogenrath  =  Herzogenrath  (135 trips in common)
+    22 m  Zelzate, Busstation  =  Zelzate Busstation perron 8  (name and place)
+    22 m  Maastricht Brightlands  =  Maastricht Brightlands  (146 trips in common)
+    22 m  Maastricht, Keurmeestersdreef Oost  =  Maastricht Keurmeestersdreef Oost  (name and place)
+    21 m  Maaseik, Bospoort  =  Maaseik Bospoort perron 3  (name and place)
+    20 m  Lommel, Station  =  Lommel Station  (name and place)
+    20 m  Brugge, 't Zand  =  Brugge 't Zand perron B4  (name and place)
+    19 m  Aachen, Elisenbrunnen  =  AACHEN Elisenbrunnen  (name and place)
+    18 m  Meersel Dreef, Nieuw Dreef  =  Meersel-Dreef Nieuwe Dreef  (name and place)
+    18 m  Tilburg, Centraal Station  =  Tilburg Centraal Station perron B  (name and place)
+    18 m  Maaseik, Bospoort  =  Maaseik Bospoort perron 4  (name and place)
+    17 m  Maastricht, Mosae Forum/Centrum  =  Maastricht Mosae Forum/Centrum  (name and place)
+    15 m  Gent, Dampoort  =  Gent Dampoort perron A4  (name and place)
+    15 m  Bonn-Beuel  =  Bonn-Beuel  (name and place)
+    15 m  Meerssen  =  Meerssen  (136 trips in common)
+    14 m  Maastricht, Parkweg  =  MAASTRICHT Parkweg (Villapark)  (name and place)
+    13 m  Oostburg, Brugsevaart  =  Oostburg Brugsevaart  (118 trips in common)
+    13 m  Antwerpen-Berchem  =  Antwerpen-Berchem  (128 trips in common)
+    13 m  Breskens, Langeweg  =  Breskens Langeweg  (108 trips in common)
+    12 m  Brugge, 't Zand  =  Brugge 't Zand perron B3  (name and place)
+    12 m  Maastricht, Dousbergweg/Via Regia  =  Maastricht Dousberg  (name and place)
+    12 m  Brugge, 't Zand  =  Brugge 't Zand perron B2  (name and place)
+    12 m  Maastricht, Boschstraat/Maagdendries  =  Maastricht Boschstraat/Maagdendries  (name and place)
+    11 m  Valkenburg  =  Valkenburg  (136 trips in common)
+    11 m  Schoondijke, Molen  =  Schoondijke Molen  (108 trips in common)
+    11 m  Dudzele, Vaneweg  =  Dudzele Vaneweg  (116 trips in common)
+    10 m  Brugge, Station  =  Brugge Station perron C8  (118 trips in common)
+    10 m  Bonn Hbf  =  Bonn Hbf  (name and place)
+    10 m  Lommel, Kliniek  =  Lommel Kliniek  (name and place)
+    10 m  Draaibrug, Draaibrugseweg  =  Draaibrug Draaibrugseweg  (118 trips in common)
+    10 m  Westkapelle, Dorp  =  Westkapelle Dorp  (118 trips in common)
+    10 m  Breskens, Roofack  =  Breskens Roofack  (108 trips in common)
+     9 m  Zelzate, Busstation  =  Zelzate Busstation perron 9  (name and place)
+     9 m  Sluis, Ridderstraat  =  Sluis Ridderstraat  (124 trips in common)
+     8 m  Dudzele, Kasteelstraat  =  Dudzele Kasteelstraat  (116 trips in common)
+     8 m  Sint-Jozef, Vieringstraat  =  Sint-Jozef Vieringstraat  (20 trips in common)
+     8 m  Dudzele, Dorp  =  Dudzele Dorp  (116 trips in common)
+     8 m  Brugge, Hoefijzer  =  Brugge Hoefijzer  (56 trips in common)
+     8 m  Goirle, Baanakkerstraat  =  Goirle Baanakkerstraat  (name and place)
+     8 m  Oostburg, Ledelplein  =  Oostburg Ledelplein  (108 trips in common)
+     8 m  Maaseik, Bospoort  =  Maaseik Bospoort perron 2  (name and place)
+     8 m  Maastricht, Dr. Bakstr/Brusselse Poort  =  Maastricht Dr.Bakstraat  (name and place)
+     8 m  Lommel, Donkerstraat  =  Lommel Donkerstraat  (name and place)
+     8 m  Sint-Jozef, Sikkelstraat  =  Sint-Jozef Sikkelstraat  (64 trips in common)
+     8 m  Brugge, Beenhouwersstraat  =  Brugge Beenhouwersstraat (Gulden-Vlieslaan)  (56 trips in common)
+     8 m  Lommel, Vreyshorring  =  Lommel Vreyshorring  (name and place)
+     8 m  Gent, Dampoort  =  Gent Dampoort perron A5  (name and place)
+     8 m  Maastricht, Via Regia/St. Annadal  =  Maastricht Via Regia/Sint-Annadal  (name and place)
+     7 m  Sint-Jozef, Pannebekestraat  =  Sint-Jozef Pannebekestraat  (name and place)
+     7 m  Brugge, Ezelpoort  =  Brugge Ezelpoort  (12 trips in common)
+     7 m  Lommel, Sportcentrum  =  Lommel Sportcentrum  (name and place)
+     7 m  Sluis, Sint Annastraat  =  Sluis Sint-Annastraat  (124 trips in common)
+     7 m  Maaseik, Bospoort  =  Maaseik Bospoort perron 1  (name and place)
+     7 m  Maastricht, Wilhelminasingel  =  MAASTRICHT Wilhelminasingel  (name and place)
+     7 m  Oostburg, Bredestraat  =  Oostburg Bredestraat  (108 trips in common)
+     7 m  Sint-Jozef, Landjuwelenstraat  =  Sint-Jozef Landjuwelenstraat  (name and place)
+     7 m  Eijsden  =  Eijsden  (146 trips in common)
+     7 m  Achel, Leenderdijk  =  Achel Leenderdijk  (name and place)
+     7 m  Zelzate, Verbindingsstraat  =  Zelzate Verbindingsstraat  (name and place)
+     7 m  Brugge, Vlamingdam  =  Brugge Vlamingdam  (name and place)
+     6 m  Maastricht, Via Regia/Brusselse Poort  =  Maastricht Via Regia/Brusselsepoort  (name and place)
+     6 m  Westkapelle, Pelikaan  =  Westkapelle Pelikaan  (116 trips in common)
+     6 m  Tilburg, Hart van Brabantlaan  =  Tilburg Hart van Brabantlaan  (name and place)
+     6 m  Maastricht, Gewantmakersdreef Zuid  =  Maastricht Gewantmakersdreef Zuid  (name and place)
+     6 m  Breskens, Boulevard  =  Breskens Boulevard  (108 trips in common)
+     6 m  Maastricht, Cabergerweg  =  Maastricht Cabergerweg  (name and place)
+     6 m  Sluis, Toversluis  =  Sluis Toversluis  (116 trips in common)
+     6 m  Dudzele, Landslag  =  Dudzele Landslag  (116 trips in common)
+     6 m  Reusel, Busstation Reusel  =  Reusel Busstation  (name and place)
+     5 m  Köln Hbf  =  Köln Hbf  (name and place)
+     5 m  Breskens, Kruisdijk  =  Breskens Kruisdijk  (108 trips in common)
+     5 m  Maastricht, Javastraat  =  Maastricht Javastraat  (name and place)
+     5 m  Lommel, Kerk  =  Lommel Kerk  (name and place)
+     5 m  Goirle, Rillaersebaan  =  Goirle Rillaersebaan  (name and place)
+     5 m  Hulst, Koolstraat  =  Hulst Koolstraat  (name and place)
+     5 m  Baarle-Nassau, Gen. Maczeklaan  =  Baarle-Nassau Generaal Maczeklaan  (name and place)
+     5 m  Sint-Jozef, Krommestraat  =  Sint-Jozef Krommestraat  (name and place)
+     5 m  Kieldrecht, Kerk  =  Kieldrecht Kerk  (name and place)
+     4 m  Dudzele, Kruisabele  =  Dudzele Kruisabele  (68 trips in common)
+     4 m  Ramskapelle, Vaartdijk  =  Ramskapelle Vaartdijk  (116 trips in common)
+     4 m  Goirle, van Hogendorpplein  =  Goirle Van Hogendorpplein  (name and place)
+     4 m  Zelzate, Busstation  =  Zelzate Busstation perron 10  (name and place)
+     4 m  Lommel, Autoweg  =  Lommel Autoweg  (name and place)
+     4 m  Maastricht, Statensingel  =  Maastricht Statensingel  (name and place)
+     4 m  Goirle, Nieuwe Rielseweg  =  Goirle Nieuwe Rielseweg  (name and place)
+     4 m  Goirle, Tilburgseweg  =  Goirle Tilburgseweg  (name and place)
+     3 m  Breskens, Vogelenzang  =  Breskens Vogelenzang  (108 trips in common)
+     3 m  Breskens, Sportlaan  =  Breskens Sportlaan  (108 trips in common)
+     3 m  Tilburg, Viaduct A58  =  Tilburg Viaduct A58  (name and place)
+     3 m  Oostburg, Ziekenhuis  =  Oostburg Ziekenhuis  (120 trips in common)
+     3 m  Goirle, Nieuwkerksedijk  =  Goirle Nieuwkerksedijk  (name and place)
+     2 m  Goirle, Hoogeindseweg  =  Goirle Hoogeindseweg  (name and place)
+     2 m  Goirle, Dorpsstraat  =  Goirle Dorpsstraat  (name and place)
+     2 m  Verrebroek, Dorp  =  Verrebroek Dorp  (name and place)
+     2 m  Achel, Kerk  =  Achel Kerk  (name and place)
+     2 m  Goirle, Venneweg  =  Goirle Venneweg  (name and place)
+     1 m  St. Anna ter Muiden, Havenstraat  =  Sint Anna ter Muiden Havenstraat  (124 trips in common)
+     1 m  Tilburg, Willem ll Stadion  =  Tilburg Willem II Stadion  (name and place)
+
+stops without a partner, inside the other country or in one without a file, with stops of the other file near them: 17
+
+== weekday: stays although the other file has it too, because a ride inside its own country would be lost: 0
+
+== friday: stays although the other file has it too, because a ride inside its own country would be lost: 0
+
+== saturday: stays although the other file has it too, because a ride inside its own country would be lost: 0
+
+== sunday: stays although the other file has it too, because a ride inside its own country would be lost: 0
+
+== weekday: trips per border section, both directions (netherlands's feed, belgium's feed, joined)
+  bus     25    0    25   Achel, Achelse kluis - Schaft, Maastrichterweg
+  bus      0   36    36   Arendonk Opvangcentrum - Reusel Grens
+  bus      0    2     2   Baarle-Hertog Cultureel Centrum - Baarle-Hertog Zondereigen kerk
+  bus      0   34    34   Baarle-Nassau Frijters - Weelde Grens
+  bus      0    2     2   Baarle-Nassau Schrans - Minderhout Kerk
+  bus      0   32    32   GEMMENICH Chemin du Duc - GEMMENICH Frontière
+  bus     39    0    39   Galder, Markweg - Meersel Dreef, Nieuw Dreef
+  bus      0   62    62   Goirle Natuurpoort Roovertsche Leij - Poppel Grens
+  bus     34    0    34   Kanne, Statiestraat - Maastricht, Jezuïetenberg
+  bus      0    3     3   Kemzeke Paal Galgeveldstraat - Sint-Jansteen Sint-Janstraat
+  bus      6    0     6   Kieldrecht, Kerk - Nieuw Namen, Grens
+  bus     20    0    20   Lommel, Vossemeren - Luyksgestel, Lommelsedijk
+  bus      0   14    14   MAASTRICHT Slavante - PETIT-LANAYE Douane
+  bus     17    0    17   Maaseik, Mgr. Koningsstraat - Roosteren, Maaseikerweg
+  bus     17    0    17   Maaseik, Mgr. Koningsstraat - Roosteren, Schettereind
+  bus      0  125   125   Maastricht Brusselseweg Sandersweg - Smeermaas Kruispunt
+  bus      0   32    32   Maastricht Tongerseweg Wolder - Vroenhoven Grens
+  bus      0   61    61   Maastricht, Dousbergweg/Via Regia - Veldwezelt Grens
+  bus     61    0    61   Putte, Julianastraat - Putte, Moretuslei
+  bus      6    0     6   Roosendaal, Station - Verrebroek, Dorp
+  bus     34   34    34   St. Anna ter Muiden, Havenstraat - Westkapelle, Koekoekstraat
+  bus     28    0    28   Westdorpe, De Platte Kille - Zelzate, Busstation
+  rail     1    0     1   Antwerpen-Centraal - Roosendaal
+  rail    61    0    61   Antwerpen-Centraal - Rotterdam Centraal
+  rail    32   32    32   Breda - Noorderkempen
+  rail     5    0     5   Brussel-Zuid - Rotterdam Centraal
+  rail    38   38    38   Eijsden - Vise
+  rail     0   35    35   Essen - Roosendaal
+== weekday: doubtful, 1,584
+  other bus number, kept apart: netherlands 15 (Arriva) Eijsden, Breusterstraat 5:27 > Maastricht, Planetenhof 6:10 | belgium 62 (De Lijn) Maastricht Station perron D 5:52 > Tongeren Station Perron 1 6:26
+  other bus number, kept apart: netherlands 5 (Arriva) Maastricht, Planetenhof 6:50 > Maastricht, Kapittellaan 7:29 | belgium 62 (De Lijn) Tongeren Station Perron 1 6:32 > Maastricht Station perron D 7:12
+  other bus number, kept apart: netherlands 5 (Arriva) Maastricht, Planetenhof 7:50 > Maastricht, Kapittellaan 8:29 | belgium 62 (De Lijn) Tongeren Station Perron 1 7:32 > Maastricht Station perron D 8:12
+  other bus number, kept apart: netherlands 5 (Arriva) Maastricht, Planetenhof 8:50 > Maastricht, Kapittellaan 9:29 | belgium 62 (De Lijn) Tongeren Station Perron 1 8:32 > Maastricht Station perron D 9:15
+  other bus number, kept apart: netherlands 5 (Arriva) Maastricht, Planetenhof 9:50 > Maastricht, Kapittellaan 10:29 | belgium 62 (De Lijn) Tongeren Station Perron 1 9:32 > Maastricht Station perron D 10:15
+  other bus number, kept apart: netherlands 5 (Arriva) Maastricht, Planetenhof 10:50 > Maastricht, Kapittellaan 11:29 | belgium 62 (De Lijn) Tongeren Station Perron 1 10:32 > Maastricht Station perron D 11:15
+  other bus number, kept apart: netherlands 5 (Arriva) Maastricht, Planetenhof 11:50 > Maastricht, Kapittellaan 12:29 | belgium 62 (De Lijn) Tongeren Station Perron 1 11:32 > Maastricht Station perron D 12:15
+  other bus number, kept apart: netherlands 5 (Arriva) Maastricht, Planetenhof 12:50 > Maastricht, Kapittellaan 13:29 | belgium 62 (De Lijn) Tongeren Station Perron 1 12:32 > Maastricht Station perron D 13:15
+  other bus number, kept apart: netherlands 5 (Arriva) Maastricht, Planetenhof 13:50 > Maastricht, Kapittellaan 14:29 | belgium 62 (De Lijn) Tongeren Station Perron 1 13:32 > Maastricht Station perron D 14:15
+  other bus number, kept apart: netherlands 5 (Arriva) Maastricht, Planetenhof 14:50 > Maastricht, Kapittellaan 15:29 | belgium 62 (De Lijn) Tongeren Station Perron 1 14:32 > Maastricht Station perron D 15:15
+  other bus number, kept apart: netherlands 5 (Arriva) Maastricht, Planetenhof 15:50 > Maastricht, Kapittellaan 16:29 | belgium 62 (De Lijn) Tongeren Station Perron 1 15:32 > Maastricht Station perron D 16:14
+  other bus number, kept apart: netherlands 5 (Arriva) Maastricht, Planetenhof 16:50 > Maastricht, Kapittellaan 17:29 | belgium 62 (De Lijn) Tongeren Station Perron 1 16:32 > Maastricht Station perron D 17:14
+  other bus number, kept apart: netherlands 5 (Arriva) Maastricht, Planetenhof 17:50 > Maastricht, Kapittellaan 18:28 | belgium 62 (De Lijn) Tongeren Station Perron 1 17:32 > Maastricht Station perron D 18:12
+  other bus number, kept apart: netherlands 5 (Arriva) Maastricht, Kapittellaan 7:30 > Maastricht, Planetenhof 8:07 | belgium 62 (De Lijn) Maastricht Station perron D 7:47 > Tongeren Station Perron 1 8:26
+  other bus number, kept apart: netherlands 5 (Arriva) Maastricht, Kapittellaan 8:30 > Maastricht, Planetenhof 9:07 | belgium 62 (De Lijn) Maastricht Station perron D 8:46 > Tongeren Station Perron 1 9:26
+  other bus number, kept apart: netherlands 5 (Arriva) Maastricht, Kapittellaan 9:30 > Maastricht, Planetenhof 10:07 | belgium 62 (De Lijn) Maastricht Station perron D 9:46 > Tongeren Station Perron 1 10:26
+  other bus number, kept apart: netherlands 5 (Arriva) Maastricht, Kapittellaan 10:30 > Maastricht, Planetenhof 11:07 | belgium 62 (De Lijn) Maastricht Station perron D 10:46 > Tongeren Station Perron 1 11:26
+  other bus number, kept apart: netherlands 5 (Arriva) Maastricht, Kapittellaan 11:30 > Maastricht, Planetenhof 12:07 | belgium 62 (De Lijn) Maastricht Station perron D 11:46 > Tongeren Station Perron 1 12:26
+  other bus number, kept apart: netherlands 5 (Arriva) Maastricht, Kapittellaan 12:30 > Maastricht, Planetenhof 13:07 | belgium 62 (De Lijn) Maastricht Station perron D 12:46 > Tongeren Station Perron 1 13:26
+  other bus number, kept apart: netherlands 5 (Arriva) Maastricht, Kapittellaan 13:30 > Maastricht, Planetenhof 14:07 | belgium 62 (De Lijn) Maastricht Station perron D 13:46 > Tongeren Station Perron 1 14:26
+  other bus number, kept apart: netherlands 5 (Arriva) Maastricht, Kapittellaan 14:30 > Maastricht, Planetenhof 15:07 | belgium 62 (De Lijn) Maastricht Station perron D 14:46 > Tongeren Station Perron 1 15:26
+  other bus number, kept apart: netherlands 5 (Arriva) Maastricht, Kapittellaan 17:30 > Maastricht, Planetenhof 18:07 | belgium 62 (De Lijn) Maastricht Station perron D 17:47 > Tongeren Station Perron 1 18:26
+  other bus number, kept apart: netherlands 5 (Arriva) Maastricht, Kapittellaan 15:30 > Maastricht, Planetenhof 16:07 | belgium 62 (De Lijn) Maastricht Station perron D 15:44 > Tongeren Station Perron 1 16:26
+  other bus number, kept apart: netherlands 5 (Arriva) Maastricht, Kapittellaan 16:30 > Maastricht, Planetenhof 17:07 | belgium 62 (De Lijn) Maastricht Station perron D 16:44 > Tongeren Station Perron 1 17:26
+  other bus number, kept apart: netherlands 15 (Arriva) Eijsden, Breusterstraat 7:00 > Maastricht, Planetenhof 7:47 | belgium 20a (De Lijn) Maastricht Station perron D 7:27 > Hasselt Station perron 16 8:44
+  other bus number, kept apart: netherlands 15 (Arriva) Eijsden, Breusterstraat 7:30 > Maastricht, Planetenhof 8:17 | belgium 20a (De Lijn) Maastricht Station perron D 7:57 > Hasselt Station perron 16 9:14
+  other bus number, kept apart: netherlands 7 (Arriva) Maastricht, Potteriestraat 18:57 > Maastricht, Forum MECC 19:29 | belgium 62 (De Lijn) Tongeren Station Perron 1 18:32 > Maastricht Station perron D 19:12
+  other bus number, kept apart: netherlands 7 (Arriva) Maastricht, Potteriestraat 19:57 > Maastricht, Forum MECC 20:29 | belgium 62 (De Lijn) Tongeren Station Perron 1 19:32 > Maastricht Station perron D 20:12
+  other bus number, kept apart: netherlands 7 (Arriva) Maastricht, Potteriestraat 20:57 > Maastricht, Forum MECC 21:29 | belgium 62 (De Lijn) Tongeren Station Perron 1 20:32 > Maastricht Station perron D 21:12
+  other bus number, kept apart: netherlands 5 (Arriva) Maastricht, Beemdenplein/Maasveld 18:42 > Maastricht, Planetenhof 19:17 | belgium 20a (De Lijn) Maastricht Station perron D 18:59 > Hasselt Station perron 16 20:08
+  other bus number, kept apart: netherlands 2 (Arriva) Maastricht, Station Maastricht 6:03 > Maastricht, Pergamijndonk 6:27 | belgium 20a (De Lijn) Maastricht Station perron D 6:03 > Hasselt Station perron 16 7:07
+  other bus number, kept apart: netherlands 344 (Bravo (Arriva)) Baarle-Nassau, St. Janstraat 8:31 > Tilburg, Centraal Station 9:14 | belgium 45 (De Lijn) Turnhout Station perron 4 8:05 > Tilburg Centraal Station perron B 9:10
+  other bus number, kept apart: netherlands 344 (Bravo (Arriva)) Baarle-Nassau, St. Janstraat 9:01 > Tilburg, Centraal Station 9:42 | belgium 45 (De Lijn) Turnhout Station perron 4 8:35 > Tilburg Centraal Station perron B 9:39
+  other bus number, kept apart: netherlands 344 (Bravo (Arriva)) Baarle-Nassau, St. Janstraat 10:01 > Tilburg, Centraal Station 10:42 | belgium 45 (De Lijn) Turnhout Station perron 4 9:35 > Tilburg Centraal Station perron B 10:39
+  other bus number, kept apart: netherlands 344 (Bravo (Arriva)) Baarle-Nassau, St. Janstraat 11:01 > Tilburg, Centraal Station 11:42 | belgium 45 (De Lijn) Turnhout Station perron 4 10:35 > Tilburg Centraal Station perron B 11:39
+  other bus number, kept apart: netherlands 344 (Bravo (Arriva)) Baarle-Nassau, St. Janstraat 12:01 > Tilburg, Centraal Station 12:42 | belgium 45 (De Lijn) Turnhout Station perron 4 11:35 > Tilburg Centraal Station perron B 12:39
+  other bus number, kept apart: netherlands 344 (Bravo (Arriva)) Baarle-Nassau, St. Janstraat 14:01 > Tilburg, Centraal Station 14:42 | belgium 45 (De Lijn) Turnhout Station perron 4 13:35 > Tilburg Centraal Station perron B 14:41
+  other bus number, kept apart: netherlands 344 (Bravo (Arriva)) Baarle-Nassau, St. Janstraat 14:31 > Tilburg, Centraal Station 15:12 | belgium 45 (De Lijn) Turnhout Station perron 4 14:05 > Tilburg Centraal Station perron B 15:11
+  other bus number, kept apart: netherlands 344 (Bravo (Arriva)) Baarle-Nassau, St. Janstraat 15:01 > Tilburg, Centraal Station 15:42 | belgium 45 (De Lijn) Turnhout Station perron 4 14:35 > Tilburg Centraal Station perron B 15:41
+  other bus number, kept apart: netherlands 344 (Bravo (Arriva)) Baarle-Nassau, St. Janstraat 15:31 > Tilburg, Centraal Station 16:12 | belgium 45 (De Lijn) Turnhout Station perron 4 15:05 > Tilburg Centraal Station perron B 16:11
+  other bus number, kept apart: netherlands 344 (Bravo (Arriva)) Baarle-Nassau, St. Janstraat 19:01 > Tilburg, Centraal Station 19:37 | belgium 45 (De Lijn) Turnhout Station perron 4 18:35 > Tilburg Centraal Station perron B 19:37
+  other bus number, kept apart: netherlands 272 (Hermes) Lommel, Station 15:47 > Eersel, Busstation Eersel 16:29 | belgium 29 (De Lijn) Hasselt Station perron 10 14:13 > Lommel Soeverein 15:58
+  other bus number, kept apart: netherlands 272 (Hermes) Lommel, Station 16:47 > Eersel, Busstation Eersel 17:29 | belgium 29 (De Lijn) Hasselt Station perron 10 15:08 > Lommel Soeverein 16:57
+  other bus number, kept apart: netherlands 15 (Arriva) Eijsden, Breusterstraat 15:00 > Maastricht, Planetenhof 15:47 | belgium 20a (De Lijn) Maastricht Station perron D 15:27 > Hasselt Station perron 16 16:43
+  other bus number, kept apart: netherlands 15 (Arriva) Eijsden, Breusterstraat 15:30 > Maastricht, Planetenhof 16:17 | belgium 20a (De Lijn) Maastricht Station perron D 15:57 > Hasselt Station perron 16 17:13
+  other bus number, kept apart: netherlands 15 (Arriva) Eijsden, Breusterstraat 16:00 > Maastricht, Planetenhof 16:47 | belgium 20a (De Lijn) Maastricht Station perron D 16:27 > Hasselt Station perron 16 17:43
+  other bus number, kept apart: netherlands 15 (Arriva) Eijsden, Breusterstraat 16:30 > Maastricht, Planetenhof 17:17 | belgium 20a (De Lijn) Maastricht Station perron D 16:57 > Hasselt Station perron 16 18:12
+  other bus number, kept apart: netherlands 13 (Arriva) Kanne, Plaats 17:32 > Maastricht, Station Maastricht 17:55 | belgium 20a (De Lijn) Hasselt Station perron 16 16:35 > Maastricht Station perron D 17:54
+  other bus number, kept apart: netherlands 3 (Arriva) Maastricht, Mgr. Vranckenplein 20:59 > Maastricht, P+R Noord 21:32 | belgium 62 (De Lijn) Tongeren Station Perron 1 20:32 > Maastricht Station perron D 21:12
+  other bus number, kept apart: netherlands 5 (Arriva) Maastricht, Planetenhof 7:00 > Maastricht, Beemdenplein/Maasveld 7:44 | belgium 20a (De Lijn) Hasselt Station perron 16 6:13 > Maastricht Station perron D 7:23
+  other bus number, kept apart: netherlands 5 (Arriva) Maastricht, Planetenhof 17:30 > Maastricht, Beemdenplein/Maasveld 18:14 | belgium 20a (De Lijn) Hasselt Station perron 16 16:35 > Maastricht Station perron D 17:54
+  other bus number, kept apart: netherlands 5 (Arriva) Maastricht, Planetenhof 18:00 > Maastricht, Beemdenplein/Maasveld 18:42 | belgium 20a (De Lijn) Hasselt Station perron 16 17:07 > Maastricht Station perron D 18:24
+  other bus number, kept apart: netherlands 7 (Arriva) Maastricht, Potteriestraat 9:01 > Maastricht, Forum MECC 9:39 | belgium 62 (De Lijn) Tongeren Station Perron 1 8:32 > Maastricht Station perron D 9:15
+  other bus number, kept apart: netherlands 7 (Arriva) Maastricht, Potteriestraat 10:01 > Maastricht, Forum MECC 10:39 | belgium 62 (De Lijn) Tongeren Station Perron 1 9:32 > Maastricht Station perron D 10:15
+  other bus number, kept apart: netherlands 7 (Arriva) Maastricht, Potteriestraat 11:01 > Maastricht, Forum MECC 11:39 | belgium 62 (De Lijn) Tongeren Station Perron 1 10:32 > Maastricht Station perron D 11:15
+  other bus number, kept apart: netherlands 7 (Arriva) Maastricht, Potteriestraat 12:01 > Maastricht, Forum MECC 12:39 | belgium 62 (De Lijn) Tongeren Station Perron 1 11:32 > Maastricht Station perron D 12:15
+  other bus number, kept apart: netherlands 7 (Arriva) Maastricht, Potteriestraat 13:01 > Maastricht, Forum MECC 13:39 | belgium 62 (De Lijn) Tongeren Station Perron 1 12:32 > Maastricht Station perron D 13:15
+  other bus number, kept apart: netherlands 7 (Arriva) Maastricht, Potteriestraat 14:01 > Maastricht, Forum MECC 14:39 | belgium 62 (De Lijn) Tongeren Station Perron 1 13:32 > Maastricht Station perron D 14:15
+  other bus number, kept apart: netherlands 7 (Arriva) Maastricht, Potteriestraat 15:01 > Maastricht, Forum MECC 15:39 | belgium 62 (De Lijn) Tongeren Station Perron 1 14:32 > Maastricht Station perron D 15:15
+  other bus number, kept apart: netherlands 7 (Arriva) Maastricht, Potteriestraat 16:01 > Maastricht, Forum MECC 16:39 | belgium 62 (De Lijn) Tongeren Station Perron 1 15:32 > Maastricht Station perron D 16:14
+== weekday: 39 joined trips with 1,387 hops take the place of 39 trips of netherlands and 107 of belgium; 0 hops not covered; places where the joined trip changes station 0; 1,872 bytes
+
+== friday: trips per border section, both directions (netherlands's feed, belgium's feed, joined)
+  bus     25    0    25   Achel, Achelse kluis - Schaft, Maastrichterweg
+  bus      0   36    36   Arendonk Opvangcentrum - Reusel Grens
+  bus      0    2     2   Baarle-Hertog Cultureel Centrum - Baarle-Hertog Zondereigen kerk
+  bus      0   34    34   Baarle-Nassau Frijters - Weelde Grens
+  bus      0    2     2   Baarle-Nassau Schrans - Minderhout Kerk
+  bus      0   32    32   GEMMENICH Chemin du Duc - GEMMENICH Frontière
+  bus     39    0    39   Galder, Markweg - Meersel Dreef, Nieuw Dreef
+  bus      0   62    62   Goirle Natuurpoort Roovertsche Leij - Poppel Grens
+  bus     34    0    34   Kanne, Statiestraat - Maastricht, Jezuïetenberg
+  bus      0    3     3   Kemzeke Paal Galgeveldstraat - Sint-Jansteen Sint-Janstraat
+  bus     12    0    12   Kieldrecht, Kerk - Nieuw Namen, Grens
+  bus     20    0    20   Lommel, Vossemeren - Luyksgestel, Lommelsedijk
+  bus      0   14    14   MAASTRICHT Slavante - PETIT-LANAYE Douane
+  bus     17    0    17   Maaseik, Mgr. Koningsstraat - Roosteren, Maaseikerweg
+  bus     17    0    17   Maaseik, Mgr. Koningsstraat - Roosteren, Schettereind
+  bus      0  125   125   Maastricht Brusselseweg Sandersweg - Smeermaas Kruispunt
+  bus      0   32    32   Maastricht Tongerseweg Wolder - Vroenhoven Grens
+  bus      0   63    63   Maastricht, Dousbergweg/Via Regia - Veldwezelt Grens
+  bus     61    0    61   Putte, Julianastraat - Putte, Moretuslei
+  bus     12    0    12   Roosendaal, Station - Verrebroek, Dorp
+  bus     34   34    34   St. Anna ter Muiden, Havenstraat - Westkapelle, Koekoekstraat
+  bus     28    0    28   Westdorpe, De Platte Kille - Zelzate, Busstation
+  rail     1    0     1   Antwerpen-Centraal - Roosendaal
+  rail    63    0    63   Antwerpen-Centraal - Rotterdam Centraal
+  rail    32   32    32   Breda - Noorderkempen
+  rail     5    0     5   Brussel-Zuid - Rotterdam Centraal
+  rail    38   38    38   Eijsden - Vise
+  rail     0   35    35   Essen - Roosendaal
+== friday: doubtful, 1,600
+  other bus number, kept apart: netherlands 15 (Arriva) Eijsden, Breusterstraat 5:27 > Maastricht, Planetenhof 6:10 | belgium 62 (De Lijn) Maastricht Station perron D 5:52 > Tongeren Station Perron 1 6:26
+  other bus number, kept apart: netherlands 5 (Arriva) Maastricht, Planetenhof 6:50 > Maastricht, Kapittellaan 7:29 | belgium 62 (De Lijn) Tongeren Station Perron 1 6:32 > Maastricht Station perron D 7:12
+  other bus number, kept apart: netherlands 5 (Arriva) Maastricht, Planetenhof 7:50 > Maastricht, Kapittellaan 8:29 | belgium 62 (De Lijn) Tongeren Station Perron 1 7:32 > Maastricht Station perron D 8:12
+  other bus number, kept apart: netherlands 5 (Arriva) Maastricht, Planetenhof 8:50 > Maastricht, Kapittellaan 9:29 | belgium 62 (De Lijn) Tongeren Station Perron 1 8:32 > Maastricht Station perron D 9:15
+  other bus number, kept apart: netherlands 5 (Arriva) Maastricht, Planetenhof 9:50 > Maastricht, Kapittellaan 10:29 | belgium 62 (De Lijn) Tongeren Station Perron 1 9:32 > Maastricht Station perron D 10:15
+  other bus number, kept apart: netherlands 5 (Arriva) Maastricht, Planetenhof 10:50 > Maastricht, Kapittellaan 11:29 | belgium 62 (De Lijn) Tongeren Station Perron 1 10:32 > Maastricht Station perron D 11:15
+  other bus number, kept apart: netherlands 5 (Arriva) Maastricht, Planetenhof 11:50 > Maastricht, Kapittellaan 12:29 | belgium 62 (De Lijn) Tongeren Station Perron 1 11:32 > Maastricht Station perron D 12:15
+  other bus number, kept apart: netherlands 5 (Arriva) Maastricht, Planetenhof 12:50 > Maastricht, Kapittellaan 13:29 | belgium 62 (De Lijn) Tongeren Station Perron 1 12:32 > Maastricht Station perron D 13:15
+  other bus number, kept apart: netherlands 5 (Arriva) Maastricht, Planetenhof 13:50 > Maastricht, Kapittellaan 14:29 | belgium 62 (De Lijn) Tongeren Station Perron 1 13:32 > Maastricht Station perron D 14:15
+  other bus number, kept apart: netherlands 5 (Arriva) Maastricht, Planetenhof 14:50 > Maastricht, Kapittellaan 15:29 | belgium 62 (De Lijn) Tongeren Station Perron 1 14:32 > Maastricht Station perron D 15:15
+  other bus number, kept apart: netherlands 5 (Arriva) Maastricht, Planetenhof 15:50 > Maastricht, Kapittellaan 16:29 | belgium 62 (De Lijn) Tongeren Station Perron 1 15:32 > Maastricht Station perron D 16:14
+  other bus number, kept apart: netherlands 5 (Arriva) Maastricht, Planetenhof 16:50 > Maastricht, Kapittellaan 17:29 | belgium 62 (De Lijn) Tongeren Station Perron 1 16:32 > Maastricht Station perron D 17:14
+  other bus number, kept apart: netherlands 5 (Arriva) Maastricht, Planetenhof 17:50 > Maastricht, Kapittellaan 18:28 | belgium 62 (De Lijn) Tongeren Station Perron 1 17:32 > Maastricht Station perron D 18:12
+  other bus number, kept apart: netherlands 5 (Arriva) Maastricht, Kapittellaan 7:30 > Maastricht, Planetenhof 8:07 | belgium 62 (De Lijn) Maastricht Station perron D 7:47 > Tongeren Station Perron 1 8:26
+  other bus number, kept apart: netherlands 5 (Arriva) Maastricht, Kapittellaan 8:30 > Maastricht, Planetenhof 9:07 | belgium 62 (De Lijn) Maastricht Station perron D 8:46 > Tongeren Station Perron 1 9:26
+  other bus number, kept apart: netherlands 5 (Arriva) Maastricht, Kapittellaan 9:30 > Maastricht, Planetenhof 10:07 | belgium 62 (De Lijn) Maastricht Station perron D 9:46 > Tongeren Station Perron 1 10:26
+  other bus number, kept apart: netherlands 5 (Arriva) Maastricht, Kapittellaan 10:30 > Maastricht, Planetenhof 11:07 | belgium 62 (De Lijn) Maastricht Station perron D 10:46 > Tongeren Station Perron 1 11:26
+  other bus number, kept apart: netherlands 5 (Arriva) Maastricht, Kapittellaan 11:30 > Maastricht, Planetenhof 12:07 | belgium 62 (De Lijn) Maastricht Station perron D 11:46 > Tongeren Station Perron 1 12:26
+  other bus number, kept apart: netherlands 5 (Arriva) Maastricht, Kapittellaan 12:30 > Maastricht, Planetenhof 13:07 | belgium 62 (De Lijn) Maastricht Station perron D 12:46 > Tongeren Station Perron 1 13:26
+  other bus number, kept apart: netherlands 5 (Arriva) Maastricht, Kapittellaan 13:30 > Maastricht, Planetenhof 14:07 | belgium 62 (De Lijn) Maastricht Station perron D 13:46 > Tongeren Station Perron 1 14:26
+  other bus number, kept apart: netherlands 5 (Arriva) Maastricht, Kapittellaan 14:30 > Maastricht, Planetenhof 15:07 | belgium 62 (De Lijn) Maastricht Station perron D 14:46 > Tongeren Station Perron 1 15:26
+  other bus number, kept apart: netherlands 5 (Arriva) Maastricht, Kapittellaan 17:30 > Maastricht, Planetenhof 18:07 | belgium 62 (De Lijn) Maastricht Station perron D 17:47 > Tongeren Station Perron 1 18:26
+  other bus number, kept apart: netherlands 5 (Arriva) Maastricht, Kapittellaan 15:30 > Maastricht, Planetenhof 16:07 | belgium 62 (De Lijn) Maastricht Station perron D 15:44 > Tongeren Station Perron 1 16:26
+  other bus number, kept apart: netherlands 5 (Arriva) Maastricht, Kapittellaan 16:30 > Maastricht, Planetenhof 17:07 | belgium 62 (De Lijn) Maastricht Station perron D 16:44 > Tongeren Station Perron 1 17:26
+  other bus number, kept apart: netherlands 15 (Arriva) Eijsden, Breusterstraat 7:00 > Maastricht, Planetenhof 7:47 | belgium 20a (De Lijn) Maastricht Station perron D 7:27 > Hasselt Station perron 16 8:44
+  other bus number, kept apart: netherlands 15 (Arriva) Eijsden, Breusterstraat 7:30 > Maastricht, Planetenhof 8:17 | belgium 20a (De Lijn) Maastricht Station perron D 7:57 > Hasselt Station perron 16 9:14
+  other bus number, kept apart: netherlands 7 (Arriva) Maastricht, Potteriestraat 18:57 > Maastricht, Forum MECC 19:29 | belgium 62 (De Lijn) Tongeren Station Perron 1 18:32 > Maastricht Station perron D 19:12
+  other bus number, kept apart: netherlands 7 (Arriva) Maastricht, Potteriestraat 19:57 > Maastricht, Forum MECC 20:29 | belgium 62 (De Lijn) Tongeren Station Perron 1 19:32 > Maastricht Station perron D 20:12
+  other bus number, kept apart: netherlands 7 (Arriva) Maastricht, Potteriestraat 20:57 > Maastricht, Forum MECC 21:29 | belgium 62 (De Lijn) Tongeren Station Perron 1 20:32 > Maastricht Station perron D 21:12
+  other bus number, kept apart: netherlands 5 (Arriva) Maastricht, Beemdenplein/Maasveld 18:42 > Maastricht, Planetenhof 19:17 | belgium 20a (De Lijn) Maastricht Station perron D 18:59 > Hasselt Station perron 16 20:08
+  other bus number, kept apart: netherlands 2 (Arriva) Maastricht, Station Maastricht 6:03 > Maastricht, Pergamijndonk 6:27 | belgium 20a (De Lijn) Maastricht Station perron D 6:03 > Hasselt Station perron 16 7:07
+  other bus number, kept apart: netherlands 344 (Bravo (Arriva)) Baarle-Nassau, St. Janstraat 8:31 > Tilburg, Centraal Station 9:14 | belgium 45 (De Lijn) Turnhout Station perron 4 8:05 > Tilburg Centraal Station perron B 9:10
+  other bus number, kept apart: netherlands 344 (Bravo (Arriva)) Baarle-Nassau, St. Janstraat 9:01 > Tilburg, Centraal Station 9:42 | belgium 45 (De Lijn) Turnhout Station perron 4 8:35 > Tilburg Centraal Station perron B 9:39
+  other bus number, kept apart: netherlands 344 (Bravo (Arriva)) Baarle-Nassau, St. Janstraat 10:01 > Tilburg, Centraal Station 10:42 | belgium 45 (De Lijn) Turnhout Station perron 4 9:35 > Tilburg Centraal Station perron B 10:39
+  other bus number, kept apart: netherlands 344 (Bravo (Arriva)) Baarle-Nassau, St. Janstraat 11:01 > Tilburg, Centraal Station 11:42 | belgium 45 (De Lijn) Turnhout Station perron 4 10:35 > Tilburg Centraal Station perron B 11:39
+  other bus number, kept apart: netherlands 344 (Bravo (Arriva)) Baarle-Nassau, St. Janstraat 12:01 > Tilburg, Centraal Station 12:42 | belgium 45 (De Lijn) Turnhout Station perron 4 11:35 > Tilburg Centraal Station perron B 12:39
+  other bus number, kept apart: netherlands 344 (Bravo (Arriva)) Baarle-Nassau, St. Janstraat 14:01 > Tilburg, Centraal Station 14:42 | belgium 45 (De Lijn) Turnhout Station perron 4 13:35 > Tilburg Centraal Station perron B 14:41
+  other bus number, kept apart: netherlands 344 (Bravo (Arriva)) Baarle-Nassau, St. Janstraat 14:31 > Tilburg, Centraal Station 15:12 | belgium 45 (De Lijn) Turnhout Station perron 4 14:05 > Tilburg Centraal Station perron B 15:11
+  other bus number, kept apart: netherlands 344 (Bravo (Arriva)) Baarle-Nassau, St. Janstraat 15:01 > Tilburg, Centraal Station 15:42 | belgium 45 (De Lijn) Turnhout Station perron 4 14:35 > Tilburg Centraal Station perron B 15:41
+  other bus number, kept apart: netherlands 344 (Bravo (Arriva)) Baarle-Nassau, St. Janstraat 15:31 > Tilburg, Centraal Station 16:12 | belgium 45 (De Lijn) Turnhout Station perron 4 15:05 > Tilburg Centraal Station perron B 16:11
+  other bus number, kept apart: netherlands 344 (Bravo (Arriva)) Baarle-Nassau, St. Janstraat 19:01 > Tilburg, Centraal Station 19:37 | belgium 45 (De Lijn) Turnhout Station perron 4 18:35 > Tilburg Centraal Station perron B 19:37
+  other bus number, kept apart: netherlands 272 (Hermes) Lommel, Station 15:47 > Eersel, Busstation Eersel 16:29 | belgium 29 (De Lijn) Hasselt Station perron 10 14:13 > Lommel Soeverein 15:58
+  other bus number, kept apart: netherlands 272 (Hermes) Lommel, Station 16:47 > Eersel, Busstation Eersel 17:29 | belgium 29 (De Lijn) Hasselt Station perron 10 15:08 > Lommel Soeverein 16:57
+  other bus number, kept apart: netherlands 15 (Arriva) Eijsden, Breusterstraat 15:00 > Maastricht, Planetenhof 15:47 | belgium 20a (De Lijn) Maastricht Station perron D 15:27 > Hasselt Station perron 16 16:43
+  other bus number, kept apart: netherlands 15 (Arriva) Eijsden, Breusterstraat 15:30 > Maastricht, Planetenhof 16:17 | belgium 20a (De Lijn) Maastricht Station perron D 15:57 > Hasselt Station perron 16 17:13
+  other bus number, kept apart: netherlands 15 (Arriva) Eijsden, Breusterstraat 16:00 > Maastricht, Planetenhof 16:47 | belgium 20a (De Lijn) Maastricht Station perron D 16:27 > Hasselt Station perron 16 17:43
+  other bus number, kept apart: netherlands 15 (Arriva) Eijsden, Breusterstraat 16:30 > Maastricht, Planetenhof 17:17 | belgium 20a (De Lijn) Maastricht Station perron D 16:57 > Hasselt Station perron 16 18:12
+  other bus number, kept apart: netherlands 13 (Arriva) Kanne, Plaats 17:32 > Maastricht, Station Maastricht 17:55 | belgium 20a (De Lijn) Hasselt Station perron 16 16:35 > Maastricht Station perron D 17:54
+  other bus number, kept apart: netherlands 3 (Arriva) Maastricht, Mgr. Vranckenplein 20:59 > Maastricht, P+R Noord 21:32 | belgium 62 (De Lijn) Tongeren Station Perron 1 20:32 > Maastricht Station perron D 21:12
+  other bus number, kept apart: netherlands 5 (Arriva) Maastricht, Planetenhof 7:00 > Maastricht, Beemdenplein/Maasveld 7:44 | belgium 20a (De Lijn) Hasselt Station perron 16 6:13 > Maastricht Station perron D 7:23
+  other bus number, kept apart: netherlands 5 (Arriva) Maastricht, Planetenhof 9:30 > Maastricht, Beemdenplein/Maasveld 10:14 | belgium 206 (De Lijn) Beverst NMBS Overweg 8:55 > Maastricht Station perron D 9:52
+  other bus number, kept apart: netherlands 5 (Arriva) Maastricht, Planetenhof 17:30 > Maastricht, Beemdenplein/Maasveld 18:14 | belgium 20a (De Lijn) Hasselt Station perron 16 16:35 > Maastricht Station perron D 17:54
+  other bus number, kept apart: netherlands 5 (Arriva) Maastricht, Planetenhof 18:00 > Maastricht, Beemdenplein/Maasveld 18:42 | belgium 20a (De Lijn) Hasselt Station perron 16 17:07 > Maastricht Station perron D 18:24
+  other bus number, kept apart: netherlands 7 (Arriva) Maastricht, Potteriestraat 9:01 > Maastricht, Forum MECC 9:39 | belgium 62 (De Lijn) Tongeren Station Perron 1 8:32 > Maastricht Station perron D 9:15
+  other bus number, kept apart: netherlands 7 (Arriva) Maastricht, Potteriestraat 10:01 > Maastricht, Forum MECC 10:39 | belgium 62 (De Lijn) Tongeren Station Perron 1 9:32 > Maastricht Station perron D 10:15
+  other bus number, kept apart: netherlands 7 (Arriva) Maastricht, Potteriestraat 11:01 > Maastricht, Forum MECC 11:39 | belgium 62 (De Lijn) Tongeren Station Perron 1 10:32 > Maastricht Station perron D 11:15
+  other bus number, kept apart: netherlands 7 (Arriva) Maastricht, Potteriestraat 12:01 > Maastricht, Forum MECC 12:39 | belgium 62 (De Lijn) Tongeren Station Perron 1 11:32 > Maastricht Station perron D 12:15
+  other bus number, kept apart: netherlands 7 (Arriva) Maastricht, Potteriestraat 13:01 > Maastricht, Forum MECC 13:39 | belgium 62 (De Lijn) Tongeren Station Perron 1 12:32 > Maastricht Station perron D 13:15
+  other bus number, kept apart: netherlands 7 (Arriva) Maastricht, Potteriestraat 14:01 > Maastricht, Forum MECC 14:39 | belgium 62 (De Lijn) Tongeren Station Perron 1 13:32 > Maastricht Station perron D 14:15
+  other bus number, kept apart: netherlands 7 (Arriva) Maastricht, Potteriestraat 15:01 > Maastricht, Forum MECC 15:39 | belgium 62 (De Lijn) Tongeren Station Perron 1 14:32 > Maastricht Station perron D 15:15
+== friday: 39 joined trips with 1,387 hops take the place of 39 trips of netherlands and 107 of belgium; 0 hops not covered; places where the joined trip changes station 0; 1,872 bytes
+
+== saturday: trips per border section, both directions (netherlands's feed, belgium's feed, joined)
+  bus     16    0    16   Achel, Achelse kluis - Schaft, Maastrichterweg
+  bus      0   33    33   Arendonk Opvangcentrum - Reusel Grens
+  bus      0   28    28   Baarle-Nassau Frijters - Weelde Grens
+  bus      0   28    28   GEMMENICH Chemin du Duc - GEMMENICH Frontière
+  bus      0   50    50   Goirle Natuurpoort Roovertsche Leij - Poppel Grens
+  bus     40    0    40   Kanne, Statiestraat - Maastricht, Jezuïetenberg
+  bus      6    0     6   Kieldrecht, Kerk - Nieuw Namen, Grens
+  bus      0   10    10   MAASTRICHT Slavante - PETIT-LANAYE Douane
+  bus     15    0    15   Maaseik, Mgr. Koningsstraat - Roosteren, Maaseikerweg
+  bus     15    0    15   Maaseik, Mgr. Koningsstraat - Roosteren, Schettereind
+  bus      0  102   102   Maastricht Brusselseweg Sandersweg - Smeermaas Kruispunt
+  bus      0   29    29   Maastricht Tongerseweg Wolder - Vroenhoven Grens
+  bus      0   50    50   Maastricht, Dousbergweg/Via Regia - Veldwezelt Grens
+  bus     34    0    34   Putte, Julianastraat - Putte, Moretuslei
+  bus      6    0     6   Roosendaal, Station - Verrebroek, Dorp
+  bus     25   25    25   St. Anna ter Muiden, Havenstraat - Westkapelle, Koekoekstraat
+  bus     22    0    22   Westdorpe, De Platte Kille - Zelzate, Busstation
+  rail     1    0     1   Antwerpen-Centraal - Roosendaal
+  rail    53    0    53   Antwerpen-Centraal - Rotterdam Centraal
+  rail    32   32    32   Breda - Noorderkempen
+  rail     3    0     3   Brussel-Zuid - Rotterdam Centraal
+  rail    36   36    36   Eijsden - Vise
+  rail     0   33    33   Essen - Roosendaal
+== saturday: doubtful, 971
+  other bus number, kept apart: netherlands 15 (Arriva) Maastricht, Station Maastricht 8:18 > Maastricht, Planetenhof 8:39 | belgium 62 (De Lijn) Maastricht Station perron D 8:18 > Tongeren Station Perron 1 8:57
+  other bus number, kept apart: netherlands 15 (Arriva) Maastricht, Station Maastricht 9:18 > Maastricht, Planetenhof 9:39 | belgium 62 (De Lijn) Maastricht Station perron D 9:18 > Tongeren Station Perron 1 9:57
+  other bus number, kept apart: netherlands 15 (Arriva) Maastricht, Station Maastricht 10:18 > Maastricht, Planetenhof 10:39 | belgium 62 (De Lijn) Maastricht Station perron D 10:18 > Tongeren Station Perron 1 10:57
+  other bus number, kept apart: netherlands 15 (Arriva) Maastricht, Station Maastricht 11:18 > Maastricht, Planetenhof 11:39 | belgium 62 (De Lijn) Maastricht Station perron D 11:18 > Tongeren Station Perron 1 11:57
+  other bus number, kept apart: netherlands 15 (Arriva) Maastricht, Station Maastricht 12:18 > Maastricht, Planetenhof 12:39 | belgium 62 (De Lijn) Maastricht Station perron D 12:18 > Tongeren Station Perron 1 12:57
+  other bus number, kept apart: netherlands 15 (Arriva) Maastricht, Station Maastricht 13:18 > Maastricht, Planetenhof 13:39 | belgium 62 (De Lijn) Maastricht Station perron D 13:18 > Tongeren Station Perron 1 13:57
+  other bus number, kept apart: netherlands 15 (Arriva) Maastricht, Station Maastricht 14:18 > Maastricht, Planetenhof 14:39 | belgium 62 (De Lijn) Maastricht Station perron D 14:18 > Tongeren Station Perron 1 14:57
+  other bus number, kept apart: netherlands 15 (Arriva) Maastricht, Station Maastricht 15:18 > Maastricht, Planetenhof 15:39 | belgium 62 (De Lijn) Maastricht Station perron D 15:18 > Tongeren Station Perron 1 15:57
+  other bus number, kept apart: netherlands 15 (Arriva) Maastricht, Station Maastricht 16:18 > Maastricht, Planetenhof 16:39 | belgium 62 (De Lijn) Maastricht Station perron D 16:18 > Tongeren Station Perron 1 16:57
+  other bus number, kept apart: netherlands 15 (Arriva) Maastricht, Station Maastricht 17:18 > Maastricht, Planetenhof 17:39 | belgium 62 (De Lijn) Maastricht Station perron D 17:18 > Tongeren Station Perron 1 17:57
+  other bus number, kept apart: netherlands 15 (Arriva) Maastricht, Station Maastricht 18:18 > Maastricht, Planetenhof 18:39 | belgium 62 (De Lijn) Maastricht Station perron D 18:18 > Tongeren Station Perron 1 18:57
+  other bus number, kept apart: netherlands 2 (Arriva) Maastricht, Langendaal/Varensdaal 7:17 > Maastricht, Pergamijndonk 7:58 | belgium 20a (De Lijn) Maastricht Station perron D 7:34 > Hasselt Station perron 16 8:47
+  other bus number, kept apart: netherlands 2 (Arriva) Maastricht, Langendaal/Varensdaal 21:21 > Maastricht, Pergamijndonk 22:02 | belgium 20a (De Lijn) Maastricht Station perron D 21:37 > Hasselt Station perron 16 22:42
+  other bus number, kept apart: netherlands 2 (Arriva) Maastricht, Langendaal/Varensdaal 22:21 > Maastricht, Pergamijndonk 23:02 | belgium 20a (De Lijn) Maastricht Station perron D 22:37 > Hasselt Station perron 16 23:42
+  other bus number, kept apart: netherlands 15 (Arriva) Maastricht, Station Maastricht 10:18 > Maastricht, Planetenhof 10:39 | belgium 20a (De Lijn) Maastricht Station perron D 10:19 > Hasselt Station perron 16 11:32
+  other bus number, kept apart: netherlands 15 (Arriva) Maastricht, Station Maastricht 10:48 > Maastricht, Planetenhof 11:09 | belgium 20a (De Lijn) Maastricht Station perron D 10:49 > Hasselt Station perron 16 12:02
+  other bus number, kept apart: netherlands 15 (Arriva) Maastricht, Station Maastricht 11:18 > Maastricht, Planetenhof 11:39 | belgium 20a (De Lijn) Maastricht Station perron D 11:19 > Hasselt Station perron 16 12:32
+  other bus number, kept apart: netherlands 15 (Arriva) Maastricht, Station Maastricht 11:48 > Maastricht, Planetenhof 12:09 | belgium 20a (De Lijn) Maastricht Station perron D 11:49 > Hasselt Station perron 16 13:02
+  other bus number, kept apart: netherlands 15 (Arriva) Maastricht, Station Maastricht 12:18 > Maastricht, Planetenhof 12:39 | belgium 20a (De Lijn) Maastricht Station perron D 12:19 > Hasselt Station perron 16 13:32
+  other bus number, kept apart: netherlands 15 (Arriva) Maastricht, Station Maastricht 12:48 > Maastricht, Planetenhof 13:09 | belgium 20a (De Lijn) Maastricht Station perron D 12:49 > Hasselt Station perron 16 14:02
+  other bus number, kept apart: netherlands 15 (Arriva) Maastricht, Station Maastricht 13:18 > Maastricht, Planetenhof 13:39 | belgium 20a (De Lijn) Maastricht Station perron D 13:19 > Hasselt Station perron 16 14:32
+  other bus number, kept apart: netherlands 15 (Arriva) Maastricht, Station Maastricht 13:48 > Maastricht, Planetenhof 14:09 | belgium 20a (De Lijn) Maastricht Station perron D 13:49 > Hasselt Station perron 16 15:02
+  other bus number, kept apart: netherlands 15 (Arriva) Maastricht, Station Maastricht 14:18 > Maastricht, Planetenhof 14:39 | belgium 20a (De Lijn) Maastricht Station perron D 14:19 > Hasselt Station perron 16 15:32
+  other bus number, kept apart: netherlands 15 (Arriva) Maastricht, Station Maastricht 14:48 > Maastricht, Planetenhof 15:09 | belgium 20a (De Lijn) Maastricht Station perron D 14:49 > Hasselt Station perron 16 16:02
+  other bus number, kept apart: netherlands 15 (Arriva) Maastricht, Station Maastricht 15:18 > Maastricht, Planetenhof 15:39 | belgium 20a (De Lijn) Maastricht Station perron D 15:19 > Hasselt Station perron 16 16:32
+  other bus number, kept apart: netherlands 15 (Arriva) Maastricht, Station Maastricht 15:48 > Maastricht, Planetenhof 16:09 | belgium 20a (De Lijn) Maastricht Station perron D 15:49 > Hasselt Station perron 16 17:02
+  other bus number, kept apart: netherlands 15 (Arriva) Maastricht, Station Maastricht 16:18 > Maastricht, Planetenhof 16:39 | belgium 20a (De Lijn) Maastricht Station perron D 16:19 > Hasselt Station perron 16 17:32
+  other bus number, kept apart: netherlands 15 (Arriva) Maastricht, Station Maastricht 16:48 > Maastricht, Planetenhof 17:09 | belgium 20a (De Lijn) Maastricht Station perron D 16:49 > Hasselt Station perron 16 18:02
+  other bus number, kept apart: netherlands 15 (Arriva) Maastricht, Station Maastricht 17:18 > Maastricht, Planetenhof 17:39 | belgium 20a (De Lijn) Maastricht Station perron D 17:19 > Hasselt Station perron 16 18:32
+  other bus number, kept apart: netherlands 15 (Arriva) Maastricht, Station Maastricht 17:48 > Maastricht, Planetenhof 18:09 | belgium 20a (De Lijn) Maastricht Station perron D 17:49 > Hasselt Station perron 16 19:02
+  other bus number, kept apart: netherlands 15 (Arriva) Maastricht, Station Maastricht 18:18 > Maastricht, Planetenhof 18:39 | belgium 20a (De Lijn) Maastricht Station perron D 18:19 > Hasselt Station perron 16 19:32
+  other bus number, kept apart: netherlands 15 (Arriva) Maastricht, Station Maastricht 21:38 > Maastricht, Planetenhof 21:56 | belgium 20a (De Lijn) Maastricht Station perron D 21:37 > Hasselt Station perron 16 22:42
+  other bus number, kept apart: netherlands 15 (Arriva) Maastricht, Station Maastricht 22:38 > Maastricht, Planetenhof 22:56 | belgium 20a (De Lijn) Maastricht Station perron D 22:37 > Hasselt Station perron 16 23:42
+  other bus number, kept apart: netherlands 7 (Arriva) Maastricht, Potteriestraat 9:31 > Maastricht, Station Maastricht 9:54 | belgium 62 (De Lijn) Tongeren Station Perron 1 9:03 > Maastricht Station perron D 9:44
+  other bus number, kept apart: netherlands 7 (Arriva) Maastricht, Potteriestraat 10:31 > Maastricht, Station Maastricht 10:54 | belgium 62 (De Lijn) Tongeren Station Perron 1 10:03 > Maastricht Station perron D 10:44
+  other bus number, kept apart: netherlands 7 (Arriva) Maastricht, Potteriestraat 11:31 > Maastricht, Station Maastricht 11:54 | belgium 62 (De Lijn) Tongeren Station Perron 1 11:03 > Maastricht Station perron D 11:44
+  other bus number, kept apart: netherlands 7 (Arriva) Maastricht, Potteriestraat 12:31 > Maastricht, Station Maastricht 12:54 | belgium 62 (De Lijn) Tongeren Station Perron 1 12:03 > Maastricht Station perron D 12:44
+  other bus number, kept apart: netherlands 7 (Arriva) Maastricht, Potteriestraat 13:31 > Maastricht, Station Maastricht 13:54 | belgium 62 (De Lijn) Tongeren Station Perron 1 13:03 > Maastricht Station perron D 13:44
+  other bus number, kept apart: netherlands 7 (Arriva) Maastricht, Potteriestraat 14:31 > Maastricht, Station Maastricht 14:54 | belgium 62 (De Lijn) Tongeren Station Perron 1 14:03 > Maastricht Station perron D 14:44
+  other bus number, kept apart: netherlands 7 (Arriva) Maastricht, Potteriestraat 15:31 > Maastricht, Station Maastricht 15:54 | belgium 62 (De Lijn) Tongeren Station Perron 1 15:03 > Maastricht Station perron D 15:44
+  other bus number, kept apart: netherlands 7 (Arriva) Maastricht, Potteriestraat 16:31 > Maastricht, Station Maastricht 16:54 | belgium 62 (De Lijn) Tongeren Station Perron 1 16:03 > Maastricht Station perron D 16:44
+  other bus number, kept apart: netherlands 7 (Arriva) Maastricht, Potteriestraat 17:31 > Maastricht, Station Maastricht 17:54 | belgium 62 (De Lijn) Tongeren Station Perron 1 17:03 > Maastricht Station perron D 17:44
+  other bus number, kept apart: netherlands 7 (Arriva) Maastricht, Potteriestraat 18:28 > Maastricht, Station Maastricht 18:51 | belgium 62 (De Lijn) Tongeren Station Perron 1 18:03 > Maastricht Station perron D 18:44
+  other bus number, kept apart: netherlands 2 (Arriva) Maastricht, Pergamijndonk 20:02 > Maastricht, Langendaal/Varensdaal 20:43 | belgium 20a (De Lijn) Hasselt Station perron 16 19:15 > Maastricht Station perron D 20:27
+  other bus number, kept apart: netherlands 2 (Arriva) Maastricht, Pergamijndonk 21:02 > Maastricht, Langendaal/Varensdaal 21:43 | belgium 20a (De Lijn) Hasselt Station perron 16 20:15 > Maastricht Station perron D 21:27
+  other bus number, kept apart: netherlands 7 (Arriva) Maastricht, Forum MECC 9:16 > Maastricht, Potteriestraat 10:00 | belgium 63 (De Lijn) Maastricht Station perron D 9:40 > Maaseik Van Eycklaan perron 3 11:09
+  other bus number, kept apart: netherlands 7 (Arriva) Maastricht, Forum MECC 10:16 > Maastricht, Potteriestraat 11:00 | belgium 63 (De Lijn) Maastricht Station perron D 10:40 > Maaseik Van Eycklaan perron 3 12:09
+  other bus number, kept apart: netherlands 7 (Arriva) Maastricht, Forum MECC 11:16 > Maastricht, Potteriestraat 12:00 | belgium 63 (De Lijn) Maastricht Station perron D 11:40 > Maaseik Van Eycklaan perron 3 13:09
+  other bus number, kept apart: netherlands 7 (Arriva) Maastricht, Forum MECC 12:16 > Maastricht, Potteriestraat 13:00 | belgium 63 (De Lijn) Maastricht Station perron D 12:40 > Maaseik Van Eycklaan perron 3 14:09
+  other bus number, kept apart: netherlands 7 (Arriva) Maastricht, Forum MECC 13:16 > Maastricht, Potteriestraat 14:00 | belgium 63 (De Lijn) Maastricht Station perron D 13:40 > Maaseik Van Eycklaan perron 3 15:09
+  other bus number, kept apart: netherlands 7 (Arriva) Maastricht, Forum MECC 14:16 > Maastricht, Potteriestraat 15:00 | belgium 63 (De Lijn) Maastricht Station perron D 14:37 > Maaseik Van Eycklaan perron 3 16:07
+  other bus number, kept apart: netherlands 7 (Arriva) Maastricht, Forum MECC 15:16 > Maastricht, Potteriestraat 16:00 | belgium 63 (De Lijn) Maastricht Station perron D 15:37 > Maaseik Van Eycklaan perron 3 17:07
+  other bus number, kept apart: netherlands 7 (Arriva) Maastricht, Forum MECC 16:16 > Maastricht, Potteriestraat 17:00 | belgium 63 (De Lijn) Maastricht Station perron D 16:37 > Maaseik Van Eycklaan perron 3 18:07
+  other bus number, kept apart: netherlands 7 (Arriva) Maastricht, Forum MECC 17:16 > Maastricht, Potteriestraat 18:00 | belgium 63 (De Lijn) Maastricht Station perron D 17:37 > Maaseik Van Eycklaan perron 3 19:07
+  other bus number, kept apart: netherlands 7 (Arriva) Maastricht, Forum MECC 21:18 > Maastricht, Potteriestraat 21:56 | belgium 20a (De Lijn) Maastricht Station perron D 21:37 > Hasselt Station perron 16 22:42
+  other bus number, kept apart: netherlands 7 (Arriva) Maastricht, Forum MECC 22:18 > Maastricht, Potteriestraat 22:56 | belgium 20a (De Lijn) Maastricht Station perron D 22:37 > Hasselt Station perron 16 23:42
+  other bus number, kept apart: netherlands 7 (Arriva) Maastricht, Station Maastricht 9:08 > Maastricht, Potteriestraat 9:30 | belgium 63 (De Lijn) Maastricht Station perron D 9:10 > Maaseik Van Eycklaan perron 3 10:39
+  other bus number, kept apart: netherlands 7 (Arriva) Maastricht, Station Maastricht 10:08 > Maastricht, Potteriestraat 10:30 | belgium 63 (De Lijn) Maastricht Station perron D 10:10 > Maaseik Van Eycklaan perron 3 11:39
+  other bus number, kept apart: netherlands 7 (Arriva) Maastricht, Station Maastricht 11:08 > Maastricht, Potteriestraat 11:30 | belgium 63 (De Lijn) Maastricht Station perron D 11:10 > Maaseik Van Eycklaan perron 3 12:39
+  other bus number, kept apart: netherlands 7 (Arriva) Maastricht, Station Maastricht 12:08 > Maastricht, Potteriestraat 12:30 | belgium 63 (De Lijn) Maastricht Station perron D 12:10 > Maaseik Van Eycklaan perron 3 13:39
+== saturday: 29 joined trips with 1,030 hops take the place of 29 trips of netherlands and 95 of belgium; 0 hops not covered; places where the joined trip changes station 0; 1,696 bytes
+
+== sunday: trips per border section, both directions (netherlands's feed, belgium's feed, joined)
+  bus      0   31    31   Arendonk Opvangcentrum - Reusel Grens
+  bus      0   28    28   Baarle-Nassau Frijters - Weelde Grens
+  bus      0   15    15   GEMMENICH Chemin du Duc - GEMMENICH Frontière
+  bus      0   32    32   Goirle Natuurpoort Roovertsche Leij - Poppel Grens
+  bus     34    0    34   Kanne, Statiestraat - Maastricht, Jezuïetenberg
+  bus     10    0    10   Kieldrecht, Kerk - Nieuw Namen, Grens
+  bus      0   10    10   MAASTRICHT Slavante - PETIT-LANAYE Douane
+  bus     14    0    14   Maaseik, Mgr. Koningsstraat - Roosteren, Maaseikerweg
+  bus     14    0    14   Maaseik, Mgr. Koningsstraat - Roosteren, Schettereind
+  bus      0   56    56   Maastricht Brusselseweg Sandersweg - Smeermaas Kruispunt
+  bus      0   24    24   Maastricht Tongerseweg Wolder - Vroenhoven Grens
+  bus      0   22    22   Maastricht, Dousbergweg/Via Regia - Veldwezelt Grens
+  bus     32    0    32   Putte, Julianastraat - Putte, Moretuslei
+  bus     10    0    10   Roosendaal, Station - Verrebroek, Dorp
+  bus     25   25    25   St. Anna ter Muiden, Havenstraat - Westkapelle, Koekoekstraat
+  bus     20    0    20   Westdorpe, De Platte Kille - Zelzate, Busstation
+  rail     1    0     1   Antwerpen-Centraal - Roosendaal
+  rail    64    0    64   Antwerpen-Centraal - Rotterdam Centraal
+  rail    32   32    32   Breda - Noorderkempen
+  rail     4    0     4   Brussel-Zuid - Rotterdam Centraal
+  rail    34   34    34   Eijsden - Vise
+  rail     0   33    33   Essen - Roosendaal
+== sunday: doubtful, 543
+  other bus number, kept apart: netherlands 15 (Arriva) Maastricht, Station Maastricht 18:18 > Maastricht, Planetenhof 18:38 | belgium 62 (De Lijn) Maastricht Station perron D 18:18 > Tongeren Station Perron 1 18:58
+  other bus number, kept apart: netherlands 15 (Arriva) Maastricht, Station Maastricht 9:20 > Maastricht, Planetenhof 9:39 | belgium 62 (De Lijn) Maastricht Station perron D 9:18 > Tongeren Station Perron 1 9:58
+  other bus number, kept apart: netherlands 15 (Arriva) Maastricht, Station Maastricht 10:18 > Maastricht, Planetenhof 10:39 | belgium 62 (De Lijn) Maastricht Station perron D 10:18 > Tongeren Station Perron 1 10:58
+  other bus number, kept apart: netherlands 15 (Arriva) Maastricht, Station Maastricht 11:18 > Maastricht, Planetenhof 11:39 | belgium 62 (De Lijn) Maastricht Station perron D 11:18 > Tongeren Station Perron 1 11:58
+  other bus number, kept apart: netherlands 15 (Arriva) Maastricht, Station Maastricht 12:18 > Maastricht, Planetenhof 12:39 | belgium 62 (De Lijn) Maastricht Station perron D 12:18 > Tongeren Station Perron 1 12:58
+  other bus number, kept apart: netherlands 15 (Arriva) Maastricht, Station Maastricht 13:18 > Maastricht, Planetenhof 13:39 | belgium 62 (De Lijn) Maastricht Station perron D 13:18 > Tongeren Station Perron 1 13:58
+  other bus number, kept apart: netherlands 15 (Arriva) Maastricht, Station Maastricht 14:18 > Maastricht, Planetenhof 14:39 | belgium 62 (De Lijn) Maastricht Station perron D 14:18 > Tongeren Station Perron 1 14:58
+  other bus number, kept apart: netherlands 15 (Arriva) Maastricht, Station Maastricht 15:18 > Maastricht, Planetenhof 15:39 | belgium 62 (De Lijn) Maastricht Station perron D 15:18 > Tongeren Station Perron 1 15:58
+  other bus number, kept apart: netherlands 15 (Arriva) Maastricht, Station Maastricht 16:18 > Maastricht, Planetenhof 16:39 | belgium 62 (De Lijn) Maastricht Station perron D 16:18 > Tongeren Station Perron 1 16:58
+  other bus number, kept apart: netherlands 15 (Arriva) Maastricht, Station Maastricht 17:18 > Maastricht, Planetenhof 17:39 | belgium 62 (De Lijn) Maastricht Station perron D 17:18 > Tongeren Station Perron 1 17:58
+  other bus number, kept apart: netherlands 5 (Arriva) Maastricht, Beemdenplein/Maasveld 9:16 > Maastricht, Planetenhof 9:57 | belgium 20a (De Lijn) Maastricht Station perron D 9:37 > Hasselt Station perron 16 10:43
+  other bus number, kept apart: netherlands 5 (Arriva) Maastricht, Beemdenplein/Maasveld 10:16 > Maastricht, Planetenhof 10:57 | belgium 20a (De Lijn) Maastricht Station perron D 10:37 > Hasselt Station perron 16 11:43
+  other bus number, kept apart: netherlands 5 (Arriva) Maastricht, Beemdenplein/Maasveld 11:16 > Maastricht, Planetenhof 11:57 | belgium 20a (De Lijn) Maastricht Station perron D 11:37 > Hasselt Station perron 16 12:43
+  other bus number, kept apart: netherlands 5 (Arriva) Maastricht, Beemdenplein/Maasveld 12:16 > Maastricht, Planetenhof 12:57 | belgium 20a (De Lijn) Maastricht Station perron D 12:37 > Hasselt Station perron 16 13:43
+  other bus number, kept apart: netherlands 5 (Arriva) Maastricht, Beemdenplein/Maasveld 13:16 > Maastricht, Planetenhof 13:57 | belgium 20a (De Lijn) Maastricht Station perron D 13:37 > Hasselt Station perron 16 14:43
+  other bus number, kept apart: netherlands 5 (Arriva) Maastricht, Beemdenplein/Maasveld 14:16 > Maastricht, Planetenhof 14:57 | belgium 20a (De Lijn) Maastricht Station perron D 14:37 > Hasselt Station perron 16 15:43
+  other bus number, kept apart: netherlands 5 (Arriva) Maastricht, Beemdenplein/Maasveld 15:16 > Maastricht, Planetenhof 15:57 | belgium 20a (De Lijn) Maastricht Station perron D 15:37 > Hasselt Station perron 16 16:43
+  other bus number, kept apart: netherlands 5 (Arriva) Maastricht, Beemdenplein/Maasveld 16:16 > Maastricht, Planetenhof 16:57 | belgium 20a (De Lijn) Maastricht Station perron D 16:37 > Hasselt Station perron 16 17:43
+  other bus number, kept apart: netherlands 5 (Arriva) Maastricht, Beemdenplein/Maasveld 17:16 > Maastricht, Planetenhof 17:57 | belgium 20a (De Lijn) Maastricht Station perron D 17:37 > Hasselt Station perron 16 18:43
+  other bus number, kept apart: netherlands 5 (Arriva) Maastricht, Beemdenplein/Maasveld 18:18 > Maastricht, Planetenhof 18:55 | belgium 20a (De Lijn) Maastricht Station perron D 18:37 > Hasselt Station perron 16 19:43
+  other bus number, kept apart: netherlands 2 (Arriva) Maastricht, Langendaal/Varensdaal 18:21 > Maastricht, Pergamijndonk 19:02 | belgium 20a (De Lijn) Maastricht Station perron D 18:37 > Hasselt Station perron 16 19:43
+  other bus number, kept apart: netherlands 2 (Arriva) Maastricht, Langendaal/Varensdaal 19:21 > Maastricht, Pergamijndonk 20:02 | belgium 20a (De Lijn) Maastricht Station perron D 19:37 > Hasselt Station perron 16 20:43
+  other bus number, kept apart: netherlands 15 (Arriva) Maastricht, Station Maastricht 19:38 > Maastricht, Planetenhof 19:56 | belgium 20a (De Lijn) Maastricht Station perron D 19:37 > Hasselt Station perron 16 20:43
+  other bus number, kept apart: netherlands 13 (Arriva) Kanne, Plaats 15:02 > Maastricht, Station Maastricht 15:25 | belgium 20a (De Lijn) Hasselt Station perron 16 14:19 > Maastricht Station perron D 15:24
+  other bus number, kept apart: netherlands 13 (Arriva) Kanne, Plaats 16:02 > Maastricht, Station Maastricht 16:25 | belgium 20a (De Lijn) Hasselt Station perron 16 15:19 > Maastricht Station perron D 16:24
+  other bus number, kept apart: netherlands 13 (Arriva) Kanne, Plaats 17:02 > Maastricht, Station Maastricht 17:25 | belgium 20a (De Lijn) Hasselt Station perron 16 16:19 > Maastricht Station perron D 17:24
+  other bus number, kept apart: netherlands 5 (Arriva) Maastricht, Planetenhof 11:00 > Maastricht, Beemdenplein/Maasveld 11:44 | belgium 20a (De Lijn) Hasselt Station perron 16 10:19 > Maastricht Station perron D 11:24
+  other bus number, kept apart: netherlands 5 (Arriva) Maastricht, Planetenhof 12:00 > Maastricht, Beemdenplein/Maasveld 12:44 | belgium 20a (De Lijn) Hasselt Station perron 16 11:19 > Maastricht Station perron D 12:24
+  other bus number, kept apart: netherlands 5 (Arriva) Maastricht, Planetenhof 13:00 > Maastricht, Beemdenplein/Maasveld 13:44 | belgium 20a (De Lijn) Hasselt Station perron 16 12:19 > Maastricht Station perron D 13:24
+  other bus number, kept apart: netherlands 5 (Arriva) Maastricht, Planetenhof 14:00 > Maastricht, Beemdenplein/Maasveld 14:44 | belgium 20a (De Lijn) Hasselt Station perron 16 13:19 > Maastricht Station perron D 14:24
+  other bus number, kept apart: netherlands 5 (Arriva) Maastricht, Planetenhof 15:00 > Maastricht, Beemdenplein/Maasveld 15:44 | belgium 20a (De Lijn) Hasselt Station perron 16 14:19 > Maastricht Station perron D 15:24
+  other bus number, kept apart: netherlands 5 (Arriva) Maastricht, Planetenhof 16:00 > Maastricht, Beemdenplein/Maasveld 16:44 | belgium 20a (De Lijn) Hasselt Station perron 16 15:19 > Maastricht Station perron D 16:24
+  other bus number, kept apart: netherlands 5 (Arriva) Maastricht, Planetenhof 17:00 > Maastricht, Beemdenplein/Maasveld 17:44 | belgium 20a (De Lijn) Hasselt Station perron 16 16:19 > Maastricht Station perron D 17:24
+  other bus number, kept apart: netherlands 5 (Arriva) Maastricht, Planetenhof 18:00 > Maastricht, Beemdenplein/Maasveld 18:42 | belgium 20a (De Lijn) Hasselt Station perron 16 17:19 > Maastricht Station perron D 18:24
+  other bus number, kept apart: netherlands 13 (Arriva) Maastricht, Station Maastricht 14:37 > Kanne, Plaats 15:01 | belgium 20a (De Lijn) Maastricht Station perron D 14:37 > Hasselt Station perron 16 15:43
+  other bus number, kept apart: netherlands 13 (Arriva) Maastricht, Station Maastricht 15:37 > Kanne, Plaats 16:01 | belgium 20a (De Lijn) Maastricht Station perron D 15:37 > Hasselt Station perron 16 16:43
+  other bus number, kept apart: netherlands 13 (Arriva) Maastricht, Station Maastricht 16:37 > Kanne, Plaats 17:01 | belgium 20a (De Lijn) Maastricht Station perron D 16:37 > Hasselt Station perron 16 17:43
+  other bus number, kept apart: netherlands 2 (Arriva) Maastricht, Pergamijndonk 11:01 > Maastricht, Langendaal/Varensdaal 11:43 | belgium 20a (De Lijn) Hasselt Station perron 16 10:19 > Maastricht Station perron D 11:24
+  other bus number, kept apart: netherlands 2 (Arriva) Maastricht, Pergamijndonk 12:01 > Maastricht, Langendaal/Varensdaal 12:43 | belgium 20a (De Lijn) Hasselt Station perron 16 11:19 > Maastricht Station perron D 12:24
+  other bus number, kept apart: netherlands 2 (Arriva) Maastricht, Pergamijndonk 13:01 > Maastricht, Langendaal/Varensdaal 13:43 | belgium 20a (De Lijn) Hasselt Station perron 16 12:19 > Maastricht Station perron D 13:24
+  other bus number, kept apart: netherlands 2 (Arriva) Maastricht, Pergamijndonk 14:01 > Maastricht, Langendaal/Varensdaal 14:43 | belgium 20a (De Lijn) Hasselt Station perron 16 13:19 > Maastricht Station perron D 14:24
+  other bus number, kept apart: netherlands 2 (Arriva) Maastricht, Pergamijndonk 15:01 > Maastricht, Langendaal/Varensdaal 15:43 | belgium 20a (De Lijn) Hasselt Station perron 16 14:19 > Maastricht Station perron D 15:24
+  other bus number, kept apart: netherlands 2 (Arriva) Maastricht, Pergamijndonk 16:01 > Maastricht, Langendaal/Varensdaal 16:43 | belgium 20a (De Lijn) Hasselt Station perron 16 15:19 > Maastricht Station perron D 16:24
+  other bus number, kept apart: netherlands 2 (Arriva) Maastricht, Pergamijndonk 17:01 > Maastricht, Langendaal/Varensdaal 17:43 | belgium 20a (De Lijn) Hasselt Station perron 16 16:19 > Maastricht Station perron D 17:24
+  other bus number, kept apart: netherlands 2 (Arriva) Maastricht, Pergamijndonk 19:02 > Maastricht, Langendaal/Varensdaal 19:43 | belgium 20a (De Lijn) Hasselt Station perron 16 18:19 > Maastricht Station perron D 19:24
+  other bus number, kept apart: netherlands 2 (Arriva) Maastricht, Pergamijndonk 20:02 > Maastricht, Langendaal/Varensdaal 20:43 | belgium 20a (De Lijn) Hasselt Station perron 16 19:19 > Maastricht Station perron D 20:24
+  other bus number, kept apart: netherlands 2 (Arriva) Maastricht, Pergamijndonk 21:02 > Maastricht, Langendaal/Varensdaal 21:43 | belgium 20a (De Lijn) Hasselt Station perron 16 20:19 > Maastricht Station perron D 21:24
+  other bus number, kept apart: netherlands 7 (Arriva) Maastricht, Forum MECC 9:16 > Maastricht, Potteriestraat 10:00 | belgium 20a (De Lijn) Maastricht Station perron D 9:37 > Hasselt Station perron 16 10:43
+  other bus number, kept apart: netherlands 7 (Arriva) Maastricht, Forum MECC 10:16 > Maastricht, Potteriestraat 11:00 | belgium 20a (De Lijn) Maastricht Station perron D 10:37 > Hasselt Station perron 16 11:43
+  other bus number, kept apart: netherlands 7 (Arriva) Maastricht, Forum MECC 11:16 > Maastricht, Potteriestraat 12:00 | belgium 20a (De Lijn) Maastricht Station perron D 11:37 > Hasselt Station perron 16 12:43
+  other bus number, kept apart: netherlands 7 (Arriva) Maastricht, Forum MECC 12:16 > Maastricht, Potteriestraat 13:00 | belgium 20a (De Lijn) Maastricht Station perron D 12:37 > Hasselt Station perron 16 13:43
+  other bus number, kept apart: netherlands 7 (Arriva) Maastricht, Forum MECC 13:16 > Maastricht, Potteriestraat 14:00 | belgium 20a (De Lijn) Maastricht Station perron D 13:37 > Hasselt Station perron 16 14:43
+  other bus number, kept apart: netherlands 7 (Arriva) Maastricht, Forum MECC 14:16 > Maastricht, Potteriestraat 15:00 | belgium 20a (De Lijn) Maastricht Station perron D 14:37 > Hasselt Station perron 16 15:43
+  other bus number, kept apart: netherlands 7 (Arriva) Maastricht, Forum MECC 15:16 > Maastricht, Potteriestraat 16:00 | belgium 20a (De Lijn) Maastricht Station perron D 15:37 > Hasselt Station perron 16 16:43
+  other bus number, kept apart: netherlands 7 (Arriva) Maastricht, Forum MECC 16:16 > Maastricht, Potteriestraat 17:00 | belgium 20a (De Lijn) Maastricht Station perron D 16:37 > Hasselt Station perron 16 17:43
+  other bus number, kept apart: netherlands 7 (Arriva) Maastricht, Forum MECC 17:16 > Maastricht, Potteriestraat 18:00 | belgium 20a (De Lijn) Maastricht Station perron D 17:37 > Hasselt Station perron 16 18:43
+  other bus number, kept apart: netherlands 7 (Arriva) Maastricht, Forum MECC 18:18 > Maastricht, Potteriestraat 18:56 | belgium 20a (De Lijn) Maastricht Station perron D 18:37 > Hasselt Station perron 16 19:43
+  other bus number, kept apart: netherlands 7 (Arriva) Maastricht, Forum MECC 19:18 > Maastricht, Potteriestraat 19:56 | belgium 20a (De Lijn) Maastricht Station perron D 19:37 > Hasselt Station perron 16 20:43
+  other bus number, kept apart: netherlands 2 (Arriva) Maastricht, Pergamijndonk 18:02 > Maastricht, Langendaal/Varensdaal 18:44 | belgium 20a (De Lijn) Hasselt Station perron 16 17:19 > Maastricht Station perron D 18:24
+  one of them begins or ends here in both feeds, kept apart: netherlands EuroCity (NS International) Brussel-Zuid 7:44 > Rotterdam Centraal 9:49 | belgium S3 (NMBS/SNCB) Denderleeuw 6:23 > Bruxelles-Nord / Brussel-Noord 7:52
+== sunday: 28 joined trips with 983 hops take the place of 28 trips of netherlands and 91 of belgium; 0 hops not covered; places where the joined trip changes station 0; 1,712 bytes
