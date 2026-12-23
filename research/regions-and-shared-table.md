@@ -48,6 +48,15 @@ This covers all starts, all hours, all targets and both directions of the map, b
 | Saturday | 149,833 | 0.71% | 0.11 MB | 0 of 118.0 million | 5.5 min |
 | Sunday | 123,230 | 0.77% | 0.09 MB | 0 of 140.2 million | 8.5 min |
 
+| D-Ticket only | rides in the table | of all rides | marks file, packed | differences from the full search |
+|---|---|---|---|---|
+| Weekday | 162,622 | 0.48% | 0.15 MB | 0 of 68.8 million |
+| Friday | 160,114 | 0.47% | 0.15 MB | 0 of 62.0 million |
+| Saturday | 99,869 | 0.47% | 0.08 MB | 0 of 50.7 million |
+| Sunday | 77,918 | 0.48% | 0.06 MB | 0 of 59.0 million |
+
+Eight stations drawn at random, weekday, all connections: 0 differences in 40.2 million values.
+
 Differences: station-hours that are slower or faster, compared at every station and hour, to and from: Zittau, Emmerich, Aachen, Flensburg, Monschau, Tønder,
 Frankfurt, Prague, Stockholm, Kiruna. On the weekday also six stops at Weil near Basel (107.9 million values, no difference).
 For comparison, sampling by the timetable session on an earlier state with 14 countries: about 2.45% of the rides, 0.038% of the station-hours too slow, at Zittau 0.26%.
@@ -56,6 +65,9 @@ Time: one run each on 4 cores, partly with the comparison running beside it, so 
 
 **Longer walks.** Walks must not cross a cut. With 800 m in a straight line between all stations in use, 3,406 pairs would. If each group of stations joined by walks
 moves as a whole to the region with most of its rides, 2,069 stations move and the crossing rides rise from 0.135% to 0.147%; the largest group has 11,042 stations.
+
+**Memory.** With rides and arrivals on disk and one region at a time, the weekday with 17 countries (the largest case) takes at most 1.4 GB of its own memory (2.9 GB with file
+pages) and 5.9 GB on disk. About 1 GB of it is a fixed working area. For 25 countries this suggests well under 8 GB; that is an estimate, not a run.
 
 **Not known:** how far the table is from the smallest possible one, and the times on a quiet machine.
 

@@ -6,8 +6,8 @@ times as the search over everything. It uses no sample journeys. The method, why
     trials/regions/shared_table.sh <dump folder> <region file> <output folder> [weekday friday saturday sunday] [all|ticket|both]
 
 - Needs g++ and a processor with AVX-512 (BW). It uses all cores.
-- Memory: rides and arrivals lie on disk, one region is worked on at a time. Measured on a Saturday with 17 countries: at most 1.3 GB of its own (2.1 GB with
-  file pages, which the system can take back at any time) and about 3 GB on disk beside the output while it runs.
+- Memory: rides and arrivals lie on disk, one region is worked on at a time. Measured on a weekday with 17 countries: at most 1.4 GB of its own (2.9 GB with
+  file pages, which the system can take back at any time) and about 6 GB on disk beside the output while it runs.
 - Needs regions without walks between them, and stops otherwise.
 - `check.c` compares the stages with the full search (rules and profiles of `engine/engine.c`) at every station and hour, in both directions. It reads the file written by `export.cpp`.
 
@@ -20,4 +20,4 @@ times as the search over everything. It uses no sample journeys. The method, why
 | `choose.cpp` | for these links the rides, as few new ones as possible; goes on until it has seen every link work with the rides of the table alone |
 | `export.cpp`, `check.c` | the comparison |
 
-`marks-17-countries/`: results for the 17 countries and the cut `regions-weekday-17-countries.bin` of `prototype/always-on`, packed with zlib. All connections: complete and compared.
+`marks-17-countries/`: results for the 17 countries and the cut `regions-weekday-17-countries.bin` of `prototype/always-on`, packed with zlib. All connections and D-Ticket only (`-ticket`): complete and compared.
