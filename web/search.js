@@ -57,7 +57,7 @@ async function joinedStations(manifest, countries, canonical) {
   const home = await stationsOfFile(manifest.stations.file.file);
   if (!countries) return home;
   const lists = [home];
-  for (const part of countries.parts) lists.push(await stationsOfFile(part.stations.file));
+  for (const feed of countries.feeds) lists.push(await stationsOfFile(feed.stations.file));
   const joined = { count: countries.stationCount, simplifiedNames: null, canonical };
   for (const name of ["latitudeE7", "longitudeE7", "trainStation"]) { joined[name] = new home[name].constructor(joined.count); let first = 0; for (const list of lists) { joined[name].set(list[name], first); first += list.count; } }
   joined.nameOf = (station) => { let list = 0; while (station >= lists[list].count) station -= lists[list++].count; return lists[list].nameOf(station); };

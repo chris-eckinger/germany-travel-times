@@ -5,7 +5,9 @@ Usage, from the repository folder:   python3 -I package_countries.py [--site-fol
 Copies each country's files (data/<country>/built, data/<country>/tiles; country-data/<country> when the country was built elsewhere) and those of its links (data/<country>/link-<neighbour>)
 into site/data/countries/ under names with a content hash, and writes site/countries.json. manifest.json stays as it is, so
 Germany's results and ready-made lists stay valid whatever happens here. The page lists the countries by name. A country
-without a link folder stands alone: the page says that it is not connected yet. Stops if a link was built for other German files than the ones in site/manifest.json.
+without a link folder stands alone: the page says that it is not connected yet. The additional sets a country's entry in the
+repository's countries.json names ("additional_sets": timetables under a licence that may not be mixed with the others,
+TECHNICAL-NOTES.md 14.8) come from its folder set-<key>; taking a name out of that list and packaging again takes the set, and nothing else, off the site. Stops if a link was built for other German files than the ones in site/manifest.json.
 """
 import glob
 import gzip
@@ -84,6 +86,40 @@ def outline_of(folder):
     return area, outline
 
 
+def package_set(folder, key, country, tile_counts, tile_hashes, publish):
+    """One additional set beside a country, as an entry of "sets" in site/countries.json. publish(path, name) copies a file into the site."""
+    described = json.load(open(f"{folder}/set.json", encoding="utf-8"))
+    if (described["key"], described["country"]) != (key, country):
+        sys.exit(f"STOPPED: {folder} holds the set {described['key']} of {described['country']}, not {key} of {country}.")
+    if described["built_for"] != tile_hashes:
+        sys.exit(f"STOPPED: {folder} was built for other tiles of {country} than the ones being packaged. Its walks have to be built again.")
+    for source in described["sources"]:
+        if any(not source.get(field) for field in ("publisher", "url", "licence", "licence_url", "notice")):
+            sys.exit(f"STOPPED: a source of {folder} lacks its publisher, address, licence or notice.")
+    stop_count = read_container(f"{folder}/stations.bin")[0]["station_count"]
+    files = {"stations": {"count": stop_count, "file": publish(f"{folder}/stations.bin", f"set-{key}-stations")}, "days": {}, "walks": {}}
+    for kind in KINDS:
+        path = f"{folder}/service-day-{kind}.bin"
+        day, streams = read_container(path)
+        marks = np.bincount(streams["trip_source"], minlength=len(described["sources"]))
+        if len(streams["trip_source"]) != day["trip_count"] or len(marks) != len(described["sources"]) or day["station_count"] != stop_count:
+            sys.exit(f"STOPPED: {path} does not fit the sources or stops of its set.")
+        print(f"{key}, {kind}: " + ", ".join(f"{count:,} trips of {source['publisher']}" for count, source in zip(marks, described["sources"])))
+        files["days"][kind] = {"date": day["service_date"], "trips": day["trip_count"], "hops": day["hop_count"], "file": publish(path, f"set-{key}-{kind}")}
+    for size, count in tile_counts.items():
+        _, streams = read_container(f"{folder}/walks-{size}.bin")
+        tiles, offsets, stops, seconds = (streams[name] for name in ("tiles", "access_offsets", "access_stations", "access_seconds"))
+        if len(offsets) != len(tiles) + 1 or offsets[-1] != len(stops) or len(stops) != len(seconds) or (len(tiles) and (tiles[-1] >= count or (np.diff(tiles.astype(np.int64)) <= 0).any())) or (len(stops) and (stops.min() < 0 or stops.max() >= stop_count or seconds.max() >= LONGEST_WALK_IN_FILES)):
+            sys.exit(f"STOPPED: {folder}/walks-{size}.bin does not fit the tiles or stops.")
+        files["walks"][size] = publish(f"{folder}/walks-{size}.bin", f"set-{key}-walks-{size}")
+    if os.path.exists(f"{folder}/footpaths.bin"):
+        files["footpaths"] = {"file": publish(f"{folder}/footpaths.bin", f"set-{key}-footpaths")}
+    days = sum(day["file"]["bytes"] for day in files["days"].values()) + files["stations"]["file"]["bytes"] + (files["footpaths"]["file"]["bytes"] if "footpaths" in files else 0)
+    size = {"coarse": days + files["walks"]["coarse"]["bytes"], "fine": days + sum(file["bytes"] for file in files["walks"].values())}
+    print(f"{key}, additional set of {country}: {size['fine'] / 1e6:.1f} MB with the fine tiles, {size['coarse'] / 1e6:.1f} MB with the coarse ones")
+    return {"key": key, "country": country, "name": described["name"], "version": version_of(files), "sources": described["sources"], "walks_source": described["walks_source"], "notes": described["notes"], "download_bytes": size, **files}
+
+
 def main():
     arguments = sys.argv[1:]
     site_folder = os.path.join(REPOSITORY, "site")
@@ -107,7 +143,7 @@ def main():
             return described["bytes"] if "file" in described and "bytes" in described else sum(bytes_in(value) for value in described.values())
         return sum(bytes_in(value) for value in described) if isinstance(described, list) else 0
 
-    countries, links = {}, []
+    countries, links, sets = {}, [], []
     for country in arguments:
         settings, folder = country_settings(country), folder_of(country)
         header, _ = read_container(f"{folder}/built/stations.bin")
@@ -142,6 +178,9 @@ def main():
         countries[country] = {"name": settings["name"], "version": version_of(files), "time_zone": settings["time_zone"], "search_code": settings["search_code"],
                               "bounds": [round(value, 3) for value in area.bounds], "outline": outline_file, "residents": tiles["counts"]["residents"],
                               "timetable": settings["timetable"], "residents_source": RESIDENTS_SOURCE, "notes": settings["notes"], **files}
+        for key in settings.get("additional_sets", []):
+            sets.append(package_set(f"{folder}/set-{key}", key, country, {size: files["tiles"][size]["tiles"] for size in ("coarse", "split")},
+                                    {size: [content_hash(f"{folder}/tiles/{part['file']}") for part in tiles["groups"][size]["parts"]] for size in ("coarse", "split")}, publish))
         for neighbour in settings["links"]:
             if neighbour != "germany" and neighbour not in arguments:
                 continue
@@ -186,10 +225,10 @@ def main():
         days = {kind: {**publish(f"{folder}group-{kind}.bin", f"group-{name}-{kind}"), "trips": read_container(f"{folder}group-{kind}.bin")[0]["trip_count"]} for kind in KINDS}
         groups.append({"countries": described["countries"], "sources": described["sources"], "built_for": built_for.get("germany"), "version": version_of(days), "days": days})
     for kind in KINDS:
-        trips = manifest["days"][kind]["trips"] + sum(country["days"][kind]["trips"] for country in countries.values()) + sum(joined["days"][kind]["trips"] for joined in links + groups)
+        trips = manifest["days"][kind]["trips"] + sum(country["days"][kind]["trips"] for country in countries.values()) + sum(joined["days"][kind]["trips"] for joined in links + groups + sets)
         print(f"{kind}: {trips:,} trips with every country on, {trips / ENGINE_TRIP_LIMIT:.1%} of what the engine holds" + (" - NOT ALL COUNTRIES CAN BE ON TOGETHER" if trips > ENGINE_TRIP_LIMIT else ""))
     with open(os.path.join(site_folder, "countries.json"), "w", encoding="utf-8") as handle:
-        json.dump({"format": 1, "countries": countries, "links": links, "groups": groups}, handle, ensure_ascii=False, separators=(",", ":"))
+        json.dump({"format": 1, "countries": countries, "links": links, "groups": groups, **({"sets": sets} if sets else {})}, handle, ensure_ascii=False, separators=(",", ":"))
     total = sum(os.path.getsize(path) for path in glob.glob(os.path.join(site_folder, "**"), recursive=True) if os.path.isfile(path))
     print(f"countries.json {os.path.getsize(os.path.join(site_folder, 'countries.json')):,} bytes; the site is now {total / 1e6:.1f} MB")
 
