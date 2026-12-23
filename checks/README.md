@@ -34,6 +34,7 @@ sh engine/build.sh
 | `node checks/refine_tiles.mjs` | A country gets its small tiles while the page runs: with a made-up engine, every tile keeps its value until the new ones are there, then everything is as if begun with the small tiles; nothing is calculated twice; kept results name the kind of tiles | 1 s |
 | `python3 -I checks/countries_doubles.py <kind of day> <country> …` | Trains and buses that are still there twice with these countries on, from the packaged files; read what it lists | about 1 minute |
 | `python3 -I checks/countries_lost.py <country> <country> …` | No ride inside a country may get lost or slower because its trip was joined with, or replaced by, one of another file. For every link and every group, before publishing | 1-3 minutes |
+| `python3 -I checks/countries_near_stops.py <site folder> [<countries>] [all]` | Two stops of two countries' files at most 150 m apart between which one cannot change, neither one station nor joined by a walk, and no file has judged the way. Narvik was cut in two like that and no other check saw it. Reads the packaged site. After every new link; the published page of 23 December 2026 has 79 such pairs, 60 of them German coach stops in French towns | 3 seconds |
 | `python3 -I checks/countries_walks.py <first> <second>` | No walk across a border is shorter than the straight line | seconds |
 | `python3 -I checks/countries_ticket_lines.py <country> …` | The lines of a country's own files that count for the Deutschlandticket on at least one ride. No long-distance train may be among them; read it for every new country | seconds |
 | `python3 -I checks/countries_through.py <kind of day> <from> <to> <country> …` | The trains between two places (patterns of station names) without a change, each with its whole run and where it comes from | about 1 minute |
@@ -55,6 +56,7 @@ sh engine/build.sh
 | `node checks/site/slower_tiles.js <countries> <latitude> <longitude> …` | No tile of any country on the map gets slower when another country is switched on: against the country of the starting place alone and against all but one of the countries, for each starting place given, in Germany or in any of the countries; areas accepted by name stand in the file and in `DECISIONS.md` | 1-2 minutes a place |
 | `node checks/site/set_places_check.js` | Paris and Lyon as places: no tile slower with the additional set than without it, and times inside the cities and to Germany plausible (`KIND`, `DIRECTION`) | 2 minutes |
 | `node checks/site/phone_warning_check.js <site> [<country> [<small country>]]` | A phone is asked before France (or another country named) is switched on, by the box and by a link; the visitor's own choice stays | 1 minute |
+| `node checks/countries_slower.mjs <site folder> <kind of day> <country>:<station> <countries before> <countries after> [same-changes]` | Why a tile got slower: every station from which a place is reached later once a country is on, the nearest first. With `same-changes`, only what trips and walks cause | half a minute |
 
 The starter's own regression check stays as it is: `cd starter && node checks/engine_regression.mjs`.
 
