@@ -175,6 +175,8 @@ After a new timetable feed, repeat steps 2 to 5 (the station numbers change). Af
 | `package_tables.py` | Containers and manifest. Uses `prep/container.py`. |
 | `read_tables.py` | Reads the plain files into numpy arrays. |
 | `check_tables.py` | Checks the tables against their rules (per kind of day, or one list for all days, as `summary.json` says) and prints the detour measurements. |
+| `check_sea_walks.py` | Finds walks over the sea in packed tiles; needs the path map of the whole country. |
+| `harbour_walks.py` | On finished footpaths: ship stops without a change to a stop on land get the walk to the nearest ones, up to 3 km. |
 | `check_against_plain_search.py` | Recomputes random access lists with an independent plain Python search. |
 | `run_measured.py` | Runs a command and prints wall time and peak memory. |
 

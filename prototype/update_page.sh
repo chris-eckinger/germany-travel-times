@@ -12,9 +12,9 @@ git -C "$checkout" fetch -q origin "$branch"; head=$(git -C "$checkout" rev-pars
 [ -z "$(git -C "$checkout" status --porcelain)" ] || { echo "The checkout has changes"; exit 1; }
 [ "$head" = "$(git -C "$checkout" rev-parse "origin/$branch")" ] || { echo "The checkout is not the published state"; exit 1; }
 unpack() { rm -rf "${work:?}/$3"; mkdir "$work/$3"; git -C "$checkout" archive "$1" "$2" | tar x -C "$work/$3"; }
-publish() {   # <folder>: only page/ and index.html are taken over
-  rm -rf "${checkout:?}/docs/page"; cp -al "$1/page" "$checkout/docs/page"; cp --remove-destination "$1/index.html" "$checkout/docs/index.html"
-  git -C "$checkout" add -A docs/page docs/index.html; diff -rq "$checkout/docs" "$1"
+publish() {   # <folder>: only page/, index.html and legal-notice.html are taken over
+  rm -rf "${checkout:?}/docs/page"; cp -al "$1/page" "$checkout/docs/page"; cp --remove-destination "$1/index.html" "$checkout/docs/index.html"; cp --remove-destination "$1/legal-notice.html" "$checkout/docs/legal-notice.html"
+  git -C "$checkout" add -A docs/page docs/index.html docs/legal-notice.html; diff -rq "$checkout/docs" "$1"
   git -C "$checkout" commit -qm "$2" -m "Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>"; git -C "$checkout" push -q origin "HEAD:$branch"
   echo "pushed $(git -C "$checkout" rev-parse --short HEAD) $(date -u +%T) UTC"
 }

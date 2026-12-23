@@ -11,7 +11,7 @@ trial/ leads to the root; its other files stay until the next publish, for those
 Every later update of the new page (prototype/update_page.sh does all of it):
     launch.py --update <published folder> <folder of pack_trial.py> <target folder>
     launch.py --return <published folder> <earlier published folder> <target folder>      the way back to an earlier state of the new page
-Only page/ and index.html change. Scripts get names with the stamp, and the files of the version before stay for one more update, so that a page
+Only page/ and index.html change, and Germany's line in legal-notice.html when the German timetable is a new one (see MVV below). Scripts get names with the stamp, and the files of the version before stay for one more update, so that a page
 that is open during the switch goes on with its own. Whether the page has "D-Ticket only" is read from its settings (TICKET_PAGE)."""
 import hashlib, json, os, pathlib, re, shutil, sys
 
@@ -113,6 +113,17 @@ for name, text in scripts.items():
     name = name if name == "main.js" else name.replace(".js", own + ".js"); write(f"{PAGE}/{name}", text); files.append(name)
 if update: write(f"{PAGE}/files.json", json.dumps(sorted([*files, "files.json"])))
 
+# Every German timetable after this one holds bus lines from the MVV's own file, whose licence (CC BY) asks for the credit: no update without it.
+WITHOUT_MVV, MVV = "1780ae8d1e00411e57e6db39812dbaf23004f5d4981b5ac147f1b5b93a0e0933", "Münchner Verkehrs- und Tarifverbund GmbH (MVV)"
+allowed = {"index.html"}
+if update and json.loads((packed / "manifest.json").read_text())["stations"]["identifier"] != WITHOUT_MVV:
+    if MVV not in scripts["mapview.js"]: sys.exit("The German timetable is a new one, but the page does not credit the MVV: GERMAN_CREDITS in mapview.js needs the text of web/mapview.js")
+    line = r"<li><b>Germany</b>[^\n]*"
+    ours = re.search(line, (pathlib.Path(__file__).resolve().parent.parent / "web/legal-notice.html").read_text())
+    if not ours or MVV not in ours[0]: sys.exit("web/legal-notice.html does not credit the MVV")
+    write("legal-notice.html", replaced((published / "legal-notice.html").read_text(), line, lambda found: ours[0], 1)); allowed.add("legal-notice.html")
+    print("new German timetable, the MVV is credited on the map and in the legal notice")
+
 ticketPage = re.search(r'TICKET_PAGE = "([^"]*)"', scripts["settings.js"])
 if not ticketPage: sys.exit("The page has changed: TICKET_PAGE")
 isMissing = bool(ticketPage[1])                    # "D-Ticket only" is still on the previous version alone
@@ -144,7 +155,7 @@ body:has(#ticketNote:not([hidden])) #classicNote { display: none; }
 </style>
 </head>""", 1)
 write("index.html", front); print("stamp", stamp, "without" if isMissing else "with", "D-Ticket only")
-if update: finish({"index.html"}); sys.exit()
+if update: finish(allowed); sys.exit()
 
 write("trial/index.html", f"""<!doctype html>
 <html lang="en">

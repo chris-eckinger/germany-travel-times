@@ -15,7 +15,8 @@ Without <output folder> only the table of lines is printed: what the association
  4. Places and times. The rules of wrong_places.py: trips on demand that list a whole area get times that can be driven, and so do single impossible rides.
 
 The country's own file can be read too, for a place that has no other way out on our day: "prefix": "", "lines": [...], "through": [<station ids>] and the date
-of the nearest ordinary day; its stations are ours by their id.
+of the nearest ordinary day; its stations are ours by their id. The same for a line whose way back has ended in the file while the way there goes on:
+its lines in "lines" and "take", the nearest day of the same kind on which both ways run, and in "not_from" the names of the stops where the way there begins.
 
 Settings: {"prefix": "mvv", "districts": [...], "dates": {"weekday": "20270113", ...}, "take": ["line/operator"], "leave": ["line/operator"], "lines": [...],
 "stations": {"<stop of the file>": "<station id of ours>"}}; a kind of day without a date stays as it is. Station ids of new stations are "<prefix>:<stop>", trip ids "<prefix>:<trip>".
@@ -63,7 +64,8 @@ chosen |= set(settings.get("lines", []))
 unknown = [line for name in ("take", "leave", "lines") for line in settings.get(name, []) if line not in share]
 assert not unknown, f"lines named in the settings but not in the file: {unknown}"
 through = set(settings.get("through", []))
-fresh = {trip: calls[trip] for trip in calls if line_of[trip] in chosen and (not through or any(parent[visit[0]] in through for visit in calls[trip]))}
+not_from = set(settings.get("not_from", []))
+fresh = {trip: calls[trip] for trip in calls if line_of[trip] in chosen and (not through or any(parent[visit[0]] in through for visit in calls[trip])) and stops[calls[trip][0][0]][0] not in not_from}
 
 # 2. doubles, day by day
 metres = np.array([111195.0, 111195.0 * np.cos(np.radians(np.median([stops[visit[0]][1] for visits in fresh.values() for visit in visits])))])

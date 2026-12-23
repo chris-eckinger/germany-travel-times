@@ -19,6 +19,9 @@ and the way back can come from different days.
    and rules 1 to 4 have brought no trip of it, it gets those of its nearest running day (Thursday, Tuesday, Monday), at their own times and one per time of
    departure. Not if it is a tour that is there with other stops, or if the file of a neighbour (--neighbours) has the same coach on both sides of the
    border. The price: more coaches over the border than on any single day, because connections that skip each other's days all run at once.
+6. With --land, inside the country: two towns (stops within SAME_TOWN_KM) that a coach links on at least CONNECTION_DAYS of the seven days, one of them Monday to
+   Thursday, and that no coach of any line links after rules 1 to 5, get the trips of the nearest running day, one per time of departure. Not if the tour is
+   there with other stops.
 All trips of the operators are looked at, so the program can run again on its own result.
 
 Without <output folder> only the counts are printed. The Deutschlandticket does not hold on coaches.
@@ -205,13 +208,51 @@ def over_the_border():
         real_days = [sum(date in timetable.trips[trip][1] for trip in there) for date in week]
         now = len(there & (final | set(new)))
         print(f"{name:<16}{str(real_days[:4]):>24}{str(real_days[4:]):>16}{len(there & final):>8}{now:>6}" + ("   MORE THAN HALF ABOVE THE BUSIEST DAY" if now > 1.5 * max(real_days) else "   above every day" if now > max(real_days) else ""))
+    return new, country
+
+
+def between_towns(country):
+    """Rule 6: the trips to add for pairs of towns inside the country that no coach of our day links."""
+    from scipy.cluster.hierarchy import fcluster, linkage
+    stops = sorted(stop for stop, land in country.items() if land == "home")
+    middle = sum(timetable.stops[stop][1] for stop in stops) / len(stops)
+    ground = [(timetable.stops[stop][1] * 111.195, timetable.stops[stop][2] * 111.195 * math.cos(math.radians(middle))) for stop in stops]
+    town = dict(zip(stops, fcluster(linkage(ground, "complete"), SAME_TOWN_KM, "distance").tolist()))
+    rides = collections.defaultdict(set)                                # {(town, town): trips that can be taken from one to the other}
+    for trip, visits in timetable.calls.items():
+        inside = [(town[visit[0]], visit[3], visit[4]) for visit in visits if visit[0] in town]
+        for number, (start, may_board, _) in enumerate(inside):
+            for end, _, may_alight in inside[number + 1:] if may_board else ():
+                if may_alight and end != start:
+                    rides[start, end].add(trip)
+    week, new, frequent, missing, tours, still = days + [friday, saturday, sunday], set(), 0, 0, set(), 0
+    for pair, trips in sorted(rides.items()):
+        runs = {date: sorted(trip for trip in trips if date in timetable.trips[trip][1]) for date in week}
+        if sum(map(bool, runs.values())) < CONNECTION_DAYS or not any(runs[date] for date in days):
+            continue
+        frequent += 1
+        if final & trips:
+            continue
+        missing += 1
+        chosen = {timetable.calls[trip][0][2]: trip for trip in runs[next(date for date in nearest if runs[date])]}
+        there = {trip for trip in chosen.values() if any(same_tour(trip, other) for other in final & set(timetable.calls))}
+        tours |= there
+        new |= set(chosen.values()) - there
+        still += there == set(chosen.values())
+    print(f"pairs of towns inside the country with a coach on {CONNECTION_DAYS} days of the week: {frequent}; without one on our day {missing}, of these {still} only by {len(tours)} tours that are there with other stops; trips added: {len(new)}")
+    for trip in sorted(new):
+        start = timetable.calls[trip][0][2]
+        print(f"  {timetable.line(trip)} {start // 3600:02}:{start % 3600 // 60:02} {timetable.stops[timetable.calls[trip][0][0]][0]} - {timetable.stops[timetable.calls[trip][-1][0]][0]}")
     return new
 
 
 if arguments.land:
-    border = over_the_border()
+    border, country = over_the_border()
     added |= set(border)
     final |= set(border)
+    linked = between_towns(country)
+    added |= linked
+    final |= linked
 
 print(f"coach trips in the file: {[len(running[date]) for date in days]}, average {sum(map(len, running.values())) / 4:.0f}")
 print(f"our day before: {len(ours)}; now {len(final)}: {len(real)} of the Wednesday, {len(added)} added for {len(without_coach)} places without a coach, {len(kept)} filled in before and kept; {len(twice)} not added, the tour runs with other stops")
