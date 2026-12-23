@@ -25,7 +25,7 @@ Outline: OpenStreetMap relation 45757, the region of the two provinces.
 - Trains 7, 8, 2 and 3 January, buses 7, 8, 9 and 10 January 2027. `check_closures.py` against STA's file: nothing missing on the four train dates.
 - 18,519 coarse and 26,628 fine tiles, 1.09 million residents; 6,567 stops, 165 of them railway stations.
 - Names are in both languages in South Tyrol (“Bozen / Bolzano”), German in Austria, Italian elsewhere (`prep/names_south-tyrol-trentino.py`).
-- No station has 8 platforms or more inside the region, so none counts as large. Five in Lombardy and Verona or Bologna do in `platform_counts`.
+- No station has 8 platforms or more inside the region, so none counts as large. The six in `platform_counts` lie outside it (Lombardy, Verona, Bologna).
 
 ## Gaps
 
