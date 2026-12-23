@@ -12,3 +12,4 @@
 9. `together.py` hours together on one day; `D` as before, `B` = `matrix.c` with direction 0 for the 240 test tiles.
 10. `dayedge.c INPUTS FOLDER PROCESSES` the same with real connections (4 minutes for 240 homes and 8,000 cells; `FOLDER` holds `src.i32`, `cols.i32` and `q.i32`, the position of each column in `D`), judged by `dayedge.py`. It replaces the figures of point 9.
 11. `likehome.py` places with nearly the same reach curve, judged at night; `likehome_names.py` the same for 60 towns. Same `D`.
+12. `around.py PAGE.html` writes the one-file page of idea 11 from `around.template.html`; `surprise.py` splits travel time at equal distance into start, place and pair. Same `D`. `pair.c` prints single trips.

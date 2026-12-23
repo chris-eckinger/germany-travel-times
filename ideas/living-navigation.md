@@ -16,6 +16,7 @@ Working note, 23 December 2026. All figures: Germany alone, Monday to Thursday, 
 | 8 | **What the night takes away:** beside a place's score, how much slower it gets after 8 pm | small addition to the ranking | differs from 20 to 97 minutes between places and hardly follows from the daytime figure | sent to the lead session as a suggestion |
 | 9 | **Hours together:** for a meeting place, say how long everyone would have there on one day | a figure beside the result, not a new rule | shows what the averages hide: for two random homes in Germany, two pairs in five have no place with four hours together | handed to the session on reading maps for a trial |
 | 10 | **Connected like …:** describe a place by naming a known one, "connected about as well as Göttingen" | a second way to read a ranking | works between towns: twins also match at night, which was not used to find them; fails for villages named after big towns | sent to the lead session |
+| 11 | **Around you:** you stay in the middle, every place keeps its direction and moves to its real travel time | inspiration with a trial page; a second view for one start | exact, unlike idea 7; hour rings can be read without a legend; readers did well with such maps in two studies | sent to the lead session |
 
 ## 1. A map in the head
 
@@ -245,6 +246,28 @@ Examples among 60 towns: Emden and Hof; Karlsruhe and Bielefeld; Schwerin and Ke
 
 **Limits.** A village needs a village as its twin, and few people know a fitting one, so the second use is the stronger one. For 60 towns the best twin is over 40% off in a few cases (Fulda, Rostock, Dresden): then say nothing. Like in reach only, not in rent, landscape or work. Residents abroad are missing, which makes border towns look worse than they are. It needs eight numbers per tile instead of one score; the ranking run keeps that curve anyway, but the site would have to load them.
 
+## 11. Around you
+
+**Principle.** Sailors of the Caroline Islands think of the canoe as standing still while the islands move past it (*etak*; known to me from general reading and [catalogue entries](https://doi.org/10.5281/zenodo.6472206), no source read in full). For the redrawn country this means: do not draw one country for everybody, draw it around the one who asks.
+
+**Sources**, found by the session on reading maps (`research/reading-maps/sources-reading.md` there)
+- [Ullah and others 2016](https://doi.org/10.1515/geo-2016-0035), abstract: for questions about time, maps centred on the start beat geographic and schematic ones (Dutch railways). Readers liked visible railway lines best.
+- [Hong and others 2017](https://faculty.washington.edu/aragon/pubs/DistCart_PacificVis2017.pdf), parts: less effort and faster than an ordinary map, equally right (40 people, city trips by car).
+
+![Berlin and Göttingen in the middle](living-navigation/around-you.jpg)
+
+**Trial page:** `living-navigation/around-you.html`, one file of 1.5 MB that opens without a server. Twelve towns to start from, real average daytime times to every inhabited cell of about 5 km². "Play" moves the country from the map to the rings. 4 to 5 ms per picture on this computer; laptop and phone window, no real phone.
+
+**Compared with idea 7.** Nothing is fitted, so nothing is 26 minutes off (times are stored in steps of 5 minutes). It is easier to read, because distance from the middle is the travel time. One sees how central Göttingen is and how far out Trier.
+
+**Where it breaks down.** One start only: for several places there is no such picture, and meeting places are goal 1. Neighbours can fly apart, shapes are lost, and names are needed to find anything. No railway lines are drawn yet, which readers liked most in the Dutch study.
+
+## A long closure in the timetable
+
+Found while checking that picture. Berlin to Hannover takes at least 2 h 49 in our data, to Wolfsburg 2 h 51, to Köln 5 h 20 (`measure/pair.c`, Monday to Thursday, door to door from the station's tile). That is no mistake: the line between Berlin and Lehrte is [closed from October 2026 to mid-December 2027](https://www.volksstimme.de/deutschland-und-welt/wirtschaft/berlin-hannover-80-minuten-mehr-fahrzeit-bis-ende-2027-4316523); Berlin to Hannover rises from about 100 to about 180 minutes (press reports, search excerpts).
+
+`prep/check_closures.py` cannot see it: it compares a date with what is usual in the same feed, and here the whole feed lies inside the closure. For a meeting next month the map is right. For the choice of a home it shows a state that ends in a year. At least the page should say so.
+
 ## Squared average beside "short and fair"
 
 `measure/fair.py`, 300 random groups per row. Minutes more on average / longest trip above the best possible:
@@ -260,6 +283,7 @@ Examples among 60 towns: Emden and Hof; Karlsruhe and Bielefeld; Schwerin and Ke
 
 ## Checked and dropped
 
+- **"Surprisingly near",** a map of the places that are quicker to reach than their distance suggests (`measure/surprise.py`). A quarter of the differences belongs to the pair of places, the rest to how well the start or the place is connected in general. What is left for the pair is a deviation of about 10%, so the map would look nearly the same from everywhere.
 - **A ranking weight of one over time squared,** after the law of visits (`measure/visits.py`). In rural tiles 72% of the score would come from beyond four hours, and the order agrees 0.92 with gravity and 0.94 with the mean time. The law is about kilometres and how often one goes, not about minutes.
 - **Correcting the estimate of idea 1** by travel time and distance, learnt on half of the places and judged on the others: 78 to 80% in the right step overall, but under 2 hours only 43 to 44%. The surroundings have to come from the exact calculation.
 
@@ -293,5 +317,7 @@ Europe PMC (about 60 searches in titles and abstracts, each once for the most ci
 | References both ways | twelve key works done | Idea 9. [Expert drivers](https://doi.org/10.1073/pnas.2407814122) think first about streets that are both likely and full of choices (2025; introduction and first results read in full text): supports "calculate ahead", no new method |
 | Choosing a home: habitat, nests, settlements | titles, few abstracts | idea 10. Meat ants with a badly placed nest never make up for it ([2025](https://doi.org/10.1093/beheco/araf062)) |
 | Nomads, sailors, delivery riders | titles, two abstracts | Traditional navigators combine many cues ([2023](https://doi.org/10.1016/j.tics.2023.09.004)); herders in Mongolia decide where to go largely by talking ([2021](https://doi.org/10.1007/s10745-021-00268-3)). No use found yet |
-| Newcomers to a city | one search | Off target; open |
-| Still open | | newcomers; reference frames of Pacific sailors; full texts |
+| Newcomers, passengers | abstracts and titles | How people travel shapes what they know of a city ([2009](https://doi.org/10.1177/0042098009351186), title). Led to the dropped "surprisingly near" |
+| Felt against calculated access | abstracts | People feel differences less than the figures show them ([Netherlands 2023](https://doi.org/10.1016/j.jtrangeo.2023.103555)). A warning for the ranking: fine differences in a score mean little |
+| Pacific sailors | titles | idea 11 |
+| Still open | | full texts |
