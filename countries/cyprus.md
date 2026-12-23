@@ -39,6 +39,10 @@ How the data of Cyprus was put together, and what is missing. Addresses, licence
 
 `checks/wrong_stations_live.py` found 11 pairs of stops with 0 to 4 minutes for 4 to 23 km. The places are right; the minutes sit on a short ride next to them, mostly in weekend timetables. Example: Golden Bay – Waterpark, 23 km, had 4 minutes, after 37 for the 2 km before; now 21. The targets come from other trips on the same stretch. 66 trips on the four days, 168 arrivals, at most 18 minutes, are moved (`countries/cyprus-repairs.json`, done on the finished files with `prep/repair_built.py`). No stop is left out, stations and trips keep their numbers. Two trips to Kofinou end 8 minutes later. The check now finds nothing.
 
+## Walks chosen by line, 23 December 2026
+
+Made with `walking/walks_by_line.sh`, default options, on the same path data as before (extract of 22 December, 1,786,732 nodes): 247,644 walks to stops instead of 183,856, 29,172 between stops instead of 15,752. 138 walks are gone where the list has nearer stops for the same days, and 888 of 18.2 hours or more, as in every country: 277 tiles in the far north-east (6,900 residents) had only those and now have none. Where a walk got longer it is by at most 7 seconds. The rule against walks over the sea is not used: Cyprus has no inhabited island, and the rule would only take the walks from about 60 tiles whose homes stand on the shore and whose centre lies in the water. Checked: 120 tiles and 120 stops by a plain search, no difference.
+
 ## Build
 
 `./build_alone.sh cyprus` with the files in `data/cyprus/raw/`. The walking paths were cut out of the Europe extract with `osmium extract -s smart`, box 31.9,34.3,34.9,35.9.

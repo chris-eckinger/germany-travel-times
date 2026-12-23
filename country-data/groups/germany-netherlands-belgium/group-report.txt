@@ -815,3 +815,5 @@ sunday: Liège-Guillemins 23:08 > Aachen, Hbf 24:42, 14 stops, from: belgium S43
     Liège-Guillemins 23:08 > Vise(fr) 23:29, 4 stops, from: germany R
     Eygelshoven Markt 24:25 > Aachen, Hbf 24:42, 5 stops, from: germany RE18
     Liège-Guillemins 23:08 > Aachen Hbf 24:42, 14 stops, from: netherlands RE18
+
+Stays open beside the whole trip, because this ride would be lost: 0

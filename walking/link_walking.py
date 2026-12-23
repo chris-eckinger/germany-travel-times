@@ -415,8 +415,10 @@ own_source, own_target = (canonical[side] for side in ends(paths))
 first_source, first_target = ends(first_paths)
 both_home = (source >= 0) & (target >= 0) & at_home[np.maximum(source, 0)] & at_home[np.maximum(target, 0)]
 new = ~both_home & ~np.isin(pair(source, target), np.r_[pair(own_source, own_target), pair(first_source, first_target)])
-if strip_only:
-    new &= only_first(source) | only_first(target)
+if strip_only:            # its own word does not count for its stops inside the first country, where it knew no paths (two halves of Köln Messe/Deutz)
+    in_first = mark_countries(f"home={first_land}", second["latitude"], second["longitude"]) == "home"
+    away = lambda codes: (codes < 0) & in_first[np.maximum(-codes - 1, 0)]
+    new &= only_first(source) | only_first(target) | away(source) | away(target)
 write_container(f"{link_folder}/link-footpaths.bin", "link-footpaths", {
     "source": source[new].astype("<i4"), "target": target[new].astype("<i4"), "seconds": joint_paths["footpath_seconds"][new]}, True)
 add_apart_walks(link_folder)
