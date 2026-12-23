@@ -9,9 +9,9 @@
 // cannot share the timetable: that needs memory shared between threads, which the site's host does not allow). How many
 // is decided from what the device reports (engineLimitOf below); one is always possible. A second engine is only
 // started when there is enough to do for it, and the extra engines are released soon after the work is done.
-import { settings } from "./settings.js?v=d3a78dd530";
-import { usualSpeed } from "./data.js?v=d3a78dd530";
-import { minutesOfSmall, spreadPartial, spreadValues } from "./refine.js?v=d3a78dd530";
+import { settings } from "./settings.js?v=f190bda996";
+import { usualSpeed } from "./data.js?v=f190bda996";
+import { minutesOfSmall, spreadPartial, spreadValues } from "./refine.js?v=f190bda996";
 
 const megabytes = (bytes) => Math.round(bytes / 1048576);
 
@@ -103,7 +103,7 @@ export function createCalculations(manifest, tiles, store, onChange, countries =
   function startEngine(kindOfDay, ticketMode) {
     const engine = { worker: null, kindOfDay, ticketMode, ready: false, running: null, loadingText: "Starting", loadSeconds: 0, loadSecondsNotYetShown: 0, memoryMegabytes: 0, idleTimer: null };
     state.failure = "";
-    engine.worker = new Worker(new URL("worker.js?v=d3a78dd530", import.meta.url), { type: "module" });
+    engine.worker = new Worker(new URL("worker.js?v=f190bda996", import.meta.url), { type: "module" });
     engine.worker.onmessage = (event) => receive(engine, event.data);
     engine.worker.onerror = (event) => fail(engine, "The calculation stopped: " + (event.message || "the background worker could not run") + ". The device may have too little free memory.");
     const day = manifest.days[kindOfDay];
