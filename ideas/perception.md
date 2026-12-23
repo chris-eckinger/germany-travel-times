@@ -24,6 +24,7 @@ Working note, 23 December 2026. `SPEC.md` ranks above it. Nothing here is on the
 | 17 | **The false solution:** "let's meet in the middle" (section 15) | inspiration, became a measure | even the best tile around the middle costs 41 to 54 minutes more per person than the best place | nothing to build; an example of what the map is for |
 | 18 | **The false cadence:** the page says "finished" too early after the map was moved (section 16) | inspiration, found a fault | up to 6.8 s "at rest" with unfinished tiles; with one more call 0 s in 12 moves | patch ready |
 | 19 | **The filled pause:** the map is ready, the page goes on calculating out of view (section 17) | inspiration, found a waste | on a phone 22 of 54 MB are loaded after the view is finished; the page says "Calculating" for 6 to 34 s more | wording ready as a patch; loading less is a suggestion |
+| 20 | **A true reason:** the page says "Calculating" while it is loading (section 18) | inspiration, found a fault | on a slow line 38 of 42 s before the first colours are loading, the bar stands at 50% | "Loading timetables · 12 MB so far" ready as a patch |
 | 5 | **Fewer, larger beats** (conductor) | inspiration | no difference | dropped |
 
 All times: cloud computer with 4 cores, browser without a window, files from the same computer. So no real network, no phone, no visitors. How something *feels* was not measured anywhere here.
@@ -469,6 +470,38 @@ It is on purpose: the page goes on to the regions out of view, so that moving th
 2. **Do not do it unasked on phones** (not built): stop after the regions the view needs and search the others when the map is moved. The search already knows an order for only some regions (`onlyRegions`), long lists use it. Moving far would then take longer. That is a decision for those who build the search.
 
 **Limits.** One browser, simulated lines, no real phone. Programs: `measure/after_the_view.mjs`, `measure/ready_here.mjs`.
+
+## 18. A true reason: "Calculating" while the page is loading
+
+**Picture.** Whoever has to wait wants to know why. An experiment read for section 3 found that a wait without any time shown feels longer, and that a countdown frustrates more than the time already gone ([425 people, 2026](https://arxiv.org/abs/2602.04138)). So: a reason, a figure that moves, and no promise of the end. The reason must be true.
+
+**Measured** (b27e2551 with the patches of sections 16 and 17, Chromium at phone size, first visit, one place; seconds):
+
+| line | first colours after | of that something was loading | the page said |
+|---|---|---|---|
+| 4 Mbit/s | 41.6 | 38.5 | "Calculating 1 of 1", bar standing still at 50% |
+| 25 Mbit/s | 7.5 | 5.0 | the same |
+| very quick | 4.8 | 0.8 | the same, and here it is true |
+
+On a slow line the page names a wrong reason for nearly the whole wait, and a bar that stands at 50% looks stuck.
+
+**Trial** (`perception/patches/say-loading.patch`, 24 lines in six files, visible): "Loading timetables · 12 MB so far", with the moving bar, as long as data comes in without a gap, for longer than 1.5 s, and nothing is coloured yet. Otherwise "Calculating" as before. "So far" and no total: how much is needed is not known beforehand, and a guess would be a promise.
+
+![Phone size, slow line](perception/say-loading.png)
+
+| line | loading (measured) | the page says "Loading" |
+|---|---|---|
+| 4 Mbit/s | 38.4 | 37.9 |
+| 25 Mbit/s, two runs | 5.0, 4.9 | 5.3, 5.3 |
+| very quick, two runs | 0.7, 0.9 | 1.4, 1.1 |
+
+The first colours come no later (41.4 instead of 41.6 s; 8.0 to 8.1 instead of 7.5; 4.7 to 5.2 instead of 4.8; one or two runs, within the usual scatter). On a second visit it stands there only briefly, because the files are kept.
+
+**A mistake on the way:** a first version also said "Loading" on a quick line while the page was really calculating. That would have been the opposite untruth; hence the rule "without a gap".
+
+**Limits.** The megabytes also hold walks between stops and names, not only timetables. Not tried: lists, Safari, Firefox, a real phone, a screen reader (it still hears "Calculating"). The patch goes on top of `ready-here.patch` and `give-up.patch`. Program: `measure/loading_or_calculating.mjs`.
+
+**Looked at beside it and dropped: waiting at changes of train.** Waiting there feels worse in steps: some unease from 2 to 5 minutes, sharp refusal over 10 ([Walther 1975](https://openalex.org/W192038581), German, abstract). Air passengers may even prefer a longer change to a hasty one ([Theis and others 2006](https://doi.org/10.1177/0361198106195100104), abstract). The page does not know the changes, and the session on living things has tried counting them and dropped it.
 
 ## Reading map
 

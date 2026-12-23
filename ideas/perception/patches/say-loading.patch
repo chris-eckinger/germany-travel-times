@@ -1,0 +1,156 @@
+diff --git a/web/data.js b/web/data.js
+index c00bfa7c..056f53e2 100644
+--- a/web/data.js
++++ b/web/data.js
+@@ -17,6 +17,10 @@ export const usualSpeed = () => (visitSpeeds.length ? [...visitSpeeds].sort((a,
+ export function noteUsualSpeed(speed) { if (speed > 0) visitSpeeds.push(speed); }                  // the worker is told what the page has seen
+ // listener(true) when everything under way has only trickled for long, listener(false) when that is over.
+ export function onTrickling(listener) { tellTrickling = listener; }
++// listener(bytes) with what has arrived since the last call, a few times a second while something is loading: so the page can say so.
++let tellLoading = null, untold = 0, tellTimer = null;
++export function onLoading(listener) { tellLoading = listener; }
++function countBytes(bytes) { untold += bytes; if (tellLoading && !tellTimer) tellTimer = setTimeout(() => { tellTimer = null; tellLoading(untold); untold = 0; }, 300); }
+ // The speed over the last seconds, or null while the request is younger than that.
+ function recentSpeed(run) {
+   const span = settings.downloadSlowMilliseconds, from = performance.now() - span;
+@@ -51,7 +55,7 @@ function request(address, options) {
+         restartClock();
+         const { done, value } = await reader.read();
+         if (done) break;
+-        pieces.push(value); length += value.length; run.arrivals.push({ time: performance.now(), bytes: value.length });
++        pieces.push(value); length += value.length; run.arrivals.push({ time: performance.now(), bytes: value.length }); countBytes(value.length);
+       }
+       if (length >= settings.downloadBytesThatTellSpeed) visitSpeeds.push(length / Math.max(0.05, (performance.now() - run.started) / 1000));
+       const bytes = new Uint8Array(length);
+diff --git a/web/main.js b/web/main.js
+index 01c921de..311057eb 100644
+--- a/web/main.js
++++ b/web/main.js
+@@ -330,6 +330,7 @@ function renderStatus() {
+     else if (heldBack) text = state.places.length + " places · not calculated (see the note under Places)";
+     else if (!state.places.length) text = "Search or tap the map to choose a place";
+     else if (open && isDone) { text = "Ready here · still calculating farther away"; busy = true; fraction = null; }      // the view is finished, the search goes on beyond it
++    else if (open && !countedJobs.length && regionMap.bytesLoading() > 1e6) { text = "Loading timetables · " + Math.round(regionMap.bytesLoading() / 1e6) + " MB so far"; busy = true; fraction = null; }
+     else if (open) {
+       // Two places on one tile share a calculation, so there can be fewer calculations than places.
+       batchTotal = Math.max(batchTotal, open);
+diff --git a/web/regionhelper.js b/web/regionhelper.js
+index 25dc856c..81d9f5af 100644
+--- a/web/regionhelper.js
++++ b/web/regionhelper.js
+@@ -2,7 +2,7 @@
+ // before it takes the next, so its memory stays that of the largest region.
+ // Messages in: { id, job, ... }, out: { id, memoryBytes, ...answer } or { id, error }.
+ import { settings } from "./settings.js";
+-import { fetchDataFile, noteUsualSpeed, onTrickling, release } from "./data.js";
++import { fetchDataFile, noteUsualSpeed, onLoading, onTrickling, release } from "./data.js";
+ import { ofFeed } from "./countries.js";
+ import { walkFrom } from "./directwalk.js";
+ import { withWalks } from "./regions.js";
+@@ -273,6 +273,7 @@ const jobs = {
+ // One job after the other: each waits while its files are unpacked, and another one that came in between would put its own region into the
+ // engine, so that the first would search the wrong one. Only fetching ahead does not touch the engine.
+ let earlier = Promise.resolve();
++onLoading((loaded) => self.postMessage({ loaded }));
+ self.onmessage = ({ data }) => { if (data.job === "fetch") work(data); else earlier = earlier.then(() => work(data)); };
+ async function work(data) {
+   try {
+diff --git a/web/regionmap.js b/web/regionmap.js
+index 73938233..13bee8c5 100644
+--- a/web/regionmap.js
++++ b/web/regionmap.js
+@@ -41,6 +41,13 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+   index.regions.forEach(placeRegion);
+   const regionOfCell = new Map(index.regions.map((region, number) => [region.cell, number]));
+   const state = { failure: "", searchSeconds: [], searching: null, waitingSearches: 0, finished: [], isDone: false, marks: { movedAt: 0, settled: [], paints: [] } };
++  // What the workers are loading, so that the page can say it instead of "Calculating": the bytes since the last choice, while bytes come in.
++  let loadedBytes = 0, loadingSince = 0, loadedAt = 0, loadingTimer = null;
++  function noteLoading(bytes) {
++    const now = performance.now(); if (now - loadedAt > 700) loadingSince = now;
++    loadedAt = now; loadedBytes += bytes; clearTimeout(loadingTimer); loadingTimer = setTimeout(() => onChange("loading"), 750); onChange("loading");
++  }
++  const bytesLoading = () => { const now = performance.now(); return now - loadedAt < 700 && now - loadingSince > 1500 ? loadedBytes : 0; };
+   const fail = (text) => { if (!state.failure) { state.failure = String(text); console.error(state.failure); onChange("failed"); } };
+ 
+   // ---- tiles by number -----------------------------------------------------------------------------------------------
+@@ -216,6 +223,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+   }
+   function fromSearch(data) {
+     if (data.type === "failed") { fail(data.text); return; }
++    if (data.type === "arrived") { noteLoading(data.bytes); return; }
+     if (data.type === "trickling") { state.isTrickling = data.isTrickling; onChange("search"); return; }
+     if (typeof data.identifier === "string") { lists.fromSearch(data); return; }
+     const one = state.searching; if (!one || data.identifier !== one.identifier) return;
+@@ -289,7 +297,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+       for (const one of searches.values()) if (!one.isSearched) { one.isBegun = false; if (!one.access && one.isLookedUp) askAccess(one); }
+       for (const chunk of everyChunk()) { chunk.asked.clear(); if (!hasWalks(chunk)) chunk.isAsked = chunk.isOutlineAsked = false; }
+     }
+-    const nextView = jobs.length ? jobs[0].direction + "|" + viewOf(jobs[0]) : "", now = performance.now(); state.marks.movedAt = now; state.isDone = false;
++    const nextView = jobs.length ? jobs[0].direction + "|" + viewOf(jobs[0]) : "", now = performance.now(); state.marks.movedAt = now; state.isDone = false; loadedBytes = 0;
+     target = new Map(jobs.map((job) => [job.key, job]));
+     // Another direction, day or ticket: what stands on the map would be wrong, so it goes; a changed list keeps its picture until the new one is there.
+     if (nextView !== viewName) { viewName = nextView; for (const chunk of everyChunk()) { chunk.values = chunk.colours = null; chunk.valuesFor = ""; if (chunk.sums) chunk.sums = null; } }
+@@ -655,6 +663,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+   const isOnMap = (region) => !drawn || liesIn(region, drawn.box) || Boolean(box) && liesIn(region, box);
+   function receive(message, number) {
+     if (message.type === "failed") fail(message.text);
++    else if (message.type === "arrived") noteLoading(message.bytes);
+     else if (message.type.startsWith("list")) lists.fromWorker(message, number);
+     else if (message.type === "walks") workers.forEach((worker, number) => { if (number !== message.place % workers.length && byIdentifier(message.place)) worker.postMessage(message); });
+     else if (message.type === "picture") pictureArrived(message.found);
+@@ -697,7 +706,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+   return {
+     index, folder, tiles, state, chunks, isApartAt,
+     stationOfPlace: (key) => { const one = searches.get(key), first = one && one.access ? one.access.stations[0] : undefined; return first === undefined || !stationNames ? -1 : stationNames[first]; },
+-    hasApart: () => [...everyChunk()].some((chunk) => chunk.colours && chunk.hasApart), want, moved, moving, isMoving: () => track.length > 0, isOverEdge: () => Boolean(drawn) && !contains(drawn.box, mapView.box(0)), headsFor, look, setShown, paint, range, valueAt, valuesOf, isComplete,
++    bytesLoading, hasApart: () => [...everyChunk()].some((chunk) => chunk.colours && chunk.hasApart), want, moved, moving, isMoving: () => track.length > 0, isOverEdge: () => Boolean(drawn) && !contains(drawn.box, mapView.box(0)), headsFor, look, setShown, paint, range, valueAt, valuesOf, isComplete,
+     // The tiles whose own values are needed wherever the map is: the chosen one, the one of a comparison.
+     watch(wanted) { const next = wanted.filter((tile) => tile >= 0); if (next.join() === watchedTiles.join()) return; watchedTiles = next; state.isDone = false; look(); },
+     // The places counted in the value of a tile now, and what each has there. orShown as in valueAt.
+diff --git a/web/regionsearch.js b/web/regionsearch.js
+index 509c5388..f1073a58 100644
+--- a/web/regionsearch.js
++++ b/web/regionsearch.js
+@@ -24,7 +24,7 @@
+ //   in:  { type: "stop", identifier }    no further region is begun for this search; those under way still come, then "searched"
+ // This worker holds the tiles, sorted by region; helpers (regionhelper.js) hold an engine each and one region at a time.
+ import { settings } from "./settings.js";
+-import { fetchDataFile, readContainerDirectory, unpackStream } from "./data.js";
++import { fetchDataFile, onLoading, readContainerDirectory, unpackStream } from "./data.js";
+ import { addTicketLists, loadCanonicalStations, ofFeed } from "./countries.js";
+ import { gapsAround } from "./directwalk.js";
+ 
+@@ -38,10 +38,12 @@ const memoryBytes = () => helpers.reduce((sum, helper) => sum + helper.memoryByt
+ 
+ async function unpacked(file) { return new Response(new Blob([await fetchDataFile(file)]).stream().pipeThrough(new DecompressionStream("deflate"))).arrayBuffer(); }
+ 
++onLoading((bytes) => report({ type: "arrived", bytes }));
+ function startHelper() {
+   const worker = new Worker(new URL("regionhelper.js", import.meta.url), { type: "module" }), waiting = new Map(), helper = { end: () => worker.terminate(), memoryBytes: 0, isTrickling: false };
+   let next = 1;
+   worker.onmessage = ({ data }) => {
++    if (data.loaded !== undefined) { report({ type: "arrived", bytes: data.loaded }); return; }
+     if (data.trickling !== undefined) { helper.isTrickling = data.trickling; report({ type: "trickling", isTrickling: helpers.some((other) => other.isTrickling) }); return; }
+     const { resolve, reject } = waiting.get(data.id); waiting.delete(data.id);
+     if (data.error) reject(new Error(data.error)); else { helper.memoryBytes = data.memoryBytes; resolve(data); }
+diff --git a/web/tileworker.js b/web/tileworker.js
+index c4ce48d0..081395ec 100644
+--- a/web/tileworker.js
++++ b/web/tileworker.js
+@@ -13,7 +13,7 @@
+ //      { type: "outline", region, classes }   answered by { type: "outline", region, name, ... } per class: "tiles" without what comes from the walks
+ // Out: { type: "started" }, { type: "tiles", region, name, ... } once per region and class, { type: "minutes", place, region, parts: { a: Uint16Array of 24 per tile } }
+ import { createListWork } from "./listwork.js";
+-import { download, fetchDataFile, readContainerDirectory, release, unpackStream } from "./data.js";
++import { download, fetchDataFile, onLoading, readContainerDirectory, release, unpackStream } from "./data.js";
+ import { facesOf, middles, planeOf } from "./middles.js";
+ import { openKeptSearches } from "./keptsearches.js";
+ import { openKeptPicture } from "./keptpicture.js";
+@@ -275,6 +275,7 @@ let kept = null;
+ // The walks around a place are worked out by one of the workers and handed to the others. That does not wait for its turn.
+ const walksKnown = new Map();
+ function walksOf(place) { if (!walksKnown.has(place)) { const one = {}; one.ready = new Promise((resolve, reject) => { one.resolve = resolve; one.reject = reject; }); one.ready.catch(() => {}); walksKnown.set(place, one); } return walksKnown.get(place); }
++onLoading((bytes) => postMessage({ type: "arrived", bytes }));
+ self.onmessage = (event) => { const { type, region, classes } = event.data;
+   if (type === "walks") { walksOf(event.data.place).resolve(event.data.walks); return; }
+   if (type === "place" && event.data.worksOutWalks) { const { place, position, isHome } = event.data; engineReady.then(() => walksFrom(position, isHome)).then((walks) => { walksOf(place).resolve(walks); postMessage({ type: "walks", place, walks }); }, (error) => { walksOf(place).reject(error); postMessage({ type: "failed", text: String(error && error.message || error) }); }); }
