@@ -1,0 +1,301 @@
+stations of netherlands within 500 m of one of france: 42; of france: 77
+  914 m apart with the same name, taken for one if trips confirm it: Albertville | Albertville
+  517 m apart with the same name, taken for one if trips confirm it: Aime-la-Plagne | Aime - La Plagne
+
+== weekday: trips touching the common stations: netherlands 12,943, france 8,827
+  matched trips by line (netherlands, france): trips, fewest shared stops, most stops of the shorter trip not shared, largest difference in seconds
+    one kept, rail Eurostar = BEBMI -> NLAMA: 1, 5, 0, 120  *
+    one kept, rail Eurostar = FRPNO -> NLAMA: 11, 6, 0, 180  *
+    one kept, rail Eurostar = GBSPX -> NLAMA: 4, 5, 0, 240  *
+    one kept, rail Eurostar = NLAMA -> BEBMI: 1, 5, 0, 0  *
+    one kept, rail Eurostar = NLAMA -> FRPNO: 11, 5, 0, 180  *
+    one kept, rail Eurostar = NLAMA -> GBSPX: 23, 2, 0, 600  *
+    repeats a part, dropped, rail Eurostar = BEBMI -> FRPNO: 3, 2, 0, 0  *
+    repeats a part, dropped, rail Eurostar = FRPNO -> BEBMI: 3, 2, 0, 120  *
+  seams put together: 0
+  in both feeds, netherlands's kept: 44
+  inside the other country and unknown to its own feed, dropped: 0
+  overlapping, put together: 7
+  repeats a part of a trip already matched, france's dropped: 6
+  dropped, because the country's own feed does not know them: 0
+  kept, though the other feed does not know them (the trip crosses the border): 1
+       1  france's feed, partly inside netherlands: rail GBSPX -> NLAMA (Eurostar)
+
+== friday: trips touching the common stations: netherlands 13,053, france 8,883
+  matched trips by line (netherlands, france): trips, fewest shared stops, most stops of the shorter trip not shared, largest difference in seconds
+    one kept, rail Eurostar = BEBMI -> NLAMA: 1, 5, 0, 120  *
+    one kept, rail Eurostar = FRPNO -> NLAMA: 13, 6, 0, 180  *
+    one kept, rail Eurostar = GBSPX -> NLAMA: 5, 5, 0, 240  *
+    one kept, rail Eurostar = NLAMA -> BEBMI: 2, 5, 0, 0  *
+    one kept, rail Eurostar = NLAMA -> FRPNO: 10, 5, 0, 180  *
+    one kept, rail Eurostar = NLAMA -> GBSPX: 23, 2, 0, 600  *
+    repeats a part, dropped, rail Eurostar = BEBMI -> FRPNO: 2, 2, 0, 60  *
+    repeats a part, dropped, rail Eurostar = FRPNO -> BEBMI: 4, 2, 0, 120  *
+  seams put together: 0
+  in both feeds, netherlands's kept: 46
+  inside the other country and unknown to its own feed, dropped: 0
+  overlapping, put together: 8
+  repeats a part of a trip already matched, france's dropped: 6
+  dropped, because the country's own feed does not know them: 0
+  kept, though the other feed does not know them (the trip crosses the border): 0
+
+== saturday: trips touching the common stations: netherlands 10,936, france 6,615
+  matched trips by line (netherlands, france): trips, fewest shared stops, most stops of the shorter trip not shared, largest difference in seconds
+    one kept, rail Eurostar = BEBMI -> NLAMA: 1, 5, 0, 0  *
+    one kept, rail Eurostar = FRPNO -> NLAMA: 7, 6, 0, 180  *
+    one kept, rail Eurostar = FRQBM -> NLAMA: 1, 9, 2, 60  *
+    one kept, rail Eurostar = GBSPX -> NLAMA: 3, 5, 0, 0  *
+    one kept, rail Eurostar = NLAMA -> FRPNO: 7, 6, 0, 180  *
+    one kept, rail Eurostar = NLAMA -> FRQBM: 1, 9, 2, 480  *
+    one kept, rail Eurostar = NLAMA -> GBSPX: 14, 2, 0, 240  *
+    repeats a part, dropped, rail Eurostar = BEBMI -> FRPNO: 1, 2, 0, 0  *
+    repeats a part, dropped, rail Eurostar = FRPNO -> BEBMI: 1, 2, 0, 120  *
+    repeats a part, dropped, rail Eurostar = FRQBM -> BEBMI: 1, 5, 2, 60  *
+    repeats a part, dropped, rail Eurostar = NLAMA -> FRPNO: 1, 5, 0, 0  *
+  seams put together: 0
+  in both feeds, netherlands's kept: 26
+  inside the other country and unknown to its own feed, dropped: 0
+  overlapping, put together: 8
+  repeats a part of a trip already matched, france's dropped: 3
+  repeats a part of a trip already matched, netherlands's dropped: 1
+  dropped, because the country's own feed does not know them: 0
+  kept, though the other feed does not know them (the trip crosses the border): 2
+       1  netherlands's feed, partly inside france: rail Eurostar (NS International)
+       1  france's feed, partly inside netherlands: rail NLAMA -> FRPNO (Eurostar)
+
+== sunday: trips touching the common stations: netherlands 10,078, france 4,696
+  matched trips by line (netherlands, france): trips, fewest shared stops, most stops of the shorter trip not shared, largest difference in seconds
+    one kept, rail Eurostar = BEBMI -> NLAMA: 1, 5, 0, 0  *
+    one kept, rail Eurostar = FRPNO -> NLAMA: 10, 6, 0, 180  *
+    one kept, rail Eurostar = GBSPX -> NLAMA: 4, 5, 0, 240  *
+    one kept, rail Eurostar = NLAMA -> BEBMI: 1, 5, 0, 0  *
+    one kept, rail Eurostar = NLAMA -> FRPNO: 11, 5, 0, 180  *
+    one kept, rail Eurostar = NLAMA -> GBSPX: 20, 2, 0, 240  *
+    repeats a part, dropped, rail Eurostar = BEBMI -> FRPNO: 1, 2, 0, 60  *
+    repeats a part, dropped, rail Eurostar = FRPNO -> BEBMI: 2, 2, 0, 120  *
+    repeats a part, dropped, rail Eurostar = NLAMA -> FRPNO: 2, 5, 0, 180  *
+  seams put together: 0
+  in both feeds, netherlands's kept: 35
+  inside the other country and unknown to its own feed, dropped: 0
+  overlapping, put together: 12
+  repeats a part of a trip already matched, france's dropped: 4
+  repeats a part of a trip already matched, netherlands's dropped: 1
+  dropped, because the country's own feed does not know them: 0
+  kept, though the other feed does not know them (the trip crosses the border): 6
+       4  netherlands's feed, partly inside france: rail Eurostar (NS International)
+       2  france's feed, partly inside netherlands: rail FRPNO -> NLAMA (Eurostar)
+
+seconds between the two halves at a seam: 
+  40 m apart, kept as a station of its own beside Roissy-Airport-CDG 2: Airport Charles de Gaulle | Aéroport Charles de Gaulle 2 TGV
+  43 m apart, kept as a station of its own beside Paris-Nord: Paris-Nord | Paris Gare du Nord
+  65 m apart, kept as a station of its own beside Roissy-Airport-CDG 2: Airport Charles de Gaulle | Aéroport CDG (Terminal 2) - TGV
+  69 m apart, kept as a station of its own beside Paris-Nord: Paris-Nord | Gare du Nord
+  329 m apart, kept as a station of its own beside Bourg-St-Maurice: Bourg-St-Maurice | Bourg-Saint-Maurice
+
+the same station in both countries: 31
+   219 m  Bourg-St-Maurice  =  Bourg-St-Maurice  (name and place)
+   163 m  Stuttgart Hbf  =  Stuttgart Hbf  (name and place)
+   160 m  Marne-la-Vallée-Chessy  =  Marne-la-Vallée - Chessy  (name and place)
+   154 m  Antwerpen-Centraal  =  Antwerpen-Centraal  (109 trips in common)
+   120 m  London St. Pancras Int.  =  St-Pancras-International  (79 trips in common)
+   108 m  Karlsruhe Hbf  =  Karlsruhe Hbf  (name and place)
+   105 m  Brussel-Zuid  =  Bruxelles-Midi  (161 trips in common)
+   104 m  Frankfurt (M) Hbf  =  Francfort sur le Main  (name and place)
+    94 m  Rotterdam Centraal  =  Rotterdam-Centraal  (143 trips in common)
+    92 m  Schiphol Airport  =  Schiphol Airport  (90 trips in common)
+    85 m  Chambéry  =  Chambéry-Challes-les-Eaux  (name and place)
+    84 m  Duisburg Hbf  =  Duisburg Hbf  (name and place)
+    78 m  Ulm Hbf  =  Ulm Hbf  (name and place)
+    55 m  Lille Europe  =  Lille-Europe  (36 trips in common)
+    53 m  Paris-Nord  =  Paris-Nord  (98 trips in common)
+    52 m  Lille Europe  =  Gare Lille Europe  (name and place)
+    48 m  Berlin Hbf  =  Berlin Hbf-Lehrter Bahnhof Nord  (name and place)
+    48 m  Amsterdam Centraal  =  Amsterdam-Centraal  (143 trips in common)
+    48 m  Liège-Guillemins  =  Liege-Guillemins  (name and place)
+    43 m  Basel SBB  =  Basel SBB  (name and place)
+    40 m  Baden-Baden  =  Baden-Baden  (name and place)
+    32 m  Mannheim Hbf  =  Mannheim Hbf  (name and place)
+    31 m  Köln Hbf  =  Köln Hbf  (name and place)
+    31 m  Augsburg Hbf  =  Augsburg Hbf  (name and place)
+    24 m  Albertville  =  Albertville  (name and place)
+    23 m  München Hbf  =  Munich  (name and place)
+    22 m  Freiburg (Breisgau) Hbf  =  Freiburg (Breisgau) Hbf  (name and place)
+    21 m  Aachen Hbf  =  Aachen Hbf  (name and place)
+    17 m  Airport Charles de Gaulle  =  Roissy-Airport-CDG 2  (name and place)
+    10 m  Offenburg  =  Offenburg  (name and place)
+     2 m  Düsseldorf Hbf  =  Düsseldorf Hbf  (name and place)
+
+stops without a partner, inside the other country or in one without a file, with stops of the other file near them: 1
+
+== weekday: stays although the other file has it too, because a ride inside its own country would be lost: 0
+
+== friday: stays although the other file has it too, because a ride inside its own country would be lost: 0
+
+== saturday: stays although the other file has it too, because a ride inside its own country would be lost: 2
+     1  france's feed: rail FRQBM -> NLAMA (Eurostar)
+     1  france's feed: rail NLAMA -> FRQBM (Eurostar)
+        for example FRQBM -> NLAMA: Brussel-Zuid 22:22 > Antwerpen-Centraal 22:57
+        for example NLAMA -> FRQBM: Antwerpen-Centraal 7:03 > Brussel-Zuid 7:38
+
+== sunday: stays although the other file has it too, because a ride inside its own country would be lost: 0
+
+== weekday: trips per border section, both directions (netherlands's feed, france's feed, joined)
+== weekday: doubtful, 43
+  run apart beyond the shared part, kept apart: netherlands Eurostar (NS International) London St. Pancras Int. 11:34 > Amsterdam Centraal 16:21 | france GBSPX -> NLAMA (Eurostar) St-Pancras-International 11:34 > Amsterdam-Centraal 16:06
+  240 s between, longer than a seam: netherlands Eurostar (NS International) Lille Europe 9:06 > London St. Pancras Int. 10:57 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 11:01 > Paris-Nord 13:49
+  300 s between, longer than a seam: netherlands EuroCity (NS International) Rotterdam Centraal 12:10 > Brussel-Zuid 14:17 | france BEBMI -> GBSPX (Eurostar) Bruxelles-Midi 14:22 > St-Pancras-International 16:57
+  540 s between, longer than a seam: netherlands EuroCity (NS International) Rotterdam Centraal 15:10 > Brussel-Zuid 17:17 | france BEBMI -> GBSPX (Eurostar) Bruxelles-Midi 17:26 > St-Pancras-International 20:00
+  360 s between, longer than a seam: netherlands Eurocity Direct (NS International) Amsterdam Zuid 6:04 > Brussel-Zuid 8:11 | france 001B (SNCF VOYAGEURS) Bruxelles-Midi 8:17 > Montpellier Saint-Roch 14:02
+  420 s between, longer than a seam: netherlands GoVolta (GoVolta) Amsterdam Centraal 7:46 > Paris-Nord 14:24 | france P (Transilien) Gare de l'Est 14:31 > Meaux 15:10
+  180 s between, longer than a seam: netherlands GoVolta (GoVolta) Amsterdam Centraal 7:46 > Paris-Nord 14:24 | france 261A (SNCF VOYAGEURS) Paris Gare du Nord 14:27 > Douai 16:09
+  360 s between, longer than a seam: netherlands GoVolta (GoVolta) Amsterdam Centraal 7:46 > Paris-Nord 14:24 | france K15 (SNCF VOYAGEURS) Paris Gare du Nord 14:30 > Laon 16:07
+  620 s between, longer than a seam: netherlands GoVolta (GoVolta) Amsterdam Centraal 7:46 > Paris-Nord 14:24 | france H (Transilien) Gare du Nord 14:34 > Persan - Beaumont 15:19
+  160 s between, longer than a seam: netherlands GoVolta (GoVolta) Amsterdam Centraal 7:46 > Paris-Nord 14:24 | france H (Transilien) Gare du Nord 14:26 > Valmondois 15:12
+  360 s between, longer than a seam: netherlands Eurocity Direct (NS International) Lelystad Centrum 10:23 > Brussel-Zuid 13:11 | france 005D (SNCF VOYAGEURS) Bruxelles-Midi 13:17 > Strasbourg 17:37
+  360 s between, longer than a seam: netherlands Eurocity Direct (NS International) Lelystad Centrum 10:23 > Brussel-Zuid 13:11 | france 001B (SNCF VOYAGEURS) Bruxelles-Midi 13:17 > Marseille Saint-Charles 18:46
+  660 s between, longer than a seam: netherlands Eurocity Direct (NS International) Lelystad Centrum 11:23 > Brussel-Zuid 14:11 | france BEBMI -> GBSPX (Eurostar) Bruxelles-Midi 14:22 > St-Pancras-International 16:57
+  360 s between, longer than a seam: netherlands Eurocity Direct (NS International) Lelystad Centrum 13:23 > Brussel-Zuid 16:11 | france 001B (SNCF VOYAGEURS) Bruxelles-Midi 16:17 > Montpellier Saint-Roch 22:02
+  360 s between, longer than a seam: netherlands Eurocity Direct (NS International) Lelystad Centrum 15:23 > Brussel-Zuid 18:11 | france 001A (SNCF VOYAGEURS) Bruxelles-Midi 18:17 > Lyon Perrache 22:18
+  360 s between, longer than a seam: netherlands Eurocity Direct (NS International) Lelystad Centrum 7:23 > Brussel-Zuid 10:11 | france 001B (SNCF VOYAGEURS) Bruxelles-Midi 10:17 > Montpellier Sud de France 15:50
+  360 s between, longer than a seam: france 001B (SNCF VOYAGEURS) Montpellier Saint-Roch 14:54 > Bruxelles-Midi 20:43 | netherlands Eurocity Direct (NS International) Brussel-Zuid 20:49 > Amsterdam Zuid 22:56
+  360 s between, longer than a seam: france 001B (SNCF VOYAGEURS) Marseille Saint-Charles 12:13 > Bruxelles-Midi 17:43 | netherlands Eurocity Direct (NS International) Brussel-Zuid 17:49 > Amsterdam Zuid 19:54
+  360 s between, longer than a seam: france 001B (SNCF VOYAGEURS) Marseille Saint-Charles 15:12 > Bruxelles-Midi 20:43 | netherlands Eurocity Direct (NS International) Brussel-Zuid 20:49 > Amsterdam Zuid 22:56
+  240 s between, longer than a seam: france FRPNO -> GBSPX (Eurostar) Paris-Nord 8:42 > St-Pancras-International 11:30 | netherlands Eurostar (NS International) London St. Pancras Int. 11:34 > Amsterdam Centraal 16:21
+  300 s between, longer than a seam: france FRPNO -> BEBMI (Eurostar) Paris-Nord 12:22 > Bruxelles-Midi 13:44 | netherlands Eurocity Direct (NS International) Brussel-Zuid 13:49 > Lelystad Centrum 16:36
+  120 s between, longer than a seam: france FRPNO -> BEBMI (Eurostar) Paris-Nord 17:24 > Bruxelles-Midi 18:47 | netherlands Eurocity Direct (NS International) Brussel-Zuid 18:49 > Amsterdam Zuid 20:56
+  600 s between, longer than a seam: france K50 (SNCF VOYAGEURS) Béthune 8:19 > Lille Flandres 8:56 | netherlands Eurostar (NS International) Lille Europe 9:06 > London St. Pancras Int. 10:57
+  180 s between, longer than a seam: france C40 (SNCF VOYAGEURS) Douai 8:23 > Lille Flandres 9:03 | netherlands Eurostar (NS International) Lille Europe 9:06 > London St. Pancras Int. 10:57
+  120 s between, longer than a seam: france GBSPX -> NLAMA (Eurostar) St-Pancras-International 11:34 > Amsterdam-Centraal 16:06 | netherlands IC23 (NS) Amsterdam Centraal 16:08 > Almere Centrum 16:28
+  420 s between, longer than a seam: france GBSPX -> NLAMA (Eurostar) St-Pancras-International 11:34 > Amsterdam-Centraal 16:06 | netherlands S81 (NS) Amsterdam Centraal 16:13 > Hoofddorp 16:34
+  300 s between, longer than a seam: france GBSPX -> NLAMA (Eurostar) St-Pancras-International 11:34 > Amsterdam-Centraal 16:06 | netherlands S49 (NS) Amsterdam Centraal 16:11 > Zandvoort aan Zee 16:41
+  300 s between, longer than a seam: france GBSPX -> NLAMA (Eurostar) St-Pancras-International 11:34 > Amsterdam-Centraal 16:06 | netherlands S54 (NS) Amsterdam Centraal 16:11 > Amersfoort Vathorst 17:07
+  360 s between, longer than a seam: france 001A (SNCF VOYAGEURS) Lyon Perrache 5:35 > Bruxelles-Midi 9:43 | netherlands Eurocity Direct (NS International) Brussel-Zuid 9:49 > Lelystad Centrum 12:36
+  360 s between, longer than a seam: france 005D (SNCF VOYAGEURS) Strasbourg 5:59 > Bruxelles-Midi 9:43 | netherlands Eurocity Direct (NS International) Brussel-Zuid 9:49 > Lelystad Centrum 12:36
+  660 s between, longer than a seam: france K61 (SNCF VOYAGEURS) Charleville-Mézières 6:30 > Lille Flandres 8:55 | netherlands Eurostar (NS International) Lille Europe 9:06 > London St. Pancras Int. 10:57
+  other kind of train, 0 s between, not joined: netherlands EuroCity (NS International) Rotterdam Centraal 8:10 > Brussel-Zuid 10:17 | france 001B (SNCF VOYAGEURS) Bruxelles-Midi 10:17 > Montpellier Sud de France 15:50
+  other kind of train, 0 s between, not joined: netherlands EuroCity (NS International) Rotterdam Centraal 11:10 > Brussel-Zuid 13:17 | france 005D (SNCF VOYAGEURS) Bruxelles-Midi 13:17 > Strasbourg 17:37
+  other kind of train, 0 s between, not joined: netherlands EuroCity (NS International) Rotterdam Centraal 11:10 > Brussel-Zuid 13:17 | france 001B (SNCF VOYAGEURS) Bruxelles-Midi 13:17 > Marseille Saint-Charles 18:46
+  other kind of train, 0 s between, not joined: netherlands EuroCity (NS International) Rotterdam Centraal 14:10 > Brussel-Zuid 16:17 | france 001B (SNCF VOYAGEURS) Bruxelles-Midi 16:17 > Montpellier Saint-Roch 22:02
+  other kind of train, 0 s between, not joined: netherlands EuroCity (NS International) Rotterdam Centraal 16:10 > Brussel-Zuid 18:17 | france 001A (SNCF VOYAGEURS) Bruxelles-Midi 18:17 > Lyon Perrache 22:18
+  other kind of train, 0 s between, not joined: france FRPNO -> BEBMI (Eurostar) Paris-Nord 12:22 > Bruxelles-Midi 13:44 | netherlands EuroCity (NS International) Brussel-Zuid 13:44 > Rotterdam Centraal 15:49
+  other kind of train, 0 s between, not joined: france GBSPX -> NLAMA (Eurostar) St-Pancras-International 11:34 > Amsterdam-Centraal 16:06 | netherlands IC21 (NS) Amsterdam Centraal 16:06 > Vlissingen 18:50
+  other kind of train, 60 s between, not joined: france 001B (SNCF VOYAGEURS) Montpellier Saint-Roch 14:54 > Bruxelles-Midi 20:43 | netherlands EuroCity (NS International) Brussel-Zuid 20:44 > Rotterdam Centraal 22:49
+  other kind of train, 60 s between, not joined: france 001B (SNCF VOYAGEURS) Marseille Saint-Charles 12:13 > Bruxelles-Midi 17:43 | netherlands EuroCity (NS International) Brussel-Zuid 17:44 > Rotterdam Centraal 19:49
+  other kind of train, 60 s between, not joined: france 001B (SNCF VOYAGEURS) Marseille Saint-Charles 15:12 > Bruxelles-Midi 20:43 | netherlands EuroCity (NS International) Brussel-Zuid 20:44 > Rotterdam Centraal 22:49
+  other kind of train, 60 s between, not joined: france 001A (SNCF VOYAGEURS) Lyon Perrache 5:35 > Bruxelles-Midi 9:43 | netherlands EuroCity (NS International) Brussel-Zuid 9:44 > Rotterdam Centraal 11:49
+  other kind of train, 60 s between, not joined: france 005D (SNCF VOYAGEURS) Strasbourg 5:59 > Bruxelles-Midi 9:43 | netherlands EuroCity (NS International) Brussel-Zuid 9:44 > Rotterdam Centraal 11:49
+== weekday: 7 joined trips with 33 hops take the place of 7 trips of netherlands and 57 of france; 0 hops not covered; places where the joined trip changes station 0; 1,112 bytes
+
+== friday: trips per border section, both directions (netherlands's feed, france's feed, joined)
+== friday: doubtful, 36
+  240 s between, longer than a seam: netherlands Eurostar (NS International) Lille Europe 9:06 > London St. Pancras Int. 10:57 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 11:01 > Paris-Nord 13:49
+  120 s between, longer than a seam: netherlands EuroCity (NS International) Rotterdam Centraal 8:10 > Brussel-Zuid 10:17 | france 361A (SNCF VOYAGEURS) Bruxelles-Midi 10:19 > Paris Gare du Nord 13:46
+  300 s between, longer than a seam: netherlands EuroCity (NS International) Rotterdam Centraal 12:10 > Brussel-Zuid 14:17 | france BEBMI -> GBSPX (Eurostar) Bruxelles-Midi 14:22 > St-Pancras-International 16:57
+  540 s between, longer than a seam: netherlands EuroCity (NS International) Rotterdam Centraal 15:10 > Brussel-Zuid 17:17 | france BEBMI -> GBSPX (Eurostar) Bruxelles-Midi 17:26 > St-Pancras-International 20:00
+  360 s between, longer than a seam: netherlands Eurocity Direct (NS International) Amsterdam Zuid 6:04 > Brussel-Zuid 8:11 | france 001B (SNCF VOYAGEURS) Bruxelles-Midi 8:17 > Montpellier Saint-Roch 14:02
+  420 s between, longer than a seam: netherlands GoVolta (GoVolta) Amsterdam Centraal 7:46 > Paris-Nord 14:24 | france P (Transilien) Gare de l'Est 14:31 > Meaux 15:10
+  180 s between, longer than a seam: netherlands GoVolta (GoVolta) Amsterdam Centraal 7:46 > Paris-Nord 14:24 | france 261B (SNCF VOYAGEURS) Paris Gare du Nord 14:27 > Lille-Europe 15:58
+  180 s between, longer than a seam: netherlands GoVolta (GoVolta) Amsterdam Centraal 7:46 > Paris-Nord 14:24 | france 261A (SNCF VOYAGEURS) Paris Gare du Nord 14:27 > Douai 16:09
+  360 s between, longer than a seam: netherlands GoVolta (GoVolta) Amsterdam Centraal 7:46 > Paris-Nord 14:24 | france K15 (SNCF VOYAGEURS) Paris Gare du Nord 14:30 > Laon 16:07
+  620 s between, longer than a seam: netherlands GoVolta (GoVolta) Amsterdam Centraal 7:46 > Paris-Nord 14:24 | france H (Transilien) Gare du Nord 14:34 > Persan - Beaumont 15:19
+  160 s between, longer than a seam: netherlands GoVolta (GoVolta) Amsterdam Centraal 7:46 > Paris-Nord 14:24 | france H (Transilien) Gare du Nord 14:26 > Valmondois 15:12
+  360 s between, longer than a seam: netherlands Eurocity Direct (NS International) Lelystad Centrum 10:23 > Brussel-Zuid 13:11 | france 005D (SNCF VOYAGEURS) Bruxelles-Midi 13:17 > Strasbourg 17:37
+  360 s between, longer than a seam: netherlands Eurocity Direct (NS International) Lelystad Centrum 10:23 > Brussel-Zuid 13:11 | france 001B (SNCF VOYAGEURS) Bruxelles-Midi 13:17 > Marseille Saint-Charles 18:46
+  660 s between, longer than a seam: netherlands Eurocity Direct (NS International) Lelystad Centrum 11:23 > Brussel-Zuid 14:11 | france BEBMI -> GBSPX (Eurostar) Bruxelles-Midi 14:22 > St-Pancras-International 16:57
+  360 s between, longer than a seam: netherlands Eurocity Direct (NS International) Lelystad Centrum 13:23 > Brussel-Zuid 16:11 | france 001B (SNCF VOYAGEURS) Bruxelles-Midi 16:17 > Perpignan 23:52
+  360 s between, longer than a seam: netherlands Eurocity Direct (NS International) Lelystad Centrum 15:23 > Brussel-Zuid 18:11 | france 001A (SNCF VOYAGEURS) Bruxelles-Midi 18:17 > Lyon Perrache 22:18
+  480 s between, longer than a seam: netherlands Eurocity Direct (NS International) Lelystad Centrum 7:23 > Brussel-Zuid 10:11 | france 361A (SNCF VOYAGEURS) Bruxelles-Midi 10:19 > Paris Gare du Nord 13:46
+  360 s between, longer than a seam: netherlands Eurocity Direct (NS International) Lelystad Centrum 7:23 > Brussel-Zuid 10:11 | france 001B (SNCF VOYAGEURS) Bruxelles-Midi 10:17 > Montpellier Sud de France 15:50
+  360 s between, longer than a seam: france 001B (SNCF VOYAGEURS) Montpellier Saint-Roch 14:54 > Bruxelles-Midi 20:43 | netherlands Eurocity Direct (NS International) Brussel-Zuid 20:49 > Amsterdam Zuid 22:56
+  360 s between, longer than a seam: france 001B (SNCF VOYAGEURS) Marseille Saint-Charles 12:13 > Bruxelles-Midi 17:43 | netherlands Eurocity Direct (NS International) Brussel-Zuid 17:49 > Amsterdam Zuid 19:55
+  360 s between, longer than a seam: france 001B (SNCF VOYAGEURS) Marseille Saint-Charles 15:12 > Bruxelles-Midi 20:43 | netherlands Eurocity Direct (NS International) Brussel-Zuid 20:49 > Amsterdam Zuid 22:56
+  600 s between, longer than a seam: france K50 (SNCF VOYAGEURS) Béthune 8:19 > Lille Flandres 8:56 | netherlands Eurostar (NS International) Lille Europe 9:06 > London St. Pancras Int. 10:57
+  180 s between, longer than a seam: france C40 (SNCF VOYAGEURS) Douai 8:23 > Lille Flandres 9:03 | netherlands Eurostar (NS International) Lille Europe 9:06 > London St. Pancras Int. 10:57
+  360 s between, longer than a seam: france 001A (SNCF VOYAGEURS) Lyon Perrache 5:35 > Bruxelles-Midi 9:43 | netherlands Eurocity Direct (NS International) Brussel-Zuid 9:49 > Lelystad Centrum 12:36
+  360 s between, longer than a seam: france 005D (SNCF VOYAGEURS) Strasbourg 5:59 > Bruxelles-Midi 9:43 | netherlands Eurocity Direct (NS International) Brussel-Zuid 9:49 > Lelystad Centrum 12:36
+  660 s between, longer than a seam: france K61 (SNCF VOYAGEURS) Charleville-Mézières 6:30 > Lille Flandres 8:55 | netherlands Eurostar (NS International) Lille Europe 9:06 > London St. Pancras Int. 10:57
+  other kind of train, 0 s between, not joined: netherlands EuroCity (NS International) Rotterdam Centraal 8:10 > Brussel-Zuid 10:17 | france 001B (SNCF VOYAGEURS) Bruxelles-Midi 10:17 > Montpellier Sud de France 15:50
+  other kind of train, 0 s between, not joined: netherlands EuroCity (NS International) Rotterdam Centraal 11:10 > Brussel-Zuid 13:17 | france 005D (SNCF VOYAGEURS) Bruxelles-Midi 13:17 > Strasbourg 17:37
+  other kind of train, 0 s between, not joined: netherlands EuroCity (NS International) Rotterdam Centraal 11:10 > Brussel-Zuid 13:17 | france 001B (SNCF VOYAGEURS) Bruxelles-Midi 13:17 > Marseille Saint-Charles 18:46
+  other kind of train, 0 s between, not joined: netherlands EuroCity (NS International) Rotterdam Centraal 14:10 > Brussel-Zuid 16:17 | france 001B (SNCF VOYAGEURS) Bruxelles-Midi 16:17 > Perpignan 23:52
+  other kind of train, 0 s between, not joined: netherlands EuroCity (NS International) Rotterdam Centraal 16:10 > Brussel-Zuid 18:17 | france 001A (SNCF VOYAGEURS) Bruxelles-Midi 18:17 > Lyon Perrache 22:18
+  other kind of train, 60 s between, not joined: france 001B (SNCF VOYAGEURS) Montpellier Saint-Roch 14:54 > Bruxelles-Midi 20:43 | netherlands EuroCity (NS International) Brussel-Zuid 20:44 > Rotterdam Centraal 22:49
+  other kind of train, 60 s between, not joined: france 001B (SNCF VOYAGEURS) Marseille Saint-Charles 12:13 > Bruxelles-Midi 17:43 | netherlands EuroCity (NS International) Brussel-Zuid 17:44 > Rotterdam Centraal 19:49
+  other kind of train, 60 s between, not joined: france 001B (SNCF VOYAGEURS) Marseille Saint-Charles 15:12 > Bruxelles-Midi 20:43 | netherlands EuroCity (NS International) Brussel-Zuid 20:44 > Rotterdam Centraal 22:49
+  other kind of train, 60 s between, not joined: france 001A (SNCF VOYAGEURS) Lyon Perrache 5:35 > Bruxelles-Midi 9:43 | netherlands EuroCity (NS International) Brussel-Zuid 9:44 > Rotterdam Centraal 11:49
+  other kind of train, 60 s between, not joined: france 005D (SNCF VOYAGEURS) Strasbourg 5:59 > Bruxelles-Midi 9:43 | netherlands EuroCity (NS International) Brussel-Zuid 9:44 > Rotterdam Centraal 11:49
+== friday: 8 joined trips with 38 hops take the place of 8 trips of netherlands and 60 of france; 0 hops not covered; places where the joined trip changes station 0; 1,160 bytes
+
+== saturday: trips per border section, both directions (netherlands's feed, france's feed, joined)
+== saturday: doubtful, 32
+  run apart beyond the shared part, not added to a trip put together: france BEBMI -> FRQBM (Eurostar) Bruxelles-Midi 7:52 > Bourg-St-Maurice 14:03 | netherlands Eurostar (NS International) Amsterdam Centraal 5:41 > Bourg-St-Maurice 14:03
+  240 s between, longer than a seam: netherlands Eurostar (NS International) Lille Europe 11:05 > London St. Pancras Int. 12:57 | france GBSPX -> FRPNO (Eurostar) St-Pancras-International 13:01 > Paris-Nord 15:49
+  281 s between, longer than a seam: netherlands Eurostar (NS International) Brussel-Zuid 9:18 > Marne-la-Vallée-Chessy 10:50 | france A (RER) Marne-la-Vallée - Chessy 10:54 > Cergy le Haut 12:23
+  540 s between, longer than a seam: netherlands EuroCity (NS International) Rotterdam Centraal 10:10 > Brussel-Zuid 12:17 | france BEBMI -> GBSPX (Eurostar) Bruxelles-Midi 12:26 > St-Pancras-International 14:57
+  540 s between, longer than a seam: netherlands EuroCity (NS International) Rotterdam Centraal 15:10 > Brussel-Zuid 17:17 | france BEBMI -> GBSPX (Eurostar) Bruxelles-Midi 17:26 > St-Pancras-International 20:00
+  540 s between, longer than a seam: netherlands EuroCity (NS International) Rotterdam Centraal 18:10 > Brussel-Zuid 20:17 | france BEBMI -> GBSPX (Eurostar) Bruxelles-Midi 20:26 > St-Pancras-International 23:00
+  660 s between, longer than a seam: netherlands Eurostar (NS International) Amsterdam Centraal 8:40 > Lille Europe 11:30 | france K50 (SNCF VOYAGEURS) Lille Flandres 11:41 > Béthune 12:20
+  300 s between, longer than a seam: netherlands Eurostar (NS International) Amsterdam Centraal 8:40 > Lille Europe 11:30 | france C60 (SNCF VOYAGEURS) Lille Flandres 11:35 > Valenciennes 12:13
+  480 s between, longer than a seam: netherlands Eurostar (NS International) Amsterdam Centraal 8:40 > Lille Europe 11:30 | france 533A (SNCF VOYAGEURS) Lille Flandres 11:38 > Marseille Saint-Charles 16:09
+  540 s between, longer than a seam: netherlands Eurostar (NS International) Amsterdam Centraal 8:40 > Lille Europe 11:30 | france K70 (SNCF VOYAGEURS) Lille Flandres 11:39 > Dunkerque 12:46
+  420 s between, longer than a seam: netherlands GoVolta (GoVolta) Amsterdam Centraal 8:00 > Paris-Nord 14:24 | france P (Transilien) Gare de l'Est 14:31 > Meaux 15:10
+  420 s between, longer than a seam: netherlands GoVolta (GoVolta) Amsterdam Centraal 8:00 > Paris-Nord 14:24 | france K15 (SNCF VOYAGEURS) Paris Gare du Nord 14:31 > Laon 16:08
+  360 s between, longer than a seam: netherlands GoVolta (GoVolta) Amsterdam Centraal 8:00 > Paris-Nord 14:24 | france K16 (SNCF VOYAGEURS) Paris Gare du Nord 14:30 > Calais Ville 17:22
+  620 s between, longer than a seam: netherlands GoVolta (GoVolta) Amsterdam Centraal 8:00 > Paris-Nord 14:24 | france H (Transilien) Gare du Nord 14:34 > Persan - Beaumont 15:19
+  160 s between, longer than a seam: netherlands GoVolta (GoVolta) Amsterdam Centraal 8:00 > Paris-Nord 14:24 | france H (Transilien) Gare du Nord 14:26 > Valmondois 15:12
+  600 s between, longer than a seam: netherlands Eurocity Direct (NS International) Lelystad Centrum 12:23 > Brussel-Zuid 15:03 | france BEBMI -> FRPNO (Eurostar) Bruxelles-Midi 15:13 > Paris-Nord 16:35
+  180 s between, longer than a seam: france K45 (SNCF VOYAGEURS) Rouen Rive Droite 8:08 > Lille Flandres 11:02 | netherlands Eurostar (NS International) Lille Europe 11:05 > London St. Pancras Int. 12:57
+  600 s between, longer than a seam: france K40 (SNCF VOYAGEURS) Saint-Quentin 9:12 > Lille Flandres 10:55 | netherlands Eurostar (NS International) Lille Europe 11:05 > London St. Pancras Int. 12:57
+  other kind of train, 0 s between, not joined: netherlands EuroCity (NS International) Rotterdam Centraal 8:10 > Brussel-Zuid 10:17 | france 001B (SNCF VOYAGEURS) Bruxelles-Midi 10:17 > Montpellier Sud de France 15:50
+  other kind of train, 0 s between, not joined: netherlands EuroCity (NS International) Rotterdam Centraal 11:10 > Brussel-Zuid 13:17 | france 001B (SNCF VOYAGEURS) Bruxelles-Midi 13:17 > Marseille Saint-Charles 18:46
+  other kind of train, 0 s between, not joined: netherlands EuroCity (NS International) Rotterdam Centraal 14:10 > Brussel-Zuid 16:17 | france 001B (SNCF VOYAGEURS) Bruxelles-Midi 16:17 > Marseille Saint-Charles 22:04
+  other kind of train, 0 s between, not joined: netherlands EuroCity (NS International) Rotterdam Centraal 14:10 > Brussel-Zuid 16:17 | france 001B (SNCF VOYAGEURS) Bruxelles-Midi 16:17 > Perpignan 23:52
+  other kind of train, 0 s between, not joined: netherlands EuroCity (NS International) Rotterdam Centraal 16:10 > Brussel-Zuid 18:17 | france 001A (SNCF VOYAGEURS) Bruxelles-Midi 18:17 > Aéroport Charles de Gaulle 2 TGV 19:52
+  other kind of train, 0 s between, not joined: netherlands S81 (NS) Hoofddorp 5:47 > Amsterdam Centraal 6:10 | france NLAMA -> FRPNO (Eurostar) Amsterdam-Centraal 6:10 > Paris-Nord 9:35
+  other kind of train, 0 s between, not joined: netherlands Eurocity Direct (NS International) Lelystad Centrum 12:23 > Brussel-Zuid 15:03 | france 005D (SNCF VOYAGEURS) Bruxelles-Midi 15:03 > Strasbourg 18:47
+  other kind of train, 0 s between, not joined: netherlands Eurocity Direct (NS International) Lelystad Centrum 12:23 > Brussel-Zuid 15:03 | france 003B (SNCF VOYAGEURS) Bruxelles-Midi 15:03 > Nantes 19:50
+  other kind of train, 60 s between, not joined: france 001B (SNCF VOYAGEURS) Montpellier Saint-Roch 14:54 > Bruxelles-Midi 20:43 | netherlands EuroCity (NS International) Brussel-Zuid 20:44 > Rotterdam Centraal 22:49
+  other kind of train, 60 s between, not joined: france 001B (SNCF VOYAGEURS) Marseille Saint-Charles 12:13 > Bruxelles-Midi 17:43 | netherlands EuroCity (NS International) Brussel-Zuid 17:44 > Rotterdam Centraal 19:49
+  other kind of train, 60 s between, not joined: france 001B (SNCF VOYAGEURS) Marseille Saint-Charles 15:12 > Bruxelles-Midi 20:43 | netherlands EuroCity (NS International) Brussel-Zuid 20:44 > Rotterdam Centraal 22:49
+  would turn back at the border, not joined: france FRPNO -> BEBMI (Eurostar) Paris-Nord 7:55 > Bruxelles-Midi 9:17 | netherlands Eurostar (NS International) Brussel-Zuid 9:18 > Marne-la-Vallée-Chessy 10:50
+  other kind of train, 60 s between, not joined: france P81 (SNCF VOYAGEURS) Tournai 10:36 > Lille Flandres 11:04 | netherlands Eurostar (NS International) Lille Europe 11:05 > London St. Pancras Int. 12:57
+  other kind of train, 60 s between, not joined: france 005D (SNCF VOYAGEURS) Strasbourg 5:59 > Bruxelles-Midi 9:43 | netherlands EuroCity (NS International) Brussel-Zuid 9:44 > Rotterdam Centraal 11:49
+== saturday: 8 joined trips with 47 hops take the place of 9 trips of netherlands and 35 of france; 0 hops not covered; places where the joined trip changes station 0; 1,224 bytes
+
+== sunday: trips per border section, both directions (netherlands's feed, france's feed, joined)
+== sunday: doubtful, 34
+  run apart beyond the shared part, kept apart: netherlands Eurostar (NS International) Paris-Nord 8:25 > Amsterdam Centraal 11:50 | france FRPNO -> NLAMA (Eurostar) Paris-Nord 8:00 > Amsterdam-Centraal 11:50
+  run apart beyond the shared part, kept apart: netherlands Eurostar (NS International) Marne-la-Vallée-Chessy 18:40 > Amsterdam Centraal 22:20 | france FRPNO -> NLAMA (Eurostar) Paris-Nord 18:55 > Amsterdam-Centraal 22:20
+  281 s between, longer than a seam: netherlands Eurostar (NS International) Brussel-Zuid 16:18 > Marne-la-Vallée-Chessy 17:50 | france A (RER) Marne-la-Vallée - Chessy 17:54 > Cergy le Haut 19:23
+  540 s between, longer than a seam: netherlands EuroCity (NS International) Rotterdam Centraal 10:10 > Brussel-Zuid 12:17 | france BEBMI -> GBSPX (Eurostar) Bruxelles-Midi 12:26 > St-Pancras-International 14:57
+  300 s between, longer than a seam: netherlands EuroCity (NS International) Rotterdam Centraal 14:10 > Brussel-Zuid 16:17 | france BEBMI -> GBSPX (Eurostar) Bruxelles-Midi 16:22 > St-Pancras-International 18:57
+  540 s between, longer than a seam: netherlands EuroCity (NS International) Rotterdam Centraal 15:10 > Brussel-Zuid 17:17 | france BEBMI -> GBSPX (Eurostar) Bruxelles-Midi 17:26 > St-Pancras-International 20:00
+  600 s between, longer than a seam: netherlands Eurocity Direct (NS International) Amsterdam Zuid 7:04 > Brussel-Zuid 9:03 | france BEBMI -> FRPNO (Eurostar) Bruxelles-Midi 9:13 > Paris-Nord 10:38
+  600 s between, longer than a seam: netherlands Eurocity Direct (NS International) Amsterdam Zuid 9:04 > Brussel-Zuid 11:03 | france BEBMI -> FRPNO (Eurostar) Bruxelles-Midi 11:13 > Paris-Nord 12:35
+  660 s between, longer than a seam: netherlands Eurocity Direct (NS International) Amsterdam Zuid 9:04 > Brussel-Zuid 11:03 | france BEBMI -> FRPNO (Eurostar) Bruxelles-Midi 11:14 > Paris-Nord 12:35
+  281 s between, longer than a seam: netherlands Eurostar (NS International) Amsterdam Centraal 7:10 > Marne-la-Vallée-Chessy 10:50 | france A (RER) Marne-la-Vallée - Chessy 10:54 > Cergy le Haut 12:23
+  420 s between, longer than a seam: netherlands GoVolta (GoVolta) Amsterdam Centraal 8:00 > Paris-Nord 14:24 | france P (Transilien) Gare de l'Est 14:31 > Meaux 15:10
+  540 s between, longer than a seam: netherlands GoVolta (GoVolta) Amsterdam Centraal 8:00 > Paris-Nord 14:24 | france K14 (SNCF VOYAGEURS) Paris Gare du Nord 14:33 > Saint-Quentin 16:11
+  620 s between, longer than a seam: netherlands GoVolta (GoVolta) Amsterdam Centraal 8:00 > Paris-Nord 14:24 | france H (Transilien) Gare du Nord 14:34 > Persan - Beaumont 15:19
+  160 s between, longer than a seam: netherlands GoVolta (GoVolta) Amsterdam Centraal 8:00 > Paris-Nord 14:24 | france H (Transilien) Gare du Nord 14:26 > Valmondois 15:12
+  197 s between, longer than a seam: france A (RER) Poissy 10:27 > Marne-la-Vallée - Chessy 11:41 | netherlands Eurostar (NS International) Marne-la-Vallée-Chessy 11:45 > Amsterdam Centraal 15:20
+  462 s between, longer than a seam: france A (RER) Cergy le Haut 17:04 > Marne-la-Vallée - Chessy 18:32 | netherlands Eurostar (NS International) Marne-la-Vallée-Chessy 18:40 > Amsterdam Centraal 22:20
+  480 s between, longer than a seam: france H (Transilien) Pontoise 7:36 > Gare du Nord 8:17 | netherlands Eurostar (NS International) Paris-Nord 8:25 > Amsterdam Centraal 11:50
+  360 s between, longer than a seam: france FRPNO -> NLAMA (Eurostar) Paris-Nord 8:00 > Amsterdam-Centraal 11:50 | netherlands S81 (NS) Amsterdam Centraal 11:56 > Hoofddorp 12:17
+  600 s between, longer than a seam: france FRPNO -> NLAMA (Eurostar) Paris-Nord 8:00 > Amsterdam-Centraal 11:50 | netherlands ICE (NS International) Amsterdam Centraal 12:00 > Berlin Hbf 18:50
+  120 s between, longer than a seam: france FRPNO -> NLAMA (Eurostar) Paris-Nord 8:00 > Amsterdam-Centraal 11:50 | netherlands S53 (NS) Amsterdam Centraal 11:52 > Almere Oostvaarders 12:35
+  300 s between, longer than a seam: france FRPNO -> NLAMA (Eurostar) Paris-Nord 8:00 > Amsterdam-Centraal 11:50 | netherlands S48 (NS) Amsterdam Centraal 11:55 > Hoorn 13:24
+  600 s between, longer than a seam: france FRPNO -> NLAMA (Eurostar) Paris-Nord 18:55 > Amsterdam-Centraal 22:20 | netherlands IC19 (NS) Amsterdam Centraal 22:30 > Amersfoort Centraal 23:04
+  300 s between, longer than a seam: france FRPNO -> NLAMA (Eurostar) Paris-Nord 18:55 > Amsterdam-Centraal 22:20 | netherlands S48 (NS) Amsterdam Centraal 22:25 > Hoorn 23:54
+  other kind of train, 0 s between, not joined: netherlands EuroCity (NS International) Rotterdam Centraal 8:10 > Brussel-Zuid 10:17 | france 001B (SNCF VOYAGEURS) Bruxelles-Midi 10:17 > Montpellier Sud de France 15:50
+  other kind of train, 0 s between, not joined: netherlands EuroCity (NS International) Rotterdam Centraal 11:10 > Brussel-Zuid 13:17 | france 005D (SNCF VOYAGEURS) Bruxelles-Midi 13:17 > Strasbourg 17:37
+  other kind of train, 0 s between, not joined: netherlands EuroCity (NS International) Rotterdam Centraal 11:10 > Brussel-Zuid 13:17 | france 001B (SNCF VOYAGEURS) Bruxelles-Midi 13:17 > Marseille Saint-Charles 18:46
+  other kind of train, 0 s between, not joined: netherlands EuroCity (NS International) Rotterdam Centraal 14:10 > Brussel-Zuid 16:17 | france 001B (SNCF VOYAGEURS) Bruxelles-Midi 16:17 > Montpellier Saint-Roch 22:02
+  other kind of train, 0 s between, not joined: netherlands EuroCity (NS International) Rotterdam Centraal 16:10 > Brussel-Zuid 18:17 | france 001A (SNCF VOYAGEURS) Bruxelles-Midi 18:17 > Lyon Perrache 22:18
+  other kind of train, 0 s between, not joined: netherlands Eurocity Direct (NS International) Almere Centrum 12:41 > Brussel-Zuid 15:03 | france 003B (SNCF VOYAGEURS) Bruxelles-Midi 15:03 > Nantes 19:50
+  other kind of train, 40 s between, not joined: france H (Transilien) Persan - Beaumont 7:39 > Gare du Nord 8:24 | netherlands Eurostar (NS International) Paris-Nord 8:25 > Amsterdam Centraal 11:50
+  other kind of train, 60 s between, not joined: france 001B (SNCF VOYAGEURS) Montpellier Saint-Roch 14:54 > Bruxelles-Midi 20:43 | netherlands EuroCity (NS International) Brussel-Zuid 20:44 > Rotterdam Centraal 22:49
+  other kind of train, 60 s between, not joined: france 001B (SNCF VOYAGEURS) Marseille Saint-Charles 12:13 > Bruxelles-Midi 17:43 | netherlands EuroCity (NS International) Brussel-Zuid 17:44 > Rotterdam Centraal 19:49
+  other kind of train, 60 s between, not joined: france 001B (SNCF VOYAGEURS) Marseille Saint-Charles 15:12 > Bruxelles-Midi 20:43 | netherlands EuroCity (NS International) Brussel-Zuid 20:44 > Rotterdam Centraal 22:49
+  other kind of train, 60 s between, not joined: france 005D (SNCF VOYAGEURS) Strasbourg 5:59 > Bruxelles-Midi 9:43 | netherlands EuroCity (NS International) Brussel-Zuid 9:44 > Rotterdam Centraal 11:49
+== sunday: 12 joined trips with 50 hops take the place of 13 trips of netherlands and 51 of france; 0 hops not covered; places where the joined trip changes station 0; 1,200 bytes
