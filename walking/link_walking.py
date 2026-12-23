@@ -351,10 +351,11 @@ known_own = pair(own["tile"], canonical[own["access_station"]])
 fit = fit_for_link(joint)
 more = fit & is_own_tile & ~np.isin(pair(joint["tile"], codes), known_own)
 # A country delivered finished was built with care for its small islands, which the joint run does not take: what it says about walks between
-# its own stations stands, and only the stations that the first country alone has are news.
+# its own stations stands, and only the stations that the first country alone has are news. For its tiles also those of both where the first country's
+# trips call: to its own file Olbernhau-Grünthal is a bus stop, and the trains there are in Germany's.
 only_first = lambda codes: (codes >= 0) & ~matched_first[np.maximum(codes, 0)]
 if strip_only:
-    more &= only_first(codes)
+    more &= (codes >= 0) & ((first["flag"][np.maximum(codes, 0)] >> np.uint64(1)) > 0)
 # For the first country's tiles only stations it does not have, or beyond its border, are news: its own lists stand.
 from country_outlines import mark_countries
 
