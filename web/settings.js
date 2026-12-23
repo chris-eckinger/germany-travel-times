@@ -65,7 +65,7 @@ export const settings = {
   // View first: when the visitor has zoomed in, a calculation works out the tiles in view (and viewFirstMarginShare of
   // the view's width and height around it on every side) before all the others, and the page paints them at once. Only
   // when those are fewer than this share of all tiles; otherwise it would save nothing.
-  viewFirstLargestShareOfTiles: 0.2,
+  viewFirstLargestShareOfTiles: 0.05,                // about as many as the coarse preview: a wider view is seen sooner through that
   viewFirstMarginShare: 0.2,                         // 0.2 on every side: the view times 1.4
   // Coarse first: a sharpening preview. Right after its search a calculation works out one tile of every hexagon of
   // this coarser resolution (7: one tile in seven), and the page paints the map from those: every tile takes the value
