@@ -214,5 +214,9 @@ body.comparing #legendScale, body.comparing .filterRow { display: none; }
 #tooltip .eachTime { grid-template-columns: minmax(0, 150px) 50px auto; }
 .trialName { margin: 12px 0 4px; font-size: 13px; font-weight: 600; }
 #legendApart { font-size: 12px; margin-top: 4px; }
+/* ON TRIAL (legendcolours): the legend and the slider show each colour as it looks on the map, at the strength of the tiles over the land. */
+body.legendAsOnMap .legendBar { background: #e8e7e3; }
+body.legendAsOnMap .legendBar span { opacity: var(--tileStrength); }
+body.legendAsOnMap .filterRow input { background: linear-gradient(rgb(232 231 227 / calc(1 - var(--tileStrength))) 0 0), var(--track); }
 
 #playSpread { width: 30px; height: 26px; padding: 0; font-size: 12px; line-height: 1; border: 1px solid var(--border); border-radius: 6px; background: #fff; color: var(--ink); }

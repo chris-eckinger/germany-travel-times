@@ -46,6 +46,7 @@ function persist() {
     localStorage.setItem(settings.storageKey, JSON.stringify({ places: state.places.map(keptPlace).concat(state.awayPlaces),
       direction: state.direction, kindOfDay: setAside.kindOfDay || state.kindOfDay, ticketMode: setAside.ticketMode || state.ticketMode, filterMinutes: playing ? playing.before : state.filterMinutes, prepareViews: state.prepareViews, dayparts: state.dayparts, nightApart: true, activeDaypart: state.activeDaypart, lists: tiles ? state.ownLists.map((list) => ({ name: list.name, places: list.isAway ? list.places : list.places.map(keptPlace) })) : state.ownLists }));
   } catch (error) { /* storage is switched off: the page works, it only forgets */ }
+  if (undoable && undoable !== listsAndPlaces()) { undoable = null; showFinderNote(""); }
   followAddress();
 }
 // A place as it is kept in the browser: the id of the cell of resolution 8 around it, its name, its weight and its point (the
@@ -400,7 +401,7 @@ function renderPlaces() {
     const show = document.createElement("button"); show.type = "button"; show.textContent = "⌖"; show.title = "Show on the map"; show.setAttribute("aria-label", "Show place " + (index + 1) + " on the map");
     show.onclick = () => showTile(place.tile);
     const remove = document.createElement("button"); remove.type = "button"; remove.textContent = "✕"; remove.title = "Remove"; remove.setAttribute("aria-label", "Remove place " + (index + 1));
-    remove.onclick = () => { state.places.splice(index, 1); placesChanged(); };
+    remove.onclick = () => removePlace(index);
     row.append(badge, name, weight, show, remove); list.append(row);
   });
   const placeCount = wantedJobs().length;
@@ -677,6 +678,17 @@ async function copyLink() {
   if (!isCopied) { prompt("Copy this link:", link); return; }
   button.textContent = "Link copied"; clearTimeout(copyLink.timer); copyLink.timer = setTimeout(() => { button.textContent = "Copy link"; }, 2500);
 }
+// Trial "undo": a place taken away by its cross can be brought back for a while, with its name, its weight and its number.
+let undoable = null;                                 // what the places and lists were just after; any other change ends the offer
+const listsAndPlaces = () => JSON.stringify([state.places.map(keptPlace), state.awayPlaces, state.ownLists]);
+function removePlace(index) {
+  const [place] = state.places.splice(index, 1);
+  undoable = null; placesChanged();
+  if (trialChoice("undo") !== "on") return;
+  undoable = listsAndPlaces();
+  showFinderNote("Removed " + place.name + ".", true, { label: "Undo", run: () => { undoable = null; showFinderNote(""); state.places.splice(index, 0, place); placesChanged(); } });
+  finderNoteTimer = setTimeout(() => { undoable = null; element("finderNote").hidden = true; }, 15000);
+}
 function loadList(list) {
   const away = list.isAway ? list.places.filter((place) => tileOfKept(place) < 0) : [];
   if (list.isAway) list = { places: list.places.filter((place) => tileOfKept(place) >= 0).map((place) => ({ identifierText: tiles.idText(tileOfKept(place)), name: String(place.name || "Place").slice(0, 80), weight: Number(place.weight) >= 0 ? Number(place.weight) : 1 })) };
@@ -743,6 +755,7 @@ function renderMarkers() {
   mapView.setMarkerColour(settings.markerColour);
   mapView.setPlaceOutlines(state.places.map((place) => tiles.outline(place.tile)));
   mapView.setGroundIsGrey(trialChoice("ground") === "grey");
+  document.body.classList.toggle("legendAsOnMap", trialChoice("legendcolours") === "map"); document.body.style.setProperty("--tileStrength", settings.hexagonOpacity);
   mapView.setPlaceDots(trialChoice("dots") === "on" ? state.places.map((place) => ({ point: tiles.point(place.tile).map((part) => part / 1e7), name: String(place.name || "") })) : []);
 }
 function placesChanged() { heldBack = false; persist(); renderPlaces(); renderLists(); renderMarkers(); refreshValues(); outlinesOfPlaces().then(() => { renderPlaces(); renderSelection(); }).catch(() => { /* without outlines a place has no country */ }); }
