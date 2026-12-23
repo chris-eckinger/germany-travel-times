@@ -273,6 +273,12 @@ export function createCalculations(manifest, tiles, store, onChange, countries =
       results.set(key, { minutes, usedAt: ++useCounter }); trimMemory();
       return minutes;
     },
+    // The same without holding the result in memory afterwards.
+    async minutesInPassing(key) {
+      if (results.has(key)) return results.get(key).minutes;
+      const unpacked = isStored(key) ? await store.read(key, false, true) : null;
+      return unpacked && unpacked.byteLength === tiles.count * 24 * 2 ? new Uint16Array(unpacked) : null;
+    },
     isInMemory: (jobOrKey) => results.has(keyFrom(jobOrKey)),
     // Reads kept results into memory ahead of their use (as many as memory holds), a few side by side, while nothing is calculated.
     async bringIntoMemory(keys) {
