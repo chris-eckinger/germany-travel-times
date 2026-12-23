@@ -1,0 +1,26 @@
+// collect.js NAME LAT LON SEED : times needed to prepare and to judge the surroundings of one area (one H3 cell of size 4)
+const path=require("path"),fs=require("fs"),{chromium}=require("playwright"),serve=require("../slowserve.js"),[,,NAME,LA,LO,SEED]=process.argv,DOCS=path.resolve(__dirname,"../pk/docs");
+(async()=>{const s=await serve(DOCS,2000,1),b=await chromium.launch({args:["--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE localhost"]});try{
+ const p=await b.newPage({viewport:{width:1000,height:1000}});p.on("pageerror",e=>console.log("page error",e.message));await p.goto(s.address+"trial/index.html");await p.waitForFunction(()=>globalThis.germanyTravelTimes&&germanyTravelTimes.isReady(),null,{timeout:120000});
+ const view=async z=>{await p.evaluate(([la,lo,z])=>germanyTravelTimes.map.jumpTo({center:[lo,la],zoom:z}),[+LA,+LO,z]);await p.waitForTimeout(1500);await p.waitForFunction(()=>germanyTravelTimes.regionMap.isComplete?germanyTravelTimes.regionMap.isComplete():true,null,{timeout:120000});await p.waitForTimeout(500);};
+ await view(9.6);
+ // every tile of the area, all sizes; and the coarse tiles within 62 km
+ const area=await p.evaluate(([la,lo])=>{const m=germanyTravelTimes.regionMap,h=globalThis.h3,cell=h.latLngToCell(la,lo,4),o=[];for(const [r,x] of m.chunks)for(const c of ["a","b","c"]){const q=x[c]&&x[c].geometry;if(!q)continue;for(let i=0;i<q.count;i++){const id=m.tiles.idText(r*2**19+q.positions[i]*2+(q.small[i]?1:0));if(h.cellToParent(id,4)===cell){const e=h.cellToLatLng(id);o.push([id,h.cellToParent(id,6),e[0],e[1],q.population[i],r,c,i]);}}}return{cell,o};},[+LA,+LO]);
+ const run=(jobs,what)=>p.evaluate(async([jobs,what])=>{const g=germanyTravelTimes,m=g.regionMap,shares=g.shares(),out=[],secs=[];for(const [id,la,lo,dir] of jobs){await m.tiles.bring([[la,lo]]);const tile=m.tiles.at(la,lo);if(tile<0){out.push(null);continue;}const key=[m.tiles.idText(tile),dir,"weekday","all"].join("|"),t0=performance.now();m.want([{key,tile,direction:dir,kindOfDay:"weekday",ticketMode:"all",weight:1,name:id}]);for(let k=0;k<2400&&!(m.isComplete()&&what.every(([r,c])=>{const x=m.chunks.get(r);return x&&x[c]&&x[c].minutes.has(key);}));k++)await new Promise(r=>setTimeout(r,25));
+   const row=[];for(const [r,c,list] of what){const x=m.chunks.get(r)[c],v=x.minutes.get(key);if(!v){row.length=0;break;}for(const i of list){let sum=0,gap=false;for(let h=0;h<24;h++){if(!shares[h])continue;if(v[24*i+h]>=1440)gap=true;sum+=shares[h]*v[24*i+h];}row.push(gap?65535:Math.round(sum));}}out.push(row);secs.push((performance.now()-t0)/1000);}return{out,secs,shares};},[jobs,what]);
+ let seed=+SEED||1;const rnd=()=>(seed=(seed*1103515245+12345)%2147483648)/2147483648,pick=(list,w)=>{let x=rnd()*list.reduce((a,q)=>a+w(q),0),k=0;while(k<list.length-1&&(x-=w(list[k]))>0)k++;return list[k];};
+ const T=area.o,groups=new Map();T.forEach(q=>{if(!groups.has(q[1]))groups.set(q[1],[]);groups.get(q[1]).push(q);});
+ const prepared=[...groups.values()].map(l=>l.reduce((a,q)=>q[4]>a[4]?q:a)),isP=new Set(prepared.map(q=>q[0])),tests=[];while(tests.length<14){const q=pick(T,q=>q[4]);if(!isP.has(q[0])&&!tests.includes(q))tests.push(q);}
+ const asWhat=list=>{const o=new Map();for(const q of list){const k=q[5]+q[6];if(!o.has(k))o.set(k,[q[5],q[6],[]]);o.get(k)[2].push(q[7]);}return[...o.values()];};
+ // controls: coarse tiles 10 to 50 km away, residents as weights; searched in the other direction, read at every tile of the area
+ await view(6.5);
+ const km=(a,b)=>Math.hypot((a[0]-b[0])*110.57,(a[1]-b[1])*111.32*Math.cos(LA*Math.PI/180));
+ const round=await p.evaluate(()=>{const m=germanyTravelTimes.regionMap,h=globalThis.h3,o=[];for(const [r,x] of m.chunks){const q=x.a&&x.a.geometry;if(!q)continue;for(let i=0;i<q.count;i++){const id=m.tiles.idText(r*2**19+q.positions[i]*2+(q.small[i]?1:0)),e=h.cellToLatLng(id);o.push([id,h.cellToParent(id,6),e[0],e[1],q.population[i],r,"a",i]);}}return o;});
+ const R=round.filter(q=>km([q[2],q[3]],[+LA,+LO])<80),what=asWhat(R),orderR=what.flatMap(([r,c,l])=>l.map(i=>r+c+i)),byR=new Map(R.map(q=>[q[5]+q[6]+q[7],q]));
+ const from=await run([...prepared,...tests].map(q=>[q[0],q[2],q[3],"from"]),what);
+ const far=R.filter(q=>q[4]>0&&km([q[2],q[3]],[+LA,+LO])>15&&km([q[2],q[3]],[+LA,+LO])<55),controls=[];while(controls.length<16){const q=pick(far,q=>q[4]);if(!controls.includes(q))controls.push(q);}
+ await view(9.6);const whatT=asWhat(T),orderT=whatT.flatMap(([r,c,l])=>l.map(i=>r+c+i)),byT=new Map(T.map(q=>[q[5]+q[6]+q[7],q]));
+ const to=await run(controls.map(q=>[q[0],q[2],q[3],"to"]),whatT);
+ fs.writeFileSync(path.join(__dirname,NAME+".json"),JSON.stringify({name:NAME,cell:area.cell,shares:from.shares,prepared,tests,controls,round:orderR.map(k=>byR.get(k)),area:orderT.map(k=>byT.get(k)),from:from.out,to:to.out,secs:from.secs,secsTo:to.secs}));
+ const mid=l=>[...l].sort((a,b)=>a-b)[l.length>>1];console.log(NAME,"tiles in area",T.length,"small areas",prepared.length,"coarse tiles around",R.length,"missing",from.out.filter(r=>!r||!r.length).length,to.out.filter(r=>!r||!r.length).length,"seconds a start",mid(from.secs).toFixed(2),"shares",from.shares.map(x=>+x.toFixed(3)).join(" "));
+}finally{await b.close();s.close();}})().catch(e=>{console.log("FAILED",NAME,e.message.slice(0,600));process.exit(1)});

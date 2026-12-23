@@ -1,0 +1,167 @@
+diff --git a/web/main.js b/web/main.js
+index 5011afa4..262812a5 100644
+--- a/web/main.js
++++ b/web/main.js
+@@ -177,7 +177,7 @@ function showValues(quietly) {
+   shares = hourShares(state.dayparts, state.activeDaypart);
+   const counted = regionMap.countedInView(); countedJobs = shares ? wantedJobs().filter((job) => counted.has(keyOf(job))) : [];
+   const isLongest = longestShown(), parts = isLongest ? partsThatCount() : null;
+-  const shown = { mark: (shares ? shares.join() : "") + (isLongest ? "|longest" : ""), shares, longest: isLongest ? { parts } : null, coloursMark: "", coloursOf: colourNumbersOf };
++  const shown = { mark: (shares ? shares.join() : "") + (isLongest ? "|longest" : ""), shares, longest: isLongest ? { parts } : null, coloursMark: "", coloursOf: colourNumbersOf, estimatesFrom: EXACT_COLOURS.length };
+   regionMap.setShown(shown);
+   regionMap.watch([state.selection ? state.selection.tile : -1, here ? here.tile : -1]);
+   const comparedWith = hereValue(), within = filterInForce();
+@@ -239,7 +239,9 @@ let lastPaintEnd = 0, lastPaintMilliseconds = 0;
+ function drawHexagons(evenIfUnmoved, whileMoving) {
+   if (!regionMap) return;
+   const start = performance.now();
++  const wasEstimated = regionMap.state.isEstimated;
+   if (!regionMap.paint({ colours: SHOWN_COLOURS, waitingNumber: NOT_YET_NUMBER }, evenIfUnmoved, whileMoving)) return;
++  if (wasEstimated !== regionMap.state.isEstimated) renderStatus();
+   drawn = regionMap.drawn(); lastPaintEnd = performance.now(); lastPaintMilliseconds = lastPaintEnd - start;
+   if (!whileMoving) renderLegend();
+ }
+@@ -265,7 +267,10 @@ function filterInForce() {
+   return choices.find((choice) => choice >= state.filterMinutes);
+ }
+ // The colours behind the numbers: the scale, "> 24 h", the grey beyond the filter, "not calculated yet", the steps of a comparison.
+-const SHOWN_COLOURS = [...ALL_COLOURS, settings.filterRestColour, settings.notCalculatedYetColour, ...COMPARE_COLOURS];
++const EXACT_COLOURS = [...ALL_COLOURS, settings.filterRestColour, settings.notCalculatedYetColour, ...COMPARE_COLOURS];
++// The same colours for a first estimate (surroundings.js), paler: nobody takes them for finished, and they become fuller, not others.
++const paler = (colour) => { const parts = colour.startsWith("#") ? [1, 3, 5].map((at) => parseInt(colour.slice(at, at + 2), 16)) : (colour.match(/\d+/g) || []).map(Number); return parts.length < 3 ? colour : "rgb(" + parts.slice(0, 3).map((part) => Math.round(part + (255 - part) * settings.estimatePaleness)).join(",") + ")"; };
++const SHOWN_COLOURS = [...EXACT_COLOURS, ...EXACT_COLOURS.map(paler)];
+ const timeText = (minutes) => (minutes >= 60 && minutes % 60 === 0 ? minutes / 60 + " h" : minutesText(minutes));
+ // While the map moves, called once per frame before the map is drawn, so that new tiles stand in that same frame: with a pause twice as
+ // long as the last painting took, except when the view has left the painted picture.
+@@ -332,6 +337,7 @@ function renderStatus() {
+     } else if (wanted && shares && !isDone) { text = "Working out the tiles in view…"; busy = true; fraction = null; }
+     else text = (state.direction === "to" ? "To " : "From ") + (wanted < state.places.length ? wanted + " of " : "") + state.places.length + (state.places.length === 1 ? " place" : " places") + (wanted < state.places.length ? " (the others have weight 0)" : "") + ", " + kindLabel(state.kindOfDay) + ticketText(state.ticketMode).replace(" · ", ", ");
+   }
++  if (!loadingText && regionMap && regionMap.state.isEstimated && busy) text = "First estimate · exact times follow";
+   line.textContent = text;
+   bar.classList.toggle("busy", busy); bar.classList.toggle("unknown", busy && fraction === null);
+   fill.style.width = fraction === null ? "" : Math.round(fraction * 100) + "%";
+diff --git a/web/regionmap.js b/web/regionmap.js
+index b0bc0e47..92a4e3f5 100644
+--- a/web/regionmap.js
++++ b/web/regionmap.js
+@@ -15,6 +15,7 @@ import { fetchDataFile, downloadJson, numbersOfSteps, readContainerDirectory, re
+ import { mercatorHeight } from "./tiles.js";
+ import { openKeptSearches } from "./keptsearches.js";
+ import { openKeptPicture, pictureFrom } from "./keptpicture.js";
++import { createSurroundings } from "./surroundings.js";
+ 
+ const h3 = globalThis.h3, CLASSES = ["a", "b", "c"], HOURS = 24, SPAN = 2 ** 19;       // 18 bits for the place in the region, one for the size
+ const numberOf = (region, position, isSmall) => region * SPAN + position * 2 + (isSmall ? 1 : 0), regionOf = (tile) => Math.floor(tile / SPAN), positionOf = (tile) => (tile % SPAN) >> 1, isSmallTile = (tile) => tile % 2 === 1;
+@@ -276,7 +277,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+       one.usedAt = now;
+     }
+     if (kept) kept.setInUse(target.keys());
+-    prepareSearch(); forgetOldSearches(); look(); searchNext();
++    askSurroundings(); prepareSearch(); forgetOldSearches(); look(); searchNext();
+   }
+   // The search with its timetables is only started for a place that is not kept.
+   function prepareSearch() { const next = [...target.values()].find((job) => { const one = searches.get(job.key); return one && (isLong() || one.isLookedUp && !one.isBegun); }); if (next && searchFor !== viewOf(next)) searchWorkerFor(next).catch((error) => fail(error.message || error)); }
+@@ -293,6 +294,23 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+   const readPicture = async () => { await openKept(); workers[0].postMessage({ type: "findPicture", version: keptVersion }); };
+   function pictureArrived(found) { if (found && !(state.isDone && target.size)) { picture = pictureFrom(found); onChange("tiles"); } }
+   const pictureOf = (chunk) => (picture && !isUpToDate(chunk) && picture.name === pictureName() ? picture.coloursOf(chunk.region, chunk.name, chunk.geometry.count) : null);
++  // A first estimate around a single place, looked up (surroundings.js): painted where nothing exact is there yet. Only colours: the tiles have no value.
++  const surroundings = createSurroundings({ folder: "surroundings-" + (index.mark || "") + "/", onArrival: () => onChange("tiles") });
++  function askSurroundings() {
++    const [key, job] = target.size === 1 ? [...target][0] : ["", null], shape = job && shapeAt(regionOf(job.tile));
++    if (!shape || job.direction !== "from" || job.kindOfDay !== "weekday" || job.ticketMode !== "all") { surroundings.ask(""); return; }
++    const position = positionOf(job.tile), { positions } = shape, first = (position >>> 15) << 15; let low = 0, high = positions.length; while (low < high) { const middle = (low + high) >> 1; if (positions[middle] < first) low = middle + 1; else high = middle; }
++    surroundings.ask(key, h3.cellToParent(cellOf(job.tile), 4), position); surroundings.tileIs(key, findIn(positions, position) - low);
++  }
++  function estimateOf(chunk, waitingNumber) {
++    if (chunk.name !== "a" || target.size !== 1 || !shown.pictureMark || !shown.shares || isUpToDate(chunk) && valuesOf(chunk)) return null;
++    const [[key, { tile: start }]] = target, [latitude, longitude] = tiles.point(start).map((one) => one / 1e7), perMinute = settings.walkingKilometresPerHour / settings.directWalkDetourFactor / 60;
++    const walkTo = (tile) => { const [north, east] = h3.cellToLatLng(idOf(chunk, tile)); return Math.hypot((north - latitude) * 110.6, (east - longitude) * 111.3 * Math.cos(latitude * Math.PI / 180)) / perMinute; };
++    const values = surroundings.valuesOf(key, chunk.region, chunk.geometry.count, walkTo), shares = values && surroundings.sharesOf(key);
++    if (!values || shares.some((share, hour) => Math.abs(share - shown.shares[hour]) > 1e-4)) return null;
++    const colours = shown.coloursOf(values); for (let tile = 0; tile < values.length; tile++) colours[tile] = values[tile] === -1 ? waitingNumber : colours[tile] + shown.estimatesFrom;
++    return colours;
++  }
+   function keepPictureSoon() {
+     if (!target.size) return;
+     picture = null; clearTimeout(pictureTimer);
+@@ -589,12 +607,13 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+     }
+     pieces.sort((one, other) => one.ready - other.ready);
+     const count = pieces.reduce((sum, { chunk }) => sum + chunk.geometry.count, 0), { longitudes, heights, numbers, kinds } = roomFor(count), owners = [];
+-    let at = 0, coloured = 0;
++    let at = 0, coloured = 0; state.isEstimated = false;
+     for (const { chunk, ready } of pieces) {
+       const { geometry } = chunk, own = geometry.drawn[ready], length = geometry.count;
+       if (!own.heights) { own.heights = new Float32Array(length); for (let tile = 0; tile < length; tile++) own.heights[tile] = mercatorHeight(own.latitudeE7[tile] / 1e7); release(own.latitudeE7); own.latitudeE7 = null; }
+       longitudes.set(own.longitudeE7, at); heights.set(own.heights, at);
+-      const ofChunk = target.size ? pictureOf(chunk) || coloursOf(chunk) : null; if (ofChunk) { numbers.set(ofChunk, at); coloured += length; } else numbers.fill(waitingNumber, at, at + length);
++      const estimate = target.size && !pictureOf(chunk) ? estimateOf(chunk, waitingNumber) : null; if (estimate) state.isEstimated = true;
++      const ofChunk = target.size ? pictureOf(chunk) || estimate || coloursOf(chunk) : null; if (ofChunk) { numbers.set(ofChunk, at); coloured += length; } else numbers.fill(waitingNumber, at, at + length);
+       if (ready < 9) kinds.fill(ready - 7, at, at + length); else for (let tile = 0; tile < length; tile++) kinds[at + tile] = 1 + geometry.small[tile];
+       owners.push([at, chunk, ready]); at += length;
+     }
+diff --git a/web/settings.js b/web/settings.js
+index b017740c..0183c6ff 100644
+--- a/web/settings.js
++++ b/web/settings.js
+@@ -67,6 +67,7 @@ export const settings = {
+   boundsOfAllCountries: [[-24.6, 34.5], [34.7, 71.2]], leastZoom: 1,
+   selectionZoom: 12.5, zoomAfterAdding: 9,           // the second: after a searched place is added
+   // Travel times.
++  estimatePaleness: 0.35,          // how far the colours of a first estimate go towards white; 0: like exact ones
+   walkingKilometresPerHour: 4.8,
+   directWalkDetourFactor: 1.33,
+   footpathMetres: 500, footpathDetourFactor: 1.2, footpathExtraSeconds: 30,   // walks between stops that no file holds (countries.js: walksBetween): the seconds plus the straight line times the factor, fitted to the real ones
+diff --git a/web/surroundings.js b/web/surroundings.js
+new file mode 100644
+index 00000000..f84bea5b
+--- /dev/null
++++ b/web/surroundings.js
+@@ -0,0 +1,45 @@
++// A first estimate of the colours around a place that has just been chosen, looked up instead of calculated: it stands on the map until
++// the values themselves are there. For every area of H3 size 4 there is one small file (written by pack.js) with up to 14 prepared starts:
++// the minutes from there to the coarsest tiles 50 km and more around, in rough steps. A tile of the area takes the start
++// that its small cell (size 6) uses and adds one number of its own: how many minutes more it typically is from here.
++//     const surroundings = createSurroundings({ folder, onArrival })
++//     surroundings.ask(name, area, position)          name: of the place and view; area: its cell of size 4; position: of its tile in its region
++//     surroundings.tileIs(name, at)                   at: which tile of the area it is, counted by position
++//     surroundings.valuesOf(name, region, count, walkTo)  walkTo(tile): the minutes on foot, which no estimate exceeds; a Float32Array for the coarsest tiles of a region (NaN: more than 24 h, -1: not in the file), or null
++// It never fails: without a file, or with one that does not fit these tiles, there is just no estimate.
++export function createSurroundings({ folder, onArrival }) {
++  const areas = new Map(), wanted = { name: "", area: "", position: -1, at: -1 }, MOST = 6; let made = null;
++  async function read(area) {
++    const response = await fetch(folder + area + ".bin"); if (!response.ok) return null;
++    const file = await response.arrayBuffer(), length = new DataView(file).getUint32(0, true), header = JSON.parse(new TextDecoder().decode(new Uint8Array(file, 4, length)));
++    if (header.format !== 1) return null;
++    const bytes = new Uint8Array(await new Response(new Blob([new Uint8Array(file, 4 + length)]).stream().pipeThrough(new DecompressionStream("deflate"))).arrayBuffer());
++    let from = 0; const take = (count) => bytes.subarray(from, from += count);
++    const regions = new Map(); let first = 0;
++    for (const [region, count] of header.regions) {     // tiles: which of the region's coarsest tiles have a value, in order
++      const bits = take(Math.ceil(count / 8)), tiles = []; for (let tile = 0; tile < count; tile++) if (bits[tile >> 3] >> (tile & 7) & 1) tiles.push(tile);
++      regions.set(region, { count, tiles, first }); first += tiles.length;
++    }
++    if (first !== header.coarse) return null;
++    const rows = header.before.map(() => take(first)); rows.forEach((row, at) => { for (let tile = 1; tile < first; tile++) row[tile] += row[tile - 1]; const before = header.before[at]; if (before >= 0) for (let tile = 0; tile < first; tile++) row[tile] += rows[before][tile]; });
++    const more = take(header.tiles); return more.length === header.tiles ? { ...header, regions, rows, more } : null;
++  }
++  function ask(name, area, position) {
++    if (wanted.name === name) return;
++    Object.assign(wanted, { name, area, position, at: -1 }); made = null; if (!name) return;
++    if (areas.has(area)) return;
++    if (areas.size >= MOST) areas.delete(areas.keys().next().value);
++    areas.set(area, null); read(area).then((found) => { if (areas.has(area)) areas.set(area, found); if (found && wanted.area === area) onArrival(); }).catch(() => { areas.delete(area); });
++  }
++  function tileIs(name, at) { if (wanted.name === name) wanted.at = at; }
++  function valuesOf(name, region, count, walkTo) {
++    const found = wanted.name === name && name ? areas.get(wanted.area) : null; if (!found || wanted.at < 0 || wanted.at >= found.tiles) return null;
++    const own = found.regions.get(region); if (!own || own.count !== count) return null;
++    if (!made) made = new Map(); if (made.has(region)) return made.get(region);
++    const small = found.small.indexOf(wanted.position >> 9); if (small < 0) return null;
++    const row = found.rows[found.use[small]], more = 2 * (found.more[wanted.at] - 128), values = new Float32Array(count).fill(-1);
++    own.tiles.forEach((tile, at) => { const step = row[own.first + at]; values[tile] = step === 254 ? NaN : Math.max(1, Math.min(walkTo(tile), (step < 12 ? 5 * step : 60 * Math.exp(0.08 * (step - 12))) + more)); });
++    made.set(region, values); return values;
++  }
++  return { ask, tileIs, valuesOf, sharesOf: (name) => { const found = wanted.name === name ? areas.get(wanted.area) : null; return found ? found.shares : null; } };
++}

@@ -369,7 +369,7 @@ The rings lie around such towns, where few buses run or none in the evening. Sma
 
 **Verdict:** no visitor would miss it. Section 5, map 3 shows the same pockets more plainly.
 
-## 8. The surroundings of a place, looked up instead of calculated (works on paper, not yet in the page)
+## 8. The surroundings of a place, looked up instead of calculated (works, tried in the page in six countries)
 
 **From tsunami and earthquake warning.** In the emergency nobody calculates. Japan's weather service had about 100,000 cases simulated beforehand, looks up the nearest one, warns after about three minutes and corrects the warning when
 waves are measured ([its paper of 2006](https://www.jma.go.jp/jma/en/News/lists/tsunamisystem2006mar.pdf), search summary only; today's numbers may differ). Fixed corrections per measuring station make a first estimate from a single sensor
@@ -405,12 +405,62 @@ one direction, one kind of day and one ticket. The page only ever loads one.
 On a fast line the gain is small.
 
 **Open**
-- Not in the page, no phone, no real network. The coarse tiles have to be on the map first (the grey map has them).
-- About 10,000 searches more after every timetable update, for each kind of day that gets packets. The time for that was not measured.
+- (The page, the price for all countries and the time for the searches: see the second trial below.)
 - All 16 variants of day, direction and ticket would be about 670 MB for Germany alone, too much for the site (limit 1 GB). So only the usual one, or only 50 km, or only where many people live.
 - It is an estimate: colours only, no minutes in the card.
 - "No connection" does not occur in the trial areas.
 - 16 areas are few; the worst cases can be worse.
+
+### Second trial: in the page, six countries, the price for all
+
+One area of about 1,800 km² (H3 size 4) each around Frankfurt, Prague, Leeds, Toulouse, Göteborg and Tartu, on the launch state 527a2ae. 14 starting places per area drawn by residents, none of them a prepared one, 84 in all.
+Weekday, from the place, all connections.
+
+![Prague on a phone: left the first estimate after a quarter of a second, right the exact times after 22 seconds](earth-weather/prepared-surroundings/prague-phone.jpg)
+
+**Time until the first colours** after a click on "Add", browser with a slowed line (50 ms delay), map of the area already loaded, one run per cell (Frankfurt two):
+
+| | with the file | launch state | exact and complete, both |
+|---|---|---|---|
+| phone size, 4 Mbit/s | **0.2 to 0.3 s** | 15 to 30 s | 18 to 35 s |
+| laptop, 8 Mbit/s | **0.4 s** | 8.5 to 15.5 s | 10 to 20 s |
+
+The exact values come as early as before (differences up to 0.4 s in both directions). The finished picture is the same to the last pixel (compared for Prague on a laptop and Tartu on a phone). A place without a file works as before.
+The waiting session's quicker first colours (about 7 s at 4 Mbit/s) are not part of this comparison.
+
+**How right** (within 50 km, coarse tiles, read by the page's own code from the files): 85% have the final colour, 99% are at most one step off. By country 79% (Toulouse) to 90% (Leeds). The worst tenth of places has 76% or less, the worst place 47%.
+
+What changed from the first trial:
+- **Never slower than walking.** Right around the place the estimate was poor. Capped by the walking time, the inner 3 km rose from 30 to 70% right (three cities, 42 places). It costs no data.
+- **Similar small areas share a start:** 14 instead of 49 per area. Which ones are alike is seen from the control places alone, so only the 14 need a search.
+- Minutes up to an hour in fives, beyond that in steps of 8%.
+
+| Starts per area | Right | File | All countries, at most |
+|---|---|---|---|
+| 49 | 87% | 45 KB | 120 MB |
+| 20 | 86% | 24 KB | 58 MB |
+| **14 (built)** | **85%** | **21 KB** | **51 MB** |
+| 7 | 83% | 14 KB | 29 MB |
+
+(The line of 14 comes from the real files, which cover a little more ground; the others were calculated, for 14 that gave 44 MB.)
+
+**The price for all countries** (20 countries and Germany, from the tiles of the launch state): 2,921 files, at most 51 MB, one loaded per place. About 41,000 searches from the prepared starts and, estimated, 6,000 in the other direction.
+In the page's own engine, two browsers at once on four cores, a search took about 1.1 s: **about 14 hours** for everything. A program without the page should be quicker, not measured. After an update only the areas in and near the changed country are due.
+The other direction ("to the place") would cost the same again.
+
+**How it shows that it is an estimate.** Tried both ways:
+- *Same colours and a line of text:* 70 to 83% of the picture does not change afterwards. But it looks finished, and it is not.
+- ***Paler colours* (recommended):** 35% towards white, coarse hexagons, "First estimate · exact times follow". Then it turns full and fine once. It looks like coming into focus. No minutes are shown for these tiles.
+- No flicker: each spot changes 1.0 to 1.2 times on average, and next to nothing turns grey again (at most 2 of 4,900 points, as without the files).
+- The other estimate, for long lists, uses pale stripes. Both should look alike; the patch only needs other colours in one list for that.
+
+**In the code** ([surroundings.patch](earth-weather/prepared-surroundings/surroundings.patch), for 527a2ae): one new file `web/surroundings.js`, about 25 lines in `regionmap.js`, a few in `main.js`, one setting. It only acts for a single place with the usual settings.
+
+**Still open**
+- The files are not made by a build step yet; those of the trial come from the browser.
+- They belong to one timetable. Old files with new timetables would show old colours for some seconds; the folder's name holds the mark of the region files for that reason.
+- No real phone, no Safari, no real slow line. The site has 1 GB in all, and the launch state already uses 837 MB of it.
+- The test places are few in thinly populated country, and there it is weakest.
 
 ## Searched
 
@@ -456,4 +506,4 @@ English, Chinese and Japanese: travel-time tables and their compression, swappin
 
 ## Running it
 
-Needs the folder written by `trials/search/export_inputs.mjs` (branch `claude/research-search`) as `in/`, `places.txt` with the tile numbers of the list, and the three C programs compiled from the project folder with `trials/search/inputs.h` on the include path. `run.sh KIND DIRECTION` makes the full comparison (kind 0 to 3; 0 to, 1 from); `plan.py` holds the method; `many_draws.py` reads the output of `sample.c`; `combo.c` and `combo.py` belong to 1b, `night_later.py` to 2. `inputs2.h` is the search session's `inputs.h` with switches for D-Ticket only (`DT`) and the limit into tomorrow (`TOM`). `prepared-surroundings/` belongs to 8 (`clusters.js` for the times, then `packet.py`, `packet2.py`; the latter needs the files of section 5). `fronts/` belongs to 7. `two-scenarios/` belongs to 6: `hours.js` (times by hour from the trial page), `range.py`, `scenarios.py`, `lastday.py`. `leftover/` belongs to 5: `get.js` (times from the trial page), `leftover.py`, `picture.py`. `regions/` belongs to 1c: `places.py`, `bands.c` (every place once per direction), `plan.py` (choice, colours, and `plan.json` for the browser), `timing.js` (seconds, on the trial page's folder), `few_controls.py`, `no_connection.py`, `swap.py`; `WORK` names the work folder, `TRIAL` the trial page's folder. The scripts are trial code, as they were run. `patterns/` belongs to 1d: `cells.mjs`, `pop.mjs` (cells, residents), `rows.c` and `searches.sh` (the searches), `fit.py` (the method), `same_test.py` (trial 1; needs the published file of living navigation as `hub.bin`), `file_size.py` (trial 2), `offsets.py`, `mixed.py`, `multiplied.py`, `parts_of_day.py`, `nested.py`, `two_levels.py`, `other_day.py` with `searches_day.sh` (for D-Ticket after `ticket.py`, with the folders changed), `speed.mjs`, `countries.py` (trial 3). The draws of places and tiles were typed by hand and are not in a file.
+Needs the folder written by `trials/search/export_inputs.mjs` (branch `claude/research-search`) as `in/`, `places.txt` with the tile numbers of the list, and the three C programs compiled from the project folder with `trials/search/inputs.h` on the include path. `run.sh KIND DIRECTION` makes the full comparison (kind 0 to 3; 0 to, 1 from); `plan.py` holds the method; `many_draws.py` reads the output of `sample.c`; `combo.c` and `combo.py` belong to 1b, `night_later.py` to 2. `inputs2.h` is the search session's `inputs.h` with switches for D-Ticket only (`DT`) and the limit into tomorrow (`TOM`). `prepared-surroundings/` belongs to 8 (first trial: `clusters.js` for the times, then `packet.py`, `packet2.py`; the latter needs the files of section 5. Second: `collect.js` for the times of an area, `judge.py`, `share.py` (fewer starts), `coarse_counts.py` and `price.py` (all countries), `pack.js` (the files), `check.js` (reads them with the page's code), `see.js` (times and pictures in the browser)). `fronts/` belongs to 7. `two-scenarios/` belongs to 6: `hours.js` (times by hour from the trial page), `range.py`, `scenarios.py`, `lastday.py`. `leftover/` belongs to 5: `get.js` (times from the trial page), `leftover.py`, `picture.py`. `regions/` belongs to 1c: `places.py`, `bands.c` (every place once per direction), `plan.py` (choice, colours, and `plan.json` for the browser), `timing.js` (seconds, on the trial page's folder), `few_controls.py`, `no_connection.py`, `swap.py`; `WORK` names the work folder, `TRIAL` the trial page's folder. The scripts are trial code, as they were run. `patterns/` belongs to 1d: `cells.mjs`, `pop.mjs` (cells, residents), `rows.c` and `searches.sh` (the searches), `fit.py` (the method), `same_test.py` (trial 1; needs the published file of living navigation as `hub.bin`), `file_size.py` (trial 2), `offsets.py`, `mixed.py`, `multiplied.py`, `parts_of_day.py`, `nested.py`, `two_levels.py`, `other_day.py` with `searches_day.sh` (for D-Ticket after `ticket.py`, with the folders changed), `speed.mjs`, `countries.py` (trial 3). The draws of places and tiles were typed by hand and are not in a file.
