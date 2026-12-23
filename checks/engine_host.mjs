@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 export const projectFolder = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 export const NEVER = 0x3fffffff, DAY_SECONDS = 86400, CLOCK_LIMIT = 262144;
 // A pair of a profile as the engine keeps it (engine.c: Pair): its second number holds the arrival and what was taken off the first for the change.
-export const arrivalOfPair = (packed) => packed >> 5, takenOff = (packed) => (27 - (packed & 31)) * 15;
+export const arrivalOfPair = (packed) => packed >> 7, takenOff = (packed) => (123 - (packed & 127)) * 15;
 export const TO_PLACE = 0, FROM_PLACE = 1;
 const ARRAY_TYPES = { "<i4": Int32Array, "<u2": Uint16Array, "<u1": Uint8Array, "|u1": Uint8Array, "<f4": Float32Array };
 
