@@ -407,7 +407,7 @@ So this is the usable form, with the two kept:
 | Few exact, many cheap simulations | one read, ten more found | idea 5 |
 | Best of many, blind analysis | one read in part | idea 6 |
 | Emulators from a few well chosen runs (reduced basis) | round 1 of references, first look at round 2: ten read, the 40 newest of 60 works citing the key paper looked through; open: greedy choice in many dimensions (2014, the journal refused access), weights that stay positive (2020) | ideas 5b, 5d and 5e; two refinements failed |
-| Planning of sky surveys | one read, about 18 found | order of work: confirmed, known already |
+| Planning of sky surveys | two read (the second on [short-term planning at Paranal](https://arxiv.org/abs/2407.16049)), about 25 found, among them three on survey planning from China (2301.07860, 2312.03421, 2410.09881, short summaries only) | order of work: confirmed, known already. The rest is about weather forecasts and time windows, which we do not have |
 | Adaptive meshes | one read, 11 found | nothing new |
 | Track finding | one read, 10 found | nothing usable |
 | Display of sky surveys in the browser (HiPS) | summaries only | the tiles session has a similar scheme already |
