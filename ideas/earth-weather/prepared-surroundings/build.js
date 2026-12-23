@@ -1,5 +1,5 @@
 // Makes the files of prepared surroundings (web/surroundings.js) for a finished site, with the site's own page and engine.
-//     node build.js SITE OUT [--country estonia] [--browsers 2] [--most N] [--cells a,b] [--plan]
+//     node build.js SITE OUT [--country estonia] [--browsers 2] [--most N] [--cells a,b] [--plan] [--report]
 // SITE: the folder of the page (index.html, regions.json, regions-<mark>-.../); OUT: gets one file per area (H3 cell of size 4) and index.json.
 // Only what an update changed is made again: index.json holds a key per area, made of the names of all files its values come from (the
 // timetables of the regions around, the tiles around; their names change with their contents) and of the method's version. An area whose key is
@@ -7,7 +7,8 @@
 // Not in the key: the table shared by all regions, which changes with every update. It only matters here for journeys through other regions.
 // --plan: only says what would be made.
 const fs = require("fs"), path = require("path"), zlib = require("zlib"), http = require("http"), crypto = require("crypto"), { chromium } = require("playwright");
-const VERSION = 2, STARTS = 14, CONTROLS = 12, TRUSTED = 10, REACH = 50, HOP = 0.08;       // starts and control places per area, kilometres, the steps beyond an hour; TRUSTED: a tile whose controls differ by more minutes gets no estimate
+const VERSION = 3, STARTS = 14, MOST_STARTS = 70, MISSING = 0.1, CONTROLS = 12, TRUSTED = 10, REACH = 50, HOP = 0.08;       // starts and control places per area, kilometres, the steps beyond an hour; TRUSTED: a tile whose controls differ by more minutes gets no estimate; as long as
+// more than the share MISSING of an area's residents have none, it gets further starts, at most MOST_STARTS in all
 const [, , SITE, OUT, ...rest] = process.argv, option = (name, usual) => (rest.includes("--" + name) ? rest[rest.indexOf("--" + name) + 1] : usual);
 const h3 = require(fs.existsSync(path.join(SITE, "vendor/h3-js.umd.js")) ? path.resolve(SITE, "vendor/h3-js.umd.js") : path.resolve(SITE, "../vendor/h3-js.umd.js"));
 const read = (name) => fs.readFileSync(path.join(SITE, name)), inflate = (name) => zlib.inflateSync(read(name)), group = (list, of) => { const found = new Map(); for (const one of list) { const key = of(one); if (!found.has(key)) found.set(key, []); found.get(key).push(one); } return found; };
@@ -87,13 +88,18 @@ async function makeArea(area, areas, { page, shares }) {
   // Starts are chosen where most residents gain, among the tiles with most residents of every small cell and others drawn by residents. How well a
   // start fits a tile the control places tell: all of them should see the same difference in minutes (like the runs of a weather forecast that agree).
   const candidates = new Set([...group(tiles.map((one, at) => [one, at]), ([one]) => one[7] >> 9).values()].map((list) => list.reduce((a, b) => (b[0][6] > a[0][6] ? b : a))[1])), sums = []; let people = 0; for (const one of tiles) sums.push(people += one[6]);
-  if (people) for (let draw = 0; draw < 300; draw++) { const wanted = chance() * people; let low = 0, high = sums.length - 1; while (low < high) { const half = (low + high) >> 1; if (sums[half] < wanted) low = half + 1; else high = half; } candidates.add(low); }
+  if (people) for (let draw = 0; draw < 700; draw++) { const wanted = chance() * people; let low = 0, high = sums.length - 1; while (low < high) { const half = (low + high) >> 1; if (sums[half] < wanted) low = half + 1; else high = half; } candidates.add(low); }
   const list = [...candidates], used = new Float64Array(toControls.length), usualOf = (one, other) => { let count = 0; for (const row of toControls) { const more = row[one] - row[other]; if (more === more) { let at = count++; while (at && used[at - 1] > more) { used[at] = used[at - 1]; at--; } used[at] = more; } } return count ? { count, usual: count % 2 ? used[count >> 1] : (used[count / 2 - 1] + used[count / 2]) / 2 } : null; };
   const spreadOf = (one, other) => { const found = usualOf(one, other); if (!found) return one === other ? 0 : 99; let sum = 0; for (let at = 0; at < found.count; at++) sum += Math.abs(used[at] - found.usual); return sum / found.count; };
   const spreads = list.map((other) => Float32Array.from(tiles, (_, one) => spreadOf(one, other))), least = new Float32Array(tiles.length).fill(99), use = new Uint8Array(tiles.length), chosen = [];
   while (chosen.length < Math.min(STARTS, list.length)) {
     let best = -1, most = -1; spreads.forEach((spread, j) => { if (chosen.includes(j)) return; let gain = 0; for (let one = 0; one < tiles.length; one++) if (spread[one] < least[one]) gain += (tiles[one][6] + 0.1) * (Math.min(25, least[one]) - Math.min(25, spread[one])); if (gain > most) { most = gain; best = j; } });
     const spread = spreads[best]; for (let one = 0; one < tiles.length; one++) if (spread[one] < least[one]) { least[one] = spread[one]; use[one] = chosen.length; } chosen.push(best);
+  }
+  const withoutOne = () => tiles.reduce((sum, one, at) => sum + (least[at] > TRUSTED ? one[6] : 0), 0);
+  while (people && chosen.length < Math.min(MOST_STARTS, list.length) && withoutOne() > MISSING * people) {
+    let best = -1, most = 0; spreads.forEach((spread, j) => { let gain = 0; for (let one = 0; one < tiles.length; one++) if (least[one] > TRUSTED && spread[one] <= TRUSTED) gain += tiles[one][6]; if (gain > most) { most = gain; best = j; } });
+    if (best < 0) break; const spread = spreads[best]; for (let one = 0; one < tiles.length; one++) if (spread[one] < least[one]) { least[one] = spread[one]; use[one] = chosen.length; } chosen.push(best);
   }
   const starts = chosen.map((j) => tiles[list[j]]);
   if (!(await look(area.middle, 6.5, wide.map((region) => [region, "a"])))) throw new Error("the wide view did not come back");
@@ -106,7 +112,7 @@ async function makeArea(area, areas, { page, shares }) {
   const byPosition = tiles.map((one, at) => [one[7], at]).sort((a, b) => a[0] - b[0]).map(([, at]) => at);
   parts.push(Uint8Array.from(byPosition, (at) => use[at]), Uint8Array.from(byPosition, (at) => { const found = least[at] <= TRUSTED && usualOf(at, list[chosen[use[at]]]); return found ? Math.max(0, Math.min(254, 128 + Math.round(found.usual / 2))) : 255; }));
   const header = Buffer.from(JSON.stringify({ format: 2, cell: area.cell, shares: shares.map((one) => +one.toFixed(6)), regions: regions.map((region) => [region, index.regions[region].coarse]), coarse: around.length, before, tiles: tiles.length })), length = Buffer.alloc(4); length.writeUInt32LE(header.length);
-  return { bytes: Buffer.concat([length, header, zlib.deflateSync(Buffer.concat(parts.map((one) => Buffer.from(one))), { level: 9 })]), searches: controls.length + starts.length };
+  return { bytes: Buffer.concat([length, header, zlib.deflateSync(Buffer.concat(parts.map((one) => Buffer.from(one))), { level: 9 })]), searches: controls.length + starts.length, starts: starts.length, people, missing: withoutOne() };
 }
 
 (async () => {
@@ -122,7 +128,7 @@ async function makeArea(area, areas, { page, shares }) {
       const area = due[next++]; const start = Date.now();
       for (let attempt = 1; ; attempt++) try {
         if (!browser || made >= 40) { if (browser) await browser.close(); browser = await chromium.launch({ args: ["--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE localhost"] }); one = await openPage(browser, port); made = 0; }
-        const file = await makeArea(area, all, one); fs.writeFileSync(path.join(OUT, area.cell + ".bin"), file.bytes); known[area.cell] = area.key; write(); made++; bytes += file.bytes.length; searches += file.searches; seconds.push((Date.now() - start) / 1000); break;
+        const file = await makeArea(area, all, one); fs.writeFileSync(path.join(OUT, area.cell + ".bin"), file.bytes); known[area.cell] = area.key; write(); made++; if (rest.includes("--report")) console.log([area.cell, "starts " + file.starts, "residents " + Math.round(file.people), "without " + (file.people ? file.missing / file.people : 0).toFixed(3), file.bytes.length + " bytes", ((Date.now() - start) / 1000).toFixed(1) + " s"].join("  ")); bytes += file.bytes.length; searches += file.searches; seconds.push((Date.now() - start) / 1000); break;
       } catch (error) { if (browser) await browser.close().catch(() => {}); browser = null; if (attempt === 2) { failed.push(area.cell + " (" + error.message.split("\n")[0].slice(0, 120) + ")"); break; } }
       if (seconds.length && seconds.length % 10 === 0) console.log(seconds.length + " of " + due.length + " after " + Math.round((Date.now() - began) / 1000) + " s");
     }

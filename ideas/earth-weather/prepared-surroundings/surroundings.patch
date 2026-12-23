@@ -116,12 +116,12 @@ index b017740c..0183c6ff 100644
    footpathMetres: 500, footpathDetourFactor: 1.2, footpathExtraSeconds: 30,   // walks between stops that no file holds (countries.js: walksBetween): the seconds plus the straight line times the factor, fitted to the real ones
 diff --git a/web/surroundings.js b/web/surroundings.js
 new file mode 100644
-index 00000000..0b5d888d
+index 00000000..64ae712c
 --- /dev/null
 +++ b/web/surroundings.js
 @@ -0,0 +1,49 @@
 +// A first estimate of the colours around a place that has just been chosen, looked up instead of calculated: it stands on the map until
-+// the values themselves are there. For every area of H3 size 4 there is one small file (written by the build step) with up to 14 prepared starts:
++// the values themselves are there. For every area of H3 size 4 there is one small file (written by the build step) with its prepared starts (14, more where few buses and trains run):
 +// the minutes from there to the coarsest tiles 50 km and more around, in rough steps. Every tile of the area names the start that fits it best and
 +// adds one number of its own: how many minutes more it typically is from here. A tile that no start fits has no estimate.
 +// The file: the length of the header (4 bytes), the header (JSON), and a deflate stream of bytes: for every region of the header one bit per coarsest

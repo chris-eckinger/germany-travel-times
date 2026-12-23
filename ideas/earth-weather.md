@@ -539,6 +539,22 @@ Then built into `build.js`, `surroundings.js` and the patch, with 14 starts and 
 - In the page: a place near Toulouse has colours after 0.3 s at 4 Mbit/s; a place near Tartu that is left out behaves as in the launch state. The finished picture is the same to the last pixel (Tartu, Prague).
 - The number of searches is the same. The tables further up on time and size belong to the version before.
 
+### More starts where few buses and trains run (built in)
+
+Aim: in every area at most about one in ten residents without an estimate. The build now gives every area 14 starts, and further ones, up to 70, as long as more than 10% are missing. Each further start goes where it helps most of those missing.
+
+- **Tartu:** 54 starts, 10% missing instead of 31%. **Toulouse:** 17 starts, 9% instead of 12%. Of their 28 test places 3 instead of 5 are left out, and the colours are as right as before (86%, worst 78%).
+- **24 areas drawn from all countries:** half need no more than 17. In 20 the aim is reached. **Four miss it: 11, 19, 22 and 40% missing** with 70 starts, all with 3,000 to 14,000 residents. Over all 24, 6% of the residents are missing.
+- **Is the limit of 10 minutes too strict for long trips?** Tried as a share of the trip (`relative.py`): it is the poorer sign, and would mostly let worse estimates in. The limit stays.
+
+| All countries, from the 24 areas | Size | Time on four cores |
+|---|---|---|
+| 14 starts everywhere | 44 MB | about 12 hours |
+| up to 40 | about 62 MB | about 20 hours |
+| **up to 70 (built)** | **about 79 MB** (give or take 14) | **about 21 hours** |
+
+With at most 40, seven of the 24 miss the aim, the worst with 53%. A visitor loads one file, up to about 90 KB instead of 20 in thin areas.
+
 ## 9. Wind roses: how far one gets in each direction (dropped)
 
 A weather station's wind rose shows at a glance where the wind comes from. The same for "how far in an hour", in 12 directions, at the places of section 8.
