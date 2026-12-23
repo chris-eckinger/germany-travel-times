@@ -1,9 +1,9 @@
 // The tiles of Germany (H3 resolution 8) with their access lists and residents, and the coarser hexagons that summarise
 // them when the map is zoomed out. Tiles are sorted by their H3 id, so the tiles inside one coarser hexagon lie next to
 // each other, and a tile is found by its id with a binary search.
-import { fetchDataFile, readContainerDirectory, unpackStream } from "./data.js?v=07e4f6147a";
-import { settings } from "./settings.js?v=07e4f6147a";
-import { stationOfLink, tileCountOf } from "./countries.js?v=07e4f6147a";
+import { fetchDataFile, readContainerDirectory, unpackStream } from "./data.js?v=5bee5ae72c";
+import { settings } from "./settings.js?v=5bee5ae72c";
+import { stationOfLink, tileCountOf } from "./countries.js?v=5bee5ae72c";
 
 const h3 = globalThis.h3;
 export const TILE_RESOLUTION = 8;
@@ -218,6 +218,7 @@ async function joinTiles(home, countries, canonical, reportProgress, pieces) {
       tiles = mergeInTreeOrder([split, coarse]);
     } else tiles = await loadFinerGroup(part.tiles.coarse, step);
     piece.tiles = tiles; piece.stationOffset = part.offset;
+    reportProgress(done / partCount, part.key);                    // this country is there
   }
   const count = pieces.reduce((sum, piece) => sum + piece.tiles.count, 0);
   const joined = { count, homeCount: pieces[0].tiles.count, resolution: home.resolution, resolutions: home.resolutions, tileSet: home.tileSet, homeAccess: home.homeAccess || new Map(), mixedNumbers: home.mixedNumbers, mixedCount: home.mixedCount,
