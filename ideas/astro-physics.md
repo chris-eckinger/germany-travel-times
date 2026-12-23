@@ -299,6 +299,8 @@ So this is the usable form, with the two kept:
 
 **What it means here.** After the 8 places of 5d the page goes on until every place is exact. The order is free, and the finished places can stand for the open ones until the end. The rule needs only the control tiles and the distances, both already there.
 
+**Not the first.** The session on medical imaging had found the principle already ("golden order", `ideas/medical-imaging.md`, 5b): next comes the place that brings the control tiles closest to the average. New here are the expected error from distance, the two remote places at the start, several countries, and the comparison of the rules.
+
 **Test.** 40 of the 49 cities, 30 fresh draws, every 41st tile, 8 control tiles, native engine. Percent of the tiles in the right colour after so many finished places; the mean of the 30 draws, in brackets the worst.
 
 | | Order | 8 | 12 | 16 | 24 | 32 |
@@ -311,6 +313,8 @@ So this is the usable form, with the two kept:
 | | **best next** | 98.0 (95.9) | 98.7 (98.1) | 99.0 (98.2) | 99.4 (99.2) | 99.7 (99.5) |
 
 - **It helped in all 8 views and directions**, on average and in the worst draw. For 14 countries and Germany a fifth to a third fewer wrong tiles after 16 places.
+- **Against the golden order,** after 16 places, 14 countries and Germany: with 8 control tiles 98.2 to 98.5% instead of 96.0 to 96.6%; with 16 control tiles, for which the golden order was made, 98.7 to 98.9% instead of 98.2 to 98.5%. So half the control searches do for the same picture. For Benelux the two are close with 16. Around Berlin the golden order is then ahead by 0.1 to 0.2 points after 8 to 16 places.
+- **The golden order leaves gaps,** because it does not start with the remote places: on average up to 4.4% of the Benelux tiles were coloured though one place cannot reach them. Here it is at most 0.35%, with 16 control tiles 0.07%.
 - **The simple rule is nearly as good:** always take the place furthest from all finished ones. It is 0 to 0.6 points behind and needs no weights to choose.
 - **New weights are what counts.** If each open place only takes the times of its nearest finished one, the picture stays at 92 to 95% up to 16 places, whatever is finished.
 - **Tiles that some place cannot reach** are wrongly coloured in at most 0.35% of a view after 8 places. After 12 and 16 the best next order is no better there than chance, in Benelux slightly worse; after 24 it is mostly better. "Furthest" is best here early on.
@@ -430,7 +434,8 @@ The programs are in `ideas/astro-physics/`. They need the Germany inputs that `t
 | `doubt.py`, `doubt_lists.py` | Idea 5c, and the limit that has to hold for single lists |
 | `local_weights.py`, `control_choice.py` | Weights that change across the map (and how many steps wrong tiles are off); choice of control tiles |
 | `place_weights.py`, `place_weights_check.py` | Idea 5d: the search for the setting, and the check on fresh draws (list length, and `far` to keep the two slowest places) |
-| `order.py` | Idea 5e, which place to search next |
+| `next_place.py` | Idea 5e, which place to search next, with 8 or 16 control tiles |
+| `change_kernel.py` | 5b with the places of 5d, and with six searches aimed at the change |
 | `place_gaps.py` | Idea 5d: do the 8 show the tiles that some place cannot reach? |
 | `region_times.js` | When everything near a place is final in the search by region. Needs a copy of the page from commit `bfde2e3` with the region files for 14 countries |
 | `anchors.py`, `anchorsize.py` | Ready-made maps: the test (`CELL=7` for the smaller cells) and the size |
