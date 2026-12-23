@@ -76,6 +76,16 @@ Buses, trams, metros: Thursday 7, Friday 8, Saturday 9 and Sunday 10 January 202
 - One station can stand in two files under two names ("Strasbourg", "Gare de Strasbourg"); if so, both stay, with a walk between them. In Paris the halls of the main-line stations are stations of their own in the SNCF file.
 - Stops without a usable position, left out of their trips: 12 in Grand Est (MOVIA, around Toul), "La Grand Vigne" (Ardèche) and "Raspail" (Saint-Étienne, position far off). No foreign stop is affected.
 
+## Prepared for the common rebuild (not published yet)
+
+The days were built again on 23 December 2026 from the same joined timetable with the common rules (`prep/wrong_places.py`, version ea8a248), for the published version and for Paris + Lyon.
+
+- **Numbers:** all 116,340 and 19,381 stations keep their number, name, place and change times, so tiles, walks and `footpaths.bin` stay as they are. 64 stations have no trip left, most of them in the Luberon. Trip numbers change, so the links with the neighbours have to be joined again.
+- **On-demand buses, France:** of the 506 / 507 / 530 / 0 closed trips 395 / 396 / 443 / 0 come back with times that can be driven. 63 / 63 / 62 / 0 are left out by the rule, because one minute lists more stops than a bus reaches in 90 minutes (ZOU lines around Apt, Pertuis and Vaison-la-Romaine). 48 / 48 / 25 / 0 stay closed.
+- **On-demand buses, Paris and Lyon:** of 59 / 59 / 44 / 3 closed trips 20 / 20 / 8 / 0 come back; 38 / 38 / 36 / 3 stay closed.
+- **Why some stay closed:** the common rule does not see them, and `prep/invented_times.py` still closes them: the 17 lines TAD 45-30 to 45-46 of the Loiret (every stop two minutes after the one before, most of them 65 to 100 km/h in straight lines), one trip of line 376 (Cassis), and three evening lines "Soir" near Paris (Marne-la-Vallée, Vallée du Loing, Fontainebleau), where many stops share one minute.
+- **Too fast pairs of stops:** none left in either version (before: 61 on a weekday in France). For this 276 other trips of a weekday in France and 5 in Paris + Lyon got other times or lost a call.
+
 ## Sources
 
 The [national access point](https://transport.data.gouv.fr/) lists about 560 GTFS files, address by address (`https://transport.data.gouv.fr/api/datasets`). `prep/france_download.py` takes them from the publishers' own addresses, one connection per site with a pause. Some addresses hold the publisher's public access key, so only the catalogue pages are named here.
