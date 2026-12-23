@@ -21,6 +21,7 @@ Working note, 23 December 2026. All figures: Germany alone, Monday to Thursday, 
 | 13 | **A home with a second way:** how much longer trips get when trains skip the nearest station | check | homes differ a lot (0 to 26 minutes), but a safer home costs more every day than it saves | not proposed |
 | 14 | **Equally good, but for whom?** (third field: choosing between nearly equal designs) Say what changes for each person between two tapped tiles | small addition to the tile card | in about half the groups of 3 to 5 a second area of nearly always the same colour typically makes one trip over an hour longer and another about as much shorter | proposed in its small form; no reader has tried it |
 | 15 | **Has something silently gone missing?** (fourth field: quality control in factories) Compare every new timetable with the last one before it goes out | check while preparing the data | counting trips per small area takes a second and finds missing or shifted buses in all 24 tests; twelve searches are only needed for lost walks |
+| 16 | **Predict each walk from the neighbours** (fifth field: laser scanning, image formats) | method | Germany's walking files 62 to 24 MB without loss, tiles ready after 13 instead of 27 s at 20 Mbit/s; for the always-on page walks in steps of 10 s: 129 to 103 MB, 99.97% of the hours in the same colour step | works; not in the page |
 
 ## 1. A map in the head
 
@@ -555,3 +556,43 @@ Europe PMC (about 60 searches in titles and abstracts, each once for the most ci
 **State on 23 December 2026: this field is read out for our purpose.** The full texts improved idea 11 (railway lines) and gave nothing else new.
 
 **Next field, proposed:** how ambulances, fire brigades and warehouses choose their sites. They have planned for decades for the case that the nearest unit is busy or a road is closed. Our meeting places are chosen for the usual travel time only. Question to test first: how much later does a group arrive if everyone just misses the best connection, and does another place lose much less for a few minutes more?
+
+## 16. Predict each walk from the neighbours (laser scanning and image formats; a literal method)
+
+**The idea.** Laser scans and lossless images are packed by predicting each value from the points already known around it and storing only the error. The walks from the tiles to the stops are such a scan: a neighbouring tile walks to nearly the same stops, and stops close together share a detour.
+
+**How.** The coarse tiles come first, then the six outer small tiles of each split one. For each tile the nearest known tiles (3 or 4) propose the stops; a yes or no per proposal. The walk is predicted from theirs and the straight distances, then corrected by the errors just seen at stops near by. Where a stop lies in no neighbour's list, it is written out (about 4%).
+
+### Against the walking files of the common rebuild (Germany, 1,619,098 tiles, 15.5 million walks)
+
+| | Today's format | Predicted |
+|---|---|---|
+| Download | 62.0 MB | **23.9 MB** |
+| First visit at 20 Mbit/s | 26.6 s | **13.2 s** |
+| at 100 Mbit/s | 5.6 s | 4.3 s |
+| without a limit (files from the same machine) | 1.1 s | 1.7 s |
+| Second visit | 0.8 to 1.0 s | 1.6 to 1.8 s; **0.11 s** if the finished arrays are kept (140 MB in the browser's storage) |
+
+Until the tiles are ready, Chromium at laptop size, stations file included, 3 helpers, 2 runs each. All arrays are the same as today's; walks of equal length stand in a fixed order (42,579 of 15.5 million entries stand elsewhere in their list).
+
+Where the 38 MB come from: walks and stops 43.5 to 22.6; coordinates 12.2 to 0, because they follow from the hexagon's number (all 1.8 million equal, 0.6 s in one thread); the rest mostly from columns the page never reads (walk kinds, distance to the path: 1.5) and list lengths (2.6).
+
+### Against the format of the always-on page
+
+That page already leaves the coordinates out (`prototype/README.md` of its branch). The same German walks, without residents:
+
+| Step of the walks | Its format | Predicted |
+|---|---|---|
+| 1 s (as now) | 29.7 MB | 22.6 MB (-24%) |
+| 5 s | 24.9 MB | 18.1 MB |
+| **10 s** | **22.9 MB (-23%)** | 16.1 MB (-46%) |
+
+- **Walks in steps of 10 s are the cheap gain there:** its region files for 19 countries go from 129 to 103 MB, with the same reader and one multiplication. 99.97% of the hours keep their colour step (12 places, 69,642 tiles, 24 hours, "from", weekday; worst place 99.95%; trips under an hour 99.5%); 4% of the hours change by one minute, none by more. The walks themselves are estimates from one walking speed.
+- **The prediction is probably not worth it there for time:** it needs about 130 ns per walk against about 20, so on a slow phone the work eats up most of what the shorter download saves. It saves storage and data volume.
+- `trials/tile-regions` (branch `claude/storage-format`) found "little left to gain". That holds for single predictions; several neighbours together with the correction by near stops do gain.
+
+**Limits.** Only Germany for the prediction. No real phone, no slowed-down processor, no other browser. The rounding was tried in one direction and on the walking tables before the longer walks.
+
+**Reading.** Abstracts only: [CALIC](https://doi.org/10.1109/26.585919) (correct the prediction by the errors seen in the same surroundings: used here), [switched predictors for volume data](https://doi.org/10.1109/tvcg.2012.194), [an overview of lossless image formats](https://doi.org/10.1109/mwscas.2005.1594297). Open: LASzip (laser scans), [RIDDLE](https://arxiv.org/abs/2206.01738) and [LiZIP](https://arxiv.org/abs/2603.23162) (learned predictors for scans), faster entropy decoding (rANS).
+
+Programs: `measure/walks/`.
