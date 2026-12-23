@@ -114,9 +114,13 @@ Some bus operators give all stops between two timed points the time of one of th
 
 ## For the joins still to come
 
-- **France, Belgium, the Netherlands:** Eurostar was left out of Network Rail's file on purpose (`LEFT_OUT` in `read_network_rail.py`, operator ES), so it cannot run twice. It has to come from the other countries' files, with London St Pancras, Ebbsfleet and Ashford joined to the stations here.
+Looked at on 23 December 2026, with the files that were live then and France's from its own branch:
+
+- **Eurostar** was left out of Network Rail's file on purpose (`LEFT_OUT` in `read_network_rail.py`, operator ES) and comes from France's file: on a weekday 12 trains each way Paris, 5 Amsterdam, 3 Brussels. All stop in Britain only at St Pancras (none at Ebbsfleet or Ashford). France's station lies about 130 m from "London St Pancras International" and 117 m from "... LL" (the Thameslink platforms): it belongs to the first. Check-in closes well before departure; the ordinary change time does not contain that.
+- **Coaches (FlixBus):** 36 to 48 of Britain's trips a day run on the mainland. **Only Germany's file has some of them too:** 3 to 5 a day, from Dover on (London - München, Prague, Hamburg, Warsaw), at every shared stop to the minute. France's file has no FlixBus, and those of the Netherlands, Belgium, Luxembourg, Denmark, Czechia and Slovakia have none of these trips.
+- **Rule:** the same coach is one that matches at two or more stops at least 30 km apart, with no more than two minutes' difference at any. Trips three to ten minutes apart are other lines (N824 and Rotterdam - Bialystok, N380 and a city bus in Dortmund). It takes a link with Germany to join the doubles; without one they stand in both files, and nobody can change between them.
+- **Ships in France's file:** Portsmouth (Caen, Cherbourg, Saint-Malo, Santander), Poole (Cherbourg), Newhaven (Dieppe), Rosslare (Cherbourg, Bilbao). Portsmouth stands 50 m from a stop here, Newhaven 157 m, Poole 341 m from the nearest. France's Rosslare lies about 950 m from the quay: it must be given by hand in the link with Ireland. No ship Dover - Calais for foot passengers is in either file.
 - **The Netherlands:** the ship Harwich - Hoek van Holland, two each way per day, is in Great Britain's timetable, whole. Its quay there was set by hand (51.9755, 4.1285).
-- Coaches (FlixBus) run through to the mainland and may be in the other countries' files too.
 
 ## Files
 
