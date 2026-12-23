@@ -1123,7 +1123,9 @@ async function runLinks(sizeName, browser) {
   page.on("dialog", (dialog) => { dialogs.push(dialog.message()); return answer ? dialog.accept() : dialog.dismiss(); });
   await context.route("https://photon.komoot.io/**", (route) => route.abort("connectionreset"));
   const loaded = () => page.waitForFunction(() => globalThis.germanyTravelTimes && germanyTravelTimes.calculations && document.querySelectorAll("#listSelect option").length > 1, null, { timeout: 120000 });
-  const settled = async () => { await loaded(); await page.waitForFunction(() => !germanyTravelTimes.state.places.length || (germanyTravelTimes.isComplete() && !germanyTravelTimes.isCombining()), null, { timeout: 120000, polling: 50 }); };
+  const settled = async () => { await loaded(); await page.waitForFunction(() => !germanyTravelTimes.state.places.length || (germanyTravelTimes.isComplete() && !germanyTravelTimes.isCombining()), null, { timeout: hasFiles ? 120000 : 600000, polling: 50 }); };
+  // On a site without ready-made results the lists are calculated: that takes longer, and is then no fault.
+  const hasFiles = Boolean(JSON.parse(fs.readFileSync(path.join(siteFolder, "manifest.json"), "utf8")).prestored), fits = (calculations) => calculations === 0 || !hasFiles;
   const openFresh = async (fragment) => { await page.goto("about:blank"); await page.goto(address + fragment); };
   const look = () => page.evaluate(() => ({ places: germanyTravelTimes.state.places.length, direction: germanyTravelTimes.state.direction, kindOfDay: germanyTravelTimes.state.kindOfDay, ticketMode: germanyTravelTimes.state.ticketMode,
     daypart: germanyTravelTimes.state.activeDaypart, calculations: germanyTravelTimes.calculations.state.finishedCount, values: Boolean(germanyTravelTimes.allValues()), hash: location.hash, chosen: document.querySelector("#listSelect").selectedOptions[0].textContent,
@@ -1134,8 +1136,9 @@ async function runLinks(sizeName, browser) {
   await openFresh(fragment); await settled();
   const opened = await look();
   check("link: an address that names a ready-made list opens it on a first visit, with the view it names and without a calculation",
-    opened.places === 8 && opened.direction === "to" && opened.kindOfDay === "saturday" && opened.ticketMode === "all" && opened.daypart === 2 && opened.calculations === 0 && opened.values && opened.chosen.startsWith("ESN East") && opened.hash === fragment,
+    opened.places === 8 && opened.direction === "to" && opened.kindOfDay === "saturday" && opened.ticketMode === "all" && opened.daypart === 2 && fits(opened.calculations) && opened.values && opened.chosen.startsWith("ESN East") && opened.hash === fragment,
     JSON.stringify(opened) + "; " + ((Date.now() - started) / 1000).toFixed(1) + " s from opening the address to the picture");
+  if (!hasFiles) await page.waitForFunction(() => germanyTravelTimes.allKept(), null, { timeout: 120000 });      // then the kept result is there for the reload
   await page.reload(); await settled();
   const reloaded = await look();
   check("link: after a reload the list, the view and the address are the same", reloaded.places === 8 && reloaded.hash === fragment && reloaded.direction === "to" && reloaded.daypart === 2 && reloaded.calculations === 0, JSON.stringify(reloaded));
@@ -1165,12 +1168,12 @@ async function runLinks(sizeName, browser) {
   answer = true;
   await page.evaluate(() => { location.hash = "#list=esn-germany"; });
   await page.waitForFunction(() => germanyTravelTimes.state.places.length === 49, null, { timeout: 20000 });
-  await settled();
+  if (hasFiles) await settled();       // without files 47 places would be calculated: many minutes
   const pasted = await look();
   check("link: a link put into the open page's address opens that list (short name esn-germany), in the standard view where the link names none", pasted.places === 49 && pasted.direction === "from" && pasted.kindOfDay === "weekday" && pasted.daypart === -1 && pasted.hash === "#list=esn-germany", JSON.stringify({ places: pasted.places, hash: pasted.hash, chosen: pasted.chosen, dialogs: dialogs.length }));
 
   // An unknown name: the page as it was, with a note.
-  await openFresh("#list=no-such-list"); await settled();
+  await openFresh("#list=no-such-list"); await (hasFiles ? settled() : loaded());
   const unknown = await look();
   check("link: an unknown list name leaves the page as it was and says so in a note", unknown.places === 49 && /does not have/.test(unknown.note) && unknown.hash === "#list=esn-germany", unknown.note + " (address part now \"" + unknown.hash + "\")");
   // No trial is running: "trials" in the address shows nothing, and the parts of earlier trials are ignored and taken out
@@ -1182,7 +1185,7 @@ async function runLinks(sizeName, browser) {
   await openFresh("#list=esn-east&tiles=today"); await settled();
   const afterTrials = await trialLook();
   check("trials: with no trial running, \"trials\" in the address shows no section, the parts of earlier trials (tiles, strength, lines) open the normal page, and the list part still opens the list from its file",
-    !withoutTrials.shown && !withTrials.shown && withTrials.strength === 0.68 && withTrials.set === "mixed" && withTrials.places === 8 && withTrials.calculations === 0 && withTrials.hash === "#list=esn-east&trials=1" && withTrials.link === address + "#list=esn-east"
+    !withoutTrials.shown && !withTrials.shown && withTrials.strength === 0.68 && withTrials.set === "mixed" && withTrials.places === 8 && fits(withTrials.calculations) && withTrials.hash === "#list=esn-east&trials=1" && withTrials.link === address + "#list=esn-east"
       && !afterTrials.shown && afterTrials.set === "mixed" && afterTrials.places === 8 && afterTrials.hash === "#list=esn-east",
     JSON.stringify({ withoutTrials, withTrials, afterTrials }));
   check("link: no script errors on the page", pageErrors.length === 0, pageErrors.join(" | "));

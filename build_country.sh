@@ -16,13 +16,20 @@ setting() { python3 -I -c "import json,sys; value=json.load(open('countries.json
 mkdir -p "$work/tmp" "$data/raw"
 [ -z "${THREADS:-}" ] || export RAYON_NUM_THREADS=$THREADS
 
+# the compiled programs must not be older than their source: an old one runs without a word and gives other walks
+for program in extract_walk_graph build_walking_tables; do
+  for source in "walking/src/bin/$program.rs" walking/src/lib.rs walking/Cargo.toml; do
+    [ "walking/target/release/$program" -nt "$source" ] || { echo "STOPPED: walking/target/release/$program is missing or older than $source. Run: cargo build --release (in walking/)"; exit 1; }
+  done
+done
+
 for step in $steps; do
   echo "== $country: $step"
   case $step in
     tiles)       # the walking graph, the outline and the tiles in both sizes with their residents
       [ -e "$work/walk_graph" ] || walking/target/release/extract_walk_graph "$data/raw/openstreetmap.osm.pbf" "$work/walk_graph" "$(setting "value['outline_relation']")"
-      python3 -I walking/make_tiles.py germany "$work/walk_graph" "$(setting "value['outline_relation']")" "$work/tiles_coarse.bin" "$work/land.geojson"
-      python3 -I walking/make_country_tiles.py "$work/tiles_coarse.bin" data/walking/work/tiles_germany.bin "$data/raw/kontur_population.gpkg" 20 "$work/tiles" ;;
+      python3 -I walking/make_tiles.py germany "$work/walk_graph" "$(setting "value['outline_relation']")" "$work/tiles_coarse.bin" "$work/land.geojson" "$work/outline.geojson"
+      python3 -I walking/make_country_tiles.py "$work/tiles_coarse.bin" data/walking/work/tiles_germany.bin "$data/raw/kontur_population.gpkg" 20 "$work/tiles" "$work/outline.geojson" ;;
     timetable)   # stations and the four kinds of day (marked by country, so the step "tiles" comes first)
       if [ ! -e "$work/feed.duckdb" ]; then
         mkdir -p "$data/raw/feed"; unzip -qo "$data/raw/timetable.zip" -x shapes.txt -d "$data/raw/feed"
@@ -46,7 +53,8 @@ for step in $steps; do
       python3 -I walking/link_walking.py prepare $files
       walking/target/release/build_walking_tables "$work/joint_graph" "$work/tiles_on_land/tiles.bin" "$work/walk/own_stations.bin" "$work/walk/own"
       walking/target/release/build_walking_tables "$work/joint_graph" "$work/walk/joint_tiles.bin" "$work/walk/joint_stations.bin" "$work/walk/joint"
-      python3 -I walking/link_walking.py finish $files ;;
+      python3 -I walking/link_walking.py finish $files
+      python3 -I walking/add_timetable_walks.py "$data/tiles/footpaths.bin" "$data/built" ;;
     ticket)      # the walks to the stations the Deutschlandticket covers; after "walking" and whenever the joining changed
       files="data/built/native/stations.raw.bin $data/built/stations.raw.bin $data/link-germany $work/tiles_on_land data/walking/work/tiles_germany.bin data/walking/germany/plain $work/walk $germany $data/tiles"
       python3 -I walking/link_walking.py ticket-prepare $files

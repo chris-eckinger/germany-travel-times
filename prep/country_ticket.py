@@ -9,6 +9,11 @@ Sources and doubts of each rule: TECHNICAL-NOTES.md, "Neighbouring countries".
 from ticket_coverage import LONG_DISTANCE_CATEGORIES, LONG_DISTANCE_OPERATORS
 
 RAIL = 2
+# What the neighbours' files call long-distance trains, beyond the names of the German file. Checked with the list of covered lines of
+# every country (checks/countries_ticket_lines.py): read it for each new one.
+LONG_DISTANCE_ABROAD = ("NS International", "GoVolta", "Snälltåget AB", "RegioJet", "RegioJet a.s.", "Leo Express", "Leo Express s.r.o.", "Leo Express Bohemia s.r.o.")
+CATEGORIES_ABROAD = ("NIGHTJET", "EST", "EIC", "EIP", "TLK", "LE", "LEO", "SC", "EX")
+REGIONAL_ABROAD = ("Koleje Dolnośląskie",)      # its lines are D10, D60 ...; "D" alone is an old long-distance category
 # Stations beyond the Luxembourg border that count as part of the country's free network
 LUXEMBOURG_FREE_ABROAD = ("audun-le-tiche", "athus", "volmerange")
 
@@ -61,14 +66,17 @@ def switzerland(trip, departure, arrival):
 
 
 RULES = {"luxembourg": luxembourg, "netherlands": netherlands, "denmark": denmark, "belgium": nowhere,
-         "czechia": trains_from_germany_as_far_as("hrádek nad nisou", "varnsdorf", "vejprty"), "switzerland": switzerland, "nowhere": nowhere}
+         "czechia": trains_from_germany_as_far_as("hrádek nad nisou", "varnsdorf", "vejprty"), "switzerland": switzerland, "nowhere": nowhere,
+         "poland": trains_from_germany_as_far_as("świnoujście", "zgorzelec", "krzewina zgorzelecka")}
 
 
 def is_long_distance(trip):
-    category = "".join(letter for letter in trip["line"].split(" ")[0] if letter.isalpha())
-    if trip["operator"] in LONG_DISTANCE_OPERATORS:
+    category = "".join(letter for letter in trip["line"].split(" ")[0] if letter.isalpha()).upper()
+    if trip["operator"] in LONG_DISTANCE_OPERATORS or trip["operator"] in LONG_DISTANCE_ABROAD:
         return True
-    return trip["route_type"] == RAIL and category in LONG_DISTANCE_CATEGORIES
+    if trip["operator"] in REGIONAL_ABROAD:
+        return False
+    return trip["route_type"] == RAIL and (category in LONG_DISTANCE_CATEGORIES or category in CATEGORIES_ABROAD)
 
 
 def covered_hop(rule, trip, departure, arrival):
