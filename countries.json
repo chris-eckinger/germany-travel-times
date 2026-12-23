@@ -317,7 +317,7 @@
     "licence_url": "https://creativecommons.org/licenses/by/4.0/"
    },
    "notes": [
-    "Travel times are calculated from the departure and arrival times published by the National Transport Authority and Translink, which are used unchanged.",
+    "Travel times are calculated from the departure and arrival times published by the National Transport Authority and Translink; a few impossible times are corrected or left out.",
     "The trains of Northern Ireland are missing (no timetable valid in January 2027 was published), except those between Belfast and Dublin. Travel times there are upper limits.",
     "“D-Ticket only” counts nothing in Ireland and Northern Ireland."
    ],
@@ -704,7 +704,8 @@
    "notes": [
     "The timetables come from the Bus Open Data Service and from Network Rail’s data feeds; this is not an official service of either.",
     "Saturday is 9 January 2027, because many trains do not run on 2 January.",
-    "Missing: Eurostar, part of FlixBus, ships to the Isle of Man, the Isles of Scilly, the Channel Islands and France, and most ships between Cairnryan or Liverpool and Belfast. Times there can be too long.",
+    "Eurostar and most ships to France come with France’s timetable; the time for check-in is not contained. Missing: part of FlixBus, ships to the Isle of Man, the Isles of Scilly and the Channel Islands, and most ships between Cairnryan or Liverpool and Belfast. Times there can be too long.",
+    "A few impossible times in the timetable (on about 200 bus trips) are corrected or left out.",
     "“D-Ticket only” counts nothing in Great Britain."
    ],
    "positions_from_platforms": true
