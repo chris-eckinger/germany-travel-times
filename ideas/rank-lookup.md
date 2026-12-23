@@ -45,6 +45,6 @@ Cost: 346 KB of memory per engine.
 | Pass over four axis places at once when the last of them adds nothing (to the place) | 4 to 5% slower |
 | Hours to minutes four at a time (from the place) | 3 to 6% faster on top; small, not in the patch |
 
-**Where the time of the step goes** (Berlin from / to, found by leaving parts out, so rough): rows 32 / 23%, reading the staircases 20 / 18%, comparing the walks 18 / 26%, fetching 9 / 7%, the rest is sums and minutes. Before the count everybody, this note included, had expected the comparing to be the largest part.
+**Where the time of the step goes** (Berlin from / to, found by leaving parts out, so rough): rows 32 / 23%, reading the staircases 20 / 18%, comparing the walks 18 / 26%, fetching 9 / 7%, the rest is sums and minutes. Writing the rows had not been counted by itself before.
 
 Also read: [Block-Max Pruning](https://arxiv.org/abs/2405.01117) (2024, full text). Its bounds per block are the subject of idea 3 in `genetics-search.md` and of `research/walks-and-tiles.md`; nothing new to try from it.
