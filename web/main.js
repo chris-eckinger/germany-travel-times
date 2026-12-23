@@ -1,11 +1,11 @@
 // The page: places, switches, dayparts, search, and the wiring between the map, the calculations and the colours.
 import { settings, KINDS_OF_DAY, DIRECTIONS, TICKET_MODES, TICKET_PAGE, TRIALS, ACROSS_PLACES } from "./settings.js";
 import { compareNumbersOf, COMPARE_BORDERS, COMPARE_BUTTON, COMPARE_BUTTON_AGAIN, COMPARE_END, compareSentence, COMPARE_COLOURS } from "./compare.js";
-import { DOWNLOAD_FAILED, downloadJson, loadManifest, onTrickling } from "./data.js";
+import { DOWNLOAD_FAILED, download, downloadJson, loadManifest, onTrickling } from "./data.js";
 import { loadCountryIndex, expiredCountries, countryAt, loadOutlinesAt, describeCountries, loadCanonicalStations, countriesApart, groupOfStations } from "./countries.js";
 import { hourShares, minutesOfTile, colourOf, colourNumbersOf, COLOUR_LIST as ALL_COLOURS, FIELD_ENDS, COLOUR_RANGES, minutesText, NO_CONNECTION_COLOUR } from "./combine.js";
 import { createRegionMap, isPhoneDevice } from "./regionmap.js";
-import { loadRegions } from "./regions.js";
+import { loadRegions, timetableMark } from "./regions.js";
 import { createMapView, CREDITS, GERMAN_CREDITS } from "./mapview.js";
 import { search, loadStations } from "./search.js";
 import { KNOWN_GAPS, TICKET_COUNTRIES } from "./coverage.js";
@@ -1058,11 +1058,33 @@ function showStartNote(text, isFailure) {
 }
 const failureText = (error) => String((error && error.message) || error), isDownloadFailure = (error) => failureText(error).includes(DOWNLOAD_FAILED);
 // What a visitor reads; the technical text is in the browser's console.
-const plainFailure = (error) => (!isDownloadFailure(error) ? "Something went wrong." : navigator.onLine === false ? "There is no connection at the moment." : "Some data could not be loaded.");
+const plainFailure = (error) => (siteHasChanged ? "This map has been updated. Reload the page." : !isDownloadFailure(error) ? "Something went wrong." : navigator.onLine === false ? "There is no connection at the moment." : "Some data could not be loaded.");
+// A page that was open while the site was updated asks for files that are gone. After a failure that is not the connection's, the lists
+// of the site are read again: when they name other files than this page knows, only loading the page afresh helps.
+let siteHasChanged = false, failureLookedInto = "", regionsInUse = null;
+async function hasSiteChanged() {
+  const { search } = new URL(import.meta.url);                       // ?v=...: the mark package_site.py gives the program files
+  if (search && !new TextDecoder().decode((await download(location.pathname, { fetchOptions: { cache: "no-cache" } })).buffer).includes("main.js" + search)) return true;
+  if (regionMap) {
+    const index = await downloadJson(regionMap.folder + "index.json").catch((error) => { if (/status 404/.test(error.message)) return null; throw error; });
+    if (!index || index.mark !== regionMap.index.mark) return true;
+  }
+  if (!countries) return false;
+  const newManifest = await loadManifest(), newIndex = await loadCountryIndex(newManifest, true); if (!newIndex) return false;
+  const newCountries = describeCountries(newIndex, Object.keys(newIndex.countries), newManifest, true);
+  if (timetableMark(newCountries, newManifest) !== timetableMark(countries, manifest)) return true;
+  if (countries.sets.some((set) => JSON.stringify(set) !== JSON.stringify(newCountries.sets.find((one) => one.key === set.key)))) return true;
+  return Boolean(regionsInUse) && !regionsInUse.version.startsWith((await downloadJson("regions.json")).version);
+}
+function lookIntoFailure(error) {
+  const text = failureText(error); if (siteHasChanged || text === failureLookedInto || isDownloadFailure(error) && !/status 4/.test(text)) return;
+  failureLookedInto = text;
+  hasSiteChanged().then((hasChanged) => { if (!hasChanged) return; siteHasChanged = true; if (regionMap && regionMap.state.failure) { renderStartNote(); renderCalculations(); } else if (!searchIsReady) showFailure(error); }).catch(() => { failureLookedInto = ""; });
+}
 // Says what stopped the page and offers to start again. Files that have arrived are kept, so only the missing ones are fetched then.
 function showFailure(error) {
   showStartNote(plainFailure(error), true);
-  addTryAgain();
+  addTryAgain(); lookIntoFailure(error);
 }
 // While everything only trickles in, the page says so and goes on loading.
 let pageTrickles = false;
@@ -1074,14 +1096,14 @@ function renderStartNote() {
 }
 function addTryAgain() {
   const button = document.createElement("button");
-  button.type = "button"; button.id = "tryAgain"; button.textContent = "Try again"; button.onclick = () => location.reload();
+  button.type = "button"; button.id = "tryAgain"; button.textContent = siteHasChanged ? "Reload" : "Try again"; button.onclick = () => location.reload();
   element("startNote").append(" ", button);
 }
 // After a calculation that failed the page itself is whole: only what is missing is asked for again. When that fails too, the page is loaded afresh.
 let triedAgain = false;
 function tryAgainButton() {
   const button = document.createElement("button");
-  button.type = "button"; button.className = "quiet"; button.textContent = "Try again"; button.onclick = () => { if (triedAgain) { location.reload(); return; } triedAgain = true; refreshValues(); renderStartNote(); renderCalculations(); };
+  button.type = "button"; button.className = "quiet"; button.textContent = siteHasChanged ? "Reload" : "Try again"; button.onclick = () => { if (triedAgain || siteHasChanged) { location.reload(); return; } triedAgain = true; refreshValues(); renderStartNote(); renderCalculations(); };
   return button;
 }
 
@@ -1139,7 +1161,7 @@ async function start() {
 
   const made = await createRegionMap({
     mapView, isPhone: isPhoneDevice(),
-    getRegions: async () => { await described; return loadRegions(countries, manifest); },
+    getRegions: async () => { await described; return (regionsInUse = await loadRegions(countries, manifest)); },
     onChange(what) {
       if (!regionMap) return;
       if (what === "tiles") { drawSoon(); return; }
