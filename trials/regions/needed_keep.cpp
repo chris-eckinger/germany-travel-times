@@ -4,6 +4,7 @@
 // With KEEP_REGIONS=<folder> the results of every region are kept there and taken over when nothing in the region has changed (then only the calculation over all regions is new).
 // Memory: one region at a time, its arrivals in portions of at most PORTION bytes; rides and arrivals lie in nameless files beside the region file.
 #include "graph.h"
+#include "reach.h"
 #include "keep.h"
 #include <dirent.h>
 #include <memory>
@@ -103,8 +104,9 @@ int main(int, char **a) {
     // Kept results of this kind of day that fit no region any more are of no use.
     if (!folder.empty()) { remove_others(folder, mark, in_use); printf("regions taken over: %d of %zu with crossing rides\n", reused, in_use.size()); }
     size_t ranked_bytes = 0; for (const auto &f : files) ranked_bytes += f.bytes;
-    const Edges next = packed(arrows[0]), other = packed(arrows[1]);
+    Edges next = packed(arrows[0]), other = packed(arrows[1]);
     printf("regions: arrows next %.1f M, other %.1f M; %zu of %d stations as targets; searches %.1f s, arrivals %.1f s, %.1f GB on disk\n", next.to.size() / 1e6, other.to.size() / 1e6, distinct, w.station_count, search_time, reduce_time, ranked_bytes / 1e9);
+    leave_out_detours(next, other, n);
     // Then every batch of targets over the whole graph.
     vector<uint8_t> marked(next.to.size(), 0); double value_time = 0, mark_time = 0, began = now(); size_t pairs_needed = 0, sources = 0, batches_done = 0;
     vector<int32_t> slot_in(n), slot_out(n); for (const auto &region : w.regions) { for (size_t i = 0; i < region.entries.size(); i++) slot_in[region.entries[i]] = (int32_t)i; for (size_t i = 0; i < region.exits.size(); i++) slot_out[region.exits[i]] = (int32_t)(region.entries.size() + i); }

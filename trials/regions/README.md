@@ -14,6 +14,7 @@ The store is filled by a run with `KEEP_REGIONS=<store>` before `shared_table.sh
 - Needs g++ and a processor with AVX-512 (BW). It uses all cores.
 - Memory: rides and arrivals lie on disk, one region is worked on at a time. Measured on a weekday with 17 countries: at most 1.4 GB of its own (2.9 GB with
   file pages, which the system can take back at any time) and about 6 GB on disk beside the output while it runs.
+- Since `reach.h` one step needs more: 3.3 GB of its own at most with 20 countries. It grows with the square of the crossing rides (104,073 there).
 - Needs regions without walks between them, and stops otherwise.
 - `check.c` compares the stages with the full search (rules and profiles of `engine/engine.c`) at every station and hour, in both directions. It reads the file written by `export.cpp`.
 

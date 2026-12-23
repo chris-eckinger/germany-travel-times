@@ -87,8 +87,10 @@ The rides chosen inside unchanged regions are kept as well and are in the table 
 table of the same size (304,088 rides). Rides that are no longer needed stay in, so the table may grow a little over many updates, until a full run. This version compared again: weekday, 8 places,
 131 million values, and Saturday with the D-Ticket, 4 places, 34 million values, no difference. Cut-off or overwritten files in the store were noticed or did no harm; a single wrong
 byte in a stored file would not be noticed. The command is `trials/regions/update_table.sh`, the way back is an empty store.
-The calculation over all regions (about 340 seconds) runs in full after every change. It starts from every destination, and a changed ride can alter the values of all of them; no cheaper exact way was
-tried. New days, walks, links or change times count as a change for the regions they lie in; moved station numbers
+The calculation over all regions runs in full after every change, but without the arrows that a detour replaces: when a -> b and b -> c exist, a -> c can go (transitive reduction). Every
+crossing ride still reaches the same ones, so every value stays the same, also with the 24-hour limit, because the ride in between leaves later. Idea, proof and patch: branch
+`claude/ideas-earth-weather`, `ideas/networks.md`. Measured here with 20 countries on a weekday, one run each: arrows 29.6 -> 3.25 million and 27.6 -> 2.71 million, the step after the regions 319 -> 71 seconds, 1.4 GB
+of memory for it, 3.3 GB of its own in all. 177 million values at ten places, no difference. New days, walks, links or change times count as a change for the regions they lie in; moved station numbers
 do not, as long as the order inside the region stays. Another cut changes everything.
 
 **Dividing London.** 10,739 stations there are joined by walks, so they stay in one region of 5.1 million rides a day. Cut into two halves, walks included, 44,838 more rides would cross,
