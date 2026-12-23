@@ -23,6 +23,7 @@
 | 5k | **Hear the map:** a pulse that is high and quick where it is near, low and slow where it is far | method, trial page | runs by finger, mouse and arrow keys, no errors; nobody has listened yet |
 | 5l | **Late for its distance:** what is surprisingly near, what surprisingly far? | method, suggestion | from Göttingen München is reached 2 h 44 sooner than usual for its distance, Prüm in the Eifel 3 h 42 later; 71% of this belongs to the region, whatever the start; not tried with visitors |
 | 5m | **A map to hold in the hand:** each colour a terrace, the start is the summit | method, suggestion | printable model made and checked by program (closed, 114 x 150 x 18 mm); not printed yet |
+| 5n | **The ranking from 256 searches** instead of about 292,000 | method, for "average time to everybody" only | 160 tiles checked against the full count: off by 1.1 minutes in the middle case, order practically the same (0.9998). Fails for "residents within 45 minutes" |
 | 6 | Few hours, few numbers, average body, double reading | methods | four failures or near misses, below |
 
 Unless noted: Germany, Monday-Thursday, "Overall" without the night, colours = the page's steps, every 81st tile (19,989).
@@ -621,6 +622,37 @@ People who cannot see got a good picture of simple maps by sound: 20 blind and 1
 
 **Sources** (OpenAlex, abstracts): the study above; [making one's own touch maps on the web](https://doi.org/10.1145/2982142.2982167) (2016). On printed organs nothing was read; that part is common knowledge.
 
+## 5n. The ranking from a well-spread sample
+
+**Principle.** A doctor who says "taller than 80 of 100 children" has not measured all children, only a well-chosen sample. And whoever counts cells under a microscope lays an even grid over the tissue instead of picking spots by chance: the same number of looks then says far more.
+
+**Here (a literal method).** The ranking asks how well a tile reaches everybody in Germany. The plan is one search **from** every tile, about 292,000. Turned round: one search **to** each of a few destinations drawn by residents, and every search serves all tiles at once. The destinations lie evenly along a path that winds through the whole country (`rank_draw.py`), in an order in which every beginning of the list is already a balanced sample. So one can stop anywhere, or go on later.
+
+**Test** (`rank_truth.c`, `rank_sample.c`, `rank_check.py`). 160 tiles, 120 drawn by residents and 40 among all inhabited ones. Truth: a full search from each tile to all 785,379 tiles with residents. Monday to Thursday, the hours weighted as in "Overall", what is not reached counts as 24 hours. Truth ranges from 286 to 649 minutes.
+
+| Searches | Off by (middle) | 9 of 10 below | Order | The same with destinations by plain chance: off by | Order |
+|---|---|---|---|---|---|
+| 32 | 7.3 min | 20.2 | 0.9965 | 21.2 min | 0.932 |
+| 64 | 3.9 | 7.9 | 0.9986 | 13.2 | 0.973 |
+| 128 | 1.6 | 4.1 | 0.9995 | 7.9 | 0.988 |
+| **256** | **1.1** | **2.9** | **0.9998** | 7.4 | 0.990 |
+| 1,024 | 0.2 | 0.7 | 0.9999 | 1.5 | 0.998 |
+
+- **Time:** a search to one place, read at all 1.6 million tiles, took 3.7 s on one processor core. 256 of them: about a quarter of an hour. The plan's own rough figure for the full run is 400 to 650 hours.
+- **Spreading evenly is worth a lot:** 128 well-spread destinations are as good as about 1,000 by chance.
+
+![Average time to everybody, from 256 searches](medical-imaging/ranking.png)
+
+The picture shows every 81st tile, coloured by "better placed than so many of 100 residents". Two halves of 128 destinations, taken separately, differ by 0.7 points on average. Middle value of all residents: 402 minutes; the best-placed tenth is under 336.
+
+**Where it fails: everything local.** "Residents within 45 minutes" cannot be had this way: with 1,024 destinations most tiles have none of them nearby (order 0.80). Within 2 hours: 0.96 with 256, 0.99 with 1,024, but single values are still off by 8%. Gravity with a half-life of 20 minutes: off by 23% with 256 and 10% with 1,024. These measures need all nearby destinations, so a search from each tile. It could stop after two hours of travel, which should make it much cheaper; not tried.
+
+**What it means for the plan.** The average time to everybody could be shown soon, for all kinds of day, without the long run. The local measures, and the full reach curve that the plan wants to keep, still need the run. **An estimate must be called one:** with 256 searches places less than about 3 minutes apart are a tie.
+
+**Limits.** One kind of day; 160 tiles; one draw of the well-spread list. The rows up to 128 are averages over 8 stretches of it, the row 256 over 4, the last is a single one. Sums over the whole country hide what matters to a single person.
+
+**Sources** (OpenAlex, abstracts): [balanced samples in space](https://doi.org/10.1002/env.606) (2003), where spreading cut the uncertainty by 22 to 58%; [a program for it](https://doi.org/10.18637/jss.v105.i03) (2023). The sentence on children's growth charts and counting cells is common knowledge; one search on growth charts gave nothing useful. Related: `ideas/fair-division.md`, "residents within an hour" for a single home.
+
 ## 6. Tried and dropped
 
 - **One number between average and longest trip** (`equal_dose.py`; "equivalent uniform dose" in radiotherapy, the power mean). Works, but is no news: `ideas/fair-division.md` (section 3) has shown that squaring leads to nearly the same places as "Short and fair". Left over: for large groups squaring does little (20 people: 10% of what is possible for the longest trip), the fourth power more (58%, for 15 minutes on average).
@@ -694,6 +726,7 @@ Searched in English, Chinese (few-view CT with an earlier picture as the base: f
 | Perfusion, stroke | one review, two Chinese abstracts | idea 5l |
 | Sounds of devices | first round, abstracts | idea 5k |
 | Printed models, touch | first round, abstracts | idea 5m |
+| Growth charts, counting cells (stereology), balanced samples | first round, two abstracts | idea 5n |
 | Capsule endoscopy | one round, abstracts; one search in Chinese without a hit | few hours do not stand for the day (6) |
 | Nerve paths (tractography) | abstracts | ideas 5g and 5h |
 | Nuclear medicine (partial volume) | abstracts | idea 5f, not wanted |

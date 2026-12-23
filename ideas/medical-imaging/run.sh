@@ -40,3 +40,7 @@ python3 $OLDPWD/ideas/medical-imaging/pull_one.py $W
 (cd $OLDPWD/ideas/medical-imaging; python3 late_for_distance.py $W 415836 51.5367,9.9239 "From Göttingen" late.png; python3 late_everywhere.py $W; python3 equal_dose.py $W)
 # idea 5m (needs scipy)
 (cd $OLDPWD/ideas/medical-imaging; python3 touch_map.py $W 415836 51.5367,9.9239 $W/touch.stl touch.png)
+# idea 5n: the ranking from a sample (build like sample.c above)
+for p in rank_truth rank_sample; do (cd $OLDPWD && clang -O3 -msse4.1 -Wno-psabi -I. -I$T/../.. -o $W/$p ideas/medical-imaging/$p.c -lm); done; R=$OLDPWD/ideas/medical-imaging; mkdir -p rank; (cd $R; python3 rank_draw.py $W $W/rank)
+for i in 0 1 2 3; do (./rank_truth in 0 rank/judged rank/truth.$i $i 4; for k in golden chance; do ./rank_sample in 0 rank/judged rank/$k rank/$k.$i $i 4; done) & done; wait; (cd $R; python3 rank_check.py $W $W/rank)
+seq 0 81 1619097 > rank/map_tiles; head -256 rank/golden > rank/g256; for i in 0 1 2 3; do ./rank_sample in 0 rank/map_tiles rank/g256 rank/map.$i $i 4 & done; wait; (cd $R; python3 rank_map.py $W $W/rank ranking.png)
