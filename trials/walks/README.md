@@ -100,6 +100,7 @@ Browser engine in Node, new tile step, 4 places both ways, best of 4 runs each, 
 | Winners of Monday to Thursday, Saturday and Sunday | 61% | 23.3 MB | 0 to 0.03% | 2 h 27 (Monday to Thursday), 4 h (Saturday) |
 | Winners of Monday to Thursday only | 56% | 21.5 MB | 0 to 0.05%; used on a Sunday up to 2.7% | 3 h 30; on a Sunday over 8 h |
 
+- **The proof program has a newer version** (4b58798 there): it counts footpaths as a substitute too, keeps the nearest stop and minds countries switched off and the D-Ticket. On the lists as built 14.5% go instead of 13.3%. Same test, 6 places with the three villages: 0 of 933 million values differ by its rule (Monday to Thursday both ways, Saturday from, Sunday to), with the engine as it is 16 of 466 million, by one minute (Monday to Thursday). The table shows the older version.
 - **The villages keep their gains** with both ways: with winners at most 3 minutes longer in any hour, on the four routes tried per village.
 - **Winners lose rare connections,** nearly always in the evening and at night, and nothing in the result shows it. They also hold only for the choice of trains they were found with: with regional trains only, other walks win (not tried). The proof still holds when whole trips are left out.
 - **Advice:** the proof for the published lists. Winners at most for a first quick picture that the exact one replaces.
