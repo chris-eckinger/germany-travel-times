@@ -77,3 +77,5 @@ It asks what a visitor would: is the map there, is the view coloured, are tile, 
 Proven on 23 December 2026 with faults put in on purpose: another walking speed, hours weighted wrongly and one missing tile file are each found. Not looked at: memory, speed limits, Firefox and WebKit, "D-Ticket only" (no page by regions offered it yet), links with a view, own lists, "Longest trip" and "Where is it quicker than here?".
 
 `node checks/site/launch_saved_check.js <folder before> <folder now> [laptop|phone]`: what a visitor had saved on the previous page (places, weights, list, settings, D-Ticket) is there on the new one. `node checks/site/moving_check.js <served folder> [phone]`: colours stay while the map is dragged and zoomed. `node checks/site/stopped_page_check.js <served folder>`: prints what a visitor sees after the page was ended while calculating.
+
+`node checks/site/list_moves_check.js <served folder> <page in it> <laptop|phone> <places> [from|to] [calm|turn|turns|jumps]`: does a long list still finish when From/To is pressed or the map moved while it is worked out? `turn` alone (To and back to From) found a map that stayed empty for good.
