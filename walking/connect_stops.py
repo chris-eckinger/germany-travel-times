@@ -1,6 +1,6 @@
 """Joins stops on the mainland that lie far from the path network to it. Run before build_walking_tables.
 
-  python3 -I walking/connect_stops.py <walk graph folder> <stations input> <land.geojson> <output graph folder>
+  python3 -I walking/connect_stops.py <walk graph folder> <stations input> <land.geojson>[,<land.geojson>...] <output graph folder>
 
 build_walking_tables ties a stop to a path only within 500 m, and only to a piece of the network with at least 1,000 nodes. Some stops
 are farther away, because the road beside them is not open to walkers in the map (Limerick Junction and Edgeworthstown among them), and
@@ -29,8 +29,9 @@ large = np.flatnonzero((np.bincount(piece)[piece] >= LARGE) & (np.abs(nodes[:, 0
 on_globe = lambda latitude, longitude: 6371008.8 * np.column_stack([np.cos(latitude) * np.cos(longitude), np.cos(latitude) * np.sin(longitude), np.sin(latitude)])
 # only the few stops without a path nearby are looked at one by one: Great Britain has 186,000 stops and 45 million nodes
 distance, nearest = cKDTree(on_globe(*np.radians(nodes[large] / 1e7).T), balanced_tree=False, compact_nodes=False).query(on_globe(np.radians(stations["latitude"]), np.radians(stations["longitude"])), k=8, distance_upper_bound=FARTHEST_METRES * 1.02, workers=-1)
-land = shapely.from_geojson(json.dumps(json.load(open(land_path))["geometry"]))
-shapely.prepare(land)
+lands = [shapely.from_geojson(json.dumps(json.load(open(path))["geometry"])) for path in land_path.split(",")]
+for land in lands:
+    shapely.prepare(land)
 found = []
 for number in np.flatnonzero(np.isfinite(distance[:, 0]) & (distance[:, 0] > SNAP_METRES * 0.97)).tolist():
     latitude, longitude = float(stations["latitude"][number]), float(stations["longitude"][number])
@@ -40,7 +41,7 @@ for number in np.flatnonzero(np.isfinite(distance[:, 0]) & (distance[:, 0] > SNA
     if not SNAP_METRES * 0.99 < metres[best] <= FARTHEST_METRES:
         continue
     line = shapely.LineString([(longitude, latitude), (nodes[near[best], 1] / 1e7, nodes[near[best], 0] / 1e7)])
-    if land.contains(line):
+    if any(land.contains(line) for land in lands):
         found.append((number, int(near[best]), metres[best]))
 # the new nodes go to the end; every link is stored from both ends
 new = np.array([[round(stations["latitude"][number] * 1e7), round(stations["longitude"][number] * 1e7)] for number, _, _ in found], dtype="<i4").reshape(-1, 2)

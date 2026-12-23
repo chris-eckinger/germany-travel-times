@@ -1,6 +1,6 @@
 # Sweden
 
-Stands alone; not joined to any neighbour yet. Build it again: `countries/sweden/build.sh` (all steps, about 25 minutes on 4 cores with 15 GB of memory).
+Joined with Denmark and Germany (see the last section). Build it again: `countries/sweden/build.sh` (all steps, about 25 minutes on 4 cores with 15 GB of memory).
 
 ## Sources (read at the source on 22 December 2026)
 
@@ -50,7 +50,7 @@ The calendar runs from 17 December 2026 to 17 December 2027 and thins out from t
 - **"S" plus a number** does not occur. Stockholm's commuter trains have plain numbers and count as trains.
 - **Route types:** the source uses extended ones. 1501 (taxis run to a timetable, usually to be booked) was decided here: they count as buses. The original number is in the trip facts.
 - **Train numbers:** the source leaves `trip_short_name` empty, so the column `train_number` is empty everywhere. For long-distance and regional trains the column `line` holds the train number instead (Öresundståg 1162, Snälltåget 306).
-- **Walks between stations** the source names itself and that are longer than our 500 metres were added to `footpaths.bin`, such as Nynäshamn station – ferry terminal and Visby harbour – bus station. `link_walking.py finish` writes that file anew: when Sweden is joined, run `countries/sweden/add_timetable_walks.py` after it to add them again. Without them the boat to Visby is missed.
+- **Walks between stations** the source names itself and that are longer than our 500 metres were added to `footpaths.bin`, such as Nynäshamn station – ferry terminal and Visby harbour – bus station. Sweden's own files stay as they were delivered when it is joined; only the folders `link-…` are new.
 
 ## Abroad
 
@@ -71,6 +71,10 @@ The calendar runs from 17 December 2026 to 17 December 2027 and thins out from t
 
 - **Bornholm:** the ferry Rønne – Ystad is not in Sweden's file but in Denmark's ("Ystad Havn (færge)", 55.42683, 13.82475), four each way on a Monday to Thursday. That stop is about 55 metres from Sweden's "Ystad station" (740000028). Joining Denmark and Sweden there connects Bornholm by train through Malmö.
 - **In the file:** Gotland (Nynäshamn and Oskarshamn – Visby) and the boats of the archipelagos.
+- **Services whose calendar ends around the turn of the year** (looked up on 23 December 2026; all left out):
+  - Blekinge skärgårdstrafik (to 31 December) is an older second set. The boats that sail in winter are in the file a second time, under Blekingetrafiken, and run into March on all four days: Hasslö, Sturkö, Trummenäs, Hanö, Stenshamn. The rest are summer boats by Blekingetrafiken's own page (Karlskrona Fisktorget May to September, Ronneby June to September, Karlshamn May to September).
+  - Y-Buss: the coaches Härnösand 23:30 (17 to 22 December) and Stockholm 11:55 (last on 6 January) are extra services; the operator adds them from 17 December to 6 January.
+  - Stavsnäs båttaxi to Sandhamn: the operator has published nothing after 10 January yet, so none on Monday to Friday; Saturday and Sunday have its holiday timetable. Waxholmsbolaget's line 16 serves Sandhamn on all four days. To be looked up again in January.
 - **Missing in Sweden's and Denmark's file:** Helsingborg – Helsingør and Göteborg – Frederikshavn. Also not in Sweden's: every other ferry abroad (Trelleborg, Malmö, Karlskrona, Karlshamn, Nynäshamn – Poland and Latvia, Stockholm, Kapellskär, Grisslehamn, Strömstad, Umeå, Halmstad). Their ports are in the border strip, with positions given by hand to about a kilometre; the strip reaches 25 km.
 
 ## Tiles and walks
@@ -116,4 +120,13 @@ The calendar runs from 17 December 2026 to 17 December 2027 and thins out from t
 - Whether the booked buses and taxis really run without a booking.
 - Works that last the whole timetable look normal to the closure check.
 
-**When the link to Denmark is built:** take the sentence "Sweden is not connected with Denmark yet …" out of the notes in `countries.json`.
+## Joined with Denmark and Germany
+
+The links lie finished in `country-data/sweden/link-denmark` and `link-germany`. Build them again when the files of Denmark, Germany or Sweden change: `./build_country.sh sweden joining walking`.
+
+- **Denmark:** the Öresund trains are in both files, to the second; 84 of them are joined on a weekday. **Germany:** 7 joined trips on a weekday, 12 to 13 on the other days, all FlixBus. The day train Hamburg - Stockholm (Snälltåget) runs whole.
+- **Kalmar** stands 2.6 km off in the Danish file. `prep/link_countries.py` (`misplaced_end`) allows a last stop to be up to 3 km off when the rest of the trip agrees; without it about 25 trains stayed twice.
+- **Checked:** no ride inside a country is lost or slower on any of the four days (`checks/countries_lost.py`), and no tile gets slower on the page from København, Hamburg or Malmö.
+- **Still twice, harmless:** a few trains and FlixBus coaches (`checks/countries_doubles.py`).
+- **In neither file:** the ferries Helsingborg - Helsingør, Göteborg - Frederikshavn and from Trelleborg or Malmö to Germany.
+- **D-Ticket:** covers nothing in Sweden, so the step `ticket` is not needed.

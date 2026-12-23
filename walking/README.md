@@ -247,10 +247,13 @@ python3 -I walking/make_mixed_tiles.py data/walking/germany-fine/plain data/walk
 2. `make_country_tiles.py`: tiles that Germany already has (rivers on the border) are left out; tiles with at least 20 residents also get their seven fine children. Residents come from Kontur Population, which counts per H3 cell of resolution 8, exactly the coarse tile. It is an estimate, not a census count, and knows nothing finer: the children share their tile's residents evenly.
 3. `merge_walk_graphs.py`: the country's graph and the part of Germany's around it (0.35° margin) become one graph; nodes with the same coordinates are the same node, which is how paths join at the border.
 4. `link_walking.py prepare`, two runs of `build_walking_tables`, `link_walking.py finish`: the country's own tables, and separately what crosses the border: `link-tiles.bin` (`h3_low`, `h3_high`, `access_offsets`, `access_stations`, `access_seconds`: stations a tile gains) and `link-footpaths.bin` (`source`, `target`, `seconds`).
+   With the outlines of the countries as its last argument (`"sea_border": true` in `countries.json`), it leaves out walks over the sea (`sea_walks.py`) and walks of 18.2 hours or more. For a delivered country only stations that the neighbour alone has count as news. If no tile takes part, the link is written empty.
 
 Germany's own tables stay as they are. Two neighbours that both border Germany and each other need a link of their own between them; `build_country.sh` makes one with every country that stands before it in `countries.json` and is named in its `links`.
 
 **Walks the timetable names.** `add_timetable_walks.py` (last part of the step "walking") adds the changes on foot between two stations that a feed's `transfers.txt` gives and that lie beyond our 500 m.
+
+**Ship terminals.** `add_terminals.py` with `countries/terminals.json`: from some berths the way leads through a building that the paths do not cross. `passages` joins such a berth to the building's street door in the graph (1.25 times the straight line); `link` and `own` add footpaths of up to 1,000 m between the berth and the stops around it, in a link or in a country's own table. Twice gives the same as once.
 
 **A country delivered finished** (`country-data/<country>/`, built elsewhere): `python3 -I walking/unpack_country.py <delivery> data/<country>/work` unpacks its tables and its `border-strip.bin`, the paths within 25 km of the border. `build_country.sh <country> joining walking ticket` then leaves its own tables as they are and calculates only what crosses the border, for its tiles within 15 km of a station of the neighbour. "D-Ticket only" there finds the nearest covered station only for those tiles.
 

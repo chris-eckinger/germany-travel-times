@@ -40,8 +40,8 @@ struct Settings {
     tiles_per_part: usize,
     tile_pair_limit_centimetres: f64,
     ticket_lists: bool,
-    island_component_nodes: u32,
     search_nodes: usize,
+    island_component_nodes: u32,
 }
 
 fn read_settings(arguments: &[String]) -> Settings {
@@ -73,8 +73,8 @@ fn read_settings(arguments: &[String]) -> Settings {
         tiles_per_part: number("tiles-per-part", 60_000.0) as usize,
         tile_pair_limit_centimetres: number("tile-pair-metres", 0.0) * 100.0,
         ticket_lists: number("ticket-lists", 0.0) != 0.0,
-        island_component_nodes: number("island-component-nodes", 0.0) as u32,
         search_nodes: number("search-nodes", 2_000.0) as usize,
+        island_component_nodes: number("island-component-nodes", 0.0) as u32,
     };
     assert!(options.is_empty(), "unknown options: {:?}", options.keys());
     settings
@@ -457,6 +457,7 @@ fn main() {
         start.elapsed().as_secs_f64(), snapped_station_count, station_count, snapped_tile_count, tile_count, unusable_node_count
     );
 
+    write_array(&output_folder.join("tile_nodes.bin"), &tile_node); // u32 per tile: its node in the graph as read, 4294967295 = none (for sea_walks.py)
     let mut keep = vec![0u64; node_count / 64 + 1];
     for &node in station_node.iter().chain(&tile_node).filter(|&&node| node != UNREACHED) {
         keep[node as usize / 64] |= 1 << (node % 64);
@@ -467,8 +468,6 @@ fn main() {
     drop(full_graph);
     let node_count = graph.node_count();
     let renumbered = |nodes: Vec<u32>| -> Vec<u32> { nodes.into_iter().map(|node| if node == UNREACHED { UNREACHED } else { number[node as usize] }).collect() };
-    // before the new numbers: pack_own_tables.py looks the nodes up in the graph folder
-    write_array(&output_folder.join("tile_nodes.bin"), &tile_node); // u32 per tile: its graph node, 4294967295 = none (for pack_own_tables.py)
     let (station_node, tile_node) = (renumbered(station_node), renumbered(tile_node));
     drop(number);
     drop(keep);

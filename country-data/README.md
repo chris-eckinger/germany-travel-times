@@ -7,7 +7,8 @@ Left out here because the page does not need them, and still on the branch each 
 | Country | Branch |
 |---|---|
 | Ireland and Northern Ireland | `claude/country-britain-ireland` |
-| Finland, Estonia, Latvia | `claude/country-finland-baltics` |
+| Finland, Estonia, Latvia, Lithuania | `claude/country-finland-baltics` |
+| South Tyrol and Trentino | `claude/country-italy-slovenia` |
 | Cyprus | `claude/country-romania-bulgaria-greece` |
 | Sweden | `claude/country-sweden` |
 | Norway, Iceland | `claude/country-norway-sweden` |

@@ -103,7 +103,7 @@ About 10,500 weekday trips (2%) still have a neighbour on the same line and way 
 `countries/british-isles/join.sh` writes `data/great-britain/link-ireland/`; the result is in `country-data/great-britain/link-ireland/`. It belongs to exactly these service days of both countries (`built-for.json`). In `countries.json` Great Britain must stand after Ireland, because the later country holds the link.
 
 - **Ships, each way per day:** Dublin Port Terminal 1 to Holyhead 2, Terminal 2 to Holyhead 4, Rosslare to Fishguard 2, Belfast to Cairnryan 1. They are in Great Britain's own timetable, whole.
-- **Walks:** 28 footpaths between stops of the two countries: at the ports from the quay to the stops of the Irish buses, and in Ayr. 76 Irish tiles near the ports get the quay in their list.
+- **Walks:** 28 footpaths between stops of the two countries: at the ports from the quay to the stops of the Irish buses, and in Ayr. 76 Irish and 20 British tiles near the ports get the quay in their list.
 - **The coach Belfast to Glasgow** (Ulsterbus 923, three a day each way with the ship) stays whole. Two trips a day that only run inside Scotland are dropped by the general rule, because Great Britain's file does not know them.
 - Five stations are the same in both countries: two at Port Rodie (Stranraer), Stena Terminal, Buchanan Bus Station, Rosslare Europort.
 - **Saturday:** Great Britain shows 9 January, Ireland 2 January. The coach is Ireland's, the ships are Great Britain's, so no trip is put together from two dates.

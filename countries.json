@@ -226,9 +226,9 @@
    "train_platforms_metres": 400,
    "timetable": {
     "url": "https://data.slovensko.sk/datasety/ebeeedf1-aca2-451a-bdc0-35d536714888",
-    "publisher": "Železnice Slovenskej republiky; city transport of Bratislava and Prešov; gtfs.sk",
-    "licence": "CC BY 1.0, CC BY 4.0, MIT; see the source list",
-    "licence_url": "https://creativecommons.org/licenses/by/4.0/"
+    "publisher": "Železnice Slovenskej republiky; Dopravný podnik Bratislava, a. s.; Dopravný podnik mesta Prešov, akciová spoločnosť; gtfs.sk (merged and changed)",
+    "licence": "CC BY 1.0, CC BY 4.0, MIT",
+    "licence_url": "licences-slovakia.txt"
    },
    "timetable_sources": "countries/slovakia-sources.json",
    "walking_paths_url": "https://download.openstreetmap.fr/extracts/europe/slovakia.osm.pbf",
@@ -243,7 +243,7 @@
     "switzerland"
    ],
    "notes": [
-    "Buses are included in Bratislava and Prešov only."
+    "Regional buses are missing, and city transport is included only in Bratislava and Prešov, so many places look much farther away than they are."
    ],
    "platform_counts": {
     "Bratislava hl.st.": 9,
@@ -252,6 +252,42 @@
     "Zvolen osob.st.": 7,
     "Trnava": 6,
     "Bratislava-Vinohrady": 6
+   }
+  },
+  "slovenia": {
+   "name": "Slovenia",
+   "outline_relation": 218657,
+   "time_zone": "Europe/Ljubljana",
+   "search_code": "si",
+   "days": {
+    "weekday": "20270107",
+    "friday": "20270108",
+    "saturday": "20270109",
+    "sunday": "20270103"
+   },
+   "platforms_metres": 200,
+   "train_platforms_metres": 400,
+   "timetable": {
+    "url": "https://www.nap.si/en/datasets_details?id=6fc3966a-5e3f-cf10-1df3-70d3af14d03d",
+    "publisher": "DUJPP (IJPP), changed: four sample days, stops merged into stations, trips joined with the German timetable (DELFI, CC BY 4.0)",
+    "licence": "CC BY-SA 4.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/4.0/"
+   },
+   "walking_paths_url": "https://download.geofabrik.de/europe/slovenia-latest.osm.pbf",
+   "ticket_rule": "nowhere",
+   "links": [
+    "austria",
+    "italy",
+    "croatia",
+    "hungary",
+    "germany"
+   ],
+   "notes": [
+    "City buses of Ljubljana, Maribor and some other towns are missing, and so are the trains between Slovenia and Germany through Austria, so many trips look longer than they are.",
+    "The files made from the timetable, the trips joined with other countries included, are offered under CC BY-SA 4.0; the tiles, walks and outline, made from OpenStreetMap, under ODbL 1.0."
+   ],
+   "platform_counts": {
+    "Ljubljana": 12
    }
   },
   "ireland": {
@@ -318,6 +354,7 @@
     "licence_url": "https://creativecommons.org/licenses/by/4.0/"
    },
    "walking_paths_url": "https://download.openstreetmap.fr/extracts/europe/finland-latest.osm.pbf",
+   "sea_border": true,
    "ticket_rule": "nowhere",
    "links": [
     "sweden",
@@ -328,6 +365,7 @@
    ],
    "notes": [
     "Timetables: Fintraffic, CC BY 4.0, converted and cut to four sample days.",
+    "Some ships are missing, for example Eckerö Line between Helsinki and Tallinn and the ferry between Vaasa and Umeå, so times across the sea can be too long; the time to check in before a ship is not counted.",
     "“D-Ticket only” counts nothing in Finland."
    ]
   },
@@ -351,6 +389,7 @@
     "licence_url": "https://www.agri.ee/regionaalareng-uhistransport/uhistransport-ja-reisimine/uhistranspordiregistri-avaandmed"
    },
    "walking_paths_url": "https://ftp5.gwdg.de/pub/misc/openstreetmap/download.geofabrik.de/europe-latest.osm.pbf",
+   "sea_border": true,
    "ticket_rule": "nowhere",
    "links": [
     "latvia",
@@ -383,6 +422,7 @@
     "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
    },
    "walking_paths_url": "https://ftp5.gwdg.de/pub/misc/openstreetmap/download.geofabrik.de/europe-latest.osm.pbf",
+   "sea_border": true,
    "ticket_rule": "nowhere",
    "links": [
     "estonia",
@@ -396,6 +436,41 @@
     "City buses and trams of Daugavpils, Liepāja, Rēzekne, Jelgava, Jūrmala, Jēkabpils, Valmiera and Ventspils are missing: their timetables may not be passed on yet. Times there can be shorter in reality.",
     "“D-Ticket only” counts nothing in Latvia."
    ]
+  },
+  "lithuania": {
+   "name": "Lithuania",
+   "outline_relation": 72596,
+   "time_zone": "Europe/Vilnius",
+   "search_code": "lt",
+   "days": {
+    "weekday": "20270107",
+    "friday": "20270108",
+    "saturday": "20270102",
+    "sunday": "20270103"
+   },
+   "platforms_metres": 200,
+   "train_platforms_metres": 400,
+   "timetable": {
+    "url": "https://www.visimarsrutai.lt/gtfs/",
+    "publisher": "Lietuvos transporto saugos administracija (Lithuanian Transport Safety Administration)",
+    "licence": "CC BY 4.0",
+    "licence_url": "https://creativecommons.org/licenses/by/4.0/"
+   },
+   "walking_paths_url": "https://ftp5.gwdg.de/pub/misc/openstreetmap/download.geofabrik.de/europe-latest.osm.pbf",
+   "ticket_rule": "nowhere",
+   "links": [
+    "latvia",
+    "belarus",
+    "poland",
+    "russia",
+    "germany",
+    "sweden"
+   ],
+   "notes": [
+    "Trains still follow the timetable from before 13 December 2026, as the public file has no newer one.",
+    "“D-Ticket only” counts nothing in Lithuania."
+   ],
+   "sea_border": true
   },
   "sweden": {
    "name": "Sweden",
@@ -417,6 +492,7 @@
     "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
    },
    "walking_paths_url": "https://download.openstreetmap.fr/extracts/europe/sweden-latest.osm.pbf",
+   "sea_border": true,
    "ticket_rule": "nowhere",
    "links": [
     "germany",
@@ -429,7 +505,7 @@
     "lithuania"
    ],
    "notes": [
-    "Sweden is not connected with Denmark yet, so journeys across the Öresund are missing.",
+    "Ferries from Sweden to other countries are missing in the timetable, except Ystad to Rønne: also Helsingborg to Helsingør, Göteborg to Frederikshavn, and Trelleborg to Rostock.",
     "“D-Ticket only” counts nothing in Sweden.",
     "Some Swedish buses and taxis in the timetable run only when booked beforehand.",
     "Changes in Sweden take as long as the timetable itself says for each station, at most an hour."
@@ -456,6 +532,7 @@
     "licence_url": "https://data.norge.no/nlod/no/2.0"
    },
    "walking_paths_url": "https://download.openstreetmap.fr/extracts/europe/norway-latest.osm.pbf",
+   "sea_border": true,
    "ticket_rule": "nowhere",
    "links": [
     "sweden",
@@ -544,6 +621,56 @@
     "“D-Ticket only” counts nothing in Iceland."
    ],
    "walking_options": "--island-component-nodes 10"
+  },
+  "south-tyrol-trentino": {
+   "name": "South Tyrol and Trentino",
+   "outline_relation": 45757,
+   "time_zone": "Europe/Rome",
+   "search_code": "it",
+   "days": {
+    "weekday": "20270107",
+    "friday": "20270108",
+    "saturday": "20270102",
+    "sunday": "20270103"
+   },
+   "platforms_metres": 200,
+   "train_platforms_metres": 400,
+   "timetable": {
+    "url": "https://data.civis.bz.it/",
+    "publisher": "STA – Strutture Trasporto Alto Adige (CC0 1.0); Trentino trasporti S.p.A. (CC BY 4.0), files merged and cut to sample days",
+    "licence": "CC0 1.0, CC BY 4.0",
+    "licence_url": "https://creativecommons.org/licenses/by/4.0/"
+   },
+   "walking_paths_url": "https://download.openstreetmap.fr/extracts/europe/italy-latest.osm.pbf",
+   "ticket_rule": "nowhere",
+   "links": [
+    "austria",
+    "switzerland",
+    "germany"
+   ],
+   "notes": [
+    "The Deutschlandticket does not count in South Tyrol and Trentino.",
+    "The rest of Italy and Austria are not on the map yet. Frecciarossa and Italo trains and some trains in Trentino are missing."
+   ],
+   "platform_counts": {
+    "Bologna, Bologna C.le": 14,
+    "Brescia, Stazione di Brescia": 13,
+    "Milano, Stazione di Milano Porta Garibaldi": 20,
+    "San Felice (Segrate), Stazione di Milano Lambrate": 12,
+    "Treviglio, Stazione di Treviglio": 9,
+    "Verona": 9
+   },
+   "through_trains": [
+    {
+     "with": "germany",
+     "cut_by_first": true,
+     "station": "^(Kufstein|Brennero/Brenner)$",
+     "line": "^RJ$",
+     "line_there": "^RJ$",
+     "seconds": 720,
+     "source": "https://www.oebb.at/de/reiseplanung-services/im-zug/unsere-zuege/railjet names the Railjet line München - Innsbruck - Bozen - Verona. Not confirmed by a page: that the trains to Venezia and Bologna run through as well; Germany's file has them as the same line, continuing 2 minutes later at Kufstein and 10 to 12 minutes later at Brenner, where the operator changes"
+    }
+   ]
   },
   "great-britain": {
    "name": "Great Britain",

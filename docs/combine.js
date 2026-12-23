@@ -4,8 +4,8 @@
 //   An hour without a usable connection counts as 24 hours, as the Frankfurt map counted its cut-off. A tile that has no
 //   usable connection to one of the places in any counted hour gets no value at all ("no connection").
 //   Two places on the same tile share one calculation; their weights add up.
-import { settings } from "./settings.js?v=72fdff349a";
-import { spreadValues } from "./refine.js?v=72fdff349a";
+import { settings } from "./settings.js?v=985e7d21a9";
+import { spreadValues } from "./refine.js?v=985e7d21a9";
 
 const HOURS = 24;
 export const NO_CONNECTION_COLOUR = settings.noConnectionColour;
@@ -116,6 +116,14 @@ export function createAccumulator(tileCount) {
       sums = decoded.sums || decoded.sixteenths; unit = decoded.sums ? 1 : decoded.weightSum / 16; weightSum = decoded.weightSum; version++; isFromFile = carriesLoss = true;
       placesOfFile.forEach((place, index) => places.set(place.key, { weight: place.weight, job: place.job, gapTiles: decoded.gaps[index].tiles, gapHours: decoded.gaps[index].hours }));
     },
+    // The value of one tile for the given hour shares, as values() below has it without places ahead.
+    valueAt(tile, shares) {
+      let sum = 0, counted = 0;
+      if (!places.size) return NaN;
+      for (let hour = 0; hour < HOURS; hour++) if (shares[hour] > 0) { sum += shares[hour] * unit / weightSum * sums[tile * HOURS + hour]; counted |= 1 << hour; }
+      for (const place of places.values()) { const index = place.gapTiles.indexOf(tile); if (index >= 0 && (place.gapHours[index] & counted) === counted) return NaN; }
+      return sum;
+    },
     // One value per tile for the given hour shares; NaN = no connection: one of the places has none in any counted hour.
     // ahead (optional, view first): places that are not in the sums yet but whose minutes are known for some tiles:
     // { sums: per tile, weight x minutes already averaged over the hours (NaN = no connection), weights: per tile, the
@@ -181,7 +189,7 @@ export function colourNumbersOf(values) {
   return numbers;
 }
 export function minutesText(value) {
-  if (value !== value) return "no connection";
+  if (value !== value) return "more than " + settings.noConnectionMinutes / 60 + " h";
   const rounded = Math.round(value);
   return rounded < 100 ? rounded + " min" : Math.floor(rounded / 60) + " h " + String(rounded % 60).padStart(2, "0");
 }
