@@ -1,42 +1,42 @@
 {
  "trips": {
   "weekday": {
-   "all": 16259
+   "all": 16263
   },
   "friday": {
-   "all": 16350
+   "all": 16354
   },
   "saturday": {
-   "all": 10651
+   "all": 10655
   },
   "sunday": {
-   "all": 10173
+   "all": 10176
   }
  },
  "trips_by_vehicle": {
-  "rail": {
-   "saturday": 195,
-   "weekday": 219,
-   "friday": 219,
-   "sunday": 195
-  },
   "bus": {
-   "sunday": 9185,
-   "friday": 15083,
-   "weekday": 15008,
-   "saturday": 9679
+   "weekday": 15012,
+   "friday": 15087,
+   "sunday": 9188,
+   "saturday": 9683
   },
   "ferry": {
+   "weekday": 71,
    "sunday": 72,
    "friday": 87,
-   "weekday": 71,
    "saturday": 56
   },
   "tram": {
    "saturday": 721,
-   "sunday": 721,
    "friday": 961,
+   "sunday": 721,
    "weekday": 961
+  },
+  "rail": {
+   "saturday": 195,
+   "weekday": 219,
+   "sunday": 195,
+   "friday": 219
   }
  },
  "stations": 9035,
@@ -69,22 +69,22 @@
  "bytes": {
   "border-strip.bin": 8414837,
   "built/change-times.bin": 448,
-  "built/service-day-friday.bin": 190120,
-  "built/service-day-saturday.bin": 118291,
-  "built/service-day-sunday.bin": 110862,
-  "built/service-day-weekday.bin": 188118,
+  "built/service-day-friday.bin": 190223,
+  "built/service-day-saturday.bin": 118403,
+  "built/service-day-sunday.bin": 110942,
+  "built/service-day-weekday.bin": 188215,
   "built/stations.bin": 111898,
-  "built/trip-facts-friday.tsv.gz": 156777,
-  "built/trip-facts-saturday.tsv.gz": 96289,
-  "built/trip-facts-sunday.tsv.gz": 89924,
-  "built/trip-facts-weekday.tsv.gz": 154533,
-  "land.geojson": 2324937,
-  "tiles/coarse-000.bin": 1570174,
+  "built/trip-facts-friday.tsv.gz": 156947,
+  "built/trip-facts-saturday.tsv.gz": 96440,
+  "built/trip-facts-sunday.tsv.gz": 90040,
+  "built/trip-facts-weekday.tsv.gz": 154733,
+  "land.geojson": 2324766,
+  "tiles/coarse-000.bin": 1570190,
   "tiles/footpaths.bin": 18951,
-  "tiles/split-000.bin": 605715,
+  "tiles/split-000.bin": 605707,
   "tiles/tiles.json": 641,
   "tiles/water-tiles.json": 57030,
-  "timetable.zip": 8981302,
-  "all": 23190847
+  "timetable.zip": 8985284,
+  "all": 23195695
  }
 }
