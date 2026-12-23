@@ -134,6 +134,14 @@ France and Spain were also compared leg by leg between the kinds of day (coming 
 
 **Stops in OpenStreetMap** whose line no trip of ours serves would be the sharper gauge, because they name the line. Not tried: the OpenStreetMap servers cannot be reached from this working environment.
 
+### After a repair: each company against its own previous value
+
+**Principle.** Laboratories compare a new blood value with the same patient's last one. A jump means a real change or a swapped sample, and either way somebody looks. This "delta check" and the running averages over all patients find faults without any test sample.
+
+`delta_check.py OLD NEW` does it per company and kind of day and names whoever loses or gains more than 30%. A few seconds per country. Tried on the pairs of states at hand: France, Spain, the Netherlands and Sweden, no false alarm. **No pair with a real fault was at hand**, so its use is not shown yet; the repaired British timetable will be the first case. It cannot see what was missing before.
+
+Sources, abstracts only: [Patient-Based Real-Time Quality Control: Review and Recommendations](https://doi.org/10.1373/clinchem.2019.305482) (2019, names the delta check beside averages over patients), [Benefits, limitations and controversies](https://doi.org/10.1515/cclm-2021-0072) (2021), [simulation with 460,000 past values per measurement](https://doi.org/10.1093/clinchem/hvaa094) (2020: "not always able to detect" a tolerable error, false alarms rise when the mix of patients changes).
+
 **Proposal.** Run `legs_by_day.py` before every publish and read the list, `two_timetables.py` for countries with trip facts, and `residents_without.py` once per new country or source.
 
 **Where it breaks down.** A body is nearly symmetrical and hardly changes. A timetable may really be one-sided (school buses, tides), so the list needs a reader and must not block anything by itself.
@@ -276,4 +284,8 @@ Searched in English, Chinese (few-view CT with an earlier picture as the base: f
 | Order of measurements, stopping, course of the picture | first round | idea 5b |
 | Doubt shown to doctors; wording | first round, abstracts | wording hint; doubt maps mislead |
 | Ultrasound; triage | one search each | hints only |
-| **Open:** full texts on displayed doubt with reader studies; preliminary reports that change later; perfusion and gated imaging (time as an extra axis); phantoms and daily quality checks of scanners; French, German and Japanese sources | | |
+| Daily checks of scanners and laboratories | first round, abstracts | `delta_check.py` (1) |
+| Time as an extra axis (k-t BLAST 2003, k-t PCA 2009, [review 2012](https://doi.org/10.1002/jmri.23640)) | abstracts | nothing new: a few hours stand for the whole day, which `ideas/astro-physics.md` has already tested on our hours |
+| Colour maps of blood flow | one search | hint only: [narrowing the colour range](https://doi.org/10.1179/016164107x158956) until the healthy half looks even (2007, abstract) |
+| Preliminary reports that change later | one search | hint only: [a program that shows trainees what changed](https://doi.org/10.1007/s10278-015-9840-2) between first and final report (2015, title only) |
+| **Open:** full texts on displayed doubt with reader studies; French, German and Japanese sources | | |
