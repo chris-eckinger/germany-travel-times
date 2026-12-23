@@ -83,8 +83,8 @@ async function runSize(size, browser) {
   const openPanel = async () => { if (size === "phone" && await page.evaluate(() => document.getElementById("panel").classList.contains("collapsed"))) { await page.tap("#panelHeader"); await page.waitForTimeout(300); } };
   const closePanel = async () => { if (size === "phone" && !(await page.evaluate(() => document.getElementById("panel").classList.contains("collapsed")))) { await page.tap("#panelHeader"); await page.waitForTimeout(300); } };
   // Too much memory for this device: the page asks first, and the check goes ahead as a visitor would.
-  const goAhead = async () => { for (const note of ["#finderNote", "#countriesWarning"]) if ((await text(page, note)).includes("GB of memory")) { console.log("       " + size + "  warned   " + await text(page, note)); await page.evaluate((wanted) => document.querySelector(wanted + " button").click(), note); } };
-  const restart = async (action) => { await Promise.all([page.waitForNavigation({ timeout: 60000 }), action().then(() => page.waitForTimeout(700)).then(goAhead).catch(() => {})]); await ready(page); };
+  const goAhead = async (asked = page) => { for (const note of ["#finderNote", "#countriesWarning"]) if ((await text(asked, note)).includes("GB of memory")) { console.log("       " + size + "  warned   " + await text(asked, note)); await asked.evaluate((wanted) => document.querySelector(wanted + " button").click(), note); } };
+  const restart = async (action) => { await Promise.all([page.waitForNavigation({ timeout: 60000 }), action().then(() => page.waitForTimeout(700)).then(() => goAhead()).catch(() => {})]); await ready(page); };
 
   // --- Germany alone ---
   await page.goto(address); await ready(page);
@@ -206,6 +206,11 @@ async function runSize(size, browser) {
   const linked = await browser.newContext(SIZES[size]), other = await linked.newPage();
   other.on("pageerror", (error) => errors.push(error.message));
   await other.goto(address + "#list=esn-east&countries=" + country); await ready(other);
+  // A large country that only the link names: the page asks first, and with the answer the link still leads to its list.
+  if ((await text(other, "#finderNote")).includes("GB of memory")) {
+    check("the page asks before a link switches the country on", await other.evaluate(() => !germanyTravelTimes.countries()));
+    await Promise.all([other.waitForNavigation({ timeout: 60000 }), goAhead(other).catch(() => {})]); await ready(other);
+  }
   // the ready-made results may follow a publish later: without them there is no preview, only the calculation
   if (await other.evaluate(() => Boolean(germanyTravelTimes.manifest.prestored))) {
     await other.waitForFunction(() => germanyTravelTimes.homePreviewShown() && germanyTravelTimes.allValues(), null, { timeout: 120000 });
