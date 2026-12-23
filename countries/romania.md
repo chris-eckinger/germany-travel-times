@@ -2,7 +2,7 @@
 
 How the data of Romania was put together, and what is missing. All addresses, licences and dates per file: `countries/sources/romania.json`; the numbers of the finished build: `country-data/romania/contents.json`. Sources read on 22 December 2026.
 
-**State (23 December 2026):** finished from the cleared sources: the trains of six railway companies, with change times, walks and tiles, in `country-data/romania/`. It stands alone: not joined to Hungary yet, so nothing leads to Germany, and the link to Bulgaria waits until Bulgaria is cleared. No figures from files that are not cleared are given here.
+**State (23 December 2026):** finished from the cleared sources: the trains of six railway companies, with change times, walks and tiles, in `country-data/romania/`. It stands alone for now. A link to Germany is possible without Hungary: Germany's file has coaches to bus stations in 29 Romanian towns on all four kinds of day, most of them within walking distance of a railway station (Bucharest's, Militari, is not near the main station). By train the way leads through Hungary, which is not joined yet. The link to Bulgaria waits until Bulgaria is cleared. No figures from files that are not cleared are given here.
 
 What is clear, what waits and for whom: `countries/licence-question.md`.
 
