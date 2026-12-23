@@ -6,6 +6,7 @@ import { loadCountryIndex, countryAt, loadOutlinesAt, describeCountries, loadCan
 import { hourShares, minutesOfTile, colourOf, colourNumbersOf, COLOUR_LIST as ALL_COLOURS, FIELD_ENDS, COLOUR_RANGES, minutesText, NO_CONNECTION_COLOUR } from "./combine.js";
 import { createRegionMap, isPhoneDevice } from "./regionmap.js";
 import { loadRegions } from "./regions.js";
+import { createAhead } from "./ahead.js";
 import { createMapView, CREDITS, GERMAN_CREDITS } from "./mapview.js";
 import { search, loadStations } from "./search.js";
 import { KNOWN_GAPS, TICKET_COUNTRIES } from "./coverage.js";
@@ -20,7 +21,7 @@ const EARLIER_DAYPARTS = DEFAULT_DAYPARTS.map((daypart) => (daypart.name === "Ni
 const sameDayparts = (one, other) => one.length === other.length && one.every((daypart, index) => daypart.name === other[index].name && daypart.weight === other[index].weight && [...daypart.hours].sort().join() === [...other[index].hours].sort().join());
 const state = { places: [], direction: "from", kindOfDay: "weekday", ticketMode: "all", filterMinutes: 0, prepareViews: null, dayparts: structuredClone(DEFAULT_DAYPARTS), activeDaypart: -1, selection: null, ownLists: [], awayPlaces: [] };   // awayPlaces: kept places in a country that is not switched on, as they were kept
 // regionMap: what works out the tiles in view (regionmap.js). tiles: its tiles by number, null until they can be named.
-let manifest = null, tiles = null, stations = null, regionMap = null, mapView = null;
+let manifest = null, tiles = null, stations = null, regionMap = null, ahead = null, mapView = null;
 let countedJobs = [], shares = null, drawn = null;
 let loadingText = "Loading…", loadingShare = null, finderNoteTimer = null;
 let batchTotal = 0;
@@ -207,6 +208,10 @@ function refreshValues() {
   regionMap.want(middleFirst([...targetOfPlaces()]).map(([key, { weight, job }]) => Object.assign({}, job, { key, weight })));
   batchTotal = regionMap.searchesLeft(); showValues(); renderStatus(); renderSwitches();
 }
+// What is worked out before it is asked for (ahead.js).
+const preparedJobs = (view, places) => { const wanted = new Map(places.map((place) => { const job = jobOfPlace(place, view); return [keyOf(job), Object.assign({}, job, { key: keyOf(job) })]; })); return [...wanted.values()]; };
+const offerPlace = (tile, name) => { if (ahead) ahead.place(tile >= 0 && !heldBack && !state.places.some((place) => place.tile === tile) ? preparedJobs(state, [{ identifierText: tiles.idText(tile), tile, name, weight: 1 }])[0] : null); };
+const offerOtherDirection = () => { if (ahead) ahead.direction(heldBack ? [] : preparedJobs({ direction: state.direction === "to" ? "from" : "to", kindOfDay: state.kindOfDay, ticketMode: state.ticketMode }, state.places.filter((place) => place.weight > 0))); };
 let refreshScheduled = false;
 function refreshValuesSoon() { if (!refreshScheduled) { refreshScheduled = true; requestAnimationFrame(() => { refreshScheduled = false; refreshValues(); }); } }
 
@@ -665,6 +670,7 @@ async function selectPoint(latitude, longitude, name, moveMap) {
   const tile = tiles.at(latitude, longitude);
   if (tile < 0) { showFinderNote("That point is outside " + areaText() + ". Every tile of " + areaText() + " can be a place."); return false; }
   state.selection = { tile, name: name || nameOfTile(tile), named: Boolean(name), latitude, longitude };
+  offerPlace(tile, state.selection.name);
   if (moveMap) showTile(tile);
   showValues(true); loadStationNames();
   loadOutlinesAt(countryIndex, around).then(() => { if (point === latestPoint) renderSelection(); }).catch(() => { /* the card then names no gaps */ });
@@ -826,12 +832,13 @@ function setUpSearch() {
     if (answer.results.length) announce(answer.results.length + (answer.results.length === 1 ? " result" : " results") + ". Arrow down to choose.");
     showFinderNote(answer.source === "stations" ? (answer.results.length ? "The address search is not answering. These are stops from the timetable." : "The address search is not answering, and no stop has this name.")
       : answer.results.length ? "" : "Nothing found in the countries on this map.", true);
+    if (answer.results.length) { const { latitude, longitude, label } = answer.results[0]; if (tiles.isKnownAt(latitude, longitude)) offerPlace(tiles.at(latitude, longitude), label); }
     if (pickFirst && answer.results.length) pick(answer.results[0]);
     pickFirst = false;
   }
   if (input.value.trim()) run();                                  // typed before this program was there
   input.addEventListener("focus", () => input.select());          // the next search replaces the last one
-  input.addEventListener("input", () => { clearTimeout(typingTimer); pickFirst = false; typingTimer = setTimeout(run, settings.searchTypingPauseMilliseconds); });
+  input.addEventListener("input", () => { offerPlace(-1); clearTimeout(typingTimer); pickFirst = false; typingTimer = setTimeout(run, settings.searchTypingPauseMilliseconds); });
   input.addEventListener("keydown", (event) => {
     if (event.key === "Enter") { clearTimeout(typingTimer); pickFirst = true; run(); }
     if (event.key === "Escape") { hide(); input.blur(); }
@@ -1008,7 +1015,7 @@ async function start() {
   settings.tileInnerRadiusMetres /= Math.sqrt(7); settings.tileOuterRadiusMetres /= Math.sqrt(7);
   element("panelHeader").onclick = () => { const collapsed = element("panel").classList.toggle("collapsed"); element("panelHeader").setAttribute("aria-expanded", String(!collapsed)); };
   element("compareButton").onclick = () => { compareWith(state.selection); const end = document.getElementById("compareEnd"); if (end) end.focus({ preventScroll: true }); };
-  element("selectionClose").onclick = () => { state.selection = null; renderSelection(); };
+  element("selectionClose").onclick = () => { state.selection = null; offerPlace(-1); renderSelection(); };
   // With the keyboard (detail 0) the next step after adding a place is the next search.
   element("addPlaceButton").onclick = (event) => { addSelectionAsPlace(); if (!event.detail) element("searchInput").focus(); };
   element("creditsButton").onclick = () => mapView.openCredits();
@@ -1058,14 +1065,15 @@ async function start() {
       if (what === "tiles") { drawSoon(); return; }
       if (what === "values" || what === "done") showValuesSoon();
       if (what === "failed" || what === "search") { renderStartNote(); renderCalculations(); markLongRun(regionMap.searchesLeft() > settings.placesNamedPerTile); }
-      if (what === "done") { renderSwitches(); setTimeout(renderStoredNote, 1500); if (state.places.length) loadStationNames(); }
+      if (what === "done") { offerOtherDirection(); renderSwitches(); setTimeout(renderStoredNote, 1500); if (state.places.length) loadStationNames(); }
       renderStatus();
     },
   });
   // At most one painting in a tenth of a second while the first tiles come in.
   let drawTimer = 0;
   const drawSoon = () => { if (!drawTimer) drawTimer = setTimeout(() => { drawTimer = 0; drawHexagons(true); if (shapes && drawn && drawn.count) { showShapes("drawn"); shapes = null; } if (state.selection) renderSelection(); }, 60); };
-  regionMap = made; tiles = made.tiles; regionMap.moved();
+  regionMap = made; tiles = made.tiles; ahead = createAhead({ regionMap, isOn: () => trialChoice("ahead") === "on" }); regionMap.moved();
+  mapView.map.on("movestart", (event) => { if (event.originalEvent) ahead.movedByHand(); });
   loadingText = ""; loadingShare = null; renderStartNote();
 
   await tiles.bring(keptPlacePoints());

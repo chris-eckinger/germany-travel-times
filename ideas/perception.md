@@ -8,7 +8,7 @@ Working note, 23 December 2026. `SPEC.md` ranks above it. Nothing here is on the
 |---|---|---|---|---|
 | 1 | **The kitchen starts before the order:** calculate while the visitor is still choosing | method | first colours after 0.8 s instead of 3.9 s | works |
 | 2 | **Serve the whole table at once:** calculate a list together and show a region only when all its places are in | inspiration, became a method | whole view after 2.2 to 2.9 s instead of 4.6 to 5.6 s, same travel times | works in the search; not built into the page |
-| 6 | **Switch without a blank:** the other direction is ready before it is asked for and appears in one picture | method | 0.05 to 0.09 s instead of 2.1 to 3.3 s, five places 0.2 s instead of 11.8 s, same values | works, trial in the new page |
+| 6 | **Switch without a blank:** the other direction is ready before it is asked for and appears in one picture | method | 0.06 to 0.09 s instead of 2.9 to 3.3 s, five places 0.16 s instead of 15.3 s, same values | works, trial in the page's code on this branch |
 | 3 | **An estimate looks like an estimate, and is corrected once** | rule from the sources | not tried with people | answer to two neighbouring sessions |
 | 4 | **Colour only what is already certain** (sound compression) | method | almost nothing is certain early | failed |
 | 7 | **Start with the region already on the workbench** (workshops: avoid refitting) | method | about 4%, near the noise | too little |
@@ -116,23 +116,34 @@ Two other sessions found quick estimates that are right for most tiles ([genetic
 - Drew and others 2015, "Image toggling saves time in mammography", excerpts only: radiologists were much faster with switching, equally accurate, but only when the two pictures lined up well. Two views of our map line up exactly.
 - Against: Fish, Goldsberry and Battersby 2011, abstract only: on animated maps, soft transitions helped more than hard cuts. That was a film of many steps, not a switch between two pictures.
 
-**Here.** A change of direction, day or ticket clears all colours in the new page, so the visitor sees grey for seconds: the blank of the experiments. A view that is worked out already appears at once. In the trial the page works out the opposite direction 0.4 s after the view is finished, one place after the other, only while nothing else is open, and not on phones.
+**Here.** A change of direction, day or ticket clears all colours in the new page, so the visitor sees grey for seconds: the blank of the experiments. A view that is worked out already appears at once.
 
-**Trial** (new page of `claude/always-on-tiles`, commit 1ca4d68, with the published trial data, 14 countries, Mon-Thu). From the click to the complete picture:
+**Trial, now part of the page's code on this branch** (`web/ahead.js`, `prepare` in `web/regionmap.js`; `#trials=1&ahead=on`, off by default). One mechanism for this idea and for idea 1, in a fixed order: what the visitor asked for, then the tapped tile or first search suggestion, then the other direction of up to 5 places. A new wish or a drag of the map stops it. It is off on phones, with data saving, on mobile or slow connections and on a battery below a third. A prepared search that nobody asks for is not kept in the browser.
 
-| | as now | ready in advance |
+Published trial data, 14 countries, Mon-Thu, headless Chromium, 4 cores. "As now" is commit 89b5fed. "Add" is pressed 1.5 s after the tap or the suggestion. One to three runs each:
+
+| from the click to | as now | worked ahead |
 |---|---|---|
-| 1 place, Germany in view | 2.4, 2.6, 3.1 s | 0.07, 0.08, 0.09 s |
-| 1 place, near Kassel | 2.1 s | 0.09 s |
-| 5 places, Germany in view | 11.8 s, half-finished averages on the way | 0.2 s |
-| switched 0.1 s after the view was finished (not ready yet) | 3.3 s | 2.9 s |
+| tapped tile, "Add": first colours | 1.2 s | 0.1 s |
+| the same: complete | 2.7 to 2.9 s | 1.1 to 1.5 s |
+| the same after tapping a wrong tile first: complete | 2.6 s | 1.6 to 1.7 s |
+| "Add" only 0.5 s after the tap: complete | 3.2 s | 3.2 s |
+| first search suggestion, "+": first colours | 2.6 to 2.9 s | 0.1 to 0.2 s |
+| the same: complete | 3.4 to 3.8 s | 2.3 to 2.9 s |
+| other direction, 1 place: complete | 2.9 to 3.3 s | 0.06 to 0.09 s |
+| other direction, 5 places: complete | 15.3 s | 0.16 s |
 
-- As now, the map is grey first. In advance, there is one picture and no grey.
-- The checksum of all values in view was the same with and without, in each case.
+- Some of these runs were made on the commit before (1ca4d68), which searches the same way.
+- As now, a switch of direction is grey first. Worked ahead, it is one picture.
+- The checksum of all values in view after the switch was the same with and without, for 1 and 5 places. After a tap, five sample tiles were the same.
 - Between the two directions 31 to 38% of the tiles fall into another full hour (18% near Kassel), so there is something to see.
-- Cost: adding a second place while the other direction was being worked out took 2.4 and 2.7 s, as without (2.4 and 2.8 s). Peak memory 1.66 and 1.79 GB instead of 1.56 and 1.51 GB.
+- Adding a place while something was being prepared was not slower: 2.4 instead of 2.7 s with 5 places, one run each.
+- **Cost: memory.** Peak with 1 place 0.1 to 0.3 GB more, with 5 places 3.1 instead of 2.5 GB. The limit of 5 places may have to come down.
+- The check of kept searches (`checks/site/kept_region_map_check.js`) passes with the trial's code in place, trial off. The full site check was not run.
 
-**Where the comparison breaks down.** In the experiments people looked for one change in a photo; here a third of the map changes. That visitors understand more by it was not tested. Weekend and D-Ticket are not covered: they need other timetable files, and the trial data has only Mon-Thu.
+**A fault found on the way.** A tile worker sends the tiles of a region once. When it needed them for a place's walks before the page had asked, the page threw them away, and that region stayed empty with the view never complete. It showed in the trial with a search suggestion; on the page without the trial I could not bring it about. The tiles are now kept (`receive` in `web/regionmap.js`).
+
+**Where the comparison breaks down.** In the experiments people looked for one change in a photo; here a third of the map changes. That visitors understand more by it was not tested. Other days and D-Ticket are not covered: they need other timetable files, and the trial data has only Mon-Thu, all connections.
 
 ## 7. Too little: start with the region already on the workbench
 
@@ -155,4 +166,4 @@ Two other sessions found quick estimates that are right for most tiles ([genetic
 | Sound and picture coding | first look | idea 4 failed; order by gain per effort still open |
 | Rhythm and expectation, visual search, time perception, hospitals, Japanese sources | open | |
 
-Refused automated access and left alone: the thesis by Fish (Michigan State), Rensink's review of 2002 at Cogprints, the Utah copies of the toggling papers. OpenAlex: today's shared budget is used up.
+Refused automated access and left alone: the thesis by Fish (Michigan State), Rensink's review of 2002 at Cogprints, the Utah copies of the toggling papers.

@@ -1,7 +1,7 @@
 // Adds a place while the other direction is being prepared; time and peak memory (Linux). Usage as other-side-switch.mjs
-// Needs the page with the trial on a local server, port 8133.
+// Needs web/ together with the data of docs/trial on a local server, port 8133.
 import pw from "playwright"; const [,,mode,n="1",zoom="",look="4000"]=process.argv; const b=await pw.chromium.launch(); const c=await b.newContext({viewport:{width:1366,height:768}}); const p=await c.newPage(); p.on("pageerror",e=>console.log("ERR",e.message.slice(0,300)));
-await p.goto("http://localhost:8133/index.html#trials=1&otherside="+mode); await p.waitForFunction(()=>globalThis.germanyTravelTimes&&germanyTravelTimes.isReady&&germanyTravelTimes.isReady()&&germanyTravelTimes.regionMap.isComplete(),null,{timeout:20000,polling:50});
+await p.goto("http://localhost:8133/index.html#trials=1&ahead="+mode); await p.waitForFunction(()=>globalThis.germanyTravelTimes&&germanyTravelTimes.isReady&&germanyTravelTimes.isReady()&&germanyTravelTimes.regionMap.isComplete(),null,{timeout:20000,polling:50});
 const pts=[[51.3184,9.4896],[51.3455,12.3821],[53.553,10.006],[48.784,9.182],[50.943,6.959]].slice(0,+n);
 const jump=async(la,lo,z)=>{await p.evaluate(([la,lo,z])=>germanyTravelTimes.map.jumpTo({center:[lo,la],zoom:z}),[la,lo,z]);await p.waitForTimeout(350)};
 for(const [la,lo] of pts){await jump(la,lo,9);const xy=await p.evaluate(([la,lo])=>{const q=germanyTravelTimes.map.project([lo,la]),r=germanyTravelTimes.map.getContainer().getBoundingClientRect();return [q.x+r.left,q.y+r.top]},[la,lo]);await p.mouse.click(...xy);await p.waitForTimeout(250);await p.click("#addPlaceButton");await p.waitForTimeout(150)}

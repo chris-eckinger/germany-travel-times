@@ -96,6 +96,8 @@ export const settings = {
   centralPlaceFirst: true,
   // Memory.
   tilesPerEvaluationStep: 16384,
+  // Trial "ahead" (ahead.js): pauses in milliseconds, the most places whose other direction is prepared, the share of a battery below which nothing is.
+  ahead: { pauseAfterTap: 200, pauseAfterView: 400, mostPlaces: 5, lowestBatteryShare: 1 / 3 },
   placesThatTakeAWhile: 15,                          // from here on the page says that the first calculation takes a while
   resultsKeptInMemory: 12,                           // single results held in memory, 26 MB each; with more places the page keeps only their sums
   resultsKeptInMemoryOnPhones: 4,                    // phones have less memory to spare while the timetable is loaded
@@ -168,7 +170,7 @@ export const TICKET_MODES = [{ key: "all", label: "All connections" }, { key: "d
 // key is the part of the address (&strength=80), default the option that is the page's own setting. The code the trial
 // changes asks trialChoice(key). restarts: true for one that the page has to start again for.
 // look: what to look for, one short sentence.
-export const TRIALS = [];
+export const TRIALS = [{ key: "ahead", label: "Before the click", options: [{ key: "off", label: "As now" }, { key: "on", label: "Work ahead" }], default: "off" }];
 export const ACROSS_PLACES = [{ key: "average", label: "On average" }, { key: "longest", label: "Longest trip" }];
 export const DIRECTIONS = [{ key: "from", label: "← from the places" }, { key: "to", label: "→ to the places" }];
 
