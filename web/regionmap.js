@@ -139,18 +139,25 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
   let isReadied = false;
   const readyForPlaces = () => { if (isReadied) return; isReadied = true; stationsReady().then(openKept).catch(() => {}); };   // a failure is reported when a place needs them
   // One search worker at a time, for one kind of day and ticket. It goes when it has had nothing to do for a while.
-  async function searchWorkerFor(job) {
+  // Whoever asks while it is being started gets the same one: ending it would also end the pass over a long list that has just asked.
+  let starting = null;
+  function searchWorkerFor(job) {
     clearTimeout(idleTimer);
-    if (search && searchFor === viewOf(job)) return search;
-    // Asked for twice before it is there (after a failure): the second time must not end what the first has begun.
-    if (searchFor !== viewOf(job)) { const own = state.searching; endSearch(); if (own && own.job === job) { own.isBegun = true; state.searching = own; } searchFor = viewOf(job); }
+    if (starting && searchFor === viewOf(job)) return starting;
+    const asker = state.searching; if (searchFor) endSearch();
+    if (asker && asker.job === job) { asker.isBegun = true; state.searching = asker; }             // what asks for it goes on
+    searchFor = viewOf(job);
+    const own = starting = startSearch(job); own.catch(() => { if (starting === own) { starting = null; searchFor = ""; } });
+    return own;
+  }
+  async function startSearch(job) {
     const wanted = searchFor, regions = await stationsReady(); if (searchFor !== wanted || search) return search;
     const worker = search = new Worker(new URL("regionsearch.js", import.meta.url), { type: "module" }), { yesterday = job.kindOfDay, tomorrow = job.kindOfDay } = settings.daysAround[job.kindOfDay] || {};
     worker.onmessage = ({ data }) => { if (worker === search) fromSearch(data); }; worker.onerror = (event) => fail(event.message || "the search stopped");
     worker.postMessage({ type: "start", regions, countries: null, tiles: null, ticketMode: job.ticketMode, tableKinds: [yesterday, job.kindOfDay, tomorrow], helperCount: limits.helpers, usualSpeed: usualSpeed() });
     return worker;
   }
-  function endSearch() { clearTimeout(idleTimer); lists.forget(); if (search) search.terminate(); search = null; searchFor = ""; if (state.searching) { state.searching.raw = []; state.searching.packed = []; state.searching.isBegun = false; state.searching = null; } }
+  function endSearch() { clearTimeout(idleTimer); lists.forget(); if (search) search.terminate(); search = starting = null; searchFor = ""; if (state.searching) { state.searching.raw = []; state.searching.packed = []; state.searching.isBegun = false; state.searching = null; } }
   function searchNext() {
     if (isLong()) {
       if (state.searching) { const one = state.searching; if (search) search.postMessage({ type: "stop", identifier: one.identifier }); one.raw = []; one.isBegun = false; state.searching = null; }
