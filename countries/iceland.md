@@ -79,6 +79,6 @@ Made with `walking/walks_by_line.sh` (branch `claude/research-reader`, b704f7d) 
 
 Made with `walking/missing_stops.sh` (10 rounds) after `walks_by_line.sh`, on the same path network and tiles.
 
-- **Residents 10 minutes or more too slow** for an average place: 52,800 before the step, 18,300 after; for at least one of 12 places 340,800 and 55,800 (large and small tiles counted together).
+- **Residents 10 minutes or more too slow** for an average place: 30,300 before the step, 12,700 after; for at least one of 12 places 246,000 and 36,000.
 - 413,260 walks became 458,288, the footpaths stay; 2.28 MB became 2.38 MB.
 - **Against the published version:** 12 random places, Thursday and Sunday, both directions: no tile is slower. No earlier walk is lost.

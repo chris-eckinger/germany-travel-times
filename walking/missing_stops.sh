@@ -8,7 +8,7 @@
 # <population.bin>  residents per tile (u32), in the order of tiles.bin
 # ROUNDS (5; sparse countries: 10) rounds of PLACES (8) random places each; SEED (1). MINUTES (5): how much too slow a tile has to be. CHECK=1 also measures before and after,
 # on places that choose nothing. ENGINE: folder of the engine (default: engine/ beside walking/), which needs page_engine.c.
-# Germany: 2 minutes a round and 6 GB. Run it once per build: build anew first when the timetable or the paths change.
+# Germany: 2 minutes a round. Run it once per build: build anew first when the timetable or the paths change.
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 built=$1; graph=$2; tiles=$3; tables=$4; population=$5; work=$6
