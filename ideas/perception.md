@@ -14,6 +14,7 @@ Working note, 23 December 2026. `SPEC.md` ranks above it. Nothing here is on the
 | 3 | **An estimate looks like an estimate, and is corrected once** | rule from the sources | not tried with people | trial "Estimate first" built: 49 places striped after 2 to 3 s, exact after 15 to 16 s; 95% already in the final colour |
 | 4 | **Colour only what is already certain** (sound compression) | method | almost nothing is certain early | failed |
 | 7 | **Start with the region already on the workbench** (workshops: avoid refitting) | method | about 4%, near the noise | too little |
+| 10 | **The bar, not the metronome:** say whether a journey repeats every hour (section 8) | inspiration, became a measure | stops with the same average time and number of journeys differ widely: "always at :52" or no pattern | suggestion for the owner |
 | 5 | **Fewer, larger beats** (conductor) | inspiration | no difference | dropped |
 
 All times: cloud computer with 4 cores, browser without a window, files from the same computer. So no real network, no phone, no visitors. How something *feels* was not measured anywhere here.
@@ -246,6 +247,30 @@ Published trial data, 14 countries, Mon-Thu, headless Chromium, 4 cores. "As now
 **Trial.** Each helper of the search starts with the region it still holds from the last place. 32 searches, 14 countries: 0.99 instead of 1.03 s on average, same results, scatter as large as the gain.
 
 **Also too little: most map per second of work first.** Smith's rule for a single machine puts jobs in the order of weight per time ([Correa and Schulz 2005](https://doi.org/10.1287/moor.1050.0158) on jobs that depend on each other, abstract only). Worked out from measured times per search region for five views: between 5% sooner and 6% later for the average tile. With the shorter waits of section 6b: 13% sooner to 1% later, at most 0.07 s. Not built: that is less than one repaint of the map here.
+
+## 8. The bar, not the metronome: does the journey repeat every hour?
+
+**Where it comes from.** Music research measures rhythms drawn on a circle. In [Milne and Herff 2020](https://doi.org/10.1016/j.cognition.2020.104233) (first part of the full text read, 177 people, 1,252 rhythms), even spacing did **not** make a rhythm easier to recognise. Rail research found something similar by itself ([Wardman and others 2004](https://doi.org/10.1016/j.ijtm.2004.04.002), main parts of the full text read): passengers value departures at the same minutes every hour, and their forecasts give even gaps only a small extra effect. Their one estimate from real demand, about 12% more travel for a timetable that repeats perfectly, is weak (t = 1.8). So what counts is the bar that comes back, not the even beat.
+
+**What the map leaves out.** It shows an average that includes waiting. Two places with the same average can be "always at :52" or "look it up every time".
+
+**Trial.** All journeys worth taking from every stop to one place in Frankfurt, weekday, leaving from 6:00 to 20:00. The measure: the share of departures that have a partner at the same minute (give or take one) an hour earlier or later; the same with two hours; the better of the two. 1 = repeats perfectly. By chance: the same number of departures in each hour, at random minutes.
+
+| average time | stops with 8 journeys or more: middle value | by chance |
+|---|---|---|
+| under 1 h | 0.88 | 0.25 |
+| 1 to 2 h | 0.74 | 0.15 |
+| 2 to 3 h | 0.74 | 0.12 |
+| 3 to 5 h | 0.61 | 0.09 |
+| 5 to 10 h | 0.40 | 0.08 |
+
+- **It says something that time and number of journeys do not.** Among 278,250 stops, grouped by like time (10 minutes) and like number of journeys, the middle 80% of a group still spread over 0.47 (by chance 0.13).
+- **Up to 3 hours away** (38,780 stops with 8 journeys or more): 18% repeat almost perfectly (0.9 or more), 14% hardly (under 0.5). Of the first, 17% do so only every second hour.
+- **Two real stops, 14 journeys each.** One leaves at 6:52, 7:52, 8:52 and so on until 19:52. The other at 6:08, 7:28, 7:34, 8:37, 10:10, 11:23, 13:14, 13:41 and so on.
+
+**What it could become (a suggestion for the owner, nothing built):** one line for a tapped tile, "every hour at :52" or "14 journeys, no fixed minutes". The numbers are already in the page once a place is calculated, so nothing more has to be loaded. As a colour of its own it would be a second map to understand; I would not start with that.
+
+**Limits.** One place, one direction, a weekday. Counted at stops; for a tile the walk to the stop comes on top, and several stops may be in reach. Stops are not weighted by residents. That people would use the line has not been tried.
 
 ## Reading map
 
