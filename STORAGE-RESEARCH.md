@@ -22,6 +22,8 @@ What came out of the work beside it:
 - `trials/tile-regions`: the tile files of the always-on prototype unpacked 2.7 times as fast.
 - Each footpath stored once instead of in both directions: 0.9 MB less for the region files.
 
+- **Kept searches** (`web/keptsearches.js`, in `web/regionmap.js`): coming back to a place needs no new search. See the section at the end.
+
 `research/EXCHANGE.md` says what was passed between this work and the others.
 
 ## What the data looks like
@@ -109,3 +111,29 @@ The tile files are now far larger than the timetables. Measured on one German fi
 | Walking seconds | 633 KB | 491 KB, as difference to an estimate from the straight line, low and high bytes apart |
 
 Together about 0.9 MB instead of 1.6 MB, without losing anything.
+
+## Searches kept in the browser (joined page)
+
+A finished search is kept as the page has it in memory: 458 packed pieces, one per tile region, about 10 MB for a place in Berlin. All pieces are one entry with the lengths in front. On the next visit only this head is read; the pieces go unread to the tile workers, which need just those in view. Reading all 10 MB on the page's own thread instead took 1.5 to 2 seconds while the map was starting, against 0.1 seconds with nothing else going on.
+
+Seconds until every tile in view has its time (region map alone without drawing, part of Germany in view, files from the same machine, Chromium, one run each; the slowing down applies to the page's thread and perhaps not to the workers):
+
+| | New search | Kept |
+|---|---|---|
+| Laptop, Berlin | 2.2 | 1.1 |
+| Laptop, Berlin and Hamburg | 3.9 | 1.9 |
+| Phone size, slowed four times, Berlin | 4.1 | 1.2 |
+| Phone size, slowed four times, both | 7.6 | 2.0 |
+
+The first line's new search also loaded the files for the first time; with the files already there it was still 2.2. Over a real connection the difference is larger for whoever has not loaded the timetables yet, because a kept place needs none of them. The minutes of all tiles in view were the same in every case. Not tested: Firefox, Safari, a real phone.
+
+**Could the pieces be smaller?** Tried on four real searches (megabytes):
+
+| | As now | Counts, leave and arrival times apart | Also: numbered arrival times, each station written as a difference to one of the 32 before it |
+|---|---|---|---|
+| From Berlin | 10.50 | 8.26 | 5.64 |
+| To Berlin | 11.66 | 9.48 | 6.89 |
+| Malmö | 1.10 | 0.96 | 0.64 |
+| A village | 6.45 | 5.57 | 3.76 |
+
+Not built: the limit already holds about 57 places on a laptop and 19 on a phone, and nobody would notice the difference. The time for packing this way was not measured. It would matter if searches were ever sent over the network.

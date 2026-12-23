@@ -1,6 +1,6 @@
 // Finished searches kept in this browser between visits, so that coming back to a place needs no new search. Nothing here leaves the device.
 // A search is kept as the pieces the page has in memory (one packed piece per region), all in one entry of the browser's Cache storage.
-//     const store = await openKeptSearches({ version, megabytes });
+//     const store = openKeptSearches({ version, megabytes });
 //     await store.find(name)                  { pieces, about }, or null
 //                                             the pieces come back as Blobs, not yet read: sending one to a worker costs nothing, and the worker reads
 //                                             it without the page's thread, which is busy with the map just then
@@ -8,6 +8,7 @@
 //     store.setInUse(names)                   searches the page shows now: they are never thrown out for another one
 //     await store.clear()                     true when nothing is left
 //     await store.usage()                     { count, bytes }
+//     await store.cleaned                     what other versions had left is gone; nothing has to wait for it
 // Every call answers, also without storage: then nothing is found and nothing kept, and the page calculates as on a first visit.
 // Several tabs may use the store at once: nothing is remembered here about its content, every call looks at the storage itself, and
 // writing and clearing take turns across tabs.
@@ -36,7 +37,7 @@ export async function splitPieces(entry) {
 
 // version: a text that changes with everything a search depends on: timetables, walks, rules, the form of the pieces. What was kept
 // under another version is removed. replaces: names of older storages of this site that are not used any more; they are removed too.
-export async function openKeptSearches({ version, megabytes, replaces = [] }) {
+export function openKeptSearches({ version, megabytes, replaces = [] }) {
   const base = new URL("kept-searches/", location.href).href, prefix = base + encodeURIComponent(version) + "/", dataOf = (name) => prefix + "search/" + encodeURIComponent(name), noteOf = (name) => prefix + "note/" + encodeURIComponent(name);
   let inUse = new Set();
   const softly = async (work, otherwise) => { try { return await work(); } catch (error) { return otherwise; } };
@@ -61,7 +62,7 @@ export async function openKeptSearches({ version, megabytes, replaces = [] }) {
     return Math.min(megabytes * 1e6, bytesHeld + SHARE_OF_FREE_ROOM * free);
   }
 
-  await softly(() => inTurn(async () => {
+  const cleaned = softly(() => inTurn(async () => {
     for (const old of replaces) await caches.delete(old);
     if (!(await caches.has(STORAGE_NAME))) return;
     const cache = await open();
@@ -69,6 +70,7 @@ export async function openKeptSearches({ version, megabytes, replaces = [] }) {
   }));
 
   return {
+    cleaned,
     setInUse(names) { inUse = new Set(names); },
     find: (name) => softly(async () => {
       if (!(await caches.has(STORAGE_NAME))) return null;
