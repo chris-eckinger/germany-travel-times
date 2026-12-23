@@ -200,7 +200,9 @@ async function pack({ place, region, counts, pairs }) {
   postMessage({ type: "packed", place, region, bytes }, [bytes.buffer]);
 }
 async function unpack(packed) {
-  const buffer = await new Response(new Blob([packed]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).arrayBuffer(), [stations, numbers] = new Uint32Array(buffer, 0, 2), bytes = new Uint8Array(buffer, 8), counts = new Uint32Array(stations), pairs = new Int32Array(numbers);
+  const stream = new DecompressionStream("deflate-raw"), writer = stream.writable.getWriter(), given = packed instanceof Blob ? new Uint8Array(await packed.arrayBuffer()) : packed;     // from the store of kept searches it is a Blob
+  writer.write(given).catch(() => {}); writer.close().catch(() => {});                          // not through new Blob().stream(): that is slow in WebKit while the page is busy
+  const buffer = await new Response(stream.readable).arrayBuffer(), [stations, numbers] = new Uint32Array(buffer, 0, 2), bytes = new Uint8Array(buffer, 8), counts = new Uint32Array(stations), pairs = new Int32Array(numbers);
   release(packed);                                                   // a copy of the page's, made for this message
   let at = 0, pair = 0;
   // Numbers of up to 32 bits, seven a byte; the last of five bytes can go beyond the sign bit, which >>> puts right.
