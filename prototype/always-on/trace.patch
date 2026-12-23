@@ -1,0 +1,96 @@
+--- engine/engine.c
++++ engine/engine.c
+@@ -21,7 +21,7 @@
+ #include <stddef.h>
+ #include <sys/mman.h>
+ #define EXPORT(name)
+-#define NATIVE_ARENA_BYTES ((size_t)8 << 30)   /* address space only; memory is used as it is touched */
++#define NATIVE_ARENA_BYTES ((size_t)24 << 30)   /* address space only; memory is used as it is touched */
+ #endif
+ 
+ #define NEVER 0x3fffffff
+@@ -130,7 +130,8 @@
+ // journey needs no change time, so every pair also remembers what was taken off for it: "arrive" holds the arrival in its upper
+ // 25 bits and, in the lower 7, 123 minus the steps of 15 seconds taken off. Comparing the packed numbers compares the arrivals; among
+ // equal ones the pair with more taken off is the better one, because it can be reached later as a first boarding.
+-typedef struct { int32_t leave, arrive; } Pair;
++typedef struct { int32_t leave, arrive, hop; } Pair;
++static int32_t current_hop, found_hop; static int32_t *next_choice, *next_in_trip, *last_of_trip[3]; static int32_t copy_base[3];
+ static inline int32_t pack_arrival(int32_t arrival, int32_t taken_off_units) { return arrival * (1 << CHANGE_UNIT_BITS) + (CHANGE_UNIT_LIMIT - taken_off_units); }
+ static inline int32_t arrival_of(int32_t packed) { return packed >> CHANGE_UNIT_BITS; }
+ static inline int32_t taken_off(int32_t packed) { return (CHANGE_UNIT_LIMIT - (packed & ((1 << CHANGE_UNIT_BITS) - 1))) * CHANGE_UNIT_SECONDS; }
+@@ -148,7 +149,7 @@
+ //   change_class:   which row of change_parts holds for the station.
+ typedef struct { Pair newest, second, boarding; uint32_t count : 19, room : 5, change_class : 8; uint32_t block; } StationState;
+ #define PAIR_LIMIT ((1 << 19) - 1)       /* pairs in one profile; far more than a timetable can produce */
+-static const Pair NO_PAIR = { EXHAUSTED, NEVER };
++static const Pair NO_PAIR = { EXHAUSTED, NEVER, -1 };
+ static StationState *station_states;
+ static size_t block_base = 0;
+ 
+@@ -167,12 +168,12 @@
+ 
+ // The arrival of the pair that leaves earliest among those leaving at this time or later.
+ static inline int32_t profile_evaluate(const StationState *state, int32_t time) {
+-    if (state->newest.leave >= time) return arrival_of(state->newest.arrive);
+-    if (state->second.leave >= time) return arrival_of(state->second.arrive);
++    if (state->newest.leave >= time) { found_hop = state->newest.hop; return arrival_of(state->newest.arrive); }
++    if (state->second.leave >= time) { found_hop = state->second.hop; return arrival_of(state->second.arrive); }
+     if (state->count <= 2) return NEVER;
+     int32_t index = (int32_t)state->count - 3; const Pair *pairs = pairs_of(state);
+     while (index >= 0 && pairs[index].leave < time) index--;
+-    return index >= 0 ? arrival_of(pairs[index].arrive) : NEVER;
++    if (index >= 0) found_hop = pairs[index].hop; return index >= 0 ? arrival_of(pairs[index].arrive) : NEVER;
+ }
+ // Adds a pair unless an existing one beats it, and removes the pairs it beats. The new pair may belong anywhere in the list.
+ // The loops here run over a handful of pairs; they are kept plain, because the compiler's wide copies cost more than they save.
+@@ -201,7 +202,7 @@
+         #pragma clang loop vectorize(disable) unroll(disable)
+         for (int32_t index = tail - 1; index >= 0; index--) pairs[position + 1 + index] = pairs[end + index];
+     }
+-    pairs[position].leave = leave; pairs[position].arrive = arrive;
++    pairs[position].leave = leave; pairs[position].arrive = arrive; pairs[position].hop = current_hop;
+     state->count = (uint32_t)new_count; state->newest = pairs[new_count - 1]; state->second = new_count > 1 ? pairs[new_count - 2] : NO_PAIR;
+ }
+ static inline __attribute__((always_inline)) void profile_insert(StationState *state, int32_t leave, int32_t arrive) {
+@@ -209,8 +210,8 @@
+     // The other usual case: the pair leaves earlier and arrives sooner than all others and the block has room for it.
+     const uint32_t count = state->count;
+     if (leave < state->newest.leave && count >> state->room == 0) {
+-        Pair *pairs = pairs_of(state); pairs[count].leave = leave; pairs[count].arrive = arrive;
+-        state->second = state->newest; state->newest.leave = leave; state->newest.arrive = arrive; state->count = count + 1;
++        Pair *pairs = pairs_of(state); pairs[count].leave = leave; pairs[count].arrive = arrive; pairs[count].hop = current_hop;
++        state->second = state->newest; state->newest.leave = leave; state->newest.arrive = arrive; state->newest.hop = current_hop; state->count = count + 1;
+         return;
+     }
+     profile_insert_anywhere(state, leave, arrive);
+@@ -694,7 +695,7 @@
+                 board_time = -arrival_seconds; alight_time = -departure_seconds;
+                 may_board = (int32_t)((word1 >> 21) & 1); may_alight = (int32_t)((word1 >> 20) & 1);
+             }
+-            int32_t best = seats[trip];                                                                  // stay seated
++            int32_t best = seats[trip]; const int32_t me = copy_base[day] + position; int32_t choice = -1; next_in_trip[me] = last_of_trip[day][trip]; last_of_trip[day][trip] = me; current_hop = me;
+             if (may_alight) {
+                 if (walk_marks[alight_station >> 5] >> (alight_station & 31) & 1) {                      // get off and walk to the place
+                     int32_t walked = alight_time + walk_to_place[alight_station];
+@@ -703,7 +704,7 @@
+                     // after today's last second answer the same questions; they count as leaving at 24:00. Of these, a
+                     // station then keeps only the one that arrives first, instead of one pair per departure of tomorrow.
+                     if (reversed && walked < -DAY_SECONDS) walked = -DAY_SECONDS;
+-                    if (walked < best) best = walked;
++                    if (walked < best) { best = walked; choice = -2; }
+                 }
+                 // Get off and change. Asked first with the shortest getting off there is: mostly that is no better than staying,
+                 // and neither the kind of vehicle nor the station's change times have to be looked up.
+@@ -712,9 +713,10 @@
+                     const int32_t mode = trip_modes[trip], *parts = change_parts[state->change_class]; int32_t ready = alight_time + parts[mode];
+                     if (parts[3]) { if (mode == MODE_TRAIN) ready += parts[3]; else state = &station_states[station_twin[alight_station]]; }
+                     const int32_t change = profile_evaluate(state, ready);
+-                    if (change < best) best = change;
++                    if (change < best) { best = change; choice = found_hop; }
+                 }
+             }
++            next_choice[me] = choice;
+             if (best != NEVER) {
+                 seats[trip] = best;
+                 if (may_board) {
