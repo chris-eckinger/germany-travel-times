@@ -391,6 +391,38 @@ The test page of 19 December ran the starter engine on any device and showed the
 - **To try:** number trips by their starting time; keep each station's newest profile entries next to its header; run several workers on laptops; natively, use real prefetch instructions.
 - **Caution:** the cloud test machine has a very large processor cache and flatters this engine. Judge speed on the laptop and the phone.
 
+### 11.1 All countries always on: the yardstick and the map by regions (23 December 2026)
+
+The yardstick is the feeling of the page when it had Germany alone. In this order: the map is there and moves at once; the area in view is coloured quickly, also after adding a place, switching or moving; nothing stutters. When the far parts are finished matters least.
+
+*The owner's laptop* (Windows, Chrome 159, 12 cores, 32 GB, window 1920 x 945; repeat visits, from Berlin, Mon-Thu; three places are Berlin and two more; seconds; test page `docs/speed-test/all.html`):
+
+| Page | Map | View coloured | Finished | Three places: view | One more place in view | Finished |
+|---|---|---|---|---|---|---|
+| Germany alone (frozen, 40a7821) | 2.1 | 6.0 | 9.9 | 7.0 | 10.2 | 15.2 |
+| All 18 countries, before the faster loading | 5.4 | 14.4 | 21.4 | 15.0 | 21.4 | 41.4 |
+| All 18 countries, with it (one run) | 5.5 | 11.8 | 18.6 | 12.6 | 19.5 | 40.9 |
+
+In the runs of the last row the frozen page took 2.1-2.2 / 6.0-6.4 / 9.9-10.2, with three places finished after 15.2 and 18.8.
+
+*The map by regions* (`web/regionmap.js`), measured on a cloud machine with 4 cores and no graphics card, 14 countries, a window of 1366 x 800 and an emulated phone of 390 x 844. These figures must not be compared with the table above; the frozen page takes 3.6 / 7.9 / 14.0 on that machine.
+
+| Places | Map | View coloured | One more place in view | Finished | Highest memory of the page |
+|---|---|---|---|---|---|
+| Berlin, laptop size, repeat visit | 0.8 | 2.0 | | 2.2 | |
+| Three, laptop size, repeat visit | 0.8-0.9 | 2.5-2.8 | 2.5-3.0 | 3.3-3.6 | 1,660-1,720 MB after a minute of jumps across Europe |
+| 14, laptop size, repeat visit | 1.1 | 7.0 | 7.4 | 11.3 | 1,246 MB |
+| 49, laptop size, repeat visit | 1.2 | 10.8 | 11.1 | 23.5 | 1,764 MB |
+| 49, phone size, first visit | | 11 | | 27-30 | 1,315 MB |
+
+*Long lists* (`web/listmap.js`, `web/listwork.js`). Above 12 places (6 on phones) only sums per tile are kept. Values are the same as with every place kept: compared for lists of 14 places and two longer ones, across the border between the two ways, both directions, with places taken out and weights changed, no difference. What is still slow is moving the map with 49 places: 8-10 seconds for a neighbouring area, about 20 for a far one, 0.4 where the tiles are there already. That is computing time, not waiting: in such a move all four cores are busy, about 17 processor seconds with the tiles and 13 with the search. A machine with more cores should be quicker; not tested.
+
+*Tried and taken out again:*
+- A heap over the stations of a tile in the engine's hourly mean, so that stations that never matter are not looked at: 2.5 times as fast on made-up data, the same values, but only 0-10 % on real tiles, within the scatter of the runs. Not worth a change to the engine.
+- Working ahead on the surroundings and the finer tiles once the view is complete, for 49 places: the next moves still took 8-12 seconds, and the memory rose to 1,705 MB.
+
+Not tested with long lists: other kinds of day and the Deutschlandticket, Firefox, Safari, a real phone, more than 14 countries.
+
 ## 12. The old Frankfurt map
 
 - **Where:** the owner's private repository with the old Frankfurt pipeline, file `artifacts/map.html`.
