@@ -1,9 +1,10 @@
-// Takes places away in every way the page offers, and looks whether they come back.    node undo.js SITE OUTPUT-FOLDER
+// Takes places away in every way the page offers, and looks whether they come back.    node undo.js SITE OUTPUT-FOLDER [all]
+// Without "all" only the cross beside a place, which is what undo.patch covers. "all" was for the wide version (all five steps), which is not kept.
 const fs = require("fs"), path = require("path"), http = require("http"), { chromium } = require("playwright"), [, , folder, out] = process.argv;
 const T = { ".js": "text/javascript", ".html": "text/html", ".css": "text/css", ".json": "application/json", ".wasm": "application/wasm" };
 const server = http.createServer((q, r) => { const f = path.join(folder, decodeURIComponent(new URL(q.url, "http://x").pathname).replace(/\/$/, "/index.html")); fs.readFile(f, (e, b) => { r.writeHead(e ? 404 : 200, { "content-type": T[path.extname(f)] || "application/octet-stream" }); r.end(b); }); });
 (async () => { await new Promise((r) => server.listen(0, r)); const b = await chromium.launch(), site = `http://127.0.0.1:${server.address().port}/`;
-  for (const [option, width, height] of [["ask", 390, 844], ["undo", 390, 844], ["undo", 1366, 768]]) {
+  for (const [option, width, height] of [["off", 390, 844], ["on", 390, 844], ["on", 1366, 768]]) {
     const c = await b.newContext({ viewport: { width, height }, deviceScaleFactor: 2, hasTouch: width < 700, isMobile: width < 700 }), p = await c.newPage(); let asked = 0, answer = "";
     p.on("pageerror", (e) => console.log("ERROR", e.message)); p.on("dialog", (d) => { if (d.type() === "confirm") asked++; d.accept(d.type() === "prompt" ? answer : undefined); });
     await p.goto(site + "#trials=1&undo=" + option); await p.waitForFunction(() => globalThis.germanyTravelTimes && germanyTravelTimes.isReady(), null, { timeout: 90000 });
@@ -14,12 +15,12 @@ const server = http.createServer((q, r) => { const f = path.join(folder, decodeU
     const weight = p.locator(".placeRow input[type=number]").nth(1); await weight.fill("3"); const name = p.locator(".placeRow input[type=text]").nth(1); await name.fill("Grandma"); await name.blur(); answer = "Family"; await p.locator("#listSave").click(); await weight.fill("2.5"); await complete();
     console.log("\n" + option, width + " x " + height);
     const actions = { "one place, by its cross": () => p.locator(".placeRow button[title=Remove]").nth(1).click(), "all places": () => p.locator("#placesClear").click(), "a ready-made list over them": () => p.locator("#listSelect").selectOption("made-0").catch(async () => p.locator("#listSelect").selectOption(await p.evaluate(() => [...document.querySelectorAll("#listSelect option")].map((o) => o.value).find((v) => v && !v.startsWith("own"))))), "own list written over": () => p.locator("#listSave").click(), "own list deleted": () => p.locator("#listDelete").click() };
-    for (const [what, act] of Object.entries(actions)) { if (what === "own list deleted" && option === "undo") { await p.locator("#listSelect").selectOption("own-0"); await p.waitForTimeout(500); }
+    for (const [what, act] of Object.entries(actions).slice(0, process.argv[4] === "all" ? 5 : 1)) { if (what === "own list deleted" && option === "on") { await p.locator("#listSelect").selectOption("own-0"); await p.waitForTimeout(500); }
       const before = await now(); asked = 0; await act(); await p.waitForTimeout(500); const taken = (await now()) !== before, undo = p.locator("#finderNote button", { hasText: "Undo" }), offered = await undo.isVisible(); let back = false, ms = 0, free = "";
       if (offered) { free = await undo.evaluate((x) => { const r = x.getBoundingClientRect(); return document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2) === x ? "to be seen" : "COVERED"; }); if (what.startsWith("one")) await p.screenshot({ path: path.join(out, `undo-${width}.png`) }); const t = Date.now(); await undo.click(); await complete(); ms = Date.now() - t; back = (await now()) === before; }
       console.log(`  ${what}: taken ${taken}, questions ${asked}, undo ${offered ? "offered, " + free : "none"}${offered ? ", everything back " + back + ", map complete after " + ms + " ms" : ""}`);
-      if (option === "ask" && taken) { await p.evaluate(() => 0); if (what !== "own list written over") break; } }
-    if (option === "undo") { await p.locator(".placeRow button[title=Remove]").nth(0).click(); const undo = p.locator("#finderNote button", { hasText: "Undo" }), first = await undo.isVisible(); await p.locator("#placesSection .placeRow input[type=text]").nth(0).fill("Other name"); console.log("  then a name changed: offer", first, "->", await undo.isVisible());
+      if (option === "off" && taken) { await p.evaluate(() => 0); if (what !== "own list written over") break; } }
+    if (option === "on") { await p.locator(".placeRow button[title=Remove]").nth(0).click(); const undo = p.locator("#finderNote button", { hasText: "Undo" }), first = await undo.isVisible(); await p.locator("#placesSection .placeRow input[type=text]").nth(0).fill("Other name"); console.log("  then a name changed: offer", first, "->", await undo.isVisible());
       await p.locator(".placeRow button[title=Remove]").nth(0).click(); await p.waitForTimeout(12000); const late = await undo.isVisible(); await p.waitForTimeout(4000); console.log("  offer after 12 s", late, "| after 16 s", await undo.isVisible()); }
     await c.close(); }
   await b.close(); server.close(); })().catch((e) => { console.error(e); process.exit(1); });

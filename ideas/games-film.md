@@ -26,7 +26,7 @@ Working note, 23 December 2026. `SPEC.md` ranks above it. Nothing here is on the
 | 19 | **The first tap comes closer:** far out a tap zooms in, near it chooses | method (strategy games), suggestion | choosing one's town by tapping only: 84 km beside it today, 1.5 km with the trial (middle of 24 simulated tries); 3 taps instead of 1; not tried with people |
 | 20 | **Out, across and in:** the way to a searched place as an establishing shot | method (film), suggestion | on far ways start and destination are both out of sight for 60 to 80% of the time today, 0 to 9% with the trial; takes 0.5 to 1.8 s instead of 0.6 s; not tried with people |
 | 21 | **"Look here":** a link that shows one spot of the map to others | method (games), suggestion | works on the page: the link holds only the spot, and whoever opens it sees their own time to it; not tried with people |
-| 22 | **Undo** instead of a question | method (games), suggestion | today a place taken away by its ✕ is gone without a question; with the trial everything came back in all five cases; not tried with people |
+| 22 | **Undo** after a place is removed | method (games), suggestion | today a place taken away by its ✕ is gone, without a question; with the trial it comes back with name, weight and number; not tried with people |
 | 7 | Request queue, smoothing, small fixed-size packing | methods | no gain, or too small |
 
 Measured on the trial page (14 countries) in Chromium at phone size on a shared 4-core computer with a local server. **No real phone.** "Right colour": the same of the page's colour fields as the exact value. "Coarse": one real tile for each cell of about 5 km².
@@ -612,11 +612,11 @@ The pictures were painted in peace afterwards; in the movement itself the colour
 
 **Today on our page.** The ✕ beside a place takes it away at once, with its name and weight, without a question and without a way back; it stands close to "show on the map". The bigger steps (clear all, load a list over places that are in no list, write over or delete an own list) stop with a question box, and after "OK" there is no way back either.
 
-**Trial** (`undo.patch`, off by default, `#trials=1&undo=undo`; `undo.js`). The page does it at once and says "Removed Grandma. [Undo]" for 15 seconds. The question boxes for these steps go away. A link that would replace places still asks, because there the visitor has not chosen the step on the page.
+**Trial** (`undo.patch`, off by default, `#trials=1&undo=on`; `undo.js`). After the ✕ the page says "Removed Grandma. [Undo]" for 15 seconds. That is the small version, and the one that is kept. A wide version did the same for the other four steps and took their question boxes away; it was tried too and then dropped (below).
 
 ![On a phone: Grandma was removed, the note offers Undo](../trials/games-film/undo.jpg)
 
-**Tried** at phone and laptop size, without errors:
+**Tried** at phone and laptop size, without errors. The first line is the version that is kept (tried again after the cut: 1.2 s), the others the wide one:
 
 | step | question today | with the trial | map complete again (phone size) |
 |---|---|---|---|
@@ -634,7 +634,7 @@ The pictures were painted in peace afterwards; in the movement itself the colour
 
 **Would a visitor notice it, and miss it?** Notice: only after a wrong tap. Miss: then yes, above all the ✕, where nothing helps today. How often it happens is not known.
 
-**Where it breaks down.** One step back only, for 15 seconds; whoever notices later is too late, and a reload ends the offer. Another note of the page can take its place. Wrong weights and changed parts of the day do not come back. Without a question, somebody who misses the note loses more than today; the smallest version would be Undo for the ✕ alone and the question boxes as they are. Run on 29edef6; on the newest state only checked to apply; the line in `TRIALS` must be joined by hand.
+**Where it breaks down.** One step back only, for 15 seconds; whoever notices later is too late, and a reload ends the offer. Another note of the page can take its place. Cleared or replaced places, wrong weights and changed parts of the day do not come back. The wide version was dropped because without a question somebody who misses the note loses more than today. Run on 29edef6; on the newest state only checked to apply; the line in `TRIALS` must be joined by hand.
 
 ## Reading: what is read and what is open
 
