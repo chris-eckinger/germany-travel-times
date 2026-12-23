@@ -191,6 +191,9 @@
     "licence": "CC BY 4.0",
     "cleared": true,
     "fetched": "20261222",
+    "leave_out_trips": {
+     "2330b82bf59bb60aefbf66a9f8169cac37c16c2a8c6d87900d028d4f15ed78a7": "line 65A Sutela - Ylistaro, 08:35: its eight stops lie all over the country, up to 534 km apart in 3 minutes. The trip an hour earlier has the same minutes, but they fit it in both directions, so the right stops cannot be told"
+    },
     "days": {
      "weekday": "20270114",
      "friday": "20270115",

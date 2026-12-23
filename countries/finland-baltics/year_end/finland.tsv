@@ -1,0 +1,120 @@
+source	trip_id	kinds	operator	line	leaves	from	to	last_day
+national	d0c0bd9d3b847bdf26291160f3db8656962d95779c36edb0cdcc7820672afee8	3	A. Lamminmäki Oy	Ika-Par	06:55	Parkano matkahuolto	Välikatu	20261231
+national	f90666b70571536050ff39b66a2f07db4bcf5ec85d0abcd2a24501c00fb932b9	3	A. Lamminmäki Oy	Ika-Par	07:30	Välikatu	Parkano matkahuolto	20261231
+national	0e18390568971dc70ebda3fcb83a5bc5276081a6c2c8ca6e33216732456c2f6c	3	A. Lamminmäki Oy	Ika-Par	08:10	Parkano matkahuolto	Välikatu	20261231
+national	a44165780d48b1afe102ccac17ff251fabe1e39802e2640e77ba21e6d875db5c	3	A. Lamminmäki Oy	Ika-Par	12:40	Välikatu	Parkano matkahuolto	20261231
+national	f6f39bb6c6ad6b312c57eeedead31ab0fe670dd199d9506677b5ea3e70a79fe2	3	A. Lamminmäki Oy	Ika-Par	13:25	Parkano matkahuolto	Välikatu	20261231
+national	d5a8a4fb8bc37e2232bd3021949391f2726c09ce4ba132fbfd6688fc6ea13190	3	A. Lamminmäki Oy	Ika-Par	14:10	Välikatu	Parkano matkahuolto	20261231
+national	bd5c6c1bd6d40b285a182192e7defd9b1e2c0760961435f09d3605c10ad0dc35	3	A. Lamminmäki Oy	Ika-Par	15:05	Parkano matkahuolto	Välikatu	20261231
+national	ed76d59b89624b5c41e617733914b4bea067be89e58c59886e38a7382a88b3ec	3	A. Lamminmäki Oy	Ika-Par	15:45	Välikatu	Parkano matkahuolto	20261231
+national	2bdc0e9312ba1e44a0bb51ccf65ba587729861635c6e38e889ac38cdd2688084	3	A. Lamminmäki Oy	Kan-Par	15:30	Kankaanpään linja-autoasema	Parkano matkahuolto	20261231
+national	9b9803dd807bc21f778a8eef3632e4637af1996c7e6c2d952c720bfd194782ab	3	A. Lamminmäki Oy	Par-Kank-Kih	06:45	Parkano matkahuolto	Kihniö matkahuolto	20261231
+national	33d3368ed767416db0c096684db6767eb990b2f45a905840a0890806c29a3002	3	A. Lamminmäki Oy	Par-Kank-Kih	14:15	Kihniö matkahuolto	Parkano matkahuolto	20261231
+national	061bc17243b262b6175dadebc021f6b6977f81878a6ae7ab70686c396f908059	3	A. Lamminmäki Oy	Par-Kih	07:40	Kihniö matkahuolto	Parkano matkahuolto	20261231
+national	d88c7748a0f41f819c51fac080d3c38120e17c01dbef75e17309cb1d2358f1cd	3	A. Lamminmäki Oy	Par-Kih	13:50	Parkano matkahuolto	Kihniö matkahuolto	20261231
+national	f33c5b19261457089efa6fe8d84317d0f77273a63ff2164ed0e392cb906827b8	3	A. Lamminmäki Oy	Par-Kih	15:05	Parkano matkahuolto	Kihniö matkahuolto	20261231
+national	d899a31ddf70e2f94af4a19e27c0ef0f6d44caf1a4e99234f007d59866b9b0f5	3	A. Lamminmäki Oy	Par-Kih	15:35	Kihniö matkahuolto	Parkano matkahuolto	20261231
+national	2db6ebf4f6f3e92ba58552471c05b4db07c5230f9c2d337298d8ed0b9386db5a	3	A. Lamminmäki Oy	Par-Kih	16:10	Parkano matkahuolto	Kihniö matkahuolto	20261231
+national	95ce7079a4a1926687de70d0ed747960b8fff33e61f5f73ab2b1ff928a567e5a	3	A. Lamminmäki Oy	Sas-Pun	15:20	Punkalaidun koulukeskus	Vammalan Ammattikoulu	20261231
+national	e7577a164fcafd37b3035cf9eaf6c5e9fd24d3cc109a366317c816cefd165f63	3	A. Lamminmäki Oy	Sas-Pun-Urj	06:40	Urjalan linja-autoasema	Vammalan Ammattikoulu	20261231
+national	ae81267bd6182352aae6313c215491adc3045557dd995446a90ba045bf86470c	3	A. Lamminmäki Oy	Sas-Pun-Urj	16:00	Vammalan Ammattikoulu	Urjalan linja-autoasema	20261231
+national	0fe84061f9b54080a6a6b208c0ebca798072f26febfcbe8b188b3a10025dc3d2	3	Bussi-Manninen Oy	MäntV-Ruo	07:05	Ruovesi, matkahuolto	Mänttä	20261231
+national	75d4515492ac2fdbf1786b02b36c8d04155f90ad54998a202fae1051f7ec72e1	3	Bussi-Manninen Oy	MäntV-Ruo	12:55	Ruovesi, matkahuolto	Mänttä	20261231
+national	2959a8d443e11cc3c48f78cd777c1a74093c42f140ddadae3ec0ac054e5a1e67	3	Bussi-Manninen Oy	MäntV-Ruo	14:55	Ruovesi, matkahuolto	Mänttä	20261231
+national	e90684666694a6b70358380119701094fe37642d7fd54c6cb5c4e09f537d6db0	2	Finferries	Finferries	06:00	Hiittinen / Hitis (Långnäs)	Kasnäs	20261231
+national	efee42a18d0bd0b410e1db091e8efbfe9e514d7dd58f82c004175d55fcd68ac7	1	Finferries	Finferries	06:00	Hiittinen / Hitis (Långnäs)	Kasnäs	20261231
+national	50131e6025c8a0626a2d9d560ea7410a63f2d0fd8a50a6935d0f0cf311ae9834	1	Finferries	Finferries	06:30	Kasnäs	Hiittinen / Hitis (Långnäs)	20261231
+national	bc16f290f22e0baf754b6cf5f06785ab61a4b861fb5bd7fbdcd15dcee89eea2b	2	Finferries	Finferries	06:30	Kasnäs	Hiittinen / Hitis (Långnäs)	20261231
+national	cf78caf022f0dc8525e1613b618fcfbd2977f6118ad8141432f2a030202e7201	3	Finferries	Finferries	07:20	Hiittinen / Hitis (Långnäs)	Kasnäs	20261231
+national	075caa59ec10ae00d087ede73011687dfa1c184104fd66a89dc0fb7819cc5e4d	4	Finferries	Finferries	07:30	Hiittinen / Hitis (Långnäs)	Kasnäs	20261226
+national	4fc5a9cb732b982ec72e8e7deec3f1542b47660ab27552f6da994e6b71fdabe1	6	Finferries	Finferries	08:00	Kasnäs	Hiittinen / Hitis (Långnäs)	20261231
+national	7da7430a16b131d29a1078b2a2b4c5e01a960c53877b7a5ecf46825ece9b95e8	1	Finferries	Finferries	08:00	Kasnäs	Hiittinen / Hitis (Långnäs)	20261231
+national	095608779371a71520cbd633146ffb95418692c7ed4966b72af5a5e237493872	5	Finferries	Finferries	08:30	Hiittinen / Hitis (Långnäs)	Kasnäs	20261231
+national	bc7bc4546396fca41f190595c3c95d78793527c24555befbca2b9a33807a8bfc	2	Finferries	Finferries	08:30	Hiittinen / Hitis (Långnäs)	Kasnäs	20261231
+national	57c29f7bdbb3425f4f8f75ce8a75db472e5896a625fb37eb6f9297ddb10cf666	2	Finferries	Finferries	09:00	Kasnäs	Hiittinen / Hitis (Långnäs)	20261231
+national	919be4a64fe395f96dd5ff2f5bc1a85c98eb56d9599feb3201822ea83ae4b537	1	Finferries	Finferries	09:00	Kasnäs	Hiittinen / Hitis (Långnäs)	20261231
+national	caaa9200cd63d9bc92ced232de1c92a755f0a0697414c6d8108f8cfdf6f15975	1	Finferries	Finferries	11:00	Hiittinen / Hitis (Långnäs)	Kasnäs	20261231
+national	d34ad275e4db87917c7be069014a4a78e4e6b18e015668ceae66da024fdc4b8a	2	Finferries	Finferries	11:00	Hiittinen / Hitis (Långnäs)	Kasnäs	20261231
+national	13b2d7337b80963e49a7f307fcc301362cdf066a1159e08f5e750dd9678071d4	2	Finferries	Finferries	11:30	Kasnäs	Hiittinen / Hitis (Långnäs)	20261231
+national	65393de020ac0cfde15e7ceec2c3f4fff0e2b7fc1b98f822949261fba822ec2c	8	Finferries	Finferries	11:30	Hiittinen / Hitis (Långnäs)	Kasnäs	20261227
+national	816a9b33c9bbe6018bef3e5f6e5bddffd3ed2eb188d693b1d3f4a31ecae05853	1	Finferries	Finferries	11:30	Kasnäs	Hiittinen / Hitis (Långnäs)	20261231
+national	b618b39900d6d3d9ef44963daeb6ecd05768c522ad99920e1385786aee65e1c1	4	Finferries	Finferries	11:30	Kasnäs	Hiittinen / Hitis (Långnäs)	20261226
+national	66cb3867d435c16dcb6b6972c70bb94a757bbc2b7aeef3e4dc4453bc0d772b47	8	Finferries	Finferries	12:00	Kasnäs	Hiittinen / Hitis (Långnäs)	20261227
+national	6a1b366686e0cc6fc95d7b72ba0c7326f788a49e66905d96f2b029427d4e8f32	4	Finferries	Finferries	12:00	Hiittinen / Hitis (Långnäs)	Kasnäs	20261226
+national	10f2292c78d9d5394ab5b41b899a769211229442a6b5d00302ae905d03ad4e3e	4	Finferries	Finferries	14:00	Kasnäs	Hiittinen / Hitis (Långnäs)	20261226
+national	768b62c26b8fa1653e1111c2ded9d00820cc5c4b315387bdee6da8d4bb6fe0c7	8	Finferries	Finferries	14:00	Hiittinen / Hitis (Långnäs)	Kasnäs	20261227
+national	5fabd77ba6b71ea81be685cb59cc5d6691dd816e3b20cd5577fb78cd5ff5faf7	8	Finferries	Finferries	14:30	Kasnäs	Hiittinen / Hitis (Långnäs)	20261227
+national	a3f445b3cca4c89869687718c766b1157303912f810c629f51284861c1c59239	3	Finferries	Finferries	14:30	Hiittinen / Hitis (Långnäs)	Kasnäs	20261231
+national	cd88a4ecd50efc31b8602893beb052ddede66ca40779a710f471f8f5de1c0f11	4	Finferries	Finferries	14:30	Hiittinen / Hitis (Långnäs)	Kasnäs	20261226
+national	5f3c72a8bd9225210792c46ee3876bf61843bf8bf13ba7ee2047e89edbef691b	2	Finferries	Finferries	15:00	Kasnäs	Hiittinen / Hitis (Långnäs)	20261231
+national	f12d0f517645bacf5c6495e388851369fdc5e3d348a2a078bb9150ec31c83759	4	Finferries	Finferries	15:00	Kasnäs	Hiittinen / Hitis (Långnäs)	20261226
+national	f131d2dfdbaa13372a0a47e712a70fcd450738c2eb0928212ff5e351cdddb7fc	1	Finferries	Finferries	15:00	Kasnäs	Hiittinen / Hitis (Långnäs)	20261231
+national	337d417ce2efa6b06e791d328177d8b1e2f73df5c4ac5f0768c92e3a765332e5	12	Finferries	Finferries	16:00	Hiittinen / Hitis (Långnäs)	Kasnäs	20261226
+national	7ece084b2fdaeb86f27d5a1297c31bcc6397b4fd8e0dd53c228e30d25720b997	1	Finferries	Finferries	16:00	Hiittinen / Hitis (Långnäs)	Kasnäs	20261231
+national	d66be94935bb007eeb0f4e25d1344a3f73245830a22a8ff9e7134e2320bd25a5	2	Finferries	Finferries	16:00	Hiittinen / Hitis (Långnäs)	Kasnäs	20261231
+national	3e501152791022ba3e43e5d5dbf517ec9cbf5c5907bd3b6d5b8d3e9f7687f0a7	10	Finferries	Finferries	16:35	Kasnäs	Hiittinen / Hitis (Långnäs)	20261231
+national	bd694c4d7560f9192b7a31071770417f9c466f8b2da5cebd1198d8e8cdbb30ac	1	Finferries	Finferries	16:35	Kasnäs	Hiittinen / Hitis (Långnäs)	20261231
+national	cab10527f2f443551dcf2b5c578b198d0a5e91bc23cef6068bfe4b52b86d7930	4	Finferries	Finferries	16:35	Kasnäs	Hiittinen / Hitis (Långnäs)	20261226
+national	3022aea94ba4eae5f76b8b56fb612b2bcee7317a14c5f6e03e1ca52e0d65437a	1	Finferries	Finferries	18:00	Hiittinen / Hitis (Långnäs)	Kasnäs	20261231
+national	8dfba590196293d9a65d818a9578a81d7d3787e0ab903069573f3ed6041656f5	2	Finferries	Finferries	18:00	Hiittinen / Hitis (Långnäs)	Kasnäs	20261231
+national	fa79af8ededf83dffb876b30e284d1d2c08fdbd0276fdd5e6c4032c254baa077	4	Finferries	Finferries	18:00	Hiittinen / Hitis (Långnäs)	Kasnäs	20261226
+national	65d2ce41f6beace619fb0d1f2fa56fee6a428c3d08e859d86cfb1833cdb67381	2	Finferries	Finferries	18:30	Kasnäs	Hiittinen / Hitis (Långnäs)	20261231
+national	8fb015db4069f1d7141a025aa144e9e9fad85907a701d707c693595025236d78	8	Finferries	Finferries	18:30	Hiittinen / Hitis (Långnäs)	Kasnäs	20261227
+national	8fe1a49da449e9abc789330727495f37d94f0a89f20291641d9487aaf383001a	1	Finferries	Finferries	18:30	Kasnäs	Hiittinen / Hitis (Långnäs)	20261231
+national	ad43431378fd1ea1ccd7a58396b687d6ec723845a9edc32f22e41a205c720e39	4	Finferries	Finferries	18:30	Kasnäs	Hiittinen / Hitis (Långnäs)	20261226
+national	5ddde9a8a2d36e98edcc96af3b0208102d1a38607a4032b3d073edb704ced4ce	8	Finferries	Finferries	19:00	Kasnäs	Hiittinen / Hitis (Långnäs)	20261227
+national	37199621cbcc527ffc6d4459c4a918c289e68ac8d3a6efa4870fdf70ecd70468	2	Finferries	Finferries	20:00	Hiittinen / Hitis (Långnäs)	Kasnäs	20261231
+national	571efa7a2481e8798b1aa83945ee7c23b509077b98615b9a4381fc6edd5e43b0	2	Finferries	Finferries	20:30	Kasnäs	Hiittinen / Hitis (Långnäs)	20261231
+national	c4b1bd4fa0be5f76e3c77df4431df67af869f0922554ade1dc8d3c8e620d9616	3	Invataksi Niemi Oy	Pali 6	16:45	Pääterveyskeskus B	Tervajoki E	20261231
+national	6b7ada0af47a8bac67e386b1fbc8573416311eb631ec88ce7e51ee4cd8932df9	3	Jbus henkilöliikenne Oy	720	13:20	Ivalon lentoasema	Nuorgam Rajanylityspaikka	20261231
+national	3ce8ec8bacf28b3be91a37f7ca76f36b8d8564ffdc4cf9cbaf671e142a3c4dbe	3	Kuopion Tila-Auto Oy	82K	07:20	Saahkari	Vehmersalmi liikekeskus P	20261222
+national	fc757d6167886588e8cb8381b123324bfc6d874b10be347c9e615635fbe62736	3	Kuopion Tila-Auto Oy	82K	14:35	Vehmersalmi P	Koistinlahti	20261222
+national	d4e06852e7369dea953f85b0ed023875ad6ecc35da10f33a4ea8776054b1c6c9	3	Kuopion Tila-Auto Oy	83	08:20	Pelonniemi	Riistavesi	20261222
+national	6732b1e7a78ebead6e34e78170619fec523003931773a4c1af58fda4a6b780c0	3	Kuopion Tila-Auto Oy	83	13:10	Vehkalampi, koulu	Pelonniemi	20261222
+national	92205066dfd0515bdf5e469a73ea52c02034c40d88ad5391da65aa8357872292	3	Kuopion Tila-Auto Oy	84	08:05	Vartiala (vt. 9) I	Riistavesi	20261222
+national	b94add492e0cd2408dccc288ccccf924c64d229923cc1a3872351654f39b09ef	3	Kuopion Tila-Auto Oy	84	13:05	Riistavesi	Pelonniemi	20261222
+national	8580443ae6f7ec95e5e64cdda902d2cec6d485a660c22f27c8ab264bbea4b3de	3	Kuopion Tila-Auto Oy	84	15:00	Riistavesi	Pelonniemi	20261222
+national	1bcfcd10e42a80d4d29a6f2ec52fbc7f8708c27bdfe54a8a1687f41d71ca791a	3	Kuopion Tila-Auto Oy	85	08:10	Vehmersalmi P	Vehkalampi, koulu	20261222
+national	2b54fb70b0195ffa16a9cec2ee6cee3465ab64e95a0eca592b404bc30ec20033	3	Kuopion Tila-Auto Oy	85	12:35	Vehmersalmi P	Vehkalampi, koulu	20261222
+national	c7c1b324af43ae4e409b20f00764bfab6da02b597cf6f001039e987107314804	3	Kuopion Tila-Auto Oy	85	14:05	Vehkalampi, koulu	Vehmersalmi P	20261222
+national	964e4956f7c9ff6b2939ded20efdde4b08a453e53f0c4ff469d50844eb7001b9	3	Kuopion Tila-Auto Oy	85	15:00	Riistavesi	Vehmersalmi P	20261222
+national	213a59ed44175affe7fa2bf9882b96d283841ec24d00cfcc7825f778fcf8db4d	3	Kuopion Tila-Auto Oy	86	07:30	Takarannantie I	Vehmersalmi P	20261222
+national	ab7679ca1cdc8915cc127c5fe59af82956a9b09a0f7ac1f0b4cc66ca361c2ca7	3	Kuopion Tila-Auto Oy	86	12:35	Vehmersalmi P	Takarannantie L	20261222
+national	265c523c9223d77148d8d379d9cd5a9403d5b66cdf73f490f04a17c04b8393ed	3	Kuopion Tila-Auto Oy	86	14:35	Vehmersalmi P	Takarannantie L	20261222
+national	cdeb937487f9563c3781754cbc3c8a9c4e60ced546a6f4a4625637c6f5113ade	1	Liikenne Rundgren Oy	500	06:15	Pello SEO	Lapin keskussairaala piha	20261231
+national	ded1be41685fb0f0a5f1b6f3e8c29092818866af848d42457c875d5584847a23	3	Liikenne Rundgren Oy	500	14:40	Lapin keskussairaala piha	Pello SEO	20261231
+national	bcd13c414364c9a2f8b49ae8a3928789d75448efc8a9589d4ae18842f9c4b5fe	13	Linjaliikenne Kivistö Oy	Forssa - Jokioinen - Humppila	15:15	Forssa, linja-autoasema	Humppilan rautatieasema	20261231
+national	0e2e45251c46b6356ff016e5c8a147a5efe37a72b2b655649224158817d7b366	13	Linjaliikenne Kivistö Oy	Humppila - Jokioinen - Forssa	16:15	Humppilan rautatieasema	Forssa, linja-autoasema	20261231
+national	dae671cd619b3781b0b3afe033c05e556f85c03b9a082985f66f18aa12464338	13	Linjaliikenne Kivistö Oy	Humppila - Jokioinen - Forssa	19:05	Humppilan rautatieasema	Forssa, linja-autoasema	20261231
+national	6579099d8c3c3110f21a5275414515581af3620a14ca67a8678f564db4392ed1	3	Matka-Kyllönen Oy	Kaj-PalA	08:55	Kajaani matkakeskus	Paltamo	20261231
+national	011d688acee466f3e05dfb788439b7b6a328cb1b230b08d82f92e2413ee66f55	3	Matka-Kyllönen Oy	Kaj-PalA	09:35	Paltamo	Kajaani matkakeskus	20261231
+national	8cf979a3e0117f67da991f3188d446ef7616ba791de3422fa4be5ee65e15e4a0	3	Pahkakankaan liikenne Oy	181	14:45	Evijärven Autohuolto Ky	Kortesjärven kirkko E	20261231
+national	3bf31b53260d257d76ca4ccf1e6fd14df41c7784bef8558f8c34f4fb424ff29c	3	Peuran liikenne Ky	193	15:05	Alajärvi ABC	Sahala	20261231
+national	9bea7a50f1fa24018a4302a0b7df0a903209addd7e6a64d6f278b65a64ce0cc2	3	Peuran liikenne Ky	193	15:35	Sahala	Alajärvi ABC	20261231
+national	67f27ac153f556a30674fa1840a6465b0811c696acfd167c1600e1c838294954	3	Saaga travel Oy	Oulu-KuuA	04:30	Kuusamo Kelantie	Huuhkajapuisto P	20261231
+national	0f84c372b2d21ed229d93bdea5cc4dbf2a71460c16bdcc1d48ab3a62267d12d5	3	Salon Tilausmatkat Oy	Askola-Pukkila	14:20	Askolan koulu, linnankoskentie	Iilijärvi th	20261231
+national	4e0b7edebed0abddd1c1210845666079c91e1a06c1335c6ec58c1510ccdcb0b9	1	Salon Tilausmatkat Oy	Askola-Pukkila	15:20	Askolan koulu, linnankoskentie	Iilijärvi th	20261231
+national	77d59c476568c8762716e2620b0dbc4d5ce405e9c689c407f3c2b2cdedb10272	3	Salon Tilausmatkat Oy	Ask-PukkA	07:25	Iilijärvi th	Askolan koulu, linnankoskentie	20261231
+national	3d64c794f4aa39b68541b1950a489a2078a63f516609f6d45ecefc545f631220	3	Savo-Karjalan Linja Oy	540A	07:10	Rääkkylä keskusta	Kitee linja-autoasema	20261222
+national	4ca877e9d96d53e752aefe5aa5c78be0f839a9f192dcea6a17bd2490855742e2	3	Savo-Karjalan Linja Oy	540A	07:45	Hammaslahti	Rääkkylä keskusta	20261222
+national	3d92c5fe43d69afbd4d1487c944cf88b7281f190635b08adee4ec141a5871bc1	3	Savo-Karjalan Linja Oy	540A	07:50	Niementie-Jaamantie th I	Rääkkylä keskusta	20261222
+national	2cc17111ab9a6c9b53e3b9145d8dffbd39cefce48e987eeb66ff9d698650358d	3	Savo-Karjalan Linja Oy	540A	15:05	Rääkkylä keskusta	Hammaslahti	20261222
+national	ce0be8ccebe1b83f07a7b47c3abb51e0dea0483b434649ab4b86f00366465846	3	Savo-Karjalan Linja Oy	540A	15:05	Rääkkylä keskusta	Niementie-Jaamantie th I	20261222
+national	736fe867a6aea4b7cdc71800656b7d586b6e6e6958459faf62c86de13f6a31ef	3	Savo-Karjalan Linja Oy	540A	15:10	Kitee linja-autoasema	Rääkkylä keskusta	20261222
+national	6c7602a8000aacdd850e80d3b93fa5de3e1cb44b44dde68362ff4826040a9328	3	Tilausliikenne Hanki Oy	68UB	07:00	Pälkäneen Matkahuolto-asiamies	Koulukampus	20261222
+national	465a943cbe4d7054499ccbe969ffa2b8128b16ca768c758082e4dada5ad8114f	3	Tilausliikenne Hanki Oy	68UB	08:00	Koulukampus	Pälkäneen Matkahuolto-asiamies	20261222
+national	263ce50272f6d74e00b0008dda87fde7bf73f50501c1ce1261a0d9ee46997aaf	3	Tilausliikenne Hanki Oy	68UB	09:00	Pälkäneen Matkahuolto-asiamies	Koulukampus	20261222
+national	4c4e0d0e794a4fca7f9a9b25a81c3d80de7c3e62d6b58abe7a89e214ca942dc5	3	Tilausliikenne Hanki Oy	68UB	13:02	Koulukampus	Laitikkala TH	20261222
+national	bd44232d688732a4600dde7bf1482a4b26c2efb5f19ba79362e6311019b31774	3	Tilausliikenne Hanki Oy	68UB	13:35	Laitikkala TH	Koulukampus	20261222
+national	606204b7c5be57ee6b8b68e03e4e57aaedfd694080ad07bf4fbcf9aeba77dc7d	3	Tilausliikenne Hanki Oy	68UB	14:02	Koulukampus	Pälkäneen Matkahuolto-asiamies	20261222
+national	110bec49b4bc57d6d68f5e8a9669b86be7b65bf422fde03e082c4bb1d4a61f40	3	Tilausliikenne Hanki Oy	68UB	14:55	Pälkäneen Matkahuolto-asiamies	Koulukampus	20261222
+national	8171e1f6d6eb0e199aea57e69384b7a7cc84596de8861afcb435b69aaa9c31ab	3	Tilausliikenne Hanki Oy	68UB	16:02	Koulukampus	Pälkäneen Matkahuolto-asiamies	20261222
+national	05f6ad665d63c2c073ce338492381de59971827742e970022dcbbd5b0afa82bc	3	Valkeakosken Liikenne Oy	97B	08:40	Mänttä	Orivesi asema	20261231
+national	bdacebe07a12f20ed0b27253294e6fbb604a2664a4814b09df4c4d7a3b23cc13	3	Valkeakosken Liikenne Oy	97B	11:38	Orivesi asema	Mänttä	20261231
+national	e3621cc78c1f2accdcb6c43da23b771daca95bc9218596751a61edb8b34ffb0a	3	Valkeakosken Liikenne Oy	Vir-Ruo	10:45	Ruovesi, matkahuolto	Virrat MH	20261231
+national	bd4e8e3fefbb62fd1641d60bb85d3de03b3dea8671377594e0299b4444d2e502	1	Wiimax Oy	222	10:20	Toholampi Tori	Kannus linja-autoasema	20261231
+national	ee4108fe9eef836d4aa3708d6f160080eabe1ed6e293b6f8f1919e4cf0eac441	1	Wiimax Oy	222	12:50	Kannus linja-autoasema	Toholampi Tori	20261231
+national	20a0f6a2f46050847d20b1457219d7ab8e3970d9b679e3040cdafb8839f3a5b8	3	Wiimax Oy	Kaj-PalB	13:50	KAKS vanha sairaala S1	Paltamo	20261231
+national	39c6fa0e48827b5d320ac28bc7002a6903c089138df3ac95035f4fdaa33da121	3	Wiimax Oy	Kaj-PalB	14:50	Paltamo	Kajaani matkakeskus	20261231
+national	a6d331934a405054ceb3b8c654f6e4ff50fc75e1be21f4e0a3e20a416cd13637	3	Wiimax Oy	Oulu-KajA	06:00	Kajaani matkakeskus	Linja-autoasema T	20261231
+national	e463e13ce194ebfc45fb69a53bfbff80f5d3695ed75fa75d52e74d53e05f52cc	3	Wiimax Oy	Oulu-UtaA	14:20	Utajärvi	Linja-autoasema T	20261231
