@@ -405,6 +405,16 @@ The new place has other stops with other rides, and the marks know nothing of th
 - **Neighbours.** The perception session gets the other direction ready beforehand, exactly. That is better where there is time and memory. This is for what is not ready yet, above all lists and other days. The genetics session showed that Friday's few other trips change many colours; the pattern is a cheap answer to that.
 - **Not tested:** other countries, Saturday, the D-Ticket, the page's own weighting of the day parts, the page itself.
 
+**Second step, not worth it: templates for single places.** Astronomers remove a sky that changes from picture to picture with a few typical patterns, fitted to each picture. The same here, 79 single places, pattern measured without the place itself:
+
+| Change | Old map | Pattern | Pattern and 12 templates, fitted on 256 tiles 60 to 150 min away | The same, fitted on 256 tiles anywhere |
+|---|---|---|---|---|
+| Direction | 85% | 88% | 90% | 93% |
+| Friday, "to" / "from" | 93 / 91% | 93 / 94% | 94 / 95% | 96 / 97% |
+| Sunday, "to" / "from" | 82 / 85% | 92 / 91% | 92 / 92% | 95 / 95% |
+
+The gain needs exact tiles far away, and those come last in the page. With the near ones it is 0 to 2 points, for 12 more files per change; rounding them to make them small costs another 0.1 to 1.1 points. 3 to 5 of the 79 places had too few tiles at that distance and are left out of the near column.
+
 ### A pin moved by a few hundred metres
 
 Old map plus one number for the whole map. 16 random tiles and 16 ESN cities, both directions, right colours (worst place):
@@ -487,7 +497,7 @@ Places here are tiles of about 500 m, so a move of 300 m within one tile was not
 | Best of many, blind analysis | one read in part | idea 6 |
 | Emulators from a few well chosen runs (reduced basis) | round 1 of references, first look at round 2: ten read, the 40 newest of 60 works citing the key paper looked through; open: greedy choice in many dimensions (2014, the journal refused access), weights that stay positive (2020) | ideas 5b, 5d and 5e; two refinements failed |
 | Timing analysis in chip design | [HeteroSTA](https://arxiv.org/abs/2511.11660) (full text), [Guo and others 2023](https://tsung-wei-huang.github.io/papers/tcad-23-sta.pdf) (most of it: 16 conditions in one pass 5.7 to 6.3 times as fast on a graphics card; small changes only in the region they reach), 15 most cited and 12 newest works by short summary; beside it [T-REX](https://arxiv.org/abs/2605.18778) for timetables (most of it) | idea 13. Open: the papers on incremental updates themselves (OpenTimer v2, IncreGPUSTA), not looked for yet |
-| Flat fields | 18 works with it in the title and 12 found by content, short summaries only, except [dark-sky flats](https://arxiv.org/abs/2504.14914) (main parts of the full text). References not followed yet | idea 14. The paper takes the middle value of 90 pictures and shows the trap: if the pictures do not differ enough, their own light ends up in the pattern |
+| Flat fields | 18 works with it in the title and 12 found by content, short summaries only, except [dark-sky flats](https://arxiv.org/abs/2504.14914) (main parts) and [surveys that calibrate themselves](https://arxiv.org/abs/1203.6255) (full text); of the work on changing skies 14 short summaries, for example [ZAP](https://arxiv.org/abs/1602.08037). Their references are not followed yet | idea 14; the templates failed. The paper takes the middle value of 90 pictures and shows the trap: if the pictures do not differ enough, their own light ends up in the pattern |
 | Planning of sky surveys | two read (the second on [short-term planning at Paranal](https://arxiv.org/abs/2407.16049)), about 25 found, among them three on survey planning from China (2301.07860, 2312.03421, 2410.09881, short summaries only) | order of work: confirmed, known already. The rest is about weather forecasts and time windows, which we do not have |
 | Adaptive meshes | one read, 11 found | nothing new |
 | Track finding | one read, 10 found | nothing usable |
@@ -521,7 +531,7 @@ The programs are in `ideas/astro-physics/`. They need the Germany inputs that `t
 | `country_marks.py` | Idea 13: which trips stay inside a country |
 | `labels_ticket.py`, `labels_pin.py`, `labels_country.py` | Idea 13: evaluation; run in `FOLDER`, with the results of `labels` in `FOLDER/lab` |
 | `labels_near.py` | Idea 14: the pin moved by 0.5 to 2 km |
-| `flat_field.py`, `flat_field_lists.py`, `flat_field_rounded.py`, `flat_field_size.py` | Idea 14: single places, lists, rounding, size. Run in `FOLDER` after `flat_field_maps.sh`, which makes the maps in `FOLDER/lab` |
+| `flat_field.py`, `flat_field_lists.py`, `flat_field_rounded.py`, `flat_field_size.py`, `flat_field_templates.py` | Idea 14: single places, lists, rounding, size, templates. Run in `FOLDER` after `flat_field_maps.sh`, which makes the maps in `FOLDER/lab` |
 | `place_gaps.py` | Idea 5d: do the 8 show the tiles that some place cannot reach? |
 | `region_times.js` | When everything near a place is final in the search by region. Needs a copy of the page from commit `bfde2e3` with the region files for 14 countries |
 | `anchors.py`, `anchorsize.py` | Ready-made maps: the test (`CELL=7` for the smaller cells) and the size |
