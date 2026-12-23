@@ -28,6 +28,7 @@ Written on 23 December 2026 for the travel-time map. All trials: Germany, a week
 | **22. See the connections** | Links between star catalogues | **Works, trial ready; the owner decides about privacy.** A link in the card opens a journey planner with everything filled in |
 | **23. Quickest round trip** | Planning a telescope's night | **Works, trial ready.** With 3 to 16 places a button finds the order with the least time on the way, exactly, and draws it |
 | **24. One colour alone** | Narrow filters of telescopes | **Works, trial ready.** A tap on the legend leaves only that range in colour: "not too near and not too far" |
+| **25. "Surprise me"** | Tour button of telescopes | **Works, trial ready.** One tap picks a random town within the times in colour |
 | 6. How firm is the best place? | Look-elsewhere effect | Firm for 4 and more places, shaky for two |
 | 7. Stop where all is settled | Particle triggers | True but no gain yet: a third of the rides can change nothing, skipping them saved no measurable time |
 | 8. Tolerance that grows with distance | Tree codes (Barnes-Hut) | Failed: 7% fewer pairs, no time gained |
@@ -761,6 +762,28 @@ The orders of the lists were mine and not sensible ones, so the hours saved say 
 - The ranges are fixed. "Between 1½ and 3 hours" is not possible; that would need a second handle on the slider.
 - The legend grows by one line (31 px) while a part is chosen.
 
+## 25. "Surprise me": the map picks a town
+
+![Left: only 1 to 2 hours from Frankfurt, a town picked. Right: a town within 4 hours of Paris and Lyon together](astro-physics/surprise.jpg)
+
+**In the sky.** Telescopes with a computer have a "Sky Tour" button. It turns the telescope to the best objects that can be seen here and now, so that beginners need not know any names ([maker's help page](https://www.celestron.com/blogs/knowledgebase/why-is-the-sky-tour-button-on-my-hand-control-not-working-when-i-want-to-see-best-of-tonight); known from the search result only, page not opened).
+
+**Here.** A button "Surprise me" in the legend. It picks a town at random among those on the visible map that are in colour now. A ring shows where it is, and the usual card opens with the times. Trial: `#trials=1&surprise=on`; with `&band=on` (idea 24) it becomes "somewhere 1 to 2 hours away".
+
+**What for.** The map shows where one *could* go, but thousands of tiles suggest nothing. One tap gives a name to look up. It is no "best" town and says so by being random; the map stays as it is.
+
+**How it picks.** From the list of towns of the trial "Minutes at the summits": the 40 most important in view, never the visitor's own places (within about 5 km), none twice before all others were shown. If the card or the legend would hide the town, the map moves a little.
+
+**Tried.** Phone size, Frankfurt, 1 to 2 hours: 45 taps, 45 different towns, all between 1 h 01 and 1 h 58. Laptop size, Paris and Lyon together, within 4 hours: 15 taps, 15 towns, 2 h 29 to 3 h 59. With nothing to suggest it says so. No script errors. Not on a real phone.
+
+**Faults found on the way.** The first version also suggested Frankfurt to somebody from Frankfurt, and often hamlets such as a stop called "La Gare".
+
+**Where it breaks down.**
+- The list knows what is quick to reach, not what is worth seeing. Castles, lakes and old towns are not in our data.
+- One time is the average of the day; the way back in the evening is not checked.
+- It loads the list of towns (about 100 kB packed) as soon as the trial is on; a finished version should do so at the first tap.
+- One more row in the legend, about 36 px.
+
 ## What did not help
 
 - **Stop where all is settled.** A particle detector throws an event away as soon as nothing more can come of it. Here a ride can change nothing once its passengers already have the latest departure that counts. That is true for 36, 28 and 37% of the rides (3 places), and for 9 of 10 rides after 38 hours. A one-line check gave the same values but no measurable gain in time. A gain would need whole regions that stop at once. Not built.
@@ -795,6 +818,7 @@ The orders of the lists were mine and not sensible ones, so the hours saved say 
 | [Wenger and others 2000, SIMBAD](https://arxiv.org/abs/astro-ph/0002110) | In part | Principle for idea 22: link to who knows more |
 | [Handley and others 2023, travelling telescope](https://arxiv.org/abs/2310.18497) | Most pages | Idea 23: the best order of several goals |
 | [Aftab and others 2025, sky survey in hydrogen light](https://arxiv.org/abs/2510.22900) | In part | Principle for idea 24 |
+| [Celestron, help page on the Sky Tour button](https://www.celestron.com/blogs/knowledgebase/why-is-the-sky-tour-button-on-my-hand-control-not-working-when-i-want-to-see-best-of-tonight) | Search result only | Principle for idea 25 |
 | [Gafton and Losada 2026, Visplot](https://arxiv.org/abs/2604.14151) | In part | Principle for idea 21: the hours in which a target stands well |
 | [Infante-Sainz and Akhlaghi 2024, Gnuastro colour pictures](https://arxiv.org/abs/2401.03814) | Full text | No use found |
 | [Vogt 2018, fcmaker: finding charts for the VLT](https://arxiv.org/abs/1807.02114) | Full text | Principle for idea 19: what a picture must say when its maker is not there |
@@ -883,6 +907,7 @@ The programs are in `ideas/astro-physics/`. They need the Germany inputs that `t
 | `journeys.py` | Idea 22: the trial, `#trials=1&journeys=transitous` or `google`; before `blink.py` |
 | `round_trip.py` | Idea 23: the trial, `#trials=1&round=on`; before `blink.py`. `node round_trip_check.mjs <changed main.js>` compares the order with every possible one |
 | `colour_band.py` | Idea 24: the trial, `#trials=1&band=on`; after `spread_play.py`, before `blink.py` |
+| `surprise.py` | Idea 25: the trial, `#trials=1&surprise=on`; needs `summit_minutes.py` before it |
 | `blink.py`, `blink_check.js` | Idea 20: the trial, `#trials=1&blink=on`; goes in last |
 | `spread_play.py`, `spread_check.js` | Idea 17: the trial; stop, change of direction, dragging, together with ideas 15 and 16 |
 | `shared_minima.c` | Idea 18: how many steps tiles could share |
