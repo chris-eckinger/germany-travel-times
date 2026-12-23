@@ -130,7 +130,7 @@ for step in $steps; do
         [ -e "$data/link-$other/link-tiles.bin" ] || continue
         if [ ! -e "data/$other/tiles/footpaths.bin" ]; then echo "missing stops along the border with $other: skipped, no data/$other/tiles"; continue; fi
         # stops of one country's file deep inside the other one, beyond the paths of the border strip: walks from the stop beside them
-        [ "$other$delivered" = germany ] && first_land=$germany_land || first_land=data/$other/work/land.geojson
+        [ "$other$delivered" = germany ] && first_land=$germany || first_land=data/$other/work/land.geojson
         python3 -I walking/stops_beyond.py "$data/link-$other" "$work/joint_graph" "$(built_of "$other")" "data/$other/tiles" "$first_land" "$data/built" "$data/tiles" "$data/work/land.geojson"
         graph=$work/joint_graph; [ -z "$lands" ] || graph=$(walk_of "$other")/joint_graph
         rm -rf "$work/missing_stops_link"
