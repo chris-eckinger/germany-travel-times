@@ -11,6 +11,7 @@ trial/ leads to the root; its other files stay until the next publish, for those
 Every later update of the new page (prototype/update_page.sh does all of it):
     launch.py --update <published folder> <folder of pack_trial.py> <target folder>
     launch.py --return <published folder> <earlier published folder> <target folder>      the way back to an earlier state of the new page
+With --without-old-trial the files of the trial before the launch go, all but trial/index.html.
 Only page/ and index.html change, and Germany's line in legal-notice.html when the German timetable is a new one (see MVV below). Scripts get names with the stamp, and the files of the version before stay for one more update, so that a page
 that is open during the switch goes on with its own. Whether the page has "D-Ticket only" is read from its settings (TICKET_PAGE)."""
 import hashlib, json, os, pathlib, re, shutil, sys
@@ -44,10 +45,11 @@ if back:                                          # the page of classic/ at the 
     write("index.html", text)
     sys.exit()
 
-def finish(allowed):
+def finish(allowed, gone=()):
     """Nothing outside page/ but the files allowed may differ from the published folder: a page that is open finds every file as before."""
     names = {path.relative_to(folder) for folder in (published, target) for path in folder.rglob("*") if path.is_file()}
     changed = sorted(str(name) for name in names if name.parts[0] not in new and not ((published / name).exists() and (target / name).exists() and os.path.samefile(published / name, target / name)))
+    changed = [name for name in changed if name not in gone]
     if not set(changed) <= allowed: sys.exit(f"Files of the published page would change or go: {[name for name in changed if name not in allowed][:10]}")
     sizes = {}
     for path in target.rglob("*"):
@@ -155,7 +157,15 @@ body:has(#ticketNote:not([hidden])) #classicNote { display: none; }
 </style>
 </head>""", 1)
 write("index.html", front); print("stamp", stamp, "without" if isMissing else "with", "D-Ticket only")
-if update: finish(allowed); sys.exit()
+gone = set()
+if update and "--without-old-trial" in sys.argv:   # the files of the trial before the launch; trial/index.html goes on leading to the root
+    if "location.replace(\"../\"" not in (target / "trial/index.html").read_text(): sys.exit("trial/index.html does not lead to the root")
+    gone = {str(path.relative_to(target)) for path in (target / "trial").rglob("*") if path.is_file() and path != target / "trial/index.html"}
+    for path in [target / name for name in gone]: path.unlink()
+    for path in sorted((target / "trial").rglob("*"), reverse=True):
+        if path.is_dir(): path.rmdir()
+    print(f"{len(gone)} files of the old trial left out")
+if update: finish(allowed, gone); sys.exit()
 
 write("trial/index.html", f"""<!doctype html>
 <html lang="en">
