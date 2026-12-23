@@ -151,6 +151,19 @@ Published trial data, 14 countries, Mon-Thu, headless Chromium, 4 cores. "As now
 
 **Laid out before the guests come.** After the first click of a visit, about 0.9 s passed before any search began. More than half of it went into two small files and the tables made from them: each step waited for the page's thread, which was painting the map. They are now fetched once the map stands (`readyForPlaces` in `web/regionmap.js`), about 33 KB and no engine. First place of a visit, Germany in view: first colours after 1.14 to 1.40 s (15 runs) instead of 1.53 to 1.83 s (3 runs), complete after 2.4 to 2.9 s instead of 2.8 to 3.1 s, same values. The check of kept searches passes. This browser paints without a graphics card, so on a real computer the gain is probably smaller. Not a trial but a change of its own. Asking for the place's walks at the same time as for its kept search gained nothing, and one run of three never finished; dropped.
 
+**Wait only for what the dish needs.** Found while testing an order by gain per effort (section 7). A region of tiles waited until all stations of its own region and all neighbours were searched, 5 to 9 search regions on average, depending on the view. Its walks reach stations in only 2 to 4 of them. Now it waits for those alone, and the workers get the times of only the stations that are walked to, each once. A change of its own, not a trial; same values in every case, the check of kept searches passes.
+
+| one place, 4 runs each | before | after |
+|---|---|---|
+| Hessen: a quarter of the view coloured | 2.2 to 2.6 s | 1.3 to 1.6 s |
+| Frankfurt: first colours | 1.5 to 1.6 s | 1.2 to 1.3 s |
+| Germany: a quarter / complete | 2.1 to 2.6 / 2.6 to 3.1 s | 2.2 to 2.6 / 2.6 to 2.9 s, no difference |
+| station times sent to the workers, Germany | 239 MB | 59 MB |
+
+- Peak memory: 1 place 1.35 to 1.38 instead of 1.46 to 1.56 GB; 5 places together 1.9 instead of 2.3 to 2.4 GB; 12 places together 2.1 to 2.2 instead of 2.6 to 2.7 GB.
+- 12 places, 3 a search: 14.5 and 14.6 instead of 15.6 and 16.6 s. 5 places one after the other: no difference.
+- The very first colours in the Germany view come about 0.15 s later, but then cover more: before, the first picture held under 1% of the tiles.
+
 **Trial "together"** (`#trials=1&together=on`, off by default). Several places are searched in one go (idea 2), and a region shows once all of that search are in. From the click to the complete picture, headless Chromium, 4 cores:
 
 | places, view | one after the other | together, up to 3 a search | peak memory |
@@ -165,7 +178,7 @@ Published trial data, 14 countries, Mon-Thu, headless Chromium, 4 cores. "As now
 - Each region changes its colours 1.3 times instead of 5 (5 places, Germany), and 1.8 instead of 12 (12 places).
 - The first colours come later: after 2.0 to 2.2 s instead of 1.6 s (5 places). The early ones as now are those of one place alone, not of the list. With the change below: 2 places 1.5 to 1.7 s, 3 places 1.8 to 2.0 s, each region then shown at once with all of them.
 - **Failed: a quicker first region.** Sharing the shared table's search among the helpers, and also the first region's places: no gain beyond the scatter (2 and 3 places, 3 runs each).
-- **Larger searches are faster but take too much memory.** 12 places in one search: 11.2 s, but 4.3 GB. Six: 12.8 s, 3.8 GB. Four: 14.1 and 15.7 s, 3.3 GB.
+- **Larger searches are faster but take too much memory.** 12 places in one search: 11.2 s, but 4.3 GB. Six: 12.8 s, 3.8 GB. Four: 14.1 and 15.7 s, 3.3 GB. After the change above (one run each): twelve 9.2 s and 3.8 GB, six 12.6 s and 3.1 GB, four 13.7 s and 2.6 GB. So larger groups may become possible on computers with much memory; the setting stays at 3.
 - **Failed: less memory for larger searches.** Tried with 12 places, one run each. Packing each region's times as soon as they are complete: 14.8 s and 6.7 GB, because the packing work waits behind the busy tile workers and holds copies. With a brake on top, so that the search waits while much is on its way: 18.3 s and 4.6 GB. The raw times of one region are needed until its neighbours are in, so little can be let go early. The search itself also grows, from about 240 to 670 MB.
 - Not done: long lists (from about 25), where an estimate should come first; a real phone.
 
@@ -175,10 +188,17 @@ Published trial data, 14 countries, Mon-Thu, headless Chromium, 4 cores. "As now
 
 **Trial.** Each helper of the search starts with the region it still holds from the last place. 32 searches, 14 countries: 0.99 instead of 1.03 s on average, same results, scatter as large as the gain.
 
+**Also too little: most map per second of work first.** Smith's rule for a single machine puts jobs in the order of weight per time ([Correa and Schulz 2005](https://doi.org/10.1287/moor.1050.0158) on jobs that depend on each other, abstract only). Worked out from measured times per search region for five views: the average tile 0 to 5% sooner, in one view later. The present order, from the middle outwards, is as good.
+
 ## Reading map
 
 | Branch | State | Gave |
 |---|---|---|
+| Order in which a picture fills | [Harrison, Dey and Hudson 2010](https://doi.org/10.1145/1753326.1753557), abstract: coarse picture first, spiralling outwards, was recognised sooner. [Slocum and others 1990](https://doi.org/10.3138/cg7n-0158-1537-6177), abstract: people like maps that appear in steps, but learn no more from them. [Gao and others 2017](https://doi.org/10.1145/3098603.3098606), abstract: people judge a page's speed well before it is complete | the page already goes coarse first and from the middle; nothing to change |
+| Suggestions acted on early | [Berengueres 2025](https://arxiv.org/abs/2511.10532), full text: checking a suggestion costs about as much as pointing unless it is nearly always right | supports showing nothing of a guess (idea 1) |
+| Effort where it is noticed | [Gupta 2026](https://arxiv.org/abs/2610.14056), full text: for leaving out parts of speech, simply dropping the quietest beat models of hearing on a computed score; one listener only | supports simple rules by size over models of perception |
+| Hospitals, first look | search excerpts only: a fast lane for simple cases has the best evidence ([Oredsson and others 2011](https://doi.org/10.1186/1757-7241-19-43)); ordering tests before the doctor has less | bears on idea 1; not read yet |
+| Expecting the moment | According to PubMed: [Yao and Zhou 2023](https://doi.org/10.1016/j.concog.2022.103461), abstract: a steady rhythm helps people catch things in quick succession. [Mariano and others 2026](https://doi.org/10.1371/journal.pone.0351839), abstract: actions felt linked to their effect at 0.2 s, not at 0.4 s | a reaction within 0.2 s is worth aiming for; idea 6 stays below it |
 | Waiting and queues: classics, labour illusion, bars | read in part | idea 3; bars dropped |
 | Waiting: newest experiments | [425 people, 2026](https://arxiv.org/abs/2602.04138), results read: no time shown feels longer, a countdown frustrates more than time elapsed. [Waiting-time distributions, 2026](https://arxiv.org/abs/2602.06263), abstract: people avoid rare very long waits | nothing to build yet |
 | Waiting, Chinese | [thesis, Chinese Academy of Sciences, 2018](https://openalex.org/W7126701598), abstract: the same wait in several pieces feels longer and pleases less; meaningless animation makes it longer | supports idea 2 |
@@ -188,6 +208,6 @@ Published trial data, 14 countries, Mon-Thu, headless Chromium, 4 cores. "As now
 | Kitchens, workshops, setup times | first look | ideas 2 and 7 |
 | Stage magic | classics by excerpt only | idea 1 |
 | Sound and picture coding | first look | idea 4 failed; order by gain per effort still open |
-| Rhythm and expectation, visual search, time perception, hospitals, Japanese sources | open | |
+| Visual search, time perception, Japanese sources; stage magic beyond excerpts | open | |
 
 Refused automated access and left alone: the thesis by Fish (Michigan State), Rensink's review of 2002 at Cogprints, the Utah copies of the toggling papers.
