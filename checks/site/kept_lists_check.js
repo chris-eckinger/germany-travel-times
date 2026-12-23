@@ -7,6 +7,8 @@ const engine = process.argv[2] || "chromium", isPhone = process.argv[3] === "pho
 for (const name of fs.readdirSync(trial)) if (!name.endsWith(".js")) fs.symlinkSync(path.join(trial, name), path.join(folder, name));
 for (const name of fs.readdirSync(web)) if (name.endsWith(".js")) fs.symlinkSync(path.join(web, name), path.join(folder, name));
 fs.symlinkSync(path.join(root, "docs/vendor"), path.join(folder, "vendor"));
+// The trial names the folder of the regions after its mark.
+const regionFolder = fs.readdirSync(trial).find((name) => /^regions(-[0-9a-f]+)?$/.test(name)) + "/";
 fs.writeFileSync(path.join(folder, "check.html"), "<!doctype html><title>check</title><script src=\"vendor/h3-js.umd.js\"></script>");
 let failed = 0, count = 0;
 const check = (name, passed, detail) => { count++; if (!passed) failed++; console.log(`${passed ? "ok     " : "FAILED "} ${name}${detail === undefined ? "" : ": " + JSON.stringify(detail)}`); };
@@ -20,11 +22,11 @@ const GERMANY = { zoom: 5.6, box: { south: 46.5, north: 55.5, west: 3, east: 18 
     if (before) await page.addInitScript(before);
     if (isPhone && engine === "chromium") await (await context.newCDPSession(page)).send("Emulation.setCPUThrottlingRate", { rate: 4 });
     await page.goto(address + "check.html");
-    const answers = await page.evaluate(async ({ places, steps, isPhone }) => {
+    const answers = await page.evaluate(async ({ places, steps, isPhone, regionFolder }) => {
       const { createRegionMap } = await import("./regionmap.js"), { loadRegions } = await import("./regions.js"), { downloadJson } = await import("./data.js"), { loadCountryIndex, describeCountries } = await import("./countries.js"), pause = (milliseconds) => new Promise((resolve) => setTimeout(resolve, milliseconds));
       let view = steps[0].view, started = performance.now(); const mapView = { box: () => view.box, map: { getZoom: () => view.zoom } }, answers = [];
       const getRegions = async () => { const manifest = await downloadJson("manifest.json"), index = await loadCountryIndex(manifest); const regions = await loadRegions(describeCountries(index, Object.keys(index.countries), manifest, true), manifest); return globalThis.otherMark ? { ...regions, mark: globalThis.otherMark } : regions; };
-      const map = globalThis.map = await createRegionMap({ mapView, isPhone, getRegions, onChange() {} }); await map.tiles.bring(places);
+      const map = globalThis.map = await createRegionMap({ folder: regionFolder, mapView, isPhone, getRegions, onChange() {} }); await map.tiles.bring(places);
       const usageNow = () => Promise.race([map.usageOfKept(), pause(2000).then(() => ({ count: 0, lists: 0, bytes: 0 }))]);
       for (const { view: next, weights = {}, watch, clear, wait } of steps) {
         if (answers.length) started = performance.now(); view = next; const jobs = new Map();
@@ -42,7 +44,7 @@ const GERMANY = { zoom: 5.6, box: { south: 46.5, north: 55.5, west: 3, east: 18 
         answers.push({ seconds, chunks, digest, cleared, isSearching: map.isSearchReady(), failure: map.state.failure || (isLate() ? "too late" : ""), usage: await usageNow() });
       }
       return answers;
-    }, { places, steps, isPhone });
+    }, { places, steps, isPhone, regionFolder });
     await page.close(); const last = answers[answers.length - 1]; return { ...last, answers, errors, searchFiles: files.filter((name) => /^regionsearch|^regionhelper/.test(name)).length, timetables: files.filter((name) => /^regions-\d/.test(name)).length };
   };
   const brief = ({ seconds, chunks, usage, searchFiles, timetables, failure, errors }) => ({ seconds, chunks, usage, searchFiles, timetables, ...(failure ? { failure } : {}), ...(errors && errors.length ? { errors } : {}) });

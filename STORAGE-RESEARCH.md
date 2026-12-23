@@ -145,3 +145,26 @@ Not built: the limit already holds about 57 places on a laptop and 19 on a phone
 Counted at the server for Berlin with part of Germany in view (region map alone; without the map background, libraries other than h3-js and the page's own surface): 17.1 MB, no file sent twice; the second visit sends nothing. 11.6 MB are timetables, 3.8 MB tiles in view, 0.95 MB the list of which tiles there are.
 
 It would have been 19.3 MB: `stations-map.bin` held 546,432 plain numbers, 2.19 MB, and no search can start before it is there. 98% of the numbers are the one before plus 1. Written as steps the file has 31 KB and gives the same numbers; reading it took 66 milliseconds in Node. At 10 Mbit/s that is about 1.7 seconds of download less (calculated, not measured). The reader still takes the older files.
+
+## Long lists kept in the browser
+
+Above 12 places (6 on phones) the page holds only sums: 24 numbers per tile over all places, and per place the few tiles without a connection. These are kept per list (`web/keptlists.js`). With whole weights the sums are whole numbers, so they can be stored exactly as the difference to what the hour before and the tile before let expect. Tried on all of Germany as seen from far away, 14 countries, 47 places (118,007 tiles, 11.3 MB; the four bytes of the numbers apart, then deflate):
+
+| As they are | Bytes apart | Difference to the hour before | To the tile before | To both |
+|---|---|---|---|---|
+| 6.7 MB | 4.8 | 4.1 | 4.2 | **3.7** |
+
+Weights that are no whole numbers (the page offers steps of a half) are kept as they are, only with the bytes apart: larger, equally exact.
+
+Seconds until the view is complete (19 countries, the 49 sections of the ready-made list on 47 tiles, region map without drawing, files on the same machine, 4 cores, Chromium, one run each; the slowing down applies to the page's thread and perhaps not to the workers):
+
+| | Worked out anew | With what is kept |
+|---|---|---|
+| Germany, laptop size | 18.0 | 0.4 |
+| One place taken out, next visit | 18.8 | 3.1 |
+| Another weight for one place, next visit | 18.1 | 3.0 |
+| One place taken out, same visit | 14.8 | 1.2 |
+
+The last line needed no storage: the page forgot a place that was taken out of a list of more than 40 at once and then had to work out all others again. It now stays until it is subtracted. The highest memory of the page's process in that run was 1,264 instead of 1,315 MB.
+
+2.8 million sums and all gaps were equal to a new calculation, bit for bit. With weights such as 0.3 the last digits can differ after a place is taken out, because adding and subtracting rounds. Not tested: Firefox, Safari, a real phone.
