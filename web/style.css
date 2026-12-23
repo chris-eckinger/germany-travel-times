@@ -163,7 +163,14 @@ h2 { margin: 0; font-size: 13px; font-weight: 600; }
 @media (prefers-reduced-motion: reduce) { #progressBar.unknown #progressFill { animation: none; width: 100% !important; opacity: 0.5; } #progressFill, #panelArrow { transition: none !important; } }
 #prepareLabel { display: block; margin: 6px 0; }
 #prepareLabel input { vertical-align: -2px; }
+/* Trial "panel": the map stays in view above the open panel. */
+@media (max-width: 700px) { .lowPanel #panel { max-height: 44%; } .lowPanel #placesList { max-height: 160px; } }
 /* Trial "everywhere": what the timetables hold, country by country. */
 #coverage summary { cursor: pointer; padding: 6px 0; }
 #coverage p { margin: 6px 0; }
 #coverage ul { margin: 4px 0; padding-left: 16px; }
+/* Trial "card". */
+.daypartTimes { display: flex; flex-wrap: wrap; gap: 0 12px; }
+.daypartTimes + br { display: none; }
+.daypartTime { white-space: nowrap; }
+.daypartTime b { font-weight: 600; }

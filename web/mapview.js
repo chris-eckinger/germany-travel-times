@@ -83,7 +83,9 @@ export function createMapView(container, handlers) {
   map.on("click", (event) => handlers.onSelect(event.lngLat.lat, event.lngLat.lng));
   map.on("mousemove", (event) => { if (!event.originalEvent || event.originalEvent.pointerType !== "touch") handlers.onPoint(event.lngLat.lat, event.lngLat.lng, event.point.x, event.point.y); });
   map.on("mouseout", () => handlers.onPointLeft());
-  map.on("movestart", () => handlers.onPointLeft());
+  // Whether the page itself brought the map to a point (showPoint) and the visitor has not moved it since: by hand, wheel, key or button.
+  let broughtByPage = false;
+  map.on("movestart", (event) => { if (event.originalEvent) broughtByPage = false; handlers.onPointLeft(); });
   map.on("moveend", () => handlers.onMoved());
   map.on("move", () => handlers.onMoving());
 
@@ -276,7 +278,8 @@ export function createMapView(container, handlers) {
         marker.getElement().classList.toggle("placeMarkerWaiting", !near);
       });
     },
-    showPoint(latitude, longitude) { map.easeTo({ center: [longitude, latitude], zoom: Math.max(map.getZoom(), settings.selectionZoom), duration: 600 }); },
+    isWhereThePageBroughtIt: () => broughtByPage,
+    showPoint(latitude, longitude) { broughtByPage = true; map.easeTo({ center: [longitude, latitude], zoom: Math.max(map.getZoom(), settings.selectionZoom), duration: 600 }); },
     centre() { const centre = map.getCenter(); return { latitude: centre.lat, longitude: centre.lng }; },
   };
 }
