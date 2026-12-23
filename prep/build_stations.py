@@ -31,7 +31,7 @@ KIND_BITS = {"weekday": 1, "friday": 2, "saturday": 4, "sunday": 8}
 database_file, temporary_folder, output_folder = sys.argv[1:4]
 started = time.time()
 connection = duckdb.connect(database_file)
-connection.execute("PRAGMA memory_limit='5GB'")
+connection.execute(f"PRAGMA memory_limit='{os.environ.get('PREP_MEMORY', '5GB')}'")
 connection.execute("PRAGMA threads=2")
 connection.execute(f"PRAGMA temp_directory='{temporary_folder}'")
 

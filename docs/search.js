@@ -1,6 +1,6 @@
 // Finding a place by its name: the address search of Photon, and the site's own station names when Photon does not answer.
-import { settings } from "./settings.js?v=0bab366ea3";
-import { fetchDataFile, readContainerDirectory, unpackStream } from "./data.js?v=0bab366ea3";
+import { settings } from "./settings.js?v=07e4f6147a";
+import { fetchDataFile, readContainerDirectory, unpackStream } from "./data.js?v=07e4f6147a";
 
 const earlierAnswers = new Map();          // question -> results, so that no question is sent twice
 let lastRequestAt = -Infinity, runningRequest = null, photonFailedAt = -Infinity;
@@ -99,15 +99,21 @@ export function searchStations(stations, question, isInGermany) {
 
 // One search. Returns { source: "photon" or "stations", results }, or null when a newer search has replaced this one.
 // area: { countryCodes, box }: where to search. loadNames(): the station names.
-export async function search(question, mapCentre, loadNames, isInGermany, area) {
+// prepare(results): loads what isInGermany needs to judge these results.
+export async function search(question, mapCentre, loadNames, isInGermany, area, prepare) {
   const ticket = (runningRequest = {});
   let results = null;
   if (performance.now() - photonFailedAt > settings.searchRetryAfterFailureMilliseconds) {
     try { results = await askPhoton(question, mapCentre, () => ticket === runningRequest, area); } catch (error) { photonFailedAt = performance.now(); }
   }
   if (ticket !== runningRequest) return null;
-  if (results) return { source: "photon", results: results.filter((result) => isInGermany(result.latitude, result.longitude)) };
+  if (results) {
+    await prepare(results);
+    if (ticket !== runningRequest) return null;
+    return { source: "photon", results: results.filter((result) => isInGermany(result.latitude, result.longitude)) };
+  }
   const stations = await loadNames();
+  await prepare(searchStations(stations, question, () => true));
   if (ticket !== runningRequest) return null;
   return { source: "stations", results: searchStations(stations, question, isInGermany) };
 }

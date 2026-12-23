@@ -19,7 +19,7 @@ def mode_sql(country):
                     WHEN r.route_type::INTEGER = 2 OR r.route_type::INTEGER BETWEEN 100 AND 199 THEN {TRAIN} ELSE {BUS} END"""
 
 
-SUBURBAN_COUNTRIES = {"germany", "italy"}          # Italy: only Milan names its lines so; in the Dutch feed "S48" is an ordinary local train
+SUBURBAN_COUNTRIES = {"germany", "switzerland", "italy"}    # Italy: only Milan names its lines so; in the Dutch feed "S48" is an ordinary local train
 
 
 def row_of(platforms, trains):
