@@ -97,6 +97,7 @@ export const settings = {
   keptSumReferenceCount: 12,                         // how many tiles back the packing looks for a similar one; more is smaller and slower
   millisecondsBeforeSumsAreKept: 1500,
   storageWorkers: 3,                                 // workers that pack and unpack kept results side by side; never more than the cores less one
+  storageWorkerIdleMillisecondsBeforeRelease: 4000,
   singleResultsWaitingAtMost: 12,                    // single results wait to be packed while calculations run; beyond this many, one is packed at a time all the same
   placesNamedPerTile: 6,                             // with more places, a tile names only the nearest and the farthest three
   prestoredListsFile: "lists.json",
