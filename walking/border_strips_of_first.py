@@ -16,11 +16,11 @@ import shapely
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [HERE, os.path.join(HERE, "..", "prep")]
-from border_strip import CELL, COAST_METRES, KILOMETRES, LIMIT_BYTES, points_of, points_of_ways
+from border_strip import CELL, COAST_METRES, KILOMETRES, points_of, points_of_ways
 from container import read_container, write_container
 from country_outlines import mark_countries
 
-STOP_KILOMETRES = 15
+STOP_KILOMETRES, LIMIT_BYTES = 15, 99_000_000          # GitHub takes files up to 100 MB
 folder, land, output = sys.argv[1:4]
 os.makedirs(output, exist_ok=True)
 nodes = np.memmap(f"{folder}/node_latitude_longitude.bin", "<i4", "r").reshape(-1, 2)
@@ -85,5 +85,5 @@ for entry in sys.argv[4:]:
             streams[f"{what}_{part}"] = data
     size = write_container(f"{output}/{name}.bin", "border-strip", streams, True)
     print(f"{name}: {len(stops):,} stops inside, {len(chosen):,} nodes, {len(source):,} edges, {size:,} bytes", flush=True)
-    assert size <= LIMIT_BYTES, f"{name}: larger than 90 MB"
+    assert size <= LIMIT_BYTES, f"{name}: larger than 99 MB"
     del number, slots, source, target, metres, streams

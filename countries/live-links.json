@@ -1,0 +1,227 @@
+{
+ "belgium-france": {
+  "stations in common": 110,
+  "joined trips weekday": 43,
+  "joined trips saturday": 36,
+  "footpaths": 246,
+  "walks from tiles": 89739,
+  "ticket walks coarse": 18178,
+  "ticket walks fine": 51194
+ },
+ "czechia-slovakia": {
+  "stations in common": 95,
+  "joined trips weekday": 72,
+  "joined trips saturday": 81,
+  "footpaths": 14,
+  "walks from tiles": 19888,
+  "ticket walks coarse": 0,
+  "ticket walks fine": 0
+ },
+ "denmark-norway": {
+  "stations in common": 58,
+  "joined trips weekday": 70,
+  "joined trips saturday": 45,
+  "footpaths": 0,
+  "walks from tiles": 0,
+  "ticket walks coarse": 0,
+  "ticket walks fine": 0
+ },
+ "denmark-sweden": {
+  "stations in common": 74,
+  "joined trips weekday": 84,
+  "joined trips saturday": 54,
+  "footpaths": 22,
+  "walks from tiles": 313,
+  "ticket walks coarse": 0,
+  "ticket walks fine": 0
+ },
+ "estonia-latvia": {
+  "stations in common": 25,
+  "joined trips weekday": 0,
+  "joined trips saturday": 0,
+  "footpaths": 12,
+  "walks from tiles": 11893,
+  "ticket walks coarse": 0,
+  "ticket walks fine": 0
+ },
+ "finland-estonia": {
+  "stations in common": 0,
+  "joined trips weekday": 0,
+  "joined trips saturday": 0,
+  "footpaths": 58,
+  "walks from tiles": 26,
+  "ticket walks coarse": 0,
+  "ticket walks fine": 0
+ },
+ "france-spain": {
+  "stations in common": 24,
+  "joined trips weekday": 0,
+  "joined trips saturday": 0,
+  "footpaths": 60,
+  "walks from tiles": 37975,
+  "ticket walks coarse": 0,
+  "ticket walks fine": 0
+ },
+ "germany-belgium": {
+  "stations in common": 175,
+  "joined trips weekday": 73,
+  "joined trips saturday": 67,
+  "footpaths": 416,
+  "walks from tiles": 16279,
+  "ticket walks coarse": 121646,
+  "ticket walks fine": 587110
+ },
+ "germany-czechia": {
+  "stations in common": 928,
+  "joined trips weekday": 241,
+  "joined trips saturday": 220,
+  "footpaths": 330,
+  "walks from tiles": 33791,
+  "ticket walks coarse": 312587,
+  "ticket walks fine": 992634
+ },
+ "germany-denmark": {
+  "stations in common": 44,
+  "joined trips weekday": 6,
+  "joined trips saturday": 4,
+  "footpaths": 126,
+  "walks from tiles": 3734,
+  "ticket walks coarse": 69266,
+  "ticket walks fine": 211600
+ },
+ "germany-france": {
+  "stations in common": 178,
+  "joined trips weekday": 38,
+  "joined trips saturday": 28,
+  "footpaths": 296,
+  "walks from tiles": 41560,
+  "ticket walks coarse": 37607,
+  "ticket walks fine": 142929
+ },
+ "germany-luxembourg": {
+  "stations in common": 90,
+  "joined trips weekday": 46,
+  "joined trips saturday": 46,
+  "footpaths": 118,
+  "walks from tiles": 11450,
+  "ticket walks coarse": 7,
+  "ticket walks fine": 19
+ },
+ "germany-netherlands": {
+  "stations in common": 339,
+  "joined trips weekday": 161,
+  "joined trips saturday": 131,
+  "footpaths": 222,
+  "walks from tiles": 62636,
+  "ticket walks coarse": 221367,
+  "ticket walks fine": 1216087
+ },
+ "germany-norway": {
+  "stations in common": 46,
+  "joined trips weekday": 1,
+  "joined trips saturday": 0,
+  "footpaths": 4,
+  "walks from tiles": 0,
+  "ticket walks coarse": 0,
+  "ticket walks fine": 0
+ },
+ "germany-slovakia": {
+  "stations in common": 61,
+  "joined trips weekday": 0,
+  "joined trips saturday": 0,
+  "footpaths": 26,
+  "walks from tiles": 0,
+  "ticket walks coarse": 0,
+  "ticket walks fine": 0
+ },
+ "germany-slovenia": {
+  "stations in common": 11,
+  "joined trips weekday": 0,
+  "joined trips saturday": 0,
+  "footpaths": 4,
+  "walks from tiles": 1645,
+  "ticket walks coarse": 0,
+  "ticket walks fine": 0
+ },
+ "germany-south-tyrol-trentino": {
+  "stations in common": 16,
+  "joined trips weekday": 14,
+  "joined trips saturday": 16,
+  "footpaths": 40,
+  "walks from tiles": 2375,
+  "ticket walks coarse": 0,
+  "ticket walks fine": 0
+ },
+ "germany-sweden": {
+  "stations in common": 62,
+  "joined trips weekday": 7,
+  "joined trips saturday": 13,
+  "footpaths": 32,
+  "walks from tiles": 1040,
+  "ticket walks coarse": 0,
+  "ticket walks fine": 0
+ },
+ "ireland-great-britain": {
+  "stations in common": 5,
+  "joined trips weekday": 0,
+  "joined trips saturday": 0,
+  "footpaths": 28,
+  "walks from tiles": 123,
+  "ticket walks coarse": 0,
+  "ticket walks fine": 0
+ },
+ "latvia-lithuania": {
+  "stations in common": 2,
+  "joined trips weekday": 0,
+  "joined trips saturday": 0,
+  "footpaths": 16,
+  "walks from tiles": 70454,
+  "ticket walks coarse": 0,
+  "ticket walks fine": 0
+ },
+ "luxembourg-belgium": {
+  "stations in common": 125,
+  "joined trips weekday": 20,
+  "joined trips saturday": 9,
+  "footpaths": 220,
+  "walks from tiles": 12763,
+  "ticket walks coarse": 101022,
+  "ticket walks fine": 435471
+ },
+ "luxembourg-france": {
+  "stations in common": 81,
+  "joined trips weekday": 12,
+  "joined trips saturday": 2,
+  "footpaths": 406,
+  "walks from tiles": 10572,
+  "ticket walks coarse": 17669,
+  "ticket walks fine": 63683
+ },
+ "netherlands-belgium": {
+  "stations in common": 167,
+  "joined trips weekday": 39,
+  "joined trips saturday": 29,
+  "footpaths": 68,
+  "walks from tiles": 41048,
+  "ticket walks coarse": 111936,
+  "ticket walks fine": 510097
+ },
+ "netherlands-france": {
+  "stations in common": 31,
+  "joined trips weekday": 7,
+  "joined trips saturday": 8,
+  "footpaths": 16,
+  "walks from tiles": 11480,
+  "ticket walks coarse": 1151,
+  "ticket walks fine": 5517
+ },
+ "sweden-norway": {
+  "stations in common": 202,
+  "joined trips weekday": 23,
+  "joined trips saturday": 18,
+  "footpaths": 8,
+  "walks from tiles": 321537,
+  "ticket walks coarse": 0,
+  "ticket walks fine": 0
+ }
+}

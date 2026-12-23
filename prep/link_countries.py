@@ -900,7 +900,9 @@ for own, other, country, code_of, code_of_other in ((FIRST, SECOND, second, lamb
                 continue
             # A file may place a stop wrongly: Hamburg Airport stands in Norderstedt in the Swedish one. Where the country has a stop of that name
             # elsewhere and none within SAME_NAME_METRES, the position is not trusted.
-            alike = [at for at in at_home.tolist() if contained(own.names[station], other.names[at])]
+            # (A bus stop is trusted when a stop beside it bears the name of the same place: Aalborg's coach station, though the university has a bus terminal too.)
+            beside = {word for at in at_home[np.isfinite(seconds)].tolist() for word in words(other.names[at])}
+            alike = [] if not own.train[station] and beside & set(words(own.names[station])) else [at for at in at_home.tolist() if contained(own.names[station], other.names[at])]
             if alike:
                 metres = 111195 * np.hypot(other.latitude[alike] - own.latitude[station], (other.longitude[alike] - own.longitude[station]) * np.cos(np.radians(own.latitude[station])))
                 if metres.min() > SAME_NAME_METRES:
