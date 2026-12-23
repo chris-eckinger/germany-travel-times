@@ -39,6 +39,12 @@ async function run(name) {
   check("the value is near that of before", Math.abs(now - minutes) < 15, { before: minutes, now }); await root.evaluate(() => germanyTravelTimes.map.jumpTo({ center: [12, 51.5], zoom: 6 })); await root.waitForTimeout(3000); await root.screenshot({ path: path.join(__dirname, "screenshots", `update-${name}.png`) });
   const hasTicket = await root.evaluate(() => Boolean(document.querySelector('#ticketSwitch button[data-value="deutschlandticket"]')));
 
+  // The same visitor comes back twice: everything is there again, and nothing is searched or calculated anew
+  const shownNow = async (page) => ({ ...(await stateOf(page)), value: await value(page, HAMBURG) }); await root.waitForTimeout(4000); const early = await shownNow(root); let place = root;
+  for (const number of [2, 3]) { await place.waitForTimeout(3000); if (place !== root) await place.close(); place = await visit(`?visit${number}`, null, context); await done(place); const again = await shownNow(place), searches = await place.evaluate(() => germanyTravelTimes.regionMap.state.searchSeconds.length); check(`visit ${number} needs no new search and shows the same`, searches === 0 && JSON.stringify(again) === JSON.stringify(early), { searches, value: again.value }); }
+  await place.close();
+  const old = await visit("trial/#list=esn-east&day=sunday"); await old.waitForURL((address) => address.pathname === "/site/"); await done(old); check("an old link to trial/ leads to the root with its view", (await stateOf(old)).places.split(",").length === 8); await old.close();
+
   const link = await visit("#list=esn-east&direction=to&day=sunday"); await ready(link); await done(link); const linked = await stateOf(link); check("a link with a list opens with its view", linked.places.split(",").length === 8 && linked.direction === "to" && linked.day === "sunday" && !link.url().includes("classic"), linked.day);
   const ticketLink = await visit("#list=esn-east&ticket=deutschlandticket&direction=to"); if (!hasTicket) await ticketLink.waitForURL(/classic\//); await ready(ticketLink); await ticketLink.waitForFunction(() => germanyTravelTimes.state.places.length === 8, null, { timeout: 60000 }); await done(ticketLink); const ticketed = await stateOf(ticketLink);
   check(hasTicket ? "a link with D-Ticket stays on the new page and is calculated" : "a link with D-Ticket goes to classic/", ticketed.ticket === "deutschlandticket" && ticketed.direction === "to" && ticketLink.url().includes("classic/") !== hasTicket, ticketLink.url().slice(home.length - 6));

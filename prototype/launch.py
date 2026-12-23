@@ -11,6 +11,7 @@ trial/ leads to the root; its other files stay until the next publish, for those
 Every later update of the new page (prototype/update_page.sh does all of it):
     launch.py --update <published folder> <folder of pack_trial.py> <target folder>
     launch.py --return <published folder> <earlier published folder> <target folder>      the way back to an earlier state of the new page
+With --without-old-trial the files of the trial before the launch go, all but trial/index.html.
 Only page/ and index.html change, and Germany's line in legal-notice.html when the German timetable is a new one (see MVV below). Scripts get names with the stamp, and the files of the version before stay for one more update, so that a page
 that is open during the switch goes on with its own. Whether the page has "D-Ticket only" is read from its settings (TICKET_PAGE)."""
 import hashlib, json, os, pathlib, re, shutil, sys
@@ -44,10 +45,11 @@ if back:                                          # the page of classic/ at the 
     write("index.html", text)
     sys.exit()
 
-def finish(allowed):
+def finish(allowed, gone=()):
     """Nothing outside page/ but the files allowed may differ from the published folder: a page that is open finds every file as before."""
     names = {path.relative_to(folder) for folder in (published, target) for path in folder.rglob("*") if path.is_file()}
     changed = sorted(str(name) for name in names if name.parts[0] not in new and not ((published / name).exists() and (target / name).exists() and os.path.samefile(published / name, target / name)))
+    changed = [name for name in changed if name not in gone]
     if not set(changed) <= allowed: sys.exit(f"Files of the published page would change or go: {[name for name in changed if name not in allowed][:10]}")
     sizes = {}
     for path in target.rglob("*"):
@@ -105,6 +107,14 @@ for path in packed.rglob("*"):
 scripts = {path.name: path.read_text().replace("travel-times-trial-", "travel-times-") for path in sorted(packed.glob("*.js"))}
 style, front = (packed / "style.css").read_text(), (packed / "index.html").read_text()
 if "germany-travel-times-v1" in "".join(scripts.values()): sys.exit("The new page uses the storage of the present one")
+# Every German timetable after this one holds lines from other files, first the MVV's own, whose licence (CC BY) asks for the credit: no update without it.
+WITHOUT_MVV, MVV = "1780ae8d1e00411e57e6db39812dbaf23004f5d4981b5ac147f1b5b93a0e0933", "Münchner Verkehrs- und Tarifverbund GmbH (MVV)"
+isNewGermany = update and json.loads((packed / "manifest.json").read_text())["stations"]["identifier"] != WITHOUT_MVV
+if isNewGermany:                                   # Germany's credits come from web/ here, where they are changed together with the timetable
+    line = r"export const GERMAN_CREDITS = [^\n]*"
+    ours = re.search(line, (pathlib.Path(__file__).resolve().parent.parent / "web/mapview.js").read_text())
+    if not ours or MVV not in ours[0]: sys.exit("web/mapview.js does not credit the MVV")
+    scripts["mapview.js"] = replaced(scripts["mapview.js"], line, lambda found: ours[0], 1)
 stamp = hashlib.sha256("".join([*scripts.values(), style, front]).encode()).hexdigest()[:10]
 own = f"-{stamp}" if update else ""                # main.js keeps its name: an open page looks for it in index.html to see whether the site has changed
 for name, text in scripts.items():
@@ -113,15 +123,17 @@ for name, text in scripts.items():
     name = name if name == "main.js" else name.replace(".js", own + ".js"); write(f"{PAGE}/{name}", text); files.append(name)
 if update: write(f"{PAGE}/files.json", json.dumps(sorted([*files, "files.json"])))
 
-# Every German timetable after this one holds bus lines from the MVV's own file, whose licence (CC BY) asks for the credit: no update without it.
-WITHOUT_MVV, MVV = "1780ae8d1e00411e57e6db39812dbaf23004f5d4981b5ac147f1b5b93a0e0933", "Münchner Verkehrs- und Tarifverbund GmbH (MVV)"
 allowed = {"index.html"}
-if update and json.loads((packed / "manifest.json").read_text())["stations"]["identifier"] != WITHOUT_MVV:
-    if MVV not in scripts["mapview.js"]: sys.exit("The German timetable is a new one, but the page does not credit the MVV: GERMAN_CREDITS in mapview.js needs the text of web/mapview.js")
+notice = next((one.split("=", 1)[1] for one in sys.argv if one.startswith("--legal-notice=")), "")
+if update and notice:                              # this text instead of the published one; the mark of its style sheet stays
+    mark = re.search(r'"notice\.css\?v=[0-9a-f]+"', (published / "legal-notice.html").read_text())
+    if not mark: sys.exit("The legal notice has changed: notice.css")
+    write("legal-notice.html", replaced(pathlib.Path(notice).read_text(), r'"notice\.css"', mark[0], 1)); allowed.add("legal-notice.html")
+if isNewGermany:
     line = r"<li><b>Germany</b>[^\n]*"
     ours = re.search(line, (pathlib.Path(__file__).resolve().parent.parent / "web/legal-notice.html").read_text())
     if not ours or MVV not in ours[0]: sys.exit("web/legal-notice.html does not credit the MVV")
-    write("legal-notice.html", replaced((published / "legal-notice.html").read_text(), line, lambda found: ours[0], 1)); allowed.add("legal-notice.html")
+    write("legal-notice.html", replaced((target / "legal-notice.html").read_text(), line, lambda found: ours[0], 1)); allowed.add("legal-notice.html")
     print("new German timetable, the MVV is credited on the map and in the legal notice")
 
 ticketPage = re.search(r'TICKET_PAGE = "([^"]*)"', scripts["settings.js"])
@@ -155,7 +167,15 @@ body:has(#ticketNote:not([hidden])) #classicNote { display: none; }
 </style>
 </head>""", 1)
 write("index.html", front); print("stamp", stamp, "without" if isMissing else "with", "D-Ticket only")
-if update: finish(allowed); sys.exit()
+gone = set()
+if update and "--without-old-trial" in sys.argv:   # the files of the trial before the launch; trial/index.html goes on leading to the root
+    if "location.replace(\"../\"" not in (target / "trial/index.html").read_text(): sys.exit("trial/index.html does not lead to the root")
+    gone = {str(path.relative_to(target)) for path in (target / "trial").rglob("*") if path.is_file() and path != target / "trial/index.html"}
+    for path in [target / name for name in gone]: path.unlink()
+    for path in sorted((target / "trial").rglob("*"), reverse=True):
+        if path.is_dir(): path.rmdir()
+    print(f"{len(gone)} files of the old trial left out")
+if update: finish(allowed, gone); sys.exit()
 
 write("trial/index.html", f"""<!doctype html>
 <html lang="en">

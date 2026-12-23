@@ -2,6 +2,8 @@
 
 **Step:** 2 of 4 finished: the places view is live at https://chris-eckinger.github.io/germany-travel-times/ since 20 Dec 2026 (GitHub Pages, this branch, folder `docs/`). Step 1 finished and reviewed 20 Dec 2026.
 
+**Live since 23 December 2026, 19:02 UTC (2e0a2f2):** the new page at the root with "D-Ticket only"; the previous version at `classic/`, which Safari and iPhones get for now. Next: the common state of all countries on the branch `claude/common-rebuild` (timetables done except Finland, Estonia, Latvia and France; links come in one by one).
+
 **Done**
 - Starter unpacked, committed, pushed. Regression check passes here (`cd starter && node checks/engine_regression.mjs`).
 - Reachable from this machine: timetable feed (new version of 19 Dec), census, OpenStreetMap via the GWDG mirror, map background, the old Frankfurt repository (private; a local copy next to this one).
