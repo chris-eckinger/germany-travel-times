@@ -86,6 +86,7 @@ for step in $steps; do
         [ ! -e "$data/link-$other/link-stations.bin" ] || { graphs=$graphs,$(graph_of "$other"); stations="$stations $(built_of "$other")/stations.raw.bin"; }
       done
       python3 -I walking/merge_walk_graphs.py "$work/walk_graph" "${graphs#,}" 0.35 "$work/joint_graph"
+      python3 -I walking/add_terminals.py passages "$work/joint_graph" countries/terminals.json
       if [ ! -e "$work/walk_graph/strip_only" ]; then    # a country delivered finished keeps its own tiles and walks (walking/unpack_country.py)
       python3 -I walking/leave_out_water.py "$data/raw/openstreetmap.osm.pbf" "$work/walk_graph" "$work/land.geojson" "$work/tiles" "$work/tiles_on_land" "$data/built/stations.raw.bin" $stations
       rm -rf "$work/walk" "$work"/walk-*          # part files of an earlier, larger build must not stay behind
@@ -102,6 +103,7 @@ for step in $steps; do
         if [ -n "$lands" ]; then graph=$(walk_of "$other")/joint_graph; python3 -I walking/connect_stops.py "$work/joint_graph" "$(walk_of "$other")/joint_stations.bin" "$lands" "$graph"; fi
         walking/target/release/build_walking_tables "$graph" "$(walk_of "$other")/joint_tiles.bin" "$(walk_of "$other")/joint_stations.bin" "$(walk_of "$other")/joint" $(setting "value.get('walking_options', '')")
         python3 -I walking/link_walking.py finish $(files_of "$other")
+        python3 -I walking/add_terminals.py link "$graph" countries/terminals.json "$data/link-$other" "$(built_of "$other")/stations.raw.bin" "$data/built/stations.raw.bin"
       done
       python3 -I walking/add_timetable_walks.py "$data/tiles/footpaths.bin" "$data/built" ;;
     ticket)      # the walks to the stations the Deutschlandticket covers; after "walking" and whenever the joining changed
