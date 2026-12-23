@@ -846,7 +846,7 @@ Hamburg has the shortest limit, so most would ask Hamburg first. Asking Munich c
 
 **Checked.** From the list of trips I worked out the page's 24 hourly averages again: 11 connections (Darmstadt, Mainz, Kassel, Fulda, Stockheim, Görlitz; to and from Frankfurt), all hours within 0.7 minutes; the page rounds to whole minutes. Phone and laptop size, with four other trials, no script errors. Not on a real phone.
 
-**40 random towns, from Frankfurt:** 25 have a rhythm, 15 have none. 21 of the 25 go by the train that leaves at :43.
+**40 random towns, from Frankfurt:** 25 have a rhythm, 15 have none. In 23 of the 25 one sets out at :43, every hour or every second hour.
 
 **Three sentences that were not honest at first**
 - "Every hour at :30", though one trip leaves at 7:29. Now the earlier minute is named, so that nobody comes too late.
