@@ -1,0 +1,50 @@
+--- a/web/keptsearches.js
++++ b/web/keptsearches.js
+@@ -33,6 +33,15 @@
+   if (lengths.reduce((sum, length) => sum + (length === NONE ? 0 : length), at) !== entry.size) return null;
+   const pieces = Array.from(lengths, (length) => (length === NONE ? null : entry.slice(at, at += length)));
+   try { return { pieces, about: JSON.parse(new TextDecoder().decode(new Uint8Array(head, 4 * count))) }; } catch (error) { return null; }
++}
++
++// The pieces of what find() gave, read in one go: as Uint8Arrays instead of Blobs. WebKit (Safari, every browser on an iPhone) takes about
++// 0.2 s for each single piece it reads from the storage, and a search has hundreds. All pieces are in memory afterwards.
++export async function readAtOnce(found) {
++  if (!found || !found.pieces.some((piece) => piece instanceof Blob)) return found;
++  const whole = await new Blob(found.pieces.filter(Boolean)).arrayBuffer();
++  let at = 0;
++  return { ...found, pieces: found.pieces.map((piece) => (piece ? new Uint8Array(whole.slice(at, at += sizeOf(piece))) : null)) };
+ }
+ 
+ // version: a text that changes with everything a search depends on: timetables, walks, rules, the form of the pieces. What was kept
+--- a/web/tileworker.js
++++ b/web/tileworker.js
+@@ -15,7 +15,7 @@
+ import { createListWork } from "./listwork.js";
+ import { download, fetchDataFile, readContainerDirectory, release, unpackStream } from "./data.js";
+ import { facesOf, middles, planeOf } from "./middles.js";
+-import { openKeptSearches } from "./keptsearches.js";
++import { openKeptSearches, readAtOnce } from "./keptsearches.js";
+ import { openKeptPicture } from "./keptpicture.js";
+ import { joinSets, joinSummits, withSetWalks } from "./regionsets.js";
+ const NEVER = 0x3fffffff, DAY_SECONDS = 86400, EARTH_RADIUS_METRES = 6371008.8;
+@@ -223,7 +223,10 @@
+   postMessage({ type: "packed", place, region, bytes }, [bytes.buffer]);
+ }
+ async function unpack(packed) {
+-  const buffer = await new Response(new Blob([packed]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).arrayBuffer(), [stations, numbers] = new Uint32Array(buffer, 0, 2), bytes = new Uint8Array(buffer, 8), counts = new Uint32Array(stations), pairs = new Int32Array(numbers);
++  // Written straight into the stream: by way of a Blob WebKit takes about ten times as long.
++  const given = packed instanceof Blob ? new Uint8Array(await packed.arrayBuffer()) : packed, stream = new DecompressionStream("deflate-raw"), writer = stream.writable.getWriter();
++  writer.write(given).catch(() => {}); writer.close().catch(() => {});            // a failure shows where it is read
++  const buffer = await new Response(stream.readable).arrayBuffer(), [stations, numbers] = new Uint32Array(buffer, 0, 2), bytes = new Uint8Array(buffer, 8), counts = new Uint32Array(stations), pairs = new Int32Array(numbers);
+   release(packed);                                                   // a copy of the page's, made for this message
+   let at = 0, pair = 0;
+   // Numbers of up to 32 bits, seven a byte; the last of five bytes can go beyond the sign bit, which >>> puts right.
+@@ -303,7 +306,7 @@
+   if (type === "findPicture") { openKeptPicture(openKeptSearches({ version: event.data.version, megabytes: 0 })).read().then((found) => postMessage({ type: "picture", found }, found ? [found.colours.buffer] : [])); return; }
+   // Packing needs no engine and does not wait for its turn: behind the work of the next place, the unpacked times of several places would pile up.
+   if (type === "pack") { pack(event.data).catch((error) => postMessage({ type: "failed", text: String(error && error.message || error) })); return; }
+-  if (type === "findKept") { const { name, version } = event.data; kept = kept || openKeptSearches({ version, megabytes: 0 }); kept.find(name).then((found) => postMessage({ type: "kept", name, found })); return; }
++  if (type === "findKept") { const { name, version } = event.data; kept = kept || openKeptSearches({ version, megabytes: 0 }); kept.find(name).then(readAtOnce).catch(() => null).then((found) => postMessage({ type: "kept", name, found }, found ? found.pieces.filter(Boolean).map((piece) => piece.buffer) : [])); return; }
+   if (type === "summits") { joinSummits(index, event.data.found); return; }
+   if (type === "sets") { joinSets(index, event.data.tileSets); setsAreKnown(); return; }
+   if (type === "start") ({ index, folder } = event.data); if (type === "listRegion") for (const name of classes) blockOf(region, name, !event.data.isOwner).catch(() => {});

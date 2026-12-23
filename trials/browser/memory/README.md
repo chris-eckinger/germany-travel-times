@@ -30,7 +30,27 @@ This state lets go of the hours of the view before. Two rounds: highest memory 1
 
 *Cause:* the kept hours are unpacked again, seven regions for each region and place, 50 to 240 ms, while the calculation takes 5 to 10. The packed bytes went through a `Blob`. In WebKit that is slow while the page is busy; alone it costs 1 ms instead of 0.2. That the way leads over the page's main thread is our guess, not checked in WebKit's source.
 
-*Repair:* `unpack.patch` writes the bytes directly into the `DecompressionStream`. Until everything is there again, three places, WebKit: 25-27 s before, **5.4 and 5.7 s** after. Peak unchanged. In Chromium all values of the 84 blocks held by both states are the same, over five steps (open, Friday, back, other direction, back). Holding 40 or 80 unpacked regions instead of 16 did not help.
+*Repair:* write the bytes directly into the `DecompressionStream`. Until everything is there again, three places, WebKit: 25-27 s before, **5.4 and 5.7 s** after. Peak unchanged. In Chromium all values of the 84 blocks held by both states are the same, over five steps (open, Friday, back, other direction, back). Holding 40 or 80 unpacked regions instead of 16 did not help. Our first patch for this broke return visits, where the pieces come from the storage as Blobs, and is gone; the version of the tiles session (7f9a4a53) handles both.
+
+## Coming back on another visit (5d0cacf)
+
+In WebKit a kept search made the visit *slower*: with three places everything was done after 41 to 52 s, and after 28 to 34 s when the kept searches were deleted first. Only the first colours came sooner.
+
+*Cause:* a search is kept as 624 pieces. WebKit takes about 0.2 s to read each single one from the storage, against 0.02 s to unpack it. Reading all in one go did not help by itself, because the page then wrapped every piece in a `Blob` again.
+
+*Repair:* read once and unpack without a `Blob`: `kept-read-at-once.patch` (made for fa0cb389), `kept-read-at-once-tiles.patch` (for 29c310c8, which has the second half already; not run by us).
+
+| Return visit, WebKit, until all is done | Before | With the repair |
+|---|---|---|
+| Three places | 44-49 s | 13-20 s |
+| Three places, phone mode | 58 s | 22-24 s |
+| One place, phone mode (one run) | 30 s | 18 s |
+| **Highest memory, three places, phone mode** | **1.40 GB** | **1.90-1.96 GB** |
+| Highest memory, one place, phone mode (one run) | 1.43 GB | 1.64 GB |
+
+So it costs memory: about as much as the first visit reaches anyway (1.9-2.0 GB with three places, 1.85-1.94 with one). Values are the same as before in Chromium (129 pieces of the map) and in WebKit (122). Chromium itself: 7.4-8.5 s before, 7.0-8.9 after, no difference.
+
+**The first visit is higher here than in the tables above** (1.49-1.59 GB with one place). Not comparable directly: Paris is in view instead of Germany, and the browser is run by hand instead of by the test driver. But it lies close to the 2 GB at which some iPhones close a page.
 
 ## What the memory consists of with no place chosen (0eefa60)
 

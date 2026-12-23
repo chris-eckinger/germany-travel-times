@@ -20,6 +20,9 @@ Kept by the session "what browsers can do". Newest last.
 | 23 Dec 2026 | Tiles, memory and drawing | A region without any value in long lists: cause and a one-line repair. Two savings of memory | The repair is in; the savings had been built there already in another way |
 | 23 Dec 2026 | Walks and tiles | Whether their joined state a945bf6 has the repair; values and memory of that state | It has. Same values with 16 places; highest memory 1.58 GB with one place, 1.75 with three |
 | 23 Dec 2026 | Lead | Is an iPhone worse off with the new page than with the one before? | No: 0.3 GB less at the peak in WebKit for Linux, see `trials/browser/memory/` |
+| 23 Dec 2026 | Lead, walks and tiles, storage, timetables | Why the new page fails in WebKit | Not WebKit: our search helper mixed up two regions. Queue built, live the same evening; see `trials/browser/helper-order.md`. The storage session confirmed it on its own way |
+| 23 Dec 2026 | Lead | Does the D-Ticket package run in WebKit? Does the net for a crashed page work? | Yes, 48 of 48 runs with Chromium's values; yes. One later run in 19 did not finish, unexplained |
+| 23 Dec 2026 | Storage, tiles | Kept searches come back slowly in WebKit | Read once, unpack without Blob: 13-20 instead of 44-49 s, for up to 0.5 GB more at the peak |
 
 # Exchange with the other sessions (walks and tiles)
 
