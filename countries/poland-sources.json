@@ -56,9 +56,9 @@
   "name": "Warsaw",
   "file": "warszawa-mkuran/main",
   "url": "https://mkuran.pl/gtfs/warsaw.zip",
-  "licence": "ZTM Warszawa terms (own page)",
-  "status": "not cleared",
-  "licence_read_at": "https://www.ztm.waw.pl/pliki-do-pobrania/dane-rozkladowe/ (refuses automated access)",
+  "licence": "ZTM Warszawa terms (no named licence)",
+  "status": "cleared",
+  "licence_read_at": "https://www.ztm.waw.pl/pliki-do-pobrania/dane-rozkladowe/ (read by the owner on 23 December 2026)",
   "credit": "Data: Zarząd Transportu Miejskiego w Warszawie; GTFS: Mikołaj Kuranowski (mkuran.pl/gtfs); © OpenStreetMap contributors",
   "drop_route_types": [
    2
