@@ -863,11 +863,11 @@ Hamburg has the shortest limit, so most would ask Hamburg first. Asking Munich c
 
 ## 28. "Quickest place": one goal is enough
 
-![Three airports on average; the same with "Quickest place"; six airports in all of Germany](astro-physics/quickest_place.jpg)
+![Three airports on average; the same region with "Quickest place" and the lines between the areas; six airports in all of Germany](astro-physics/quickest_place.jpg)
 
 **In the sky.** Where does our supercluster of galaxies end? Astronomers do not look for a gap. They follow the flow: every point belongs to the goal towards which it moves, as rain belongs to a river. So space falls into basins. The newest map ([Valade and others 2024](https://arxiv.org/abs/2409.17261), read) repeats this with 1,000 possible flows and counts how often a point ends at the same goal. For our own galaxy the answer is not firm: about 58% one basin, 39% the other.
 
-**Here.** The switch "On average / Longest trip" gets a third position, **"Quickest place"**: each tile shows the time of the place that is quickest from there. Trial: `#trials=1&nearest=on`, with two places or more.
+**Here.** The switch "On average / Longest trip" gets a third position, **"Quickest place"**: each tile shows the time of the place that is quickest from there. **Dark lines part the areas of the places**, like the watersheds on a map of rivers. Trial: `#trials=1&nearest=on`, with two places or more.
 
 **What for.** Average and longest trip both suppose that every place is needed. Often one is enough:
 - Which airport? (left picture: on average no area is good; middle: each airport has its own)
@@ -885,10 +885,11 @@ Hamburg has the shortest limit, so most would ask Hamburg first. Asking Munich c
 
 So yes: much firmer than in the sky. Only a narrow strip between two basins changes with the hour. The card lists all places, quickest first, so that a narrow lead can be seen there.
 
-**Checked.** Laptop and phone size, both directions, three and six airports, alone and with eleven other trials, comparison with a spot: no script errors; at the tapped spots the value is the smallest of the times listed. No new search, no download. Not on a real phone.
+**Checked.** Laptop and phone size, both directions, three and six airports, alone and with eleven other trials, comparison with a spot: no script errors; at the tapped spots the value is the smallest of the times listed. No new search, no download. The lines cost 14 to 50 ms each time the map is painted (one of 18 paintings: 299 ms), on this computer, not on a phone.
 
 **Where it breaks down.**
-- The map says how far, not **which** place. For that one has to tap. A line along the border of the basins would answer it; not built.
+- The lines say where the area of a place ends, not whose area it is. One sees it by the short times in its middle, or taps. On a phone the sentence that explains the lines is not shown, as with the other explanations of the legend.
+- The line looks firm where the lead is one minute. Close to a line the answer is a tie; the card shows it.
 - An airport is only as good as its flights. The map knows nothing of them.
 - Weights do not count, as with "Longest trip".
 - A third position makes the switch fuller, for everybody with two places or more.
