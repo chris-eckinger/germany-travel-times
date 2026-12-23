@@ -31,6 +31,7 @@ Working note, 23 December 2026. `SPEC.md` ranks above it. Nothing here is on the
 | 24 | **Playing together without a conductor:** do the parallel helpers finish together? (section 22) | inspiration, became a measure | the last helper ends 0.02 to 0.22 s after the first, in 8 maps | nothing to build |
 | 25 | **The queue:** is the first place served first? (section 23) | inspiration, found a fault | nobody is overtaken; but the legend says "To your places" 0.8 to 2.4 s before every region holds all places | ready as a patch, 3 lines |
 | 26 | **Did anything change?** What a press on "Sunday" leaves to be seen (section 24) | inspiration, became a measure | 22 to 42% of the tiles get another shade, nearly all slower | nothing to build; supports the outline from before |
+| 27 | **The long rest:** the bar stands still at 0% while a long list is prepared (section 25) | inspiration, found a fault | still for 27 of 58 s (46 places, laptop), 40 of 73 s (phone) | moving bar ready as a patch, one line |
 | 5 | **Fewer, larger beats** (conductor) | inspiration | no difference | dropped |
 
 All times: cloud computer with 4 cores, browser without a window, files from the same computer. So no real network, no phone, no visitors. How something *feels* was not measured anywhere here.
@@ -649,6 +650,28 @@ Eleven questions take as long as before (21 to 64 instead of 39 to 69 ms); Frank
 - **What cannot be seen easily** is where and by how much; the changed tiles lie along the edges of the shades. The outline from before (`ideas/games-film.md`, section 25) and holding to see before (`ideas/astro-physics.md`, section 20) are made for that. This is one more reason for them, no idea of its own.
 
 **Where it breaks down.** Small tiles count as much as large ones, so towns weigh more than on the screen. Only one direction, and no Friday or Saturday. Whether people notice it was not tested.
+
+## 25. The long rest: a bar that stands still at 0% (a fault; one line repairs it)
+
+**Waiting.** Reminding people of the time can make a long wait feel longer ([Hong and others 2013](https://doi.org/10.25300/misq/2013/37.2.04), abstract, two studies). But in a larger experiment (1,025 people) saying how long it takes made it feel shorter, because it lowered the uncertainty ([Lee and others 2017](https://doi.org/10.17705/1jais.00452), abstract). Waits at the beginning feel longer than later ones ([Dabholkar and Sheng 2008](https://doi.org/10.1080/02642060802120166), abstract).
+
+**Question here.** Lists worked out one place after another say how long it still takes. Long lists worked out together do not, although they wait longest. Could the page say it?
+
+**Measured** (`measure/left.mjs`, very quick line, one run each): not honestly from the bar. With 46 places on a laptop the bar shows 0% for about half of the time and then runs quickly. An estimate from it would say 113 s where 17 were left. Dropped.
+
+**The fault found on the way.** While the page prepares the places, the bar stands still at 0%. It looks stuck, in the longest wait of the whole page.
+
+**The repair** (`patches/moving-bar.patch`, one line in `main.js`): as long as nothing is counted, the page's own moving bar for "not known yet" runs. It claims nothing that is not true. With "reduced motion" switched on in the system it is a pale full bar instead, as elsewhere on the page.
+
+| Longest time the bar stands still (`measure/stillbar.mjs`) | Before | After |
+|---|---|---|
+| 46 places, laptop size | 27.2 s of 58 | 3.7 s |
+| 12 places, phone size | 11.4 s of 21 | 1.4 s |
+| 46 places, phone size | 40.0 s of 73 | 5.0 s |
+
+Before: state fa0cb389. After: 1757ce92 with the five patches of this folder; the total times differ by chance and by the state, the repair makes nothing quicker.
+
+**Not touched:** a single place shows a bar standing at 50% for its few seconds. The share of finished preparation would be better still than a moving bar, but the search does not report it today. Not tested on real devices or with people.
 
 ## Reading map
 
