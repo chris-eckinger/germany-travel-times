@@ -150,6 +150,8 @@ export const settings = {
   // Other countries: one without a place of the visitor has the large tiles only (about 800 m apart), until one of its tiles
   // is this wide in view and the map has rested this long; then it gets the small ones for the rest of the visit.
   largeTilePixelsThatAskForSmall: 12, millisecondsBeforeSmallTiles: 500,
+  // Trial "window": in so many regions, those with the shortest coarse tiles, every tile is looked at for the best time.
+  regionsLookedAtForBest: 4,
   // How often an open page looks whether the last day of a country has passed (countries.json: shown_until).
   millisecondsBetweenExpiryLooks: 600000,
   extraEngineIdleMillisecondsBeforeRelease: 15000,   // the engines beyond the first give their memory back soon
@@ -182,7 +184,9 @@ export const TICKET_MODES = [{ key: "all", label: "All connections" }, { key: "d
 // key is the part of the address (&strength=80), default the option that is the page's own setting. The code the trial
 // changes asks trialChoice(key). restarts: true for one that the page has to start again for.
 // look: what to look for, one short sentence.
-export const TRIALS = [];
+export const TRIALS = [
+  { key: "window", label: "Colours from the shortest time", options: [{ key: "off", label: "Off" }, { key: "on", label: "On" }], default: "off", look: "With two or more places, a second view under “Show”." },
+];
 export const ACROSS_PLACES = [{ key: "average", label: "On average" }, { key: "longest", label: "Longest trip" }];
 export const DIRECTIONS = [{ key: "from", label: "← from the places" }, { key: "to", label: "→ to the places" }];
 

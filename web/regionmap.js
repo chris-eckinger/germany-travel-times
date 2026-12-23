@@ -360,7 +360,31 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
     for (const region of wantedRegions) if (index.regions[region][coarsest]) yield [region, coarsest];
     for (const region of wantedRegions) for (const name of finer) if (index.regions[region][name]) yield [region, name];
     for (const tile of watchedTiles) if (tile >= 0 && shapeAt(regionOf(tile))) yield [regionOf(tile), classOf(tile)];
+    if (isLong() && !lead) yield* chunksForBest();
   }
+  // ---- the shortest time anywhere -----------------------------------------------------------------------------------------
+  // seekBest(box): the shortest value of all tiles in this box, wherever the map is: first the coarsest tiles of all its regions, then
+  // every tile of the few regions that are shortest there. best(): that value, or null until it is known; then it stays the same until
+  // the places, hours or view change. What a region had is written down, so that its tiles can go again when memory is short.
+  let bestBox = null, bestFound = { mark: "", smallest: new Map(), stage: 0 };
+  function missingForBest() {                                // the chunks still to be looked at; [] when the best is known
+    if (!bestBox || !target.size) return [];
+    const mark = [viewName, shown.mark, markOfTarget(), Object.values(bestBox).join()].join("\n"); if (bestFound.mark !== mark) bestFound = { mark, smallest: new Map(), stage: 0 };
+    const { smallest } = bestFound, regions = regionsIn(bestBox).filter((region) => index.regions[region].a);
+    const lacks = (list) => list.filter(([region, name]) => {
+      if (smallest.has(region + name)) return false;
+      const held = chunks.get(region), chunk = held && held[name]; if (!isUpToDate(chunk) || !valuesOf(chunk)) return true;
+      smallest.set(region + name, chunk.smallest); return false;
+    });
+    const coarse = lacks(regions.map((region) => [region, "a"])); if (coarse.length) return coarse;
+    const nearBest = regions.sort((one, other) => smallest.get(one + "a") - smallest.get(other + "a")).slice(0, settings.regionsLookedAtForBest);
+    const fine = lacks(nearBest.flatMap((region) => ["b", "c"].filter((name) => index.regions[region][name]).map((name) => [region, name]))), stage = fine.length ? 1 : 2;
+    if (stage > bestFound.stage) { bestFound.stage = stage; setTimeout(() => { if (stage === 2) onChange("values"); else if (isLong()) look(); else goOnQuietly(); }, 0); }
+    return fine;
+  }
+  function* chunksForBest() { yield* missingForBest(); }
+  function seekBest(next) { if (JSON.stringify(next) === JSON.stringify(bestBox)) return; bestBox = next; if (!next) return; if (isLong()) { state.isDone = false; look(); } else goOnQuietly(); }
+  function best() { return !bestBox || !target.size || missingForBest().length ? null : Math.min(...bestFound.smallest.values()); }
   function look() {
     if (!workers.length || lookingUp) return;
     if (lead) ({ box, level } = lead); else { box = mapView.box(settings.paintedMarginShare, heading); level = levelOfZoom(heading ? heading.zoom : mapView.map.getZoom()); }
@@ -448,7 +472,8 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
       const now = performance.now(), most = 2 * workers.length;
       // With a pointer every tile in view tells the times of all places: those that came back with only their values get them again.
       if (!isPhone && target.size && !askFor(neededChunks(), now, most, false, true)) return;
-      if (bytes < limits.quietMegabytes * 1e6) askFor(quietChunks(), now - 1, most, true);
+      const lacking = missingForBest(); if (lacking.length) askFor(lacking, now - 1, most, true);
+      else if (bytes < limits.quietMegabytes * 1e6) askFor(quietChunks(), now - 1, most, true);
       for (const [region, name] of neededChunks()) chunkOf(region, name).seenAt = now;                 // the surroundings, asked for a moment "earlier", are made small first
       forgetFarChunks(now - 0.5);
     }, lead ? 0 : 30);
@@ -665,7 +690,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
   return {
     index, folder, tiles, state, chunks, isApartAt,
     stationOfPlace: (key) => { const one = searches.get(key), first = one && one.access ? one.access.stations[0] : undefined; return first === undefined || !stationNames ? -1 : stationNames[first]; },
-    hasApart: () => [...everyChunk()].some((chunk) => chunk.colours && chunk.hasApart), want, moved, moving, isMoving: () => track.length > 0, isOverEdge: () => Boolean(drawn) && !contains(drawn.box, mapView.box(0)), headsFor, look, setShown, paint, range, valueAt, valuesOf, isComplete,
+    hasApart: () => [...everyChunk()].some((chunk) => chunk.colours && chunk.hasApart), want, moved, moving, isMoving: () => track.length > 0, isOverEdge: () => Boolean(drawn) && !contains(drawn.box, mapView.box(0)), headsFor, look, setShown, seekBest, best, paint, range, valueAt, valuesOf, isComplete,
     // The tiles whose own values are needed wherever the map is: the chosen one, the one of a comparison.
     watch(wanted) { const next = wanted.filter((tile) => tile >= 0); if (next.join() === watchedTiles.join()) return; watchedTiles = next; state.isDone = false; look(); },
     // Whether the map shows this tile with the time of another one of its group, as it does zoomed out.

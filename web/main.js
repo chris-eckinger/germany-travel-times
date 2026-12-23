@@ -1,6 +1,7 @@
 // The page: places, switches, dayparts, search, and the wiring between the map, the calculations and the colours.
 import { settings, KINDS_OF_DAY, DIRECTIONS, TICKET_MODES, TICKET_PAGE, TRIALS, ACROSS_PLACES } from "./settings.js";
 import { compareNumbersOf, compareBordersAt, COMPARE_BUTTON, COMPARE_BUTTON_AGAIN, COMPARE_END, compareSentence, COMPARE_COLOURS } from "./compare.js";
+import { windowNumbersOf, WINDOW_CHOICES, WINDOW_COLOURS, WINDOW_LABELS, WINDOW_STEP, WINDOW_STEPS } from "./window.js";
 import { DOWNLOAD_FAILED, download, downloadJson, loadManifest, onTrickling } from "./data.js";
 import { loadCountryIndex, expiredCountries, countryAt, loadOutlinesAt, describeCountries, loadCanonicalStations, countriesApart, groupOfStations } from "./countries.js";
 import { hourShares, minutesOfTile, colourOf, colourNumbersOf, COLOUR_LIST as ALL_COLOURS, FIELD_ENDS, COLOUR_RANGES, minutesText, NO_CONNECTION_COLOUR } from "./combine.js";
@@ -171,6 +172,25 @@ function renderCompareLegend() {
   element("compareSentence").innerHTML = isComparing() ? compareSentence(escapeText(here.name), countedJobs.map((job) => escapeText(nameOfJob(job))), state.direction === "to", longestShown())
     : valueAt(here.tile) === null ? "Calculating…" : escapeText(here.name) + " takes more than 24 h, so there is nothing to compare with.";
 }
+// Trial "window": the colours start at the shortest time anywhere, a view one chooses (window.js). A comparison with a chosen tile goes first.
+let windowChosen = false;
+const windowOffered = () => trialChoice("window") === "on" && Boolean(shares) && targetOfPlaces().size > 1;
+const showsWindow = () => windowChosen && windowOffered() && !isComparing() && !placesAreApart();
+// Where the shortest time is looked for: around the places, with some room.
+function boxAroundPlaces() {
+  const points = wantedJobs().map((job) => tiles.point(job.tile)), latitudes = points.map(([latitude]) => latitude / 1e7), longitudes = points.map(([, longitude]) => longitude / 1e7);
+  const [south, north, west, east] = [Math.min(...latitudes), Math.max(...latitudes), Math.min(...longitudes), Math.max(...longitudes)], room = 0.5 + 0.15 * Math.max(north - south, (east - west) * 0.6);
+  return { west: west - room / 0.6, east: east + room / 0.6, south: south - room, north: north + room };
+}
+const bestTime = () => (showsWindow() ? regionMap.best() : null);     // minutes; null while it is not known
+function renderWindowLegend() {
+  const box = element("windowLegend"), isShown = showsWindow(), shortest = bestTime(); box.hidden = !isShown;
+  document.body.classList.toggle("showsWindow", isShown); if (!isShown) return;
+  if (!box.childElementCount) box.innerHTML = "<div class=\"compareWords\"><span>shortest</span></div><div class=\"legendBar\">" + WINDOW_COLOURS.map((colour) => "<span style=\"background:" + colour + "\"></span>").join("") + "</div><div id=\"windowTimes\"></div><div id=\"windowWait\"><span class=\"swatch\" style=\"background:" + settings.notCalculatedYetColour + "\"></span> not calculated yet.</div>";
+  // Every time stands under its border; the first and the last one end with the bar.
+  element("windowTimes").innerHTML = shortest === null ? "" : WINDOW_LABELS.map((above, number) => "<span" + (number && number < WINDOW_LABELS.length - 1 ? " style=\"left:" + (100 * above / WINDOW_STEP / (WINDOW_STEPS + 1)).toFixed(1) + "%\"" : "") + ">" + (number === WINDOW_LABELS.length - 1 ? "over " : "") + minutesText(Math.round(shortest) + above) + "</span>").join("");
+  element("windowWait").hidden = shortest !== null;
+}
 // Tells the region map how the hours and places become one value and how values become colours, and paints.
 function showValues(quietly) {
   if (!regionMap) return;
@@ -181,15 +201,16 @@ function showValues(quietly) {
   const shown = { mark: (shares ? shares.join() : "") + (isLongest ? "|longest" : ""), shares, longest: isLongest ? { parts } : null, coloursMark: "", coloursOf: colourNumbersOf };
   regionMap.setShown(shown);
   regionMap.watch([state.selection ? state.selection.tile : -1, here ? here.tile : -1]);
-  const comparedWith = hereValue(), within = filterInForce();
+  const isWindow = showsWindow(); regionMap.seekBest(isWindow ? boxAroundPlaces() : null);
+  const comparedWith = hereValue(), within = filterInForce(), best = bestTime();
   const groupsOfPlaces = countries ? groupsOfCountedPlaces() : null;
   if (groupsOfPlaces) Object.assign(shown, { groupOf: stationGroup, isApart: (group) => groupsOfPlaces.some((one) => one !== group), apartNumber: NOT_YET_NUMBER });
-  shown.coloursMark = (groupsOfPlaces ? groupsOfPlaces.join() + "|" : "") + (comparedWith === comparedWith ? "compared with " + comparedWith : "") + "|" + within;
+  shown.coloursMark = (groupsOfPlaces ? groupsOfPlaces.join() + "|" : "") + (comparedWith === comparedWith ? "compared with " + comparedWith : "") + (isWindow ? "from " + best : "") + "|" + within;
   // What the last visit's picture depends on besides places, view and data (keptpicture.js); "": it is not shown, nor this one kept. The groups
   // of countries above follow from the places and the data, and are known too late at the start to be part of it.
-  shown.pictureMark = isLongest || comparedWith === comparedWith ? "" : [FIELD_ENDS.join(), SHOWN_COLOURS.join(), within].join("|");
+  shown.pictureMark = isLongest || isWindow || comparedWith === comparedWith ? "" : [FIELD_ENDS.join(), SHOWN_COLOURS.join(), within].join("|");
   shown.coloursOf = (values) => {
-    const numbers = comparedWith === comparedWith ? compareNumbersOf(values, comparedWith, NOT_YET_NUMBER + 1) : colourNumbersOf(values);
+    const numbers = isWindow ? windowNumbersOf(values, best, NOT_YET_NUMBER + 1 + COMPARE_COLOURS.length, NOT_YET_NUMBER) : comparedWith === comparedWith ? compareNumbersOf(values, comparedWith, NOT_YET_NUMBER + 1) : colourNumbersOf(values);
     if (within) for (let tile = 0; tile < numbers.length; tile++) if (!(values[tile] < within)) numbers[tile] = ALL_COLOURS.length;
     return numbers;
   };
@@ -260,13 +281,13 @@ function filterChoices() {
 }
 // The filter time that applies now: the chosen one brought onto one of the choices; 0 when everything passes.
 function filterInForce() {
-  if (isComparing()) return 0;                       // trial "compare": the scale of differences knows no filter
+  if (isComparing() || showsWindow()) return 0;                       // trial "compare": the scale of differences knows no filter
   const choices = filterChoices();
   if (!state.filterMinutes || choices.length < 2 || state.filterMinutes >= choices[choices.length - 1]) return 0;
   return choices.find((choice) => choice >= state.filterMinutes);
 }
 // The colours behind the numbers: the scale, "> 24 h", the grey beyond the filter, "not calculated yet", the steps of a comparison.
-const SHOWN_COLOURS = [...ALL_COLOURS, settings.filterRestColour, settings.notCalculatedYetColour, ...COMPARE_COLOURS];
+const SHOWN_COLOURS = [...ALL_COLOURS, settings.filterRestColour, settings.notCalculatedYetColour, ...COMPARE_COLOURS, ...WINDOW_COLOURS];
 const timeText = (minutes) => (minutes >= 60 && minutes % 60 === 0 ? minutes / 60 + " h" : minutesText(minutes));
 // While the map moves, called once per frame before the map is drawn, so that new tiles stand in that same frame: with a pause twice as
 // long as the last painting took, except when the view has left the painted picture.
@@ -277,14 +298,16 @@ function drawWhileMoving() { if (performance.now() - lastPaintEnd >= 2 * lastPai
 
 // The page's own names of dayparts are written small within a line; a visitor's names stay as they are.
 const nameInSentence = (name) => (DEFAULT_DAYPARTS.some((daypart) => daypart.name === name) ? name.toLowerCase() : name);
+const daypartInWords = () => (state.activeDaypart < 0 ? (nightIsApart() ? "except nights" : "all hours") : nameInSentence(state.dayparts[state.activeDaypart].name));
 function renderLegend() {
   renderFilter();
   const title = element("legendTitle"), scale = element("legendScale"), note = element("legendNote");
   note.classList.remove("isPartial");
-  const daypartText = state.activeDaypart < 0 ? (nightIsApart() ? "except nights" : "all hours") : nameInSentence(state.dayparts[state.activeDaypart].name);
-  renderCompareLegend();
+  const daypartText = daypartInWords();
+  renderCompareLegend(); renderWindowLegend();
   // Before the first place the heading says what the map is about.
   title.textContent = !state.places.length ? "Travel times by public transport" : (isComparing() ? (longestShown() ? "Longest trip compared with " : "Compared with ") + here.name + " (" + minutesText(hereValue()) + ")" : (longestShown() ? "Longest trip " + (state.direction === "to" ? "to" : "from") : state.direction === "to" ? "To" : "From") + " your places") + ", " + kindLabel(state.kindOfDay) + ", " + daypartText + ticketText(state.ticketMode).replace(" · ", ", ");
+  if (showsWindow()) title.textContent = (longestShown() ? "Longest trip " : "Average ") + state.direction + " " + wantedJobs().length + " places, " + kindLabel(state.kindOfDay) + ", " + daypartText;
   // The scale is fixed, so it is drawn once: one bar per range with its shades, the end values underneath.
   if (!scale.childElementCount) {
     for (const range of [...COLOUR_RANGES, { name: "beyond", label: settings.noConnectionLabel, borders: [], colours: [NO_CONNECTION_COLOUR] }]) {
@@ -309,8 +332,8 @@ function renderLegend() {
     if (note.textContent === "Calculating…") note.innerHTML = "Calculating… <span class=\"swatch\" style=\"background:" + settings.notCalculatedYetColour + "\"></span> not calculated yet.";
     return;
   }
-  const parts = [nightCounts() ? "Average travel time from door to door, with walking and waiting, nights included. A journey by day is often shorter." : "Average travel time from door to door, with walking and waiting."];
-  if (longestShown()) parts.unshift("Each tile shows the time of whoever travels longest.");
+  const parts = showsWindow() ? [] : [nightCounts() ? "Average travel time from door to door, with walking and waiting, nights included. A journey by day is often shorter." : "Average travel time from door to door, with walking and waiting."];
+  if (longestShown() && !showsWindow()) parts.unshift("Each tile shows the time of whoever travels longest.");
   if (filterInForce()) parts.unshift("<b>Within " + timeText(filterInForce()) + ".</b> <span class=\"swatch\" style=\"background:" + settings.filterRestColour + "\"></span> everything beyond.");
   // On a phone only this sentence is shown: the colours are not yet those of all places.
   const isPartial = countedJobs.length < wanted; note.classList.toggle("isPartial", isPartial);
@@ -970,6 +993,8 @@ function renderSwitches() {
   const across = element("acrossSwitch");
   across.hidden = !placeTimesReady() && !(acrossPlaces === "longest" && isSeveralOn(countedJobs.length));
   if (!across.hidden) renderSwitch(across, ACROSS_PLACES, acrossPlaces, (key) => { acrossPlaces = key; showValues(); renderSwitches(); });
+  const views = element("windowSwitch"); views.hidden = !regionMap || !windowOffered();
+  if (!views.hidden) renderSwitch(views, WINDOW_CHOICES, windowChosen ? "window" : "times", (key) => { windowChosen = key === "window"; showValues(); renderSwitches(); });
   renderFilter();
 }
 // The filter slider: one position per time that changes something, the last one lets everything pass. Its track shows
