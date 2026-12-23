@@ -19,7 +19,7 @@ Working note, 23 December 2026. All figures: Germany alone, Monday to Thursday, 
 | 11 | **Around you:** you stay in the middle, every place keeps its direction and moves to its real travel time | inspiration with a trial page; a second view for one start | exact, unlike idea 7; hour rings can be read without a legend; readers did well with such maps in two studies | sent to the lead session |
 | 12 | **When trains are late** (second field: siting of ambulances and warehouses): is the best meeting place still best? | check | yes, nearly always; trusting the timetable costs under a minute on average for ESN cities | nothing to build |
 | 13 | **A home with a second way:** how much longer trips get when trains skip the nearest station | check | homes differ a lot (0 to 26 minutes), but a safer home costs more every day than it saves | not proposed |
-| 14 | **Equally good, but for whom?** (third field: choosing between nearly equal designs) Say what changes for each person between two tapped tiles | small addition to the tile card | in about half the groups of 3 to 5 a second area of nearly always the same colour makes one trip an hour or more longer and another as much shorter | proposed in its small form; no reader has tried it |
+| 14 | **Equally good, but for whom?** (third field: choosing between nearly equal designs) Say what changes for each person between two tapped tiles | small addition to the tile card | in about half the groups of 3 to 5 a second area of nearly always the same colour typically makes one trip over an hour longer and another about as much shorter | proposed in its small form; no reader has tried it |
 
 ## 1. A map in the head
 
@@ -403,7 +403,7 @@ Two checks and no feature. Both say the same: with trips this long, the everyday
 - [den Hertog and others 2026](https://arxiv.org/abs/2612.13213), first seven pages read. Fairness is one of their reasons: people often cannot say beforehand what is fair, but may recognise it when they see the choices.
 - A warning: [Eerlings and others 2026](https://arxiv.org/abs/2612.37433), abstract, 53 people, a different task (credit decisions): showing how equal alternatives disagree gave more work, without clear evidence of better decisions.
 
-**Trial** (`measure/equal.py`): 300 random groups per row, by "Short and fair", average by day. How often is there a second area over 50 km from the best one and at most 10 minutes worse, and what changes for the people there?
+**Trial** (`measure/equal.py`): 300 random groups per row, by "Short and fair", average by day. How often is there a second area over 50 km from the best one and at most 10 minutes worse, and what changes for the people there (middle case)?
 
 | Group | Second area exists | It has the same colour | One person travels longer by | Another shorter by |
 |---|---|---|---|---|
