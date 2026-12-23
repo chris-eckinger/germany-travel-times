@@ -1,5 +1,5 @@
 """Makes the new page the page of the root address and moves the present one, complete, to classic/:
-    python3 -I prototype/launch.py <published folder> <folder of pack_trial.py> <target folder>
+    python3 -I prototype/launch.py <published folder> <folder of pack_trial.py> <target folder> [--without-cities]
 The published folder is only read. The target gets all its files as hard links, so nothing in the target may be changed in place.
 
 What moves is only index.html. The scripts and data of the present page stay where they are, and classic/index.html uses them from there: nothing
@@ -11,6 +11,8 @@ import hashlib, os, pathlib, re, shutil, sys
 
 PAGE, CLASSIC, HOME = "page", "classic", "https://chris-eckinger.github.io/germany-travel-times/"
 back = "--back" in sys.argv
+# --without-cities: the new page has no additional set for Paris and Lyon yet.
+CITIES = " City transport in Paris and Lyon is still on the previous version." if "--without-cities" in sys.argv else ""
 paths = [pathlib.Path(one).resolve() for one in sys.argv[1:] if not one.startswith("--")]
 published, target = paths[0], paths[-1]
 if target.exists(): sys.exit("The target folder is there already")
@@ -42,7 +44,7 @@ present = (published / "index.html").read_text()
 # The present page under its second address.
 text = replaced(present, r'(href|src)="(?=vendor/|icon-|style\.css|main\.js|legal-notice|privacy)', r'\1="../')
 text = replaced(text, "<title>[^<]*</title>", '<title>Travel Times: previous version</title>\n<meta name="robots" content="noindex">', 1)
-text = replaced(text, r'(<div id="panelBody">\n)', r'\1      <section><div class="note" id="classicNote">This is the previous version of the page. <a href="../">To the new page</a></div></section>\n', 1)
+text = replaced(text, r'(<div id="panelBody">\n)', r'\1      <section><div class="note" id="classicNote">This is the previous version. <a href="../">Go to the new one</a>.</div></section>\n', 1)
 write(CLASSIC + "/index.html", text)
 # Results kept in the browser belong to the page, not to its address: the same store from both.
 write("storage.js", replaced((published / "storage.js").read_text(), r'new URL\("results/" \+ version \+ "/", location\.href\)', 'new URL("results/" + version + "/", import.meta.url)', 1))
@@ -70,7 +72,7 @@ START = """<script>
 front = replaced(front, r'(href|src)="\.\./', r'\1="'); front = replaced(front, r'"(style\.css|main\.js)"', rf'"{PAGE}/\1?v={stamp}"', 2)
 about = "".join(re.findall(r'<meta (?:name="description"|property="og:|name="twitter:)[^\n]*\n', present))
 front = replaced(front, r'<title>[^<]*</title>\n<meta name="robots" content="noindex">\n', lambda found: "<title>Travel Times</title>\n" + about + START, 1)
-front = replaced(front, r'<div class="note" id="trialNote">.*?</div>', '<div class="note" id="classicNote">“D-Ticket only” is on the <a href="classic/">previous version of this page</a>.</div>', 1)
+front = replaced(front, r'<div class="note" id="trialNote">.*?</div>', '<div class="note" id="classicNote">“D-Ticket only” isn’t here yet. Use it on the <a href="classic/">previous version</a>.' + CITIES + "</div>", 1)
 write("index.html", front)
 
 write("trial/index.html", f"""<!doctype html>
