@@ -15,6 +15,7 @@
 | 5c | **Shared day shapes:** a tile keeps its mean and the number of a shape that its neighbours share | method | all 24 hours of a place in about 2 to 3.6 bytes a tile instead of 48, never more than one colour step off; another part of the day 4 to 18 times as fast as today |
 | 5d | **Three areas instead of one number:** within the limit whenever you leave, only at a well-chosen time, never | inspiration, became a view | two pictures made, one with a limit, one without (what a well-chosen time gains); with a limit "well-chosen time" adds about half as many tiles again to what is always within 2 or 3 hours; not tried with visitors |
 | 5e | **Supply areas:** block one main station after the other and see which tiles lose time | method, new view | picture made; from Göttingen 16 stations feed 78% of the tiles, 18% of those hang on two; 1.5 to 2 seconds per station here; not tried with visitors |
+| 5f | **A small town in a large tile:** start the walk of a large tile where its residents are, not at its centre | method | middle error 0.8 to 1.1 instead of 2.2 to 2.8 minutes, 9 of 10 tiles within 3 instead of 7 to 8; costs the visitor nothing; needs new walks for the large tiles |
 | 6 | Few hours, few numbers, average body, double reading | methods | four failures or near misses, below |
 
 Unless noted: Germany, Monday-Thursday, "Overall" without the night, colours = the page's steps, every 81st tile (19,989).
@@ -400,7 +401,35 @@ From Göttingen, Monday-Thursday, leaving 6 to 20 h, 16 main stations, 19,989 ti
 - [Vertebral artery territories](https://doi.org/10.1002/jmri.21462) (2008): each area gets a share from each artery, not one owner.
 - [Planning-free territory mapping in patients](https://doi.org/10.1177/0271678X16657573) (2017) and [its reproducibility](https://doi.org/10.3174/ajnr.A2410) (2012): a fixed set of measurements for everybody works. Here: the same 16 stations for every place.
 
+## 5f. A small town in a large tile
+
+**Principle.** In a PET scan a small tumour is blurred with the healthy tissue around it when it is not much larger than a picture point, so its value comes out wrong ("partial volume"). The cure is to use a second, sharper picture that shows where the small thing sits.
+
+**Here (method).** A large tile (H3 size 8, as shown first outside Germany) counts from its centre. That may be a field, while everybody lives in the village at its edge. The sharper picture is the count of residents on the small tiles.
+
+Tested in Germany, where the small tiles tell what the residents really have: 14,050 large tiles with 4.8 million residents, 8 places, "Overall", Monday-Thursday (`small_town_big_tile.py`). From / to the place, against the mean of the residents in minutes:
+
+| The walk starts at | Always too slow by | Middle error | 9 of 10 below | Other colour |
+|---|---|---|---|---|
+| **the centre (today)** | 1.9 / 2.5 | 2.2 / 2.8 | 7 / 8 | 3 / 3% |
+| **the small tile nearest to the middle of the residents** | -0.2 / -0.3 | **0.8 / 1.1** | **3 / 3** | **1 / 1%** |
+| the small tile with most residents | -0.4 / -0.5 | 0.9 / 1.2 | 3 / 4 | 1 / 1% |
+
+- The gain is largest under 200 residents a tile (2.6 to 0.7 and 3.3 to 0.9 minutes). Above 2,000 the centre is as good.
+- Large tiles are on average a little too slow today, so countries with large tiles look slightly worse than Germany with its small ones.
+- Nothing changes on the page: same tiles, same size, same speed. Only the start of the walk moves when the data are made.
+
+**Where it breaks down**
+- Few colours change, because the 8 places are far away for most tiles. Near a place, where a few minutes are a colour step, it should count more (not measured).
+- A tile without residents keeps its centre. Two villages at opposite edges have their middle in the field between them; the *small tile nearest to that middle* is then also a poor start. The third row avoids that and is almost as good.
+- The walks of all large tiles would have to be calculated anew, and whoever taps a tile should learn where the walk starts.
+- In medicine the correction is not a clear success: a review of 31 studies does not recommend it as routine. There the sharp picture has to be guessed or fitted; here the residents are counted.
+
+**Source** (from PubMed, abstract only): [Impact of partial-volume correction in oncological PET studies](https://doi.org/10.1007/s00259-017-3775-4) (2017).
+
 ## 6. Tried and dropped
+
+- **A line laid out straight** (`straight_line.py`). Radiologists lay a winding vessel out straight to see its whole length at once. Tried with Göttingen-Munich, 70 km on both sides: nothing is seen that the map hides, and every bend tears a hole on the outside and presses whole regions into one stripe on the inside. A vessel lies in tissue nobody needs to look at; here the land beside the line is the point. Left over: 5 km beside the line cost about 20 minutes, 10 to 20 km about 50. Sources (PubMed, abstracts): [Curved surface reformation](https://doi.org/10.1109/TVCG.2013.215), [two linked views](https://doi.org/10.1007/s11548-010-0534-4).
 
 | Idea | Outcome |
 |---|---|
