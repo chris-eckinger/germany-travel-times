@@ -223,6 +223,7 @@ static int32_t station_count = 0, table_count = 0;
 static const int32_t *footpath_offsets, *footpath_targets, *footpath_seconds;
 static int32_t *walk_to_place; static uint16_t *hourly_minutes;
 static uint32_t *walk_marks;              // one bit per station: set when the station is in the place's list (walk_to_place is not NEVER)
+static int32_t group_mark = 0, *group_marks;      // per station: the group of tiles that saw it last, times GROUP_STATION_LIMIT, plus its place in the group
 static int32_t hourly_minutes_ready = 0;  // the hourly values per station are worked out when they are first asked for
 
 // Change times. A row of change_parts: the seconds for getting off or boarding a vehicle of kind 0, 1 and 2, and what a train
@@ -251,7 +252,9 @@ EXPORT(set_stations) int32_t set_stations(int32_t stations, const int32_t *offse
     walk_to_place = (int32_t *)allocate_for_engine(sizeof(int32_t) * (size_t)stations);
     walk_marks = (uint32_t *)allocate_for_engine(sizeof(uint32_t) * (((size_t)stations + 31) / 32));
     hourly_minutes = (uint16_t *)allocate_for_engine(sizeof(uint16_t) * 24 * (size_t)stations);
-    if (!station_states || !walk_to_place || !walk_marks || !hourly_minutes) return -1;
+    group_marks = (int32_t *)allocate_for_engine(sizeof(int32_t) * (size_t)stations); group_mark = 0;
+    if (!station_states || !walk_to_place || !walk_marks || !hourly_minutes || !group_marks) return -1;
+    for (int32_t station = 0; station < stations; station++) group_marks[station] = 0;
 #ifndef __wasm__
     block_base = arena_start;
 #endif
@@ -608,6 +611,122 @@ static __attribute__((noinline)) void every_second_means_from_place(int32_t entr
     every_second_means(0, entry_count, entry_stations, entry_seconds, direct_walk_seconds, minutes);
 }
 
+// The same values for eight tiles at once ("lanes"). Neighbouring tiles share most of their stations (in December 2026 eight
+// tiles in a row have 54 entries but only 15 different stations), so every station's pairs are read once for all eight, in one
+// merged order, and what differs between the tiles is worked out side by side.
+//   To the place:   the pairs in the order of their arrival, which is the same for all tiles. Every tile takes a pair for the
+//                   starting seconds that no earlier arrival has served: from "served" on up to the pair's last second.
+//   From the place: the pairs from the latest leaving of the place to the earliest. The stretches between two leavings are the
+//                   same for all tiles; each tile keeps its earliest arrival so far.
+// A sum over one hour stays below 2^32 (3,600 seconds of at most 86,400), so 32 bits are enough.
+#define LANES 8
+#define GROUP_STATION_LIMIT 256                                     // groups with more different stations are worked out tile by tile
+#define FAR_AWAY 0x10000000                                         // the walk from a station that is not in a tile's list
+typedef int32_t Lanes __attribute__((vector_size(4 * LANES), aligned(16)));
+typedef uint32_t Sums __attribute__((vector_size(4 * LANES), aligned(16)));
+#define all_lanes(value) ((Lanes){ 0 } + (value))
+#ifdef __clang__
+#define smaller(one, other) __builtin_elementwise_min((Lanes)(one), (Lanes)(other))
+#define larger(one, other) __builtin_elementwise_max((Lanes)(one), (Lanes)(other))
+#else
+static inline __attribute__((always_inline)) Lanes smaller(Lanes one, Lanes other) { const Lanes is_less = one < other; return (one & is_less) | (other & ~is_less); }
+static inline __attribute__((always_inline)) Lanes larger(Lanes one, Lanes other) { const Lanes is_more = one > other; return (one & is_more) | (other & ~is_more); }
+#endif
+typedef int32_t HalfLanes __attribute__((vector_size(2 * LANES), aligned(16)));
+static inline __attribute__((always_inline)) int any_lane(Lanes mask) {
+    const HalfLanes either = __builtin_shufflevector(mask, mask, 0, 1, 2, 3) | __builtin_shufflevector(mask, mask, 4, 5, 6, 7);
+#ifdef __wasm_simd128__
+    return __builtin_wasm_any_true_v128(either);
+#else
+    typedef long long Halves __attribute__((vector_size(2 * LANES), aligned(16))); const Halves halves = (Halves)either; return (halves[0] | halves[1]) != 0;
+#endif
+}
+static inline __attribute__((always_inline)) int32_t smallest_lane(const Lanes *blocks, int32_t count) {
+    Lanes least = all_lanes(0x7fffffff);
+    for (int32_t block = 0; block < count; block++) least = smaller(least, blocks[block]);
+    least = smaller(least, __builtin_shufflevector(least, least, 4, 5, 6, 7, 0, 1, 2, 3)); least = smaller(least, __builtin_shufflevector(least, least, 2, 3, 0, 1, 2, 3, 0, 1)); least = smaller(least, __builtin_shufflevector(least, least, 1, 0, 1, 0, 1, 0, 1, 0));
+    return least[0];
+}
+// The sum of min(arrival - second, limit) over the seconds first .. last (at most an hour of them; none when last < first).
+static inline __attribute__((always_inline)) Sums stretch_sums(Lanes first, Lanes last, Lanes arrival, Lanes limit) {
+    const Lanes from = larger(first, smaller(arrival - limit, last + 1)), count = last - from + 1;
+    return (Sums)((from - first) * limit + count * (arrival - from)) - (Sums)(count * (count - 1)) / 2;
+}
+
+static inline __attribute__((always_inline)) int group_means(const int32_t to_place, const int32_t *offsets, const int32_t *entry_stations, const int32_t *entry_seconds, const int32_t *direct_walk_seconds, uint16_t *minutes) {
+    Lanes walks[GROUP_STATION_LIMIT]; const Pair *pair[GROUP_STATION_LIMIT], *end[GROUP_STATION_LIMIT]; Lanes keys[GROUP_STATION_LIMIT / LANES];
+    int32_t stations[GROUP_STATION_LIMIT], count = 0;
+    if (++group_mark >= NEVER / GROUP_STATION_LIMIT) { group_mark = 1; for (int32_t station = 0; station < station_count; station++) group_marks[station] = 0; }
+    const int32_t mark = group_mark * GROUP_STATION_LIMIT;
+    for (int32_t lane = 0; lane < LANES; lane++) for (int32_t entry = offsets[lane]; entry < offsets[lane + 1]; entry++) {
+        const int32_t station = entry_stations[entry]; int32_t at = group_marks[station] - mark;
+        if (at < 0) { if (count == GROUP_STATION_LIMIT) return 0; at = count++; group_marks[station] = mark + at; stations[at] = station; walks[at] = all_lanes(FAR_AWAY); }
+        if (entry_seconds[entry] < walks[at][lane]) walks[at][lane] = entry_seconds[entry];
+    }
+    Lanes limit; for (int32_t lane = 0; lane < LANES; lane++) limit[lane] = direct_walk_seconds[lane] < CEILING_SECONDS ? direct_walk_seconds[lane] : CEILING_SECONDS;
+    // keys: what the merged order goes by (the arrival at the place, or minus the leaving of it) with the position in the lower
+    // eight bits, so that the smallest key also says where it stands. A station whose pairs are all read holds KEY_NONE.
+#define KEY_NONE 0x7fffffff
+#define GROUP_KEY(at) (arrival_of(pair[at]->arrive) * GROUP_STATION_LIMIT + (at))
+#define GROUP_NEXT(at) do { keys[(at) / LANES][(at) % LANES] = --pair[at] == end[at] ? KEY_NONE : GROUP_KEY(at); } while (0)
+    const int32_t key_blocks = (count + LANES - 1) / LANES;
+    for (int32_t block = 0; block < key_blocks; block++) keys[block] = all_lanes(KEY_NONE);
+    for (int32_t at = 0; at < count; at++) {
+        const StationState *state = &station_states[stations[at]]; if (!state->count) continue;
+        end[at] = pairs_of(state) - 1; pair[at] = end[at] + state->count; keys[at / LANES][at % LANES] = GROUP_KEY(at);
+    }
+    Sums sums[25];                                                  // one hour more than there are, so that a stretch may end at 24:00
+    for (int32_t hour = 0; hour < 25; hour++) sums[hour] = (Sums)all_lanes(0);
+    if (to_place) {
+        // served: the first second not served yet; hour_end: where its hour ends; open: the sum of that hour so far
+        Lanes served = all_lanes(0), hour_end = all_lanes(3600); Sums open = (Sums)all_lanes(0); int32_t hour_of[LANES] = { 0 };
+        for (;;) {
+            const int32_t least = smallest_lane(keys, key_blocks), at = least & (GROUP_STATION_LIMIT - 1); int32_t key = NEVER;
+            Lanes last;
+            if (least != KEY_NONE) {
+                key = least >> 8;
+                const Lanes through = smaller(all_lanes(pair[at]->leave + taken_off(pair[at]->arrive)) - walks[at], all_lanes(DAY_SECONDS - 1));
+                GROUP_NEXT(at);
+                last = larger(through, served - 1);                 // a tile that this pair does not serve gets an empty stretch
+                if (!any_lane(last >= served)) continue;
+            } else last = all_lanes(DAY_SECONDS - 1);               // no way left: the rest of the day counts as the limit
+            // Up to the end of the hour; a tile whose hour is full puts its sum away and goes on in the next.
+            for (;;) {
+                const Lanes stop_at = smaller(last, hour_end - 1);
+                open += stretch_sums(served, stop_at, all_lanes(key), limit);
+                served = stop_at + 1;
+                const Lanes is_full = served == hour_end;
+                if (!any_lane(is_full)) break;
+                for (int32_t lane = 0; lane < LANES; lane++) if (is_full[lane]) sums[hour_of[lane]++][lane] = open[lane];
+                open &= ~(Sums)is_full; hour_end += is_full & 3600;
+                if (!any_lane(last >= served)) break;
+            }
+            if (!any_lane(served < DAY_SECONDS)) break;
+        }
+    } else {
+        Lanes arrival = all_lanes(NEVER); int32_t last = DAY_SECONDS - 1;     // the seconds after "last" are done
+        for (;;) {
+            const int32_t least = smallest_lane(keys, key_blocks), at = least & (GROUP_STATION_LIMIT - 1);
+            int32_t through = least != KEY_NONE ? -(least >> 8) : -1; if (through < -1) through = -1;
+            while (last > through) {                                // the stretch behind this leaving belongs to the arrivals so far
+                const int32_t hour = last / 3600, first = through + 1 > hour * 3600 ? through + 1 : hour * 3600;
+                sums[hour] += stretch_sums(all_lanes(first), all_lanes(last), arrival, limit);
+                last = first - 1;
+            }
+            if (last < 0) break;
+            arrival = smaller(arrival, walks[at] + all_lanes(-pair[at]->leave - taken_off(pair[at]->arrive)));
+            GROUP_NEXT(at);
+        }
+    }
+#undef GROUP_NEXT
+#undef GROUP_KEY
+    // (sum / 3600 + 30) / 60 in one division
+    for (int32_t hour = 0; hour < 24; hour++) { const Sums rounded = (sums[hour] + 108000u) / 216000u; for (int32_t lane = 0; lane < LANES; lane++) minutes[24 * lane + hour] = (uint16_t)rounded[lane]; }
+    return 1;
+}
+static __attribute__((noinline)) int group_means_to_place(const int32_t *offsets, const int32_t *entry_stations, const int32_t *entry_seconds, const int32_t *direct, uint16_t *minutes) { return group_means(1, offsets, entry_stations, entry_seconds, direct, minutes); }
+static __attribute__((noinline)) int group_means_from_place(const int32_t *offsets, const int32_t *entry_stations, const int32_t *entry_seconds, const int32_t *direct, uint16_t *minutes) { return group_means(0, offsets, entry_stations, entry_seconds, direct, minutes); }
+
 // Boardings at and next to stations where trains take extra time. "extra" is that of the vehicle boarded.
 static __attribute__((noinline)) void spread_on_foot(StationState *state, int32_t board_time, int32_t part, int32_t extra, int32_t extra_getting_off, int32_t walk_seconds, int32_t arrival) {
     // Together the change takes both parts and the longer of the walk and the extras; the question adds the extra of getting off.
@@ -823,6 +942,11 @@ EXPORT(earliest_arrival) int32_t earliest_arrival(int32_t station, int32_t momen
 EXPORT(evaluate_tiles) void evaluate_tiles(int32_t tile_count, const int32_t *access_offsets, const int32_t *access_stations, const int32_t *access_seconds,
                                             const int32_t *direct_walk_seconds, int32_t method, uint16_t *minutes_out) {
     for (int32_t tile = 0; tile < tile_count; tile++) {
+        if (method == 0 && tile + LANES <= tile_count) {
+            uint16_t *out = minutes_out + (size_t)tile * 24;
+            if (scan_direction == DIRECTION_TO_PLACE ? group_means_to_place(access_offsets + tile, access_stations, access_seconds, direct_walk_seconds + tile, out)
+                                                     : group_means_from_place(access_offsets + tile, access_stations, access_seconds, direct_walk_seconds + tile, out)) { tile += LANES - 1; continue; }
+        }
         uint16_t *minutes = minutes_out + (size_t)tile * 24; int32_t direct = direct_walk_seconds[tile];
         if (method == 0) {
             const int32_t first = access_offsets[tile], count = access_offsets[tile + 1] - first;
