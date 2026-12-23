@@ -110,3 +110,5 @@ python3 $OLDPWD/ideas/medical-imaging/undisturbed.py $W/whole
 (cd $OLDPWD/ideas/medical-imaging; clang -O3 -w -I. -o $W/appointment appointment.c -lm; $W/appointment $W $W/p $W/appointment.out 81 60 8 10 12 14 16 18; python3 appointment.py $W)
 # half a scan (section 6; needs out/wf, out/wt and days/ from above)
 python3 $OLDPWD/ideas/medical-imaging/half_scan.py $W
+# idea 5zf (needs out/wf, out/wt and days/ from above)
+python3 $OLDPWD/ideas/medical-imaging/week_strip.py $W $OLDPWD/ideas/medical-imaging/week.png

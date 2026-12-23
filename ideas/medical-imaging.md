@@ -41,6 +41,7 @@
 | 5zc | **Where could we stop on the way?** Two maps added, from the start and to the goal, as a program finds the course of an artery between two points | method, new answer for two places, suggestion | 1,720 trips between cities: the cheapest city costs 6 minutes more on the way, the one nearest to the straight line 51; works with the maps the page has. As a list of names, not as a colour |
 | 5zd | **A rule of thumb:** a minute per kilometre, and something for each end, as emergency doctors guess a child's weight from its age | one sentence for the page's explanation, suggestion | within a quarter of the calculated time in 79% of 186,330 trips; two small towns cost as much as 180 km |
 | 5ze | **How long can I stay in my seat?** The longest stretch in one vehicle, as sleep doctors ask for the longest unbroken sleep | one line in a trip's details, suggestion | of two trips equally long (4 to 6 h) one has 50 minutes more in one seat (middle); a gentler hour costs up to 15 minutes and gives 30 or more in one seat for 10% of trips |
+| 5zf | **The week at a glance:** all hours of all days as a small coloured grid, and one figure, "within an hour in 118 of 168 hours". From the one-page report for diabetes | picture in a tile's card, suggestion | two homes with the same average (45 to 55 min) differ by 16 hours a week in the middle, by over 42 in every tenth pair |
 | 6 | Few hours, few numbers, average body, double reading | methods | four failures or near misses, below |
 
 Unless noted: Germany, Monday-Thursday, "Overall" without the night, colours = the page's steps, every 81st tile (19,989).
@@ -1275,6 +1276,37 @@ Kilometres as the crow flies. By residents within 5 km: city over 100,000, town 
 - Every change 2 minutes, only six arrival times, only Germany.
 - The page keeps no ways, only times. The figure needs a search for the one trip, as in 5za.
 
+## 5zf. The week at a glance
+
+**Principle.** An average blood sugar can be fine although it is far too high after every dinner. So doctors look at one page: all hours of the day laid out in colour, and one figure, the share of time in which the value is where it should be ("time in range").
+
+**Sources.** From PubMed, abstracts only: [international agreement on "time in range", 2019](https://doi.org/10.2337/dci19-0028); [one page for everything, like a heart trace, 2021](https://doi.org/10.1089/dia.2020.0622); from the study of sleep and body clocks [days as rows, hours as columns, value as colour, 2019](https://doi.org/10.3390/mps2040081).
+
+**Here (a suggestion).** In the card of a tapped tile: four rows (Mon-Thu, Friday, Saturday, Sunday), 24 fields each, in the colours of the map. Above it one sentence.
+
+![Two homes near Dresden with the same average, week by hours](medical-imaging/week.png)
+
+Both homes are "about 50 minutes" on the map. From Coswig one is in Dresden within the hour on every day until 21 h. In Freital (Schafberg) it is a little quicker in the daytime from Monday to Friday, but over an hour every evening from 19 h on, and at weekends in most hours.
+
+**Tried** (`week_strip.py`): 96 places in Germany, 19,989 tiles, *to* the place, weighted by residents. Monday to Thursday counts four times, so 168 hours. In brackets: every tenth home below / above.
+
+| Average on the map ("Overall") | Hours of the week within 1 h | Two homes with the same average (3 min) differ by |
+|---|---|---|
+| 25 to 35 min | 158 (146 / 168) | 10 h, every tenth pair over 22 |
+| 35 to 45 min | 148 (134 / 168) | 11 h, over 27 |
+| 45 to 55 min | 129 (94 / 147) | 16 h, over 42 |
+| 55 to 65 min | 57 (0 / 110) | 22 h, over 57 |
+
+With a limit of 2 hours and an average of 90 to 110 minutes: 124 of 168 hours (102 / 140), a difference of 12 hours, over 33.
+
+**Kind.** Inspiration. Nearest relatives: the bars of "best hour to leave" (`astro-physics.md`, 21: one kind of day, heights) and "what the night takes away" (`living-navigation.md`, 8: one figure). New is the whole week in one picture, and the figure.
+
+**Where it breaks down**
+- Blood sugar has a healthy range that doctors agree on. For trips the limit is a matter of taste; an hour is my assumption. A trip of 61 minutes counts like one of 5 hours, and rigid limits are not wanted elsewhere on the page. **So the picture matters more than the figure.**
+- 56 of the 168 hours lie between 22 and 6 h, when few people travel.
+- The page holds one kind of day at a time. The other three need three more searches for the place, or the views it prepares in the background. Until then the rows would have to stay grey.
+- One place only. For a list each field would be the average over the places. Not built, not shown to anybody; Germany only.
+
 ## 6. Tried and dropped
 
 - **One number between average and longest trip** (`equal_dose.py`; "equivalent uniform dose" in radiotherapy, the power mean). Works, but is no news: `ideas/fair-division.md` (section 3) has shown that squaring leads to nearly the same places as "Short and fair". Left over: for large groups squaring does little (20 people: 10% of what is possible for the longest trip), the fourth power more (58%, for 15 minutes on average).
@@ -1430,6 +1462,10 @@ Searched in English, Chinese (few-view CT with an earlier picture as the base: f
 | Half a scan (partial Fourier) | two searches, one abstract from PubMed | already covered by astronomy, 14; two additions in section 6 |
 | How far old people get about ("life-space") | two searches, abstracts from PubMed: [2003](https://doi.org/10.1046/j.1532-5415.2003.51512.x), [2022](https://doi.org/10.1186/s12889-022-13033-y) | it counts how far, how often and with whose help; those who use the railway get about more. A question about people, not about the map; slow walkers are in `living-navigation.md`, 30 |
 | Explaining risks in plain numbers; spread of epidemics by travel time; hospital visits by bus | one search each | no usable hit |
+| Blood sugar over the day; body clocks drawn as rows of days | three searches, five abstracts from PubMed | idea 5zf |
+| Hearing aids that squeeze loud and soft into what can still be heard | one search, one abstract from PubMed ([2012](https://doi.org/10.1044/1059-0889%282012/12-0013%29) | the same thought as the window, 5p |
+| A runner's effort grows evenly to the finish | one search, one abstract from PubMed ([2013](https://doi.org/10.1016/j.physbeh.2013.05.031)) | nothing for the map |
+| When has a laboratory value really changed? One's own earlier values say more than those of everybody | one search, one abstract from PubMed ([2004](https://doi.org/10.1515/CCLM.2004.128)) | the page compares with "here" already |
 | Window settings at the CT | one round, two abstracts, one search in Chinese (nothing) | idea 5p |
 | Colour maps of blood flow | one search | hint only: [narrowing the colour range](https://doi.org/10.1179/016164107x158956) until the healthy half looks even (2007, abstract) |
 | Preliminary reports that change later | one search | hint only: [a program that shows trainees what changed](https://doi.org/10.1007/s10278-015-9840-2) between first and final report (2015, title only) |
