@@ -41,6 +41,9 @@ walking/missing_stops.sh <built folder> <walk graph folder> <tiles.bin> <plain t
 - A stop without a way on the path map is left out, and so is a walk of 18 hours or more. A tile that is joined to its path across water is still sorted out by the packing, as before.
 - **No place is favoured:** the measure below uses places that chose nothing, and the remedy works about as well there.
 - Nothing is taken out. The useless walks go afterwards, with `trials/useless-walks/`.
+- **The engine:** it needs `engine/page_engine.c`, which not every branch has. Without it the script stops; then name a folder that has it: `ENGINE=<folder>`.
+- **The same path map as before:** a country whose walks were calculated on a map joined with its neighbours' needs that joined map here and whenever the walks are built again. On its own map alone the walks and changes on foot abroad are lost (found with Switzerland).
+- `population.bin` of a country holds a split large tile beside its seven small ones. The large one counts as empty here, so nobody counts twice.
 - In `build_country.sh` it belongs after the run "own" and before `link_walking.py finish`, with the graph of the run "own". The walks across a border are not looked at.
 - Added walks have the kind 64 in `access_kind`.
 
