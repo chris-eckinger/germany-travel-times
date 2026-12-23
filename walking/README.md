@@ -52,8 +52,8 @@ Residents in tiles 10 minutes or more too slow (mean of the day; 12 other places
 | Germany | 1,960,000 → 99,000 | 7,492,000 → 1,142,000 | 15.47 → 16.72 million | 10 minutes |
 | Finland | 258,000 → 32,000 | 1,103,000 → 356,000 | 5.71 → 6.47 million | 2.5 minutes |
 | Luxembourg | 5,600 → 300 | 60,300 → 5,800 | 146,000 → 158,000 | 6 seconds |
-| Great Britain | 4,618,000 → 332,000 | 20,383,000 → 3,522,000 | 11.51 → 12.87 million | 11 minutes |
-| Ireland, 10 rounds | 1,420,000 → 18,000 | 3,542,000 → 302,000 | 2.66 → 3.47 million | 4 minutes |
+| Great Britain | 2,331,000 → 167,000 | 10,976,000 → 1,831,000 | 11.51 → 12.87 million | 11 minutes |
+| Ireland, 10 rounds | 769,000 → 9,000 | 1,793,000 → 159,000 | 2.66 → 3.47 million | 4 minutes |
 
 "At least one place" depends much on which 12 places are drawn: an earlier run for Germany with other ones gave 6,898,000 → 779,000 (average place 1,984,000 → 85,000). Its 16.73 million walks became 14.48 million without the useless ones, 6% fewer than the lists before this step.
 

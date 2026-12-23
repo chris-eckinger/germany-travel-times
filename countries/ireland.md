@@ -58,7 +58,7 @@ The published times are local time (`agency_timezone` says Europe/London, the sa
 - **Homes on the shore count** (added on 23 December 2026): 1,687 coarse tiles have their centre in the sea but residents on land, 75,388 of them, for example in Galway and on Dublin Bay.
 - 1,513 tiles of open water left out, Lough Neagh with them.
 - **35,721 coarse tiles have no residents, 34,377 of them also no stop within 15 minutes on foot (1.2 km).**
-- **Stops a tile lacked** (`walking/missing_stops.sh`, 10 rounds) are added: residents in tiles 10 minutes or more slower than the next tile plus the way there, for an average place, 1,420,000 → 18,000. Walks 2.66 → 3.47 million, files 12 MB.
+- **Stops a tile lacked** (`walking/missing_stops.sh`, 10 rounds) are added: residents in tiles 10 minutes or more slower than the next tile plus the way there, for an average place, 769,000 → 9,000. Walks 2.66 → 3.47 million, files 12 MB.
 - 72.8% of the residents of the fine tiles live within 15 minutes on foot of a stop.
 - **Islands** (tables renewed on 23 December 2026; station numbers unchanged): walks over the sea are left out. 232 coarse tiles with 1,206 residents have no walk to any stop, mostly because their island has none. Long Island, Whiddy Island, Inishturk and Inis Bigil have small path networks of their own, which now count, so their people reach the ferry quay.
 - **45 inland stops**, Limerick Junction and Edgeworthstown stations among them, lay 500 m to 1.8 km from the nearest large piece of the path network, because the road beside them is not open to walkers in OpenStreetMap. No path led to them. They now have a link of 1.25 times the straight line (`walking/connect_stops.py`).
