@@ -2,7 +2,7 @@
 
 | | Clear, could be published | Waits for an answer |
 |---|---|---|
-| Romania | nothing yet: all trains, once the licence line at data.gov.ro has been read (`romania.md`, "Open question") | all city and country buses, trams and the Bucharest metro |
+| Romania | the trains of six companies (`romania.md`) | the trains of Ferotrafic-TFI (below); all city and country buses, trams and the Bucharest metro |
 | Bulgaria | nothing before the answer of livetransport.eu (below); then all trains; Varna, Stara Zagora, Sliven, Kazanlak, Yambol, Aytos; two shuttles in Sofia | Plovdiv and Dobrich (origin of the stop positions, `bulgaria.md`, "Open question"); Sofia, Burgas, the files of the national access point |
 | Greece | Thessaloniki buses | trains, Athens metro and tram, Thessaloniki metro, ferries; a current file of the Athens buses |
 
@@ -34,6 +34,20 @@ To contact@livetransport.eu (address from the files themselves). Not sent yet; c
 > Thank you very much for publishing these files!
 
 If the stops do come from OpenStreetMap, they can be used as ODbL data and have to be credited as such, in `countries/licences/bulgaria.txt`, `countries.json` and the sources file.
+
+## Trains of Ferotrafic-TFI in Romania: one question
+
+To S.C. Informatică Feroviară S.A., the publisher. No address was found; try the contact on the page of the dataset, https://data.gov.ro/dataset/019ecd94-b7ce-46e5-a003-7e4db3180147. Not sent yet.
+
+> Subject: Licence of the dataset "Mers tren - FEROTRAFIC - TFI S.R.L." on data.gov.ro
+>
+> Hello,
+>
+> your timetable datasets of the other railway companies on data.gov.ro, for example CFR Călători and Regio Călători, name the licence OGL-ROU-1.0. The dataset "Mers tren - FEROTRAFIC - TFI S.R.L." names no licence.
+>
+> Does OGL-ROU-1.0 apply to this dataset too? If so, could you add it to the page?
+>
+> Thank you very much for publishing this data!
 
 ## Terms that forbid it without consent: one text each
 

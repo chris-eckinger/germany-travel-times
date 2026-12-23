@@ -1,22 +1,31 @@
 # Romania
 
-How the data of Romania was put together, and what is missing. All addresses, licences and dates per file: `countries/sources/romania.json`. Sources read on 22 December 2026.
+How the data of Romania was put together, and what is missing. All addresses, licences and dates per file: `countries/sources/romania.json`; the numbers of the finished build: `country-data/romania/contents.json`. Sources read on 22 December 2026.
 
-**State (23 December 2026):** a version from the sources marked "yes" below is finished, but not published and not in this repository until the open question below is settled. Not joined to Hungary yet, so nothing leads to Germany. No figures calculated from the timetable files are given here.
+**State (23 December 2026):** finished from the cleared sources: the trains of six railway companies, with change times, walks and tiles, in `country-data/romania/`. It stands alone: not joined to Hungary yet, so nothing leads to Germany, and the link to Bulgaria waits until Bulgaria is cleared. No figures from files that are not cleared are given here.
 
 What is clear, what waits and for whom: `countries/licence-question.md`.
 
-**Would the map be useful?** With the railway file only it is a railway map: every train in Romania and nothing else. Good for trips from town to town, misleading inside Bucharest and the other cities, where it shows only how far one can walk. With all sources it would add about 30 cities.
+**Would the map be useful?** With cleared sources only it is a railway map: nearly every train in Romania and nothing else. Good for trips from town to town, misleading inside Bucharest and the other cities, where it shows only how far one can walk. With all sources it would add about 30 cities.
+
+| | In `country-data/romania/` |
+|---|---|
+| Trips Monday to Thursday / Friday / Saturday / Sunday, with about 100 buses of the railway | 1,761 / 1,792 / 1,553 / 1,551 |
+| Stations, of these with trains | 1,692, 1,631 |
+| Residents within 1 km of a stop, straight line | 14% |
+| Residents within 3 km of a railway station, straight line | 49% |
+
+**Missing trains: Ferotrafic-TFI**, 20 a day: București to Constanța, Iași, Ungheni and Suceava, Brașov to Constanța and Ploiești. The page of its dataset names no licence. No station is lost, but some trips are slower on the map than in reality. The question is in `countries/licence-question.md`; after an OK take the company out of `companies_not_cleared` in the sources file and build again.
 
 ## Build
 
-`./build_alone.sh romania` with the downloaded files in `data/romania/raw/`. It leaves out every file whose licence is not confirmed. `VERSION=complete` takes all of them and must not be pushed. The walking paths were cut out of the Europe extract with `osmium extract -s complete_ways`: 20.0,43.4,30.3,48.5 for Romania and 22.1,41.0,29.0,44.4 for Bulgaria. Every trip id begins with the id of its source; `built/trip-sources.bin` holds the same as numbers.
+`./build_alone.sh romania` with the downloaded files in `data/romania/raw/`. It leaves out every file and company whose licence is not confirmed. After the step "walking", run `walking/missing_stops.sh` (branch `claude/research-reader`, 10 rounds) on `work/walk/own`, then `pack_own_tables.py` and `add_timetable_walks.py` again as in that step, then the step "pack". `VERSION=complete` takes all of them and must not be pushed. The walking paths were cut out of the Europe extract with `osmium extract -s complete_ways`: 20.0,43.4,30.3,48.5 for Romania and 22.1,41.0,29.0,44.4 for Bulgaria. Every trip id begins with the id of its source; `built/trip-sources.bin` holds the same as numbers.
 
 ## Sources
 
 | What | Licence | Used |
 |---|---|---|
-| All railway companies, made from the official open timetable (data.gov.ro) by jbb.ghsq.de | OGL-ROU-1.0: free use, also commercial. Credit: "Conține informații publice în baza Licenței pentru Guvernare Deschisă v1.0". Its stop positions are ODbL, © OpenStreetMap contributors | yes; the positions only in the complete version |
+| Six of the seven railway companies, made from the official open timetable (data.gov.ro) by jbb.ghsq.de | OGL-ROU-1.0: free use, also commercial. Credit: "Conține informații publice în baza Licenței pentru Guvernare Deschisă v1.0". Its stop positions are ODbL, © OpenStreetMap contributors | yes; the positions only in the complete version |
 | Station positions of data.gov.ro-gtfs-exporter (github.com/vasile) | MIT, © Vasile Coțovanu; the licence text has to go along | in the cleared version |
 | Galați | CC BY 4.0 stated by the maker, but stops and routes are taken from OpenStreetMap (ODbL, share-alike) and times from the website of the operator, without a licence: **not cleared** | only in the complete version |
 | Buzău county buses, made by a private person; many times between two stops are estimated there | MIT stated by the maker, but stops come from OpenStreetMap (ODbL) and from the Buzău city file: **not cleared** | only in the complete version |
@@ -25,7 +34,18 @@ What is clear, what waits and for whom: `countries/licence-question.md`.
 | Ploiești | the address answers with a robot check | no |
 | Galați minibuses and Danube ferry | the address blocks this kind of machine | no |
 
-**Open question (23 December 2026), so not to be published yet:** the licence of the railway timetable was read only in the converted file (`licenses.txt`), not at the official source. data.gov.ro cannot be reached from the machine used here, and the copy of its catalogue at data.europa.eu names the publisher (S.C. Informatică Feroviară S.A.) but no licence. To settle it: open https://data.gov.ro/dataset/c4f71dbb-de39-49b2-b697-5b60a5f299a2 in a browser and read the licence line there.
+**Licence of the trains, read at the source on 23 December 2026:** each company has its own dataset of S.C. Informatică Feroviară S.A. on data.gov.ro. These name OGL-ROU-1.0:
+
+| Company | Dataset |
+|---|---|
+| CFR Călători | https://data.gov.ro/dataset/c4f71dbb-de39-49b2-b697-5b60a5f299a2 |
+| Regio Călători | https://data.gov.ro/dataset/1da1018d-df38-4b5f-9667-88e4521abfb3 |
+| Transferoviar Călători | https://data.gov.ro/dataset/9d4adc7b-d407-46c2-9003-5aa87cd16fb7 |
+| InterRegional Călători | https://data.gov.ro/dataset/b4e2ce0b-6935-44b1-8e9d-f3999123358a |
+| Astra Trans Carpatic | https://data.gov.ro/dataset/1d057a43-3eaa-4fed-a349-4106f3ad0e49 |
+| Softrans | https://data.gov.ro/dataset/e4ba7432-2904-4cc4-9588-2afbf021756e |
+
+Ferotrafic-TFI (https://data.gov.ro/dataset/019ecd94-b7ce-46e5-a003-7e4db3180147) names none: **not cleared**, left out. The licence also asks: no hint of an official status, no distortion of the data.
 
 The community project Transitous names CC0 for Bucharest and Vrancea and CC BY-SA 4.0 for Cluj, Iași and Sibiu. That is second-hand and was not found with the publishers.
 
@@ -75,7 +95,7 @@ Large begins at 8 platforms and 150 trains, the largest class at 14 and 500, whi
 - **Open water:** rivers and lakes wider than 500 m (the Danube, the lagoons) count as sea: walks straight across them are left out. Some tiles, most of them in the Danube delta, have no walk to a stop; those around Ostrov walk to Silistra in Bulgaria through the link.
 - **Shared stations:** Giurgiu Nord, Ruse Triaj, Golenți, Ruse and Vidin. Trains 1090, 1091, 1094 and 1095 are in both files and count once, on all four days. No ride was lost (`checks/countries_lost.py`).
 - **Ruse and Vidin** stood at the goods stations, 2 km away, in the position file. They are moved to the positions of the Bulgarian file (`moved_stops`).
-- **Checked:** a sample of walks here, in Bulgaria and across the border, calculated again by a separate path search: all the same. The joined timetable of the page is the same as a join of our own, hop by hop, on all four days. Page check passed at laptop and phone size, every hourly value from București Nord as in the native program.
+- **Checked:** a sample of walks here, in Bulgaria and across the border, calculated again by a separate path search: all the same. The joined timetable of the page is the same as a join of our own, hop by hop, on all four days. Page check passed at laptop and phone size, also for the version without Ferotrafic, every hourly value from București Nord as in the native program.
 
 ## Gaps by region
 

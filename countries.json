@@ -918,7 +918,7 @@
    "train_platforms_metres": 400,
    "timetable": {
     "url": "https://jbb.ghsq.de/gtfs-feeds/",
-    "publisher": "Romanian railway companies through data.gov.ro, converted by Jonah Brüchert; station positions by Vasile Coțovanu (changed)",
+    "publisher": "S.C. Informatică Feroviară S.A. through data.gov.ro, converted by Jonah Brüchert; station positions by Vasile Coțovanu (changed). Conține informații publice în baza Licenței pentru Guvernare Deschisă v1.0",
     "licence": "OGL-ROU-1.0, MIT",
     "licence_url": "licences-romania.txt"
    },
@@ -929,7 +929,7 @@
    "links": ["hungary", "serbia", "bulgaria", "ukraine", "moldova"],
    "notes": [
     "Times are on the German clock, one hour behind Romanian time.",
-    "Only the railway is included. The metro, trams and buses of Bucharest and of all other cities, and country buses, are missing, so many places look much farther away than they are."
+    "Only the railway is included, without the trains of Ferotrafic-TFI. The metro, trams and buses of Bucharest and of all other cities, and country buses, are missing, so many places look much farther away than they are."
    ]
   },
   "bulgaria": {

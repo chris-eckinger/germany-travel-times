@@ -11,7 +11,8 @@
  "sources": [
   {
    "id": "rail",
-   "name": "All railway companies",
+   "name": "Railway companies: CFR Călători, Regio Călători, Transferoviar Călători, InterRegional Călători, Astra Trans Carpatic, Softrans",
+   "companies_not_cleared": {"247232": "Ferotrafic-TFI: its page https://data.gov.ro/dataset/019ecd94-b7ce-46e5-a003-7e4db3180147 names no licence (23 December 2026)"},
    "file": "rail.zip",
    "url": "https://jbb.ghsq.de/gtfs/ro-railway.gtfs.zip",
    "cleared": true,

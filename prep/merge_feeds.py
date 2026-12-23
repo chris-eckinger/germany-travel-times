@@ -8,7 +8,8 @@ normal in all of them. In the merged timetable every trip runs on the country's 
 sources.json) instead. --cleared-only leaves out every file whose licence is not confirmed ("cleared": false), and takes station
 positions from "positions_if_cleared" where a file's own ones are under another licence than its times. --unless-forbidden does the same with
 the positions, but leaves out only the files whose terms do not allow the use without consent ("terms_forbid": true); its result is private.
-A file marked "expired" is never taken.
+A file marked "expired" is never taken. "companies_not_cleared" (agency_id: why) are single companies of a cleared file whose licence is not
+confirmed: --cleared-only leaves out their trips.
 
 The result is on the German clock, like every file of this project: "clock_shift_seconds" of sources.json is added to all times.
 A trip that would start before midnight then moves by 24 hours into the kind of day before: Saturday's into Friday, Sunday's into
@@ -152,7 +153,7 @@ def mend_jumps(events, stops, count):
     return events
 
 
-def read_source(source, folder, count, mark, cleared_positions):
+def read_source(source, folder, count, mark, cleared_positions, left_out=()):
     """Returns stops {id: (latitude, longitude, name, parent)}, routes, agencies, trips [(route, kinds, events)], transfers."""
     archive = zipfile.ZipFile(f"{folder}/{source['file']}")
     prefix = source.get("folder", "")
@@ -178,6 +179,8 @@ def read_source(source, folder, count, mark, cleared_positions):
     routes = {}
     for row in rows_of(archive, "routes.txt", prefix):
         agency = row.get("agency_id") or only
+        if agency in left_out:
+            continue
         if basic_type(row["route_type"]) in source.get("only_types", range(13)):
             routes[row["route_id"]] = (agency, row.get("route_short_name", ""), row.get("route_long_name", ""), basic_type(row["route_type"]), row["route_type"])
     calendar, dates, kinds_of = Calendar(archive, source.get("weekdays")), {kind: day(source["days"][kind]) for kind in KINDS}, {}
@@ -262,7 +265,8 @@ def main():
         count = collections.Counter()
         stops, routes, agencies, trips, transfers = {}, {}, {}, [], []
         for number, part in enumerate(source.get("parts", [{}])):     # many small files of one publisher count as one source
-            found = read_source({**source, **part}, folder, count, source["id"] + (f":{number}:" if part else ":"), cleared_only or unless_forbidden)
+            found = read_source({**source, **part}, folder, count, source["id"] + (f":{number}:" if part else ":"), cleared_only or unless_forbidden,
+                                source.get("companies_not_cleared", ()) if cleared_only else ())
             for known, new in zip((stops, routes, agencies), found[:3]):
                 known.update(new)
             trips += found[3]
