@@ -17,6 +17,7 @@ Working note, 23 December 2026. All figures: Germany alone, Monday to Thursday, 
 | 9 | **Hours together:** for a meeting place, say how long everyone would have there on one day | a figure beside the result, not a new rule | shows what the averages hide: for two random homes in Germany, two pairs in five have no place with four hours together | handed to the session on reading maps for a trial |
 | 10 | **Connected like …:** describe a place by naming a known one, "connected about as well as Göttingen" | a second way to read a ranking | works between towns: twins also match at night, which was not used to find them; fails for villages named after big towns | sent to the lead session |
 | 11 | **Around you:** you stay in the middle, every place keeps its direction and moves to its real travel time | inspiration with a trial page; a second view for one start | exact, unlike idea 7; hour rings can be read without a legend; readers did well with such maps in two studies | sent to the lead session |
+| 12 | **When trains are late** (second field: siting of ambulances and warehouses): is the best meeting place still best? | check | yes, nearly always; trusting the timetable costs under a minute on average for ESN cities | nothing to build |
 
 ## 1. A map in the head
 
@@ -324,6 +325,45 @@ Searched on 23 December 2026 for all 21 countries and regions on the live page: 
 - Loops in leaves, which keep feeding it after an injury: would lead to a map of places that hang on a single station. Not tried; none of the three goals asks for it.
 
 Searched in English, Japanese and Chinese. The Chinese search led to the London studies and two reviews of cognitive maps, nothing for us.
+
+# Second field: how ambulances, fire brigades and warehouses choose their sites
+
+## 12. When trains are late
+
+**Principle.** An ambulance station is not placed for the day when everything works. The models ask what happens when the nearest unit is out, and weigh the usual day against that. Their finding: often a much safer plan costs little on the usual day.
+
+**Sources**
+- [Cui and others 2010](https://doi.org/10.1287/opre.1090.0801), first half of the full text. It retells an example of Snyder and Daskin with 49 American cities: 7% more cost on normal days halves the worst failure.
+- [Snyder and Daskin 2005](https://doi.org/10.1287/trsc.1040.0107), abstract: large gains in safety are often possible for little.
+- [Connection Scan Algorithm 2018](https://arxiv.org/pdf/1703.05997), section 6 in full: the search for the smallest **expected** arrival when trains are late. The method is theirs. They had no real delay data and left most buses out.
+
+**New against the page.** The page averages over every departure, so just missing the first train is in it. A change missed on the way is not.
+
+**Here.** One step of the engine is altered in a copy: whoever changes arrives late by chance and then takes the best way on. The last vehicle is late as well.
+- Long-distance trains, [first half of 2026](https://mobility.one/bahnreisen/deutsche-bahn-mehr-ice-und-ic-halte-stark-verspaetet): 17.7% of stops 6 to 15 minutes late, 23.6% at least 15, 11.5% at least 30, 3.6% at least 60.
+- Regional trains: 86 to 89% less than 6 minutes late in most months ([Deutsche Bahn](https://www.deutschebahn.com/de/presse/presse-start_zentrales_uebersicht/Puenktlichkeitswerte-6878476)); how late the others are is my assumption. Buses, underground and S-Bahn: all assumed.
+
+**Trial** (`measure/late.c`): from 287 homes to 600 places (512 big stations, 88 drawn by residents), 6 am to 8 pm.
+
+| Trip by the timetable | Later on average, middle case | One in ten less than / more than |
+|---|---|---|
+| under 1 h | 2 min | 2 / 4 |
+| 1 to 2 h | 5 min | 2 / 9 |
+| 2 to 4 h | 8 min | 4 / 16 |
+| 4 to 6 h | 13 min | 6 / 24 |
+| over 6 h | 17 min | 9 / 32 |
+
+| Group (1,000 drawn per row) | Another place becomes best | Trusting the timetable costs, on average |
+|---|---|---|
+| 2 ESN cities, average time | 14% | 0.2 min |
+| 5 ESN cities, average time | 6% | 0.1 min |
+| 2 homes anywhere, average time | 19% | 0.4 min |
+| 5 ESN cities, longest trip | 12% | 0.6 min |
+| 8 homes anywhere, longest trip | 19% | 2.0 min |
+
+**Result: the best place by the timetable is nearly always as good when trains are late.** For two ESN cities the loss passes 3 minutes in 2 of 100 groups and never passed 10. Two people have about 5 places within 10 minutes of the best, so their "best" jumps, but between equals. In colours, 8 to 15% of places change step, always to the next slower one, because everything gets slower; with the usual loss taken off, 3 to 5% are left. **So nothing needs to be built for goal 1.** What a visitor may want to know is only that a long trip takes some 10 to 20 minutes more on average in real life.
+
+**Limits.** The traveller always knows the best way on; the next trains leave on time (too strict) and none is cancelled (too kind). These are averages: a single bad day is far worse. One search takes 5.7 s instead of 2.0 s here. Places are compared only among the 600.
 
 ## Map of the reading
 
