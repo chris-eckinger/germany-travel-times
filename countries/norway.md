@@ -1,6 +1,6 @@
 # Norway
 
-State: 22 December 2026. Ready, standing alone. Not joined to any neighbour. Files: `country-data/norway/`.
+State: 22 December 2026. Links with Sweden, Denmark and Germany calculated, not released yet (last section). Files: `country-data/norway/`.
 
 ## Sources
 
@@ -73,3 +73,14 @@ State: 22 December 2026. Ready, standing alone. Not joined to any neighbour. Fil
 - Walks longer than about 18 hours are cut to that value.
 - 132 weekday trips have the same ends and times as another trip but other stops on the way; they stay.
 - Works that last as long as the timetable cannot be seen by the closure check.
+
+## Joined with Sweden, Denmark and Germany
+
+The links are calculated and lie in `country-data/norway/links-to-check/`; `countries/NORTH.md` says what is still open. Build them again when a file of one of the countries changes: `./build_country.sh norway joining walking`, then `prep/link_groups.py` over all countries.
+
+- **Oslo - Göteborg:** four through trains a day, all from the Swedish file; for example 8:14 to 11:46.
+- **Trips in three files:** the Öresund trains, Snälltåget and coaches stand in the files of Denmark, Sweden and Norway. The groups `denmark-sweden-norway` (80 trips on a weekday in place of 380) and `germany-sweden-norway` (1 in place of 5) put them together.
+- **Checked:** no ride inside a country is lost or slower on any of the four days (`checks/countries_lost.py` with all four countries).
+- **Still twice, harmless:** bus 111 Halden - Strömstad (15 on a weekday; the Norwegian file knows more streets), coaches Oslo - København, 9 trains.
+- **Kongsvinger, Muonio and other places far from any border station** gain long walks of many hours; walks of 18.2 hours or more are left out.
+- **D-Ticket:** covers nothing.
