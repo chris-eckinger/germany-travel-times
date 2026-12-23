@@ -51,6 +51,7 @@ Working note, 23 December 2026. `SPEC.md` ranks above it. Nothing here is on the
 | 40 | **Which of your places decide?** | finding, easy to understand | with five places or more, a place can be left out in about half the cases without the best area moving; with weights, the lightest one in 74 to 82% | "three or four places are enough to begin with"; nothing to build |
 | 41 | **The middle person instead of the average** (French "majority judgment") | tried and dropped | 34 min shorter for the middle person of three, but 22 min more on average and 63 min more on the longest trip | dropped |
 | 42 | **Where is the middle of Germany?** | picture for the launch or an explaining text | if everybody in Germany were to meet: Frankfurt main station, 4 h 26 on average; at the geographical middle it is 6 h 23; "Short and fair" gives Fulda, 4 h 31 | a picture, nothing to build; waits for a decision |
+| 43 | **Your place, my place, or a third one?** Moving in together | example text or picture; the views exist | workplaces 30 to 60 km apart: in the better of the two homes one person travels 79 minutes longer (one way), in the best shared third place 40, with no more travel together; "Short and fair" comes to 42 | works in the trial; a suggestion for an example |
 
 **How the field thinks.** First take away what nobody wants. What is left is a matter of opinion, and there people should see who gains and who loses. Fairness is judged over a series of meetings rather than one.
 
@@ -1391,6 +1392,40 @@ Laslier's objection shows in minutes: the middle person gains 23 to 34 minutes, 
 
 **Where it breaks down.** A sample, not all tiles: a place that was not drawn can be a little better. The times run from the place to the people (the way home), not the other way. People abroad do not count, connections through other countries are missing.
 
+## 43. Your place, my place, or a third one?
+
+**Principle.** Bargaining needs a fallback: what happens if nobody agrees. For a couple moving in together the two fallbacks are the homes they already have, and each puts the whole extra way on one person. A third place is worth talking about if it is no worse in total and shares the burden.
+
+![Köln and Düsseldorf: in either home one person travels 34 or 41 minutes longer, in Leverkusen both about 16](fair-division/moving_in.png)
+
+**What is known.** In Swedish register data women moved to their partner more often, and further, than the other way round; for couples living near each other the difference in resources explains nearly all of it ([Brandén and Haandrikman 2018](https://doi.org/10.1007/s10680-018-9490-4), abstract). In the German family panel no such difference was found; 65% of those asked had moved ([Krapf, Wagner and Mulder 2021](https://doi.org/10.1007/s11113-021-09665-4), relevant pages). They expect partners with equal resources to agree on a new place "as a reasonable compromise", but their data cannot tell moving in with the partner from moving to a third place. So how often couples choose a third place stays open here.
+
+**Test** (`moving_in.py`; the table of section 18: Mon-Thu, waiting included, 1,200 workplaces and 60,000 homes drawn by residents). 3,000 couples per row; everybody lives 10 to 60 minutes from work today. Middle of the couples, minutes one way:
+
+| Workplaces apart | Both trips together: today / better of the two homes / "Short and fair" | Longer for the one who gives most: better home / "Short and fair" / best possible* |
+|---|---|---|
+| 10 to 30 km | 93 / 119 / 98 | +29 / +12 / +8 |
+| 30 to 60 km | 91 / 169 / 151 | **+79 / +42 / +40** |
+| 60 to 100 km | 91 / 221 / 202 | +131 / +71 / +70 |
+| 100 to 200 km | 90 / 295 / 279 | +206 / +111 / +114 |
+
+(* among the places where both trips together are no longer than in the better home; "Short and fair" may go beyond that and does so for 7 to 21%.)
+
+- **A third place nearly halves the burden** of the one who gives most, and usually costs the two together nothing.
+- **"Nobody more than 30 minutes longer"** is possible in one of the two homes for 51, 5, 0 and 0% of the couples (rows from the top), in a third place for 86, 36, 5 and 0%. Beyond 60 km no place solves it; that too is worth knowing before looking for a flat.
+- **If it has to be one of the two homes,** choosing the wrong one costs 20 to 28 minutes more, both trips together.
+- **The lowest average does not help:** there the one who gives most still travels 34, 77, 118 and 172 minutes longer (section 25).
+
+**Smallest form.** Nothing to build. Enter the two workplaces, choose "Short and fair", tap the two present homes and compare. As an example text: "Moving in together? Enter both workplaces, tap your place, then mine, and look for something better for both." The picture could go with it.
+
+**Would a visitor notice it, and miss it?** The question is one that many couples have, and it needs no explanation. Not tried on readers.
+
+**Where it breaks down.**
+- The picture is **not** a view of the page: it colours by the longer extra time, which needs today's ways to work.
+- In the example "Short and fair" does not show Leverkusen but a place beside Düsseldorf main station (one 25 minutes longer, the other 18 shorter). It knows the length of the trips, not who gives up what.
+- The third place is the best of 60,000, the two homes are drawn at random: it says what is possible, not which flat is free or what it costs.
+- Friends, family, children and working from home are left out. **Kind:** example, with existing views. Next to sections 10, 25 and 26.
+
 ## Looked at and dropped
 
 - **Gains against the usual place** (the "status quo" of bargaining): colours for minutes saved against where one always meets. The page has it already: tap the usual place, then "Compare with here". Only abstracts read; not tried.
@@ -1423,6 +1458,8 @@ Sections 1 to 7 and 10 use 18 to 23 stations, mostly of large cities, five of th
 | How friends decide | [Parady and others 2023](https://doi.org/10.1007/s11116-023-10426-9) (most pages): 217 groups in Tokyo chose a restaurant in a chat and went there. Good access for the *group* mattered to 77%, access for oneself to 59%; in 15 to 20% of the groups the place chosen was nobody's first choice. More in `research/reading-maps/sources-meeting.md` | their published chats | supports "each of your places" in idea 1 |
 | Taking turns, experiments | search results only | [Brocas and Carrillo 2025](https://doi.org/10.1007/s00199-025-01644-6) | nothing yet |
 | Where conferences and firms meet | the two congress studies of section 9 (abstracts); [Hillmann and others 2020](https://arxiv.org/abs/2005.08633) (whole paper): a tool for European agencies that searches place *and* starting time by flight, and offers least total time beside shortest longest trip. In their example the best starting time needs nearly half the average travel time of the worst. Firms that move: [Hrehová and others 2023](https://doi.org/10.1080/21681376.2023.2174042) (abstract): in Sweden, 10 km more to work raises the chance that a couple separates by 0.09 percentage points | [Rau and others 2019](https://doi.org/10.1016/j.jtrangeo.2019.102483) on staff after a move within a city, [Zax 1987](https://doi.org/10.3386/w2469) on who quits: neither read beyond the abstract | idea 9 |
+| Meeting places, Japanese and Chinese once more | one search each in both languages: nothing on groups choosing a place; [Robin 1990](https://doi.org/10.2307/3619350) (abstract) names three aims for friends along a road: least total, shortest longest, least squares |
+| Fairness in queues | search, abstracts: equal waiting matters only once nobody is overtaken ([Zhou and Soman 2008](https://doi.org/10.1002/mar.20208)); nothing for the map |
 | Chinese literature | searches found public facilities and the distance between homes and jobs; on meeting places only a paper in English, "Optimal Meeting Points for Public Transit Users" (2018, search excerpt: least total or shortest longest detour) | catalogues of Chinese journals beyond OpenAlex | Kong and others |
 | Newer theory of placing one facility | [Guo and Zhou 2026](https://arxiv.org/abs/2602.01048), [Ding and others](https://arxiv.org/abs/2607.02330) (main parts): fairness between groups, or the ratio between best and worst off, when people may lie about where they live, on a straight line | – | nothing: nobody has a reason to lie here, and travel times are not a line |
 | Planning a trip together | [Kikuta 2026](https://arxiv.org/abs/2607.18806) (main parts): discussions between language models, not people | studies with real groups | nothing usable |
@@ -1494,3 +1531,4 @@ In `fair-division/`; needs `numpy`, `matplotlib`, a C compiler and Playwright.
 34. Settling up (section 39): `python3 settle_up.py <numbers> ../../docs/lists.json` (a minute).
 35. Which places decide, and the middle person (sections 40, 41): `python3 who_decides.py <numbers> ../../docs/lists.json` (10 minutes), with `middle` as third argument only section 41 (seconds).
 36. The middle of Germany (section 42): with the folder of step 9, `python3 middle_of_germany.py <folder> ../../docs/lists.json middle.npz` (a minute), then `middle_picture.py middle.npz middle.png`.
+37. Moving in together (section 43): with the folder of the workplaces `python3 moving_in.py <folder>` (seconds); the picture `python3 moving_in_picture.py <folder of prepare.py> ../../docs/lists.json moving_in.png`.
