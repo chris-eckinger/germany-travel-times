@@ -10,7 +10,7 @@
 // is decided from what the device reports (engineLimitOf below); one is always possible. A second engine is only
 // started when there is enough to do for it, and the extra engines are released soon after the work is done.
 import { settings } from "./settings.js";
-import { DOWNLOAD_FAILED, usualSpeed } from "./data.js";
+import { DOWNLOAD_FAILED, release as giveBack, usualSpeed } from "./data.js";
 import { minutesOfSmall, spreadPartial, spreadValues } from "./refine.js";
 
 const megabytes = (bytes) => Math.round(bytes / 1048576);
@@ -106,10 +106,12 @@ export function createCalculations(manifest, tiles, store, onChange, countries =
   const isStored = (key) => Boolean(store && store.has(key));
   const hasResult = (job) => results.has(keyOf(job)) || isStored(keyOf(job));
   // Keeps at most resultsKeptInMemory results in memory: the least recently used go, those not wanted first.
+  // Results that have left the memory here but may still be in use elsewhere: see letGo.
+  let givenUp = [];
   function trimMemory() {
     const neededKeys = new Set(wanted.map(keyOf)), inMemory = [...results.entries()];
     inMemory.sort((first, second) => (neededKeys.has(first[0]) - neededKeys.has(second[0])) || first[1].usedAt - second[1].usedAt);
-    for (const [key] of inMemory.slice(0, Math.max(0, inMemory.length - resultsKeptInMemory))) results.delete(key);
+    for (const [key] of inMemory.slice(0, Math.max(0, inMemory.length - resultsKeptInMemory))) { givenUp.push(results.get(key).minutes); results.delete(key); }
   }
 
   // What the page shows of the engines: the calculation to tell about, how many run, the timetable in memory.
@@ -312,6 +314,11 @@ export function createCalculations(manifest, tiles, store, onChange, countries =
       if (results.has(key)) return results.get(key).minutes;
       const unpacked = isStored(key) ? await store.read(key, false, true) : null;
       return unpacked && unpacked.byteLength === tiles.count * 24 * 2 ? new Uint16Array(unpacked) : null;
+    },
+    // The page calls this when it reads no result: those given up whose minutes nobody uses any more give their memory back at once.
+    letGo(isInUse) {
+      const held = new Set([...results.values()].map((entry) => entry.minutes));
+      givenUp = givenUp.filter((minutes) => { if (held.has(minutes)) return false; if (isInUse(minutes) || (store && store.holds(minutes))) return true; giveBack(minutes); return false; });
     },
     isInMemory: (jobOrKey) => results.has(keyFrom(jobOrKey)),
     // Reads kept results into memory ahead of their use (as many as memory holds), a few side by side, while nothing is calculated.

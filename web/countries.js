@@ -12,7 +12,7 @@
 // An additional set holds timetables of a country whose licence does not allow them in one file with the others (TECHNICAL-NOTES
 // 14.8). It has stations and days like a country but no tiles; it is on whenever its country is, and only here do the two meet.
 import { settings } from "./settings.js";
-import { downloadJson, fetchDataFile, readContainerDirectory, unpackStream } from "./data.js";
+import { downloadJson, fetchDataFile, readContainerDirectory, release, unpackStream } from "./data.js";
 
 const HOME = "germany";
 const LARGEST_STATION_COUNT = 1048576;               // station numbers have 20 bits in the engine
@@ -346,6 +346,7 @@ export async function openJoinedTimetable(countries, homeFile, kind, canonical, 
   async function numbered(source, name, values) {
     const country = source.group && values.length ? await unpackStream(source.container, COUNTRY_OF[name]) : null;
     for (let at = 0; at < values.length; at++) values[at] = source.link ? stationOfLink(source.link, canonical, values[at]) : canonical[(country ? source.offsets[country[at]] : source.offset) + values[at]];
+    release(country);
     return values;
   }
   async function fill(target) {
@@ -356,7 +357,7 @@ export async function openJoinedTimetable(countries, homeFile, kind, canonical, 
       for (const source of sources) {
         const stream = source.container.streams[name], values = stream.count ? await ofFeed(source.feed, unpackStream(source.container, name)) : new stream.type(0);
         if (name === "trip_first_station" || name === "hop_arrival_station") { if (source !== own[0]) await numbered(source, name, values); }
-        array().set(values, source[first]);
+        array().set(values, source[first]); release(values);
       }
     }
     for (const [hopName, valueName] of HOP_LISTS) {
