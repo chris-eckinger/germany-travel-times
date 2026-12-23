@@ -26,6 +26,7 @@ When two goals pull in different directions, the one higher in this list wins.
 ## 3. What must stay true (fixed)
 
 - **Any tile can be a place.** There are no second-class areas.
+- **All countries are equal.** Every country has the same rank as Germany and is always switched on. The map runs as smoothly with all of them as it did with Germany alone.
 - **Door to door.** Walking to the stop, waiting, riding, changing and walking from the stop all count. Nothing is cut off. The only cap is 24 hours.
 - **Both directions.** To the places and from the places.
 - **Weights.** Each place carries a weight.
