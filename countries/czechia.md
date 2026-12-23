@@ -49,6 +49,7 @@ The country stands in 111,715 larger tiles and 288,953 finer ones (where at leas
 ## Checks
 
 - **Trips against the published files:** 60 trains and 60 other trips each of the weekday, Saturday and Sunday, drawn at random and read by a separate script that shares no code with ours: all 360 are in the merged file with the same times at every stop, within 600 m.
+- **Every tile knows its nearest train station**, however far (400,668 of 400,668; the first package stopped at 10 km and left 37,218 tiles without one).
 - **Walking tables against a plain search:** 40 tiles, 197 entries, no difference; 20 tiles skipped, because their lists reach further than that search looks.
 - **Rules of the walking tables** (`walking/check_tables.py`): the only complaint is "centre of tile", because that check expects the larger tiles and the finer ones are smaller.
 - **Service days** (`prep/verify_outputs.py`): times and numbers agree with the database on all four days. Its comparison of the German ticket was left out, because it does not apply to another country.
