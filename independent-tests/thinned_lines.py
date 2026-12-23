@@ -15,7 +15,7 @@ W="monday tuesday wednesday thursday friday saturday sunday".split()
 for x in (D1,D2):
     w=W[datetime.datetime.strptime(x,"%Y%m%d").weekday()]
     c.execute(f"create or replace table o{x} as select service_id from calendar where {w}='1' and '{x}' between start_date and end_date and service_id not in (select service_id from calendar_dates where date='{x}' and exception_type='2') union select service_id from calendar_dates where date='{x}' and exception_type='1'")
-c.execute(f"""create table n as select coalesce(a.agency_id,r.agency_id) agency_id,coalesce(a.agency_name,r.agency_id) agency_name,coalesce(nullif(r.route_short_name,''),r.route_long_name) line,r.route_id,any_value(r.route_type) route_type,
+c.execute(f"""create table n as select coalesce(a.agency_id,r.agency_id,'') agency_id,coalesce(a.agency_name,r.agency_id,'') agency_name,coalesce(nullif(r.route_short_name,''),r.route_long_name,'') line,r.route_id,any_value(r.route_type) route_type,
  count(*) filter(where service_id in (select service_id from o{D1}))::int trips_december,count(*) filter(where service_id in (select service_id from o{D2}))::int trips_sample_day
  from trips t join routes r using(route_id) left join (select distinct on(agency_id) * from agency) a on a.agency_id=r.agency_id or (r.agency_id='' and (select count(*) from agency)=1) group by 1,2,3,4""")
 c.execute(f"""copy (with l as (select agency_name,line,sum(trips_december)::int a,sum(trips_sample_day)::int b from n group by 1,2 having a>={least} and b>0 and b*2<a)
