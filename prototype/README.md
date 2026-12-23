@@ -39,6 +39,20 @@ All in the container layout of the other data files, each stream compressed.
 
 Size with 14 countries, 6,365,859 tiles and 38,501,461 entries: shapes 0.9 MB, a 6.6 MB, b 29.8 MB, c 39.2 MB.
 
+## Additional sets (Paris and Lyon)
+
+They have a licence of their own, so nothing of them stands in the general files: `build_regions.mjs` leaves them out, and the general files are the same with and without a set on the site. `build_set_regions.mjs` makes files of their own for the same folder:
+
+    node --max-old-space-size=9000 prototype/build_regions.mjs <site folder> <region folder>
+    node --max-old-space-size=9000 prototype/build_set_regions.mjs <site folder> <region folder> <region folder> paris-lyon
+
+In the browser (`web/regionsets.js`) the set's stops come behind all others in the index, as regions with stations and no tiles; so profiles, packing, kept searches and long lists work for them as for any region. The tiles are drawn without waiting for the set; only work for a place waits.
+With 19 countries: 19,381 stops in 10 cells, walks from 147,664 tiles in 11 regions, 2.1 MB; the walks are loaded only where Paris or Lyon is in view.
+
+Checked with 19 countries (`checks/site/region_map_sets_check.js`), every tile in views of Paris and Lyon, 24 hours, both directions, against today's search: places Paris, Lyon and Frankfurt on all four kinds of day (Saturday at phone size), no value different; 13 places "from" on a weekday (a long list: means of four single hours), none different; a missing file of the set: the same as without the set.
+If a file of the set fails while the page works, the page starts once more without the set (`checks/site/set_failure_check.js`).
+Not tested: a real phone, Firefox and Safari.
+
 ## The kept search
 
 Per place and region: for every station the number of pairs, then per pair the step in the leaving time and in the arrival, in numbers of seven bits a byte, and the change time taken off where it differs from the pair before; then compressed. Berlin, all countries, a weekday: 6.6 million pairs, 52 MB as they lie in the engine, 10.4 MB packed; a village in the Prignitz: 5.6 MB.

@@ -5,7 +5,8 @@ import { DOWNLOAD_FAILED, download, downloadJson, loadManifest, onTrickling } fr
 import { loadCountryIndex, expiredCountries, countryAt, loadOutlinesAt, describeCountries, loadCanonicalStations, countriesApart, groupOfStations } from "./countries.js";
 import { hourShares, minutesOfTile, colourOf, colourNumbersOf, COLOUR_LIST as ALL_COLOURS, FIELD_ENDS, COLOUR_RANGES, minutesText, NO_CONNECTION_COLOUR } from "./combine.js";
 import { createRegionMap, isPhoneDevice } from "./regionmap.js";
-import { loadRegions, timetableMark } from "./regions.js";
+import { timetableMark } from "./regions.js";
+import { openRegions, setsInFailure, startWithoutSets, takeStartWithout } from "./regionsets.js";
 import { createMapView, CREDITS, GERMAN_CREDITS } from "./mapview.js";
 import { search, loadStations } from "./search.js";
 import { KNOWN_GAPS, TICKET_COUNTRIES } from "./coverage.js";
@@ -1088,11 +1089,18 @@ function showFailure(error) {
 }
 // While everything only trickles in, the page says so and goes on loading.
 let pageTrickles = false;
+let startedAgain = null;                         // when the page has just started again without a set: { keys, view }
+let startingAgain = null;                        // the attempt to do so, once in the life of the page
 function renderStartNote() {
+  const failed = regionMap && regionMap.state.failure ? setsInFailure(countryIndex, regionMap.state.failure) : [];
+  if (failed.length && !startingAgain) { persist(); const { lng, lat } = mapView.map.getCenter(); startingAgain = startWithoutSets(countryIndex, failed, { center: [lng, lat], zoom: mapView.map.getZoom() }).then((isStarting) => { if (!isStarting) { startingAgain = "not possible"; renderStartNote(); } }); }
+  if (failed.length && startingAgain !== "not possible") return;
   if (regionMap && regionMap.state.failure) { showFailure(regionMap.state.failure); const again = tryAgainButton(); again.id = "tryAgain"; again.className = ""; document.getElementById("tryAgain").replaceWith(again); return; }
   const isSlow = pageTrickles || Boolean(regionMap && regionMap.state.isTrickling);
-  showStartNote(isSlow ? "The connection is very slow at the moment. The page goes on loading." : "");
-  if (isSlow) addTryAgain();
+  // An additional set whose files are missing: the page goes on without it, but not without a word.
+  const missing = countryIndex ? countryIndex.sets.filter((set) => countryIndex.setsLeftOut.has(set.key)) : [];
+  showStartNote(isSlow ? "The connection is very slow at the moment. The page goes on loading." : missing.length ? "The timetables of " + missing.map((set) => set.name).join(" and ") + " could not be loaded, so trips with them are missing and times there can be too long." : "");
+  if (isSlow || missing.length) addTryAgain();
 }
 function addTryAgain() {
   const button = document.createElement("button");
@@ -1111,7 +1119,7 @@ function tryAgainButton() {
 // Start
 
 async function start() {
-  readTrials();
+  readTrials(); startedAgain = takeStartWithout();
   // The sizes in the settings are those of the tiles outside towns; the small ones are smaller by the square root of 7.
   settings.tileInnerRadiusMetres /= Math.sqrt(7); settings.tileOuterRadiusMetres /= Math.sqrt(7);
   element("panelHeader").onclick = () => { const collapsed = element("panel").classList.toggle("collapsed"); element("panelHeader").setAttribute("aria-expanded", String(!collapsed)); };
@@ -1139,7 +1147,8 @@ async function start() {
   // The map opens where the places are, or on all countries, so that the first tiles loaded are those in view.
   mapView.map.setMinZoom(settings.leastZoom);
   const places = keptPlacePoints(true);
-  if (places.length) mapView.map.fitBounds(boundsAround(places), { padding: 80, maxZoom: 9, duration: 0 }); else showAllCountries();
+  if (startedAgain && startedAgain.view) mapView.map.jumpTo(startedAgain.view);
+  else if (places.length) mapView.map.fitBounds(boundsAround(places), { padding: 80, maxZoom: 9, duration: 0 }); else showAllCountries();
   // Until the tiles are there, the countries show as rough grey shapes.
   let shapes = null;
   const showShapes = (countryState) => mapView.showOverview(shapes, Object.fromEntries(Object.keys(shapes).map((key) => [key, countryState])));
@@ -1149,6 +1158,7 @@ async function start() {
   const described = loadManifest().then(async (loaded) => {
     manifest = loaded; countryIndex = await loadCountryIndex(manifest, true);
     if (!countryIndex) throw new Error("The list of countries could not be loaded.");
+    if (startedAgain) for (const key of startedAgain.keys) countryIndex.setsLeftOut.add(key);
     countries = describeCountries(countryIndex, Object.keys(countryIndex.countries), manifest, true);
   });
   described.catch(() => { /* told below */ });
@@ -1161,7 +1171,7 @@ async function start() {
 
   const made = await createRegionMap({
     mapView, isPhone: isPhoneDevice(),
-    getRegions: async () => { await described; return (regionsInUse = await loadRegions(countries, manifest)); },
+    getRegions: async (mark, folder) => { await described; const regions = regionsInUse = await openRegions(countryIndex, manifest, mark, folder); if (regions) countries = regions.countries; renderStartNote(); return regions; },
     onChange(what) {
       if (!regionMap) return;
       if (what === "tiles") { drawSoon(); return; }
@@ -1185,7 +1195,7 @@ async function start() {
   const linked = linkInAddress(), listsLoaded = loadPrestoredLists().catch(() => { /* the page works without them */ });
   if (linked) {
     await listsLoaded;
-    if (openLinkedList(linked)) { persist(); renderSwitches(); renderDayparts(); renderPlaces(); renderMarkers(); if (state.places.length) mapView.map.fitBounds(placesBounds(), { padding: 80, maxZoom: 9, duration: 0 }); }
+    if (openLinkedList(linked)) { persist(); renderSwitches(); renderDayparts(); renderPlaces(); renderMarkers(); if (state.places.length && !startedAgain) mapView.map.fitBounds(placesBounds(), { padding: 80, maxZoom: 9, duration: 0 }); }
   }
   addressFollows = true; renderLists();
   listsLoaded.then(() => renderLists());
