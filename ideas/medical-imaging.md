@@ -19,6 +19,7 @@
 | 5g | **Nerve bundles:** all quickest trips from one place to every resident, laid on top of each other | method, new picture | picture made; 12 stretches carry half of all kilometres; 7 seconds for each departure minute here; not tried with visitors |
 | 5h | **Travelling together:** the same bundles for a group on its way to a meeting: who sits in the same train? | method, suggestion | 20 people from 20 places share 53% of the riding time at the quickest meeting place, 5 people 25%; a place a few minutes slower gives 7 to 13 points more; not tried with visitors |
 | 5i | **The way home, minute by minute:** one row per person, across it the minute the meeting ends | method, suggestion | the right minute saves the group of 47 in Göttingen 14 to 21 minutes a head against ending on the full hour, for nothing; in six towns 0 to 41; not tried with visitors |
+| 5j | **"Half an hour less for this one":** a direct wish instead of a weight | method, suggestion | counting one person double changes nothing for them in 44% of groups of 5, 70% of 10, 91% of 20; the wish does what it says and names its price; not tried with visitors |
 | 6 | Few hours, few numbers, average body, double reading | methods | four failures or near misses, below |
 
 Unless noted: Germany, Monday-Thursday, "Overall" without the night, colours = the page's steps, every 81st tile (19,989).
@@ -514,6 +515,31 @@ Three things are seen at one glance:
 
 **Sources** (from PubMed, abstracts): [colour M-mode as a map of place and time](https://pubmed.ncbi.nlm.nih.gov/9476564/) (1997, no DOI), [50 years from M-mode to MRI](https://doi.org/10.1016/j.jcmg.2016.05.003) (2016).
 
+## 5j. "Half an hour less for this one"
+
+**Principle.** Whoever plans radiation must spare the healthy organs. For long this was done with weights ("the kidney counts three times"), trying again and again, because nobody can say beforehand what a weight does. Newer programs let the doctor pull directly on one organ ("less here") and show at once what the others pay.
+
+**Here (method, a suggestion).** The list has weights too. They are right for "four people come from there". They are the wrong tool for "spare this one", such as somebody with a small child. Tested: 400 random groups for each size out of the ESN list, "Overall", Monday-Thursday; the one is whoever has the longest trip at the quickest place (`pull_one.py`).
+
+| People | Counting the one double: changes nothing | saves the one (middle half of the groups) | Wish "30 minutes less": saves the one (middle half) | the others pay, each |
+|---|---|---|---|---|
+| 3 | 20% | 62 to 224 min | 38 to 69 min | 67 min |
+| 5 | 44% | 0 to 173 | 40 to 67 | 45 |
+| 10 | 70% | 0 to 55 | 42 to 86 | 35 |
+| 20 | 91% | 0 to 0 | 32 to 87 | 32 |
+
+- **A weight does either nothing or a leap.** The larger the group, the more often nothing. Counting three times still does nothing in 45% of the groups of 10.
+- The wish does what it says, and its price can be named beforehand, for example (average of the groups of 10) "30 minutes less for this one: 35 minutes more for each of the others". It could be met in every group; 60 minutes in all but one of 1,600. Then most people will probably leave it. That is an answer too.
+- It needs only one more picture sum over times the page already has: the quickest place among those where the one arrives in time.
+
+**Where it breaks down**
+- A minute saved by a weight is cheaper (0.7 minutes saved for each minute the group pays, against 0.2 to 0.4), because a weight only acts where it is cheap.
+- The meeting may be anywhere on every 81st tile; in the exact map there are more places in between, so the leaps are somewhat smaller.
+- Lists that the page shows from their sums only do not keep the single places; there the wish needs one place calculated again.
+- "At least 30 minutes less" is a rigid limit, and the price just beyond it is not seen. Pulling step by step (10, 20, 30 minutes) would show it.
+
+**Sources** (OpenAlex): [first clinical trial of pulling directly](https://doi.org/10.1016/j.radonc.2007.06.020) (2007, title only), [the thesis behind it](https://kluedo.ub.rptu.de/files/1847/diss.pdf) (2006, abstract), [moving between plans in real time](https://doi.org/10.1118/1.3292636) (2010, abstract).
+
 ## 6. Tried and dropped
 
 - **A line laid out straight** (`straight_line.py`). Radiologists lay a winding vessel out straight to see its whole length at once. Tried with Göttingen-Munich, 70 km on both sides: nothing is seen that the map hides, and every bend tears a hole on the outside and presses whole regions into one stripe on the inside. A vessel lies in tissue nobody needs to look at; here the land beside the line is the point. Left over: 5 km beside the line cost about 20 minutes, 10 to 20 km about 50. Sources (PubMed, abstracts): [Curved surface reformation](https://doi.org/10.1109/TVCG.2013.215), [two linked views](https://doi.org/10.1007/s11548-010-0534-4).
@@ -580,6 +606,7 @@ Searched in English, Chinese (few-view CT with an earlier picture as the base: f
 | Doubt shown to doctors; wording | second round, three full texts or their main parts, rest abstracts | one plain mark rather than shading; doubt maps mislead |
 | Ultrasound | second round, abstracts | M-mode: idea 5i. Laying several views on top of each other is what corrected idea 5g |
 | Triage | one search | hints only |
+| Radiotherapy planning | first round, titles and abstracts, English and one German thesis | idea 5j. Open: equivalent uniform dose (one number between mean and longest) |
 | Nerve paths (tractography) | abstracts | ideas 5g and 5h |
 | Nuclear medicine (partial volume) | abstracts | idea 5f, not wanted |
 | Digital pathology: how slides are viewed and loaded | one round, abstracts, one search in Chinese (nothing) | no idea to test. [32 pathologists](https://doi.org/10.1016/j.jpi.2022.100104): more changes of zoom and longer looking go with better diagnoses; [88 students](https://doi.org/10.1186/s13000-014-0208-6): wrong answers go with longer, more scattered looking; so the two disagree. Loading the pieces beside the view first is [common there too](https://doi.org/10.1109/ichi69079.2026.00245) |
