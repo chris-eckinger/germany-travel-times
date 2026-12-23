@@ -1253,6 +1253,13 @@ function renderSelection() {
   const button = element("addPlaceButton");
   button.disabled = placeNumber >= 0 || Boolean(selection.isWaiting); button.textContent = selection.isWaiting ? "Loading the tiles…" : placeNumber >= 0 ? "Place " + (placeNumber + 1) + " of your list" : "＋ Add as place";
 }
+// Trial "add": a search result becomes a place at once, and the map shows it with its surroundings.
+async function addResultAsPlace(result) {
+  if (!selectPoint(result.latitude, result.longitude, result.label, false)) return;
+  await addSelectionAsPlace();
+  if (state.places.length) showSurroundings();
+  element("searchInput").value = "";
+}
 async function addSelectionAsPlace() {
   const selection = state.selection, coarse = selection && countryWithLargeTilesAt(selection.tile);
   // A place is a small tile where the country has some.
@@ -1268,8 +1275,9 @@ async function addSelectionAsPlace() {
   placesChanged();
   // The search had brought the map to street level: back out to where the colours say something, with all places in view.
   // Only when the page moved the map there and the visitor has not moved it since.
-  if (mapView.isWhereThePageBroughtIt() && mapView.map.getZoom() > settings.zoomAfterAdding) mapView.map.fitBounds(placesBounds(), { padding: 40, maxZoom: settings.zoomAfterAdding, duration: matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 800 });
+  if (mapView.isWhereThePageBroughtIt() && mapView.map.getZoom() > settings.zoomAfterAdding) showSurroundings();
 }
+function showSurroundings() { mapView.map.fitBounds(placesBounds(), { padding: 40, maxZoom: settings.zoomAfterAdding, duration: matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 800 }); }
 
 function showTooltip(latitude, longitude, x, y) {
   const tooltip = element("tooltip");
@@ -1318,6 +1326,10 @@ function setUpSearch() {
       detail.textContent = [result.detail, country.replace(/^the /, "The ") + (lacking && !isEverywhere() ? ", not switched on" : "")].filter(Boolean).join(" · ");
       button.append(label, detail); button.onclick = () => pick(result);
       box.append(button);
+      if (trialChoice("add") !== "direct" || lacking) continue;
+      const add = document.createElement("button"); add.type = "button"; add.className = "addResult"; add.textContent = "＋"; add.title = "Add as place"; add.setAttribute("aria-label", "Add " + result.label + " as a place");
+      add.onclick = () => { hide(); showFinderNote(""); input.blur(); addResultAsPlace(result); };
+      const row = document.createElement("div"); row.className = "resultRow"; button.replaceWith(row); row.append(button, add);
     }
     box.hidden = !answer.results.length;
     if (answer.results.length) announce(answer.results.length + (answer.results.length === 1 ? " result" : " results") + ". Arrow down to choose.");
@@ -1331,11 +1343,11 @@ function setUpSearch() {
   input.addEventListener("keydown", (event) => {
     if (event.key === "Enter") { clearTimeout(typingTimer); pickFirst = true; run(); }
     if (event.key === "Escape") { hide(); input.blur(); }
-    if (event.key === "ArrowDown" && !box.hidden) { event.preventDefault(); box.firstElementChild.focus(); }
+    if (event.key === "ArrowDown" && !box.hidden) { event.preventDefault(); box.querySelector(".searchResult").focus(); }
   });
   // The arrow keys walk through the results; above the first one lies the search field.
   box.addEventListener("keydown", (event) => {
-    const here = event.target.closest(".searchResult"), next = !here ? null : event.key === "ArrowDown" ? here.nextElementSibling || here : event.key === "ArrowUp" ? here.previousElementSibling || input : event.key === "Escape" ? input : null;
+    const all = [...box.querySelectorAll(".searchResult")], here = event.target.closest(".searchResult"), next = !here ? null : event.key === "ArrowDown" ? all[all.indexOf(here) + 1] || here : event.key === "ArrowUp" ? all[all.indexOf(here) - 1] || input : event.key === "Escape" ? input : null;
     if (next) { event.preventDefault(); next.focus(); if (event.key === "Escape") hide(); }
   });
   element("locateButton").onclick = () => {
@@ -1373,6 +1385,7 @@ function renderSwitches() {
 function renderFilter() {
   const slider = element("filterSlider"), choices = filterChoices(), within = filterInForce();
   slider.disabled = choices.length < 2;
+  slider.closest(".filterRow").classList.toggle("isEmpty", slider.disabled);
   slider.min = "0"; slider.max = String(Math.max(1, choices.length - 1)); slider.step = "1";
   slider.value = String(choices.length < 2 || !within ? slider.max : choices.indexOf(within));
   const colourOfEnd = (end) => { const step = FIELD_ENDS.findIndex((fieldEnd) => fieldEnd >= end); return ALL_COLOURS[step < 0 ? FIELD_ENDS.length : step]; };   // beyond the last border: the last step
@@ -1515,6 +1528,7 @@ async function start() {
 
   applyTrials(false); renderCoarseNote();
   // Trial "panel": the switches come first, so that they can be reached while the map stays in view.
+  if (trialChoice("filter") === "map") { document.body.classList.add("filterOnMap"); element("legendScale").after(document.querySelector(".filterRow")); }
   if (trialChoice("panel") === "low" && matchMedia("(max-width: 700px)").matches) { document.body.classList.add("lowPanel"); element("panelBody").prepend(element("showSection")); }
   if (isEverywhere()) {
     mapView.map.setMinZoom(settings.everywhereLeastZoom);
