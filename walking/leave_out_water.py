@@ -50,14 +50,12 @@ empty = empty[~np.isin(tiles["h3"][empty], np.array(sorted(with_path), dtype=np.
 print(f"{len(empty):,} coarse tiles without residents, stop or path", flush=True)
 
 # 49 points per tile: the centres of its children two sizes down
-points = np.fromiter((degrees for cell in tiles["h3"][empty].tolist() for child in h3.cell_to_children(h3.int_to_str(cell), 10) for degrees in h3.cell_to_latlng(child)), dtype=np.float64).reshape(-1, 2)
+points = np.array([h3.cell_to_latlng(child) for cell in tiles["h3"][empty].tolist() for child in h3.cell_to_children(h3.int_to_str(cell), 10)])
 points = shapely.points(points[:, 1], points[:, 0])
+land = shapely.from_geojson(json.dumps(json.load(open(land_path))["geometry"]))
+shapely.prepare(land)
+is_water = ~shapely.contains(land, points)
 tree = shapely.STRtree(points)
-print(f"{len(points):,} points", flush=True)
-land = shapely.get_parts(shapely.from_geojson(json.dumps(json.load(open(land_path))["geometry"])))
-is_water = np.ones(len(points), dtype=bool)
-is_water[tree.query(land, predicate="contains")[1]] = False
-print("land and sea told apart", flush=True)
 # Only the water itself is taken out of the file first: the positions of all nodes of Germany would need more than 7 GB.
 is_wanted = lambda tags: tags.get("natural") in ("water", "bay", "strait") or tags.get("wetland") == "tidalflat"
 water_path = f"{output}/water.osm.pbf"

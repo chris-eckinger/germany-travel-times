@@ -44,8 +44,6 @@ def centimetres_between(latitude, longitude, other_latitude, other_longitude):
 
 
 def component_is_large(start, neighbours_of, wanted):
-    if start in small_pieces:
-        return True
     seen, stack = {start}, [start]
     while stack and len(seen) < wanted:
         for neighbour in neighbours_of(stack.pop()):
@@ -57,15 +55,6 @@ def component_is_large(start, neighbours_of, wanted):
 
 def neighbours_of(node):
     return edge_targets[edge_offsets[node]:edge_offsets[node + 1]].tolist()
-
-
-# small pieces of the network that count as well (option --small-pieces): one node of each is given, all its nodes are needed
-small_pieces, waiting = set(), np.fromfile(sys.argv[6], dtype="<u4").tolist() if len(sys.argv) > 6 else []
-while waiting:
-    piece_node = waiting.pop()
-    if piece_node not in small_pieces:
-        small_pieces.add(piece_node)
-        waiting.extend(neighbours_of(piece_node))
 
 
 def snap(latitude, longitude, box_nodes, limit_centimetres):

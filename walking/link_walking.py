@@ -14,7 +14,13 @@ Between the first two steps, with the joined graph of merge_walk_graphs.py:
   build_walking_tables <graph> <work>/joint_tiles.bin <work>/joint_stations.bin <work>/joint
 
 Between the last two:
-  build_walking_tables <graph> <country tiles>/tiles.bin <work>/ticket_stations.bin <work>/ticket --ticket-lists
+  build_walking_tables <graph> <work>/ticket_tiles.bin <work>/ticket_stations.bin <work>/ticket --ticket-lists
+
+One more argument, <land.geojson>,<land.geojson>,... of all countries around, leaves the walks out of the link that lead over the sea
+(sea_walks.py; the rules of pack_own_tables.py). Walks of 18.2 hours or more, which the file cannot tell apart, are always left out.
+
+The first country need not be Germany: then <first coarse tiles.bin> and <first walking plain folder> are its own tiles.bin
+(only the coarse ones count) and its run "own", and <work folder>/own is a link to the second country's one run "own".
 
 Run "own": the neighbour's tiles with the neighbour's stations only. Its lists are the country's own files.
 Run "joint": the stations of both countries around the border, those that are the same (link-stations.bin) once, with the
@@ -47,6 +53,7 @@ TILE_NEAR_STATION_METRES = 10_500   # ... within this distance; and farther wher
 WALKING_METRES_PER_SECOND = 4.8 / 3.6
 TILES_PER_PART = 400_000
 mode, first_stations, second_stations, link_folder, tiles_folder, first_tiles, first_plain, work, first_land, output = sys.argv[1:11]
+lands = sys.argv[11].split(",") if len(sys.argv) > 11 else []      # outlines of all land around: then no walk of the link leads over the sea
 os.makedirs(work, exist_ok=True)
 
 
@@ -69,12 +76,28 @@ SOUTH, WEST = nodes.min(axis=0) / 1e7
 NORTH, EAST = nodes.max(axis=0) / 1e7
 
 
+# A country delivered finished comes with the paths near its border only (unpack_country.py). Then only its tiles within STRIP_TILE_METRES of a
+# station of the first country are asked for more stations, and stations without any path around them take no part.
+strip_only = os.path.exists(os.path.join(work, "..", "walk_graph", "strip_only"))
+STRIP_TILE_METRES, CELLS_PER_DEGREE = 15_000, 50
+if strip_only:
+    cells = np.unique(np.concatenate([np.unique((np.asarray(nodes[at:at + 4_000_000]) // (10**7 // CELLS_PER_DEGREE)).astype(np.int64) @ np.array([100_000, 1])) for at in range(0, len(nodes), 4_000_000)]))
+
+
 def on_graph(latitude, longitude, inset):
+    inside = in_box(latitude, longitude, inset)
+    if strip_only:
+        cell = np.floor(np.asarray(latitude) * CELLS_PER_DEGREE).astype(np.int64) * 100_000 + np.floor(np.asarray(longitude) * CELLS_PER_DEGREE).astype(np.int64)
+        inside &= np.isin(cell, cells)
+    return inside
+
+
+def in_box(latitude, longitude, inset):
     return (latitude >= SOUTH + inset) & (latitude <= NORTH - inset) & (longitude >= WEST + inset) & (longitude <= EAST - inset)
 
 
 around = np.flatnonzero(on_graph(first["latitude"], first["longitude"], 0))
-only_second = np.flatnonzero(same < 0)
+only_second = np.flatnonzero((same < 0) & (on_graph(second["latitude"], second["longitude"], 0) | (not strip_only)))
 # the joint numbering: position -> code of the link files
 joint_codes = np.r_[around, -only_second - 1]
 matched_first = np.zeros(len(first), dtype=bool)
@@ -82,11 +105,77 @@ matched_first[link["same_first"]] = True
 
 def read_all(folder):
     parts = [read_tiles_part(path) for path in sorted(glob.glob(f"{folder}/tiles-*.bin"))]
+    if not parts and folder == f"{work}/joint" and not os.path.getsize(f"{work}/joint_tiles.bin"):      # no common border, or the sea between them: no tile was asked for
+        empty = {name: np.zeros(0, dtype=kind) for name, kind in (("h3", "<u8"), ("latitude_e7", "<i4"), ("longitude_e7", "<i4"), ("access_station", "<u4"), ("access_seconds", "<u2"), ("access_kind", "<u1"), ("snap_metres", "<u2"), ("tile", "<i8"))}
+        return dict(empty, offsets=np.zeros(1, dtype=np.int64))
     before = np.cumsum([0] + [len(part["access_station"]) for part in parts])
     offsets = np.concatenate([part["access_offsets"][:-1].astype(np.int64) + start for part, start in zip(parts, before)] + [before[-1:]])
-    joined = {name: np.concatenate([part[name] for part in parts]) for name in ("h3", "latitude_e7", "longitude_e7", "access_station", "access_seconds")}
+    joined = {name: np.concatenate([part[name] for part in parts]) for name in ("h3", "latitude_e7", "longitude_e7", "access_station", "access_seconds", "access_kind", "snap_metres")}
     joined["tile"] = np.repeat(np.arange(len(joined["h3"])), np.diff(offsets))
     return dict(joined, offsets=offsets)
+
+
+def read_joint():
+    """The joint run with the numbers of the country's tiles as in its own lists ("tile"); "row" is the place in the run."""
+    joint, chosen = read_all(f"{work}/joint"), np.fromfile(f"{work}/joint_own_tiles.bin", dtype="<i8")
+    joint["row"] = joint["tile"]
+    joint["tile"] = np.where(joint["row"] < len(chosen), chosen[np.minimum(joint["row"], len(chosen) - 1)], joint["row"] - len(chosen) + own_tile_count())
+    return joint
+
+
+def fit_for_link(joint):
+    """Which walks of the joint run may go into the link: shorter than the file can hold, and not over the sea."""
+    fit = joint["access_seconds"] < 65535
+    if not lands:
+        return fit
+    import shapely
+    from sea_walks import OWN_TILE_METRES, STRAIGHT_LINE, over_the_sea, small_pieces
+
+    tree = shapely.STRtree([piece for path in lands for piece in small_pieces(shapely.from_geojson(json.dumps(json.load(open(path))["geometry"])))])
+    stations = np.fromfile(f"{work}/joint_stations.bin", dtype=STATION)
+    tile_node = np.fromfile(f"{work}/joint/tile_nodes.bin", dtype="<u4")
+    graph = next(folder for folder in (f"{work}/joint_graph", f"{work}/../joint_graph") if os.path.exists(folder))      # the first one: after connect_stops.py
+    places = np.memmap(f"{graph}/node_latitude_longitude.bin", dtype="<i4", mode="r").reshape(-1, 2)
+    latitude, longitude = joint["latitude_e7"] / 1e7, joint["longitude_e7"] / 1e7
+    snapped = np.flatnonzero((tile_node != 0xFFFFFFFF) & (joint["snap_metres"] > OWN_TILE_METRES))
+    at, over = np.array(places[tile_node[snapped]]) / 1e7, np.zeros(len(latitude), dtype=bool)
+    over[snapped] = over_the_sea(tree, None, latitude[snapped], longitude[snapped], at[:, 0], at[:, 1])
+    straight = (joint["access_kind"] & STRAIGHT_LINE) > 0
+    gone, lines = ~straight & over[joint["row"]], np.flatnonzero(straight & fit)
+    to = stations[joint["access_station"][lines]]
+    gone[lines] = over_the_sea(tree, None, latitude[joint["row"][lines]], longitude[joint["row"][lines]], to["latitude"], to["longitude"])
+    print(f"joint run: {int((~fit).sum()):,} walks of 18.2 hours or more and {int((gone & fit).sum()):,} over the sea do not count")
+    return fit & ~gone
+
+
+def own_tile_count():
+    return os.path.getsize(f"{tiles_folder}/tiles.bin") // TILE.itemsize
+
+
+def near_places(tiles, places, metres):
+    """Which tiles lie within so many metres of one of the places (latitude, longitude)."""
+    order = np.argsort(tiles["latitude"], kind="stable")
+    ordered, near, north = tiles["latitude"][order], np.zeros(len(tiles), dtype=bool), metres / 111195
+    for latitude, longitude in places:
+        numbers = order[np.searchsorted(ordered, latitude - north):np.searchsorted(ordered, latitude + north)]
+        x = (tiles["longitude"][numbers] - longitude) * math.cos(math.radians(latitude))
+        near[numbers[x * x + (tiles["latitude"][numbers] - latitude) ** 2 <= north * north]] = True
+    return near
+
+
+def coarse_count():
+    """How many tiles of the first country are coarse ones: all for Germany, the first ones of the list for any other."""
+    counts_path = os.path.join(os.path.dirname(first_tiles), "counts.json")
+    return json.load(open(counts_path))["coarse"] if os.path.basename(first_tiles) == "tiles.bin" else None
+
+
+def coarse_lists(folder):
+    """read_all for the first country's coarse tiles alone."""
+    table, count = read_all(folder), coarse_count()
+    if count is None:
+        return table
+    end = table["offsets"][count]
+    return {name: values[:count + 1] if name == "offsets" else values[:end] if name in ("access_station", "access_seconds", "access_kind", "tile") else values[:count] for name, values in table.items()}
 
 
 if mode == "prepare":
@@ -103,7 +192,7 @@ if mode == "prepare":
     abroad = around[mark_countries(f"home={first_land}", first["latitude"][around], first["longitude"][around]) != "home"]
     points = np.concatenate([np.column_stack([second["latitude"][only_second], second["longitude"][only_second]]), np.column_stack([first["latitude"][abroad], first["longitude"][abroad]])])
     points = points[on_graph(points[:, 0], points[:, 1], INSET_DEGREES)]
-    tiles = np.fromfile(first_tiles, dtype=TILE)
+    tiles = np.fromfile(first_tiles, dtype=TILE)[:coarse_count()]
     near = np.zeros(len(tiles), dtype=bool)
     north = TILE_NEAR_STATION_METRES / 111195
     order = np.argsort(tiles["latitude"], kind="stable")
@@ -113,7 +202,7 @@ if mode == "prepare":
         x = (tiles["longitude"][numbers] - longitude) * math.cos(math.radians(latitude))
         near[numbers[(x * x + (tiles["latitude"][numbers] - latitude) ** 2) <= north * north]] = True
     # An ordinary list names the nearest train station however far it is. Where one abroad may be nearer, the tile takes part too.
-    listed = read_all(first_plain)
+    listed = coarse_lists(first_plain)
     assert np.array_equal(listed["h3"], tiles["h3"]), "the first country's walking tables belong to other tiles"
     to_train = np.full(len(tiles), np.inf)
     is_train = (first["flag"][listed["access_station"]] & np.uint64(1)) > 0
@@ -133,7 +222,14 @@ if mode == "prepare":
     for index, cell in enumerate(children):
         fine[index] = (cell, *h3.cell_to_latlng(h3.int_to_str(cell)))
     own = np.fromfile(f"{tiles_folder}/tiles.bin", dtype=TILE)
-    np.concatenate([own, chosen, fine]).tofile(f"{work}/joint_tiles.bin")
+    asked = np.arange(len(own))
+    if strip_only:
+        home = np.setdiff1d(around, link["same_first"])         # also those the first country's file alone has in this country (a ferry quay)
+        asked = np.flatnonzero(near_places(own, np.column_stack([first["latitude"][home], first["longitude"][home]]), STRIP_TILE_METRES) & on_graph(own["latitude"], own["longitude"], 0))
+        print(f"only a border strip of paths: {len(asked):,} tiles of the country near a station of the first take part")
+    asked.astype("<i8").tofile(f"{work}/joint_own_tiles.bin")
+    own[asked].tofile(f"{work}/ticket_tiles.bin")
+    np.concatenate([own[asked], chosen, fine]).tofile(f"{work}/joint_tiles.bin")
     print(f"stations: {len(second):,} of the neighbour, joint {len(around) + len(only_second):,}; tiles: {len(own):,} of the neighbour, {len(chosen):,} coarse and {len(fine):,} fine ones of the first country near its stations")
     sys.exit()
 
@@ -185,10 +281,11 @@ if mode == "ticket-finish":
     cells, own_count = np.fromfile(f"{tiles_folder}/tiles.bin", dtype=TILE)["h3"], counts["coarse"] + counts["fine"]
     canonical = np.where(same >= 0, same, -np.arange(len(second)) - 1)
     pair = lambda a, b: (a.astype(np.int64) + 2**21) * 2**22 + b.astype(np.int64) + 2**21
-    own, joint = read_all(f"{work}/own"), read_all(f"{work}/joint")
+    own, joint = read_all(f"{work}/own"), read_joint()
     assert np.array_equal(own["h3"], cells)
     known = np.r_[pair(own["tile"], canonical[own["access_station"]]), pair(joint["tile"], joint_codes[joint["access_station"]])]
     tile, station, seconds, kind = np.fromfile(f"{work}/ticket/ticket.bin", dtype="<u4").reshape(-1, 4).T
+    tile = np.fromfile(f"{work}/joint_own_tiles.bin", dtype="<i8")[tile]
     codes = joint_codes[station]
     new = ~np.isin(pair(tile, codes), known)
     # A covered train station more than about two hours' walk away counts only where the list has no covered station:
@@ -200,7 +297,7 @@ if mode == "ticket-finish":
     of_own = known_tile < own_count
     np.bitwise_or.at(found, known_tile[of_own], np.array([day_of.get(code, 0) for code in known_code[of_own].tolist()], dtype=np.uint8))
     new &= ~((kind == 4) & (seconds > 7500) & (found[tile] == 15))
-    print(f"ticket: {len(tile):,} walks to covered stations, {int(new.sum()):,} of them not in the lists yet; longest {seconds.max() / 3600:.1f} h; {own_count - len(np.unique(tile)):,} of {own_count:,} tiles without any")
+    print(f"ticket: {len(tile):,} walks to covered stations, {int(new.sum()):,} of them not in the lists yet; longest {seconds.max(initial=0) / 3600:.1f} h; {own_count - len(np.unique(tile)):,} of {own_count:,} tiles without any")
     tile, codes, seconds = tile[new].astype(np.int64), codes[new], seconds[new]
     # The page puts a country's tiles in the order of the hexagon tree (web/tiles.js: treePosition); the lists stand in that
     # order, for the coarse tiles alone and for the fine ones together with the coarse ones that are not split.
@@ -219,7 +316,7 @@ if mode == "ticket-finish":
 
 os.makedirs(output, exist_ok=True)
 os.makedirs(link_folder, exist_ok=True)
-own, joint, counts = read_all(f"{work}/own"), read_all(f"{work}/joint"), json.load(open(f"{tiles_folder}/counts.json"))
+own, joint, counts = read_all(f"{work}/own"), read_joint(), json.load(open(f"{tiles_folder}/counts.json"))
 population = np.fromfile(f"{tiles_folder}/population.bin", dtype="<u4")
 summary = {"counts": counts, "least_residents": counts["least_residents"], "groups": {}}
 for name, start, count in (("coarse", 0, counts["coarse"]), ("split", counts["coarse"], counts["fine"])):
@@ -251,21 +348,27 @@ own_count = counts["coarse"] + counts["fine"]
 codes = joint_codes[joint["access_station"]]
 is_own_tile = joint["tile"] < own_count
 known_own = pair(own["tile"], canonical[own["access_station"]])
-more = is_own_tile & ~np.isin(pair(joint["tile"], codes), known_own)
+fit = fit_for_link(joint)
+more = fit & is_own_tile & ~np.isin(pair(joint["tile"], codes), known_own)
+# A country delivered finished was built with care for its small islands, which the joint run does not take: what it says about walks between
+# its own stations stands, and only the stations that the first country alone has are news.
+only_first = lambda codes: (codes >= 0) & ~matched_first[np.maximum(codes, 0)]
+if strip_only:
+    more &= only_first(codes)
 # For the first country's tiles only stations it does not have, or beyond its border, are news: its own lists stand.
 from country_outlines import mark_countries
 
 at_home = mark_countries(f"home={first_land}", first["latitude"], first["longitude"]) == "home"
 beyond = np.where(joint_codes >= 0, ~at_home[np.maximum(joint_codes, 0)], True)
-known_first = read_all(first_plain)
-first_tile_number = np.searchsorted(known_first["h3"], joint["h3"])
+known_first = coarse_lists(first_plain)
+first_tile_number = np.searchsorted(known_first["h3"], joint["h3"])       # per row of the joint run
 first_tile_number[first_tile_number == len(known_first["h3"])] = 0
 is_coarse_first = known_first["h3"][first_tile_number] == joint["h3"]
 listed = pair(known_first["tile"], known_first["access_station"])
 # a fine tile's own list is not looked up: a station named twice does no harm, the shorter walk counts
-news = ~is_own_tile & beyond[joint["access_station"]] & ~(is_coarse_first[joint["tile"]] & (codes >= 0) & np.isin(pair(first_tile_number[joint["tile"]], codes), listed))
+news = fit & ~is_own_tile & beyond[joint["access_station"]] & ~(is_coarse_first[joint["row"]] & (codes >= 0) & np.isin(pair(first_tile_number[joint["row"]], codes), listed))
 chosen = np.flatnonzero(more | news)
-cells = joint["h3"][joint["tile"][chosen]]
+cells = joint["h3"][joint["row"][chosen]]
 order = np.lexsort((np.arange(len(chosen)), cells))
 chosen, cells = chosen[order], cells[order]
 tiles, tile_starts = np.unique(cells, return_index=True)
@@ -281,6 +384,8 @@ own_source, own_target = (canonical[side] for side in ends(paths))
 first_source, first_target = ends(first_paths)
 both_home = (source >= 0) & (target >= 0) & at_home[np.maximum(source, 0)] & at_home[np.maximum(target, 0)]
 new = ~both_home & ~np.isin(pair(source, target), np.r_[pair(own_source, own_target), pair(first_source, first_target)])
+if strip_only:
+    new &= only_first(source) | only_first(target)
 write_container(f"{link_folder}/link-footpaths.bin", "link-footpaths", {
     "source": source[new].astype("<i4"), "target": target[new].astype("<i4"), "seconds": joint_paths["footpath_seconds"][new]}, True)
 print(json.dumps(summary, indent=1))

@@ -24,6 +24,7 @@ for step in ${*:-graph tiles timetable water walking strip pack}; do
       rm -rf "$data/raw/feed" "$work/feed.duckdb"; mkdir -p "$data/raw/feed"; unzip -qo "$data/raw/timetable.zip" -d "$data/raw/feed"
       python3 -I prep/load_feed.py "$data/raw/feed" "$work/feed.duckdb" "$work"
       rm -r "$data/raw/feed"
+      python3 -I prep/repair_stops.py "$work/feed.duckdb" countries/sweden-repairs.json
       python3 -I prep/prepare_country.py sweden "$work/feed.duckdb"
       python3 -I prep/select_service_days.py "$work/feed.duckdb" "$work/tmp" \
         $(python3 -I -c "import json; print(' '.join(f'{kind}={day}' for kind, day in json.load(open('countries.json'))['neighbours']['sweden']['days'].items()))")

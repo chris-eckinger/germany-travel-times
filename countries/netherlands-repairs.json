@@ -1,0 +1,7 @@
+{
+  "about": "Stops the timetable puts in the wrong place or at an impossible time; read by prep/repair_stops.py and prep/repair_built.py.",
+  "repairs": [
+    {"stop": "Abcoude, Stokkelaarsbrug", "beside": "Amstelhoek, Amstelkade", "within_seconds": 60, "leave_out": "this call", "why": "7.4 km in 1 minute, on all 31 trips of an on-demand bus that lists every stop of its area; no trip has another time. From Abcoude to Mijdrecht the trip as a whole takes 20 minutes for about 12 km, which is right."},
+    {"stop": "Nijeholtpade, Nijeholtpade Provincialeweg", "beside": "Wolvega, Hoofdstraat Oost", "within_seconds": 60, "leave_out": "this call", "why": "6.2 km in 0 minutes, on every trip of an on-demand bus, both ways: it drives either there or straight to De Blesse. From Wolvega's station to De Blesse the 8 minutes are right."}
+  ]
+}

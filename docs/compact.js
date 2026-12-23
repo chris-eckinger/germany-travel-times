@@ -1,6 +1,5 @@
-// The compact layout for the hourly sums of a list of places: what the site serves ready-made for the prestored lists
-// and what the page keeps in the browser for lists it has calculated. It has no imports, so the build (prestore_lists.mjs,
-// run by Node) and the page use this one file.
+// The compact layout for the hourly sums of a list of places: what the page keeps in the browser for lists it has
+// calculated. (The site's ready-made lists have their own, much smaller layout: listfile.js.) It has no imports.
 //
 // What is kept is, per tile and hour, the mean over the places in whole minutes (the sums divided by the sum of the
 // weights, rounded), allowed to be off by a few further minutes, and per place the tiles that have hours without a
@@ -122,8 +121,9 @@ export async function encodeSums(content, slow) {
   const tolerance = Math.max(0, Math.round(content.tolerance || 0)), toleranceShare = Math.max(0, Number(content.toleranceShare) || 0);
   const widthAt = (predicted) => 2 * Math.max(tolerance, Math.round(Math.min(predicted, DAY_MINUTES) * toleranceShare)) + 1;
   // values: the exact whole minutes at first; each tile's are replaced by what will be read back once it is written.
-  const values = new Int16Array(tileCount * HOURS), factor = 1 / weightSum, exact = new Int32Array(HOURS);
-  for (let index = 0; index < values.length; index++) values[index] = Math.round(sums[index] * factor);
+  // content.mayOverwrite: sums are whole minutes already (weightSum 1, a Uint16Array) and nobody needs them afterwards: no second array then.
+  const values = content.mayOverwrite ? new Int16Array(sums.buffer, sums.byteOffset, tileCount * HOURS) : new Int16Array(tileCount * HOURS), factor = 1 / weightSum, exact = new Int32Array(HOURS);
+  if (!content.mayOverwrite) for (let index = 0; index < values.length; index++) values[index] = Math.round(sums[index] * factor);
   const coder = createEncoder(), models = newModels(CONTEXT_COUNT * MODELS_PER_CONTEXT), choiceModels = newModels(64);
   const differencesBefore = new Int32Array(HOURS), differences = new Int32Array(HOURS), bitsOf = new Float32Array(1024);
   for (let size = 0; size < 1024; size++) bitsOf[size] = Math.log2(1 + size);
@@ -183,9 +183,7 @@ export async function encodeSums(content, slow) {
 
 // Reads what encodeSums wrote. Resolves to { tileCount, weightSum, tolerance, description, sums: Float32Array, gaps } or to
 // null when the file does not fit together.
-// pick: { numbers: Uint32Array (rising), ofCount }: when the file holds ofCount tiles, only these of its tiles come back,
-// numbered in their order (the coarse tiles out of a file for the mixed tile set).
-export async function decodeSums(buffer, slow, pick) {
+export async function decodeSums(buffer, slow) {
   try {
     const file = buffer instanceof Uint8Array ? buffer : new Uint8Array(buffer);
     if (new TextDecoder().decode(file.subarray(0, 8)) !== MAGIC) return null;
@@ -224,16 +222,6 @@ export async function decodeSums(buffer, slow, pick) {
       gaps.push(place);
     }
     if (coder.isPastEnd()) return null;                    // cut short
-    if (pick && pick.ofCount === tileCount) {
-      const numbers = pick.numbers, sums = new Float32Array(numbers.length * HOURS);
-      for (let index = 0, at = 0; index < numbers.length; index++) for (let hour = 0, from = numbers[index] * HOURS; hour < HOURS; hour++) sums[at++] = Math.max(0, values[from + hour]) * weightSum;
-      const pickedGaps = gaps.map((place) => {
-        const tiles = [], hours = [];
-        for (let index = 0, at = 0; index < place.tiles.length; index++) { while (at < numbers.length && numbers[at] < place.tiles[index]) at++; if (at < numbers.length && numbers[at] === place.tiles[index]) { tiles.push(at); hours.push(place.hours[index]); } }
-        return { tiles: Uint32Array.from(tiles), hours: Uint32Array.from(hours) };
-      });
-      return { tileCount: numbers.length, weightSum, tolerance, toleranceShare, description: header.description, sums, gaps: pickedGaps, picked: true };
-    }
     const sums = new Float32Array(tileCount * HOURS);
     for (let index = 0; index < sums.length; index++) sums[index] = Math.max(0, values[index]) * weightSum;
     return { tileCount, weightSum, tolerance, toleranceShare, description: header.description, sums, gaps };
@@ -242,15 +230,16 @@ export async function decodeSums(buffer, slow, pick) {
 
 // One place's result in the same layout: minutes is a Uint16Array of 24 values per tile, 1440 (or more) = no connection.
 // The hours without a connection are kept exactly (as the gaps of one place); all other values within the tolerance.
-// options: { tolerance, toleranceShare, referenceCount }. Resolves to a Uint8Array.
-export async function encodeSingle(minutes, tileCount, options, slow) {
+// options: { tolerance, toleranceShare, referenceCount }. mayOverwrite: minutes is a copy of the caller's own and may be changed.
+// Resolves to a Uint8Array.
+export async function encodeSingle(minutes, tileCount, options, slow, mayOverwrite) {
   const gapTiles = [], gapHours = [];
   for (let tile = 0, at = 0; tile < tileCount; tile++) {
     let gaps = 0;
     for (let hour = 0; hour < HOURS; hour++, at++) if (minutes[at] >= DAY_MINUTES) gaps |= 1 << hour;
     if (gaps) { gapTiles.push(tile); gapHours.push(gaps); }
   }
-  return encodeSums({ tileCount, sums: minutes, weightSum: 1, gaps: [{ tiles: Uint32Array.from(gapTiles), hours: Uint32Array.from(gapHours) }],
+  return encodeSums({ tileCount, sums: minutes, weightSum: 1, mayOverwrite, gaps: [{ tiles: Uint32Array.from(gapTiles), hours: Uint32Array.from(gapHours) }],
     tolerance: options.tolerance, toleranceShare: options.toleranceShare, referenceCount: options.referenceCount, description: { single: true } }, slow);
 }
 // Reads what encodeSingle wrote. Resolves to a Uint16Array like the one that was packed, or to null.

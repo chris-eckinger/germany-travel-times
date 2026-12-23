@@ -102,7 +102,7 @@ After a new timetable feed, repeat steps 2 to 5 (the station numbers change). Af
 
 - every station within 800 m, served or not;
 - for each kind of day (Monday–Thursday, Friday, Saturday, Sunday): the 3 nearest stations beyond 800 m among the stations served on that kind of day, however far they are (the search has no cut-off);
-- for each kind of day: the nearest train station served on that kind of day, if it is within 10 km. If it is already in the list, it is only marked.
+- for each kind of day: the nearest train station served on that kind of day, however far. If it is already in the list, it is only marked.
 
 The list is the union over the four kinds of day; the file does not say which entry was chosen for which day. A station is served on a kind of day when a hop of that day's table touches it (`served_days` in the stations file, `prep/README.md`); yesterday's and tomorrow's tables, which the engine also reads, do not count. A station without service gives no connection in the engine, so the extra entries of other days do no harm.
 
@@ -247,9 +247,14 @@ python3 -I walking/make_mixed_tiles.py data/walking/germany-fine/plain data/walk
 2. `make_country_tiles.py`: tiles that Germany already has (rivers on the border) are left out; tiles with at least 20 residents also get their seven fine children. Residents come from Kontur Population, which counts per H3 cell of resolution 8, exactly the coarse tile. It is an estimate, not a census count, and knows nothing finer: the children share their tile's residents evenly.
 3. `merge_walk_graphs.py`: the country's graph and the part of Germany's around it (0.35° margin) become one graph; nodes with the same coordinates are the same node, which is how paths join at the border.
 4. `link_walking.py prepare`, two runs of `build_walking_tables`, `link_walking.py finish`: the country's own tables, and separately what crosses the border: `link-tiles.bin` (`h3_low`, `h3_high`, `access_offsets`, `access_stations`, `access_seconds`: stations a tile gains) and `link-footpaths.bin` (`source`, `target`, `seconds`).
+   With the outlines of the countries as its last argument (`"sea_border": true` in `countries.json`), it leaves out walks over the sea (`sea_walks.py`) and walks of 18.2 hours or more. For a delivered country only stations that the neighbour alone has count as news. If no tile takes part, the link is written empty.
 
-Germany's own tables stay as they are. Two neighbours that both border Germany and each other need a link of their own between them; the scripts take any pair, `build_country.sh` so far only pairs with Germany.
+Germany's own tables stay as they are. Two neighbours that both border Germany and each other need a link of their own between them; `build_country.sh` makes one with every country that stands before it in `countries.json` and is named in its `links`.
 
-**Small islands.** A piece of the network under 1,000 nodes normally does not count, so an island with few paths would be tied to the mainland across the water and lose its landing stage. `find_island_paths.py` lists the pieces that are all an island has; `build_walking_tables --small-pieces <list>` lets them count. Used for Sweden only so far; Germany and the countries on the map were built without it.
+**Walks the timetable names.** `add_timetable_walks.py` (last part of the step "walking") adds the changes on foot between two stations that a feed's `transfers.txt` gives and that lie beyond our 500 m.
+
+**Ship terminals.** `add_terminals.py` with `countries/terminals.json`: from some berths the way leads through a building that the paths do not cross. `passages` joins such a berth to the building's street door in the graph (1.25 times the straight line); `link` and `own` add footpaths of up to 1,000 m between the berth and the stops around it, in a link or in a country's own table. Twice gives the same as once.
+
+**A country delivered finished** (`country-data/<country>/`, built elsewhere): `python3 -I walking/unpack_country.py <delivery> data/<country>/work` unpacks its tables and its `border-strip.bin`, the paths within 25 km of the border. `build_country.sh <country> joining walking ticket` then leaves its own tables as they are and calculates only what crosses the border, for its tiles within 15 km of a station of the neighbour. "D-Ticket only" there finds the nearest covered station only for those tiles.
 
 **Open water abroad.** `leave_out_water.py` (first part of the step "walking" of `build_country.sh`) takes out the coarse tiles that are mostly water and have no residents, stop or path, before the walking tables are built. It reads the water areas from the country's OpenStreetMap file and needs `pip install osmium shapely h3`; about 4 minutes for the Netherlands. For Germany the same script gives the list `web/water-tiles.json` of tiles that the page does not paint: `python3 -I walking/leave_out_water.py data/osm/germany-latest.osm.pbf data/osm/walk_graph data/walking/work/germany_land.geojson <folder with tiles.bin, population.bin, counts.json> <output> data/built/native/stations.raw.bin` (about 8 minutes).

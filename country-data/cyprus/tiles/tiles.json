@@ -1,0 +1,44 @@
+{
+ "counts": {
+  "coarse": 11382,
+  "fine": 31115,
+  "least_residents": 20,
+  "shared_with_first": 0,
+  "centre_in_the_sea": 246,
+  "residents": 1271405,
+  "residents_outside_the_tiles": 0,
+  "left_out_as_water": 7,
+  "coarse_without_residents_or_stop_within_800_m": 2904,
+  "coarse_with_stop_within_800_m": 1153,
+  "tiles_without_any_station": 0,
+  "residents_of_fine_tiles": 1244586,
+  "residents_of_fine_tiles_with_stop_within_800_m": 698084
+ },
+ "least_residents": 20,
+ "groups": {
+  "coarse": {
+   "tiles": 11382,
+   "access_entries": 45952,
+   "parts": [
+    {
+     "file": "coarse-000.bin",
+     "tiles": 11382,
+     "access_entries": 45952,
+     "bytes": 225805
+    }
+   ]
+  },
+  "split": {
+   "tiles": 31115,
+   "access_entries": 137904,
+   "parts": [
+    {
+     "file": "split-000.bin",
+     "tiles": 31115,
+     "access_entries": 137904,
+     "bytes": 608104
+    }
+   ]
+  }
+ }
+}

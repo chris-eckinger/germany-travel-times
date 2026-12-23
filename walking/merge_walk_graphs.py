@@ -1,6 +1,6 @@
-"""Puts the walking graph of a neighbouring country together with the part of the German one around it.
+"""Puts the walking graph of a country together with the parts of its neighbours' graphs around it.
 
-  python3 -I walking/merge_walk_graphs.py <graph folder> <graph folder of the first country> <margin in degrees> <output folder>
+  python3 -I walking/merge_walk_graphs.py <graph folder> <graph folder of a neighbour>[,<graph folder of another>...] <margin in degrees> <output folder>
 
 The box is the one of the neighbour's own graph widened by the margin. Both graphs come from extract_walk_graph. A node
 of OpenStreetMap has the same coordinates in both extracts, so nodes at exactly the same coordinates are one node; that
@@ -12,7 +12,8 @@ import sys
 import numpy as np
 
 MISSING = np.iinfo(np.int32).max
-second_folder, first_folder, margin, output_folder = sys.argv[1:5]
+second_folder, first_folders, margin, output_folder = sys.argv[1:5]
+first_folders = first_folders.split(",")
 import os
 
 os.makedirs(output_folder, exist_ok=True)
@@ -26,7 +27,8 @@ def edges_of(folder, box):
     """Coordinates (packed into one number per node) of both ends of every edge inside the box, each edge once, and its length."""
     nodes = read(folder, "node_latitude_longitude", "<i4").reshape(-1, 2)
     offsets, targets, lengths = read(folder, "edge_offsets", "<u4"), read(folder, "edge_targets", "<u4"), read(folder, "edge_centimetres", "<u4")
-    step, ends_a, ends_b, metres = 4_000_000, [], [], []
+    step = 4_000_000
+    ends_a, ends_b, metres = [np.zeros(0, np.uint64)], [np.zeros(0, np.uint64)], [np.zeros(0, "<u4")]      # a neighbour without a common border has no path here
     inside = np.zeros(len(nodes), dtype=bool)
     for start in range(0, len(nodes), step):
         piece = np.asarray(nodes[start:start + step])
@@ -45,6 +47,8 @@ def edges_of(folder, box):
         ends_a.append(np.repeat(packed[start:start + step], count)[keep])
         ends_b.append(packed[np.searchsorted(chosen, target[keep])])
         metres.append(np.asarray(lengths[slots[keep]]))
+    if not ends_a:                      # a neighbour across the sea: none of its paths lie in the box
+        return np.zeros(0, dtype=np.uint64), np.zeros(0, dtype=np.uint64), np.zeros(0, dtype=lengths.dtype)
     return np.concatenate(ends_a), np.concatenate(ends_b), np.concatenate(metres)
 
 
@@ -53,8 +57,9 @@ known = own[:, 0] != MISSING
 known &= (np.abs(own[:, 0].astype(np.int64)) <= 900_000_000)
 widen = round(float(margin) * 1e7)
 box = [int(own[known, 0].min()) - widen, int(own[known, 1].min()) - widen, int(own[known, 0].max()) + widen, int(own[known, 1].max()) + widen]
-parts = [edges_of(folder, box) for folder in (second_folder, first_folder)]
-print(f"box {[value / 1e7 for value in box]}: edges {len(parts[0][0]):,} of the neighbour, {len(parts[1][0]):,} of the first country", flush=True)
+parts = [edges_of(folder, box) for folder in (second_folder, *first_folders)]
+assert len(parts[0][0]), "the country itself has no paths"
+print(f"box {[value / 1e7 for value in box]}: edges {len(parts[0][0]):,} of the country, {', '.join(f'{len(part[0]):,}' for part in parts[1:])} of its neighbours", flush=True)
 a, b, lengths = (np.concatenate(columns) for columns in zip(*parts))
 del parts
 nodes, numbers = np.unique(np.concatenate([a, b]), return_inverse=True)
@@ -73,6 +78,6 @@ coordinates.astype("<i4").tofile(f"{output_folder}/node_latitude_longitude.bin")
 offsets.astype("<u4").tofile(f"{output_folder}/edge_offsets.bin")
 target[order].astype("<u4").tofile(f"{output_folder}/edge_targets.bin")
 both[order].astype("<u4").tofile(f"{output_folder}/edge_centimetres.bin")
-summary = {"made_from": [json.load(open(f"{folder}/graph.json"))["extract"] for folder in (second_folder, first_folder)], "nodes": len(nodes), "undirected_edges": len(key), "total_kilometres": round(lengths.sum() / 1e5)}
+summary = {"made_from": [json.load(open(f"{folder}/graph.json"))["extract"] for folder in (second_folder, *first_folders)], "nodes": len(nodes), "undirected_edges": len(key), "total_kilometres": round(lengths.sum() / 1e5)}
 json.dump(summary, open(f"{output_folder}/graph.json", "w"), indent=1)
 print(f"{len(nodes):,} nodes, {len(key):,} edges, {summary['total_kilometres']:,} km")
