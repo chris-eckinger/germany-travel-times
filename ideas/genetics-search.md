@@ -488,3 +488,64 @@ Many lines of one company, spread over villages: Autokraft around Flensburg (18)
 **How far to trust it.** None of the lines was looked up at the company. A line on the map may have ended, been renumbered or moved, or run only in summer or in the ski season (Saint-Gervais, Les Gets, Morzine). Dunkerque, Kladno and Lerwick were taken off the list for that reason: many buses of ours run there. A line that runs once a day counts as served, so towns with too few trips are not found. For Denmark, Norway and Ireland a silent map proves nothing.
 
 Program: `trials/lines-on-the-open-map/`. Map data © OpenStreetMap contributors, ODbL; the lists are under the ODbL too.
+
+## Needless trips and companies compared (23 December, late evening)
+
+**In short:** leaving out needless trips is not worth it. Comparing companies with each other shows no steady difference that would need correcting, but it led to two real faults: about 27 British bus trips with ride times several times too long, and a test line in France.
+
+### Trips that can never be the best choice (failed)
+
+**From the reading.** "Computing All Shortest Passenger Routes with a Tropical Dijkstra Algorithm" ([2412.14654](https://arxiv.org/abs/2412.14654); read: abstract, sections 1 to 3 and the conclusion, not the algorithm or the experiments). If only a shortest and a longest time is known for each stretch, a route is worth keeping exactly if it wins in its own best case: its own stretches at their shortest, all others at their longest.
+
+**Here.** Our times are fixed, so the test becomes simpler: a trip is needless if one other trip of the same kind leaves each of its stops not earlier and arrives at each not later.
+
+| Weekday | Trips | Needless |
+|---|---|---|
+| Germany | 847,506 | 2,579 (0.3%) |
+| Great Britain | 435,118 | 469 (0.1%) |
+| France | 321,122 | 689 (0.2%) |
+| Netherlands | 122,561 | 135 (0.1%) |
+| Spain | 63,682 | 346 (0.5%) |
+
+Sweden, Belgium, Denmark and Luxembourg: 0.1 to 0.3%. Most have the same times as the trip that covers them, so they may be the same bus or train listed twice. Too few to make files or searches lighter. Program: `trials/covered-trips/`.
+
+### Does one company's timetable run steadily fast or slow? (genetics: batch effects)
+
+**Principle.** Samples measured in different laboratories differ a little because of the laboratory. So the first question is always whether samples from one laboratory resemble each other more than they should; correct only if they do. Source, found through PubMed and read up to the description of its example data: "Diagnostics and correction of batch effects in large-scale proteomic studies: a tutorial" ([DOI](https://doi.org/10.15252/msb.202110240)).
+
+**Here.** The laboratory is the company. Between the same two neighbouring stops, buses from 6 to 20 h, each company's usual ride is compared with that of the others.
+
+| | Companies compared | Middle | Half of them between | Nine of ten between |
+|---|---|---|---|---|
+| Germany | 255 | 1.00 | 0.97 and 1.03 | 0.90 and 1.10 |
+| Great Britain | 419 | 0.99 | 0.92 and 1.05 | 0.83 and 1.16 |
+| France | 78 | 1.01 | 0.93 and 1.08 | 0.84 and 1.21 |
+| Netherlands | 16 | 1.01 | 0.99 and 1.05 | 0.93 and 1.13 |
+| Sweden | 22 | 1.03 | 0.97 and 1.04 | 0.91 and 1.13 |
+
+**No correction needed.** Differences of this size can be real: fewer stops, other hours, another road. The outliers in Germany (district of Cham 0.58, district of Landsberg 0.64) mostly have rides of one minute where others have two; times in whole minutes make that look large.
+
+### What the outliers showed
+
+**1. Rides that hold the time since the last timed stop instead of the last stop.** London school bus 646 needs 83, 140, 246, 358, 444, 523, 594 seconds from stop to stop; other buses need 40 to 70 there. The differences (83, 57, 106, 112, 86, 79, 71) fit. So each ride seems to contain all rides before it, starting again at every timed stop.
+
+| Line | Trips a weekday | Whole trip in our file | With differences | Usual on these stretches |
+|---|---|---|---|---|
+| London 646 | 6 | 227 min | 57 | 76 |
+| London 656 | 5 | 169 min | 39 | 56 |
+| London 652 | 3 | 128 min | 45 | 42 |
+| London 632 | 6 | 83 min | 29 | 27 |
+| London 686 | 5 | 35 min | 12 | 10 |
+| Hawkes Coaches 891 | 2 of 4 | about 64 hours | 10 | 9 |
+
+(Middle value of the trips. In line 891 each ride is about 30,000 seconds, growing by 60 or 120: it looks like a clock time in place of a ride.)
+
+**What it does to the map:** little. These are 27 trips, most of them school buses, and nearly every stretch has quicker buses. Times get too long, never too short.
+
+**Repair, if wanted:** in these lines take the difference to the ride before, as long as the rides grow. Not looked up: whether the fault is in the published file or comes from our conversion, and the companies' own timetables.
+
+**Other candidates, not checked one by one:** the program lists 120 trips in 21 countries (the London lines above included), among them 51 in France, 18 in Sweden, 3 in Germany. Some are certainly just slow: London SL10 and Leeds PR1, for example, look like ordinary rush-hour and event traffic.
+
+**2. A test line in France.** Line "TEST1" of "Agence Ruban" (between Vaulx-Milieu, L'Isle d'Abeau and Bourgoin-Jallieu) has 20 trips a weekday, four of them with exactly 30 minutes between all stops. By its name and times it is a trial entry. **Suggestion: leave it out.** A search for "test", "demo", "dummy", "fictif" and similar words in the line and company names of all countries found only this one.
+
+Program: `trials/companies-compared/`.
