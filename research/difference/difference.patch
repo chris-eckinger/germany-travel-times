@@ -1,0 +1,154 @@
+diff --git a/checks/site/difference_check.js b/checks/site/difference_check.js
+new file mode 100644
+index 0000000..67aeb48
+--- /dev/null
++++ b/checks/site/difference_check.js
+@@ -0,0 +1,51 @@
++// The trial "Difference from the last tile" in the browser, at phone and laptop size (about 1 minute):
++//     node checks/site/difference_check.js <site folder> [folder for pictures]
++// The differences expected are worked out from the times that stand in the two cards.
++const { chromium } = require("playwright"), path = require("path"), { address, serve } = require("./serve.js"), site = path.resolve(process.argv[2]), pictures = process.argv[3];
++const PLACES = [["Berlin", 52.5251, 13.3694, 1], ["München", 48.1402, 11.5600, 1], ["Freiburg", 47.9977, 7.8421, 1]], ERFURT = [50.9725, 11.0384], NUREMBERG = [49.4456, 11.0825], KASSEL = [51.3127, 9.4470];
++const SIZES = { laptop: { viewport: { width: 1366, height: 768 } }, phone: { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true } };
++let failed = 0;
++const check = (size, what, isGood, detail = "") => { if (!isGood) failed++; console.log((isGood ? "ok      " : "FAILED  ") + size + ": " + what + (detail !== "" ? " (" + detail + ")" : "")); };
++const minutesOf = (text) => { const found = /(?:(\d+) h ?)?(?:(\d+)(?: min)?)?$/.exec(text.trim()); return 60 * Number(found[1] || 0) + Number(found[2] || 0); };
++const signed = (text) => (text.startsWith("±") ? 0 : (text.startsWith("−") ? -1 : 1) * minutesOf(text.slice(1)));
++async function run(browser, size) {
++  const page = await (await browser.newContext({ ...SIZES[size], deviceScaleFactor: pictures ? 2 : 1 })).newPage(), errors = []; page.on("pageerror", (error) => errors.push(error.message));
++  await page.addInitScript((places) => { const key = "germany-travel-times-v1"; if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify({ places: places.map(([name, latitude, longitude, weight]) => ({ identifierText: "", name, weight, point: [Math.round(latitude * 1e7), Math.round(longitude * 1e7)] })), direction: "from", prepareViews: false })); }, PLACES);
++  const settled = async (count) => { await page.waitForFunction((count) => { const rows = document.querySelectorAll("#selectionValues .eachName"); return rows.length === count && !/calculating/.test(document.getElementById("selectionValues").innerText); }, count, { timeout: 90000 }); await page.waitForTimeout(1200); };
++  const tap = async ([latitude, longitude], isClosedFirst, count = 3) => {
++    if (isClosedFirst) await page.evaluate(() => { if (!document.getElementById("selectionCard").hidden) document.getElementById("selectionClose").click(); });
++    await page.evaluate(([latitude, longitude]) => germanyTravelTimes.map.jumpTo({ center: [longitude, latitude - 0.03], zoom: 11 }), [latitude, longitude]); await page.waitForTimeout(2500);
++    const at = await page.evaluate(([latitude, longitude]) => { const map = germanyTravelTimes.map, spot = map.project([longitude, latitude]), box = map.getContainer().getBoundingClientRect(); return [spot.x + box.left, spot.y + box.top]; }, [latitude, longitude]);
++    if (size === "phone") await page.touchscreen.tap(...at); else await page.mouse.click(...at);
++    await settled(count).catch(async (error) => { console.log("        " + size + " " + at.map(Math.round) + ": " + JSON.stringify(await page.evaluate(() => [document.getElementById("selectionCard").hidden, document.getElementById("selectionCard").innerText, germanyTravelTimes.map.getZoom(), germanyTravelTimes.map.getCenter()]))); if (pictures) await page.screenshot({ path: path.join(pictures, "difference-stuck.png") }); throw error; });
++  };
++  const card = () => page.evaluate(() => { const texts = (what) => [...document.querySelectorAll("#selectionValues " + what)].map((one) => one.textContent), values = document.getElementById("selectionValues"); return { average: values.querySelector("b").textContent, names: texts(".eachName"), times: texts(".eachMinutes"), signs: texts(".eachTime .sinceBefore"), line: (texts(".beforeName")[0] || ""), tooWide: values.scrollWidth > values.clientWidth + 1, tile: germanyTravelTimes.state.selection.tile }; });
++  const press = (key) => page.evaluate((key) => [...document.querySelectorAll("[data-trial=difference] button, button[data-trial=difference]")].find((button) => button.dataset.value === key).click(), key);
++  const isRight = (now, before) => now.signs.length === now.times.length && now.names.join() === before.names.join() && now.times.every((time, row) => signed(now.signs[row]) === minutesOf(time) - minutesOf(before.times[row]));
++  const isLineRight = (now, before) => { const difference = minutesOf(now.average) - minutesOf(before.average); return difference === 0 ? now.line.startsWith("On average as long as ") : minutesOf(now.line.replace("On average ", "").split(difference < 0 ? " less than " : " more than ")[0]) === Math.abs(difference); };
++  await page.goto(address + "#trials=1&difference=on"); await page.waitForFunction(() => window.germanyTravelTimes && germanyTravelTimes.map, null, { timeout: 90000 }); await page.waitForTimeout(1500);
++  await tap(ERFURT, true); const first = await card();
++  check(size, "the first tile has nothing to be set against", !first.line && !first.signs.length);
++  await tap(NUREMBERG, true); const second = await card(); if (pictures) await page.screenshot({ path: path.join(pictures, "difference-" + size + ".png") });
++  check(size, "the second tile: the average against the tile before, also after its card was closed", isLineRight(second, first) && /your last tap$/.test(second.line), second.line);
++  check(size, "each trip: the difference of the times as they stand in the two cards, in the same order", isRight(second, first), second.signs.join(", "));
++  check(size, "everything fits into the card", !second.tooWide);
++  await tap(NUREMBERG, size === "phone"); const again = await card();
++  check(size, "the same tile once more keeps the difference", again.tile === second.tile && again.line === second.line);
++  await tap(KASSEL, true); const third = await card();
++  check(size, "the third tile is set against the second", isLineRight(third, second) && isRight(third, second), third.line + "; " + third.signs.join(", "));
++  await page.evaluate(() => document.getElementById("compareButton").click()); await page.waitForTimeout(1200); await tap(ERFURT, true); const compared = await card();
++  check(size, "\"Compare with here\" has the word alone while it is on", !compared.line && !compared.signs.length);
++  await page.evaluate(() => document.getElementById("compareEnd").click()); await page.waitForTimeout(1200); const back = await card();
++  check(size, "afterwards the difference is back", isRight(back, third), back.line);
++  await page.evaluate(() => document.querySelector("#directionSwitch button[data-value=to]").click()); await page.waitForFunction((before) => { const times = [...document.querySelectorAll("#selectionValues .eachMinutes")].map((one) => one.textContent).join(); return times && times !== before && document.querySelectorAll("#selectionValues .eachTime .sinceBefore").length === 3; }, back.times.join(), { timeout: 90000 }).catch(() => {}); await page.waitForTimeout(1500);
++  const to = await card(); check(size, "in the other direction with the times of that direction", to.signs.length === 3 && to.signs.every(Boolean) && to.times.join() !== back.times.join(), to.line + "; " + to.signs.join(", "));
++  await press("off"); await page.waitForTimeout(600); const off = await card();
++  check(size, "switched off, the card is as before, longest trip first", !off.line && !off.signs.length && off.times.every((time, row) => !row || minutesOf(time) <= minutesOf(off.times[row - 1])));
++  check(size, "no script errors", !errors.length, errors.join("; "));
++}
++(async () => {
++  const server = await serve(site), browser = await chromium.launch();
++  try { for (const size of Object.keys(SIZES)) await run(browser, size); } catch (error) { failed++; console.log("FAILED  " + error.message); } finally { await browser.close(); server.kill(); }
++  console.log(failed ? "FAILED: " + failed : "PASSED"); process.exit(failed ? 1 : 0);
++})();
+diff --git a/web/main.js b/web/main.js
+index 4556060..4db81f1 100644
+--- a/web/main.js
++++ b/web/main.js
+@@ -141,6 +141,24 @@ function compareWith(selection) {
+   mapView.setHere(here); showValues();
+   announce(here ? "The map now shows where it is quicker or slower than " + here.name : "Comparison ended. The map shows travel times.");
+ }
++// Trial "difference": the tile tapped before the chosen one, { tile, name }, or null. It stays when the card is closed, because on a
++// phone the card covers the tiles that somebody wants to tap next. For this visit only.
++let tappedBefore = null, tappedLast = null;
++function noteTapped(selection) { if (tappedLast && tappedLast.tile !== selection.tile) tappedBefore = tappedLast; tappedLast = selection; }
++// The tile to set the chosen one against; null while there is nothing to say, or while the page compares with "here" anyway.
++const beforeOf = (tile) => (trialChoice("difference") === "on" && !here && tappedBefore && state.selection && state.selection.tile === tile && tappedBefore.tile !== tile && placeTimesReady() && countedJobs.length > 1 ? tappedBefore : null);
++const nameOfTapped = (tapped) => { const place = state.places.find((one) => one.tile === tapped.tile); return place ? place.name : (tapped.named ? tapped.name : nameOfTile(tapped.tile)).replace(/^Near /, ""); };
++// A small signed figure: "+1 h 14", "−51 min", "±0"; from the whole minutes, so that it agrees with the times as they stand in the two cards.
++function signedDifference(minutes, minutesBefore) {
++  const difference = Math.round(minutes) - Math.round(minutesBefore);
++  if (difference !== difference) return "";
++  return !difference ? "±0" : (difference < 0 ? "−" : "+") + minutesText(Math.abs(difference));
++}
++// What stands before the name of the tile tapped before: it also tells how to read the signs below it.
++function comparedInWords(minutes, minutesBefore) {
++  const difference = Math.round(minutes) - Math.round(minutesBefore);
++  return "On average " + (!difference ? "as long as" : minutesText(Math.abs(difference)) + (difference < 0 ? " less than" : " more than"));
++}
+ const quickerOrSlower = (difference) => (Math.abs(difference) < 0.5 ? "the same" : minutesText(Math.abs(difference)) + (difference < 0 ? " quicker" : " slower"));
+ function differenceLine(tile, value) {
+   const difference = value - hereValue();
+@@ -171,7 +189,7 @@ function showValues(quietly) {
+   const isLongest = longestShown(), parts = isLongest ? partsThatCount() : null;
+   const shown = { mark: (shares ? shares.join() : "") + (isLongest ? "|longest" : ""), shares, longest: isLongest ? { parts } : null, coloursMark: "", coloursOf: colourNumbersOf };
+   regionMap.setShown(shown);
+-  regionMap.watch([state.selection ? state.selection.tile : -1, here ? here.tile : -1]);
++  regionMap.watch([state.selection ? state.selection.tile : -1, here ? here.tile : -1, trialChoice("difference") === "on" && tappedBefore ? tappedBefore.tile : -1]);
+   const comparedWith = hereValue(), within = filterInForce();
+   shown.coloursMark = (comparedWith === comparedWith ? "compared with " + comparedWith : "") + "|" + within;
+   shown.coloursOf = (values) => {
+@@ -665,7 +683,7 @@ async function selectPoint(latitude, longitude, name, moveMap) {
+   if (point !== latestPoint) return false;
+   const tile = tiles.at(latitude, longitude);
+   if (tile < 0) { showFinderNote("That point is outside " + areaText() + ". Every tile of " + areaText() + " can be a place."); return false; }
+-  state.selection = { tile, name: name || nameOfTile(tile), named: Boolean(name), latitude, longitude };
++  state.selection = { tile, name: name || nameOfTile(tile), named: Boolean(name), latitude, longitude }; noteTapped(state.selection);
+   if (moveMap) showTile(tile);
+   showValues(true); loadStationNames();
+   loadOutlinesAt(countryIndex, around).then(() => { if (point === latestPoint) renderSelection(); }).catch(() => { /* the card then names no gaps */ });
+@@ -688,13 +706,16 @@ function valueLines(tile, detailed) {
+   if (placeTimesReady() && isSeveralOn(counted.length) && (!many || detailed)) {
+     const parts = partsThatCount(), each = counted.map((job) => ({ job, minutes: regionMap.timeAt(keyOf(job), tile, parts, !detailed) }));
+     // Compared, the places keep the order of the list, so that two cards can be read side by side.
+-    if (!isComparing()) each.sort((first, second) => (second.minutes === second.minutes ? second.minutes : Infinity) - (first.minutes === first.minutes ? first.minutes : Infinity) || 0);
++    if (!isComparing() && !(detailed && trialChoice("difference") === "on")) each.sort((first, second) => (second.minutes === second.minutes ? second.minutes : Infinity) - (first.minutes === first.minutes ? first.minutes : Infinity) || 0);
+     // Longest first, each with a bar in the colour of its time: who travels far is seen before it is read.
+     const most = Math.max(1, ...each.map((entry) => entry.minutes || 0));
+-    return lines.concat("<span class=\"eachTime\">" + each.map((entry) => { const isKnown = entry.minutes === entry.minutes;
++    const before = detailed ? beforeOf(tile) : null, valueBefore = before ? valueAt(before.tile) : null, isKnownBefore = valueBefore !== null && valueBefore === valueBefore && value === value && [tile, before.tile].every((one) => jobsAt(one).length === wantedJobs().length);       // half a sum is not set against another half
++    const sinceBefore = (entry) => (isKnownBefore ? " <span class=\"sinceBefore\">" + signedDifference(entry.minutes, regionMap.timeAt(keyOf(entry.job), before.tile, parts)) + "</span>" : "");
++    if (isKnownBefore) lines[0] += " <span class=\"beforeName\">" + comparedInWords(value, valueBefore) + " " + escapeText(nameOfTapped(before)) + ", your last tap</span>";
++    return lines.concat("<span class=\"eachTime" + (isKnownBefore ? " withBefore" : "") + "\">" + each.map((entry) => { const isKnown = entry.minutes === entry.minutes;
+       const own = isComparing() && tile !== here.tile ? entry.minutes - regionMap.timeAt(keyOf(entry.job), here.tile, parts) : NaN;
+       if (own === own) return "<span class=\"eachName\">" + escapeText(entry.job.name) + "</span> <span class=\"eachMinutes\">" + minutesText(entry.minutes) + "</span> <span class=\"eachDifference\">" + quickerOrSlower(own) + "</span>";
+-      return "<span class=\"eachName\">" + escapeText(entry.job.name) + (entry.job.weight !== 1 ? " · weight " + entry.job.weight : "") + "</span> <span class=\"eachBar\"><i style=\"width:" + (isKnown ? Math.max(2, 100 * entry.minutes / most) : 100).toFixed(0) + "%;background:" + (isKnown ? colourOf(entry.minutes) : NO_CONNECTION_COLOUR) + "\"></i></span> <span class=\"eachMinutes\">" + minutesText(entry.minutes) + "</span>"; }).join(" ") + "</span>");
++      return "<span class=\"eachName\">" + escapeText(entry.job.name) + (entry.job.weight !== 1 ? " · weight " + entry.job.weight : "") + "</span> <span class=\"eachBar\"><i style=\"width:" + (isKnown ? Math.max(2, 100 * entry.minutes / most) : 100).toFixed(0) + "%;background:" + (isKnown ? colourOf(entry.minutes) : NO_CONNECTION_COLOUR) + "\"></i></span> <span class=\"eachMinutes\">" + minutesText(entry.minutes) + "</span>" + sinceBefore(entry); }).join(" ") + "</span>");
+   }
+   const hours = many && !detailed ? null : counted.map((job) => regionMap.hoursAt(keyOf(job), tile, !detailed));
+   if (!hours || hours.some((hoursOfPlace) => !hoursOfPlace)) { if (counted.length > 1) lines.push("weighted mean over " + counted.length + " places"); return lines; }
+diff --git a/web/settings.js b/web/settings.js
+index 81d58ba..7f0659e 100644
+--- a/web/settings.js
++++ b/web/settings.js
+@@ -168,7 +168,10 @@ export const TICKET_MODES = [{ key: "all", label: "All connections" }, { key: "d
+ // key is the part of the address (&strength=80), default the option that is the page's own setting. The code the trial
+ // changes asks trialChoice(key). restarts: true for one that the page has to start again for.
+ // look: what to look for, one short sentence.
+-export const TRIALS = [];
++export const TRIALS = [
++  { key: "difference", label: "Difference from the last tile", options: [{ key: "off", label: "As now" }, { key: "on", label: "Show it" }], default: "off",
++    look: "With several places, tap a tile, then another: small figures say how much longer or shorter each trip is than to the tile tapped before." },
++];
+ export const ACROSS_PLACES = [{ key: "average", label: "On average" }, { key: "longest", label: "Longest trip" }];
+ export const DIRECTIONS = [{ key: "from", label: "← from the places" }, { key: "to", label: "→ to the places" }];
+ 
+diff --git a/web/style.css b/web/style.css
+index f99d6a8..583ba92 100644
+--- a/web/style.css
++++ b/web/style.css
+@@ -200,5 +200,9 @@ body.comparing #legendScale, body.comparing .filterRow { display: none; }
+ .eachDifference { white-space: nowrap; }
+ .eachTime:has(.eachDifference) { grid-template-columns: minmax(0, 1fr) auto auto; }
+ .eachMinutes { text-align: right; color: var(--ink); }
++.eachTime.withBefore { grid-template-columns: minmax(0, 1fr) 40px auto auto; }
++.sinceBefore { text-align: right; white-space: nowrap; font-size: 0.86em; color: var(--ink2); }
++.beforeName { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.86em; color: var(--ink2); }
++.beforeName + br { display: none; }
+ #tooltip .eachTime { grid-template-columns: minmax(0, 150px) 50px auto; }
+ .trialName { margin: 12px 0 4px; font-size: 13px; font-weight: 600; }
