@@ -39,6 +39,7 @@ Written on 23 December 2026 for the travel-time map. All trials: Germany, a week
 | **33. Lights down** | The dark observatory, screens that spare the night vision | **Works, trial ready.** A dark version of the page for the evening; map and legend are dimmed alike, the colours of the time ranges stay |
 | **34. Now** | The planisphere, turned to date and hour | **Works, trial ready.** One press shows the trips that set out in this hour. By day it changes little; at 22:00 it changes the colour range of 43% of the tiles that are within 3 h by day |
 | **35. Names on their way** | Fine detail only where the coarse picture has seen something | **Small, trial ready.** With a long list the card names the nearest and farthest places 3 to 6 seconds after the average; now it says that they are coming |
+| **36. How far to the Milky Way?** | City light can be estimated from residents and distance alone | **Works, trial ready, a question for the owner.** Two fitted numbers reproduce the light atlas for Germany closely. From 47 German places: typically 2 h 24 to a dark sky in the evening, but 7 h home at 23:00 |
 | 6. How firm is the best place? | Look-elsewhere effect | Firm for 4 and more places, shaky for two |
 | 7. Stop where all is settled | Particle triggers | True but no gain yet: a third of the rides can change nothing, skipping them saved no measurable time |
 | 8. Tolerance that grows with distance | Tree codes (Barnes-Hut) | Failed: 7% fewer pairs, no time gained |
@@ -1102,6 +1103,42 @@ So by day the button says little new; in the evening it shows what the average l
 
 **Kind:** inspiration.
 
+## 36. How far is it to the Milky Way?
+
+**In astronomy.** The light above a town grows with its residents and falls roughly with the distance to the power of 2.5 ([Walker's law](https://www.nps.gov/subjects/nightskies/lightpollution.htm), and [his paper of 1977](https://ui.adsabs.harvard.edu/abs/1977PASP...89..405W/abstract); both known to me from a search summary only). The [light atlas of 2016](https://arxiv.org/abs/1609.01041) (full text, except some pages) says for each country how many people can no longer see the Milky Way.
+
+**Here.** The page already knows the residents of every tile. So it can say how bright the night sky is, without a satellite picture, and then: how long does it take to get to the stars, and home again?
+
+**Does the estimate hold?** Two numbers were fitted to two figures of the atlas, the light per person and how soft the middle of a town is. The other four are a check.
+
+| Germany | Atlas | Estimate |
+|---|---|---|
+| Area over 1.5 times natural brightness | 74.2% | 74.2% (fitted) |
+| People without the Milky Way | 41.6% | 43.6% (fitted, nearest whole step) |
+| Area without the Milky Way | 4.8% | 4.9% |
+| People over 1.5 times natural | 96.0% | 97.4% |
+| People under a sky too bright for night vision | 2.7% | 6.1% |
+| Area under such a sky | 0.1% | 0.2% |
+
+The middle of large towns comes out too bright; that does not matter here. Known dark places come out dark (artificial light, natural sky = 174): Pellworm 22, Winklmoos-Alm 29, Spiekeroog 31, Westhavelland 51, Rhön 75. The Eifel national park has 151 and just misses the limit of 87, although it is a recognised dark sky park.
+
+**What it shows** (Monday to Thursday, 47 places in Germany, every 81st tile, so the nearest dark tile can be a little nearer in reality):
+
+- Out, leaving between 18:00 and 19:00: the quickest dark sky is typically **2 h 24** away.
+- Home from there, leaving between 23:00 and 24:00: typically **7 h**. Only 13% of the places are home within 3 hours.
+- Choosing the tile for both ways helps some: 30% are then home within 3 hours. Berlin: 1 h 51 out and 1 h 55 back. Munich: 2 h 13 and 2 h 09.
+- Cologne needs 3 h 02, Dortmund 4 h 01.
+
+![Dark sky around Berlin and Munich](astro-physics/dark_sky.jpg)
+
+**Trial.** `#trials=1&stars=on`: tiles under a bright sky are grey, the others keep their colour. The small orange islands around Berlin are dark sky within two hours. With "to the places" and "Night" the same map shows the way home. The card has a line for the sky. Legend and card say "estimated from residents". Checked on a laptop and a simulated phone, and built together with all other trials; without the trial the page looks as before. One extra file of 101 kB, loaded only with the trial.
+
+**Where the comparison breaks down.** Moon, clouds, hills, a street lamp next to you, greenhouses and industry are not in it. Light per person is the German average. The page has no residents for Poland, Austria and Switzerland; I added 34 of their towns near the border from memory, rounded. Other countries get no statement and stay coloured. A 23:00 departure can mean waiting for the morning.
+
+**More general.** The same step makes other maps from data that is already there: how many people live within 20 km, how quiet, how lonely.
+
+**Kind:** method. **Question for the owner:** a nice extra, or beside the point of the map?
+
 ## What did not help
 
 - **Stop where all is settled.** A particle detector throws an event away as soon as nothing more can come of it. Here a ride can change nothing once its passengers already have the latest departure that counts. That is true for 36, 28 and 37% of the rides (3 places), and for 9 of 10 rides after 38 hours. A one-line check gave the same values but no measurable gain in time. A gain would need whole regions that stop at once. Not built.
@@ -1207,6 +1244,8 @@ So by day the button says little new; in the evening it shows what the average l
 | Bundling particles into jets | [0802.1189](https://arxiv.org/abs/0802.1189) (full text); 16 more found on jets and triggers, summaries only | a bundle that one more place does not change; see "What did not help" |
 | Edge of a cluster (steepest slope, "splashback") | 15 found, summaries only | not tried: for homes "A step to the side" (`ideas/living-navigation.md`, section 22) was already dropped |
 | Region of interest, data scouting | [ATLAS trigger 2026](https://arxiv.org/abs/2603.13409) (full text); 26 more found, summaries only, among them [the start of scouting at CMS](https://arxiv.org/abs/1708.06925) | idea 35; we do it already |
+| Light pollution | [Light atlas 2016](https://arxiv.org/abs/1609.01041) and [Bará and others 2021](https://arxiv.org/abs/2109.05310) (full text, except some pages); Walker 1977 (search summary); 18 more found, summaries only | idea 36 |
+| Planning a whole sky survey | [robostrategy 2025](https://arxiv.org/abs/2505.21328) (full text, except some pages) | nothing tried. Their own lesson: planning everything at once made each change slow; smaller independent parts would have been better |
 | Arrival times in gravitational lenses | 15 found, summaries only | nothing tried |
 | Screens in the dark | [Rempel and others](https://web.uvic.ca/~agrempel/night_display.pdf) and [While and Sarvghad 2024](https://arxiv.org/abs/2409.10841) (both full text); a 2023 study of light and dark web maps by day and night was found, but its page showed no text | idea 33 |
 | Choosing targets, planning a night | [Panek and others 2026](https://arxiv.org/abs/2601.21020) (main parts): the easiest targets are all alike, the odd ones miss the typical; a mix of number and variety is best. Six tools for planning a night (for example [astroplan](https://arxiv.org/abs/1712.09631)), summaries only | not tried; could guide the choice of test tiles |
@@ -1254,6 +1293,8 @@ The programs are in `ideas/astro-physics/`. They need the Germany inputs that `t
 | `night.py` | Idea 33: the trial, `#trials=1&night=auto` or `&night=on`, after `star_hop.py` and before `blink.py` |
 | `planisphere.py`, `now_or_average.py` | Idea 34: the trial, `#trials=1&now=on`, after `night.py` and before `blink.py`; how far the hour changes the map |
 | `names_follow.py` | Idea 35: the trial, `#trials=1&follow=on`, after `planisphere.py` and before `blink.py` |
+| `residents.py`, `skyglow.py`, `dark_trips.py` | Idea 36: residents of every tile, the estimated night sky with its check, trips out and home |
+| `dark_sky.py`, `sky.bin` | Idea 36: the trial, `#trials=1&stars=on`, after `names_follow.py` and before `blink.py`; copy `sky.bin` beside `main.js` |
 | `quickest_place.py`, `quickest_place_check.js`, `whose.py` | Idea 28: the trial, `#trials=1&nearest=on`, after the others and before `blink.py`; the check; the table |
 | `rhythm.py`, `rhythm_check.js` | Idea 27: the trial, `#trials=1&rhythm=on`, before `blink.py`; the check against the page's averages needs two lines more in main.js (`lastJourneys`, `lastHours`) |
 | `blink.py`, `blink_check.js` | Idea 20: the trial, `#trials=1&blink=on`; goes in last |
