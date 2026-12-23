@@ -177,7 +177,8 @@ Chromium with the processor slowed four times, as a stand-in for a phone; the pa
 
 - So the search has to run in steps (`tolerantSearchInSteps`); it finds the same as in one go.
 - The 10 seconds are in the page already, without this idea. They come only when the address search fails: otherwise the page looks at the train stations alone. The time goes into decoding and simplifying each name by itself; a thousand at a time is about four times quicker.
-- `namesInSteps` gives the same names but for 21 main stations, to which the page adds their town. That has to be added when it is built in.
+- `namesInSteps` and then `completeNames` give exactly the page's names (917,823, none different).
+- How to call it, stop it and check it: `trials/typing-errors/README.md`.
 - With the page's newest search code the hits stay the same in kind: today 0 to 8% with an error, with the idea 72 to 100% (60 stations for each kind of error).
 - Not tried: a real phone, its memory, other browsers.
 

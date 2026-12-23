@@ -54,12 +54,15 @@ export async function namesInSteps(offsets, bytes, names = [], milliseconds = 8)
   for (let at = 0, began = performance.now(); at < count; at += 1000) {
     if (performance.now() - began > milliseconds) { await pause(); began = performance.now(); }
     const end = Math.min(at + 1000, count), lines = new Uint8Array(offsets[end] - offsets[at] + end - at);
-    for (let number = at, to = 0; number < end; number++) { lines.set(bytes.subarray(offsets[number], offsets[number + 1]), to); to += offsets[number + 1] - offsets[number]; lines[to++] = 10; }
+    for (let number = at, to = 0; number < end; number++) { const name = bytes.subarray(offsets[number], offsets[number + 1]); lines.set(name, to); if (name.includes(10)) lines.fill(32, to, to + name.length); to += offsets[number + 1] - offsets[number]; lines[to++] = 10; }
     const text = decoder.decode(lines).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[ßøæœłđðþı]/g, (letter) => LETTERS[letter]).replace(/[^a-z0-9\n]+/g, " ");
     const parts = text.split("\n"); for (let number = 0; number < end - at; number++) names.push(parts[number].trim());
   }
   return names;
 }
+// search.js changes a few names before it simplifies them: it adds the town to a "Hauptbahnhof" without one and leaves out "Estación de tren".
+// Call this once after the last file. nameInFull(number): simplified(fullNameOf(stations, number)) of search.js.
+export function completeNames(names, nameInFull) { for (let number = 0; number < names.length; number++) if (names[number].startsWith("hauptbahnhof") || names[number].startsWith("estacion de tren")) names[number] = nameInFull(number); return names; }
 // Two swapped letters may lie on the cut between two pieces: then both are damaged by one error.
 function swappedAcross(pieces, name) {
   for (let cut = 1; cut < pieces.length; cut++) { const left = pieces[cut - 1], right = pieces[cut]; if (left.length > 1 && right.length > 1 ? name.includes(left.slice(0, -1) + right[0] + left.at(-1) + right.slice(1)) : name.includes(left.slice(0, -1) + right[0] + left.at(-1))) return true; }
