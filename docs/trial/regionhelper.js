@@ -3,14 +3,16 @@
 // Messages in: { id, job, ... }, out: { id, memoryBytes, ...answer } or { id, error }.
 import { settings } from "./settings.js";
 import { fetchDataFile, noteUsualSpeed, onTrickling } from "./data.js";
+import { ofFeed } from "./countries.js";
 import { walkFrom } from "./directwalk.js";
 
 const DAY_SECONDS = 86400, CLOCK_LIMIT = 262144, HOURS = 24, FROM_PLACE = 1, EXACT_RULE = 0, FEWEST_AT_ONCE = 4, PAIRS_AT_A_TIME = 262144, LONGEST_ACCESS_LIST = 4096, SEED_LEAD = 3600;
-let engine = null, rows = null, held = null;                    // held: the part of the network that is in the engine
+let engine = null, rows = null, held = null, passed = 0;                    // held: the part of the network that is in the engine
 
 const integers = (at, count) => new Int32Array(engine.memory.buffer, at, count);
 function allocate(bytes) { const at = engine.allocate(Math.max(bytes, 4)); if (!at) throw new Error("The device has too little memory for this calculation"); return at; }
 function put(values) { const at = allocate(4 * values.length); integers(at, values.length).set(values); return at; }
+function putBytes(values) { const at = allocate(values.length); new Uint8Array(engine.memory.buffer, at, values.length).set(values); return at; }
 function check(result) { if (result < 0) throw new Error(result === -1 ? "The device has too little memory for this calculation" : "The timetable of a region could not be used (" + result + ")"); return result; }
 
 async function unpack(file) {
@@ -22,20 +24,29 @@ async function unpack(file) {
 // Puts a region (or the shared table) with the days of the search into the engine. days: the kinds of day (0 to 3) of yesterday, today and tomorrow.
 // mostEntries: the most entries of walking lists in one step of tiles that will be asked of it (0: no tiles).
 // placesAtOnce: how many places one search is to take (1, or what the engine takes at a time).
-async function load({ file, days, ticket, isShared, mostEntries }, placesAtOnce = 1) {
-  const key = file + "|" + days + "|" + ticket + "|" + mostEntries + "|" + placesAtOnce;
+// joined: null, or { files, changeMaps, walks }: further files that go into the engine behind the first, the rows of rows for the change times each file
+// names, and the walks between the files' stations: (station, station, seconds), one after another.
+async function load({ file, days, ticket, isShared, mostEntries, joined = null }, placesAtOnce = 1) {
+  const key = (joined ? [file, ...joined.files].join("+") : file) + "|" + days + "|" + ticket + "|" + mostEntries + "|" + placesAtOnce;
   if (held && held.key === key) return held;
-  const { pieces, length } = await unpack(file);
+  const unpacked = await Promise.all([unpack(file), ...(joined ? joined.files.map((other, index) => ofFeed(joined.setKeys[index] ? { country: true, key: joined.setKeys[index] } : null, unpack(other))) : [])]);
   held = null; engine.reset_engine();
-  const at = allocate(length);
-  let to = at;
-  for (const piece of pieces) { new Uint8Array(engine.memory.buffer, to, piece.length).set(piece); to += piece.length; }
-  const head = integers(at, 24).slice(), kinds = [...new Set(days)], part = { key, isShared, stationCount: head[1] };
-  check(engine.packed_stations(at, kinds.reduce((sum, kind) => sum + head[17 + kind], 0), rows.length / 4, put(rows)));
+  const places = unpacked.map(({ pieces, length }) => {
+    const at = allocate(length);
+    let to = at;
+    for (const piece of pieces) { new Uint8Array(engine.memory.buffer, to, piece.length).set(piece); to += piece.length; }
+    return at;
+  });
+  const at = places[0], heads = places.map((place) => integers(place, 24).slice()), kinds = [...new Set(days)], part = { key, isShared, stationCount: heads.reduce((sum, head) => sum + head[1], 0) };
+  const crossingRoom = kinds.reduce((sum, kind) => sum + heads.reduce((some, head) => some + head[17 + kind], 0), 0);
+  if (joined) {
+    places.forEach((place, index) => check(engine.add_packed(place, joined.changeMaps[index] ? putBytes(joined.changeMaps[index]) : 0)));
+    check(engine.joined_stations(crossingRoom, rows.length / 4, put(rows), joined.walks.length / 3, put(joined.walks)));
+  } else check(engine.packed_stations(at, crossingRoom, rows.length / 4, put(rows)));
   const tables = new Map();
   for (const kind of kinds) {                                          // a table used for one day only is cut to the part that day reads
     const day = days.filter((other) => other === kind).length === 1 ? days.indexOf(kind) : -1;
-    tables.set(kind, check(engine.packed_table(at, kind, isShared ? 0 : ticket, day === 0 ? DAY_SECONDS : 0, day === 2 ? DAY_SECONDS : day === 1 ? 2 * DAY_SECONDS : CLOCK_LIMIT)));
+    tables.set(kind, check((joined ? engine.joined_table : engine.packed_table)(...(joined ? [] : [at]), kind, isShared ? 0 : ticket, day === 0 ? DAY_SECONDS : 0, day === 2 ? DAY_SECONDS : day === 1 ? 2 * DAY_SECONDS : CLOCK_LIMIT)));
   }
   check(engine.choose_days(...days.map((kind) => tables.get(kind))));
   // The crossings: where a ride enters or leaves the region. Each is known everywhere by pair of stations, table and clock.
@@ -72,6 +83,7 @@ function putSeeds(part, side, given, begin) {
 }
 // One place. access: { stations, seconds } of the place in this region, or null.
 function search(part, side, direction, access, given) {
+  passed = 0;
   const count = putSeeds(part, side, given, 0), accessCount = access ? access.stations.length : 0;
   if (accessCount) { integers(part.access[0], accessCount).set(access.stations); integers(part.access[1], accessCount).set(access.seconds); }
   engine.set_seeds(count, ...part.seeds);
@@ -80,6 +92,7 @@ function search(part, side, direction, access, given) {
 // Several places, each { access, given }. finish(index) is called while the engine answers for that place. The engine takes a fixed number of
 // places at once; where only a few come together, or their surroundings are too large for it, they are searched one by one.
 function searchPlaces(part, side, direction, places, finish) {
+  passed = 0;
   const atOnce = engine.places_at_once();
   for (let first = 0; first < places.length; first += atOnce) {
     const group = places.slice(first, first + atOnce);
@@ -109,11 +122,11 @@ function leavingCrossings(part, direction) {
   for (let crossing = 0; crossing < part.count; crossing++) if (part.ends[crossing] === (direction === FROM_PLACE ? 0 : 1)) list.push(crossing);
   return list;
 }
-// Values of the shared table by the region that needs them.
-function byRegion(values, direction, regionsOfPairs) {
+// Values of the shared table by the region that needs them. isLeaving: by the region where the ride of the crossing leaves instead.
+function byRegion(values, direction, regionsOfPairs, isLeaving = false) {
   const members = new Map(), ofRegion = new Map();
   for (let index = 0; index < values.keys.length; index++) {
-    const region = regionsOfPairs[2 * Math.floor(values.keys[index] / 2 ** 22) + (direction === FROM_PLACE ? 1 : 0)];
+    const region = regionsOfPairs[2 * Math.floor(values.keys[index] / 2 ** 22) + ((direction === FROM_PLACE) !== isLeaving ? 1 : 0)];
     if (!members.has(region)) members.set(region, []);
     members.get(region).push(index);
   }
@@ -176,16 +189,25 @@ const jobs = {
     search(part, 0, direction, access, []);
     return { values: valuesAt(part, direction, leavingCrossings(part, direction)), minutes: tiles ? evaluate(part.room, tiles, place) : null };
   },
-  async shared({ part: wanted, direction, given, regionsOfPairs }) {
+  // withLeaving: also the values it has for the crossings where rides leave a region.
+  async shared({ part: wanted, direction, given, regionsOfPairs, withLeaving = false }) {
     const part = await load(wanted);
     search(part, 0, direction, null, given);
-    const ofRegion = byRegion(valuesAt(part, direction, Array.from({ length: part.count }, (nothing, crossing) => crossing)), direction, regionsOfPairs);
-    return { ofRegion };
+    const values = valuesAt(part, direction, Array.from({ length: part.count }, (nothing, crossing) => crossing)), ofRegion = byRegion(values, direction, regionsOfPairs);
+    return withLeaving ? { ofRegion, leaving: byRegion(values, direction, regionsOfPairs, true) } : { ofRegion };
+  },
+  // A region on the way: what comes out of it when these values go in.
+  // token: a number of this very search; the job "region" with the same number finds it done, if nothing else was in the engine since. tiles: the first colours, as above.
+  async passing({ part: wanted, direction, access, given, token = 0, tiles = null, place = null }) {
+    const started = performance.now(), part = await load(wanted), loaded = performance.now();
+    search(part, direction === FROM_PLACE ? 1 : 0, direction, access, [given]);
+    passed = token;
+    return { values: valuesAt(part, direction, leavingCrossings(part, direction)), minutes: tiles ? evaluate(part.room, tiles, place) : null, loadSeconds: (loaded - started) / 1000, searchSeconds: (performance.now() - loaded) / 1000 };
   },
   // handOver: stations of this region whose profiles are needed for tiles that reach stations of several regions.
-  async region({ part: wanted, direction, access, given, tiles, place, handOver }) {
-    const started = performance.now(), part = await load(wanted);
-    search(part, direction === FROM_PLACE ? 1 : 0, direction, access, given ? [given] : []);
+  async region({ part: wanted, direction, access, given, tiles, place, handOver, token = 0 }) {
+    const started = performance.now(), before = held, part = await load(wanted), isDone = token > 0 && token === passed && before === part;
+    if (!isDone) search(part, direction === FROM_PLACE ? 1 : 0, direction, access, given ? [given] : []);
     const searched = performance.now(), minutes = evaluate(part.room, tiles, place);
     let profiles = null;
     if (handOver.length) {
@@ -198,9 +220,9 @@ const jobs = {
   },
   // The same without tiles: the profiles of all stations of the region, in its order. counts: pairs per station; pairs: (leaving
   // time, arrival with the change time in the low 7 bits) one station after another, each list filled up to an even number of pairs.
-  async profiles({ part: wanted, direction, access, given, isSurroundings }) {
-    const started = performance.now(), part = await load(wanted), stationCount = part.stationCount;
-    search(part, !isSurroundings && direction === FROM_PLACE ? 1 : 0, direction, access, given ? [given] : []);
+  async profiles({ part: wanted, direction, access, given, isSurroundings, token = 0 }) {
+    const started = performance.now(), before = held, part = await load(wanted), stationCount = part.stationCount;
+    if (!token || token !== passed || before !== part) search(part, !isSurroundings && direction === FROM_PLACE ? 1 : 0, direction, access, given ? [given] : []);
     const searchSeconds = (performance.now() - started) / 1000, values = isSurroundings ? valuesAt(part, direction, leavingCrossings(part, direction)) : null;
     const list = put(Int32Array.from({ length: stationCount }, (nothing, station) => station)), lengths = allocate(4 * stationCount);
     const { counts, pairs } = allProfiles(stationCount, list, lengths, allocate(8 * PAIRS_AT_A_TIME), PAIRS_AT_A_TIME);
@@ -213,10 +235,15 @@ const jobs = {
     searchPlaces(part, 0, direction, places, () => values.push(valuesAt(part, direction, list)));
     return { values };
   },
-  async sharedOfPlaces({ part: wanted, direction, places, regionsOfPairs }) {
-    const part = await load(wanted, engine.places_at_once()), list = Array.from({ length: part.count }, (nothing, crossing) => crossing), ofRegions = [];
-    searchPlaces(part, 0, direction, places, () => ofRegions.push(byRegion(valuesAt(part, direction, list), direction, regionsOfPairs)));
-    return { ofRegions };
+  async sharedOfPlaces({ part: wanted, direction, places, regionsOfPairs, withLeaving = false }) {
+    const part = await load(wanted, engine.places_at_once()), list = Array.from({ length: part.count }, (nothing, crossing) => crossing), answers = [];
+    searchPlaces(part, 0, direction, places, () => { const values = valuesAt(part, direction, list); answers.push({ ofRegion: byRegion(values, direction, regionsOfPairs), leaving: withLeaving ? byRegion(values, direction, regionsOfPairs, true) : null }); });
+    return { ofRegions: answers.map(({ ofRegion }) => ofRegion), answers };
+  },
+  async passingOfPlaces({ part: wanted, direction, places }) {
+    const part = await load(wanted, engine.places_at_once()), list = leavingCrossings(part, direction), values = [];
+    searchPlaces(part, direction === FROM_PLACE ? 1 : 0, direction, places, () => values.push(valuesAt(part, direction, list)));
+    return { values };
   },
   async profilesOfPlaces({ part: wanted, direction, places }) {
     const part = await load(wanted, engine.places_at_once()), profiles = [];
@@ -227,7 +254,7 @@ const jobs = {
   async between({ direction, profiles, tiles, place, mostEntries }) {
     held = null; engine.reset_engine();
     const count = profiles.reduce((sum, { lengths }) => sum + lengths.length, 0);
-    check(engine.set_stations(count, put(new Int32Array(count + 1)), put([0]), put([0]))); check(engine.set_change_times(put(new Int32Array((count >> 2) + 1)), 1, put([60, 60, 60, 0])));
+    check(engine.set_stations(count, put(new Int32Array(count + 1)), put([0]), put([0]))); check(engine.set_change_times(put(new Int32Array((count >> 2) + 1)), rows.length / 4, put(rows)));      // the real change times: their longest says how far the engine looks for an earlier arrival
     const lists = profiles.map(({ lengths, pairs }) => [lengths.length, put(lengths), put(pairs)]), room = roomForTiles(mostEntries);
     engine.clear_profiles(direction);
     let first = 0;
