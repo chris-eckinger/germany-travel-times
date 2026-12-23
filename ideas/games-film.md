@@ -16,6 +16,7 @@ Working note, 23 December 2026. `SPEC.md` ranks above it. Nothing here is on the
 | 4 | **Who holds the memory** | measurement | not our tiles: the street map's library fills up to a level and stays there |
 | 5 | A coarse picture of everything, always held | method | works, but adds nothing once idea 2 is there |
 | 6 | Swap the picture while it moves | inspiration | not tested with people |
+| 12 | A line around each colour range | method | the colours already draw the outline; dropped |
 | 7 | Request queue, smoothing, small fixed-size packing | methods | no gain, or too small |
 
 Measured on the trial page (14 countries) in Chromium at phone size on a shared 4-core computer with a local server. **No real phone.** "Right colour": the same of the page's colour fields as the exact value. "Coarse": one real tile for each cell of about 5 km².
@@ -329,6 +330,16 @@ The 95% and 83% of the tables above hold only where every tile is loaded. Today 
 
 **A mistake on the way.** This idea first looked at the coarser hexagons that `web/README.md` describes. They were dropped on 20 December; the figures only support that decision: with the coarsest ones 79% of residents would see their own colour (`zoomed-colour.py`).
 
+## 12. A line around each colour range (strategy games; a literal method): not worth it
+
+**The principle.** Strategy games fill a territory with a pale colour and draw a line around it, so its shape is seen at a glance while the detail inside stays visible.
+
+**Why look at it.** In a study with 103 people ([takeaways from thematic maps 2024](https://arxiv.org/abs/2403.08260), read in part) maps of hexagons or regions gave readers more detail, maps of smooth areas more of the overall pattern. A line around the five ranges (30 minutes, 1, 2, 6 and 24 hours) could give our hexagons both.
+
+![As now, a line around every range, a line only around patches of 150 pixels or more](../trials/games-film/borders-region.png)
+
+**Result** (`borders.py`, one place, seen by region and as all of Germany; judged by eye only). The line adds almost nothing. Each range ends in its darkest tone and the next begins with its palest, so the colours already draw the outline. In the view of all Germany lines around every small patch cover 6% of the picture and add clutter; leaving out small patches brings that to 4%, still without a visible gain. Dropped.
+
 ## Reading: what is read and what is open
 
 Second round, 23 December 2026. "Read" means the paper itself, at least in large parts.
@@ -347,6 +358,7 @@ Second round, 23 December 2026. "Read" means the paper itself, at least in large
 | Visibility | | [stored visible sets 1990](https://doi.org/10.1145/91385.91416), [portals 1995](https://doi.org/10.1145/199404.199422), [large occluders 1997](https://doi.org/10.1145/253284.253312), [visible from a whole area 2000](https://doi.org/10.1145/344779.344891); led to the stored winners of idea 8 | a selection that is proven to miss nothing, as in the last two |
 | Film restoration | | [video restoration 2024](https://doi.org/10.1109/tip.2024.3372454) and two more: learned methods, nothing to take over | the older methods for scratches and missing pieces |
 | Colour | parts of [binning of maps 2016](https://sci.utah.edu/~vdl/papers/2016_infovis_binning.pdf), see below | | colour grading in film; banding (one search, nothing) |
+| Maps in games, easy to read | parts of [takeaways from thematic maps 2024](https://arxiv.org/abs/2403.08260); [colours in groups 2024](https://arxiv.org/abs/2407.08287): choices for groups of related colours, no test with people | [interactive contour maps 2024](https://arxiv.org/abs/2410.10032) (62 people: interactive features helped); [100 small game maps 2023](https://doi.org/10.3390/ijgi12020058): counts what is common, not what works | [what cartographers can learn from games 2025](https://doi.org/10.1007/978-3-031-75416-6_22) (closed); [game maps matter 2025](https://doi.org/10.55612/s-5002-065-001) |
 | Chinese, Japanese, Korean | | two rounds, in the catalogue and on the web, in all three languages. Useful: the Japanese paper above; a Korean paper of 2025 on [level of detail for map tiles](https://doi.org/10.23019/kingpc.21.6.202512.010) on the graphics card (longest frames 10 to 15% shorter). The Korean paper on path finding is about believable opponents. Otherwise blogs that repeat English talks | work of Asian groups published in English, by following citations; talks from CEDEC and NDC were not found by search |
 
 **From the reading on waiting, for whoever designs it:** in a test with 425 people and waits of 10 to 60 seconds, a display of the time **left** frustrated more than one of the time **passed**; with no display the wait felt longest. Our waits are mostly shorter, so this concerns long lists only.
