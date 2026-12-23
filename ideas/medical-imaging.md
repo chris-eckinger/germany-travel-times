@@ -33,6 +33,7 @@
 | 5u | **"Better like this, or like this?"** One question between two towns instead of a setting for fairness | method, tested by calculation, suggestion | between "only the average" and "only the longest trip" there are usually just 2 places to choose from; showing both, the better one is on average 0.5 to 2 minutes from the best for the group's wish, the best average alone 5 to 32 |
 | 5v | **The scout view first:** all trains plus the buses within 30 km, the rest by a stored extra time | method, tested by calculation | Germany: a search in 0.04 instead of 1.0 s (to the places 0.07 instead of 1.5); right colour for 92 to 93% of the tiles, both ways; Sweden 91% and Spain 92 to 93% if long-distance buses count too, but single places clearly worse; useless for naming the best tile |
 | 5w | **Does the quick picture know where it is wrong?** As in elastography, hide what was measured badly | method, half failed | on average yes (promised 85%, kept 81 to 87%), but it does not notice its bad places (promised 86%, true 55%). Their cause: the first bus to the main line is missing; 60 instead of 30 km around the place helps |
+| 5x | **Trips you know on the time scale:** "Hamburg" and "Berlin" stand at the colour of their time | suggestion, picture | 5 to 8 known towns find a place on the scale for each of 47 places, without a further search |
 | 6 | Few hours, few numbers, average body, double reading | methods | four failures or near misses, below |
 
 Unless noted: Germany, Monday-Thursday, "Overall" without the night, colours = the page's steps, every 81st tile (19,989).
@@ -1018,6 +1019,32 @@ Then the full search replaces the picture. The scout must look unfinished, like 
 
 The search takes practically as long as before. In dense countries 60 km bring in far more buses; Germany was already good with 30. So the radius should follow how densely buses run, not one number for all. That rule is not worked out.
 
+## 5x. Trips you know on the time scale
+
+**Principle.** A hearing chart has decibels on one side and pitch on the other; nobody can picture that. So many charts have small drawings in them: rustling leaves, a dog, a lawn mower. A parent sees at once what the child does not hear.
+
+**Sources (from PubMed, abstracts only)**
+- [Keller 2011](https://doi.org/10.1111/j.1539-6924.2010.01577.x): 68 people read a scale of risks with a risk they knew (smoking) marked on it. Those who are less at home with numbers looked at the known risk more closely.
+- [Hillis and others 2023](https://doi.org/10.1055/s-0043-1764128): a warning. 36 hearing charts with familiar sounds were compared; they contradict each other widely, and can lead parents to very different ideas.
+
+**Here (a suggestion).** Five hours are a number; "like to Saarbrücken" is a feeling. The scale carries a few large towns, each at its time from the chosen place.
+
+![The time scale with known trips](medical-imaging/known_trips.png)
+
+**Tried** (`known_trips.py`; 47 places, from them, Monday to Thursday, "Overall"; known = one of these 47 with 200,000 residents or more within 10 km, 36 towns).
+
+- For every place 5 to 8 of the 8 rungs from 0 to 12 hours find a town, usually 7. Under one hour only 40% of the places have one; there a district or a smaller town would have to do.
+- From Greifswald: Rostock 2:48, Berlin 3:17, Hamburg 5:03, Nürnberg 7:14, München 8:37.
+- The names are calculated from the same map, never set by hand; that answers the warning above.
+- No further search: these are tiles of the map like any other. The far ones may be finished late; a name should appear only when its tile is exact.
+
+**Where it breaks down**
+- **Our average contains the waiting for the next train.** People remember the ride. "Hamburg 2:19" will look long to somebody who thinks of the train alone. That can help to understand the map or annoy.
+- Which trips somebody knows, we do not know. Large towns are a guess.
+- With a list of places there is no trip to stand for the average. There a pair of towns would be needed ("as long as Hannover to Hamburg", 1:39); that is harder to read.
+- The scale gets fuller; on a phone two or three names at most.
+- Nobody was asked.
+
 ## 6. Tried and dropped
 
 - **One number between average and longest trip** (`equal_dose.py`; "equivalent uniform dose" in radiotherapy, the power mean). Works, but is no news: `ideas/fair-division.md` (section 3) has shown that squaring leads to nearly the same places as "Short and fair". Left over: for large groups squaring does little (20 people: 10% of what is possible for the longest trip), the fourth power more (58%, for 15 minutes on average).
@@ -1121,6 +1148,9 @@ Searched in English, Chinese (few-view CT with an earlier picture as the base: f
 | Elastography: trust maps | one search, six abstracts | idea 5w |
 | Anaesthesia monitors: a little figure instead of numbers ("Visual Patient") | two searches, six abstracts from PubMed | not tried here. [Seen from the corner of the eye](https://doi.org/10.2196/13041) 30 people noticed 8 to 12 changes instead of 3. But [in 52 teams](https://doi.org/10.1016/j.bja.2021.01.015) the figure beside the numbers was no worse than the numbers alone, and people liked the figure alone less. For us: a sign may stand beside the minutes, not in their place; our day shapes are already such a sign |
 | Bolus timing, sleep and social jetlag, risk shown as rows of small figures | one search each, no abstract read | open |
+| Hearing charts with familiar sounds, scales of risk | two searches, two abstracts | idea 5x |
+| Thermography: the left side as a check on the right | one search, no abstract read | for us "there" against "back", done before |
+| Loading of X-ray pictures step by step, smallest visible difference, follow-up scans with less dose, travel time to hospitals, blood supply areas | one search each, nothing or one hit | open; the queries were too long |
 | Window settings at the CT | one round, two abstracts, one search in Chinese (nothing) | idea 5p |
 | Colour maps of blood flow | one search | hint only: [narrowing the colour range](https://doi.org/10.1179/016164107x158956) until the healthy half looks even (2007, abstract) |
 | Preliminary reports that change later | one search | hint only: [a program that shows trainees what changed](https://doi.org/10.1007/s10278-015-9840-2) between first and final report (2015, title only) |

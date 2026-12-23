@@ -78,3 +78,5 @@ for i in 0 1 2; do ./scoutc $F 4732021 5903062 59 30 scout/c/sweden.places scout
 python3 $OLDPWD/ideas/medical-imaging/scout_country.py scout/c/sweden
 # idea 5w (after 5v); the runs with 60 km: BONES=60 ./scoutc $F ... 60 scout/c/sweden.places scout/c/sweden_b60 ...
 python3 $OLDPWD/ideas/medical-imaging/scout_sure.py scout/c/sweden_bones; python3 $OLDPWD/ideas/medical-imaging/scout_why.py scout/c/sweden_bones
+# idea 5x (needs every/from.0 to .2 of 5s and W/strip of 5t)
+(cd $OLDPWD/ideas/medical-imaging; python3 known_trips.py $W $W/strip known_trips.png)
