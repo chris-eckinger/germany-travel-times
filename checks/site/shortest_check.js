@@ -36,8 +36,8 @@ const GROUPS = [["five German cities", ["aachen", "berlin", "munich", "hamburg",
       try {
         await addPlaces(tab, places, weights);
         if (await tab.evaluate(() => /Nothing connects/.test(document.getElementById("legendApart").textContent))) { check(name + ": nothing connects them, so there is no shortest time", !(await seen(tab)).isShown); continue; }
-        await choose(tab, "Near the shortest"); let began = Date.now(); const near = await best(tab), nearSeconds = (Date.now() - began) / 1000;
-        await tab.evaluate(() => { const { settings } = germanyTravelTimes; settings.roomAroundPlacesForBest = { degrees: 90, share: 0 }; settings.regionsLookedAtForBest = 40; germanyTravelTimes.regionMap.seekBest(null); }); await choose(tab, "Near the shortest");
+        await choose(tab, "Best areas in detail"); let began = Date.now(); const near = await best(tab), nearSeconds = (Date.now() - began) / 1000;
+        await tab.evaluate(() => { const { settings } = germanyTravelTimes; settings.roomAroundPlacesForBest = { degrees: 90, share: 0 }; settings.regionsLookedAtForBest = 40; germanyTravelTimes.regionMap.seekBest(null); }); await choose(tab, "Best areas in detail");
         began = Date.now(); const everywhere = await best(tab, 400);
         check(name + ": the shortest time around the places is that of the whole map", Math.abs(near - everywhere) < 0.01, near + " in " + nearSeconds.toFixed(1) + " s, whole map " + everywhere + " in " + ((Date.now() - began) / 1000).toFixed(0) + " s");
       } catch (error) { check(name, false, error.message.split("\n")[0]); } finally { await tab.context().close(); }
@@ -49,15 +49,16 @@ const GROUPS = [["five German cities", ["aachen", "berlin", "munich", "hamburg",
     check("several places: the switch is there, the ordinary colours first", (await seen(tab)).isOffered && !(await seen(tab)).isShown);
     // What is on the screen, every 20 ms from the choice on: the ordinary legend with its colours, then the new one, never an empty map.
     await tab.evaluate(() => { globalThis.log = []; setInterval(() => log.push([document.body.classList.contains("showsWindow"), getComputedStyle(document.getElementById("legendScale")).display !== "none", document.querySelectorAll("#windowTimes span").length]), 20); });
-    await choose(tab, "Near the shortest"); const value = await best(tab); await tab.waitForFunction(() => document.body.classList.contains("showsWindow"), null, { timeout: 15000 }); await tab.waitForTimeout(500);
+    await choose(tab, "Best areas in detail"); const value = await best(tab); await tab.waitForFunction(() => document.body.classList.contains("showsWindow"), null, { timeout: 15000 }); await tab.waitForTimeout(500);
     const log = await tab.evaluate(() => globalThis.log), changes = log.filter((one, number) => number && one[0] !== log[number - 1][0]).length;
     check("the ordinary legend stands until the new one has its times, and it changes once", changes <= 1 && log.every(([isShown, ordinary, times]) => isShown !== ordinary && (!isShown || times === 4)));
     let now = await seen(tab); check("the legend names places, day and hours, and four times", now.title === "Average from 3 places, Mon–Thu, except nights" && now.times.length === 4 && now.times[3].startsWith("over "), now.title + " / " + now.times.join(" · "));
+    const fits = await tab.evaluate(() => { const panel = document.getElementById("panel"); if (panel.classList.contains("collapsed")) document.getElementById("panelHeader").click(); const buttons = [...document.querySelectorAll("#windowSwitch button")], times = [...document.querySelectorAll("#windowTimes span")].map((one) => one.getBoundingClientRect()); return [buttons.every((one) => one.scrollWidth <= one.clientWidth), buttons[0].offsetHeight === document.querySelector("#directionSwitch button").offsetHeight, times.every((one, number) => !number || one.left > times[number - 1].right + 3)]; }); check("the words of the switch and the times have room", fits.every(Boolean), fits.join());
     const strength = await tab.evaluate(() => [getComputedStyle(document.querySelector("#windowLegend .legendBar span")).opacity, String(germanyTravelTimes.settings.hexagonOpacity)]); check("the legend shows the colours as strong as the map", strength[0] === strength[1], strength.join());
     for (const [lng, lat, zoom] of [[13.4, 52.5, 9], [2.3, 48.8, 7], [10, 51, 6]]) { await tab.evaluate(([lng, lat, zoom]) => germanyTravelTimes.map.jumpTo({ center: [lng, lat], zoom }), [lng, lat, zoom]); await settled(tab, 3); await tab.waitForTimeout(300); check("the shortest time stays while the map moves to " + lng + ", " + lat, await best(tab) === value && (await seen(tab)).isShown); }
     await choose(tab, "→ to the places"); await settled(tab, 3); await best(tab); await tab.waitForTimeout(2500); now = await seen(tab); check("to the places", now.title.startsWith("Average to 3 places"), now.title);
     await choose(tab, "Longest trip"); await best(tab); await tab.waitForTimeout(2500); now = await seen(tab); check("the longest trip", now.isShown && now.title.startsWith("Longest trip to 3 places"), now.title + " / " + now.times[0]);
-    await choose(tab, "All times"); await tab.waitForTimeout(800); check("back to all times", !(await seen(tab)).isShown);
+    await choose(tab, "Usual colours"); await tab.waitForTimeout(800); check("back to the usual colours", !(await seen(tab)).isShown);
   }
   await browser.close(); server.kill();
   console.log(outcomes.every(Boolean) ? "\nALL " + outcomes.length + " PASSED" : "\nFAILED: " + outcomes.filter((one) => !one).length + " of " + outcomes.length); process.exit(outcomes.every(Boolean) ? 0 : 1);
