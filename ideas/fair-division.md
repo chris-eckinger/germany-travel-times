@@ -14,6 +14,7 @@ Working note, 23 December 2026. `SPEC.md` ranks above it. Nothing here is on the
 | 6 | **Weights as "how often a week"** (where to live) | inspiration | the one example tried gave the same tile | open |
 | 7 | **One person far away** | finding, matters for the running trial | from four people on, "Short and fair" does nothing for a single distant person | sent to the session that builds it |
 | 8 | **Large groups:** "Could most of you be quicker elsewhere?" | method | sharp at every size, but leads to the same place as the average | dropped as a map of its own |
+| 9 | **Two meeting places at once** for a large group | method | list of 49: average 202 → 152 min, longest trip 497 → 337 | works; needs a decision whether it is wanted |
 
 **How the field thinks.** First take away what nobody wants. What is left is a matter of opinion, and there people should see who gains and who loses. Fairness is judged over a series of meetings rather than one.
 
@@ -202,12 +203,30 @@ The one example tried (jobs in Frankfurt and Darmstadt, family in Hamburg) gave 
 
 Compared were 12,000 to 20,000 tiles drawn by residents, so the true shares are smaller. **Works:** "for everybody" gets blunt at 49, though less than expected; "for 9 in 10" stays between 3 and 5% at every size. **But no new place:** at the best average only 40 to 50% could agree on something better, about as few as anywhere. So for a large group the average is already a good answer, and the simple map suffices.
 
+## 9. Two meeting places at once
+
+**Principle.** Large societies ask where to hold a congress. Moving a single congress saves little; holding it in several regions at once saves much. For one cancer congress the best single place saved about 3% of the emissions, several places or partly online up to 86% ([Lichter and others 2024](https://doi.org/10.1200/go.23.00209), abstract). For eye doctors in the USA it was 19% against up to 38% ([McClintic and Stashevsky 2023](https://doi.org/10.1001/jamaophthalmol.2023.3516), abstract).
+
+**Test here** (minutes; everybody goes to the nearer of the two places; `hubs.py`):
+
+| | One place: average / longest | Two places: average / longest |
+|---|---|---|
+| List of 49 | 202 / 497 (Frankfurt) | 152 / 337 (Mannheim for 28, Berlin for 21) |
+| 60 random groups of 12 cities | 219 / 366 | 160 / 331 (smaller half: 5 people on average) |
+
+No rule for one place comes near this: in section 8 they shift minutes from one person to another, here nearly everybody gains. The pair is the best found from 200 random starts, not proven to be the best.
+
+**On the page** it would not need a "best place" button: with one meeting place chosen, colour every tile by the average if it were the *second* place (for each person the quicker of the two). Same arithmetic as the average, plus one "smaller of two". The same picture answers "where should our club open a second branch?".
+
+**Where it breaks.** The group is split; for friends that defeats the purpose. It fits regional groups, trainings, a firm with two offices.
+
 ## Looked at and dropped
 
 - **The place must stand if someone cancels.** With 3 people it matters (34 min lost on average if the place stays, over 30 min in 39% of cases), but then people simply choose again. With 5 it is 10 min, with 12 one.
 
 - **Asking for resistance instead of approval** ([systemic consensing](https://www.wb-web.de/file/download/c93b2a9c-d8c4-b634-d7ca-d29580be9617/methoden_top_ha_systemischeskonsensieren_final_20151014.pdf), excerpt): everyone rates each proposal from 0 to 10 and the least total resistance wins. It needs input from every person; our times already say most of it.
 - **Several equally good offers at once** ([Leonardelli and others 2019](https://ideas.repec.org/a/eee/jobhdp/v152y2019icp64-83.html), search excerpt: six experiments, better results for both sides). It speaks for a map and against a single best tile, and changes nothing.
+- **A wide band of "practically as good".** Drivers did not care about differences below 31% on average when choosing a route ([González Ramírez and others 2020](https://doi.org/10.1016/j.tbs.2020.06.011), abstract; 41 routes in an experiment, no meeting places). Within 10% of the lowest average lie only 0.02 to 0.04% of the inhabited tiles, within 30% about 1 to 2% (`hubs.py`). So even a generous band leaves a small area, which the colours already show. No new map.
 - **All but one agree (quorum):** already failed in the note on living things.
 
 ## Limits
@@ -225,9 +244,10 @@ Only 23 stations, mostly of large cities, five of them around Frankfurt; places 
 | Couples choosing a home | [Clark, Huang and Withers 2003](https://doi.org/10.1016/s0166-0462(02)00012-1) (most pages): in Seattle, people who move shorten their way to work mainly if it was over about 13 km; below that they hardly care. Couples with two jobs shorten it less often. [Gu and others 2021](https://doi.org/10.3368/jhr.1020-11263r2) (abstract): couples in Beijing buy homes nearer to the wife's work, her way is 11% shorter. A small tool draws the line of equal commutes for two jobs ([Equal Commute Finder](https://doi.org/10.5281/zenodo.19520780), description), close to idea 5 | Picard, de Palma and Inoa 2014 (site has a robot check, left alone); Green 1997; Singell and Lillydahl 1986 | real couples do not aim at equal trips; a short trip is "good enough" and not improved further |
 | How friends decide | [Parady and others 2023](https://doi.org/10.1007/s11116-023-10426-9) (most pages): 217 groups in Tokyo chose a restaurant in a chat and went there. Good access for the *group* mattered to 77%, access for oneself to 59%; in 15 to 20% of the groups the place chosen was nobody's first choice. More in `research/reading-maps/sources-meeting.md` | their published chats | supports "each of your places" in idea 1 |
 | Taking turns, experiments | search results only | [Brocas and Carrillo 2025](https://doi.org/10.1007/s00199-025-01644-6) | nothing yet |
-| Where conferences and firms meet | one search, nothing fitting | other words, other languages | nothing yet |
-| Chinese literature | one search: public facilities only | meeting places | Kong and others |
-| Mediation, sharing travel costs | – | all | – |
+| Where conferences and firms meet | the two congress studies of section 9 (abstracts); [Hillmann and others 2020](https://arxiv.org/abs/2005.08633) (whole paper): a tool for European agencies that searches place *and* starting time by flight, and offers least total time beside shortest longest trip. The hour alone nearly halves the total time in their example. Firms that move: [Hrehová and others 2023](https://doi.org/10.1080/21681376.2023.2174042) (abstract): in Sweden, 10 km more to work raises the chance that a couple separates by 0.09 percentage points | [Rau and others 2019](https://doi.org/10.1016/j.jtrangeo.2019.102483) on staff after a move within a city, [Zax 1987](https://doi.org/10.3386/w2469) on who quits; full texts refused automated access | idea 9 |
+| Chinese literature | three searches: public facilities, and homes and jobs in Beijing; on meeting places only a paper in English, "Optimal Meeting Points for Public Transit Users" (2018, search excerpt: least total or shortest longest detour) | catalogues of Chinese journals beyond OpenAlex | Kong and others |
+| Mediation | one search; [Wall 1984](https://doi.org/10.1177/014920638401000303) (abstract): proposals by a mediator improve the outcome, more so when few points are open | the classics | nothing for the map |
+| Sharing travel costs | one search: only taxis and runways ([Amano and others 2025](https://doi.org/10.1145/3708491), abstract) | trips to one common place | nothing yet; the page has no prices |
 
 ## Running it
 
@@ -238,4 +258,4 @@ In `fair-division/`; needs `numpy`, `matplotlib`, a C compiler and Playwright.
 3. `cc -O3 -march=native -fopenmp groups.c -lm -o groups`, then `./groups <numbers>/times.f32 <numbers>/residents.u32 23 785379 80 7 0 18` and, around Frankfurt, `... 20 7 18 22` (ideas 1 to 3, about a minute)
 4. `python3 together.py <folder>` (idea 4), `python3 pictures.py <numbers> four-cities.jpg` (pictures, the four cities, idea 6)
 5. `cc -O3 -march=native -fopenmp large.c -lm -o large`, then `./large <numbers>/times.f32 <numbers>/residents.u32 23 785379 12000 9 12 12` (12 groups of 12; section 8)
-6. The list: `LIST=1 node collect_times.js ../../docs <list> Aachen_0 Augsburg_1 ...`, then `python3 cases.py <numbers> <list> <list>/residents.u32` (sections 7 and 8); `python3 connected.py <numbers>` (badly connected places); `python3 quicker_for_all.py <numbers>` (examples of idea 1); `./large <numbers>/list.f32 <numbers>/residents.u32 49 785379 20000 1 49 1 $(seq 0 48)`
+6. The list: `LIST=1 node collect_times.js ../../docs <list> Aachen_0 Augsburg_1 ...`, then `python3 cases.py <numbers> <list> <list>/residents.u32` (sections 7 and 8); `python3 connected.py <numbers>` (badly connected places); `python3 quicker_for_all.py <numbers>` (examples of idea 1); `python3 hubs.py <numbers>` (idea 9, about 40 s; needs `list.f32` from `cases.py`); `./large <numbers>/list.f32 <numbers>/residents.u32 49 785379 20000 1 49 1 $(seq 0 48)`
