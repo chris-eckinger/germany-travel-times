@@ -34,6 +34,7 @@ Working note, 23 December 2026. All figures: Germany alone, Monday to Thursday, 
 | 26 | **Room to live:** where is it quick to get to and not crowded? | a switch that fades crowded tiles | picture made, nothing built; travel time alone doesn't answer it. Suggestion for the owner |
 | 27 | **Home before dawn** (bats): when does the last trip home leave? | a line in the tile's card, or a second map | half of the homes 30 to 120 minutes away: midnight; two homes equally far by day differ by over an hour in 26%. Patch prepared, off by default |
 | 28 | **The bees' dance:** pass a find on to the others in one breath | a button on the tile's card that copies the result as text | example written, nothing built; suggestion for the owner |
+| 29 | **The chimpanzees' breakfast:** does the average hold for somebody who must be there at 9:00? And who gets there for an early shift? | check | yes, it holds: usually a few minutes less than the average. The first trip only matters at weekends |
 
 ## 1. A map in the head
 
@@ -557,6 +558,7 @@ Europe PMC (about 60 searches in titles and abstracts, each once for the most ci
 | Japanese and Chinese | two rounds, titles; two abstracts | idea 9. Most results have nothing to do with the question; the Chinese journals are thinly covered in open catalogues |
 | References both ways | twelve key works done | Idea 9. [Expert drivers](https://doi.org/10.1073/pnas.2407814122) think first about streets that are both likely and full of choices (2025; introduction and first results read in full text): supports "calculate ahead", no new method |
 | Swarms choosing a home | two abstracts used, one more read | idea 28 |
+| Planning for a time (chimpanzees) | one abstract | idea 29 |
 | When bats fly home | two abstracts used, one more read | idea 27 |
 | Food against crowding (ideal free distribution) | five abstracts | idea 26 |
 | Choosing a home: habitat, nests, settlements | titles, few abstracts | idea 10. Meat ants with a badly placed nest never make up for it ([2025](https://doi.org/10.1093/beheco/araf062)) |
@@ -1022,3 +1024,36 @@ Each person finds their own line, which a picture of a map does not give. Two su
 - **Effort:** small. The page has the lines of the card and copies links already.
 - **Not for this:** voting, chat, a link with own places. That would need a server or put addresses into links.
 - Not built and not tried with people.
+
+## 29. The chimpanzees' breakfast: be there on time (planning ahead)
+
+**What animals do.** According to PubMed (abstract only), chimpanzees leave their sleeping nests earlier, often in the dark, when breakfast is a fruit that is soon gone, above all when it is far away ([2014](https://doi.org/10.1073/pnas.1407524111)). They plan from the arrival backwards.
+
+**For the map.** The page's minutes are an average over all moments of leaving. Somebody with work at 9:00 plans backwards, too: when do I have to leave?
+
+**Trial 1: be there at 8:00 or 9:00.** Germany, Mon-Thu, 20 goals, 20,000 homes drawn by residents. Needed time = 9:00 minus the latest moment to leave home. Compared with the average from 8:00 to 20:00.
+
+| Minutes by the average | Pairs | Needed for 9:00, against the average: one in ten / half / nine in ten below | over 15 min longer |
+|---|---|---|---|
+| 15 to 30 | 1,181 | -4 / 0 / +3 | 0% |
+| 30 to 60 | 5,112 | -9 / -1 / +5 | 0% |
+| 60 to 90 | 8,727 | -14 / -4 / +7 | 2% |
+| 90 to 120 | 10,910 | -17 / -4 / +11 | 6% |
+
+For 8:00 it is the same within a minute or two. **The average is a fair figure for commuters, and rather too long than too short.** No second view "arrive by" is needed for choosing a place. Dropped.
+
+**Trial 2: the early shift.** The mirror image of the last trip home (27): share of homes that do not reach the goal by 6:00 with a trip that starts at 3:00 or later.
+
+| Minutes by day on a weekday | Mon-Thu | Saturday | Sunday |
+|---|---|---|---|
+| 30 to 60 | 0% | 3% | 8% |
+| 60 to 90 | 4% | 16% | 24% |
+| 90 to 120 | 32% | 42% | 50% |
+
+On Sunday, of two homes equally far on a weekday (30 to 90 minutes), the first arrival differs by over an hour in 15%. That matters to those who work in hospitals, care homes and bakeries, and to few others. **Not proposed now.** If the owner keeps "Last trip" after the trial, "First trip arrives 6:55" can come from the same code, for Saturday and Sunday only.
+
+**Limits.** The 20 goals are places in cities. Trips that started before 3:00 are left out.
+
+**Looked at and left alone:** taking turns, as animals on guard do, instead of meeting in the middle. The session on fair division has it.
+
+Programs: `measure/words/morning.c`, `first.c`.
