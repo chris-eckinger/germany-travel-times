@@ -16,7 +16,7 @@ int main(int count, char **arguments) {
             for (int at = 0; at < COLUMNS; at++) { scan(direction, counts[at], stations[at], seconds[at], 1); if (!round) { double begun = now_seconds(); sums[at] = profile_sum(); pairs += profile_pairs(); checking += now_seconds() - begun; } }
             double taken = now_seconds() - started - checking; if (taken < single) single = taken;
             started = now_seconds(); wide_scan(direction, counts, stations, seconds); taken = now_seconds() - started; if (taken < together) together = taken; row_bytes = heap_top - wide_start;
-            started = now_seconds(); for (int at = 0; at < COLUMNS; at++) { wide_column(at, direction, 0); if (!round) same &= profile_sum() == sums[at]; } taken = now_seconds() - started; if (taken < column_time) column_time = taken;
+            started = now_seconds(); for (int at = 0; at < COLUMNS; at++) { wide_column(at, direction); if (!round) same &= profile_sum() == sums[at]; } taken = now_seconds() - started; if (taken < column_time) column_time = taken;
         }
         for (int32_t station = 0; station < station_count; station++) rows += wide_states[station].count;
         printf("%-4s %d places: one by one %.2f s, together %.2f s (%.2f times as fast), taking the columns apart %.2f s; %.1fM pairs, %.1fM rows (%.0f MB); profiles %s\n", direction ? "from" : "to", COLUMNS, single, together, single / together, column_time, pairs / 1e6, rows / 1e6, row_bytes / 1048576.0, same && !out_of_memory ? "the same" : "DIFFERENT"); fflush(stdout);

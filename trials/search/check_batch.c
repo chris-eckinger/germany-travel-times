@@ -13,9 +13,9 @@ int main(int count, char **arguments) {
         for (int at = 0; at < COLUMNS; at++) { walk_straight(places[at]);
             scan(direction, counts[at], stations[at], seconds[at], 1); evaluate_tiles(tile_count, access_offsets, access_stations, access_seconds, direct_walk, 0, one);
             size_t used = 0; for (int32_t station = 0; station < station_count; station++) { kept_count[station] = (int32_t)station_states[station].count; if (kept_count[station]) memcpy(kept + used, pairs_of(&station_states[station]), 8 * (size_t)kept_count[station]); used += (size_t)kept_count[station]; }
-            wide_column(at, direction, 1); evaluate_tiles(tile_count, access_offsets, access_stations, access_seconds, direct_walk, 0, other);
+            wide_column(at, direction); evaluate_tiles(tile_count, access_offsets, access_stations, access_seconds, direct_walk, 0, other);
             long long differing = 0; for (size_t value = 0; value < 24 * (size_t)tile_count; value++) differing += one[value] != other[value];
-            wide_column(at, direction, 0); int32_t stations_differ = 0, shown = 0; used = 0;
+            wide_column(at, direction); int32_t stations_differ = 0, shown = 0; used = 0;
             for (int32_t station = 0; station < station_count; station++) { const Pair *a = kept + used, *b = pairs_of(&station_states[station]); int32_t na = kept_count[station], nb = (int32_t)station_states[station].count; used += (size_t)na;
                 if (na == nb && !memcmp(a, b, 8 * (size_t)na)) continue; stations_differ++;
                 if (shown++ < 1 && at == 0) { int32_t p = 0; while (p < na && p < nb && a[p].leave == b[p].leave && a[p].arrive == b[p].arrive) p++; printf("   station %d: %d and %d pairs, from pair %d on:", station, na, nb, p); for (int32_t q = p; q < p + 3; q++) { if (q < na) printf(" one %d/%d-%d", a[q].leave, arrival_of(a[q].arrive), taken_off(a[q].arrive)); if (q < nb) printf(" both %d/%d-%d", b[q].leave, arrival_of(b[q].arrive), taken_off(b[q].arrive)); } printf("\n"); } }

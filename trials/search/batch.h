@@ -181,16 +181,14 @@ static int32_t wide_scan(int32_t direction, const int32_t *counts, const int32_t
     profile_memory_start = release_floor = heap_top;       // the rows stay; the profiles of one place at a time lie behind them
     return out_of_memory ? -1 : 0;
 }
-// Puts one column into the engine's own profiles, as if scan() had been called for that place. today_only leaves out the pairs that no
-// question of the tile step reaches ("to the place": leaving tomorrow).
-static int32_t wide_column(int32_t column, int32_t direction, int32_t today_only) {
+// Puts one column into the engine's own profiles, as if scan() had been called for that place.
+static int32_t wide_column(int32_t column, int32_t direction) {
     scan_direction = direction; hourly_minutes_ready = 0; discard_profiles();
-    const int32_t latest = today_only && direction == DIRECTION_TO_PLACE ? DAY_SECONDS + CHANGE_UNIT_LIMIT * CHANGE_UNIT_SECONDS + 65536 * 2 : NEVER;
     for (int32_t at = 0; at < station_count; at++) {
         const WideState *wide = &wide_states[at]; if (!wide->count) continue;
         const Row *rows = rows_of(wide); int32_t count = 0, last = WIDE_NEVER << CHANGE_UNIT_BITS;
         Pair *pairs = take_memory(sizeof(Pair) * (size_t)(wide->count + 1)); if (!pairs) return -1;
-        for (uint32_t row = 0; row < wide->count; row++) { const int32_t arrive = rows[row].arrive[column]; pairs[count].leave = rows[row].leave; pairs[count].arrive = arrive; const int32_t is_new = arrive < last; last = is_new ? arrive : last; count += is_new & (rows[row].leave <= latest); }
+        for (uint32_t row = 0; row < wide->count; row++) { const int32_t arrive = rows[row].arrive[column]; pairs[count].leave = rows[row].leave; pairs[count].arrive = arrive; const int32_t is_new = arrive < last; last = is_new ? arrive : last; count += is_new; }
         StationState *state = &station_states[at]; state->count = (uint32_t)count; state->block = (uint32_t)(((size_t)pairs - block_base) >> 4);
         heap_top = (size_t)pairs + ((sizeof(Pair) * (size_t)count + 15) & ~(size_t)15);           // what was not needed goes back
     }

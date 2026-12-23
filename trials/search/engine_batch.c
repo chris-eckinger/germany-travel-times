@@ -10,7 +10,7 @@ EXPORT(scan_places) int32_t scan_places(int32_t direction, const int32_t *offset
     return wide_scan(direction, counts, station_lists, second_lists);
 }
 EXPORT(seed_places) void seed_places(const int32_t *offsets, const int32_t *stations, const int32_t *leave, const int32_t *arrival) { wide_seed_offsets = offsets; wide_seed_stations = stations; wide_seed_leave = leave; wide_seed_arrival = arrival; }
-EXPORT(take_place) int32_t take_place(int32_t place, int32_t direction) { return wide_column(place, direction, 1); }
+EXPORT(take_place) int32_t take_place(int32_t place, int32_t direction) { return wide_column(place, direction); }
 
 // One place with values known at some stations, as the regions design searches (its set_seeds and scan): the rival of scan_places with seed_places.
 EXPORT(scan_seeded) int32_t scan_seeded(int32_t direction, int32_t access_count, const int32_t *access_stations, const int32_t *access_seconds, int32_t seed_count, const int32_t *stations, const int32_t *leave, const int32_t *arrival) {
