@@ -4,7 +4,7 @@
 
 Reads the published files with their whole calendars (countries/<country>-sources.json); the built days hold one date only. "cleared": only sources marked cleared.
 Stops belong together when a vehicle links them or they lie within 1 km. Looked at is every group apart from the largest that another ordinary day links to the largest, or that has a vehicle on another ordinary day and none on
-ours. The lines that call there take the nearest such day, at most MOST_DAYS_AWAY days off: "line_days" in the source list. With --write they are put in
+ours. The lines that call there take as few such days as possible, the nearest first, at most MOST_DAYS_AWAY days off: "line_days" in the source list. With --write they are put in
 there; those of an earlier run are taken out first. prep/line_days.py says what the programs do with them: a line without a trip on our day takes all of
 that date; one that runs on our day keeps its trips and gets only those of that date that call at the place.
 Counted is only what calls at the place: on at least DAYS_A_WEEK days of an ordinary week, one of them Monday to Thursday, and on two such dates or more.
@@ -171,7 +171,7 @@ wider = {step: groups(ours | pairs) for step, pairs in other.items()}
 served = np.zeros(len(spot), bool)
 served[[stop for pair in ours for stop in pair]] = True
 take, rare, abroad, nothing = {}, [], 0, []       # take: line -> {date: stops of the places}
-moved = []
+moved, waiting = [], []
 for one in np.unique(group[numbers]):
     members = numbers[group[numbers] == one]
     if one == main:
@@ -206,12 +206,27 @@ for one in np.unique(group[numbers]):
     # the nearest day with a line that may be moved; without one, the nearest day of all is named
     chosen = fits or better
     step = min(chosen, key=lambda step: (chosen[step][0], abs(step), step))
-    for line in sorted(chosen[step][1]):
+    waiting.append((members, there, fits, reasons, {line: step for line in chosen[step][1]}, {line: {other for other in chosen if chosen[other][0] == chosen[step][0] and line in chosen[other][1]} for line in chosen[step][1]}))
+# As few dates as possible for each line, the nearest among equals: a boat that serves four places on three weekdays would otherwise sail three times as often
+for line in {line for entry in waiting if entry[2] for line in entry[4]}:
+    left = [entry for entry in waiting if entry[2] and line in entry[4]]
+    while left:
+        best = min({step for entry in left for step in entry[5][line]}, key=lambda step: (-sum(step in entry[5][line] for entry in left), abs(step), step))
+        for entry in left:
+            if best in entry[5][line]:
+                entry[4][line] = best
+        left = [entry for entry in left if best not in entry[5][line]]
+four_days = {name: {day_of(text) for value in {**listed["days"], **next(source for source in sources if source["name"] == name).get("days", {})}.values() for text in value.split("/")} for name in centre_of}
+for members, there, fits, reasons, step_of, _ in waiting:
+    empty = not any(days_at(line, there) & four_days[line[0]] for line in patterns)
+    for line, step in sorted(step_of.items()):
         day = centre_of[line[0]] + datetime.timedelta(step)
         week, against = reasons[line, step]
+        first = min(days_at(line, there))
         text = (f"  {spot[members[0], 0]:.4f},{spot[members[0], 1]:.4f} {names[members[0]]} ({len(members)} stops): {line[0]} {line_of[line]} ({line[1]}), {text_of(day)}, calls there "
                 + (" ".join("Mon Tue Wed Thu Fri Sat Sun".split()[more] for more in week) or "on no day of an ordinary week")
-                + ("; the line also runs on our day" if centre_of[line[0]] in days_at(line, set(numbers.tolist())) else "") + (f"; {named[line]}" if named.get(line) == "community bus" else ""))
+                + ("; the line also runs on our day" if centre_of[line[0]] in days_at(line, set(numbers.tolist())) else "") + (f"; {named[line]}" if named.get(line) == "community bus" else "")
+                + ("; NO TRIP THERE ON ANY OF OUR FOUR DAYS" if empty else "") + (f", THE LINE'S FIRST ONE IS ON {text_of(first)}: a season that begins later?" if first > max(four_days[line[0]]) else ""))
         if not fits:
             rare.append(text + "; " + ", ".join(against))
         else:
@@ -249,8 +264,8 @@ if options.write:
         for line, dates in sorted(take.items()):
             if line[0] != source["name"]:
                 continue
-            # a line without a trip on our day takes all of the nearest date; everything else is added for the stops of the place alone
-            whole = None if centre_of[line[0]] in days_at(line, set(numbers.tolist())) else min(dates, key=lambda day: (abs((day - centre_of[line[0]]).days), day))
+            # a line without a trip on our day takes all of the date for most stops; everything else is added for the stops of the place alone
+            whole = None if centre_of[line[0]] in days_at(line, set(numbers.tolist())) else min(dates, key=lambda day: (-len(dates[day]), abs((day - centre_of[line[0]]).days), day))
             what = [text_of(whole)] if whole else []
             what += [{"date": text_of(day), "stops": places_of(line[0], dates[day])} for day in sorted(dates) if day != whole]
             lines[line[1]] = what[0] if len(what) == 1 else what
