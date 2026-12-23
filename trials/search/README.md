@@ -91,6 +91,8 @@ Eight neighbouring tiles have 54 walks to stations but only 15 different station
 
 - **Station lists in ready form for the tile step** (rising, arrivals worked out, beaten pairs left out). Tried with the tile step of `claude/research-walks-tiles`, Germany, WebAssembly, middle of 5: village 0.46 to 0.40 s (to), 0.44 to 0.40 s (from); Berlin 1.05 to 0.69 s and 0.97 to 0.84 s, with overlapping spreads; values the same. Writing the lists costs 0.05 to 0.15 s, which eats up much of it, and they hold only 1 to 10% fewer pairs.
 
+- **Several places at once over the packed timetables** of `claude/storage-format`: not tried. That session compared its format inside the regions and found it 27 to 33% slower to search there, so the regions keep the sorted table that `places.h` reads.
+
 ## What the literature says
 
 Two readers went through the papers' relevant sections, not every page. "Abstract" marks what was only seen as an abstract. "One to one" means a single trip request.
@@ -119,6 +121,12 @@ Two readers went through the papers' relevant sections, not every page. "Abstrac
 - [Repeating patterns instead of single rides](https://doi.org/10.1145/2666310.2666405) (2014): exact; faster than Connection Scan for a week, 1.8 times slower for one day.
 - [Unlimited walking compared](https://arxiv.org/abs/2604.16149) (2026): Connection Scan is the fastest when only the travel time counts, one to one.
 - [Early pruning](https://arxiv.org/abs/2603.12592) (2026): no gain for Connection Scan, and it needs a goal.
+
+**Second search, 23 December 2026** (OpenAlex: by meaning in Chinese, Japanese and English, by keyword in Chinese, and the newest 25 of the 33 works since 2025 that cite the Connection Scan paper. The search in German failed twice at the server. Three papers were then read by a helper, the others only as abstracts.)
+- [Earliest and fastest paths](https://doi.org/10.1109/access.2026.3667711) (2026): the only new work on one place to everywhere; it claims up to 58 and 69 times. The published version could not be opened. The first version from 2024 was read: against a plain scan its large networks are 1.7 to 4.5 times as fast, the big factors come from small ones. It knows no change times and no footpaths, and gives only the shortest duration, not every departure. It saves by skipping rides, but pays about 160 to 250 ns for each ride it touches. Our scan inside a region takes roughly 30 ns per ride, and 17% of the rides in Germany are ever useful, so even the best case would be about even. Not built. **Open:** what the published version adds.
+- [Many starting points at once, made automatically](https://doi.org/10.1145/3810900.3810904) (2026): for general graphs. Confirms that taking the smaller arrival needs no note of which place is active, as long as "not reached" is a very large number. `places.h` already works that way.
+- [T-REX](https://doi.org/10.4230/lipics.esa.2026.9) (2026): one place to one place only; its savings need a destination.
+- The searches in Chinese and Japanese brought up the known papers and nothing new for this question.
 
 **Other points**
 - **Means over a time window:** [r5r](https://findingspress.org/article/21262-r5r-rapid-realistic-routing-on-multimodal-transport-networks-with-r-5-in-r) (2021) and [Owen and Murphy](https://jtlu.org/index.php/jtlu/article/view/1379/1460) (2019) sample departure minutes; regular steps of 5 to 15 minutes give systematic errors. The engine's mean over every second is already better than that.
