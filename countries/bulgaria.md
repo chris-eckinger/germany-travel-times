@@ -1,22 +1,12 @@
 # Bulgaria
 
-How the data of Bulgaria was put together, and what is missing. All addresses, licences and dates per file: `countries/sources/bulgaria.json`; the numbers of the finished build: `country-data/bulgaria/contents.json`. Sources read on 22 December 2026.
+How the data of Bulgaria was put together, and what is missing. All addresses, licences and dates per file: `countries/sources/bulgaria.json`. Sources read on 22 December 2026.
 
-**State (23 December 2026):** the cleared version is finished: timetable, change times, walks, tiles, and the link between Romania and Bulgaria. It is in `country-data/bulgaria/`, the link in `link-romania/`. Figures of the versions with uncleared files are not given in this repository.
+**State (23 December 2026):** a version from the sources marked "yes" below is finished, with the link between Romania and Bulgaria, but not published and not in this repository until the open question below is settled. No figures calculated from the timetable files are given here.
 
 What is clear, what waits and for whom: `countries/licence-question.md`.
 
-**Would the map be useful?** With cleared sources: all trains and seven cities from Monday to Friday, but without Sofia's city traffic. Inside Sofia it shows only how far one can walk. On Saturdays and Sundays only trains, Varna, Yambol and Aytos. The missing Sofia is the largest gap: the answer from Sofia's transport authority matters most.
-
-| | Cleared (in `country-data/bulgaria/`) |
-|---|---|
-| Trips Monday to Thursday / Friday / Saturday / Sunday | 9,790 / 9,790 / 2,635 / 2,636 |
-| of these trains | 577 / 577 / 558 / 562 |
-| Stations, of these with trains | 2,754, 659 |
-| Residents within 1 km of a stop, straight line | 32% |
-| Residents within 3 km of a railway station, straight line | 53% |
-
-All trains of the country are cleared.
+**Would the map be useful?** With the sources marked "yes": all trains and seven cities from Monday to Friday, but without Sofia's city traffic. Inside Sofia it shows only how far one can walk. On Saturdays and Sundays only trains, Varna, Yambol and Aytos. The missing Sofia is the largest gap: the answer from Sofia's transport authority matters most.
 
 ## Build
 
@@ -37,7 +27,7 @@ All trains of the country are cleared.
 
 ## Days
 
-- **Trains: 7, 8, 2 and 3 January 2027**, as in the other countries. The railway file ends about 20 January. 6 January is a public holiday, 7 and 8 January are not. No date from 21 December to 20 January misses more than 1% of the usual train calls at larger stations.
+- **Trains: 7, 8, 2 and 3 January 2027**, as in the other countries. The railway file ends about 20 January. 6 January is a public holiday, 7 and 8 January are not. No date from 21 December to 20 January misses many of the usual trains.
 - Sofia, both shuttles, Burgas, Samokov, Aytos: the same dates.
 - Plovdiv, Varna, Stara Zagora, Sliven, Dobrich, Kazanlak, Yambol: 22 December for Monday to Thursday and for Friday, 26 and 27 December for the weekend (Varna's Sunday 20 December, Yambol's weekend 2 and 3 January), because the files hold only about a week.
 - Files of the national access point that end with the year: 17 to 20 December; Blagoevgrad's Saturday 19 December, because its Saturdays in January are not normal ones.
@@ -46,7 +36,7 @@ All trains of the country are cleared.
 
 **Trains abroad:** the source has no station outside Bulgaria. Trains to Romania, Serbia, Greece and Turkey end at the border station. The Romanian file has the trains to Ruse and Vidin on the same four dates; they are joined (`countries/romania.md`, "Walks and the border to Bulgaria"). Build Romania first.
 
-**Platforms and change times:** the source names no platforms. From Wikipedia (Bulgarian and English, read on 22 December 2026) `platform_counts` in `countries.json` has Sofia with 13 platform tracks and Plovdiv with 11. Both still count as small, because large begins at 150 trains from Monday to Thursday and they have 143 and 138. No other station has more than 70.
+**Platforms and change times:** the source names no platforms. From Wikipedia (Bulgarian and English, read on 22 December 2026) `platform_counts` in `countries.json` has Sofia with 13 platform tracks and Plovdiv with 11. Both still count as small, because large begins at 150 trains from Monday to Thursday.
 
 ## Gaps by region
 

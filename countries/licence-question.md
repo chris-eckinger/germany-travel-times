@@ -3,7 +3,7 @@
 | | Clear, could be published | Waits for an answer |
 |---|---|---|
 | Romania | nothing yet: all trains, once the licence line at data.gov.ro has been read (`romania.md`, "Open question") | all city and country buses, trams and the Bucharest metro |
-| Bulgaria | all trains; Varna, Stara Zagora, Sliven, Kazanlak, Yambol, Aytos; two shuttles in Sofia | Plovdiv and Dobrich (origin of the stop positions, `bulgaria.md`, "Open question"); Sofia, Burgas, the files of the national access point |
+| Bulgaria | nothing before the answer of livetransport.eu (below); then all trains; Varna, Stara Zagora, Sliven, Kazanlak, Yambol, Aytos; two shuttles in Sofia | Plovdiv and Dobrich (origin of the stop positions, `bulgaria.md`, "Open question"); Sofia, Burgas, the files of the national access point |
 | Greece | Thessaloniki buses | trains, Athens metro and tram, Thessaloniki metro, ferries; a current file of the Athens buses |
 
 ## After an OK
@@ -15,6 +15,25 @@
 5. Checks: `countries_lost.py`, `countries_seams.py`, `countries_doubles.py`, `checks/site/country_check.js`.
 6. Credits in `countries/licences/<country>.txt` and `countries.json`, the sentence about what is missing, the numbers in `countries/<country>.md`.
 7. Hungary: join Romania to it, the only way to Germany.
+
+## Origin of the Bulgarian files: one question
+
+To contact@livetransport.eu (address from the files themselves). Not sent yet; check first that "free, non-commercial" is still true.
+
+> Subject: Where do the stops and timetables in your GTFS files come from?
+>
+> Hello,
+>
+> I am building a free, non-commercial website with a map that shows how far you can travel by public transport. I would like to use your GTFS files (trains and city buses) under CC BY 4.0, with livetransport.eu named as the source.
+>
+> Two short questions, so that I credit everyone correctly:
+>
+> 1. Where do the stop positions of Plovdiv and Dobrich come from? Many are almost the same as in OpenStreetMap. If they were taken from there, I would credit OpenStreetMap (ODbL) as well.
+> 2. Where do the timetables come from, and does CC BY 4.0 cover them too, also for commercial use?
+>
+> Thank you very much for publishing these files!
+
+If the stops do come from OpenStreetMap, they can be used as ODbL data and have to be credited as such, in `countries/licences/bulgaria.txt`, `countries.json` and the sources file.
 
 ## Terms that forbid it without consent: one text each
 
