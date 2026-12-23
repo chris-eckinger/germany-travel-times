@@ -2,7 +2,14 @@
 // the colours with their times, sources and address. It shows the places the way the map does, by number and name; nothing is hidden in the file.
 const FONT = (weight, size) => `${weight} ${size}px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`;
 // The map's own canvas, copied at the moment it has been drawn (its content is gone afterwards).
-const copyOfMap = (map) => new Promise((resolve) => { map.once("render", () => { const from = map.getCanvas(), to = document.createElement("canvas"); to.width = from.width; to.height = from.height; to.getContext("2d").drawImage(from, 0, 0); resolve(to); }); map.triggerRepaint(); });
+// Without the traced tiles of the visitor's places and of the chosen one.
+const MARKS = ["place-outlines", "selection-halo", "selection-line"];
+async function copyOfMap(map) {
+  const hidden = MARKS.filter((name) => map.getLayer(name) && map.getLayoutProperty(name, "visibility") !== "none");
+  for (const name of hidden) map.setLayoutProperty(name, "visibility", "none");
+  try { return await new Promise((resolve) => { map.once("render", () => { const from = map.getCanvas(), to = document.createElement("canvas"); to.width = from.width; to.height = from.height; to.getContext("2d").drawImage(from, 0, 0); resolve(to); }); map.triggerRepaint(); }); }
+  finally { for (const name of hidden) map.setLayoutProperty(name, "visibility", "visible"); }
+}
 function linesOf(context, text, width) {
   const lines = [""]; for (const word of text.split(" ")) { const longer = lines[lines.length - 1] ? lines[lines.length - 1] + " " + word : word; if (lines[lines.length - 1] && context.measureText(longer).width > width) lines.push(word); else lines[lines.length - 1] = longer; } return lines;
 }

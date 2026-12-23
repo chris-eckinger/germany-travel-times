@@ -577,7 +577,13 @@ As a film: [spread.gif](astro-physics/spread.gif) (put together from single pict
 
 **Where the comparison breaks down.** A chart is made for one trained reader, ours for friends who have never seen the page. So the picture must also say what the numbers mean, not only what is shown.
 
-**To decide.** The names are those the visitor sees in the list, so a home address is in the picture in full. The words beside the button say that names are included; leaving out house numbers would be a careful alternative.
+**Careful with addresses,** because a picture that was passed on cannot be taken back:
+
+- House numbers and coordinates are taken out of the names ("Kaiserdamm 12a" becomes "Kaiserdamm"). A name the visitor wrote stays, apart from a number at its end.
+- The traced tile of a place is left out, and the plate with the name stands in the middle of a field of about 2 km, not on the spot.
+- Closer in than zoom 10.5 no picture is made while a place is in view: there the quickest tiles alone would show where it is. Further out they still show the neighbourhood, to about a kilometre.
+
+**Credits** are in the picture: OpenStreetMap, OpenFreeMap, OpenMapTiles, the German timetable with its licence, and the address of the legal notice with the sources of all countries.
 
 ## What did not help
 
@@ -590,6 +596,8 @@ As a film: [spread.gif](astro-physics/spread.gif) (put together from single pict
 
 - **Weights that change across the map.** Gravitational-wave models split a wide range into parts with their own references, and gain up to four times shorter lists of references. Our 8 places with 8 or 16 control tiles: a separate set of weights around each control tile gave the same as one set for the whole view (within 0.3 points). Spreading the error left at the control tiles over their surroundings gave 0 to 0.3 points. With so few control tiles there is not enough to fit several sets.
 - **Cleverly chosen control tiles.** The same field picks its measuring points step by step, each where the ones before explain least. Tried with straight-line distances, with maps of other cities, and even with the true maps of the list: no better than tiles that are simply far apart (16 draws, mostly within 1 point, the clever ones up to 2.5 points worse). Random tiles do nearly as well too, except from 14 countries (95.0 against 96.4%). Keep "far apart".
+
+- **Threads of the cosmic web** as a picture of which corridors carry a region. Not tried here: "Nerve bundles" (`ideas/medical-imaging.md`, 5g) does it already, with the real trips.
 
 ## Not tried
 

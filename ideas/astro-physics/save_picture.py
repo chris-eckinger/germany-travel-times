@@ -14,18 +14,25 @@ change("main.js", "function switchesChanged() {", '''// Trial "picture": a butto
 function renderPictureButton() {
   let row = element("pictureRow");
   if (!row) {
-    row = document.createElement("div"); row.id = "pictureRow"; row.style.marginTop = "8px"; row.innerHTML = '<button type="button" id="pictureButton" class="quiet">Save as picture</button> <span class="note">with the names of your places</span> <div id="pictureNote" class="note" role="status"></div>';
+    row = document.createElement("div"); row.id = "pictureRow"; row.style.marginTop = "8px"; row.innerHTML = '<button type="button" id="pictureButton" class="quiet">Save as picture</button> <span class="note">with the names of your places, without house numbers</span> <div id="pictureNote" class="note" role="status"></div>';
     element("showSection").append(row); element("pictureButton").onclick = savePicture;
   }
   row.hidden = trial.choices.picture !== "on" || !state.places.length;
 }
+// A picture that was passed on cannot be taken back: no house numbers and no coordinates in it, and no exact spot (plates stand in the middle of a
+// field of about 2 km, the traced tile is left out, and close in no picture is made while a place is in view).
+const nameToShare = (name) => { const short = name.replace(/^\\d+\\s?[a-z]?,?\\s+(?=\\D)/i, "").replace(/(\\p{L}[^,]*?)\\s+\\d+\\s?[a-z]?(\\s?[-\\u2013\\/+]\\s?\\d+\\s?[a-z]?)*(?=\\s*(,|$))/giu, "$1").trim(); return !short || /\\u00b0/.test(short) ? "a chosen point" : short; };
+const spotToShare = (tile) => { const [latitude, longitude] = tiles.point(tile).map((degrees) => degrees / 1e7); return { latitude: (Math.floor(latitude / 0.02) + 0.5) * 0.02, longitude: (Math.floor(longitude / 0.03) + 0.5) * 0.03 }; };
+const PICTURE_ZOOM = 10.5;
 async function savePicture() {
   const note = element("pictureNote"), button = element("pictureButton"); note.textContent = "";
   if (!hasValues() || !regionMap.state.isDone || countedJobs.length < wantedJobs().length) { note.textContent = "Still calculating. Try again when the map is finished."; return; }
   if (isComparing()) { note.textContent = "End the comparison first."; return; }
+  const { map } = mapView, view = map.getBounds();
+  if (map.getZoom() > PICTURE_ZOOM && state.places.some((place) => { const [latitude, longitude] = tiles.point(place.tile); return view.contains([longitude / 1e7, latitude / 1e7]); })) { note.textContent = "Zoom out a little first: this close, the picture would show where your place is."; return; }
   button.disabled = true;
   try {
-    const { makePicture, handOver } = await import("./picture.js"), names = state.places.map((place, number) => place.name || "Place " + (number + 1)), last = names[names.length - 1];
+    const { makePicture, handOver } = await import("./picture.js"), names = state.places.map((place, number) => (place.name ? nameToShare(place.name) : "Place " + (number + 1))), last = names[names.length - 1];
     const who = names.length === 1 ? last : names.length <= 4 ? names.slice(0, -1).join(", ") + " and " + last : names.length + " places";
     const title = (longestShown() ? "Longest trip " : "How long ") + (state.direction === "to" ? "to " : "from ") + who, day = KINDS_OF_DAY.find((kind) => kind.key === state.kindOfDay).label;
     const hours = state.activeDaypart < 0 ? (nightIsApart() ? "average over the day, except nights" : "average over all hours") : "average: " + state.dayparts[state.activeDaypart].name;
@@ -34,8 +41,8 @@ async function savePicture() {
     if (longestShown()) lines.push("Each tile shows the time of whoever travels longest.");
     if (filterInForce()) lines.push("Only tiles within " + timeText(filterInForce()) + ".");
     const ranges = [...COLOUR_RANGES, { label: settings.noConnectionLabel, borders: [], colours: [NO_CONNECTION_COLOUR] }], made = new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
-    const blob = await makePicture({ map: mapView.map, places: state.places.map((place, number) => ({ latitude: tiles.point(place.tile)[0] / 1e7, longitude: tiles.point(place.tile)[1] / 1e7, name: names[number] })), title, lines, ranges,
-      credits: ["Estimates from published timetables; made on " + made + " with " + location.host + location.pathname, "\\u00a9 OpenStreetMap contributors \\u00b7 OpenFreeMap \\u00a9 OpenMapTiles \\u00b7 timetables: see the address above"] });
+    const blob = await makePicture({ map: mapView.map, places: state.places.map((place, number) => ({ ...spotToShare(place.tile), name: names[number] })), title, lines, ranges,
+      credits: ["Estimates from published timetables; made on " + made + " with " + location.host + location.pathname, "Map \u00a9 OpenStreetMap contributors, OpenFreeMap \u00a9 OpenMapTiles. Timetables: for Germany DELFI e.V. via gtfs.de (CC BY 4.0), changed for this map. Sources of all countries: " + new URL("legal-notice.html", location.href).href.replace(/^https?:\\/\\//, "")] });
     await handOver(blob, "travel-times.png");
   } catch (error) { note.textContent = "That did not work here. A screenshot does it too."; } finally { button.disabled = false; }
 }
