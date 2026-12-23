@@ -1,11 +1,13 @@
 # Ideas from genetics and web search
 
-Working note, 23 December 2026. `SPEC.md` ranks above it. Nothing here is on the page. Programs: `trials/quick-list/`.
+Working note, 23 December 2026. `SPEC.md` ranks above it. Nothing here is on the page. Programs: `trials/quick-list/` and `trials/useless-walks/`.
 
 **In short**
 - **A changed weight in about 0.13 s instead of a new calculation** (idea 1). Finished picture + a quick estimate of the difference: 99.6 to 99.9% of the tiles in the right colour, for all 17 countries at once, 49 places, 56 MB kept.
 - **A first complete picture of a list without working out the tiles for every place** (idea 2): 92 to 98% in the right colour for most lists, the best meeting tile exactly right in 13 of 14 trials.
 - **Which tile is the best can be proven** by working out 16 to 256 tiles exactly instead of 1.6 million (idea 3). Only needed if the ranking of best places is wanted.
+- **A fifth of the walks from tiles to stations can never be of use** (idea 5) and can be left out before the files are made: 19% in Germany, 23% in the 17 countries. That makes the walk part of the tile files about 16% smaller, with the same results.
+- **Which blocks to make exact first** (idea 6): after half of the blocks 11 to 18% of the wrong colours are left instead of 70 to 79% when starting in the middle.
 - Several ideas failed, among them the ones that looked most obvious. They are listed below.
 
 Measured on Germany (1.62 million tiles, 246,884 stations), Monday-Thursday unless noted, mean of the hours 6 to 22, all places weighted alike unless noted. "Right colour": the same of the page's 15 fields as the exact value; tiles with 10 hours and more are left out. Each figure is one run on a shared 4-core machine. Times "in WebAssembly" were taken in Node, not in the page or on a phone.
@@ -88,6 +90,39 @@ The best tile was exactly right in all of these quick pictures. The finished pic
 
 Google's result page loads the first two results in advance. Here: when the address search shows its suggestions, the first one can already be searched. With the regions the surroundings are ready 0.15 s and all countries 1.2 s after the start (figures of the timetables session, without tiles). Whoever takes a second to tap would find the colours waiting. **Only thought through, not tried.** Breaks down on phones with little battery, and if a wrong guess holds up the right one; it must be possible to break off. In Google's own test the gain was small (67 ms), because there only the loading was saved, not a calculation.
 
+## Idea 5: leave out walks that provably never win (web search; a literal method)
+
+**Principle.** Search engines throw entries out of their index beforehand. Most do it by a rule of thumb; a few prove that the answers stay the same.
+
+**Here.** A tile lists all stops within 800 m and some beyond. A walk to stop B is useless if every trip that can be boarded there can be had at another listed stop of the tile without leaving the door earlier, and the same for every trip that sets down at B, on all four kinds of day. The other stop may lie before B on the trip, or behind it if every stop in between is reached on foot no later than by the trip. B's footpaths count as well. An earlier trial of another session looked at footpaths only and found 15 useless walks; the timetable is what makes the difference.
+
+| | Walks | Stay | Time to find out, 4 cores |
+|---|---|---|---|
+| Germany | 10,832,222 | 8,760,625 (80.9%) | 7 s |
+| 17 countries | 27,407,519 | 21,034,456 (76.7%) | 6 to 12 s |
+
+- **Same results?** The rule is exact; the engine is not in two places. It can lose a first boarding (found by the session for a faster search), and it knows only the straight walk to the place, which can be reckoned longer than the walk by a shared station. With both taken away, **0 of 1,554 million values differ** (Germany, 10 random places, to and from, Monday-Thursday and Saturday). With the engine as it is, 18 of 777 million values differ, each by a minute (the same places, Monday-Thursday). In an earlier run with 12 places and all kinds of day it was 90 of 1,865 million, at most 4 minutes; 17 countries, 4 places: 4 of 885 million, a minute each. No value ever became quicker.
+- **Gain:** the walks of the tiles in the coding of the always-on prototype get 16.4% smaller (every sixth stretch of Germany). The step to the tiles was about 10% shorter in most runs, but the machine was too busy for a firm figure.
+- **Where it breaks down.** It holds only for exactly the timetables it was worked out from, so it belongs into the step that builds the files, after all countries and sets are joined, and must be redone with each timetable. If a visitor leaves out kinds of vehicle or countries, a dropped walk may be missing. Not tried: the longer walks chosen by line that are planned (more overlap, so probably more to drop), and the page.
+- **The same for walks between stops** drops only 8 to 10% and needs one list per direction. 0 of 311 million values differed. No gain in time could be shown. Not worth it for now.
+
+## Idea 6: make exact first what is probably in the wrong colour (web search and games; a literal method)
+
+**Principle.** Look closely first where the cheap answer is least certain. The session for ideas from games and film proposed the rule and tried it on one place (`claude/ideas-games-film`).
+
+**Here.** The quick picture of idea 2 is there; the tiles become exact in blocks of 128. The doubt about a tile is exp(-minutes to the next colour border / expected error), the doubt about a block is the mean of its tiles. The expected error of a block is seen from 4 of its tiles worked out exactly (3% of the tiles).
+
+| Wrong colours left after a quarter / half / three quarters of the blocks (49 places) | Middle first | Doubt, error taken as 2 min | Doubt, error from 4 exact tiles | Best possible |
+|---|---|---|---|---|
+| Berlin, 60 km around, from | 89/79/35% | 67/28/5% | **36/18/3%** | 26/5/0% |
+| Berlin, to | 90/77/36% | 65/23/2% | **39/16/3%** | 27/7/0% |
+| Hamburg, from | 95/70/39% | 65/34/12% | **33/12/3%** | 22/4/0% |
+| Hamburg, to | 88/73/42% | 47/15/1% | **38/11/1%** | 26/5/0% |
+
+With 8 instead of 49 places and around Munich, Magdeburg, Frankfurt and Rostock it looks alike; Frankfurt is the hardest (23 to 27% left after half).
+
+**Where it breaks down.** The 4 tiles per block must be worked out for every place of the list first, and scattered tiles cost more than whole blocks; that time is not in the table. Without them the rule costs next to nothing and is already far better than the middle first. Order worked out on real values, not in the page. What is on the screen should still come before everything else.
+
 ## Tried and dropped
 
 | Idea | Outcome |
@@ -99,7 +134,22 @@ Google's result page loads the first two results in advance. Here: when the addr
 | A new timetable as a difference to the last one | Not measurable yet: the only two versions in the history were made from the same dates (0.3% new trips). At most 11 MB per release to save. |
 | Similar trips found by short common pieces (stop, next stop, minute) without comparing all pairs | Works: 1.3 to 1.5 s for 1.65 million trips. But little is left to find: 323 exact copies in all 17 countries (0.02% of the rides). 105 pairs of alike trains between the Norwegian file and those of Denmark (94) and Germany (11), for example Berlin-Malmö; Norway was not joined with them in this state. List for all four kinds of day, with 1 to 5 more shared with Sweden: `trials/quick-list/norway_shared_trains.csv`. Copies do not change a travel time. |
 | Groups of places that use the same stops, one sum per group | 4 groups instead of 1 for 49 places: 4.6 instead of 5.7% wrong. Not worth it. |
+| Predict a walk's seconds from the distance to the station and from the errors of near tiles, keep only the rest (sequence compression) | The seconds are 70% of the walk data. 9.8 instead of 11.0 bits per walk with today's coding, 9.4 with an arithmetic coder: about 7 to 10% off the walk data, for more work in the reader. Real paths wind too much. Possible, but idea 5 gives more for nothing. |
+| Live weights for single parts of the day from a short description of the day's curve (vector compression) | Mean + 4 numbers per station instead of 24. "8 of 49 count double", mornings, evenings, nights: 0.2 to 0.8% of the tiles in another colour, against 0.4 to 1.2% with the mean alone and 0.7 to 2.3% with the old picture left as it is. All 24 numbers: 0.1 to 0.3%. Works, but the gain over the mean alone is small. |
 | Station sums as the form for ready-made lists | 3.4 to 3.7 MB, no smaller than today's files, which already keep values by station. |
+
+## Map of the reading (second round, goes on)
+
+| Branch | State | What it gave |
+|---|---|---|
+| Web search: throwing index entries out beforehand | read: the 2001 and 2007 classics (abstracts), a comparison of 2026 (parts) | Idea 5. The comparison says why it helps everywhere: such work waits for memory, not for arithmetic |
+| Web search: order of work, bounds, stopping early | read in round one; two works of 2024 to 2026 (parts) | Ideas 3 and 6. The newest exact index wins by keeping fixed blocks small enough for the fastest memory; our 128-tile blocks do the same already |
+| Web search: compressing lists and graphs | begun: survey of 2020, copying from similar lists (2026), short lists (2026), all in parts | Lists copied from similar lists, reordered numbers. Stations are only 25% of our walk data, so little to gain; the seconds do not copy |
+| Web search: short codes for vectors | begun: overview of titles, abstracts | The day's curve in 5 numbers (table above) |
+| Genetics: indexes of many genomes, trees of similar data, sketches | begun: titles and abstracts | nothing yet |
+| Genetics: filling in what was not measured, placing in a tree | open | |
+| Web search: caching, suggestions while typing, learned and tiered indexes, freshness | open | |
+| Works in Chinese and other languages | open | |
 
 ## Sources
 
@@ -116,6 +166,13 @@ Google's result page loads the first two results in advance. Here: when the addr
 | [minimap2](https://arxiv.org/abs/1708.01492) (2018) | excerpts | Short common pieces first, then chains of them |
 | [Cascade ranking](https://arxiv.org/abs/1706.02093) (2017, China) | excerpts | Cheap stage, then exact stage |
 | Chrome team: [How Google Search uses speculation rules](https://developer.chrome.com/blog/search-speculation-rules) | excerpts | Loading in advance, with measured gain |
+| [Pruning policies for two-tiered inverted index with correctness guarantee](https://doi.org/10.1145/1277741.1277776) (2007) | abstract | A thinned index whose answers are proven to be the same (idea 5) |
+| [Static index pruning for information retrieval systems](https://doi.org/10.1145/383952.383958) (2001) | abstract | Beginning of the field: entries that hardly matter are dropped, not exact |
+| [Static pruning across sparse retrieval regimes](https://arxiv.org/abs/2608.16309) (2026, China) | abstract and parts | Thinner lists help in every engine, because memory is the limit |
+| [The abc index](https://arxiv.org/abs/2611.28555) (2026) | parts on layout, bounds and order | Fixed blocks in the fastest memory; exact need not be slower |
+| [Compact and efficient indexes for learned sparse retrieval](https://arxiv.org/abs/2610.12300) (2026) | parts on compression | Packing short lists in groups of 8, numbers reordered so that what occurs together lies together |
+| [Techniques for inverted index compression](https://arxiv.org/abs/1908.10598) (2020) | parts on whole indexes | Overview; one made-up reference list per group of lists |
+| [Copy, predict, code the rest](https://arxiv.org/abs/2605.21510) (2026) | abstract, introduction, background | Copy from a similar list, predict, keep only the surprise |
 
 No work was found that adds up timetable results at the stations before going to the tiles; only a few searches in English and Chinese were made.
 
@@ -130,3 +187,12 @@ clang --target=wasm32 -O3 -nostdlib -ffreestanding -fno-builtin -msimd128 -mbulk
 node trials/quick-list/bench_weights.mjs <inputs> engine_quick.wasm 49
 ```
 `station_sums.c` holds all functions: `add_station_sums` after each search, `quick_tiles` once per list (24 hours), `weigh_stations` and `quick_values` for a changed weight. The table of idea 1 was worked out in Python with the same formula; `check_quick.c` covers ideas 2 and 3.
+
+`trials/useless-walks/`: `useless_walks.cpp` writes one byte per walk (1 = keep), `check.c` compares all values.
+```
+g++ -O3 -march=native -fopenmp -o useless_walks trials/useless-walks/useless_walks.cpp
+./useless_walks <inputs> keep.u8 weekday friday saturday sunday
+clang -O3 -msse4.1 -Wno-psabi -Iengine -I<folder of inputs.h> -o check trials/useless-walks/check.c -lm
+SAME_CHANGE=120 WALK_ON=1 ./check <inputs> 0 1 keep.u8 948708,1173927
+```
+`trials/quick-list/block_order.py` works out the table of idea 6 from two files with the quick and the exact values.
