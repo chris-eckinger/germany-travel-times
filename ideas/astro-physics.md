@@ -32,6 +32,7 @@ Written on 23 December 2026 for the travel-time map. All trials: Germany, a week
 | **26. Which limit is in the way?** | Leaving out one cut at a time | **Works on numbers, no trial.** When nobody's limits fit together: whose half hour helps. The shortest limit is the right guess in only 55 to 64% |
 | **27. The rhythm of a connection** | Folding the light of a star | **Works, trial ready.** The card says "every hour at :43" or "no fixed minutes"; idea of the music session, now built |
 | **28. "Quickest place"** | Basins of galaxies: where does everything flow? | **Works, trial ready.** Third position of a switch that exists; for airports, offices, clinics |
+| **29. Missing town buses** | Every survey has a map of how deep was looked | **Works, trial ready.** The warning only in the towns concerned; shorter card everywhere else |
 | 6. How firm is the best place? | Look-elsewhere effect | Firm for 4 and more places, shaky for two |
 | 7. Stop where all is settled | Particle triggers | True but no gain yet: a third of the rides can change nothing, skipping them saved no measurable time |
 | 8. Tolerance that grows with distance | Tree codes (Barnes-Hut) | Failed: 7% fewer pairs, no time gained |
@@ -896,6 +897,26 @@ So yes: much firmer than in the sky. Only a narrow strip between two basins chan
 
 **Related:** `ideas/between-cities.md` (branch `claude/ideas-genetics-search`) asks the same for fixed big cities, as a picture; here it is the visitor's own places.
 
+## 29. Missing town buses: say it where they are missing
+
+![Koblenz today and in the trial; Delmenhorst; Valenciennes](astro-physics/gaps_near.jpg)
+
+**In the sky.** Every large survey comes with a second map: how deep was looked at each point ([Rykoff and others 2015](https://arxiv.org/abs/1509.00870), read in main parts). An empty spot then means either "nothing there" or "not looked closely", and the reader can tell which.
+
+**Here.** Every card in Germany says "Town buses are missing in some towns, for example Delmenhorst", in Koblenz too, where that is of no use. Whoever reads it ten times no longer reads it in Delmenhorst. In the trial (`#trials=1&gaps=near`) the card says it only where it is true: "**The town buses of Delmenhorst are missing on this map.** Real trips can be quicker." It also says so on every tile when one of the visitor's own places lies in such a town, because then every time starts there.
+
+**Not my discovery.** The session for medical imaging came to the same from the atlases of birds and plants (`ideas/species-counting.md`, section 2b, branch `claude/ideas-medical-imaging`): a small checked list of towns, only confirmed ones. It was not built. This is it.
+
+**The list:** 31 towns in Germany (1), France (8), Great Britain (3), Latvia (8) and Slovenia (11), all of them named already by the page or by the notes of the country. For countries where more than towns is missing (Spain, Slovakia and others) the sentence of today stays.
+
+**Checked.** Phone and laptop size, seven spots: Koblenz and Strasbourg silent; Delmenhorst and Valenciennes speak; Zaragoza keeps Spain's sentence; with Delmenhorst as a place, Oldenburg and Hamburg speak too. No script errors. Not on a real phone.
+
+**Where it breaks down.**
+- **Silence is not a promise.** The sentence of today says "in some towns, for example", so there are more than the list names. In a town that nobody has checked the card would now say nothing. The list "Countries" keeps the general sentence. The more towns are checked, the better the trade.
+- Middle and radius (4 to 10 km) were set by hand from the middle of the town, not from the area of the bus company.
+- Leeds has too many buses, not too few; that is not in the trial.
+- The list has to be kept: a town goes when its timetable comes in.
+
 ## What did not help
 
 - **Stop where all is settled.** A particle detector throws an event away as soon as nothing more can come of it. Here a ride can change nothing once its passengers already have the latest departure that counts. That is true for 36, 28 and 37% of the rides (3 places), and for 9 of 10 rides after 38 hours. A one-line check gave the same values but no measurable gain in time. A gain would need whole regions that stop at once. Not built.
@@ -932,6 +953,7 @@ So yes: much firmer than in the sky. Only a narrow strip between two basins chan
 | [Aftab and others 2025, sky survey in hydrogen light](https://arxiv.org/abs/2510.22900) | In part | Principle for idea 24 |
 | [Celestron, help page on the Sky Tour button](https://www.celestron.com/blogs/knowledgebase/why-is-the-sky-tour-button-on-my-hand-control-not-working-when-i-want-to-see-best-of-tonight) | Search result only | Principle for idea 25 |
 | [Hance and Robles 2025, learning selection cuts](https://arxiv.org/abs/2502.08615) | Main parts | Background for idea 26 |
+| [Rykoff and others 2015, maps of depth](https://arxiv.org/abs/1509.00870) | Main parts | Idea 29 |
 | [Valade and others 2024, basins of attraction](https://arxiv.org/abs/2409.17261) | Read | Idea 28 |
 | [Nederlander and others 2026, moving through sky images](https://arxiv.org/abs/2603.17337) | Read | Nothing new: zoom without jumps, keep the surroundings in view; no study with users |
 | [Stellingwerf 1978, finding periods](https://doi.org/10.1086/156444) | Summary | Principle for idea 27 |
@@ -1027,6 +1049,7 @@ The programs are in `ideas/astro-physics/`. They need the Germany inputs that `t
 | `colour_band.py` | Idea 24: the trial, `#trials=1&band=on`; after `spread_play.py`, before `blink.py` |
 | `surprise.py` | Idea 25: the trial, `#trials=1&surprise=on`; needs `summit_minutes.py` before it |
 | `which_limit.py`, `which_limit_example.py` | Idea 26: whose limit to loosen, test and example; need the times of `run.c` |
+| `gaps_near.py` | Idea 29: the trial, `#trials=1&gaps=near`, before `blink.py` |
 | `quickest_place.py`, `quickest_place_check.js`, `whose.py` | Idea 28: the trial, `#trials=1&nearest=on`, after the others and before `blink.py`; the check; the table |
 | `rhythm.py`, `rhythm_check.js` | Idea 27: the trial, `#trials=1&rhythm=on`, before `blink.py`; the check against the page's averages needs two lines more in main.js (`lastJourneys`, `lastHours`) |
 | `blink.py`, `blink_check.js` | Idea 20: the trial, `#trials=1&blink=on`; goes in last |
