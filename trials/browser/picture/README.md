@@ -2,7 +2,7 @@
 
 On a return visit the joined page finds its searches in the browser, but the tiles stay grey until the values are worked out from them. The colours alone are one small number per tile. `keptpicture.js` keeps those of the last finished view and the map paints them until the values are there.
 
-**Where it goes** (made for 2b5a44c of the tiles branch): `keptpicture.js` into `web/`, `kept_picture_check.js` into `checks/site/`, then `git apply trials/browser/picture/hook.patch`. The patch touches:
+**Where it goes** (made for 2b5a44c of the tiles branch, checked again on 0eefa60; the figures below are from 2b5a44c): `keptpicture.js` into `web/`, `kept_picture_check.js` into `checks/site/`, then `git apply trials/browser/picture/hook.patch`. The patch touches:
 
 - `web/tileworker.js`: a message `findPicture`. A worker has to read the picture: on the page's own thread every step of the storage waited for the painting, and the picture came too late to be of use.
 - `web/regionmap.js`: asks for it at the start; `paint()` takes the colours of the picture for a chunk whose values are not complete; it is kept 1.5 seconds after everything in view is there; `clearKept()` forgets it; `usageOfKept()` does not count it as a place.

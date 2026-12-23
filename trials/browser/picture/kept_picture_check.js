@@ -4,7 +4,8 @@
 // the map meanwhile can only be the picture, and compares it with the colours of the values afterwards.
 const fs = require("fs"), os = require("os"), path = require("path"), playwright = require("playwright"), { serve, address } = require("./serve.js");
 const engine = process.argv[2] || "chromium", root = path.join(__dirname, "../.."), web = path.join(root, "web"), docs = path.join(root, "docs"), trial = path.join(docs, "trial"), folder = fs.mkdtempSync(path.join(os.tmpdir(), "kept-picture-"));
-const link = (from, name) => { const to = path.join(folder, name); fs.rmSync(to, { force: true, recursive: true }); fs.symlinkSync(path.join(from, name), to); };
+// The trial's folder of regions has the mark of its data in its name.
+const link = (from, name) => { const to = path.join(folder, name.startsWith("regions-") ? "regions" : name); fs.rmSync(to, { force: true, recursive: true }); fs.symlinkSync(path.join(from, name), to); };
 for (const name of fs.readdirSync(docs)) link(docs, name);
 for (const name of fs.readdirSync(trial)) if (!/\.(js|html|css)$/.test(name)) link(trial, name);
 for (const name of fs.readdirSync(web)) link(web, name);
