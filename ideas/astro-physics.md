@@ -35,6 +35,7 @@ Written on 23 December 2026 for the travel-time map. All trials: Germany, a week
 | **29. Missing town buses** | Every survey has a map of how deep was looked | **Works, trial ready.** The warning only in the towns concerned; shorter card everywhere else |
 | **30. Quicker for everybody?** | A twin of the Sun is like it in every value, not on average | **Works, trial ready.** Comparing with "here" for several places: grey where the average hides that somebody loses over 10 minutes |
 | **31. As many back as there** | Missing energy: what flies off to one side must be balanced on the other | **Works as a check** of a new timetable, 20 seconds for Germany. 17 countries are nearly clean; one known fault found again, two new questions (Zarrentin on Sundays, Lithuania) |
+| **32. Where is "London End"?** | Finding a faint star from a bright one | **Works, trial ready.** The card names a known town: "27 km south-east of Coventry". In Great Britain 39% of the stops share their name with a stop far away |
 | 6. How firm is the best place? | Look-elsewhere effect | Firm for 4 and more places, shaky for two |
 | 7. Stop where all is settled | Particle triggers | True but no gain yet: a third of the rides can change nothing, skipping them saved no measurable time |
 | 8. Tolerance that grows with distance | Tree codes (Barnes-Hut) | Failed: 7% fewer pairs, no time gained |
@@ -989,6 +990,35 @@ A tile where nobody loses at all existed in 97 to 100% of the cases. Where "here
 
 **Kind:** method, a check for whoever builds the timetables. Nobody visiting the page sees it.
 
+## 32. Where is "London End"? A known town on the card
+
+![The card of a tile near Priors Hardwick: today and in the trial](astro-physics/star_hop.jpg)
+
+**In the sky.** Amateur astronomers find a faint object by starting at a bright star and going a known distance in a known direction ("star hopping", general knowledge of the hobby; no paper read).
+
+**Here.** A tapped tile is called after its nearest stop. Abroad that often says nothing: the tile in the picture is "Near London End", which is not in London but 27 km from Coventry. How many stops share their name with a stop more than 10 km away (`ambiguous_names.py`, stops with rides from Monday to Thursday):
+
+| | Ambiguous | The commonest |
+|---|---|---|
+| Great Britain | 39% | Post Office (814 stops), Church (489), Primary School (441) |
+| Estonia | 31% | Liiva (22) |
+| France | 28% | Mairie (1,017), Bourg (689), Centre (536) |
+| Norway | 24% | Haugen (50) |
+| Latvia 22, Lithuania 18, Sweden 15, Ireland 13, Finland 11% | | Skola, Mokykla, Fridhem, Main Street, Koivula |
+| Czechia 3, Germany and Slovakia 1, Belgium, Denmark, Luxembourg, Netherlands, Slovenia under 0.5% | | |
+
+**Trial** (`#trials=1&where=on`). A quiet line under the name: "27 km south-east of Coventry", "11 km south-west of Dijon", "in or near Berlin". A city within 40 km goes first, because more people know it; else the nearest town; beyond 100 km the line is left out. The names come from the background map (OpenStreetMap, credited on the page already). The file has 658 cities and 5,319 towns, 56 KB packed, and is loaded at the first tap only.
+
+**Checked** on a simulated phone: 12 tiles in 5 countries, the line is there each time; I recalculated distance and direction for one of them. Also together with the other trials.
+
+**Limits**
+- The name stays "London End" when the tile becomes a place, in "quicker than London End" and in a shared link. The same line could help there; not built.
+- Straight-line distance from the middle of the town, not a travel time. "8 km south" can still be a suburb.
+- The towns come from the map squares fetched for idea 16, so a few remote ones may be missing.
+- One more line on a card that is already long in Great Britain.
+
+**Kind:** inspiration; a small repair for every country but a few.
+
 ## What did not help
 
 - **Stop where all is settled.** A particle detector throws an event away as soon as nothing more can come of it. Here a ride can change nothing once its passengers already have the latest departure that counts. That is true for 36, 28 and 37% of the rides (3 places), and for 9 of 10 rides after 38 hours. A one-line check gave the same values but no measurable gain in time. A gain would need whole regions that stop at once. Not built.
@@ -1133,6 +1163,7 @@ The programs are in `ideas/astro-physics/`. They need the Germany inputs that `t
 | `yardstick.py` | Comparison with known towns; reads lists of towns written by the page |
 | `jets.py` | Places of a long list bundled by the jet rule; reads `docs/lists.json` and a table of times |
 | `there_and_back.py` | Idea 31: `python3 -I there_and_back.py <folder>` with `stations.bin`, `weekday.bin` and so on (the files `service-day-*.bin` of `country-data/<country>/built`) and the matching `weekday.tsv.gz` (`trip-facts-*`) |
+| `star_hop.py`, `towns.py`, `towns.json`, `ambiguous_names.py` | Idea 32: the trial, `#trials=1&where=on`, after `for_everybody.py` and before `blink.py`, with `towns.json` copied into the page folder; the list of towns; how many names say nothing |
 | `quickest_place.py`, `quickest_place_check.js`, `whose.py` | Idea 28: the trial, `#trials=1&nearest=on`, after the others and before `blink.py`; the check; the table |
 | `rhythm.py`, `rhythm_check.js` | Idea 27: the trial, `#trials=1&rhythm=on`, before `blink.py`; the check against the page's averages needs two lines more in main.js (`lastJourneys`, `lastHours`) |
 | `blink.py`, `blink_check.js` | Idea 20: the trial, `#trials=1&blink=on`; goes in last |
