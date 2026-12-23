@@ -111,12 +111,17 @@ All machines need the same commit; nothing in `docs/` may change until the end.
 Together 50 minutes by these figures, with handing over about 75. Where only few countries changed, `update_table.sh` of the regions session is meant to shorten step 2.
 
 **A set whose trips cross regions (FlixBus):** not built yet. A second file of the shared table would not keep it apart: half of every crossing ride lies in the region files (`put(reg, ...)` in `build.cpp`). So it goes in as one more country without tiles: stations, four days,
+**FlixBus in files of its own (plan of 23 December, not built; ODbL):** cut and marks are made with FlixBus as one more country, but `build.cpp` writes its rides, region part and shared part alike, into one side file with a section for each region and one for the shared table. The four days are about 80 KB on the branch.
+The engine already sorts the rides of several files into one table when it loads (`joined_table`); it lacks a way to add rides that use the station numbers of the file before them. After loading it is one ordinary region, so a search takes several places at once as today, unlike with an additional set that brings regions of its own.
 and a link with each country (station pairs, walks). The shared table and the search then carry it as they are. Its rides then lie in the same files as those of the countries.
 
 **Licences: the walks lie in files of their own** (`split_walks.mjs`, last step of `prepare.sh`; since format 2 of `regions.json`). Two decisions of 23 December ask for it: Slovenia's timetable (CC BY-SA 4.0) stays apart from the walking tables (ODbL),
 and Paris and Lyon (Licence Mobilites) never lie in one file with ODbL data. The browser fetches both files of a region at the same time and puts them together (`withWalks` in `web/regions.js`). All 51 come out byte for byte as before; 26.2 MB became 21.6 + 4.5 MB.
 - Slovenia lies wholly in region 5 and has no ride in the shared tables (counted: both tickets, all four days).
 - The French timetable (ODbL) reaches region 5 only with the TGV Paris-Munich between Ulm, Augsburg and Munich. The German timetable has each of these trains there too, with the same minutes. Check again after every update: `part_b.i4` and the trips of France and of the link Germany-France.
+
+Checked with the D-Ticket (23 December, files of 7e59d8d1, `page_check.js`): to and from Paris, Lyon and Strasbourg, all four kinds of day, nine areas of 49 points, 245,952 hourly values of the page against the full search, none different.
+The tile files name the version of an additional set (`regions-<mark>/set-<key>.json`). When the set's days change, that version has to change with them, otherwise the page leaves the set out without a word.
 
 Limits: at most 1,000,000 stations per region (now 50,666, with 19 countries 64,521 in Finland; the page numbers them with 16 bits up to 65,536 and with 32 above) and 255 regions, checked by `part2.py` and `build.cpp`. The engine's limit of 1,048,576 stations does not matter here, since an engine
 holds one region. No walk may cross a cut: stations connected by walks form a group, and a group that is cut moves as a whole into the region with most of its rides (now 6 groups, 6 stations).
