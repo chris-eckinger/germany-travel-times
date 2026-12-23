@@ -112,3 +112,5 @@ python3 $OLDPWD/ideas/medical-imaging/undisturbed.py $W/whole
 python3 $OLDPWD/ideas/medical-imaging/half_scan.py $W
 # idea 5zf (needs out/wf, out/wt and days/ from above)
 python3 $OLDPWD/ideas/medical-imaging/week_strip.py $W $OLDPWD/ideas/medical-imaging/week.png
+# idea 5zg (needs out/wf, out/wt and days/ from above)
+python3 $OLDPWD/ideas/medical-imaging/only_the_unusual.py $W

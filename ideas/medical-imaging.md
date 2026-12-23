@@ -42,6 +42,7 @@
 | 5zd | **A rule of thumb:** a minute per kilometre, and something for each end, as emergency doctors guess a child's weight from its age | one sentence for the page's explanation, suggestion | within a quarter of the calculated time in 79% of 186,330 trips; two small towns cost as much as 180 km |
 | 5ze | **How long can I stay in my seat?** The longest stretch in one vehicle, as sleep doctors ask for the longest unbroken sleep | one line in a trip's details, suggestion | of two trips equally long (4 to 6 h) one has 50 minutes more in one seat (middle); a gentler hour costs up to 15 minutes and gives 30 or more in one seat for 10% of trips |
 | 5zf | **The week at a glance:** all hours of all days as a small coloured grid, and one figure, "within an hour in 118 of 168 hours". From the one-page report for diabetes | picture in a tile's card, suggestion | two homes with the same average (45 to 55 min) differ by 16 hours a week in the middle, by over 42 in every tenth pair |
+| 5zg | **Say only what is unusual:** instead of many extra lines in a tile's card, one line, and only where something is out of the ordinary. From laboratory reports | rule for the card, suggestion | six possible lines, 260,000 pairs of home and place: 81% need none, 12% one, 7% more |
 | 6 | Few hours, few numbers, average body, double reading | methods | four failures or near misses, below |
 
 Unless noted: Germany, Monday-Thursday, "Overall" without the night, colours = the page's steps, every 81st tile (19,989).
@@ -1307,6 +1308,44 @@ With a limit of 2 hours and an average of 90 to 110 minutes: 124 of 168 hours (1
 - The page holds one kind of day at a time. The other three need three more searches for the place, or the views it prepares in the background. Until then the rows would have to stay grey.
 - One place only. For a list each field would be the average over the places. Not built, not shown to anybody; Germany only.
 
+## 5zg. Say only what is unusual
+
+**Principle.** A blood test has dozens of values. The report marks only those outside the normal range, and the doctor looks there first. The opposite fails: the more warnings a program gives, the fewer are read.
+
+**Sources.** From PubMed, abstracts only: [112 doctors, 2017](https://doi.org/10.1186/s12911-017-0430-8): with every further reminder in the same visit, the chance that one is followed falls by 30%; [a hospital, 2022](https://doi.org/10.1186/s12911-022-01783-z): 88% of 38,409 "very severe" warnings about medicines were clicked away.
+
+**Here (a suggestion).** The sessions have proposed many lines for the card of a tapped tile: last trip home, Sundays, best hour, one way longer than the other. Each is useful somewhere, all together nobody reads. So: work them all out, compare each with what is normal *for trips of this length*, and show only the one that stands out most. Nothing stands out: no line.
+
+Examples (tile beside the stop named, average of both directions):
+
+| Home and place | On the map | The one line |
+|---|---|---|
+| Elz near Limburg, Frankfurt | 1 h 57 | "Home late in the evening takes over 5 hours longer." |
+| Waldernbach in the Westerwald, Frankfurt | 2 h 28 | "On Sundays 1 h 16 longer." |
+| Hildesheim (Mittelallee), Göttingen | 1 h 46 | "At the best hour 38 minutes quicker than usual." |
+
+**Tried** (`only_the_unusual.py`): 96 places, 19,989 tiles in Germany, all kinds of day, weighted by residents. "Unusual" means longer than 19 of 20 trips of the same length, and at least 10 minutes. Limits taken from 48 places, tried on the other 48.
+
+| Trait | Unusual from: trips of 30 to 60 min | 1 to 2 h | 2 to 4 h |
+|---|---|---|---|
+| Home at 21 and 22 h, longer than on average | 22 min | 115 | 284 |
+| Sunday longer | 17 | 24 | 39 |
+| Saturday longer | 10 | 13 | 22 |
+| Worst hour of the day (7 to 19 h) against the middle one | 10 | 19 | 57 |
+| Best hour against the middle one | 10 | 13 | 28 |
+| One direction longer than the other | 10 | 10 | 19 |
+
+- **81% of the pairs of home and place need no line, 12% one, 7% two or more.** Short trips hardly ever need one: 1% under half an hour, 7% up to an hour, 18 to 20% beyond.
+- No trait wins everywhere: the one line is about the best hour in 24% of the cases, Sunday 23, Saturday 21, the evening 17, the direction 9, the worst hour 6.
+
+**Kind.** Inspiration, and a way to keep several of the other ideas without a longer card.
+
+**Where it breaks down**
+- **"Normal" is not "good".** On trips of 2 to 4 hours it is normal that the way home at 21 or 22 h takes 142 minutes longer. The rule stays silent there, although a visitor would want to know. The evening therefore needs a fixed rule of its own, for example always from an hour on.
+- No line must not read as "all is well". It means "nothing unusual", and the other kinds of day may not have been worked out yet.
+- Sunday and Saturday need further searches for the place; the other four traits need both directions of one day.
+- 19 of 20 is my choice; Germany only; the wording has not been shown to anybody.
+
 ## 6. Tried and dropped
 
 - **One number between average and longest trip** (`equal_dose.py`; "equivalent uniform dose" in radiotherapy, the power mean). Works, but is no news: `ideas/fair-division.md` (section 3) has shown that squaring leads to nearly the same places as "Short and fair". Left over: for large groups squaring does little (20 people: 10% of what is possible for the longest trip), the fourth power more (58%, for 15 minutes on average).
@@ -1466,6 +1505,9 @@ Searched in English, Chinese (few-view CT with an earlier picture as the base: f
 | Hearing aids that squeeze loud and soft into what can still be heard | one search, one abstract from PubMed ([2012](https://doi.org/10.1044/1059-0889%282012/12-0013%29) | the same thought as the window, 5p |
 | A runner's effort grows evenly to the finish | one search, one abstract from PubMed ([2013](https://doi.org/10.1016/j.physbeh.2013.05.031)) | nothing for the map |
 | When has a laboratory value really changed? One's own earlier values say more than those of everybody | one search, one abstract from PubMed ([2004](https://doi.org/10.1515/CCLM.2004.128)) | the page compares with "here" already |
+| Laboratory reports; too many warnings; charts at the bedside that warn early | four searches, six abstracts from PubMed | idea 5zg. Early warning scores: [the evidence is mixed](https://doi.org/10.1016/j.resuscitation.2014.01.013) (2014), and [nurses rely too much on the figure](https://doi.org/10.1016/j.ijnurstu.2019.03.012) (2019) |
+| Labels on food | one search, two abstracts from PubMed ([2021](https://doi.org/10.1371/journal.pmed.1003765), 156 studies) | colours help people to choose the better, plain warnings to avoid the worse. Fits "say only what is unusual" |
+| Tables that help patients to choose; heart traces of a whole day; hospitals for strokes; health care by public transport | one search each | not read or no hit; a shortlist of places is not wanted on the page |
 | Window settings at the CT | one round, two abstracts, one search in Chinese (nothing) | idea 5p |
 | Colour maps of blood flow | one search | hint only: [narrowing the colour range](https://doi.org/10.1179/016164107x158956) until the healthy half looks even (2007, abstract) |
 | Preliminary reports that change later | one search | hint only: [a program that shows trainees what changed](https://doi.org/10.1007/s10278-015-9840-2) between first and final report (2015, title only) |
