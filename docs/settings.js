@@ -55,6 +55,7 @@ export const settings = {
   // Travel times.
   walkingKilometresPerHour: 4.8,
   directWalkDetourFactor: 1.33,
+  widestGapOnFootMetres: 500,                        // a direct walk crosses no more than this without tiles (open water); outside Germany only, see worker.js
   noConnectionMinutes: 1440,
   // View first: when the visitor has zoomed in, a calculation works out the tiles in view (and viewFirstMarginShare of
   // the view's width and height around it on every side) before all the others, and the page paints them at once. Only
