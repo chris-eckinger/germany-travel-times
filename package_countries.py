@@ -86,13 +86,16 @@ def outline_of(folder):
     return area, outline
 
 
-def package_set(folder, key, country, tile_counts, tile_hashes, publish):
+def package_set(folder, key, country, tile_counts, built_for, publish, country_stops=None):
     """One additional set beside a country, as an entry of "sets" in site/countries.json. publish(path, name) copies a file into the site."""
     described = json.load(open(f"{folder}/set.json", encoding="utf-8"))
     if (described["key"], described["country"]) != (key, country):
         sys.exit(f"STOPPED: {folder} holds the set {described['key']} of {described['country']}, not {key} of {country}.")
-    if described["built_for"] != tile_hashes:
-        sys.exit(f"STOPPED: {folder} was built for other tiles of {country} than the ones being packaged. Its walks have to be built again.")
+    between = f"{folder}/walks-{country}.bin"               # real walks between its stops and those of the country, by number; without it the page estimates them
+    if os.path.exists(between) and "stations" not in described["built_for"]:
+        sys.exit(f"STOPPED: {folder}/set.json does not say which stops of {country} its walks to them were built for.")
+    if any(described["built_for"].get(name) != built_for[name] for name in ("coarse", "split", *described["built_for"])):
+        sys.exit(f"STOPPED: {folder} was built for other tiles or stops of {country} than the ones being packaged. Its walks have to be built again.")
     for source in described["sources"]:
         if any(not source.get(field) for field in ("publisher", "url", "licence", "licence_url", "notice")):
             sys.exit(f"STOPPED: a source of {folder} lacks its publisher, address, licence or notice.")
@@ -114,7 +117,14 @@ def package_set(folder, key, country, tile_counts, tile_hashes, publish):
         files["walks"][size] = publish(f"{folder}/walks-{size}.bin", f"set-{key}-walks-{size}")
     if os.path.exists(f"{folder}/footpaths.bin"):
         files["footpaths"] = {"file": publish(f"{folder}/footpaths.bin", f"set-{key}-footpaths")}
-    days = sum(day["file"]["bytes"] for day in files["days"].values()) + files["stations"]["file"]["bytes"] + (files["footpaths"]["file"]["bytes"] if "footpaths" in files else 0)
+    if os.path.exists(between):
+        _, streams = read_container(between)
+        offsets, targets, seconds = (streams[name] for name in ("footpath_offsets", "footpath_targets", "footpath_seconds"))
+        if len(offsets) != stop_count + 1 or offsets[-1] != len(targets) or len(targets) != len(seconds) or (len(targets) and (targets.min() < 0 or targets.max() >= country_stops)):
+            sys.exit(f"STOPPED: {between} does not fit the stops.")
+        files["between"] = {"file": publish(between, f"set-{key}-walks-{country}")}
+        print(f"{key}: {len(targets):,} real walks to stops of {country}")
+    days = sum(day["file"]["bytes"] for day in files["days"].values()) + files["stations"]["file"]["bytes"] + sum(files[name]["file"]["bytes"] for name in ("footpaths", "between") if name in files)
     size = {"coarse": days + files["walks"]["coarse"]["bytes"], "fine": days + sum(file["bytes"] for file in files["walks"].values())}
     print(f"{key}, additional set of {country}: {size['fine'] / 1e6:.1f} MB with the fine tiles, {size['coarse'] / 1e6:.1f} MB with the coarse ones")
     return {"key": key, "country": country, "name": described["name"], "version": version_of(files), "sources": described["sources"], "walks_source": described["walks_source"], "notes": described["notes"], "download_bytes": size, **files}
@@ -180,7 +190,7 @@ def main():
                               "timetable": settings["timetable"], "residents_source": RESIDENTS_SOURCE, "notes": settings["notes"], **files}
         for key in settings.get("additional_sets", []):
             sets.append(package_set(f"{folder}/set-{key}", key, country, {size: files["tiles"][size]["tiles"] for size in ("coarse", "split")},
-                                    {size: [content_hash(f"{folder}/tiles/{part['file']}") for part in tiles["groups"][size]["parts"]] for size in ("coarse", "split")}, publish))
+                                    {size: [content_hash(f"{folder}/tiles/{part['file']}") for part in tiles["groups"][size]["parts"]] for size in ("coarse", "split")} | {"stations": content_hash(f"{folder}/built/stations.bin")}, publish, files["stations"]["count"]))
         for neighbour in settings["links"]:
             if neighbour != "germany" and neighbour not in arguments:
                 continue
