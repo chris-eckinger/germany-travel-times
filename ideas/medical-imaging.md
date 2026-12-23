@@ -13,7 +13,7 @@
 | 5 | **Motion correction:** a finished picture moved to a neighbouring place | method | 1 km away 98%, 3 km 96 to 97%, 10 km 90 to 93% the same colour |
 | 5b | **Golden order:** calculate the places of a long list in an order in which every stage is already a balanced picture | method | after 4 places 89% the same colour and next to nothing off by two; 20 places in any order do not reach that (87%) |
 | 5c | **Shared day shapes:** a tile keeps its mean and the number of a shape that its neighbours share | method | all 24 hours of a place in about 2 to 3.6 bytes a tile instead of 48, never more than one colour step off; another part of the day 4 to 18 times as fast as today |
-| 5d | **Three areas instead of one number:** within the limit whenever you leave, only at a well-chosen time, never | inspiration, became a view | picture made; "well-chosen time" adds about half as many tiles again to what is always within 2 or 3 hours; not tried with visitors |
+| 5d | **Three areas instead of one number:** within the limit whenever you leave, only at a well-chosen time, never | inspiration, became a view | two pictures made, one with a limit, one without (what a well-chosen time gains); with a limit "well-chosen time" adds about half as many tiles again to what is always within 2 or 3 hours; not tried with visitors |
 | 6 | Few hours, few numbers, average body, double reading | methods | four failures or near misses, below |
 
 Unless noted: Germany, Monday-Thursday, "Overall" without the night, colours = the page's steps, every 81st tile (19,989).
@@ -335,6 +335,16 @@ Measured from the 96 places, Monday-Thursday, leaving between 6 and 20 h (`chose
 - In the middle area, 4 to 5 of the 14 hours are within the limit.
 - About a quarter of the middle area (22 to 24% for 2 to 4 hours) looks fine in the mean, although it is too slow in at least three hours. The rest looks too slow, although it can be reached in time.
 - A second look at the same thing without a limit (`mismatch.py`, 8 places in Germany): the best hour is quicker than the mean by 31 to 130 minutes (middle tile), mostly because the trip is long. Among trips of 3 to 4 hours it ranges from about 5 to 50 minutes, so the timetable itself makes a difference too.
+
+**Without a limit: what a well-chosen time gains** (`gain_picture.py`). The limit is a rigid edge, so here is a form without one: at each tile, how much quicker the best hour is than the middle hour of the day (half are quicker, half slower).
+
+![From Kassel: minutes and share of the trip that a well-chosen time saves](medical-imaging/gain_picture.png)
+
+- Pale = no need to plan (Hamburg, Berlin, Hanover, the Ruhr). Dark = look at the timetable first (Lower Bavaria, the north-east, the Emsland).
+- The middle tile gains 32 minutes or 8% of the trip; one in ten gains more than 93 minutes or 17%.
+- **A trap found on the way:** compared with the *mean*, the gain is 67 minutes, but more than half of that only says "do not leave in the evening, when the last connection is gone". Leaving 6 to 16 h it is 26. So compare with the middle hour, not the mean.
+- Minutes still follow the length of the trip (rank correlation 0.62), the share hardly does (0.27). The share says more about the timetable, minutes are easier to understand.
+- It is a second picture beside the travel time, not a replacement: a pale tile can be far away.
 
 **Cheap with the shared day shapes (5c):** the best hour and the third-worst hour belong to the shape, so a tile needs one addition and one comparison. Not built.
 

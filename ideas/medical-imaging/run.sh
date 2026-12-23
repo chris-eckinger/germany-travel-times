@@ -17,3 +17,4 @@ clang --target=wasm32 -O3 -nostdlib -ffreestanding -msimd128 -mbulk-memory -Wl,-
 node $OLDPWD/ideas/medical-imaging/small-tiles/page_check.mjs small.wasm g1 8
 # idea 5d: the three areas from Kassel; the best hour against the mean
 python3 $OLDPWD/ideas/medical-imaging/chosen_time.py $W 51.316,9.497 chosen_time.png; python3 $OLDPWD/ideas/medical-imaging/mismatch.py g1 8
+python3 $OLDPWD/ideas/medical-imaging/gain_picture.py $W 51.316,9.497 gain_picture.png
