@@ -244,9 +244,12 @@ Middle place of 20; tiles in the surroundings are counted as exact (1 to 5% of a
 
 - **Control tiles:** 12 do almost as well (86% after 4 places, 96% after 12). With 8 it is 84 and 93%, with 4 it fails (72 and 87%, up to 12% off by two).
 - **Stopping by a check** (8 further control tiles must agree within 1%): 16 to 17 places on average, always above 95%. That is no better than a fixed 16, and costs 8 searches more. **Not worth it.**
+- **Stopping by a free signal** (`stop_when_sure.py`, 240 lists of 22 to 45 places): newer scanners stop when the picture hardly changes any more, with the limit calibrated on earlier patients. Goal here: 95% of the colours right in 9 of 10 lists. A fixed **10 places** does it; stopping when few tiles change colour takes 10.4 to 11.2 places for the same. **Not worth it either:** the lists need 6 to 10 places (from the easiest tenth to the hardest), much more alike than patients. What stays is the number: 10 places instead of 12 to 16 if 95% is enough.
 - **Which tiles are settled?** Limits set on 15 lists, judged on 15 others. By the distance to the next colour border alone, 43 to 51% of the tiles count as settled after 4 places and are 99.1 to 99.3% right (worst list 97.3%); after 8 places 78 to 81%, 99.6% right (worst 98.6%). How much a tile still moves from stage to stage, which newer MRI work uses as a warning sign, adds nothing here.
 
 **Where it breaks down.** A patient's directions are all alike; the places of a list are not, so the order must be worked out for each list. Settled is not certain: 1 tile in 250 is wrong, so the picture must still look unfinished until all is done. Germany only, Monday to Thursday, every 81st tile, control values taken from the finished results instead of real opposite searches. Programs: `golden_order.py`, `settled.py`.
+
+Sources for stopping: [Conformalized Rate-Adaptive Sensing](https://arxiv.org/abs/2607.26887) (2026, method and results read), [How many posterior samples?](https://arxiv.org/abs/2609.21813) (2026, full text): a threshold on agreement is no guarantee until it is calibrated; [CUTE-MRI](https://arxiv.org/abs/2508.14952) (2025, abstract).
 
 ## 5c. Shared day shapes: the whole map in a phone's memory
 
