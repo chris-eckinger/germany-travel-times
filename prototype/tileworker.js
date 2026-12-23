@@ -6,11 +6,13 @@
 //      { type: "forget", place }
 // Out: { type: "started" }, { type: "tiles", region, name, ... } once per region and class, { type: "minutes", place, region, parts: { a: Uint16Array of 24 per tile } }
 import { fetchDataFile, readContainerDirectory, unpackStream } from "./data.js";
+import { facesOf, middles, planeOf } from "./middles.js";
 const NEVER = 0x3fffffff, DAY_SECONDS = 86400, EARTH_RADIUS_METRES = 6371008.8;
 // The H3 library is no module; it is run as a plain script.
 let h3 = null;
 const h3Ready = fetch("vendor/h3-js.umd.js").then((answer) => answer.text()).then((text) => { (0, eval)(text); h3 = globalThis.h3; });
-let engine = null, index = null, folder = "", settings = null;
+let engineIsReady = null; const engineReady = new Promise((resolve) => { engineIsReady = resolve; });
+let faces = null, engine = null, index = null, folder = "", settings = null;
 const regions = new Map(), places = new Map(), containers = new Map();
 
 const containerOf = (file) => { if (!containers.has(file)) containers.set(file, fetchDataFile(folder + file).then(readContainerDirectory)); return containers.get(file); };
@@ -35,6 +37,14 @@ async function shapeOf(region) {
 const highOf = (shape, position, resolution) => ((shape.high & 0x000FFFF0) | 0x08000000 | (resolution << 20) | (position >>> 14)) >>> 0;
 const lowOf = (position, resolution) => (((position & 0x3FFF) << 18) | 0x3FFFF | (resolution < 9 ? 7 << 18 : 0) | (resolution < 8 ? 7 << 21 : 0)) >>> 0;
 const middleOf = (shape, position, resolution) => { const [latitude, longitude] = h3.cellToLatLng([lowOf(position, resolution), highOf(shape, position, resolution)]); return [Math.round(latitude * 1e7), Math.round(longitude * 1e7)]; };
+// The middles of many cells at once (middles.js). resolutionOf(tile): 9, 8 or 7. Near the corners of the H3 grid the library is asked for each.
+function middlesOf(shape, positions, resolutionOf) {
+  const count = positions.length, latitudeE7 = new Int32Array(count), longitudeE7 = new Int32Array(count);
+  if (shape.plane === undefined) shape.plane = planeOf(h3, faces || (faces = facesOf(h3)), (position) => [lowOf(position, 9), highOf(shape, position, 9)]);
+  if (shape.plane) { const rounded = new Uint32Array(count); for (let tile = 0; tile < count; tile++) rounded[tile] = positions[tile] & [~63, ~7, ~0][resolutionOf(tile) - 7]; middles(shape.plane, rounded, latitudeE7, longitudeE7); }
+  else for (let tile = 0; tile < count; tile++) [latitudeE7[tile], longitudeE7[tile]] = middleOf(shape, positions[tile], resolutionOf(tile));
+  return { latitudeE7, longitudeE7 };
+}
 
 async function blockOf(region, name) {
   const shape = await shapeOf(region);
@@ -42,36 +52,22 @@ async function blockOf(region, name) {
   const loading = (async () => {
     const container = await containerOf(index.regions[region][name]), bytes = await unpackStream(container, name === "a" ? String(region) : "block"), number = (at) => bytes[at] | (bytes[at + 3] << 8) | (bytes[at + 6] << 16) | (bytes[at + 9] << 24);
     if (name !== "a") containers.delete(index.regions[region][name]);
-    const count = number(0), entryCount = number(1), addedCount = number(2), numbers = Uint32Array.from(shape.numbers[name]);
+    const count = number(0), entryCount = number(1), numbers = Uint32Array.from(shape.numbers[name]);
     if (count !== numbers.length) throw new Error("The files of a region do not belong together");
-    let at = 12;
-    const plane = (length) => { const start = at; at += length; return start; };
-    const residents = plane(3 * count), counts = plane(count), codes = plane(entryCount), added = plane(3 * addedCount), walks = plane(3 * entryCount);
-    const block = { count, numbers, latitudeE7: new Int32Array(count), longitudeE7: new Int32Array(count), offsets: new Int32Array(count + 1), stations: new Int32Array(entryCount), seconds: new Int32Array(entryCount) };
-    // Station numbers become positions in the row of all stations of the regions in needs (firstOfNeed).
+    await engineReady;
+    const residents = 12, positions = Uint32Array.from(numbers, (tile) => shape.positions[tile]), small = Uint8Array.from(numbers, (tile) => shape.kinds[tile] & 1), population = new Uint32Array(count), high = new Uint32Array(count), low = new Uint32Array(count);
+    for (let tile = 0; tile < count; tile++) { high[tile] = highOf(shape, positions[tile], 8 + small[tile]); low[tile] = lowOf(positions[tile], 8 + small[tile]); population[tile] = bytes[residents + tile] | (bytes[residents + count + tile] << 8) | (bytes[residents + 2 * count + tile] << 16); }
+    // Station numbers become positions in the row of all stations of the regions in needs. From here to the end nothing waits, so the engine's room is free.
     const { needs } = index.regions[region], starts = []; let before = 0; for (const need of needs) { starts.push(index.regions[need].firstStation - before); before += index.regions[need].stations; }
-    const ends = needs.map((need) => index.regions[need].firstStation + index.regions[need].stations), localOf = (station) => { let need = 0; while (station >= ends[need]) need++; return station - starts[need]; };
-    const recent = new Int32Array(256); let recentCount = 0, nextAdded = 0, lastAdded = 0;
-    const population = new Uint32Array(count), small = new Uint8Array(count), high = new Uint32Array(count), low = new Uint32Array(count);
-    for (let tile = 0, entry = 0; tile < count; tile++) {
-      const position = shape.positions[numbers[tile]], resolution = shape.kinds[numbers[tile]] & 1 ? 9 : 8;
-      [block.latitudeE7[tile], block.longitudeE7[tile]] = middleOf(shape, position, resolution); high[tile] = highOf(shape, position, resolution); low[tile] = lowOf(position, resolution); small[tile] = resolution - 8;
-      population[tile] = bytes[residents + tile] | (bytes[residents + count + tile] << 8) | (bytes[residents + 2 * count + tile] << 16);
-      let walk = 0;
-      for (const end = entry + bytes[counts + tile]; entry < end; entry++) {
-        const code = bytes[codes + entry]; let local;
-        if (code === 255) { const step = bytes[added + nextAdded] | (bytes[added + addedCount + nextAdded] << 8) | (bytes[added + 2 * addedCount + nextAdded] << 16); nextAdded++; lastAdded += (step >>> 1) ^ -(step & 1); local = localOf(lastAdded); if (recentCount < 250) recentCount++; for (let back = recentCount - 1; back > 0; back--) recent[back] = recent[back - 1]; }
-        else { local = recent[code]; for (let back = code; back > 0; back--) recent[back] = recent[back - 1]; }
-        recent[0] = local; block.stations[entry] = local;
-        const step = bytes[walks + entry] | (bytes[walks + entryCount + entry] << 8) | (bytes[walks + 2 * entryCount + entry] << 16); walk += (step >>> 1) ^ -(step & 1); block.seconds[entry] = walk;
-      }
-      block.offsets[tile + 1] = entry;
-    }
+    engine.release_from(floor);
+    const blockAt = room(bytes.length), endsAt = room(4 * needs.length), startsAt = room(4 * needs.length), offsetsAt = room(4 * count + 4), stationsAt = room(4 * entryCount), secondsAt = room(4 * entryCount), { buffer } = engine.memory;
+    new Uint8Array(buffer, blockAt, bytes.length).set(bytes); new Int32Array(buffer, startsAt, needs.length).set(starts); new Int32Array(buffer, endsAt, needs.length).set(needs.map((need) => index.regions[need].firstStation + index.regions[need].stations));
+    if (engine.unpack_walks(blockAt, bytes.length, needs.length, endsAt, startsAt, offsetsAt, stationsAt, secondsAt) !== count) throw new Error("A tile file is damaged");
+    const block = { count, numbers, ...middlesOf(shape, positions, (tile) => 8 + small[tile]), offsets: new Int32Array(buffer, offsetsAt, count + 1).slice(), stations: new Int32Array(buffer, stationsAt, entryCount).slice(), seconds: new Int32Array(buffer, secondsAt, entryCount).slice() };
     // What the page draws: the tile itself, or the cell of resolution 8 or 7 around it, whose first tile it is.
-    const middles = (resolution) => { const latitudeE7 = new Int32Array(count), longitudeE7 = new Int32Array(count); for (let tile = 0; tile < count; tile++) [latitudeE7[tile], longitudeE7[tile]] = middleOf(shape, shape.positions[numbers[tile]], resolution); return { latitudeE7, longitudeE7 }; };
     const drawn = { 9: { latitudeE7: block.latitudeE7.slice(), longitudeE7: block.longitudeE7.slice() } };
-    if (name !== "c") drawn[8] = middles(8);
-    if (name === "a") drawn[7] = middles(7);
+    if (name !== "c") drawn[8] = middlesOf(shape, positions, () => 8);
+    if (name === "a") drawn[7] = middlesOf(shape, positions, () => 7);
     postMessage({ type: "tiles", region, name, count, population, small, high, low, drawn }, [population.buffer, small.buffer, high.buffer, low.buffer, ...Object.values(drawn).flatMap((one) => [one.latitudeE7.buffer, one.longitudeE7.buffer])]);
     return block;
   })();
@@ -85,8 +81,8 @@ async function walksFrom([placeLatitude, placeLongitude], isHome) {
   const metresPerUnit = Math.PI / 180e7 * EARTH_RADIUS_METRES, eastPerUnit = metresPerUnit * Math.cos(placeLatitude * Math.PI / 180e7), covered = new Uint8Array(width * width);
   const near = index.regions.map((region, number) => number).filter((number) => { const { cell: name, tiles } = index.regions[number]; return tiles && h3.greatCircleDistance(h3.cellToLatLng(name), [placeLatitude / 1e7, placeLongitude / 1e7], "m") < furthest * Math.SQRT2 + 90000; });
   let hasForeign = !isHome;
-  for (const shape of await Promise.all(near.map(shapeOf))) for (let tile = 0; tile < shape.positions.length; tile++) {
-    const isSmall = shape.kinds[tile] & 1, [latitude, longitude] = middleOf(shape, shape.positions[tile], isSmall ? 9 : 8), north = (latitude - placeLatitude) * metresPerUnit, east = (longitude - placeLongitude) * eastPerUnit;
+  for (const shape of await Promise.all(near.map(shapeOf))) for (let tile = 0, { latitudeE7, longitudeE7 } = middlesOf(shape, shape.positions, (one) => 8 + (shape.kinds[one] & 1)); tile < shape.positions.length; tile++) {
+    const isSmall = shape.kinds[tile] & 1, latitude = latitudeE7[tile], longitude = longitudeE7[tile], north = (latitude - placeLatitude) * metresPerUnit, east = (longitude - placeLongitude) * eastPerUnit;
     if (north > furthest || north < -furthest || east > furthest || east < -furthest) continue;
     if (!(shape.kinds[tile] & 2)) hasForeign = true;
     const radius = isSmall ? 200 : 530, column = east / cell + half, row = north / cell + half, cells = radius / cell;
@@ -181,7 +177,7 @@ self.onmessage = (event) => { const { type, region, classes } = event.data; if (
 async function handle(message) {
   if (message.type === "start") {
     settings = message;
-    engine = (await WebAssembly.instantiate(await (await fetch(message.engineFile)).arrayBuffer(), {})).instance.exports; floor = room(16);
+    engine = (await WebAssembly.instantiate(await (await fetch(message.engineFile)).arrayBuffer(), {})).instance.exports; floor = room(16); engineIsReady();
     postMessage({ type: "started" });
   } else if (message.type === "accessOf") {                          // the walks of one tile, for the search: { region, position, resolution }
     const shape = await shapeOf(message.region); let found = null;
