@@ -291,6 +291,34 @@ Eight control tiles did not repair it, except for one list on Saturday (92%). So
 
 24 places, 20,000 tiles in 10 stretches, steps of 3 minutes, estimated bits per value with a simple predictor like the page's: 2.33 alone, 2.49 as the difference to the *best* of the 23 others. It helped 5 of 24 places, and 2% in all. Neighbouring hours and tiles already say more than another place does. The size itself cannot be compared with the page's own format, which predicts better and allows more loss.
 
+## 5. Quicker or slower than usual for the distance? (works as a picture; a suggestion)
+
+**From earthquake research.** How hard the ground shakes depends mostly on the distance. So each measurement is compared with what is usual at that distance, and what is left over is split into three parts: the quake, the ground under the
+station, and the path between them. The parts that repeat can be used elsewhere: in a Californian data set the scatter fell from 0.97 to 0.44 ([Baltay and others 2017](https://doi.org/10.1785/0120160164), abstract only). Japanese work
+splits the same way.
+
+**Carried over.** Quake = the place chosen, ground = the tile, path = this one connection. Tried with 48 places (8 named ones, 40 drawn by residents) and 103,717 coarse tiles in and around Germany; weekday, from the places, mean of 6 to 22 h,
+only pairs more than 15 km apart.
+
+Usual door-to-door time at a distance: 10 km 54 min, 50 km 2:34 h, 100 km 4 h, 200 km 5:45 h, 400 km 8:26 h (middle value, tiles weighted by residents).
+
+**Found**
+- **How well a place is connected is almost a fixed property of the place.** The tile's own part from 24 places and from the 24 others: correlation 0.99. Five places are enough for 0.975.
+- It explains most of the leftover: for seven of the eight named places the correlation with it is 0.75 to 0.93, for Flensburg 0.66.
+- The spread around the usual time falls from 24% to 12% once place and tile are known.
+- What is left shows the special connections: from Frankfurt the fast lines to Cologne and to the south-west, from Görlitz the line to Dresden and the closed corner towards Czechia and Bavaria.
+
+![Four maps for Frankfurt](earth-weather/leftover/frankfurt.jpg)
+![Four maps for Görlitz](earth-weather/leftover/goerlitz.jpg)
+
+**What it could give a visitor (suggestions for the owner)**
+1. In the card of a tile: "3:10 h. That is a quarter quicker than usual for 250 km." A number alone does not tell whether it is good.
+2. A switch "compared with the distance": map 2. It shows pockets that are badly connected although they are near, which the ordinary map hides.
+3. For "where to live" before any place is chosen: map 3, one number per tile, the same for every visitor, from few searches.
+
+**Limits.** All 48 places lie in Germany, so tiles abroad look slower than they are for their own country (border effect); for all countries the places have to be drawn from all of them. Polish timetables are not in the data, which hurts Görlitz.
+"Usual" means public transport in this data, not a car. Map 3 is not the ranking of SPEC.md: it leaves out how many people live near. Only one direction, one kind of day, coarse tiles. Nobody was asked whether the wording is understood.
+
 ## Searched
 
 English, Chinese and Japanese: travel-time tables and their compression, swapping source and station, choosing representatives, correcting a cheap model with few expensive runs, coarse inner loops in weather analysis, how many bits of a weather field are real. In Chinese, a summary of a paper on packing travel-time tables with a guaranteed error was found, but its page did not open. In Japanese, nothing usable on these questions.
@@ -335,4 +363,4 @@ English, Chinese and Japanese: travel-time tables and their compression, swappin
 
 ## Running it
 
-Needs the folder written by `trials/search/export_inputs.mjs` (branch `claude/research-search`) as `in/`, `places.txt` with the tile numbers of the list, and the three C programs compiled from the project folder with `trials/search/inputs.h` on the include path. `run.sh KIND DIRECTION` makes the full comparison (kind 0 to 3; 0 to, 1 from); `plan.py` holds the method; `many_draws.py` reads the output of `sample.c`; `combo.c` and `combo.py` belong to 1b, `night_later.py` to 2. `inputs2.h` is the search session's `inputs.h` with switches for D-Ticket only (`DT`) and the limit into tomorrow (`TOM`). `regions/` belongs to 1c: `places.py`, `bands.c` (every place once per direction), `plan.py` (choice, colours, and `plan.json` for the browser), `timing.js` (seconds, on the trial page's folder), `few_controls.py`, `no_connection.py`, `swap.py`; `WORK` names the work folder, `TRIAL` the trial page's folder. The scripts are trial code, as they were run. `patterns/` belongs to 1d: `cells.mjs`, `pop.mjs` (cells, residents), `rows.c` and `searches.sh` (the searches), `fit.py` (the method), `same_test.py` (trial 1; needs the published file of living navigation as `hub.bin`), `file_size.py` (trial 2), `offsets.py`, `mixed.py`, `multiplied.py`, `parts_of_day.py`, `nested.py`, `two_levels.py`, `other_day.py` with `searches_day.sh` (for D-Ticket after `ticket.py`, with the folders changed), `speed.mjs`, `countries.py` (trial 3). The draws of places and tiles were typed by hand and are not in a file.
+Needs the folder written by `trials/search/export_inputs.mjs` (branch `claude/research-search`) as `in/`, `places.txt` with the tile numbers of the list, and the three C programs compiled from the project folder with `trials/search/inputs.h` on the include path. `run.sh KIND DIRECTION` makes the full comparison (kind 0 to 3; 0 to, 1 from); `plan.py` holds the method; `many_draws.py` reads the output of `sample.c`; `combo.c` and `combo.py` belong to 1b, `night_later.py` to 2. `inputs2.h` is the search session's `inputs.h` with switches for D-Ticket only (`DT`) and the limit into tomorrow (`TOM`). `leftover/` belongs to 5: `get.js` (times from the trial page), `leftover.py`, `picture.py`. `regions/` belongs to 1c: `places.py`, `bands.c` (every place once per direction), `plan.py` (choice, colours, and `plan.json` for the browser), `timing.js` (seconds, on the trial page's folder), `few_controls.py`, `no_connection.py`, `swap.py`; `WORK` names the work folder, `TRIAL` the trial page's folder. The scripts are trial code, as they were run. `patterns/` belongs to 1d: `cells.mjs`, `pop.mjs` (cells, residents), `rows.c` and `searches.sh` (the searches), `fit.py` (the method), `same_test.py` (trial 1; needs the published file of living navigation as `hub.bin`), `file_size.py` (trial 2), `offsets.py`, `mixed.py`, `multiplied.py`, `parts_of_day.py`, `nested.py`, `two_levels.py`, `other_day.py` with `searches_day.sh` (for D-Ticket after `ticket.py`, with the folders changed), `speed.mjs`, `countries.py` (trial 3). The draws of places and tiles were typed by hand and are not in a file.
