@@ -9,10 +9,10 @@ export function createEstimateFirst({ isOn, folder = "estimate/" }) {
   return {
     isOn,
     canSay: (jobs) => jobs.every((job) => job.kindOfDay === "weekday" && job.ticketMode === "all"),
-    // jobs: also with region, cell (which size-7 hexagon of the region), latitudeE7 and longitudeE7. Rejected when there is no estimate for these hours.
+    // jobs: also with region, cell (which size-7 hexagon of the region), latitudeE7 and longitudeE7. Rejected when there is no estimate for these hours or for one of the places.
     async ready(jobs, shares) {
       if (!estimate) estimate = createEstimate({ folder, onReady: lookAgain });
-      await estimate.loaded; if (!estimate.fits(jobs[0], shares)) throw new Error("no estimate for these hours");
+      const { startOf } = await estimate.loaded; if (!estimate.fits(jobs[0], shares) || !jobs.every(({ region }) => startOf.has(region))) throw new Error("no estimate for these hours or places");
       const keys = new Set(jobs.map(({ key }) => key)); estimate.forget((key) => keys.has(key)); waiting = [];
       for (const job of jobs) estimate.ask(job.key, job);
       return new Promise((resolve) => { waiting.push({ jobs, resolve }); lookAgain(); });

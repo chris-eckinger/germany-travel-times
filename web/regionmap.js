@@ -467,11 +467,11 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
   // estimate: see estimatefirst.js. An estimate is held apart from
   // the values: only the painting and guessAt() know it, so nothing that ranks, compares or filters can take it for a value. It goes as soon as the
   // tiles of its chunk are worked out. A list that has changed by a few places only keeps its old picture, which is nearer to the new one.
-  let guessesFor = "", guessesReady = false;
+  let guessesFor = "", guessesReady = false, guessesFailed = false;
   const guessMark = () => viewName + "\n" + (shown.shares ? shown.shares.join() : "") + "\n" + [...target].map(([key, job]) => key + "*" + job.weight).join("\n");
   // With the trial on, solid colours mean finished: an average over the places that are in so far shows nowhere, neither on the map nor in the card.
   // An earlier picture that was whole (wholeFor) may stay.
-  const isPartOnly = (chunk) => { if (!estimate || !estimate.isOn() || !target.size || !chunk.sums) return false; if (isUpToDate(chunk)) { chunk.wholeFor = chunk.placesMark; return false; } return guessesReady && guessesFor === guessMark() && !isNearlyRight(chunk); };
+  const isPartOnly = (chunk) => { if (!estimate || !estimate.isOn() || !target.size || !chunk.sums) return false; if (isUpToDate(chunk)) { chunk.wholeFor = chunk.placesMark; return false; } return !guessesFailed && guessesFor === guessMark() && !isNearlyRight(chunk); };
   const isNearlyRight = ({ sums, wholeFor, placesMark }) => { if (!sums || !sums.placeCount || wholeFor !== placesMark) return false; let same = 0, all = 0; for (const [key, { weight }] of target) { same += Math.min(weight, sums.weightOf(key)); all += Math.max(weight, sums.weightOf(key)); } for (const key of sums.keys()) if (!target.has(key)) all += sums.weightOf(key); return same >= settings.pictureKeptFromShare * all; };
   async function whereabouts(job) {
     const region = regionOf(job.tile); if (!shapeAt(region)) await loadShape(region);
@@ -483,7 +483,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
     if (!estimate || !estimate.isOn() || !isLong() || !shown.shares || shown.longest) return;
     const jobs = [...target.values()]; if (!estimate.canSay(jobs)) return;
     const mark = guessMark();
-    if (guessesFor !== mark) { guessesFor = mark; guessesReady = false; const { shares } = shown; Promise.all(jobs.map(whereabouts)).then((known) => (guessesFor === mark ? estimate.ready(known, shares) : null)).then(() => { if (guessesFor === mark) { guessesReady = true; lookForGuesses(); } }, () => {}); return; }    // without an estimate the page is as before
+    if (guessesFor !== mark) { guessesFor = mark; guessesReady = guessesFailed = false; const { shares } = shown; Promise.all(jobs.map(whereabouts)).then((known) => (guessesFor === mark ? estimate.ready(known, shares) : null)).then(() => { if (guessesFor === mark) { guessesReady = true; lookForGuesses(); } }, () => { if (guessesFor === mark) { guessesFailed = true; onChange("values"); } }); return; }    // without an estimate the page is as before
     if (!guessesReady) return;
     let isNew = false;
     for (const [region, name] of neededChunks()) {
