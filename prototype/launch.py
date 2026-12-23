@@ -6,11 +6,18 @@ What moves is only index.html. The scripts and data of the present page stay whe
 lies there twice, a page that is open or in a browser's cache during the switch finds every file, and the way back is the old index.html alone
 (launch.py --back <published folder> <target folder>). The new page lies in page/ with names of its own in the browser's storage: with the same
 names each of the two would throw away what the other has kept. It takes over the places, lists and settings once.
-trial/ leads to the root; its other files stay until the next publish, for those who have it open."""
-import hashlib, os, pathlib, re, shutil, sys
+trial/ leads to the root; its other files stay until the next publish, for those who have it open.
+
+Every later update of the new page (prototype/update_page.sh does all of it):
+    launch.py --update <published folder> <folder of pack_trial.py> <target folder>
+    launch.py --return <published folder> <earlier published folder> <target folder>      the way back to an earlier state of the new page
+Only page/ and index.html change. Scripts get names with the stamp, and the files of the version before stay for one more update, so that a page
+that is open during the switch goes on with its own. Whether the page has "D-Ticket only" is read from its settings (TICKET_PAGE)."""
+import hashlib, json, os, pathlib, re, shutil, sys
 
 PAGE, CLASSIC, HOME = "page", "classic", "https://chris-eckinger.github.io/germany-travel-times/"
-back = "--back" in sys.argv
+back, update, giveBack = "--back" in sys.argv, "--update" in sys.argv, "--return" in sys.argv
+LIMIT = 930_000_000
 # --without-cities: the new page has no additional set for Paris and Lyon yet.
 CITIES = " City transport in Paris and Lyon is still on the previous version." if "--without-cities" in sys.argv else ""
 paths = [pathlib.Path(one).resolve() for one in sys.argv[1:] if not one.startswith("--")]
@@ -37,34 +44,74 @@ if back:                                          # the page of classic/ at the 
     write("index.html", text)
     sys.exit()
 
+def finish(allowed):
+    """Nothing outside page/ but the files allowed may differ from the published folder: a page that is open finds every file as before."""
+    names = {path.relative_to(folder) for folder in (published, target) for path in folder.rglob("*") if path.is_file()}
+    changed = sorted(str(name) for name in names if name.parts[0] not in new and not ((published / name).exists() and (target / name).exists() and os.path.samefile(published / name, target / name)))
+    if not set(changed) <= allowed: sys.exit(f"Files of the published page would change or go: {[name for name in changed if name not in allowed][:10]}")
+    sizes = {}
+    for path in target.rglob("*"):
+        if path.is_file(): sizes[path.relative_to(target).parts[0]] = sizes.get(path.relative_to(target).parts[0], 0) + path.stat().st_size
+    total = sum(sizes.values())
+    print(f"{total / 1e6:.1f} MB, of these " + ", ".join(f"{name}/ {sizes.get(name, 0) / 1e6:.1f}" for name in (PAGE, "trial", "data")))
+    if total > LIMIT: sys.exit(f"More than {LIMIT / 1e6:.0f} MB")
+
+
+new = {PAGE} if update or giveBack else {PAGE, CLASSIC}
+if giveBack:                                      # the files of the later version stay, for those who have it open
+    earlier = paths[1]
+    for path in (earlier / PAGE).rglob("*"):
+        if path.is_file():
+            place = target / path.relative_to(earlier); place.parent.mkdir(parents=True, exist_ok=True); place.unlink(missing_ok=True); os.link(path, place)
+    if not (earlier / PAGE / "files.json").exists(): (target / PAGE / "files.json").unlink(missing_ok=True)
+    write("index.html", (earlier / "index.html").read_text()); finish({"index.html"}); sys.exit()
+
 packed = paths[1]
-if (published / CLASSIC).exists() or (published / PAGE).exists(): sys.exit("The published folder has the new page already")
+if not update and ((published / CLASSIC).exists() or (published / PAGE).exists()): sys.exit("The published folder has the new page already")
+if update and not ((published / CLASSIC).exists() and (published / PAGE).exists()): sys.exit("The published folder has no new page yet")
 present = (published / "index.html").read_text()
 
 # The present page under its second address.
-text = replaced(present, r'(href|src)="(?=vendor/|icon-|style\.css|main\.js|legal-notice|privacy)', r'\1="../')
-text = replaced(text, "<title>[^<]*</title>", '<title>Travel Times: previous version</title>\n<meta name="robots" content="noindex">', 1)
-text = replaced(text, r'(<div id="panelBody">\n)', r'\1      <section><div class="note" id="classicNote">This is the previous version. <a href="../">Go to the new one</a>.</div></section>\n', 1)
-write(CLASSIC + "/index.html", text)
-# Results kept in the browser belong to the page, not to its address: the same store from both.
-write("storage.js", replaced((published / "storage.js").read_text(), r'new URL\("results/" \+ version \+ "/", location\.href\)', 'new URL("results/" + version + "/", import.meta.url)', 1))
+if not update:
+    text = replaced(present, r'(href|src)="(?=vendor/|icon-|style\.css|main\.js|legal-notice|privacy)', r'\1="../')
+    text = replaced(text, "<title>[^<]*</title>", '<title>Travel Times: previous version</title>\n<meta name="robots" content="noindex">', 1)
+    text = replaced(text, r'(<div id="panelBody">\n)', r'\1      <section><div class="note" id="classicNote">This is the previous version. <a href="../">Go to the new one</a>.</div></section>\n', 1)
+    write(CLASSIC + "/index.html", text)
+    # Results kept in the browser belong to the page, not to its address: the same store from both.
+    write("storage.js", replaced((published / "storage.js").read_text(), r'new URL\("results/" \+ version \+ "/", location\.href\)', 'new URL("results/" + version + "/", import.meta.url)', 1))
 
 # The new page: its files in page/, every reference with a stamp of the contents, as package_site.py does it.
-shutil.copytree(packed, target / PAGE, copy_function=os.link, ignore=lambda folder, names: ["index.html"] if pathlib.Path(folder) == packed else [])
+kept = published / PAGE / "files.json"             # the files of the version before; what is older goes
+if update and kept.exists():
+    before = set(json.loads(kept.read_text()))
+    for path in list((target / PAGE).rglob("*")):
+        if path.is_file() and str(path.relative_to(target / PAGE)) not in before: path.unlink()
+files = []
+for path in packed.rglob("*"):
+    name = path.relative_to(packed)
+    if not path.is_file() or str(name) == "index.html" or (len(name.parts) == 1 and path.suffix == ".js"): continue
+    place = target / PAGE / name; place.parent.mkdir(parents=True, exist_ok=True); place.unlink(missing_ok=True); os.link(path, place); files.append(str(name))
 scripts = {path.name: path.read_text().replace("travel-times-trial-", "travel-times-") for path in sorted(packed.glob("*.js"))}
 style, front = (packed / "style.css").read_text(), (packed / "index.html").read_text()
 if "germany-travel-times-v1" in "".join(scripts.values()): sys.exit("The new page uses the storage of the present one")
 stamp = hashlib.sha256("".join([*scripts.values(), style, front]).encode()).hexdigest()[:10]
+own = f"-{stamp}" if update else ""                # main.js keeps its name: an open page looks for it in index.html to see whether the site has changed
 for name, text in scripts.items():
-    text = re.sub(r'(from\s+"\./[A-Za-z-]+\.js)"', rf'\1?v={stamp}"', text)
-    write(f"{PAGE}/{name}", re.sub(r'(new URL\("[a-z]+\.js)"', rf'\1?v={stamp}"', text))
+    text = re.sub(r'(from\s+"\./[A-Za-z-]+)\.js"', rf'\1{own}.js?v={stamp}"', text)
+    text = re.sub(r'(new URL\("[a-z]+)\.js"', rf'\1{own}.js?v={stamp}"', text)
+    name = name if name == "main.js" else name.replace(".js", own + ".js"); write(f"{PAGE}/{name}", text); files.append(name)
+if update: write(f"{PAGE}/files.json", json.dumps(sorted([*files, "files.json"])))
 
-START = """<script>
-// A view with "D-Ticket only" opens on the previous version of the page, which has it.
-(function () {
+ticketPage = re.search(r'TICKET_PAGE = "([^"]*)"', scripts["settings.js"])
+if not ticketPage: sys.exit("The page has changed: TICKET_PAGE")
+isMissing = bool(ticketPage[1])                    # "D-Ticket only" is still on the previous version alone
+GO_ON = """  // A view with "D-Ticket only" opens on the previous version of the page, which has it.
   function goOn() { if (/(^|[#&])ticket=deutschlandticket(&|$)/.test(location.hash)) location.replace("classic/" + location.search + location.hash); }
   goOn(); addEventListener("hashchange", goOn);
-  // The places, lists and settings kept by the previous version are taken over once; its own copy stays.
+"""
+START = """<script>
+(function () {
+""" + (GO_ON if isMissing else "") + """  // The places, lists and settings kept by the previous version are taken over once; its own copy stays.
   try { if (!localStorage.getItem("travel-times-v1") && localStorage.getItem("germany-travel-times-v1")) localStorage.setItem("travel-times-v1", localStorage.getItem("germany-travel-times-v1")); } catch (error) { /* no storage */ }
 })();
 </script>
@@ -72,18 +119,21 @@ START = """<script>
 front = replaced(front, r'(href|src)="\.\./', r'\1="'); front = replaced(front, r'"(style\.css|main\.js)"', rf'"{PAGE}/\1?v={stamp}"', 2)
 about = "".join(re.findall(r'<meta (?:name="description"|property="og:|name="twitter:)[^\n]*\n', present))
 front = replaced(front, r'<title>[^<]*</title>\n<meta name="robots" content="noindex">\n', lambda found: "<title>Travel Times</title>\n" + about + START, 1)
-front = replaced(front, r'<div class="note" id="trialNote">.*?</div>', '<div class="note" id="classicNote">“D-Ticket only” isn’t here yet. Use it on the <a href="classic/">previous version</a>.' + CITIES + "</div>", 1)
+if isMissing: front = replaced(front, r'<div class="note" id="trialNote">.*?</div>', '<div class="note" id="classicNote">“D-Ticket only” isn’t here yet. Use it on the <a href="classic/">previous version</a>.' + CITIES + "</div>", 1)
+else: front = replaced(front, r' *<section><div class="note" id="trialNote">.*?</div></section>\n', "", 1)
 # Whoever had chosen "D-Ticket only" is told on top of the map, also while a phone's panel is closed; the general sentence in the panel then goes.
-note = re.search(r' *<div id="ticketNote".*?</div>\n', front)
-if not note: sys.exit("The page has changed: ticketNote")
-front = replaced(front.replace(note[0], ""), r'( *<div id="finderNote"[^\n]*\n)', lambda found: found[1] + "    " + note[0].strip() + "\n", 1)
-front = replaced(front, "</head>", """<style>
+if isMissing:
+    note = re.search(r' *<div id="ticketNote".*?</div>\n', front)
+    if not note: sys.exit("The page has changed: ticketNote")
+    front = replaced(front.replace(note[0], ""), r'( *<div id="finderNote"[^\n]*\n)', lambda found: found[1] + "    " + note[0].strip() + "\n", 1)
+    front = replaced(front, "</head>", """<style>
 #ticketNote:not([hidden]) { background: rgba(252, 252, 251, 0.95); border-radius: 8px; }
 @media (max-width: 700px) { #ticketNote { padding: 6px 10px; box-shadow: 0 1px 6px rgba(0, 0, 0, 0.18); } }
 body:has(#ticketNote:not([hidden])) #classicNote { display: none; }
 </style>
 </head>""", 1)
-write("index.html", front)
+write("index.html", front); print("stamp", stamp, "without" if isMissing else "with", "D-Ticket only")
+if update: finish({"index.html"}); sys.exit()
 
 write("trial/index.html", f"""<!doctype html>
 <html lang="en">
@@ -97,10 +147,4 @@ write("trial/index.html", f"""<!doctype html>
 <body><p><a href="../">The trial is over: to the page</a></p></body>
 </html>
 """)
-# Every file the present page can ask for lies at its address as before, so that a page that is open goes on.
-changed = [str(path.relative_to(published)) for path in published.rglob("*") if path.is_file() and not ((target / path.relative_to(published)).exists() and os.path.samefile(path, target / path.relative_to(published)))]
-if sorted(changed) != ["index.html", "storage.js", "trial/index.html"]: sys.exit(f"Files of the published page would change or go: {changed[:10]}")
-sizes = {}
-for path in target.rglob("*"):
-    if path.is_file(): sizes[path.relative_to(target).parts[0]] = sizes.get(path.relative_to(target).parts[0], 0) + path.stat().st_size
-print(f"stamp {stamp}; {sum(sizes.values()) / 1e6:.1f} MB, of these {PAGE}/ {sizes[PAGE] / 1e6:.1f}, trial/ {sizes['trial'] / 1e6:.1f}, data/ {sizes['data'] / 1e6:.1f}")
+finish({"index.html", "storage.js", "trial/index.html"})
