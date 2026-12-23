@@ -17,3 +17,5 @@ The tests in `measure/` need the packed page on a local server, address `http://
 On this state all tests above passed, in Chromium with every trial off: names 11 searches, search order all ok, legend never early (2 pairs, 16 situations), bar at most 1.3 s still, near-miss 48 of 48 taps, 18 drags and 12 pinches without a choice, no script errors.
 
 Not tested: Safari, Firefox, real devices. `come-back.patch` is not in it.
+
+Afterwards, separately: `single-bar.patch`, one line, fits on top of the package and on e61d6e95 alone. With a single place the bar moves instead of standing at 50% (`measure/silence.mjs`, section 26). Waits for a yes.

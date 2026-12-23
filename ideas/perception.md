@@ -32,6 +32,7 @@ Working note, 23 December 2026. `SPEC.md` ranks above it. Nothing here is on the
 | 25 | **The queue:** is the first place served first? (section 23) | inspiration, found a fault | nobody is overtaken; but the legend says "To your places" 0.8 to 2.4 s before every region holds all places | ready as a patch, 3 lines |
 | 26 | **Did anything change?** What a press on "Sunday" leaves to be seen (section 24) | inspiration, became a measure | 22 to 42% of the tiles get another shade, nearly all slower | nothing to build; supports the outline from before |
 | 27 | **The long rest:** the bar stands still at 0% while a long list is prepared (section 25) | inspiration, found a fault | still for 27 of 58 s (46 places, laptop), 40 of 73 s (phone) | moving bar ready as a patch, one line |
+| 28 | **The silence in the middle of the phrase:** with one place the bar stands at 50% (section 26) | inspiration, found a fault | on a slow line 31 of 37 s, while the map fills steadily | moving bar ready as a patch, one line; a true share was dropped |
 | 5 | **Fewer, larger beats** (conductor) | inspiration | no difference | dropped |
 
 All times: cloud computer with 4 cores, browser without a window, files from the same computer. So no real network, no phone, no visitors. How something *feels* was not measured anywhere here.
@@ -671,7 +672,29 @@ Eleven questions take as long as before (21 to 64 instead of 39 to 69 ms); Frank
 
 Before: state fa0cb389. After: 1757ce92 with the five patches of this folder; the total times differ by chance and by the state, the repair makes nothing quicker.
 
-**Not touched:** a single place shows a bar standing at 50% for its few seconds. The share of finished preparation would be better still than a moving bar, but the search does not report it today. Not tested on real devices or with people.
+**A single place** has a bar standing at 50%: see section 26. The share of finished preparation would be better still than a moving bar, but the search does not report it today. Not tested on real devices or with people.
+
+## 26. The silence in the middle of the phrase: one place, and the bar says 50% (a fault; one line repairs it)
+
+**In music.** Listeners notice a silence sooner after a phrase has closed than in the middle of one, and they feel the silence in the middle as more tense ([Margulis 2007](https://doi.org/10.1525/mp.2007.24.5.485), abstract). A pause that nobody can explain is the uneasy one.
+
+**Question here.** With a single place, the commonest use: how long does nothing change on the page while it calculates?
+
+**Measured** (`measure/silence.mjs`, first visit, Frankfurt and Rostock, laptop and phone size, one run each, state 1757ce92 with the repairs of this folder):
+
+| Line | Finished after | The map: longest time without a new colour | The bar stands at 50% for |
+|---|---|---|---|
+| very quick | 7 to 10 s | 2.6 to 3.0 s | 4.7 to 6.9 s |
+| 8 Mbit/s | 36 to 38 s | 4.3 to 4.9 s | **30.5 to 32.4 s** |
+
+- **The map is not silent.** It fills in small steps all the time; the longest pause is before the first colour or shortly after it.
+- **The bar is.** With one place it is set to "half of one" and stays there to the end. It says "half done" from the first second to the last, which is wrong nearly always.
+
+**Tried and dropped: a true share.** The bar could show how much of the view has colours. But the start is slow and the end quick: at half of the time it would stand at 4 to 28%, at nine tenths at 28 to 59%. True, but it would make people expect a wait several times too long.
+
+**The repair** (`patches/single-bar.patch`, one condition in `main.js`): with a single place the page's own moving bar for "not known" runs until the map is finished. Afterwards the bar stood still for 0 s in 8 runs. From two places on the bar counts places as before.
+
+**Where it breaks down.** With "reduced motion" the bar is pale and still, as elsewhere on the page. Nothing becomes quicker. Not tried with people, on Safari, Firefox or real devices.
 
 ## Reading map
 
