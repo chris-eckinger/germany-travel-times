@@ -5,7 +5,7 @@ const playwright = require("playwright"), { serve, address } = require("./serve.
 if (!folder) { console.log("The folder of the site is missing"); process.exit(2); }
 let failed = 0, count = 0;
 const check = (name, passed, detail) => { count++; if (!passed) failed++; console.log(`${passed ? "ok     " : "FAILED "} ${name}${detail === undefined ? "" : ": " + JSON.stringify(detail)}`); };
-const UPDATED = "This map has been updated. Reload the page. Reload", MISSING = "Some data could not be loaded. Try again", tileFiles = /\/regions-?[^/]*\/[abc]-/, timetables = /\/data\/regions-/;
+const UPDATED = "This map has been updated. Reload the page. Reload", MISSING = "Some data could not be loaded. Try again", tileFiles = /\/(regions-?[^/]*|tiles)\/[abc]-/, timetables = /\/data\/regions-/;
 const otherMark = (text) => text.replace(/("mark": ?")[^"]*/, "$1another"), otherStations = (text) => { const manifest = JSON.parse(text); manifest.stations.file.file += "x"; return JSON.stringify(manifest); };
 const CASES = [
   { name: "the tiles are new, their folder is gone", files: tileFiles, gone: /\/regions-?[^/]*\/index\.json/, expected: UPDATED },

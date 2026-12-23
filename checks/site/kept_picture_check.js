@@ -2,7 +2,7 @@
 //     node checks/site/kept_picture_check.js [chromium|firefox|webkit] [module]        module: only the module by itself
 // The page part uses the published trial's data (docs/trial) with the files of web/. It makes the workers' values wait, so that what is on
 // the map meanwhile can only be the picture, and compares it with the colours of the values afterwards.
-const fs = require("fs"), os = require("os"), path = require("path"), playwright = require("playwright"), { serve, address } = require("./serve.js");
+const fs = require("fs"), os = require("os"), path = require("path"), playwright = require("playwright"), { serve, address, linkRegionMap } = require("./serve.js");
 const engine = process.argv[2] || "chromium", root = path.join(__dirname, "../.."), web = path.join(root, "web"), docs = path.join(root, "docs"), trial = path.join(docs, "trial"), folder = fs.mkdtempSync(path.join(os.tmpdir(), "kept-picture-"));
 // The trial's folder of regions has the mark of its data in its name.
 const link = (from, name) => { const to = path.join(folder, /^regions-[0-9a-f]{16}/.test(name) ? "regions" : name); fs.rmSync(to, { force: true, recursive: true }); fs.symlinkSync(path.join(from, name), to); };
@@ -10,6 +10,7 @@ for (const name of fs.readdirSync(docs)) link(docs, name);
 for (const name of fs.readdirSync(trial)) if (!/\.(js|html|css)$/.test(name)) link(trial, name);
 link(path.join(root, "prototype"), "tiles.wasm");      // packed under a name by its content
 for (const name of fs.readdirSync(web)) link(web, name);
+linkRegionMap(web, trial, folder);
 fs.writeFileSync(path.join(folder, "check.html"), "<!doctype html><title>check</title>");
 let failed = 0, count = 0;
 const check = (name, passed, detail) => { count++; if (!passed) failed++; console.log(`${passed ? "ok     " : "FAILED "} ${name}${detail === undefined ? "" : ": " + JSON.stringify(detail)}`); };

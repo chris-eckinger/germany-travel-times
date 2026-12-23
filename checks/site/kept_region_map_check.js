@@ -2,10 +2,11 @@
 // search and no timetables loaded for a place that is kept, and everything as without the store when it is slow, blocked or cleared.
 //     node checks/site/kept_region_map_check.js [chromium|firefox|webkit] [phone]
 // Uses the published trial's data and search (docs/trial) with the modules of web/. Prints the times as well.
-const fs = require("fs"), os = require("os"), path = require("path"), playwright = require("playwright"), { serve, address } = require("./serve.js");
+const fs = require("fs"), os = require("os"), path = require("path"), playwright = require("playwright"), { serve, address, linkRegionMap } = require("./serve.js");
 const engine = process.argv[2] || "chromium", isPhone = process.argv[3] === "phone", root = path.join(__dirname, "../.."), trial = path.join(root, "docs/trial"), web = path.join(root, "web"), folder = fs.mkdtempSync(path.join(os.tmpdir(), "kept-region-map-"));
 for (const name of fs.readdirSync(trial)) if (!name.endsWith(".js") || !fs.existsSync(path.join(web, name))) fs.symlinkSync(path.join(trial, name), path.join(folder, /^regions-[0-9a-f]{16}/.test(name) ? "regions" : name));
 for (const name of fs.readdirSync(web)) if (name.endsWith(".js")) fs.symlinkSync(path.join(web, name), path.join(folder, name));
+linkRegionMap(web, trial, folder);
 fs.symlinkSync(path.join(root, "docs/vendor"), path.join(folder, "vendor"));
 fs.symlinkSync(path.join(root, "prototype/tiles.wasm"), path.join(folder, "tiles.wasm"));      // packed under a name by its content
 fs.writeFileSync(path.join(folder, "check.html"), "<!doctype html><title>check</title><script src=\"vendor/h3-js.umd.js\"></script>");
