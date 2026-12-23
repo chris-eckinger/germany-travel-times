@@ -206,9 +206,24 @@ It appears with two to twelve places. With one place it would only say "0 min". 
 
 **Still open:** the open middle of the ring shows the coarse colour of the map below, so Berlin's ring looks a step darker than 3 h 21.
 
+## Who travels longest: is the switch found and understood?
+
+![Phone, the same five places: on average, and the longest trip](window-legend/longest.jpg)
+
+**The two maps give different answers.** On average Berlin is best (3 h 21), but someone travels 7 h 38 to get there. In Fulda the average is 29 minutes longer (3 h 50), and nobody travels more than 4 h 18.
+
+Eight fresh readers (language-model helpers, not people):
+
+- **Found:** two saw the laptop page on "On average" and were told that nobody should have a terribly long journey. Both would press "Longest trip", about 85% sure, and explained it rightly. Small doubt of both: it could mean "show the places with the longest trips". On the phone the switch sits in the closed panel; not tested.
+- **Understood:** all five who saw the map with "Longest trip" read it rightly and proposed Fulda. All say that the heading of the legend made the difference; at first glance they took the number for an ordinary travel time.
+- **Changed: the words over the bar.** "shortest" right under "Longest trip" read like a contradiction (both readers). "best … longer" was no pair of opposites (both). **"best … worse"** was read without trouble (one reader). "On average" keeps "shortest … longer".
+- **Tried and taken back:** no time at an own place that is out of the question, such as Berlin's 7 h 38. The first wrong guess stayed, and both readers missed the times ("I can't tell how much worse").
+
+**Still open:** the first glance. Every number on the map could be taken for one journey until the heading is read.
+
 ## How to try it
 
 - The six steps with violet, the dots (now open rings) and the clearer legend are part of `claude/equal-countries-ui` since `069b43e`. The two smaller patches here are no longer needed.
 - **[window-legend/names.patch](window-legend/names.patch)** adds names, minutes and the times of the own places to that state. It needs the data files of the minutes (`s.bin`, `s-set-paris-lyon.bin`, `summits.json` in `ideas/astro-physics/summits/` on `claude/ideas-astro-physics`) beside the page's tiles. Link: `#trials=1&window=on&dots=on&legendwords=clearer&summits=on`.
-- The view's own check passes with everything switched on, 13 of 13, laptop and phone. The page's other checks have not been run with it.
+- The view's own check passes with everything switched on, 14 of 14 (one check is new, for "best … worse"), laptop and phone. The page's other checks have not been run with it.
 - **A fault of the minutes, repaired in this patch:** the page counted its memory wrongly while they were on and threw away every fine tile out of view. 473 packets in four jumps of the map, none after the repair. Unrepaired, the shortest time was not found within 40 seconds; now it takes about 5. The other session has been told.

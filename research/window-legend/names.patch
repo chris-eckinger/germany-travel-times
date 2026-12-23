@@ -1,6 +1,24 @@
+--- a/checks/site/shortest_check.js
++++ b/checks/site/shortest_check.js
+@@ -58,6 +58,7 @@
+     for (const [lng, lat, zoom] of [[13.4, 52.5, 9], [2.3, 48.8, 7], [10, 51, 6]]) { await tab.evaluate(([lng, lat, zoom]) => germanyTravelTimes.map.jumpTo({ center: [lng, lat], zoom }), [lng, lat, zoom]); await settled(tab, 3); await tab.waitForTimeout(300); check("the shortest time stays while the map moves to " + lng + ", " + lat, await best(tab) === value && (await seen(tab)).isShown); }
+     await choose(tab, "→ to the places"); await settled(tab, 3); await best(tab); await tab.waitForTimeout(2500); now = await seen(tab); check("to the places", now.title.startsWith("Average to 3 places"), now.title);
+     await choose(tab, "Longest trip"); await best(tab); await tab.waitForTimeout(2500); now = await seen(tab); check("the longest trip", now.isShown && now.title.startsWith("Longest trip to 3 places"), now.title + " / " + now.times[0]);
++    const ends = await tab.evaluate(() => [...document.querySelectorAll("#windowLegend .compareWords span")].map((one) => one.textContent).join()); check("the longest trip: the scale goes from best to worse", ends === "best,worse", ends);
+     await choose(tab, "Usual colours"); await tab.waitForTimeout(800); check("back to the usual colours", !(await seen(tab)).isShown);
+   }
+   await browser.close(); server.kill();
 --- a/web/main.js
 +++ b/web/main.js
-@@ -200,7 +200,9 @@
+@@ -189,6 +189,7 @@
+   const box = element("windowLegend"), isShown = showsWindow(), shortest = bestTime(); box.hidden = !isShown;
+   document.body.classList.toggle("showsWindow", isShown); if (!isShown) return;
+   if (!box.childElementCount) box.innerHTML = "<div class=\"compareWords\"><span>shortest</span><span>longer</span></div><div class=\"legendBar\">" + WINDOW_COLOURS.map((colour, number) => "<span style=\"flex:" + windowWidth(number) + " 1 0;background:" + colour + ";opacity:" + settings.hexagonOpacity + "\"></span>").join("") + "</div><div id=\"windowTimes\"></div>";   // as the colours look on the map
++  [...box.querySelectorAll(".compareWords span")].forEach((one, number) => { one.textContent = (longestShown() ? ["best", "worse"] : ["shortest", "longer"])[number]; });   // "shortest" under "Longest trip" reads like a contradiction
+   // Every time stands under its border; the first and the last one end with the bar.
+   element("windowTimes").innerHTML = WINDOW_LABELS.map((above, number) => "<span" + (number ? " style=\"left:" + (100 * above / WINDOW_SPAN).toFixed(1) + "%\"" : "") + ">" + minutesText(Math.round(shortest) + above) + "</span>").join("");
+ }
+@@ -200,7 +201,9 @@
    const counted = regionMap.countedInView(); countedJobs = shares ? wantedJobs().filter((job) => counted.has(keyOf(job))) : [];
    const isLongest = longestShown(), parts = isLongest ? partsThatCount() : null;
    const shown = { mark: (shares ? shares.join() : "") + (isLongest ? "|longest" : ""), shares, longest: isLongest ? { parts } : null, coloursMark: "", coloursOf: colourNumbersOf };
@@ -11,7 +29,7 @@
    regionMap.watch([state.selection ? state.selection.tile : -1, here ? here.tile : -1]);
    regionMap.seekBest(wantsWindow() ? boxAroundPlaces() : null); const isWindow = showsWindow();
    const comparedWith = hereValue(), within = filterInForce(), best = bestTime();
-@@ -215,7 +217,25 @@
+@@ -215,7 +218,25 @@
      if (within) for (let tile = 0; tile < numbers.length; tile++) if (!(values[tile] < within)) numbers[tile] = ALL_COLOURS.length;
      return numbers;
    };
@@ -38,7 +56,7 @@
  }
  // Which groups of joined countries the places lie in, or null while one of them is not known.
  let stationGroup = null;
-@@ -733,7 +753,7 @@
+@@ -733,7 +754,7 @@
    mapView.setMarkerColour(settings.markerColour);
    mapView.setPlaceOutlines(state.places.map((place) => tiles.outline(place.tile)));
    mapView.setGroundIsGrey(trialChoice("ground") === "grey");
@@ -47,7 +65,7 @@
  }
  function placesChanged() { heldBack = false; persist(); renderPlaces(); renderLists(); renderMarkers(); refreshValues(); outlinesOfPlaces().then(() => { renderPlaces(); renderSelection(); }).catch(() => { /* without outlines a place has no country */ }); }
  
-@@ -1186,7 +1206,7 @@
+@@ -1186,7 +1207,7 @@
      onSelect: (latitude, longitude) => { if (tiles) selectPoint(latitude, longitude, "", false); },
      onPoint: (latitude, longitude, x, y) => { if (tiles) showTooltip(latitude, longitude, x, y); },
      onPointLeft: () => { element("tooltip").hidden = true; mapView.revealMarkers(0, 0, -1, true); },
