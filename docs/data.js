@@ -1,5 +1,5 @@
 // Downloading the site's data files and reading the container format (prep/README.md). Used by the page and by the worker.
-import { settings } from "./settings.js?v=ff7c137c18";
+import { settings } from "./settings.js?v=6a975cbbae";
 
 const ARRAY_TYPES = { "1,0": Uint8Array, "2,0": Uint16Array, "4,0": Uint32Array, "4,1": Int32Array };
 

@@ -9,7 +9,7 @@
 // known by its lowest number only ("canonical").
 // A country needs no border with Germany: links can lead to it from Germany through other countries. One that no links lead to
 // (Ireland) stands by itself: its trips and walks work, but nothing crosses to it.
-import { downloadJson, fetchDataFile, readContainerDirectory, unpackStream } from "./data.js?v=ff7c137c18";
+import { downloadJson, fetchDataFile, readContainerDirectory, unpackStream } from "./data.js?v=6a975cbbae";
 
 const HOME = "germany";
 const LARGEST_TRIP_COUNT = 8388608;              // the engine stores trip numbers in 23 bits (engine.c: TRIP_LIMIT)
@@ -91,6 +91,8 @@ export function countryAt(index, latitude, longitude) {
 }
 
 // What the tiles and the worker need to know about the countries in use, or null for Germany alone.
+// WALK_RULE: raised when results with countries change without their data changing (2: no direct walks across open water).
+const WALK_RULE = "2:";
 // resultMark names them with the versions of their data and links; it is part of the name of every result.
 // isFine: true, false or a function that says it for each country: with the small tiles where people live, or the large ones only.
 export function describeCountries(index, keys, manifest, isFine) {
@@ -105,7 +107,7 @@ export function describeCountries(index, keys, manifest, isFine) {
   const groups = index.groups.filter((group) => group.countries.every((key) => key in offsets));
   // The engine holds a limited number of trips in one kind of day. Beyond it the page must say so instead of trying.
   const largest = (field) => Math.max(...Object.keys(manifest.days).map((kind) => manifest.days[kind][field] + parts.reduce((sum, part) => sum + part.days[kind][field], 0) + (field === "trips" ? [...links, ...groups].reduce((sum, joined) => sum + joined.days[kind].trips, 0) : 0)));
-  const resultMark = "|+" + parts.map((part) => part.key + "." + index.countries[part.key].version + (part.isFine || areCoarse ? "" : ".coarse")).concat(links.map((link) => link.version), groups.map((group) => group.version)).join("+") + (areCoarse ? "+coarse" : "");
+  const resultMark = "|+" + WALK_RULE + parts.map((part) => part.key + "." + index.countries[part.key].version + (part.isFine || areCoarse ? "" : ".coarse")).concat(links.map((link) => link.version), groups.map((group) => group.version)).join("+") + (areCoarse ? "+coarse" : "");
   return { keys: chosen, stationCount, homeStationCount: manifest.stations.count, parts, links, groups, offsets, isFine: areFine, resultMark, fitsEngine: largest("trips") <= LARGEST_TRIP_COUNT, mostHops: largest("hops") };
 }
 
