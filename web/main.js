@@ -839,6 +839,12 @@ function comesCloser(latitude, longitude) {
 }
 let latestPoint = null;
 // Resolves to whether there is a tile. The tiles around a point far from the view have to be loaded first.
+async function selectTapped(latitude, longitude) {
+  if (!(await selectPoint(latitude, longitude, "", false))) return;
+  const selection = state.selection; if (!selection) return;
+  selection.isTapped = true; keepTappedInView();
+  mapView.map.once("dragstart", () => { selection.isTapped = false; });
+}
 async function selectPoint(latitude, longitude, name, moveMap) {
   const point = (latestPoint = {}), around = [[latitude, longitude]];
   if (!tiles.isKnownAt(latitude, longitude)) await tiles.bring(around);
@@ -938,6 +944,18 @@ function renderSelection() {
   compare.hidden = value !== value || Boolean(here && here.tile === selection.tile) || (placeNumber >= 0 && countedJobs.length < 2); compare.textContent = here ? COMPARE_BUTTON_AGAIN : COMPARE_BUTTON;
   // The box beside the mouse stands on the same tile: it says the same as the card.
   if (tooltipAt && !element("tooltip").hidden && tiles.at(tooltipAt[0], tooltipAt[1]) === selection.tile) showTooltip(...tooltipAt);
+  keepTappedInView();
+}
+// Trial "tapped": on a phone the card lies over the map. When it covers the spot that was tapped, the map moves down, just far enough that the
+// spot and the name above it stand under the card. Once per height of the card, and no more after the visitor has moved the map.
+function keepTappedInView() {
+  const selection = state.selection;
+  if (!selection || !selection.isTapped || !narrowScreen.matches || trialChoice("tapped") !== "seen") return;
+  const card = element("selectionCard").getBoundingClientRect(), frame = element("map").getBoundingClientRect(), [latitude, longitude] = tiles.point(selection.tile);
+  if (!card.height || selection.roomBelow === card.bottom) return;
+  const { x, y } = mapView.map.project([longitude / 1e7, latitude / 1e7]), missing = card.bottom + settings.tappedRoom - (frame.top + y);
+  selection.roomBelow = card.bottom;
+  if (missing > 0 && frame.left + x < card.right) mapView.map.panBy([0, -missing], { duration: 300 });
 }
 // The ＋ beside a search result: it becomes a place at once, and the map shows it with its surroundings.
 async function addResultAsPlace(result) {
@@ -1349,7 +1367,7 @@ async function start() {
   renderStatus();
 
   mapView = createMapView("map", {
-    onSelect: (latitude, longitude) => { if (tiles && !comesCloser(latitude, longitude)) selectPoint(latitude, longitude, "", false); },
+    onSelect: (latitude, longitude) => { if (tiles && !comesCloser(latitude, longitude)) selectTapped(latitude, longitude); },
     onPoint: (latitude, longitude, x, y) => { if (tiles) showTooltip(latitude, longitude, x, y); },
     onPointLeft: () => { element("tooltip").hidden = true; mapView.revealMarkers(0, 0, -1, true); },
     onMoved: () => { if (regionMap) { regionMap.moved(); drawHexagons(false); renderSummits(); renderStatus(); } },
