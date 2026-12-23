@@ -37,6 +37,7 @@ const COUNTRIES = {
   "south-tyrol-trentino": { name: "South Tyrol and Trentino", main: [46.4966, 11.3584, "Bozen / Bolzano"], near: [48.1402, 11.5583, "München Hbf"], inside: [46.0722, 11.1194, "Trento"], minutes: [220, 420], search: "Bozen", coveredWithTicket: false, far: true, empty: 0.4 },
   sweden: { name: "Sweden", main: [55.6090, 13.0007, "Malmö C"], near: [53.5530, 10.0067, "Hamburg Hbf"], inside: [59.3303, 18.0586, "Stockholm C"], minutes: [330, 800], search: "Malmö", coveredWithTicket: false, far: true, empty: 0.48 },
   norway: { name: "Norway", main: [59.9110, 10.7530, "Oslo S"], near: [53.5530, 10.0067, "Hamburg Hbf"], inside: [59.7400, 10.2040, "Drammen"], minutes: [800, 1430], search: "Oslo", coveredWithTicket: false, far: true, empty: 0.68 },
+  "great-britain": { name: "Great Britain", apart: true, main: [51.5284, -0.1337, "London Euston"], near: [49.7567, 6.6518, "Trier Hbf"], inside: [53.4770, -2.2300, "Manchester Piccadilly"], minutes: [150, 400], search: "London" },
   iceland: { name: "Iceland", apart: true, main: [64.1440, -21.9410, "Reykjavík"], near: [49.7567, 6.6518, "Trier Hbf"], inside: [63.9990, -22.5580, "Keflavík"], minutes: [40, 300], search: "Reykjav" },
 };
 const country = process.argv[2], facts = COUNTRIES[country], onlySize = process.argv[3];
@@ -76,7 +77,7 @@ async function runSize(size, browser) {
   page.on("dialog", (dialog) => dialog.accept());
   page.on("request", (request) => requested.push(new URL(request.url()).pathname));
   await context.route("https://photon.komoot.io/**", (route) => route.fulfill({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify({ type: "FeatureCollection", features: [
-    { type: "Feature", geometry: { type: "Point", coordinates: [facts.main[1], facts.main[0]] }, properties: { name: facts.main[2], countrycode: { luxembourg: "LU", netherlands: "NL", denmark: "DK", belgium: "BE", czechia: "CZ", slovakia: "SK", slovenia: "SI", lithuania: "LT", "south-tyrol-trentino": "IT", ireland: "IE", finland: "FI", estonia: "EE", latvia: "LV", cyprus: "CY", sweden: "SE", norway: "NO" }[country] } }] }) }));
+    { type: "Feature", geometry: { type: "Point", coordinates: [facts.main[1], facts.main[0]] }, properties: { name: facts.main[2], countrycode: { luxembourg: "LU", netherlands: "NL", denmark: "DK", belgium: "BE", czechia: "CZ", slovakia: "SK", slovenia: "SI", lithuania: "LT", "south-tyrol-trentino": "IT", "great-britain": "GB", ireland: "IE", finland: "FI", estonia: "EE", latvia: "LV", cyprus: "CY", sweden: "SE", norway: "NO" }[country] } }] }) }));
   const openPanel = async () => { if (size === "phone" && await page.evaluate(() => document.getElementById("panel").classList.contains("collapsed"))) { await page.tap("#panelHeader"); await page.waitForTimeout(300); } };
   const closePanel = async () => { if (size === "phone" && !(await page.evaluate(() => document.getElementById("panel").classList.contains("collapsed")))) { await page.tap("#panelHeader"); await page.waitForTimeout(300); } };
   // Too much memory for this device: the page asks first, and the check goes ahead as a visitor would.
