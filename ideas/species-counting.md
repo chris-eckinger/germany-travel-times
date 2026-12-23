@@ -8,6 +8,7 @@
 |---|---|---|---|
 | 1 | **Benchmark species:** what every similar place has and this one lacks was probably overlooked | method | finds towns whose company is missing, on every day too; half missing ones often |
 | 2 | **A second observer:** the official list of bus stops against the stops where something calls | method, Great Britain only so far | puts towns with known gaps at the top; finds fewer planted gaps than 1, but does not need the neighbours to be healthy |
+| 2b | **Map of ignorance:** show where nobody looked, beside the map of what was found | inspiration | not built; shows that the page's list of gaps leaves out Great Britain and Germany |
 | 3 | **Repeat visits:** seen on Saturday, so probably there on Thursday | method | already done by `legs_by_day.py`; nothing new |
 
 ## 1. Benchmark species
@@ -42,7 +43,7 @@
 | Denmark | complete as far as known | 2 | 3 | false alarms |
 
 **To look at, not confirmed at the source:**
-- **Tamworth**, 73,000 residents: no Arriva line in our data. [Staffordshire's notice of January 2026](https://www.staffordshire.gov.uk/Transport/Buses/Changes-to-bus-services/103-January-2026.aspx) names Arriva lines there. Very probably a gap.
+- **Tamworth**, 73,000 residents: no Arriva line in our data. [Staffordshire's notice of January 2026](https://www.staffordshire.gov.uk/Transport/Buses/Changes-to-bus-services/103-January-2026.aspx) names Arriva lines there. The [county's list](https://www.staffordshire.gov.uk/roads-parking-and-transport/public-transport-and-travel-passes/plan-your-journey/tamworth) has Arriva on most routes. A gap.
 - France, not in our list of missing files: Vitrolles, Salon-de-Provence, Martigues, Épernay, Pontarlier, Sallanches, Saverne, Molsheim, Pamiers. Some may really have few buses.
 - Germany: Kevelaer, Nördlingen, Füssen, Marktoberdorf, Sömmerda (all listed as open before), and Vreden with Stadtlohn. Hamm is a gap of the week only, known from comparing the days.
 
@@ -65,6 +66,16 @@ Adding both did not beat the better one. Use: the register needs no healthy neig
 
 **Where it breaks down.** Lists of stops keep dead ones: ordinary towns have silent stops too, and St Neots has 6 registered stops in reach of the count, all silent, which says nothing. Other countries' registers were not tried.
 
+## 2b. Map of ignorance
+
+**Principle.** Beside the map of where a bird was seen lies a second map: how well was looked there? A white spot then means "not there" or "not known", and the reader can tell which.
+
+**Here.** The page has one sentence of known gaps per country (`web/coverage.js`, in the trial "everywhere"). A country without an entry stands under "No known gaps". **Great Britain and Germany have no entry**, although town buses are missing in Telford, Tamworth, Ipswich, High Wycombe, Rhyl, Wrexham and Basingstoke (in the week), and in Delmenhorst. So the page promises more than it knows.
+
+**Finer than a country:** the sentence could stand only on the card of tiles in the towns concerned ("the town buses are missing here; real journeys can be shorter"). "Missing" by the simple rule are 73 towns in France (2.3 million residents within 3 km), 19 in Great Britain (0.8 million), 10 in Germany (0.3 million). These include false alarms, so only checked towns should get the sentence. Not built, not tried.
+
+**Where it breaks down.** The birdwatchers' score counts sightings per square. For us many trips are no proof that all are there: half missing towns would look well known.
+
 ## 3. Repeat visits
 
 **Principle.** A bird heard on one of four mornings lives there; the other three mornings missed it.
@@ -84,6 +95,12 @@ Adding both did not beat the better one. Use: the register needs no healthy neig
 | Johnston 2021, [doi](https://doi.org/10.1111/ddi.13271); Rapacciuolo 2021, [doi](https://doi.org/10.1111/oik.08215); Boyd 2023, [doi](https://doi.org/10.1111/brv.12961) | abstracts | complete lists help most; four ways to deal with uneven looking |
 | Pärtel 2011, dark diversity, [doi](https://doi.org/10.1016/j.tree.2010.12.004); Lewis 2015, [doi](https://doi.org/10.1111/2041-210x.12443) | abstracts | species that could live there and do not |
 
+| Ruete 2015, ignorance maps, [text](https://pmc.ncbi.nlm.nih.gov/articles/PMC4549634) | text, by an automatic summary; formula inferred there | idea 2b; not tested with readers |
+| Rocchini 2011, maps of ignorance; Ladle and Hortal 2013 | search summary | idea 2b |
+| Eaton, Plaisant and Drizd 2005 in a [survey on showing missing data](https://arxiv.org/abs/2410.03712) | search summary | readers often do not notice a gap that is drawn as an ordinary value |
+| Xiao and others 2019, camera traps and occupancy, [Chinese](https://www.biodiversity-science.net/CN/10.17520/biods.2018195) | search summary | idea 3 again: repeated visits separate "absent" from "not seen" |
+| Two lists compared: Brittain and Böhning 2009, [doi](https://doi.org/10.1007/s10182-008-0085-y); [census preprint](https://arxiv.org/abs/1703.03022) | search summaries | lists that miss the same things make the total look too small: a stop list and a timetable from the same companies would do that |
+
 **Searched with little result:** Chinese, Japanese, German and French, one or two searches each. PubMed answers "dark" and "opportunistic" with medicine.
 
-**Open:** estimating how many species are still unseen (Chao), capture and recapture with two lists, the length of a list as a measure of effort, camera traps, traces in water, joining lists of different quality.
+**Open:** estimating how many species are still unseen (Chao), the length of a list as a measure of effort, traces in water, joining lists of different quality; full texts of the last five rows. No study was found that uses such estimates on street maps or timetables.
