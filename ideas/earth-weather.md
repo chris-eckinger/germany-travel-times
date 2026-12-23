@@ -739,6 +739,67 @@ Programs: `ideas/earth-weather/d-ticket/` (`cut.py` takes the uncovered trips ou
 
 Programs: `ideas/earth-weather/feels-like/` (`felt.c` splits the trips, `look.py` compares the colours, `meet.py` the meeting places; they read the files that `yearly-change/four_days.sh` makes, with the `.con` files kept).
 
+## 16. Everybody sets off at eight: a wind map of journeys (works as a film; a suggestion)
+
+**From the field:** weather pages show the wind as small moving points, not as numbers. One sees at once where it blows and how fast.
+
+**Here:** 4,000 people drawn by residents want to go from one place to somewhere in Germany and all set off at 8:00. Each is a black dot that follows the quickest real connection, stop by stop, at the speed of its train or bus. Whoever arrives stays there and takes the colour of the map. After 30 seconds the travel-time map has painted itself.
+
+![Above from Frankfurt, below from Görlitz, at 9:00, 10:00, 12:00 and 16:00](earth-weather/eight-oclock/frames.jpg)
+
+Film to open in a browser: `earth-weather/eight-oclock/frankfurt.html` (1.1 MB, works alone).
+
+- **It explains the map without a word:** the dots run ahead along the fast lines, a town fills up, and the country between two towns comes later, by bus from the station.
+- **It says what a figure cannot:** at noon 52 of 100 people from Frankfurt are there, from Görlitz 6.
+- **It is light enough:** one picture takes 4 to 7 ms with the processor slowed four times (one in ten 12 to 43 ms, when many arrive at once). People who have arrived are painted only once; without that it was 80 ms.
+- **The calculation is one search for one minute** that also remembers the way: 0.12 to 0.13 s in the native trial program for Germany. The page's engine does not remember the way today; that part would have to be built.
+
+**Relatives:** the time lapse of the session on games and film (section 18 there) lets the coloured area grow. Its note says that this is not a film of a journey; this is one. The veins of the session on living navigation (section 5) show the ways, standing still.
+
+**Would a visitor notice and miss it?** Notice: very likely. Miss: hardly anybody would look for it. It is for the first impression, for "how do I read this map?", and for showing it to others. Not tested with people.
+
+**Limits:** one single departure, Monday to Thursday, 8:00, so its colours differ from the map, which shows the average of the day. Straight lines between stops, 3 minutes for a change. Only for one place. Must not run by itself for people who asked their device for less movement.
+
+Programs: `ideas/earth-weather/eight-oclock/` (`flow.c` search with the way, `film.py` draws the people and writes the ways, `film.html` the player, `shot.js` pictures and times).
+
+## 17. What a time allows: 14 hours minus twice the trip (confirms another session's idea)
+
+**From the field:** weather services now warn with the consequence ("trees may fall") and not only with the value ("90 km/h"). Whether that helps is disputed. In an online experiment people understood it better, above all with advice ([2018](https://doi.org/10.1175/wcas-d-18-0038.1), abstract). In a field test with 2,615 answers in an app it made no difference; what counted was how near and how strong the storm was ([2020](https://nhess.copernicus.org/articles/20/2811/2020/), first two thirds read, the end in summary).
+
+**Already there:** the session on living navigation has the words for the colours (section 21: up to 1½ hours for an evening, up to 3 hours for a day out). My trial was made without knowing it and agrees. New are the other countries, the Sunday and a rule to do in one's head.
+
+**The rule:** leaving at 8:00 and home by 22:00 leaves **14 hours minus twice the average time** at the place. Against the real connections:
+
+| | Middle error | Half within | Nine in ten within |
+|---|---|---|---|
+| Germany, Monday to Thursday | 0 min | 24 min | 61 min |
+| Germany, Saturday | 1 min | 24 min | 61 min |
+| Germany, Sunday | 3 min | 25 min | 75 min |
+| Sweden, Monday to Thursday | 0 min | 23 min | 67 min |
+| France, Monday to Thursday | 25 min too much | 33 min | 110 min |
+
+(The rule also takes off 10 minutes, fitted on the first row only. Trips up to 5 hours on average.) So "about 6 hours there" can stand beside any time up to 5 hours without another calculation.
+
+**The day out holds everywhere, the evening does not.** Between 1 and 1½ hours, two hours in the evening (leaving 17:30, home by 23:00) work in 88% of the cases in Germany, 86% in Sweden, but only 52% in France. Words for the evening would need a limit per country.
+
+Programs: `ideas/earth-weather/day-rule/` (`day.c`, `look2.py`, `rule.py`).
+
+## 18. Fine only where something changes (dropped)
+
+**From the field:** weather models refine their grid only where something happens, and one test ran 3.7 times as fast ([2024](https://arxiv.org/abs/2404.16648), main parts skimmed).
+
+**Trial:** ten places in Germany, blocks of tiles in which all tiles end up with the same colour. Blocks of 1.8 km (14 tiles) are of one colour for 75% of the tiles, of 0.9 km for 89%, of 3.6 km for 54%.
+
+**Dropped:** the tiles are not what takes the time. In the native program the search needs 8.3 of 10.5 seconds, the tiles about a fifth. Even if every block of one colour were known beforehand, about 15% would be saved. In a weather model every cell costs the same work; here the work is in the timetable.
+
+## More transfers from this round, not tried
+
+- **Few answers are enough, if they are about what people noticed.** The American page "Did you feel it?" turns simple questions into a strength; ten answers from one spot scatter by only a quarter of a step ([2011](https://www.annalsofgeophysics.eu/index.php/annals/article/view/5354), parts read). For us: "does this match your trip?" for known trips. It would need a place to collect answers, which the site does not have.
+- **Large shapes last longer than small ones.** Rain forecasts for the next hours split the picture by size and trust each size for a different time ([2019](https://gmd.copernicus.org/articles/12/4185/2019/), first part read). For us: when the start moves a little, the far map stays and only the near one changes; the prepared surroundings (8) already use that.
+- **Novices look at their home town first, experts at the legend** ([eye tracking on five weather maps, 34 people, 2019](https://doi.org/10.3390/ijgi8060256), first third read, rest in summary). Hidden legends and menus were missed. Speaks for a legend that is always open.
+- **The seven-day forecast** was understood better with fewer days and with times instead of chances ([2020](https://doi.org/10.1175/wcas-d-20-0086.1), abstract, 885 people). For us: fewer figures on the card.
+- **Are fronts needed at all?** A British article doubts it, now that everybody gets the values for the own place ([2016](https://doi.org/10.1002/wea.2741), abstract). Fits section 7: no use proven for lines where the time jumps.
+
 ## Searched
 
 English, Chinese and Japanese: travel-time tables and their compression, swapping source and station, choosing representatives, correcting a cheap model with few expensive runs, coarse inner loops in weather analysis, how many bits of a weather field are real. In Chinese, a summary of a paper on packing travel-time tables with a guaranteed error was found, but its page did not open. In Japanese, nothing usable on these questions.
@@ -775,6 +836,7 @@ English, Chinese and Japanese: travel-time tables and their compression, swappin
 | Extra measurements where they matter | review [2016](https://doi.org/10.1175/bams-d-14-00259.1) (abstract): gain on average below 10% | A warning not to expect much from placing control tiles cleverly |
 | Cheap model corrected by few expensive runs | review [2016](https://arxiv.org/abs/1609.07196) and new ones (list) | Already in 1 |
 | Rivers | fast routing 2026, two papers (list) | Nothing yet |
+| Wording of warnings, reading weather maps, finer grids, felt reports, moving points | 8 papers, see 16 to 18 and the list after them | **16** (film), a rule for the day out (17), finer grids dropped (18) |
 | Rain in the next hours | 17 titles (list) | Nearly all learnt networks; nothing to carry over yet |
 | Showing uncertainty | hurricane cone 2007, 2015, 2020 (abstracts) | An estimate is easily misread; see 1d |
 | Chinese | travel-time tables (OpenAlex, titles and abstracts) | One hit, an unrelated warning program |

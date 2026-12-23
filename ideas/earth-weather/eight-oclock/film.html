@@ -1,0 +1,20 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Everybody sets off at eight</title>
+<style>body{margin:0;background:#f3f2ee;font:16px system-ui;color:#0b0b0b}#t{position:fixed;left:16px;top:12px}#c{font-size:44px;font-weight:700;font-variant-numeric:tabular-nums}canvas{display:block}button{font:inherit;padding:8px 14px}#k{position:fixed;left:16px;bottom:14px;line-height:1.5}#k i{display:inline-block;width:12px;height:12px;border-radius:6px;margin-right:4px}</style>
+<canvas id="v"></canvas><div id="t"><div id="c"></div><div id="s"></div><p><button id="b">Again</button></p></div><div id="k"></div>
+<script>
+const D=/*DATA*/null;
+const steps=[[15,"#a5e68c"],[30,"#1f7a2c"],[40,"#9ccdf7"],[50,"#5a8bbf"],[60,"#0a2f6e"],[90,"#ffe58f"],[120,"#d47800"],[180,"#ffbdb3"],[240,"#d06a68"],[300,"#8a2b30"],[360,"#42000b"],[480,"#dcc6f7"],[1e9,"#6b3fa0"]];
+document.getElementById("k").innerHTML=[[0,2,"up to ½ h"],[2,5,"½–1 h"],[5,7,"1–2 h"],[7,11,"2–6 h"],[11,13,"longer"]].map(x=>steps.slice(x[0],x[1]).map(y=>`<i style="background:${y[1]}"></i>`).join("")+x[2]).join("<br>")+`<br><i style="background:#0b0b0b"></i>on the way`;
+const [LA,LO,TI,PA]=D.n,ways=D.e.map(e=>{const w=[];for(let i=e;i>=0;i=PA[i])w.push(i);return w.reverse();}),at=new Int32Array(ways.length),v=document.getElementById("v"),g=v.getContext("2d");let P,W,H;
+function fit(){const r=devicePixelRatio;W=innerWidth;H=innerHeight;v.width=W*r;v.height=H*r;v.style.width=W+"px";g.setTransform(r,0,0,r,0,0);const m=y=>Math.log(Math.tan(Math.PI/4+y*Math.PI/360))*180/Math.PI,a=m(47.2),b=m(55.1),s=Math.min((W-20)/9.4,(H-20)/(b-a));P=(la,lo)=>[(lo-10.45)*s+W/2,H/2-(m(la)-(a+b)/2)*s];}
+fit();onresize=fit;
+// t in tenths of a minute. People who have arrived stay where they are: painted once, on a layer of their own.
+const order=ways.map((w,k)=>k).sort((a,b)=>TI[ways[a].at(-1)]-TI[ways[b].at(-1)]),still=document.createElement("canvas"),s=still.getContext("2d");let there=0,last=1e9,size="";
+function draw(t){const r=devicePixelRatio;if(t<last||size!==W+"x"+H){size=W+"x"+H;there=0;still.width=v.width;still.height=v.height;s.setTransform(r,0,0,r,0,0);s.fillStyle="#f3f2ee";s.fillRect(0,0,W,H);s.fillStyle="#d9d8d3";for(const [a,o] of D.b){const p=P(a/100,o/100);s.fillRect(p[0]-1,p[1]-1,2,2);}}last=t;
+ for(;there<order.length;there++){const e=ways[order[there]].at(-1);if(TI[e]>t)break;const p=P(LA[e]/1000,LO[e]/1000);s.fillStyle=steps.find(x=>TI[e]<=x[0]*10)[1];s.beginPath();s.arc(p[0],p[1],2.6,0,7);s.fill();}
+ g.drawImage(still,0,0,W,H);g.fillStyle="#0b0b0b";
+ for(let n=there;n<order.length;n++){const k=order[n],w=ways[k];let i=at[k];if(TI[w[i]]>t)i=0;while(TI[w[i+1]]<=t)i++;at[k]=i;const a=w[i],b=w[i+1],f=(t-TI[a])/(TI[b]-TI[a]||1),p=P((LA[a]+(LA[b]-LA[a])*f)/1000,(LO[a]+(LO[b]-LO[a])*f)/1000);g.fillRect(p[0]-1.5,p[1]-1.5,3,3);}
+ const q=Math.floor(t/10)+480;document.getElementById("c").textContent=Math.floor(q/60)%24+":"+String(q%60).padStart(2,"0");document.getElementById("s").textContent=Math.floor(100*there/ways.length)+" of 100 people are there";}
+let from;function run(n){from??=n;const t=(n-from)/1000*240;draw(Math.min(t,7200));if(t<7200)requestAnimationFrame(run);}
+document.getElementById("b").onclick=()=>{from=undefined;requestAnimationFrame(run);};if(!location.hash.includes("still"))requestAnimationFrame(run);
+</script>
