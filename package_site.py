@@ -22,6 +22,7 @@ import hashlib
 import io
 import json
 import os
+import re
 import shutil
 import sys
 import time
@@ -151,6 +152,22 @@ def sha256_of(path):
     return digest.hexdigest()
 
 
+def copy_page(site_folder):
+    """The page's own code and style from web/ into the site; nothing else there is touched."""
+    shutil.copytree(os.path.join(REPOSITORY, "web"), site_folder, ignore=shutil.ignore_patterns("*.md", "__pycache__"), dirs_exist_ok=True)
+    # The page's own code and style get one version stamp, built from their contents, in every reference to them.
+    # Without it a browser can mix a kept old file with a new one for up to ten minutes after a publish.
+    own_files = sorted(name for name in os.listdir(site_folder) if name.endswith((".js", ".css", ".html")))
+    stamp = hashlib.sha256(b"".join(open(os.path.join(site_folder, name), "rb").read() for name in own_files)).hexdigest()[:10]
+    for name in own_files:
+        path = os.path.join(site_folder, name)
+        text = open(path, encoding="utf-8").read()
+        text = re.sub(r'(from\s+"\./[A-Za-z-]+\.js)"', r'\1?v=' + stamp + '"', text)
+        text = re.sub(r'(new URL\("(?:worker|storageworker)\.js)"', r'\1?v=' + stamp + '"', text)
+        text = re.sub(r'((?:src|href)="(?:main\.js|style\.css|notice\.css))"', r'\1?v=' + stamp + '"', text)
+        open(path, "w", encoding="utf-8").write(text)
+
+
 def main():
     site_folder = os.path.join(REPOSITORY, "site")
     if "--site-folder" in sys.argv:
@@ -177,19 +194,7 @@ def main():
     for entry in os.listdir(site_folder):          # empty the folder but keep it, so that a local web server on it keeps working
         path = os.path.join(site_folder, entry)
         shutil.rmtree(path) if os.path.isdir(path) else os.remove(path)
-    shutil.copytree(os.path.join(REPOSITORY, "web"), site_folder, ignore=shutil.ignore_patterns("*.md", "__pycache__"), dirs_exist_ok=True)
-    # The page's own code and style get one version stamp, built from their contents, in every reference to them.
-    # Without it a browser can mix a kept old file with a new one for up to ten minutes after a publish.
-    import hashlib, re
-    own_files = sorted(name for name in os.listdir(site_folder) if name.endswith((".js", ".css", ".html")))
-    stamp = hashlib.sha256(b"".join(open(os.path.join(site_folder, name), "rb").read() for name in own_files)).hexdigest()[:10]
-    for name in own_files:
-        path = os.path.join(site_folder, name)
-        text = open(path, encoding="utf-8").read()
-        text = re.sub(r'(from\s+"\./[A-Za-z-]+\.js)"', r'\1?v=' + stamp + '"', text)
-        text = re.sub(r'(new URL\("(?:worker|storageworker)\.js)"', r'\1?v=' + stamp + '"', text)
-        text = re.sub(r'((?:src|href)="(?:main\.js|style\.css|notice\.css))"', r'\1?v=' + stamp + '"', text)
-        open(path, "w", encoding="utf-8").write(text)
+    copy_page(site_folder)
     os.makedirs(data_folder)
     os.makedirs(vendor_folder)
     open(os.path.join(site_folder, ".nojekyll"), "w").close()   # GitHub Pages: serve the files as they are
@@ -278,7 +283,7 @@ def main():
         prestored = json.load(open(os.path.join(prestored_folder, "manifest.json")))
         built_for = {"engine_source_sha256": sha256_of(os.path.join(REPOSITORY, "engine", "engine.c")), "lists_sha256": sha256_of(os.path.join(REPOSITORY, "web", "lists.json")),
                      "stations_sha256": walking_stations_identifier, "footpaths_sha256": walking_manifest["footpaths"]["native"]["sha256"],
-                     "tile_parts_sha256": [part["sha256"] for part in mixed_tiles["parts"]],
+                     "tile_parts_sha256": [part["sha256"] for part in mixed_tiles["parts"]], "list_reader_sha256": sha256_of(os.path.join(REPOSITORY, "engine", "list_file.wasm")),
                      "service_days": {kind: timetable_manifest["days"][kind]["site"]["file"] for kind in KINDS_OF_DAY}}
         if prestored["built_for"] != built_for:
             sys.exit("STOPPED: data/prestored-mixed was built for another timetable, engine, walking tables or lists.json than the ones being "
@@ -297,7 +302,7 @@ def main():
                 prestored_bytes += files[view]["bytes"]
             prestored_lists[described["key"]] = {"name": described["name"], "files": files}
         assert prestored_bytes <= LARGEST_PRESTORED_BYTES, f"the ready-made results take {prestored_bytes / 1e6:.0f} MB, above 600 MB"
-        manifest["prestored"] = {"tolerance_minutes": prestored["tolerance_minutes"], "tolerance_share": prestored["tolerance_share"], "bytes": prestored_bytes, "lists": prestored_lists}
+        manifest["prestored"] = {"reader": publish(os.path.join(REPOSITORY, "engine", "list_file.wasm"), "list-reader", "wasm"), "bytes": prestored_bytes, "lists": prestored_lists}
         print(f"ready-made results: {sum(len(entry['files']) for entry in prestored_lists.values())} files, {prestored_bytes / 1e6:.1f} MB")
     with open(os.path.join(site_folder, "manifest.json"), "w") as handle:
         json.dump(manifest, handle, indent=1)

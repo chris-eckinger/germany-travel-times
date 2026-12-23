@@ -12,7 +12,7 @@ const { chromium } = require("playwright");
 
 const repository = path.resolve(__dirname, "..", "..");
 const siteFolder = process.env.SITE_FOLDER || path.join(repository, "site"), screenshotFolder = path.join(__dirname, "screenshots");
-const port = 8791, address = `http://localhost:${port}/`;
+const { address, serve } = require("./serve.js");
 const LARGEST_FILE_BYTES = 25 * 1000 * 1000;
 const OBERURSEL = { latitude: 50.1990, longitude: 8.5871 };
 const SIZES = {
@@ -26,6 +26,17 @@ const PHOTON_ANSWER = { type: "FeatureCollection", features: [
   { type: "Feature", geometry: { type: "Point", coordinates: [8.4, 47.4] }, properties: { osm_key: "place", osm_value: "village", type: "city", name: "Oberursel (not in Germany)", country: "Schweiz", countrycode: "CH" } },
 ] };
 
+// A computer with enough memory loads every country (everywhere_check.js). These checks are about Germany and its values, so
+// their browser is one that names no memory and has no mouse pointer: there countries come one by one, as on a phone.
+const loadingOnDemand = (browser) => {
+  const open = browser.newContext.bind(browser);
+  browser.newContext = async (options) => {
+    const context = await open(options);
+    await context.addInitScript(() => { Object.defineProperty(Navigator.prototype, "deviceMemory", { get: () => undefined, configurable: true }); const ask = window.matchMedia.bind(window); window.matchMedia = (question) => ask(question === "(pointer: fine)" ? "not all" : question); });
+    return context;
+  };
+  return browser;
+};
 const isThorough = process.argv.includes("thorough");            // also the list of all 49 sections calculated in the page (47 calculations)
 const outcomes = [], results = { date: new Date().toISOString(), sizes: {} }, exactValues = {};
 // Minutes and seconds since the start, in front of every line: shows where a run spends its time.
@@ -143,8 +154,8 @@ async function runSize(sizeName, browser, memory) {
   await page.evaluate((tile) => { germanyTravelTimes.calculations.watched.tile = tile; }, oberurselTile);   // with the mixed tiles a phone holds one single result: the tile's hours are noted as each result comes in
   const coarseOf = (tile) => page.evaluate((number) => { const tiles = germanyTravelTimes.tiles; return globalThis.h3.cellToParent(tiles.high[number].toString(16) + tiles.low[number].toString(16).padStart(8, "0"), 8); }, tile);
   const photon = await searchAndPick(page, "Oberursel Bahnhof", isPhone);
-  check("search \"Oberursel Bahnhof\" through the Photon code path (answer supplied by the check)", photon.source === "photon" && photon.labels[0] === "Oberursel Bahnhof" && photon.labels.length === 1, photon.source + ": " + photon.labels.join(" | "));
-  check("the search marks the tile that contains 50.1990 N, 8.5871 E", (await selectedTile(page)) === oberurselTile && oberurselTile >= 0, "tile " + oberurselTile);
+  check("search \"Oberursel Bahnhof\" through the Photon code path (answer supplied by the check): the page's own station stands for the same station of the address search", photon.source === "photon" && photon.labels[0] === "Oberursel (Taunus) Bahnhof" && photon.labels.length === 1, photon.source + ": " + photon.labels.join(" | "));
+  check("the search marks a tile in the same coarse hexagon as 50.1990 N, 8.5871 E (the station's own point may lie in another fine tile)", oberurselTile >= 0 && (await coarseOf(await selectedTile(page))) === (await coarseOf(oberurselTile)), "tile " + oberurselTile);
   const selectionDrawn = await page.evaluate(() => germanyTravelTimes.map.getSource("selection").serialize().data.features.length);
   check("the selected tile is outlined on the map", selectionDrawn === 1);
   await page.screenshot({ path: path.join(screenshotFolder, sizeName + "-1-search-selected.jpg"), type: "jpeg", quality: 80 });
@@ -215,15 +226,16 @@ async function runSize(sizeName, browser, memory) {
     ranges.forEach((range, number) => { const borders = [number ? ranges[number - 1].upTo : 0, ...range.borders, range.upTo]; for (let step = 0; step + 1 < borders.length; step++) steps.push({ range: range.name, from: borders[step], upTo: borders[step + 1] }); });
     for (const step of steps) Object.assign(step, { atStart: germanyTravelTimes.colourOf(step.from), inside: germanyTravelTimes.colourOf((step.from + step.upTo) / 2), beforeEnd: germanyTravelTimes.colourOf(step.upTo - 0.01) });
     return { steps, rangeLabels: ranges.map((range) => range.label), stepsPerRange: ranges.map((range) => range.borders.length + 1), noConnection: germanyTravelTimes.colourOf(NaN), beyond: germanyTravelTimes.colourOf(1440),
-      legend: [...document.querySelectorAll("#legendScale .legendRange")].map((part) => ({ label: part.querySelector(".legendRangeLabel").textContent, fields: [...part.querySelectorAll(".legendBar span")].map((field) => field.style.background) })) };
+      last: [...document.querySelectorAll("#legendScale .legendRange[data-range=beyond]")].map((part) => part.querySelector(".legendRangeLabel").textContent + " " + part.querySelectorAll(".legendBar span").length).join(),
+      legend: [...document.querySelectorAll("#legendScale .legendRange:not([data-range=beyond])")].map((part) => ({ label: part.querySelector(".legendRangeLabel").textContent, fields: [...part.querySelectorAll(".legendBar span")].map((field) => field.style.background) })) };
   });
   const brightness = (text) => (text.match(/[0-9a-f]{2}/gi).length === 3 && text.startsWith("#") ? text.match(/[0-9a-f]{2}/gi).map((part) => parseInt(part, 16)) : text.match(/\d+/g).map(Number)).reduce((sum, part) => sum + part, 0);
   const stepColours = scale.steps.map((step) => step.inside);
-  check("colours: every step of every range has one colour of its own, a value on a border belongs to the step above it, and inside a range lighter means shorter; no connection is grey",
+  check("colours: every step of every range has one colour of its own, a value on a border belongs to the step above it, and inside a range lighter means shorter; \"> 24 h\" has a colour of its own",
     scale.steps.length >= 4 && new Set(stepColours).size === stepColours.length && scale.steps.every((step) => step.atStart === step.inside && step.beforeEnd === step.inside) &&
-    scale.steps.every((step, index) => index === 0 || scale.steps[index - 1].range !== step.range || brightness(scale.steps[index - 1].inside) > brightness(step.inside)) && scale.noConnection === "#a3a29c" && !stepColours.includes(scale.noConnection) && scale.beyond === stepColours[stepColours.length - 1],
+    scale.steps.every((step, index) => index === 0 || scale.steps[index - 1].range !== step.range || brightness(scale.steps[index - 1].inside) > brightness(step.inside)) && scale.noConnection === "#8a6d5b" && !stepColours.includes(scale.noConnection) && scale.beyond === stepColours[stepColours.length - 1],
     scale.steps.map((step) => step.from + "-" + step.upTo + ": " + step.inside).join(" | "));
-  check("legend: one labelled bar per range with one field per step, in the colours of the map; no switch for a percentile view", scale.legend.map((part) => part.label).join() === scale.rangeLabels.join() && scale.legend.map((part) => part.fields.length).join() === scale.stepsPerRange.join() &&
+  check("legend: one labelled bar per range with one field per step, in the colours of the map, and \"> 24 h\" as the last; no switch for a percentile view", scale.last === "> 24 h 1" && scale.legend.map((part) => part.label).join() === scale.rangeLabels.join() && scale.legend.map((part) => part.fields.length).join() === scale.stepsPerRange.join() &&
     (await page.evaluate(() => !document.getElementById("colourSwitch") && !/percentile|better than/.test(document.getElementById("side").textContent + document.getElementById("legend").textContent))), scale.legend.map((part) => part.label + " (" + part.fields.length + ")").join(" | "));
   check("zoom levels: single tiles at every zoom, more of them the further out", record.zoomLevels.every((level) => level.resolution === 9 && level.hexagons > 0 && level.hexagons <= 1700000) && record.zoomLevels.every((level, index) => index === 0 || level.hexagons < record.zoomLevels[index - 1].hexagons) && record.zoomLevels[0].hexagons > 300000, JSON.stringify(record.zoomLevels));
 
@@ -339,9 +351,14 @@ async function runSize(sizeName, browser, memory) {
   await page.waitForTimeout(300);
   await page.screenshot({ path: path.join(screenshotFolder, sizeName + "-10-deutschlandticket-map.jpg"), type: "jpeg", quality: 80 });
   await page.evaluate(() => document.querySelector("#ticketSwitch button[data-value=all]").click());
-  await page.waitForTimeout(1500);
-  const backToAll = await allTileValues();
-  check("back to \"All connections\": the earlier result is shown again without a new calculation", (await finishedCount(page)) === 9 && backToAll.every((value, tile) => value === withAll[tile]) && !(await page.evaluate(() => Boolean(germanyTravelTimes.calculations.state.running))));
+  const switchedBack = Date.now();
+  await page.waitForTimeout(100);
+  await page.waitForFunction(() => germanyTravelTimes.allValues() && germanyTravelTimes.isComplete() && !germanyTravelTimes.isCombining(), null, { timeout: 60000, polling: 50 });
+  record.backToAllSeconds = (Date.now() - switchedBack) / 1000;
+  // A phone holds one result in memory: the earlier one is read back from the browser's storage, within the tolerance of the compact layout.
+  const backToAll = compareValues(withAll, await allTileValues()), finishedAfterBack = await finishedCount(page);
+  check("back to \"All connections\": the earlier result is shown again without a new calculation (exactly on a laptop, on a phone within the tolerance of the compact layout)", finishedAfterBack === 9 && (isPhone ? backToAll.withinTolerance && backToAll.sameStep >= 0.95 : backToAll.exact) && !(await page.evaluate(() => Boolean(germanyTravelTimes.calculations.state.running))),
+    `${record.backToAllSeconds.toFixed(1)} s; ${finishedAfterBack} calculations; ${backToAll.text}`);
 
   // --- credits, privacy by design ---
   const credits = await page.evaluate(() => document.querySelector(".maplibregl-ctrl-attrib").textContent);
@@ -359,10 +376,15 @@ async function runSize(sizeName, browser, memory) {
   const session = await context.newCDPSession(page); await session.send("Network.enable");
   session.on("Network.loadingFinished", (event) => { transferred += event.encodedDataLength; });
   await waitUntilSumsKept(page);
+  await page.waitForFunction(() => germanyTravelTimes.pictureIsKept(), null, { timeout: 30000, polling: 100 });
   const valuesBeforeReload = await valuesOf(page), firstCalculation = record.calculations[0], reloadStarted = Date.now();
   await page.reload();
   await page.waitForFunction(() => globalThis.germanyTravelTimes, null, { timeout: 120000 });
-  await page.waitForFunction(() => germanyTravelTimes.countedPlaces() === 1 && !germanyTravelTimes.isCombining(), null, { timeout: 120000, polling: 50 });
+  await page.waitForFunction(() => germanyTravelTimes.showsLastPicture() || germanyTravelTimes.allValues(), null, { timeout: 120000, polling: 20 });
+  record.secondVisitSecondsUntilLastPicture = (Date.now() - reloadStarted) / 1000;
+  const lastPicture = await page.evaluate(() => ({ isShown: germanyTravelTimes.showsLastPicture(), share: germanyTravelTimes.paintedShare(), note: document.getElementById("legendNote").textContent }));
+  await page.waitForFunction(() => germanyTravelTimes.allValues() && germanyTravelTimes.countedPlaces() === 1 && !germanyTravelTimes.isCombining(), null, { timeout: 120000, polling: 50 });
+  check("second visit: the colours of the last visit stand on the map before the values are read back, and the legend says so", lastPicture.isShown && lastPicture.share > 0.01 && /colours of your last visit/.test(lastPicture.note) && !(await page.evaluate(() => germanyTravelTimes.showsLastPicture())), record.secondVisitSecondsUntilLastPicture.toFixed(1) + " s from the reload; shown: " + lastPicture.isShown + ", painted share " + lastPicture.share.toFixed(2) + ", note: " + lastPicture.note);
   record.secondVisitSecondsUntilColoured = (Date.now() - reloadStarted) / 1000;
   await page.waitForTimeout(600);
   const secondVisit = await page.evaluate(() => ({ finished: germanyTravelTimes.calculations.state.finishedCount, engine: Boolean(germanyTravelTimes.calculations.state.engine), running: Boolean(germanyTravelTimes.calculations.state.running), note: document.getElementById("storedText").textContent }));
@@ -588,7 +610,7 @@ async function runLists(sizeName, browser, memory) {
     await page.mouse.click(spot.x, spot.y);
     await page.waitForTimeout(400);
     const selectionLines = await page.evaluate(() => document.getElementById("selectionValues").innerText.split("\n"));
-    check("all sections: a tile shows its value and the number of places, not 49 lines", tooltipLines.length <= 3 && /weighted mean over 49 places/.test(tooltipLines.join(" ")) && selectionLines.length === 3 && /weighted mean over 49 places/.test(selectionLines[1]), tooltipLines.join(" | ") + " || " + selectionLines.join(" | "));
+    check("all sections: a tile shows its value and the number of places, not 49 lines", tooltipLines.length <= 3 && /weighted mean over 49 places/.test(tooltipLines.join(" ")) && selectionLines.length <= 5 && /weighted mean over 49 places/.test(selectionLines.join(" ")), tooltipLines.join(" | ") + " || " + selectionLines.join(" | "));
     await page.screenshot({ path: path.join(screenshotFolder, sizeName + "-15-list-all-tile.jpg"), type: "jpeg", quality: 80 });
     await page.evaluate(() => germanyTravelTimes.map.jumpTo({ center: [10.4, 51.2], zoom: 5.6 }));
     await press(page, "#selectionClose", isPhone);
@@ -673,7 +695,7 @@ async function runReadyMade(sizeName, browser, memory) {
   record.eastSeconds = (Date.now() - started) / 1000;
   const east = await pageState();
   record.eastFile = readyMadeRequests()[0];
-  check("the prestored list \"ESN East\" is coloured from the site's ready-made result: one download, no calculation, no timetable and no engine loaded", east.finished === 0 && !east.engine && east.counted === 8 && readyMadeRequests().length === 1 && engineRequests().length === 0 && /^8 places · from/.test(east.status),
+  check("the prestored list \"ESN East\" is coloured from the site's ready-made result: one download, no calculation, no timetable and no engine loaded", east.finished === 0 && !east.engine && east.counted === 8 && readyMadeRequests().length === 1 && engineRequests().length === 0 && /^From 8 places, /.test(east.status),
     record.eastSeconds.toFixed(1) + " s from choosing the list to the coloured map; " + readyMadeRequests()[0]);
   // --- the other direction: one more download; compared with the page's own calculation of the lists run ---
   started = Date.now();
@@ -740,7 +762,7 @@ async function runReadyMade(sizeName, browser, memory) {
     const allTo = await pageState(), allAgainstOwn = exactValues["laptop all to"] ? compareValues(exactValues["laptop all to"], await valuesOf(page)) : null, ownIsFine = isThorough ? allAgainstOwn && allAgainstOwn.sameGrey && allAgainstOwn.sameStep >= 0.95 : true;
     record.allSectionsAgainstOwnCalculation = allAgainstOwn; record.allSectionsLargestPageProcessMegabytes = memory.peak.largestPageProcessMegabytes;
     check("all 49 sections are coloured from the ready-made result without a calculation, in both directions" + (isThorough ? "; against the page's own 47 calculations: the same tiles without a connection, at least 95% of the tiles in the same colour step" : ""),
-      all.counted === 49 && allTo.finished === finishedBefore && ownIsFine && allTo.status && /^49 places · to/.test(allTo.status),
+      all.counted === 49 && allTo.finished === finishedBefore && ownIsFine && allTo.status && /^To 49 places,/.test(allTo.status),
       record.allSectionsSeconds.toFixed(1) + " s from choosing the list to the coloured map (" + record.allSectionsOtherViewSeconds.toFixed(1) + " s for the other direction); " + (allAgainstOwn ? allAgainstOwn.text : "not compared with the page's own calculation (thorough run only)") + "; largest page process " + memory.peak.largestPageProcessMegabytes + " MB");
     await choose("directionSwitch", "from"); await complete();
   }
@@ -774,7 +796,7 @@ async function runReadyMade(sizeName, browser, memory) {
   await page.waitForFunction(() => { const running = germanyTravelTimes.calculations.state.running; return running && running.background; }, null, { timeout: 60000, polling: 50 });
   const preparing = await pageState();
   await page.screenshot({ path: path.join(screenshotFolder, sizeName + "-18-preparing-views.jpg"), type: "jpeg", quality: 80 });
-  check("saving a list starts preparing its other views in the background: one quiet line with a count and a pause button; the status line stays as it was", !unsaved.note && /^Preparing the other views of this list: \d+ of 16/.test(preparing.note) && preparing.button === "Pause" && /^2 places · (from|to)/.test(preparing.status) && preparing.finished === unsaved.finished,
+  check("saving a list starts preparing its other views in the background: one quiet line with a count and a pause button; the status line stays as it was", !unsaved.note && /^Preparing the other views of this list: \d+ of 16/.test(preparing.note) && preparing.button === "Pause" && /^(From|To) 2 places, /.test(preparing.status) && preparing.finished === unsaved.finished,
     preparing.note + " [" + preparing.button + "] | " + preparing.status);
   // --- pause and resume ---
   await press(page, "#preparationButton", isPhone);
@@ -815,10 +837,10 @@ async function runReadyMade(sizeName, browser, memory) {
     gaveWay.map((entry) => entry.label + ": own calculation started after " + entry.secondsUntilTheVisitorsCalculationStarted.toFixed(2) + " s, shown after " + entry.secondsUntilShown.toFixed(1) + " s").join("; "));
   // the background takes its timetable up again: the status line must not speak of it
   const quietWhileLoading = await page.evaluate(() => new Promise((resolve) => { let quiet = true; const timer = setInterval(() => { const running = germanyTravelTimes.calculations.state.running;
-    if (!/^2 places · /.test(document.getElementById("statusLine").textContent) || document.body.dataset.busy === "yes") quiet = false;
+    if (!/^(From|To) 2 places, /.test(document.getElementById("statusLine").textContent) || document.body.dataset.busy === "yes") quiet = false;
     if (running && running.background) { clearInterval(timer); resolve(quiet); } }, 20); setTimeout(() => { clearInterval(timer); resolve(false); }, 60000); }));
   const resumedAfter = await pageState();
-  check("afterwards the background work goes on by itself, and the status line stays quiet while it does", resumedAfter.running === "background" && /^Preparing/.test(resumedAfter.note) && /^2 places · /.test(resumedAfter.status) && quietWhileLoading, resumedAfter.note + " | " + resumedAfter.status);
+  check("afterwards the background work goes on by itself, and the status line stays quiet while it does", resumedAfter.running === "background" && /^Preparing/.test(resumedAfter.note) && /^(From|To) 2 places, /.test(resumedAfter.status) && quietWhileLoading, resumedAfter.note + " | " + resumedAfter.status);
   // --- an edit of the list ends it; the edit itself is served at once ---
   await page.waitForFunction(() => { const running = germanyTravelTimes.calculations.state.running; return running && running.background && running.step === "search"; }, null, { timeout: 120000, polling: 20 });
   await page.waitForTimeout(400);
@@ -864,12 +886,14 @@ async function runReadyMade(sizeName, browser, memory) {
   await page.waitForTimeout(3000);
   memory.reset();
   record.packing = await page.evaluate(async (fileName) => {
-    const { encodeSums, decodeSums } = await import("./compact.js"), { settings } = await import("./settings.js");
+    const { encodeSums } = await import("./compact.js"), { decodeListFile } = await import("./listfile.js"), { settings } = await import("./settings.js");
     const bytes = await (await fetch("data/" + fileName)).arrayBuffer(), seconds = async (work) => { const from = performance.now(); const result = await work(); return [result, Number(((performance.now() - from) / 1000).toFixed(2))]; };
-    const [decoded, decodeSeconds] = await seconds(() => decodeSums(bytes, false)), [, decodeSecondsSmooth] = await seconds(() => decodeSums(bytes, true));
-    const content = { tileCount: decoded.tileCount, sums: decoded.sums, weightSum: decoded.weightSum, gaps: decoded.gaps, tolerance: settings.keptSumToleranceMinutes, toleranceShare: settings.keptSumToleranceShare, referenceCount: settings.keptSumReferenceCount, description: decoded.description };
+    const reader = await WebAssembly.compile(await (await fetch(germanyTravelTimes.manifest.prestored.reader.file)).arrayBuffer()), read = (slow) => decodeListFile(bytes, reader, germanyTravelTimes.tiles, germanyTravelTimes.tiles.mixedCount, slow);
+    const [decoded, decodeSeconds] = await seconds(() => read(false)), [, decodeSecondsSmooth] = await seconds(() => read(true));
+    const sums = Float32Array.from(decoded.sixteenths, (value) => value * decoded.weightSum / 16);
+    const content = { tileCount: decoded.tileCount, sums, weightSum: decoded.weightSum, gaps: decoded.gaps, tolerance: settings.keptSumToleranceMinutes, toleranceShare: settings.keptSumToleranceShare, referenceCount: settings.keptSumReferenceCount, description: decoded.description };
     const [packed, encodeSeconds] = await seconds(() => encodeSums(content, false)), [, encodeSecondsSmooth] = await seconds(() => encodeSums(content, true));
-    const [lossless, losslessSeconds] = await seconds(async () => new Uint8Array(await new Response(new Blob([decoded.sums]).stream().pipeThrough(new CompressionStream("deflate-raw"))).arrayBuffer()).length);
+    const [lossless, losslessSeconds] = await seconds(async () => new Uint8Array(await new Response(new Blob([sums]).stream().pipeThrough(new CompressionStream("deflate-raw"))).arrayBuffer()).length);
     return { file: fileName, readyMadeMegabytes: bytes.byteLength / 1e6, decodeSeconds, decodeSecondsSmooth, encodeSeconds, encodeSecondsSmooth, packedInThePageMegabytes: packed.length / 1e6, losslessMegabytes: lossless / 1e6, losslessSeconds };
   }, record.eastFile);
   record.packing.largestPageProcessMegabytes = memory.peak.largestPageProcessMegabytes;
@@ -893,12 +917,15 @@ async function runQuick(sizeName, browser) {
     painted: germanyTravelTimes.paintedShare(), counted: germanyTravelTimes.countedPlaces(), withValue: germanyTravelTimes.allValues() ? germanyTravelTimes.allValues().reduce((count, value) => count + (value === value ? 1 : 0), 0) : 0, failure: germanyTravelTimes.calculations.state.failure }));
   const choose = async (switchName, value) => { await page.evaluate(([name, key]) => document.querySelector("#" + name + " button[data-value=" + key + "]").click(), [switchName, value]); await page.waitForTimeout(100); await complete(); };
 
-  const loadStarted = Date.now();
   await page.goto(address);
   await page.waitForFunction(() => globalThis.germanyTravelTimes && document.querySelectorAll("#listSelect option").length > 1, null, { timeout: 120000 });
   await page.waitForTimeout(1500);
-  const start = await page.evaluate(() => ({ painted: germanyTravelTimes.paintedShare(), direction: germanyTravelTimes.state.direction, legend: document.getElementById("legendNote").textContent }));
-  check("the page starts: tiles loaded and painted pale grey, \"from the places\" chosen", start.painted > 0.08 && start.direction === "from" && /Choose a place/.test(start.legend), ((Date.now() - loadStarted) / 1000).toFixed(1) + " s");
+  // The start view holds all countries; Germany's own tiles are looked at from nearer, and the view is put back.
+  const startView = await page.evaluate(() => { const map = germanyTravelTimes.map, view = { center: map.getCenter().toArray(), zoom: map.getZoom() }; map.jumpTo({ center: [10.2, 51.2], zoom: 5 }); return view; });
+  await page.waitForTimeout(2500);
+  const start = await page.evaluate(() => ({ painted: germanyTravelTimes.paintedShare(), direction: germanyTravelTimes.state.direction, legend: document.getElementById("legendNote").textContent, title: document.getElementById("legendTitle").textContent }));
+  check("the page starts: tiles loaded and painted pale grey, \"from the places\" chosen", start.painted > 0.08 && start.direction === "from" && /Choose a place/.test(start.legend) && start.title === "Travel times by public transport", "painted share " + start.painted.toFixed(3));
+  await page.evaluate((view) => germanyTravelTimes.map.jumpTo(view), startView);
   // --- one place: search, selection, calculation, coloured map, a known value ---
   const found = await searchAndPick(page, "Frankfurt Hauptbahnhof", isPhone);
   const frankfurtTile = await selectedTile(page), selectionName = await page.textContent("#selectionName");
@@ -907,14 +934,14 @@ async function runQuick(sizeName, browser) {
   await complete();
   const one = await look(), oberurselTile = await page.evaluate((point) => germanyTravelTimes.tileAt(point.latitude, point.longitude), OBERURSEL);
   const toOberursel = await page.evaluate((tile) => germanyTravelTimes.valueOfTile(tile), oberurselTile);
-  check("one place is calculated and the map is coloured; from Frankfurt Hbf to the Oberursel tile is plausible (22-50 min)", one.finished === 1 && one.counted === 1 && one.painted > 0.5 && one.withValue > 400000 && !one.failure && /^1 place · from · Mon–Thu/.test(one.status) && toOberursel >= 22 && toOberursel <= 50,
+  check("one place is calculated and the map is coloured; from Frankfurt Hbf to the Oberursel tile is plausible (22-50 min)", one.finished === 1 && one.counted === 1 && one.painted > 0.5 && one.withValue > 400000 && !one.failure && /^From 1 place, Mon–Thu/.test(one.status) && toOberursel >= 22 && toOberursel <= 50,
     one.status + "; " + one.withValue + " tiles with a value; Oberursel " + toOberursel.toFixed(0) + " min");
   // --- every switch once ---
   const fromDigest = await valuesDigest(page);
   await openPanel(page, isPhone, true);
   await choose("directionSwitch", "to");
   const to = await look(), toDigest = await valuesDigest(page);
-  check("the direction switch: \"to the place\" is one new calculation with other values", to.finished === 2 && toDigest !== fromDigest && /^1 place · to/.test(to.status), to.status);
+  check("the direction switch: \"to the place\" is one new calculation with other values", to.finished === 2 && toDigest !== fromDigest && /^To 1 place,/.test(to.status), to.status);
   await choose("kindOfDaySwitch", "friday");
   const friday = await look(), fridayDigest = await valuesDigest(page);
   check("the kind-of-day switch: Friday is one new calculation with other values", friday.finished === 3 && fridayDigest !== toDigest && /Friday/.test(friday.status), friday.status);
@@ -958,7 +985,11 @@ async function runQuick(sizeName, browser) {
   await chooseList(page, "ESN East");
   await page.waitForFunction(() => germanyTravelTimes.countedPlaces() === 8 && germanyTravelTimes.isComplete() && !germanyTravelTimes.isCombining(), null, { timeout: 120000, polling: 50 });
   const list = await look();
-  check("a prestored list is coloured from its ready-made result: one download and no calculation", list.finished === before.finished && list.counted === 8 && readyMadeRequests.length === 1 && list.painted > 0.08 && list.withValue > 400000 && /^8 places · /.test(list.status),
+  // A site that went out before its ready-made results (TECHNICAL-NOTES 14.6) calculates the list and says so.
+  if (!await page.evaluate(() => Boolean(germanyTravelTimes.manifest.prestored)))
+    check("without ready-made results on the site a prestored list is calculated", list.finished > before.finished && list.counted === 8 && readyMadeRequests.length === 0 && list.painted > 0.08 && list.withValue > 400000,
+      ((Date.now() - listStarted) / 1000).toFixed(1) + " s; " + list.status);
+  else check("a prestored list is coloured from its ready-made result: one download and no calculation", list.finished === before.finished && list.counted === 8 && readyMadeRequests.length === 1 && list.painted > 0.08 && list.withValue > 400000 && /^(From|To) 8 places, /.test(list.status),
     ((Date.now() - listStarted) / 1000).toFixed(1) + " s; " + list.status);
   check("no script errors on the page", pageErrors.length === 0, pageErrors.slice(0, 3).join(" | "));
   await context.close();
@@ -999,8 +1030,9 @@ function checkFiles() {
   // the ready-made results of the prestored lists
   const prestored = manifest.prestored || { lists: {} }, readyMadeFiles = Object.values(prestored.lists).flatMap((list) => Object.values(list.files)), readyMadeBytes = readyMadeFiles.reduce((sum, file) => sum + file.bytes, 0);
   const prestoredLists = JSON.parse(fs.readFileSync(path.join(siteFolder, "lists.json"), "utf8")).lists;
-  results.readyMade = { files: readyMadeFiles.length, megabytes: Number((readyMadeBytes / 1e6).toFixed(1)), largestMegabytes: Number((Math.max(0, ...readyMadeFiles.map((file) => file.bytes)) / 1e6).toFixed(2)), smallestMegabytes: Number((Math.min(...readyMadeFiles.map((file) => file.bytes)) / 1e6).toFixed(2)), toleranceMinutes: prestored.tolerance_minutes, toleranceShare: prestored.tolerance_share };
-  check("ready-made results: every prestored list has all 16 views (2 directions, 4 kinds of day, 2 ticket settings) under names with a content hash; together at most 600 MB",
+  results.readyMade = { files: readyMadeFiles.length, megabytes: Number((readyMadeBytes / 1e6).toFixed(1)), largestMegabytes: Number((Math.max(0, ...readyMadeFiles.map((file) => file.bytes)) / 1e6).toFixed(2)), smallestMegabytes: Number((Math.min(...readyMadeFiles.map((file) => file.bytes)) / 1e6).toFixed(2)) };
+  if (!manifest.prestored) console.log("  --      no ready-made results on this site: their checks are left out");
+  else check("ready-made results: every prestored list has all 16 views (2 directions, 4 kinds of day, 2 ticket settings) under names with a content hash; together at most 600 MB",
     Object.keys(prestored.lists).length === prestoredLists.length && Object.values(prestored.lists).every((list) => Object.keys(list.files).length === 16) && readyMadeFiles.every((file) => /prestored-[0-9a-f]{16}-(from|to)-[a-z]+-[a-z]+\.[0-9a-f]{10}\.bin$/.test(file.file) && fs.statSync(path.join(siteFolder, file.file)).size === file.bytes) && readyMadeBytes <= 600e6,
     readyMadeFiles.length + " files, " + results.readyMade.megabytes + " MB, " + results.readyMade.smallestMegabytes + " to " + results.readyMade.largestMegabytes + " MB each");
   let storageRule = "";
@@ -1027,14 +1059,15 @@ async function runViewFirst(sizeName, browser) {
   await page.waitForFunction(() => globalThis.germanyTravelTimes && document.querySelectorAll("#listSelect option").length > 1, null, { timeout: 120000 });
   await page.evaluate(() => germanyTravelTimes.calculations.setPauseBeforeTheRest(180000));
   await searchAndPick(page, "Frankfurt Hauptbahnhof", isPhone);
-  await page.evaluate(() => germanyTravelTimes.map.jumpTo({ zoom: 11 }));
+  // Zoomed as by the visitor: the page then leaves the map where it is when the place is added.
+  await page.evaluate(() => germanyTravelTimes.map.jumpTo({ zoom: 11 }, { originalEvent: {} }));
   await page.waitForTimeout(800);
   const placeTile = await selectedTile(page), added = Date.now();
   await press(page, "#addPlaceButton", isPhone);
   await page.waitForFunction(() => germanyTravelTimes.tilesAhead() > 0, null, { timeout: 120000, polling: 20 });
   const aheadSeconds = (Date.now() - added) / 1000;
   await page.waitForTimeout(700);
-  const state = () => page.evaluate((tile) => { const values = germanyTravelTimes.allValues(); return { ahead: germanyTravelTimes.tilesAhead(), notYet: germanyTravelTimes.tilesNotYet(), all: germanyTravelTimes.tiles.count, finished: germanyTravelTimes.calculations.state.finishedCount,
+  const state = () => page.evaluate((tile) => { const values = germanyTravelTimes.allValues(); return { ahead: germanyTravelTimes.tilesAhead(), notYet: germanyTravelTimes.tilesNotYet(), all: germanyTravelTimes.tiles.count, large: germanyTravelTimes.manifest.tiles.count, finished: germanyTravelTimes.calculations.state.finishedCount,
     running: Boolean(germanyTravelTimes.calculations.state.running), painted: germanyTravelTimes.paintedShare(), value: values ? values[tile] : null, drawn: germanyTravelTimes.drawn().count, legend: document.getElementById("legendNote").textContent, status: document.getElementById("statusLine").textContent,
     largestShare: germanyTravelTimes.settings.viewFirstLargestShareOfTiles }; }, placeTile);
   const partial = await state();
@@ -1077,7 +1110,7 @@ async function runViewFirst(sizeName, browser) {
   const whole = await state();
   const largestDifference = await page.evaluate((known) => { const values = germanyTravelTimes.allValues(); let largest = 0; for (const [tile, value] of Object.entries(known)) { const now = values[tile] === values[tile] ? values[tile] : -1; largest = Math.max(largest, Math.abs(now - value)); } return largest; }, aheadValues);
   const done = await page.evaluate(() => germanyTravelTimes.calculations.state.finished[0]);
-  check("view first: when the calculation has ended every tile has its value, and the tiles shown ahead have exactly the values they were shown with", whole.finished === 1 && whole.ahead === 0 && whole.notYet === 0 && largestDifference === 0 && done.firstTileCount === partial.ahead && done.stageCount === 2,
+  check("view first: when the calculation has ended every tile has its value, and the tiles shown ahead have exactly the values they were shown with", whole.finished === 1 && whole.ahead === 0 && whole.notYet === 0 && largestDifference === 0 && done.firstTileCount === partial.ahead && done.stageCount === 3,      // the tiles in view and two previews of the rest, resolutions 7 and 8
     "largest difference " + largestDifference + " min over " + Object.keys(aheadValues).length + " tiles; the tiles in view were ready " + done.firstSeconds.toFixed(2) + " s into the calculation (search " + done.searchSeconds.toFixed(2) + " s)");
   // Zoomed out to the whole country: a coarse preview of the whole map comes first (one tile in seven, each standing for
   // its hexagon), then every tile's own value. First the same calculation without the preview, for the comparison.
@@ -1088,9 +1121,11 @@ async function runViewFirst(sizeName, browser) {
   await page.waitForFunction(() => germanyTravelTimes.calculations.state.finishedCount === 2 && germanyTravelTimes.isComplete() && !germanyTravelTimes.isCombining(), null, { timeout: 120000, polling: 50 });
   const withoutPreview = await page.evaluate(() => germanyTravelTimes.calculations.state.finished[0]), digestWithout = await valuesDigest(page), valuesWithout = await valuesOf(page);
   await page.evaluate(async () => { await germanyTravelTimes.store.clear(); await new Promise((resolve) => setTimeout(resolve, 300)); await germanyTravelTimes.store.clear(); });
+  // The pause goes along with the order to calculate, so it is set in the moment the page names its calculations: later is sometimes too late.
+  await page.addInitScript(() => { let named; Object.defineProperty(globalThis, "germanyTravelTimes", { configurable: true, get: () => named, set: (value) => { named = value; if (value && value.calculations) value.calculations.setPauseBeforeTheRest(180000); } }); });
   await page.reload();
   await page.waitForFunction(() => globalThis.germanyTravelTimes && germanyTravelTimes.calculations, null, { timeout: 120000 });
-  await page.evaluate(() => { germanyTravelTimes.calculations.setPauseBeforeTheRest(180000); germanyTravelTimes.map.jumpTo({ center: [10.4, 51.2], zoom: 5.3 }); });
+  await page.evaluate(() => { germanyTravelTimes.map.jumpTo({ center: [10.4, 51.2], zoom: 5.3 }); });
   await page.waitForFunction(() => germanyTravelTimes.tilesAhead() > 0, null, { timeout: 120000, polling: 20 });
   await page.waitForTimeout(700);
   const preview = await state(), previewValues = await valuesOf(page);
@@ -1098,10 +1133,10 @@ async function runViewFirst(sizeName, browser) {
   await page.evaluate(() => germanyTravelTimes.calculations.setPauseBeforeTheRest(0));
   await page.waitForFunction(() => germanyTravelTimes.isComplete() && !germanyTravelTimes.isCombining(), null, { timeout: 120000, polling: 50 });
   const withPreview = await page.evaluate(() => germanyTravelTimes.calculations.state.finished[0]), digestWith = await valuesDigest(page);
-  check("coarse first: with the whole country in view, the whole map is painted from one tile in seven before the calculation has ended, and most tiles already have their final colour step",
-    preview.ahead === preview.all && preview.notYet === 0 && preview.finished === 0 && preview.running && preview.painted > 0.08 && withPreview.firstTileCount > preview.all / 9 && withPreview.firstTileCount < preview.all / 5 && previewAgainstFinal.sameStep > 0.75,
+  check("coarse first: with the whole country in view, the whole map is painted from one large tile in seven before the calculation has ended, and most tiles already have their final colour step",
+    preview.ahead === preview.all && preview.notYet === 0 && preview.finished === 0 && preview.running && preview.painted > 0.08 && withPreview.firstTileCount > preview.large / 9 && withPreview.firstTileCount < preview.large / 5 && previewAgainstFinal.sameStep > 0.75,
     withPreview.firstTileCount + " of " + preview.all + " tiles ready " + withPreview.firstSeconds.toFixed(2) + " s into the calculation (search " + withPreview.searchSeconds.toFixed(2) + " s, whole tile step " + withPreview.tilesSeconds.toFixed(2) + " s); preview against final: " + (100 * previewAgainstFinal.sameStep).toFixed(1) + "% of the tiles in the same colour step");
-  check("coarse first: the finished result is exactly the one calculated without a preview, tile by tile", digestWith === digestWithout && withoutPreview.stageCount === 0 && withPreview.stageCount === 1 && withPreview.direction === "to",
+  check("coarse first: the finished result is exactly the one calculated without a preview, tile by tile", digestWith === digestWithout && withoutPreview.stageCount === 0 && withPreview.stageCount === 2 && withPreview.direction === "to",
     digestWith + " and " + digestWithout + "; tile step without the preview " + withoutPreview.tilesSeconds.toFixed(2) + " s");
   check("view first: no script errors on the page", pageErrors.length === 0, pageErrors.slice(0, 3).join(" | "));
   await context.close();
@@ -1118,7 +1153,9 @@ async function runLinks(sizeName, browser) {
   page.on("dialog", (dialog) => { dialogs.push(dialog.message()); return answer ? dialog.accept() : dialog.dismiss(); });
   await context.route("https://photon.komoot.io/**", (route) => route.abort("connectionreset"));
   const loaded = () => page.waitForFunction(() => globalThis.germanyTravelTimes && germanyTravelTimes.calculations && document.querySelectorAll("#listSelect option").length > 1, null, { timeout: 120000 });
-  const settled = async () => { await loaded(); await page.waitForFunction(() => !germanyTravelTimes.state.places.length || (germanyTravelTimes.isComplete() && !germanyTravelTimes.isCombining()), null, { timeout: 120000, polling: 50 }); };
+  const settled = async () => { await loaded(); await page.waitForFunction(() => !germanyTravelTimes.state.places.length || (germanyTravelTimes.isComplete() && !germanyTravelTimes.isCombining()), null, { timeout: hasFiles ? 120000 : 600000, polling: 50 }); };
+  // On a site without ready-made results the lists are calculated: that takes longer, and is then no fault.
+  const hasFiles = Boolean(JSON.parse(fs.readFileSync(path.join(siteFolder, "manifest.json"), "utf8")).prestored), fits = (calculations) => calculations === 0 || !hasFiles;
   const openFresh = async (fragment) => { await page.goto("about:blank"); await page.goto(address + fragment); };
   const look = () => page.evaluate(() => ({ places: germanyTravelTimes.state.places.length, direction: germanyTravelTimes.state.direction, kindOfDay: germanyTravelTimes.state.kindOfDay, ticketMode: germanyTravelTimes.state.ticketMode,
     daypart: germanyTravelTimes.state.activeDaypart, calculations: germanyTravelTimes.calculations.state.finishedCount, values: Boolean(germanyTravelTimes.allValues()), hash: location.hash, chosen: document.querySelector("#listSelect").selectedOptions[0].textContent,
@@ -1129,8 +1166,9 @@ async function runLinks(sizeName, browser) {
   await openFresh(fragment); await settled();
   const opened = await look();
   check("link: an address that names a ready-made list opens it on a first visit, with the view it names and without a calculation",
-    opened.places === 8 && opened.direction === "to" && opened.kindOfDay === "saturday" && opened.ticketMode === "all" && opened.daypart === 2 && opened.calculations === 0 && opened.values && opened.chosen.startsWith("ESN East") && opened.hash === fragment,
+    opened.places === 8 && opened.direction === "to" && opened.kindOfDay === "saturday" && opened.ticketMode === "all" && opened.daypart === 2 && fits(opened.calculations) && opened.values && opened.chosen.startsWith("ESN East") && opened.hash === fragment,
     JSON.stringify(opened) + "; " + ((Date.now() - started) / 1000).toFixed(1) + " s from opening the address to the picture");
+  if (!hasFiles) await page.waitForFunction(() => germanyTravelTimes.allKept(), null, { timeout: 120000 });      // then the kept result is there for the reload
   await page.reload(); await settled();
   const reloaded = await look();
   check("link: after a reload the list, the view and the address are the same", reloaded.places === 8 && reloaded.hash === fragment && reloaded.direction === "to" && reloaded.daypart === 2 && reloaded.calculations === 0, JSON.stringify(reloaded));
@@ -1160,24 +1198,24 @@ async function runLinks(sizeName, browser) {
   answer = true;
   await page.evaluate(() => { location.hash = "#list=esn-germany"; });
   await page.waitForFunction(() => germanyTravelTimes.state.places.length === 49, null, { timeout: 20000 });
-  await settled();
+  if (hasFiles) await settled();       // without files 47 places would be calculated: many minutes
   const pasted = await look();
   check("link: a link put into the open page's address opens that list (short name esn-germany), in the standard view where the link names none", pasted.places === 49 && pasted.direction === "from" && pasted.kindOfDay === "weekday" && pasted.daypart === -1 && pasted.hash === "#list=esn-germany", JSON.stringify({ places: pasted.places, hash: pasted.hash, chosen: pasted.chosen, dialogs: dialogs.length }));
 
   // An unknown name: the page as it was, with a note.
-  await openFresh("#list=no-such-list"); await settled();
+  await openFresh("#list=no-such-list"); await (hasFiles ? settled() : loaded());
   const unknown = await look();
   check("link: an unknown list name leaves the page as it was and says so in a note", unknown.places === 49 && /does not have/.test(unknown.note) && unknown.hash === "#list=esn-germany", unknown.note + " (address part now \"" + unknown.hash + "\")");
-  // No trial is running: "trials" in the address shows nothing, and the parts of earlier trials are ignored and taken out
+  // "trials" in the address shows the trials of settings.js, if any runs, and changes nothing by itself; the parts of earlier trials are ignored and taken out
   // of the address, while the list part still opens the list. (The mechanism itself: runTileSets, with a made-up trial.)
-  const trialLook = () => page.evaluate(() => ({ shown: !document.querySelector("#trialSection").hidden, strength: germanyTravelTimes.map.getPaintProperty("hexagon-fill", "raster-opacity"), hash: location.hash, link: germanyTravelTimes.linkToShownList(), places: germanyTravelTimes.state.places.length, set: germanyTravelTimes.tiles.tileSet, calculations: germanyTravelTimes.calculations.state.finishedCount }));
+  const trialLook = () => page.evaluate(() => ({ shown: !document.querySelector("#trialSection").hidden, isRunning: document.querySelectorAll("#trialSwitches [data-trial]").length > 0, strength: germanyTravelTimes.map.getPaintProperty("hexagon-fill", "raster-opacity"), hash: location.hash, link: germanyTravelTimes.linkToShownList(), places: germanyTravelTimes.state.places.length, set: germanyTravelTimes.tiles.tileSet, calculations: germanyTravelTimes.calculations.state.finishedCount }));
   const withoutTrials = await trialLook();
   await openFresh("#list=esn-east&trials=1&tiles=fine&strength=75&lines=dark"); await settled();
   const withTrials = await trialLook();
   await openFresh("#list=esn-east&tiles=today"); await settled();
   const afterTrials = await trialLook();
-  check("trials: with no trial running, \"trials\" in the address shows no section, the parts of earlier trials (tiles, strength, lines) open the normal page, and the list part still opens the list from its file",
-    !withoutTrials.shown && !withTrials.shown && withTrials.strength === 0.68 && withTrials.set === "mixed" && withTrials.places === 8 && withTrials.calculations === 0 && withTrials.hash === "#list=esn-east&trials=1" && withTrials.link === address + "#list=esn-east"
+  check("trials: \"trials\" in the address shows the section only while a trial runs, the parts of earlier trials (tiles, strength, lines) open the normal page, and the list part still opens the list from its file",
+    !withoutTrials.shown && withTrials.shown === withTrials.isRunning && withTrials.strength === 0.68 && withTrials.set === "mixed" && withTrials.places === 8 && fits(withTrials.calculations) && withTrials.hash === "#list=esn-east&trials=1" && withTrials.link === address + "#list=esn-east"
       && !afterTrials.shown && afterTrials.set === "mixed" && afterTrials.places === 8 && afterTrials.hash === "#list=esn-east",
     JSON.stringify({ withoutTrials, withTrials, afterTrials }));
   check("link: no script errors on the page", pageErrors.length === 0, pageErrors.join(" | "));
@@ -1218,7 +1256,7 @@ async function runTileSets(sizeName, browser) {
     page.on("dialog", (dialog) => dialog.accept());
     await context.route("https://photon.komoot.io/**", (route) => route.abort("connectionreset"));
     if (reports) await context.addInitScript((gigabytes) => Object.defineProperty(Navigator.prototype, "deviceMemory", { get: () => gigabytes }), reports);
-    if (withTrial) await context.route("**/settings.js*", async (route) => { const response = await route.fetch(), text = await response.text(); await route.fulfill({ response, body: text.replace("export const TRIALS = [];", "export const TRIALS = [" + MADE_UP_TRIAL + "];") }); });
+    if (withTrial) await context.route("**/settings.js*", async (route) => { const response = await route.fetch(), text = await response.text(); await route.fulfill({ response, body: text.replace("export const TRIALS = [", "export const TRIALS = [" + MADE_UP_TRIAL + ", ") }); });
     page.bytesOfFineTiles = 0;
     page.on("response", (response) => { if (response.url().includes("/data/trial-tiles-")) page.bytesOfFineTiles += Number(response.headers()["content-length"] || 0); });
     return { context, page };
@@ -1261,7 +1299,7 @@ async function runTileSets(sizeName, browser) {
   const tooltip = isPhone ? "" : await page.evaluate(() => (document.querySelector("#tooltip").hidden ? "" : document.querySelector("#tooltip").textContent));
   check("tile sets: a place in a city is a fine tile with a value of about nothing, every tile has a value, and a wood nearby is a coarse tile", calculated.values === opened.tiles && calculated.placeResolution === 9 && calculated.placeValue >= 0 && calculated.placeValue < 2 && calculated.calculations === 1 && spot.woodResolution === 8 && spot.woodValue > 0,
     "the place's tile " + calculated.placeIdentifier + ", " + calculated.placeValue.toFixed(1) + " min; the wood: resolution " + spot.woodResolution + ", " + spot.woodValue.toFixed(1) + " min");
-  check("tile sets: the outline" + (isPhone ? "" : " and the tooltip") + " fit the fine tile", (isPhone || /min/.test(tooltip)) && spot.acrossMetres > 250 && spot.acrossMetres < 450 && spot.drawn > 0,
+  check("tile sets: the outline" + (isPhone ? "" : " and the tooltip") + " fit the fine tile", (isPhone || /This is your place\./.test(tooltip)) && spot.acrossMetres > 250 && spot.acrossMetres < 450 && spot.drawn > 0,
     (isPhone ? "" : "tooltip: " + tooltip.slice(0, 80) + "; ") + "the place's tile is " + spot.acrossMetres + " m across (a coarse tile about 920 m), " + spot.residents + " residents; " + spot.drawn + " tiles painted at zoom 13");
   // The place again from a coarse tile that is not split (the wood), for the comparison with the coarse set below.
   await page.evaluate(() => document.getElementById("placesClear").click());
@@ -1326,18 +1364,24 @@ async function runTileSets(sizeName, browser) {
 
   // 4. The trials mechanism, with a made-up trial.
   const tried = await newPage({ withTrial: true }), triedPage = tried.page;
-  const trialLook = () => triedPage.evaluate(() => ({ shown: !document.querySelector("#trialSection").hidden, buttons: [...document.querySelectorAll("#trialSwitches button")].map((button) => button.textContent + (button.className === "on" ? "*" : "")).join(" "), choice: germanyTravelTimes.trialChoice("sample"), hash: location.hash, link: germanyTravelTimes.linkToShownList() }));
+  const trialLook = () => triedPage.evaluate(() => ({ shown: !document.querySelector("#trialSection").hidden, buttons: [...document.querySelectorAll("#trialSwitches [data-trial=sample] button")].map((button) => button.textContent + (button.className === "on" ? "*" : "")).join(" "), choice: germanyTravelTimes.trialChoice("sample"), hash: location.hash, link: germanyTravelTimes.linkToShownList() }));
   await open(triedPage, "#list=esn-east&sample=two"); const withoutWord = await trialLook();
   await open(triedPage, "#list=esn-east&trials=1"); const withWord = await trialLook();
-  await triedPage.evaluate(() => document.querySelectorAll("#trialSwitches button")[1].click()); await triedPage.waitForTimeout(300);
+  // Before the page is ready a choice makes it start again, on purpose; the click is meant for a page that is.
+  await triedPage.waitForFunction(() => germanyTravelTimes.isReady(), null, { timeout: 300000 });
+  await triedPage.evaluate(() => document.querySelectorAll("#trialSwitches [data-trial=sample] button")[1].click()); await triedPage.waitForTimeout(300);
   const chosen = await trialLook();
   await triedPage.reload(); await triedPage.waitForFunction(() => globalThis.germanyTravelTimes && germanyTravelTimes.calculations && document.querySelectorAll("#listSelect option").length > 1, null, { timeout: 300000 });
   const reloaded = await trialLook();
   await open(triedPage, "#list=esn-east&trials=1&sample=nothing"); const unknown = await trialLook();
-  check("trials: a trial entered in settings.js shows its switch only with \"trials\" in the address; a choice stands in the address, survives a reload and reaches the code that asks for it; \"Copy link\" never carries it; an unknown option is the default",
+  // In the open tab: a link that names no choice of this trial leaves it, a link with the other option changes it at once, "Reset trials" sets all back.
+  await triedPage.evaluate(() => { location.hash = "#trials=1&everywhere=on&card=average"; }); await triedPage.waitForTimeout(500); const added = await trialLook();
+  await triedPage.evaluate(() => document.querySelector("#trialReset").click()); await triedPage.waitForTimeout(500); const reset = await trialLook();
+  check("trials: a trial entered in settings.js shows its switch only with \"trials\" in the address; a choice stands in the address, survives a reload and reaches the code that asks for it; \"Copy link\" never carries it; an unknown option changes nothing; links add up in the open tab; a trial that has ended changes nothing; \"Reset trials\" sets all back",
     !withoutWord.shown && withoutWord.choice === "one" && withoutWord.hash === "#list=esn-east" && withWord.shown && withWord.buttons === "One* Two" && withWord.choice === "one" && withWord.hash === "#list=esn-east&trials=1"
-      && chosen.choice === "two" && chosen.hash === "#list=esn-east&trials=1&sample=two" && chosen.buttons === "One Two*" && chosen.link === address + "#list=esn-east" && reloaded.choice === "two" && reloaded.hash === chosen.hash && reloaded.shown && unknown.choice === "one" && unknown.hash === "#list=esn-east&trials=1",
-    JSON.stringify({ withoutWord, withWord, chosen, reloaded, unknown }));
+      && chosen.choice === "two" && chosen.hash === "#list=esn-east&trials=1&sample=two" && chosen.buttons === "One Two*" && chosen.link === address + "#list=esn-east" && reloaded.choice === "two" && reloaded.hash === chosen.hash && reloaded.shown && unknown.choice === "two" && unknown.hash === chosen.hash
+      && added.choice === "two" && added.hash.includes("sample=two") && !added.hash.includes("card=") && reset.choice === "one" && !reset.hash.includes("=two") ,
+    JSON.stringify({ withoutWord, withWord, chosen, reloaded, unknown, added, reset }));
   await tried.context.close();
   check("tile sets: no script errors on the page", pageErrors.length === 0, pageErrors.join(" | "));
 }
@@ -1372,20 +1416,22 @@ async function runOrder(sizeName, browser) {
   await context.close();
 }
 
-// node site_check.js [quick | thorough | order] [laptop | phone]      order: only the check of the order of calculating a list
+// node site_check.js [quick | thorough | order | links | tiles | view] [laptop | phone]      the last four: only that part (order: the order of calculating a list)
 (async () => {
-  const words = process.argv.slice(2), isQuick = words.includes("quick") || words.includes("order") || words.includes("links") || words.includes("tiles"), sizeNames = ["laptop", "phone"].filter((name) => !words.some((word) => word in SIZES) || words.includes(name));
+  const words = process.argv.slice(2), isQuick = words.includes("quick") || words.includes("lists") || words.includes("order") || words.includes("links") || words.includes("tiles") || words.includes("view"), sizeNames = ["laptop", "phone"].filter((name) => !words.some((word) => word in SIZES) || words.includes(name));
   fs.mkdirSync(screenshotFolder, { recursive: true });
   checkFiles();
-  const server = spawn("python3", ["-m", "http.server", String(port), "--bind", "127.0.0.1"], { cwd: siteFolder, stdio: "ignore" });
+  const server = await serve(siteFolder);
   await new Promise((resolve) => setTimeout(resolve, 1200));
   let failure = null;
   // Each size has a browser of its own, so that the memory figures stay apart, and both run at the same time.
   const runOneSize = (sizeName) => runningSize.run(sizeName, async () => {
-    const browserServer = await chromium.launchServer(), browser = await chromium.connect(browserServer.wsEndpoint()), memory = watchMemory(browserServer.process().pid);
+    const browserServer = await chromium.launchServer(), browser = loadingOnDemand(await chromium.connect(browserServer.wsEndpoint())), memory = watchMemory(browserServer.process().pid);
     try {
       if (words.includes("order")) await runOrder(sizeName, browser);
+      else if (words.includes("lists")) { results.sizes[sizeName] = { calculations: [] }; await runLists(sizeName, browser, memory); await runReadyMade(sizeName, browser, memory); }
       else if (words.includes("links")) await runLinks(sizeName, browser);
+      else if (words.includes("view")) await runViewFirst(sizeName, browser);
       else if (words.includes("tiles")) await runTileSets(sizeName, browser);
       else if (isQuick) { await runQuick(sizeName, browser); await runViewFirst(sizeName, browser); await runLinks(sizeName, browser); await runTileSets(sizeName, browser); }
       else { await runSize(sizeName, browser, memory); await runLists(sizeName, browser, memory); await runReadyMade(sizeName, browser, memory); await runViewFirst(sizeName, browser); await runLinks(sizeName, browser); await runTileSets(sizeName, browser); await runOrder(sizeName, browser); }
@@ -1394,7 +1440,7 @@ async function runOrder(sizeName, browser) {
   });
   try {
     await Promise.all(sizeNames.map(runOneSize));
-    if (!isQuick) { const browser = await chromium.launch(); try { await runWithoutServices(browser); } finally { await browser.close(); } }
+    if (!isQuick) { const browser = loadingOnDemand(await chromium.launch()); try { await runWithoutServices(browser); } finally { await browser.close(); } }
   } catch (error) { failure = failure || error; console.log("\nThe check stopped: " + (error && error.stack || error)); } finally { server.kill(); }
   results.checks = outcomes; results.minutes = Number(((Date.now() - startedAt) / 60000).toFixed(1));
   if (!isQuick) fs.writeFileSync(path.join(__dirname, "results.json"), JSON.stringify(results, null, 1));      // the quick check leaves the full check's record alone

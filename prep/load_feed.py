@@ -1,6 +1,10 @@
 """Load the unzipped timetable feed into a DuckDB file.
 
 Usage: python3 -I prep/load_feed.py <feed_folder> <database_file> <temporary_folder> [<version>]
+       python3 -I prep/load_feed.py <name>=<feed_folder>,<name>=<feed_folder>,... <database_file> <temporary_folder> [<version>]
+
+The second form reads the files of several operators into one database. All ids then begin with "<name>:", so that
+the same id in two files stays two things.
 
 <version> names the feed where it has no feed_info.txt (neighbouring countries).
 
@@ -18,23 +22,38 @@ feed_folder, database_file, temporary_folder = sys.argv[1:4]
 version = sys.argv[4] if len(sys.argv) > 4 else None
 started = time.time()
 connection = duckdb.connect(database_file)
-connection.execute("PRAGMA memory_limit='5GB'")
+connection.execute(f"PRAGMA memory_limit='{os.environ.get('PREP_MEMORY', '5GB')}'")
 connection.execute("PRAGMA threads=2")
 connection.execute(f"PRAGMA temp_directory='{temporary_folder}'")
 connection.execute("PRAGMA preserve_insertion_order=false")
 
+# (prefix of the ids, folder); one feed alone keeps its ids
+feeds = [(name + ":", folder) for name, folder in (entry.split("=", 1) for entry in feed_folder.split(","))] if "=" in feed_folder else [("", feed_folder)]
+IDENTIFIERS = {"agency_id", "route_id", "trip_id", "service_id", "stop_id", "parent_station"}
+
+# stated, never guessed: with a # in a trip number the database took the rest of the line for a comment, and stop times vanished
+FORMAT = """delim=',', quote='"', escape='"', comment=''"""
+
+
+def table_of(prefix, folder, name):
+    """SELECT over one file of one feed, with the prefix before every id."""
+    source = f"read_csv('{folder}/{name}.txt', header=true, all_varchar=true, {FORMAT})"
+    if not prefix:
+        return f"SELECT * FROM {source}"
+    columns = [row[0] for row in connection.execute(f"DESCRIBE SELECT * FROM {source}").fetchall()]
+    changed = ", ".join(f"'{prefix}' || nullif({column}, '') AS {column}" for column in columns if column in IDENTIFIERS)
+    return f"SELECT * REPLACE ({changed}) FROM {source}" if changed else f"SELECT * FROM {source}"
+
+
+EMPTY = {"calendar": "SELECT " + ", ".join(f"''::VARCHAR AS {column}" for column in ("service_id", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday", "start_date", "end_date")) + " WHERE false",
+         "calendar_dates": "SELECT ''::VARCHAR AS service_id, ''::VARCHAR AS date, ''::VARCHAR AS exception_type WHERE false"}
 for name in ["agency", "routes", "trips", "stops", "calendar", "calendar_dates", "feed_info"]:
-    if name == "feed_info" and not os.path.exists(f"{feed_folder}/{name}.txt"):
+    present = [(prefix, folder) for prefix, folder in feeds if os.path.exists(f"{folder}/{name}.txt")]
+    if name == "feed_info" and (len(feeds) > 1 or not present):
         connection.execute("CREATE OR REPLACE TABLE feed_info AS SELECT ? AS feed_version, '' AS feed_publisher_name", [version])
         continue
-    if name == "calendar" and not os.path.exists(f"{feed_folder}/{name}.txt"):
-        connection.execute("""CREATE OR REPLACE TABLE calendar (service_id VARCHAR, monday VARCHAR, tuesday VARCHAR, wednesday VARCHAR,
-            thursday VARCHAR, friday VARCHAR, saturday VARCHAR, sunday VARCHAR, start_date VARCHAR, end_date VARCHAR)""")
-        continue
-    connection.execute(
-        f"CREATE OR REPLACE TABLE {name} AS "
-        f"""SELECT * FROM read_csv('{feed_folder}/{name}.txt', header=true, all_varchar=true, delim=',', quote='"', escape='"', comment='')"""
-    )
+    parts = [table_of(prefix, folder, name) for prefix, folder in present] or [EMPTY[name]]
+    connection.execute(f"CREATE OR REPLACE TABLE {name} AS " + " UNION ALL BY NAME ".join(parts))
     print(name, connection.execute(f"SELECT count(*) FROM {name}").fetchone()[0], "rows", flush=True)
 
 
@@ -45,14 +64,20 @@ def seconds(column):
     )
 
 
-connection.execute(
+def may_use(folder, column):
+    """"pickup_type" and "drop_off_type" may be missing in a file (Slovenia): then everybody may get on and off at every stop."""
+    with open(f"{folder}/stop_times.txt", encoding="utf-8-sig") as file:
+        present = [name.strip().strip('"') for name in file.readline().split(",")]
+    return f"coalesce({column},'0') <> '1'" if column in present else "true"
+
+
+connection.execute("CREATE OR REPLACE TABLE stop_times AS " + " UNION ALL ".join(
     f"""
-CREATE OR REPLACE TABLE stop_times AS
-SELECT trip_id, stop_id, stop_sequence::INTEGER AS stop_sequence,
+SELECT '{prefix}' || trip_id AS trip_id, '{prefix}' || stop_id AS stop_id, stop_sequence::INTEGER AS stop_sequence,
        {seconds('arrival_time')} AS arrival_seconds, {seconds('departure_time')} AS departure_seconds,
-       coalesce(pickup_type,'0') <> '1' AS can_board, coalesce(drop_off_type,'0') <> '1' AS can_alight
-FROM read_csv('{feed_folder}/stop_times.txt', header=true, all_varchar=true, delim=',', quote='"', escape='"', comment='')
-"""
+       {may_use(folder, 'pickup_type')} AS can_board, {may_use(folder, 'drop_off_type')} AS can_alight
+FROM read_csv('{folder}/stop_times.txt', header=true, all_varchar=true, {FORMAT})
+""" for prefix, folder in feeds)
 )
 print("stop_times", connection.execute("SELECT count(*) FROM stop_times").fetchone()[0], "rows",
       round(time.time() - started), "s", flush=True)

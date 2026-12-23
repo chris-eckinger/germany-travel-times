@@ -37,7 +37,7 @@ metres_per_second = walking_kilometres_per_hour / 3.6
 
 started = time.time()
 connection = duckdb.connect(database_file, read_only=True)
-connection.execute("PRAGMA memory_limit='5GB'")
+connection.execute(f"PRAGMA memory_limit='{os.environ.get('PREP_MEMORY', '5GB')}'")
 connection.execute("PRAGMA threads=2")
 connection.execute(f"PRAGMA temp_directory='{temporary_folder}'")
 

@@ -1,0 +1,67 @@
+--- page.js
++++ page.js
+@@ -2,6 +2,7 @@
+ //     ?places=52.525,13.369;48.14,11.56&direction=from&day=weekday
+ import { settings } from "./settings.js";
+ import { createMapView, CREDITS, GERMAN_CREDITS } from "./mapview.js";
++import { createRegionPainter } from "./regionpaint.js";
+ import { COLOUR_LIST, colourNumbersOf } from "./combine.js";
+ import { downloadJson, fetchDataFile, usualSpeed } from "./data.js";
+ import { describeCountries, loadCountryIndex } from "./countries.js";
+@@ -116,8 +117,19 @@
+ }
+ let paintTimer = 0;
+ const paintSoon = () => { if (!paintTimer) paintTimer = setTimeout(() => { paintTimer = 0; paint(true); }, 80); };
++// The regions are drawn by the graphics processor; where that fails, the canvas takes over for the rest of the visit.
++const SHOWN_COLOURS = [...COLOUR_LIST, settings.notCalculatedYetColour];
++let painter = null, graphicsFailure = asked.get("drawing") === "canvas" ? "not wanted" : "";
++function preparePainter() {
++  if (painter || graphicsFailure) return;
++  painter = createRegionPainter(mapView.map, { h3, mercatorHeight, noValueYet: COLOUR_LIST.length, mostEntriesKept: isPhone ? 400000 : 1500000, layerOptions: { opacity: mapView.pictureOpacity(),
++    lines: { fromZoom: settings.tileLines.fromZoom, cssWidth: settings.tileLines.cssWidth, rgba: settings.tileLines.colour.match(/[\d.]+/g).map((part, index) => (index < 3 ? part / 255 : Number(part))) },
++    onFailure: (reason) => { graphicsFailure = reason; painter = null; mapView.useGraphicsLayer(null); paint(true); } } });
++  mapView.useGraphicsLayer(painter.layer.layer);
++}
+ function paint(evenIfUnmoved, whileMoving) {
+   if (!index) return;
++  preparePainter();
+   const visible = mapView.box(0), zoom = mapView.map.getZoom();
+   if (!evenIfUnmoved && paintedBox && (whileMoving ? Math.abs(paintedZoom - zoom) < settings.zoomChangeThatRepaintsWhileMoving : paintedZoom === zoom) && visible.west >= paintedBox.west && visible.east <= paintedBox.east && visible.south >= paintedBox.south && visible.north <= paintedBox.north) return;
+   const began = performance.now(), into = mapView.box(settings.paintedMarginShare), shown = levelOfZoom(zoom);
+@@ -127,10 +139,15 @@
+     const chunk = chunks.get(region); if (!chunk) continue;
+     let ready = 6;
+     for (const name of classesOfLevel(shown)) { if (!index.regions[region][name]) { ready++; continue; } const one = chunk[name]; if (!one || !one.geometry || (places.length && !valuesOf(one) && ready > 6)) break; ready++; }
+-    if (ready > 6) for (const name of classesOfLevel(ready)) if (chunk[name] && chunk[name].geometry) pieces.push({ chunk: chunk[name], ready });
++    if (ready > 6) for (const name of classesOfLevel(ready)) if (chunk[name] && chunk[name].geometry) pieces.push({ chunk: chunk[name], ready, key: region + name + ready });
+   }
+   pieces.sort((one, other) => one.ready - other.ready);
+-  const count = pieces.reduce((sum, { chunk }) => sum + chunk.geometry.count, 0), longitudes = new Int32Array(count), heights = new Float64Array(count), numbers = new Uint8Array(count), kinds = new Uint8Array(count), owners = [];
++  const count = pieces.reduce((sum, { chunk }) => sum + chunk.geometry.count, 0);
++  if (painter) {
++    painter.paint(pieces.map(({ chunk, ready, key }) => ({ key, ready, geometry: chunk.geometry, colours: valuesOf(chunk) ? chunk.colours : null })), SHOWN_COLOURS);
++    painted(into, zoom, began, count, pieces.some(({ chunk }) => chunk.values)); return;
++  }
++  const longitudes = new Int32Array(count), heights = new Float64Array(count), numbers = new Uint8Array(count), kinds = new Uint8Array(count), owners = [];
+   const grey = COLOUR_LIST.length; let at = 0, coloured = 0;
+   for (const { chunk, ready } of pieces) {
+     const { geometry } = chunk, drawn = geometry.drawn[ready], length = geometry.count;
+@@ -159,6 +176,9 @@
+     }
+     mapView.paintHexagons(into, [under, coarse, fine], mapView.map.getZoom() >= settings.tileLines.fromZoom ? settings.tileLines : false);
+   }
++  painted(into, zoom, began, count, coloured > 0);
++}
++function painted(into, zoom, began, count, coloured) {
+   paintedBox = into; paintedZoom = zoom; marks.paints.push(performance.now() - began); if (marks.paints.length > 200) marks.paints.shift(); marks.paintedTiles = count;
+   if (count && !marks.firstTiles) marks.firstTiles = performance.now(); if (coloured && !marks.firstColours) marks.firstColours = performance.now();
+   const isDone = places.length === placesAsked.length && !isOpen();
+@@ -230,7 +250,7 @@
+   };
+ }
+ let accessArrived = () => {};
+-globalThis.prototypePage = { bringEverything() { everything = true; look(); }, marks, map: mapView.map, chunks, places, isDone: () => Boolean(marks.finished) && !isOpen(), get index() { return index; }, levelOfZoom, look, valuesOf, cornersOf, shares };
++globalThis.prototypePage = { bringEverything() { everything = true; look(); }, marks, map: mapView.map, get painter() { return painter; }, get paintedBox() { return paintedBox; }, get graphicsFailure() { return graphicsFailure; }, mapView, paint, chunks, places, isDone: () => Boolean(marks.finished) && !isOpen(), get index() { return index; }, levelOfZoom, look, valuesOf, cornersOf, shares };
+ element("what").textContent = `14 countries at once. One place, ${direction === "from" ? "from there" : "to there"}, ${kindOfDay}, all connections.`;
+ element("scale").innerHTML = COLOUR_LIST.slice(0, -1).map((colour) => `<span style="background:${colour}"></span>`).join("");
+ for (const [name, places] of [...STARTS, ["Middle of the map", ""]]) {

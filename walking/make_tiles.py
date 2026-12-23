@@ -104,6 +104,8 @@ def outline_cells(graph_folder, outline_path, coastline_path, geojson_path=None,
         chosen = [piece for piece in pieces if limits[0] <= piece.centroid.y <= limits[2] and limits[1] <= piece.centroid.x <= limits[3]]
         print(f"{len(pieces) - len(chosen)} of {len(pieces)} pieces of the outline lie outside the box and are left out")
         pieces = chosen
+    if not pieces:                                  # an extract cut off at a border holds only a part of the neighbour's outline
+        sys.exit(f"STOPPED: the outline in {outline_path} does not close, so the map would silently lack that country. The OpenStreetMap extract has to hold all of it.")
     whole = area = unary_union(pieces)
     west, south, east, north = area.bounds
     print(f"outline: {len(outline_lines):,} ways, bounds {west:.4f} {south:.4f} {east:.4f} {north:.4f}")
