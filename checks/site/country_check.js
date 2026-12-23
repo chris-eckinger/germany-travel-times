@@ -26,6 +26,7 @@ const COUNTRIES = {
   czechia: { name: "Czechia", main: [50.0830, 14.4353, "Praha hlavní nádraží"], near: [51.0403, 13.7320, "Dresden Hbf"], minutes: [130, 260], inside: [49.1908, 16.6128, "Brno hlavní nádraží"], search: "Praha", coveredWithTicket: false, tooFarWithTicket: true, coveredAbroad: [[50.8553, 14.8459, "Hrádek nad Nisou"], [50.9115, 14.6183, "Varnsdorf"], [50.4915, 13.0316, "Vejprty"]] },
   slovakia: { name: "Slovakia", main: [48.1585, 17.1065, "Bratislava hlavná stanica"], near: [51.0403, 13.7320, "Dresden Hbf"], minutes: [380, 720], inside: [48.7227, 21.2680, "Košice"], search: "Bratislava", coveredWithTicket: false, tooFarWithTicket: true },
   slovenia: { name: "Slovenia", main: [46.0581, 14.5058, "Ljubljana"], near: [47.8500, 12.1190, "Rosenheim"], minutes: [250, 1200], inside: [46.5625, 15.6577, "Maribor"], search: "Ljubljana", coveredWithTicket: false, tooFarWithTicket: true },
+  spain: { name: "Spain", apart: true, main: [40.4066, -3.6892, "Madrid-Puerta de Atocha"], near: [49.7567, 6.6518, "Trier Hbf"], inside: [41.3793, 2.1404, "Barcelona-Sants"], minutes: [150, 330], search: "Madrid" },
   france: { name: "France", main: [48.5850, 7.7345, "Strasbourg"], near: [48.4765, 7.9465, "Offenburg"], minutes: [30, 110], inside: [48.8768, 2.3592, "Paris Est"], search: "Strasbourg", coveredWithTicket: false, coveredAbroad: [[49.0414, 7.9460, "Wissembourg"], [48.9700, 8.1850, "Lauterbourg"]],
     // no file has a ferry to Corsica
     unreachable: { name: "Corsica", south: 41.2, west: 8.4, north: 43.1, east: 9.7 } },

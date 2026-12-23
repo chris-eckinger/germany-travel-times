@@ -845,6 +845,54 @@
      "source": "Tram D Strasbourg - Kehl belongs to the CTS. On 7 January 2027 its own file has a tram every 16 minutes with every stop, the German file one every 15 minutes with 5 stops."
     }
    ]
+  },
+  "spain": {
+   "name": "Spain",
+   "outline_relation": 1311341,
+   "time_zone": "Europe/Madrid",
+   "search_code": "es",
+   "days": {
+    "weekday": "20270107",
+    "friday": "20270108",
+    "saturday": "20270102",
+    "sunday": "20270103"
+   },
+   "platforms_metres": 200,
+   "train_platforms_metres": 400,
+   "timetable": {
+    "url": "https://data.renfe.com/",
+    "publisher": "Renfe, FGC, Generalitat de Catalunya, Open Data Euskadi, Generalitat Valenciana and others (merged and changed)",
+    "licence": "CC BY 4.0, open licence of Catalonia",
+    "licence_url": "licences-spain.txt"
+   },
+   "walking_paths_url": "https://download.openstreetmap.fr/extracts/europe/spain-latest.osm.pbf",
+   "ticket_rule": "nowhere",
+   "links": [
+    "france",
+    "portugal",
+    "andorra",
+    "united-kingdom",
+    "morocco",
+    "italy"
+   ],
+   "notes": [
+    "City transport is included in the Basque Country, Valencia and Málaga only. In Madrid, Barcelona, Seville and most other cities the metro, trams and city buses are missing, so many places look much farther away than they are."
+   ],
+   "platform_counts": {
+    "Madrid-Chamartín-Clara Campoamor": 25,
+    "Madrid-Puerta de Atocha-Almudena Grandes": 15,
+    "Madrid-Atocha Cercanías": 10,
+    "Madrid-Nuevos Ministerios": 8,
+    "Barcelona-Sants": 14,
+    "Barcelona Estació de França": 12,
+    "València-Estació del Nord": 8,
+    "Sevilla-Santa Justa": 12,
+    "Zaragoza Delicias": 10,
+    "Bilbao-Intermod. Abando Indalecio Prieto": 8,
+    "Sant Vicenç de Calders": 8,
+    "BARCELONA-SANTS": 14,
+    "SEVILLA-SANTA JUSTA": 12
+   }
   }
  }
 }
