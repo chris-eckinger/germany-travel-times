@@ -1,0 +1,78 @@
+diff --git a/web/main.js b/web/main.js
+index 5cfb9291..ac729138 100644
+--- a/web/main.js
++++ b/web/main.js
+@@ -1260,6 +1260,20 @@ function showFailure(error) {
+ }
+ // While everything only trickles in, the page says so and goes on loading.
+ let pageTrickles = false;
++// Where the visitor was in this tab: the view and the open card, for a reload (phones reload pages by themselves when they
++// need the memory) and for the way back from another page. The browser forgets it with the tab; a new visit starts with the overview.
++let viewIsKept = false;
++function keepView() {
++  if (!viewIsKept) return;
++  const { lng, lat } = mapView.map.getCenter(), { selection } = state;
++  try { sessionStorage.setItem(settings.storageKey + "-view", JSON.stringify({ address: location.hash, center: [lng, lat], zoom: mapView.map.getZoom(), card: selection && [selection.latitude, selection.longitude, selection.named ? selection.name : ""] })); } catch (error) { /* without storage a reload shows the overview */ }
++}
++function keptView() {
++  try {
++    const kept = JSON.parse(sessionStorage.getItem(settings.storageKey + "-view"));
++    return kept && kept.address === location.hash && Number.isFinite(kept.zoom) && kept.center.length === 2 && kept.center.every(Number.isFinite) ? kept : null;
++  } catch (error) { return null; }
++}
+ let startedAgain = null;                         // when the page has just started again without a set: { keys, view }
+ let startingAgain = null;                        // the attempt to do so, once in the life of the page
+ function renderStartNote() {
+@@ -1290,7 +1304,7 @@ function tryAgainButton() {
+ // Start
+ 
+ async function start() {
+-  readTrials(); startedAgain = takeStartWithout();
++  readTrials(); startedAgain = takeStartWithout(); const cameBack = keptView();
+   // The sizes in the settings are those of the tiles outside towns; the small ones are smaller by the square root of 7.
+   settings.tileInnerRadiusMetres /= Math.sqrt(7); settings.tileOuterRadiusMetres /= Math.sqrt(7);
+   element("panelHeader").onclick = () => { const collapsed = element("panel").classList.toggle("collapsed"); element("panelHeader").setAttribute("aria-expanded", String(!collapsed)); };
+@@ -1307,7 +1321,7 @@ async function start() {
+     onSelect: (latitude, longitude) => { if (tiles && !comesCloser(latitude, longitude)) selectPoint(latitude, longitude, "", false); },
+     onPoint: (latitude, longitude, x, y) => { if (tiles) showTooltip(latitude, longitude, x, y); },
+     onPointLeft: () => { element("tooltip").hidden = true; mapView.revealMarkers(0, 0, -1, true); },
+-    onMoved: () => { if (regionMap) { regionMap.moved(); drawHexagons(false); renderSummits(); renderStatus(); } },
++    onMoved: () => { if (regionMap) { regionMap.moved(); drawHexagons(false); renderSummits(); renderStatus(); keepView(); } },
+     onHeading: (view) => { if (regionMap) regionMap.headsFor(view); },
+     onMoving: () => { if (regionMap) { regionMap.moving(); drawWhileMoving(); } },
+     onBackground: (isAvailable) => { if (!isAvailable) showFinderNote("The background map is not answering. Everything else works; search for a place to find your way.", true); },
+@@ -1320,6 +1334,7 @@ async function start() {
+   mapView.map.setMinZoom(settings.leastZoom);
+   const places = keptPlacePoints(true);
+   if (startedAgain && startedAgain.view) mapView.map.jumpTo(startedAgain.view);
++  else if (cameBack) mapView.map.jumpTo({ center: cameBack.center, zoom: cameBack.zoom });
+   else if (places.length) mapView.map.fitBounds(boundsAround(places), { padding: 80, maxZoom: 9, duration: 0 }); else showAllCountries();
+   // Until the tiles are there, the countries show as rough grey shapes.
+   let shapes = null;
+@@ -1368,10 +1383,12 @@ async function start() {
+   const linked = linkInAddress(), listsLoaded = loadPrestoredLists().catch(() => { /* the page works without them */ });
+   if (linked) {
+     await listsLoaded;
+-    if (openLinkedList(linked)) { persist(); renderSwitches(); renderDayparts(); renderPlaces(); renderMarkers(); if (state.places.length && !startedAgain) mapView.map.fitBounds(placesBounds(), { padding: 80, maxZoom: 9, duration: 0 }); }
++    if (openLinkedList(linked)) { persist(); renderSwitches(); renderDayparts(); renderPlaces(); renderMarkers(); if (state.places.length && !startedAgain && !cameBack) mapView.map.fitBounds(placesBounds(), { padding: 80, maxZoom: 9, duration: 0 }); }
+   }
+   spot = spotInAddress(); if (spot) showSpot();
+   addressFollows = true; renderLists();
++  (cameBack && cameBack.card && !spot && !state.selection ? selectPoint(...cameBack.card, false) : Promise.resolve()).catch(() => { /* the card stays closed */ }).then(() => { viewIsKept = true; keepView(); });
++  addEventListener("pagehide", keepView); document.addEventListener("visibilitychange", keepView);
+   listsLoaded.then(() => renderLists());
+   refreshValues();
+   globalThis.germanyTravelTimes = { state, settings, regionMap, tiles, map: mapView.map, mapView, manifest: () => manifest, countries: () => countries, countryIndex: () => countryIndex,
+diff --git a/web/privacy.html b/web/privacy.html
+index 3a3ba57e..49b363bf 100644
+--- a/web/privacy.html
++++ b/web/privacy.html
+@@ -21,7 +21,7 @@
+ <h2>What this site does not do</h2>
+ <p>No account, no cookies, no analytics, no advertising, no tracking. All travel times are calculated on your own device.</p>
+ <h2>What stays on your device</h2>
+-<p>Your places, their names and weights, your own lists and your settings are kept in your browser's local storage, only on this device. The results of the calculations for your places are kept in your browser's storage too, so that the next visit starts faster; the page shows how much that is and has a button to delete them. None of this is ever sent to this site or to anyone else. The data files of the site are kept in your browser's cache so that they are not downloaded again. Clearing the site data in your browser removes all of it.</p>
++<p>Your places, their names and weights, your own lists and your settings are kept in your browser's local storage, only on this device. The results of the calculations for your places are kept in your browser's storage too, so that the next visit starts faster; the page shows how much that is and has a button to delete them. While the page is open in a tab, the tab also remembers the part of the map in view and the open card, for a reload; it forgets them when it is closed. None of this is ever sent to this site or to anyone else. The data files of the site are kept in your browser's cache so that they are not downloaded again. Clearing the site data in your browser removes all of it.</p>
+ <h2>Which services your browser contacts</h2>
+ <p>As with any website, each service below receives your IP address and technical details of the request (such as browser type and time) when your browser contacts it.</p>
+ <ul>

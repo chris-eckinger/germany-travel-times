@@ -1,0 +1,16 @@
+import { createRequire } from "module"; const pw=createRequire("/opt/x.js")("playwright");
+const b=await pw.chromium.launch({args:["--host-resolver-rules=MAP photon.komoot.io 127.0.0.1:9"]});const c=await b.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
+const see=(p)=>p.evaluate(()=>{const g=germanyTravelTimes,m=g.map,k=m.getCenter();return {centre:[k.lat.toFixed(2),k.lng.toFixed(2)],zoom:+m.getZoom().toFixed(1),places:g.state.places.map(x=>x.name),filter:g.state.filterMinutes,card:!!g.state.selection,address:location.hash.length+location.search.length}});
+const ready=(p)=>p.waitForFunction(()=>globalThis.germanyTravelTimes&&germanyTravelTimes.isReady(),null,{timeout:60000});
+let p=await c.newPage();await p.goto(`http://localhost:${process.env.PORT}/trial/`);await ready(p);console.log("first look",JSON.stringify(await see(p)));
+await p.evaluate(async()=>{const g=germanyTravelTimes,r=g.regionMap;await r.tiles.bring([[50.107,8.663]]);const tile=r.tiles.at(50.107,8.663);g.state.places=[{identifierText:r.tiles.idText(tile),tile,name:"Frankfurt",weight:1}];[...document.querySelectorAll("button")].find(x=>x.textContent.includes("→ to the places")).click();g.map.jumpTo({center:[8.24,50.08],zoom:11.5});});
+await p.waitForFunction(()=>document.body.dataset.busy==="no",null,{timeout:90000});await p.waitForTimeout(1500);
+await p.touchscreen.tap(195,330);await p.waitForTimeout(2500);console.log("left at",JSON.stringify(await see(p)));
+await p.reload();await ready(p);await p.waitForTimeout(3000);console.log("reload",JSON.stringify(await see(p)));
+await p.goto(`http://localhost:${process.env.PORT}/trial/privacy.html`);await p.goto(`http://localhost:${process.env.PORT}/trial/`);await ready(p);await p.waitForTimeout(2500);console.log("back from the privacy page",JSON.stringify(await see(p)));
+await p.evaluate(()=>germanyTravelTimes.map.jumpTo({center:[8.65,49.87],zoom:12.2}));await p.waitForTimeout(700);
+await p.goto("about:blank");await p.goto(`http://localhost:${process.env.PORT}/trial/#direction=from&day=saturday`);await ready(p);await p.waitForTimeout(2500);console.log("another address, same tab",JSON.stringify(await see(p)));
+await p.evaluate(()=>germanyTravelTimes.map.jumpTo({center:[8.65,49.87],zoom:12.2}));await p.waitForTimeout(700);
+await p.reload();await p.waitForTimeout(250);await p.reload();await ready(p);await p.waitForTimeout(2500);console.log("two quick reloads",JSON.stringify(await see(p)));
+await p.close();
+p=await c.newPage();await p.goto(`http://localhost:${process.env.PORT}/trial/`);await ready(p);await p.waitForTimeout(3000);console.log("new visit",JSON.stringify(await see(p)));await b.close();

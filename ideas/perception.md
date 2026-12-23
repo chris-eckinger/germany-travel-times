@@ -25,6 +25,7 @@ Working note, 23 December 2026. `SPEC.md` ranks above it. Nothing here is on the
 | 18 | **The false cadence:** the page says "finished" too early after the map was moved (section 16) | inspiration, found a fault | up to 6.8 s "at rest" with unfinished tiles; with one more call 0 s in 12 moves | patch ready |
 | 19 | **The filled pause:** the map is ready, the page goes on calculating out of view (section 17) | inspiration, found a waste | on a phone 22 of 54 MB are loaded after the view is finished; the page says "Calculating" for 6 to 34 s more | wording ready as a patch; loading less is a suggestion |
 | 20 | **A true reason:** the page says "Calculating" while it is loading (section 18) | inspiration, found a fault | on a slow line 38 of 42 s before the first colours are loading, the bar stands at 50% | "Loading timetables · 12 MB so far" ready as a patch |
+| 21 | **Back at the same bar:** after a reload the view and the open card are gone (section 19) | inspiration, found a gap | from zoom 11.5 with a card back to the overview at 7.1; with the patch the same view and card | ready as a patch, visible, needs a yes |
 | 5 | **Fewer, larger beats** (conductor) | inspiration | no difference | dropped |
 
 All times: cloud computer with 4 cores, browser without a window, files from the same computer. So no real network, no phone, no visitors. How something *feels* was not measured anywhere here.
@@ -510,6 +511,28 @@ The first colours come no later (41.4 instead of 41.6 s; 8.0 to 8.1 instead of 7
 | very quick | 2.3 / 2.0 | 0.7 | never |
 
 **Looked at beside it and dropped: waiting at changes of train.** Waiting there feels worse in steps: some unease from 2 to 5 minutes, sharp refusal over 10 ([Walther 1975](https://openalex.org/W192038581), German, abstract). Air passengers may even prefer a longer change to a hasty one ([Theis and others 2006](https://doi.org/10.1177/0361198106195100104), abstract). The page does not know the changes, and the session on living things has tried counting them and dropped it.
+
+## 19. After the interruption: back at the same bar
+
+**Picture.** When a rehearsal is interrupted, the musicians go on from the bar where they stopped, not from the overture.
+
+**Where it comes from.** Research on interrupted work: people need about twice as long for the first step after an interruption as between two steps without one (3.8 against 1.9 seconds), and less when what they saw just before is there to lead them back ([Altmann and Trafton 2004](https://escholarship.org/uc/item/18b4r661), abstract). They find their way back above all by **where** things were: eyes return remarkably close to the spot they had left ([Ratwani and Trafton 2008](https://doi.org/10.1080/13506280802025791), abstract). For a map this is the view itself.
+
+**What the page does** (fa0cb389, packed by hand, Chromium at phone size, one run). The places, the direction and the day come back after a reload. The view and the open card do not: from Wiesbaden at zoom 11.5 with its card open, a reload leads to the overview around Frankfurt at zoom 7.1, without the card. The same happens on the way back from the privacy page. Phones reload a page by themselves when they need its memory, for example after a look at another app; how often this happens to our visitors is not known.
+
+**Trial** (`perception/patches/come-back.patch`, 21 lines added in `main.js` and `privacy.html`, visible): the open tab remembers the view and the open card.
+
+| what happens | before | with the patch |
+|---|---|---|
+| reload | overview, card closed | same view, same card |
+| to the privacy page and back | overview, card closed | same view, same card |
+| two reloads in quick succession | overview | same view |
+| another address (a link) in the same tab | overview | overview |
+| new visit in a new tab | overview | overview |
+
+The browser's storage for one tab is used (`sessionStorage`): it ends with the tab, and nothing is sent anywhere. The last line is on purpose: after days the overview is the better beginning. The privacy page gets half a sentence about it.
+
+**Limits.** Not tried: Safari and Firefox, a real phone that throws the page out of memory (here only reloads), a list opened by a link. The open panel and its scroll position do not come back. The patch fits fa0cb389 alone and together with `say-loading.patch`. Program: `measure/come_back.mjs`.
 
 ## Reading map
 
