@@ -494,6 +494,25 @@ Its patch (`first-colours.patch`, af298024) and this one apply one after the oth
 Prague, one run each: 13.7 to 0.2 s, and on a laptop at 8 Mbit/s 8.9 to 0.4 s. The first exact values and the complete map come at the same time with and without (within 0.3 s), and the finished picture is the same to the last pixel.
 "To the places" gets nothing from this trial, since the files hold only "from the places"; it is not slower either (9.9 s both).
 
+### Knowing beforehand which estimate is poor
+
+**From weather forecasting.** A forecast is run many times with slightly different beginnings. Where the runs agree, it can be trusted; where they spread, not. Here the 12 control places are the runs: each one says how many minutes more a tile needs than its prepared start.
+(General knowledge of the field, no paper read for it.)
+
+**Trial,** the same 84 places, 14 starts, 12 controls. Spread: how far the controls lie from their middle, on average.
+
+| The controls differ by | Places | Right colour | Worst place |
+|---|---|---|---|
+| under 2 min | 24 | 95% | 89% |
+| 2 to 4 | 25 | 91% | 80% |
+| 4 to 6 | 10 | 87% | 81% |
+| 6 to 10 | 13 | 83% | 74% |
+| over 10 | 12 | 66% | 50% |
+
+So the build knows the poor ones before anyone sees them (correlation -0.89). **If only estimates up to 10 minutes are shown, 90% are right instead of 85%, and the worst place has 74% instead of 50%.** The other 14% of the places wait as today.
+By residents of the areas that is 0 to 3% around Leeds, Göteborg and Frankfurt, 11% Prague, 26% Toulouse, 48% Tartu: thin timetables lose most. Better than leaving them out would be more prepared starts just there; not tried.
+Not built in yet; it needs one reserved value in the files and one line in the page. The limit of 10 was chosen on these same places. (`spread.py`)
+
 ## 9. Wind roses: how far one gets in each direction (dropped)
 
 A weather station's wind rose shows at a glance where the wind comes from. The same for "how far in an hour", in 12 directions, at the places of section 8.
