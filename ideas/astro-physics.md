@@ -13,6 +13,7 @@ Written on 23 December 2026 for the travel-time map. All trials: Germany, a week
 | **3. One byte per value, limits on the colour steps** | Histograms that fit the analysis | **Works.** Half the memory; no wrong colour for one place, at most 0.6% for lists |
 | **4. Error budget** | Every physics measurement | **A yardstick.** Walking 10% faster or slower changes 3.4% of the colours, one minute of change time 4 to 5% |
 | **5. Lists: fill in and correct** | Control variates in cosmology | **Works.** 2 of 8 places finished: 98 to 99% right for ESN places instead of 52% |
+| **5b. A long list changes** | Reduced basis for gravitational waves | **Works.** Up to half the list taken out: same 16 searches, new weights, 95 to 97% right |
 | 6. How firm is the best place? | Look-elsewhere effect | Firm for 4 and more places, shaky for two |
 | 7. Stop where all is settled | Particle triggers | True but no gain yet: a third of the rides can change nothing, skipping them saved no measurable time |
 | 8. Tolerance that grows with distance | Tree codes (Barnes-Hut) | Failed: 7% fewer pairs, no time gained |
@@ -168,6 +169,32 @@ So "95% the same colour" is about as exact as our own assumptions. One differenc
 - The simplest way wins for lists of 8: a fixed correction, taken from places outside the list. The reason: the stored map of a cell is made for its best served tile, so it is nearly always a little too fast. For lists of 47 too few places were left over to test that.
 - This should work for any quick estimate that errs in one direction, also for the small file of `ideas/living-navigation.md` (not tried).
 
+## 5b. A long list changes: new weights instead of new searches
+
+**The principle.** Physicists who need millions of gravitational wave signals calculate a few well chosen ones and mix them ("reduced basis"). The choice is made once, and each new signal needs only new weights.
+
+**Here.** The session on weather and earthquakes found that 12 to 16 weighted places stand for a list of 49 (`ideas/earth-weather.md` on `claude/ideas-earth-weather`). The weights come from a few control tiles, where the values of all places are known. New here: when the list **changes**, the same 16 places can stay, and only the weights are fitted again. That needs no search. ESN list of 47, 8 draws of 16 control tiles, right colour ("from" / "to"):
+
+| Change | Same 16 places, new weights | 16 places chosen anew | Searches that saves |
+|---|---|---|---|
+| None | 96.3 / 97.2% | the same | |
+| 8 places count double | 96.3 / 97.1% | 96.5 / 97.3% | 7 to 8 |
+| 8 places taken out | 96.1 / 97.0% | 97.1 / 97.3% | 7 to 8 |
+| 23 places taken out | 95.4 / 96.4% | 97.4 / 97.3% | 8 |
+| Only 8 left | 93.8 / 94.6% | 100% | 10 to 11: choose anew |
+
+| Added to a list that already has its 16 | Only new weights | New places searched too |
+|---|---|---|
+| 1 place | 96.9 / 97.1% | 97.0 / 97.1% |
+| 4 places | 97.0 / 97.2% | 97.4% |
+| 8 places | 96.7% | 97.7 / 97.8% |
+| 16 places | 96.6 / 97.0% | 98.4 / 98.7% |
+
+- So a long list can change its picture at once when places are switched on or off or weighted. The exact values follow as usual.
+- An added place needs its values at the control tiles. They are there if the results of the control searches are kept for all stations.
+- **Limits:** every 81st tile, Germany, the whole map, single draws down to 92.8% (23 taken out). Computing time and the version with regions were not measured. Not for short lists: the control searches cost more than the list.
+- Which place first? The best order, with weights, gives 82 to 83% after 4 of 47 places instead of 60% for any order with a plain mean. The session on medical imaging had found this already ("golden order"); this confirms it on other draws.
+
 ## 6. How firmly is the best meeting place known?
 
 **The principle.** Whoever searches many places for the largest signal finds one by chance alone. Particle physics calls this the look-elsewhere effect and demands more proof the more places were searched. We pick the best of 1.6 million tiles.
@@ -182,7 +209,7 @@ So "95% the same colour" is about as exact as our own assumptions. One differenc
 | 4 weighted hours instead of 16 (idea 2) | 76% | 90% | 94% |
 
 - Where it changes for lists of 4 and 8, the new one costs at most 0.7 minutes more in 95% of the lists, and it was always among the ten best before.
-- Only two places are shaky: there the new best tile can be up to 11 minutes worse (95% of the lists), and tiles within 10 minutes of the best lie up to 192 km away in the middle case. For two people, showing several equally good places is worth more than one winner.
+- Only two places are shaky: there the new best tile can be up to 11 minutes worse (95% of the lists), and tiles within 10 minutes of the best lie up to 192 km away in the middle case. This supports the rule of `SPEC.md` that the answer is the whole map and not a single best tile.
 - Limit: with every 81st tile, close neighbours of the best tile are missing. In the full map the exact tile will change more often, probably to one nearby.
 
 ## What did not help
@@ -200,6 +227,13 @@ So "95% the same colour" is about as exact as our own assumptions. One differenc
 - For lists: work out different tiles for each place, so that the errors do not add up.
 - Always work out a few tiles exactly beside a quick picture and compare. The CMS detector does this with its fast data path.
 
+**From the second round of reading**
+
+- **Finer only where the picture changes** (adaptive meshes). The simulation codes flag whole blocks, not single cells, and the gain fades when there is detail everywhere. The session on genetics and web search found the same for us: single scattered tiles share no work, blocks do. Nothing to add.
+- **Schedules for nights that may be cut short.** Planning for an unknown end beats "best first" there. Here the end is unknown as well, but the best order (5b) already gets most of it. Not tested further.
+- **Track finding.** Rough paths first, then narrow windows around them. For timetables that is the known method of stored transfer patterns, already looked at by the storage and search research. Its trick against near-duplicates would suit a list of best places, but `SPEC.md` rules such a list out.
+- **Pictures from few telescopes.** They use sums in which the error of each single station cancels. Our counterpart is idea 1: near neighbours share the far field, and only the way to the station differs. Read as summaries only.
+
 ## Sources
 
 | Source | Read | Used as |
@@ -210,6 +244,10 @@ So "95% the same colour" is about as exact as our own assumptions. One differenc
 | [CMS, data scouting](https://arxiv.org/abs/1808.00902) | Nearly all | Inspiration for idea 7 and the comparison stream |
 | [Doytcheva and others 2024, control variates](https://arxiv.org/abs/2410.14546) | Most of it | Method for idea 5 |
 | [Grosso and others 2026, the look-elsewhere effect](https://arxiv.org/abs/2611.34888) | In part | Inspiration for idea 6 |
+| [Antil and others 2013, two-step greedy](https://arxiv.org/abs/1210.0577) | In part | Method for idea 5b |
+| [Solod and others 2026, where to refine a mesh](https://arxiv.org/abs/2611.23627) | Most of it | Principle found again by others here |
+| [Lacroix and others 2026, uncertain nights](https://arxiv.org/abs/2603.18730) | Nearly all | Inspiration, not tested |
+| [LHCb 2026, seeding and matching](https://arxiv.org/abs/2606.14480) | Most of it | Inspiration, nothing usable |
 | Adaptive optics, for example [Britton 2006](https://arxiv.org/abs/astro-ph/0603170) | Search summary only | Inspiration for idea 1 |
 | Renormalisation, numerical integration | General knowledge, no paper read | Inspiration |
 
@@ -223,11 +261,13 @@ So "95% the same colour" is about as exact as our own assumptions. One differenc
 | Triggers and data reduction | two papers read | ideas 3, 7, 9 |
 | Few exact, many cheap simulations | one read, ten more found | idea 5 |
 | Best of many, blind analysis | one read in part | idea 6 |
-| Emulators from a few well chosen runs (reduced basis, greedy choice) | found, not read | open: choose the anchor places of idea 1 this way instead of one per hexagon |
-| Planning of sky surveys (which field next) | found, not read | open: order of the regions and places |
+| Emulators from a few well chosen runs | one read in part, about ten found | idea 5b |
+| Planning of sky surveys | one read, about 18 found | order of work: confirmed, known already |
+| Adaptive meshes | one read, 11 found | nothing new |
+| Track finding | one read, 10 found | nothing usable |
 | Display of sky surveys in the browser (HiPS) | summaries only | the tiles session has a similar scheme already |
-| Pictures from few telescopes, adaptive meshes, track finding | titles and summaries only | open |
-| Literature in Chinese and other languages | not begun | open |
+| Pictures from few telescopes | 13 summaries | nothing new; the most promising to read next: how to tell real features from artefacts |
+| Literature in Chinese | two searches in OpenAlex: 5 and 145 hits, the first 5 and 15 looked at | nearly all about building telescopes, none on our questions; Chinese groups publish the planning work in English (sky survey schedules of 2023 and 2025, not read) |
 
 ## How to run it
 
@@ -243,5 +283,6 @@ The programs are in `ideas/astro-physics/`. They need the Germany inputs that `t
 | `storage.py` | One byte with limits on the colour steps |
 | `evaluate2.py` | Neighbour maps |
 | `best.py` | Ideas 5 and 6 |
+| `basis.py`, `order_places.py` | Idea 5b |
 | `region_times.js` | When everything near a place is final in the search by region. Needs a copy of the page from commit `bfde2e3` with the region files for 14 countries |
 | `anchors.py`, `anchorsize.py` | Ready-made maps: the test (`CELL=7` for the smaller cells) and the size |
