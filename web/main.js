@@ -644,7 +644,7 @@ function filteredTiles() {
   filteredFor = { values: tileValues, within, numbers };
   return numbers;
 }
-// The colours behind the numbers: the scale, "no connection", the grey beyond the filter, "not calculated yet".
+// The colours behind the numbers: the scale, "> 24 h", the grey beyond the filter, "not calculated yet".
 const SHOWN_COLOURS = [...ALL_COLOURS, settings.filterRestColour, settings.notCalculatedYetColour];
 function shownColours() { return SHOWN_COLOURS; }
 const timeText = (minutes) => (minutes < 60 ? minutes + " min" : minutes % 60 ? Math.floor(minutes / 60) + " h " + (minutes % 60) + " min" : minutes / 60 + " h");
@@ -666,7 +666,7 @@ function renderLegend() {
   title.textContent = (longestShown() ? "Longest trip · " : "") + (state.direction === "to" ? "To your places" : "From your places") + " · " + kindLabel(state.kindOfDay) + " · " + daypartText + ticketText(state.ticketMode);
   // The scale is fixed, so it is drawn once: one bar per range with its shades, the end values underneath.
   if (!scale.childElementCount) {
-    for (const range of COLOUR_RANGES) {
+    for (const range of [...COLOUR_RANGES, { name: "beyond", label: settings.noConnectionLabel, borders: [], colours: [NO_CONNECTION_COLOUR] }]) {
       const part = document.createElement("div"); part.className = "legendRange"; part.dataset.range = range.name;
       const bar = document.createElement("div"); bar.className = "legendBar";
       for (const colour of range.colours) { const field = document.createElement("span"); field.style.background = colour; bar.append(field); }
@@ -689,7 +689,6 @@ function renderLegend() {
   if (filterInForce()) parts.unshift("<b>Within " + timeText(filterInForce()) + ".</b> <span class=\"swatch\" style=\"background:" + settings.filterRestColour + "\"></span> everything beyond.");
   if (homePreviewShown()) parts.push("Germany shows the ready-made result, which leaves out trips through " + (isEverywhere() ? "other countries" : countryNames(countries.keys)) + "; the values with them are being calculated. <span class=\"swatch\" style=\"background:" + settings.notCalculatedYetColour + "\"></span> not calculated yet.");
   if (countedJobs.length < wanted) parts.push("So far " + countedJobs.length + " of " + wanted + " places are in.");
-  if (tilesWithoutConnection) parts.push("<span class=\"swatch\" style=\"background:" + NO_CONNECTION_COLOUR + "\"></span> no connection within 24 hours.");
   note.innerHTML = parts.join(" ");
 }
 
@@ -1341,7 +1340,7 @@ function valueLines(tile, detailed) {
   if (tilesNotYet && tilesNotYet[tile]) return ["calculating…"];
   const value = tileValues[tile], many = countedJobs.length > settings.placesNamedPerTile;
   // The number is a mean over many departures, not one journey: the card and the tooltip say so beside it.
-  lines.push("<b>" + minutesText(value) + "</b>" + (value === value ? (longestShown() ? " for the longest trip, on average" : " on average") + (nightCounts() ? ", nights included" : nightIsApart() ? " by day" : "") : " within 24 hours"));
+  lines.push("<b>" + minutesText(value) + "</b>" + (value === value ? (longestShown() ? " for the longest trip, on average" : " on average") + (nightCounts() ? ", nights included" : nightIsApart() ? " by day" : "") : ""));
   if (detailed && nightLineOf(tile)) lines.push(nightLineOf(tile));
   if (placeTimesReady() && (!many || detailed)) {
     const parts = partsThatCount(), each = countedJobs.map((job) => ({ job, minutes: placeTimes.at(calculations.keyOf(job), tile, parts) }));
@@ -1550,7 +1549,7 @@ function renderFilter() {
   const runs = [];                                                                   // neighbouring stops of one colour form one stretch of the track
   choices.forEach((end, number) => { const colour = colourOfEnd(end), last = runs[runs.length - 1]; if (last && last.colour === colour) last.to = number + 1; else runs.push({ colour, from: number, to: number + 1 }); });
   slider.style.setProperty("--track", choices.length < 2 ? settings.notCalculatedYetColour : "linear-gradient(to right, " + runs.map((run) => run.colour + " " + (100 * run.from / choices.length).toFixed(2) + "% " + (100 * run.to / choices.length).toFixed(2) + "%").join(", ") + ")");
-  element("filterValue").textContent = choices.length < 2 ? "" : within ? "within " + timeText(within) : "all (up to " + timeText(choices[choices.length - 1]) + ")";
+  element("filterValue").textContent = choices.length < 2 ? "" : within ? "within " + timeText(within) : tilesWithoutConnection ? "all" : "all (up to " + timeText(choices[choices.length - 1]) + ")";
   slider.oninput = () => { const chosen = filterChoices()[Number(slider.value)]; state.filterMinutes = Number(slider.value) >= Number(slider.max) ? 0 : chosen; persist(); renderFilter(); drawHexagons(true); };
 }
 // Complete sums that are still waiting to be kept are kept before the view changes: the visitor may well come back to them.
