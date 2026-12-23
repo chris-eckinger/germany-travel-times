@@ -44,6 +44,7 @@ Written on 23 December 2026 for the travel-time map. All trials: Germany, a week
 | **38. Walking the map without seeing it** | Astronomers also turn measurements into sound, partly for blind colleagues | **Works, trial ready, a question for the owner.** Arrow keys walk over the map, and a line for screen readers says time and place. Today no key does that. Not tried with a real screen reader |
 | **39. "Is this time wrong?"** | Volunteers of Galaxy Zoo found what no program had looked for | **Works, trial ready, a question for the owner.** The card first tells the quickest and slowest hour, then helps to write a report that can be checked. Nothing is sent; where reports should go is open |
 | **40. Towns between two places** | The diagram in which every star is a dot | **Works, trial ready, a suggestion for the owner.** Every town by its time from both places: one sees what each of the two gives up, which the average hides |
+| **41. Worth seeing** | Messier's list of objects worth a look | **Works, trial ready, a question for the owner.** World Heritage sites carry a star and their time; with the slider at 2 h 50 the day trips remain |
 | 6. How firm is the best place? | Look-elsewhere effect | Firm for 4 and more places, shaky for two |
 | 7. Stop where all is settled | Particle triggers | True but no gain yet: a third of the rides can change nothing, skipping them saved no measurable time |
 | 8. Tolerance that grows with distance | Tree codes (Barnes-Hut) | Failed: 7% fewer pairs, no time gained |
@@ -1241,6 +1242,32 @@ The middle of large towns comes out too bright; that does not matter here. Known
 
 **Verdict.** Works, and says something the map cannot. A suggestion for the owner.
 
+## 41. Worth seeing: a short list of sights with their time
+
+**In astronomy.** The sky holds far too much to look at. Beginners therefore take [Messier's list](https://en.wikipedia.org/wiki/Messier_object) of about a hundred objects that are worth the look, and ask only which of them stand well tonight. (From general knowledge; a search for papers on the list found none.)
+
+**Here.** The map knows how long it takes to every spot, but not where one would want to go. The visitor has to bring the goals along. A fixed, neutral list of goals turns the map into an answer to "Where could we go on Saturday?".
+
+**The list** is the World Heritage list, because others have chosen it. Spots and names come from [Wikidata](https://www.wikidata.org/wiki/Wikidata:Licensing) (CC0, free for any use): 475 sites in Europe give 661 points, 29 KB. Of sites with many parts only those with an article in twelve or more languages are taken; 14 sites without one clear spot are left out.
+
+**The trial.** `#trials=1&sights=on`. Each sight has a star, its name and the time. The best known come first, and zooming in brings more. **What the slider hides loses its star too:** set it to 2 h 50 from Frankfurt, and the sights of a day trip remain.
+
+![From Frankfurt: all, and within 2 h 50](astro-physics/worth_seeing.jpg)
+
+**Checked** from Frankfurt (laptop size), Leipzig (phone size), with the slider, and with the other trials built in and four of them on, the dark map among them. Without the trial link nothing is added to the map. Twelve times were compared with the map close up: eight within 10 minutes, three 13 to 15, and the Rhine Gorge 23 minutes too long (about 3 h instead of 2 h 37). Far out one tile stands for its neighbours, so the time is rounded and called "about". The exact tiles of idea 16 could mend this.
+
+**Where the comparison breaks down.** Messier's objects stay where they are for everybody. How far a sight is depends on the visitor, and the best one may be a lake that is on nobody's list.
+
+**Limits.**
+
+- A large area is one point: the time to "Hainich National Park" holds for its middle.
+- Some names are stiff ("Zollverein Coal Mine Industrial Complex"), some are only in English.
+- The World Heritage list has many churches and mines, and no beach, zoo or pretty small town.
+- The stars cover names of the background map; both together are a little crowded far out. Together with the minutes of idea 16 not tried.
+- Opening times are unknown. Not tried on a real phone.
+
+**Verdict.** Works, and the first trial here that gives a visitor an idea where to go. Whether the page should know sights at all is for the owner.
+
 ## What did not help
 
 - **Travel time as a landscape** (idea 37, shaded relief as on maps of Mars). Minutes as height, light from the north-north-west, which is read more surely than north-west ([Biland and Çöltekin 2017](https://doi.org/10.1080/15230406.2016.1185647), search summary only), nine steps of light per colour. Tried on the page at three zooms from Frankfurt. With mild light the colours look smudged and are harder to match with the legend. With strong light and no colours there is relief, but no valleys along the railways: one sees hills where there are none, on a map where people expect real ones. Dropped.
@@ -1353,6 +1380,7 @@ The middle of large towns comes out too bright; that does not matter here. Known
 | Data as sound, maps for screen readers | [Sound against pictures 2024](https://arxiv.org/abs/2402.09953) (full text), [charts for screen readers 2022](https://arxiv.org/abs/2205.04917) (parts of the full text), [speech as a mark 2024](https://arxiv.org/abs/2408.06942) (full text, no test with people); 11 more found, summaries only | idea 38 |
 | The public as observers | [Twelve years of Galaxy Zoo](https://arxiv.org/abs/1910.08177) (full text); 13 more found, summaries only | idea 39 |
 | Diagrams and maps linked | [Linked views](https://arxiv.org/abs/1205.4747) (full text), [linked plots of a sky survey](https://arxiv.org/abs/1705.01233) and nine papers on the program TOPCAT (summaries) | idea 40 |
+| Scales in words for the public (dark sky, asteroids) | nine papers, summaries only | dropped: words for the colours are in `living-navigation.md`, 21 |
 | Shaded relief | 13 found on arXiv and a web search, summaries only | idea 37, dropped |
 | A colour scale that keeps its order in black and white | [Green 2011](https://arxiv.org/abs/1108.5083) (full text) | nothing tried: the colours of the map are settled |
 | Deviations from the expansion of space | 15 found, summaries only | the same thought is on other branches |
@@ -1410,6 +1438,7 @@ The programs are in `ideas/astro-physics/`. They need the Germany inputs that `t
 | `walk_keys.py` | Idea 38: the trial, `#trials=1&walk=on` or `walk=tones`, before `blink.py` |
 | `wrong_time.py` | Idea 39: the trial, `#trials=1&report=on`, before `blink.py` |
 | `two_axes.py`, `two_axes.js` | Idea 40: the trial, `#trials=1&between=on`, before `blink.py`; needs `towns.json` beside `main.js` |
+| `worth_seeing.py`, `heritage.py`, `heritage.json` | Idea 41: the trial, `#trials=1&sights=on`, before `blink.py`; the program that makes the list; the list (from Wikidata, CC0) |
 | `quickest_place.py`, `quickest_place_check.js`, `whose.py` | Idea 28: the trial, `#trials=1&nearest=on`, after the others and before `blink.py`; the check; the table |
 | `rhythm.py`, `rhythm_check.js` | Idea 27: the trial, `#trials=1&rhythm=on`, before `blink.py`; the check against the page's averages needs two lines more in main.js (`lastJourneys`, `lastHours`) |
 | `blink.py`, `blink_check.js` | Idea 20: the trial, `#trials=1&blink=on`; goes in last |
