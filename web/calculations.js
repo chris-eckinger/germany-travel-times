@@ -11,6 +11,7 @@
 // started when there is enough to do for it, and the extra engines are released soon after the work is done.
 import { settings } from "./settings.js";
 import { usualSpeed } from "./data.js";
+import { regionsServe } from "./regions.js";
 import { minutesOfSmall, spreadPartial, spreadValues } from "./refine.js";
 
 const megabytes = (bytes) => Math.round(bytes / 1048576);
@@ -35,7 +36,8 @@ export const isPhoneDevice = () => Boolean((globalThis.matchMedia && matchMedia(
 // manifest, tiles: as loaded. onChange: called whenever the state below or a result changes.
 // store: the result store of storage.js, or null.
 // countries: null, or the countries in use besides Germany (countries.js).
-export function createCalculations(manifest, tiles, store, onChange, countries = null) {
+// regions: null, or the timetables of these countries cut into regions (regions.js); the views they serve are calculated by regionsearch.js.
+export function createCalculations(manifest, tiles, store, onChange, countries = null, regions = null) {
   // key -> { minutes, usedAt }: the results in memory. When a country got its small tiles while the page runs (refine.js), a
   // result of before has the values of the large tiles there: isSpread. ownOfSmall: the minutes of those tiles, once calculated.
   const results = new Map();
@@ -65,8 +67,9 @@ export function createCalculations(manifest, tiles, store, onChange, countries =
   // So do results with other countries: a trip may pass through them, so even German tiles can have other values. The mark
   // names the countries with the versions of their data; Germany's own results carry none and stay valid.
   const suffix = () => (tiles.tileSet === "mixed" ? "" : "|" + tiles.tileSet) + (countries ? countries.resultMark : "");
+  const byRegions = (view) => regionsServe(regions, view.kindOfDay, view.ticketMode);
   let keySuffix = suffix();
-  const keyOf = (job) => job.identifierText + "|" + job.direction + "|" + job.kindOfDay + "|" + job.ticketMode + keySuffix;
+  const keyOf = (job) => job.identifierText + "|" + job.direction + "|" + job.kindOfDay + "|" + job.ticketMode + (byRegions(job) ? "|regions-" + regions.version : "") + keySuffix;
   const keyFrom = (jobOrKey) => (typeof jobOrKey === "string" ? jobOrKey : keyOf(jobOrKey));
   // A timetable in memory serves one kind of day in one ticket mode.
   const fits = (engine, job) => job.kindOfDay === engine.kindOfDay && job.ticketMode === engine.ticketMode;
@@ -103,13 +106,13 @@ export function createCalculations(manifest, tiles, store, onChange, countries =
   function startEngine(kindOfDay, ticketMode) {
     const engine = { worker: null, kindOfDay, ticketMode, ready: false, running: null, loadingText: "Starting", loadSeconds: 0, loadSecondsNotYetShown: 0, memoryMegabytes: 0, idleTimer: null };
     state.failure = "";
-    engine.worker = new Worker(new URL("worker.js", import.meta.url), { type: "module" });
+    engine.worker = byRegions(engine) ? new Worker(new URL("regionsearch.js", import.meta.url), { type: "module" }) : new Worker(new URL("worker.js", import.meta.url), { type: "module" });
     engine.worker.onmessage = (event) => receive(engine, event.data);
     engine.worker.onerror = (event) => fail(engine, "The calculation stopped: " + (event.message || "the background worker could not run") + ". The device may have too little free memory.");
     const day = manifest.days[kindOfDay];
     engine.worker.postMessage({ type: "start", usualSpeed: usualSpeed(), kindOfDay, ticketMode, engineFile: manifest.engine.file, stationsFile: manifest.stations.file.file, footpathsFile: manifest.footpaths.file.file,
       tableFiles: [day.tables.yesterday, day.tables.today, day.tables.tomorrow].map((kind) => manifest.days[kind].file.file),
-      tableKinds: [day.tables.yesterday, day.tables.today, day.tables.tomorrow], countries, tiles: tilesForWorker() });
+      tableKinds: [day.tables.yesterday, day.tables.today, day.tables.tomorrow], countries, tiles: tilesForWorker(), ...(byRegions(engine) ? { regions, helperCount: isPhone ? settings.regionHelpersOnPhones : Math.max(1, Math.min(settings.regionHelpers, (navigator.hardwareConcurrency || 2) - 1)) } : {}) });
     engines.push(engine);
     return engine;
   }
@@ -136,10 +139,12 @@ export function createCalculations(manifest, tiles, store, onChange, countries =
     else if (message.type === "ready") { engine.ready = true; engine.loadingText = ""; engine.loadSeconds = engine.loadSecondsNotYetShown = message.loadSeconds; engine.memoryMegabytes = megabytes(message.memoryBytes); advance(); return; }
     else if (message.type === "progress" && engine.running && engine.running.identifier === message.identifier) { engine.running.step = message.step; engine.running.fraction = message.fraction; }
     else if (message.type === "partial" && engine.running && engine.running.identifier === message.identifier) {
-      if (!message.stage) engine.running.firstSeconds = message.seconds;
+      const isFirst = message.isFirst === undefined ? !message.stage : message.isFirst;
+      if (isFirst) engine.running.firstSeconds = message.seconds;
       if (!engine.running.background && !engine.running.finer) {
-        const key = keyOf(engine.running), parts = message.stage ? partials.get(key) || [] : [];
+        const key = keyOf(engine.running), parts = isFirst ? [] : partials.get(key) || [];
         let part = { tiles: message.tiles, minutes: message.minutes, standsFor: engine.running.stagesStandFor[message.stage] };
+        if (part.standsFor && message.positions) part.standsFor = { groupEnds: message.positions.map((position) => part.standsFor.groupEnds[position]) };      // a region's share of a stage
         for (const newStart of engine.running.tilesChanged) part = spreadPartial(part, newStart);
         parts.push(part);
         partials.set(key, parts); state.partialCount++; state.partialStage = message.stage;
@@ -198,7 +203,7 @@ export function createCalculations(manifest, tiles, store, onChange, countries =
       const queue = candidates.filter((job) => sameView(job, lead));
       const busyInView = engines.filter((engine) => engine.running && fits(engine, lead)).length;
       // An engine more only pays when at least two calculations are left for it: loading a timetable takes about as long as one calculation's search.
-      const limit = isBackground ? Math.min(state.engineLimit, settings.enginesSideBySideInBackground) : state.engineLimit;
+      const limit = byRegions(lead) ? 1 : isBackground ? Math.min(state.engineLimit, settings.enginesSideBySideInBackground) : state.engineLimit;
       const enginesWanted = Math.max(1, Math.min(limit, Math.ceil((queue.length + busyInView) / 2)));
       // Engines that hold another timetable and have nothing to do make room.
       for (const engine of [...engines]) if (!fits(engine, lead) && !engine.running) release(engine);

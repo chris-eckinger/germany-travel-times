@@ -120,6 +120,8 @@ export const settings = {
   // With other countries an engine takes more, so fewer run side by side: as many as stay within this together. Measured
   // on Fridays, the largest day: 0.47 GB for Germany (three engines), 0.57 with three small countries (two), 0.87 with about seven (one).
   enginesMegabytes: 1500, engineBytesPerHop: 30,
+  regionHelpers: 3,                                  // with the timetables cut into regions: engines that work on one calculation together, each with one region at a time
+  regionHelpersOnPhones: 2,
   enginesSideBySideInBackground: 2,                  // the other views of a saved list are prepared with at most this many
   // Other countries: one without a place of the visitor has the large tiles only (about 800 m apart), until one of its tiles
   // is this wide in view and the map has rested this long; then it gets the small ones for the rest of the visit.
@@ -151,6 +153,7 @@ export const TICKET_MODES = [{ key: "all", label: "All connections" }, { key: "d
 // changes asks trialChoice(key). restarts: true for one that the page has to start again for.
 export const TRIALS = [
   { key: "everywhere", label: "Countries", options: [{ key: "off", label: "As now" }, { key: "on", label: "All, always on" }], default: "off", restarts: true },
+  { key: "regions", label: "Search", options: [{ key: "off", label: "As now" }, { key: "on", label: "Region by region" }], default: "off", restarts: true },
   { key: "panel", label: "Panel on phones", options: [{ key: "high", label: "As now" }, { key: "low", label: "Lower, switches first" }], default: "high", restarts: true },
   { key: "card", label: "Tile card", options: [{ key: "average", label: "As now" }, { key: "dayparts", label: "With parts of the day" }], default: "average" },
   { key: "filter", label: "Time filter", options: [{ key: "panel", label: "As now" }, { key: "map", label: "On the map" }], default: "panel", restarts: true },

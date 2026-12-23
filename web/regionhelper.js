@@ -1,0 +1,162 @@
+// One helper of regionsearch.js: an engine that works through regions of the network, one after the other. It forgets a region
+// before it takes the next, so its memory stays that of the largest region.
+// Messages in: { id, job, ... }, out: { id, memoryBytes, ...answer } or { id, error }.
+import { settings } from "./settings.js";
+import { fetchDataFile, noteUsualSpeed, onTrickling } from "./data.js";
+import { walkFrom } from "./directwalk.js";
+
+const DAY_SECONDS = 86400, CLOCK_LIMIT = 262144, HOURS = 24, FROM_PLACE = 1, EXACT_RULE = 0, LONGEST_ACCESS_LIST = 4096, SEED_LEAD = 3600;
+let engine = null, rows = null, held = null;                    // held: the part of the network that is in the engine
+
+const integers = (at, count) => new Int32Array(engine.memory.buffer, at, count);
+function allocate(bytes) { const at = engine.allocate(Math.max(bytes, 4)); if (!at) throw new Error("The device has too little memory for this calculation"); return at; }
+function put(values) { const at = allocate(4 * values.length); integers(at, values.length).set(values); return at; }
+function check(result) { if (result < 0) throw new Error(result === -1 ? "The device has too little memory for this calculation" : "The timetable of a region could not be used (" + result + ")"); return result; }
+
+async function unpack(file) {
+  const reader = new Blob([await fetchDataFile(file)]).stream().pipeThrough(new DecompressionStream("deflate")).getReader(), pieces = [];
+  let length = 0;
+  for (;;) { const { done, value } = await reader.read(); if (done) return { pieces, length }; pieces.push(value); length += value.length; }
+}
+
+// Puts a region (or the shared table) with the days of the search into the engine. days: the kinds of day (0 to 3) of yesterday, today and tomorrow.
+// mostEntries: the most entries of walking lists in one step of tiles that will be asked of it (0: no tiles).
+async function load({ file, days, ticket, isShared, mostEntries }) {
+  const key = file + "|" + days + "|" + ticket + "|" + mostEntries;
+  if (held && held.key === key) return held;
+  const { pieces, length } = await unpack(file);
+  held = null; engine.reset_engine();
+  const at = allocate(length);
+  let to = at;
+  for (const piece of pieces) { new Uint8Array(engine.memory.buffer, to, piece.length).set(piece); to += piece.length; }
+  const head = integers(at, 24).slice(), kinds = [...new Set(days)], part = { key, isShared, stationCount: head[1] };
+  check(engine.packed_stations(at, kinds.reduce((sum, kind) => sum + head[17 + kind], 0), rows.length / 4, put(rows)));
+  const tables = new Map();
+  for (const kind of kinds) {                                          // a table used for one day only is cut to the part that day reads
+    const day = days.filter((other) => other === kind).length === 1 ? days.indexOf(kind) : -1;
+    tables.set(kind, check(engine.packed_table(at, kind, isShared ? 0 : ticket, day === 0 ? DAY_SECONDS : 0, day === 2 ? DAY_SECONDS : day === 1 ? 2 * DAY_SECONDS : CLOCK_LIMIT)));
+  }
+  check(engine.choose_days(...days.map((kind) => tables.get(kind))));
+  // The crossings: where a ride enters or leaves the region. Each is known everywhere by pair of stations, table and clock.
+  const count = part.count = engine.crossings(), pairs = integers(engine.crossing_pairs(), count), times = integers(engine.crossing_times(), count), tableNumbers = integers(engine.crossing_tables(), count);
+  part.ends = integers(engine.crossing_ends(), count).slice(); part.keys = new Float64Array(count);
+  for (let crossing = 0; crossing < count; crossing++) part.keys[crossing] = (pairs[crossing] * 4 + tableNumbers[crossing]) * 2 ** 20 + times[crossing];
+  part.places = [new Map(), new Map()];
+  for (let crossing = 0; crossing < count; crossing++) part.places[isShared ? 0 : part.ends[crossing]].set(part.keys[crossing], crossing);
+  part.mostValues = Math.max(3 * count, 64);
+  part.list = allocate(4 * part.mostValues); part.triples = allocate(12 * part.mostValues); part.seeds = [0, 0, 0].map(() => allocate(4 * part.mostValues));
+  part.access = [allocate(4 * LONGEST_ACCESS_LIST), allocate(4 * LONGEST_ACCESS_LIST)];
+  if (mostEntries) part.room = roomForTiles(mostEntries);
+  held = part;
+  return part;
+}
+// Room for one step of tiles. Taken before the first search: what is allocated later lies behind the profiles, whose memory grows.
+function roomForTiles(most) {
+  const step = settings.tilesPerEvaluationStep;
+  return { most, offsets: allocate(4 * (step + 1)), walks: allocate(4 * step), minutes: allocate(2 * HOURS * step), stations: allocate(4 * most), seconds: allocate(4 * most) };
+}
+
+// given: values at crossings, { keys, moments, arrivals }, or null. access: { stations, seconds } of the place in this region, or null.
+function search(part, side, direction, access, given) {
+  const [crossings, moments, arrivals] = part.seeds.map((at) => integers(at, part.mostValues));
+  let count = 0;
+  for (const values of given) for (let index = 0; index < values.keys.length; index++) {
+    const crossing = part.places[side].get(values.keys[index]);
+    if (crossing === undefined) continue;
+    if (count === part.mostValues) throw new Error("More values at the border of a region than expected");
+    crossings[count] = part.stationCount + crossing; moments[count] = values.moments[index] + SEED_LEAD; arrivals[count++] = values.arrivals[index];
+  }
+  const accessCount = access ? access.stations.length : 0;
+  if (accessCount) { integers(part.access[0], accessCount).set(access.stations); integers(part.access[1], accessCount).set(access.seconds); }
+  engine.set_seeds(count, ...part.seeds);
+  check(engine.scan(direction, accessCount, ...part.access, 1));
+}
+function valuesAt(part, direction, list) {
+  integers(part.list, list.length).set(list);
+  const count = engine.crossing_values(direction, list.length, part.list, part.triples), triples = integers(part.triples, 3 * count);
+  const values = { keys: new Float64Array(count), moments: new Int32Array(count), arrivals: new Int32Array(count) };
+  for (let index = 0; index < count; index++) { values.keys[index] = part.keys[list[triples[3 * index]]]; values.moments[index] = triples[3 * index + 1]; values.arrivals[index] = triples[3 * index + 2]; }
+  return values;
+}
+
+// Door to door, 24 minutes for every tile. tiles: { count, latitudeE7, longitudeE7, isAbroad, offsets, stations, seconds }; place: { latitudeE7, longitudeE7, isAbroad, gaps }.
+// The steps are cut so that neither the tiles nor their walking lists outgrow the room.
+function evaluate(room, tiles, place) {
+  const walk = walkFrom(place.latitudeE7, place.longitudeE7, place.isAbroad, place.gaps), minutes = new Uint16Array(tiles.count * HOURS);
+  for (let first = 0; first < tiles.count;) {
+    const from = tiles.offsets[first];
+    let count = Math.min(settings.tilesPerEvaluationStep, tiles.count - first);
+    while (tiles.offsets[first + count] - from > room.most) { if (count === 1) throw new Error("A tile has more stations nearby than expected"); count = Math.ceil(count / 2); }
+    const to = tiles.offsets[first + count], offsets = integers(room.offsets, count + 1), walks = integers(room.walks, count);
+    for (let index = 0; index <= count; index++) offsets[index] = tiles.offsets[first + index] - from;
+    integers(room.stations, to - from).set(tiles.stations.subarray(from, to)); integers(room.seconds, to - from).set(tiles.seconds.subarray(from, to));
+    for (let index = 0; index < count; index++) walks[index] = walk(tiles.latitudeE7[first + index], tiles.longitudeE7[first + index], tiles.isAbroad[first + index] === 1);
+    engine.evaluate_tiles(count, room.offsets, room.stations, room.seconds, room.walks, EXACT_RULE, room.minutes);
+    minutes.set(new Uint16Array(engine.memory.buffer, room.minutes, count * HOURS), first * HOURS);
+    first += count;
+  }
+  return minutes;
+}
+
+const jobs = {
+  async start({ engineFile, changeRows, usualSpeed }) {
+    noteUsualSpeed(usualSpeed); onTrickling((isTrickling) => self.postMessage({ trickling: isTrickling }));
+    engine = (await WebAssembly.instantiate(await fetchDataFile(engineFile), {})).instance.exports; rows = Int32Array.from(changeRows);
+    return {};
+  },
+  async fetch({ files }) { await Promise.all(files.map(fetchDataFile)); return {}; },
+  async prepare({ part }) { await load(part); return {}; },
+  // The region the place lies in, alone: what the shared table needs from it, and the first colours for the tiles asked for.
+  async surroundings({ part: wanted, direction, access, tiles, place }) {
+    const part = await load(wanted), leaving = [];
+    search(part, 0, direction, access, []);
+    for (let crossing = 0; crossing < part.count; crossing++) if (part.ends[crossing] === (direction === FROM_PLACE ? 0 : 1)) leaving.push(crossing);
+    return { values: valuesAt(part, direction, leaving), minutes: tiles ? evaluate(part.room, tiles, place) : null };
+  },
+  async shared({ part: wanted, direction, given, regionsOfPairs }) {
+    const part = await load(wanted);
+    search(part, 0, direction, null, given);
+    const values = valuesAt(part, direction, Array.from({ length: part.count }, (nothing, crossing) => crossing)), members = new Map();
+    for (let index = 0; index < values.keys.length; index++) {
+      const region = regionsOfPairs[2 * Math.floor(values.keys[index] / 2 ** 22) + (direction === FROM_PLACE ? 1 : 0)];
+      if (!members.has(region)) members.set(region, []);
+      members.get(region).push(index);
+    }
+    const ofRegion = new Map();
+    for (const [region, list] of members) ofRegion.set(region, { keys: Float64Array.from(list, (index) => values.keys[index]), moments: Int32Array.from(list, (index) => values.moments[index]), arrivals: Int32Array.from(list, (index) => values.arrivals[index]) });
+    return { ofRegion };
+  },
+  // handOver: stations of this region whose profiles are needed for tiles that reach stations of several regions.
+  async region({ part: wanted, direction, access, given, tiles, place, handOver }) {
+    const started = performance.now(), part = await load(wanted);
+    search(part, direction === FROM_PLACE ? 1 : 0, direction, access, given ? [given] : []);
+    const searched = performance.now(), minutes = evaluate(part.room, tiles, place);
+    let profiles = null;
+    if (handOver.length) {
+      const list = put(handOver), lengths = allocate(4 * handOver.length), total = engine.gather_profiles(handOver.length, list, lengths, 0), pairs = allocate(8 * total);
+      engine.gather_profiles(handOver.length, list, lengths, pairs);
+      profiles = { lengths: integers(lengths, handOver.length).slice(), pairs: integers(pairs, 2 * total).slice() };
+      held = null;                                                      // the lists above took room that only a fresh start gives back
+    }
+    return { minutes, profiles, searchSeconds: (searched - started) / 1000, tilesSeconds: (performance.now() - searched) / 1000 };
+  },
+  // The tiles that reach stations of several regions: no timetable, only the profiles the regions handed over, one list after another.
+  async between({ direction, profiles, tiles, place, mostEntries }) {
+    held = null; engine.reset_engine();
+    const count = profiles.reduce((sum, { lengths }) => sum + lengths.length, 0);
+    check(engine.set_stations(count, put(new Int32Array(count + 1)), put([0]), put([0]))); check(engine.set_change_times(put(new Int32Array((count >> 2) + 1)), 1, put([60, 60, 60, 0])));
+    const lists = profiles.map(({ lengths, pairs }) => [lengths.length, put(lengths), put(pairs)]), room = roomForTiles(mostEntries);
+    engine.clear_profiles(direction);
+    let first = 0;
+    for (const [length, lengths, pairs] of lists) { check(engine.put_profiles(first, length, lengths, pairs)); first += length; }
+    return { minutes: evaluate(room, tiles, place) };
+  },
+};
+self.onmessage = async ({ data }) => {
+  try {
+    const answer = await jobs[data.job](data), handed = [];
+    if (answer.minutes) handed.push(answer.minutes.buffer);
+    if (answer.profiles) handed.push(answer.profiles.lengths.buffer, answer.profiles.pairs.buffer);
+    self.postMessage({ id: data.id, memoryBytes: engine.memory_bytes(), ...answer }, handed);
+  } catch (error) { held = null; self.postMessage({ id: data.id, error: String((error && error.message) || error) }); }
+};

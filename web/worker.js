@@ -21,12 +21,12 @@
 //                { type: "result", identifier, minutes, searchSeconds, tilesSeconds, memoryBytes }
 //                { type: "failed", identifier, text }
 import { settings } from "./settings.js";
+import { gapsAround, walkFrom } from "./directwalk.js";
 import { fetchDataFile, noteUsualSpeed, onTrickling, readContainerDirectory, unpackStream, unpackStreamInto } from "./data.js";
 import { addTicketLists, loadCanonicalStations, loadJoinedFootpaths, loadJoinedChangeTimes, openJoinedTimetable } from "./countries.js";
 
-const NEVER = 0x3fffffff, DAY_SECONDS = 86400, CLOCK_LIMIT = 262144, HOURS = 24;
+const DAY_SECONDS = 86400, CLOCK_LIMIT = 262144, HOURS = 24;
 const TO_PLACE = 0, FROM_PLACE = 1, EXACT_RULE = 0, LONGEST_ACCESS_LIST = 4096;
-const EARTH_RADIUS_METRES = 6371008.8;
 
 let engine = null, ticketMode = "all", tiles = null, room = null, endPause = null, countries = null, canonicalStations = null;
 
@@ -165,65 +165,19 @@ async function changeTiles(message) {
   if (ticketMode === "deutschlandticket") await addTicketLists(tiles, countries, canonicalStations);
 }
 
-// Walking seconds straight from the place to every tile of one step: straight line times the detour factor at walking
-// speed. A walk of 24 hours or more can never win against the cap, so it is passed as "none".
+// Walking seconds straight from the place to every tile of one step (directwalk.js).
 // chosen: a list of tile numbers, of which those from position first on are meant; without it the tiles first, first + 1, ...
-// Where no tile is there is open water (or a country that is switched off). A walk straight to a tile does not count when it crosses
-// more than settings.widestGapOnFootMetres without tiles. For now only where the place or the tile lies outside Germany: Germany's
-// ready-made results are calculated without this rule (TECHNICAL-NOTES 14.3).
-// Worked out once per place: the tiles within a day's walk are drawn into a grid, and rays go out from the place in all directions,
-// each until it has met no tile for longer than allowed. A tile counts when the ray in its direction gets that far.
 let gaps = null;
 function lookForGaps(placeTile) {
-  if (gaps && gaps.placeTile === placeTile && gaps.tiles === tiles) return gaps;
-  const cell = 125, reach = DAY_SECONDS * settings.walkingKilometresPerHour / 3.6 / settings.directWalkDetourFactor, half = Math.ceil(reach / cell) + 3, width = 2 * half + 1;
-  const metresPerUnit = Math.PI / 180e7 * EARTH_RADIUS_METRES, { latitudeE7, longitudeE7, isSmall } = tiles;
-  const latitudeOfPlace = latitudeE7[placeTile], longitudeOfPlace = longitudeE7[placeTile], eastPerUnit = metresPerUnit * Math.cos(latitudeOfPlace * Math.PI / 180e7);
-  const covered = new Uint8Array(width * width), furthest = (half - 3) * cell;
-  let hasForeign = placeTile >= tiles.homeCount;
-  for (let tile = 0; tile < tiles.count; tile++) {
-    const north = (latitudeE7[tile] - latitudeOfPlace) * metresPerUnit;
-    if (north > furthest || north < -furthest) continue;
-    const east = (longitudeE7[tile] - longitudeOfPlace) * eastPerUnit;
-    if (east > furthest || east < -furthest) continue;
-    if (tile >= tiles.homeCount) hasForeign = true;
-    const radius = isSmall[tile] ? 200 : 530, column = east / cell + half, row = north / cell + half, cells = radius / cell;       // circles that nearly reach the corners, so that land shows no holes
-    covered[Math.round(row) * width + Math.round(column)] = 1;
-    for (let y = Math.ceil(row - cells); y <= row + cells; y++) for (let x = Math.ceil(column - cells); x <= column + cells; x++) if ((x - column) ** 2 + (y - row) ** 2 <= cells * cells) covered[y * width + x] = 1;
-  }
-  gaps = { placeTile, tiles, reached: null, rays: 0, metresPerUnit, eastPerUnit };
-  if (!hasForeign) return gaps;
-  const step = cell / 2, rays = Math.ceil(2 * Math.PI * furthest / cell), reached = new Float32Array(rays);
-  for (let ray = 0; ray < rays; ray++) {
-    const angle = 2 * Math.PI * ray / rays, x = Math.cos(angle) / cell, y = Math.sin(angle) / cell;
-    let last = 0;
-    for (let distance = step; distance <= furthest; distance += step) {
-      if (covered[Math.round(half + distance * y) * width + Math.round(half + distance * x)]) last = distance;
-      else if (distance - last > settings.widestGapOnFootMetres) break;
-    }
-    reached[ray] = last;
-  }
-  gaps.reached = reached; gaps.rays = rays;
+  if (!gaps || gaps.placeTile !== placeTile || gaps.tiles !== tiles) gaps = Object.assign(gapsAround(tiles, placeTile), { placeTile, tiles });
   return gaps;
 }
-
 function fillDirectWalk(placeTile, first, count, chosen) {
-  const toRadians = Math.PI / 180e7, metresPerSecond = settings.walkingKilometresPerHour / 3.6;
-  const placeLatitude = tiles.latitudeE7[placeTile] * toRadians, placeLongitude = tiles.longitudeE7[placeTile] * toRadians, placeCosine = Math.cos(placeLatitude);
-  const directWalk = new Int32Array(engine.memory.buffer, room.directWalk, count);
-  const { reached, rays, metresPerUnit, eastPerUnit } = countries ? lookForGaps(placeTile) : { reached: null };
+  const directWalk = new Int32Array(engine.memory.buffer, room.directWalk, count), { latitudeE7, longitudeE7, homeCount } = tiles;
+  const walk = walkFrom(latitudeE7[placeTile], longitudeE7[placeTile], placeTile >= homeCount, countries ? lookForGaps(placeTile) : null);
   for (let index = 0; index < count; index++) {
     const tile = chosen ? chosen[first + index] : first + index;
-    const latitude = tiles.latitudeE7[tile] * toRadians, longitude = tiles.longitudeE7[tile] * toRadians;
-    const sineLatitude = Math.sin((latitude - placeLatitude) / 2), sineLongitude = Math.sin((longitude - placeLongitude) / 2);
-    const metres = 2 * EARTH_RADIUS_METRES * Math.asin(Math.sqrt(sineLatitude * sineLatitude + placeCosine * Math.cos(latitude) * sineLongitude * sineLongitude));
-    const seconds = Math.ceil(metres * settings.directWalkDetourFactor / metresPerSecond);
-    directWalk[index] = seconds < DAY_SECONDS ? seconds : NEVER;
-    if (reached && seconds < DAY_SECONDS && (tile >= tiles.homeCount || placeTile >= tiles.homeCount)) {
-      const north = (tiles.latitudeE7[tile] - tiles.latitudeE7[placeTile]) * metresPerUnit, east = (tiles.longitudeE7[tile] - tiles.longitudeE7[placeTile]) * eastPerUnit;
-      const ray = Math.round((Math.atan2(north, east) / (2 * Math.PI) + 1) * rays) % rays;
-      if (Math.hypot(north, east) > reached[ray] + 530) directWalk[index] = NEVER;                  // the middle of a tile may lie a little behind its edge
-    }
+    directWalk[index] = walk(latitudeE7[tile], longitudeE7[tile], tile >= homeCount);
   }
 }
 

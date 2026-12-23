@@ -6,6 +6,7 @@ import { readCountryChoice, keepCountryChoice, keepForNextStart, markCountriesBu
 import { loadTiles, addCountryTiles, refineCountryTiles, parentIdentifier, tileAt, tileAtAsInMixedSet, outlineOf, cornersOf, parentCornersOf, tilesInBox, tileHeights, tileIdentifierText, tileOfIdentifierText } from "./tiles.js";
 import { hourShares, minutesOfTile, createAccumulator, colourOf, colourNumbersOf, COLOUR_LIST as ALL_COLOURS, FIELD_ENDS, COLOUR_RANGES, minutesText, NO_CONNECTION_COLOUR } from "./combine.js";
 import { asLargeTiles, smallTilesOf } from "./refine.js";
+import { loadRegions } from "./regions.js";
 import { createCalculations, isPhoneDevice } from "./calculations.js";
 import { openResultStore, dataVersionOf, shortHash, listKeyOf } from "./storage.js";
 import { decodeSums } from "./compact.js";
@@ -148,6 +149,14 @@ function placesAhead() {
     for (let tile = 0; tile < tiles.count; tile++) if (isKnown[tile]) { ahead.sums[tile] += weight * own[tile]; ahead.weights[tile] += weight; }
   }
   return ahead;
+}
+// Region by region the tiles in view come in many pieces, and taking them in goes over all tiles. The first piece is shown at once;
+// what follows is gathered, so that the page spends at most a third of its time on it. The whole result needs none of it any more.
+let aheadTimer = null, aheadShownAt = 0, aheadMilliseconds = 0;
+function showAheadSoon() {
+  if (aheadTimer) return;
+  const show = () => { aheadTimer = null; if (!calculations.partials.size || !calculations.openCount()) return; const started = performance.now(); showValues(false); aheadShownAt = performance.now(); aheadMilliseconds = aheadShownAt - started; };
+  if (!tilesAheadCount) show(); else aheadTimer = setTimeout(show, Math.max(0, aheadShownAt + Math.max(200, 2 * aheadMilliseconds) - performance.now()));
 }
 // quietly: nothing in view has changed (a preview of the rest of the map has come in), so the map is not painted again now.
 function showValues(quietly) {
@@ -1618,6 +1627,7 @@ async function start() {
     // has begun with it, nothing is left to calculate and no engine reports back: the page takes the file from here.
     if (calculations && !combining && !foregroundComplete && state.places.length && !calculations.state.running && !calculations.openCount()) refreshValuesSoon();
   });
+  const regions = trialChoice("regions") === "on" ? await loadRegions(countries, manifest) : null;
   calculations = createCalculations(manifest, tiles, store, () => {
     if (countries && setThatFailed(calculations.state.failure)) { startWithoutSet(setThatFailed(calculations.state.failure)); return; }
     renderStatus(); renderCalculations(); renderStartNote();
@@ -1633,9 +1643,9 @@ async function start() {
       // Painted at once when it is the first picture or the only calculation open (one place added). In the middle of a
       // list the picture changes with every place anyway; there the tiles sent ahead join the next painting.
       // The coarse preview that follows the tiles in view changes nothing in view: it is taken in without painting.
-      if (!combining && (!tileValues || calculations.openCount() <= 1)) showValues(Boolean(tileValues) && calculations.state.partialAfterView);
+      if (!combining && (!tileValues || calculations.openCount() <= 1)) { if (regions) showAheadSoon(); else showValues(Boolean(tileValues) && calculations.state.partialAfterView); }
     }
-  }, countries);
+  }, countries, regions);
   calculations.setFirstTilesSource(tilesToDoFirst);
   loadingText = ""; loadingShare = null; renderStartNote(); markFineBusy(false);
   setUpSearch(); setUpLists(); renderSwitches(); renderDayparts(); renderPlaces(); renderLists(); renderMarkers(); renderCalculations(); renderStoredNote(); renderStatus(); renderCountries();

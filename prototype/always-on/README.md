@@ -59,3 +59,31 @@ Ten random calculations not used for the samples: none to four decimals. In the 
 (sample journeys; needs `engp.c`, the engine with `trace.patch`), `savemarks.c`, `build.cpp` (the files), `tilesplit.py`,
 `tilefiles.py`. `engq.c` is the engine with `seeds.patch` and `packed.h` included at its end. `multi.mjs` compares with the
 present engine, `bench.js` and `baseline.js` measure in the browser, `slow.c` slows the test browser down.
+
+## In the real page (trial, not published)
+
+The page has a trial "Search: region by region" (`#trials=1&everywhere=on&regions=on`). `web/regionsearch.js` takes the place of `web/worker.js`
+with the same messages; `web/regionhelper.js` is one of its engines; `web/regions.js` checks that the region files belong to exactly the timetables
+the site has (otherwise the page calculates as before); `web/directwalk.js` holds the walking rule, open water included, for both ways of calculating.
+It serves the kinds of day and tickets that `regions.json` names (now: weekday, all connections); the others are calculated as before.
+To make the files: `build ... <folder> 0`, then `node site_files.mjs <folder> <dump> <site> <engine .wasm> weekday all`.
+The files are not in the repository yet, and `package_site.py` does not copy them yet.
+
+Checked with `real.js` and `compare_results.py`, all 24 hours of every tile against today's search with the same 14 countries (weekday, all connections):
+
+| Place | Direction | Tiles | Hours with another value | Another colour |
+|---|---|---|---|---|
+| Frankfurt | to | 4,395,813 | 0 | 0 |
+| Emmerich | from | 4,395,813 | 118, each 1 minute slower | 0 |
+| Helsingor (walks end at the water) | to | 4,562,943 | 0 | 0 |
+
+Seconds from opening the page, laptop size, one run each, files from a server on the same machine (Frankfurt):
+
+| | tiles loaded | first colours | finished | calculation alone | most memory |
+|---|---|---|---|---|---|
+| 14 countries, region by region | 13.1 | 15.8 | 23.1 | 5.7 | 3.4 GB |
+| 14 countries, as today | 13.2 | 23.4 | 32.9 | 13.3 | 3.4 GB |
+| Germany alone, as today | 2.9 | 7.9 | 13.2 | 7.9 | 1.5 GB |
+
+So the calculation with 14 countries is quicker than today's with Germany alone; what is left is loading and holding all tiles in the page, and adding up and
+painting them. **On a phone the trial does nothing yet:** there the page loads only the countries that have places, and the region files serve all countries together.
