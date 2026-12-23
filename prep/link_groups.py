@@ -332,8 +332,11 @@ for kind in KINDS:
     linked = {pair: joined_by_link(pair, kind) for pair in links} if components else {}
     replaced = {pair: [set(read_container(f"{link_folder(pair)}/link-{kind}.bin")[1][name].tolist()) for name in ("replaced_first", "replaced_second")] for pair in links} if components else {}
 
+    # Only sets of countries that some train runs through: all sets of 21 countries would be two million.
+    through = {tuple(sorted({country for country, _ in members}, key=countries.index)) for members in components}
+    wanted = {chosen for all_of_it in through for size in range(3, len(all_of_it) + 1) for chosen in itertools.combinations(all_of_it, size)}
     for size in range(3, len(countries) + 1):
-        for chosen in itertools.combinations(countries, size):
+        for chosen in sorted((one for one in wanted if len(one) == size), key=lambda one: [countries.index(country) for country in one]):
             wholes, closed, (same, counts) = [], set(), shared_stations(chosen)
             for index, members in enumerate(components):
                 inside = {item for item in members if item[0] in chosen}

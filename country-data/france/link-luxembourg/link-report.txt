@@ -1,6 +1,6 @@
 stations of luxembourg within 500 m of one of france: 198; of france: 293
 
-== weekday: trips touching the common stations: luxembourg 7,182, france 2,096
+== weekday: trips touching the common stations: luxembourg 7,834, france 2,096
   matched trips by line (luxembourg, france): trips, fewest shared stops, most stops of the shorter trip not shared, largest difference in seconds
     one kept, rail RE = K59: 34, 7, 0, 120  *
     one kept, rail TER = C40+: 22, 4, 0, 60  *
@@ -36,7 +36,7 @@ stations of luxembourg within 500 m of one of france: 198; of france: 293
        2  luxembourg's feed, partly inside france: bus R07 (Régime Général des Transports Routiers)
        2  luxembourg's feed, partly inside france: bus E13 (Régime Général des Transports Routiers)
 
-== friday: trips touching the common stations: luxembourg 7,281, france 2,101
+== friday: trips touching the common stations: luxembourg 7,933, france 2,101
   matched trips by line (luxembourg, france): trips, fewest shared stops, most stops of the shorter trip not shared, largest difference in seconds
     one kept, rail RE = K59: 34, 7, 0, 120  *
     one kept, rail TER = C40+: 22, 4, 0, 60  *
@@ -200,6 +200,11 @@ the same station in both countries: 81
      2 m  Yutz, Arc en Ciel  =  ARC EN CIEL  (name and place)
      1 m  Yutz, Foyer AMLI  =  FOYER AMLI  (name and place)
      1 m  Sentzich, Cimetière  =  Cimetiere - Sentzch  (name and place)
+  54.6 km from the stop of that name in france, no walks estimated: Longwy, 8 mai 45
+  513.1 km from the stop of that name in france, no walks estimated: Volmerange-les-Mines, Gare routière
+  513.2 km from the stop of that name in france, no walks estimated: Volmerange-les-Mines, Gare
+
+stops without a partner, inside the other country or in one without a file, with stops of the other file near them: 45
 
 == weekday: stays although the other file has it too, because a ride inside its own country would be lost: 0
 
@@ -301,7 +306,7 @@ the same station in both countries: 81
   other bus number, kept apart: luxembourg 732 (Régime Général des Transports Routiers) St. Charles, Eglise 11:51 > Rodange, Gare routière 12:26 | france D (TGL) Haut Place Darche 12:07 > Gare de Longwy 12:48
   other bus number, kept apart: luxembourg 732 (Régime Général des Transports Routiers) St. Charles, Eglise 12:51 > Rodange, Gare routière 13:26 | france A (TGL) Rte de Chénieres 12:50 > Pôle Europe 13:24
   other bus number, kept apart: luxembourg 732 (Régime Général des Transports Routiers) St. Charles, Eglise 12:51 > Rodange, Gare routière 13:26 | france E (TGL) Gare de Longwy 13:06 > Haut Place Darche 13:43
-== weekday: 12 joined trips with 57 hops take the place of 113 trips of luxembourg and 53 of france; 0 hops not covered; places where the joined trip changes station 0; 1,400 bytes
+== weekday: 12 joined trips with 57 hops take the place of 113 trips of luxembourg and 53 of france; 0 hops not covered; places where the joined trip changes station 0; 1,408 bytes
 
 == friday: trips per border section, both directions (luxembourg's feed, france's feed, joined)
   bus     44    0    44   Audun-le-Tiche, Cimetière - Belval (Université), Gare routière
@@ -395,7 +400,7 @@ the same station in both countries: 81
   other bus number, kept apart: luxembourg 732 (Régime Général des Transports Routiers) St. Charles, Eglise 11:51 > Rodange, Gare routière 12:26 | france D (TGL) Haut Place Darche 12:07 > Gare de Longwy 12:48
   other bus number, kept apart: luxembourg 732 (Régime Général des Transports Routiers) St. Charles, Eglise 12:51 > Rodange, Gare routière 13:26 | france A (TGL) Rte de Chénieres 12:50 > Pôle Europe 13:24
   other bus number, kept apart: luxembourg 732 (Régime Général des Transports Routiers) St. Charles, Eglise 12:51 > Rodange, Gare routière 13:26 | france E (TGL) Gare de Longwy 13:06 > Haut Place Darche 13:43
-== friday: 12 joined trips with 57 hops take the place of 116 trips of luxembourg and 53 of france; 0 hops not covered; places where the joined trip changes station 0; 1,416 bytes
+== friday: 12 joined trips with 57 hops take the place of 116 trips of luxembourg and 53 of france; 0 hops not covered; places where the joined trip changes station 0; 1,392 bytes
 
 == saturday: trips per border section, both directions (luxembourg's feed, france's feed, joined)
   bus     38    0    38   Audun-le-Tiche, Cimetière - Belval (Université), Gare routière
@@ -481,7 +486,7 @@ the same station in both countries: 81
   other bus number, kept apart: luxembourg 732 (Régime Général des Transports Routiers) Rodange, Gare routière 17:56 > St. Charles, Eglise 18:33 | france B (TGL) I.U.T. - Plaine de Jeux 18:05 > Gare de Longwy 18:42
   other bus number, kept apart: luxembourg 604 (Régime Général des Transports Routiers) Cantebonne, Libération 5:48 > Luxembourg/Centre, Monterey 6:41 | france 57R046 (Fluo Grand Est 57) AUDUN-LE-TICHE - Place Du Chateau 6:00 > METZ - Gare Routiere 8:16
   other bus number, kept apart: luxembourg 604 (Régime Général des Transports Routiers) Cantebonne, Libération 9:18 > Luxembourg/Centre, Monterey 10:11 | france C (TGL) Bertin 9:10 > Europe 10:11
-== saturday: 2 joined trips with 9 hops take the place of 58 trips of luxembourg and 10 of france; 0 hops not covered; places where the joined trip changes station 0; 1,032 bytes
+== saturday: 2 joined trips with 9 hops take the place of 58 trips of luxembourg and 10 of france; 0 hops not covered; places where the joined trip changes station 0; 1,040 bytes
 
 == sunday: trips per border section, both directions (luxembourg's feed, france's feed, joined)
   bus     31    0    31   Dudelange, Greisendall - Volmerange-les-Mines, Gare routière

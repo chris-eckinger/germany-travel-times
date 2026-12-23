@@ -8,7 +8,8 @@ timetable as GTFS, on the four dates of our days. Ids are "<file>:<the file's ow
 walking/france_platforms.py: the numbers of the platforms on the map, for the size of the train stations; no French file has them.
 
  1. Days. Every file gives its trips of the four main days. A file that has no trips in that week, or far fewer than on the same
-    weekday in the weeks around, gives those of another date instead (settings, "days"; listed in sources.json). The trains of SNCF
+    weekday in the weeks around, gives those of another date instead (settings, "days"; listed in sources.json). A file with trips
+    in the Christmas holidays only gives those (settings, "days", "holiday"; no Friday there is a working day, so a Wednesday stands in). The trains of SNCF
     are compared with the other files on the main days and then exchanged for those of other dates ("exchange").
  2. Double trips. The files stand in an order (settings, "first", then those with January dates, then by size). A trip goes if a file further up has a trip that calls
     near the same places (350 m) within a minute for at least 80% of its stops. If half the trips of a line go that way, or a file
@@ -60,18 +61,22 @@ for feed in sorted(os.listdir(loaded)):
         left_out[feed] = reason
         continue
     counts = json.load(open(f"{loaded}/{feed}/counts.json"))["trips_by_date"]
-    dates = {}
+    dates, january = {}, any(number for date, number in counts.items() if "20270104" <= date)
     for kind in KINDS:
         main = counts.get(MAIN[kind], 0)
         of_year = [[counts[date] for date in OTHER[kind] if date[:4] == year and counts.get(date)] for year in ("2027", "2026")]
         usual = statistics.median(of_year[0] or of_year[1] or [0])           # January if the file has any, else December
         enough = [date for date in OTHER[kind] if counts.get(date) and counts[date] >= 0.7 * usual]
+        if january:                                                          # buses on December Sundays only are Christmas shopping, no Sunday service
+            enough = [date for date in enough if date[:4] == "2027"]
         if kind in settings["days"]["instead"].get(feed, {}):                    # chosen by hand: a line closed on the main day
             dates[kind] = settings["days"]["instead"][feed][kind]
         elif main and main >= 0.7 * usual:
             dates[kind] = MAIN[kind]
         elif enough:
             dates[kind] = enough[0]
+    if not dates:                                            # the file holds nothing but the Christmas holidays: their timetable is better than none
+        dates = {kind: date for kind in KINDS for date in [next((date for date in settings["days"]["holiday"][kind] if counts.get(date)), None)] if date}
     if dates:
         chosen_dates[feed], sizes[feed] = dates, max(counts.get(date, 0) for date in dates.values())
     else:

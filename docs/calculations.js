@@ -9,9 +9,9 @@
 // cannot share the timetable: that needs memory shared between threads, which the site's host does not allow). How many
 // is decided from what the device reports (engineLimitOf below); one is always possible. A second engine is only
 // started when there is enough to do for it, and the extra engines are released soon after the work is done.
-import { settings } from "./settings.js?v=4beb258973";
-import { DOWNLOAD_FAILED, usualSpeed } from "./data.js?v=4beb258973";
-import { minutesOfSmall, spreadPartial, spreadValues } from "./refine.js?v=4beb258973";
+import { settings } from "./settings.js?v=427c06294e";
+import { DOWNLOAD_FAILED, release as giveBack, usualSpeed } from "./data.js?v=427c06294e";
+import { minutesOfSmall, spreadPartial, spreadValues } from "./refine.js?v=427c06294e";
 
 const megabytes = (bytes) => Math.round(bytes / 1048576);
 
@@ -45,13 +45,13 @@ function explainWorkerError(event, tell) {
   const short = "The device may have too little free memory.";
   if (event.message) { tell(event.message + ". " + short); return; }
   const lacksConnection = () => tell(DOWNLOAD_FAILED + " (worker.js: no connection)");
-  if (navigator.onLine === false) lacksConnection(); else fetch(new URL("worker.js?v=4beb258973", import.meta.url), { method: "HEAD", cache: "no-store" }).then(() => tell("the background worker could not run. " + short), lacksConnection);
+  if (navigator.onLine === false) lacksConnection(); else fetch(new URL("worker.js?v=427c06294e", import.meta.url), { method: "HEAD", cache: "no-store" }).then(() => tell("the background worker could not run. " + short), lacksConnection);
 }
 // Starts an engine that loads its timetable. The timetable does not depend on the tiles, so this can happen while the page still
 // loads them; the engine is ready once it has got them too (takeOver). Until then its messages are collected in received.
 export function prepareEngine(manifest, kindOfDay, ticketMode, countries) {
   const engine = { worker: null, kindOfDay, ticketMode, ready: false, othersMayStart: false, running: null, loadingText: "Starting", loadSeconds: 0, loadSecondsNotYetShown: 0, memoryMegabytes: 0, idleTimer: null, received: [] };
-  engine.worker = new Worker(new URL("worker.js?v=4beb258973", import.meta.url), { type: "module" });
+  engine.worker = new Worker(new URL("worker.js?v=427c06294e", import.meta.url), { type: "module" });
   engine.worker.onmessage = (event) => engine.received.push(event.data);
   engine.tellFailure = (text) => engine.received.push({ type: "failed", text });
   engine.worker.onerror = (event) => explainWorkerError(event, (text) => engine.tellFailure(text));       // the explanation may come after takeOver
@@ -106,10 +106,12 @@ export function createCalculations(manifest, tiles, store, onChange, countries =
   const isStored = (key) => Boolean(store && store.has(key));
   const hasResult = (job) => results.has(keyOf(job)) || isStored(keyOf(job));
   // Keeps at most resultsKeptInMemory results in memory: the least recently used go, those not wanted first.
+  // Results that have left the memory here but may still be in use elsewhere: see letGo.
+  let givenUp = [];
   function trimMemory() {
     const neededKeys = new Set(wanted.map(keyOf)), inMemory = [...results.entries()];
     inMemory.sort((first, second) => (neededKeys.has(first[0]) - neededKeys.has(second[0])) || first[1].usedAt - second[1].usedAt);
-    for (const [key] of inMemory.slice(0, Math.max(0, inMemory.length - resultsKeptInMemory))) results.delete(key);
+    for (const [key] of inMemory.slice(0, Math.max(0, inMemory.length - resultsKeptInMemory))) { givenUp.push(results.get(key).minutes); results.delete(key); }
   }
 
   // What the page shows of the engines: the calculation to tell about, how many run, the timetable in memory.
@@ -312,6 +314,11 @@ export function createCalculations(manifest, tiles, store, onChange, countries =
       if (results.has(key)) return results.get(key).minutes;
       const unpacked = isStored(key) ? await store.read(key, false, true) : null;
       return unpacked && unpacked.byteLength === tiles.count * 24 * 2 ? new Uint16Array(unpacked) : null;
+    },
+    // The page calls this when it reads no result: those given up whose minutes nobody uses any more give their memory back at once.
+    letGo(isInUse) {
+      const held = new Set([...results.values()].map((entry) => entry.minutes.buffer));      // by their memory: two arrays may lie in the same
+      givenUp = givenUp.filter((minutes) => { if (held.has(minutes.buffer)) return false; if (isInUse(minutes) || (store && store.holds(minutes))) return true; giveBack(minutes); return false; });
     },
     isInMemory: (jobOrKey) => results.has(keyFrom(jobOrKey)),
     // Reads kept results into memory ahead of their use (as many as memory holds), a few side by side, while nothing is calculated.

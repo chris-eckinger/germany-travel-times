@@ -457,6 +457,10 @@ def main():
     for kind in KINDS:
         trips = manifest["days"][kind]["trips"] + sum(country["days"][kind]["trips"] for country in countries.values()) + sum(joined["days"][kind]["trips"] for joined in links + groups + sets)
         print(f"{kind}: {trips:,} trips with every country on, {trips / ENGINE_TRIP_LIMIT:.1%} of what the engine holds" + (" - NOT ALL COUNTRIES CAN BE ON TOGETHER" if trips > ENGINE_TRIP_LIMIT else ""))
+    # The page brings along the countries on a shortest chain to Germany and takes the first of equal ones: Finland by way of Sweden, not of Estonia.
+    # So the few coaches between Germany and the Baltic states stand last ("links_named_last" in countries.json).
+    all_settings = json.load(open("countries.json", encoding="utf-8"))["neighbours"]
+    links.sort(key=lambda link: link["countries"][0] in all_settings[link["countries"][1]].get("links_named_last", []))
     with open(os.path.join(site_folder, "countries.json"), "w", encoding="utf-8") as handle:
         json.dump({"format": 1, "countries": countries, "links": links, "groups": groups, **({"sets": sets} if sets else {})}, handle, ensure_ascii=False, separators=(",", ":"))
     if published is not None:

@@ -104,9 +104,10 @@ h2 { margin: 0; font-size: 13px; font-weight: 600; }
 body.comparing #legendScale, body.comparing .filterRow { display: none; }
 .compareWords { display: flex; justify-content: space-between; font-size: 10.5px; margin-bottom: 1px; }
 #compareEnd { margin-top: 5px; }
+#compareSentence { line-height: 1.35; margin-bottom: 5px; }
 .hereMarker { display: flex; flex-direction: column; align-items: center; pointer-events: none; }
 .hereMarker .hereStem { width: 2px; height: 12px; background: #000; }
-.hereMarker .hereBadge { background: #fff; color: #000; border: 2px solid #000; border-radius: 9px; padding: 0 7px; font-size: 12px; font-weight: 700; line-height: 18px; }
+.hereMarker .hereBadge { background: #fff; color: #000; border: 2px solid #000; border-radius: 9px; padding: 0 7px; font-size: 12px; font-weight: 700; line-height: 18px; max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #legendCredits { margin-top: 3px; font-size: 10px; color: var(--muted); line-height: 1.3; }
 #legendNote { margin-top: 4px; line-height: 1.35; font-size: 11.5px; }
 .swatch { display: inline-block; width: 10px; height: 10px; border-radius: 2px; vertical-align: -1px; opacity: 0.75; }
@@ -196,7 +197,9 @@ body.comparing #legendScale, body.comparing .filterRow { display: none; }
 .eachTime + br { display: none; }
 .eachName { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .eachBar { height: 9px; } .eachBar i { display: block; height: 100%; border-radius: 2px; }
+.eachDifference { white-space: nowrap; }
+.eachTime:has(.eachDifference) { grid-template-columns: minmax(0, 1fr) auto auto; }
 .eachMinutes { text-align: right; color: var(--ink); }
 #tooltip .eachTime { grid-template-columns: minmax(0, 150px) 50px auto; }
 .trialName { margin: 12px 0 4px; font-size: 13px; font-weight: 600; }
-.trialNeeds { color: var(--accent); }
+#legendApart { font-size: 12px; margin-top: 4px; }

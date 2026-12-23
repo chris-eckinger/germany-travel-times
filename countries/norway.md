@@ -1,6 +1,6 @@
 # Norway
 
-State: 23 December 2026. Joined with Sweden, Denmark, Germany and Finland (last sections); the last page checks with Finland are still running. Files: `country-data/norway/`.
+State: 23 December 2026. Joined with Sweden, Denmark, Germany and Finland, ready to publish (last sections). Files: `country-data/norway/`.
 
 ## Sources
 
@@ -100,6 +100,15 @@ Links in `country-data/norway/link-*`, groups in `country-data/groups/` (copy th
 
 **Estimated walks:** stops of the Swedish and Danish files in Norway that no path of the link reaches, such as Sarpsborg Alvim, Moss Mosseporten and Vikhammar, have walks by the straight line times 1.2 to the Norwegian stops within 500 m. The same for stops of Norway's file in the other countries, such as Berlin Südkreuz, Rødby and Rovaniemi.
 
+**Built again for the common update (23 December, afternoon),** on the final files of all countries: Germany - Denmark, Germany - Sweden, Denmark - Sweden, and Norway with Germany, Denmark and Sweden.
+
+- Against the links of the live page: joined trips and shared stations the same, except Germany - Sweden (62 to 66 stations; 7 to 6 joined trips on a weekday, 13 to 7 on a Saturday, because Germany's new file has coaches with other stops and times than Sweden's) Germany - Norway (46 to 43 stations, one joined trip on a Saturday where there was none) and Denmark - Sweden (74 to 75 stations).
+- Walks lost (`checks/link_walks_lost.py`): none in the pairs with Norway and in Denmark - Sweden. Germany - Denmark lost 306 of 3,734: 167 at small tiles that no country has any more, the others looked at have a nearer stop now.
+- `countries_lost.py`: 0 rides lost or slower in all six pairs. `countries_near_stops.py`: 0 gaps.
+- `slower_tiles.js` with Denmark, Sweden, Norway and Finland: from Hamburg (Friday, and Saturday with Estonia too), Oslo and Helsinki (weekday) nothing slower, except the known Swedish tiles near Hörby with Denmark added (529 on the Friday, at most 2.5 minutes).
+- **For the next update:** some coaches between Germany and Sweden stand in both files with different times and are counted twice (10 on a Saturday).
+- **Not checked:** Sunday; the direction to the places.
+
 ## Joined with Finland
 
 Link in `country-data/norway/link-finland`. The walks take 9 to 19 minutes with `walking/target/release/build_walking_tables`; nothing had to be cut.
@@ -107,3 +116,6 @@ Link in `country-data/norway/link-finland`. The walks take 9 to 19 minutes with 
 - **Only in Norway's file:** 11 crossings on a weekday: Tromsø – Kilpisjärvi – Rovaniemi (two coaches each way), Karasjok – Karigasniemi (3), Tana bru – Nuorgam (4). On Saturday and Sunday only the coaches. No trip is in both files.
 - **Stations:** 4 are one station in both files, the others have a walk to the Finnish stop beside them. Names differ by language ("bussterminal", "linja-autoasema").
 - **Clock:** Finnish places are on the German clock in both files.
+- **Checked on 23 December 2026** on the public page with Germany, Denmark, Finland, Sweden and Norway: no ride lost on any kind of day; tile runs from Rovaniemi (weekday) and Hamburg (Friday) and to Oslo (Saturday), adding each country in turn: nothing slower except the two slowdowns with Denmark named above; the page check for Norway, Finland and Sweden at laptop and phone size; visits to Tromsø, Rovaniemi and Karigasniemi. Rovaniemi - Tromsø takes 796 minutes on average on a weekday, 1,131 before one could change at Rovaniemi bus station.
+- **Not checked:** Estonia, Latvia and Lithuania on together with Norway. The Swedish-Finnish link used for this was that of 23 December from its own branch.
+- **Small gap left:** at Kilpisjärvi one can change from the Norwegian coach to two Finnish stops, not to the third one 42 m away (Neste/Kilpishalli, piha).
