@@ -5,3 +5,5 @@ clang -O3 -msse4.1 -Wno-psabi -I. -I$T/../.. -o $W/sample ideas/medical-imaging/
 mkdir -p $W/out $W/all/out; cd $W
 for i in 0 1 2; do ./sample in 0 1 81 out/wf.$i p $i 3 & ./sample in 0 0 81 out/wt.$i p $i 3 & done; wait                   # then: longest.py, each_place.py, hours.py, two_readers.py W wf wt
 python3 $OLDPWD/ideas/medical-imaging/service_by_day.py $W/all                                                              # areas whose week is thinner than their weekend: seconds, no search
+# for one country: legs_by_day.py FOLDER (country-data/<country>/built), legs_by_day.py --plant FOLDER, two_timetables.py FOLDER, one_area.py FOLDER lat,lon,0.05
+python3 $OLDPWD/ideas/medical-imaging/legs_by_day.py $W/in $W/all@49.8,-11,61,1.9                                          # Germany; the British Isles out of all countries

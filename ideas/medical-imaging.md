@@ -49,7 +49,47 @@ In all: 58 areas with nothing in the week but something at the weekend (many are
 
 One of the 198 was flagged before. So counting reliably finds an area that has lost its buses, half of the cases where a large company is gone, and little below that. A quiet result is no proof of clean data.
 
-**Proposal.** Run `service_by_day.py` before every publish and read the list, as is done with trips joined at a border.
+### Second reading: every leg, not every total
+
+**Principle.** Two pictures of one patient are not compared by their average brightness but point by point. Here: a leg (stop to next stop) that runs on Friday or Saturday normally runs in the week too. In an ordinary area 0 to 4% of the legs' service differs, so the exceptions stand out.
+
+`legs_by_day.py` needs no names of companies, runs in seconds per country, and names the companies and lines where the files hold them. `one_area.py` and `two_timetables.py` then compare to the minute and tell a **missing** timetable from one that is **in twice**.
+
+**Tested with planted gaps** (40 areas each in Ireland / Denmark / Great Britain, whole lines removed Monday to Thursday):
+
+| Removed | Found by legs | Found by the older count |
+|---|---|---|
+| all | 40 / 40 / 40 | 40 / 40 / 40 |
+| 70% | 38 / 37 / 40 | 34 / 35 / 38 |
+| 50% | 34 / 33 / 39 | 23 / 23 / 25 |
+| 30% | 19 / 23 / 26 | 10 / 3 / 12 |
+
+With Friday missing as well, half gaps are found in 32 / 25 / 29 of 40. A gap on all four kinds of day stays invisible to both.
+
+**The coming state, 15 countries** (branch `claude/common-rebuild`; stops made Mon-Thu / Fri / Sat / Sun):
+
+| Where | What | My reading |
+|---|---|---|
+| Great Britain, about 20 bus companies: First in Leeds, Bradford, Halifax, Bristol, Bath, Essex, Aberdeen, York, Leicester, Worcester, Somerset, Dorset; Blackburn, Burnley, Keighley, Harrogate, Team Pennine, Safeguard, Flyer | Monday to Thursday a quarter to three quarters more trips than Friday; 93 to 100% of the extra trips stand in the weekend timetable to the minute. Leeds, line 24: 227 trips against 139 | **The Saturday timetable lies on top of the weekday one.** About 13,500 trips too many, 3% of the British week. Buses seem to come up to twice as often as they do |
+| Basingstoke, Andover, Havant, Petersfield | 1,744 / 1,772 / 17,006 / 8,757 around Basingstoke; lines 1, 2, 6, 7, 8, 20, 23, 39 of Stagecoach South have no trip in the week | **Real gap**, the week lacks a company's town buses |
+| Grimsby, Cleethorpes | 9,303 / 277 / 9,743 / 4,099; Stagecoach East Midlands 0 of 607 on Friday | **Real gap**, Friday |
+| Aylesbury, Thame | line X20 (Redline) 0 in the week, 63 on Saturday | Probably a gap |
+| West Midlands | 22,310 trips in the week, 17,760 on Friday; half of the extra ones in the weekend timetable | Something is in twice; cause open |
+| Rokiškis, Lithuania | 437 / 811 / 559 / 371 | Open: buses on single weekdays, or a gap |
+| Halland (line 651) and Ljustorp (line 611), Sweden; Terschelling (lines 2, 9), Berwick (B1, 60) | small, only at the weekend | Open, small |
+| Norway: Troms on Friday, 57 areas with more on Sunday than Saturday; Finland the same in Kainuu and North Karelia; ski buses in Czechia; dial-a-bus around Hilversum | | Looks like real country life |
+| Cyprus, Denmark, Estonia, Iceland, Ireland, Latvia, Luxembourg, South Tyrol | nothing, or single small areas | No sign of a gap |
+
+**The published state** has the British faults too. Luxembourg's south (12,420 / 12,420 / 26,288 / 9,343) is a gap there and is gone in the coming state. Belgium, Slovakia, Slovenia: no sign beyond ordinary differences.
+
+**Germany, published state:** 59 areas where the week lacks what Saturday has.
+- Hamm and Kamen (51.69, 7.81; 51.59, 7.63) and Haltern (51.81, 7.31; 96% of Friday's extra stops are also Saturday's): gaps.
+- Friedrichshafen (47.69, 9.56): 23,790 in the week, **39,228 on Friday**. Every leg is there on both days, and only 2% of the extra stops occur at the weekend. So Friday probably holds a second timetable, perhaps from the stand-in day before Christmas. The same around Grafenau (48.79, 13.56).
+- Korbach, Rinteln, Rottweil: at the weekend an even number of trips in every hour, 45 or 30, on routes that do not exist in the week. That looks like dial-a-bus, so probably real.
+
+Nothing here was checked against a company's own timetable.
+
+**Proposal.** Run `legs_by_day.py` before every publish and read the list, and `two_timetables.py` for countries with trip facts.
 
 **Where it breaks down.** A body is nearly symmetrical and hardly changes. A timetable may really be one-sided (school buses, tides), so the list needs a reader and must not block anything by itself.
 
