@@ -42,6 +42,7 @@ const acrossChoices = () => (trialChoice("nearest") === "on" ? [...ACROSS_PLACES
 # Sentences of the trials hours_chart.py and save_picture.py, where they are there: both speak of all places together.
 main = dict(results)["main.js"]
 for old, new in [('trialChoice("hours") === "off" || longestShown()', 'trialChoice("hours") === "off" || quickestShown() || longestShown()'),
+                 ('return length === 24 ? "" : !length ?', 'return length === 24 || quickestShown() ? "" : !length ?'),
                  ('const title = (longestShown() ? "Longest trip " : "How long ") + (state.direction === "to" ? "to " : "from ") + who,', 'const title = (longestShown() ? "Longest trip " : "How long ") + (state.direction === "to" ? "to " : "from ") + (quickestShown() ? "the quickest of " : "") + who,'),
                  ("if (names.length > 1 && !longestShown()) lines.push(", 'if (quickestShown()) lines.push("Each tile shows the time of the place that is quickest from there."); else if (names.length > 1 && !longestShown()) lines.push(')]:
     main = main.replace(old, new)
