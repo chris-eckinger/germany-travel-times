@@ -3,9 +3,10 @@
 //      { type: "place", place, position: [latitudeE7, longitudeE7], direction, isHome, worksOutWalks }      a place; one worker finds its walks across land
 //      { type: "walks", place, walks }                          and answers with the same message, which goes to the others
 //      { type: "work", place, region, classes: ["a", ...], profiles: [{ region, counts, pairs } or { region, packed }, ...] }   of the regions in needs, in their order
+//          a region of profiles without its times: the worker still has them
 //      { type: "pack", place, region, counts, pairs }   answered by { type: "packed", place, region, bytes }
 //      { type: "forget", place }
-//      { type: "rest" }                   nothing to do for now: what only saves work is let go
+//      { type: "rest" }                   nothing to do for now: the times kept for neighbours are let go
 //      { type: "findKept", name, version }   answered by { type: "kept", name, found }: what keptsearches.js holds of a search, or null
 // Out: { type: "started" }, { type: "tiles", region, name, ... } once per region and class, { type: "minutes", place, region, parts: { a: Uint16Array of 24 per tile } }
 import { fetchDataFile, readContainerDirectory, release, unpackStream } from "./data.js";
@@ -164,10 +165,11 @@ async function unpack(packed) {
   release(bytes);
   return { counts, pairs };
 }
-// The profiles of a place at the stations of several regions, behind each other. What was unpacked lately is kept: neighbours need it too.
+// The profiles of a place at the stations of several regions, behind each other. The latest are kept, as neighbours need them too; the page
+// sends one without its times when it is still here (heldBy in regionmap.js follows the same rule).
 const unpacked = new Map();
 async function joinProfiles(place, given) {
-  const pieces = await Promise.all(given.map((one) => { if (one.counts) return one; const key = place + "/" + one.region; let piece = unpacked.get(key); if (piece) { unpacked.delete(key); release(one.packed); } else piece = unpack(one.packed); unpacked.set(key, piece); return piece; }));
+  const pieces = await Promise.all(given.map((one) => { const key = place + "/" + one.region; let piece = unpacked.get(key); if (piece) unpacked.delete(key); else if (one.counts) piece = one; else if (one.packed) piece = unpack(one.packed); else throw new Error("the times of a place are missing"); unpacked.set(key, piece); return piece; }));
   while (unpacked.size > settings.unpackedMost) { const [oldest, piece] = unpacked.entries().next().value, { counts, pairs } = await piece; unpacked.delete(oldest); if (!pieces.some((one) => one.pairs === pairs)) release(counts, pairs); }
   return pieces;
 }
@@ -178,7 +180,6 @@ async function work({ place: name, region, classes, profiles }) {
   const countsAt = room(4 * stationCount), pairsAt = room(4 * numberCount), states = room(32 * stationCount);
   let countAt = 0, pairAt = 0;
   for (const { counts, pairs } of pieces) { new Uint32Array(engine.memory.buffer, countsAt + 4 * countAt, counts.length).set(counts); new Int32Array(engine.memory.buffer, pairsAt + 4 * pairAt, pairs.length).set(pairs); countAt += counts.length; pairAt += pairs.length; }
-  for (const { counts, pairs } of profiles) release(counts, pairs);    // came as copies, too
   engine.use_profiles(place.direction === "from" ? 1 : 0, index.mostTakenOff, stationCount, countsAt, pairsAt, states);
   const blocksFloor = room(16);
   blocks.forEach((block, position) => {
@@ -198,7 +199,6 @@ let kept = null;
 const walksKnown = new Map();
 function walksOf(place) { if (!walksKnown.has(place)) { const one = {}; one.ready = new Promise((resolve, reject) => { one.resolve = resolve; one.reject = reject; }); one.ready.catch(() => {}); walksKnown.set(place, one); } return walksKnown.get(place); }
 self.onmessage = (event) => { const { type, region, classes } = event.data;
-  if (type === "rest") { unpacked.clear(); return; }
   if (type === "walks") { walksOf(event.data.place).resolve(event.data.walks); return; }
   if (type === "place" && event.data.worksOutWalks) { const { place, position, isHome } = event.data; engineReady.then(() => walksFrom(position, isHome)).then((walks) => { walksOf(place).resolve(walks); postMessage({ type: "walks", place, walks }); }, (error) => { walksOf(place).reject(error); postMessage({ type: "failed", text: String(error && error.message || error) }); }); }
   if (type === "findKept") { const { name, version } = event.data; kept = kept || openKeptSearches({ version, megabytes: 0 }); kept.find(name).then((found) => postMessage({ type: "kept", name, found })); return; }
@@ -221,6 +221,7 @@ async function handle(message) {
   } else if (message.type === "place") places.set(message.place, message);
   else if (message.type === "load") for (const name of message.classes) await blockOf(message.region, name);
   else if (message.type === "work") await work(message);
+  else if (message.type === "rest") { for (const piece of unpacked.values()) { const { counts, pairs } = await piece; release(counts, pairs); } unpacked.clear(); }      // in its turn: work asked for before still needs them
   else if (message.type === "pack") await pack(message);
   else if (message.type === "drop") { const shape = regions.get(message.region); if (shape) { const { blocks } = await shape, block = blocks[message.name]; delete blocks[message.name]; letGo(message.region); if (block) { const own = { ...await block, numbers: null }; release(...Object.values(own).filter(ArrayBuffer.isView)); } } }                   // the numbers belong to the region
   else if (message.type === "forget") { places.delete(message.place); walksKnown.delete(message.place); }

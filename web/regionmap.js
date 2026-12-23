@@ -182,6 +182,19 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
     }
     return { region, counts, pairs };
   }
+  // Neighbouring regions need the same times: each worker gets them once and keeps the latest. heldBy[worker] is what it keeps now; both
+  // sides follow the same rule in the same order (joinProfiles in tileworker.js), so nothing has to be asked.
+  const heldBy = [];
+  function sendWork(one, region, classes) {
+    const worker = workerFor(region), number = chunks.get(region).worker, held = heldBy[number] || (heldBy[number] = new Set()), buffers = [];
+    const profiles = index.regions[region].needs.map((need) => {
+      const key = one.identifier + "/" + need; if (held.delete(key)) { held.add(key); return { region: need }; }
+      held.add(key); const profile = profileOf(one, need); if (profile.counts) buffers.push(profile.counts.buffer, profile.pairs.buffer); return profile;
+    });
+    while (held.size > limits.unpacked) held.delete(held.values().next().value);
+    worker.postMessage({ type: "work", place: one.identifier, region, classes, profiles }, buffers);
+  }
+  function restWorkers() { workers.forEach((worker, number) => { heldBy[number] = new Set(); worker.postMessage({ type: "rest" }); }); }
   // Packed they take about a fifth. That waits until the view is complete, or until the next place's times come in.
   function packWhenQuiet() {
     const unpackedOnes = [...searches.values()].filter((one) => one.isSearched && !one.isPacking);
@@ -197,7 +210,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
   // jobs: [{ key, tile, direction, kindOfDay, ticketMode, weight }]. Places on one tile must come as one job.
   function want(jobs) {
     if (state.failure) {                               // a change of places or view tries again what had failed
-      state.failure = ""; endSearch();
+      state.failure = ""; endSearch(); restWorkers();         // what a worker kept when it failed is not known
       for (const one of searches.values()) if (!one.isSearched) { one.isBegun = false; if (!one.access && one.isLookedUp) askAccess(one); }
       for (const chunk of everyChunk()) { chunk.asked.clear(); if (!chunk.geometry) chunk.isAsked = false; }
     }
@@ -277,7 +290,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
     if (!workers.length || lookingUp) return;
     box = mapView.box(settings.paintedMarginShare); level = levelOfZoom(mapView.map.getZoom()); wantedRegions = regionsIn(box);
     const now = performance.now(); let group = null;                        // group: the work of one region that is sent together: key -> classes
-    const sendGroup = () => { if (group) for (const [key, classes] of group.classesOf) workerFor(group.region).postMessage({ type: "work", place: searches.get(key).identifier, region: group.region, classes, profiles: index.regions[group.region].needs.map((need) => profileOf(searches.get(key), need)) }); group = null; };
+    const sendGroup = () => { if (group) for (const [key, classes] of group.classesOf) sendWork(searches.get(key), group.region, classes); group = null; };
     for (const [region, name] of neededChunks()) {
       if (group && (group.region !== region || group.isCoarsest !== (name === "a"))) sendGroup();
       const chunk = chunkOf(region, name); chunk.seenAt = now; loadShape(region);
@@ -318,7 +331,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange, 
   const isUpToDate = (chunk) => Boolean(chunk && chunk.geometry && (!target.size || chunk.sums && chunk.sums.placeCount === target.size && [...target].every(([key, job]) => chunk.sums.weightOf(key) === job.weight)));
   function isComplete() { for (const [region, name] of neededChunks()) { const held = chunks.get(region); if (!isUpToDate(held && held[name])) return false; } return true; }
   let restTimer = 0;
-  function checkDone() { if (state.isDone || !isComplete()) return; state.isDone = true; state.marks.settled.push(performance.now() - state.marks.movedAt); if (state.marks.settled.length > 100) state.marks.settled.shift(); packWhenQuiet(); onChange("done"); clearTimeout(restTimer); restTimer = setTimeout(() => { if (state.isDone) for (const worker of workers) worker.postMessage({ type: "rest" }); }, 3000); }
+  function checkDone() { if (state.isDone || !isComplete()) return; state.isDone = true; state.marks.settled.push(performance.now() - state.marks.movedAt); if (state.marks.settled.length > 100) state.marks.settled.shift(); packWhenQuiet(); onChange("done"); clearTimeout(restTimer); restTimer = setTimeout(() => { if (state.isDone) restWorkers(); }, 3000); }
   // What is out of view goes when much is held, the oldest first: the times at the stations stay, so coming back needs no search.
   const bytesOf = (chunk) => (chunk.geometry ? 40 * chunk.geometry.count : 0) + [...chunk.minutes.values()].reduce((sum, own) => sum + own.byteLength, 0) + (chunk.sums && chunk.sums.placeCount > 1 ? 96 * chunk.sums.tileCount : 0);
   function releaseChunk({ geometry, minutes, sums, values, colours }) {
