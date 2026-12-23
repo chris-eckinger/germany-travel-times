@@ -1,0 +1,27 @@
+diff --git a/web/main.js b/web/main.js
+index 438954c4..63288f07 100644
+--- a/web/main.js
++++ b/web/main.js
+@@ -937,13 +937,17 @@ function setUpSearch() {
+ 
+ // The buttons of a switch are made anew after a choice; the keyboard stays where it was.
+ function focusAgain(container, selector) { const button = container.querySelector(selector); if (button) button.focus({ preventScroll: true }); }
++// The buttons stay and only change their look: a new one under a finger that is already down would swallow the tap.
+ function renderSwitch(container, options, current, choose) {
+-  container.textContent = "";
+-  for (const option of options) {
+-    const button = document.createElement("button"); button.type = "button"; button.textContent = option.label; button.dataset.value = option.key;
+-    button.className = option.key === current ? "on" : ""; button.setAttribute("aria-pressed", String(option.key === current)); button.onclick = () => { choose(option.key); focusAgain(container, `[data-value="${option.key}"]`); };
+-    container.append(button);
++  const labels = options.map((option) => option.key + " " + option.label).join("\n");
++  if (container.dataset.labels !== labels || container.childElementCount !== options.length) {
++    container.textContent = ""; container.dataset.labels = labels;
++    for (const option of options) { const button = document.createElement("button"); button.type = "button"; button.textContent = option.label; button.dataset.value = option.key; container.append(button); }
+   }
++  options.forEach((option, index) => {
++    const button = container.children[index];
++    button.className = option.key === current ? "on" : ""; button.setAttribute("aria-pressed", String(option.key === current)); button.onclick = () => { choose(option.key); focusAgain(container, `[data-value="${option.key}"]`); };
++  });
+ }
+ function renderSwitches() {
+   renderSwitch(element("directionSwitch"), DIRECTIONS, state.direction, (key) => { state.direction = key; switchesChanged(); });
