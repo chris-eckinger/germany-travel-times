@@ -612,3 +612,7 @@ So keeping a set apart costs nothing that can be told from the spread of the run
 | Phone, set left out | 11–12 s | 20–21 s | 516 / 622 MB | 2,778–2,872 MB |
 
 The set adds about 70 to 90 MB to the engine. France itself is what weighs: with it the browser takes 3 to 4 GB. No real phone was tried.
+
+### Launch of the new page at the root address
+
+`prototype/launch.py` makes the site from the published folder and the folder of `pack_trial.py`. Only `index.html` changes its place: the scripts and data of the present page stay at the root, and `classic/index.html` uses them from there. So nothing lies there twice, a page that is open or cached during the switch finds every file (the program stops if one would change or go), and the way back is the old `index.html` alone (`launch.py --back`). The new page lies in `page/`. It has names of its own in the browser's storage and takes over places, lists and settings once; with the same names each page would delete the files and results the other keeps. A link with `ticket=deutschlandticket` goes on to `classic/`. What a visitor adds in the new page does not reach the present one, so it is missing there after a way back. Rehearsed with `checks/site/launch_check.js`.
