@@ -53,12 +53,18 @@ Ten random calculations not used for the samples: none to four decimals. In the 
 - Not done: dayparts, ready-made lists, kept results, the rule for walks across open water, licences that
   need a file of their own, all of Europe (only estimated so far).
 
-## Order of the programs
+## Making the files: one command
 
-`dump.mjs` (timetables as the page joins them), `part2.py` (regions; the result used is `regions-weekday-29.bin`), `sample2.c`
-(sample journeys; needs `engp.c`, the engine with `trace.patch`), `savemarks.c`, `build.cpp` (the files), `tilesplit.py`,
-`tilefiles.py`. `engq.c` is the engine with `seeds.patch` and `packed.h` included at its end. `multi.mjs` compares with the
-present engine, `bench.js` and `baseline.js` measure in the browser, `slow.c` slows the test browser down.
+`./prepare.sh <work folder> <site folder> [kinds of day] [tickets]` does everything without attention: export, cut, rides of the shared table, files,
+comparison with today's search at three places, and only when that is good enough the files go into the site. A run that stops goes on where it stopped.
+Its settings are described at its top. Run on the 17 countries of 23 December (weekday, 4 cores): programs 5 s, export 10 s, cut about 60 s, files 14 s,
+comparison 46 s. The rides of the shared table are the open part: `MARKS_COMMAND` names the program that finds them; `sample_marks.sh` is a stand-in with
+samples. Tested: with only 58 samples (89 s) the comparison stopped the run (up to 0.3% other colours at Zittau) and left the site alone; an error in a step stops it too.
+**Not tested: other kinds of day, tickets, and the cut as part of the run (it was given).**
+
+Its parts: `dump.mjs`, `hop_dep.py`, `part2.py` (regions), `build.cpp` (files; `engq.c` is the engine with `seeds.patch` and `packed.h`), `tilesplit.py` and
+`multi.mjs` (comparison), `site_files.mjs`. For samples: `sample2.c` (needs `engp.c`, the engine with `trace.patch`), `savemarks.c`. Measuring in the browser:
+`bench.js`, `baseline.js`, `real.js`, `slow.c` (slows the test browser down).
 
 ## In the real page (trial, not published)
 
@@ -66,8 +72,8 @@ The page has a trial "Search: region by region" (`#trials=1&everywhere=on&region
 with the same messages; `web/regionhelper.js` is one of its engines; `web/regions.js` checks that the region files belong to exactly the timetables
 the site has (otherwise the page calculates as before); `web/directwalk.js` holds the walking rule, open water included, for both ways of calculating.
 It serves the kinds of day and tickets that `regions.json` names (now: weekday, all connections); the others are calculated as before.
-To make the files: `build ... <folder> 0`, then `node site_files.mjs <folder> <dump> <site> <engine .wasm> weekday all`.
-The files are not in the repository yet, and `package_site.py` does not copy them yet.
+`package_site.py` does not copy the region files yet. `site-files-14-countries/` holds those for the 14 countries that were live until 23 December
+(weekday, all connections), for the first joined page: they work only with the timetable files of commit `bfde2e3` (`docs/`), else the page says no.
 
 Checked with `real.js` and `compare_results.py`, all 24 hours of every tile against today's search with the same 14 countries (weekday, all connections):
 
@@ -92,5 +98,5 @@ painting them. **On a phone the trial does nothing yet:** there the page loads o
 
 For a page that works out only the tiles in view (`claude/always-on-tiles`), `web/regionsearch.js` can hand over the profiles of all stations, region by region: start it with
 `tiles: null`, then send `search` (the messages are described at the top of the file). Emmerich, from, weekday, laptop with 3 helpers, files at hand: the
-surroundings after 0.15 s, the first finished region after 0.42 s, all 14 countries after 1.23 s (45.5 MB of profiles, 191 MB in the engines). Checked with
-`profiles.js` and `profiles_check.mjs`.
+surroundings after 0.15 s, the first finished region after 0.42 s, all 14 countries after 1.23 s (45.5 MB of profiles, 191 MB in the engines). Compared with the full
+search on 126,900 tiles: of 3 million hourly values none is quicker, 166 are 1 or 2 minutes slower, 1 has another colour (`profiles.js`, `profiles_check.mjs`).
