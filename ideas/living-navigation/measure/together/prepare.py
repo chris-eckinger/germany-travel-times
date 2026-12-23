@@ -6,7 +6,7 @@ H=np.memmap(W+'/data/built/native/hops-saturday.bin',dtype='<i4',mode='r',offset
 H=np.asarray(H[(H[:,3]<=20*3600)&(H[:,2]>=0)]); H=H[np.lexsort((-H[:,3],-H[:,2]))]; print(len(H),H[:2])
 H.astype('<i4').tofile('hops.bin')
 s=np.bincount(H[:,0],minlength=n)
-# candidate: busiest station of every 15 km cell, at least 40 departures
+# candidate: busiest stop of every 12 km square, at least 30 rides
 g={}
 for i in np.argsort(-s): 
     k=(int(X[i]//12000),int(Y[i]//12000)); 
