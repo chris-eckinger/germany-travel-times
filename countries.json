@@ -283,8 +283,8 @@
     "germany"
    ],
    "notes": [
-    "City buses of Ljubljana, Maribor and some other towns are missing.",
-    "The files made from the timetable are offered under CC BY-SA 4.0, the walking tables under ODbL 1.0."
+    "City buses of Ljubljana, Maribor and some other towns are missing, and so are the trains between Slovenia and Germany through Austria, so many trips look longer than they are.",
+    "The files made from the timetable, the trips joined with other countries included, are offered under CC BY-SA 4.0; the tiles, walks and outline, made from OpenStreetMap, under ODbL 1.0."
    ],
    "platform_counts": {
     "Ljubljana": 12
@@ -365,6 +365,7 @@
    ],
    "notes": [
     "Timetables: Fintraffic, CC BY 4.0, converted and cut to four sample days.",
+    "Some ships are missing, for example Eckerö Line between Helsinki and Tallinn and the ferry between Vaasa and Umeå, so times across the sea can be too long; the time to check in before a ship is not counted.",
     "“D-Ticket only” counts nothing in Finland."
    ]
   },
@@ -435,6 +436,41 @@
     "City buses and trams of Daugavpils, Liepāja, Rēzekne, Jelgava, Jūrmala, Jēkabpils, Valmiera and Ventspils are missing: their timetables may not be passed on yet. Times there can be shorter in reality.",
     "“D-Ticket only” counts nothing in Latvia."
    ]
+  },
+  "lithuania": {
+   "name": "Lithuania",
+   "outline_relation": 72596,
+   "time_zone": "Europe/Vilnius",
+   "search_code": "lt",
+   "days": {
+    "weekday": "20270107",
+    "friday": "20270108",
+    "saturday": "20270102",
+    "sunday": "20270103"
+   },
+   "platforms_metres": 200,
+   "train_platforms_metres": 400,
+   "timetable": {
+    "url": "https://www.visimarsrutai.lt/gtfs/",
+    "publisher": "Lietuvos transporto saugos administracija (Lithuanian Transport Safety Administration)",
+    "licence": "CC BY 4.0",
+    "licence_url": "https://creativecommons.org/licenses/by/4.0/"
+   },
+   "walking_paths_url": "https://ftp5.gwdg.de/pub/misc/openstreetmap/download.geofabrik.de/europe-latest.osm.pbf",
+   "ticket_rule": "nowhere",
+   "links": [
+    "latvia",
+    "belarus",
+    "poland",
+    "russia",
+    "germany",
+    "sweden"
+   ],
+   "notes": [
+    "Trains still follow the timetable from before 13 December 2026, as the public file has no newer one.",
+    "“D-Ticket only” counts nothing in Lithuania."
+   ],
+   "sea_border": true
   },
   "sweden": {
    "name": "Sweden",
@@ -669,7 +705,7 @@
    ],
    "notes": [
     "The Deutschlandticket does not count in South Tyrol and Trentino.",
-    "The rest of Italy is not on the map yet. Some trains in Trentino are missing."
+    "The rest of Italy and Austria are not on the map yet. Frecciarossa and Italo trains and some trains in Trentino are missing."
    ],
    "platform_counts": {
     "Bologna, Bologna C.le": 14,

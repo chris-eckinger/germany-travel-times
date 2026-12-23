@@ -6,14 +6,14 @@ How the data of Cyprus was put together, and what is missing. Addresses, licence
 
 | Trips | Monday to Thursday | Friday | Saturday | Sunday |
 |---|---|---|---|---|
-| Nicosia (NPT) | 2,244 | 2,270 | 1,404 | 1,162 |
+| Nicosia (NPT) | 2,256 | 2,270 | 1,368 | 1,123 |
 | Limassol (EMEL) | 1,244 | 1,244 | 1,238 | 664 |
 | Pafos (OSYPA) | 879 | 879 | 805 | 678 |
 | Larnaca (LPT) | 618 | 647 | 434 | 405 |
 | Famagusta district (OSEA) | 312 | 312 | 289 | 287 |
 | Coaches between the cities | 290 | 290 | 211 | 215 |
 | Park and ride in Nicosia | 80 | 80 | 0 | 0 |
-| **Together** | **5,667** | **5,722** | **4,381** | **3,411** |
+| **Together** | **5,679** | **5,722** | **4,345** | **3,372** |
 
 4,310 stations after joining stops with the same name within 200 m. Cyprus has no railway.
 
@@ -25,7 +25,9 @@ How the data of Cyprus was put together, and what is missing. Addresses, licence
 
 ## Choices
 
-- **Days:** 7, 8, 2 and 3 January 2027. Nicosia takes Saturday and Sunday from 16 and 17 January, because it still runs its holiday timetable on the first weekend.
+- **Days:** 7, 8, 2 and 3 January 2027. Nicosia takes Monday to Thursday from 29 December.
+- **Nicosia's village lines** changed on 26 and 28 December (lines 56, 59, 68 to 74, 80, 81, 84 to 86). The official file has the new times only up to 3 January; from 4 January on it goes back to the old ones, last read on 23 December. The days above are the ones with the new times, and they agree with the operator's notices for lines 56, 59, 70, 84, 85 and 86. **Friday** has no day with the new times: lines 56 and 59 leave up to 40 minutes off there. Take normal January days again as soon as the file has the new times in them.
+- **Line 29K** (since 2 November) is only in the file of the last days of December. Its stop "KY.S.O.A." has no walking times yet, so the line passes it without calling (`stops_without_walks` in `countries/sources/cyprus.json`), until the walks are calculated again.
 - **Wednesdays in Nicosia** have the Sunday timetable from 6 January on (1,162 instead of 2,244 trips). Probably the holiday of 6 January, entered for every week by mistake. The Thursday used here is not affected.
 - **Clock:** one hour taken off, so that all times are German time.
 - **The same bus stop in several files:** operators share about 350 stops, and each file names them again. They stay separate stations next to each other; changing between them is a walk of a few metres.

@@ -1,0 +1,10 @@
+{
+ "about": "Ship terminals whose building passengers walk through between the ship and the street. The timetable gives the ship's berth; the paths of OpenStreetMap lack the way through the building. walking/add_terminals.py adds it. Berths: Fintraffic's file, compared with the stopping positions in OpenStreetMap. Buildings: centre of the OpenStreetMap object, 23 December 2026, address compared with the operator or the port.",
+ "terminals": [
+  {"name": "Stockholm, Viking Line (Stadsgården, Tegelvikshamn)", "berth": [59.3161, 18.0991], "building": [59.31596, 18.09715], "openstreetmap": "way 24967536, its door on the street side: end of way 1111759102"},
+  {"name": "Stockholm, Tallink Silja (Värtahamnen, Hamnpirsvägen 10)", "berth": [59.351048, 18.115221], "building": [59.35135, 18.11249], "openstreetmap": "way 533755501"},
+  {"name": "Tallinn, Terminal A (Sadama 25/2)", "berth": [59.4454, 24.7624], "building": [59.44471, 24.76188], "openstreetmap": "relation 3987712"},
+  {"name": "Tallinn, Terminal D (Uus-Sadama 24)", "berth": [59.444692, 24.769952], "building": [59.44349, 24.76674], "openstreetmap": "way 26886044"},
+  {"name": "Turku, Silja Line (Linnankatu 91)", "berth": [60.43642, 22.219299], "building": [60.4352, 22.2194], "openstreetmap": "way 114457759"}
+ ]
+}
