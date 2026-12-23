@@ -1,7 +1,7 @@
 // The page: places, switches, dayparts, search, and the wiring between the map, the calculations and the colours.
 import { settings, KINDS_OF_DAY, DIRECTIONS, TICKET_MODES, TRIALS } from "./settings.js";
 import { DOWNLOAD_FAILED, downloadJson, downloadReadyMade, loadManifest, onTrickling, removeOutdatedDataFiles } from "./data.js";
-import { loadCountryIndex, countryFilesOf, countryAt, describeCountries, loadCanonicalStations, partOfTile, withCountriesBetween, withoutCountry } from "./countries.js";
+import { loadCountryIndex, countryFilesOf, countryAt, describeCountries, loadCanonicalStations, partOfTile, areApart, countriesApart, withCountriesBetween, withoutCountry } from "./countries.js";
 import { readCountryChoice, keepCountryChoice, keepForNextStart, markCountriesBusy } from "./countrychoice.js";
 import { loadTiles, addCountryTiles, refineCountryTiles, parentIdentifier, tileAt, tileAtAsInMixedSet, outlineOf, cornersOf, parentCornersOf, tilesInBox, tileHeights, tileIdentifierText, tileOfIdentifierText } from "./tiles.js";
 import { hourShares, minutesOfTile, createAccumulator, colourOf, colourNumbersOf, COLOUR_LIST as ALL_COLOURS, FIELD_ENDS, COLOUR_RANGES, minutesText, NO_CONNECTION_COLOUR } from "./combine.js";
@@ -691,7 +691,8 @@ function renderPlaces() {
   const shownList = calculations && tiles && prestoredLists.length ? currentList() : null;
   const notYetNote = shownList && !shownList.own && !readyMadeForGermany(targetOfPlaces()) && !(store && store.has(sumNameOf(signatureOf([...targetOfPlaces()].map(([key, entry]) => [key, entry.weight])))))
     ? " The ready-made result of this list for this view is not on the site yet, so it is calculated here for now, which takes longer." : "";
-  element("placesHint").textContent = state.places.length ? "Weights say how much each place counts, for example trips per week. Places stay in this browser only." + notYetNote + manyNote
+  const keysOfPlaces = countries ? state.places.filter((place) => place.weight > 0).map((place) => (partOfTile(countries, tiles.homeCount, place.tile) || { key: "" }).key) : [];
+  element("placesHint").textContent = countries && areApart(countries, keysOfPlaces) ? "Nothing connects these places yet, so no tile reaches all of them." : state.places.length ? "Weights say how much each place counts, for example trips per week. Places stay in this browser only." + notYetNote + manyNote
     : "Search above or tap the map to pick a tile, then add it as a place, or load a list. The map then shows for every tile of " + areaText() + " the travel time to your places, or from them.";
   const held = element("heldBackNote"); held.hidden = !heldBack;
   renderAwayNote();
@@ -785,7 +786,8 @@ function chooseTileSet() {
 const countryNames = (keys) => { const names = keys.map((key) => (countryIndex && countryIndex.countries[key] ? countryIndex.countries[key].name : key[0].toUpperCase() + key.slice(1))); return names.length > 1 ? names.slice(0, -1).join(", ") + " and " + names[names.length - 1] : names.join(""); };
 const areaText = () => (countries ? countryNames(countries.keys).replace(/^/, countries.keys.length > 1 ? "Germany, " : "Germany and ") : "Germany");
 const countriesAreFine = () => tileSetOfVisit === "mixed" && !isPhoneDevice();
-const downloadText = (key) => { const bytes = countryIndex.countries[key].download_bytes; return (bytes.coarse / 1e6).toFixed(1) + " MB" + (countriesAreFine() ? ", " + (bytes.fine / 1e6).toFixed(1) + " MB in detail" : ""); };
+// The download of a country: with the large tiles, and with the small ones too where the device uses them.
+const downloadText = (key) => { const bytes = countryIndex.countries[key].download_bytes; return (bytes.coarse / 1e6).toFixed(1) + (countriesAreFine() ? "–" + (bytes.fine / 1e6).toFixed(1) : "") + " MB"; };
 const keysInText = (text) => String(text || "").toLowerCase().split(",").map((key) => key.trim()).filter((key) => /^[a-z-]+$/.test(key));
 const lackingKeysOf = (linked) => keysInText(linked.get("countries")).filter((key) => countryIndex && countryIndex.countries[key] && !(countries && countries.keys.includes(key)));
 // Starts the page again with these countries. point: { latitude, longitude, name } to select then. hash: an address part to keep as it is.
@@ -801,8 +803,13 @@ function switchCountries(keys, point, hash) {
   markFineBusy(false); markCountriesBusy([], false);
   location.reload();
 }
+// "the Netherlands" stands under N.
+const byName = (one, other) => { const [first, second] = [one, other].map((key) => countryIndex.countries[key].name.replace(/^the /, "")); return first.localeCompare(second, "en"); };
+const countriesByName = () => Object.keys(countryIndex.countries).sort(byName);
+// Whether the clock of a country differs from Germany's: every hour on the page is German time.
+const hasOtherClock = (key) => { const hourIn = (timeZone) => new Intl.DateTimeFormat("en", { timeZone, hour: "numeric", hour12: false }).format(new Date("2027-01-07T12:00:00Z")); try { return hourIn(countryIndex.countries[key].time_zone) !== hourIn("Europe/Berlin"); } catch (error) { return false; } };
 function renderCountries() {
-  const offered = countryIndex ? Object.keys(countryIndex.countries) : [], rows = element("countryRows");
+  const offered = countryIndex ? countriesByName() : [], apart = countryIndex ? countriesApart(countryIndex).sort(byName) : [], rows = element("countryRows");
   element("countriesSection").hidden = !offered.length && !countriesClosed.length;
   rows.textContent = "";
   for (const key of offered) {
@@ -813,7 +820,8 @@ function renderCountries() {
     row.append(box, text, size); rows.append(row);
   }
   element("countriesNote").textContent = (countriesClosed.length ? "This device closed the page while it worked with " + countryNames(countriesClosed) + ", probably because its memory ran out. The page now runs with Germany alone. " : "") +
-    (offered.length ? "Germany is always loaded. With another country the page starts again, trips and walks cross the border, and results are calculated afresh with it; that takes more memory and time." + (offered.some((key) => withCountriesBetween(countryIndex, [key]).length > 1) ? " A country without a border to Germany brings those in between along, and goes when they are switched off." : "") + (countries && !countriesAreFine() ? " On this device tiles outside Germany are about 800 m apart everywhere." : countries ? " A country without a place of yours has tiles about 800 m apart until you zoom in or add one." : "") : "");
+    (offered.length ? "Germany is always loaded. With another country the page starts again, trips and walks cross the border, and results are calculated afresh with it; that takes more memory and time." + (offered.some((key) => withCountriesBetween(countryIndex, [key]).length > 1) ? " A country without a border to Germany brings those in between along, and goes when they are switched off." : "") + (countries && !countriesAreFine() ? " On this device tiles outside Germany are about 800 m apart everywhere." : countries ? " A country without a place of yours has tiles about 800 m apart until you zoom in or add one." : "") : "") +
+    (apart.length ? " " + countryNames(apart).replace(/^./, (letter) => letter.toUpperCase()) + (countryNames(apart).includes(" and ") ? " are" : " is") + " not connected with the other countries yet." : "") + (countries && countries.keys.some(hasOtherClock) ? " All hours are German time, also in countries with another clock." : "");
   renderAwayNote();
 }
 // Places that wait because their country is not switched on.
@@ -1115,7 +1123,7 @@ function valueLines(tile, detailed) {
   const hours = many && !detailed ? null : countedJobs.map((job) => calculations.hoursInMemory(job, tile));
   if (!hours || hours.some((hoursOfPlace) => !hoursOfPlace)) { if (countedJobs.length > 1) lines.push("weighted mean over " + countedJobs.length + " places"); return lines; }
   const entries = countedJobs.map((job, index) => ({ job, minutes: minutesOfTile(hours[index], 0, shares) }));
-  const line = (entry) => arrow(entry.job.direction) + " " + escapeText(entry.job.name) + ": " + minutesText(entry.minutes) + (countedJobs.length > 1 && (!many || entry.job.weight !== 1) ? " · weight " + entry.job.weight : "");
+  const line = (entry) => arrow(entry.job.direction) + " " + escapeText(entry.job.name) + ": " + minutesText(entry.minutes >= settings.noConnectionMinutes ? NaN : entry.minutes) + (countedJobs.length > 1 && (!many || entry.job.weight !== 1) ? " · weight " + entry.job.weight : "");
   if (!many) return lines.concat(entries.map(line));
   entries.sort((first, second) => first.minutes - second.minutes);
   return lines.concat("weighted mean over " + entries.length + " places", "<span class=\"quietText\">nearest</span>", entries.slice(0, 3).map(line), "<span class=\"quietText\">farthest</span>", entries.slice(-3).reverse().map(line)).flat();

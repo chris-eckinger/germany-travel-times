@@ -50,6 +50,8 @@ function chainsFrom(index, among = null) {
   }
   return before;
 }
+// The countries that no chain of links leads to from Germany: they can be on, but nothing goes there and back.
+export function countriesApart(index) { const joined = chainsFrom(index); return Object.keys(index.countries).filter((key) => !joined.has(key)); }
 // These countries and those that have to be on with them, so that each is joined to Germany: Sweden brings Denmark.
 // One that no chain leads to needs no other.
 // In the order of the index.
@@ -109,6 +111,12 @@ export function describeCountries(index, keys, manifest, isFine) {
 
 // How many tiles a country has, and which country (its part) a tile of the page lies in, or null for Germany. Germany's tiles come first.
 export const tileCountOf = ({ isFine, tiles: { coarse, split } }) => (isFine ? coarse.tiles - split.tiles / 7 + split.tiles : coarse.tiles);
+// Whether nothing goes between some of these countries in use (Germany: ""): no chain of links joins them.
+export function areApart(countries, keys) {
+  const wanted = [...new Set(keys)].map((key) => key || HOME), reached = new Set(wanted.slice(0, 1));
+  for (let size = -1; size !== reached.size;) { size = reached.size; for (const link of countries.links) if (link.countries.some((key) => reached.has(key))) link.countries.forEach((key) => reached.add(key)); }
+  return wanted.some((key) => !reached.has(key));
+}
 export function partOfTile(countries, homeCount, tile) {
   let end = homeCount;
   if (countries && tile >= end) for (const part of countries.parts) if (tile < (end += tileCountOf(part))) return part;

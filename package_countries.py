@@ -2,14 +2,16 @@
 
 Usage, from the repository folder:   python3 -I package_countries.py [--site-folder site] <country> [<country> ...]
 
-Copies each country's files (data/<country>/built, data/<country>/tiles) and those of its links (data/<country>/link-<neighbour>)
+Copies each country's files (data/<country>/built, data/<country>/tiles; country-data/<country> when the country was built elsewhere) and those of its links (data/<country>/link-<neighbour>)
 into site/data/countries/ under names with a content hash, and writes site/countries.json. manifest.json stays as it is, so
-Germany's results and ready-made lists stay valid whatever happens here. The order of the countries on the command line is
-the order in the page. Stops if a link was built for other German files than the ones in site/manifest.json.
+Germany's results and ready-made lists stay valid whatever happens here. The page lists the countries by name. A country
+without a link folder stands alone: the page says that it is not connected yet. Stops if a link was built for other German files than the ones in site/manifest.json.
 """
 import glob
+import gzip
 import hashlib
 import json
+import math
 import os
 import shutil
 import sys
@@ -24,7 +26,8 @@ from container import content_hash, read_container
 from country_settings import country_settings
 
 KINDS = ["weekday", "friday", "saturday", "sunday"]
-OUTLINE_TOLERANCE_DEGREES = 0.002
+OUTLINE_TOLERANCE_DEGREES = 0.002           # doubled for an outline of more than MOST_OUTLINE_POINTS
+MOST_OUTLINE_POINTS, MANY_PIECES, SMALLEST_PIECE_SQUARE_KILOMETRES = 20000, 1000, 0.3
 ENGINE_TRIP_LIMIT = 8388608                 # engine/engine.c: TRIP_LIMIT; web/countries.js refuses a choice of countries beyond it
 RESIDENTS_SOURCE = {"publisher": "Kontur Population", "url": "https://data.humdata.org/dataset/kontur-population-dataset", "licence": "CC BY 4.0", "licence_url": "https://creativecommons.org/licenses/by/4.0/"}
 LARGEST_SITE_FILE_BYTES = 25 * 1000 * 1000
@@ -39,8 +42,33 @@ def check_days(folder, built_for):
     """Stops when a link or group was built for other service days of these countries than the ones being packaged."""
     for country, files in built_for.items():
         for kind in KINDS:
-            if files["days"][kind] != content_hash(f"{REPOSITORY}/data/{country}/built/service-day-{kind}.bin"):
+            if files["days"][kind] != content_hash(f"{folder_of(country)}/built/service-day-{kind}.bin"):
                 sys.exit(f"STOPPED: {folder} was built for another {kind} of {country} than the one being packaged. Build it again.")
+
+
+def folder_of(country):
+    """A country built here lies in data/; one that was built elsewhere comes with the repository in country-data/."""
+    built_here = os.path.join(REPOSITORY, "data", country)
+    return built_here if os.path.exists(f"{built_here}/built/stations.bin") else os.path.join(REPOSITORY, "country-data", country)
+
+
+def outline_of(folder):
+    """The land and its simplified outline for the page. Each piece is simplified by itself: Finland has 86,000 islands, which
+    takes minutes in one go. A country with many leaves out those smaller than half a large tile: a place there still
+    works once the country is on, only the page does not offer to switch it on."""
+    path = next(path for path in (f"{folder}/work/land.geojson", f"{folder}/built/land.geojson", f"{folder}/land.geojson", f"{folder}/land.geojson.gz") if os.path.exists(path))
+    with (gzip.open(path) if path.endswith(".gz") else open(path)) as handle:
+        area = shapely.geometry.shape(json.load(handle)["geometry"])
+    pieces = list(area.geoms) if area.geom_type == "MultiPolygon" else [area]
+    if len(pieces) > MANY_PIECES:
+        pieces = [piece for piece in pieces if piece.area * 111.3 ** 2 * math.cos(math.radians(piece.centroid.y)) >= SMALLEST_PIECE_SQUARE_KILOMETRES]
+    for tolerance in (OUTLINE_TOLERANCE_DEGREES, 2 * OUTLINE_TOLERANCE_DEGREES):
+        simplified = [piece.simplify(tolerance) for piece in pieces]
+        outline = [[[round(x, 4), round(y, 4)] for x, y in ring.coords[:-1]] for piece in simplified for polygon in (piece.geoms if piece.geom_type == "MultiPolygon" else [piece])
+                   for ring in (polygon.exterior, *polygon.interiors) if len(ring.coords) > 3]
+        if sum(map(len, outline)) <= MOST_OUTLINE_POINTS:
+            break
+    return area, outline
 
 
 def main():
@@ -68,7 +96,7 @@ def main():
 
     countries, links = {}, []
     for country in arguments:
-        settings, folder = country_settings(country), os.path.join(REPOSITORY, "data", country)
+        settings, folder = country_settings(country), folder_of(country)
         header, _ = read_container(f"{folder}/built/stations.bin")
         files = {"stations": {"count": header["station_count"], "file": publish(f"{folder}/built/stations.bin", f"{country}-stations")},
                  "footpaths": {"file": publish(f"{folder}/tiles/footpaths.bin", f"{country}-footpaths")}, "days": {}, "tiles": {}}
@@ -81,9 +109,7 @@ def main():
         for group, described in tiles["groups"].items():
             files["tiles"][group] = {"tiles": described["tiles"], "access_entries": described["access_entries"], "parts": [
                 {"tiles": part["tiles"], "access_entries": part["access_entries"], "file": publish(f"{folder}/tiles/{part['file']}", f"{country}-{part['file'].removesuffix('.bin')}")} for part in described["parts"]]}
-        area = shapely.geometry.shape(json.load(open(f"{folder}/work/land.geojson"))["geometry"]).simplify(OUTLINE_TOLERANCE_DEGREES)
-        polygons = list(area.geoms) if area.geom_type == "MultiPolygon" else [area]
-        outline = [[[round(x, 4), round(y, 4)] for x, y in ring.coords[:-1]] for polygon in polygons for ring in (polygon.exterior, *polygon.interiors) if len(ring.coords) > 3]
+        area, outline = outline_of(folder)
         countries[country] = {"name": settings["name"], "version": version_of(files), "time_zone": settings["time_zone"], "search_code": settings["search_code"],
                               "bounds": [round(value, 3) for value in area.bounds], "outline": outline, "residents": tiles["counts"]["residents"],
                               "timetable": settings["timetable"], "residents_source": RESIDENTS_SOURCE, "notes": settings["notes"], **files}
@@ -93,7 +119,7 @@ def main():
             link_folder = f"{folder}/link-{neighbour}"
             if not os.path.isdir(link_folder):
                 # each link lies with one of its two countries; countries.json names it at both
-                if neighbour == "germany" or not os.path.isdir(f"{REPOSITORY}/data/{neighbour}/link-{country}"):
+                if neighbour == "germany" or not os.path.isdir(f"{folder_of(neighbour)}/link-{country}"):
                     print(f"NOTE: no link between {neighbour} and {country}; they are joined only through others, if at all")
                 continue
             built_for = json.load(open(f"{link_folder}/built-for.json"))
@@ -125,7 +151,7 @@ def main():
             sys.exit(f"STOPPED: {folder} was built for other German files than the ones being packaged.")
         check_days(folder, {country: value for country, value in built_for.items() if country in countries})
         for source in (source for source in described["sources"] if isinstance(source, list)):      # a link (two countries) or a smaller group
-            start = f"{REPOSITORY}/data/{source[1]}/link-{source[0]}/link" if len(source) == 2 else f"{group_folders[tuple(source)]}group" if tuple(source) in group_folders else ""
+            start = f"{folder_of(source[1])}/link-{source[0]}/link" if len(source) == 2 else f"{group_folders[tuple(source)]}group" if tuple(source) in group_folders else ""
             if not start or any(content_hash(f"{start}-{kind}.bin") != built_for["-".join(source)]["days"][kind] for kind in KINDS):
                 sys.exit(f"STOPPED: {folder} was built for another {'link' if len(source) == 2 else 'group'} of {', '.join(source)} than the one being packaged.")
         days = {kind: {**publish(f"{folder}group-{kind}.bin", f"group-{name}-{kind}"), "trips": read_container(f"{folder}group-{kind}.bin")[0]["trip_count"]} for kind in KINDS}

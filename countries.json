@@ -91,6 +91,230 @@
     "Travel times are calculated from Rejseplan's published departure and arrival times, which are used unchanged.",
     "“D-Ticket only” counts regional trains from Germany as far as Tønder, and nothing else in Denmark."
    ]
+  },
+  "ireland": {
+   "name": "Ireland and Northern Ireland",
+   "outline_relation": 62273,
+   "time_zone": "Europe/Dublin",
+   "search_code": "ie",
+   "days": {
+    "weekday": "20270107",
+    "friday": "20270108",
+    "saturday": "20270102",
+    "sunday": "20270103"
+   },
+   "platforms_metres": 200,
+   "train_platforms_metres": 400,
+   "ticket_rule": "nowhere",
+   "links": [
+    "great-britain",
+    "france",
+    "spain"
+   ],
+   "walking_paths_url": "https://download.openstreetmap.fr/extracts/europe/ireland-latest.osm.pbf",
+   "timetable": {
+    "url": "https://www.transportforireland.ie/transitData/Data/GTFS_All.zip",
+    "publisher": "National Transport Authority (Transport for Ireland); Northern Ireland: Translink",
+    "licence": "CC BY 4.0; Northern Ireland also Open Government Licence v3.0",
+    "licence_url": "https://creativecommons.org/licenses/by/4.0/"
+   },
+   "notes": [
+    "Travel times are calculated from the departure and arrival times published by the National Transport Authority and Translink, which are used unchanged.",
+    "The trains of Northern Ireland are missing (no timetable valid in January 2027 was published), except those between Belfast and Dublin. Travel times there are upper limits.",
+    "“D-Ticket only” counts nothing in Ireland and Northern Ireland."
+   ],
+   "platform_counts": {
+    "Connolly": 7,
+    "Dublin Heuston": 9,
+    "Cork (Kent)": 6,
+    "Grand Canal Dock": 3,
+    "Dun Laoghaire (Mallin)": 3,
+    "Bray (Daly)": 3,
+    "Tara Street": 2,
+    "Dublin Pearse": 2,
+    "Lansdowne Road": 2,
+    "Blackrock": 2
+   }
+  },
+  "finland": {
+   "name": "Finland",
+   "outline_relation": 54224,
+   "time_zone": "Europe/Helsinki",
+   "search_code": "fi",
+   "days": {
+    "weekday": "20270107",
+    "friday": "20270108",
+    "saturday": "20270102",
+    "sunday": "20270103"
+   },
+   "platforms_metres": 200,
+   "train_platforms_metres": 400,
+   "timetable": {
+    "url": "https://mobility.mobility-database.fintraffic.fi/fi",
+    "publisher": "Fintraffic",
+    "licence": "CC BY 4.0",
+    "licence_url": "https://creativecommons.org/licenses/by/4.0/"
+   },
+   "walking_paths_url": "https://download.openstreetmap.fr/extracts/europe/finland-latest.osm.pbf",
+   "ticket_rule": "nowhere",
+   "links": [
+    "sweden",
+    "norway",
+    "russia",
+    "estonia",
+    "germany"
+   ],
+   "notes": [
+    "Timetables: Fintraffic, CC BY 4.0, converted and cut to four sample days.",
+    "“D-Ticket only” counts nothing in Finland."
+   ]
+  },
+  "estonia": {
+   "name": "Estonia",
+   "outline_relation": 79510,
+   "time_zone": "Europe/Tallinn",
+   "search_code": "ee",
+   "days": {
+    "weekday": "20270107",
+    "friday": "20270108",
+    "saturday": "20270102",
+    "sunday": "20270103"
+   },
+   "platforms_metres": 200,
+   "train_platforms_metres": 400,
+   "timetable": {
+    "url": "https://www.agri.ee/regionaalareng-uhistransport/uhistransport-ja-reisimine/uhistranspordiregistri-avaandmed",
+    "publisher": "Regionaal- ja Põllumajandusministeerium (Estonian Ministry of Regional Affairs and Agriculture)",
+    "licence": "open data, free for everyone to use (no licence named)",
+    "licence_url": "https://www.agri.ee/regionaalareng-uhistransport/uhistransport-ja-reisimine/uhistranspordiregistri-avaandmed"
+   },
+   "walking_paths_url": "https://ftp5.gwdg.de/pub/misc/openstreetmap/download.geofabrik.de/europe-latest.osm.pbf",
+   "ticket_rule": "nowhere",
+   "links": [
+    "latvia",
+    "russia",
+    "finland",
+    "sweden"
+   ],
+   "notes": [
+    "Some small ferries in Estonia are not in the timetable data. Times to those islands can be shorter in reality.",
+    "“D-Ticket only” counts nothing in Estonia."
+   ]
+  },
+  "latvia": {
+   "name": "Latvia",
+   "outline_relation": 72594,
+   "time_zone": "Europe/Riga",
+   "search_code": "lv",
+   "days": {
+    "weekday": "20270107",
+    "friday": "20270108",
+    "saturday": "20270102",
+    "sunday": "20270103"
+   },
+   "platforms_metres": 200,
+   "train_platforms_metres": 400,
+   "timetable": {
+    "url": "https://data.gov.lv/dati/lv/dataset/atd-gtfs",
+    "publisher": "Autotransporta direkcija, Rīgas satiksme and Pasažieru vilciens (Vivi)",
+    "licence": "CC0 1.0",
+    "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+   },
+   "walking_paths_url": "https://ftp5.gwdg.de/pub/misc/openstreetmap/download.geofabrik.de/europe-latest.osm.pbf",
+   "ticket_rule": "nowhere",
+   "links": [
+    "estonia",
+    "lithuania",
+    "russia",
+    "belarus",
+    "germany",
+    "sweden"
+   ],
+   "notes": [
+    "City buses and trams of Daugavpils, Liepāja, Rēzekne, Jelgava, Jūrmala, Jēkabpils, Valmiera and Ventspils are missing: their timetables may not be passed on yet. Times there can be shorter in reality.",
+    "“D-Ticket only” counts nothing in Latvia."
+   ]
+  },
+  "sweden": {
+   "name": "Sweden",
+   "outline_relation": 52822,
+   "time_zone": "Europe/Stockholm",
+   "search_code": "se",
+   "days": {
+    "weekday": "20270114/20270107",
+    "friday": "20270115/20270108",
+    "saturday": "20270102",
+    "sunday": "20270103"
+   },
+   "platforms_metres": 200,
+   "train_platforms_metres": 400,
+   "timetable": {
+    "url": "https://www.trafiklab.se/api/gtfs-datasets/gtfs-sverige-2/",
+    "publisher": "Samtrafiken / Trafiklab (GTFS Sverige 2)",
+    "licence": "CC0 1.0",
+    "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+   },
+   "walking_paths_url": "https://download.openstreetmap.fr/extracts/europe/sweden-latest.osm.pbf",
+   "ticket_rule": "nowhere",
+   "links": [
+    "germany",
+    "denmark",
+    "norway",
+    "finland",
+    "poland",
+    "estonia",
+    "latvia",
+    "lithuania"
+   ],
+   "notes": [
+    "“D-Ticket only” counts nothing in Sweden.",
+    "Some Swedish buses and taxis in the timetable run only when booked beforehand.",
+    "Changes in Sweden take as long as the timetable itself says for each station, at most an hour."
+   ]
+  },
+  "norway": {
+   "name": "Norway",
+   "outline_relation": 2978650,
+   "outline_box": "57,3,72,32",
+   "time_zone": "Europe/Oslo",
+   "search_code": "no",
+   "days": {
+    "weekday": "20270107",
+    "friday": "20270108",
+    "saturday": "20270109/20270102",
+    "sunday": "20270103"
+   },
+   "platforms_metres": 0,
+   "train_platforms_metres": 0,
+   "timetable": {
+    "url": "https://developer.entur.org/stops-and-timetable-data",
+    "publisher": "Entur AS",
+    "licence": "NLOD 2.0",
+    "licence_url": "https://data.norge.no/nlod/no/2.0"
+   },
+   "walking_paths_url": "https://download.openstreetmap.fr/extracts/europe/norway-latest.osm.pbf",
+   "ticket_rule": "nowhere",
+   "links": [
+    "sweden",
+    "finland",
+    "denmark",
+    "germany"
+   ],
+   "notes": [
+    "Inneholder data under Norsk lisens for offentlige data (NLOD) tilgjengeliggjort av Entur AS. The data was changed: double trips are left out and travel times are calculated from it.",
+    "Svalbard and Jan Mayen are left out.",
+    "“D-Ticket only” counts nothing in Norway."
+   ],
+   "walking_options": "--island-component-nodes 10",
+   "ferry_ports_abroad": [
+    "59.9101,10.7103",
+    "59.9032,10.7431",
+    "59.1285,10.2230",
+    "59.0415,10.0460",
+    "58.1437,7.9870",
+    "58.9210,5.5825",
+    "60.3990,5.3130"
+   ]
   }
  }
 }

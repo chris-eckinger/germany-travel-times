@@ -4,7 +4,7 @@
 // What is asked of each country stands in COUNTRIES below. site_check.js tests the page with Germany alone.
 const fs = require("node:fs");
 const path = require("node:path");
-const { spawn } = require("node:child_process");
+const { execFileSync } = require("node:child_process");
 const { chromium } = require("playwright");
 
 const siteFolder = process.env.SITE_FOLDER || path.resolve(__dirname, "..", "..", "site"), { address, serve } = require("./serve.js");
@@ -20,6 +20,13 @@ const COUNTRIES = {
   denmark: { name: "Denmark", main: [54.9360, 8.8640, "Tønder"], near: [54.7897, 8.8340, "Niebüll"], minutes: [30, 120], inside: [55.6727, 12.5646, "København H"], search: "Tønder", coveredWithTicket: true,
     // Bornholm is reached by a ferry from Ystad in Sweden, and the Danish timetable has no train to Ystad
     unreachable: { name: "Bornholm", south: 54.9, west: 14.5, north: 55.4, east: 15.3 } },
+  // Countries without a link: nothing goes there from Germany. minutes: main to inside; the page's values of main are compared with the native program's.
+  ireland: { name: "Ireland and Northern Ireland", apart: true, main: [53.3466, -6.2930, "Dublin Heuston"], near: [49.7567, 6.6518, "Trier Hbf"], inside: [51.9018, -8.4582, "Cork Kent"], minutes: [170, 300], search: "Dublin" },
+  finland: { name: "Finland", apart: true, main: [60.1719, 24.9414, "Helsinki"], near: [49.7567, 6.6518, "Trier Hbf"], inside: [61.4983, 23.7736, "Tampere"], minutes: [110, 210], search: "Helsinki" },
+  estonia: { name: "Estonia", apart: true, main: [59.4400, 24.7370, "Tallinn"], near: [49.7567, 6.6518, "Trier Hbf"], inside: [58.3737, 26.7070, "Tartu"], minutes: [130, 330], search: "Tallinn" },
+  latvia: { name: "Latvia", apart: true, main: [56.9470, 24.1200, "Rīga"], near: [49.7567, 6.6518, "Trier Hbf"], inside: [55.8720, 26.5270, "Daugavpils"], minutes: [190, 450], search: "Riga" },
+  sweden: { name: "Sweden", apart: true, main: [59.3303, 18.0586, "Stockholm C"], near: [49.7567, 6.6518, "Trier Hbf"], inside: [59.8580, 17.6460, "Uppsala C"], minutes: [45, 200], search: "Stockholm" },
+  norway: { name: "Norway", apart: true, main: [59.9110, 10.7530, "Oslo S"], near: [49.7567, 6.6518, "Trier Hbf"], inside: [59.7400, 10.2040, "Drammen"], minutes: [40, 180], search: "Oslo" },
 };
 const country = process.argv[2], facts = COUNTRIES[country], onlySize = process.argv[3];
 if (!facts) { console.error("which country?"); process.exit(1); }
@@ -33,7 +40,9 @@ const selectAndAdd = (page, [latitude, longitude, name]) => page.evaluate(([at, 
   const box = await (await page.$("#map")).boundingBox();
   await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
   await page.waitForSelector("#selectionCard:not([hidden])", { timeout: 10000 });
+  const before = await page.evaluate(() => germanyTravelTimes.state.places.length);
   await page.click("#addPlaceButton");
+  await page.waitForFunction((count) => germanyTravelTimes.state.places.length > count, before, { timeout: 60000 });      // a country with large tiles gets its small ones first
   return name;
 });
 const valueAt = (page, [latitude, longitude]) => page.evaluate(([at, along]) => germanyTravelTimes.valueOfTile(germanyTravelTimes.tileAt(at, along)), [latitude, longitude]);
@@ -46,7 +55,7 @@ async function runSize(size, browser) {
   page.on("dialog", (dialog) => dialog.accept());
   page.on("request", (request) => requested.push(new URL(request.url()).pathname));
   await context.route("https://photon.komoot.io/**", (route) => route.fulfill({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify({ type: "FeatureCollection", features: [
-    { type: "Feature", geometry: { type: "Point", coordinates: [facts.main[1], facts.main[0]] }, properties: { name: facts.main[2], countrycode: { luxembourg: "LU", netherlands: "NL", denmark: "DK" }[country] } }] }) }));
+    { type: "Feature", geometry: { type: "Point", coordinates: [facts.main[1], facts.main[0]] }, properties: { name: facts.main[2], countrycode: { luxembourg: "LU", netherlands: "NL", denmark: "DK", ireland: "IE", finland: "FI", estonia: "EE", latvia: "LV", sweden: "SE", norway: "NO" }[country] } }] }) }));
   const openPanel = async () => { if (size === "phone" && await page.evaluate(() => document.getElementById("panel").classList.contains("collapsed"))) { await page.tap("#panelHeader"); await page.waitForTimeout(300); } };
   const closePanel = async () => { if (size === "phone" && !(await page.evaluate(() => document.getElementById("panel").classList.contains("collapsed")))) { await page.tap("#panelHeader"); await page.waitForTimeout(300); } };
   const restart = async (action) => { await Promise.all([page.waitForNavigation({ timeout: 60000 }), action()]); await ready(page); };
@@ -74,15 +83,16 @@ async function runSize(size, browser) {
   let slower = 0, faster = 0, farthest = 0;
   for (let tile = 0; tile < germanTiles; tile++) { const before = alone[tile] < 0 ? 1e9 : alone[tile], now = joined[tile] < 0 ? 1e9 : joined[tile]; if (now > before + 0.01) { slower++; farthest = Math.max(farthest, now - before); } else if (now < before - 0.01) faster++; }
   // Germany's own feed counts inside Germany, also in joined trips. A tile may only lose the minutes that are evened out where the feeds change over.
-  check("with the country Germany's tiles get faster or stay as they are", slower < 200 && farthest < 5, `${faster} faster, ${slower} slower, at most ${farthest.toFixed(1)} min`);
+  check(facts.apart ? "Germany's values stay as they are" : "with the country Germany's tiles get faster or stay as they are", facts.apart ? !slower && !faster : slower < 200 && farthest < 5, `${faster} faster, ${slower} slower, at most ${farthest.toFixed(1)} min`);
   const [without, known, abroadCount] = await page.evaluate((box) => {
     const { tiles } = germanyTravelTimes, values = germanyTravelTimes.allValues(); let without = 0, known = 0;
     for (let tile = tiles.homeCount; tile < tiles.count; tile++) if (values[tile] !== values[tile]) { const latitude = tiles.latitudeE7[tile] / 1e7, longitude = tiles.longitudeE7[tile] / 1e7; if (box && latitude > box.south && latitude < box.north && longitude > box.west && longitude < box.east) known++; else without++; }
     return [without, known, tiles.count - tiles.homeCount];
   }, facts.unreachable);
-  check("the country's tiles have travel times", without < abroadCount / 100, `${without} of ${abroadCount} without a connection${facts.unreachable ? `, and ${known} on ${facts.unreachable.name}` : ""}`);
+  if (facts.apart) check("the country's tiles are shown as without a connection, and the page says why", without === abroadCount && (await text(page, "#countriesNote")).includes("not connected with the other countries yet"), `${without} of ${abroadCount}; ${await text(page, "#countriesNote")}`);
+  else check("the country's tiles have travel times", without < abroadCount / 100, `${without} of ${abroadCount} without a connection${facts.unreachable ? `, and ${known} on ${facts.unreachable.name}` : ""}`);
   const there = await valueAt(page, facts.main), inside = await valueAt(page, facts.inside);
-  check(`${facts.near[2]} to ${facts.main[2]} is plausible`, there > facts.minutes[0] && there < facts.minutes[1], `${there && there.toFixed(1)} min; ${facts.inside[2]} ${inside && inside.toFixed(1)} min`);
+  if (!facts.apart) check(`${facts.near[2]} to ${facts.main[2]} is plausible`, there > facts.minutes[0] && there < facts.minutes[1], `${there && there.toFixed(1)} min; ${facts.inside[2]} ${inside && inside.toFixed(1)} min`);
   const outerText = await page.evaluate(() => document.getElementById("aboutText").textContent + document.getElementById("creditsText").textContent + document.querySelector(".maplibregl-ctrl-attrib").textContent);
   const credit = await page.evaluate((key) => germanyTravelTimes.countryIndex().countries[key].timetable.publisher, country);
   check("the country's sources are credited in the text and on the map", outerText.split(credit).length >= 3 && outerText.split("Kontur Population").length >= 3);
@@ -98,15 +108,17 @@ async function runSize(size, browser) {
   await closePanel(); await page.click("#selectionClose").catch(() => {});
   await selectAndAdd(page, facts.main); await complete(page);
   const back = await valueAt(page, facts.near);
-  check("a place abroad counts together with the German one", Number.isFinite(back) && await page.evaluate(() => germanyTravelTimes.countedPlaces() === 2));
+  check("a place abroad counts together with the German one", (facts.apart || Number.isFinite(back)) && await page.evaluate(() => germanyTravelTimes.countedPlaces() === 2));
   await page.evaluate(([at, along]) => { germanyTravelTimes.calculations.watched.tile = germanyTravelTimes.tileAt(at, along); }, facts.main);   // a phone holds one single result: the tile's hours are noted as each comes in
   await openPanel(); await page.click("#ticketSwitch button[data-value=deutschlandticket]"); await complete(page);
-  const ticket = await page.evaluate(([at, along]) => germanyTravelTimes.hourlyMinutes(0, germanyTravelTimes.tileAt(at, along)), facts.main);
+  if (facts.apart) check("the page says that nothing connects the two places", (await text(page, "#placesHint")).includes("Nothing connects these places"), await text(page, "#placesHint"));
+  if (facts.apart) check("D-Ticket only shows the country without an error", await page.evaluate(() => germanyTravelTimes.isComplete()));
+  const ticket = facts.apart ? [] : await page.evaluate(([at, along]) => germanyTravelTimes.hourlyMinutes(0, germanyTravelTimes.tileAt(at, along)), facts.main);
   const mean = ticket.reduce((sum, minutes) => sum + minutes, 0) / 24;
-  check("D-Ticket only counts the covered way across the border", facts.coveredWithTicket ? mean < facts.minutes[1] * 2.5 : mean > facts.minutes[1], mean.toFixed(1) + " min on average over the hours");
+  if (!facts.apart) check("D-Ticket only counts the covered way across the border", facts.coveredWithTicket ? mean < facts.minutes[1] * 2.5 : mean > facts.minutes[1], mean.toFixed(1) + " min on average over the hours");
   // Within about 15 km of the covered station every tile has a value: abroad the walk to a covered station counts however far it is.
   const around = await page.evaluate(([at, along]) => { const { tiles } = germanyTravelTimes; let count = 0, without = 0; for (let tile = tiles.homeCount; tile < tiles.count; tile++) if (Math.hypot(tiles.latitudeE7[tile] / 1e7 - at, (tiles.longitudeE7[tile] / 1e7 - along) * 0.6) < 0.13) { count++; const value = germanyTravelTimes.valueOfTile(tile); if (value !== value) without++; } return [count, without]; }, facts.main);
-  check("D-Ticket only reaches the tiles around a covered station on foot", around[0] > 100 && around[1] < around[0] / 100, `${around[1]} of ${around[0]} without a value`);
+  if (!facts.apart) check("D-Ticket only reaches the tiles around a covered station on foot", around[0] > 100 && around[1] < around[0] / 100, `${around[1]} of ${around[0]} without a value`);
   await page.click("#ticketSwitch button[data-value=all]"); await complete(page);
 
   // --- a second visit ---
@@ -122,6 +134,26 @@ async function runSize(size, browser) {
   check("Germany alone shows its own values again", again.length === alone.length && again.every((value, tile) => (value < 0) === (alone[tile] < 0) && Math.abs(value - alone[tile]) < 1.6 + 0.012 * alone[tile]));
   await openPanel(); await restart(() => page.click("#awayButton"));
   check("switched on again: both places are back", await page.evaluate(() => germanyTravelTimes.state.places.length === 2 && Boolean(germanyTravelTimes.countries())));
+
+  // --- a place in a country that stands alone, compared with the native program ---
+  if (facts.apart && size === "laptop") {
+    await page.goto("about:blank");
+    const context = await browser.newContext(SIZES[size]), only = await context.newPage(); only.on("pageerror", (error) => errors.push(error.message));
+    await context.addInitScript(([place, key]) => { if (location.protocol === "about:") return; localStorage.setItem("germany-travel-times-v1", JSON.stringify({ places: [{ identifierText: "", name: place[2], weight: 1, point: [Math.round(place[0] * 1e7), Math.round(place[1] * 1e7)] }] })); localStorage.setItem("germany-travel-times-v1-countries", JSON.stringify([key])); }, [facts.main, country]);
+    await only.goto(address); await ready(only); await complete(only);
+    const own = await valueAt(only, facts.inside), germany = await only.evaluate(() => { const values = germanyTravelTimes.allValues(); let count = 0; for (let tile = 0; tile < germanyTravelTimes.tiles.homeCount; tile++) if (values[tile] === values[tile]) count++; return count; });
+    check(`${facts.main[2]} to ${facts.inside[2]} is plausible, and no tile of Germany is reached`, own > facts.minutes[0] && own < facts.minutes[1] && germany === 0, `${own && own.toFixed(1)} min, ${germany} German tiles`);
+    await only.screenshot({ path: path.join(__dirname, "screenshots", `${country}-alone-${size}.png`) });
+    const output = path.join(require("node:os").tmpdir(), `country-native-${process.pid}.bin`);
+    execFileSync("python3", ["-I", path.resolve(__dirname, "..", "country_native.py"), country, String(facts.main[0]), String(facts.main[1]), output]);
+    const native = fs.readFileSync(output), count = native.readUInt32LE(0); fs.rmSync(output);
+    const minutesOf = new Map(); for (let tile = 0; tile < count; tile++) minutesOf.set(native.readUInt32LE(8 + 8 * tile) + "," + native.readUInt32LE(4 + 8 * tile), 4 + 8 * count + 48 * tile);
+    const shown = await only.evaluate(() => { const { tiles } = germanyTravelTimes, all = []; for (let tile = tiles.homeCount; tile < tiles.count; tile++) all.push([tiles.high[tile], tiles.low[tile], ...(germanyTravelTimes.hourlyMinutes(0, tile) || [])].join()); return all; });
+    let same = 0, different = 0, missing = 0;
+    for (const line of shown) { const [high, low, ...hours] = line.split(",").map(Number), at = minutesOf.get(high + "," + low); if (at === undefined || hours.length !== 24) missing++; else if (hours.every((minutes, hour) => minutes === native.readUInt16LE(at + 2 * hour))) same++; else different++; }
+    check("all 24 hourly values of every tile are those of the native program", same > 1000 && !different && !missing, `${same} tiles the same, ${different} different, ${missing} missing`);
+    await context.close(); await page.goto(address); await ready(page);
+  }
 
   // --- a link with the country, and a ready-made list ---
   const linked = await browser.newContext(SIZES[size]), other = await linked.newPage();
