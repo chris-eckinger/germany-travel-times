@@ -2,7 +2,6 @@
 // them when the map is zoomed out. Tiles are sorted by their H3 id, so the tiles inside one coarser hexagon lie next to
 // each other, and a tile is found by its id with a binary search.
 import { fetchDataFile, readContainerDirectory, unpackStream, unpackStreamInto } from "./data.js";
-import { loadPackedTiles } from "./packed_tiles.js";
 import { settings } from "./settings.js";
 import { ofFeed, stationOfLink, tileCountOf } from "./countries.js";
 
@@ -62,20 +61,10 @@ async function unpackPart(file, into, first, more) {
     return offsets[count];
   };
 }
-// A country's tiles come packed (packed_tiles.js; the residents with them) or, until its files are written anew, as containers.
-const isPacked = (group) => group.form === "packed", packedHome = ({ tiles }) => ({ tiles: tiles.count, parts: tiles.parts });
 // Work that runs side by side and is taken up in order: a failure counts when its turn comes, and is no stray error before that.
 const inOrder = (promises) => { for (const promise of promises) promise.catch(() => {}); return promises; };
 async function loadCoarseTiles(manifest, reportProgress) {
   const count = manifest.tiles.count, entryCount = manifest.tiles.access_entries;
-  if (isPacked(manifest.tiles)) {
-    let done = 0;
-    const tiles = await loadPackedTiles(packedHome(manifest), null, () => reportProgress(++done / (manifest.tiles.parts.length + 1)));
-    Object.assign(tiles, { resolution: TILE_RESOLUTION, resolutions: [TILE_RESOLUTION] });
-    reportProgress(1);
-    tiles.levels = buildLevels(tiles);
-    return tiles;
-  }
   const tiles = { count, resolution: TILE_RESOLUTION, resolutions: [TILE_RESOLUTION], high: new Uint32Array(count), low: new Uint32Array(count),
     latitudeE7: new Int32Array(count), longitudeE7: new Int32Array(count), population: null,
     accessOffsets: new Uint32Array(count + 1), accessStations: new Int32Array(entryCount), accessSeconds: new Uint16Array(entryCount) };
@@ -101,7 +90,6 @@ async function loadCoarseTiles(manifest, reportProgress) {
 
 // The parts of one group, read into one set of arrays. Each part carries its tiles' residents.
 async function loadFinerGroup(group, reportProgress) {
-  if (isPacked(group)) return loadPackedTiles(group, null, reportProgress);
   const count = group.tiles, entryCount = group.access_entries;
   const source = { count, high: new Uint32Array(count), low: new Uint32Array(count), latitudeE7: new Int32Array(count), longitudeE7: new Int32Array(count), population: new Uint32Array(count),
     accessOffsets: new Uint32Array(count + 1), accessStations: new Int32Array(entryCount), accessSeconds: new Uint16Array(entryCount), keep: null };
@@ -141,40 +129,22 @@ function mergeInTreeOrder(sources) {
   merged.accessOffsets[count] = entries;
   return merged;
 }
-// Marks the large tiles that their small ones replace, so that the merge leaves them out. Seven children stand in a row, so every seventh names a parent.
-function leaveOutSplit(large, small) {
-  large.keep = new Uint8Array(large.count).fill(1);
-  for (let child = 0; child < small.count; child += 7) {
-    const parent = findIdentifier(large, ...parentIdentifier(small.high[child], small.low[child], TILE_RESOLUTION));
-    if (parent < 0) throw new Error("The fine tiles do not fit the coarse tiles");
-    large.keep[parent] = 0;
-  }
-}
-// The ids of all large and of all small tiles of a country, in the order of its files, from its mixed tiles.
-function groupsOfMixed(tiles) {
-  const large = { high: [], low: [] }, small = { high: [], low: [] }, add = (group, high, low) => { group.high.push(high); group.low.push(low); };
-  for (let tile = 0, child = 0; tile < tiles.count; tile++) {
-    const high = tiles.high[tile], low = tiles.low[tile];
-    if (!tiles.isFine[tile]) { add(large, high, low); continue; }
-    if (child++ % 7 === 0) add(large, ...parentIdentifier(high, low, TILE_RESOLUTION));
-    add(small, high, low);
-  }
-  large.count = large.high.length; small.count = small.high.length;
-  return { split: small, coarse: large };
-}
 async function loadMixedTiles(manifest, reportProgress) {
   const described = manifest.finer_tiles, tileSet = "mixed";
   if (!described) throw new Error("This site has no fine tiles");
   const partCount = described.groups.split.parts.length + manifest.tiles.parts.length + 2;
   let done = 0;
   const step = () => reportProgress(Math.min(0.99, ++done / partCount));
-  let tiles;
-  if (isPacked(manifest.tiles)) tiles = await loadPackedTiles(packedHome(manifest), described.groups.split, step);
-  else {
-    const [split, today] = await Promise.all([loadFinerGroup(described.groups.split, step), loadCoarseTiles(manifest, (fraction) => { if (fraction < 1) step(); })]);
-    leaveOutSplit(today, split);
-    tiles = mergeInTreeOrder([split, today]);
+  // The children first, then the coarse tiles without those whose children they are (seven in a row, so every seventh names a parent).
+  const [split, today] = await Promise.all([loadFinerGroup(described.groups.split, step), loadCoarseTiles(manifest, (fraction) => { if (fraction < 1) step(); })]);
+  today.keep = new Uint8Array(today.count).fill(1);
+  for (let child = 0; child < split.count; child += 7) {
+    const [high, low] = parentIdentifier(split.high[child], split.low[child], TILE_RESOLUTION), parent = findIdentifier(today.levels[0], high, low);
+    if (parent < 0) throw new Error("The fine tiles do not fit the coarse tiles");
+    today.keep[parent] = 0;
   }
+  const sources = [split, today];
+  const tiles = mergeInTreeOrder(sources);
   tiles.resolution = described.resolution; tiles.resolutions = tileSet === "mixed" ? [described.resolution, TILE_RESOLUTION] : [described.resolution]; tiles.tileSet = tileSet;
   if (tileSet === "mixed") {
     // Which tiles are fine, and the tile numbers in the order of their ids for finding a tile by its id: the resolution
@@ -230,12 +200,14 @@ async function joinTiles(home, countries, canonical, reportProgress, pieces) {
     const { part } = piece;
     if (!part) return;
     let tiles;
-    if (part.isFine && isPacked(part.tiles.coarse)) {
-      tiles = await loadPackedTiles(part.tiles.coarse, part.tiles.split, step);
-      if (setsOf(part).length) piece.groups = groupsOfMixed(tiles);
-    } else if (part.isFine) {
+    if (part.isFine) {
       const [split, coarse] = await Promise.all([loadFinerGroup(part.tiles.split, step), loadFinerGroup(part.tiles.coarse, step)]);
-      leaveOutSplit(coarse, split);
+      coarse.keep = new Uint8Array(coarse.count).fill(1);
+      for (let child = 0; child < split.count; child += 7) {
+        const parent = findIdentifier(coarse, ...parentIdentifier(split.high[child], split.low[child], TILE_RESOLUTION));
+        if (parent < 0) throw new Error("The fine tiles do not fit the coarse tiles");
+        coarse.keep[parent] = 0;
+      }
       tiles = mergeInTreeOrder([split, coarse]);
       if (setsOf(part).length) piece.groups = { split, coarse };
     } else tiles = await loadFinerGroup(part.tiles.coarse, step);

@@ -62,8 +62,8 @@ export const settings = {
   largestCanvasSide: 2048,                           // pixels of the picture the hexagons are painted on
   firstView: { centre: [10.4, 51.2], zoom: 5.3 },
   germanyBounds: [[5.5, 47.0], [15.5, 55.3]],
-  // Trial "everywhere": all countries in view at the start (west, south, east, north), and the farthest the map zooms out.
-  everywhereBounds: [[-24.6, 34.5], [34.7, 71.2]], everywhereLeastZoom: 1,
+  // All countries in view at the start (west, south, east, north), and the farthest the map zooms out.
+  boundsOfAllCountries: [[-24.6, 34.5], [34.7, 71.2]], leastZoom: 1,
   selectionZoom: 12.5, zoomAfterAdding: 9,           // the second: after a searched place is added
   // Travel times.
   walkingKilometresPerHour: 4.8,
@@ -168,10 +168,7 @@ export const TICKET_MODES = [{ key: "all", label: "All connections" }, { key: "d
 // key is the part of the address (&strength=80), default the option that is the page's own setting. The code the trial
 // changes asks trialChoice(key). restarts: true for one that the page has to start again for.
 // look: what to look for, one short sentence.
-export const TRIALS = [
-  { key: "everywhere", label: "All countries", options: [{ key: "off", label: "As now" }, { key: "on", label: "Always on" }], default: "off", restarts: true,
-    look: "Every country is on the map from the start, without choosing. The page starts again for it; the fast loading is still being built." },
-];
+export const TRIALS = [];
 export const ACROSS_PLACES = [{ key: "average", label: "On average" }, { key: "longest", label: "Longest trip" }];
 export const DIRECTIONS = [{ key: "from", label: "← from the places" }, { key: "to", label: "→ to the places" }];
 

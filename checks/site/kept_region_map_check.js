@@ -31,7 +31,7 @@ const BERLIN = [52.525, 13.369], HAMBURG = [53.553, 10.006];
       await until(() => map.state.failure || map.state.isDone && map.isComplete(), 170); const seconds = (performance.now() - started) / 1000;
       const pieces = []; let chunks = 0; for (const [region, held] of [...map.chunks].sort((one, other) => one[0] - other[0])) for (const name of ["a", "b", "c"]) if (held[name]) for (const job of jobs) { const minutes = held[name].minutes.get(job.key); if (minutes) { chunks++; pieces.push(new TextEncoder().encode(region + name + job.key), minutes); } }
       const digest = [...new Uint8Array(await crypto.subtle.digest("SHA-256", await new Blob(pieces).arrayBuffer()))].slice(0, 8).join("-");
-      const usageNow = () => Promise.race([map.usageOfKept(), pause(2000).then(() => ({ count: 0, bytes: 0 }))]); let usage = await usageNow(); const searched = map.state.searchSeconds.length;
+      const usageNow = () => Promise.race([map.usageOfKept(), pause(2000).then(() => ({ count: 0, bytes: 0 }))]); await until(() => map.state.failure || !map.searchesLeft(), 60); let usage = await usageNow(); const searched = map.state.searchSeconds.length;   // the view is complete before the farthest regions are searched
       if (act === "wait until kept") for (const end = performance.now() + 60000; usage.count < places.length && performance.now() < end; usage = await usageNow()) await pause(100);
       if (act === "clear while searching") { await pause(isPhone ? 15000 : 6000); usage = await map.usageOfKept(); }
       let cleared = null; if (act === "clear at the end") { cleared = await map.clearKept(); usage = await map.usageOfKept(); }

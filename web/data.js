@@ -121,8 +121,7 @@ export const loadManifest = () => downloadJson("manifest.json");
 
 // Every data file named in the manifest, as paths relative to the site.
 export function dataFilesOf(manifest) {
-  const files = [manifest.engine.file, manifest.stations.file.file, manifest.footpaths.file.file];
-  if (manifest.tiles.population.file) files.push(manifest.tiles.population.file.file);              // packed tiles hold the residents themselves
+  const files = [manifest.engine.file, manifest.stations.file.file, manifest.footpaths.file.file, manifest.tiles.population.file.file];
   for (const day of Object.values(manifest.days)) files.push(day.file.file);
   for (const part of manifest.tiles.parts) files.push(part.file.file);
   for (const part of manifest.finer_tiles.groups.split.parts) files.push(part.file.file);
@@ -192,10 +191,16 @@ export async function unpackStreamInto(container, name, write) {
     const { done, value } = await reader.read();
     if (done) break;
     if (position + value.length > expectedBytes) throw new Error("The stream " + name + " is longer than announced");
-    write(value, position); position += value.length;
+    const { length } = value; write(value, position); position += length; release(value);    // write must copy what it wants to keep
   }
   if (position !== expectedBytes) throw new Error("The stream " + name + " is shorter than announced");
   return expectedBytes;
+}
+
+// Gives the memory of arrays back at once. Otherwise they wait until the browser cleans up, which on a computer with much memory it
+// puts off for hundreds of megabytes. Only for arrays that nothing uses any more; older browsers leave them to the clean-up.
+export function release(...arrays) {
+  for (const array of arrays) if (array && array.byteLength && array.buffer.transfer) try { array.buffer.transfer(0); } catch (error) { /* memory of an engine cannot be handed on */ }
 }
 
 // Unpacks one stream into a new array of its number type.

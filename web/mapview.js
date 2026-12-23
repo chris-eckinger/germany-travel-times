@@ -34,7 +34,8 @@ export function createMapView(container, handlers) {
   hexagonCanvas.width = hexagonCanvas.height = 2;
   let hexagonCorners = [[0, 1], [1, 1], [1, 0], [0, 0]];
   const markers = [];
-  let overviewData = null, overviewFilter = null;                    // trial "everywhere": the rough outlines of the countries
+  let stamped = new Uint32Array(0);                                  // room for the numbers of the tiles in a picture, used again
+  let overviewData = null, overviewFilter = null;                    // the rough outlines of the countries
   let markerPlaces = [], badgesOnPointing = false, pictureOpacity = settings.hexagonOpacity;
 
   // The countries as grey shapes, under the tiles: pale while a country is still to come, in the grey of the tiles once it is there.
@@ -141,11 +142,12 @@ export function createMapView(container, handlers) {
       const inks = colourList.map((colour) => { if (!colour) return 0;                // 0: tiles of this colour are left out
         const parts = colour.startsWith("#") ? [1, 3, 5].map((at) => parseInt(colour.slice(at, at + 2), 16)) : colour.match(/\d+/g).map(Number); return (0xFF000000 | (parts[2] << 16) | (parts[1] << 8) | parts[0]) >>> 0; });
       const westE7 = box.west * 1e7, eastE7 = box.east * 1e7, acrossE7 = acrossFactor / 1e7, middleE7 = (westE7 + eastE7) / 2, middleHeight = (top + bottom) / 2;
-      const found = [], nearestOfKind = [-1, -1, -1], distanceOfKind = [Infinity, Infinity, Infinity];
+      if (stamped.length < heights.length) stamped = new Uint32Array(Math.ceil(heights.length * 1.25));
+      let foundCount = 0; const nearestOfKind = [-1, -1, -1], distanceOfKind = [Infinity, Infinity, Infinity];
       for (let tile = 0; tile < heights.length; tile++) {
         const longitude = longitudesE7[tile], tileHeight = heights[tile];
         if (longitude < westE7 || longitude > eastE7 || tileHeight < bottom || tileHeight > top) continue;
-        found.push(tile);
+        stamped[foundCount++] = tile;
         const distance = Math.abs(longitude - middleE7) * acrossE7 + Math.abs(tileHeight - middleHeight) * downFactor;
         const kind = kinds ? kinds[tile] : 0;
         if (distance < distanceOfKind[kind]) { distanceOfKind[kind] = distance; nearestOfKind[kind] = tile; }
@@ -171,9 +173,10 @@ export function createMapView(container, handlers) {
         if (!rows.length) rows.push(0, 0, 1);
         return rows;
       });
-      const under = kinds && isMiddleOfSeven && rowsOfKind[0] ? found.filter((tile) => kinds[tile] && isMiddleOfSeven(tile)) : [];
+      const found = stamped.subarray(0, foundCount), under = kinds && isMiddleOfSeven && rowsOfKind[0] ? found.filter((tile) => kinds[tile] && isMiddleOfSeven(tile)) : [];
       for (const [tilesNow, isUnder] of [[under, true], [found, false]]) {
-        for (const tile of tilesNow) {
+        for (let number = 0; number < tilesNow.length; number++) {
+          const tile = tilesNow[number];
           const rows = rowsOfKind[kinds && !isUnder ? kinds[tile] : 0], middleAcross = Math.round((longitudesE7[tile] - westE7) * acrossE7), middleDown = Math.round((top - heights[tile]) * downFactor), ink = inks[colourNumbers[tile]];
           if (!ink) continue;
           for (let part = 0; part < rows.length; part += 3) {
