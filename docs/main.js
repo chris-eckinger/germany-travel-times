@@ -1,17 +1,17 @@
 // The page: places, switches, dayparts, search, and the wiring between the map, the calculations and the colours.
-import { settings, KINDS_OF_DAY, DIRECTIONS, TICKET_MODES, TRIALS } from "./settings.js?v=72fdff349a";
-import { DOWNLOAD_FAILED, downloadJson, downloadReadyMade, fetchDataFile, loadManifest, onTrickling, removeOutdatedDataFiles } from "./data.js?v=72fdff349a";
-import { loadCountryIndex, countryFilesOf, countryAt, loadOutlinesAt, describeCountries, loadCanonicalStations, partOfTile, areApart, countriesApart, withCountriesBetween, withoutCountry, expectedMegabytes } from "./countries.js?v=72fdff349a";
-import { readCountryChoice, keepCountryChoice, keepForNextStart, markCountriesBusy } from "./countrychoice.js?v=72fdff349a";
-import { loadTiles, addCountryTiles, refineCountryTiles, parentIdentifier, tileAt, tileAtAsInMixedSet, outlineOf, cornersOf, parentCornersOf, tilesInBox, tileHeights, tileIdentifierText, tileOfIdentifierText } from "./tiles.js?v=72fdff349a";
-import { hourShares, minutesOfTile, createAccumulator, colourOf, colourNumbersOf, COLOUR_LIST as ALL_COLOURS, FIELD_ENDS, COLOUR_RANGES, minutesText, NO_CONNECTION_COLOUR } from "./combine.js?v=72fdff349a";
-import { asLargeTiles, smallTilesOf } from "./refine.js?v=72fdff349a";
-import { createCalculations, isPhoneDevice } from "./calculations.js?v=72fdff349a";
-import { openResultStore, dataVersionOf, shortHash, listKeyOf } from "./storage.js?v=72fdff349a";
-import { decodeSums } from "./compact.js?v=72fdff349a";
-import { decodeListFile, isListFile } from "./listfile.js?v=72fdff349a";
-import { createMapView, CREDITS } from "./mapview.js?v=72fdff349a";
-import { search, loadStations } from "./search.js?v=72fdff349a";
+import { settings, KINDS_OF_DAY, DIRECTIONS, TICKET_MODES, TRIALS } from "./settings.js?v=07e4f6147a";
+import { DOWNLOAD_FAILED, downloadJson, downloadReadyMade, fetchDataFile, loadManifest, onTrickling, removeOutdatedDataFiles } from "./data.js?v=07e4f6147a";
+import { loadCountryIndex, countryFilesOf, countryAt, loadOutlinesAt, describeCountries, loadCanonicalStations, partOfTile, areApart, countriesApart, withCountriesBetween, withoutCountry, expectedMegabytes } from "./countries.js?v=07e4f6147a";
+import { readCountryChoice, keepCountryChoice, keepForNextStart, markCountriesBusy } from "./countrychoice.js?v=07e4f6147a";
+import { loadTiles, addCountryTiles, refineCountryTiles, parentIdentifier, tileAt, tileAtAsInMixedSet, outlineOf, cornersOf, parentCornersOf, tilesInBox, tileHeights, tileIdentifierText, tileOfIdentifierText } from "./tiles.js?v=07e4f6147a";
+import { hourShares, minutesOfTile, createAccumulator, colourOf, colourNumbersOf, COLOUR_LIST as ALL_COLOURS, FIELD_ENDS, COLOUR_RANGES, minutesText, NO_CONNECTION_COLOUR } from "./combine.js?v=07e4f6147a";
+import { asLargeTiles, smallTilesOf } from "./refine.js?v=07e4f6147a";
+import { createCalculations, isPhoneDevice } from "./calculations.js?v=07e4f6147a";
+import { openResultStore, dataVersionOf, shortHash, listKeyOf } from "./storage.js?v=07e4f6147a";
+import { decodeSums } from "./compact.js?v=07e4f6147a";
+import { decodeListFile, isListFile } from "./listfile.js?v=07e4f6147a";
+import { createMapView, CREDITS } from "./mapview.js?v=07e4f6147a";
+import { search, loadStations } from "./search.js?v=07e4f6147a";
 
 const element = (identifier) => document.getElementById(identifier);
 const DEFAULT_DAYPARTS = [
@@ -151,8 +151,9 @@ function placesAhead() {
 // quietly: nothing in view has changed (a preview of the rest of the map has come in), so the map is not painted again now.
 function showValues(quietly) {
   shares = hourShares(state.dayparts, state.activeDaypart);
-  countedJobs = calculations ? wantedJobs().filter((job) => accumulator.weightOf(calculations.keyOf(job)) > 0) : [];
-  const ahead = heldBack ? null : placesAhead();
+  const waitsForFile = homePreviewIsComing();
+  countedJobs = calculations && !waitsForFile ? wantedJobs().filter((job) => accumulator.weightOf(calculations.keyOf(job)) > 0) : [];
+  const ahead = heldBack || waitsForFile ? null : placesAhead();
   const preview = homePreviewShown();
   if (preview) countedJobs = wantedJobs();
   const showAs = preview ? "ready-made for Germany|" + homePreview.signature + "|" + homePreview.sharesText : shares && (countedJobs.length || ahead) ? accumulator.version + "|" + shares.join(",") + (ahead ? "|" + ahead.keys : "") : "";
@@ -315,10 +316,14 @@ async function loadHomePreview(target, signature) {
   const loading = homePreview;
   try {
     const bytes = await downloadReadyMade(file.file), into = createAccumulator(tiles.homeCount);
-    if (await takeOverCompact(bytes, target, into) && homePreview === loading) { loading.values = into.values(counted); showValues(); renderStatus(); }
-  } catch (error) { /* not reachable: the page waits for its own calculation */ }
+    if (await takeOverCompact(bytes, target, into)) loading.values = into.values(counted); else loading.hasFailed = true;
+  } catch (error) { loading.hasFailed = true; /* not reachable: the page waits for its own calculation */ }
+  if (homePreview === loading) { showValues(); renderStatus(); }
 }
-const homePreviewShown = () => Boolean(homePreview && homePreview.values && !heldBack && shares && homePreview.sharesText === shares.join(",") && homePreview.signature === signatureOf([...targetOfPlaces()].map(([key, entry]) => [key, entry.weight])) && sumsSignature() !== homePreview.signature);
+const homePreviewFits = () => Boolean(homePreview && !heldBack && shares && homePreview.sharesText === shares.join(",") && homePreview.signature === signatureOf([...targetOfPlaces()].map(([key, entry]) => [key, entry.weight])) && sumsSignature() !== homePreview.signature);
+const homePreviewShown = () => Boolean(homePreview && homePreview.values) && homePreviewFits();
+// Until the file is there nothing is shown: the first few places of a list would give a picture that the file's values replace at once.
+const homePreviewIsComing = () => Boolean(homePreview && !homePreview.values && !homePreview.hasFailed) && homePreviewFits();
 
 // Brings the hourly sums in line with the places, their weights and the results at hand, asks for the calculations
 // that are still needed, then shows the values. Only the places that changed are read or calculated.
@@ -513,7 +518,7 @@ function drawHexagons(evenIfUnmoved, whileMoving) {
       numbers = Uint8Array.from(tileColours); kinds = tiles.isFine.slice(); colours = [...COLOUR_LIST, ""];
       for (const tile of refinement.small) if (isFirstOfSeven(tile)) kinds[tile] = 0; else numbers[tile] = COLOUR_LIST.length;
     }
-    count = mapView.paintStamps(box, tiles.longitudeE7, tileHeights(tiles), numbers, colours, (tile) => (waitsForValues && waitsForValues[tile] ? parentCornersOf(tiles, tile) : cornersOf(tiles.levels[0], tile)), kinds);
+    count = mapView.paintStamps(box, tiles.longitudeE7, tileHeights(tiles), numbers, colours, (tile) => (waitsForValues && waitsForValues[tile] ? parentCornersOf(tiles, tile) : cornersOf(tiles.levels[0], tile)), kinds, isFirstOfSeven);
   }
   else {
     const found = tilesInBox(tiles, box.west, box.south, box.east, box.north), lists = COLOUR_LIST.map(() => []), groups = new Map();
