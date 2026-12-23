@@ -10,6 +10,8 @@ const check = (size, what, isGood, detail = "") => { if (!isGood) failed++; cons
 async function run(browser, size) {
   const page = await (await browser.newContext({ ...SIZES[size], deviceScaleFactor: pictures ? 2 : 1 })).newPage(), errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
+  // Germany alone, as on a device that names no memory and has no mouse: quick, and the comparison is the same.
+  await page.addInitScript(() => { Object.defineProperty(Navigator.prototype, "deviceMemory", { get: () => undefined, configurable: true }); const ask = window.matchMedia.bind(window); window.matchMedia = (question) => ask(question === "(pointer: fine)" ? "not all" : question); });
   await page.addInitScript((places) => { const key = "germany-travel-times-v1"; if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify({ places: places.map(([name, latitude, longitude]) => ({ identifierText: "", name, weight: 1, point: [Math.round(latitude * 1e7), Math.round(longitude * 1e7)] })), direction: "from", prepareViews: false })); }, PLACES);
   const settled = async () => { await page.waitForFunction(() => window.germanyTravelTimes && window.germanyTravelTimes.allValues() && /^\d+ places · /.test(document.getElementById("statusLine").textContent), null, { timeout: 90000 }); await page.waitForTimeout(800); };
   const tap = async ([latitude, longitude]) => {
