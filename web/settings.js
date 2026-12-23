@@ -80,10 +80,11 @@ export const settings = {
   // less (navigator.deviceMemory, in GB; not every browser reports it), and for so many days after the device closed
   // the page while it worked with the mixed tiles.
   coarseTilesUpToGigabytes: 2, coarseTilesKeptDays: 30,
-  // Before a country is switched on, the page says so when the choice would probably take more memory than this. Measured in
-  // Chromium (TECHNICAL-NOTES 14.3): Germany alone 1.8 GB at its peak, and 0.85 GB more for every million large tiles abroad.
-  // The two limits are chosen, not measured. A computer whose browser reports more than 8 GB is not asked.
-  germanyMegabytes: 1850, megabytesPerMillionTilesAbroad: 850, countriesUpToMegabytes: 3000, countriesUpToMegabytesOnPhones: 2600,
+  // Before a country is switched on, the page says so when the choice would probably take more memory than this. Measured on
+  // 23 Dec 2026 in WebKit for Linux at phone size: Germany alone 1.6 to 1.7 GB at its peak, with Denmark and Sweden (0.89 million
+  // large tiles) 2.2 GB; Chromium stays below. The limits are chosen, not measured. iPhones are said to close a page at 1.5 to
+  // 2 GB; they report no memory, so a phone without that figure has a limit of its own. A computer that reports more than 8 GB is not asked.
+  germanyMegabytes: 1650, megabytesPerMillionTilesAbroad: 600, countriesUpToMegabytes: 3000, countriesUpToMegabytesOnPhones: 2600, countriesUpToMegabytesOnPhonesWithoutMemoryFigure: 1900,
   // A list is calculated starting with the place nearest the weighted middle of its places (false: in list order).
   centralPlaceFirst: true,
   // Memory.
@@ -117,6 +118,7 @@ export const settings = {
   // without an entry is reached by its own name in small letters with hyphens (esn-east). Keep old names: links are passed on.
   listLinkNames: { "esn-germany": "ESN Germany: all sections", "esn-south-west": "ESN South-West (SWAG)" },
   engineIdleMillisecondsBeforeRelease: 90000,
+  engineIdleMillisecondsBeforeReleaseOnPhones: 1000, // iPhones close a page at about 1.5 to 2 GB; the next place loads the timetable again from the browser's store
   // Calculations side by side, each in an engine of its own with its own timetable (about 0.4 GB each). The device
   // decides how many (engineLimitOf in calculations.js); these are the ceilings.
   enginesSideBySide: 3,                              // at most, on a device that reports 8 GB of memory or more; a fourth gained nothing on 4 cores and was not tried on more

@@ -237,7 +237,7 @@ export function createCalculations(manifest, tiles, store, onChange, countries =
     // An engine without work is released after a pause: the first one late, the extra ones soon.
     for (const [index, engine] of engines.entries()) {
       if (engine.running || !engine.ready || candidates.some((job) => fits(engine, job))) { clearTimeout(engine.idleTimer); engine.idleTimer = null; }
-      else if (!engine.idleTimer) engine.idleTimer = setTimeout(() => { release(engine); describe(); onChange(); }, index === 0 ? settings.engineIdleMillisecondsBeforeRelease : settings.extraEngineIdleMillisecondsBeforeRelease);
+      else if (!engine.idleTimer) engine.idleTimer = setTimeout(() => { release(engine); describe(); onChange(); }, index === 0 ? (isPhone ? settings.engineIdleMillisecondsBeforeReleaseOnPhones : settings.engineIdleMillisecondsBeforeRelease) : settings.extraEngineIdleMillisecondsBeforeRelease);
     }
     describe(); onChange();
   }

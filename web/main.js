@@ -899,7 +899,7 @@ function switchCountries(keys, point, hash, { fromList, goAhead, withoutSets = [
   if (planned && !planned.fitsEngine) { showFinderNote(countryNames(planned.keys) + " together with Germany have more trips a day than this page can hold. Switch another country off first.", true); renderCountries(); return; }
   // Memory: a clear sentence before the start rather than a page that the browser closes.
   const inUse = countries ? countries.keys : [], isMore = Boolean(planned) && planned.keys.some((key) => !inUse.includes(key));
-  const megabytes = isMore ? expectedMegabytes(countryIndex, planned.keys) : 0, limit = isPhoneDevice() ? settings.countriesUpToMegabytesOnPhones : navigator.deviceMemory > 8 ? Infinity : settings.countriesUpToMegabytes;
+  const megabytes = isMore ? expectedMegabytes(countryIndex, planned.keys) : 0, limit = isPhoneDevice() ? (navigator.deviceMemory ? settings.countriesUpToMegabytesOnPhones : settings.countriesUpToMegabytesOnPhonesWithoutMemoryFigure) : navigator.deviceMemory > 8 ? Infinity : settings.countriesUpToMegabytes;
   if (megabytes > limit && !goAhead && !isEverywhere()) {
     renderCountries();
     const text = "Germany with " + countryNames(planned.keys) + " needs about " + (megabytes / 1000).toFixed(1) + " GB of memory. That may be too much for this device, and the browser would then close the page. Better switch another country off first.";
