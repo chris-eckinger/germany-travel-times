@@ -251,16 +251,19 @@ Examples among 60 towns: Emden and Hof; Karlsruhe and Bielefeld; Schwerin and Ke
 **Principle.** Sailors of the Caroline Islands think of the canoe as standing still while the islands move past it (*etak*; known to me from general reading and [catalogue entries](https://doi.org/10.5281/zenodo.6472206), no source read in full). For the redrawn country this means: do not draw one country for everybody, draw it around the one who asks.
 
 **Sources**, found by the session on reading maps (`research/reading-maps/sources-reading.md` there)
-- [Ullah and others 2016](https://doi.org/10.1515/geo-2016-0035), abstract: for questions about time, maps centred on the start beat geographic and schematic ones (Dutch railways). Readers liked visible railway lines best.
+- [Ullah and others 2016](https://doi.org/10.1515/geo-2016-0035), full text: Dutch railways, two tests. In the laboratory (40 people) 27 chose the version with strong railway lines and none the one without lines; for "what can I reach in 20 minutes" the lines were not needed. Online (88 people) maps centred on the start did better overall than geographic and schematic ones. Weak points: most readers knew maps well, 55 of the 88 used the centred map, and no significance is reported.
+- [Moser and others 2023](https://doi.org/10.1007/s42489-023-00151-9), full text: five ways to show Germany's railways 1990 to 2020. The authors, judging themselves and not readers, find coloured time maps easiest to read and redrawn countries hard. So this stays a second view, not a replacement.
 - [Hong and others 2017](https://faculty.washington.edu/aragon/pubs/DistCart_PacificVis2017.pdf), parts: less effort and faster than an ordinary map, equally right (40 people, city trips by car).
 
 ![Berlin and Göttingen in the middle](living-navigation/around-you.jpg)
 
-**Trial page:** `living-navigation/around-you.html`, one file of 1.5 MB that opens without a server. Twelve towns to start from, real average daytime times to every inhabited cell of about 5 km². "Play" moves the country from the map to the rings. 4 to 5 ms per picture on this computer; laptop and phone window, no real phone.
+**Trial page:** `living-navigation/around-you.html`, one file of 1.5 MB that opens without a server. Twelve towns to start from, real average daytime times to every inhabited cell of about 5 km². "Play" moves the country from the map to the rings. 3 to 6 ms per picture on this computer; laptop and phone window, no real phone.
 
 **Compared with idea 7.** Nothing is fitted, so nothing is 26 minutes off (times are stored in steps of 5 minutes). It is easier to read, because distance from the middle is the travel time. One sees how central Göttingen is and how far out Trier.
 
-**Where it breaks down.** One start only: for several places there is no such picture, and meeting places are goal 1. Neighbours can fly apart, shapes are lost, and names are needed to find anything. No railway lines are drawn yet, which readers liked most in the Dutch study.
+**Where it breaks down.** One start only: for several places there is no such picture, and meeting places are goal 1. Neighbours can fly apart, shapes are lost, and names are needed to find anything.
+
+**Long-distance trains drawn in** (after reading the Dutch study in full). Taken from the page's own timetable: stops served one after the other by at least six trains a day that the Deutschlandticket does not cover. Trains that skip stops get no line of their own, which leaves 241 of 292 pieces. The lines show why the country has spikes: places near them move in, the gaps between them move out. Cost: under 4 KB before compression and up to 1 ms per picture. In the dense south-west of the Berlin picture they are crowded, so they can be switched off. My own impression only; no reader has tried it.
 
 ## A long closure in the timetable
 
@@ -290,7 +293,9 @@ Searched on 23 December 2026 for all 21 countries and regions on the live page: 
 
 ### What follows
 
-`prep/check_closures.py` cannot see it: it compares a date with what is usual in the same feed, and here the whole feed lies inside the closure. For a meeting next month the map is right. For the choice of a home it shows a state that ends in a year. At least the page should say so.
+`prep/check_closures.py` cannot see it: it compares a date with what is usual in the same feed, and here the whole feed lies inside the closure. For a meeting next month the map is right. For the choice of a home it shows a state that ends in a year.
+
+**Decided by the owner on 23 December 2026:** no sentence about closures on the page. The search in other countries has stopped; the table stays as a note. **For whoever reads or builds the ranking:** Berlin's connections to the west (Hannover, Wolfsburg, Köln) get better from mid-December 2027, so Berlin and places near it probably rank lower in this data than they will then (not calculated).
 
 ## Squared average beside "short and fair"
 
@@ -344,4 +349,10 @@ Europe PMC (about 60 searches in titles and abstracts, each once for the most ci
 | Newcomers, passengers | abstracts and titles | How people travel shapes what they know of a city ([2009](https://doi.org/10.1177/0042098009351186), title). Led to the dropped "surprisingly near" |
 | Felt against calculated access | abstracts | People feel differences less than the figures show them ([Netherlands 2023](https://doi.org/10.1016/j.jtrangeo.2023.103555)). A warning for the ranking: fine differences in a score mean little |
 | Pacific sailors | titles | idea 11 |
-| Still open | | full texts |
+| Full texts, second half of the reading | read in full | [Ullah 2016](https://doi.org/10.1515/geo-2016-0035) and [Moser 2023](https://doi.org/10.1007/s42489-023-00151-9): idea 11. [Pot 2023](https://doi.org/10.1016/j.jtrangeo.2023.103555) (main text): the felt gap between town and country is 62 % smaller than it would be if people lived anywhere at random, because those who mind less, or have a car, live there. More choice helps less and less. So one ranking cannot fit everybody. [Baumann and Mallot 2023](https://doi.org/10.1371/journal.pcbi.1011748): a bent flat map explains how people take short cuts as well as a network without a map does; supports redrawing a country at all, no new method. [L'Hostis 2017](https://doi.org/10.4000/belgeo.19584): counts cities one can visit in a day with 6 hours there, between 5 and 23 h; the same thought as idea 9, proposed in 1970 already |
+| Full texts, the last six (read by a helper, not by me) | done as far as reachable | [Swarms, flies and locusts 2021](https://doi.org/10.1073/pnas.2102157118): animals split a choice between many goals into choices between two. [Meat ants 2025](https://doi.org/10.1093/beheco/araf062): badly placed nests never catch up; six nests watched closely. [Pot 2021](https://doi.org/10.1016/j.jtrangeo.2021.103090): a framework without data; a sixth choice probably adds less than a second. That matters for scores that count choices; ours average travel times. [Mondschein 2009](https://doi.org/10.1177/0042098009351186), a 2007 manuscript: car passengers misjudge distances most (13 people). [Bonn 2024](https://doi.org/10.1007/s42489-024-00167-9): one map of the difference between two networks, not tried with readers. **None gives a new idea.** |
+| Not read | | Only the abstract was reachable: [Johnson and Redish 2007](https://doi.org/10.1523/jneurosci.3761-07.2007). Not tried: [navigators 2023](https://doi.org/10.1016/j.tics.2023.09.004), [etak](https://doi.org/10.5281/zenodo.6472206) |
+
+**State on 23 December 2026: this field is read out for our purpose.** The full texts improved idea 11 (railway lines) and gave nothing else new.
+
+**Next field, proposed:** how ambulances, fire brigades and warehouses choose their sites. They have planned for decades for the case that the nearest unit is busy or a road is closed. Our meeting places are chosen for the usual travel time only. Question to test first: how much later does a group arrive if everyone just misses the best connection, and does another place lose much less for a few minutes more?
