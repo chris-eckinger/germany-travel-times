@@ -1,0 +1,59 @@
+stations of germany within 500 m of one of finland: 2; of finland: 9
+
+== weekday: trips touching the common stations: germany 6, finland 690
+  matched trips by line (germany, finland): trips, fewest shared stops, most stops of the shorter trip not shared, largest difference in seconds
+  seams put together: 0
+  inside the other country and unknown to its own feed, dropped: 0
+  dropped, because the country's own feed does not know them: 0
+  kept, though the other feed does not know them (the trip crosses the border): 0
+
+== friday: trips touching the common stations: germany 6, finland 708
+  matched trips by line (germany, finland): trips, fewest shared stops, most stops of the shorter trip not shared, largest difference in seconds
+  seams put together: 0
+  inside the other country and unknown to its own feed, dropped: 0
+  dropped, because the country's own feed does not know them: 0
+  kept, though the other feed does not know them (the trip crosses the border): 0
+
+== saturday: trips touching the common stations: germany 6, finland 745
+  matched trips by line (germany, finland): trips, fewest shared stops, most stops of the shorter trip not shared, largest difference in seconds
+  seams put together: 0
+  inside the other country and unknown to its own feed, dropped: 0
+  dropped, because the country's own feed does not know them: 0
+  kept, though the other feed does not know them (the trip crosses the border): 0
+
+== sunday: trips touching the common stations: germany 6, finland 694
+  matched trips by line (germany, finland): trips, fewest shared stops, most stops of the shorter trip not shared, largest difference in seconds
+  seams put together: 0
+  inside the other country and unknown to its own feed, dropped: 0
+  dropped, because the country's own feed does not know them: 0
+  kept, though the other feed does not know them (the trip crosses the border): 0
+
+seconds between the two halves at a seam: 
+
+the same station in both countries: 0
+
+stops without a partner, inside the other country or in one without a file, with stops of the other file near them: 2
+
+== weekday: stays although the other file has it too, because a ride inside its own country would be lost: 0
+
+== friday: stays although the other file has it too, because a ride inside its own country would be lost: 0
+
+== saturday: stays although the other file has it too, because a ride inside its own country would be lost: 0
+
+== sunday: stays although the other file has it too, because a ride inside its own country would be lost: 0
+
+== weekday: trips per border section, both directions (germany's feed, finland's feed, joined)
+== weekday: doubtful, 0
+== weekday: 0 joined trips with 0 hops take the place of 0 trips of germany and 0 of finland; 0 hops not covered; places where the joined trip changes station 0; 784 bytes
+
+== friday: trips per border section, both directions (germany's feed, finland's feed, joined)
+== friday: doubtful, 0
+== friday: 0 joined trips with 0 hops take the place of 0 trips of germany and 0 of finland; 0 hops not covered; places where the joined trip changes station 0; 784 bytes
+
+== saturday: trips per border section, both directions (germany's feed, finland's feed, joined)
+== saturday: doubtful, 0
+== saturday: 0 joined trips with 0 hops take the place of 0 trips of germany and 0 of finland; 0 hops not covered; places where the joined trip changes station 0; 784 bytes
+
+== sunday: trips per border section, both directions (germany's feed, finland's feed, joined)
+== sunday: doubtful, 0
+== sunday: 0 joined trips with 0 hops take the place of 0 trips of germany and 0 of finland; 0 hops not covered; places where the joined trip changes station 0; 784 bytes
