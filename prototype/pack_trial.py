@@ -62,6 +62,11 @@ if text.count('"tiles.wasm"') != 1: sys.exit("regionmap.js has changed: tiles.wa
 for name in ("manifest.json", "countries.json", "regions.json"): shutil.copyfile(site / name, target / name)
 for key in sets: shutil.copyfile(site / f"regions-set-{key}.json", target / f"regions-set-{key}.json")
 shutil.copytree(regions, target / folder)
+# The trial "minutes on the map": its files fit one state of the tiles only. After new tiles they are made anew (build_summits.mjs on claude/ideas-astro-physics), and mark.txt with them.
+summits = here / "summits"
+if (summits / "mark.txt").read_text().strip() == index["mark"]:
+    for name in ("s.bin", "summits.json", *(f"s-set-{key}.bin" for key in sets)): shutil.copyfile(summits / name, target / folder / name)
+else: sys.exit("prototype/summits was made for other tiles: make it anew, or take the trial \"summits\" out of settings.js and this step out of here")
 
 # The data files the page can ask for: stations, outlines and links (names, search, borders), and the timetables cut into regions.
 wanted = set()
