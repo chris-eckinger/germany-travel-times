@@ -517,7 +517,7 @@ function renderLists() {
 async function renderStoredNote() {
   const usage = await regionMap.usageOfKept().catch(() => null);
   element("storedText").textContent = !usage ? "This browser keeps no results between visits (its storage is switched off or not available)."
-    : usage.count ? "Kept in this browser for your next visit: the search of " + usage.count + (usage.count === 1 ? " place, " : " places, ") + Math.max(1, Math.round(usage.bytes / 1e6)) + " MB. They never leave this device." : "Finished searches are kept in this browser for your next visit; none is kept yet.";
+    : usage.count ? "Kept in this browser for your next visit: " + [[usage.count - usage.lists, "place"], [usage.lists, "long list"]].filter(([number]) => number).map(([number, what]) => number + " " + what + (number === 1 ? "" : "s")).join(" and ") + ", " + Math.max(1, Math.round(usage.bytes / 1e6)) + " MB. They never leave this device." : "Finished searches are kept in this browser for your next visit; none is kept yet.";
   element("storedDelete").hidden = !(usage && usage.count);
 }
 // ---------------------------------------------------------------------------------------------------------------------
