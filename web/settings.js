@@ -150,13 +150,20 @@ export const TICKET_MODES = [{ key: "all", label: "All connections" }, { key: "d
 //   { key: "strength", label: "Tile strength", options: [{ key: "68", label: "68%" }, { key: "80", label: "80%" }], default: "68" }
 // key is the part of the address (&strength=80), default the option that is the page's own setting. The code the trial
 // changes asks trialChoice(key). restarts: true for one that the page has to start again for.
+// look: what to look for, one short sentence. What a trial needs before it shows anything stands in trialNeeds (main.js).
 export const TRIALS = [
-  { key: "everywhere", label: "Countries", options: [{ key: "off", label: "As now" }, { key: "on", label: "All, always on" }], default: "off", restarts: true },
-  { key: "panel", label: "Panel on phones", options: [{ key: "high", label: "As now" }, { key: "low", label: "Lower, switches first" }], default: "high", restarts: true },
-  { key: "card", label: "Tile card", options: [{ key: "average", label: "As now" }, { key: "dayparts", label: "With parts of the day" }], default: "average" },
-  { key: "add", label: "Search results", options: [{ key: "card", label: "As now" }, { key: "direct", label: "Add with one tap" }], default: "card" },
-  { key: "night", label: "Night hours", options: [{ key: "counts", label: "As now, in Overall" }, { key: "apart", label: "Apart" }], default: "counts", restarts: true },
-  { key: "several", label: "Several places", options: [{ key: "average", label: "As now" }, { key: "each", label: "Each one's time, longest trip" }], default: "average", restarts: true },
+  { key: "everywhere", label: "All countries", options: [{ key: "off", label: "As now" }, { key: "on", label: "Always on" }], default: "off", restarts: true,
+    look: "Every country is on the map from the start, without choosing. The page starts again for it; the fast loading is still being built." },
+  { key: "panel", label: "Panel on phones", options: [{ key: "high", label: "As now" }, { key: "low", label: "Lower" }], default: "high",
+    look: "The open panel leaves half of the map in view, and the switches come first." },
+  { key: "card", label: "Parts of the day", options: [{ key: "average", label: "As now" }, { key: "dayparts", label: "In the card" }], default: "average",
+    look: "The card of a tile gives its time in the morning, by day, in the evening and at night." },
+  { key: "add", label: "Search results", options: [{ key: "card", label: "As now" }, { key: "direct", label: "Add with one tap" }], default: "card",
+    look: "Search for something: the ＋ beside a result makes it a place at once." },
+  { key: "night", label: "Night", options: [{ key: "counts", label: "As now" }, { key: "apart", label: "Apart" }], default: "counts",
+    look: "“Overall” leaves out the night; the card gives it in a line of its own." },
+  { key: "several", label: "Several places", options: [{ key: "average", label: "As now" }, { key: "each", label: "Each one’s time" }], default: "average",
+    look: "The card names each place’s time, longest first. “Longest trip” under Show colours the map by whoever travels longest." },
 ];
 export const ACROSS_PLACES = [{ key: "average", label: "On average" }, { key: "longest", label: "Longest trip" }];
 export const DIRECTIONS = [{ key: "from", label: "← from the places" }, { key: "to", label: "→ to the places" }];
