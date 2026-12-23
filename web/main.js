@@ -394,10 +394,10 @@ function refreshValuesSoon() { if (!refreshScheduled) { refreshScheduled = true;
 // gets the small ones while the page runs, and keeps them for the rest of the visit. The picture stays as it is: each small
 // tile shows what the large one had (refine.js), and only when the places have all been calculated for the small tiles do
 // these take their own values, all at once. A place that changes meanwhile counts with the values of the large tiles there too.
-let refinement = null;             // while small tiles wait for their own values: { small: their numbers, sums: over them alone, hasFailed }
+let refinement = null;             // while small tiles wait for their own values: { small: their numbers, isWaiting: per tile, sums: over them alone, hasFailed }
 let refining = false, smallTilesLast = null, keysLast = [], smallTilesTimer = null;
 const countriesThatFailed = new Set();        // whose small tiles could not be loaded: not asked for again and again
-const newRefinement = (small) => ({ small, keys: keysLast, sums: createAccumulator(small.length), hasFailed: false });
+const newRefinement = (small) => { const isWaiting = new Uint8Array(tiles.count); for (const tile of small) isWaiting[tile] = 1; return { small, isWaiting, keys: keysLast, sums: createAccumulator(small.length), hasFailed: false }; };
 const countryWithLargeTilesAt = (tile) => { const part = countriesAreFine() ? partOfTile(countries, tiles.homeCount, tile) : null; return part && !part.isFine && !countriesThatFailed.has(part.key) ? part.key : ""; };
 const until = async (isSo) => { while (!isSo()) await new Promise((resolve) => setTimeout(resolve, 20)); };
 // Resolves to whether these countries have their small tiles now.
@@ -495,7 +495,16 @@ function drawHexagons(evenIfUnmoved, whileMoving) {
   const tileColours = waiting ? waitingColours : filteredTiles(), COLOUR_LIST = waiting ? [settings.notCalculatedYetColour] : shownColours();
   let count;
   // Small tiles are stamped into the picture; larger ones are drawn as hexagons, with outlines when zoomed in far.
-  if (mapView.hexagonPixels(box, tiles.resolution) < settings.narrowestHexagonPixels) count = mapView.paintStamps(box, tiles.longitudeE7, tileHeights(tiles), tileColours, COLOUR_LIST, (tile) => cornersOf(tiles.levels[0], tile), tiles.isFine);
+  // Small tiles without values of their own yet are painted as the large tile they come from, whose middle the first of the seven has.
+  const waitsForValues = refinement && refinement.isWaiting, isFirstOfSeven = (tile) => ((tiles.low[tile] >>> 18) & 7) === 0;
+  if (mapView.hexagonPixels(box, tiles.resolution) < settings.narrowestHexagonPixels) {
+    let numbers = tileColours, kinds = tiles.isFine, colours = COLOUR_LIST;
+    if (waitsForValues) {
+      numbers = Uint8Array.from(tileColours); kinds = tiles.isFine.slice(); colours = [...COLOUR_LIST, ""];
+      for (const tile of refinement.small) if (isFirstOfSeven(tile)) kinds[tile] = 0; else numbers[tile] = COLOUR_LIST.length;
+    }
+    count = mapView.paintStamps(box, tiles.longitudeE7, tileHeights(tiles), numbers, colours, (tile) => (waitsForValues && waitsForValues[tile] ? parentCornersOf(tiles, tile) : cornersOf(tiles.levels[0], tile)), kinds);
+  }
   else {
     const found = tilesInBox(tiles, box.west, box.south, box.east, box.north), lists = COLOUR_LIST.map(() => []), groups = new Map();
     for (const tile of found) if (COLOUR_LIST[tileColours[tile]]) lists[tileColours[tile]].push(cornersOf(tiles.levels[0], tile));
@@ -511,6 +520,7 @@ function drawHexagons(evenIfUnmoved, whileMoving) {
       for (const tile of found) {
         const colour = COLOUR_LIST[tileColours[tile]];
         if (!colour) continue;
+        if (waitsForValues && waitsForValues[tile]) { if (isFirstOfSeven(tile)) { if (!coarse.has(colour)) coarse.set(colour, []); coarse.get(colour).push(parentCornersOf(tiles, tile)); } continue; }
         const layer = tiles.isFine[tile] ? fine : coarse;
         if (!layer.has(colour)) layer.set(colour, []);
         layer.get(colour).push(cornersOf(tiles.levels[0], tile));
@@ -1441,6 +1451,8 @@ async function start() {
     store, allValues: () => tileValues, tilesAhead: () => tilesAheadCount, tilesNotYet: () => (tilesNotYet ? tilesNotYet.reduce((sum, mark) => sum + mark, 0) : 0), tilesInViewFirst,
     countedPlaces: () => countedJobs.length, shares: () => Array.from(shares || []), isCombining: () => combining,
     drawn: () => drawn, map: mapView.map, linkToShownList, tileAtPoint: (latitude, longitude) => tileAt(tiles, latitude, longitude), trialChoice, tileSetOfVisit: () => tileSetOfVisit, lastPaintMilliseconds: () => lastPaintMilliseconds,
+    // names the picture as it is painted: equal texts mean equal pixels
+    pictureMark: () => { const canvas = mapView.hexagonCanvas, pixels = new Uint32Array(canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height).data.buffer); let mark = 7; for (let at = 0; at < pixels.length; at++) mark = Math.imul(mark ^ pixels[at], 16777619); return canvas.width + "x" + canvas.height + ":" + (mark >>> 0); },
     // share of the hexagon picture that is painted (for the checks)
     paintedShare: () => { const canvas = mapView.hexagonCanvas, pixels = canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height).data; let painted = 0, looked = 0; for (let at = 3; at < pixels.length; at += 4 * 97) { looked++; if (pixels[at] > 0) painted++; } return painted / looked; }, backgroundAvailable: () => backgroundAvailable };
   // The list of countries is asked for only now when none is in use, so that it holds nothing up.

@@ -339,8 +339,10 @@ export function tileAtAsInMixedSet(tiles, latitude, longitude) {
   return tileAt(tiles, latitude, longitude);
 }
 // In the mixed tile set: the corners of the tile of today around a fine tile, as cornersOf gives them.
-const parentBoundaries = new Map();
+const parentBoundariesOf = new WeakMap();        // per tiles object, as the numbers of the tiles change with it
 export function parentCornersOf(tiles, tile) {
+  let parentBoundaries = parentBoundariesOf.get(tiles);
+  if (!parentBoundaries) parentBoundariesOf.set(tiles, parentBoundaries = new Map());
   let corners = parentBoundaries.get(tile);
   if (!corners) {
     const [high, low] = parentIdentifier(tiles.high[tile], tiles.low[tile], TILE_RESOLUTION), ring = h3.cellToBoundary([low, high]);

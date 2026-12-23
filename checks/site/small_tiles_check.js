@@ -14,14 +14,14 @@ const clickMiddle = async (page) => { await page.waitForTimeout(700); const box 
 const asked = (page) => page.evaluate(() => globalThis.calculationsAsked);
 const partsOf = (page) => page.evaluate(() => germanyTravelTimes.countries().parts.map((part) => part.key + ":" + (part.isFine ? "small" : "large")).join(" "));
 const tilePoint = ([latitude, longitude]) => [Math.round(latitude * 1e7), Math.round(longitude * 1e7)];
-const withKept = async (browser, places, lists, countries) => {
+const withKept = async (browser, places, lists, countries, more = {}) => {
   const context = await browser.newContext({ viewport: { width: 1366, height: 800 } });
   await context.addInitScript(([kept, keys]) => {
     if (!localStorage.getItem("germany-travel-times-v1")) { localStorage.setItem("germany-travel-times-v1", JSON.stringify(kept)); localStorage.setItem("germany-travel-times-v1-countries", JSON.stringify(keys)); }
     globalThis.calculationsAsked = 0;
     const post = Worker.prototype.postMessage;
     Worker.prototype.postMessage = function (message, ...rest) { if (message && message.type === "calculate") globalThis.calculationsAsked++; return post.call(this, message, ...rest); };
-  }, [{ places, lists }, countries]);
+  }, [{ places, lists, ...more }, countries]);
   return context;
 };
 (async () => {
@@ -41,18 +41,21 @@ const withKept = async (browser, places, lists, countries) => {
     await page.evaluate(([west, south, east, north]) => {
       const points = []; for (let row = 0; row < 12; row++) for (let column = 0; column < 12; column++) points.push([south + (north - south) * row / 11, west + (east - west) * column / 11]);
       globalThis.seen = [];
-      const look = () => { const values = points.map(([latitude, longitude]) => { const tile = germanyTravelTimes.tileAt(latitude, longitude); return tile < 0 ? "outside" : germanyTravelTimes.valueOfTile(tile); }), text = values.join(); if (!seen.length || seen[seen.length - 1].text !== text) seen.push({ text, empty: values.filter((value) => value === null || Number.isNaN(value)).length, count: germanyTravelTimes.tiles.count, at: performance.now() }); globalThis.leastPainted = Math.min(globalThis.leastPainted ?? 1, germanyTravelTimes.paintedShare()); globalThis.looking = requestAnimationFrame(look); };
-      look();
+      const look = () => { const values = points.map(([latitude, longitude]) => { const tile = germanyTravelTimes.tileAt(latitude, longitude); return tile < 0 ? "outside" : germanyTravelTimes.valueOfTile(tile); }), text = values.join(); if (!seen.length || seen[seen.length - 1].text !== text) seen.push({ text, empty: values.filter((value) => value === null || Number.isNaN(value)).length, count: germanyTravelTimes.tiles.count, at: performance.now() }); { const mark = germanyTravelTimes.pictureMark(); if (!globalThis.pictures) globalThis.pictures = []; if (pictures[pictures.length - 1] !== mark) pictures.push(mark); } globalThis.leastPainted = Math.min(globalThis.leastPainted ?? 1, germanyTravelTimes.paintedShare()); globalThis.looking = requestAnimationFrame(look); };
+      globalThis.startLooking = look;
     }, [6.05, 49.55, 6.20, 49.68]);
     await lookAt(page, LUXEMBOURG, 11.5);
     const before = Date.now();
+    await page.evaluate(() => startLooking());
     await page.waitForFunction(() => germanyTravelTimes.countries().parts[0].isFine, null, { timeout: 60000 }); const swapped = (Date.now() - before) / 1000;
     await page.screenshot({ path: path.join(__dirname, "screenshots", "small-tiles-waiting.png") });
     await complete(page); const done = (Date.now() - before) / 1000; await page.waitForTimeout(300);
     await page.screenshot({ path: path.join(__dirname, "screenshots", "small-tiles-done.png") });
-    const seen = await page.evaluate(() => { cancelAnimationFrame(looking); return { steps: globalThis.seen.map(({ text, ...rest }) => rest), leastPainted }; });
+    const seen = await page.evaluate(() => { cancelAnimationFrame(looking); return { steps: globalThis.seen.map(({ text, ...rest }) => rest), leastPainted, pictures }; });
     check("zoomed into Luxembourg: it has its small tiles, the Netherlands keep their large ones", await partsOf(page) === "luxembourg:small netherlands:large", `tiles after ${swapped.toFixed(1)} s, their own values after ${done.toFixed(1)} s, ${countAtFirst.toLocaleString("en")} -> ${(await page.evaluate(() => germanyTravelTimes.tiles.count)).toLocaleString("en")} tiles`);
-    check("the values in view changed once, all together, and were never missing", seen.steps.length === 2 && seen.steps.every((step) => step.empty === seen.steps[0].empty), JSON.stringify(seen.steps));
+    check("the picture changed once: the same to the last pixel until the small tiles have their values", seen.pictures.length === 2 && seen.pictures[0] !== seen.pictures[1], seen.pictures.join(" "));
+    // Two steps at most: at the change of tiles a point near the edge of a large tile can fall into a small one of the neighbour.
+    check("the values in view were never missing and changed together", seen.steps.length <= 3 && seen.steps.every((step) => step.empty === seen.steps[0].empty), JSON.stringify(seen.steps));
     check("the picture was never empty", seen.leastPainted > 0.3, "least painted share " + seen.leastPainted.toFixed(2));
     const askedForSmall = await asked(page) - askedAtFirst;
     check("one calculation for one place", askedForSmall === 1, askedForSmall);
@@ -60,6 +63,8 @@ const withKept = async (browser, places, lists, countries) => {
     check("zooming out and in again calculates nothing", await asked(page) === askedAtFirst + 1);
     const values = await page.evaluate(() => Array.from(germanyTravelTimes.allValues(), (value) => (Number.isNaN(value) ? -1 : value)));
 
+    // One page at a time, for the memory: this one is left while the other is open.
+    await page.waitForFunction(() => germanyTravelTimes.allKept(), null, { timeout: 180000, polling: 250 }); await page.waitForTimeout(1500); await page.goto("about:blank");
     // The reference: a page that has Luxembourg's small tiles from the start, because a list of the visitor's own has a place there
     const other = await withKept(browser, [place(TRIER)], [{ name: "Own", places: [place(LUXEMBOURG), place(TRIER)] }], ["luxembourg", "netherlands"]), reference = await other.newPage();
     await reference.goto(address); await ready(reference); await lookAt(reference, [50.5, 8], 6); await complete(reference);
@@ -70,8 +75,7 @@ const withKept = async (browser, places, lists, countries) => {
     await other.close();
 
     // A reload: what is kept is used, for the large and the small tiles
-    await page.waitForFunction(() => germanyTravelTimes.allKept(), null, { timeout: 180000, polling: 250 }); await page.waitForTimeout(1500);
-    await page.reload(); await ready(page); await lookAt(page, [50.5, 8], 6); await complete(page);
+    await page.goto(address); await ready(page); await lookAt(page, [50.5, 8], 6); await complete(page);
     check("after a reload the large tiles again, from what is kept", await partsOf(page) === "luxembourg:large netherlands:large" && await asked(page) === 0, await asked(page));
     await lookAt(page, LUXEMBOURG, 11.5); await page.waitForFunction(() => germanyTravelTimes.countries().parts[0].isFine, null, { timeout: 60000 }); await complete(page);
     const again = await page.evaluate(() => Array.from(germanyTravelTimes.allValues(), (value) => (Number.isNaN(value) ? -1 : value)));
@@ -83,7 +87,31 @@ const withKept = async (browser, places, lists, countries) => {
     await page.waitForFunction(() => germanyTravelTimes.state.places.length === 2, null, { timeout: 60000 }); await complete(page);
     const added = await page.evaluate(() => { const { places } = germanyTravelTimes.state, { tiles } = germanyTravelTimes; return { size: (tiles.high[places[1].tile] >>> 20) & 15, fits: places.every((one) => one.identifierText === tiles.high[one.tile].toString(16) + tiles.low[one.tile].toString(16).padStart(8, "0")), counted: germanyTravelTimes.countedPlaces() }; });
     check("a place added there is a small tile, and both places count", await partsOf(page) === "luxembourg:small netherlands:small" && added.size === 9 && added.fits && added.counted === 2, JSON.stringify(added));
-    // Another view while a country changes
+
+    await page.goto("about:blank");
+    // What the visitor does while the small tiles wait for their values: another direction, one more place, another weight; and two places from the start
+    const KOBLENZ = [50.3509, 7.5890, "Koblenz Hbf"], two = [place(TRIER), place(KOBLENZ)], own = [{ name: "Own", places: [place(LUXEMBOURG), place(TRIER)] }];
+    const busy = await withKept(browser, two, [], ["luxembourg", "netherlands"]), hurried = await busy.newPage();
+    hurried.on("pageerror", (error) => errors.push(error.message)); hurried.on("dialog", (dialog) => dialog.accept());
+    await hurried.goto(address); await ready(hurried); await lookAt(hurried, [50.5, 8], 6); await complete(hurried); await lookAt(hurried, LUXEMBOURG, 11.5);
+    await hurried.waitForFunction(() => germanyTravelTimes.countries().parts[0].isFine, null, { timeout: 60000, polling: 50 });
+    const wasWaiting = await hurried.evaluate(() => { const waited = germanyTravelTimes.isRefining(); document.querySelector("#directionSwitch button[data-value=to]").click(); return waited; });
+    await hurried.waitForTimeout(1200); await lookAt(hurried, [50.0, 8.2589], 12); await clickMiddle(hurried);
+    await hurried.waitForTimeout(500); await hurried.evaluate(() => { const box = document.querySelectorAll("#placesList input[type=number]")[0]; if (box) { box.value = "3"; box.dispatchEvent(new Event("input")); box.dispatchEvent(new Event("change")); } });
+    await complete(hurried);
+    const state = await hurried.evaluate(() => ({ places: germanyTravelTimes.state.places.map(({ name, weight, tile }) => ({ name, weight, point: [germanyTravelTimes.tiles.latitudeE7[tile], germanyTravelTimes.tiles.longitudeE7[tile]], identifierText: "" })), direction: germanyTravelTimes.state.direction }));
+    const valuesAndPicture = async (from) => {
+      const values = await from.evaluate(() => Array.from(germanyTravelTimes.allValues(), (value) => (Number.isNaN(value) ? -1 : value)));
+      await from.evaluate(() => document.querySelector("#selectionClose").click()); await lookAt(from, [49.7, 6.4], 11.5); await from.waitForTimeout(1500);
+      return { values, picture: await from.evaluate(() => germanyTravelTimes.pictureMark()) };
+    }, largestDifference = (first, second) => { let most = first.length === second.length ? 0 : Infinity; for (let tile = 0; tile < first.length; tile++) most = Math.max(most, Math.abs(first[tile] - second[tile])); return most; };
+    const ofHurried = await valuesAndPicture(hurried); await busy.close();
+    const calm = await withKept(browser, state.places, own, ["luxembourg", "netherlands"], { direction: "to" }), rested = await calm.newPage();
+    await rested.goto(address); await ready(rested); await complete(rested);
+    const ofRested = await valuesAndPicture(rested), most = largestDifference(ofHurried.values, ofRested.values);
+    check("another direction, a third place and a weight while the small tiles waited: the values of a page that starts so", wasWaiting && state.places.length === 3 && state.places[0].weight === 3 && state.direction === "to" && most < 0.01, `was waiting ${wasWaiting}, ${state.places.length} places, first weight ${state.places[0].weight}, largest difference ${most}`);
+    check("and the same picture at the border", ofHurried.picture === ofRested.picture, ofHurried.picture + " " + ofRested.picture);
+    await calm.close();
     check("no script errors", errors.length === 0, errors.join(" | ") || undefined);
   } catch (error) { check("the run", false, error.message); } finally { await browser.close(); server.kill(); }
   console.log(outcomes.every(Boolean) ? `PASSED, ${outcomes.length} checks` : `FAILED, ${outcomes.filter((passed) => !passed).length} of ${outcomes.length}`);
