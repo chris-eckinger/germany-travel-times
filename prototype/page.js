@@ -3,7 +3,7 @@
 import { settings } from "./settings.js";
 import { createMapView, CREDITS, GERMAN_CREDITS } from "./mapview.js";
 import { COLOUR_LIST, colourNumbersOf, createAccumulator, hourShares } from "./combine.js";
-import { downloadJson, fetchDataFile, usualSpeed } from "./data.js";
+import { downloadJson, fetchDataFile, numbersOfSteps, usualSpeed } from "./data.js";
 import { describeCountries, loadCountryIndex } from "./countries.js";
 import { loadRegions } from "./regions.js";
 import { cornersOf, mercatorHeight } from "./tiles.js";
@@ -167,7 +167,7 @@ function receive(message) {
   if (message.type === "minutes") { for (const [name, minutes] of Object.entries(message.parts)) { takeMinutes(chunkOf(message.region, name), message.place, minutes); } if (!isOpen()) { clearTimeout(paintTimer); paintTimer = 0; paint(true); marks.settled.push(performance.now() - movedAt); } else paintSoon(); }
 }
 async function start() {
-  const manifestLoading = downloadJson("manifest.json"), orderLoading = fetchDataFile("regions/stations-map.bin");
+  const manifestLoading = downloadJson("manifest.json"), orderLoading = fetchDataFile("regions/stations-map.bin").then(numbersOfSteps);
   index = await downloadJson("regions/index.json");
   for (const region of index.regions) { const ring = h3.cellToBoundary(region.cell); region.middle = h3.cellToLatLng(region.cell); region.box = [Math.min(...ring.map((one) => one[0])) - 0.1, Math.min(...ring.map((one) => one[1])) - 0.15, Math.max(...ring.map((one) => one[0])) + 0.1, Math.max(...ring.map((one) => one[1])) + 0.15]; }
   for (let number = 0; number < workerCount; number++) {
@@ -185,7 +185,7 @@ async function start() {
   if (!regions) throw new Error("regions.json does not belong to these timetables");
   const search = new Worker("regionsearch.js", { type: "module" }), partLoading = fetchDataFile(regions.partOfStation).then((bytes) => new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream("deflate"))).arrayBuffer());
   search.postMessage({ type: "start", regions, countries: null, tiles: null, ticketMode: "all", tableKinds: [kindOfDay, kindOfDay, kindOfDay], helperCount: Number(asked.get("helpers")) || (isPhone ? 2 : 3), usualSpeed: usualSpeed() });
-  order = new Int32Array(await orderLoading); partOfStation = new Uint8Array(await partLoading);
+  order = await orderLoading; partOfStation = new Uint8Array(await partLoading);
   numberInPart = new Uint16Array(partOfStation.length); const inPart = new Uint32Array(regions.regions.length);
   for (let station = 0; station < partOfStation.length; station++) numberInPart[station] = inPart[partOfStation[station]]++;
   partsOf = index.regions.map(({ firstStation, stations }) => { const parts = new Set(); for (let station = firstStation; station < firstStation + stations; station++) parts.add(partOfStation[order[station]]); return [...parts]; });
