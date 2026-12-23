@@ -34,7 +34,7 @@ Working note, 23 December 2026. `SPEC.md` ranks above it. Nothing here is on the
 | 27 | **Colour script:** the day as four small maps | method (animated film), not worth it around cities | around most cities morning, day and evening look nearly alike; around small towns off the main lines up to half or more of the map changes colour, above all in the evening |
 | 28 | **Subtitles:** does every short message stand long enough to be read? | method (film), check | yes, nothing to change; a rule for new messages |
 | 29 | **The trailer:** the picture a chat shows with the link is the map itself | method (film), picture ready | today it shows only the page icon and words that stand beneath it anyway, cut off where a chat uses a square |
-| 30 | **Forgiving a near miss:** a tap just beside the land counts for the nearest tile | method (games), suggestion, trial built | far out about one tap in three at a town by the water chooses nothing (simulated); with the trial 71 of 72 taps chose a tile instead of 49 |
+| 30 | **Forgiving a near miss:** a tap just beside the land counts for the nearest tile | method (games), taken as a repair | far out about one tap in three at a town by the water chooses nothing (simulated); with the trial 71 of 72 taps chose a tile instead of 49 |
 | 7 | Request queue, smoothing, small fixed-size packing | methods | no gain, or too small |
 
 Measured on the trial page (14 countries) in Chromium at phone size on a shared 4-core computer with a local server. **No real phone.** "Right colour": the same of the page's colour fields as the exact value. "Coarse": one real tile for each cell of about 5 km².
@@ -921,6 +921,12 @@ Of the 12, Konstanz is hit hardest (63% at zoom 7), then the island of Lindau (5
 
 - **Nothing is hidden:** the card names the tile and the map outlines it, as always.
 - **It works together with "the first tap comes closer"** (19): that one leads to a zoom where misses are rare. This one also helps with every later tap, but only the simpler half of the problem: a tap that hits the wrong tile stays wrong.
+
+**Taken as a repair, without a switch** (`near-miss-repair.patch` for `web/` of 1757ce92 with the patches say-loading, namesakes and honest-legend of the branch `claude/ideas-perception`). It goes by what the finger did, not by the kind of device. Checked with `near-miss-check.js`:
+
+- A tap beside a tile opens the same card as a tap on that tile, 48 of 48: before the first place, coloured, grey through the filter, and "more than 24 h" (Outer Hebrides, Lofoten, Åland).
+- Whenever the map moved, nothing was chosen: 18 drags and 12 pinches. An unsteady tap of up to 14 pixels, during which the map stands still, counts as a tap; Chromium decides that itself. Safari and Firefox not tried.
+- To run it: the files of `web/` (without `index.html`) over those of `docs/trial`, beside them links `regions`, `tiles.wasm` and `vendor` to the packed names; `node near-miss-check.js SITE trial/`, last line "ALL AS IT SHOULD BE", about 3 minutes.
 
 **Limits.** The nearest tile need not be the one meant; at Warnemünde it was one with 4 residents beside the estuary. At the border of a country without tiles, a tap just beyond it chooses a tile on this side. A search result or "My location" in the water still says "outside this map"; not changed. Taps are simulated, no people. Both trials switched on together were not tried.
 
