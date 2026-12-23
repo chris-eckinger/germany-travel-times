@@ -71,8 +71,8 @@ Checked on the finished days, against the published ones:
 | | before | after | walks in the files |
 |---|---|---|---|
 | Finland | 351,000 | 34,000 | 6,586,641 |
-| Estonia | 98,000 | 1,900 | 884,394 |
-| Latvia | 332,000 | 6,000 | 1,510,607 |
+| Estonia | 98,000 | 1,900 | 880,750 |
+| Latvia | 332,000 | 6,000 | 1,505,909 |
 
 - **Nothing thinned yet**; that comes at the end for all countries.
 - **Every walk of the published build is still there.** In 14 tiles on Finland's border with Sweden (4 residents) it is longer, by 24 minutes at most: a real path took the place of a straight-line estimate.

@@ -45,7 +45,7 @@ Credit to show for the timetable, after Fintraffic's own example: "Source: Fintr
 About 6,000 of the ferry trips are the small road ferries (Finferries, 47 lines), up to 272 a day on one line. Many run around the clock.
 
 - 49,442 stations, 196 of them with trains. 744,523 tiles on the map (540,830 large, 203,693 small), 5,458,335 residents. 24,793 tiles of open water left out.
-- Together 159 MB: `timetable.zip` 65 MB, `land.geojson` 32 MB, `border-strip.bin` 28 MB, tiles 23 MB, trip facts 8 MB. The shore in `land.geojson` is thinned to about 5 m; it has 87,000 islands.
+- Together 152 MB: `timetable.zip` 65 MB, `land.geojson` 32 MB, `border-strip.bin` 28 MB, tiles 23 MB, trip facts 8 MB. The shore in `land.geojson` is thinned to about 5 m; it has 87,000 islands.
 
 **Clock.** The file uses Finnish time (Europe/Helsinki); the finished files use the German clock, one hour earlier. About 200 trips per kind of day start before 01:00 and moved to the day before. The 198 of Friday are left out, because the table Monday to Thursday already has its own for that night. `timetable.zip` keeps Finnish times.
 
