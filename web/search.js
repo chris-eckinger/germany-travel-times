@@ -5,7 +5,10 @@ import { fetchDataFile, readContainerDirectory, unpackStream } from "./data.js";
 const earlierAnswers = new Map();          // question -> results, so that no question is sent twice
 let lastRequestAt = -Infinity, runningRequest = null, photonFailedAt = -Infinity;
 
-const simplified = (text) => text.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ß/g, "ss").replace(/[^a-z0-9]+/g, " ").trim();
+const LETTERS = { "ß": "ss", "ø": "o", "æ": "ae", "œ": "oe", "ł": "l", "đ": "d", "ð": "d", "þ": "th", "ı": "i" };
+const simplified = (text) => text.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[ßøæœłđðþı]/g, (letter) => LETTERS[letter]).replace(/[^a-z0-9]+/g, " ").trim();
+// A town's main station, in the languages of the map.
+const MAIN_STATION = /\b(hbf|hauptbahnhof|centraal|central|centrale|centralstation|hl n|hlavni nadrazi|hlavna stanica|hovedbanegard|rautatieasema)\b/, ASKS_FOR_MAIN = /\b(hbf|hauptbahnhof)\b/;
 const wait = (milliseconds) => new Promise((resolve) => setTimeout(resolve, milliseconds));
 
 // What a result is, in one word: so that a city, a street and a stop of the same name can be told apart.
@@ -32,8 +35,19 @@ export function resultsOfPhotonAnswer(answer, countryCodes = ["DE"], question = 
     seen.add(mark);
     results.push({ label, detail, country: properties.country || "", isTheCity: Boolean(wanted) && (kind === "city" || kind === "town") && simplified(label) === wanted, longitude: coordinates[0], latitude: coordinates[1] });
   }
+  if (ASKS_FOR_MAIN.test(wanted)) return mainStationFirst(results, wanted);
   return results.sort((first, second) => Number(second.isTheCity) - Number(first.isTheCity));
 }
+
+// Asked for "München Hbf": the station itself comes first; its platforms and stops of the same name are not listed again.
+function mainStationFirst(results, wanted) {
+  const alike = (text) => simplified(text).replace(/\bhauptbahnhof\b/g, "hbf"), words = alike(wanted).split(" ");
+  const isMain = (result) => { const name = alike(result.label); return result.detail.startsWith("station") && MAIN_STATION.test(name) && words.every((word) => (name + " " + alike(result.detail)).includes(word)); };
+  const stations = [];
+  for (const result of results.filter(isMain)) if (!stations.some((station) => isNear(station, result))) stations.push(result);
+  return [...stations, ...results.filter((result) => !isMain(result) && !(/^(stop|station)\b/.test(result.detail) && alike(result.label).includes("hbf") && stations.some((station) => isNear(station, result))))];
+}
+const isNear = (one, other) => Math.abs(one.latitude - other.latitude) < 0.005 && Math.abs(one.longitude - other.longitude) < 0.008;      // about 500 m
 
 // Returns the results, or undefined when the question was replaced by a newer one while it waited for its turn.
 async function askPhoton(asked, mapCentre, isStillWanted, area) {
@@ -85,26 +99,41 @@ async function stationsOfFile(file) {
   return { count, latitudeE7, longitudeE7, trainStation, nameOf, simplifiedNames: null };
 }
 
-// A town's main station, in the languages of the map; and the points on a border line that some timetables carry as stations.
-const MAIN_STATION = /\b(hbf|hauptbahnhof|centraal|central|centrale|centralstation|hl n|hlavni nadrazi|hlavna stanica|hovedbanegard|rautatieasema)\b/, BORDER_POINT = /\bgr$/;
-// Stations whose name holds every word of the question. Names that start with the question come first, among them the main station, then other train stations.
+const BORDER_POINT = /\bgr$/;              // the points on a border line that some timetables carry as stations
+// The spellings of a word of the question: "Hbf" and "Hauptbahnhof", "Koeln" and "Köln", "Munich" and "München".
+function spellingsOf(word) {
+  const spellings = new Set([word, simplified(settings.searchTownNames[word] || "")]);
+  if (word === "hbf") spellings.add("hauptbahnhof"); if (word === "hauptbahnhof") spellings.add("hbf");
+  spellings.delete("");
+  const written = spellings.size, umlaut = word.replace(/([aou])e/g, "$1"); spellings.add(umlaut);      // the last one, and only a guess: "Buer" is no "Bür"
+  return Object.assign([...spellings], { isWritten: (name) => { let number = 0; for (const spelling of spellings) if (number++ < written && name.includes(spelling)) return true; return false; } });
+}
+// The station's name, with the town where the timetable leaves it out.
+function fullNameOf(stations, station) {
+  const name = stations.nameOf(station);
+  if (!stations.trainStation[station] || !/^Hauptbahnhof\b/.test(name)) return name;
+  const spot = { latitude: stations.latitudeE7[station] / 1e7, longitude: stations.longitudeE7[station] / 1e7 }, town = settings.mainStationsWithoutTown.find((entry) => isNear(entry, spot));
+  return town ? town.town + " " + name : name;
+}
+// Stations whose name holds every word of the question. First the main station of the town asked for, then names that
+// start with the question, train stations before stops.
 export function searchStations(stations, question, isOnMap) {
-  const words = simplified(question).split(" ").filter(Boolean);
+  const words = simplified(question).split(" ").filter(Boolean).map(spellingsOf);
   if (!words.length) return [];
-  if (!stations.simplifiedNames) { stations.simplifiedNames = new Array(stations.count); for (let station = 0; station < stations.count; station++) stations.simplifiedNames[station] = simplified(stations.nameOf(station)); }
-  // "Köln Hauptbahnhof" also finds "Köln Hbf", and the other way round: timetables write both.
-  const OTHER_SPELLING = { hauptbahnhof: "hbf", hbf: "hauptbahnhof" };
-  const found = [], wholes = [words.join(" "), words.map((word) => OTHER_SPELLING[word] || word).join(" ")];
+  if (!stations.simplifiedNames) { stations.simplifiedNames = new Array(stations.count); for (let station = 0; station < stations.count; station++) stations.simplifiedNames[station] = simplified(fullNameOf(stations, station)); }
+  const found = [], startsWithWord = (name, word) => word.some((spelling) => name.startsWith(spelling));
+  const whole = [0, 1, 2].map((number) => words.map((word) => word[Math.min(number, word.length - 1)]).join(" "));
   for (let station = 0; station < stations.count; station++) {
     const name = stations.simplifiedNames[station];
-    if (!words.every((word) => name.includes(word) || (OTHER_SPELLING[word] && name.includes(OTHER_SPELLING[word])))) continue;
-    const score = (wholes.some((whole) => name.startsWith(whole)) ? 0 : name.startsWith(words[0]) ? 1 : 2) * 2 + (stations.trainStation[station] ? (MAIN_STATION.test(name) ? -0.5 : BORDER_POINT.test(name) ? 0.9 : 0) : 1) + name.length / 1000;
-    found.push([score, station]);
+    if (!words.every((word) => word.some((spelling) => name.includes(spelling)))) continue;
+    const isTrain = Boolean(stations.trainStation[station]), isMain = isTrain && MAIN_STATION.test(name), begins = startsWithWord(name.replace(/^(s u|s|u) /, ""), words[0]);
+    const score = isMain && begins ? -1 : (whole.some((text) => name.startsWith(text)) ? 0 : startsWithWord(name, words[0]) ? 1 : 2) * 2 + (isTrain ? (isMain ? -0.5 : BORDER_POINT.test(name) ? 0.9 : 0) : 1);
+    found.push([score + (isMain || words.every((word) => word.isWritten(name)) ? 0 : 5) + name.length / 1000, station]);
   }
   found.sort((first, second) => first[0] - second[0]);
   const results = [], seen = new Set();
   for (const [, station] of found) {
-    const latitude = stations.latitudeE7[station] / 1e7, longitude = stations.longitudeE7[station] / 1e7, name = stations.nameOf(station);
+    const latitude = stations.latitudeE7[station] / 1e7, longitude = stations.longitudeE7[station] / 1e7, name = fullNameOf(stations, station);
     if (stations.canonical && stations.canonical[station] !== station) continue;         // listed under its other number
     if (seen.has(name) || !isOnMap(latitude, longitude)) continue;
     seen.add(name);

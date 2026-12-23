@@ -9,6 +9,11 @@ export const settings = {
   searchBoundingBox: "5.8,47.2,15.1,55.1",          // west, south, east, north: Germany
   // Names in Latin letters that stand on road signs but that Photon does not know: asked for by the name it knows.
   searchOtherNames: { lefkosia: "Nicosia", lemesos: "Limassol", athina: "Athens" },
+  // For the site's own station names, which carry each town's own name: the English (and for some towns the German) one, simplified.
+  searchTownNames: { munich: "München", cologne: "Köln", nuremberg: "Nürnberg", hanover: "Hannover", brunswick: "Braunschweig", vienna: "Wien", brussels: "Bruxelles", antwerp: "Antwerpen", ghent: "Gent", bruges: "Brugge", liege: "Liège", luttich: "Liège",
+    prague: "Praha", prag: "Praha", pilsen: "Plzeň", copenhagen: "København", kopenhagen: "København", gothenburg: "Göteborg", hague: "Haag", warsaw: "Warszawa", zurich: "Zürich", geneva: "Genève", basle: "Basel", milan: "Milano" },
+  // Main stations whose name in the timetable leaves out the town.
+  mainStationsWithoutTown: [{ town: "Stuttgart", latitude: 48.784, longitude: 9.1815 }, { town: "München", latitude: 48.14, longitude: 11.561 }],
   searchTypingPauseMilliseconds: 400,
   searchSpacingMilliseconds: 1000,                   // at most one request per second
   searchWaitMilliseconds: 5000,
@@ -87,6 +92,7 @@ export const settings = {
   centralPlaceFirst: true,
   // Memory.
   tilesPerEvaluationStep: 16384,
+  placesThatTakeAWhile: 15,                          // from here on the page says that the first calculation takes a while
   resultsKeptInMemory: 12,                           // single results held in memory, 26 MB each; with more places the page keeps only their sums
   resultsKeptInMemoryOnPhones: 4,                    // phones have less memory to spare while the timetable is loaded
   // Results kept in the browser between visits (storage.js), in the compact layout (compact.js; ready-made lists stay in
