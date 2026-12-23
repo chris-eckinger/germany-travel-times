@@ -17,6 +17,7 @@ Working note, 23 December 2026. `SPEC.md` ranks above it. Nothing here is on the
 | 10 | **The bar, not the metronome:** say whether a journey repeats every hour (section 8) | inspiration, became a measure | stops with the same average time and number of journeys differ widely: "always at :52" or no pattern | suggestion for the owner |
 | 11 | **Tuning:** judge differences as ratios (section 9) | inspiration, became a measure | the colour scale already fits; "Where is it quicker than here?" is too coarse within 30 minutes of the place | small patch ready |
 | 12 | **The spectator completes the picture:** with the filter on, an unfinished map looked finished (section 10) | inspiration, found a fault | two greys nearly alike, about 11 s on a slow line | small patch ready |
+| 13 | **The same for lists:** the heading says how many places the map already counts (section 11) | inspiration, found a gap | at phone size nothing says that the map shows 2 of 6 places; it is then about an hour off | small patch ready |
 | 5 | **Fewer, larger beats** (conductor) | inspiration | no difference | dropped |
 
 All times: cloud computer with 4 cores, browser without a window, files from the same computer. So no real network, no phone, no visitors. How something *feels* was not measured anywhere here.
@@ -307,9 +308,27 @@ Published trial data, 14 countries, Mon-Thu, headless Chromium, 4 cores. "As now
 
 Left: today, unfinished. Middle: the same moment with the patch. Right: finished.
 
-**Repair** (`perception/patches/filter-grey.patch`, for 527a2ae1, also on top of `first-colours.patch`): while a filter is on, tiles not calculated yet get a darker, bluish grey, and the note under the legend names it as long as any are in view. Without a filter the pale grey stays, as the owner wished it. The finished map is the same, pixel for pixel.
+**Repair** (`perception/patches/filter-grey.patch`, for 527a2ae1, also on top of `first-colours.patch`): while a filter is on, tiles not calculated yet get a darker, bluish grey, and the note under the legend names it as long as any are in view. At phone size the page hides that note, so there the grey stays unexplained. Without a filter the pale grey stays, as the owner wished it. The finished map is the same, pixel for pixel.
 
 **Limits.** One place, one size, one run each; the shade is my choice; not looked at in other browsers. How long it lasts depends on the line: on a fast one it is short.
+
+## 11. A list: "to your places", but only two of six count
+
+**Same question as section 10, for a list.** Six places (Frankfurt, Hamburg, München, Berlin, Köln, Leipzig), phone size, 4 Mbit/s, one run. The first place coloured the whole view after 54 s; all six were in after 107 s. In between the map is fully coloured with the average of the places finished so far. How far that is from the final value (a grid of points in view: the middle value, and the middle 80%):
+
+| places in | minutes against the final average |
+|---|---|
+| 1 | +21 (-15 to +47) |
+| 2 | -64 (-83 to -47) |
+| 3 | -16 (-44 to +7) |
+| 4 | -9 (-22 to -4) |
+| 5 | 0 (0 to +22) |
+
+The page has a sentence for it, "So far 2 of 6 places are in.", but hides it at phone size. There the heading says "To your places" and only the bottom line says "Calculating 2 of 6: → Frankfurt", which names the place being worked on, not what the map shows. (A tapped point is honest: it said "calculating…".)
+
+**Repair** (`perception/patches/title-count.patch`, for 527a2ae1, also on top of the other patches here): the heading says "To 2 of your 6 places so far" until all are in. Tried at 20 Mbit/s: it counted from 1 to 5 and said "To your places" once the values were final. [Picture](perception/title-count.png).
+
+**Limits.** One list, one run, Chromium. At phone size the heading takes a second line while it counts. Not tried: laptop size, "longest trip", a comparison with "here" (its heading stays as it is).
 
 ## Reading map
 

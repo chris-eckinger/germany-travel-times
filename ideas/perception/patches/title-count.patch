@@ -1,0 +1,21 @@
+diff --git a/web/main.js b/web/main.js
+index 5011afa4..43c0526e 100644
+--- a/web/main.js
++++ b/web/main.js
+@@ -276,13 +276,15 @@ function drawWhileMoving() { if (performance.now() - lastPaintEnd >= 2 * lastPai
+ 
+ // The page's own names of dayparts are written small within a line; a visitor's names stay as they are.
+ const nameInSentence = (name) => (DEFAULT_DAYPARTS.some((daypart) => daypart.name === name) ? name.toLowerCase() : name);
++// While a list is being calculated, the heading says of how many places the map already shows the average. A phone has no room for the note below.
++function placesInTitle() { const wanted = wantedJobs().length; return countedJobs.length && countedJobs.length < wanted ? countedJobs.length + " of your " + wanted + " places so far" : "your places"; }
+ function renderLegend() {
+   renderFilter();
+   const title = element("legendTitle"), scale = element("legendScale"), note = element("legendNote");
+   const daypartText = state.activeDaypart < 0 ? (nightIsApart() ? "except nights" : "all hours") : nameInSentence(state.dayparts[state.activeDaypart].name);
+   renderCompareLegend();
+   // Before the first place the heading says what the map is about.
+-  title.textContent = !state.places.length ? "Travel times by public transport" : (isComparing() ? (longestShown() ? "Longest trip compared with " : "Compared with ") + here.name + " (" + minutesText(hereValue()) + ")" : (longestShown() ? "Longest trip " + (state.direction === "to" ? "to" : "from") : state.direction === "to" ? "To" : "From") + " your places") + ", " + kindLabel(state.kindOfDay) + ", " + daypartText + ticketText(state.ticketMode).replace(" · ", ", ");
++  title.textContent = !state.places.length ? "Travel times by public transport" : (isComparing() ? (longestShown() ? "Longest trip compared with " : "Compared with ") + here.name + " (" + minutesText(hereValue()) + ")" : (longestShown() ? "Longest trip " + (state.direction === "to" ? "to" : "from") : state.direction === "to" ? "To" : "From") + " " + placesInTitle()) + ", " + kindLabel(state.kindOfDay) + ", " + daypartText + ticketText(state.ticketMode).replace(" · ", ", ");
+   // The scale is fixed, so it is drawn once: one bar per range with its shades, the end values underneath.
+   if (!scale.childElementCount) {
+     for (const range of [...COLOUR_RANGES, { name: "beyond", label: settings.noConnectionLabel, borders: [], colours: [NO_CONNECTION_COLOUR] }]) {
