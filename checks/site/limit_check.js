@@ -7,8 +7,8 @@ const outcomes = [], check = (name, passed, detail) => { outcomes.push(Boolean(p
 (async () => {
   const server = await serve(siteFolder), browser = await chromium.launch();
   try {
-    for (const [size, memory, already, more, warns] of [["phone", 8, ["luxembourg"], "denmark", false], ["phone", 8, ["sweden"], "norway", true], ["laptop", 8, ["sweden"], "latvia", false], ["laptop", 8, ["sweden"], "norway", true], ["laptop", 16, ["sweden"], "norway", false]]) {
-      const context = await browser.newContext(SIZES[size]), page = await context.newPage(), errors = [], name = `${size}, ${memory} GB, ${already.join(" and ")} on, then ${more}`;
+    for (const [size, memory, already, more, warns] of [["phone", 8, ["luxembourg"], "denmark", false], ["phone", 8, ["sweden"], "norway", true], ["phone", undefined, ["luxembourg"], "denmark", false], ["phone", undefined, ["luxembourg"], "sweden", true], ["laptop", 8, ["sweden"], "latvia", false], ["laptop", 8, ["sweden"], "norway", true], ["laptop", 16, ["sweden"], "norway", false]]) {
+      const context = await browser.newContext(SIZES[size]), page = await context.newPage(), errors = [], name = `${size}, ${memory ? memory + " GB" : "no memory figure"}, ${already.join(" and ")} on, then ${more}`;
       page.on("pageerror", (error) => errors.push(error.message));
       await context.addInitScript(([memory, already]) => {
         Object.defineProperty(Navigator.prototype, "deviceMemory", { get: () => memory, configurable: true });

@@ -1,9 +1,9 @@
 // The tiles of Germany (H3 resolution 8) with their access lists and residents, and the coarser hexagons that summarise
 // them when the map is zoomed out. Tiles are sorted by their H3 id, so the tiles inside one coarser hexagon lie next to
 // each other, and a tile is found by its id with a binary search.
-import { fetchDataFile, readContainerDirectory, unpackStream } from "./data.js?v=5bee5ae72c";
-import { settings } from "./settings.js?v=5bee5ae72c";
-import { stationOfLink, tileCountOf } from "./countries.js?v=5bee5ae72c";
+import { fetchDataFile, readContainerDirectory, unpackStream } from "./data.js?v=f190bda996";
+import { settings } from "./settings.js?v=f190bda996";
+import { ofFeed, stationOfLink, tileCountOf } from "./countries.js?v=f190bda996";
 
 const h3 = globalThis.h3;
 export const TILE_RESOLUTION = 8;
@@ -200,7 +200,8 @@ export async function refineCountryTiles(current, before, after, canonical, repo
 // isJoined: the piece comes from tiles already joined, with the page's station numbers and what the links add.
 async function joinTiles(home, countries, canonical, reportProgress, pieces) {
   const groupsOf = (part) => (part.isFine ? [part.tiles.split, part.tiles.coarse] : [part.tiles.coarse]);
-  const partCount = pieces.reduce((sum, { part }) => sum + (part ? groupsOf(part) : []).reduce((parts, group) => parts + group.parts.length, 0), 0) + countries.links.length;
+  const setsOf = (part) => (part ? countries.sets.filter((set) => set.country === part.key) : []);
+  const partCount = pieces.reduce((sum, { part }) => sum + setsOf(part).length * (part && part.isFine ? 2 : 1), 0) + pieces.reduce((sum, { part }) => sum + (part ? groupsOf(part) : []).reduce((parts, group) => parts + group.parts.length, 0), 0) + countries.links.length;
   let done = 0;
   const step = () => reportProgress(++done / partCount);
   for (const piece of pieces) {
@@ -216,6 +217,7 @@ async function joinTiles(home, countries, canonical, reportProgress, pieces) {
         coarse.keep[parent] = 0;
       }
       tiles = mergeInTreeOrder([split, coarse]);
+      if (setsOf(part).length) piece.groups = { split, coarse };
     } else tiles = await loadFinerGroup(part.tiles.coarse, step);
     piece.tiles = tiles; piece.stationOffset = part.offset;
     reportProgress(done / partCount, part.key);                    // this country is there
@@ -249,6 +251,18 @@ async function joinTiles(home, countries, canonical, reportProgress, pieces) {
       if (tile < 0 || hasAlready(tile)) continue;                                              // a tile of the other size than the one in use
       if (!added.has(tile)) added.set(tile, []);
       for (let entry = offsets[index]; entry < offsets[index + 1]; entry++) { added.get(tile).push([stationOfLink(link, canonical, codes[entry]), seconds[entry]]); entryCount++; }
+    }
+    step();
+  }
+  // The walks from a country's tiles to the stops of its additional sets, by the number of the tile in the country's own files.
+  for (const { part, groups, first: firstTile, tiles: ownTiles } of pieces) for (const set of setsOf(part)) for (const size of part.isFine ? ["split", "coarse"] : ["coarse"]) {
+    const [numbers, offsets, stations, seconds] = await ofFeed(set, fetchDataFile(set.walks[size].file).then(readContainerDirectory).then((container) => Promise.all(["tiles", "access_offsets", "access_stations", "access_seconds"].map((name) => unpackStream(container, name)))));
+    if (numbers.length && numbers[numbers.length - 1] >= (groups ? groups[size] : ownTiles).count) await ofFeed(set, Promise.reject(new Error("its walks do not fit the tiles")));
+    for (let index = 0; index < numbers.length; index++) {
+      const tile = groups ? findIdentifier(joined, groups[size].high[numbers[index]], groups[size].low[numbers[index]]) : firstTile + numbers[index];
+      if (tile < 0) continue;                                                                  // a large tile that is there as small ones
+      if (!added.has(tile)) added.set(tile, []);
+      for (let entry = offsets[index]; entry < offsets[index + 1]; entry++) { added.get(tile).push([canonical[set.offset + stations[entry]], seconds[entry]]); entryCount++; }
     }
     step();
   }

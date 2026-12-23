@@ -81,7 +81,10 @@ export function createMapView(container, handlers) {
   })();
 
   map.on("click", (event) => handlers.onSelect(event.lngLat.lat, event.lngLat.lng));
-  map.on("mousemove", (event) => { if (!event.originalEvent || event.originalEvent.pointerType !== "touch") handlers.onPoint(event.lngLat.lat, event.lngLat.lng, event.point.x, event.point.y); });
+  // After a tap the browser also sends a mousemove, which does not say that it comes from a finger: the card of the tile is enough there.
+  let touchedAt = -Infinity;
+  for (const name of ["touchstart", "touchend"]) map.getContainer().addEventListener(name, () => { touchedAt = performance.now(); }, { capture: true, passive: true });
+  map.on("mousemove", (event) => { if (performance.now() - touchedAt > 1000) handlers.onPoint(event.lngLat.lat, event.lngLat.lng, event.point.x, event.point.y); });
   map.on("mouseout", () => handlers.onPointLeft());
   // Whether the page itself brought the map to a point (showPoint) and the visitor has not moved it since: by hand, wheel, key or button.
   let broughtByPage = false;

@@ -4,9 +4,9 @@
 // Ticket mode "deutschlandticket": while a table is loaded, the hops of every trip the Deutschlandticket does not cover
 // lose their "may board" and "may alight" marks, so that no one can get on or off such a trip and the search never uses it.
 //
-// Messages in:   { type: "start", kindOfDay, ticketMode, engineFile, stationsFile, footpathsFile, tableFiles: [yesterday, today, tomorrow], tiles,
-//                  countries, tableKinds }                                    countries: null, or the countries in use besides Germany (countries.js); tableKinds: the kinds of day of tableFiles
-//                { type: "tiles", tiles, countries }                          other tiles from now on (a country got its small ones); timetable and stations stay
+// Messages in:   { type: "start", kindOfDay, ticketMode, engineFile, stationsFile, footpathsFile, tableFiles: [yesterday, today, tomorrow],
+//                  countries, tableKinds }                                    the first message; countries: null, or the countries in use besides Germany (countries.js); tableKinds: the kinds of day of tableFiles
+//                { type: "tiles", tiles, countries }                          the tiles; the worker is ready with the first ones. Later: other tiles from now on (a country got its small ones); timetable and stations stay
 //                { type: "calculate", identifier, tile, direction, stages, pauseBeforeTheRest, onlyTiles }
 //                    onlyTiles (optional): the numbers of the tiles that are wanted; the result then holds these alone, in their order.
 //                    direction: "to" or "from". stages (optional): [{ tiles: numbers of tiles }, ...], worked out first, in
@@ -30,7 +30,7 @@ const TO_PLACE = 0, FROM_PLACE = 1, MOST_WALKS_OF_TILE = 255, TILES_OF_BLOCK = 1
 const FOUR_AT_ONCE = new Uint8Array([0, 97, 115, 109, 1, 0, 0, 0, 1, 5, 1, 96, 0, 1, 123, 3, 2, 1, 0, 10, 10, 1, 8, 0, 65, 0, 253, 15, 253, 98, 11]);
 const EARTH_RADIUS_METRES = 6371008.8;
 
-let engine = null, ticketMode = "all", tiles = null, room = null, endPause = null, countries = null, canonicalStations = null;
+let engine = null, ticketMode = "all", tiles = null, room = null, endPause = null, countries = null, canonicalStations = null, loadSeconds = null;
 
 const report = (message, transfer) => self.postMessage(message, transfer || []);
 
@@ -102,7 +102,7 @@ async function loadTable(file, earliestDeparture, departureLimit, ticketMode) {
 async function start(message) {
   const started = performance.now();
   noteUsualSpeed(message.usualSpeed); onTrickling((isTrickling) => report({ type: "trickling", isTrickling }));
-  tiles = message.tiles; countries = message.countries || null; ticketMode = message.ticketMode;
+  countries = message.countries || null; ticketMode = message.ticketMode;
   report({ type: "loading", text: "Loading the engine" });
   if (!WebAssembly.validate(FOUR_AT_ONCE)) throw new Error("This browser is too old to calculate travel times. Please use a newer one: Safari from version 16.4 on, or a current Chrome, Edge or Firefox.");
   engine = (await WebAssembly.instantiate(await fetchDataFile(message.engineFile), {})).instance.exports;
@@ -115,7 +115,6 @@ async function start(message) {
     const joined = await loadJoinedFootpaths(countries, message.footpathsFile, canonicalStations);
     stationCount = countries.stationCount;
     for (const name of ["offsets", "targets", "seconds"]) footpathPointers.push(listIntoEngine(joined[name]));
-    if (message.ticketMode === "deutschlandticket") await addTicketLists(tiles, countries, canonicalStations);
   } else {
     const footpaths = readContainerDirectory(await fetchDataFile(message.footpathsFile));
     stationCount = footpaths.streams.footpath_offsets.count - 1;
@@ -131,12 +130,6 @@ async function start(message) {
     if (engine.set_change_times(stationRows, changes.rows.length / 4, rows) !== 0) throw new Error("The change times could not be set up");
   }
 
-  // Room for the place's access list and for one step of tiles. Taken before the first calculation, as the engine asks.
-  const step = settings.tilesPerEvaluationStep, mostEntries = Math.max(mostEntriesOfStep(), MOST_WALKS_OF_TILE * TILES_OF_BLOCK);
-  room = { placeStations: allocate(4 * MOST_WALKS_OF_TILE), placeSeconds: allocate(4 * MOST_WALKS_OF_TILE),
-    mostEntries, offsets: allocate(4 * (step + 1)), chosen: allocate(4 * step), directWalk: allocate(4 * step), minutes: allocate(2 * HOURS * step),
-    stations: allocate(4 * mostEntries), seconds: allocate(4 * mostEntries) };
-
   // The three tables (TECHNICAL-NOTES 3.4). A table used for one day only is cut to the part that day reads.
   const [yesterdayFile, todayFile, tomorrowFile] = message.tableFiles, tableOfFile = new Map(), chosen = [];
   const partRead = [[DAY_SECONDS, CLOCK_LIMIT], [0, 2 * DAY_SECONDS], [0, DAY_SECONDS]];
@@ -151,8 +144,7 @@ async function start(message) {
   }
   const result = engine.choose_days(...chosen);
   if (result !== 0) throw new Error(result === -1 ? "The device has too little memory for this timetable" : "The days could not be set up");
-  packWalks();
-  report({ type: "ready", loadSeconds: (performance.now() - started) / 1000, memoryBytes: engine.memory_bytes() });
+  loadSeconds = (performance.now() - started) / 1000;
 }
 
 // The most entries of access lists in one step of tiles.
@@ -179,11 +171,20 @@ function packWalks() {
   if (result !== 0) throw new Error(result === -1 ? "The device has too little memory for the tiles" : "The walks could not be set up (" + result + ")");
   tiles.accessOffsets = tiles.accessStations = tiles.accessSeconds = null;
 }
-// Other tiles for the calculations to come: their walks take the place of those before.
-async function changeTiles(message) {
+// The tiles for the calculations to come. The first ones make the worker ready; the walks of later ones take the place of those before.
+async function takeTiles(message) {
+  if (loadSeconds === null) return;                                   // the start failed, and the page knows
   tiles = message.tiles; countries = message.countries;
-  if (ticketMode === "deutschlandticket") await addTicketLists(tiles, countries, canonicalStations);
+  if (countries && ticketMode === "deutschlandticket") await addTicketLists(tiles, countries, canonicalStations);
+  if (room) { packWalks(); return; }
+  // Room for the place's walks and for one step of tiles. Taken before the walks and the first calculation, as the engine asks. It stays
+  // as it is: walks of later tiles that do not fit in one piece are handed over in several (packWalks).
+  const step = settings.tilesPerEvaluationStep, mostEntries = Math.max(mostEntriesOfStep(), MOST_WALKS_OF_TILE * TILES_OF_BLOCK);
+  room = { placeStations: allocate(4 * MOST_WALKS_OF_TILE), placeSeconds: allocate(4 * MOST_WALKS_OF_TILE),
+    mostEntries, offsets: allocate(4 * (step + 1)), chosen: allocate(4 * step), directWalk: allocate(4 * step), minutes: allocate(2 * HOURS * step),
+    stations: allocate(4 * mostEntries), seconds: allocate(4 * mostEntries) };
   packWalks();
+  report({ type: "ready", loadSeconds, memoryBytes: engine.memory_bytes() });
 }
 
 // Walking seconds straight from the place to every tile of one step: straight line times the detour factor at walking
@@ -320,7 +321,7 @@ self.onmessage = (event) => { if (event.data.type === "continue") { if (endPause
 async function handle(message) {
   try {
     if (message.type === "start") await start(message);
-    else if (message.type === "tiles") await changeTiles(message);
+    else if (message.type === "tiles") await takeTiles(message);
     else if (message.type === "calculate") await calculate(message);
   } catch (error) {
     report({ type: "failed", identifier: message.identifier, text: String((error && error.message) || error) });

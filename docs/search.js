@@ -1,6 +1,6 @@
 // Finding a place by its name: the address search of Photon, and the site's own station names when Photon does not answer.
-import { settings } from "./settings.js?v=5bee5ae72c";
-import { fetchDataFile, readContainerDirectory, unpackStream } from "./data.js?v=5bee5ae72c";
+import { settings } from "./settings.js?v=f190bda996";
+import { fetchDataFile, readContainerDirectory, unpackStream } from "./data.js?v=f190bda996";
 
 const earlierAnswers = new Map();          // question -> results, so that no question is sent twice
 let lastRequestAt = -Infinity, runningRequest = null, photonFailedAt = -Infinity;
@@ -70,7 +70,7 @@ async function joinedStations(manifest, countries, canonical) {
   const home = await stationsOfFile(manifest.stations.file.file);
   if (!countries) return home;
   const lists = [home];
-  for (const part of countries.parts) lists.push(await stationsOfFile(part.stations.file));
+  for (const feed of countries.feeds) lists.push(await stationsOfFile(feed.stations.file));
   const joined = { count: countries.stationCount, simplifiedNames: null, canonical };
   for (const name of ["latitudeE7", "longitudeE7", "trainStation"]) { joined[name] = new home[name].constructor(joined.count); let first = 0; for (const list of lists) { joined[name].set(list[name], first); first += list.count; } }
   joined.nameOf = (station) => { let list = 0; while (station >= lists[list].count) station -= lists[list++].count; return lists[list].nameOf(station); };
@@ -92,11 +92,13 @@ export function searchStations(stations, question, isOnMap) {
   const words = simplified(question).split(" ").filter(Boolean);
   if (!words.length) return [];
   if (!stations.simplifiedNames) { stations.simplifiedNames = new Array(stations.count); for (let station = 0; station < stations.count; station++) stations.simplifiedNames[station] = simplified(stations.nameOf(station)); }
-  const found = [], whole = words.join(" ");
+  // "Köln Hauptbahnhof" also finds "Köln Hbf", and the other way round: timetables write both.
+  const OTHER_SPELLING = { hauptbahnhof: "hbf", hbf: "hauptbahnhof" };
+  const found = [], wholes = [words.join(" "), words.map((word) => OTHER_SPELLING[word] || word).join(" ")];
   for (let station = 0; station < stations.count; station++) {
     const name = stations.simplifiedNames[station];
-    if (!words.every((word) => name.includes(word))) continue;
-    const score = (name.startsWith(whole) ? 0 : name.startsWith(words[0]) ? 1 : 2) * 2 + (stations.trainStation[station] ? (MAIN_STATION.test(name) ? -0.5 : BORDER_POINT.test(name) ? 0.9 : 0) : 1) + name.length / 1000;
+    if (!words.every((word) => name.includes(word) || (OTHER_SPELLING[word] && name.includes(OTHER_SPELLING[word])))) continue;
+    const score = (wholes.some((whole) => name.startsWith(whole)) ? 0 : name.startsWith(words[0]) ? 1 : 2) * 2 + (stations.trainStation[station] ? (MAIN_STATION.test(name) ? -0.5 : BORDER_POINT.test(name) ? 0.9 : 0) : 1) + name.length / 1000;
     found.push([score, station]);
   }
   found.sort((first, second) => first[0] - second[0]);

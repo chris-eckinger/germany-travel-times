@@ -215,15 +215,16 @@ async function runSize(sizeName, browser, memory) {
     ranges.forEach((range, number) => { const borders = [number ? ranges[number - 1].upTo : 0, ...range.borders, range.upTo]; for (let step = 0; step + 1 < borders.length; step++) steps.push({ range: range.name, from: borders[step], upTo: borders[step + 1] }); });
     for (const step of steps) Object.assign(step, { atStart: germanyTravelTimes.colourOf(step.from), inside: germanyTravelTimes.colourOf((step.from + step.upTo) / 2), beforeEnd: germanyTravelTimes.colourOf(step.upTo - 0.01) });
     return { steps, rangeLabels: ranges.map((range) => range.label), stepsPerRange: ranges.map((range) => range.borders.length + 1), noConnection: germanyTravelTimes.colourOf(NaN), beyond: germanyTravelTimes.colourOf(1440),
-      legend: [...document.querySelectorAll("#legendScale .legendRange")].map((part) => ({ label: part.querySelector(".legendRangeLabel").textContent, fields: [...part.querySelectorAll(".legendBar span")].map((field) => field.style.background) })) };
+      last: [...document.querySelectorAll("#legendScale .legendRange[data-range=beyond]")].map((part) => part.querySelector(".legendRangeLabel").textContent + " " + part.querySelectorAll(".legendBar span").length).join(),
+      legend: [...document.querySelectorAll("#legendScale .legendRange:not([data-range=beyond])")].map((part) => ({ label: part.querySelector(".legendRangeLabel").textContent, fields: [...part.querySelectorAll(".legendBar span")].map((field) => field.style.background) })) };
   });
   const brightness = (text) => (text.match(/[0-9a-f]{2}/gi).length === 3 && text.startsWith("#") ? text.match(/[0-9a-f]{2}/gi).map((part) => parseInt(part, 16)) : text.match(/\d+/g).map(Number)).reduce((sum, part) => sum + part, 0);
   const stepColours = scale.steps.map((step) => step.inside);
-  check("colours: every step of every range has one colour of its own, a value on a border belongs to the step above it, and inside a range lighter means shorter; no connection is grey",
+  check("colours: every step of every range has one colour of its own, a value on a border belongs to the step above it, and inside a range lighter means shorter; \"> 24 h\" has a colour of its own",
     scale.steps.length >= 4 && new Set(stepColours).size === stepColours.length && scale.steps.every((step) => step.atStart === step.inside && step.beforeEnd === step.inside) &&
-    scale.steps.every((step, index) => index === 0 || scale.steps[index - 1].range !== step.range || brightness(scale.steps[index - 1].inside) > brightness(step.inside)) && scale.noConnection === "#a3a29c" && !stepColours.includes(scale.noConnection) && scale.beyond === stepColours[stepColours.length - 1],
+    scale.steps.every((step, index) => index === 0 || scale.steps[index - 1].range !== step.range || brightness(scale.steps[index - 1].inside) > brightness(step.inside)) && scale.noConnection === "#8a6d5b" && !stepColours.includes(scale.noConnection) && scale.beyond === stepColours[stepColours.length - 1],
     scale.steps.map((step) => step.from + "-" + step.upTo + ": " + step.inside).join(" | "));
-  check("legend: one labelled bar per range with one field per step, in the colours of the map; no switch for a percentile view", scale.legend.map((part) => part.label).join() === scale.rangeLabels.join() && scale.legend.map((part) => part.fields.length).join() === scale.stepsPerRange.join() &&
+  check("legend: one labelled bar per range with one field per step, in the colours of the map, and \"> 24 h\" as the last; no switch for a percentile view", scale.last === "> 24 h 1" && scale.legend.map((part) => part.label).join() === scale.rangeLabels.join() && scale.legend.map((part) => part.fields.length).join() === scale.stepsPerRange.join() &&
     (await page.evaluate(() => !document.getElementById("colourSwitch") && !/percentile|better than/.test(document.getElementById("side").textContent + document.getElementById("legend").textContent))), scale.legend.map((part) => part.label + " (" + part.fields.length + ")").join(" | "));
   check("zoom levels: single tiles at every zoom, more of them the further out", record.zoomLevels.every((level) => level.resolution === 9 && level.hexagons > 0 && level.hexagons <= 1700000) && record.zoomLevels.every((level, index) => index === 0 || level.hexagons < record.zoomLevels[index - 1].hexagons) && record.zoomLevels[0].hexagons > 300000, JSON.stringify(record.zoomLevels));
 
@@ -1034,14 +1035,15 @@ async function runViewFirst(sizeName, browser) {
   await page.waitForFunction(() => globalThis.germanyTravelTimes && document.querySelectorAll("#listSelect option").length > 1, null, { timeout: 120000 });
   await page.evaluate(() => germanyTravelTimes.calculations.setPauseBeforeTheRest(180000));
   await searchAndPick(page, "Frankfurt Hauptbahnhof", isPhone);
-  await page.evaluate(() => germanyTravelTimes.map.jumpTo({ zoom: 11 }));
+  // Zoomed as by the visitor: the page then leaves the map where it is when the place is added.
+  await page.evaluate(() => germanyTravelTimes.map.jumpTo({ zoom: 11 }, { originalEvent: {} }));
   await page.waitForTimeout(800);
   const placeTile = await selectedTile(page), added = Date.now();
   await press(page, "#addPlaceButton", isPhone);
   await page.waitForFunction(() => germanyTravelTimes.tilesAhead() > 0, null, { timeout: 120000, polling: 20 });
   const aheadSeconds = (Date.now() - added) / 1000;
   await page.waitForTimeout(700);
-  const state = () => page.evaluate((tile) => { const values = germanyTravelTimes.allValues(); return { ahead: germanyTravelTimes.tilesAhead(), notYet: germanyTravelTimes.tilesNotYet(), all: germanyTravelTimes.tiles.count, finished: germanyTravelTimes.calculations.state.finishedCount,
+  const state = () => page.evaluate((tile) => { const values = germanyTravelTimes.allValues(); return { ahead: germanyTravelTimes.tilesAhead(), notYet: germanyTravelTimes.tilesNotYet(), all: germanyTravelTimes.tiles.count, large: germanyTravelTimes.manifest.tiles.count, finished: germanyTravelTimes.calculations.state.finishedCount,
     running: Boolean(germanyTravelTimes.calculations.state.running), painted: germanyTravelTimes.paintedShare(), value: values ? values[tile] : null, drawn: germanyTravelTimes.drawn().count, legend: document.getElementById("legendNote").textContent, status: document.getElementById("statusLine").textContent,
     largestShare: germanyTravelTimes.settings.viewFirstLargestShareOfTiles }; }, placeTile);
   const partial = await state();
@@ -1084,7 +1086,7 @@ async function runViewFirst(sizeName, browser) {
   const whole = await state();
   const largestDifference = await page.evaluate((known) => { const values = germanyTravelTimes.allValues(); let largest = 0; for (const [tile, value] of Object.entries(known)) { const now = values[tile] === values[tile] ? values[tile] : -1; largest = Math.max(largest, Math.abs(now - value)); } return largest; }, aheadValues);
   const done = await page.evaluate(() => germanyTravelTimes.calculations.state.finished[0]);
-  check("view first: when the calculation has ended every tile has its value, and the tiles shown ahead have exactly the values they were shown with", whole.finished === 1 && whole.ahead === 0 && whole.notYet === 0 && largestDifference === 0 && done.firstTileCount === partial.ahead && done.stageCount === 2,
+  check("view first: when the calculation has ended every tile has its value, and the tiles shown ahead have exactly the values they were shown with", whole.finished === 1 && whole.ahead === 0 && whole.notYet === 0 && largestDifference === 0 && done.firstTileCount === partial.ahead && done.stageCount === 3,      // the tiles in view and two previews of the rest, resolutions 7 and 8
     "largest difference " + largestDifference + " min over " + Object.keys(aheadValues).length + " tiles; the tiles in view were ready " + done.firstSeconds.toFixed(2) + " s into the calculation (search " + done.searchSeconds.toFixed(2) + " s)");
   // Zoomed out to the whole country: a coarse preview of the whole map comes first (one tile in seven, each standing for
   // its hexagon), then every tile's own value. First the same calculation without the preview, for the comparison.
@@ -1105,10 +1107,10 @@ async function runViewFirst(sizeName, browser) {
   await page.evaluate(() => germanyTravelTimes.calculations.setPauseBeforeTheRest(0));
   await page.waitForFunction(() => germanyTravelTimes.isComplete() && !germanyTravelTimes.isCombining(), null, { timeout: 120000, polling: 50 });
   const withPreview = await page.evaluate(() => germanyTravelTimes.calculations.state.finished[0]), digestWith = await valuesDigest(page);
-  check("coarse first: with the whole country in view, the whole map is painted from one tile in seven before the calculation has ended, and most tiles already have their final colour step",
-    preview.ahead === preview.all && preview.notYet === 0 && preview.finished === 0 && preview.running && preview.painted > 0.08 && withPreview.firstTileCount > preview.all / 9 && withPreview.firstTileCount < preview.all / 5 && previewAgainstFinal.sameStep > 0.75,
+  check("coarse first: with the whole country in view, the whole map is painted from one large tile in seven before the calculation has ended, and most tiles already have their final colour step",
+    preview.ahead === preview.all && preview.notYet === 0 && preview.finished === 0 && preview.running && preview.painted > 0.08 && withPreview.firstTileCount > preview.large / 9 && withPreview.firstTileCount < preview.large / 5 && previewAgainstFinal.sameStep > 0.75,
     withPreview.firstTileCount + " of " + preview.all + " tiles ready " + withPreview.firstSeconds.toFixed(2) + " s into the calculation (search " + withPreview.searchSeconds.toFixed(2) + " s, whole tile step " + withPreview.tilesSeconds.toFixed(2) + " s); preview against final: " + (100 * previewAgainstFinal.sameStep).toFixed(1) + "% of the tiles in the same colour step");
-  check("coarse first: the finished result is exactly the one calculated without a preview, tile by tile", digestWith === digestWithout && withoutPreview.stageCount === 0 && withPreview.stageCount === 1 && withPreview.direction === "to",
+  check("coarse first: the finished result is exactly the one calculated without a preview, tile by tile", digestWith === digestWithout && withoutPreview.stageCount === 0 && withPreview.stageCount === 2 && withPreview.direction === "to",
     digestWith + " and " + digestWithout + "; tile step without the preview " + withoutPreview.tilesSeconds.toFixed(2) + " s");
   check("view first: no script errors on the page", pageErrors.length === 0, pageErrors.slice(0, 3).join(" | "));
   await context.close();
@@ -1344,10 +1346,14 @@ async function runTileSets(sizeName, browser) {
   await triedPage.reload(); await triedPage.waitForFunction(() => globalThis.germanyTravelTimes && germanyTravelTimes.calculations && document.querySelectorAll("#listSelect option").length > 1, null, { timeout: 300000 });
   const reloaded = await trialLook();
   await open(triedPage, "#list=esn-east&trials=1&sample=nothing"); const unknown = await trialLook();
-  check("trials: a trial entered in settings.js shows its switch only with \"trials\" in the address; a choice stands in the address, survives a reload and reaches the code that asks for it; \"Copy link\" never carries it; an unknown option is the default",
+  // In the open tab: a link that names no choice of this trial leaves it, a link with the other option changes it at once, "Reset trials" sets all back.
+  await triedPage.evaluate(() => { location.hash = "#trials=1&card=dayparts"; }); await triedPage.waitForTimeout(500); const added = await trialLook();
+  await triedPage.evaluate(() => document.querySelector("#trialReset").click()); await triedPage.waitForTimeout(500); const reset = await trialLook();
+  check("trials: a trial entered in settings.js shows its switch only with \"trials\" in the address; a choice stands in the address, survives a reload and reaches the code that asks for it; \"Copy link\" never carries it; an unknown option changes nothing; links add up in the open tab; \"Reset trials\" sets all back",
     !withoutWord.shown && withoutWord.choice === "one" && withoutWord.hash === "#list=esn-east" && withWord.shown && withWord.buttons === "One* Two" && withWord.choice === "one" && withWord.hash === "#list=esn-east&trials=1"
-      && chosen.choice === "two" && chosen.hash === "#list=esn-east&trials=1&sample=two" && chosen.buttons === "One Two*" && chosen.link === address + "#list=esn-east" && reloaded.choice === "two" && reloaded.hash === chosen.hash && reloaded.shown && unknown.choice === "one" && unknown.hash === "#list=esn-east&trials=1",
-    JSON.stringify({ withoutWord, withWord, chosen, reloaded, unknown }));
+      && chosen.choice === "two" && chosen.hash === "#list=esn-east&trials=1&sample=two" && chosen.buttons === "One Two*" && chosen.link === address + "#list=esn-east" && reloaded.choice === "two" && reloaded.hash === chosen.hash && reloaded.shown && unknown.choice === "two" && unknown.hash === chosen.hash
+      && added.choice === "two" && added.hash.includes("sample=two") && added.hash.includes("card=dayparts") && reset.choice === "one" && !reset.hash.includes("=two") && !reset.hash.includes("dayparts"),
+    JSON.stringify({ withoutWord, withWord, chosen, reloaded, unknown, added, reset }));
   await tried.context.close();
   check("tile sets: no script errors on the page", pageErrors.length === 0, pageErrors.join(" | "));
 }
@@ -1382,9 +1388,9 @@ async function runOrder(sizeName, browser) {
   await context.close();
 }
 
-// node site_check.js [quick | thorough | order] [laptop | phone]      order: only the check of the order of calculating a list
+// node site_check.js [quick | thorough | order | links | tiles | view] [laptop | phone]      the last four: only that part (order: the order of calculating a list)
 (async () => {
-  const words = process.argv.slice(2), isQuick = words.includes("quick") || words.includes("order") || words.includes("links") || words.includes("tiles"), sizeNames = ["laptop", "phone"].filter((name) => !words.some((word) => word in SIZES) || words.includes(name));
+  const words = process.argv.slice(2), isQuick = words.includes("quick") || words.includes("order") || words.includes("links") || words.includes("tiles") || words.includes("view"), sizeNames = ["laptop", "phone"].filter((name) => !words.some((word) => word in SIZES) || words.includes(name));
   fs.mkdirSync(screenshotFolder, { recursive: true });
   checkFiles();
   const server = await serve(siteFolder);
@@ -1396,6 +1402,7 @@ async function runOrder(sizeName, browser) {
     try {
       if (words.includes("order")) await runOrder(sizeName, browser);
       else if (words.includes("links")) await runLinks(sizeName, browser);
+      else if (words.includes("view")) await runViewFirst(sizeName, browser);
       else if (words.includes("tiles")) await runTileSets(sizeName, browser);
       else if (isQuick) { await runQuick(sizeName, browser); await runViewFirst(sizeName, browser); await runLinks(sizeName, browser); await runTileSets(sizeName, browser); }
       else { await runSize(sizeName, browser, memory); await runLists(sizeName, browser, memory); await runReadyMade(sizeName, browser, memory); await runViewFirst(sizeName, browser); await runLinks(sizeName, browser); await runTileSets(sizeName, browser); await runOrder(sizeName, browser); }
