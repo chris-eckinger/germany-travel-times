@@ -222,6 +222,18 @@ The doubt of an area is the larger of two numbers: how much the 8 old pictures d
 
 **Where it breaks down.** It makes errors rarer, it does not rule them out: at 20 h a few in a thousand stay more than an hour off, and single tiles far more. So it is the order in which to make a first picture exact, not a replacement for the exact one. Ten places in Germany on one weekday, three of them as the new place; time not measured, not tried in the browser.
 
+**Which order is best?** (`repair-order.py`, same places.) What is left after 20% of the tiles is exact, day (8 and 12 h) / evening (17 and 20 h):
+
+| Order | Wrong colours, from | Wrong colours, to | Over an hour off, from | Over an hour off, to |
+|---|---|---|---|---|
+| near a colour border, fixed distance of 10 min | 43 / 47% | 48 / 52% | 86 / 78% | 86 / 79% |
+| doubt alone (table above) | 53 / 41% | 60 / 62% | 7 / 10% | 8 / 19% |
+| near a border, measured by the tile's own doubt (as in idea 3) | 29 / 26% | 37 / 44% | 40 / 31% | 53 / 57% |
+| the same, with the doubt of the area added | **26 / 21%** | **35 / 41%** | 28 / 20% | 36 / 48% |
+| best possible for colours | 7 / 3% | 11 / 11% | 23 / 13% | 21 / 26% |
+
+So the rule of idea 3 stays the right one for colours. The second exact tile per area improves it by only 2 to 5 points, which hardly pays for its cost. For large errors, doubt alone is far better. Right colours soon and large errors gone soon are two different aims; for a coloured map the first counts.
+
 ## Reading: what is read and what is open
 
 Second round, 23 December 2026. "Read" means the paper itself, at least in large parts.
