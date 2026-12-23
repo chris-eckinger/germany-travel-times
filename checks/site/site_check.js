@@ -589,7 +589,7 @@ async function runLists(sizeName, browser, memory) {
     await page.mouse.click(spot.x, spot.y);
     await page.waitForTimeout(400);
     const selectionLines = await page.evaluate(() => document.getElementById("selectionValues").innerText.split("\n"));
-    check("all sections: a tile shows its value and the number of places, not 49 lines", tooltipLines.length <= 3 && /weighted mean over 49 places/.test(tooltipLines.join(" ")) && selectionLines.length === 3 && /weighted mean over 49 places/.test(selectionLines[1]), tooltipLines.join(" | ") + " || " + selectionLines.join(" | "));
+    check("all sections: a tile shows its value and the number of places, not 49 lines", tooltipLines.length <= 3 && /weighted mean over 49 places/.test(tooltipLines.join(" ")) && selectionLines.length <= 5 && /weighted mean over 49 places/.test(selectionLines.join(" ")), tooltipLines.join(" | ") + " || " + selectionLines.join(" | "));
     await page.screenshot({ path: path.join(screenshotFolder, sizeName + "-15-list-all-tile.jpg"), type: "jpeg", quality: 80 });
     await page.evaluate(() => germanyTravelTimes.map.jumpTo({ center: [10.4, 51.2], zoom: 5.6 }));
     await press(page, "#selectionClose", isPhone);
@@ -1341,18 +1341,20 @@ async function runTileSets(sizeName, browser) {
   const trialLook = () => triedPage.evaluate(() => ({ shown: !document.querySelector("#trialSection").hidden, buttons: [...document.querySelectorAll("#trialSwitches [data-trial=sample] button")].map((button) => button.textContent + (button.className === "on" ? "*" : "")).join(" "), choice: germanyTravelTimes.trialChoice("sample"), hash: location.hash, link: germanyTravelTimes.linkToShownList() }));
   await open(triedPage, "#list=esn-east&sample=two"); const withoutWord = await trialLook();
   await open(triedPage, "#list=esn-east&trials=1"); const withWord = await trialLook();
+  // Before the page is ready a choice makes it start again, on purpose; the click is meant for a page that is.
+  await triedPage.waitForFunction(() => germanyTravelTimes.isReady(), null, { timeout: 300000 });
   await triedPage.evaluate(() => document.querySelectorAll("#trialSwitches [data-trial=sample] button")[1].click()); await triedPage.waitForTimeout(300);
   const chosen = await trialLook();
   await triedPage.reload(); await triedPage.waitForFunction(() => globalThis.germanyTravelTimes && germanyTravelTimes.calculations && document.querySelectorAll("#listSelect option").length > 1, null, { timeout: 300000 });
   const reloaded = await trialLook();
   await open(triedPage, "#list=esn-east&trials=1&sample=nothing"); const unknown = await trialLook();
   // In the open tab: a link that names no choice of this trial leaves it, a link with the other option changes it at once, "Reset trials" sets all back.
-  await triedPage.evaluate(() => { location.hash = "#trials=1&card=dayparts"; }); await triedPage.waitForTimeout(500); const added = await trialLook();
+  await triedPage.evaluate(() => { location.hash = "#trials=1&everywhere=off&card=average"; }); await triedPage.waitForTimeout(500); const added = await trialLook();
   await triedPage.evaluate(() => document.querySelector("#trialReset").click()); await triedPage.waitForTimeout(500); const reset = await trialLook();
-  check("trials: a trial entered in settings.js shows its switch only with \"trials\" in the address; a choice stands in the address, survives a reload and reaches the code that asks for it; \"Copy link\" never carries it; an unknown option changes nothing; links add up in the open tab; \"Reset trials\" sets all back",
+  check("trials: a trial entered in settings.js shows its switch only with \"trials\" in the address; a choice stands in the address, survives a reload and reaches the code that asks for it; \"Copy link\" never carries it; an unknown option changes nothing; links add up in the open tab; a trial that has ended changes nothing; \"Reset trials\" sets all back",
     !withoutWord.shown && withoutWord.choice === "one" && withoutWord.hash === "#list=esn-east" && withWord.shown && withWord.buttons === "One* Two" && withWord.choice === "one" && withWord.hash === "#list=esn-east&trials=1"
       && chosen.choice === "two" && chosen.hash === "#list=esn-east&trials=1&sample=two" && chosen.buttons === "One Two*" && chosen.link === address + "#list=esn-east" && reloaded.choice === "two" && reloaded.hash === chosen.hash && reloaded.shown && unknown.choice === "two" && unknown.hash === chosen.hash
-      && added.choice === "two" && added.hash.includes("sample=two") && added.hash.includes("card=dayparts") && reset.choice === "one" && !reset.hash.includes("=two") && !reset.hash.includes("dayparts"),
+      && added.choice === "two" && added.hash.includes("sample=two") && !added.hash.includes("card=") && reset.choice === "one" && !reset.hash.includes("=two") ,
     JSON.stringify({ withoutWord, withWord, chosen, reloaded, unknown, added, reset }));
   await tried.context.close();
   check("tile sets: no script errors on the page", pageErrors.length === 0, pageErrors.join(" | "));

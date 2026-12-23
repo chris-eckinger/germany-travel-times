@@ -1,6 +1,6 @@
 # Estonia
 
-State: 22 December 2026. Ready, standing alone. Built with `countries/finland-baltics/build.sh estonia`; files in `country-data/estonia/`.
+State: 23 December 2026. Ready; joined with Latvia and with Finland (the ships, see `countries/finland.md`). Built with `countries/finland-baltics/build.sh estonia`; files in `country-data/estonia/`.
 
 ## Sources
 
@@ -50,7 +50,7 @@ Two groups of lines use other dates, because the file ends their calendars altho
 ## Gaps
 
 - **Ferries to small islands.** Harbours of several are in the file, but no ships. With ships: Manilaid, Abruka, Vilsandi. Without: Vormsi (Rohuküla–Sviby), Kihnu, Ruhnu, Saaremaa–Hiiumaa (Triigi–Sõru), Piirissaar, Prangli, Naissaar, Aegna.
-- **Ferries abroad** (Tallinn–Helsinki, Tallinn–Stockholm) are in Finland's file, Paldiski–Kapellskär in neither.
+- **Ferries abroad** (Tallinn–Helsinki, Tallinn–Stockholm) are in Finland's file and reach the stops at Tallinn's Terminals A and D, Paldiski–Kapellskär in neither.
 - **International coaches** are missing. Lux Express is in with its lines inside Estonia.
 - Flights to Kuressaare and Kärdla are left out on purpose.
 

@@ -12,6 +12,9 @@ export const CREDITS = "Walking paths: © <a href=\"https://www.openstreetmap.or
 
 // handlers: { onSelect(latitude, longitude), onPoint(latitude, longitude, x, y), onPointLeft(), onMoved(), onBackground(isAvailable) }
 export function createMapView(container, handlers) {
+  // The map is drawn with WebGL; without it the library only throws a piece of JSON.
+  const probe = document.createElement("canvas");
+  if (!probe.getContext("webgl2") && !probe.getContext("webgl")) throw new Error("this browser cannot draw the map. It needs WebGL, which is switched off or missing here. Another browser may work.");
   const map = new maplibregl.Map({ container, style: PLAIN_STYLE, center: settings.firstView.centre, zoom: settings.firstView.zoom, minZoom: 4, maxZoom: 16,
     dragRotate: false, pitchWithRotate: false, touchPitch: false, attributionControl: false });
   map.touchZoomRotate.disableRotation();
@@ -241,12 +244,12 @@ export function createMapView(container, handlers) {
       selectionData = ring ? { type: "FeatureCollection", features: [{ type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: ring } }] } : EMPTY;
       const source = map.getSource("selection"); if (source) source.setData(selectionData);
     },
-    // Trial "compare": the badge "here" under the tile everything is compared with; null takes it away.
+    // The name under the tile everything is compared with; null takes it away.
     setHere(spot) {
       if (hereMarker) { hereMarker.remove(); hereMarker = null; }
       if (!spot) return;
       const element = document.createElement("div"), stem = document.createElement("div"), badge = document.createElement("div");
-      element.className = "hereMarker"; stem.className = "hereStem"; badge.className = "hereBadge"; badge.textContent = "here";
+      element.className = "hereMarker"; stem.className = "hereStem"; badge.className = "hereBadge"; badge.textContent = spot.name;
       element.append(stem, badge);
       hereMarker = new maplibregl.Marker({ element, anchor: "top" }).setLngLat([spot.longitude, spot.latitude]).addTo(map);
     },

@@ -1,0 +1,262 @@
+// The map: a street map in the background (if its service answers), the hexagons underneath its labels, the outline of
+// the selected tile and the markers of the places.
+import { settings } from "./settings.js?v=72fdff349a";
+
+const maplibregl = globalThis.maplibregl;
+const EMPTY = { type: "FeatureCollection", features: [] };
+const PLAIN_STYLE = { version: 8, sources: {}, layers: [{ id: "plain-background", type: "background", paint: { "background-color": "#f3f2ee" } }] };
+export const CREDITS = "Timetable: <a href=\"https://www.delfi.de\" target=\"_blank\" rel=\"noopener\">DELFI e.V.</a>, provided by <a href=\"https://gtfs.de\" target=\"_blank\" rel=\"noopener\">gtfs.de</a>, <a href=\"https://creativecommons.org/licenses/by/4.0/\" target=\"_blank\" rel=\"noopener\">CC BY 4.0</a> · " +
+  "Walking paths: © <a href=\"https://www.openstreetmap.org/copyright\" target=\"_blank\" rel=\"noopener\">OpenStreetMap contributors</a> · " +
+  "Population: Statistische Ämter des Bundes und der Länder, Zensus 2022, <a href=\"https://www.govdata.de/dl-de/by-2-0\" target=\"_blank\" rel=\"noopener\">dl-de/by-2-0</a> · " +
+  "Search: <a href=\"https://photon.komoot.io\" target=\"_blank\" rel=\"noopener\">Photon by komoot</a>";
+
+// handlers: { onSelect(latitude, longitude), onPoint(latitude, longitude, x, y), onPointLeft(), onMoved(), onBackground(isAvailable) }
+export function createMapView(container, handlers) {
+  const map = new maplibregl.Map({ container, style: PLAIN_STYLE, center: settings.firstView.centre, zoom: settings.firstView.zoom, minZoom: 4, maxZoom: 16,
+    dragRotate: false, pitchWithRotate: false, touchPitch: false, attributionControl: false });
+  map.touchZoomRotate.disableRotation();
+  map.keyboard.disableRotation();
+  let creditsControl = null;
+  const foldCredits = () => { const box = map.getContainer().querySelector(".maplibregl-ctrl-attrib"); if (box) { box.classList.remove("maplibregl-compact-show"); box.removeAttribute("open"); } };
+  const showCredits = (more) => { if (creditsControl) map.removeControl(creditsControl); creditsControl = new maplibregl.AttributionControl({ compact: window.innerWidth < 700, customAttribution: CREDITS + more }); map.addControl(creditsControl, "bottom-right"); if (window.innerWidth < 700) foldCredits(); };
+  showCredits("");
+  map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
+  map.addControl(new maplibregl.ScaleControl({ unit: "metric" }), "bottom-right");
+  let selectionData = EMPTY, placeOutlineData = EMPTY, markerColour = settings.markerColour;
+  // The hexagons are painted on a canvas of our own, which the map shows as a picture stretched over a box of the map.
+  // (Handing some 20,000 hexagons to the map library as shapes cost several hundred megabytes of memory.)
+  const hexagonCanvas = document.createElement("canvas");
+  hexagonCanvas.width = hexagonCanvas.height = 2;
+  let hexagonCorners = [[0, 1], [1, 1], [1, 0], [0, 0]];
+  const markers = [];
+  let markerPlaces = [], badgesOnPointing = false, pictureOpacity = settings.hexagonOpacity;
+
+  // Our layers have to be put back whenever the style changes.
+  function addOwnLayers() {
+    if (map.getSource("hexagons")) return;
+    const firstLabelLayer = (map.getStyle().layers || []).find((layer) => layer.type === "symbol");
+    // The dots that the background map puts at towns and cities are taken away: they look like place markers. The names stay.
+    for (const layer of map.getStyle().layers || []) if (layer.type === "symbol" && layer["source-layer"] === "place" && layer.layout && layer.layout["icon-image"] !== undefined) {
+      map.setLayoutProperty(layer.id, "icon-image", ""); map.setLayoutProperty(layer.id, "text-offset", [0, 0]); map.setLayoutProperty(layer.id, "text-anchor", "center");
+    }
+    const below = firstLabelLayer ? firstLabelLayer.id : undefined;
+    map.addSource("hexagons", { type: "canvas", canvas: hexagonCanvas, coordinates: hexagonCorners, animate: false });
+    // The traced borders of the places' tiles. The line lies half inside a tile; a line of width w leaves the share
+    // (1 - w / (2 r))^2 of a hexagon with inner radius r free, so w = 2 r (1 - sqrt(share)) keeps exactly the wanted share.
+    // r in pixels doubles with every zoom, hence the exponential rise up to the largest width.
+    const pixelsPerMetreAtZoom0 = 1 / (78271.5 * Math.cos(51 * Math.PI / 180));                       // in the middle of Germany
+    const widthAtZoom0 = 2 * settings.tileInnerRadiusMetres * pixelsPerMetreAtZoom0 * (1 - Math.sqrt(settings.markerOutlineVisibleShare));
+    const zoomOfLargest = Math.log2(settings.markerOutlineLargestPixels / widthAtZoom0);
+    map.addSource("place-outlines", { type: "geojson", data: placeOutlineData });
+    map.addLayer({ id: "place-outlines", type: "line", source: "place-outlines", paint: { "line-color": markerColour,
+      "line-width": ["interpolate", ["exponential", 2], ["zoom"], 0, widthAtZoom0, zoomOfLargest, settings.markerOutlineLargestPixels, 24, settings.markerOutlineLargestPixels] } });
+    map.addSource("selection", { type: "geojson", data: selectionData });
+    map.addLayer({ id: "hexagon-fill", type: "raster", source: "hexagons", paint: { "raster-opacity": pictureOpacity, "raster-fade-duration": 0 } }, below);
+    map.addLayer({ id: "selection-halo", type: "line", source: "selection", paint: { "line-color": "#ffffff", "line-width": 5.5 } });
+    map.addLayer({ id: "selection-line", type: "line", source: "selection", paint: { "line-color": "#0b0b0b", "line-width": 2.5 } });
+  }
+  map.on("style.load", addOwnLayers);
+  map.on("load", addOwnLayers);
+  // On a phone the full credits would cover a third of the map: they start folded behind the "i" button, and a short
+  // credits line stays visible in the legend.
+  if (window.innerWidth < 700) map.once("load", foldCredits);
+
+  // The background map. The page works without it, so a failure only switches the note on.
+  (async () => {
+    const control = new AbortController(), timer = setTimeout(() => control.abort(), settings.mapStyleWaitMilliseconds);
+    try {
+      const response = await fetch(settings.mapStyleAddress, { signal: control.signal, credentials: "omit", referrerPolicy: "no-referrer" });
+      if (!response.ok) throw new Error("status " + response.status);
+      const style = await response.json();
+      map.setStyle(style, { diff: false });
+      handlers.onBackground(true);
+    } catch (error) { handlers.onBackground(false); } finally { clearTimeout(timer); }
+  })();
+
+  map.on("click", (event) => handlers.onSelect(event.lngLat.lat, event.lngLat.lng));
+  map.on("mousemove", (event) => { if (!event.originalEvent || event.originalEvent.pointerType !== "touch") handlers.onPoint(event.lngLat.lat, event.lngLat.lng, event.point.x, event.point.y); });
+  map.on("mouseout", () => handlers.onPointLeft());
+  map.on("movestart", () => handlers.onPointLeft());
+  map.on("moveend", () => handlers.onMoved());
+  map.on("move", () => handlers.onMoving());
+
+  return {
+    map,
+    showCredits,                                       // more: what other countries add to the credits of the map
+    // The box to fill with hexagons: the visible part of the map and a margin around it, so that small moves need no redraw.
+    box(marginShare) {
+      const bounds = map.getBounds(), width = bounds.getEast() - bounds.getWest(), height = bounds.getNorth() - bounds.getSouth();
+      return { west: bounds.getWest() - marginShare * width, east: bounds.getEast() + marginShare * width, south: bounds.getSouth() - marginShare * height, north: bounds.getNorth() + marginShare * height };
+    },
+    // Paints the hexagons into the box. groups: colour -> list of corner lists (longitude and Mercator height in turn).
+    // The size of the picture for a box, and its pixels per degree of longitude.
+    pictureOf(box) {
+      const container = map.getContainer(), sharpness = Math.min(window.devicePixelRatio || 1, 2), marginFactor = (box.east - box.west) / Math.max(1e-9, map.getBounds().getEast() - map.getBounds().getWest());
+      let width = container.clientWidth * marginFactor * sharpness, height = container.clientHeight * marginFactor * sharpness;
+      const shrink = Math.min(1, settings.largestCanvasSide / Math.max(width, height));
+      width = Math.max(2, Math.round(width * shrink)); height = Math.max(2, Math.round(height * shrink));
+      return { width, height, acrossFactor: width / (box.east - box.west), perScreenPoint: width / Math.max(1, container.clientWidth * marginFactor) };
+    },
+    // How many pixels of the picture a hexagon of this resolution is wide (0.0132 degrees of longitude at resolution 8 in
+    // the middle of Germany; each coarser resolution is the square root of 7 times as wide).
+    hexagonPixels(box, resolution) { return 0.0132 * Math.pow(7, (8 - resolution) / 2) * this.pictureOf(box).acrossFactor; },
+    // Paints the tiles whose centres lie in the box straight into the pixels of the picture, each as a stamp of the shape
+    // of the tile nearest to the middle of the box (the tiles of one view are near enough alike). About twenty times as
+    // fast as drawing every hexagon as a path. Returns the number of tiles.
+    // heights: Mercator height per tile; colourNumbers: per tile, a number in colourList; cornersOfTile(tile): longitude
+    // and Mercator height of its corners in turn.
+    // kinds (the mixed tile set): per tile 0 or 1 for its size; each size gets a stamp of its own.
+    paintStamps(box, longitudesE7, heights, colourNumbers, colourList, cornersOfTile, kinds) {
+      const mercator = (latitude) => Math.log(Math.tan(Math.PI / 4 + Math.max(-85, Math.min(85, latitude)) * Math.PI / 360));
+      const top = mercator(box.north), bottom = mercator(box.south), { width, height, acrossFactor } = this.pictureOf(box), downFactor = height / (top - bottom);
+      hexagonCanvas.width = width; hexagonCanvas.height = height;
+      const context = hexagonCanvas.getContext("2d"), image = context.createImageData(width, height), pixels = new Uint32Array(image.data.buffer);
+      const inks = colourList.map((colour) => { if (!colour) return 0;                // 0: tiles of this colour are left out
+        const parts = colour.startsWith("#") ? [1, 3, 5].map((at) => parseInt(colour.slice(at, at + 2), 16)) : colour.match(/\d+/g).map(Number); return (0xFF000000 | (parts[2] << 16) | (parts[1] << 8) | parts[0]) >>> 0; });
+      const westE7 = box.west * 1e7, eastE7 = box.east * 1e7, acrossE7 = acrossFactor / 1e7, middleE7 = (westE7 + eastE7) / 2, middleHeight = (top + bottom) / 2;
+      const found = [], nearestOfKind = [-1, -1], distanceOfKind = [Infinity, Infinity];
+      for (let tile = 0; tile < heights.length; tile++) {
+        const longitude = longitudesE7[tile], tileHeight = heights[tile];
+        if (longitude < westE7 || longitude > eastE7 || tileHeight < bottom || tileHeight > top) continue;
+        found.push(tile);
+        const distance = Math.abs(longitude - middleE7) * acrossE7 + Math.abs(tileHeight - middleHeight) * downFactor;
+        const kind = kinds ? kinds[tile] : 0;
+        if (distance < distanceOfKind[kind]) { distanceOfKind[kind] = distance; nearestOfKind[kind] = tile; }
+      }
+      const rowsOfKind = nearestOfKind.map((nearest) => {
+        if (nearest < 0) return null;
+        // The stamp: per row of pixels, from where to where the model tile reaches, a little widened so that no gaps stay.
+        const corners = cornersOfTile(nearest), across = [], down = [], widened = 0.75;
+        for (let corner = 0; corner < corners.length; corner += 2) { across.push((corners[corner] * 1e7 - longitudesE7[nearest]) * acrossE7); down.push((heights[nearest] - corners[corner + 1]) * downFactor); }
+        const highest = Math.min(...down), lowest = Math.max(...down), rows = [];
+        for (let row = Math.ceil(highest - widened); row <= Math.floor(lowest + widened); row++) {
+          const at = Math.min(lowest - 1e-6, Math.max(highest + 1e-6, row));
+          let from = Infinity, to = -Infinity;
+          for (let corner = 0, count = across.length; corner < count; corner++) {
+            const next = (corner + 1) % count;
+            if ((down[corner] - at) * (down[next] - at) > 0 || down[corner] === down[next]) continue;
+            const crossing = across[corner] + (across[next] - across[corner]) * (at - down[corner]) / (down[next] - down[corner]);
+            if (crossing < from) from = crossing; if (crossing > to) to = crossing;
+          }
+          if (to >= from) rows.push(row, Math.round(from - widened), Math.max(Math.round(from - widened) + 1, Math.round(to + widened)));
+        }
+        if (!rows.length) rows.push(0, 0, 1);
+        return rows;
+      });
+      {
+        for (const tile of found) {
+          const rows = rowsOfKind[kinds ? kinds[tile] : 0], middleAcross = Math.round((longitudesE7[tile] - westE7) * acrossE7), middleDown = Math.round((top - heights[tile]) * downFactor), ink = inks[colourNumbers[tile]];
+          if (!ink) continue;
+          for (let part = 0; part < rows.length; part += 3) {
+            const row = middleDown + rows[part];
+            if (row < 0 || row >= height) continue;
+            const end = row * width + Math.min(width, middleAcross + rows[part + 2]);
+            for (let at = row * width + Math.max(0, middleAcross + rows[part + 1]); at < end; at++) pixels[at] = ink;
+          }
+        }
+      }
+      context.putImageData(image, 0, 0);
+      this.showPicture(box);
+      return found.length;
+    },
+    // drawOutlines: false, true (the lines of today), or a line style { colour, cssWidth, edgeColour, edgeCssWidth }.
+    // groups: colour -> list of corners; or (the mixed tile set) several such maps, painted one over the other,
+    // of which one marked withoutLines gets no outlines.
+    paintHexagons(box, groups, drawOutlines) {
+      const layers = Array.isArray(groups) ? groups : [groups];
+      const lineStyle = drawOutlines && drawOutlines.colour ? drawOutlines : null;
+      if (lineStyle) drawOutlines = false;
+      const mercator = (latitude) => Math.log(Math.tan(Math.PI / 4 + Math.max(-85, Math.min(85, latitude)) * Math.PI / 360));
+      const top = mercator(box.north), bottom = mercator(box.south), { width, height, acrossFactor, perScreenPoint } = this.pictureOf(box);
+      hexagonCanvas.width = width; hexagonCanvas.height = height;                     // also clears it
+      const context = hexagonCanvas.getContext("2d"), downFactor = height / (top - bottom);
+      context.lineJoin = "round";
+      // Painted in batches: one path with tens of thousands of hexagons takes seconds, many short ones do not.
+      const batch = 300;
+      for (const layer of layers) for (const [colour, list] of layer) {
+        const outlined = drawOutlines && !layer.withoutLines;
+        context.fillStyle = colour; context.strokeStyle = outlined ? "rgba(255,255,255,0.3)" : colour; context.lineWidth = outlined ? 1 : 0.8;
+        for (let first = 0; first < list.length; first += batch) {
+          context.beginPath();
+          for (let number = first, end = Math.min(list.length, first + batch); number < end; number++) {
+            const corners = list[number];
+            context.moveTo((corners[0] - box.west) * acrossFactor, (top - corners[1]) * downFactor);
+            for (let corner = 2; corner < corners.length; corner += 2) context.lineTo((corners[corner] - box.west) * acrossFactor, (top - corners[corner + 1]) * downFactor);
+            context.closePath();
+          }
+          context.fill(); context.stroke();   // the stroke closes the hairline gaps between neighbours
+        }
+      }
+      // The lines of a line style go over the finished fills in a pass of their own, so that no neighbour's fill covers half a
+      // line; the edge first (wider, under the line), then the line. Widths are in screen points.
+      if (lineStyle) for (const [colour, lineWidth] of [[lineStyle.edgeColour, lineStyle.edgeCssWidth], [lineStyle.colour, lineStyle.cssWidth]]) {
+        if (!colour) continue;
+        context.strokeStyle = colour; context.lineWidth = lineWidth * perScreenPoint;
+        for (const layer of layers) for (const list of layer.withoutLines ? [] : layer.values()) for (let first = 0; first < list.length; first += batch) {
+          context.beginPath();
+          for (let number = first, end = Math.min(list.length, first + batch); number < end; number++) {
+            const corners = list[number];
+            context.moveTo((corners[0] - box.west) * acrossFactor, (top - corners[1]) * downFactor);
+            for (let corner = 2; corner < corners.length; corner += 2) context.lineTo((corners[corner] - box.west) * acrossFactor, (top - corners[corner + 1]) * downFactor);
+            context.closePath();
+          }
+          context.stroke();
+        }
+      }
+      this.showPicture(box);
+    },
+    // Puts the painted picture on the map at the place of the box.
+    showPicture(box) {
+      hexagonCorners = [[box.west, box.north], [box.east, box.north], [box.east, box.south], [box.west, box.south]];
+      const source = map.getSource("hexagons");
+      if (source) { source.setCoordinates(hexagonCorners); source.play(); map.triggerRepaint(); map.once("render", () => source.pause()); }
+    },
+    hexagonCanvas,
+    setSelection(ring) {
+      selectionData = ring ? { type: "FeatureCollection", features: [{ type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: ring } }] } : EMPTY;
+      const source = map.getSource("selection"); if (source) source.setData(selectionData);
+    },
+    // places: [{ latitude, longitude, label }]
+    // rings: the closed outlines of the places' tiles, or none.
+    setPlaceOutlines(rings) {
+      placeOutlineData = { type: "FeatureCollection", features: rings.map((ring) => ({ type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: ring } })) };
+      const source = map.getSource("place-outlines"); if (source) source.setData(placeOutlineData);
+    },
+    // The colour of ring, stem, badge and traced outline.
+    setMarkerColour(colour) {
+      map.getContainer().style.setProperty("--marker", colour);
+      if (map.getLayer("place-outlines")) map.setPaintProperty("place-outlines", "line-color", colour);
+      markerColour = colour;
+    },
+    // style: "pin" = a small badge on a stem above the spot; "ring" = no badge. spot: "thin" = an open ring on the spot;
+    // "outline" = no ring, the tile's border is traced by setPlaceOutlines instead. Only the badge takes the pointer,
+    // so the tiles underneath can still be pointed at.
+    setPlaceMarkers(places, style, spot) {
+      const withRing = spot !== "outline";
+      while (markers.length) markers.pop().remove();
+      markerPlaces = places; badgesOnPointing = style !== "pin";
+      for (const place of places) {
+        const element = document.createElement("div");
+        element.className = "placeMarkerOpen" + (badgesOnPointing ? " placeMarkerWaiting" : "");   // waiting: badge and name appear when the pointer comes near
+        const badge = document.createElement("div"), stem = document.createElement("div");
+        badge.className = "placeMarkerBadge"; stem.className = "placeMarkerStem"; badge.textContent = badgesOnPointing ? place.label + " · " + place.title : place.label; badge.title = place.title;
+        element.append(badge, stem);
+        if (withRing) { const ring = document.createElement("div"); ring.className = "placeMarkerRing"; element.append(ring); }
+        markers.push(new maplibregl.Marker({ element, anchor: "bottom", offset: [0, withRing ? 4.5 : 0] }).setLngLat([place.longitude, place.latitude]).addTo(map));
+      }
+    },
+    // Without badges: show the badge and name of the place whose tile the pointer is on, or whose spot is within a few pixels.
+    // ON TRIAL: another strength of the tiles than the page's own.
+    setPictureOpacity(opacity) { pictureOpacity = opacity; if (map.getLayer("hexagon-fill")) map.setPaintProperty("hexagon-fill", "raster-opacity", opacity); },
+    revealMarkers(x, y, placeNumber, none, reach) {
+      if (!badgesOnPointing) return;
+      markers.forEach((marker, number) => {
+        let near = false;
+        if (!none) { const spot = map.project([markerPlaces[number].longitude, markerPlaces[number].latitude]); const edge = map.project([markerPlaces[number].longitude + settings.tileOuterRadiusMetres / (111320 * Math.cos(markerPlaces[number].latitude * Math.PI / 180)), markerPlaces[number].latitude]); near = number === placeNumber || Math.hypot(spot.x - x, spot.y - y) <= Math.max(reach.pixels, reach.tileRadii * (edge.x - spot.x)); }
+        marker.getElement().classList.toggle("placeMarkerWaiting", !near);
+      });
+    },
+    showPoint(latitude, longitude) { map.easeTo({ center: [longitude, latitude], zoom: Math.max(map.getZoom(), settings.selectionZoom), duration: 600 }); },
+    centre() { const centre = map.getCenter(); return { latitude: centre.lat, longitude: centre.lng }; },
+  };
+}
