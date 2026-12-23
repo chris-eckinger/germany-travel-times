@@ -888,7 +888,7 @@ Eight minutes on the average decide between a day off and half a day off.
 - **Keeping the limits costs next to nothing** where it is possible: 0 to 4 minutes on average (middle).
 - **Often no home keeps them.** That is an answer in itself: "with these two jobs, 45 minutes for both does not exist". The average never says so. In the rows with two jobs and no family, one of the two limits can practically always be kept.
 - **Two jobs only: "Short and fair" does the same without any setting** (92 to 100%). With a family far away it fails, because it moves the home towards the family; there only limits help. So the gain is largest for near and far places together.
-- **What remains is small:** 4 to 93 of the 60,000 homes (middle). For homes that is the use: a short list of areas instead of a large dark spot.
+- **What remains is small:** 4 to 40 of the 60,000 homes (middle of each row). For homes that is the use: a short list of areas instead of a large dark spot.
 
 **Examples on all tiles** (`home_example.py`). Work in Frankfurt and Mainz at most 45 min, family in Hamburg at most 5 h: the best average is Frankfurt, 50 min from Mainz. Inside all limits are 18 tiles with 9,800 residents, the best a little east of Mainz main station (37 and 20 min, Hamburg 4 h 55), for 16 min more on average, mostly the rare trip. Counted by how often, Frankfurt comes out again and misses the limit. With Darmstadt instead of Mainz the best average already keeps all limits, and the limits only show the other 109 tiles that do.
 
