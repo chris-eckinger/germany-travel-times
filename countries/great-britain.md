@@ -92,9 +92,11 @@ About 10,500 weekday trips (2%) still have a neighbour on the same line and way 
 - **Our files against the published files:** 960 random trips, 240 for each kind of day (40 trains, 200 buses, Underground and trams from five regions), compared call by call (`check_trips.py`): 959 agree. The other one has the right times; the source puts the two platforms of Blackhorse Lane tram stop 457 m apart. An earlier build was checked the same way with other regions.
 - **Stations in the wrong place:** `find_misplaced.py` looks for rides that would be impossibly fast. It found one, Belsize Park Underground station, which the bus service's file puts into the Irish Sea; it now stands at its platforms (`positions_from_platforms`).
 - Walks: `check_tables.py` finds no problem; an independent search on 60 random tiles gives the same entries, no mismatch.
+- **In the page** (a local copy of the live site with both islands added): no tile gets slower from London, Holyhead, Dublin or Belfast when the other country is switched on (`slower_tiles.js`), and `countries_lost.py ireland great-britain` ends with 0. One place in London with both islands: 20 s on a laptop, 16 s at phone size; the page's process takes up to 2.8 and 2.4 GB (test machine, 4 cores, no download time).
+- **Time zones:** every agency in the eleven regional files, the national bus file and the files of the Republic's and Northern Ireland's buses states Europe/London, the Irish ferry file Europe/Dublin. Both clocks agree all year. Network Rail's file states no zone and is in local time.
 - Every trip in the eleven regional files has stop times.
 - Trips on a weekday and Sunday, without trains: London 123,630 / 96,701; Birmingham 30,625 / 10,917; Manchester 17,327 / 8,673; Leeds and Bradford 12,073 / 4,219; Tyneside 10,098 / 5,781; Glasgow 8,910 / 4,881; Edinburgh 7,037 / 4,875; Cardiff 2,851 / 1,231; Cornwall 2,475 / 846; Highlands 1,628 / 477; Mid Wales 701 / 195.
-- Not checked: against a journey planner; in the page itself; whether the change times by station size fit British stations.
+- Not checked: against a journey planner; on a real phone; whether the change times by station size fit British stations.
 
 ## Joining with Ireland
 
@@ -105,6 +107,12 @@ About 10,500 weekday trips (2%) still have a neighbour on the same line and way 
 - **The coach Belfast to Glasgow** (Ulsterbus 923, three a day each way with the ship) stays whole. Two trips a day that only run inside Scotland are dropped by the general rule, because Great Britain's file does not know them.
 - Five stations are the same in both countries: two at Port Rodie (Stranraer), Stena Terminal, Buchanan Bus Station, Rosslare Europort.
 - **Saturday:** Great Britain shows 9 January, Ireland 2 January. The coach is Ireland's, the ships are Great Britain's, so no trip is put together from two dates.
+
+## For the joins still to come
+
+- **France, Belgium, the Netherlands:** Eurostar was left out of Network Rail's file on purpose (`LEFT_OUT` in `read_network_rail.py`, operator ES), so it cannot run twice. It has to come from the other countries' files, with London St Pancras, Ebbsfleet and Ashford joined to the stations here.
+- **The Netherlands:** the ship Harwich - Hoek van Holland, two each way per day, is in Great Britain's timetable, whole. Its quay there was set by hand (51.9755, 4.1285).
+- Coaches (FlixBus) run through to the mainland and may be in the other countries' files too.
 
 ## Files
 
