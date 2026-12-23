@@ -2,9 +2,10 @@
 
   python3 -I checks/countries_lost.py <country> <country> [<country> ...] [--data <folder>]      (from the repository folder, Germany first)
 
-For each trip that a link or a group of these countries takes out: every ride between two of its stops inside the country its file is from (get
+For each trip that a link or a group of these countries takes out: every ride between two of its stops that are not in another one of them (get
 on allowed at the one, get off at the other) must still exist on one trip that is left, that leaves no earlier and arrives no later.
 Exit code 1 if a ride is lost or slower.
+A ride that begins or ends in a country not given may be up to five minutes off: neither file is the one that counts there.
 """
 import collections
 import glob
@@ -49,10 +50,13 @@ def name(value):
     return bytes(table["names_utf8"][table["name_offsets"][index]:table["name_offsets"][index + 1]]).decode()
 
 
-home = {}
+outlines = ",".join(f"{country}={data}/walking/work/germany_land.geojson" if country == "germany" else f"{country}={data}/{country}/work/land.geojson" for country in countries)
+THIRD_COUNTRY_SECONDS = 300
+home, elsewhere = {}, {}                # in the country itself or in a country that is not among those given
 for country in countries:
-    outline = f"{country}={data}/walking/work/germany_land.geojson" if country == "germany" else f"{country}={data}/{country}/work/land.geojson"
-    home[country] = mark_countries(outline, stations[country]["latitude_e7"] / 1e7, stations[country]["longitude_e7"] / 1e7) == country
+    where = mark_countries(outlines, stations[country]["latitude_e7"] / 1e7, stations[country]["longitude_e7"] / 1e7)
+    elsewhere[country] = ~np.isin(where, countries)
+    home[country] = (where == country) | elsewhere[country]
 
 
 def rides(hops):
@@ -128,6 +132,7 @@ for kind in ("weekday", "friday", "saturday", "sunday"):
             leaves[number][station].append((place, moment))
     for country in countries:
         inside = {code(country, int(station)) for station in np.flatnonzero(home[country])}
+        third = {code(country, int(station)) for station in np.flatnonzero(elsewhere[country])}
         lost, looked = [], 0
         for number, hops in removed[country].items():
             on, off = rides(hops)
@@ -141,7 +146,7 @@ for kind in ("weekday", "friday", "saturday", "sunday"):
                         continue
                     looked += 1
                     loss = min((max(early, moment - arrival) for early, other, at in options for stop, moment in leaves[other].get(target, ()) if stop > at), default=99999)
-                    if loss > 0:
+                    if loss > (THIRD_COUNTRY_SECONDS if station in third or target in third else 0):
                         worst.append((loss, station, departure, target, arrival))
             if worst:
                 lost.append((number, hops, sorted(worst, reverse=True)))
