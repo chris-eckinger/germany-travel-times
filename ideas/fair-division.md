@@ -42,6 +42,7 @@ Working note, 23 December 2026. `SPEC.md` ranks above it. Nothing here is on the
 | 31 | **Pulling the place closer by a false entry** | finding, better decisions | from three people on, the average is the hardest to cheat with a false home and the easiest with a double weight | nothing to build while one person enters everything; to remember if groups ever enter their places themselves |
 | 32 | **Members in two regions: take turns in proportion** | finding and picture, better decisions | 10 minutes more per trip than always meeting in the middle, and nearly everybody has meetings close to home; with three regions it costs 40 minutes and more | a picture or a sentence; no function: the map shows each region's place already |
 | 33 | **Does the meeting move away from somebody who joins?** | check of the views on trial | practically never: 0% with the average, at most 0.6% with "Short and fair" | nothing to do; one doubt less |
+| 34 | **The average only feels the direction** | finding, easy to understand | somebody lives an hour or two further out on the same line: the best average stays where it is in about 9 of 10 cases; "Short and fair" follows more often | a sentence that tells the two views apart; nothing to build |
 
 **How the field thinks.** First take away what nobody wants. What is left is a matter of opinion, and there people should see who gains and who loses. Fairness is judged over a series of meetings rather than one.
 
@@ -1149,6 +1150,28 @@ Counting a vote only from 10 minutes' difference on: no unbeaten city in 17 to 1
 
 **What it means.** The flaw exists in "Short and fair" but is too rare to matter. **Kind:** check, nothing to build.
 
+## 34. The average only feels the direction
+
+**Principle.** The old model for choosing a site: a board with a hole at each home, a string through each hole with a weight below, all strings tied in one knot. The knot comes to rest at the place with the least travel in all. If a hole moves further out along its string, the knot does not move: the pull stays the same, only the string gets longer.
+
+**Sources.** [Tellier 1972](https://doi.org/10.1111/j.1538-4632.1972.tb00472.x) (abstract: the comparison between forces and the best site is justified); [Canbolat and Wesolowsky 2011](https://doi.org/10.1016/j.ejor.2011.09.006) (title: the frame with strings is still used, with obstacles). The rest is general knowledge of the field.
+
+**Test** (`further_out.py`, 49 cities, every ninth tile). One member lives in city B instead of A, 45 minutes to 3 hours beyond it, and for all other members A lies on the way to B (at most 15 minutes of detour). 253 groups of 3, 52 of 5.
+
+| | Best place moves by under 5 km: 3 / 5 people | By over 50 km: 3 / 5 people |
+|---|---|---|
+| Average | 89 / 94% | 9 / 6% |
+| "Short and fair" | 62 / 77% | 33 / 21% |
+| Longest trip | 28 / 58% | 57 / 37% |
+
+- **With the average it hardly matters how far out somebody lives, only on which line.** The person in Kiel instead of Hamburg travels 90 minutes longer, and the best average does not react.
+- **"Short and fair" notices it more often.** That is the difference between the two views in one sentence: "The average asks from which side you come. "Short and fair" also asks how far."
+- It also explains section 31: whoever pretends to live further out gains almost nothing with the average.
+
+**Would a visitor notice it, and miss it?** Not as a function. The sentence may help in the text that explains the views; not tried on readers. **Kind:** finding.
+
+**Where it breaks down.** The cases were chosen so that B lies behind A, which is half of the reason for the result; for other moves it says nothing. With three people the best average is often one of the homes (section 23), and then it stays there anyway. Few cases with five people.
+
 ## Looked at and dropped
 
 - **Gains against the usual place** (the "status quo" of bargaining): colours for minutes saved against where one always meets. The page has it already: tap the usual place, then "Compare with here". Only abstracts read; not tried.
@@ -1244,3 +1267,4 @@ In `fair-division/`; needs `numpy`, `matplotlib`, a C compiler and Playwright.
 26. False entries (section 31): `python3 false_home.py <numbers>` (several minutes).
 27. Turns (section 32): `python3 turns.py <numbers>` (a few minutes); `python3 turns_picture.py <numbers> ../../docs/lists.json turns.png` draws the picture.
 28. Regional meetings (section 9) and joining (section 33): `python3 regional.py <numbers> ../../docs/lists.json`, `no_show.py` the same way (a few minutes each).
+29. Further out (section 34): `python3 further_out.py <numbers> ../../docs/lists.json` (about a minute).
