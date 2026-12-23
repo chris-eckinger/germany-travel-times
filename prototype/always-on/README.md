@@ -94,7 +94,12 @@ The longest step, shared between machines: `share_marks.sh`, one kind of day eac
 Marks for all connections made before that are carried over by `carry_marks.py`; the marks for the ticket are made afresh. Checked on the final site (`8d2cfcd`, 20 countries beside Germany) by a second program: every trip as before,
 115 to 149 copies a day each equal to the end of a trip that passes through Germany, nobody stays seated through an uncovered section, inside Germany nothing newly covered. With today's exact search on a weekday, 14 places,
 both directions, every 60th tile (133 million values): inside Germany and abroad no value slower than with the old rule; 11 values "from the place" are one minute faster than with all connections
-(probably the late minute of today's search, `lost_minute.c` of the regions session; not proven for each). Not checked that way: Friday, Saturday, Sunday.
+(probably the late minute of today's search, `lost_minute.c` of the regions session; not proven for each). Friday, Saturday and Sunday the same with 8 places and every 90th tile: nothing slower, 18 values one minute faster.
+Region files for both tickets: 26 MB, 16 places, both directions, all four kinds of day, every 60th tile: 128 comparisons with the ticket and 32 with all connections, no value different.
+Marks: `marks-20-countries-ticket/` (made after `ticket_abroad.py`), for all connections before it `marks-20-countries/`; cut `regions-20-countries.bin`.
+
+**Vehicles on their third day** (found on 23 December): the shared table looked at yesterday's vehicles only up to clock 48:00, today's search follows them. About ten coaches a day run longer. From places between Basel and Luxembourg
+0.1 to 0.2% of the values came out too late, by 32 to 38 minutes in the middle and at most 5 hours; `check_places.txt` had no such place, and `check.c` read the same shortened window. Since then compare also at Strasbourg, Metz, Basel and abroad.
 
 Limits: at most 1,000,000 stations per region (now 50,666, with 19 countries 64,521 in Finland; the page numbers them with 16 bits up to 65,536 and with 32 above) and 255 regions, checked by `part2.py` and `build.cpp`. The engine's limit of 1,048,576 stations does not matter here, since an engine
 holds one region. No walk may cross a cut: stations connected by walks form a group, and a group that is cut moves as a whole into the region with most of its rides (now 6 groups, 6 stations).
