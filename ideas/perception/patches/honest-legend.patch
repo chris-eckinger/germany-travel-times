@@ -1,0 +1,26 @@
+diff --git a/web/main.js b/web/main.js
+index 5cfb9291..13412762 100644
+--- a/web/main.js
++++ b/web/main.js
+@@ -296,7 +296,7 @@ function drawWhileMoving() { if (performance.now() - lastPaintEnd >= 2 * lastPai
+ const nameInSentence = (name) => (DEFAULT_DAYPARTS.some((daypart) => daypart.name === name) ? name.toLowerCase() : name);
+ const OLD_COLOURS_TEXT = " Faded: as before the change.";
+ // While a list is being calculated, the heading says of how many places the map already shows the average.
+-const placesSoFar = () => { const wanted = wantedJobs().length; return countedJobs.length && countedJobs.length < wanted ? countedJobs.length + " of your " + wanted + " places so far" : ""; };
++const placesSoFar = () => { const wanted = wantedJobs().length, counted = countedJobs.length, fewest = counted ? Math.min(counted, regionMap.fewestInView()) : 0; return counted && fewest < wanted ? (fewest < counted ? "at least " : "") + fewest + " of your " + wanted + " places so far" : ""; };
+ function renderLegend() {
+   renderFilter();
+   const title = element("legendTitle"), scale = element("legendScale"), note = element("legendNote");
+diff --git a/web/regionmap.js b/web/regionmap.js
+index 6059aaea..87c1d27c 100644
+--- a/web/regionmap.js
++++ b/web/regionmap.js
+@@ -779,6 +779,8 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+     waitsAt,
+     valueForShares(tile, shares) { const place = placeOf(tile); return place && place.chunk.sums ? place.chunk.sums.valueAt(place.at, shares) : NaN; },
+     // The keys of the places that are in the values of the view, wherever they have arrived first.
++    // The fewest places any coloured part in view holds: while a further place is worked in, parts with and without it stand side by side.
++    fewestInView() { let fewest = target.size; for (const [region, name] of neededChunks()) { const held = chunks.get(region), chunk = held && held[name]; if (!chunk || !chunk.sums || pictureOf(chunk)) continue; const count = [...chunk.sums.keys()].filter((key) => target.has(key)).length; if (count) fewest = Math.min(fewest, count); } return fewest; },
+     countedInView() { const found = new Set(); for (const [region, name] of neededChunks()) { const held = chunks.get(region), sums = held && held[name] && held[name].sums; if (sums) for (const key of sums.keys()) if (target.has(key)) found.add(key); if (held && held[name] && hasOnlyValues(held[name])) return new Set(target.keys()); } return found; },
+     isSearchReady: () => Boolean(search),
+     listProgress: () => lists.progress(), describeList: () => lists.describe(),

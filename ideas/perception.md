@@ -29,6 +29,7 @@ Working note, 23 December 2026. `SPEC.md` ranks above it. Nothing here is on the
 | 22 | **The force:** does the preset "Mon-Thu" choose for the visitor? (section 20) | inspiration, became a measure | up to two hours away Sunday takes 2 to 5 minutes longer in the middle; over 30 minutes for 4% or fewer | nothing to build |
 | 23 | **The exchanged card:** another place of the same name (section 21) | inspiration, found a fault | without the address search 30 stations and 98,787 stops are hidden behind a namesake; Lens in France could not be found | ready as a patch, rare case |
 | 24 | **Playing together without a conductor:** do the parallel helpers finish together? (section 22) | inspiration, became a measure | the last helper ends 0.02 to 0.22 s after the first, in 8 maps | nothing to build |
+| 25 | **The queue:** is the first place served first? (section 23) | inspiration, found a fault | nobody is overtaken; but the legend says "To your places" 0.8 to 2.4 s before every region holds all places | ready as a patch, 3 lines |
 | 5 | **Fewer, larger beats** (conductor) | inspiration | no difference | dropped |
 
 All times: cloud computer with 4 cores, browser without a window, files from the same computer. So no real network, no phone, no visitors. How something *feels* was not measured anywhere here.
@@ -597,6 +598,33 @@ Eleven questions take as long as before (21 to 64 instead of 39 to 69 ms); Frank
 - So a better division could save about 0.2 s at most. Not worth building.
 - **A warning for all timings on such a machine:** the page's main thread looked busy for about three quarters of the time or more. A second measurement (`measure/conductor.mjs`, Frankfurt) shows that the page's own code is only a small part of it. The largest part is work inside the browser, most likely drawing, because this machine has no graphics card. It takes a core away from the helpers. On a real device the times will differ; that was not measured.
 - Not tested: more helpers (the page never starts more than three), slow lines, several places, real devices.
+
+## 23. The queue: is the first place served first? (yes; found on the way: a legend that promises too much)
+
+**Queues.** People mind being overtaken, often more than the wait itself: [Larson 1987](https://doi.org/10.1287/opre.35.6.895) (abstract; he calls his paper speculative). [Zhou and Soman 2008](https://doi.org/10.1002/mar.20208), abstract, three studies: the order of arrival counts first, equal waits only after that.
+
+**Here.** Several places are worked out one after another. Does a later one push in?
+
+**Measured** (`measure/queue.mjs`; state fa0cb389, laptop size, very quick line, one run each): no. Frankfurt alone 4.9 s, Hamburg alone 4.7 s. Hamburg added 1.5 or 3 s after Frankfurt: both done after 7.8 s. Added together: 8.1 s. The first map also stays in sight while the second place is worked out, under the words "To 1 of your 2 places so far". That is right as it is.
+
+**The fault found on the way.** The second place reaches the regions one by one. As soon as the first region in view has it, the legend says "To your places", although other regions still show the times to the first place alone. Around Frankfurt the map then says about 1 hour, where the average to both places is above 2 hours.
+
+![Frankfurt still in the colours of one place, with the new words](perception/honest-legend.png)
+
+| Legend too early by | This machine | Four times slower |
+|---|---|---|
+| Frankfurt, then Hamburg | 1.7 s | 2.4 s |
+| Munich, then Berlin | 0.8 s | 1.9 s |
+
+(`measure/mixed.mjs`: colour beside the first place and legend at every picture, one run each.)
+
+**The repair** (`patches/honest-legend.patch`, 3 lines): as long as any coloured region in view lacks a place, the legend says "To at least 1 of your 2 places so far". Afterwards the words came before the first mixed picture and went after the last one, in all four runs.
+
+**Checked** (`measure/stuck.mjs`): three places, longest trip, other direction, Sunday, zoomed in, moved to France, reloaded, laptop and phone size: the words never stay when the map is done, no script errors. Fits fa0cb389 together with the three other patches of this folder.
+
+**Not covered:** while comparing with a spot the legend has other words and does not say "so far" at all. Not tested: slow lines, long lists, Safari, Firefox, real devices. The words were not read by anybody yet.
+
+**Would a visitor notice it, and miss it?** Seldom. But for a second or two the page says something wrong, and it can be avoided with three lines.
 
 ## Reading map
 
