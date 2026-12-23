@@ -180,6 +180,8 @@ What rivals do better: named saved places; time to each place; own mode per plac
 | OpenAlex | smartphone map sunlight colour | en | no |
 | OpenAlex | thematic map smartphone tooltip legend; bottom sheet, off-screen map | en | partly |
 | OpenAlex (meaning) | smartphone web map usability; accessibility map tool housing | en | yes / partly |
+| OpenAlex (meaning) | filter or slider with a maximum time or price as a hard cutoff | en | partly (Loosschilder 2016; models that assume limits) |
+| OpenAlex (meaning) | dynamic query sliders on maps, filtering out or greying | en | yes (Li & North 2003) |
 | Web | Stewart Zegras randomised voucher trial (4 tries) | en | no |
 | Web | Guo Peeta; Rodriguez Levine; skeleton screen user study | en | yes |
 | Web | weighting bias, Stutzer Frey; Simonsohn New Yorkers commute; commuting life satisfaction panel | en | partly / yes / yes |

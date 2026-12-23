@@ -20,7 +20,9 @@ Research and design note, 23 December 2026. Everything here is a proposal; nothi
 | 4 | Bold: "Compare with here" | living | medium | weak |
 | 5 | Five colour tones that colour-blind readers can tell apart | both | small | simulation only |
 
-The pictures come from a working trial copy with real timetable data (Mon–Thu, from the places). They are not drawings, but the copy is not published and has not been through the site checks.
+**Proposals 1 and 2 can be tried:** the interface session has built them on the branch `claude/equal-countries-ui` (link part `#trials=1&several=each`).
+
+The pictures here come from a separate working copy with real timetable data (Mon–Thu, from the places). They are not drawings, but the copy is not published and has not been through the site checks.
 
 ### 1. Each person's own time, for any number of places
 
@@ -47,6 +49,7 @@ The pictures come from a working trial copy with real timetable data (Mon–Thu,
   | 6 | 58% | 5 h 48 → 5 h 15 | 20 min |
 
   Example Hamburg, Berlin, Köln, München: the best average is Berlin's main station, with 6 h 19 for the traveller from Köln. Fulda costs 17 minutes more on average, and the longest trip falls to 4 h 06.
+  How to repeat it: [`collect_times.js`](reading-maps/measure/collect_times.js), then [`average_or_longest.py`](reading-maps/measure/average_or_longest.py).
 - **Limits:** mostly big cities, overlapping groups, Germany only, all tiles counted including empty ones.
 - **Evidence for the average as default:** real restaurant trips in Tokyo (57 people, 101 groups) fit the average best and the longest trip worst ([Han et al. 2023](https://arxiv.org/pdf/2302.11400), English, main tables read); habitual meeting places of pairs in Zurich point the same way ([Ji et al. 2024](https://doi.org/10.3929/ethz-b-000689219), English, partly read).
 - **Evidence against that:** a Japanese paper on 216 groups finds both rules equally good ([都市計画論文集 59(3), 2024](https://www.jstage.jst.go.jp/article/journalcpij/59/3/59_6010/_article/-char/ja/), Japanese, main tables read). Asked directly, 315 people preferred equal shares even at a higher total ([Arentze 2015](https://ideas.repec.org/a/eee/jotrge/v48y2015icp76-84.html), English, abstract only).
@@ -88,6 +91,7 @@ The pictures come from a working trial copy with real timetable data (Mon–Thu,
 - **Colour scale that starts pale in every range.** For: read more accurately than common scales, 53 people ([Braun et al. 2022](https://arxiv.org/abs/2207.12399), read in full). Against: scales with many hues are poorer for ranking places, 414 students ([Chen et al. 2025](https://doi.org/10.1080/15230406.2025.2474770), Chinese team, abstract only). No reason strong enough to reopen the decision.
 - **Loading in steps.** Better than a blank wait: 24 students worked nearly as well as with instant results ([Zgraggen et al. 2016](https://doi.org/10.1109/tvcg.2016.2607714), read in full). First coarse tiles, then fine ones, is the safe kind of step; first some of the hours or places is not, because the early picture is a different answer (judgement).
 - **Phones.** Search at the bottom helped, and more corners filled with buttons did worse, though differences were small, 120 people ([Horbiński et al. 2021](https://doi.org/10.3390/ijgi10030134), partly read). Most people cannot reach the upper corners well ([Rymarkiewicz & Medyńska-Gulij 2026](https://doi.org/10.1080/15230406.2026.2771881), abstract only).
+- **Time filter.** Sliders beat bar charts for simple range questions on a map, and lost to them for comparing and weighing up ([Li & North 2003](https://doi.org/10.1109/infvis.2003.1249020), English, abstract only). In a booking experiment with 1,492 people, those who filtered by price chose cheaper rooms and reacted less to higher prices, because they saw fewer of them; they also more often chose nothing ([Loosschilder et al. 2016](https://doi.org/10.1057/s41272-016-0074-9), English, main results read; people chose for themselves whether to filter, so this is no proof of cause). Whether readers of a travel-time map take the edge of a filter for a hard limit was not tested in anything found. Judgement: "all" as the start, as now, and tiles beyond the edge greyed rather than gone, are the careful choices.
 - **Zoomed out.** Small areas with extreme values were missed by 30–40% of 260 readers without a legend ([Schiewe 2019](https://link.springer.com/article/10.1007/s42489-019-00026-y), read in full). In our own check, the way hexagons are painted when zoomed out never moved a pixel by two or more colour steps from the typical resident's value.
 
 **Seen along the way:** in an emulated phone, a tap opens the tile card and also the small hover box with the same text. Worth a look on a real phone.
