@@ -1,12 +1,14 @@
 """Writes the station list that build_walking_tables reads: per station f64 latitude, f64 longitude, u64 flags
-(bit 0 = train station; bits 1 to 4 = served on Monday–Thursday, Friday, Saturday, Sunday: `served_days` of prep/README.md × 2).
+(bit 0 = train station; bits 1 to 4 = somebody may get on or off there on Monday–Thursday, Friday, Saturday, Sunday).
 
   python3 -I walking/make_station_input.py stations <stations.raw.bin or stations.bin from prep/> <stations_input.bin>
-      The stations of the project, in their numbering (prep/README.md).
+      The stations of the project, in their numbering (prep/README.md). Needs the four service-day files beside them, and also writes
+      <stations_input.bin>.lines: which lines call at each station (station_lines.rs). build_walking_tables chooses farther stops by them.
   python3 -I walking/make_station_input.py platforms <stops.txt of the feed> <stations_input.bin>
       Every boarding point of the feed (platforms not merged), as the old Frankfurt pipeline used them. For checks only.
 """
 import os
+import subprocess
 import sys
 
 import numpy as np
@@ -14,14 +16,9 @@ import numpy as np
 RECORD = np.dtype([("latitude", "<f8"), ("longitude", "<f8"), ("flag", "<u8")])
 mode, source_path, output_path = sys.argv[1:4]
 if mode == "stations":
-    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "prep"))
-    from container import read_container
-
-    header, streams = read_container(source_path)
-    records = np.zeros(header["station_count"], dtype=RECORD)
-    records["latitude"] = streams["latitude_e7"] / 1e7
-    records["longitude"] = streams["longitude_e7"] / 1e7
-    records["flag"] = streams["train_station"].astype(np.uint64) | (streams["served_days"].astype(np.uint64) << np.uint64(1))
+    program = os.path.join(os.path.dirname(os.path.abspath(__file__)), "target", "release", "station_lines")
+    subprocess.run([program, os.path.dirname(os.path.abspath(source_path)), output_path], check=True)
+    records = np.fromfile(output_path, dtype=RECORD)
 elif mode == "platforms":
     import duckdb
 
@@ -33,5 +30,6 @@ elif mode == "platforms":
     records["longitude"] = rows["CAST(stop_lon AS DOUBLE)"]
 else:
     sys.exit(__doc__)
-records.tofile(output_path)
+if mode == "platforms":
+    records.tofile(output_path)
 print(f"{len(records):,} stations written to {output_path}, {int((records['flag'] & 1).sum()):,} of them train stations")

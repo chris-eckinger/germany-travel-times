@@ -6,6 +6,7 @@
 new: tiles/, border-strip.bin, land.geojson or land.geojson.gz. A country without a folder there is taken as it lies in the data folder.
 
   days     unpacks the delivery (prep/unpack_built.py; walking/unpack_country.py when it brings walks)     per country
+           and reports areas that nearly lose a kind of day (checks/service_by_day.py), which stops nothing
   links    pairs stations and trips with every country before it (build_country.sh <country> joining)      per country, after the days of both
   walks    what crosses its borders, and its own walks where they are not delivered (... walking)          per country, after its links and the walks of the countries before it
   again    the pairing a second time, now that the links with third countries are there: a coach stop    per country with two neighbours or more, after all walks
@@ -125,6 +126,10 @@ change, free = threading.Condition(), options.memory
 def work_on(step):
     global free
     good = step.is_done() or step.run()
+    if good and step.name == "days":                 # areas that nearly lose a kind of day: a report, it stops nothing
+        with open(f"{step.folder}/service-by-day.txt", "w") as report:
+            subprocess.run(["python3", "-I", "checks/service_by_day.py", step.key, built(step.key)], stdout=report, stderr=subprocess.STDOUT)
+        print(open(f"{step.folder}/service-by-day.txt").readline().rstrip() + f" ({step.folder}/service-by-day.txt)", flush=True)
     with change:
         step.state, free = "done" if good else "failed", free + step.memory
         print(f"{step.state}: {step.name} {step.key}" + ("" if good else f", see {step.folder}/log-{step.name}.txt"), flush=True)

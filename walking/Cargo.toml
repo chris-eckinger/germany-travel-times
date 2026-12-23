@@ -6,6 +6,7 @@ edition = "2021"
 [dependencies]
 osmpbf = "0.3"
 rayon = "1"
+flate2 = "1"
 
 [profile.release]
 opt-level = 3
