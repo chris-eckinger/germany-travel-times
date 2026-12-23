@@ -39,6 +39,7 @@ unpack "$second" border-strip.bin
 for other in germany $(python3 -I -c "import json; print(*json.load(open('countries.json'))['neighbours']['$second'].get('links', []))"); do
   [ -e "data/$other/work/land.geojson" ] || [ -z "$(ls "country-data/$other"/land.geojson* 2>/dev/null)" ] || python3 -I walking/unpack_country.py --outline "country-data/$other" "data/$other/work"
 done
+mkdir -p data/walking/work; [ -e data/walking/work/germany_land.geojson ] || ln -s ../../germany/work/land.geojson data/walking/work/germany_land.geojson        # the joining looks there, for pairs without Germany too
 export JOIN_WITH=$first PARTNERS=$first
 before=$(sha256sum "data/$second/link-$first/link-stations.bin" 2>/dev/null | cut -d" " -f1 || true)
 ./build_country.sh "$second" joining

@@ -53,7 +53,7 @@ Rule: if the operator's own connecting bus or train arrives inside the check-in 
 |---|---|---|
 | Ystad (10 min) | trains, 16 min before the ship | buses 190 (7 to 8 min before), 301 (5), 6 (12) |
 | Nynäshamn (20) | the operator's boat bus, [about an hour before](https://www.destinationgotland.se/en/all-about-the-trip/before-the-trip/water-bus/); it is not in Sweden's file | the last suburban train 43 before the ship, 12 to 29 min before with 8 min on foot; the one before it runs 30 min earlier |
-| Oskarshamn (20) | bus 160, 40 min before (Monday to Thursday) or 80 (Sunday) | bus 160, 15 to 20 min before |
+| Oskarshamn (20) | bus 160, 40 min before (Monday to Thursday) or 80 (Sunday) | bus 160, 15 to 20 min before. Not timed for the ship: it calls at the station at the same minutes all day, not at the ferry terminal. The operator's own boat bus runs there [in summer only](https://www.destinationgotland.se/en/all-about-the-trip/before-the-trip/connections-to-the-gotland-ferry/) |
 | Rønne (10) | most town and island buses, 16 to 30 min before | single buses: 1 (11 min before 16:30), 3 (10 before 14:30 on Friday), 3 and 4 before 06:30 |
 | Newhaven (45) | earlier trains | trains to Newhaven Harbour 17 to 47 min before |
 | Portsmouth (45, assumed) | earlier buses | town buses; National Express 030, 5 to 20 min before |
