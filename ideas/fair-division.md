@@ -930,6 +930,12 @@ The note on medical imaging (section 5j, branch `claude/ideas-medical-imaging`),
 
 **Order, as the reading session advises:** first the limit and a line in the card ("over the 3 h of Hamburg"); the map only together with the sentence for the empty case.
 
+### To settle first: has the owner already said no to limits?
+
+`SPEC.md` says of the calculation "Nothing is cut off. The only cap is 24 hours." Two source lists of the reading session go further ("the owner has rejected hard limits"); no such decision about limits that visitors set themselves was found in `SPEC.md` or `DECISIONS.md`. The proposal cuts nothing: no limit is preset, all tiles keep their minutes, and the map counts instead of hiding. Whether that fits the owner's wish is the owner's to say.
+
+**Not new in part:** Mapnificent shows where everyone is within one common number of minutes, yes or no (same source list, found there as a search excerpt). New against it: a limit for each place, and counting how many are kept.
+
 ## Looked at and dropped
 
 - **Gains against the usual place** (the "status quo" of bargaining): colours for minutes saved against where one always meets. The page has it already: tap the usual place, then "Compare with here". Only abstracts read; not tried.
@@ -938,6 +944,7 @@ The note on medical imaging (section 5j, branch `claude/ideas-medical-imaging`),
 
 - **The place must stand if someone cancels.** With 3 people it matters (34 min lost on average if the place stays, over 30 min in 39% of cases), but then people simply choose again. With 5 it is 10 min, with 12 one.
 
+- **"Draw a place for us":** let chance choose among the equally good areas. A lot is an old fair device ([Stone 2009](https://doi.org/10.1177/0090591709332329), abstract). Against it: in several experiments people were strongly opposed to tossing a coin even when they agreed that nothing spoke for either option ([Keren and Teigen 2010](https://doi.org/10.1017/s1930297500000942), abstract). And a drawn place is again one single tile, which the owner does not want. Dropped without a trial.
 - **Asking for resistance instead of approval** ([systemic consensing](https://www.wb-web.de/file/download/c93b2a9c-d8c4-b634-d7ca-d29580be9617/methoden_top_ha_systemischeskonsensieren_final_20151014.pdf), excerpt): everyone rates each proposal from 0 to 10 and the least total resistance wins. It needs input from every person; our times already say most of it.
 - **Several equally good offers at once** ([Leonardelli and others 2019](https://ideas.repec.org/a/eee/jobhdp/v152y2019icp64-83.html), search excerpt: six experiments, better results for both sides). It speaks for a map and against a single best tile, and changes nothing.
 - **A wide band of "practically as good".** Drivers did not care about differences below 31% on average when choosing a route ([González Ramírez and others 2020](https://doi.org/10.1016/j.tbs.2020.06.011), abstract; 496 people, 41 pairs of start and destination, no meeting places). Within 10% of the lowest average lie only 0.02 to 0.04% of the inhabited tiles, within 30% about 1 to 2% (`hubs.py`). So even a generous band leaves a small area, which the colours already show. No new map.
@@ -980,6 +987,7 @@ Sections 1 to 7 and 10 use 18 to 23 stations, mostly of large cities, five of th
 | French literature | search only: group decisions in companies, public debate about tram routes; nothing on meeting places of private groups | Spanish | nothing taken over |
 | Korean, Spanish, Italian | one search each. Korean: midpoint services for meeting are common there (an app that counts public transport times), and a conference paper of 2023 (search excerpt; its server did not answer) says that such services sometimes favour one side and compares ways of finding the middle. Spanish and Italian: nothing on meeting places | that Korean paper | nothing new to take over |
 | Groups that deserve their own stop | [Bullinger, Elkind and Latifian 2025](https://arxiv.org/abs/2411.08784) (first three pages): bus stops chosen so that no large enough group would be better off spending its share on stops of its own; the quickest choice overall and this kind of fairness exclude each other | the rest | carried over it would say *when* a large group should meet in two places ("a quarter of you would all be an hour quicker in ..."): belongs to idea 9, which waits; not tried |
+| Limits per place elsewhere, second look | Mapnificent: one common limit for all (see section 27) | | |
 | Limits per place elsewhere | Isochrone Tokyo, found by the reading session (`research/reading-maps/sources-living-tools-phones-loading.md`): several destinations blended on one map, settings for the longest time from door to door. Whether each destination has its own limit is not confirmed | the map itself | section 27 may not be new; the count of who can manage it was found nowhere |
 | Sharing the cost of a journey | search only: airport fees and the Shapley value ([Dubey 1982](https://doi.org/10.1287/mnsc.28.8.869), abstract), shared taxis ([Chau and others 2020](https://arxiv.org/abs/2007.08064), abstract) | | the page has no prices, so nothing to take over |
 | Majorities and minorities | abstracts: Goldman and Witzgall 1970, Azzi 1992 and [1993](https://doi.org/10.1006/jesp.1993.1009), [McGann 2004](https://doi.org/10.1177/0951629804038902) | weights between "per head" and "per place" (square root rule, seats in the European Parliament) | section 23 |
