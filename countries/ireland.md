@@ -18,7 +18,7 @@ Prepared on 22 December 2026. Complete but for the trains of Northern Ireland. A
 ## Gaps
 
 - **Trains of Northern Ireland** (Bangor, Larne, Portadown, Derry/Londonderry): the only open timetable (OpenDataNI, Open Government Licence) ran out on 13 December 2026, so it is left out. To check: whether a new one has appeared at `https://admin.opendatani.gov.uk/dataset/nir20160126v2`. Until then travel times there are upper limits, and nearest train stations are those of the Dublin-Belfast line.
-- **Ferries abroad** (Dublin, Rosslare, Cork, Belfast, Larne): in none of the files.
+- **Ferries abroad** are in none of the files. Those between Dublin or Rosslare and Wales, and one between Belfast and Cairnryan, come with Great Britain (`countries/great-britain.md`). Missing: ships from Cork, Larne and Rosslare to France and Spain, Belfast to Liverpool and Heysham, and most ships Belfast to Cairnryan.
 - **Platforms:** the source names none; every station is one stop. The numbers are therefore in `platform_counts` in `countries.json` (looked up on 22 December 2026). Connolly 7, Heuston 9 and Pearse 2 are from Wikipedia, as shown in search results (its pages did not answer directly; for Heuston OpenStreetMap has only platforms 1 to 8). The others are the platform numbers in OpenStreetMap, for Cork at least 6. The remaining stations with 150 or more trains are stops on the Dublin coast line without platform numbers there; they are not entered.
 - **No station reaches the class "large" even so** (at least 8 platforms and 150 trains): Connolly has 447 trains on a weekday but 7 platforms, Heuston 9 platforms but 148 trains. A change between trains takes 5 minutes everywhere. The limits were not bent for Ireland.
 - The source gives no change times of its own.
@@ -50,19 +50,21 @@ The published times are local time (`agency_timezone` says Europe/London, the sa
 
 ## Tiles and walks
 
-- 118,860 coarse tiles (resolution 8) and 312,522 fine ones (resolution 9, where at least 20 people live in the coarse tile). 6,970,107 residents.
+- 120,547 coarse tiles (resolution 8) and 315,784 fine ones (resolution 9, where at least 20 people live in the coarse tile). 7,045,495 residents.
+- **Homes on the shore count** (added on 23 December 2026): 1,687 coarse tiles have their centre in the sea but residents on land, 75,388 of them, for example in Galway and on Dublin Bay.
 - 1,513 tiles of open water left out, Lough Neagh with them.
 - **35,721 coarse tiles have no residents, 34,379 of them also no stop within 15 minutes on foot (1.2 km).**
 - 72.7% of the residents of the fine tiles live within 15 minutes on foot of a stop.
-- **Islands** (tables renewed on 23 December 2026; station numbers unchanged): walks over the sea are left out. 123 coarse tiles with 640 residents now have no walk to any stop, because their island has none. Long Island, Whiddy Island, Inishturk and Inis Bigil have small path networks of their own, which now count, so their people reach the ferry quay.
-- **45 inland stops**, Limerick Junction and Edgeworthstown stations among them, lay 500 m to 1.8 km from the nearest large piece of the path network, because the road beside them is not open to walkers in OpenStreetMap. No path led to them. They now have a link of 1.25 times the straight line (`countries/british-isles/connect_stops.py`).
-- Walks to the nearest train station have no limit in distance. Those of 18.2 hours or more, which the file cannot hold, are left out (27,562).
+- **Islands** (tables renewed on 23 December 2026; station numbers unchanged): walks over the sea are left out. 232 coarse tiles with 1,206 residents have no walk to any stop, mostly because their island has none. Long Island, Whiddy Island, Inishturk and Inis Bigil have small path networks of their own, which now count, so their people reach the ferry quay.
+- **45 inland stops**, Limerick Junction and Edgeworthstown stations among them, lay 500 m to 1.8 km from the nearest large piece of the path network, because the road beside them is not open to walkers in OpenStreetMap. No path led to them. They now have a link of 1.25 times the straight line (`walking/connect_stops.py`).
+- Walks to the nearest train station have no limit in distance. Those of 18.2 hours or more, which the file cannot hold, are left out (28,171).
 
 ## Checks
 
 - 180 random trips for each kind of day (60 from each file), 720 in all, compared call by call with the published files by a separate reader (`countries/british-isles/check_trips.py`): station, arrival, departure and day of operation agree in all 720.
-- Walking tables: `walking/check_tables.py` finds no problem; an independent search on 60 random tiles gives the same 425 entries, no mismatch.
+- Walking tables: `walking/check_tables.py` finds no problem; an independent search on 60 random tiles gives the same 448 entries, no mismatch.
 - Every service day fits its trip facts and the station numbers; the border strip unpacks again (2,266,238 nodes).
+- **One bus stop is in the wrong place** in the source: St Fanchea's College (Enniskillen) stands near Armagh, 77 km away. Two rides a day. Not corrected; found by `countries/british-isles/find_misplaced.py`.
 - Not checked: against a journey planner; whether single published times are right.
 
 ## Files
@@ -75,3 +77,14 @@ The two parts of the island are one country here because Kontur's tiles on the b
 
 Put the files into `data/ireland/raw/{all/all.zip, ni/ni.zip, ferry/ferry.zip}` and `data/osmraw/{ireland.osm.pbf, uk.osm.pbf, kontur_IE.gpkg, kontur_GB.gpkg}`, then
 `countries/british-isles/build.sh great-britain outline` and `countries/british-isles/build.sh ireland`.
+
+## Walks chosen by line, 23 December 2026
+
+Made with `walking/walks_by_line.sh` (branch `claude/research-reader`, b704f7d) with its default limits and `--island-component-nodes 10`, on the extracts of Ireland and the United Kingdom of 23 December 2026. Stations, days and tiles are unchanged.
+
+- 2,362,454 walks from tiles became 2,621,731, 50,660 footpaths 100,522; 9.5 MB became 10.2 MB.
+- **Nothing lost:** compared with the old rule on the same paths, no walk to a stop in use is gone and none takes longer. 26 walks to the two stops where nobody may get on or off (Tamlaght Road End, St Fanchea's College) are left out on purpose.
+- The path map is two days newer than that of the tables before. That alone took 20 walks out of the lists and made 1,291 others longer, 116 of them by more than a minute, and 3,082 shorter.
+- **Independent program:** 20 random tiles and 20 random stations, no difference. It looks 4 km around a tile; 66 tiles with farther lists were skipped.
+- **Open water:** no straight piece crosses more than the rule allows. Spike Island still has no walk to the mainland.
+- Northern Ireland's paths have to come from the extract of the whole United Kingdom: the small one of Northern Ireland lacks paths along the border, near Clones.
