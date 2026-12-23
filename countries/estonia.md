@@ -67,3 +67,10 @@ Two groups of lines use other dates, because the file ends their calendars altho
 - `walking/check_tables.py`: no problems.
 
 Not checked: buses against an official planner; whether the missing island ferries run in January.
+
+## Joined with Latvia
+
+- The link lies in `country-data/latvia/link-estonia`; build it again with `PARTNERS=estonia ./build_country.sh latvia joining walking`.
+- The two trains a day between Tartu and Rīga stand whole in the Estonian file: Rīga 6:45 to Tartu 9:59 and Tartu 15:56 to Rīga 19:48, German clock. Two more Latvian trains a day end at Valga in the Latvian file.
+- No trip had to be put together out of both files. 25 stations count as the same, among them Rīga, Valga, Valmiera, Sigulda and Cēsis. Valka bus station and its Estonian stops are joined by six footpaths of 1.5 to 5.5 minutes, each both ways.
+- 1,351 walks over the sea were left out between Finland and Estonia, 72 between Estonia and Latvia.

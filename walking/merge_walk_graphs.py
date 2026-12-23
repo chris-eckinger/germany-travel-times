@@ -27,7 +27,8 @@ def edges_of(folder, box):
     """Coordinates (packed into one number per node) of both ends of every edge inside the box, each edge once, and its length."""
     nodes = read(folder, "node_latitude_longitude", "<i4").reshape(-1, 2)
     offsets, targets, lengths = read(folder, "edge_offsets", "<u4"), read(folder, "edge_targets", "<u4"), read(folder, "edge_centimetres", "<u4")
-    step, ends_a, ends_b, metres = 4_000_000, [], [], []
+    step = 4_000_000
+    ends_a, ends_b, metres = [np.zeros(0, np.uint64)], [np.zeros(0, np.uint64)], [np.zeros(0, "<u4")]      # a neighbour without a common border has no path here
     inside = np.zeros(len(nodes), dtype=bool)
     for start in range(0, len(nodes), step):
         piece = np.asarray(nodes[start:start + step])
@@ -46,6 +47,8 @@ def edges_of(folder, box):
         ends_a.append(np.repeat(packed[start:start + step], count)[keep])
         ends_b.append(packed[np.searchsorted(chosen, target[keep])])
         metres.append(np.asarray(lengths[slots[keep]]))
+    if not ends_a:                      # a neighbour across the sea: none of its paths lie in the box
+        return np.zeros(0, dtype=np.uint64), np.zeros(0, dtype=np.uint64), np.zeros(0, dtype=lengths.dtype)
     return np.concatenate(ends_a), np.concatenate(ends_b), np.concatenate(metres)
 
 
@@ -55,6 +58,7 @@ known &= (np.abs(own[:, 0].astype(np.int64)) <= 900_000_000)
 widen = round(float(margin) * 1e7)
 box = [int(own[known, 0].min()) - widen, int(own[known, 1].min()) - widen, int(own[known, 0].max()) + widen, int(own[known, 1].max()) + widen]
 parts = [edges_of(folder, box) for folder in (second_folder, *first_folders)]
+assert len(parts[0][0]), "the country itself has no paths"
 print(f"box {[value / 1e7 for value in box]}: edges {len(parts[0][0]):,} of the country, {', '.join(f'{len(part[0]):,}' for part in parts[1:])} of its neighbours", flush=True)
 a, b, lengths = (np.concatenate(columns) for columns in zip(*parts))
 del parts

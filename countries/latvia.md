@@ -54,3 +54,5 @@ Thursday 7, Friday 8, Saturday 2, Sunday 3 January 2027 for all three. `prep/che
 - `walking/check_tables.py`: no problems.
 
 Not checked: buses against an official planner.
+
+Joined with Estonia: see the last section of `countries/estonia.md`.

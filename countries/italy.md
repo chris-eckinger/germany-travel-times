@@ -15,7 +15,7 @@ Build: `./build_country_of_many_files.sh italy <complete|cleared>`. Sources, wit
 - **National access point (cciss.it/nap), 87 sources, not cleared.** Every Italian file there carries “No licence – No contract”. The EU EIP metadata catalogue (version 2.0, 2019, 2.2.7.1) defines the field: “Describes the condition of use: whether a free and unrestricted use is possible, a contract has to be concluded or a license has to be agreed on”, and says this value “is preselect, for this mandatory element”. So it means free use, but nobody has to have chosen it. The access point publishes no terms of its own that could be found.
 - **18 sources without a stated licence:** not cleared.
 - **Trenitalia:** the complete national file is on the access point only (asset 1080596). Under CC BY 4.0 there are regional extracts, all out of date: Region of Liguria (to 12 Dec 2026), Region of Tuscany (to 12 Dec 2026), Region of Apulia (a table of trains with first and last station only). If the regions renew them, these trains are cleared.
-- **Left out altogether:** files of BusOne (non-commercial terms; it asks automated clients for a contact, none was sent, and it is not used), the European FlixBus file (ODbL). Turin's city file is non-commercial: only in the complete version.
+- **Left out altogether:** files of BusOne (non-commercial terms; it asks automated clients for a contact, none was sent, and it is not used), the European FlixBus file (ODbL). Turin's city file is for non-commercial use only: left out too (`"use": false`).
 - Some publishers' servers reset the connection; there the open copy of Transitous was used, where the publisher's licence allows passing on.
 
 ## Dates

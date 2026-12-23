@@ -646,7 +646,9 @@
    "publisher": "GTT – Gruppo Torinese Trasporti",
    "licence": "“No licence – No contract” (national access point)",
    "licence_url": "https://www.cciss.it/nap/mmtis/public/catalog/Asset",
-   "cleared": false
+   "cleared": false,
+   "use": false,
+   "note": "for non-commercial use only: left out"
   },
   {
    "id": "piemonte-cuneo-trains",

@@ -1,0 +1,20 @@
+{
+ "denmark": {
+  "stations": "f8479bdcae0209514b9abf359bd8ac01a81dfd7ddf8144f7e4d83d6e2981cfaf",
+  "days": {
+   "weekday": "f3a47cde2c",
+   "friday": "55158c5288",
+   "saturday": "69639fd5a3",
+   "sunday": "8c2efb4f4e"
+  }
+ },
+ "norway": {
+  "stations": "8c9695478bffe3e120df770e90f0bc220ccc1152c25db4d7ba33249d9522936a",
+  "days": {
+   "weekday": "387f3b771a",
+   "friday": "95c9897d3b",
+   "saturday": "c0487f0f6f",
+   "sunday": "b6369c48c2"
+  }
+ }
+}
