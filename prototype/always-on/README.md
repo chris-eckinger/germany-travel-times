@@ -160,6 +160,13 @@ For a page that works out only the tiles in view (`claude/always-on-tiles`), `we
 surroundings after 0.15 s, the first finished region after 0.42 s, all 14 countries after 1.23 s (45.5 MB of profiles, 191 MB in the engines). Compared with the full
 search on 126,900 tiles: of 3 million hourly values none is quicker, 166 are 1 or 2 minutes slower, 1 has another colour (`profiles.js`, `profiles_check.mjs`).
 
+## A list of places in parts
+
+`web/regionsearch.js` keeps what a list needs from the shared table when the search carries `list`: a later search for other regions or for some of the places (`selected`) goes straight to its regions. `forgetList` lets go of it, `rest` ends the helpers.
+Check: `region_lists_check.js`, 19 countries, against one fresh search: 5 places with the set (weekday, 3 helpers), 10 places with the D-Ticket (Friday, 2 helpers): the same profiles. With 5 places the preparation takes about 8 s "to" and 4 s "from" on 4 cores; without it half of the regions come after 2.2 s.
+A search for several places can leave a journey in a profile that sets off earlier and arrives at the same second as another one; which ones depends on the places worked out together. It changes no value, but the counts can differ.
+**Memory:** five places at once in the large regions (London, Paris with its set) need 1,270 MB in 3 helpers, one place at most 440 MB. `rest` frees it.
+
 ## Additional sets (Paris and Lyon beside France)
 
 An additional set stays apart (`TECHNICAL-NOTES.md` 14.8): `regions.json` and its files are made as if the set did not exist, the set has region files of its own, and the two meet only in the browser.

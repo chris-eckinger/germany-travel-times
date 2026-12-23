@@ -8,7 +8,7 @@ const part = read(cut, "part.i4", Int32Array), offsets = read(cut, "offsets.i4",
 if (part.length !== countries.stationCount) throw new Error(`the cut has ${part.length} stations, the site ${countries.stationCount}`);
 // The page counts the stations of a region in the order of the site's own numbers (build.cpp with 0 as the last argument).
 { const numbers = read(cut, "numbers.i4", Int32Array), next = offsets.slice(); part.forEach((region, station) => { if (numbers[station] !== next[region]++) throw new Error("the stations are numbered in another order than the page expects: build with 0 as the last argument"); }); }
-for (const name of fs.readdirSync(path.join(site, "data"))) if (name.startsWith("regions-")) fs.rmSync(path.join(site, "data", name));
+for (const name of fs.readdirSync(path.join(site, "data"))) if (name.startsWith("regions-") && !name.startsWith("regions-set-")) fs.rmSync(path.join(site, "data", name));
 let total = 0;
 const save = (name, bytes) => { const file = `data/regions-${name}-${createHash("sha256").update(bytes).digest("hex").slice(0, 10)}.${name === "engine" ? "wasm" : "bin"}`; fs.writeFileSync(path.join(site, file), bytes); total += bytes.length; return file; };
 const regionOf = (number) => { let region = count - 1; while (offsets[region] > number) region--; return region; };
