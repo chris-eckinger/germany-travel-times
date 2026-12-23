@@ -680,7 +680,13 @@ Tried with one country's data whose terms are not cleared.
 
 **As a check at every update:** a suggestion, together with the count per company (medical imaging, "delta check"): travel times can also show lost connections although all buses are still there. **As a feature for visitors:** no recommendation. Data errors would look like news.
 
-Programs: `ideas/earth-weather/yearly-change/` (`prep.py`, `csa.c`, `look.py`, `robust.py`; `container.py` comes from `prep/`).
+**Used for the timetable update (23 December).** The live page against the common state `3ed59b9`, 21 countries, Monday to Thursday and Friday, inside each country. Seven have the same timetable files; 14 were compared.
+
+- **Hardly anything was taken away.** In 9 of the 14 no stop is 10 minutes worse on both kinds of day; in Spain 42 are worse on one of them, and the ones looked at lost extra trips that only that day had. The rest is explained by written repairs, stops that were renamed or moved, coaches by the new rules, and the check-in for the Eurostar.
+- **One real find: on-demand buses in two areas of Germany lost their corrected times.** Line 8406 (Regionalbus Ostbayern, around Oberviechtach and Neunburg) now covers about 100 km in a straight line with 71 stops in 68 minutes; before, it drove at 40 km/h. Around Barmstedt 33 stops take 10 minutes instead of 19. The number of calls at the stops around Neunburg is unchanged, so **counting calls does not show it.**
+- **Weak points of the method:** a second walk straight after a walk is not possible, which probably gave one false alarm (Lemgo), and moved or renamed stops look like losses.
+
+Programs: `ideas/earth-weather/yearly-change/` (first trial: `prep.py`, `look.py`, `robust.py`; for the update: `run.sh` starts `two.py` and `csa.c`, `loss.py` lists the losses, `near.py` compares the trips around a place; `container.py` comes from `prep/`).
 
 ## Searched
 
