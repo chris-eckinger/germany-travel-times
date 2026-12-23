@@ -767,6 +767,7 @@ The map as it is makes a place look worse connected to *people* than it is. The 
 
 | Idea | Outcome |
 |---|---|
+| **Fewer rays where the body is thin** (`thin.c`, for speed). A CT turns its rays down where little stands in the way, and in a trial with a dummy the thyroid got 78% less ([2008](https://doi.org/10.1148/radiol.2492071430), from PubMed, abstract). Here: where the same line comes every few minutes, leave out trips in between | No gain. Germany is not dense enough: only 14% of the gaps between trips with the same stops are 10 minutes or less, 56% are 30 or less. Every 10 minutes turned into every 20: 6% fewer rides, 99.2 to 99.4% of the residents in the same colour. Up to 40 minutes between trips: 19% fewer rides, 97.3 to 97.7%, tiles within the hour 4 to 5 minutes too slow. The search did not get measurably quicker in any case (1.4 to 1.6 s "to", 1.0 to 1.1 s "from"). 12 places, Mon-Thu, "Overall", every 81st tile |
 | **Bedtime:** until which hour can one leave and be there about as quickly as by day? (`bedtime.py`, from sleep research) | Too close to "until when to leave" in `ideas/earth-weather.md` ("two scenarios"), noticed only after calculating. It adds the short trips: for the middle resident up to 2 hours away, the first slow hour is 23 or 24 o'clock for 41 of 47 cities, 22 for three, 1 for three |
 | **Measure some hours, fill in the rest** (heart films from few measurements) | 6 of the 14 hours: 94%; 3 hours: 89 to 90%. Below the yardstick, and one search gives all hours anyway |
 | **Keep a result as a few numbers per tile** instead of 24 hours, with a common pattern for all places | 8 numbers: "Overall" 98%, but the morning 93% and a single hour 87 to 94%. Would cut memory to a third. Only worth it if memory becomes the limit |
@@ -843,6 +844,7 @@ Searched in English, Chinese (few-view CT with an earlier picture as the base: f
 | Time as an extra axis (k-t BLAST 2003, k-t PCA 2009, [review 2012](https://doi.org/10.1002/jmri.23640)) | abstracts | nothing new: a few hours stand for the whole day, which `ideas/astro-physics.md` has already tested on our hours |
 | Maps of the brain, stretched maps | one round, four abstracts | idea 5q |
 | Sleep rhythm; atlases of the body; screening in two steps; pooled tests | one or two searches each, mostly without a hit | "Bedtime" (6); nothing else to test yet |
+| Saving rays (tube current modulation) | one round, two abstracts | tried for speed, failed (6) |
 | Window settings at the CT | one round, two abstracts, one search in Chinese (nothing) | idea 5p |
 | Colour maps of blood flow | one search | hint only: [narrowing the colour range](https://doi.org/10.1179/016164107x158956) until the healthy half looks even (2007, abstract) |
 | Preliminary reports that change later | one search | hint only: [a program that shows trainees what changed](https://doi.org/10.1007/s10278-015-9840-2) between first and final report (2015, title only) |
