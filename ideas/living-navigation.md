@@ -658,6 +658,8 @@ The trait is exactly the kind of trip the faulty rule took apart, and the places
 
 Faults planted in the weekday of Czechia, the Netherlands and Sweden: found were all circular trips missing, half of the late trips missing and 70% of the trips of an area missing, in all three. Silent, as wanted, when nothing changed or 1% of the trips at random were missing. Missed: all trips with a ride over 90 minutes, in two of three countries (29 and 148 trips). So a fault with few trips can slip through.
 
+**Gains deserve a look too.** France's 14% more on Saturday is real: new towns, and trips that run together with another one are 1.7% of all before and after. Luxembourg's 928 new weekday trips (buses of Esch, Dudelange, Differdange, Rodange) are Saturday's timetable to the minute: weekday and Friday are filled from Saturday, 2 January 2027. Better than none, but no true weekday. No other country fills a weekday from a weekend; the command now says so by itself.
+
 **Open.** How map makers match objects between two editions.
 
 **Not built: a ledger** in which every trip of the source is either in the result or listed with the reason. Trips can be left out in about ten preparation programs (in `link_countries.py` alone some 69 lines look like it), so it would need far more than a few new lines. The programs already print most of their own totals, and `check_update.py` looks at the end result.

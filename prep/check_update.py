@@ -8,8 +8,9 @@ Ends with 1 if something should be looked at, with 0 if not. Needs numpy.
 
 1. By area: squares of 25 km, by part of the day, buses and trains apart. The same stop within 300 m in the same minute counts once.
 2. By cause: a stop call is gone if nothing of its sort runs within about 300 m around that time any more. What do the trips that lost most of
-   theirs have in common that the others do not? One trait with most of the losses points to one cause, probably in our own programs."""
-import json, os, subprocess, sys, tempfile
+   theirs have in common that the others do not? One trait with most of the losses points to one cause, probably in our own programs.
+3. By date: does a weekday take trips from a Saturday or Sunday, or the other way round?"""
+import datetime, json, os, subprocess, sys, tempfile
 from multiprocessing import Pool
 import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE); sys.path.insert(0, HERE)
@@ -45,8 +46,8 @@ def load(folder, where, paths, country, kind):
             if data is None: return None
             file = os.path.join(folder, f"{os.getpid()}.{part}.bin"); open(file, "wb").write(data)
         elif not os.path.exists(file): return None
-        files.append(read_container(file)[1])
-    s, d = files; hops = d["trip_hops"].astype(np.int64); at = np.r_[0, np.cumsum(hops)]; first, last = at[:-1], at[1:] - 1; station = d["hop_arrival_station"].astype(np.int64)
+        files.append(read_container(file))
+    (_, s), (head, d) = files; hops = d["trip_hops"].astype(np.int64); at = np.r_[0, np.cumsum(hops)]; first, last = at[:-1], at[1:] - 1; station = d["hop_arrival_station"].astype(np.int64)
     ride, dwell = d["hop_ride"].astype(np.int64), d["hop_dwell"].astype(np.int64)
     ride[d["long_ride_hop"]] = d["long_ride_seconds"]; dwell[d["long_dwell_hop"]] = d["long_dwell_seconds"]; dwell[first] = 0
     end = np.cumsum(ride + dwell); start = d["trip_start_time"].astype(np.int64); time = end - np.repeat((end - ride - dwell)[first] - start, hops)
@@ -59,7 +60,7 @@ def load(folder, where, paths, country, kind):
         "longer than 4 hours": time[last] - start >= 14400, "start before 5": start < 18000, "start after 22": start >= 79200, "end where they start": span < 1, "over 200 km": span > 200,
         "stops where one cannot get off": np.bincount(own, ~off, len(hops)) > 0})
     offsets, names = s["name_offsets"], s["names_utf8"].tobytes()
-    return dict(la=la, lo=lo, station=station[off], time=time[off], own=own[off], train=(d["trip_mode"] > 0)[own][off], trips=len(hops), traits=traits, name=lambda i: names[offsets[i]:offsets[i + 1]].decode())
+    return dict(dates=[head[w] for w in ("service_date", "fill_date", "train_date") if head[w]], la=la, lo=lo, station=station[off], time=time[off], own=own[off], train=(d["trip_mode"] > 0)[own][off], trips=len(hops), traits=traits, name=lambda i: names[offsets[i]:offsets[i + 1]].decode())
 
 
 def once(D):
@@ -115,12 +116,18 @@ def by_cause(a, kept):
     return int(lost.sum()), int(gone.sum()), best and f"trips with this trait: {best[2]} ({best[3]} of {best[4]} lost, {"over 1000" if best[0] > 1000 else round(best[0])} times as often as others, {100 * best[1]:.0f}% of all lost stop calls)"
 
 
+def odd_dates(kind, dates):
+    """Dates of a file that are no such day: Monday to Friday, Saturday and Sunday are three sorts."""
+    sort = lambda day: max(4, day.weekday()); days = [datetime.date(n // 10000, n // 100 % 100, n % 100) for n in dates]
+    return [f"{day:%A} {day}" for day in days if sort(day) != {"saturday": 5, "sunday": 6}.get(kind, 4)]
+
+
 def compare(task):
     country, kind, old, new, paths = task
     with tempfile.TemporaryDirectory() as folder:
         a = load(folder, old, paths, country, kind); b = load(folder, new, {"stations": f"country-data/{country}/built/stations.bin", kind: f"country-data/{country}/built/service-day-{kind}.bin"}, country, kind)
     if a is None or b is None: return country, kind, None
-    return country, kind, (len(once(a)), len(once(b)), *(lambda kept: (by_area(a, b, kept), by_cause(a, kept)))(still_served(a, b)))
+    return country, kind, (len(once(a)), len(once(b)), odd_dates(kind, b["dates"]), *(lambda kept: (by_area(a, b, kept), by_cause(a, kept)))(still_served(a, b)))
 
 
 def main(old, new, *only):
@@ -130,25 +137,27 @@ def main(old, new, *only):
     if unknown: sys.exit("not among the published countries: " + ", ".join(sorted(unknown)))
     tasks = [(c, k, old, new, files[c]) for c in files if not only or c in only for k in KINDS]
     with Pool(min(3, os.cpu_count() or 1)) as pool: results = pool.map(compare, sorted(tasks, key=lambda t: t[0] != "germany"), chunksize=1)
-    missing, places, causes, change = {}, {}, {}, {}
+    missing, places, causes, change, odd = {}, {}, {}, {}, {}
     for country, kind, r in results:
         if r is None: missing.setdefault(country, []).append(kind); continue
-        before, now, area, (trips, calls, cause) = r; change.setdefault(country, []).append((100 * (now / max(1, before) - 1), kind, trips))
+        before, now, dates, area, (trips, calls, cause) = r; change.setdefault(country, []).append((100 * (now / max(1, before) - 1), kind, trips))
         for lost, x, y, empty, place, what in area: places.setdefault((country, place), []).append((lost, x, y, empty, kind, what))
+        for day in dates: odd.setdefault((country, day), []).append(kind)
         if cause: causes.setdefault(country, []).append((calls, kind, cause))
     print(f"{len(change)} countries compared, four kinds of day each. Stop calls now against before, the kind of day that changed most:")
     line = [f"{c} {v:+.1f}% ({k})" for c, (v, k, _) in sorted(((c, max(l, key=lambda x: abs(x[0]))) for c, l in change.items()), key=lambda x: x[1][0]) if abs(v) >= .05]
     for i in range(0, len(line), 5): print("  " + "; ".join(line[i:i + 5]))
     if len(change) > len(line): print(f"  {len(change) - len(line)} others: less than 0.05%")
     if missing: print("MISSING in one of the two editions: " + "; ".join(f"{c} ({', '.join(k)})" for c, k in sorted(missing.items())))
+    for (country, day), l in sorted(odd.items()): print(f"WRONG SORT OF DAY, {country}: {' and '.join(l)} takes trips from {day}")
     for country, l in sorted(causes.items()):
         calls, kind, words = max(l); print(f"LIKELY ONE CAUSE, {country} ({', '.join(k for _, k, _ in sorted(l, key=lambda x: KINDS.index(x[1])))}). Lost most, {kind}: {words}")
     ranked = sorted(places.items(), key=lambda x: -max(v[0] * v[3] for v in x[1]))             # what is really gone first
     if ranked: print(f"PLACES with a clear loss: {len(ranked)}" + (", 14 of them" if len(ranked) > 14 else "") + ". Gone: nothing runs there around that time any more; few gone means fewer trips, or doubles taken out:")
     for (country, place), l in ranked[:14]:
         lost, x, y, empty, kind, what = max(l); print(f"  {country}, {place}: {x} -> {y} stop calls ({100 * empty:.0f}% gone), {kind}, {what}" + (f"; also {', '.join(k for *_, k, _ in l if k != kind)}" if len(l) > 1 else ""))
-    print("Result: " + ("look at the lines above before publishing. They are hints: a line can also really have ended." if missing or causes or ranked else "nothing to look at."))
-    return 1 if missing or causes or ranked else 0
+    print("Result: " + ("look at the lines above before publishing. They are hints: a line can also really have ended." if missing or odd or causes or ranked else "nothing to look at."))
+    return 1 if missing or odd or causes or ranked else 0
 
 
 if __name__ == "__main__":
