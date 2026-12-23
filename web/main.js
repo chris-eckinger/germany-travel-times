@@ -842,13 +842,21 @@ function switchCountries(keys, point, hash, { fromList, goAhead } = {}) {
 // "the Netherlands" stands under N.
 const byName = (one, other) => { const [first, second] = [one, other].map((key) => countryIndex.countries[key].name.replace(/^the /, "")); return first.localeCompare(second, "en"); };
 const countriesByName = () => Object.keys(countryIndex.countries).sort(byName);
-// Whether the clock of a country differs from Germany's: every hour on the page is German time.
-const hasOtherClock = (key) => { const hourIn = (timeZone) => new Intl.DateTimeFormat("en", { timeZone, hour: "numeric", hour12: false }).format(new Date("2027-01-07T12:00:00Z")); try { return hourIn(countryIndex.countries[key].time_zone) !== hourIn("Europe/Berlin"); } catch (error) { return false; } };
+// Whose hours the page shows: every one is Central European Time. Said where the hours are chosen, as soon as a country with
+// another clock is on. hoursAhead: how far the clock of a country is ahead of that time on the days used.
+const hoursAhead = (key) => { const hourIn = (timeZone) => Number(new Intl.DateTimeFormat("en", { timeZone, hour: "numeric", hourCycle: "h23" }).format(new Date("2027-01-07T12:00:00Z"))); try { return hourIn(countryIndex.countries[key].time_zone) - hourIn("Europe/Berlin"); } catch (error) { return 0; } };
+function renderClockNote() {
+  const keys = countries ? countries.keys.slice().sort(byName) : [], note = element("clockNote");
+  const groups = [1, -1].map((ahead) => { const names = keys.filter((key) => hoursAhead(key) === ahead); return names.length ? "in " + countryNames(names) + " clocks are an hour " + (ahead > 0 ? "ahead" : "behind") : ""; }).filter(Boolean);
+  note.hidden = !groups.length;
+  note.textContent = groups.length ? "All hours are Central European Time; " + groups.join(", ") + "." : "";
+}
 function renderCountries() {
   const offered = countryIndex ? countriesByName() : [], apart = countryIndex ? countriesApart(countryIndex).sort(byName) : [], rows = element("countryRows");
   element("countriesSection").hidden = !offered.length && !countriesClosed.length;
   showNote(element("countriesWarning"), "");
   rows.textContent = "";
+  renderClockNote();
   if (isEverywhere()) { renderCoverage(); renderAwayNote(); return; }
   for (const key of offered) {
     const row = document.createElement("label"), box = document.createElement("input"), text = document.createElement("span"), size = document.createElement("span");
@@ -859,7 +867,7 @@ function renderCountries() {
   }
   element("countriesNote").textContent = (countriesClosed.length ? "This device closed the page while it worked with " + countryNames(countriesClosed) + ", probably because its memory ran out. The page now runs with Germany alone. " : "") +
     (offered.length ? "Germany is always loaded. With another country the page starts again, trips and walks cross the border, and results are calculated afresh with it; that takes more memory and time." + (offered.some((key) => withCountriesBetween(countryIndex, [key]).length > 1) ? " A country without a border to Germany brings those in between along, and goes when they are switched off." : "") + (countries && !countriesAreFine() ? " On this device tiles outside Germany are about 800 m apart everywhere." : countries ? " A country without a place of yours has tiles about 800 m apart until you zoom in or add one." : "") : "") +
-    (apart.length ? " " + countryNames(apart).replace(/^./, (letter) => letter.toUpperCase()) + (countryNames(apart).includes(" and ") ? " are" : " is") + " not connected with the other countries yet." : "") + (countries && countries.keys.some(hasOtherClock) ? " All hours are German time, also in countries with another clock." : "");
+    (apart.length ? " " + countryNames(apart).replace(/^./, (letter) => letter.toUpperCase()) + (countryNames(apart).includes(" and ") ? " are" : " is") + " not connected with the other countries yet." : "");
   renderAwayNote();
 }
 // ---- trial "everywhere": every country is on, none has a switch ----
@@ -888,7 +896,7 @@ function renderCoverage() {
   const list = (keys) => keys.map(nameWithCapital).map(escapeText).join(", "), isPartial = !holdsAllCountries();
   box.innerHTML = "<details" + (wasOpen ? " open" : "") + "><summary>" + all.length + " countries. Timetables: " + whole.length + " without known gaps, " + withGaps.length + " with some.</summary>" +
     "<p><b>No known gaps:</b> " + list(whole) + ".</p><p><b>With gaps</b>, so real journeys can be shorter:</p><ul>" + withGaps.map((key) => "<li><b>" + escapeText(nameWithCapital(key)) + ":</b> " + escapeText(KNOWN_GAPS[key]) + "</li>").join("") + "</ul>" +
-    (apart.length ? "<p><b>No journeys across the border yet:</b> " + list(apart) + ".</p>" : "") + "<p>Other countries are not on the map yet.</p><p>All hours are Central European Time.</p></details>" +
+    (apart.length ? "<p><b>No journeys across the border yet:</b> " + list(apart) + ".</p>" : "") + "<p>Other countries are not on the map yet.</p></details>" +
     (isPartial ? "<p>To spare this device's memory, a country loads when you pick a place in it.</p>" : "");
 }
 // "D-Ticket only" shows when a place lies where the ticket counts, and stays while it is switched on.
