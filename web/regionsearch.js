@@ -54,6 +54,9 @@ function startHelper() {
 let joins = new Map(), unitOf = null, regionsOfPairs = null, stationCounts = null;
 const MOST_ROUNDS = 12;
 async function joinSets() {
+  // A stop of the country can be one that a neighbour's timetable knows too (Paris Est, Lyon Part-Dieu); everything that departs there then stands under one number.
+  if (!countries) throw new Error("With an additional set the search needs to know the countries");
+  const canonical = await loadCanonicalStations(countries);
   const generalCount = regions.regions.length, all = regions.regions.map((region) => ({ ...region, rowsOf: null })), rows = regions.rows.slice(), rowNumbers = new Map(), rowAt = (list, row) => list.slice(4 * row, 4 * row + 4).join();
   for (let row = 0; row < rows.length / 4; row++) if (!rowNumbers.has(rowAt(rows, row))) rowNumbers.set(rowAt(rows, row), row);
   const stationTotal = regions.sets.reduce((most, set) => Math.max(most, set.offset + set.stationCount), regionOfStation.length), wide = new Uint8Array(stationTotal), walks = [];
@@ -65,7 +68,7 @@ async function joinSets() {
     ownRegions.forEach((region, station) => { wide[set.offset + station] = first + region; });
     for (const region of set.regions) all.push({ ...region, rowsOf: changeMap, setKey: set.key });
     const [offsets, targets, seconds] = await ofFeed({ country: true, key: set.key }, fetchDataFile(typeof set.between === "string" ? set.between : set.between.file).then((bytes) => { const container = readContainerDirectory(bytes); return Promise.all(["footpath_offsets", "footpath_targets", "footpath_seconds"].map((name) => unpackStream(container, name))); }));
-    for (let station = 0; station + 1 < offsets.length; station++) for (let at = offsets[station]; at < offsets[station + 1]; at++) walks.push([set.offset + station, set.countryOffset + targets[at], seconds[at]]);
+    for (let station = 0; station + 1 < offsets.length; station++) for (let at = offsets[station]; at < offsets[station + 1]; at++) walks.push([set.offset + station, canonical[set.countryOffset + targets[at]], seconds[at]]);
   }
   if (all.length > 255) throw new Error("The timetables have more regions than this page can number");
   const first = Array.from(all, (nothing, region) => region), firstOf = (region) => { while (first[region] !== region) region = first[region]; return region; };
