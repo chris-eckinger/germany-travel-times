@@ -18,7 +18,7 @@
 <link rel="icon" href="icon-1-48.png" type="image/png" sizes="48x48">
 <link rel="apple-touch-icon" href="icon-1-180.png">
 <link rel="stylesheet" href="vendor/maplibre-gl.css">
-<link rel="stylesheet" href="style.css?v=a1dba3d10a">
+<link rel="stylesheet" href="style.css?v=00bd4465e3">
 </head>
 <body>
 <div id="map" aria-label="Map"></div>
@@ -39,6 +39,7 @@
       <div class="selectionHead"><div id="selectionName"></div><button id="selectionClose" type="button" title="Clear selection" aria-label="Clear selection">✕</button></div>
       <div id="selectionValues" class="note"></div>
       <button id="addPlaceButton" type="button" class="primary">＋ Add as place</button>
+      <button id="compareButton" type="button" class="quiet" hidden>Compare with here</button>
     </div>
   </div>
 
@@ -122,6 +123,7 @@
 <div id="legend">
   <div id="legendTitle"></div>
   <div id="legendScale"></div>
+  <div id="compareLegend" hidden></div>
   <div id="legendNote"></div>
   <div id="legendCredits">© OpenStreetMap contributors · OpenFreeMap © OpenMapTiles · <button id="creditsButton" type="button">timetables and all sources</button></div>
 </div>
@@ -130,6 +132,6 @@
 
 <script src="vendor/maplibre-gl.js"></script>
 <script src="vendor/h3-js.umd.js"></script>
-<script type="module" src="main.js?v=a1dba3d10a"></script>
+<script type="module" src="main.js?v=00bd4465e3"></script>
 </body>
 </html>

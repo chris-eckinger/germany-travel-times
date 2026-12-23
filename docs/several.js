@@ -1,7 +1,7 @@
 // Trial "several": the time of each place for every tile. The sums of combine.js do not know the single places any more. These
 // do, with one 16-bit number per tile, place and part of the day (3.2 MB each for Germany's tiles), so that another part of the
 // day or another weight needs no calculation.
-import { spreadValues } from "./refine.js?v=a1dba3d10a";
+import { spreadValues } from "./refine.js?v=00bd4465e3";
 
 const HOURS = 24, STEPS = 16, NONE = 65535;          // kept in 1/16 minutes; NONE: no connection in any hour of that part
 

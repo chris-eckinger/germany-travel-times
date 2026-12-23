@@ -9,9 +9,9 @@
 // cannot share the timetable: that needs memory shared between threads, which the site's host does not allow). How many
 // is decided from what the device reports (engineLimitOf below); one is always possible. A second engine is only
 // started when there is enough to do for it, and the extra engines are released soon after the work is done.
-import { settings } from "./settings.js?v=a1dba3d10a";
-import { usualSpeed } from "./data.js?v=a1dba3d10a";
-import { minutesOfSmall, spreadPartial, spreadValues } from "./refine.js?v=a1dba3d10a";
+import { settings } from "./settings.js?v=00bd4465e3";
+import { DOWNLOAD_FAILED, usualSpeed } from "./data.js?v=00bd4465e3";
+import { minutesOfSmall, spreadPartial, spreadValues } from "./refine.js?v=00bd4465e3";
 
 const megabytes = (bytes) => Math.round(bytes / 1048576);
 
@@ -103,9 +103,15 @@ export function createCalculations(manifest, tiles, store, onChange, countries =
   function startEngine(kindOfDay, ticketMode) {
     const engine = { worker: null, kindOfDay, ticketMode, ready: false, running: null, loadingText: "Starting", loadSeconds: 0, loadSecondsNotYetShown: 0, memoryMegabytes: 0, idleTimer: null };
     state.failure = "";
-    engine.worker = new Worker(new URL("worker.js?v=a1dba3d10a", import.meta.url), { type: "module" });
+    engine.worker = new Worker(new URL("worker.js?v=00bd4465e3", import.meta.url), { type: "module" });
     engine.worker.onmessage = (event) => receive(engine, event.data);
-    engine.worker.onerror = (event) => fail(engine, "The calculation stopped: " + (event.message || "the background worker could not run") + ". The device may have too little free memory.");
+    engine.worker.onerror = (event) => {
+      const short = "The device may have too little free memory.";
+      if (event.message) { fail(engine, event.message + ". " + short); return; }
+      // The browser does not say why the worker did not start: without a connection its program cannot be fetched either.
+      const lacksConnection = () => fail(engine, DOWNLOAD_FAILED + " (worker.js: no connection)");
+      if (navigator.onLine === false) lacksConnection(); else fetch(new URL("worker.js?v=00bd4465e3", import.meta.url), { method: "HEAD", cache: "no-store" }).then(() => fail(engine, "the background worker could not run. " + short), lacksConnection);
+    };
     const day = manifest.days[kindOfDay];
     engine.worker.postMessage({ type: "start", usualSpeed: usualSpeed(), kindOfDay, ticketMode, engineFile: manifest.engine.file, stationsFile: manifest.stations.file.file, footpathsFile: manifest.footpaths.file.file,
       tableFiles: [day.tables.yesterday, day.tables.today, day.tables.tomorrow].map((kind) => manifest.days[kind].file.file),
