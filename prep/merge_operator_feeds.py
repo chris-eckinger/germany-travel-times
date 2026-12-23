@@ -86,6 +86,11 @@ def read(settings, source, files, work):
                     connection.execute(f'ALTER TABLE raw_{table} RENAME COLUMN "{column}" TO "{column.strip().lower()}"')
             columns[table] = {row[0] for row in connection.execute(f"DESCRIBE raw_{table}").fetchall()}
         has = lambda table, column, other="NULL": column if column in columns.get(table, ()) else other
+        # times count as local time, so a file in another zone (FlixBus and Trenitalia France give UTC) would be one or two hours off
+        if "agency_timezone" in columns.get("agency", ()):
+            zones = {zone for zone, in connection.execute("SELECT DISTINCT trim(agency_timezone) FROM raw_agency WHERE trim(agency_timezone) <> ''").fetchall()}
+            if zones - {settings["time_zone"]}:
+                sys.exit(f"{identifier}: its times are in {zones}, not in {settings['time_zone']}")
 
         # which service runs on which date
         weekday_test = " OR ".join(f"(dayofweek(d) = {number} AND trim({name}) = '1')" for number, name in

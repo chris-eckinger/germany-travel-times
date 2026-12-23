@@ -1,5 +1,6 @@
 {
  "about": "The files the timetable of Italy is made of, in order of precedence. Only those with \"cleared\": true may be published. prep/merge_operator_feeds.py explains the fields, countries/italy.md the choice.",
+ "time_zone": "Europe/Rome",
  "ports": [
   "45.44,12.31",
   "45.65,13.76",
