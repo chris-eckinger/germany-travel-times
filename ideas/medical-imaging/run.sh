@@ -23,3 +23,5 @@ mkdir -p occ; echo 415836 > occ/k; python3 $OLDPWD/ideas/medical-imaging/block_s
 for h in occ/*/; do h=$(basename $h); ./sample occ/$h 0 1 81 occ/$h.out occ/k 0 1; done; python3 $OLDPWD/ideas/medical-imaging/supply_areas.py $W $W/occ supply_areas.png
 # idea 5f (needs the Python package h3; g1, g0 from small-tiles above); the straight line of section 6
 python3 $OLDPWD/ideas/medical-imaging/small_town_big_tile.py $W g1 8; python3 $OLDPWD/ideas/medical-imaging/small_town_big_tile.py $W g0 8; python3 $OLDPWD/ideas/medical-imaging/straight_line.py $W straight_line.png
+# idea 5g
+gcc -O2 -w -o bundles $OLDPWD/ideas/medical-imaging/bundles.c -lm; ./bundles $W 415836 bundles.out; python3 $OLDPWD/ideas/medical-imaging/bundles_picture.py $W bundles.out 51.5367,9.9239 bundles.png

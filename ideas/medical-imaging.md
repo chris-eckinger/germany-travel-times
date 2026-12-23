@@ -16,6 +16,7 @@
 | 5d | **Three areas instead of one number:** within the limit whenever you leave, only at a well-chosen time, never | inspiration, became a view | two pictures made, one with a limit, one without (what a well-chosen time gains); with a limit "well-chosen time" adds about half as many tiles again to what is always within 2 or 3 hours; not tried with visitors |
 | 5e | **Supply areas:** block one main station after the other and see which tiles lose time | method, new view | picture made; from Göttingen 16 stations feed 78% of the tiles, 18% of those hang on two; 1.5 to 2 seconds per station here; not tried with visitors |
 | 5f | **A small town in a large tile:** start the walk of a large tile where its residents are, not at its centre | method | middle error 0.8 to 1.1 instead of 2.2 to 2.8 minutes, 9 of 10 tiles within 3 instead of 7 to 8; costs the visitor nothing. **Dropped by the owner**, who sees no gain in it |
+| 5g | **Nerve bundles:** all quickest trips from one place to every resident, laid on top of each other | method, new picture | picture made; 14 stretches carry half of all kilometres; 7 seconds for a place here; not tried with visitors |
 | 6 | Few hours, few numbers, average body, double reading | methods | four failures or near misses, below |
 
 Unless noted: Germany, Monday-Thursday, "Overall" without the night, colours = the page's steps, every 81st tile (19,989).
@@ -428,6 +429,28 @@ Tested in Germany, where the small tiles tell what the residents really have: 14
 - In medicine the correction is not a clear success: a review of 31 studies does not recommend it as routine. There the sharp picture has to be guessed or fitted; here the residents are counted.
 
 **Source** (from PubMed, abstract only): [Impact of partial-volume correction in oncological PET studies](https://doi.org/10.1007/s00259-017-3775-4) (2017).
+
+## 5g. Nerve bundles: how a place hangs in the network
+
+**Principle.** Nobody can see a single nerve fibre in a brain scan. So hundreds of thousands of paths are traced through the picture and laid on top of each other; where many run, a bundle lights up, finer than the scan itself.
+
+**Here (method).** From one place the quickest trip to every resident of Germany is traced, leaving on the hour from 6 to 19, and the residents are added up on every stretch they ride (`bundles.c`, `bundles_picture.py`).
+
+![The quickest trips from Göttingen to everybody in Germany, laid on top of each other](medical-imaging/bundles.png)
+
+- The map of times says *how long*, this one says *by which way*. Travellers see at once that Göttingen hangs on three stems: Kassel-Frankfurt (41% of all residents of Germany go by Kassel), Hanover (28%) and the small line to Erfurt (23%).
+- **Few stretches carry nearly everything:** half of all kilometres run over 14 stretches, 80% over 76, 90% over 363, out of 340,000 in use. So a drawing with a few hundred lines is enough, light on every phone.
+- Seen by itself in the picture: where a regional line does the work of a main line (Göttingen-Erfurt).
+
+**Check.** The tracing is a plain scan of its own, not the engine. Mean time over 14 hours and all sampled tiles: 278 minutes, engine 281; correlation of the tiles 0.96. The two do not measure quite the same: here one moment an hour, there the mean of 12.
+
+**Where it breaks down**
+- Only one quickest trip counts, even if another is a minute slower. In a brain scan many paths per point are drawn, so near-ties share. The small line to Erfurt may owe part of its light to this (not checked).
+- Stretches are straight lines between stops, a fast train between two far stops cuts across the land.
+- Simplified: every change 2 minutes, no riding on past the end of the timetable day (1.8% of the residents not reached), rules for getting on and off left out.
+- It weighs by residents. A meeting of 20 people needs their 20 places instead; then it shows where they meet on the way.
+
+**Source** (from PubMed, abstract only): [Track-density imaging](https://doi.org/10.1016/j.neuroimage.2010.07.024) (2010).
 
 ## 6. Tried and dropped
 
