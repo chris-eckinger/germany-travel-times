@@ -1,0 +1,80 @@
+# Which rides belong in the shared table: research and method
+
+Working note, begun on 23 December 2026. The network is cut into regions; one shared table holds what journeys need between their first and their last
+crossing of a cut. The question here: how to find these rides exactly, few of them, and quickly. Programs: `trials/regions/`.
+
+## What others have found
+
+| Work | Language, read | What matters here | Against it |
+|---|---|---|---|
+| Dibbelt, Pajor, Strasser, Wagner: [Connection Scan Algorithm](https://arxiv.org/abs/1703.05997) (2018), section 5 | English, full text of that section | Per region and pair "ride in, ride out" one journey through the region is kept. Only rides where one boards or gets off need to be scanned; rides one sits through do not. Cuts must not separate stations joined by a walk | Keeps a way for every pair, also for pairs no good journey uses. Slower than the plain scan inside one large city (measured in the T-REX paper) |
+| Sauer, Steil, Witt: [T-REX](https://arxiv.org/abs/2605.18778) (2026) | English, nearly all | The same idea for changes between trips, on a timetable of Europe with 107 million stops of vehicles in two days. The quality of the cut decides: very unequal regions gave far fewer crossings | One start, one target; the authors name one start to all targets as open |
+| Bast, Hertel, Storandt: [Scalable Transfer Patterns](https://ad-publications.cs.uni-freiburg.de/ALENEX_scalable_tp_BHS_2016.pdf) (2016) | English, nearly all | Regions, then searches from border stations only | 16.5 hours for Germany; keeps patterns, not rides |
+| Delling, Dibbelt, Pajor, Zündorf: [Hyper partitioning](https://drops.dagstuhl.de/entities/document/10.4230/OASIcs.ATMOS.2017.8) (2017) | English, method and tests | Lines are divided instead of stations; one common "fill-in" as here | Fill-in of 6 to 22% |
+| Zhang and others: [Partitioned index](https://arxiv.org/abs/2310.08213) (2023) | English, key parts | Proof for roads: searches inside the regions are enough to get exact values between border points everywhere | Roads without timetables; the proof for timetables is ours (below) |
+| Abboud, Bodwin: [Reachability preservers](https://arxiv.org/abs/1710.11250) (2018) | English, introduction | Keeping chosen pairs connected with the fewest edges is as hard as a known hard problem | Worst case; says nothing about real timetables |
+| 单杏花 and others, patent [CN114912659A](https://patents.google.com/patent/CN114912659A/en) (2022) | Chinese, machine translation | China Railway: offline list of the best places to change per pair of stations | Not exact |
+| Liu and others: [Polestar](https://arxiv.org/abs/2007.07195) (2020) | English | Baidu Maps: one graph per city | Average times, not exact timetables |
+
+Nobody was found who determines the *smallest* such table or measures the distance to it, in any of the languages searched.
+
+## The method
+
+1. **From crossing to crossing.** Between two crossings a journey stays inside one region. For every ride that enters a region, one plain search for the
+   earliest arrival inside that region says which rides out of it can still be caught. Sixteen starts are searched at once.
+2. **The graph.** Crossing rides are its points, "can still be caught" its arrows. An exit is left out when an earlier one over the same stretch lets
+   people change into it behind the border.
+3. **What is needed.** For every station as the target, the best arrival from every crossing ride is worked out backwards over the graph; no whole-day
+   search of the timetable is needed. Then forwards: a crossing ride counts as the first of a journey only when waiting for a later one, or staying, is not
+   at least as good. Every such ride needs one arrow that keeps its best arrival; arrows already chosen are preferred.
+4. **The rides.** For every chosen arrow a way through the region is looked for that still catches the exit. It need not be the fastest one, but the one
+   with the fewest rides that are not in the table yet.
+
+**Why it is exact.** Take a best journey. Its part before the first crossing lies in one region, its part behind the last crossing in another. If waiting or
+staying is as good as its first crossing, replace it; that can happen only finitely often, as each time the journey leaves later. Then every crossing ride on
+it has a chosen arrow with the same final arrival, and the chosen rides catch that arrow's exit. So the shared table holds a journey that arrives at the same time.
+This covers all starts, all hours, all targets and both directions of the map, because both ask for the same journeys. It needs cuts that no walk crosses.
+
+**What it does not say:** that the table is the smallest possible. It is a good choice among many.
+
+## Traps found on the way
+
+Each of these gave wrong or possibly wrong tables. The comparison with the full search at every station and hour found the first one; reading the rules again found the others.
+
+- An earlier arrival on foot must not hide a later vehicle at the same stop. Two walks in a row are not allowed, so a walk may start from the later one only.
+- After a long walk one is ready for trains and for buses at the same moment. Taking the extra minutes of a large station off as well claims alternatives that nobody has.
+- An exit is beaten by an earlier one over the same stretch only if both are the same kind of vehicle and the earlier one also arrives no later.
+- A sample of destinations is not enough: with 64 per region the search for Emmerich was too slow in 4.1% of the station-hours, with all stations of its region in none.
+
+## Fewer destinations
+
+A station whose arrivals are a rising function of another station's arrivals (often the next stop of a line) needs no link the other one does not need.
+In Emmerich's region this leaves 11,596 of 20,182 stations to calculate.
+
+## Dropped, and why
+
+| Idea | Why not |
+|---|---|
+| Transfer patterns, plain or scalable | 372 and 16.5 hours of preparation for Germany; they answer one start and one target |
+| Hub labels, public transit labelling, TopChain | Built for one start and one target; labels are far larger than the timetable |
+| FLASH-TB (flags per region on changes between trips) | About 30 hours of preparation; every place is a destination here, so nothing can be left out by direction |
+| Fill-in of hyper partitions | 6 to 22% of the rides; the table here is far smaller |
+| Ready-made connections between border stops as new rides | Doubled the timetable of Berlin (Tesfaye and others, 2022) |
+| Merging or removing stations | Change times differ by station and vehicle |
+| Leaving out "dominated" connections by a simple rule | Unsafe with change times and for people who stay seated (T-REX; [arXiv 2603.11729](https://arxiv.org/abs/2603.11729), skimmed); 1 to 6% wrong answers in one test ([arXiv 2302.07168](https://arxiv.org/abs/2302.07168)) |
+
+## What was searched where
+
+| Where | Words, shortened | Outcome |
+|---|---|---|
+| Web, English | trip-based and connection scan with overlay, arc flags, partition, many targets, MOTIS with partition, OpenTripPlanner, R5, HAFAS and MERITS, LinkingAlps | the works above; nothing on MOTIS with regions, nothing on many targets with overlays |
+| Web, German | Fahrplanauskunft, Beschleunigung, Partitionierung, Vorberechnung, Overlay | a thesis and slides, nothing new |
+| Web, Chinese | 换乘方案, 中转换乘, 时间扩展图, 时刻表 分区 覆盖网, 单杏花, 携程 中转 | railway patents and reviews; no work on regions |
+| Web and CiNii, Japanese | 経路探索, 乗換案内, ダイヤ, 前処理, 階層化, 終電 | patents of several makers; no work on regions |
+| Web and theses.fr, French, Italian, Spanish | itinéraires, horaires, partitionnement, précalcul, orari, horarios | nothing on this question |
+| OpenAlex | overlay and partition with timetable, reachability preservers, temporal spanners, Fahrplanauskunft; works that cite the main ones | theory works; T-REX is the newest overlay |
+| arXiv | temporal spanners, distance preservers, connection scan, transfer patterns, time-expanded with arc flags | theory works, FLASH-TB, T-REX |
+| Google Patents | Chinese, Japanese and international numbers | several read, five not reachable |
+
+**Not covered:** DBLP (blocked), CNKI, Wanfang, VIP, J-PlatPat and HAL directly, Dutch and Greek. Seen as abstract or title only: Strasser and Wagner 2014, Berger and others 2010,
+Tesfaye and others 2021, Ning and others 2018, He and others 2022, Masuyama 2023, Zhang and others 2026 (ICDE). Two dissertations from Darmstadt could not be loaded.

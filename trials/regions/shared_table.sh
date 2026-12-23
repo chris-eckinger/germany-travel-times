@@ -1,0 +1,21 @@
+#!/bin/bash
+# Finds the rides of the shared table by calculation, without sample journeys.
+# Usage: trials/regions/shared_table.sh <dump folder> <region file: 4 bytes per station> <output folder> [weekday friday saturday sunday] [all|ticket|both]
+# Dump folder: as written by trials/regions/dump.mjs or by prototype/always-on/dump.mjs (base, <kind>, <kind>-ticket). "all" needs no ticket folders.
+# Result: marks-<kind> and marks-<kind>-ticket, one byte per ride in the order of the dump: 0 not in the table, 1 chosen, 2 crosses a cut. Rides that people only
+# sit through are 0, so a trip can have gaps. A kind of day is also looked at from the days beside it, so its file is complete when all kinds have run.
+# Marks that are in the output folder already are kept and used (start with an empty folder for a fresh result). Stops when a walk crosses a cut.
+set -euo pipefail
+here=$(cd "$(dirname "$0")" && pwd); dump=$1; regions=$(realpath "$2"); output=$3; shift 3
+kinds=(); tickets="0 1"
+for word in "$@"; do case $word in all) tickets=0 ;; ticket) tickets=1 ;; both) tickets="0 1" ;; weekday|friday|saturday|sunday) kinds+=("$word") ;; *) echo "unknown word: $word" >&2; exit 2 ;; esac; done
+[ ${#kinds[@]} -gt 0 ] || kinds=(weekday saturday sunday friday)
+work=$output/work; mkdir -p "$work"; ln -sfn "$regions" "$work/regions.i4"
+for program in needed choose; do g++ -O3 -march=native -fopenmp -std=c++17 -Wno-ignored-attributes -o "$work/$program" "$here/$program.cpp"; done
+for ticket in $tickets; do for kind in "${kinds[@]}"; do
+  case $kind in weekday) number=0 ;; friday) number=1 ;; saturday) number=2 ;; sunday) number=3 ;; esac
+  echo "== $kind, $([ "$ticket" = 1 ] && echo "D-Ticket only" || echo "all connections"), $(date +%T)"
+  "$work/needed" "$dump" "$work/regions.i4" $number "$ticket" 0
+  "$work/choose" "$dump" "$work/regions.i4" $number "$ticket" "$output"
+done; done
+echo "== done, $(date +%T)"
