@@ -29,4 +29,4 @@ cells = tiles["h3_low"].astype(np.uint64) | tiles["h3_high"].astype(np.uint64) <
 centres = np.array([h3.cell_to_latlng(h3.int_to_str(int(cell))) for cell in cells]).reshape(-1, 2)
 straight = metres(np.repeat(centres, np.diff(tiles["access_offsets"].astype(np.int64)), axis=0), where(tiles["access_stations"].astype(np.int64)))
 too_short = straight > tiles["access_seconds"] * METRES_PER_SECOND * 1.01 + 30
-print(f"  {len(straight):,} walks from {len(cells):,} tiles, {int((too_short & (tiles['access_seconds'] < 65000)).sum())} shorter than the straight line; the longest {tiles['access_seconds'].max() / 3600:.1f} h")
+print(f"  {len(straight):,} walks from {len(cells):,} tiles, {int((too_short & (tiles['access_seconds'] < 65000)).sum())} shorter than the straight line; the longest {tiles['access_seconds'].max(initial=0) / 3600:.1f} h")
