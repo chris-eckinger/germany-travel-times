@@ -74,3 +74,22 @@ Eight new helpers, two for each pair. They knew the other rows of buttons and th
 **My recommendation: "Usual colours | Best areas in detail".** "Usual colours" says that the row is about colours; "Best areas" names what the visitor is looking for and is not taken for another kind of travel time. The two mistakes that remain clear up on pressing. "Trips" and "times" on the right button can lead to a wrong number being believed, which is worse. Several helpers warned that the legend must change visibly with the button.
 
 Limits: two helpers per pair, language models and not people, text only. The percentages are their own estimates; the order matters, not the figures.
+
+### Can neighbouring steps be told apart on the map?
+
+**Evidence.** [Brychtová & Çöltekin 2015](https://doi.org/10.1080/23729333.2015.1055643) (English, read in full; 211 people online, 32 in the laboratory) asked whether two marked areas of a map have the same colour. With shades of one colour, 98% were right online at a colour distance of 10 (CIEDE2000), 78% at a distance of 2. The authors call 10 safe and do not recommend the smaller distances they tested. Shades of one colour took longer than different colours. The same authors found in [2016](https://doi.org/10.1080/15230406.2016.1140074) (abstract only) that it gets harder the further apart the two areas lie.
+
+**Calculated for our tiles as drawn on the land (68%):**
+
+| Scale | Distance between neighbouring steps |
+|---|---|
+| Ordinary scale, 16 steps | 10.9 to 52.7: all above 10 |
+| New view, 9 shades of teal | 4.2 to 8.9: all below 10; the four lightest pairs 4.2 to 4.9 |
+| Proposal, 6 shades of the same teal | 8.9 to 9.1 |
+| For comparison, 5 shades | 11.1 to 11.3 |
+
+So the ordinary scale does well here, a point in favour of its changing colours. The new view promises 15 minutes but shows them least clearly where they matter most, near the best places.
+
+**Proposal:** four steps of 15 minutes for the first hour, one step for the second hour, one for everything beyond. Colours from light to dark: `#a8ffe9`, `#4ed4bd`, `#15a291`, `#07756b`, `#03504b`, `#0a3231`. The numbers under the bar can stay (shortest, +30 min, +1 h, over +2 h). This replaces my earlier advice of eight even steps.
+
+**What speaks against it:** the steps are no longer even, and within the second hour nothing can be told apart. Six shades stay just under 10. Five shades would be above it, but with steps of 30 minutes or without the second hour. The proposal is calculated only; nobody has seen it yet. The study asked "same colour or not", not "which time is this".

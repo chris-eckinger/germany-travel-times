@@ -126,7 +126,7 @@ Two studies behind the question, both read in their main parts, English:
 - OpenAlex, English, third round: how maps show "no data" (by words, 51 hits, the first 12 looked at, nothing that fits); colour of the background map under coloured data (by meaning, 12 looked at).
 - OpenAlex, Chinese: 等时圈, 出行时间, 时间地图 with 可视化, 认知, 眼动. Japanese: 所要時間, 時間距離, 等時間 with 地図. Nothing that fits.
 - Web: Chinese (same terms), German "Erreichbarkeitskarte, Reisezeitkarte, Verständlichkeit, Nutzerstudie, Isochronen", French "carte isochrone, anamorphose, compréhension", Dutch "reistijdkaart, isochronenkaart, begrijpelijkheid, gebruikersonderzoek". No user study in Chinese, French or Dutch.
-- German: a thesis at TU Berlin compared time maps with 40 people; about three quarters preferred plain circles, not representative ([Wilke 2013](https://doi.org/10.14279/depositonce-3755), abstract only).
+- German: a thesis at TU Berlin showed 40 people two walking-time maps; 27 preferred plain circles to the real reachable shapes, 13 the shapes; 29 preferred minutes to metres. Not representative, says the author ([Wilke 2013](https://doi.org/10.14279/depositonce-3755), survey chapter read; the abstract says "about three quarters", the chapter's own number is 27 of 40).
 
 No study in any of these languages tested a map like ours: coloured areas, public transport, several starting places. The searches were short, one or two per language, so this is no proof that none exists.
 
