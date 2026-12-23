@@ -527,6 +527,35 @@ Leaving between 0 and 1 h with at most 30 minutes more than by day works for 33%
 - **For one person it brings next to nothing:** the best homes lie beside the workplace, and there is little left to choose from.
 - **It is no guarantee:** in about one case in six the wide home is over 5 minutes worse after the change.
 
+**What the line would say for ordinary places** (`people.c`, `people_homes.py`, `people_read.py`; residents in Germany within an average of so many minutes from the home, waiting included, morning and evening double, Monday to Thursday):
+
+| Home | Within 30 min | Within an hour | Within 90 min |
+|---|---|---|---|
+| Berlin, Alexanderplatz | 1,050,000 | 3,610,000 | 4,600,000 |
+| Cologne, cathedral | 450,000 | 2,440,000 | 6,050,000 |
+| Munich, Marienplatz | 920,000 | 2,190,000 | 3,150,000 |
+| Dachau (suburb) | 42,000 | 519,000 | 2,160,000 |
+| Bad Homburg (suburb) | 55,000 | 517,000 | 1,450,000 |
+| Berlin-Kladow (edge of the city) | 25,000 | 423,000 | 2,690,000 |
+| Göttingen, centre | 100,000 | 190,000 | 808,000 |
+| Garmisch, centre | 24,000 | 48,000 | 100,000 |
+| Rothenburg ob der Tauber | 10,000 | 15,000 | 27,000 |
+| Wacken (village) | 2,100 | 5,200 | 26,000 |
+
+**Does it say something the colours do not?** Partly. 150 homes each around one or three places, drawn by residents, compared at the same average time to the place:
+
+| Colours show the time to | 40 to 50 min away | 50 to 60 min | 60 to 70 min |
+|---|---|---|---|
+| Munich | factor 1.6 | 2.7 | 8.5 |
+| Frankfurt | 2.1 | 2.9 | 7.9 |
+| Frankfurt, Darmstadt and Mainz | 2.5 | 4.0 | 5.7 |
+
+(Factor: people within an hour for the best-connected tenth of the homes against the worst tenth; 14 to 50 homes per field.)
+
+- **Close to a big city no:** there the colour already says it. Around Munich both put the homes in almost the same order (rank agreement 0.98), around Frankfurt 0.76, around the three places 0.65.
+- **Further out and between cities yes.** The clearest pair among the 150: central Mannheim and a home near Kelkheim, both about 63 minutes from Frankfurt, with 1,080,000 and 84,000 people within an hour. Near Munich: Augsburg 449,000, a home by Lake Starnberg 133,000, both 59 minutes away.
+- **Most of it can be guessed** without the line: everybody knows that Mannheim is a city and Wacken a village. Whether visitors would notice or miss the line has not been tested with people; my guess is that few would miss it.
+
 **What it would take.** One number per tile, "people living within an hour", the same for every visitor. It can be worked out ahead: about 600 searches per timetable, a few minutes on four processors for the 60,000 homes here; for all tiles not measured, nor the size of the file. It would be one line in the card, for example "340,000 people live within an hour of here" (invented number). No new colours, no ranking. `ideas/living-navigation.md` uses residents in reach for another purpose; whoever builds one should share the number.
 
 **Where the comparison breaks.** Residents stand in for workplaces, because we have no file of workplaces; the row "mostly in centres" is a rough check of that. Rents are missing, and a home with wide reach often costs more. A real next job is not drawn by chance: people look for jobs near their home. That makes the gain smaller than here. **Kind:** method.
@@ -590,3 +619,4 @@ In `fair-division/`; needs `numpy`, `matplotlib`, a C compiler and Playwright.
 7. The last good way home: put `inputs.h` from `trials/search` (branch `claude/research-search`) beside `last_way.c` and write the page's data with `export_inputs.mjs` from there. `cc -O3 -march=native last_way.c -lm -o last_way`; the tile numbers of the list stand in the `places.json` it writes, save them as 32-bit numbers in `places.i32`. For each kind of day K (0 to 3) `./last_way <inputs> places.i32 <folder>/fullK.i32 K` and `./last_way <inputs> places.i32 <folder>/nightK.i32 K night` (about 5 minutes in all), then `python3 last_way.py <folder> ../../docs/lists.json`.
 8. The shorter search (section 17): `node --max-old-space-size=12000 day-only/bench.mjs <inputs of step 7> ../../docs/data/<engine>.wasm weekday 5 34,36 <tile>,<tile>` (about 10 minutes with four cuts and four places).
 9. The next job (section 18): build `workplaces.c` like `last_way.c`, draw homes and workplaces with `draw_jobs.py`, run it with the output name `m` (7 minutes on 4 processors), then `python3 next_job.py <folder>`.
+10. People within an hour (section 18): `people_homes.py`, then `people.c` (built like `workplaces.c`, 6 minutes on 4 processors), then `people_read.py`; the usage is in the first lines of each.
