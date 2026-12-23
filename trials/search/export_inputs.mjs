@@ -49,7 +49,7 @@ for (const kind of Object.keys(manifest.days)) {
   write(kind + ".bin", arrays); console.log(kind, joined.tripCount, "trips", joined.hopCount, "hops");
 }
 if (countries) {
-  const paths = await C.loadJoinedFootpaths(countries, manifest.footpaths.file.file, canonical), changes = await C.loadJoinedChangeTimes(countries, manifest.stations.file.file);
+  const paths = await C.loadJoinedFootpaths(countries, manifest.footpaths.file.file, canonical), changes = await C.loadJoinedChangeTimes(countries, manifest.stations.file.file, canonical);
   write("footpaths.bin", { footpath_offsets: paths.offsets, footpath_targets: paths.targets, footpath_seconds: Uint16Array.from(paths.seconds) });
   write("stations.bin", { change_row: changes.stationRows, change_rows: changes.rows });
 } else {
