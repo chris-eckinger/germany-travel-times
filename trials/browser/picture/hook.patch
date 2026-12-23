@@ -11,19 +11,21 @@ index c0eeea6..6a33a13 100644
  | `worker.js` | The WebAssembly engine: loads the tables of one kind of day, runs a calculation, returns 24 hourly minutes per tile. The page may run several of these workers side by side. |
  | `compact.js` | The compact layout for the hourly sums of a list (`encodeSums`, `decodeSums`): whole-minute means with a small tolerance, predicted from the hour before and a nearby tile, range coded. Used by the page for kept sums of the visitor's own lists. No imports. |
 diff --git a/web/main.js b/web/main.js
-index 7972f29..e7ccdd9 100644
+index 45f9b14..8e04fb8 100644
 --- a/web/main.js
 +++ b/web/main.js
-@@ -174,6 +174,7 @@ function showValues(quietly) {
-   regionMap.watch([state.selection ? state.selection.tile : -1, here ? here.tile : -1]);
-   const comparedWith = hereValue(), within = filterInForce();
-   shown.coloursMark = (comparedWith === comparedWith ? "compared with " + comparedWith : "") + "|" + within;
-+  shown.pictureMark = isLongest || comparedWith === comparedWith ? "" : FIELD_ENDS.join() + "|" + SHOWN_COLOURS.join();      // "": the last visit's picture is not shown, nor this one kept
+@@ -176,6 +176,9 @@ function showValues(quietly) {
+   const groupsOfPlaces = countries ? groupsOfCountedPlaces() : null;
+   if (groupsOfPlaces) Object.assign(shown, { groupOf: stationGroup, isApart: (group) => groupsOfPlaces.some((one) => one !== group), apartNumber: NOT_YET_NUMBER });
+   shown.coloursMark = (groupsOfPlaces ? groupsOfPlaces.join() + "|" : "") + (comparedWith === comparedWith ? "compared with " + comparedWith : "") + "|" + within;
++  // What the last visit's picture depends on besides places, view and data (keptpicture.js); "": it is not shown, nor this one kept. The groups
++  // of countries above follow from the places and the data, and are known too late at the start to be part of it.
++  shown.pictureMark = isLongest || comparedWith === comparedWith ? "" : [FIELD_ENDS.join(), SHOWN_COLOURS.join(), within].join("|");
    shown.coloursOf = (values) => {
      const numbers = comparedWith === comparedWith ? compareNumbersOf(values, comparedWith, NOT_YET_NUMBER + 1) : colourNumbersOf(values);
      if (within) for (let tile = 0; tile < numbers.length; tile++) if (!(values[tile] < within)) numbers[tile] = ALL_COLOURS.length;
 diff --git a/web/regionmap.js b/web/regionmap.js
-index 617f89a..5660084 100644
+index 6100a5c..b09bfcf 100644
 --- a/web/regionmap.js
 +++ b/web/regionmap.js
 @@ -13,6 +13,7 @@ import { createPlaceTimes } from "./several.js";
@@ -43,7 +45,7 @@ index 617f89a..5660084 100644
 +  // The colours of the last visit (keptpicture.js). picture: what was read, painted where the values are not complete yet, for exactly the
 +  // view and places it was made of; given up once everything is there.
 +  let keeper = null, picture = null, pictureTimer = 0, keptAs = "";
-+  const pictureName = () => (shown.pictureMark && target.size ? [shown.pictureMark, shown.mark, shown.coloursMark, ...[...target].map(([key, job]) => key + "*" + job.weight).sort()].join("\n") : "");
++  const pictureName = () => (shown.pictureMark && target.size ? [shown.pictureMark, shown.mark, ...[...target].map(([key, job]) => key + "*" + job.weight).sort()].join("\n") : "");
 +  const readPicture = async () => { await openKept(); workers[0].postMessage({ type: "findPicture", version: keptVersion }); };
 +  function pictureArrived(found) { if (found && !(state.isDone && target.size)) { picture = pictureFrom(found); onChange("tiles"); } }
 +  const pictureOf = (chunk) => (picture && !isUpToDate(chunk) && picture.name === pictureName() ? picture.coloursOf(chunk.region, chunk.name, chunk.geometry.count) : null);
@@ -51,7 +53,7 @@ index 617f89a..5660084 100644
 +    if (!target.size) return;
 +    picture = null; clearTimeout(pictureTimer);
 +    pictureTimer = setTimeout(() => {
-+      const name = pictureName(); if (!keeper || !name || !state.isDone) return;
++      const name = pictureName(); if (!keeper || !name || !state.isDone || !stationNames) return;
 +      const parts = []; for (const [region, className] of neededChunks()) { const chunk = chunks.get(region)[className]; if (isUpToDate(chunk) && !parts.some((part) => part.region === region && part.className === className)) parts.push({ region, className, colours: coloursOf(chunk) }); }
 +      const mark = name + "\n" + parts.map((part) => part.region + part.className).sort().join();
 +      if (mark !== keptAs) { keptAs = mark; keeper.keep(name, parts); }
@@ -69,7 +71,7 @@ index 617f89a..5660084 100644
    // What is out of view goes when much is held, the oldest first: the times at the stations stay, so coming back needs no search.
    const bytesOf = (chunk) => (chunk.geometry ? 40 * chunk.geometry.count : 0) + [...chunk.minutes.values()].reduce((sum, own) => sum + own.byteLength, 0) + (chunk.sums && chunk.sums.placeCount > 1 ? 96 * chunk.sums.tileCount : 0);
    function releaseChunk({ geometry, minutes, sums, values, colours }) {
-@@ -414,7 +432,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+@@ -425,7 +443,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
      for (const region of regionsIn(into)) {
        const held = chunks.get(region); if (!held) continue;
        let ready = 6;
@@ -78,7 +80,7 @@ index 617f89a..5660084 100644
        if (ready > 6) for (const name of classesOfLevel(ready)) if (held[name] && held[name].geometry) pieces.push({ chunk: held[name], ready });
      }
      pieces.sort((one, other) => one.ready - other.ready);
-@@ -424,7 +442,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+@@ -435,7 +453,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
        const { geometry } = chunk, own = geometry.drawn[ready], length = geometry.count;
        if (!own.heights) { own.heights = new Float64Array(length); for (let tile = 0; tile < length; tile++) own.heights[tile] = mercatorHeight(own.latitudeE7[tile] / 1e7); }
        longitudes.set(own.longitudeE7, at); heights.set(own.heights, at);
@@ -87,7 +89,7 @@ index 617f89a..5660084 100644
        if (ready < 9) kinds.fill(ready - 7, at, at + length); else for (let tile = 0; tile < length; tile++) kinds[at + tile] = 1 + geometry.small[tile];
        owners.push([at, chunk, ready]); at += length;
      }
-@@ -457,6 +475,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+@@ -468,6 +486,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
      if (message.type === "failed") fail(message.text);
      else if (message.type.startsWith("list")) lists.fromWorker(message, number);
      else if (message.type === "walks") workers.forEach((worker, number) => { if (number !== message.place % workers.length && byIdentifier(message.place)) worker.postMessage(message); });
@@ -95,7 +97,7 @@ index 617f89a..5660084 100644
      else if (message.type === "kept") { const resolve = waitingForKept.get(message.name); waitingForKept.delete(message.name); if (resolve) resolve(message.found); }
      else if (message.type === "access") accessArrived(message).catch((error) => fail(error.message || error));
      else if (message.type === "packed") { const one = byIdentifier(message.place); if (!one) return; one.packed[message.region] = message.bytes; if (!--one.open) { one.raw = []; keepSearch(one); } }
-@@ -480,7 +499,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+@@ -491,7 +510,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
      }
      return rowsOfRegions.get(region);
    }
@@ -104,7 +106,7 @@ index 617f89a..5660084 100644
    for (let number = 0; number < limits.workers; number++) {
      const worker = new Worker(new URL("tileworker.js", import.meta.url), { type: "module" }); worker.onmessage = (event) => receive(event.data, number); worker.onerror = (event) => fail(event.message || "a worker stopped");
      worker.postMessage({ type: "start", index, folder, engineFile: "tiles.wasm", unpackedMost: limits.unpacked, widestGap: settings.widestGapOnFootMetres, walkingKilometresPerHour: settings.walkingKilometresPerHour, detourFactor: settings.directWalkDetourFactor, noConnection: settings.noConnectionMinutes });
-@@ -502,7 +521,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
+@@ -515,7 +534,7 @@ export async function createRegionMap({ mapView, isPhone, getRegions, onChange,
      searchesLeft: () => state.waitingSearches + (state.searching ? 1 : 0),
      drawn: () => drawn, limits,
      // What is kept in this browser. After clear() nothing of it is left, and searches begun before are not kept any more.
