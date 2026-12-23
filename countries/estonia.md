@@ -38,9 +38,9 @@ Two groups of lines use other dates, because the file ends their calendars altho
 | ferries | 71 | 87 | 56 | 72 |
 
 - 9,035 stations, 124 of them with trains. 97,104 tiles on the map (70,917 large, 26,187 small), 1,314,590 residents. 3,166 tiles of open water left out.
-- 10,139 tiles have neither residents nor a stop within an hour's walk. 8,721 people live more than an hour's walk from any stop.
+- 10,129 tiles have neither residents nor a stop within an hour's walk. 8,716 people live more than an hour's walk from any stop.
 - **14 stops on land** lay 500 m to 1.9 km from the path network and could not be reached on foot. Since 23 December they have a link of 1.25 times the straight line. All stops are reachable now.
-- **No walks over the sea** (corrected on 23 December). Before, 423 tiles (3,103 residents) "walked" across the water. Now 399 tiles on the map with 2,142 residents have no walk to a stop at all, mostly on Aegna, Kihnu, Prangli and Ruhnu: islands whose ships are missing in the file. Aegna's 850 residents come from the Kontur data and look too many.
+- **No walks over the sea** (corrected on 23 December). Before, 423 tiles (3,103 residents) "walked" across the water. Now 380 tiles on the map with 2,136 residents have no walk to a stop at all, mostly on Aegna, Kihnu, Prangli and Ruhnu: islands whose ships are missing in the file. Aegna's 850 residents come from the Kontur data and look too many.
 - Together 23 MB, of which `timetable.zip` 9 MB and `border-strip.bin` 8 MB.
 
 **Clock.** The file uses Estonian time (Europe/Tallinn). The finished files use the German clock, one hour earlier (`german_clock.py`). One trip per kind of day starts before 01:00 and moved to the day before. `timetable.zip` keeps the Estonian times.
