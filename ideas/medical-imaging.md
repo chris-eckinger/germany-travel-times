@@ -29,6 +29,7 @@
 | 5q | **Every resident the same room:** the map stretched the way the brain draws the body | method, a picture beside the map | from Göttingen 19% of the land but 31% of the residents are within 4 hours; the stretched picture shows 27%; 3 seconds of work once for all places; the shape takes getting used to |
 | 5r | **A peephole through the colours:** hold a spot, and the streets below stand clear | method, suggestion | mock-up from the real page: street names of the background nearly vanish under the colours, inside the hole they are as clear as on a street map; no calculation |
 | 5s | **The best-connected tile stands for its group:** zoomed out, good spots are no longer overlooked | method, measured | of the areas with a really good tile the zoomed-out map shows 13 to 23% today, 92 to 100% with a stand-in fixed beforehand; price: land within an hour of one place looks 1.6 times its size (today 0.96) |
+| 5t | **A railway line pulled straight:** the travel time as a mountain profile, every station a valley | method, picture, suggestion | Göttingen to Basel, 570 km: 33% of the way is over half an hour slower than some point farther on; one sees at once that farther can be quicker |
 | 6 | Few hours, few numbers, average body, double reading | methods | four failures or near misses, below |
 
 Unless noted: Germany, Monday-Thursday, "Overall" without the night, colours = the page's steps, every 81st tile (19,989).
@@ -857,6 +858,32 @@ One tile per larger hexagon makes the list smaller but worse: with one per 36 km
 
 **Where it breaks down.** The table with 13 to 23% above is for Germany, trips *from* the places, Monday to Thursday. Nights, Fridays, Saturdays, "D-Ticket only", groups spread over several countries and long lists are open for both. The value shown is a true value of a real tile, but not the one in the middle of the hexagon. The region files would have to be built again. The session on games and film looked at the tile with most residents for another goal (residents see their own colour), and there it is the better choice.
 
+## 5t. A railway line pulled straight
+
+**Principle.** A jaw is curved, so the dentist's panoramic X-ray unrolls it into a flat strip: all teeth side by side in one picture. Winding arteries are pulled straight in the same way, so that a narrow spot shows at a glance.
+
+**Sources (abstracts only)**
+- [Kanitsar 2004](http://hdl.handle.net/20.500.12708/14248), a dissertation: three ways to lay a cut along a vessel; "straightened" is the one used here.
+- A Chinese study (*Journal of China Clinic Medical Imaging* 2006, "Spiral CT with curved planar reformations", 27 patients, 216 vessels): with such pictures added, the readers found 91.7 instead of 80.6% of the damaged vessels.
+- [Ropinski and others 2009](https://doi.org/10.1109/TVCG.2009.169) (from PubMed): the straightened vessel stands *beside* the ordinary picture, linked with it.
+
+**Here (a method, a suggestion).** Follow a railway from the chosen place, station by station, and draw the travel time along it.
+
+![Göttingen to Basel, pulled straight](medical-imaging/straight_strip.png)
+
+*Monday to Thursday, "Overall", from Göttingen; the colours of the page. Way along 150 stops, taken from the timetable.*
+
+**What one sees**
+- Every station is a valley, and the main stations are the deep ones. Between them the time rises.
+- **Farther can be quicker:** 85% of the way is slower than some point farther on, 59% by more than 15 minutes, 33% by more than 30, 6% by more than an hour. Fulda (156 km along the line, 1 h 23) is closer than almost everything on the last 70 km before it.
+- It answers a question that the map answers badly: "I look for a home along this line. Where?"
+
+The lower strip (the same map, 20 km to each side) adds little and is hard to read. The profile is the picture to keep.
+
+**If it were built:** no new search; the tiles are there. New is the way along the line: the page has no lines, only trips between stops, and a visitor would have to choose two ends. Simplest form: one picture for an article or for sharing.
+
+**Where it breaks down.** One line, one place. The profile takes the best tile within 1 km of the track, so it is a little kinder than the map. The way follows the stops of slow trains; fast lines with tunnels of their own (Kassel to Fulda) are not what is drawn, though the times use them. Shown to nobody.
+
 ## 6. Tried and dropped
 
 - **One number between average and longest trip** (`equal_dose.py`; "equivalent uniform dose" in radiotherapy, the power mean). Works, but is no news: `ideas/fair-division.md` (section 3) has shown that squaring leads to nearly the same places as "Short and fair". Left over: for large groups squaring does little (20 people: 10% of what is possible for the longest trip), the fourth power more (58%, for 15 minutes on average).
@@ -950,6 +977,10 @@ Searched in English, Chinese (few-view CT with an earlier picture as the base: f
 | Hearing tests that choose the next tone | one abstract ([2018](https://doi.org/10.3758/s13414-017-1460-0)) | nothing new: ask next where the answer is least certain, here "sharpen where a colour could still change" (`ideas/games-film.md`, section 3) |
 | Two scans on top of each other (fusion, registration) | five short searches, one distant hit | idea 5r |
 | Finding small spots in lung scans (brightest value of a pile of slices) | two searches, three abstracts | idea 5s |
+| Unrolled pictures (jaw, vessels, bowel) | three searches in medicine and visualisation, seven abstracts, two of them Chinese studies | idea 5t |
+| Scans that decide while they run what to measure next | 15 titles of 2025 and 2026 (list) | nothing new: "stop when it is enough" is with the session on fair division, the order of a long list with astronomy and in 5b |
+| Remembered pain (the worst moment and the end count) | one search, no hit | open; the engine does not know the parts of a trip |
+| Timing of contrast agents (a small test shot first) | one search, no hit used | open |
 | Window settings at the CT | one round, two abstracts, one search in Chinese (nothing) | idea 5p |
 | Colour maps of blood flow | one search | hint only: [narrowing the colour range](https://doi.org/10.1179/016164107x158956) until the healthy half looks even (2007, abstract) |
 | Preliminary reports that change later | one search | hint only: [a program that shows trainees what changed](https://doi.org/10.1007/s10278-015-9840-2) between first and final report (2015, title only) |

@@ -65,3 +65,5 @@ python3 ideas/medical-imaging/well_connected.py $F places        # areas not rea
 # 10675577 11123515 11572530 11670485 11770172 9025052 11211964 9042600 10619609 11772932 11162927 6306910
 python3 ideas/medical-imaging/well_connected.py $F list $F/list; python3 ideas/medical-imaging/well_connected.py $F test; python3 ideas/medical-imaging/well_connected.py $F test ,3
 node ideas/medical-imaging/read_list.mjs $U/docs/trial/regions-0b75b1a2bafd101b-e915d8f1 $F/list/well-connected-7.bin
+# idea 5t: node station_places.mjs PAGE_FOLDER W/strip; W/strip/goe = the row of Göttingen (place 17) in every/from.2, then
+(cd $OLDPWD/ideas/medical-imaging; python3 straight_strip.py $W $W/strip $W/strip/goe Göttingen straight_strip.png "Göttingen" "Kassel Bahnhof Wilhelmshöhe" "Fulda Bahnhof" "Frankfurt (Main) Hauptbahnhof" "Karlsruhe Hauptbahnhof" "Offenburg Bahnhof" "Freiburg Hauptbahnhof" "Basel Bad Bf")

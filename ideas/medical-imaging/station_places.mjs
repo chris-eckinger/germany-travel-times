@@ -1,0 +1,5 @@
+// node station_places.mjs PAGE_FOLDER OUT: the stations' coordinates, train mark and names as plain files for straight_strip.py
+import fs from "node:fs"; import path from "node:path"; import { pathToFileURL } from "node:url";
+const site = path.resolve(process.argv[2]) + "/", out = process.argv[3] + "/"; globalThis.fetch = async (address) => new Response(fs.readFileSync(new URL(String(address), pathToFileURL(site)).pathname)); globalThis.location = { href: pathToFileURL(site).href };
+const D = await import(pathToFileURL(site + "data.js").href), manifest = JSON.parse(fs.readFileSync(site + "manifest.json")), container = D.readContainerDirectory(await (await fetch(new URL("data/" + path.basename(manifest.stations.file.file), pathToFileURL(site)))).arrayBuffer());
+for (const name of ["latitude_e7", "longitude_e7", "train_station", "name_offsets", "names_utf8"]) { const values = await D.unpackStream(container, name); fs.writeFileSync(out + name, new Uint8Array(values.buffer, values.byteOffset, values.byteLength)); }
