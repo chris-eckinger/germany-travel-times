@@ -548,6 +548,29 @@
     "Ferries from Norway to Denmark, Germany and Sweden do not count yet, for example Kristiansand to Hirtshals and Oslo to Kiel.",
     "“D-Ticket only” counts nothing in Norway."
    ],
+   "line_days": {
+    "weekday": {
+     "ATB:Line:2_490": "20270111",
+     "FIN:Line:2320": [{"date": "20270113", "stops": ["NSR:Quay:97908", "NSR:Quay:97899", "NSR:Quay:97911"]}, {"date": "20270112", "stops": ["NSR:Quay:97421"]}],
+     "FIN:Line:2360": "20270111",
+     "FIN:Line:2388": "20270112",
+     "FIN:Line:6811": "20270111",
+     "FIN:Line:6816": "20270111",
+     "FIN:Line:6832": "20270111",
+     "NOR:Line:12_8443": "20270111",
+     "NOR:Line:12_8721": "20270112",
+     "NOR:Line:12_8724": "20270112",
+     "NOR:Line:12_8845": {"date": "20270111", "stops": ["NSR:Quay:104378", "NSR:Quay:81274"]},
+     "NOR:Line:12_8866": {"date": "20270111", "stops": ["NSR:Quay:104378", "NSR:Quay:81274", "NSR:Quay:83335", "NSR:Quay:83478"]},
+     "SKY:Line:193": "20270111",
+     "SKY:Line:265": {"date": "20270111", "stops": ["NSR:Quay:59637", "NSR:Quay:59638", "NSR:Quay:59741", "NSR:Quay:59742", "NSR:Quay:59748", "NSR:Quay:59750", "NSR:Quay:59910", "NSR:Quay:59911", "NSR:Quay:60046", "NSR:Quay:60047", "NSR:Quay:60469", "NSR:Quay:60470"]},
+     "SKY:Line:392": "20270112",
+     "SKY:Line:864": {"date": "20270111", "stops": ["NSR:Quay:63291"]},
+     "TRO:Line:1_365": {"date": "20270111", "stops": ["NSR:Quay:89869", "NSR:Quay:89870", "NSR:Quay:90133", "NSR:Quay:90134", "NSR:Quay:90267", "NSR:Quay:90268", "NSR:Quay:90273", "NSR:Quay:90274", "NSR:Quay:90283", "NSR:Quay:90284", "NSR:Quay:91611", "NSR:Quay:91612", "NSR:Quay:91939", "NSR:Quay:91940", "NSR:Quay:93741", "NSR:Quay:93742", "NSR:Quay:93745", "NSR:Quay:93746", "NSR:Quay:94705", "NSR:Quay:94706", "NSR:Quay:95002", "NSR:Quay:95003", "NSR:Quay:95007", "NSR:Quay:95011", "NSR:Quay:95012", "NSR:Quay:95982", "NSR:Quay:95983", "NSR:Quay:95986", "NSR:Quay:95989", "NSR:Quay:95990", "NSR:Quay:95993", "NSR:Quay:95995", "NSR:Quay:96390", "NSR:Quay:96391", "NSR:Quay:96640", "NSR:Quay:96641"]},
+     "TRO:Line:1_465": {"date": "20270111", "stops": ["NSR:Quay:90094", "NSR:Quay:90095", "NSR:Quay:90841", "NSR:Quay:90842", "NSR:Quay:91126", "NSR:Quay:91753", "NSR:Quay:91754", "NSR:Quay:92416", "NSR:Quay:92421", "NSR:Quay:92422", "NSR:Quay:92483", "NSR:Quay:92484", "NSR:Quay:96451", "NSR:Quay:96453"]},
+     "VYX:Line:31": {"date": "20270111", "stops": ["NSR:Quay:20934", "NSR:Quay:20936", "NSR:Quay:60091", "NSR:Quay:98573", "NSR:Quay:98574", "NSR:Quay:98575"]}
+    }
+   },
    "walking_options": "--island-component-nodes 10",
    "ferry_ports_abroad": [
     "59.9101,10.7103",

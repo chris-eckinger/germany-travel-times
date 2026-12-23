@@ -72,7 +72,7 @@ for step in $steps; do
         # names in the language of the place, where a country needs a script of its own for it
         [ ! -e "prep/names_$country.py" ] || python3 -I "prep/names_$country.py" "$data/raw/openstreetmap.osm.pbf" "$work/feed.duckdb" "$data/raw"
       fi
-      python3 -I prep/select_service_days.py "$work/feed.duckdb" "$work/tmp" $(setting "' '.join(f'{kind}={day}' for kind, day in value['days'].items())")
+      python3 -I prep/select_service_days.py "$work/feed.duckdb" "$work/tmp" $(setting "' '.join([*(f'{kind}={day}' for kind, day in value['days'].items()), *(['line_days=$country'] if 'line_days' in value else [])])")
       python3 -I prep/build_stations.py "$work/feed.duckdb" "$work/tmp" "$data/built"
       [ -z "$(setting "value.get('ended_operators', '')")" ] || python3 -I prep/add_ended_operators.py stations "$country" "$work/feed.duckdb" "$data/built"      # operators whose calendar ends before the sample days
       python3 -I prep/build_change_times.py "$timetable" "$work/feed.duckdb" "$data/built/change-times.bin"

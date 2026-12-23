@@ -35,16 +35,16 @@
    "sha256": "d15f97399b9c611dfa80fd8e038bb6e227e8df8e86a257727a14ba63069ae8e6"
   },
   "built/service-day-weekday.bin": {
-   "bytes": 693014,
-   "sha256": "6294ece9c004a261fd3030c5ce3a4ab9cb9302874b13f125b76d1e7b29888dea"
+   "bytes": 695094,
+   "sha256": "d2a4501549be5ae6e7ea20585529bf718acc43207054068767f4ec9ab1097b71"
   },
   "built/station-ids.txt.gz": {
    "bytes": 137499,
    "sha256": "06209207a7c713e1225db4e343fb8c6b6cc9d5f88d90d01ed9bede6aa5e1f6e7"
   },
   "built/stations.bin": {
-   "bytes": 657473,
-   "sha256": "4503381f0de87a0d73d7022194b39ba2a512ac2cef091bff0469a3a98eba6362"
+   "bytes": 657425,
+   "sha256": "1ab6d7d55644edf10105eedfbdeb6ea9be7ee3097ce835216b67903cb6c23caa"
   },
   "built/trip-facts-friday.tsv.gz": {
    "bytes": 743421,
@@ -59,8 +59,8 @@
    "sha256": "224d9ae6bad79c10b93359b59955ddcb8b6397fce9e33017b3b5495327fe5296"
   },
   "built/trip-facts-weekday.tsv.gz": {
-   "bytes": 736407,
-   "sha256": "7bb567fb4bc9cb9bd88fb0ee711c9cc540fa5d9906e43a1dc1ce21bb45b62a7b"
+   "bytes": 736948,
+   "sha256": "b31644c5a5d0baf249cf9bbc316fd2cf933db9f59e0eb24787a241f78be92d79"
   },
   "land.geojson.gz": {
    "bytes": 8248256,

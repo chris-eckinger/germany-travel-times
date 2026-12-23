@@ -4,7 +4,8 @@
 
 sources.json lists the files of each country and, per kind of day, the date each file is read for. A file, or some lines of
 it, can use another date than the rest of the country: every chosen trip is filed under the country's own four dates
-(`days` in countries.json), so the later scripts need to know nothing about it.
+(`days` in countries.json), so the later scripts need to know nothing about it. The same for single lines under "line_days" in countries.json,
+as prep/line_days.py describes: they are followed here, so prep/select_service_days.py must not be given line_days=<country> as well.
 
   - Air routes are left out. The many route types of the files become the few the project uses (2 = rail).
   - Ids get the file's key in front when a country has several files.
@@ -27,12 +28,17 @@ import zipfile
 import duckdb
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, f"{HERE}/../../prep")
+from line_days import calls_of, choose, entries  # noqa: E402
+
 KINDS = ["weekday", "friday", "saturday", "sunday"]
 WEEKDAYS = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"]
 FILES = ["agency", "routes", "trips", "stops", "calendar", "calendar_dates", "stop_times", "transfers", "frequencies"]
 country, folder, database_file = sys.argv[1:4]
 settings = json.load(open(f"{HERE}/sources.json", encoding="utf-8"))[country]
-nominal = json.load(open(f"{HERE}/../../countries.json", encoding="utf-8"))["neighbours"][country]["days"]
+own_settings = json.load(open(f"{HERE}/../../countries.json", encoding="utf-8"))["neighbours"][country]
+nominal, line_days, lines_found = own_settings["days"], own_settings.get("line_days", {}), set()
+assert set(line_days) <= set(KINDS), f"line_days: unknown kind of day in {sorted(line_days)}"
 sources = [source for source in settings["sources"] if source["cleared"] or "--cleared-only" not in sys.argv]
 work = os.path.dirname(database_file)
 if os.path.exists(database_file):
@@ -90,14 +96,20 @@ for source in sources:
     # rules: number 0 is the file's own days, then each entry of "other_days"; the first that fits a line counts
     rules = [source.get("days", nominal)] + [dict(source.get("days", nominal), **rule["days"]) for rule in source.get("other_days", [])]
     db.execute("CREATE OR REPLACE TEMP TABLE running (rule INTEGER, bit INTEGER, service_id VARCHAR)")
-    for number, days in enumerate(rules):
+
+    def note_running(number, days):
         for position, kind in enumerate(KINDS):
+            if kind not in days:
+                continue
             date = days[kind]
             weekday = WEEKDAYS[datetime.datetime.strptime(date, "%Y%m%d").weekday()]
             db.execute(f"""INSERT INTO running SELECT {number}, {1 << position}, service_id FROM (
                 SELECT service_id FROM regular WHERE {weekday} = '1' AND '{date}' BETWEEN start_date AND end_date
                   AND service_id NOT IN (SELECT service_id FROM exceptions WHERE date = '{date}' AND exception_type = '2')
                 UNION SELECT service_id FROM exceptions WHERE date = '{date}' AND exception_type = '1')""")
+
+    for number, days in enumerate(rules):
+        note_running(number, days)
     rule_of_route = "CASE " + " ".join(f"WHEN {rule['routes']} THEN {number}" for number, rule in enumerate(source.get("other_days", []), 1)) + " ELSE 0 END" if source.get("other_days") else "0"
     route_columns = ["route_id", "agency_id", "route_short_name", "route_long_name", "route_type", "competent_authority"]
     db.execute(f"""CREATE OR REPLACE TEMP TABLE own_routes AS SELECT *, {rule_of_route} AS rule, route_type::INTEGER AS kind_number
@@ -109,6 +121,28 @@ for source in sources:
     db.execute(f"""CREATE OR REPLACE TEMP TABLE own_trips AS SELECT t.trip_id, t.route_id, t.trip_short_name, sum(DISTINCT u.bit)::INTEGER AS kinds
         FROM {table('trips', ['trip_id', 'route_id', 'service_id', 'trip_short_name'])} t JOIN own_routes r USING(route_id) JOIN running u ON u.rule = r.rule AND u.service_id = t.service_id
         GROUP BY ALL""")
+    for kind, lines in line_days.items():                # single lines with trips of another date: prep/line_days.py
+        bit = 1 << KINDS.index(kind)
+        for route, what in sorted(lines.items()):
+            if not db.execute(f"SELECT count(*) FROM own_routes WHERE '{prefix}' || route_id = ?", [route]).fetchone()[0]:
+                continue
+            for date in {date for date, _ in entries(what)}:
+                note_running(int(date), {kind: date})
+            times = f"""{table('stop_times', ['trip_id', 'stop_id', 'arrival_time', 'departure_time'])} s
+                        JOIN (SELECT stop_id, {"coalesce(parent_station, stop_id)" if not settings.get("ignore_parents") else "stop_id"} AS station FROM {table('stops', ['stop_id', 'parent_station'])}) USING(stop_id)"""
+            calls = lambda trips, values: calls_of(db.execute(f"SELECT trip_id, station, coalesce(arrival_time, departure_time), coalesce(departure_time, arrival_time) FROM {times} WHERE trip_id IN ({trips})", values).fetchall())
+            on_date = lambda date: calls(f"SELECT trip_id FROM {table('trips', ['trip_id', 'route_id', 'service_id'])} JOIN running USING(service_id) WHERE '{prefix}' || route_id = ? AND rule = ?", [route, int(date)])
+            elsewhere = dict(db.execute(f"SELECT station, count(DISTINCT trip_id) FROM {times} JOIN own_trips USING(trip_id) WHERE kinds & {bit} > 0 AND '{prefix}' || route_id <> ? GROUP BY 1", [route]).fetchall())
+            parents = {} if settings.get("ignore_parents") else dict(db.execute(f"SELECT stop_id, coalesce(parent_station, stop_id) FROM {table('stops', ['stop_id', 'parent_station'])}").fetchall())
+            on_stations = [date if stops is None else {"date": date, "stops": [parents.get(stop.removeprefix(prefix), stop.removeprefix(prefix)) for stop in stops]} for date, stops in entries(what)]
+            away, more, said = choose(route, on_stations, calls(f"SELECT trip_id FROM own_trips WHERE kinds & {bit} > 0 AND '{prefix}' || route_id = ?", [route]), on_date, elsewhere)
+            db.execute(f"UPDATE own_trips SET kinds = kinds - {bit} WHERE list_contains(?::VARCHAR[], trip_id)", [list(away)])
+            db.execute(f"UPDATE own_trips SET kinds = kinds + {bit} WHERE list_contains(?::VARCHAR[], trip_id)", [list(more)])
+            db.execute(f"""INSERT INTO own_trips SELECT trip_id, route_id, trip_short_name, {bit} FROM {table('trips', ['trip_id', 'route_id', 'trip_short_name'])}
+                           WHERE list_contains(?::VARCHAR[], trip_id) AND trip_id NOT IN (SELECT trip_id FROM own_trips)""", [list(more)])
+            db.execute("DELETE FROM own_trips WHERE kinds = 0")
+            print(f"{kind}: line {route}: {said}")
+            lines_found.add(route)
     db.execute(f"INSERT INTO agency SELECT DISTINCT '{prefix}' || coalesce(agency_id, ''), agency_name FROM {table('agency', ['agency_id', 'agency_name'])}")
     db.execute(f"""INSERT INTO routes SELECT '{prefix}' || route_id, '{prefix}' || coalesce(agency_id, (SELECT any_value(agency_id) FROM {table('agency', ['agency_id'])}), ''),
         route_short_name, route_long_name,
@@ -133,6 +167,8 @@ for source in sources:
     print(f"{key}: trips Mon-Thu {chosen[0]:,}, Fri {chosen[1]:,}, Sat {chosen[2]:,}, Sun {chosen[3]:,}; air routes left out: {left_out}", flush=True)
     shutil.rmtree(unpacked)
 
+unknown = {route for lines in line_days.values() for route in lines} - lines_found
+assert not unknown, f"line_days names lines that are in no file: {sorted(unknown)}"
 twice = [name for name, column in (("stops", "stop_id"), ("trips", "trip_id"), ("routes", "route_id"), ("agency", "agency_id")) if db.execute(f"SELECT count(*) <> count(DISTINCT {column}) FROM {name}").fetchone()[0]]
 assert not twice, f"an id stands for two different things in {twice}"
 missing = db.execute("SELECT count(*) FILTER (WHERE arrival_seconds IS NULL), count(*) FILTER (WHERE stop_id NOT IN (SELECT stop_id FROM stops)) FROM stop_times").fetchone()
