@@ -4,7 +4,7 @@
 // already under way when the first is finished, so "the last" flatters them; compare "all".
 const http = require("node:http"), fs = require("node:fs"), path = require("node:path"), { execSync } = require("node:child_process"), { chromium } = require("playwright");
 const [before, after, enginesText = "1,2,3", countriesText = "none", roundsText = "1"] = process.argv.slice(2);
-const PLACES = [["Aachen", 50.7678, 6.0914], ["Berlin", 52.5251, 13.3694], ["Munich", 48.1402, 11.5600], ["Hamburg", 53.5528, 10.0067], ["Leipzig", 51.3455, 12.3821], ["Cologne", 50.9430, 6.9589], ["Stuttgart", 48.7840, 9.1829]].slice(0, Number(process.env.PLACES || 7));
+const PLACES = [["Aachen", 50.7678, 6.0914], ["Berlin", 52.5251, 13.3694], ["Munich", 48.1402, 11.5600], ["Hamburg", 53.5528, 10.0067], ["Leipzig", 51.3455, 12.3821], ["Cologne", 50.9430, 6.9589], ["Stuttgart", 48.7840, 9.1829], ["Bremen", 53.0834, 8.8137], ["Dresden", 51.0405, 13.7320], ["Hanover", 52.3768, 9.7410], ["Nuremberg", 49.4456, 11.0825], ["Freiburg", 47.9977, 7.8413]].slice(0, Number(process.env.PLACES || 7));
 const TYPES = { ".js": "text/javascript", ".html": "text/html", ".css": "text/css", ".json": "application/json", ".wasm": "application/wasm" };
 const serve = (folder) => new Promise((done) => { const server = http.createServer((request, response) => {
   const file = path.join(folder, decodeURIComponent(new URL(request.url, "http://localhost").pathname).replace(/\/$/, "/index.html"));

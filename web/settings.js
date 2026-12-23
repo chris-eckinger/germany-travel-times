@@ -130,9 +130,12 @@ export const settings = {
   engineIdleMillisecondsBeforeReleaseOnPhones: 1000, // iPhones close a page at about 1.5 to 2 GB; the next place loads the timetable again from the browser's store
   // Calculations side by side, each in an engine of its own with its own timetable (about 0.4 GB each). The device
   // decides how many (engineLimitOf in calculations.js); these are the ceilings.
-  enginesSideBySide: 3,                              // at most, on a device that reports 8 GB of memory or more; a fourth gained nothing on 4 cores and was not tried on more
+  enginesSideBySide: 6,                              // at most, on half the cores; tried up to six, but only on 4 cores
+  enginesOnFewCores: 3,                              // up to so many also on more than half the cores; a fourth gained nothing on 4 cores
+  enginesAtTheStart: 2,                              // so many load at once; the others start when the first place has its colours in view
   enginesSideBySideWithoutMemoryFigure: 2,           // browsers that do not report the device's memory
-  // With other countries an engine takes more, so fewer run side by side: as many as stay within this together. Measured
+  // With other countries an engine takes more, so fewer run side by side: as many as stay within this together on a device
+  // that reports 8 GB; with 16 GB twice as much, with 32 four times (engineLimitOf). Measured
   // on Fridays, the largest day: 0.47 GB for Germany (three engines), 0.57 with three small countries (two), 0.87 with about seven (one).
   enginesMegabytes: 1500, engineBytesPerHop: 30,
   enginesSideBySideInBackground: 2,                  // the other views of a saved list are prepared with at most this many
