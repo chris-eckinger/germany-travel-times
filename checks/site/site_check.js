@@ -1402,7 +1402,7 @@ async function runOrder(sizeName, browser) {
 
 // node site_check.js [quick | thorough | order | links | tiles | view] [laptop | phone]      the last four: only that part (order: the order of calculating a list)
 (async () => {
-  const words = process.argv.slice(2), isQuick = words.includes("quick") || words.includes("order") || words.includes("links") || words.includes("tiles") || words.includes("view"), sizeNames = ["laptop", "phone"].filter((name) => !words.some((word) => word in SIZES) || words.includes(name));
+  const words = process.argv.slice(2), isQuick = words.includes("quick") || words.includes("lists") || words.includes("order") || words.includes("links") || words.includes("tiles") || words.includes("view"), sizeNames = ["laptop", "phone"].filter((name) => !words.some((word) => word in SIZES) || words.includes(name));
   fs.mkdirSync(screenshotFolder, { recursive: true });
   checkFiles();
   const server = await serve(siteFolder);
@@ -1413,6 +1413,7 @@ async function runOrder(sizeName, browser) {
     const browserServer = await chromium.launchServer(), browser = await chromium.connect(browserServer.wsEndpoint()), memory = watchMemory(browserServer.process().pid);
     try {
       if (words.includes("order")) await runOrder(sizeName, browser);
+      else if (words.includes("lists")) { await runLists(sizeName, browser, memory); await runReadyMade(sizeName, browser, memory); }
       else if (words.includes("links")) await runLinks(sizeName, browser);
       else if (words.includes("view")) await runViewFirst(sizeName, browser);
       else if (words.includes("tiles")) await runTileSets(sizeName, browser);
