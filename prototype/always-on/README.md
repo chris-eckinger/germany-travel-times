@@ -61,7 +61,11 @@ Every 8th tile, both directions, Weil near Basel, Monschau, Tonder, Stockholm, E
 only a few hours on tiles between regions differed, before this mistake was found: whoever works out tiles from handed-over profiles must give the engine the real change times
 (`rows` of `regions.json`) in `set_change_times`, since their longest says how far it looks for an earlier arrival. With 60 seconds in their place some values "from" came out 1 to 3 minutes too slow.
 Calculation there 4.8 instead of 9.3 s and 4.0 instead of 8.9 s (laptop size, one run each).
-These marks are complete for weekday searches only; the files go into the repository once all kinds of day are there.
+
+**All four kinds of day**, all connections (final marks, commit `f6f70c2` of `claude/research-regions`): region files 11.2 MB, shared table 0.71 MB of it. Every 40th tile, both directions, 24 hours, no value
+different: Emmerich, Zittau, Frankfurt on all four kinds; Aachen, Weil near Basel, Tonder, Kiruna on Friday, Saturday and Sunday. In the real page with all 4,611,261 tiles, no value different either
+(laptop size, one run each, calculation new / as today): Friday Aachen "from" 6.2 / 11.1 s, Saturday Kehl near Strasbourg "to" 5.0 / 8.0 s, Sunday Flensburg "from" 4.3 / 9.0 s.
+Not tested: D-Ticket with exact rides (on their way), a phone.
 
 Limits: at most 65,535 stations per region (now 50,666) and 255 regions, checked by `part2.py` and `build.cpp`. The engine's limit of 1,048,576 stations does not matter here, since an engine
 holds one region. No walk may cross a cut: stations connected by walks form a group, and a group that is cut moves as a whole into the region with most of its rides (now 6 groups, 6 stations).
