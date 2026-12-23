@@ -185,6 +185,10 @@ Middle place of 20; tiles in the surroundings are counted as exact (1 to 5% of a
 
 **Where it breaks down.** The worst cases are bad: a neighbour on another line or with a single bus is not a shifted copy. So up to about 3 km, marked as an estimate, no minutes in the card. The surroundings were cut out of finished results here, not taken from the search by region; speed in the page was not measured. How often visitors add a place within 3 km of another is unknown.
 
+**Taken further by others** (their figures, not repeated here):
+- `ideas/astro-physics.md`, idea 1 (branch `claude/ideas-astro-physics`): one shift per direction and distance instead of a single one. Wrong colours fall from 3.6-4.0 to 2.2-2.6% at 3 km and from 5.8-5.9 to 3.6-3.9% at 10 km.
+- `ideas/games-film.md`, idea 1 (branch `claude/ideas-games-film`): the old picture's fine detail on newly calculated coarse tiles. 95 to 100% the same colour even 150 to 600 km apart, but only after the new search is finished. The moved picture can fill the time before that.
+
 ## 5b. Golden order: every stage already a balanced picture
 
 **Principle.** Some MRI scanners turn each measurement by the "golden angle" against the last. However early one stops, the directions so far are spread evenly, so a picture can be made at any moment.
