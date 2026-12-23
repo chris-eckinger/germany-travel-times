@@ -11,6 +11,7 @@ Creates agency, routes, trips, stops, stop_times, active, dates and feed_info as
     95 % of the trips of its best candidate date in January; where January holds under half of what December holds (files that end
     with the year, or thin out), the December candidates count. Files marked "fixed_dates" (trains) take the first candidate
     whenever they run then. The chosen trips are entered under the first candidate's date. Table feed_days keeps every choice.
+  - A line without a trip on the chosen day can take those of another ordinary day ("other_days" in the list).
   - Trips given by interval (frequencies.txt) become single trips (not where "ignore_intervals"
     says that the file lists the single trips as well). Missing times inside a trip are spread by distance.
   - Extended route types become basic ones. All times are on Central European clocks (Portugal: one hour is added).
@@ -66,7 +67,7 @@ allowed = lambda licence: not choice or licence["cleared"] or choice == "--priva
 feeds = [feed for feed in feed_list["feeds"] if allowed(feed_list["licences"][feed["licence"]])]
 taken = {feed["key"] for feed in feeds}
 feeds = [feed for feed in feeds if feed.get("stands_in_for") not in taken]
-all_dates = sorted({day for table in (JANUARY, DECEMBER) for days in table.values() for day in days})
+all_dates = sorted({day for table in (JANUARY, DECEMBER) for days in table.values() for day in days} | {entry["date"] for feed in feeds for entry in feed.get("other_days", [])})
 started = time.time()
 if os.path.exists(database_file):
     os.remove(database_file)
@@ -178,6 +179,22 @@ for priority, feed in enumerate(feeds):
     connection.executemany("INSERT INTO choice VALUES (?, ?, ?)", [(agency, JANUARY[kind][0], day) for agency, kind, day in chosen])
     run("""CREATE OR REPLACE TEMP TABLE t AS SELECT DISTINCT ON (trip_id) trip_id, route_id, agency_id, service_id, trip_short_name FROM in_trips JOIN r USING (route_id)
            WHERE (agency_id, service_id) IN (SELECT agency_id, service_id FROM choice JOIN a USING (date))""")
+    # Lines without a trip on the chosen day that run on another ordinary day ("other_days" in the list): copies of their trips on that day which call at one of the
+    # stops named (or, with "missing", at any stop) where no trip of the chosen day calls. They end by themselves when the line has trips of its own.
+    run("CREATE OR REPLACE TEMP TABLE extra (trip_id VARCHAR, source VARCHAR, route_id VARCHAR, agency_id VARCHAR, service_id VARCHAR, trip_short_name VARCHAR, nominal VARCHAR)")
+    for entry in feed.get("other_days", []):
+        for kind in entry["kinds"]:
+            before = run("SELECT count(*) FROM extra").fetchone()[0]
+            run("""INSERT INTO extra WITH served AS (SELECT DISTINCT stop_id FROM in_stop_times JOIN t USING (trip_id) JOIN choice USING (agency_id) JOIN a USING (date, service_id) WHERE nominal = $nominal),
+                     there AS (SELECT DISTINCT ON (trip_id) trip_id, route_id, agency_id, trip_short_name FROM in_trips JOIN r USING (route_id) JOIN a USING (service_id) WHERE date = $date)
+                   SELECT trip_id || '~' || $date || $kind, trip_id, route_id, agency_id, '~' || $date || $kind, trip_short_name, $nominal FROM there WHERE trip_id IN
+                     (SELECT trip_id FROM in_stop_times WHERE stop_id NOT IN (SELECT stop_id FROM served) AND ($stops IS NULL OR list_contains($stops, stop_id)))
+                     AND trip_id NOT IN (SELECT source FROM extra WHERE nominal = $nominal)""",
+                {"nominal": JANUARY[kind][0], "date": entry["date"], "kind": kind, "stops": None if entry["stops"] == "missing" else entry["stops"]})
+            added = run("SELECT count(*) FROM extra").fetchone()[0] - before
+            notes.append(f"{key}: {added} trips of {entry['date']} added for {kind}: {entry['line']}" + ("" if added else " (this entry is no longer needed)"))
+    run("INSERT INTO t SELECT trip_id, route_id, agency_id, service_id, trip_short_name FROM extra")
+    run("CREATE OR REPLACE TEMP TABLE calls AS SELECT * FROM in_stop_times WHERE trip_id IN (SELECT trip_id FROM t) UNION ALL BY NAME SELECT i.* REPLACE (x.trip_id AS trip_id) FROM in_stop_times i JOIN extra x ON x.source = i.trip_id")
     run(f"""CREATE OR REPLACE TEMP TABLE s AS SELECT stop_id, any_value(coalesce(stop_name, '')) AS stop_name, any_value(try_cast(stop_lat AS DOUBLE)) AS lat,
             any_value(try_cast(stop_lon AS DOUBLE)) AS lon, any_value(parent_station) AS parent FROM in_stops GROUP BY stop_id""")
     run("DELETE FROM s WHERE lat IS NULL OR lon IS NULL OR (abs(lat) < 1 AND abs(lon) < 0.001)")
@@ -185,8 +202,10 @@ for priority, feed in enumerate(feeds):
         run("DELETE FROM s WHERE stop_id = ?", [stop])
     run(f"""CREATE OR REPLACE TEMP TABLE e AS SELECT i.trip_id, i.stop_id, try_cast(try_cast(i.stop_sequence AS DOUBLE) AS INTEGER) AS q, {seconds('i.arrival_time')} AS arr,
             {seconds('i.departure_time')} AS dep, coalesce(i.pickup_type, '0') <> '1' AS can_board, coalesce(i.drop_off_type, '0') <> '1' AS can_alight, s.lat, s.lon
-            FROM in_stop_times i JOIN t USING (trip_id) JOIN s USING (stop_id)""")
+            FROM calls i JOIN t USING (trip_id) JOIN s USING (stop_id)""")
     run("DELETE FROM e WHERE trip_id IN (SELECT trip_id FROM e WHERE lon < ?)", [WEST_LIMIT])
+    for trip, stop, _ in feed.get("leave_out_calls", []):       # single wrong times, each with its reason
+        run("DELETE FROM e WHERE trip_id = ? AND stop_id = ?", [trip, stop])
     run("UPDATE e SET arr = coalesce(arr, dep), dep = coalesce(dep, arr) WHERE arr IS NULL OR dep IS NULL")
     missing = run("SELECT count(*) FROM e WHERE arr IS NULL").fetchone()[0]
     if missing:
@@ -218,6 +237,7 @@ for priority, feed in enumerate(feeds):
     run(f"""INSERT INTO stops SELECT {prefix}stop_id, stop_name, lat::VARCHAR, lon::VARCHAR, CASE WHEN parent IN (SELECT stop_id FROM s) AND parent <> stop_id THEN {prefix}parent END FROM s
             WHERE stop_id IN (SELECT stop_id FROM {events}) OR stop_id IN (SELECT parent FROM s WHERE stop_id IN (SELECT stop_id FROM {events}))""")
     run(f"INSERT INTO active SELECT DISTINCT nominal, {prefix}agency_id || '|' || service_id FROM choice JOIN a USING (date) WHERE (agency_id, service_id) IN (SELECT agency_id, service_id FROM t)")
+    run(f"INSERT INTO active SELECT DISTINCT nominal, {prefix}agency_id || '|' || service_id FROM extra")
     count = run(f"SELECT count(*) FROM {trips}").fetchone()[0]
     print(f"{key:<20} {count:>7,} trips  {'interval trips made single; ' if spread else ''}{f'{missing:,} times filled in; ' if missing else ''}{f'clock +{shift} s' if shift else ''} {time.time() - started:.0f} s", flush=True)
     shutil.rmtree(work)

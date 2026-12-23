@@ -145,12 +145,26 @@ Counted in the table `repairs` of the build. In the cleared package: 673 trips c
 - Page, laptop and phone size: all checks passed; every tile has the values of the native program.
 - **Not checked:** an official planner.
 
+## Lines that do not run on 7 January
+
+The day for Monday to Thursday is Thursday 7 January 2027, for Friday 8 January. `other_days` in `countries/spain-feeds.json` names lines without service there that run on another ordinary day; their trips of that day are added. The build log says for each how many, and when an entry is no longer needed.
+
+- **To be replaced as soon as Renfe has January: Madrid / Calatayud / Móra la Nova - Zaragoza (old line).** Renfe publishes January line by line. The file of 22 December ended this line and Madrid-Soria on 6 January; the file of 23 December has Madrid-Soria. Until the other follows, 28 trips of Tuesday 5 January stand in on Monday to Thursday and on Friday.
+- Cáceres - Valencia de Alcántara runs Wednesday, Friday and Sunday: the Wednesday trips (2) count.
+- 17 bus lines in Catalonia (42 trips) and one in Navarre (4), mostly to market towns on one weekday.
+- Left out on purpose, no service from Monday to Thursday: Zafra - Huelva (Friday to Sunday; Fregenal de la Sierra, Cumbres Mayores), and 43 stops more than 3 km from any other, mostly Friday, Saturday or on-demand lines in Catalonia and the Valencia region, ski and hiking buses, the station at the Cheste race track.
+- Renfe's new file lets the 8:00 from Madrid to Soria reach Alcalá in one minute; that one stop is left out (`leave_out_calls`).
+- Vigo - Porto stands in Renfe's file (CC BY 4.0) only up to 31 December. Look again in January: then these trains need no permission from CP.
+- The metro of Valencia is missing: its licence is not cleared (national access point). Torrent therefore looks empty.
+- **Station numbers changed:** 22,845 stations instead of 22,819; none was dropped.
+
 ## Walks
 
 - Since 23 December 2026 farther stops and changes on foot are chosen by line (`walking/walks_by_line.sh` of the shared walking tools, commit b704f7d, not yet on this branch): 5,990,129 walks became 6,434,707, footpaths between stops 97,252 became 193,942 (counted from both ends). Every earlier walk is still there with the same time. Size 27.6 → 28.9 MB.
 - Built on the days of 7db933c with `--search-nodes 5000`: many Spanish tiles lie far from any stop, and with the default of 100,000 the run was stopped unfinished after 19 minutes; with 5,000 the whole run took 13 minutes. The option decides only which of two searches finds a list.
 - Checks: an independent search repeated 20 random tiles (106 walks) and the footpaths of 20 stations (213) without a difference; it passed over 164 tiles it cannot judge, most because their list reaches beyond 4 km. No walk is faster than the straight line. From Barcelona, Madrid and Morella, both directions, weekday: no tile slower than with the earlier walks.
-- The link with France was made with the earlier walks and has to be made again.
+- The link with France in this folder is older than days, stations and walks and has to be made again.
+- Second build the same day, with the 26 stops that got service (next section): 6,437,960 walks, 193,948 footpaths, 28.9 MB. The new stops, some with two trips a day, had pushed 109,905 walks to better stops out of the lists of the three nearest; `walking/keep_earlier_walks.py` puts them back. After it, compared with 5727bc9 on a weekday: from Almazán no tile slower; from Barcelona and Madrid 1,868 and 1,903 tiles slower by at most 1.3 minutes, the largest near Zaragoza, where trains were added. Probably the known effect that the engine keeps one of two nearly equal ways; not proven.
 - Tiles: 660,540 large and 920,598 small. Walks that led over the sea are left out. 5,007 tiles with about 182,600 residents have no walk to a stop because of that, mostly Ceuta, Melilla and islands without a timetable.
 - Spain and Portugal: no trip crosses the border in either version, only walks. The trains Vigo–Porto and Lisbon's connections need a yes for CP's file.
 - The link with France is in `country-data/spain/link-france`, made with the French files of commit 651ae42 with those of 0732822 copied over. It holds times of both countries, so it is offered under ODbL 1.0 like the French timetable.
