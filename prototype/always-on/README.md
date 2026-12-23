@@ -110,8 +110,11 @@ All machines need the same commit; nothing in `docs/` may change until the end.
 4. Each machine: the same command with `COMPARE_KINDS=<its kind of day>` and `CHECK_PLACES=check_places_long.txt` (16 places): about 15 minutes. Publish only when all four have passed.
 Together 50 minutes by these figures, with handing over about 75. Where only few countries changed, `update_table.sh` of the regions session is meant to shorten step 2.
 
-**A set whose trips cross regions (FlixBus):** not built yet. Paris and Lyon work because none of their trips leaves the set; `regionsearch.js` joins a set with every region its walks reach, which for FlixBus would be nearly all of them. Way planned: its stops get the
-region of their surroundings, all its rides count as crossing and lie in a second, separate file of the shared table. Marks first without the set, then with it from these as `SEED`, so the main table stays complete when the set does not load.
+**A set whose trips cross regions (FlixBus):** not built yet. A second file of the shared table would not keep it apart: half of every crossing ride lies in the region files (`put(reg, ...)` in `build.cpp`). So it goes in as one more country without tiles: stations, four days,
+and a link with each country (station pairs, walks). The shared table and the search then carry it as they are. Its rides then lie in the same files as those of the countries.
+
+**Licences, open:** a region file holds timetables and walks (ODbL) together, and the shared table holds all countries. Slovenia's timetable is CC BY-SA 4.0 and by the decision of 23 December stays in files apart from the walking tables. Region 5 of the cut
+(5,335 Slovenian stations, about 30,900 others) and the shared tables do not keep to that.
 
 Limits: at most 1,000,000 stations per region (now 50,666, with 19 countries 64,521 in Finland; the page numbers them with 16 bits up to 65,536 and with 32 above) and 255 regions, checked by `part2.py` and `build.cpp`. The engine's limit of 1,048,576 stations does not matter here, since an engine
 holds one region. No walk may cross a cut: stations connected by walks form a group, and a group that is cut moves as a whole into the region with most of its rides (now 6 groups, 6 stations).
